@@ -1,7 +1,7 @@
 "use client";
 
-import { useRouter } from "@/i18n/navigation";
 import { useFormatMomentDate } from "@zoonk/learn/_utils/iso-date";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import {
   AlertDialog,
   AlertDialogAction,

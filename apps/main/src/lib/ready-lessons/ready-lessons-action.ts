@@ -1,11 +1,11 @@
 "use server";
 
-import { logRefusedInput } from "@/lib/refused-input";
 import {
   type ReadyLessonsPage,
   readyLessonsQuerySchema,
 } from "@zoonk/core/catalog/ready-lesson-contract";
 import { listReadyLessons } from "@zoonk/core/catalog/ready-lessons";
+import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 
 /** A search or the next page of the ready lessons; null when it can't be read. */
 export async function readReadyLessonsAction(input: unknown): Promise<ReadyLessonsPage | null> {

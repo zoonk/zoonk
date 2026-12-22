@@ -1,13 +1,13 @@
 "use client";
 
-import { useRouter } from "@/i18n/navigation";
-import { getFromBrowser, postFromBrowser } from "@/lib/api/browser-api";
-import { readRefusedLimit } from "@/lib/api/refused-limit";
 import { type SkillOutline } from "@zoonk/core/lookahead/skill-outline-contract";
 import {
   type TopicOutlineActions,
   type TopicOutlineRequestOutcome,
 } from "@zoonk/learn/topic-outline/topic-outline-actions";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { getFromBrowser, postFromBrowser } from "@zoonk/learner-web/lib/api/browser-api";
+import { readRefusedLimit } from "@zoonk/learner-web/lib/api/refused-limit";
 import { safeAsync } from "@zoonk/utils/error";
 import { getString } from "@zoonk/utils/json";
 import { useMemo } from "react";

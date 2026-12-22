@@ -1,12 +1,12 @@
 import "server-only";
 import { getExampleTargetLanguage } from "@/components/demo/demo-certificate-story";
-import { getAppLocale } from "@/i18n/locale";
 import {
   type MockReviewEntry,
   type MockSectionView,
 } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { type LevelTestResult } from "@zoonk/core/language/level-test/level-test-contract";
 import { type TestOutRecord } from "@zoonk/learn/questions/test-out-run";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getFormattingLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
 

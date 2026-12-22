@@ -1,7 +1,7 @@
 "use client";
 
-import { type LearnerSummaryState } from "@/lib/learner/learner-snapshot";
-import { useLearnerSummary } from "@/lib/learner/use-learner-summary";
+import { type LearnerSummaryState } from "@zoonk/learner-web/lib/learner/learner-snapshot";
+import { useLearnerSummary } from "@zoonk/learner-web/lib/learner/use-learner-summary";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type ReactNode } from "react";
 

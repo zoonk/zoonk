@@ -1,9 +1,9 @@
-import { redirect } from "@/i18n/navigation";
 import { listCalls } from "@zoonk/core/language/conversations/list-calls";
 import { listUnitCalls } from "@zoonk/core/language/conversations/list-unit-calls";
 import { getSpeakingPaper } from "@zoonk/core/language/exam-speaking/get-speaking-paper";
 import { Page, PageTitle } from "@zoonk/learn/_components/page";
 import { LearnPageBar } from "@zoonk/learn/shell/learn-bar";
+import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";

@@ -1,6 +1,6 @@
 import { USAGE_PERIODS } from "@zoonk/core/entitlements/contract";
+import { REFUSED_LIMIT_TIERS } from "@zoonk/learner-web/lib/api/refused-limit";
 import { z } from "zod";
-import { REFUSED_LIMIT_TIERS } from "./refused-limit";
 
 export const refusedLimitSchema = z.object({
   availableAt: z.string().nullish(),

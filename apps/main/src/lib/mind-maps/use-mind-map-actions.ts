@@ -1,7 +1,5 @@
 "use client";
 
-import { getFromBrowser, postFromBrowser } from "@/lib/api/browser-api";
-import { readRefusedLimit } from "@/lib/api/refused-limit";
 import { type ChapterLessonMapsView } from "@zoonk/core/mind-maps/lesson-maps-contract";
 import {
   type ChapterMindMapView,
@@ -16,6 +14,8 @@ import {
   type MindMapLimit,
   type MindMapRequestOutcome,
 } from "@zoonk/learn/mind-maps/mind-maps-screen";
+import { getFromBrowser, postFromBrowser } from "@zoonk/learner-web/lib/api/browser-api";
+import { readRefusedLimit } from "@zoonk/learner-web/lib/api/refused-limit";
 import { type MindMapReaderActions } from "@zoonk/player/mind-maps/mind-map-reader";
 import { safeAsync } from "@zoonk/utils/error";
 import { httpStatus } from "@zoonk/utils/http-status";

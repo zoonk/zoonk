@@ -2,8 +2,8 @@
 
 import { type CourseStartFailure } from "@/components/public/use-course-start";
 import { startPlanLinkGoal } from "@/lib/goals/start-plan-link-goal";
-import { logRefusedInput } from "@/lib/refused-input";
 import { pathLinkStartInputSchema } from "@zoonk/core/plans/plan-link-contract";
+import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 import { isUuid } from "@zoonk/utils/uuid";
 
 export type StartPlanState = { failure: CourseStartFailure } | { started: true } | null;

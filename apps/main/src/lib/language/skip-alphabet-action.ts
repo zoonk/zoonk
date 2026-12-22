@@ -1,7 +1,7 @@
 "use server";
 
-import { logRefusedInput } from "@/lib/refused-input";
 import { skipAlphabetIntro } from "@zoonk/core/language/alphabet/skip-alphabet-intro";
+import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { revalidatePath } from "next/cache";
 

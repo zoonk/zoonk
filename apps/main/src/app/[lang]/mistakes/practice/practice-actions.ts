@@ -1,6 +1,5 @@
 "use server";
 
-import { logRefusedInput } from "@/lib/refused-input";
 import { acknowledgeMistakeIdeas } from "@zoonk/core/mistakes/acknowledge-mistake-ideas";
 import {
   mistakeIdeasInputSchema,
@@ -13,6 +12,7 @@ import {
   type MistakePracticeSummary,
   type PracticeBatch,
 } from "@zoonk/learn/mistakes/mistake-practice-run";
+import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 
 /** "Practice again": a fresh batch in the run's own scope, with every format as the page asks. */
 export async function loadMistakePracticeAction(input: unknown): Promise<PracticeBatch | null> {

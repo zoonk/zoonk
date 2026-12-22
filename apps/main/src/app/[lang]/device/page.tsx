@@ -1,8 +1,8 @@
-import { MainDocumentLink } from "@/components/main-document-link";
 import { ColumnScreen } from "@/components/public/column-screen";
-import { getAppLocale } from "@/i18n/locale";
-import { getLoginPath } from "@/lib/auth/login-href";
 import { getSession } from "@zoonk/core/users/get-session";
+import { MainDocumentLink } from "@zoonk/learner-web/components/main-document-link";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { getLoginPath } from "@zoonk/learner-web/lib/auth/login-href";
 import { Avatar, AvatarFallback, AvatarImage } from "@zoonk/ui/components/avatar";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Skeleton } from "@zoonk/ui/components/skeleton";

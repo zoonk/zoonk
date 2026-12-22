@@ -1,13 +1,13 @@
 "use server";
 
-import { type LearnerApiResponse, postAsLearner } from "@/lib/api/learner-api";
-import { readRefusedLimit } from "@/lib/api/refused-limit";
 import { isBotGuest } from "@/lib/bot/is-bot-guest";
 import { sentOnboardingMissionsSchema } from "@/lib/onboarding-missions/sent-onboarding-missions";
-import { logRefusedInput } from "@/lib/refused-input";
 import { mindMapRequestInputSchema } from "@zoonk/core/mind-maps/own-map-contract";
 import { type OnboardingMissionsView } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { type MindMapLimit } from "@zoonk/learn/_components/help-limit-notice";
+import { type LearnerApiResponse, postAsLearner } from "@zoonk/learner-web/lib/api/learner-api";
+import { readRefusedLimit } from "@zoonk/learner-web/lib/api/refused-limit";
+import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";

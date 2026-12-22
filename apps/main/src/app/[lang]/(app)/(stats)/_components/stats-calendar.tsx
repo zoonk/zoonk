@@ -1,4 +1,4 @@
-import { getAppLocale } from "@/i18n/locale";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { type ChartPointDetail } from "@zoonk/ui/components/chart-inspector";
 import {
   ContributionCalendar,

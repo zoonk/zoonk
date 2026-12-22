@@ -1,8 +1,8 @@
 "use server";
 
-import { logRefusedInput } from "@/lib/refused-input";
 import { finishPronunciationRound } from "@zoonk/core/language/pronunciation/finish-pronunciation-round";
 import { pronunciationRoundInputSchema } from "@zoonk/core/language/pronunciation/pronunciation-contract";
+import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 

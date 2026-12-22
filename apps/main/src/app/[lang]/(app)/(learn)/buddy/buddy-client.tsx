@@ -1,7 +1,5 @@
 "use client";
 
-import { saveBuddyAction } from "@/app/[lang]/(app)/(settings)/settings/appearance/actions";
-import { useRouter } from "@/i18n/navigation";
 import { useReportTabMissions } from "@/lib/learn/tab-missions-provider";
 import { useTutorConfig } from "@/lib/learn/tutor-config";
 import { useTutorAppLinks } from "@/lib/learn/use-tutor-app-links";
@@ -17,6 +15,8 @@ import {
   type TutorSituation,
   useBuddyTutor,
 } from "@zoonk/learn/buddies/buddy-screen";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { saveBuddyAction } from "@zoonk/learner-web/settings/appearance-actions";
 import { TutorConversation } from "@zoonk/player/questions/tutor-conversation";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";

@@ -1,10 +1,10 @@
-import { appPostRoute, readJsonBody } from "@/lib/http/app-post-route";
-import { logRefusedInput } from "@/lib/refused-input";
 import { lessonClockInputSchema } from "@zoonk/core/lesson-player/lesson-clock-contract";
 import {
   type LessonClockOutcome,
   updateLessonClock,
 } from "@zoonk/core/lesson-player/update-lesson-clock";
+import { appPostRoute, readJsonBody } from "@zoonk/learner-web/lib/http/app-post-route";
+import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 
 /** A route, not a Server Action: the pause sent as the page hides is a keepalive request. */
 export const POST = appPostRoute<{ lessonId: string }>(

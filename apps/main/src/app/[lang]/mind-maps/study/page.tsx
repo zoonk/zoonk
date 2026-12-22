@@ -1,7 +1,3 @@
-import { AuthGateScreen } from "@/components/auth-gate";
-import { MainLearnProvider } from "@/components/learn/main-learn-provider";
-import { TaskNotFound } from "@/components/learn/task-not-found";
-import { redirect } from "@/i18n/navigation";
 import { readOpeningLessons } from "@/lib/mind-maps/read-opening-lessons";
 import { getCurrentGoal } from "@zoonk/core/goals/get-active-goal-id";
 import { listGoalMindMaps } from "@zoonk/core/mind-maps/list-goal-mind-maps";
@@ -11,6 +7,10 @@ import {
   readMindMapPlace,
   readMindMapTab,
 } from "@zoonk/learn/mind-maps/_utils/mind-map-urls";
+import { AuthGateScreen } from "@zoonk/learner-web/components/auth-gate";
+import { MainLearnProvider } from "@zoonk/learner-web/components/learn/main-learn-provider";
+import { TaskNotFound } from "@zoonk/learner-web/components/learn/task-not-found";
+import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { buildMindMapDeck, findDeckStart } from "@zoonk/player/mind-maps/mind-map-deck";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";

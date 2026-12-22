@@ -1,10 +1,5 @@
 "use client";
 
-import { useSignUpHref } from "@/components/learn/use-sign-up-href";
-import { Link, useRouter } from "@/i18n/navigation";
-import { type LessonRequest, useLessonWriting } from "@/lib/lessons/use-lesson-writing";
-import { readLessonReadiness } from "@/lib/session/read-lesson-readiness";
-import { useWorkflowRun } from "@/lib/workflow/use-workflow-run";
 import { trackEvent } from "@zoonk/core/analytics/client";
 import { type LessonWaitingResult } from "@zoonk/core/lookahead/get-lesson-waiting-state";
 import { LessonNotWrittenNotice } from "@zoonk/learn/_components/lesson-not-written-notice";
@@ -31,6 +26,14 @@ import {
   WaitStrip,
   useRunWait,
 } from "@zoonk/learn/wait/wait-strip";
+import { useSignUpHref } from "@zoonk/learner-web/components/learn/use-sign-up-href";
+import { Link, useRouter } from "@zoonk/learner-web/i18n/navigation";
+import {
+  type LessonRequest,
+  useLessonWriting,
+} from "@zoonk/learner-web/lib/lessons/use-lesson-writing";
+import { readLessonReadiness } from "@zoonk/learner-web/lib/session/read-lesson-readiness";
+import { useWorkflowRun } from "@zoonk/learner-web/lib/workflow/use-workflow-run";
 import { useMountTime } from "@zoonk/ui/hooks/use-mount-time";
 import { useExtracted } from "next-intl";
 import { useState } from "react";

@@ -1,11 +1,11 @@
-import { AuthGateScreen } from "@/components/auth-gate";
-import { MainLearnProvider } from "@/components/learn/main-learn-provider";
-import { TaskNotFound } from "@/components/learn/task-not-found";
 import { StoryHostView } from "@/components/session/story-host-view";
-import { getTutorViewer } from "@/lib/learn/tutor-viewer";
 import { getLearningProfile } from "@zoonk/core/profile/get-learning-profile";
 import { getSession } from "@zoonk/core/users/get-session";
 import { getExplanation } from "@zoonk/core/view-models/explain/get-explanation";
+import { AuthGateScreen } from "@zoonk/learner-web/components/auth-gate";
+import { MainLearnProvider } from "@zoonk/learner-web/components/learn/main-learn-provider";
+import { TaskNotFound } from "@zoonk/learner-web/components/learn/task-not-found";
+import { getTutorViewer } from "@zoonk/learner-web/lib/learn/tutor-viewer";
 import { wordLessonTutor } from "@zoonk/player/questions/tutor-suggestion-words";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { isUuid } from "@zoonk/utils/uuid";

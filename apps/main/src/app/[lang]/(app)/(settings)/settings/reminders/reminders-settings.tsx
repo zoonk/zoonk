@@ -1,11 +1,11 @@
 "use client";
 
 import { setNewsletterAction } from "@/lib/newsletter-actions";
-import { getRemindersSignUpHref } from "@/lib/reminders/reminders-sign-up-href";
-import { updateStudyReminderAction } from "@/lib/reminders/study-reminder-actions";
 import { type StudyReminderView } from "@zoonk/core/reminders/study-reminder-contract";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { RemindersScreen } from "@zoonk/learn/reminders/reminders-screen";
+import { getRemindersSignUpHref } from "@zoonk/learner-web/lib/reminders/reminders-sign-up-href";
+import { updateStudyReminderAction } from "@zoonk/learner-web/lib/reminders/study-reminder-actions";
 
 export function RemindersSettings({
   reminder,

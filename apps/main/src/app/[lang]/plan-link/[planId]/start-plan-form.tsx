@@ -5,10 +5,10 @@ import {
   CourseStartFailureNote,
 } from "@/components/public/course-start-failure";
 import { isStartBlocked } from "@/components/public/course-start-remedy";
-import { useRouter } from "@/i18n/navigation";
-import { answerHere, openingHere } from "@/lib/session/tap-answer";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { received, useLiveLimit } from "@zoonk/learn/_components/help-limit-notice";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { answerHere, openingHere } from "@zoonk/learner-web/lib/session/tap-answer";
 import { safeAsync } from "@zoonk/utils/error";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useExtracted } from "next-intl";

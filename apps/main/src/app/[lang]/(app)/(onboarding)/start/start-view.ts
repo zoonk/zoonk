@@ -1,5 +1,4 @@
 import { getGoalLimit } from "@/lib/goals/goal-limit-reason";
-import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
 import {
   getAllowanceCacheTag,
   getGoalsCacheTag,
@@ -12,6 +11,7 @@ import { getSession } from "@zoonk/core/users/get-session";
 import { getOnboardingDraft } from "@zoonk/core/view-models/onboarding/get-onboarding-draft";
 import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { getStartMaterial } from "@zoonk/core/view-models/onboarding/start-material";
+import { getLearnerBuddy } from "@zoonk/learner-web/lib/learn/learner-buddy";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheTag } from "next/cache";
 

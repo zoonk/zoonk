@@ -1,7 +1,7 @@
 "use client";
 
 import { SectionNav } from "@/components/learn/section-nav";
-import { getMenu } from "@/lib/menu";
+import { getMenu } from "@zoonk/learner-web/lib/menu";
 import { useExtracted } from "next-intl";
 import { useStatsPages } from "./stats-pages";
 

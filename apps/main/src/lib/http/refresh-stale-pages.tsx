@@ -1,9 +1,12 @@
 "use client";
 
+import {
+  onOtherTabWrite,
+  takeSettledAppWrites,
+} from "@zoonk/learner-web/lib/http/app-write-ledger";
 import { type RouterTransitionType } from "next";
 import { usePathname, useRouter, useSelectedLayoutSegment } from "next/navigation";
 import { useEffect, useEffectEvent, useLayoutEffect, useRef } from "react";
-import { onOtherTabWrite, takeSettledAppWrites } from "./app-write-ledger";
 
 /** Next.js's default stale time for a page the browser keeps. */
 const STALE_MS = 300_000;

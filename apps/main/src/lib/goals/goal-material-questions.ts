@@ -3,11 +3,11 @@
 import { type MaterialQuestionAnswer } from "@zoonk/core/library/sources/material-question-contract";
 import { received } from "@zoonk/learn/_components/help-limit-notice";
 import { type MaterialQuestionOutcome } from "@zoonk/learn/onboarding/onboarding-actions";
+import { postFromBrowser } from "@zoonk/learner-web/lib/api/browser-api";
 import { type getUsageRefusal } from "@zoonk/player/questions/lesson-question-refusal";
 import { safeAsync } from "@zoonk/utils/error";
 import { httpStatus } from "@zoonk/utils/http-status";
 import { isJsonObject } from "@zoonk/utils/json";
-import { postFromBrowser } from "../api/browser-api";
 
 const HTTP_UNAUTHORIZED = 401;
 const HTTP_FORBIDDEN = 403;

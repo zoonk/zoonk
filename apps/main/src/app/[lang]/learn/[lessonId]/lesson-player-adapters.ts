@@ -1,6 +1,4 @@
-import { setSoundsEnabledAction } from "@/app/[lang]/(app)/(settings)/settings/appearance/actions";
 import { requestCodeRun } from "@/lib/code-runs/code-run-request";
-import { postToApp } from "@/lib/http/post-to-app";
 import { setReadingScriptAction } from "@/lib/language/reading-script-action";
 import { sendLessonClock } from "@/lib/lessons/lesson-clock-request";
 import {
@@ -9,13 +7,15 @@ import {
   requestAnswerExplanation,
   requestExampleLine,
 } from "@/lib/lessons/lesson-help-requests";
-import { STUDY_SESSION_PARAM } from "@/lib/lessons/lesson-player-params";
 import { checkLessonStep } from "@/lib/lessons/lesson-step-check";
 import { saveLessonIn } from "@/lib/saved-lessons/save-lesson";
 import { type LessonOpening } from "@/lib/session/lesson-opening";
 import { requestSpokenGrade } from "@/lib/speech/spoken-answer-request";
 import { SPOKEN_TAKE_REQUESTS } from "@/lib/speech/spoken-take-requests";
 import { type LessonPlaceOutcome } from "@zoonk/core/lesson-player/update-lesson-place";
+import { postToApp } from "@zoonk/learner-web/lib/http/post-to-app";
+import { STUDY_SESSION_PARAM } from "@zoonk/learner-web/lib/lessons/lesson-player-params";
+import { setSoundsEnabledAction } from "@zoonk/learner-web/settings/appearance-actions";
 import { type LessonPlayerAdapters } from "@zoonk/player/lesson/lesson-player-types";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import {

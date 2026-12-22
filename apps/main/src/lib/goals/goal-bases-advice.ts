@@ -1,8 +1,8 @@
 "use client";
 
 import { type PathBasesAdvice } from "@zoonk/core/plans/plan-bases-advice-contract";
+import { postFromBrowser } from "@zoonk/learner-web/lib/api/browser-api";
 import { safeAsync } from "@zoonk/utils/error";
-import { postFromBrowser } from "../api/browser-api";
 
 /** Not a Server Action, so it never refreshes the page: it changes nothing. */
 export async function getGoalBasesAdvice(goalId: string): Promise<PathBasesAdvice | null> {

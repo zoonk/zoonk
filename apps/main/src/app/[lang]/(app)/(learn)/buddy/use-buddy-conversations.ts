@@ -1,7 +1,5 @@
 "use client";
 
-import { usePathname, useRouter } from "@/i18n/navigation";
-import { getFromBrowser, sendFromBrowser } from "@/lib/api/browser-api";
 import {
   type BuddyConversations,
   type LessonQuestionResource,
@@ -10,6 +8,8 @@ import {
   type BuddyConversation,
   type BuddyConversationList,
 } from "@zoonk/learn/buddies/buddy-screen";
+import { usePathname, useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { getFromBrowser, sendFromBrowser } from "@zoonk/learner-web/lib/api/browser-api";
 import { safeAsync } from "@zoonk/utils/error";
 import { currentVisit, onNavigationStart } from "@zoonk/utils/page-visit";
 import { startTransition, useEffect, useRef, useState } from "react";

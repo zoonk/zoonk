@@ -54,6 +54,7 @@ const PACKAGE_ROOTS: Record<PackageName, string> = {
   api: "apps/api",
   apple: "apps/apple",
   learn: "packages/learn",
+  "learner-web": "packages/learner-web",
   main: "apps/main",
   player: "packages/player",
 };

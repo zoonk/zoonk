@@ -1,5 +1,5 @@
-import { Link } from "@/i18n/navigation";
 import { type Tone } from "@/lib/public/tones";
+import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { BRAND_NAME } from "@zoonk/utils/brand";
 import { type ReactNode } from "react";
 import { PublicTopBarSurface } from "./public-top-bar-surface";

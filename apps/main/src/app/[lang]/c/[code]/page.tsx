@@ -1,7 +1,6 @@
 /* oxlint-disable no-magic-numbers -- Where a poster's pieces lie, in the design's pixels. */
 import { CourseClosing } from "@/components/catalog-site/course-bar";
 import { CertificateClaimArrival } from "@/components/learn/certificate-claim-arrival";
-import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { Cast, Scene } from "@/components/marketing/poster";
 import { Field } from "@/components/marketing/poster-field";
 import { PUBLIC_CONTAINER_CLASS } from "@/components/public/landing-styles";
@@ -19,6 +18,7 @@ import { listCurrentUserCertificates } from "@zoonk/core/certificates/list-certi
 import { getPublicLibraryCourse } from "@zoonk/core/library/courses/get-library-course";
 import { SubscribeMainAction } from "@zoonk/learn/_components/subscribe-gate";
 import { CertificateGate, CertificateVerified } from "@zoonk/learn/certificates/certificate-page";
+import { MainLearnProvider } from "@zoonk/learner-web/components/learn/main-learn-provider";
 import { BottomBar } from "@zoonk/ui/components/bottom-bar";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";

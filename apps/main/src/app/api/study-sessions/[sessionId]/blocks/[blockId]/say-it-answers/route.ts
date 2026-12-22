@@ -1,8 +1,8 @@
-import { appPostRoute } from "@/lib/http/app-post-route";
-import { readStudyAnswer } from "@/lib/session/read-study-answer";
 import { sayItListeningInputSchema } from "@zoonk/core/sessions/say-it-contract";
 import { answerSayItListening } from "@zoonk/core/sessions/say-it-listening";
 import { type SayItListenOutcome } from "@zoonk/learn/session/session-types";
+import { appPostRoute } from "@zoonk/learner-web/lib/http/app-post-route";
+import { readStudyAnswer } from "@zoonk/learner-web/lib/session/read-study-answer";
 
 export const POST = appPostRoute<{ blockId: string; sessionId: string }>(
   "sayItAnswerRoute",

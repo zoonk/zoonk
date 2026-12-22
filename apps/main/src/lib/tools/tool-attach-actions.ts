@@ -1,11 +1,11 @@
 "use client";
 
-import { ensureGuestSession } from "@/lib/guest/ensure-guest-session";
 import { shrinkPhoto } from "@/lib/uploads/shrink-photo";
 import {
   type AttachOutcome,
   type GoalAttachActions,
 } from "@zoonk/learn/onboarding/onboarding-actions";
+import { ensureGuestSession } from "@zoonk/learner-web/lib/guest/ensure-guest-session";
 import {
   attachGoalFile,
   attachGoalLink,

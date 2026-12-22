@@ -1,6 +1,5 @@
 "use client";
 
-import { postFromBrowser, sendFromBrowser } from "@/lib/api/browser-api";
 import {
   type SpokenTakeDispute,
   type SpokenTakeRecording,
@@ -10,6 +9,7 @@ import {
   type SpokenRecordingOutcome,
   type SpokenTakeRequests,
 } from "@zoonk/learn/speech/spoken-dispute";
+import { postFromBrowser, sendFromBrowser } from "@zoonk/learner-web/lib/api/browser-api";
 
 const NOT_FOUND = 404;
 

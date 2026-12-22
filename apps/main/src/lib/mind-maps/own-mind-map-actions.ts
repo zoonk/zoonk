@@ -1,7 +1,5 @@
 "use client";
 
-import { getFromBrowser, sendFromBrowser } from "@/lib/api/browser-api";
-import { noteSettledAppWrite } from "@/lib/http/app-write-ledger";
 import {
   type MindMapShare,
   type OwnMindMapView,
@@ -9,6 +7,8 @@ import {
   ownMindMapSchema,
 } from "@zoonk/core/mind-maps/own-map-contract";
 import { type OwnMindMapActions } from "@zoonk/learn/mind-maps/own-mind-map-actions";
+import { getFromBrowser, sendFromBrowser } from "@zoonk/learner-web/lib/api/browser-api";
+import { noteSettledAppWrite } from "@zoonk/learner-web/lib/http/app-write-ledger";
 import { toWebOwnFileUrl } from "@zoonk/utils/user-blobs";
 
 function mapPath(id: string) {

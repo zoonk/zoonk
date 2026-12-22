@@ -1,11 +1,11 @@
 "use server";
 
-import { logRefusedInput } from "@/lib/refused-input";
 import { anytimeMockInputSchema } from "@zoonk/core/exams/mocks/mock-contract";
 import {
   type StartAnytimeMockResult,
   startAnytimeMock,
 } from "@zoonk/core/exams/mocks/start-anytime-mock";
+import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 
 const goalIdSchema = uuidSchema();

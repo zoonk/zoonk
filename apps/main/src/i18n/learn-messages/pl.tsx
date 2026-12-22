@@ -1,10 +1,11 @@
 import learn from "@zoonk/learn/messages/pl.po";
+import { mergeMessages } from "@zoonk/learner-web/i18n/merge-messages";
+import learnerWeb from "@zoonk/learner-web/messages/pl.po";
 import player from "@zoonk/player/messages/pl.po";
 import { NextIntlClientProvider } from "next-intl";
 import app from "../../../messages/pl.po";
-import { mergeMessages } from "../merge-messages";
 
-const messages = mergeMessages(player, learn, app);
+const messages = mergeMessages(player, learn, learnerWeb, app);
 
 export function LearnMessagesPl({
   children,

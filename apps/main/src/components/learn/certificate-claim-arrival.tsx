@@ -1,9 +1,9 @@
 "use client";
 
-import { stayingHere } from "@/lib/session/tap-answer";
+import { markCertificateShownAction } from "@zoonk/learner-web/components/learn/certificate-actions";
+import { stayingHere } from "@zoonk/learner-web/lib/session/tap-answer";
 import { safeAsync } from "@zoonk/utils/error";
 import { useEffect } from "react";
-import { markCertificateShownAction } from "./certificate-actions";
 
 type ClaimArrival = { codes: string[]; destination: string; stillHere: () => Promise<boolean> };
 

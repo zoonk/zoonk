@@ -1,5 +1,5 @@
-import { getAppLocale } from "@/i18n/locale";
 import { type SolutionSlug } from "@/lib/public/marketing-pages";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getLocaleExampleSet } from "./locale-example-sets";
 

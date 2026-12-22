@@ -1,18 +1,18 @@
 "use client";
 
-import { useRouter } from "@/i18n/navigation";
-import { startWritingFromBrowser } from "@/lib/essays/writing-requests";
-import {
-  forgetWritingStartHandoff,
-  readWritingStartHandoff,
-} from "@/lib/essays/writing-start-handoff";
-import { useContinueStudy } from "@/lib/session/use-study-navigation";
 import { type TomorrowTask } from "@zoonk/learn/writing/writing-screen";
 import {
   WritingStartScreen,
   type WritingStartState,
   toWritingStartState,
 } from "@zoonk/learn/writing/writing-start";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { startWritingFromBrowser } from "@zoonk/learner-web/lib/essays/writing-requests";
+import {
+  forgetWritingStartHandoff,
+  readWritingStartHandoff,
+} from "@zoonk/learner-web/lib/essays/writing-start-handoff";
+import { useContinueStudy } from "@zoonk/learner-web/lib/session/use-study-navigation";
 import { useEffect } from "react";
 
 const HREFS = { exit: "/today" };

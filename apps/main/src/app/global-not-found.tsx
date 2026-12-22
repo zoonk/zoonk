@@ -1,6 +1,7 @@
+import { MainLearnerSite } from "@/components/learn/main-learner-site";
 import { PublicNotFound } from "@/components/public/public-not-found";
 import { ClientMessagesProvider } from "@/i18n/client-messages-provider";
-import { LOCALE_HEADER, routing } from "@/i18n/routing";
+import { LOCALE_HEADER, routing } from "@zoonk/learner-web/i18n/routing";
 import { FONT_VARIABLES } from "@zoonk/ui/fonts";
 import { type Metadata } from "next";
 import { hasLocale } from "next-intl";
@@ -29,7 +30,9 @@ async function LocalizedNotFound() {
   return (
     <ClientMessagesProvider scope="notFound">
       <div className="contents" lang={locale}>
-        <PublicNotFound />
+        <MainLearnerSite>
+          <PublicNotFound />
+        </MainLearnerSite>
       </div>
     </ClientMessagesProvider>
   );

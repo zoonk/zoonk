@@ -1,6 +1,5 @@
 "use client";
 
-import { saveCertificateNameAction } from "@/components/learn/certificate-actions";
 import { Field, Headline, em } from "@/components/marketing/poster-field";
 import { type CertificateFacts } from "@zoonk/core/certificates/certificate-contract";
 import { CertificateDetails } from "@zoonk/learn/certificates/certificate-details";
@@ -18,6 +17,7 @@ import {
   CertificateVerified,
 } from "@zoonk/learn/certificates/certificate-page";
 import { LearnLink } from "@zoonk/learn/learn-link";
+import { saveCertificateNameAction } from "@zoonk/learner-web/components/learn/certificate-actions";
 import { BackLink } from "@zoonk/ui/components/page-top";
 import { type CertificateLinks } from "@zoonk/utils/certificate-links";
 import { useExtracted } from "next-intl";

@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "@/i18n/navigation";
 import {
   forgetHandedOffGoal,
   getHandedOffGoal,
@@ -11,6 +10,7 @@ import {
   StartSentGoal,
   StartWaitSkeleton,
 } from "@zoonk/learn/onboarding/onboarding-skeletons";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { useSearchParams } from "next/navigation";
 import { DRAFT_PARAM } from "./start-params";
 

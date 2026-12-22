@@ -1,9 +1,9 @@
 import "server-only";
-import { type LessonRequest } from "@/lib/lessons/use-lesson-writing";
 import { type LessonLimit } from "@zoonk/learn/_components/help-limit-notice";
 import { type LessonNotWritten } from "@zoonk/learn/_components/lesson-not-written-notice";
 import { type NextStopLesson } from "@zoonk/learn/session/next-stop-screen";
 import { type LessonStatus } from "@zoonk/learn/session/session-types";
+import { type LessonRequest } from "@zoonk/learner-web/lib/lessons/use-lesson-writing";
 
 /** What the address asked for and the next lesson as it's saved; null for a stop that isn't a lesson. */
 type AskedLesson = {

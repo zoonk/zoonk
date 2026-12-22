@@ -1,8 +1,8 @@
 import "server-only";
-import { getAppLocale } from "@/i18n/locale";
 import { type ReadyLessonsPage } from "@zoonk/core/catalog/ready-lesson-contract";
 import { listReadyLessons } from "@zoonk/core/catalog/ready-lessons";
 import { getPathOnboarding } from "@zoonk/core/view-models/onboarding/get-onboarding";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 
 export const NO_READY_LESSONS: ReadyLessonsPage = { lessons: [], nextCursor: null };
 

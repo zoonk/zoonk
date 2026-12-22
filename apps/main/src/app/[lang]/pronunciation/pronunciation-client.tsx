@@ -1,8 +1,5 @@
 "use client";
 
-import { useRouter } from "@/i18n/navigation";
-import { postToApp } from "@/lib/http/post-to-app";
-import { type LearnerBuddy } from "@/lib/learn/learner-buddy";
 import { SPOKEN_TAKE_REQUESTS } from "@/lib/speech/spoken-take-requests";
 import { type PronunciationReviewsView } from "@zoonk/core/language/pronunciation/pronunciation-contract";
 import {
@@ -10,6 +7,9 @@ import {
   PronunciationReviewScreen,
   type PronunciationRoundActions,
 } from "@zoonk/learn/language/pronunciation/pronunciation-review-screen";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { postToApp } from "@zoonk/learner-web/lib/http/post-to-app";
+import { type LearnerBuddy } from "@zoonk/learner-web/lib/learn/learner-buddy";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useMemo } from "react";
 import { finishPronunciationRoundAction } from "./pronunciation-actions";

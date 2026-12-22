@@ -1,5 +1,5 @@
-import { LOCALE_COOKIE_MAX_AGE } from "@/i18n/routing";
-import { isSameOriginRequest } from "@/lib/http/is-same-origin-request";
+import { LOCALE_COOKIE_MAX_AGE } from "@zoonk/learner-web/i18n/routing";
+import { isSameOriginRequest } from "@zoonk/learner-web/lib/http/is-same-origin-request";
 import { LOCALE_COOKIE, isValidLocale } from "@zoonk/utils/locale";
 import { type NextRequest, NextResponse } from "next/server";
 

@@ -6,14 +6,14 @@ import {
 } from "@/app/[lang]/(app)/(onboarding)/start/course-start-actions";
 import { useOnboardingNavigation } from "@/app/[lang]/(app)/(onboarding)/start/use-onboarding-navigation";
 import { useKeepVisitorFrame } from "@/components/learner/learner-seed-provider";
-import { useRouter } from "@/i18n/navigation";
-import { ensureGuestSession } from "@/lib/guest/ensure-guest-session";
 import { getCourseStartHref } from "@/lib/public/public-hrefs";
-import { answerHere, openingAsGuest } from "@/lib/session/tap-answer";
 import { type OnboardingOwnLevel } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { received, useLiveLimit } from "@zoonk/learn/_components/help-limit-notice";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { usePlayMissionDone } from "@zoonk/learn/missions/mission-done-context";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { ensureGuestSession } from "@zoonk/learner-web/lib/guest/ensure-guest-session";
+import { answerHere, openingAsGuest } from "@zoonk/learner-web/lib/session/tap-answer";
 import { safeAsync } from "@zoonk/utils/error";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useState, useTransition } from "react";

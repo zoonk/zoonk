@@ -1,7 +1,7 @@
-import { postFromBrowser } from "@/lib/api/browser-api";
-import { readRefusedLimit } from "@/lib/api/refused-limit";
 import { type TestOutScope } from "@zoonk/core/learner/test-out/test-out-contract";
 import { type HelpLimit } from "@zoonk/learn/_components/help-limit-notice";
+import { postFromBrowser } from "@zoonk/learner-web/lib/api/browser-api";
+import { readRefusedLimit } from "@zoonk/learner-web/lib/api/refused-limit";
 import { getString } from "@zoonk/utils/json";
 
 export type TestOutOpening =

@@ -1,6 +1,5 @@
 "use client";
 
-import { Link, useRouter } from "@/i18n/navigation";
 import { fillField } from "@/lib/fill-field";
 import { useSendGoal } from "@/lib/goals/use-send-goal";
 import { GOAL_PARAM, getGoalStartHref } from "@/lib/public/public-hrefs";
@@ -15,6 +14,7 @@ import {
   GoalFieldSubmit,
   GoalFieldText,
 } from "@zoonk/learn/onboarding/entry/goal-field";
+import { Link, useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { useExtracted } from "next-intl";
 import { type ReactNode, useId, useRef, useTransition } from "react";

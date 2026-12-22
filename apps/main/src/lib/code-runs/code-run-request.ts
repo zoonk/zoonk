@@ -1,6 +1,6 @@
 "use client";
 
-import { postFromBrowser } from "@/lib/api/browser-api";
+import { postFromBrowser } from "@zoonk/learner-web/lib/api/browser-api";
 import { type CodeRunOutcome, type RunCode } from "@zoonk/player/lesson/lesson-player-types";
 import { safeAsync } from "@zoonk/utils/error";
 

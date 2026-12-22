@@ -1,9 +1,9 @@
 import { type LibraryOutline } from "@/data/catalog/resolve-catalog-route";
-import { Link } from "@/i18n/navigation";
 import { getChapterHref, getLessonHref } from "@/lib/public/public-hrefs";
 import { getLevelLabels } from "@/lib/public/public-labels";
 import { listCourseLevels } from "@zoonk/core/library/courses/course-levels";
 import { type CourseFormat, type CourseLevel } from "@zoonk/db/enums";
+import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { ChevronDownIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { type CourseTone } from "./course-tone";

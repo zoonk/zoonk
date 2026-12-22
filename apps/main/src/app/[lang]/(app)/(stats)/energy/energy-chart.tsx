@@ -1,6 +1,6 @@
-import { getAppLocale } from "@/i18n/locale";
 import { type EnergyDay } from "@zoonk/core/progress/energy";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import {
   ChartInspector,
   ChartInspectorPoint,

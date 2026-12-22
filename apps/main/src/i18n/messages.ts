@@ -1,8 +1,9 @@
 import "server-only";
 import { learnMessages } from "@zoonk/learn/messages";
+import { mergeMessages } from "@zoonk/learner-web/i18n/merge-messages";
+import { learnerWebMessages } from "@zoonk/learner-web/messages";
 import { playerMessages } from "@zoonk/player/messages";
 import { isJsonObject } from "@zoonk/utils/json";
-import { mergeMessages } from "./merge-messages";
 
 type Messages = Record<string, unknown>;
 
@@ -17,13 +18,14 @@ async function appMessages(locale: string): Promise<Messages> {
 }
 
 async function loadAllMessages(locale: string): Promise<Messages> {
-  const [player, learn, app] = await Promise.all([
+  const [player, learn, learnerWeb, app] = await Promise.all([
     playerMessages(locale),
     learnMessages(locale),
+    learnerWebMessages(locale),
     appMessages(locale),
   ]);
 
-  return mergeMessages(player, learn, app);
+  return mergeMessages(player, learn, learnerWeb, app);
 }
 
 const CLIENT_NAMESPACES = {

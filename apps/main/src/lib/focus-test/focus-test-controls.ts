@@ -1,11 +1,11 @@
 "use server";
 
-import { logRefusedInput } from "@/lib/refused-input";
 import {
   type FocusTestSummary,
   focusTestControlsInputSchema,
 } from "@zoonk/core/learner/placement/focus-test-contract";
 import { updateFocusTest } from "@zoonk/core/learner/placement/update-focus-test";
+import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 import { isUuid } from "@zoonk/utils/uuid";
 
 /**

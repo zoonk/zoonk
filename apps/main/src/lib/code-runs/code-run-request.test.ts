@@ -5,7 +5,9 @@ import { requestCodeRun } from "./code-run-request";
 
 const api = vi.hoisted(() => ({ response: null as Response | null }));
 
-vi.mock(import("../api/browser-api"), () => ({ postFromBrowser: async () => api.response }));
+vi.mock(import("@zoonk/learner-web/lib/api/browser-api"), () => ({
+  postFromBrowser: async () => api.response,
+}));
 
 const RUN_ID = "ec8eedd5-7adf-48aa-b686-ed38e40340b5";
 const REQUEST_ID = "afff9e26-a25b-4dba-adb3-18673729ab25";

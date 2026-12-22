@@ -1,9 +1,7 @@
 "use client";
 
 import { SectionNav, type SectionNavItem } from "@/components/learn/section-nav";
-import { usePathname } from "@/i18n/navigation";
 import { logout } from "@/lib/logout";
-import { getMenu } from "@/lib/menu";
 import {
   ListGroup,
   ListRowBody,
@@ -17,6 +15,8 @@ import {
 import { useFormatTimeOfDay } from "@zoonk/learn/_utils/time-format";
 import { BuddyArt } from "@zoonk/learn/buddies/buddy-art";
 import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
+import { usePathname } from "@zoonk/learner-web/i18n/navigation";
+import { getMenu } from "@zoonk/learner-web/lib/menu";
 import {
   BellIcon,
   BrainIcon,

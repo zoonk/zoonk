@@ -1,8 +1,8 @@
 import "server-only";
-import { getAppLocale } from "@/i18n/locale";
 import { type PlayableStepImage } from "@zoonk/core/lesson-player/playable-lesson";
 import { type LessonScreenSuggestion } from "@zoonk/core/lesson-questions/contract";
 import { type ActivityReadings } from "@zoonk/core/library/activities/activity-readings";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { type ReplyConversation } from "@zoonk/player/preview/preview-replies";
 import { getFormattingLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";

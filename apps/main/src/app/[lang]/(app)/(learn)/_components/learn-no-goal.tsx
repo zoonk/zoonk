@@ -1,7 +1,7 @@
-import { AuthGatePage, GatedPage } from "@/components/auth-gate";
 import { getSession } from "@zoonk/core/users/get-session";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { StopsLine } from "@zoonk/learn/_components/stops-line";
+import { AuthGatePage, GatedPage } from "@zoonk/learner-web/components/auth-gate";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { getExtracted } from "next-intl/server";
 

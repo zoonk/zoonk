@@ -1,7 +1,5 @@
-import { AuthGate } from "@/components/auth-gate";
 import { loadOptionalData } from "@/data/_utils/load-optional-data";
 import { getBeltLabel } from "@/lib/belt-colors";
-import { getMenu } from "@/lib/menu";
 import { type EnergyData } from "@zoonk/core/progress/energy";
 import { type BeltLevelDetails } from "@zoonk/core/progress/get-belt-level";
 import { getCurrentUserProgress } from "@zoonk/core/progress/get-current-user-progress";
@@ -18,6 +16,8 @@ import { type ScorePerformance } from "@zoonk/core/progress/score-performance";
 import { getSession } from "@zoonk/core/users/get-session";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
+import { AuthGate } from "@zoonk/learner-web/components/auth-gate";
+import { getMenu } from "@zoonk/learner-web/lib/menu";
 import { Belt } from "@zoonk/ui/components/belt";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { EnergyBattery } from "@zoonk/ui/components/energy-battery";

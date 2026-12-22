@@ -2,7 +2,6 @@
 
 import { readFirstLessonAction } from "@/app/[lang]/(app)/(onboarding)/start/first-lesson-action";
 import { retryGenerationAction } from "@/app/[lang]/(app)/(onboarding)/start/onboarding-actions";
-import { Link } from "@/i18n/navigation";
 import { readGoalGenerationId } from "@/lib/goals/read-goal-generation-id";
 import {
   type GoalPlace,
@@ -10,7 +9,6 @@ import {
   getGoalPlaceHref,
   getGoalSetupHref,
 } from "@/lib/public/public-hrefs";
-import { useWorkflowRun } from "@/lib/workflow/use-workflow-run";
 import { type GoalPathView } from "@zoonk/core/goals/goal-contract";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
@@ -20,6 +18,8 @@ import { SetupStrip } from "@zoonk/learn/onboarding/steps/setup-strip";
 import { NO_PLAN, getSetupWait } from "@zoonk/learn/onboarding/steps/setup-wait";
 import { getRunStop } from "@zoonk/learn/onboarding/steps/wait-run";
 import { type FirstLessonRead, useFirstLesson } from "@zoonk/learn/onboarding/use-first-lesson";
+import { Link } from "@zoonk/learner-web/i18n/navigation";
+import { useWorkflowRun } from "@zoonk/learner-web/lib/workflow/use-workflow-run";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { useExtracted } from "next-intl";
 import { type ComponentProps, type ReactNode, useEffect, useState } from "react";

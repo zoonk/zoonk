@@ -9,7 +9,6 @@ import { isStartBlocked } from "@/components/public/course-start-remedy";
 import { hasAccount } from "@/components/public/no-account-note";
 import { type CourseStartFailure, useCourseStart } from "@/components/public/use-course-start";
 import { readHeldGoals } from "@/lib/goals/held-goals";
-import { useLearnerSummary } from "@/lib/learner/use-learner-summary";
 import { CHAPTER_PARAM, LOCALE_FIELD } from "@/lib/public/public-hrefs";
 import { type LimitWords, useLiveLimit } from "@zoonk/learn/_components/help-limit-notice";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
@@ -31,6 +30,7 @@ import {
   toLevelAnswer,
 } from "@zoonk/learn/onboarding/steps/level-choices";
 import { GoalSlots } from "@zoonk/learn/shell/goal-slots";
+import { useLearnerSummary } from "@zoonk/learner-web/lib/learner/use-learner-summary";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";

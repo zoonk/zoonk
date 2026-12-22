@@ -1,11 +1,11 @@
-import { AuthGateScreen } from "@/components/auth-gate";
-import { MainLearnProvider } from "@/components/learn/main-learn-provider";
-import { TaskNotFound } from "@/components/learn/task-not-found";
 import { getAnswersHref } from "@/lib/essays/answers-href";
 import { getWritingAttempt } from "@zoonk/core/exams/essays/get-writing-attempt";
 import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
 import { TaskSkeleton } from "@zoonk/learn/_components/task-layout";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
+import { AuthGateScreen } from "@zoonk/learner-web/components/auth-gate";
+import { MainLearnProvider } from "@zoonk/learner-web/components/learn/main-learn-provider";
+import { TaskNotFound } from "@zoonk/learner-web/components/learn/task-not-found";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";

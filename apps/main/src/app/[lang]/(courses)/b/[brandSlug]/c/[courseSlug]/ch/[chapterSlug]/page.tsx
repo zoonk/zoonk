@@ -5,9 +5,9 @@ import {
   type LibraryChapterRoute,
   resolveChapterRoute,
 } from "@/data/catalog/resolve-catalog-route";
-import { permanentRedirect } from "@/i18n/navigation";
 import { getCourseShareCardImage } from "@/lib/metadata/share-card-image";
 import { getChapterUrls } from "@/lib/public/public-canonical";
+import { permanentRedirect } from "@zoonk/learner-web/i18n/navigation";
 import { getContentLocale, getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";

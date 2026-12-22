@@ -1,8 +1,8 @@
 import "server-only";
-import { getStudyTimeZone } from "@/lib/learner/learner-clock";
 import { getGoalPath } from "@zoonk/core/plans/get-goal-plan";
 import { getGoalNext } from "@zoonk/core/stops/get-goal-next";
 import { type RevealedPlan } from "@zoonk/learn/onboarding/onboarding-actions";
+import { getStudyTimeZone } from "@zoonk/learner-web/lib/learner/learner-clock";
 
 /** Null when the plan can't be read. */
 export async function readRevealedPlan(goalId: string): Promise<RevealedPlan | null> {

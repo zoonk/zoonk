@@ -5,8 +5,6 @@ import {
 import { DRAFT_PARAM } from "@/app/[lang]/(app)/(onboarding)/start/start-params";
 import { loadStartView } from "@/app/[lang]/(app)/(onboarding)/start/start-view";
 import { LessonPlayerPreload } from "@/app/[lang]/explain/[goalId]/lazy-lesson-player";
-import { AuthGatePage } from "@/components/auth-gate";
-import { getMenu } from "@/lib/menu";
 import { readReadyLessons } from "@/lib/ready-lessons/read-ready-lessons";
 import { hasSessionCookie } from "@zoonk/auth/cookies";
 import { listCurrentUserGoalPaths } from "@zoonk/core/goals/list-current-user-goals";
@@ -25,6 +23,8 @@ import {
 import { PageSectionTitle } from "@zoonk/learn/_components/page";
 import { TodayPageHeader, TodayPractice } from "@zoonk/learn/today/today-at-rest";
 import { TodayShell } from "@zoonk/learn/today/today-shell";
+import { AuthGatePage } from "@zoonk/learner-web/components/auth-gate";
+import { getMenu } from "@zoonk/learner-web/lib/menu";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { PlayIcon } from "lucide-react";
 import { type Metadata } from "next";

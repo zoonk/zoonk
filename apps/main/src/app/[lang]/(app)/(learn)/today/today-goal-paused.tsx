@@ -1,8 +1,5 @@
 import { setGoalStatusAction } from "@/app/[lang]/(app)/(learn)/_components/goal-status-action";
 import { LearnGoalMenu } from "@/app/[lang]/(app)/(learn)/_components/learn-goal-menu";
-import { Link } from "@/i18n/navigation";
-import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
-import { getMenu } from "@/lib/menu";
 import { getCurrentGoal } from "@zoonk/core/goals/get-active-goal-id";
 import { getActiveGoalPractice } from "@zoonk/core/goals/get-active-goal-settings";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
@@ -14,6 +11,9 @@ import {
   TodayPageHeader,
   TodayPractice,
 } from "@zoonk/learn/today/today-at-rest";
+import { Link } from "@zoonk/learner-web/i18n/navigation";
+import { getLearnerBuddy } from "@zoonk/learner-web/lib/learn/learner-buddy";
+import { getMenu } from "@zoonk/learner-web/lib/menu";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { FlagIcon } from "lucide-react";

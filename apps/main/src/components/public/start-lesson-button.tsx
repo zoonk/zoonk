@@ -1,12 +1,12 @@
 "use client";
 
 import { CurrentPageLoginLink } from "@/components/current-page-login-link";
-import { useRouter } from "@/i18n/navigation";
-import { ensureGuestSession } from "@/lib/guest/ensure-guest-session";
-import { getLessonWritingHref } from "@/lib/lessons/lesson-writing-href";
-import { askToWriteLesson } from "@/lib/lessons/lesson-writing-request";
 import { withOrigin } from "@/lib/public/public-hrefs";
-import { answerHere, openingAsGuest } from "@/lib/session/tap-answer";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { ensureGuestSession } from "@zoonk/learner-web/lib/guest/ensure-guest-session";
+import { getLessonWritingHref } from "@zoonk/learner-web/lib/lessons/lesson-writing-href";
+import { askToWriteLesson } from "@zoonk/learner-web/lib/lessons/lesson-writing-request";
+import { answerHere, openingAsGuest } from "@zoonk/learner-web/lib/session/tap-answer";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { LogInIcon } from "lucide-react";
 import { useExtracted } from "next-intl";

@@ -1,7 +1,7 @@
 "use server";
 
-import { logRefusedInput } from "@/lib/refused-input";
 import { dismissGoalUploadRequest } from "@zoonk/core/library/sources/goal-upload-request";
+import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";

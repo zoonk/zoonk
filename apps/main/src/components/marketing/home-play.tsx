@@ -1,5 +1,5 @@
-import { Link } from "@/i18n/navigation";
 import { getFeatureHref } from "@/lib/public/marketing-pages";
+import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { ChevronRightIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { HomeLessons } from "./home-lessons";

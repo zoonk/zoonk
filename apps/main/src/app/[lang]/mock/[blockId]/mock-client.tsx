@@ -1,13 +1,13 @@
 "use client";
 
 import { MainAskTutor, type TutorViewer } from "@/components/learn/main-ask-tutor";
-import { useRouter } from "@/i18n/navigation";
-import { getFromBrowser } from "@/lib/api/browser-api";
-import { noteAppWrite, noteSettledAppWrite } from "@/lib/http/app-write-ledger";
-import { useReadAgainAfterWrites } from "@/lib/http/use-read-again-after-writes";
 import { type MockView } from "@zoonk/core/exams/mocks/mock-contract";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { type MockActions, MockScreen } from "@zoonk/learn/mock/mock-screen";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { getFromBrowser } from "@zoonk/learner-web/lib/api/browser-api";
+import { noteAppWrite, noteSettledAppWrite } from "@zoonk/learner-web/lib/http/app-write-ledger";
+import { useReadAgainAfterWrites } from "@zoonk/learner-web/lib/http/use-read-again-after-writes";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useMemo } from "react";

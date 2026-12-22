@@ -1,12 +1,12 @@
 "use client";
 
-import { readRefusedLimit } from "@/lib/api/refused-limit";
 import {
   type CodeRunPhase,
   type CodeRunResult,
   codeRunPhaseSchema,
   codeRunResultSchema,
 } from "@zoonk/core/library/activities/programs/sandbox-contract";
+import { readRefusedLimit } from "@zoonk/learner-web/lib/api/refused-limit";
 import { type CodeRunOutcome } from "@zoonk/player/lesson/lesson-player-types";
 import { safeAsync } from "@zoonk/utils/error";
 import { httpStatus } from "@zoonk/utils/http-status";

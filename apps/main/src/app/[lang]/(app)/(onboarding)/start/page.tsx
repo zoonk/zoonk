@@ -1,10 +1,10 @@
 import { LoginBarLink } from "@/components/login-bar-link";
-import { redirect } from "@/i18n/navigation";
 import { GOAL_PARAM, PLAN_PARAM } from "@/lib/public/public-hrefs";
 import { readReadyLessons } from "@/lib/ready-lessons/read-ready-lessons";
 import { getPathOnboarding } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import { OnboardingPage } from "@zoonk/learn/onboarding/onboarding-frame";
 import { StartEntrySkeleton } from "@zoonk/learn/onboarding/onboarding-skeletons";
+import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";

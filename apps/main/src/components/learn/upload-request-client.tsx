@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "@/i18n/navigation";
 import {
   attachGoalFile,
   attachGoalLink,
@@ -26,6 +25,7 @@ import {
   useAnsweredUploadRead,
   useRequestCopy,
 } from "@zoonk/learn/research/upload-request-card";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { FileSearchIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";

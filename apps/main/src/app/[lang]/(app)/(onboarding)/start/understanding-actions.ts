@@ -1,9 +1,7 @@
 "use server";
 
-import { postAsLearner } from "@/lib/api/learner-api";
 import { refusedLimitSchema } from "@/lib/api/refused-limit-schema";
 import { isBotGuest } from "@/lib/bot/is-bot-guest";
-import { logRefusedInput } from "@/lib/refused-input";
 import { LESSON_PLAYER_ERROR_CODES } from "@zoonk/core/lesson-player/error-codes";
 import { getOnboardingDraft } from "@zoonk/core/view-models/onboarding/get-onboarding-draft";
 import {
@@ -14,6 +12,8 @@ import { pathOnboardingDraftEditSchema } from "@zoonk/core/view-models/onboardin
 import { onboardingDraftViewSchema } from "@zoonk/core/view-models/onboarding/onboarding-view-schemas";
 import { revisePathOnboardingDraft } from "@zoonk/core/view-models/onboarding/revise-onboarding-draft";
 import { type StartUnderstandingOutcome } from "@zoonk/learn/onboarding/onboarding-actions";
+import { postAsLearner } from "@zoonk/learner-web/lib/api/learner-api";
+import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { isUuid } from "@zoonk/utils/uuid";

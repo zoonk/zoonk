@@ -1,8 +1,8 @@
-import { getAppLocale } from "@/i18n/locale";
 import { getProfileQuestions } from "@zoonk/core/profile/questions/get-profile-questions";
 import { Page } from "@zoonk/learn/_components/page";
 import { firstOpenAboutYouQuestion } from "@zoonk/learn/profile-questions/about-you-order";
 import { AboutYouQuestionSkeleton } from "@zoonk/learn/profile-questions/about-you-question-screen";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";

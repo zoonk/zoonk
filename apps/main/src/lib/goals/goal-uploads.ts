@@ -1,6 +1,5 @@
 "use client";
 
-import { getBrowserApiUrl } from "@/lib/browser-api-url";
 import { type SketchUpload } from "@zoonk/core/library/activities/sketch-contract";
 import {
   GUEST_MAX_UPLOAD_BYTES,
@@ -15,12 +14,16 @@ import {
 import { isSourceReadStatus } from "@zoonk/core/library/sources/source-read-status";
 import { received } from "@zoonk/learn/_components/help-limit-notice";
 import { type AttachOutcome } from "@zoonk/learn/onboarding/onboarding-actions";
+import { getFromBrowser, postFromBrowser } from "@zoonk/learner-web/lib/api/browser-api";
+import { getBrowserApiUrl } from "@zoonk/learner-web/lib/browser-api-url";
+import {
+  getWorkflowAuthHeaders,
+  readBrowserSession,
+} from "@zoonk/learner-web/lib/workflow/auth-headers";
 import { safeAsync } from "@zoonk/utils/error";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { getSourceUploadPathname } from "@zoonk/utils/user-blobs";
-import { getFromBrowser, postFromBrowser } from "../api/browser-api";
 import { readSentOnboardingMissions } from "../onboarding-missions/read-sent-missions";
-import { getWorkflowAuthHeaders, readBrowserSession } from "../workflow/auth-headers";
 
 const HTTP_UNAUTHORIZED = 401;
 const HTTP_UNPROCESSABLE = 422;

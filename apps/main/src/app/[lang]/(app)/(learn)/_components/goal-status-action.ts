@@ -1,7 +1,5 @@
 "use server";
 
-import { readLearnerSummary } from "@/lib/learner/read-learner-summary";
-import { logRefusedInput } from "@/lib/refused-input";
 import { pathGoalUpdateInputSchema } from "@zoonk/core/goals/goal-path-contract";
 import { updatePathGoal } from "@zoonk/core/goals/update-path-goal";
 import { type LearnerSummary } from "@zoonk/core/learner/summary/learner-summary-contract";
@@ -10,6 +8,8 @@ import { ownLevelChangeInputSchema } from "@zoonk/core/plans/own-level-contract"
 import { unlessPlanConflict } from "@zoonk/core/plans/plan-conflict";
 import { type GoalStatusOutcome } from "@zoonk/learn/journey/journey-screen";
 import { type PlanMissions } from "@zoonk/learn/plan/plan-context";
+import { readLearnerSummary } from "@zoonk/learner-web/lib/learner/read-learner-summary";
+import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 import { retryGenerationAction } from "../../(onboarding)/start/onboarding-actions";
 
 export async function setGoalStatusAction(

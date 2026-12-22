@@ -1,6 +1,6 @@
-import { postToApp } from "@/lib/http/post-to-app";
 import { requestSpokenGrade } from "@/lib/speech/spoken-answer-request";
 import { type SayItListenOutcome } from "@zoonk/learn/session/session-types";
+import { postToApp } from "@zoonk/learner-web/lib/http/post-to-app";
 import { type SayItActions } from "@zoonk/player/lesson/say-it-step";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 

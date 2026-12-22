@@ -1,8 +1,8 @@
 "use client";
 
-import { usePathname } from "@/i18n/navigation";
-import { getMenu } from "@/lib/menu";
 import { type LearnerSummaryPlaces } from "@zoonk/core/learner/summary/learner-summary-contract";
+import { usePathname } from "@zoonk/learner-web/i18n/navigation";
+import { getMenu } from "@zoonk/learner-web/lib/menu";
 
 /**
  * The places the frame lists: the summary's, with Your lessons while it's the page shown, as on

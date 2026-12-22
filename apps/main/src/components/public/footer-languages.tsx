@@ -1,8 +1,8 @@
 "use client";
 
-import { getPathname, usePathname } from "@/i18n/navigation";
 import { rememberLocale } from "@/i18n/remember-locale";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { getPathname, usePathname } from "@zoonk/learner-web/i18n/navigation";
 import { cn } from "@zoonk/ui/lib/utils";
 import { LOCALE_LABELS, SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { CheckIcon, ChevronDownIcon, GlobeIcon } from "lucide-react";

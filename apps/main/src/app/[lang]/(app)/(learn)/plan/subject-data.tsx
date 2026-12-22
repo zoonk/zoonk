@@ -1,7 +1,7 @@
-import { getTutorViewer } from "@/lib/learn/tutor-viewer";
 import { hasChapterMindMaps } from "@zoonk/core/mind-maps/mind-map-contract";
 import { getPathSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
 import { findSubjectPage } from "@zoonk/core/view-models/syllabus/written-subject-page";
+import { getTutorViewer } from "@zoonk/learner-web/lib/learn/tutor-viewer";
 import { getExtracted } from "next-intl/server";
 import { LearnNotFound } from "../_components/learn-not-found";
 import { SubjectProvider } from "./subject-screen-client";

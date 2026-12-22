@@ -1,9 +1,7 @@
 "use client";
 
 import { type TutorViewer } from "@/components/learn/main-ask-tutor";
-import { useRouter } from "@/i18n/navigation";
 import { getCourseStartHref, getGoalStartHref } from "@/lib/public/public-hrefs";
-import { useWorkflowRun } from "@/lib/workflow/use-workflow-run";
 import { trackEvent } from "@zoonk/core/analytics/client";
 import { type ExplanationView } from "@zoonk/core/view-models/explain/explanation-contract";
 import { type ExplainEnding } from "@zoonk/learn/explain/explain-ending";
@@ -14,6 +12,8 @@ import { DeclinedGoal } from "@zoonk/learn/onboarding/entry/goal-outcomes";
 import { OnboardingFrame } from "@zoonk/learn/onboarding/onboarding-frame";
 import { FailedMoment } from "@zoonk/learn/session/failed-moment";
 import { getLessonStoryBeats } from "@zoonk/learn/session/story/story-beats";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { useWorkflowRun } from "@zoonk/learner-web/lib/workflow/use-workflow-run";
 import { type LessonTutorWords } from "@zoonk/player/questions/tutor-suggestion-words";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { useExtracted } from "next-intl";

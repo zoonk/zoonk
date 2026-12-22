@@ -1,8 +1,8 @@
 import "server-only";
-import { getAppLocale } from "@/i18n/locale";
 import { getLocaleExampleSet } from "@/lib/public/examples/locale-example-sets";
 import { cutLevel } from "@zoonk/core/plans/path/cut-path-stages";
 import { type PlanPathView } from "@zoonk/core/plans/plan-path-view-contract";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 
 type PathStage = PlanPathView["stages"][number];
 type PathChapter = PathStage["chapters"][number];

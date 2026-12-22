@@ -5,8 +5,8 @@ import {
   type AnswerOutcome,
   type OnboardingAnswer,
 } from "@zoonk/learn/onboarding/onboarding-actions";
+import { sendFromBrowser } from "@zoonk/learner-web/lib/api/browser-api";
 import { safeAsync } from "@zoonk/utils/error";
-import { sendFromBrowser } from "../api/browser-api";
 
 /** Past this, a stalled connection says it didn't save instead of spinning: the API answers in about 3 s at worst. */
 const ANSWER_DEADLINE_MS = 15_000;

@@ -1,9 +1,9 @@
 "use client";
 
-import { LegalLink } from "@/i18n/navigation";
-import { hasSessionHint } from "@/lib/learner/session-hint";
-import { chooseUsageDataSharing } from "@/lib/usage-data/usage-data-choice";
 import { USAGE_NOTICE_ATTRIBUTE } from "@/lib/usage-data/usage-notice-script";
+import { LegalLink } from "@zoonk/learner-web/i18n/navigation";
+import { hasSessionHint } from "@zoonk/learner-web/lib/learner/session-hint";
+import { chooseUsageDataSharing } from "@zoonk/learner-web/lib/usage-data/usage-data-choice";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";

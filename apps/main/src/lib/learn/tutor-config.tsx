@@ -1,11 +1,11 @@
 "use client";
 
 import { undoMemoryChangesAction } from "@/app/[lang]/(app)/(settings)/settings/memory/actions";
-import { useSignUpHref } from "@/components/learn/use-sign-up-href";
-import { Link } from "@/i18n/navigation";
-import { getBrowserApiUrl } from "@/lib/browser-api-url";
-import { getWorkflowAuthHeaders } from "@/lib/workflow/auth-headers";
 import { MemoryUpdated } from "@zoonk/learn/memory/memory-updated";
+import { useSignUpHref } from "@zoonk/learner-web/components/learn/use-sign-up-href";
+import { Link } from "@zoonk/learner-web/i18n/navigation";
+import { getBrowserApiUrl } from "@zoonk/learner-web/lib/browser-api-url";
+import { getWorkflowAuthHeaders } from "@zoonk/learner-web/lib/workflow/auth-headers";
 import { type LessonTutorConfig } from "@zoonk/player/lesson/lesson-player-types";
 import { type LessonTutorWords } from "@zoonk/player/questions/tutor-suggestion-words";
 import { useMemo } from "react";

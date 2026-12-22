@@ -1,5 +1,5 @@
-import { AuthGate } from "@/components/auth-gate";
 import { getSession } from "@zoonk/core/users/get-session";
+import { AuthGate } from "@zoonk/learner-web/components/auth-gate";
 
 export async function ProtectedSection({
   allowGuests = false,

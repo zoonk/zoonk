@@ -2,8 +2,8 @@
 
 import { type OnboardingMissionsView } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { type UploadAnswer } from "@zoonk/learn/research/upload-request-card";
+import { postFromBrowser } from "@zoonk/learner-web/lib/api/browser-api";
 import { getString, isJsonObject } from "@zoonk/utils/json";
-import { postFromBrowser } from "../api/browser-api";
 import { readSentOnboardingMissions } from "../onboarding-missions/read-sent-missions";
 
 export type UploadRequestAnswer = {

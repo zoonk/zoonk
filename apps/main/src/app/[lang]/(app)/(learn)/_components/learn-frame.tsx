@@ -1,6 +1,5 @@
 import { CommandPaletteScope } from "@/app/[lang]/app-command-palette";
 import { UsageDataNotice } from "@/app/[lang]/usage-data-notice";
-import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { MainMissionDone } from "@/components/learn/main-mission-done";
 import { LearnerSeedChannel } from "@/components/learner/learner-seed-provider";
 import { VisitorBarLinks } from "@/components/login-bar-link";
@@ -12,6 +11,7 @@ import {
   LearnSkipLink,
 } from "@zoonk/learn/shell/learn-shell";
 import { LearnTabRootBar } from "@zoonk/learn/shell/tab-root-bar";
+import { MainLearnProvider } from "@zoonk/learner-web/components/learn/main-learn-provider";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getExtracted } from "next-intl/server";
 import { LearnBarEnd } from "./learn-bar-end";

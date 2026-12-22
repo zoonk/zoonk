@@ -1,11 +1,11 @@
 "use client";
 
 import { getLanguagePlanTestActions } from "@/app/[lang]/(app)/(onboarding)/start/language-plan-test-client-actions";
-import { useRouter } from "@/i18n/navigation";
 import { useStartTestOut } from "@/lib/test-out/use-start-test-out";
 import { isLevelTestOutLevel } from "@zoonk/core/language/level-test/level-test-out-levels";
 import { LanguagePlanTestFlow } from "@zoonk/learn/language/level-test/level-test-flow";
 import { OnboardingFrame } from "@zoonk/learn/onboarding/onboarding-frame";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 
 export function LevelTestClient({
   goalId,

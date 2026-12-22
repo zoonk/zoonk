@@ -1,7 +1,5 @@
 "use server";
 
-import { postAsLearner } from "@/lib/api/learner-api";
-import { logRefusedInput } from "@/lib/refused-input";
 import { adaptPlanFromMock } from "@zoonk/core/exams/mocks/adapt-plan-from-mock";
 import { endMockBreak } from "@zoonk/core/exams/mocks/end-mock-break";
 import { finishMock } from "@zoonk/core/exams/mocks/finish-mock";
@@ -22,6 +20,8 @@ import {
   type MockPlanOfferOutcome,
   type MockPlayOutcome,
 } from "@zoonk/learn/mock/mock-screen";
+import { postAsLearner } from "@zoonk/learner-web/lib/api/learner-api";
+import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 

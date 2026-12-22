@@ -1,14 +1,14 @@
-import { MainLearnProvider } from "@/components/learn/main-learn-provider";
-import { TaskNotFound } from "@/components/learn/task-not-found";
 import { StoryHostView } from "@/components/session/story-host-view";
-import { redirect } from "@/i18n/navigation";
-import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
 import { TEST_OUT_FROM_SESSION_PARAM, TEST_OUT_RUN_PARAM } from "@/lib/test-out/test-out-params";
 import { getCurrentGoal } from "@zoonk/core/goals/get-active-goal-id";
 import { getTestOut } from "@zoonk/core/learner/test-out/get-test-out";
 import { type TestOutScope } from "@zoonk/core/learner/test-out/test-out-contract";
 import { QuestionSkeleton, TaskSkeleton } from "@zoonk/learn/_components/task-layout";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
+import { MainLearnProvider } from "@zoonk/learner-web/components/learn/main-learn-provider";
+import { TaskNotFound } from "@zoonk/learner-web/components/learn/task-not-found";
+import { redirect } from "@zoonk/learner-web/i18n/navigation";
+import { getLearnerBuddy } from "@zoonk/learner-web/lib/learn/learner-buddy";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { getLanguageNameInSentence } from "@zoonk/utils/languages";
 import { type Metadata } from "next";

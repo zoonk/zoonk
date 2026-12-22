@@ -1,6 +1,6 @@
 import { type LearnerSummaryGoal } from "@zoonk/core/learner/summary/learner-summary-contract";
 import { type SlotGoal } from "@zoonk/learn/shell/goal-slots";
-import { type LearnerSummaryState } from "../learner/learner-snapshot";
+import { type LearnerSummaryState } from "@zoonk/learner-web/lib/learner/learner-snapshot";
 
 /** The goals that fill the learner's slots: those they follow now, without a quick explanation. */
 export function getHeldGoals(goals: LearnerSummaryGoal[]): SlotGoal[] {

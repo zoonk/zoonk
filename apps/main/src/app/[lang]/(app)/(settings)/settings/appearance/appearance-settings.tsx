@@ -1,13 +1,17 @@
 "use client";
 
-import { usePathname } from "@/i18n/navigation";
 import { switchLanguage } from "@/i18n/switch-language";
 import {
   type AppearanceActions,
   AppearanceScreen,
   type AppearanceView,
 } from "@zoonk/learn/appearance/appearance-screen";
-import { saveBuddyAction, setHomeCountryAction, setSoundsEnabledAction } from "./actions";
+import { usePathname } from "@zoonk/learner-web/i18n/navigation";
+import {
+  saveBuddyAction,
+  setHomeCountryAction,
+  setSoundsEnabledAction,
+} from "@zoonk/learner-web/settings/appearance-actions";
 
 const APPEARANCE_ACTIONS: AppearanceActions = {
   saveBuddy: saveBuddyAction,

@@ -1,7 +1,4 @@
 import { UserAvatar } from "@/app/[lang]/(app)/(catalog)/_components/user-avatar";
-import { getAppLocale } from "@/i18n/locale";
-import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
-import { getMenu } from "@/lib/menu";
 import { getCurrentUserMemory } from "@zoonk/core/memory/get-current-user-memory";
 import { getProfileQuestions } from "@zoonk/core/profile/questions/get-profile-questions";
 import { getStudyReminder } from "@zoonk/core/reminders/get-study-reminder";
@@ -15,6 +12,9 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { Page, PageHeader, PageHeaderContent, PageTitle } from "@zoonk/learn/_components/page";
 import { countAboutYouAnswers } from "@zoonk/learn/profile-questions/about-you-order";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { getLearnerBuddy } from "@zoonk/learner-web/lib/learn/learner-buddy";
+import { getMenu } from "@zoonk/learner-web/lib/menu";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";

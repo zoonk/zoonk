@@ -1,6 +1,5 @@
 "use server";
 
-import { logRefusedInput } from "@/lib/refused-input";
 import { deleteMemoryFact } from "@zoonk/core/memory/delete-memory-fact";
 import {
   type MemoryChange,
@@ -13,6 +12,7 @@ import { undoMemoryChanges } from "@zoonk/core/memory/undo-memory-changes";
 import { updateMemoryFact } from "@zoonk/core/memory/update-memory-fact";
 import { updateMemorySettings } from "@zoonk/core/memory/update-memory-settings";
 import { type MemoryUndoOutcome } from "@zoonk/learn/memory/memory-updated";
+import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 
 export async function setMemoryEnabledAction(enabled: boolean): Promise<boolean> {
   const parsed = memorySettingsUpdateSchema.safeParse({ enabled });

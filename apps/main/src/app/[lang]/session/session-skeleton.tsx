@@ -1,9 +1,9 @@
 "use client";
 
-import { SESSION_BLOCK_PARAM } from "@/lib/session/session-block-param";
 import { Stage, StageObject } from "@zoonk/learn/_components/stage";
 import { QuestionSkeleton, TaskBody } from "@zoonk/learn/_components/task-layout";
 import { SessionShell } from "@zoonk/learn/session/session-shell";
+import { SESSION_BLOCK_PARAM } from "@zoonk/learner-web/lib/session/session-block-param";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";

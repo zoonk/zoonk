@@ -1,11 +1,5 @@
 import { LazyLessonPlayer } from "@/app/[lang]/explain/[goalId]/lazy-lesson-player";
 import { getNotFoundMetadata } from "@/components/errors/not-found-page";
-import { TaskNotFound } from "@/components/learn/task-not-found";
-import { TaskStudyBlockSkip } from "@/components/session/task-study-block-skip";
-import { getTutorViewer } from "@/lib/learn/tutor-viewer";
-import { STUDY_SESSION_PARAM } from "@/lib/lessons/lesson-player-params";
-import { readLessonWritingRequest } from "@/lib/lessons/lesson-writing-href";
-import { type LessonRequest } from "@/lib/lessons/use-lesson-writing";
 import {
   FIRST_ANSWER_PARAM,
   LESSON_GOAL_PARAM,
@@ -14,7 +8,6 @@ import {
   readLessonOrigin,
 } from "@/lib/public/public-hrefs";
 import { readLessonOpening } from "@/lib/session/lesson-opening";
-import { readStopSkip } from "@/lib/session/read-stop-skip";
 import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
 import { getFinishedLessonStudyBlock } from "@zoonk/core/lesson-player/get-finished-study-block";
 import { getLessonVisit } from "@zoonk/core/lesson-player/get-lesson-progress";
@@ -30,6 +23,13 @@ import { getLessonFit } from "@zoonk/core/view-models/onboarding/get-lesson-fit"
 import { LessonSkeleton } from "@zoonk/learn/_components/lesson-skeleton";
 import { TaskSkeleton } from "@zoonk/learn/_components/task-layout";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
+import { TaskNotFound } from "@zoonk/learner-web/components/learn/task-not-found";
+import { TaskStudyBlockSkip } from "@zoonk/learner-web/components/session/task-study-block-skip";
+import { getTutorViewer } from "@zoonk/learner-web/lib/learn/tutor-viewer";
+import { STUDY_SESSION_PARAM } from "@zoonk/learner-web/lib/lessons/lesson-player-params";
+import { readLessonWritingRequest } from "@zoonk/learner-web/lib/lessons/lesson-writing-href";
+import { type LessonRequest } from "@zoonk/learner-web/lib/lessons/use-lesson-writing";
+import { readStopSkip } from "@zoonk/learner-web/lib/session/read-stop-skip";
 import { wordLessonTutor } from "@zoonk/player/questions/tutor-suggestion-words";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { isUuid } from "@zoonk/utils/uuid";

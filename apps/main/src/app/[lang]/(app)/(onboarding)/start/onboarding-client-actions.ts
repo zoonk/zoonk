@@ -1,4 +1,3 @@
-import { useSignUpHref } from "@/components/learn/use-sign-up-href";
 import { switchLanguage } from "@/i18n/switch-language";
 import { getGoalFocusTestHref } from "@/lib/focus-test/focus-test-href";
 import { answerOnboarding } from "@/lib/goals/answer-onboarding";
@@ -11,8 +10,6 @@ import {
   readUploadStatus,
 } from "@/lib/goals/goal-uploads";
 import { saveOnboardingBuddy } from "@/lib/goals/save-onboarding-buddy";
-import { ensureGuestSession } from "@/lib/guest/ensure-guest-session";
-import { readLearnerSummaryAgain } from "@/lib/learner/learner-store";
 import { getGoalLessonHref } from "@/lib/public/public-hrefs";
 import {
   type ConfirmedCard,
@@ -20,6 +17,9 @@ import {
   type OnboardingActions,
   type OnboardingRoutes,
 } from "@zoonk/learn/onboarding/onboarding-actions";
+import { useSignUpHref } from "@zoonk/learner-web/components/learn/use-sign-up-href";
+import { ensureGuestSession } from "@zoonk/learner-web/lib/guest/ensure-guest-session";
+import { readLearnerSummaryAgain } from "@zoonk/learner-web/lib/learner/learner-store";
 import { isValidLocale } from "@zoonk/utils/locale";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useMemo, useRef, useState } from "react";
