@@ -22,12 +22,12 @@ import { toIsoDate } from "../../plans/path/plan-date";
 import { countMissions } from "../../sessions/missions";
 import { toGoalMissions } from "../../sessions/missions/goal-missions";
 import { type GoalAgenda } from "../../stops/goal-next-contract";
-import { getSession } from "../../users/get-session";
+import { getLearnerSession } from "../../users/get-session";
 import { findWaitingGoals } from "../../view-models/onboarding/_utils/waiting-goals";
 import { getStudyTimeZone } from "../_utils/goal-time-zone";
 import { getAnswerTimeZone } from "../_utils/owned-goal";
 import { readGoalMissionPicks, readGoalStops } from "../facts/goal-next";
-import { readLearnerGoals, readLearningProfile } from "../facts/learning-profile";
+import { readLearnerGoals, readLearningProfile, readSelection } from "../facts/learning-profile";
 import { readReadingScripts } from "../facts/reading-scripts";
 import { readRecentCountries } from "../facts/recent-countries";
 import { getRequestInstant } from "../facts/request-instant";
@@ -148,7 +148,7 @@ async function loadSummaryGoals({
 export async function getLearnerSummary(deviceZone?: string): Promise<LearnerSummary | null> {
   "use cache: private";
 
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return null;
@@ -168,21 +168,22 @@ export async function getLearnerSummary(deviceZone?: string): Promise<LearnerSum
     getLearnerModelCacheTag(userId),
   );
 
-  const [user, now, profile, goals] = await Promise.all([
+  const [user, now, profile, goals, selection] = await Promise.all([
     prisma.user.findUnique({
       select: { analyticsDisabled: true, image: true, name: true, username: true },
       where: { id: userId },
     }),
     getRequestInstant(),
     readLearningProfile(userId),
-    readLearnerGoals(userId),
+    readLearnerGoals(session),
+    readSelection(session),
   ]);
 
   if (!user) {
     return null;
   }
 
-  const activeGoal = currentGoal({ activeGoalId: profile?.activeGoalId, goals });
+  const activeGoal = currentGoal({ activeGoalId: selection, goals });
   const activeGoalId = activeGoal ? activeGoal.id : null;
   const timeZone = await getStudyTimeZone({ goal: activeGoal, now, timeZone: deviceZone });
   const localDate = getDateInTimeZone({ date: now, timeZone });

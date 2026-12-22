@@ -226,6 +226,7 @@ async function saveGoals({
           id,
           input,
           keptReading,
+          organizationId: viewer.organizationId,
           select: draft.kind === "explain" ? state.ids.length === 0 : !state.createdStudy,
           sentSourceIds: index === 0 ? input.sourceIds : undefined,
           sourcePlanId,
@@ -294,7 +295,7 @@ async function saveGoals({
     ]);
   }
 
-  const activeGoalId = await findActiveGoalId(userId);
+  const activeGoalId = await findActiveGoalId(userId, undefined, prisma, viewer.organizationId);
 
   await saveWorkAnswerFromGoals({ goalIds: results.ids, userId });
   await Promise.all(results.exams.map((id) => settleExamBackgroundPlacement(id)));

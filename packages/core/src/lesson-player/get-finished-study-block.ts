@@ -3,7 +3,7 @@ import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheTag } from "next/cache";
 import { getUserProgressCacheTag } from "../cache/tags";
-import { getSession } from "../users/get-session";
+import { getLearnerSession } from "../users/get-session";
 
 export async function getFinishedLessonStudyBlock({
   blockId,
@@ -25,7 +25,7 @@ export async function getFinishedLessonStudyBlock({
     return null;
   }
 
-  const actor = await getSession();
+  const actor = await getLearnerSession();
 
   if (!actor) {
     return null;

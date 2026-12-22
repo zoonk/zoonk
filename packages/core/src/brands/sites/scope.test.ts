@@ -1,0 +1,204 @@
+import { randomUUID } from "node:crypto";
+import { prisma } from "@zoonk/db";
+import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { MS_PER_WEEK } from "@zoonk/utils/date";
+import { headers } from "next/headers";
+import { describe, expect, it, vi } from "vitest";
+import { moveActiveGoalAway } from "../../goals/_utils/goal-status";
+import { findActiveGoalId } from "../../goals/_utils/goal-view";
+import { setActiveGoal } from "../../goals/_utils/set-active-goal";
+import { getActiveGoalId } from "../../goals/get-active-goal-id";
+import { listCurrentUserGoalPaths } from "../../goals/list-current-user-goals";
+import { getOwnedGoal } from "../../learner/get-owned-goal";
+import { updateLearningProfile } from "../../profile/update-learning-profile";
+import { getLearnerSession, getMemberSession, getSession } from "../../users/get-session";
+import { continueToSite, getSiteConsent } from "./consent";
+import { getSite } from "./get-site";
+import { siteHeaders } from "./request";
+import { findBrandSubscription } from "./subscription";
+
+vi.unmock("../../users/get-session");
+
+const account = vi.hoisted(() => vi.fn());
+vi.mock("@zoonk/auth", () => ({ auth: { api: { getSession: account } } }));
+
+function visit(host: string, forwarded?: string) {
+  vi.mocked(headers).mockResolvedValue(
+    new Headers({ host, ...(forwarded ? siteHeaders(forwarded) : {}) }),
+  );
+}
+
+describe("Company boundaries", () => {
+  it("keeps selected goals apart through switching and finishing, including through the API", async () => {
+    const [{ organization, owner }, other] = await Promise.all([
+      brandSiteFixture(),
+      brandSiteFixture(),
+    ]);
+
+    const userId = owner.id;
+    const organizationId = organization.id;
+    const hostname = `${organization.slug}.zoonk.app`;
+    account.mockResolvedValue({ session: { id: randomUUID() }, user: owner });
+
+    const [main, another, first, second] = await Promise.all([
+      goalFixture({ userId }),
+      goalFixture({ organizationId: other.organization.id, userId }),
+      goalFixture({ organizationId, userId }),
+      goalFixture({ organizationId, userId }),
+    ]);
+
+    await learningProfileFixture({ activeGoalId: main.id, userId });
+    await setActiveGoal(prisma, { activeGoalId: first.id, organizationId, userId });
+    visit(hostname);
+
+    await expect(getSession()).resolves.toBeNull();
+    await expect(getMemberSession()).resolves.toMatchObject({ site: { organizationId } });
+    await expect(getActiveGoalId()).resolves.toBe(first.id);
+    await expect(getOwnedGoal(another.id)).resolves.toStrictEqual({ status: "notFound" });
+    await expect(getOwnedGoal(main.id)).resolves.toStrictEqual({ status: "notFound" });
+
+    const paths = await listCurrentUserGoalPaths();
+
+    expect(paths?.goals.map((goal) => goal.id).toSorted()).toStrictEqual(
+      [first.id, second.id].toSorted(),
+    );
+
+    visit("api.zoonk.com", hostname);
+
+    await expect(updateLearningProfile({ activeGoalId: another.id })).resolves.toStrictEqual({
+      status: "goalNotFound",
+    });
+
+    await expect(updateLearningProfile({ activeGoalId: second.id })).resolves.toMatchObject({
+      profile: { activeGoalId: second.id },
+      status: "updated",
+    });
+
+    await expect(getActiveGoalId()).resolves.toBe(second.id);
+
+    await prisma.$transaction(async (tx) => {
+      await tx.goal.update({ data: { status: "archived" }, where: { id: second.id } });
+      await moveActiveGoalAway({ goalId: second.id, status: "archived", tx, userId });
+    });
+
+    await expect(findActiveGoalId(userId, undefined, prisma, organizationId)).resolves.toBe(
+      first.id,
+    );
+
+    visit(`${other.organization.slug}.zoonk.app`);
+
+    await expect(getActiveGoalId()).resolves.toBe(another.id);
+    await expect(getMemberSession()).resolves.toBeNull();
+
+    visit("www.zoonk.com");
+
+    await expect(getActiveGoalId()).resolves.toBe(main.id);
+  });
+
+  it("checks consent for this person and company before granting learner access", async () => {
+    const { organization, owner } = await brandSiteFixture();
+    const hostname = `${organization.slug}.zoonk.app`;
+    const organizationId = organization.id;
+    const userId = owner.id;
+
+    await prisma.subscription.create({
+      data: { plan: "brand", referenceId: organizationId, status: "active" },
+    });
+
+    account.mockResolvedValue({ session: { id: randomUUID() }, user: owner });
+    visit(hostname);
+
+    await expect(getLearnerSession()).resolves.toBeNull();
+    await expect(getMemberSession()).resolves.toMatchObject({ site: { organizationId } });
+
+    visit("www.zoonk.com");
+
+    await expect(
+      continueToSite({ confirmation: { organizationId, userId: randomUUID() }, hostname }),
+    ).resolves.toBeNull();
+
+    await expect(getSiteConsent(hostname)).resolves.toMatchObject({ consented: false });
+
+    await expect(
+      continueToSite({ confirmation: { organizationId, userId }, hostname }),
+    ).resolves.toMatchObject({ code: null });
+
+    await expect(getSiteConsent(hostname)).resolves.toMatchObject({ consented: true });
+
+    visit(hostname);
+
+    await expect(getLearnerSession()).resolves.toMatchObject({ site: { organizationId } });
+
+    await prisma.member.deleteMany({ where: { organizationId, userId } });
+
+    await expect(getMemberSession()).resolves.toBeNull();
+  });
+
+  it("keeps the same subscription for seven days after a missed renewal", async () => {
+    const organizationId = randomUUID();
+    const periodStart = new Date();
+
+    const subscription = await prisma.subscription.create({
+      data: { periodStart, plan: "brand", referenceId: organizationId, status: "past_due" },
+    });
+
+    const cutoff = periodStart.getTime() + MS_PER_WEEK;
+
+    await expect(
+      findBrandSubscription({ now: new Date(cutoff - 1), organizationId }),
+    ).resolves.toStrictEqual({ id: subscription.id });
+
+    await expect(
+      findBrandSubscription({ now: new Date(cutoff), organizationId }),
+    ).resolves.toBeNull();
+  });
+
+  it("requires a verified address and an active subscription, and refuses a removed site", async () => {
+    const [{ organization }, user] = await Promise.all([brandSiteFixture(), userFixture()]);
+    const hostname = `learn.${randomUUID()}.example`;
+    const organizationId = organization.id;
+    account.mockResolvedValue({ session: { id: randomUUID() }, user });
+
+    await prisma.brandDomain.create({
+      data: { challenge: randomUUID(), hostname, organizationId },
+    });
+
+    await expect(getSite(hostname)).resolves.toBeNull();
+
+    await prisma.brandDomain.update({
+      data: { verifiedAt: new Date() },
+      where: { organizationId },
+    });
+
+    await expect(getSite(hostname)).resolves.toBeNull();
+
+    const subscription = await prisma.subscription.create({
+      data: { plan: "brand", referenceId: organizationId, status: "active" },
+    });
+
+    visit(hostname);
+
+    await expect(getSite(`${hostname.toUpperCase()}.`)).resolves.toMatchObject({
+      custom: true,
+      organizationId,
+    });
+
+    await expect(getMemberSession()).resolves.toBeNull();
+    await expect(getLearnerSession()).resolves.toBeNull();
+
+    await prisma.subscription.update({
+      data: { status: "canceled" },
+      where: { id: subscription.id },
+    });
+
+    await expect(getSite(hostname)).resolves.toBeNull();
+
+    await prisma.brandSite.update({ data: { removedAt: new Date() }, where: { organizationId } });
+    visit(`${organization.slug}.zoonk.app`);
+
+    await expect(getLearnerSession()).resolves.toBeNull();
+  });
+});

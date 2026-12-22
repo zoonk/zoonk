@@ -1,3 +1,11 @@
+enum BrandSiteState {
+  reading
+  ready
+  unreadable
+  needsProof
+  refused
+}
+
 enum BrandClaimProof {
   email
   tag
@@ -11,6 +19,9 @@ model BrandSite {
   id                 String           @id @default(dbgenerated("uuidv7()")) @db.Uuid
   organizationId     String           @unique @map("organization_id") @db.Uuid
   organization       Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  state              BrandSiteState   @default(reading)
+  siteKind           String?          @map("site_kind")
+  runId              String?          @map("run_id")
   /// `#rrggbb`.
   color              String?          @db.VarChar(7)
   /// The first is the main one.
@@ -33,7 +44,7 @@ model BrandSite {
   @@map("brand_sites")
 }
 
-/// `activity` is the thing to play with, under core's activity contract. `productLines` is
+/// `explorer` holds only the stops, bars and words. Core draws the activity on read. `productLines` is
 /// `[{ productId, line }]`, in the page's order.
 model BrandPage {
   id             String       @id @default(dbgenerated("uuidv7()")) @db.Uuid
@@ -42,7 +53,7 @@ model BrandPage {
   language       String       @db.VarChar(10)
   question       String
   example        String
-  activity       Json?
+  explorer       Json?
   productLines   Json         @default("[]") @map("product_lines")
   /// Set by the company's own edit, which nothing Zoonk writes later replaces.
   editedAt       DateTime?    @map("edited_at")
@@ -66,12 +77,18 @@ model BrandDomain {
   hostname       String
   /// The value of the TXT record that proves the address is the company's.
   challenge      String
+  /// The company proved this exact name. Reserve it through provider setup and detachment.
+  provedAt       DateTime?    @map("proved_at")
+  /// Live now, only while the address routes to this site.
   verifiedAt     DateTime?    @map("verified_at")
+  removeOwedAt   DateTime?    @map("remove_owed_at")
+  checkedAt      DateTime?    @map("checked_at")
   failingSince   DateTime?    @map("failing_since")
   createdAt      DateTime     @default(now()) @map("created_at")
   updatedAt      DateTime     @default(now()) @updatedAt @map("updated_at")
 
   @@unique([hostname], map: "brand_domains_verified_hostname_key", where: raw("verified_at IS NOT NULL"))
+  @@unique([hostname], map: "brand_domains_proved_hostname_key", where: raw("proved_at IS NOT NULL"))
   @@map("brand_domains")
 }
 

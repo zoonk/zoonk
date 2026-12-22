@@ -19,7 +19,7 @@ import { ITEM_SET_INCLUDE, toItemSetView } from "../library/items/item-sets";
 import { itemsReadableBy } from "../library/items/question-bank";
 import { citedSourceSelect, toItemCitation } from "../library/sources/source-citation";
 import { loadDrillLessons, toDrillView } from "../mistakes/drill-lessons";
-import { getSession } from "../users/get-session";
+import { getLearnerSession } from "../users/get-session";
 import { readBlockItems } from "./_utils/block-items";
 import { loadExamStructure } from "./_utils/exam-structure";
 import { isLeftBlank } from "./_utils/net-score";
@@ -104,7 +104,7 @@ export async function getStudyBlock({
 
 /** The learner's own block, for a task's page addressed by the block alone. */
 export async function getOwnStudyBlock(blockId: string): Promise<StudyBlockResult> {
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };

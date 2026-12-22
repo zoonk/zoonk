@@ -198,7 +198,7 @@ export async function readPathOnboarding({
       readRecentCountries,
       userId,
     }),
-    findActiveGoalId(userId),
+    findActiveGoalId(userId, undefined, prisma, goal.organizationId),
     findOnboardingGoalIds(goal),
     findExamNotice({ details, goal, goalDate, today }),
     readPlanReadiness({ goalId: goal.id, userId }),
@@ -207,7 +207,14 @@ export async function readPathOnboarding({
   ]);
 
   const [earlierGoals, [view]] = await Promise.all([
-    prisma.goal.count({ where: { id: { notIn: goalIds }, kind: { not: "explain" }, userId } }),
+    prisma.goal.count({
+      where: {
+        id: { notIn: goalIds },
+        kind: { not: "explain" },
+        organizationId: goal.organizationId ?? undefined,
+        userId,
+      },
+    }),
     loadGoalViews({
       activeGoalId,
       goals: [goal],

@@ -32,7 +32,7 @@ import { hasUserLearningProgress } from "../progress/user-progress";
 import { type GoalMission } from "../sessions/missions/goal-mission-view";
 import { loadGoalMissions } from "../sessions/missions/goal-missions";
 import { loadGoalNext } from "../stops/_utils/goal-agenda";
-import { getSession } from "../users/get-session";
+import { getLearnerSession } from "../users/get-session";
 import { type BuddyDiet, loadBuddyDiet } from "./_utils/buddy-diet";
 import { countChallengeWins } from "./_utils/challenge-wins";
 import { listAvailableGlasses } from "./_utils/owned-glasses";
@@ -109,7 +109,7 @@ async function loadActiveGoalMissions({ goal, now }: { goal: Goal | null; now: D
 export async function getBuddyStatus(input: BuddyStatusInput): Promise<BuddyStatusResult> {
   "use cache: private";
 
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };
@@ -119,7 +119,7 @@ export async function getBuddyStatus(input: BuddyStatusInput): Promise<BuddyStat
 
   const [now, saved, profile] = await Promise.all([
     getRequestInstant(),
-    readActiveGoal(userId),
+    readActiveGoal(session),
     readLearningProfile(userId),
   ]);
 

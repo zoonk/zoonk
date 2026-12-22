@@ -14,6 +14,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   cacheLife: appCatalogCacheLife,
   distDir: isE2E ? ".next-e2e" : ".next",
+  env: { ZOONK_APP: "sites" },
   experimental: {
     agentFeedback: true,
     agentUpgrade: false,
