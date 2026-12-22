@@ -5,10 +5,8 @@ import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
-import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
 import com.zoonk.android.feature.activities.listening.Heard
@@ -30,7 +28,6 @@ class PlaySetModel(
     context: Context,
     val set: PlaySet,
     work: PlayWork?,
-    private val saved: SavedStateHandle,
 ) : ViewModel() {
     private val tuned = TunedOnDevice(context)
     private val listened = ListenedOnDevice(context)
@@ -70,9 +67,6 @@ class PlaySetModel(
 
     private var loudest = 0f
     private var levelAt = 0.0
-
-    /** The set as it was last played to its end, kept while the learner reads it back. */
-    val played: PlayWork? get() = if (snapshot.stage == PlayStage.Done) snapshot.work else PlayWork.decode(saved.get<String>(PLAYED), set)
 
     init {
         listening.onHeard = ::heard
@@ -180,7 +174,6 @@ class PlaySetModel(
         if (stage.isRunning) return
         clock?.cancel()
         music.release()
-        if (stage == PlayStage.Done) saved[PLAYED] = snapshot.toKeep.encode()
     }
 
     override fun onCleared() {
@@ -196,12 +189,11 @@ class PlaySetModel(
         private const val QUIET_DB = -60.0
         private const val LEVEL_SECONDS = 0.08
         private const val MAX_LEVELS = 160
-        private const val PLAYED = "played"
 
         internal fun create(
             extras: CreationExtras,
             set: PlaySet,
             work: PlayWork?,
-        ) = PlaySetModel(extras[APPLICATION_KEY] as Application, set, work, extras.createSavedStateHandle())
+        ) = PlaySetModel(extras[APPLICATION_KEY] as Application, set, work)
     }
 }

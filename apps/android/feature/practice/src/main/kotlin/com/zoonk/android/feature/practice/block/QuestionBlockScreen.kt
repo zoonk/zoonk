@@ -147,11 +147,7 @@ internal fun QuestionBlockContent(
             }
 
             val set =
-                remember(state.value.play) {
-                    state.value.play
-                        ?.score
-                        ?.toPlaySet()
-                }
+                remember(state.value.play) { state.value.play?.toPlaySet() }
             val session = app.sessions.current
             if (set != null && session != null) {
                 PlayBlock(viewModel.key, block, set, session, app, close) { completion ->

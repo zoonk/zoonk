@@ -11,7 +11,6 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
-import com.zoonk.android.feature.activities.play.PlayMark
 import com.zoonk.android.feature.activities.play.PlaySets
 import com.zoonk.android.feature.activities.play.PlayWork
 import com.zoonk.android.feature.activities.play.playSet
@@ -23,6 +22,7 @@ import com.zoonk.android.ui.testing.appString
 import com.zoonk.api.models.LessonPlace
 import com.zoonk.api.models.LessonStepAnswer
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer
+import com.zoonk.api.models.PlayMark
 import com.zoonk.api.models.PlayScorePart
 import com.zoonk.api.models.PracticeDraft
 import kotlinx.coroutines.CompletableDeferred
@@ -68,7 +68,7 @@ class PlayPracticeTest {
         step: LessonStep,
         notes: Int,
     ): LessonPlace {
-        val work = PlayWork(isAlong = true, marks = listOf(List(notes) { PlayMark.Along }))
+        val work = PlayWork(isAlong = true, marks = listOf(List(notes) { PlayMark.ALONG }))
         return LessonPlace(
             atMap = false,
             examples = emptyList(),

@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.activities.play
 
+import com.zoonk.api.models.PlayMark
 import kotlin.math.max
 
 /**
@@ -126,7 +127,7 @@ class PlaySession(
                     }
 
                     else -> {
-                        context.setMarks(context.marks + PlayMark.Rest)
+                        context.setMarks(context.marks + PlayMark.REST)
                         goOn()
                     }
                 }
@@ -140,8 +141,8 @@ class PlaySession(
         step: PlayStep,
         mark: PlayMark,
     ) {
-        last = (step to context.now).takeIf { mark == PlayMark.Heard }
-        passedInRow = if (mark == PlayMark.Helped) passedInRow + 1 else 0
+        last = (step to context.now).takeIf { mark == PlayMark.HEARD }
+        passedInRow = if (mark == PlayMark.HELPED) passedInRow + 1 else 0
         context.setMarks(context.marks + mark)
         if (passedInRow >= set.limits.help.switchAfterPassed) {
             context.update { it.copy(work = it.work.copy(isAlong = true), listensNext = true) }

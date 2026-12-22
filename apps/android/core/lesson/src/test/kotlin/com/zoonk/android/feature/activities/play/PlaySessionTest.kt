@@ -5,6 +5,7 @@ import com.zoonk.android.feature.activities.listening.HeardNote
 import com.zoonk.android.feature.activities.listening.ListenTarget
 import com.zoonk.android.feature.activities.listening.ListenerEvent
 import com.zoonk.android.feature.activities.listening.NoteMatch
+import com.zoonk.api.models.PlayMark
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonObject
@@ -134,7 +135,7 @@ class PlaySessionTest {
         assertEquals(PlayStage.Done, set.read.stage)
         assertEquals(emptyList<List<PlayNote>>(), set.shown)
         assertTrue(set.played.listened)
-        assertEquals(listOf(1.0, 1.0, 1.0), set.played.parts.map { it.heard })
+        assertEquals(List(NOTES + CHORDS) { PlayMark.HEARD }, set.played.parts.flatMap { it.marks })
     }
 
     @Test
@@ -264,7 +265,7 @@ class PlaySessionTest {
         repeat(NOTES + CHORDS - 1) { set.right() }
 
         assertEquals(PlayStage.Done, set.read.stage)
-        assertEquals(1L to false, set.played.parts[0].let { it.helped to it.switched })
+        assertEquals(listOf(PlayMark.HELPED) + List(NOTES - 1) { PlayMark.HEARD }, set.played.parts[0].marks)
     }
 
     @Test
@@ -286,12 +287,13 @@ class PlaySessionTest {
         repeat(CHORDS) { set.right() }
 
         assertEquals(PlayStage.Done, set.read.stage)
-        assertEquals(2L to true, set.played.parts[0].let { it.helped to it.switched })
+        assertEquals(List(2) { PlayMark.HELPED } + List(NOTES - 2) { PlayMark.ALONG }, set.played.parts[0].marks)
         assertEquals(
-            listOf(1.0 to false, 1.0 to false),
+            setOf(PlayMark.HEARD),
             set.played.parts
                 .drop(1)
-                .map { it.heard to it.switched },
+                .flatMap { it.marks }
+                .toSet(),
         )
     }
 
@@ -336,7 +338,12 @@ class PlaySessionTest {
         set.wait(20 * SECOND)
 
         assertEquals(PlayStage.Done, set.read.stage)
-        assertEquals(Triple(0.0, 0L, false), set.played.parts[0].let { Triple(it.heard, it.helped, it.switched) })
+        assertEquals(
+            setOf(PlayMark.MISSED),
+            set.played.parts[0]
+                .marks
+                .toSet(),
+        )
     }
 
     @Test
@@ -350,7 +357,7 @@ class PlaySessionTest {
         set.wait(2 * BEAT_MS, midi = 60.0)
 
         assertEquals(
-            listOf(PlayMark.Heard, PlayMark.Missed),
+            listOf(PlayMark.HEARD, PlayMark.MISSED),
             set.read.work.marks[0]
                 .take(2),
         )
@@ -377,7 +384,7 @@ class PlaySessionTest {
                             if (index ==
                                 0
                             ) {
-                                List(2) { PlayMark.Missed }
+                                List(2) { PlayMark.MISSED }
                             } else {
                                 emptyList()
                             }

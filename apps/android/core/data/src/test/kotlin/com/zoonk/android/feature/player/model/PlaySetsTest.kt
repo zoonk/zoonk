@@ -2,7 +2,6 @@ package com.zoonk.android.feature.player.model
 
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.LessonStepAnswer
-import com.zoonk.api.models.PlaySetView
 import com.zoonk.api.models.PlayableLibraryStep
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -14,7 +13,6 @@ import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Test
 import java.io.File
 
@@ -39,11 +37,7 @@ class PlaySetsTest {
     }
 
     @Test
-    fun aBlocksSetAndEveryAnswerRoundTrip() {
-        val block = fixtures.getValue("block")
-        assertEquals(block.plain(), ApiJson.encodeToJsonElement(ApiJson.decodeFromJsonElement<PlaySetView>(block)).plain())
-        assertNotNull(ApiJson.decodeFromJsonElement<PlaySetView>(block).played)
-
+    fun everyAnswerRoundTrips() {
         fixtures.getValue("answers").jsonObject.forEach { (name, sent) ->
             assertEquals(name, sent.plain(), ApiJson.encodeToJsonElement(ApiJson.decodeFromJsonElement<LessonStepAnswer>(sent)).plain())
         }

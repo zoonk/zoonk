@@ -44,6 +44,7 @@ import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.api.models.ActivityCheck
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer
 import com.zoonk.api.models.LessonStepAnswerActivityAnswerPlayed
+import com.zoonk.api.models.PlayedSet
 
 private enum class PlayView { Bridge, Set, Result }
 
@@ -187,13 +188,13 @@ internal fun PlayPractice(
             }
 
             PlayView.Result -> {
-                val listened = (state.answers[step.id] as? LessonAnswer.Activity)?.answer.wasListened ?: work.listened
+                val played = (state.answers[step.id] as? LessonAnswer.Activity)?.answer?.played ?: work.toPlayedSet(set)
                 PlayedPages(
                     set,
-                    model.played,
+                    played,
                     title = {
                         QuestionTitle(
-                            stringResource(if (listened) set.says.played else set.says.playedAlong),
+                            stringResource(if (played.listened) set.says.played else set.says.playedAlong),
                         )
                     },
                     explanation = {
@@ -209,8 +210,11 @@ private val LessonStep.explanation: String?
     get() =
         ((content as? StepContent.Activity)?.frame?.check as? ActivityCheck.ActivityCheckExploreValue)?.value?.explanation
 
-private val LessonStepAnswerActivityAnswer?.wasListened: Boolean?
-    get() = (this as? LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerPlayedValue)?.value?.listened
+private val LessonStepAnswerActivityAnswer.played: PlayedSet?
+    get() =
+        (this as? LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerPlayedValue)?.value?.let {
+            PlayedSet(listened = it.listened, parts = it.parts)
+        }
 
 private fun PlayWork.toAnswer(set: PlaySet): LessonStepAnswerActivityAnswer {
     val played = toPlayedSet(set)

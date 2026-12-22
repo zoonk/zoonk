@@ -3,6 +3,7 @@ package com.zoonk.android.feature.activities.play
 import com.zoonk.android.feature.activities.listening.ListenTarget
 import com.zoonk.android.feature.activities.listening.Listener
 import com.zoonk.android.feature.activities.listening.ListeningFixtures
+import com.zoonk.api.models.PlayMark
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -64,10 +65,10 @@ class StrumInTimeTest {
             session.tick()
         }
 
-        return session.snapshot.work
-            .toPlayedSet(set)
-            .parts[0]
-            .heard
+        val sounds =
+            session.snapshot.work.marks[0]
+                .filter { it != PlayMark.REST }
+        return sounds.count { it == PlayMark.HEARD }.toDouble() / sounds.size
     }
 
     @Test
