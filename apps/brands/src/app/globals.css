@@ -6,4 +6,6 @@
 @import "./brands.css";
 
 @source "../";
-@source "../../../../packages/ui/src";
+/* Only what these pages draw, so none waits for another app's classes: a new shared piece joins the list. */
+@source "../../../../packages/ui/src/components/{button,collapsible,disclosure,idea-field,language-menu,line-marker,skeleton,zoonk-logo}.tsx";
+@source "../../../../packages/ui/src/components/{poster,site}*.tsx";
