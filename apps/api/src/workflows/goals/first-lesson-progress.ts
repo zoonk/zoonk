@@ -62,14 +62,17 @@ export function reportLessonReady(
 
 export async function reportPlanLesson({
   goalId,
+  opened,
   reportedLessonId,
   writing,
 }: {
   goalId: string;
+  opened?: Promise<unknown>;
   reportedLessonId: string | null;
   writing?: { lessonId: string; run: LessonRun };
 }): Promise<void> {
   try {
+    await opened;
     const lesson = await readOpeningLessonStep(goalId);
 
     if (!lesson || lesson.id === reportedLessonId) {

@@ -59,7 +59,7 @@ export const brandRequestInputSchema = z
       .max(MAX_REQUEST_FILES)
       .optional()
       .meta({
-        description: "The person's own uploads, read with the words and shown to no one else",
+        description: "The person's own uploads, read with the words. Nobody else can open them",
       }),
     timeZone: z.string().max(MAX_KEY_LENGTH).optional(),
     words: z.string().trim().max(MAX_REQUEST_WORDS).optional(),
@@ -83,15 +83,18 @@ export const brandRequestViewSchema = z
         description:
           "The plan's name and its lessons' titles, in order. Null until they're named, and when there's nothing to plan",
       }),
-    files: z
-      .array(z.object({ id: z.uuid(), kind: z.enum(["document", "photo", "table"]) }))
-      .meta({ description: "What each file sent is, in the order they were sent" }),
     fileLine: z
       .string()
       .nullable()
       .meta({
         description:
           "The one thing in the person's files that matters most for the need, with only numbers the files have. Null without one",
+      }),
+    files: z
+      .array(z.object({ id: uuidSchema(), kind: z.enum(["document", "photo", "table"]) }))
+      .meta({
+        description:
+          "The files sent, in their order. Their ids go back in `sourceIds` with a corrected request",
       }),
     generationId: z
       .string()
@@ -112,13 +115,20 @@ export const brandRequestViewSchema = z
       .nullable()
       .meta({ description: "What the person wants to get done, in general words" }),
     products: z
-      .array(z.object({ id: uuidSchema(), line: z.string(), name: z.string() }))
+      .array(
+        z.object({
+          id: uuidSchema(),
+          imageUrl: z.string().nullable(),
+          line: z.string(),
+          name: z.string(),
+        }),
+      )
       .meta({ description: "What the company offers that helps, the most helpful first" }),
     status: z
       .enum(["beyond", "failed", "helps", "reading", "unclear", "unsafe"])
       .meta({
         description:
-          "`helps`: the company can help, and POST /brand-requests/{requestId}/goals starts the plan. `beyond`: nothing it offers helps. `unclear`: the words and files don't say what's wanted. `unsafe`: it isn't answered. `failed`: POST /brand-requests/{requestId}/generations reads it again",
+          "`helps`: the company can help, and POST /brand-requests/{requestId}/goals starts the plan. `beyond`: nothing it offers helps. `unclear`: what's wanted can't be read from the words and files. `unsafe`: it isn't answered. `failed`: POST /brand-requests/{requestId}/generations reads it again",
       }),
     words: z.string().meta({ description: "What the person wrote, as they wrote it" }),
   })

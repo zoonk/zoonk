@@ -20,7 +20,8 @@ export async function findResumeDraft(
   >`
     SELECT d.id, d.prompt, d.status, d.understanding
     FROM onboarding_drafts d
-    WHERE d.user_id = ${userId}::uuid AND (${organizationId ?? null}::uuid IS NULL OR d.organization_id=${organizationId ?? null}::uuid)
+    WHERE d.user_id = ${userId}::uuid
+      AND d.organization_id IS NOT DISTINCT FROM ${organizationId ?? null}::uuid
       AND NOT EXISTS (
         SELECT 1 FROM goals g
         WHERE g.user_id = d.user_id AND g.organization_id IS NOT DISTINCT FROM d.organization_id

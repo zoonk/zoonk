@@ -1,11 +1,13 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getSolutionHref } from "@/lib/public/marketing-pages";
+import { PosterWall, Scene, back } from "@zoonk/ui/components/poster";
+import { Field, Headline, em } from "@zoonk/ui/components/poster-field";
+import { SplitHero } from "@zoonk/ui/components/poster-hero";
 import { getExtracted } from "next-intl/server";
 import { type FeaturePageContent } from "../feature-page";
+import { HeroGoal } from "../hero-goal";
 import { getFeatureNames } from "../marketing-names";
-import { Cast, GoalWords, Piece, Poster, PosterWall, Prop, Scene, back } from "../poster";
-import { Field, Headline, em } from "../poster-field";
-import { HeroGoal, SplitHero } from "../poster-hero";
+import { Cast, GoalWords, Piece, Poster, Prop } from "../poster-art";
 import { getFreeQuestion } from "./shared-questions";
 
 async function describePlan(goal: string) {

@@ -3,18 +3,18 @@ msgstr ""
 "Language: fr\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: next-intl\n"
+"X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
 #: src/app/[host]/[lang]/error.tsx
 msgctxt "moTYVb"
 msgid "This page didn’t load"
-msgstr ""
+msgstr "Cette page ne s’est pas chargée"
 
 #: src/app/[host]/[lang]/error.tsx
 msgctxt "FazwRl"
 msgid "Try again"
-msgstr ""
+msgstr "Réessayer"
 
 #: src/app/[host]/[lang]/page.tsx
 msgctxt "_aBLH2"

@@ -1,4 +1,3 @@
-import { Field, Headline } from "@/components/marketing/poster-field";
 import { PublicPage } from "@/components/public/public-page";
 import { MapMaker } from "@/components/tools/lazy-tool-boxes";
 import { PublicMapView } from "@/components/tools/public-map-view";
@@ -6,6 +5,7 @@ import { ClientMessagesProvider } from "@/i18n/client-messages-provider";
 import { getSharedMindMap } from "@zoonk/core/mind-maps/public-mind-maps";
 import { MainLearnProvider } from "@zoonk/learner-web/components/learn/main-learn-provider";
 import { getPathname } from "@zoonk/learner-web/i18n/navigation";
+import { Field, Headline } from "@zoonk/ui/components/poster-field";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";

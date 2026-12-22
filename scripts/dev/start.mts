@@ -64,6 +64,7 @@ async function runDevelopmentCommand({
     environment: {
       APP_CACHE_SECRET: randomUUID(),
       APP_FOLLOW_UP_SECRET: randomUUID(),
+      BRAND_PAGES_SECRET: randomUUID(),
       NEWSLETTER_SIGNUP_SECRET: randomUUID(),
       ...environment,
     },

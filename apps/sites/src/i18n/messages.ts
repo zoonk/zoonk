@@ -5,23 +5,25 @@ import { learnerWebMessages } from "@zoonk/learner-web/messages";
 import { playerMessages } from "@zoonk/player/messages";
 import { isJsonObject } from "@zoonk/utils/json";
 
-async function appMessages(locale: string): Promise<Record<string, unknown>> {
+type Messages = Record<string, unknown>;
+
+async function siteMessages(locale: string): Promise<Messages> {
   const translations: unknown = await import(`../../messages/${locale}.po`);
 
   if (!isJsonObject(translations) || !isJsonObject(translations.default)) {
-    throw new Error(`Could not load app messages for locale "${locale}".`);
+    throw new Error(`Could not load site messages for locale "${locale}".`);
   }
 
   return translations.default;
 }
 
 export async function getAllMessages(locale: string) {
-  const [player, learn, learnerWeb, app] = await Promise.all([
+  const [player, learn, learnerWeb, site] = await Promise.all([
     playerMessages(locale),
     learnMessages(locale),
     learnerWebMessages(locale),
-    appMessages(locale),
+    siteMessages(locale),
   ]);
 
-  return mergeMessages(player, learn, learnerWeb, app);
+  return mergeMessages(player, learn, learnerWeb, site);
 }

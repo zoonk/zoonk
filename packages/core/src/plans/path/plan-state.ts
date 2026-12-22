@@ -77,6 +77,8 @@ export const planGraphSchema = z.object({
   courseOutline: z
     .object({
       courseId: z.string(),
+      /** The plan ends with this chapter; absent when it runs to the course's end. */
+      endChapterId: z.string().optional(),
       levels: z.array(z.enum(CourseLevel)),
       startChapterId: z.string().nullable(),
     })
