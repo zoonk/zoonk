@@ -9,6 +9,8 @@ import com.zoonk.android.feature.activities.listening.NoteMatch
 import com.zoonk.android.feature.activities.music.MusicNotes.OCTAVE
 import com.zoonk.api.models.PlayLimits
 import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 enum class PlayStage {
@@ -38,10 +40,18 @@ data class PlaySnapshot(
     val hummed: Float = 0f,
     /** The app is making the sound, so it isn't listening. */
     val isSounding: Boolean = false,
+    /** Help turned Play along on for this part only: the next one is listened to again. */
+    val listensNext: Boolean = false,
     /** Set while the part keeps time. */
     val timeline: PlayTimeline? = null,
     val tuning: TuningView? = null,
-)
+) {
+    /** The learner chose Play along, or there's no microphone. */
+    val isAlongToTheEnd: Boolean get() = work.isAlong && !listensNext
+
+    /** What an unfinished set keeps: opened again, it listens unless Play along was to the end. */
+    val toKeep: PlayWork get() = work.copy(isAlong = isAlongToTheEnd)
+}
 
 data class PlayNote(
     val inMs: Double,
@@ -116,6 +126,12 @@ internal class PlayContext(
         }
     }
 
+    /** A part that keeps time is played in one go, so one that stopped midway starts over. */
+    fun rewind() {
+        if (!read.work.isAlong && part.keepsTime) setMarks(emptyList())
+        update { it.copy(step = min(marks.size, part.sequence.lastIndex)) }
+    }
+
     fun listenFor(target: ListenTarget?) {
         ear?.setTarget(target)
     }
@@ -127,8 +143,9 @@ internal class PlayContext(
         update { it.copy(isSounding = true) }
     }
 
+    /** While the app plays a part for the learner, the ear stays closed between its notes too. */
     fun hush() {
-        ear?.resume()
+        if (read.work.isAlong) ear?.pause() else ear?.resume()
         update { it.copy(isSounding = false) }
     }
 
@@ -164,7 +181,7 @@ internal class QuietWait(
     private var isShown = false
 
     fun heard(at: Double) {
-        quietSince = maxOf(quietSince, at)
+        quietSince = max(quietSince, at)
     }
 
     fun next(now: Double): Ask? {

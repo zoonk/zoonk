@@ -102,10 +102,11 @@ private fun PlayBlockSet(
     val requestStart = rememberPlayStart(model)
     val start = { requestStart(false) }
     val snapshot = model.snapshot
+    val work = snapshot.toKeep
     val isDone = snapshot.stage == PlayStage.Done
-    val isPlaying = !isDone && (snapshot.work.isStarted || model.isOpening)
+    val isPlaying = !isDone && (work.isStarted || model.isOpening)
 
-    LaunchedEffect(snapshot.work) { if (snapshot.work.isStarted) viewModel.keep(snapshot.work) }
+    LaunchedEffect(work) { if (work.isStarted) viewModel.keep(work) }
     LifecycleStartEffect(viewModel) { onStopOrDispose { viewModel.flush() } }
 
     PlayFrame(
@@ -120,7 +121,7 @@ private fun PlayBlockSet(
             )
         },
         progress = {
-            val done = if (isDone) set.parts.size else snapshot.work.part
+            val done = if (isDone) set.parts.size else work.part
             Box(
                 Modifier
                     .fillMaxWidth()
@@ -155,7 +156,7 @@ private fun PlayBlockSet(
                                 },
                             ) { Text(stringResource(R.string.activities_play_again)) }
                             Button(
-                                onClick = { viewModel.finish(snapshot.work.toPlayedSet(set)) },
+                                onClick = { viewModel.finish(work.toPlayedSet(set)) },
                                 modifier = main,
                                 busy = isSaving,
                                 trailingIcon = enterHint(),
@@ -167,7 +168,7 @@ private fun PlayBlockSet(
                 else -> {
                     TaskActionBar {
                         TaskActions { main ->
-                            OutlinedButton(onClick = { model.start(along = true) }) { Text(stringResource(R.string.activities_play_along)) }
+                            OutlinedButton(onClick = { model.start(along = true) }) { Text(stringResource(set.says.along)) }
                             Button(onClick = start, modifier = main, trailingIcon = enterHint()) {
                                 Text(stringResource(R.string.activities_play_start))
                             }
@@ -183,11 +184,9 @@ private fun PlayBlockSet(
             }
 
             isDone -> {
-                PlayedPages(set, snapshot.work, title = {
+                PlayedPages(set, work, title = {
                     StepTitle(
-                        stringResource(
-                            if (snapshot.work.listened) R.string.activities_play_played else R.string.activities_play_played_along,
-                        ),
+                        stringResource(if (work.listened) set.says.played else set.says.playedAlong),
                     )
                 })
             }

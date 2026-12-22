@@ -77,14 +77,14 @@ fun PlayBar(
     start: () -> Unit,
 ) {
     val snapshot = model.snapshot
-    val isAlong = snapshot.work.isAlong
+    val isAlong = snapshot.isAlongToTheEnd
 
     if (!snapshot.stage.isRunning) {
         TaskActionBar {
             TaskActions { main ->
                 if (!isAlong) {
                     OutlinedButton(onClick = model::playAlong, enabled = !model.isOpening) {
-                        Text(stringResource(R.string.activities_play_along))
+                        Text(stringResource(model.set.says.along))
                     }
                 }
                 Button(
@@ -156,7 +156,7 @@ fun PlayMenuItems(
     val snapshot = model.snapshot
     val isAlong = snapshot.work.isAlong
 
-    SwitchItem(R.string.activities_play_along, R.drawable.ic_mic_off, isAlong) {
+    SwitchItem(model.set.says.along, R.drawable.ic_mic_off, isAlong) {
         close()
         if (isAlong) start() else model.playAlong()
     }

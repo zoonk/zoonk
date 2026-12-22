@@ -1,5 +1,7 @@
 package com.zoonk.android.feature.activities.play
 
+import kotlin.math.max
+
 /**
  * One hands-free set, from Start to its last note: main's `play-session.ts`. It holds no clock, microphone or speaker: [tick]
  * tells it time passed and [hear] what the listener read, both on the clock [now] gives, in milliseconds.
@@ -29,7 +31,10 @@ class PlaySession(
     ) {
         context.ear = ear
         passedInRow = 0
-        context.update { it.copy(work = it.work.copy(isAlong = ear == null, listened = it.work.listened || ear != null)) }
+        context.update {
+            it.copy(work = it.work.copy(isAlong = ear == null, listened = it.work.listened || ear != null), listensNext = false)
+        }
+        context.rewind()
 
         when {
             ear != null && tunes && set.strings != null -> tune()
@@ -42,7 +47,7 @@ class PlaySession(
         events: List<HeardEvent>,
         midi: Double?,
     ) {
-        if (context.ear != null && !context.read.isSounding) phase?.hear(context.now, events, midi)
+        if (context.ear != null && !context.read.isSounding && !context.read.work.isAlong) phase?.hear(context.now, events, midi)
     }
 
     fun tick() {
@@ -57,17 +62,15 @@ class PlaySession(
     }
 
     fun pause() {
-        val keeps = context.read.work.isAlong || !context.part.keepsTime
-        val kept = if (keeps) context.marks else emptyList()
         stop()
         deafen()
-        context.setMarks(kept)
-        context.update { it.copy(stage = PlayStage.Paused, step = minOf(kept.size, context.part.sequence.lastIndex)) }
+        context.rewind()
+        context.update { it.copy(stage = PlayStage.Paused) }
     }
 
     fun playAlong() {
         deafen()
-        context.update { it.copy(work = it.work.copy(isAlong = true)) }
+        context.update { it.copy(work = it.work.copy(isAlong = true), listensNext = false) }
         goOn()
     }
 
@@ -140,15 +143,23 @@ class PlaySession(
         last = (step to context.now).takeIf { mark == PlayMark.Heard }
         passedInRow = if (mark == PlayMark.Helped) passedInRow + 1 else 0
         context.setMarks(context.marks + mark)
-        if (passedInRow >= set.limits.help.switchAfterPassed) playAlong() else goOn()
+        if (passedInRow >= set.limits.help.switchAfterPassed) {
+            context.update { it.copy(work = it.work.copy(isAlong = true), listensNext = true) }
+        }
+        goOn()
     }
 
     private fun finishPart() {
         val next = context.read.work.part + 1
+        val listensAgain = context.read.listensNext
 
         if (next < set.parts.size) {
-            context.update { it.copy(work = it.work.copy(part = next), step = 0) }
+            passedInRow = 0
+            context.update {
+                it.copy(work = it.work.copy(isAlong = it.isAlongToTheEnd, part = next), step = 0, listensNext = false)
+            }
             goOn()
+            if (listensAgain) context.soundUntil(max(context.soundsUntil, context.now + PlayContext.RING_MS))
         } else {
             deafen()
             context.update { it.copy(stage = PlayStage.Done) }

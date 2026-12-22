@@ -60,7 +60,7 @@ internal fun PlayPractice(
     val model = rememberPlaySet(step.id, set, kept)
     val requestStart = rememberPlayStart(model)
     val start = { requestStart(false) }
-    val work = model.snapshot.work
+    val work = model.snapshot.toKeep
     val isDone = model.snapshot.stage == PlayStage.Done
     val isChecked = state.phase == LessonPhase.Feedback
 
@@ -107,7 +107,7 @@ internal fun PlayPractice(
                             OutlinedButton(onClick = {
                                 viewModel.dispatch(LessonAction.Continue)
                                 model.start(along = true)
-                            }) { Text(stringResource(R.string.activities_play_along)) }
+                            }) { Text(stringResource(set.says.along)) }
                             Button(
                                 onClick = {
                                     viewModel.dispatch(LessonAction.Continue)
@@ -169,7 +169,7 @@ internal fun PlayPractice(
                     model.played,
                     title = {
                         QuestionTitle(
-                            stringResource(if (listened) R.string.activities_play_played else R.string.activities_play_played_along),
+                            stringResource(if (listened) set.says.played else set.says.playedAlong),
                         )
                     },
                     explanation = {

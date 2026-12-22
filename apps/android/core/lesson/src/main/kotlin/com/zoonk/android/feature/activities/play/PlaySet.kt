@@ -46,6 +46,7 @@ data class PlaySet(
     }
 
     val strings: List<OpenString>? get() = (drawing as? Drawing.Neck)?.strings
+    val says: PlaySays get() = if (drawing == Drawing.Voice) PlaySays.Sung else PlaySays.Played
 }
 
 data class OpenString(

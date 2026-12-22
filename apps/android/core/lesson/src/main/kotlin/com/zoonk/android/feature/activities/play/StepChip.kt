@@ -15,9 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -84,16 +82,12 @@ internal fun StepChip(
     name: String,
     state: StepState,
     modifier: Modifier = Modifier,
-    style: TextStyle = MaterialTheme.typography.titleLarge,
-    radius: Dp = ZoonkRadius.xl,
-    /** Keeps the name once it's played, where the strip is read back. */
-    showsName: Boolean = false,
     fill: Color? = null,
     /** How far from the middle the name sits, in pixels. */
     nameAt: () -> Int = { 0 },
 ) {
     val look = stepInk(state)
-    val shape = RoundedCornerShape(radius)
+    val shape = RoundedCornerShape(ZoonkRadius.xl)
     val edge = look.edge
 
     Box(
@@ -109,7 +103,7 @@ internal fun StepChip(
             ),
         contentAlignment = Alignment.Center,
     ) {
-        if (state == StepState.Heard && !showsName) {
+        if (state == StepState.Heard) {
             Icon(
                 painterResource(R.drawable.ic_check),
                 contentDescription = null,
@@ -125,7 +119,7 @@ internal fun StepChip(
                 name,
                 Modifier.offset { IntOffset(nameAt(), 0) },
                 color = look.ink,
-                style = style.copy(fontWeight = FontWeight.SemiBold),
+                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
                 maxLines = 1,
                 softWrap = false,
             )

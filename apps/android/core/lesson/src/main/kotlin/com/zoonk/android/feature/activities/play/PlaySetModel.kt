@@ -87,7 +87,7 @@ class PlaySetModel(
 
     /** Takes the work a lesson read back after this model was made, unless the learner already started. */
     fun restore(work: PlayWork) {
-        if (snapshot.stage == PlayStage.Idle && !isOpening && work != snapshot.work) session = open(work)
+        if (snapshot.stage == PlayStage.Idle && !isOpening && work != snapshot.toKeep) session = open(work)
     }
 
     /** From the tap that starts the set or goes on with it, once the learner was asked for the microphone. */
@@ -162,7 +162,7 @@ class PlaySetModel(
     /** The microphone is open only while the set listens, and the speaker held only while it runs. */
     private fun letGo() {
         val stage = snapshot.stage
-        if (snapshot.work.isAlong || !stage.isRunning) {
+        if (snapshot.isAlongToTheEnd || !stage.isRunning) {
             listening.close()
             levels = emptyList()
             pitch = null
@@ -170,7 +170,7 @@ class PlaySetModel(
         if (stage.isRunning) return
         clock?.cancel()
         music.release()
-        if (stage == PlayStage.Done) saved[PLAYED] = snapshot.work.encode()
+        if (stage == PlayStage.Done) saved[PLAYED] = snapshot.toKeep.encode()
     }
 
     override fun onCleared() {

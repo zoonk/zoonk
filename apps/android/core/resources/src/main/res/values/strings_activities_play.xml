@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="activities_play_along">Play along</string>
+    <string name="activities_play_sing_along">Sing along</string>
     <string name="activities_play_left_handed">Left-handed</string>
     <string name="activities_play_tune">Tune</string>
+    <string name="activities_play_tune_each">Tune each string</string>
     <string name="activities_play_tune_string">Tune the %1$s string</string>
     <string name="activities_play_skip">Skip</string>
     <string name="activities_play_pause">Pause</string>
@@ -16,6 +18,8 @@
     <string name="activities_play_keep_in_sight">Keep the screen where you can see it</string>
     <string name="activities_play_played">What you played</string>
     <string name="activities_play_played_along">You played along</string>
+    <string name="activities_play_sung">What you sang</string>
+    <string name="activities_play_sung_along">You sang along</string>
     <string name="activities_play_heard">%1$s of %2$s heard</string>
     <string name="activities_play_left_hand">Left hand</string>
     <string name="activities_play_right_hand">Right hand</string>

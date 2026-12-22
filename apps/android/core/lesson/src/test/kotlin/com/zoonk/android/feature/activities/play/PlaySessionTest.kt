@@ -16,6 +16,7 @@ class PlaySessionTest {
     private class OpenSet(
         val set: PlaySet,
         private val tunes: Boolean = false,
+        work: PlayWork = PlayWork.start(set),
     ) : PlayEar,
         PlaySound {
         var clock = 0.0
@@ -23,7 +24,7 @@ class PlaySessionTest {
         val clicks = mutableListOf<Double>()
         var isDeaf = false
         var asked: ListenTarget? = null
-        val session = PlaySession(set, sound = this, work = PlayWork.start(set), now = { clock })
+        val session = PlaySession(set, sound = this, work = work, now = { clock })
 
         val read get() = session.snapshot
         val played get() = read.work.toPlayedSet(set)
@@ -226,19 +227,31 @@ class PlaySessionTest {
     }
 
     @Test
-    fun switchesToPlayAlongAfterTwoPassedInARowAndFinishesWithNothingPlayed() {
+    fun playsAPartAlongAfterTwoPassedInARowAndListensAgainFromTheNext() {
         val set = OpenSet(guitar)
 
         repeat(12) { set.hear(NoteMatch.Other) }
 
         assertTrue(set.read.work.isAlong)
+        assertFalse(set.read.toKeep.isAlong)
+        assertTrue(set.isDeaf)
 
-        set.wait(120 * SECOND)
+        while (set.read.work.part == 0) set.wait(100.0)
+        set.wait(SECOND)
+
+        assertEquals(PlayStage.Playing to false, set.read.stage to set.read.work.isAlong)
+        assertFalse(set.isDeaf)
+
+        repeat(CHORDS) { set.right() }
 
         assertEquals(PlayStage.Done, set.read.stage)
-        assertTrue(set.played.listened)
-        assertEquals(2L, set.played.parts[0].helped)
-        assertTrue(set.played.parts.all { it.switched })
+        assertEquals(2L to true, set.played.parts[0].let { it.helped to it.switched })
+        assertEquals(
+            listOf(1.0 to false, 1.0 to false),
+            set.played.parts
+                .drop(1)
+                .map { it.heard to it.switched },
+        )
     }
 
     @Test
@@ -308,6 +321,30 @@ class PlaySessionTest {
         set.wait(FIRST_BEAT + 2 * BEAT_MS)
 
         set.session.pause()
+
+        assertEquals(emptyList<PlayMark>() to 0, set.read.work.marks[0] to set.read.step)
+    }
+
+    @Test
+    fun startsAPartThatKeepsTimeOverWhenTheSetIsOpenedAgain() {
+        val work =
+            PlayWork.start(beat).let { start ->
+                start.copy(
+                    listened = true,
+                    marks =
+                        start.marks.mapIndexed { index, _ ->
+                            if (index ==
+                                0
+                            ) {
+                                List(2) { PlayMark.Missed }
+                            } else {
+                                emptyList()
+                            }
+                        },
+                )
+            }
+
+        val set = OpenSet(beat, work = work)
 
         assertEquals(emptyList<PlayMark>() to 0, set.read.work.marks[0] to set.read.step)
     }

@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -54,23 +56,88 @@ internal fun TunerView(
     BeforeFold { page ->
         BoxWithConstraints(page.fillMaxSize().clearAndSetSemantics {}, contentAlignment = Alignment.TopCenter) {
             val margin = pageMargin()
-            val width = min(maxWidth, WIDEST) - margin * 2
+            val frame = Modifier.widthIn(max = WIDEST).fillMaxSize().padding(horizontal = margin, vertical = 16.dp)
+            val gap = min(maxHeight * 0.04f, 32.dp)
 
-            Column(
-                Modifier.widthIn(max = WIDEST).fillMaxSize().padding(horizontal = margin, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(min(maxHeight * 0.04f, 32.dp)),
-            ) {
-                Row(Modifier.weight(1f).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                        StepName(words.string(strings[tuning.current]), this@BoxWithConstraints.maxHeight * 0.3f, width / 2)
-                    }
-                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                        Direction(tuning, Modifier.size(min(width * 0.36f, this@BoxWithConstraints.maxHeight * 0.3f)))
+            // A phone on its side has no height for all of it, one above the other.
+            if (maxHeight < SHORT && maxWidth > maxHeight) {
+                Row(frame, horizontalArrangement = Arrangement.spacedBy(32.dp), verticalAlignment = Alignment.CenterVertically) {
+                    AskedString(strings, tuning, words, Modifier.weight(1f).fillMaxHeight())
+                    Column(Modifier.weight(1f), Arrangement.spacedBy(gap), Alignment.CenterHorizontally) {
+                        TunerTitle()
+                        Needle(tuning)
+                        Strings(strings, tuning, words)
                     }
                 }
-                Needle(tuning, Modifier.align(Alignment.CenterHorizontally))
-                Strings(strings, tuning, words, Modifier.align(Alignment.CenterHorizontally))
+            } else {
+                Column(frame, Arrangement.spacedBy(gap), Alignment.CenterHorizontally) {
+                    TunerTitle()
+                    AskedString(strings, tuning, words, Modifier.weight(1f).fillMaxWidth())
+                    Needle(tuning)
+                    Strings(strings, tuning, words)
+                }
             }
+        }
+    }
+}
+
+@Composable
+private fun TunerTitle() =
+    Text(
+        stringResource(R.string.activities_play_tune_each),
+        style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.SemiBold),
+        textAlign = TextAlign.Center,
+    )
+
+/** The string's name, beside which one to pluck and, once it sounds, which way it must go. */
+@Composable
+private fun AskedString(
+    strings: List<OpenString>,
+    tuning: TuningView,
+    words: PlayWords,
+    modifier: Modifier,
+) = BoxWithConstraints(modifier) {
+    val side = min(maxWidth * 0.36f, maxHeight * 0.8f)
+    val nameHeight = min(maxHeight * 0.8f, NAME)
+    val nameWidth = maxWidth / 2
+
+    Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+            StepName(words.string(strings[tuning.current]), nameHeight, nameWidth)
+        }
+        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+            if (tuning.cents == null) {
+                StringToPluck(strings.size, tuning.current, Modifier.size(side))
+            } else {
+                Direction(tuning, tuning.cents, Modifier.size(side))
+            }
+        }
+    }
+}
+
+/** The strings as they lie on the neck, the one to pluck standing out. */
+@Composable
+private fun StringToPluck(
+    count: Int,
+    current: Int,
+    modifier: Modifier,
+) {
+    val ink = MaterialTheme.colorScheme.onSurface
+
+    Canvas(modifier) {
+        val gap = size.height / count
+        val thick = size.height * 0.09f
+
+        repeat(count) { string ->
+            val y = size.height - gap * (string + 0.5f)
+            val isCurrent = string == current
+            drawLine(
+                color = if (isCurrent) ink else ink.copy(alpha = 0.25f),
+                start = Offset(thick, y),
+                end = Offset(size.width - thick, y),
+                strokeWidth = if (isCurrent) thick else thick / 3,
+                cap = StrokeCap.Round,
+            )
         }
     }
 }
@@ -79,14 +146,9 @@ internal fun TunerView(
 @Composable
 private fun Direction(
     tuning: TuningView,
+    cents: Int,
     modifier: Modifier,
 ) {
-    val cents = tuning.cents
-    if (cents == null) {
-        Box(modifier)
-        return
-    }
-
     val (icon, tint) =
         when {
             tuning.isInTune -> R.drawable.ic_check to MaterialTheme.colorScheme.onTertiaryContainer
@@ -97,10 +159,7 @@ private fun Direction(
 }
 
 @Composable
-private fun Needle(
-    tuning: TuningView,
-    modifier: Modifier,
-) {
+private fun Needle(tuning: TuningView) {
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
     val zone = MaterialTheme.colorScheme.tertiary
     val ink = MaterialTheme.colorScheme.onSurface
@@ -110,7 +169,7 @@ private fun Needle(
         label = "needle",
     )
 
-    Canvas(modifier.widthIn(max = 640.dp).fillMaxWidth().height(64.dp)) {
+    Canvas(Modifier.widthIn(max = 640.dp).fillMaxWidth().height(64.dp)) {
         val line = 6.dp.toPx()
         drawRoundRect(track, Offset(0f, (size.height - line) / 2), Size(size.width, line), CornerRadius(line / 2))
 
@@ -133,12 +192,11 @@ private fun Strings(
     strings: List<OpenString>,
     tuning: TuningView,
     words: PlayWords,
-    modifier: Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
 
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Row(modifier.widthIn(max = 640.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(Modifier.widthIn(max = 640.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             strings.forEachIndexed { index, string ->
                 val isTuned = tuning.tuned[index]
                 val isCurrent = index == tuning.current
@@ -149,7 +207,16 @@ private fun Strings(
                         else -> colors.surfaceContainerHigh to colors.onSurface
                     }
 
-                Box(Modifier.size(48.dp).clip(CircleShape).background(fill), contentAlignment = Alignment.Center) {
+                Box(
+                    Modifier
+                        .weight(1f, fill = false)
+                        .padding(horizontal = 2.dp)
+                        .widthIn(max = 48.dp)
+                        .aspectRatio(1f)
+                        .clip(CircleShape)
+                        .background(fill),
+                    contentAlignment = Alignment.Center,
+                ) {
                     if (isTuned) {
                         Icon(painterResource(R.drawable.ic_check), contentDescription = null, modifier = Modifier.size(22.dp), tint = ink)
                     } else {
@@ -198,3 +265,5 @@ internal fun HumView(share: () -> Float) {
 
 private const val WIDEST_CENTS = 120f
 private val WIDEST = 896.dp
+private val SHORT = 360.dp
+private val NAME = 240.dp

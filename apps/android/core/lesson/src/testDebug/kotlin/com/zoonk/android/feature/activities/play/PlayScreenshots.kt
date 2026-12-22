@@ -144,9 +144,12 @@ class PlayScreenshots {
             StepView(set, snapshot, rememberPlayWords(set), isLeftHanded = true) { null }
         }
 
-    private fun result(set: PlaySet): @Composable () -> Unit =
+    private fun result(
+        set: PlaySet,
+        mark: (part: Int, index: Int) -> PlayMark,
+    ): @Composable () -> Unit =
         {
-            val marks = set.parts.map { part -> part.sequence.indices.map { if (it % 5 == 3) PlayMark.Helped else PlayMark.Heard } }
+            val marks = set.parts.mapIndexed { part, own -> own.sequence.indices.map { mark(part, it) } }
             PlayedStrips(set, PlayWork(listened = true, marks = marks), Modifier.padding(16.dp))
         }
 
@@ -164,10 +167,52 @@ class PlayScreenshots {
             put("guitar-beat", timed(PlaySets.named("onTheBeat"), 0, beat = 3.7))
             put("guitar-count-in", timed(PlaySets.named("onTheBeat"), 0, beat = -1.5))
             put("trombone-beat", timed(PlaySets.named("trombone"), 0, beat = 1.2))
+            put("tuner-wait", tuner(null, 1))
             put("tuner-low", tuner(-34, 1))
             put("tuner-right", tuner(3, 2))
             put("hum") { HumView { 0.6f } }
-            put("result", result(guitar))
+            put(
+                "result",
+                result(guitar) { part, index ->
+                    if (part ==
+                        1
+                    ) {
+                        PlayMark.Along
+                    } else if (index % 5 == 3) {
+                        PlayMark.Helped
+                    } else {
+                        PlayMark.Heard
+                    }
+                },
+            )
+            lesson("piano", 14)?.let {
+                put(
+                    "result-most-lines",
+                    result(it) { _, index ->
+                        if (index % 7 ==
+                            4
+                        ) {
+                            PlayMark.Missed
+                        } else {
+                            PlayMark.Heard
+                        }
+                    },
+                )
+            }
+            lesson("violin", 10)?.let {
+                put(
+                    "result-longest-line",
+                    result(it) { _, index ->
+                        if (index % 7 ==
+                            4
+                        ) {
+                            PlayMark.Missed
+                        } else {
+                            PlayMark.Heard
+                        }
+                    },
+                )
+            }
             put("new-flute", new(PlaySets.named("flute")))
             put("new-voice", new(PlaySets.named("voice")))
             put("new-guitar", new(guitar))
@@ -243,7 +288,9 @@ class PlayScreenshots {
                 "guitar-beat",
                 "guitar-chord-help",
                 "tuner-low",
+                "tuner-wait",
                 "result",
+                "result-longest-line",
                 "new-guitar",
                 "hum",
             )
