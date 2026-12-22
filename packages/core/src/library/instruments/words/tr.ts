@@ -180,10 +180,7 @@ export const tr: LanguageWords = {
             text: "Dik otur ve elinde küçük bir top varmış gibi yap. Bileklerin gevşek olsun.",
             title: "Parmaklarını yuvarla",
           },
-          newThing: {
-            text: "Sayılar parmakların, başparmaktan başlayarak.",
-            title: "Üç nota",
-          },
+          newThing: { text: "Sayılar parmakların, başparmaktan başlayarak.", title: "Üç nota" },
         },
         "four-chords": {
           newThing: {
