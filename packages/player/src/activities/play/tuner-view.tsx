@@ -4,6 +4,7 @@ import { type PlayDrawing } from "@zoonk/core/library/instruments/play-position-
 import { cn } from "@zoonk/ui/lib/utils";
 import { ArrowDownIcon, ArrowUpIcon, CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { stringWidths } from "../_components/instruments/string-widths";
 import { useStringName } from "../_utils/use-music-labels";
 import { PlayStageBody, PlayStageFrame } from "./play-stage";
 import { StepName } from "./step-name";
@@ -16,57 +17,117 @@ function placeOf(cents: number): number {
   return HALF + (Math.max(-WIDEST_CENTS, Math.min(WIDEST_CENTS, cents)) / WIDEST_CENTS) * HALF;
 }
 
-const DIRECTION_CLASS = "size-[min(36cqi,30cqb,16rem)]";
+const DIRECTION_CLASS = "size-[min(44cqi,40cqb,20rem)]";
 const DIRECTION_STROKE = 2.5;
 
-const STRINGS_BOX = 100;
-const STRING_WIDTH = { current: 9, other: 3 };
+const STRINGS = {
+  box: 160,
+  end: 156,
+  letter: 18,
+  letterX: 7,
+  ring: { radius: 8, width: 4 },
+  start: 50,
+};
 
-/** The strings as they lie on the neck, the one to pluck standing out. */
-function StringToPluck({ count, current }: { count: number; current: number }) {
-  const gap = STRINGS_BOX / count;
+/** The strings as they lie on the neck, with an open ring on the one to pluck. */
+function StringToPluck({
+  current,
+  names,
+  widths,
+}: {
+  current: number;
+  names: readonly string[];
+  widths: readonly number[];
+}) {
+  const gap = STRINGS.box / names.length;
+  const { radius, width } = STRINGS.ring;
 
   return (
     <svg
       aria-hidden="true"
       className={DIRECTION_CLASS}
-      viewBox={`0 0 ${STRINGS_BOX} ${STRINGS_BOX}`}
+      viewBox={`0 0 ${STRINGS.box} ${STRINGS.box}`}
     >
-      {Array.from({ length: count }, (_, string) => {
-        const y = STRINGS_BOX - gap * (string + 1 / 2);
+      {names.map((name, string) => {
+        const y = STRINGS.box - gap * (string + 1 / 2);
         const isCurrent = string === current;
 
         return (
-          <line
-            className={isCurrent ? "stroke-foreground" : "stroke-foreground/25"}
-            key={string}
-            strokeLinecap="round"
-            strokeWidth={isCurrent ? STRING_WIDTH.current : STRING_WIDTH.other}
-            x1={STRING_WIDTH.current}
-            x2={STRINGS_BOX - STRING_WIDTH.current}
-            y1={y}
-            y2={y}
-          />
+          // oxlint-disable-next-line react/no-array-index-key -- A string is its place on the neck; two can share a name.
+          <g key={string}>
+            <text
+              className={isCurrent ? "fill-foreground font-semibold" : "fill-muted-foreground"}
+              dominantBaseline="central"
+              fontSize={STRINGS.letter}
+              textAnchor="middle"
+              x={STRINGS.letterX}
+              y={y}
+            >
+              {name}
+            </text>
+            {isCurrent && (
+              <circle
+                className="stroke-foreground fill-none"
+                cx={STRINGS.start - radius - width}
+                cy={y}
+                r={radius}
+                strokeWidth={width}
+              />
+            )}
+            <line
+              className={isCurrent ? "stroke-foreground" : "stroke-foreground/25"}
+              strokeWidth={widths[string]}
+              x1={STRINGS.start}
+              x2={STRINGS.end}
+              y1={y}
+              y2={y}
+            />
+          </g>
         );
       })}
     </svg>
   );
 }
 
-/** Which way the sound must go: higher, lower, or nowhere. */
-function Direction({ cents, toleranceCents }: { cents: number; toleranceCents: number }) {
-  if (Math.abs(cents) <= toleranceCents) {
-    return (
-      <CheckIcon
-        aria-hidden="true"
-        className={cn(DIRECTION_CLASS, "text-success-text")}
-        strokeWidth={DIRECTION_STROKE}
-      />
-    );
+type Turn = "done" | NonNullable<TuningView["direction"]>;
+
+/** What to do with the peg, once the string has settled enough to say. */
+function readTurn({ cents, direction, toleranceCents }: TuningView): Turn | null {
+  return cents !== null && Math.abs(cents) <= toleranceCents ? "done" : direction;
+}
+
+function TurnMark({ turn }: { turn: Turn }) {
+  const mark = {
+    "aria-hidden": true,
+    className: cn(DIRECTION_CLASS, turn === "done" && "text-success-text"),
+    strokeWidth: DIRECTION_STROKE,
+  };
+
+  if (turn === "done") {
+    return <CheckIcon {...mark} />;
   }
 
-  const Arrow = cents < 0 ? ArrowUpIcon : ArrowDownIcon;
-  return <Arrow aria-hidden="true" className={DIRECTION_CLASS} strokeWidth={DIRECTION_STROKE} />;
+  return turn === "higher" ? <ArrowUpIcon {...mark} /> : <ArrowDownIcon {...mark} />;
+}
+
+function useTurnWords(): (turn: Turn | null) => string {
+  const t = useExtracted();
+
+  return (turn) => {
+    if (turn === "higher") {
+      return t({
+        description: "The title while a string sounds too low: turn its peg to make it tighter.",
+        message: "Tighten the string",
+      });
+    }
+
+    return turn === "lower"
+      ? t({
+          description: "The title while a string sounds too high: turn its peg to make it looser.",
+          message: "Loosen the string",
+        })
+      : t("Tune each string");
+  };
 }
 
 /** One string at a time: which way its sound must go, and how near it is. */
@@ -77,22 +138,27 @@ export function TunerView({
   strings: Extract<PlayDrawing, { strings: unknown }>["strings"];
   tuning: TuningView;
 }) {
-  const t = useExtracted();
   const stringName = useStringName();
+  const turnWords = useTurnWords();
   const { cents, current, toleranceCents, tuned } = tuning;
   const string = strings[current];
+  const turn = readTurn(tuning);
   const zone = placeOf(toleranceCents) - placeOf(-toleranceCents);
 
   return (
     <PlayStageFrame>
-      <p className="text-title text-center">{t("Tune each string")}</p>
+      <p className="text-title text-center">{turnWords(turn)}</p>
       <PlayStageBody className="flex-row">
         <StepName className="flex-1" name={string ? stringName(string.written) : ""} />
         <span className="flex flex-1 justify-center">
-          {cents === null ? (
-            <StringToPluck count={strings.length} current={current} />
+          {turn ? (
+            <TurnMark turn={turn} />
           ) : (
-            <Direction cents={cents} toleranceCents={toleranceCents} />
+            <StringToPluck
+              current={current}
+              names={strings.map((item) => stringName(item.written))}
+              widths={stringWidths(strings.map((item) => item.midi))}
+            />
           )}
         </span>
       </PlayStageBody>

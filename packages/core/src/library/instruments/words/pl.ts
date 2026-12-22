@@ -38,6 +38,10 @@ export const pl: LanguageWords = {
             text: "Trzymaj smyczek jak małego ptaka. Opuść ramiona.",
             title: "Trzymaj lekko",
           },
+          newThing: {
+            text: "Najgrubsza linia to twoja najgrubsza struna. Puste kółko oznacza brak palca.",
+            title: "Jeden dźwięk",
+          },
         },
         "fourth-note": {
           body: {
@@ -145,6 +149,10 @@ export const pl: LanguageWords = {
             text: "Stawiaj je na czubkach. Wrażliwe opuszki to na początku normalne, ból nie.",
             title: "Zaokrąglij palce",
           },
+          newThing: {
+            text: "Najgrubsza linia to twoja najgrubsza struna, puste kółko oznacza brak palca. Liczby to twoje palce, licząc od wskazującego.",
+            title: "Kilka dźwięków naraz",
+          },
         },
         "first-notes": {
           body: {
@@ -152,6 +160,10 @@ export const pl: LanguageWords = {
               "Ktoś siedzi z instrumentem na nodze, jedną ręką na gryfie, a drugą nad strunami",
             text: "Usiądź prosto i lekko przytul instrument. Opuść ramiona.",
             title: "Oprzyj go na nodze",
+          },
+          newThing: {
+            text: "Najgrubsza linia to twoja najgrubsza struna. Puste kółko oznacza brak palca.",
+            title: "Trzy dźwięki",
           },
         },
         "fourth-note": {

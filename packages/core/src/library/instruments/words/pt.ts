@@ -35,6 +35,10 @@ export const pt: LanguageWords = {
             text: "Segure o arco como se fosse um passarinho. Solte os ombros.",
             title: "Segure com leveza",
           },
+          newThing: {
+            text: "A linha mais grossa é a sua corda mais grossa. Um círculo vazio quer dizer nenhum dedo.",
+            title: "Uma nota",
+          },
         },
         "fourth-note": {
           body: {
@@ -142,6 +146,10 @@ export const pt: LanguageWords = {
             text: "Apoie nas pontas deles. Pontas doloridas são normais no começo, dor não.",
             title: "Curve os dedos",
           },
+          newThing: {
+            text: "A linha mais grossa é a sua corda mais grossa, e um círculo vazio quer dizer nenhum dedo. Os números são seus dedos, contados a partir do indicador.",
+            title: "Várias notas juntas",
+          },
         },
         "first-notes": {
           body: {
@@ -149,6 +157,10 @@ export const pt: LanguageWords = {
               "Uma pessoa sentada com o instrumento sobre uma perna, uma mão no braço e a outra sobre as cordas",
             text: "Sente com as costas retas e encoste o instrumento no corpo. Solte os ombros.",
             title: "Apoie na perna",
+          },
+          newThing: {
+            text: "A linha mais grossa é a sua corda mais grossa. Um círculo vazio quer dizer nenhum dedo.",
+            title: "Três notas",
           },
         },
         "fourth-note": {

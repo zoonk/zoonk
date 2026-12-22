@@ -38,6 +38,10 @@ export const it: LanguageWords = {
             text: "Tieni l’archetto come un uccellino. Lascia andare le spalle.",
             title: "Tienilo con leggerezza",
           },
+          newThing: {
+            text: "La linea più spessa è la tua corda più spessa. Un cerchio vuoto vuol dire nessun dito.",
+            title: "Una nota",
+          },
         },
         "fourth-note": {
           body: {
@@ -145,6 +149,10 @@ export const it: LanguageWords = {
             text: "Appoggiale sulle punte. All’inizio i polpastrelli sensibili sono normali, il dolore no.",
             title: "Curva le dita",
           },
+          newThing: {
+            text: "La linea più spessa è la tua corda più spessa e un cerchio vuoto vuol dire nessun dito. I numeri sono le tue dita, contate dall’indice.",
+            title: "Più note insieme",
+          },
         },
         "first-notes": {
           body: {
@@ -152,6 +160,10 @@ export const it: LanguageWords = {
               "Una persona seduta con lo strumento su una gamba, una mano sul manico e l’altra sopra le corde",
             text: "Siediti con la schiena dritta e accosta lo strumento a te. Lascia andare le spalle.",
             title: "Appoggialo sulla gamba",
+          },
+          newThing: {
+            text: "La linea più spessa è la tua corda più spessa. Un cerchio vuoto vuol dire nessun dito.",
+            title: "Tre note",
           },
         },
         "fourth-note": {

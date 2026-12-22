@@ -66,7 +66,6 @@ export function TabTrack({
 
       <Track
         className="h-full"
-        countsOver
         isPaused={snapshot.stage === "paused"}
         layout={layout}
         step={snapshot.step}
@@ -85,7 +84,12 @@ export function TabTrack({
           />
         ))}
 
-        <TrackMarks inset={INSET} states={states} xs={layout.xs} />
+        <TrackMarks
+          inset={INSET}
+          isWaiting={snapshot.timeline === null}
+          states={states}
+          xs={layout.xs}
+        />
 
         {steps.map((item, place) => {
           const state = states[place] ?? "ahead";

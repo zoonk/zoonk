@@ -7,6 +7,7 @@ import {
 } from "@zoonk/core/library/instruments/play-position-contract";
 import { midiToNote } from "../../_utils/music-notes";
 import { useNoteNames, useStringName } from "../../_utils/use-music-labels";
+import { type PlayHint } from "../../play/play-help";
 import { KeysDrawing } from "./keys-drawing";
 import { NeckDrawing } from "./neck-drawing";
 import { HolesDrawing, SlideDrawing, ValvesDrawing } from "./wind-drawings";
@@ -24,8 +25,8 @@ export function InstrumentPosition({
   positions,
 }: {
   drawing: PlayDrawing;
-  /** The sound help points at. */
-  hint?: number | null;
+  /** Set once help lights up the place to play. */
+  hint?: PlayHint | null;
   /** For a learner who holds the neck in the right hand. */
   isFlipped?: boolean;
   position: PlayPosition;
@@ -35,13 +36,14 @@ export function InstrumentPosition({
   const { display } = useNoteNames();
   const stringName = useStringName();
   const played = positions ?? [position];
+  const isHinted = (midi: number) => hint !== null && (hint.midi === null || hint.midi === midi);
 
   if (drawing.kind === "frets" || drawing.kind === "string") {
     return (
       <NeckDrawing
         hasFrets={drawing.kind === "frets"}
-        hint={hint}
         isFlipped={isFlipped}
+        isHinted={isHinted}
         names={drawing.strings.map((string) => stringName(string.written))}
         openMidis={drawing.strings.map((string) => string.midi)}
         position={position}
@@ -53,7 +55,7 @@ export function InstrumentPosition({
   if (position.kind === "keys") {
     return (
       <KeysDrawing
-        hint={hint}
+        isHinted={isHinted}
         nameOf={(midi) => display(midiToNote(midi))}
         position={position}
         positions={played.filter((item) => isKeys(item))}
@@ -62,14 +64,16 @@ export function InstrumentPosition({
   }
 
   if (position.kind === "valves" && drawing.kind === "valves") {
-    return <ValvesDrawing position={position} valves={drawing.valves} />;
+    return <ValvesDrawing isHinted={hint !== null} position={position} valves={drawing.valves} />;
   }
 
   if (position.kind === "slide" && drawing.kind === "slide") {
-    return <SlideDrawing position={position} positions={drawing.positions} />;
+    return (
+      <SlideDrawing isHinted={hint !== null} position={position} positions={drawing.positions} />
+    );
   }
 
   return position.kind === "holes" && drawing.kind === "holes" ? (
-    <HolesDrawing holes={drawing.holes} position={position} />
+    <HolesDrawing holes={drawing.holes} isHinted={hint !== null} position={position} />
   ) : null;
 }

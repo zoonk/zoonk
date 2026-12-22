@@ -9374,16 +9374,16 @@ msgctxt "M-fPW2"
 msgid "Instruments"
 msgstr "Instrumentos"
 
+#: src/onboarding/entry/goal-outcomes.tsx
+msgctxt "UKaff7"
+msgid "You can start with the basics of music today: reading notes, rhythm and training your ear."
+msgstr "Você pode começar pelo básico da música hoje: ler notas, aprender ritmo e treinar o ouvido."
+
 #. {instrument} names the instrument the learner wants to play, like "drums".
 #: src/onboarding/entry/goal-outcomes.tsx
 msgctxt "DzH97q"
 msgid "We can’t teach {instrument} yet"
 msgstr "A gente ainda não ensina {instrument}"
-
-#: src/onboarding/entry/goal-outcomes.tsx
-msgctxt "UKaff7"
-msgid "You can start with the basics of music today: reading notes, rhythm and training your ear."
-msgstr "Você pode começar pelo básico da música hoje: ler notas, aprender ritmo e treinar o ouvido."
 
 #: src/onboarding/entry/guest-goal-gate.tsx
 msgctxt "lMKRgM"

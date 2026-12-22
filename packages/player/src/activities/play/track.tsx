@@ -113,35 +113,6 @@ function useTimedTrack({
   return { line, strip };
 }
 
-function CountIn({
-  isOver,
-  layout,
-  timeline,
-}: {
-  isOver: boolean;
-  layout: TrackLayout;
-  timeline: PlayTimeline;
-}) {
-  const startsAt = timeline.starts[timeline.from] ?? 0;
-
-  return timeline.clicks.map((click) => {
-    const beat = (layout.beats[timeline.from] ?? 0) + (click - startsAt) / timeline.beatMs;
-    const start = layout.xs[timeline.from] ?? 0;
-    const x = start + (beat - (layout.beats[timeline.from] ?? 0)) * LEAD_PX;
-
-    return (
-      <span
-        className={cn(
-          "bg-foreground absolute size-4 -translate-1/2 rounded-full",
-          isOver ? "top-3" : "top-1/2",
-        )}
-        key={click}
-        style={{ left: x }}
-      />
-    );
-  });
-}
-
 /**
  * What's played and what comes next, in order. It waits under the learner's hands, or runs under a
  * line that marks now when the part keeps time.
@@ -149,7 +120,6 @@ function CountIn({
 export function Track({
   children,
   className,
-  countsOver = false,
   isPaused = false,
   layout,
   step,
@@ -158,8 +128,6 @@ export function Track({
 }: {
   children: React.ReactNode;
   className?: string;
-  /** Counts in over written music, whose clef sits where the count would run. */
-  countsOver?: boolean;
   isPaused?: boolean;
   layout: TrackLayout;
   step: number;
@@ -172,7 +140,7 @@ export function Track({
   return (
     <div
       aria-hidden="true"
-      className={cn("relative isolate w-full overflow-hidden select-none", className)}
+      className={cn("relative w-full overflow-hidden select-none", className)}
       data-slot="play-track"
       dir="ltr"
     >
@@ -190,13 +158,12 @@ export function Track({
             : { width: layout.xs.at(-1) }
         }
       >
-        {timeline && <CountIn isOver={countsOver} layout={layout} timeline={timeline} />}
         {children}
       </div>
 
       {!isWaiting && (
         <span
-          className="bg-foreground absolute inset-y-0 -z-10 w-1 -translate-x-1/2 rounded-full"
+          className="bg-foreground absolute inset-y-0 w-1 -translate-x-1/2 rounded-full"
           ref={line}
           style={{ left: lineAt(width) }}
         />

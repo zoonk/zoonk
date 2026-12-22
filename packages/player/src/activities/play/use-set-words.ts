@@ -9,7 +9,6 @@ export function useSetWords({ instrument }: Pick<PlayScore, "instrument">) {
   const isSung = instrument.drawing.kind === "height";
 
   return {
-    along: isSung ? t("Sing along") : t("Play along"),
     playedAlong: isSung ? t("You sang along") : t("You played along"),
     whatWasPlayed: isSung ? t("What you sang") : t("What you played"),
   };

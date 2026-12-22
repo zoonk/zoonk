@@ -1,10 +1,6 @@
 "use client";
 
 import { type PlayScore } from "@zoonk/core/library/instruments/play-score-contract";
-import {
-  type MicrophoneProblem,
-  getMicrophoneProblem,
-} from "@zoonk/learn/speech/use-voice-recorder";
 import { safeAsync } from "@zoonk/utils/error";
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
 import { type InstrumentEar, openInstrumentEar } from "./instrument-ear";
@@ -51,7 +47,6 @@ export function usePlaySet({
   const [session, setSession] = useState(() => openSession(work));
   const snapshot = useSyncExternalStore(session.subscribe, session.read, session.read);
   const [isOpening, setIsOpening] = useState(false);
-  const [problem, setProblem] = useState<MicrophoneProblem | null>(null);
   const ear = useRef<InstrumentEar | null>(null);
   /** Counts starts, so a microphone that opens after the learner left is closed at once. */
   const starts = useRef(0);
@@ -104,7 +99,6 @@ export function usePlaySet({
       keepListened();
     }
 
-    setProblem(opened?.error ? getMicrophoneProblem(opened.error) : null);
     setIsOpening(false);
     next.start({ ear: ear.current, tunes: "strings" in drawing && needsTuning(id) });
   }
@@ -160,7 +154,6 @@ export function usePlaySet({
     isOpening,
     pause,
     playAlong,
-    problem,
     readLevel: () => ear.current?.readLevel() ?? 0,
     readPitch: () => ear.current?.readPitch() ?? null,
     session,

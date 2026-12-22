@@ -33,6 +33,9 @@ const BAR_CLASS: Record<StepState, string> = {
   rest: "",
 };
 
+/** Help lights up the note to sing, whose bar keeps its ink in the dark. */
+const HINT_BAR_CLASS = "bg-warning text-neutral-950";
+
 function midisOf(steps: readonly PlayScoreStep[]): number[] {
   return steps.flatMap((step) => (step.kind === "note" ? [step.midi] : []));
 }
@@ -54,7 +57,7 @@ export function SungTrack({
   snapshot: PlaySnapshot;
   width: number;
 }) {
-  const { isAlong, isSounding, stage, step, timeline, transpose } = snapshot;
+  const { hint, isAlong, isSounding, stage, step, timeline, transpose } = snapshot;
   const nameOf = useStepName(part);
   const dot = useRef<HTMLSpanElement>(null);
   const steps = useMemo(() => partSequence(part), [part]);
@@ -122,6 +125,7 @@ export function SungTrack({
               className={cn(
                 "absolute flex -translate-y-1/2 items-center justify-center rounded-xl text-lg font-semibold",
                 BAR_CLASS[state],
+                hint && state === "now" && HINT_BAR_CLASS,
               )}
               // oxlint-disable-next-line react/no-array-index-key -- A step is its place in the part.
               key={place}

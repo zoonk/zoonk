@@ -1,13 +1,16 @@
 import { CheckIcon } from "lucide-react";
 import { type StepState } from "./step-state";
 
-/** Over written music: a check for each note heard, an open ring for each one that wasn't, a dot for now. */
+/** Over written music: a check for each note heard, an open ring for each one that wasn't, a dot for the one it waits for. */
 export function TrackMarks({
   inset = 0,
+  isWaiting,
   states,
   xs,
 }: {
   inset?: number;
+  /** On the beat, the line that runs over the notes marks now. */
+  isWaiting: boolean;
   states: readonly (StepState | "hidden")[];
   xs: readonly number[];
 }) {
@@ -26,7 +29,7 @@ export function TrackMarks({
       );
     }
 
-    if (state === "now") {
+    if (state === "now" && isWaiting) {
       return (
         <span
           className="bg-foreground absolute top-1 size-3.5 -translate-x-1/2 rounded-full"
