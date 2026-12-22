@@ -4,6 +4,7 @@ import { type TransactionClient, prisma } from "@zoonk/db";
 import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { MAIN_URL } from "@zoonk/utils/url";
 import { z } from "zod";
+import { getPersonName } from "../_utils/person-name";
 import { defineBrandAction } from "../approvals/define-brand-action";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { changeTeam } from "./lock-team";
@@ -57,7 +58,10 @@ export const inviteMember = defineBrandAction({
           organizationId,
           role,
         },
-        include: { organization: { select: { name: true } }, user: { select: { name: true } } },
+        include: {
+          organization: { select: { name: true } },
+          user: { select: { email: true, name: true } },
+        },
       });
 
       return { invitation, status: "invited" } as const;
@@ -72,7 +76,7 @@ export const inviteMember = defineBrandAction({
     await sendTeamInvitation({
       company: organization.name,
       email,
-      inviter: user.name,
+      inviter: getPersonName(user),
       url: new URL(`/join/${id}`, MAIN_URL).toString(),
     });
 

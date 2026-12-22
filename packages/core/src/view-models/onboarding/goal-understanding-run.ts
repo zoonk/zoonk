@@ -45,6 +45,7 @@ export type UnderstandingRunDraft = {
   id: string;
   language: string;
   materialIntent: MaterialIntent | null;
+  organizationId: string | null;
   prompt: string;
   /** Ids only: the material's text is read inside the step that sends it to the model. */
   sourceIds: string[];
@@ -72,6 +73,7 @@ export async function loadUnderstandingDraft(
       id: true,
       language: true,
       materialIntent: true,
+      organizationId: true,
       prompt: true,
       sourceIds: true,
       status: true,

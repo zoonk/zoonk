@@ -104,10 +104,6 @@ export async function finishLessonRun({
     const lock = await getCompletionEnergyContext({ timeZone, transaction: tx, userId });
     const { completedAt } = lock;
 
-    const isReplay =
-      isAskedRedoRun(run) ||
-      (await hasFinishedLessonBefore(tx, { lessonId, runId: run.id, userId }));
-
     const currentRun = await tx.learningEvent.findUniqueOrThrow({ where: { id: run.id } });
 
     if (currentRun.endedAt) {
@@ -115,6 +111,16 @@ export async function finishLessonRun({
     }
 
     const runOrganizationId = await readGoalOrganizationId(tx, currentRun.goalId);
+
+    const isReplay =
+      isAskedRedoRun(run) ||
+      (await hasFinishedLessonBefore(tx, {
+        lessonId,
+        organizationId: runOrganizationId,
+        runId: run.id,
+        userId,
+      }));
+
     const block = await lockRunBlock({ lessonId, run: currentRun, tx, userId });
 
     const secondTakeSkillId = getSecondTakeSkillId(identityKey);

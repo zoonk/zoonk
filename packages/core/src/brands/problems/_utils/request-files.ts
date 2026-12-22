@@ -30,7 +30,7 @@ function isTable(source: MaterialSource): boolean {
  * something.
  */
 export async function loadRequestFiles(
-  draft: Pick<OnboardingDraft, "prompt" | "sourceIds" | "userId">,
+  draft: Pick<OnboardingDraft, "organizationId" | "prompt" | "sourceIds" | "userId">,
 ): Promise<RequestFiles | null> {
   const sources = await loadDraftMaterial(draft);
 

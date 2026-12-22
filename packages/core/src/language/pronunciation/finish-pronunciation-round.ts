@@ -6,6 +6,7 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getUserProgressCacheTag } from "../../cache/tags";
 import { getStudyTimeZone } from "../../learner/_utils/goal-time-zone";
+import { toLearnerScope } from "../../learner/_utils/learner-scope";
 import { findOwnedGoal } from "../../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { publishLearnerAnswer } from "../../learner/record-learner-answer";
@@ -13,6 +14,7 @@ import { celebrateProgress } from "../../milestones/celebrate-progress";
 import { grantGlasses } from "../../milestones/grant-glasses";
 import { prefersGlasses } from "../../milestones/load-ceremony";
 import { trackActivityMissions } from "../../onboarding-missions/settle-onboarding-missions";
+import { toSiteResult } from "../../sessions/_utils/site-results";
 import { findWeekBeat } from "../../sessions/_utils/week-beat";
 import { getAnswersEnergyDelta, scoreAnswers } from "../../sessions/brain-power";
 import { withActivityMissionMoment } from "../../sessions/missions/activity-mission-result";
@@ -233,7 +235,7 @@ async function runFinishPronunciationRound({
     findWeekBeat({ activityId: settled.event.id, userId }),
   ]);
 
-  return { result: { ...result, week }, status: "ready" };
+  return { result: toSiteResult(toLearnerScope(session), { ...result, week }), status: "ready" };
 }
 
 /** Names every mission the activity finished, whichever of its writes settled it. */

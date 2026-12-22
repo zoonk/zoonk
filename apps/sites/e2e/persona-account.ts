@@ -6,6 +6,10 @@ import { seedPersonaCopy } from "@zoonk/e2e/fixtures/seed";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { attemptFixture } from "@zoonk/testing/fixtures/learner";
+import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
+import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
+import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { auth } from "../../../packages/auth/src/testing";
 
 const PERSONA_PASSWORD = "password123";
@@ -22,7 +26,7 @@ async function signIn(email: string) {
     .join("; ");
 }
 
-async function openCompany() {
+export async function openCompany() {
   const company = await brandSiteFixture({ name: "Cedar School" });
   const organizationId = company.organization.id;
   const hostname = `class-${randomUUID()}.example`;
@@ -154,12 +158,122 @@ export async function listGoalIds(goalId: string): Promise<Record<string, string
   };
 }
 
+/**
+ * What someone tells zoonk.com about themselves and does there with the company's own first lesson,
+ * which no persona has. It runs before the first read, like `forgetElsewhere`.
+ */
+export async function addStudyElsewhere({
+  company,
+  goalId,
+  userId,
+}: {
+  company: Company;
+  goalId: string;
+  userId: string;
+}) {
+  const [first] = company.answer.lessons;
+
+  if (!first) {
+    throw new Error("The company has no lesson");
+  }
+
+  const lessonId = first.lesson.id;
+  const answeredAt = new Date();
+
+  const [step, letter] = await Promise.all([
+    prisma.step.findFirstOrThrow({ where: { lessonId } }),
+    sourceFixture({
+      extractedText: "A letter about a leaking roof",
+      kind: "upload",
+      ownerId: userId,
+      title: "landlord-letter.pdf",
+      visibility: "private",
+    }),
+  ]);
+
+  await Promise.all([
+    prisma.profileAnswer.createMany({
+      data: (["conditions", "learningSupport", "work"] as const).map((question) => ({
+        answeredAt,
+        outcome: "answered" as const,
+        question,
+        userId,
+        version: 1,
+      })),
+    }),
+    prisma.learnerCondition.create({
+      data: { condition: "other", note: "Migraines on bright screens", userId },
+    }),
+    prisma.learnerSaying.create({
+      data: {
+        source: "onboarding",
+        sourceRef: "learningSupport",
+        text: "Explain it with cooking",
+        userId,
+      },
+    }),
+    memoryFactFixture({
+      category: "background",
+      profileAnswer: { job: "Night nurse", status: "work" },
+      sourceRef: { id: "work", kind: "profile" },
+      statement: "Works nights as a nurse",
+      userId,
+    }),
+    learnerSourceFixture({ sourceId: letter.id, userId }),
+    prisma.userLearningProfile.update({
+      data: { homeCountry: "PT", startSourceIds: [letter.id] },
+      where: { userId },
+    }),
+    learningEventFixture({ brainPower: 40, contentIds: { lessonId }, goalId, userId }),
+    attemptFixture({ stepId: step.id, userId }),
+    prisma.savedLesson.create({ data: { goalId, lessonId, title: "Saved for later", userId } }),
+  ]);
+}
+
+/**
+ * Removes everything someone did outside one goal, as if they had only ever studied there. Answers
+ * are cached by person, so it runs before the first read.
+ */
+export async function forgetElsewhere({ goalId, userId }: { goalId: string; userId: string }) {
+  const mine = { where: { userId } };
+  const elsewhere = { OR: [{ goalId: { not: goalId } }, { goalId: null }], userId };
+
+  await prisma.$transaction([
+    prisma.goal.deleteMany({ where: { id: { not: goalId }, userId } }),
+    prisma.attempt.deleteMany(mine),
+    prisma.certificate.deleteMany(mine),
+    prisma.dailyProgress.deleteMany(mine),
+    prisma.languageSkillLevel.deleteMany(mine),
+    prisma.learnerSaying.deleteMany(mine),
+    prisma.learnerSkill.deleteMany(mine),
+    prisma.learnerSource.deleteMany(mine),
+    prisma.learnerWord.deleteMany(mine),
+    prisma.learningEvent.deleteMany({ where: elsewhere }),
+    prisma.memoryFact.deleteMany(mine),
+    prisma.milestone.deleteMany(mine),
+    prisma.mistake.deleteMany(mine),
+    prisma.onboardingDraft.deleteMany({ where: { organizationId: null, userId } }),
+    prisma.onboardingMissions.deleteMany(mine),
+    prisma.pronunciationReview.deleteMany(mine),
+    prisma.savedLesson.deleteMany({ where: { goalId: { not: goalId }, userId } }),
+    prisma.source.deleteMany({ where: { ownerId: userId } }),
+    prisma.spokenTake.deleteMany(mine),
+    prisma.subscription.deleteMany({ where: { referenceId: userId } }),
+    prisma.usageRecord.deleteMany(mine),
+    prisma.userLearningProfile.updateMany({ ...mine, data: { homeCountry: null } }),
+    prisma.userProgress.deleteMany(mine),
+  ]);
+}
+
 /** A persona who studies a goal of their own on Zoonk and also learns with a company. */
 export async function personaAccount({
+  at,
   onSite = false,
   persona,
   state,
 }: {
+  /** The company they learn with; one of their own unless given. */
+  at?: Company;
   /** The persona's own goal is the company's, so everything it made is there to open. */
   onSite?: boolean;
   persona: SeedPersonaName;
@@ -169,7 +283,7 @@ export async function personaAccount({
   const email = `sites-${persona.toLowerCase()}-${copyKey}@zoonk.test`;
 
   const [company, { goalId, userId }] = await Promise.all([
-    openCompany(),
+    at ?? openCompany(),
     seedPersonaCopy({ copyKey, email, persona, state }),
   ]);
 
@@ -213,7 +327,9 @@ export async function personaAccount({
       host: company.client.hostname,
       token: await customCookie({ client: company.client, cookies }),
     },
+    email,
     goalId,
+    siteGoalId: own.id,
     subdomain: `${company.organization.slug}.zoonk.app`,
     userId,
   };

@@ -137,7 +137,6 @@ const operations = new Map<string, string>([
   ["mocks/:id", "GET"],
   ["mocks/:id/sections/:section/submissions", "POST"],
   ["mocks/:id/speaking", "POST"],
-  ["onboarding/material", "GET,PUT"],
   ["pronunciation-reviews/:id/answers", "POST"],
   ["pronunciation-rounds/:id/completions", "POST"],
   ["questions/:id/answers", "POST"],

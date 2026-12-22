@@ -1,18 +1,19 @@
 import "server-only";
 import { type ChapterScopeContext } from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import { listFinishedLessonIds } from "../../catalog/_utils/finished-lessons";
+import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { getLibraryChapter } from "../../library/chapters/get-library-chapter";
 
 export async function buildChapterContextSnapshot({
   chapterId,
-  userId,
+  learner,
 }: {
   chapterId: string;
-  userId: string;
+  learner: LearnerScope;
 }): Promise<ChapterScopeContext | null> {
   const [chapter, finished] = await Promise.all([
     getLibraryChapter({ chapterId }),
-    listFinishedLessonIds(userId),
+    listFinishedLessonIds(learner),
   ]);
 
   if (!chapter) {

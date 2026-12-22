@@ -99,7 +99,7 @@ export async function listCurrentUserCompletedLessons(
       LEFT JOIN library_chapters chapter ON chapter.id = latest.home_chapter_id
       ORDER BY latest.ended_at DESC, latest.lesson_id`,
     goal ? loadSkillGroups(goal) : null,
-    readSavedLessonIds(userId),
+    readSavedLessonIds(userId, session.site?.organizationId),
   ]);
 
   const { filter, keys } = goal

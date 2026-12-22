@@ -8,6 +8,7 @@ import { contentFixChangesSchema } from "../../content-fixes/contract";
 import { readContentFixMedia } from "../../content-fixes/media-schema";
 import { getMemberSession, getSession } from "../../users/get-session";
 import { type BrandRefusal, DASHBOARD_CLIENT, getBrandActor } from "../_utils/brand-actor";
+import { toNamedPerson } from "../_utils/person-name";
 import { isCompanyFull } from "../billing/full-bills";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { siteUrl } from "../sites/site-url";
@@ -95,7 +96,7 @@ export async function getBrandChangeReview({
   const fixes = isUuid(batchId)
     ? await prisma.contentFix.findMany({
         include: {
-          proposer: { select: { image: true, name: true } },
+          proposer: { select: { email: true, image: true, name: true } },
           revertedBy: { select: { id: true }, where: { status: "applied" } },
         },
         orderBy: { id: "asc" },
@@ -181,7 +182,7 @@ export async function getBrandChangeReview({
     isYours: first.proposerId === actor.userId,
     limitReached: await isCompanyFull(organizationId),
     organizationId,
-    proposer: first.proposer,
+    proposer: first.proposer && toNamedPerson(first.proposer),
     reason: first.reason,
     returnTo: siteUrl({ path: `${DASHBOARD_PATHS.changes}/${batchId}`, slug: actor.slug }),
     reviewed: digestReview(actor, waiting),

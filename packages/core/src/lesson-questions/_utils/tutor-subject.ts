@@ -4,6 +4,7 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { HANDED_IN } from "../../exams/mocks/_utils/handed-in-mock";
 import { type LearnerScope, goalsOf } from "../../learner/_utils/learner-scope";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
+import { opensHere } from "../../library/_utils/opens-here";
 import { itemsReadableBy } from "../../library/items/question-bank";
 import { getBlockItemIds, readBlockPayload } from "../../sessions/block-payload";
 import { type PathSyllabusView } from "../../view-models/syllabus/syllabus-contract";
@@ -42,28 +43,42 @@ function toAccess(subject: TutorSubject | null): SubjectAccess {
   return subject ? { status: "ready", subject } : NOT_FOUND;
 }
 
-async function findLessonSubject({ lessonId, userId }: { lessonId: string; userId: string }) {
-  const access = await getLessonQuestionAccess({ lessonId, userId });
+async function findLessonSubject({
+  learner,
+  lessonId,
+}: {
+  learner: LearnerScope;
+  lessonId: string;
+}) {
+  const access = await getLessonQuestionAccess({ lessonId, userId: learner.userId });
 
-  return access.status === "ready"
+  return access.status === "ready" && (await opensHere(learner, { id: lessonId, kind: "lesson" }))
     ? toAccess({ kind: "lesson", language: access.lesson.language, lesson: access.lesson })
     : NOT_FOUND;
 }
 
-async function findChapterSubject({ chapterId, userId }: { chapterId: string; userId: string }) {
+async function findChapterSubject({
+  chapterId,
+  learner,
+}: {
+  chapterId: string;
+  learner: LearnerScope;
+}) {
   const chapter = await prisma.chapter.findFirst({
     select: { id: true, language: true, targetLanguage: true },
-    where: { ...libraryRowsVisibleTo(userId), id: chapterId },
+    where: { ...libraryRowsVisibleTo(learner.userId), id: chapterId },
   });
 
-  return toAccess(
-    chapter && {
-      chapterId: chapter.id,
-      kind: "chapter",
-      language: chapter.language,
-      targetLanguage: chapter.targetLanguage,
-    },
-  );
+  if (!chapter || !(await opensHere(learner, { id: chapter.id, kind: "chapter" }))) {
+    return NOT_FOUND;
+  }
+
+  return toAccess({
+    chapterId: chapter.id,
+    kind: "chapter",
+    language: chapter.language,
+    targetLanguage: chapter.targetLanguage,
+  });
 }
 
 async function findPlanSubject({
@@ -208,11 +223,11 @@ function findSubject({ learner, lookup }: { learner: LearnerScope; lookup: Subje
     case "call":
       return findCallAccess({ callId: lookup.callId, learner });
     case "chapter":
-      return findChapterSubject({ chapterId: lookup.chapterId, userId });
+      return findChapterSubject({ chapterId: lookup.chapterId, learner });
     case "item":
       return findItemSubject({ itemId: lookup.itemId, userId });
     case "lesson":
-      return findLessonSubject({ lessonId: lookup.lessonId, userId });
+      return findLessonSubject({ learner, lessonId: lookup.lessonId });
     case "mock":
       return findMockSubject({
         learner,

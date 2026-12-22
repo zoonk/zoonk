@@ -1,6 +1,7 @@
 import "server-only";
 import { cacheTag } from "next/cache";
 import { getAllowanceCacheTag, siteTag } from "../../cache/tags";
+import { ALLOWANCE_SHOWS_FROM } from "../../entitlements/contract";
 import { getAllowance } from "../../entitlements/get-allowance";
 import { getRequestInstant } from "../../learner/facts/request-instant";
 import { getLearnerSession } from "../../users/get-session";
@@ -9,7 +10,7 @@ import { findPauseEnd } from "./_utils/pause-end";
 export type CompanyPause = {
   /** When the company's next month starts, and its limit with it. */
   backAt: Date;
-  /** What the person's own plan still has this month, or null when it has no such limit. */
+  /** What the person's own plan still has this month, once only a few are left; null until then. */
   lessonsLeft: number | null;
 };
 
@@ -39,11 +40,8 @@ export async function getCompanyPause(): Promise<CompanyPause | null> {
     return null;
   }
 
-  return {
-    backAt,
-    lessonsLeft:
-      lessons.rollingLimit === null
-        ? null
-        : Math.max(0, lessons.rollingLimit - lessons.usedLast30Days),
-  };
+  const { remaining } = lessons;
+  const isShown = remaining !== null && remaining <= ALLOWANCE_SHOWS_FROM;
+
+  return { backAt, lessonsLeft: isShown ? remaining : null };
 }

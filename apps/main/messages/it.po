@@ -1911,6 +1911,11 @@ msgid "Continue to {brand} as {name}"
 msgstr ""
 
 #: src/app/[lang]/continue/page.tsx
+msgctxt "DX3_10"
+msgid "Continue to {brand}"
+msgstr ""
+
+#: src/app/[lang]/continue/page.tsx
 msgctxt "zFDppN"
 msgid "What {brand} sees"
 msgstr ""

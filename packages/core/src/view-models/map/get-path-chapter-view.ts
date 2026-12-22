@@ -183,7 +183,11 @@ export async function getPathChapterView({
 
   const [{ mapSkills, studied }, finishedLessonIds, open, blocked] = await Promise.all([
     loadChapterProgress({ goal, nodes: location.nodes, now, skillIds }),
-    listFinishedLessonIds({ lessonIds: lessons.map((lesson) => lesson.id), userId: goal.userId }),
+    listFinishedLessonIds({
+      lessonIds: lessons.map((lesson) => lesson.id),
+      organizationId: goal.organizationId,
+      userId: goal.userId,
+    }),
     countChapterMistakes({ goalId: goal.id, skillIds, userId: goal.userId }),
     loadBlockedTestOutChapters({
       chapterIds: [chapterId],

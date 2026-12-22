@@ -182,15 +182,15 @@ describe("a company's content", () => {
 
     mockSession(customer.id);
 
-    await expect(canViewLibraryRow(lesson)).resolves.toBe(false);
+    await expect(canViewLibraryRow(lesson, "lesson")).resolves.toBe(false);
 
     mockSession(member.id);
 
-    await expect(canViewLibraryRow(lesson)).resolves.toBe(true);
+    await expect(canViewLibraryRow(lesson, "lesson")).resolves.toBe(true);
 
     await prisma.member.deleteMany({ where: { userId: member.id } });
 
-    await expect(canViewLibraryRow(lesson)).resolves.toBe(false);
+    await expect(canViewLibraryRow(lesson, "lesson")).resolves.toBe(false);
   });
 
   it("writes a skill's quick lesson again for each company", async () => {

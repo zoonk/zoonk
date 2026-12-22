@@ -1,9 +1,8 @@
 "use client";
 
-import { type EntitlementTier } from "@zoonk/core/entitlements/contract";
+import { ALLOWANCE_SHOWS_FROM, type EntitlementTier } from "@zoonk/core/entitlements/contract";
 import { getUsageRule } from "@zoonk/core/entitlements/limits";
 import { useExtracted } from "next-intl";
-import { SHOWS_FROM } from "../_components/allowance-item";
 import { type Allowance, AllowanceCells } from "../_components/limit-row";
 import { type MindMapsLibrary } from "./use-mind-maps-library";
 
@@ -23,7 +22,7 @@ export function useMapsLeft({
     stop !== null ||
     !total ||
     startable >= eligible ||
-    startable > SHOWS_FROM
+    startable > ALLOWANCE_SHOWS_FROM
   ) {
     return null;
   }

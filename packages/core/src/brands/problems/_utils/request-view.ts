@@ -80,10 +80,13 @@ function toFileKind(mimeType: string | null): BrandRequestView["files"][number][
 
 /** One the person removed since is left out, so sending the rest again never fails on it. */
 async function loadFiles({
+  organizationId,
   sourceIds,
   userId,
-}: Pick<OnboardingDraft, "sourceIds" | "userId">): Promise<BrandRequestView["files"]> {
-  const uploads = await findOwnSources({ origin: "upload", sourceIds, userId });
+}: Pick<OnboardingDraft, "organizationId" | "sourceIds" | "userId">): Promise<
+  BrandRequestView["files"]
+> {
+  const uploads = await findOwnSources({ organizationId, origin: "upload", sourceIds, userId });
 
   const sources = await prisma.source.findMany({
     select: { id: true, mimeType: true },

@@ -1,21 +1,28 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
-import { getLearnerSession } from "../../users/get-session";
+import { getLearnerScope } from "../../learner/_utils/learner-scope";
 import { canViewLibraryRow } from "../_utils/library-visibility";
+import { givenTo } from "./own-sources";
 import { withSourceReadStatus } from "./source-read-status";
 
 /** An upload merged into a shared copy reads as that copy, for its owner only. */
 async function findMergedSource(sourceId: string) {
-  const session = await getLearnerSession();
+  const learner = await getLearnerScope();
 
-  if (!session) {
+  if (!learner) {
     return null;
   }
 
+  const { organizationId, userId } = learner;
+
   const redirect = await prisma.sourceRedirect.findFirst({
     include: { to: { omit: { extractedText: true } } },
-    where: { fromId: sourceId, userId: session.user.id },
+    where: {
+      fromId: sourceId,
+      to: { learnerSources: { some: { ...givenTo(organizationId), userId } } },
+      userId,
+    },
   });
 
   return redirect ? withSourceReadStatus(redirect.to) : null;
@@ -35,5 +42,5 @@ export async function getSource({ sourceId }: { sourceId: string }) {
     return findMergedSource(sourceId);
   }
 
-  return (await canViewLibraryRow(source)) ? withSourceReadStatus(source) : null;
+  return (await canViewLibraryRow(source, "source")) ? withSourceReadStatus(source) : null;
 }

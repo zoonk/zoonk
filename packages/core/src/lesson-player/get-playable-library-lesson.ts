@@ -16,6 +16,7 @@ import {
 } from "../language/reading-script/_utils/learner-script";
 import { getReaderScriptView } from "../language/reading-script/_utils/reader-script";
 import { type ReaderScriptView } from "../language/reading-script/reading-script-contract";
+import { toLearnerScope } from "../learner/_utils/learner-scope";
 import { readAdmittedActiveGoal } from "../learner/facts/learning-profile";
 import {
   readDeferredPractice,
@@ -48,7 +49,12 @@ type SharedPlayableLessonResult =
   | { lesson: PlayableLibraryLesson; status: "ready" };
 
 type LoadedPlayableLesson = {
-  access: { organizationId: string | null; ownerId: string | null; visibility: LibraryVisibility };
+  access: {
+    id: string;
+    organizationId: string | null;
+    ownerId: string | null;
+    visibility: LibraryVisibility;
+  };
   result: SharedPlayableLessonResult;
   targetLanguage: string | null;
   version: number | null;
@@ -81,6 +87,7 @@ async function toLoadedPlayableLesson(
   replaced: boolean,
 ): Promise<LoadedPlayableLesson> {
   const access = {
+    id: lesson.id,
     organizationId: lesson.organizationId,
     ownerId: lesson.ownerId,
     visibility: lesson.visibility,
@@ -187,12 +194,14 @@ async function getLoadedPlayableLesson(
  */
 async function readPlayedLesson({
   current,
+  organizationId,
   userId,
 }: {
+  organizationId?: string;
   current: { lesson: PlayableLibraryLesson; version: number | null };
   userId: string;
 }): Promise<PlayableLibraryLesson> {
-  const opened = await readOpenedLessonVersion(userId, current.lesson.id);
+  const opened = await readOpenedLessonVersion(userId, current.lesson.id, organizationId);
 
   if (opened === null || opened === current.version) {
     return current.lesson;
@@ -222,7 +231,7 @@ export async function getLibraryLessonOutline({
 
   const cached = await getLoadedPlayableLesson(lessonId.toLowerCase());
 
-  if (!cached || !(await canViewLibraryRow(cached.access))) {
+  if (!cached || !(await canViewLibraryRow(cached.access, "lesson"))) {
     return null;
   }
 
@@ -267,7 +276,7 @@ export async function getPlayableLibraryLesson({
     getLearnerSession(),
   ]);
 
-  if (!cached || !(await canViewLibraryRow(cached.access))) {
+  if (!cached || !(await canViewLibraryRow(cached.access, "lesson"))) {
     return null;
   }
 
@@ -281,22 +290,27 @@ export async function getPlayableLibraryLesson({
     return { lesson: toOutline(cached.result.lesson), status: "sessionRequired" };
   }
 
-  const userId = session.user.id;
+  const learner = toLearnerScope(session);
+  const { organizationId, userId } = learner;
 
   cacheTag(getLearningProfileCacheTag(userId));
   const current = cached.result.lesson;
 
   const [lesson, skippedActivities, finishedAt, scripts] = await Promise.all([
-    readPlayedLesson({ current: { lesson: current, version: cached.version }, userId }),
+    readPlayedLesson({
+      current: { lesson: current, version: cached.version },
+      organizationId,
+      userId,
+    }),
     loadLessonSkippedActivities({ lesson: current, userId }),
-    readLastLessonFinish(userId, current.id),
+    readLastLessonFinish(userId, current.id, organizationId),
     readReadingScripts(userId),
   ]);
 
   const figures = await appliedFigures({
+    learner,
     lessonId,
     stepIds: lesson.steps.filter((step) => step.kind === "explanation").map((step) => step.id),
-    userId,
   });
 
   const steps = filterSkippedSteps({ activities: skippedActivities ?? [], steps: lesson.steps });
@@ -309,7 +323,7 @@ export async function getPlayableLibraryLesson({
 
   const deferredPractice =
     finishedAt && steps.some((step) => isDeferrablePractice(step))
-      ? await readDeferredPractice(userId, lesson.id)
+      ? await readDeferredPractice(userId, lesson.id, organizationId)
       : undefined;
 
   const shown = {

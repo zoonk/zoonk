@@ -3,8 +3,10 @@ import { prisma } from "@zoonk/db";
 import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
 import { getUserProgressCacheTag } from "../../../cache/tags";
 import { getLearnerTimeZone } from "../../../learner/_utils/goal-time-zone";
+import { type LearnerScope } from "../../../learner/_utils/learner-scope";
 import { celebrateProgress } from "../../../milestones/celebrate-progress";
 import { prefersGlasses } from "../../../milestones/load-ceremony";
+import { toSiteResult } from "../../../sessions/_utils/site-results";
 import { findWeekBeat } from "../../../sessions/_utils/week-beat";
 import { withActivityMissionMoment } from "../../../sessions/missions/activity-mission-result";
 import { settleLearnerMissions } from "../../../sessions/missions/settle-learner-missions";
@@ -21,14 +23,15 @@ import { deliverConversationView } from "./conversation-access";
 export async function finishConversationDay({
   conversationId,
   input,
+  learner,
   progress = null,
-  userId,
 }: {
   conversationId: string;
   input: LanguageConversationCompletionInput;
+  learner: LearnerScope;
   progress?: { brainPower: ProgressChange; energy: ProgressChange } | null;
-  userId: string;
 }) {
+  const { userId } = learner;
   const finished = await findOwnedConversation({ conversationId, userId });
 
   if (!finished) {
@@ -75,13 +78,13 @@ export async function finishConversationDay({
 
     return conversation
       ? withActivityMissionMoment({
-          result: {
+          result: toSiteResult(learner, {
             ...celebration,
             ...readCallEnding(callEvent?.contentIds),
             conversation,
             status: "completed" as const,
             week,
-          },
+          }),
           source,
           timeZone,
           userId,

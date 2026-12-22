@@ -4,7 +4,7 @@ import { type MemoryFactForTask, getMemoryForTask } from "../../memory/get-memor
 
 const PLAN_MEMORY_CATEGORIES = ["goals", "routine"] as const;
 
-type PlanMemoryRequest = { goal: Pick<Goal, "id" | "userId">; need: string };
+type PlanMemoryRequest = { goal: Pick<Goal, "id" | "organizationId" | "userId">; need: string };
 
 function toTaskRequest({ goal, need }: PlanMemoryRequest) {
   return {
@@ -19,6 +19,11 @@ function toStatements(facts: readonly MemoryFactForTask[]): string[] {
   return facts.map((fact) => fact.statement);
 }
 
+/** A plan with a company never reads what the account remembers from elsewhere. */
 export async function loadPlanMemory(request: PlanMemoryRequest): Promise<string[]> {
+  if (request.goal.organizationId) {
+    return [];
+  }
+
   return toStatements(await getMemoryForTask(toTaskRequest(request)));
 }

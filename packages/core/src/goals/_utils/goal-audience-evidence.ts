@@ -63,7 +63,8 @@ export async function readAudienceInputs({
 }) {
   const state = await loadProfileQuestionState({ client: tx, userId: goal.userId });
 
-  if (state.profile?.memoryEnabled === false) {
+  // A plan with a company never reads what the person told Zoonk about their work or studies.
+  if (goal.organizationId || state.profile?.memoryEnabled === false) {
     return { evidence: null, hasBackground: false, hash: null, state };
   }
 

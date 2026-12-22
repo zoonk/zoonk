@@ -21,11 +21,12 @@ export type DescribePageResult =
   | { status: "invalid" | "limited" | "notFound" };
 
 async function readDescription({
+  organizationId,
   sourceIds,
   userId,
   words,
-}: Description & { userId: string }): Promise<string> {
-  const own = await findOwnSources({ origin: "upload", sourceIds, userId });
+}: Description & { organizationId: string; userId: string }): Promise<string> {
+  const own = await findOwnSources({ organizationId, origin: "upload", sourceIds, userId });
 
   const files = await prisma.source.findMany({
     select: { extractedText: true },
@@ -56,7 +57,11 @@ export async function describeBrandPage(description: Description): Promise<Descr
     return { status: "notFound" };
   }
 
-  const text = await readDescription({ ...description, userId: actor.userId });
+  const text = await readDescription({
+    ...description,
+    organizationId: site.organizationId,
+    userId: actor.userId,
+  });
 
   if (!text) {
     return { status: "invalid" };

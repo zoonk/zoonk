@@ -1,4 +1,5 @@
 import {
+  ALLOWANCE_SHOWS_FROM,
   type AllowanceItem,
   type Allowance as LearnerAllowance,
   getReachedCap,
@@ -16,9 +17,6 @@ type Caps = Pick<
   | "usedToday"
   | "usedTotal"
 >;
-
-/** A limit shows from this many left, before the learner runs out. */
-export const SHOWS_FROM = 3;
 
 /** The cap that runs out first, as cells: how many it gives and how many are left. */
 function toAllowance(item: Caps): Allowance | null {
@@ -51,7 +49,7 @@ export function findShownAllowance({
 
   const cells = toAllowance(item);
 
-  if (!cells || item.remaining > SHOWS_FROM) {
+  if (!cells || item.remaining > ALLOWANCE_SHOWS_FROM) {
     return null;
   }
 

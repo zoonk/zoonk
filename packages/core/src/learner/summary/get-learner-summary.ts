@@ -32,7 +32,7 @@ import { readReadingScripts } from "../facts/reading-scripts";
 import { readRecentCountries } from "../facts/recent-countries";
 import { getRequestInstant } from "../facts/request-instant";
 import { loadGoalCompanies } from "./_utils/goal-companies";
-import { loadLearnerFacts } from "./_utils/load-learner-facts";
+import { type LearnerFacts, loadLearnerFacts } from "./_utils/load-learner-facts";
 import { toSummaryGoals } from "./_utils/summary-goals";
 import { getPlaces } from "./_utils/summary-places";
 import { getNextChangeAt, getSummaryProgress } from "./_utils/summary-progress";
@@ -147,6 +147,22 @@ async function loadSummaryGoals({
   return { listed, nextFacts };
 }
 
+const NO_PROGRESS = { currentEnergy: null, lastActiveAt: null, totalBrainPower: null };
+
+/**
+ * On a company's site the summary is about that company: levels, Energy and certificates count
+ * everything someone learns, and whether they pay Zoonk is theirs to know.
+ */
+function toSiteFacts(facts: LearnerFacts): LearnerFacts {
+  return {
+    ...facts,
+    ...NO_PROGRESS,
+    hasCertificates: false,
+    hasCompletedLesson: facts.lessonGoalIds.length > 0,
+    lessonsCompleted: 0,
+  };
+}
+
 /** Returns null without a session; reads only saved state and never creates, settles, or re-plans a day. */
 export async function getLearnerSummary(deviceZone?: string): Promise<LearnerSummary | null> {
   "use cache: private";
@@ -191,16 +207,29 @@ export async function getLearnerSummary(deviceZone?: string): Promise<LearnerSum
   const timeZone = await getStudyTimeZone({ goal: activeGoal, now, timeZone: deviceZone });
   const localDate = getDateInTimeZone({ date: now, timeZone });
 
-  const [subscription, facts, { listed, nextFacts }, day, mistakes] = await Promise.all([
-    isAnonymous ? null : getActiveSubscription(),
+  const [subscription, everywhere, { listed, nextFacts }, day, mistakes] = await Promise.all([
+    isAnonymous || session.site ? null : getActiveSubscription(),
     loadLearnerFacts(userId, toIsoDate(localDate)),
     loadSummaryGoals({ activeGoalId, goals, now, profile, userId }),
     loadSummaryDay({ goal: activeGoal, timeZone }),
     hasReadyMistakes({ goalId: activeGoal?.id, userId }),
   ]);
 
+  const ownGoalIds = new Set(goals.map((goal) => goal.id));
+
+  const facts = session.site
+    ? toSiteFacts({
+        ...everywhere,
+        lessonGoalIds: everywhere.lessonGoalIds.filter((id) => ownGoalIds.has(id)),
+      })
+    : everywhere;
+
   const tier = getTier({ isAnonymous, subscription });
-  const waitingGoals = await findWaitingGoals({ goals, tier, today: toIsoDate(localDate), userId });
+
+  const waitingGoals = session.site
+    ? []
+    : await findWaitingGoals({ goals, tier, today: toIsoDate(localDate), userId });
+
   const current = listed.find((goal) => goal.isActive) ?? null;
 
   return {

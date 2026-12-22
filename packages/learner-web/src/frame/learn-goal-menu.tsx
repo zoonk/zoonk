@@ -76,7 +76,8 @@ function GoalMenu({ activeOnly, placement, visitor }: MenuProps) {
   }
 
   const { goals, tier, waitingGoals } = learner.summary;
-  const limit = getActiveGoalLimit(tier);
+  // A company's site knows only its own goals; its box answers when there's no room for another.
+  const limit = company ? null : getActiveGoalLimit(tier);
   const active = goals.filter((goal) => goal.status === "active" && goal.kind !== "explain").length;
   const goalRoom = limit === null ? null : getGoalRoom({ active, limit });
 

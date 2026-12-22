@@ -27,9 +27,9 @@ function getOpeningStatus({
 
 /** Internal: authorize the goal first. */
 export async function readGoalOpening(
-  goal: Pick<Goal, "openingLessonId" | "openingStartedAt" | "userId">,
+  goal: Pick<Goal, "openingLessonId" | "openingStartedAt" | "organizationId" | "userId">,
 ): Promise<{ firstLesson: OnboardingFirstLesson | null; started: boolean }> {
-  const { openingLessonId: lessonId, userId } = goal;
+  const { openingLessonId: lessonId, organizationId, userId } = goal;
 
   if (!lessonId) {
     return { firstLesson: null, started: false };
@@ -48,7 +48,7 @@ export async function readGoalOpening(
       },
       where: { id: lessonId },
     }),
-    hasFinishedLesson({ lessonId, userId }),
+    hasFinishedLesson({ lessonId, organizationId, userId }),
   ]);
 
   if (!lesson) {
