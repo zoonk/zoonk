@@ -84,6 +84,7 @@ test("a guest goes from an unclaimed page's private link to a plan and its first
 
   await attachTable({
     name: "visitors.csv",
+    organizationId: company.organizationId,
     page,
     table: "Hour,Visitors\n8 am,900\n9 am,12600\n10 am,8200\n",
   });
@@ -107,7 +108,7 @@ test("a guest goes from an unclaimed page's private link to a plan and its first
   await page.waitForURL("**/learn/**");
 
   // The first lesson opens on their own numbers.
-  await expect(page.getByText("12,600")).toBeVisible();
+  await expect(page.getByRole("figure", { name: "Your numbers" })).toContainText("12,600");
 });
 
 test("a page nobody has claimed exists only for whoever has its link", async ({

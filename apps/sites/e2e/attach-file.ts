@@ -10,14 +10,16 @@ const ANY_ORIGIN = {
 
 /**
  * Picks a file in the page's box. Only Vercel's private store and the reading of the file are stood
- * in for, since a test has neither: the file belongs to the guest its attaching made.
+ * in for, since a test has neither: the file belongs to the guest its attaching made, on this site.
  */
 export async function attachTable({
   name,
+  organizationId,
   page,
   table,
 }: {
   name: string;
+  organizationId: string;
   page: Page;
   table: string;
 }) {
@@ -59,7 +61,9 @@ export async function attachTable({
       },
     });
 
-    await prisma.learnerSource.create({ data: { origin: "upload", sourceId: source.id, userId } });
+    await prisma.learnerSource.create({
+      data: { organizationIds: [organizationId], origin: "upload", sourceId: source.id, userId },
+    });
 
     await route.fulfill({
       json: { source: { id: source.id, readStatus: "readable", title: name } },
