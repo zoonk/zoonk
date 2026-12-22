@@ -261,7 +261,6 @@ private struct MistakeListSections: View {
   @Environment(SessionStore.self) private var session
   @Environment(PracticeStore.self) private var practice
   @State private var isLoadingMore = false
-  /// What's open in each list; until a fold is tapped, its first group.
   @State private var opened: [MistakeListStatus: Set<String>] = [:]
 
   let resource: Resource<Components.Schemas.MistakeList>
