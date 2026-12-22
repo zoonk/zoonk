@@ -84,16 +84,15 @@ export function travel(beat: number, touches: readonly Touch[], quick = 0.8): Sp
   return { x: mix(from.x, to.x, part), y: mix(from.y, to.y, part) };
 }
 
-/** The learner: one red dot, and a ring that spreads from it at each press. */
-export function dot(spot: Spot, beat: number, presses: readonly number[], size: number) {
-  const last = presses.findLast((at) => at <= beat) ?? -9;
-  const since = beat - last;
+/** The learner: one red dot, and a ring that spreads from the spot it last pressed. */
+export function dot(spot: Spot, size: number, press?: { since: number; spot: Spot }) {
+  const since = press?.since ?? Number.POSITIVE_INFINITY;
   const down = Math.exp(-(((since - 0.04) / 0.14) ** 2));
   const spread = clamp(since / 0.7);
 
   const wave =
-    since < 0.7
-      ? `<circle cx="${spot.x}" cy="${spot.y}" r="${size * (1 + 2.6 * smooth(spread))}" fill="none" stroke="${RED}" stroke-width="${6 * (1 - spread) + 1}" opacity="${1 - spread}"/>`
+    press && spread < 1
+      ? `<circle cx="${press.spot.x}" cy="${press.spot.y}" r="${size * (1 + 2.6 * smooth(spread))}" fill="none" stroke="${RED}" stroke-width="${6 * (1 - spread) + 1}" opacity="${1 - spread}"/>`
       : "";
 
   return `${wave}<circle cx="${spot.x}" cy="${spot.y}" r="${size * (1 - down * 0.3)}" fill="${RED}"/>`;

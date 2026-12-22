@@ -55,17 +55,14 @@ function set(now: Moment, lens: Lens, size: number) {
   };
 }
 
+/** Only the bar's verdict fits the time there is to read it, so it's shown larger. */
+const GROWN = 1.5;
+
 /** The app's own bar with its verdict, coming up from the bottom of the window. */
 function verdict(
   now: Moment,
   lens: Lens,
-  {
-    at,
-    name,
-    size,
-    tall,
-    top,
-  }: { at: number; name: string; size: number; tall: number; top: number },
+  { at, name, size, top }: { at: number; name: string; size: number; top: number },
 ) {
   if (now.beat < at) {
     return [];
@@ -80,7 +77,7 @@ function verdict(
     put.block("bar-seam", { height: 40, width: 360, x: -180, y: top }, APP),
     put.block("bar", { height: 330, width: 640, x: -320, y }, RIGHT),
     put.block("bar-line", { height: 2.5, width: 640, x: -320, y }, LINE),
-    put.show({ height: tall, id: "verdict", name, width: 328, x: -164, y: y + 18 }),
+    put.show({ height: 24 * GROWN, id: "verdict", name, width: 328 * GROWN, x: -164, y: y + 20 }),
   ];
 }
 
@@ -194,7 +191,6 @@ const talk: Lesson = {
         at: BEATS.talk.right,
         name: "talk-verdict",
         size,
-        tall: lang === "en" ? 76 : 100,
         top: TALK_TOP + (tall[1] ?? 0) - 11,
       }),
     ];
@@ -208,7 +204,7 @@ const talk: Lesson = {
       y: BANK_TOP[lang] + y + 15,
     })),
     // Out of the way of what the app says next.
-    { at: BEATS.talk.right, x: 190, y: 40 },
+    { at: BEATS.talk.right + 0.2, x: 190, y: 40 },
   ],
 };
 
@@ -239,12 +235,19 @@ const exam: Lesson = {
       put.block("exam-card", { height: 306, width: 328, x: -164, y: -172 }, CARD, 18),
       put.show({ height: 254, id: "exam", name: `triangle-${name}`, width: 296, ...BOARD }),
       put.show({ height: 33, id: "sum", name: `sum-${name}`, width: 296, x: -148, y: 92 }),
+      put.show({
+        height: 98,
+        id: "ask",
+        name: beat < BEATS.exam.answer ? "ask-0" : "ask-1",
+        width: 328,
+        x: -164,
+        y: 142,
+      }),
       ...verdict(now, lens, {
-        at: BEATS.exam.right + 0.25,
+        at: BEATS.exam.right + 0.1,
         name: "triangle-verdict",
         size,
-        tall: 76,
-        top: 146,
+        top: 138,
       }),
     ];
   },
@@ -253,7 +256,7 @@ const exam: Lesson = {
   touches() {
     const [from, to] = BEATS.exam.drag;
 
-    return Array.from({ length: DRAG.steps + 1 }, (_, index) => {
+    const drag = Array.from({ length: DRAG.steps + 1 }, (_, index) => {
       const { x, y } = dragged(index / DRAG.steps);
 
       return {
@@ -262,6 +265,8 @@ const exam: Lesson = {
         y: BOARD.y + CORNER.y + y,
       };
     });
+
+    return [...drag, { at: BEATS.exam.answer, x: 30, y: 214 }];
   },
 };
 

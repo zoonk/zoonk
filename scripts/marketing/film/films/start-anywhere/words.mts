@@ -37,13 +37,13 @@ export const REPLY = {
 export const TRIANGLE = {
   en: {
     prompt: "Move a corner and watch the angles.",
-    reason: "When one corner opens up, the other two together close by just as much.",
+    question: "What do the three angles add up to?",
   },
   pt: {
     prompt: "Mova um vértice e observe os ângulos.",
-    reason: "Quando um ângulo abre, os outros dois juntos fecham na mesma medida.",
+    question: "Quanto dá a soma dos três ângulos?",
   },
-} as const satisfies Record<Lang, { prompt: string; reason: string }>;
+} as const satisfies Record<Lang, { prompt: string; question: string }>;
 
 /** Every line on the film. Portuguese is written, not translated: its last line plays on "ponto", the dot. */
 export const LINES = {
@@ -56,7 +56,7 @@ export const LINES = {
     question: { tall: "OK, but\nwhat is a\nvariable?", wide: "OK, but what is a variable?" },
     scale: "First,\nmeet x.",
     sky: "Everything\nyou could learn.",
-    talk: "Or speak\nSpanish.",
+    talk: "Or take\na taxi in\nSpanish.",
   },
   pt: {
     build: "Montar meu plano",
@@ -67,7 +67,7 @@ export const LINES = {
     question: { tall: "Tá, mas o\nque é uma\nvariável?", wide: "Tá, mas o que é uma variável?" },
     scale: "Primeiro,\no tal do x.",
     sky: "Tudo o que você\npode aprender.",
-    talk: "Ou fale\ninglês.",
+    talk: "Ou pegue\num táxi\nem inglês.",
   },
 } as const satisfies Record<Lang, Record<string, string | { tall: string; wide: string }>>;
 

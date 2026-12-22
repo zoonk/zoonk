@@ -134,7 +134,7 @@ export function captions(now: Moment): Layer[] {
       id: `say-${name}`,
       on: open + 0.9,
       out: close - 0.3,
-      size: pick(lang === "en" ? 108 : 92, 78),
+      size: pick(lang === "en" ? 108 : 92, Math.min(78, 1650 / text.length)),
       x: pick(88, 540),
       y: pick(540 - text.split("\n").length * 54, 264),
     });

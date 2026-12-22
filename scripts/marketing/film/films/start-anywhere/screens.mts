@@ -15,7 +15,6 @@ const SETTLE_MS = 500;
 const VERDICT_MS = 1200;
 const QUICK_MS = 60;
 const TALL = 960;
-const SAMPLE_REASON = "When one corner opens up, the other two together close by just as much.";
 
 /** Left and right by turns: two bags off each side, then one weight. */
 const SCALE_TAPS = [0, 2, 0, 2, 1, 3];
@@ -32,7 +31,7 @@ type Screen = {
 };
 
 const slots = (...names: string[]) => names.map((name) => `[data-slot=${name}]`).join(",");
-const verdict = { show: slots("verdict-header", "verdict-reason") };
+const verdict = { show: slots("verdict-header") };
 
 /** Names a part of a screen that has no `data-slot` of its own. Runs in the page. */
 function mark(node: Element, name: string) {
@@ -146,7 +145,7 @@ const screens: Screen[] = [
   },
   {
     async steps(page, shoot, lang) {
-      const { prompt, reason } = TRIANGLE[lang];
+      const { prompt, question } = TRIANGLE[lang];
       const canvas = page.locator("[data-slot=activity-canvas]");
       const corner = canvas.getByRole("slider").nth(1);
       const box = await corner.boundingBox();
@@ -156,6 +155,7 @@ const screens: Screen[] = [
       }
 
       await rewrite(page, "Move a corner and watch the angles.", prompt);
+      await rewrite(page, "What do the three angles add up to?", question);
       await canvas.locator("svg").first().evaluate(mark, "triangle");
 
       const both = async (name: number | string) => {
@@ -176,10 +176,14 @@ const screens: Screen[] = [
       }
 
       await page.mouse.up();
-      await page.locator("[data-slot=activity-numeric-check] input").first().fill("180");
+      const ask = { show: slots("activity-numeric-check") };
+      const answer = page.locator("[data-slot=activity-numeric-check] input").first();
+      await shoot("ask-0", ask);
+      await answer.fill("180");
+      await answer.blur();
+      await shoot("ask-1", ask);
       await check(page);
       await both("right");
-      await rewrite(page, SAMPLE_REASON, reason);
       await shoot("triangle-verdict", verdict);
     },
     view: "store#move.geometryBoard",

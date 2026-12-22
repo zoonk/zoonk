@@ -21,6 +21,7 @@ const presses = (lang: Lang) => [
   BEATS.scale.split,
   ...BEATS.talk.taps[lang],
   BEATS.exam.drag[0],
+  BEATS.exam.answer,
   BEATS.end,
   BEATS.end + 2,
   BEATS.end + 4,
@@ -41,8 +42,28 @@ function echoes(now: Moment) {
     .join("");
 }
 
+/** The dot, and the ring its last press left where it pressed. */
+function touch(now: Moment, size: number) {
+  const at = (beat: number) => {
+    const then = { ...now, beat };
+    const view = look(then, camera(then), beat);
+    const { lens, lesson } = lensAt(then, view);
+    return you(then, view, lens, lesson);
+  };
+
+  const last = presses(now.lang)
+    .toSorted((one, other) => one - other)
+    .findLast((press) => press <= now.beat);
+
+  return dot(
+    at(now.beat),
+    size,
+    last === undefined ? undefined : { since: now.beat - last, spot: at(last) },
+  );
+}
+
 function draw(now: Moment): Picture {
-  const { beat, lang, pick } = now;
+  const { beat, pick } = now;
   const keys = camera(now);
   const view = look(now, keys, beat);
   const { lens, lesson } = lensAt(now, view);
@@ -54,7 +75,7 @@ function draw(now: Moment): Picture {
 
   const learner = [
     lesson ? rim(now, lens, ramp(beat, lesson.right, lesson.right + 0.9)) : "",
-    hidden ? "" : dot(you(now, view, lens, lesson), beat, presses(lang), size),
+    hidden ? "" : touch(now, size),
     finished ? mark(now) : "",
     finished ? echoes(now) : "",
   ];
@@ -81,11 +102,11 @@ const stretches = [
   ["goal", BEATS.goal],
   ["path", BEATS.path],
   ["plan", 32],
-  ["dive", 38],
-  ["scale", 41],
-  ["talk", 51],
-  ["exam", 61],
-  ["back", 66],
+  ["dive", 39],
+  ["scale", 42],
+  ["talk", 52],
+  ["exam", 62],
+  ["back", 67],
   ["end", BEATS.end],
 ] as const;
 

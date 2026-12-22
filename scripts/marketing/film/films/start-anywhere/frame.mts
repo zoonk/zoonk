@@ -25,6 +25,6 @@ export const PRESS = { tall: { x: 540, y: 990 }, wide: { x: 960, y: 800 } } as c
 
 /** Where the plan's card stands, and its button. */
 export const CARD = {
-  tall: { width: 590, x: 356, y: 446 },
-  wide: { width: 640, x: 1180, y: 74 },
+  tall: { width: 610, x: 346, y: 432 },
+  wide: { width: 716, x: 1168, y: 44 },
 } as const;
