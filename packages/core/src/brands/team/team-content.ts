@@ -70,11 +70,14 @@ async function moveKeyedRows(tx: TransactionClient, { from, to }: Move): Promise
   `;
 }
 
-/** Plans nobody can open are put away, and come back paused, so nobody has more than they may study. */
+/**
+ * Plans nobody can open are put away, and come back paused, so nobody has more than they may study.
+ * Returns whose they are.
+ */
 async function movePlans(
   tx: TransactionClient,
   { from, hides, to }: Move & { hides: boolean },
-): Promise<void> {
+): Promise<string[]> {
   const goals = await tx.goal.findMany({
     select: { id: true, userId: true },
     where: { organizationId: from, primaryCourse: TEAM_COURSE },
@@ -97,21 +100,25 @@ async function movePlans(
     where: { id: goalIds },
   });
 
-  if (hides) {
-    return;
-  }
+  return [...new Set(goals.map((goal) => goal.userId))];
+}
 
-  // Someone who left before the page changed hands, or isn't back, gets nothing back either.
-  const userIds = [...new Set(goals.map((goal) => goal.userId))];
-
+/**
+ * Someone who left before the page changed hands, or isn't back, gets nothing back either. The
+ * team's content has to be the company's again first, since that's how their copies are found.
+ */
+async function endForAbsent(
+  tx: TransactionClient,
+  { organizationId, userIds }: { organizationId: string; userIds: readonly string[] },
+): Promise<void> {
   const members = await tx.member.findMany({
-    where: { organizationId: to, userId: { in: userIds } },
+    where: { organizationId, userId: { in: [...userIds] } },
   });
 
   const back = new Set(members.map((member) => member.userId));
 
   await endTeamStudy(tx, {
-    organizationId: to,
+    organizationId,
     userIds: userIds.filter((userId) => !back.has(userId)),
   });
 }
@@ -132,7 +139,7 @@ export async function moveTeamContent(
   const tags = await listCacheTags(tx, from);
   const data = { organizationId: to };
 
-  await movePlans(tx, { from, hides, to });
+  const userIds = await movePlans(tx, { from, hides, to });
 
   await tx.item.updateMany({ data, where: questionsOf(from) });
   await moveKeyedRows(tx, { from, to });
@@ -147,6 +154,10 @@ export async function moveTeamContent(
 
   await tx.brandDocument.updateMany({ data, where: { audience: "team", organizationId: from } });
   await tx.contentFix.updateMany({ data, where: { organizationId: from } });
+
+  if (!hides) {
+    await endForAbsent(tx, { organizationId: to, userIds });
+  }
 
   return tags;
 }
@@ -164,16 +175,22 @@ export async function deleteTeamContent(
   const ofTeam = { ...TEAM_COURSE, organizationId };
   const tags = await listCacheTags(tx, organizationId);
 
-  const [documents, goals] = await Promise.all([
+  const [documents, goals, people] = await Promise.all([
     tx.brandDocument.findMany({ where: { audience: "team", organizationId, origin: "upload" } }),
     tx.goal.findMany({
       distinct: ["userId"],
       select: { userId: true },
       where: { organizationId, primaryCourse: TEAM_COURSE },
     }),
+    // Someone on the team can have saved a lesson without starting its course.
+    tx.brandHandoverPerson.findMany({
+      select: { userId: true },
+      where: { handover: { hiddenId: organizationId } },
+    }),
   ]);
 
-  await endTeamStudy(tx, { organizationId, userIds: goals.map((goal) => goal.userId) });
+  const userIds = [...new Set([...goals, ...people].map(({ userId }) => userId))];
+  await endTeamStudy(tx, { organizationId, userIds });
   await tx.contentFix.deleteMany({ where: { organizationId } });
   await tx.item.deleteMany({ where: questionsOf(organizationId) });
   await tx.lesson.deleteMany({ where: own });

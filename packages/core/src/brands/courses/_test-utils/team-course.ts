@@ -5,7 +5,7 @@ import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { memoryFactFixture, memoryInsightFixture } from "@zoonk/testing/fixtures/memory";
-import { skillFixture } from "@zoonk/testing/fixtures/skills";
+import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import {
   studySessionBlockFixture,
@@ -120,6 +120,11 @@ export async function studied({
     },
   });
 
+  // Questions are the team's by their skill too, and by the skill made for a mistake.
+  const items = await Promise.all(
+    [taught.skillId, skill.id].map((skillId) => itemFixture({ skillId })),
+  );
+
   const saved = { goalId: elsewhere.id, title: SECRET, userId };
   const line = { model: "test", promptVersion: "test", runId: "test", text: SECRET, userId };
 
@@ -141,8 +146,22 @@ export async function studied({
         userId,
       },
     }),
-    prisma.modelGrade.create({
-      data: { questionId: stepId, result: { feedback: SECRET }, userId },
+    prisma.modelGrade.createMany({
+      data: [stepId, ...items.map((item) => item.id)].map((questionId) => ({
+        questionId,
+        result: { feedback: SECRET },
+        userId,
+      })),
+    }),
+    // "Go deeper" in a plan of their own can take a lesson that was written from the team's.
+    prisma.planChange.create({
+      data: {
+        kind: "deepen",
+        payload: { lessons: [{ id: deeper.id, title: SECRET }] },
+        planId: plan.id,
+        reason: "Asked for more",
+        snapshot: { create: { plan: { items: [{ lessonId: deeper.id, title: SECRET }] } } },
+      },
     }),
     prisma.savedLesson.createMany({
       data: [lessonId, lesson.id].map((id) => ({ ...saved, lessonId: id })),
@@ -175,6 +194,8 @@ const HELD_THROUGH = [
   "SELECT 'study_session_blocks' FROM study_session_blocks t JOIN study_sessions p ON p.id = t.session_id",
   "SELECT 'lesson_questions' FROM lesson_questions t JOIN lesson_question_threads p ON p.id = t.thread_id",
   "SELECT 'plan_items' FROM plan_items t JOIN plans held ON held.id = t.plan_id JOIN goals p ON p.id = held.goal_id",
+  "SELECT 'plan_changes' FROM plan_changes t JOIN plans held ON held.id = t.plan_id JOIN goals p ON p.id = held.goal_id",
+  "SELECT 'plan_change_snapshots' FROM plan_change_snapshots t JOIN plan_changes c ON c.id = t.change_id JOIN plans held ON held.id = c.plan_id JOIN goals p ON p.id = held.goal_id",
   "SELECT 'plans' FROM plans t JOIN goals p ON p.id = t.goal_id",
 ];
 

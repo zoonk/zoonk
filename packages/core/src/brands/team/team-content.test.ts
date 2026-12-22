@@ -1,8 +1,17 @@
+import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
+import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { brandFixture } from "@zoonk/testing/fixtures/products";
+import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
-import { FILE, SECRET, teamCourse } from "../courses/_test-utils/team-course";
+import {
+  FILE,
+  SECRET,
+  findWordsKept,
+  studied,
+  teamCourse,
+} from "../courses/_test-utils/team-course";
 import { createTeamCourse } from "../courses/create-team-course";
 import { startTeamCourse } from "../courses/start-team-course";
 import { deleteTeamContent, moveTeamContent } from "./team-content";
@@ -88,13 +97,48 @@ describe(moveTeamContent, () => {
   });
 });
 
+describe("someone who isn't back when the page is", () => {
+  it("gets none of the team's words back either", async () => {
+    const { answer, organizationId, teammate } = await teamCourse();
+    const hidden = await brandFixture();
+    const [lessonId = ""] = answer.lessonIds;
+    const { id: stepId } = await libraryStepFixture({ lessonId });
+    const userId = teammate.user.id;
+
+    await signInAs(teammate.user);
+    await startTeamCourse({ courseId: answer.courseId, organizationId });
+    await studied({ chapterId: answer.chapterId, lessonId, stepId, userId });
+
+    await move({ from: organizationId, hides: true, to: hidden.id });
+    await prisma.member.delete({ where: { id: teammate.member.id } });
+    await move({ from: hidden.id, hides: false, to: organizationId });
+
+    await expect(findWordsKept({ userId, words: SECRET })).resolves.toStrictEqual([]);
+  });
+});
+
 describe(deleteTeamContent, () => {
   it("leaves no trace of it once the time to undo is over", async () => {
-    const { hidden, organizationId } = await handedOver();
+    const { answer, hidden, organizationId } = await handedOver();
+    const { id: userId } = await userFixture();
+
+    await Promise.all([
+      prisma.brandHandover.create({
+        data: {
+          hiddenId: hidden.id,
+          organizationId,
+          people: { create: { role: "member", userId } },
+        },
+      }),
+      prisma.savedLesson.create({
+        data: { goalId: randomUUID(), lessonId: answer.lessonIds[0] ?? "", title: SECRET, userId },
+      }),
+    ]);
 
     const { files } = await prisma.$transaction((tx) => deleteTeamContent(tx, hidden.id));
 
     expect(files).toStrictEqual([FILE]);
+    await expect(findWordsKept({ userId, words: SECRET })).resolves.toStrictEqual([]);
     await expect(countTeamContent(hidden.id)).resolves.toBe(0);
     await expect(prisma.goal.count({ where: { organizationId: hidden.id } })).resolves.toBe(0);
 
