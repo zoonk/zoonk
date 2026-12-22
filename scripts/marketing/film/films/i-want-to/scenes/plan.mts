@@ -21,15 +21,15 @@ export const plan = shot("plan", 8, (now) => {
   // The top of the capture is only its picture of a path, and the lessons matter more.
   const crop = 0.212;
   const tall = (wide * 1724) / 1440;
-  // The vertical cut has room for one thing at a time: the words, then the plan.
-  const wait = pick(0, 1);
+  // The vertical cut has room for one thing at a time: the words, then the plan, whose rows land on the same beats.
+  const wait = pick(0, 0.5);
   const land = spring(beat - wait, 8);
-  const shrink = pick(0, both(along(beat, 0.95, 1.5)));
+  const shrink = pick(0, both(along(beat, 0.35, 0.8)));
   const open = into(along(beat, 7.35, 8));
 
   const at = pick({ x: 880, y: (height - tall * (1 + crop)) / 2 }, { x: 60, y: 405 - tall * crop });
 
-  const seen = beat < 1 + wait ? 0 : Math.min(4, Math.floor((beat - 1 - wait) * 2) + 1);
+  const seen = beat < 1 ? 0 : Math.min(4, Math.floor((beat - 1) * 2) + 1);
   const from = ROWS[seen] ?? 1;
   const hop = both(along(beat, 5.6, 6.4));
   const row = at.y + tall * 0.568;
@@ -48,7 +48,7 @@ export const plan = shot("plan", 8, (now) => {
         "cobalt",
         rows
           .map((line, index) => {
-            const up = spring(beat - 0.12 - index * 0.25, 7);
+            const up = spring(beat - 0.12 - index * pick(0.25, 0.1), 7);
             const y = pick(height / 2 - (rows.length / 2 - 0.85) * size, 800) + index * size * 0.98;
             const before = index === 0 ? 0 : set(`${rows[0] ?? ""} `, one).width - one * 0.045;
 

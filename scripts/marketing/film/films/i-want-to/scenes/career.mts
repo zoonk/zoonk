@@ -26,8 +26,8 @@ export const invest = shot("invest", 2, (now) => {
   const text = say(now).invest;
   const size = fit([text], pick(1720, 900));
   const word = set(text, size);
-  const tall = pick(width / size / 3.4, 3.1);
-  const base = pick(height - 90, 1380);
+  const tall = pick(width / size / 3.4, 2.75);
+  const base = pick(height - 90, 1245);
   const left = pick((width - word.width) / 2, 90);
   const last = word.letters.length - 1;
   const boom = into(along(beat, 1.2, 1.85));
@@ -91,9 +91,9 @@ export const career = shot("career", 2, (now) => {
   const inset = 34;
   const radius = pick(pill.height, pill.width) / 2;
   const knob = radius - inset;
-  // Off to on is left to right, or bottom to top on the vertical cut, which keeps the words up high.
+  // Off to on is left to right, or top to bottom on the vertical cut, which leaves the words up high.
   const away = pick(pill.width, pill.height) - radius * 2;
-  const slid = pick({ x: away * on, y: 0 }, { x: 0, y: away * (1 - on) });
+  const slid = pick({ x: away * on, y: 0 }, { x: 0, y: away * on });
   const pop = 1 + 0.05 * (1 - spring(beat, 10));
 
   const label = (color: Color, start: { x: number; y: number }) => {
@@ -111,13 +111,10 @@ export const career = shot("career", 2, (now) => {
 
   const off = pick(
     { x: pill.x + radius * 2 + 40, y: middle - 10 },
-    { x: width / 2, y: pill.y + 245 },
-  );
-
-  const lit = pick(
-    { x: pill.x + 130, y: middle - 10 },
     { x: width / 2, y: pill.y + pill.height - 270 },
   );
+
+  const lit = pick({ x: pill.x + 130, y: middle - 10 }, { x: width / 2, y: pill.y + 245 });
 
   const shine = done ? "cobalt" : "ink";
 

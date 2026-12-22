@@ -120,11 +120,12 @@ const see = (now: Moment, name: SubjectName) => {
   return [...layers(now), ...(lit ? windowLight(now, seconds(now.beat), { strength: lit }) : [])];
 };
 
-/** What a quarter of a pizza is, written beside it. */
+/** What a quarter of a pizza is, written beside it, or under the words on the vertical cut. */
 export const quarter: Shot = {
   beats: 2,
   draw: (now) => {
     const { x, y } = center(now);
+    const foot = now.pick(650, 500);
     const share = ease(now.beat, 1, 1.5);
 
     const label: Layer = {
@@ -132,16 +133,16 @@ export const quarter: Shot = {
       id: "quarter",
       opacity: share,
       width: 400,
-      x: x + now.pick(560, 40),
-      y: y + now.pick(130, 560) + 24 * (1 - share),
+      x: now.pick(x + 560, 120),
+      y: now.pick(y + 130, 505) + 24 * (1 - share),
     };
 
     return {
       layers: [
         ...see(now, "pizza"),
+        ...shade(now, "slice", { foot, on: "cloth" }),
+        ...say(now, "slice", { foot }),
         label,
-        ...shade(now, "slice", { on: "cloth" }),
-        ...say(now, "slice"),
       ],
     };
   },

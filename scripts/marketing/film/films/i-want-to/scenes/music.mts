@@ -17,8 +17,11 @@ import { block, corner, cursor, opening, say, shot, want } from "./shot.mts";
 /** Half the height of a small letter, in its own size: where a note's middle is. */
 const X_MIDDLE = 0.27;
 
-/** The staff: how far apart its lines are, and where the middle one sits, once per line of words. */
-const STAFF = { tall: { gap: 104, middles: [745, 1300] }, wide: { gap: 138, middles: [650] } };
+/** The staves: how far apart their lines are, and where each middle one sits. The first ones hold the words. */
+const STAFF = {
+  tall: { gap: 80, middles: [650, 1050, 1450, 1850] },
+  wide: { gap: 138, middles: [650] },
+};
 
 /** The cursor lies down and becomes the staff's middle line while the words go to their corner. */
 export const start = shot("start", 3, (now) => {
@@ -111,7 +114,7 @@ function push({ beat, width }: Moment, x: number) {
 export const music = shot("music", 4, (now) => {
   const { beat, lang, pick, width } = now;
   const { gap, middles } = pick(STAFF.wide, STAFF.tall);
-  const rows = block(now, say(now).music, { most: pick(400, 400), top: 0, width: pick(1700, 880) });
+  const rows = block(now, say(now).music, { most: pick(400, 330), top: 0, width: pick(1700, 880) });
   const arrive = spring(beat + 0.3);
   const steps = Array.from({ length: 121 }, (_, step) => (step * width) / 120);
 
