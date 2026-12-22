@@ -23,5 +23,9 @@
   "plusTwiceIntro": "You just subscribed to Zoonk Plus, but your account already had Plus, so you’re now paying twice.",
   "plusTwiceSubject": "You’re paying for Zoonk Plus twice",
   "plusWebEndedBesideApple": "You already have Zoonk Plus through the App Store, so we canceled the Plus you bought on our website.",
-  "plusWebEndedBesideGoogle": "You already have Zoonk Plus through Google Play, so we canceled the Plus you bought on our website."
+  "plusWebEndedBesideGoogle": "You already have Zoonk Plus through Google Play, so we canceled the Plus you bought on our website.",
+  "teamInvitationAction": "Join the team",
+  "teamInvitationExpiry": "This invitation works for 7 days.",
+  "teamInvitationIntro": "{inviter} invited you to work on {company}’s learning page.",
+  "teamInvitationSubject": "Join {company} on Zoonk"
 }
