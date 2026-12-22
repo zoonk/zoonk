@@ -1,4 +1,4 @@
-import { JsonLd } from "@/components/public/json-ld";
+import { JsonLd, faqJsonLd } from "@/components/public/json-ld";
 import { PublicPage } from "@/components/public/public-page";
 import { PublicViewTracker } from "@/components/public/public-view-tracker";
 import { SiteClosing } from "@/components/public/site-closing";
@@ -6,7 +6,7 @@ import { getAppLocale } from "@/i18n/locale";
 import { getLocalizedAlternates, getLocalizedUrl } from "@/lib/metadata/localized-url";
 import { getPageShareCardImage } from "@/lib/metadata/share-card-image";
 import { type FeatureSlug, type SolutionSlug, getSolutionHref } from "@/lib/public/marketing-pages";
-import { breadcrumbJsonLd, faqJsonLd } from "@/lib/public/structured-data";
+import { breadcrumbJsonLd } from "@/lib/public/structured-data";
 import { SOLUTION_LOOKS } from "@/lib/public/tones";
 import { type BuddyExpression } from "@zoonk/ui/components/buddy";
 import { type Metadata } from "next";

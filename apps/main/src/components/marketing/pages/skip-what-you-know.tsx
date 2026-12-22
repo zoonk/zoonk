@@ -1,9 +1,11 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
 import { type FeaturePageContent } from "../feature-page";
-import { Cast, Piece, Scene, back } from "../poster";
+import { HeroGoal } from "../hero-goal";
+import { Scene, back } from "../poster";
+import { Cast, Piece } from "../poster-art";
 import { em } from "../poster-field";
-import { CenterHero, HeroGoal } from "../poster-hero";
+import { CenterHero } from "../poster-hero";
 import { KnownSteps } from "./drawings";
 import { getFreeQuestion } from "./shared-questions";
 

@@ -1,9 +1,10 @@
+import { type Tone } from "@/components/marketing/poster-field";
 import { type PieceName } from "@/lib/public/pieces";
-import { type Tone } from "@/lib/public/tones";
 import { getExtracted } from "next-intl/server";
 import { PlayableCurve } from "../playables/playable-curve";
 import { PlayablePiano } from "../playables/playable-piano";
-import { Cast, Piece, Play, Scene, StillPoster } from "../poster";
+import { Play, Scene, StillPoster } from "../poster";
+import { Cast, Piece } from "../poster-art";
 import { Field, Headline, em } from "../poster-field";
 import { CenterIdea } from "./center-idea";
 

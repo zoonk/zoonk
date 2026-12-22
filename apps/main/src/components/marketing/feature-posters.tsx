@@ -4,7 +4,7 @@ import { PosterRail } from "@zoonk/ui/components/poster-rail";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
 import { getFeatureNames } from "./marketing-names";
-import { Cast, Piece, Poster } from "./poster";
+import { Cast, Piece, Poster } from "./poster-art";
 import { Field, Headline } from "./poster-field";
 import { MapPiece } from "./poster-map";
 

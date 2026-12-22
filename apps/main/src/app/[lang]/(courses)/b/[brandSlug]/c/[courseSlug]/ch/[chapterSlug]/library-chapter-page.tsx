@@ -11,7 +11,8 @@ import {
   readShownLessons,
 } from "@/components/catalog-site/library-lessons";
 import { PointsSection } from "@/components/catalog-site/points-section";
-import { Cast, Scene } from "@/components/marketing/poster";
+import { Scene } from "@/components/marketing/poster";
+import { Cast } from "@/components/marketing/poster-art";
 import { em } from "@/components/marketing/poster-field";
 import { JsonLd } from "@/components/public/json-ld";
 import { PublicPage } from "@/components/public/public-page";

@@ -1,8 +1,10 @@
+import { HeroGoal } from "@/components/marketing/hero-goal";
 import { IdeaSection } from "@/components/marketing/idea-section";
 import { getFeatureNames } from "@/components/marketing/marketing-names";
-import { Cast, Piece, Prop, Scene } from "@/components/marketing/poster";
+import { Scene } from "@/components/marketing/poster";
+import { Cast, Piece, Prop } from "@/components/marketing/poster-art";
 import { Field, Headline, em } from "@/components/marketing/poster-field";
-import { CenterHero, HeroGoal, SplitHero } from "@/components/marketing/poster-hero";
+import { CenterHero, SplitHero } from "@/components/marketing/poster-hero";
 import { JsonLd } from "@/components/public/json-ld";
 import { PublicPage } from "@/components/public/public-page";
 import { SiteClosing } from "@/components/public/site-closing";

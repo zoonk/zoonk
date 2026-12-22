@@ -6,7 +6,8 @@ import {
   getToolGroupName,
   getToolNames,
 } from "./marketing-names";
-import { Cast, Piece, PosterWall } from "./poster";
+import { PosterWall } from "./poster";
+import { Cast, Piece } from "./poster-art";
 import { Headline } from "./poster-field";
 import { MapPiece } from "./poster-map";
 import { WallPoster } from "./wall-poster";

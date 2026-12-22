@@ -1,6 +1,7 @@
 import { IdeaSection } from "@/components/marketing/idea-section";
 import { getFeatureNames } from "@/components/marketing/marketing-names";
-import { Cast, Prop, Scene } from "@/components/marketing/poster";
+import { Scene } from "@/components/marketing/poster";
+import { Cast, Prop } from "@/components/marketing/poster-art";
 import { Field, Headline, em } from "@/components/marketing/poster-field";
 import { getExtracted } from "next-intl/server";
 import { type CourseKind } from "./course-kind";

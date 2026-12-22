@@ -1,8 +1,8 @@
 import { CurrentPageLoginLink } from "@/components/current-page-login-link";
 import { MarketingNav } from "@/components/marketing/marketing-menus";
 import { MarketingSheet } from "@/components/marketing/marketing-sheet";
+import { type Tone } from "@/components/marketing/poster-field";
 import { getMarketingPlace } from "@/lib/public/marketing-place";
-import { type Tone } from "@/lib/public/tones";
 import { getExtracted } from "next-intl/server";
 import { FloatingStartLink } from "./page-start";
 import { PublicBarAccount, PublicBarStart } from "./public-bar-learner";

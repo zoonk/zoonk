@@ -1,4 +1,5 @@
-import { DISCLOSURE_LINK_CLASS, PublicDisclosure } from "@/components/public/public-disclosure";
+import { Disclosure } from "@/components/public/disclosure";
+import { DISCLOSURE_LINK_CLASS } from "@/components/public/help-link";
 import { PublicQuestions } from "@/components/public/public-questions";
 import { getAppLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
@@ -18,7 +19,7 @@ export async function MarketingQuestions({
   return (
     <PublicQuestions id="questions-title">
       {questions.map((item, index) => (
-        <PublicDisclosure key={item.id} open={index === 0} summary={item.question}>
+        <Disclosure key={item.id} open={index === 0} summary={item.question}>
           <p>
             {item.answer}
             {item.pricing && (
@@ -30,7 +31,7 @@ export async function MarketingQuestions({
               </>
             )}
           </p>
-        </PublicDisclosure>
+        </Disclosure>
       ))}
     </PublicQuestions>
   );

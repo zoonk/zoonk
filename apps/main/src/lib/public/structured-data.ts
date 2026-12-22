@@ -97,17 +97,3 @@ export const HOME_JSON_LD: JsonLdObject[] = [
     url: `${SITE_URL}/`,
   },
 ];
-
-export function faqJsonLd(
-  questions: readonly { answer: string; question: string }[],
-): JsonLdObject {
-  return {
-    "@context": SCHEMA_CONTEXT,
-    "@type": "FAQPage",
-    mainEntity: questions.map((item) => ({
-      "@type": "Question",
-      acceptedAnswer: { "@type": "Answer", text: item.answer },
-      name: item.question,
-    })),
-  };
-}

@@ -1,4 +1,4 @@
-import { type Tone } from "@/lib/public/tones";
+import { type Tone } from "@/components/marketing/poster-field";
 
 export type ShareCardTone = Exclude<Tone, "paper">;
 

@@ -1,5 +1,6 @@
 /* oxlint-disable no-magic-numbers -- Where a poster's pieces lie, in the design's pixels. */
-import { Cast, Scene } from "@/components/marketing/poster";
+import { Scene } from "@/components/marketing/poster";
+import { Cast } from "@/components/marketing/poster-art";
 import { Field, Headline } from "@/components/marketing/poster-field";
 import { getNotFoundWords } from "@/components/public/not-found-message";
 import { getAppLocale } from "@/i18n/locale";

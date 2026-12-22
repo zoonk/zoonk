@@ -1,11 +1,13 @@
 import { getMorePlans } from "@/components/demo/demo-plans-story";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
+import { HeroGoal } from "../hero-goal";
 import { getBudgetIdea } from "../pages/hands-on-ideas";
 import { getFreeQuestion } from "../pages/shared-questions";
-import { Cast, Piece, Prop, Say, Scene, back } from "../poster";
+import { Say, Scene, back } from "../poster";
+import { Cast, Piece, Prop } from "../poster-art";
 import { em } from "../poster-field";
-import { HeroGoal, SplitHero } from "../poster-hero";
+import { SplitHero } from "../poster-hero";
 import { type SolutionContent } from "../solution-page";
 
 /** "Step by step", drawn: three screens rise across the page like stairs, with Zu on the last one. */

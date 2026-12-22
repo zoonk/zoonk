@@ -8,7 +8,8 @@ import { LessonQuestion, LessonWords } from "@/components/catalog-site/lesson-op
 import { LessonRail } from "@/components/catalog-site/lesson-rail";
 import { placeLessons, readShownLessons } from "@/components/catalog-site/library-lessons";
 import { CourseProgressScope } from "@/components/catalog/course-progress";
-import { Cast, Scene } from "@/components/marketing/poster";
+import { Scene } from "@/components/marketing/poster";
+import { Cast } from "@/components/marketing/poster-art";
 import { Field, Headline, em } from "@/components/marketing/poster-field";
 import { NoSessionNote } from "@/components/public/no-account-note";
 import { PublicPage } from "@/components/public/public-page";

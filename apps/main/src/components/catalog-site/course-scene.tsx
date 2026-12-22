@@ -1,4 +1,5 @@
-import { Cast, Scene } from "@/components/marketing/poster";
+import { Scene } from "@/components/marketing/poster";
+import { Cast } from "@/components/marketing/poster-art";
 import { type CastName } from "@/lib/public/cast";
 import { type Subject } from "@zoonk/learn/_components/subject-label";
 import { CourseArtPiece } from "./course-art-piece";

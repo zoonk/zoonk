@@ -1,4 +1,4 @@
-import { type Tone } from "@/lib/public/tones";
+import { type Tone } from "@/components/marketing/poster-field";
 import { type Subject } from "@zoonk/learn/_components/subject-label";
 
 export type CourseTone = Exclude<Tone, "paper">;

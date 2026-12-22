@@ -2,7 +2,8 @@
 import { CourseClosing } from "@/components/catalog-site/course-bar";
 import { CertificateClaimArrival } from "@/components/learn/certificate-claim-arrival";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
-import { Cast, Scene } from "@/components/marketing/poster";
+import { Scene } from "@/components/marketing/poster";
+import { Cast } from "@/components/marketing/poster-art";
 import { Field } from "@/components/marketing/poster-field";
 import { PUBLIC_CONTAINER_CLASS } from "@/components/public/landing-styles";
 import { PageStartPassed } from "@/components/public/page-start";

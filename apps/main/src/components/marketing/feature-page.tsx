@@ -1,11 +1,11 @@
-import { JsonLd } from "@/components/public/json-ld";
+import { JsonLd, faqJsonLd } from "@/components/public/json-ld";
 import { PublicPage } from "@/components/public/public-page";
 import { PublicViewTracker } from "@/components/public/public-view-tracker";
 import { SiteClosing } from "@/components/public/site-closing";
 import { getAppLocale } from "@/i18n/locale";
 import { getLocalizedUrl } from "@/lib/metadata/localized-url";
 import { type FeatureSlug, getFeatureHref, isToolPage } from "@/lib/public/marketing-pages";
-import { breadcrumbJsonLd, faqJsonLd } from "@/lib/public/structured-data";
+import { breadcrumbJsonLd } from "@/lib/public/structured-data";
 import { FEATURE_LOOKS } from "@/lib/public/tones";
 import { type BuddyExpression } from "@zoonk/ui/components/buddy";
 import { getExtracted } from "next-intl/server";

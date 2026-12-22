@@ -10,7 +10,7 @@ import {
   getMenuSolutions,
   getMenuTools,
 } from "./marketing-menu-data";
-import { ArtImage } from "./poster";
+import { ArtImage } from "./poster-art";
 import { SiteSheet } from "./site-sheet";
 
 function SheetHead({ children }: { children: ReactNode }) {

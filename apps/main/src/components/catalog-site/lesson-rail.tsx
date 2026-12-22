@@ -1,4 +1,4 @@
-import { Poster } from "@/components/marketing/poster";
+import { Poster } from "@/components/marketing/poster-art";
 import { Field, Headline } from "@/components/marketing/poster-field";
 import { getTotalDurationLabel } from "@/lib/public/public-labels";
 import { PosterRail } from "@zoonk/ui/components/poster-rail";

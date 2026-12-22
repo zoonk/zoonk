@@ -1,6 +1,7 @@
 import { getExtracted } from "next-intl/server";
 import { type Idea } from "../idea-section";
-import { Cast, Piece, Prop, Scene } from "../poster";
+import { Scene } from "../poster";
+import { Cast, Piece, Prop } from "../poster-art";
 import { em } from "../poster-field";
 
 /** What a page tells about one tool: its headline, a line under it and the tool at work. */

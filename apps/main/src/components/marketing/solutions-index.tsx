@@ -14,10 +14,12 @@ import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
 import { type ReactNode } from "react";
+import { HeroGoal } from "./hero-goal";
 import { getMarketingIndexTitles, getSolutionNames } from "./marketing-names";
-import { Cast, GoalWords, Piece, Prop, Scene } from "./poster";
+import { Scene } from "./poster";
+import { Cast, GoalWords, Piece, Prop } from "./poster-art";
 import { Field, Headline, em } from "./poster-field";
-import { CenterHero, HeroGoal } from "./poster-hero";
+import { CenterHero } from "./poster-hero";
 import "@/components/public/public-site.css";
 import "@/components/public/public-solutions.css";
 

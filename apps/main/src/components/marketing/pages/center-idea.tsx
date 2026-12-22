@@ -1,6 +1,6 @@
+import { type Tone } from "@/components/marketing/poster-field";
 import { Link } from "@/i18n/navigation";
 import { getFeatureHref } from "@/lib/public/marketing-pages";
-import { type Tone } from "@/lib/public/tones";
 import { ChevronRightIcon } from "lucide-react";
 import { type ReactNode } from "react";
 import { type Idea } from "../idea-section";

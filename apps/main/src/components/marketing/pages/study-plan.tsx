@@ -2,10 +2,12 @@ import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getSolutionHref } from "@/lib/public/marketing-pages";
 import { getExtracted } from "next-intl/server";
 import { type FeaturePageContent } from "../feature-page";
+import { HeroGoal } from "../hero-goal";
 import { getFeatureNames } from "../marketing-names";
-import { Cast, GoalWords, Piece, Poster, PosterWall, Prop, Scene, back } from "../poster";
+import { PosterWall, Scene, back } from "../poster";
+import { Cast, GoalWords, Piece, Poster, Prop } from "../poster-art";
 import { Field, Headline, em } from "../poster-field";
-import { HeroGoal, SplitHero } from "../poster-hero";
+import { SplitHero } from "../poster-hero";
 import { getFreeQuestion } from "./shared-questions";
 
 async function describePlan(goal: string) {

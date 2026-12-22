@@ -1,5 +1,5 @@
+import { DISCLOSURE_ANSWER_CLASS } from "@/components/public/disclosure";
 import { NoSessionNote } from "@/components/public/no-account-note";
-import { DISCLOSURE_ANSWER_CLASS } from "@/components/public/public-disclosure";
 import { StartLink, getSecondaryStartControlClassName } from "@/components/public/public-start";
 import { getAppLocale } from "@/i18n/locale";
 import { withOrigin } from "@/lib/public/public-hrefs";

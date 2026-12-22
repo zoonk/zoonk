@@ -2,7 +2,8 @@ import { HeroMap, MapMakerHero } from "@/components/tools/tool-heroes";
 import { getExtracted } from "next-intl/server";
 import { type FeaturePageContent } from "../feature-page";
 import { getFeatureNames } from "../marketing-names";
-import { Cast, Piece, Prop, Scene, back } from "../poster";
+import { Scene, back } from "../poster";
+import { Cast, Piece, Prop } from "../poster-art";
 import { em } from "../poster-field";
 import { CenterHero } from "../poster-hero";
 

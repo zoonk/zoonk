@@ -7,7 +7,8 @@ import { getFeatureNames } from "./marketing-names";
 import { PlayableCurve } from "./playables/playable-curve";
 import { PlayablePiano } from "./playables/playable-piano";
 import { PlayableTriangle } from "./playables/playable-triangle";
-import { Cast, Play, Scene } from "./poster";
+import { Play, Scene } from "./poster";
+import { Cast } from "./poster-art";
 import { Field, Headline, em } from "./poster-field";
 
 /** Lessons are something you do, so this section is too: three lesson tools that work. */

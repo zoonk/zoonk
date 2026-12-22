@@ -1,5 +1,6 @@
 import { UsageDataNotice } from "@/app/[lang]/usage-data-notice";
 import { VisitorSummarySeed } from "@/components/learner/learner-summary-seed";
+import { HeroGoal } from "@/components/marketing/hero-goal";
 import { PlaySection } from "@/components/marketing/home-play";
 import {
   GoalsSection,
@@ -12,7 +13,7 @@ import {
 import { MarketingNav } from "@/components/marketing/marketing-menus";
 import { MarketingSheet } from "@/components/marketing/marketing-sheet";
 import { em } from "@/components/marketing/poster-field";
-import { CenterHero, HeroGoal } from "@/components/marketing/poster-hero";
+import { CenterHero } from "@/components/marketing/poster-hero";
 import { JsonLd } from "@/components/public/json-ld";
 import { PUBLIC_CONTAINER_CLASS } from "@/components/public/landing-styles";
 import { PublicBand } from "@/components/public/public-footer";

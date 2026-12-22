@@ -1,7 +1,6 @@
-import { Field, Headline, em } from "@/components/marketing/poster-field";
+import { Field, Headline, type Tone, em } from "@/components/marketing/poster-field";
 import { getAppLocale } from "@/i18n/locale";
 import { getPathname } from "@/i18n/navigation";
-import { type Tone } from "@/lib/public/tones";
 import { DEFAULT_BUDDY } from "@zoonk/core/profile/default-buddy";
 import { Buddy, type BuddyExpression } from "@zoonk/ui/components/buddy";
 import { getExtracted } from "next-intl/server";

@@ -1,4 +1,5 @@
-import { Cast, Scene } from "@/components/marketing/poster";
+import { Scene } from "@/components/marketing/poster";
+import { Cast } from "@/components/marketing/poster-art";
 import { em } from "@/components/marketing/poster-field";
 import { type LibraryCourseRoute } from "@/data/catalog/resolve-catalog-route";
 import { parseCourseLandingPageContent } from "@zoonk/core/courses/course-landing-page";

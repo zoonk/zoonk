@@ -3540,6 +3540,11 @@ msgctxt "marketing.cXw8Th"
 msgid "The first lessons of a plan to become a data analyst."
 msgstr "Pierwsze lekcje w planie nauki na analityka danych."
 
+#: src/components/marketing/hero-goal.tsx
+msgctxt "marketing.3GLH-d"
+msgid "Examples"
+msgstr "Przykłady"
+
 #. Over a short list of real lessons anyone can play now, to see how Zoonk works. One lesson each, never a whole course.
 #: src/components/marketing/home-lessons.tsx
 msgctxt "SFqn9B"
@@ -4109,7 +4114,7 @@ msgid "See prices"
 msgstr "Zobacz ceny"
 
 #: src/components/marketing/marketing-sheet.tsx
-#: src/components/marketing/poster.tsx
+#: src/components/marketing/poster-art.tsx
 #: src/components/public/goal-form.tsx
 msgctxt "publicGoal.lnZvgd"
 msgid "I want to"
@@ -5742,11 +5747,6 @@ msgctxt "homePlay.YXktON"
 msgid "Corner {number}"
 msgstr "Wierzchołek {number}"
 
-#: src/components/marketing/poster-hero.tsx
-msgctxt "marketing.3GLH-d"
-msgid "Examples"
-msgstr "Przykłady"
-
 #. Heading over a solution page's last features: more of what a study plan includes.
 #: src/components/marketing/solution-page.tsx
 msgctxt "marketing.viO9ZX"
@@ -6892,17 +6892,17 @@ msgctxt "marketing.DGscY-"
 msgid "The Trickster <em>took this page.</em>"
 msgstr "Spryciarz <em>zabrał tę stronę.</em>"
 
-#. [faq-heading] The heading over a public page's frequently asked questions.
-#: src/components/public/public-questions.tsx
-msgctxt "publicQuestionsTitle"
-msgid "Questions"
-msgstr "Pytania"
-
 #: src/components/public/public-questions.tsx
 #: src/components/public/questions-heading.tsx
 msgctxt "vtHw2p"
 msgid "Still have questions? <link>Ask us</link>."
 msgstr "Masz jeszcze pytania? <link>Zapytaj nas</link>."
+
+#. [faq-heading] The heading over a public page's frequently asked questions.
+#: src/components/public/public-questions.tsx
+msgctxt "publicQuestionsTitle"
+msgid "Questions"
+msgstr "Pytania"
 
 #: src/components/public/questions-heading.tsx
 msgctxt "uUjwhB"

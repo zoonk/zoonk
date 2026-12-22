@@ -1,11 +1,13 @@
+import { type Tone } from "@/components/marketing/poster-field";
 import { type CastName } from "@/lib/public/cast";
-import { type Tone } from "@/lib/public/tones";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
 import { type FeaturePageContent } from "../feature-page";
-import { ArtImage, Cast, Piece, Scene, back } from "../poster";
+import { HeroGoal } from "../hero-goal";
+import { Scene, back } from "../poster";
+import { ArtImage, Cast, Piece } from "../poster-art";
 import { Field, Headline, em } from "../poster-field";
-import { HeroGoal, SplitHero } from "../poster-hero";
+import { SplitHero } from "../poster-hero";
 import { CenterIdea } from "./center-idea";
 import { Bubble } from "./drawings";
 import { getFreeQuestion } from "./shared-questions";

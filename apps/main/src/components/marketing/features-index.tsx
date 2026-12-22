@@ -12,10 +12,12 @@ import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
 import { LearnGroup, PlanGroup, PracticeGroup, ToolsGroup } from "./features-wall";
+import { HeroGoal } from "./hero-goal";
 import { getFeatureNames, getMarketingIndexTitles } from "./marketing-names";
-import { Cast, Scene } from "./poster";
+import { Scene } from "./poster";
+import { Cast } from "./poster-art";
 import { Field, em } from "./poster-field";
-import { CenterHero, HeroGoal } from "./poster-hero";
+import { CenterHero } from "./poster-hero";
 import "@/components/public/public-features.css";
 import "@/components/public/public-site.css";
 

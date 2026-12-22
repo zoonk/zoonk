@@ -3,11 +3,13 @@ import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getFeatureHref } from "@/lib/public/marketing-pages";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { getExtracted } from "next-intl/server";
+import { HeroGoal } from "../hero-goal";
 import { getDrawingIdea } from "../pages/hands-on-ideas";
 import { getAiLessonsQuestion } from "../pages/shared-questions";
-import { Cast, Piece, Prop, Say, Scene, back } from "../poster";
+import { Say, Scene, back } from "../poster";
+import { Cast, Piece, Prop } from "../poster-art";
 import { em } from "../poster-field";
-import { CenterHero, HeroGoal } from "../poster-hero";
+import { CenterHero } from "../poster-hero";
 import { type SolutionContent } from "../solution-page";
 import { ToolBoxLink } from "../tool-box-link";
 

@@ -1,5 +1,5 @@
+import { type Tone } from "@/components/marketing/poster-field";
 import { Link } from "@/i18n/navigation";
-import { type Tone } from "@/lib/public/tones";
 import { BRAND_NAME } from "@zoonk/utils/brand";
 import { type ReactNode } from "react";
 import { PublicTopBarSurface } from "./public-top-bar-surface";
