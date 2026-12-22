@@ -1,12 +1,6 @@
+import { JobList } from "@/components/job-list";
 import { getPublicPageMetadata } from "@/lib/public-page-metadata";
 import { getCompanySite, readSitePage } from "@/lib/site";
-import {
-  ListGroup,
-  ListRowContent,
-  ListRowDescription,
-  ListRowLink,
-  ListRowTitle,
-} from "@zoonk/learn/_components/list-group";
 import { Page, PageHeader, PageHeaderContent, PageTitle } from "@zoonk/learn/_components/page";
 import { PageNotFound } from "@zoonk/learner-web/components/learn/page-not-found";
 import { type Metadata } from "next";
@@ -33,16 +27,7 @@ async function Jobs() {
           <PageTitle>{t("Jobs")}</PageTitle>
         </PageHeaderContent>
       </PageHeader>
-      <ListGroup>
-        {jobs.map((job) => (
-          <ListRowLink href={`/jobs/${job.slug}`} key={job.id}>
-            <ListRowContent className="py-3">
-              <ListRowTitle>{job.title}</ListRowTitle>
-              {job.place && <ListRowDescription>{job.place}</ListRowDescription>}
-            </ListRowContent>
-          </ListRowLink>
-        ))}
-      </ListGroup>
+      <JobList jobs={jobs} />
     </Page>
   );
 }

@@ -5,6 +5,7 @@
   "exports": {
     "./amounts": "./src/amounts.ts",
     "./messages": "./src/messages.ts",
+    "./messages/*.po": "./messages/*.po",
     "./price-lines": "./src/price-lines.ts"
   },
   "scripts": {

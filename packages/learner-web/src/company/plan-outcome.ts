@@ -1,5 +1,9 @@
+import "server-only";
+import { getGoalsCacheTag } from "@zoonk/core/cache/tags";
+import { getLearnerSession } from "@zoonk/core/users/get-session";
 import { type StartUnderstandingOutcome } from "@zoonk/learn/onboarding/onboarding-actions";
 import { getString, isJsonObject } from "@zoonk/utils/json";
+import { updateTag } from "next/cache";
 import { type LearnerApiResponse } from "../lib/api/learner-api";
 import { readRefusedLimit } from "../lib/api/refused-limit";
 
@@ -37,9 +41,18 @@ export function toRefusal({ json, status }: LearnerApiResponse): Refusal {
     : limit;
 }
 
-/** A plan with a company that started, or the one thing it still needs. */
-export function readPlanOutcome(response: LearnerApiResponse): PlanOutcome {
+/**
+ * A plan with a company that started, or the one thing it still needs. The API made the plan, so
+ * this app's copies of "no plan here yet" go with it, the pages a browser preloaded included.
+ */
+export async function readPlanOutcome(response: LearnerApiResponse): Promise<PlanOutcome> {
   if (response.ok) {
+    const session = await getLearnerSession();
+
+    if (session) {
+      updateTag(getGoalsCacheTag(session.user.id));
+    }
+
     const goalId = getString(response.json, "goalId");
     return goalId ? { goalId, status: "started" } : { status: "failed" };
   }

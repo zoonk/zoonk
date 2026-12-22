@@ -115,3 +115,7 @@ export function getFollowedBrandsCacheTag(userId: string): string {
 export function getSourceCacheTag(sourceId: string): string {
   return `source:${sourceId}`;
 }
+
+export function siteTag(organizationId: string): string {
+  return `site:${organizationId}`;
+}

@@ -109,7 +109,7 @@ export async function brandSiteFixture({
   const [page, problem] = await Promise.all([
     prisma.brandPage.create({
       data: {
-        example: "My customers pay three weeks late",
+        example: "get paid by my customers on time",
         language: "en",
         organizationId,
         productLines: [{ line: "Sends an invoice in a minute.", productId: product.id }],

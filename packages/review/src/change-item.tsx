@@ -217,6 +217,8 @@ export function ChangeItem({ item, words }: { item: ReviewItem; words: ReviewWor
       return <Note icon={PRESENCE_ICONS[item.change]}>{words.presence[item.change]}</Note>;
     case "screen":
       return <ScreenChange item={item} words={words} />;
+    case "unseen":
+      return <Note icon={EyeOffIcon}>{words.unseen}</Note>;
     default:
       return item satisfies never;
   }

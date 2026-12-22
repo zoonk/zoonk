@@ -1,5 +1,6 @@
 "use client";
 
+import { useHasPlan } from "@/lib/use-has-plan";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { UserAvatarMenu } from "@zoonk/learner-web/components/account/user-avatar-menu";
 import { useLearnerSite } from "@zoonk/learner-web/components/learn/learner-site";
@@ -26,10 +27,10 @@ function useLoginHref() {
 
 function useMenuPages() {
   const t = useExtracted();
-  const signedIn = useLearnerSummary().status === "ready";
+  const hasPlan = useHasPlan();
   const pages = useCompanyPages();
 
-  return signedIn ? [{ ...getMenu("today"), label: t("Today"), page: "today" }, ...pages] : pages;
+  return hasPlan ? [{ ...getMenu("today"), label: t("Today"), page: "today" }, ...pages] : pages;
 }
 
 /** From a laptop up, a company's own pages and the way in sit in the header. */

@@ -9,6 +9,7 @@ export async function visitedCompany({ name, site }: { name: string; site?: Part
 
   return {
     host,
+    name,
     organizationId: organization.id,
     previewKey: company.site.previewKey,
     product,

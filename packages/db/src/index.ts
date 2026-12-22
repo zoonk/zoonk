@@ -222,6 +222,7 @@ export {
 export {
   getCourseRouteWhere,
   getListedCourseWhere,
+  getOpenCourseWhere,
   getPublishedCourseWhere,
   isListedCourse,
 } from "./curriculum-filters";

@@ -15,6 +15,7 @@ export type ReviewPart =
   | "language"
   | "name"
   | "origin"
+  | "paysJobPrep"
   | "place"
   | "product"
   | "question"
@@ -49,6 +50,8 @@ export type ReviewItem =
   /** Two problems said in other words and counted as one; `into` is null when they part again. */
   | { into: string | null; kind: "merge"; was: string | null }
   | { change: "archived" | "created" | "removed" | "restored"; kind: "presence" }
+  /** Something changes that no other line shows, so nobody approves it without knowing. */
+  | { kind: "unseen" }
   /** The course starts teaching a release, with the chapter it adds about what's new. */
   | { chapter: { title: string; topics: string[] } | null; kind: "release"; name: string }
   /** The whole lesson is written again; `why` is what changes for it. */

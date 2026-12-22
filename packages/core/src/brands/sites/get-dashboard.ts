@@ -2,10 +2,10 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { headers } from "next/headers";
+import { siteTag } from "../../cache/tags";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
 import { type BrandRole } from "../team/roles";
-import { siteTag } from "./get-site";
 import { requestSiteHost } from "./request";
 import { siteIdentity } from "./site-auth";
 

@@ -7,6 +7,7 @@ msgstr ""
 "X-Message-Key: msgctxt\n"
 
 #: src/app/[host]/[lang]/(app)/(company)/jobs/page.tsx
+#: src/components/company-home.tsx
 msgctxt "9AcATF"
 msgid "Jobs"
 msgstr ""
@@ -331,13 +332,13 @@ msgstr ""
 #: src/app/[host]/[lang]/error.tsx
 msgctxt "moTYVb"
 msgid "This page didn’t load"
-msgstr "Bu sayfa yüklenemedi"
+msgstr ""
 
 #: src/app/[host]/[lang]/error.tsx
 #: src/components/dashboard/courses/outline-state.tsx
 msgctxt "FazwRl"
 msgid "Try again"
-msgstr "Tekrar dene"
+msgstr ""
 
 #. The line under a company's page in search results and link previews. {company} is its name, like “Halden Bikes”.
 #: src/app/[host]/[lang]/page.tsx
@@ -363,8 +364,8 @@ msgid "This month"
 msgstr ""
 
 #: src/app/[host]/[lang]/paused/page.tsx
-msgctxt "USKsNT"
-msgid "{count, plural, =0 {No lessons left} one {# lesson} other {# lessons}}"
+msgctxt "XoOjvk"
+msgid "{count, plural, =0 {No lessons left} one {# lesson left} other {# lessons left}}"
 msgstr ""
 
 #. On a page we made for a company from its website, which opens only from its private link.
@@ -402,10 +403,14 @@ msgctxt "IG22au"
 msgid "We’re checking whose it is. We’ll email you."
 msgstr ""
 
-#. Title over the boxes for a code. {email} is where we sent it.
 #: src/components/claim-client.tsx
-msgctxt "zTpKYz"
-msgid "Enter the code we sent to {email}"
+msgctxt "zx7CKB"
+msgid "Check your email"
+msgstr ""
+
+#: src/components/claim-client.tsx
+msgctxt "xNDAQj"
+msgid "Enter the code we sent to <address>{email}</address>."
 msgstr ""
 
 #: src/components/claim-client.tsx

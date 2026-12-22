@@ -1,6 +1,6 @@
 import "server-only";
 import { type TransactionClient, prisma, sql } from "@zoonk/db";
-import { sitePageTags, siteTag } from "../../brands/sites/get-site";
+import { sitePageTags } from "../../brands/sites/get-site";
 import {
   COURSE_LIST_CACHE_TAG,
   getCourseCacheTag,
@@ -12,6 +12,7 @@ import {
   getMediaAssetCacheTag,
   getSkillCacheTag,
   getSourceCacheTag,
+  siteTag,
 } from "../../cache/tags";
 import { lockPlanBlueprintWrite, lockPlanSourceWrite } from "../../library/_utils/plan-input-write";
 import { getChapterCacheTags } from "../../library/chapters/chapter-cache-tags";
