@@ -286,8 +286,8 @@
   "plan_stage_spoken": "98f054a3f78c47461b7170290c823aef5249828379f724eb8e938743a67d817a",
   "plan_stages_range": "82450d9f2e9325399881a99ed5b66aff4070f9cd0a798e61c27ec78a70beaddd",
   "plan_stays_as_it_is": "e07a7616abc353e5c2600fe22335d7b9f114bf1dcc5399ca1fe7c4f2b6b00e6c",
-  "plan_still_first_challenge": "5b11dbbe2298220fd03db79a8f4daf77b7a54ba3091cd4d5dd2f00260bbd3389",
   "plan_still_first_mock": "6a37a14cb21bfcb131a41b90bad02c399898208c811914c71c2486c479d83738",
+  "plan_still_trickster": "27d4add39aa6ef673731c236a5cf7ed1c881977420b13e42c2d57189b6b8b317",
   "plan_study_progress": "dac091e5c9580cb8e482bea3c93f14c096db0d874e9871b3e77d239f94013ddd",
   "plan_suggestion_more": "c60baf19dae4275af4e20556a0551fbf54b22fb6d6a62b42469a0b7652dcb784",
   "plan_test_result": "300a91d388e871f60e4706b743b7e62deef037fb023d822b238674c216cee070",
@@ -498,7 +498,7 @@
     <string name="plan_next_past_share">準備状況を%1$sより上にするために必要</string>
     <string name="plan_next_review_every_topic">すべてのトピックを1回復習する</string>
     <string name="plan_still_first_mock">初めての模試を受ける</string>
-    <string name="plan_still_first_challenge">初めてトリックスターとの戦いを終える</string>
+    <string name="plan_still_trickster">トリックスターに挑戦する</string>
     <string name="plan_change_changed">学習計画が変わりました。</string>
     <string name="plan_change_own_level_first">新しいレベルでは、%1$sを先に学びます。</string>
     <!-- A focus the learner's Focus test answers suggest: %1$s lists up to three exam subjects. -->

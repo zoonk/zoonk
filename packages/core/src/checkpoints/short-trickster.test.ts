@@ -35,12 +35,7 @@ async function setup({ legacy = false }: { legacy?: boolean } = {}) {
   }
 
   const [session, item, questions] = await Promise.all([
-    studySessionFixture({
-      goalId: goal.id,
-      localDate: SESSION_TODAY,
-      startedAt: SESSION_NOW,
-      userId: user.id,
-    }),
+    studySessionFixture({ goalId: goal.id, localDate: SESSION_TODAY, userId: user.id }),
     planItemFixture({ kind: "checkpoint", planId: plan.id }),
     Promise.all(
       Array.from({ length: SHORT_FIGHT_QUESTIONS }, () =>

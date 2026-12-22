@@ -10,9 +10,7 @@ test("after the exam, Keep studying opens the existing next lesson", async ({ br
   const page = await openAs(browser, user);
   await page.goto("/today");
 
-  await expect(
-    page.getByText("Your exam is over. Keep studying, or archive this goal?"),
-  ).toBeVisible();
+  await expect(page.getByText("Your exam is over.")).toBeVisible();
 
   const keepStudying = page.getByRole("button", { exact: true, name: "Keep studying" });
   await keepStudying.click();

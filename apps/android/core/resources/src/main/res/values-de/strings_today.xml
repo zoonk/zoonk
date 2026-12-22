@@ -18,6 +18,7 @@
   "today_exam_choice_made": "63e2f0c19b289354ffafd4c9641c91de867410758547422c5ff3906c68617e5a",
   "today_exam_in_days": "5264c9ec08ef3e0087c9d84a52b944b5413c6441e2becb3ae6dd29b38df9dc44",
   "today_exam_in_days_estimate": "baec77f432125eef9667681ea2db67409d20e6bbc75ff563ee76c4d17a2fdc4f",
+  "today_exam_over": "725aa6d369cc7dd906cf2ce52b877d12586fabb08dd339ad1f603146ace94901",
   "today_finished_goal": "ce5ba91f81694456cd9a56b7846ff5255a0f41a50956ba324b4fd46066f1bfbc",
   "today_get_lessons": "f0116cb681c06c5ef72038b336ca6ea4398c11f0d6dee4da456ce99a18966fa1",
   "today_insight_got_it": "3bccb6f1196c270c1c0232cd10530f77930cbb6ea08b4ab17fb7e1fea8040bca",
@@ -65,6 +66,8 @@
 -->
 <resources>
     <string name="today_title">Heute</string>
+    <!-- Under Today's title once the exam's day passed, over the bar's two answers. -->
+    <string name="today_exam_over">Deine Prüfung ist vorbei.</string>
     <plurals name="today_exam_in_days">
         <item quantity="one">%1$s in %2$d Tag</item>
         <item quantity="other">%1$s in %2$d Tagen</item>

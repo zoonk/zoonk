@@ -142,7 +142,7 @@ function VerdictMark() {
   return (
     <span
       className={cn(
-        "text-background flex size-5 shrink-0 items-center justify-center rounded-full",
+        "text-background flex size-5 shrink-0 items-center justify-center rounded-full forced-color-adjust-none",
         MARK_CLASS[tone],
       )}
       data-slot="verdict-mark"

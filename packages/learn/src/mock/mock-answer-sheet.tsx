@@ -49,10 +49,10 @@ function SheetCountLine() {
 }
 
 const CELL_FILLED_CLASS =
-  "bg-selected-tint text-foreground enabled:hover:bg-selected-tint contrast-more:ring-input ring-transparent";
+  "bg-selected-tint text-foreground forced-fill enabled:hover:bg-selected-tint contrast-more:ring-input ring-transparent";
 
 const CELL_CURRENT_CLASS =
-  "after:bg-foreground after:absolute after:inset-x-3 after:bottom-1.5 after:h-0.5 after:rounded-full";
+  "after:bg-foreground after:absolute forced-colors:after:bg-[CanvasText]! after:inset-x-3 after:bottom-1.5 after:h-0.5 after:rounded-full";
 
 /**
  * An answered "Not sure" question is a tint in its own color, never a ring, with its number in ink.
@@ -88,6 +88,7 @@ function QuestionCell({
         isAnswered && CELL_FILLED_CLASS,
         unsure && isAnswered && CELL_UNSURE_CLASS,
         isCurrent && cn(CELL_CURRENT_CLASS, "text-foreground"),
+        isCurrent && isAnswered && "forced-colors:after:bg-[HighlightText]!",
       )}
       disabled={!runner.moves.canOpen(index)}
       onClick={() => onPick(index)}

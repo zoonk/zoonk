@@ -374,7 +374,7 @@ private fun NextSteps(
             }
 
             PreparationComponentsMocks.Kind.WEEKLY_CHALLENGES -> {
-                NextStep(LearnKind.Challenge, stringResource(R.string.plan_still_first_challenge), testDetail)
+                NextStep(LearnKind.Challenge, stringResource(R.string.plan_still_trickster), testDetail)
             }
         }.takeIf { mocks.taken == 0L }
     val steps = listOfNotNull(skills, memory, test).take(MAX_STEPS_SHOWN)

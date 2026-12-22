@@ -1,21 +1,18 @@
 import SwiftUI
 
-/// Main's `ExamSheetRow`: one fact as a row; what it holds opens in a sheet under the same title.
+/// Main's `ExamSheetRow`: one fact as a row; what it holds opens in a sheet under the same title,
+/// which the screen presents from above its panes, as `SheetRow`'s.
 /// The exam page and the Focus test's result use it.
-struct ExamSheetRow<Content: View>: View {
+struct ExamSheetRow: View {
   let title: Text
   let systemImage: String
   var trailing: Text?
   /// A state rather than a figure, as main's outline `Badge` beside the title.
   var tag: Text?
-  @Binding var isOpen: Bool
-  var onDismiss: (() -> Void)?
-  @ViewBuilder let content: Content
+  let open: () -> Void
 
   var body: some View {
-    Button {
-      isOpen = true
-    } label: {
+    Button(action: open) {
       ListRow(title, valuePart: (trailing ?? tag).map(RowValuePart.text) ?? .inferred) {
         RowSymbol(systemImage)
       } trailing: {
@@ -26,11 +23,6 @@ struct ExamSheetRow<Content: View>: View {
         }
       }
       .disclosureChevron()
-    }
-    .sheet(isPresented: $isOpen, onDismiss: onDismiss) {
-      DetailsSheet(title: title) {
-        content
-      }
     }
   }
 }

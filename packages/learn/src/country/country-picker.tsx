@@ -169,7 +169,7 @@ function CountryGroups({
   value: string | null;
 }) {
   return groups.map((group) => (
-    <CommandGroup className="overflow-visible sm:p-0" items={group.items} key={group.id}>
+    <CommandGroup className="sm:p-0" items={group.items} key={group.id}>
       {group.label && <CommandGroupLabel className="sm:px-0">{group.label}</CommandGroupLabel>}
       <ListGroup>
         <CommandCollection>

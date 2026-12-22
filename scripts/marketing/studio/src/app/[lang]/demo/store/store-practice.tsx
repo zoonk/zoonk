@@ -17,7 +17,7 @@ export function LiveExample({ conversation }: { conversation: LanguageConversati
     { speaker: "character" as const, text: conversation.openingLine },
     {
       speaker: "learner" as const,
-      text: spanish ? "Sí. ¿Cuánto renta?" : "Yes. How much is rent?",
+      text: spanish ? "Sí. ¿Cuánto es de renta?" : "Yes. How much is the rent?",
     },
     {
       speaker: "character" as const,

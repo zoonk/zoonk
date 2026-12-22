@@ -13,7 +13,8 @@ async function readSession(signal?: AbortSignal) {
  * API calls send the last session the page learned of: from this read, which every browser read of
  * the session goes through, or from a guest sign-in, which hands its token to `keepSessionToken`. A
  * read that finds no session keeps the token, so one sent during a guest sign-in can't erase the
- * guest's. Calls while a read is in flight share it, so an older answer can't land after a newer one.
+ * guest's. Calls while a read is in flight share it, so an older answer can't land after a newer one;
+ * a guest sign-in ends that, since a read sent before it doesn't know the guest.
  */
 export function readBrowserSession(signal?: AbortSignal): ReturnType<typeof readSession> {
   const reading =
@@ -60,6 +61,7 @@ async function readSessionBefore(signal: AbortSignal) {
 
 export function keepSessionToken(value: string) {
   token = value;
+  pending = undefined;
 }
 
 /**

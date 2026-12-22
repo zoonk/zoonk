@@ -87,7 +87,7 @@ export function PageTab({
 }) {
   return (
     <li
-      className="scroll-mx-(--tab-edge) [--tab-edge:min(25cqi,max(64px,2.25rem))] first:[--tab-start:var(--scroll-inset)] last:[--tab-end:var(--scroll-inset)]"
+      className="[--tab-edge:min(25cqi,max(64px,2.25rem))] first:[--tab-start:var(--scroll-inset)] last:[--tab-end:var(--scroll-inset)]"
       ref={current && !row ? revealTab : undefined}
     >
       <LearnLink

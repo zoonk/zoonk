@@ -17,6 +17,12 @@
  * The look and the frame they share with the blog are `posters.css` and `site-frame.css` in `@zoonk/ui`.
  */
 
+/* The header's word, or a menu's or a list's chip, for the page or the part of the site someone is on. */
+.st-chip[aria-current="page"],
+.st-nav-word:is([aria-current="page"], [data-current]) {
+  @apply forced-fill;
+}
+
 /* ================= menus: laptop panels of small posters ================= */
 .st-panel {
   position: fixed;
@@ -167,6 +173,10 @@
     box-shadow:
       0 0 0 2px var(--st-surface-ring, #fff),
       0 0 0 4px #144af2;
+  }
+
+  &[aria-current="page"] {
+    @apply forced-bar;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -371,8 +381,12 @@
     color: var(--st-muted);
   }
 
-  &[aria-current="page"] b {
-    color: var(--st-accent);
+  &[aria-current="page"] {
+    @apply forced-bar;
+
+    & b {
+      color: var(--st-accent);
+    }
   }
 
   &:focus-visible b {
@@ -597,6 +611,7 @@
   position: relative;
   height: calc(300 * var(--u));
   background: #fff;
+  forced-color-adjust: none;
 
   /* An octave on a phone, so every key is wide enough for a finger. */
   @media (width < 64rem) {
@@ -620,6 +635,7 @@
   background: #fff;
   color: #fff;
   outline: none;
+  outline-offset: -2px;
   touch-action: manipulation;
 
   &[data-black] {
@@ -664,6 +680,20 @@
 
   &:focus-visible {
     box-shadow: inset 0 0 0 3px #144af2;
+  }
+
+  /* A piano is black and white in any theme. A theme's focus color may not show on both, so a line in the other shade sits inside it. */
+  @media (forced-colors: active) {
+    border-color: #15151a;
+    forced-color-adjust: none;
+
+    &:focus-visible {
+      box-shadow: inset 0 0 0 5px #15151a;
+
+      &[data-black] {
+        box-shadow: inset 0 0 0 5px #fff;
+      }
+    }
   }
 
   @media (width < 64rem) {

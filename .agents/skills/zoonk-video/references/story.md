@@ -1,95 +1,36 @@
 # Story
 
-## Structure
+## The shape
 
-The 2.0 launch film (`example/zoonk-2/long.js`) follows a proven shape:
+Each style's guide has the shape its film found. The cutouts one is 96 beats at 120 BPM, 48 seconds, in both shapes:
 
-1. **Cold open.** Real goals typed into the goal box, then the questions every learner has. The brand comes in about 10 s.
-2. **Reveal.** A dark frame, the logo, the version and the tagline.
-3. **How it works.** One phone stays in the scene while its screens change and the camera follows the voice: your goal, what you already know, the next few lessons, a finished block, a day off that costs nothing.
-4. **Every goal.** The four goal cards, then exams, languages, career and learn anything, each with its best real screens.
-5. **Lessons.** Real activities in one phone, a wrong answer explained, Zu, help inside a lesson.
-6. **Progress.** Belts like in martial arts, Zu growing up, a break that resets nothing, and the Trickster as the final boss.
-7. **Payoff.** The cold-open goals checked off, "a few lessons at a time".
-8. **CTA.** Held long enough for the end screen.
+1. **A joke with a face,** on the first frame. Socrates talks: "Socrates had questions. So do you."
+2. **What do you want to learn?** Four very different goals in the real goal box, a second and a half each.
+3. **Build my plan.** The press, the music's drop, and the plan.
+4. **Four things you'd really do,** four to six seconds each: practice a call in Spanish, ask what light is, turn a chord sad, write code.
+5. **The exam,** with the lights going down for the answer.
+6. **Anything.** Eight subjects in two seconds, then all of them in a pile.
+7. **Go on.** The button, the address, and one last gag while they hold.
 
-The vertical cut keeps the hook, the plan, learning by doing, a wrong answer, Zu, progress, any goal and the CTA, ending on the first frame.
+A shorter film keeps the opening, one goal, the press, two of the four and the close.
 
-## Write for someone who has never opened Zoonk
+## Write it
 
-The viewer has never seen the app. Every line names a problem they have and how Zoonk solves it. Before generating any audio, read each line and ask: what does this mean to someone who has never seen Zoonk, and why would they care?
+- **Setup, then turn.** Two short lines per scene, and the second one changes the first: "Practice speaking Spanish. Then call the landlord." "Ada Lovelace coded without a computer. You have Wi-Fi." The first line also says what the app does: "Call the landlord" alone never told anyone it was speaking practice.
+- **The app is the punchline or the proof,** never an interruption. "Is light a wave or a particle? Yes." lands because the real question on screen agrees.
+- **Pick subjects adults brag about:** rent in another language, SQL, black holes. Fractions and labeled diagrams make the same film look like school.
+- **Only what the app teaches well.** Every goal, object and label on screen is something you learn by reading, answering, speaking or solving on a phone: subjects, languages, exams, careers, code, reading music. Playing an instrument and singing go to a waitlist (`instrument` in `packages/ai/src/tasks/goals/understand-goal.prompt.md`), and skills of the hand or body, such as cooking, drawing, dancing or repairs, stay out of films too, even in a fast list or a pile of pictures.
+- **For someone who has never opened Zoonk.** Name what they get, in words they already use. Leave out names from inside the app such as Energy or Brain Power.
+- **Every shot has a small surprise.** A shot with only a move in it gets cut.
+- **Claims that last.** A film stays up for years: no prices, counts, platforms or anything about to change. A historical line is checked like any other claim.
+- **Buttons keep the app's own words** in each language, from its catalogs.
+- **Portuguese is written, not translated.** Another joke often works better: the opening quotes "Só sei que nada sei" and answers "Ótimo começo", and the exam borrows a quiz show Brazil knows by heart.
 
-- **No app vocabulary.** "The Today screen", Energy, Brain Power and the other names inside the app mean nothing yet. Say what they do for the viewer:
-  - "Just open Zoonk each day. Your lessons are ready", not "your day starts on the Today screen".
-  - "Taking a few days off? Nothing resets", not "no streak to lose, Energy just dips".
-  - "Ten belts, like in martial arts", not "Brain Power".
-  - A name appears only in the line that introduces it, such as Zu or the Trickster.
-- **Lead with the problem.** "Changing careers? Learn the skills and tools the new job asks for." A detail only a current learner notices ("your portfolio always stays in the plan") answers no question the viewer has.
-- **Cut what isn't a reason to care.** Power-user features, like changing the plan by asking, take time from the story without making anyone want the product.
-- **Plain words.** "Start where you are", not "your plan, honestly fitted to what placement found". Fitted how? Why "honestly"? The [English style guide](../../../../packages/i18n/.eloqnt/styleguide.en.md#plain-words-first) lists the words a stranger never hears and what to say instead.
-- **Only claims that last.** A film stays up for years. Leave out what may soon change: platforms ("in your browser"), counts ("ten languages"), sign-up terms ("no account needed") and prices.
-- **Characters can change the tone.** A line can get its own voice direction (`TONE` in `narration.py`). The Trickster is introduced like a final boss, the camera creeps in on him, and his scene ends there.
+## Time
 
-## Facts come from the code
-
-The blog and old copy go stale. For every claim, open the code that decides it:
-
-- **Copy and labels:** the gettext catalogs in `packages/{learn,player}/messages/{en,pt}.po` and `apps/main/messages/{en,pt}.po`. The harness loads them the way Main does, so screens show the app's exact wording in each language.
-- **Rules:** `packages/core`. Read the actual constants before stating numbers, for example:
-  - `checkpoints/checkpoint-rules.ts` (10 questions, 70% to pass)
-  - `sessions/brain-power.ts` (`phaseBoss: 200`)
-  - `progress/energy.ts`
-  - `learner/test-out/test-out-rules.ts` (80%)
-- **Behavior:** the components and view models. Some features differ from how they're described elsewhere:
-  - A career is a `learn` goal; there's no tool picker beyond "I have it / I'll set it up / No install".
-  - The "What changed" card is for source updates.
-  - A plan is a path with no dates or minutes, served three lessons at a time. A day without study is a plain ring, and Today opens on the same block when the learner comes back.
-  - Mock exams are Plus.
-- **Goals per locale:** take them from the landing page's example sets (`apps/main/src/lib/public/examples/sets/{en,pt}.ts`).
-  - en: SAT, Spanish to live in Mexico City, data analyst with Tableau.
-  - pt: Enem, inglês para morar em Londres, analista de dados com Power BI. The landing's pt exam is now the INSS concurso; the film keeps Enem, the exam the seed and the library hold real screens for.
-  - Brazil-specific goals, Portuguese explanations and Brazilian history belong only in the pt cut.
-
-## Copy
-
-- **Supers:** a headline of at most about 20 characters per line, broken with `<br>`, used only where [composition](#composition) allows. Write the pt line yourself in natural Brazilian Portuguese; don't translate word by word.
-  - Vertical: a short subline under the headline, since many watch with the sound off.
-- **Brand terms in pt:** Energia, Poder Mental, faixas, Pegadinha, colega (for buddy), ofensiva (for streak), edital, simulado. Narration rarely needs them ([first-time viewers](#write-for-someone-who-has-never-opened-zoonk)); they're for supers and post copy that name a feature.
-- **CTA:**
-  - "What's your goal? · zoonk.com · Start free."
-  - pt: "Qual é o seu objetivo? · zoonk.com · Comece grátis."
-  - The site sends Portuguese browsers to `/pt` by itself.
-- **No prices** in videos.
-
-## Composition
-
-One focal point at a time. When a launch film put the headline on the left and the phone on the right in every scene, viewers didn't know where to look and lost the thread. In 16:9:
-
-- **Never put text beside the phone.**
-- **Narrated: no headlines on product scenes.** The voice says it, and the uploaded `.srt` captions carry it with the sound off.
-  - A headline before each screen took about 2 s from the screen and cut away before anyone finished reading it.
-  - Text stays only where the words are the picture: the typed goals and questions of the cold open, the brand reveal, the checked-off goals and the CTA.
-  - A chapter visual keeps its picture and drops the headline the voice says: the four goal cards, Zu cheering.
-- **Unnarrated:** each beat shows its headline alone in the middle, then the phone alone. The phone blurs out under the headline, and the headline clears before the phone comes back.
-- **Frame what the voice describes.** A scene's phone comes into focus already framed on that part of the screen, at 1.6–2.4× (`focusIn()` and `cam()` in `example/zoonk-2/long.js`), so the UI reads even on a phone. Pan to the next part as the voice moves on instead of pulling back to the whole screen.
-- **One phone per scene.** Screens push in on the beat while the camera reframes.
-- **A run of screens** (activities, steps) plays inside one phone, each pushed in as the voice names it. Two phones side by side compete, even faded and mid-swipe.
-- **Transitions:** a phone blurs out on the cut and the next one blurs in from it, never overlapping: two phones framed differently read as two things. After a scene without a phone, the phone waits until that scene has faded out. Text dissolving over a phone reads as two things at once too.
-- **Markers** (rings, taps) end with their beat, and land inside the frame. A ring left on would circle an unrelated row on the next screen.
-  - Measure tap targets on the current captures: screens move when the app changes.
-  - Time a tap just before the frame it causes. `K.seq` spreads frames by their `hold` weights in `manifest.json`, so compute when that frame starts instead of guessing.
-- **Vertical:** the super sits above the phone in one column, which reads top to bottom. Keep anything else off the frame.
-
-## Pace
-
-- Hold each super for about 0.28 s per word plus 0.6 s, at least about 1.8 s.
-- Words reveal 0.045 s apart, each over 0.6 s.
-- The next scene is already moving when a cut lands. Avoid a blank frame between scenes; dissolves between two light scenes run about 0.3–0.5 s. The one exception is phone to phone: the quick blur dip through the cut (about 0.1 s nearly empty) reads as one transition, where a dissolve would show two phones.
-- Cuts land on half bars of the soundtrack's grid: `Z.BAR` is 2.4 s at 100 BPM. Change it if the bed has another tempo.
-- About 2:30 of story and about 40 s vertical felt right to the owner. 3:36 felt sluggish.
-
-## Plan before building
-
-- Write a scene table (time, visual, en and pt narration or supers) plus the goals per locale. Check every line against [first-time viewers](#write-for-someone-who-has-never-opened-zoonk) before showing it.
-- Get it approved before rendering anything.
-- List the corrections the code made to earlier assumptions, so the user sees why the story changed.
+- A line of up to four words holds at least three beats after its last word lands.
+- A chat holds until its last bubble has been read. Show two bubbles well rather than four too fast.
+- What a voice says and what its bubble shows match word for word.
+- Hold the plan long enough to read a few lessons: it's what people get.
+- A question the viewer should answer stays uncovered for two seconds before anything lands on it.
+- The close holds the address for three to four seconds, with something moving. Longer, and it's the part viewers say drags.

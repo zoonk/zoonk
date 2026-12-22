@@ -286,8 +286,8 @@
   "plan_stage_spoken": "c653f2a0e7ec59a18aed16fbb411739fa3e472414ab845d71153e92496c9eaef",
   "plan_stages_range": "3672912639224b4f2fda9716638df1caa39c0a3167e5e8d49214881904c81da7",
   "plan_stays_as_it_is": "aa36abcf1005058448d8d684434d05a81db0f32b3ffbe34aa7def0841cee55d1",
-  "plan_still_first_challenge": "a3cbfaa86cb5390a29d4e15036e76620e142451a1251f711e7647389424d8cde",
   "plan_still_first_mock": "0cdaa6ac5ddfcee8422c4ec3d321d5343b4c8367ad2ad7c039e0c317afaef2a5",
+  "plan_still_trickster": "8ef493b0aa01c5bd93c667f63b27bb73558bfd124e2918e78b8acb2e1106edaf",
   "plan_study_progress": "62d7da59ab1722d38a794f1e69cdd5ce62a584478c2b9486c1a7a7722fd49fe2",
   "plan_suggestion_more": "656d2e9ce690a948c7b6d265aa0610a0e675737f64a4fc7dd2222517779513a8",
   "plan_test_result": "5dcd47507ae1e3494190f4c4a5529ba2529f47ef7ee99679c23f4707d590aa4f",
@@ -543,7 +543,7 @@
     <string name="plan_next_past_share">Potrzebne, by przekroczyć %1$s przygotowania</string>
     <string name="plan_next_review_every_topic">Powtórz każdy temat raz</string>
     <string name="plan_still_first_mock">Podejdź do pierwszego egzaminu próbnego</string>
-    <string name="plan_still_first_challenge">Ukończ pierwszą walkę ze Spryciarzem</string>
+    <string name="plan_still_trickster">Zmierz się ze Spryciarzem</string>
     <string name="plan_change_changed">Twój plan się zmienił.</string>
     <string name="plan_change_own_level_first">Na nowym poziomie zaczniesz od tych umiejętności: %1$s.</string>
     <!-- A focus the learner's Focus test answers suggest: %1$s lists up to three exam subjects. -->

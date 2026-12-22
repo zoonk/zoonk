@@ -13,9 +13,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,7 +44,7 @@ import kotlin.math.min
 
 /**
  * Main's `PlanSummary`, the Plan's top: the goal's measure as its readout over the plan's meter, with the exam's day
- * beside it. The measure opens what it counts. [suggestion] is what the plan suggests now; a paused goal says so under
+ * beside it. The measure opens what it counts, [opened] kept above the panes: unfolding moves the summary to another one. [suggestion] is what the plan suggests now; a paused goal says so under
  * it.
  */
 @Composable
@@ -53,12 +52,13 @@ internal fun PlanSummary(
     page: PlanPageState,
     standing: Standing?,
     links: PlanLinks,
+    opened: MutableState<Boolean>,
     modifier: Modifier = Modifier,
     onAudience: (() -> Unit)? = null,
     onExamDate: (() -> Unit)? = null,
     suggestion: (@Composable () -> Unit)? = null,
 ) {
-    var open by rememberSaveable { mutableStateOf(false) }
+    var open by opened
 
     Column(modifier.fillMaxWidth()) {
         FlowRow(

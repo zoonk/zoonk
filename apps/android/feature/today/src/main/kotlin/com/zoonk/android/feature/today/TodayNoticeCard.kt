@@ -4,6 +4,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
@@ -12,14 +13,15 @@ import com.zoonk.android.feature.exam.ExamChecklist
 import com.zoonk.android.feature.exam.examDayText
 import com.zoonk.android.feature.exam.examMomentTitle
 import com.zoonk.android.feature.exam.examMomentWords
-import com.zoonk.android.feature.exam.hasWords
 import com.zoonk.android.feature.exam.icon
+import com.zoonk.android.feature.exam.rememberExamChecklist
 import com.zoonk.android.feature.language.LanguagePracticeNotice
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.plan.ExamChoiceButtons
 import com.zoonk.android.feature.plan.ExamChoiceDescription
 import com.zoonk.android.feature.plan.ExamChoicePicks
 import com.zoonk.android.feature.plan.examChoiceQuestion
+import com.zoonk.android.feature.plan.rememberExamChoicePicks
 import com.zoonk.android.feature.research.SourceChangeNotice
 import com.zoonk.android.feature.research.UploadRequestNotice
 import com.zoonk.android.navigation.AppRoute
@@ -54,6 +56,13 @@ internal class TodayNoticeState(
     val navigate: (AppRoute) -> Unit,
     val language: LanguageToday? = null,
     val onboarding: OnboardingStore? = null,
+    val ticks: TodayNoticeTicks? = null,
+)
+
+/** What the learner ticked in a notice, kept above the panes: unfolding moves the notice to another one. */
+internal class TodayNoticeTicks(
+    val examChoice: MutableState<List<String>>,
+    val examChecklist: MutableState<Set<ExamMoment.Checklist>>,
 )
 
 /**
@@ -130,7 +139,7 @@ internal fun TodayNotice(
     }
 }
 
-/** Main's `TodayExamMoment`: built from the suggestion's pieces like every other one; the exam page keeps the card. */
+/** Main's `TodayExamMoment`: built from the suggestion's pieces like every other one. */
 @Composable
 private fun ExamMomentNotice(
     moment: ExamMoment,
@@ -138,7 +147,6 @@ private fun ExamMomentNotice(
     layout: SuggestionLayout,
     modifier: Modifier,
 ) {
-    if (!moment.hasWords) return
     val words = examMomentWords(moment)
     val title = examMomentTitle(moment)
     val afterExam = moment.stage == ExamMoment.Stage.AFTER_EXAM
@@ -158,7 +166,7 @@ private fun ExamMomentNotice(
             Text(examDayText(it), style = MaterialTheme.typography.bodyMedium.withTabularFigures())
         }
         words?.let { SuggestionDescription(it) }
-        ExamChecklist(moment.checklist, moment.tools)
+        ExamChecklist(moment.checklist, moment.tools, state.ticks?.examChecklist ?: rememberExamChecklist(moment.checklist))
         SuggestionActions {
             SuggestionMainAction(action, {
                 close()
@@ -230,7 +238,12 @@ private fun ExamChoiceNotice(
         SuggestionHeader(question)
         ExamChoiceDescription(choice)
         if (choice.take > 1) {
-            ExamChoicePicks(choice, saving, onSave = choose) { save, enabled ->
+            ExamChoicePicks(
+                choice,
+                saving,
+                onSave = choose,
+                picks = state.ticks?.examChoice ?: rememberExamChoicePicks(choice),
+            ) { save, enabled ->
                 SuggestionMainAction(stringResource(R.string.plan_save), save, enabled, busy = saving)
             }
         } else {

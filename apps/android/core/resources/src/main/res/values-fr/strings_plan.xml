@@ -286,8 +286,8 @@
   "plan_stage_spoken": "4048edbed3740f3db6bcf91f157c4bafb20f98f3366bbe5fa0ab3c172b2dc9c8",
   "plan_stages_range": "4fa0497e10c46d8256541ee2a82e07dc79bafa5630c5256d405a944778b11b57",
   "plan_stays_as_it_is": "d9abbc265307ad49560d9232d5a294fa3edb878caa784f65e9219ceab9d44f92",
-  "plan_still_first_challenge": "225930e54572ed2d520d08d8f43ece6b1c688bdcc6a67972ae7bc418747556a1",
   "plan_still_first_mock": "bac6450ca215aa97ac4106ae47449f01128025ecdde43ab073e2765de5c63856",
+  "plan_still_trickster": "da8af2e378e08beb493c3639e4757df25679a6f87194a3abe4536058dac239b8",
   "plan_study_progress": "cd042cb828220ed699610842e00be047f63ad677588e4ce637b8852bdc431678",
   "plan_suggestion_more": "eea1273b0437bc19ca239eb8f57b59f27d170fc2f8281cfcf94730dc0cc847e5",
   "plan_test_result": "3dada84f4c91d1146477db78946f57a07256b3bf97c8f371cbc8d86cf575a788",
@@ -528,7 +528,7 @@
     <string name="plan_next_past_share">Nécessaire pour dépasser %1$s de préparation</string>
     <string name="plan_next_review_every_topic">Réviser chaque sujet une fois</string>
     <string name="plan_still_first_mock">Passe ton premier examen blanc</string>
-    <string name="plan_still_first_challenge">Terminer ton premier combat contre le Farceur</string>
+    <string name="plan_still_trickster">Affronte le Farceur</string>
     <string name="plan_change_changed">Ton plan a changé.</string>
     <string name="plan_change_own_level_first">Pour ton nouveau niveau, voici les priorités : %1$s.</string>
     <!-- A focus the learner's Focus test answers suggest: %1$s lists up to three exam subjects. -->

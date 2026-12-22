@@ -128,11 +128,16 @@ extension GlassesPair {
       Text("Comes with your buddy", tableName: "Buddy", comment: "How the round glasses are earned")
     case .star:
       Text(
-        "Win your first challenge", tableName: "Buddy", comment: "How the star glasses are earned")
+        "Beat your first stage", tableName: "Buddy",
+        comment:
+          "How the learner earns a pair of glasses. Beating a stage is a game's word: the plan is a path of numbered stages."
+      )
     case .aviator:
       Text(
-        "Finish your first Trickster fight", tableName: "Buddy",
-        comment: "How the aviator glasses are earned")
+        "Beat 5 stages", tableName: "Buddy",
+        comment:
+          "How the learner earns a pair of glasses. Beating a stage is a game's word: the plan is a path of numbered stages."
+      )
     case .catEye:
       Text(
         "Study on 7 different days", tableName: "Buddy",
@@ -141,7 +146,10 @@ extension GlassesPair {
       Text("Finish 50 reviews", tableName: "Buddy", comment: "How the retro glasses are earned")
     case .monocle:
       Text(
-        "Win your plan’s last challenge", tableName: "Buddy", comment: "How the monocle is earned")
+        "Beat your plan’s last stage", tableName: "Buddy",
+        comment:
+          "How the learner earns a pair of glasses. Beating a stage is a game's word: the plan is a path of numbered stages."
+      )
     case .diamond:
       Text(
         "Ask \(buddy) your first question", tableName: "Buddy",

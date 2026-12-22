@@ -9,6 +9,7 @@ const PLANS = `
   import { type Kind } from "@/screens/kinds";
   import { prices } from "@/server/prices";
   import { Chart } from "charts/react";
+  import Terms from "@/screens/terms.mdx";
   const menu = () => import("@/screens/menu");
   export function warm() { void import("@/screens/today"); }
   export function Plans() { return null; }`;
@@ -31,6 +32,8 @@ const FILES = {
   "screens/lost.tsx": `import "@/site.css"; export default function Lost() { return null; }`,
   "screens/menu.tsx": `export function Menu() { return null; }`,
   "screens/plans.tsx": PLANS,
+  "screens/table.tsx": `export function Table() { return null; }`,
+  "screens/terms.mdx": `import { Table } from "@/screens/table";\n\n# Terms\n\n<Table />\n`,
   "screens/today.tsx": TODAY,
   "server/prices.ts": `export const prices = [];`,
   "site.css": "",
@@ -70,6 +73,8 @@ describe(findSheetSources, () => {
       "screens/lost.tsx",
       "screens/menu.tsx",
       "screens/plans.tsx",
+      "screens/table.tsx",
+      "screens/terms.mdx",
     ]);
 
     // A package the app scans for its own classes, which a scoped page draws too.

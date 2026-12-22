@@ -24,7 +24,8 @@ export function settleReads<TSource extends AttachedSource>({
 
 /**
  * Asks again while any of the shown sources is still being read, a check that couldn't reach us
- * included, and again when the learner comes back to the page, until every read settles.
+ * included, and again when the learner comes back to the page, until every read settles. One still
+ * `adding` has only this device's id, which the server doesn't know.
  */
 export function useFollowReading({
   onSettled,
@@ -33,9 +34,11 @@ export function useFollowReading({
 }: {
   onSettled: (settled: SettledRead[]) => void;
   read: GoalAttachActions["readStatus"];
-  sources: readonly AttachedSource[];
+  sources: readonly (AttachedSource & { adding?: boolean })[];
 }) {
-  const reading = sources.filter((source) => source.readStatus === "reading").map(({ id }) => id);
+  const reading = sources
+    .filter((source) => source.readStatus === "reading" && !source.adding)
+    .map(({ id }) => id);
 
   const { restart } = usePoll({
     active: reading.length > 0,

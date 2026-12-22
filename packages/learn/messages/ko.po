@@ -1915,15 +1915,17 @@ msgctxt "V55xlZ"
 msgid "Round"
 msgstr "원형"
 
+#. How the learner earns a pair of glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
 #: src/buddies/buddy-labels.tsx
-msgctxt "0Ys5Rm"
-msgid "Win your first challenge"
-msgstr "첫 챌린지에서 이기기"
+msgctxt "eiZ-5p"
+msgid "Beat your first stage"
+msgstr "첫 단계 클리어하기"
 
+#. How the learner earns a pair of glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
 #: src/buddies/buddy-labels.tsx
-msgctxt "3Ri6aF"
-msgid "Finish your first Trickster fight"
-msgstr "첫 트릭스터 대결 완료하기"
+msgctxt "ZztT1h"
+msgid "Beat 5 stages"
+msgstr "5개 단계 클리어하기"
 
 #: src/buddies/buddy-labels.tsx
 msgctxt "CsKiM3"
@@ -1935,10 +1937,11 @@ msgctxt "ncAUD0"
 msgid "Finish 50 reviews"
 msgstr "복습 50회 끝내기"
 
+#. How the learner earns a pair of glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
 #: src/buddies/buddy-labels.tsx
-msgctxt "0nroJ9"
-msgid "Win your plan’s last challenge"
-msgstr "계획의 마지막 챌린지에서 이기기"
+msgctxt "giD5Wt"
+msgid "Beat your plan’s last stage"
+msgstr "내 계획의 마지막 단계 클리어하기"
 
 #: src/buddies/buddy-labels.tsx
 msgctxt "gfAkrN"
@@ -2056,20 +2059,22 @@ msgctxt "buddyNames.vPjK_E"
 msgid "Zu"
 msgstr "Zu"
 
+#. What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
 #: src/ceremonies/use-ceremony-copy.ts
-msgctxt "I8-K2k"
-msgid "For winning your first challenge."
-msgstr "첫 챌린지에서 이겨서 받았어요."
+msgctxt "xVWJJI"
+msgid "For beating your first stage."
+msgstr "첫 단계를 클리어해서 받았어요."
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "XV5HMz"
 msgid "Star glasses!"
 msgstr "별 모양 안경!"
 
+#. What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
 #: src/ceremonies/use-ceremony-copy.ts
-msgctxt "7_Ey3Z"
-msgid "For finishing your first Trickster fight."
-msgstr "첫 트릭스터 대결을 완료하면 받을 수 있어요."
+msgctxt "8xaHLE"
+msgid "For beating 5 stages."
+msgstr "5개 단계를 클리어해서 받았어요."
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "jcEok6"
@@ -2096,10 +2101,11 @@ msgctxt "Pocdew"
 msgid "Retro glasses!"
 msgstr "복고풍 안경!"
 
+#. What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
 #: src/ceremonies/use-ceremony-copy.ts
-msgctxt "dELXeq"
-msgid "For winning your plan’s last challenge."
-msgstr "계획의 마지막 챌린지에서 이겨서 받았어요."
+msgctxt "jpoMkf"
+msgid "For beating your plan’s last stage."
+msgstr "내 계획의 마지막 단계를 클리어해서 받았어요."
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "9I_V3n"
@@ -2987,6 +2993,12 @@ msgstr "{number}번째 줄: {code}"
 msgctxt "W3ZnQw"
 msgid "Indented {indent}: {code}"
 msgstr "들여쓰기 {indent}: {code}"
+
+#. A button on the learner's collection that opens Today, where their next lesson is.
+#: src/collection/collection-labels.tsx
+msgctxt "UjFkPB"
+msgid "Continue your lessons"
+msgstr "레슨 계속하기"
 
 #: src/collection/collection-labels.tsx
 msgctxt "pffWht"
@@ -13244,9 +13256,9 @@ msgid "{exam} in {days, plural, one {# day} other {# days}}"
 msgstr "{exam}까지 {days, plural, other {#일}}"
 
 #: src/today/today-heading.tsx
-msgctxt "o0jPow"
-msgid "Your exam is over. Keep studying, or archive this goal?"
-msgstr "시험이 끝났어요. 계속 공부할까요, 이 목표를 보관할까요?"
+msgctxt "J-LOc5"
+msgid "Your exam is over."
+msgstr "시험이 끝났어요."
 
 #: src/today/today-insight.tsx
 msgctxt "HEEfpS"

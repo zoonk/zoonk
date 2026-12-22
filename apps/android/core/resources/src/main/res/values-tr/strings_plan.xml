@@ -286,8 +286,8 @@
   "plan_stage_spoken": "8ae1d9586958b2cc307e646f2b0f1e901bc4fa598f81f44e84aaa1915b4424de",
   "plan_stages_range": "81a01a2588065836c3eda58f86e86502d73a493894526abef61e1844b697530d",
   "plan_stays_as_it_is": "84a1e70fda784ceddc957528b94ead1000dda12273b0b52572bbecb1b6965f59",
-  "plan_still_first_challenge": "2617fbbc3e250e20ba3595d546b2d0a1247f4432e552a09017cadebf951948c6",
   "plan_still_first_mock": "58505cbbad53215559e72ed5355260ce66a1b0e05396c7f9f09e01048b8d2806",
+  "plan_still_trickster": "bc62e0334b4902291b2581cdd3abd3ac7c3033f857eee7cd588de80f7e4c438e",
   "plan_study_progress": "4ad10f970b9e3c1770c496820d6691170cace82e7ac762b407d71c177a0699bb",
   "plan_suggestion_more": "f811771711f945bafd1b007c8d7c321b94189394e84c161a23700c5f789fd7df",
   "plan_test_result": "bf6c397f554041b2fd7cc6947fdb380116e6729d4ffa7aa870575a70cc299bb4",
@@ -513,7 +513,7 @@
     <string name="plan_next_past_share">Hazırlıkta %1$s\'i aşmak için gerekli</string>
     <string name="plan_next_review_every_topic">Her konuyu bir kez tekrar et</string>
     <string name="plan_still_first_mock">İlk deneme sınavına gir</string>
-    <string name="plan_still_first_challenge">İlk Hilebaz savaşını tamamla</string>
+    <string name="plan_still_trickster">Hilebaz’a meydan oku</string>
     <string name="plan_change_changed">Planın değişti.</string>
     <string name="plan_change_own_level_first">Yeni seviyen için öncelik bu becerilerde: %1$s.</string>
     <!-- A focus the learner's Focus test answers suggest: %1$s lists up to three exam subjects. -->

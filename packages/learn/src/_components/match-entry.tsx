@@ -44,7 +44,7 @@ function PickMark({ keyLabel }: { keyLabel: string | null }) {
   return (
     <>
       {keyLabel && (
-        <Kbd className="bg-selected text-selected-foreground hidden ring-0 pointer-fine:inline-flex">
+        <Kbd className="bg-selected text-selected-foreground forced-fill hidden ring-0 pointer-fine:inline-flex">
           {keyLabel}
         </Kbd>
       )}

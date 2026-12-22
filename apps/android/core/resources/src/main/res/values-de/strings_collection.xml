@@ -10,6 +10,7 @@
   "collection_do_half_moon": "82ee39154e8f0002dd064c2e02dc9262ad25ccba519901631ed6888e04461318",
   "collection_do_heart": "d96b79045f097f9d0c98fc63d7329c3bdd69f41fee4e8f509dadf0b4f63f8e6b",
   "collection_do_hexagon": "b6a33c9cc4ef14f254e041a6888e8a5e3ea6484ff4ad646ec369236dc981e00d",
+  "collection_do_lessons": "6c9cff0bdda9511806237ea05a6b5aca3180b3a44bf6450201b99bd814edcfa1",
   "collection_do_monocle": "6142c8ed7ec36d6cf15a11077a584bef8ff9a5fb955735a30da787351ba8da3b",
   "collection_do_retro": "ce6db27c5bebcee2724a3141ffafc192846e3d2e70a779adc2fe2598a8b307a5",
   "collection_do_round": "2790f05f1ad6cfe5ef1ef105691164862b1e69b9bca597faca2f5ee154712335",
@@ -69,6 +70,8 @@
     <string name="collection_do_star">Herausforderung starten</string>
     <!-- [label] Collection button that opens the weekly Trickster duel. -->
     <string name="collection_do_aviator">Den Trickser besiegen</string>
+    <!-- A button on the learner's collection that opens Today, where their next lesson is. -->
+    <string name="collection_do_lessons">Lektionen fortsetzen</string>
     <string name="collection_do_cat_eye">Heutige Missionen erledigen</string>
     <!-- [action] Opens today's review, where the learner reviews what they studied. -->
     <string name="collection_do_retro">Wiederholung</string>

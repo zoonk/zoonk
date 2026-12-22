@@ -10,6 +10,7 @@
   "collection_do_half_moon": "ad7aea5d23713abdd31e875eafb6ac28d2f0b769f4d5276a261bc4c491dcbaf2",
   "collection_do_heart": "244530bbd363466f0015ada1509d04c7001b90d600a9239d1928df85f9ee15f4",
   "collection_do_hexagon": "09064db845bed98c101f7fbbf0ba97055c8dda071dd124f86537193f3956bddc",
+  "collection_do_lessons": "dc1e1859dea802ea2b565497ad762b7b196baefecb786bb56d2dec685055d513",
   "collection_do_monocle": "d0fb469e38431ac0d12a136521146b32c88181e403183a25d72971b95e4027d4",
   "collection_do_retro": "8d106f924ab3e27ca699572d13654d71fb61b6b972d4d50c6738f614b2f5ab00",
   "collection_do_round": "e307517bcd7c9458b90d9555963b4ef3a0fc814578fdb52ef4a129f16fa739fc",
@@ -66,6 +67,8 @@
     <string name="collection_do_star">チャレンジを始める</string>
     <!-- [label] Collection button that opens the weekly Trickster duel. -->
     <string name="collection_do_aviator">トリックスターに勝つ</string>
+    <!-- A button on the learner's collection that opens Today, where their next lesson is. -->
+    <string name="collection_do_lessons">レッスンを続ける</string>
     <string name="collection_do_cat_eye">今日のミッションに取り組む</string>
     <!-- [action] Opens today's review, where the learner reviews what they studied. -->
     <string name="collection_do_retro">復習</string>

@@ -120,7 +120,7 @@ private struct CollectionContent: View {
           Button {
             open(opens)
           } label: {
-            ListRow(next.pair.action(buddy: name)) {
+            ListRow(next.pair.action(buddy: name, opens: opens)) {
               GlassesMark(pair: next.pair, tone: .outline)
                 .frame(width: 40)
             }
