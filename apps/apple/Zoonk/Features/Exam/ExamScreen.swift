@@ -75,9 +75,28 @@ struct ExamList: View {
   @State private var reporting: FeedbackContext?
   /// Opened at its Speaking section, the page lands there once, not again on coming back to it.
   @State private var landedAtSpeaking = false
+  @State private var sheet: ExamSheet?
+  /// What the mocks' sheet leads to, opened once it's down.
+  @State private var afterSheet: AppRoute?
 
   var body: some View {
     panes
+      // Above the panes: the rows that open these move between them on a resize or a fold.
+      .sheet(item: $sheet, onDismiss: finishSheet) { sheet in
+        switch sheet {
+        case .format:
+          DetailsSheet(title: ExamFormatSection.title(days: exam.format.count)) {
+            ExamFormatSection(exam: exam)
+          }
+        case .mocks:
+          ExamMocksSheet(exam: exam, offersMock: offersMock) { route in
+            afterSheet = route
+            self.sheet = nil
+          }
+        case .scoring:
+          ExamScoringSheet(exam: exam)
+        }
+      }
       .bottomBar { bar }
       .onVisitEnd {
         dateChange.leave()
@@ -193,28 +212,50 @@ struct ExamList: View {
     }
   }
 
+  private func finishSheet() {
+    if let route = afterSheet {
+      afterSheet = nil
+      router.open(route)
+    }
+  }
+
+  private var offersMock: Bool {
+    options?.offersMock == true && exam.runningMocks.isEmpty
+  }
+
   /// Main's aside: from the day before on the mocks as one row, then the format and the scoring as
   /// rows that open a sheet.
   @ViewBuilder
   private var about: some View {
-    let offersMock = options?.offersMock == true && exam.runningMocks.isEmpty
     let mocksRow = exam.isLastDays && (MockColumns.has(exam) || offersMock)
     let formatRow = !exam.format.isEmpty && !exam.isLastDays
 
-    if mocksRow || formatRow || ExamScoringRow.has(exam) {
+    if mocksRow || formatRow || ExamScoringSheet.has(exam) {
       Section {
         if mocksRow {
-          ExamMocksRow(exam: exam, offersMock: offersMock)
+          ExamMocksRow(exam: exam) { sheet = .mocks }
         }
 
         if formatRow {
-          ExamFormatRow(exam: exam)
+          ExamFormatRow(exam: exam) { sheet = .format }
         }
 
-        ExamScoringRow(exam: exam)
+        if ExamScoringSheet.has(exam) {
+          ExamSheetRow(title: ExamScoringSheet.title, systemImage: "scalemass") {
+            sheet = .scoring
+          }
+        }
       }
     }
   }
+}
+
+private enum ExamSheet: Identifiable {
+  case format
+  case mocks
+  case scoring
+
+  var id: Self { self }
 }
 
 private struct ExamHero: View {
@@ -657,37 +698,43 @@ private struct ExamSubjectsSection: View {
   }
 }
 
-/// From the day before on, the mocks wait in one row; a column or the chooser opens once the sheet
-/// is down.
+/// From the day before on, the mocks wait in one row.
 private struct ExamMocksRow: View {
-  @Environment(AppRouter.self) private var router
-  let exam: ExamView
-  let offersMock: Bool
+  static let title = Text("Mock exams", tableName: "Exam", comment: "The exam's mocks")
 
-  @State private var isOpen = false
-  @State private var pending: AppRoute?
+  let exam: ExamView
+  let open: () -> Void
 
   var body: some View {
     ExamSheetRow(
-      title: Text("Mock exams", tableName: "Exam", comment: "The exam's mocks"),
+      title: Self.title,
       systemImage: "timer",
       trailing: exam.mocks.isEmpty
         ? nil
         : Text(
           "\(exam.mocks.count) taken", tableName: "Exam",
           comment: "[mock-exam-count] How many mock exams the learner took, after “Mock exams”"),
-      isOpen: $isOpen,
-      onDismiss: openPending
-    ) {
+      open: open)
+  }
+}
+
+private struct ExamMocksSheet: View {
+  let exam: ExamView
+  let offersMock: Bool
+  /// Closes the sheet, then opens a column or the chooser.
+  let leave: (AppRoute) -> Void
+
+  var body: some View {
+    DetailsSheet(title: ExamMocksRow.title) {
       Section {
         if MockColumns.has(exam) {
-          MockColumns(exam: exam) { leave(to: $0) }
+          MockColumns(exam: exam) { leave($0) }
             .padding(.vertical, 4)
         }
 
         if offersMock {
           Button {
-            leave(to: .mockChooser)
+            leave(.mockChooser)
           } label: {
             Text("New mock exam", tableName: "Exam", comment: "Opens the mock chooser")
           }
@@ -698,23 +745,11 @@ private struct ExamMocksRow: View {
       }
     }
   }
-
-  private func leave(to route: AppRoute) {
-    pending = route
-    isOpen = false
-  }
-
-  private func openPending() {
-    if let route = pending {
-      pending = nil
-      router.open(route)
-    }
-  }
 }
 
 private struct ExamFormatRow: View {
   let exam: ExamView
-  @State private var isOpen = false
+  let open: () -> Void
 
   var body: some View {
     let questions = exam.format.flatMap(\.parts).reduce(0) {
@@ -729,10 +764,7 @@ private struct ExamFormatRow: View {
           "\(questions) questions", tableName: "Exam",
           comment: "[assessment-count] The number of questions in an exam or a mock exam.")
         : nil,
-      isOpen: $isOpen
-    ) {
-      ExamFormatSection(exam: exam)
-    }
+      open: open)
   }
 }
 
@@ -1032,23 +1064,20 @@ private struct ExamSpeakingMockAction: View {
   }
 }
 
-private struct ExamScoringRow: View {
+private struct ExamScoringSheet: View {
+  static let title = Text(
+    "How the score works", tableName: "Exam", comment: "The exam's scoring")
+
   let exam: ExamView
-  @State private var isOpen = false
 
   static func has(_ exam: ExamView) -> Bool {
     exam.scoring.rule != nil || exam.scoring.noticeScale != nil || exam.passMarks != nil
   }
 
   var body: some View {
-    if Self.has(exam) {
-      ExamSheetRow(
-        title: Text("How the score works", tableName: "Exam", comment: "The exam's scoring"),
-        systemImage: "scalemass", isOpen: $isOpen
-      ) {
-        Section {
-          sheetRows
-        }
+    DetailsSheet(title: Self.title) {
+      Section {
+        sheetRows
       }
     }
   }
@@ -1162,8 +1191,8 @@ private struct ExamAreaRow: View {
   }
 }
 
-/// The exam page's parts in its list. The same ids in either order, so a part keeps its identity,
-/// and its open sheet, as the mocks' pane comes and goes.
+/// The exam page's parts in its list. The same ids in either order, so a part keeps its identity as
+/// the mocks' pane comes and goes.
 private enum ExamPart: Hashable {
   case moment
   case mocks

@@ -72,8 +72,6 @@
 
   private struct DebugFinishedToday: View {
     let section: String
-    @State private var showsWeek = false
-
     var body: some View {
       ZoonkList {
         Section {
@@ -87,7 +85,7 @@
           start: { _ in })
 
         Section {
-          WeekRow(week: DebugGoalNext.week, isOpen: $showsWeek) { EmptyView() }
+          WeekRow(week: DebugGoalNext.week) {}
         }
       }
       .bottomBar {

@@ -13,41 +13,33 @@ extension StudiedWeek {
 
 /// Main's `WeekDaysRow`: the learner's week as a row that opens it, the days studied in words and the
 /// seven days as small rings at its end.
-struct WeekRow<Content: View>: View {
+struct WeekRow: View {
   let week: StudiedWeek
-  @Binding var isOpen: Bool
-  var onDismiss: (() -> Void)?
-  @ViewBuilder let content: Content
+  let open: () -> Void
 
   var body: some View {
-    SheetRow(title: Text(week.title), isOpen: $isOpen, onDismiss: onDismiss, valuePart: .glyphs) {
+    SheetRow(title: Text(week.title), valuePart: .glyphs, open: open) {
       RowSymbol("calendar.badge.checkmark")
     } trailing: {
       WeekKeyRings(week: week)
         // Seven rings fit beside the mark and the words only while they stop growing at the largest
         // text sizes; they're drawings, so they stay legible.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-    } content: {
-      content
     }
   }
 }
 
 /// Main's `WeekDaysSection`: the week in full, where there's room for it, a ring and a letter per
-/// day; pressed, it opens `content`.
-struct WeekSection<Content: View>: View {
+/// day; pressed, it opens what the row does.
+struct WeekSection: View {
   let week: StudiedWeek
-  @Binding var isOpen: Bool
-  var onDismiss: (() -> Void)?
-  @ViewBuilder let content: Content
+  let open: () -> Void
 
   @ScaledMetric(relativeTo: .body) private var ringSize = 28.0
 
   var body: some View {
     Section {
-      Button {
-        isOpen = true
-      } label: {
+      Button(action: open) {
         WeekDaysRow {
           ForEach(week.days, id: \.date) { day in
             let isToday = day.date == week.today
@@ -64,13 +56,6 @@ struct WeekSection<Content: View>: View {
       }
       .tint(.primary)
       .accessibilityLabel(Text(week.title))
-      .sheet(isPresented: $isOpen, onDismiss: onDismiss) {
-        DetailsSheet(title: Text(week.title)) {
-          content
-        } footer: {
-          EmptyView()
-        }
-      }
     } header: {
       SectionTitle(Text("This week", tableName: "Today", comment: "The week's header")) {
         if week.daysStudied > 0 {

@@ -11,6 +11,10 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -53,10 +57,26 @@ import java.net.URI
 import java.time.LocalDate
 import java.time.LocalTime
 
+/** Which of the page's rows have their sheet open, kept above the panes: unfolding moves the rows to another one. */
+internal class ExamSheets(
+    val format: MutableState<Boolean>,
+    val mocks: MutableState<Boolean>,
+    val scoring: MutableState<Boolean>,
+)
+
+@Composable
+internal fun rememberExamSheets(): ExamSheets {
+    val format = rememberSaveable { mutableStateOf(false) }
+    val mocks = rememberSaveable { mutableStateOf(false) }
+    val scoring = rememberSaveable { mutableStateOf(false) }
+    return remember(format, mocks, scoring) { ExamSheets(format, mocks, scoring) }
+}
+
 /** Main's `ExamAbout`: the exam's days and how it's scored, each a row whose sheet holds the rest. */
 @Composable
 internal fun ExamAboutRows(
     exam: ExamView,
+    sheets: ExamSheets,
     mocks: (@Composable () -> Unit)? = null,
 ) {
     val format = exam.format.takeIf { it.isNotEmpty() && mocks == null }
@@ -67,11 +87,11 @@ internal fun ExamAboutRows(
         mocks?.invoke()
         format?.let { days ->
             if (mocks != null) ListDivider()
-            ExamFormatRow(days, exam.days, exam.daysEstimated)
+            ExamFormatRow(days, exam.days, exam.daysEstimated, sheets.format)
         }
         if (scoring) {
             if (mocks != null || format != null) ListDivider()
-            ExamScoringRow(exam)
+            ExamScoringRow(exam, sheets.scoring)
         }
     }
 }
@@ -81,6 +101,7 @@ private fun ExamFormatRow(
     format: List<ExamFormatDay>,
     days: List<ExamDay>,
     estimated: Boolean,
+    opened: MutableState<Boolean>,
 ) {
     val title =
         when (format.size) {
@@ -98,6 +119,7 @@ private fun ExamFormatRow(
     SheetRow(
         R.drawable.ic_calendar_month,
         title,
+        opened = opened,
         trailing = questions.takeIf { it > 0 }?.let { { Text(pluralStringResource(R.plurals.exam_questions, it, it)) } },
     ) {
         Column {
@@ -166,7 +188,10 @@ private fun FormatDayRow(
 }
 
 @Composable
-private fun ExamScoringRow(exam: ExamView) {
+private fun ExamScoringRow(
+    exam: ExamView,
+    opened: MutableState<Boolean>,
+) {
     val rule = scoringRule(exam.scoring)
     val scale = exam.scoring.noticeScale
     val passMarks = exam.passMarks
@@ -206,7 +231,7 @@ private fun ExamScoringRow(exam: ExamView) {
             cutoff?.let { { CutoffRow(it, exam.targetScore) } },
         )
 
-    SheetRow(R.drawable.ic_balance, stringResource(R.string.exam_scoring_title)) {
+    SheetRow(R.drawable.ic_balance, stringResource(R.string.exam_scoring_title), opened = opened) {
         Column {
             rows.forEachIndexed { index, row ->
                 if (index > 0) HorizontalDivider()
