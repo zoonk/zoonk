@@ -1,4 +1,6 @@
-const excludedModels = [
+import { TEAMS_COMPANY_MODELS, TEAMS_OWN_MODELS } from "@zoonk/db/teams-models";
+
+const excludedModels: readonly string[] = [
   "Verification",
   "RestoreKey",
   "OauthClient",
@@ -13,6 +15,9 @@ const excludedModels = [
   // A learner's spoken takes and the recordings they chose to send: staff open them only through
   // the disputed-recordings tools, which keep retention and log every read.
   "SpokenTake",
+  // What people do at a company that trains them is theirs and the company's. Our staff see its counts in Admin.
+  ...TEAMS_COMPANY_MODELS,
+  ...TEAMS_OWN_MODELS,
 ];
 
 const strippedFields: Readonly<Record<string, readonly string[]>> = {
@@ -57,6 +62,7 @@ const reviewedFields: Readonly<Record<string, readonly string[]>> = {
   FollowUp: ["key"],
   Item: ["sourceHash"],
   LanguageSkillGraph: ["promptKey"],
+  LawText: ["textHash"],
   LearnerMindMap: ["clientKey", "inputHash"],
   Lesson: ["identityKey"],
   LessonQuestionThread: ["subjectKey"],

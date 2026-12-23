@@ -4,6 +4,7 @@ import { getMarkdownHeaders, getMarkdownRewrites } from "@zoonk/page-markdown/ne
 import { appCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
 import { type NextConfig } from "next";
 import { writeSiteSheetSources } from "./site-sheet";
+import { getLawRedirects } from "./src/lib/laws";
 import { MARKDOWN_SITE } from "./src/lib/markdown-site";
 
 writeSiteSheetSources({ everything: process.env.NODE_ENV === "development" });
@@ -28,6 +29,7 @@ const nextConfig: NextConfig = {
     },
   ],
   pageExtensions: ["ts", "tsx"],
+  redirects: async () => getLawRedirects(),
   rewrites: async () => ({
     afterFiles: [],
     beforeFiles: getMarkdownRewrites(MARKDOWN_SITE),
