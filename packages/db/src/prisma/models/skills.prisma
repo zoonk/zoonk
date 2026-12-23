@@ -144,6 +144,9 @@ model Item {
   model                 String
   promptVersion         String                 @map("prompt_version")
   runId                 String                 @map("run_id")
+  /// What stays the same once a corrected question takes this one's place: the first one's id, or
+  /// the name the device of whoever added it gave it. Null while its own id is that.
+  originId              String?                @map("origin_id") @db.Uuid
   /// Set once new picks should skip it: no current lesson screen asks it, or its picture failed its
   /// check. What already holds it (an open session, a test, an answer) keeps it.
   retiredAt             DateTime?              @map("retired_at")

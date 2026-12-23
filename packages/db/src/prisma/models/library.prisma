@@ -249,6 +249,9 @@ model Step {
   lessonId           String              @map("lesson_id") @db.Uuid
   lesson             Lesson              @relation(fields: [lessonId], references: [id], onDelete: Cascade)
   position           Int
+  /// What stays the same through every version of the screen: the first one's id, or the name the
+  /// device of whoever added it gave it. Null while its own id is that.
+  originId           String?             @map("origin_id") @db.Uuid
   /// A problem found after publishing publishes a new version; the replaced screens stay, retired,
   /// so learners finish the version they opened.
   version            Int                 @default(1) @db.SmallInt
