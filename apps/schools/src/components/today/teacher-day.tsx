@@ -73,11 +73,13 @@ function getClockNames({ asOf, schools }: Today): Partial<Record<string, string>
 function MeetingRow({
   clashes,
   clock,
-  meeting: { classId, className, languages, roll, starts, subjectKey, subjectName },
+  isKept,
+  meeting: { classId, className, day, languages, roll, starts, subjectKey, subjectName },
   school,
 }: {
   clashes: boolean;
   clock: string | undefined;
+  isKept: boolean;
   meeting: TodayMeeting;
   school: School | null;
 }) {
@@ -85,7 +87,9 @@ function MeetingRow({
   const locale = useAppLocale();
 
   return (
-    <ListRowLink href={getClassPath(classId)}>
+    <ListRowLink
+      href={isKept && roll ? getRollPath({ classId, day, slot: roll.slot }) : getClassPath(classId)}
+    >
       <span className="text-muted-foreground w-11 shrink-0 self-center font-mono text-xs tabular-nums">
         {starts && formatClockTime({ locale, time: starts })}
       </span>
@@ -167,7 +171,14 @@ function ToCheck({ newcomers, untaken }: Pick<Today, "newcomers"> & { untaken: T
 }
 
 /** A teacher's day in every school they work at: the class on now, the rest, and what waits for them. */
-export function TeacherDay({ today }: { today: Today }) {
+export function TeacherDay({
+  isKept = false,
+  today,
+}: {
+  /** Drawn from what this phone kept, so attendance is all there is to open. */
+  isKept?: boolean;
+  today: Today;
+}) {
   const t = useExtracted();
   const locale = useAppLocale();
   const now = useNow(today.asOf);
@@ -199,6 +210,7 @@ export function TeacherDay({ today }: { today: Today }) {
         <div className="flex flex-col gap-3">
           {current.map((meeting) => (
             <ClassCard
+              isKept={isKept}
               key={toKey(meeting)}
               meeting={meeting}
               onSaidHowItWent={() => setSaid((earlier) => [...earlier, toKey(meeting)])}
@@ -209,7 +221,7 @@ export function TeacherDay({ today }: { today: Today }) {
         </div>
       )}
 
-      {current.length === 0 && next && (
+      {current.length === 0 && next && !isKept && (
         <NextClassCard
           day={
             isTomorrow ? t("Tomorrow") : showComingDay({ day: next.day, locale, today: nextToday })
@@ -229,6 +241,7 @@ export function TeacherDay({ today }: { today: Today }) {
           <ListGroup>
             {later.map((meeting) => (
               <MeetingRow
+                isKept={isKept}
                 clock={clocks[meeting.schoolId]}
                 clashes={meetings.some((other) => other !== meeting && overlaps(other, meeting))}
                 key={toKey(meeting)}

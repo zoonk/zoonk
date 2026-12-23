@@ -8,8 +8,9 @@ import { inClassOn } from "../attendance/expected-students";
 import { type LatestAnswer, type StuckGroup, findStuckGroups } from "./find-groups";
 import { type GivenChoice, readGivenChoice } from "./read-given-choice";
 
-/** What the class has worked on lately stands for the unit it's in. */
+/** The class's latest work stands for the unit it's in. */
 const UNIT_DAYS = 45;
+const UNIT_WORK = 20;
 const STUCK_DAYS = 14;
 const MOST_SKILLS = 12;
 
@@ -33,22 +34,19 @@ const learningSchema = z.object({
 export type ClassLearning = z.output<typeof learningSchema>;
 
 async function listUnitSkills({
-  classSubjectId,
+  assignmentIds,
   db,
-  since,
 }: {
-  classSubjectId: string;
+  assignmentIds: string[];
   db: SchoolsDb;
-  since: Date;
 }): Promise<string[]> {
   const rows = await db.$queryRaw<{ first: Date; skillId: string }[]>`
-    SELECT answer.skill_id AS "skillId", min(answer.answered_at) AS first
-    FROM work_answers answer
-    JOIN assignments given ON given.id = answer.assignment_id
-    WHERE given.class_subject_id = ${classSubjectId}::uuid AND answer.answered_at > ${since}::timestamp
-      AND answer.skill_id IS NOT NULL AND answer.verdict IN ('right', 'wrong')
-    GROUP BY answer.skill_id
-    ORDER BY max(answer.answered_at) DESC
+    SELECT skill_id AS "skillId", min(answered_at) AS first
+    FROM work_answers
+    WHERE assignment_id = ANY(${assignmentIds}::uuid[]) AND skill_id IS NOT NULL
+      AND verdict IN ('right', 'wrong')
+    GROUP BY skill_id
+    ORDER BY max(answered_at) DESC
     LIMIT ${MOST_SKILLS}`;
 
   return rows
@@ -59,13 +57,13 @@ async function listUnitSkills({
 const pickedSchema = z.object({ given: z.object({ selectedIndex: z.int() }) });
 
 async function listLatestAnswers({
-  classSubjectId,
+  assignmentIds,
   db,
   personIds,
   since,
   skillIds,
 }: {
-  classSubjectId: string;
+  assignmentIds: string[];
   db: SchoolsDb;
   personIds: string[];
   since: Date;
@@ -75,14 +73,13 @@ async function listLatestAnswers({
     SELECT person_id AS "personId", skill_id AS "skillId", assignment_id AS "assignmentId",
       question_key AS "questionKey", answered_at AS "answeredAt", verdict = 'right' AS "isRight", answer
     FROM (
-      SELECT answer.*, row_number() OVER (
-        PARTITION BY answer.person_id, answer.skill_id ORDER BY answer.answered_at DESC, answer.id DESC
+      SELECT *, row_number() OVER (
+        PARTITION BY person_id, skill_id ORDER BY answered_at DESC, id DESC
       ) AS place
-      FROM work_answers answer
-      JOIN assignments given ON given.id = answer.assignment_id
-      WHERE given.class_subject_id = ${classSubjectId}::uuid AND answer.answered_at > ${since}::timestamp
-        AND answer.skill_id = ANY(${skillIds}::uuid[]) AND answer.person_id = ANY(${personIds}::uuid[])
-        AND answer.verdict IN ('right', 'wrong')
+      FROM work_answers
+      WHERE assignment_id = ANY(${assignmentIds}::uuid[]) AND answered_at > ${since}::timestamp
+        AND skill_id = ANY(${skillIds}::uuid[]) AND person_id = ANY(${personIds}::uuid[])
+        AND verdict IN ('right', 'wrong')
     ) latest
     WHERE place <= 2`;
 
@@ -149,7 +146,19 @@ export const seeClassLearning = defineSchoolRead({
       }),
     });
 
-    const skillIds = await listUnitSkills({ classSubjectId, db, since: sinceDays(UNIT_DAYS) });
+    const work = await db.assignment.findMany({
+      orderBy: { createdAt: "desc" },
+      select: { id: true },
+      take: UNIT_WORK,
+      where: {
+        classId: target.classId ?? "",
+        classSubjectId,
+        createdAt: { gt: sinceDays(UNIT_DAYS) },
+      },
+    });
+
+    const assignmentIds = work.map(({ id }) => id);
+    const skillIds = await listUnitSkills({ assignmentIds, db });
     const personIds = enrollments.map(({ personId }) => personId);
 
     if (skillIds.length === 0 || personIds.length === 0) {
@@ -166,7 +175,7 @@ export const seeClassLearning = defineSchoolRead({
     );
 
     const answers = await listLatestAnswers({
-      classSubjectId,
+      assignmentIds,
       db,
       personIds,
       since: sinceDays(STUCK_DAYS),

@@ -17,7 +17,7 @@ export async function signInNewPerson({
   const tag = uniqueTag();
   const email = `schools-${tag}@zoonk.test`;
 
-  const { headers } = await auth.api.signUpEmail({
+  const { headers, response } = await auth.api.signUpEmail({
     body: { email, name, password: PASSWORD, username: `s_${tag}` },
     returnHeaders: true,
   });
@@ -30,4 +30,5 @@ export async function signInNewPerson({
   });
 
   await context.addCookies(cookies);
+  return response.user.id;
 }

@@ -65,11 +65,13 @@ function CardHead({
 
 /** The class that's on, with its one next step. */
 export function ClassCard({
+  isKept,
   meeting,
   onSaidHowItWent,
   school,
   step,
 }: {
+  isKept: boolean;
   meeting: TodayMeeting;
   onSaidHowItWent: () => void;
   school: School | null;
@@ -104,8 +106,8 @@ export function ClassCard({
           {t("Take attendance")}
         </EnterLink>
       )}
-      {step === "howItWent" && <HowItWent meeting={meeting} onSaved={onSaidHowItWent} />}
-      {step === null && (
+      {step === "howItWent" && !isKept && <HowItWent meeting={meeting} onSaved={onSaidHowItWent} />}
+      {step === null && !isKept && (
         <LearnLink
           className={buttonVariants({ size: "lg", variant: "outline" })}
           href={getClassPath(classId)}

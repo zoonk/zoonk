@@ -199,6 +199,12 @@ async function sendRoll(roll: WaitingRoll): Promise<"done" | "refused" | "waitin
     return "waiting";
   }
 
+  if (answer.status === "refused" && answer.reason === "otherPerson") {
+    // Somebody else signed in on this phone. It stays sealed for whoever took it.
+    show({ waiting: rolls.waiting.filter(({ key }) => key !== roll.key) });
+    return "waiting";
+  }
+
   if (answer.status === "ready" && answer.data) {
     const { classId, day, slot } = roll.input;
 
