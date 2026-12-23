@@ -41,7 +41,7 @@ build-ios: api-client
 # What the App Store gets, built by apps-build.yml with the release's VERSION and BUILD numbers. PROFILE is the installed
 # store profile's UUID (scripts/store-signing.sh); without one the archive is unsigned, to check that it builds.
 ARCHIVE := DerivedData/Zoonk.xcarchive
-ARCHIVE_SIGNING = $(if $(PROFILE),CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Apple Distribution" ZOONK_STORE_PROFILE="$(PROFILE)",CODE_SIGNING_ALLOWED=NO)
+ARCHIVE_SIGNING = $(if $(PROFILE),CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Apple Distribution" DEVELOPMENT_TEAM=CGXYKAQUT9 ZOONK_STORE_PROFILE="$(PROFILE)",CODE_SIGNING_ALLOWED=NO)
 
 archive: api-client
 	$(XCODEBUILD) -scheme "$(APP_SCHEME)" -configuration Release -destination "generic/platform=iOS" -archivePath "$(ARCHIVE)" \
