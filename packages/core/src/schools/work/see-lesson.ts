@@ -4,6 +4,7 @@ import { z } from "zod";
 import { type PlayableLibraryLesson } from "../../lesson-player/playable-lesson";
 import { loadCourseLessons } from "../../library/courses/load-course-lessons";
 import { defineSchoolRead } from "../access/define-school-capability";
+import { mayUseAi } from "../ai/may-use-ai";
 import { findClassCourse, findNextLesson, isOldEnough } from "./class-course";
 import { loadToPlay } from "./load-to-play";
 import { type GivenLessonRun, readGivenLesson, showGivenLesson, toGivenRun } from "./start-lesson";
@@ -51,6 +52,8 @@ export const seeGivenLesson = defineSchoolRead({
   output: z.object({
     given: z
       .object({
+        /** Whether a model may help with it now, asked again before each time it does. */
+        isAiOn: z.boolean(),
         lesson: z.custom<PlayableLibraryLesson>(),
         /** Null before they start. */
         run: z.custom<GivenLessonRun>().nullable(),
@@ -58,7 +61,7 @@ export const seeGivenLesson = defineSchoolRead({
       .nullable(),
     learnerId: uuidSchema(),
   }),
-  run: async ({ actor, db, loaded, target }, { assignmentId, lessonId, version }) => {
+  run: async ({ actor, db, loaded, now, school, target }, { assignmentId, lessonId, version }) => {
     const { personId } = actor;
     const assignment = await db.assignment.findUniqueOrThrow({ where: { id: assignmentId } });
     const found = await findStudentInClass({ classId: target.classId, db, personId });
@@ -80,6 +83,7 @@ export const seeGivenLesson = defineSchoolRead({
 
     return {
       given: {
+        isAiOn: await mayUseAi({ db, enrollmentId, now, school }),
         lesson: showGivenLesson({ enrollmentId, lesson, round }),
         run: work && (await toGivenRun({ answers, lesson, screens, work })),
       },

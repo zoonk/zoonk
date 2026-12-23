@@ -29,10 +29,12 @@ export const instant = {
       ],
       headers: [
         ["host", "schools.zoonk.com"],
+        // A student's session in the phone app. In a browser it's a cookie, read from the whole header.
+        ["x-zoonk-school-session", null],
         // Every session read looks for it, and only a company's site has it.
         ["x-zoonk-site", null],
       ],
-      params: { lang: "en" },
+      params: { assignmentId: "sample", lang: "en" },
       searchParams: {},
     },
   ],
