@@ -24,7 +24,7 @@ const APPEARANCE_ACTIONS: AppearanceActions = {
 /** The room of the page while it loads. A company's site has no buddy to keep room for. */
 export function AppearanceRoom({ children }: { children: React.ReactNode }) {
   const { company } = useLearnerSite();
-  return company ? <Skeleton className="h-27 rounded-lg" /> : children;
+  return company ? <Skeleton className="max-w-column h-27 rounded-lg" /> : children;
 }
 
 /** The buddy and home country are changed on zoonk.com, so a company's site leaves them out. */

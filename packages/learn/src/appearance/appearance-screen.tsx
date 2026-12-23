@@ -87,7 +87,7 @@ export function AppearanceScreen({
     <div
       className={cn(
         "flex flex-col gap-7 @max-[40rem]/preferences:flex!",
-        view.canPersonalize && LIST_DETAIL_GRID_CLASS,
+        view.canPersonalize ? LIST_DETAIL_GRID_CLASS : "max-w-column",
       )}
       data-slot="appearance-screen"
     >
