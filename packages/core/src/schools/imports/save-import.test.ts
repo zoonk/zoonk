@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { type User, prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it } from "vitest";
 import { signInToSchool } from "../_test-utils/sign-in";
 import { inSchools } from "../access/in-schools";
@@ -11,6 +12,7 @@ import { workInSchool } from "../access/work-in-school";
 import { findPlace } from "../places/find-place";
 import { openSchool } from "../schools/open-school";
 import { BRAZIL, UNITED_STATES } from "./_test-utils/ugly-files";
+import { forgetList } from "./forget-list";
 import {
   answerImport,
   fillImport,
@@ -468,5 +470,28 @@ describe("a school nobody confirmed", () => {
     await changeSchool(undoImport, { importId: second, schoolId });
 
     expect(listStudents(await readSchool(schoolId))).toStrictEqual(listStudents(practice));
+  });
+});
+
+describe("a list, later", () => {
+  it("is forgotten once it can't be undone, and the people it brought stay", async () => {
+    const { schoolId } = await open("US");
+    const importId = await bring(schoolId, "Name,Class\nAva Lind,3A");
+    await changeSchool(saveImport, { importId, schoolId });
+
+    const count = () =>
+      workInSchool(schoolId, async ({ db }) => ({
+        due: await db.schoolDue.count({ where: { kind: "forgetList", rowId: importId } }),
+        lists: await db.schoolImport.count(),
+        students: await db.enrollment.count(),
+      }));
+
+    await forgetList({ importId, now: new Date(Date.now() + 29 * MS_PER_DAY), schoolId });
+
+    await expect(count()).resolves.toStrictEqual({ due: 1, lists: 1, students: 1 });
+
+    await forgetList({ importId, now: new Date(Date.now() + 31 * MS_PER_DAY), schoolId });
+
+    await expect(count()).resolves.toStrictEqual({ due: 0, lists: 0, students: 1 });
   });
 });

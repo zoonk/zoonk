@@ -1,7 +1,6 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
-import { type SchoolFacts } from "../access/school-facts";
 import { enroll } from "./enroll";
 import { numbersSchema, toNameFields, toNumberFields } from "./person-fields";
 
@@ -24,9 +23,12 @@ function toDay(iso: string | null): Date | null {
   return iso ? new Date(`${iso}T00:00:00Z`) : null;
 }
 
-/** A practice space keeps a first name, whoever writes it and wherever it comes from. */
-function toRow({ birthDate, numbers, ...facts }: Facts, { keepsRecords }: SchoolFacts) {
-  if (!keepsRecords && (birthDate ?? facts.familyName ?? numbers[0])) {
+/** A practice space keeps a child's first name, whoever writes it, and the full name of who works there. */
+function toRow(
+  { birthDate, numbers, ...facts }: Facts,
+  { isStaff, keepsRecords }: { isStaff: boolean; keepsRecords: boolean },
+) {
+  if (!keepsRecords && (birthDate ?? numbers[0] ?? (isStaff ? null : facts.familyName))) {
     return refuse("practiceSpace");
   }
 
@@ -70,7 +72,7 @@ export const addStudent = defineSchoolChange({
   name: "addStudent",
   output: z.object({ personId: z.string() }),
   run: async ({ db, school }, { classId, facts, startsOn }) => {
-    const row = toRow(facts, school);
+    const row = toRow(facts, { isStaff: false, keepsRecords: school.keepsRecords });
 
     if (row.officialNumberDigest) {
       const same = await db.schoolPerson.findFirst({
@@ -101,7 +103,8 @@ export const changePerson = defineSchoolChange({
   name: "changePerson",
   output: z.object({}),
   run: async ({ db, school }, { facts, personId }) => {
-    const row = toRow(facts, school);
+    const jobs = await db.schoolRole.count({ where: { endsAt: null, personId } });
+    const row = toRow(facts, { isStaff: jobs > 0, keepsRecords: school.keepsRecords });
     const before = await db.schoolPerson.findUniqueOrThrow({ where: { id: personId } });
 
     if (row.officialNumberDigest) {

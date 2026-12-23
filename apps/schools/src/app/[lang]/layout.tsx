@@ -38,12 +38,7 @@ export const instant = {
         ["x-zoonk-site", null],
         ["x-zoonk-school-session", null],
       ],
-      params: {
-        importId: SAMPLE_ID,
-        lang: "en",
-        personId: SAMPLE_ID,
-        schoolId: SAMPLE_ID,
-      },
+      params: { importId: SAMPLE_ID, lang: "en", personId: SAMPLE_ID, schoolId: SAMPLE_ID },
       searchParams: {
         find: null,
         name: null,

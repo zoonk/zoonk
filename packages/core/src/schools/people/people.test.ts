@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import { beforeEach, describe, expect, it } from "vitest";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { inSchools } from "../access/in-schools";
@@ -294,6 +293,39 @@ describe("the people of a school", () => {
     await expect(showEnrollments(world, personId)).resolves.toHaveLength(1);
   });
 
+  it("lends the class of a second record, and gives it back with its number", async () => {
+    const { classId, personId, schoolId } = world.home;
+
+    const twin = await world.as("office", () =>
+      changeSchool(addStudent, {
+        classId,
+        facts: { familyName: "Moss", givenName: "Ava J." },
+        schoolId,
+        startsOn: "2026-09-20",
+      }),
+    );
+
+    const otherId = twin.status === "ready" ? twin.data.personId : "";
+
+    const readNumbers = () =>
+      inSchools({ read: [schoolId] }, async (db) => {
+        const rows = await db.enrollment.findMany({
+          where: { endsOn: null, personId: { in: [personId, otherId] } },
+        });
+
+        return rows.map((row) => [row.personId, row.number]);
+      });
+
+    await world.as("office", () => changeSchool(leaveSchool, { lastDay: "2026-09-18", personId }));
+    await world.as("office", () => changeSchool(joinPeople, { otherId, personId }));
+
+    await expect(readNumbers()).resolves.toStrictEqual([[personId, 3]]);
+
+    await world.as("office", () => changeSchool(splitPeople, { otherId, personId }));
+
+    await expect(readNumbers()).resolves.toStrictEqual([[otherId, 3]]);
+  });
+
   it("keeps a practice space to first names, by hand too", async () => {
     const { classId, schoolId } = world.practice;
 
@@ -305,15 +337,45 @@ describe("the people of a school", () => {
       ),
     ).rejects.toThrow("row-level security");
 
-    await expect(
-      world.as("office", () =>
+    const refused = { reason: "practiceSpace", status: "refused" };
+
+    await world.asPracticePrincipal(async () => {
+      const add = (facts: { birthDate?: string; familyName?: string }) =>
         changeSchool(addStudent, {
           classId,
-          facts: { birthDate: "2015-02-01", givenName: randomUUID() },
+          facts: { ...facts, givenName: "Lia" },
           schoolId,
           startsOn: "2026-09-16",
+        });
+
+      await expect(add({ birthDate: "2015-02-01" })).resolves.toStrictEqual(refused);
+      await expect(add({ familyName: "Moss" })).resolves.toStrictEqual(refused);
+
+      await expect(
+        changeSchool(addGuardian, {
+          adult: { givenName: "Frank" },
+          getsMessages: true,
+          mayPickUp: false,
+          maySee: true,
+          personId: world.practice.personId,
+          relation: "Father",
         }),
-      ),
-    ).resolves.toStrictEqual({ status: "notFound" });
+      ).resolves.not.toMatchObject({ status: "ready" });
+
+      const facts = { familyName: "Moss", givenName: "Ada" };
+
+      await expect(
+        changeSchool(changePerson, { facts, personId: world.practice.personId }),
+      ).resolves.toStrictEqual(refused);
+
+      // Who works there isn't a child, and signs with their whole name.
+      const principal = await inSchools({ read: [schoolId] }, (db) =>
+        db.schoolPerson.findFirstOrThrow({ where: { roles: { some: {} } } }),
+      );
+
+      await expect(
+        changeSchool(changePerson, { facts, personId: principal.id }),
+      ).resolves.toStrictEqual(READY);
+    });
   });
 });

@@ -4,8 +4,10 @@ import { type SchoolsDb } from "../access/in-schools";
 
 /** What a change can owe. `rowId` names the row the work is about, which it reads again when it runs. */
 type SchoolDueKind =
+  /** A list somebody brought, once it can no longer be undone. */
+  | "forgetList"
   /** An absence nobody explained, to tell the adults who may know. */
-  "tellAbsence";
+  | "tellAbsence";
 
 type Work = { kind: SchoolDueKind; rowId: string };
 

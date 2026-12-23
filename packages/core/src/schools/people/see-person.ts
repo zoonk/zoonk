@@ -31,6 +31,8 @@ const personSchema = z.object({
   id: z.string(),
   isJoinedTo: z.string().nullable(),
   joined: z.array(z.object({ id: z.string(), name: z.string() })),
+  /** False in a practice space, which has first names and no family. */
+  keepsRecords: z.boolean(),
   languages: z.array(z.string()),
   name: z.string(),
   /** Only for whoever may change them. */
@@ -98,6 +100,7 @@ export const seePerson = defineSchoolRead({
       id: person.id,
       isJoinedTo: person.mergedIntoId,
       joined: person.merged.map((other) => ({ id: other.id, name: toShownName(other) })),
+      keepsRecords: school.keepsRecords,
       languages: person.languages,
       name: toShownName(person),
       numbers:

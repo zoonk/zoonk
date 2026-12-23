@@ -81,7 +81,7 @@ export async function AdultParts({ person }: { person: SeenPerson }) {
           <Children people={children} />
         </PageSection>
       )}
-      {contacts.status === "ready" && (
+      {(person.keepsRecords || roles.length > 0) && contacts.status === "ready" && (
         <PageSection>
           <PageSectionTitle>{t("How to reach them")}</PageSectionTitle>
           <ContactRows

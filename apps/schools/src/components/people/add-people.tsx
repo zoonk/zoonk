@@ -2,6 +2,7 @@
 
 import { addStudentAction } from "@/lib/people-actions";
 import { getSetupPath } from "@/lib/setup-paths";
+import { type MySchool } from "@zoonk/core/schools/schools/my-schools";
 import { useIsoToday } from "@zoonk/learn/_utils/iso-date";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { Button } from "@zoonk/ui/components/button";
@@ -27,12 +28,12 @@ function AddStudent({
   classes,
   onClose,
   open,
-  schoolId,
+  school,
 }: {
   classes: ClassChoice[];
   onClose: () => void;
   open: boolean;
-  schoolId: string;
+  school: Pick<MySchool, "id" | "keepsRecords">;
 }) {
   const t = useExtracted();
   const id = useId();
@@ -55,7 +56,7 @@ function AddStudent({
             addStudentAction({
               classId,
               facts: { familyName: familyName.trim() || null, givenName },
-              schoolId,
+              schoolId: school.id,
               startsOn,
             }),
           () => {
@@ -79,15 +80,17 @@ function AddStudent({
           value={givenName}
         />
       </Field>
-      <Field>
-        <FieldLabel htmlFor={`${id}-family`}>{t("Last name")}</FieldLabel>
-        <Input
-          autoComplete="off"
-          id={`${id}-family`}
-          onChange={(event) => setFamilyName(event.target.value)}
-          value={familyName}
-        />
-      </Field>
+      {school.keepsRecords && (
+        <Field>
+          <FieldLabel htmlFor={`${id}-family`}>{t("Last name")}</FieldLabel>
+          <Input
+            autoComplete="off"
+            id={`${id}-family`}
+            onChange={(event) => setFamilyName(event.target.value)}
+            value={familyName}
+          />
+        </Field>
+      )}
       <Field>
         <FieldLabel htmlFor={`${id}-class`}>{t("Class")}</FieldLabel>
         <NativeSelect
@@ -117,7 +120,13 @@ function AddStudent({
 }
 
 /** One more person, or a whole list again: who's here already isn't added twice. */
-export function AddPeople({ classes, schoolId }: { classes: ClassChoice[]; schoolId: string }) {
+export function AddPeople({
+  classes,
+  school,
+}: {
+  classes: ClassChoice[];
+  school: Pick<MySchool, "id" | "keepsRecords">;
+}) {
   const t = useExtracted();
   const [isOpen, setIsOpen] = useState(false);
 
@@ -138,7 +147,7 @@ export function AddPeople({ classes, schoolId }: { classes: ClassChoice[]; schoo
               {t("One student")}
             </DropdownMenuItem>
           )}
-          <DropdownMenuItem render={<LearnLink href={getSetupPath(schoolId, "people")} />}>
+          <DropdownMenuItem render={<LearnLink href={getSetupPath(school.id, "people")} />}>
             <FileSpreadsheetIcon aria-hidden="true" />
             {t("A list")}
           </DropdownMenuItem>
@@ -148,7 +157,7 @@ export function AddPeople({ classes, schoolId }: { classes: ClassChoice[]; schoo
         classes={classes}
         onClose={() => setIsOpen(false)}
         open={isOpen}
-        schoolId={schoolId}
+        school={school}
       />
     </>
   );

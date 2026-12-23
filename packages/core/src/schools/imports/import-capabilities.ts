@@ -6,6 +6,7 @@ import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { findOrOpenYear } from "../schools/open-first-year";
 import { findSchoolPlace } from "../schools/school-place";
+import { oweForgetting } from "./forget-list";
 import { answersSchema, chosenSchema, openContent, sealContent } from "./import-content";
 import { keepAnswers, keepNeeded } from "./keep-needed";
 import { type ListAnswers, NO_ANSWERS } from "./list-contract";
@@ -43,10 +44,12 @@ export const startImport = defineSchoolChange({
     place: z.string(),
     settings: z.custom<SchoolFacts["settings"]["place"]>((value) => typeof value === "object"),
   }),
-  run: async ({ actor, db, school }, { fileName }) => {
+  run: async ({ actor, db, now, school }, { fileName }) => {
     const row = await db.schoolImport.create({
       data: { content: "", fileName, startedById: actor.personId },
     });
+
+    await oweForgetting(db, { importId: row.id, now });
 
     return {
       after: { fileName, importId: row.id },

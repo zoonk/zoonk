@@ -75,15 +75,17 @@ function FactsForm({
           value={givenName}
         />
       </Field>
-      <Field>
-        <FieldLabel htmlFor={`${id}-family`}>{t("Last name")}</FieldLabel>
-        <Input
-          autoComplete="off"
-          id={`${id}-family`}
-          onChange={(event) => setFamilyName(event.target.value)}
-          value={familyName}
-        />
-      </Field>
+      {(person.keepsRecords || !isStudent) && (
+        <Field>
+          <FieldLabel htmlFor={`${id}-family`}>{t("Last name")}</FieldLabel>
+          <Input
+            autoComplete="off"
+            id={`${id}-family`}
+            onChange={(event) => setFamilyName(event.target.value)}
+            value={familyName}
+          />
+        </Field>
+      )}
       <Field>
         <FieldLabel htmlFor={`${id}-called`}>{t("What people call them")}</FieldLabel>
         <Input
@@ -93,7 +95,7 @@ function FactsForm({
           value={calledName}
         />
       </Field>
-      {isStudent && (
+      {isStudent && person.keepsRecords && (
         <Field>
           <FieldLabel htmlFor={`${id}-born`}>{t("Date of birth")}</FieldLabel>
           <Input
@@ -134,6 +136,7 @@ export function PersonFacts({ isStudent, person }: { isStudent: boolean; person:
   const languages = new Intl.DisplayNames(locale, { type: "language" });
 
   const facts = [
+    { name: t("Name"), value: person.name },
     person.birthDate && {
       name: t("Born"),
       value: formatDate(person.birthDate, "row", { year: "always" }),
@@ -149,22 +152,20 @@ export function PersonFacts({ isStudent, person }: { isStudent: boolean; person:
     <PageSection>
       <PageSectionHeader>
         <PageSectionTitle>{t("Details")}</PageSectionTitle>
-        <Button onClick={() => setIsOpen(true)} size="sm" variant="ghost">
+        <Button edge="end" onClick={() => setIsOpen(true)} size="sm" variant="ghost">
           {t({ description: "Opens someone's name and details to change them.", message: "Edit" })}
         </Button>
       </PageSectionHeader>
-      {facts.length > 0 && (
-        <ListGroup>
-          {facts.map(({ name, value }) => (
-            <ListRow key={name}>
-              <ListRowContent>
-                <ListRowTitle>{name}</ListRowTitle>
-              </ListRowContent>
-              <ListRowTrailing>{value}</ListRowTrailing>
-            </ListRow>
-          ))}
-        </ListGroup>
-      )}
+      <ListGroup>
+        {facts.map(({ name, value }) => (
+          <ListRow key={name}>
+            <ListRowContent>
+              <ListRowTitle>{name}</ListRowTitle>
+            </ListRowContent>
+            <ListRowTrailing>{value}</ListRowTrailing>
+          </ListRow>
+        ))}
+      </ListGroup>
       <FactsForm
         isStudent={isStudent}
         key={String(isOpen)}

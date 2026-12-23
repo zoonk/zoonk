@@ -13,7 +13,7 @@ import { FieldGroup } from "@zoonk/ui/components/field";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 
-/** A few fields about one person, saved together. */
+/** A few fields about one thing, saved together. */
 export function FormSheet({
   action,
   busy,
@@ -43,7 +43,7 @@ export function FormSheet({
         <DrawerHeader closeLabel={t("Close")}>
           <DrawerTitle>{title}</DrawerTitle>
         </DrawerHeader>
-        <DrawerContent>
+        <DrawerContent className="pt-2">
           <form
             id={formId}
             onSubmit={(event) => {

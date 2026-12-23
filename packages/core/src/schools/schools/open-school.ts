@@ -50,7 +50,7 @@ const inputSchema = z.discriminatedUnion("from", [
     name: text,
     place: z
       .string()
-      .regex(/^[A-Z]{2}$/u)
+      .regex(/^[A-Z]{2}$/u, { abort: true })
       .refine((code) => isCountry(code)),
     town: text,
   }),
@@ -60,7 +60,7 @@ const inputSchema = z.discriminatedUnion("from", [
     name: text,
     place: z
       .string()
-      .regex(/^[A-Z]{2}$/u)
+      .regex(/^[A-Z]{2}$/u, { abort: true })
       .refine((code) => isCountry(code)),
   }),
 ]);

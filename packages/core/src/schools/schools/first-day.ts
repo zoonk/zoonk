@@ -2,14 +2,13 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 
-const FACES = 5;
-
 const firstDaySchema = z.object({
-  /** Who the staff are, for a few faces. */
-  faces: z.array(z.string()),
   hasYear: z.boolean(),
+  /** Accepted, and our team hasn't said yes yet. */
+  isChecking: z.boolean(),
   needsAgreement: z.boolean(),
-  staff: z.number(),
+  /** The last list came in with first names only, and now the school may keep the rest of it. */
+  needsRest: z.boolean(),
   students: z.number(),
 });
 
@@ -22,23 +21,27 @@ export const seeFirstDay = defineSchoolRead({
   input: z.strictObject({ schoolId: uuidSchema() }),
   name: "seeFirstDay",
   output: firstDaySchema,
-  run: async ({ actor, db, school }) => {
-    const working = { id: { not: actor.personId }, roles: { some: { endsAt: null } } };
-
-    const people = await db.schoolPerson.findMany({
-      orderBy: { searchName: "asc" },
-      select: { familyName: true, givenName: true },
-      take: FACES,
-      where: working,
+  run: async ({ db, school }) => {
+    const { confirmedAt } = await db.school.findUniqueOrThrow({
+      select: { confirmedAt: true },
+      where: { id: school.id },
     });
 
+    const lastList = await db.schoolImport.findFirst({
+      orderBy: { savedAt: "desc" },
+      select: { savedAt: true },
+      where: { state: "saved" },
+    });
+
+    const isAccepted = (await db.schoolAgreement.count({ where: { refusedAt: null } })) > 0;
+
     return {
-      faces: people.map(({ familyName, givenName }) =>
-        [givenName, familyName].filter(Boolean).join(" "),
-      ),
       hasYear: (await db.schoolYear.count({ where: { state: "open" } })) > 0,
-      needsAgreement: !school.isConfirmed && (await db.schoolAgreement.count()) === 0,
-      staff: await db.schoolPerson.count({ where: working }),
+      isChecking: !school.isConfirmed && isAccepted,
+      needsAgreement: !school.isConfirmed && !isAccepted,
+      needsRest: Boolean(
+        school.keepsRecords && confirmedAt && lastList?.savedAt && lastList.savedAt < confirmedAt,
+      ),
       students: await db.enrollment.count({ where: { endsOn: null } }),
     };
   },

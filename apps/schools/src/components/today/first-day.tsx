@@ -12,10 +12,29 @@ import { SURFACE_CLASS } from "@zoonk/learn/_components/surface";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
-import { FileTextIcon, type LucideIcon, ShieldCheckIcon, UsersIcon } from "lucide-react";
+import { ClockIcon, FileTextIcon, type LucideIcon, ShieldCheckIcon, UsersIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 
 type Job = { action: string; href: string; icon: LucideIcon; label: string };
+
+function NextJob({ action, href, icon: Icon, label }: Job) {
+  return (
+    <div
+      className={cn(
+        SURFACE_CLASS,
+        "flex flex-col gap-6 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7",
+      )}
+    >
+      <div className="flex items-center gap-4">
+        <Icon aria-hidden="true" className="size-6 shrink-0" />
+        <h2 className="text-section">{label}</h2>
+      </div>
+      <LearnLink className={buttonVariants({ size: "lg" })} href={href}>
+        {action}
+      </LearnLink>
+    </div>
+  );
+}
 
 /** One thing to do now and the rest for later, until nothing's left and the page is the ordinary Today. */
 export async function FirstDay({ facts, schoolId }: { facts: FirstDayFacts; schoolId: string }) {
@@ -37,6 +56,15 @@ export async function FirstDay({ facts, schoolId }: { facts: FirstDayFacts; scho
       icon: UsersIcon,
       label: t("Bring your people"),
     },
+    facts.needsRest && {
+      action: t({
+        description: "Opens the page where a school's list of people is brought in.",
+        message: "Bring a list",
+      }),
+      href: getSetupPath(schoolId, "people"),
+      icon: UsersIcon,
+      label: t("Your school is confirmed. Bring your whole list."),
+    },
     facts.needsAgreement && {
       action: t({
         description: "Opens the agreement on how a school's student records are kept.",
@@ -50,28 +78,9 @@ export async function FirstDay({ facts, schoolId }: { facts: FirstDayFacts; scho
 
   const [first, ...later] = jobs;
 
-  if (!first) {
-    return null;
-  }
-
-  const { action, href, icon: Icon, label } = first;
-
   return (
     <div className="flex flex-col gap-10">
-      <div
-        className={cn(
-          SURFACE_CLASS,
-          "flex flex-col gap-6 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7",
-        )}
-      >
-        <div className="flex items-center gap-4">
-          <Icon aria-hidden="true" className="size-6 shrink-0" />
-          <h2 className="text-section">{label}</h2>
-        </div>
-        <LearnLink className={buttonVariants({ size: "lg" })} href={href}>
-          {action}
-        </LearnLink>
-      </div>
+      {first && <NextJob {...first} />}
       {later.length > 0 && (
         <PageSection>
           <PageSectionTitle>{t("When you’re ready")}</PageSectionTitle>
@@ -88,6 +97,12 @@ export async function FirstDay({ facts, schoolId }: { facts: FirstDayFacts; scho
             ))}
           </ListGroup>
         </PageSection>
+      )}
+      {facts.isChecking && (
+        <p className="text-muted-foreground flex items-center gap-3 text-sm">
+          <ClockIcon aria-hidden="true" className="size-4 shrink-0" />
+          {t("We’re checking with your school. Until then it keeps first names only.")}
+        </p>
       )}
     </div>
   );

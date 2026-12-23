@@ -144,6 +144,7 @@ export function SamePerson({ person }: { person: SeenPerson }) {
                   aria-label={t("{name} is someone else", { name })}
                   disabled={isChanging}
                   onClick={() => split(id)}
+                  edge="end"
                   size="sm"
                   variant="ghost"
                 >
@@ -154,7 +155,7 @@ export function SamePerson({ person }: { person: SeenPerson }) {
           </ListGroup>
         </>
       )}
-      <Button className="self-start" onClick={() => setIsOpen(true)} variant="ghost">
+      <Button className="self-start" edge="start" onClick={() => setIsOpen(true)} variant="ghost">
         {t("Here twice?")}
       </Button>
       <Drawer onOpenChange={setIsOpen} open={isOpen}>
@@ -162,7 +163,7 @@ export function SamePerson({ person }: { person: SeenPerson }) {
           <DrawerHeader closeLabel={t("Close")}>
             <DrawerTitle>{t("Who else is {name}?", { name: person.givenName })}</DrawerTitle>
           </DrawerHeader>
-          <DrawerContent>
+          <DrawerContent className="pt-2">
             <FindTwin disabled={isChanging} onPick={join} person={person} />
           </DrawerContent>
         </DrawerPopup>

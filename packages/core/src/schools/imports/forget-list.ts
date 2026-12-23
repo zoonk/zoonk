@@ -1,0 +1,41 @@
+import "server-only";
+import { MS_PER_DAY } from "@zoonk/utils/date";
+import { type SchoolsDb } from "../access/in-schools";
+import { workInSchool } from "../access/work-in-school";
+import { finishSchoolWork, oweSchoolWork } from "../due/school-due";
+import { UNDO_DAYS } from "./see-import";
+
+function addUndoDays(from: Date): Date {
+  return new Date(from.getTime() + UNDO_DAYS * MS_PER_DAY);
+}
+
+/** Owed the moment a list comes in, so one nobody finished goes too. */
+export function oweForgetting(db: SchoolsDb, { importId, now }: { importId: string; now: Date }) {
+  return oweSchoolWork(db, { dueAt: addUndoDays(now), kind: "forgetList", rowId: importId });
+}
+
+/** The people it brought stay. The list itself, with everyone's names in it, goes for good. */
+export async function forgetList({
+  importId,
+  now,
+  schoolId,
+}: {
+  importId: string;
+  now: Date;
+  schoolId: string;
+}): Promise<void> {
+  await workInSchool(schoolId, async ({ db }) => {
+    const work = { kind: "forgetList", rowId: importId } as const;
+    const row = await db.schoolImport.findUnique({ where: { id: importId } });
+    const until = row?.savedAt && addUndoDays(row.savedAt);
+
+    await finishSchoolWork(db, work);
+
+    if (until && until > now) {
+      await oweSchoolWork(db, { ...work, dueAt: until });
+      return;
+    }
+
+    await db.schoolImport.deleteMany({ where: { id: importId } });
+  });
+}

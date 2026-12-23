@@ -11,6 +11,7 @@ import { getSetupPath } from "@/lib/setup-paths";
 import { getSignedInPerson } from "@/lib/signed-in-person";
 import { getLastImport } from "@zoonk/core/schools/imports/get-import";
 import { getClassChoices, getPeople } from "@zoonk/core/schools/people/get-people";
+import { type MySchool } from "@zoonk/core/schools/schools/my-schools";
 import { PageTab, PageTabs } from "@zoonk/learn/_components/page-tabs";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { buttonVariants } from "@zoonk/ui/components/button";
@@ -50,12 +51,10 @@ async function Undo({ schoolId }: { schoolId: string }) {
   ) : null;
 }
 
-async function Add({ schoolId }: { schoolId: string }) {
-  const classes = await getClassChoices({ schoolId });
+async function Add({ school }: { school: MySchool }) {
+  const classes = await getClassChoices({ schoolId: school.id });
 
-  return classes.status === "ready" ? (
-    <AddPeople classes={classes.data} schoolId={schoolId} />
-  ) : null;
+  return classes.status === "ready" ? <AddPeople classes={classes.data} school={school} /> : null;
 }
 
 async function People({ searchParams }: Pick<Props, "searchParams">) {
@@ -117,7 +116,7 @@ async function People({ searchParams }: Pick<Props, "searchParams">) {
         </div>
         {canChange && (
           <Suspense fallback={null}>
-            <Add schoolId={schoolId} />
+            <Add school={current.school} />
           </Suspense>
         )}
       </div>

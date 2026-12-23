@@ -116,7 +116,7 @@ export function BringPeople({
       <div
         aria-busy={isReading}
         className={cn(
-          "border-input flex min-h-56 flex-col items-center justify-center gap-4 rounded-xl border border-dashed px-5 py-10 text-center",
+          "border-input flex min-h-60 flex-col items-center justify-center gap-4 rounded-xl border border-dashed px-5 py-10 text-center",
           isOver && "bg-muted",
         )}
         onDragLeave={() => setIsOver(false)}

@@ -46,7 +46,7 @@ export const joinPeople = defineSchoolChange({
     for (const { id, startsOn } of open) {
       // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
       await db.enrollment.update({
-        data: { endsOn: startsOn > today ? startsOn : today, whyEnded: "joined" },
+        data: { endsOn: startsOn > today ? startsOn : today, updatedAt: now, whyEnded: "joined" },
         where: { id },
       });
     }
@@ -55,11 +55,10 @@ export const joinPeople = defineSchoolChange({
 
     // The only class they're in was the other record's, so it's theirs now.
     if (own === 0 && main) {
-      await db.enrollment.update({ data: { number: null }, where: { id: main.id } });
-
       await db.enrollment.create({
         data: {
           classId: main.classId,
+          createdAt: now,
           gradeKey: main.gradeKey,
           number: main.number,
           personId,
@@ -102,22 +101,16 @@ export const splitPeople = defineSchoolChange({
     }
 
     const ended = await db.enrollment.findMany({
-      orderBy: { kind: "asc" },
       where: { personId: otherId, whyEnded: "joined" },
     });
 
-    const [first] = ended;
+    const main = ended.find(({ kind }) => kind === "main");
 
-    // The class the join put this one in, unless something was written there since.
+    // The class the join itself put this one in, at that very moment, unless something was written there since.
     const lent =
-      first &&
+      main &&
       (await db.enrollment.findFirst({
-        where: {
-          classId: first.classId,
-          createdAt: { gte: new Date(first.updatedAt.getTime() - 1000) },
-          endsOn: null,
-          personId,
-        },
+        where: { classId: main.classId, createdAt: main.updatedAt, endsOn: null, personId },
       }));
 
     if (lent && !(await isEnrollmentUsed(db, lent.id))) {
