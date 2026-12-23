@@ -64,6 +64,11 @@ type ChangeSpec<
 > = Offered &
   Shape<Input, Output> &
   Extract<Access, { reach: Reach }> & {
+    /**
+     * It changes who works there or who may do what. The company is held before whoever asks is read, so
+     * nobody acts with a role somebody else just took away.
+     */
+    changesPeople?: boolean;
     run: (
       given: Given<Reach> & InWrite,
       input: z.output<Input>,
@@ -89,6 +94,7 @@ export type TeamsChange<
   Input extends z.ZodObject = z.ZodObject,
   Output extends z.ZodType = z.ZodType,
 > = Declared<Input, Output> & {
+  changesPeople: boolean;
   kind: "change";
   prepare: (
     sent: unknown,
@@ -146,9 +152,10 @@ export function defineTeamsChange<
   Input extends z.ZodObject,
   Output extends z.ZodType,
 >(spec: ChangeSpec<Reach, Input, Output>): TeamsChange<Input, Output> {
-  const { input, name, needs, output, reach, run, tool } = spec;
+  const { changesPeople = false, input, name, needs, output, reach, run, tool } = spec;
 
   return {
+    changesPeople,
     input,
     kind: "change",
     name,

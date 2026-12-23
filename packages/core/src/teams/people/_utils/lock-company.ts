@@ -7,5 +7,5 @@ import { type TransactionClient } from "@zoonk/db";
  */
 export async function lockCompany(tx: TransactionClient, organizationId: string): Promise<void> {
   await tx.$queryRaw`
-    SELECT 1 FROM teams_companies WHERE organization_id = ${organizationId}::uuid FOR UPDATE`;
+    SELECT 1 FROM teams_companies WHERE organization_id = ${organizationId}::uuid FOR NO KEY UPDATE`;
 }
