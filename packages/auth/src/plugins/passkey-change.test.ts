@@ -285,6 +285,30 @@ describe("passkey changes", () => {
     await expect(browser.passkeys()).resolves.toStrictEqual([passkey]);
   });
 
+  it("asks for the emailed code in a browser an app's session was handed to", async () => {
+    const [app, page] = await Promise.all([signUp(), signUp()]);
+    const authorization = `Bearer ${app.token}`;
+
+    const handed = await app.request("/one-time-token/generate", undefined, {
+      authorization,
+      cookie: "",
+    });
+
+    const { token } = handed.body as { token: string };
+
+    await expect(page.request("/one-time-token/verify", { token })).resolves.toMatchObject({
+      body: { user: { id: app.userId } },
+      status: 200,
+    });
+
+    await expect(page.register(makeRestoreKey())).resolves.toMatchObject({
+      body: { code: "PASSKEY_CONFIRMATION_REQUIRED" },
+      status: 403,
+    });
+
+    await expect(app.passkeys()).resolves.toHaveLength(0);
+  });
+
   it("finishes a confirmed registration only for the web page's own session", async () => {
     const browser = await signUp();
     const first = makeRestoreKey();
