@@ -40,6 +40,7 @@ import { sourceVisibilityWorkflow } from "../research/source-visibility-workflow
 import { startOrResumeResearch } from "../research/start-or-resume-research";
 import { waitForMaterialReading } from "../research/wait-for-material-reading";
 import { sessionPreparationWorkflow } from "../sessions/session-preparation-workflow";
+import { startTeamsJob } from "../teams/start-teams-job";
 import { backgroundTaskWorkflow, getBackgroundTaskToken } from "./background-task-workflow";
 import { settleHandedInMock } from "./settle-handed-in-mock";
 import { settleSessionDayStep } from "./steps/background-task-steps";
@@ -268,6 +269,8 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
       });
 
       return;
+    case "teams":
+      return startTeamsJob(followUp.input);
     case "readUpload":
       await waitForMaterialReading({ kind: "sources", sourceIds: [followUp.input.sourceId] });
       return;
