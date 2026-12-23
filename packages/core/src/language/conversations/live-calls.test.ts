@@ -20,6 +20,7 @@ import { freezeClock } from "../../_test-utils/frozen-clock";
 import { mockSession } from "../../_test-utils/mock-session";
 import { lockUsageForViewer } from "../../entitlements/_utils/usage-lock";
 import { getCallMonthlyBudgetMicros, getDailySpendBudgetMicros } from "../../entitlements/limits";
+import { geminiLive } from "../../live-calls/_utils/gemini-live-provider";
 import { type ConversationTurn } from "../../live-calls/conversation-turn-contract";
 import { endLiveCall } from "../../live-calls/end-live-call";
 import {
@@ -794,6 +795,39 @@ describe("live calls", () => {
     await expect(
       usage({ connectionId: setup.connectionId, userId: user.id }),
     ).resolves.toMatchObject({ costMicros: getGeminiLiveCostMicros(60), seconds: 60 });
+  });
+
+  it("[2] saves what a call cost with its end, so a save that fails leaves the call to end again", async () => {
+    const { conversation, user } = await learner();
+    const { connectionId } = await live(conversation.id);
+    const { describeUsage } = geminiLive;
+
+    vi.spyOn(geminiLive, "describeUsage").mockImplementationOnce((spent) => ({
+      ...describeUsage(spent),
+      // Postgres takes no NUL in text.
+      task: "live\u0000",
+    }));
+
+    const costs = () =>
+      prisma.aiCall.findMany({
+        select: { costUsd: true, payerOrganizationId: true, userId: true },
+        where: { runId: connectionId },
+      });
+
+    advance(60);
+
+    await expect(endLiveCall({ connectionId, reason: "learner" })).rejects.toThrow();
+    await expect(connection(connectionId)).resolves.toMatchObject({ endedAt: null, state: "live" });
+    await expect(costs()).resolves.toStrictEqual([]);
+
+    await endLiveCall({ connectionId, reason: "learner" });
+    await endLiveCall({ connectionId, reason: "deadline" });
+
+    await expect(connection(connectionId)).resolves.toMatchObject({ state: "ended" });
+
+    await expect(costs()).resolves.toStrictEqual([
+      { costUsd: getGeminiLiveCostMicros(60) / 1e6, payerOrganizationId: null, userId: user.id },
+    ]);
   });
 
   it.each(["another start", "an End"])(

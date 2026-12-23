@@ -1,16 +1,13 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
+import { DASHBOARD_CLIENT } from "../../companies/company-caller";
+import { type CompanyEditor, getCompanyEditor } from "../../companies/get-company-editor";
 import { applyApprovedBatch } from "../../content-fixes/_utils/apply-approved-batch";
 import { type ContentFixOutcome } from "../../content-fixes/_utils/decision";
 import { ofScope } from "../../content-fixes/_utils/fix-scope";
 import { contentFixChangesSchema } from "../../content-fixes/contract";
-import {
-  type BrandActor,
-  type BrandRefusal,
-  DASHBOARD_CLIENT,
-  getBrandEditor,
-} from "../_utils/brand-actor";
+import { type BrandRefusal } from "../_utils/brand-actor";
 import { isCompanyFull } from "../billing/full-bills";
 import { holdsRole } from "../team/roles";
 import { logBrandChange } from "./_utils/log-change";
@@ -43,7 +40,7 @@ type PublishResult =
 
 /** Only a person publishes without a passkey: what an AI proposed, even for them, needs one. */
 async function getPublisher(organizationId?: string) {
-  const actor = await getBrandEditor({ organizationId, role: "member" });
+  const actor = await getCompanyEditor({ needsPlan: true, organizationId, role: "member" });
 
   return actor.status === "ready" && actor.clientId !== DASHBOARD_CLIENT
     ? { status: "forbidden" as const }
@@ -51,7 +48,7 @@ async function getPublisher(organizationId?: string) {
 }
 
 /** Publishes what this same person changed by hand, and nothing anyone or anything else proposed. */
-async function publishOwn(actor: BrandActor, batchId: string): Promise<PublishResult> {
+async function publishOwn(actor: CompanyEditor, batchId: string): Promise<PublishResult> {
   const scope = authorScope(actor);
 
   const own = {
@@ -101,7 +98,7 @@ async function publish(
     organizationId,
     seen = [],
   }: { action: "publish" | "undo"; organizationId?: string; seen?: readonly SeenField[] },
-  read: (actor: BrandActor) => ReturnType<typeof readUndo> | ReturnType<typeof readChanges>,
+  read: (actor: CompanyEditor) => ReturnType<typeof readUndo> | ReturnType<typeof readChanges>,
 ): Promise<PublishResult> {
   const actor = await getPublisher(organizationId);
 

@@ -1,3 +1,5 @@
+import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-event";
+import { type AiGeneration } from "@zoonk/ai/provenance/ai-generation-sink";
 import { type LiveCallPurpose } from "@zoonk/ai/tasks/live-calls/live-call-purpose";
 import { type ConversationTurn } from "../conversation-turn-contract";
 import { type LiveCallBrief } from "../live-call-owner";
@@ -15,7 +17,7 @@ export type StartingLiveCall = LiveCallBrief & {
 };
 
 type LiveCallUsage = {
-  analytics?: { contentScope: "personal"; distinctId: string };
+  analytics?: AiGenerationContext;
   costMicros: number;
   purpose: LiveCallPurpose;
   runId: string;
@@ -38,6 +40,8 @@ export type LiveCallProvider = {
    */
   close: (sessionId: string) => Promise<LiveCallClosing>;
   delegates: boolean;
+  /** What a call that went live cost us, for the write that settles it to save. */
+  describeUsage: (usage: LiveCallUsage) => AiGeneration;
   getCostMicros: (seconds: number) => number;
   isAvailable: () => boolean;
   /**
@@ -56,5 +60,4 @@ export type LiveCallProvider = {
   ) => Promise<{ sdp: string; sessionId: string } | null>;
   /** What the app speaks on the call's data channel. */
   protocol: LiveCallProtocol;
-  recordUsage: (usage: LiveCallUsage) => Promise<void>;
 };

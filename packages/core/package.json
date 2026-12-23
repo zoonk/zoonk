@@ -1142,6 +1142,7 @@
     "./workflows/steps": "./src/workflows/steps.ts"
   },
   "scripts": {
+    "requirements:links": "tsx scripts/check-requirement-links.ts",
     "sandbox:build": "tsx --conditions=react-server --env-file-if-exists=../../apps/api/.env.local scripts/build-sandbox-bases.ts",
     "sandbox:manifest": "tsx --conditions=react-server scripts/sandbox-base-manifest.ts",
     "sandbox:prune": "tsx --conditions=react-server scripts/prune-sandbox-bases.ts",

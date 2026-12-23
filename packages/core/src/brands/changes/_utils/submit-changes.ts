@@ -2,6 +2,8 @@ import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { type z } from "zod";
+import { type CompanyCaller, DASHBOARD_CLIENT } from "../../../companies/company-caller";
+import { type CompanyAuthor } from "../../../companies/get-company-editor";
 import {
   type BuiltProposal,
   type PreparedProposal,
@@ -14,7 +16,6 @@ import { type FixScope } from "../../../content-fixes/_utils/fix-scope";
 import { proposedChange } from "../../../content-fixes/_utils/prepare-content-fix";
 import { type Json, toJson } from "../../../content-fixes/_utils/resolved-change";
 import { type StoredChange } from "../../../content-fixes/contract";
-import { type BrandActor, DASHBOARD_CLIENT } from "../../_utils/brand-actor";
 import { readIdeas } from "../../courses/_utils/lesson-ideas";
 import { readBeside } from "../../courses/_utils/screen-beside";
 import { toAnswerKey } from "../../courses/saved-answer";
@@ -45,12 +46,12 @@ type Stored = { batchId: string; status: "stored" };
 export function companyScope({
   organizationId,
   seesTeam,
-}: BrandActor): Extract<FixScope, { kind: "company" }> {
+}: CompanyAuthor): Extract<FixScope, { kind: "company" }> {
   return { kind: "company", organizationId, seesTeam };
 }
 
 /** The scope of whoever makes a change; approving someone else's takes `companyScope`. */
-export function authorScope(actor: BrandActor): FixScope {
+export function authorScope(actor: CompanyAuthor): FixScope {
   return { ...companyScope(actor), byHand: actor.clientId === DASHBOARD_CLIENT };
 }
 
@@ -60,7 +61,7 @@ function describeIssues(error: z.ZodError): string {
     .join("; ");
 }
 
-export function readChanges(actor: BrandActor, input: unknown): SubmitRefusal | Submission {
+export function readChanges(actor: CompanyAuthor, input: unknown): SubmitRefusal | Submission {
   const byHand = actor.clientId === DASHBOARD_CLIENT;
   const parsed = (byHand ? ownChangesSchema : brandChangesSchema).safeParse(input);
 
@@ -82,7 +83,7 @@ export function readChanges(actor: BrandActor, input: unknown): SubmitRefusal | 
 
 /** The same request sent again finds the undo it made, which leaves nothing to build a second from. */
 export async function readUndo(
-  actor: BrandActor,
+  actor: CompanyAuthor,
   input: unknown,
 ): Promise<Stored | SubmitRefusal | Submission> {
   const parsed = brandUndoSchema.safeParse(input);
@@ -104,7 +105,7 @@ export async function readUndo(
 
 async function findSameRequest(
   db: TransactionClient,
-  { actor, requestKey }: { actor: BrandActor; requestKey?: string },
+  { actor, requestKey }: { actor: CompanyCaller; requestKey?: string },
 ): Promise<string | null> {
   if (!requestKey) {
     return null;
@@ -120,7 +121,7 @@ async function findSameRequest(
 
 async function hasTooManyWaiting(
   tx: TransactionClient,
-  { organizationId }: BrandActor,
+  { organizationId }: CompanyCaller,
 ): Promise<boolean> {
   const waiting = await tx.contentFix.findMany({
     distinct: ["batchId"],
@@ -139,7 +140,7 @@ export function needsAdmin(changes: readonly { model: string }[]): boolean {
   return changes.some((change) => ADMIN_MODELS.has(change.model));
 }
 
-export async function prepareChanges(actor: BrandActor, { proposals }: Submission) {
+export async function prepareChanges(actor: CompanyAuthor, { proposals }: Submission) {
   const batch = await prepareBatch(proposals, authorScope(actor));
 
   return "problems" in batch
@@ -248,7 +249,7 @@ export function findChangedSince(
  * `check` reads what they would replace, and anything it returns is answered instead of storing.
  */
 export async function submitChanges<Refused = never>(
-  actor: BrandActor,
+  actor: CompanyAuthor,
   submission: Submission,
   check?: (fixes: readonly PreparedProposal[]) => Refused | null,
 ): Promise<Refused | Stored | SubmitRefusal> {

@@ -1,12 +1,14 @@
 import { z } from "zod";
-import { vercel } from "./api.mts";
+import { getServedDeployment, vercel } from "./api.mts";
 import { PROJECTS, requiredEnv } from "./config.mts";
 
-const servedDeploymentSchema = z.object({
-  createdAt: z.number(),
-  id: z.string(),
-  meta: z.object({ githubCommitSha: z.string() }),
-});
+const servedDeploymentSchema = z
+  .object({
+    createdAt: z.number(),
+    id: z.string(),
+    meta: z.object({ githubCommitSha: z.string() }),
+  })
+  .nullable();
 
 /**
  * A migration must leave only the release still running to keep compatible. Apps go live one by
@@ -15,29 +17,15 @@ const servedDeploymentSchema = z.object({
  * changes, while the apps run different releases.
  */
 export async function prepareProductionMigration(): Promise<void> {
-  const projects = await Promise.all(
-    PROJECTS.filter(({ database }) => database).map(async (project) => {
-      if (project.app !== "sites") {
-        return project;
-      }
-      // Until the first release there is no production deployment and no open tab to protect.
-      const { targets } = z
-        .object({ targets: z.object({ production: z.object({ id: z.string() }).nullish() }) })
-        .parse(await vercel({ path: `/v9/projects/${project.id}` }));
-
-      return targets.production ? project : null;
-    }),
+  const apps = await Promise.all(
+    PROJECTS.filter(({ database }) => database).map(async (project) => ({
+      deployment: servedDeploymentSchema.parse(await getServedDeployment(project.productionDomain)),
+      project,
+    })),
   );
 
-  const served = await Promise.all(
-    projects
-      .filter((project) => project !== null)
-      .map(async (project) => ({
-        deployment: servedDeploymentSchema.parse(
-          await vercel({ path: `/v13/deployments/${project.productionDomain}` }),
-        ),
-        project,
-      })),
+  const served = apps.flatMap(({ deployment, project }) =>
+    deployment ? [{ deployment, project }] : [],
   );
 
   const behind = served.filter(

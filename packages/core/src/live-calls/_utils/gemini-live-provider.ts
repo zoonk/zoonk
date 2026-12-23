@@ -9,13 +9,14 @@ import {
   createGeminiLiveSession,
   isGeminiLiveAvailable,
 } from "@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-session";
-import { recordGeminiLiveUsage } from "@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-usage";
+import { describeGeminiLiveUsage } from "@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-usage";
 import { getGeminiLiveCostMicros } from "../live-call-limits";
 import { type LiveCallProvider } from "./live-call-provider";
 
 export const geminiLive: LiveCallProvider = {
   close: closeGeminiLiveSession,
   delegates: false,
+  describeUsage: describeGeminiLiveUsage,
   getCostMicros: getGeminiLiveCostMicros,
   isAvailable: isGeminiLiveAvailable,
   isOn: null,
@@ -33,6 +34,4 @@ export const geminiLive: LiveCallProvider = {
     return (await start.goLive(sessionId, new Date())) ? { sdp: answer, sessionId } : null;
   },
   protocol: "gemini-live",
-  recordUsage: ({ analytics, costMicros, purpose, runId }) =>
-    recordGeminiLiveUsage({ analytics, costMicros, purpose, runId }),
 };

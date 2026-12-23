@@ -4,12 +4,8 @@ import { prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { MAIN_URL } from "@zoonk/utils/url";
 import { type z } from "zod";
-import {
-  type BrandActor,
-  type BrandRefusal,
-  DASHBOARD_CLIENT,
-  getBrandActor,
-} from "../_utils/brand-actor";
+import { DASHBOARD_CLIENT } from "../../companies/company-caller";
+import { type BrandActor, type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
 import { bindBrandAction, brandActionSchema, requestIdentifier } from "./_utils/stored-request";
 import { BRAND_ACTIONS } from "./brand-actions";
 import { type BrandActionRefusal } from "./define-brand-action";
