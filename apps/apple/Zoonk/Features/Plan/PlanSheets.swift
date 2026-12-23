@@ -8,14 +8,9 @@ enum PlanSheet: Identifiable, Hashable {
   /// `lessons` says what its row says: about how many lessons it holds.
   case farTopic(skillId: String, title: String, lessons: Int)
   case certificate(code: String)
-  case suggestion(PlanSlotItem)
-  /// A locked unit call's gate.
+  case choice(GoalPlan.ExamChoice)
 
   var id: Self { self }
-
-  var isSuggestion: Bool {
-    if case .suggestion = self { true } else { false }
-  }
 }
 
 extension View {
@@ -38,8 +33,6 @@ private struct PlanSheets: ViewModifier {
   let context: PlanContext
 
   private enum Then {
-    case adjust(AdjustPlanSheet.Section)
-    case showClaim(PlanClaim)
     case open(AppRoute)
     case subscribe
   }
@@ -70,9 +63,9 @@ private struct PlanSheets: ViewModifier {
               line: planNotReadyLine(lessons: lessons))
           case .certificate(let code):
             CertificateSheet(code: code)
-          case .suggestion(let item):
+          case .choice(let choice):
             SuggestionSheet {
-              PlanSuggestionSection(context: handingOff, answer: $slotAnswer, sheetItem: item)
+              PlanSuggestionSection(context: context, answer: $slotAnswer, sheetChoice: choice)
             }
           }
         }
@@ -90,25 +83,8 @@ private struct PlanSheets: ViewModifier {
       }
   }
 
-  /// The plan's editor and a certificate's moment are presented by the screen too, so the
-  /// suggestion closes before either opens.
-  private var handingOff: PlanContext {
-    var context = context
-    context.adjust = { section in
-      then = .adjust(section)
-      sheet = nil
-    }
-    context.showClaim = { claim in
-      then = .showClaim(claim)
-      sheet = nil
-    }
-    return context
-  }
-
   private func doThen() {
     switch then {
-    case .adjust(let section): context.adjust(section)
-    case .showClaim(let claim): context.showClaim(claim)
     case .open(let route): router.open(route)
     case .subscribe: router.present(.subscription)
     case nil: break

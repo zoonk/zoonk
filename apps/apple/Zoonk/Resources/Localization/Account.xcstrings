@@ -258,9 +258,6 @@
     "You’re still logged in. Check your connection and try again." : {
       "comment" : "Explains that a temporary account load failure did not remove the session"
     },
-    "you@example.com" : {
-      "comment" : "An example email address in an empty email field. Localize \"you\" and keep example.com."
-    },
     "Your account was deleted." : {
 
     },

@@ -27,7 +27,7 @@ struct PlanMoreSection: View {
         if listsPlaces, goal.kind == .exam {
           PageLink(route: .mockChooser) {
             ListRow(Text(AppTab.mockExam.title)) {
-              Image(systemName: AppTab.mockExam.systemImage)
+              RowSymbol(AppTab.mockExam.systemImage)
             }
           }
         }
