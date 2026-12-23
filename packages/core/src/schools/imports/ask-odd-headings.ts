@@ -21,7 +21,7 @@ function toWords(text: string): string[] {
 }
 
 /** "Ana Lima" is "Aaa Aaaa" and "6A" is "0A": what it looks like, and nothing of whose it is. */
-export function toShape(value: string): string {
+function toShape(value: string): string {
   return value
     .slice(0, LONGEST_SAMPLE)
     .replaceAll(/\p{Lu}/gu, "A")

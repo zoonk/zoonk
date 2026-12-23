@@ -10,7 +10,7 @@ const BETWEEN_EMAILS = /[\s<>,;:()"/|]+/u;
 const APART = /\s*(?:[/;,|\n]|\bou\b|\bor\b|\bo\b|\be\b|\by\b|\band\b|\bund\b|\bet\b)\s*/iu;
 const FEWEST_DIGITS = 6;
 
-export function toPhoneCountry(place: string): CountryCode | undefined {
+function toPhoneCountry(place: string): CountryCode | undefined {
   const country = place.slice(0, 2);
   return isSupportedCountry(country) ? country : undefined;
 }

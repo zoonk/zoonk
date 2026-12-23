@@ -61,7 +61,7 @@ model School {
   color            String?           @db.VarChar(7)
   /// ISO 3166, a country or a region.
   place            String            @db.VarChar(6)
-  /// As its people write it: "Albertville, AL".
+  /// As its people write it: "Alder, OR".
   town             String?
   officialSchoolId String?           @map("official_school_id") @db.Uuid
   officialSchool   OfficialSchool?   @relation(fields: [officialSchoolId], references: [id], onDelete: SetNull)

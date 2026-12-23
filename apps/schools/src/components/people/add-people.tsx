@@ -106,7 +106,7 @@ function AddStudent({
         </NativeSelect>
       </Field>
       <Field>
-        <FieldLabel htmlFor={`${id}-day`}>{t("First day")}</FieldLabel>
+        <FieldLabel htmlFor={`${id}-day`}>{t("Starts")}</FieldLabel>
         <Input
           id={`${id}-day`}
           onChange={(event) => setStartsOn(event.target.value)}

@@ -5,7 +5,7 @@ export type ListContact = { address: string; channel: "call" | "email" | "text" 
 type Named = { calledName: string | null; familyName: string | null; givenName: string };
 
 /** Someone the list names, before anything is saved. `rows` are the lines that said so. */
-export type ListPerson = Named & {
+type ListPerson = Named & {
   birthDate: string | null;
   contacts: ListContact[];
   id: string;

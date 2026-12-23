@@ -11,7 +11,7 @@ import { recordSecondStep } from "../access/second-step";
 import { workInSchool } from "../access/work-in-school";
 import { findPlace } from "../places/find-place";
 import { openSchool } from "../schools/open-school";
-import { BRAZIL, UNITED_STATES } from "./_test-utils/ugly-files";
+import { BRAZIL, ENGLAND, MEXICO, TURKEY, UNITED_STATES } from "./_test-utils/ugly-files";
 import { forgetDueLists } from "./forget-list";
 import {
   answerImport,
@@ -470,6 +470,47 @@ describe("a school nobody confirmed", () => {
     await changeSchool(undoImport, { importId: second, schoolId });
 
     expect(listStudents(await readSchool(schoolId))).toStrictEqual(listStudents(practice));
+  });
+});
+
+describe("each country's own list", () => {
+  it.each([
+    { file: UNITED_STATES, place: "US" },
+    { file: MEXICO, place: "MX" },
+    { file: ENGLAND, place: "GB" },
+    { file: TURKEY, place: "TR" },
+  ])("goes in, is undone and goes in again in $place", async ({ file, place }) => {
+    const { schoolId } = await open(place);
+    const before = await readSchool(schoolId);
+
+    async function save() {
+      const importId = await bring(schoolId, file);
+      const { doubts, grades } = await look(schoolId, importId);
+
+      const classes = Object.fromEntries(
+        doubts.classes.map(({ key }) => [key, grades.slice(0, 1).map((grade) => grade.key)]),
+      );
+
+      await changeSchool(answerImport, { answers: { classes }, importId, schoolId });
+
+      await expect(changeSchool(saveImport, { importId, schoolId })).resolves.toMatchObject({
+        status: "ready",
+      });
+
+      return { importId, students: listStudents(await readSchool(schoolId)) };
+    }
+
+    const first = await save();
+
+    expect(first.students.length).toBeGreaterThan(1);
+
+    await changeSchool(undoImport, { importId: first.importId, schoolId });
+
+    await expect(readSchool(schoolId)).resolves.toStrictEqual(before);
+
+    const second = await save();
+
+    expect(second.students).toStrictEqual(first.students);
   });
 });
 

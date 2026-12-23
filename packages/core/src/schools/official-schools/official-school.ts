@@ -12,7 +12,7 @@ export type OfficialSchoolLine = {
   searchName: string;
   /** Keys of the place's stages or grades it teaches. Empty when the list doesn't say. */
   stages: string[];
-  /** As its people write it: "Albertville, AL". */
+  /** As its people write it: "Alder, OR". */
   town: string | null;
 };
 

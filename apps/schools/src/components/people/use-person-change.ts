@@ -20,7 +20,7 @@ function useReasons(): Partial<Record<string, string>> {
     practiceSpace: t("Only first names until your school is confirmed."),
     sameClass: t("They’re in that class already."),
     sameNumber: t("Someone here already has that number."),
-    tooEarly: t("That’s before their first day in this class."),
+    tooEarly: t("That’s before they joined this class."),
     tooLate: t("Someone has written about them in the new class, so it can’t be undone."),
     unreadable: t("We can’t read that phone or email."),
   };

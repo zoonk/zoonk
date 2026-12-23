@@ -141,7 +141,7 @@ export function DatesForm({ busy, onChange, onClose, open, start }: FormProps) {
       title={t("Your school year")}
     >
       <Field>
-        <FieldLabel htmlFor={`${id}-starts`}>{t("First day")}</FieldLabel>
+        <FieldLabel htmlFor={`${id}-starts`}>{t("Starts")}</FieldLabel>
         <Input
           id={`${id}-starts`}
           max={ends}
@@ -152,7 +152,7 @@ export function DatesForm({ busy, onChange, onClose, open, start }: FormProps) {
         />
       </Field>
       <Field>
-        <FieldLabel htmlFor={`${id}-ends`}>{t("Last day")}</FieldLabel>
+        <FieldLabel htmlFor={`${id}-ends`}>{t("Ends")}</FieldLabel>
         <Input
           id={`${id}-ends`}
           min={starts}
