@@ -1,5 +1,5 @@
 import { deleteUserDependenciesBeforeAuthDelete } from "@zoonk/auth/account-deletion";
-import { SEEDED_MOCK_RUN_ID } from "@zoonk/core/seed/persona-run-id";
+import { findUnheldMockItems } from "@zoonk/core/seed/unheld-mock-items";
 import { prisma } from "@zoonk/db";
 import { getDatabaseUrl, isLocalDevelopmentDatabase } from "@zoonk/db/local-database";
 import { listSeedEmails } from "@zoonk/db/prisma/seed/emails";
@@ -67,23 +67,9 @@ export async function countSharedLibrary() {
   return { courses, lessons, skills };
 }
 
-/**
- * A question or written prompt a kept learner's sitting still holds stays, or that sitting couldn't
- * load it: a question by its use, a prompt by the admission that showed it.
- */
-async function findCopyMockItems() {
-  const admissions = await prisma.writingAdmission.findMany({ select: { itemIds: true } });
-
-  return {
-    id: { notIn: admissions.flatMap(({ itemIds }) => itemIds) },
-    mockUses: { none: {} },
-    runId: SEEDED_MOCK_RUN_ID,
-  };
-}
-
 /** On the local database, every one of these rows is a test's. */
 export async function countTestLeftovers() {
-  const mockItems = await findCopyMockItems();
+  const mockItems = await findUnheldMockItems();
 
   const [guestSpendDays, accountDeletions, mockQuestions] = await Promise.all([
     prisma.guestSpendDay.count(),
@@ -95,7 +81,7 @@ export async function countTestLeftovers() {
 }
 
 export async function clearTestLeftovers() {
-  const mockItems = await findCopyMockItems();
+  const mockItems = await findUnheldMockItems();
 
   const [guestSpendDays, accountDeletions, mockQuestions] = await Promise.all([
     prisma.guestSpendDay.deleteMany(),

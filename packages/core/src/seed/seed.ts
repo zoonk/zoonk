@@ -13,6 +13,7 @@ import { createSeededUnwrittenLesson } from "./create-seeded-unwritten-lesson";
 import { openSeededMockStop } from "./open-seeded-mock-stop";
 import { pathSeededGoal, saveSeededPath } from "./plan-seeded-goal";
 import { type ScenarioState, findSeededCallResult, writeScenarioState } from "./scenario-states";
+import { findUnheldMockItems } from "./unheld-mock-items";
 import { writeForeignExamPlan } from "./write-foreign-exam-plan";
 
 /** Seed tooling only: the persona scripts read them. @internal */
@@ -105,6 +106,11 @@ async function pathSeededLearner({
 /** Seed tooling only; safe to run on an existing database. @internal */
 export async function seedPath() {
   const { learners, now } = await writeSeed(prisma);
+
+  // The last seed's mocks are gone, so their questions go too. Ones not retired by then are a copy's.
+  await prisma.item.deleteMany({
+    where: { ...(await findUnheldMockItems()), retiredAt: { lt: now } },
+  });
 
   await Object.values(learners).reduce<Promise<void>>(
     (previous, { goalId, past, today, userId }) =>
