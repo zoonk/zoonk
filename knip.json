@@ -50,9 +50,14 @@
       "ignoreDependencies": ["@tailwindcss/turbopack"],
       "project": ["src/**/*.{ts,tsx}!", "e2e/**/*.ts", "!**/_test-utils/**!"]
     },
-    "apps/blog": { "project": ["src/**/*.{ts,tsx,mdx}!"] },
+    "apps/blog": { "entry": ["src/lib/markdown-site.ts!"], "project": ["src/**/*.{ts,tsx,mdx}!"] },
     "apps/brands": {
-      "entry": [".eloqnt/config.ts", "e2e/fake-api.mts", "src/plugin/write-plugin.mts!"],
+      "entry": [
+        ".eloqnt/config.ts",
+        "e2e/fake-api.mts",
+        "src/lib/markdown-site.ts!",
+        "src/plugin/write-plugin.mts!"
+      ],
       "project": ["src/**/*.{ts,tsx,mts,mdx}!", "e2e/**/*.{ts,mts}"]
     },
     "apps/cli": { "entry": ["scripts/build.mts!", "src/company/main.ts!"] },
@@ -63,7 +68,8 @@
         ".eloqnt/config.ts",
         "e2e/prepare-data.ts",
         "src/app/*/privacy/*.mdx",
-        "src/app/*/terms/*.mdx"
+        "src/app/*/terms/*.mdx",
+        "src/lib/public/markdown-site.ts!"
       ],
       "project": ["src/**/*.{ts,tsx,mdx}!", "e2e/**/*.ts", "!**/_test-utils/**!"]
     },
@@ -118,6 +124,10 @@
     "packages/learner-web": {
       "entry": [".eloqnt/config.ts"],
       "project": ["src/**/*.{ts,tsx}!", "!**/_test-utils/**!"]
+    },
+    "packages/page-markdown": {
+      "entry": ["src/after-build.mts!", "src/next-config.ts!"],
+      "includeEntryExports": false
     },
     "packages/player": {
       "entry": [".eloqnt/config.ts"],

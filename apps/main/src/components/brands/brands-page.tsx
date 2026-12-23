@@ -133,7 +133,8 @@ export async function BrandsPage() {
             <BrandSearchBox />
           </BrandsHero>
           <Field tone="paper">
-            <div className="st-wrap st-room">
+            {/* Its Markdown is written at release, and a company can leave before the next one. */}
+            <div className="st-wrap st-room" data-markdown="skip">
               <BrandList
                 brands={brands}
                 example={goals.first}

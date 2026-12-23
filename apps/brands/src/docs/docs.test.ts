@@ -34,7 +34,7 @@ describe("the guide to connecting an AI tool", () => {
     expect(readPublic(`docs/${slug}.md`)).toContain(way);
   });
 
-  it("links only to pages it has, and lists each for an AI", () => {
+  it("links only to pages it has", () => {
     const known = new Set<string>([
       ...DOC_SLUGS.map((slug) => getDocPath(slug)),
       "/",
@@ -47,10 +47,7 @@ describe("the guide to connecting an AI tool", () => {
       ),
     );
 
-    const index = readPublic("llms.txt");
-
     expect(links.filter((href) => !known.has(href))).toStrictEqual([]);
-    expect(DOC_SLUGS.filter((slug) => !index.includes(`/docs/${slug}.md)`))).toStrictEqual([]);
   });
 
   it("leads to every page from the list beside the text", () => {

@@ -17,3 +17,4 @@ This guidance applies to React and Next.js UI across apps and shared packages, i
 - Create or refactor reusable React UI as [compound components](../skills/zoonk-compound-components/SKILL.md), and keep domain compositions free to assemble those primitives.
 - Define repeated accessibility IDs once as `*_ID` constants, shared across files when necessary.
 - Preserve Next.js typed routes with literal hrefs or `as const`; never cast values to `Route`. Custom link wrappers should use a generic `Route<Href> | URL` prop.
+- A new page about the product joins a group in its app's `markdown-site.ts`, and the build does the rest: from the HTML it just wrote, it makes the page's Markdown for AI agents and its line in `llms.txt`, and it fails on a public page no group has ([page-markdown](../../packages/page-markdown/src/write-markdown.ts)). Example screens stay out when they're in a `Scene`; `data-markdown="skip"` leaves out anything else that only makes sense drawn.

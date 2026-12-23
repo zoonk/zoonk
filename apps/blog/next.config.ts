@@ -1,8 +1,10 @@
 import createMDX from "@next/mdx";
+import { getMarkdownHeaders, getMarkdownRewrites } from "@zoonk/page-markdown/next-config";
 import { writeKitSources } from "@zoonk/ui/sheet-sources";
 import { tailwindRules } from "@zoonk/ui/turbopack";
 import { localNextBuildExperimental } from "@zoonk/utils/local-next-build";
 import { type NextConfig } from "next";
+import { MARKDOWN_SITE } from "./src/lib/markdown-site";
 
 writeKitSources({ app: import.meta.dirname, everything: process.env.NODE_ENV === "development" });
 
@@ -15,12 +17,18 @@ const nextConfig: NextConfig = {
     turbopackRustReactCompiler: true,
     ...localNextBuildExperimental(),
   },
+  headers: async () => getMarkdownHeaders(MARKDOWN_SITE),
   pageExtensions: ["js", "jsx", "mdx", "ts", "tsx"],
   reactCompiler: true,
   // Pages shared before the image became a static file name it here, and link previews keep that URL.
   redirects: async () => [
     { destination: "/opengraph-image.png", permanent: true, source: "/opengraph-image" },
   ],
+  rewrites: async () => ({
+    afterFiles: [],
+    beforeFiles: getMarkdownRewrites(MARKDOWN_SITE),
+    fallback: [],
+  }),
   turbopack: { rules: tailwindRules },
 };
 

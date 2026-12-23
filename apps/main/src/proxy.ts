@@ -1,5 +1,6 @@
 import { hasSessionCookie } from "@zoonk/auth/cookies";
 import { routing } from "@zoonk/learner-web/i18n/routing";
+import { MARKDOWN_TYPE } from "@zoonk/page-markdown/site";
 import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { SITE_URL } from "@zoonk/utils/url";
@@ -42,6 +43,12 @@ const PRICING_VARIANT_PATH = new RegExp(
   `^/(?:(?:${SUPPORTED_LOCALES.join("|")})/)?pricing/[^/]+/?$`,
   "u",
 );
+
+/** A page's Markdown gets its `Link` in `next.config.ts`, which this response's would replace. */
+function namesItsOwnLinks({ headers, nextUrl: { pathname } }: NextRequest): boolean {
+  const asksForMarkdown = headers.get("accept")?.includes(MARKDOWN_TYPE) ?? false;
+  return asksForMarkdown || CATALOG_PATH.test(pathname) || PRICING_VARIANT_PATH.test(pathname);
+}
 
 /** Moves an answered request to another page at the same address, keeping next-intl's headers. */
 function rewriteTo({
@@ -104,10 +111,7 @@ export default async function proxy(request: NextRequest) {
     return NextResponse.redirect(resolvedUrl);
   }
 
-  if (
-    CATALOG_PATH.test(request.nextUrl.pathname) ||
-    PRICING_VARIANT_PATH.test(request.nextUrl.pathname)
-  ) {
+  if (namesItsOwnLinks(request)) {
     response.headers.delete("link");
   } else if (explicit && !pathname.startsWith(`${DEFAULT_PREFIX}/map/`)) {
     // Courses, published maps and pricing variants name their own canonical in the page.

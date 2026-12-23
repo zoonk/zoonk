@@ -3,9 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "next build",
+    "build": "next build && tsx ../../packages/page-markdown/src/after-build.mts src/lib/markdown-site.ts",
     "build:clear": "node ../../scripts/dev/build-output.mts .next",
-    "build:e2e": "node ../../scripts/run-test-env.mts e2e --quiet-on-success next build",
+    "build:e2e": "node ../../scripts/run-test-env.mts e2e --quiet-on-success next build && node ../../scripts/run-test-env.mts e2e tsx ../../packages/page-markdown/src/after-build.mts src/lib/markdown-site.ts",
     "build:e2e:clear": "node ../../scripts/dev/build-output.mts .next-e2e",
     "dev": "node ../../scripts/dev/run-service.mts brands",
     "dev:app": "next dev",
@@ -24,6 +24,7 @@
     "@sentry/nextjs": "catalog:",
     "@vercel/analytics": "catalog:",
     "@zoonk/brand-prices": "workspace:*",
+    "@zoonk/page-markdown": "workspace:*",
     "@zoonk/ui": "workspace:*",
     "@zoonk/utils": "workspace:*",
     "botid": "1.5.16",
@@ -50,6 +51,7 @@
     "@zoonk/i18n": "workspace:*",
     "@zoonk/testing": "workspace:*",
     "@zoonk/tsconfig": "workspace:*",
+    "tsx": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }

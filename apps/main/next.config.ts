@@ -1,11 +1,13 @@
 import createMDX from "@next/mdx";
 import { withSentryConfig } from "@sentry/nextjs/config";
 import { createLearnerNextConfig } from "@zoonk/learner-web/next-config";
+import { getMarkdownHeaders, getMarkdownRewrites } from "@zoonk/page-markdown/next-config";
 import { mainCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { type NextConfig } from "next";
 import { writeSiteSheetSources } from "./site-sheet";
 import exampleMapPictures from "./src/lib/public/examples/mind-maps/pictures.json" with { type: "json" };
+import { MARKDOWN_SITE } from "./src/lib/public/markdown-site";
 
 writeSiteSheetSources({ everything: process.env.NODE_ENV === "development" });
 
@@ -111,6 +113,7 @@ const nextConfig: NextConfig = {
     ...(await learner.nextConfig.headers()),
     ...unsubscribePageHeaders,
     ...stillHeaders,
+    ...getMarkdownHeaders(MARKDOWN_SITE),
   ],
   images: { ...learner.nextConfig.images, localPatterns: localImagePatterns },
   // fontconfig finds the shaping fonts through fonts.conf, which no import reaches.
@@ -127,6 +130,10 @@ const nextConfig: NextConfig = {
     ...oldShareCardRedirects,
     ...copyRouteRedirects,
   ],
+  rewrites: async () => {
+    const { beforeFiles, ...rewrites } = await learner.nextConfig.rewrites();
+    return { ...rewrites, beforeFiles: [...beforeFiles, ...getMarkdownRewrites(MARKDOWN_SITE)] };
+  },
 };
 
 const withMDX = createMDX();

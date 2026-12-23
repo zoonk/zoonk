@@ -1,19 +1,17 @@
 import createMDX from "@next/mdx";
 import { withSentryConfig } from "@sentry/nextjs/config";
+import { getMarkdownHeaders, getMarkdownRewrites } from "@zoonk/page-markdown/next-config";
 import { writeKitSources } from "@zoonk/ui/sheet-sources";
 import { tailwindRules } from "@zoonk/ui/turbopack";
 import { localNextBuildExperimental } from "@zoonk/utils/local-next-build";
 import { type NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 import { FAKE_API_URL } from "./e2e/fake-api-url";
+import { MARKDOWN_SITE } from "./src/lib/markdown-site";
 
 writeKitSources({ app: import.meta.dirname, everything: process.env.NODE_ENV === "development" });
 
 const isE2E = process.env.E2E_TESTING === "true";
-
-const ASKS_FOR_MARKDOWN = [
-  { key: "accept", type: "header" as const, value: "(.*)text/markdown(.*)" },
-];
 
 const nextConfig: NextConfig = {
   distDir: isE2E ? ".next-e2e" : ".next",
@@ -31,6 +29,7 @@ const nextConfig: NextConfig = {
   },
   // A still's file name carries its content's hash, so a browser keeps it for good.
   headers: async () => [
+    ...getMarkdownHeaders(MARKDOWN_SITE),
     {
       headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       source: "/marketing/stills/:path*",
@@ -38,17 +37,9 @@ const nextConfig: NextConfig = {
   ],
   pageExtensions: ["js", "jsx", "mdx", "ts", "tsx"],
   reactCompiler: true,
-  // An AI that asks for Markdown gets the page's own file. The proxy named the language first.
   rewrites: async () => ({
     afterFiles: [],
-    beforeFiles: [
-      { destination: "/docs/index.md", has: ASKS_FOR_MARKDOWN, source: "/:lang/docs" },
-      {
-        destination: "/docs/:page.md",
-        has: ASKS_FOR_MARKDOWN,
-        source: "/:lang/docs/:page([a-z-]+)",
-      },
-    ],
+    beforeFiles: getMarkdownRewrites(MARKDOWN_SITE),
     fallback: [],
   }),
   turbopack: { rules: { ...tailwindRules } },
