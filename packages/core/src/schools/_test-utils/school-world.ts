@@ -141,6 +141,28 @@ async function addAccounts<Key extends string>(
   return Object.fromEntries(users) as Record<Key, Account>;
 }
 
+/** Every school of the world has its class and child, whose teacher gave the same lesson. */
+async function givePlaces(keys: Record<"home" | "practice" | "sibling" | "stranger", string>) {
+  const course = await writeSchoolCourse();
+
+  const giveIn = async (place: ReturnType<typeof toPlace>): Promise<WorldPlace> => ({
+    ...place,
+    given: await giveSchoolLesson(place, course),
+  });
+
+  const placeOf = (key: string) => giveIn(toPlace({ className: "6A", key, student: AVA }));
+
+  const [home, homeElsewhere, practice, sibling, stranger] = await Promise.all([
+    placeOf(keys.home),
+    giveIn(toPlace({ className: "7B", key: keys.home, student: NOAH })),
+    placeOf(keys.practice),
+    placeOf(keys.sibling),
+    placeOf(keys.stranger),
+  ]);
+
+  return { course, home, homeElsewhere, practice, sibling, stranger };
+}
+
 /**
  * Two schools of one town, a stranger's school and a practice space, with one person of every kind at the
  * first. `teacherAndParent` teaches 6A's math there and is a parent at the stranger's.
@@ -242,22 +264,7 @@ export async function makeSchoolWorld({ life }: Pick<SeededSchool, "life"> = {})
     }),
   ]);
 
-  const course = await writeSchoolCourse();
-
-  const giveIn = async (place: ReturnType<typeof toPlace>): Promise<WorldPlace> => ({
-    ...place,
-    given: await giveSchoolLesson(place, course),
-  });
-
-  const placeOf = (key: string) => giveIn(toPlace({ className: "6A", key, student: AVA }));
-
-  const [home, homeElsewhere, practice, sibling, stranger] = await Promise.all([
-    placeOf(keys.home),
-    giveIn(toPlace({ className: "7B", key: keys.home, student: NOAH })),
-    placeOf(keys.practice),
-    placeOf(keys.sibling),
-    placeOf(keys.stranger),
-  ]);
+  const { course, home, homeElsewhere, practice, sibling, stranger } = await givePlaces(keys);
 
   const motherId = seededPersonId(keys.home, FAMILIES.mother.name);
 
