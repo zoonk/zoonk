@@ -91,8 +91,8 @@ export async function loadReviewNames({
       where: { ...where, ownerId: null },
     }),
     prisma.lessonSkill.findMany({
-      select: { lesson: { select: { title: true } }, skillId: true },
       orderBy: { lessonId: "asc" },
+      select: { lesson: { select: { title: true } }, skillId: true },
       where: {
         lesson: { organizationId, ownerId: null, ...contentSeenBy(viewer) },
         skillId: { in: ids },
