@@ -1,5 +1,6 @@
 import "server-only";
 import { type ServiceTier } from "@zoonk/ai/provider-options";
+import { type PartVerdict } from "@zoonk/ai/tasks/_utils/lesson-curriculum";
 import { type WriteLessonDraftParams } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 import { type WrittenLesson } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import {
@@ -15,6 +16,7 @@ import {
 } from "./lesson-code-checks";
 import { checkLessonPrograms } from "./lesson-program-checks";
 import { toReviewProblems } from "./lesson-review-problems";
+import { readLessonAsStudent } from "./student-reading";
 
 export type LessonWritingContext = Pick<
   WriteLessonDraftParams,
@@ -33,6 +35,7 @@ export type LessonWritingContext = Pick<
   | "readersKnow"
   | "sources"
   | "spec"
+  | "stage"
   | "shortAnswers"
   | "team"
   | "thematicMaps"
@@ -66,11 +69,15 @@ type LessonGateResult = {
   minor: LessonGateProblem[];
   reviewerRunId: string | null;
   screens: ConvertedScreen[];
+  /** On a school's lesson, what the reviewer answered for each part of the curriculum it owes. */
+  verdicts?: PartVerdict[];
 };
 
 async function reviewLesson({
   analytics,
   context,
+  earlier,
+  firstDraft,
   lesson,
   screens,
   serviceTier,
@@ -78,26 +85,43 @@ async function reviewLesson({
 }: {
   analytics?: AiAnalytics;
   context: LessonWritingContext;
+  /**
+   * A student of its age reads the first draft, and what they stumble on is fixed. The fixed one is
+   * read by the reviewer alone, who knows the student too: each new student stumbles somewhere else.
+   */
+  firstDraft: boolean;
+  earlier?: readonly LessonGateProblem[];
   lesson: WrittenLesson;
   screens: readonly ConvertedScreen[];
   serviceTier?: ServiceTier;
   writerModel: string;
 }) {
-  const { data, provenance } = await checkLessonQuality({
-    ...context,
-    analytics,
-    lesson: toReviewedLesson({ lesson, screens }),
-    serviceTier,
-    writerModel,
-  });
+  const { language, stage } = context;
 
-  return { problems: toReviewProblems(data.issues), runId: provenance.runId };
+  const [{ data, provenance }, stumbles] = await Promise.all([
+    checkLessonQuality({
+      ...context,
+      analytics,
+      earlier: earlier?.map(({ problem, screen }) => ({ problem, screen })),
+      lesson: toReviewedLesson({ lesson, screens }),
+      serviceTier,
+      writerModel,
+    }),
+    stage && firstDraft ? readLessonAsStudent({ analytics, language, lesson, stage }) : [],
+  ]);
+
+  return {
+    problems: [...toReviewProblems(data.issues), ...stumbles],
+    runId: provenance.runId,
+    verdicts: "verdicts" in data ? data.verdicts : undefined,
+  };
 }
 
 export async function runLessonQualityGate({
   fallbackScreens,
   analytics,
   context,
+  earlier,
   lesson,
   review,
   serviceTier,
@@ -106,6 +130,8 @@ export async function runLessonQualityGate({
   fallbackScreens?: readonly number[];
   analytics?: AiAnalytics;
   context: LessonWritingContext;
+  /** What the last review found, for a lesson fixed for it whose next review only confirms. */
+  earlier?: readonly LessonGateProblem[];
   lesson: WrittenLesson;
   review: boolean | "practice";
   serviceTier?: ServiceTier;
@@ -123,6 +149,7 @@ export async function runLessonQualityGate({
     shortAnswers: context.shortAnswers,
     sources: context.sources,
     spec: context.spec,
+    stage: context.stage,
   });
 
   const programProblems = await checkLessonPrograms(checked.screens);
@@ -138,8 +165,12 @@ export async function runLessonQualityGate({
     },
   }));
 
+  // A class can't have a lesson change under it, so one for schools is reviewed before it's shown.
   const needsReview =
     review === true ||
+    (review === "practice" &&
+      Boolean(context.stage) &&
+      codeProblems.every((entry) => entry.isMinor)) ||
     (review === "practice" &&
       (context.spec.screens.some(
         (screen, index, screens) =>
@@ -158,6 +189,8 @@ export async function runLessonQualityGate({
     ? await reviewLesson({
         analytics,
         context,
+        earlier,
+        firstDraft,
         lesson,
         screens: checked.screens,
         serviceTier,
@@ -173,5 +206,6 @@ export async function runLessonQualityGate({
     minor: codeProblems.filter((entry) => entry.isMinor).map((entry) => entry.problem),
     reviewerRunId: reviewer?.runId ?? null,
     screens: checked.screens,
+    verdicts: reviewer?.verdicts,
   };
 }

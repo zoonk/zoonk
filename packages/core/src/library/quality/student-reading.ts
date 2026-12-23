@@ -1,0 +1,93 @@
+import "server-only";
+import {
+  type WrittenLesson,
+  type WrittenScreen,
+} from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
+import { readAsStudent } from "@zoonk/ai/tasks/schools/read-as-student";
+import { type ContentStage } from "@zoonk/db";
+import { parseJsonOrNull } from "@zoonk/utils/json";
+import { z } from "zod";
+import { getScreenTexts } from "./_utils/screen-texts";
+
+const practiceSchema = z.object({
+  fields: z.unknown(),
+  practice: z.object({ bridge: z.object({ text: z.string(), title: z.string() }) }),
+  prompt: z.string(),
+});
+
+/** Its setup, its instruction and what the tool shows. Hints come one by one, only when asked for. */
+function describeActivity({ content }: Extract<WrittenScreen, { kind: "activity" }>): string {
+  const parsed = practiceSchema.safeParse(parseJsonOrNull(content));
+
+  if (!parsed.success) {
+    return content;
+  }
+
+  const { fields, practice, prompt } = parsed.data;
+
+  return [
+    `First I see: ${practice.bridge.title}\n${practice.bridge.text}`,
+    `Then an exercise I work by hand opens. It says: ${prompt}`,
+    `(The app draws the exercise from this, and I see its texts but never where each one goes: ${JSON.stringify(fields)})`,
+  ].join("\n");
+}
+
+/** A screen as someone who only sees words gets it, without telling which answer is right. */
+function describeScreen(screen: WrittenScreen): string {
+  if (screen.kind === "activity") {
+    return describeActivity(screen);
+  }
+
+  if (screen.kind === "hookText") {
+    return `(The opening. It leaves a question open, with nothing to answer yet.)\n${screen.text}`;
+  }
+
+  if (screen.kind !== "check" && screen.kind !== "hookGuess") {
+    return getScreenTexts(screen)
+      .map(({ text }) => text)
+      .join("\n");
+  }
+
+  const options = screen.options.map((option) =>
+    "reason" in option
+      ? `- ${option.text}\n  (if I pick it, it answers: ${option.reason})`
+      : `- ${option.text}`,
+  );
+
+  return [
+    "context" in screen ? screen.context : null,
+    screen.question,
+    ...options,
+    "reveal" in screen ? `(then it says: ${screen.reveal})` : null,
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+/** Where a student of the lesson's age would stop, misread or feel put down. */
+export async function readLessonAsStudent({
+  analytics,
+  language,
+  lesson,
+  stage,
+}: {
+  analytics?: Parameters<typeof readAsStudent>[0]["analytics"];
+  language: string;
+  lesson: WrittenLesson;
+  stage: ContentStage;
+}): Promise<{ problem: string; screen: number; source: "review" }[]> {
+  const { data } = await readAsStudent({
+    analytics,
+    language,
+    pieces: lesson.screens.map((screen) => describeScreen(screen)),
+    stage,
+  });
+
+  return data.problems
+    .filter(({ stops, where }) => stops && where >= 1 && where <= lesson.screens.length)
+    .map(({ fix, problem, quote, where }) => ({
+      problem: `A student of this age, reading "${quote}": ${problem} Fix: ${fix}`,
+      screen: where - 1,
+      source: "review",
+    }));
+}

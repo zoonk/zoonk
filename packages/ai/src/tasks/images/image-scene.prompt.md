@@ -25,7 +25,7 @@ The picture must teach. A learner who looks at it for two seconds should see the
 
 Write `focalObject`, `supportingObjects`, `relation`, `motion` and every `target` in English, whatever `LANGUAGE` is. Only label texts use `LANGUAGE`.
 
-People are adults unless REQUEST, ALT or SCREEN_TEXT says they're children. A label must be easy to read on a phone: never several labels written small on papers, screens or signs inside the scene; label the object itself, or leave the words to SCREEN_TEXT.
+{{^stage}}People are adults unless REQUEST, ALT or SCREEN_TEXT says they're children.{{/stage}}{{#stage}}{{STAGE_PEOPLE}}{{/stage}} A label must be easy to read on a phone: never several labels written small on papers, screens or signs inside the scene; label the object itself, or leave the words to SCREEN_TEXT.
 
 # A picture of something written
 
@@ -34,7 +34,7 @@ When the picture is a thing people read (a poster, a sign, a web page, a cover, 
 {{^text}}
 The picture carries no text, legend or markers at all: when the screen points at parts, the app numbers them itself. Write every field in English.
 
-People are adults unless REQUEST, ALT or SCREEN_TEXT says they're children.
+{{^stage}}People are adults unless REQUEST, ALT or SCREEN_TEXT says they're children.{{/stage}}{{#stage}}{{STAGE_PEOPLE}}{{/stage}}
 {{/text}}
 
 {{#text}}

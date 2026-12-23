@@ -1,5 +1,6 @@
 import "server-only";
 import { type CallWait, chooseServiceTier } from "@zoonk/ai/provider-options";
+import { type LessonCurriculum } from "@zoonk/ai/tasks/_utils/lesson-curriculum";
 import { generateLessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
 import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { type ContentAnalytics, toContentAnalytics } from "../generation/content-analytics";
@@ -13,6 +14,8 @@ export type LessonSpecOutcome = "missing" | "ready" | "waiting";
 
 export type SpecInput = {
   analytics?: ContentAnalytics;
+  /** What a school's official curriculum expects of the lesson, from the unit that names it. */
+  curriculum?: LessonCurriculum;
   lessonId: string;
   wait?: CallWait;
   workflowRunId: string;
@@ -37,6 +40,7 @@ export type PlanResult =
 
 export async function planLesson({
   analytics,
+  curriculum,
   lessonId,
   wait = "soon",
   workflowRunId,
@@ -52,6 +56,7 @@ export async function planLesson({
   const { data, provenance } = await generateLessonSpec({
     ...inputs.prompt,
     analytics: context,
+    curriculum,
     ...getLessonSpecModels(inputs.scope),
     serviceTier: chooseServiceTier({ wait }),
   });
@@ -68,7 +73,9 @@ export async function planLesson({
     analytics: context,
     homeChapterId: inputs.homeChapterId,
     lessonId,
-    pictures: listPlannedPictures({ specs: data.lessons }),
+    // The judge drops a picture of what the words already say, which is what a child looks at first.
+    pictures:
+      inputs.prompt.stage === "children" ? [] : listPlannedPictures({ specs: data.lessons }),
     provenance,
     scope: inputs.scope,
     specs: data.lessons.map(({ practiceLosses: _losses, ...spec }) => spec),

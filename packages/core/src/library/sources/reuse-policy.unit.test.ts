@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getKnownReusePolicy } from "./reuse-policy";
+import { getKnownReusePolicy, isRefusedPublisher } from "./reuse-policy";
 
 describe(getKnownReusePolicy, () => {
   it("matches a board's subdomain and its name with accents", () => {
@@ -24,5 +24,13 @@ describe(getKnownReusePolicy, () => {
   it("doesn't match a board's short name inside another word", () => {
     expect(getKnownReusePolicy({ publisher: "Instituto AFCCX" })).toBeNull();
     expect(getKnownReusePolicy({ url: "https://notfgv.br.example.com" })).toBeNull();
+  });
+});
+
+describe(isRefusedPublisher, () => {
+  it("refuses a textbook publisher by its site or its name, and never a public body", () => {
+    expect(isRefusedPublisher({ url: "https://conteudo.ftd.com.br/matematica" })).toBe(true);
+    expect(isRefusedPublisher({ publisher: "Editora Moderna Ltda." })).toBe(true);
+    expect(isRefusedPublisher({ url: "https://www.gov.br/mec/guia.pdf" })).toBe(false);
   });
 });

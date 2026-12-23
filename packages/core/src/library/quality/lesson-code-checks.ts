@@ -9,14 +9,15 @@ import {
   type WrittenScreen,
   getWrittenKinds,
 } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
-import { type CourseLevel } from "@zoonk/db";
+import { type ContentStage, type CourseLevel } from "@zoonk/db";
 import { removeCodeFences } from "@zoonk/utils/code-fence";
 import { getContentFormattingLocale } from "@zoonk/utils/content-place";
 import { removeMarkdownTables } from "@zoonk/utils/markdown-table";
 import { findOptionPositionReferences } from "../_utils/answer-options";
 import { type ConvertedScreen, toStepContent } from "../steps/written-screens";
 import { findArithmeticErrors } from "./_utils/arithmetic";
-import { listDrawnSources } from "./_utils/drawn-visuals";
+import { getCopiedProblems } from "./_utils/copied-problems";
+import { withDrawnSources } from "./_utils/drawn-sources";
 import { getLessonMapProblems } from "./_utils/lesson-map-checks";
 import { findLessonPhrases } from "./_utils/lesson-phrases";
 import { findLongSentences } from "./_utils/reading-level";
@@ -37,6 +38,7 @@ type LessonCheckCode =
   | "activityTemplate"
   | "answerKey"
   | "arithmetic"
+  | "copied"
   | "duplicateOptions"
   | "filler"
   | "invalidContent"
@@ -67,6 +69,7 @@ type ScreenCheckInput = {
   screen: DrawnScreen;
   specScreen: LessonScreen;
   shortAnswers: boolean;
+  stage?: ContentStage | null;
 };
 
 type Problem = { code: LessonCheckCode; problem: string } | false;
@@ -109,7 +112,8 @@ function getTextProblems({
   language,
   numberLocale,
   screen,
-}: Pick<ScreenCheckInput, "language" | "level" | "numberLocale"> & {
+  stage,
+}: Pick<ScreenCheckInput, "language" | "level" | "numberLocale" | "stage"> & {
   screen: WrittenScreen;
 }): Problem[] {
   const texts = getScreenTexts(screen);
@@ -138,12 +142,13 @@ function getTextProblems({
         code: "filler" as const,
         problem: `Uses filler ("${phrase}"); cut it and say the idea directly.`,
       })),
-      ...(prose ? findLongSentences({ language, text: removeMarkdownTables(words) }) : []).map(
-        (sentence) => ({
-          code: "longSentence" as const,
-          problem: `This sentence is too long to read at a glance; split it into two short ones: "${sentence}"`,
-        }),
-      ),
+      ...(prose
+        ? findLongSentences({ language, stage, text: removeMarkdownTables(words) })
+        : []
+      ).map((sentence) => ({
+        code: "longSentence" as const,
+        problem: `This sentence is too long to read at a glance; split it into two short ones: "${sentence}"`,
+      })),
       ...findArithmeticErrors({ answers, locale: numberLocale, role, text: words }).map(
         (error) => ({
           code: "arithmetic" as const,
@@ -251,6 +256,7 @@ export function checkWrittenLesson({
   material,
   sources,
   spec,
+  stage,
   shortAnswers = false,
 }: {
   fallbackScreens?: readonly number[];
@@ -263,10 +269,11 @@ export function checkWrittenLesson({
   material?: string;
   sources?: string;
   spec: LessonSpec;
+  stage?: ContentStage | null;
   shortAnswers?: boolean;
 }): { problems: LessonCheckProblem[]; screens: ConvertedScreen[] } {
   const numberLocale = getContentFormattingLocale({ country, language });
-  const lessonInput = { fallbackScreens, language, level, numberLocale, shortAnswers };
+  const lessonInput = { fallbackScreens, language, level, numberLocale, shortAnswers, stage };
   const { drawings, lesson: drawn } = drawLessonScreens({ lesson, tables: data });
 
   const checked = drawn.screens.flatMap((screen, index) => {
@@ -310,20 +317,9 @@ export function checkWrittenLesson({
         spec,
       }),
       ...getRepeatedQuestionProblems(drawn.screens),
+      ...(stage && sources ? getCopiedProblems({ screens: drawn.screens, sources }) : []),
       ...getLessonMapProblems({ language, locale: numberLocale, map: drawn.summary }),
     ],
     screens,
   };
-}
-
-function withDrawnSources({
-  converted,
-  tables,
-}: {
-  converted: ConvertedScreen;
-  tables: Parameters<typeof listDrawnSources>[0];
-}): ConvertedScreen {
-  return converted.ok && tables.length > 0
-    ? { ...converted, sources: listDrawnSources(tables) }
-    : converted;
 }

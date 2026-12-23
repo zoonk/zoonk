@@ -5,6 +5,7 @@ import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
 import { selectPromptVariants } from "../_utils/prompt-variants";
+import { type ContentStage, fillStageRules } from "../_utils/stage";
 import { type ImageScene, imageSceneAnswerSchema, normalizeImageScene } from "./image-scene-schema";
 import promptTemplate from "./image-scene.prompt.md";
 
@@ -20,6 +21,8 @@ const fallbackModels = ["google/gemini-3.8-flash", "openai/gpt-6-luna"] as const
 
 export type ImageSceneInput = {
   language: string;
+  /** The age of the people a lesson for that age draws. */
+  stage?: ContentStage | null;
   /** False for language courses. */
   textAllowed: boolean;
   request: string;
@@ -62,9 +65,12 @@ export async function generateImageScene({
   useFallback = true,
   ...input
 }: ImageSceneParams) {
-  const systemPrompt = selectPromptVariants({
-    template: promptTemplate,
-    variants: { text: input.textAllowed },
+  const systemPrompt = fillStageRules({
+    stage: input.stage,
+    template: selectPromptVariants({
+      template: promptTemplate,
+      variants: { stage: Boolean(input.stage), text: input.textAllowed },
+    }),
   });
 
   const userPrompt = buildUserPrompt(input);

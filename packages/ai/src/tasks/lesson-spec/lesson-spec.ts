@@ -9,6 +9,7 @@ import { formatCast } from "../_utils/cast";
 import { type ChapterLesson, formatChapterLessons } from "../_utils/chapter-lessons";
 import { draftAgainWhenFlawed } from "../_utils/draft-again";
 import { formatLocalContext } from "../_utils/language-context";
+import { type LessonCurriculum, formatLessonCurriculum } from "../_utils/lesson-curriculum";
 import { formatDataTables } from "../_utils/lesson-data";
 import { formatLessonDocuments } from "../_utils/lesson-documents";
 import { type LessonExam, formatLessonExams } from "../_utils/lesson-exams";
@@ -18,10 +19,12 @@ import { type PromptProduct, formatProduct } from "../_utils/product";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { formatReadersKnow } from "../_utils/readers-know";
+import { type ContentStage, fillStageRules } from "../_utils/stage";
 import { getVerbForm } from "../_utils/verb-form";
 import { type CourseLevel } from "../curriculum/_utils/course-levels";
 import { type ConfirmedDataTable } from "../data-tables/confirmed-data-table";
 import activityRules from "./activities.prompt.md";
+import { findDroppedSkills, findUntaughtParts } from "./lesson-coverage";
 import {
   LESSON_SCREEN_KINDS,
   type LessonSpec,
@@ -103,6 +106,19 @@ const schema = z.object({ lessons: z.array(lessonSchema) });
 
 const deepeningSchema = z.object({ lessons: z.array(lessonSchema).length(1) });
 
+const screenNumbers = z.array(z.number().int());
+
+const partCoverageSchema = z.object({
+  part: z.number().int(),
+  practicedOn: screenNumbers,
+  taughtOn: screenNumbers,
+});
+
+/** Where each part of the official text is taught comes last, once there are screens to point at. */
+const curriculumLessonSchema = lessonSchema.extend({ coverage: z.array(partCoverageSchema) });
+
+const curriculumSchema = z.object({ lessons: z.array(curriculumLessonSchema).length(1) });
+
 const secondTakeSchema = z.object({
   lessons: z.array(z.object({ opensOn: z.number().int(), ...lessonSchema.shape })),
 });
@@ -111,6 +127,10 @@ type ActivityTemplateOption = { id: string; description: string; explore: boolea
 
 export type LessonSpecParams = {
   practitioner?: boolean;
+  /** The age the lesson is for; without one, teens and adults. */
+  stage?: ContentStage | null;
+  /** What a school's official curriculum expects of the lesson, which is then never split. */
+  curriculum?: LessonCurriculum;
   /** What the people who take the lesson already have and can do, when it isn't nothing. */
   readersKnow?: string;
   language: string;
@@ -167,7 +187,7 @@ function buildSystemPrompt(params: LessonSpecParams): string {
   return fillPromptLanguages({
     learnerLanguage: params.language,
     targetLanguage: params.targetLanguage ?? undefined,
-    template: selectSystemPrompt(params),
+    template: fillStageRules({ stage: params.stage, template: selectSystemPrompt(params) }),
   });
 }
 
@@ -176,18 +196,21 @@ function selectSystemPrompt(params: LessonSpecParams): string {
     template: params.secondTake ? `${systemPrompt}\n${secondTakePrompt}` : systemPrompt,
     variants: {
       ...getNoviceVariants(params),
+      curriculum: Boolean(params.curriculum),
       data: Boolean(params.data?.length),
       deepening: Boolean(params.deepening),
       exams: (params.exams?.length ?? 0) > 0,
       languageCourse: Boolean(params.targetLanguage),
       material: Boolean(params.material),
       noData: !params.data?.length,
+      pictured: params.stage === "children",
       practitioner: Boolean(params.practitioner),
       private: Boolean(params.isPrivate || params.material),
       product: Boolean(params.product),
       readersKnow: Boolean(params.readersKnow),
       shortAnswers: Boolean(params.shortAnswers),
       sources: Boolean(params.sources),
+      stage: Boolean(params.stage),
       team: Boolean(params.team),
     },
   });
@@ -216,12 +239,12 @@ function buildUserPrompt(params: LessonSpecParams): string {
   return `
     LANGUAGE: ${getPromptLanguageName({ language: params.language, region: params.country })}
     VERB_FORM: ${getVerbForm(params.language)}
-${formatLocalContext({ ...place, shared: !params.isPrivate && !params.material })}
+${formatLocalContext({ ...place, shared: !params.isPrivate && !params.material, stage: params.stage })}
     ${formatCast({ ...place, seed: `${params.courseTitle}:${params.lessonTitle}` })}
     LEVEL: ${params.level}
 ${formatReadersKnow(params.readersKnow)}    COURSE_TITLE: ${params.courseTitle}${params.product ? `\n    ${formatProduct(params.product)}` : ""}
     ${params.team ? `TEAM: ${params.team}\n    ` : ""}CHAPTER_TITLE: ${params.chapterTitle}
-${formatLessonLens(params.lens)}    LESSON_TITLE: ${params.lessonTitle}
+${formatLessonLens(params.lens)}${formatLessonCurriculum(params.curriculum)}    LESSON_TITLE: ${params.lessonTitle}
     LESSON_DESCRIPTION: ${params.lessonDescription}
     LESSON_CAN_DO: ${params.lessonCanDo ?? "none"}
     ${formatLessonExams(params.exams)}
@@ -229,6 +252,18 @@ ${formatLessonLens(params.lens)}    LESSON_TITLE: ${params.lessonTitle}
     CHAPTER_LESSONS: ${formatChapterLessons(params.chapterLessons)}
     ACTIVITY_TEMPLATES: ${formatList(templates)}
 ${formatLessonDocuments({ data: formatDataTables(params.data ?? []), material: params.material, sources: params.sources })}${params.secondTake ? formatSecondTake(params.secondTake) : ""}${params.deepening ? `\n${formatUntrustedInput({ ALREADY_TAUGHT: JSON.stringify(params.deepening.anchor), OBJECTIVE: params.deepening.objective })}` : ""}  `;
+}
+
+function getOutputSchema(params: LessonSpecParams) {
+  if (params.curriculum) {
+    return curriculumSchema;
+  }
+
+  if (params.deepening) {
+    return deepeningSchema;
+  }
+
+  return params.secondTake ? secondTakeSchema : schema;
 }
 
 async function planLesson(params: LessonSpecParams) {
@@ -250,8 +285,7 @@ async function planLesson(params: LessonSpecParams) {
     params.activityTemplates.flatMap((template) => (template.explore ? [template.id] : [])),
   );
 
-  const regularSchema = params.secondTake ? secondTakeSchema : schema;
-  const outputSchema = params.deepening ? deepeningSchema : regularSchema;
+  const outputSchema = getOutputSchema(params);
 
   const { provenance, result } = await runTaskGeneration({
     analytics,
@@ -270,7 +304,7 @@ async function planLesson(params: LessonSpecParams) {
   });
 
   const specs = result.output.lessons.map((raw) =>
-    normalizeLessonSpec({ exploreIds, raw, templateIds }),
+    normalizeLessonSpec({ curriculum: params.curriculum, exploreIds, raw, templateIds }),
   );
 
   // A quick lesson or a second take is a single short lesson, so a plan split in two keeps the first.
@@ -299,18 +333,31 @@ export async function generateLessonSpec(params: LessonSpecParams) {
       : null;
   }
 
+  const findLost = (spec: LessonSpec) => [
+    ...findUntaughtParts(spec),
+    ...findDroppedSkills({ asked: params.skills ?? [], spec }),
+  ];
+
   const result = await draftAgainWhenFlawed({
     countProblems: ({ data }) =>
       titleProblem(data)
         ? Infinity
         : data.lessons.flatMap((spec) => [
             ...getLessonSpecIssues(spec),
+            ...findLost(spec),
             ...(secondTake
               ? getSecondTakeIssues({ language: params.language, secondTake, spec })
               : []),
           ]).length,
     draft: () => planLesson(params),
   });
+
+  // A part of the official text no screen answers is taught nowhere, so the plan is refused.
+  const lost = result.data.lessons.flatMap((spec) => findLost(spec));
+
+  if (lost.length > 0) {
+    throw new Error(`The lesson plan leaves out part of the curriculum: ${lost.join("; ")}`);
+  }
 
   const problem = titleProblem(result.data);
 

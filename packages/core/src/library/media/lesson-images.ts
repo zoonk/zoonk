@@ -38,6 +38,7 @@ function findStepForImage(stepId: string) {
           language: true,
           organizationId: true,
           ownerId: true,
+          stage: true,
           targetLanguage: true,
           title: true,
           visibility: true,
@@ -57,6 +58,7 @@ function getLessonPictureScope(lesson: StepForImage["lesson"]) {
     category: chapter?.homeCourse?.categories[0]?.category ?? null,
     context: [chapter?.homeCourse?.title, chapter?.title, lesson.title].filter(Boolean).join(" › "),
     language: lesson.language,
+    stage: lesson.stage,
     ...toPrivateTo(lesson),
   };
 }
