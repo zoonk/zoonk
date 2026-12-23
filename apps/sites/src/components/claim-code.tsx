@@ -15,11 +15,13 @@ export function CodeForm({
   busy,
   error,
   onCode,
+  owner,
 }: {
   back: React.ReactNode;
   busy: boolean;
   error: React.ReactNode;
   onCode: (code: string) => void;
+  owner: React.ReactNode;
 }) {
   const t = useExtracted();
   const [code, setCode] = useState("");
@@ -41,6 +43,7 @@ export function CodeForm({
         readOnly={busy}
         value={code}
       />
+      {owner}
       <EnterButton
         busy={busy}
         className="w-full"

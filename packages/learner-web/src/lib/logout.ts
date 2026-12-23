@@ -11,3 +11,16 @@ export async function logout() {
     await authLogout();
   });
 }
+
+/** Logs out and stays on the page, which says what's next. False when the account is still logged in. */
+export async function leaveAccount(): Promise<boolean> {
+  const auth = import("@zoonk/auth/client");
+  let ended = false;
+
+  await endLearnerSession(async () => {
+    const { endSession } = await auth;
+    ended = await endSession();
+  });
+
+  return ended;
+}

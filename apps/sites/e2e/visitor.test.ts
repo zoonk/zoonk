@@ -205,6 +205,56 @@ test("someone with no account gets one code for their work address, and comes ba
     .toStrictEqual([{ userId }]);
 });
 
+test("someone logged in with another address sees who the page goes to, and can use the proved one instead", async ({
+  page,
+  visitSite,
+}) => {
+  const company = await visitedCompany({ name: "Slate Lamps", site: { claimedAt: null } });
+  const { host, organizationId } = company;
+  const domain = `${company.slug}.com`;
+  const email = `claire@${domain}`;
+
+  const [{ cookies, userId }] = await Promise.all([
+    createAccount(),
+    prisma.organization.update({ data: { domain }, where: { id: organizationId } }),
+    prisma.member.deleteMany({ where: { organizationId } }),
+  ]);
+
+  const session = await prisma.session.findFirstOrThrow({
+    include: { user: true },
+    where: { userId },
+  });
+
+  await prisma.verification.create({
+    data: {
+      expiresAt: new Date(Date.now() + MS_PER_MINUTE),
+      identifier: `brand-claim-proven:${session.id}:${organizationId}`,
+      value: email,
+    },
+  });
+
+  await visitSite({ cookie: cookies, host });
+  await page.goto(`${company.url}/open/${company.previewKey}`);
+  await page.goto(`${company.url}/claim`);
+
+  await expect(page.getByText(email)).toBeVisible();
+  await expect(page.getByText("The page’s owner")).toBeVisible();
+  await expect(page.getByText(session.user.email)).toBeVisible();
+
+  const asked = page.waitForRequest((request) => request.url().includes("/auth/en/claim?"));
+  await page.getByRole("button", { name: "Use another account" }).click();
+  const login = await asked;
+  const id = new URL(login.url()).searchParams.get("code") ?? "";
+
+  // A new code to the proved address, and the other account is logged out with nothing taken.
+  await expect(prisma.verification.findUnique({ where: { id } })).resolves.toMatchObject({
+    identifier: `brand-claim-visitor:${organizationId}:${email}`,
+  });
+
+  await expect(prisma.session.count({ where: { userId } })).resolves.toBe(0);
+  await expect(prisma.member.count({ where: { organizationId } })).resolves.toBe(0);
+});
+
 test("a page being made keeps asking whether it's ready", async ({ page }) => {
   const company = await visitedCompany({
     name: "Fern Lamps",

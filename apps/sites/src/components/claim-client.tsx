@@ -7,6 +7,7 @@ import { ChangeSaveError } from "@zoonk/learn/_components/save-error";
 import { StepScreen } from "@zoonk/learn/company/step-screen";
 import { CompanyHomeLink } from "@zoonk/learner-web/company/company-home-link";
 import { useSignUpHref } from "@zoonk/learner-web/components/learn/use-sign-up-href";
+import { leaveAccount } from "@zoonk/learner-web/lib/logout";
 import { Button } from "@zoonk/ui/components/button";
 import { useLeavePage } from "@zoonk/ui/hooks/use-leave-page";
 import { safeAsync } from "@zoonk/utils/error";
@@ -14,6 +15,7 @@ import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { CodeForm, breakAnywhere } from "./claim-code";
 import { ClaimForm } from "./claim-form";
+import { type Account, PageOwner } from "./claim-owner";
 import { type Proof, ProofLines } from "./claim-proof";
 import { type Refusal, useMethodNames, useRefusalText } from "./claim-words";
 
@@ -40,13 +42,13 @@ function getFirstMethod({
 
 /** The claim as it goes: what's being proved, what stopped it, and the two requests it makes. */
 function useClaim({
-  hasAccount,
+  account,
   initial,
   initialMethod,
   provenEmail,
   website,
 }: {
-  hasAccount: boolean;
+  account: Account | null;
   initial: { name: string; slug: string };
   initialMethod: ClaimMethod;
   provenEmail: string | null;
@@ -57,12 +59,13 @@ function useClaim({
   const [method, setMethod] = useState(initialMethod);
   const [step, setStep] = useState<Step>({ kind: "form" });
   const [proven, setProven] = useState(provenEmail);
+  const [owner, setOwner] = useState(account);
   const [refusal, setRefusal] = useState<Refusal | null>(null);
   const [asking, startTransition] = useTransition();
   const { leave, leaving } = useLeavePage();
   const login = useSignUpHref({ pathname: "/claim", query: { method, name, slug } });
 
-  const email = `${name.trim()}@${website}`;
+  const email = proven ?? `${name.trim().toLowerCase()}@${website}`;
   const claim = { email: method === "email" ? email : undefined, method, slug };
 
   const showForm = () => {
@@ -83,32 +86,52 @@ function useClaim({
     setRefusal(reason);
   };
 
-  const begin = () => {
+  const ask = async (hasAccount: boolean) => {
     if (!hasAccount && method !== "email") {
       leave(login);
       return;
     }
 
+    const { data } = await safeAsync(() => beginClaimAction(claim));
+
+    if (data?.status === "signIn") {
+      // The code we just mailed logs them in too, on the screen that takes it.
+      leave(`${login}&code=${data.id}`);
+    } else if (data?.status === "sent") {
+      setStep({ id: data.id, kind: "code" });
+    } else if (data?.status === "proof") {
+      setStep({ kind: "proof", proof: data });
+    } else if (data?.status === "yours") {
+      leave(data.url);
+    } else if (data?.status === "refused" || (data?.status === "mailLimited" && !hasAccount)) {
+      // Their account logged out meanwhile, or strangers used up the codes for people without one.
+      leave(login);
+    } else {
+      stop(data?.status ?? "failed");
+    }
+  };
+
+  const begin = () => {
+    setRefusal(null);
+    startTransition(() => ask(owner !== null));
+  };
+
+  /** Logs this account out and starts over: the address they work at gets a code that logs it in. */
+  const useAnotherAccount = () => {
     setRefusal(null);
 
     startTransition(async () => {
-      const { data } = await safeAsync(() => beginClaimAction(claim));
+      const { data: left } = await safeAsync(leaveAccount);
 
-      if (data?.status === "signIn") {
-        // The code we just mailed logs them in too, on the screen that takes it.
-        leave(`${login}&code=${data.id}`);
-      } else if (data?.status === "sent") {
-        setStep({ id: data.id, kind: "code" });
-      } else if (data?.status === "proof") {
-        setStep({ kind: "proof", proof: data });
-      } else if (data?.status === "yours") {
-        leave(data.url);
-      } else if (data?.status === "refused") {
-        // Nothing was proved yet, so what's refused is the account: it logged out meanwhile.
-        leave(login);
-      } else {
-        stop(data?.status ?? "failed");
+      if (!left) {
+        setRefusal("failed");
+        return;
       }
+
+      setOwner(null);
+      setProven(null);
+      setStep({ kind: "form" });
+      await ask(false);
     });
   };
 
@@ -153,6 +176,8 @@ function useClaim({
     finish,
     method,
     name,
+    /** Who the page goes to, when that isn't who the address already says. */
+    owner: owner && (method !== "email" || owner.email !== email) ? owner : null,
     proven,
     refusal,
     setMethod: (next: ClaimMethod) => {
@@ -164,6 +189,7 @@ function useClaim({
     showForm,
     slug,
     step,
+    useAnotherAccount,
   };
 }
 
@@ -173,18 +199,19 @@ function useClaim({
  * or first, and comes back to what they had filled in.
  */
 export function ClaimClient({
+  account,
   addresses,
   emailAllowed,
-  hasAccount,
   hasOwner,
   initial,
   provenEmail,
   website,
 }: {
+  /** Who's logged in, and so who the page goes to. */
+  account: Account | null;
   /** The names its page can have, which all come from its website. */
   addresses: string[];
   emailAllowed: boolean;
-  hasAccount: boolean;
   /** Whoever takes over a page someone already runs keeps its address. */
   hasOwner: boolean;
   /** What they had filled in before signing in, or the address we kept for them. */
@@ -198,7 +225,7 @@ export function ClaimClient({
   const methodNames = useMethodNames();
 
   const claim = useClaim({
-    hasAccount,
+    account,
     initial,
     initialMethod: getFirstMethod({ chosen: initial.method, emailAllowed }),
     provenEmail,
@@ -208,6 +235,10 @@ export function ClaimClient({
   const { busy, email, finish, method, refusal, step } = claim;
   const error = refusal && <ChangeSaveError>{refusalText(refusal)}</ChangeSaveError>;
   const mark = <CompanyHomeLink />;
+
+  const owner = claim.owner && (
+    <PageOwner account={claim.owner} busy={busy} onChange={claim.useAnotherAccount} />
+  );
 
   const back = (label: string) => (
     <Button className="mx-auto" onClick={claim.showForm} type="button" variant="ghost">
@@ -250,6 +281,7 @@ export function ClaimClient({
           busy={busy}
           error={error}
           onCode={(token) => finish({ id: step.id, token })}
+          owner={owner}
         />
       </StepScreen>
     );
@@ -278,6 +310,7 @@ export function ClaimClient({
         title={methodNames[method]}
       >
         <ProofLines method={method} proof={step.proof} />
+        {owner}
         <div className="flex">{back(t("Use another way"))}</div>
       </StepScreen>
     );
@@ -304,6 +337,7 @@ export function ClaimClient({
         onName={claim.setName}
         onSlug={claim.setSlug}
         onSubmit={claim.proven ? () => finish() : claim.begin}
+        owner={claim.proven && owner}
         proven={claim.proven}
         slug={claim.slug}
         website={website}

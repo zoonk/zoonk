@@ -181,6 +181,7 @@ export function ClaimForm({
   onName,
   onSlug,
   onSubmit,
+  owner,
   proven,
   slug,
   website,
@@ -197,6 +198,8 @@ export function ClaimForm({
   onName: (name: string) => void;
   onSlug: (slug: string) => void;
   onSubmit: () => void;
+  /** Who the page goes to, on the way's last step. */
+  owner: React.ReactNode;
   /** The address they signed in with, which already shows it's theirs. */
   proven: string | null;
   slug: string;
@@ -232,6 +235,8 @@ export function ClaimForm({
       )}
 
       {!proven && !byEmail && <WebMethods method={method} onChange={onMethod} />}
+
+      {owner}
 
       <div className="flex flex-col gap-3">
         <EnterButton busy={busy} className="w-full" enter="host" size="lg" type="submit">

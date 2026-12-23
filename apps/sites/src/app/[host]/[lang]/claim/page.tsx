@@ -46,12 +46,12 @@ async function Claim({ searchParams }: Pick<Props, "searchParams">) {
   }
 
   const { name, organizationId, slug, website } = site;
-  const hasAccount = session !== null && !session.user.isAnonymous;
+  const account = session && !session.user.isAnonymous ? session.user : null;
   const emailAllowed = site.state === "ready" && !site.claimed;
 
   const [names, provenEmail] = await Promise.all([
     site.claimed ? null : listPageNames({ domain: website, name, organizationId, slug }),
-    hasAccount && emailAllowed ? getProvenEmail(organizationId) : null,
+    account && emailAllowed ? getProvenEmail(organizationId) : null,
   ]);
 
   const addresses = names ?? [];
@@ -59,13 +59,13 @@ async function Claim({ searchParams }: Pick<Props, "searchParams">) {
 
   return (
     <ClaimClient
+      account={account && { email: account.email, name: account.name }}
       addresses={addresses}
       emailAllowed={emailAllowed}
-      hasAccount={hasAccount}
       hasOwner={site.claimed}
       initial={{
         method: readMethod(query.method),
-        name: readField(query.name) ?? "",
+        name: readField(query.name) ?? provenEmail?.split("@")[0] ?? "",
         slug: asked && addresses.includes(asked) ? asked : (addresses[0] ?? slug),
       }}
       provenEmail={provenEmail}
