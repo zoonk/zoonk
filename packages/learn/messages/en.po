@@ -1062,6 +1062,7 @@ msgstr "That didn’t save. Try again."
 #: src/onboarding/entry/pasted-text-sheet.tsx
 #: src/onboarding/understood/edit-material-popup.tsx
 #: src/plan/plan-editor.tsx
+#: src/shell/place-more-tab.tsx
 msgctxt "rbrahO"
 msgid "Close"
 msgstr "Close"
@@ -1313,11 +1314,13 @@ msgid "Leave"
 msgstr "Leave"
 
 #: src/_components/task-header.tsx
+#: src/shell/place-frame.tsx
 msgctxt "eOJ4QU"
 msgid "Collapse sidebar"
 msgstr "Collapse sidebar"
 
 #: src/_components/task-header.tsx
+#: src/shell/place-frame.tsx
 msgctxt "1JgBls"
 msgid "Expand sidebar"
 msgstr "Expand sidebar"
@@ -2493,6 +2496,7 @@ msgstr "Certificates"
 #: src/certificates/certificate-page.tsx
 #: src/onboarding/onboarding-bar.tsx
 #: src/shell/learn-bar.tsx
+#: src/shell/place-back.tsx
 msgctxt "KeiV4d"
 msgid "Back to {page}"
 msgstr "Back to {page}"
@@ -4926,10 +4930,12 @@ msgid ", in progress"
 msgstr ", in progress"
 
 #. [other-options] A menu or section of other options and links, like an app's “More” menu.
+#. [other-options] The tab for the pages a phone's tab bar has no room for.
 #: src/journey/plan-sections.tsx
 #: src/mind-maps/own-map-controls.tsx
 #: src/missions/onboarding-missions-sheet.tsx
 #: src/onboarding/start-over-menu.tsx
+#: src/shell/place-more-tab.tsx
 msgctxt "I5NMJ8"
 msgid "More"
 msgstr "More"
@@ -12663,6 +12669,26 @@ msgstr "Or subscribe to study more goals at once."
 msgctxt "goalSwitcher.gczcC5"
 msgid "Subscribe"
 msgstr "Subscribe"
+
+#: src/shell/place-account.tsx
+msgctxt "PlBReU"
+msgid "Log out"
+msgstr "Log out"
+
+#: src/shell/place-account.tsx
+msgctxt "fU-RHj"
+msgid "{name}, account"
+msgstr "{name}, account"
+
+#: src/shell/place-frame.tsx
+msgctxt "ZKtRoA"
+msgid "Skip to content"
+msgstr "Skip to content"
+
+#: src/shell/place-frame.tsx
+msgctxt "JZy6jo"
+msgid "Sidebar"
+msgstr "Sidebar"
 
 #: src/shell/use-goal-switch.ts
 msgctxt "goalSwitcher.o1VjoE"

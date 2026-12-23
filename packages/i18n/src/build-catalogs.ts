@@ -20,6 +20,8 @@ const catalogWorkspaces = {
   ],
   teams: [
     ".",
+    "../../packages/editor",
+    "../../packages/player",
     "../../packages/learn",
     "../../packages/learner-web",
     "../../packages/company-prices",
