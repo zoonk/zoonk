@@ -583,6 +583,7 @@
         "packages/core/src/teams/people/_utils/lock-company.ts",
         "packages/core/src/teams/people/away.ts",
         "packages/core/src/teams/people/stays.ts",
+        "packages/core/src/teams/seed/write-company.ts",
         "packages/core/src/teams/trainings/course-training.ts",
         "packages/core/src/teams/trainings/create-training.ts",
         "packages/core/src/teams/trainings/get-edition.ts",
