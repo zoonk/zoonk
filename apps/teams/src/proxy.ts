@@ -1,9 +1,11 @@
+import { hasSessionCookie } from "@zoonk/auth/cookies";
 import { routing } from "@zoonk/learner-web/i18n/routing";
 import { countryToCurrency } from "@zoonk/utils/currency";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { getRequestCountry } from "@zoonk/utils/locale-request";
 import createMiddleware from "next-intl/middleware";
 import { type NextRequest, NextResponse } from "next/server";
+import { MY_COMPANY_PATH } from "./lib/company-paths";
 import { OTHER_CURRENCIES, SITE_PATHS, getCurrencyPath } from "./lib/site-paths";
 
 /** Each public page names its own alternates, and only `rememberLocale` saves a language. */
@@ -18,6 +20,7 @@ const localizeExplicit = createMiddleware({
 });
 
 const DEFAULT_PREFIX = `/${routing.defaultLocale}`;
+const HOME_PATH = new RegExp(`^/(?:${SUPPORTED_LOCALES.join("|")})?$`, "u");
 
 const LOCALIZED_PATH = new RegExp(
   `^/(?<locale>${SUPPORTED_LOCALES.join("|")})(?<path>/[^/]+)?/?$`,
@@ -42,6 +45,19 @@ export default function proxy(request: NextRequest) {
   const explicit = pathname === DEFAULT_PREFIX || pathname.startsWith(`${DEFAULT_PREFIX}/`);
   const response = (explicit ? localizeExplicit : localize)(request);
 
+  // The cookie is only a hint; the page it leads to checks the session itself.
+  if (HOME_PATH.test(pathname) && hasSessionCookie(request.cookies)) {
+    const home = new URL(
+      response.headers.get("location") ??
+        response.headers.get("x-middleware-rewrite") ??
+        request.url,
+    );
+
+    const prefix = home.pathname.replace(/\/$/u, "");
+    home.pathname = `${!explicit && prefix === DEFAULT_PREFIX ? "" : prefix}${MY_COMPANY_PATH}`;
+    return NextResponse.redirect(home);
+  }
+
   if (response.headers.has("location")) {
     return response;
   }
@@ -59,4 +75,4 @@ export default function proxy(request: NextRequest) {
   return NextResponse.rewrite(url, { headers });
 }
 
-export const config = { matcher: ["/((?!api|_next|_vercel|.*\\..*).*)"] };
+export const config = { matcher: ["/((?!api|auth/callback|_next|_vercel|.*\\..*).*)"] };

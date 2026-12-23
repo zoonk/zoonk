@@ -1,0 +1,288 @@
+import { describe, expect, it } from "vitest";
+import {
+  type PlannedAssignment,
+  type PlannedPerson,
+  type PlannedWork,
+  planWorks,
+} from "./plan-works";
+
+const day = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
+const JOINED = day("2026-01-05");
+const GIVEN = day("2026-03-02");
+
+function given(
+  id: string,
+  {
+    givenOn = GIVEN,
+    groups = [],
+    people = [],
+    ...attrs
+  }: Partial<PlannedAssignment> & { groups?: string[]; people?: string[] } = {},
+): PlannedAssignment {
+  return {
+    createdAt: givenOn,
+    dueInDays: null,
+    dueOn: null,
+    everyMonths: null,
+    forEveryone: groups.length === 0 && people.length === 0,
+    givenOn,
+    groupIds: new Set(groups),
+    id,
+    kind: "training",
+    language: null,
+    newsVersion: null,
+    personIds: new Set(people),
+    situationId: null,
+    trainingId: "refunds",
+    whoeverJoins: true,
+    ...attrs,
+  };
+}
+
+function work(assignmentId: string, attrs: Partial<PlannedWork> = {}): PlannedWork {
+  return {
+    assignmentId,
+    createdAt: GIVEN,
+    doneOn: null,
+    dueOn: null,
+    id: `work-${assignmentId}`,
+    kind: "training",
+    language: null,
+    round: 1,
+    situationId: null,
+    startedOn: null,
+    trainingId: "refunds",
+    trainingVersion: null,
+    ...attrs,
+  };
+}
+
+function person(attrs: Partial<PlannedPerson> = {}): PlannedPerson {
+  return { back: null, groups: [], id: "nina", proofs: [], since: JOINED, works: [], ...attrs };
+}
+
+const NOTHING = { create: [], drop: [], move: [] };
+
+function plan(
+  assignments: PlannedAssignment[],
+  { today = GIVEN, ...attrs }: Partial<PlannedPerson> & { today?: Date } = {},
+) {
+  return planWorks({ assignments, person: person(attrs), today });
+}
+
+/** The day of what they'd get, and from which assignment. */
+function gets(...asked: Parameters<typeof plan>) {
+  return plan(...asked).create.map(({ assignmentId, dueOn, round }) => [
+    assignmentId,
+    dueOn?.toISOString().slice(0, 10) ?? null,
+    round,
+  ]);
+}
+
+const SUPPORT = { groups: [{ groupId: "support", joinedOn: JOINED }] };
+
+function took(trainingVersion: number): PlannedWork {
+  return work("everyone", { doneOn: GIVEN, startedOn: GIVEN, trainingVersion });
+}
+
+function practice(id: string, givenOn: Date): PlannedAssignment {
+  return given(id, { givenOn, kind: "situation", situationId: "sofa", trainingId: null });
+}
+
+function spanish(id: string): PlannedAssignment {
+  return given(id, { kind: "language", language: "es", trainingId: null });
+}
+
+describe("what somebody is given", () => {
+  it("is one course when everybody and their team both give it, by the sooner of the two days", () => {
+    const both = [
+      given("everyone", { dueOn: day("2026-04-30") }),
+      given("support", { dueOn: day("2026-04-10"), groups: ["support"] }),
+      given("undated"),
+    ];
+
+    expect(gets(both, SUPPORT)).toStrictEqual([["support", "2026-04-10", 1]]);
+  });
+
+  it("goes to the other one when the one behind it stops, and leaves the list when none is left", () => {
+    const everyone = given("everyone", { dueOn: day("2026-04-30") });
+    const works = [work("support", { dueOn: day("2026-04-10") })];
+
+    expect(plan([everyone], { ...SUPPORT, works })).toStrictEqual({
+      ...NOTHING,
+      move: [{ assignmentId: "everyone", dueOn: day("2026-04-30"), id: "work-support", round: 1 }],
+    });
+
+    expect(plan([], { works })).toStrictEqual({ ...NOTHING, drop: ["work-support"] });
+  });
+
+  it("stays when they started it, whatever stops", () => {
+    expect(plan([], { works: [work("support", { startedOn: GIVEN })] })).toStrictEqual(NOTHING);
+  });
+
+  it("comes closer when somebody gives it again with a sooner day, and never moves back by itself", () => {
+    const works = [work("everyone", { dueOn: day("2026-04-30") })];
+    const everyone = given("everyone", { dueOn: day("2026-04-30") });
+    const again = { dueOn: day("2026-03-20"), groups: ["support"] };
+
+    expect(
+      plan([everyone, given("urgent", { ...again, givenOn: day("2026-03-10") })], {
+        ...SUPPORT,
+        today: day("2026-03-10"),
+        works,
+      }).move,
+    ).toMatchObject([{ assignmentId: "urgent", dueOn: day("2026-03-20") }]);
+
+    // Its days were added back after a leave: what was there before doesn't take them away.
+    expect(plan([everyone, given("older", again)], { ...SUPPORT, works })).toStrictEqual(NOTHING);
+  });
+
+  it("asked twice changes nothing", () => {
+    const assignments = [given("everyone", { dueOn: day("2026-04-30") })];
+    const [made] = plan(assignments).create;
+
+    expect(plan(assignments, { works: [work("everyone", made)] })).toStrictEqual(NOTHING);
+  });
+});
+
+describe("whoever joins later", () => {
+  const LATER = day("2026-05-04");
+  const newcomer = { since: LATER, today: LATER };
+
+  it("has as many days as everybody had, or counts them from their own first day", () => {
+    expect(gets([given("dated", { dueOn: day("2026-03-12") })], newcomer)).toStrictEqual([
+      ["dated", "2026-05-14", 1],
+    ]);
+
+    expect(gets([given("week-one", { dueInDays: 7 })], newcomer)).toStrictEqual([
+      ["week-one", "2026-05-11", 1],
+    ]);
+  });
+
+  it("isn't given what was only for whoever was there", () => {
+    expect(gets([given("then", { whoeverJoins: false })], newcomer)).toStrictEqual([]);
+
+    expect(
+      gets([given("team", { groups: ["support"], whoeverJoins: false })], {
+        groups: [{ groupId: "support", joinedOn: LATER }],
+        today: LATER,
+      }),
+    ).toStrictEqual([]);
+  });
+
+  it("counts from joining a team, not from years at the company", () => {
+    expect(
+      gets([given("team", { dueInDays: 30, groups: ["support"] })], {
+        groups: [{ groupId: "support", joinedOn: LATER }],
+        today: LATER,
+      }),
+    ).toStrictEqual([["team", "2026-06-03", 1]]);
+  });
+
+  it("gets what was given while they were away from the day they came back", () => {
+    const back = { awayFrom: day("2026-02-20"), on: day("2026-03-20") };
+
+    expect(
+      gets([given("while-away", { dueOn: day("2026-03-12") })], { back, today: back.on }),
+    ).toStrictEqual([["while-away", "2026-03-30", 1]]);
+  });
+});
+
+describe("next year", () => {
+  const yearly = given("yearly", { dueOn: day("2026-04-10"), everyMonths: 12 });
+
+  const done = work("yearly", {
+    doneOn: day("2026-04-08"),
+    startedOn: day("2026-04-08"),
+    trainingVersion: 1,
+  });
+
+  it("is there 30 days before a year from their own finish, as another round", () => {
+    expect(gets([yearly], { today: day("2027-03-08"), works: [done] })).toStrictEqual([]);
+
+    expect(gets([yearly], { today: day("2027-03-09"), works: [done] })).toStrictEqual([
+      ["yearly", "2027-04-08", 2],
+    ]);
+  });
+
+  it("counts from last year's training somewhere else, by the day it's good until", () => {
+    const proofs = [
+      { doneOn: day("2025-06-01"), trainingId: "refunds", validUntil: day("2026-05-20") },
+    ];
+
+    expect(gets([yearly], { proofs })).toStrictEqual([]);
+
+    expect(gets([yearly], { proofs, today: day("2026-04-25") })).toStrictEqual([
+      ["yearly", "2026-05-20", 1],
+    ]);
+  });
+
+  it("gives time to whoever's day passed long ago", () => {
+    const proofs = [{ doneOn: day("2024-01-10"), trainingId: "refunds", validUntil: null }];
+
+    expect(gets([given("yearly", { everyMonths: 12 })], { proofs })).toStrictEqual([
+      ["yearly", "2026-04-01", 1],
+    ]);
+  });
+
+  it("never comes for a course given once and done, by any assignment", () => {
+    expect(
+      gets([given("once"), given("support", { groups: ["support"] })], {
+        ...SUPPORT,
+        today: day("2028-01-01"),
+        works: [{ ...done, assignmentId: "once" }],
+      }),
+    ).toStrictEqual([]);
+  });
+});
+
+describe("what changed in a course", () => {
+  const news = given("news", { kind: "news", newsVersion: 2 });
+
+  it("goes only to whoever took the version before", () => {
+    expect(gets([news], { works: [took(1)] })).toStrictEqual([["news", null, 1]]);
+    expect(gets([news], { works: [took(2)] })).toStrictEqual([]);
+    expect(gets([news], { works: [work("everyone", { startedOn: GIVEN })] })).toStrictEqual([]);
+    expect(gets([news])).toStrictEqual([]);
+  });
+
+  it("isn't told twice", () => {
+    const read = work("news", { doneOn: GIVEN, kind: "news", trainingVersion: 2 });
+
+    expect(gets([news], { works: [took(1), read] })).toStrictEqual([]);
+  });
+});
+
+describe("a practice and a language", () => {
+  const practiced = work("first", {
+    doneOn: day("2026-03-10"),
+    kind: "situation",
+    situationId: "sofa",
+    trainingId: null,
+  });
+
+  it("can be given again, and once done answers everything that asked for it by then", () => {
+    const first = practice("first", GIVEN);
+    const works = [practiced];
+
+    expect(
+      gets([first, practice("support", GIVEN)], { today: day("2026-03-10"), works }),
+    ).toStrictEqual([]);
+
+    expect(
+      gets([first, practice("again", day("2026-06-01"))], { today: day("2026-06-01"), works }),
+    ).toStrictEqual([["again", null, 1]]);
+  });
+
+  it("is one language, however many give it", () => {
+    const started = work("one", {
+      kind: "language",
+      language: "es",
+      startedOn: GIVEN,
+      trainingId: null,
+    });
+
+    expect(gets([spanish("one"), spanish("two")])).toStrictEqual([["one", null, 1]]);
+    expect(plan([spanish("one"), spanish("two")], { works: [started] })).toStrictEqual(NOTHING);
+  });
+});

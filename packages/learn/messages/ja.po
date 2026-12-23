@@ -1062,6 +1062,7 @@ msgstr "保存できませんでした。もう一度お試しください。"
 #: src/onboarding/entry/pasted-text-sheet.tsx
 #: src/onboarding/understood/edit-material-popup.tsx
 #: src/plan/plan-editor.tsx
+#: src/shell/place-more-tab.tsx
 msgctxt "rbrahO"
 msgid "Close"
 msgstr "閉じる"
@@ -1313,11 +1314,13 @@ msgid "Leave"
 msgstr "中断する"
 
 #: src/_components/task-header.tsx
+#: src/shell/place-frame.tsx
 msgctxt "eOJ4QU"
 msgid "Collapse sidebar"
 msgstr "サイドバーを折りたたむ"
 
 #: src/_components/task-header.tsx
+#: src/shell/place-frame.tsx
 msgctxt "1JgBls"
 msgid "Expand sidebar"
 msgstr "サイドバーを展開する"
@@ -2493,6 +2496,7 @@ msgstr "証明書"
 #: src/certificates/certificate-page.tsx
 #: src/onboarding/onboarding-bar.tsx
 #: src/shell/learn-bar.tsx
+#: src/shell/place-back.tsx
 msgctxt "KeiV4d"
 msgid "Back to {page}"
 msgstr "{page}に戻る"
@@ -4926,10 +4930,12 @@ msgid ", in progress"
 msgstr "、学習中"
 
 #. [other-options] A menu or section of other options and links, like an app's “More” menu.
+#. [other-options] The tab for the pages a phone's tab bar has no room for.
 #: src/journey/plan-sections.tsx
 #: src/mind-maps/own-map-controls.tsx
 #: src/missions/onboarding-missions-sheet.tsx
 #: src/onboarding/start-over-menu.tsx
+#: src/shell/place-more-tab.tsx
 msgctxt "I5NMJ8"
 msgid "More"
 msgstr "その他"
@@ -12663,6 +12669,26 @@ msgstr "または、登録して一度にもっと多くの目標を学べます
 msgctxt "goalSwitcher.gczcC5"
 msgid "Subscribe"
 msgstr "登録する"
+
+#: src/shell/place-account.tsx
+msgctxt "PlBReU"
+msgid "Log out"
+msgstr ""
+
+#: src/shell/place-account.tsx
+msgctxt "fU-RHj"
+msgid "{name}, account"
+msgstr ""
+
+#: src/shell/place-frame.tsx
+msgctxt "ZKtRoA"
+msgid "Skip to content"
+msgstr ""
+
+#: src/shell/place-frame.tsx
+msgctxt "JZy6jo"
+msgid "Sidebar"
+msgstr ""
 
 #: src/shell/use-goal-switch.ts
 msgctxt "goalSwitcher.o1VjoE"

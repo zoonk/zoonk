@@ -1,0 +1,282 @@
+import { prisma } from "@zoonk/db";
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { beforeEach, describe, expect, it } from "vitest";
+import {
+  type Persona,
+  type TeamsWorld,
+  makeCompany,
+  makeTeamsWorld,
+} from "../_test-utils/teams-world";
+import { type TeamsCapability } from "../access/define-teams-capability";
+import { runOwnCapability } from "../access/run-own-capability";
+import { runTeamsCapability } from "../access/run-teams-capability";
+import { comeBack } from "./away";
+import { changeGroupPeople } from "./change-group-people";
+import { changeRole } from "./change-role";
+import { seeMyPlace } from "./see-my-place";
+import { endStay, openStay, openWaitingStays } from "./stays";
+import { bringBackPerson, takeOutPerson } from "./take-out";
+
+const NOW = new Date("2026-05-04T15:00:00.000Z");
+const TODAY = new Date("2026-05-04");
+
+function pay(organizationId: string, attrs: { endedAt?: Date } = {}) {
+  return prisma.subscription.create({
+    data: {
+      periodEnd: new Date("2026-06-01"),
+      periodStart: new Date("2026-05-01"),
+      plan: "teams",
+      referenceId: organizationId,
+      status: "active",
+      stripeSubscriptionId: `sub_${organizationId}`,
+      ...attrs,
+    },
+  });
+}
+
+async function addPerson(company: Awaited<ReturnType<typeof makeCompany>>, name: string) {
+  const user = await userFixture({ name });
+
+  return company.db.teamsPerson.create({ data: { approvedAt: NOW, name, userId: user.id } });
+}
+
+describe("a company's first people", () => {
+  it("is one alone for free, and the second waits for a plan, even when two join at once", async () => {
+    const company = await makeCompany();
+    const { db, organizationId } = company;
+    const both = await Promise.all([addPerson(company, "Paula"), addPerson(company, "Beto")]);
+
+    const join = (personId: string) =>
+      prisma.$transaction((tx) => openStay(tx, { now: NOW, organizationId, personId }));
+
+    const answers = await Promise.all(both.map(({ id }) => join(id)));
+
+    expect(answers.toSorted()).toStrictEqual(["needsPlan", "opened"]);
+
+    await pay(organizationId);
+
+    await expect(
+      prisma.$transaction((tx) => openWaitingStays(tx, { now: NOW, organizationId })),
+    ).resolves.toBe(1);
+
+    await expect(
+      prisma.$transaction((tx) => openWaitingStays(tx, { now: NOW, organizationId })),
+    ).resolves.toBe(0);
+
+    await expect(db.teamsStay.findMany({ orderBy: { id: "asc" } })).resolves.toMatchObject([
+      { fromDay: TODAY, toDay: null },
+      { fromDay: TODAY, toDay: null },
+    ]);
+  });
+
+  it("wait for a yes and for their first day", async () => {
+    const company = await makeCompany();
+    const { db, organizationId } = company;
+
+    const [asked, starting] = await db.teamsPerson.createManyAndReturn({
+      data: [
+        { name: "Asked to join" },
+        { approvedAt: NOW, firstDay: new Date("2026-05-11"), name: "Starts Monday" },
+      ],
+    });
+
+    const open = (personId = "", now = NOW) =>
+      prisma.$transaction((tx) => openStay(tx, { now, organizationId, personId }));
+
+    await expect(open(asked?.id)).resolves.toBe("notYet");
+    await expect(open(starting?.id)).resolves.toBe("notYet");
+
+    await expect(
+      prisma.$transaction((tx) =>
+        openWaitingStays(tx, { now: new Date("2026-05-11T09:00:00.000Z"), organizationId }),
+      ),
+    ).resolves.toBe(1);
+  });
+});
+
+describe("somebody who comes and goes", () => {
+  let world: TeamsWorld;
+
+  beforeEach(async () => {
+    world = await makeTeamsWorld();
+    await pay(world.organizationId);
+  });
+
+  const run = (capability: TeamsCapability, sent: object, persona: Persona = "maya") =>
+    world.as(persona, () =>
+      runTeamsCapability({ capability, company: world.organizationId, sent }),
+    );
+
+  const worksOf = (persona: Persona) =>
+    world.db.teamsWork.findMany({ where: { personId: world.people[persona].id } });
+
+  it("gets what a team was given when they join it, and keeps only what they started when they go", async () => {
+    const { db, groupId, lifting, people, refunds } = world;
+
+    await db.teamsWork.updateMany({
+      data: { startedOn: TODAY },
+      where: { id: refunds.workOf("nina") },
+    });
+
+    const move = (personId: string) => [
+      { groupId: groupId("Support"), remove: [personId] },
+      { add: [personId], groupId: groupId("Warehouse") },
+    ];
+
+    await [...move(people.nina.id), ...move(people.noah.id)].reduce<Promise<unknown>>(
+      async (earlier, sent) => {
+        await earlier;
+        const answer = await run(changeGroupPeople, sent);
+
+        expect(answer.status).toBe("ready");
+      },
+      Promise.resolve(),
+    );
+
+    const [ninas, noahs] = await Promise.all([worksOf("nina"), worksOf("noah")]);
+
+    expect(new Set(ninas.map(({ trainingId }) => trainingId))).toStrictEqual(
+      new Set([refunds.trainingId, lifting.trainingId]),
+    );
+
+    expect(noahs.map(({ trainingId }) => trainingId)).toStrictEqual([lifting.trainingId]);
+  });
+
+  it("is out on their next tap, and what they kept right goes to whoever leads them", async () => {
+    const { db, people, refunds } = world;
+
+    await db.teamsLink.create({
+      data: {
+        digest: `made-by-${people.writer.id}`,
+        endsAt: new Date("2099-01-01"),
+        kind: "join",
+        madeById: people.writer.id,
+      },
+    });
+
+    await expect(run(takeOutPerson, { personId: people.writer.id })).resolves.toMatchObject({
+      status: "ready",
+    });
+
+    await expect(
+      world.as("writer", () =>
+        runOwnCapability({ capability: seeMyPlace, company: world.address, sent: {} }),
+      ),
+    ).resolves.toStrictEqual({ status: "notFound" });
+
+    const [training, link, stay, works] = await Promise.all([
+      db.teamsTraining.findFirst({ where: { id: refunds.trainingId } }),
+      db.teamsLink.findFirst({ where: { madeById: people.writer.id } }),
+      db.teamsStay.findFirst({ where: { personId: people.writer.id } }),
+      worksOf("writer"),
+    ]);
+
+    expect(training?.keeperId).toBe(people.leo.id);
+    expect(link?.stoppedAt).not.toBeNull();
+    expect(stay?.toDay).not.toBeNull();
+    expect(works).toStrictEqual([]);
+  });
+
+  it("is back the same day as one day on the bill, with their list as it was", async () => {
+    const { db, people } = world;
+    const { id: personId } = people.noah;
+
+    await run(takeOutPerson, { personId });
+
+    await expect(worksOf("noah")).resolves.toStrictEqual([]);
+
+    await run(bringBackPerson, { personId });
+
+    await expect(db.teamsStay.findMany({ where: { personId } })).resolves.toMatchObject([
+      { toDay: null },
+    ]);
+
+    await expect(worksOf("noah")).resolves.toHaveLength(1);
+  });
+
+  it("can't come back to a number somebody else has by now", async () => {
+    const { db, people } = world;
+    const { id: personId } = people.noah;
+
+    await db.teamsPerson.updateMany({ data: { number: "1042" }, where: { id: personId } });
+    await run(takeOutPerson, { personId });
+    await db.teamsPerson.updateMany({ data: { number: "1042" }, where: { id: people.nina.id } });
+
+    await expect(run(bringBackPerson, { personId })).resolves.toStrictEqual({
+      reason: "taken",
+      status: "refused",
+    });
+  });
+
+  it("has the days they were away added to their dates, and gets what was given meanwhile", async () => {
+    const { db, groupId, organizationId, people, refunds } = world;
+
+    await db.teamsWork.updateMany({
+      data: { dueOn: new Date("2026-04-30") },
+      where: { id: refunds.workOf("nina") },
+    });
+
+    await db.teamsPerson.updateMany({
+      data: { awayFrom: new Date("2026-04-20"), awayUntil: TODAY },
+      where: { id: people.nina.id },
+    });
+
+    await prisma.$executeRaw`
+      UPDATE teams_works SET created_at = '2026-04-01' WHERE id = ${refunds.workOf("nina")}::uuid`;
+
+    const task = await db.teamsAssignment.create({
+      data: {
+        createdAt: new Date("2026-04-25T12:00:00.000Z"),
+        dueOn: new Date("2026-05-01"),
+        kind: "task",
+        words: "Try the new headset",
+      },
+    });
+
+    await db.teamsAssignmentTarget.create({
+      data: { assignmentId: task.id, groupId: groupId("Support") },
+    });
+
+    const back = () =>
+      prisma.$transaction((tx) =>
+        comeBack(tx, { now: NOW, organizationId, personId: people.nina.id }),
+      );
+
+    await expect(back()).resolves.toBe(true);
+    await expect(back()).resolves.toBe(false);
+
+    const works = await worksOf("nina");
+
+    expect(works.map(({ assignmentId, dueOn }) => [assignmentId, dueOn])).toStrictEqual([
+      [refunds.assignmentId, new Date("2026-05-14")],
+      [task.id, new Date("2026-05-10")],
+    ]);
+  });
+
+  it("leaves one owner, whoever asks and however many ask at once", async () => {
+    const { maya, victor } = world.people;
+
+    await expect(
+      run(changeRole, { personId: maya.id, role: "owns" }, "maya"),
+    ).resolves.toStrictEqual({ reason: "ownersOnly", status: "refused" });
+
+    await run(changeRole, { personId: maya.id, role: "owns" }, "victor");
+
+    const answers = await Promise.all([
+      run(changeRole, { personId: victor.id, role: "learns" }, "maya"),
+      run(changeRole, { personId: maya.id, role: "learns" }, "victor"),
+    ]);
+
+    // Whoever is second isn't an owner anymore by the time it's their turn.
+    expect(answers.filter(({ status }) => status === "ready")).toHaveLength(1);
+    await expect(world.db.teamsPerson.count({ where: { role: "owns" } })).resolves.toBe(1);
+
+    const [owner] = await world.db.teamsPerson.findMany({ where: { role: "owns" } });
+
+    await expect(
+      prisma.$transaction((tx) =>
+        endStay(tx, { now: NOW, organizationId: world.organizationId, personId: owner?.id ?? "" }),
+      ),
+    ).resolves.toBe("lastOwner");
+  });
+});

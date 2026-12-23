@@ -1,31 +1,24 @@
 "use client";
 
+import { type FramePlace } from "@zoonk/learn/shell/places";
 import {
   BookOpenIcon,
   BriefcaseIcon,
+  ExternalLinkIcon,
   FileTextIcon,
   HouseIcon,
-  type LucideIcon,
   MessageCircleQuestionIcon,
   SettingsIcon,
   UsersIcon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-export type DashboardPage = {
-  href: string;
-  icon: LucideIcon;
-  label: string;
-  /** A phone's tab bar holds it; the others are behind More. */
-  tab: boolean;
-};
-
 /** In the order the sidebar lists them. */
-export function useDashboardPages(): DashboardPage[] {
+export function useDashboardPages(): FramePlace[] {
   const t = useExtracted();
 
   return [
-    { href: "/dashboard", icon: HouseIcon, label: t("Home"), tab: true },
+    { exact: true, href: "/dashboard", icon: HouseIcon, label: t("Home"), tab: true },
     {
       href: "/dashboard/problems",
       icon: MessageCircleQuestionIcon,
@@ -39,32 +32,25 @@ export function useDashboardPages(): DashboardPage[] {
   ];
 }
 
-export function useSettingsPage(): DashboardPage {
+export function useSettingsPage(): FramePlace {
   const t = useExtracted();
-  return { href: "/dashboard/settings", icon: SettingsIcon, label: t("Settings"), tab: false };
+
+  return {
+    covers: ["/dashboard/changes"],
+    href: "/dashboard/settings",
+    icon: SettingsIcon,
+    label: t("Settings"),
+    tab: false,
+  };
 }
 
 /** The company's page as its visitors see it. */
-export function useYourPageLabel(): string {
+export function useYourPage() {
   const t = useExtracted();
-  return t({ description: "Opens the company's own public page.", message: "Your page" });
-}
 
-function isUnder(pathname: string, href: string): boolean {
-  return pathname === href || pathname.startsWith(`${href}/`);
-}
-
-/**
- * Home is every other page's parent, so it's current only on its own address. Changes is one of the
- * settings, though its address isn't.
- */
-export function isCurrentPage(pathname: string, href: string): boolean {
-  if (href === "/dashboard") {
-    return pathname === href;
-  }
-
-  return (
-    isUnder(pathname, href) ||
-    (href === "/dashboard/settings" && isUnder(pathname, "/dashboard/changes"))
-  );
+  return {
+    href: "/",
+    icon: ExternalLinkIcon,
+    label: t({ description: "Opens the company's own public page.", message: "Your page" }),
+  };
 }

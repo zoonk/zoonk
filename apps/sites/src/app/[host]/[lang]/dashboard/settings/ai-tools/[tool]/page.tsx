@@ -1,10 +1,10 @@
-import { DashboardChildPage } from "@/components/dashboard/dashboard-page";
 import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { ToolGuide } from "@/components/dashboard/settings/tool-guide";
 import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
 import { readyOrMissing } from "@/lib/dashboard-answer";
 import { MCP_URL } from "@zoonk/auth/brand-access-contract";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
+import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import {
   ANTIGRAVITY_INSTALL,
   CHATGPT_PLUGINS_URL,
@@ -138,7 +138,7 @@ export default async function ToolPage({ params }: Props) {
   const { title, ...steps } = guide;
 
   return (
-    <DashboardChildPage
+    <PlaceChildPage
       back={{ href: "/dashboard/settings/ai-tools", label: t("Your AI tools") }}
       measure="column"
       title={title}
@@ -146,6 +146,6 @@ export default async function ToolPage({ params }: Props) {
       <Suspense fallback={<RowsSkeleton />}>
         <SubscribedGuide {...steps} />
       </Suspense>
-    </DashboardChildPage>
+    </PlaceChildPage>
   );
 }
