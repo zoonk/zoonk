@@ -9,8 +9,12 @@ const USER_AGENTS = [
   "curl/8.7.1",
 ];
 
+const OK = 200;
+const ACCEPTED = 202;
+const FORBIDDEN = 403;
+
 /** What a site answers when it wants a person: the page may be there, and a script can't tell. */
-const WANTS_A_PERSON: ReadonlySet<number | undefined> = new Set([202, 403]);
+const WANTS_A_PERSON: ReadonlySet<number | undefined> = new Set([ACCEPTED, FORBIDDEN]);
 
 async function requestPage(url: string, userAgent: string) {
   const { data: response, error } = await safeAsync(() =>
@@ -28,8 +32,8 @@ async function requestPage(url: string, userAgent: string) {
 async function openPage(url: string) {
   const answers = await Promise.all(USER_AGENTS.map((userAgent) => requestPage(url, userAgent)));
 
-  if (answers.some(({ status }) => status === 200)) {
-    return { answered: true, status: "200", url };
+  if (answers.some(({ status }) => status === OK)) {
+    return { answered: true, status: String(OK), url };
   }
 
   if (answers.some(({ status }) => WANTS_A_PERSON.has(status))) {
