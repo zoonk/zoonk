@@ -1,0 +1,47 @@
+import { EnterLink } from "@zoonk/learn/_components/enter-button";
+import { TaskActions, TaskStopMessage } from "@zoonk/learn/_components/task-layout";
+import { TaskFrame } from "@zoonk/learn/shell/task-frame";
+import { LearnerDocumentLink } from "@zoonk/learner-web/components/learner-document-link";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { type AppHref, getLoginPath } from "@zoonk/learner-web/lib/auth/login-href";
+import { LockIcon, SearchXIcon } from "lucide-react";
+import { getExtracted } from "next-intl/server";
+
+function LessonStop({
+  children,
+  icon,
+  title,
+}: {
+  children: React.ReactNode;
+  icon: React.ReactNode;
+  title: string;
+}) {
+  return (
+    <TaskFrame exitHref="/today" footer={<TaskActions>{children}</TaskActions>}>
+      <div className="flex flex-1 flex-col gap-6 pt-4 pb-8">
+        <TaskStopMessage heading="h1" icon={icon} title={title} />
+      </div>
+    </TaskFrame>
+  );
+}
+
+/** One answer for a lesson that isn't there and one that isn't this student's. */
+export async function LessonNotFound() {
+  const t = await getExtracted();
+
+  return (
+    <LessonStop icon={<SearchXIcon aria-hidden="true" />} title={t("This lesson isn’t here")}>
+      <EnterLink href="/today">{t("Today")}</EnterLink>
+    </LessonStop>
+  );
+}
+
+export async function LessonSignIn({ next }: { next: AppHref }) {
+  const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
+
+  return (
+    <LessonStop icon={<LockIcon aria-hidden="true" />} title={t("Log in to continue")}>
+      <LearnerDocumentLink href={getLoginPath({ locale, next })}>{t("Log in")}</LearnerDocumentLink>
+    </LessonStop>
+  );
+}

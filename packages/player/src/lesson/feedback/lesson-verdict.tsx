@@ -87,6 +87,10 @@ export function getVerdict({ result, step }: Pick<ShownVerdict, "result" | "step
     return result.isCorrect ? "guessRight" : "guess";
   }
 
+  if (result.waitsForTeacher) {
+    return "forTeacher";
+  }
+
   if (!result.checked) {
     return result.answerText === null ? "sampleAnswer" : "unchecked";
   }
@@ -111,7 +115,7 @@ function useUncheckedReason({ result, step }: Pick<ShownVerdict, "result" | "ste
   const t = useExtracted();
   const { slots } = useLessonPlayerConfig();
 
-  if (result.checked || result.answerText === null) {
+  if (result.checked || result.answerText === null || result.waitsForTeacher) {
     return null;
   }
 
@@ -158,6 +162,7 @@ function getSave({
 
 function VerdictEnd({ end, shown }: { end?: React.ReactNode; shown: ShownVerdict }) {
   const { screen, state } = useLessonPlayer();
+  const { showsStreak = true } = useLessonPlayerConfig();
   const countOf = useCountOf();
   const t = useExtracted();
   const save = shown.fixing ? null : getSave({ result: shown.result, state });
@@ -190,7 +195,7 @@ function VerdictEnd({ end, shown }: { end?: React.ReactNode; shown: ShownVerdict
     );
   }
 
-  return screen.hyperdriveStreak === null ? null : (
+  return screen.hyperdriveStreak === null || !showsStreak ? null : (
     <VerdictBarStreak count={screen.hyperdriveStreak} />
   );
 }

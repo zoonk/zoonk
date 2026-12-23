@@ -16,11 +16,11 @@ export const playableStepInclude = {
   source: { select: { ...citedSourceSelect, kind: true, mimeType: true, visibility: true } },
 };
 
-export function ownExplanationItems(userId: string) {
+export function ownExplanationItems(userId: string | null) {
   return {
     select: { id: true },
     take: 1,
-    where: { plan: { goal: { kind: "explain" as const, userId } } },
+    where: userId ? { plan: { goal: { kind: "explain" as const, userId } } } : { id: { in: [] } },
   };
 }
 
@@ -55,7 +55,8 @@ function lessonVersion({
   version,
 }: {
   lessonId: string;
-  userId: string;
+  /** Null when a school gave the lesson, which is what lets its students read it. */
+  userId: string | null;
   version: number | null;
 }) {
   return {
@@ -63,7 +64,7 @@ function lessonVersion({
     where: {
       id: lessonId,
       ...(version === null && { contentStatus: "completed" as const }),
-      ...libraryRowsVisibleTo(userId),
+      ...(userId && libraryRowsVisibleTo(userId)),
     },
   };
 }
@@ -191,6 +192,26 @@ export function findSittingVersion({
   });
 }
 
+function stepRowInclude(userId: string | null) {
+  return {
+    ...playableStepInclude,
+    lesson: {
+      select: {
+        id: true,
+        language: true,
+        level: true,
+        planItems: ownExplanationItems(userId),
+        sentenceOrdersAttempts: true,
+        skills: {
+          orderBy: [{ createdAt: "asc" as const }, { skillId: "asc" as const }],
+          select: { skillId: true },
+        },
+        targetLanguage: true,
+      },
+    },
+  };
+}
+
 /** Recording still requires an open run of a published lesson. */
 export async function findPlayableStepRows({
   stepIds,
@@ -206,23 +227,7 @@ export async function findPlayableStepRows({
   }
 
   return tx.step.findMany({
-    include: {
-      ...playableStepInclude,
-      lesson: {
-        select: {
-          id: true,
-          language: true,
-          level: true,
-          planItems: ownExplanationItems(userId),
-          sentenceOrdersAttempts: true,
-          skills: {
-            orderBy: [{ createdAt: "asc" }, { skillId: "asc" }],
-            select: { skillId: true },
-          },
-          targetLanguage: true,
-        },
-      },
-    },
+    include: stepRowInclude(userId),
     where: { id: { in: [...stepIds] }, ...stepsPlayableBy(userId) },
   });
 }
@@ -230,6 +235,14 @@ export async function findPlayableStepRows({
 export async function findPlayableStepRow({ stepId, userId }: { stepId: string; userId: string }) {
   const [row] = await findPlayableStepRows({ stepIds: [stepId], userId });
   return row ?? null;
+}
+
+/** For a lesson a school gave: whoever calls checks that the student's work is on this lesson and version. */
+export function findGivenStepRow(stepId: string) {
+  return prisma.step.findFirst({
+    include: stepRowInclude(null),
+    where: { id: stepId, staged: false },
+  });
 }
 
 /** Untagged screens train the lesson's first skill, so misses remain schedulable in the notebook. */

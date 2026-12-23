@@ -1,5 +1,4 @@
 import "server-only";
-import { itemsOwnedBy, lessonsOwnedBy } from "../../library/_utils/content-organization";
 
 export const visibleMistakeWhere = {
   OR: [
@@ -24,14 +23,7 @@ export function mistakesOf({
 }) {
   return {
     ...(organizationId && {
-      AND: [
-        {
-          OR: [
-            { item: itemsOwnedBy(organizationId) },
-            { step: { lesson: lessonsOwnedBy(organizationId) } },
-          ],
-        },
-      ],
+      AND: [{ OR: [{ item: { organizationId } }, { step: { lesson: { organizationId } } }] }],
     }),
     userId,
   };

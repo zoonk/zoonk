@@ -80,5 +80,3 @@ export function showQuestion({
     skillId: question.skillId,
   };
 }
-
-export type ShownQuestion = ReturnType<typeof showQuestion>;

@@ -1,6 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { countSchoolsUse } from "../staff/count-school-use";
+import { seedClassLesson } from "./seed-class-lesson";
 import { ENDING_TRIAL, price, runningYear, seedCustomers } from "./seed-customers";
 import { seededId } from "./seeded-ids";
 import {
@@ -426,6 +427,8 @@ export async function seedSchools(): Promise<void> {
   await Promise.all(
     SCHOOLS.filter((school) => school !== TOWN).map((school) => writeSchool(school)),
   );
+
+  await seedClassLesson({ className: "6A", school: RIVERBEND, teacher: ["Grace", "Lin"] });
 
   await payByCard(RIVERBEND);
   await seedCustomers();

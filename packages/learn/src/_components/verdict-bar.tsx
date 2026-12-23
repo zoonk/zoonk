@@ -15,6 +15,7 @@ export type Verdict =
   | "almost"
   | "blank"
   | "correct"
+  | "forTeacher"
   | "guess"
   | "guessRight"
   | "incorrect"
@@ -28,6 +29,7 @@ export const VERDICT_TONE: Readonly<Record<Verdict, VerdictTone>> = {
   almost: "almost",
   blank: "neutral",
   correct: "right",
+  forTeacher: "neutral",
   guess: "neutral",
   guessRight: "right",
   incorrect: "wrong",
@@ -49,6 +51,11 @@ function useVerdictWord(verdict: Verdict): string {
     }),
     blank: t("Left blank"),
     correct: t("Correct!"),
+    forTeacher: t({
+      description:
+        "Verdict in a school, on an answer in the student's own words: their teacher reads it next. Said as good news, to a child.",
+      message: "Your teacher will read this",
+    }),
     guess: t("Here’s the answer"),
     guessRight: t("Good guess!"),
     incorrect: t({

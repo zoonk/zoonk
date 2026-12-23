@@ -2,7 +2,6 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { chaptersOwnedBy, lessonsOwnedBy } from "../../../library/_utils/content-organization";
 import { readSavedLessonMap } from "../../../library/lessons/lesson-map";
 import { CURRENT_STEPS } from "../../../library/lessons/lesson-versions";
 import { type BrandActor } from "../../_utils/brand-actor";
@@ -161,9 +160,7 @@ export const getCourse = defineCapability({
             },
           },
           orderBy: [{ level: "asc" }, { position: "asc" }],
-          where: {
-            chapter: { ...chaptersOwnedBy(organizationId), ownerId: null, ...contentSeenBy(actor) },
-          },
+          where: { chapter: { organizationId, ownerId: null, ...contentSeenBy(actor) } },
         },
       },
       where: { ...companyCourses(actor), id: courseId },
@@ -249,8 +246,8 @@ export const getLesson = defineCapability({
         },
       },
       where: {
-        ...lessonsOwnedBy(actor.organizationId),
         id: lessonId,
+        organizationId: actor.organizationId,
         ownerId: null,
         ...contentSeenBy(actor),
       },
