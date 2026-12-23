@@ -152,6 +152,7 @@ class GenerationFollower(
 
     private suspend fun followLoop() {
         var id = followed ?: awaitId() ?: return
+        var readAgain = false
         while (true) {
             followed = id
             val before = state.updateAndGet { it.copy(id = id, ended = false, status = GenerationRun.Status.Following) }
@@ -174,6 +175,7 @@ class GenerationFollower(
 
                 is Ending.Joined -> {
                     id = ending.id
+                    readAgain = false
                 }
 
                 Ending.Closed -> {
@@ -201,10 +203,11 @@ class GenerationFollower(
                             delay(REOPEN_DELAY)
                         }
 
-                        // The API closes the stream of a run it no longer counts as working at once, so one that brings
-                        // nothing more has ended.
+                        // The API closes the stream of a run it no longer counts as working at once, so one read again
+                        // that brings nothing more has ended.
                         Generation.Status.UNKNOWN_DEFAULT_OPEN_API -> {
-                            if (state.value == before) return fail(GenerationFailure.Generation)
+                            if (readAgain && state.value == before) return fail(GenerationFailure.Generation)
+                            readAgain = true
                             delay(REOPEN_DELAY)
                         }
                     }

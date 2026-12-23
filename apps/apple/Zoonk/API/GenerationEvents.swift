@@ -240,11 +240,11 @@ extension APIClientFactory {
         runEnded = false
         watch.cancel()
         watch = watchForStop(of: run, token: token, every: stopCheck, continuation)
-      // The API closes the stream of a run it no longer counts as working at once, so one that
-      // brings nothing more has ended.
-      case .closed(.unrecognized) where received == before:
+      // The API closes the stream of a run it no longer counts as working at once, so one read
+      // again that brings nothing more has ended.
+      case .closed(.unrecognized) where runEnded && received == before:
         throw GenerationStopped()
-      case .closed(.working), .closed(.unrecognized):
+      case .closed(.working):
         try await Task.sleep(for: backoff * 1.5)
       case .closed:
         runEnded = true

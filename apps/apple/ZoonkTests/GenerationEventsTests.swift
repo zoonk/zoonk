@@ -306,6 +306,20 @@ final class GenerationEventsTests: XCTestCase {
     XCTAssertEqual(outcome, .stopped)
   }
 
+  func testARunWhoseStatusThisVersionDoesNotKnowIsReadAgainForWhatItWroteLast() async throws {
+    let transport = RunsTransport(
+      events: [
+        "/v1/generations/run-1/events?startIndex=0": [
+          "", #"data: {"status":"completed","step":"testOutQuestionsReady"}"# + "\n\n",
+        ]
+      ],
+      statuses: ["/v1/generations/run-1": ["notInThisBuild"]])
+
+    let events = try await collect(clients(transport).generationEvents(id: "run-1", token: "t"))
+
+    XCTAssertEqual(events.map(\.step), ["testOutQuestionsReady"])
+  }
+
   func testARunWhoseEventsExpiredIsWrittenOnceItsStatusSaysCompleted() async throws {
     let transport = RunsTransport(events: [:], statuses: ["/v1/generations/run-1": ["completed"]])
 

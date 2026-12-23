@@ -398,6 +398,7 @@
     "AllowanceLimit.period",
     "AllowanceLimit.tier",
     "CompletedLanguageConversation.challenge",
+    "ContentWriting.status",
     "Generation.kind",
     "GoalCreateResponse.generations.kind",
     "GoalMindMapGenerations.unstarted.reason",
@@ -413,6 +414,7 @@
     "LibraryLessonCompletion.reached.level.color",
     "MapArea.state",
     "MistakePracticeCompletion.reached.level.color",
+    "MockEssayGrades.status",
     "MockExam.checklist",
     "OwnLevelChange.level",
     "OwnedCertificate.category",
@@ -432,6 +434,7 @@
     "TableKey.source.facts.value",
     "TableKeyRowsItemCellsValueGiven.given",
     "Today.progress",
+    "UploadToken.type",
     "WritingAvailability",
     "continueGoalAtNextLevel.generations.kind"
   ],
@@ -444,7 +447,6 @@
     "Checkpoint.trueFalseLabels",
     "CompletedLanguageConversation.finishedBlock.kind",
     "CompletedLanguageConversation.stageWon.kind",
-    "ContentWriting.status",
     "CourseChapter.generationStatus",
     "CourseChapter.level",
     "CourseResource.format",
@@ -476,7 +478,6 @@
     "MemoryFactDeletion.change.action",
     "MistakeList.trueFalseLabels",
     "MistakePractice.trueFalseLabels",
-    "MockEssayGrades.status",
     "MockExam.sections.colorKey",
     "MockExam.trueFalseLabels",
     "MockOptions.areaColors",
@@ -500,8 +501,7 @@
     "StudyNextHold.limit.resource",
     "StudyNextHold.status",
     "StudyWeekBeat.kind",
-    "TestOut.trueFalseLabels",
-    "UploadToken.type"
+    "TestOut.trueFalseLabels"
   ],
   "What a call has to speak, which can't be guessed: the call says it didn't connect.": [
     "LiveCallSdpResponse.protocol"
