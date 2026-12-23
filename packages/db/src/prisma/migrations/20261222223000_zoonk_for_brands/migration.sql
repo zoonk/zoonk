@@ -23,7 +23,7 @@ CREATE TYPE "BrandDocumentTopic" AS ENUM ('product', 'culture');
 CREATE TYPE "BrandDocumentState" AS ENUM ('owed', 'reading', 'ready', 'failed');
 
 -- CreateEnum
-CREATE TYPE "BrandDocumentProblem" AS ENUM ('blocked', 'notFound', 'empty', 'unsupported', 'tooBig');
+CREATE TYPE "BrandDocumentProblem" AS ENUM ('blocked', 'notFound', 'empty', 'unsupported', 'tooBig', 'pagesUnread');
 
 -- CreateEnum
 CREATE TYPE "BrandBillNoticeKind" AS ENUM ('limitNear', 'limitReached', 'usageJump', 'paymentFailed');
@@ -50,7 +50,8 @@ DROP INDEX "members_organization_id_idx";
 ALTER TABLE "ai_calls" ADD COLUMN     "payer_organization_id" UUID;
 
 -- AlterTable
-ALTER TABLE "content_fixes" ADD COLUMN     "organization_id" UUID,
+ALTER TABLE "content_fixes" ADD COLUMN     "media_unconfirmed" BOOLEAN NOT NULL DEFAULT false,
+ADD COLUMN     "organization_id" UUID,
 ADD COLUMN     "request_key" TEXT;
 
 -- AlterTable
@@ -78,7 +79,8 @@ ALTER TABLE "library_lessons" ADD COLUMN     "organization_id" UUID;
 ALTER TABLE "media_assets" ADD COLUMN     "organization_id" UUID;
 
 -- AlterTable
-ALTER TABLE "onboarding_drafts" ADD COLUMN     "brand_problem_id" UUID,
+ALTER TABLE "onboarding_drafts" ADD COLUMN     "brand_hold_id" UUID,
+ADD COLUMN     "brand_problem_id" UUID,
 ADD COLUMN     "organization_id" UUID,
 ADD COLUMN     "reader_language" VARCHAR(10);
 
@@ -258,8 +260,12 @@ CREATE TABLE "brand_documents" (
     "topic" "BrandDocumentTopic" NOT NULL DEFAULT 'product',
     "title" TEXT NOT NULL,
     "url" TEXT,
+    "replacement_url" TEXT,
+    "replacement_title" TEXT,
     "state" "BrandDocumentState" NOT NULL DEFAULT 'owed',
     "problem" "BrandDocumentProblem",
+    "unread_pages" INTEGER[] DEFAULT ARRAY[]::INTEGER[],
+    "pages_read" JSONB,
     "run_id" TEXT,
     "pages_found" INTEGER,
     "read_at" TIMESTAMP(3),
@@ -284,14 +290,13 @@ CREATE TABLE "brand_document_sources" (
 CREATE TABLE "brand_periods" (
     "id" UUID NOT NULL DEFAULT uuidv7(),
     "organization_id" UUID NOT NULL,
+    "subscription_id" UUID NOT NULL,
     "starts_at" TIMESTAMP(3) NOT NULL,
     "ends_at" TIMESTAMP(3) NOT NULL,
     "reserved_micros" BIGINT NOT NULL DEFAULT 0,
     "settled_micros" BIGINT NOT NULL DEFAULT 0,
-    "stripe_invoice_id" TEXT,
-    "ai_invoice_item_id" TEXT,
-    "lesson_invoice_item_id" TEXT,
     "closed_at" TIMESTAMP(3),
+    "billed_at" TIMESTAMP(3),
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
@@ -469,10 +474,10 @@ CREATE INDEX "brand_documents_next_read_at_idx" ON "brand_documents"("next_read_
 CREATE INDEX "brand_document_sources_source_id_idx" ON "brand_document_sources"("source_id");
 
 -- CreateIndex
-CREATE INDEX "brand_periods_closed_at_ends_at_idx" ON "brand_periods"("closed_at", "ends_at");
+CREATE INDEX "brand_periods_organization_id_starts_at_idx" ON "brand_periods"("organization_id", "starts_at");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "brand_periods_organization_id_starts_at_key" ON "brand_periods"("organization_id", "starts_at");
+CREATE UNIQUE INDEX "brand_periods_subscription_id_starts_at_key" ON "brand_periods"("subscription_id", "starts_at");
 
 -- CreateIndex
 CREATE INDEX "brand_bill_notices_sent_at_idx" ON "brand_bill_notices"("sent_at");
@@ -636,6 +641,9 @@ ALTER TABLE "brand_document_sources" ADD CONSTRAINT "brand_document_sources_sour
 ALTER TABLE "brand_periods" ADD CONSTRAINT "brand_periods_organization_id_fkey" FOREIGN KEY ("organization_id") REFERENCES "organizations"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
+ALTER TABLE "brand_periods" ADD CONSTRAINT "brand_periods_subscription_id_fkey" FOREIGN KEY ("subscription_id") REFERENCES "subscriptions"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE "brand_bill_notices" ADD CONSTRAINT "brand_bill_notices_period_id_fkey" FOREIGN KEY ("period_id") REFERENCES "brand_periods"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
@@ -694,6 +702,9 @@ ALTER TABLE "onboarding_drafts" ADD CONSTRAINT "onboarding_drafts_organization_i
 
 -- AddForeignKey
 ALTER TABLE "onboarding_drafts" ADD CONSTRAINT "onboarding_drafts_brand_problem_id_fkey" FOREIGN KEY ("brand_problem_id") REFERENCES "brand_problems"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "onboarding_drafts" ADD CONSTRAINT "onboarding_drafts_brand_hold_id_fkey" FOREIGN KEY ("brand_hold_id") REFERENCES "brand_holds"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "skills" ADD CONSTRAINT "skills_organization_id_fkey" FOREIGN KEY ("organization_id") REFERENCES "organizations"("id") ON DELETE CASCADE ON UPDATE CASCADE;
