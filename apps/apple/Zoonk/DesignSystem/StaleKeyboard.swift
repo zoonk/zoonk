@@ -23,9 +23,12 @@ extension View {
     modifier(IgnoresStaleKeyboard())
   }
 
-  /// A page's bar at its bottom edge, over the keyboard while one shows.
+  /// A page's bar at its bottom edge, over the keyboard while one shows. iOS 26 fades the page out
+  /// under a bar, where its words still show around the buttons; the hard edge ends it at a line, as
+  /// iOS 27 does on its own.
   func bottomSafeAreaBar<Bar: View>(@ViewBuilder _ bar: () -> Bar) -> some View {
     safeAreaBar(edge: .bottom, content: bar)
+      .scrollEdgeEffectStyle(.hard, for: .bottom)
       .ignoresStaleKeyboard()
   }
 }

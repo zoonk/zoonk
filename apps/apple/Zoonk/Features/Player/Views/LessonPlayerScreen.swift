@@ -198,6 +198,18 @@ private struct LessonPlayerContent: View {
           reservesActions: true
         )
         .taskClose { closeButton }
+        .onPreferenceChange(LessonAnswerOptionKey.self) { answerOption = $0 }
+        .onPreferenceChange(PlayingSetKey.self) { playing = $0 }
+        .studySkipOptions(
+          store.state?.phase == .completed ? nil : skipSource,
+          showsOptions: store.screen == .playing && store.state != nil && !isRefused && !isInStory,
+          label: Text("Screen options", tableName: "Player")
+        ) {
+          if let state = store.state {
+            screenMenuItems(state)
+          }
+        }
+        // After the options: iOS 26 draws the last toolbar's buttons first, and the "…" goes at the end.
         .toolbar {
           if showsUnsavedAnswers {
             ToolbarItem(placement: .primaryAction) {
@@ -212,17 +224,6 @@ private struct LessonPlayerContent: View {
           }
         }
         .lessonSaveVisit()
-        .onPreferenceChange(LessonAnswerOptionKey.self) { answerOption = $0 }
-        .onPreferenceChange(PlayingSetKey.self) { playing = $0 }
-        .studySkipOptions(
-          store.state?.phase == .completed ? nil : skipSource,
-          showsOptions: store.screen == .playing && store.state != nil && !isRefused && !isInStory,
-          label: Text("Screen options", tableName: "Player")
-        ) {
-          if let state = store.state {
-            screenMenuItems(state)
-          }
-        }
     }
     .sheet(isPresented: isShowingExplainSheet, onDismiss: store.explainSheetClosed) {
       if let state = store.state, let step = state.currentStep, let shown = ShownVerdict(state) {

@@ -227,8 +227,6 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
         }
         .bandArrival(band)
       }
-      // A soft edge would fade the page above the bar's hairline, over the backing it ends at.
-      .scrollEdgeEffectStyle(.hard, for: .bottom)
       .scrollEdgeEffectHidden(noteIsInBar || note != nil, for: .bottom)
       .modifier(MoreBelow { hasMoreBelow = $0 })
       .onPreferenceChange(BarMoreBelowKey.self) { paneHasMoreBelow = $0 }

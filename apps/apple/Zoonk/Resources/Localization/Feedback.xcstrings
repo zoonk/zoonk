@@ -106,9 +106,6 @@
     "What’s your message about?" : {
       "comment" : "Names the Question, Problem and Idea choices on the Help page."
     },
-    "you@example.com" : {
-      "comment" : "An example email address in an empty email field. Localize \"you\" and keep example.com."
-    },
     "Your email, if you’d like a reply" : {
 
     },

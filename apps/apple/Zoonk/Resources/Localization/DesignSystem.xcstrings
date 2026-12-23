@@ -199,6 +199,9 @@
     },
     "You first matched:" : {
       "comment" : "Under a matching question's verdict, before the pairs of cards the learner first put together wrong, one per line as “card → card”."
+    },
+    "you@example.com" : {
+      "comment" : "An example email address in an empty email field. Localize \"you\" and keep example.com."
     }
   },
   "version" : "1.0"

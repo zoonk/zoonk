@@ -126,15 +126,15 @@ struct MindMapReader: View {
       .taskTitle(Text(title))
       .announcesStatus(title)
       .savesMindMapOnKey(save?.target, goalId: goalId, server: save?.server ?? false)
-      .taskAction(isShown: save != nil) {
-        if let save {
-          MindMapSaveButton(target: save.target, goalId: goalId, server: save.server)
-        }
-      }
       .taskOptions(
         label: Text("Screen options", tableName: "MindMaps", comment: "The reader's menu")
       ) {
         menuItems(cards)
+      }
+      .taskAction(isShown: save != nil) {
+        if let save {
+          MindMapSaveButton(target: save.target, goalId: goalId, server: save.server)
+        }
       }
     }
   }
