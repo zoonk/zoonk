@@ -11,6 +11,7 @@ beforeEach(() => {
   vi.stubEnv("VERCEL_ORG_ID", "test-team");
   vi.stubEnv("VERCEL_PROJECT_ID_API", "api-project");
   vi.stubEnv("VERCEL_PROJECT_ID_SITES", "sites-project");
+  vi.stubEnv("VERCEL_PROJECT_ID_TEAMS", "teams-project");
   vi.stubEnv("VERCEL_PROJECT_ID_MAIN", "main-project");
   vi.stubEnv("VERCEL_PROJECT_ID_ADMIN", "admin-project");
   vi.stubEnv("VERCEL_PROJECT_ID_BRANDS", "brands-project");
@@ -232,6 +233,7 @@ describe(deploy, () => {
       "/v2/deployments/dpl-brands-project/aliases": "zoonk-brands-pr-42-zoonk.vercel.app",
       "/v2/deployments/dpl-main-project/aliases": "zoonk-pr-42-zoonk.vercel.app",
       "/v2/deployments/dpl-sites-project/aliases": "zoonk-sites-pr-42-zoonk.vercel.app",
+      "/v2/deployments/dpl-teams-project/aliases": "zoonk-teams-pr-42-zoonk.vercel.app",
     });
   });
 
