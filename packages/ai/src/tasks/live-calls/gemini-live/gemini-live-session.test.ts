@@ -82,7 +82,7 @@ describe("a Gemini Live session", () => {
 
     await createGeminiLiveSession({
       ...SESSION,
-      pace: "exam",
+      pace: "longTurns",
       turns: [{ speaker: "learner", text: "Is the room free?" }],
     });
 

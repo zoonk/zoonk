@@ -8,7 +8,8 @@ export type LiveCallBrief = {
   instructions: string;
   /** What the character is asked to say first. */
   opening: string;
-  pace: "conversation" | "exam";
+  /** `longTurns`: the person may stop to think for seconds inside one answer. */
+  pace: "conversation" | "longTurns";
   /** What the character speaks, and the country whose accent it has. */
   spoken: { language: string; region: string | null };
 };

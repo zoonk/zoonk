@@ -10,6 +10,7 @@ import { isCefrLevel } from "@zoonk/utils/cefr";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type ReadingScript } from "@zoonk/utils/reading-script";
 import { isUuid } from "@zoonk/utils/uuid";
+import { type LiveCallBrief } from "../../../live-calls/live-call-owner";
 import { type LiveCallScript } from "../../../live-calls/live-call-script-contract";
 import { type CheckpointKind } from "../../../sessions/brain-power";
 import { type ExamTaskSnapshot, type ExamTaskView } from "../../exam-speaking/speaking-contract";
@@ -189,7 +190,7 @@ function toResult({
 
 type LiveCall = {
   instructions: string;
-  pace: "conversation" | "exam";
+  pace: LiveCallBrief["pace"];
   script: LiveCallScript;
   /** Whose accent the character has: an exam\'s own, whatever the learner\'s country. */
   targetRegion: string | null;
@@ -248,7 +249,7 @@ export function getLiveCallBuilder({
 
   return (continuesCall) => ({
     instructions: buildLiveConversationInstructions({ ...params, continuesCall }),
-    pace: examiner ? "exam" : "conversation",
+    pace: examiner ? "longTurns" : "conversation",
     script: buildLiveCallScript({
       character: data.character,
       continuesCall,

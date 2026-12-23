@@ -17,7 +17,7 @@ const BAD_GATEWAY = 502;
  * learner pausing a second inside a sentence, and 1.2 s didn't; in an exam's long turn 1.2 s cut in
  * at every pause to think, and 3 s waited through pauses of 2.5 s.
  */
-const TURN_ENDS_AFTER_MS = { conversation: 1200, exam: 3000 };
+const TURN_ENDS_AFTER_MS = { conversation: 1200, longTurns: 3000 };
 
 function readField(answer: unknown, field: string): string {
   const value = getString(answer, field);
@@ -42,7 +42,7 @@ export async function createGeminiLiveSession({
   voice,
 }: {
   instructions: string;
-  pace: "conversation" | "exam";
+  pace: "conversation" | "longTurns";
   signal: AbortSignal;
   turns: readonly LiveCallTurn[];
   voice: GeminiLiveVoice;

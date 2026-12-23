@@ -265,7 +265,7 @@ describe("live calls", () => {
 
   it.each([
     { kind: "practice", pace: "conversation" },
-    { kind: "examSpeaking", pace: "exam" },
+    { kind: "examSpeaking", pace: "longTurns" },
   ] as const)("waits as long as a $kind call needs while the learner thinks", async (call) => {
     const { conversation } = await learner({ kind: call.kind, plus: true });
     await live(conversation.id);
