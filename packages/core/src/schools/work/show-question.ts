@@ -1,0 +1,72 @@
+import { toQuestionView } from "../../learner/_utils/choice-items";
+import { toMathQuestionView } from "../../learner/_utils/math-items";
+import { toTypedQuestionView } from "../../learner/_utils/typed-items";
+import { withWrittenNumbers } from "../../library/items/item-math";
+import { toOrderedMatchQuestion } from "../../sessions/_utils/match-items";
+import { toArrangedOrderQuestion } from "../../sessions/_utils/order-items";
+import { type GivenQuestion } from "./assignment-content";
+import { toBankQuestion } from "./grade-question";
+
+const NO_EXTRAS = { entry: null, key: null, left: null, right: null, select: null, unit: null };
+
+function toView(question: GivenQuestion, choices: readonly number[]) {
+  const item = toBankQuestion(question);
+
+  switch (item.format) {
+    case "matchPairs":
+      return toOrderedMatchQuestion({ item, order: choices });
+    case "multipleChoice":
+      return toQuestionView({
+        ...item,
+        content: {
+          ...item.content,
+          options: choices.flatMap((index) => item.content.options[index] ?? []),
+        },
+      });
+    case "trueFalse":
+      return toQuestionView(item);
+    case "numeric":
+      return toMathQuestionView({
+        item,
+        version: withWrittenNumbers({ ...item.content, language: item.language }),
+      });
+    case "order":
+      return toArrangedOrderQuestion({ item, order: choices });
+    case "typed":
+      return toTypedQuestionView(item);
+    case "essay":
+    case "spoken":
+      return {
+        context: item.content.context,
+        format: item.format,
+        image: null,
+        options: null,
+        question: item.content.question,
+        visual: null,
+      };
+    default:
+      throw new Error("Unknown question format.");
+  }
+}
+
+/** The question as one version asks it, with nothing that gives its answer away. */
+export function showQuestion({
+  choices,
+  question,
+}: {
+  choices: readonly number[];
+  question: GivenQuestion;
+}) {
+  return {
+    ...NO_EXTRAS,
+    ...toView(question, choices),
+    citation: question.citation,
+    itemId: question.itemId,
+    points: question.points,
+    questionId: question.id,
+    set: question.set,
+    skillId: question.skillId,
+  };
+}
+
+export type ShownQuestion = ReturnType<typeof showQuestion>;
