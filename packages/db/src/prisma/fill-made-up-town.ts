@@ -1,4 +1,3 @@
-import { reportFailure } from "@zoonk/utils/logger";
 import { Client } from "pg";
 import { asAppRole, giveToAppRole } from "../app-role";
 import { requireCheckoutDatabase } from "../checkout-database";
@@ -138,27 +137,20 @@ async function makeEmptyTown(): Promise<void> {
   await server.end();
 }
 
-async function main() {
-  await makeEmptyTown();
-  const client = await connect(TOWN_URL);
+await makeEmptyTown();
+const client = await connect(TOWN_URL);
 
-  // Every row here points where it should by how it's made, and checking each would take most of the time.
-  await client.query("SET session_replication_role = replica; SET synchronous_commit = off");
+// Every row here points where it should by how it's made, and checking each would take most of the time.
+await client.query("SET session_replication_role = replica; SET synchronous_commit = off");
 
-  for (const [name, sql] of Object.entries({ ANSWERS, DAYS, ID, MARKS, MESSAGES, PEOPLE, WORK })) {
-    const started = performance.now();
-    // oxlint-disable-next-line no-await-in-loop -- Each part names rows of the ones before it.
-    await client.query(sql);
-    process.stdout.write(`${name.toLowerCase()} ${Math.round(performance.now() - started)} ms\n`);
-  }
-
-  await client.query("VACUUM ANALYZE");
-  await giveToAppRole(client);
-  await client.end();
-  process.stdout.write(`Connect as the app does: ${asAppRole(TOWN_URL)}\n`);
+for (const [name, sql] of Object.entries({ ANSWERS, DAYS, ID, MARKS, MESSAGES, PEOPLE, WORK })) {
+  const started = performance.now();
+  // oxlint-disable-next-line no-await-in-loop -- Each part names rows of the ones before it.
+  await client.query(sql);
+  process.stdout.write(`${name.toLowerCase()} ${Math.round(performance.now() - started)} ms\n`);
 }
 
-main().catch((error: unknown) => {
-  reportFailure("The made-up town wasn't filled", { error });
-  process.exitCode = 1;
-});
+await client.query("VACUUM ANALYZE");
+await giveToAppRole(client);
+await client.end();
+process.stdout.write(`Connect as the app does: ${asAppRole(TOWN_URL)}\n`);

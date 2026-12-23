@@ -10,7 +10,10 @@ const asApp = {
   DATABASE_URL_UNPOOLED: asAppRole(DATABASE_URL_UNPOOLED),
 };
 
-Object.assign(process.env, asApp);
+Object.assign(process.env, asApp, {
+  // Each worker loads this file again, with the address it replaced already gone.
+  SUPERUSER_DATABASE_URL: process.env.SUPERUSER_DATABASE_URL ?? DATABASE_URL_UNPOOLED,
+});
 
 const config = createBaseConfig({
   globalSetup: "./e2e/give-database.ts",

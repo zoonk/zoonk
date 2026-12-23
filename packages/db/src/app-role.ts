@@ -1,4 +1,4 @@
-import { type Client } from "pg";
+import { Client } from "pg";
 
 /**
  * Production's connection isn't a superuser, and ours is, on our machines and in CI. A superuser may
@@ -60,4 +60,16 @@ export async function giveToAppRole(client: Client): Promise<void> {
       EXECUTE format('ALTER DATABASE %I OWNER TO ${APP_ROLE}', current_database());
     END $$;
   `);
+}
+
+/** The same, for a database a suite keeps between runs, as the browser tests do. */
+export async function giveDatabaseToAppRole(url: string): Promise<void> {
+  const client = new Client({ connectionString: url });
+  await client.connect();
+
+  try {
+    await giveToAppRole(client);
+  } finally {
+    await client.end();
+  }
 }

@@ -169,63 +169,63 @@ export async function makeSchoolWorld() {
     ],
   });
 
-  await writeSchool({
-    ...shared,
-    confirmed: true,
-    families: Object.entries(FAMILIES).map(([persona, family]) => ({
-      ...family,
-      email: persona === "mother" ? accounts.mother.email : accounts.father.email,
-    })),
-    key: keys.home,
-    name: "Riverside Middle School",
-    parentKey: keys.town,
-    staff: [
-      ...Object.entries(STAFF).map(([persona, adult]) => ({
-        ...adult,
-        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The keys of `STAFF` are its people.
-        email: accounts[persona as keyof typeof STAFF].email,
+  // The town is there, so the schools that name it can come together.
+  await Promise.all([
+    writeSchool({
+      ...shared,
+      confirmed: true,
+      families: Object.entries(FAMILIES).map(([persona, family]) => ({
+        ...family,
+        email: persona === "mother" ? accounts.mother.email : accounts.father.email,
       })),
-      {
-        email: accounts.teacherAndParent.email,
-        name: ["Theo", "Park"],
-        place: { inClass: "6A", subject: "math" },
-        role: "teacher",
-      },
-    ],
-  });
-
-  await writeSchool({
-    ...shared,
-    confirmed: true,
-    key: keys.sibling,
-    name: "Hilltop Middle School",
-    parentKey: keys.town,
-    staff: [...withoutEmail, STAFF.principal],
-  });
-
-  await writeSchool({
-    ...shared,
-    confirmed: true,
-    families: [
-      {
-        children: [{ maySee: true, name: AVA }],
-        email: accounts.teacherAndParent.email,
-        name: ["Theo", "Park"],
-        relation: "father",
-      },
-    ],
-    key: keys.stranger,
-    name: "Harbor Academy",
-    staff: [{ ...STAFF.principal, email: accounts.strangerPrincipal.email }, STAFF.counselor],
-  });
-
-  await writeSchool({
-    ...shared,
-    confirmed: false,
-    key: keys.practice,
-    name: "Someone's practice space",
-    staff: [{ ...STAFF.principal, email: accounts.practicePrincipal.email }],
-  });
+      key: keys.home,
+      name: "Riverside Middle School",
+      parentKey: keys.town,
+      staff: [
+        ...Object.entries(STAFF).map(([persona, adult]) => ({
+          ...adult,
+          // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The keys of `STAFF` are its people.
+          email: accounts[persona as keyof typeof STAFF].email,
+        })),
+        {
+          email: accounts.teacherAndParent.email,
+          name: ["Theo", "Park"],
+          place: { inClass: "6A", subject: "math" },
+          role: "teacher",
+        },
+      ],
+    }),
+    writeSchool({
+      ...shared,
+      confirmed: true,
+      key: keys.sibling,
+      name: "Hilltop Middle School",
+      parentKey: keys.town,
+      staff: [...withoutEmail, STAFF.principal],
+    }),
+    writeSchool({
+      ...shared,
+      confirmed: true,
+      families: [
+        {
+          children: [{ maySee: true, name: AVA }],
+          email: accounts.teacherAndParent.email,
+          name: ["Theo", "Park"],
+          relation: "father",
+        },
+      ],
+      key: keys.stranger,
+      name: "Harbor Academy",
+      staff: [{ ...STAFF.principal, email: accounts.strangerPrincipal.email }, STAFF.counselor],
+    }),
+    writeSchool({
+      ...shared,
+      confirmed: false,
+      key: keys.practice,
+      name: "Someone's practice space",
+      staff: [{ ...STAFF.principal, email: accounts.practicePrincipal.email }],
+    }),
+  ]);
 
   const placeOf = (key: string) => toPlace({ className: "6A", key, student: AVA });
   const home = placeOf(keys.home);
