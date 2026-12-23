@@ -15,6 +15,7 @@ import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getRun, start } from "workflow/api";
+import { linkGuestAccount } from "../../../../../../packages/auth/src/guests/link-guest-account";
 import {
   getBillPeriod,
   payingCompany,
@@ -207,6 +208,61 @@ describe("a company's plan", () => {
 
     expect(problems).toHaveLength(1);
     expect(answerBrandProblem).toHaveBeenCalledOnce();
+  });
+
+  it("answers a guest who makes an account while their request is read", async () => {
+    const { organization } = await brandSiteFixture();
+    const { request, user } = await bringProblem(organization.id);
+    const account = await userFixture();
+    await prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } });
+
+    vi.mocked(understandBrandNeed).mockImplementationOnce(async (...args) => {
+      await linkGuestAccount({ account: { id: account.id }, guestUserId: user.id });
+      return understandBrandNeed(...args);
+    });
+
+    await getRun(await startBrandRequestRun(request.id)).returnValue;
+
+    await expect(
+      prisma.onboardingDraft.findUniqueOrThrow({ where: { id: request.id } }),
+    ).resolves.toMatchObject({ status: "understood", userId: account.id });
+  });
+
+  it("opens on the person's own words when a guest makes an account while the plan is written", async () => {
+    const { organization } = await brandSiteFixture();
+    const asked = await bringProblem(organization.id);
+    const guestUserId = asked.user.id;
+    const account = await userFixture();
+    await prisma.user.update({ data: { isAnonymous: true }, where: { id: guestUserId } });
+    await getRun(await startBrandRequestRun(asked.request.id)).returnValue;
+
+    const explained = await vi.mocked(generateQuickExplanation).getMockImplementation()?.(
+      {} as never,
+    );
+
+    vi.mocked(generateQuickExplanation).mockImplementation(async () => {
+      await linkGuestAccount({ account, guestUserId });
+      return explained as never;
+    });
+
+    const { goalId, run } = await startPlan(asked);
+
+    try {
+      await vi.waitFor(
+        async () => {
+          const titles = await listPlanTitles(goalId);
+
+          expect(titles[0]).toBe("Your late payers");
+        },
+        { interval: 250, timeout: 20_000 },
+      );
+    } finally {
+      await run.cancel();
+    }
+
+    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goalId } })).resolves.toMatchObject({
+      userId: account.id,
+    });
   });
 
   it("gives back what a request set aside once its lessons are named, or nobody could read it", async () => {

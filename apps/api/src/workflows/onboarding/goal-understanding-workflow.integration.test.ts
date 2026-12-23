@@ -18,6 +18,7 @@ import {
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getRun, start } from "workflow/api";
+import { linkGuestAccount } from "../../../../../packages/auth/src/guests/link-guest-account";
 import { taskResult } from "../_test-utils/recorded-outputs";
 import { startUploadReading } from "../research/read-upload-workflow";
 import { goalUnderstandingWorkflow } from "./goal-understanding-workflow";
@@ -170,6 +171,31 @@ describe(goalUnderstandingWorkflow, () => {
         goals: [{ countryDependent: false, draft: { title: "Pass the bar" }, examDates: [] }],
       },
     });
+  });
+
+  it("understands a guest's goal when they make an account while it's read", async () => {
+    const [guest, account] = await Promise.all([userFixture(), userFixture()]);
+    await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } });
+    vi.mocked(classifyCourseIntent).mockResolvedValue(taskResult({ intent: "learn" as const }));
+
+    vi.mocked(understandGoal).mockImplementation(async () => {
+      await linkGuestAccount({ account: { id: account.id }, guestUserId: guest.id });
+      return taskResult({ choices: [], question: "Which subject?", route: "unclear" as const });
+    });
+
+    const draft = await onboardingDraftFixture({
+      prompt: `test on Friday ${randomUUID()}`,
+      status: "understanding",
+      userId: guest.id,
+    });
+
+    const run = await start(goalUnderstandingWorkflow, [{ draftId: draft.id }]);
+
+    await expect(run.returnValue).resolves.toMatchObject({ status: "understood" });
+
+    await expect(
+      prisma.onboardingDraft.findUniqueOrThrow({ where: { id: draft.id } }),
+    ).resolves.toMatchObject({ status: "understood", userId: account.id });
   });
 
   it("reads the words with the learner's material, apart from the words read alone, and looks up no public exam for a test on it", async () => {

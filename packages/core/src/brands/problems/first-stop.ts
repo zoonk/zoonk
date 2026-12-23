@@ -28,7 +28,7 @@ import { readBrandUnderstanding } from "./_utils/read-understanding";
 import { loadRequestFiles } from "./_utils/request-files";
 import { findGoalAnswer } from "./answer-course";
 import { toCheckedChart } from "./file-numbers";
-import { type FirstStopTarget } from "./first-stop-target";
+import { type FirstStopTarget, readFirstStopOwner } from "./first-stop-target";
 
 const FIRST_STOP: PlanItemFacts = { firstStop: true };
 
@@ -82,7 +82,7 @@ export async function writeFirstStop({
   }
 
   const { chart, data, provenance } = await generateQuickExplanation({
-    analytics: toContentAnalytics({ analytics, scope: onlyLearner(target.userId), workflowRunId }),
+    analytics: toContentAnalytics({ analytics, scope: onlyLearner(draft.userId), workflowRunId }),
     company,
     country: null,
     language: target.language,
@@ -109,18 +109,22 @@ export async function saveFirstStop({
   target: FirstStopTarget;
   workflowRunId: string;
   written: WrittenFirstStop;
-}): Promise<SavedExplanation> {
-  const skillId = await createOwnSkill({ explanation, key: target.key, provenance, target });
+}): Promise<SavedExplanation & { isGuest: boolean }> {
+  const { isGuest, userId } = await readFirstStopOwner(target);
+  const scope = { language: target.language, ownerId: userId };
+  const skillId = await createOwnSkill({ explanation, key: target.key, provenance, ...scope });
 
-  return saveExplanationLesson({
+  const saved = await saveExplanationLesson({
     explanation,
     key: target.key,
     provenance,
-    scope: { language: target.language, ownerId: target.userId },
+    scope,
     skillId,
     steps,
     workflowRunId,
   });
+
+  return { ...saved, isGuest };
 }
 
 /**
@@ -129,12 +133,17 @@ export async function saveFirstStop({
  */
 export async function placeFirstStop({
   lessonId,
-  target: { goalId, userId },
+  target,
 }: {
   lessonId: string;
   target: FirstStopTarget;
 }): Promise<void> {
-  const answer = await findGoalAnswer(goalId);
+  const { goalId } = target;
+
+  const [answer, { userId }] = await Promise.all([
+    findGoalAnswer(goalId),
+    readFirstStopOwner(target),
+  ]);
 
   await writeLearnerChange({ goalIds: [goalId], planInputs: true, userId }, async (tx) => {
     const plan = await tx.plan.findUnique({
