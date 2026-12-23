@@ -4,9 +4,8 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { CURRENT_STEPS } from "../../../library/lessons/lesson-versions";
 import { readSavedStepMarks } from "../../../library/marks/step-marks";
-import { SECOND_TAKE_KEY_WHERE } from "../../../library/second-takes/second-take-identity";
 import { type BrandActor } from "../../_utils/brand-actor";
-import { contentSeenBy } from "../../_utils/team-only";
+import { findOtherWays } from "../../courses/_utils/other-ways";
 
 const explanationSchema = z.object({
   answer: z.string().meta({ description: "The wrong answer it's for" }),
@@ -139,19 +138,7 @@ export async function readLessonPractice(actor: BrandActor, lessonId: string) {
         ...(!seesTeam && { teamOnly: false }),
       },
     }),
-    prisma.lesson.findMany({
-      orderBy: { id: "asc" },
-      select: { id: true, title: true },
-      where: {
-        AND: [SECOND_TAKE_KEY_WHERE, contentSeenBy(actor)],
-        contentStatus: "completed",
-        id: { not: lessonId },
-        organizationId,
-        ownerId: null,
-        setAsideAt: null,
-        skills: { some: { skillId } },
-      },
-    }),
+    findOtherWays({ actor, lessonId, skillIds: skillId.in }),
   ]);
 
   return {

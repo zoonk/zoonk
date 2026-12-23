@@ -1,6 +1,6 @@
 import { isExampleQuote, isUnderlineQuote } from "@zoonk/ai/tasks/lesson-marks/mark-quotes";
 import { z } from "zod";
-import { readSavedLessonMap } from "../../../library/lessons/lesson-map";
+import { type SavedLessonMapIdea, readSavedLessonMap } from "../../../library/lessons/lesson-map";
 import {
   type SavedStepMarks,
   canShowIcon,
@@ -11,11 +11,34 @@ import { toMarksNeedScreen } from "../../_utils/screen-marks";
 import { type Screen, type ScreenList } from "./schema";
 import { type ScreenLesson } from "./snapshot";
 
+/** What the map says about an idea before the lesson, and its drawing, tell its old words. */
+function reword(
+  old: SavedLessonMapIdea | null | undefined,
+  { about: line, ...words }: Pick<SavedLessonMapIdea, "label" | "text"> & { about?: string | null },
+  byCompany: boolean,
+): SavedLessonMapIdea {
+  const said = { ...words, ...(line && { about: line }) };
+
+  if (line === null && old) {
+    const { about: _about, ...silent } = old;
+    return reword(silent, words, byCompany);
+  }
+
+  if (!old || !byCompany || (old.label === said.label && old.text === said.text)) {
+    return { ...old, ...said };
+  }
+
+  const { about: _about, iconId, ...rest } = old;
+  return { ...rest, ...(old.label === said.label && { iconId }), ...said };
+}
+
 export function mapIdeas({
+  byCompany,
   list,
   lesson,
   problems,
 }: {
+  byCompany: boolean;
   list: ScreenList;
   lesson: ScreenLesson;
   problems: string[];
@@ -41,7 +64,7 @@ export function mapIdeas({
 
     if ("text" in entry) {
       const { from: _from, ...said } = entry;
-      return [{ ...old, ...said }];
+      return [reword(old, said, byCompany)];
     }
 
     return old ? [old] : [];

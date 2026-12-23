@@ -4,6 +4,18 @@ import { BRAND_PRICES, type BrandAmounts } from "./amounts";
 
 type PriceLine = { name: string; note?: string; price: string };
 
+/** An estimate in the words every one uses, for what a press would cost. */
+export function useEstimatedPrice(locale: string): (cents: number) => string {
+  const t = useExtracted("brandPrices");
+
+  return (cents) =>
+    t({
+      description: "[price-estimate] An estimated price, such as About $0.60.",
+      message: "About {price}",
+      values: { price: formatPrice(cents, DEFAULT_CURRENCY, locale) },
+    });
+}
+
 /**
  * What a company pays, in the words every screen with a price uses. An approval passes the `amounts`
  * it signs.
@@ -19,6 +31,7 @@ export function useBrandPriceLines(
 } {
   const t = useExtracted("brandPrices");
   const price = (cents: number) => formatPrice(cents, DEFAULT_CURRENCY, locale);
+  const estimate = useEstimatedPrice(locale);
 
   return {
     ai: {
@@ -32,11 +45,7 @@ export function useBrandPriceLines(
           "Under the price of AI usage on a company's prices. “We” is Zoonk: a lesson the company's own AI writes has no such cost. A lesson is written once, paid for once, and everyone who needs it gets the same one.",
         message: "For each new lesson we write. You pay once, everyone reuses it.",
       }),
-      price: t({
-        description: "[price-estimate] An estimated price, such as About $0.60.",
-        message: "About {price}",
-        values: { price: price(amounts.newLessonAi) },
-      }),
+      price: estimate(amounts.newLessonAi),
     },
     lesson: {
       name: t({

@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
 import { type ItemFormat } from "@zoonk/db";
+import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
 import { asStoredJson } from "../../_utils/stored-json";
 import { checkItem } from "../../library/items/item-checks";
@@ -74,6 +75,35 @@ function problemsOf({ content, format }: ParsedItemContent, language: string): s
   });
 }
 
+function hasRepeats(texts: readonly string[]): boolean {
+  return new Set(texts.map((entry) => normalizeString(entry))).size !== texts.length;
+}
+
+/**
+ * What a company's question can't be without: how it's worded is the company's call. A numeric one
+ * is computed, so it's checked as ours are.
+ */
+function companyProblems(parsed: ParsedItemContent, language: string): string[] {
+  const { content, format } = parsed;
+
+  if (format === "numeric") {
+    return problemsOf(parsed, language);
+  }
+
+  if (format !== "multipleChoice") {
+    return [];
+  }
+
+  const { options, select } = content;
+  const right = options.filter((option) => option.isCorrect).length;
+  const isAnswerable = select === "all" ? right > 0 && right < options.length : right === select;
+
+  return [
+    ...(isAnswerable ? [] : ["Mark the right answer."]),
+    ...(hasRepeats(options.map((option) => option.text)) ? ["Two answers say the same."] : []),
+  ];
+}
+
 type CheckedContent = { after: Json } | Refusal;
 
 /**
@@ -108,11 +138,13 @@ function visualSourceProblems({
 export function checkItemContent({
   inPlace,
   allowUnchanged = false,
+  byCompany = false,
   item,
   sent,
 }: {
   inPlace: boolean;
   allowUnchanged?: boolean;
+  byCompany?: boolean;
   item: { content: unknown; format: ItemFormat; id: string; language: string };
   sent: Json;
 }): CheckedContent {
@@ -142,7 +174,7 @@ export function checkItemContent({
   }
 
   const problems = [
-    ...problemsOf(after, item.language),
+    ...(byCompany ? companyProblems : problemsOf)(after, item.language),
     ...visualSourceProblems({ after, before }),
   ];
 

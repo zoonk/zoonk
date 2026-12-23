@@ -1,59 +1,27 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import {
-  type RewriteLessonLineParams,
-  rewriteLessonLine,
-} from "@zoonk/ai/tasks/brands/rewrite-lesson-line";
+import { rewriteLessonLine } from "@zoonk/ai/tasks/brands/rewrite-lesson-line";
 import { prisma } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { type BrandRefusal, getBrandEditor } from "../_utils/brand-actor";
 import { holdCompanyWork } from "../billing/hold-company-work";
 import { settleHold } from "../billing/holds";
-import { type EditableText, readEditableTexts } from "./_utils/screen-edits";
-import { MAX_LINE_REQUEST, MAX_LINE_TEXT } from "./line-limits";
+import { MAX_LINE_REQUEST, MAX_LINE_TEXT, MAX_SCREEN_WORDS } from "./line-limits";
 
 const REWRITE_MICROS = 3000;
-const MAX_DEPTH = 12;
-const MAX_KEY = 60;
 
 const askSchema = z.strictObject({
   lessonId: uuidSchema(),
-  /** The line as the person has it now, which can already differ from what's published. */
+  /** The line as the person has it now, which can differ from what's published, or be new. */
   line: z.string().trim().min(1).max(MAX_LINE_TEXT),
-  path: z.array(z.string().max(MAX_KEY)).min(1).max(MAX_DEPTH),
   request: z.string().trim().min(1).max(MAX_LINE_REQUEST),
-  screenId: uuidSchema(),
+  role: z.enum(["rightAnswer", "text", "title", "wrongAnswer"]),
+  /** Everything its screen says as they have it. */
+  screen: z.string().max(MAX_SCREEN_WORDS),
 });
 
 export type LineAsk = z.infer<typeof askSchema>;
-
-function toRole({ correct, role }: EditableText): RewriteLessonLineParams["role"] {
-  if (role === "answer") {
-    return correct === false ? "wrongAnswer" : "rightAnswer";
-  }
-
-  return role;
-}
-
-/** The screen as it would read with the person's own draft of the line in it. */
-function describeScreen({
-  line,
-  texts,
-  picked,
-}: {
-  line: string;
-  picked: EditableText;
-  texts: readonly EditableText[];
-}): string {
-  return texts
-    .map((entry) => {
-      const words = entry === picked ? line : entry.text;
-      return entry.correct ? `${words} (right)` : words;
-    })
-    .join("\n");
-}
 
 /**
  * Writes one line of a lesson again the way someone on the team asked. It comes back as a draft for
@@ -83,22 +51,14 @@ export async function suggestLine({
     return { status: "invalid" };
   }
 
-  const { lessonId, line, path, request, screenId } = parsed.data;
+  const { lessonId, ...line } = parsed.data;
 
-  const screen = await prisma.step.findFirst({
-    include: { lesson: { select: { language: true, title: true } } },
-    where: {
-      ...CURRENT_STEPS,
-      id: screenId,
-      lesson: { id: lessonId, organizationId: editor.organizationId, ownerId: null },
-    },
+  const lesson = await prisma.lesson.findFirst({
+    select: { language: true, title: true },
+    where: { id: lessonId, organizationId: editor.organizationId, ownerId: null },
   });
 
-  const texts = screen ? readEditableTexts(screen) : [];
-  const key = path.join("\n");
-  const picked = texts.find((entry) => entry.canEdit && entry.path.join("\n") === key);
-
-  if (!screen || !picked) {
+  if (!lesson) {
     return { status: "notFound" };
   }
 
@@ -117,13 +77,10 @@ export async function suggestLine({
 
   // A lesson can be the team's alone, so nothing here goes to a provider that trains on it.
   const { data } = await rewriteLessonLine({
+    ...line,
     analytics: { contentScope: "personal", distinctId: editor.userId, holdId },
-    language: screen.lesson.language,
-    lesson: screen.lesson.title,
-    line,
-    request,
-    role: toRole(picked),
-    screen: describeScreen({ line, picked, texts }),
+    language: lesson.language,
+    lesson: lesson.title,
   }).finally(() => settleHold(holdId));
 
   return data.fits ? { status: "ready", text: data.text } : { status: "unfit" };

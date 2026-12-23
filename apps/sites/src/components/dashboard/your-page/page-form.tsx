@@ -3,6 +3,8 @@
 import { publishPageAction } from "@/lib/dashboard/change-actions";
 import { type EditableBrandPage } from "@zoonk/core/brands/pages/get-brand-page";
 import { PAGE_LIMITS } from "@zoonk/core/brands/pages/page-limits";
+import { TextField } from "@zoonk/editor/changes/text-field";
+import { TheirChange } from "@zoonk/editor/changes/their-change";
 import {
   ListGroup,
   ListRowContent,
@@ -13,8 +15,6 @@ import {
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { PagePreview } from "../page-preview";
-import { TextField } from "../text-field";
-import { TheirChange } from "../their-change";
 import { useDraft } from "../use-draft";
 import { usePublish } from "../use-publish";
 import { ColorField } from "./color-field";

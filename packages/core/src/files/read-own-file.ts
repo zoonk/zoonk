@@ -49,6 +49,7 @@ async function isPictureHere({ pathname, ...learner }: FileRequest & { organizat
   const picture = await prisma.mediaAsset.findFirst({
     select: {
       items: { select: { organizationId: true } },
+      organizationId: true,
       stepOptions: { select: { step: { select: { lessonId: true } } } },
       steps: { select: { lessonId: true } },
     },
@@ -64,6 +65,11 @@ async function isPictureHere({ pathname, ...learner }: FileRequest & { organizat
   }
 
   const shown = [...picture.steps, ...picture.stepOptions.map(({ step }) => step)];
+
+  // Its team just added it, and the lesson that will show it isn't published yet.
+  if (shown.length === 0 && picture.organizationId === learner.organizationId) {
+    return true;
+  }
 
   const opens = await Promise.all(
     [...new Set(shown.map(({ lessonId }) => lessonId))].map((id) =>

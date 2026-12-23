@@ -1,10 +1,16 @@
 import "server-only";
+import {
+  type MindMapStructure,
+  mindMapStructureSchema,
+} from "@zoonk/ai/tasks/mind-maps/mind-map-schema";
 import { type CourseLevel, type GenerationStatus, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
 
 type OutlineLesson = {
+  /** What people read about it before they start. */
+  description: string;
   /** A change someone proposed to it waits for an admin. */
   hasWaiting: boolean;
   id: string;
@@ -16,14 +22,18 @@ type OutlineLesson = {
 type OutlineChapter = {
   /** Its place's area and level, which moving chapters keeps. */
   area: string | null;
+  description: string;
   id: string;
   lessons: OutlineLesson[];
   level: CourseLevel;
+  /** The map people can open after the chapter, once someone asked for it. */
+  map: { hasPicture: boolean; id: string; structure: MindMapStructure } | null;
   title: string;
 };
 
 export type BrandCourseDetail = {
   chapters: OutlineChapter[];
+  description: string;
   id: string;
   /** Whether its lessons are named; `failed` can be asked for again when a problem asked for it. */
   outline: "failed" | "ready" | "writing";
@@ -39,6 +49,16 @@ function toOutline(status: GenerationStatus | null): BrandCourseDetail["outline"
   }
 
   return status === "failed" ? "failed" : "writing";
+}
+
+type MapRow = { id: string; imageUrl: string | null; status: GenerationStatus; structure: unknown };
+
+function toMap(row: MapRow | null): OutlineChapter["map"] {
+  const structure = mindMapStructureSchema.safeParse(row?.structure);
+
+  return row?.status === "completed" && structure.success
+    ? { hasPicture: row.imageUrl !== null, id: row.id, structure: structure.data }
+    : null;
 }
 
 /** One of the company's courses, whole, for its team to put in order. */
@@ -66,9 +86,14 @@ export async function getBrandCourse({
               chapter: {
                 include: {
                   lessons: {
-                    include: { lesson: { select: { contentStatus: true, id: true, title: true } } },
+                    include: {
+                      lesson: {
+                        select: { contentStatus: true, description: true, id: true, title: true },
+                      },
+                    },
                     orderBy: { position: "asc" },
                   },
+                  mindMap: { select: { id: true, imageUrl: true, status: true, structure: true } },
                 },
               },
             },
@@ -104,16 +129,20 @@ export async function getBrandCourse({
     course: {
       chapters: course.courseChapters.map(({ area, chapter, level }) => ({
         area,
+        description: chapter.description,
         id: chapter.id,
         lessons: chapter.lessons.map(({ lesson }) => ({
+          description: lesson.description,
           hasWaiting: waiting.has(lesson.id),
           id: lesson.id,
           isWritten: lesson.contentStatus === "completed",
           title: lesson.title,
         })),
         level,
+        map: toMap(chapter.mindMap),
         title: chapter.title,
       })),
+      description: course.description ?? "",
       id: course.id,
       outline: toOutline(course.outlineStatus),
       problemId: course.brandProblems[0]?.id ?? null,

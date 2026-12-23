@@ -20,6 +20,7 @@ import { type FixContext } from "../fix-handler";
 import { copyKeptAnswers } from "./kept-answers";
 import { linkVocabularyMedia, resolvePublishedScreens } from "./link-media";
 import { screenItemIds } from "./references";
+import { writeSaidAnswers } from "./said-answers";
 import { type ScreenSnapshot, type StoredScreens } from "./schema";
 
 async function updateKeptCheckQuestions(tx: TransactionClient, after: ScreenSnapshot) {
@@ -286,7 +287,7 @@ export async function applyLessonScreens(
         sources.map((row) => ({ ...row, stepId: id })),
       ),
     }),
-    copyKeptAnswers(tx, change),
+    copyKeptAnswers(tx, change).then(() => writeSaidAnswers(tx, { change, context, lesson })),
   ]);
 
   await settleVersion(tx, { isWritten: after.screens.length > 0, lesson, lessonId });

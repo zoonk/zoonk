@@ -1,86 +1,71 @@
 import "server-only";
-import { type ContentFix, prisma } from "@zoonk/db";
+import { type GenerationStatus, type ItemFormat, prisma } from "@zoonk/db";
+import { type JsonObject } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
-import { contentFixChangesSchema } from "../../content-fixes/contract";
-import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
-import { type BrandRefusal, DASHBOARD_CLIENT } from "../_utils/brand-actor";
+import { isSkillShared } from "../../content-fixes/_utils/shared-skill";
+import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
-import { toNamedPerson } from "../_utils/person-name";
-import { type ChangedWords, readChangedWords } from "../changes/_utils/changed-words";
-import { loadReviewNames } from "../changes/_utils/review-names";
-import { type EditableText, readEditableTexts } from "./_utils/screen-edits";
+import { type LessonChange, readApplied, readHistory } from "./_utils/lesson-history";
+import { type LessonIdea, readIdeas } from "./_utils/lesson-ideas";
+import {
+  type LessonScreen,
+  findEditedSteps,
+  isTypedFormat,
+  toContent,
+  toExplained,
+  toScreens,
+  toWebFile,
+} from "./_utils/lesson-screens";
+import { findOtherWays } from "./_utils/other-ways";
+import { practicedWith } from "./_utils/practice-questions";
+import { readEarlierIds } from "./_utils/screen-lineage";
+import { type SavedAnswer } from "./saved-answer";
 
-export type { EditableText } from "./_utils/screen-edits";
+export type { LessonChange } from "./_utils/lesson-history";
+export type { LessonIdea } from "./_utils/lesson-ideas";
+export type { LessonScreen } from "./_utils/lesson-screens";
 
-const HISTORY_SHOWN = 20;
-
-export type LessonScreen = {
+export type PracticeQuestion = {
+  content: JsonObject;
+  format: ItemFormat;
   id: string;
-  picture: { alt: string | null; url: string } | null;
-  texts: EditableText[];
+  /** People type the answer, so a wrong one can be explained. */
+  isTyped: boolean;
+  picture: string | null;
+  savedAnswers: SavedAnswer[];
 };
 
-export type LessonChange = {
-  at: string;
+/** What the lesson teaches, as review and progress name it. */
+export type LessonTopic = {
   id: string;
-  lines: ChangedWords[];
-  proposer: { image: string | null; name: string } | null;
-  undone: boolean;
-  /** A tool proposed it for them, such as Claude. */
-  viaTool: boolean;
+  /** Lessons that aren't the company's teach it too, so its name stays. */
+  isShared: boolean;
+  name: string;
 };
 
 export type BrandLessonDetail = {
   course: { id: string; title: string } | null;
+  description: string;
   history: LessonChange[];
   id: string;
+  /** Its chapter has no other lesson, so one goes with the other. */
+  isOnlyOne: boolean;
+  /** What the lesson teaches, in the order its map shows them. */
+  ideas: LessonIdea[];
   /** What it's written in, which isn't always what its team reads the dashboard in. */
   language: string;
+  /** Lessons that teach the same another way, to someone who missed it. */
+  otherWays: { id: string; title: string }[];
+  /** What practice and review ask about it, besides its own screens' questions. */
+  questions: PracticeQuestion[];
   screens: LessonScreen[];
   title: string;
+  topics: LessonTopic[];
+  /** `running` while our AI writes it, when nobody else may. */
+  writing: GenerationStatus;
 };
 
-function findHistory({ lessonId, organizationId }: { lessonId: string; organizationId: string }) {
-  return prisma.contentFix.findMany({
-    include: {
-      proposer: { select: { email: true, image: true, name: true } },
-      revertedBy: { select: { id: true }, where: { status: "applied" } },
-    },
-    orderBy: { id: "desc" },
-    take: HISTORY_SHOWN,
-    where: { organizationId, status: "applied", unit: "lesson", unitId: lessonId },
-  });
-}
-
-async function readHistory({
-  lessonId,
-  organizationId,
-}: {
-  lessonId: string;
-  organizationId: string;
-}): Promise<LessonChange[]> {
-  const fixes = await findHistory({ lessonId, organizationId });
-
-  const parsed = fixes.map((fix) => ({ changes: contentFixChangesSchema.parse(fix.changes), fix }));
-
-  const names = await loadReviewNames({
-    changes: parsed.flatMap(({ changes }) => changes),
-    organizationId,
-    units: fixes satisfies Pick<ContentFix, "unit" | "unitId">[],
-    viewer: { seesTeam: true },
-  });
-
-  return parsed.map(({ changes, fix }) => ({
-    at: (fix.decidedAt ?? fix.createdAt).toISOString(),
-    id: fix.id,
-    lines: readChangedWords(changes, names),
-    proposer: fix.proposer && toNamedPerson(fix.proposer),
-    undone: fix.revertedBy.length > 0,
-    viaTool: fix.proposerClientId !== DASHBOARD_CLIENT,
-  }));
-}
-
-/** One of the company's lessons as its team edits it: what each screen says, and what changed before. */
+/** One of the company's lessons as its team edits it: all it says, and what changed before. */
 export async function getBrandLesson({
   lessonId,
   organizationId,
@@ -99,13 +84,13 @@ export async function getBrandLesson({
   const lesson = isUuid(lessonId)
     ? await prisma.lesson.findFirst({
         include: {
+          chapters: { select: { chapter: { select: { _count: { select: { lessons: true } } } } } },
           homeChapter: {
             select: { homeCourse: { select: { archivedAt: true, id: true, title: true } } },
           },
-          steps: {
-            include: { mediaAsset: { select: { alt: true, url: true } } },
-            orderBy: { position: "asc" },
-            where: CURRENT_STEPS,
+          skills: {
+            orderBy: [{ createdAt: "asc" }, { skillId: "asc" }],
+            select: { skill: { select: { id: true, name: true } } },
           },
         },
         where: { id: lessonId, organizationId: reader.organizationId, ownerId: null },
@@ -116,20 +101,69 @@ export async function getBrandLesson({
     return { status: "notFound" };
   }
 
+  const { organizationId: ownerId } = reader;
+  const skills = lesson.skills.map(({ skill }) => skill);
+  const skillIds = skills.map(({ id }) => id);
+
+  const [items, otherWays, steps, topics] = await Promise.all([
+    prisma.item.findMany({
+      include: {
+        answerExplanations: { orderBy: { id: "asc" } },
+        mediaAsset: { select: { url: true } },
+      },
+      orderBy: { id: "asc" },
+      where: practicedWith({ organizationId: ownerId, skillIds }),
+    }),
+    findOtherWays({ actor: reader, lessonId, skillIds }),
+    findEditedSteps(lessonId),
+    Promise.all(
+      skills.map(async (skill) => ({
+        ...skill,
+        isShared: await isSkillShared(prisma, { organizationId: ownerId, skillId: skill.id }),
+      })),
+    ),
+  ]);
+
+  const applied = await readApplied({
+    itemIds: items.map((item) => item.id),
+    lessonId,
+    organizationId: ownerId,
+    skillIds,
+  });
+
+  const earlier = readEarlierIds({ changes: applied, ids: steps.map((step) => step.id) });
+
+  const [history, screens] = await Promise.all([
+    readHistory({ applied, organizationId: ownerId }),
+    toScreens({ earlier, steps }),
+  ]);
+
   const course = lesson.homeChapter?.homeCourse;
 
   return {
     lesson: {
       course: course && !course.archivedAt ? { id: course.id, title: course.title } : null,
-      history: await readHistory({ lessonId, organizationId: reader.organizationId }),
+      description: lesson.description,
+      history,
       id: lesson.id,
+      ideas: readIdeas(lesson.summary),
+      isOnlyOne: lesson.chapters.some(({ chapter }) => chapter._count.lessons === 1),
       language: lesson.language,
-      screens: lesson.steps.map(({ content, id, kind, mediaAsset }) => ({
-        id,
-        picture: mediaAsset?.url ? { alt: mediaAsset.alt, url: mediaAsset.url } : null,
-        texts: readEditableTexts({ content, kind }),
-      })),
+      otherWays,
+      questions: items
+        .filter((item) => item.retiredAt === null)
+        .map(({ answerExplanations, content, format, id, mediaAsset }) => ({
+          content: toContent(content),
+          format,
+          id,
+          isTyped: isTypedFormat(format),
+          picture: mediaAsset && toWebFile(mediaAsset.url),
+          savedAnswers: answerExplanations.map((answer) => toExplained(answer)),
+        })),
+      screens,
       title: lesson.title,
+      topics,
+      writing: lesson.contentStatus,
     },
     status: "ready",
     subscribed: reader.subscribed,

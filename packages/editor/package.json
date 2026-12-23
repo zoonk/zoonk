@@ -1,0 +1,50 @@
+{
+  "name": "@zoonk/editor",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./changes/text-field": "./src/changes/text-field.tsx",
+    "./changes/their-change": "./src/changes/their-change.tsx",
+    "./changes/undo-change": "./src/changes/undo-change.tsx",
+    "./changes/use-change-kind-words": "./src/changes/use-change-kind-words.ts",
+    "./changes/use-publish": "./src/changes/use-publish.ts",
+    "./lesson/being-written": "./src/lesson/being-written.tsx",
+    "./lesson/lesson-actions": "./src/lesson/lesson-actions.tsx",
+    "./lesson/lesson-editor": "./src/lesson/lesson-editor.tsx",
+    "./messages": "./src/messages.ts",
+    "./messages/*.po": "./messages/*.po"
+  },
+  "scripts": {
+    "i18n:extract": "eloqnt extract",
+    "i18n:lint": "eloqnt lint --strict",
+    "i18n": "translate-aligned --prepare i18n:extract",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsrs --noEmit"
+  },
+  "dependencies": {
+    "@zoonk/brand-prices": "workspace:*",
+    "@zoonk/core": "workspace:*",
+    "@zoonk/db": "workspace:*",
+    "@zoonk/learn": "workspace:*",
+    "@zoonk/player": "workspace:*",
+    "@zoonk/review": "workspace:*",
+    "@zoonk/ui": "workspace:*",
+    "@zoonk/utils": "workspace:*",
+    "react": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@zoonk/i18n": "workspace:*",
+    "@zoonk/tsconfig": "workspace:*",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "peerDependencies": {
+    "lucide-react": "catalog:",
+    "next": "catalog:",
+    "next-intl": "catalog:"
+  }
+}

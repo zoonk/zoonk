@@ -42,6 +42,7 @@ export async function copyKeptAnswers(tx: TransactionClient, change: StoredScree
       FROM tutor_figures
       JOIN screen_copies ON step_id = source_id
       WHERE is_same AND status = 'ready'
+        AND NOT (tutor_figures.id = ANY(${change.droppedDrawings ?? []}::uuid[]))
     )
     INSERT INTO tutor_shared_answers
       (step_id, suggestion, question, answer, model, prompt_version, run_id, generated_at)

@@ -95,6 +95,7 @@
       ],
       "project": ["src/**/*.{ts,tsx}!", "scripts/base-maps/**/*.ts", "!**/_test-utils/**!"]
     },
+    "packages/editor": { "entry": [".eloqnt/config.ts"] },
     "packages/db": {
       "entry": [
         "prisma.config.ts!",

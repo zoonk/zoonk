@@ -1,5 +1,5 @@
 import { type StoredChange } from "../../../content-fixes/contract";
-import { type ReviewPart } from "./review-item";
+import { type ReviewItem, type ReviewPart } from "./review-item";
 import { toReviewItems } from "./review-items";
 import { type ReviewNames } from "./review-names";
 import { changesLine } from "./screen-lines";
@@ -58,13 +58,17 @@ export function readChangedSetting(
 export type ChangeKind =
   | "archived"
   | "created"
+  | "highlight"
   | "merged"
   | "order"
+  | "picture"
   | "release"
   | "removed"
   | "restored"
   | "rewrite"
-  | "separated";
+  | "screen"
+  | "separated"
+  | "source";
 
 /** What happened to the thing itself, for a change that says nothing in words. */
 export function readChangeKind(
@@ -92,5 +96,27 @@ export function readChangeKind(
     return "rewrite";
   }
 
-  return items.some((item) => item.kind === "list" && item.of !== "languages") ? "order" : null;
+  if (
+    items.some(
+      (item) =>
+        (item.kind === "list" && item.of !== "languages") ||
+        (item.kind === "screen" && item.was !== null),
+    )
+  ) {
+    return "order";
+  }
+
+  return readScreenKind(items.filter((item) => item.kind === "screen"));
+}
+
+/** What changed on a screen beside its words. */
+function readScreenKind(
+  screens: readonly Extract<ReviewItem, { kind: "screen" }>[],
+): "highlight" | "picture" | "screen" | "source" | null {
+  if (screens.some(({ picture }) => picture.after?.url !== picture.before?.url)) {
+    return "picture";
+  }
+
+  const [fact] = screens.flatMap(({ facts }) => facts);
+  return fact?.part ?? (screens.some(({ hasUnseen }) => hasUnseen) ? "screen" : null);
 }

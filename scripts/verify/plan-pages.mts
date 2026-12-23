@@ -5,13 +5,13 @@ import { type PlanInput, type PlanQuestion, type PlannedCheck } from "./plan-che
 const APP_FILE = /^apps\/(?<app>admin|api|main)\/src\/app\/(?<rest>.+)$/u;
 
 const SCREEN =
-  /^(?:apps\/(?:admin|api|main)\/src\/|packages\/(?:learn|learner-web|player|ui)\/src\/)(?!.*\.test\.).*\.(?:tsx|css)$/u;
+  /^(?:apps\/(?:admin|api|main)\/src\/|packages\/(?:editor|learn|learner-web|player|ui)\/src\/)(?!.*\.test\.).*\.(?:tsx|css)$/u;
 
 const SHARED_SCREEN =
-  /^(?:packages\/(?:learn|learner-web|player|ui)\/src|apps\/main\/src\/(?:components|lib))\//u;
+  /^(?:packages\/(?:editor|learn|learner-web|player|ui)\/src|apps\/main\/src\/(?:components|lib))\//u;
 
 const WEB_LEARNER =
-  /^(?:apps\/main\/src|packages\/(?:learn|learner-web|player|ui)\/src)\/(?!.*\.test\.)/u;
+  /^(?:apps\/main\/src|packages\/(?:editor|learn|learner-web|player|ui)\/src)\/(?!.*\.test\.)/u;
 
 const COPY = /(?:\/messages\/[\w-]+\.po|\.xcstrings|\/res\/values[\w-]*\/strings[\w-]*\.xml)$/u;
 const PROMPT = /^packages\/ai\/src\/tasks\/.*(?:prompt|\.md$)/u;
@@ -20,7 +20,7 @@ const RUNTIME_SOURCE =
   /^(?:apps|packages)\/[^/]+\/src\/(?!.*\.test\.)(?!.*_test-utils).*\.[cm]?[jt]sx?$/u;
 
 const ENTRY_POINT =
-  /(?:\/route\.ts$|(?:^|\/)actions?\.ts$|^packages\/learner-web\/src\/(?:api\/|.*-actions?\.ts$)|^packages\/auth\/src\/)/u;
+  /(?:\/route\.ts$|(?:^|\/)actions?\.ts$|^packages\/(?:editor|learner-web)\/src\/(?:api\/|.*-actions?\.ts$)|^packages\/auth\/src\/)/u;
 
 const ROUTE_SHAPE = /(?:^|\/)(?:layout|loading|page|template)\.tsx$/u;
 const SCHEMA = /^packages\/db\/src\/prisma\/.*\.prisma$/u;

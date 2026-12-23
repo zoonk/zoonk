@@ -116,7 +116,17 @@ function lessonPartItems(change: ScreensChange): LessonItem[] {
     { after: byId(after.sentences), before: byId(before.sentences), of: "words" as const },
   ];
 
-  return parts.flatMap(({ of, ...part }): LessonItem[] => {
+  const answers = (change.said ?? []).map((line) => ({
+    after: line.after,
+    before: line.before,
+    correct: null,
+    role: "text" as const,
+  }));
+
+  const told: LessonItem[] =
+    answers.length > 0 ? [{ hasUnseen: false, kind: "lesson", lines: answers, of: "answers" }] : [];
+
+  const items = parts.flatMap(({ of, ...part }): LessonItem[] => {
     if (isDeepStrictEqual(part.after, part.before)) {
       return [];
     }
@@ -129,6 +139,8 @@ function lessonPartItems(change: ScreensChange): LessonItem[] {
       ? [{ hasUnseen: hasUnseen || changed.length === 0, kind: "lesson", lines: untold, of }]
       : [];
   });
+
+  return [...items, ...told];
 }
 
 function withoutImage(content: unknown): unknown {

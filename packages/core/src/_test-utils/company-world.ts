@@ -136,7 +136,10 @@ export async function companyWorld() {
     prisma.tutorFigure.create({
       data: {
         ...provenance,
-        content: { rows: [["Day 1", "Invoice sent"]] },
+        content: {
+          fields: { headings: ["When", "What"], rows: [["Day 1", "Invoice sent"]] },
+          template: "table",
+        },
         form: "table",
         status: "ready",
         stepId: worked.id,

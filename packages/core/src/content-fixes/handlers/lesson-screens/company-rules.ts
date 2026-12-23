@@ -1,6 +1,7 @@
 import { type StepKind } from "@zoonk/db/enums";
 import { collectJsonStrings } from "@zoonk/utils/json";
 import { isAnswerableStep } from "../../../lesson-player/lesson-run";
+import { MAX_SCREEN_TEXT } from "./limits";
 import { type Screen, type ScreenList } from "./schema";
 import { type ScreenLesson } from "./snapshot";
 
@@ -19,20 +20,53 @@ const KINDS = "hook, explanation, workedExample, check, activity and summary";
 /** A model of ours grades these each time someone answers, which nobody approved paying for. */
 const GRADED_BY_AI: ReadonlySet<unknown> = new Set(["shortWriting", "sketch", "speak"]);
 
-/** Several phone screens of text: nobody reads it as one. */
-const MAX_SCREEN_TEXT = 1200;
+type Entry = ScreenList["screens"][number];
+
+/** The first text nobody would read on a phone, unless the screen said it already. */
+function longTextProblem({
+  content,
+  path,
+  said = [],
+}: {
+  content: Entry["content"];
+  path: string;
+  said?: readonly string[];
+}): string[] {
+  const long = collectJsonStrings(content).find(
+    (text) => text.length > MAX_SCREEN_TEXT && !said.includes(text),
+  );
+
+  return long === undefined
+    ? []
+    : [
+        `${path}: a text of ${String(long.length)} characters is too long for a phone. Keep each under ${String(MAX_SCREEN_TEXT)}, better about 250, and give the rest screens of its own.`,
+      ];
+}
 
 function listProblems({
+  before,
   entry,
   path,
 }: {
-  entry: ScreenList["screens"][number];
+  before: readonly Screen[];
+  entry: Entry;
   path: string;
 }): string[] {
   if (!("kind" in entry)) {
-    return entry.remark
-      ? ["remark: a company's screens keep the example box that still fits."]
-      : [];
+    const original = before.find(({ id }) => id === entry.id);
+
+    return [
+      ...(entry.remark
+        ? ["remark: a company's screens keep the example box that still fits."]
+        : []),
+      ...(original?.kind === "activity"
+        ? []
+        : longTextProblem({
+            content: entry.content,
+            path,
+            said: collectJsonStrings(original?.content),
+          })),
+    ];
   }
 
   if (entry.kind === "typedAnswer") {
@@ -59,16 +93,7 @@ function listProblems({
     ];
   }
 
-  const long =
-    entry.kind === "activity"
-      ? undefined
-      : collectJsonStrings(entry.content).find((text) => text.length > MAX_SCREEN_TEXT);
-
-  return long === undefined
-    ? []
-    : [
-        `${path}: a text of ${String(long.length)} characters is too long for a phone. Keep each under ${String(MAX_SCREEN_TEXT)}, better about 250, and give the rest screens of its own.`,
-      ];
+  return entry.kind === "activity" ? [] : longTextProblem({ content: entry.content, path });
 }
 
 /** What a company's screens have to be, besides playable: free of our AI, readable and a lesson. */
@@ -89,7 +114,7 @@ export function companyScreenProblems({
       ? ["words: a new word or sentence joins every language lesson, so only Zoonk adds one."]
       : []),
     ...list.screens.flatMap((entry, index) =>
-      listProblems({ entry, path: `screens[${String(index)}]` }),
+      listProblems({ before: lesson.before.screens, entry, path: `screens[${String(index)}]` }),
     ),
     ...(isWhole && !screens.some((screen) => isAnswerableStep(screen))
       ? ["screens: nobody learns without answering. Add a check, better one every 2 or 3 screens."]

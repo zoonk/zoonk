@@ -6,6 +6,7 @@ import { buildScreens } from "./build";
 import { companyScreenProblems } from "./company-rules";
 import { checkProposedMedia } from "./media";
 import { changedRows, checkScreenReferences } from "./references";
+import { resolveSaidAnswers } from "./said-answers";
 import { type ScreenList, type StoredScreens } from "./schema";
 import { type ScreenLesson } from "./snapshot";
 import { distractorEffects, resolveVocabulary } from "./vocabulary";
@@ -71,7 +72,7 @@ export async function resolveScreenList(
 
   const { effects, newItems, screens, summary } = buildScreens({
     allocated,
-    asksInPractice: scope.kind === "company",
+    byCompany: scope.kind === "company",
     lesson,
     list,
     problems,
@@ -82,6 +83,7 @@ export async function resolveScreenList(
     problems.push(...companyScreenProblems({ lesson, list, screens }));
   }
 
+  const said = await resolveSaidAnswers(db, { list, problems, scope, screens });
   const pending = await checkProposedMedia(db, { lesson, list, problems, scope, screens });
 
   const written: Written = {
@@ -94,6 +96,7 @@ export async function resolveScreenList(
     newItems,
     op: "setScreens",
     proposal: list,
+    ...said,
   };
 
   await checkScreenReferences(db, { ...written, before, problems, scope, teamOnly });

@@ -1,13 +1,14 @@
 import { ChangeDecision } from "@/components/dashboard/changes/change-decision";
-import { UndoChange } from "@/components/dashboard/changes/undo-change";
 import { DashboardChildPage, PendingTitle } from "@/components/dashboard/dashboard-page";
 import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { readyOrMissing } from "@/lib/dashboard-answer";
+import { CHANGE_ACTIONS } from "@/lib/dashboard/editor-actions";
 import {
   type BrandChangeReview,
   getBrandChangeReview,
 } from "@zoonk/core/brands/changes/get-brand-change-review";
 import { getBrandReviewUrl } from "@zoonk/core/brands/changes/review-url";
+import { UndoChange } from "@zoonk/editor/changes/undo-change";
 import {
   ProposedBy,
   ReviewReason,
@@ -65,7 +66,7 @@ async function Review({ params }: Props) {
 
   return (
     <BackToChanges
-      actions={review.canUndo && <UndoChange target={{ batchId }} />}
+      actions={review.canUndo && <UndoChange actions={CHANGE_ACTIONS} target={{ batchId }} />}
       bar={
         isOpen &&
         (canApprove || isYours) && (

@@ -12,6 +12,7 @@ const catalogWorkspaces = {
   ],
   sites: [
     ".",
+    "../../packages/editor",
     "../../packages/player",
     "../../packages/learn",
     "../../packages/learner-web",

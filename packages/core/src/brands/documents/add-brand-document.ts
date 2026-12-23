@@ -4,11 +4,7 @@ import { type TransactionClient, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
-import {
-  getSourceUploadFolder,
-  getSourceUploadPathname,
-  isFileInFolder,
-} from "@zoonk/utils/user-blobs";
+import { getSourceUploadPathname } from "@zoonk/utils/user-blobs";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import {
   MAX_SOURCE_UPLOAD_BYTES,
@@ -17,6 +13,7 @@ import {
 import { keepUploadedBlob } from "../../library/sources/upload-blob";
 import { type BrandRefusal, getBrandEditor } from "../_utils/brand-actor";
 import { publishBrandChanges } from "../changes/publish-brand-changes";
+import { isCompanyFile } from "./_utils/company-file";
 import { toDocumentAddress } from "./_utils/document-address";
 import { DOCUMENT_USES, documentAddressSchema, documentFileSchema } from "./contract";
 import { discardUnreadFile } from "./document-file";
@@ -26,21 +23,6 @@ const TOKEN_LIFETIME_MS = 900_000;
 const UNREGISTERED_UPLOAD_DAYS = 1;
 /** What the SDK sends with its own uploads; a request without it is refused. */
 const BLOB_API_VERSION = "13";
-
-const PRINTABLE_ASCII = /^[ -~]+$/u;
-
-function isCompanyFile({
-  organizationId,
-  pathname,
-}: {
-  organizationId: string;
-  pathname: string;
-}): boolean {
-  return (
-    PRINTABLE_ASCII.test(pathname) &&
-    isFileInFolder({ folder: getSourceUploadFolder(organizationId), pathname })
-  );
-}
 
 type EditorRefusal = BrandRefusal | { status: "subscriptionNeeded" };
 

@@ -1,8 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { getLessonScreenSkillId } from "../../../library/lessons/_utils/lesson-screen-skill";
-import { findQuestionMatch } from "../../../library/lessons/_utils/screen-question-item";
-import { toCheckQuestion } from "../../../library/steps/_utils/check-question";
+import { getOptionPictureRequests } from "../../../library/media/_utils/step-image-request";
 import { STEP_CONTRACT_VERSION } from "../../../library/steps/contract/step-contract";
 import { type ContentFixEffect } from "../../contract";
 import { redrawTableReads } from "../screen-content";
@@ -11,6 +10,7 @@ import { checkBasis, remapBasis } from "./basis";
 import { setContent } from "./content";
 import { mapIdeas, remapMarks } from "./ideas";
 import { setPictureRequest } from "./pictures";
+import { askInPractice, joinsPractice, letGoOfNumeric, updateCheckLink } from "./practice-link";
 import { changedRows } from "./references";
 import { type Screen, type ScreenList, type StoredScreens } from "./schema";
 import { type ScreenLesson } from "./snapshot";
@@ -106,81 +106,32 @@ function screenWasEdited({
   );
 }
 
-function updateCheckLink({
-  allocatedItemId,
-  item,
-  newItems,
-  screen,
-}: {
-  allocatedItemId?: string | null;
-  item: ReturnType<ScreenLesson["items"]["get"]>;
-  newItems: StoredScreens["newItems"];
-  screen: Screen;
-}) {
-  if (screen.kind !== "check" || item?.format !== "multipleChoice") {
-    return;
+/** An answer that's gone, or no longer shown as a picture, takes its picture along. */
+function shownOptionPictures(screen: Screen): Screen["optionPictures"] {
+  if (screen.optionPictures.length === 0) {
+    return [];
   }
 
-  const question =
-    !screen.mediaAssetId && screen.optionPictures.length === 0
-      ? toCheckQuestion(screen.content)
-      : null;
-
-  if (!question || !screen.skillId) {
-    screen.itemId = null;
-    return;
-  }
-
-  if (findQuestionMatch({ items: [item], question, skillId: screen.skillId })) {
-    return;
-  }
-
-  if (item.retiredAt) {
-    screen.itemId = null;
-    return;
-  }
-
-  const id = allocatedItemId ?? randomUUID();
-  screen.itemId = id;
-  newItems.push({ id, question, skillId: screen.skillId });
-}
-
-/** A check that can be asked on its own joins the questions practice and review pick from. */
-function askInPractice({
-  allocatedItemId,
-  newItems,
-  screen,
-}: {
-  allocatedItemId?: string | null;
-  newItems: StoredScreens["newItems"];
-  screen: Screen;
-}) {
-  const question =
-    screen.kind === "check" && !screen.itemId ? toCheckQuestion(screen.content) : null;
-
-  if (question && screen.skillId) {
-    screen.itemId = allocatedItemId ?? randomUUID();
-    newItems.push({ id: screen.itemId, question, skillId: screen.skillId });
-  }
+  const shown = new Set(getOptionPictureRequests(screen).map(({ optionId }) => optionId));
+  return screen.optionPictures.filter(({ optionId }) => shown.has(optionId));
 }
 
 export function buildScreens({
-  asksInPractice,
+  byCompany,
   lesson,
   list,
   vocabulary,
   allocated,
   problems,
 }: {
-  /** Whether a new check that doesn't say `standsAlone` is one practice may ask. */
-  asksInPractice: boolean;
+  byCompany: boolean;
   lesson: ScreenLesson;
   list: ScreenList;
   vocabulary: Vocabulary;
   allocated?: StoredScreens;
   problems: string[];
 }) {
-  const map = mapIdeas({ lesson, list, problems });
+  const map = mapIdeas({ byCompany, lesson, list, problems });
   const effects: ContentFixEffect[] = [];
   const newItems: StoredScreens["newItems"] = [];
   const used = new Set<string>();
@@ -225,13 +176,15 @@ export function buildScreens({
 
     setPictureRequest({ entry, path, problems, screen });
     const item = base.itemId ? lesson.items.get(base.itemId) : undefined;
+    const rewritesNumeric = byCompany && letGoOfNumeric({ entry, item, original, screen });
 
     setContent({
+      byCompany,
       entry,
       language: lesson.targetLanguage,
       list,
       map,
-      numeric: item?.format === "numeric",
+      numeric: item?.format === "numeric" && !rewritesNumeric,
       original,
       path,
       problems,
@@ -242,7 +195,7 @@ export function buildScreens({
 
     updateCheckLink({ allocatedItemId: allocatedScreen?.itemId, item, newItems, screen });
 
-    if ("kind" in entry && (entry.standsAlone ?? asksInPractice)) {
+    if (joinsPractice({ byCompany, entry, original, rewritesNumeric })) {
       askInPractice({ allocatedItemId: allocatedScreen?.itemId, newItems, screen });
     }
 
@@ -255,6 +208,8 @@ export function buildScreens({
     });
 
     const contentChanged = !isDeepStrictEqual(screen.content, base.content);
+
+    screen.optionPictures = shownOptionPictures(screen);
 
     screen.provenance = screenWasEdited({
       base,

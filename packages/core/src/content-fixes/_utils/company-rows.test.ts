@@ -45,8 +45,17 @@ async function lessonWithEverything(organizationId: string, visibility: LibraryV
   const written = { model: "test", promptVersion: "test", runId: "test" };
   const taught = { ...written, lessonId, position: 0, translation: "test" };
 
-  const [explanation] = await Promise.all([
+  const [explanation, buddyAnswer] = await Promise.all([
     answerExplanationFixture({ stepId: step.id }),
+    prisma.tutorSharedAnswer.create({
+      data: {
+        ...written,
+        answer: "test",
+        question: "test",
+        stepId: step.id,
+        suggestion: "simpler",
+      },
+    }),
     prisma.stepOptionPicture.create({
       data: { mediaAssetId: optionPicture.id, optionId: "first", stepId: step.id },
     }),
@@ -68,6 +77,7 @@ async function lessonWithEverything(organizationId: string, visibility: LibraryV
     "a source a screen quotes": quotedSource.id,
     "a source the lesson read": readSource.id,
     "a word": word.id,
+    "an answer of the buddy's": buddyAnswer.id,
     "an answer's explanation": explanation.id,
     "the lesson": lessonId,
   };
@@ -85,6 +95,7 @@ const KINDS = [
   "a source a screen quotes",
   "a source the lesson read",
   "a word",
+  "an answer of the buddy's",
   "an answer's explanation",
   "the lesson",
 ] as const satisfies readonly (keyof Rows)[];

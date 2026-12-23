@@ -122,7 +122,7 @@ test("never puts a late AI answer over what someone typed meanwhile", async ({
   );
 
   await page.getByRole("button", { name: "Change this line" }).first().click();
-  const line = page.getByRole("textbox", { name: "New text" });
+  const line = page.locator("[contenteditable]");
   const request = page.getByRole("textbox", { name: "Say what to change" });
 
   const letGo = await holdActions(page, (route) =>
@@ -243,4 +243,79 @@ test.describe("in São Paulo at 23:00, when it's tomorrow in UTC", () => {
 
     await expect(page.locator("[data-slot=toast-title]")).toHaveText("Undone");
   });
+});
+
+test("writes a question into a lesson, keeps it through a refresh and a colleague's edit, and undoes it", async ({
+  page,
+  visitSite,
+}) => {
+  const { answer, cookie, host } = await ownCompany();
+  const lessonId = answer.lessons[0]?.lesson.id ?? "";
+  const origin = await visitSite({ cookie, host });
+  const current = { lessonId, retiredAt: null };
+  const before = await prisma.step.findMany({ orderBy: { position: "asc" }, where: current });
+
+  await page.goto(`${origin}/dashboard/courses/${answer.course.id}/${lessonId}`);
+
+  const cards = page.getByRole("article");
+  const publish = page.getByRole("button", { name: "Publish" });
+  const add = page.getByRole("button", { exact: true, name: "Add a screen" });
+
+  await add.click();
+  await page.getByRole("button", { name: "Ask a question" }).click();
+  await page.keyboard.type("Who pays first?");
+
+  // Half a question never goes live.
+  await publish.click();
+
+  await expect(page.getByText("Fill this in.")).toBeVisible();
+
+  const card = cards.last();
+
+  for (const [name, text] of [
+    ["Answer", "The one with a day"],
+    ["Why it’s right", "It’s on a calendar."],
+    ["Answer", "The one without"],
+    ["Why it’s wrong", "It waits."],
+    ["Answer", "The biggest"],
+    ["Why it’s wrong", "Size says nothing."],
+  ] as const) {
+    // oxlint-disable-next-line no-await-in-loop -- Someone fills one line after the other.
+    await card.getByRole("button", { exact: true, name }).first().click();
+    // oxlint-disable-next-line no-await-in-loop -- As above.
+    await page.keyboard.type(text);
+  }
+
+  await card.getByRole("radio").nth(1).click();
+  await card.getByRole("button", { name: "Change the screen" }).click();
+  await page.getByRole("menuitem", { name: "Move up" }).click();
+  await page.reload();
+
+  await expect(cards).toHaveCount(before.length + 1);
+  await expect(page.getByText("Who pays first?").first()).toBeVisible();
+
+  const explanation = before.find((step) => step.kind === "explanation");
+
+  await prisma.step.update({
+    data: { content: { text: "A colleague’s newer words." } },
+    where: { id: explanation?.id },
+  });
+
+  await publish.click();
+
+  await expect(page.locator("[data-slot=toast-title]")).toHaveText("The lesson is updated");
+  await expect(page.getByRole("article", { name: "A colleague’s newer words." })).toBeVisible();
+
+  const after = await prisma.step.findMany({ orderBy: { position: "asc" }, where: current });
+
+  expect(after).toHaveLength(before.length + 1);
+
+  expect(after.at(-2)?.content).toMatchObject({
+    options: [{ isCorrect: false }, { isCorrect: true }, { isCorrect: false }],
+    question: "Who pays first?",
+  });
+
+  await page.locator("[data-slot=toast]").getByRole("button", { name: "Undo" }).click();
+
+  await expect(cards).toHaveCount(before.length);
 });

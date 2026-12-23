@@ -2,12 +2,12 @@
 
 import { publishChangeAction, publishEditAction } from "@/lib/dashboard/change-actions";
 import { type CompanyJobDetail } from "@zoonk/core/brands/openings/get-company-job";
+import { TextField } from "@zoonk/editor/changes/text-field";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { isWebUrl } from "@zoonk/utils/web-url";
 import { useExtracted } from "next-intl";
-import { TextField } from "../text-field";
 import { useDraft } from "../use-draft";
 import { usePublish } from "../use-publish";
 import { toWebAddress } from "./web-address";

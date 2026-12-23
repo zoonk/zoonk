@@ -358,9 +358,9 @@ msgid "Removed picture"
 msgstr "Removed picture"
 
 #: src/brands/review-words.ts
-msgctxt "52-AfM"
-msgid "This will be archived."
-msgstr "This will be archived."
+msgctxt "Lr_6h_"
+msgid "This will be deleted."
+msgstr "This will be deleted."
 
 #: src/brands/review-words.ts
 msgctxt "Y4r51z"

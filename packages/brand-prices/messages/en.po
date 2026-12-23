@@ -6,6 +6,12 @@ msgstr ""
 "X-Generator: next-intl\n"
 "X-Message-Key: msgctxt\n"
 
+#. [price-estimate] An estimated price, such as About $0.60.
+#: src/price-lines.ts
+msgctxt "brandPrices.1eqIqz"
+msgid "About {price}"
+msgstr "About {price}"
+
 #. On a company's prices and its bill: what the AI that writes its lessons and answers its customers used.
 #: src/price-lines.ts
 msgctxt "brandPrices.CT1awb"
@@ -17,12 +23,6 @@ msgstr "AI usage"
 msgctxt "brandPrices.4F4eod"
 msgid "For each new lesson we write. You pay once, everyone reuses it."
 msgstr "For each new lesson we write. You pay once, everyone reuses it."
-
-#. [price-estimate] An estimated price, such as About $0.60.
-#: src/price-lines.ts
-msgctxt "brandPrices.1eqIqz"
-msgid "About {price}"
-msgstr "About {price}"
 
 #. On a company's prices: what it pays the first time each person finishes one of its lessons.
 #: src/price-lines.ts

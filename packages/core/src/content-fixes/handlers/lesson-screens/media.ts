@@ -83,11 +83,15 @@ async function prepareAlphabetClip(
   return null;
 }
 
-/** A company's idea gets an icon only beside ideas that have theirs, so a map looks like one. */
+/**
+ * A company's idea gets an icon only beside ideas that have theirs, so a map looks like one, and
+ * never for an edit by hand, which nobody was told would cost.
+ */
 function drawsIdeaIcons({ lesson, scope }: { lesson: ScreenLesson; scope: FixScope }): boolean {
   return (
     scope.kind === "staff" ||
-    (readSavedLessonMap(lesson.before.summary)?.ideas ?? []).some((idea) => idea.iconId)
+    (!scope.byHand &&
+      (readSavedLessonMap(lesson.before.summary)?.ideas ?? []).some((idea) => idea.iconId))
   );
 }
 

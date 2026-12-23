@@ -5,7 +5,13 @@ import { COMPANY_WRITER, STAFF_WRITER } from "../../library/courses/whole-course
  * `seesTeam`, what only the team sees is like what isn't there.
  */
 export type FixScope =
-  | { kind: "company"; organizationId: string; seesTeam: boolean }
+  | {
+      /** Someone's own edit, so no model runs for it unless they asked, such as for a picture. */
+      byHand?: boolean;
+      kind: "company";
+      organizationId: string;
+      seesTeam: boolean;
+    }
   | { kind: "staff" };
 
 export const STAFF_SCOPE: FixScope = { kind: "staff" };

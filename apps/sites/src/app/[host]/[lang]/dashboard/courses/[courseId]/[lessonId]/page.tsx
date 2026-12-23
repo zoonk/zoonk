@@ -1,12 +1,13 @@
+import { LessonActions } from "@/components/dashboard/courses/lesson-actions";
 import { DashboardChildPage, PendingTitle } from "@/components/dashboard/dashboard-page";
-import { LessonEditor } from "@/components/dashboard/lesson-editor/lesson-editor";
 import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
 import { readyOrMissing } from "@/lib/dashboard-answer";
+import { LESSON_EDITOR_ACTIONS } from "@/lib/dashboard/editor-actions";
 import { getBrandLesson } from "@zoonk/core/brands/courses/get-brand-lesson";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
-import { buttonVariants } from "@zoonk/ui/components/button";
-import { ExternalLinkIcon } from "lucide-react";
+import { BeingWritten } from "@zoonk/editor/lesson/being-written";
+import { LessonEditor } from "@zoonk/editor/lesson/lesson-editor";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
@@ -21,24 +22,39 @@ async function Lesson({ params }: Props) {
     getBrandDashboard().then(readyOrMissing),
   ]);
 
+  const courseHref = `/dashboard/courses/${courseId}`;
+  const isUnwritten = lesson.screens.length === 0;
+  const isBeingWritten = isUnwritten && lesson.writing === "running";
+
   return (
     <DashboardChildPage
       actions={
-        <a
-          className={buttonVariants({ size: "bar", variant: "outline" })}
-          href={`/learn/${lesson.id}`}
-          rel="noopener"
-          target="_blank"
-        >
-          {t("Try it")}
-          <ExternalLinkIcon aria-hidden="true" data-icon="inline-end" />
-        </a>
+        <LessonActions
+          canEdit={subscribed}
+          courseHref={courseHref}
+          isOnly={lesson.isOnlyOne}
+          lesson={lesson}
+        />
       }
-      back={{ href: `/dashboard/courses/${courseId}`, label: lesson.course?.title ?? t("Courses") }}
+      back={{ href: courseHref, label: lesson.course?.title ?? t("Courses") }}
+      subtitle={
+        isUnwritten &&
+        !isBeingWritten &&
+        t("Zoonk writes this lesson when the first person opens it, unless you write it here.")
+      }
       title={lesson.title}
     >
       {!subscribed && <SubscribeInvite isOwner={person.role === "owner"} reason="edit" />}
-      <LessonEditor canEdit={subscribed} lesson={lesson} />
+      {isBeingWritten ? (
+        <BeingWritten />
+      ) : (
+        <LessonEditor
+          actions={LESSON_EDITOR_ACTIONS}
+          canEdit={subscribed}
+          coursePath={courseHref}
+          lesson={lesson}
+        />
+      )}
     </DashboardChildPage>
   );
 }

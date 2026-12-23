@@ -7,21 +7,25 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@zoonk/ui/components/dropdown-menu";
-import { ArchiveIcon, ArrowDownUpIcon, EllipsisIcon, PencilIcon } from "lucide-react";
+import { ArrowDownUpIcon, EllipsisIcon, NetworkIcon, PencilIcon, Trash2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
 /** What can be done with a course, a chapter or a lesson. */
 export function PartMenu({
   label,
-  onArchive,
+  onDelete,
+  onMap,
   onOrder,
-  onRename,
+  onEdit,
 }: {
   label: string;
-  onArchive: () => void;
+  /** Left out where it can't go alone. */
+  onDelete?: () => void;
+  /** Left out until a chapter has one, which is drawn once someone asks. */
+  onMap?: () => void;
   /** Left out when it holds nothing to put in order. */
   onOrder?: () => void;
-  onRename: () => void;
+  onEdit: () => void;
 }) {
   const t = useExtracted();
 
@@ -34,10 +38,10 @@ export function PartMenu({
           </Button>
         }
       />
-      <DropdownMenuContent align="end" className="w-48">
-        <DropdownMenuItem onClick={onRename}>
+      <DropdownMenuContent align="end" className="w-56">
+        <DropdownMenuItem onClick={onEdit}>
           <PencilIcon aria-hidden="true" />
-          {t("Rename")}
+          {t("Name and description")}
         </DropdownMenuItem>
         {onOrder && (
           <DropdownMenuItem onClick={onOrder}>
@@ -45,10 +49,21 @@ export function PartMenu({
             {t("Change the order")}
           </DropdownMenuItem>
         )}
-        <DropdownMenuItem onClick={onArchive}>
-          <ArchiveIcon aria-hidden="true" />
-          {t({ description: "Takes a course or lesson away from learners.", message: "Archive" })}
-        </DropdownMenuItem>
+        {onMap && (
+          <DropdownMenuItem onClick={onMap}>
+            <NetworkIcon aria-hidden="true" />
+            {t({
+              description: "A drawing of a chapter's main ideas and how they connect.",
+              message: "Mind map",
+            })}
+          </DropdownMenuItem>
+        )}
+        {onDelete && (
+          <DropdownMenuItem onClick={onDelete}>
+            <Trash2Icon aria-hidden="true" />
+            {t("Delete")}
+          </DropdownMenuItem>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );

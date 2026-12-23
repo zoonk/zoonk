@@ -13,6 +13,7 @@ import {
 import { type FixScope } from "../../../content-fixes/_utils/fix-scope";
 import { proposedChange } from "../../../content-fixes/_utils/prepare-content-fix";
 import { type Json } from "../../../content-fixes/_utils/resolved-change";
+import { type StoredChange } from "../../../content-fixes/contract";
 import { type BrandActor, DASHBOARD_CLIENT } from "../../_utils/brand-actor";
 import { brandChangesSchema, brandUndoSchema } from "../contract";
 
@@ -33,8 +34,16 @@ export type Submission = { proposals: ProposedFix[]; requestKey?: string };
 
 type Stored = { batchId: string; status: "stored" };
 
-export function companyScope({ organizationId, seesTeam }: BrandActor): FixScope {
+export function companyScope({
+  organizationId,
+  seesTeam,
+}: BrandActor): Extract<FixScope, { kind: "company" }> {
   return { kind: "company", organizationId, seesTeam };
+}
+
+/** The scope of whoever makes a change; approving someone else's takes `companyScope`. */
+export function authorScope(actor: BrandActor): FixScope {
+  return { ...companyScope(actor), byHand: actor.clientId === DASHBOARD_CLIENT };
 }
 
 function describeIssues(error: z.ZodError): string {
@@ -51,7 +60,7 @@ export function readChanges(actor: BrandActor, input: unknown): SubmitRefusal | 
   }
 
   const { fixes, reason, requestKey } = parsed.data;
-  const scope = companyScope(actor);
+  const scope = authorScope(actor);
 
   return {
     proposals: fixes.map((fix) => ({
@@ -80,7 +89,7 @@ export async function readUndo(
     return { batchId: earlier, status: "stored" };
   }
 
-  const built: BuiltProposal = await buildRevert(target, companyScope(actor));
+  const built: BuiltProposal = await buildRevert(target, authorScope(actor));
   return "proposals" in built ? { proposals: built.proposals, requestKey } : built;
 }
 
@@ -122,11 +131,26 @@ export function needsAdmin(changes: readonly { model: string }[]): boolean {
 }
 
 export async function prepareChanges(actor: BrandActor, { proposals }: Submission) {
-  const batch = await prepareBatch(proposals, companyScope(actor));
+  const batch = await prepareBatch(proposals, authorScope(actor));
 
   return "problems" in batch
     ? { message: batch.problems.join("\n"), status: "invalid" as const }
     : { fixes: batch.prepared, status: "ready" as const };
+}
+
+/** What each change would replace, field by field. */
+function listReplaced(change: StoredChange): (EditedField & { before: Json })[] {
+  if (change.op === "setScreens") {
+    return change.before.screens.map(({ content, id }) => ({
+      before: content,
+      field: "content",
+      id,
+    }));
+  }
+
+  return "fields" in change && "id" in change
+    ? change.fields.map(({ before, field }) => ({ before, field, id: change.id }))
+    : [];
 }
 
 /** The fields that no longer say what the person saw, by what the changes would replace. */
@@ -135,11 +159,7 @@ export function findChangedSince(
   seen: readonly SeenField[],
 ): EditedField[] {
   const replaced = fixes.flatMap(({ fix }) =>
-    fix.changes.flatMap((change) =>
-      "fields" in change && "id" in change
-        ? change.fields.map(({ before, field }) => ({ before, field, id: change.id }))
-        : [],
-    ),
+    fix.changes.flatMap((change) => listReplaced(change)),
   );
 
   return seen

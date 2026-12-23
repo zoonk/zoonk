@@ -1,5 +1,8 @@
+import { CHANGE_ACTIONS } from "@/lib/dashboard/editor-actions";
 import { getViewerDay } from "@/lib/viewer-day";
 import { type BrandChangeRow } from "@zoonk/core/brands/changes/list-brand-changes";
+import { UndoChange } from "@zoonk/editor/changes/undo-change";
+import { useChangeKindWords } from "@zoonk/editor/changes/use-change-kind-words";
 import {
   ListGroup,
   ListRow,
@@ -16,31 +19,30 @@ import { getReviewWords } from "@zoonk/learner-web/brands/review-words";
 import { findChangedSentence } from "@zoonk/review/compare-text";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
+import { useExtracted } from "next-intl";
 import { getExtracted } from "next-intl/server";
-import { UndoChange } from "./undo-change";
 
 const STAFF = { image: null, name: "Zoonk" };
 
 /** What changed comes first, then on what and by whom. */
 async function RowWords({ change }: { change: BrandChangeRow }) {
-  const [t, words] = await Promise.all([getExtracted(), getReviewWords()]);
+  return <RowText change={change} words={await getReviewWords()} />;
+}
+
+function RowText({
+  change,
+  words,
+}: {
+  change: BrandChangeRow;
+  words: Awaited<ReturnType<typeof getReviewWords>>;
+}) {
+  const t = useExtracted();
+  const kinds = useChangeKindWords();
   const { changed, firstWords, kind, setting, via } = change;
   const [first, ...others] = changed;
   const person = change.proposer ?? STAFF;
   const thing = first?.title ?? (first && words.units[first.unit]) ?? t("Company details");
   const name = via ? t("{name} via {tool}", { name: person.name, tool: via }) : person.name;
-
-  const kinds = {
-    archived: t({ description: "Taken away from learners.", message: "Archived" }),
-    created: t({ description: "Something new was made.", message: "Added" }),
-    merged: t({ description: "Two problems count as one now.", message: "Merged" }),
-    order: t("New order"),
-    release: t({ description: "A new version of a company's product.", message: "New release" }),
-    removed: t({ description: "Taken out of something.", message: "Removed" }),
-    restored: t({ description: "Brought back after it was archived.", message: "Brought back" }),
-    rewrite: t({ description: "A lesson that is written again.", message: "New version" }),
-    separated: t({ description: "Two problems no longer count as one.", message: "Separated" }),
-  };
 
   const things =
     others.length > 0
@@ -146,7 +148,7 @@ export async function PastChanges({
             <ListRowLinkWithAction
               action={
                 canUndo && change.canUndo ? (
-                  <UndoChange target={{ batchId: change.batchId }} />
+                  <UndoChange actions={CHANGE_ACTIONS} target={{ batchId: change.batchId }} />
                 ) : null
               }
               href={`/dashboard/changes/${change.batchId}`}

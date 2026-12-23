@@ -7,6 +7,7 @@ export const WEB_PACKAGES = [
   "brand-prices",
   "learner-web",
   "learn",
+  "editor",
   "player",
   "sites",
   "api",

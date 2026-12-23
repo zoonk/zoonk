@@ -71,7 +71,12 @@ async function resolveItemSet(
     return loaded;
   }
 
-  const checked = checkItemContent({ inPlace: true, item: loaded.item, sent: set.content ?? null });
+  const checked = checkItemContent({
+    byCompany: scope.kind === "company",
+    inPlace: true,
+    item: loaded.item,
+    sent: set.content ?? null,
+  });
 
   if ("ok" in checked) {
     return checked;
@@ -123,7 +128,12 @@ async function resolveItemReplace(
     return loaded;
   }
 
-  const checked = checkItemContent({ inPlace: false, item: loaded.item, sent: replace.content });
+  const checked = checkItemContent({
+    byCompany: scope.kind === "company",
+    inPlace: false,
+    item: loaded.item,
+    sent: replace.content,
+  });
 
   if ("ok" in checked) {
     return checked;
