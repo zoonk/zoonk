@@ -26,16 +26,20 @@ const requestKey = z
   .optional()
   .meta({ description: "Send the same key again to get the same batch instead of a second one" });
 
-export const brandChangesSchema = z
-  .strictObject({
-    fixes: z
-      .array(z.strictObject({ changes: changesSchema, reason: reason.optional() }))
-      .min(1)
-      .max(MAX_FIXES)
-      .meta({ description: "Each is approved with the others and applied alone" }),
-    reason: reason.default("").meta({ description: "Why, in one line the approver reads" }),
-    requestKey,
-  })
+const fixes = z
+  .array(z.strictObject({ changes: changesSchema, reason: reason.optional() }))
+  .min(1)
+  .meta({ description: "Each is approved with the others and applied alone" });
+
+/** What a person changes by hand goes live at once, so nobody has to read it all on one page. */
+export const ownChangesSchema = z.strictObject({
+  fixes,
+  reason: reason.default("").meta({ description: "Why, in one line the approver reads" }),
+  requestKey,
+});
+
+export const brandChangesSchema = ownChangesSchema
+  .extend({ fixes: fixes.max(MAX_FIXES) })
   .meta({ id: "BrandChanges" });
 
 export const brandUndoFields = { reason: reason.default(""), requestKey };

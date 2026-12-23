@@ -15,7 +15,7 @@ import { proposedChange } from "../../../content-fixes/_utils/prepare-content-fi
 import { type Json } from "../../../content-fixes/_utils/resolved-change";
 import { type StoredChange } from "../../../content-fixes/contract";
 import { type BrandActor, DASHBOARD_CLIENT } from "../../_utils/brand-actor";
-import { brandChangesSchema, brandUndoSchema } from "../contract";
+import { brandChangesSchema, brandUndoSchema, ownChangesSchema } from "../contract";
 
 /** An agent that keeps proposing would bury the changes a person still has to read. */
 const MAX_WAITING_BATCHES = 50;
@@ -53,7 +53,8 @@ function describeIssues(error: z.ZodError): string {
 }
 
 export function readChanges(actor: BrandActor, input: unknown): SubmitRefusal | Submission {
-  const parsed = brandChangesSchema.safeParse(input);
+  const byHand = actor.clientId === DASHBOARD_CLIENT;
+  const parsed = (byHand ? ownChangesSchema : brandChangesSchema).safeParse(input);
 
   if (!parsed.success) {
     return { message: describeIssues(parsed.error), status: "invalid" };

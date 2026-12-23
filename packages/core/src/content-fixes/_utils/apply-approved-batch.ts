@@ -7,7 +7,7 @@ import {
   notifyCourseContent,
   revalidateCourseContent,
 } from "../../cache/revalidate-course-content";
-import { applyApprovedFix } from "./apply-approved-fix";
+import { applyApprovedFix, applyFixesTogether } from "./apply-approved-fix";
 import { getFixCacheTags } from "./apply-content-fix";
 import { logContentFix } from "./content-fix-view";
 import { type Decided, readOutcomes } from "./decision";
@@ -61,6 +61,30 @@ async function applyOne({
   return cacheUnits(data);
 }
 
+async function applyWhole({
+  batchId,
+  deciderId,
+  fixIds,
+  scope,
+}: ApprovedBatch & { fixIds: readonly string[] }): Promise<FixUnit[]> {
+  const started = performance.now();
+  const { data, error } = await safeAsync(() => applyFixesTogether({ deciderId, fixIds, scope }));
+
+  if (error) {
+    logWarning("An edit couldn't apply; finishing it tries it again", error);
+  }
+
+  const applied = Array.isArray(data) ? data : null;
+  const refused = data && !applied ? "stale" : "skipped";
+  const outcome = error ? "error" : ((applied && "applied") ?? refused);
+
+  for (const fixId of fixIds) {
+    logContentFix({ action: "apply", actorUserId: deciderId, batchId, fixId, outcome, started });
+  }
+
+  return (applied ?? []).flatMap((fix) => cacheUnits(fix));
+}
+
 async function applyInOrder({
   fixIds,
   ...batch
@@ -78,10 +102,14 @@ async function applyInOrder({
 }
 
 /**
- * Applies the batch's fixes this approver approved, one transaction each and in proposal order,
- * so a later fix sees what an earlier one wrote. One that fails stays approved for a resume.
+ * Applies the batch's fixes this approver approved, in proposal order, so a later fix sees what an
+ * earlier one wrote. Each is a proposal of its own with its own transaction, and one that fails
+ * stays approved for a resume. `isWhole` is one person's single edit: all of it applies or none.
  */
-export async function applyApprovedBatch(batch: ApprovedBatch): Promise<Decided> {
+export async function applyApprovedBatch({
+  isWhole = false,
+  ...batch
+}: ApprovedBatch & { isWhole?: boolean }): Promise<Decided> {
   const { batchId, deciderId, scope } = batch;
 
   const approved = await prisma.contentFix.findMany({
@@ -90,7 +118,12 @@ export async function applyApprovedBatch(batch: ApprovedBatch): Promise<Decided>
     where: { ...ofScope(scope), batchId, deciderId, status: "approved" },
   });
 
-  const units = await applyInOrder({ ...batch, fixIds: approved.map((fix) => fix.id) });
+  const fixIds = approved.map((fix) => fix.id);
+
+  const units =
+    isWhole && fixIds.length > 0
+      ? await applyWhole({ ...batch, fixIds })
+      : await applyInOrder({ ...batch, fixIds });
 
   return {
     cacheNotified: units.length > 0 ? await notifyApps(units) : null,

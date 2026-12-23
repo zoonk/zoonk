@@ -61,7 +61,10 @@ async function publishOwn(actor: BrandActor, batchId: string): Promise<PublishRe
     proposerId: actor.userId,
   };
 
-  const fixes = await prisma.contentFix.findMany({ where: own });
+  const fixes = await prisma.contentFix.findMany({
+    include: { reverts: { select: { proposerClientId: true } } },
+    where: own,
+  });
 
   if (fixes.length === 0) {
     return { message: `No changes of yours in ${batchId}.`, status: "notFound" };
@@ -83,7 +86,12 @@ async function publishOwn(actor: BrandActor, batchId: string): Promise<PublishRe
     where: { ...own, mediaOwedAt: null, status: "proposed" },
   });
 
-  const decided = await applyApprovedBatch({ batchId, deciderId: actor.userId, scope });
+  // One press goes live whole, and so does its undo. What a tool proposed were separate changes.
+  const isWhole = fixes.every(
+    ({ reverts }) => !reverts || reverts.proposerClientId === DASHBOARD_CLIENT,
+  );
+
+  const decided = await applyApprovedBatch({ batchId, deciderId: actor.userId, isWhole, scope });
   return { batchId, fixes: decided.fixes, status: "published" };
 }
 

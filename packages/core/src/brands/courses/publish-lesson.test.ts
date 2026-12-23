@@ -4,10 +4,12 @@ import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
 import { type CompanyWorld, companyWorld } from "../../_test-utils/company-world";
+import * as applying from "../../content-fixes/_utils/apply-approved-fix";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { publishBrandChanges, undoBrandChanges } from "../changes/publish-brand-changes";
 import { edited, keep, option, press, question, readLesson } from "./_test-utils/lesson-draft";
 import { getBrandLesson } from "./get-brand-lesson";
+import { type LessonDraft } from "./lesson-draft-contract";
 import { publishLesson } from "./publish-lesson";
 
 vi.mock(import("../changes/publish-brand-changes"), async (load) => {
@@ -393,6 +395,83 @@ describe("a lesson's whole content, changed by hand", () => {
 
     expect(lineOf(now.screens[1], "title")).toBe("The colleague's line.");
     expect(now.screens).toHaveLength(lesson.screens.length);
+  });
+
+  it("publishes new words on every screen of a long lesson", async () => {
+    const world = await ownWorld();
+    const { organizationId } = world;
+    const lesson = await readLesson(world);
+
+    const added = Array.from({ length: 12 }, (_, index) => ({
+      content: { text: "Leave ten liters.", title: `Bag ${String(index)}` },
+      kind: "explanation" as const,
+      pictureId: null,
+    }));
+
+    await press({
+      lesson,
+      list: [...lesson.screens.map((screen) => keep(screen)), ...added],
+      organizationId,
+    });
+
+    const long = await readLesson(world);
+
+    const answer = await press({
+      lesson: long,
+      list: long.screens.map((screen) =>
+        screen.kind === "explanation"
+          ? edited(screen, { ...screen.content, title: "Another title" })
+          : keep(screen),
+      ),
+      organizationId,
+    });
+
+    expect(answer).toMatchObject({ status: "published" });
+
+    const { screens } = await readLesson(world);
+
+    expect(screens.filter((screen) => lineOf(screen, "title") === "Another title")).toHaveLength(
+      13,
+    );
+  });
+
+  it("puts nothing live when a colleague changes a part of it as it's written", async () => {
+    const world = await ownWorld();
+    const { organizationId } = world;
+    const lesson = await readLesson(world);
+
+    const rename = (title: string, questions: LessonDraft["questions"] = []) =>
+      press({
+        lesson,
+        list: lesson.screens.map((screen, index) =>
+          index === 1 ? edited(screen, { ...screen.content, title }) : keep(screen),
+        ),
+        organizationId,
+        questions,
+      });
+
+    const write = applying.applyFixesTogether;
+
+    const race = vi.spyOn(applying, "applyFixesTogether").mockImplementationOnce(async (edit) => {
+      await expect(rename("Theirs")).resolves.toMatchObject({ status: "published" });
+
+      return write(edit);
+    });
+
+    const mine = await rename("Mine", [
+      {
+        content: { options: [practiced("Yes", true), practiced("No")], question: "Does it close?" },
+      },
+    ]);
+
+    race.mockRestore();
+
+    expect(mine).toStrictEqual({ status: "changed" });
+
+    const now = await readLesson(world);
+
+    expect(lineOf(now.screens[1], "title")).toBe("Theirs");
+    expect(now.questions).toHaveLength(lesson.questions.length);
   });
 
   it("changes, adds and deletes what practice asks, and undoes the three together", async () => {

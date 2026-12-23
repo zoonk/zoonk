@@ -99,10 +99,118 @@ async function prepareAgain(
     : { staleReason: "The reviewed media changed. Propose the fix again." };
 }
 
-type Applied =
-  | { changes: StoredChange[]; status: "applied"; unit: FixUnit }
-  | { status: "stale" }
-  | null;
+type Applied = { changes: StoredChange[]; status: "applied"; unit: FixUnit };
+
+type Approved = {
+  askedAt: Date;
+  changes: StoredChange[];
+  id: string;
+  media: ContentFixMedia;
+  reverts: { decidedAt: Date | null } | null;
+  unit: FixUnit;
+};
+
+/** Claims approved fixes, all of them or none, and locks every row they write. */
+async function claimFixes(
+  tx: TransactionClient,
+  { deciderId, fixIds, scope }: { deciderId: string; fixIds: readonly string[]; scope: FixScope },
+): Promise<Approved[] | null> {
+  const where = { id: { in: [...fixIds] } };
+
+  const { count } = await tx.contentFix.updateMany({
+    data: { decidedAt: new Date(), status: "applied" },
+    where: { ...where, ...ofScope(scope), deciderId, status: "approved" },
+  });
+
+  if (count === 0) {
+    return null;
+  }
+
+  if (count !== fixIds.length) {
+    throw new Error("Another request holds a part of these fixes.");
+  }
+
+  const rows = await tx.contentFix.findMany({
+    orderBy: { id: "asc" },
+    select: {
+      changes: true,
+      createdAt: true,
+      id: true,
+      media: true,
+      reverts: { select: { decidedAt: true } },
+      unit: true,
+      unitId: true,
+    },
+    where,
+  });
+
+  const fixes = rows.map(({ changes, createdAt, id, media, reverts, unit, unitId }) => ({
+    askedAt: createdAt,
+    changes: contentFixChangesSchema.parse(changes),
+    id,
+    media: readContentFixMedia(media),
+    reverts,
+    unit: { id: unitId, kind: unit },
+  }));
+
+  for (const { changes } of fixes) {
+    // oxlint-disable-next-line no-await-in-loop -- An interactive transaction runs one statement at a time.
+    await lockFixPlans(tx, changes);
+  }
+
+  await lockFixRows(tx, fixes);
+  return fixes;
+}
+
+/** Writes one claimed fix, or says why what it changes is no longer as it was reviewed. */
+async function writeFix(
+  tx: TransactionClient,
+  {
+    deciderId,
+    fix: { askedAt, changes, id: fixId, media, reverts, unit },
+    scope,
+  }: { deciderId: string; fix: Approved; scope: FixScope },
+): Promise<Applied | { staleReason: string }> {
+  const now = new Date();
+
+  // Fixes that waited on these locks are ordered by when they applied, not when they were claimed.
+  await tx.contentFix.update({ data: { decidedAt: now }, where: { id: fixId } });
+
+  const prepared = await prepareAgain(tx, {
+    askedAt,
+    fixId,
+    media,
+    reverts,
+    scope,
+    stored: changes,
+    unitId: unit.id,
+  });
+
+  if ("staleReason" in prepared) {
+    return prepared;
+  }
+
+  if (prepared.media.length !== media.length) {
+    await tx.contentFix.update({
+      data: { changes: prepared.changes, media: prepared.media },
+      where: { id: fixId },
+    });
+  }
+
+  const fixedQuestions = await readFixedQuestions(tx, prepared.changes);
+
+  await applyFixChanges(tx, {
+    changes: prepared.changes,
+    context: { deciderId, fixId, media: prepared.produced, now, writer: toWriter(scope) },
+    unit,
+  });
+
+  await refreshMistakesAfterFix(tx, fixedQuestions);
+
+  return { changes: prepared.changes, status: "applied", unit };
+}
+
+type Decision = { deciderId: string; scope: FixScope };
 
 /**
  * Claims one approved fix and applies it in its own transaction: it applies only while every row
@@ -110,84 +218,78 @@ type Applied =
  * stale with nothing written. Null when another request claimed it first.
  */
 export function applyApprovedFix({
-  deciderId,
   fixId,
-  scope,
-}: {
-  deciderId: string;
-  fixId: string;
-  scope: FixScope;
-}): Promise<Applied> {
-  return prisma.$transaction(async (tx): Promise<Applied> => {
-    const { count } = await tx.contentFix.updateMany({
-      data: { decidedAt: new Date(), status: "applied" },
-      where: { ...ofScope(scope), deciderId, id: fixId, status: "approved" },
-    });
+  ...decision
+}: Decision & { fixId: string }): Promise<Applied | { status: "stale" } | null> {
+  return prisma.$transaction(async (tx) => {
+    const [fix] = (await claimFixes(tx, { ...decision, fixIds: [fixId] })) ?? [];
 
-    if (count === 0) {
+    if (!fix) {
       return null;
     }
 
-    const fix = await tx.contentFix.findUniqueOrThrow({
-      select: {
-        changes: true,
-        createdAt: true,
-        media: true,
-        reverts: { select: { decidedAt: true } },
-        unit: true,
-        unitId: true,
-      },
-      where: { id: fixId },
-    });
+    const written = await writeFix(tx, { ...decision, fix });
 
-    const changes = contentFixChangesSchema.parse(fix.changes);
-    const media = readContentFixMedia(fix.media);
-    const unit = { id: fix.unitId, kind: fix.unit };
-
-    await lockFixPlans(tx, changes);
-    await lockFixRows(tx, { changes, unit });
-
-    const now = new Date();
-
-    // Fixes that waited on these locks are ordered by when they applied, not when they were claimed.
-    await tx.contentFix.update({ data: { decidedAt: now }, where: { id: fixId } });
-
-    const prepared = await prepareAgain(tx, {
-      askedAt: fix.createdAt,
-      fixId,
-      media,
-      reverts: fix.reverts,
-      scope,
-      stored: changes,
-      unitId: unit.id,
-    });
-
-    if ("staleReason" in prepared) {
+    if ("staleReason" in written) {
       await tx.contentFix.update({
-        data: { staleReason: prepared.staleReason, status: "stale" },
+        data: { staleReason: written.staleReason, status: "stale" },
         where: { id: fixId },
       });
 
       return { status: "stale" };
     }
 
-    if (prepared.media.length !== media.length) {
-      await tx.contentFix.update({
-        data: { changes: prepared.changes, media: prepared.media },
-        where: { id: fixId },
-      });
+    return written;
+  });
+}
+
+/** One of the fixes went stale, which takes back what the others wrote. */
+class StaleTogetherError extends Error {
+  override readonly name = "StaleTogetherError";
+}
+
+/** A long lesson rewritten whole, with everything practice asks about it. */
+const TOGETHER_TIMEOUT_MS = 60_000;
+
+/**
+ * Applies one person's own edit whole: every fix, in order, or none. Once one is stale they all are.
+ * Null when another request claimed them first.
+ */
+export async function applyFixesTogether({
+  fixIds,
+  ...decision
+}: Decision & { fixIds: readonly string[] }): Promise<Applied[] | { status: "stale" } | null> {
+  try {
+    return await prisma.$transaction(
+      async (tx) => {
+        const fixes = await claimFixes(tx, { ...decision, fixIds });
+        const applied: Applied[] = [];
+
+        for (const fix of fixes ?? []) {
+          // oxlint-disable-next-line no-await-in-loop -- Each fix sees what the one before it wrote.
+          const written = await writeFix(tx, { ...decision, fix });
+
+          if ("staleReason" in written) {
+            throw new StaleTogetherError(written.staleReason);
+          }
+
+          applied.push(written);
+        }
+
+        return fixes && applied;
+      },
+      { timeout: TOGETHER_TIMEOUT_MS },
+    );
+  } catch (error) {
+    if (!(error instanceof StaleTogetherError)) {
+      throw error;
     }
 
-    const fixedQuestions = await readFixedQuestions(tx, prepared.changes);
-
-    await applyFixChanges(tx, {
-      changes: prepared.changes,
-      context: { deciderId, fixId, media: prepared.produced, now, writer: toWriter(scope) },
-      unit,
+    await prisma.contentFix.updateMany({
+      data: { decidedAt: new Date(), staleReason: error.message, status: "stale" },
+      where: { id: { in: [...fixIds] }, status: "approved" },
     });
 
-    await refreshMistakesAfterFix(tx, fixedQuestions);
-
-    return { changes: prepared.changes, status: "applied", unit };
-  });
+    return { status: "stale" };
+  }
 }

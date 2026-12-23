@@ -185,7 +185,7 @@ describe("approving what an AI proposed", () => {
     const batchId = "batchId" in edit ? edit.batchId : "";
 
     const crash = vi
-      .spyOn(applying, "applyApprovedFix")
+      .spyOn(applying, "applyFixesTogether")
       .mockRejectedValueOnce(new Error("The server stopped"));
 
     const undo = toPublishAnswer(await undoBrandChanges({ input: { batchId }, organizationId }));

@@ -31,6 +31,9 @@ import { isSameContent } from "./merge-content";
 
 const VERSIONS_READ = 40;
 
+/** Corrected words on a few screens reach whoever is in the lesson; more of them is a new version. */
+const FEW_SCREENS = 3;
+
 async function readLesson({
   lessonId,
   organizationId,
@@ -201,7 +204,8 @@ function readScreens(lesson: Lesson, draft: SentDraft, said: Said): Part | "list
   );
 
   // What people get back is written with a new version, so one undo brings all of it back.
-  const isOnlyWords = said.answers.length === 0 && said.drawings.length === 0;
+  const isOnlyWords =
+    touched.length <= FEW_SCREENS && said.answers.length === 0 && said.drawings.length === 0;
 
   if (!merged.isNewList && !ideas && isOnlyWords && touched.every((row) => isReworded(row))) {
     const changes = touched.map(({ content, current }) => ({
