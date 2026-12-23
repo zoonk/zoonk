@@ -19,6 +19,7 @@ export type SheetPage = {
   header: Box;
   height: number;
   page: number;
+  paper: Paper;
   width: number;
   written: { box: Box; number: number; words: Box }[];
 };
@@ -69,7 +70,7 @@ export function layoutSheet({
 
   const placed = attempts.find((pages) => pages.length === 1) ?? attempts.at(-1)!;
 
-  return placed.map((page, i) => ({ ...page, ...frameOf(size), page: i + 1 }));
+  return placed.map((page, i) => ({ ...page, ...frameOf(paper), page: i + 1 }));
 }
 
 type Block =
@@ -225,7 +226,8 @@ function bubbleRow({ question, x, y }: { question: ChoiceQuestion; x: number; y:
 }
 
 /** What every page of a paper size has in the same place. */
-function frameOf({ height, width }: Size): Omit<SheetPage, "bubbles" | "page" | "written"> {
+export function frameOf(paper: Paper): Omit<SheetPage, "bubbles" | "page" | "written"> {
+  const { height, width } = PAPER_SIZE[paper];
   const right = width - EDGE - CORNER;
   const low = height - EDGE - CORNER;
   const codeWidth = CODE_COLUMNS * CODE_CELL;
@@ -242,6 +244,7 @@ function frameOf({ height, width }: Size): Omit<SheetPage, "bubbles" | "page" | 
     ],
     header: { height: HEADER, width: codeX - GAP - headerX, x: headerX, y: EDGE },
     height,
+    paper,
     width,
   };
 }

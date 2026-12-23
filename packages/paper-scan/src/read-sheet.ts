@@ -8,7 +8,7 @@ import { readCode } from "./_utils/read-code.ts";
 import { makePatternBook } from "./_utils/read-pattern.ts";
 import { type SheetCode } from "./_utils/sheet-code.ts";
 import { type GrayImage } from "./gray-image.ts";
-import { type Box, type SheetPage } from "./layout-sheet.ts";
+import { type Box, type SheetPage, frameOf } from "./layout-sheet.ts";
 
 const CORNER_BOOK = makePatternBook(CORNER_PATTERNS);
 /** One corner can be under a thumb. */
@@ -22,14 +22,7 @@ export type ReadSheet = {
 };
 
 /** Which sheet is in the picture and where, or null while there's none to be sure of. */
-export function findSheet({
-  image,
-  page,
-}: {
-  image: GrayImage;
-  /** Any page of the same paper size: the corners and the code never move. */
-  page: Pick<SheetPage, "code" | "corners">;
-}): FoundSheet | null {
+export function findSheet(image: GrayImage): FoundSheet | null {
   const marks = findMarks({ book: CORNER_BOOK, image });
 
   // Two of one corner means two sheets, and a guess between them could mix up two students.
@@ -37,10 +30,21 @@ export function findSheet({
     (mark) => marks.filter((other) => other.index === mark.index).length === 1,
   );
 
-  const toPicture = found.length >= MIN_CORNERS ? mapPage({ found, page }) : null;
-  const code = toPicture && readCode({ box: page.code, image, toPicture });
+  if (found.length < MIN_CORNERS) {
+    return null;
+  }
 
-  return code ? { code, toPicture } : null;
+  for (const frame of [frameOf("a4"), frameOf("letter")]) {
+    const toPicture = mapPage({ corners: frame.corners, found });
+    const code = toPicture && readCode({ box: frame.code, image, toPicture });
+
+    // A code can be read as if it were on the other paper, where the bubbles would be off.
+    if (toPicture && code?.paper === frame.paper) {
+      return { code, toPicture };
+    }
+  }
+
+  return null;
 }
 
 export function readSheet({

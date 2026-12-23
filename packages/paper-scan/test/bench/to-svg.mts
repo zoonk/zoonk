@@ -32,5 +32,5 @@ function shapeToSvg(shape: DrawnShape) {
   // Capitals are about 0.72 of a font's size in Helvetica and Arial.
   const size = shape.size / 0.72;
 
-  return `<text x="${shape.x}" y="${shape.y + shape.size / 2}" font-family="Helvetica, Arial, sans-serif" font-size="${size}" text-anchor="middle" fill="${ink}">${shape.text}</text>`;
+  return `<text x="${shape.x}" y="${shape.y + shape.size / 2}" font-family="Helvetica, Arial, sans-serif" font-size="${size}" text-anchor="middle" fill="${ink}" transform="rotate(${shape.turn} ${shape.x} ${shape.y})">${shape.text}</text>`;
 }

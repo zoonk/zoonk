@@ -2,8 +2,11 @@
 export type DrawnShape =
   | { ink: Ink; kind: "fill"; path: string }
   | { ink: Ink; kind: "line"; path: string; width: number }
-  /** `x` and `y` are the middle of the text, and `size` is the height of a capital letter. */
-  | { ink: Ink; kind: "text"; size: number; text: string; x: number; y: number };
+  /**
+   * `x` and `y` are the middle of the text, `size` is the height of a capital letter, and `turn` is
+   * in degrees clockwise.
+   */
+  | { ink: Ink; kind: "text"; size: number; text: string; turn: number; x: number; y: number };
 
 /** Gray must stay gray when printed: the reader counts on it being fainter than a pencil. */
 type Ink = "black" | "gray";

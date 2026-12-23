@@ -15,8 +15,9 @@ const CUT_SHARE = 0.1;
 const LETTER_SHARE = 0.026;
 
 /**
- * A square card with its number, held with one side up to answer A, B, C or D. The letters are too
- * small to read from the next desk, and the corner to the left of the A is cut, so a hand finds it.
+ * A square card with its number, held with one side up to answer A, B, C or D. Each letter stands
+ * upright when its side is up and is too small to read from the next desk. The corner to the left
+ * of the A is cut, so a hand can tell the sides apart too.
  */
 export function drawCard({ number, side }: { number: number; side: number }): Drawing & {
   /** Where to cut the card out. */
@@ -51,10 +52,19 @@ export function drawCard({ number, side }: { number: number; side: number }): Dr
         kind: "text" as const,
         size,
         text: CARD_ANSWERS[i]!,
+        turn: i * 90,
         x,
         y,
       })),
-      { ink: "gray", kind: "text", size, text: String(number), x: side - near, y: side - near },
+      {
+        ink: "gray",
+        kind: "text",
+        size,
+        text: String(number),
+        turn: 0,
+        x: side - near,
+        y: side - near,
+      },
     ],
     width: side,
   };

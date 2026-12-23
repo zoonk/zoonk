@@ -77,10 +77,10 @@ async function printed(marks: Record<number, number[]>) {
 describe("a printed answer sheet", () => {
   it("says whose it is, reads each answer and asks about two marks", async () => {
     const { image, page } = await printed({ 1: [0], 16: [2], 2: [3], 30: [1, 2] });
-    const found = findSheet({ image, page });
+    const found = findSheet(image);
     const { questions, written } = readSheet({ image, page, toPicture: found!.toPicture });
 
-    expect(found?.code).toStrictEqual({ ...CODE, page: 1 });
+    expect(found?.code).toStrictEqual({ ...CODE, page: 1, paper: "a4" });
 
     expect(
       questions

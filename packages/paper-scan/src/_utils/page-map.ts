@@ -1,4 +1,4 @@
-import { type Box, type SheetPage } from "../layout-sheet.ts";
+import { type Box } from "../layout-sheet.ts";
 import { type Homography, fitHomography, mapPoint } from "./homography.ts";
 import { type Point } from "./image.ts";
 
@@ -17,14 +17,15 @@ const FLAT: Bend = { perX: { x: 0, y: 0 }, perY: { x: 0, y: 0 }, shift: { x: 0, 
  * surface that passes through all of them (a bicubic Hermite patch), not as if it were flat.
  */
 export function mapPage({
+  corners,
   found,
-  page,
 }: {
+  /** Where each corner mark is printed. */
+  corners: readonly Box[];
   found: readonly FoundCorner[];
-  page: Pick<SheetPage, "corners">;
 }): PageMap | null {
-  const places = found.flatMap(({ index }) => cornersOf(page.corners[index]!));
-  const seen = found.flatMap(({ corners }) => corners);
+  const places = found.flatMap(({ index }) => cornersOf(corners[index]!));
+  const seen = found.flatMap((mark) => mark.corners);
   const flat = fitHomography({ from: places, to: seen });
   const back = fitHomography({ from: seen, to: places });
 
@@ -32,14 +33,14 @@ export function mapPage({
     return null;
   }
 
-  const bends = page.corners.map((box, index) => {
+  const bends = corners.map((box, index) => {
     const corner = found.find((other) => other.index === index);
 
     return (corner && bendAt({ back, box, corner })) ?? FLAT;
   });
 
-  const start = middle(page.corners[0]!);
-  const end = middle(page.corners[2]!);
+  const start = middle(corners[0]!);
+  const end = middle(corners[2]!);
   const width = end.x - start.x;
   const height = end.y - start.y;
 

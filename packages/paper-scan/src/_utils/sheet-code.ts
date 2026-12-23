@@ -1,21 +1,17 @@
-import { CODE_COLUMNS } from "../layout-sheet.ts";
+import { CODE_COLUMNS, type Paper } from "../layout-sheet.ts";
 
 /** What a printed sheet says about itself. None of it names a student. */
 export type SheetCode = {
+  /** Below 128. */
   page: number;
+  paper: Paper;
   /** Below 2 ** 24. */
   student: number;
   /** Below 2 ** 48. */
   test: number;
+  /** Below 256. */
   version: number;
 };
-
-const FIELDS = [
-  { bytes: 6, name: "test" },
-  { bytes: 3, name: "student" },
-  { bytes: 1, name: "version" },
-  { bytes: 1, name: "page" },
-] as const;
 
 const DATA = 11;
 const CHECKED = DATA + 2;
@@ -25,7 +21,13 @@ const MAX_REPAIRS = REPAIR / 2;
 
 /** The code's cells row by row, true for ink. Up to 4 of its 21 bytes can be hidden or stained. */
 export function encodeSheetCode(code: SheetCode): boolean[] {
-  const data = FIELDS.flatMap(({ bytes, name }) => toBytes({ bytes, name, value: code[name] }));
+  const data = [
+    ...toBytes({ bytes: 6, name: "test", value: code.test }),
+    ...toBytes({ bytes: 3, name: "student", value: code.student }),
+    ...toBytes({ bytes: 1, name: "version", value: code.version }),
+    ...toBytes({ bytes: 1, name: "page", value: code.page * 2 + Number(code.paper === "letter") }),
+  ];
+
   const checked = [...data, ...checksum(data)];
 
   return [...checked, ...repairBytes(checked)]
@@ -53,11 +55,14 @@ export function decodeSheetCode(cells: readonly boolean[]): SheetCode | null {
     return null;
   }
 
+  const last = data[10]!;
+
   return {
-    page: fromBytes(data.slice(10, 11)),
+    page: last >> 1,
+    paper: last % 2 === 1 ? "letter" : "a4",
     student: fromBytes(data.slice(6, 9)),
     test: fromBytes(data.slice(0, 6)),
-    version: fromBytes(data.slice(9, 10)),
+    version: data[9]!,
   };
 }
 

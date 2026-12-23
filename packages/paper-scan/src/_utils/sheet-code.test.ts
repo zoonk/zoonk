@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { decodeSheetCode, encodeSheetCode } from "./sheet-code.ts";
+import { type SheetCode, decodeSheetCode, encodeSheetCode } from "./sheet-code.ts";
 
 describe("a sheet's code", () => {
-  const code = { page: 2, student: 16_777_215, test: 2 ** 48 - 7, version: 3 };
+  const code: SheetCode = {
+    page: 2,
+    paper: "letter",
+    student: 16_777_215,
+    test: 2 ** 48 - 7,
+    version: 3,
+  };
 
   it("says the same after four of its bytes are damaged, and nothing after more", () => {
     const damaged = (bytes: number[]) =>

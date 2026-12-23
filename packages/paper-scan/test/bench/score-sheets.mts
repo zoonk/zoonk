@@ -43,7 +43,7 @@ export async function scoreSheet({
   const { image } = await photograph({ faults, picture, random, size });
   const [page] = layoutSheet({ paper: truth.paper, questions: truth.questions });
   const start = performance.now();
-  const found = findSheet({ image, page: page! });
+  const found = findSheet(image);
   const read = found && readSheet({ image, page: page!, toPicture: found.toPicture });
 
   const score: SheetScore = {
@@ -65,6 +65,7 @@ export async function scoreSheet({
 
   if (
     code.page !== number ||
+    code.paper !== truth.paper ||
     code.student !== student ||
     code.test !== test ||
     code.version !== version

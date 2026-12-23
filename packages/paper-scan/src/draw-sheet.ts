@@ -22,7 +22,7 @@ export function drawSheet({
   letters = CHOICE_LETTERS,
   page,
 }: {
-  code: Omit<SheetCode, "page">;
+  code: Omit<SheetCode, "page" | "paper">;
   letters?: readonly string[];
   page: SheetPage;
 }): Drawing {
@@ -37,7 +37,7 @@ export function drawSheet({
       {
         ink: "black",
         kind: "fill",
-        path: codePath({ box: page.code, code: { ...code, page: page.page } }),
+        path: codePath({ box: page.code, code: { ...code, page: page.page, paper: page.paper } }),
       },
       {
         ink: "black",
@@ -55,6 +55,7 @@ export function drawSheet({
           kind: "text" as const,
           size: LETTER_SIZE,
           text: letters[i]!,
+          turn: 0,
           x,
           y,
         })),
@@ -74,6 +75,7 @@ function numberText({ number, words }: { number: number; words: Box }): DrawnSha
     kind: "text",
     size: NUMBER_SIZE,
     text: String(number),
+    turn: 0,
     x: words.x - NUMBER_X,
     y: words.y + ROW / 2,
   };
