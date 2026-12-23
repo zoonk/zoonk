@@ -6,12 +6,20 @@ import { CURRENT_STEPS } from "../../../library/lessons/lesson-versions";
 import { readSavedStepMarks } from "../../../library/marks/step-marks";
 import { type BrandActor } from "../../_utils/brand-actor";
 import { findOtherWays } from "../../courses/_utils/other-ways";
+import { splitExplanations } from "../../courses/_utils/own-explanations";
 
 const explanationSchema = z.object({
   answer: z.string().meta({ description: "The wrong answer it's for" }),
   explanation: z.string(),
   id: uuidSchema(),
 });
+
+const hiddenExplanationsSchema = z
+  .int()
+  .meta({
+    description:
+      "How many more our AI wrote for answers people typed. Those words are theirs, so none is here; AnswerExplanation's forget deletes them",
+  });
 
 /** What a screen holds beside its content. Each list names its rows' model for a change. */
 export const screenPartsFields = {
@@ -23,7 +31,11 @@ export const screenPartsFields = {
     .meta({ description: "What the buddy drew because someone asked (TutorFigure)" }),
   explanations: z
     .array(explanationSchema)
-    .meta({ description: "What people read after a wrong answer (AnswerExplanation)" }),
+    .meta({
+      description:
+        "What your company wrote for people to read after a wrong answer (AnswerExplanation)",
+    }),
+  hiddenExplanations: hiddenExplanationsSchema,
   highlight: z
     .object({ example: z.string().nullable(), underline: z.string().nullable() })
     .nullable()
@@ -61,6 +73,7 @@ function toExplanation({ explanation, id, normalizedAnswer }: AnswerExplanation)
 
 export function toScreenParts(step: ScreenRow) {
   const marks = readSavedStepMarks(step.marks);
+  const { hiddenExplanations, own } = splitExplanations(step.answerExplanations);
 
   return {
     buddyAnswers: step.sharedTutorAnswers.map(({ answer, id, suggestion }) => ({
@@ -72,7 +85,8 @@ export function toScreenParts(step: ScreenRow) {
       content: z.json().parse(content),
       id,
     })),
-    explanations: step.answerExplanations.map((row) => toExplanation(row)),
+    explanations: own.map((row) => toExplanation(row)),
+    hiddenExplanations,
     highlight:
       marks && (marks.example || marks.underline)
         ? { example: marks.example, underline: marks.underline }
@@ -96,6 +110,7 @@ export const lessonPracticeFields = {
         content: z.json(),
         explanations: z.array(explanationSchema),
         format: z.string(),
+        hiddenExplanations: hiddenExplanationsSchema,
         id: uuidSchema(),
         onScreen: z
           .boolean()
@@ -143,13 +158,18 @@ export async function readLessonPractice(actor: BrandActor, lessonId: string) {
 
   return {
     otherWays,
-    questions: questions.map(({ _count, answerExplanations, content, format, id }) => ({
-      content: z.json().parse(content),
-      explanations: answerExplanations.map((row) => toExplanation(row)),
-      format,
-      id,
-      onScreen: _count.steps > 0,
-    })),
+    questions: questions.map(({ _count, answerExplanations, content, format, id }) => {
+      const { hiddenExplanations, own } = splitExplanations(answerExplanations);
+
+      return {
+        content: z.json().parse(content),
+        explanations: own.map((row) => toExplanation(row)),
+        format,
+        hiddenExplanations,
+        id,
+        onScreen: _count.steps > 0,
+      };
+    }),
     topics: topics.map(({ skill }) => skill),
   };
 }

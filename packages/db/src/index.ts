@@ -219,6 +219,7 @@ export type TransactionClient = Parameters<Parameters<typeof prisma.$transaction
 export {
   isPrismaForeignKeyError,
   isPrismaTransactionConflictError,
+  isPrismaTransactionTimeoutError,
   isPrismaUniqueConstraintError,
 } from "./prisma-errors";
 

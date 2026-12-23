@@ -8,6 +8,7 @@ import {
 import { chapterLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { answerExplanationFixture, mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
+import { COMPANY_WRITER } from "../library/courses/whole-course";
 import { CURRENT_STEPS } from "../library/lessons/lesson-versions";
 
 export function subscribe(organizationId: string) {
@@ -114,8 +115,10 @@ export async function companyWorld() {
   });
 
   const [answer] = await Promise.all([
-    answerExplanationFixture({ stepId: elsewhere.id }),
+    answerExplanationFixture({ model: COMPANY_WRITER, stepId: elsewhere.id }),
     prisma.step.update({ data: { mediaAssetId: asset.id }, where: { id: worked.id } }),
+    // Our AI's, for what someone typed.
+    answerExplanationFixture({ stepId: elsewhere.id }),
   ]);
 
   const provenance = { model: "test", promptVersion: "test", runId: "test" };

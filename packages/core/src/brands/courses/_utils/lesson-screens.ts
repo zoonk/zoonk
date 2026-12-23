@@ -22,6 +22,7 @@ import {
   toSourceCitation,
 } from "../../../library/sources/source-citation";
 import { type SavedAnswer } from "../saved-answer";
+import { splitExplanations } from "./own-explanations";
 import { type ScreenBeside, readBeside } from "./screen-beside";
 
 type LessonPicture = { alt: string; id: string; url: string };
@@ -33,6 +34,8 @@ export type LessonScreen = {
   drawings: TutorFigureView[];
   /** What this screen's id was in earlier versions of the lesson. */
   earlierIds: string[];
+  /** Explanations our AI wrote here for answers people typed, which nobody at the company reads. */
+  hiddenExplanations: number;
   icon: LessonIcon | null;
   id: string;
   /** People type the answer, so a wrong one can be explained. */
@@ -62,15 +65,17 @@ export function toContent(content: unknown): JsonObject {
   return isJsonObject(content) ? content : {};
 }
 
-export function toExplained({
-  explanation,
-  model,
-  normalizedAnswer,
-}: AnswerExplanation): SavedAnswer {
+/** What the team wrote for a wrong answer, and how many our AI wrote for what people typed. */
+export function toExplanations(rows: readonly AnswerExplanation[]) {
+  const { hiddenExplanations, own } = splitExplanations(rows);
+
   return {
-    asked: { kind: "answer", words: normalizedAnswer },
-    isOwn: model === COMPANY_WRITER,
-    text: explanation,
+    hiddenExplanations,
+    savedAnswers: own.map(({ explanation, normalizedAnswer }): SavedAnswer => ({
+      asked: { kind: "answer", words: normalizedAnswer },
+      isOwn: true,
+      text: explanation,
+    })),
   };
 }
 
@@ -113,12 +118,14 @@ function toScreen({
 }): LessonScreen {
   const { id, item, kind, mediaAsset, source } = step;
   const iconId = readSavedStepMarks(step.marks)?.iconId;
+  const { hiddenExplanations, savedAnswers } = toExplanations(step.answerExplanations);
 
   return {
     beside: readBeside(step),
     content: toContent(step.content),
     drawings: step.tutorFigures.flatMap((figure) => toTutorFigureView(figure) ?? []),
     earlierIds: earlier.get(id) ?? [],
+    hiddenExplanations,
     icon: (iconId && icons.get(iconId)) || null,
     id,
     isTyped: kind === "typedAnswer" || (item !== null && isTypedFormat(item.format)),
@@ -133,7 +140,7 @@ function toScreen({
     },
     savedAnswers: [
       ...step.sharedTutorAnswers.map((answer) => toBuddyAnswer(answer)),
-      ...step.answerExplanations.map((answer) => toExplained(answer)),
+      ...savedAnswers,
     ],
     source: source && toSourceCitation(source),
     visual: readVisual(step.content),

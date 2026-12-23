@@ -89,13 +89,14 @@ function ChangeBody({
 /** Only a company proposes these, and it reviews them itself; staff meet one in a company's history. */
 type CompanyChange = Extract<
   StoredChange,
-  | { op: "archive" | "create" | "moveToRelease" | "putBack" | "remove" | "rewrite" }
+  | { op: "archive" | "create" | "forget" | "moveToRelease" | "putBack" | "remove" | "rewrite" }
   | { state: unknown }
 >;
 
 const COMPANY_OPS: ReadonlySet<string> = new Set([
   "archive",
   "create",
+  "forget",
   "moveToRelease",
   "putBack",
   "remove",
@@ -117,6 +118,10 @@ function CompanyRowChange({ change }: { change: CompanyChange }) {
 
   if (change.op === "putBack") {
     return <AdminJson label="Put back" value={change.row} />;
+  }
+
+  if (change.op === "forget") {
+    return <p className="text-sm">Deletes our AI’s explanations here of answers people typed.</p>;
   }
 
   if (change.op === "moveToRelease") {

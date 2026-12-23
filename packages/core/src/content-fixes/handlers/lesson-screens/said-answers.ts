@@ -1,5 +1,6 @@
 import { normalizeTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
 import { type TransactionClient } from "@zoonk/db";
+import { COMPANY_WRITER } from "../../../library/courses/whole-course";
 import { type FixScope } from "../../_utils/fix-scope";
 import { type FixContext } from "../fix-handler";
 import { type Screen, type ScreenList, type StoredScreens } from "./schema";
@@ -17,7 +18,7 @@ async function readSaid(db: TransactionClient, screenIds: string[]): Promise<Map
   const where = { stepId: { in: screenIds } };
 
   const [explanations, buddy] = await Promise.all([
-    db.answerExplanation.findMany({ where }),
+    db.answerExplanation.findMany({ where: { ...where, model: COMPANY_WRITER } }),
     db.tutorSharedAnswer.findMany({ where }),
   ]);
 

@@ -5,6 +5,7 @@ import {
   LESSON_ORGANIZATION_SELECT,
   getContentOwner,
 } from "../../library/_utils/content-organization";
+import { COMPANY_WRITER } from "../../library/courses/whole-course";
 import {
   questionItemData,
   screenQuestionSchema,
@@ -116,8 +117,9 @@ export const explanationCreate = createHandler({
     const language = screen?.step.lesson.language ?? item?.language ?? "";
     const normalizedAnswer = normalizeTypedAnswer(answer);
 
+    // Ours for the same answer isn't told: what the company writes takes its place.
     const taken = await db.answerExplanation.count({
-      where: { itemId, language, normalizedAnswer, stepId },
+      where: { itemId, language, model: COMPANY_WRITER, normalizedAnswer, stepId },
     });
 
     return taken > 0 || !normalizedAnswer
@@ -132,8 +134,13 @@ export const explanationCreate = createHandler({
   undo: explanationRemoval.undoCreate,
   unit: (_id, { itemId, lessonId }) =>
     lessonId ? { id: lessonId, kind: "lesson" } : { id: itemId ?? "", kind: "item" },
-  write: (tx, { id, row }, { fixId, now, writer }) => {
+  write: async (tx, { id, row }, { fixId, now, writer }) => {
     const { answer, explanation, itemId, language, stepId } = row;
+    const normalizedAnswer = normalizeTypedAnswer(answer);
+
+    await tx.answerExplanation.deleteMany({
+      where: { itemId, language, model: { not: COMPANY_WRITER }, normalizedAnswer, stepId },
+    });
 
     return tx.answerExplanation.create({
       data: {
@@ -143,7 +150,7 @@ export const explanationCreate = createHandler({
         itemId,
         language,
         model: writer,
-        normalizedAnswer: normalizeTypedAnswer(answer),
+        normalizedAnswer,
         promptVersion: "create",
         runId: fixId,
         stepId,

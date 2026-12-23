@@ -1,5 +1,10 @@
 import { type LessonEditorActions } from "@zoonk/editor/lesson/lesson-actions";
-import { finishChangeAction, publishLessonAction, undoChangeAction } from "./change-actions";
+import {
+  deleteExplanationsAction,
+  finishChangeAction,
+  publishLessonAction,
+  undoChangeAction,
+} from "./change-actions";
 import { createDocumentUploadAction } from "./document-actions";
 import { suggestLineAction } from "./line-actions";
 import { addLessonPictureAction } from "./picture-actions";
@@ -12,6 +17,7 @@ export const LESSON_EDITOR_ACTIONS: LessonEditorActions = {
   ...CHANGE_ACTIONS,
   addPicture: addLessonPictureAction,
   createUpload: createDocumentUploadAction,
+  deleteExplanations: deleteExplanationsAction,
   findSources: findLessonSourcesAction,
   publish: publishLessonAction,
   suggestLine: suggestLineAction,

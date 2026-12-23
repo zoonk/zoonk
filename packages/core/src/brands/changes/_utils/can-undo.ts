@@ -1,7 +1,8 @@
 import { type StoredChange } from "../../../content-fixes/contract";
 
-/** What's written again replaces what was there, so there's nothing to go back to. */
+/** What was there is replaced or was never the company's to read, so there's nothing to go back to. */
 const ONE_WAY: ReadonlySet<StoredChange["op"]> = new Set<StoredChange["op"]>([
+  "forget",
   "moveToRelease",
   "rewrite",
 ]);

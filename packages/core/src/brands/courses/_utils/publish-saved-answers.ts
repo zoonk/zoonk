@@ -1,5 +1,6 @@
 import { normalizeTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
 import { prisma } from "@zoonk/db";
+import { COMPANY_WRITER } from "../../../library/courses/whole-course";
 import { CURRENT_STEPS } from "../../../library/lessons/lesson-versions";
 import { type SentDraft } from "../lesson-draft-contract";
 import { toAnswerKey } from "../saved-answer";
@@ -29,14 +30,17 @@ type Row = {
 
 type Place = { id: string; kind: "question" | "screen" };
 
-/** Another person's rows never reach here: `places` are this lesson's own. */
+/** `places` are this lesson's own. What our AI explained for what someone typed isn't told. */
 async function readRows(places: readonly Place[]) {
   const idsOf = (kind: Place["kind"]) =>
     places.flatMap((place) => (place.kind === kind ? [place.id] : []));
 
   const [explanations, buddy] = await Promise.all([
     prisma.answerExplanation.findMany({
-      where: { OR: [{ stepId: { in: idsOf("screen") } }, { itemId: { in: idsOf("question") } }] },
+      where: {
+        OR: [{ stepId: { in: idsOf("screen") } }, { itemId: { in: idsOf("question") } }],
+        model: COMPANY_WRITER,
+      },
     }),
     prisma.tutorSharedAnswer.findMany({ where: { stepId: { in: idsOf("screen") } } }),
   ]);

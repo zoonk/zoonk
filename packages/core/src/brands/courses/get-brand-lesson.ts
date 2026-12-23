@@ -12,7 +12,7 @@ import {
   findEditedSteps,
   isTypedFormat,
   toContent,
-  toExplained,
+  toExplanations,
   toScreens,
   toWebFile,
 } from "./_utils/lesson-screens";
@@ -28,6 +28,8 @@ export type { LessonScreen } from "./_utils/lesson-screens";
 export type PracticeQuestion = {
   content: JsonObject;
   format: ItemFormat;
+  /** Explanations our AI wrote for answers people typed, which nobody at the company reads. */
+  hiddenExplanations: number;
   id: string;
   /** People type the answer, so a wrong one can be explained. */
   isTyped: boolean;
@@ -158,7 +160,7 @@ export async function getBrandLesson({
           id,
           isTyped: isTypedFormat(format),
           picture: mediaAsset && toWebFile(mediaAsset.url),
-          savedAnswers: answerExplanations.map((answer) => toExplained(answer)),
+          ...toExplanations(answerExplanations),
         })),
       screens,
       title: lesson.title,

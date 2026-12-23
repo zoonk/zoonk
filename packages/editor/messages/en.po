@@ -36,6 +36,7 @@ msgstr "Undo"
 
 #. Taken away from learners.
 #: src/changes/use-change-kind-words.ts
+#: src/lesson/saved-answers.tsx
 msgctxt "KQvWvD"
 msgid "Deleted"
 msgstr "Deleted"
@@ -433,6 +434,16 @@ msgstr "What the buddy drew when someone asked"
 msgctxt "i0aK_t"
 msgid "Delete this drawing"
 msgstr "Delete this drawing"
+
+#: src/lesson/saved-answers.tsx
+msgctxt "QvhNk3"
+msgid "{count, plural, one {# more, for an answer someone typed} other {# more, for answers people typed}}"
+msgstr "{count, plural, one {# more, for an answer someone typed} other {# more, for answers people typed}}"
+
+#: src/lesson/saved-answers.tsx
+msgctxt "lPa5iK"
+msgid "{count, plural, one {Delete it} other {Delete them}}"
+msgstr "{count, plural, one {Delete it} other {Delete them}}"
 
 #: src/lesson/saved-answers.tsx
 msgctxt "6ljUUL"

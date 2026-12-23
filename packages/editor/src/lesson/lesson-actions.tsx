@@ -25,6 +25,8 @@ export type LessonEditorActions = ChangeActions & {
   }) => ReturnType<typeof addLessonPicture>;
   /** Where the browser sends a picture straight to storage. */
   createUpload: (fileName: string) => Promise<Upload | null>;
+  /** Deletes what our AI explained on a screen or a practice question for answers people typed. */
+  deleteExplanations: (placeId: string) => Promise<PublishAnswer>;
   findSources: (lessonId: string, words: string) => ReturnType<typeof findLessonSources>;
   publish: (draft: LessonDraft) => Promise<PublishAnswer>;
   suggestLine: (ask: LineAsk) => ReturnType<typeof suggestLine>;

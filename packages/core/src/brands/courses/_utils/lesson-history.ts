@@ -77,8 +77,11 @@ export async function readHistory({
     viewer: { seesTeam: true },
   });
 
+  // What people typed isn't the lesson's words, so deleting it is no version to go back to.
+  const shown = applied.filter(({ changes }) => changes.some((change) => change.op !== "forget"));
+
   // One press publishes several changes at once, and one undo takes them all back.
-  const groups = Map.groupBy(applied, ({ batchId, id, proposerClientId }) =>
+  const groups = Map.groupBy(shown, ({ batchId, id, proposerClientId }) =>
     proposerClientId === DASHBOARD_CLIENT ? batchId : id,
   );
 

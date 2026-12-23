@@ -43,13 +43,19 @@ export async function offerCourse(
   const key = getProblemIdentityKey(title);
   const identity = { identityKey: key, language, organizationId };
 
-  const same = problemId
-    ? { courseId: null, id: problemId }
-    : await tx.brandProblem.findUnique({ where: { organizationLanguageIdentity: identity } });
+  const same = await tx.brandProblem.findUnique({
+    where: problemId ? { id: problemId } : { organizationLanguageIdentity: identity },
+  });
+
+  // Nobody at the company read what a visitor brought, so it goes public in the course's words.
+  const isVisitors = same && same.publishedAt === null && same.starterPosition === null;
 
   const problem =
     same && !same.courseId
-      ? await tx.brandProblem.update({ data: answers, where: { id: same.id } })
+      ? await tx.brandProblem.update({
+          data: { ...answers, ...(isVisitors && { summary: description, title }) },
+          where: { id: same.id },
+        })
       : await tx.brandProblem.create({
           data: {
             ...identity,
@@ -59,6 +65,13 @@ export async function offerCourse(
             title,
           },
         });
+
+  if (isVisitors) {
+    await tx.brandProblemProduct.updateMany({
+      data: { line: description },
+      where: { problemId: problem.id },
+    });
+  }
 
   if (productId) {
     await tx.brandProblemProduct.createMany({

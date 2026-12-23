@@ -49,6 +49,13 @@ export async function publishChangeAction(
   return refreshWhenNew(toPublishAnswer(result));
 }
 
+/** What our AI explained for answers people typed goes for good, so it isn't part of a lesson's draft. */
+export async function deleteExplanationsAction(placeId: Unchecked<string>) {
+  const change = { forget: true, id: placeId, model: "AnswerExplanation" };
+  const result = await publishBrandChanges({ input: { fixes: [{ changes: [change] }] } });
+  return refreshWhenNew(toPublishAnswer(result));
+}
+
 export async function publishLessonAction(input: Unchecked<LessonDraft>) {
   return refreshWhenNew(await publishLesson({ input }));
 }

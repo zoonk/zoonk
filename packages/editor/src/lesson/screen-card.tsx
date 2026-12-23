@@ -222,6 +222,9 @@ export function ScreenCard({
         {...answers}
         drawings={view.hasNewWords ? undefined : live?.drawings}
         hasBuddy
+        hidden={
+          live && !view.hasNewWords ? { count: live.hiddenExplanations, placeId: live.id } : null
+        }
         isOpened={isAnswering}
         isTyped={live?.isTyped ?? false}
         place={toScreenPlace(view)}

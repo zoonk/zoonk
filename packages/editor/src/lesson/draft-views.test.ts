@@ -15,6 +15,7 @@ function screen(id: string, text = id, earlierIds: string[] = []): LessonScreen 
     content: { text },
     drawings: [],
     earlierIds,
+    hiddenExplanations: 0,
     icon: null,
     id,
     isTyped: false,

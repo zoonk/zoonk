@@ -2,6 +2,7 @@ import { prisma } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
 import { payingCompany } from "../../_test-utils/company-learner";
+import { getProblemIdentityKey } from "../../library/identity/kinds/problem-identity";
 import { publishBrandChanges, undoBrandChanges } from "../changes/publish-brand-changes";
 import { getSitePage } from "../sites/get-site";
 import { getSiteProduct, searchSite } from "../sites/site-content";
@@ -72,4 +73,71 @@ describe("a problem a visitor brought", () => {
 
     await expect(look()).resolves.toStrictEqual(HIDDEN);
   });
+
+  it.each(["named by the course", "with the course's title"])(
+    "goes public in the words of the course that answers it, %s",
+    async (way) => {
+      const { organizationId, owner, problem } = await visitorProblem();
+      const isNamed = way === "named by the course";
+      const words = { description: "Ask the day you finish.", title: "Get paid sooner" };
+      const theirs = "My boss at Acme shouts";
+      const title = isNamed ? theirs : words.title;
+
+      await prisma.brandProblem.update({
+        data: {
+          courseId: null,
+          identityKey: getProblemIdentityKey(title),
+          products: { updateMany: { data: { line: theirs }, where: {} } },
+          summary: theirs,
+          title,
+        },
+        where: { id: problem.id },
+      });
+
+      await signInAs(owner);
+
+      await expect(
+        publishBrandChanges({
+          input: {
+            fixes: [
+              {
+                changes: [
+                  {
+                    create: {
+                      ...words,
+                      audience: "public",
+                      chapters: [
+                        {
+                          description: "The first day.",
+                          lessons: [{ description: "What to write.", title: "Send it" }],
+                          title: "Ask early",
+                        },
+                      ],
+                      language: "en",
+                      ...(isNamed && { problemId: problem.id }),
+                    },
+                    model: "Course",
+                  },
+                ],
+              },
+            ],
+          },
+          organizationId,
+        }),
+      ).resolves.toMatchObject({ status: "published" });
+
+      const shown = await prisma.brandProblem.findUniqueOrThrow({
+        include: { products: true },
+        where: { id: problem.id },
+      });
+
+      expect(shown).toMatchObject({
+        publishedAt: expect.any(Date),
+        summary: words.description,
+        title: words.title,
+      });
+
+      expect(shown.products.map(({ line }) => line)).toStrictEqual([words.description]);
+    },
+  );
 });

@@ -23,6 +23,7 @@ import { courseRelease } from "./course-release";
 import { blueprintSet, cutoffSet, weightsSet } from "./exam-facts";
 import { examWordsSet } from "./exam-words";
 import { type FixHandler } from "./fix-handler";
+import { explanationsForget } from "./forget-explanations";
 import { itemReplace, itemRestore, itemSet } from "./item-content";
 import { itemSetReplace, itemSetRestore } from "./item-set";
 import { lessonPlanSet } from "./lesson-plan";
@@ -149,6 +150,7 @@ export const FIX_HANDLERS = [
   explanationCreate,
   explanationRemoval.remove,
   explanationRemoval.putBack,
+  explanationsForget,
   drawingRemoval.remove,
   drawingRemoval.putBack,
   chapterMapRemoval.remove,
