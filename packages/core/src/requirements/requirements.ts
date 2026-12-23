@@ -50,7 +50,7 @@ import { usWorkViolenceCalifornia } from "./cards/us/work-violence-california";
 import { type InPersonRequirement, type LawCard, type Requirement } from "./requirement-contract";
 
 /** In each place, the ones most companies need come first. */
-export const requirements: readonly Requirement[] = [
+const requirements: readonly Requirement[] = [
   brHarassment,
   brPersonalData,
   brPhishing,

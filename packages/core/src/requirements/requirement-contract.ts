@@ -339,5 +339,6 @@ export type LawCard = InPersonRequirement | Requirement;
 export type CompanyFact = (typeof COMPANY_FACTS)[number];
 export type KindOfWork = (typeof KINDS_OF_WORK)[number];
 export type RequirementRole = (typeof ROLES)[number];
+export type ProofField = (typeof PROOF_FIELDS)[number];
 export type RequirementCondition = z.infer<typeof conditionSchema>;
 export type RequirementPlace = z.infer<typeof placeSchema>;

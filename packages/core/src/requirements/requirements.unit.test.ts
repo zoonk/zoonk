@@ -2,7 +2,9 @@ import { collectJsonStrings } from "@zoonk/utils/json";
 import { describe, expect, it } from "vitest";
 import { type RequirementFacts, appliesTo, pickClause } from "./applies-to";
 import { inPersonRequirementSchema, requirementSchema } from "./requirement-contract";
-import { findRequirement, hasLessons, lawCards, requirements } from "./requirements";
+import { findRequirement, hasLessons, lawCards } from "./requirements";
+
+const requirements = lawCards.filter((card) => hasLessons(card));
 
 /** DGUV is the body of Germany's statutory accident insurers, whose safety rules bind companies. */
 const EUROPEAN_HOSTS = [
