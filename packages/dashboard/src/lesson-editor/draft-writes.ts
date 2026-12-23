@@ -1,29 +1,40 @@
 import { type LessonScreen } from "@zoonk/core/brands/courses/get-brand-lesson";
+import { toAnswerKey } from "@zoonk/core/brands/courses/saved-answer";
 import { type StepKind } from "@zoonk/db/enums";
 import { type JsonObject } from "@zoonk/utils/json";
 import { type LessonDraft, NO_DRAFT, type ScreenDraft } from "./draft-schema";
 import { type QuestionView, type ScreenView, findLive, namesOf, viewScreens } from "./draft-views";
 
+/** What someone changes on a screen in one go. */
+export type ScreenChange = Partial<
+  Pick<ScreenDraft, "beside" | "content" | "isDrawn" | "picture" | "sourceTitle">
+>;
+
 export function writeScreen(
   draft: LessonDraft,
   view: ScreenView,
-  change: Partial<Pick<ScreenDraft, "content" | "isDrawn" | "picture">>,
+  change: ScreenChange,
 ): LessonDraft {
-  const { conflicts, content, isDrawn, kind, live, picture } = view;
+  const { beside, conflicts, content, isDrawn, isTheirs, kind, live, picture, sourceTitle } = view;
   const key = live ? (namesOf(live).find((name) => draft.screens[name]) ?? view.key) : view.key;
   const before = draft.screens[key];
 
   // What someone else changed too stays in sight until this person settles it.
   const was =
-    live && conflicts.length === 0
-      ? { content: live.content, pictureId: live.picture?.id ?? null }
+    live && conflicts.length === 0 && !isTheirs
+      ? { beside: live.beside, content: live.content, pictureId: live.picture?.id ?? null }
       : (before?.was ?? null);
 
   return {
     ...draft,
-    screens: { ...draft.screens, [key]: { content, isDrawn, kind, picture, was, ...change } },
+    screens: {
+      ...draft.screens,
+      [key]: { beside, content, isDrawn, kind, picture, sourceTitle, was, ...change },
+    },
   };
 }
+
+const NOTHING_BESIDE = { example: null, hasIcon: false, source: null, underline: null };
 
 function withOrder({
   deleted = {},
@@ -61,7 +72,16 @@ export function addScreen({
 }): { draft: LessonDraft; key: string } {
   const key = crypto.randomUUID();
   const keys = viewScreens({ draft, screens }).map((view) => view.key);
-  const added: ScreenDraft = { content, isDrawn: false, kind, picture: null, was: null };
+
+  const added: ScreenDraft = {
+    beside: NOTHING_BESIDE,
+    content,
+    isDrawn: false,
+    kind,
+    picture: null,
+    sourceTitle: null,
+    was: null,
+  };
 
   return {
     draft: withOrder({
@@ -174,8 +194,14 @@ export function settleDraft({
 
   return {
     ...NO_DRAFT,
+    answers: Object.fromEntries(
+      Object.entries(draft.answers).filter(([, { asked, placeId }]) =>
+        kept.includes(toAnswerKey(findLive(screens, placeId)?.id ?? placeId, asked)),
+      ),
+    ),
     ideas: kept.includes("ideas") ? draft.ideas : null,
     questions: Object.fromEntries(Object.entries(draft.questions).filter(([key]) => isKept(key))),
     screens: Object.fromEntries(Object.entries(draft.screens).filter(([key]) => isKept(key))),
+    topics: Object.fromEntries(Object.entries(draft.topics).filter(([id]) => kept.includes(id))),
   };
 }

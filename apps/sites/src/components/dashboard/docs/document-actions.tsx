@@ -1,8 +1,12 @@
 "use client";
 
-import { readDocumentAgainAction, removeDocumentAction } from "@/lib/dashboard/document-actions";
 import { type DocumentSummary } from "@zoonk/core/brands/documents/list-brand-documents";
 import { SOURCE_UPLOAD_CONTENT_TYPES } from "@zoonk/core/library/sources/source-limits";
+import {
+  readDocumentAgainAction,
+  removeDocumentAction,
+} from "@zoonk/dashboard/documents/document-actions";
+import { isReadableFile, sendDocument } from "@zoonk/dashboard/documents/send-document";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import {
   AlertDialog,
@@ -21,7 +25,6 @@ import { safeAsync } from "@zoonk/utils/error";
 import { RotateCwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
-import { isReadableFile, sendDocument } from "./send-document";
 
 /** An address is read again; a file is sent again. Both change its pages and check its lessons. */
 function UpdateDocument({ document }: { document: DocumentSummary }) {

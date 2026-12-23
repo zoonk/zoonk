@@ -1,15 +1,15 @@
 "use client";
 
-import {
-  addDocumentAddressAction,
-  addDocumentFileAction,
-  createDocumentUploadAction,
-} from "@/lib/dashboard/document-actions";
 import { type DocumentUse } from "@zoonk/core/brands/documents/contract";
 import {
   MAX_SOURCE_UPLOAD_BYTES,
   isSourceUploadContentType,
 } from "@zoonk/core/library/sources/source-limits";
+import {
+  addDocumentAddressAction,
+  addDocumentFileAction,
+  createDocumentUploadAction,
+} from "./document-actions";
 
 export type Material = { file: File; kind: "file" } | { kind: "address"; url: string };
 

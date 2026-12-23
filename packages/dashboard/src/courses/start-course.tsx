@@ -1,12 +1,18 @@
 "use client";
 
+import {
+  ListRowButton,
+  ListRowContent,
+  ListRowIcon,
+  ListRowTitle,
+} from "@zoonk/learn/_components/list-group";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
 import { Toggle } from "@zoonk/ui/components/toggle";
 import { LockIcon, PencilIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { TextField } from "../text-field";
+import { TextField } from "../page/text-field";
 import { MAX_PART_TEXT, MAX_PART_TITLE, PartDrawer } from "./part-drawer";
 import { useAddPart } from "./use-add-part";
 
@@ -76,21 +82,39 @@ function StartCourseForm({ onClose }: { onClose: () => void }) {
   );
 }
 
-/** The other way to a new course: its first lesson opens empty, to write by hand. */
-export function StartCourse() {
+/** The quietest way to a new course: its first lesson opens empty, to write by hand. */
+export function StartCourseRow() {
   const t = useExtracted();
   const [open, setOpen] = useState(false);
 
   return (
     <>
-      <Button
-        className="self-start"
-        icon={<PencilIcon aria-hidden="true" />}
-        onClick={() => setOpen(true)}
-        size="lg"
-        variant="outline"
-      >
-        {t("Write it yourself")}
+      <ListRowButton chevron onClick={() => setOpen(true)}>
+        <ListRowIcon>
+          <PencilIcon aria-hidden="true" />
+        </ListRowIcon>
+        <ListRowContent>
+          <ListRowTitle>{t("Write it yourself")}</ListRowTitle>
+        </ListRowContent>
+      </ListRowButton>
+      {open && <StartCourseForm onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+/** The same, as an answer to who writes the first course. */
+export function StartCourseButton() {
+  const t = useExtracted();
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)} variant="ghost">
+        {t({
+          description:
+            "An answer to “Who writes your first course?”, beside “Zoonk” and “Your own AI”: the person reading writes it by hand.",
+          message: "You",
+        })}
       </Button>
       {open && <StartCourseForm onClose={() => setOpen(false)} />}
     </>

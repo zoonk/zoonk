@@ -1,14 +1,14 @@
 import { BillAlert } from "@/components/dashboard/billing/bill-alert";
-import { WaitingRow } from "@/components/dashboard/changes/waiting-row";
 import { DashboardRootPage } from "@/components/dashboard/dashboard-page";
 import { FreshHome } from "@/components/dashboard/fresh-home";
-import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
 import { TopProblem } from "@/components/dashboard/top-problem";
 import { WeeklyFinishers } from "@/components/dashboard/weekly-finishers";
-import { readyOrMissing } from "@/lib/dashboard-answer";
 import { getBrandHome } from "@zoonk/core/brands/numbers/get-brand-home";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { getSitePage } from "@zoonk/core/brands/sites/get-site";
+import { WaitingRow } from "@zoonk/dashboard/changes/waiting-row";
+import { readyOrMissing } from "@zoonk/dashboard/page/dashboard-answer";
+import { SubscribeInvite } from "@zoonk/dashboard/page/subscribe-invite";
 import { getStudyTimeZone } from "@zoonk/learner-web/lib/learner/learner-clock";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { getExtracted } from "next-intl/server";

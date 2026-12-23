@@ -1,5 +1,6 @@
 "use client";
 
+import { useViewerDay } from "@/components/dashboard/use-viewer-day";
 import { BRAND_PRICES } from "@zoonk/brand-prices/amounts";
 import { useBrandPriceLines } from "@zoonk/brand-prices/price-lines";
 import { type CompanyMonth } from "@zoonk/core/brands/billing/bill-contract";
@@ -8,7 +9,6 @@ import { PriceRows } from "@zoonk/learner-web/brands/price-rows";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { useExtracted } from "next-intl";
-import { useViewerDay } from "../use-viewer-day";
 import { usePrice } from "./use-price";
 
 /** What the running month adds up to, line by line. */

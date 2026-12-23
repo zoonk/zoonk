@@ -1,7 +1,7 @@
 import { type DomainRecord } from "@zoonk/core/brands/domains/actions";
+import { CopyButton } from "@zoonk/dashboard/page/copy-button";
 import { Surface } from "@zoonk/learn/_components/surface";
 import { useExtracted } from "next-intl";
-import { CopyButton } from "../copy-button";
 
 /** One DNS record, each part ready to paste where the domain is managed. */
 export function RecordCard({ record }: { record: DomainRecord }) {

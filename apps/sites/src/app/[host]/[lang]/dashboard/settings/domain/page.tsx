@@ -1,11 +1,11 @@
-import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { AddressList, type OwnAddress } from "@/components/dashboard/settings/address-list";
 import { ConnectDomain, PendingRecords } from "@/components/dashboard/settings/own-domain";
 import { SettingsPage } from "@/components/dashboard/settings/settings-page";
-import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
-import { readyOrMissing } from "@/lib/dashboard-answer";
 import { getBrandDomain } from "@zoonk/core/brands/domains/actions";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
+import { readyOrMissing } from "@zoonk/dashboard/page/dashboard-answer";
+import { RowsSkeleton } from "@zoonk/dashboard/page/rows-skeleton";
+import { SubscribeInvite } from "@zoonk/dashboard/page/subscribe-invite";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 

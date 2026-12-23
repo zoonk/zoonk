@@ -7,19 +7,22 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@zoonk/ui/components/dropdown-menu";
-import { ArrowDownUpIcon, EllipsisIcon, PencilIcon, Trash2Icon } from "lucide-react";
+import { ArrowDownUpIcon, EllipsisIcon, NetworkIcon, PencilIcon, Trash2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
 /** What can be done with a course, a chapter or a lesson. */
 export function PartMenu({
   label,
   onDelete,
+  onMap,
   onOrder,
   onEdit,
 }: {
   label: string;
   /** Left out where it can't go alone. */
   onDelete?: () => void;
+  /** Left out until a chapter has one, which is drawn once someone asks. */
+  onMap?: () => void;
   /** Left out when it holds nothing to put in order. */
   onOrder?: () => void;
   onEdit: () => void;
@@ -44,6 +47,15 @@ export function PartMenu({
           <DropdownMenuItem onClick={onOrder}>
             <ArrowDownUpIcon aria-hidden="true" />
             {t("Change the order")}
+          </DropdownMenuItem>
+        )}
+        {onMap && (
+          <DropdownMenuItem onClick={onMap}>
+            <NetworkIcon aria-hidden="true" />
+            {t({
+              description: "A drawing of a chapter's main ideas and how they connect.",
+              message: "Mind map",
+            })}
           </DropdownMenuItem>
         )}
         {onDelete && (

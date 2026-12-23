@@ -6,7 +6,7 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { TextField } from "../text-field";
+import { TextField } from "../page/text-field";
 import { MAX_PART_TEXT, MAX_PART_TITLE, PartDrawer } from "./part-drawer";
 import { useAddPart } from "./use-add-part";
 

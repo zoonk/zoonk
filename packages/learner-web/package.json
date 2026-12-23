@@ -96,6 +96,7 @@
     "./i18n/navigation": "./src/i18n/navigation.tsx",
     "./i18n/remember-locale": "./src/i18n/remember-locale.ts",
     "./i18n/request-config": "./src/i18n/request-config.ts",
+    "./i18n/route-props": "./src/i18n/route-props.ts",
     "./i18n/routing": "./src/i18n/routing.ts",
     "./i18n/switch-language": "./src/i18n/switch-language.ts",
     "./lesson/lesson-page": "./src/lesson/lesson-page.tsx",

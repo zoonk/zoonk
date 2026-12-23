@@ -1,10 +1,10 @@
-import { DashboardChildPage } from "@/components/dashboard/dashboard-page";
-import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { ToolGuide } from "@/components/dashboard/settings/tool-guide";
-import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
-import { readyOrMissing } from "@/lib/dashboard-answer";
 import { MCP_URL } from "@zoonk/auth/brand-access-contract";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
+import { DashboardChildPage } from "@zoonk/dashboard/page/child-page";
+import { readyOrMissing } from "@zoonk/dashboard/page/dashboard-answer";
+import { RowsSkeleton } from "@zoonk/dashboard/page/rows-skeleton";
+import { SubscribeInvite } from "@zoonk/dashboard/page/subscribe-invite";
 import {
   ANTIGRAVITY_INSTALL,
   CHATGPT_PLUGINS_URL,

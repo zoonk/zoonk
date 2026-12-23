@@ -1,19 +1,23 @@
 "use client";
 
-import { type SavedAnswer } from "@zoonk/core/brands/courses/get-brand-lesson";
+import { getHighlightField } from "@zoonk/core/brands/courses/screen-highlight";
 import { LessonVisual } from "@zoonk/learn/visuals/lesson-visual";
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { useExtracted } from "next-intl";
 import { Suspense, useId, useState } from "react";
+import { TheirChange } from "../changes/their-change";
 import { type BlocksProps, ContentBlocks } from "./content-blocks";
 import { type Edit, readText } from "./content-paths";
-import { type LessonDraft } from "./draft-schema";
+import { toScreenPlace } from "./draft-answers";
 import { type ScreenView } from "./draft-views";
+import { type ScreenChange } from "./draft-writes";
 import { type Block, isBlank } from "./layout";
-import { SavedAnswers } from "./saved-answers";
+import { type LineMarks } from "./line-marks";
+import { type AnswersEdit, SavedAnswers } from "./saved-answers";
 import { readScreenBlocks } from "./screen-layout";
 import { ScreenMenu } from "./screen-menu";
 import { ScreenPicture } from "./screen-picture";
+import { ScreenSource, SourcePicker } from "./source-picker";
 
 /** Screens whose own words can sit beside a picture. */
 const PICTURE_KINDS: ReadonlySet<ScreenView["kind"]> = new Set([
@@ -63,6 +67,53 @@ function withoutDrawing({ explore: _explore, visual: _visual, ...content }: Json
   return content;
 }
 
+/** The text of a screen that can have a frame and an underline, with the ones it has. */
+function toMarked(
+  { beside, kind, live }: ScreenView,
+  onChange: (change: ScreenChange) => void,
+): { marks: LineMarks; path: string } | undefined {
+  const path = getHighlightField(kind);
+
+  return path === null
+    ? undefined
+    : {
+        marks: {
+          example: beside.example,
+          icon: beside.hasIcon ? (live?.icon ?? null) : null,
+          onChange: (marks) => onChange({ beside: { ...beside, ...marks } }),
+          underline: beside.underline,
+        },
+        path,
+      };
+}
+
+function CardMenu({
+  onChange,
+  onPicture,
+  view,
+  ...menu
+}: Omit<
+  React.ComponentProps<typeof ScreenMenu>,
+  "hasPicture" | "onPicture" | "onTakeIconOff" | "onTakeOff"
+> & { onChange: (change: ScreenChange) => void; onPicture: () => void; view: ScreenView }) {
+  const { beside, content, isDrawn, picture } = view;
+  const hasDrawing = content.visual !== undefined || content.explore !== undefined;
+
+  return (
+    <div className="absolute inset-e-2 top-2 z-10 sm:inset-e-3 sm:top-3">
+      <ScreenMenu
+        {...menu}
+        hasPicture={picture !== null || isDrawn}
+        onPicture={canHavePicture(view) ? onPicture : undefined}
+        onTakeIconOff={
+          beside.hasIcon ? () => onChange({ beside: { ...beside, hasIcon: false } }) : undefined
+        }
+        onTakeOff={hasDrawing ? () => onChange({ content: withoutDrawing(content) }) : undefined}
+      />
+    </div>
+  );
+}
+
 /** One screen of a lesson: its words where a learner reads them, each one open to change. */
 export function ScreenCard({
   answers,
@@ -73,20 +124,21 @@ export function ScreenCard({
   lessonId,
   missing,
   name,
-  onAnswer,
   onChange,
   onDelete,
   onDown,
+  onTakeTheirs,
   onUp,
   view,
 }: Pick<BlocksProps, "askFor" | "canEdit" | "language" | "missing"> & {
-  answers: LessonDraft["answers"];
+  answers: AnswersEdit;
   /** What the screen shows in place of its own words, such as the lesson's ideas. */
   children?: React.ReactNode;
   lessonId: string;
   name: string;
-  onAnswer: (answer: SavedAnswer, text: string) => void;
-  onChange: (change: Partial<Pick<ScreenView, "content" | "isDrawn" | "picture">>) => void;
+  onChange: (change: ScreenChange) => void;
+  /** Shows what someone else changed on it meanwhile, in place of this person's. */
+  onTakeTheirs: () => void;
   onDelete: () => void;
   onDown?: () => void;
   onUp?: () => void;
@@ -96,10 +148,11 @@ export function ScreenCard({
   const id = useId();
   const [picturing, setPicturing] = useState(false);
   const [isOpened, setIsOpened] = useState(false);
-  const { content, conflicts, isDrawn, isGone, live, picture } = view;
+  const [isAnswering, setIsAnswering] = useState(false);
+  const [isSourcing, setIsSourcing] = useState(false);
+  const { content, conflicts, isGone, isTheirs, live } = view;
   const { absent, blocks } = readShownBlocks(view, isOpened);
-  const hasDrawing = content.visual !== undefined || content.explore !== undefined;
-  const isAltMissing = missing?.kind === "text" && missing.path[0] === "image";
+  const isAltMissing = missing !== null && missing.kind !== "mark" && missing.path[0] === "image";
 
   return (
     <article
@@ -112,21 +165,19 @@ export function ScreenCard({
         {name}
       </h2>
       {canEdit && (
-        <div className="absolute inset-e-2 top-2 z-10 sm:inset-e-3 sm:top-3">
-          <ScreenMenu
-            hasPicture={picture !== null || isDrawn}
-            missingLine={toMissingLine(absent)}
-            name={name}
-            onAddLine={() => setIsOpened(true)}
-            onDelete={onDelete}
-            onDown={onDown}
-            onPicture={canHavePicture(view) ? () => setPicturing(true) : undefined}
-            onTakeOff={
-              hasDrawing ? () => onChange({ content: withoutDrawing(content) }) : undefined
-            }
-            onUp={onUp}
-          />
-        </div>
+        <CardMenu
+          missingLine={toMissingLine(absent)}
+          name={name}
+          onAddLine={() => setIsOpened(true)}
+          onAnswers={() => setIsAnswering(true)}
+          onChange={onChange}
+          onDelete={onDelete}
+          onDown={onDown}
+          onPicture={() => setPicturing(true)}
+          onSource={() => setIsSourcing(true)}
+          onUp={onUp}
+          view={view}
+        />
       )}
       <div className="flex flex-col gap-4 *:first:pe-8">
         {children || (
@@ -137,6 +188,7 @@ export function ScreenCard({
             conflicts={conflicts}
             language={language}
             live={live?.content ?? null}
+            marked={toMarked(view, onChange)}
             missing={missing}
             onEdit={(edit: Edit) => onChange({ content: edit(content) })}
             pictures={live?.optionPictures}
@@ -157,16 +209,24 @@ export function ScreenCard({
         onOpenChange={setPicturing}
         view={view}
       />
-      {live?.source && <p className="text-muted-foreground text-sm">{live.source}</p>}
-      {!view.isChanged && live && (
-        <SavedAnswers
-          answers={live.savedAnswers}
-          canEdit={canEdit}
-          drafts={answers}
-          language={language}
-          onChange={onAnswer}
+      <ScreenSource canEdit={canEdit} onOpen={() => setIsSourcing(true)} view={view} />
+      {isSourcing && (
+        <SourcePicker
+          lessonId={lessonId}
+          onChange={onChange}
+          onClose={() => setIsSourcing(false)}
+          view={view}
         />
       )}
+      <SavedAnswers
+        {...answers}
+        drawings={view.isChanged ? undefined : live?.drawings}
+        hasBuddy
+        isOpened={isAnswering}
+        isTyped={live?.isTyped ?? false}
+        place={toScreenPlace(view)}
+      />
+      {isTheirs && <TheirChange onTake={onTakeTheirs} />}
       {isGone && (
         <p className="text-sm" role="status">
           {t("Someone else deleted this screen. It comes back if you publish.")}

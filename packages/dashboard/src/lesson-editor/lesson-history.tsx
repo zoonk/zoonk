@@ -11,20 +11,20 @@ import {
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { useFormatMomentDate } from "@zoonk/learn/_utils/iso-date";
 import { ChangedText } from "@zoonk/review/changed-text";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { useExtracted } from "next-intl";
 import { UndoChange } from "../changes/undo-change";
 import { useChangeKindWords } from "../changes/use-change-kind-words";
-import { useViewerDay } from "../use-viewer-day";
 
 const STAFF = { image: null, name: "Zoonk" };
 
 /** What changed in this lesson before, each with its way back. */
 export function LessonHistory({ canUndo, history }: { canUndo: boolean; history: LessonChange[] }) {
   const t = useExtracted();
-  const day = useViewerDay();
+  const day = useFormatMomentDate();
   const kinds = useChangeKindWords();
   const shown = history.filter((change) => change.lines.length > 0 || change.kind);
 
@@ -34,7 +34,7 @@ export function LessonHistory({ canUndo, history }: { canUndo: boolean; history:
       <ListGroup>
         {shown.map(({ at, id, kind, lines, proposer, undone }) => {
           const person = proposer ?? STAFF;
-          const date = day(at, { day: "numeric", month: "short" });
+          const date = day(at);
           const [first] = lines;
 
           return (

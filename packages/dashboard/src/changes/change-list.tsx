@@ -1,4 +1,3 @@
-import { getViewerDay } from "@/lib/viewer-day";
 import { type BrandChangeRow } from "@zoonk/core/brands/changes/list-brand-changes";
 import {
   ListGroup,
@@ -18,6 +17,7 @@ import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { useExtracted } from "next-intl";
 import { getExtracted } from "next-intl/server";
+import { ChangeDay } from "./change-day";
 import { UndoChange } from "./undo-change";
 import { useChangeKindWords } from "./use-change-kind-words";
 
@@ -74,11 +74,6 @@ function RowText({
   );
 }
 
-async function ChangeDate({ at }: Pick<BrandChangeRow, "at">) {
-  const day = await getViewerDay();
-  return day(at, { day: "numeric", month: "short" });
-}
-
 /** What waits for someone, each opening its review. */
 export async function WaitingChanges({ changes }: { changes: BrandChangeRow[] }) {
   const t = await getExtracted();
@@ -91,7 +86,7 @@ export async function WaitingChanges({ changes }: { changes: BrandChangeRow[] })
           <ListRowLink href={`/dashboard/changes/${change.batchId}`} key={change.id}>
             <RowWords change={change} />
             <ListRowTrailing>
-              <ChangeDate at={change.at} />
+              <ChangeDay at={change.at} />
             </ListRowTrailing>
           </ListRowLink>
         ))}
@@ -109,7 +104,7 @@ async function Outcome({ change }: { change: BrandChangeRow }) {
   }
 
   if (statuses.has("applied")) {
-    return <ChangeDate at={change.at} />;
+    return <ChangeDay at={change.at} />;
   }
 
   if (statuses.has("withdrawn")) {

@@ -81,10 +81,13 @@ function ExampleBox({ children, icon }: { children: React.ReactNode; icon: Lesso
 
 export function MarkedText({
   className,
+  locale,
   marks,
   text,
 }: {
   className?: string;
+  /** The lesson's own language, where it isn't the page's. */
+  locale?: string;
   marks: StepMarks | null;
   text: string;
 }) {
@@ -100,6 +103,7 @@ export function MarkedText({
       <RichTextBlocks
         className={cn(className, FLOWING_TEXT_CLASS)}
         mark={index === underlined ? underline : null}
+        locale={locale}
         markStyle="underline"
         text={part.text}
       />

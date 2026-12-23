@@ -3,13 +3,15 @@
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type JsonObject } from "@zoonk/utils/json";
-import { CheckIcon, PlusIcon, XIcon } from "lucide-react";
+import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type Edit, readText, writeAt } from "./content-paths";
 import { EditableLine, type RowTools } from "./editable-line";
 import { type Block, type Line, type Missing, type Row, type Rows, listLines } from "./layout";
-import { LessonWords } from "./lesson-words";
+import { LessonWords, MarkedWords } from "./lesson-words";
+import { type LineMarks } from "./line-marks";
+import { RowMark, TrueOrFalse } from "./row-mark";
 import { useAddWords, useHintWords } from "./use-hint-words";
 
 type AskLine = NonNullable<React.ComponentProps<typeof EditableLine>["ask"]>;
@@ -23,6 +25,8 @@ export type BlocksProps = {
   language: string;
   /** What's live, to show what this person changed and what someone else wrote. */
   live: JsonObject | null;
+  /** The frame, underline and icon of the line at `path`. */
+  marked?: { marks: LineMarks; path: string };
   missing: Missing | null;
   onEdit: (edit: Edit) => void;
 };
@@ -80,13 +84,18 @@ function BlockLine({
   tools?: RowTools;
 }) {
   const hints = useHintWords();
-  const { askFor, canEdit, conflicts = [], language, live, missing, onEdit } = props;
+  const { askFor, canEdit, conflicts = [], language, live, marked, missing, onEdit } = props;
   const was = live ? readText(live, line.path) : "";
+  const marks = marked && isAt([marked.path], line.path) ? marked.marks : undefined;
 
   if (!canEdit) {
     return line.text.trim() === "" ? null : (
       <div className={cn("min-w-0 wrap-anywhere", ROLE_CLASS[line.role])}>
-        <LessonWords as={line.role} language={language} text={line.text} />
+        {marks ? (
+          <MarkedWords language={language} marks={marks} text={line.text} />
+        ) : (
+          <LessonWords as={line.role} language={language} text={line.text} />
+        )}
       </div>
     );
   }
@@ -97,74 +106,17 @@ function BlockLine({
         ask={askFor?.(line, { role: toAskedRole(line, isRight), screen: toScreenWords(blocks) })}
         hint={hints[line.hint]}
         isChanged={live !== null && line.text !== was}
-        isMissing={missing?.kind === "text" && isAt(missing.path, line.path)}
+        isMissing={missing !== null && missing.kind !== "mark" && isAt(missing.path, line.path)}
         language={language}
         line={line}
+        marks={marks}
         onChange={(text) => onEdit(writeAt(line.path, text))}
         theirs={conflicts.some((path) => isAt(path, line.path)) ? was : undefined}
         tools={tools}
+        was={was}
       />
     </div>
   );
-}
-
-const MARK_CLASS =
-  "mt-1 grid size-4 shrink-0 place-items-center rounded-full border aria-checked:border-transparent";
-
-function RowMark({
-  canEdit,
-  isMany,
-  mark: { isOn, of, toggle },
-  name,
-  onEdit,
-}: Pick<BlocksProps, "canEdit" | "onEdit"> & {
-  isMany: boolean;
-  mark: NonNullable<Row["mark"]>;
-  name: string;
-}) {
-  const t = useExtracted();
-  const label = of === "right" ? t("Right answer") : t("The step with the mistake");
-  const Icon = of === "right" ? CheckIcon : XIcon;
-
-  const look = cn(
-    MARK_CLASS,
-    isOn && (of === "right" ? "bg-success text-background" : "bg-destructive text-background"),
-    isOn && "border-transparent",
-  );
-
-  const glyph = isOn && <Icon aria-hidden="true" className="size-3" strokeWidth={3} />;
-
-  if (!canEdit) {
-    return (
-      <span aria-label={isOn ? label : undefined} className={look} role={isOn ? "img" : undefined}>
-        {glyph}
-      </span>
-    );
-  }
-
-  return (
-    <button
-      aria-checked={isOn}
-      aria-label={name ? `${label}: ${name}` : label}
-      className={cn(
-        look,
-        "hit-area focus-visible:ring-ring/50 relative outline-none focus-visible:ring-[3px]",
-      )}
-      onClick={() => onEdit(toggle)}
-      role={isMany ? "checkbox" : "radio"}
-      type="button"
-    >
-      {glyph}
-    </button>
-  );
-}
-
-function TrueOrFalse({ isTrue }: { isTrue: boolean }) {
-  const t = useExtracted();
-
-  return isTrue
-    ? t({ description: "An answer to a true or false question.", message: "True" })
-    : t({ description: "An answer to a true or false question.", message: "False" });
 }
 
 function BlockRow({

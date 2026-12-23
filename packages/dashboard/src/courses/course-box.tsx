@@ -14,8 +14,8 @@ import { Toggle } from "@zoonk/ui/components/toggle";
 import { LockIcon, PaperclipIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { startTransition, useState } from "react";
-import { PickMaterial } from "../docs/pick-material";
-import { useReadableFiles } from "../docs/use-readable-files";
+import { PickMaterial } from "../documents/pick-material";
+import { useReadableFiles } from "../documents/use-readable-files";
 import { useCourseMaterial } from "./use-course-material";
 import { useWriteCourse } from "./use-write-course";
 

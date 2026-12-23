@@ -10,6 +10,7 @@ import { type DraftIdea, type LessonDraft, type ScreenDraft } from "./draft-sche
 
 /** A screen as this person has it: the lesson's own, with what they wrote over it. */
 export type ScreenView = {
+  beside: LessonScreen["beside"];
   /** Lines someone else changed too, meanwhile. This person's stay in `content`. */
   conflicts: string[][];
   content: JsonObject;
@@ -17,10 +18,13 @@ export type ScreenView = {
   isDrawn: boolean;
   /** Someone else deleted it while this person was writing in it. */
   isGone: boolean;
+  /** Someone else changed its picture, or what it shows beside its words, too. */
+  isTheirs: boolean;
   key: string;
   kind: StepKind;
   live: LessonScreen | null;
   picture: { id: string; url: string } | null;
+  sourceTitle: string | null;
 };
 
 export type QuestionView = {
@@ -45,19 +49,66 @@ function toPicture(live: LessonScreen): ScreenView["picture"] {
   return live.picture && { id: live.picture.id, url: live.picture.url };
 }
 
+/** Each part is whoever changed it; one both changed stays mine, and is told. */
+function mergeBeside({ beside, was }: ScreenDraft, theirs: LessonScreen["beside"]) {
+  const before = was?.beside ?? theirs;
+
+  const { conflicts } = mergeContent({
+    mine: toParts(beside),
+    theirs: toParts(theirs),
+    was: toParts(before),
+  });
+
+  const pick = <Field extends keyof LessonScreen["beside"]>(field: Field) =>
+    JSON.stringify(beside[field]) === JSON.stringify(before[field]) ? theirs[field] : beside[field];
+
+  return {
+    isTheirs: conflicts.length > 0,
+    value: {
+      example: pick("example"),
+      hasIcon: pick("hasIcon"),
+      source: pick("source"),
+      underline: pick("underline"),
+    },
+  };
+}
+
+/** The source as one part, since its page means nothing on another one. */
+function toParts({ source, ...beside }: LessonScreen["beside"]) {
+  return { ...beside, source: JSON.stringify(source) };
+}
+
+function isSamePicture(left: { id: string } | null, right: { id: string } | null): boolean {
+  return (left?.id ?? null) === (right?.id ?? null);
+}
+
+function mergePicture({ isDrawn, picture, was }: ScreenDraft, live: LessonScreen) {
+  const before = was?.pictureId ? { id: was.pictureId } : null;
+  const isMine = isDrawn || !isSamePicture(picture, before);
+
+  return {
+    isTheirs:
+      isMine && !isSamePicture(before, live.picture) && !isSamePicture(picture, live.picture),
+    picture: isMine ? picture : toPicture(live),
+  };
+}
+
 function viewLive(live: LessonScreen, draft: LessonDraft): ScreenView {
   const written = namesOf(live).flatMap((name) => draft.screens[name] ?? [])[0];
 
   const same = {
+    beside: live.beside,
     conflicts: [],
     content: live.content,
     isChanged: false,
     isDrawn: false,
     isGone: false,
+    isTheirs: false,
     key: live.id,
     kind: live.kind,
     live,
     picture: toPicture(live),
+    sourceTitle: live.source?.title ?? null,
   };
 
   if (!written?.was) {
@@ -70,33 +121,43 @@ function viewLive(live: LessonScreen, draft: LessonDraft): ScreenView {
     was: written.was.content,
   });
 
-  const changesPicture = written.isDrawn || (written.picture?.id ?? null) !== written.was.pictureId;
-  const picture = changesPicture ? written.picture : same.picture;
+  const beside = mergeBeside(written, live.beside);
+  const { isTheirs, picture } = mergePicture(written, live);
 
   return {
     ...same,
+    beside: beside.value,
     conflicts,
     content,
     isChanged:
       written.isDrawn ||
-      (picture?.id ?? null) !== (live.picture?.id ?? null) ||
+      !isSameContent(beside.value, live.beside) ||
+      !isSamePicture(picture, live.picture) ||
       !isSameContent(content, live.content),
     isDrawn: written.isDrawn,
+    isTheirs: isTheirs || beside.isTheirs,
     picture,
+    sourceTitle:
+      beside.value.source?.id === live.beside.source?.id ? same.sourceTitle : written.sourceTitle,
   };
 }
 
-function viewOwn(key: string, { content, isDrawn, kind, picture, was }: ScreenDraft): ScreenView {
+function viewOwn(key: string, written: ScreenDraft): ScreenView {
+  const { beside, content, isDrawn, kind, picture, sourceTitle, was } = written;
+
   return {
+    beside,
     conflicts: [],
     content,
     isChanged: true,
     isDrawn,
     isGone: was !== null,
+    isTheirs: false,
     key,
     kind,
     live: null,
     picture,
+    sourceTitle,
   };
 }
 
@@ -203,7 +264,12 @@ export function viewIdeas({ draft, ideas }: { draft: LessonDraft; ideas: readonl
   if (!draft.ideas) {
     return {
       isTheirs: false,
-      list: ideas.map((idea, from) => ({ ...idea, from, key: `${from}` })),
+      list: ideas.map(({ about, ...idea }, from) => ({
+        ...idea,
+        about: about ?? "",
+        from,
+        key: `${from}`,
+      })),
     };
   }
 

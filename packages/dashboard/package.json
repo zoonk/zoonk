@@ -3,23 +3,70 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./changes/change-actions": "./src/changes/change-actions.ts",
+    "./changes/change-decision": "./src/changes/change-decision.tsx",
+    "./changes/change-list": "./src/changes/change-list.tsx",
+    "./changes/their-change": "./src/changes/their-change.tsx",
+    "./changes/undo-change": "./src/changes/undo-change.tsx",
+    "./changes/use-draft": "./src/changes/use-draft.ts",
+    "./changes/use-publish": "./src/changes/use-publish.ts",
+    "./changes/waiting-row": "./src/changes/waiting-row.tsx",
+    "./courses/ask-your-ai": "./src/courses/ask-your-ai.tsx",
+    "./courses/course-page": "./src/courses/course-page.tsx",
+    "./courses/courses": "./src/courses/courses.tsx",
+    "./courses/export-course-route": "./src/courses/export-course-route.ts",
+    "./courses/new-course-page": "./src/courses/new-course-page.tsx",
+    "./courses/write-course-button": "./src/courses/write-course-button.tsx",
+    "./documents/document-actions": "./src/documents/document-actions.ts",
+    "./documents/pick-material": "./src/documents/pick-material.tsx",
+    "./documents/send-document": "./src/documents/send-document.ts",
+    "./documents/use-add-document": "./src/documents/use-add-document.ts",
+    "./lesson-editor/lesson-page": "./src/lesson-editor/lesson-page.tsx",
     "./messages": "./src/messages.ts",
-    "./messages/*.po": "./messages/*.po"
+    "./messages/*.po": "./messages/*.po",
+    "./page/asked-count": "./src/page/asked-count.tsx",
+    "./page/child-page": "./src/page/child-page.tsx",
+    "./page/copy-button": "./src/page/copy-button.tsx",
+    "./page/dashboard-answer": "./src/page/dashboard-answer.ts",
+    "./page/list-pages": "./src/page/list-pages.tsx",
+    "./page/rough-count": "./src/page/rough-count.ts",
+    "./page/rows-skeleton": "./src/page/rows-skeleton.tsx",
+    "./page/subscribe-invite": "./src/page/subscribe-invite.tsx",
+    "./page/text-field": "./src/page/text-field.tsx"
   },
   "scripts": {
     "i18n:extract": "eloqnt extract",
     "i18n:lint": "eloqnt lint --strict",
     "i18n": "translate-aligned --prepare i18n:extract",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "typecheck": "tsrs --noEmit"
   },
   "dependencies": {
-    "@zoonk/utils": "workspace:*"
+    "@zoonk/brand-prices": "workspace:*",
+    "@zoonk/core": "workspace:*",
+    "@zoonk/db": "workspace:*",
+    "@zoonk/learn": "workspace:*",
+    "@zoonk/learner-web": "workspace:*",
+    "@zoonk/player": "workspace:*",
+    "@zoonk/review": "workspace:*",
+    "@zoonk/ui": "workspace:*",
+    "@zoonk/utils": "workspace:*",
+    "react": "catalog:",
+    "server-only": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@zoonk/i18n": "workspace:*",
     "@zoonk/tsconfig": "workspace:*",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "peerDependencies": {
+    "lucide-react": "catalog:",
+    "next": "catalog:",
+    "next-intl": "catalog:"
   }
 }

@@ -1,14 +1,20 @@
 import { type LessonScreen } from "@zoonk/core/brands/courses/get-brand-lesson";
+import { toAnswerKey } from "@zoonk/core/brands/courses/saved-answer";
 import { describe, expect, it } from "vitest";
+import { toScreenPlace, toSentAnswers, viewAnswers, writeAnswer } from "./draft-answers";
 import { NO_DRAFT } from "./draft-schema";
 import { viewScreens } from "./draft-views";
-import { addScreen, deleteScreen, moveScreen, writeScreen } from "./draft-writes";
+import { addScreen, deleteScreen, moveScreen, settleDraft, writeScreen } from "./draft-writes";
 
 function screen(id: string, text = id, earlierIds: string[] = []): LessonScreen {
   return {
+    beside: { example: null, hasIcon: false, source: null, underline: null },
     content: { text },
+    drawings: [],
     earlierIds,
+    icon: null,
     id,
+    isTyped: false,
     kind: "explanation",
     optionPictures: {},
     picture: null,
@@ -84,5 +90,30 @@ describe("someone's draft over a lesson a colleague publishes meanwhile", () => 
       "Newer",
       "c",
     ]);
+  });
+
+  it("keeps what the buddy is to say on a screen a colleague publishes meanwhile", () => {
+    const asked = { kind: "buddy" as const, suggestion: "simpler" as const };
+    const answered = { ...screen("b"), savedAnswers: [{ asked, isOwn: true, text: "Before" }] };
+    const place = toScreenPlace(view("b", NO_DRAFT, [answered]));
+    const [shown] = viewAnswers({ draft: NO_DRAFT, place, withBlanks: false });
+
+    if (!shown) {
+      throw new Error("Expected the answer");
+    }
+
+    const draft = writeAnswer(NO_DRAFT, { place, view: shown }, { text: "Mine" });
+    const newer = { ...answered, earlierIds: ["b"], id: "b2" };
+    const lesson = { questions: [], screens: [newer] };
+
+    expect(toSentAnswers(draft, lesson)).toStrictEqual([
+      { asked, placeId: "b2", text: "Mine", was: "Before" },
+    ]);
+
+    expect(
+      settleDraft({ draft, kept: [toAnswerKey("b2", asked)], screens: [newer] }).answers,
+    ).toStrictEqual(draft.answers);
+
+    expect(settleDraft({ draft, kept: [], screens: [newer] }).answers).toStrictEqual({});
   });
 });

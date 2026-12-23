@@ -1,12 +1,12 @@
 "use client";
 
-import { finishChangeAction, undoChangeAction } from "@/lib/dashboard/change-actions";
 import { type PublishAnswer } from "@zoonk/core/brands/changes/publish-answer";
 import { useChangeSaveErrorMessage } from "@zoonk/learn/_components/save-error";
 import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
+import { finishChangeAction, undoChangeAction } from "./change-actions";
 
 const ASK_AGAIN_MS = 4000;
 /** About three minutes: a new picture or recording is done well before. */

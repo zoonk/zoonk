@@ -1,6 +1,7 @@
 "use client";
 
 import { type BrandLessonDetail } from "@zoonk/core/brands/courses/get-brand-lesson";
+import { MAX_WRITTEN_SCREENS } from "@zoonk/core/content-fixes/handlers/lesson-screens/limits";
 import { useExtracted } from "next-intl";
 import { AddScreen, ScreenKinds } from "./add-screen";
 import { type LessonMissing, areIdeasChanged } from "./draft-checks";
@@ -43,17 +44,23 @@ function ListedScreen({
 
   return (
     <ScreenCard
-      answers={written.draft.answers}
+      answers={{
+        canEdit,
+        draft: written.draft,
+        language,
+        missing: isHere && missing.kind === "answers" ? missing.answer : null,
+        update: written.update,
+      }}
       askFor={askFor.screen(view)}
       canEdit={canEdit}
       language={language}
       lessonId={lesson.id}
       missing={isHere && missing.kind === "screen" ? missing.missing : null}
       name={names[index] ?? ""}
-      onAnswer={parts.writeAnswer}
       onChange={(change) => parts.change(view, change)}
       onDelete={() => parts.remove(view, index)}
       onDown={index < views.length - 1 ? () => parts.move(view, 1) : undefined}
+      onTakeTheirs={() => parts.takeTheirs(view)}
       onUp={index > 0 ? () => parts.move(view, -1) : undefined}
       view={view}
     >
@@ -80,6 +87,8 @@ export function ScreenList(props: ListProps) {
   const { canEdit, lesson, missing, views, written } = props;
   const parts = useScreenParts({ lesson, written });
   const ideas = viewIdeas({ draft: written.draft, ideas: lesson.ideas });
+  // A lesson as long as it gets takes no more screens until one goes.
+  const isFull = views.length >= MAX_WRITTEN_SCREENS;
   const hasRecap = views.some((view) => view.kind === "summary");
 
   if (views.length === 0) {
@@ -90,14 +99,22 @@ export function ScreenList(props: ListProps) {
     <div className="flex min-w-0 flex-col">
       {views.map((view, index) => (
         <div className="contents" key={view.key}>
-          {index > 0 && !canEdit && <div className="h-5" />}
-          {index > 0 && canEdit && (
+          {index > 0 && (!canEdit || isFull) && <div className="h-5" />}
+          {index > 0 && canEdit && !isFull && (
             <AddScreen hasRecap={hasRecap} onAdd={(screen) => parts.add(screen, index)} />
           )}
           <ListedScreen {...props} ideas={ideas} index={index} parts={parts} view={view} />
         </div>
       ))}
-      {canEdit && (
+      {canEdit && isFull && (
+        <p className="text-muted-foreground mt-5 text-sm">
+          {t(
+            "That’s {count, number} screens, as many as a lesson holds. Start another lesson for the rest.",
+            { count: MAX_WRITTEN_SCREENS },
+          )}
+        </p>
+      )}
+      {canEdit && !isFull && (
         <AddScreen hasRecap={hasRecap} isLast onAdd={(screen) => parts.add(screen, views.length)} />
       )}
       {missing?.kind === "question" && (

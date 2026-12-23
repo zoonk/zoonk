@@ -1,12 +1,12 @@
 "use client";
 
-import { publishChangeAction, publishEditAction } from "@/lib/dashboard/change-actions";
 import { type BrandCourseDetail } from "@zoonk/core/brands/courses/get-brand-course";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
 import { useOptimistic } from "react";
-import { usePublish } from "../use-publish";
+import { publishChangeAction, publishEditAction } from "../changes/change-actions";
+import { usePublish } from "../changes/use-publish";
 import { type CoursePart } from "./edit-part";
 
 function without(course: BrandCourseDetail, id: string): BrandCourseDetail {

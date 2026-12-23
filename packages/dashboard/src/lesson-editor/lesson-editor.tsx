@@ -1,6 +1,5 @@
 "use client";
 
-import { publishLessonAction } from "@/lib/dashboard/change-actions";
 import { type BrandLessonDetail } from "@zoonk/core/brands/courses/get-brand-lesson";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
@@ -10,12 +9,15 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { withoutBold } from "@zoonk/utils/bold-parts";
 import { useExtracted } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { usePublish } from "../use-publish";
+import { publishLessonAction } from "../changes/change-actions";
+import { usePublish } from "../changes/use-publish";
 import { type LessonMissing, findLessonMissing } from "./draft-checks";
 import { type DraftIdea, type LessonDraft, NO_DRAFT } from "./draft-schema";
 import { type ScreenView, viewIdeas, viewQuestions, viewScreens } from "./draft-views";
 import { listLines } from "./layout";
 import { LessonHistory } from "./lesson-history";
+import { LessonTopics } from "./lesson-topics";
+import { OtherWays } from "./other-ways";
 import { PracticeQuestions } from "./practice-questions";
 import { readScreenBlocks } from "./screen-layout";
 import { ScreenList } from "./screen-list";
@@ -111,16 +113,18 @@ function useLessonPublish({
 
 function Editor({
   canEdit: mayEdit,
+  courseId,
   lesson,
   started,
 }: {
   canEdit: boolean;
+  courseId: string;
   lesson: BrandLessonDetail;
   started: LessonDraft;
 }) {
   const t = useExtracted();
   const written = useLessonDraft({ lesson, started });
-  const { discard, draft, isChanged } = written;
+  const { discard, draft, isChanged, update } = written;
   const { missing, preparing, publish, publishing } = useLessonPublish({ lesson, written });
   const place = useShowMissing(missing);
   const questions = useQuestionParts(written);
@@ -130,6 +134,7 @@ function Editor({
   const views = viewScreens({ draft, screens: lesson.screens });
   const { list } = viewIdeas({ draft, ideas: lesson.ideas });
   const names = views.map((view) => toName(view, list));
+  const { language } = lesson;
 
   return (
     <>
@@ -154,16 +159,26 @@ function Editor({
           />
           {views.length > 0 && (
             <PracticeQuestions
+              answers={{ canEdit, draft, language, update }}
               askFor={askFor.question}
               canEdit={canEdit}
-              language={lesson.language}
+              language={language}
               missing={missing}
               onAdd={questions.add}
               onDelete={questions.remove}
               onEdit={questions.edit}
               views={viewQuestions({ draft, questions: lesson.questions })}
-            />
+            >
+              <LessonTopics
+                canEdit={canEdit}
+                draft={draft}
+                language={language}
+                topics={lesson.topics}
+                update={update}
+              />
+            </PracticeQuestions>
           )}
+          <OtherWays courseId={courseId} lessons={lesson.otherWays} />
           <LessonHistory canUndo={canEdit} history={lesson.history} />
         </div>
       </div>
@@ -189,7 +204,15 @@ function Editor({
  * A lesson as learners read it, whole on one page. Picking a part changes it in place, and
  * publishing puts every change live together. What this device kept from before opens with it.
  */
-export function LessonEditor({ canEdit, lesson }: { canEdit: boolean; lesson: BrandLessonDetail }) {
+export function LessonEditor({
+  canEdit,
+  courseId,
+  lesson,
+}: {
+  canEdit: boolean;
+  courseId: string;
+  lesson: BrandLessonDetail;
+}) {
   const isMounted = useIsMounted();
 
   const kept = useMemo(
@@ -200,6 +223,7 @@ export function LessonEditor({ canEdit, lesson }: { canEdit: boolean; lesson: Br
   return (
     <Editor
       canEdit={canEdit}
+      courseId={courseId}
       key={kept ? "kept" : "new"}
       lesson={lesson}
       started={kept ?? NO_DRAFT}

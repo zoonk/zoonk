@@ -10,9 +10,11 @@ import {
 import {
   ArrowDownIcon,
   ArrowUpIcon,
+  BookOpenCheckIcon,
   EllipsisIcon,
   EraserIcon,
   ImageIcon,
+  MessageCircleIcon,
   PilcrowIcon,
   Trash2Icon,
 } from "lucide-react";
@@ -24,9 +26,12 @@ export function ScreenMenu({
   missingLine,
   name,
   onAddLine,
+  onAnswers,
   onDelete,
   onDown,
   onPicture,
+  onSource,
+  onTakeIconOff,
   onTakeOff,
   onUp,
 }: {
@@ -34,12 +39,17 @@ export function ScreenMenu({
   /** A line the screen could open with and doesn't. */
   missingLine: "context" | "title" | null;
   onAddLine: () => void;
+  /** Opens what the buddy says on this screen. */
+  onAnswers: () => void;
   /** What the screen says first, or its place. */
   name: string;
   onDelete: () => void;
   onDown?: () => void;
   /** Left out for a screen that can't show one. */
   onPicture?: () => void;
+  onSource: () => void;
+  /** Left out without one. Icons come from our own library, so one is only taken off. */
+  onTakeIconOff?: () => void;
   /** Takes off a chart, a map or something to play with, which only our AI makes. */
   onTakeOff?: () => void;
   onUp?: () => void;
@@ -60,7 +70,7 @@ export function ScreenMenu({
           </Button>
         }
       />
-      <DropdownMenuContent align="end" className="w-52">
+      <DropdownMenuContent align="end" className="w-56">
         {onUp && (
           <DropdownMenuItem onClick={onUp}>
             <ArrowUpIcon aria-hidden="true" />
@@ -88,6 +98,30 @@ export function ScreenMenu({
           <DropdownMenuItem onClick={onPicture}>
             <ImageIcon aria-hidden="true" />
             {hasPicture ? t("Change the picture") : t("Add a picture")}
+          </DropdownMenuItem>
+        )}
+        <DropdownMenuItem onClick={onAnswers}>
+          <MessageCircleIcon aria-hidden="true" />
+          {t({
+            description:
+              "Opens what the buddy, the character people ask for help in a lesson, answers on a screen.",
+            message: "What the buddy says",
+          })}
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={onSource}>
+          <BookOpenCheckIcon aria-hidden="true" />
+          {t({
+            description: "Picks the company's own document a lesson's screen comes from.",
+            message: "Where it’s from",
+          })}
+        </DropdownMenuItem>
+        {onTakeIconOff && (
+          <DropdownMenuItem onClick={onTakeIconOff}>
+            <EraserIcon aria-hidden="true" />
+            {t({
+              description: "Takes the small drawing beside a screen's text off.",
+              message: "Take the icon off",
+            })}
           </DropdownMenuItem>
         )}
         {onTakeOff && (

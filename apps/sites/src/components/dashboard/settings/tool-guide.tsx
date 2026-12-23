@@ -1,11 +1,11 @@
 "use client";
 
+import { CopyButton } from "@zoonk/dashboard/page/copy-button";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { Surface } from "@zoonk/learn/_components/surface";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { DocumentLink } from "@zoonk/ui/patterns/links/pending-link";
 import { AppWindowIcon, ExternalLinkIcon, SquareTerminalIcon } from "lucide-react";
-import { CopyButton } from "../copy-button";
 
 type OutsideLink = { href: string; label: string };
 

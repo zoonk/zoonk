@@ -1,13 +1,13 @@
 "use client";
 
-import { removeDocumentAction } from "@/lib/dashboard/document-actions";
 import { type DocumentUse } from "@zoonk/core/brands/documents/contract";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { type Material } from "../docs/send-document";
-import { useAddDocument } from "../docs/use-add-document";
+import { removeDocumentAction } from "../documents/document-actions";
+import { type Material } from "../documents/send-document";
+import { useAddDocument } from "../documents/use-add-document";
 
 type Sent = {
   /** Null for an address that was in the company's docs before. */

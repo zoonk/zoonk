@@ -19,6 +19,7 @@ import { type LessonMissing } from "./draft-checks";
 import { type QuestionView } from "./draft-views";
 import { isBlank } from "./layout";
 import { readPracticeBlocks } from "./practice-layout";
+import { type AnswersEdit, SavedAnswers } from "./saved-answers";
 
 function toName({ content }: QuestionView): string {
   return withoutBold(readText(content, ["question"]) || readText(content, ["statement"]));
@@ -46,16 +47,18 @@ function QuestionRow({
 }
 
 function OpenQuestion({
+  answers,
   onDelete,
   onEdit,
   view,
   ...props
 }: Pick<BlocksProps, "askFor" | "canEdit" | "language" | "missing" | "onEdit"> & {
+  answers: AnswersEdit;
   onDelete: () => void;
   view: QuestionView;
 }) {
   const t = useExtracted();
-  const { content, live } = view;
+  const { content, isChanged, key, live } = view;
 
   const blocks = readPracticeBlocks(view).filter(
     (block) => !live || block.kind !== "line" || !block.line.isOptional || !isBlank(block.line),
@@ -77,6 +80,13 @@ function OpenQuestion({
         live={live?.content ?? null}
         onEdit={(edit: Edit) => onEdit(() => edit(content))}
       />
+      <SavedAnswers
+        {...answers}
+        hasBuddy={false}
+        isOpened={false}
+        isTyped={live?.isTyped ?? false}
+        place={{ id: key, live: live?.savedAnswers ?? [], names: [key], willChange: isChanged }}
+      />
       {props.canEdit && (
         <Button
           className="self-start"
@@ -93,7 +103,9 @@ function OpenQuestion({
 
 /** What practice and review ask about the lesson, besides the questions its own screens ask. */
 export function PracticeQuestions({
+  answers,
   askFor,
+  children,
   canEdit,
   language,
   missing,
@@ -102,7 +114,10 @@ export function PracticeQuestions({
   onEdit,
   views,
 }: Pick<BlocksProps, "canEdit" | "language"> & {
+  answers: Omit<AnswersEdit, "missing">;
   askFor: (view: QuestionView) => BlocksProps["askFor"];
+  /** What review calls it all, above the questions. */
+  children?: React.ReactNode;
   missing: LessonMissing | null;
   onAdd: () => string;
   onDelete: (view: QuestionView) => void;
@@ -119,6 +134,7 @@ export function PracticeQuestions({
   return (
     <PageSection>
       <PageSectionTitle>{t("Practice questions")}</PageSectionTitle>
+      {children}
       <div className="flex flex-col items-start gap-4">
         {views.length > 0 && (
           <ListGroup as="ul" className="w-full">
@@ -126,7 +142,10 @@ export function PracticeQuestions({
               const lacks =
                 missing?.kind === "practice" && missing.key === view.key ? missing.missing : null;
 
-              const isOpen = opened === view.key || lacks !== null;
+              const answer =
+                missing?.kind === "answers" && missing.key === view.key ? missing.answer : null;
+
+              const isOpen = opened === view.key || lacks !== null || answer !== null;
 
               return (
                 <li key={view.key}>
@@ -137,6 +156,7 @@ export function PracticeQuestions({
                   />
                   {isOpen && (
                     <OpenQuestion
+                      answers={{ ...answers, missing: answer }}
                       askFor={askFor(view)}
                       canEdit={canEdit}
                       language={language}

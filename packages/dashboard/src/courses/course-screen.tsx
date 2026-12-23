@@ -13,8 +13,9 @@ import { Button } from "@zoonk/ui/components/button";
 import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { DashboardChildPage } from "../dashboard-page";
+import { DashboardChildPage } from "../page/child-page";
 import { AddPart, type PartPlace } from "./add-part";
+import { ChapterMapDrawer } from "./chapter-map";
 import { type CoursePart, EditPart } from "./edit-part";
 import { ExportLessons } from "./export-lessons";
 import { OrderDrawer } from "./order-drawer";
@@ -28,6 +29,7 @@ type Chapter = BrandCourseDetail["chapters"][number];
 
 /** What's open over the course. */
 type Editing =
+  | { chapterId: string; kind: "map" }
   | { chapterId: string | null; kind: "order" }
   | { kind: "add"; place: PartPlace }
   | { kind: "edit"; part: Pick<CoursePart, "id" | "model"> };
@@ -103,7 +105,7 @@ function ChapterSection({
   onOpen: (editing: Editing) => void;
 }) {
   const t = useExtracted();
-  const { id, lessons, title } = chapter;
+  const { id, lessons, map, title } = chapter;
 
   return (
     <PageSection>
@@ -114,6 +116,7 @@ function ChapterSection({
             label={t("Change “{title}”", { title })}
             onDelete={() => removeChapter(id)}
             onEdit={() => onOpen({ kind: "edit", part: { id, model: "Chapter" } })}
+            onMap={map ? () => onOpen({ chapterId: id, kind: "map" }) : undefined}
             onOrder={
               lessons.length > 1 ? () => onOpen({ chapterId: id, kind: "order" }) : undefined
             }
@@ -174,6 +177,44 @@ function CourseActions({
   );
 }
 
+/** What someone opened over the course: its own sheet, until they're done or close it. */
+function OpenEditing({
+  editing,
+  edits: { course, orderChapters, orderLessons },
+  onClose,
+}: {
+  editing: Editing;
+  edits: Pick<ReturnType<typeof useCourseEdits>, "course" | "orderChapters" | "orderLessons">;
+  onClose: () => void;
+}) {
+  const t = useExtracted();
+  const { chapters, id } = course;
+
+  if (editing.kind === "add") {
+    return <AddPart courseId={id} onClose={onClose} place={editing.place} />;
+  }
+
+  if (editing.kind === "edit") {
+    const part = findPart(course, editing.part);
+    return part && <EditPart onClose={onClose} part={part} />;
+  }
+
+  const chapter = chapters.find((row) => row.id === editing.chapterId);
+
+  if (editing.kind === "map") {
+    return chapter?.map && <ChapterMapDrawer map={chapter.map} onClose={onClose} />;
+  }
+
+  return (
+    <OrderDrawer
+      items={(chapter?.lessons ?? chapters).map((item) => ({ id: item.id, label: item.title }))}
+      onClose={onClose}
+      onSave={chapter ? (ids) => orderLessons(chapter.id, ids) : orderChapters}
+      title={chapter ? t("Order of the lessons") : t("Order of the chapters")}
+    />
+  );
+}
+
 /** A course as its team keeps it: chapters, their lessons, and what can be done with each. */
 export function CourseScreen({
   canEdit,
@@ -187,21 +228,9 @@ export function CourseScreen({
 }) {
   const t = useExtracted();
   const edits = useCourseEdits(saved);
-  const { course, orderChapters, orderLessons, remove } = edits;
+  const { course, remove } = edits;
   const [editing, setEditing] = useState<Editing | null>(null);
-  const close = () => setEditing(null);
   const { chapters, id, title } = course;
-  const part = editing?.kind === "edit" ? findPart(course, editing.part) : undefined;
-
-  const ordered =
-    editing?.kind === "order" &&
-    (editing.chapterId === null
-      ? { items: chapters, save: orderChapters, title: t("Order of the chapters") }
-      : {
-          items: chapters.find((chapter) => chapter.id === editing.chapterId)?.lessons ?? [],
-          save: (ids: string[]) => orderLessons(editing.chapterId ?? "", ids),
-          title: t("Order of the lessons"),
-        });
 
   return (
     <DashboardChildPage
@@ -249,16 +278,7 @@ export function CourseScreen({
           {t("Add a chapter")}
         </Button>
       )}
-      {editing?.kind === "add" && <AddPart courseId={id} onClose={close} place={editing.place} />}
-      {part && <EditPart onClose={close} part={part} />}
-      {ordered && (
-        <OrderDrawer
-          items={ordered.items.map((item) => ({ id: item.id, label: item.title }))}
-          onClose={close}
-          onSave={ordered.save}
-          title={ordered.title}
-        />
-      )}
+      {editing && <OpenEditing editing={editing} edits={edits} onClose={() => setEditing(null)} />}
       {children}
       {canEdit && course.teamOnly && course.outline === "ready" && <StudyCourseBar courseId={id} />}
     </DashboardChildPage>

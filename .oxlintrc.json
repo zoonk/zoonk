@@ -220,7 +220,7 @@
   "overrides": [
     { "files": ["packages/ai/**/*.test.ts"], "rules": { "zoonk/no-prompt-wording": "error" } },
     {
-      "files": ["apps/main/src/**", "packages/dashboard/src/**", "packages/learner-web/src/**"],
+      "files": ["apps/main/src/**", "packages/learner-web/src/**"],
       "rules": {
         "eslint/no-restricted-imports": [
           "error",

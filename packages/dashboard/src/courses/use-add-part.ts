@@ -1,11 +1,11 @@
 "use client";
 
-import { addPartAction } from "@/lib/dashboard/course-actions";
 import { type PublishAnswer } from "@zoonk/core/brands/changes/publish-answer";
 import { type NewCoursePart } from "@zoonk/core/brands/courses/add-course-part";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { useRef } from "react";
-import { usePublish } from "../use-publish";
+import { usePublish } from "../changes/use-publish";
+import { addPartAction } from "./course-actions";
 
 /** Adds a lesson, a chapter or a course, and opens its lesson for someone writing it themselves. */
 export function useAddPart() {

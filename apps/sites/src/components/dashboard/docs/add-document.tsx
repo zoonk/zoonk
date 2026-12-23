@@ -1,6 +1,9 @@
 "use client";
 
 import { type DocumentUse } from "@zoonk/core/brands/documents/contract";
+import { PickMaterial } from "@zoonk/dashboard/documents/pick-material";
+import { type Material } from "@zoonk/dashboard/documents/send-document";
+import { useAddDocument } from "@zoonk/dashboard/documents/use-add-document";
 import { ChoiceRows } from "@zoonk/learn/_components/choice-rows";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import {
@@ -18,9 +21,6 @@ import { FileTextIcon, GlobeIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { useDocumentUses } from "./document-words";
-import { PickMaterial } from "./pick-material";
-import { type Material } from "./send-document";
-import { useAddDocument } from "./use-add-document";
 
 function PickedMaterial({ material, onClear }: { material: Material; onClear: () => void }) {
   const t = useExtracted();

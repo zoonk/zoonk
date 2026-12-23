@@ -1,7 +1,8 @@
 import { type LessonDraft as SentLesson } from "@zoonk/core/brands/courses/lesson-draft-contract";
 import { isSameContent } from "@zoonk/core/brands/courses/merge-content";
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
-import { type Lesson, areIdeasChanged } from "./draft-checks";
+import { toAddedAnswers, toSentAnswers } from "./draft-answers";
+import { type Lesson, areIdeasChanged, toDeletedDrawings, toSentTopics } from "./draft-checks";
 import { type LessonDraft } from "./draft-schema";
 import { type ScreenView, showsIdeas, viewIdeas, viewQuestions, viewScreens } from "./draft-views";
 import { cleanContent } from "./layout";
@@ -26,8 +27,16 @@ function withPictureWords(content: JsonObject): JsonObject {
   };
 }
 
-function toSentScreen(view: ScreenView, ideaCount: number): SentScreen {
-  const { isDrawn, kind, live, picture } = view;
+function toSentScreen({
+  draft,
+  ideaCount,
+  view,
+}: {
+  draft: LessonDraft;
+  ideaCount: number;
+  view: ScreenView;
+}): SentScreen {
+  const { beside, isDrawn, key, kind, live, picture } = view;
   const isRecap = showsIdeas(view, ideaCount);
 
   const content = isRecap
@@ -40,12 +49,13 @@ function toSentScreen(view: ScreenView, ideaCount: number): SentScreen {
   const alt = isJsonObject(image) && typeof image.alt === "string" ? image.alt : "";
 
   const shown = {
+    beside,
     ...(isDrawn && { draw: { alt, prompt: alt } }),
     pictureId: isDrawn ? null : (picture?.id ?? null),
   };
 
   if (!live) {
-    return { content, kind, ...shown };
+    return { answers: toAddedAnswers(draft, key), content, kind, ...shown };
   }
 
   return view.isChanged && !isRecap
@@ -53,7 +63,7 @@ function toSentScreen(view: ScreenView, ideaCount: number): SentScreen {
         edit: {
           ...shown,
           content,
-          was: { content: live.content, pictureId: live.picture?.id ?? null },
+          was: { beside: live.beside, content: live.content, pictureId: live.picture?.id ?? null },
         },
         id: live.id,
       }
@@ -68,7 +78,8 @@ function toSentIdeas(draft: LessonDraft, lesson: Lesson, isRecapNew: boolean): S
   }
 
   return {
-    list: list.map(({ from, label, text }) => ({
+    list: list.map(({ about, from, label, text }) => ({
+      about: about.trim() || null,
       ...(from !== undefined && !isTheirs && { from }),
       label: label.trim(),
       text: text.trim(),
@@ -92,25 +103,11 @@ export function toSentLesson({
   const ideaCount = viewIdeas({ draft, ideas: lesson.ideas }).list.length;
   const kept = new Set(views.flatMap((view) => view.live?.id ?? []));
 
-  const changed = new Set(
-    views.flatMap((view) => (view.live && view.isChanged ? [view.live.id] : [])),
-  );
-
-  const answers = screens
-    .filter((screen) => kept.has(screen.id) && !changed.has(screen.id))
-    .flatMap((screen) => screen.savedAnswers)
-    .flatMap((answer) => {
-      const text = draft.answers[answer.id]?.text.trim();
-
-      return text && text !== answer.text
-        ? [{ id: answer.id, kind: answer.asked.kind, text, was: answer.text }]
-        : [];
-    });
-
   const isRecapNew = views.some((view) => !view.live && showsIdeas(view, ideaCount));
 
   return {
-    answers,
+    answers: toSentAnswers(draft, lesson),
+    deletedDrawings: toDeletedDrawings(draft, lesson),
     ideas: toSentIdeas(draft, lesson, isRecapNew),
     lessonId: id,
     questions: [
@@ -138,9 +135,10 @@ export function toSentLesson({
       deleted: screens
         .filter((screen) => !kept.has(screen.id))
         .map((screen) => ({ id: screen.id, was: screen.content })),
-      list: views.map((view) => toSentScreen(view, ideaCount)),
+      list: views.map((view) => toSentScreen({ draft, ideaCount, view })),
       seen: screens.map((screen) => screen.id),
     },
+    topics: toSentTopics(draft, lesson),
   };
 }
 

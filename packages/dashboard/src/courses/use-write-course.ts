@@ -1,12 +1,12 @@
 "use client";
 
-import { requestCourseAction } from "@/lib/dashboard/course-actions";
 import { type CourseAsk } from "@zoonk/core/brands/problems/request-course";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useTransition } from "react";
+import { requestCourseAction } from "./course-actions";
 
 /** Has a course written and opens it, where its lessons show up as they're named. */
 export function useWriteCourse() {

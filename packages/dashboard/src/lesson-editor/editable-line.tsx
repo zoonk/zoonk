@@ -6,10 +6,11 @@ import { withoutBold } from "@zoonk/utils/bold-parts";
 import { ArrowDownIcon, ArrowUpIcon, BoldIcon, Trash2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
-import { TheirChange } from "../their-change";
+import { TheirChange } from "../changes/their-change";
 import { AskForChange, type LinePlace } from "./ask-for-change";
-import { type Line } from "./layout";
-import { LessonWords } from "./lesson-words";
+import { type Line, isTooLong } from "./layout";
+import { LessonWords, MarkedWords } from "./lesson-words";
+import { type LineMarks, MarkActions } from "./line-marks";
 import { useBoldField } from "./use-bold-field";
 
 /** What can be done with the row a line starts, such as an answer or a step. */
@@ -21,7 +22,10 @@ type LineProps = {
   /** Has our AI write the line again; not for one that's still empty. */
   ask?: Ask;
   hint: string;
+  language: string;
   line: Pick<Line, "role" | "text">;
+  /** For the one text of a screen that can have them. */
+  marks?: LineMarks;
   onChange: (text: string) => void;
   tools?: RowTools;
 };
@@ -108,7 +112,9 @@ function useLeaveAfterPress(onLeave: () => void): () => void {
 function OpenLine({
   ask,
   hint,
+  language,
   line: { role, text },
+  marks,
   onChange,
   onClose,
   tools,
@@ -116,7 +122,13 @@ function OpenLine({
   const t = useExtracted();
   const before = useRef(text);
   const leave = useLeaveAfterPress(onClose);
-  const { isBold, ref, save, toggle } = useBoldField({ onChange, value: text });
+
+  const { isBold, pickedText, ref, save, toggle } = useBoldField({
+    language,
+    onChange,
+    value: text,
+  });
+
   // A title is drawn heavy already, so bold inside it wouldn't show.
   const canBold = role !== "title";
 
@@ -168,6 +180,7 @@ function OpenLine({
             <BoldIcon aria-hidden="true" />
           </Button>
         )}
+        {marks && <MarkActions marks={marks} onClose={onClose} picked={pickedText} text={text} />}
         {tools && <RowActions {...tools} />}
         {ask && text.trim() !== "" && (
           <div className="min-w-0 flex-1 basis-52">
@@ -188,23 +201,25 @@ export function EditableLine({
   id,
   isChanged,
   isMissing,
-  language,
   theirs,
+  was,
   ...edit
 }: LineProps & {
   id?: string;
   isChanged: boolean;
   /** It kept the lesson from being published. */
   isMissing: boolean;
-  language: string;
   /** What someone else wrote here meanwhile. */
   theirs?: string;
+  /** What it says live, which may be as long as it is. */
+  was?: string;
 }) {
   const t = useExtracted();
   const wordsId = useId();
   const [open, setOpen] = useState(false);
-  const { hint, line, onChange } = edit;
+  const { hint, language, line, marks, onChange } = edit;
   const isEmpty = line.text.trim() === "";
+  const isLong = isTooLong(line.text, was);
 
   return (
     <div data-line="" data-missing={isMissing || undefined} id={id}>
@@ -220,21 +235,28 @@ export function EditableLine({
               // The fill stops short of the press area, so two lines close together don't overlap.
               "hover:before:bg-muted before:absolute before:inset-x-0 before:inset-y-1 before:rounded-md",
               isChanged && !isEmpty && "before:bg-selected-tint hover:before:bg-selected-tint",
-              isMissing && "ring-destructive ring-1",
+              (isMissing || isLong) && "ring-destructive ring-1",
             )}
             onClick={() => setOpen(true)}
             type="button"
           />
           <div className="pointer-events-none relative" id={wordsId}>
-            {isEmpty ? (
-              <span className="text-muted-foreground font-normal">{hint}</span>
-            ) : (
-              <LessonWords as={line.role} language={language} text={line.text} />
-            )}
+            {isEmpty && <span className="text-muted-foreground font-normal">{hint}</span>}
+            {!isEmpty &&
+              (marks ? (
+                <MarkedWords language={language} marks={marks} text={line.text} />
+              ) : (
+                <LessonWords as={line.role} language={language} text={line.text} />
+              ))}
           </div>
         </div>
       )}
-      {isMissing && (
+      {isLong && (
+        <p className="text-destructive-text mt-3 text-sm" role="alert">
+          {t("That’s too long to read on a phone. Move some of it to a new screen.")}
+        </p>
+      )}
+      {isMissing && !isLong && (
         <p className="text-destructive-text mt-3 text-sm" role="alert">
           {t("Fill this in.")}
         </p>

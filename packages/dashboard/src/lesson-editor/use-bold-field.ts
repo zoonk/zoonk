@@ -1,28 +1,45 @@
 "use client";
 
-import { MAX_SCREEN_TEXT } from "@zoonk/core/content-fixes/handlers/lesson-screens/limits";
 import { fromBoldParts, isRangeBold, toBoldParts, toggleBold } from "@zoonk/utils/bold-parts";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { drawParts, readParts, readSelection, select } from "./bold-dom";
 
 const AT_END = { end: Number.POSITIVE_INFINITY, start: Number.POSITIVE_INFINITY };
 
+/** What's selected, or the sentence they're in. */
+function readPicked(field: HTMLElement, language: string): string {
+  const picked = readSelection(field);
+
+  const text = readParts(field)
+    .map((part) => part.text)
+    .join("");
+
+  if (!picked || picked.end > picked.start) {
+    return text.slice(picked?.start, picked?.end).trim();
+  }
+
+  const sentences = new Intl.Segmenter(language, { granularity: "sentence" }).segment(text);
+  const around = [...sentences].find((row) => picked.start <= row.index + row.segment.length);
+  return around?.segment.trim() ?? "";
+}
+
 /**
  * A field that holds a line as it reads, its bold as bold. The browser owns what's inside while
  * someone types; `value` keeps the lesson's own format.
  */
 export function useBoldField({
+  language,
   onChange,
   value,
 }: {
+  language: string;
   onChange: (text: string) => void;
   value: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const drawn = useRef<string | null>(null);
-  /** A line that was longer when it was opened may stay that long. */
-  const longest = useRef(Math.max(MAX_SCREEN_TEXT, value.length));
   const [isBold, setIsBold] = useState(false);
+  const [pickedText, setPickedText] = useState("");
 
   // Only for text that came from outside the field: drawing over someone's typing loses their place.
   useLayoutEffect(() => {
@@ -43,22 +60,16 @@ export function useBoldField({
 
       if (picked) {
         setIsBold(isRangeBold(readParts(field), picked));
+        setPickedText(readPicked(field, language));
       }
     }
 
     document.addEventListener("selectionchange", read);
     return () => document.removeEventListener("selectionchange", read);
-  }, []);
+  }, [language]);
 
   function save(field: HTMLElement) {
     const text = fromBoldParts(readParts(field));
-
-    if (text.length > longest.current) {
-      drawParts(field, toBoldParts(value));
-      select(field, AT_END);
-      return;
-    }
-
     drawn.current = text;
     onChange(text);
   }
@@ -76,5 +87,5 @@ export function useBoldField({
     }
   }
 
-  return { isBold, ref, save, toggle };
+  return { isBold, pickedText, ref, save, toggle };
 }

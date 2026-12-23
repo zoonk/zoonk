@@ -2,7 +2,7 @@
 
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
-import { usePublish } from "../use-publish";
+import { usePublish } from "./use-publish";
 
 /** Puts back what a change replaced, unless someone changed it since. */
 export function UndoChange({ target }: { target: { batchId: string } | { fixId: string } }) {

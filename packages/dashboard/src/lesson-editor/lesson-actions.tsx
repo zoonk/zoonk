@@ -1,15 +1,15 @@
 "use client";
 
-import { publishChangeAction } from "@/lib/dashboard/change-actions";
 import { type BrandLessonDetail } from "@zoonk/core/brands/courses/get-brand-lesson";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { ExternalLinkIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { publishChangeAction } from "../changes/change-actions";
+import { usePublish } from "../changes/use-publish";
 import { EditPart } from "../courses/edit-part";
 import { PartMenu } from "../courses/part-menu";
-import { usePublish } from "../use-publish";
 
 /** What can be done with a lesson as a whole: take it as a learner, name it, or delete it. */
 export function LessonActions({

@@ -1585,9 +1585,51 @@ importers:
 
   packages/dashboard:
     dependencies:
+      '@zoonk/brand-prices':
+        specifier: workspace:*
+        version: link:../brand-prices
+      '@zoonk/core':
+        specifier: workspace:*
+        version: link:../core
+      '@zoonk/db':
+        specifier: workspace:*
+        version: link:../db
+      '@zoonk/learn':
+        specifier: workspace:*
+        version: link:../learn
+      '@zoonk/learner-web':
+        specifier: workspace:*
+        version: link:../learner-web
+      '@zoonk/player':
+        specifier: workspace:*
+        version: link:../player
+      '@zoonk/review':
+        specifier: workspace:*
+        version: link:../review
+      '@zoonk/ui':
+        specifier: workspace:*
+        version: link:../ui
       '@zoonk/utils':
         specifier: workspace:*
         version: link:../utils
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.94.0(@types/react@19.3.4)(react@19.3.1)
+      next:
+        specifier: 'catalog:'
+        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      next-intl:
+        specifier: 'catalog:'
+        version: 4.17.4(@swc/helpers@0.5.24)(@types/react@19.3.4)(next@16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      server-only:
+        specifier: 'catalog:'
+        version: 0.0.1
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
     devDependencies:
       '@types/node':
         specifier: 'catalog:'
@@ -1604,6 +1646,9 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0(@napi-rs/canvas@1.2.1)(@noble/hashes@2.5.1))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
 
   packages/db:
     dependencies:

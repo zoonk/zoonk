@@ -1,13 +1,13 @@
-import { ChangeDecision } from "@/components/dashboard/changes/change-decision";
-import { UndoChange } from "@/components/dashboard/changes/undo-change";
-import { DashboardChildPage, PendingTitle } from "@/components/dashboard/dashboard-page";
-import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
-import { readyOrMissing } from "@/lib/dashboard-answer";
 import {
   type BrandChangeReview,
   getBrandChangeReview,
 } from "@zoonk/core/brands/changes/get-brand-change-review";
 import { getBrandReviewUrl } from "@zoonk/core/brands/changes/review-url";
+import { ChangeDecision } from "@zoonk/dashboard/changes/change-decision";
+import { UndoChange } from "@zoonk/dashboard/changes/undo-change";
+import { DashboardChildPage, PendingTitle } from "@zoonk/dashboard/page/child-page";
+import { readyOrMissing } from "@zoonk/dashboard/page/dashboard-answer";
+import { RowsSkeleton } from "@zoonk/dashboard/page/rows-skeleton";
 import {
   ProposedBy,
   ReviewReason,

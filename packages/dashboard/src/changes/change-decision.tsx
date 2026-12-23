@@ -1,12 +1,12 @@
 "use client";
 
-import { closeChangesAction } from "@/lib/dashboard/change-actions";
 import { ReviewBar } from "@zoonk/review/review-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useTransition } from "react";
+import { closeChangesAction } from "./change-actions";
 
 function CloseButton({
   as,

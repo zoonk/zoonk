@@ -1,6 +1,5 @@
 "use client";
 
-import { startTeamCourseAction } from "@/lib/dashboard/course-actions";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
@@ -9,6 +8,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useExtracted } from "next-intl";
 import { useTransition } from "react";
+import { startTeamCourseAction } from "./course-actions";
 
 /** zoonk.com says once what the company sees of its learners, then sends them back here. */
 const CONSENT_THEN_TODAY = "/api/site-login?next=%2Ftoday";

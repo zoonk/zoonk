@@ -1,9 +1,6 @@
 "use client";
 
-import {
-  type BrandLessonDetail,
-  type SavedAnswer,
-} from "@zoonk/core/brands/courses/get-brand-lesson";
+import { type BrandLessonDetail } from "@zoonk/core/brands/courses/get-brand-lesson";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
 import { type BlocksProps } from "./content-blocks";
@@ -91,7 +88,7 @@ export function useScreenParts({
     const isFirstRecap =
       screen === "recap" && viewIdeas({ draft, ideas: lesson.ideas }).list.length === 0;
 
-    const list = [{ key: crypto.randomUUID(), label: "", text: "" }];
+    const list = [{ about: "", key: crypto.randomUUID(), label: "", text: "" }];
 
     update(() =>
       isFirstRecap ? { ...added.draft, ideas: { list, was: lesson.ideas } } : added.draft,
@@ -123,18 +120,25 @@ export function useScreenParts({
       update((current) => moveScreen({ by, draft: current, key, screens })),
     remove,
     takeTheirIdeas: () => update((current) => ({ ...current, ideas: null })),
-    writeAnswer: (answer: SavedAnswer, text: string) =>
-      update((current) => ({
-        ...current,
-        answers: {
-          ...current.answers,
-          [answer.id]: {
-            kind: answer.asked.kind,
-            text,
-            was: current.answers[answer.id]?.was ?? answer.text,
-          },
-        },
-      })),
+    /** Lets go of this person's picture and marks for the ones someone else put there. */
+    takeTheirs: (view: ScreenView) =>
+      update((current) =>
+        view.live
+          ? writeScreen(
+              current,
+              { ...view, isTheirs: false },
+              {
+                beside: view.live.beside,
+                isDrawn: false,
+                picture: view.live.picture && {
+                  id: view.live.picture.id,
+                  url: view.live.picture.url,
+                },
+                sourceTitle: view.live.source?.title ?? null,
+              },
+            )
+          : current,
+      ),
     writeIdeas: (list: DraftIdea[]) =>
       update((current) => ({
         ...current,

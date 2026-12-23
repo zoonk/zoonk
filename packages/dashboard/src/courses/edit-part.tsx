@@ -1,11 +1,11 @@
 "use client";
 
-import { publishEditAction } from "@/lib/dashboard/change-actions";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useExtracted } from "next-intl";
-import { TextField } from "../text-field";
-import { useDraft } from "../use-draft";
-import { usePublish } from "../use-publish";
+import { publishEditAction } from "../changes/change-actions";
+import { useDraft } from "../changes/use-draft";
+import { usePublish } from "../changes/use-publish";
+import { TextField } from "../page/text-field";
 import { MAX_PART_TEXT, MAX_PART_TITLE, PartDrawer } from "./part-drawer";
 
 /** A course, or one of its chapters or lessons, with what people read about it before they start. */

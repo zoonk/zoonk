@@ -1,7 +1,10 @@
 "use client";
 
-import { publishEditAction } from "@/lib/dashboard/change-actions";
 import { type MergeTarget } from "@zoonk/core/brands/problems/list-merge-targets";
+import { publishEditAction } from "@zoonk/dashboard/changes/change-actions";
+import { usePublish } from "@zoonk/dashboard/changes/use-publish";
+import { countAsks } from "@zoonk/dashboard/page/asked-count";
+import { useRoughNumber } from "@zoonk/dashboard/page/rough-count";
 import {
   ListGroup,
   ListRowButton,
@@ -18,9 +21,6 @@ import { normalizeString } from "@zoonk/utils/string";
 import { MergeIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { countAsks } from "../asked-count";
-import { useRoughNumber } from "../rough-count";
-import { usePublish } from "../use-publish";
 
 /** With fewer, everything is in sight at once. */
 const SEARCH_FROM = 8;

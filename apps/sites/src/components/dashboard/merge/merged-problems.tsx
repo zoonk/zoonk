@@ -1,7 +1,8 @@
 "use client";
 
-import { publishEditAction } from "@/lib/dashboard/change-actions";
 import { type BrandProblemDetail } from "@zoonk/core/brands/problems/get-brand-problem";
+import { publishEditAction } from "@zoonk/dashboard/changes/change-actions";
+import { usePublish } from "@zoonk/dashboard/changes/use-publish";
 import {
   ListGroup,
   ListRowContent,
@@ -11,7 +12,6 @@ import {
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
-import { usePublish } from "../use-publish";
 
 function SeparateProblem({ from, problemId }: { from: string; problemId: string }) {
   const t = useExtracted();

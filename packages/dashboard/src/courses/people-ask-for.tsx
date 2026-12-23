@@ -8,8 +8,8 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useExtracted } from "next-intl";
-import { countAsks } from "../asked-count";
-import { useRoughNumber } from "../rough-count";
+import { countAsks } from "../page/asked-count";
+import { useRoughNumber } from "../page/rough-count";
 
 /** Problems no course answers yet, the most asked first. */
 export function PeopleAskFor({ problems }: { problems: ProblemSummary[] }) {

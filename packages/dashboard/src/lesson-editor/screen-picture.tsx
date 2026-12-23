@@ -1,6 +1,5 @@
 "use client";
 
-import { addLessonPictureAction } from "@/lib/dashboard/picture-actions";
 import { BRAND_PRICES } from "@zoonk/brand-prices/amounts";
 import { useEstimatedPrice } from "@zoonk/brand-prices/price-lines";
 import {
@@ -18,8 +17,9 @@ import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { ImageIcon, PencilRulerIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useTransition } from "react";
-import { TextField } from "../text-field";
+import { TextField } from "../page/text-field";
 import { type ScreenView } from "./draft-views";
+import { addLessonPictureAction } from "./picture-actions";
 import { sendPicture } from "./send-picture";
 
 const MAX_ALT = 300;

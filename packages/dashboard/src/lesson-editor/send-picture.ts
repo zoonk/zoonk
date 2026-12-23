@@ -1,5 +1,5 @@
-import { createDocumentUploadAction } from "@/lib/dashboard/document-actions";
-import { type addLessonPictureAction } from "@/lib/dashboard/picture-actions";
+import { createDocumentUploadAction } from "../documents/document-actions";
+import { type addLessonPictureAction } from "./picture-actions";
 
 /** Straight from the browser to our storage, as a document goes, then read as a lesson's picture. */
 export async function sendPicture({

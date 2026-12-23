@@ -1,4 +1,3 @@
-import { readyOrMissing } from "@/lib/dashboard-answer";
 import { listBrandChanges } from "@zoonk/core/brands/changes/list-brand-changes";
 import {
   ListGroup,
@@ -10,6 +9,7 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { FilePenLineIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
+import { readyOrMissing } from "../page/dashboard-answer";
 
 /** What the team's AI tools proposed and nobody decided on. A single one opens at once. */
 export async function WaitingRow() {

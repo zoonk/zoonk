@@ -1,5 +1,6 @@
+import { MAX_SCREEN_TEXT } from "@zoonk/core/content-fixes/handlers/lesson-screens/limits";
 import { type JsonObject } from "@zoonk/utils/json";
-import { type Edit, readAt, removeAt, writeAt } from "./content-paths";
+import { type Edit, readAt, readText, removeAt, writeAt } from "./content-paths";
 
 /** What a line is for, which an empty one says in its place. */
 export type Hint =
@@ -91,13 +92,27 @@ export function isBlank({ text }: Pick<Line, "text">): boolean {
 }
 
 /** What still keeps a screen or a question from going live; null when nothing does. */
-export type Missing = { kind: "mark" } | { kind: "text"; path: string[] };
+export type Missing = { kind: "mark" } | { kind: "long" | "text"; path: string[] };
 
-export function findMissing(blocks: readonly Block[]): Missing | null {
+/** Several phone screens of text, unless the screen said it already. */
+export function isTooLong(text: string, was = ""): boolean {
+  return text.length > MAX_SCREEN_TEXT && text !== was;
+}
+
+export function findMissing(
+  blocks: readonly Block[],
+  live: JsonObject | undefined = {},
+): Missing | null {
   const empty = listLines(blocks).find((entry) => !entry.isOptional && isBlank(entry));
 
   if (empty) {
     return { kind: "text", path: empty.path };
+  }
+
+  const long = listLines(blocks).find(({ path, text }) => isTooLong(text, readText(live, path)));
+
+  if (long) {
+    return { kind: "long", path: long.path };
   }
 
   const isUnmarked = blocks.some(

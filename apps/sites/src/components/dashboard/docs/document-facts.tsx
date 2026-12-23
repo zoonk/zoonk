@@ -1,10 +1,10 @@
 "use client";
 
+import { useViewerDay } from "@/components/dashboard/use-viewer-day";
 import { type DocumentSummary } from "@zoonk/core/brands/documents/list-brand-documents";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { useExtracted, useFormatter } from "next-intl";
 import { FactList } from "../fact-list";
-import { useViewerDay } from "../use-viewer-day";
 import { useDocumentUses, usePageCount } from "./document-words";
 
 export function DocumentFacts({

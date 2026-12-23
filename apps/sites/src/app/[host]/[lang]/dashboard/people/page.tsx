@@ -1,14 +1,14 @@
 import { CountedPeople } from "@/components/dashboard/counted-people";
 import { DashboardRootPage } from "@/components/dashboard/dashboard-page";
 import { ExportPeople } from "@/components/dashboard/export-people";
-import { ListPages } from "@/components/dashboard/list-pages";
 import { NoPeople } from "@/components/dashboard/no-people";
 import { PeopleRows } from "@/components/dashboard/people-list";
 import { PeopleViews } from "@/components/dashboard/people-views";
-import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
-import { readyOrMissing, toPageNumber, toSearchText } from "@/lib/dashboard-answer";
 import { PEOPLE_VIEWS, listBrandPeople } from "@zoonk/core/brands/people/list-brand-people";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
+import { readyOrMissing, toPageNumber, toSearchText } from "@zoonk/dashboard/page/dashboard-answer";
+import { ListPages } from "@zoonk/dashboard/page/list-pages";
+import { RowsSkeleton } from "@zoonk/dashboard/page/rows-skeleton";
 import { PageTabsGroup } from "@zoonk/learn/_components/page-tabs";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";

@@ -1,9 +1,9 @@
-import { PastChanges, WaitingChanges } from "@/components/dashboard/changes/change-list";
-import { DashboardChildPage } from "@/components/dashboard/dashboard-page";
-import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
-import { readyOrMissing, toSearchText } from "@/lib/dashboard-answer";
 import { listBrandChanges } from "@zoonk/core/brands/changes/list-brand-changes";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
+import { PastChanges, WaitingChanges } from "@zoonk/dashboard/changes/change-list";
+import { DashboardChildPage } from "@zoonk/dashboard/page/child-page";
+import { readyOrMissing, toSearchText } from "@zoonk/dashboard/page/dashboard-answer";
+import { RowsSkeleton } from "@zoonk/dashboard/page/rows-skeleton";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { getExtracted } from "next-intl/server";

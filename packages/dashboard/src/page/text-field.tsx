@@ -4,7 +4,7 @@ import { Input } from "@zoonk/ui/components/input";
 import { Label } from "@zoonk/ui/components/label";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { useId } from "react";
-import { TheirChange } from "./their-change";
+import { TheirChange } from "../changes/their-change";
 
 /** One thing a company's team writes: a line of its page, or a job's address. */
 export function TextField({

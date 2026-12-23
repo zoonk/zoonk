@@ -4,7 +4,7 @@ import { type LessonIdea } from "@zoonk/core/brands/courses/get-brand-lesson";
 import { Button } from "@zoonk/ui/components/button";
 import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { TheirChange } from "../their-change";
+import { TheirChange } from "../changes/their-change";
 import { type DraftIdea } from "./draft-schema";
 import { EditableLine } from "./editable-line";
 import { type Missing } from "./layout";
@@ -38,13 +38,14 @@ export function LessonIdeas({
   const t = useExtracted();
   const hints = useHintWords();
   const words = useAddWords();
+  const aboutHint = t("What it covers, before people start (optional)");
   const nameHint = t("Its short name, for the start of the lesson");
 
   return (
     <div className="flex flex-col items-start gap-3">
       <ul className="flex w-full flex-col gap-5">
         {list.map((idea, index) => {
-          const { from, key, label, text } = idea;
+          const { about, from, key, label, text } = idea;
           const was = from === undefined ? undefined : saved[from];
 
           const write = (change: Partial<DraftIdea>) =>
@@ -82,11 +83,24 @@ export function LessonIdeas({
                     line={{ role: "text", text }}
                     onChange={(next) => write({ text: next })}
                   />
+                  {(about !== "" || isChanged) && (
+                    <div className="text-muted-foreground text-sm leading-6">
+                      <EditableLine
+                        hint={aboutHint}
+                        isChanged={about !== (was?.about ?? "")}
+                        isMissing={false}
+                        language={language}
+                        line={{ role: "note", text: about }}
+                        onChange={(next) => write({ about: next })}
+                      />
+                    </div>
+                  )}
                 </>
               ) : (
                 <>
                   <span className="font-medium">{label}</span>
                   <LessonWords as="text" language={language} text={text} />
+                  {about && <span className="text-muted-foreground text-sm">{about}</span>}
                 </>
               )}
             </li>
@@ -98,7 +112,9 @@ export function LessonIdeas({
           className="text-muted-foreground"
           edge="start"
           icon={<PlusIcon aria-hidden="true" />}
-          onClick={() => onChange([...list, { key: crypto.randomUUID(), label: "", text: "" }])}
+          onClick={() =>
+            onChange([...list, { about: "", key: crypto.randomUUID(), label: "", text: "" }])
+          }
           variant="ghost"
         >
           {words.takeaway}

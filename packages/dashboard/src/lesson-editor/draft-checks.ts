@@ -5,8 +5,16 @@ import {
 } from "@zoonk/core/brands/courses/get-brand-lesson";
 import { type StepKind } from "@zoonk/db/enums";
 import { isJsonObject } from "@zoonk/utils/json";
+import { isHalfWritten, toSentAnswers } from "./draft-answers";
 import { type LessonDraft } from "./draft-schema";
-import { type ScreenView, showsIdeas, viewIdeas, viewQuestions, viewScreens } from "./draft-views";
+import {
+  type ScreenView,
+  namesOf,
+  showsIdeas,
+  viewIdeas,
+  viewQuestions,
+  viewScreens,
+} from "./draft-views";
 import { type Missing, findMissing } from "./layout";
 import { readPracticeBlocks } from "./practice-layout";
 import { readScreenBlocks } from "./screen-layout";
@@ -15,12 +23,30 @@ export function areIdeasChanged(draft: LessonDraft, ideas: readonly LessonIdea[]
   const { list } = viewIdeas({ draft, ideas });
 
   return (
-    JSON.stringify(list.map(({ label, text }) => ({ label: label.trim(), text: text.trim() }))) !==
-    JSON.stringify(ideas)
+    JSON.stringify(
+      list.map(({ about, label, text }) => [about.trim(), label.trim(), text.trim()]),
+    ) !== JSON.stringify(ideas.map(({ about, label, text }) => [about ?? "", label, text]))
   );
 }
 
-export type Lesson = Pick<BrandLessonDetail, "id" | "ideas" | "questions" | "screens" | "writing">;
+export type Lesson = Pick<
+  BrandLessonDetail,
+  "id" | "ideas" | "questions" | "screens" | "topics" | "writing"
+>;
+
+/** What review calls what the lesson teaches, where they wrote another name. */
+export function toSentTopics(draft: LessonDraft, { topics }: Lesson) {
+  return topics.flatMap(({ id, name }) => {
+    const text = draft.topics[id]?.text.trim();
+    return text && text !== name ? [{ id, text, was: name }] : [];
+  });
+}
+
+/** What the buddy drew that they took out and that's still there. */
+export function toDeletedDrawings({ deletedDrawings }: LessonDraft, { screens }: Lesson): string[] {
+  const there = new Set(screens.flatMap(({ drawings }) => drawings.map(({ id }) => id)));
+  return deletedDrawings.filter((id) => there.has(id));
+}
 
 function isListChanged(draft: LessonDraft, screens: readonly LessonScreen[]): boolean {
   const views = viewScreens({ draft, screens });
@@ -40,12 +66,16 @@ export function isChanged(draft: LessonDraft, lesson: Lesson): boolean {
     areIdeasChanged(draft, ideas) ||
     viewQuestions({ draft, questions }).some((view) => view.isChanged) ||
     viewQuestions({ draft, questions }).filter((view) => view.live).length !== questions.length ||
-    Object.values(draft.answers).some(({ text, was }) => text.trim() !== "" && text.trim() !== was)
+    toSentAnswers(draft, lesson).length > 0 ||
+    Object.values(draft.answers).some((answer) => isHalfWritten(answer)) ||
+    toSentTopics(draft, lesson).length > 0 ||
+    toDeletedDrawings(draft, lesson).length > 0
   );
 }
 
 export type LessonMissing =
   | { key: string; kind: "ideas"; missing: Missing }
+  | { answer: string; key: string; kind: "answers" }
   | { kind: "question" }
   | { key: string; kind: "practice" | "screen"; missing: Missing };
 
@@ -61,6 +91,13 @@ function findIdeaMissing(draft: LessonDraft, lesson: Lesson): Missing | null {
     : null;
 }
 
+/** Someone who types a wrong answer needs to be told why, and an explanation needs its answer. */
+function findAnswerMissing(draft: LessonDraft, names: readonly string[]): string | undefined {
+  return Object.entries(draft.answers).find(
+    ([, answer]) => names.includes(answer.placeId) && isHalfWritten(answer),
+  )?.[0];
+}
+
 function findScreenMissing(draft: LessonDraft, lesson: Lesson): LessonMissing | null {
   const ideaCount = viewIdeas({ draft, ideas: lesson.ideas }).list.length;
   const ideaMissing = findIdeaMissing(draft, lesson);
@@ -74,9 +111,16 @@ function findScreenMissing(draft: LessonDraft, lesson: Lesson): LessonMissing | 
       }
 
       const missing =
-        isNew && (findMissing(readScreenBlocks({ content, kind })) ?? findPictureMissing(view));
+        isNew &&
+        (findMissing(readScreenBlocks({ content, kind }), view.live?.content) ??
+          findPictureMissing(view));
 
-      return missing ? [{ key, kind: "screen", missing }] : [];
+      const answer = findAnswerMissing(draft, view.live ? namesOf(view.live) : [key]);
+
+      return [
+        ...(missing ? [{ key, kind: "screen" as const, missing }] : []),
+        ...(answer ? [{ answer, key, kind: "answers" as const }] : []),
+      ];
     },
   );
 
@@ -85,8 +129,14 @@ function findScreenMissing(draft: LessonDraft, lesson: Lesson): LessonMissing | 
 
 function findPracticeMissing(draft: LessonDraft, { questions }: Lesson): LessonMissing | null {
   const [first] = viewQuestions({ draft, questions }).flatMap((view): LessonMissing[] => {
-    const missing = view.isChanged && findMissing(readPracticeBlocks(view));
-    return missing ? [{ key: view.key, kind: "practice", missing }] : [];
+    const { isChanged: isNew, key, live } = view;
+    const missing = isNew && findMissing(readPracticeBlocks(view), live?.content);
+    const answer = findAnswerMissing(draft, [key]);
+
+    return [
+      ...(missing ? [{ key, kind: "practice" as const, missing }] : []),
+      ...(answer ? [{ answer, key, kind: "answers" as const }] : []),
+    ];
   });
 
   return first ?? null;

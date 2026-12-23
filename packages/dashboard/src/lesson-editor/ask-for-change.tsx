@@ -1,6 +1,5 @@
 "use client";
 
-import { suggestLineAction } from "@/lib/dashboard/line-actions";
 import { MAX_LINE_REQUEST } from "@zoonk/core/brands/courses/line-limits";
 import { type LineAsk, type suggestLine } from "@zoonk/core/brands/courses/suggest-line";
 import {
@@ -13,6 +12,7 @@ import { SendIcon } from "@zoonk/ui/components/send-icon";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
+import { suggestLineAction } from "./line-actions";
 
 /** What a rewrite reads besides the line: its lesson, what the line is and what's around it. */
 export type LinePlace = Pick<LineAsk, "lessonId" | "role" | "screen">;
