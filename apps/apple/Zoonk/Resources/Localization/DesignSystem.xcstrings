@@ -185,9 +185,6 @@
     "Try again" : {
       "comment" : "Loads a page that didn't load again"
     },
-    "Update the app to see this" : {
-      "comment" : "Sentence telling the learner what to do, as the title in place of a page the installed version of the app can't show. The button under it opens the app's store page."
-    },
     "verdictExplainTitle" : {
       "comment" : "A row under a checked answer that opens the full explanation of that answer.\nTitle of the panel that explains a checked answer in full.",
       "extractionState" : "extracted_with_value",
@@ -202,6 +199,9 @@
     },
     "You first matched:" : {
       "comment" : "Under a matching question's verdict, before the pairs of cards the learner first put together wrong, one per line as “card → card”."
+    },
+    "Your version of the app can’t show this yet" : {
+      "comment" : "Title in place of a page, a lesson screen, a practice or a drawing that was added to Zoonk after the installed version of the app came out. A button that updates the app can follow it."
     }
   },
   "version" : "1.0"

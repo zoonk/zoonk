@@ -785,11 +785,6 @@ msgctxt "B-EqWd"
 msgid "Allow the microphone in Settings to talk with {arg1}, or do this call by typing."
 msgstr "Zezwól na dostęp do mikrofonu w Ustawieniach, by porozmawiać. Odpowie {arg1}. Możesz też pisać."
 
-#. Sentence telling the learner what to do, as the title in place of a page the installed version of the app can't show. The button under it opens the app's store page.
-msgctxt "B-G47-"
-msgid "Update the app to see this"
-msgstr "Zaktualizuj aplikację, aby to zobaczyć"
-
 msgctxt "B0dq4V"
 msgid "{count, plural, one {Start free with # lesson, no account needed. With a free account, you get:} other {Start free with # lessons, no account needed. With a free account, you get:}}"
 msgstr "{count, plural, one {Zacznij za darmo od # lekcji bez zakładania konta. Bezpłatne konto daje ci:} few {Zacznij za darmo od # lekcji bez zakładania konta. Bezpłatne konto daje ci:} many {Zacznij za darmo od # lekcji bez zakładania konta. Bezpłatne konto daje ci:} other {Zacznij za darmo od # lekcji bez zakładania konta. Bezpłatne konto daje ci:}}"
@@ -2043,15 +2038,15 @@ msgctxt "WxGxua"
 msgid "This content may have moved or is no longer available."
 msgstr "Te treści mogły zostać przeniesione lub nie są już dostępne."
 
-#. Under "This mistake needs the latest Zoonk", above Update and Done.
-msgctxt "Wxp2bI"
-msgid "Update the app to practice it."
-msgstr "Zaktualizuj aplikację, aby go ćwiczyć."
-
 #. In the goal box's paperclip menu: picks a file, like a PDF, to add as material
 msgctxt "Wz-vgX"
 msgid "Choose File"
 msgstr "Wybierz plik"
+
+#. Under the title of a lesson screen the installed app can't show: skipping it with Continue isn't a mistake.
+msgctxt "X0W4kk"
+msgid "It won’t count against you."
+msgstr "To nie będzie liczone jako błąd."
 
 #. Says several subjects left the plan
 #. %1$s lists two or more subjects.
@@ -2174,6 +2169,11 @@ msgctxt "ZEw8Gj"
 msgid "{arg1} belongs in {arg2}."
 msgstr "Element „{arg1}” należy do grupy: {arg2}."
 
+#. Title in place of a page, a lesson screen, a practice or a drawing that was added to Zoonk after the installed version of the app came out. A button that updates the app can follow it.
+msgctxt "ZL2gZJ"
+msgid "Your version of the app can’t show this yet"
+msgstr "Twoja wersja aplikacji nie może jeszcze tego wyświetlić"
+
 #. Title of the belts on the Level page
 msgctxt "ZPAC5d"
 msgid "Belt progression"
@@ -2279,11 +2279,6 @@ msgstr "{arg1} do −{arg2}"
 msgctxt "a-ndEm"
 msgid "Use email instead"
 msgstr "Zamiast tego użyj e-maila"
-
-#. Shown instead of a practice when every mistake in it is on a kind of screen the installed app can't show yet.
-msgctxt "a8dbM5"
-msgid "These mistakes need the latest Zoonk"
-msgstr "Te błędy wymagają najnowszej wersji Zoonka"
 
 #. Spoken hint of the goal switcher, after the current goal's title
 msgctxt "a9dDM7"
@@ -2694,11 +2689,6 @@ msgstr "Wszystko posortowane. Wybierz kartę, aby ją przenieść."
 msgctxt "g64lG1"
 msgid "Upload the official notice so your plan follows the real exam."
 msgstr "Prześlij oficjalne ogłoszenie, żeby dopasować plan do wymagań egzaminu."
-
-#. Shown instead of a practice when its one mistake is on a kind of screen the installed app can't show yet.
-msgctxt "gEYiEc"
-msgid "This mistake needs the latest Zoonk"
-msgstr "Ten błąd wymaga najnowszej wersji Zoonka"
 
 #. On one exam's plan. The names are the learner's other exams that test some of the same topics
 msgctxt "gKK_ze"
@@ -3395,11 +3385,6 @@ msgctxt "upiMks"
 msgid "{count, plural, one {# task isn’t done, so this paper gets no estimate. After this, you can’t do it in this mock.} other {# tasks aren’t done, so this paper gets no estimate. After this, you can’t do them in this mock.}}"
 msgstr "{count, plural, few {# zadania nie są ukończone, więc nie oszacujemy wyniku tej części. Po oddaniu nie da się ich już wykonać w tym egzaminie próbnym.} many {# zadań nie jest ukończonych, więc nie oszacujemy wyniku tej części. Po oddaniu nie da się ich już wykonać w tym egzaminie próbnym.} one {# zadanie nie jest ukończone, więc nie oszacujemy wyniku tej części. Po oddaniu nie da się go już wykonać w tym egzaminie próbnym.} other {# zadania nie jest ukończone, więc nie oszacujemy wyniku tej części. Po oddaniu nie da się ich już wykonać w tym egzaminie próbnym.}}"
 
-#. A lesson screen this version of the app can't show, because it was added after the installed version came out.
-msgctxt "uq4tM1"
-msgid "This screen needs the latest Zoonk"
-msgstr "Ten ekran wymaga najnowszej wersji Zoonka"
-
 #. Why a language certificate's official guide is asked for
 msgctxt "urkkwy"
 msgid "Upload the official guide so your plan follows the real exam."
@@ -3451,11 +3436,6 @@ msgctxt "vf52b0"
 msgid "{count, plural, one {The official guide doesn’t say the exam’s size, so this mock exam used # question in {arg1}.} other {The official guide doesn’t say the exam’s size, so this mock exam used # questions in {arg1}.}}"
 msgstr "{count, plural, few {Oficjalny informator nie podaje liczby pytań na egzaminie, więc ten egzamin próbny miał # pytania i {arg1} na odpowiedzi.} one {Oficjalny informator nie podaje liczby pytań na egzaminie, więc ten egzamin próbny miał # pytanie i {arg1} na odpowiedzi.} other {Oficjalny informator nie podaje liczby pytań na egzaminie, więc ten egzamin próbny miał # pytań i {arg1} na odpowiedzi.}}"
 
-#. Under "These mistakes need the latest Zoonk", above Update and Done.
-msgctxt "vgCvan"
-msgid "Update the app to practice them."
-msgstr "Zaktualizuj aplikację, aby je ćwiczyć."
-
 #. Sends an email code for account deletion reauthorization
 msgctxt "vpEQrc"
 msgid "Send verification code"
@@ -3503,11 +3483,6 @@ msgstr "Z odpowiedzią"
 msgctxt "wFiFWd"
 msgid "0 answered"
 msgstr "Udzielono 0 odpowiedzi"
-
-#. Under the title of a lesson screen the installed app can't show. "Continue" is the button that goes on to the next screen.
-msgctxt "wJJsp1"
-msgid "Update the app to do it, or continue without it. It won’t count against you."
-msgstr "Zaktualizuj aplikację, aby go wykonać, albo przejdź dalej bez niego. Nie wpłynie to na twój wynik."
 
 #. What personalizing asks of a language goal: only its level test
 msgctxt "wMJwcO"

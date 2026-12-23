@@ -74,6 +74,21 @@ final class AppUpdateTests: XCTestCase {
     XCTAssertFalse(update.isDue(opening: window))
   }
 
+  func testUpdateIsOfferedOnlyWhileTheStoresLatestAnswerHasOne() async {
+    let answer = Mutex<Bool?>(nil)
+    let update = AppUpdate(version: "2.14.0", defaults: ownDefaults()) { _ in
+      answer.withLock { $0 }
+    }
+    XCTAssertFalse(update.isOffered)
+
+    for found in [true, nil, true, false] {
+      answer.withLock { $0 = found }
+      await update.askStore()
+      XCTAssertEqual(update.isOffered, found == true)
+    }
+    XCTAssertFalse(update.isNeeded)
+  }
+
   /// A refusal is heard as well as an answer, on what the generated client sends and on files.
   func testEveryAPIRequestNamesTheVersionAndHearsTheAnswer() async throws {
     let update = appUpdate(ownDefaults())

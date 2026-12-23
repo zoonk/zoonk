@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.update
 
 import android.content.SharedPreferences
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.core.content.edit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,7 +20,8 @@ fun interface StoreUpdates {
  * both hold.
  *
  * An opening decides once, from what's kept: an answer that lands while the app is open shows nothing before the next
- * opening, so it never covers what someone is doing.
+ * opening, so it never covers what someone is doing. Updating ends every window, so one with something open keeps it off all
+ * of them.
  */
 class AppUpdates(
     private val preferences: SharedPreferences,
@@ -34,10 +36,15 @@ class AppUpdates(
     private var available = isKept(AVAILABLE_FOR)
 
     private var isOpening = true
+    private val windows = mutableSetOf<() -> Boolean>()
     private val shown = MutableStateFlow(false)
+    private val offered = MutableStateFlow(false)
 
     /** Whether the update screen covers the app. */
     val isShown: StateFlow<Boolean> = shown.asStateFlow()
+
+    /** What the store answered the last time it was asked: a newer build for this device. False until it answers, and offline. */
+    val isOffered: StateFlow<Boolean> = offered.asStateFlow()
 
     /** Each answer of the API says it again; one that doesn't ends it. OkHttp calls this on its own threads. */
     fun answered(isRequired: Boolean) {
@@ -54,17 +61,38 @@ class AppUpdates(
         isOpening = true
     }
 
-    /** The window is up, for the first time or again: [isAtRest] when nothing is open or unsaved in it. */
-    fun opened(isAtRest: Boolean) {
+    /**
+     * A window is up, for the first time or again; [isAtRest] says whether nothing is open or unsaved in it, until it's
+     * [closed]. One that [restoresWork] had something open that isn't back yet.
+     */
+    fun opened(
+        restoresWork: Boolean = false,
+        isAtRest: () -> Boolean,
+    ) {
+        windows += isAtRest
+        val allAtRest = !restoresWork && windows.all { it() }
+        if (!allAtRest) workOpened()
         if (!isOpening) return
         isOpening = false
         if (!required) return
-        if (isAtRest && available) shown.value = true
+        if (allAtRest && available) shown.value = true
         scope.launch { askStore() }
     }
 
-    private suspend fun askStore() {
-        available = store.isAvailable() ?: return
+    fun closed(isAtRest: () -> Boolean) {
+        windows -= isAtRest
+    }
+
+    /** Something was opened in a window while the update screen covered the app. */
+    fun workOpened() {
+        shown.value = false
+    }
+
+    /** Asked by an opening that needs the update and by each screen that offers it. */
+    suspend fun askStore() {
+        val answer = store.isAvailable()
+        offered.value = answer == true
+        available = answer ?: return
         keep(AVAILABLE_FOR, available)
         if (!available) shown.value = false
     }
@@ -82,3 +110,6 @@ class AppUpdates(
         const val AVAILABLE_FOR = "availableFor"
     }
 }
+
+/** The app's [AppUpdates], for the screens that offer the update; null in a preview, which offers none. */
+val LocalAppUpdates = staticCompositionLocalOf<AppUpdates?> { null }

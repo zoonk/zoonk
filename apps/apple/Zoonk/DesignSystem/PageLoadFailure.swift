@@ -2,8 +2,8 @@ import SwiftUI
 
 /// Main's `PageErrorMessage`: a page that didn't load says what didn't, and "Try again" is the
 /// screen's main action, in the bottom bar. Inside a screen whose own main action stays (`inBar:
-/// false`), Try again is outlined under the words instead. A page that needs a newer version of the
-/// app says so and leads to the update, since trying again can't help.
+/// false`), Try again is outlined under the words instead. A page this version can't show says so and
+/// offers the update when there is one, since trying again can't help.
 struct PageLoadFailure<Label: View, Line: View>: View {
   @Environment(\.needsLatestApp) private var needsLatestApp
 
@@ -26,11 +26,7 @@ struct PageLoadFailure<Label: View, Line: View>: View {
     let message = StateMessage {
       if needsLatestApp {
         SwiftUI.Label {
-          Text(
-            "Update the app to see this", tableName: "DesignSystem",
-            comment:
-              "Sentence telling the learner what to do, as the title in place of a page the installed version of the app can't show. The button under it opens the app's store page."
-          )
+          Text.cantShowYet
         } icon: {
           Image(systemName: "arrow.down.app")
         }
@@ -59,9 +55,7 @@ struct PageLoadFailure<Label: View, Line: View>: View {
 
   @ViewBuilder private var way: some View {
     if needsLatestApp {
-      UpdateAppButton { title, isBusy, open in
-        BusyButton(isBusy: isBusy, action: open) { Text(title) }
-      }
+      UpdateOffer()
     } else {
       Button {
         Task { await retry() }

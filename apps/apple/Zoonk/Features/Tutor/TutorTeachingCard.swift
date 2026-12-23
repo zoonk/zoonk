@@ -28,12 +28,8 @@ struct TutorTeachingCard: View {
             .environment(decisions.preview(for: figure.id))
             .frame(minHeight: change.form == .table ? 184 : nil, alignment: .top)
         } else if figure.status == .ready, figure.content != nil {
-          Text(
-            "Update the app to see this", tableName: "DesignSystem",
-            comment:
-              "Sentence telling the learner what to do, as the title in place of a page the installed version of the app can't show. The button under it opens the app's store page."
-          )
-          .typeStyle(.body)
+          Text.cantShowYet
+            .typeStyle(.body)
         } else {
           drawing
         }

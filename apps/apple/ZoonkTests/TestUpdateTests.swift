@@ -6,7 +6,7 @@ import XCTest
 @testable import Zoonk
 
 /// A test asks a question of a type added after this build. Read as nothing more to ask, it would
-/// finish on the answers so far and place the learner by them, so it says to update instead.
+/// finish on the answers so far and place the learner by them, so it says so instead.
 @MainActor
 final class TestUpdateTests: XCTestCase {
   private let goalID = "00000000-0000-4000-8000-0000000000a1"
@@ -50,8 +50,8 @@ final class TestUpdateTests: XCTestCase {
       spoken(in: window).contains { $0.contains(asked) }
     }
     try await activate("I don’t know yet", in: window)
-    try await waitForTestCondition("Nothing said to update: \(spoken(in: window))") {
-      spoken(in: window).contains("Update the app to see this")
+    try await waitForTestCondition("Nothing said it can't: \(spoken(in: window))") {
+      spoken(in: window).contains("Your version of the app can’t show this yet")
     }
 
     let requests = await server.requests

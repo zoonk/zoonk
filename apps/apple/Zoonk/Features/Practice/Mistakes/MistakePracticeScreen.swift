@@ -62,7 +62,7 @@ struct MistakePracticeScreen: View {
           PracticeLoadFailureView(error: error, retry: refresh)
         case .loaded(let set) where set.entries.isEmpty && set.progress.isEmpty:
           if !set.unplayableMistakeIds.isEmpty {
-            unplayable(set.unplayableMistakeIds.count)
+            unplayable
           } else if state.phase == .ending {
             run
           } else {
@@ -406,28 +406,9 @@ struct MistakePracticeScreen: View {
 
   /// Every mistake read is on a screen this app can't show. They stay open; a day's block was marked
   /// done as it opened, so the day goes on.
-  private func unplayable(_ count: Int) -> some View {
+  private var unplayable: some View {
     PracticeTaskLayout(isResult: true) {
-      UnsupportedStepMessage(
-        title: count == 1
-          ? Text(
-            "This mistake needs the latest Zoonk", tableName: "Practice",
-            comment:
-              "Shown instead of a practice when its one mistake is on a kind of screen the installed app can't show yet."
-          )
-          : Text(
-            "These mistakes need the latest Zoonk", tableName: "Practice",
-            comment:
-              "Shown instead of a practice when every mistake in it is on a kind of screen the installed app can't show yet."
-          ),
-        line: count == 1
-          ? Text(
-            "Update the app to practice it.", tableName: "Practice",
-            comment: "Under \"This mistake needs the latest Zoonk\", above Update and Done.")
-          : Text(
-            "Update the app to practice them.", tableName: "Practice",
-            comment: "Under \"These mistakes need the latest Zoonk\", above Update and Done.")
-      )
+      UnsupportedStepMessage()
 
       if finishFailures > 0, !isFinishing {
         SaveFailureNotice(
@@ -438,6 +419,10 @@ struct MistakePracticeScreen: View {
               "Under \"Already fixed\" when marking the day's practice done didn't reach the server."
           )
         ) { showsSaveReport = true }
+      } else if finishFailures == 0 {
+        UpdateOffer()
+          .buttonStyle(.outline)
+          .controlSize(.large)
       }
     } actions: {
       if finishFailures > 0 {
@@ -449,18 +434,12 @@ struct MistakePracticeScreen: View {
           Task { await finish() }
         }
       } else {
-        PracticeActionRow {
-          UpdateAppButton { title, isBusy, open in
-            PracticeSecondaryButton(title: title, icon: nil, isBusy: isBusy, action: open)
-          }
-
-          PracticeMainButton(
-            title: LocalizedStringResource(
-              "Done", table: "Practice", comment: "[button] Leaves a finished screen."),
-            isBusy: isFinishing
-          ) {
-            dismiss()
-          }
+        PracticeMainButton(
+          title: LocalizedStringResource(
+            "Done", table: "Practice", comment: "[button] Leaves a finished screen."),
+          isBusy: isFinishing
+        ) {
+          dismiss()
         }
       }
     }

@@ -126,6 +126,10 @@ private struct UpdatesWhenNeeded: ViewModifier {
           router.showsUpdate = update.isDue(opening: router)
         }
       }
+      // A lesson open in any window holds the screen back from all of them.
+      .onChange(of: router.hasOpenWork, initial: true) {
+        if router.hasOpenWork { update.workOpened() }
+      }
       .onChange(of: update.isNeeded) {
         if !update.isNeeded { router.showsUpdate = false }
       }

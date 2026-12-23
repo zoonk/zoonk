@@ -63,7 +63,7 @@ fun StatusMessage(
         Icon(
             painter = painterResource(icon),
             contentDescription = null,
-            modifier = Modifier.size(24.dp),
+            modifier = Modifier.glyphInk(icon).size(24.dp),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.size(20.dp))
@@ -139,8 +139,8 @@ fun PageLoading(
 }
 
 /**
- * It can't tell a dropped connection from a failure on Zoonk's side, so it blames neither. A page that needs a newer build says
- * so and leads to the update instead, since trying again can't help: it knows from the page's own reads ([PageReads]).
+ * It can't tell a dropped connection from a failure on Zoonk's side, so it blames neither. A page this build can't show says so
+ * and offers the update when there is one, since trying again can't help: it knows from the page's own reads ([PageReads]).
  */
 @Composable
 fun LoadFailedMessage(
@@ -153,7 +153,7 @@ fun LoadFailedMessage(
     if (LocalPageReads.current?.needUpdate == true) {
         StatusMessage(
             icon = R.drawable.ic_mobile_arrow_down,
-            title = stringResource(R.string.load_failed_update),
+            title = stringResource(R.string.cannot_show_yet),
             description = null,
             modifier = modifier.loadFailed(),
             fillsPage = inBar,
