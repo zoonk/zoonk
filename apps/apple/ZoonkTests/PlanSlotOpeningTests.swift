@@ -9,42 +9,33 @@ final class PlanSlotOpeningTests: XCTestCase {
   /// opens over what the learner moved on to.
   func testLeavingThePlanDropsAClaimStillWaiting() async throws {
     let claims = HeldClaims()
-    var shown: [PlanClaim] = []
+    let router = AppRouter()
+    let pages = Pages()
     let dependencies = AppDependencies.hosted()
-    let certificates = CertificatesStore(api: claims, cache: dependencies.cache)
-    let plans = PlanStore(api: try await finishedPlan(), cache: dependencies.cache)
-    let goal = LearnerGoal(
-      id: "goal", kind: .learn, language: "en", status: .active,
-      targetDate: nil, displayName: "Finance", title: "Finance")
-    let context = PlanContext(
-      goal: goal, plan: try goalPlanFixture(state: "finished"), adjust: { _ in }, show: { _ in },
-      claimCertificate: {
-        // A sent claim can answer independently of the canceled opening; its landing must reject it.
-        let result = await Task { await certificates.claim(goalID: goal.id) }.value
-        guard case .done = result else { return nil }
-        return .certificates
-      },
-      showClaim: { shown.append($0) })
-    await plans.planEnd(goalId: goal.id).refresh()
+    let cache = dependencies.cache
+    let learner = LearnerSummaryStore(api: OneGoalSummary(kind: .learn), cache: cache)
+    await learner.summary.refresh()
     try await readsWhatVoiceOverReads()
     let window = try show(
-      List {
-        PlanSuggestionSection(context: context, answer: .constant(nil))
-      }
-      .environment(plans)
-      .appDependencies(dependencies)
-      .environment(AppRouter())
-      .zoonkStyles())
+      PlanOrElsewhere(pages: pages)
+        .environment(learner)
+        .environment(PlanStore(api: try await finishedPlan(), cache: cache))
+        .environment(CertificatesStore(api: claims, cache: cache))
+        .environment(router)
+        .appDependencies(dependencies)
+        .zoonkStyles())
 
     try await activate(Self.claim, in: window)
     try await claims.waitUntilAsked()
-    weak let check = context.slotCheck(.finished, request: .claim)
-    XCTAssertTrue(check?.isWorking == true)
-    context.slotChecks.leave()
+    pages.showsPlan = false
+    try await waitForTestCondition("The other page did not appear") {
+      spoken(in: window) == ["Elsewhere"]
+    }
     await claims.answer()
-    // Leaving drops the check; only its running claim keeps it until the answer is handled.
-    try await waitForTestCondition("The claim did not finish") { check == nil }
-    XCTAssertTrue(shown.isEmpty)
+    try await waitForTestCondition("The claim did not answer") { await claims.hasAnswered }
+    // The dropped claim's answer has no sign of its own to wait for.
+    try await Task.sleep(for: .milliseconds(300))
+    XCTAssertNil(router.sheet)
   }
 
   private static let claim = String(localized: "Get your certificate", table: "Plan")
@@ -65,10 +56,29 @@ final class PlanSlotOpeningTests: XCTestCase {
 
 }
 
+@MainActor
+@Observable
+private final class Pages {
+  var showsPlan = true
+}
+
+private struct PlanOrElsewhere: View {
+  let pages: Pages
+
+  var body: some View {
+    if pages.showsPlan {
+      NavigationStack { PlanScreen() }
+    } else {
+      Text(verbatim: "Elsewhere")
+    }
+  }
+}
+
 /// A claim that answers when the test says, with two certificates already shown before, so the
 /// Plan opens the learner's certificates.
 private actor HeldClaims: CertificatesAPIClient {
   private var asked: TestContinuation<Void>?
+  private(set) var hasAnswered = false
 
   func waitUntilAsked(file: StaticString = #filePath, line: UInt = #line) async throws {
     try await waitForTestCondition("The fixture request never arrived", file: file, line: line) {
@@ -87,6 +97,7 @@ private actor HeldClaims: CertificatesAPIClient {
     await withTestVoidContinuation { continuation in
       asked = continuation
     }
+    hasAnswered = true
 
     return ["COURSE000001", "COURSE000002"].map {
       ClaimedCertificate(

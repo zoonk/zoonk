@@ -337,6 +337,11 @@ private struct PlanContent: View {
       .zoonkSheet()
     }
     .onChange(of: opening) { slotChecks.leave(except: opening) }
+    // An exam's course can finish before its plan does.
+    .loads(
+      plan.state == .finished || goal.kind == .exam ? [store.planEnd(goalId: goal.id)] : [],
+      refreshable: false
+    )
     .onVisitEnd {
       slotAnswer?.editor.cancel()
       slotAnswer = nil

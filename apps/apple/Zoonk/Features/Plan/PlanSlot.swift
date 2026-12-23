@@ -621,8 +621,6 @@ private struct PlanFinishedSlot: View {
   let context: PlanContext
 
   var body: some View {
-    let end = store.planEnd(goalId: context.goal.id)
-
     VStack(alignment: .leading, spacing: 8) {
       words
       if start.failed { SuggestionSaveError() }
@@ -632,7 +630,7 @@ private struct PlanFinishedSlot: View {
       }
 
       ButtonRow(wraps: true) {
-        actions(end.value)
+        actions(store.planEnd(goalId: context.goal.id).value)
       }
       .buttonStyle(.outline)
 
@@ -644,7 +642,6 @@ private struct PlanFinishedSlot: View {
         SuggestionSaveError()
       }
     }
-    .loads(end, refreshable: false)
   }
 
   private var level: NextLevelOffer? {
