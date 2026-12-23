@@ -249,7 +249,7 @@ struct LessonPlayerAPI: Sendable {
     }
 
     switch output {
-    case .ok(let response): return try response.body.json.status == .updated
+    case .ok(let response): return try response.body.json.status != .ignored
     case .unauthorized: throw APIError.unauthorized
     case .badRequest, .notFound: return false
     case .internalServerError, .undocumented: throw APIError.network
