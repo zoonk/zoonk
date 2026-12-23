@@ -1,0 +1,179 @@
+import { en } from "../_utils/localize";
+import { option } from "./content";
+import { type SeedCourse, type SeedLesson } from "./types";
+
+const matchingPaint: SeedLesson = {
+  canDo: en("You'll scale a mix up and keep it the same."),
+  description: en("Make more of a mix without changing it."),
+  key: "matching-paint",
+  minutes: 5,
+  skills: ["equal-ratios"],
+  steps: [
+    {
+      content: {
+        text: en(
+          "One jug of lemonade takes 2 lemons and 3 cups of water. Two jugs take 4 and 6, three take 6 and 9. Both grow together, so it never tastes different.",
+        ),
+        title: en("More jugs, same taste"),
+        visual: {
+          axisStart: null,
+          categories: [en("1 jug"), en("2 jugs"), en("3 jugs")],
+          categoryLabel: en("Jugs"),
+          chart: "bar",
+          kind: "chart",
+          series: [
+            { name: en("Lemons"), values: [2, 4, 6] },
+            { name: en("Cups of water"), values: [3, 6, 9] },
+          ],
+          source: null,
+          title: en("In the jug"),
+          unit: null,
+          valueLabel: en("Amount"),
+        },
+      },
+      kind: "explanation",
+    },
+    {
+      content: {
+        basis: null,
+        options: [
+          option(
+            "twelve",
+            en("12 cups"),
+            en("8 is four times 2, so yellow is four times 3."),
+            true,
+          ),
+          option("nine", en("9 cups"), en("That goes with 6 cups of blue, not 8.")),
+          option(
+            "eight",
+            en("8 cups"),
+            en("Equal cups make a bluer green. Each 2 blue needs 3 yellow."),
+          ),
+        ],
+        question: en(
+          "Your green is 2 cups of blue to 3 of yellow. You pour 8 cups of blue. How much yellow keeps the same green?",
+        ),
+      },
+      kind: "check",
+    },
+    {
+      content: {
+        pairs: [
+          { left: en("2 blue"), right: en("3 yellow") },
+          { left: en("4 blue"), right: en("6 yellow") },
+          { left: en("10 blue"), right: en("15 yellow") },
+        ],
+        question: en("Match each blue to the yellow that keeps the same green."),
+      },
+      kind: "matchColumns",
+    },
+    {
+      content: {
+        acceptedAnswers: ["10"],
+        basis: null,
+        keyPoints: [en("15 is five times 3, so blue is five times 2: 10")],
+        question: en("You have 15 cups of yellow. How many cups of blue make the same green?"),
+        sampleAnswer: en("10 cups"),
+      },
+      kind: "typedAnswer",
+    },
+    {
+      content: {
+        acceptedAnswers: [en("Because the blue and the yellow no longer grow together")],
+        basis: null,
+        keyPoints: [
+          en("Adding the same amount to both changes how they compare"),
+          en("Both have to be multiplied by the same number"),
+        ],
+        question: en(
+          "Sam adds 1 cup of blue and 1 cup of yellow to the mix. Why does the green change?",
+        ),
+        sampleAnswer: en(
+          "2 to 3 becomes 3 to 4, which has more blue for each yellow. To keep the green, both have to be multiplied by the same number.",
+        ),
+      },
+      kind: "typedAnswer",
+    },
+    {
+      content: {
+        ideas: [
+          { text: en("A mix stays the same when every part grows by the same number of times.") },
+          { text: en("Adding the same amount to each part changes the mix.") },
+        ],
+      },
+      kind: "summary",
+    },
+  ],
+  title: en("Paint that matches"),
+};
+
+const picnic: SeedLesson = {
+  description: en("Turn a recipe for four into one for any number."),
+  key: "picnic",
+  minutes: 4,
+  skills: ["scale-recipes"],
+  steps: [
+    {
+      content: {
+        text: en(
+          "A salad for 4 people takes 6 tomatoes. For 8 people, twice as many, it takes 12. For 2 people, half as many, it takes 3.",
+        ),
+        title: en("A salad for any crowd"),
+      },
+      kind: "explanation",
+    },
+    {
+      content: {
+        basis: null,
+        options: [
+          option("eighteen", en("18"), en("12 people is three times 4, so 3 × 6 = 18."), true),
+          option(
+            "fourteen",
+            en("14"),
+            en("That adds 8 to both. The salad grows by times, not by adding."),
+          ),
+        ],
+        question: en("How many tomatoes does it take for 12 people?"),
+      },
+      kind: "check",
+    },
+  ],
+  title: en("A recipe for the whole class picnic"),
+};
+
+/** Written for sixth graders, so a school's class has a lesson it may open. */
+export const ratiosCourse: SeedCourse = {
+  category: "math",
+  chapters: [
+    {
+      description: en("Make more of something and keep it the same."),
+      key: "equal-ratios",
+      lessons: [matchingPaint, picnic],
+      level: "beginner",
+      objectives: [matchingPaint.description, picnic.description],
+      title: en("Mixes and recipes"),
+    },
+  ],
+  description: en("Compare amounts, mix paint and scale recipes."),
+  format: "core",
+  items: [],
+  key: "ratios",
+  languages: ["en"],
+  skills: [
+    {
+      description: matchingPaint.description,
+      key: "equal-ratios",
+      level: "beginner",
+      name: en("Find equal ratios"),
+    },
+    {
+      description: picnic.description,
+      key: "scale-recipes",
+      level: "beginner",
+      name: en("Scale a recipe"),
+    },
+  ],
+  slug: en("ratios"),
+  stage: "youngTeens",
+  title: en("Ratios"),
+};
