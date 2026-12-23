@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { scopeCompanyKey } from "@zoonk/utils/identity-key";
 import { after } from "next/server";
+import { getTeamsJobKey } from "../teams/jobs";
 import { type FollowUp } from "./follow-up-contract";
 import { startFollowUps } from "./follow-up-starter";
 
@@ -93,6 +94,8 @@ function getFollowUpKey(followUp: FollowUp): string {
       return followUp.input.organizationId;
     case "readBrandDocument":
       return followUp.input.documentId;
+    case "teams":
+      return getTeamsJobKey(followUp.input);
     case "endWebPlusBesideStore":
       return "webPlus";
     case "suggestProfileTools":

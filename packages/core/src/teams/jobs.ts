@@ -1,0 +1,53 @@
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+
+/**
+ * Who pays for something written, named by whoever asked and kept with the work. `free` is the one course of
+ * somebody alone, and `zoonk` what we write ahead for every company.
+ */
+const payerSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("company"), organizationId: uuidSchema() }),
+  z.object({ kind: z.literal("free"), organizationId: uuidSchema() }),
+  z.object({ kind: z.literal("zoonk") }),
+]);
+
+export type WritingPayer = z.infer<typeof payerSchema>;
+
+/** `holdId` is what the company's bill set aside for it, and null when no company pays. */
+const heldLessonSchema = z.object({ holdId: uuidSchema().nullable(), lessonId: uuidSchema() });
+
+export type HeldLesson = z.infer<typeof heldLessonSchema>;
+
+/**
+ * Work a write of Teams owes, one member for each kind. They share the follow-up kind `teams`, so a new one
+ * needs no migration: add it here, its key below and its run in the API's `teams-job-workflow.ts`.
+ */
+export const teamsJobSchema = z.discriminatedUnion("job", [
+  /** Names a course's lessons, then writes every one. */
+  z.object({
+    courseId: uuidSchema(),
+    holdId: uuidSchema().nullable(),
+    job: z.literal("writeCourse"),
+    payer: payerSchema,
+    requestId: uuidSchema(),
+  }),
+  z.object({
+    job: z.literal("writeLessons"),
+    lessons: z.array(heldLessonSchema).min(1),
+    requestId: uuidSchema(),
+  }),
+]);
+
+export type TeamsJob = z.infer<typeof teamsJobSchema>;
+
+/** Asked again under the same key while it waits, it's the same work. */
+export function getTeamsJobKey(job: TeamsJob): string {
+  switch (job.job) {
+    case "writeCourse":
+      return `${job.job}:${job.courseId}`;
+    case "writeLessons":
+      return `${job.job}:${job.requestId}`;
+    default:
+      return job satisfies never;
+  }
+}

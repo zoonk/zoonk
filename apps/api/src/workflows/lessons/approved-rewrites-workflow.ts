@@ -52,7 +52,7 @@ async function rewriteLesson(rewrite: Rewrite): Promise<void> {
       await waitForRun(
         await startOnce(
           lessonContentWorkflow,
-          [{ lessonId, wait: "later", ...(holdId && { upkeepHoldId: holdId }) }],
+          [{ lessonId, payer: { holdId }, wait: "later" }],
           getLessonContentHookToken(lessonId),
         ),
       );
