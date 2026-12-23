@@ -2,9 +2,8 @@
 
 import { publishChangeAction } from "@/lib/dashboard/change-actions";
 import { type BrandLessonDetail } from "@zoonk/core/brands/courses/get-brand-lesson";
+import { TryLesson } from "@zoonk/editor/preview/try-lesson";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
-import { buttonVariants } from "@zoonk/ui/components/button";
-import { ExternalLinkIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { usePublish } from "../use-publish";
@@ -16,14 +15,15 @@ export function LessonActions({
   canEdit,
   courseHref,
   isOnly,
-  lesson: { description, id, title, writing },
+  lesson,
 }: {
   canEdit: boolean;
   courseHref: string;
   /** The last lesson of its chapter goes with the chapter, from the course's page. */
   isOnly: boolean;
-  lesson: Pick<BrandLessonDetail, "description" | "id" | "title" | "writing">;
+  lesson: BrandLessonDetail;
 }) {
+  const { description, id, title, writing } = lesson;
   const t = useExtracted();
   const router = useRouter();
   const { publish } = usePublish();
@@ -32,15 +32,7 @@ export function LessonActions({
   return (
     <>
       {writing === "completed" && (
-        <a
-          className={buttonVariants({ size: "bar", variant: "outline" })}
-          href={`/learn/${id}`}
-          rel="noopener"
-          target="_blank"
-        >
-          {t("Try it")}
-          <ExternalLinkIcon aria-hidden="true" data-icon="inline-end" />
-        </a>
+        <TryLesson canEdit={canEdit} href={`${courseHref}/${id}/try`} lesson={lesson} />
       )}
       {canEdit && (
         <PartMenu

@@ -131,7 +131,8 @@ test.describe("someone on the team of two companies", () => {
       const origin = await visitSite({ cookie: account.cookies, host });
       await page.goto(`${origin}/${fillRoute(route, ours)}`);
 
-      await expect(page.getByRole("main")).toContainText(CURRENT);
+      // A full-screen page names its record in its header, outside `main`.
+      await expect(page.locator("body")).toContainText(CURRENT);
     });
   });
 
