@@ -7,6 +7,7 @@
     "typecheck": "node ../../dev/typegen.mts studio && tsrs --noEmit",
     "i18n:extract": "eloqnt extract",
     "i18n:lint": "eloqnt lint --strict",
+    "explainer:audio": "node ../explainer/make-audio.mts",
     "film:render": "node ../film/render.mts",
     "film:sound": "node ../film/make-sound.mts",
     "film:watch": "node ../film/watch.mts",

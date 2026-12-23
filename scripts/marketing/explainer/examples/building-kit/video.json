@@ -1,0 +1,38 @@
+{
+  "lang": "en-US",
+  "style": "building-kit",
+  "voice": {
+    "model": "google/gemini-3.8-flash-tts",
+    "name": "Charon",
+    "instructions": "American narrator in his thirties, native American English, neutral accent. Talks like a YouTuber showing a new toy to a friend, with a bit of dry humor: lively, curious, quick, about 185 words per minute, with vivid emphasis and very short pauses between sentences. Never dragging, never an announcer voice. Zoonk is said \"zoonk\", like zoo plus nk."
+  },
+  "music": {
+    "model": "elevenlabs/music-v2.5",
+    "bpm": 124,
+    "seconds": 100,
+    "prompt": "Instrumental, exactly 124 BPM, 4/4. Playful electro funk: rubbery synth bass, crisp drum machine, toy percussion and short bright synth stabs. Leaves room for a narrator. Steady energy from the first beat to the last. No vocals, no fade."
+  },
+  "lines": [
+    {
+      "id": "a1",
+      "scene": "sensor",
+      "say": "A thermostat is three parts. One: a sensor. It says seventeen degrees.",
+      "caption": "A thermostat is 3 parts. One: a sensor. It says 17 degrees.",
+      "pause": 0.3
+    },
+    {
+      "id": "b1",
+      "scene": "rule",
+      "say": "Two: a rule. Is it under twenty? Then send the word.",
+      "caption": "Two: a rule. Is it under 20? Then send the word.",
+      "pause": 0.3
+    },
+    {
+      "id": "c1",
+      "scene": "heater",
+      "say": "Three: a heater. It warms the room, and the sensor looks again.",
+      "pause": 0.3
+    },
+    { "id": "c2", "scene": "heater", "say": "That circle is the whole trick.", "pause": 1.5 }
+  ]
+}

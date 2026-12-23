@@ -115,7 +115,7 @@ App builds generate Prisma but never migrate a database. Each deployment workflo
 
 Two workflows of their own ship the apps, so neither can hold back or fail a web release. [zoonk-app-release](../.agents/skills/zoonk-app-release/SKILL.md) has the procedure and [its setup reference](../.agents/skills/zoonk-app-release/references/setup.md) every secret, environment and store permission.
 
-**`apps-build.yml`** runs on each stable release, the newest replacing one still building, and by hand on a tag. Its `ios` and `android` jobs run apart, in the `app-testing` environment, whose keys can upload builds to testers and nothing else. Version and build number come from the tag (`scripts/deploy/app-release.mts`), and a build the store already has ends as a success.
+**`apps-build.yml`** runs on each stable release, the newest replacing one still building, and by hand on a tag. Its `ios` and `android` jobs run apart, in the `app-testing` environment, whose keys can upload builds to testers and nothing else. Version and build number come from the tag (`scripts/deploy/app-release.mts`), and a build the store already has ends as a success. So does Android's while Google is reviewing a version, without building: committing anything to Play cancels that review (`changesInReviewBehavior`), so the upload refuses to unless the run was started with `replace-review`.
 
 **`apps-submit.yml`** runs by hand on a tag:
 

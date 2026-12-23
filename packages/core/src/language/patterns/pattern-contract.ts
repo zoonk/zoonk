@@ -7,7 +7,7 @@ export const MAX_RULE_QUESTIONS = 5;
 /** `asked` is set by the first answer: a miss goes on in the notebook as any mistake does. */
 const ruleQuestionSchema = z.object({
   answer: z.string(),
-  asked: z.boolean().default(false),
+  asked: z.boolean(),
   feedback: z.string(),
   id: uuidSchema(),
   options: z.array(z.string()),

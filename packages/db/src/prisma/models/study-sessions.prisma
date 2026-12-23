@@ -22,8 +22,6 @@ model StudySession {
   localDate       DateTime            @map("local_date") @db.Date
   /// Empty until the day's missions are picked.
   missions        Json                @default("{}")
-  /// Unused.
-  startedAt       DateTime?           @map("started_at") @ignore
   /// The goal's one Review of this local day, claimed when it's started or skipped.
   reviewClaimedAt DateTime?           @map("review_claimed_at")
   createdAt       DateTime            @default(now()) @map("created_at")

@@ -1,0 +1,46 @@
+{
+  "lang": "en-US",
+  "style": "cardboard",
+  "voice": {
+    "model": "google/gemini-3.8-flash-tts",
+    "name": "Charon",
+    "instructions": "American narrator in his thirties, native American English, neutral accent. Talks like someone showing a friend the tiny shop they built on the kitchen table: warm, quick, amused, about 185 words per minute, with vivid emphasis on the numbers and very short pauses between sentences. Never dragging, never an announcer or documentary voice. Zoonk is said \"zoonk\", like zoo plus nk."
+  },
+  "music": {
+    "model": "elevenlabs/music-v2.5",
+    "bpm": 120,
+    "seconds": 100,
+    "prompt": "Instrumental, exactly 120 BPM, 4/4. Handmade stop-motion shop groove: cardboard-box kick, finger snaps, tapped wood, paper shakers, walking double bass, short playful clarinet phrases that come back as a hook, a tiny shop bell. Leaves room for a narrator. Steady energy from the first beat to the last. No vocals, no fade."
+  },
+  "leads": { "stand": 0.35 },
+  "lines": [
+    {
+      "id": "a1",
+      "scene": "stand",
+      "say": "A lemonade stand sells each cup for two dollars.",
+      "caption": "A lemonade stand sells each cup for $2.",
+      "pause": 0.5
+    },
+    {
+      "id": "b1",
+      "scene": "notes",
+      "say": "The lemons and the cup cost a dollar twenty. So every sale leaves eighty cents.",
+      "caption": "The lemons and the cup cost $1.20. So every sale leaves 80 cents.",
+      "pause": 0.5
+    },
+    {
+      "id": "c1",
+      "scene": "guess",
+      "say": "The stand itself cost sixteen dollars. How many cups pay for it?",
+      "caption": "The stand itself cost $16. How many cups pay for it?",
+      "pause": 1.9
+    },
+    {
+      "id": "c2",
+      "scene": "guess",
+      "say": "Twenty. Only the next one makes money.",
+      "caption": "20. Only the next one makes money.",
+      "pause": 1.5
+    }
+  ]
+}

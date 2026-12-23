@@ -14,6 +14,7 @@ type Part =
 type Sdk = {
   generateSpeech: (options: {
     instructions?: string;
+    maxRetries?: number;
     model: string;
     providerOptions?: Record<string, Record<string, boolean | number | string>>;
     text: string;

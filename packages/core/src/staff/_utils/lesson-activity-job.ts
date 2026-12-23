@@ -6,7 +6,7 @@ import { readStaffJob } from "./staff-job";
 
 export const TIP_JOB_PREFIX = "tip:";
 
-type Counts = Record<Exclude<StaffJobItemStatus, "clean" | "flagged">, number>;
+type Counts = Record<StaffJobItemStatus, number>;
 
 export type LessonActivitiesJob = {
   id: string;
@@ -37,9 +37,7 @@ export async function readJob(
   const counts = { ...EMPTY_COUNTS };
 
   for (const group of groups) {
-    if (group.status !== "clean" && group.status !== "flagged") {
-      counts[group.status] = group._count;
-    }
+    counts[group.status] = group._count;
   }
 
   return {

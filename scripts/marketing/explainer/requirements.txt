@@ -1,0 +1,7 @@
+moderngl==5.13.0
+numpy==2.5.5
+scipy==1.18.1
+sherpa-onnx==2.0.4
+skia-python==144.1
+soundfile==0.14.0
+uharfbuzz==0.57.0
