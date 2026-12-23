@@ -309,7 +309,7 @@ describe("Claiming a page with no account", () => {
 
     // Ten minutes later there's room again, up to the day's twenty.
     const past = new Date(Date.now() + MS_PER_DAY - 11 * MS_PER_MINUTE);
-    const identifier = `brand-claim-mail:${organizationId}`;
+    const identifier = `brand-claim-mail:visitor:${organizationId}`;
     await prisma.verification.updateMany({ data: { expiresAt: past }, where: { identifier } });
 
     await prisma.verification.createMany({
@@ -321,6 +321,40 @@ describe("Claiming a page with no account", () => {
     onZoonk();
 
     await expect(enterClaimCode({ code: second, id: first.id })).resolves.toBe("signedIn");
+  });
+
+  it("still mails someone with an account once visitors used up theirs, and the reverse", async () => {
+    const { ask, domain, onSite, organizationId, press } = await setup();
+    const founder = await userFixture();
+    const { token } = await sessionFixture(founder);
+
+    for (const name of ["a1", "a2", "a3", "a4", "a5"]) {
+      // oxlint-disable-next-line no-await-in-loop -- One stranger asks for one made-up address after another.
+      await ask(`${name}@${domain}`);
+    }
+
+    onSite();
+
+    await expect(press(`claire@${domain}`)).resolves.toStrictEqual({ status: "mailLimited" });
+
+    onSite(token);
+
+    await expect(press(`claire@${domain}`)).resolves.toMatchObject({ status: "sent" });
+
+    await prisma.verification.deleteMany({
+      where: { identifier: `brand-claim-mail:visitor:${organizationId}` },
+    });
+
+    for (const name of ["b1", "b2", "b3", "b4"]) {
+      // oxlint-disable-next-line no-await-in-loop -- The same account uses up its share.
+      await expect(press(`${name}@${domain}`)).resolves.toMatchObject({ status: "sent" });
+    }
+
+    await expect(press(`b5@${domain}`)).resolves.toStrictEqual({ status: "mailLimited" });
+
+    onSite();
+
+    await expect(press(`claire@${domain}`)).resolves.toMatchObject({ status: "signIn" });
   });
 
   it("keeps the account this browser already has, whatever address the code went to", async () => {

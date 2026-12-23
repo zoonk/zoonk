@@ -32,7 +32,8 @@ const REPLY_BYTES = 16;
 /** Active at once, for one person and method. */
 const MAX_PROOFS = 5;
 /**
- * Codes mailed to one company's domain, whoever asks and whatever address they type. Each is tried
+ * Codes mailed to one company's domain, whatever address is typed, for people with an account and
+ * again for visitors. Each is tried
  * once, so guessing one is hopeless.
  */
 const MAX_OPEN_CODES = 5;
@@ -167,11 +168,17 @@ export async function claimContext(input: Claim, claimant: Claimant) {
 
 export type Context = Extract<Awaited<ReturnType<typeof claimContext>>, { status: "ready" }>;
 
-/** Counts a code about to be mailed to this company's domain, under `lockNames`. False once it had too many. */
-export function countMailedCode(tx: TransactionClient, organizationId: string) {
+/**
+ * Counts a code about to be mailed to this company's domain, under `lockNames`. False once it had too
+ * many. Visitors' codes count apart, so a stranger with no account can't use up those of people with one.
+ */
+export function countMailedCode(
+  tx: TransactionClient,
+  { asker, organizationId }: { asker: "account" | "visitor"; organizationId: string },
+) {
   return countOnceToday(tx, {
     burst: { limit: MAX_OPEN_CODES, ms: EMAIL_TTL },
-    key: `brand-claim-mail:${organizationId}`,
+    key: `brand-claim-mail:${asker === "visitor" ? "visitor:" : ""}${organizationId}`,
     limit: MAX_DAILY_CODES,
   });
 }
@@ -228,7 +235,11 @@ export async function saveProof({
       return { status: byEmail ? "mailLimited" : "limited" } as const;
     }
 
-    if (byEmail && !(await countMailedCode(tx, row.organizationId))) {
+    const canMail =
+      !byEmail ||
+      (await countMailedCode(tx, { asker: "account", organizationId: row.organizationId }));
+
+    if (!canMail) {
       return { status: "mailLimited" } as const;
     }
 
