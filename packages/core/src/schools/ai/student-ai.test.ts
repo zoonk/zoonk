@@ -3,13 +3,23 @@ import { type AiExit, watchAiExits } from "@zoonk/ai/ai-lock";
 import { explainWrongAnswer } from "@zoonk/ai/tasks/grading/explain-wrong-answer";
 import { gradeTypedAnswer } from "@zoonk/ai/tasks/grading/grade-typed-answer";
 import { prisma } from "@zoonk/db";
+import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
+import {
+  languageLessonFixture,
+  playableLessonFixture,
+} from "@zoonk/testing/fixtures/playable-lessons";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { typedGrade } from "../../lesson-player/_test-utils/typed-grade";
+import { assignScene } from "../../lesson-player/_utils/shown-step-options";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { changeSchool } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
 import { type AiHelp } from "../places/place-schema";
+import { answerScreen } from "../work/_test-utils/answer-screen";
+import { openClassLesson } from "../work/give-lesson";
+import { loadGivenLesson } from "../work/given-lesson";
+import { getWorkSeed } from "../work/hold-work";
 import { startLesson } from "../work/play-lesson";
 import { checkStudentAnswer, finishStudentLesson, getStudentLesson } from "../work/student-lesson";
 import { explainGivenAnswer, readWaitingAnswer } from "./help-with-answer";
@@ -98,6 +108,61 @@ function answer(
     stepId,
     workId,
   });
+}
+
+/** Gives the class a lesson and has the student get right every screen a right answer can be made up for. */
+async function answerRight(lessonId: string) {
+  const { classId, classSubjectId, enrollmentId } = world.home;
+  const lesson = await loadGivenLesson({ lessonId, version: 1 });
+
+  if (!lesson) {
+    throw new Error("Expected the lesson to play.");
+  }
+
+  const assignment = await inSchool(({ db }) =>
+    openClassLesson({
+      classId,
+      classSubjectId,
+      db,
+      lesson,
+      until: new Date(Date.now() + MS_PER_HOUR),
+      version: 1,
+    }),
+  );
+
+  await world.signIn("student");
+
+  const started = await changeSchool(startLesson, {
+    assignmentId: assignment?.id ?? "",
+    lessonId,
+    version: 1,
+  });
+
+  if (started.status !== "ready") {
+    throw new Error(`Expected the lesson to start, not ${started.status}`);
+  }
+
+  const { runId: workId } = started.data.run;
+  const seed = getWorkSeed({ enrollmentId, lessonId, round: 1 });
+
+  const answers = lesson.steps.flatMap((step) => {
+    const { right } = answerScreen(
+      assignScene({ language: lesson.language, seed: `${seed}:${step.id}`, step }),
+    );
+
+    const screen = step.kind === "activity" ? step.content.template : step.kind;
+
+    return right
+      ? [
+          answer({ stepId: step.id, workId }, right).then((said) => ({
+            screen,
+            status: said.status,
+          })),
+        ]
+      : [];
+  });
+
+  return Promise.all(answers);
 }
 
 describe("a model hearing about a student", () => {
@@ -218,6 +283,38 @@ describe("a model hearing about a student", () => {
       inSchool(({ db }) => db.workAnswer.findMany({ where: { questionKey: typedId } })),
     ).resolves.toMatchObject([{ markedById: null, verdict: "right" }]);
   });
+
+  it("is asked nothing about what code can judge, even when it may be", async () => {
+    await setHelp("on");
+
+    const lessons = await Promise.all([
+      playableLessonFixture({
+        lesson: { stage: "youngTeens" },
+        steps: [
+          "check",
+          "multipleChoice",
+          "fillBlank",
+          "typedAnswer",
+          ...Object.values(activityContentFixtures).map((content) => ({
+            content,
+            kind: "activity" as const,
+          })),
+        ],
+      }),
+      languageLessonFixture(),
+    ]);
+
+    await prisma.lesson.update({
+      data: { stage: "youngTeens" },
+      where: { id: lessons[1].lesson.id },
+    });
+
+    const answered = await Promise.all(lessons.map(({ lesson }) => answerRight(lesson.id)));
+
+    expect(answered.flat().length).toBeGreaterThan(20);
+    expect(answered.flat().filter(({ status }) => status !== "checked")).toStrictEqual([]);
+    expect(exits).toStrictEqual([]);
+  }, 60_000);
 
   it("explains a miss once, and keeps it on the student's own answer alone", async () => {
     await setHelp("on");
