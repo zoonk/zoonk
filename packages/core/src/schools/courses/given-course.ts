@@ -2,7 +2,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type readSchoolCourse, readsWholeCatalog } from "../../courses/school-courses";
 import { toCourseSubject } from "../classes/class-shape";
-import { listSubjectKeys } from "../classes/make-class";
+import { listSubjectKeys } from "../classes/subject-keys";
 import { type YearRules } from "../places/year-schema";
 
 export type SchoolCourse = Awaited<ReturnType<typeof readSchoolCourse>>;

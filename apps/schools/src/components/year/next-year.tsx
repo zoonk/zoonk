@@ -31,19 +31,22 @@ export type NextGroup = {
   gradeKey: string;
   /** The grade, where the class has more than one. */
   gradeName: string | null;
+  /** What a class made for them would be called. */
+  newClass: string | null;
   students: Student[];
-  /** A class, "leaves", or nothing while the office has to say. */
+  /** A class, "new", "leaves", or nothing while the office has to say. */
   to: string;
 };
 
 const LEAVES = "leaves";
+const NEW = "new";
 const STAYS = "stays";
 const UNSAID = "";
 
 const keyOf = ({ classId, gradeKey }: Pick<NextGroup, "classId" | "gradeKey">) =>
   `${classId} ${gradeKey}`;
 
-const toGoing = (to: string) => (to === LEAVES ? LEAVES : { classId: to });
+const toGoing = (to: string) => (to === LEAVES || to === NEW ? to : { classId: to });
 
 type Ways = Record<string, string>;
 
@@ -174,6 +177,15 @@ function GroupRow({
             {names.get(classId)}
           </NativeSelectOption>
         ))}
+        {group.newClass && (
+          <NativeSelectOption value={NEW}>
+            {t({
+              description: "A class that would be made for next year, such as 8B.",
+              message: "{name}, new",
+              values: { name: group.newClass },
+            })}
+          </NativeSelectOption>
+        )}
         <NativeSelectOption value={LEAVES}>{t("Finish here")}</NativeSelectOption>
       </NativeSelect>
     </ListRow>
@@ -224,7 +236,7 @@ export function NextYear({
       () =>
         makeNextYearAction({
           exceptions: Object.entries(ways).flatMap(([enrollmentId, to]) =>
-            to ? [{ enrollmentId, to: to === STAYS ? STAYS : toGoing(to) }] : [],
+            to ? [{ enrollmentId, to: to === STAYS || to === LEAVES ? to : { classId: to } }] : [],
           ),
           groups: groups.map((group) => ({
             classId: group.classId,
@@ -235,7 +247,10 @@ export function NextYear({
         }),
       {
         onDone: ({ yearId: made }) => router.replace(`/settings/year?year=${made}`),
-        why: { alreadyThere: t("{year} is already there.", { year: name }) },
+        why: {
+          alreadyThere: t("{year} is already there.", { year: name }),
+          nameTaken: t("There’s already a class with that name."),
+        },
       },
     );
   }

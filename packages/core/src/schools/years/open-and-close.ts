@@ -3,7 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
-import { getSchoolDay } from "../access/school-day";
+import { YEAR_ENDED, getSchoolDay } from "../access/school-day";
 import { makeFirstYear } from "./first-year";
 import { type SavedYear, holdYear } from "./saved-year";
 
@@ -68,7 +68,7 @@ export const closeSchoolYear = defineSchoolChange({
     }
 
     await db.enrollment.updateMany({
-      data: { endsOn: new Date(rules.ends) },
+      data: { endsOn: new Date(rules.ends), whyEnded: YEAR_ENDED },
       where: { endsOn: null, schoolClass: { yearId: id } },
     });
 
@@ -117,19 +117,18 @@ export const dropDraftYear = defineSchoolChange({
 
     const last = await db.schoolYear.findFirst({
       orderBy: { startsOn: "desc" },
-      select: { endsOn: true, id: true },
+      select: { id: true },
       where: { startsOn: { lt: new Date(rules.starts) }, state: "open" },
     });
 
     if (last) {
       await db.enrollment.updateMany({
-        data: { endsOn: null },
+        data: { endsOn: null, whyEnded: null },
         where: {
-          endsOn: last.endsOn,
           kind: "main",
           personId: { in: moved.map(({ personId }) => personId) },
           schoolClass: { yearId: last.id },
-          whyEnded: null,
+          whyEnded: YEAR_ENDED,
         },
       });
     }

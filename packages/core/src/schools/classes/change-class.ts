@@ -8,7 +8,8 @@ import { getSchoolDay } from "../access/school-day";
 import { classMeetsSchema } from "../day/class-meets";
 import { readYear } from "../years/saved-year";
 import { classNameSchema, roomSchema, shiftSchema, subjectGradesSchema } from "./class-shape";
-import { addTypedStudents, hasGrade, listSubjectKeys, takesTypedNames } from "./make-class";
+import { addTypedStudents, takesTypedNames } from "./make-class";
+import { hasGrade, listSubjectKeys } from "./subject-keys";
 import { openRole } from "./teachers";
 
 const classOf = ({ classId }: { classId: string }) => ({ class: classId });

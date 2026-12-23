@@ -104,12 +104,14 @@ export function YearDetails({ calendar, year }: { calendar: YearCalendar; year: 
           onOpen={() => setOpen("dates")}
           value={formatIsoDateRange({ end: year.ends, locale, start: year.starts, today })}
         />
-        <DetailRow
-          icon={SplitIcon}
-          label={t("How the year is split")}
-          onOpen={() => setOpen("split")}
-          value={year.splits.find(({ isUsed }) => isUsed)?.name}
-        />
+        {year.splits.length > 1 && (
+          <DetailRow
+            icon={SplitIcon}
+            label={t("How the year is split")}
+            onOpen={() => setOpen("split")}
+            value={year.splits.find(({ isUsed }) => isUsed)?.name}
+          />
+        )}
         {countsTime && minutesADay !== null && (
           <DetailRow
             icon={ClockIcon}

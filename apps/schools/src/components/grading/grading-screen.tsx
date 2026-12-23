@@ -166,6 +166,12 @@ function PassingRules({ group, onOpen }: { group: GradingGroup; onOpen?: (sheet:
   );
 }
 
+/** The group most of the school is in opens first, not the babies'. */
+function findWidest(groups: readonly GradingGroup[]): number {
+  const most = Math.max(0, ...groups.map(({ grades }) => grades.length));
+  return groups.findIndex(({ grades }) => grades.length === most);
+}
+
 /** How marks are given and what it takes to pass, for one group of grades at a time. */
 export function GradingScreen({
   canChange,
@@ -180,7 +186,7 @@ export function GradingScreen({
   yearId: string;
 }) {
   const t = useExtracted();
-  const [shown, setShown] = useState(0);
+  const [shown, setShown] = useState(() => findWidest(groups));
   const [sheet, setSheet] = useState<Sheet | null>(null);
   // A change can split one group of grades in two or join them.
   const group = groups[shown] ?? groups[0];
@@ -229,7 +235,9 @@ export function GradingScreen({
         )}
       </PageSection>
       <PassingRules group={group} onOpen={canChange ? setSheet : undefined} />
-      {sheet === "scale" && <ScaleSheet {...sheetProps} title={marks} />}
+      {sheet === "scale" && (
+        <ScaleSheet {...sheetProps} title={groups.length > 1 ? group.name : marks} />
+      )}
       {sheet === "attendance" && <AttendanceSheet {...sheetProps} />}
       {sheet === "passing" && <PassingSheet {...sheetProps} />}
     </div>

@@ -9,7 +9,7 @@ import { localizedSchema } from "../places/place-schema";
 import { type YearRules } from "../places/year-schema";
 import { findSchoolPlace } from "../schools/school-place";
 import { copyClasses, inAtTheEnd } from "./copy-classes";
-import { findNextClass, listNextClasses } from "./move-up";
+import { findNextClass, getNextGrade, listNextClasses, nameNextClass } from "./move-up";
 import { followPlaceCurricula } from "./place-curricula";
 import { holdYear, nameYear, readYear } from "./saved-year";
 
@@ -66,9 +66,11 @@ const groupSchema = z.object({
   classId: z.string(),
   className: z.string(),
   gradeKey: z.string(),
+  /** What a class made for them would be called. Null when it's there, or after the place's last grade. */
+  newClass: z.string().nullable(),
   students: z.array(studentSchema),
-  /** "leaves" after the school's last grade; "unclear" when the office has to say. */
-  to: z.union([z.enum(["leaves", "unclear"]), z.object({ classId: z.string() })]),
+  /** "leaves" where the school ends; "unclear" when the office has to say. */
+  to: z.union([z.enum(["leaves", "new", "unclear"]), z.object({ classId: z.string() })]),
 });
 
 /** What next year would be, for the office to check before anything is made. */
@@ -111,23 +113,26 @@ export const seeNextYear = defineSchoolRead({
       where: { yearId: year.id },
     });
 
+    const taken = new Set(classes.map(({ name }) => name));
+
     const groups = classes.flatMap((from) =>
       [...Map.groupBy(from.enrollments, ({ gradeKey }) => gradeKey)].map(([gradeKey, students]) => {
-        const next = findNextClass({ classes, from, grade: gradeKey, stages: year.rules.stages });
-
-        const choices = listNextClasses({ classes, grade: gradeKey, stages: year.rules.stages });
+        const { stages } = year.rules;
+        const choices = listNextClasses({ classes, grade: gradeKey, stages });
+        const next = getNextGrade({ grade: gradeKey, stages });
 
         return {
           choices: choices.map(({ id }) => id),
           classId: from.id,
           className: from.name,
           gradeKey,
+          newClass: next && nameNextClass({ from: from.name, grade: gradeKey, next, taken }),
           students: students.map(({ id, person }) => ({
             ...person,
             enrollmentId: id,
             stays: held.has(id),
           })),
-          to: next ?? ("leaves" as const),
+          to: findNextClass({ classes, from, grade: gradeKey, stages }) ?? ("leaves" as const),
         };
       }),
     );
@@ -149,11 +154,18 @@ export const seeNextYear = defineSchoolRead({
   target: yearOf,
 });
 
-const goesTo = z.union([z.literal("leaves"), z.strictObject({ classId: uuidSchema() })]);
+const classSchema = z.strictObject({ classId: uuidSchema() });
 
 const exceptionSchema = z.strictObject({
   enrollmentId: uuidSchema(),
-  to: z.union([goesTo, z.literal("stays")]),
+  to: z.union([z.enum(["leaves", "stays"]), classSchema]),
+});
+
+const goingSchema = z.strictObject({
+  classId: uuidSchema(),
+  gradeKey: z.string(),
+  /** "new" makes them a class in their next grade. */
+  to: z.union([z.enum(["leaves", "new"]), classSchema]),
 });
 
 const MOST_GROUPS = 500;
@@ -169,9 +181,7 @@ export const makeNextYear = defineSchoolChange({
   input: z.strictObject({
     /** One student's own way, when it isn't their class's. */
     exceptions: z.array(exceptionSchema).max(MOST_EXCEPTIONS).default([]),
-    groups: z
-      .array(z.strictObject({ classId: uuidSchema(), gradeKey: z.string(), to: goesTo }))
-      .max(MOST_GROUPS),
+    groups: z.array(goingSchema).max(MOST_GROUPS),
     yearId: uuidSchema(),
   }),
   name: "makeNextYear",

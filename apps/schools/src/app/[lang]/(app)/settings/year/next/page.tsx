@@ -19,12 +19,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** Nothing until the office says, when more than one class could take them. */
-function toShown(to: "leaves" | "unclear" | { classId: string }): string {
+function toShown(to: "leaves" | "new" | "unclear" | { classId: string }): string {
   if (typeof to === "object") {
     return to.classId;
   }
 
-  return to === "leaves" ? to : "";
+  return to === "unclear" ? "" : to;
 }
 
 async function Next({

@@ -1,16 +1,17 @@
 import "server-only";
 import { refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
+import { YEAR_ENDED } from "../access/school-day";
 import { roomSchema, subjectGradesSchema } from "../classes/class-shape";
 import { getRollComparison } from "../classes/roll-order";
+import { listSubjectKeys } from "../classes/subject-keys";
 import { type Place } from "../places/find-place";
 import { type YearRules } from "../places/year-schema";
-import { getNextGrade } from "./move-up";
+import { getNextGrade, nameNextClass } from "./move-up";
 import { type SavedYear } from "./saved-year";
 
-type GoesTo = "leaves" | { classId: string };
-type Group = { classId: string; gradeKey: string; to: GoesTo };
-type Exception = { enrollmentId: string; to: GoesTo | "stays" };
+type Group = { classId: string; gradeKey: string; to: "leaves" | "new" | { classId: string } };
+type Exception = { enrollmentId: string; to: "leaves" | "stays" | { classId: string } };
 
 /** Whoever ended the year in a class of it. Someone who left in the middle isn't moved. */
 export function inAtTheEnd({ rules }: Pick<SavedYear, "rules">) {
@@ -53,6 +54,55 @@ function readClasses({ db, from, now }: { db: SchoolsDb; from: SavedYear; now: D
 
 type ClassRow = Awaited<ReturnType<typeof readClasses>>[number];
 
+/** Known by where they came from until the class is made. */
+const newClassKey = ({ classId, gradeKey }: Pick<Group, "classId" | "gradeKey">) =>
+  `new ${classId} ${gradeKey}`;
+
+/** A class for each group that goes on into a grade the school didn't have, with the subjects it brings. */
+function listNewClasses({
+  classes,
+  groups,
+  rules,
+}: {
+  classes: readonly ClassRow[];
+  groups: readonly Group[];
+  rules: YearRules;
+}) {
+  const taken = new Set(classes.map(({ name }) => name));
+
+  return groups.flatMap((group) => {
+    const from = classes.find(({ id }) => id === group.classId);
+
+    if (group.to !== "new" || !from) {
+      return [];
+    }
+
+    const next =
+      getNextGrade({ grade: group.gradeKey, stages: rules.stages }) ?? refuse("wrongGrade");
+
+    const name =
+      nameNextClass({ from: from.name, grade: group.gradeKey, next, taken }) ?? refuse("nameTaken");
+
+    taken.add(name);
+
+    return [
+      {
+        gradeKeys: [next],
+        id: newClassKey(group),
+        name,
+        roles: [],
+        room: from.room,
+        shift: from.shift,
+        subjects: listSubjectKeys({ gradeKeys: [next], rules }).map((subjectKey) => ({
+          grades: [],
+          roles: [],
+          subjectKey,
+        })),
+      },
+    ];
+  });
+}
+
 function getNext({
   classes,
   exceptions,
@@ -82,6 +132,11 @@ function getNext({
   }
 
   const next = getNextGrade({ grade: gradeKey, stages: rules.stages });
+
+  if (to === "new") {
+    return next ? { classId: newClassKey(student), gradeKey: next } : refuse("wrongGrade");
+  }
+
   const goesTo = classes.find(({ id }) => id === to.classId);
 
   return next && goesTo?.gradeKeys.includes(next)
@@ -112,9 +167,10 @@ export async function copyClasses({
   to: { id: string; rules: YearRules };
 }): Promise<number> {
   const classes = await readClasses({ db, from, now });
+  const next = [...classes, ...listNewClasses({ classes, groups, rules: to.rules })];
 
   const madeClasses = await db.schoolClass.createManyAndReturn({
-    data: classes.map(({ gradeKeys, name, room, shift }) => ({
+    data: next.map(({ gradeKeys, name, room, shift }) => ({
       gradeKeys,
       name,
       room: roomSchema.parse(room),
@@ -125,10 +181,10 @@ export async function copyClasses({
   });
 
   const idByName = new Map(madeClasses.map(({ id, name }) => [name, id]));
-  const newIds = new Map(classes.map(({ id, name }) => [id, idByName.get(name) ?? ""]));
+  const newIds = new Map(next.map(({ id, name }) => [id, idByName.get(name) ?? ""]));
 
   const madeSubjects = await db.classSubject.createManyAndReturn({
-    data: classes.flatMap(({ id, subjects }) =>
+    data: next.flatMap(({ id, subjects }) =>
       subjects.map(({ grades, subjectKey }) => ({
         classId: newIds.get(id) ?? "",
         grades: subjectGradesSchema.parse(grades),
@@ -144,7 +200,7 @@ export async function copyClasses({
     )?.id;
 
   await db.schoolRole.createMany({
-    data: classes.flatMap(({ id, roles, subjects }) => [
+    data: next.flatMap(({ id, roles, subjects }) => [
       ...roles.map((role) => ({
         ...role,
         classId: newIds.get(id),
@@ -173,7 +229,7 @@ export async function copyClasses({
     .flatMap(({ enrollments }) => enrollments)
     .toSorted((a, b) => compare(a.person, b.person))
     .flatMap((student) => {
-      const next = getNext({
+      const goesTo = getNext({
         classes,
         exceptions: toException,
         groups,
@@ -181,11 +237,11 @@ export async function copyClasses({
         student,
       });
 
-      return next ? [{ ...next, personId: student.personId }] : [];
+      return goesTo ? [{ ...goesTo, personId: student.personId }] : [];
     });
 
   await db.enrollment.updateMany({
-    data: { endsOn: new Date(from.rules.ends) },
+    data: { endsOn: new Date(from.rules.ends), whyEnded: YEAR_ENDED },
     where: { endsOn: null, schoolClass: { yearId: from.id } },
   });
 

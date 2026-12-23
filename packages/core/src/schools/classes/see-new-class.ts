@@ -8,7 +8,8 @@ import { localizedSchema } from "../places/place-schema";
 import { yearRulesSchema } from "../places/year-schema";
 import { pickCurrentYear } from "../years/current-year";
 import { findYearFor } from "../years/first-year";
-import { listSubjectKeys, takesTypedNames } from "./make-class";
+import { takesTypedNames } from "./make-class";
+import { listSubjectKeys } from "./subject-keys";
 
 const named = z.object({ key: z.string(), name: localizedSchema });
 const gradeSchema = named.extend({ subjects: z.array(z.string()) });

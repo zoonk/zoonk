@@ -34,6 +34,7 @@ export function NewClass({
 }) {
   const t = useExtracted();
   const router = useRouter();
+  const formId = useId();
   const nameId = useId();
   const { change, pending } = useChange();
   const [name, setName] = useState("");
@@ -75,46 +76,54 @@ export function NewClass({
   }
 
   return (
-    <form
-      className="contents"
-      onSubmit={(event) => {
-        event.preventDefault();
+    <>
+      <form
+        id={formId}
+        onSubmit={(event) => {
+          event.preventDefault();
 
-        if (isReady && !pending) {
-          save();
-        }
-      }}
-    >
-      <fieldset className="max-w-column flex min-w-0 flex-col gap-8" disabled={pending}>
-        <Field>
-          <FieldLabel htmlFor={nameId}>{t("Name")}</FieldLabel>
-          <Input
-            autoComplete="off"
-            id={nameId}
-            maxLength={MAX_NAME}
-            onChange={(event) => setName(event.target.value)}
-            placeholder="6A"
-            required
-            value={name}
-          />
-        </Field>
-        <PickChips label={t("Grade")} onChange={setGradeKeys} options={grades} picked={gradeKeys} />
-        {isAlone && offered.length > 0 && (
+          if (isReady && !pending) {
+            save();
+          }
+        }}
+      >
+        <fieldset className="max-w-column flex min-w-0 flex-col gap-8" disabled={pending}>
+          <Field>
+            <FieldLabel htmlFor={nameId}>{t("Name")}</FieldLabel>
+            <Input
+              autoComplete="off"
+              id={nameId}
+              maxLength={MAX_NAME}
+              onChange={(event) => setName(event.target.value)}
+              placeholder="6A"
+              required
+              value={name}
+            />
+          </Field>
           <PickChips
-            label={t("What do you teach them?")}
-            onChange={setTeaches}
-            options={offered}
-            picked={taught}
+            label={t("Grade")}
+            onChange={setGradeKeys}
+            options={grades}
+            picked={gradeKeys}
           />
-        )}
-        {takesNames && <NamesField onChange={setStudents} value={students} />}
-      </fieldset>
+          {isAlone && offered.length > 0 && (
+            <PickChips
+              label={t("What do you teach them?")}
+              onChange={setTeaches}
+              options={offered}
+              picked={taught}
+            />
+          )}
+          {takesNames && <NamesField onChange={setStudents} value={students} />}
+        </fieldset>
+      </form>
       <BottomBar>
         <BottomBarActions>
           <EnterButton
             busy={pending}
             className="w-full lg:w-auto"
             disabled={!isReady}
+            form={formId}
             size="lg"
             type="submit"
           >
@@ -122,7 +131,7 @@ export function NewClass({
           </EnterButton>
         </BottomBarActions>
       </BottomBar>
-    </form>
+    </>
   );
 }
 

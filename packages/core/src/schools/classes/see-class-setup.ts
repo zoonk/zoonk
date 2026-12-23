@@ -2,7 +2,7 @@ import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
-import { getSchoolDay } from "../access/school-day";
+import { getSchoolDay, inClassOn } from "../access/school-day";
 import { curriculumCountSchema } from "../curricula/curriculum-count";
 import { listFrameworks } from "../curricula/shared-curricula";
 import { classMeetsSchema } from "../day/class-meets";
@@ -11,7 +11,8 @@ import { cycleSchema, localizedSchema } from "../places/place-schema";
 import { readYear } from "../years/saved-year";
 import { overlap } from "./class-hours";
 import { roomSchema, shiftSchema, subjectGradesSchema } from "./class-shape";
-import { listSubjectKeys, takesTypedNames } from "./make-class";
+import { takesTypedNames } from "./make-class";
+import { listSubjectKeys } from "./subject-keys";
 import { openRole, teacherSchema } from "./teachers";
 
 type Meets = z.output<typeof classMeetsSchema>;
@@ -89,9 +90,7 @@ export const seeClassSetup = defineSchoolRead({
 
     const row = await db.schoolClass.findUniqueOrThrow({
       select: {
-        _count: {
-          select: { enrollments: { where: { OR: [{ endsOn: null }, { endsOn: { gte: day } }] } } },
-        },
+        _count: { select: { enrollments: { where: inClassOn(day) } } },
         gradeKeys: true,
         id: true,
         name: true,

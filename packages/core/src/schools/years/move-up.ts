@@ -24,6 +24,29 @@ function getLetter(name: string): string {
     .trim();
 }
 
+const MAX_NAME = 40;
+
+/** "7B" as "8B", for a class that goes on into a new one. Null when the school already has an 8B. */
+export function nameNextClass({
+  from,
+  grade,
+  next,
+  taken,
+}: {
+  from: string;
+  grade: string;
+  next: string;
+  taken: ReadonlySet<string>;
+}): string | null {
+  const name = from.replace(
+    new RegExp(String.raw`(?<!\d)${RegExp.escape(grade)}(?!\d)`, "u"),
+    next,
+  );
+  // "Fourth" has no number to change.
+  const named = name === from ? `${from} ${next}`.slice(-MAX_NAME).trim() : name;
+  return taken.has(named) ? null : named;
+}
+
 /** The classes that have the next grade, for whoever has to say which. */
 export function listNextClasses({
   classes,
@@ -40,8 +63,8 @@ export function listNextClasses({
 
 /**
  * The class a group goes to next year: the one with its letter in the next grade, the same one where grades
- * sit together, or the only one there is. "unclear" is the office's to say, and null is the school's last
- * grade.
+ * sit together, or the only one there is. "unclear" is the office's to say. With no class for it, "new"
+ * goes on into one while the stage does, and null is where the school ends.
  */
 export function findNextClass({
   classes,
@@ -53,13 +76,18 @@ export function findNextClass({
   from: ClassToMove;
   grade: string;
   stages: Stage[];
-}): { classId: string; gradeKey: string } | "unclear" | null {
+}): { classId: string; gradeKey: string } | "new" | "unclear" | null {
   const next = getNextGrade({ grade, stages });
   const choices = listNextClasses({ classes, grade, stages });
   const [only] = choices;
 
-  if (next === null || !only) {
+  if (next === null) {
     return null;
+  }
+
+  if (!only) {
+    const stage = stages.find(({ grades }) => grades.some(({ key }) => key === grade));
+    return stage?.grades.some(({ key }) => key === next) ? "new" : null;
   }
 
   const letter = getLetter(from.name);

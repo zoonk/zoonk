@@ -3,7 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
 import { type SchoolReach } from "../access/reach";
-import { getSchoolDay } from "../access/school-day";
+import { getSchoolDay, inClassOn } from "../access/school-day";
 import { curriculumCountSchema } from "../curricula/curriculum-count";
 import { findCurriculum } from "../places/curricula-for";
 import { localizedSchema } from "../places/place-schema";
@@ -122,18 +122,7 @@ export const listClasses = defineSchoolList({
     const rows = await reach.schoolClass.findMany({
       orderBy: { name: "asc" },
       select: {
-        _count: {
-          select: {
-            enrollments: {
-              where: {
-                OR: [
-                  { endsOn: null },
-                  { endsOn: { gte: year.state === "closed" ? year.endsOn : day } },
-                ],
-              },
-            },
-          },
-        },
+        _count: { select: { enrollments: { where: inClassOn(day) } } },
         gradeKeys: true,
         id: true,
         name: true,
