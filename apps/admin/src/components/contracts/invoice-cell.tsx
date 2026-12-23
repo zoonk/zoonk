@@ -30,7 +30,7 @@ export function InvoiceCell({
   return (
     <FileButton
       accept="application/pdf,image/jpeg,image/png"
-      className="text-muted-foreground -ms-2.5"
+      className="text-muted-foreground -ms-2.5 md:mt-2.25"
       disabled={sending}
       onChange={(event) => {
         const [file] = event.target.files ?? [];

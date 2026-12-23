@@ -1,6 +1,7 @@
 import "server-only";
 import { type SchoolWhereInput, prisma } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
+import { io } from "next/cache";
 import { cache } from "react";
 import { CONTRACT_PLANS } from "../../contracts/contract-terms";
 import { getStaffSessionUser } from "../../staff/_utils/staff-session";
@@ -44,6 +45,8 @@ function toStored({ confirmedAt, officialSchool, ...school }: FoundSchool): Stor
 
 /** Every school and network with a plan, a trial or a question, and by name the ones with none. */
 const readCustomers = cache(async (search?: string): Promise<SchoolCustomer[]> => {
+  await io();
+
   const [contracts, cards, waiting] = await Promise.all([
     prisma.organizationContract.findMany({
       include: {

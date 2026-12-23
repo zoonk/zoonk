@@ -163,7 +163,7 @@ export function toRequest({
     endsOn: null,
     id,
     kind: null,
-    name: askedFor ?? contactName ?? "",
+    name: askedFor?.split("\n")[0] ?? contactName ?? "",
     needs: [{ kind: "asked", since: createdAt }],
     payHow: null,
     place: null,

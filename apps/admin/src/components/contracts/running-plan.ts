@@ -1,6 +1,5 @@
 import { formatDay } from "@/lib/format";
 import { addIsoDays } from "@zoonk/utils/calendar-day";
-import { planLabel } from "./contract-words";
 
 /** A plan somebody has now or later, as the form that gives another one needs to know it. */
 export type RunningPlan = {
@@ -12,6 +11,8 @@ export type RunningPlan = {
   isCard: boolean;
   /** By whoever they belong to, who signed for others too. */
   isLent: boolean;
+  /** Theirs, and not one of the places inside. */
+  isOwn: boolean;
   plan: string;
   signer: string;
   startsOn: string;
@@ -41,12 +42,14 @@ function toWords(plan: RunningPlan, startsOn: string): string {
     return `${plan.signer} has a plan that covers it on these days. Change that one.`;
   }
 
+  const whose = plan.isOwn ? "The plan it has" : `${plan.signer}’s own plan`;
+
   if (plan.startsOn >= startsOn) {
-    return `${plan.signer}: ${planLabel(plan.plan)}, from ${formatDay(new Date(plan.startsOn))}, won’t start.`;
+    return `${whose}, from ${formatDay(new Date(plan.startsOn))}, won’t start.`;
   }
 
   const lastDay = formatDay(new Date(addIsoDays({ day: startsOn, days: -1 })));
-  return `${plan.signer}: ${planLabel(plan.plan)} stops on ${lastDay}.`;
+  return `${whose} stops on ${lastDay}.`;
 }
 
 /** Which plans the new one would stop, said before anybody signs. */

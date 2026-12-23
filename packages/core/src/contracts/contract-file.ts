@@ -60,6 +60,12 @@ export async function readContractFile(id: string): Promise<ContractFile | null>
   return blob && { ...blob, fileName: row?.fileName ?? "contract" };
 }
 
+/** The same for our team, whose role is read again for each file. */
+export async function readContractFileForStaff(id: string): Promise<ContractFile | null> {
+  const staff = await getStaffSessionUser();
+  return staff.status === "ready" ? readContractFile(id) : null;
+}
+
 /** As a download, so a file somebody sent us never runs as a page of ours. */
 export function toContractFileResponse({ bytes, contentType, fileName }: ContractFile): Response {
   return new Response(Buffer.from(bytes), {

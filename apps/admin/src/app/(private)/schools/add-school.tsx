@@ -27,6 +27,9 @@ import { TimeZoneField, TypedSchoolFields } from "./typed-school";
 
 const COUNTRY_CODE = 2;
 
+/** Who asked to talk, when it opens their schools. */
+type SchoolRequest = { id: string; name: string };
+
 function ListedSchoolFields({
   name,
   onName,
@@ -101,13 +104,13 @@ function ListedSchoolFields({
 
 function AddSchoolForm({
   onAdded,
-  requestId,
+  request,
 }: {
   onAdded: (schoolId: string) => void;
-  requestId?: string;
+  request?: SchoolRequest;
 }) {
   const [picked, setPicked] = useState<readonly SchoolToOpen[]>([]);
-  const [name, setName] = useState("");
+  const [name, setName] = useState(request?.name ?? "");
   const [country, setCountry] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [first] = picked;
@@ -139,7 +142,7 @@ function AddSchoolForm({
       }}
     >
       <DrawerContent className="flex flex-col gap-5 pt-3">
-        {requestId && <input name="requestId" type="hidden" value={requestId} />}
+        {request && <input name="requestId" type="hidden" value={request.id} />}
 
         {isTyping ? (
           <TypedSchoolFields
@@ -197,33 +200,41 @@ function AddSchoolForm({
 }
 
 /** From the official lists, as a principal would: one school, or a whole town at once. */
-export function AddSchoolButton({
-  requestId,
-}: {
-  /** Who asked to talk, when it opens their schools. */
-  requestId?: string;
-}) {
+export function AddSchoolButton({ request }: { request?: SchoolRequest }) {
   const [open, setOpen] = useState(false);
+  const [addedId, setAddedId] = useState<string | null>(null);
   const router = useRouter();
 
   return (
-    <Drawer onOpenChange={setOpen} open={open}>
+    <Drawer
+      onOpenChange={setOpen}
+      // A sheet still closing when the page changes stays over the next one.
+      onOpenChangeComplete={(isOpen) => {
+        if (!isOpen && addedId) {
+          router.push(`/schools/${addedId}?give=1`);
+        }
+      }}
+      open={open}
+    >
       <DrawerTrigger
         render={
           <Button icon={<PlusIcon aria-hidden="true" />} size="bar">
-            {requestId ? "Add their schools" : "Add a school"}
+            {request ? "Add their schools" : "Add a school"}
           </Button>
         }
       />
 
       <DrawerPopup>
         <DrawerHeader closeLabel="Close">
-          <DrawerTitle>{requestId ? "Add their schools" : "Add a school"}</DrawerTitle>
+          <DrawerTitle>{request ? "Add their schools" : "Add a school"}</DrawerTitle>
         </DrawerHeader>
 
         <AddSchoolForm
-          onAdded={(schoolId) => router.push(`/schools/${schoolId}?give=1`)}
-          requestId={requestId}
+          onAdded={(schoolId) => {
+            setAddedId(schoolId);
+            setOpen(false);
+          }}
+          request={request}
         />
       </DrawerPopup>
     </Drawer>

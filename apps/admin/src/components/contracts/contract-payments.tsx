@@ -74,7 +74,9 @@ export function ContractPayments({
               <PaymentState isNext={id === next?.id} payment={payment} today={today} />
             </TableCell>
             <TableCell>
-              <InvoiceCell fileName={fileName} href={fileHref(id)} paymentId={id} />
+              {(fileName || paidOn || canBePaid) && (
+                <InvoiceCell fileName={fileName} href={fileHref(id)} paymentId={id} />
+              )}
             </TableCell>
             <TableCell className="text-right">
               {canBePaid && <PaidButton due={formatDay(dueOn)} paymentId={id} today={today} />}

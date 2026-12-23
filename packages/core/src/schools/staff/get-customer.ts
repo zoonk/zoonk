@@ -2,6 +2,7 @@ import "server-only";
 import { type OrganizationContract, prisma } from "@zoonk/db";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { isUuid } from "@zoonk/utils/uuid";
+import { io } from "next/cache";
 import { pickContract } from "../../contracts/contract-needs";
 import { readHeldPlans } from "../../contracts/find-plans";
 import { SHOWN_CONTRACT_FIELDS, toShownContract } from "../../contracts/shown-contract";
@@ -84,6 +85,7 @@ export async function getSchoolCustomer(id: string) {
     return { status: "notFound" as const };
   }
 
+  await io();
   const { contracts, school } = found;
   const { officialSchool, parent, schools } = school;
   const today = getIsoDay({ now: new Date(), timeZone: school.timeZone });
@@ -158,6 +160,7 @@ async function readPlans({
       id: planId,
       isCard: provider !== "zoonk",
       isLent: referenceId === parent?.id,
+      isOwn: referenceId === id,
       plan,
       signer: known.find((one) => one.id === referenceId)?.name ?? "",
       startsOn: getIsoDay({ now: startsAt, timeZone }),
@@ -201,6 +204,7 @@ export async function getCustomerUse({ id, months }: { id: string; months: numbe
     where: { OR: [{ id, kind: { not: "network" } }, { parentId: id }] },
   });
 
+  await io();
   const now = new Date();
   const since = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - months + 1, 1));
 

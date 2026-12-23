@@ -18,8 +18,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AddSchoolButton } from "../add-school";
 import { countryOf } from "../school-words";
-import { GivePlanButton } from "./give-plan-button";
 import { toDraft, toFacts } from "./plan-draft";
+import { PlanButton, PlanSheet } from "./plan-sheet";
 import { RequestSection, SchoolContract } from "./school-contract";
 import { SchoolHistory } from "./school-history";
 import { SchoolMenu } from "./school-menu";
@@ -53,33 +53,17 @@ function findRunning({ contracts, currentId }: SchoolCustomerDetail) {
     : null;
 }
 
-function SchoolHeader({
-  customer,
-  startsOpen,
-}: {
-  customer: SchoolCustomerDetail;
-  startsOpen: boolean;
-}) {
-  const { contracts, plans, school, schools, students, today } = customer;
+function findRequest({ contracts }: SchoolCustomerDetail) {
+  return contracts.find(({ state }) => state === "asked")?.id ?? null;
+}
+
+function SchoolHeader({ customer }: { customer: SchoolCustomerDetail }) {
+  const { school, schools, students, today } = customer;
   const running = findRunning(customer);
-  const request = contracts.find(({ state }) => state === "asked") ?? null;
-  const draft = toDraft(customer);
 
   return (
     <AdminDetailHeader
-      actions={
-        <GivePlanButton
-          draft={draft}
-          hasPlan={running !== null}
-          key={JSON.stringify([draft, plans])}
-          name={school.name}
-          places={schools}
-          requestId={request?.id ?? null}
-          running={plans}
-          schoolId={school.id}
-          startsOpen={startsOpen}
-        />
-      }
+      actions={<PlanButton hasPlan={running !== null} />}
       facts={[
         countryOf(school.place),
         KIND_WORDS[school.kind],
@@ -98,7 +82,7 @@ function SchoolHeader({
       menu={
         <SchoolMenu
           name={school.name}
-          requestId={request?.id ?? null}
+          requestId={findRequest(customer)}
           running={running}
           schoolId={school.id}
           today={today}
@@ -132,12 +116,12 @@ function SchoolTab({ customer, tab }: { customer: SchoolCustomerDetail; tab: str
 
 /** Somebody who asked to talk before they had a school here. */
 function RequestPage({ request }: { request: ShownContract }) {
-  const name = request.contactName ?? "Someone";
+  const name = request.askedFor?.split("\n")[0] ?? request.contactName ?? "Someone";
 
   return (
     <>
       <AdminDetailHeader
-        actions={<AddSchoolButton requestId={request.id} />}
+        actions={<AddSchoolButton request={{ id: request.id, name }} />}
         facts={["Asked to talk", "Not here yet"]}
         menu={
           <SchoolMenu
@@ -175,8 +159,17 @@ async function SchoolDetail({ params, searchParams }: PageProps<"/schools/[id]">
   const tab = readAdminTab({ tabs, value: requestedTab });
 
   return (
-    <>
-      <SchoolHeader customer={customer} startsOpen={give !== undefined} />
+    <PlanSheet
+      draft={toDraft(customer)}
+      hasPlan={findRunning(customer) !== null}
+      name={customer.school.name}
+      places={customer.schools}
+      requestId={findRequest(customer)}
+      running={customer.plans}
+      schoolId={id}
+      startsOpen={give !== undefined}
+    >
+      <SchoolHeader customer={customer} />
       <AdminDetailBody>
         <WaitingAgreements customer={customer} />
         <AdminRecordTabs
@@ -187,7 +180,7 @@ async function SchoolDetail({ params, searchParams }: PageProps<"/schools/[id]">
         />
         <SchoolTab customer={customer} tab={tab} />
       </AdminDetailBody>
-    </>
+    </PlanSheet>
   );
 }
 

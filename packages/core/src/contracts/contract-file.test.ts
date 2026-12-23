@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { keepPrivateBlobsInMemory } from "../_test-utils/blob-uploads";
 import { mockAdminSession } from "../_test-utils/mock-session";
 import { changeContractFacts } from "./change-contract";
-import { readContractFile, storeContractFile } from "./contract-file";
+import { readContractFileForStaff, storeContractFile } from "./contract-file";
 
 const PDF = new File(["%PDF-1.7 signed"], "contrato 014 é.pdf", { type: "application/pdf" });
 
@@ -32,7 +32,7 @@ describe("a contract's signed file", () => {
       changeContractFacts({ contractId, sent: { fileName, fileUrl } }),
     ).resolves.toStrictEqual({ status: "done" });
 
-    const read = await readContractFile(contractId);
+    const read = await readContractFileForStaff(contractId);
 
     expect(read).toMatchObject({ contentType: "application/pdf", fileName: PDF.name });
     expect(new TextDecoder().decode(read?.bytes)).toBe("%PDF-1.7 signed");
@@ -40,6 +40,11 @@ describe("a contract's signed file", () => {
     await expect(
       changeContractFacts({ contractId, sent: { fileUrl: `sources/${organizationId}/a.pdf` } }),
     ).resolves.toStrictEqual({ status: "invalid" });
+
+    const learner = await userFixture();
+    mockAdminSession(learner.id);
+
+    await expect(readContractFileForStaff(contractId)).resolves.toBeNull();
   });
 
   it("refuses a page, and anybody who isn't staff", async () => {

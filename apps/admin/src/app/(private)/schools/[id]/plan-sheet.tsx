@@ -15,12 +15,26 @@ import {
   DrawerTitle,
 } from "@zoonk/ui/components/drawer";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { createContext, useContext, useState } from "react";
 import { SCHOOLS, STUDENTS } from "../school-words";
 import { givePlanAction } from "./_actions/give-plan";
 
+const OpenPlanSheet = createContext<() => void>(() => {});
+
+/** The header draws its buttons once for each width, so they share the one form below. */
+export function PlanButton({ hasPlan }: { hasPlan: boolean }) {
+  const open = useContext(OpenPlanSheet);
+
+  return (
+    <Button onClick={open} size="bar" variant={hasPlan ? "outline" : "default"}>
+      {hasPlan ? "Change the plan" : "Give a plan"}
+    </Button>
+  );
+}
+
 /** `startsOpen` comes from a link to the form: after adding the school, or from the command line. */
-export function GivePlanButton({
+export function PlanSheet({
+  children,
   draft,
   hasPlan,
   name,
@@ -30,6 +44,7 @@ export function GivePlanButton({
   schoolId,
   startsOpen,
 }: {
+  children: React.ReactNode;
   draft: ContractDraft;
   hasPlan: boolean;
   name: string;
@@ -51,10 +66,8 @@ export function GivePlanButton({
   }
 
   return (
-    <>
-      <Button onClick={() => setOpen(true)} size="bar" variant={hasPlan ? "outline" : "default"}>
-        {hasPlan ? "Change the plan" : "Give a plan"}
-      </Button>
+    <OpenPlanSheet value={() => setOpen(true)}>
+      {children}
 
       <Drawer onOpenChange={change} open={open}>
         <DrawerPopup className="sm:max-w-2xl">
@@ -70,6 +83,8 @@ export function GivePlanButton({
           <ContractForm
             action={givePlanAction}
             draft={draft}
+            // What they have changed, so the next form starts from it.
+            key={JSON.stringify([draft, running])}
             onGiven={() => change(false)}
             ownerId={schoolId}
             people={STUDENTS}
@@ -81,6 +96,6 @@ export function GivePlanButton({
           />
         </DrawerPopup>
       </Drawer>
-    </>
+    </OpenPlanSheet>
   );
 }
