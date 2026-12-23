@@ -23,6 +23,7 @@ export type ReviewLine = {
 /** The order a person meets a screen's words in; stored content keeps none. */
 const READING_ORDER = [
   "title",
+  "label",
   "symbol",
   "context",
   "mission",
@@ -33,6 +34,8 @@ const READING_ORDER = [
   "template",
   "text",
   "ideas",
+  "groups",
+  "items",
   "steps",
   "result",
   "options",
