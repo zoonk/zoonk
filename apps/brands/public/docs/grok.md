@@ -10,12 +10,27 @@ Ask Grok about your company's Zoonk page, and approve what it suggests.
 https://api.zoonk.com/mcp
 ```
 
-On Grok Business, an admin adds it in the console first.
+On Grok Business, an admin adds it in the console first, as **Other**.
 
-## Grok in the terminal
+## Grok Build, the desktop app
+
+1. [Add Zoonk to Grok Build](https://cursor.com/install-mcp?name=Zoonk&config=eyJhdXRoIjp7IkNMSUVOVF9JRCI6Inpvb25rLWN1cnNvciJ9LCJ1cmwiOiJodHRwczovL2FwaS56b29uay5jb20vbWNwIn0%3D), and choose **Install**.
+2. Log in to Zoonk when it asks, and pick your company.
+
+## Grok Build, in the terminal
 
 ```sh
-grok mcp add --transport http zoonk https://api.zoonk.com/mcp
+grok plugin install zoonk/plugin --trust
 ```
+
+Then open Grok, type `/mcps`, pick zoonk and press `i` to log in.
+
+## Try it
+
+Ask it something like:
+
+> What did customers struggle with this week?
+
+> Write a course for the most common problem.
 
 Next: [what you can ask](/docs/asking).

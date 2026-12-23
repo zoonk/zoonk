@@ -13,11 +13,15 @@ On a Team or Enterprise plan, an owner of your Claude organization adds it first
 Run this, then type `/mcp` in Claude Code to log in:
 
 ```sh
-claude mcp add --transport http zoonk https://api.zoonk.com/mcp
+claude plugin install zoonk --marketplace zoonk/plugin
 ```
 
 ## Try it
 
-> What did customers struggle with this week? Suggest a lesson for the most common one.
+Ask it something like:
+
+> What did customers struggle with this week?
+
+> Write a course for the most common problem.
 
 Next: [what you can ask](/docs/asking).
