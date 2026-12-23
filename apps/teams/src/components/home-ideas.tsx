@@ -1,6 +1,8 @@
+import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { IdeaField } from "@zoonk/ui/components/idea-field";
 import { Scene } from "@zoonk/ui/components/poster";
 import { em } from "@zoonk/ui/components/poster-field";
+import { ChevronRightIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { Piece } from "./pieces";
 
@@ -92,7 +94,15 @@ export function RequiredIdea() {
         </Scene>
       }
       tone="paper"
-    />
+    >
+      <Link className="st-more st-idea-link" href="/required">
+        {t({
+          description: "Leads to a page that lists the laws on training at work, by place.",
+          message: "See every law",
+        })}
+        <ChevronRightIcon aria-hidden="true" />
+      </Link>
+    </IdeaField>
   );
 }
 

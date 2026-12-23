@@ -3,6 +3,7 @@ import { HomePage, getHomeMetadata } from "@/components/pages/home-page";
 import { PracticePage, getPracticeMetadata } from "@/components/pages/practice-page";
 import { PricingPage, getPricingMetadata } from "@/components/pages/pricing-page";
 import { PrivacyPage, getPrivacyMetadata } from "@/components/pages/privacy-page";
+import { RequiredPage, getRequiredMetadata } from "@/components/pages/required-page";
 import { YourAiPage, getYourAiMetadata } from "@/components/pages/your-ai-page";
 import { type TeamCurrency } from "@zoonk/company-prices/team-amounts";
 import { type Metadata } from "next";
@@ -21,5 +22,6 @@ export const SITE_PAGES: Record<SitePath, SitePageParts> = {
   "/practice": { Page: PracticePage, getMetadata: getPracticeMetadata },
   "/pricing": { Page: PricingPage, getMetadata: getPricingMetadata },
   "/privacy": { Page: PrivacyPage, getMetadata: getPrivacyMetadata },
+  "/required": { Page: RequiredPage, getMetadata: getRequiredMetadata },
   "/your-ai": { Page: YourAiPage, getMetadata: getYourAiMetadata },
 };

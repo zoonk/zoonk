@@ -5,6 +5,7 @@ import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 export const SITE_PATHS = [
   "/",
   "/courses",
+  "/required",
   "/practice",
   "/your-ai",
   "/pricing",
@@ -13,9 +14,13 @@ export const SITE_PATHS = [
 
 export type SitePath = (typeof SITE_PATHS)[number];
 
-/** The pages in the header and the phone's menu. A page for the docs, or for mandatory training, joins it once it exists. */
+/** The laws on training at work, and the folder of each one's own page. */
+export const REQUIRED_PATH = "/required" satisfies SitePath;
+
+/** The pages in the header and the phone's menu. A page for the docs joins it once it exists. */
 export const MENU_PATHS = [
   "/courses",
+  "/required",
   "/practice",
   "/your-ai",
   "/pricing",
