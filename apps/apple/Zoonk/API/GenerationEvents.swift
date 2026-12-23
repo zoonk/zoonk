@@ -65,7 +65,6 @@ enum GenerationStatus: Sendable {
   case completed
   /// Failed or cancelled: its content won't come without starting it again.
   case stopped
-  /// A status this version doesn't know.
   case unrecognized
 }
 
