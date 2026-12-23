@@ -106,7 +106,8 @@ extension OnboardingMissions.MissionKey {
       LocalizedStringResource("Courses", table: "Today", comment: "Onboarding mission: courses")
     case .languages:
       LocalizedStringResource(
-        "Languages", table: "Today", comment: "Onboarding mission: learning a language")
+        "Languages", table: "Today",
+        comment: "[language-subject] Onboarding mission: learning a language")
     case .exams:
       LocalizedStringResource("Exams", table: "Today", comment: "Onboarding mission: exams")
     case .unrecognized:

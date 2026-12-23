@@ -38,7 +38,7 @@ export function useRefusalText(website: string) {
           description:
             "When too many codes were emailed to people at a company today, so only its website can show whose it is.",
           message:
-            "We’ve sent too many codes to {website} today. Show it’s yours one of these ways.",
+            "We’ve sent too many codes to {website} today. Show it’s your website in one of these ways.",
           values: { website },
         });
       case "limited":
@@ -61,7 +61,7 @@ export function useRefusalText(website: string) {
         return t({
           description:
             "When a company's page is already run by someone, so an email isn't enough to take it over.",
-          message: "Someone already runs this page. Use your website to show it’s yours.",
+          message: "Someone already runs this page. Use your website to show the page is yours.",
         });
       case "refused":
         return t({

@@ -75,7 +75,7 @@ function WebMethods({
         {t({
           description:
             "Over the three ways to show that a website is yours: a DNS record, a tag or a file.",
-          message: "How to show it’s yours",
+          message: "How to show it’s your website",
         })}
       </legend>
       {WEB_METHODS.map((option) => (

@@ -328,7 +328,7 @@
       "comment" : "[benefit] A benefit of Plus."
     },
     "Monthly" : {
-
+      "comment" : "[billing-period] Paying every month, beside “Yearly”."
     },
     "more **later today**" : {
 

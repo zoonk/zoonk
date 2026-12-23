@@ -72,11 +72,12 @@
     <!-- [language-label] Labels the language the learner is studying during goal setup. -->
     <string name="onboarding_row_language">Language</string>
     <string name="onboarding_row_you_speak">You speak</string>
+    <!-- [degree] The degree an admission exam is for. -->
     <string name="onboarding_row_course">Course</string>
     <!-- Where the course is taught. %1$s is an institution's name, kept as a label because its article varies. -->
     <string name="onboarding_row_where_note">Where: %1$s</string>
     <string name="onboarding_row_where">Where</string>
-    <!-- The goal card's row for what the learner wants from a goal, like "Prepare for an interview". -->
+    <!-- [purpose] The goal card's row for what the learner wants from a goal, like "Prepare for an interview". -->
     <string name="onboarding_row_for">For</string>
     <!-- For someone changing careers. -->
     <string name="onboarding_row_role_you_want">The role you want</string>
@@ -149,7 +150,7 @@
     <string name="onboarding_attach_choose_file">Choose file</string>
     <!-- Read by screen readers once material is added. %1$s is a file's name, a link or “Your text”. -->
     <string name="onboarding_material_added">Added to your material: %1$s</string>
-    <!-- Screen reader action on a pasted text's chip: opens the whole text. -->
+    <!-- [open-action] Screen reader action on a pasted text's chip: opens the whole text. -->
     <string name="onboarding_open_text">Open</string>
     <!-- On the sheet that shows a pasted text: moves it back into the goal box as words. -->
     <string name="onboarding_put_back_text">Put back in the box</string>
@@ -226,6 +227,7 @@
     <string name="onboarding_language_test_audio_on_its_way">The voice message is on its way…</string>
     <string name="onboarding_language_test_play">Play the message</string>
     <string name="onboarding_language_test_play_again">Play the message again</string>
+    <!-- [language-skill] One of the four language skills. -->
     <string name="onboarding_language_test_reading">Reading</string>
     <string name="onboarding_language_test_listening">Listening</string>
 

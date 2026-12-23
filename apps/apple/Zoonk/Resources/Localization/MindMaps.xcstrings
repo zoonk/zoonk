@@ -326,7 +326,7 @@
       "comment" : "Under a mind map in the learner's list made from their own material: only they can open it."
     },
     "Open" : {
-
+      "comment" : "[open-action] Opens a mind map."
     },
     "Open %@" : {
 

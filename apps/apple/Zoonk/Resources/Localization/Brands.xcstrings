@@ -108,7 +108,7 @@
       "comment" : "Under a company's job, before someone makes a plan to get ready for it. The value is its name."
     },
     "Apply" : {
-      "comment" : "The button that opens a company's own page to apply for a job."
+      "comment" : "[job] The button that opens a company's own page to apply for a job."
     },
     "Company" : {
       "comment" : "Over the name of a company."

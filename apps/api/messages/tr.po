@@ -315,9 +315,9 @@ msgstr "Faturayı aç"
 
 #. Email to a company's owners. {limit} is the monthly limit they chose for the whole bill.
 #: src/lib/brands/bill-notice-email.ts
-msgctxt "iVQVrF"
-msgid "This month is at {total} of your {limit} limit."
-msgstr "Bu ayki tutar {total}, belirlediğin sınır {limit}."
+msgctxt "LFYTFV"
+msgid "Your bill is at {total} of your {limit} limit."
+msgstr "Faturan {total} tutarında, belirlediğin sınır {limit}."
 
 #. Email subject. {company} is the company whose bill it is.
 #: src/lib/brands/bill-notice-email.ts
@@ -327,9 +327,9 @@ msgstr "{company}, aylık sınırına yaklaşıyor"
 
 #. Email to a company's owners. {limit} is the monthly limit they chose for the whole bill.
 #: src/lib/brands/bill-notice-email.ts
-msgctxt "7izYwE"
-msgid "You set a {limit} limit. Until next month, new lessons use each learner’s own Zoonk plan. Lessons already started keep going."
-msgstr "{limit} tutarında bir sınır belirledin. Gelecek aya kadar yeni derslerin ücretini her öğrenci kendi Zoonk paketinden karşılar. Başlamış dersler devam eder."
+msgctxt "FSuAaH"
+msgid "You set a {limit} limit. Until your next billing month, new lessons use each learner’s own Zoonk plan. Lessons already started keep going."
+msgstr "{limit} tutarında bir sınır belirledin. Bir sonraki fatura dönemine kadar yeni dersler her öğrencinin kendi Zoonk paketini kullanır. Başlamış dersler devam eder."
 
 #. Email subject. {company} is the company whose bill it is.
 #: src/lib/brands/bill-notice-email.ts
@@ -339,9 +339,9 @@ msgstr "{company}, aylık sınırına ulaştı"
 
 #. Email to a company's owners. {date} is a day, such as December 29.
 #: src/lib/brands/bill-notice-email.ts
-msgctxt "CfxHry"
-msgid "Update your card by {date}. After that, new lessons will use each learner’s own Zoonk plan."
-msgstr "Kartını {date} tarihine kadar güncelle. Bu tarihten sonra yeni derslerin ücretini her öğrenci kendi Zoonk paketinden karşılar."
+msgctxt "D1dCT5"
+msgid "Update your card by {date}. If you don’t, new lessons use each learner’s own Zoonk plan from then on."
+msgstr "Kartını {date} tarihine kadar güncelle. Güncellemezsen, bundan sonra yeni dersler her öğrencinin kendi Zoonk paketini kullanır."
 
 #. Email subject. {company} is the company whose bill it is.
 #: src/lib/brands/bill-notice-email.ts

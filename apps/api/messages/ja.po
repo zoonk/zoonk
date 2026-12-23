@@ -315,9 +315,9 @@ msgstr "請求情報を開く"
 
 #. Email to a company's owners. {limit} is the monthly limit they chose for the whole bill.
 #: src/lib/brands/bill-notice-email.ts
-msgctxt "iVQVrF"
-msgid "This month is at {total} of your {limit} limit."
-msgstr "今月の請求額は{limit}の上限に対して{total}です。"
+msgctxt "LFYTFV"
+msgid "Your bill is at {total} of your {limit} limit."
+msgstr "請求額は{limit}の上限に対して{total}です。"
 
 #. Email subject. {company} is the company whose bill it is.
 #: src/lib/brands/bill-notice-email.ts
@@ -327,9 +327,9 @@ msgstr "{company}の請求額が月間上限に近づいています"
 
 #. Email to a company's owners. {limit} is the monthly limit they chose for the whole bill.
 #: src/lib/brands/bill-notice-email.ts
-msgctxt "7izYwE"
-msgid "You set a {limit} limit. Until next month, new lessons use each learner’s own Zoonk plan. Lessons already started keep going."
-msgstr "上限を{limit}に設定しました。来月までは、新しいレッスンに各学習者のZoonkプランが適用されます。すでに始まっているレッスンはそのまま続きます。"
+msgctxt "FSuAaH"
+msgid "You set a {limit} limit. Until your next billing month, new lessons use each learner’s own Zoonk plan. Lessons already started keep going."
+msgstr "上限を{limit}に設定しました。次の請求期間までは、新しいレッスンに各学習者のZoonkプランが使われます。すでに始まっているレッスンはそのまま続きます。"
 
 #. Email subject. {company} is the company whose bill it is.
 #: src/lib/brands/bill-notice-email.ts
@@ -339,9 +339,9 @@ msgstr "{company}の請求額が月間上限に達しました"
 
 #. Email to a company's owners. {date} is a day, such as December 29.
 #: src/lib/brands/bill-notice-email.ts
-msgctxt "CfxHry"
-msgid "Update your card by {date}. After that, new lessons will use each learner’s own Zoonk plan."
-msgstr "{date}までにカード情報を更新してください。この日を過ぎると、新しいレッスンには各学習者のZoonkプランが適用されます。"
+msgctxt "D1dCT5"
+msgid "Update your card by {date}. If you don’t, new lessons use each learner’s own Zoonk plan from then on."
+msgstr "{date}までにカード情報を更新してください。更新しない場合、それ以降の新しいレッスンには各学習者のZoonkプランが使われます。"
 
 #. Email subject. {company} is the company whose bill it is.
 #: src/lib/brands/bill-notice-email.ts

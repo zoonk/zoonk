@@ -17,7 +17,10 @@ export function useMissionName(): (mission: OnboardingMissionKey) => string {
       case "courses":
         return t("Courses");
       case "languages":
-        return t("Languages");
+        return t({
+          description: "[language-subject] Languages to learn, as a subject.",
+          message: "Languages",
+        });
       case "exams":
         return t("Exams");
       case "firstSteps":

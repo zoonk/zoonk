@@ -114,9 +114,9 @@ msgid "A picture for this is still being drawn."
 msgstr "이 이미지를 만들고 있어요."
 
 #: src/brands/review-words.ts
-msgctxt "7PzPay"
-msgid "A picture for this couldn’t be drawn, so it can’t be published."
-msgstr "이 이미지를 만들지 못해 게시할 수 없어요."
+msgctxt "EAQW_J"
+msgid "A picture for this couldn’t be drawn, so this change can’t be published."
+msgstr "이미지를 만들지 못해 변경 사항을 게시할 수 없어요."
 
 #: src/brands/review-words.ts
 msgctxt "x_Gquu"
@@ -128,8 +128,9 @@ msgctxt "Do1Pfd"
 msgid "Chapters"
 msgstr "챕터"
 
+#. [language-list] The languages a company's page is in.
 #: src/brands/review-words.ts
-msgctxt "GsBRWL"
+msgctxt "languageList"
 msgid "Languages"
 msgstr "언어"
 
@@ -220,10 +221,11 @@ msgctxt "BH_-Eb"
 msgid "Who can open it"
 msgstr "열 수 있는 사람"
 
+#. In a change to a course: what someone who finishes it is able to do.
 #: src/brands/review-words.ts
-msgctxt "JwVBr3"
-msgid "What people can do after it"
-msgstr "이후에 할 수 있는 일"
+msgctxt "Qqur-e"
+msgid "What people learn to do"
+msgstr "할 수 있게 되는 일"
 
 #: src/brands/review-words.ts
 #: src/plan/chapter-page.tsx
@@ -236,10 +238,11 @@ msgctxt "uMhpKe"
 msgid "Color"
 msgstr "색상"
 
+#. [lesson-course] A company's course of lessons.
 #: src/brands/review-words.ts
-msgctxt "onDfe_"
+msgctxt "lessonCourse"
 msgid "Course"
-msgstr "학과"
+msgstr "코스"
 
 #: src/brands/review-words.ts
 msgctxt "CxkobO"
@@ -416,10 +419,11 @@ msgctxt "Fv1ZSz"
 msgid "Closed"
 msgstr "마감"
 
+#. [job-status] A job that takes applications.
 #: src/brands/review-words.ts
-msgctxt "JfG49w"
+msgctxt "openJob"
 msgid "Open"
-msgstr "열기"
+msgstr "채용 중"
 
 #: src/brands/review-words.ts
 msgctxt "WJxyk9"
@@ -541,10 +545,11 @@ msgctxt "0VzMAX"
 msgid "About {price} of AI usage, on your company’s bill."
 msgstr "기업 청구서에 AI 사용 약 {price}가 포함돼요."
 
+#. Beside a change whose new lessons or pictures go on the company's bill. “This” is that change's work.
 #: src/brands/reviewed-changes.tsx
-msgctxt "NLI2h5"
-msgid "Your monthly limit is full, so they wait until there’s room."
-msgstr "월간 한도를 다 사용해서, 여유가 생길 때까지 기다려야 해요."
+msgctxt "-njw1D"
+msgid "Your monthly limit is full, so this waits until you raise it or your next billing month starts."
+msgstr "월간 한도에 도달해 이 작업은 한도를 높이거나 다음 청구 기간이 시작될 때까지 대기해요."
 
 #: src/brands/shared-companies-section.tsx
 msgctxt "Y5ADRe"
@@ -610,11 +615,11 @@ msgctxt "ujaB7H"
 msgid "Where"
 msgstr "목표 학교"
 
-#. The button that opens a company's own page to apply for a job.
+#. [job] The button that opens a company's own page to apply for a job.
 #: src/company/job-client.tsx
-msgctxt "EWw_tK"
+msgctxt "applyForJob"
 msgid "Apply"
-msgstr "적용"
+msgstr "지원하기"
 
 #. The button on a company's job that makes a short plan to get ready for it.
 #: src/company/job-client.tsx

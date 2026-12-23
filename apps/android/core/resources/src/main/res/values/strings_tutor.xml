@@ -108,6 +108,7 @@
     <string name="tutor_step_closed">This step isn’t available anymore.</string>
     <string name="tutor_step_open_failed">We couldn’t open this step. Try again.</string>
 
+    <!-- [open-action] Opens what the buddy offered. -->
     <string name="tutor_offer_open">Open</string>
     <string name="tutor_offer_choose">Choose</string>
     <!-- [action] Button or mission prompting the learner to practice. -->
@@ -171,6 +172,7 @@
         <item quantity="one">%1$d lesson from %2$s</item>
         <item quantity="other">%1$d lessons from %2$s</item>
     </plurals>
+    <!-- [setting] Turns on what the tutor suggested. -->
     <string name="tutor_plan_change_apply">Apply</string>
     <string name="tutor_plan_change_not_now">Not now</string>
     <string name="tutor_plan_change_undo">Undo</string>

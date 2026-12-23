@@ -123,7 +123,7 @@
 
     },
     "Apply" : {
-
+      "comment" : "[setting] Turns on what the tutor suggested."
     },
     "Ask %@" : {
 
@@ -338,7 +338,7 @@
       "comment" : "Declines a plan change the buddy proposed"
     },
     "Open" : {
-      "comment" : "Opens choosing the plan's focus\nOpens the app place the buddy offered"
+      "comment" : "[open-action] Opens choosing the plan's focus\n[open-action] Opens the app place the buddy offered"
     },
     "Pass it to skip up to %lld lessons you already know." : {
       "comment" : "What passing a chapter's test does",

@@ -114,9 +114,9 @@ msgid "A picture for this is still being drawn."
 msgstr "A picture for this is still being drawn."
 
 #: src/brands/review-words.ts
-msgctxt "7PzPay"
-msgid "A picture for this couldn’t be drawn, so it can’t be published."
-msgstr "A picture for this couldn’t be drawn, so it can’t be published."
+msgctxt "EAQW_J"
+msgid "A picture for this couldn’t be drawn, so this change can’t be published."
+msgstr "A picture for this couldn’t be drawn, so this change can’t be published."
 
 #: src/brands/review-words.ts
 msgctxt "x_Gquu"
@@ -128,8 +128,9 @@ msgctxt "Do1Pfd"
 msgid "Chapters"
 msgstr "Chapters"
 
+#. [language-list] The languages a company's page is in.
 #: src/brands/review-words.ts
-msgctxt "GsBRWL"
+msgctxt "languageList"
 msgid "Languages"
 msgstr "Languages"
 
@@ -220,10 +221,11 @@ msgctxt "BH_-Eb"
 msgid "Who can open it"
 msgstr "Who can open it"
 
+#. In a change to a course: what someone who finishes it is able to do.
 #: src/brands/review-words.ts
-msgctxt "JwVBr3"
-msgid "What people can do after it"
-msgstr "What people can do after it"
+msgctxt "Qqur-e"
+msgid "What people learn to do"
+msgstr "What people learn to do"
 
 #: src/brands/review-words.ts
 #: src/plan/chapter-page.tsx
@@ -236,8 +238,9 @@ msgctxt "uMhpKe"
 msgid "Color"
 msgstr "Color"
 
+#. [lesson-course] A company's course of lessons.
 #: src/brands/review-words.ts
-msgctxt "onDfe_"
+msgctxt "lessonCourse"
 msgid "Course"
 msgstr "Course"
 
@@ -416,8 +419,9 @@ msgctxt "Fv1ZSz"
 msgid "Closed"
 msgstr "Closed"
 
+#. [job-status] A job that takes applications.
 #: src/brands/review-words.ts
-msgctxt "JfG49w"
+msgctxt "openJob"
 msgid "Open"
 msgstr "Open"
 
@@ -541,10 +545,11 @@ msgctxt "0VzMAX"
 msgid "About {price} of AI usage, on your company’s bill."
 msgstr "About {price} of AI usage, on your company’s bill."
 
+#. Beside a change whose new lessons or pictures go on the company's bill. “This” is that change's work.
 #: src/brands/reviewed-changes.tsx
-msgctxt "NLI2h5"
-msgid "Your monthly limit is full, so they wait until there’s room."
-msgstr "Your monthly limit is full, so they wait until there’s room."
+msgctxt "-njw1D"
+msgid "Your monthly limit is full, so this waits until you raise it or your next billing month starts."
+msgstr "Your monthly limit is full, so this waits until you raise it or your next billing month starts."
 
 #: src/brands/shared-companies-section.tsx
 msgctxt "Y5ADRe"
@@ -610,9 +615,9 @@ msgctxt "ujaB7H"
 msgid "Where"
 msgstr "Where"
 
-#. The button that opens a company's own page to apply for a job.
+#. [job] The button that opens a company's own page to apply for a job.
 #: src/company/job-client.tsx
-msgctxt "EWw_tK"
+msgctxt "applyForJob"
 msgid "Apply"
 msgstr "Apply"
 

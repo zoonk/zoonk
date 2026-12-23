@@ -53,7 +53,7 @@ export function useBrandPriceLines(
     },
     month: {
       name: t({
-        description: "On a company's prices: what its page costs each month.",
+        description: "[monthly-price] On a company's prices: what its page costs each month.",
         message: "Monthly",
       }),
       per: t({

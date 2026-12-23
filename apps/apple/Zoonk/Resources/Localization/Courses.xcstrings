@@ -215,7 +215,7 @@
       "comment" : "Heads the way into a plan on a lesson's Library page; the argument is the course"
     },
     "Languages" : {
-      "comment" : "Course category for languages."
+      "comment" : "[language-subject] Course category for languages."
     },
     "Law" : {
       "comment" : "Course category for law."

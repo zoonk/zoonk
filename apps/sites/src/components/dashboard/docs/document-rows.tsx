@@ -22,7 +22,14 @@ function DocumentState({ document }: { document: DocumentSummary }) {
     return (
       <>
         {count}
-        <Spinner aria-label={t("Reading")} className="size-3.5" />
+        <Spinner
+          aria-label={t({
+            description: "[being-read] Our AI is reading the document or jobs page.",
+            id: "beingRead",
+            message: "Reading",
+          })}
+          className="size-3.5"
+        />
       </>
     );
   }

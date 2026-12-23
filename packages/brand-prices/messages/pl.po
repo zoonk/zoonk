@@ -36,7 +36,7 @@ msgctxt "brandPrices.AQXbJY"
 msgid "Once per person"
 msgstr "Raz na osobę"
 
-#. On a company's prices: what its page costs each month.
+#. [monthly-price] On a company's prices: what its page costs each month.
 #: src/price-lines.ts
 msgctxt "brandPrices.wYsv4Z"
 msgid "Monthly"

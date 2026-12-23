@@ -103,7 +103,9 @@ function ChooseFocusOffer({ href }: { href: string }) {
       }
       title={t("Choose where to focus")}
     >
-      <OfferLink href={href}>{t("Open")}</OfferLink>
+      <OfferLink href={href}>
+        {t({ description: "[open-action] Opens what the row or card shows.", message: "Open" })}
+      </OfferLink>
     </OfferCard>
   );
 }

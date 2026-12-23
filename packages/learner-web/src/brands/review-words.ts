@@ -9,12 +9,16 @@ export async function getReviewWords(): Promise<ReviewWords> {
 
   return {
     drawing: t("A picture for this is still being drawn."),
-    drawingFailed: t("A picture for this couldn’t be drawn, so it can’t be published."),
+    drawingFailed: t("A picture for this couldn’t be drawn, so this change can’t be published."),
     ideas: t("Ideas in this lesson"),
     languages: LOCALE_LABELS,
     lists: {
       chapters: t("Chapters"),
-      languages: t("Languages"),
+      languages: t({
+        description: "[language-list] The languages a company's page is in.",
+        id: "languageList",
+        message: "Languages",
+      }),
       lessons: t("Lessons"),
       products: t("Products"),
     },
@@ -35,10 +39,17 @@ export async function getReviewWords(): Promise<ReviewWords> {
       applicantsKnow: t("What applicants already know"),
       applyUrl: t("Apply link"),
       audience: t("Who can open it"),
-      canDo: t("What people can do after it"),
+      canDo: t({
+        description: "In a change to a course: what someone who finishes it is able to do.",
+        message: "What people learn to do",
+      }),
       chapter: t("Chapter"),
       color: t("Color"),
-      course: t("Course"),
+      course: t({
+        description: "[lesson-course] A company's course of lessons.",
+        id: "lessonCourse",
+        message: "Course",
+      }),
       customersKnow: t("What customers already know"),
       description: t("Description"),
       example: t("Example answer"),
@@ -91,7 +102,14 @@ export async function getReviewWords(): Promise<ReviewWords> {
       audience: { public: t("Everyone"), team: t("Only your team") },
       language: LOCALE_LABELS,
       origin: { github: "GitHub", site: t("Website") },
-      status: { closed: t("Closed"), open: t("Open") },
+      status: {
+        closed: t("Closed"),
+        open: t({
+          description: "[job-status] A job that takes applications.",
+          id: "openJob",
+          message: "Open",
+        }),
+      },
       topic: { culture: t("How you work"), product: t("Help with your products") },
     },
     words: t("Words in this lesson"),

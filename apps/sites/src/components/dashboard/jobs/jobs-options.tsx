@@ -27,7 +27,16 @@ function PageValue({ jobsPage }: { jobsPage: NonNullable<CompanyJobs["jobsPage"]
   return (
     <ListRowTrailing className="min-w-0 font-sans">
       <span className="truncate">{toShownAddress(url)}</span>
-      {state === "reading" && <Spinner aria-label={t("Reading")} className="size-3.5 shrink-0" />}
+      {state === "reading" && (
+        <Spinner
+          aria-label={t({
+            description: "[being-read] Our AI is reading the document or jobs page.",
+            id: "beingRead",
+            message: "Reading",
+          })}
+          className="size-3.5 shrink-0"
+        />
+      )}
       {(state === "empty" || state === "unreadable") && (
         <TriangleAlertIcon
           aria-label={t("Couldn’t be read")}

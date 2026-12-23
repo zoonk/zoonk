@@ -86,7 +86,7 @@ export function AIIdea() {
         {t({
           description:
             "Leads to the guide on connecting a company's page to Claude, ChatGPT and others.",
-          message: "How to connect yours",
+          message: "How to connect your AI",
         })}
         <ChevronRightIcon aria-hidden="true" />
       </Link>

@@ -23,7 +23,10 @@ function useProblemWords() {
     }
 
     return {
-      alreadyMember: t("They’re already on the team."),
+      alreadyMember: t({
+        description: "Why someone can't be invited. One person, whose gender we don't know.",
+        message: "They’re already on the team.",
+      }),
       alreadySubscribed: t("You’re already subscribed."),
       gone: t("This changed since you opened the page. Reload it and try again."),
       languageAdded: t("Your page is already in this language."),

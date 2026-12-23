@@ -114,9 +114,9 @@ msgid "A picture for this is still being drawn."
 msgstr "Une image est en cours de création."
 
 #: src/brands/review-words.ts
-msgctxt "7PzPay"
-msgid "A picture for this couldn’t be drawn, so it can’t be published."
-msgstr "L’image n’a pas pu être créée, la modification ne peut donc pas être publiée."
+msgctxt "EAQW_J"
+msgid "A picture for this couldn’t be drawn, so this change can’t be published."
+msgstr "L’image n’a pas pu être générée, cette modification ne peut donc pas être publiée."
 
 #: src/brands/review-words.ts
 msgctxt "x_Gquu"
@@ -128,8 +128,9 @@ msgctxt "Do1Pfd"
 msgid "Chapters"
 msgstr "Chapitres"
 
+#. [language-list] The languages a company's page is in.
 #: src/brands/review-words.ts
-msgctxt "GsBRWL"
+msgctxt "languageList"
 msgid "Languages"
 msgstr "Langues"
 
@@ -220,10 +221,11 @@ msgctxt "BH_-Eb"
 msgid "Who can open it"
 msgstr "Qui peut l’ouvrir"
 
+#. In a change to a course: what someone who finishes it is able to do.
 #: src/brands/review-words.ts
-msgctxt "JwVBr3"
-msgid "What people can do after it"
-msgstr "Ce que les gens peuvent faire après"
+msgctxt "Qqur-e"
+msgid "What people learn to do"
+msgstr "Ce que les gens apprennent à faire"
 
 #: src/brands/review-words.ts
 #: src/plan/chapter-page.tsx
@@ -236,10 +238,11 @@ msgctxt "uMhpKe"
 msgid "Color"
 msgstr "Couleur"
 
+#. [lesson-course] A company's course of lessons.
 #: src/brands/review-words.ts
-msgctxt "onDfe_"
+msgctxt "lessonCourse"
 msgid "Course"
-msgstr "Formation"
+msgstr "Cours"
 
 #: src/brands/review-words.ts
 msgctxt "CxkobO"
@@ -416,10 +419,11 @@ msgctxt "Fv1ZSz"
 msgid "Closed"
 msgstr "Fermée"
 
+#. [job-status] A job that takes applications.
 #: src/brands/review-words.ts
-msgctxt "JfG49w"
+msgctxt "openJob"
 msgid "Open"
-msgstr "Ouvrir"
+msgstr "Ouverte"
 
 #: src/brands/review-words.ts
 msgctxt "WJxyk9"
@@ -541,10 +545,11 @@ msgctxt "0VzMAX"
 msgid "About {price} of AI usage, on your company’s bill."
 msgstr "Environ {price} d’utilisation de l’IA, facturée à ton entreprise."
 
+#. Beside a change whose new lessons or pictures go on the company's bill. “This” is that change's work.
 #: src/brands/reviewed-changes.tsx
-msgctxt "NLI2h5"
-msgid "Your monthly limit is full, so they wait until there’s room."
-msgstr "Ta limite mensuelle est atteinte, il faut donc attendre qu’elle le permette à nouveau."
+msgctxt "-njw1D"
+msgid "Your monthly limit is full, so this waits until you raise it or your next billing month starts."
+msgstr "Tu as atteint ta limite mensuelle, cette modification attendra que tu l’augmentes ou le début de ton prochain mois de facturation."
 
 #: src/brands/shared-companies-section.tsx
 msgctxt "Y5ADRe"
@@ -610,11 +615,11 @@ msgctxt "ujaB7H"
 msgid "Where"
 msgstr "Lieu"
 
-#. The button that opens a company's own page to apply for a job.
+#. [job] The button that opens a company's own page to apply for a job.
 #: src/company/job-client.tsx
-msgctxt "EWw_tK"
+msgctxt "applyForJob"
 msgid "Apply"
-msgstr "Appliquer"
+msgstr "Postuler"
 
 #. The button on a company's job that makes a short plan to get ready for it.
 #: src/company/job-client.tsx

@@ -13,7 +13,10 @@ export function useSkillName() {
       case "listening":
         return t("Listening");
       case "reading":
-        return t("Reading");
+        return t({
+          description: "[language-skill] One of the four language skills.",
+          message: "Reading",
+        });
       case "speaking":
         return t("Speaking");
       case "writing":

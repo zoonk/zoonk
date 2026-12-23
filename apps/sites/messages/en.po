@@ -347,9 +347,10 @@ msgctxt "kmJP0x"
 msgid "Your subscription ends on {date}. Then new lessons use each learner’s own Zoonk plan."
 msgstr "Your subscription ends on {date}. Then new lessons use each learner’s own Zoonk plan."
 
+#. [language-list] The languages a company's page is in.
 #: src/app/[host]/[lang]/dashboard/settings/languages/page.tsx
 #: src/components/dashboard/settings/settings-list.tsx
-msgctxt "GsBRWL"
+msgctxt "languageList"
 msgid "Languages"
 msgstr "Languages"
 
@@ -480,9 +481,9 @@ msgstr "Continue"
 
 #. Over the three ways to show that a website is yours: a DNS record, a tag or a file.
 #: src/components/claim-form.tsx
-msgctxt "0dhCfN"
-msgid "How to show it’s yours"
-msgstr "How to show it’s yours"
+msgctxt "gVNObT"
+msgid "How to show it’s your website"
+msgstr "How to show it’s your website"
 
 #: src/components/claim-form.tsx
 msgctxt "2WLaH7"
@@ -576,9 +577,9 @@ msgstr "With this text"
 
 #. The line of code that goes in a web page's head, the part before its body.
 #: src/components/claim-proof.tsx
-msgctxt "YjylCy"
-msgid "Line for its head"
-msgstr "Line for its head"
+msgctxt "i0wGyQ"
+msgid "Code for the page’s head"
+msgstr "Code for the page’s head"
 
 #. Another company already has this address, or one that looks the same.
 #: src/components/claim-words.ts
@@ -599,9 +600,9 @@ msgstr "This address doesn’t match {website}. Write to hello@zoonk.com to ask 
 
 #. When too many codes were emailed to people at a company today, so only its website can show whose it is.
 #: src/components/claim-words.ts
-msgctxt "GNaJ4y"
-msgid "We’ve sent too many codes to {website} today. Show it’s yours one of these ways."
-msgstr "We’ve sent too many codes to {website} today. Show it’s yours one of these ways."
+msgctxt "cvyX0a"
+msgid "We’ve sent too many codes to {website} today. Show it’s your website in one of these ways."
+msgstr "We’ve sent too many codes to {website} today. Show it’s your website in one of these ways."
 
 #: src/components/claim-words.ts
 msgctxt "zc4far"
@@ -627,9 +628,9 @@ msgstr "Use your own email at the company, or another way."
 
 #. When a company's page is already run by someone, so an email isn't enough to take it over.
 #: src/components/claim-words.ts
-msgctxt "2ZkVQp"
-msgid "Someone already runs this page. Use your website to show it’s yours."
-msgstr "Someone already runs this page. Use your website to show it’s yours."
+msgctxt "aUqwii"
+msgid "Someone already runs this page. Use your website to show the page is yours."
+msgstr "Someone already runs this page. Use your website to show the page is yours."
 
 #. When the code someone typed isn't the one we emailed them.
 #: src/components/claim-words.ts
@@ -765,9 +766,9 @@ msgid "Lessons waiting to be rewritten"
 msgstr "Lessons waiting to be rewritten"
 
 #: src/components/dashboard/billing/limit-reached.tsx
-msgctxt "6KjcAN"
-msgid "New lessons use each learner’s own Zoonk plan until you raise it or a new month starts."
-msgstr "New lessons use each learner’s own Zoonk plan until you raise it or a new month starts."
+msgctxt "19aBhM"
+msgid "New lessons use each learner’s own Zoonk plan until you raise the limit or your next billing month starts."
+msgstr "New lessons use each learner’s own Zoonk plan until you raise the limit or your next billing month starts."
 
 #: src/components/dashboard/billing/limit-setting.tsx
 msgctxt "1wzpjw"
@@ -1278,8 +1279,9 @@ msgctxt "47FYwb"
 msgid "Cancel"
 msgstr "Cancel"
 
+#. [audience] Whom a company's document is for, such as its customers.
 #: src/components/dashboard/docs/document-facts.tsx
-msgctxt "olByc0"
+msgctxt "documentAudience"
 msgid "For"
 msgstr "For"
 
@@ -1288,10 +1290,11 @@ msgctxt "agOXPD"
 msgid "Size"
 msgstr "Size"
 
+#. [being-read] Our AI is reading the document or jobs page.
 #: src/components/dashboard/docs/document-facts.tsx
 #: src/components/dashboard/docs/document-rows.tsx
 #: src/components/dashboard/jobs/jobs-options.tsx
-msgctxt "MOK_yK"
+msgctxt "beingRead"
 msgid "Reading"
 msgstr "Reading"
 
@@ -1951,9 +1954,9 @@ msgid "In their words"
 msgstr "In their words"
 
 #: src/components/dashboard/settings/address-list.tsx
-msgctxt "QU5Of-"
-msgid "We can’t find its records anymore"
-msgstr "We can’t find its records anymore"
+msgctxt "5vRdzM"
+msgid "We can’t find its DNS records anymore"
+msgstr "We can’t find its DNS records anymore"
 
 #: src/components/dashboard/settings/address-list.tsx
 msgctxt "y46LUG"
@@ -1961,9 +1964,9 @@ msgid "Being disconnected"
 msgstr "Being disconnected"
 
 #: src/components/dashboard/settings/address-list.tsx
-msgctxt "gGl4E5"
-msgid "Waiting for your records"
-msgstr "Waiting for your records"
+msgctxt "uogIEz"
+msgid "Waiting for your DNS records"
+msgstr "Waiting for your DNS records"
 
 #: src/components/dashboard/settings/connected-tools.tsx
 msgctxt "ipTA5m"
@@ -2016,10 +2019,11 @@ msgctxt "EFTSMc"
 msgid "Main"
 msgstr "Main"
 
+#. Beside a language in a company's settings: how many people asked for help on its page in that language.
 #: src/components/dashboard/settings/language-switches.tsx
-msgctxt "gtLGul"
-msgid "{people, plural, one {# person asked in it} other {# people asked in it}}"
-msgstr "{people, plural, one {# person asked in it} other {# people asked in it}}"
+msgctxt "TTXmkh"
+msgid "{people, plural, one {# person wrote in this language} other {# people wrote in this language}}"
+msgstr "{people, plural, one {# person wrote in this language} other {# people wrote in this language}}"
 
 #. Connects a company's own web address.
 #: src/components/dashboard/settings/own-domain.tsx
@@ -2296,6 +2300,7 @@ msgctxt "Xo33TH"
 msgid "Only an owner or an admin can do this."
 msgstr "Only an owner or an admin can do this."
 
+#. Why someone can't be invited. One person, whose gender we don't know.
 #: src/components/dashboard/use-protected-action.ts
 msgctxt "1bAcQc"
 msgid "They’re already on the team."
@@ -2669,9 +2674,9 @@ msgid "Try another website"
 msgstr "Try another website"
 
 #: src/components/unclaimed-state.tsx
-msgctxt "-1SkLj"
-msgid "Show it’s yours"
-msgstr "Show it’s yours"
+msgctxt "P5sEE7"
+msgid "Show it’s your website"
+msgstr "Show it’s your website"
 
 #. Title when we couldn't read a company's website to make its page. {website} is like “acme.com”.
 #: src/components/unclaimed-state.tsx
@@ -2681,9 +2686,9 @@ msgstr "We couldn’t read {website}"
 
 #. Under “We couldn’t read acme.com”: once someone shows the website is theirs, a sentence or a file is enough to make the page.
 #: src/components/unclaimed-state.tsx
-msgctxt "CSSlZ0"
-msgid "Once it’s yours, one sentence or a file is enough to make the page."
-msgstr "Once it’s yours, one sentence or a file is enough to make the page."
+msgctxt "G07YTf"
+msgid "Once you’ve shown it’s your website, one sentence or a file is enough to make the page."
+msgstr "Once you’ve shown it’s your website, one sentence or a file is enough to make the page."
 
 #. Title for a website, such as a government's or a person's own, whose page we make only once whoever runs it says so. {website} is like “acme.com”.
 #: src/components/unclaimed-state.tsx

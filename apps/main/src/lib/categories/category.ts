@@ -16,7 +16,14 @@ export async function getCategories(locale?: string): Promise<CategoryInfo[]> {
     { icon: CATEGORY_ICONS.geography, key: "geography", label: t("Geography") },
     { icon: CATEGORY_ICONS.health, key: "health", label: t("Health") },
     { icon: CATEGORY_ICONS.history, key: "history", label: t("History") },
-    { icon: CATEGORY_ICONS.languages, key: "languages", label: t("Languages") },
+    {
+      icon: CATEGORY_ICONS.languages,
+      key: "languages",
+      label: t({
+        description: "[language-subject] Languages to learn, as a subject.",
+        message: "Languages",
+      }),
+    },
     { icon: CATEGORY_ICONS.law, key: "law", label: t("Law") },
     { icon: CATEGORY_ICONS.math, key: "math", label: t("Math") },
     { icon: CATEGORY_ICONS.science, key: "science", label: t("Science") },

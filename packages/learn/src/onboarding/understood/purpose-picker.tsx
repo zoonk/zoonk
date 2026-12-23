@@ -58,7 +58,10 @@ export function usePurposeRow() {
     return {
       editable: { key: "purpose", kind: "purpose" },
       id: "purpose",
-      label: t("For"),
+      label: t({
+        description: "[purpose] What the learner's goal is for, such as a new career.",
+        message: "For",
+      }),
       purpose,
       value: choices.find((choice) => choice.value === purpose)?.label ?? t("Choose"),
     };
