@@ -1,6 +1,5 @@
 import { countAsks } from "@/components/dashboard/asked-count";
 import { WriteCourseBar } from "@/components/dashboard/courses/write-course-button";
-import { DashboardChildPage, PendingTitle } from "@/components/dashboard/dashboard-page";
 import { MergeProblem } from "@/components/dashboard/merge/merge-problem";
 import { MergedProblems } from "@/components/dashboard/merge/merged-problems";
 import { ProblemCourse } from "@/components/dashboard/problem-course";
@@ -16,6 +15,7 @@ import {
 } from "@zoonk/core/brands/problems/get-brand-problem";
 import { listMergeTargets } from "@zoonk/core/brands/problems/list-merge-targets";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
+import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
@@ -47,7 +47,7 @@ async function Problem({ params, searchParams }: Props) {
   const isOwn = problem.mergedInto === null;
 
   return (
-    <DashboardChildPage
+    <PlaceChildPage
       actions={subscribed && isOwn && <MergeProblem problemId={problem.id} targets={targets} />}
       back={{ href: "/dashboard/problems", label: t("Problems") }}
       bar={subscribed && isOwn && <ProblemBar problem={problem} />}
@@ -67,7 +67,7 @@ async function Problem({ params, searchParams }: Props) {
       ) : (
         problem.people > 0 && <SubscribeInvite isOwner={person.role === "owner"} />
       )}
-    </DashboardChildPage>
+    </PlaceChildPage>
   );
 }
 
@@ -75,13 +75,13 @@ async function ProblemSkeleton() {
   const t = await getExtracted();
 
   return (
-    <DashboardChildPage
+    <PlaceChildPage
       back={{ href: "/dashboard/problems", label: t("Problems") }}
       measure="column"
       title={<PendingTitle />}
     >
       <RowsSkeleton lead />
-    </DashboardChildPage>
+    </PlaceChildPage>
   );
 }
 

@@ -1087,6 +1087,7 @@
     "./subscriptions/sync-apple-subscription": "./src/subscriptions/sync-apple-subscription.ts",
     "./subscriptions/sync-google-play-subscription": "./src/subscriptions/sync-google-play-subscription.ts",
     "./subscriptions/web-plus-cancellation": "./src/subscriptions/web-plus-cancellation.ts",
+    "./teams/company/my-companies": "./src/teams/company/my-companies.ts",
     "./teams/jobs": "./src/teams/jobs.ts",
     "./teams/what-company-sees": "./src/teams/what-company-sees.ts",
     "./teams/writing/hold-named-lessons": "./src/teams/writing/hold-named-lessons.ts",

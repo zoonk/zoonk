@@ -1,9 +1,9 @@
-import { DashboardChildPage, PendingTitle } from "@/components/dashboard/dashboard-page";
 import { JobForm } from "@/components/dashboard/jobs/job-form";
 import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
 import { readyOrMissing } from "@/lib/dashboard-answer";
 import { getCompanyJob } from "@zoonk/core/brands/openings/get-company-job";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
+import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
@@ -19,7 +19,7 @@ async function EditJob({ params }: Pick<Props, "params">) {
   ]);
 
   return (
-    <DashboardChildPage
+    <PlaceChildPage
       back={{ href: `/dashboard/jobs/${job.id}`, label: job.title }}
       measure="column"
       title={t("Edit job")}
@@ -29,7 +29,7 @@ async function EditJob({ params }: Pick<Props, "params">) {
       ) : (
         <SubscribeInvite isMain isOwner={person.role === "owner"} reason="jobs" />
       )}
-    </DashboardChildPage>
+    </PlaceChildPage>
   );
 }
 
@@ -37,13 +37,13 @@ async function EditJobSkeleton() {
   const t = await getExtracted();
 
   return (
-    <DashboardChildPage
+    <PlaceChildPage
       back={{ href: "/dashboard/jobs", label: t("Jobs") }}
       measure="column"
       title={<PendingTitle />}
     >
       {null}
-    </DashboardChildPage>
+    </PlaceChildPage>
   );
 }
 
