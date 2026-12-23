@@ -572,6 +572,7 @@
         "packages/core/src/teams/people/_utils/lock-company.ts",
         "packages/core/src/teams/people/away.ts",
         "packages/core/src/teams/people/stays.ts",
+        "packages/core/src/teams/seed/write-company.ts",
         "packages/core/src/teams/work/_utils/lock-people.ts",
         "packages/core/src/teams/work/_utils/write-proof.ts",
         "packages/core/src/teams/work/finish-work.ts",
