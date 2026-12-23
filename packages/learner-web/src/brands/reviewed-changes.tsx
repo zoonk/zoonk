@@ -204,18 +204,15 @@ async function Cost({ cents, limitReached }: { cents: number; limitReached: bool
   );
 }
 
-/** What the lessons a change brings cost: our AI's work on them, and each one someone finishes. */
-function NewLessonPrices({ aiCents }: { aiCents: number }) {
+/** What our AI's work on the lessons a change brings costs, the one price that depends on the change. */
+function NewLessonPrice({ aiCents }: { aiCents: number }) {
   const locale = useAppLocale();
-  const { ai, lesson } = useBrandPriceLines(locale, { ...getBrandAmounts(), newLessonAi: aiCents });
+  const { ai } = useBrandPriceLines(locale, { ...getBrandAmounts(), newLessonAi: aiCents });
 
   return (
     <PriceRows
       large
-      rows={[
-        { amount: aiCents === 0 ? formatPrice(0, "usd", locale) : ai.price, name: ai.name },
-        { amount: lesson.price, name: lesson.name, note: lesson.note },
-      ]}
+      rows={[{ amount: aiCents === 0 ? formatPrice(0, "usd", locale) : ai.price, name: ai.name }]}
     />
   );
 }
@@ -232,7 +229,7 @@ export async function ReviewedChanges(review: BrandChangeReview) {
       {costCents > 0 && waitingIds.length > 0 && (
         <Cost cents={costCents} limitReached={limitReached} />
       )}
-      {newLessonsCents !== null && <NewLessonPrices aiCents={newLessonsCents} />}
+      {newLessonsCents !== null && <NewLessonPrice aiCents={newLessonsCents} />}
       {newLessonsCents === null && mediaCents > 0 && (
         <Cost cents={mediaCents} limitReached={limitReached} />
       )}
