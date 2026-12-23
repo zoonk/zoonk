@@ -58,7 +58,8 @@ export function useCallEnding({
         if (command.type === "hangUp") {
           onHangUp(command.reason);
         } else {
-          call.session.say(call.length.script.cues[command.cue]);
+          const { cues } = call.length.script;
+          call.session.say(command.type === "say" ? command.text : cues[command.cue]);
           onCue();
         }
       }

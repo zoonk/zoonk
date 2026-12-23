@@ -838,6 +838,7 @@
     "./live-calls/conversation-turn-contract": "./src/live-calls/conversation-turn-contract.ts",
     "./live-calls/conversation-turn-limits": "./src/live-calls/conversation-turn-limits.ts",
     "./live-calls/end-live-call": "./src/live-calls/end-live-call.ts",
+    "./live-calls/live-call-check-contract": "./src/live-calls/live-call-check-contract.ts",
     "./live-calls/live-call-limits": "./src/live-calls/live-call-limits.ts",
     "./live-calls/live-call-setup-contract": "./src/live-calls/live-call-setup-contract.ts",
     "./lookahead/claim-questions": "./src/lookahead/claim-questions.ts",

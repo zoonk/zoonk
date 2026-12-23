@@ -1,3 +1,8 @@
+import { type LiveCallCheck } from "@zoonk/core/live-calls/live-call-check-contract";
+
+/** `allMet`: nothing is left to do on the call. */
+export type ExchangeCheck = LiveCallCheck & { allMet?: boolean };
+
 /** What the call's ending hears: the same events on web, Apple and Android. */
 export type CallEndingEvent =
   /** The character's turn: thinking, then speaking, until it finished what it had to say. */
@@ -10,6 +15,6 @@ export type CallEndingEvent =
   | { at: number; speaking: boolean; type: "speech" }
   | { at: number; type: "typing" }
   | { at: number; type: "sent" }
-  /** A transcript check's answer for the transcript as it was at `snapshotAt`. */
-  | { allMet?: boolean; at: number; goodbye: boolean; snapshotAt: number; type: "checked" }
+  /** The server's check of an exchange, for the transcript as it was at `snapshotAt`. */
+  | (ExchangeCheck & { at: number; snapshotAt: number; type: "checked" })
   | { at: number; type: "tick" };

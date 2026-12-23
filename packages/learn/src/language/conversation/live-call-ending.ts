@@ -4,18 +4,23 @@ import { type LiveCallScript } from "./live-call-script";
 /**
  * How a live call ends, as one pure function of the clock and what happened. Google lets only the
  * app end a call, and every text it's sent is answered aloud, so the app decides when the character
- * says goodbye and when it hangs up. The same rules and test timelines run on Apple and Android.
+ * says goodbye and when it hangs up. The same rules and test timelines run on Apple and Android, but
+ * for `left`, which none of their calls has.
  */
 
 export type LiveCallTiming = LiveCallScript["timing"];
 
-/** `goodbye`: the learner and the character already said goodbye, so no cue goes out. */
-type CallEndingReason = "done" | "goodbye" | "quiet" | "time";
+/**
+ * `goodbye`: the learner and the character already said goodbye, so no cue goes out. `left`: the
+ * server says the character is done with the call.
+ */
+type CallEndingReason = "done" | "goodbye" | "left" | "quiet" | "time";
 
 export type CallHangUpReason = CallEndingReason | "hardStop";
 
 export type CallEndingCommand =
   | { cue: "checkIn" | "goodbye" | "opening"; type: "cue" }
+  | { text: string; type: "say" }
   | { reason: CallHangUpReason; type: "hangUp" };
 
 /** `answered`: the learner spoke after it went out, so the character's next words may be for them. */
@@ -32,6 +37,8 @@ export type CallEndingState = {
   hardStopAt: number;
   /** The character's turn is on: thinking or speaking. */
   inTurn: boolean;
+  /** What a character that leaves is told to say, instead of the goodbye's own cue. */
+  lastWords: string | null;
   learnerAt: number | null;
   learnerSpeaking: boolean;
   quietFrom: number;
@@ -75,7 +82,7 @@ function isLearnerSpeaking(state: CallEndingState, at: number) {
 function hadLastWord(state: CallEndingState, at: number) {
   const { armedAt, learnerAt, timing, turnEndedAt } = state;
 
-  if (state.reason === "quiet" || isOnlyNoise(state, at)) {
+  if (state.reason === "quiet" || state.reason === "left" || isOnlyNoise(state, at)) {
     return true;
   }
 
@@ -140,7 +147,11 @@ function stepGoodbye(state: CallEndingState, at: number): Step {
   }
 
   return {
-    commands: [{ cue: "goodbye", type: "cue" }],
+    commands: [
+      state.lastWords === null
+        ? { cue: "goodbye", type: "cue" }
+        : { text: state.lastWords, type: "say" },
+    ],
     state: {
       ...state,
       goodbye: { answered: false, sentAt: at, tries: (state.goodbye?.tries ?? 0) + 1 },
@@ -158,6 +169,25 @@ function isGoodbyeOver(state: CallEndingState, at: number) {
   return quiet && !state.inTurn;
 }
 
+/**
+ * Whoever leaves doesn't wait for an answer, only for their own last words to be heard, and leaves
+ * without them once the last try at them said nothing.
+ */
+function hasLeft(state: CallEndingState, at: number) {
+  const { goodbye, saidGoodbye, timing, turnEndedAt } = state;
+  const heard = saidGoodbye && at - turnEndedAt >= timing.characterQuietMs;
+
+  const unsaid = goodbye?.tries === GOODBYE_TRIES && at - goodbye.sentAt >= timing.goodbyeRetryMs;
+
+  return !state.inTurn && (heard || unsaid);
+}
+
+function isOver(state: CallEndingState, at: number) {
+  return state.reason === "left"
+    ? hasLeft(state, at)
+    : state.saidGoodbye && isGoodbyeOver(state, at);
+}
+
 function hangUp(state: CallEndingState, reason: CallHangUpReason): Step {
   return { commands: [{ reason, type: "hangUp" }], state: { ...state, ended: true } };
 }
@@ -172,7 +202,7 @@ function evaluate(state: CallEndingState, at: number): Step {
   const commands = [...silence.commands, ...goodbye.commands];
   const next = goodbye.state;
 
-  if (next.saidGoodbye && next.reason && isGoodbyeOver(next, at)) {
+  if (next.reason && isOver(next, at)) {
     const ended = hangUp(next, next.reason);
     return { commands: [...commands, ...ended.commands], state: ended.state };
   }
@@ -211,7 +241,20 @@ function endTurn(state: CallEndingState, at: number): CallEndingState {
   };
 }
 
+/** Leaving takes over any ending whose goodbye hasn't gone out: nothing said since can stop it. */
+function leave(state: CallEndingState, lastWords: string | null, at: number): CallEndingState {
+  if (state.goodbye || state.saidGoodbye) {
+    return state;
+  }
+
+  return { ...state, armedAt: at, lastWords, reason: "left", saidGoodbye: lastWords === null };
+}
+
 function check(state: CallEndingState, event: Extract<CallEndingEvent, { type: "checked" }>): Step {
+  if (event.left) {
+    return { commands: [], state: leave(state, event.left.lastWords, event.at) };
+  }
+
   const learnerMovedOn = state.learnerAt !== null && state.learnerAt > event.snapshotAt;
   const saidGoodbye = event.goodbye && !learnerMovedOn;
 
@@ -296,6 +339,7 @@ export function startCallEnding({
       hardStopAt,
       // The opening went out, so the first turn is the character's.
       inTurn: true,
+      lastWords: null,
       learnerAt: null,
       learnerSpeaking: false,
       quietFrom: at,

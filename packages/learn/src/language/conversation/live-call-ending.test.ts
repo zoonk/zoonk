@@ -98,8 +98,15 @@ function play({
     goodbyes: sent("goodbye"),
     hangUp: log.find((entry) => entry.type === "hangUp"),
     openings: sent("opening"),
+    said: log.flatMap((entry) =>
+      entry.type === "say" ? [{ at: entry.at, text: entry.text }] : [],
+    ),
     state,
   };
+}
+
+function leaves(at: number, lastWords: string | null): CallEndingEvent {
+  return { at, goodbye: false, left: { lastWords }, snapshotAt: 8000, type: "checked" };
 }
 
 /** The same timelines and numbers as Apple's and Android's LiveCall tests. */
@@ -326,6 +333,61 @@ describe("what the objective check ends", () => {
 
     expect(goodbyes).toHaveLength(0);
     expect(hangUp).toStrictEqual({ at: 13_000, reason: "time", type: "hangUp" });
+  });
+});
+
+describe("a character the server says is done with the call", () => {
+  const exchange = [...GREETING, ...learnerSays(4000, 5000), ...characterSays(6000, 8000)];
+  const LAST_WORDS = "Say that you're done, and hang up.";
+
+  it("is gone at once when its last words were the end, though the person spoke since", () => {
+    const { goodbyes, hangUp, said } = play({
+      events: [...exchange, ...noise(9000, 12_000), leaves(9600, null)],
+      talkSeconds: 120,
+      until: 20_000,
+    });
+
+    expect({ goodbyes, said }).toStrictEqual({ goodbyes: [], said: [] });
+    expect(hangUp).toStrictEqual({ at: 9600, reason: "left", type: "hangUp" });
+  });
+
+  it("says the server's last words without waiting for an answer, then hangs up over one", () => {
+    const { goodbyes, hangUp, said } = play({
+      events: [
+        ...exchange,
+        leaves(9000, LAST_WORDS),
+        ...characterSays(10_500, 13_000),
+        ...noise(13_200, 16_000),
+      ],
+      talkSeconds: 120,
+      until: 20_000,
+    });
+
+    expect(goodbyes).toHaveLength(0);
+    expect(said).toStrictEqual([{ at: 9000, text: LAST_WORDS }]);
+    expect(hangUp).toMatchObject({ at: 14_500, reason: "left" });
+  });
+
+  it("leaves without its last words once it was asked for them twice", () => {
+    const { hangUp, said } = play({
+      events: [...exchange, leaves(9000, LAST_WORDS)],
+      talkSeconds: 120,
+      until: 40_000,
+    });
+
+    expect(said.map(({ at }) => at)).toStrictEqual([9000, 17_000]);
+    expect(hangUp).toMatchObject({ at: 25_000, reason: "left" });
+  });
+
+  it("leaves in its own words when the talk time ran out first", () => {
+    const { goodbyes, said } = play({
+      events: [...exchange, leaves(12_000, LAST_WORDS)],
+      talkSeconds: 10,
+      until: 13_000,
+    });
+
+    expect(goodbyes).toHaveLength(0);
+    expect(said).toHaveLength(1);
   });
 });
 

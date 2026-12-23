@@ -24,6 +24,7 @@ const REASONS = {
   goodbye: "goodbye",
   hardStop: "hard_stop",
   learnerEnded: "learner_ended",
+  left: "character_left",
   quiet: "quiet",
   time: "time",
 } as const satisfies Record<CallEndReason, string>;
