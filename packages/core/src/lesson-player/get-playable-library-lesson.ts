@@ -179,8 +179,11 @@ async function findLessonSave(lessonId: string, version: number | null): Promise
   return lesson ? `${lesson.updatedAt.getTime()}:${steps._max.updatedAt?.getTime() ?? 0}` : null;
 }
 
-/** Each app has separate caches, so fresh save keys must detect publication changes made elsewhere. */
-async function getLoadedPlayableLesson(
+/**
+ * Whoever asks, so a caller checks `access` itself. Each app has separate caches, so fresh save keys
+ * must detect publication changes made elsewhere.
+ */
+export async function getLoadedPlayableLesson(
   lessonId: string,
   version: number | null = null,
 ): Promise<LoadedPlayableLesson | null> {
