@@ -5,7 +5,8 @@ import {
 } from "libphonenumber-js/max";
 import { type ListContact } from "./list-contract";
 
-const EMAIL = /[^\s<>,;:()"'@]{1,64}@[^\s<>,;:()"'@.]{1,63}(?:\.[^\s<>,;:()"'@.]{1,63})+/gu;
+const EMAIL =
+  /(?<![^\s<>,;:()"'])[^\s<>,;:()"'@]{1,64}@[^\s<>,;:()"'@.]{1,63}(?:\.[^\s<>,;:()"'@.]{1,63})+(?![^\s<>,;:()"'.])/gu;
 const APART = /\s*(?:[/;,|\n]|\bou\b|\bor\b|\bo\b|\be\b|\by\b|\band\b|\bund\b|\bet\b)\s*/iu;
 const FEWEST_DIGITS = 6;
 

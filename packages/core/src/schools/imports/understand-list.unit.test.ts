@@ -353,6 +353,26 @@ describe("a file made to do harm", () => {
     await expect(readList({ bytes, type: "" })).resolves.toStrictEqual({ status: "big" });
   });
 
+  it("counts every sheet's merged cells together", async () => {
+    const bytes = writeWorkbook(
+      Array.from({ length: 40 }, (_, index) => ({
+        merged: ["A1:A900"],
+        name: `Turma ${index}`,
+        rows: [["Nome"], ["Ana"]],
+      })),
+    );
+
+    await expect(readList({ bytes, type: "" })).resolves.toStrictEqual({ status: "big" });
+  });
+
+  it("never makes an address out of part of a longer one", () => {
+    const long = `${"x".repeat(292)} ana@example.com.br`;
+    const read = readListText(`Nome,Email\nAna,${long}\nBia,${"y".repeat(70)}@example.com`);
+    const list = understand({ code: "BR", read });
+
+    expect(list.students.flatMap(({ contacts }) => contacts)).toStrictEqual([]);
+  });
+
   it.each([
     ["a heading without end", `${"名前x".repeat(50_000)},Turma\nAna,6A`],
     ["a class without end", `Nome,Turma\nAna,${"6 ".repeat(100_000)}!`],
