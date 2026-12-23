@@ -58,14 +58,27 @@ const matchingPaint: SeedLesson = {
     },
     {
       content: {
-        pairs: [
-          { left: en("2 blue"), right: en("3 yellow") },
-          { left: en("4 blue"), right: en("6 yellow") },
-          { left: en("10 blue"), right: en("15 yellow") },
-        ],
-        question: en("Match each blue to the yellow that keeps the same green."),
+        check: {
+          answer: 9,
+          explanation: en("6 is three times 2, so yellow takes three jumps of 3: 9 cups."),
+          kind: "numeric",
+          question: en("How much yellow is that?"),
+          tolerance: { kind: "absolute", value: 0.01 },
+          unit: en("cups"),
+        },
+        fields: {
+          label: en("Cups of yellow"),
+          max: 12,
+          min: 0,
+          moves: [{ by: 3 }, { by: 3 }, { by: 3 }],
+          start: 0,
+          step: 1,
+          unit: en("cups"),
+        },
+        prompt: en("Every 2 cups of blue need 3 of yellow. You pour 6 cups of blue."),
+        template: "numberLine",
       },
-      kind: "matchColumns",
+      kind: "activity",
     },
     {
       content: {
