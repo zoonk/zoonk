@@ -1,4 +1,4 @@
 import { oncePerRun } from "@zoonk/testing/once-per-run";
-import setupTestDatabase from "../../packages/db/src/test-database";
+import { setupAppTestDatabase } from "../../packages/db/src/test-database";
 
-export default oncePerRun("api-database", setupTestDatabase);
+export default oncePerRun("api-database", () => setupAppTestDatabase());

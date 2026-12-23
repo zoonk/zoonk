@@ -1,11 +1,25 @@
 /// A private course is built from one learner's own material or for a private subject: `userId` is
 /// its owner, and it is never indexed or reused.
+/// Who a lesson is written for, when it isn't today's readers. Compared as strictly as the audience.
+enum ContentStage {
+  /// About 8 to 10.
+  children
+  /// About 11 to 14.
+  youngTeens
+}
+
 enum ContentAudience {
   practitioner
 }
 
 model Course {
   audience              ContentAudience?
+  stage                 ContentStage?
+  /// The official curriculum it follows, a plain id, with the place's own keys. It's how a class finds
+  /// its grade's course.
+  curriculumId          String?              @map("curriculum_id") @db.Uuid
+  gradeKey              String?              @map("grade_key")
+  subjectKey            String?              @map("subject_key")
   country               String?              @db.VarChar(2)
   id                    String               @id @default(dbgenerated("uuidv7()")) @db.Uuid
   familyId              String?              @map("family_id") @db.Uuid
@@ -83,6 +97,7 @@ model Course {
   @@index([familyId, language])
   @@index([productId, language])
   @@index([productReleaseId])
+  @@index([curriculumId, gradeKey, subjectKey, language], map: "courses_curriculum_idx", where: raw("curriculum_id IS NOT NULL"))
   @@map("courses")
 }
 
