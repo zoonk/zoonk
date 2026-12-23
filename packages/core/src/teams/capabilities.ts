@@ -1,3 +1,13 @@
+import { savePracticeAnswer } from "../practice/answer-line";
+import { claimPracticeLine } from "../practice/claim-line";
+import { dropPracticeLine } from "../practice/drop-line";
+import { endPractice } from "../practice/end-practice";
+import { goBackInPractice } from "../practice/go-back";
+import { claimPracticeReview, savePracticeReview } from "../practice/review-run";
+import { seePractice } from "../practice/see-practice";
+import { readPracticeForModel } from "../practice/see-run";
+import { settlePracticeLine } from "../practice/settle-line";
+import { startPractice } from "../practice/start-practice";
 import { type OwnCapability, type TeamsCapability } from "./access/define-teams-capability";
 import { changeRole } from "./people/change-role";
 import { listGroups, makeGroup, renameGroup } from "./people/groups";
@@ -18,4 +28,18 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
 ];
 
 /** Everything somebody can see or do of their own at a company. */
-export const OWN_CAPABILITIES: readonly OwnCapability[] = [seeMyPlace, seeMyWork];
+export const OWN_CAPABILITIES: readonly OwnCapability[] = [
+  claimPracticeLine,
+  claimPracticeReview,
+  dropPracticeLine,
+  endPractice,
+  goBackInPractice,
+  readPracticeForModel,
+  savePracticeAnswer,
+  savePracticeReview,
+  seeMyPlace,
+  seeMyWork,
+  seePractice,
+  settlePracticeLine,
+  startPractice,
+];

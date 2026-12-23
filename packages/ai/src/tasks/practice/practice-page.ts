@@ -33,7 +33,10 @@ export const practicePageSchema = z.object({
 });
 
 export type PracticePage = z.infer<typeof practicePageSchema>;
-export type PracticeSecret = z.infer<typeof practiceSecretSchema>;
 
 /** The page as one practice plays it, with a single secret. */
-export type PracticeScene = Omit<PracticePage, "secrets"> & PracticeSecret;
+export const practiceSceneSchema = practicePageSchema
+  .omit({ secrets: true })
+  .extend(practiceSecretSchema.shape);
+
+export type PracticeScene = z.infer<typeof practiceSceneSchema>;

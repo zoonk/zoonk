@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type Persona, type TeamsWorld } from "./teams-world";
+import { type Persona, SAID_ID, type TeamsWorld } from "./teams-world";
 
 export type CapabilityCase = {
   /** Everybody who may, by hand and never worked out from the roles. */
@@ -41,10 +41,40 @@ export type OwnCase = {
   isAboutTheirs: boolean;
 };
 
+/** Any of these about a run: a colleague's isn't there. */
+function aboutRun(more: () => Record<string, unknown> = () => ({})): OwnCase {
+  return {
+    input: ({ practice }, persona) => ({ runId: practice.runOf(persona), ...more() }),
+    isAboutTheirs: true,
+  };
+}
+
 export const OWN_CASES: Partial<Record<string, OwnCase>> = {
+  claimPracticeLine: aboutRun(() => ({ requestId: randomUUID(), text: "When do you need it?" })),
+  claimPracticeReview: aboutRun(),
+  dropPracticeLine: aboutRun(() => ({ position: 1 })),
+  endPractice: aboutRun(),
+  goBackInPractice: aboutRun(() => ({ position: 1 })),
+  readPracticeForModel: aboutRun(),
+  savePracticeAnswer: aboutRun(() => ({ requestId: SAID_ID, words: "Saturday." })),
+  savePracticeReview: aboutRun(() => ({
+    positions: [],
+    review: { moment: 1, note: null, title: "Diane left", tryThis: "Ask what would work." },
+  })),
   seeMyPlace: { input: () => ({}), isAboutTheirs: false },
   seeMyWork: {
     input: ({ refunds }, persona) => ({ workId: refunds.workOf(persona) }),
     isAboutTheirs: true,
+  },
+  seePractice: aboutRun(),
+  settlePracticeLine: aboutRun(() => ({ danger: null, heard: null, requestId: SAID_ID })),
+  startPractice: {
+    input: ({ practice }) => ({
+      channel: "colleague",
+      isHard: false,
+      situationId: practice.situationId,
+      workId: null,
+    }),
+    isAboutTheirs: false,
   },
 };
