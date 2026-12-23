@@ -5,6 +5,7 @@ import { type BrandActor } from "../_utils/brand-actor";
 import { type BrandActionInput } from "../approvals/brand-actions";
 import { type BrandActionProblem } from "../approvals/define-brand-action";
 import { storeBrandAction } from "../approvals/request-brand-action";
+import { MONTHLY_LIMIT_CENTS } from "../billing/limit-contract";
 import { defineCapability } from "./define-capability";
 
 const preparedSchema = z.object({
@@ -41,6 +42,8 @@ async function prepare(actor: BrandActor, action: BrandActionInput) {
       };
 }
 
+const { max: MAX_LIMIT, min: MIN_LIMIT } = MONTHLY_LIMIT_CENTS;
+
 export const prepareMonthlyLimit = defineCapability({
   command: "limit",
   description:
@@ -50,7 +53,13 @@ export const prepareMonthlyLimit = defineCapability({
     limitCents: z
       .int()
       .nonnegative()
-      .meta({ description: "In US cents: 7500 is $75 a month. 0 takes the limit away" }),
+      .max(MAX_LIMIT)
+      .refine((cents) => cents === 0 || cents >= MIN_LIMIT, {
+        error: `The limit counts the whole bill, and the page alone is ${MIN_LIMIT} of it, so ${MIN_LIMIT} is the lowest and leaves nothing for lessons. If they meant this amount for lessons, add ${MIN_LIMIT} to it. 0 takes the limit away.`,
+      })
+      .meta({
+        description: `In US cents: 7500 is $75 a month. The page alone is ${MIN_LIMIT} of it, so that's the lowest and leaves nothing for lessons. 0 takes the limit away`,
+      }),
   }),
   method: "POST",
   name: "prepare_monthly_limit",

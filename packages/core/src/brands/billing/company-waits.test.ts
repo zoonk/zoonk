@@ -157,7 +157,7 @@ describe("a company's own work at a full limit", () => {
     expect(started).toStrictEqual({ holdId: expect.any(String), status: "ready" });
     await expect(holdApprovedRewrite(rewrite)).resolves.toStrictEqual(started);
 
-    await changeLimit(company, FULL);
+    await changeLimit(company, FULL * 100);
 
     await expect(getCompanyBill({ organizationId })).resolves.toMatchObject({
       month: { limitReached: true, waiting: { changes: 0, lessons: 0 } },
@@ -261,6 +261,19 @@ describe("a company's own work at a full limit", () => {
 
     await expect(getCompanyBill({ organizationId })).resolves.toMatchObject({
       month: { limitCents, limitReached: false },
+    });
+  });
+
+  it("refuses a limit the page alone passes, which would stop every new lesson", async () => {
+    const company = await payingCompany();
+    const { organizationId, owner } = company;
+    await signInAs(owner);
+
+    expect(changeLimit(company, FULL * 100 - 1)).toBeUndefined();
+    await expect(changeLimit(company, FULL * 100)).resolves.toStrictEqual({ status: "done" });
+
+    await expect(getCompanyBill({ organizationId })).resolves.toMatchObject({
+      month: { limitCents: FULL * 100 },
     });
   });
 
