@@ -11,6 +11,7 @@ import {
 } from "@zoonk/core/library/quality/lesson-code-checks";
 import { type AlphabetCheckInput } from "./alphabet-lessons";
 import { REAL_REVIEW_CASES, type RealReviewInput } from "./real-cases";
+import { SCHOOL_REVIEW_CASES } from "./school-cases";
 import { scoreLessonQualityCheck } from "./scorer";
 import {
   type LessonQualityCheckExpected,
@@ -106,5 +107,5 @@ export const lessonQualityCheckTask: Task<
     waits: "With the lesson's wait; rechecks run in the background",
   },
   score: scoreLessonQualityCheck,
-  testCases: [...TEST_CASES, ...REAL_REVIEW_CASES],
+  testCases: [...TEST_CASES, ...REAL_REVIEW_CASES, ...SCHOOL_REVIEW_CASES],
 };

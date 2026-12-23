@@ -8,6 +8,7 @@ import { SOURCED_LESSONS } from "../lesson-writer/sourced-lesson-specs";
 import { BROAD_SAMPLE_CASES } from "./broad-sample-cases";
 import { FIRST_READ_CASES } from "./first-read-cases";
 import { PRACTICE_TEST_CASES } from "./practice-test-cases";
+import { SCHOOL_SPEC_CASES } from "./school-cases";
 import { SECOND_TAKE_TEST_CASES } from "./second-take-test-cases";
 import { type LessonSpecExpected, VISUAL_TEST_CASES } from "./visual-test-cases";
 
@@ -1038,6 +1039,7 @@ export const TEST_CASES: TestCase<LessonSpecExpected, OptionalCountry<LessonSpec
   ...VISUAL_TEST_CASES,
   ...BROAD_SAMPLE_CASES,
   ...FIRST_READ_CASES,
+  ...SCHOOL_SPEC_CASES,
   ...PRACTICE_TEST_CASES,
   ...SECOND_TAKE_TEST_CASES,
   {

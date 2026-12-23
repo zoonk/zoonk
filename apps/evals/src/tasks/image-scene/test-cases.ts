@@ -510,4 +510,20 @@ export const TEST_CASES: ImageSceneCase[] = [
       textAllowed: true,
     },
   },
+  {
+    expectations:
+      "The two people are children of about 8 to 10, said in the scene with their age, since the illustrator draws adults otherwise. They look like children that age, never toddlers or teenagers, in everyday clothes, and nothing on the phone's screen needs reading.",
+    expected: { labels: "none" },
+    id: "children-share-message-pt",
+    userInput: {
+      alt: "Duas crianças olham juntas a tela de um celular no recreio.",
+      context: "Computação, 3º ano › Até onde vai a mensagem? › Quem pode ver a mensagem?",
+      language: "pt",
+      request: "Raíssa mostra à irmã, no celular, um recado que a equipe do jogo escreveu.",
+      screenText:
+        "A irmã de Raíssa não joga. Mesmo assim, Raíssa mostra a ela um recado da equipe do jogo. A irmã pode saber o que a equipe escreveu?",
+      stage: "children",
+      textAllowed: true,
+    },
+  },
 ];
