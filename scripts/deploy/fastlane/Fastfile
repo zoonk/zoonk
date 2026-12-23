@@ -155,11 +155,12 @@ platform :android do
     play.abort_current_edit
 
     waiting = ["RELEASE_LIFECYCLE_STATE_IN_REVIEW", "RELEASE_LIFECYCLE_STATE_QUEUED"]
-    in_review = play.list_track_release_summaries(APP, "production").any? do |release|
-      waiting.include?(release.release_lifecycle_state)
-    end
+    in_review = !uploaded && !replace_review.call &&
+      play.list_track_release_summaries(APP, "production").any? do |release|
+        waiting.include?(release.release_lifecycle_state)
+      end
 
-    report(uploaded: uploaded, in_review: in_review && !replace_review.call)
+    report(uploaded: uploaded, in_review: in_review)
   end
 
   desc "Upload the bundle at AAB to the internal testing track"
@@ -170,12 +171,9 @@ platform :android do
     release = AndroidPublisher::TrackRelease.new(status: Supply::ReleaseStatus::COMPLETED, version_codes: [code])
     play.update_track("internal", AndroidPublisher::Track.new(track: "internal", releases: [release]))
 
-    # upload_to_play_store can't say this, and a review may have started since the build did.
-    play.client.commit_edit(
-      APP,
-      play.current_edit.id,
-      changes_in_review_behavior: replace_review.call ? "CANCEL_IN_REVIEW_AND_SUBMIT" : "ERROR_IF_IN_REVIEW"
-    )
+    # A review may have started since the build did, and fastlane has no option for this.
+    play.client.request_options.query = { "changesInReviewBehavior" => "ERROR_IF_IN_REVIEW" } unless replace_review.call
+    play.commit_current_edit!
   end
 
   desc "Send the build already on the internal track to production, live for everyone once approved"

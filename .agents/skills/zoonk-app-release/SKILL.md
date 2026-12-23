@@ -13,7 +13,7 @@ A release's numbers come from its tag: `v2.14.0` is version 2.14.0, build 201400
 
 ## 1. Pick the release
 
-Take the newest stable release whose build passed for both apps (`gh run list --workflow apps-build.yml`). A failed job is investigated from its log; `gh workflow run apps-build.yml --ref <tag>` builds a release again, and passes at once for a store that already has the build. While Google is reviewing a version, the run passes with a warning and no Android build, because any upload, even for testers, would cancel that review. Run it again once the review ends.
+Take the newest stable release whose build passed for both apps (`gh run list --workflow apps-build.yml`). A failed job is investigated from its log; `gh workflow run apps-build.yml --ref <tag>` builds a release again, and passes at once for a store that already has the build. While Google is reviewing a version, the run passes with a warning and no Android build, because any upload, even for testers, would cancel that review. Run it again once the review ends. Until then, that release is the iPhone app's alone: skip Android in the steps below.
 
 The last release each store got is its newest `ios-v*` or `android-v*` tag (`git ls-remote origin 'refs/tags/ios-v*' 'refs/tags/android-v*'`). Submit only the apps with a change learners get since then, under `apps/apple` or `apps/android`. When neither has one, tell the owner and stop.
 
