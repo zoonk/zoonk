@@ -1,5 +1,5 @@
 import "server-only";
-import { asksSecondStep } from "./areas";
+import { type SchoolArea, asksSecondStep } from "./areas";
 import { type Asked, givesArea, reaches } from "./covers";
 import { type SchoolActor, type SchoolCapability } from "./define-school-capability";
 import { type Grant, listGrants } from "./grants";
@@ -15,7 +15,10 @@ export function toAsked({ action, area, audiences }: SchoolCapability): Asked {
   return { action, area, audiences };
 }
 
-/** Asked before the transaction opens, since it's another table on another connection. */
+/**
+ * Read before the transaction opens, since it's another connection's, and answered only to someone who may
+ * do it: nobody is asked for a step that leads nowhere.
+ */
 export async function isPastSecondStep({
   capability,
   needed,
@@ -93,10 +96,12 @@ export async function findAllowed({
 }
 
 export function toActor(grant: Grant): SchoolActor {
+  const audience = grant.audience === "recipient" ? "family" : grant.audience;
+
   return {
-    audience: grant.audience,
+    audience,
     personId: grant.personId,
-    role: grant.audience === "staff" ? grant.role : grant.audience,
+    role: grant.audience === "staff" ? grant.role : audience,
   };
 }
 
@@ -125,16 +130,18 @@ type Given = {
 };
 
 export function toGiven({
+  area,
   db,
   found: { grants, school, target },
   grant,
   now,
 }: {
+  area: SchoolArea;
   db: SchoolsDb;
   found: Found;
   grant: Grant;
   now: Date;
 }): Given {
-  const reach = getReach({ db, grants, now, schools: [school] });
+  const reach = getReach({ area, db, grants, now, schools: [school] });
   return { actor: toActor(grant), db, now, reach, school, target };
 }

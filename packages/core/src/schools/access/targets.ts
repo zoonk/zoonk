@@ -6,6 +6,7 @@ export type SchoolTarget =
   | { assignment: string }
   | { class: string }
   | { classSubject: string }
+  | { delivery: string }
   | { enrollment: string }
   | { person: string }
   | { school: string }
@@ -18,6 +19,8 @@ export type FoundTarget = {
   forEnrollmentIds: string[];
   id: string;
   personId: string | null;
+  /** Whose copy of a message it is, when it's one. */
+  recipientId: string | null;
   schoolId: string;
 };
 
@@ -27,7 +30,13 @@ type TargetKind = SchoolTarget extends infer Target
     : never
   : never;
 
-const NOTHING = { classId: null, classSubjectId: null, forEnrollmentIds: [], personId: null };
+const NOTHING = {
+  classId: null,
+  classSubjectId: null,
+  forEnrollmentIds: [],
+  personId: null,
+  recipientId: null,
+};
 
 const FINDERS: Record<
   Exclude<TargetKind, "school">,
@@ -50,7 +59,7 @@ const FINDERS: Record<
     }
 
     const { enrollmentIds, ...found } = row;
-    return { ...found, forEnrollmentIds: enrollmentIds, personId: null };
+    return { ...NOTHING, ...found, forEnrollmentIds: enrollmentIds };
   },
   class: async (db, id) => {
     const row = await db.schoolClass.findUnique({
@@ -67,6 +76,22 @@ const FINDERS: Record<
     });
 
     return row && { ...NOTHING, ...row, classSubjectId: row.id };
+  },
+  delivery: async (db, id) => {
+    const row = await db.messageDelivery.findUnique({
+      select: { id: true, message: { select: { aboutId: true } }, personId: true, schoolId: true },
+      where: { id },
+    });
+
+    return (
+      row && {
+        ...NOTHING,
+        id: row.id,
+        personId: row.message.aboutId,
+        recipientId: row.personId,
+        schoolId: row.schoolId,
+      }
+    );
   },
   enrollment: async (db, id) => {
     const row = await db.enrollment.findUnique({
@@ -136,6 +161,10 @@ export async function findTarget({
 
   if ("classSubject" in target) {
     return FINDERS.classSubject(db, target.classSubject);
+  }
+
+  if ("delivery" in target) {
+    return FINDERS.delivery(db, target.delivery);
   }
 
   if ("enrollment" in target) {
