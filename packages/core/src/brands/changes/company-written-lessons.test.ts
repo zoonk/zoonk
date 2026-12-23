@@ -418,6 +418,35 @@ describe("lessons a company's own AI writes", () => {
     ]);
   });
 
+  it("never turn a screen that's there into one our AI answers for each person", async () => {
+    const theirs = await payingBrand();
+    const activity = { content: ACTIVITIES[0], kind: "activity" };
+    const lesson = { ...OUTLINE, ...screens, screens: [...screens.screens, activity] };
+    await approve(theirs, await suggest(theirs, course([lesson])));
+
+    const { id } = await findLesson(theirs);
+    const saved = await readScreens(id);
+
+    const refusalOfEdit = async (kind: string, content: object) => {
+      const screen = saved.find((step) => step.kind === kind);
+      const edited = { ...(screen?.content as object), ...content };
+
+      return refusalOf(theirs, {
+        id,
+        model: "Lesson",
+        setScreens: { screens: [{ content: edited, id: screen?.id }], version: 1 },
+      });
+    };
+
+    await expect(refusalOfEdit("activity", { template: "shortWriting" })).resolves.toMatch(
+      /content\.template: our AI would check each answer/u,
+    );
+
+    await expect(
+      refusalOfEdit("explanation", { exampleLineSlot: { line: "You ride home." } }),
+    ).resolves.toMatch(/content\.exampleLineSlot: leave it out/u);
+  });
+
   it("fit a whole course in one suggestion, applied in one go", async () => {
     const theirs = await payingBrand();
 

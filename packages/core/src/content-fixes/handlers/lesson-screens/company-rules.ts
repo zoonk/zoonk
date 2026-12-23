@@ -43,6 +43,33 @@ function longTextProblem({
       ];
 }
 
+/** What our AI would do for each person who meets the screen, unless the lesson already asks it to. */
+function ownAiProblem({
+  content,
+  original,
+  path,
+}: {
+  content: Entry["content"];
+  original?: Screen["content"];
+  path: string;
+}): string[] {
+  const template = content?.template;
+
+  if (GRADED_BY_AI.has(template) && template !== original?.template) {
+    return [
+      `${path}.content.template: our AI would check each answer to it, on your bill. Use categorize, matchPairs, processOrder or findError.`,
+    ];
+  }
+
+  if (content && "exampleLineSlot" in content && !(original && "exampleLineSlot" in original)) {
+    return [
+      `${path}.content.exampleLineSlot: leave it out, since our AI writes that line again for each person. Say the example in text.`,
+    ];
+  }
+
+  return [];
+}
+
 function listProblems({
   before,
   entry,
@@ -59,6 +86,7 @@ function listProblems({
       ...(entry.remark
         ? ["remark: a company's screens keep the example box that still fits."]
         : []),
+      ...ownAiProblem({ content: entry.content, original: original?.content, path }),
       ...(original?.kind === "activity"
         ? []
         : longTextProblem({
@@ -81,19 +109,10 @@ function listProblems({
     ];
   }
 
-  if (entry.kind === "activity" && GRADED_BY_AI.has(entry.content?.template)) {
-    return [
-      `${path}.content.template: our AI would check each answer to it, on your bill. Use categorize, matchPairs, processOrder or findError.`,
-    ];
-  }
-
-  if (entry.content && "exampleLineSlot" in entry.content) {
-    return [
-      `${path}.content.exampleLineSlot: leave it out, since our AI writes that line again for each person. Say the example in text.`,
-    ];
-  }
-
-  return entry.kind === "activity" ? [] : longTextProblem({ content: entry.content, path });
+  return [
+    ...ownAiProblem({ content: entry.content, path }),
+    ...(entry.kind === "activity" ? [] : longTextProblem({ content: entry.content, path })),
+  ];
 }
 
 /** What a company's screens have to be, besides playable: free of our AI, readable and a lesson. */
