@@ -1,8 +1,10 @@
 import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
+import { lawCards } from "@zoonk/core/requirements/requirements";
 import { type MarkdownPage, type MarkdownSite } from "@zoonk/page-markdown/site";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { TEAMS_URL } from "@zoonk/utils/url";
+import { getLawLocales, getLawPath } from "./laws";
 import { OTHER_CURRENCIES, SITE_PATHS, START_PATH, getCurrencyPath } from "./site-paths";
 
 const CENTS = 100;
@@ -38,6 +40,14 @@ export const MARKDOWN_SITE: MarkdownSite = {
         ),
       ],
       title: "Pages",
+    },
+    {
+      pages: lawCards.map((card) => ({
+        facts: () => ({ "read on": card.texts[0]?.readOn ?? "" }),
+        locales: getLawLocales(card),
+        path: getLawPath(card),
+      })),
+      title: "What the law asks",
     },
   ],
   locales: SUPPORTED_LOCALES,

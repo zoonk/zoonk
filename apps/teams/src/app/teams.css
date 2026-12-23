@@ -263,3 +263,170 @@
     }
   }
 }
+
+/* A second button beside a filled one, on a color. */
+.teams-outline {
+  background: transparent;
+  color: var(--st-ink);
+  box-shadow: inset 0 0 0 1.5px currentcolor;
+}
+
+.teams-law-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 36px;
+
+  & .st-button {
+    height: 56px;
+  }
+}
+
+/* What a law asks, each thing beside the lesson that covers it. */
+.teams-law-asks {
+  max-width: 38rem;
+  margin-top: 20px;
+  counter-reset: lesson;
+  color: var(--st-ink);
+  font-size: 17px;
+  line-height: 26px;
+
+  & > li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 24px;
+    padding-block: 12px;
+    border-top: 1px solid var(--st-line);
+    text-wrap: pretty;
+  }
+
+  &:is(ol) > li {
+    justify-content: flex-start;
+    gap: 16px;
+
+    &::before {
+      counter-increment: lesson;
+      content: counter(lesson);
+      min-width: 1ch;
+      color: var(--st-muted);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  & small {
+    display: block;
+    color: var(--st-muted);
+    font-size: 15px;
+    line-height: 22px;
+  }
+
+  & > li > span + span {
+    flex-shrink: 0;
+    color: var(--st-muted);
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (width < 64rem) {
+    font-size: 16px;
+    line-height: 24px;
+  }
+}
+
+.st-qs > details > div .teams-law-yours {
+  margin-top: 28px;
+  color: var(--st-ink);
+  font-weight: 640;
+}
+
+.teams-law-texts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+
+  & a {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-wrap: pretty;
+  }
+}
+
+/* Every law, by place: its name, and how it's taught. */
+.teams-laws {
+  display: flex;
+  flex-direction: column;
+  gap: calc(88 * var(--u));
+
+  & section {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    align-items: start;
+    column-gap: 24px;
+  }
+
+  & ul {
+    border-top: 2px solid var(--st-line);
+  }
+
+  & li {
+    border-bottom: 2px solid var(--st-line);
+  }
+
+  & a {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 24px;
+    padding-block: 18px;
+    color: var(--st-ink);
+    font-size: 19px;
+    line-height: 26px;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    text-wrap: pretty;
+    outline: none;
+
+    &:hover > span,
+    &:focus-visible > span {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+  }
+
+  & small {
+    flex-shrink: 0;
+    color: var(--st-muted);
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  @media (width < 64rem) {
+    gap: 56px;
+
+    & section {
+      display: block;
+    }
+
+    & ul {
+      margin-top: 24px;
+    }
+
+    & a {
+      padding-block: 14px;
+      font-size: 17px;
+      line-height: 24px;
+    }
+  }
+}
+
+/* A law's name is long, and its page's buttons stay on the first screen. */
+.st-words:has(> .teams-law-actions) > .st-headline {
+  --fit: 0.72;
+
+  @media (width < 64rem) {
+    --fit: 0.88;
+  }
+}

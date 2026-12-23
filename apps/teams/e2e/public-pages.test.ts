@@ -3,6 +3,12 @@ import { expect, test } from "@zoonk/e2e/fixtures";
 const PAGES = [
   { headline: "Train your team on anything.", path: "/" },
   { headline: "Type a subject. Get a course.", path: "/courses" },
+  { headline: "What the law asks, already written.", path: "/required" },
+  {
+    headline: "Labor Law 201-g Sexual harassment at work, New York, every year",
+    path: "/required/us-harassment-new-york",
+  },
+  { headline: "Lift trucks: what the law asks", path: "/required/gb-forklifts" },
   { headline: "The hard call, before the hard call.", path: "/practice" },
   { headline: "Ask the AI you already use.", path: "/your-ai" },
   { headline: "Start free. $5 a person when your team joins.", path: "/pricing" },
@@ -136,4 +142,40 @@ test("an AI agent asking for Markdown reads the prices of its reader's country a
   expect(american).toContain("$5");
   expect(brazilian).toContain("R$19");
   expect(american).toContain("BRL: 19 a month for each person");
+});
+
+test("a law's page says what it asks beside each lesson, in the money of its place, and only in the languages it has", async ({
+  page,
+}) => {
+  await page.goto("/pt/required/br-harassment");
+
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Lei 14.457");
+
+  await expect(page.getByRole("listitem").filter({ hasText: "O que é assédio" })).toContainText(
+    "1, 2, 5",
+  );
+
+  await expect(page.getByRole("link", { name: "Lei nº 14.457" })).toHaveAttribute(
+    "href",
+    /^https:\/\/www\.planalto\.gov\.br\//u,
+  );
+
+  await expect(page.getByText("R$ 19")).toBeVisible();
+
+  await page.goto("/fr/required/br-harassment");
+
+  await expect(page).toHaveURL(/\/en\/required\/br-harassment$/u);
+  await expect(page.locator("link[rel=alternate][hreflang]")).toHaveCount(3);
+});
+
+test("whoever reads the list of laws in Portuguese finds Brazil's first", async ({ page }) => {
+  await page.goto("/pt/required");
+
+  const laws = page.getByRole("main").getByRole("listitem").getByRole("link");
+
+  await expect(laws.first()).toHaveAttribute("href", "/pt/required/br-harassment");
+
+  await laws.first().click();
+
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Lei 14.457");
 });

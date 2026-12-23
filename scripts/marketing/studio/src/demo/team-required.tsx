@@ -11,11 +11,9 @@ import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { Button } from "@zoonk/ui/components/button";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import {
-  CreditCardIcon,
   DownloadIcon,
   FileLockIcon,
   FishIcon,
-  GiftIcon,
   MapPinIcon,
   ScaleIcon,
   ShieldCheckIcon,
@@ -26,6 +24,7 @@ import {
 import { useExtracted } from "next-intl";
 import { type ReactNode } from "react";
 import { Chip, MAYA, Mark, PageHead, Row, TeamPage } from "./team-frame";
+import { LawRow } from "./team-required-places";
 
 /** Mandatory training, already written: pick one, change it, or bring your own. */
 export function RequiredLibrary() {
@@ -51,32 +50,20 @@ export function RequiredLibrary() {
       <PageSection>
         <PageSectionTitle>{t("New York asks for these")}</PageSectionTitle>
         <ListGroup>
-          <Row end={t("6 lessons")} icon={ShieldCheckIcon} sub={t("Everyone, every year")}>
-            {t("Harassment at work")}
-          </Row>
-          <Row end={t("4 lessons")} icon={StoreIcon} sub={t("Shops, every year")}>
-            {t("Violence in shops")}
-          </Row>
+          <LawRow
+            card="us-harassment-new-york"
+            icon={ShieldCheckIcon}
+            sub={t("Everyone, every year")}
+          />
+          <LawRow card="us-shop-violence-new-york" icon={StoreIcon} sub={t("Shops, every year")} />
         </ListGroup>
       </PageSection>
       <PageSection>
         <PageSectionTitle>{t("Most companies add these")}</PageSectionTitle>
         <ListGroup>
-          <Row end={t("4 lessons")} icon={FishIcon}>
-            {t("Phishing and passwords")}
-          </Row>
-          <Row end={t("5 lessons")} icon={FileLockIcon}>
-            {t("Customers’ data")}
-          </Row>
-          <Row end={t("3 lessons")} icon={CreditCardIcon}>
-            {t("Card payments")}
-          </Row>
-          <Row end={t("4 lessons")} icon={SparklesIcon}>
-            {t("Using AI at work")}
-          </Row>
-          <Row end={t("3 lessons")} icon={GiftIcon}>
-            {t("Gifts and bribes")}
-          </Row>
+          <LawRow card="us-phishing-cards" icon={FishIcon} />
+          <LawRow card="us-customer-data" icon={FileLockIcon} />
+          <LawRow card="us-ai-at-work" icon={SparklesIcon} />
         </ListGroup>
       </PageSection>
       <ListGroup>

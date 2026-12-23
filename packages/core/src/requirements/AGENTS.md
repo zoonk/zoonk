@@ -13,3 +13,5 @@ One file in `cards/<country>/` holds everything we know about one law or rule on
 - `pnpm --filter @zoonk/core requirements:links` opens every official address. Run it after adding or changing one, and open by hand those that ask for a browser.
 - A card for the whole European Union says what the Union's text asks. Where a country asks for more, that's a line, a date or an `orderedFor` with the country in `for`, from the country's own text.
 - EUR-Lex refuses scripts. Read an act at `https://publications.europa.eu/resource/celex/<CELEX number>`, and link EUR-Lex's consolidated version when the act has been amended.
+- A law only a person can teach has a card with no `lessons`, whose lines are all `person` or `company`. We have no course for it: the company records who taught it, and we keep its dates.
+- [company-laws.ts](company-laws.ts) decides a company's list from its place, size and kinds of work, and what to ask it next. A new company fact or kind of work needs its question's words in the app, which won't compile without them.

@@ -1017,6 +1017,8 @@
     "./reminders/study-reminder-contract": "./src/reminders/study-reminder-contract.ts",
     "./reminders/study-reminder-phone": "./src/reminders/study-reminder-phone.ts",
     "./reminders/update-study-reminder": "./src/reminders/update-study-reminder.ts",
+    "./requirements/requirement-contract": "./src/requirements/requirement-contract.ts",
+    "./requirements/requirements": "./src/requirements/requirements.ts",
     "./saved-lessons/contract": "./src/saved-lessons/contract.ts",
     "./saved-lessons/list-saved-lessons": "./src/saved-lessons/list-saved-lessons.ts",
     "./saved-lessons/save-lesson": "./src/saved-lessons/save-lesson.ts",
