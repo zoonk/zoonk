@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { getPromptVersion } from "@zoonk/utils/prompt-version";
+import { getAiLock } from "../ai-lock";
 import { type PromptTrainingInput, runUnderPromptTrainingRule } from "../data-protection";
 import { zoonkDefaultProvider } from "../gateway";
 import { type AiGenerationContext } from "./ai-generation-event";
@@ -54,7 +55,14 @@ export function startModelRun({
   const runId = randomUUID();
   const startedAt = performance.now();
   const holdId = analytics?.holdId ?? getCurrentHold();
-  const event = { context: holdId ? { ...analytics, holdId } : analytics, task };
+  const lock = getAiLock();
+  const schoolId = lock && "schoolId" in lock ? lock.schoolId : undefined;
+
+  const event = {
+    context: holdId || schoolId ? { ...analytics, holdId, schoolId } : analytics,
+    task,
+  };
+
   const steps: GenerationStep[] = [];
   const attempt: { model?: string; started?: Promise<void> } = {};
 

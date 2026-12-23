@@ -40,7 +40,8 @@ type OpenAnswerGrade = {
   step: PlayableLibraryStep;
   /** Disable once the daily per-screen model-grading cap is reached. */
   useModel: boolean;
-  userId: string;
+  /** Whom a model call is counted for. A school's student has no account to name. */
+  userId?: string;
 };
 
 function withContext(context: string | undefined, question: string): string {
@@ -262,7 +263,7 @@ async function judgeReply({
   lesson: LessonLanguage & { targetLanguage: string };
   sentReplies?: ReadonlyMap<string, string>;
   step: ReplyStep;
-  userId: string;
+  userId?: string;
 }): Promise<boolean | null> {
   const { exercise } = step;
   const { cue, partner, thread } = parseStepContent("reply", exercise.content);

@@ -1,6 +1,7 @@
 import "server-only";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { z } from "zod";
+import { withAiLock } from "../../_utils/ai-exit";
 import { isTestEnvironment } from "../../_utils/is-test-environment";
 import { isAiSpendDisabled } from "../../_utils/no-ai-spend";
 import { computeCallCostUsd } from "../../pricing/call-cost";
@@ -17,6 +18,8 @@ const API_VERSION = "2025-10-15";
  * connection (4 Dec 2026). The check is optional, so a slow answer is dropped instead of waited on.
  */
 const TIMEOUT_MS = 5000;
+
+const azureFetch = withAiLock("azure");
 
 /** Changes to how the service is called; there's no prompt to version. */
 const CALL_VERSION = "1";
@@ -93,7 +96,7 @@ export async function transcribeWithAzureSpeech({
   form.append("definition", JSON.stringify({ locales: [locale], profanityFilterMode: "None" }));
 
   const result = await run.attempt(async () => {
-    const response = await fetch(
+    const response = await azureFetch(
       `https://${credentials.region}.api.cognitive.microsoft.com/speechtotext/transcriptions:transcribe?api-version=${API_VERSION}`,
       {
         body: form,

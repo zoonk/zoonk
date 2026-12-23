@@ -1,8 +1,9 @@
-import { createGateway } from "@ai-sdk/gateway";
+import { type GatewayProviderSettings, createGateway } from "@ai-sdk/gateway";
 // By package name, not path, so the API's builds can swap the kill switches (its next.config.ts).
 import { blockTestGatewayFetch } from "@zoonk/ai/_utils/block-test-gateway-fetch";
 import { noAiSpendGatewayFetch } from "@zoonk/ai/_utils/no-ai-spend-gateway-fetch";
 import { wrapProvider } from "ai";
+import { passAiExit, withAiLock } from "./_utils/ai-exit";
 import { isTestEnvironment } from "./_utils/is-test-environment";
 import { isAiSpendDisabled } from "./_utils/no-ai-spend";
 import { noPromptTrainingImageMiddleware, noPromptTrainingMiddleware } from "./data-protection";
@@ -27,10 +28,20 @@ function gatewayFetch() {
   return isLocal ? withLocalGateway() : undefined;
 }
 
+/** Streamed speech and transcription skip `fetch`. */
+class LockedWebSocket extends WebSocket {
+  constructor(url: string | URL, protocols?: string | string[]) {
+    passAiExit("gateway");
+    super(url, protocols);
+  }
+}
+
 export const zoonkGateway = createGateway({
   apiKey: isTest || noAiSpend ? "disabled" : undefined,
-  fetch: gatewayFetch(),
+  fetch: withAiLock("gateway", gatewayFetch()),
   headers: { "http-referer": "https://www.zoonk.com", "x-title": "Zoonk" },
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The SDK sends no shared memory, the one thing its type takes and the platform's doesn't.
+  webSocket: LockedWebSocket as unknown as GatewayProviderSettings["webSocket"],
 });
 
 /**

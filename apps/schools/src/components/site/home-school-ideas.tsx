@@ -92,7 +92,7 @@ export async function ListIdea() {
       lead={t({
         description: "Under “Bring any list. We’ll read it.”",
         message:
-          "A spreadsheet, a PDF, a photo of a class list. We ask only about the doubts, and you can undo it.",
+          "A spreadsheet, a PDF, or names you paste. We ask only about the doubts, and you can undo it.",
       })}
       scene={
         <Scene height={640} phone={440}>

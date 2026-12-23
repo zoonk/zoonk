@@ -1,0 +1,40 @@
+import { type JsonObject } from "@zoonk/utils/json";
+import { z } from "zod";
+import { type GradedAnswer, INFERRED_KNOWN_ANSWER } from "../../learner/answer-rating";
+
+/** `WorkAnswer.answer`: what was given and what a review needs to weigh it again later. */
+const savedAnswerSchema = z.object({
+  /** Null when nobody timed it: a card, a sheet or a teacher's tap. */
+  durationMs: z.number().nullable(),
+  expectedDurationMs: z.number().optional(),
+  given: z.unknown(),
+  /** The answer as it reads. Null for the student's own words, which are sealed apart. */
+  picked: z.string().nullable(),
+  /** Partial credit, from 0 to 1. */
+  score: z.number().nullable(),
+  /** A test's answers measure. They don't teach. */
+  teaches: z.boolean(),
+  usedHelp: z.boolean(),
+});
+
+export type SavedAnswer = z.infer<typeof savedAnswerSchema> & { given: JsonObject | null };
+
+export function readSavedAnswer(value: unknown) {
+  return savedAnswerSchema.parse(value);
+}
+
+export function toGradedAnswer({
+  isCorrect,
+  saved,
+}: {
+  isCorrect: boolean;
+  saved: ReturnType<typeof readSavedAnswer>;
+}): GradedAnswer {
+  return {
+    durationMs: saved.durationMs ?? INFERRED_KNOWN_ANSWER.durationMs,
+    expectedDurationMs: saved.durationMs === null ? undefined : saved.expectedDurationMs,
+    isCorrect,
+    score: saved.score,
+    usedHint: saved.usedHelp,
+  };
+}
