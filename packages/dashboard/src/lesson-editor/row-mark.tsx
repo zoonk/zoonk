@@ -1,13 +1,16 @@
 "use client";
 
+import { CHOICE_MARK_LINE_CLASS } from "@zoonk/learn/_components/answer-pick-mark";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type Edit } from "./content-paths";
 import { type Row } from "./layout";
 
-const MARK_CLASS =
-  "mt-1 grid size-4 shrink-0 place-items-center rounded-full border aria-checked:border-transparent";
+const MARK_CLASS = cn(
+  CHOICE_MARK_LINE_CLASS,
+  "mt-1 grid size-4 shrink-0 place-items-center rounded-full border aria-checked:border-transparent",
+);
 
 /** Which answer is right, or which step holds the mistake: a press marks another one. */
 export function RowMark({

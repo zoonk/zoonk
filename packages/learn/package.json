@@ -14,6 +14,7 @@
     "./_components/answer-diff-parts": "./src/_components/answer-diff-parts.tsx",
     "./_components/answer-feel": "./src/_components/answer-feel.tsx",
     "./_components/answer-option": "./src/_components/answer-option.tsx",
+    "./_components/answer-pick-mark": "./src/_components/answer-pick-mark.tsx",
     "./_components/answer-tone": "./src/_components/answer-tone.ts",
     "./_components/audience-mark": "./src/_components/audience-mark.tsx",
     "./_components/belt-badge": "./src/_components/belt-badge.tsx",
