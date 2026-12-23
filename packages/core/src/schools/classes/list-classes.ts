@@ -1,0 +1,217 @@
+import "server-only";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { defineSchoolList } from "../access/define-school-capability";
+import { type SchoolReach } from "../access/reach";
+import { getSchoolDay } from "../access/school-day";
+import { curriculumCountSchema } from "../curricula/curriculum-count";
+import { findCurriculum } from "../places/curricula-for";
+import { localizedSchema } from "../places/place-schema";
+import { yearRulesSchema } from "../places/year-schema";
+import { pickCurrentYear } from "../years/current-year";
+import { subjectGradesSchema } from "./class-shape";
+import { openRole } from "./teachers";
+
+const subjectSchema = z.object({
+  /** What each of its grades follows, for how far through it the class is. */
+  follows: z.array(z.object({ curriculum: z.string(), grade: z.string() })),
+  id: z.string(),
+  /** Whether the person asking teaches it. */
+  isMine: z.boolean(),
+  key: z.string(),
+  /** Items taught so far. Counted only for whoever teaches it. */
+  taught: z.number(),
+});
+
+export type ListedSubject = z.infer<typeof subjectSchema>;
+
+const listedClassSchema = z.object({
+  gradeKeys: z.array(z.string()),
+  id: z.string(),
+  name: z.string(),
+  students: z.number(),
+  subjects: z.array(subjectSchema),
+});
+
+const ownCurriculumSchema = z.object({
+  counts: z.array(curriculumCountSchema),
+  publisherId: z.string(),
+});
+
+async function countOwnCurricula(
+  reach: Pick<SchoolReach, "curriculumFramework" | "curriculumItem">,
+) {
+  const frameworks = await reach.curriculumFramework.findMany({
+    select: { id: true, publisherId: true },
+  });
+
+  const items =
+    frameworks.length > 0
+      ? await reach.curriculumItem.findMany({
+          select: { frameworkId: true, gradeKeys: true, subjectKeys: true },
+          where: { isTeachable: true },
+        })
+      : [];
+
+  return frameworks.map(({ id, publisherId }) => {
+    const pairs = items
+      .filter(({ frameworkId }) => frameworkId === id)
+      .flatMap(({ gradeKeys, subjectKeys }) =>
+        gradeKeys.flatMap((grade) => subjectKeys.map((subject) => ({ grade, subject }))),
+      );
+
+    const alike = Map.groupBy(pairs, ({ grade, subject }) => `${grade} ${subject}`);
+
+    return {
+      counts: [...alike.values()].flatMap((group) => {
+        const [first] = group;
+        return first ? [{ ...first, items: group.length }] : [];
+      }),
+      publisherId,
+    };
+  });
+}
+
+/** The classes someone may see this year: a teacher's own, or every one for whoever has the school. */
+export const listClasses = defineSchoolList({
+  area: "classes",
+  from: ({ schoolId }) => ({ school: schoolId }),
+  input: z.strictObject({ schoolId: uuidSchema(), yearId: uuidSchema().optional() }),
+  name: "listClasses",
+  output: z.object({
+    classes: z.array(listedClassSchema),
+    grades: z.array(z.object({ key: z.string(), name: localizedSchema })),
+    languages: z.array(z.string()),
+    /** The school's own curricula, with how many items each has. */
+    own: z.array(ownCurriculumSchema),
+    subjects: z.array(z.object({ key: z.string(), name: localizedSchema })),
+    year: z
+      .object({ id: z.string(), name: z.string(), state: z.enum(["draft", "open", "closed"]) })
+      .nullable(),
+  }),
+  run: async ({ now, personIds, reach, schools }, { yearId }) => {
+    const [school] = schools;
+    const nothing = { classes: [], grades: [], languages: [], own: [], subjects: [], year: null };
+
+    if (!school) {
+      return nothing;
+    }
+
+    const day = getSchoolDay({ now, timeZone: school.timeZone });
+
+    const years = await reach.schoolClass.findMany({
+      distinct: ["yearId"],
+      select: {
+        year: { select: { endsOn: true, id: true, name: true, startsOn: true, state: true } },
+      },
+    });
+
+    const reachable = years.map(({ year: one }) => one);
+
+    const year = yearId
+      ? reachable.find(({ id }) => id === yearId)
+      : pickCurrentYear({ day, years: reachable });
+
+    if (!year) {
+      return nothing;
+    }
+
+    const mine = { some: { ...openRole(now), personId: { in: [...personIds] } } };
+
+    const rows = await reach.schoolClass.findMany({
+      orderBy: { name: "asc" },
+      select: {
+        _count: {
+          select: {
+            enrollments: {
+              where: {
+                OR: [
+                  { endsOn: null },
+                  { endsOn: { gte: year.state === "closed" ? year.endsOn : day } },
+                ],
+              },
+            },
+          },
+        },
+        gradeKeys: true,
+        id: true,
+        name: true,
+        roles: { select: { id: true }, where: { ...mine.some, reach: "schoolClass" } },
+        subjects: {
+          select: {
+            grades: true,
+            id: true,
+            roles: { select: { id: true }, where: mine.some },
+            subjectKey: true,
+          },
+        },
+      },
+      where: { yearId: year.id },
+    });
+
+    // Once for the year, since every class of it would carry the same rules.
+    const ofYear = await reach.schoolClass.findFirst({
+      select: { year: { select: { rules: true } } },
+      where: { yearId: year.id },
+    });
+
+    const rules = yearRulesSchema.parse(ofYear?.year.rules);
+    const today = day.toISOString().slice(0, 10);
+    const order = rules.subjects.map(({ key }) => key);
+
+    const subjects = rows.flatMap(({ gradeKeys, id: classId, roles, subjects: inClass }) =>
+      inClass.map((subject) => {
+        const own = subjectGradesSchema.parse(subject.grades);
+
+        return {
+          classId,
+          follows: gradeKeys.flatMap((grade) => {
+            const curriculum =
+              own.find((one) => one.grade === grade)?.curriculum ??
+              findCurriculum({ day: today, grade, place: rules, subject: subject.subjectKey });
+
+            return curriculum ? [{ curriculum, grade }] : [];
+          }),
+          id: subject.id,
+          // A class's own teacher has every subject that names nobody else.
+          isMine: school.kind === "solo" || subject.roles.length > 0 || roles.length > 0,
+          key: subject.subjectKey,
+        };
+      }),
+    );
+
+    const sessions = await reach.classSession.findMany({
+      select: { classSubjectId: true, taughtItemIds: true },
+      where: {
+        classSubjectId: { in: subjects.filter(({ isMine }) => isMine).map(({ id }) => id) },
+        state: "taught",
+      },
+    });
+
+    const taught = Map.groupBy(sessions, ({ classSubjectId }) => classSubjectId);
+
+    const countTaught = (id: string) =>
+      new Set((taught.get(id) ?? []).flatMap(({ taughtItemIds }) => taughtItemIds)).size;
+
+    return {
+      classes: rows.map(({ _count, gradeKeys, id, name }) => ({
+        gradeKeys,
+        id,
+        name,
+        students: _count.enrollments,
+        subjects: subjects
+          .filter(({ classId }) => classId === id)
+          .toSorted((a, b) => order.indexOf(a.key) - order.indexOf(b.key))
+          .map(({ classId: _classId, ...subject }) => ({
+            ...subject,
+            taught: countTaught(subject.id),
+          })),
+      })),
+      grades: rules.stages.flatMap(({ grades }) => grades),
+      languages: rules.languages,
+      own: await countOwnCurricula(reach),
+      subjects: rules.subjects,
+      year,
+    };
+  },
+});

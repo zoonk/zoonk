@@ -1,6 +1,7 @@
 import "server-only";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { writeSchoolHistory } from "../history/write-history";
+import { refuseClosedYear } from "./closed-year";
 import { type ChangeCapability, SchoolRefusalError } from "./define-school-capability";
 import { findAllowed, isPastSecondStep, readActorName, toAsked, toGiven } from "./find-allowed";
 import { holdGrant } from "./hold-grant";
@@ -65,6 +66,8 @@ async function saveChange({
   if (isOwn && !(await holdGrant({ day, db, grant, target }))) {
     return { outcome: NOT_FOUND, tags: [] };
   }
+
+  await refuseClosedYear({ capability, db, target });
 
   const receipt = key && isOwn ? { key, personId: grant.personId } : null;
 

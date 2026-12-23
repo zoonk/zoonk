@@ -94,6 +94,7 @@ export type WorldPlace = {
   enrollmentId: string;
   personId: string;
   schoolId: string;
+  yearId: string;
 };
 
 function toPlace({
@@ -111,6 +112,7 @@ function toPlace({
     enrollmentId: seededEnrollmentId(key, student),
     personId: seededPersonId(key, student),
     schoolId: seededId(key, "school"),
+    yearId: seededId(key, "year"),
   };
 }
 

@@ -1,0 +1,60 @@
+import { normalizeString } from "@zoonk/utils/string";
+import { type Stage } from "../places/place-schema";
+
+export type ClassToMove = { gradeKeys: string[]; id: string; name: string };
+export type StudentToMove = { classId: string; gradeKey: string; id: string; personId: string };
+
+/** Where a student is next year: a class and a grade in it, or nowhere here. */
+export type NextPlace = { classId: string; gradeKey: string } | null;
+
+function listGradeKeys(stages: Stage[]): string[] {
+  return stages.flatMap(({ grades }) => grades.map(({ key }) => key));
+}
+
+export function getNextGrade({ grade, stages }: { grade: string; stages: Stage[] }): string | null {
+  const keys = listGradeKeys(stages);
+  const place = keys.indexOf(grade);
+  return place === -1 ? null : (keys[place + 1] ?? null);
+}
+
+/** What tells 6A from 6B: its name without the grade's number. */
+function getLetter(name: string): string {
+  return normalizeString(name)
+    .replaceAll(/\d+\s*[ºª°.]?/gu, "")
+    .trim();
+}
+
+/**
+ * The class a group goes to next year: the one with its letter in the next grade, the same one where grades
+ * sit together, or the only one there is. "unclear" is the office's to say, and null is the school's last
+ * grade.
+ */
+export function findNextClass({
+  classes,
+  from,
+  grade,
+  stages,
+}: {
+  classes: readonly ClassToMove[];
+  from: ClassToMove;
+  grade: string;
+  stages: Stage[];
+}): { classId: string; gradeKey: string } | "unclear" | null {
+  const next = getNextGrade({ grade, stages });
+  const choices = next === null ? [] : classes.filter(({ gradeKeys }) => gradeKeys.includes(next));
+  const [only] = choices;
+
+  if (next === null || !only) {
+    return null;
+  }
+
+  const letter = getLetter(from.name);
+  const alike = choices.filter(({ name }) => getLetter(name) === letter);
+
+  const found =
+    choices.find(({ id }) => id === from.id) ??
+    (alike.length === 1 ? alike[0] : undefined) ??
+    (choices.length === 1 ? only : undefined);
+
+  return found ? { classId: found.id, gradeKey: next } : "unclear";
+}

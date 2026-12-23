@@ -84,6 +84,7 @@ export const BRAZIL: PlaceFile = {
     { framework: "computacao-2022", subjects: ["computing"] },
     { framework: "bncc-2018" },
   ],
+  dayLength: [{ for: ["medio"], minutes: 300 }, { minutes: 240 }],
   help: [
     {
       allDay: true,

@@ -32,20 +32,22 @@ const SNIFFED_LINES = 40;
 const DELIMITERS = ["\t", ";", "|", ","] as const;
 
 /** A word cut in two could be somebody else's address, so the last one goes when a cell is too long. */
-function toCell(text: string): string {
+function toCell(text: string, longest: number): string {
   return repairText(
-    text.length > MAX_CELL ? text.slice(0, MAX_CELL).replace(/[^\s,;/|]*$/u, "") : text,
+    text.length > longest ? text.slice(0, longest).replace(/[^\s,;/|]*$/u, "") : text,
   );
 }
 
 class TooBigError extends Error {}
 
 /** What one file may fill, however many sheets, tables and merged cells it says it has. */
-function makeBudget() {
+function makeBudget(longest: number) {
   let cells = MAX_CELLS;
   let rows = MAX_LIST_ROWS;
 
   return {
+    /** A cell with more letters than this is cut. */
+    longest,
     spend: ({ cells: newCells = 0, rows: newRows = 0 }: { cells?: number; rows?: number }) => {
       cells -= newCells;
       rows -= newRows;
@@ -65,7 +67,7 @@ function readText(node: OfficeContentNode): string {
   return node.text ?? children.map((child) => readText(child)).join(mark);
 }
 
-function readCell(node: OfficeContentNode): string {
+function readCell(node: OfficeContentNode, longest: number): string {
   const { numberFormat, shownText, valueType } = isJsonObject(node.metadata) ? node.metadata : {};
   const text = readText(node);
 
@@ -76,7 +78,7 @@ function readCell(node: OfficeContentNode): string {
     /^0{2,}$/u.test(numberFormat) &&
     typeof shownText === "string";
 
-  return toCell(isPadded ? shownText : text);
+  return toCell(isPadded ? shownText : text, longest);
 }
 
 type Place = { across: number; down: number; left: number; top: number };
@@ -121,8 +123,9 @@ function toRows(table: OfficeContentNode, budget: Budget): string[][] {
         top: index,
       });
 
-      const text = readCell(cell);
+      const text = readCell(cell, budget.longest);
       const bottom = top + down;
+
       budget.spend({
         cells: down * Math.min(MAX_COLUMNS, across),
         rows: Math.max(0, bottom - rows.length),
@@ -165,13 +168,15 @@ function toPageRows(nodes: readonly OfficeContentNode[], budget: Budget): string
 
     return listTables(node.children ?? []).length > 0
       ? toPageRows(node.children ?? [], budget)
-      : [[toCell(readText(node))]];
+      : [[toCell(readText(node), budget.longest)]];
   });
 }
 
-async function readOffice(bytes: Uint8Array): Promise<ListSheet[]> {
+type OpenedFile = { bytes: Uint8Array; longest: number };
+
+async function readOffice({ bytes, longest }: OpenedFile): Promise<ListSheet[]> {
   const { parseOffice } = await import("officeparser");
-  const budget = makeBudget();
+  const budget = makeBudget(longest);
 
   const { content, type } = await parseOffice(Buffer.from(bytes), {
     ...OFFICE_LIMITS,
@@ -236,7 +241,7 @@ function splitRows(text: string, delimiter: string): string[][] {
 }
 
 /** A file of values, or what someone pasted from anywhere. */
-export function readListText(text: string): ReadList {
+export function readListText(text: string, longest = MAX_CELL): ReadList {
   const lines = text.split(/\r?\n/u).filter((line) => line.trim());
   const delimiter = findDelimiter(lines);
   const split = delimiter ? splitRows(text, delimiter) : lines.map((line) => [line]);
@@ -247,7 +252,10 @@ export function readListText(text: string): ReadList {
   const rows = isOneLine ? only.map((cell) => [cell]) : split;
 
   return finish([
-    { name: null, rows: rows.map((row) => row.slice(0, MAX_COLUMNS).map((cell) => toCell(cell))) },
+    {
+      name: null,
+      rows: rows.map((row) => row.slice(0, MAX_COLUMNS).map((cell) => toCell(cell, longest))),
+    },
   ]);
 }
 
@@ -278,7 +286,11 @@ function isPhoto({ bytes, type }: { bytes: Uint8Array; type: string }): boolean 
 }
 
 /** The rows of any list a school has, as they are. Nothing here decides what they mean. */
-export async function readList(file: { bytes: Uint8Array; type: string }): Promise<ReadList> {
+export async function readList(
+  file: { bytes: Uint8Array; type: string },
+  /** Longer for a list of sentences, such as a curriculum's. */
+  longest = MAX_CELL,
+): Promise<ReadList> {
   const mark = Buffer.from(file.bytes.subarray(0, MARK_BYTES));
   const isPdf = mark.toString("latin1") === PDF_MARK;
 
@@ -291,7 +303,7 @@ export async function readList(file: { bytes: Uint8Array; type: string }): Promi
   }
 
   if (isPdf || isZipArchive(file.bytes)) {
-    const { data, error } = await safeAsync(() => readOffice(file.bytes));
+    const { data, error } = await safeAsync(() => readOffice({ bytes: file.bytes, longest }));
 
     if (error) {
       return toFailure(error);
@@ -309,16 +321,16 @@ export async function readList(file: { bytes: Uint8Array; type: string }): Promi
 
   // Many school systems save a web page's table and name it .xls.
   if (/^\s*(?:<!doctype html|<html|<table|<meta|<style)/iu.test(text)) {
-    const { data, error } = await safeAsync(() => readHtml(file.bytes));
+    const { data, error } = await safeAsync(() => readHtml({ bytes: file.bytes, longest }));
     return error ? toFailure(error) : finish(data);
   }
 
-  return readListText(text);
+  return readListText(text, longest);
 }
 
-async function readHtml(bytes: Uint8Array): Promise<ListSheet[]> {
+async function readHtml({ bytes, longest }: OpenedFile): Promise<ListSheet[]> {
   const { parseOffice } = await import("officeparser");
-  const budget = makeBudget();
+  const budget = makeBudget(longest);
   const page = Buffer.from(decodePage({ bytes, isHtml: true }));
   const { content } = await parseOffice(page, { ...OFFICE_LIMITS, fileType: "html" });
   return [{ name: null, rows: toPageRows(content, budget) }];

@@ -19,6 +19,7 @@ const FORGED: WorldPlace = {
   enrollmentId: randomUUID(),
   personId: randomUUID(),
   schoolId: randomUUID(),
+  yearId: randomUUID(),
 };
 
 /** Whose answer isn't "not found". Anything else, a refusal included, says it's there. */

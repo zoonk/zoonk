@@ -5,7 +5,9 @@ import { type SchoolsDb } from "../access/in-schools";
 /** What a change can owe. `rowId` names the row the work is about, which it reads again when it runs. */
 type SchoolDueKind =
   /** An absence nobody explained, to tell the adults who may know. */
-  "tellAbsence";
+  | "tellAbsence"
+  /** A class's subject took a course nobody has written. */
+  | "writeCourse";
 
 type Work = { kind: SchoolDueKind; rowId: string };
 

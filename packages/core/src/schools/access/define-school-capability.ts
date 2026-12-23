@@ -65,6 +65,8 @@ type ChangeSpec<
     alsoChanges?: readonly SchoolArea[];
     /** A phone may send it late. After its person left, it's kept for the office instead of lost. */
     fromQueue?: boolean;
+    /** Only what may still be put right after the year ended. Every other change to one of its classes is refused. */
+    inClosedYear?: boolean;
     /** Beyond what the area asks, such as changing a closed mark. */
     needsSecondStep?: (input: z.output<Input>) => boolean;
     run: (
@@ -89,7 +91,14 @@ type Ready<Work> = Work & { sent: unknown; status: "ready" };
 type AboutOne = Given & { db: SchoolsDb; reach: SchoolReach; target: FoundTarget };
 /** Everything loaded, it needs only the open transaction. */
 type RunOne<Result> = (given: AboutOne) => Promise<Result>;
-type AboutMany = { now: Date; reach: SchoolReach; schools: readonly SchoolFacts[] };
+
+type AboutMany = {
+  now: Date;
+  /** The ids this person goes by at these schools, for what's theirs and not only within their reach. */
+  personIds: readonly string[];
+  reach: SchoolReach;
+  schools: readonly SchoolFacts[];
+};
 
 type Declared<Area extends SchoolArea, Input extends z.ZodObject, Output extends z.ZodType> = {
   area: Area;
@@ -120,6 +129,7 @@ export type ChangeCapability<
   action: "change";
   alsoChanges: readonly SchoolArea[];
   fromQueue: boolean;
+  inClosedYear: boolean;
   kind: "one";
   prepare: (
     sent: unknown,
@@ -220,6 +230,7 @@ export function defineSchoolChange<
     action: "change",
     alsoChanges: spec.alsoChanges ?? [],
     fromQueue: spec.fromQueue ?? false,
+    inClosedYear: spec.inClosedYear ?? false,
     kind: "one",
     prepare: prepareWith(spec.input, (input) => ({
       load: () => loadWith(spec, input),

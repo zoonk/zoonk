@@ -4,6 +4,8 @@ import { type SchoolKind, prisma } from "@zoonk/db";
 import { type ReadyRole } from "../access/roles";
 import { workInSchool } from "../access/work-in-school";
 import { openYear } from "../places/open-year";
+import { type SchoolChanges } from "../places/place-schema";
+import { nameYear } from "../years/saved-year";
 
 type Name = readonly [given: string, family: string];
 
@@ -42,6 +44,8 @@ export type SeededSchool = {
   name: string;
   parentKey?: string;
   place: string;
+  /** What this school decided for itself, over its place's own rules. */
+  rules?: SchoolChanges;
   staff: readonly SeededAdult[];
   timeZone: string;
   year: number;
@@ -143,7 +147,10 @@ async function writeSchoolRow(school: SeededSchool): Promise<string> {
       name: school.name,
       parentId: school.parentKey && seededId(school.parentKey, "school"),
       place: school.place,
-      settings: { helpers: helpers.map(({ name }) => seededPersonId(school.key, name)) },
+      settings: {
+        helpers: helpers.map(({ name }) => seededPersonId(school.key, name)),
+        place: school.rules,
+      },
       timeZone: school.timeZone,
     },
     skipDuplicates: true,
@@ -180,7 +187,7 @@ async function writeLogins(schoolId: string, { families = [], key, staff }: Seed
 export async function writeSchool(seeded: SeededSchool): Promise<string> {
   const { classes, families = [], key, staff } = seeded;
   const id = await writeSchoolRow(seeded);
-  const opened = openYear({ code: seeded.place, year: seeded.year });
+  const opened = openYear({ changes: seeded.rules, code: seeded.place, year: seeded.year });
 
   if (!opened.ok) {
     throw new Error(`${seeded.name}'s year doesn't open: ${opened.issues.join(", ")}`);
@@ -209,7 +216,7 @@ export async function writeSchool(seeded: SeededSchool): Promise<string> {
         data: {
           endsOn: new Date(rules.ends),
           id: yearId,
-          name: String(seeded.year),
+          name: nameYear(rules),
           rules,
           startsOn: new Date(rules.starts),
           state: "open",

@@ -1,4 +1,24 @@
 import { type SchoolCapability } from "./access/define-school-capability";
+import {
+  addClassSubject,
+  addStudentsToClass,
+  changeClass,
+  removeClass,
+  removeClassSubject,
+  setClassCurriculum,
+  setSubjectHours,
+} from "./classes/change-class";
+import { listClasses } from "./classes/list-classes";
+import { makeClass } from "./classes/make-class";
+import { seeClassSetup } from "./classes/see-class-setup";
+import { listTeachers, setClassTeacher, setSubjectTeacher } from "./classes/teachers";
+import { listCourseGrades } from "./courses/course-shelf";
+import {
+  giveCourseToClass,
+  giveCourseToGrade,
+  takeCourseFromClass,
+  takeCourseFromGrade,
+} from "./courses/give-course";
 import { askToCorrectAlert, listAlerts, saveHealthNote } from "./people/health-notes";
 import {
   addSchoolToNetwork,
@@ -7,6 +27,20 @@ import {
   removeSchoolFromNetwork,
 } from "./schools/join-network";
 import { changeSchoolLook, seeSchoolLook } from "./schools/school-look";
+import { seeSchoolTools, switchSchoolTool } from "./settings/change-tools";
+import {
+  bringCurriculum,
+  previewOwnCurriculum,
+  removeOwnCurriculum,
+  seeCurricula,
+  setYearCurriculum,
+} from "./settings/curricula";
+import { changeGrading, previewGrading, seeGrading } from "./settings/grading";
+import { addSchoolDays, removeSchoolDays, setHolidayDate } from "./years/change-days";
+import { setDayLength, setSchoolCycle, setYearDates, splitYear } from "./years/change-year";
+import { makeNextYear, seeNextYear } from "./years/next-year";
+import { closeSchoolYear, dropDraftYear, openSchoolYear } from "./years/open-and-close";
+import { listSchoolYears, seeSchoolYear } from "./years/see-school-year";
 
 /**
  * Everything a person can see or change in a school. The permission test runs over it, so one that isn't
@@ -22,4 +56,48 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   removeSchoolFromNetwork,
   saveHealthNote,
   seeSchoolLook,
+
+  // The year, its classes and how the school works.
+  addClassSubject,
+  addStudentsToClass,
+  changeClass,
+  removeClass,
+  removeClassSubject,
+  setClassCurriculum,
+  setSubjectHours,
+  listClasses,
+  makeClass,
+  seeClassSetup,
+  listTeachers,
+  setClassTeacher,
+  setSubjectTeacher,
+  listCourseGrades,
+  giveCourseToClass,
+  giveCourseToGrade,
+  takeCourseFromClass,
+  takeCourseFromGrade,
+  seeSchoolTools,
+  switchSchoolTool,
+  bringCurriculum,
+  previewOwnCurriculum,
+  removeOwnCurriculum,
+  seeCurricula,
+  setYearCurriculum,
+  changeGrading,
+  previewGrading,
+  seeGrading,
+  addSchoolDays,
+  removeSchoolDays,
+  setHolidayDate,
+  setDayLength,
+  setSchoolCycle,
+  setYearDates,
+  splitYear,
+  makeNextYear,
+  seeNextYear,
+  closeSchoolYear,
+  dropDraftYear,
+  openSchoolYear,
+  listSchoolYears,
+  seeSchoolYear,
 ];
