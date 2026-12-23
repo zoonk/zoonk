@@ -1,5 +1,6 @@
 import { type CourseOutlineNeed } from "@zoonk/core/library/curriculum/curriculum-scope";
 import { listSkillExtensions } from "@zoonk/core/library/curriculum/skill-extensions";
+import { listGoalPreparation } from "@zoonk/core/lookahead/goal-preparation";
 import { type GoalLearner, readGoalLearner } from "@zoonk/core/lookahead/learner-lookahead";
 import { endLessonsAsk } from "@zoonk/core/lookahead/lessons-ask";
 import { listPlanOutlineNeeds } from "@zoonk/core/lookahead/plan-outline-needs";
@@ -22,6 +23,20 @@ export async function readGoalLearnerStep(goalId: string): Promise<GoalLearner |
   "use step";
 
   return readGoalLearner(goalId);
+}
+
+/** The topics the goal's learner is about to reach that no lesson teaches yet. */
+export async function listStandInSkillsStep(goalId: string): Promise<string[]> {
+  "use step";
+
+  const learner = await readGoalLearner(goalId);
+
+  if (!learner) {
+    return [];
+  }
+
+  const { standInSkillIds } = await listGoalPreparation({ goalId, userId: learner.userId });
+  return standInSkillIds;
 }
 
 export async function readPlanFirstSkillStep(goalId: string): Promise<string | null> {

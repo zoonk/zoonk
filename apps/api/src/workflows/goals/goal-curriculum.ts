@@ -22,7 +22,6 @@ import {
   goalConnectionsWorkflow,
 } from "../plans/goal-connections-workflow";
 import { updateCoursesBehind } from "../products/product-releases";
-import { listGoalPreparationStep } from "../sessions/steps/session-preparation-steps";
 import { isBuiltBeforeResearch } from "./goal-content-inputs";
 import { type BuiltGraph } from "./goal-graph";
 import { startOutlines } from "./goal-outlines";
@@ -31,7 +30,7 @@ import { type GoalRunContext } from "./goal-run-context";
 import { setUpPlan } from "./plan-setup";
 import { type SavedCurriculum, openPrepared, prepareCurriculum } from "./prepared-curriculum";
 import { readSkillLevelsStep, saveExamSkillGraphStep } from "./steps/goal-curriculum-steps";
-import { readPlanFirstSkillStep } from "./steps/goal-lookahead-steps";
+import { listStandInSkillsStep, readPlanFirstSkillStep } from "./steps/goal-lookahead-steps";
 import { createGoalPlanStep, linkGoalCourseEditionStep } from "./steps/goal-plan-steps";
 import { goalProgressStep } from "./steps/goal-progress-step";
 
@@ -97,17 +96,14 @@ async function createPlanAndOutlines({
 
   await goalProgressStep({ entityId: goalId, status: "completed", step: "createPlan" });
 
-  const [firstSkillId, preparation, levels] = await Promise.all([
+  const [firstSkillId, standInSkillIds, levels] = await Promise.all([
     readPlanFirstSkillStep(goalId),
-    listGoalPreparationStep({ goalId, userId: inputs.goal.userId }),
+    listStandInSkillsStep(goalId),
     readSkillLevelsStep(Object.values(idsByKey)),
   ]);
 
   const near = keepNearCourseBands({
-    nearSkillIds: new Set([
-      ...preparation.standInSkillIds,
-      ...(firstSkillId ? [firstSkillId] : []),
-    ]),
+    nearSkillIds: new Set([...standInSkillIds, ...(firstSkillId ? [firstSkillId] : [])]),
     needs: groupGoalCourseBands({ graph, idsByKey, levels }),
   });
 

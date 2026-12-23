@@ -27,6 +27,7 @@ import {
   type ContentAnalytics,
   toContentAnalytics,
 } from "@zoonk/core/library/generation/content-analytics";
+import { readGoalLearner } from "@zoonk/core/lookahead/learner-lookahead";
 import { requestLessonGenerationFor } from "@zoonk/core/lookahead/request-lesson-generation";
 import { saveChapter } from "../../courses/steps/save-chapter";
 import { type LessonContentInput } from "../../lessons/lesson-content-workflow";
@@ -187,18 +188,24 @@ export type OpeningLessonRequest = { cache: NonNullable<OnboardingProgress["cach
 
 export async function requestOpeningLessonStep({
   analytics,
+  goalId,
   lessonId,
-  userId,
 }: {
   analytics?: ContentAnalytics;
+  goalId: string;
   lessonId: string;
-  userId: string;
 }): Promise<OpeningLessonRequest> {
   "use step";
 
+  const learner = await readGoalLearner(goalId);
+
+  if (!learner) {
+    return { cache: "cold", status: "other" };
+  }
+
   const writing = await requestLiveLessonWriting({
     lessonId,
-    request: () => requestLessonGenerationFor({ lessonId, userId }),
+    request: () => requestLessonGenerationFor({ lessonId, userId: learner.userId }),
   });
 
   if (writing.status !== "start") {

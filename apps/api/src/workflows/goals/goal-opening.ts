@@ -143,30 +143,28 @@ async function writeOpeningLesson({
   context,
   goalId,
   lesson,
-  userId,
 }: {
   context: GoalRunContext;
   goalId: string;
   lesson: OpeningLesson;
-  userId: string;
 }): Promise<OpeningLessonWriting> {
   await reportLessonWriting(goalId, lesson);
-  return startOpeningLesson({ context, lessonId: lesson.id, userId });
+  return startOpeningLesson({ context, goalId, lessonId: lesson.id });
 }
 
 async function startOpeningLesson({
   context,
+  goalId,
   lessonId,
-  userId,
 }: {
   context: GoalRunContext;
+  goalId: string;
   lessonId: string;
-  userId: string;
 }): Promise<OpeningLessonWriting> {
   const request = await requestOpeningLessonStep({
     analytics: context.analytics,
+    goalId,
     lessonId,
-    userId,
   });
 
   if (request.status === "start") {
@@ -240,14 +238,7 @@ export function openGoal({
 
   const writing = saved
     .then((opening) =>
-      opening
-        ? writeOpeningLesson({
-            context,
-            goalId: goal.id,
-            lesson: opening.lesson,
-            userId: goal.userId,
-          })
-        : null,
+      opening ? writeOpeningLesson({ context, goalId: goal.id, lesson: opening.lesson }) : null,
     )
     .catch(async (error: unknown) => {
       await reportFromWorkflow("Writing a goal's first lesson failed", { error });
@@ -301,9 +292,9 @@ export function stageAudienceOpening({
   inputs: GoalCurriculumInputs;
   scope: CurriculumScope;
 }): { playable: Promise<AudienceOpening>; skill: Promise<GoalOpeningSkill> } {
-  const { userId } = inputs.goal;
+  const { id: goalId, userId } = inputs.goal;
 
-  const started = readStartedGoalOpeningStep(inputs.goal.id).then(async (kept) => {
+  const started = readStartedGoalOpeningStep(goalId).then(async (kept) => {
     const existing = kept ?? (await findReusableGoalOpeningStep({ inputs, scope }));
 
     if (existing) {
@@ -321,7 +312,7 @@ export function stageAudienceOpening({
   });
 
   const playable = started.then(async ({ lessonId, opening }) => {
-    const lesson = await startOpeningLesson({ context, lessonId, userId });
+    const lesson = await startOpeningLesson({ context, goalId, lessonId });
 
     if (!(await lesson.ready())) {
       throw new Error("The audience rebuild's opening lesson isn't playable.");

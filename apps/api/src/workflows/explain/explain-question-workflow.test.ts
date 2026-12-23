@@ -14,6 +14,7 @@ import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sou
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
+import { linkGuestAccount } from "../../../../../packages/auth/src/guests/link-guest-account";
 import { ExpectedRunFailureError } from "../_shared/expected-run-failure";
 import { StreamedRunFailureError } from "../_shared/streamed-run-failure";
 import { getStreamedEvents } from "../_test-utils/parse-stream-events";
@@ -452,6 +453,27 @@ describe(explainQuestionWorkflow, () => {
         lessonId: result.lessonId,
       }),
     ]);
+  });
+
+  it("answers a guest who makes an account while their question is explained", async () => {
+    const { goal, user } = await explainGoal(
+      `should I sell my own shares this week? ${crypto.randomUUID()}`,
+    );
+
+    const account = await userFixture();
+    await prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } });
+    mockGenerality(false);
+
+    vi.mocked(generateQuickExplanation).mockImplementation(async () => {
+      await linkGuestAccount({ account: { id: account.id }, guestUserId: user.id });
+      return taskResult(explanation(`Investing ${crypto.randomUUID().slice(0, 8)}`));
+    });
+
+    const result = await explainQuestionWorkflow({ goalId: goal.id });
+
+    await expect(
+      prisma.lesson.findUniqueOrThrow({ where: { id: result.lessonId ?? "" } }),
+    ).resolves.toMatchObject({ contentStatus: "completed", ownerId: account.id });
   });
 
   it("draws the pictures a new explanation asks for, and none again when it's reused", async () => {
