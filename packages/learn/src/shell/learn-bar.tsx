@@ -7,7 +7,7 @@ import { useExtracted } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { useLearnRoutes } from "../learn-context";
 import { LearnLink } from "../learn-link";
-import { goBackTo } from "./app-history";
+import { goBackOnClick } from "./app-history";
 import { NO_WAY_BACK, type NoWayBack } from "./learn-shell";
 
 /** `PageTopBar`'s height: a title above this line is under the bar. */
@@ -94,16 +94,6 @@ function noWayBack(cases: (NoWayBack | false | undefined)[]) {
   };
 }
 
-/** A plain click returns through history when the page behind is the link's own, as it was left. */
-function returnBack(event: React.MouseEvent<HTMLAnchorElement>) {
-  const isPlainClick =
-    event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
-
-  if (isPlainClick && goBackTo(event.currentTarget.href)) {
-    event.preventDefault();
-  }
-}
-
 /** `label` names the page at `href`; a tab's page needs none. */
 function LearnBackLink({
   className,
@@ -125,7 +115,9 @@ function LearnBackLink({
   return (
     <BackLink
       aria-label={t("Back to {page}", { page: name })}
-      render={<LearnLink className={className} href={destination} onClick={returnBack} ref={ref} />}
+      render={
+        <LearnLink className={className} href={destination} onClick={goBackOnClick} ref={ref} />
+      }
     >
       {name}
     </BackLink>

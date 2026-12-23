@@ -98,7 +98,7 @@ function RecordingResult({
       <ActivityCanvas labelId={labelId}>
         <div className="flex flex-col gap-4">
           {take && <TakePlayer take={take} />}
-          <p className="text-foreground text-lg font-medium wrap-anywhere">
+          <p className="text-foreground text-lg font-medium wrap-anywhere empty:hidden">
             {feedback && start >= 0 ? (
               <>
                 {transcript.slice(0, start)}

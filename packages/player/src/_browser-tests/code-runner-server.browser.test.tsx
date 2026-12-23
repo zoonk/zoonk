@@ -320,6 +320,24 @@ describe("a code runner in a language our servers run", () => {
     );
   });
 
+  it("says when the host runs no code, and still lets them see the solution and go on", async () => {
+    const lesson = buildLesson([activityStep({ content: javaRunner })]);
+
+    render(
+      <LearnProvider adapters={LEARN_ADAPTERS}>
+        {lessonPlayerElement({ adapters: buildAdapters(lesson), lesson })}
+      </LearnProvider>,
+    );
+
+    await runButton().click();
+
+    await expect.element(page.getByText("Java code doesn’t run in a preview.")).toBeVisible();
+
+    await page.getByRole("button", { exact: true, name: "Solution" }).click();
+
+    await expect.element(page.getByRole("button", { name: "Continue" })).toBeEnabled();
+  });
+
   it("says a program over the size limit is too long, without sending it or offering to try again", async () => {
     const runCode = vi.fn<RunCode>(async () => printed("Hello\n"));
     openJava(runCode);
