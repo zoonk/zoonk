@@ -9,7 +9,7 @@ import {
   toAnswerKey,
 } from "@zoonk/core/brands/courses/saved-answer";
 import { type AnswerDraft, type LessonDraft } from "./draft-schema";
-import { type QuestionView, findLive, namesOf } from "./draft-views";
+import { type QuestionView, findLive } from "./draft-views";
 
 /** What people get back on a screen or a practice question, as this person has it. */
 export type AnswerView = {
@@ -24,11 +24,10 @@ export type AnswerView = {
   theirs?: string;
 };
 
-/** Where answers are: a screen by any id it had, or a practice question. */
+/** Where answers are: a screen or a practice question, by what it goes by. */
 export type AnswerPlace = {
   id: string;
   live: readonly SavedAnswer[];
-  names: readonly string[];
   /** Its words change, so what a model answered about the old ones goes. */
   willChange: boolean;
 };
@@ -39,8 +38,8 @@ function isSameAsked(left: AskedFor, right: AskedFor): boolean {
   return toAnswerKey("", left) === toAnswerKey("", right);
 }
 
-function findDrafts(draft: LessonDraft, { names }: AnswerPlace) {
-  return Object.entries(draft.answers).filter(([, { placeId }]) => names.includes(placeId));
+function findDrafts(draft: LessonDraft, { id }: AnswerPlace) {
+  return Object.entries(draft.answers).filter(([, { placeId }]) => placeId === id);
 }
 
 function toView(
@@ -189,7 +188,7 @@ export function toSentAnswers(
 
     const was = place.savedAnswers.find((answer) => isSameAsked(answer.asked, asked))?.text ?? null;
 
-    return (text || null) === was ? [] : [{ asked, placeId: place.id, text: text || null, was }];
+    return (text || null) === was ? [] : [{ asked, placeId: place.key, text: text || null, was }];
   });
 }
 
@@ -202,12 +201,7 @@ export function toAddedAnswers(draft: LessonDraft, key: string) {
 }
 
 export function toQuestionPlace({ isChanged, key, live }: QuestionView): AnswerPlace {
-  return {
-    id: key,
-    live: live?.savedAnswers ?? [],
-    names: live ? namesOf(live) : [key],
-    willChange: isChanged,
-  };
+  return { id: key, live: live?.savedAnswers ?? [], willChange: isChanged };
 }
 
 export function toScreenPlace({
@@ -219,10 +213,5 @@ export function toScreenPlace({
   key: string;
   live: LessonScreen | null;
 }): AnswerPlace {
-  return {
-    id: key,
-    live: live?.savedAnswers ?? [],
-    names: live ? namesOf(live) : [key],
-    willChange: hasNewWords,
-  };
+  return { id: key, live: live?.savedAnswers ?? [], willChange: hasNewWords };
 }

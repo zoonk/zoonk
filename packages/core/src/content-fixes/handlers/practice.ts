@@ -8,6 +8,7 @@ import {
   type Resolution,
   nonEmptyText,
   refuse,
+  toJson,
 } from "../_utils/resolved-change";
 import { isPrivateQuestion, loadBankItem } from "./bank-item";
 import {
@@ -20,6 +21,8 @@ import {
   toRevertedSet,
   toSetProposal,
 } from "./fix-handler";
+import { companyAnswersSchema } from "./lesson-screens/schema";
+import { readQuestionAnswers } from "./question-answers";
 
 type ExplanationStored = {
   fields: FieldChange[];
@@ -106,11 +109,18 @@ async function resolveExplanation(
 
 type RetirementStored<Op extends "retire" | "unretire"> = { id: string; model: "Item"; op: Op };
 
+const takenSchema = z.object({ answers: companyAnswersSchema, content: z.json() });
+
+type RetireStored = RetirementStored<"retire"> & {
+  /** What it asked and what the company wrote for its answers. Older changes have none. */
+  taken?: z.infer<typeof takenSchema>;
+};
+
 export async function resolveItemRetire(
   db: TransactionClient,
   id: string,
   scope: FixScope,
-): Promise<Resolution<RetirementStored<"retire">>> {
+): Promise<Resolution<RetireStored>> {
   const loaded = await loadBankItem(db, { allowAskedCheck: true, id, scope });
 
   if (!loaded.ok) {
@@ -120,7 +130,12 @@ export async function resolveItemRetire(
   return {
     effects: [{ itemId: id, kind: "itemRetired" }],
     ok: true,
-    stored: { id, model: "Item", op: "retire" },
+    stored: {
+      id,
+      model: "Item",
+      op: "retire",
+      taken: { answers: await readQuestionAnswers(db, id), content: toJson(loaded.item.content) },
+    },
     unit: { id, kind: "item" },
   };
 }
@@ -224,7 +239,7 @@ export const itemRetire = defineFixHandler({
   },
   resolve: (db, proposed, scope) => resolveItemRetire(db, proposed.id, scope),
   revert: (db, stored, _context, scope) => resolveItemRestore(db, stored.id, scope),
-  stored: retirementStored("retire"),
+  stored: retirementStored("retire").extend({ taken: takenSchema.optional() }),
   table: sql`items`,
   targets: retirementTarget,
   toProposed: ({ id }) => ({ id, model: "Item" as const, retire: true as const }),

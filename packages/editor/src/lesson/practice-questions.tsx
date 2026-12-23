@@ -14,12 +14,13 @@ import { withoutBold } from "@zoonk/utils/bold-parts";
 import { PlusIcon, Trash2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { TheirChange } from "../changes/their-change";
 import { type BlocksProps, ContentBlocks } from "./content-blocks";
-import { type Edit, readText } from "./content-paths";
+import { type Edit, readText, takeTheirs } from "./content-paths";
 import { toQuestionPlace } from "./draft-answers";
 import { type LessonMissing } from "./draft-checks";
 import { type QuestionView } from "./draft-views";
-import { isBlank } from "./layout";
+import { findUntold, isBlank } from "./layout";
 import { readPracticeBlocks } from "./practice-layout";
 import { type AnswersEdit, SavedAnswers } from "./saved-answers";
 
@@ -60,7 +61,8 @@ function OpenQuestion({
   view: QuestionView;
 }) {
   const t = useExtracted();
-  const { content, live } = view;
+  const { conflicts, content, live } = view;
+  const untold = findUntold(readPracticeBlocks(view), conflicts);
 
   const blocks = readPracticeBlocks(view).filter(
     (block) => !live || block.kind !== "line" || !block.line.isOptional || !isBlank(block.line),
@@ -78,7 +80,8 @@ function OpenQuestion({
       <ContentBlocks
         {...props}
         blocks={blocks}
-        conflicts={view.conflicts}
+        conflicts={conflicts}
+        content={content}
         live={live?.content ?? null}
         onEdit={(edit: Edit) => onEdit(() => edit(content))}
       />
@@ -92,6 +95,9 @@ function OpenQuestion({
         isTyped={live?.isTyped ?? false}
         place={toQuestionPlace(view)}
       />
+      {live && untold.length > 0 && props.canEdit && (
+        <TheirChange onTake={() => onEdit(takeTheirs(live.content, untold))} />
+      )}
       {view.isBack && (
         <p className="text-sm" data-their-change="" role="status">
           {t("Someone else changed this after you deleted it.")}

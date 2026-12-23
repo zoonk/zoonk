@@ -63,6 +63,9 @@ model ContentFix {
   /// The key a company's request came with, held by one fix of its batch, so the same request sent
   /// again finds that batch.
   requestKey        String?          @map("request_key")
+  /// What someone else had changed first and stayed out of that request, by the names it sent, so an
+  /// answer that got lost says the same again.
+  requestKept       String[]         @default([]) @map("request_kept")
   deciderId         String?          @map("decider_id") @db.Uuid
   decider           User?            @relation("ContentFixDecider", fields: [deciderId], references: [id], onDelete: SetNull)
   /// When it applied, went stale, was rejected or was withdrawn; an approved fix waiting to apply

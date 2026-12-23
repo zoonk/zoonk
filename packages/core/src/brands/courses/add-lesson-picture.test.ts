@@ -73,7 +73,7 @@ describe(addLessonPicture, () => {
               pictureId,
               was: { content: row.content, pictureId: row.picture?.id ?? null },
             },
-            id: row.id,
+            id: row.key,
           };
         }),
         organizationId: world.organizationId,

@@ -323,34 +323,6 @@ describe("a lesson's whole content, changed by hand", () => {
     });
   });
 
-  it("keeps a deleted screen whose words changed since", async () => {
-    const world = await ownWorld();
-    const { organizationId } = world;
-    const mine = await readLesson(world);
-    const [, second, ...rest] = mine.screens;
-
-    await press({
-      lesson: mine,
-      list: mine.screens.map((screen) =>
-        screen === second ? edited(screen, { ...screen.content, title: "Theirs" }) : keep(screen),
-      ),
-      organizationId,
-    });
-
-    await expect(
-      press({
-        lesson: mine,
-        list: mine.screens.filter((screen) => screen !== second).map((screen) => keep(screen)),
-        organizationId,
-      }),
-    ).resolves.toStrictEqual({ status: "changed" });
-
-    const now = await readLesson(world);
-
-    expect(now.screens).toHaveLength(rest.length + 2);
-    expect(lineOf(now.screens[1], "title")).toBe("Theirs");
-  });
-
   it("keeps a colleague's line saved while an older one is on its way", async () => {
     const world = await ownWorld();
     const { organizationId } = world;

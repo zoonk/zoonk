@@ -19,6 +19,7 @@ import { startTodayAtNoon } from "../_test-utils/today-at-noon";
 import { CANT_WRITE_TODAY, isChosenToday, setChosenToday } from "../lesson/use-today-choice";
 import { buildLesson, localAdapters } from "../preview/preview-lesson";
 import { contentStep, teachingStep } from "../preview/preview-steps";
+import { VisitChoicesProvider } from "../preview/visit-choices";
 
 const SAMPLE_ANSWER =
   "Because we can't pin down where the electron is. The cloud maps where it's most likely to be.";
@@ -188,6 +189,23 @@ describe("open answer skip", () => {
       await expect.element(page.getByRole("textbox")).not.toBeInTheDocument();
     },
   );
+
+  it("leaves a real lesson its writing after someone skipped it while trying one", async () => {
+    const lesson = buildLesson([explanationStep(), teachingStep("explanation")]);
+
+    const tried = render(
+      <VisitChoicesProvider>{lessonPlayerElement({ lesson })}</VisitChoicesProvider>,
+    );
+
+    await chooseScreenOption(SKIP_WRITING);
+
+    await expect.element(writingSkippedNotice()).toBeVisible();
+
+    tried.unmount();
+    renderLessonPlayer({ lesson });
+
+    await expect.element(page.getByRole("textbox")).toBeVisible();
+  });
 
   it("puts the writing back with Turn back on, for this lesson and the rest of today", async () => {
     const writing = explanationStep();

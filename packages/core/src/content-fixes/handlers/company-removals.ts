@@ -1,6 +1,8 @@
 import { DbNull, type TransactionClient, sql } from "@zoonk/db";
+import { LessonScreenSuggestion } from "@zoonk/db/enums";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
+import { COMPANY_WRITER } from "../../library/courses/whole-course";
 import { type FixScope, isPrivateTo } from "../_utils/fix-scope";
 import {
   type FixUnit,
@@ -53,6 +55,8 @@ function removalHandlers<
   Model extends "AnswerExplanation" | "ChapterMindMap" | "TutorFigure" | "TutorSharedAnswer",
 >(spec: {
   drop: (tx: TransactionClient, id: string) => Promise<unknown>;
+  /** Who wrote what's at the place it had, for something a place holds one of. */
+  findWriter?: (db: TransactionClient, row: Row) => Promise<string | null>;
   load: (db: TransactionClient, id: string, scope: FixScope) => Promise<Loaded | null>;
   model: Model;
   putBack: (tx: TransactionClient, row: Row) => Promise<unknown>;
@@ -106,6 +110,10 @@ function removalHandlers<
   ): Promise<Resolution<z.infer<typeof comeback>>> {
     if (await spec.load(db, id, scope)) {
       return refuse(`This ${spec.model} is there again.`);
+    }
+
+    if ((await spec.findWriter?.(db, row)) === COMPANY_WRITER) {
+      return refuse(`Someone wrote another ${spec.model} there since.`);
     }
 
     return {
@@ -192,8 +200,22 @@ export function screenPartProblem(step: OnScreen, scope: FixScope): string | und
   return step.retiredAt || step.staged ? NOT_CURRENT_SCREEN : undefined;
 }
 
+/** The place a buddy's answer has, and the one an explanation has, as their rows name it. */
+const suggestionPlace = z.object({ stepId: idSchema, suggestion: z.enum(LessonScreenSuggestion) });
+
+const answerPlace = z.object({
+  itemId: idSchema.nullable(),
+  language: z.string(),
+  normalizedAnswer: z.string(),
+  stepId: idSchema.nullable(),
+});
+
 export const buddyAnswerRemoval = removalHandlers({
   drop: (tx, id) => tx.tutorSharedAnswer.delete({ where: { id } }),
+  findWriter: async (db, row) => {
+    const there = await db.tutorSharedAnswer.findFirst({ where: suggestionPlace.parse(row) });
+    return there?.model ?? null;
+  },
   load: async (db, id, scope) => {
     const found = await db.tutorSharedAnswer.findUnique({
       include: { step: ON_SCREEN },
@@ -213,9 +235,13 @@ export const buddyAnswerRemoval = removalHandlers({
     };
   },
   model: "TutorSharedAnswer",
-  putBack: (tx, row) =>
+  putBack: async (tx, row) => {
+    // Ours, written since for whoever asked next.
+    await tx.tutorSharedAnswer.deleteMany({ where: suggestionPlace.parse(row) });
+
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The row is the one this change deleted.
-    tx.tutorSharedAnswer.create({ data: row as never }),
+    return tx.tutorSharedAnswer.create({ data: row as never });
+  },
   rules:
     "The next person who taps that suggestion gets a new answer from Zoonk's AI, on the company's bill.",
   shows: "answer",
@@ -223,6 +249,10 @@ export const buddyAnswerRemoval = removalHandlers({
 
 export const explanationRemoval = removalHandlers({
   drop: (tx, id) => tx.answerExplanation.delete({ where: { id } }),
+  findWriter: async (db, row) => {
+    const there = await db.answerExplanation.findFirst({ where: answerPlace.parse(row) });
+    return there?.model ?? null;
+  },
   load: async (db, id, scope) => {
     const found = await db.answerExplanation.findUnique({
       include: { item: QUESTION_READERS, step: ON_SCREEN },
@@ -245,9 +275,12 @@ export const explanationRemoval = removalHandlers({
     };
   },
   model: "AnswerExplanation",
-  putBack: (tx, row) =>
+  putBack: async (tx, row) => {
+    await tx.answerExplanation.deleteMany({ where: answerPlace.parse(row) });
+
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The row is the one this change deleted.
-    tx.answerExplanation.create({ data: row as never }),
+    return tx.answerExplanation.create({ data: row as never });
+  },
   rules:
     "The next person who gives that answer and asks why gets a new one from Zoonk's AI, on the company's bill.",
   shows: "explanation",

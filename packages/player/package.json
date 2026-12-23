@@ -30,6 +30,7 @@
     "./preview/preview-link": "./src/preview/preview-link.tsx",
     "./preview/preview-replies": "./src/preview/preview-replies.ts",
     "./preview/preview-steps": "./src/preview/preview-steps.ts",
+    "./preview/visit-choices": "./src/preview/visit-choices.tsx",
     "./questions/ask-call-tutor-button": "./src/questions/ask-call-tutor-button.tsx",
     "./questions/ask-tutor": "./src/questions/ask-tutor.tsx",
     "./questions/call-tutor-drawer": "./src/questions/call-tutor-drawer.tsx",

@@ -89,6 +89,12 @@ export function listLines(blocks: readonly Block[]): Line[] {
   return blocks.flatMap((block) => (block.kind === "line" ? [block.line] : linesOf(block)));
 }
 
+/** What someone else changed too that no line shows, such as which rows there are. */
+export function findUntold(blocks: readonly Block[], conflicts: readonly string[][]): string[][] {
+  const told = new Set(listLines(blocks).map(({ path }) => path.join("\n")));
+  return conflicts.filter((path) => !told.has(path.join("\n")));
+}
+
 export function isBlank({ text }: Pick<Line, "text">): boolean {
   return text.trim() === "";
 }

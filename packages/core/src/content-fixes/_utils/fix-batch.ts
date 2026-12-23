@@ -134,6 +134,7 @@ export async function storeBatch<Refused = never>({
   batch,
   needsYes = false,
   proposer,
+  requestKept = [],
   requestKey,
   scope,
 }: {
@@ -143,6 +144,8 @@ export async function storeBatch<Refused = never>({
   /** The media waits for someone on the company's team to ask for it (`makeProposedMedia`). */
   needsYes?: boolean;
   proposer: FixProposer;
+  /** What of the request stays out, kept beside its key. */
+  requestKept?: readonly string[];
   requestKey?: string;
   scope: FixScope;
 }): Promise<Refused | { batchId: string; fixes: ContentFix[] }> {
@@ -173,6 +176,7 @@ export async function storeBatch<Refused = never>({
           proposerClientId: proposer.clientId,
           proposerId: proposer.userId,
           reason: proposal.reason,
+          requestKept: index === 0 ? [...requestKept] : [],
           requestKey: index === 0 ? requestKey : undefined,
           revertsId: proposal.revertsId,
           unit: fix.unit.kind,

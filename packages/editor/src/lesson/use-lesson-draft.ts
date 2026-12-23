@@ -97,10 +97,7 @@ export function useLessonDraft({
     offerUndo: (toastId: string) => offered.current.push(toastId),
     /** The press came to nothing, so the next one is new. */
     refuse: () => save({ ...latest.current.draft, requestKey: null }),
-    settle: (kept: readonly string[]) =>
-      update((current, { questions, screens }) =>
-        settleDraft({ draft: current, kept, questions, screens }),
-      ),
+    settle: (kept: readonly string[]) => update((current) => settleDraft(current, kept)),
     /** The draft as it's sent, kept on this device first, since the answer can get lost. */
     startPress: () => {
       leaveDraft();

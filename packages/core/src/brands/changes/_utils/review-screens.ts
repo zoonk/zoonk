@@ -68,6 +68,7 @@ const SCREEN_PARTS = {
   marks: "shown",
   mediaAssetId: "shown",
   optionPictures: "unseen",
+  originId: "ours",
   pictureAvailableAt: "ours",
   pictureRedraws: "ours",
   pictureRemovedAt: "ours",
@@ -175,9 +176,11 @@ function lessonPartItems(change: ScreensChange): LessonItem[] {
     { after: byId(after.sentences), before: byId(before.sentences), of: "words" as const },
   ];
 
-  const answers = (change.said ?? []).map((line) => ({
-    after: line.after,
-    before: line.before,
+  const taken = (change.taken ?? []).map(({ text }) => ({ after: null, before: text }));
+
+  const answers = [...(change.said ?? []), ...taken].map(({ after: now, before: was }) => ({
+    after: now,
+    before: was,
     correct: null,
     role: "text" as const,
   }));

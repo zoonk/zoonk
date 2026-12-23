@@ -58,7 +58,7 @@ describe("two people editing one lesson", () => {
     const longer = await readLesson(world);
     const [first] = longer.screens;
 
-    await press({ answers: [told(first?.id ?? "", "A tote.")], lesson: longer, organizationId });
+    await press({ answers: [told(first?.key ?? "", "A tote.")], lesson: longer, organizationId });
 
     await expect(undo(world, added)).resolves.toMatchObject({ fixes: [{ status: "applied" }] });
 
@@ -135,7 +135,7 @@ describe("two people editing one lesson", () => {
     });
 
     const longer = await readLesson(world);
-    const last = longer.screens.at(-1)?.id ?? "";
+    const last = longer.screens.at(-1)?.key ?? "";
 
     await press({ answers: [told(last, "A tote.")], lesson: longer, organizationId });
 
@@ -143,7 +143,7 @@ describe("two people editing one lesson", () => {
 
     const { screens } = await readLesson(world);
 
-    expect(screens.at(-1)).toMatchObject({ id: last, savedAnswers: [{ text: "A tote." }] });
+    expect(screens.at(-1)).toMatchObject({ key: last, savedAnswers: [{ text: "A tote." }] });
   });
 
   it("keeps a deleted screen a teammate has cited or answered since", async () => {
@@ -274,7 +274,7 @@ describe("two people editing one lesson", () => {
     });
 
     const now = await readLesson(world);
-    const next = now.questions.find(({ earlierIds }) => earlierIds.includes(typed.id));
+    const next = now.questions.find(({ key }) => key === typed.id);
 
     expect(next).toMatchObject({
       content: { question: "How many days do they have?" },
@@ -303,6 +303,92 @@ describe("two people editing one lesson", () => {
     expect(
       both.questions.filter(({ content }) => content.sampleAnswer === "Ten days."),
     ).toMatchObject([{ content: { question: "How many days do they have?" } }]);
+  });
+});
+
+describe("a change someone took back", () => {
+  it("leaves a teammate's later explanation on the question that comes back", async () => {
+    const world = await ownWorld();
+    const { organizationId, skillId } = world;
+
+    const content = {
+      acceptedAnswers: ["eight days"],
+      context: null,
+      image: null,
+      keyPoints: ["Eight days"],
+      question: "How long before it's due?",
+      sampleAnswer: "Eight days.",
+      visual: null,
+    };
+
+    const { id } = await itemFixture({ content, format: "typed", organizationId, skillId });
+
+    const reworded = await press({
+      lesson: await readLesson(world),
+      organizationId,
+      questions: [{ content: { ...content, question: "How many days?" }, id, was: content }],
+    });
+
+    const text = "One day too many.";
+
+    await press({
+      answers: [{ asked: { kind: "answer", words: "nine" }, placeId: id, text, was: null }],
+      lesson: await readLesson(world),
+      organizationId,
+    });
+
+    const undone = await undo(world, reworded);
+
+    expect(undone).toMatchObject({ fixes: [{ status: "applied" }] });
+
+    const now = await readLesson(world);
+    const back = now.questions.find(({ key }) => key === id);
+
+    expect(back).toMatchObject({ content: { question: content.question }, id });
+    expect(back?.savedAnswers.map((answer) => answer.text)).toStrictEqual([text]);
+
+    // Taking the undo back too brings the new wording with what it says by now.
+    await expect(undo(world, undone)).resolves.toMatchObject({ fixes: [{ status: "applied" }] });
+
+    const later = await readLesson(world);
+    const again = later.questions.find(({ key }) => key === id);
+
+    expect(again).toMatchObject({ content: { question: "How many days?" } });
+    expect(again?.savedAnswers.map((answer) => answer.text)).toStrictEqual([text]);
+  });
+
+  it("leaves an open draft its screen once a teammate's deletion is undone", async () => {
+    const world = await ownWorld();
+    const { organizationId } = world;
+    const lesson = await readLesson(world);
+    const [opening, second, ...rest] = lesson.screens;
+
+    if (!opening || !second) {
+      throw new Error("Expected two screens");
+    }
+
+    const deleted = await press({
+      lesson,
+      list: [opening, ...rest].map((screen) => keep(screen)),
+      organizationId,
+    });
+
+    await undo(world, deleted);
+
+    await press({
+      lesson,
+      list: [
+        keep(opening),
+        edited(second, { ...second.content, title: "Mine" }),
+        ...rest.map((screen) => keep(screen)),
+      ],
+      organizationId,
+    });
+
+    const { screens } = await readLesson(world);
+
+    expect(screens.map(({ key }) => key)).toStrictEqual(lesson.screens.map(({ key }) => key));
+    expect(screens[1]?.content.title).toBe("Mine");
   });
 });
 
@@ -344,6 +430,13 @@ describe("a press whose answer never came back", () => {
 
     // The same press again still names what a teammate changed first.
     await expect(press({ ...sent, list, requestKey })).resolves.toStrictEqual(answer);
+
+    // And so does it after a reload, when the lesson already has their title and the new screen.
+    const reloaded = await readLesson(world);
+
+    await expect(press({ lesson: reloaded, organizationId, requestKey })).resolves.toStrictEqual(
+      answer,
+    );
 
     await expect(
       press({

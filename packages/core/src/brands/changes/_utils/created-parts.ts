@@ -22,6 +22,7 @@ const createdParts = {
   Item: z.strictObject({
     content: z.json(),
     lessonId: z.string(),
+    originId: z.string().optional(),
     /** `content` as practice keeps it. */
     question: z.unknown(),
     skillId: z.string(),

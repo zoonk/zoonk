@@ -2,7 +2,7 @@
 import { type AnalyticsEvent } from "@zoonk/core/analytics/events";
 import { gradeStepAnswer, needsPrivateCheck } from "@zoonk/core/lesson-player/grade-step-answer";
 import { disputeSpokenTake } from "@zoonk/learn/speech/spoken-dispute";
-import { type Dispatch, useCallback, useEffect, useEffectEvent, useMemo } from "react";
+import { type Dispatch, use, useCallback, useEffect, useEffectEvent, useMemo } from "react";
 import { fromLocalGrade, revealGuess } from "./_utils/lesson-results";
 import { isServerGradedAnswer } from "./_utils/lesson-steps";
 import { type LessonPlayerActions } from "./lesson-player-context";
@@ -20,7 +20,12 @@ import { practiceActions } from "./practice-actions";
 import { useLessonRun } from "./use-lesson-run";
 import { usePageLifecycle } from "./use-page-lifecycle";
 import { type CheckContext, useStepGrading } from "./use-step-grading";
-import { CANT_TALK_TODAY, CANT_WRITE_TODAY, setChosenToday } from "./use-today-choice";
+import {
+  CANT_TALK_TODAY,
+  CANT_WRITE_TODAY,
+  KeptChoicesContext,
+  setChosenToday,
+} from "./use-today-choice";
 
 type ActionsInput = {
   adapters: LessonPlayerAdapters;
@@ -213,6 +218,8 @@ export function useLessonPlayerActions(options: ActionsInput) {
     writeExampleLines,
   ]);
 
+  const kept = use(KeptChoicesContext);
+
   const actions = useMemo(
     (): LessonPlayerActions => ({
       acceptRecording: recordingHandler(state, dispatch),
@@ -266,7 +273,7 @@ export function useLessonPlayerActions(options: ActionsInput) {
       knowThis: () => dispatch({ type: "knowThis" }),
       restoreSkipped: () => {
         const choice = state.notice === "speakingSkipped" ? CANT_TALK_TODAY : CANT_WRITE_TODAY;
-        setChosenToday(choice, false);
+        setChosenToday(choice, false, kept);
         dispatch({ type: "skipRestored" });
       },
       retryCompletion: () => dispatch({ type: "completionRetried" }),
@@ -278,7 +285,7 @@ export function useLessonPlayerActions(options: ActionsInput) {
       skipSpeaking: (stepIds, { opening }) => dispatch({ opening, stepIds, type: "skipSpeaking" }),
       skipSteps: (stepIds) => dispatch({ stepIds, type: "skipSteps" }),
       skipWriting: () => {
-        setChosenToday(CANT_WRITE_TODAY, true);
+        setChosenToday(CANT_WRITE_TODAY, true, kept);
         dispatch({ type: "skipWriting" });
       },
       startPractice: () => {
@@ -295,6 +302,7 @@ export function useLessonPlayerActions(options: ActionsInput) {
       dispatch,
       ensureRun,
       keepDispute,
+      kept,
       resendUnsaved,
       state,
       submitSpokenAnswer,

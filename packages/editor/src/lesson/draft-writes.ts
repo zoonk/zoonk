@@ -1,8 +1,4 @@
-import {
-  type LessonIdea,
-  type LessonScreen,
-  type PracticeQuestion,
-} from "@zoonk/core/brands/courses/get-brand-lesson";
+import { type LessonIdea, type LessonScreen } from "@zoonk/core/brands/courses/get-brand-lesson";
 import { toAnswerKey } from "@zoonk/core/brands/courses/saved-answer";
 import { type StepKind } from "@zoonk/db/enums";
 import { type JsonObject } from "@zoonk/utils/json";
@@ -10,9 +6,7 @@ import { type LessonDraft, NO_DRAFT, type ScreenDraft } from "./draft-schema";
 import {
   type QuestionView,
   type ScreenView,
-  findLive,
   listInTheirOrder,
-  namesOf,
   showsIdeas,
   toOwnAnswers,
   toSeen,
@@ -30,8 +24,9 @@ export function writeScreen(
   view: ScreenView,
   change: ScreenChange,
 ): LessonDraft {
-  const { beside, conflicts, content, isDrawn, isTheirs, kind, live, picture, sourceTitle } = view;
-  const key = live ? (namesOf(live).find((name) => draft.screens[name]) ?? view.key) : view.key;
+  const { beside, conflicts, content, isDrawn, isTheirs, key, kind, live, picture, sourceTitle } =
+    view;
+
   const before = draft.screens[key];
 
   // What someone else changed too stays in sight until this person settles it.
@@ -66,18 +61,12 @@ function withOrder({
   keys: string[];
   screens: readonly LessonScreen[];
 }): LessonDraft {
-  // By the name the draft knows each by, so one someone else deletes keeps its place.
-  const toDraftName = (key: string) => {
-    const live = findLive(screens, key);
-    return (live && namesOf(live).find((name) => draft.screens[name])) ?? key;
-  };
-
   return {
     ...draft,
     order: {
-      base: screens.map(({ id }) => id),
+      base: screens.map(({ key }) => key),
       deleted: { ...draft.order?.deleted, ...deleted },
-      keys: keys.map((key) => toDraftName(key)),
+      keys,
     },
   };
 }
@@ -145,12 +134,12 @@ function without<Row>(rows: Record<string, Row>, isGone: (row: Row, name: string
 }
 
 /** What this person wrote on a screen or a question, whose card is the only place to read it. */
-function withoutPlace(draft: LessonDraft, names: ReadonlySet<string>): LessonDraft {
+function withoutPlace(draft: LessonDraft, key: string): LessonDraft {
   return {
     ...draft,
-    answers: without(draft.answers, ({ placeId }) => names.has(placeId)),
-    questions: without(draft.questions, (_, name) => names.has(name)),
-    screens: without(draft.screens, (_, name) => names.has(name)),
+    answers: without(draft.answers, ({ placeId }) => placeId === key),
+    questions: without(draft.questions, (_, name) => name === key),
+    screens: without(draft.screens, (_, name) => name === key),
   };
 }
 
@@ -171,11 +160,8 @@ export function deleteScreen({
   const hasRecap = left.some((view) => showsIdeas(view, list.length));
 
   return withOrder({
-    deleted: live ? { [live.id]: toSeen(live) } : {},
-    draft: {
-      ...withoutPlace(draft, new Set([key, ...(live ? namesOf(live) : [])])),
-      ideas: hasRecap ? draft.ideas : null,
-    },
+    deleted: live ? { [key]: toSeen(live) } : {},
+    draft: { ...withoutPlace(draft, key), ideas: hasRecap ? draft.ideas : null },
     keys: left.map((view) => view.key),
     screens,
   });
@@ -187,7 +173,7 @@ export function putBackScreen({
   before,
   draft,
   screens,
-  view: { key, live },
+  view: { key },
 }: {
   at: number;
   before: LessonDraft;
@@ -195,18 +181,17 @@ export function putBackScreen({
   screens: readonly LessonScreen[];
   view: ScreenView;
 }): LessonDraft {
-  const names = new Set([key, ...(live ? namesOf(live) : [])]);
   const keys = viewScreens({ draft, screens }).map((view) => view.key);
 
   const back: LessonDraft = {
     ...draft,
-    answers: { ...without(before.answers, ({ placeId }) => !names.has(placeId)), ...draft.answers },
+    answers: { ...without(before.answers, ({ placeId }) => placeId !== key), ...draft.answers },
     ideas: draft.ideas ?? before.ideas,
     order: draft.order && {
       ...draft.order,
-      deleted: without(draft.order.deleted, (_, name) => names.has(name)),
+      deleted: without(draft.order.deleted, (_, name) => name === key),
     },
-    screens: { ...draft.screens, ...without(before.screens, (_, name) => !names.has(name)) },
+    screens: { ...draft.screens, ...without(before.screens, (_, name) => name !== key) },
   };
 
   return withOrder({ draft: back, keys: keys.toSpliced(at, 0, key), screens });
@@ -216,7 +201,7 @@ export function deleteQuestion(
   draft: LessonDraft,
   { content, key, live }: QuestionView,
 ): LessonDraft {
-  const left = withoutPlace(draft, new Set([key, ...(live ? namesOf(live) : [])]));
+  const left = withoutPlace(draft, key);
 
   return live
     ? {
@@ -240,12 +225,11 @@ export function writeQuestion(
   { conflicts, key, live }: QuestionView,
   content: JsonObject,
 ): LessonDraft {
-  const name = (live && namesOf(live).find((other) => draft.questions[other])) ?? key;
-  const before = draft.questions[name];
+  const before = draft.questions[key];
   const was = live && conflicts.length === 0 ? live.content : (before?.was ?? null);
   const written = { content, isDeleted: false, sent: before?.sent ?? null, was, wasAnswers: [] };
 
-  return { ...draft, questions: { ...draft.questions, [name]: written } };
+  return { ...draft, questions: { ...draft.questions, [key]: written } };
 }
 
 /**
@@ -273,37 +257,21 @@ export function startPress(draft: LessonDraft): LessonDraft & { requestKey: stri
 }
 
 /** Lets go of what just went live, and of nothing someone else changed first (`kept`). */
-export function settleDraft({
-  draft,
-  kept,
-  questions,
-  screens,
-}: {
-  draft: LessonDraft;
-  kept: readonly string[];
-  questions: readonly PracticeQuestion[];
-  screens: readonly LessonScreen[];
-}): LessonDraft {
-  const isKept = (key: string) => {
-    const live = findLive(screens, key) ?? findLive(questions, key);
-    return kept.some((id) => id === key || (live && namesOf(live).includes(id)));
-  };
-
-  const drop = <Row>(rows: Record<string, Row>) => without(rows, (_, name) => !isKept(name));
+export function settleDraft(draft: LessonDraft, kept: readonly string[]): LessonDraft {
+  const drop = <Row>(rows: Record<string, Row>) => without(rows, (_, key) => !kept.includes(key));
   const deleted = drop(draft.order?.deleted ?? {});
   const keepsOrder = kept.includes("order") || Object.keys(deleted).length > 0;
 
   return {
     ...NO_DRAFT,
-    answers: without(draft.answers, ({ asked, placeId }) => {
-      const live = findLive(screens, placeId) ?? findLive(questions, placeId);
-      const names = [placeId, ...(live ? namesOf(live) : [])];
-      return !names.some((name) => kept.includes(toAnswerKey(name, asked)));
-    }),
+    answers: without(
+      draft.answers,
+      ({ asked, placeId }) => !kept.includes(toAnswerKey(placeId, asked)),
+    ),
     ideas: kept.includes("ideas") ? draft.ideas : null,
     order: draft.order && keepsOrder ? { ...draft.order, deleted } : null,
     questions: drop(draft.questions),
     screens: drop(draft.screens),
-    topics: without(draft.topics, (_, id) => !kept.includes(id)),
+    topics: drop(draft.topics),
   };
 }

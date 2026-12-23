@@ -187,11 +187,14 @@ function readChange(change: StoredChange, names: ReviewNames): ReviewItem[] {
     case "archive":
       return [{ change: "archived", kind: "presence" }];
     case "restore":
-      return [{ change: "restored", kind: "presence" }];
+      return [{ change: "restored", kind: "presence" }, ...answerItems(change)];
     case "forget":
       return [{ kind: "forgotten" }];
     case "retire":
-      return questionItems({ change: "removed", id: change.id, names });
+      return [
+        ...questionItems({ change: "removed", id: change.id, names }),
+        ...answerItems(change),
+      ];
     case "unretire":
       return questionItems({ change: "restored", id: change.id, names });
     case "setScreens":
@@ -219,6 +222,16 @@ function readChange(change: StoredChange, names: ReviewNames): ReviewItem[] {
     default:
       return fieldItems(change, names);
   }
+}
+
+/** What people read after a wrong answer, where a question goes, comes back or is replaced. */
+function answerItems(change: StoredChange): ReviewItem[] {
+  const answers = ("answers" in change && change.answers) || [];
+  const taken = change.op === "retire" ? (change.taken?.answers ?? []) : [];
+
+  return [...answers, ...taken.map(({ text }) => ({ after: null, before: text }))].map(
+    ({ after, before }) => ({ after, before, kind: "field", part: null }),
+  );
 }
 
 type WithFields = Extract<StoredChange, { fields: unknown }>;
@@ -326,13 +339,9 @@ function fieldItems(change: StoredChange, names: ReviewNames): ReviewItem[] {
       : toFieldItem(field.field, field.before, field.after);
   });
 
-  const answers = ("answers" in change && change.answers) || [];
-
   return [
     ...items,
-    ...answers.flatMap(({ explanation }): ReviewItem[] =>
-      explanation ? [{ after: explanation, before: null, kind: "field", part: null }] : [],
-    ),
+    ...answerItems(change),
     ...(losesDrawing(change) ? [{ kind: "unseen" as const }] : []),
   ];
 }

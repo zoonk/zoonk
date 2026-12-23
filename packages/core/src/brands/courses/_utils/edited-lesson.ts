@@ -1,28 +1,51 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
-import { type StoredChange } from "../../../content-fixes/contract";
+import { toOriginId } from "../../../content-fixes/_utils/origin-id";
+import { type StoredChange, contentFixChangesSchema } from "../../../content-fixes/contract";
 import { readAnswerRows } from "../../../content-fixes/handlers/lesson-screens/said-answers";
 import { COMPANY_WRITER } from "../../../library/courses/whole-course";
 import { CURRENT_STEPS } from "../../../library/lessons/lesson-versions";
 import { readIdeas } from "./lesson-ideas";
 import { type CurrentScreen } from "./merge-screens";
 import { readBeside } from "./screen-beside";
-import { readEarlierIds, readRowChanges } from "./screen-lineage";
 
 type Lists = Extract<StoredChange, { op: "setScreens" }>;
-type Added = Extract<NonNullable<Lists["proposal"]>["screens"][number], { kind: string }>;
+export type AddedScreen = Extract<
+  NonNullable<Lists["proposal"]>["screens"][number],
+  { kind: string }
+>;
 
 /** What each screen added by hand said as it was sent, by the key it was sent with. */
-function readAdded(changes: readonly StoredChange[]): Map<string, Added> {
+export async function readAddedScreens(
+  lessonId: string,
+  keys: readonly string[],
+): Promise<Map<string, AddedScreen>> {
+  const fixes =
+    keys.length > 0
+      ? await prisma.contentFix.findMany({
+          orderBy: { id: "asc" },
+          select: { changes: true },
+          where: {
+            OR: keys.map((key) => ({
+              changes: { array_contains: [{ op: "setScreens", proposal: { screens: [{ key }] } }] },
+            })),
+            status: "applied",
+            unit: "lesson",
+            unitId: lessonId,
+          },
+        })
+      : [];
+
   return new Map(
-    changes
+    fixes
+      .flatMap(({ changes }) => contentFixChangesSchema.parse(changes))
       .flatMap((change) => (change.op === "setScreens" ? (change.proposal?.screens ?? []) : []))
       .flatMap((entry) => ("kind" in entry && entry.key ? [[entry.key, entry] as const] : [])),
   );
 }
 
-/** A company's lesson as it is, with what finds each screen by an id it had before. */
+/** A company's lesson as it is, with what finds each screen by what it goes by. */
 export async function readEditedLesson({
   lessonId,
   organizationId,
@@ -48,20 +71,11 @@ export async function readEditedLesson({
 
   const ids = lesson.steps.map((step) => step.id);
 
-  const [applied, answers] = await Promise.all([
-    readRowChanges({ itemIds: [], lessonId, organizationId }),
-    readAnswerRows(prisma, ids),
-  ]);
-
-  const names = new Map(
-    [...readEarlierIds({ applied, ids })].flatMap(([id, before]) =>
-      [id, ...before].map((name) => [name, id] as const),
-    ),
-  );
+  const answers = await readAnswerRows(prisma, ids);
+  const names = new Map(lesson.steps.map((step) => [toOriginId(step), step.id]));
 
   return {
-    added: readAdded(applied.flatMap(({ changes }) => changes)),
-    findId: (id: string) => names.get(id) ?? null,
+    findId: (key: string) => names.get(key) ?? null,
     ideas: readIdeas(lesson.summary),
     screens: lesson.steps.map((step): CurrentScreen => ({
       ...step,

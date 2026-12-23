@@ -12,9 +12,12 @@ import {
 } from "../../../content-fixes/_utils/fix-batch";
 import { type FixScope } from "../../../content-fixes/_utils/fix-scope";
 import { proposedChange } from "../../../content-fixes/_utils/prepare-content-fix";
-import { type Json } from "../../../content-fixes/_utils/resolved-change";
+import { type Json, toJson } from "../../../content-fixes/_utils/resolved-change";
 import { type StoredChange } from "../../../content-fixes/contract";
 import { type BrandActor, DASHBOARD_CLIENT } from "../../_utils/brand-actor";
+import { readIdeas } from "../../courses/_utils/lesson-ideas";
+import { readBeside } from "../../courses/_utils/screen-beside";
+import { toAnswerKey } from "../../courses/saved-answer";
 import { brandChangesSchema, brandUndoSchema, ownChangesSchema } from "../contract";
 
 /** An agent that keeps proposing would bury the changes a person still has to read. */
@@ -30,7 +33,12 @@ export type EditedField = { field: string; id: string };
 /** What a person saw in a field they changed. */
 export type SeenField = EditedField & { value: Json };
 
-export type Submission = { proposals: ProposedFix[]; requestKey?: string };
+export type Submission = {
+  /** What of the request someone else had changed first, which stays out. */
+  kept?: readonly string[];
+  proposals: ProposedFix[];
+  requestKey?: string;
+};
 
 type Stored = { batchId: string; status: "stored" };
 
@@ -139,14 +147,60 @@ export async function prepareChanges(actor: BrandActor, { proposals }: Submissio
     : { fixes: batch.prepared, status: "ready" as const };
 }
 
+type Replaced = EditedField & { before: Json };
+
+/** A lesson's screens as they were, and what people got back there where the change says. */
+function listReplacedScreens({
+  after,
+  before: { screens, summary },
+  id: lessonId,
+  proposal,
+  said = [],
+  taken = [],
+}: Extract<StoredChange, { op: "setScreens" }>): Replaced[] {
+  const entries = proposal?.screens ?? [];
+  const kept = new Set(entries.flatMap((entry) => ("id" in entry ? [entry.id] : [])));
+
+  return [
+    { before: toJson(readIdeas(summary)), field: "ideas", id: lessonId },
+    ...screens.flatMap((screen) => {
+      const { content, id, mediaAssetId } = screen;
+      const answers = taken.filter(({ screenId }) => screenId === id);
+
+      return [
+        { before: toJson(readBeside(screen)), field: "beside", id },
+        { before: content, field: "content", id },
+        { before: mediaAssetId, field: "pictureId", id },
+        ...(kept.has(id)
+          ? []
+          : [
+              { before: answers.map(({ asked, text }) => ({ asked, text })), field: "answers", id },
+            ]),
+      ];
+    }),
+    ...said.flatMap(({ asked, before, screenId }) => {
+      const entry = entries[after.screens.findIndex(({ id }) => id === screenId)];
+
+      return entry && "id" in entry
+        ? [{ before, field: toAnswerKey("", asked), id: entry.id }]
+        : [];
+    }),
+  ];
+}
+
 /** What each change would replace, field by field. */
-function listReplaced(change: StoredChange): (EditedField & { before: Json })[] {
+function listReplaced(change: StoredChange): Replaced[] {
   if (change.op === "setScreens") {
-    return change.before.screens.map(({ content, id }) => ({
-      before: content,
-      field: "content",
-      id,
-    }));
+    return listReplacedScreens(change);
+  }
+
+  if (change.op === "retire" && change.taken) {
+    const { id, taken } = change;
+
+    return [
+      { before: taken.content, field: "content", id },
+      { before: taken.answers, field: "answers", id },
+    ];
   }
 
   // A chapter goes with its lessons, one added meanwhile included.
@@ -154,9 +208,20 @@ function listReplaced(change: StoredChange): (EditedField & { before: Json })[] 
     return [{ before: change.state.lessonIds, field: "lessonIds", id: change.id }];
   }
 
-  return "fields" in change && "id" in change
-    ? change.fields.map(({ before, field }) => ({ before, field, id: change.id }))
-    : [];
+  if (!("fields" in change)) {
+    return [];
+  }
+
+  const answers = change.model === "Item" && change.op === "replace" ? change.answers : [];
+
+  return [
+    ...change.fields.map(({ before, field }) => ({ before, field, id: change.id })),
+    ...(answers ?? []).map(({ answer, before }) => ({
+      before,
+      field: toAnswerKey("", { kind: "answer", words: answer }),
+      id: change.id,
+    })),
+  ];
 }
 
 /** The fields that no longer say what the person saw, by what the changes would replace. */
@@ -187,7 +252,7 @@ export async function submitChanges<Refused = never>(
   submission: Submission,
   check?: (fixes: readonly PreparedProposal[]) => Refused | null,
 ): Promise<Refused | Stored | SubmitRefusal> {
-  const { requestKey } = submission;
+  const { kept, requestKey } = submission;
   const earlier = await findSameRequest(prisma, { actor, requestKey });
 
   if (earlier) {
@@ -222,6 +287,7 @@ export async function submitChanges<Refused = never>(
     batch: prepared.fixes,
     needsYes: !byHand,
     proposer: actor,
+    requestKept: kept,
     requestKey,
     scope: companyScope(actor),
   });

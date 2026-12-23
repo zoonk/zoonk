@@ -6,7 +6,7 @@ import { type JsonObject } from "@zoonk/utils/json";
 import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { type Edit, readText, writeAt } from "./content-paths";
+import { type Edit, readText, toLivePath, writeAt } from "./content-paths";
 import { EditableLine, type RowTools } from "./editable-line";
 import { type Block, type Line, type Missing, type Row, type Rows, listLines } from "./layout";
 import { LessonWords, MarkedWords } from "./lesson-words";
@@ -22,6 +22,7 @@ export type BlocksProps = {
   canEdit: boolean;
   /** Lines someone else changed too. */
   conflicts?: readonly string[][];
+  content: JsonObject;
   language: string;
   /** What's live, to show what this person changed and what someone else wrote. */
   live: JsonObject | null;
@@ -84,8 +85,20 @@ function BlockLine({
   tools?: RowTools;
 }) {
   const hints = useHintWords();
-  const { askFor, canEdit, conflicts = [], language, live, marked, missing, onEdit } = props;
-  const was = live ? readText(live, line.path) : "";
+
+  const {
+    askFor,
+    canEdit,
+    conflicts = [],
+    content,
+    language,
+    live,
+    marked,
+    missing,
+    onEdit,
+  } = props;
+
+  const was = live ? readText(live, toLivePath({ content, live, path: line.path })) : "";
   const marks = marked && isAt([marked.path], line.path) ? marked.marks : undefined;
 
   if (!canEdit) {

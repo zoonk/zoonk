@@ -4,6 +4,7 @@ import { type TransactionClient, sql } from "@zoonk/db";
 import { z } from "zod";
 import { type FixScope } from "../../_utils/fix-scope";
 import { lessonProblem } from "../../_utils/lesson-problem";
+import { toOriginId } from "../../_utils/origin-id";
 import { type Resolution, refuse } from "../../_utils/resolved-change";
 import { defineFixHandler, idSchema } from "../fix-handler";
 import { applyLessonScreens } from "./apply";
@@ -33,7 +34,9 @@ type Proposal =
 function whatItSays({ version: _version, screens, ...lesson }: ScreenSnapshot) {
   return {
     ...lesson,
-    screens: screens.map(({ id: _id, provenance: _provenance, ...screen }) => screen),
+    screens: screens.map(
+      ({ id: _id, originId: _originId, provenance: _provenance, ...screen }) => screen,
+    ),
   };
 }
 
@@ -72,6 +75,7 @@ async function resolveRestore(
   const screens = restore.before.screens.map((row, index) => ({
     ...row,
     id: allocated?.after.screens[index]?.id ?? randomUUID(),
+    originId: toOriginId(row),
   }));
 
   const later = isSame

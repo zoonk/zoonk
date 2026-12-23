@@ -26,7 +26,7 @@ function undo({ organizationId }: CompanyWorld, answer: object) {
 
 function besides(screen: LessonScreen, change: Partial<LessonScreen["beside"]>): Entry {
   const pictureId = screen.picture?.id ?? null;
-  const { beside, content, id } = screen;
+  const { beside, content, key } = screen;
 
   return {
     edit: {
@@ -35,7 +35,7 @@ function besides(screen: LessonScreen, change: Partial<LessonScreen["beside"]>):
       pictureId,
       was: { beside, content, pictureId },
     },
-    id,
+    id: key,
   };
 }
 

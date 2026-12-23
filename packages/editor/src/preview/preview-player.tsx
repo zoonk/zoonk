@@ -18,6 +18,7 @@ import {
 } from "@zoonk/player/lesson/lesson-player-types";
 import { checkedAdapters } from "@zoonk/player/preview/checked-adapters";
 import { PREVIEW_LEARNER_ID } from "@zoonk/player/preview/preview-lesson";
+import { VisitChoicesProvider } from "@zoonk/player/preview/visit-choices";
 import { getPreparedTutorConnection } from "@zoonk/player/questions/example-tutor";
 import { type LessonTutorWords } from "@zoonk/player/questions/tutor-suggestion-words";
 import { useExtracted } from "next-intl";
@@ -166,20 +167,22 @@ function PreviewVisit(props: PreviewProps) {
 
   return (
     <UntrackedLearnProvider>
-      <SpeechPlayerProvider voice={null}>
-        <LessonPlayerProvider
-          adapters={adapters}
-          lesson={lesson}
-          linkComponent={ReturnLink}
-          routes={routes}
-          slots={slots}
-          soundsEnabled
-          tutor={tutor}
-          viewer={{ learnerId: PREVIEW_LEARNER_ID }}
-        >
-          <LessonPlayerShell />
-        </LessonPlayerProvider>
-      </SpeechPlayerProvider>
+      <VisitChoicesProvider>
+        <SpeechPlayerProvider voice={null}>
+          <LessonPlayerProvider
+            adapters={adapters}
+            lesson={lesson}
+            linkComponent={ReturnLink}
+            routes={routes}
+            slots={slots}
+            soundsEnabled
+            tutor={tutor}
+            viewer={{ learnerId: PREVIEW_LEARNER_ID }}
+          >
+            <LessonPlayerShell />
+          </LessonPlayerProvider>
+        </SpeechPlayerProvider>
+      </VisitChoicesProvider>
     </UntrackedLearnProvider>
   );
 }
