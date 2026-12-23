@@ -1,8 +1,8 @@
 import { collectJsonStrings } from "@zoonk/utils/json";
 import { describe, expect, it } from "vitest";
 import { type RequirementFacts, appliesTo, pickClause } from "./applies-to";
-import { requirementSchema } from "./requirement-contract";
-import { findRequirement, requirements } from "./requirements";
+import { inPersonRequirementSchema, requirementSchema } from "./requirement-contract";
+import { findRequirement, hasLessons, lawCards, requirements } from "./requirements";
 
 /** DGUV is the body of Germany's statutory accident insurers, whose safety rules bind companies. */
 const EUROPEAN_HOSTS = [
@@ -77,11 +77,13 @@ function getDuplicates(ids: readonly string[]): string[] {
 
 describe("requirement cards", () => {
   it("has one card for each id", () => {
-    expect(getDuplicates(requirements.map(({ id }) => id))).toStrictEqual([]);
+    expect(getDuplicates(lawCards.map(({ id }) => id))).toStrictEqual([]);
   });
 
-  it.each(requirements)("$id follows the format", (card) => {
-    expect(requirementSchema.safeParse(card).error).toBeUndefined();
+  it.each(lawCards)("$id follows the format", (card) => {
+    const schema = hasLessons(card) ? requirementSchema : inPersonRequirementSchema;
+
+    expect(schema.safeParse(card).error).toBeUndefined();
   });
 
   it.each(requirements)("$id has a lesson for every line a lesson must cover", (card) => {
@@ -95,7 +97,7 @@ describe("requirement cards", () => {
     expect(inPerson.filter((id) => covered.has(id))).toStrictEqual([]);
   });
 
-  it.each(requirements)("$id says every word in English and the place’s languages", (card) => {
+  it.each(lawCards)("$id says every word in English and the place’s languages", (card) => {
     const languages = new Set(["en", ...card.languages]);
     const words = collectWords(card);
 
@@ -106,7 +108,7 @@ describe("requirement cards", () => {
     expect(incomplete).toStrictEqual([]);
   });
 
-  it.each(requirements)("$id stands on official pages it names", (card) => {
+  it.each(lawCards)("$id stands on official pages it names", (card) => {
     const country = card.places[0]?.country ?? "";
     const cited = new Set(collectCitedTexts(card));
 
@@ -114,7 +116,7 @@ describe("requirement cards", () => {
     expect(cited).toStrictEqual(new Set(card.texts.map(({ id }) => id)));
   });
 
-  it.each(requirements)("$id never promises that the law is met", (card) => {
+  it.each(lawCards)("$id never promises that the law is met", (card) => {
     const promises = collectJsonStrings(collectWords(card)).filter((text) =>
       LEGAL_PROMISES.some((promise) => promise.test(text)),
     );
@@ -127,11 +129,11 @@ describe(appliesTo, () => {
   const place = { country: "BR" };
 
   it.each<[string, RequirementFacts, boolean]>([
-    ["a company that says it has a CIPA", { company: ["hasCipa"], place }, true],
+    ["a company that says it has a CIPA", { company: { hasCipa: true }, place }, true],
     ["20 people at risk grade 3", { people: { workplace: 20 }, place, riskGrade: 3 }, true],
     ["80 people at risk grade 1", { people: { workplace: 80 }, place, riskGrade: 1 }, false],
     ["20 people and no known grade", { people: { workplace: 20 }, place }, false],
-    ["a CIPA in another country", { company: ["hasCipa"], place: { country: "PT" } }, false],
+    ["a CIPA in another country", { company: { hasCipa: true }, place: { country: "PT" } }, false],
   ])("reaches %s: Brazil’s harassment training", (_, facts, reached) => {
     const card = findRequirement("br-harassment");
 
@@ -156,20 +158,20 @@ describe(appliesTo, () => {
     [
       "directors under NIS2: cybersecurity",
       "eu-cyber-directors",
-      { company: ["inNis2Scope"], place: { country: "DE" }, roles: ["director"] },
+      { company: { inNis2Scope: true }, place: { country: "DE" }, roles: ["director"] },
       true,
     ],
     [
       "a recruiter under NIS2: cybersecurity for directors",
       "eu-cyber-directors",
-      { company: ["inNis2Scope"], place: { country: "DE" }, roles: ["recruiter"] },
+      { company: { inNis2Scope: true }, place: { country: "DE" }, roles: ["recruiter"] },
       false,
     ],
     [
       "a small shop in California",
       "us-work-violence-california",
       {
-        company: ["openToPublic"],
+        company: { openToPublic: true },
         people: { workplace: 4 },
         place: { country: "US", region: "CA" },
       },
@@ -226,7 +228,7 @@ describe(pickClause, () => {
     const facts: RequirementFacts = { place, roles: ["cipaMember"] };
     const first = cipa?.when.first ?? [];
 
-    expect(pickClause(first, { ...facts, company: ["isFirstCipa"] })?.days).toBe(30);
+    expect(pickClause(first, { ...facts, company: { isFirstCipa: true } })?.days).toBe(30);
     expect(pickClause(first, facts)?.days).toBe(0);
   });
 });
