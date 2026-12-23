@@ -1,5 +1,5 @@
 import { prisma } from "@zoonk/db";
-import { type FixedRow, findRowsFixedSince } from "../../content-fixes/fixed-since";
+import { type FixedRow, findLastFixes } from "../../content-fixes/fixed-since";
 import { type LessonStepCheckOutcome } from "../check-lesson-step";
 import { isAnswerableStep } from "../lesson-run";
 import "server-only";
@@ -101,29 +101,47 @@ async function missingLessonRows(screens: readonly Screen[]): Promise<string[]> 
  * or the word or sentence they show. Answers to them aren't held against
  * the learner, who may still be looking at the old screen.
  */
-export async function findFixedScreenIds({
+export async function findFixedScreenIds(input: {
+  screens: readonly Screen[];
+  startedAt: Date;
+}): Promise<Set<string>> {
+  const fixed = await findFixedScreens(input);
+  return new Set(fixed.keys());
+}
+
+/** A screen whose word left the lesson has no day of its own: it counts as changed just now. */
+export async function findFixedScreens({
   screens,
   startedAt,
 }: {
   screens: readonly Screen[];
   startedAt: Date;
-}): Promise<Set<string>> {
+}): Promise<Map<string, Date>> {
   if (screens.length === 0) {
-    return new Set();
+    return new Map();
   }
 
   const owners = screens.flatMap((screen) =>
     rowsOf(screen).map((row) => ({ row, stepId: screen.id })),
   );
 
-  const [fixed, missing] = await Promise.all([
-    findRowsFixedSince({ rows: owners.map((owner) => owner.row), startedAt }),
+  const [lastFixes, missing] = await Promise.all([
+    findLastFixes({ rows: owners.map((owner) => owner.row), startedAt }),
     missingLessonRows(screens),
   ]);
 
-  return new Set([
-    ...missing,
-    ...owners.filter((owner) => fixed.includes(owner.row)).map((owner) => owner.stepId),
+  const now = new Date();
+
+  const fixed = owners.flatMap(({ row, stepId }) => {
+    const fixedAt = lastFixes.get(row);
+    return fixedAt ? [{ fixedAt, stepId }] : [];
+  });
+
+  return new Map([
+    ...fixed
+      .toSorted((a, b) => a.fixedAt.getTime() - b.fixedAt.getTime())
+      .map(({ fixedAt, stepId }) => [stepId, fixedAt] as const),
+    ...missing.map((stepId) => [stepId, now] as const),
   ]);
 }
 
@@ -145,8 +163,11 @@ export async function excuseFixedAnswer({
   }
 
   const fixed = await findFixedScreenIds({ screens: [screen], startedAt: run.startedAt });
+  return fixed.has(screen.id) ? toExcused(verdict) : null;
+}
 
-  return fixed.has(screen.id) ? { ...NOT_CHECKED, answerText: verdict?.answerText ?? null } : null;
+export function toExcused(verdict: LessonAnswerVerdict | null): LessonAnswerVerdict {
+  return { ...NOT_CHECKED, answerText: verdict?.answerText ?? null };
 }
 
 async function checkUnavailableVocabulary({

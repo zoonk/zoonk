@@ -1,12 +1,13 @@
 import { type LearningEvent, type TransactionClient } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
+import { isFixedSince } from "../../content-fixes/fixed-since";
 import {
   filterSkippedSteps,
   findUnfinishedActivities,
 } from "../../language/activities/language-activities";
 import { loadSkippedActivities } from "../../language/activities/skipped-activities";
 import { type RunAttempt, isAnswerableStep, tallyLessonRun } from "../lesson-run";
-import { findFixedScreenIds } from "./fixed-screens";
+import { findFixedScreens } from "./fixed-screens";
 import { type findCompletionLesson } from "./lesson-rows";
 import { loadCompletionScreens } from "./load-playable-steps";
 import { getLatePictureStepIds } from "./screen-pictures";
@@ -39,6 +40,29 @@ export async function recordSkippedWritingSteps({
   });
 }
 
+type LessonToFinish = Pick<
+  NonNullable<Awaited<ReturnType<typeof findCompletionLesson>>>,
+  "id" | "language" | "sentenceOrdersAttempts" | "steps" | "targetLanguage"
+>;
+
+/** `since` is when the sitting started, or an earlier day when that isn't known yet. */
+export async function loadScreensToFinish({
+  lesson,
+  since,
+}: {
+  lesson: LessonToFinish;
+  since: Date;
+}) {
+  const [steps, fixedScreens] = await Promise.all([
+    loadCompletionScreens(lesson),
+    findFixedScreens({ screens: lesson.steps, startedAt: since }),
+  ]);
+
+  return { fixedScreens, rows: lesson.steps, steps };
+}
+
+type ScreensToFinish = Awaited<ReturnType<typeof loadScreensToFinish>>;
+
 /**
  * Temporary writing skips are not permanent Plan preferences and add no verdict. A screen a fix
  * changed during the run is optional, since its answer may have been excused rather than saved.
@@ -47,27 +71,19 @@ export async function recordSkippedWritingSteps({
  * can't show is optional, so an installed build older than the content still finishes the lesson,
  * and so is an answer no model could check, which left no verdict.
  */
-export async function loadScreensToFinish({
-  lesson,
+export function findScreensToFinish({
   runStartedAt,
+  screens: { fixedScreens, rows, steps },
   skippedWritingStepIds = [],
   uncheckedStepIds = [],
   unplayableStepIds = [],
 }: {
-  lesson: Pick<
-    NonNullable<Awaited<ReturnType<typeof findCompletionLesson>>>,
-    "id" | "language" | "sentenceOrdersAttempts" | "steps" | "targetLanguage"
-  >;
   runStartedAt: Date;
+  screens: ScreensToFinish;
   skippedWritingStepIds?: string[];
   uncheckedStepIds?: string[];
   unplayableStepIds?: string[];
 }) {
-  const [steps, fixedStepIds] = await Promise.all([
-    loadCompletionScreens(lesson),
-    findFixedScreenIds({ screens: lesson.steps, startedAt: runStartedAt }),
-  ]);
-
   const writingStepIds = new Set(
     steps.filter((step) => step.kind === "typedAnswer").map((step) => step.id),
   );
@@ -76,9 +92,13 @@ export async function loadScreensToFinish({
     return null;
   }
 
+  const fixedStepIds = [...fixedScreens].flatMap(([id, fixedAt]) =>
+    isFixedSince({ fixedAt, startedAt: runStartedAt }) ? [id] : [],
+  );
+
   return {
     optionalStepIds: new Set([
-      ...getLatePictureStepIds({ rows: lesson.steps, runStartedAt }),
+      ...getLatePictureStepIds({ rows, runStartedAt }),
       ...fixedStepIds,
       ...skippedWritingStepIds,
       ...uncheckedStepIds,
@@ -92,17 +112,22 @@ export async function loadScreensToFinish({
 }
 
 export async function loadCompletionSteps({
+  lesson,
   userId,
-  ...input
-}: Parameters<typeof loadScreensToFinish>[0] & { userId: string }) {
-  const { targetLanguage } = input.lesson;
+  ...sitting
+}: Omit<Parameters<typeof findScreensToFinish>[0], "screens"> & {
+  lesson: LessonToFinish;
+  userId: string;
+}) {
+  const { targetLanguage } = lesson;
 
   const [screens, skippedActivities] = await Promise.all([
-    loadScreensToFinish(input),
+    loadScreensToFinish({ lesson, since: sitting.runStartedAt }),
     targetLanguage ? loadSkippedActivities({ targetLanguage, userId }) : null,
   ]);
 
-  return screens && { ...screens, hasLanguagePlan: skippedActivities !== null };
+  const toFinish = findScreensToFinish({ ...sitting, screens });
+  return toFinish && { ...toFinish, hasLanguagePlan: skippedActivities !== null };
 }
 
 type CompletionSteps = NonNullable<Awaited<ReturnType<typeof loadCompletionSteps>>>;

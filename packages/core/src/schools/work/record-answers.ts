@@ -12,7 +12,7 @@ import { type SavedAnswer } from "./saved-answer";
 import { toJson } from "./to-json";
 
 type RecorderDb = Parameters<typeof rebuildMastery>[0]["db"] &
-  Pick<TransactionClient, "assignment">;
+  Pick<TransactionClient, "assignment" | "work">;
 
 export type AnswerToRecord = Pick<WorkAnswer, "answeredAt" | "points" | "verdict" | "via"> & {
   answer: SavedAnswer;
@@ -177,5 +177,22 @@ export async function decideAnswer({
   });
 
   await rebuildMastery({ db, pairs: getChangedSkills([answer]), timeZone });
+
+  const waiting = await db.workAnswer.count({
+    where: { verdict: "waiting", workId: answer.workId },
+  });
+
+  // Nothing is left for the teacher in work that has no mark or words of its own to wait for.
+  if (waiting === 0) {
+    await db.work.updateMany({
+      data: { state: "finished" },
+      where: {
+        assignment: { kind: { in: ["lesson", "practice", "quickCheck"] } },
+        id: answer.workId,
+        state: "handedIn",
+      },
+    });
+  }
+
   return answer;
 }

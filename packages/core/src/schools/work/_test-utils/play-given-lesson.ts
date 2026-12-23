@@ -1,0 +1,135 @@
+import { randomUUID } from "node:crypto";
+import { asSchool, type schoolClassFixture } from "../../../_test-utils/school-class";
+import { type LessonStepAnswer } from "../../../lesson-player/contract";
+import { answerLesson, loadScreen } from "../answer-lesson";
+import { finishGivenLesson } from "../finish-lesson";
+import { openClassLesson } from "../give-lesson";
+import { loadGivenLesson, loadGivenScreens, toLessonContent } from "../given-lesson";
+import { startGivenLesson, toGivenRun } from "../start-lesson";
+import { toJson } from "../to-json";
+
+type SchoolClass = Awaited<ReturnType<typeof schoolClassFixture>>;
+type Given = { assignmentId: string; lessonId: string; version: number };
+
+export const SCHOOL_ZONE = "America/Los_Angeles";
+export const YEAR_END = new Date("2027-06-12T00:00:00.000Z");
+
+export async function loadGiven({ lessonId, version }: Pick<Given, "lessonId" | "version">) {
+  const lesson = await loadGivenLesson({ lessonId, version });
+  const screens = lesson && (await loadGivenScreens({ lesson, version }));
+
+  if (!lesson || !screens) {
+    throw new Error("Expected the given lesson to play.");
+  }
+
+  return { lesson, screens };
+}
+
+/** A teacher gives the lesson as it is now. */
+export async function giveLesson(
+  { classId, classSubjectId, schoolId }: SchoolClass,
+  { lessonId, version = 1 }: { lessonId: string; version?: number },
+): Promise<Given> {
+  const { lesson } = await loadGiven({ lessonId, version });
+
+  const assignment = await asSchool(schoolId, (db) =>
+    db.assignment.create({
+      data: {
+        classId,
+        classSubjectId,
+        content: toJson(toLessonContent(lesson)),
+        givenById: randomUUID(),
+        kind: "lesson",
+        lessonId,
+        lessonVersion: version,
+      },
+    }),
+  );
+
+  return { assignmentId: assignment.id, lessonId, version };
+}
+
+/** The class's next lesson, opened by whoever gets there first. */
+export async function openNext(
+  { classId, classSubjectId, schoolId }: SchoolClass,
+  { lessonId, version = 1 }: { lessonId: string; version?: number },
+): Promise<Given> {
+  const { lesson } = await loadGiven({ lessonId, version });
+
+  const assignment = await asSchool(schoolId, (db) =>
+    openClassLesson({ classId, classSubjectId, db, lesson, until: YEAR_END, version }),
+  );
+
+  return { assignmentId: assignment.id, lessonId, version: assignment.lessonVersion ?? version };
+}
+
+export async function startAs(
+  schoolClass: SchoolClass,
+  given: Given,
+  { now = new Date(), student = 0 }: { now?: Date; student?: number } = {},
+) {
+  const enrollment = schoolClass.enrollments[student];
+
+  if (!enrollment) {
+    throw new Error("Expected the student to be in the class.");
+  }
+
+  const started = await asSchool(schoolClass.schoolId, (db) =>
+    startGivenLesson({ assignmentId: given.assignmentId, db, now, student: enrollment }),
+  );
+
+  if (!started) {
+    throw new Error("Expected the lesson to start.");
+  }
+
+  const loaded = await loadGiven(given);
+  return { ...started, run: await toGivenRun({ ...loaded, ...started }) };
+}
+
+export async function answerAs(
+  { schoolId }: SchoolClass,
+  {
+    answer,
+    attemptId = randomUUID(),
+    receivedAt = new Date(),
+    retryRound,
+    stepId,
+    workId,
+  }: {
+    answer: LessonStepAnswer;
+    attemptId?: string;
+    receivedAt?: Date;
+    retryRound?: number;
+    stepId: string;
+    workId: string;
+  },
+) {
+  const screen = await loadScreen(stepId);
+
+  if (!screen) {
+    throw new Error("Expected the screen to be there.");
+  }
+
+  return asSchool(schoolId, (db) =>
+    answerLesson({
+      db,
+      input: { answer, attemptId, durationMs: 8000, retryRound },
+      receivedAt,
+      screen,
+      timeZone: SCHOOL_ZONE,
+      workId,
+    }),
+  );
+}
+
+export async function finishAs(
+  { schoolId }: SchoolClass,
+  given: Given,
+  { now = new Date(), workId }: { now?: Date; workId: string },
+) {
+  const { lesson, screens } = await loadGiven(given);
+
+  return asSchool(schoolId, (db) =>
+    finishGivenLesson({ db, lessonId: lesson.id, now, screens, workId }),
+  );
+}

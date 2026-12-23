@@ -1,0 +1,238 @@
+import { randomUUID } from "node:crypto";
+import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
+import {
+  languageLessonFixture,
+  playableLessonFixture,
+} from "@zoonk/testing/fixtures/playable-lessons";
+import { type PlayableStepKind } from "@zoonk/testing/fixtures/playable-step-contents";
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { forbidAi } from "@zoonk/testing/forbid-ai";
+import { beforeEach, describe, expect, it } from "vitest";
+import { mockSession } from "../../_test-utils/mock-session";
+import { schoolClassFixture } from "../../_test-utils/school-class";
+import { assignScene, lessonSeed } from "../../lesson-player/_utils/shown-step-options";
+import { checkLessonStep } from "../../lesson-player/check-lesson-step";
+import { completeLibraryLesson } from "../../lesson-player/complete-library-lesson";
+import { type LibraryLessonRun } from "../../lesson-player/contract";
+import { isAnswerableStep } from "../../lesson-player/lesson-run";
+import { type PlayableLibraryStep } from "../../lesson-player/playable-lesson";
+import { startLibraryLesson } from "../../lesson-player/start-library-lesson";
+import { type AnswerPair, answerScreen } from "./_test-utils/answer-screen";
+import {
+  answerAs,
+  finishAs,
+  giveLesson,
+  loadGiven,
+  startAs,
+} from "./_test-utils/play-given-lesson";
+import { getWorkSeed } from "./hold-work";
+
+/** Whoever keeps it, a resumed lesson shows the same answers with the same results, in the same place. */
+function toNextScreen(run: Pick<LibraryLessonRun, "answers" | "optionalStepIds" | "place">) {
+  return {
+    answers: run.answers.map(({ answeredAt: _at, result, ...answer }) => ({
+      ...answer,
+      result: { ...result, savedMistake: false },
+    })),
+    optionalStepIds: run.optionalStepIds ?? [],
+    place: run.place,
+  };
+}
+
+async function setUp(create: () => Promise<{ lesson: { id: string } }>) {
+  const [user, schoolClass, { lesson }] = await Promise.all([
+    userFixture(),
+    schoolClassFixture(),
+    create(),
+  ]);
+
+  mockSession(user.id);
+  const given = await giveLesson(schoolClass, { lessonId: lesson.id });
+
+  const readZoonk = async (runId?: string) => {
+    const started = await startLibraryLesson({
+      input: { runId, timeZone: "UTC" },
+      lessonId: lesson.id,
+    });
+
+    if (started.status !== "started") {
+      throw new Error(`Expected the lesson to start, not ${started.status}`);
+    }
+
+    return started.run;
+  };
+
+  const zoonk = await readZoonk();
+  const school = await startAs(schoolClass, given);
+  const { lesson: loaded } = await loadGiven(given);
+
+  /** The same press on the same screen, in both. A scene is each store's own, so each gets its own answer. */
+  const answerBoth = async (step: PlayableLibraryStep, side: keyof AnswerPair) => {
+    const seeds = {
+      school: getWorkSeed({
+        enrollmentId: school.work.enrollmentId,
+        lessonId: lesson.id,
+        round: school.work.try,
+      }),
+      zoonk: lessonSeed(user.id, lesson.id, null),
+    };
+
+    const [ofZoonk, ofSchool] = [seeds.zoonk, seeds.school].map(
+      (seed) =>
+        answerScreen(assignScene({ language: loaded.language, seed: `${seed}:${step.id}`, step }))[
+          side
+        ],
+    );
+
+    if (!ofZoonk || !ofSchool) {
+      return null;
+    }
+
+    const attemptId = randomUUID();
+    const stepId = step.id;
+
+    const fromZoonk = await checkLessonStep({
+      input: { answer: ofZoonk, attemptId, durationMs: 8000, runId: zoonk.runId, timeZone: "UTC" },
+      stepId,
+    });
+
+    const fromSchool = await answerAs(schoolClass, {
+      answer: ofSchool,
+      attemptId,
+      stepId,
+      workId: school.work.id,
+    });
+
+    return { school: withoutNotebook(fromSchool), zoonk: withoutNotebook(fromZoonk) };
+  };
+
+  return {
+    answerBoth,
+    finishBoth: async () => ({
+      school: await finishAs(schoolClass, given, { workId: school.work.id }),
+      zoonk: await completeLibraryLesson({
+        input: { runId: zoonk.runId, timeZone: "UTC" },
+        lessonId: lesson.id,
+      }),
+    }),
+    loaded,
+    resumeBoth: async () => {
+      const { run } = await startAs(schoolClass, given);
+      return { school: toNextScreen(run), zoonk: toNextScreen(await readZoonk(zoonk.runId)) };
+    },
+  };
+}
+
+/** A school keeps no notebook of mistakes. */
+function withoutNotebook(outcome: { status: string; result?: object }) {
+  return outcome.result
+    ? { ...outcome, result: { ...outcome.result, savedMistake: false } }
+    : outcome;
+}
+
+const KINDS: PlayableStepKind[] = [
+  "explanation",
+  "check",
+  "typedAnswer",
+  "multipleChoice",
+  "fillBlank",
+  "activity",
+];
+
+describe("a lesson kept by Zoonk and by a school", () => {
+  beforeEach(forbidAi);
+
+  it("says the same about each answer, resumes on the same screen and finishes at the same time", async () => {
+    const both = await setUp(() => playableLessonFixture({ steps: KINDS }));
+
+    for (const step of both.loaded.steps.filter((item) => isAnswerableStep(item))) {
+      for (const side of ["wrong", "right"] as const) {
+        // oxlint-disable-next-line no-await-in-loop -- One screen comes after the other.
+        const said = await both.answerBoth(step, side);
+
+        expect(said?.school).toStrictEqual(said?.zoonk);
+      }
+
+      // oxlint-disable-next-line no-await-in-loop -- The lesson is left and opened again after each screen.
+      const next = await both.resumeBoth();
+
+      expect(next.school).toStrictEqual(next.zoonk);
+    }
+
+    const { school, zoonk } = await both.finishBoth();
+
+    if (school.status !== "finished" || zoonk.status !== "completed") {
+      throw new Error(`Expected both to finish, not ${school.status} and ${zoonk.status}`);
+    }
+
+    expect(school.finished).toStrictEqual({
+      right: zoonk.completion.correctCount,
+      waiting: 0,
+      wrong: zoonk.completion.incorrectCount,
+    });
+  });
+
+  it("refuses to finish while either still owes an answer", async () => {
+    const both = await setUp(() => playableLessonFixture({ steps: ["check", "multipleChoice"] }));
+    const [first] = both.loaded.steps;
+
+    if (first) {
+      await both.answerBoth(first, "wrong");
+    }
+
+    const { school, zoonk } = await both.finishBoth();
+
+    expect([school.status, zoonk.status]).toStrictEqual(["incomplete", "invalid"]);
+  });
+
+  it("agrees on every screen of a language lesson", async () => {
+    const both = await setUp(() => languageLessonFixture());
+
+    for (const step of both.loaded.steps.filter((item) => isAnswerableStep(item))) {
+      for (const side of ["wrong", "right"] as const) {
+        // oxlint-disable-next-line no-await-in-loop -- One screen comes after the other.
+        const said = await both.answerBoth(step, side);
+
+        expect(said?.school).toStrictEqual(said?.zoonk);
+      }
+    }
+
+    const next = await both.resumeBoth();
+
+    expect(next.school).toStrictEqual(next.zoonk);
+  });
+
+  it("agrees on every kind of activity a school plays, and calls no model", async () => {
+    const both = await setUp(() =>
+      playableLessonFixture({
+        steps: Object.values(activityContentFixtures).map((content) => ({
+          content,
+          kind: "activity" as const,
+        })),
+      }),
+    );
+
+    const answered: { school: object; template: string; zoonk: object }[] = [];
+
+    for (const step of both.loaded.steps) {
+      for (const side of ["wrong", "right"] as const) {
+        // oxlint-disable-next-line no-await-in-loop -- One screen comes after the other.
+        const said = await both.answerBoth(step, side);
+
+        if (said && step.kind === "activity") {
+          answered.push({ ...said, template: step.content.template });
+        }
+      }
+    }
+
+    expect(answered.map(({ school, template }) => ({ said: school, template }))).toStrictEqual(
+      answered.map(({ template, zoonk }) => ({ said: zoonk, template })),
+    );
+
+    expect(new Set(answered.map(({ template }) => template)).size).toBeGreaterThan(20);
+
+    const next = await both.resumeBoth();
+
+    expect(next.school.answers).toStrictEqual(next.zoonk.answers);
+  });
+});
