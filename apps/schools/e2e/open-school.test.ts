@@ -24,10 +24,7 @@ test("a principal opens a school no list has, brings its people, and takes them 
     .fill("Riverbend Valley School");
 
   await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("button", { name: "Another country" }).click();
-
-  await page.getByRole("dialog").getByRole("combobox").fill("United States");
-  await page.getByRole("option", { exact: true, name: "United States" }).click();
+  await page.getByRole("button", { name: "United States" }).click();
   await page.getByRole("textbox", { name: "Which town is it in?" }).fill("Alder, OR");
   await page.getByRole("button", { name: "Continue" }).click();
 
