@@ -111,14 +111,19 @@ BEGIN;
 ALTER TABLE "study_sessions" DROP COLUMN "started_at";
 COMMIT;
 
+-- Deleting an account locks `users`, then `goals`, then the insights of both. Each key drops only
+-- once its parent table is locked, `users` first, so a deletion under way finishes before it.
+
 -- DropForeignKey
 BEGIN;
-ALTER TABLE "memory_insights" DROP CONSTRAINT "memory_insights_goal_id_fkey";
+LOCK TABLE "users" IN ACCESS EXCLUSIVE MODE;
+ALTER TABLE "memory_insights" DROP CONSTRAINT "memory_insights_user_id_fkey";
 COMMIT;
 
 -- DropForeignKey
 BEGIN;
-ALTER TABLE "memory_insights" DROP CONSTRAINT "memory_insights_user_id_fkey";
+LOCK TABLE "goals" IN ACCESS EXCLUSIVE MODE;
+ALTER TABLE "memory_insights" DROP CONSTRAINT "memory_insights_goal_id_fkey";
 COMMIT;
 
 -- DropTable
