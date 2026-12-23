@@ -214,6 +214,7 @@
     "zoonk/static-failure-operation": "error",
     "zoonk/padding-around-multiline-statements": "error",
     "zoonk/tailwind-canonical-classes": "error",
+    "zoonk/teams-doors": "error",
     "zoonk/unchecked-action-input": "error",
     "zoonk/unique-sibling-keys": "error"
   },
@@ -559,11 +560,28 @@
     },
     { "files": ["packages/core/src/**"], "rules": { "zoonk/visible-mistakes": "error" } },
     {
+      "files": ["apps/teams/src/**", "packages/core/src/practice/**", "packages/core/src/teams/**"],
+      "rules": { "zoonk/no-own-zoonk-in-teams": "error" }
+    },
+    {
+      "files": [
+        "packages/core/src/teams/access/find-company.ts",
+        "packages/core/src/teams/access/history.ts",
+        "packages/core/src/teams/access/teams-actor.ts",
+        "packages/core/src/teams/people/_utils/lock-company.ts",
+        "packages/db/src/anonymous-records.ts",
+        "packages/db/src/teams-models.ts"
+      ],
+      "rules": { "zoonk/teams-doors": "off" }
+    },
+    {
       "files": ["*.test.ts", "*.test.tsx", "*.test.mts", "**/_test-utils/**"],
       "rules": {
         "zoonk/no-workflow-ai-task": "off",
         "zoonk/no-custom-retry": "off",
+        "zoonk/no-own-zoonk-in-teams": "off",
         "zoonk/no-silent-catch": "off",
+        "zoonk/teams-doors": "off",
         "zoonk/visible-mistakes": "off"
       }
     },
