@@ -79,11 +79,12 @@ describe(keepAllowedMarkdownLinks, () => {
     expect(result.kept).toStrictEqual([]);
   });
 
-  it.each(["> - ", "_*"])("saves an answer made of %j in time, as plain text", (part) => {
-    const start = performance.now();
-    const { markdown } = sanitize(`${part.repeat(5000)}[x](https://example.com)`);
+  it.each(["> - ", "_*", "*"])("saves an answer made of %j as plain text", (part) => {
+    const many = part.repeat(5000);
+    const { markdown, removed } = sanitize(`${many}a${many}[x](https://example.com)`);
 
-    expect(performance.now() - start).toBeLessThan(1000);
+    // The parser would take seconds, or run out of stack.
+    expect(removed).toStrictEqual(["tangled"]);
     expect(readLinks(markdown)).toStrictEqual([]);
   });
 

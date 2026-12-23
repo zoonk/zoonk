@@ -251,7 +251,7 @@ function isTangled(markdown: string): boolean {
     DEEP_NESTING.test(markdown) ||
     markdown
       .split(/\n[ \t]*\n/u)
-      .some((paragraph) => (paragraph.match(/\*+|_+|~+/gu)?.length ?? 0) > MAX_EMPHASIS_MARKS)
+      .some((paragraph) => (paragraph.match(/[*_~]/gu)?.length ?? 0) > MAX_EMPHASIS_MARKS)
   );
 }
 
