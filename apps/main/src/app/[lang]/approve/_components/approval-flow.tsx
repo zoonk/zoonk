@@ -21,7 +21,10 @@ function useNotices(): Record<Notice, string> {
   const t = useExtracted("approve");
 
   return {
-    alreadyMember: t("They’re already on the team."),
+    alreadyMember: t({
+      description: "Why someone can't be invited. One person, whose gender we don't know.",
+      message: "They’re already on the team.",
+    }),
     alreadySubscribed: t("You’re already subscribed."),
     approvalRefused: t("That passkey wasn’t accepted. Use one of your own."),
     changed: t("This changed since you opened the page. Read it again, then confirm."),

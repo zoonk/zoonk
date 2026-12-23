@@ -41,7 +41,11 @@ export function SettingsList({
     canManage && {
       href: "/dashboard/settings/languages",
       icon: LanguagesIcon,
-      label: t("Languages"),
+      label: t({
+        description: "[language-list] The languages a company's page is in.",
+        id: "languageList",
+        message: "Languages",
+      }),
       value: String(languages),
     },
     isOwner && {

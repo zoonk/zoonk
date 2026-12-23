@@ -182,7 +182,10 @@ export function TaskRow({
                   className={buttonVariants({ size: "sm", variant: "outline" })}
                   href={href}
                 >
-                  {t("Open")}
+                  {t({
+                    description: "[open-action] Opens what the row or card shows.",
+                    message: "Open",
+                  })}
                 </LearnLink>
               )}
               {task.lastTry && (

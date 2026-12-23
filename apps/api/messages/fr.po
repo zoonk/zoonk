@@ -315,9 +315,9 @@ msgstr "Ouvrir la facturation"
 
 #. Email to a company's owners. {limit} is the monthly limit they chose for the whole bill.
 #: src/lib/brands/bill-notice-email.ts
-msgctxt "iVQVrF"
-msgid "This month is at {total} of your {limit} limit."
-msgstr "Ce mois-ci, le total atteint {total} sur la limite de {limit}."
+msgctxt "LFYTFV"
+msgid "Your bill is at {total} of your {limit} limit."
+msgstr "Ta facture atteint {total} sur ta limite de {limit}."
 
 #. Email subject. {company} is the company whose bill it is.
 #: src/lib/brands/bill-notice-email.ts
@@ -327,9 +327,9 @@ msgstr "{company} approche de sa limite mensuelle"
 
 #. Email to a company's owners. {limit} is the monthly limit they chose for the whole bill.
 #: src/lib/brands/bill-notice-email.ts
-msgctxt "7izYwE"
-msgid "You set a {limit} limit. Until next month, new lessons use each learner’s own Zoonk plan. Lessons already started keep going."
-msgstr "Tu as fixé une limite de {limit}. Jusqu’au mois prochain, les nouvelles leçons utilisent la formule Zoonk de chaque personne. Les leçons déjà commencées continuent."
+msgctxt "FSuAaH"
+msgid "You set a {limit} limit. Until your next billing month, new lessons use each learner’s own Zoonk plan. Lessons already started keep going."
+msgstr "Tu as fixé une limite de {limit}. Jusqu’à ton prochain mois de facturation, les nouvelles leçons utilisent la formule Zoonk de chaque personne. Les leçons déjà commencées continuent."
 
 #. Email subject. {company} is the company whose bill it is.
 #: src/lib/brands/bill-notice-email.ts
@@ -339,9 +339,9 @@ msgstr "{company} a atteint sa limite mensuelle"
 
 #. Email to a company's owners. {date} is a day, such as December 29.
 #: src/lib/brands/bill-notice-email.ts
-msgctxt "CfxHry"
-msgid "Update your card by {date}. After that, new lessons will use each learner’s own Zoonk plan."
-msgstr "Mets à jour ta carte d’ici au {date}. Après cette date, les nouvelles leçons utiliseront la formule Zoonk de chaque personne."
+msgctxt "D1dCT5"
+msgid "Update your card by {date}. If you don’t, new lessons use each learner’s own Zoonk plan from then on."
+msgstr "Mets à jour ta carte d’ici au {date}. Sinon, à partir de là, les nouvelles leçons utilisent la formule Zoonk de chaque personne."
 
 #. Email subject. {company} is the company whose bill it is.
 #: src/lib/brands/bill-notice-email.ts

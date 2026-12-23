@@ -71,7 +71,13 @@ export function LanguageSwitches({
     const people = count(language);
 
     return people > 0
-      ? t("{people, plural, one {# person asked in it} other {# people asked in it}}", { people })
+      ? t({
+          description:
+            "Beside a language in a company's settings: how many people asked for help on its page in that language.",
+          message:
+            "{people, plural, one {# person wrote in this language} other {# people wrote in this language}}",
+          values: { people },
+        })
       : null;
   }
 

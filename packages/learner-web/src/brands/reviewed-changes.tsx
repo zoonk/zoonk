@@ -182,7 +182,12 @@ async function Cost({ cents, limitReached }: { cents: number; limitReached: bool
       })}
       {limitReached && (
         <span className="block">
-          {t("Your monthly limit is full, so they wait until there’s room.")}
+          {t({
+            description:
+              "Beside a change whose new lessons or pictures go on the company's bill. “This” is that change's work.",
+            message:
+              "Your monthly limit is full, so this waits until you raise it or your next billing month starts.",
+          })}
         </span>
       )}
     </p>

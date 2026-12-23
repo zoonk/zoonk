@@ -15,7 +15,13 @@ export default async function LanguagesPage() {
   const t = await getExtracted();
 
   return (
-    <SettingsPage title={t("Languages")}>
+    <SettingsPage
+      title={t({
+        description: "[language-list] The languages a company's page is in.",
+        id: "languageList",
+        message: "Languages",
+      })}
+    >
       <Suspense fallback={<RowsSkeleton />}>
         <Languages />
       </Suspense>

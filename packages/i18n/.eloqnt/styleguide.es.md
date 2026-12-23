@@ -99,6 +99,6 @@
 
 - Write numbers the Mexican way, with no space before “%”: “1,234.56”, “50%”.
 - Match the app's compact durations: “2 h 30 min”, “30 s”.
-- “About {time}”: “aproximadamente {time}”, not “unos {time}”.
+- “About {time}”: “aproximadamente {time}”, not “unos {time}”. Before a price: “cerca de {price}”, which fits a bill’s line.
 - Quote with “”, not «».
 - Keys “Enter” / “Shift”: “Enter” / “Shift”.

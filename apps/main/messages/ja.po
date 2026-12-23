@@ -494,10 +494,11 @@ msgctxt "YhaU4B"
 msgid "Delete “{name}”?"
 msgstr "「{name}」を削除しますか？"
 
+#. Under “Delete “MacBook”?”, for a passkey. Any of the person's passkeys, that one too, confirms the deletion.
 #: src/app/[lang]/(app)/(settings)/profile/passkey-dialogs.tsx
-msgctxt "bWmozc"
-msgid "It won’t approve changes anymore. You’ll confirm with one of your passkeys first."
-msgstr "今後、このパスキーでは変更を承認できません。先に、お持ちのパスキーのいずれかで確認します。"
+msgctxt "tKG8Tu"
+msgid "You won’t be able to approve changes with it. To delete it, confirm with any of your passkeys."
+msgstr "このパスキーでは変更を承認できなくなります。削除するには、いずれかのパスキーで確認してください。"
 
 #: src/app/[lang]/(app)/(settings)/profile/passkey-dialogs.tsx
 msgctxt "-G_yv9"
@@ -1509,6 +1510,7 @@ msgctxt "shell.vzYPVX"
 msgid "Keyboard shortcuts"
 msgstr "キーボードショートカット"
 
+#. Why someone can't be invited. One person, whose gender we don't know.
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.1bAcQc"
 msgid "They’re already on the team."
@@ -1635,10 +1637,11 @@ msgctxt "v7Vi4R"
 msgid "That leaves {price} for lessons. After that, new ones use each learner’s own Zoonk plan."
 msgstr "レッスンには{price}を使えます。その後、新しいレッスンには各学習者自身のZoonkプランが使われます。"
 
+#. Under “Limit your bill to $49 a month?”, when that's only what the page itself costs.
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "igvnjT"
-msgid "That’s your page alone, so new lessons use each learner’s own Zoonk plan."
-msgstr "ページの料金だけで上限に達するため、新しいレッスンには各学習者自身のZoonkプランが使われます。"
+msgctxt "aG_1vT"
+msgid "The limit covers only your page, so new lessons use each learner’s own Zoonk plan."
+msgstr "この上限でまかなえるのはページの料金だけなので、新しいレッスンには各学習者のZoonkプランが使われます。"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "5dQiS1"
@@ -1735,25 +1738,28 @@ msgctxt "fDk6x6"
 msgid "Open your card and invoices?"
 msgstr "カード情報と請求書を開きますか？"
 
+#. A company's owner agrees to pay for the lessons people take to get ready for its jobs.
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "__ceDe"
-msgid "Pay for people who prepare for your jobs?"
-msgstr "求人に向けて準備する人の費用を負担しますか？"
+msgctxt "V4okRF"
+msgid "Pay for the lessons of people who prepare for your jobs?"
+msgstr "求人に向けて準備する人のレッスン費用を負担しますか？"
 
+#. Under “Remove Ana from the team?”. One person, whose gender we don't know.
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "8qaepB"
 msgid "They lose access to your dashboard right away."
-msgstr "相手はすぐにダッシュボードにアクセスできなくなります。"
+msgstr "この人は、すぐにダッシュボードにアクセスできなくなります。"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "dmrInH"
 msgid "Remove {name} from the team?"
 msgstr "チームから{name}さんを削除しますか？"
 
+#. The monthly limit a company has today, under the new one it's asked to approve.
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "CH1oEo"
-msgid "Now {price}"
-msgstr "現在は{price}"
+msgctxt "zsyBu_"
+msgid "Currently {price}"
+msgstr "現在：{price}"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "4OmHcs"
@@ -1765,10 +1771,11 @@ msgctxt "zyBzQI"
 msgid "Limit your bill to {price} a month?"
 msgstr "請求額を月{price}に制限しますか？"
 
+#. Under “Let your AI tools see team-only courses and docs?”.
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "WAgf3P"
-msgid "Everything in them can then reach the companies that make those tools."
-msgstr "許可すると、コースや資料の内容がすべて、ツールを提供する企業に届く可能性があります。"
+msgctxt "avqzSA"
+msgid "Everything in those courses and docs can then reach the companies that make the tools."
+msgstr "その場合、これらのコースや資料の内容はすべて、ツールを開発する企業に届く可能性があります。"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "gYn2xN"
@@ -1801,6 +1808,7 @@ msgctxt "l4MXc5"
 msgid "Start your subscription?"
 msgstr "サブスクリプションを開始しますか？"
 
+#. Why someone can't be invited. One person, whose gender we don't know.
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "hxqhi6"
 msgid "They’re already on the team"
@@ -1891,7 +1899,7 @@ msgstr "{brand}のこの職種に向けて、短い学習計画と模擬面接�
 #: src/app/[lang]/b/[brandSlug]/jobs/[openingSlug]/page.tsx
 msgctxt "mMDwKL"
 msgid "{job} at {brand}"
-msgstr "{job} {brand}"
+msgstr "{brand}の{job}"
 
 #: src/app/[lang]/c/[code]/certificate-not-found.tsx
 #: src/app/[lang]/c/[code]/page.tsx
@@ -6713,6 +6721,7 @@ msgctxt "u2XWYU"
 msgid "Billing period"
 msgstr "お支払いサイクル"
 
+#. [billing-period] Paying every month, beside “Yearly”.
 #: src/components/pricing/plus-plan.tsx
 #: src/components/pricing/studio-plans.tsx
 msgctxt "wYsv4Z"
@@ -7211,6 +7220,7 @@ msgctxt "djJp6c"
 msgid "History"
 msgstr "歴史"
 
+#. [language-subject] Languages to learn, as a subject.
 #: src/lib/categories/category.ts
 msgctxt "GsBRWL"
 msgid "Languages"

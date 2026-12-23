@@ -59,7 +59,7 @@ export function SpeakingMockCard({
           href={href}
         >
           <PlayIcon aria-hidden="true" />
-          {t("Open")}
+          {t({ description: "[open-action] Opens what the row or card shows.", message: "Open" })}
         </LearnLink>
       )}
     </section>

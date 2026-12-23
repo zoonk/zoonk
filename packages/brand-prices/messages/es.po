@@ -22,7 +22,7 @@ msgstr "Cada lección nueva se paga una vez y todos pueden reutilizarla."
 #: src/price-lines.ts
 msgctxt "brandPrices.1eqIqz"
 msgid "About {price}"
-msgstr "Aproximadamente {price}"
+msgstr "Cerca de {price}"
 
 #. On a company's prices: what it pays the first time each person finishes one of its lessons.
 #: src/price-lines.ts
@@ -36,7 +36,7 @@ msgctxt "brandPrices.AQXbJY"
 msgid "Once per person"
 msgstr "Una vez por persona"
 
-#. On a company's prices: what its page costs each month.
+#. [monthly-price] On a company's prices: what its page costs each month.
 #: src/price-lines.ts
 msgctxt "brandPrices.wYsv4Z"
 msgid "Monthly"

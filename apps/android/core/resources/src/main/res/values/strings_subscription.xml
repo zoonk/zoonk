@@ -22,6 +22,7 @@
     <!-- The same, for Plus bought in Google Play. -->
     <string name="subscription_deletion_google_play">Deleting your account doesn’t cancel Plus from Google Play. Cancel it there.</string>
     <string name="subscription_free">Free</string>
+    <!-- [billing-period] Paying every month, beside “Yearly”. -->
     <string name="subscription_monthly">Monthly</string>
     <string name="subscription_yearly">Yearly</string>
     <!-- What TalkBack calls the Monthly / Yearly switch. -->

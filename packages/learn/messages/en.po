@@ -3328,6 +3328,7 @@ msgctxt "oFRZvB"
 msgid "{count, plural, one {Practiced every # lesson in your plan, each draft graded.} other {Practiced every # lessons in your plan, each draft graded.}}"
 msgstr "{count, plural, one {Practiced every # lesson in your plan, each draft graded.} other {Practiced every # lessons in your plan, each draft graded.}}"
 
+#. [open-action] Opens what the row or card shows.
 #: src/conversation/tutor-feature-offers.tsx
 #: src/conversation/tutor-tool-offer.tsx
 #: src/language/exam-speaking/speaking-task-row.tsx
@@ -3528,6 +3529,7 @@ msgctxt "TuQ18m"
 msgid "Choose"
 msgstr "Choose"
 
+#. [setting] Turns on what the tutor suggested.
 #: src/conversation/tutor-variety-offer.tsx
 msgctxt "EWw_tK"
 msgid "Apply"
@@ -5395,6 +5397,7 @@ msgctxt "1TOMnj"
 msgid "Listening"
 msgstr "Listening"
 
+#. [language-skill] One of the four language skills.
 #: src/language/_utils/use-skill-name.ts
 msgctxt "MOK_yK"
 msgid "Reading"
@@ -7612,6 +7615,7 @@ msgctxt "R85gsW"
 msgid "Courses"
 msgstr "Courses"
 
+#. [language-subject] Languages to learn, as a subject.
 #: src/missions/onboarding-mission-name.ts
 msgctxt "GsBRWL"
 msgid "Languages"
@@ -10089,6 +10093,7 @@ msgctxt "cHtZGK"
 msgid "Teach others"
 msgstr "Teach others"
 
+#. [purpose] What the learner's goal is for, such as a new career.
 #: src/onboarding/understood/purpose-picker.tsx
 msgctxt "olByc0"
 msgid "For"
@@ -10249,6 +10254,7 @@ msgctxt "A3FR2N"
 msgid "You speak"
 msgstr "You speak"
 
+#. [degree] The degree an admission exam is for.
 #: src/onboarding/understood/use-understood-rows.ts
 msgctxt "onDfe_"
 msgid "Course"

@@ -347,11 +347,12 @@ msgctxt "kmJP0x"
 msgid "Your subscription ends on {date}. Then new lessons use each learner’s own Zoonk plan."
 msgstr "サブスクリプションは{date}に終了します。それ以降、新しいレッスンには各学習者のZoonkプランが使われます。"
 
+#. [language-list] The languages a company's page is in.
 #: src/app/[host]/[lang]/dashboard/settings/languages/page.tsx
 #: src/components/dashboard/settings/settings-list.tsx
-msgctxt "GsBRWL"
+msgctxt "languageList"
 msgid "Languages"
-msgstr "語学"
+msgstr "言語"
 
 #. Opens the company's own public page.
 #: src/app/[host]/[lang]/dashboard/settings/page/page.tsx
@@ -480,9 +481,9 @@ msgstr "続ける"
 
 #. Over the three ways to show that a website is yours: a DNS record, a tag or a file.
 #: src/components/claim-form.tsx
-msgctxt "0dhCfN"
-msgid "How to show it’s yours"
-msgstr "所有者であることを証明する方法"
+msgctxt "gVNObT"
+msgid "How to show it’s your website"
+msgstr "自社のウェブサイトであることを証明する方法"
 
 #: src/components/claim-form.tsx
 msgctxt "2WLaH7"
@@ -576,9 +577,9 @@ msgstr "このテキストを入力"
 
 #. The line of code that goes in a web page's head, the part before its body.
 #: src/components/claim-proof.tsx
-msgctxt "YjylCy"
-msgid "Line for its head"
-msgstr "headに追加するコード"
+msgctxt "i0wGyQ"
+msgid "Code for the page’s head"
+msgstr "ページのheadに入れるコード"
 
 #. Another company already has this address, or one that looks the same.
 #: src/components/claim-words.ts
@@ -599,9 +600,9 @@ msgstr "このアドレスは{website}と一致しません。使用を希望す
 
 #. When too many codes were emailed to people at a company today, so only its website can show whose it is.
 #: src/components/claim-words.ts
-msgctxt "GNaJ4y"
-msgid "We’ve sent too many codes to {website} today. Show it’s yours one of these ways."
-msgstr "今日は{website}宛てに認証コードを送りすぎました。次のいずれかの方法で所有者であることを証明してください。"
+msgctxt "cvyX0a"
+msgid "We’ve sent too many codes to {website} today. Show it’s your website in one of these ways."
+msgstr "今日は{website}にコードを送りすぎました。次のいずれかの方法で、自社のウェブサイトであることを証明してください。"
 
 #: src/components/claim-words.ts
 msgctxt "zc4far"
@@ -627,9 +628,9 @@ msgstr "企業での自分のメールアドレスを使うか、別の方法を
 
 #. When a company's page is already run by someone, so an email isn't enough to take it over.
 #: src/components/claim-words.ts
-msgctxt "2ZkVQp"
-msgid "Someone already runs this page. Use your website to show it’s yours."
-msgstr "このページはすでに管理されています。ウェブサイトを使って所有者であることを証明してください。"
+msgctxt "aUqwii"
+msgid "Someone already runs this page. Use your website to show the page is yours."
+msgstr "このページはすでに誰かが運営しています。ウェブサイトを使って、このページのオーナーであることを証明してください。"
 
 #. When the code someone typed isn't the one we emailed them.
 #: src/components/claim-words.ts
@@ -765,9 +766,9 @@ msgid "Lessons waiting to be rewritten"
 msgstr "書き直し待ちのレッスン"
 
 #: src/components/dashboard/billing/limit-reached.tsx
-msgctxt "6KjcAN"
-msgid "New lessons use each learner’s own Zoonk plan until you raise it or a new month starts."
-msgstr "上限を引き上げるか、新しい月が始まるまで、新しいレッスンには各学習者のZoonkプランが使われます。"
+msgctxt "19aBhM"
+msgid "New lessons use each learner’s own Zoonk plan until you raise the limit or your next billing month starts."
+msgstr "上限を引き上げるか次の請求期間が始まるまで、新しいレッスンには各学習者のZoonkプランが使われます。"
 
 #: src/components/dashboard/billing/limit-setting.tsx
 msgctxt "1wzpjw"
@@ -1278,22 +1279,24 @@ msgctxt "47FYwb"
 msgid "Cancel"
 msgstr "キャンセル"
 
+#. [audience] Whom a company's document is for, such as its customers.
 #: src/components/dashboard/docs/document-facts.tsx
-msgctxt "olByc0"
+msgctxt "documentAudience"
 msgid "For"
-msgstr "目的"
+msgstr "対象"
 
 #: src/components/dashboard/docs/document-facts.tsx
 msgctxt "agOXPD"
 msgid "Size"
 msgstr "サイズ"
 
+#. [being-read] Our AI is reading the document or jobs page.
 #: src/components/dashboard/docs/document-facts.tsx
 #: src/components/dashboard/docs/document-rows.tsx
 #: src/components/dashboard/jobs/jobs-options.tsx
-msgctxt "MOK_yK"
+msgctxt "beingRead"
 msgid "Reading"
-msgstr "リーディング"
+msgstr "読み取り中"
 
 #: src/components/dashboard/docs/document-facts.tsx
 msgctxt "ntekTH"
@@ -1951,9 +1954,9 @@ msgid "In their words"
 msgstr "本人の言葉"
 
 #: src/components/dashboard/settings/address-list.tsx
-msgctxt "QU5Of-"
-msgid "We can’t find its records anymore"
-msgstr "DNSレコードが見つからなくなりました"
+msgctxt "5vRdzM"
+msgid "We can’t find its DNS records anymore"
+msgstr "DNSレコードを確認できなくなりました"
 
 #: src/components/dashboard/settings/address-list.tsx
 msgctxt "y46LUG"
@@ -1961,9 +1964,9 @@ msgid "Being disconnected"
 msgstr "接続を解除しています"
 
 #: src/components/dashboard/settings/address-list.tsx
-msgctxt "gGl4E5"
-msgid "Waiting for your records"
-msgstr "DNSレコードの追加待ち"
+msgctxt "uogIEz"
+msgid "Waiting for your DNS records"
+msgstr "DNSレコードを待っています"
 
 #: src/components/dashboard/settings/connected-tools.tsx
 msgctxt "ipTA5m"
@@ -2016,10 +2019,11 @@ msgctxt "EFTSMc"
 msgid "Main"
 msgstr "主言語"
 
+#. Beside a language in a company's settings: how many people asked for help on its page in that language.
 #: src/components/dashboard/settings/language-switches.tsx
-msgctxt "gtLGul"
-msgid "{people, plural, one {# person asked in it} other {# people asked in it}}"
-msgstr "{people, plural, =1 {#人がこの言語で質問しました} other {#人がこの言語で質問しました}}"
+msgctxt "TTXmkh"
+msgid "{people, plural, one {# person wrote in this language} other {# people wrote in this language}}"
+msgstr "{people, plural, other {#人がこの言語で書きました}}"
 
 #. Connects a company's own web address.
 #: src/components/dashboard/settings/own-domain.tsx
@@ -2114,7 +2118,7 @@ msgstr "ツールにチーム限定のコースや資料を見せる"
 #: src/components/dashboard/settings/team-list.tsx
 msgctxt "36I5wj"
 msgid "Change {name}"
-msgstr "{name}を変える"
+msgstr "{name}さんを変更"
 
 #: src/components/dashboard/settings/team-list.tsx
 msgctxt "JLO-zI"
@@ -2296,6 +2300,7 @@ msgctxt "Xo33TH"
 msgid "Only an owner or an admin can do this."
 msgstr "オーナーまたは管理者のみが実行できます。"
 
+#. Why someone can't be invited. One person, whose gender we don't know.
 #: src/components/dashboard/use-protected-action.ts
 msgctxt "1bAcQc"
 msgid "They’re already on the team."
@@ -2669,9 +2674,9 @@ msgid "Try another website"
 msgstr "別のウェブサイトを試す"
 
 #: src/components/unclaimed-state.tsx
-msgctxt "-1SkLj"
-msgid "Show it’s yours"
-msgstr "所有者であることを証明する"
+msgctxt "P5sEE7"
+msgid "Show it’s your website"
+msgstr "自社のウェブサイトであることを証明する"
 
 #. Title when we couldn't read a company's website to make its page. {website} is like “acme.com”.
 #: src/components/unclaimed-state.tsx
@@ -2681,9 +2686,9 @@ msgstr "{website}を読み取れませんでした"
 
 #. Under “We couldn’t read acme.com”: once someone shows the website is theirs, a sentence or a file is enough to make the page.
 #: src/components/unclaimed-state.tsx
-msgctxt "CSSlZ0"
-msgid "Once it’s yours, one sentence or a file is enough to make the page."
-msgstr "所有者であることを証明できれば、ページの作成には一文かファイル1つで十分です。"
+msgctxt "G07YTf"
+msgid "Once you’ve shown it’s your website, one sentence or a file is enough to make the page."
+msgstr "自社のウェブサイトであることを証明すれば、文章1つかファイル1つでページを作成できます。"
 
 #. Title for a website, such as a government's or a person's own, whose page we make only once whoever runs it says so. {website} is like “acme.com”.
 #: src/components/unclaimed-state.tsx

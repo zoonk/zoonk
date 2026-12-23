@@ -55,7 +55,12 @@ async function getWordsByKind(): Promise<WordsByKind> {
           "That leaves {price} for lessons. After that, new ones use each learner’s own Zoonk plan.",
           { price: price(toCents - monthCents) },
         )
-      : t("That’s your page alone, so new lessons use each learner’s own Zoonk plan.");
+      : t({
+          description:
+            "Under “Limit your bill to $49 a month?”, when that's only what the page itself costs.",
+          message:
+            "The limit covers only your page, so new lessons use each learner’s own Zoonk plan.",
+        });
   };
 
   return {
@@ -116,17 +121,32 @@ async function getWordsByKind(): Promise<WordsByKind> {
     openBillingPortal: () => ({ title: t("Open your card and invoices?") }),
     payForApplicants: ({ prices }) => ({
       prices: { amounts: prices, lines: ["lesson", "ai"] },
-      title: t("Pay for people who prepare for your jobs?"),
+      title: t({
+        description:
+          "A company's owner agrees to pay for the lessons people take to get ready for its jobs.",
+        message: "Pay for the lessons of people who prepare for your jobs?",
+      }),
     }),
     removeMember: ({ email, name }) => ({
-      after: t("They lose access to your dashboard right away."),
+      after: t({
+        description: "Under “Remove Ana from the team?”. One person, whose gender we don't know.",
+        message: "They lose access to your dashboard right away.",
+      }),
       subject: email,
       title: t("Remove {name} from the team?", { name }),
     }),
     setMonthlyLimit: ({ fromCents, prices, toCents }) => ({
       after: afterLimit({ monthCents: prices.month, toCents }),
       prices: { amounts: prices },
-      subject: fromCents === null ? undefined : t("Now {price}", { price: price(fromCents) }),
+      subject:
+        fromCents === null
+          ? undefined
+          : t({
+              description:
+                "The monthly limit a company has today, under the new one it's asked to approve.",
+              message: "Currently {price}",
+              values: { price: price(fromCents) },
+            }),
       title:
         toCents === null
           ? t("Remove your monthly limit?")
@@ -135,7 +155,11 @@ async function getWordsByKind(): Promise<WordsByKind> {
     setToolsSeeTeam: ({ allowed }) =>
       allowed
         ? {
-            after: t("Everything in them can then reach the companies that make those tools."),
+            after: t({
+              description: "Under “Let your AI tools see team-only courses and docs?”.",
+              message:
+                "Everything in those courses and docs can then reach the companies that make the tools.",
+            }),
             title: t("Let your AI tools see team-only courses and docs?"),
           }
         : {
@@ -181,7 +205,10 @@ export async function getProblemWords(problem: BrandActionProblem): Promise<stri
   const t = await getExtracted();
 
   const words: Record<BrandActionProblem, string> = {
-    alreadyMember: t("They’re already on the team"),
+    alreadyMember: t({
+      description: "Why someone can't be invited. One person, whose gender we don't know.",
+      message: "They’re already on the team",
+    }),
     alreadySubscribed: t("You’re already subscribed"),
     gone: t("There’s nothing left to approve here"),
     languageAdded: t("Your page is already in this language"),

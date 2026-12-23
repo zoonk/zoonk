@@ -83,11 +83,11 @@ msgctxt "bill.DlAML4"
 msgid "AI, for {count, plural, one {# new lesson} other {# new lessons}}"
 msgstr "Yapay zekâ, {count, plural, one {# yeni ders} other {# yeni ders}} için"
 
-#. An estimated amount on an example bill, such as “about $12”.
+#. [price-estimate] An estimated amount on an example bill, such as “About $12”.
 #: src/components/bill-card.tsx
-msgctxt "bill.ELdynw"
-msgid "about {price}"
-msgstr "yaklaşık {price}"
+msgctxt "bill.1eqIqz"
+msgid "About {price}"
+msgstr "Yaklaşık {price}"
 
 #. On an example bill, beside the month's total.
 #: src/components/bill-card.tsx
@@ -145,9 +145,9 @@ msgstr "Sayfanı Claude, ChatGPT, Grok veya Cursor üzerinden yönet. Bunlar oku
 
 #. Leads to the guide on connecting a company's page to Claude, ChatGPT and others.
 #: src/components/home-ai-idea.tsx
-msgctxt "Cn2YuA"
-msgid "How to connect yours"
-msgstr "Nasıl bağlanır?"
+msgctxt "2wgLYl"
+msgid "How to connect your AI"
+msgstr "Yapay zekânı nasıl bağlarsın"
 
 #. Over example pages for a robot maker, a coffee roaster, a booking app and a bike shop: any company can have one. <em> marks the part on its own line.
 #: src/components/home-examples.tsx

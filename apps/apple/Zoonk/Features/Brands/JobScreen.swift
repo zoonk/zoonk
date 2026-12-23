@@ -54,7 +54,7 @@ private struct JobPage: View {
           } label: {
             Text(
               "Apply", tableName: "Brands",
-              comment: "The button that opens a company's own page to apply for a job.")
+              comment: "[job] The button that opens a company's own page to apply for a job.")
           }
           .buttonStyle(.outline)
         }

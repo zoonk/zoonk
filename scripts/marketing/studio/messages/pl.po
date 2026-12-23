@@ -241,11 +241,11 @@ msgstr "Nowy kurs"
 
 #. Finishes “People will be able to”, as an example of a course to ask for.
 #: src/demo/brand-dashboard.tsx
-msgctxt "brandDemo.Smgdyb"
-msgid "book guests in other time zones…"
-msgstr "umawiać gości z innych stref czasowych…"
+msgctxt "brandDemo.4zn3zb"
+msgid "schedule meetings across time zones…"
+msgstr "planować spotkania w różnych strefach czasowych…"
 
-#. Starts the sentence a company finishes to ask for a course: “People will be able to book guests in other time zones”.
+#. Starts the sentence a company finishes to ask for a course: “People will be able to schedule meetings across time zones”.
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.rWYmbM"
 msgid "People will be able to"

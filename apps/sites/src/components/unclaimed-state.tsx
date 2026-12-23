@@ -67,7 +67,7 @@ async function Unreadable({
             {t("Try another website")}
           </DocumentLink>
           <EnterLink className="grow lg:grow-0" href="/claim" size="lg">
-            {t("Show it’s yours")}
+            {t("Show it’s your website")}
           </EnterLink>
         </>
       }
@@ -83,7 +83,8 @@ async function Unreadable({
         {t({
           description:
             "Under “We couldn’t read acme.com”: once someone shows the website is theirs, a sentence or a file is enough to make the page.",
-          message: "Once it’s yours, one sentence or a file is enough to make the page.",
+          message:
+            "Once you’ve shown it’s your website, one sentence or a file is enough to make the page.",
         })}
       </p>
     </StepScreen>
@@ -114,7 +115,7 @@ export async function UnclaimedState({ site }: { site: LiveSite }) {
         <StepScreen
           actions={
             <EnterLink className="grow lg:grow-0" href="/claim" size="lg">
-              {t("Show it’s yours")}
+              {t("Show it’s your website")}
             </EnterLink>
           }
           mark={mark}

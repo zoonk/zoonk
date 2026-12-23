@@ -494,10 +494,11 @@ msgctxt "YhaU4B"
 msgid "Delete “{name}”?"
 msgstr "Excluir “{name}”?"
 
+#. Under “Delete “MacBook”?”, for a passkey. Any of the person's passkeys, that one too, confirms the deletion.
 #: src/app/[lang]/(app)/(settings)/profile/passkey-dialogs.tsx
-msgctxt "bWmozc"
-msgid "It won’t approve changes anymore. You’ll confirm with one of your passkeys first."
-msgstr "Ela não vai mais aprovar mudanças. Primeiro, você vai confirmar com uma das suas chaves de acesso."
+msgctxt "tKG8Tu"
+msgid "You won’t be able to approve changes with it. To delete it, confirm with any of your passkeys."
+msgstr "Você não poderá aprovar mudanças com ela. Para excluí-la, confirme com qualquer uma das suas chaves de acesso."
 
 #: src/app/[lang]/(app)/(settings)/profile/passkey-dialogs.tsx
 msgctxt "-G_yv9"
@@ -1509,6 +1510,7 @@ msgctxt "shell.vzYPVX"
 msgid "Keyboard shortcuts"
 msgstr "Atalhos de teclado"
 
+#. Why someone can't be invited. One person, whose gender we don't know.
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.1bAcQc"
 msgid "They’re already on the team."
@@ -1635,10 +1637,11 @@ msgctxt "v7Vi4R"
 msgid "That leaves {price} for lessons. After that, new ones use each learner’s own Zoonk plan."
 msgstr "Restam {price} para as aulas. Depois disso, as novas usam o próprio plano do Zoonk de cada pessoa."
 
+#. Under “Limit your bill to $49 a month?”, when that's only what the page itself costs.
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "igvnjT"
-msgid "That’s your page alone, so new lessons use each learner’s own Zoonk plan."
-msgstr "Esse valor só cobre sua página, então as aulas novas usam o próprio plano do Zoonk de cada pessoa."
+msgctxt "aG_1vT"
+msgid "The limit covers only your page, so new lessons use each learner’s own Zoonk plan."
+msgstr "O limite só cobre sua página, então as aulas novas usam o próprio plano do Zoonk de cada pessoa."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "5dQiS1"
@@ -1735,25 +1738,28 @@ msgctxt "fDk6x6"
 msgid "Open your card and invoices?"
 msgstr "Abrir seu cartão e suas faturas?"
 
+#. A company's owner agrees to pay for the lessons people take to get ready for its jobs.
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "__ceDe"
-msgid "Pay for people who prepare for your jobs?"
-msgstr "Pagar pelas pessoas que se preparam para as suas vagas?"
+msgctxt "V4okRF"
+msgid "Pay for the lessons of people who prepare for your jobs?"
+msgstr "Pagar pelas aulas de quem se prepara para as vagas da sua empresa?"
 
+#. Under “Remove Ana from the team?”. One person, whose gender we don't know.
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "8qaepB"
 msgid "They lose access to your dashboard right away."
-msgstr "Elas perdem o acesso ao seu painel na hora."
+msgstr "Essa pessoa perde o acesso ao seu painel na hora."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "dmrInH"
 msgid "Remove {name} from the team?"
 msgstr "Remover {name} da equipe?"
 
+#. The monthly limit a company has today, under the new one it's asked to approve.
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "CH1oEo"
-msgid "Now {price}"
-msgstr "Agora {price}"
+msgctxt "zsyBu_"
+msgid "Currently {price}"
+msgstr "Atualmente {price}"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "4OmHcs"
@@ -1765,10 +1771,11 @@ msgctxt "zyBzQI"
 msgid "Limit your bill to {price} a month?"
 msgstr "Limitar sua fatura a {price} por mês?"
 
+#. Under “Let your AI tools see team-only courses and docs?”.
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "WAgf3P"
-msgid "Everything in them can then reach the companies that make those tools."
-msgstr "Tudo o que estiver neles poderá chegar às empresas que fazem essas ferramentas."
+msgctxt "avqzSA"
+msgid "Everything in those courses and docs can then reach the companies that make the tools."
+msgstr "Tudo o que está nesses cursos e documentos pode então chegar às empresas que criam as ferramentas."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "gYn2xN"
@@ -1801,6 +1808,7 @@ msgctxt "l4MXc5"
 msgid "Start your subscription?"
 msgstr "Começar sua assinatura?"
 
+#. Why someone can't be invited. One person, whose gender we don't know.
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "hxqhi6"
 msgid "They’re already on the team"
@@ -1891,7 +1899,7 @@ msgstr "Se prepare para essa vaga na {brand} com um plano curto de aulas e uma e
 #: src/app/[lang]/b/[brandSlug]/jobs/[openingSlug]/page.tsx
 msgctxt "mMDwKL"
 msgid "{job} at {brand}"
-msgstr "{job} às {brand}"
+msgstr "{job} na {brand}"
 
 #: src/app/[lang]/c/[code]/certificate-not-found.tsx
 #: src/app/[lang]/c/[code]/page.tsx
@@ -6713,6 +6721,7 @@ msgctxt "u2XWYU"
 msgid "Billing period"
 msgstr "Período de cobrança"
 
+#. [billing-period] Paying every month, beside “Yearly”.
 #: src/components/pricing/plus-plan.tsx
 #: src/components/pricing/studio-plans.tsx
 msgctxt "wYsv4Z"
@@ -7211,6 +7220,7 @@ msgctxt "djJp6c"
 msgid "History"
 msgstr "História"
 
+#. [language-subject] Languages to learn, as a subject.
 #: src/lib/categories/category.ts
 msgctxt "GsBRWL"
 msgid "Languages"

@@ -31,7 +31,7 @@ export function LimitReached({
         </h2>
         <p className="text-sm">
           {t(
-            "New lessons use each learner’s own Zoonk plan until you raise it or a new month starts.",
+            "New lessons use each learner’s own Zoonk plan until you raise the limit or your next billing month starts.",
           )}
         </p>
       </div>

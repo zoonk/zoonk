@@ -47,7 +47,7 @@ export function ProofLines({ method, proof }: { method: WebMethod; proof: Proof 
     file: t({ description: "What a file must say, and nothing else.", message: "With this text" }),
     tag: t({
       description: "The line of code that goes in a web page's head, the part before its body.",
-      message: "Line for its head",
+      message: "Code for the page’s head",
     }),
   }[method];
 

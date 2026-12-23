@@ -37,10 +37,10 @@ export function AddressList({ address, own }: { address: string; own: OwnAddress
   const t = useExtracted();
 
   const words = {
-    failing: t("We can’t find its records anymore"),
+    failing: t("We can’t find its DNS records anymore"),
     live: null,
     removing: t("Being disconnected"),
-    waiting: t("Waiting for your records"),
+    waiting: t("Waiting for your DNS records"),
   };
 
   return (

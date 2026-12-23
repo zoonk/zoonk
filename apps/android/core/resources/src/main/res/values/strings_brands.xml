@@ -92,7 +92,7 @@
     <string name="brands_see_open_jobs">See open jobs</string>
     <!-- Under a company's job, before someone makes a plan to get ready for it. %1$s is its name. -->
     <string name="brands_job_privacy">%1$s can see that you’re preparing.</string>
-    <!-- The button that opens a company's own page to apply for a job. -->
+    <!-- [job] The button that opens a company's own page to apply for a job. -->
     <string name="brands_job_apply">Apply</string>
     <!-- The button on a company's job that makes a short plan to get ready for it. -->
     <string name="brands_job_prepare">Prepare for it</string>

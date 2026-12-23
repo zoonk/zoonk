@@ -21,13 +21,34 @@ export function DocumentFacts({
   const count = usePageCount(document);
 
   const facts = [
-    use && { name: t("For"), value: use.label },
+    use && {
+      name: t({
+        description: "[audience] Whom a company's document is for, such as its customers.",
+        id: "documentAudience",
+        message: "For",
+      }),
+      value: use.label,
+    },
     (count || document.reading) && {
       name: t("Size"),
       value: (
         <span className="flex items-center gap-2">
-          {count ?? t("Reading")}
-          {document.reading && <Spinner aria-label={t("Reading")} className="size-3.5" />}
+          {count ??
+            t({
+              description: "[being-read] Our AI is reading the document or jobs page.",
+              id: "beingRead",
+              message: "Reading",
+            })}
+          {document.reading && (
+            <Spinner
+              aria-label={t({
+                description: "[being-read] Our AI is reading the document or jobs page.",
+                id: "beingRead",
+                message: "Reading",
+              })}
+              className="size-3.5"
+            />
+          )}
         </span>
       ),
     },

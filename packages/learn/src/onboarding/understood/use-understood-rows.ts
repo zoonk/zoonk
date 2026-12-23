@@ -193,7 +193,10 @@ export function useDetailRows() {
       Boolean(course) && {
         editable: { key: "targetCourse", kind: "text" },
         id: "targetCourse",
-        label: t("Course"),
+        label: t({
+          description: "[degree] The degree an admission exam is for.",
+          message: "Course",
+        }),
         // A label, not "at {institution}": the preposition's article depends on the name ("na USP").
         note: institution ? t("Where: {institution}", { institution }) : undefined,
         value: course ?? "",

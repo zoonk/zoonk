@@ -154,7 +154,8 @@ struct TutorToolOfferCard: View {
   }
 
   private var offerContent: Content? {
-    let open = Text("Open", tableName: "Tutor", comment: "Opens the app place the buddy offered")
+    let open = Text(
+      "Open", tableName: "Tutor", comment: "[open-action] Opens the app place the buddy offered")
 
     switch offer {
     case .TutorToolOfferLogbook, .TutorToolOfferUnknown: return nil
@@ -206,7 +207,8 @@ struct TutorToolOfferCard: View {
         description: Text(
           "Find which subjects should get more of your study time.", tableName: "Tutor"),
         action: .open(
-          Text("Open", tableName: "Tutor", comment: "Opens choosing the plan's focus"),
+          Text(
+            "Open", tableName: "Tutor", comment: "[open-action] Opens choosing the plan's focus"),
           .chooseFocus(goalId: focus.goalId)))
     case .TutorToolOfferConversationCall(let call) where call.call.paused:
       return Content(
@@ -460,7 +462,8 @@ private struct TutorVarietyApply: View {
     TutorApplyCard(
       heading: heading, turnID: turnID, decisions: decisions,
       isApplied: learner.summary.value?.goals.first { $0.id == goalID }?.variety?.region == region,
-      label: Text("Apply", tableName: "Tutor"),
+      label: Text(
+        "Apply", tableName: "Tutor", comment: "[setting] Turns on what the tutor suggested."),
       applied: Text("Saved. You can change it in your plan.", tableName: "Tutor")
     ) {
       await learner.setTargetRegion(region, goalID: goalID)

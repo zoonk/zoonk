@@ -320,7 +320,7 @@ struct MindMapRow: View {
       .controlSize(.small)
     case .ready where !place.isMindMapsPage:
       Button(action: open) {
-        Text("Open", tableName: "MindMaps")
+        Text("Open", tableName: "MindMaps", comment: "[open-action] Opens a mind map.")
       }
       .buttonStyle(.outline)
       .controlSize(.small)

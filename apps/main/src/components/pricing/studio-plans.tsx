@@ -205,7 +205,10 @@ async function PlusPlate({
               name={BILLING_SWITCH}
               value="monthly"
             >
-              {t("Monthly")}
+              {t({
+                description: "[billing-period] Paying every month, beside “Yearly”.",
+                message: "Monthly",
+              })}
             </VariantSwitchOption>
 
             <VariantSwitchOption defaultValue={DEFAULT_PERIOD} name={BILLING_SWITCH} value="yearly">

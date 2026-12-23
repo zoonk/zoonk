@@ -63,7 +63,8 @@ export function JobClient({
         rel="noopener"
       >
         {t({
-          description: "The button that opens a company's own page to apply for a job.",
+          description: "[job] The button that opens a company's own page to apply for a job.",
+          id: "applyForJob",
           message: "Apply",
         })}
       </a>

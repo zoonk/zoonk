@@ -234,7 +234,10 @@ export async function PlusPlan({
               name={billingSwitch}
               value="monthly"
             >
-              {t("Monthly")}
+              {t({
+                description: "[billing-period] Paying every month, beside “Yearly”.",
+                message: "Monthly",
+              })}
             </VariantSwitchOption>
 
             <VariantSwitchOption

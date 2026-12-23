@@ -19,6 +19,7 @@
     <string name="language_unit_summary">Unit summary</string>
     <!-- TalkBack's name for the pane beside the unit's lessons. -->
     <string name="language_unit_about">About this unit</string>
+    <!-- [language-skill] One of the four language skills. -->
     <string name="language_skill_reading">Reading</string>
     <string name="language_skill_listening">Listening</string>
     <string name="language_skill_speaking">Speaking</string>

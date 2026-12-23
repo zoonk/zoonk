@@ -224,7 +224,7 @@
       "comment" : "A mission the result just completed"
     },
     "Languages" : {
-      "comment" : "Onboarding mission: learning a language"
+      "comment" : "[language-subject] Onboarding mission: learning a language"
     },
     "Lesson skipped" : {
       "comment" : "A short notice after the learner skipped a lesson, beside an Undo button."
