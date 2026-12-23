@@ -1,0 +1,38 @@
+# Zoonk for Teams
+
+A company here is an `Organization` of kind `teams`, of its own even when the same company has a public page. One question judges every change: can the company ever learn something about somebody that [what-company-sees.ts](what-company-sees.ts) doesn't promise?
+
+## Two kinds of table
+
+The company's (`teams.prisma`) and the person's own (`practice.prisma`). No relation joins them, and the company's has none to an account, so Prisma's types can't write a query from one to the other. Ids across that line are plain ones, checked when they're written.
+
+- **A new column** goes in the model with what it means, and in [columns.ts](access/columns.ts) with the line of the promise it shows. It doesn't compile before that.
+- **`TeamsWork` holds days, never instants,** and nothing that says how it went beyond "passed" or "not yet". Which lesson, how many tries and how long are on `TeamsOwnPart`.
+- The database refuses a public row in a company of this kind, a change to a proof or to the history, and a proof deleted before its day.
+
+## Doors
+
+Nothing else opens these tables, and lint says so.
+
+| Door        | Who gets it                            | What it adds                                                                                                    |
+| ----------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `companyDb` | A capability of the company's, as `db` | The company, on every read and write, and the people this person reaches: everybody, their own teams, or nobody |
+| `ownDb`     | A capability of the person's, as `db`  | The company, the account and their person. It reads columns alone, so nothing leads to a colleague              |
+| `systemDb`  | The files `.oxlintrc.json` names       | The company. It joins both kinds: what finishes a work, what gives one, sweeps                                  |
+
+## Declaring a capability
+
+Everything a page, a file, an email or the company's AI shows comes from one declaration, in [capabilities.ts](capabilities.ts). [list-people.ts](people/list-people.ts) and [change-role.ts](people/change-role.ts) are the ones to copy.
+
+- **`needs`** is the least role: `leads` (a team, or runs the company), `writes`, `runs`, `owns`.
+- **`reach`** is `people` for whatever reads or changes a record, which arrives already cut to whoever this person reaches, or `company` for the rest. Whoever writes courses reaches nobody, so `writes` with `people` doesn't compile. From a table of the company's, a person is their `id` and `name`.
+- **`tool`** is whether the company's own AI may use it. A name goes to one only when `actor.seesNames`.
+- **`output`** is a schema, and what it doesn't declare is dropped.
+- **A change returns `before` and `after`,** and the runner writes the history. The company reads both, so nothing of somebody's own goes there. `refuse("reason")` and `notThere()` save nothing. `tx` is there for core's functions that need the same transaction, such as `placeHolds`.
+- **The person's own** (`defineOwnRead`, `defineOwnChange`) needs no role, is never a tool and writes no history.
+
+In a page, export a function of your own with `"use cache: private"` and plain values that calls `askTeams` or `askOwn`; in an action, `changeTeams` or `changeOwn`. A lesson being played saves with `runOwnCapability`, which leaves the pages alone.
+
+## Tests every capability joins
+
+Add its case to [capability-cases.ts](_test-utils/capability-cases.ts), with who may written by hand, or the permission test fails. What your screens keep of somebody goes in [two-ninas.ts](_test-utils/two-ninas.ts), the good and the bad: the leak test plays the same course as a perfect Nina and as an awful one, and everything the company gets has to be the same, word for word. What's said of a team comes from [same-without-anyone.ts](work/same-without-anyone.ts), which keeps only what no single person changed.

@@ -21,6 +21,7 @@ import noInstantOptOut from "./rules/no-instant-opt-out.js";
 import noNetworkIdle from "./rules/no-network-idle.js";
 import noObjectParamsInCache from "./rules/no-object-params-in-cache.js";
 import noOfficialExamText from "./rules/no-official-exam-text.js";
+import noOwnZoonkInTeams from "./rules/no-own-zoonk-in-teams.js";
 import noPageTopSpacing from "./rules/no-page-top-spacing.js";
 import noPlusBadge from "./rules/no-plus-badge.js";
 import noPromptWording from "./rules/no-prompt-wording.js";
@@ -41,6 +42,7 @@ import shortcutKeys from "./rules/shortcut-keys.js";
 import staticFailureOperation from "./rules/static-failure-operation.js";
 import storyNotDialog from "./rules/story-not-dialog.js";
 import tailwindCanonicalClasses from "./rules/tailwind-canonical-classes.js";
+import teamsDoors from "./rules/teams-doors.js";
 import uncheckedActionInput from "./rules/unchecked-action-input.js";
 import uniqueSiblingKeys from "./rules/unique-sibling-keys.js";
 import visibleMistakes from "./rules/visible-mistakes.js";
@@ -71,6 +73,7 @@ export default eslintCompatPlugin({
     "no-hand-placed-icon-button": noHandPlacedIconButton,
     "no-hardcoded-aria-label": noHardcodedAriaLabel,
     "no-instant-opt-out": noInstantOptOut,
+    "no-own-zoonk-in-teams": noOwnZoonkInTeams,
     "no-page-top-spacing": noPageTopSpacing,
     "no-plus-badge": noPlusBadge,
     "no-silent-catch": noSilentCatch,
@@ -91,6 +94,7 @@ export default eslintCompatPlugin({
     "story-not-dialog": storyNotDialog,
     "padding-around-multiline-statements": paddingAroundMultilineStatements,
     "tailwind-canonical-classes": tailwindCanonicalClasses,
+    "teams-doors": teamsDoors,
     "unchecked-action-input": uncheckedActionInput,
     "unique-sibling-keys": uniqueSiblingKeys,
     "visible-mistakes": visibleMistakes,
