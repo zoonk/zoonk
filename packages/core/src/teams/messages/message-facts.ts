@@ -4,6 +4,16 @@ import { type TeamsRow } from "@zoonk/db/teams-models";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type SystemDb } from "../access/system-db";
 import { digestToken, newToken } from "../joining/tokens";
+import {
+  type DueSoonFacts,
+  type GivenFacts,
+  type LeadWeekFacts,
+  type NudgeFacts,
+  readDueSoon,
+  readGiven,
+  readLeadWeek,
+  readNudge,
+} from "./read-work-messages";
 
 /**
  * What each kind of message says, read when it leaves. A new kind is a line here, how it's read below, and its
@@ -15,6 +25,10 @@ export type TeamsMessageFacts = {
   approved: { by: string | null };
   /** To whoever runs it: people wait for a yes. */
   asked: { names: string[] };
+  /** A week before a day and two days before it, with everything of theirs that has it. */
+  dueSoon: DueSoonFacts;
+  /** Somebody gave them something. */
+  given: GivenFacts;
   /** Their way in, which signs one person in once. */
   invite: {
     buddy: string | null;
@@ -24,6 +38,10 @@ export type TeamsMessageFacts = {
     lead: string | null;
     path: string;
   };
+  /** To whoever leads a team, on a Monday when somebody there needs them. */
+  leadWeek: LeadWeekFacts;
+  /** What whoever leads them wrote about something still open. */
+  nudge: NudgeFacts;
 };
 
 export type TeamsMessageKind = keyof TeamsMessageFacts;
@@ -84,6 +102,10 @@ export const MESSAGE_READERS: Readers = {
     return waiting.length > 0 ? { names: waiting.map(({ name }) => name) } : null;
   },
 
+  dueSoon: readDueSoon,
+
+  given: readGiven,
+
   invite: async ({ db, message, now, person }) => {
     if (person.userId) {
       return null;
@@ -109,4 +131,8 @@ export const MESSAGE_READERS: Readers = {
 
     return { buddy, first, from, lead, path: `/i/${token}` };
   },
+
+  leadWeek: readLeadWeek,
+
+  nudge: readNudge,
 };

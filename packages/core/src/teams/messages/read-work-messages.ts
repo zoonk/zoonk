@@ -1,0 +1,150 @@
+import "server-only";
+import { MS_PER_DAY } from "@zoonk/utils/date";
+import { type SystemDb } from "../access/system-db";
+import { type MessageGiven } from "./message-facts";
+
+const WEEK_DAYS = 7;
+
+/** A thing as an email names it. */
+export type GivenFacts = {
+  by: string | null;
+  dueOn: Date | null;
+  kind: "language" | "meeting" | "news" | "situation" | "task" | "training";
+  /** The language to learn. */
+  language: string | null;
+  path: string;
+  title: string | null;
+};
+
+export type DueSoonFacts = { dueOn: Date; titles: string[] };
+
+export type NudgeFacts = { from: string; title: string };
+
+export type LeadWeekFacts = { waiting: { dueOn: Date | null; people: number; title: string }[] };
+
+/** Null once they did it, it stopped, or it was theirs to give. */
+export async function readGiven({
+  db,
+  message: { about: assignmentId },
+  person,
+}: MessageGiven): Promise<GivenFacts | null> {
+  const work = await db.teamsWork.findFirst({
+    include: { assignment: { include: { givenBy: true } }, situation: true, training: true },
+    where: { assignmentId, doneOn: null, personId: person.id },
+  });
+
+  if (!work || work.assignment.givenById === person.id) {
+    return null;
+  }
+
+  const { assignment, dueOn, id, kind, situation, training } = work;
+
+  return {
+    by: assignment.givenBy?.name ?? null,
+    dueOn,
+    kind,
+    language: assignment.language,
+    path: kind === "training" ? `/learn/${id}` : "",
+    title: training?.title ?? situation?.title ?? assignment.words,
+  };
+}
+
+/** `about` is the day. What they finished since isn't on it. */
+export async function readDueSoon({
+  db,
+  message: { about },
+  person,
+}: MessageGiven): Promise<DueSoonFacts | null> {
+  const dueOn = new Date(about);
+
+  const works = await db.teamsWork.findMany({
+    include: { assignment: true, situation: true, training: true },
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    where: { doneOn: null, dueOn, personId: person.id },
+  });
+
+  const titles = works.flatMap(
+    ({ assignment, situation, training }) =>
+      training?.title ?? situation?.title ?? assignment.words ?? [],
+  );
+
+  return titles.length > 0 ? { dueOn, titles } : null;
+}
+
+const NUDGE = /^(?<from>[^/]+)\/(?<kind>situation|training)\/(?<thing>[^/]+)$/u;
+
+/** Who writes and about what, in one id: two people may write about the same course on the same day. */
+export function toNudgeAbout({
+  fromId,
+  kind,
+  thingId,
+}: {
+  fromId: string;
+  kind: "situation" | "training";
+  thingId: string;
+}): string {
+  return `${fromId}/${kind}/${thingId}`;
+}
+
+export async function readNudge({
+  db,
+  message: { about },
+}: MessageGiven): Promise<NudgeFacts | null> {
+  const { from, kind, thing } = NUDGE.exec(about)?.groups ?? {};
+
+  const [sender, found] = await Promise.all([
+    db.teamsPerson.findFirst({ where: { id: from, leftOn: null } }),
+    kind === "training"
+      ? db.teamsTraining.findFirst({ where: { id: thing } })
+      : db.teamsSituation.findFirst({ where: { id: thing } }),
+  ]);
+
+  return sender && found ? { from: sender.name, title: found.title } : null;
+}
+
+async function listLedPeople(db: SystemDb, personId: string): Promise<string[]> {
+  const people = await db.teamsGroupPerson.findMany({
+    distinct: ["personId"],
+    select: { personId: true },
+    where: {
+      group: { people: { some: { leads: true, personId } } },
+      person: { awayFrom: null, leftOn: null },
+      personId: { not: personId },
+    },
+  });
+
+  return people.map((person) => person.personId);
+}
+
+/** `about` is the Monday. Null when everybody in their teams is fine this week, so nobody hears of it. */
+export async function readLeadWeek({
+  db,
+  message: { about },
+  person,
+}: MessageGiven): Promise<LeadWeekFacts | null> {
+  const monday = new Date(about);
+
+  const works = await db.teamsWork.findMany({
+    include: { assignment: true, situation: true, training: true },
+    orderBy: [{ dueOn: "asc" }, { id: "asc" }],
+    where: {
+      doneOn: null,
+      dueOn: { lt: new Date(monday.getTime() + WEEK_DAYS * MS_PER_DAY) },
+      personId: { in: await listLedPeople(db, person.id) },
+    },
+  });
+
+  const byTitle = Map.groupBy(
+    works,
+    ({ assignment, situation, training }) =>
+      training?.title ?? situation?.title ?? assignment.words ?? "",
+  );
+
+  const waiting = [...byTitle].map(([title, them]) => ({
+    dueOn: them[0]?.dueOn ?? null,
+    people: new Set(them.map(({ personId }) => personId)).size,
+    title,
+  }));
+
+  return waiting.length > 0 ? { waiting } : null;
+}
