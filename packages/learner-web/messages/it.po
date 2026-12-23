@@ -219,7 +219,7 @@ msgstr "Chi può aprirlo"
 #: src/brands/review-words.ts
 msgctxt "JwVBr3"
 msgid "What people can do after it"
-msgstr "Cosa si può fare dopo"
+msgstr "Cosa sapranno fare le persone"
 
 #: src/brands/review-words.ts
 #: src/plan/chapter-page.tsx
@@ -341,7 +341,7 @@ msgstr "Verrà rimosso."
 #: src/brands/review-words.ts
 msgctxt "1gXi-U"
 msgid "This comes back."
-msgstr "Torna."
+msgstr "Verrà ripristinato."
 
 #. A new version of a company's product.
 #: src/brands/review-words.ts
@@ -407,7 +407,7 @@ msgstr "Solo il tuo team"
 #: src/brands/review-words.ts
 msgctxt "Fv1ZSz"
 msgid "Closed"
-msgstr "Chiuso"
+msgstr "Chiusa"
 
 #: src/brands/review-words.ts
 msgctxt "JfG49w"
@@ -417,12 +417,12 @@ msgstr "Apri"
 #: src/brands/review-words.ts
 msgctxt "WJxyk9"
 msgid "How you work"
-msgstr "Come lavori"
+msgstr "Come lavorate"
 
 #: src/brands/review-words.ts
 msgctxt "ohq57F"
 msgid "Help with your products"
-msgstr "Aiuto per i tuoi prodotti"
+msgstr "Assistenza sui tuoi prodotti"
 
 #: src/brands/review-words.ts
 msgctxt "FjohA5"
@@ -437,7 +437,7 @@ msgstr "Aggiornare il tuo corso a {release}?"
 #: src/brands/reviewed-changes.tsx
 msgctxt "C9MorO"
 msgid "{count, plural, one {Write this lesson again?} other {Write # lessons again?}}"
-msgstr "{count, plural, one {Riscrivi questa lezione?} other {Riscrivi # lezioni?}}"
+msgstr "{count, plural, one {Riscrivere questa lezione?} other {Riscrivere # lezioni?}}"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "jBwbMK"
@@ -487,7 +487,7 @@ msgstr "{count, plural, one {Questa modifica è stata ritirata} other {Queste mo
 #: src/brands/reviewed-changes.tsx
 msgctxt "8UaGIX"
 msgid "{count, plural, one {This change was turned down} other {These changes were turned down}}"
-msgstr "{count, plural, one {Questa modifica è stata respinta} other {Queste modifiche sono state respinte}}"
+msgstr "{count, plural, one {Questa modifica è stata rifiutata} other {Queste modifiche sono state rifiutate}}"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "b3tz2A"
@@ -522,7 +522,7 @@ msgstr "Pubblicato"
 #: src/brands/reviewed-changes.tsx
 msgctxt "O5oLKi"
 msgid "Turned down"
-msgstr "Respinto"
+msgstr "Rifiutato"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "J2RR_D"
@@ -532,7 +532,7 @@ msgstr "Ritirato"
 #: src/brands/reviewed-changes.tsx
 msgctxt "0VzMAX"
 msgid "About {price} of AI usage, on your company’s bill."
-msgstr "Circa {price} di utilizzo dell’IA, a carico della tua azienda."
+msgstr "Circa {price} di uso dell’IA, sulla fattura della tua azienda."
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "NLI2h5"
@@ -646,7 +646,7 @@ msgstr "Crea un account gratuito"
 #: src/company/job-plan.tsx
 msgctxt "WxKZm2"
 msgid "Subscribe to prepare for this job."
-msgstr "Abbonati per prepararti a questo lavoro."
+msgstr "Abbonati per prepararti per questo lavoro."
 
 #. Under a company's job, before someone makes a plan to get ready for it. {company} is its name.
 #: src/company/job-plan.tsx
@@ -658,13 +658,13 @@ msgstr "{company} può vedere che ti stai preparando."
 #: src/company/job-plan.tsx
 msgctxt "FErtWN"
 msgid "This job is closed."
-msgstr "Questo annuncio non è più aperto."
+msgstr "Questa offerta è chiusa."
 
 #. The button on a closed job that shows the company's other jobs.
 #: src/company/job-plan.tsx
 msgctxt "Ee4XGh"
 msgid "See open jobs"
-msgstr "Vedi le posizioni aperte"
+msgstr "Vedi le offerte aperte"
 
 #. The button beside “Build my plan”, for a person to correct what we understood of what they want.
 #: src/company/job-understood.tsx
@@ -1094,7 +1094,7 @@ msgstr "Le tue lezioni"
 #: src/frame/learn-sidebar-learner.tsx
 msgctxt "UTFsoN"
 msgid "Study"
-msgstr "Studio"
+msgstr "Studia"
 
 #: src/frame/learn-sidebar-learner.tsx
 msgctxt "tKMlOc"

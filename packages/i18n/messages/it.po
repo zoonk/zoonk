@@ -629,7 +629,7 @@ msgstr "Piccolo"
 #. Read by screen readers on the spinner at the end of the list.
 msgctxt "8tBbDR"
 msgid "Loading more brands…"
-msgstr "Caricamento di altri marchi…"
+msgstr "Caricamento di altri brand…"
 
 #. Under an exam's days, in its last 30: how long until it
 msgctxt "8wq5UZ"
@@ -2519,7 +2519,7 @@ msgstr "{count, plural, one {# domanda rimasta} many {# domande rimaste} other {
 #. The list of brands didn't load
 msgctxt "dW0m_F"
 msgid "Brands didn’t load"
-msgstr "Impossibile caricare i marchi"
+msgstr "Impossibile caricare i brand"
 
 msgctxt "dYzgUy"
 msgid "Mind map saved"

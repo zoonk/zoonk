@@ -53,6 +53,9 @@
 - “Zoonk for Brands” (our service for companies): “Zoonk para empresas”; beside the logo, “for brands”: “para empresas”
 - “claim” (a company's page, by proving the website is theirs): “reclamar”; “take down” (a page): “retirar”
 - “owner” / “admin” (of a company's page): “propietario” / “administrador”
+- “passkey”: “llave de acceso”, never “clave de acceso”, which is a password
+- “jobs” (a company's openings): “empleos”; one opening: “vacante”; “apply”: “postularse”, not “solicitar” or “aplicar”
+- A person's “own Zoonk plan”, beside a company's: “el propio plan de Zoonk de cada persona”; “support ticket”: “ticket”, never “solicitud”, which is an application
 - On a company's bill, “finished lesson”: “lección completada”; “AI usage”: “uso de IA”; “billing month”: “mes de facturación”
 
 ## Feature names and states

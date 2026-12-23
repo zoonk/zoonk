@@ -133,7 +133,7 @@ msgstr "Requer o Zoonk Plus"
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.kdAhOr"
 msgid "Guests abroad see no free times"
-msgstr "Clientes de outros países não encontram horários disponíveis"
+msgstr "Convidados de outros países não veem horários livres"
 
 #: src/demo/brand-dashboard.tsx
 #: src/demo/brand-frame.tsx
@@ -165,7 +165,7 @@ msgstr "Impedir reservas de última hora"
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.8MvcwB"
 msgid "Take payment before a call"
-msgstr "Cobrar antes de uma conversa"
+msgstr "Cobrar antes de uma chamada"
 
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.NdjxQd"
@@ -176,7 +176,7 @@ msgstr "Enviar um lembrete por mensagem de texto"
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.jBT2Gq"
 msgid "Has a lesson"
-msgstr "Já tem uma aula"
+msgstr "Tem uma aula"
 
 #: src/demo/brand-dashboard.tsx
 #: src/demo/brand-frame.tsx
@@ -193,7 +193,7 @@ msgstr "Exportar"
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.2XDuH4"
 msgid "Everyone"
-msgstr "Todas"
+msgstr "Todo mundo"
 
 #. People who follow a company to hear what's new.
 #: src/demo/brand-dashboard.tsx
@@ -243,7 +243,7 @@ msgstr "Novo curso"
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.Smgdyb"
 msgid "book guests in other time zones…"
-msgstr "reservar hóspedes em outros fusos horários…"
+msgstr "marcar horários com convidados em outros fusos…"
 
 #. Starts the sentence a company finishes to ask for a course: “People will be able to book guests in other time zones”.
 #: src/demo/brand-dashboard.tsx
@@ -260,7 +260,7 @@ msgstr "As pessoas vivem pedindo para"
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.l1Znog"
 msgid "Let guests abroad book me"
-msgstr "Permitir que hóspedes de outros países reservem comigo"
+msgstr "Permitir que convidados de outros países marquem comigo"
 
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.Cv7xkS"
@@ -327,7 +327,7 @@ msgstr "Buscar"
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.mibtMa"
 msgid "Add a file or link"
-msgstr "Adicionar arquivo ou link"
+msgstr "Arquivo ou link"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.a9Ylns"
@@ -347,7 +347,7 @@ msgstr "Que sabor você quer que o seu café tenha?"
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.E_LbZs"
 msgid "load a machine overnight…"
-msgstr "ligar uma máquina durante a noite…"
+msgstr "abastecer uma máquina durante a noite…"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.cvr2V8"
@@ -357,7 +357,7 @@ msgstr "O que você quer automatizar?"
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.9pb2fs"
 msgid "get paid before every call…"
-msgstr "receber antes de cada conversa…"
+msgstr "receber antes de cada chamada…"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.xAcgfq"
@@ -373,7 +373,7 @@ msgstr "my-chain.jpg"
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.141KTD"
 msgid "stop my chain slipping on hills"
-msgstr "parar de a corrente escapar nas subidas"
+msgstr "fazer a corrente parar de pular nas subidas"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.qYRSfL"
@@ -393,7 +393,7 @@ msgstr "Seu objetivo"
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.PHD0uD"
 msgid "Stop the chain slipping on hills"
-msgstr "Parar de a corrente escapar nas subidas"
+msgstr "Fazer a corrente parar de pular nas subidas"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.ojy0Aw"
@@ -409,7 +409,7 @@ msgstr "A coroa do meio parece desgastada"
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.aUDDkG"
 msgid "What will help"
-msgstr "O que pode ajudar"
+msgstr "O que vai ajudar"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.3C8MCN"
@@ -505,7 +505,7 @@ msgstr "Seu convidado, em São Paulo"
 #: src/demo/brand-pieces.tsx
 msgctxt "brandDemo.-ACR1E"
 msgid "Find hours that work in both cities"
-msgstr "Encontrar horários que funcionem nas duas cidades"
+msgstr "Encontre horários que funcionem nas duas cidades"
 
 #: src/demo/brand-pieces.tsx
 msgctxt "brandDemo.-khQS7"
@@ -546,7 +546,7 @@ msgstr "Responder a um desenvolvedor irritado"
 #: src/demo/brand-plan.tsx
 msgctxt "brandDemo.TalwEL"
 msgid "Practice interview"
-msgstr "Entrevista prática"
+msgstr "Entrevista de treino"
 
 #. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for brands”, our service for companies.
 #: src/demo/brand-share-card.tsx
@@ -558,7 +558,7 @@ msgstr "para empresas"
 #: src/demo/brand-share-card.tsx
 msgctxt "brandDemo.lQDr1k"
 msgid "Type your website. <em>Get your academy.</em>"
-msgstr "Crie seu site. <em>Tenha sua escola.</em>"
+msgstr "Digite seu site. <em>Crie sua escola.</em>"
 
 #. The city name London, where an example practice call is set.
 #: src/demo/demo-call-story.ts

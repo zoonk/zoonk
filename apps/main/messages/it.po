@@ -1512,7 +1512,7 @@ msgstr "Scorciatoie da tastiera"
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.1bAcQc"
 msgid "They’re already on the team."
-msgstr "Fanno già parte del team."
+msgstr "Questa persona fa già parte del team."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.8NTsDL"
@@ -1633,12 +1633,12 @@ msgstr "Da quel momento, la fattura può aumentare con ogni nuovo studente."
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "v7Vi4R"
 msgid "That leaves {price} for lessons. After that, new ones use each learner’s own Zoonk plan."
-msgstr "Restano {price} per le lezioni. Dopo, ogni persona userà la propria formula Zoonk per le nuove lezioni."
+msgstr "Restano {price} per le lezioni. Dopo, quelle nuove usano la formula Zoonk di ciascuna persona."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "igvnjT"
 msgid "That’s your page alone, so new lessons use each learner’s own Zoonk plan."
-msgstr "La pagina è solo tua, quindi ogni persona userà la propria formula Zoonk per le nuove lezioni."
+msgstr "Questa cifra copre solo la tua pagina, quindi le nuove lezioni usano la formula Zoonk di ciascuna persona."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "5dQiS1"
@@ -1653,7 +1653,7 @@ msgstr "Aggiungere {language} alla tua pagina?"
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "t9avXI"
 msgid "You keep it until {date}. After that, new lessons use each learner’s own Zoonk plan."
-msgstr "La mantieni fino a {date}. Dopo, ogni persona userà la propria formula Zoonk per le nuove lezioni."
+msgstr "Mantieni l’abbonamento fino al {date}. Dopo, le nuove lezioni usano la formula Zoonk di ciascuna persona."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "KiHDv6"
@@ -1673,7 +1673,7 @@ msgstr "Assegnare a {name} il ruolo di amministratore?"
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "ro6BIr"
 msgid "Make {name} a member?"
-msgstr "Aggiungere {name} al team come membro?"
+msgstr "Assegnare a {name} il ruolo di membro?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "_TFp_e"
@@ -1738,7 +1738,7 @@ msgstr "Aprire la sezione della carta e delle fatture?"
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "__ceDe"
 msgid "Pay for people who prepare for your jobs?"
-msgstr "Pagare per le persone che si preparano per i tuoi posti di lavoro?"
+msgstr "Pagare per chi si prepara per le tue offerte di lavoro?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "8qaepB"
@@ -1804,7 +1804,7 @@ msgstr "Attivare l’abbonamento?"
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "hxqhi6"
 msgid "They’re already on the team"
-msgstr "Fanno già parte del team"
+msgstr "Questa persona fa già parte del team"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "sBnRVk"
@@ -1931,7 +1931,7 @@ msgstr "Inizia dal tuo livello."
 #: src/app/[lang]/companies/page.tsx
 msgctxt "uk2aYJ"
 msgid "Which company?"
-msgstr "Di quale azienda?"
+msgstr "Quale azienda?"
 
 #: src/app/[lang]/continue/page.tsx
 #: src/app/global-not-found.tsx
@@ -2224,7 +2224,7 @@ msgstr "{name} ti ha invitato come proprietario."
 #: src/app/[lang]/join/[invitationId]/page.tsx
 msgctxt "1s-TYB"
 msgid "Join {company}?"
-msgstr "Unisciti a {company}?"
+msgstr "Vuoi unirti a {company}?"
 
 #: src/app/[lang]/m/[code]/page.tsx
 msgctxt "mindMapMaker.XZfQsi"
@@ -2516,7 +2516,7 @@ msgstr "Hai creato qualcosa? <em>Insegna alle persone a usarlo.</em>"
 #: src/components/brands/company-box.tsx
 msgctxt "publicGoal.mibtMa"
 msgid "Add a file or link"
-msgstr "Aggiungi un file o un link"
+msgstr "Aggiungi file o link"
 
 #: src/components/brands/company-box.tsx
 #: src/components/brands/company-scene.tsx

@@ -497,7 +497,7 @@ msgstr "¿Eliminar “{name}”?"
 #: src/app/[lang]/(app)/(settings)/profile/passkey-dialogs.tsx
 msgctxt "bWmozc"
 msgid "It won’t approve changes anymore. You’ll confirm with one of your passkeys first."
-msgstr "Ya no servirá para aprobar cambios. Primero confirmarás con una de tus claves de acceso."
+msgstr "Ya no servirá para aprobar cambios. Primero confirmarás con una de tus llaves de acceso."
 
 #: src/app/[lang]/(app)/(settings)/profile/passkey-dialogs.tsx
 msgctxt "-G_yv9"
@@ -573,7 +573,7 @@ msgstr "Llaves de acceso"
 #: src/app/[lang]/(app)/(settings)/profile/passkeys-section.tsx
 msgctxt "eevwRT"
 msgid "You approve changes with a passkey."
-msgstr "Apruebas los cambios con una clave de acceso."
+msgstr "Apruebas los cambios con una llave de acceso."
 
 #: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
 msgctxt "1SvspN"
@@ -1512,7 +1512,7 @@ msgstr "Atajos de teclado"
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.1bAcQc"
 msgid "They’re already on the team."
-msgstr "Ya forman parte del equipo."
+msgstr "Esa persona ya forma parte del equipo."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.8NTsDL"
@@ -1522,7 +1522,7 @@ msgstr "Ya tienes una suscripción."
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.uTwxtG"
 msgid "That passkey wasn’t accepted. Use one of your own."
-msgstr "No se aceptó esa clave de acceso. Usa una propia."
+msgstr "No se aceptó esa llave de acceso. Usa una propia."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.iTFMJU"
@@ -1548,7 +1548,7 @@ msgstr "No funcionó. Inténtalo de nuevo."
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.OmsHbt"
 msgid "Your role on the team can’t approve this."
-msgstr "Tu función en el equipo no te permite aprobar esto."
+msgstr "Tu rol en el equipo no te permite aprobar esto."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.LdWxnD"
@@ -1568,7 +1568,7 @@ msgstr "Primero asigna a otra persona como propietaria."
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.F6dDBl"
 msgid "Your passkey didn’t confirm, so nothing changed. Try again."
-msgstr "Tu clave de acceso no confirmó la acción, así que no cambió nada. Inténtalo de nuevo."
+msgstr "Tu llave de acceso no confirmó la acción, así que no cambió nada. Inténtalo de nuevo."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.eRn1za"
@@ -1588,7 +1588,7 @@ msgstr "Aún no puedes suscribirte. Inténtalo de nuevo pronto."
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.gvrTnc"
 msgid "Confirm with passkey"
-msgstr "Confirmar con una clave de acceso"
+msgstr "Confirmar con una llave de acceso"
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.47FYwb"
@@ -1633,12 +1633,12 @@ msgstr "Tu factura puede aumentar con cada nuevo estudiante."
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "v7Vi4R"
 msgid "That leaves {price} for lessons. After that, new ones use each learner’s own Zoonk plan."
-msgstr "Quedan {price} para las lecciones. Después, las nuevas lecciones usan el plan de Zoonk de cada estudiante."
+msgstr "Quedan {price} para las lecciones. Después, las nuevas usan el propio plan de Zoonk de cada persona."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "igvnjT"
 msgid "That’s your page alone, so new lessons use each learner’s own Zoonk plan."
-msgstr "La página es solo tuya, así que las nuevas lecciones usan el plan de Zoonk de cada estudiante."
+msgstr "Eso solo cubre tu página, así que las lecciones nuevas usan el propio plan de Zoonk de cada persona."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "5dQiS1"
@@ -1653,7 +1653,7 @@ msgstr "¿Agregar {language} a tu página?"
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "t9avXI"
 msgid "You keep it until {date}. After that, new lessons use each learner’s own Zoonk plan."
-msgstr "El plan sigue activo hasta {date}. Después, las nuevas lecciones usan el plan de Zoonk de cada estudiante."
+msgstr "Conservas la suscripción hasta el {date}. Después, las lecciones nuevas usan el propio plan de Zoonk de cada persona."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "KiHDv6"
@@ -1738,12 +1738,12 @@ msgstr "¿Abrir la información de tu tarjeta y tus facturas?"
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "__ceDe"
 msgid "Pay for people who prepare for your jobs?"
-msgstr "¿Pagar por las personas que se preparan para trabajar en tu empresa?"
+msgstr "¿Pagar por las personas que se preparan para tus empleos?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "8qaepB"
 msgid "They lose access to your dashboard right away."
-msgstr "Perderán el acceso a tu panel de control de inmediato."
+msgstr "Perderán el acceso a tu panel de inmediato."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "dmrInH"
@@ -1804,7 +1804,7 @@ msgstr "¿Iniciar tu suscripción?"
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "hxqhi6"
 msgid "They’re already on the team"
-msgstr "Ya forma parte del equipo"
+msgstr "Esa persona ya forma parte del equipo"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "sBnRVk"
@@ -2108,7 +2108,7 @@ msgstr "Sugerir cambios"
 #: src/app/[lang]/device/cli-login-grant.tsx
 msgctxt "deviceLogin.CyZoUv"
 msgid "your team approves"
-msgstr "tu equipo lo apruebe"
+msgstr "tu equipo lo aprueba"
 
 #: src/app/[lang]/device/cli-login-grant.tsx
 msgctxt "deviceLogin.a9xRdM"
@@ -2446,7 +2446,7 @@ msgstr "¿Qué quieres hacer <em>con {product}?</em>"
 #: src/components/brands/brand-profile-page.tsx
 msgctxt "W6aCkZ"
 msgid "Made by Zoonk, not by {brand}."
-msgstr "Hecho por Zoonk, no por {brand}."
+msgstr "Hecha por Zoonk, no por {brand}."
 
 #. The question on a company's page when it has none in this language. {brand} is its name.
 #: src/components/brands/brand-profile-page.tsx
@@ -2516,7 +2516,7 @@ msgstr "¿Creas algo? <em>Enséñales a usarlo.</em>"
 #: src/components/brands/company-box.tsx
 msgctxt "publicGoal.mibtMa"
 msgid "Add a file or link"
-msgstr "Agregar un archivo o enlace"
+msgstr "Archivo o enlace"
 
 #: src/components/brands/company-box.tsx
 #: src/components/brands/company-scene.tsx
@@ -6584,7 +6584,7 @@ msgstr "Revisa tu correo"
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.kMLWBg"
 msgid "To set up a passkey, enter the code we sent to {email}."
-msgstr "Para configurar una clave de acceso, ingresa el código que enviamos a {email}."
+msgstr "Para configurar una llave de acceso, ingresa el código que enviamos a {email}."
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.5UeJRL"
@@ -6614,7 +6614,7 @@ msgstr "Cancelar"
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.S3Jskc"
 msgid "Set up a passkey"
-msgstr "Configurar una clave de acceso"
+msgstr "Configurar una llave de acceso"
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.xUOU1v"
@@ -6624,7 +6624,7 @@ msgstr "La usarás en zoonk.com para aprobar cambios."
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.M1PHRw"
 msgid "Create passkey"
-msgstr "Crear clave de acceso"
+msgstr "Crear llave de acceso"
 
 #: src/components/pricing/free-plan.tsx
 msgctxt "d82w2J"

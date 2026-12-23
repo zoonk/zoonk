@@ -243,7 +243,7 @@ msgstr "Nuevo curso"
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.Smgdyb"
 msgid "book guests in other time zones…"
-msgstr "reservar invitados en otras zonas horarias…"
+msgstr "agendar con invitados en otras zonas horarias…"
 
 #. Starts the sentence a company finishes to ask for a course: “People will be able to book guests in other time zones”.
 #: src/demo/brand-dashboard.tsx
@@ -260,7 +260,7 @@ msgstr "La gente sigue pidiendo"
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.l1Znog"
 msgid "Let guests abroad book me"
-msgstr "Permitir que reserven invitados del extranjero"
+msgstr "Permitir que invitados del extranjero reserven conmigo"
 
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.Cv7xkS"
@@ -327,7 +327,7 @@ msgstr "Buscar"
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.mibtMa"
 msgid "Add a file or link"
-msgstr "Agregar un archivo o enlace"
+msgstr "Archivo o enlace"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.a9Ylns"
@@ -347,7 +347,7 @@ msgstr "¿A qué te gustaría que supiera tu café?"
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.E_LbZs"
 msgid "load a machine overnight…"
-msgstr "dejar una máquina funcionando toda la noche…"
+msgstr "cargar una máquina durante la noche…"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.cvr2V8"
@@ -362,7 +362,7 @@ msgstr "recibir el pago antes de cada llamada…"
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.xAcgfq"
 msgid "What do you want to schedule?"
-msgstr "¿Qué quieres programar?"
+msgstr "¿Qué quieres agendar?"
 
 #. A photo's file name.
 #: src/demo/brand-pages.tsx
@@ -373,12 +373,12 @@ msgstr "my-chain.jpg"
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.141KTD"
 msgid "stop my chain slipping on hills"
-msgstr "evitar que se salga la cadena al subir cuestas"
+msgstr "evitar que mi cadena patine en las subidas"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.qYRSfL"
 msgid "What do you want to fix?"
-msgstr "¿Qué quieres corregir?"
+msgstr "¿Qué quieres reparar?"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.z0Gr_R"
@@ -393,7 +393,7 @@ msgstr "Tu objetivo"
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.PHD0uD"
 msgid "Stop the chain slipping on hills"
-msgstr "Evitar que se salga la cadena al subir cuestas"
+msgstr "Evitar que la cadena patine en las subidas"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.ojy0Aw"
@@ -409,7 +409,7 @@ msgstr "El plato del medio parece desgastado"
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.aUDDkG"
 msgid "What will help"
-msgstr "Qué te puede ayudar"
+msgstr "Qué te ayudará"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.3C8MCN"
@@ -429,7 +429,7 @@ msgstr "Una cadena nueva"
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.cXnq4H"
 msgid "Pick one that fits your gears"
-msgstr "Elegir una que sea compatible con tus engranajes"
+msgstr "Elegir una compatible con tus cambios"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.BeYU44"
@@ -474,7 +474,7 @@ msgstr "Soporte al cliente"
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.x6gKF7"
 msgid "What you’d do"
-msgstr "Qué harías"
+msgstr "Lo que harías"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.ft0TQM"
@@ -505,7 +505,7 @@ msgstr "Tu invitado, en São Paulo"
 #: src/demo/brand-pieces.tsx
 msgctxt "brandDemo.-ACR1E"
 msgid "Find hours that work in both cities"
-msgstr "Encontrar horarios que funcionen en ambas ciudades"
+msgstr "Encuentra horarios que funcionen en ambas ciudades"
 
 #: src/demo/brand-pieces.tsx
 msgctxt "brandDemo.-khQS7"
@@ -546,7 +546,7 @@ msgstr "Responder a un desarrollador molesto"
 #: src/demo/brand-plan.tsx
 msgctxt "brandDemo.TalwEL"
 msgid "Practice interview"
-msgstr "Practicar para la entrevista"
+msgstr "Entrevista de práctica"
 
 #. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for brands”, our service for companies.
 #: src/demo/brand-share-card.tsx
@@ -558,7 +558,7 @@ msgstr "para empresas"
 #: src/demo/brand-share-card.tsx
 msgctxt "brandDemo.lQDr1k"
 msgid "Type your website. <em>Get your academy.</em>"
-msgstr "Escribe la dirección de tu sitio web. <em>Crea tu academia.</em>"
+msgstr "Escribe tu sitio web. <em>Crea tu academia.</em>"
 
 #. The city name London, where an example practice call is set.
 #: src/demo/demo-call-story.ts

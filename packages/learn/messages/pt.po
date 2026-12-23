@@ -3079,7 +3079,7 @@ msgstr "Lutas vencidas"
 #: src/company/problem-box.tsx
 msgctxt "mibtMa"
 msgid "Add a file or link"
-msgstr "Adicionar arquivo ou link"
+msgstr "Arquivo ou link"
 
 #. The name of a line saying what we saw in the photo a person sent.
 #: src/company/request-facts.tsx
@@ -3255,7 +3255,7 @@ msgstr "Refazer"
 #: src/conversation/tutor-deepen-rows.tsx
 msgctxt "RO3SOh"
 msgid "{count, plural, one {# new lesson} other {# new lessons}}"
-msgstr "{count, plural, one {# aula nova} other {# aulas novas}}"
+msgstr "{count, plural, =0 {# aulas novas} one {# aula nova} other {# aulas novas}}"
 
 #: src/conversation/tutor-deepen-rows.tsx
 msgctxt "tVZstv"
