@@ -126,9 +126,9 @@ describe("a school's tables", () => {
 
     expect(guarded).toStrictEqual([
       { commands: ["INSERT"], table: "guardians" },
-      { commands: ["INSERT"], table: "person_notes" },
+      { commands: ["INSERT", "UPDATE"], table: "person_notes" },
       { commands: ["INSERT"], table: "school_consents" },
-      { commands: ["INSERT"], table: "school_keys" },
+      { commands: ["INSERT", "UPDATE"], table: "school_keys" },
       { commands: ["INSERT", "UPDATE"], table: "school_people" },
       { commands: ["INSERT"], table: "school_sessions" },
     ]);
@@ -141,12 +141,14 @@ describe("a school's tables", () => {
         has_column_privilege('zoonk_schools', 'schools', 'parent_id', 'UPDATE') AS parent,
         has_column_privilege('zoonk_schools', 'school_agreements', 'checked_at', 'INSERT') AS checked,
         has_table_privilege('zoonk_schools', 'school_agreements', 'UPDATE') AS agreement,
+        has_column_privilege('zoonk_schools', 'school_agreements', 'check_note', 'SELECT') AS "checkNote",
         has_column_privilege('zoonk_schools', 'school_contracts', 'notes', 'SELECT') AS notes,
         has_table_privilege('zoonk_schools', 'school_contracts', 'INSERT, UPDATE, DELETE') AS contract,
         has_table_privilege('zoonk_schools', 'users', 'SELECT, INSERT, UPDATE, DELETE') AS users`;
 
     expect(rights).toStrictEqual({
       agreement: false,
+      checkNote: false,
       checked: false,
       confirmed: false,
       contract: false,
