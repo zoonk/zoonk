@@ -31,7 +31,7 @@ import {
 } from "../../live-calls/live-call-limits";
 import { anotherLiveConversation, liveCallFixture } from "./_test-utils/live-call-fixture";
 import { connectLanguageConversation } from "./connect-language-conversation";
-import { redeemLiveCallSdp } from "./redeem-live-call-sdp";
+import { redeemLanguageCallSdp } from "./redeem-language-call-sdp";
 
 const GEMINI = "google/gemini-live-1";
 const GPT = "openai/gpt-live-1.1";
@@ -58,7 +58,7 @@ async function call(providers: readonly LiveCallProvider[] = GEMINI_FIRST) {
   const connectionId = await reserve(conversation.id, providers);
 
   const offer = () =>
-    redeemLiveCallSdp({
+    redeemLanguageCallSdp({
       connectionId,
       conversationId: conversation.id,
       input: { sdp: "test-offer" },

@@ -1,7 +1,5 @@
-import {
-  type ConversationTurn,
-  liveCallSdpResponseSchema,
-} from "@zoonk/core/language/conversations/conversation-contract";
+import { type ConversationTurn } from "@zoonk/core/live-calls/conversation-turn-contract";
+import { liveCallSdpResponseSchema } from "@zoonk/core/live-calls/live-call-setup-contract";
 import {
   type LiveCallEvent,
   type LiveCallWire,

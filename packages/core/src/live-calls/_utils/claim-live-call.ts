@@ -2,13 +2,14 @@ import { type EntitlementViewer } from "../../entitlements/_utils/entitlement-vi
 import { lockUsageForViewer } from "../../entitlements/_utils/usage-lock";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { type LiveCallReservationResult } from "../live-call-contract";
+import { type LiveCallOwner } from "../live-call-owner";
 import { type LiveCallProvider } from "./live-call-provider";
 import { refreshLiveCallViewer } from "./live-call-viewer";
 import { reserveLiveCall } from "./reserve-live-call";
 
 export async function claimLiveCall(input: {
-  conversationId: string;
   now: Date;
+  owner: LiveCallOwner<unknown>;
   provider: LiveCallProvider;
   viewer: EntitlementViewer;
 }): Promise<LiveCallReservationResult> {

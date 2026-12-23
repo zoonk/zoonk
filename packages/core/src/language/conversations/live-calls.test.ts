@@ -20,6 +20,7 @@ import { freezeClock } from "../../_test-utils/frozen-clock";
 import { mockSession } from "../../_test-utils/mock-session";
 import { lockUsageForViewer } from "../../entitlements/_utils/usage-lock";
 import { getCallMonthlyBudgetMicros, getDailySpendBudgetMicros } from "../../entitlements/limits";
+import { type ConversationTurn } from "../../live-calls/conversation-turn-contract";
 import { endLiveCall } from "../../live-calls/end-live-call";
 import {
   LIVE_CALL_WRAP_UP_SECONDS,
@@ -33,10 +34,10 @@ import {
 } from "./_test-utils/live-call-fixture";
 import { checkLanguageConversationObjectives } from "./check-language-conversation-objectives";
 import { connectLanguageConversation } from "./connect-language-conversation";
-import { type ConversationTurn, type LanguageConversationSetup } from "./conversation-contract";
+import { type LanguageConversationSetup } from "./conversation-contract";
 import { endLanguageConversationConnection } from "./end-language-conversation-connection";
 import { connectGptLiveCall, redeemGptLiveSdp } from "./gpt-live/gpt-live-calls";
-import { redeemLiveCallSdp } from "./redeem-live-call-sdp";
+import { redeemLanguageCallSdp } from "./redeem-language-call-sdp";
 import { startLanguageConversation } from "./start-language-conversation";
 
 const TWO_MINUTES = 120;
@@ -73,7 +74,11 @@ function offer(
   conversationId: string,
   turns?: ConversationTurn[],
 ) {
-  return redeemLiveCallSdp({ connectionId, conversationId, input: { sdp: "test-offer", turns } });
+  return redeemLanguageCallSdp({
+    connectionId,
+    conversationId,
+    input: { sdp: "test-offer", turns },
+  });
 }
 
 const CALL_SO_FAR: ConversationTurn[] = [

@@ -23,7 +23,7 @@ import {
 } from "../language/conversations/_test-utils/live-call-fixture";
 import { startedLiveCalls } from "../language/conversations/_test-utils/started-live-calls";
 import { getLanguageConversation } from "../language/conversations/get-language-conversation";
-import { redeemLiveCallSdp } from "../language/conversations/redeem-live-call-sdp";
+import { redeemLanguageCallSdp } from "../language/conversations/redeem-language-call-sdp";
 import { startLanguageConversation } from "../language/conversations/start-language-conversation";
 import { findFactForCall } from "./call-fact";
 import { deleteMemoryFact } from "./delete-memory-fact";
@@ -240,7 +240,7 @@ describe("a call's memory note", () => {
 
     const pid = await writer.pid;
 
-    const redeemed = redeemLiveCallSdp({
+    const redeemed = redeemLanguageCallSdp({
       connectionId,
       conversationId: conversation.id,
       input: { sdp: "test-offer" },

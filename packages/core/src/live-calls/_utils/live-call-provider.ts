@@ -1,27 +1,23 @@
-import {
-  type ConversationTurn,
-  type LiveCallProtocol,
-} from "../../language/conversations/conversation-contract";
+import { type LiveCallPurpose } from "@zoonk/ai/tasks/live-calls/live-call-purpose";
+import { type ConversationTurn } from "../conversation-turn-contract";
+import { type LiveCallBrief } from "../live-call-owner";
+import { type LiveCallProtocol } from "../live-call-setup-contract";
 
 export type LiveCallClosing = "alreadyEnded" | "ended" | "held" | "hungUp";
 
-export type StartingLiveCall = {
-  instructions: string;
-  opening: string;
-  pace: "conversation" | "exam";
+export type StartingLiveCall = LiveCallBrief & {
   sdp: string;
   /** The attempt's time is up, or the learner's: another provider may be waiting for its turn. */
   signal: AbortSignal;
-  targetLanguage: string;
-  targetRegion: string | null;
   turns: readonly ConversationTurn[];
   /** Whose spend a start that fails is. */
-  usage: Pick<LiveCallUsage, "analytics" | "runId">;
+  usage: Pick<LiveCallUsage, "analytics" | "purpose" | "runId">;
 };
 
 type LiveCallUsage = {
   analytics?: { contentScope: "personal"; distinctId: string };
   costMicros: number;
+  purpose: LiveCallPurpose;
   runId: string;
   seconds: number;
 };

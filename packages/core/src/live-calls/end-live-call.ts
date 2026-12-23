@@ -5,6 +5,7 @@ import { logWarning } from "@zoonk/utils/logger";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag } from "../cache/tags";
 import { lockUsageForViewer } from "../entitlements/_utils/usage-lock";
+import { getConnectionPurpose } from "./_utils/connection-purpose";
 import { getEndingCharge, isWithinConnectWindow } from "./_utils/live-call-money";
 import { type LiveCallClosing, type LiveCallProvider } from "./_utils/live-call-provider";
 import { getLiveCallProvider } from "./_utils/live-call-providers";
@@ -184,6 +185,7 @@ export async function endLiveCall({
         ? { contentScope: "personal", distinctId: connection.userId }
         : undefined,
       ...settled,
+      purpose: getConnectionPurpose(),
       runId: connection.id,
     });
   }

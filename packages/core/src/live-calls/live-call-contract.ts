@@ -1,5 +1,6 @@
 import { type LiveCallConnection } from "@zoonk/db";
 import { type UsageDecision } from "../entitlements/contract";
+import { type LiveCallOwner } from "./live-call-owner";
 
 export type LiveCallRefusal =
   | Exclude<UsageDecision, { status: "allowed" }>
@@ -14,7 +15,7 @@ export type LiveCallRefusal =
     }
   /** `error` carries the failure it holds, for the route to report. */
   | { error: Error; status: "retryable" }
-  | { connectionId: string; conversationId: string; status: "callInProgress" }
+  | { connectionId: string; owner: Pick<LiveCallOwner, "id" | "purpose">; status: "callInProgress" }
   | { period: "day"; status: "connectionLimitReached" };
 
 export type LiveCallReservationResult =

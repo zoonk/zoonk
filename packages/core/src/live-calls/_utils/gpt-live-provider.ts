@@ -44,7 +44,7 @@ export const gptLive: LiveCallProvider = {
   isAvailable: isGptLiveAvailable,
   isOn: isGptLiveSessionOn,
   model: GPT_LIVE_MODEL,
-  async open({ instructions, opening, sdp, signal, targetLanguage, turns, usage }, start) {
+  async open({ instructions, opening, sdp, signal, spoken, turns, usage }, start) {
     const startedAt = new Date();
 
     const created = await safeAsync(() =>
@@ -54,7 +54,7 @@ export const gptLive: LiveCallProvider = {
         sdp,
         signal,
         turns,
-        voice: getGptLiveVoice(targetLanguage),
+        voice: getGptLiveVoice(spoken.language),
       }),
     );
 
@@ -84,5 +84,6 @@ export const gptLive: LiveCallProvider = {
     return null;
   },
   protocol: "gpt-live",
-  recordUsage: ({ analytics, runId, seconds }) => recordGptLiveUsage({ analytics, runId, seconds }),
+  recordUsage: ({ analytics, purpose, runId, seconds }) =>
+    recordGptLiveUsage({ analytics, purpose, runId, seconds }),
 };

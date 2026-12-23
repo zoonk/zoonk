@@ -3,18 +3,19 @@ import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { endLiveCall } from "../end-live-call";
 import { type LiveCallRefusal } from "../live-call-contract";
+import { getConnectionPurpose } from "./connection-purpose";
 
 /**
  * Ends what the learner's earlier calls left open. A call that dropped can stay held for most of a
  * minute with nobody on it, and the learner calls back within seconds, so one held call of the same
- * conversation doesn't stop them (`clearOpenConnection` counts them again under the lock).
+ * owner doesn't stop them (`clearOpenConnection` counts them again under the lock).
  */
 export async function endPreviousLiveCall({
-  conversationId,
+  ownerId,
   takeover,
   userId,
 }: {
-  conversationId: string;
+  ownerId: string;
   takeover: boolean;
   userId: string;
 }): Promise<LiveCallRefusal | null> {
@@ -24,11 +25,11 @@ export async function endPreviousLiveCall({
 
   const refusals = await Promise.all(
     open.map(async (connection): Promise<LiveCallRefusal | null> => {
-      const elsewhere = connection.conversationId !== conversationId;
+      const elsewhere = connection.conversationId !== ownerId;
 
       const refusal = {
         connectionId: connection.id,
-        conversationId: connection.conversationId,
+        owner: { id: connection.conversationId, purpose: getConnectionPurpose() },
         status: "callInProgress" as const,
       };
 

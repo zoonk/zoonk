@@ -7,6 +7,7 @@ import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getUserProgressCacheTag } from "../../cache/tags";
 import { lockUsageForViewer } from "../../entitlements/_utils/usage-lock";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
+import { type ConversationTurn } from "../../live-calls/conversation-turn-contract";
 import { type OnboardingMissionKey } from "../../onboarding-missions/catalog";
 import { trackFinishedMissions } from "../../onboarding-missions/settle-onboarding-missions";
 import { type ProgressChange } from "../../stats/credit-activity";
@@ -26,7 +27,7 @@ import {
 import { settleConversation } from "./_utils/settle-conversation";
 import { getSpeakingEvidence } from "./_utils/speaking-evidence";
 import { type ReviewClaim } from "./claim-conversation-review";
-import { type ConversationTurn, conversationFeedbackSchema } from "./conversation-contract";
+import { conversationFeedbackSchema } from "./conversation-contract";
 import { type OwnedConversation, findOwnedConversation } from "./get-language-conversation";
 
 export type ConversationReview = { feedback: WrittenFeedback | null };

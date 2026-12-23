@@ -1,4 +1,4 @@
-import { type LiveCallProtocol } from "@zoonk/core/language/conversations/conversation-contract";
+import { type LiveCallProtocol } from "@zoonk/core/live-calls/live-call-setup-contract";
 import { createGeminiLiveWire } from "./gemini-live-wire";
 import { createGptLiveWire } from "./gpt-live-wire";
 

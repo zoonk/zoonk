@@ -11,9 +11,9 @@ import {
 import {
   languageConversationObjectiveCheckSchema,
   languageConversationSetupSchema,
-  liveCallSdpResponseSchema,
 } from "@zoonk/core/language/conversations/conversation-contract";
 import { LIVE_CALL_WRAP_UP_SECONDS } from "@zoonk/core/live-calls/live-call-limits";
+import { liveCallSdpResponseSchema } from "@zoonk/core/live-calls/live-call-setup-contract";
 import { prisma } from "@zoonk/db";
 import { LIVE_CALL_SDP_OFFER } from "@zoonk/testing/fixtures/language";
 import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";

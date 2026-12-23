@@ -18,15 +18,12 @@ const MULTILINGUAL_VOICE = "callirrhoe";
 const ENGLISH_ACCENTS = new Set(["AU", "GB", "IN", "NG", "SG", "US"]);
 
 /** Without a language, Google's voices speak every language with an American accent. */
-export function getGeminiLiveVoice({
-  targetLanguage,
-  targetRegion,
-}: {
-  targetLanguage: string;
-  targetRegion?: string | null;
+export function getGeminiLiveVoice(spoken: {
+  language: string;
+  region: string | null;
 }): GeminiLiveVoice {
-  const { language, region } = new Intl.Locale(targetLanguage).maximize();
-  const native = NATIVE_VOICES[`${language}-${targetRegion || region}`];
+  const { language, region } = new Intl.Locale(spoken.language).maximize();
+  const native = NATIVE_VOICES[`${language}-${spoken.region || region}`];
 
   if (native) {
     return native;
@@ -37,7 +34,7 @@ export function getGeminiLiveVoice({
   }
 
   const accent =
-    language === "en" && ENGLISH_ACCENTS.has(targetRegion ?? "") ? targetRegion : region;
+    language === "en" && ENGLISH_ACCENTS.has(spoken.region ?? "") ? spoken.region : region;
 
   return (
     NATIVE_VOICES[`${language}-${region}`] ?? {

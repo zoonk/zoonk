@@ -1,7 +1,7 @@
 import "server-only";
 import { type AiGenerationContext } from "../../../provenance/ai-generation-event";
 import { captureAiGeneration } from "../../../provenance/ai-generation-sink";
-import { LIVE_CONVERSATION_PROMPT_VERSION } from "../../language/live-conversation-instructions";
+import { type LiveCallPurpose, getLiveCallTask } from "../live-call-purpose";
 import { GEMINI_LIVE_MODEL } from "./gemini-live-model";
 
 const MICROS_PER_USD = 1_000_000;
@@ -13,12 +13,16 @@ const MICROS_PER_USD = 1_000_000;
 export async function recordGeminiLiveUsage({
   analytics,
   costMicros,
+  purpose,
   runId,
 }: {
   analytics?: AiGenerationContext;
   costMicros: number;
+  purpose: LiveCallPurpose;
   runId: string;
 }): Promise<void> {
+  const { promptVersion, task } = getLiveCallTask(purpose);
+
   await captureAiGeneration({
     context: analytics,
     provenance: {
@@ -26,12 +30,12 @@ export async function recordGeminiLiveUsage({
       generatedAt: new Date().toISOString(),
       latencyMs: 0,
       model: GEMINI_LIVE_MODEL,
-      promptVersion: LIVE_CONVERSATION_PROMPT_VERSION,
+      promptVersion,
       provider: "google",
       requestedModel: GEMINI_LIVE_MODEL,
       runId,
       usage: {},
     },
-    task: "live-conversation",
+    task,
   });
 }

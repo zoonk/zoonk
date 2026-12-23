@@ -1,15 +1,16 @@
-import { type LanguageConversation, type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, sql } from "@zoonk/db";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { claimUsageInTransaction } from "../../entitlements/_utils/claim-usage-in-transaction";
 import { type EntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
 import { getUsagePeriodStarts } from "../../entitlements/_utils/usage-periods";
-import { isPlusOnlyLiveCall } from "../../language/conversations/_utils/live-call-plus";
 import { type LiveCallRefusal, type LiveCallReservationResult } from "../live-call-contract";
 import {
   LIVE_CALL_ATTEMPTS_PER_DAY,
   LIVE_CALL_WRAP_UP_SECONDS,
   getLiveCallReservationMicros,
 } from "../live-call-limits";
+import { type LiveCallOwner, type OwnedCall } from "../live-call-owner";
+import { getConnectionPurpose } from "./connection-purpose";
 import { getEndingCharge, getTalkEndsAt } from "./live-call-money";
 import { type LiveCallProvider } from "./live-call-provider";
 import { settleLiveCall } from "./settle-live-call";
@@ -27,25 +28,22 @@ type RequestedCall = { reconnect: boolean; seconds: number };
 /**
  * A call that connected finishes, so a reconnect keeps what's left of its talk window, whatever the
  * allowance; a connection that never got its answer started nothing. A connection made inside a
- * window continues it, one made after opens a new one. Once the window is over, a checkpoint has
- * ended and other calls start over.
+ * window continues it, one made after opens a new one, when the owner lets the call start over.
  */
 async function requestCall({
-  conversation,
+  call,
   now,
+  ownerId,
   transaction,
 }: {
-  conversation: LanguageConversation;
+  call: OwnedCall<unknown>;
   now: Date;
+  ownerId: string;
   transaction: TransactionClient;
 }): Promise<RequestedCall | null> {
   const connected = await transaction.liveCallConnection.findMany({
     orderBy: { createdAt: "asc" },
-    where: {
-      conversationId: conversation.id,
-      providerSessionId: { not: null },
-      startedAt: { not: null },
-    },
+    where: { conversationId: ownerId, providerSessionId: { not: null }, startedAt: { not: null } },
   });
 
   const windowEndsAt = connected.reduce<number | null>(
@@ -63,21 +61,21 @@ async function requestCall({
     return { reconnect: true, seconds: left };
   }
 
-  if (windowEndsAt !== null && conversation.kind === "checkpoint") {
+  if (windowEndsAt !== null && call.afterItsTime === "ends") {
     return null;
   }
 
-  return { reconnect: false, seconds: conversation.minutes * SECONDS_PER_MINUTE };
+  return { reconnect: false, seconds: call.minutes * SECONDS_PER_MINUTE };
 }
 
 async function clearOpenConnection({
-  conversationId,
   now,
+  ownerId,
   transaction,
   userId,
 }: {
-  conversationId: string;
   now: Date;
+  ownerId: string;
   transaction: TransactionClient;
   userId: string;
 }): Promise<LiveCallRefusal | null> {
@@ -87,7 +85,7 @@ async function clearOpenConnection({
 
   const reservations = open.filter((connection) => connection.state === "reserved");
   const running = open.filter((connection) => connection.state !== "reserved");
-  const elsewhere = running.find((connection) => connection.conversationId !== conversationId);
+  const elsewhere = running.find((connection) => connection.conversationId !== ownerId);
 
   await Promise.all(
     reservations.map((connection) =>
@@ -104,7 +102,7 @@ async function clearOpenConnection({
   if (elsewhere) {
     return {
       connectionId: elsewhere.id,
-      conversationId: elsewhere.conversationId,
+      owner: { id: elsewhere.conversationId, purpose: getConnectionPurpose() },
       status: "callInProgress",
     };
   }
@@ -128,37 +126,37 @@ async function newConnectionId(transaction: TransactionClient): Promise<string> 
 
 /** Caller must hold the learner's lock; reserves call time and spend atomically. */
 export async function reserveLiveCall({
-  conversationId,
   now,
+  owner,
   provider,
   transaction,
   viewer,
 }: {
-  conversationId: string;
   now: Date;
+  owner: LiveCallOwner<unknown>;
   provider: LiveCallProvider;
   transaction: TransactionClient;
   viewer: EntitlementViewer;
 }): Promise<LiveCallReservationResult> {
-  const conversation = await transaction.languageConversation.findFirst({
-    where: { id: conversationId, userId: viewer.userId },
-  });
+  const call = await owner.load(transaction);
 
-  if (!conversation) {
+  if (!call) {
     return { status: "notFound" };
   }
 
-  if (conversation.status !== "ready" || conversation.reviewRunId !== null) {
+  if (!call.isOpen) {
     return { status: "conversationEnded" };
   }
 
-  if (isPlusOnlyLiveCall(conversation) && viewer.tier !== "plus") {
-    return { status: "plusRequired" };
+  const refused = call.refuse(viewer);
+
+  if (refused) {
+    return refused;
   }
 
   const open = await clearOpenConnection({
-    conversationId,
     now,
+    ownerId: owner.id,
     transaction,
     userId: viewer.userId,
   });
@@ -175,26 +173,26 @@ export async function reserveLiveCall({
     return { period: "day", status: "connectionLimitReached" };
   }
 
-  const call = await requestCall({ conversation, now, transaction });
+  const requested = await requestCall({ call, now, ownerId: owner.id, transaction });
 
-  if (!call) {
+  if (!requested) {
     return { status: "conversationEnded" };
   }
 
-  return holdCallTime({ ...call, conversation, now, provider, transaction, viewer });
+  return holdCallTime({ ...requested, now, ownerId: owner.id, provider, transaction, viewer });
 }
 
 async function holdCallTime({
-  conversation,
   now,
+  ownerId,
   provider,
   reconnect,
   seconds,
   transaction,
   viewer,
 }: RequestedCall & {
-  conversation: LanguageConversation;
   now: Date;
+  ownerId: string;
   provider: LiveCallProvider;
   transaction: TransactionClient;
   viewer: EntitlementViewer;
@@ -221,7 +219,7 @@ async function holdCallTime({
   const connection = await transaction.liveCallConnection.create({
     data: {
       continuesCall: reconnect,
-      conversationId: conversation.id,
+      conversationId: ownerId,
       costMicros,
       createdAt: now,
       deadlineAt: new Date(now.getTime() + (seconds + LIVE_CALL_WRAP_UP_SECONDS) * MS_PER_SECOND),

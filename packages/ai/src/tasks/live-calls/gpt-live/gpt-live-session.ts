@@ -4,8 +4,8 @@ import { assertLiveCallBudget } from "../../../local-spend/live-call-budget";
 import { computeCallCostUsd } from "../../../pricing/call-cost";
 import { type AiGenerationContext } from "../../../provenance/ai-generation-event";
 import { captureAiGeneration } from "../../../provenance/ai-generation-sink";
-import { LIVE_CONVERSATION_PROMPT_VERSION } from "../../language/live-conversation-instructions";
 import { type LiveCallTurn } from "../_utils/live-call-turn";
+import { type LiveCallPurpose, getLiveCallTask } from "../live-call-purpose";
 import { type GptLiveAnswer, callGptLive } from "./gpt-live-api";
 import { GPT_LIVE_MODEL } from "./gpt-live-model";
 import { getGptLiveStartupInput } from "./gpt-live-startup-input";
@@ -136,14 +136,18 @@ const LEAST_BILLED_SECONDS = 15;
 
 export async function recordGptLiveUsage({
   analytics,
+  purpose,
   runId,
   seconds,
 }: {
   analytics?: AiGenerationContext;
+  purpose: LiveCallPurpose;
   runId: string;
   seconds: number;
 }): Promise<void> {
   const usage = { audioSeconds: Math.max(LEAST_BILLED_SECONDS, seconds) };
+
+  const { promptVersion, task } = getLiveCallTask(purpose);
 
   await captureAiGeneration({
     context: analytics,
@@ -152,12 +156,12 @@ export async function recordGptLiveUsage({
       generatedAt: new Date().toISOString(),
       latencyMs: 0,
       model: GPT_LIVE_MODEL,
-      promptVersion: LIVE_CONVERSATION_PROMPT_VERSION,
+      promptVersion,
       provider: "openai",
       requestedModel: GPT_LIVE_MODEL,
       runId,
       usage,
     },
-    task: "live-conversation",
+    task,
   });
 }

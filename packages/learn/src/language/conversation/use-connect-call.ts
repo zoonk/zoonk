@@ -1,6 +1,6 @@
 "use client";
 
-import { type ConversationTurn } from "@zoonk/core/language/conversations/conversation-contract";
+import { type ConversationTurn } from "@zoonk/core/live-calls/conversation-turn-contract";
 import { type RefObject, useCallback, useEffect, useRef } from "react";
 import { type CallLimit } from "../../_components/help-limit-notice";
 import { type MicrophoneProblem } from "../../speech/use-voice-recorder";

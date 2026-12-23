@@ -12,6 +12,7 @@ import {
   liveCallFixture,
   liveCallHistoryFixture,
 } from "../language/conversations/_test-utils/live-call-fixture";
+import { getLanguageCallOwner } from "../language/conversations/_utils/language-call-owner";
 import { claimLiveCall } from "../live-calls/_utils/claim-live-call";
 import { geminiLive } from "../live-calls/_utils/gemini-live-provider";
 import { getEntitlementViewerFor } from "./_utils/entitlement-viewer";
@@ -72,8 +73,8 @@ describe("rolling allowances", () => {
 
     const start = () =>
       claimLiveCall({
-        conversationId: conversation.id,
         now: new Date(),
+        owner: getLanguageCallOwner({ conversationId: conversation.id, viewer }),
         provider: geminiLive,
         viewer,
       });

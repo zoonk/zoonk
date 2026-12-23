@@ -2,26 +2,16 @@ import "server-only";
 import { type LiveCallConnection } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
-import { getStoredScript } from "@zoonk/utils/reading-script";
-import { getEntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
-import { lockUsageForViewer } from "../../entitlements/_utils/usage-lock";
-import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
-import { isWithinConnectWindow } from "../../live-calls/_utils/live-call-money";
-import {
-  type LiveCallProvider,
-  type StartingLiveCall,
-} from "../../live-calls/_utils/live-call-provider";
-import {
-  LIVE_CALL_PROVIDERS,
-  getLiveCallProvider,
-} from "../../live-calls/_utils/live-call-providers";
-import { refreshLiveCallViewer } from "../../live-calls/_utils/live-call-viewer";
-import { endLiveCall } from "../../live-calls/end-live-call";
-import { readCallNote } from "../../memory/call-fact";
-import { getReaderScript, loadReadingScripts } from "../reading-script/_utils/reader-script";
-import { getLiveCallBuilder } from "./_utils/conversation-view";
-import { isPlusOnlyLiveCall } from "./_utils/live-call-plus";
-import { type LiveCallProtocol, type LiveCallSdpInput } from "./conversation-contract";
+import { type EntitlementViewer } from "../entitlements/_utils/entitlement-viewer";
+import { lockUsageForViewer } from "../entitlements/_utils/usage-lock";
+import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
+import { isWithinConnectWindow } from "./_utils/live-call-money";
+import { type LiveCallProvider, type StartingLiveCall } from "./_utils/live-call-provider";
+import { LIVE_CALL_PROVIDERS, getLiveCallProvider } from "./_utils/live-call-providers";
+import { refreshLiveCallViewer } from "./_utils/live-call-viewer";
+import { endLiveCall } from "./end-live-call";
+import { type LiveCallBrief, type LiveCallOwner } from "./live-call-owner";
+import { type LiveCallProtocol, type LiveCallSdpInput } from "./live-call-setup-contract";
 
 export type RedeemLiveCallSdpResult =
   | { protocol: LiveCallProtocol; sdp: string; sessionId: string; status: "ready" }
@@ -48,9 +38,7 @@ type Prepared =
   | Refusal
   | {
       /** What each provider is told differs, such as GPT-Live's rule never to delegate. */
-      buildCall: (
-        provider: LiveCallProvider,
-      ) => Omit<StartingLiveCall, "sdp" | "signal" | "turns" | "usage">;
+      getBrief: (provider: LiveCallProvider) => LiveCallBrief;
       chain: LiveCallProvider[];
       connection: OwnedLiveCallConnection;
       status: "prepared";
@@ -76,60 +64,51 @@ function unusableReservation({
 
 async function prepareCreation({
   connectionId,
-  conversationId,
-  isGuest,
-  organizationId,
+  owner,
   providers,
-  userId,
+  viewer: { isGuest, userId },
 }: {
   connectionId: string;
-  conversationId: string;
-  isGuest: boolean;
-  /** The company whose site the call starts on. */
-  organizationId?: string;
+  owner: LiveCallOwner<unknown>;
   providers: readonly LiveCallProvider[];
-  userId: string;
+  viewer: EntitlementViewer;
 }): Promise<Prepared> {
   return writeLearnerChange<Prepared>({ userId }, async (transaction) => {
     await lockUsageForViewer({ transaction, userId });
     const now = new Date();
 
-    const [connection, conversation, learnerNote] = await Promise.all([
+    const [connection, call] = await Promise.all([
       transaction.liveCallConnection.findFirst({
-        where: { conversationId, id: connectionId, userId },
+        where: { conversationId: owner.id, id: connectionId, userId },
       }),
-      transaction.languageConversation.findFirst({
-        where: { id: conversationId, ...(organizationId && { goal: { organizationId } }), userId },
-      }),
-      readCallNote({ conversationId, now, transaction, userId }),
+      owner.load(transaction),
     ]);
 
     const reservedHere =
       connection !== null && providers.includes(getLiveCallProvider(connection.liveModel));
 
-    if (!reservedHere || !conversation) {
+    if (!reservedHere || !call) {
       return unchanged({ status: "notFound" as const });
     }
 
-    const language = conversation.targetLanguage;
-    const scripts = getStoredScript(language) ? await loadReadingScripts(userId, transaction) : {};
-    const readingScript = getReaderScript({ language, scripts });
-
-    const getBuilder = ({ delegates }: Pick<LiveCallProvider, "delegates">) =>
-      getLiveCallBuilder({ delegates, learnerNote, readingScript, row: conversation });
-
-    const chain = providers.filter((provider) => provider.isAvailable());
-    const [first] = chain;
-
-    if (!getBuilder({ delegates: false }) || conversation.reviewRunId !== null) {
+    if (!call.isOpen) {
       return unchanged({ status: "conversationEnded" as const });
     }
 
     const viewer = await refreshLiveCallViewer({ isGuest, now, transaction, userId });
 
-    if (isPlusOnlyLiveCall(conversation) && viewer?.tier !== "plus") {
-      return unchanged({ status: "plusRequired" as const });
+    if (!viewer) {
+      return unchanged({ status: "unauthorized" as const });
     }
+
+    const refused = call.refuse(viewer);
+
+    if (refused) {
+      return unchanged(refused);
+    }
+
+    const chain = providers.filter((provider) => provider.isAvailable());
+    const [first] = chain;
 
     if (!first) {
       return unchanged({ status: "callsPaused" as const });
@@ -141,31 +120,28 @@ async function prepareCreation({
       return unchanged(unusable);
     }
 
+    const buildBrief = await call.prepareBrief({ now, transaction });
+
     const starting = await transaction.liveCallConnection.update({
       data: { liveModel: first.model, state: "starting" },
       where: { id: connection.id },
     });
 
     return {
-      buildCall: (provider) => {
-        const call = getBuilder(provider)?.(starting.continuesCall);
-
-        if (!call) {
-          throw new Error(`Conversation ${conversation.id} stopped being a call while it started.`);
-        }
-
-        const { instructions, pace, script, targetRegion } = call;
-        const { opening } = script.cues;
-        return { instructions, opening, pace, targetLanguage: language, targetRegion };
-      },
       chain,
       connection: { ...starting, userId },
+      getBrief: ({ delegates }) => buildBrief({ continuesCall: starting.continuesCall, delegates }),
       status: "prepared" as const,
     };
   });
 }
 
-type Attempt = { connectionId: string; provider: LiveCallProvider; userId: string };
+type Attempt = {
+  connectionId: string;
+  owner: LiveCallOwner<unknown>;
+  provider: LiveCallProvider;
+  userId: string;
+};
 
 /**
  * Moves a start on only while nothing ended it and `provider` still has it: an answer that comes
@@ -174,6 +150,7 @@ type Attempt = { connectionId: string; provider: LiveCallProvider; userId: strin
 async function moveStart({
   connectionId,
   data,
+  owner,
   provider,
   userId,
 }: Attempt & {
@@ -188,15 +165,12 @@ async function moveStart({
       where: { id: connectionId },
     });
 
-    const conversation = await transaction.languageConversation.findUnique({
-      where: { id: connection.conversationId },
-    });
+    const call = await owner.load(transaction);
 
     if (
       connection.state !== "starting" ||
       connection.liveModel !== provider.model ||
-      conversation?.status !== "ready" ||
-      conversation.reviewRunId !== null
+      !call?.isOpen
     ) {
       return unchanged(false);
     }
@@ -204,10 +178,7 @@ async function moveStart({
     await transaction.liveCallConnection.update({ data, where: { id: connection.id } });
 
     if (data.startedAt) {
-      await transaction.languageConversation.updateMany({
-        data: { liveModel: provider.model, startedAt: data.startedAt },
-        where: { id: conversation.id, startedAt: null },
-      });
+      await owner.onLive({ liveModel: provider.model, startedAt: data.startedAt, transaction });
     }
 
     return true;
@@ -237,10 +208,12 @@ type Connected = { protocol: LiveCallProtocol; sdp: string; sessionId: string };
 /** The first provider in the chain to answer, or null when the call was ended while it was starting. */
 async function connectApp({
   chain: [provider, ...rest],
+  owner,
   prepared,
   ...offer
 }: Pick<StartingLiveCall, "sdp" | "turns"> & {
   chain: LiveCallProvider[];
+  owner: LiveCallOwner<unknown>;
   prepared: Extract<Prepared, { status: "prepared" }>;
 }): Promise<Connected | null> {
   if (!provider) {
@@ -249,16 +222,20 @@ async function connectApp({
 
   const [next] = rest;
   const { id: connectionId, userId } = prepared.connection;
-  const attempt = { connectionId, provider, userId };
+  const attempt = { connectionId, owner, provider, userId };
   const signal = AbortSignal.timeout(next ? HAND_OVER_MS : LAST_ATTEMPT_MS);
 
   const opened = await safeAsync(() =>
     provider.open(
       {
-        ...prepared.buildCall(provider),
+        ...prepared.getBrief(provider),
         ...offer,
         signal,
-        usage: { analytics: { contentScope: "personal", distinctId: userId }, runId: connectionId },
+        usage: {
+          analytics: { contentScope: "personal", distinctId: userId },
+          purpose: owner.purpose,
+          runId: connectionId,
+        },
       },
       {
         goLive: (providerSessionId, startedAt) =>
@@ -288,38 +265,30 @@ async function connectApp({
     data: { liveModel: next.model, providerSessionId: null },
   });
 
-  return handedOver ? connectApp({ chain: rest, prepared, ...offer }) : null;
+  return handedOver ? connectApp({ chain: rest, owner, prepared, ...offer }) : null;
 }
+
+export type RedeemLiveCallSdpInput = {
+  connectionId: string;
+  input: LiveCallSdpInput;
+  owner: LiveCallOwner<unknown>;
+  providers?: readonly LiveCallProvider[];
+  viewer: EntitlementViewer;
+};
 
 /**
  * Answers the app's one offer with whichever provider takes it, so the app never tries again itself.
  * Never once an app has an answer: a call that drops is a new reservation, from the top of the chain.
+ * Trusted callers only: `owner` and `viewer` are the signed-in person's.
  */
 export async function redeemLiveCallSdp({
   connectionId,
-  conversationId,
   input,
+  owner,
   providers = LIVE_CALL_PROVIDERS,
-}: {
-  connectionId: string;
-  conversationId: string;
-  input: LiveCallSdpInput;
-  providers?: readonly LiveCallProvider[];
-}): Promise<RedeemLiveCallSdpResult> {
-  const viewer = await getEntitlementViewer();
-
-  if (!viewer) {
-    return { status: "unauthorized" };
-  }
-
-  const prepared = await prepareCreation({
-    connectionId,
-    conversationId,
-    isGuest: viewer.isGuest,
-    organizationId: viewer.organizationId,
-    providers,
-    userId: viewer.userId,
-  });
+  viewer,
+}: RedeemLiveCallSdpInput): Promise<RedeemLiveCallSdpResult> {
+  const prepared = await prepareCreation({ connectionId, owner, providers, viewer });
 
   if (prepared.status !== "prepared") {
     return prepared;
@@ -328,6 +297,7 @@ export async function redeemLiveCallSdp({
   const connected = await safeAsync(() =>
     connectApp({
       chain: prepared.chain,
+      owner,
       prepared,
       sdp: input.sdp,
       turns: prepared.connection.continuesCall ? (input.turns ?? []) : [],

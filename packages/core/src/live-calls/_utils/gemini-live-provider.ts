@@ -20,8 +20,8 @@ export const geminiLive: LiveCallProvider = {
   isAvailable: isGeminiLiveAvailable,
   isOn: null,
   model: GEMINI_LIVE_MODEL,
-  async open({ instructions, pace, sdp, signal, targetLanguage, targetRegion, turns }, start) {
-    const voice = getGeminiLiveVoice({ targetLanguage, targetRegion });
+  async open({ instructions, pace, sdp, signal, spoken, turns }, start) {
+    const voice = getGeminiLiveVoice(spoken);
     const sessionId = await createGeminiLiveSession({ instructions, pace, signal, turns, voice });
 
     // Saved before the app can connect, so no call Google bills is one we can't name.
@@ -33,6 +33,6 @@ export const geminiLive: LiveCallProvider = {
     return (await start.goLive(sessionId, new Date())) ? { sdp: answer, sessionId } : null;
   },
   protocol: "gemini-live",
-  recordUsage: ({ analytics, costMicros, runId }) =>
-    recordGeminiLiveUsage({ analytics, costMicros, runId }),
+  recordUsage: ({ analytics, costMicros, purpose, runId }) =>
+    recordGeminiLiveUsage({ analytics, costMicros, purpose, runId }),
 };

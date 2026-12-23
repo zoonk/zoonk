@@ -1,8 +1,6 @@
 import { type APIResponse, request } from "@playwright/test";
-import {
-  languageConversationSetupSchema,
-  liveCallSdpResponseSchema,
-} from "@zoonk/core/language/conversations/conversation-contract";
+import { languageConversationSetupSchema } from "@zoonk/core/language/conversations/conversation-contract";
+import { liveCallSdpResponseSchema } from "@zoonk/core/live-calls/live-call-setup-contract";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { LIVE_CALL_SDP_OFFER, languageGoalFixture } from "@zoonk/testing/fixtures/language";

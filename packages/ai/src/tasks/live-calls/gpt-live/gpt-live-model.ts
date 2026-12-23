@@ -8,6 +8,6 @@
 export const GPT_LIVE_MODEL = "openai/gpt-live-1.1";
 
 /** Its Brazilian Portuguese voice is natural; the others are English with a regional accent. */
-export function getGptLiveVoice(targetLanguage: string): string {
-  return targetLanguage.split("-")[0] === "pt" ? "bossa" : "marin";
+export function getGptLiveVoice(language: string): string {
+  return language.split("-")[0] === "pt" ? "bossa" : "marin";
 }

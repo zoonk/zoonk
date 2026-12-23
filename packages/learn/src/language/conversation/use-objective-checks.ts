@@ -1,11 +1,11 @@
 "use client";
 
 import {
-  type ConversationTurn,
   type LanguageConversationObjectiveCheckInput,
   type LanguageConversationView,
   type LanguageConversationObjectiveCheck as ObjectiveCheck,
 } from "@zoonk/core/language/conversations/conversation-contract";
+import { type ConversationTurn } from "@zoonk/core/live-calls/conversation-turn-contract";
 import { useCallback, useMemo, useRef, useState } from "react";
 
 /** What a check found, for the transcript as it was at `snapshotAt`. */
