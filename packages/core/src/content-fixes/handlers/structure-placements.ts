@@ -2,10 +2,7 @@ import { type TransactionClient, sql } from "@zoonk/db";
 import { CourseLevel } from "@zoonk/db/enums";
 import { z } from "zod";
 import {
-  CHAPTER_ORGANIZATION_SELECT,
   COURSE_ORGANIZATION_SELECT,
-  LESSON_ORGANIZATION_SELECT,
-  getContentOrganizationId,
   getCourseOrganizationId,
 } from "../../library/_utils/content-organization";
 import { attachChapterToCourseInTransaction } from "../../library/chapters/attach-course-chapter";
@@ -18,14 +15,12 @@ const rules =
   "Every child exists, is public with no owner, belongs to the same company or to the library as its container, and shares the language and target language; positions come from the order. No identity, address or learner history changes. Plans refresh at the next planning write.";
 
 const COURSE_OWNER = { organization: COURSE_ORGANIZATION_SELECT.organization } as const;
-const CHAPTER_OWNER = { homeCourse: CHAPTER_ORGANIZATION_SELECT.homeCourse } as const;
-const LESSON_OWNER = { homeChapter: LESSON_ORGANIZATION_SELECT.homeChapter } as const;
 
 function organizationProblem(
   organizationId: string | null,
-  children: readonly (Parameters<typeof getContentOrganizationId>[0] & { id: string })[],
+  children: readonly { id: string; organizationId: string | null }[],
 ): string | undefined {
-  const other = children.find((child) => getContentOrganizationId(child) !== organizationId);
+  const other = children.find((child) => child.organizationId !== organizationId);
   return other && `Child ${other.id} belongs to another company or to the library.`;
 }
 
@@ -129,10 +124,7 @@ export const courseChapters = collectionHandler({
         },
         where: { id },
       }),
-      db.chapter.findMany({
-        include: CHAPTER_OWNER,
-        where: { id: { in: after.map((chapter) => chapter.chapterId) } },
-      }),
+      db.chapter.findMany({ where: { id: { in: after.map((chapter) => chapter.chapterId) } } }),
     ]);
 
     if (!row) {
@@ -176,10 +168,10 @@ export const chapterLessons = collectionHandler({
 
     const [row, lessons] = await Promise.all([
       db.chapter.findUnique({
-        include: { ...CHAPTER_OWNER, lessons: { orderBy: { position: "asc" } } },
+        include: { lessons: { orderBy: { position: "asc" } } },
         where: { id },
       }),
-      db.lesson.findMany({ include: LESSON_OWNER, where: { id: { in: after } } }),
+      db.lesson.findMany({ where: { id: { in: after } } }),
     ]);
 
     const orphan =
@@ -201,7 +193,7 @@ export const chapterLessons = collectionHandler({
         problem: orphan
           ? `Lesson ${orphan.id} still teaches skills and has no other chapter. Use Lesson.setSkills before removing it.`
           : (sharedProblem(row, lessons, after, scope) ??
-            organizationProblem(getContentOrganizationId(row), lessons)),
+            organizationProblem(row.organizationId, lessons)),
         roots: {
           chapterIds: [id],
           lessonIds: [...new Set([...after, ...row.lessons.map((lesson) => lesson.lessonId)])],
