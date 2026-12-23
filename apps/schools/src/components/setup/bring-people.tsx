@@ -73,7 +73,11 @@ export function BringPeople({
       const { data } = await safeAsync(() => bringListAction(schoolId, source));
 
       if (data?.status === "ready") {
-        router.push(getFoundPath({ importId: data.importId, schoolId }));
+        // The page left behind stays in memory, and a whole class's names shouldn't stay with it.
+        startTransition(() => {
+          setTyped("");
+          router.push(getFoundPath({ importId: data.importId, schoolId }));
+        });
       } else {
         setFailure(toWords(data?.status));
       }
