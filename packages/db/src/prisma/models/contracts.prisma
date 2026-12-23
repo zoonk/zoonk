@@ -4,6 +4,8 @@
 /// Which product they asked about. One company can have several, each with its own contract.
 enum ContractProduct {
   schools
+  teams
+  brands
 }
 
 /// Whether it's running, over or still to start is read from its days.
@@ -42,6 +44,10 @@ model OrganizationContract {
   price          BigInt?
   priceUnit      ContractPriceUnit @default(everyone) @map("price_unit")
   currency       String?           @db.VarChar(3)
+  /// Whether AI is inside the price, and up to how much each month, in the currency's smallest unit. A check
+  /// refuses one without the other. Past it, AI goes on the next payment. Null: AI isn't sold apart.
+  aiInside       Boolean?          @map("ai_inside")
+  aiInsideUpTo   BigInt?           @map("ai_inside_up_to")
   startsOn       DateTime?         @map("starts_on") @db.Date
   /// Its last day. The day before `startsOn` when it was replaced before it started.
   endsOn         DateTime?         @map("ends_on") @db.Date
