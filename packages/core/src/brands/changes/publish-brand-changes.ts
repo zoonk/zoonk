@@ -18,7 +18,7 @@ import {
   type EditedField,
   type SeenField,
   type SubmitRefusal,
-  companyScope,
+  authorScope,
   findChangedSince,
   needsAdmin,
   readChanges,
@@ -52,7 +52,7 @@ async function getPublisher(organizationId?: string) {
 
 /** Publishes what this same person changed by hand, and nothing anyone or anything else proposed. */
 async function publishOwn(actor: BrandActor, batchId: string): Promise<PublishResult> {
-  const scope = companyScope(actor);
+  const scope = authorScope(actor);
 
   const own = {
     ...ofScope(scope),

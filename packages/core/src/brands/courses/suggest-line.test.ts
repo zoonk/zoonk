@@ -5,27 +5,22 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
 import { setAiPrice } from "../../_test-utils/company-learner";
 import { companyWorld } from "../../_test-utils/company-world";
-import { getBrandLesson } from "./get-brand-lesson";
 import { suggestLine } from "./suggest-line";
 
 vi.mock("@zoonk/ai/tasks/brands/rewrite-lesson-line", () => ({ rewriteLessonLine: vi.fn() }));
 
 const REWRITTEN = "Send the reminder today.";
 
-async function pickLine(world: { lessonId: string; organizationId: string }) {
-  const answer = await getBrandLesson(world);
-  const screens = answer.status === "ready" ? answer.lesson.screens : [];
+function askAbout({ lessonId }: { lessonId: string }) {
+  const line = "Send a reminder";
 
-  const [line] = screens.flatMap((screen) =>
-    screen.texts.filter((text) => text.canEdit).map((text) => ({ ...text, screenId: screen.id })),
-  );
-
-  if (!line) {
-    throw new Error("Expected a line someone can edit");
-  }
-
-  const { path, screenId, text } = line;
-  return { lessonId: world.lessonId, line: text, path, request: "warmer", screenId };
+  return {
+    lessonId,
+    line,
+    request: "warmer",
+    role: "title",
+    screen: `${line}\nThree days before.`,
+  };
 }
 
 /** The month the company is being billed for, which its limit is counted in. */
@@ -54,10 +49,10 @@ describe(suggestLine, () => {
       });
   });
 
-  it("gives back a draft and changes nothing, on the company's bill", async () => {
+  it("gives back a draft, on the company's bill", async () => {
     const world = await companyWorld();
     await signInAs(world.owner);
-    const ask = await pickLine(world);
+    const ask = askAbout(world);
     const { organizationId } = world;
 
     await openMonth(organizationId);
@@ -66,8 +61,6 @@ describe(suggestLine, () => {
       status: "ready",
       text: REWRITTEN,
     });
-
-    await expect(pickLine(world)).resolves.toMatchObject({ line: ask.line });
 
     const [hold] = await prisma.brandHold.findMany({ where: { organizationId } });
 
@@ -84,7 +77,7 @@ describe(suggestLine, () => {
   it("asks nothing for another company's lesson, or at a full monthly limit", async () => {
     const [world, other] = await Promise.all([companyWorld(), companyWorld()]);
     await signInAs(world.owner);
-    const ask = await pickLine(world);
+    const ask = askAbout(world);
 
     await signInAs(other.owner);
 

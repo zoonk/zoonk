@@ -43,12 +43,14 @@ type Prepared =
 async function prepareAgain(
   tx: TransactionClient,
   {
+    askedAt,
     fixId,
     media,
     reverts,
     scope,
     stored,
   }: {
+    askedAt: Date;
     fixId: string;
     media: ContentFixMedia;
     reverts: { decidedAt: Date | null } | null;
@@ -56,7 +58,10 @@ async function prepareAgain(
     stored: StoredChange[];
   },
 ): Promise<Prepared> {
-  if (reverts?.decidedAt && (await changedSince(tx, { fixId, since: reverts.decidedAt, stored }))) {
+  if (
+    reverts?.decidedAt &&
+    (await changedSince(tx, { askedAt, fixId, since: reverts.decidedAt, stored }))
+  ) {
     return { staleReason: STALE_CONTENT };
   }
 
@@ -124,6 +129,7 @@ export function applyApprovedFix({
     const fix = await tx.contentFix.findUniqueOrThrow({
       select: {
         changes: true,
+        createdAt: true,
         media: true,
         reverts: { select: { decidedAt: true } },
         unit: true,
@@ -145,6 +151,7 @@ export function applyApprovedFix({
     await tx.contentFix.update({ data: { decidedAt: now }, where: { id: fixId } });
 
     const prepared = await prepareAgain(tx, {
+      askedAt: fix.createdAt,
       fixId,
       media,
       reverts: fix.reverts,

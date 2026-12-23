@@ -49,6 +49,8 @@ async function findCompanyIds(
         LEFT JOIN library_steps step ON step.id = row.step_id LEFT JOIN items item ON item.id = row.item_id
         WHERE row.id = asked.id AND ((item.organization_id = ${organizationId}::uuid AND (${seesTeam} OR NOT item.team_only))
           OR ${isSeenLesson(sql`step.lesson_id`)}))
+      OR EXISTS (SELECT 1 FROM tutor_shared_answers row JOIN library_steps step ON step.id = row.step_id
+        WHERE row.id = asked.id AND ${isSeenLesson(sql`step.lesson_id`)})
       OR EXISTS (SELECT 1 FROM brand_sites row WHERE row.id = asked.id AND row.organization_id = ${organizationId}::uuid)
       OR EXISTS (SELECT 1 FROM brand_pages row WHERE row.id = asked.id AND row.organization_id = ${organizationId}::uuid)
       OR EXISTS (SELECT 1 FROM brand_documents row WHERE row.id = asked.id AND row.organization_id = ${organizationId}::uuid ${readByEveryone})

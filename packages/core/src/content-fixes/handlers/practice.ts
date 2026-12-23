@@ -106,7 +106,8 @@ async function resolveExplanation(
 
 type RetirementStored<Op extends "retire" | "unretire"> = { id: string; model: "Item"; op: Op };
 
-async function resolveItemRetire(
+/** Takes a question out of practice, which also undoes adding one. */
+export async function retireItem(
   db: TransactionClient,
   id: string,
   scope: FixScope,
@@ -222,7 +223,7 @@ export const itemRetire = defineFixHandler({
       "{ model: 'Item', id, retire: true } takes a practice question out of new practice. A lesson check can stay in the lesson when its bank copy is retired. Questions in sets and numeric questions linked to a lesson screen cannot be retired here.",
     schema: z.strictObject({ id: idSchema, model: z.literal("Item"), retire: z.literal(true) }),
   },
-  resolve: (db, proposed, scope) => resolveItemRetire(db, proposed.id, scope),
+  resolve: (db, proposed, scope) => retireItem(db, proposed.id, scope),
   revert: (db, stored, _context, scope) => resolveItemRestore(db, stored.id, scope),
   stored: retirementStored("retire"),
   table: sql`items`,
@@ -239,7 +240,7 @@ export const itemUnretire = defineFixHandler({
   op: "unretire",
   planRoots: ({ id }) => ({ itemIds: [id] }),
   resolve: (db, proposed: { id: string }, scope) => resolveItemRestore(db, proposed.id, scope),
-  revert: (db, stored, _context, scope) => resolveItemRetire(db, stored.id, scope),
+  revert: (db, stored, _context, scope) => retireItem(db, stored.id, scope),
   stored: retirementStored("unretire"),
   table: sql`items`,
   targets: retirementTarget,

@@ -3,6 +3,7 @@ import { withoutPictureRequest } from "../../../library/media/_utils/step-image-
 import { checkScreenContentChange } from "../../screen-content-rules";
 import { prepareScreenContent } from "../screen-content";
 import { type mapIdeas } from "./ideas";
+import { asksTheSame } from "./practice-link";
 import { type Screen, type ScreenList } from "./schema";
 import { type ScreenLesson } from "./snapshot";
 import { type resolveVocabulary } from "./vocabulary";
@@ -11,6 +12,7 @@ type Entry = ScreenList["screens"][number];
 type Vocabulary = Awaited<ReturnType<typeof resolveVocabulary>>;
 
 function validateEdit({
+  byCompany,
   content,
   original,
   kind,
@@ -20,6 +22,7 @@ function validateEdit({
   problems,
   tables,
 }: {
+  byCompany: boolean;
   content: Screen["content"];
   original?: Screen["content"];
   kind: Screen["kind"];
@@ -41,7 +44,7 @@ function validateEdit({
     problems.push(`${path}: ${invalid}. Correct the screen's fields.`);
   }
 
-  if (!original) {
+  if (!original || byCompany) {
     return resolved;
   }
 
@@ -60,6 +63,8 @@ function validateEdit({
 }
 
 type Context = {
+  /** A company changes anything in its screens: each becomes a new row, which nobody is answering. */
+  byCompany: boolean;
   entry: Entry;
   language: string | null;
   screen: Screen;
@@ -81,7 +86,7 @@ function setSummary({
   original,
   path,
   problems,
-}: Omit<Context, "language" | "numeric" | "tables" | "vocabulary">) {
+}: Omit<Context, "byCompany" | "language" | "numeric" | "tables" | "vocabulary">) {
   if (screen.kind === "summary" && list.ideas) {
     screen.content = { ideas: map.ideas.map(({ text }) => ({ text })) };
   }
@@ -110,7 +115,7 @@ function setSpokenContent({
   vocabulary,
   path,
   problems,
-}: Omit<Context, "language" | "map" | "numeric" | "tables">) {
+}: Omit<Context, "byCompany" | "language" | "map" | "numeric" | "tables">) {
   if (
     screen.kind !== "spokenAnswer" ||
     !screen.sentenceId ||
@@ -154,6 +159,7 @@ function setSpokenContent({
 }
 
 export function setContent({
+  byCompany,
   entry,
   language,
   screen,
@@ -179,6 +185,7 @@ export function setContent({
 
   if (entry.content || entry.picture || !original) {
     screen.content = validateEdit({
+      byCompany,
       content: screen.content,
       kind: screen.kind,
       language,
@@ -190,7 +197,7 @@ export function setContent({
     });
   }
 
-  if (numeric && original && entry.content && !isDeepStrictEqual(entry.content, original.content)) {
+  if (numeric && original && entry.content && !asksTheSame(entry.content, original.content)) {
     problems.push(
       `${path}.content: replace the linked numeric check with a numeric question so practice grades the same problem.`,
     );

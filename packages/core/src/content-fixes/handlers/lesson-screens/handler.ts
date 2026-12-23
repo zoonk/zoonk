@@ -13,6 +13,7 @@ import { checkScreenReferences, screenItemIds } from "./references";
 import { type Written, resolveScreenList, toStoredScreens } from "./resolve-screens";
 import {
   type ScreenList,
+  type ScreenSnapshot,
   type StoredScreens,
   rowsNamedIn,
   setScreensSchema,
@@ -23,6 +24,17 @@ import { type ScreenLesson, readLessonScreens } from "./snapshot";
 type Proposal =
   | { id: string; setScreens: ScreenList }
   | { id: string; restore: StoredScreens; allocated?: StoredScreens };
+
+/**
+ * What a lesson says, whichever version says it: undoing a later change puts the same screens back
+ * as new rows, and the change before it can still be undone.
+ */
+function whatItSays({ version: _version, screens, ...lesson }: ScreenSnapshot) {
+  return {
+    ...lesson,
+    screens: screens.map(({ id: _id, provenance: _provenance, ...screen }) => screen),
+  };
+}
 
 /** Puts back the screens a change replaced; none, when it wrote a lesson nobody had written. */
 async function resolveRestore(
@@ -43,7 +55,7 @@ async function resolveRestore(
 ): Promise<{ problems: string[]; written: Written }> {
   const { before } = lesson;
 
-  const problems = isDeepStrictEqual(before, restore.after)
+  const problems = isDeepStrictEqual(whatItSays(before), whatItSays(restore.after))
     ? []
     : ["version: the lesson changed after approval. Review its current screens before reverting."];
 

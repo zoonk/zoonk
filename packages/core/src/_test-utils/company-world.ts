@@ -100,8 +100,19 @@ export async function companyWorld() {
     where: { kind: "check", lessonId: second.lesson.id, ...CURRENT_STEPS },
   });
 
-  const [answer] = await Promise.all([
+  const [answer, buddyAnswer] = await Promise.all([
     answerExplanationFixture({ stepId: elsewhere.id }),
+    prisma.tutorSharedAnswer.create({
+      data: {
+        answer: "Send it the same day.",
+        model: "test",
+        promptVersion: "test",
+        question: "Explain it more simply",
+        runId: "test",
+        stepId: elsewhere.id,
+        suggestion: "simpler",
+      },
+    }),
     prisma.step.update({ data: { mediaAssetId: asset.id }, where: { id: worked.id } }),
   ]);
 
@@ -109,6 +120,7 @@ export async function companyWorld() {
     ...site,
     answerExplanation: answer,
     bankItem,
+    buddyAnswer,
     chapterId: site.answer.chapter.id,
     courseId,
     document,
@@ -161,6 +173,7 @@ export async function readCompanyView({ organizationId }: Pick<CompanyWorld, "or
                               answerExplanations: { select: { explanation: true } },
                               content: true,
                               mediaAssetId: true,
+                              sharedTutorAnswers: { select: { answer: true } },
                             },
                             where: CURRENT_STEPS,
                           },

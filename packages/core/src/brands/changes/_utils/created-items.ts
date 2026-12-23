@@ -2,7 +2,7 @@ import { z } from "zod";
 import { storedScreensSchema } from "../../../content-fixes/handlers/lesson-screens/schema";
 import { type ReviewItem, type ReviewPart } from "./review-item";
 import { type ReviewNames } from "./review-names";
-import { lessonScreenItems } from "./review-screens";
+import { lessonScreenItems, screenItem } from "./review-screens";
 
 /** Ids the server chose, which no one reads. */
 const ownIds = { id: z.string().optional(), skillId: z.string().optional() };
@@ -31,15 +31,22 @@ const createdSchema = z.strictObject({
   canDo: z.string().nullish(),
   chapterId: z.string().optional(),
   chapters: z.array(chapterSchema).optional(),
+  content: z.json().optional(),
+  context: z.string().optional(),
   courseId: z.string().optional(),
   customersKnow: z.string().nullish(),
   description: z.string().optional(),
   language: z.string().optional(),
+  lessonId: z.string().optional(),
   lessons: z.array(lessonSchema).optional(),
   name: z.string().optional(),
+  options: z
+    .array(z.strictObject({ isCorrect: z.boolean(), reason: z.string(), text: z.string() }))
+    .optional(),
   origin: z.string().optional(),
   place: z.string().optional(),
   productId: z.string().optional(),
+  question: z.string().optional(),
   team: z.string().optional(),
   title: z.string().optional(),
   topic: z.string().optional(),
@@ -73,6 +80,7 @@ export function createdItems(created: unknown, names: ReviewNames): ReviewItem[]
   const fields: [ReviewPart, string | null | undefined][] = [
     ["course", row.courseId && names.titles.get(row.courseId)],
     ["chapter", row.chapterId && names.titles.get(row.chapterId)],
+    ["lesson", row.lessonId && names.titles.get(row.lessonId)],
     ["audience", row.audience],
     ["description", row.description],
     ["customersKnow", row.customersKnow],
@@ -98,5 +106,16 @@ export function createdItems(created: unknown, names: ReviewNames): ReviewItem[]
       ? [{ ...toOutline({ lessons: row.lessons, title: "" }, names), title: null }]
       : []),
     ...(row.written ? lessonScreenItems(row.written, names) : []),
+    ...(row.options
+      ? [
+          screenItem({
+            after: { context: row.context, options: row.options, question: row.question },
+            before: null,
+            names,
+            pictures: { after: null, before: null },
+            position: 1,
+          }),
+        ]
+      : []),
   ];
 }

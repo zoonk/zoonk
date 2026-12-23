@@ -2,6 +2,7 @@ import { CourseLevel, sql } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
 import { conversationScenarioSchema } from "../../language/conversations/conversation-contract";
+import { isPrivateTo } from "../_utils/fix-scope";
 import { PRIVATE_CONTENT, toJson } from "../_utils/resolved-change";
 import { sharedRowHandler } from "./shared-row";
 
@@ -78,8 +79,9 @@ export const scenarioSet = sharedRowHandler({
 });
 
 export const tutorAnswerSet = sharedRowHandler({
+  audience: "everyone",
   fields: { answer: text },
-  load: async (db, id) => {
+  load: async (db, id, scope) => {
     const row = await db.tutorSharedAnswer.findUnique({
       include: {
         step: {
@@ -97,9 +99,7 @@ export const tutorAnswerSet = sharedRowHandler({
     return (
       row && {
         problem:
-          (row.step.lesson.ownerId || row.step.lesson.visibility !== "public"
-            ? PRIVATE_CONTENT
-            : undefined) ||
+          (isPrivateTo(scope, row.step.lesson) ? PRIVATE_CONTENT : undefined) ||
           (row.step.retiredAt !== null || row.step.staged
             ? "Only current screens can be fixed."
             : undefined),
@@ -110,7 +110,7 @@ export const tutorAnswerSet = sharedRowHandler({
   },
   model: "TutorSharedAnswer",
   rules:
-    "Current screens of published public lessons only. Saved learner questions keep their own answer.",
+    "What the buddy answers on a screen when someone taps one of its suggestions, such as “Explain it more simply”. Current screens of published lessons only. Saved learner questions keep their own answer.",
   table: sql`tutor_shared_answers`,
   write: (tx, id, values) =>
     tx.tutorSharedAnswer.update({ data: { answer: text.parse(values.answer) }, where: { id } }),

@@ -15,6 +15,7 @@ export type ReviewPart =
   | "example"
   | "explorer"
   | "language"
+  | "lesson"
   | "name"
   | "origin"
   | "place"

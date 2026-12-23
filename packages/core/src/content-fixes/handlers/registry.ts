@@ -10,6 +10,7 @@ import { chapterCreate, courseCreate, lessonCreate } from "./company-outline";
 import { brandPageSet, brandSiteSet } from "./company-page";
 import { problemSet } from "./company-problems";
 import { productArchive, productCreate } from "./company-products";
+import { itemCreate } from "./company-questions";
 import { courseCategories } from "./course-categories";
 import { courseEditions, unlinkEdition } from "./course-editions";
 import { courseRelease } from "./course-release";
@@ -87,6 +88,7 @@ export const FIX_HANDLERS = [
   itemSet,
   itemReplace,
   itemRestore,
+  itemCreate,
   levelTestSet,
   wordSet,
   wordMerge,

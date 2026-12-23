@@ -71,7 +71,7 @@ export async function resolveScreenList(
 
   const { effects, newItems, screens, summary } = buildScreens({
     allocated,
-    asksInPractice: scope.kind === "company",
+    byCompany: scope.kind === "company",
     lesson,
     list,
     problems,

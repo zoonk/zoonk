@@ -58,6 +58,7 @@ export async function getReviewWords(): Promise<ReviewWords> {
         description: "[language-label] The language something is in.",
         message: "Language",
       }),
+      lesson: t("Lesson"),
       name: t({
         description: "[item-name] The name of a company or something it has.",
         id: "itemName",

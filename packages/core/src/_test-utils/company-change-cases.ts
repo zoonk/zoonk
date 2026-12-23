@@ -115,6 +115,17 @@ export const COMPANY_CHANGES: Record<string, (world: CompanyWorld) => object> = 
       { area: null, chapterId, level: "beginner" },
     ],
   }),
+  "Item create": ({ lessonId }) => ({
+    create: {
+      lessonId,
+      options: [
+        { isCorrect: true, reason: "They still remember the job.", text: "Today" },
+        { isCorrect: false, reason: "The time to pay starts late too.", text: "Next month" },
+      ],
+      question: "When do you send it?",
+    },
+    model: "Item",
+  }),
   "Item replace": ({ bankItem }) => ({
     id: bankItem.id,
     model: "Item",
@@ -178,6 +189,11 @@ export const COMPANY_CHANGES: Record<string, (world: CompanyWorld) => object> = 
     id: screens.check.id,
     model: "Step",
     setOptions: { content: withoutLastOption(screens.check.content) },
+  }),
+  "TutorSharedAnswer set": ({ buddyAnswer }) => ({
+    id: buddyAnswer.id,
+    model: "TutorSharedAnswer",
+    set: { answer: "Send it while they remember the job." },
   }),
 };
 

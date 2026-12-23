@@ -21,6 +21,7 @@ const PARTS: ReadonlySet<string> = new Set<ReviewPart>([
   "example",
   "explorer",
   "language",
+  "lesson",
   "name",
   "origin",
   "place",

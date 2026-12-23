@@ -6,6 +6,7 @@ import { stepImageRequestSchema } from "../../../library/steps/contract/content-
 import { idSchema } from "../fix-handler";
 import { sourcePageSchema } from "../source-page";
 import { romanizationSchema } from "../vocabulary-row";
+import { MAX_WRITTEN_SCREENS } from "./limits";
 
 const stepKind = z.enum(StepKind);
 const text = z.string().trim().min(1);
@@ -85,8 +86,6 @@ const added = z.strictObject({
   standsAlone: z.boolean().optional(),
   word: text.optional(),
 });
-
-const MAX_WRITTEN_SCREENS = 30;
 
 /** A whole lesson, for one that's being added. */
 export const writtenScreensFields = {
