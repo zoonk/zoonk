@@ -1,0 +1,146 @@
+import "server-only";
+import { type SchoolsDb } from "./in-schools";
+
+/** What a capability is about. The runner finds its school, its class and its person from it. */
+export type SchoolTarget =
+  | { assignment: string }
+  | { class: string }
+  | { classSubject: string }
+  | { enrollment: string }
+  | { person: string }
+  | { school: string }
+  | { work: string };
+
+export type FoundTarget = {
+  classId: string | null;
+  classSubjectId: string | null;
+  /** The enrollments a given work is for. Empty when it's for the whole class. */
+  forEnrollmentIds: string[];
+  id: string;
+  personId: string | null;
+  schoolId: string;
+};
+
+type TargetKind = SchoolTarget extends infer Target
+  ? Target extends unknown
+    ? keyof Target
+    : never
+  : never;
+
+const NOTHING = { classId: null, classSubjectId: null, forEnrollmentIds: [], personId: null };
+
+const FINDERS: Record<
+  Exclude<TargetKind, "school">,
+  (db: SchoolsDb, id: string) => Promise<FoundTarget | null>
+> = {
+  assignment: async (db, id) => {
+    const row = await db.assignment.findUnique({
+      select: {
+        classId: true,
+        classSubjectId: true,
+        enrollmentIds: true,
+        id: true,
+        schoolId: true,
+      },
+      where: { id },
+    });
+
+    if (!row) {
+      return null;
+    }
+
+    const { enrollmentIds, ...found } = row;
+    return { ...found, forEnrollmentIds: enrollmentIds, personId: null };
+  },
+  class: async (db, id) => {
+    const row = await db.schoolClass.findUnique({
+      select: { id: true, schoolId: true },
+      where: { id },
+    });
+
+    return row && { ...NOTHING, ...row, classId: row.id };
+  },
+  classSubject: async (db, id) => {
+    const row = await db.classSubject.findUnique({
+      select: { classId: true, id: true, schoolId: true },
+      where: { id },
+    });
+
+    return row && { ...NOTHING, ...row, classSubjectId: row.id };
+  },
+  enrollment: async (db, id) => {
+    const row = await db.enrollment.findUnique({
+      select: { classId: true, id: true, personId: true, schoolId: true },
+      where: { id },
+    });
+
+    return row && { ...NOTHING, ...row };
+  },
+  person: async (db, id) => {
+    const row = await db.schoolPerson.findUnique({
+      select: { id: true, schoolId: true },
+      where: { id },
+    });
+
+    return row && { ...NOTHING, ...row, personId: row.id };
+  },
+  work: async (db, id) => {
+    const row = await db.work.findUnique({
+      select: {
+        assignment: { select: { classSubjectId: true } },
+        classId: true,
+        id: true,
+        personId: true,
+        schoolId: true,
+      },
+      where: { id },
+    });
+
+    return (
+      row && {
+        ...NOTHING,
+        classId: row.classId,
+        classSubjectId: row.assignment.classSubjectId,
+        id: row.id,
+        personId: row.personId,
+        schoolId: row.schoolId,
+      }
+    );
+  },
+};
+
+export function toSchoolTarget(schoolId: string): FoundTarget {
+  return { ...NOTHING, id: schoolId, schoolId };
+}
+
+export async function findTarget({
+  db,
+  schoolIds,
+  target,
+}: {
+  db: SchoolsDb;
+  schoolIds: readonly string[];
+  target: SchoolTarget;
+}): Promise<FoundTarget | null> {
+  if ("school" in target) {
+    return schoolIds.includes(target.school) ? toSchoolTarget(target.school) : null;
+  }
+
+  if ("assignment" in target) {
+    return FINDERS.assignment(db, target.assignment);
+  }
+
+  if ("class" in target) {
+    return FINDERS.class(db, target.class);
+  }
+
+  if ("classSubject" in target) {
+    return FINDERS.classSubject(db, target.classSubject);
+  }
+
+  if ("enrollment" in target) {
+    return FINDERS.enrollment(db, target.enrollment);
+  }
+
+  return "person" in target ? FINDERS.person(db, target.person) : FINDERS.work(db, target.work);
+}
