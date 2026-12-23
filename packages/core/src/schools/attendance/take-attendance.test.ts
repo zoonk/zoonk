@@ -1,0 +1,194 @@
+import { randomUUID } from "node:crypto";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
+import { type SchoolsDb } from "../access/in-schools";
+import { askSchool, changeSchool } from "../access/run-school-capability";
+import { workInSchool } from "../access/work-in-school";
+import { toDate } from "../day/day-date";
+import { type Roll, seeRoll } from "./see-roll";
+import { type TakeAttendance, takeAttendance } from "./take-attendance";
+
+const TODAY = "2026-09-08";
+const YESTERDAY = "2026-09-04";
+const MORNING = new Date("2026-09-08T13:45:00Z");
+
+describe("taking attendance", () => {
+  let world: SchoolWorld;
+  let ben: string;
+
+  function atHome<T>(run: (db: SchoolsDb) => Promise<T>) {
+    return workInSchool(world.home.schoolId, ({ db }) => run(db));
+  }
+
+  async function see(day = TODAY): Promise<Roll> {
+    const answer = await world.as("homeroom", () =>
+      askSchool(seeRoll, { classId: world.home.classId, day }),
+    );
+
+    if (answer.status !== "ready") {
+      throw new Error(`Expected the roll, got ${answer.status}`);
+    }
+
+    return answer.data;
+  }
+
+  function toSent(roll: Roll, marks: Record<string, string>): TakeAttendance {
+    return {
+      classId: world.home.classId,
+      classSubjectId: null,
+      day: roll.day,
+      marks: Object.entries(marks).map(([enrollmentId, code]) => ({ code, enrollmentId })),
+      seen: {
+        marks: roll.students.flatMap(({ code, enrollmentId }) =>
+          code && roll.revision > 0 ? [{ code, enrollmentId }] : [],
+        ),
+        revision: roll.revision,
+      },
+      slot: 1,
+    };
+  }
+
+  function take(
+    roll: Roll,
+    marks: Record<string, string>,
+    { by = "homeroom", key }: { by?: "homeroom" | "office"; key?: string } = {},
+  ) {
+    return world.as(by, () => changeSchool(takeAttendance, toSent(roll, marks), { key }));
+  }
+
+  const listCodes = async (day = TODAY) => {
+    const { students } = await see(day);
+    return Object.fromEntries(students.map(({ code, name }) => [name.short, code]));
+  };
+
+  const listStories = () =>
+    atHome(async (db) => ({
+      absences: await db.absence.findMany(),
+      dues: await db.schoolDue.findMany(),
+    }));
+
+  beforeAll(async () => {
+    vi.useFakeTimers({ now: MORNING, toFake: ["Date"] });
+    world = await makeSchoolWorld();
+    const { students } = await see();
+    ben = students.find(({ name }) => name.short === "Ben")?.enrollmentId ?? "";
+  });
+
+  afterEach(() =>
+    atHome(async (db) => {
+      await db.absence.deleteMany();
+      await db.schoolDue.deleteMany();
+      await db.attendanceRoll.deleteMany();
+    }),
+  );
+
+  afterAll(() => {
+    vi.useRealTimers();
+  });
+
+  it("saves once what a phone sends twice at the same moment, and owes one message", async () => {
+    const roll = await see();
+    const key = randomUUID();
+
+    const answers = await Promise.all([
+      take(roll, { [ben]: "unexcused" }, { key }),
+      take(roll, { [ben]: "unexcused" }, { key }),
+      take(roll, { [ben]: "unexcused" }),
+    ]);
+
+    expect(answers).toStrictEqual(
+      answers.map(() => ({ data: { here: 1, of: 2, revision: 1 }, status: "ready" })),
+    );
+
+    await expect(listStories()).resolves.toMatchObject({
+      absences: [{ state: "asked" }],
+      dues: [{ kind: "tellAbsence" }],
+    });
+  });
+
+  it("keeps both people's changes, and asks when they disagree about one student", async () => {
+    const [phone, office] = [await see(), await see()];
+    const ava = world.home.enrollmentId;
+
+    await take(phone, { [ben]: "unexcused" });
+
+    await expect(take(office, {}, { by: "office" })).resolves.toStrictEqual({
+      reason: "changed",
+      status: "refused",
+    });
+
+    const [later, atSameTime] = [await see(), await see()];
+    await take(later, { [ben]: "tardy" });
+    await take(atSameTime, { [ava]: "excused", [ben]: "unexcused" }, { by: "office" });
+
+    await expect(listCodes()).resolves.toStrictEqual({ Ava: "excused", Ben: "tardy" });
+  });
+
+  it("tells nobody about a wrong tap put right in time, and closes one already told", async () => {
+    await take(await see(), { [ben]: "unexcused" });
+    await take(await see(), {});
+
+    await expect(listStories()).resolves.toStrictEqual({ absences: [], dues: [] });
+
+    await take(await see(), { [ben]: "unexcused" });
+
+    await atHome(async (db) => {
+      const { id } = await db.absence.findFirstOrThrow();
+
+      await db.schoolMessage.create({
+        data: { absenceId: id, language: "en", words: "Is Ben coming today?" },
+      });
+    });
+
+    await take(await see(), { [ben]: "tardy" });
+
+    await expect(listStories()).resolves.toMatchObject({
+      absences: [{ state: "closed" }],
+      dues: [],
+    });
+  });
+
+  it("marks who the family already told us about, and asks them nothing", async () => {
+    await atHome((db) =>
+      db.absence.create({
+        data: {
+          endsOn: toDate(TODAY),
+          personId: world.home.personId,
+          startsOn: toDate(TODAY),
+          state: "announced",
+        },
+      }),
+    );
+
+    await expect(listCodes()).resolves.toStrictEqual({ Ava: "excused", Ben: null });
+
+    await take(await see(), { [world.home.enrollmentId]: "unexcused" });
+
+    await expect(listStories()).resolves.toMatchObject({
+      absences: [{ state: "announced" }],
+      dues: [],
+    });
+  });
+
+  it("expects who was in the class that day, and keeps it when the class changes later", async () => {
+    await take(await see(YESTERDAY), {});
+
+    await atHome(async (db) => {
+      await db.enrollment.update({
+        data: { endsOn: toDate(YESTERDAY) },
+        where: { id: world.home.enrollmentId },
+      });
+
+      await db.enrollment.update({ data: { startsOn: toDate(TODAY) }, where: { id: ben } });
+    });
+
+    await expect(listCodes()).resolves.toStrictEqual({ Ben: null });
+    await expect(listCodes(YESTERDAY)).resolves.toStrictEqual({ Ava: null, Ben: null });
+    await expect(listCodes("2026-09-03")).resolves.toStrictEqual({ Ava: null });
+
+    // A phone that still had the old list says she's away on a day she had already left.
+    await take(await see(), { [world.home.enrollmentId]: "unexcused" });
+
+    await expect(listCodes()).resolves.toStrictEqual({ Ben: null });
+  });
+});

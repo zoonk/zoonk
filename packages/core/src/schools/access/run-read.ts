@@ -147,7 +147,9 @@ async function runList({
     }
 
     const reach = getReach({ area: capability.area, db, grants, now, schools });
-    const data = capability.output.parse(await prepared.run({ now, reach, schools }));
+    const personIds = reader.caller.places.map(({ personId }) => personId);
+
+    const data = capability.output.parse(await prepared.run({ now, personIds, reach, schools }));
 
     if (isPrivate && grant && only) {
       await writeSchoolHistory({

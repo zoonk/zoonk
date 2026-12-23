@@ -1,0 +1,140 @@
+import { randomUUID } from "node:crypto";
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { signInToSchool } from "../_test-utils/sign-in";
+import { runSchoolCapability } from "../access/run-school-capability";
+import { workInSchool } from "../access/work-in-school";
+import {
+  type SeededAdult,
+  type SeededSchool,
+  seededSubjectId,
+  writeSchool,
+} from "../seed/write-school";
+import { type Today, listToday } from "./list-today";
+
+const MONDAY = 1;
+
+/** Tuesday, September 8 in every school here. */
+const NOON_UTC = new Date("2026-09-08T12:00:00Z");
+const TUESDAY = 2;
+
+async function addSchool({
+  staff,
+  timeZone,
+  times,
+}: Pick<SeededSchool, "staff" | "timeZone"> & {
+  times: Record<string, { ends: string; starts: string }>;
+}) {
+  const key = randomUUID();
+
+  const id = await writeSchool({
+    classes: Object.keys(times).map((name) => ({
+      grade: "6",
+      name,
+      students: [[`${name} student`, "Alves"]],
+      subjects: ["math"],
+    })),
+    confirmed: true,
+    key,
+    name: `School in ${timeZone}`,
+    place: "US-TX",
+    staff,
+    timeZone,
+    year: 2026,
+  });
+
+  await workInSchool(id, async ({ db }) => {
+    for (const [name, time] of Object.entries(times)) {
+      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+      await db.classSubject.update({
+        data: {
+          meets: [
+            { day: TUESDAY, ...time },
+            { day: MONDAY, ...time },
+          ],
+        },
+        where: { id: seededSubjectId(key, { name, subject: "math" }) },
+      });
+    }
+  });
+
+  return id;
+}
+
+async function readToday(): Promise<Today> {
+  const answer = await runSchoolCapability({ capability: listToday, sent: {} });
+
+  if (answer.status !== "ready") {
+    throw new Error(`Expected a day, got ${answer.status}`);
+  }
+
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The capability's own `output` parsed it.
+  return answer.data as Today;
+}
+
+describe("a teacher's day", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("puts two schools an hour apart in the order they really happen", async () => {
+    vi.useFakeTimers({ now: NOON_UTC, toFake: ["Date"] });
+    const marina = await userFixture();
+
+    const teaches = (inClass: string): SeededAdult => ({
+      email: marina.email,
+      name: ["Marina", "Duarte"],
+      place: { inClass, subject: "math" },
+      role: "teacher",
+    });
+
+    await addSchool({
+      staff: [teaches("East early"), teaches("East late")],
+      timeZone: "America/Sao_Paulo",
+      times: {
+        "East early": { ends: "09:50", starts: "09:00" },
+        "East late": { ends: "11:50", starts: "11:00" },
+        "Someone else's": { ends: "09:50", starts: "09:00" },
+      },
+    });
+
+    await addSchool({
+      staff: [teaches("West")],
+      timeZone: "America/Manaus",
+      // An hour behind, so it starts at 10:30 by the other school's clock.
+      times: { West: { ends: "10:20", starts: "09:30" } },
+    });
+
+    await signInToSchool(marina);
+    const { meetings, next } = await readToday();
+
+    expect(
+      meetings.map(({ className, startsAt }) => [className, startsAt?.toISOString()]),
+    ).toStrictEqual([
+      ["East early", "2026-09-08T12:00:00.000Z"],
+      ["West", "2026-09-08T13:30:00.000Z"],
+      ["East late", "2026-09-08T14:00:00.000Z"],
+    ]);
+
+    expect(next).toMatchObject({ className: "East early", day: "2026-09-14" });
+  });
+
+  it("gives a substitute the classes of whoever they stand in for", async () => {
+    vi.useFakeTimers({ now: NOON_UTC, toFake: ["Date"] });
+    const sam = await userFixture();
+
+    await addSchool({
+      staff: [
+        { name: ["Grace", "Lind"], place: { inClass: "6A", subject: "math" }, role: "teacher" },
+        { email: sam.email, name: ["Sam", "Weiss"], place: { inClass: "6A" }, role: "substitute" },
+      ],
+      timeZone: "America/Chicago",
+      times: { "6A": { ends: "09:50", starts: "09:00" } },
+    });
+
+    await signInToSchool(sam);
+    const { meetings } = await readToday();
+
+    expect(meetings).toMatchObject([{ className: "6A", roll: { slot: 1, taken: null } }]);
+  });
+});

@@ -8,6 +8,8 @@ export type CapabilityCase = {
   /** The same, for another class and child of that school. The same as `can` for what's the school's. */
   canElsewhere: readonly Persona[];
   input: (place: WorldPlace, world: SchoolWorld) => Record<string, unknown>;
+  /** For a list of every school someone is in, which answers anybody: what says this place is in it. */
+  shows?: (place: WorldPlace) => string;
   /** Puts back what the change did, when the next person's try needs it as it was. */
   undo?: (world: SchoolWorld) => Promise<unknown>;
 };
@@ -27,6 +29,18 @@ const WITH_CHILDREN = [
   "substitute",
   "townOffice",
 ] as const;
+
+const SCHOOL_TEACHERS = ["coordinator", "office", "principal"] as const;
+
+const TAKES_ATTENDANCE = [...SCHOOL_TEACHERS, "homeroom", "mathTeacher", "substitute"] as const;
+
+const SEES_ATTENDANCE = [...TAKES_ATTENDANCE, "counselor"] as const;
+
+const TEACHES = ["homeroom", "mathTeacher", "substitute"] as const;
+
+const LEADS_TEACHING = ["coordinator", "principal"] as const;
+
+const WRITES_NOTES = [...LEADS_TEACHING, ...TEACHES, "counselor", "helper"] as const;
 
 const HEALTH_WRITERS = ["office", "principal"] as const;
 
@@ -70,6 +84,17 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: WITH_CHILDREN,
     input: ({ schoolId }) => ({ schoolId }),
   },
+  listToday: {
+    can: TEACHES,
+    canElsewhere: TEACHES,
+    input: () => ({}),
+    shows: ({ schoolId }) => schoolId,
+  },
+  removeNote: {
+    can: WRITES_NOTES,
+    canElsewhere: [...LEADS_TEACHING, "counselor"],
+    input: ({ personId }) => ({ noteId: personId, personId }),
+  },
   removeSchoolFromNetwork: {
     can: ["principal"],
     canElsewhere: ["principal"],
@@ -85,9 +110,92 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
       words: "Peanuts. The pen is in the office",
     }),
   },
+  saveNote: {
+    can: WRITES_NOTES,
+    canElsewhere: [...LEADS_TEACHING, "counselor"],
+    input: ({ personId }) => ({
+      familySees: true,
+      kind: "helped",
+      personId,
+      words: "Carried the books",
+    }),
+  },
+  sayHowItWent: {
+    can: [...LEADS_TEACHING, ...TEACHES],
+    canElsewhere: LEADS_TEACHING,
+    input: ({ classSubjectId }) => ({
+      classSubjectId,
+      day: "2026-09-08",
+      note: "Start with the last exercise",
+      slot: 1,
+      state: "taught",
+    }),
+  },
+  seatNewcomer: {
+    can: [...LEADS_TEACHING, ...TEACHES],
+    canElsewhere: LEADS_TEACHING,
+    input: ({ enrollmentId }) => ({ besideId: null, enrollmentId }),
+  },
+  seeClass: {
+    can: [...LEADS_TEACHING, ...TEACHES, "counselor", "office", "townOffice"],
+    canElsewhere: [...LEADS_TEACHING, "counselor", "office", "townOffice"],
+    input: ({ classId }) => ({ classId }),
+  },
+  seeClassLearning: {
+    can: [...LEADS_TEACHING, ...TEACHES, "counselor"],
+    canElsewhere: [...LEADS_TEACHING, "counselor"],
+    input: ({ classSubjectId }) => ({ classSubjectId }),
+  },
+  seeNewcomer: {
+    can: [...LEADS_TEACHING, ...TEACHES],
+    canElsewhere: LEADS_TEACHING,
+    input: ({ enrollmentId }) => ({ enrollmentId }),
+  },
+  seeNotes: {
+    can: [...WRITES_NOTES, "mother", "motherByPhone"],
+    canElsewhere: [...LEADS_TEACHING, "counselor"],
+    input: ({ personId }) => ({ personId }),
+  },
+  seeRoll: {
+    can: SEES_ATTENDANCE,
+    canElsewhere: [...SCHOOL_TEACHERS, "counselor"],
+    input: ({ classId }) => ({ classId, day: "2026-09-08" }),
+  },
   seeSchoolLook: {
     can: SETTINGS_READERS,
     canElsewhere: SETTINGS_READERS,
     input: ({ schoolId }) => ({ schoolId }),
+  },
+  seeStudent: {
+    can: [...WRITES_NOTES, "office", "townOffice"],
+    canElsewhere: [...LEADS_TEACHING, "counselor", "office", "townOffice"],
+    input: ({ personId }) => ({ personId }),
+  },
+  seeStudentDays: {
+    can: [...SEES_ATTENDANCE, "helper", "mother", "motherByPhone"],
+    canElsewhere: [...SCHOOL_TEACHERS, "counselor"],
+    input: ({ personId }) => ({ personId }),
+  },
+  seeStudentFamily: {
+    can: [...LEADS_TEACHING, "counselor", "helper", "homeroom", "mathTeacher", "office"],
+    canElsewhere: [...LEADS_TEACHING, "counselor", "office"],
+    input: ({ personId }) => ({ personId }),
+  },
+  seeStudentLearning: {
+    can: WRITES_NOTES,
+    canElsewhere: [...LEADS_TEACHING, "counselor"],
+    input: ({ personId }) => ({ personId }),
+  },
+  takeAttendance: {
+    can: TAKES_ATTENDANCE,
+    canElsewhere: SCHOOL_TEACHERS,
+    input: ({ classId, enrollmentId }) => ({
+      classId,
+      classSubjectId: null,
+      day: "2026-09-08",
+      marks: [{ code: "excused", enrollmentId }],
+      seen: { marks: [], revision: 0 },
+      slot: 1,
+    }),
   },
 };

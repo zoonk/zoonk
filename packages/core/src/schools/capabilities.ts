@@ -1,4 +1,14 @@
 import { type SchoolCapability } from "./access/define-school-capability";
+import { seeRoll } from "./attendance/see-roll";
+import { seeStudentDays } from "./attendance/see-student-days";
+import { takeAttendance } from "./attendance/take-attendance";
+import { listToday } from "./day/list-today";
+import { seatNewcomer, seeNewcomer } from "./day/newcomer";
+import { sayHowItWent } from "./day/say-how-it-went";
+import { seeClass } from "./day/see-class";
+import { seeClassLearning } from "./day/see-class-learning";
+import { seeStudent, seeStudentFamily, seeStudentLearning } from "./day/see-student";
+import { removeNote, saveNote, seeNotes } from "./notes/person-notes";
 import { askToCorrectAlert, listAlerts, saveHealthNote } from "./people/health-notes";
 import {
   addSchoolToNetwork,
@@ -22,4 +32,20 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   removeSchoolFromNetwork,
   saveHealthNote,
   seeSchoolLook,
+  // The teacher's day.
+  listToday,
+  removeNote,
+  saveNote,
+  sayHowItWent,
+  seatNewcomer,
+  seeClass,
+  seeClassLearning,
+  seeNewcomer,
+  seeNotes,
+  seeRoll,
+  seeStudent,
+  seeStudentDays,
+  seeStudentFamily,
+  seeStudentLearning,
+  takeAttendance,
 ];

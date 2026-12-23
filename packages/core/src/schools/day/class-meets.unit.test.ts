@@ -42,10 +42,12 @@ function meetingsOn(
 describe("when a class meets", () => {
   it("keeps A and B days taking turns over a storm and a weekend", () => {
     const cycle = { by: "classDay", days: 2 } as const;
+
     const meets = [
       { day: 1, ...NINE },
       { day: 2, ...TEN },
     ];
+
     const on = (date: string) => meetingsOn(date, { cycle, meets });
 
     expect(on("2026-09-02")).toStrictEqual([NINE]);
@@ -56,6 +58,7 @@ describe("when a class meets", () => {
 
   it("tells the first week of two from the second, from the week the year starts in", () => {
     const cycle = { by: "week", weeks: 2 } as const;
+
     const meets = [
       { day: 3, ...NINE },
       { day: 10, ...TEN },

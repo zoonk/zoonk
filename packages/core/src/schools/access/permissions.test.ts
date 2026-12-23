@@ -35,9 +35,13 @@ async function whoGetsIn({
 }): Promise<Persona[]> {
   const ask = (persona: Persona) =>
     world.as(persona, async () => {
-      const { status } = await runSchoolCapability({ capability, sent: test.input(place, world) });
+      const answer = await runSchoolCapability({ capability, sent: test.input(place, world) });
+      const shown = test.shows?.(place);
 
-      return { persona, status };
+      const isInside =
+        !shown || answer.status !== "ready" || JSON.stringify(answer.data).includes(shown);
+
+      return { persona, status: isInside ? answer.status : "notFound" };
     });
 
   // A change that's put back has one person try it at a time.

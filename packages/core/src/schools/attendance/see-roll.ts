@@ -1,0 +1,191 @@
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { defineSchoolRead } from "../access/define-school-capability";
+import { type SchoolsDb } from "../access/in-schools";
+import { getSchoolDay } from "../access/school-day";
+import { unseal } from "../access/seal";
+import { toDate, toDay } from "../day/day-date";
+import { readAlerts } from "../day/read-alerts";
+import { readClassDays } from "../day/read-class";
+import { getFullName } from "../day/shown-name";
+import { readTheirSubjects } from "../day/their-subjects";
+import { localizedSchema } from "../places/place-schema";
+import { findCode, toMeaning } from "./attendance-codes";
+import { listExpectedStudents } from "./expected-students";
+import { type RollSlot, getTaken, listRollSlots } from "./roll-slots";
+
+const meaningSchema = z.enum(["excused", "late", "notExpected", "present", "unexcused"]);
+
+const codeSchema = z.object({
+  key: z.string(),
+  label: localizedSchema,
+  meaning: meaningSchema,
+  short: z.string(),
+});
+
+const studentSchema = z.object({
+  /** What everyone with them must know, such as an allergy. */
+  alerts: z.array(z.string()),
+  /** The code of what they are when it isn't "here". */
+  code: z.string().nullable(),
+  enrollmentId: z.string(),
+  name: z.object({ full: z.string(), initials: z.string(), short: z.string() }),
+  number: z.int().nullable(),
+  personId: z.string(),
+  /** What the family told the school about this day. */
+  told: z.object({ words: z.string().nullable() }).nullable(),
+});
+
+const slotSchema = z.object({
+  classSubjectId: z.string().nullable(),
+  isTaken: z.boolean(),
+  slot: z.int(),
+  starts: z.string().nullable(),
+  subjectName: localizedSchema.nullable(),
+});
+
+export const rollSchema = z.object({
+  canChange: z.boolean(),
+  classId: z.string(),
+  className: z.string(),
+  codes: z.array(codeSchema),
+  day: z.iso.date(),
+  every: z.enum(["day", "lesson", "session"]),
+  /** False on a day without classes, and on one that hasn't come. */
+  isOpen: z.boolean(),
+  languages: z.array(z.string()),
+  /** Goes up with each change. 0 before anybody took it. */
+  revision: z.int(),
+  schoolId: z.string(),
+  slot: slotSchema.nullable(),
+  slots: z.array(slotSchema),
+  students: z.array(studentSchema),
+  takenBy: z.string().nullable(),
+  today: z.iso.date(),
+  yearStarts: z.iso.date(),
+});
+export type Roll = z.output<typeof rollSchema>;
+
+function pickSlot({
+  asked,
+  slots,
+  takenSlots,
+}: {
+  asked: number | undefined;
+  slots: readonly RollSlot[];
+  takenSlots: ReadonlySet<number>;
+}): RollSlot | null {
+  return (
+    slots.find(({ slot }) => slot === asked) ??
+    slots.find(({ slot }) => !takenSlots.has(slot)) ??
+    slots.at(-1) ??
+    null
+  );
+}
+
+/** Families' words about this day, before or after the class took attendance. */
+async function readTold({ day, db, personIds }: { day: Date; db: SchoolsDb; personIds: string[] }) {
+  const absences = await db.absence.findMany({
+    where: {
+      endsOn: { gte: day },
+      personId: { in: personIds },
+      startsOn: { lte: day },
+      state: { in: ["announced", "explained"] },
+    },
+  });
+
+  return new Map(absences.map((absence) => [absence.personId, absence]));
+}
+
+/** One class's attendance for one day, as it stands or ready to be taken. */
+export const seeRoll = defineSchoolRead({
+  area: "attendance",
+  input: z.strictObject({
+    classId: uuidSchema(),
+    day: z.iso.date().optional(),
+    slot: z.int().min(1).optional(),
+  }),
+  name: "seeRoll",
+  output: rollSchema,
+  run: async ({ actor, db, may, now, school }, { classId, day: asked, slot: askedSlot }) => {
+    const today = toDay(getSchoolDay({ now, timeZone: school.timeZone }));
+    const day = asked ?? today;
+    const date = toDate(day);
+    const schoolClass = await readClassDays({ classId, db });
+    const { calendar, grade, rules, subjects } = schoolClass;
+    const isTheirs = await readTheirSubjects({ classId, db, now, personId: actor.personId });
+
+    const slots = listRollSlots({ calendar, date: day, grade, rules, subjects }).filter(
+      ({ classSubjectId }) => classSubjectId === null || isTheirs(classSubjectId),
+    );
+
+    const taken = await db.attendanceRoll.findMany({
+      select: { slot: true },
+      where: { classId, day: date },
+    });
+
+    const takenSlots = new Set(taken.map(({ slot }) => slot));
+    const slot = pickSlot({ asked: askedSlot, slots, takenSlots });
+
+    const roll =
+      slot &&
+      (await db.attendanceRoll.findUnique({
+        include: { marks: true },
+        where: { classDaySlot: { classId, day: date, slot: slot.slot } },
+      }));
+
+    const students = await listExpectedStudents({
+      classId,
+      day: date,
+      db,
+      expected: roll?.expected ?? null,
+      school,
+    });
+
+    const personIds = students.map(({ personId }) => personId);
+    const alerts = await readAlerts({ db, personIds });
+    const told = await readTold({ day: date, db, personIds });
+
+    const takenBy =
+      roll?.takenById && (await db.schoolPerson.findUnique({ where: { id: roll.takenById } }));
+
+    const marks = new Map(roll?.marks.map(({ code, enrollmentId }) => [enrollmentId, code]));
+    const expectedAway = findCode(rules, "excused")?.key ?? null;
+    const nameOf = new Map(rules.subjects.map(({ key, name }) => [key, name]));
+
+    const toSlot = (one: RollSlot) => ({
+      ...one,
+      isTaken: takenSlots.has(one.slot),
+      subjectName: one.subjectKey ? (nameOf.get(one.subjectKey) ?? null) : null,
+    });
+
+    return {
+      canChange: schoolClass.isOpen && may("change", "attendance"),
+      classId,
+      className: schoolClass.name,
+      codes: rules.attendance.codes.map((code) => ({ ...code, meaning: toMeaning(code) })),
+      day,
+      every: getTaken({ grade, rules }).every,
+      isOpen: slots.length > 0 && day <= today,
+      languages: rules.languages,
+      revision: roll?.revision ?? 0,
+      schoolId: school.id,
+      slot: slot && toSlot(slot),
+      slots: slots.map((one) => toSlot(one)),
+      students: students.map((student) => {
+        const absence = told.get(student.personId) ?? null;
+
+        return {
+          ...student,
+          alerts: alerts.get(student.personId) ?? [],
+          code: roll ? (marks.get(student.enrollmentId) ?? null) : absence && expectedAway,
+          told: absence && { words: absence.words && unseal(absence.words) },
+        };
+      }),
+      takenBy: takenBy ? getFullName(takenBy) : null,
+      today,
+      yearStarts: rules.starts,
+    };
+  },
+  target: ({ classId }) => ({ class: classId }),
+});

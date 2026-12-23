@@ -490,6 +490,8 @@ model PersonNote {
   /// Everyone with this child must know it: an allergy, a medicine to give in an emergency. It's read with
   /// their name, by any of the staff who have them that day.
   isAlert     Boolean        @default(false) @map("is_alert")
+  /// Their family may read it too. Whoever writes it says so.
+  familySees  Boolean        @default(false) @map("family_sees")
   happenedOn  DateTime       @map("happened_on") @db.Date
   writtenById String?        @map("written_by_id") @db.Uuid
   createdAt   DateTime       @default(now()) @map("created_at")
@@ -624,6 +626,10 @@ model Enrollment {
   whyEnded    String?          @map("why_ended")
   /// Results and attendance from their last school, with who said so.
   brought     Json?
+  /// Who sits next to them and shows them around, when they join a class that already began.
+  besideId    String?          @map("beside_id") @db.Uuid
+  beside      Enrollment?      @relation("beside", fields: [schoolId, classId, besideId], references: [schoolId, classId, id], onDelete: NoAction)
+  besides     Enrollment[]     @relation("beside")
   createdAt   DateTime         @default(now()) @map("created_at")
   updatedAt   DateTime         @default(now()) @updatedAt @map("updated_at")
   keys        SchoolKey[]
@@ -639,6 +645,7 @@ model Enrollment {
   @@unique([classId, number], map: "enrollments_open_number_key", where: raw("number IS NOT NULL AND ends_on IS NULL"))
   @@index([personId])
   @@index([classId, number])
+  @@index([besideId])
   @@map("enrollments")
 }
 
@@ -865,7 +872,8 @@ model AttendanceRoll {
   classId        String           @map("class_id") @db.Uuid
   schoolClass    SchoolClass      @relation(fields: [schoolId, classId], references: [schoolId, id], onDelete: Restrict)
   day            DateTime         @db.Date
-  /// From 1: the day, the session or the lesson, whichever this grade takes it by.
+  /// The day is 1 and a session its number, from 1. A lesson is its start in minutes after midnight, so a
+  /// timetable changed later never moves a roll.
   slot           Int              @default(1) @db.SmallInt
   /// Set when it's taken by lesson.
   classSubjectId String?          @map("class_subject_id") @db.Uuid

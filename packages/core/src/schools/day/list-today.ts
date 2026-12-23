@@ -1,0 +1,149 @@
+import { z } from "zod";
+import { defineSchoolList } from "../access/define-school-capability";
+import { getSchoolDay } from "../access/school-day";
+import { localizedSchema } from "../places/place-schema";
+import { toDate, toDay } from "./day-date";
+import { makeDayMeetings } from "./day-meetings";
+import { listNewcomers } from "./list-newcomers";
+import { listTaughtSubjects } from "./taught-subjects";
+
+const meetingSchema = z.object({
+  classId: z.string(),
+  className: z.string(),
+  classSubjectId: z.string().nullable(),
+  day: z.iso.date(),
+  ends: z.string().nullable(),
+  endsAt: z.date().nullable(),
+  languages: z.array(z.string()),
+  schoolId: z.string(),
+  sessionSlot: z.int(),
+  starts: z.string().nullable(),
+  startsAt: z.date().nullable(),
+  subjectKey: z.string().nullable(),
+  subjectName: localizedSchema.nullable(),
+});
+
+const todayMeetingSchema = meetingSchema.extend({
+  /** The attendance this class takes now. Null for someone who doesn't take it. */
+  roll: z
+    .object({
+      slot: z.int(),
+      /** Null until someone says "Done". */
+      taken: z.object({ here: z.int(), of: z.int() }).nullable(),
+    })
+    .nullable(),
+  /** What the class diary says so far. */
+  state: z.enum(["planned", "skipped", "taught"]),
+});
+export type TodayMeeting = z.output<typeof todayMeetingSchema>;
+
+export const todaySchema = z.object({
+  asOf: z.date(),
+  /** False for someone who teaches no class. */
+  hasClasses: z.boolean(),
+  meetings: z.array(todayMeetingSchema),
+  newcomers: z.array(
+    z.object({
+      classId: z.string(),
+      className: z.string(),
+      enrollmentId: z.string(),
+      name: z.string(),
+      startsOn: z.iso.date(),
+    }),
+  ),
+  /** The first class of the next day with any. */
+  next: meetingSchema.nullable(),
+  schools: z.array(
+    z.object({
+      color: z.string().nullable(),
+      crestUrl: z.string().nullable(),
+      id: z.string(),
+      name: z.string(),
+      timeZone: z.string(),
+    }),
+  ),
+});
+export type Today = z.output<typeof todaySchema>;
+
+const PRESENT = new Set(["late", "present"]);
+
+/** One teacher's day in every school they work at, each class by its own school's clock. */
+export const listToday = defineSchoolList({
+  area: "teaching",
+  from: () => "everySchool",
+  input: z.strictObject({}),
+  name: "listToday",
+  output: todaySchema,
+  run: async ({ now, personIds, reach, schools }) => {
+    const taught = await listTaughtSubjects({ now, personIds, reach, schools });
+
+    const days = new Map(
+      schools.map(({ id, timeZone }) => [id, toDay(getSchoolDay({ now, timeZone }))]),
+    );
+
+    const dayOf = (schoolId: string) => days.get(schoolId) ?? toDay(now);
+    const { listNext, listOn } = makeDayMeetings(taught);
+    const meetings = listOn(dayOf);
+    const classIds = [...new Set(taught.map(({ subject }) => subject.classId))];
+    const onDays = { in: [...new Set(days.values())].map((day) => toDate(day)) };
+
+    const rolls =
+      meetings.length === 0
+        ? []
+        : await reach.attendanceRoll.findMany({
+            include: { marks: { select: { meaning: true } } },
+            where: { classId: { in: classIds }, day: onDays },
+          });
+
+    const sessions =
+      meetings.length === 0
+        ? []
+        : await reach.classSession.findMany({
+            omit: { board: true, ownPlan: true },
+            where: {
+              classSubjectId: { in: taught.map(({ subject }) => subject.id) },
+              day: onDays,
+              gradeKey: null,
+            },
+          });
+
+    const taughtSchools = new Set(taught.map(({ school }) => school.id));
+
+    return {
+      asOf: now,
+      hasClasses: taught.length > 0,
+      meetings: meetings.map(({ rollSlot, ...meeting }) => {
+        const roll = rolls.find(
+          ({ classId, day, slot }) =>
+            classId === meeting.classId && slot === rollSlot && toDay(day) === meeting.day,
+        );
+
+        const session = sessions.find(
+          ({ classSubjectId, day, slot }) =>
+            classSubjectId === meeting.classSubjectId &&
+            slot === meeting.sessionSlot &&
+            toDay(day) === meeting.day,
+        );
+
+        const away = roll?.marks.filter(({ meaning }) => !PRESENT.has(meaning)).length ?? 0;
+
+        return {
+          ...meeting,
+          roll:
+            rollSlot === null
+              ? null
+              : {
+                  slot: rollSlot,
+                  taken: roll
+                    ? { here: roll.expected.length - away, of: roll.expected.length }
+                    : null,
+                },
+          state: session?.state ?? "planned",
+        };
+      }),
+      newcomers: await listNewcomers({ classIds, now, reach }),
+      next: listNext(dayOf),
+      schools: schools.filter(({ id }) => taughtSchools.has(id)),
+    };
+  },
+});
