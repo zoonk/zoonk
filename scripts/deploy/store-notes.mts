@@ -13,8 +13,13 @@ const STORE = {
 
 const languages = z.record(z.string(), z.string());
 
-/** What's new, per store and then per store language: `{ "ios": { "en-US": "…" }, "android": { "en-US": "…" } }`. */
-const notesSchema = z.strictObject({ android: languages, ios: languages });
+/**
+ * What's new, per store and then per store language: `{ "ios": { "en-US": "…" }, "android": { "en-US": "…" } }`. The
+ * release goes only to the stores named here.
+ */
+const notesSchema = z
+  .strictObject({ android: languages.optional(), ios: languages.optional() })
+  .refine((notes) => notes.android ?? notes.ios, "Write the notes of at least one store.");
 
 export type Notes = z.infer<typeof notesSchema>;
 
@@ -40,7 +45,10 @@ function storeProblems(store: Store, notes: Record<string, string>): string[] {
 }
 
 export function notesProblems(notes: Notes): string[] {
-  return STORES.flatMap((store) => storeProblems(store, notes[store]));
+  return STORES.flatMap((store) => {
+    const texts = notes[store];
+    return texts ? storeProblems(store, texts) : [];
+  });
 }
 
 function quoted(text: string): string {
@@ -56,9 +64,13 @@ export function summary(tag: string, notes: Notes): string {
   const { build, version } = appRelease(tag);
 
   const stores = STORES.map((store) => {
-    const texts = Object.entries(notes[store]).map(
+    const texts = Object.entries(notes[store] ?? {}).map(
       ([key, text]) => `**${key}**\n\n${quoted(text)}`,
     );
+
+    if (texts.length === 0) {
+      return `**${STORE[store].name}: nothing is sent.**`;
+    }
 
     return `<details><summary>${STORE[store].name}: ${version} (${build})</summary>\n\n${texts.join("\n\n")}\n\n</details>`;
   });
@@ -66,7 +78,7 @@ export function summary(tag: string, notes: Notes): string {
   return [
     `## Zoonk ${version}`,
     "Approving sends these tested builds to review. Each goes live for everyone as soon as its store approves it.",
-    quoted(notes.ios["en-US"] ?? ""),
+    quoted((notes.ios ?? notes.android)?.["en-US"] ?? ""),
     ...stores,
     "",
   ].join("\n\n");

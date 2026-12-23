@@ -15,7 +15,7 @@ A release's numbers come from its tag: `v2.14.0` is version 2.14.0, build 201400
 
 Take the newest stable release whose build passed for both apps (`gh run list --workflow apps-build.yml`). A failed job is investigated from its log; `gh workflow run apps-build.yml --ref <tag>` builds a release again, and passes at once for a store that already has the build.
 
-The last submitted release is the newest `ios-v*` or `android-v*` tag (`git ls-remote origin 'refs/tags/ios-v*' 'refs/tags/android-v*'`). When nothing under `apps/apple` or `apps/android` that learners get changed since, tell the owner and stop.
+The last release each store got is its newest `ios-v*` or `android-v*` tag (`git ls-remote origin 'refs/tags/ios-v*' 'refs/tags/android-v*'`). Submit only the apps with a change learners get since then, under `apps/apple` or `apps/android`. When neither has one, tell the owner and stop.
 
 ## 2. Test both builds
 
@@ -31,7 +31,7 @@ A build that fails isn't submitted: fix it on `main` and take the next release.
 
 Say what a learner gets in this app since the version its store has, from the releases' notes and the app changes behind them. Two or three plain sentences, the most useful first, by [the listing's words](../zoonk-store-listing/references/words.md). Leave out changes only the web has, and never name one store or its phones in the other's note.
 
-Write one file outside the repository, with every language each store lists (the folders of [Apple's](../../../apps/apple/store-listing/) and [Play's](../../../apps/android/store-listing/) listings). Play takes 500 characters, the App Store 4,000.
+Write one file outside the repository, with every language each store lists (the folders of [Apple's](../../../apps/apple/store-listing/) and [Play's](../../../apps/android/store-listing/) listings). Play takes 500 characters, the App Store 4,000. The release goes only to the stores in the file: leave one out while it's still reviewing the app's first version, since a newer build would take that review's place.
 
 ```json
 { "ios": { "en-US": "…", "pt-BR": "…" }, "android": { "en-US": "…", "pt-BR": "…" } }
@@ -47,7 +47,7 @@ Its `protect` job replaces a submission still waiting for approval, checks the n
 
 When the run waits, give the owner its link (`https://github.com/zoonk/zoonk/actions/runs/<run id>`), the version, what you tested on which devices, the English note, and the steps: open the link, **Review deployments**, tick `app-stores`, **Approve and deploy**. The run's summary has both builds and every note. After 30 days without an answer it expires.
 
-Once approved, confirm both jobs passed. The stores are independent: `gh run rerun <run id> --failed` retries only the one that failed, asks for approval again and never submits twice. If the owner refuses, check that both tags are gone.
+Once approved, confirm each store's job passed. The stores are independent: `gh run rerun <run id> --failed` retries only the one that failed, asks for approval again and never submits twice. If the owner refuses, check that both tags are gone.
 
 ## An urgent fix
 
