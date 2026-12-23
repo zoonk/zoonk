@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { TEAM_CURRENCIES } from "@zoonk/company-prices/team-amounts";
+import { BILL_CURRENCIES } from "@zoonk/company-prices/bill-currencies";
 import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import Stripe from "stripe";
 import { COMPANY_PLAN, SUBSCRIPTION_CENTS } from "../src/brands/billing/_utils/company-plan";
@@ -83,7 +83,7 @@ const lines = await Promise.all([
   // People and AI are lines we add each month from our own count, so the plan itself is free.
   findOrMakePrice({
     cents: 0,
-    currencies: TEAM_CURRENCIES,
+    currencies: BILL_CURRENCIES,
     lookupKey: TEAMS_PLAN.lookupKey,
     product: "Zoonk for Teams",
   }),

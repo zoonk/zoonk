@@ -1,15 +1,15 @@
-import { TEAM_CURRENCIES, type TeamCurrency } from "@zoonk/company-prices/team-amounts";
+import { BILL_CURRENCIES, type BillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { z } from "zod";
 
 export type ExchangeRates = {
   /** The bank's own day, such as 2026-12-23. On a weekend it's the last working day. */
   day: string;
-  rates: { currency: TeamCurrency; perDollar: number }[];
+  rates: { currency: BillCurrency; perDollar: number }[];
 };
 
 const rateSchema = z.coerce.number().positive();
 
-function readPerEuro(xml: string, currency: TeamCurrency): number {
+function readPerEuro(xml: string, currency: BillCurrency): number {
   if (currency === "eur") {
     return 1;
   }
@@ -38,7 +38,7 @@ export function parseExchangeRates(xml: string): ExchangeRates {
 
   return {
     day: day.data,
-    rates: TEAM_CURRENCIES.map((currency) => ({
+    rates: BILL_CURRENCIES.map((currency) => ({
       currency,
       perDollar: readPerEuro(xml, currency) / dollar,
     })),

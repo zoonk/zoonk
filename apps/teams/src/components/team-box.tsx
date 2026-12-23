@@ -1,6 +1,7 @@
 import { NEED_PARAM } from "@/lib/site-paths";
 import { getStartHref } from "@/lib/start-path";
-import { TEAM_PRICES, type TeamCurrency } from "@zoonk/company-prices/team-amounts";
+import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
+import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { SiteBar, SiteBarField, SiteBarSubmit } from "@zoonk/ui/components/site-bar";
 import { formatPrice } from "@zoonk/utils/currency";
@@ -16,7 +17,7 @@ export function TeamBox({
   id,
   placeholder,
 }: {
-  currency: TeamCurrency;
+  currency: BillCurrency;
   /** Pressing one writes it in the box. */
   examples?: readonly string[];
   id: string;

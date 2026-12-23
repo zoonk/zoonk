@@ -1,5 +1,5 @@
 import { type SitePath } from "@/lib/site-paths";
-import { type TeamCurrency } from "@zoonk/company-prices/team-amounts";
+import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { type Tone } from "@zoonk/ui/components/poster-field";
 import { type ReactNode } from "react";
 import { SiteClosing } from "./site-closing";
@@ -14,7 +14,7 @@ export function SitePage({
   tone,
 }: {
   children: ReactNode;
-  currency: TeamCurrency;
+  currency: BillCurrency;
   path: SitePath;
   tone: Tone;
 }) {
