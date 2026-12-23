@@ -18,7 +18,7 @@ import {
 } from "./_utils/lesson-screens";
 import { findOtherWays } from "./_utils/other-ways";
 import { practicedWith } from "./_utils/practice-questions";
-import { readEarlierIds } from "./_utils/screen-lineage";
+import { readEarlierIds, readRowChanges } from "./_utils/screen-lineage";
 import { type SavedAnswer } from "./saved-answer";
 
 export type { LessonChange } from "./_utils/lesson-history";
@@ -132,14 +132,17 @@ export async function getBrandLesson({
     ),
   ]);
 
-  const applied = await readApplied({
-    itemIds: [...items, ...retired].map((item) => item.id),
-    lessonId,
-    organizationId: ownerId,
-    skillIds,
-  });
+  const itemIds = [...items, ...retired].map((item) => item.id);
 
-  const earlier = readEarlierIds({ applied, ids: [...steps, ...items].map((row) => row.id) });
+  const [applied, rowChanges] = await Promise.all([
+    readApplied({ itemIds, lessonId, organizationId: ownerId, skillIds }),
+    readRowChanges({ itemIds, lessonId, organizationId: ownerId }),
+  ]);
+
+  const earlier = readEarlierIds({
+    applied: rowChanges,
+    ids: [...steps, ...items].map((row) => row.id),
+  });
 
   const [history, screens] = await Promise.all([
     readHistory({ applied, organizationId: ownerId }),
