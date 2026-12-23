@@ -1170,6 +1170,7 @@
     "fflate": "0.8.4",
     "free-email-domains": "1.16.43",
     "jose": "catalog:",
+    "libphonenumber-js": "1.13.19",
     "mediabunny": "1.66.8",
     "officeparser": "8.9.1",
     "opencc-js": "1.4.2",
