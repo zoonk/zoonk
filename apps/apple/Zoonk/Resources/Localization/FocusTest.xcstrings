@@ -207,6 +207,9 @@
     "Undone. Your plan is back as it was." : {
       "comment" : "After undoing the focus the Focus test proposed"
     },
+    "We used your earlier answers, so you don’t need to take this test." : {
+      "comment" : "Under the Focus test's result when the learner's answers for another exam left it nothing to ask"
+    },
     "Writing: not in this test" : {
       "comment" : "A written part of the exam, such as the essay, that the Focus test can't ask about"
     },

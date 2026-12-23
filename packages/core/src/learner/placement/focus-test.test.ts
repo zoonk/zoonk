@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
+import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { skillPrerequisiteFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it, vi } from "vitest";
 import { runDeferredWork } from "../../_test-utils/deferred-work";
@@ -598,7 +599,7 @@ describe("an exam goal's Focus test", () => {
     "reopens a skipped subject through %s after the other subjects settle",
     async (action) => {
       const { goal } = await shortPlanExamGoalFixture({
-        goal: { ...PLAN_SHOWN, createdAt: new Date(Date.now() - 8 * 24 * 60 * 60 * 1000) },
+        goal: { ...PLAN_SHOWN, createdAt: new Date("2026-11-03T12:00:00Z") },
       });
 
       await expect(
@@ -733,6 +734,41 @@ describe("an exam goal's Focus test", () => {
     await expect(
       prisma.learningEvent.count({ where: { lessonKind: "focusTest", userId: user.id } }),
     ).resolves.toBe(0);
+  });
+
+  it.each([
+    { answeredAt: new Date("2020-01-01T00:00:00Z"), from: "an earlier goal" },
+    { answeredAt: undefined, from: "another goal studied at the same time" },
+  ])("asks its questions when $from already answered some of its subjects", async (sample) => {
+    const { goal, items, user } = await examTestGoalFixture({ subjects: THREE_SUBJECTS });
+    const known = items[0]!;
+
+    await attemptFixture({
+      answeredAt: sample.answeredAt,
+      isPlacement: true,
+      itemId: known.id,
+      skillId: known.skillId,
+      userId: user.id,
+    });
+
+    await expect(read(goal.id)).resolves.toMatchObject({
+      focusTest: { checkpoint: null, offer: { questions: 6 } },
+    });
+
+    await expect(finish(goal.id)).resolves.toMatchObject({ focusTest: { checkpoint: null } });
+
+    await expect(readRecord(goal.id)).resolves.toMatchObject({ summary: { asked: 0 } });
+
+    const started = await startSitting(goal.id);
+
+    expect(started).toMatchObject({
+      focusTest: { checkpoint: null, sitting: { answered: 0, questions: 6 } },
+      status: "asking",
+    });
+
+    await expect(answer({ goalId: goal.id, placement: started })).resolves.toMatchObject({
+      focusTest: { checkpoint: { fromEarlierAnswers: false }, sitting: { answered: 1 } },
+    });
   });
 
   it("has the questions written for a learner who passed placement by, owed once", async () => {

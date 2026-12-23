@@ -180,7 +180,8 @@ fun focusOf(
 fun focusCheckpointOf(
     lessonsSkipped: Int = 14,
     focus: String? = focusOf(),
-) = """{"lessonsSkipped":$lessonsSkipped,"focus":${focus ?: "null"}}"""
+    fromEarlierAnswers: Boolean = false,
+) = """{"fromEarlierAnswers":$fromEarlierAnswers,"lessonsSkipped":$lessonsSkipped,"focus":${focus ?: "null"}}"""
 
 fun focusTestOf(
     asked: Int = 0,

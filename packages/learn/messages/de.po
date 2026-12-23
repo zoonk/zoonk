@@ -4296,6 +4296,11 @@ msgid "Picked from your answers and how much your exam asks about each."
 msgstr "Ausgewählt anhand deiner Antworten und danach, wie viele Fragen dazu in deiner Prüfung vorkommen."
 
 #: src/focus-test/focus-test-result.tsx
+msgctxt "HiQp9v"
+msgid "We used your earlier answers, so you don’t need to take this test."
+msgstr "Wir haben deine vorherigen Antworten verwendet, deshalb musst du diesen Test nicht machen."
+
+#: src/focus-test/focus-test-result.tsx
 msgctxt "qI81MQ"
 msgid "{count, plural, one {Your plan also skips # lesson you already know.} other {Your plan also skips # lessons you already know.}}"
 msgstr "{count, plural, one {Dein Plan überspringt außerdem # Lektion, die du schon kennst.} other {Dein Plan überspringt außerdem # Lektionen, die du schon kennst.}}"

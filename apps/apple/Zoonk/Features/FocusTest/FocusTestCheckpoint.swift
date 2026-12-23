@@ -96,15 +96,17 @@ struct FocusTestCheckpoint: View {
     let lessonsSkipped = focusTest.checkpoint?.lessonsSkipped ?? 0
     return ZoonkList {
       Section {
-        PageHeader(
-          title(rows: rows.count, lessonsSkipped: lessonsSkipped),
-          chip: Chip(Text(FocusTestCopy.name))
-        )
+        VStack(alignment: .leading, spacing: 4) {
+          PageHeader(
+            title(rows: rows.count, lessonsSkipped: lessonsSkipped),
+            chip: Chip(Text(FocusTestCopy.name)),
+            supporting: decision == nil ? earlierAnswersLine : nil
+          )
 
-        if let decision {
-          answerLead(decision)
+          if let decision {
+            answerLead(decision)
+          }
         }
-
       }
 
       if !rows.isEmpty {
@@ -144,6 +146,20 @@ struct FocusTestCheckpoint: View {
     .environment(\.isSavingAnswer, pressed != nil)
   }
 
+  /// Why a test the learner asked for asked nothing.
+  private var earlierAnswersLine: Text? {
+    guard focusTest.checkpoint?.fromEarlierAnswers == true else {
+      return nil
+    }
+
+    return Text(
+      "We used your earlier answers, so you don’t need to take this test.",
+      tableName: "FocusTest",
+      comment:
+        "Under the Focus test's result when the learner's answers for another exam left it nothing to ask"
+    )
+  }
+
   /// What the learner's answer to the proposal did, with a way to undo it while it can be.
   private func answerLead(_ decision: PlanChangeDecision) -> some View {
     FlowLayout(spacing: 12, rowSpacing: 8) {
@@ -164,7 +180,6 @@ struct FocusTestCheckpoint: View {
         .disabled(deciding != nil)
       }
     }
-    .listRowSeparator(.hidden)
   }
 
   @ViewBuilder

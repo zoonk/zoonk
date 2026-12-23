@@ -94,7 +94,17 @@ function FocusTestResult({
       }
       disabled={pressed === "other"}
       failed={failed}
-      lead={answer && <AnswerLead answer={answer} onUndo={onUndo} undoing={undoing} />}
+      lead={
+        answer ? (
+          <AnswerLead answer={answer} onUndo={onUndo} undoing={undoing} />
+        ) : (
+          focusTest.checkpoint?.fromEarlierAnswers && (
+            <OnboardingDescription>
+              {t("We used your earlier answers, so you don’t need to take this test.")}
+            </OnboardingDescription>
+          )
+        )
+      }
       onContinue={onDone}
       subject={t("Focus test")}
       title={words.title({ focus, lessonsSkipped })}

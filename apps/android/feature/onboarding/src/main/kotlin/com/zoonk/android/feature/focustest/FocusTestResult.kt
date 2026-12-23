@@ -73,7 +73,12 @@ internal fun ColumnScope.FocusTestCheckpoint(
     val lessons = checkpoint.lessonsSkipped.toInt()
     val answer = plan?.answer
     SetupContent {
-        TestHeader(title = resultTitle(focus, lessons), description = answer?.let { outcomeLine(it) }, announced = answer != null)
+        val earlier = if (checkpoint.fromEarlierAnswers) stringResource(R.string.focustest_from_earlier_answers) else null
+        TestHeader(
+            title = resultTitle(focus, lessons),
+            description = answer?.let { outcomeLine(it) } ?: earlier,
+            announced = answer != null,
+        )
         if (plan != null && answer != null) Undo(answer, plan)
         if (focus != null) {
             FocusComparison(focus, test.subjects, applied = answer?.status == PathPlanChangeDecisionInput.Status.APPLIED)

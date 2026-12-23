@@ -100,7 +100,7 @@ final class FocusTestPhaseTests: XCTestCase {
   }
 
   private let offer = #"{"minutes":6,"questions":6}"#
-  private let checkpoint = #"{"focus":null,"lessonsSkipped":4}"#
+  private let checkpoint = #"{"focus":null,"fromEarlierAnswers":false,"lessonsSkipped":4}"#
 
   private func sitting(answered: Int, id: String = "sitting-1") -> String {
     #"{"id":"\#(id)","questions":15,"answered":\#(answered),"minutes":15,"subject":null,"hint":null}"#
