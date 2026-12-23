@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { globSync } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { type Element } from "hast";
@@ -25,8 +25,12 @@ type ReadPage = PublicPage & {
   title: string;
 };
 
-function getHtmlFile({ app, dist }: Build, route: string): string {
-  return join(app, dist, "server/app", `${route === "/" ? "/index" : route}.html`);
+/** The HTML the build wrote for a page. For Vercel, Next.js keeps it in a folder of its route's own. */
+function findHtmlFile({ app, dist }: Build, route: string): string | null {
+  const server = join(app, dist, "server");
+  const name = `${route === "/" ? "/index" : route}.html`;
+  const [file] = globSync([`app${name}`, `route-cache/APP_PAGE/*/$${name}`], { cwd: server });
+  return file ? join(server, file) : null;
 }
 
 /** A page as the build wrote it, with everything its Markdown needs, or an error that says what's missing. */
@@ -41,9 +45,9 @@ async function readPage({
 }): Promise<ReadPage> {
   const { site } = build;
   const route = getPagePath({ locale, path: page.path });
-  const file = getHtmlFile(build, route);
+  const file = findHtmlFile(build, route);
 
-  if (!existsSync(file)) {
+  if (!file) {
     throw new Error(
       `${route} has no static HTML to turn into Markdown. Prerender it, or take it out of the app's markdown-site.ts.`,
     );
@@ -109,27 +113,30 @@ function isUnder(path: string, folder: string): boolean {
   return path === folder || path.startsWith(`${folder}/`);
 }
 
-/** The static pages of the default language, by their address in it. */
-async function listStaticPaths(build: Build): Promise<string[]> {
+/** The static pages of the default language, by their address in it, with the HTML of each. */
+async function listStaticPages(build: Build): Promise<{ file: string; path: string }[]> {
   const { app, dist, site } = build;
   const locale = site.locales?.[0];
   const manifest = await readFile(join(app, dist, "prerender-manifest.json"), "utf8");
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Next.js's own file; a new shape lists no home page and stops here.
   const { routes } = JSON.parse(manifest) as { routes: Record<string, { compute?: string }> };
 
-  const paths = Object.entries(routes)
+  const pages = Object.entries(routes)
     .filter(([route, { compute }]) => compute === "static" && !route.startsWith("/_"))
     .filter(([route]) => !locale || isUnder(route, `/${locale}`))
     .map(([route]) => (locale ? route.slice(locale.length + 1) || "/" : route))
-    .filter((path) => existsSync(getHtmlFile(build, getPagePath({ locale, path }))));
+    .flatMap((path) => {
+      const file = findHtmlFile(build, getPagePath({ locale, path }));
+      return file ? [{ file, path }] : [];
+    });
 
-  if (!paths.includes("/")) {
+  if (!pages.some(({ path }) => path === "/")) {
     throw new Error(
-      `${dist}/prerender-manifest.json doesn't list the home page as static, so Next.js writes it another way now. Update listStaticPaths.`,
+      `${dist}/prerender-manifest.json doesn't list the home page as static, so Next.js writes it another way now. Update listStaticPages.`,
     );
   }
 
-  return paths;
+  return pages;
 }
 
 /** A page people can find and an agent can't: someone added it and no list has it. */
@@ -140,13 +147,12 @@ async function checkEveryPageIsListed(build: Build): Promise<void> {
   const isKnown = (path: string) =>
     known.has(path) || site.without.some((folder) => isUnder(path, folder));
 
-  const paths = await listStaticPaths(build);
+  const pages = await listStaticPages(build);
 
   const unknown = await Promise.all(
-    paths
-      .filter((path) => !isKnown(path))
-      .map(async (path) => {
-        const file = getHtmlFile(build, getPagePath({ locale: site.locales?.[0], path }));
+    pages
+      .filter(({ path }) => !isKnown(path))
+      .map(async ({ file, path }) => {
         const { isIndexed } = readPublicPage(await readFile(file, "utf8"));
         return isIndexed ? [path] : [];
       }),
