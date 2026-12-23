@@ -52,12 +52,12 @@ function PriceCard() {
         </span>
         <span className="st-price-per">{month.per}</span>
       </p>
-      <dl className="brands-lines">
+      <dl className="st-plan-lines">
         {[lesson, ai].map((line) => (
           <div key={line.name}>
             <dt>{line.name}</dt>
             <dd>{line.price}</dd>
-            <dd className="brands-note">{line.note}</dd>
+            <dd className="st-plan-note">{line.note}</dd>
           </div>
         ))}
       </dl>
@@ -99,7 +99,7 @@ export function Prices({ first = false }: { first?: boolean }) {
             values: { em },
           })}
         </Headline>
-        <div className="brands-plans">
+        <div className="st-two-plans">
           <PriceCard />
           <BillCard />
         </div>

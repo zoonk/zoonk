@@ -1,4 +1,4 @@
-/* What only the companies' site has: a company's mark, the two price cards, the guide and the chat. */
+/* What only the companies' site has: a company's mark, the guide and the chat. */
 
 .brands-mark {
   display: grid;
@@ -22,90 +22,6 @@
 .brands-problem {
   color: var(--st-ink);
   font-weight: 600;
-}
-
-.brands-plans {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, calc(480 * var(--u))));
-  justify-content: center;
-  gap: calc(20 * var(--u));
-  margin-top: calc(56 * var(--u));
-
-  @media (width < 64rem) {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
-    margin-top: 40px;
-  }
-
-  & .st-button {
-    width: 100%;
-    height: 56px;
-    margin-top: 28px;
-    font-size: 17px;
-  }
-
-  & .st-price {
-    margin-top: 0;
-  }
-
-  & .st-plan-inc {
-    font-size: 17px;
-  }
-}
-
-.brands-lines {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  margin-top: 24px;
-  font-size: 17px;
-  line-height: 24px;
-  letter-spacing: -0.015em;
-
-  & > div {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: 16px;
-    align-items: baseline;
-  }
-
-  & dd {
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    text-align: end;
-  }
-
-  & .brands-note {
-    grid-column: 1 / -1;
-    font-size: 15px;
-    line-height: 20px;
-    font-weight: 450;
-    text-align: start;
-    color: var(--st-muted);
-  }
-}
-
-.brands-bill {
-  & dt {
-    color: var(--st-muted);
-  }
-
-  & > :last-child {
-    padding-top: 20px;
-    border-top: 1px solid var(--st-line);
-
-    & dt {
-      font-weight: 600;
-      color: var(--st-ink);
-    }
-
-    & dd {
-      font-size: 34px;
-      line-height: 1;
-      font-weight: 730;
-      letter-spacing: -0.05em;
-    }
-  }
 }
 
 /* Words after a scene start past its edge, and take that room back from the page's empty margin. */

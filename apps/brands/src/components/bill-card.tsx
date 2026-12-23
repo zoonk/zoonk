@@ -49,7 +49,7 @@ export function BillCard() {
         type="range"
         value={lessons}
       />
-      <dl className="brands-lines brands-bill">
+      <dl className="st-plan-lines st-plan-bill">
         <div>
           <dt>
             {t({
