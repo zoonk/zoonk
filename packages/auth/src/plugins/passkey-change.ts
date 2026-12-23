@@ -4,7 +4,6 @@ import {
   APIError,
   createAuthEndpoint,
   createAuthMiddleware,
-  getSessionFromCtx,
   sessionMiddleware,
 } from "better-auth/api";
 import {
@@ -17,6 +16,7 @@ import {
   passkeyChangeApprovalSchema,
   passkeyChangeSchema,
 } from "../passkeys/passkey-change-contract";
+import { requireWebSession } from "../request-guards/web-session";
 
 const REGISTRATION_STEPS = {
   "/passkey/generate-register-options": "add",
@@ -36,12 +36,12 @@ function readStep(context: { body?: unknown; path?: string }) {
   return typeof id === "string" ? (`delete:${id}` as const) : null;
 }
 
-/** The passkey plugin's own endpoints answer a missing session or a malformed body. */
 const requireConfirmation = createAuthMiddleware(async (context) => {
-  const session = await getSessionFromCtx(context);
+  const session = await requireWebSession(context);
   const step = readStep(context);
 
-  if (!session || !step) {
+  // The passkey plugin's own endpoint answers a malformed body.
+  if (!step) {
     return;
   }
 
