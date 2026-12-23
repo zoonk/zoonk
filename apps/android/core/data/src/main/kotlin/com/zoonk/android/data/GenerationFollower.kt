@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.cancellation.CancellationException
@@ -153,7 +154,7 @@ class GenerationFollower(
         var id = followed ?: awaitId() ?: return
         while (true) {
             followed = id
-            state.update { it.copy(id = id, ended = false, status = GenerationRun.Status.Following) }
+            val before = state.updateAndGet { it.copy(id = id, ended = false, status = GenerationRun.Status.Following) }
             when (val ending = stream(id)) {
                 Ending.Ready -> {
                     return state.update { it.copy(ended = true, status = GenerationRun.Status.Ready) }
@@ -196,11 +197,15 @@ class GenerationFollower(
                             return fail(GenerationFailure.Connection)
                         }
 
-                        // A status this build doesn't know isn't a failure: the run's own events end the wait.
-                        Generation.Status.PENDING, Generation.Status.RUNNING, Generation.Status.UNKNOWN_DEFAULT_OPEN_API -> {
-                            delay(
-                                REOPEN_DELAY,
-                            )
+                        Generation.Status.PENDING, Generation.Status.RUNNING -> {
+                            delay(REOPEN_DELAY)
+                        }
+
+                        // The API closes the stream of a run it no longer counts as working at once, so one that brings
+                        // nothing more has ended.
+                        Generation.Status.UNKNOWN_DEFAULT_OPEN_API -> {
+                            if (state.value == before) return fail(GenerationFailure.Generation)
+                            delay(REOPEN_DELAY)
                         }
                     }
                 }

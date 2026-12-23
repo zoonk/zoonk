@@ -375,7 +375,7 @@ private fun answerLine(answer: OfferAnswer): String? =
         is OfferAnswer.Outcome -> {
             val result = answer.result
             when {
-                result.status != MockPlanOfferResult.Status.APPLIED -> {
+                result.status == MockPlanOfferResult.Status.UNCHANGED -> {
                     stringResource(R.string.mock_result_plan_unchanged)
                 }
 

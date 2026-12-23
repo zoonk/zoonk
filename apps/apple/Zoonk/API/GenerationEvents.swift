@@ -60,11 +60,13 @@ struct GenerationEvent: Decodable, Hashable, Sendable {
   }
 }
 
-private enum GenerationStatus: Sendable {
+enum GenerationStatus: Sendable {
   case working
   case completed
   /// Failed or cancelled: its content won't come without starting it again.
   case stopped
+  /// A status this version doesn't know.
+  case unrecognized
 }
 
 /// The run reported an error, or reads failed or cancelled.
@@ -238,7 +240,11 @@ extension APIClientFactory {
         runEnded = false
         watch.cancel()
         watch = watchForStop(of: run, token: token, every: stopCheck, continuation)
-      case .closed(.working):
+      // The API closes the stream of a run it no longer counts as working at once, so one that
+      // brings nothing more has ended.
+      case .closed(.unrecognized) where received == before:
+        throw GenerationStopped()
+      case .closed(.working), .closed(.unrecognized):
         try await Task.sleep(for: backoff * 1.5)
       case .closed:
         runEnded = true
@@ -305,7 +311,7 @@ extension APIClientFactory {
     }
   }
 
-  private func generationStatus(id: String, token: String?) async throws -> GenerationStatus {
+  func generationStatus(id: String, token: String?) async throws -> GenerationStatus {
     let output = try await perform(token: token) { client in
       try await client.getGeneration(path: .init(generationId: id))
     }
@@ -313,10 +319,10 @@ extension APIClientFactory {
     switch output {
     case .ok(let response):
       switch try response.body.json.status {
-      // A status this version doesn't know isn't a failure: the run's own events end the wait.
-      case .pending, .running, .unrecognized: return .working
+      case .pending, .running: return .working
       case .completed: return .completed
       case .failed, .cancelled: return .stopped
+      case .unrecognized: return .unrecognized
       }
     case .notFound:
       throw APIError.notFound

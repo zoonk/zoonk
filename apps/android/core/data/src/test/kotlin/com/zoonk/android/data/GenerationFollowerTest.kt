@@ -251,6 +251,26 @@ class GenerationFollowerTest {
         }
 
     @Test
+    fun aRunWhoseStatusThisBuildDoesntKnowStopsOnceItsStreamBringsNothingNew() =
+        runTest {
+            val source = FakeSource()
+            val started = flow { emit(event("readGoal", "started")) }
+            source.streams["a"] = mutableListOf(started, started, started, started)
+            source.statuses["a"] = Generation.Status.UNKNOWN_DEFAULT_OPEN_API
+            val follower = follower(source)
+
+            follower.follow("a")
+            runCurrent()
+            assertEquals(GenerationRun.Status.Following, follower.run.value.status)
+
+            advanceTimeBy(60.seconds)
+            runCurrent()
+
+            assertEquals(listOf("a", "a"), source.opened)
+            assertEquals(GenerationFailure.Generation, follower.run.value.failure)
+        }
+
+    @Test
     fun aRunThatFailedSaysSoAndStartsAgainOnlyOnRetry() =
         runTest {
             val source = FakeSource()
