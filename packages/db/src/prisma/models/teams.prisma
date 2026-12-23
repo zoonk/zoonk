@@ -259,7 +259,10 @@ model TeamsPerson {
   buddyId        String?                 @map("buddy_id") @db.Uuid
   buddy          TeamsPerson?            @relation("Buddy", fields: [organizationId, buddyId], references: [organizationId, id], onDelete: NoAction)
   buddyUntil     DateTime?               @map("buddy_until") @db.Date
-  /// Their last day. Only the function that ends a stay writes it, and coming back clears it.
+  /// The last day somebody said they'll have. Until then they're asked for an email of their own, and after it a
+  /// sweep ends their stay.
+  leavesOn       DateTime?               @map("leaves_on") @db.Date
+  /// Their last day, once it passed. Only the function that ends a stay writes it, and coming back clears it.
   leftOn         DateTime?               @map("left_on") @db.Date
   createdAt      DateTime                @default(now()) @map("created_at")
   updatedAt      DateTime                @default(now()) @updatedAt @map("updated_at")
@@ -267,6 +270,7 @@ model TeamsPerson {
   stays          TeamsStay[]
   groups         TeamsGroupPerson[]
   links          TeamsLink[]             @relation("LinkFor")
+  linksMade      TeamsLink[]             @relation("LinkMaker")
   keeps          TeamsTraining[]         @relation("Keeper")
   answersFor     TeamsTraining[]         @relation("Answerer")
   alsoAnswersFor TeamsTraining[]         @relation("OtherAnswerer")
@@ -378,6 +382,9 @@ model TeamsLink {
   /// What whoever joins with it gets, before there's a list of people.
   assignmentId   String?          @map("assignment_id") @db.Uuid
   assignment     TeamsAssignment? @relation(fields: [organizationId, assignmentId], references: [organizationId, id], onDelete: NoAction)
+  /// Who made it: it stops when they leave.
+  madeById       String?          @map("made_by_id") @db.Uuid
+  madeBy         TeamsPerson?     @relation("LinkMaker", fields: [organizationId, madeById], references: [organizationId, id], onDelete: NoAction)
   /// Which proofs an inspector sees: trainings, people and days, as core's required part types it.
   shows          Json?
   createdAt      DateTime         @default(now()) @map("created_at")
@@ -389,6 +396,7 @@ model TeamsLink {
   @@index([organizationId, personId])
   @@index([organizationId, groupId])
   @@index([organizationId, assignmentId])
+  @@index([organizationId, madeById])
   @@map("teams_links")
 }
 
@@ -489,6 +497,8 @@ model TeamsEdition {
   chapterIds     String[]      @default([]) @map("chapter_ids") @db.Uuid
   /// When every lesson was written. Until then people get the main language.
   readyAt        DateTime?     @map("ready_at")
+  /// Its lessons somebody opened since they last changed. Nobody says yes to a course before all of them.
+  readLessonIds  String[]      @default([]) @map("read_lesson_ids") @db.Uuid
   /// When another language changed and this one hasn't followed. Null: they say the same.
   behindSince    DateTime?     @map("behind_since")
   createdAt      DateTime      @default(now()) @map("created_at")
@@ -806,6 +816,8 @@ model TeamsNote {
   answerBy       DateTime?      @map("answer_by") @db.Date
   answer         String?
   answeredAt     DateTime?      @map("answered_at")
+  /// When whoever sent it read the answer, which waits in their Today until then.
+  answerSeenAt   DateTime?      @map("answer_seen_at")
   createdAt      DateTime       @default(now()) @map("created_at")
   updatedAt      DateTime       @default(now()) @updatedAt @map("updated_at")
 
@@ -905,6 +917,8 @@ model TeamsShownPractice {
   answer         String?
   answerLine     Int?             @map("answer_line")
   answeredAt     DateTime?        @map("answered_at")
+  /// When whoever sent it read the answer, which waits in their Today until then.
+  answerSeenAt   DateTime?        @map("answer_seen_at")
   createdAt      DateTime         @default(now()) @map("created_at")
   updatedAt      DateTime         @default(now()) @updatedAt @map("updated_at")
 
