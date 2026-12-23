@@ -59,7 +59,7 @@ async function listOpenClassIds({
   return enrollments.map(({ classId }) => classId);
 }
 
-export type May = (action: SchoolAction, area: SchoolArea) => boolean;
+type May = (action: SchoolAction, area: SchoolArea) => boolean;
 
 export type Found = { grants: Grant[]; may: May; school: SchoolFacts; target: FoundTarget };
 

@@ -2,7 +2,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { addIsoDays, daysBetweenIsoDays } from "@zoonk/utils/calendar-day";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 
-export type DayCellState = "ahead" | "away" | "here" | "late" | "notTaken";
+type DayCellState = "ahead" | "away" | "here" | "late" | "notTaken";
 
 export type DayCell = { date: string; state: DayCellState };
 

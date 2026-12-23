@@ -38,7 +38,7 @@ const todayMeetingSchema = meetingSchema.extend({
 });
 export type TodayMeeting = z.output<typeof todayMeetingSchema>;
 
-export const todaySchema = z.object({
+const todaySchema = z.object({
   asOf: z.iso.datetime(),
   /** False for someone who teaches no class. */
   hasClasses: z.boolean(),

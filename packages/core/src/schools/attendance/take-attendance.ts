@@ -19,7 +19,7 @@ const marksSchema = z
   .array(z.strictObject({ code: z.string().min(1), enrollmentId: uuidSchema() }))
   .max(MOST_STUDENTS);
 
-export const takeAttendanceInput = z.strictObject({
+const takeAttendanceInput = z.strictObject({
   /** Who tapped it, as the roll they opened said. A phone can change hands before it sends. */
   by: uuidSchema(),
   classId: uuidSchema(),

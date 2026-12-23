@@ -31,7 +31,6 @@ const learningSchema = z.object({
   /** By person, one for each skill: knows it, is learning it, or nothing yet. */
   students: z.record(z.string(), z.array(z.enum(["full", "half", "empty"]))),
 });
-export type ClassLearning = z.output<typeof learningSchema>;
 
 async function listUnitSkills({
   assignmentIds,

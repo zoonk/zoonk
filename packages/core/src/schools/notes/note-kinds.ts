@@ -1,7 +1,7 @@
 import { type SchoolSettings } from "../schools/school-settings";
 
 /** What a school starts with, good things first. The screens name these in each language. */
-export const READY_NOTE_KINDS = [
+const READY_NOTE_KINDS = [
   { isSerious: false, key: "helped" },
   { isSerious: false, key: "workedHard" },
   { isSerious: false, key: "onThePhone" },

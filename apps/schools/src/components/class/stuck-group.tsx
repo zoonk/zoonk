@@ -43,7 +43,7 @@ export async function StuckGroup({
                   message: "{question} They said {picked}",
                   values: { picked: `“${choice.picked}”`, question: choice.question },
                 })
-              : t("Missed it twice in a row")}
+              : t("Two wrong answers in a row")}
           </p>
         </div>
       </div>

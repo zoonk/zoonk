@@ -44,7 +44,7 @@ const slotSchema = z.object({
   subjectName: localizedSchema.nullable(),
 });
 
-export const rollSchema = z.object({
+const rollSchema = z.object({
   canChange: z.boolean(),
   classId: z.string(),
   className: z.string(),
