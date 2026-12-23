@@ -1,16 +1,14 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
-import { type StoredChange, contentFixChangesSchema } from "../../../content-fixes/contract";
+import { type StoredChange } from "../../../content-fixes/contract";
 import { readAnswerRows } from "../../../content-fixes/handlers/lesson-screens/said-answers";
 import { COMPANY_WRITER } from "../../../library/courses/whole-course";
 import { CURRENT_STEPS } from "../../../library/lessons/lesson-versions";
 import { readIdeas } from "./lesson-ideas";
 import { type CurrentScreen } from "./merge-screens";
 import { readBeside } from "./screen-beside";
-import { readEarlierIds } from "./screen-lineage";
-
-const VERSIONS_READ = 40;
+import { readEarlierIds, readRowChanges } from "./screen-lineage";
 
 type Lists = Extract<StoredChange, { op: "setScreens" }>;
 type Added = Extract<NonNullable<Lists["proposal"]>["screens"][number], { kind: string }>;
@@ -50,16 +48,10 @@ export async function readEditedLesson({
 
   const ids = lesson.steps.map((step) => step.id);
 
-  const [fixes, answers] = await Promise.all([
-    prisma.contentFix.findMany({
-      orderBy: { decidedAt: "desc" },
-      take: VERSIONS_READ,
-      where: { organizationId, status: "applied", unit: "lesson", unitId: lessonId },
-    }),
+  const [applied, answers] = await Promise.all([
+    readRowChanges({ itemIds: [], lessonId, organizationId }),
     readAnswerRows(prisma, ids),
   ]);
-
-  const applied = fixes.map((fix) => ({ changes: contentFixChangesSchema.parse(fix.changes) }));
 
   const names = new Map(
     [...readEarlierIds({ applied, ids })].flatMap(([id, before]) =>

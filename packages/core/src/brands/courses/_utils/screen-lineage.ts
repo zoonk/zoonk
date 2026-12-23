@@ -1,8 +1,42 @@
 import "server-only";
-import { type StoredChange } from "../../../content-fixes/contract";
+import { prisma } from "@zoonk/db";
+import { type StoredChange, contentFixChangesSchema } from "../../../content-fixes/contract";
 import { listPlaces } from "../../../content-fixes/handlers/lesson-screens/later-answers";
 
 type AppliedChange = { changes: readonly StoredChange[] };
+
+const VERSIONS_READ = 40;
+
+/** What gave a lesson's screens and its replaced questions new rows, newest first. */
+export async function readRowChanges({
+  itemIds,
+  lessonId,
+  organizationId,
+}: {
+  itemIds: readonly string[];
+  lessonId: string;
+  organizationId: string;
+}): Promise<{ changes: StoredChange[] }[]> {
+  const own = { organizationId, status: "applied" } as const;
+
+  const [versions, questions] = await Promise.all([
+    prisma.contentFix.findMany({
+      orderBy: { decidedAt: "desc" },
+      select: { changes: true, decidedAt: true },
+      take: VERSIONS_READ,
+      where: { ...own, unit: "lesson", unitId: lessonId },
+    }),
+    prisma.contentFix.findMany({
+      orderBy: { decidedAt: "desc" },
+      select: { changes: true, decidedAt: true },
+      where: { ...own, unit: "item", unitId: { in: [...itemIds] } },
+    }),
+  ]);
+
+  return [...versions, ...questions].map(({ changes }) => ({
+    changes: contentFixChangesSchema.parse(changes),
+  }));
+}
 
 /** Which row took the place of which, as pairs of the old id and the new one. */
 function pairsOf(change: StoredChange): [string, string][] {
