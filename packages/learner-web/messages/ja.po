@@ -35,9 +35,9 @@ msgstr "{brand}をフォローしますか？"
 
 #. Asked once, before someone first follows a company: what the company will see about them.
 #: src/brands/follow-button.tsx
-msgctxt "4L1ktz"
-msgid "{brand} sees your name and email. Adults only."
-msgstr "{brand}には名前とメールアドレスが表示されます。成人のみ利用できます。"
+msgctxt "kzjD7o"
+msgid "{brand} sees your name and email."
+msgstr "{brand}には名前とメールアドレスが表示されます。"
 
 #: src/brands/follow-button.tsx
 #: src/brands/shared-companies-section.tsx

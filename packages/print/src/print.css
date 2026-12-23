@@ -1,0 +1,447 @@
+/*
+ * What our paper looks like, in the units a ruler reads. An app imports this file, and a set printed
+ * on the server gets it as text, so it holds everything a document needs and leans on no app style.
+ * Ink is black and nothing depends on a color: an office laser prints grays as dots.
+ */
+:root {
+  --print-font: var(--font-geist-sans), sans-serif;
+  --print-mono: var(--font-geist-mono), monospace;
+}
+
+[data-slot="print-document"] {
+  --rule: 1px solid black;
+  --text-2xs: 8pt;
+  break-before: page;
+  color: black;
+  font: 400 10.5pt/1.45 var(--print-font);
+  font-variant-numeric: tabular-nums;
+  font-synthesis: none;
+  letter-spacing: 0;
+  overflow-wrap: break-word;
+  print-color-adjust: exact;
+  text-align: start;
+
+  &,
+  * {
+    box-sizing: border-box;
+  }
+
+  :is(h1, h2, p, ol, ul, li, table, th, td) {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-size: inherit;
+    list-style: none;
+    text-align: start;
+  }
+
+  /* Keeps the space where a line wraps, or a screen reader runs the two words together. */
+  :is(h1, h2, p, li, th, td) {
+    white-space: pre-wrap;
+  }
+
+  :is(h1, h2, strong, b) {
+    font-weight: 600;
+  }
+
+  h1 {
+    margin-bottom: 5mm;
+    font-size: 20pt;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  :is(h1, h2) {
+    break-after: avoid;
+  }
+
+  :is(li, tr, section) {
+    break-inside: avoid;
+  }
+
+  p {
+    orphans: 3;
+    widows: 3;
+  }
+
+  code {
+    font-family: var(--print-mono);
+  }
+
+  math {
+    font-family: var(--print-font), math;
+    white-space: normal;
+  }
+
+  /* A child reads both numbers of a fraction as easily as the words around it, where a screen's math.css draws them small. */
+  mfrac:not(mfrac *, msub *, msup *, msubsup *) > * {
+    padding-block: 0.1em;
+    font-size: 1em !important;
+  }
+}
+
+[data-slot="school-header"] {
+  display: flex;
+  align-items: center;
+  gap: 3mm;
+  margin-bottom: 7mm;
+  border-bottom: var(--rule) !important;
+  padding-bottom: 3mm;
+  line-height: 1.3;
+
+  img {
+    height: 12mm;
+    max-width: 24mm;
+    object-fit: contain;
+  }
+
+  strong {
+    display: block;
+    font-size: 11pt;
+  }
+
+  span + span::before {
+    content: " · ";
+  }
+}
+
+[data-slot="person"] {
+  margin-block: -3mm 6mm !important;
+  font-size: 13pt !important;
+}
+
+[data-slot="write-in"] {
+  display: flex;
+  gap: 6mm;
+  margin-bottom: 8mm !important;
+
+  span {
+    flex: 1;
+    border-bottom: var(--rule);
+    height: 8mm;
+  }
+
+  span:first-child {
+    flex: 2.5;
+  }
+}
+
+[data-slot="print-math"] {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+[data-slot="print-display-math"] {
+  display: block;
+  margin-block: 2mm;
+  font-size: 1.3em;
+}
+
+/* Questions, on worksheets and tests. */
+[data-kind="worksheet"],
+[data-kind="test-paper"],
+[data-kind="answer-key"] {
+  font-size: 12pt;
+}
+
+[data-slot="questions"] {
+  > li {
+    display: grid;
+    grid-template-columns: 9mm 1fr;
+    margin-bottom: 8mm;
+  }
+
+  img {
+    display: block;
+    margin-top: 3mm;
+  }
+}
+
+[data-kind="answer-key"] [data-slot="questions"] > li {
+  margin-bottom: 4mm;
+}
+
+[data-slot="writing-line"] {
+  border-bottom: var(--rule);
+  height: 9mm;
+}
+
+[data-slot="drawing-room"] {
+  margin-top: 3mm;
+  border: var(--rule);
+}
+
+[data-slot="choices"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2mm 4mm;
+  margin-top: 3mm !important;
+
+  li {
+    display: flex;
+    align-items: baseline;
+    gap: 2.5mm;
+    min-width: 38mm;
+  }
+}
+
+/* A class on one page. */
+[data-kind="class-plan"] {
+  --steps: 175mm;
+
+  &[data-paper="letter"] {
+    --steps: 155mm;
+  }
+
+  h2 {
+    font-size: 11.5pt;
+  }
+}
+
+[data-slot="tick-list"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5mm 7mm;
+  margin-block: 1.5mm 6mm !important;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 2mm;
+  }
+
+  li::before {
+    content: "";
+    width: 3.6mm;
+    height: 3.6mm;
+    border: 0.3mm solid black;
+    border-radius: 0.6mm;
+  }
+}
+
+[data-slot="plan-steps"] {
+  border-bottom: var(--rule) !important;
+
+  li {
+    display: grid;
+    grid-template-columns: 24mm 1fr;
+    border-top: var(--rule);
+    padding-block: 2.5mm;
+  }
+}
+
+[data-slot="plan-time"] {
+  strong {
+    display: block;
+    font-size: 11.5pt;
+  }
+}
+
+/* A report card. */
+[data-kind="report-card"] {
+  h1 {
+    margin-bottom: 6mm;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  :is(th, td) {
+    border-bottom: var(--rule);
+    padding: 2.2mm 0 2.2mm 4mm;
+    text-align: end;
+    vertical-align: baseline;
+  }
+
+  :is(th, td):first-child {
+    padding-left: 0;
+    text-align: start;
+  }
+
+  thead th {
+    border-bottom: 0.4mm solid black;
+    font-size: 9.5pt;
+  }
+
+  tbody th {
+    font-weight: 400;
+  }
+
+  [data-result] {
+    font-weight: 600;
+  }
+
+  section {
+    margin-top: 6mm;
+  }
+}
+
+[data-slot="facts"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1mm 8mm;
+  margin-top: 5mm !important;
+}
+
+[data-slot="signatures"] {
+  display: flex;
+  gap: 10mm;
+  break-inside: avoid;
+  margin-top: 22mm !important;
+
+  span {
+    flex: 1;
+    border-top: var(--rule);
+    padding-top: 1.5mm;
+    font-size: 9.5pt;
+  }
+}
+
+/* Cards to cut out. */
+[data-kind="cut-cards"] {
+  h1 {
+    margin-bottom: 4mm;
+    font-size: 11pt;
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(2, 85.6mm);
+    justify-content: center;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 4mm;
+    height: 54mm;
+    margin: 0 -1px -1px 0;
+    border: var(--rule);
+    padding: 5mm;
+  }
+
+  p {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    line-height: 1.25;
+  }
+
+  span {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 8pt;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  strong {
+    margin-block: 2mm;
+    font-size: 13pt;
+    line-height: 1.15;
+  }
+
+  b {
+    font-size: 13pt;
+    letter-spacing: 0.4mm;
+  }
+}
+
+[data-slot="qr-code"] {
+  flex: none;
+  width: 32mm;
+  height: 32mm;
+}
+
+/* A page a camera reads. It stops short of the paper's end, or the rounding of a page's height adds an empty page. */
+[data-kind="answer-sheet"] {
+  position: relative;
+  height: 290mm;
+
+  &[data-paper="letter"] {
+    height: 272mm;
+  }
+
+  svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    font-family: var(--print-font);
+  }
+
+  h1 {
+    margin-bottom: 1mm;
+    font-size: 14pt;
+  }
+
+  p {
+    font-size: 9pt;
+  }
+}
+
+[data-slot="sheet-words"] {
+  position: absolute;
+  overflow: hidden;
+}
+
+/* In an app: hidden until it prints, or shown as sheets of paper. */
+[data-slot="print-area"][data-on-screen="hidden"] {
+  display: none;
+}
+
+@media screen {
+  [data-slot="print-area"][data-on-screen="paper"] {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8mm;
+
+    [data-slot="print-document"] {
+      --sheet: 210mm;
+      /* A length over a length, as a number: a narrow screen shows the whole sheet, smaller. */
+      zoom: min(1, tan(atan2(100cqw, var(--sheet))));
+      flex: none;
+      width: var(--sheet);
+      min-height: 297mm;
+      background: white;
+      box-shadow: 0 0 0 1px rgb(0 0 0 / 8%);
+
+      &[data-paper="letter"] {
+        --sheet: 215.9mm;
+        min-height: 279.4mm;
+      }
+
+      &:not([data-edge="paper"]) {
+        padding: 14mm 15mm 17mm;
+      }
+    }
+  }
+}
+
+/* Only what `PrintArea` marks prints: what holds it draws no box, and nothing beside it draws at all. */
+@media print {
+  :is(html, body):has([data-prints]) {
+    display: block !important;
+    margin: 0 !important;
+    background: white !important;
+    padding: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  body:has([data-prints]) {
+    :has([data-prints]),
+    [data-prints] {
+      display: contents !important;
+    }
+
+    :not(:has([data-prints]), [data-prints], [data-prints] *) {
+      display: none !important;
+    }
+  }
+}

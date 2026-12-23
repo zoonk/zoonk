@@ -35,9 +35,9 @@ msgstr "{brand} takip edilsin mi?"
 
 #. Asked once, before someone first follows a company: what the company will see about them.
 #: src/brands/follow-button.tsx
-msgctxt "4L1ktz"
-msgid "{brand} sees your name and email. Adults only."
-msgstr "{brand} adını ve e-posta adresini görür. Yalnızca yetişkinler için."
+msgctxt "kzjD7o"
+msgid "{brand} sees your name and email."
+msgstr "{brand} adını ve e-posta adresini görür."
 
 #: src/brands/follow-button.tsx
 #: src/brands/shared-companies-section.tsx

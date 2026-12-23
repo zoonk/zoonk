@@ -373,6 +373,10 @@
       "rules": { "eslint/no-magic-numbers": "off" }
     },
     {
+      "files": ["packages/core/src/schools/places/files/**"],
+      "rules": { "eslint/max-lines": "off", "eslint/no-magic-numbers": "off" }
+    },
+    {
       "files": ["**/seed/**", "**/seed.ts", "**/seed-library.ts"],
       "rules": {
         "eslint/max-lines": "off",

@@ -1146,7 +1146,8 @@
     "test:watch": "vitest",
     "typecheck": "tsrs --noEmit",
     "stripe:company-price": "tsx scripts/stripe-company-price.ts",
-    "maps:build": "tsx scripts/base-maps/build-base-maps.ts"
+    "maps:build": "tsx scripts/base-maps/build-base-maps.ts",
+    "curricula:bncc": "tsx scripts/build-bncc.ts"
   },
   "dependencies": {
     "@apple/app-store-server-library": "catalog:",

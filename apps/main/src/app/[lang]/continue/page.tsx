@@ -104,7 +104,7 @@ async function Notice({ searchParams }: Pick<Props, "searchParams">) {
           </ul>
         </section>
         <p className="text-sm">
-          {t("{brand} can email you. Adults only.", { brand })}{" "}
+          {t("{brand} can email you.", { brand })}{" "}
           <Link className="soft-link font-medium" href="/privacy#companies">
             {t("Privacy")}
           </Link>

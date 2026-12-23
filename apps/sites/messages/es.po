@@ -2662,12 +2662,6 @@ msgctxt "xkr-zo"
 msgid "Terms"
 msgstr "Términos"
 
-#. At the foot of a company's page: the page is only for adults.
-#: src/components/site-footer.tsx
-msgctxt "pbV587"
-msgid "Adults only"
-msgstr "Solo para adultos"
-
 #: src/components/site-menu.tsx
 #: src/components/site-palette.tsx
 msgctxt "zWgbGg"
