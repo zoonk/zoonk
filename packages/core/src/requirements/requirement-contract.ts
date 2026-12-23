@@ -238,6 +238,8 @@ export const requirementSchema = z.strictObject({
   notice: z.array(clauseSchema.extend({ days: z.int().positive() })),
   /** The languages the training has to be offered in. */
   offeredIn: z.array(clauseSchema.extend({ languages: languagesSchema })),
+  /** The companies a law does order it for, when `basis` is weaker than that for everybody else. */
+  orderedFor: z.array(clauseSchema.extend({ words: wordsSchema })).optional(),
   /** Whether it can be taught on a screen, and what can't. Nothing in `from` when no text says. */
   online: z.strictObject({ from: z.array(sourceSchema), words: wordsSchema }),
   places: z.array(placeSchema).min(1),
