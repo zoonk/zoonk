@@ -12,9 +12,9 @@ const USAGE = `Usage: pnpm --filter api school:unit <unit.json> --out <folder> -
 Writes one unit of a school course as production would, with this checkout's code and real models,
 on a database that's dropped at the end: its lessons, and a class with an activity, a quick check
 and a worksheet for each official item. <unit.json> is the workflow's input (SchoolUnitInput).
-Everything it writes, every model call and the pictures are kept in the folder. An item costs
-about $1.50 with one lesson and $2.50 with two; --forecast stops the run when the local budget
-can't cover it.
+Everything it writes, every model call and the pictures are kept in the folder. Each run prints
+what it spent, which is the next one's --forecast: it stops the run when the local budget can't
+cover it.
 `;
 
 const USAGE_ERROR = 2;

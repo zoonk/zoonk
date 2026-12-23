@@ -156,7 +156,8 @@ async function readContentRows() {
   const tables = await Promise.all(
     CONTENT_TABLES.map(async (table) => {
       const rows = await prisma.$queryRawUnsafe<{ row: unknown }[]>(
-        `SELECT to_jsonb(content) AS row FROM ${table} AS content`,
+        // An alias named after a column, such as `content`, would read that column alone.
+        `SELECT to_jsonb(whole_row) AS row FROM ${table} AS whole_row`,
       );
 
       return { rows: rows.map(({ row }) => row), table };
