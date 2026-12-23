@@ -4,14 +4,29 @@ import { applyPlacementToNewPlan } from "../learner/placement/_utils/apply-place
 import { startFocusTestSummary } from "../learner/placement/_utils/settle-focus-test";
 import { PlanSetupTaskEndedError, isPlanSetupTaskOwed } from "./_utils/plan-setup-tasks";
 import { askAboutNoticeDay } from "./notice-plan-change";
+import { placeInstrumentLevel } from "./place-instrument-level";
+import { refreshGoalPath } from "./refresh-goal-path";
 
 export { type PlanSetupTask } from "@zoonk/db";
 
 const SETUP_ORDER: readonly PlanSetupTask[] = ["placement", "notice"];
 
-/** The summary first: the placement task ends itself, and a retry writes the summary again. */
+/** No test places an instrument's learner: their level answer does. */
+async function placeNewInstrumentPlan(goalId: string): Promise<void> {
+  const goal = await prisma.goal.findUnique({
+    select: { primaryCourse: { select: { instrument: true } } },
+    where: { id: goalId },
+  });
+
+  if (goal?.primaryCourse?.instrument) {
+    await refreshGoalPath({ goalId, selectUpdate: placeInstrumentLevel });
+  }
+}
+
+/** `applyPlacementToNewPlan` ends the task, so what a retry must run again comes before it. */
 async function placeNewPlan(goalId: string): Promise<void> {
   await startFocusTestSummary(goalId);
+  await placeNewInstrumentPlan(goalId);
   await applyPlacementToNewPlan(goalId);
 }
 
