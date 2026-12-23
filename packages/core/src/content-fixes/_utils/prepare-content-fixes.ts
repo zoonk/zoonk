@@ -1,4 +1,5 @@
-import { prisma } from "@zoonk/db";
+import { isPrismaTransactionTimeoutError, prisma } from "@zoonk/db";
+import { safeAsync } from "@zoonk/utils/error";
 import { inWaves } from "@zoonk/utils/waves";
 import { type FixScope } from "./fix-scope";
 import {
@@ -7,7 +8,7 @@ import {
   resolveContentFix,
   withEffects,
 } from "./prepare-content-fix";
-import { type Refusal } from "./resolved-change";
+import { type Refusal, refuse } from "./resolved-change";
 
 type Prepared = Refusal | { fix: PreparedFix; ok: true };
 
@@ -22,9 +23,19 @@ async function prepareContentFix(
   resolvers: readonly ChangeResolver[],
   scope: FixScope,
 ): Promise<Prepared> {
-  const resolved = await prisma.$transaction((tx) => resolveContentFix(tx, resolvers, scope), {
-    isolationLevel: "RepeatableRead",
-  });
+  const { data: resolved, error } = await safeAsync(() =>
+    prisma.$transaction((tx) => resolveContentFix(tx, resolvers, scope), {
+      isolationLevel: "RepeatableRead",
+    }),
+  );
+
+  if (error) {
+    if (isPrismaTransactionTimeoutError(error)) {
+      return refuse("This took too long to check. Send it in smaller parts.");
+    }
+
+    throw error;
+  }
 
   return resolved.ok ? { fix: await withEffects(prisma, resolved.fix), ok: true } : resolved;
 }

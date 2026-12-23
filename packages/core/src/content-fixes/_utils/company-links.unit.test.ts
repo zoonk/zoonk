@@ -6,6 +6,8 @@ const UNSAFE = [
   "JaVaScRiPt",
   "java\tscript",
   "java&#9;script",
+  "java&Tab;script",
+  "&#106;avascript",
   "data",
   "vbscript",
 ].map((scheme) => `${scheme}:alert(1)`);
@@ -19,9 +21,23 @@ describe(companyLinkProblem, () => {
       { set: { content: { text: `Read [this][1].\n\n[1]: <${address}>` } } },
       { set: { content: { text: `<a href="${address}">Read this</a>` } } },
       { set: { content: { text: `<a href='${address}'>Read this</a>` } } },
+      { set: { content: { text: `> [Read this](\n> <${address}>)` } } },
     ];
 
     expect(changes.filter((change) => companyLinkProblem(change) === null)).toStrictEqual([]);
+  });
+
+  it.each([
+    String.raw`[Read this](javascript\:alert(1))`,
+    "[Read this](<javascript: alert(1)>)",
+    "<javascript:alert(1)>",
+    "[Read this](https://bank.example@elsewhere.example)",
+    "[Read this](<https://bank.example @elsewhere.example>)",
+    "Go to https://bank.example&#64;elsewhere.example now",
+    "[Our prices](/prices)",
+    "[Our prices](www.example.com)",
+  ])("refuses %j", (text) => {
+    expect(companyLinkProblem({ set: { text } })).not.toBeNull();
   });
 
   it("lets a lesson link to a page, write to someone and teach code", () => {
@@ -29,10 +45,28 @@ describe(companyLinkProblem, () => {
       "Read [the guide](https://example.com/guide) or write to help@example.com.",
       "A link in HTML is `<a>`, and 3 < 5.",
       "Data: three late invoices. JavaScript: the language of the web.",
+      "Our site starts with www.",
+      "`handlers[key](event)`, `run[key](std::move(x))` and `std::vector<std::string>` are code.",
+      "In Markdown, `[Prices](/prices)` links to a page.",
     ];
 
     expect(
       companyLinkProblem({ set: { content: { text }, website: "https://example.com" } }),
     ).toBeNull();
   });
+
+  it.each(["Our site starts with www. ", "> - ", "[a](", "](<", "<a:", "](\t", "https:", "]: "])(
+    "reads the largest request a server takes, made of %j, without holding the server up",
+    (part) => {
+      const texts = [
+        part.repeat(2_000_000 / part.length),
+        ...Array.from({ length: 1600 }, () => part.repeat(300)),
+      ];
+      const start = performance.now();
+      companyLinkProblem({ create: { texts } });
+
+      // About 50 ms; one step per pair of characters would take minutes.
+      expect(performance.now() - start).toBeLessThan(2000);
+    },
+  );
 });

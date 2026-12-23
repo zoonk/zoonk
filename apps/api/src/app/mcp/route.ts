@@ -10,7 +10,9 @@ import { checkToolToken } from "@zoonk/core/brands/capabilities/check-tool-token
 import { type BrandCapability } from "@zoonk/core/brands/capabilities/define-capability";
 import { BRAND_CAPABILITIES } from "@zoonk/core/brands/capabilities/registry";
 import { runBrandCapability } from "@zoonk/core/brands/capabilities/run-capability";
+import { safeAsync } from "@zoonk/utils/error";
 import { isJsonObject } from "@zoonk/utils/json";
+import { reportFailure } from "@zoonk/utils/logger";
 import { API_URL } from "@zoonk/utils/url";
 import { createMcpHandler, withMcpAuth } from "mcp-handler";
 import { z } from "zod";
@@ -76,6 +78,10 @@ async function answerOpenedLink(ctx: ServerContext, batchId: string) {
   return typeof approveAt === "string" ? { approveAt, batchId, published: false } : null;
 }
 
+function refuse(message: string) {
+  return { content: [{ text: message, type: "text" as const }], isError: true };
+}
+
 async function callTool(capability: BrandCapability, input: unknown, ctx: ServerContext) {
   const state = ctx.mcpReq.requestState<string>();
 
@@ -87,13 +93,16 @@ async function callTool(capability: BrandCapability, input: unknown, ctx: Server
     }
   }
 
-  const result = await runBrandCapability({ capability, input });
+  const { data: result, error } = await safeAsync(() => runBrandCapability({ capability, input }));
+
+  // The server library would answer with the error's own words.
+  if (error) {
+    reportFailure("Company tool failed", { error, key: capability.name });
+    return refuse("Something went wrong on our side. Try again in a moment.");
+  }
 
   if (result.status !== "ok") {
-    return {
-      content: [{ text: describeRefusal(result).message, type: "text" as const }],
-      isError: true,
-    };
+    return refuse(describeRefusal(result).message);
   }
 
   const proposed = readProposed(result.data);
