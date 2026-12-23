@@ -62,8 +62,11 @@ A scene is `scene(canvas, t, at)`. It draws the whole frame for the moment `t`, 
   > Narrador brasileiro de uns 30 anos, português do Brasil nativo, sotaque neutro de São Paulo. Fala como um youtuber explicando algo a um amigo: animado, curioso, direto, com um pouco de humor, rápido, cerca de 190 palavras por minuto, com ênfase viva nos números e pausas bem curtas entre as frases. Nunca arrastado, nunca com voz de locutor. Zoonk se fala "zunk".
 
   Add how to say any word it could get wrong. Without the pace and "native", it comes out slow, or with a foreign accent.
+
 - **Music:** `elevenlabs/music-v2.5`, 100 seconds, with an exact tempo and `bpm` set to the same number. The mix loops it on its bars, and every scene starts on a half beat. Another language of the same video reuses its track: copy `music.mp3`.
+
 - **Keep `audio/`.** The same words never come out the same twice.
+
 - Check the [current catalog](https://ai-gateway.vercel.sh/v1/models) before changing a model.
 
 ## Another language

@@ -104,8 +104,10 @@ class Video:
 
     def fingerprint(self):
         """Changes with anything the mix depends on."""
-        read = [self.folder / "video.json", self.folder / "scenes.py", self.voices / "timing.json"]
-        return hashlib.sha256(b"".join(path.read_bytes() for path in [*read, Path(self.style.__file__)])).hexdigest()
+        made = [self.folder / "video.json", self.folder / "scenes.py", *sorted(self.audio.glob("music.*"))]
+        cut = [self.voices / "timing.json", *(self.voices / f"{line['id']}.wav" for line in self.lines)]
+        code = [Path(self.style.__file__), Path(sounds.__file__), Path(__file__).with_name("mix.py")]
+        return hashlib.sha256(b"".join(path.read_bytes() for path in [*made, *cut, *code])).hexdigest()
 
     def _on_beat(self, seconds):
         return math.ceil(seconds / self.half_beat - 1e-6) * self.half_beat

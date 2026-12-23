@@ -21,12 +21,7 @@
       "caption": "“The dog hurt its paw.” Does that need an apostrophe?",
       "pause": 0.25
     },
-    {
-      "id": "a2",
-      "scene": "question",
-      "say": "Mark your answer: with, or without?",
-      "pause": 1.8
-    },
+    { "id": "a2", "scene": "question", "say": "Mark your answer: with, or without?", "pause": 1.8 },
     {
       "id": "b1",
       "scene": "test",

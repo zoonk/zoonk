@@ -31,6 +31,7 @@ if (!folder) {
 
 const video = resolve(folder);
 const out = join(video, "audio");
+
 const { lines, music, voice } = schema.parse(
   JSON.parse(await readFile(join(video, "video.json"), "utf8")),
 );
@@ -53,6 +54,7 @@ await mkdir(out, { recursive: true });
 
 const recorded = await readdir(out);
 const filesOf = (name: string) => recorded.filter((file) => file.replace(/\.\w+$/u, "") === name);
+
 const saying = (name: string) =>
   lines
     .filter(({ scene }) => scene === name)
@@ -60,6 +62,7 @@ const saying = (name: string) =>
     .join("\n");
 
 const saidPath = join(out, "said.json");
+
 const said = existsSync(saidPath)
   ? z.record(z.string(), z.string()).parse(JSON.parse(await readFile(saidPath, "utf8")))
   : {};
