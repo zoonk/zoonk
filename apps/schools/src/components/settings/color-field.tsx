@@ -50,7 +50,7 @@ export function ColorField({
         {colors.map((color) => (
           <RadioGroupItem
             aria-label={color.label}
-            className="aria-checked:ring-foreground ring-offset-background size-9 border-transparent ring-offset-2 aria-checked:ring-2"
+            className="aria-checked:ring-foreground ring-offset-background size-9 border-transparent ring-offset-2 aria-checked:border-transparent aria-checked:ring-2 *:data-[slot=radio-group-indicator]:hidden"
             key={color.value}
             style={{ backgroundColor: color.value }}
             value={color.value}
