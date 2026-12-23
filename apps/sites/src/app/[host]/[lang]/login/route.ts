@@ -8,6 +8,7 @@ import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
 import { getLearnerSession } from "@zoonk/core/users/get-session";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { MAIN_URL } from "@zoonk/utils/url";
+import { isUuid } from "@zoonk/utils/uuid";
 import { type NextRequest, NextResponse } from "next/server";
 
 const LOGIN_SECONDS = 600;
@@ -31,6 +32,8 @@ export async function GET(request: NextRequest, { params }: RouteContext<"/[host
   const saves = Boolean(learner?.user.isAnonymous && (await getActiveGoalId()));
 
   if (!site.custom) {
+    const codeId = request.nextUrl.searchParams.get("code");
+
     const target =
       site.subscribed && !DASHBOARD.test(next)
         ? `/api/site-login?next=${encodeURIComponent(next)}`
@@ -38,6 +41,7 @@ export async function GET(request: NextRequest, { params }: RouteContext<"/[host
 
     return startOneTimeTokenLogin({
       callbackPath: `/auth/callback?next=${encodeURIComponent(target)}${saves ? `&${SAVE_PLAN_PARAM}=1` : ""}`,
+      claimCodeId: codeId && isUuid(codeId) ? codeId : null,
       error,
       locale,
       request,

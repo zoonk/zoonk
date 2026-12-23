@@ -1,7 +1,7 @@
 "use client";
 
 import { type ClaimMethod } from "@/lib/claim-methods";
-import { beginClaimAction, finishClaimAction } from "@/lib/page-actions";
+import { beginClaimAction, finishClaimAction, finishProvenClaimAction } from "@/lib/page-actions";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { ChangeSaveError } from "@zoonk/learn/_components/save-error";
 import { StepScreen } from "@zoonk/learn/company/step-screen";
@@ -43,17 +43,20 @@ function useClaim({
   hasAccount,
   initial,
   initialMethod,
+  provenEmail,
   website,
 }: {
   hasAccount: boolean;
   initial: { name: string; slug: string };
   initialMethod: ClaimMethod;
+  provenEmail: string | null;
   website: string;
 }) {
   const [slug, setSlug] = useState(initial.slug);
   const [name, setName] = useState(initial.name);
   const [method, setMethod] = useState(initialMethod);
   const [step, setStep] = useState<Step>({ kind: "form" });
+  const [proven, setProven] = useState(provenEmail);
   const [refusal, setRefusal] = useState<Refusal | null>(null);
   const [asking, startTransition] = useTransition();
   const { leave, leaving } = useLeavePage();
@@ -68,6 +71,11 @@ function useClaim({
   };
 
   const stop = (reason: Refusal) => {
+    // Another address, or a moment later, may still work. Anything else needs proving again.
+    if (!["changed", "failed", "lookalike", "reserved", "taken", "unrelated"].includes(reason)) {
+      setProven(null);
+    }
+
     if (reason === "hasOwner" || reason === "mailLimited") {
       setMethod("dns");
     }
@@ -76,7 +84,7 @@ function useClaim({
   };
 
   const begin = () => {
-    if (!hasAccount) {
+    if (!hasAccount && method !== "email") {
       leave(login);
       return;
     }
@@ -86,7 +94,10 @@ function useClaim({
     startTransition(async () => {
       const { data } = await safeAsync(() => beginClaimAction(claim));
 
-      if (data?.status === "sent") {
+      if (data?.status === "signIn") {
+        // The code we just mailed logs them in too, on the screen that takes it.
+        leave(`${login}&code=${data.id}`);
+      } else if (data?.status === "sent") {
         setStep({ id: data.id, kind: "code" });
       } else if (data?.status === "proof") {
         setStep({ kind: "proof", proof: data });
@@ -101,11 +112,14 @@ function useClaim({
     });
   };
 
-  const finish = (proof: { id: string; token: string }) => {
+  /** Without a `proof`, the address they signed in with is the one that counts. */
+  const finish = (proof?: { id: string; token: string }) => {
     setRefusal(null);
 
     startTransition(async () => {
-      const { data } = await safeAsync(() => finishClaimAction({ ...claim, ...proof }));
+      const { data } = await safeAsync(() =>
+        proof ? finishClaimAction({ ...claim, ...proof }) : finishProvenClaimAction(slug),
+      );
 
       if (data?.status === "claimed") {
         leave(data.url);
@@ -139,6 +153,7 @@ function useClaim({
     finish,
     method,
     name,
+    proven,
     refusal,
     setMethod: (next: ClaimMethod) => {
       setRefusal(null);
@@ -154,8 +169,8 @@ function useClaim({
 
 /**
  * Taking over the page we made: a code to the person's own address at the company or, for someone
- * without one, a line on its website or domain. Whoever has no account makes one first, and comes
- * back to what they had filled in.
+ * without one, a line on its website or domain. Whoever has no account makes one with that same code,
+ * or first, and comes back to what they had filled in.
  */
 export function ClaimClient({
   addresses,
@@ -163,6 +178,7 @@ export function ClaimClient({
   hasAccount,
   hasOwner,
   initial,
+  provenEmail,
   website,
 }: {
   /** The names its page can have, which all come from its website. */
@@ -173,6 +189,8 @@ export function ClaimClient({
   hasOwner: boolean;
   /** What they had filled in before signing in, or the address we kept for them. */
   initial: { method: ClaimMethod | null; name: string; slug: string };
+  /** The work address they signed in with just now, which leaves nothing more to prove. */
+  provenEmail: string | null;
   website: string;
 }) {
   const t = useExtracted();
@@ -183,6 +201,7 @@ export function ClaimClient({
     hasAccount,
     initial,
     initialMethod: getFirstMethod({ chosen: initial.method, emailAllowed }),
+    provenEmail,
     website,
   });
 
@@ -284,7 +303,8 @@ export function ClaimClient({
         onMethod={claim.setMethod}
         onName={claim.setName}
         onSlug={claim.setSlug}
-        onSubmit={claim.begin}
+        onSubmit={claim.proven ? () => finish() : claim.begin}
+        proven={claim.proven}
         slug={claim.slug}
         website={website}
       />

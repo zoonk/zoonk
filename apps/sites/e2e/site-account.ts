@@ -13,9 +13,9 @@ export const CURRENT = "Cedar letters";
 export const ELSEWHERE = "River numbers";
 export const PERSONAL = "Willow maps";
 
-export async function createAccount() {
+export async function createAccount({ email = `${randomUUID()}@example.test` } = {}) {
   const account = await auth.api.signUpEmail({
-    body: { email: `${randomUUID()}@example.test`, name: "Ana", password: randomUUID() },
+    body: { email, name: "Ana", password: randomUUID() },
     returnHeaders: true,
   });
 

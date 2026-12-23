@@ -13,6 +13,7 @@ import {
 } from "@zoonk/ui/components/input-group";
 import { RadioInput } from "@zoonk/ui/components/radio-input";
 import { getCompanyTermsUrl } from "@zoonk/utils/url";
+import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 import { type WebMethod, useMethodNames } from "./claim-words";
@@ -152,6 +153,21 @@ function Addresses({
   );
 }
 
+/** The address a code just proved, in the place of the field it was typed in. */
+function ProvenEmail({ email }: { email: string }) {
+  const t = useExtracted();
+
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="text-sm font-medium">{t("Your work email")}</p>
+      <p className="flex items-start gap-2 text-base">
+        <CheckIcon aria-hidden="true" className="text-success mt-1 size-4 shrink-0" />
+        <span className="min-w-0 wrap-anywhere">{email}</span>
+      </p>
+    </div>
+  );
+}
+
 /** The page's address, and how the person shows it's theirs. */
 export function ClaimForm({
   addresses,
@@ -165,6 +181,7 @@ export function ClaimForm({
   onName,
   onSlug,
   onSubmit,
+  proven,
   slug,
   website,
 }: {
@@ -180,12 +197,15 @@ export function ClaimForm({
   onName: (name: string) => void;
   onSlug: (slug: string) => void;
   onSubmit: () => void;
+  /** The address they signed in with, which already shows it's theirs. */
+  proven: string | null;
   slug: string;
   website: string;
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
   const byEmail = method === "email";
+  const next = byEmail ? t("Send me a code") : t("Continue");
 
   return (
     <form
@@ -199,7 +219,9 @@ export function ClaimForm({
         <Addresses addresses={addresses} onChange={onSlug} value={slug} website={website} />
       )}
 
-      {byEmail ? (
+      {proven && <ProvenEmail email={proven} />}
+
+      {!proven && byEmail && (
         <EndedField
           end={`@${website}`}
           label={t("Your work email")}
@@ -207,13 +229,13 @@ export function ClaimForm({
           onChange={(value) => onName(value.replace(/@.*$/u, ""))}
           value={name}
         />
-      ) : (
-        <WebMethods method={method} onChange={onMethod} />
       )}
+
+      {!proven && !byEmail && <WebMethods method={method} onChange={onMethod} />}
 
       <div className="flex flex-col gap-3">
         <EnterButton busy={busy} className="w-full" enter="host" size="lg" type="submit">
-          {byEmail ? t("Send me a code") : t("Continue")}
+          {proven ? t("Make it yours") : next}
         </EnterButton>
         {error}
         <p className="text-muted-foreground text-center text-xs text-balance">
@@ -224,7 +246,7 @@ export function ClaimForm({
             values: { terms: linkToTerms(locale) },
           })}
         </p>
-        {emailAllowed && (
+        {emailAllowed && !proven && (
           <Button
             className="mx-auto"
             onClick={() => onMethod(byEmail ? "dns" : "email")}

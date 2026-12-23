@@ -45,6 +45,7 @@
     "./passkeys/single-use-values": "./src/passkeys/single-use-values.ts",
     "./play-integrity/play-integrity-contract": "./src/play-integrity/play-integrity-contract.ts",
     "./profile-update": "./src/profile-update.ts",
+    "./proven-email-session": "./src/proven-email-session.ts",
     "./restore-keys/restore-key-contract": "./src/restore-keys/restore-key-contract.ts",
     "./session-hint": "./src/session-hint.ts",
     "./site-login": "./src/site-login.ts",

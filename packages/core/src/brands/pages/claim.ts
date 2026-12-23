@@ -1,6 +1,4 @@
 import "server-only";
-import { randomBytes } from "node:crypto";
-import { sendBrandClaimCode } from "@zoonk/auth/brand-claim-emails";
 import { type BrandClaimProof, type TransactionClient, prisma } from "@zoonk/db";
 import { reportFailure } from "@zoonk/utils/logger";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
@@ -10,18 +8,32 @@ import { siteUrl } from "../sites/site-url";
 import { checkName, isNameOfDomain, lockNames, makeWay } from "./address";
 import { openClaimDispute } from "./claim-disputes";
 import { finishHandover, tellAboutClaim } from "./claim-news";
-import { type Claim, type Context, checkProof, claimContext, saveProof } from "./claim-proof";
+import {
+  type Claim,
+  type Context,
+  checkProof,
+  claimContext,
+  findClaimable,
+  mailClaimCode,
+  readClaimant,
+  saveProof,
+} from "./claim-proof";
+import { findProof, mailVisitorCode } from "./claim-sign-in";
 import { HANDOVER_TIMEOUT, giveBrandPage } from "./give-page";
 import { proofInstructions } from "./proofs";
 import { startPages } from "./start-pages";
-
-const REPLY_BYTES = 16;
 
 /**
  * What's wrong with the address they picked for a page nobody runs yet: `unrelated` doesn't come
  * from their website. The one we kept for the page, or staff gave it, is always theirs to take.
  */
-async function findNameProblem({ context, tx }: { context: Context; tx: TransactionClient }) {
+async function findNameProblem({
+  context,
+  tx,
+}: {
+  context: Pick<Context, "domain" | "row" | "slug">;
+  tx: TransactionClient;
+}) {
   const { domain, row, slug } = context;
 
   if (row.claimedAt) {
@@ -39,14 +51,34 @@ async function findNameProblem({ context, tx }: { context: Context; tx: Transact
   return name === "available" ? null : name;
 }
 
+/** Someone with no account proves their address and makes the account with one code, on zoonk.com. */
+async function beginVisitorClaim({ email: typed, organizationId, slug }: Claim) {
+  const page = await findClaimable({ email: typed, method: "email", organizationId, userId: null });
+
+  if (page.status !== "ready") {
+    return page;
+  }
+
+  const { domain, email } = page;
+  const nameProblem = await findNameProblem({ context: { ...page, slug }, tx: prisma });
+  return nameProblem ? { status: nameProblem } : mailVisitorCode({ domain, email, organizationId });
+}
+
 /**
- * Starts proving that this person may run a company's page. `sent` mailed a code; `proof` is a
+ * Starts proving that this person may run a company's page. `sent` mailed a code; `signIn` mailed one
+ * to someone with no account, who enters it where they sign in (`enterClaimCode`); `proof` is a
  * record, file or tag for the website, checked by `finishBrandClaim` as often as they ask.
  * `hasOwner` means only a proof on the website counts now, as `mailLimited` does for a day once the
  * company's domain got too many codes, and `yours` that they already run it.
  */
 export async function beginBrandClaim(input: Claim) {
-  const context = await claimContext(input);
+  const claimant = await readClaimant(input.organizationId);
+
+  if (claimant.status === "visitor" && input.method === "email") {
+    return beginVisitorClaim(input);
+  }
+
+  const context = await claimContext(input, claimant);
 
   if (context.status !== "ready") {
     return context;
@@ -69,13 +101,7 @@ export async function beginBrandClaim(input: Claim) {
   const { expiresAt, id, token } = proof;
 
   if (method === "email") {
-    await sendBrandClaimCode({
-      code: token,
-      domain,
-      replyTo: `claim-${randomBytes(REPLY_BYTES).toString("hex")}@zoonk.com`,
-      to: email,
-    });
-
+    await mailClaimCode({ code: token, domain, email, signsIn: false });
     return { expiresAt, id, status: "sent" as const };
   }
 
@@ -135,8 +161,12 @@ async function settleClaimed({
   return { status: "disputed" as const };
 }
 
-async function takePage(context: Context, { id, method, organizationId }: Claim & { id: string }) {
-  const { domain, identifier, row, slug, userId } = context;
+/** The code, line or sign-in that proved the claim, which taking the page uses up. */
+type UsedProof = { id: string; identifier: string; method: BrandClaimProof };
+
+async function takePage(context: Context, { id, identifier, method }: UsedProof) {
+  const { domain, row, slug, userId } = context;
+  const { organizationId } = row;
   const people = [{ role: "owner", userId }];
 
   return prisma.$transaction(async (tx) => {
@@ -196,35 +226,10 @@ async function takePage(context: Context, { id, method, organizationId }: Claim 
   }, HANDOVER_TIMEOUT);
 }
 
-/**
- * `claimed` makes this person the page's owner. `disputed` means they proved it but the page is
- * someone else's, so staff decide and write to them. `pending` is a proof the website doesn't show
- * yet, and `changed` a page that changed hands meanwhile: both are worth another try.
- */
-export async function finishBrandClaim(input: Claim & { id: string; token: string }) {
-  const context = await claimContext(input);
-
-  if (context.status !== "ready") {
-    return context;
-  }
-
+async function finishClaim(context: Context, proof: UsedProof) {
   const { domain, email, row } = context;
-  const { method, organizationId } = input;
-
-  // Before the code is spent, so a name someone just took doesn't cost them another email.
-  const nameProblem = await findNameProblem({ context, tx: prisma });
-
-  if (nameProblem) {
-    return { status: nameProblem };
-  }
-
-  const proof = await checkProof({ ...input, context });
-
-  if (proof !== "proved") {
-    return { status: proof };
-  }
-
-  const result = await takePage(context, input);
+  const { organizationId } = row;
+  const result = await takePage(context, proof);
 
   if (result.status !== "claimed") {
     return result;
@@ -248,7 +253,7 @@ export async function finishBrandClaim(input: Claim & { id: string; token: strin
   };
 
   await Promise.all([
-    method === "email" &&
+    proof.method === "email" &&
       tellAboutClaim({ ...news, news: "claimed", to: [`postmaster@${domain}`] }),
     former && finishHandover({ former, news }),
     // The page is theirs now. The screen that waits for its words starts a lost run again.
@@ -259,4 +264,58 @@ export async function finishBrandClaim(input: Claim & { id: string; token: strin
   ]);
 
   return { slug, status: "claimed" as const };
+}
+
+/**
+ * `claimed` makes this person the page's owner. `disputed` means they proved it but the page is
+ * someone else's, so staff decide and write to them. `pending` is a proof the website doesn't show
+ * yet, and `changed` a page that changed hands meanwhile: both are worth another try.
+ */
+export async function finishBrandClaim(input: Claim & { id: string; token: string }) {
+  const context = await claimContext(input, await readClaimant(input.organizationId));
+
+  if (context.status !== "ready") {
+    return context;
+  }
+
+  // Before the code is spent, so a name someone just took doesn't cost them another email.
+  const nameProblem = await findNameProblem({ context, tx: prisma });
+
+  if (nameProblem) {
+    return { status: nameProblem };
+  }
+
+  const proof = await checkProof({ ...input, context });
+
+  if (proof !== "proved") {
+    return { status: proof };
+  }
+
+  return finishClaim(context, {
+    id: input.id,
+    identifier: context.identifier,
+    method: input.method,
+  });
+}
+
+/**
+ * Takes the page with the address this session proved by signing in with its code. `expired` when it
+ * proved none lately, whatever address its account has.
+ */
+export async function finishProvenClaim({
+  organizationId,
+  slug,
+}: Pick<Claim, "organizationId" | "slug">) {
+  const proof = await findProof(organizationId);
+
+  if (!proof) {
+    return { status: "expired" as const };
+  }
+
+  const { claimant, email, id, identifier } = proof;
+  const context = await claimContext({ email, method: "email", organizationId, slug }, claimant);
+
+  return context.status === "ready"
+    ? finishClaim(context, { id, identifier, method: "email" })
+    : context;
 }

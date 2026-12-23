@@ -13,15 +13,19 @@ function keepDigits(text: string) {
   return text.replaceAll(/\D/gu, "");
 }
 
-/** The six digits of a code we emailed. */
+/** The digits of a code we emailed, in two halves: a sign-in's six unless `length` says otherwise. */
 export function CodeInput({
   invalid = false,
+  length = CODE_LENGTH,
   ...props
-}: Partial<Omit<InputOTPProps, "render">> & { invalid?: boolean }) {
+}: Partial<Omit<InputOTPProps, "maxLength" | "render">> & { invalid?: boolean; length?: number }) {
+  const places = Array.from({ length }, (_, index) => index);
+  const half = length / 2;
+
   return (
     <InputOTP
       aria-invalid={invalid}
-      maxLength={CODE_LENGTH}
+      maxLength={length}
       name="otp"
       pasteTransformer={keepDigits}
       pattern="[0-9]*"
@@ -29,14 +33,14 @@ export function CodeInput({
       {...props}
     >
       <InputOTPGroup>
-        <InputOTPSlot aria-invalid={invalid} index={0} />
-        <InputOTPSlot aria-invalid={invalid} index={1} />
-        <InputOTPSlot aria-invalid={invalid} index={2} />
+        {places.slice(0, half).map((index) => (
+          <InputOTPSlot aria-invalid={invalid} index={index} key={index} />
+        ))}
       </InputOTPGroup>
       <InputOTPGroup>
-        <InputOTPSlot aria-invalid={invalid} index={3} />
-        <InputOTPSlot aria-invalid={invalid} index={4} />
-        <InputOTPSlot aria-invalid={invalid} index={5} />
+        {places.slice(half).map((index) => (
+          <InputOTPSlot aria-invalid={invalid} index={index} key={index} />
+        ))}
       </InputOTPGroup>
     </InputOTP>
   );
