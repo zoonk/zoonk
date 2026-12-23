@@ -2,10 +2,15 @@ import "server-only";
 import { type AnswerExplanation, type Step, prisma } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { lessonsOwnedBy } from "../../../library/_utils/content-organization";
 import { CURRENT_STEPS } from "../../../library/lessons/lesson-versions";
 import { readSavedStepMarks } from "../../../library/marks/step-marks";
 import { type BrandActor } from "../../_utils/brand-actor";
+import { contentSeenBy } from "../../_utils/team-only";
 import { findOtherWays } from "../../courses/_utils/other-ways";
+import { NOT_FOUND } from "../_utils/not-found";
+import { nextPageSchema, pageSchema, readPage, toPage } from "../_utils/pages";
+import { defineCapability } from "../define-capability";
 
 const explanationSchema = z.object({
   answer: z.string().meta({ description: "The wrong answer it's for" }),
@@ -83,7 +88,21 @@ export function toScreenParts(step: ScreenRow) {
   };
 }
 
+const questionSchema = z.object({
+  content: z.json(),
+  explanations: z.array(explanationSchema),
+  format: z.string(),
+  id: uuidSchema(),
+  onScreen: z.boolean().meta({ description: "A screen of the lesson asks it too, and changes it" }),
+});
+
 export const lessonPracticeFields = {
+  nextQuestionsPage: z
+    .int()
+    .nullable()
+    .meta({
+      description: "The `page` of list_lesson_questions to ask for; null when these are all",
+    }),
   otherWays: z
     .array(z.object({ id: uuidSchema(), title: z.string() }))
     .meta({
@@ -91,65 +110,102 @@ export const lessonPracticeFields = {
         "Lessons that teach it another way to who missed it. Read and change each like a lesson",
     }),
   questions: z
-    .array(
-      z.object({
-        content: z.json(),
-        explanations: z.array(explanationSchema),
-        format: z.string(),
-        id: uuidSchema(),
-        onScreen: z
-          .boolean()
-          .meta({ description: "A screen of the lesson asks it too, and changes it" }),
-      }),
-    )
-    .meta({ description: "What practice and review ask (Item)" }),
+    .array(questionSchema)
+    .meta({ description: "What practice and review ask (Item), the first of them" }),
   topics: z
     .array(z.object({ description: z.string(), id: uuidSchema(), name: z.string() }))
     .meta({ description: "What it teaches, as review and progress name it (Skill)" }),
 };
 
-const MAX_QUESTIONS = 50;
-
-/** What a lesson brings beyond its screens: its questions, its topics and its other versions. */
-export async function readLessonPractice(actor: BrandActor, lessonId: string) {
-  const { organizationId, seesTeam } = actor;
-
-  const topics = await prisma.lessonSkill.findMany({
+function findTopics(lessonId: string) {
+  return prisma.lessonSkill.findMany({
     orderBy: [{ createdAt: "asc" }, { skillId: "asc" }],
     select: { skill: { select: { description: true, id: true, name: true } } },
     where: { lessonId },
   });
+}
 
-  const skillId = { in: topics.map(({ skill }) => skill.id) };
+async function readQuestions(
+  { organizationId, seesTeam }: BrandActor,
+  { page, skillIds }: { page: number; skillIds: string[] },
+) {
+  const found = await prisma.item.findMany({
+    ...readPage(page),
+    include: {
+      _count: { select: { steps: { where: CURRENT_STEPS } } },
+      answerExplanations: { orderBy: { id: "asc" } },
+    },
+    orderBy: { id: "asc" },
+    where: {
+      organizationId,
+      retiredAt: null,
+      skill: { ownerId: null },
+      skillId: { in: skillIds },
+      ...(!seesTeam && { teamOnly: false }),
+    },
+  });
 
-  const [questions, otherWays] = await Promise.all([
-    prisma.item.findMany({
-      include: {
-        _count: { select: { steps: { where: CURRENT_STEPS } } },
-        answerExplanations: { orderBy: { id: "asc" } },
-      },
-      orderBy: { id: "asc" },
-      take: MAX_QUESTIONS,
-      where: {
-        organizationId,
-        retiredAt: null,
-        skill: { ownerId: null },
-        skillId,
-        ...(!seesTeam && { teamOnly: false }),
-      },
-    }),
-    findOtherWays({ actor, lessonId, skillIds: skillId.in }),
-  ]);
+  const { nextPage, rows } = toPage(found, page);
 
   return {
-    otherWays,
-    questions: questions.map(({ _count, answerExplanations, content, format, id }) => ({
+    nextPage,
+    questions: rows.map(({ _count, answerExplanations, content, format, id }) => ({
       content: z.json().parse(content),
       explanations: answerExplanations.map((row) => toExplanation(row)),
       format,
       id,
       onScreen: _count.steps > 0,
     })),
+  };
+}
+
+/** What a lesson brings beyond its screens: its questions, its topics and its other versions. */
+export async function readLessonPractice(actor: BrandActor, lessonId: string) {
+  const topics = await findTopics(lessonId);
+  const skillIds = topics.map(({ skill }) => skill.id);
+
+  const [{ nextPage, questions }, otherWays] = await Promise.all([
+    readQuestions(actor, { page: 1, skillIds }),
+    findOtherWays({ actor, lessonId, skillIds }),
+  ]);
+
+  return {
+    nextQuestionsPage: nextPage,
+    otherWays,
+    questions,
     topics: topics.map(({ skill }) => skill),
   };
 }
+
+export const listLessonQuestions = defineCapability({
+  command: "lesson questions",
+  description:
+    "What practice and review ask about one lesson, a page at a time. get_lesson has the first page; ask here for the others when its nextQuestionsPage isn't null.",
+  effect: "read",
+  input: z.strictObject({ lessonId: uuidSchema(), page: pageSchema }),
+  name: "list_lesson_questions",
+  output: z.object({ nextPage: nextPageSchema, questions: z.array(questionSchema) }),
+  path: "/lessons/{lessonId}/questions",
+  role: "member",
+  run: async (actor, { lessonId, page }) => {
+    const lesson = await prisma.lesson.findFirst({
+      select: { id: true },
+      where: {
+        ...lessonsOwnedBy(actor.organizationId),
+        id: lessonId,
+        ownerId: null,
+        ...contentSeenBy(actor),
+      },
+    });
+
+    if (!lesson) {
+      return NOT_FOUND;
+    }
+
+    const topics = await findTopics(lessonId);
+    const skillIds = topics.map(({ skill }) => skill.id);
+    return { data: await readQuestions(actor, { page, skillIds }), status: "ok" };
+  },
+  summary: "One lesson's practice questions",
+  title: "Practice questions",
+});

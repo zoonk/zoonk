@@ -11,6 +11,7 @@ import {
   CUSTOMER_TEXT_NOTICE,
   customerNoticeSchema,
 } from "../_utils/customer-text";
+import { NOT_FOUND } from "../_utils/not-found";
 import { nextPageSchema, pageSchema, readPage, toNextPage, toPage } from "../_utils/pages";
 import { defineCapability } from "../define-capability";
 
@@ -110,7 +111,7 @@ export const getProblem = defineCapability({
     ]);
 
     if (!problem) {
-      return { message: "Nothing of yours has that id.", status: "notFound" };
+      return NOT_FOUND;
     }
 
     return {

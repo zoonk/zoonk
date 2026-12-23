@@ -140,6 +140,24 @@
   },
   {
     "arguments": [
+      "lessonId"
+    ],
+    "command": "lesson questions",
+    "description": "What practice and review ask about one lesson, a page at a time. get_lesson has the first page; ask here for the others when its nextQuestionsPage isn't null.",
+    "file": false,
+    "method": "GET",
+    "options": [
+      {
+        "fallback": 1,
+        "name": "page",
+        "type": "integer"
+      }
+    ],
+    "path": "/lessons/{lessonId}/questions",
+    "summary": "One lesson's practice questions"
+  },
+  {
+    "arguments": [
       "chapterId"
     ],
     "command": "chapter map",

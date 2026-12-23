@@ -105,14 +105,20 @@ export async function getBrandLesson({
   const skills = lesson.skills.map(({ skill }) => skill);
   const skillIds = skills.map(({ id }) => id);
 
-  const [items, otherWays, steps, topics] = await Promise.all([
+  const practiced = practicedWith({ organizationId: ownerId, skillIds });
+
+  const [items, retired, otherWays, steps, topics] = await Promise.all([
     prisma.item.findMany({
       include: {
         answerExplanations: { orderBy: { id: "asc" } },
         mediaAsset: { select: { url: true } },
       },
       orderBy: { id: "asc" },
-      where: practicedWith({ organizationId: ownerId, skillIds }),
+      where: { ...practiced, retiredAt: null },
+    }),
+    prisma.item.findMany({
+      select: { id: true },
+      where: { ...practiced, retiredAt: { not: null } },
     }),
     findOtherWays({ actor: reader, lessonId, skillIds }),
     findEditedSteps(lessonId),
@@ -125,7 +131,7 @@ export async function getBrandLesson({
   ]);
 
   const applied = await readApplied({
-    itemIds: items.map((item) => item.id),
+    itemIds: [...items, ...retired].map((item) => item.id),
     lessonId,
     organizationId: ownerId,
     skillIds,
@@ -150,16 +156,14 @@ export async function getBrandLesson({
       isOnlyOne: lesson.chapters.some(({ chapter }) => chapter._count.lessons === 1),
       language: lesson.language,
       otherWays,
-      questions: items
-        .filter((item) => item.retiredAt === null)
-        .map(({ answerExplanations, content, format, id, mediaAsset }) => ({
-          content: toContent(content),
-          format,
-          id,
-          isTyped: isTypedFormat(format),
-          picture: mediaAsset && toWebFile(mediaAsset.url),
-          savedAnswers: answerExplanations.map((answer) => toExplained(answer)),
-        })),
+      questions: items.map(({ answerExplanations, content, format, id, mediaAsset }) => ({
+        content: toContent(content),
+        format,
+        id,
+        isTyped: isTypedFormat(format),
+        picture: mediaAsset && toWebFile(mediaAsset.url),
+        savedAnswers: answerExplanations.map((answer) => toExplained(answer)),
+      })),
       screens,
       title: lesson.title,
       topics,
