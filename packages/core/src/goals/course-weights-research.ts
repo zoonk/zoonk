@@ -7,6 +7,7 @@ import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getGoalsCacheTag } from "../cache/tags";
 import { getCutoffTarget } from "../exams/cutoffs/cutoff-target";
 import { formatExamName } from "../exams/exam-name";
+import { oweAskedLessons } from "../follow-ups/owe-asked-lessons";
 import { oweFollowUps } from "../follow-ups/owe-follow-ups";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { readOfficialExamStructure } from "../library/exams/official-exam-structure";
@@ -166,6 +167,8 @@ async function copyToGoal({
       followUps: [{ input: { goalId }, kind: "refreshPath" }],
       userId: goal.userId,
     });
+
+    await oweAskedLessons({ db: tx, goalId });
 
     return true;
   });
