@@ -304,7 +304,7 @@ test("writes a question into a lesson, keeps it through a refresh and a colleagu
   await publish.click();
 
   await expect(page.locator("[data-slot=toast-title]")).toHaveText("The lesson is updated");
-  await expect(page.getByText("A colleague’s newer words.")).toBeVisible();
+  await expect(page.getByRole("article", { name: "A colleague’s newer words." })).toBeVisible();
 
   const after = await prisma.step.findMany({ orderBy: { position: "asc" }, where: current });
 
