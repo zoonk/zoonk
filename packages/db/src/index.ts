@@ -33,6 +33,7 @@ export type {
   Attempt,
   BrandBillNoticeKind,
   BrandChargeKind,
+  BrandChargeWork,
   BrandClaimProof,
   BrandDocument,
   BrandDomain,
