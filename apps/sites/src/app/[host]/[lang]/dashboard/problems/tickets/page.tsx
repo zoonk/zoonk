@@ -1,5 +1,5 @@
+import { DashboardChildPage } from "@/components/dashboard/dashboard-page";
 import { TicketImport } from "@/components/dashboard/ticket-import";
-import { DashboardChildPage } from "@zoonk/dashboard/page/child-page";
 import { getExtracted } from "next-intl/server";
 
 export default async function TicketsPage() {

@@ -1,11 +1,11 @@
 "use client";
 
+import { publishEditAction } from "@/lib/dashboard/change-actions";
 import { type CompanyJobDetail } from "@zoonk/core/brands/openings/get-company-job";
-import { publishEditAction } from "@zoonk/dashboard/changes/change-actions";
-import { usePublish } from "@zoonk/dashboard/changes/use-publish";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
+import { usePublish } from "../use-publish";
 
 /** Closing takes a job off every list. The plans people started for it stay. */
 export function JobActions({ job }: { job: CompanyJobDetail }) {

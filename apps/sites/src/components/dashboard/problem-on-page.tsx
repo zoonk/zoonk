@@ -1,11 +1,11 @@
 "use client";
 
-import { publishEditAction } from "@zoonk/dashboard/changes/change-actions";
-import { usePublish } from "@zoonk/dashboard/changes/use-publish";
+import { publishEditAction } from "@/lib/dashboard/change-actions";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
+import { usePublish } from "./use-publish";
 
 /** Puts a problem a visitor brought where every visitor sees it, or takes it off again. */
 export function ProblemOnPageBar({ onPage, problemId }: { onPage: boolean; problemId: string }) {

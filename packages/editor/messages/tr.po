@@ -1,0 +1,811 @@
+msgid ""
+msgstr ""
+"Language: tr\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @eloqnt/format-po\n"
+"X-Message-Key: msgctxt\n"
+
+#: src/changes/their-change.tsx
+msgctxt "of_sdm"
+msgid "Someone else changed this to “{words}”."
+msgstr "Başka biri bunu “{words}” olarak değiştirdi."
+
+#: src/changes/their-change.tsx
+msgctxt "OrLCWT"
+msgid "Someone else left this empty."
+msgstr "Başka biri bunu boş bıraktı."
+
+#: src/changes/their-change.tsx
+msgctxt "Qp9Pbl"
+msgid "Someone else changed this too."
+msgstr "Başka biri bunu da değiştirdi."
+
+#. Drops what I typed and keeps what a teammate wrote instead.
+#: src/changes/their-change.tsx
+msgctxt "UXz3wv"
+msgid "Use theirs"
+msgstr "Onunkini kullan"
+
+#: src/changes/undo-change.tsx
+#: src/changes/use-publish.ts
+#: src/lesson/use-lesson-parts.ts
+msgctxt "JkS37H"
+msgid "Undo"
+msgstr "Geri al"
+
+#. Taken away from learners.
+#: src/changes/use-change-kind-words.ts
+msgctxt "KQvWvD"
+msgid "Deleted"
+msgstr ""
+
+#. Something new was made.
+#: src/changes/use-change-kind-words.ts
+msgctxt "rIAJlE"
+msgid "Added"
+msgstr "Eklendi"
+
+#. A screen frames or underlines other words of its text.
+#: src/changes/use-change-kind-words.ts
+msgctxt "Nwz2Gk"
+msgid "Frame or underline"
+msgstr ""
+
+#. Two problems count as one now.
+#: src/changes/use-change-kind-words.ts
+msgctxt "9O0Gdr"
+msgid "Merged"
+msgstr "Birleştirildi"
+
+#: src/changes/use-change-kind-words.ts
+msgctxt "0OqCZG"
+msgid "New order"
+msgstr "Yeni sıralama"
+
+#. A screen got another picture, or lost its own.
+#: src/changes/use-change-kind-words.ts
+msgctxt "wvoA3H"
+msgid "Picture"
+msgstr ""
+
+#. A new version of a company's product.
+#: src/changes/use-change-kind-words.ts
+msgctxt "cto4CV"
+msgid "New release"
+msgstr "Yeni sürüm"
+
+#. Taken out of something.
+#: src/changes/use-change-kind-words.ts
+msgctxt "KGzfLt"
+msgid "Removed"
+msgstr "Kaldırıldı"
+
+#. Brought back after it was deleted.
+#: src/changes/use-change-kind-words.ts
+msgctxt "1PgX-Y"
+msgid "Brought back"
+msgstr "Geri getirildi"
+
+#. A lesson that is written again.
+#: src/changes/use-change-kind-words.ts
+msgctxt "AxgRz5"
+msgid "New version"
+msgstr "Yeni sürüm"
+
+#. What a screen of a lesson shows beside its words changed, such as its icon.
+#: src/changes/use-change-kind-words.ts
+msgctxt "vvEp64"
+msgid "How a screen looks"
+msgstr ""
+
+#. Two problems no longer count as one.
+#: src/changes/use-change-kind-words.ts
+msgctxt "-cif1G"
+msgid "Separated"
+msgstr "Ayrıldı"
+
+#. A screen of a lesson says it comes from another document.
+#. Picks the company's own document a lesson's screen comes from.
+#: src/changes/use-change-kind-words.ts
+#: src/lesson/screen-menu.tsx
+msgctxt "_xA1dq"
+msgid "Where it’s from"
+msgstr ""
+
+#: src/changes/use-publish.ts
+msgctxt "CXg3Hg"
+msgid "Someone else changed this first. Check it and try again."
+msgstr "Bunu senden önce başka biri değiştirmiş. Kontrol edip tekrar dene."
+
+#: src/changes/use-publish.ts
+msgctxt "Xo33TH"
+msgid "Only an owner or an admin can do this."
+msgstr "Bunu yalnızca bir sahip veya yönetici yapabilir."
+
+#: src/changes/use-publish.ts
+msgctxt "TChwDH"
+msgid "Your monthly limit is full. This goes live once it’s raised."
+msgstr "Aylık sınırına ulaştın. Sınır artırılınca yayımlanır."
+
+#: src/changes/use-publish.ts
+msgctxt "V-QUKb"
+msgid "This needs new pictures or audio. It goes live when they’re ready."
+msgstr "Yeni görsel veya ses gerekiyor. Hazır olduklarında yayımlanır."
+
+#: src/changes/use-publish.ts
+msgctxt "ihuepD"
+msgid "Subscribe to change your page and its courses."
+msgstr "Sayfanı ve kurslarını değiştirmek için abone ol."
+
+#: src/changes/use-publish.ts
+msgctxt "wdDqLU"
+msgid "Someone changed it since, so it stays."
+msgstr "Bu arada biri değiştirmiş, o yüzden olduğu gibi kalıyor."
+
+#. A change someone took back later.
+#: src/changes/use-publish.ts
+#: src/lesson/lesson-history.tsx
+msgctxt "Egy6OC"
+msgid "Undone"
+msgstr "Geri alındı"
+
+#: src/lesson/add-screen.tsx
+msgctxt "ZBrwOC"
+msgid "Show an example"
+msgstr ""
+
+#: src/lesson/add-screen.tsx
+msgctxt "If0eKe"
+msgid "Explain something"
+msgstr ""
+
+#: src/lesson/add-screen.tsx
+msgctxt "m5adJy"
+msgid "Let them guess"
+msgstr ""
+
+#: src/lesson/add-screen.tsx
+msgctxt "SQ_uG1"
+msgid "Match pairs"
+msgstr ""
+
+#: src/lesson/add-screen.tsx
+msgctxt "h0FQVu"
+msgid "Put steps in order"
+msgstr ""
+
+#: src/lesson/add-screen.tsx
+msgctxt "iPfRms"
+msgid "Ask a question"
+msgstr ""
+
+#: src/lesson/add-screen.tsx
+msgctxt "5xgqZu"
+msgid "Sum it up"
+msgstr ""
+
+#: src/lesson/add-screen.tsx
+msgctxt "9yzaMX"
+msgid "Sort into groups"
+msgstr ""
+
+#: src/lesson/add-screen.tsx
+msgctxt "3JvT-D"
+msgid "Add a screen"
+msgstr ""
+
+#. Closes what's open.
+#: src/lesson/add-screen.tsx
+msgctxt "rbrahO"
+msgid "Close"
+msgstr "Kapat"
+
+#: src/lesson/add-screen.tsx
+msgctxt "KtgcGt"
+msgid "Add a screen here"
+msgstr ""
+
+#: src/lesson/ask-for-change.tsx
+msgctxt "-vvKbq"
+msgid "That isn’t about this line. Say how it should read."
+msgstr "Bu satırla ilgili değil. Nasıl yazılması gerektiğini söyle."
+
+#: src/lesson/ask-for-change.tsx
+msgctxt "0lIumK"
+msgid "Your monthly limit is full. You can still type the change yourself."
+msgstr "Aylık sınırın doldu. Değişikliği yine de kendin yazabilirsin."
+
+#: src/lesson/ask-for-change.tsx
+#: src/lesson/screen-picture.tsx
+msgctxt "IlMuZH"
+msgid "That didn’t work. Try again."
+msgstr "İşlem başarısız oldu. Tekrar dene."
+
+#: src/lesson/ask-for-change.tsx
+msgctxt "rzYQ6t"
+msgid "Say what to change"
+msgstr "Neyi değiştireceğini söyle"
+
+#: src/lesson/ask-for-change.tsx
+msgctxt "fhLI1U"
+msgid "Say what to change…"
+msgstr "Neyi değiştireceğini söyle…"
+
+#: src/lesson/ask-for-change.tsx
+msgctxt "8_DW2b"
+msgid "Rewrite this line"
+msgstr "Bu satırı yeniden yaz"
+
+#: src/lesson/being-written.tsx
+msgctxt "6GFiAs"
+msgid "Writing this lesson…"
+msgstr ""
+
+#: src/lesson/content-blocks.tsx
+#: src/lesson/row-mark.tsx
+msgctxt "_g2zOj"
+msgid "Right answer"
+msgstr "Doğru cevap"
+
+#: src/lesson/content-blocks.tsx
+msgctxt "qmYj4X"
+msgid "Tap the circle beside the right answer."
+msgstr ""
+
+#: src/lesson/editable-line.tsx
+#: src/lesson/screen-menu.tsx
+msgctxt "wmFdws"
+msgid "Move up"
+msgstr ""
+
+#: src/lesson/editable-line.tsx
+#: src/lesson/screen-menu.tsx
+msgctxt "H_r5m6"
+msgid "Move down"
+msgstr ""
+
+#: src/lesson/editable-line.tsx
+#: src/lesson/screen-menu.tsx
+msgctxt "K3r6DQ"
+msgid "Delete"
+msgstr ""
+
+#. Makes the selected words bold.
+#: src/lesson/editable-line.tsx
+msgctxt "Dkkmwm"
+msgid "Bold"
+msgstr "Kalın"
+
+#: src/lesson/editable-line.tsx
+msgctxt "q2mtTy"
+msgid "Change this line"
+msgstr "Bu satırı değiştir"
+
+#: src/lesson/editable-line.tsx
+msgctxt "JyoXIh"
+msgid "That’s too long to read on a phone. Move some of it to a new screen."
+msgstr ""
+
+#: src/lesson/editable-line.tsx
+#: src/lesson/screen-picture.tsx
+msgctxt "jbl2uP"
+msgid "Fill this in."
+msgstr ""
+
+#: src/lesson/lesson-editor.tsx
+msgctxt "iwp2S0"
+msgid "Screens"
+msgstr "Ekranlar"
+
+#: src/lesson/lesson-editor.tsx
+msgctxt "xxTFGn"
+msgid "New screen"
+msgstr ""
+
+#: src/lesson/lesson-editor.tsx
+msgctxt "XPKvU_"
+msgid "The lesson is updated"
+msgstr "Ders güncellendi"
+
+#: src/lesson/lesson-editor.tsx
+msgctxt "hO0-pA"
+msgid "Making the new pictures and audio. It takes a minute."
+msgstr "Yeni görselleri ve sesi hazırlıyoruz. Bir dakika sürer."
+
+#. Throws away edits that aren't live yet.
+#: src/lesson/lesson-editor.tsx
+msgctxt "nmpevl"
+msgid "Discard"
+msgstr "Değişiklikleri sil"
+
+#. Puts an edit live on a company's page.
+#: src/lesson/lesson-editor.tsx
+msgctxt "syEQFE"
+msgid "Publish"
+msgstr "Yayımla"
+
+#: src/lesson/lesson-history.tsx
+msgctxt "jJ_VTG"
+msgid "Past changes"
+msgstr "Geçmiş değişiklikler"
+
+#: src/lesson/lesson-ideas.tsx
+msgctxt "CYKVAJ"
+msgid "What it covers, before people start (optional)"
+msgstr ""
+
+#: src/lesson/lesson-ideas.tsx
+msgctxt "zb_zTd"
+msgid "Its short name, for the start of the lesson"
+msgstr ""
+
+#: src/lesson/lesson-topics.tsx
+msgctxt "x5UKhL"
+msgid "Review calls this lesson’s topic"
+msgstr ""
+
+#. Puts a frame with the word Example around the selected sentence.
+#: src/lesson/line-marks.tsx
+msgctxt "2eAKP7"
+msgid "Frame it as an example"
+msgstr ""
+
+#. Underlines the selected words.
+#: src/lesson/line-marks.tsx
+msgctxt "SOtMvF"
+msgid "Underline"
+msgstr ""
+
+#: src/lesson/other-ways.tsx
+msgctxt "PkvZeI"
+msgid "For people who need it another way"
+msgstr ""
+
+#: src/lesson/practice-questions.tsx
+msgctxt "CKpQbN"
+msgid "New question"
+msgstr ""
+
+#: src/lesson/practice-questions.tsx
+msgctxt "Gta773"
+msgid "Delete this question"
+msgstr ""
+
+#: src/lesson/practice-questions.tsx
+msgctxt "ZsT0Tx"
+msgid "Practice questions"
+msgstr ""
+
+#: src/lesson/practice-questions.tsx
+msgctxt "PmnsLm"
+msgid "Add a question"
+msgstr ""
+
+#: src/lesson/row-mark.tsx
+msgctxt "KJ6_eq"
+msgid "The step with the mistake"
+msgstr ""
+
+#. An answer to a true or false question.
+#: src/lesson/row-mark.tsx
+msgctxt "KKkUks"
+msgid "True"
+msgstr ""
+
+#. An answer to a true or false question.
+#: src/lesson/row-mark.tsx
+msgctxt "rxqs5U"
+msgid "False"
+msgstr ""
+
+#: src/lesson/saved-answers.tsx
+msgctxt "8h1QkO"
+msgid "When someone answers “{answer}”"
+msgstr ""
+
+#: src/lesson/saved-answers.tsx
+msgctxt "4Pm2_I"
+msgid "When someone taps “Explain in more detail”"
+msgstr ""
+
+#: src/lesson/saved-answers.tsx
+msgctxt "o9s1Lr"
+msgid "When someone taps “Give me another example”"
+msgstr ""
+
+#: src/lesson/saved-answers.tsx
+msgctxt "oHBF5N"
+msgid "When someone taps “Explain it more simply”"
+msgstr ""
+
+#: src/lesson/saved-answers.tsx
+msgctxt "PWkJJ0"
+msgid "A wrong answer someone may type"
+msgstr ""
+
+#: src/lesson/saved-answers.tsx
+msgctxt "lH0xjC"
+msgid "What the buddy drew when someone asked"
+msgstr ""
+
+#: src/lesson/saved-answers.tsx
+msgctxt "i0aK_t"
+msgid "Delete this drawing"
+msgstr ""
+
+#: src/lesson/saved-answers.tsx
+msgctxt "6ljUUL"
+msgid "Explain a wrong answer"
+msgstr ""
+
+#: src/lesson/saved-answers.tsx
+msgctxt "HgA6Wz"
+msgid "{count, plural, one {# saved answer} other {# saved answers}}"
+msgstr ""
+
+#: src/lesson/screen-card.tsx
+msgctxt "4rTn6X"
+msgid "Someone else deleted this screen. It comes back if you publish."
+msgstr ""
+
+#: src/lesson/screen-list.tsx
+msgctxt "x4ykYS"
+msgid "That’s {count, number} screens, as many as a lesson holds. Start another lesson for the rest."
+msgstr ""
+
+#: src/lesson/screen-list.tsx
+msgctxt "HxDd7_"
+msgid "Add a question or something to do, so people learn by trying."
+msgstr ""
+
+#: src/lesson/screen-menu.tsx
+msgctxt "4ItSuj"
+msgid "Change the screen “{name}”"
+msgstr ""
+
+#: src/lesson/screen-menu.tsx
+msgctxt "mw9jVA"
+msgid "Add a title"
+msgstr ""
+
+#. Adds what happens before a question is asked.
+#: src/lesson/screen-menu.tsx
+msgctxt "sLqKfo"
+msgid "Set the scene"
+msgstr ""
+
+#: src/lesson/screen-menu.tsx
+msgctxt "Do_8Pd"
+msgid "Change the picture"
+msgstr ""
+
+#: src/lesson/screen-menu.tsx
+msgctxt "x7-IxE"
+msgid "Add a picture"
+msgstr ""
+
+#. Opens what the buddy, the character people ask for help in a lesson, answers on a screen.
+#: src/lesson/screen-menu.tsx
+msgctxt "-hu1g4"
+msgid "What the buddy says"
+msgstr ""
+
+#. Takes the small drawing beside a screen's text off.
+#: src/lesson/screen-menu.tsx
+msgctxt "mibf8j"
+msgid "Take the icon off"
+msgstr ""
+
+#. Takes a chart or a map off a screen.
+#: src/lesson/screen-menu.tsx
+msgctxt "cRE6zh"
+msgid "Take the drawing off"
+msgstr ""
+
+#: src/lesson/screen-picture.tsx
+msgctxt "zjJZYt"
+msgid "What should it show?"
+msgstr ""
+
+#: src/lesson/screen-picture.tsx
+msgctxt "dHVHTn"
+msgid "What it shows, for people who can’t see it"
+msgstr ""
+
+#: src/lesson/screen-picture.tsx
+msgctxt "aPdRm4"
+msgid "That picture is over 20 MB. Choose a smaller one."
+msgstr ""
+
+#: src/lesson/screen-picture.tsx
+msgctxt "iWjB4g"
+msgid "That picture is too small to look sharp. Choose a larger one."
+msgstr "Bu görsel net görünemeyecek kadar küçük. Daha büyük bir tane seç."
+
+#: src/lesson/screen-picture.tsx
+msgctxt "G2pojt"
+msgid "We couldn’t open that picture. Try a PNG or JPEG."
+msgstr "Bu görseli açamadık. PNG veya JPEG dene."
+
+#: src/lesson/screen-picture.tsx
+msgctxt "dK4cF6"
+msgid "We draw it when you publish."
+msgstr ""
+
+#: src/lesson/screen-picture.tsx
+msgctxt "Fm7IyX"
+msgid "Change this picture"
+msgstr ""
+
+#: src/lesson/screen-picture.tsx
+msgctxt "aGApp_"
+msgid "Use another picture"
+msgstr ""
+
+#: src/lesson/screen-picture.tsx
+msgctxt "viYHy1"
+msgid "Use my picture"
+msgstr ""
+
+#: src/lesson/screen-picture.tsx
+msgctxt "uUETXc"
+msgid "Draw one for me"
+msgstr ""
+
+#. Takes a picture off a screen.
+#: src/lesson/screen-picture.tsx
+msgctxt "4r0NB1"
+msgid "Take it off"
+msgstr ""
+
+#: src/lesson/screen-picture.tsx
+msgctxt "47FYwb"
+msgid "Cancel"
+msgstr "İptal et"
+
+#: src/lesson/source-picker.tsx
+msgctxt "szyi1Q"
+msgid "Page (optional)"
+msgstr ""
+
+#: src/lesson/source-picker.tsx
+msgctxt "Cns1PS"
+msgid "Where does this screen come from?"
+msgstr ""
+
+#: src/lesson/source-picker.tsx
+msgctxt "7ksMcF"
+msgid "Search your documents"
+msgstr ""
+
+#: src/lesson/source-picker.tsx
+msgctxt "VcxM-8"
+msgid "Search…"
+msgstr "Ara…"
+
+#: src/lesson/source-picker.tsx
+msgctxt "15RlJT"
+msgid "Nothing in your documents has that name."
+msgstr ""
+
+#: src/lesson/source-picker.tsx
+msgctxt "F94DVs"
+msgid "Add a document first, then name it here."
+msgstr ""
+
+#. Shows the picked source under the screen.
+#: src/lesson/source-picker.tsx
+msgctxt "VfVs32"
+msgid "Use it"
+msgstr ""
+
+#: src/lesson/source-picker.tsx
+msgctxt "0lt1By"
+msgid "Take off “{title}”"
+msgstr ""
+
+#: src/lesson/source-picker.tsx
+msgctxt "hAInJW"
+msgid "{title}, page {page}"
+msgstr ""
+
+#: src/lesson/source-picker.tsx
+msgctxt "4db5wg"
+msgid "Change where it comes from: {name}"
+msgstr ""
+
+#: src/lesson/use-hint-words.ts
+msgctxt "ZG7PJx"
+msgid "Another way to say it that counts as right"
+msgstr ""
+
+#. [lesson-answer] Where someone types one of a question's answers.
+#: src/lesson/use-hint-words.ts
+msgctxt "answerHint"
+msgid "Answer"
+msgstr ""
+
+#: src/lesson/use-hint-words.ts
+msgctxt "2RR7jG"
+msgid "What people read"
+msgstr ""
+
+#. What a card people match or sort says.
+#: src/lesson/use-hint-words.ts
+msgctxt "hmnIY5"
+msgid "Card"
+msgstr ""
+
+#: src/lesson/use-hint-words.ts
+msgctxt "2d30Tb"
+msgid "Why it goes there"
+msgstr ""
+
+#: src/lesson/use-hint-words.ts
+msgctxt "npLkK3"
+msgid "The situation, before the question (optional)"
+msgstr ""
+
+#: src/lesson/use-hint-words.ts
+msgctxt "WJgdEY"
+msgid "How it should be"
+msgstr ""
+
+#: src/lesson/use-hint-words.ts
+msgctxt "rX3s1R"
+msgid "What a good answer does"
+msgstr ""
+
+#: src/lesson/use-hint-words.ts
+msgctxt "7oGP2X"
+msgid "Why that step is wrong"
+msgstr ""
+
+#: src/lesson/use-hint-words.ts
+msgctxt "g6WsmK"
+msgid "An example from everyday life"
+msgstr ""
+
+#: src/lesson/use-hint-words.ts
+msgctxt "GT9c5P"
+msgid "Say it in a few short sentences"
+msgstr ""
+
+#: src/lesson/use-hint-words.ts
+msgctxt "2LCg6d"
+msgid "A hint that helps without giving the answer"
+msgstr ""
+
+#. [noun] The name of a group people sort cards into.
+#: src/lesson/use-hint-words.ts
+msgctxt "HpoDwk"
+msgid "Group"
+msgstr ""
+
+#: src/lesson/use-hint-words.ts
+msgctxt "q2OG3p"
+msgid "What belongs in it"
+msgstr ""
+
+#: src/lesson/use-hint-words.ts
+msgctxt "_7bwAo"
+msgid "What a good answer mentions"
+msgstr ""
+
+#: src/lesson/use-hint-words.ts
+msgctxt "k_3S19"
+msgid "A good answer"
+msgstr ""
+
+#: src/lesson/use-hint-words.ts
+msgctxt "yDKYDz"
+msgid "What happens, or what someone wants to do"
+msgstr ""
+
+#: src/lesson/use-hint-words.ts
+msgctxt "TB_XSk"
+msgid "What people do here"
+msgstr ""
+
+#. [lesson-question] Where someone types the question a screen asks.
+#: src/lesson/use-hint-words.ts
+msgctxt "questionHint"
+msgid "Question"
+msgstr ""
+
+#: src/lesson/use-hint-words.ts
+msgctxt "nZdoJz"
+msgid "Why it’s right"
+msgstr ""
+
+#: src/lesson/use-hint-words.ts
+msgctxt "2W9YJN"
+msgid "How it ends"
+msgstr ""
+
+#: src/lesson/use-hint-words.ts
+msgctxt "RX_f02"
+msgid "What people read once they answer"
+msgstr ""
+
+#: src/lesson/use-hint-words.ts
+msgctxt "Fpdy8E"
+msgid "Something that’s true or false"
+msgstr ""
+
+#. One step of an example or of a process.
+#: src/lesson/use-hint-words.ts
+msgctxt "jXd_F7"
+msgid "Step"
+msgstr ""
+
+#: src/lesson/use-hint-words.ts
+msgctxt "0qeRvF"
+msgid "Why it comes after the step before"
+msgstr ""
+
+#: src/lesson/use-hint-words.ts
+msgctxt "5eZQtm"
+msgid "What to remember"
+msgstr ""
+
+#: src/lesson/use-hint-words.ts
+msgctxt "AhpJAi"
+msgid "Title (optional)"
+msgstr ""
+
+#: src/lesson/use-hint-words.ts
+msgctxt "4mT4Vr"
+msgid "Why it’s wrong"
+msgstr ""
+
+#: src/lesson/use-hint-words.ts
+msgctxt "16uCVf"
+msgid "Add another right wording"
+msgstr ""
+
+#: src/lesson/use-hint-words.ts
+msgctxt "zemhXT"
+msgid "Add an answer"
+msgstr ""
+
+#: src/lesson/use-hint-words.ts
+msgctxt "oLpiKz"
+msgid "Add a card"
+msgstr ""
+
+#: src/lesson/use-hint-words.ts
+msgctxt "cako1Z"
+msgid "Add a group"
+msgstr ""
+
+#: src/lesson/use-hint-words.ts
+msgctxt "y6UP5K"
+msgid "Add a hint"
+msgstr ""
+
+#: src/lesson/use-hint-words.ts
+msgctxt "JVsiOv"
+msgid "Add a point"
+msgstr ""
+
+#: src/lesson/use-hint-words.ts
+msgctxt "M7yWj3"
+msgid "Add a pair"
+msgstr ""
+
+#: src/lesson/use-hint-words.ts
+msgctxt "nj4dGB"
+msgid "Add a step"
+msgstr ""
+
+#: src/lesson/use-hint-words.ts
+msgctxt "jOi0XB"
+msgid "Add an idea"
+msgstr ""
+
+#: src/lesson/use-lesson-parts.ts
+msgctxt "Xx-jCt"
+msgid "Screen deleted"
+msgstr ""

@@ -1,7 +1,7 @@
 @import "@zoonk/player/questions/sources.css";
 
 @source "../";
-@source "../../../../packages/dashboard/src";
+@source "../../../../packages/editor/src";
 @source "../../../../packages/learner-web/src";
 @source "../../../../packages/learn/src";
 @source "../../../../packages/player/src";

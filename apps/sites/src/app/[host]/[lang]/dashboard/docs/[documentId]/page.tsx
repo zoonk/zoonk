@@ -1,12 +1,12 @@
+import { DashboardChildPage, PendingTitle } from "@/components/dashboard/dashboard-page";
 import { DocumentActions } from "@/components/dashboard/docs/document-actions";
 import { DocumentFacts } from "@/components/dashboard/docs/document-facts";
 import { DocumentPages } from "@/components/dashboard/docs/document-pages";
 import { DocumentProblem } from "@/components/dashboard/docs/document-problem";
+import { ListPages } from "@/components/dashboard/list-pages";
+import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
+import { readyOrMissing, toPageNumber } from "@/lib/dashboard-answer";
 import { getBrandDocument } from "@zoonk/core/brands/documents/list-brand-documents";
-import { DashboardChildPage, PendingTitle } from "@zoonk/dashboard/page/child-page";
-import { readyOrMissing, toPageNumber } from "@zoonk/dashboard/page/dashboard-answer";
-import { ListPages } from "@zoonk/dashboard/page/list-pages";
-import { RowsSkeleton } from "@zoonk/dashboard/page/rows-skeleton";
 import { RefreshUntilReady } from "@zoonk/learner-web/lib/http/refresh-until-ready";
 import { SoftBreaks } from "@zoonk/ui/components/soft-breaks";
 import { getExtracted } from "next-intl/server";

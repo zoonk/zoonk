@@ -1,4 +1,3 @@
-import { CopyButton } from "@zoonk/dashboard/page/copy-button";
 import {
   ListGroup,
   ListRowContent,
@@ -9,6 +8,7 @@ import {
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { GlobeIcon, LanguagesIcon, LinkIcon, type LucideIcon, TicketIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { CopyButton } from "./copy-button";
 import { PagePreview } from "./page-preview";
 
 function NextRow({

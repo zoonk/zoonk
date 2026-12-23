@@ -1,7 +1,7 @@
 "use client";
 
+import { skipUnreadPagesAction } from "@/lib/dashboard/document-actions";
 import { type DocumentSummary } from "@zoonk/core/brands/documents/list-brand-documents";
-import { skipUnreadPagesAction } from "@zoonk/dashboard/documents/document-actions";
 import { Callout } from "@zoonk/learn/_components/callout";
 import { Button } from "@zoonk/ui/components/button";
 import { showErrorToast } from "@zoonk/ui/components/toast";

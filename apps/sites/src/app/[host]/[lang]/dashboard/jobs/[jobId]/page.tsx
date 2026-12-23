@@ -1,13 +1,13 @@
+import { DashboardChildPage, PendingTitle } from "@/components/dashboard/dashboard-page";
 import { JobActions } from "@/components/dashboard/jobs/job-actions";
 import { JobFacts, JobSummary } from "@/components/dashboard/jobs/job-facts";
+import { ListPages } from "@/components/dashboard/list-pages";
 import { PeopleRows } from "@/components/dashboard/people-list";
+import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
+import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
+import { readyOrMissing, toPageNumber } from "@/lib/dashboard-answer";
 import { getCompanyJob } from "@zoonk/core/brands/openings/get-company-job";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
-import { DashboardChildPage, PendingTitle } from "@zoonk/dashboard/page/child-page";
-import { readyOrMissing, toPageNumber } from "@zoonk/dashboard/page/dashboard-answer";
-import { ListPages } from "@zoonk/dashboard/page/list-pages";
-import { RowsSkeleton } from "@zoonk/dashboard/page/rows-skeleton";
-import { SubscribeInvite } from "@zoonk/dashboard/page/subscribe-invite";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";

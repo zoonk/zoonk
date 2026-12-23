@@ -1,8 +1,8 @@
+import { DashboardChildPage } from "@/components/dashboard/dashboard-page";
 import { JobsPageSettings } from "@/components/dashboard/jobs/jobs-page-settings";
+import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
+import { readyOrMissing } from "@/lib/dashboard-answer";
 import { listCompanyJobs } from "@zoonk/core/brands/openings/list-company-jobs";
-import { DashboardChildPage } from "@zoonk/dashboard/page/child-page";
-import { readyOrMissing } from "@zoonk/dashboard/page/dashboard-answer";
-import { SubscribeInvite } from "@zoonk/dashboard/page/subscribe-invite";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";

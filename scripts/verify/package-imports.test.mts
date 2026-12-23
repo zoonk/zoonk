@@ -81,7 +81,7 @@ describe("packages", () => {
       'import { d } from "@zoonk/core/brands/sites/request";',
     ].join("\n");
 
-    const file = "packages/dashboard/src/example.ts";
+    const file = "packages/editor/src/example.ts";
 
     expect(
       readSpecifiers(file, text).filter((specifier) => leadsToApp(file, specifier)),

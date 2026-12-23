@@ -1,8 +1,8 @@
+import { DashboardChildPage } from "@/components/dashboard/dashboard-page";
 import { AddDocument } from "@/components/dashboard/docs/add-document";
+import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
+import { readyOrMissing } from "@/lib/dashboard-answer";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
-import { DashboardChildPage } from "@zoonk/dashboard/page/child-page";
-import { readyOrMissing } from "@zoonk/dashboard/page/dashboard-answer";
-import { SubscribeInvite } from "@zoonk/dashboard/page/subscribe-invite";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 

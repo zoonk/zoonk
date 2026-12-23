@@ -95,16 +95,34 @@ msgctxt "D3idYv"
 msgid "Settings"
 msgstr "Impostazioni"
 
+#: src/app/[host]/[lang]/dashboard/courses/[courseId]/[lessonId]/page.tsx
+#: src/app/[host]/[lang]/dashboard/courses/[courseId]/page.tsx
+#: src/app/[host]/[lang]/dashboard/courses/new/page.tsx
+#: src/app/[host]/[lang]/dashboard/courses/page.tsx
+#: src/components/dashboard/courses/course-screen.tsx
+#: src/components/dashboard/dashboard-pages.ts
+msgctxt "R85gsW"
+msgid "Courses"
+msgstr "Corsi"
+
+#: src/app/[host]/[lang]/dashboard/courses/[courseId]/[lessonId]/page.tsx
+msgctxt "-rk73f"
+msgid "Zoonk writes this lesson when the first person opens it, unless you write it here."
+msgstr ""
+
+#: src/app/[host]/[lang]/dashboard/courses/new/page.tsx
+#: src/app/[host]/[lang]/dashboard/courses/new/your-ai/page.tsx
+#: src/app/[host]/[lang]/dashboard/courses/page.tsx
+#: src/components/dashboard/courses/start-course.tsx
+msgctxt "m826WB"
+msgid "New course"
+msgstr "Nuovo corso"
+
 #. What a person pastes into their own AI, such as Claude, to have it write a course. {company} is the company and {address} its page, like acme.zoonk.app.
 #: src/app/[host]/[lang]/dashboard/courses/new/your-ai/page.tsx
 msgctxt "gmUrsm"
 msgid "Write a course for {company}’s Zoonk page, {address}. Look at what customers struggle with, our documents and the courses we already have, then suggest one and its lessons. Once I agree, write it and give me the link to approve it."
 msgstr ""
-
-#: src/app/[host]/[lang]/dashboard/courses/new/your-ai/page.tsx
-msgctxt "m826WB"
-msgid "New course"
-msgstr "Nuovo corso"
 
 #. Title of the page with what to ask your own AI, such as Claude, for a new course.
 #: src/app/[host]/[lang]/dashboard/courses/new/your-ai/page.tsx
@@ -113,10 +131,14 @@ msgid "Ask your own AI"
 msgstr ""
 
 #: src/app/[host]/[lang]/dashboard/courses/page.tsx
-#: src/components/dashboard/dashboard-pages.ts
-msgctxt "R85gsW"
-msgid "Courses"
-msgstr "Corsi"
+msgctxt "-oex-3"
+msgid "Courses people take show up here."
+msgstr "I corsi seguiti dalle persone compariranno qui."
+
+#: src/app/[host]/[lang]/dashboard/courses/page.tsx
+msgctxt "CYxjGC"
+msgid "Pages of courses"
+msgstr "Pagine dei corsi"
 
 #: src/app/[host]/[lang]/dashboard/docs/[documentId]/page.tsx
 #: src/app/[host]/[lang]/dashboard/docs/new/page.tsx
@@ -419,6 +441,7 @@ msgid "This page didn’t load"
 msgstr "Questa pagina non si è caricata"
 
 #: src/app/[host]/[lang]/error.tsx
+#: src/components/dashboard/courses/outline-state.tsx
 msgctxt "FazwRl"
 msgid "Try again"
 msgstr "Riprova"
@@ -571,11 +594,14 @@ msgid "Use another account"
 msgstr "Usa un altro account"
 
 #: src/components/claim-proof.tsx
+#: src/components/dashboard/copy-button.tsx
+#: src/components/dashboard/courses/ask-your-ai.tsx
 msgctxt "p556q3"
 msgid "Copied"
 msgstr "Copiato"
 
 #: src/components/claim-proof.tsx
+#: src/components/dashboard/courses/ask-your-ai.tsx
 msgctxt "4l6vz1"
 msgid "Copy"
 msgstr "Copia"
@@ -694,6 +720,36 @@ msgctxt "h3gBkU"
 msgid "Add a tag to your home page"
 msgstr "Aggiungi un tag alla tua home page"
 
+#: src/components/dashboard/asked-count.tsx
+msgctxt "11DUhG"
+msgid "about {count, plural, one {# person} other {# people}}"
+msgstr "circa {count, plural, one {# persona} other {# persone}}"
+
+#: src/components/dashboard/asked-count.tsx
+msgctxt "B3tW-p"
+msgid "{count, plural, =0 {# people} one {# person} other {# people}}"
+msgstr "{count, plural, =0 {# persone} one {# persona} other {# persone}}"
+
+#: src/components/dashboard/asked-count.tsx
+msgctxt "Cifwbm"
+msgid "about {count, plural, one {# ticket} other {# tickets}}"
+msgstr "circa {count, plural, one {# ticket} other {# ticket}}"
+
+#: src/components/dashboard/asked-count.tsx
+msgctxt "Zl8CGj"
+msgid "{count, plural, one {# ticket} other {# tickets}}"
+msgstr "{count, plural, one {# ticket} other {# ticket}}"
+
+#: src/components/dashboard/asked-count.tsx
+msgctxt "RdBKUG"
+msgid "about {count, plural, one {# person or ticket} other {# people and tickets}}"
+msgstr "circa {count, plural, one {# persona o ticket} other {# persone e ticket}}"
+
+#: src/components/dashboard/asked-count.tsx
+msgctxt "fsRH-J"
+msgid "{count, plural, one {# person or ticket} other {# people and tickets}}"
+msgstr "{count, plural, one {# persona o ticket} other {# persone e ticket}}"
+
 #: src/components/dashboard/billing/bill-alert.tsx
 #: src/components/dashboard/billing/payment-failed.tsx
 msgctxt "qV-TFm"
@@ -712,6 +768,7 @@ msgid "Keep subscription"
 msgstr "Mantieni l’abbonamento"
 
 #: src/components/dashboard/billing/billing-actions.tsx
+#: src/components/dashboard/subscribe-invite.tsx
 msgctxt "gczcC5"
 msgid "Subscribe"
 msgstr "Abbonati"
@@ -834,6 +891,90 @@ msgctxt "eVUCtr"
 msgid "Still open. Learners use their own Zoonk plan."
 msgstr "Ancora aperta. Ogni persona usa la propria formula Zoonk."
 
+#: src/components/dashboard/changes/change-decision.tsx
+#: src/components/dashboard/courses/study-course-bar.tsx
+#: src/components/dashboard/courses/use-write-course.ts
+#: src/components/dashboard/jobs/jobs-options.tsx
+#: src/components/dashboard/settings/disconnect-tool.tsx
+#: src/components/dashboard/use-protected-action.ts
+msgctxt "IlMuZH"
+msgid "That didn’t work. Try again."
+msgstr "Non ha funzionato. Riprova."
+
+#. Agrees to publish a proposed change.
+#: src/components/dashboard/changes/change-decision.tsx
+msgctxt "WCaf5C"
+msgid "Approve"
+msgstr "Approva"
+
+#. Turns down a proposed change.
+#: src/components/dashboard/changes/change-decision.tsx
+msgctxt "VzIOKf"
+msgid "Reject"
+msgstr "Rifiuta"
+
+#. Withdraws a change this person proposed.
+#: src/components/dashboard/changes/change-decision.tsx
+msgctxt "C-KnTM"
+msgid "Take back"
+msgstr "Ritira"
+
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "jeO0t5"
+msgid "Company details"
+msgstr "Dettagli dell’azienda"
+
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "0e1Fjj"
+msgid "{name} via {tool}"
+msgstr "{name} tramite {tool}"
+
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "jJ5Eva"
+msgid "{thing} and {count, plural, one {# more} other {# more}}"
+msgstr "{thing} e {count, plural, one {# altro} other {# altri}}"
+
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "kjUNOW"
+msgid "Waiting for approval"
+msgstr "In attesa di approvazione"
+
+#. A change someone took back later.
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "Egy6OC"
+msgid "Undone"
+msgstr "Annullato"
+
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "J2RR_D"
+msgid "Taken back"
+msgstr "Ritirato"
+
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "O5oLKi"
+msgid "Turned down"
+msgstr "Rifiutato"
+
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "PGJpP6"
+msgid "Not published"
+msgstr "Non pubblicato"
+
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "jJ_VTG"
+msgid "Past changes"
+msgstr "Modifiche precedenti"
+
+#: src/components/dashboard/changes/waiting-row.tsx
+msgctxt "k4m7GM"
+msgid "Changes waiting"
+msgstr "Modifiche in attesa"
+
+#: src/components/dashboard/copy-button.tsx
+msgctxt "Hkv-rQ"
+msgid "Copy {what}"
+msgstr "Copia {what}"
+
 #: src/components/dashboard/counted-people.tsx
 msgctxt "DZjxti"
 msgid "{people, plural, =0 {learners in the last 7 days} one {learner in the last 7 days} other {learners in the last 7 days}}"
@@ -843,6 +984,403 @@ msgstr "{people, plural, =0 {persone negli ultimi 7 giorni} one {persona negli u
 msgctxt "xAI1X7"
 msgid "What they need help with"
 msgstr "Per cosa serve aiuto"
+
+#: src/components/dashboard/courses/add-part.tsx
+msgctxt "Q9xQT7"
+msgid "Chapter added"
+msgstr ""
+
+#: src/components/dashboard/courses/add-part.tsx
+msgctxt "h40kpu"
+msgid "Lesson added"
+msgstr ""
+
+#. Has Zoonk's AI write a new lesson.
+#: src/components/dashboard/courses/add-part.tsx
+msgctxt "4YdIZn"
+msgid "Zoonk writes it"
+msgstr ""
+
+#: src/components/dashboard/courses/add-part.tsx
+#: src/components/dashboard/courses/start-course.tsx
+msgctxt "owF24o"
+msgid "Write it yourself"
+msgstr ""
+
+#: src/components/dashboard/courses/add-part.tsx
+msgctxt "5ljKSh"
+msgid "New chapter"
+msgstr ""
+
+#: src/components/dashboard/courses/add-part.tsx
+msgctxt "n1W87b"
+msgid "New lesson"
+msgstr ""
+
+#: src/components/dashboard/courses/add-part.tsx
+msgctxt "WNVxCo"
+msgid "Chapter name"
+msgstr ""
+
+#: src/components/dashboard/courses/add-part.tsx
+#: src/components/dashboard/courses/start-course.tsx
+msgctxt "zL7gvo"
+msgid "Its first lesson"
+msgstr ""
+
+#: src/components/dashboard/courses/add-part.tsx
+msgctxt "pOTaDA"
+msgid "Lesson name"
+msgstr ""
+
+#: src/components/dashboard/courses/add-part.tsx
+msgctxt "47BW_P"
+msgid "What the lesson covers"
+msgstr ""
+
+#. Under “Connect a tool”: title over the words to paste into it once it's there.
+#: src/components/dashboard/courses/ask-your-ai.tsx
+msgctxt "KCYULt"
+msgid "Then ask it"
+msgstr ""
+
+#: src/components/dashboard/courses/ask-your-ai.tsx
+msgctxt "qTUMfq"
+msgid "what to ask"
+msgstr ""
+
+#: src/components/dashboard/courses/chapter-map.tsx
+msgctxt "CH4Ec8"
+msgid "Point {number, number}"
+msgstr ""
+
+#: src/components/dashboard/courses/chapter-map.tsx
+msgctxt "e1J0CC"
+msgid "Branch {number, number}"
+msgstr ""
+
+#. What one branch of a mind map is called.
+#. The heading of a small interactive piece.
+#: src/components/dashboard/courses/chapter-map.tsx
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "9a9-ww"
+msgid "Title"
+msgstr "Titolo"
+
+#. What people read about one branch of a mind map.
+#: src/components/dashboard/courses/chapter-map.tsx
+msgctxt "E9zfbI"
+msgid "What it says"
+msgstr ""
+
+#. Puts an edit live on a company's page.
+#: src/components/dashboard/courses/chapter-map.tsx
+#: src/components/dashboard/courses/edit-part.tsx
+#: src/components/dashboard/jobs/job-form.tsx
+#: src/components/dashboard/your-page/page-form.tsx
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "syEQFE"
+msgid "Publish"
+msgstr "Pubblica"
+
+#: src/components/dashboard/courses/chapter-map.tsx
+msgctxt "M_zOb-"
+msgid "Mind map deleted"
+msgstr ""
+
+#: src/components/dashboard/courses/chapter-map.tsx
+msgctxt "9FSVHV"
+msgid "Delete the mind map"
+msgstr ""
+
+#: src/components/dashboard/courses/chapter-map.tsx
+#: src/components/dashboard/courses/edit-part.tsx
+msgctxt "xrk6zg"
+msgid "Updated"
+msgstr ""
+
+#. A drawing of a chapter's main ideas and how they connect.
+#: src/components/dashboard/courses/chapter-map.tsx
+#: src/components/dashboard/courses/part-menu.tsx
+msgctxt "RIuQL5"
+msgid "Mind map"
+msgstr ""
+
+#: src/components/dashboard/courses/chapter-map.tsx
+msgctxt "nUBz_M"
+msgid "Once you change it, people read these words instead of the drawing."
+msgstr ""
+
+#: src/components/dashboard/courses/chapter-map.tsx
+msgctxt "-Mfxyg"
+msgid "Main idea"
+msgstr ""
+
+#: src/components/dashboard/courses/chapter-map.tsx
+msgctxt "P--Ru7"
+msgid "Comparison"
+msgstr ""
+
+#: src/components/dashboard/courses/chapter-map.tsx
+msgctxt "Vd_D9W"
+msgid "What it compares"
+msgstr ""
+
+#: src/components/dashboard/courses/chapter-map.tsx
+msgctxt "T9hbaJ"
+msgid "Column {number, number}"
+msgstr ""
+
+#. [item-name] The name of a company or something it has.
+#. [item-name] A DNS record's name.
+#. [item-name] A company's name.
+#: src/components/dashboard/courses/chapter-map.tsx
+#: src/components/dashboard/courses/edit-part.tsx
+#: src/components/dashboard/settings/record-card.tsx
+#: src/components/dashboard/your-page/page-form.tsx
+msgctxt "itemName"
+msgid "Name"
+msgstr "Nome"
+
+#: src/components/dashboard/courses/chapter-map.tsx
+msgctxt "V_-_8v"
+msgid "In short"
+msgstr ""
+
+#: src/components/dashboard/courses/course-box.tsx
+msgctxt "eX75I9"
+msgid "Say it in one short line."
+msgstr "Dillo in una riga breve."
+
+#. The empty box's example on a company's New course page, after “People will be able to”. It fits any product.
+#: src/components/dashboard/courses/course-box.tsx
+msgctxt "wFUsNK"
+msgid "set it up in five minutes…"
+msgstr "configurarlo in cinque minuti…"
+
+#: src/components/dashboard/courses/course-box.tsx
+msgctxt "rWYmbM"
+msgid "People will be able to"
+msgstr "Le persone potranno"
+
+#: src/components/dashboard/courses/course-box.tsx
+#: src/components/dashboard/page-preview.tsx
+#: src/components/describe-page.tsx
+msgctxt "mibtMa"
+msgid "Add a file or link"
+msgstr "Aggiungi file o link"
+
+#. A switch: only the company's own people can open the new course.
+#: src/components/dashboard/courses/course-box.tsx
+#: src/components/dashboard/courses/start-course.tsx
+#: src/components/dashboard/docs/document-rows.tsx
+#: src/components/dashboard/docs/document-words.ts
+msgctxt "mwA0rH"
+msgid "Team only"
+msgstr "Solo il team"
+
+#. Starts writing a new course.
+#: src/components/dashboard/courses/course-box.tsx
+msgctxt "p1ih7d"
+msgid "Write it"
+msgstr "Preparalo"
+
+#: src/components/dashboard/courses/course-list.tsx
+#: src/components/dashboard/courses/course-screen.tsx
+msgctxt "k6pQyM"
+msgid "Your team only"
+msgstr "Solo il tuo team"
+
+#: src/components/dashboard/courses/course-list.tsx
+msgctxt "wvpAzz"
+msgid "{count, plural, one {# person} other {# people}}"
+msgstr "{count, plural, one {# persona} other {# persone}}"
+
+#: src/components/dashboard/courses/course-screen.tsx
+#: src/components/dashboard/courses/lesson-actions.tsx
+msgctxt "gipTS-"
+msgid "Change “{title}”"
+msgstr "Modifica “{title}”"
+
+#: src/components/dashboard/courses/course-screen.tsx
+msgctxt "wnrcyP"
+msgid "Not written yet"
+msgstr "Non ancora preparata"
+
+#: src/components/dashboard/courses/course-screen.tsx
+msgctxt "6yJaqM"
+msgid "Add a lesson"
+msgstr ""
+
+#: src/components/dashboard/courses/course-screen.tsx
+msgctxt "RBCObb"
+msgid "Order of the lessons"
+msgstr "Ordine delle lezioni"
+
+#: src/components/dashboard/courses/course-screen.tsx
+msgctxt "jrJnO0"
+msgid "Order of the chapters"
+msgstr "Ordine dei capitoli"
+
+#: src/components/dashboard/courses/course-screen.tsx
+msgctxt "5z0MGF"
+msgid "Add a chapter"
+msgstr ""
+
+#: src/components/dashboard/courses/edit-part.tsx
+#: src/components/dashboard/courses/part-menu.tsx
+msgctxt "EvUIrw"
+msgid "Name and description"
+msgstr ""
+
+#: src/components/dashboard/courses/edit-part.tsx
+msgctxt "PllRqz"
+msgid "What it covers"
+msgstr ""
+
+#. Downloads a course's lessons as a file.
+#: src/components/dashboard/courses/export-lessons.tsx
+#: src/components/dashboard/export-people.tsx
+msgctxt "SVwJTM"
+msgid "Export"
+msgstr "Esporta"
+
+#: src/components/dashboard/courses/lesson-actions.tsx
+msgctxt "YrB0ys"
+msgid "Try it"
+msgstr "Provalo"
+
+#: src/components/dashboard/courses/lesson-actions.tsx
+#: src/components/dashboard/courses/use-course-edits.ts
+msgctxt "PNjWPP"
+msgid "Lesson deleted"
+msgstr ""
+
+#: src/components/dashboard/courses/no-courses.tsx
+msgctxt "mvv91z"
+msgid "Who writes your first course?"
+msgstr ""
+
+#. An answer to “Who writes your first course?”, beside “Zoonk”: the AI the company already uses, such as Claude.
+#: src/components/dashboard/courses/no-courses.tsx
+msgctxt "ioXsUm"
+msgid "Your own AI"
+msgstr ""
+
+#. Saves the address of a company's own jobs page.
+#: src/components/dashboard/courses/order-drawer.tsx
+#: src/components/dashboard/jobs/jobs-page-form.tsx
+msgctxt "jvo0vs"
+msgid "Save"
+msgstr "Salva"
+
+#: src/components/dashboard/courses/outline-state.tsx
+msgctxt "xCoWC6"
+msgid "Planning the lessons…"
+msgstr "Stiamo pianificando le lezioni…"
+
+#: src/components/dashboard/courses/outline-state.tsx
+msgctxt "a6aZVO"
+msgid "We couldn’t plan these lessons."
+msgstr "Non è stato possibile pianificare queste lezioni."
+
+#. On a company's New course page, under the box that has Zoonk write one. Opens what to ask their own AI, such as Claude.
+#: src/components/dashboard/courses/own-ai-row.tsx
+msgctxt "C7gsel"
+msgid "Have your own AI write it"
+msgstr ""
+
+#: src/components/dashboard/courses/part-menu.tsx
+msgctxt "EWFB2Q"
+msgid "Change the order"
+msgstr "Modifica l’ordine"
+
+#: src/components/dashboard/courses/part-menu.tsx
+msgctxt "K3r6DQ"
+msgid "Delete"
+msgstr ""
+
+#: src/components/dashboard/courses/people-ask-for.tsx
+msgctxt "H5wdcr"
+msgid "People keep asking about"
+msgstr "Cosa chiedono spesso"
+
+#: src/components/dashboard/courses/start-course.tsx
+msgctxt "fxaAxF"
+msgid "Start writing"
+msgstr ""
+
+#: src/components/dashboard/courses/start-course.tsx
+msgctxt "8m9aOg"
+msgid "Course added"
+msgstr ""
+
+#: src/components/dashboard/courses/start-course.tsx
+msgctxt "iXdGT6"
+msgid "Course name"
+msgstr ""
+
+#: src/components/dashboard/courses/start-course.tsx
+msgctxt "8xxme6"
+msgid "What people will be able to do"
+msgstr ""
+
+#. An answer to “Who writes your first course?”, beside “Zoonk” and “Your own AI”: the person reading writes it by hand.
+#: src/components/dashboard/courses/start-course.tsx
+msgctxt "kJ5W29"
+msgid "You"
+msgstr ""
+
+#. Starts learning a course, or goes on with it.
+#: src/components/dashboard/courses/study-course-bar.tsx
+msgctxt "UTFsoN"
+msgid "Study"
+msgstr "Studia"
+
+#: src/components/dashboard/courses/use-course-edits.ts
+msgctxt "wwN3zd"
+msgid "Chapter deleted"
+msgstr ""
+
+#: src/components/dashboard/courses/use-course-edits.ts
+msgctxt "RoCRpJ"
+msgid "Course deleted"
+msgstr ""
+
+#: src/components/dashboard/courses/use-course-edits.ts
+msgctxt "rEW5-2"
+msgid "A course needs a lesson. Delete the course instead."
+msgstr ""
+
+#: src/components/dashboard/courses/use-course-edits.ts
+msgctxt "3hIC51"
+msgid "New order saved"
+msgstr "Nuovo ordine salvato"
+
+#: src/components/dashboard/courses/use-course-material.ts
+#: src/components/dashboard/docs/document-actions.tsx
+#: src/components/dashboard/docs/document-problem.tsx
+#: src/components/dashboard/docs/use-add-document.ts
+#: src/components/dashboard/jobs/jobs-page-form.tsx
+#: src/components/dashboard/jobs/jobs-page-settings.tsx
+msgctxt "qmok0Y"
+msgid "That didn’t go through. Try again."
+msgstr "L’operazione non è riuscita. Riprova."
+
+#: src/components/dashboard/courses/use-write-course.ts
+msgctxt "W9ZMyB"
+msgid "Your monthly limit is full. Raise it to write a new course."
+msgstr "Hai raggiunto il limite mensile. Aumentalo per preparare un nuovo corso."
+
+#: src/components/dashboard/courses/waiting-dot.tsx
+msgctxt "wrUVr5"
+msgid "A change is waiting"
+msgstr "Modifica in attesa"
+
+#: src/components/dashboard/courses/write-course-button.tsx
+msgctxt "r-HwFl"
+msgid "Write a course"
+msgstr "Prepara un corso"
 
 #: src/components/dashboard/dashboard-account.tsx
 msgctxt "xLEKAC"
@@ -858,6 +1396,11 @@ msgstr "Esci"
 msgctxt "fU-RHj"
 msgid "{name}, account"
 msgstr "Account di {name}"
+
+#: src/components/dashboard/dashboard-back.tsx
+msgctxt "KeiV4d"
+msgid "Back to {page}"
+msgstr "Torna a {page}"
 
 #: src/components/dashboard/dashboard-frame.tsx
 msgctxt "ZKtRoA"
@@ -921,14 +1464,7 @@ msgid "Add document"
 msgstr "Aggiungi documento"
 
 #: src/components/dashboard/docs/document-actions.tsx
-#: src/components/dashboard/docs/document-problem.tsx
-#: src/components/dashboard/jobs/jobs-page-form.tsx
-#: src/components/dashboard/jobs/jobs-page-settings.tsx
-msgctxt "qmok0Y"
-msgid "That didn’t go through. Try again."
-msgstr "L’operazione non è riuscita. Riprova."
-
-#: src/components/dashboard/docs/document-actions.tsx
+#: src/components/dashboard/docs/use-readable-files.ts
 msgctxt "M-FLul"
 msgid "Use a PDF, Word, PowerPoint, text or image file up to 20 MB."
 msgstr "Usa un file PDF, Word, PowerPoint, di testo o immagine fino a 20 MB."
@@ -1100,12 +1636,6 @@ msgctxt "D0j8O-"
 msgid "Couldn’t be read"
 msgstr "Impossibile leggere"
 
-#: src/components/dashboard/docs/document-rows.tsx
-#: src/components/dashboard/docs/document-words.ts
-msgctxt "mwA0rH"
-msgid "Team only"
-msgstr "Solo il team"
-
 #: src/components/dashboard/docs/document-words.ts
 msgctxt "N7tWt9"
 msgid "Product help"
@@ -1151,15 +1681,33 @@ msgctxt "AUrFhc"
 msgid "Add your help center, a file or a GitHub folder."
 msgstr "Aggiungi il tuo centro assistenza, un file o una cartella GitHub."
 
+#: src/components/dashboard/docs/pick-material.tsx
+msgctxt "2x2eFq"
+msgid "Website, help center or GitHub folder"
+msgstr "Sito web, centro assistenza o cartella GitHub"
+
+#. [navigation-action] Goes to the next step of adding a document.
+#. [navigation-action] Goes to a list's next page.
+#: src/components/dashboard/docs/pick-material.tsx
+#: src/components/dashboard/list-pages.tsx
+msgctxt "9-Ddtu"
+msgid "Next"
+msgstr "Avanti"
+
+#: src/components/dashboard/docs/pick-material.tsx
+msgctxt "h_ftND"
+msgid "Choose a file"
+msgstr "Scegli un file"
+
+#: src/components/dashboard/docs/use-add-document.ts
+msgctxt "bkiDXi"
+msgid "We can’t open that address. Check it and try again."
+msgstr "Non riusciamo ad aprire questo indirizzo. Controllalo e riprova."
+
 #: src/components/dashboard/export-people.tsx
 msgctxt "5q3qC0"
 msgid "Download"
 msgstr "Scarica"
-
-#: src/components/dashboard/export-people.tsx
-msgctxt "SVwJTM"
-msgid "Export"
-msgstr "Esporta"
 
 #: src/components/dashboard/fresh-home.tsx
 msgctxt "Oa_XSP"
@@ -1262,14 +1810,6 @@ msgctxt "tQVZ96"
 msgid "Team (optional)"
 msgstr "Team (facoltativo)"
 
-#. Puts an edit live on a company's page.
-#: src/components/dashboard/jobs/job-form.tsx
-#: src/components/dashboard/your-page/page-form.tsx
-#: src/components/dashboard/your-page/piece-form.tsx
-msgctxt "syEQFE"
-msgid "Publish"
-msgstr "Pubblica"
-
 #: src/components/dashboard/jobs/job-form.tsx
 msgctxt "PJNEWi"
 msgid "Add job"
@@ -1309,13 +1849,6 @@ msgid "Applicants pay for themselves"
 msgstr "I candidati pagano per conto proprio"
 
 #: src/components/dashboard/jobs/jobs-options.tsx
-#: src/components/dashboard/settings/disconnect-tool.tsx
-#: src/components/dashboard/use-protected-action.ts
-msgctxt "IlMuZH"
-msgid "That didn’t work. Try again."
-msgstr "Non ha funzionato. Riprova."
-
-#: src/components/dashboard/jobs/jobs-options.tsx
 msgctxt "rO8MVo"
 msgid "Pay for applicants’ lessons"
 msgstr "Paga le lezioni dei candidati"
@@ -1334,12 +1867,6 @@ msgstr "Non siamo riusciti ad aprire questa pagina."
 msgctxt "MArVoF"
 msgid "Use a page on {domain}, your own website."
 msgstr "Usa una pagina del tuo sito web su {domain}."
-
-#. Saves the address of a company's own jobs page.
-#: src/components/dashboard/jobs/jobs-page-form.tsx
-msgctxt "jvo0vs"
-msgid "Save"
-msgstr "Salva"
 
 #. Stops reading a company's jobs from its own jobs page.
 #: src/components/dashboard/jobs/jobs-page-settings.tsx
@@ -1371,6 +1898,27 @@ msgstr "Aggiungi la pagina che le elenca. Le offerte compariranno qui."
 msgctxt "TJFyAm"
 msgid "Add one job yourself"
 msgstr "Aggiungi un’offerta di lavoro"
+
+#: src/components/dashboard/list-pages.tsx
+msgctxt "shDN4n"
+msgid "More pages"
+msgstr "Altre pagine"
+
+#: src/components/dashboard/list-pages.tsx
+msgctxt "rBj9Ib"
+msgid "Next page"
+msgstr "Pagina successiva"
+
+#. Goes to a list's previous page.
+#: src/components/dashboard/list-pages.tsx
+msgctxt "JJNc3c"
+msgid "Previous"
+msgstr "Indietro"
+
+#: src/components/dashboard/list-pages.tsx
+msgctxt "k9hDFZ"
+msgid "Previous page"
+msgstr "Pagina precedente"
 
 #: src/components/dashboard/merge/merge-problem.tsx
 msgctxt "tkoDC3"
@@ -1457,12 +2005,6 @@ msgstr "Inizia dalle domande che il tuo team di assistenza riceve già."
 msgctxt "Ky0en1"
 msgid "Add tickets"
 msgstr "Aggiungi ticket"
-
-#: src/components/dashboard/page-preview.tsx
-#: src/components/describe-page.tsx
-msgctxt "mibtMa"
-msgid "Add a file or link"
-msgstr "Aggiungi file o link"
 
 #: src/components/dashboard/page-preview.tsx
 msgctxt "UTU-oM"
@@ -1684,14 +2226,6 @@ msgctxt "-U6ozc"
 msgid "Type"
 msgstr "Tipo"
 
-#. [item-name] A DNS record's name.
-#. [item-name] A company's name.
-#: src/components/dashboard/settings/record-card.tsx
-#: src/components/dashboard/your-page/page-form.tsx
-msgctxt "itemName"
-msgid "Name"
-msgstr "Nome"
-
 #. A DNS record's value.
 #: src/components/dashboard/settings/record-card.tsx
 msgctxt "GufXy5"
@@ -1788,6 +2322,46 @@ msgstr "Si apre in una nuova scheda"
 msgctxt "xZC1Ms"
 msgid "Connect a tool"
 msgstr "Collega uno strumento"
+
+#: src/components/dashboard/subscribe-invite.tsx
+msgctxt "bDXVWK"
+msgid "Once an owner subscribes, you’ll see names and emails as new learners join."
+msgstr "Quando un proprietario sottoscrive un abbonamento, vedrai i nomi e gli indirizzi email di chi si iscrive."
+
+#: src/components/dashboard/subscribe-invite.tsx
+msgctxt "-tJ7MI"
+msgid "Once an owner subscribes, you can change this."
+msgstr "Quando un proprietario sottoscrive un abbonamento, potrai modificare questa impostazione."
+
+#: src/components/dashboard/subscribe-invite.tsx
+msgctxt "yEO1RQ"
+msgid "Subscribe to teach from your own docs."
+msgstr "Abbonati per insegnare dai tuoi documenti."
+
+#: src/components/dashboard/subscribe-invite.tsx
+msgctxt "2RYSNF"
+msgid "Subscribe to use an address of your own."
+msgstr "Abbonati per usare un tuo indirizzo."
+
+#: src/components/dashboard/subscribe-invite.tsx
+msgctxt "ihuepD"
+msgid "Subscribe to change your page and its courses."
+msgstr "Abbonati per modificare la tua pagina e i suoi corsi."
+
+#: src/components/dashboard/subscribe-invite.tsx
+msgctxt "vJD_KI"
+msgid "Subscribe to help people prepare for your jobs."
+msgstr "Abbonati per aiutare le persone a prepararsi per le tue offerte di lavoro."
+
+#: src/components/dashboard/subscribe-invite.tsx
+msgctxt "93YB2C"
+msgid "Subscribe to see names and emails as new learners join."
+msgstr "Abbonati per vedere nomi ed email di chi si iscrive."
+
+#: src/components/dashboard/subscribe-invite.tsx
+msgctxt "b7N3rn"
+msgid "Subscribe to work on your page from your own AI."
+msgstr "Abbonati per lavorare alla tua pagina con la tua IA."
 
 #: src/components/dashboard/ticket-import.tsx
 msgctxt "T4loxC"
@@ -2035,12 +2609,6 @@ msgstr "Opzione {number}"
 msgctxt "prHElG"
 msgid "What it says then"
 msgstr "Cosa dice in quel punto"
-
-#. The heading of a small interactive piece.
-#: src/components/dashboard/your-page/piece-form.tsx
-msgctxt "9a9-ww"
-msgid "Title"
-msgstr "Titolo"
 
 #: src/components/dashboard/your-page/piece-form.tsx
 msgctxt "Sf6p8M"

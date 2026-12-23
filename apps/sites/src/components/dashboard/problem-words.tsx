@@ -1,5 +1,4 @@
 import { type ProblemWords } from "@zoonk/core/brands/problems/get-brand-problem";
-import { ListPages } from "@zoonk/dashboard/page/list-pages";
 import {
   ListGroup,
   ListRowContent,
@@ -11,6 +10,7 @@ import {
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { useExtracted } from "next-intl";
+import { ListPages } from "./list-pages";
 
 /** What people wrote, each opening who wrote it. */
 export function ProblemWordsList({

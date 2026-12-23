@@ -1,13 +1,11 @@
 "use client";
 
+import { publishPageAction } from "@/lib/dashboard/change-actions";
 import { drawPieceAction } from "@/lib/dashboard/page-actions";
 import { type BrandPageWords } from "@zoonk/core/brands/pages/get-brand-page";
 import { MAX_BAR_LABEL, PAGE_LIMITS } from "@zoonk/core/brands/pages/page-limits";
-import { publishPageAction } from "@zoonk/dashboard/changes/change-actions";
-import { TheirChange } from "@zoonk/dashboard/changes/their-change";
-import { useDraft } from "@zoonk/dashboard/changes/use-draft";
-import { usePublish } from "@zoonk/dashboard/changes/use-publish";
-import { TextField } from "@zoonk/dashboard/page/text-field";
+import { TextField } from "@zoonk/editor/changes/text-field";
+import { TheirChange } from "@zoonk/editor/changes/their-change";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { FormulaModelExplore } from "@zoonk/player/activities/formula-model/formula-model-explore";
 import { Button } from "@zoonk/ui/components/button";
@@ -21,6 +19,8 @@ import {
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useEffect, useId, useState } from "react";
+import { useDraft } from "../use-draft";
+import { usePublish } from "../use-publish";
 
 type Piece = NonNullable<BrandPageWords["explorer"]>;
 type Drawn = Awaited<ReturnType<typeof drawPieceAction>>;

@@ -210,7 +210,7 @@ export const ENGINEERING_RULES: Rule[] = [
   },
   {
     files:
-      /^(?:apps\/(?:main|sites)|packages\/(?:dashboard|learner-web))\/src\/(?!.*\.test\.)(?!.*_test-utils)/u,
+      /^(?:apps\/(?:main|sites)|packages\/(?:editor|learner-web))\/src\/(?!.*\.test\.)(?!.*_test-utils)/u,
     line: /(?<!function\s)\bpostAsLearner\(/u,
     name: "API work started by a learner's app",
     question:

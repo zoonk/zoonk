@@ -1,6 +1,6 @@
 import { type CompanyJobDetail } from "@zoonk/core/brands/openings/get-company-job";
-import { CopyButton } from "@zoonk/dashboard/page/copy-button";
 import { useExtracted } from "next-intl";
+import { CopyButton } from "../copy-button";
 import { FactList } from "../fact-list";
 import { toShownAddress } from "./web-address";
 

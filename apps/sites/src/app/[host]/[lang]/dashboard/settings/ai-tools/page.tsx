@@ -1,15 +1,15 @@
+import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { ConnectedTools } from "@/components/dashboard/settings/connected-tools";
 import { SettingsPage } from "@/components/dashboard/settings/settings-page";
 import { TeamAccess } from "@/components/dashboard/settings/team-access";
 import { ToolExample } from "@/components/dashboard/settings/tool-example";
 import { getOwnToolKinds } from "@/components/dashboard/settings/tool-kinds";
 import { ToolList } from "@/components/dashboard/settings/tool-list";
+import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
+import { readyOrMissing } from "@/lib/dashboard-answer";
 import { MCP_URL } from "@zoonk/auth/brand-access-contract";
 import { listBrandConnections } from "@zoonk/core/brands/connections/list-connections";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
-import { readyOrMissing } from "@zoonk/dashboard/page/dashboard-answer";
-import { RowsSkeleton } from "@zoonk/dashboard/page/rows-skeleton";
-import { SubscribeInvite } from "@zoonk/dashboard/page/subscribe-invite";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 

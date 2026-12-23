@@ -1,8 +1,8 @@
+import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { LanguageSwitches } from "@/components/dashboard/settings/language-switches";
 import { SettingsPage } from "@/components/dashboard/settings/settings-page";
+import { readyOrMissing } from "@/lib/dashboard-answer";
 import { getBrandLanguages } from "@zoonk/core/brands/pages/get-brand-languages";
-import { readyOrMissing } from "@zoonk/dashboard/page/dashboard-answer";
-import { RowsSkeleton } from "@zoonk/dashboard/page/rows-skeleton";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 

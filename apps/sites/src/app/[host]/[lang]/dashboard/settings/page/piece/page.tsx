@@ -1,9 +1,9 @@
+import { DashboardChildPage } from "@/components/dashboard/dashboard-page";
+import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { PieceForm } from "@/components/dashboard/your-page/piece-form";
+import { readyOrMissing, toSearchText } from "@/lib/dashboard-answer";
 import { drawBrandPiece } from "@zoonk/core/brands/pages/draw-brand-piece";
 import { getBrandPage } from "@zoonk/core/brands/pages/get-brand-page";
-import { DashboardChildPage } from "@zoonk/dashboard/page/child-page";
-import { readyOrMissing, toSearchText } from "@zoonk/dashboard/page/dashboard-answer";
-import { RowsSkeleton } from "@zoonk/dashboard/page/rows-skeleton";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";

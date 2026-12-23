@@ -1,10 +1,10 @@
 import { type NeededHelp } from "@zoonk/core/brands/people/list-brand-people";
-import { useRoughNumber } from "@zoonk/dashboard/page/rough-count";
-import { SubscribeInvite } from "@zoonk/dashboard/page/subscribe-invite";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { BarList } from "@zoonk/ui/components/bar-list";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { useExtracted, useFormatter } from "next-intl";
+import { useRoughNumber } from "./rough-count";
+import { SubscribeInvite } from "./subscribe-invite";
 
 /** People as a company that doesn't subscribe reads them: how many, and what they need. */
 export function CountedPeople({
