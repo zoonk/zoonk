@@ -130,6 +130,7 @@ export type {
   TeamsPerson,
   TeamsProof,
   TeamsStay,
+  TeamsText,
   TeamsTraining,
   TeamsWork,
   TestOut,

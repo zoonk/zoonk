@@ -15,6 +15,12 @@ const LEAD = ["elena", "leo", ...RUN] as const;
 
 /** One for each capability of the company's. Without one, the permission test fails. */
 export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
+  bringBackPerson: { can: RUN, input: ({ people }) => ({ personId: people.noah.id }) },
+  changeGroupPeople: {
+    can: RUN,
+    elsewhere: ({ groupId }) => ({ groupId: groupId("Warehouse") }),
+    input: ({ groupId }) => ({ groupId: groupId("Support") }),
+  },
   changeRole: {
     can: RUN,
     elsewhere: ({ people }) => ({ personId: people.carla.id, role: "learns" }),
@@ -32,6 +38,8 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     elsewhere: ({ groupId }) => ({ groupId: groupId("Warehouse"), name: "Warehouse" }),
     input: ({ groupId }) => ({ groupId: groupId("Support"), name: "Support" }),
   },
+  // The last owner can't leave, so whoever may ask hears why and the company stays as it was.
+  takeOutPerson: { can: RUN, input: ({ people }) => ({ personId: people.victor.id }) },
 };
 
 export type OwnCase = {

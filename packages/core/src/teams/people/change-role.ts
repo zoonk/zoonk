@@ -2,19 +2,18 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
-import { lockCompany } from "./_utils/lock-company";
 
 const roleSchema = z.enum(["learns", "writes", "runs", "owns"]);
 
 /** Whoever runs it gives every role but the owner's, which only an owner gives and takes. One always stays. */
 export const changeRole = defineTeamsChange({
+  changesPeople: true,
   input: z.strictObject({ personId: uuidSchema(), role: roleSchema }),
   name: "changeRole",
   needs: "runs",
   output: z.object({ id: uuidSchema(), role: roleSchema }),
   reach: "people",
-  run: async ({ actor, db, tx }, { personId, role }) => {
-    await lockCompany(tx, actor.organizationId);
+  run: async ({ actor, db }, { personId, role }) => {
     const person = await db.teamsPerson.findFirst({ where: { id: personId, leftOn: null } });
 
     if (!person) {
