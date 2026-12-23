@@ -1,3 +1,4 @@
+import { type CompanyProduct } from "../../companies/get-company-editor";
 import { COMPANY_WRITER, STAFF_WRITER } from "../../library/courses/whole-course";
 
 /**
@@ -10,6 +11,8 @@ export type FixScope =
       byHand?: boolean;
       kind: "company";
       organizationId: string;
+      /** What it may change: a team's courses and documents, or a public page's too. */
+      product: CompanyProduct;
       seesTeam: boolean;
     }
   | { kind: "staff" };
@@ -35,6 +38,24 @@ export function isPrivateTo(
 /** Whether a new row is for the team alone, before it exists to be asked. */
 export function isForTeam(row: unknown): boolean {
   return typeof row === "object" && row !== null && "audience" in row && row.audience === "team";
+}
+
+export const ONLY_THEIR_PEOPLE =
+  "audience: leave it out. Everything here is for the company's own people.";
+
+/** Who a new course or document is for. Null: a company that trains its people asked for a public one. */
+export function toAudience({
+  asked,
+  scope,
+}: {
+  asked?: "public" | "team";
+  scope: FixScope;
+}): "public" | "team" | null {
+  if (scope.kind === "company" && scope.product === "teams") {
+    return asked === "public" ? null : "team";
+  }
+
+  return asked ?? "public";
 }
 
 export function toWriter(scope: FixScope): typeof COMPANY_WRITER | typeof STAFF_WRITER {
