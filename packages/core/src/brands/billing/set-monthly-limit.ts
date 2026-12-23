@@ -5,9 +5,10 @@ import { z } from "zod";
 import { defineBrandAction } from "../approvals/define-brand-action";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { MICROS_PER_CENT, toCents } from "./_utils/bill-amounts";
+import { readBillTerms } from "./_utils/bill-terms";
 import { lockBill } from "./_utils/lock-bill";
 import { noteBill } from "./_utils/note-bill";
-import { openPeriod, readLimit } from "./_utils/period";
+import { openPeriod } from "./_utils/period";
 import { MONTHLY_LIMIT_CENTS } from "./limit-contract";
 import { resumeCompanyWork } from "./resume-company-work";
 
@@ -21,11 +22,11 @@ export const setMonthlyLimit = defineBrandAction({
     limitCents: z.int().min(MONTHLY_LIMIT_CENTS.min).max(MONTHLY_LIMIT_CENTS.max).nullable(),
   }),
   async read({ organizationId }, { limitCents }) {
-    const current = await prisma.$transaction((tx) => readLimit(tx, organizationId));
+    const { limitMicros } = await readBillTerms(prisma, organizationId);
 
     return {
       details: {
-        fromCents: current === null ? null : toCents(current),
+        fromCents: limitMicros === null ? null : toCents(limitMicros),
         prices: getBrandAmounts(),
         toCents: limitCents,
       },
@@ -48,7 +49,7 @@ export const setMonthlyLimit = defineBrandAction({
           where: { kind: { in: ["limitNear", "limitReached"] }, periodId: period.id },
         });
 
-        await noteBill(tx, { limit, period });
+        await noteBill(tx, { period, terms: await readBillTerms(tx, organizationId) });
       }
     });
 

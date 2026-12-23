@@ -1,6 +1,6 @@
 import { type LawPath } from "@/lib/laws";
 import { type SitePath } from "@/lib/site-paths";
-import { type TeamCurrency } from "@zoonk/company-prices/team-amounts";
+import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { type Tone } from "@zoonk/ui/components/poster-field";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { type ReactNode } from "react";
@@ -17,7 +17,7 @@ export function SitePage({
   tone,
 }: {
   children: ReactNode;
-  currency: TeamCurrency;
+  currency: BillCurrency;
   /** The languages it exists in, when it isn't all of them. */
   locales?: readonly SupportedLocale[];
   path: LawPath | SitePath;

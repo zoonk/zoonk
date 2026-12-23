@@ -1,4 +1,5 @@
-import { TEAM_PRICES, type TeamCurrency } from "@zoonk/company-prices/team-amounts";
+import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
+import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
 import { lawCards } from "@zoonk/core/requirements/requirements";
 import { type MarkdownPage, type MarkdownSite } from "@zoonk/page-markdown/site";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
@@ -9,7 +10,7 @@ import { OTHER_CURRENCIES, SITE_PATHS, START_PATH, getCurrencyPath } from "./sit
 const CENTS = 100;
 
 /** Prices follow the visitor's country, and an agent may be asking for someone in another one. */
-function getPriceFacts(currency: TeamCurrency): MarkdownPage["facts"] {
+function getPriceFacts(currency: BillCurrency): MarkdownPage["facts"] {
   return () => ({
     currency: currency.toUpperCase(),
     ...Object.fromEntries(

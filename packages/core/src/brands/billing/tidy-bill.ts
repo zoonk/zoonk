@@ -1,8 +1,9 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { readBillTerms } from "./_utils/bill-terms";
 import { lockBill } from "./_utils/lock-bill";
 import { noteBill } from "./_utils/note-bill";
-import { openPeriod, readLimit } from "./_utils/period";
+import { openPeriod } from "./_utils/period";
 import { isCompanyFull } from "./full-bills";
 import { releaseStaleHolds } from "./holds";
 import { resumeCompanyWork } from "./resume-company-work";
@@ -18,8 +19,8 @@ export async function tidyBill(organizationId: string): Promise<void> {
     const period = await openPeriod(tx, { now, organizationId });
 
     if (period) {
-      const limit = await readLimit(tx, organizationId);
-      await noteBill(tx, { limit, period: await releaseStaleHolds(tx, { now, period }) });
+      const terms = await readBillTerms(tx, organizationId);
+      await noteBill(tx, { period: await releaseStaleHolds(tx, { now, period }), terms });
     }
   });
 

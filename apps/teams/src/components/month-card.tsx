@@ -1,11 +1,8 @@
 "use client";
 
+import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { useEstimatedPrice } from "@zoonk/company-prices/estimated-price";
-import {
-  TEAM_PRICES,
-  type TeamCurrency,
-  estimateTeamMonth,
-} from "@zoonk/company-prices/team-amounts";
+import { TEAM_PRICES, estimateTeamMonth } from "@zoonk/company-prices/team-amounts";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Switch } from "@zoonk/ui/components/switch";
 import { formatPrice } from "@zoonk/utils/currency";
@@ -24,7 +21,7 @@ function Line({ children, price }: { children: ReactNode; price: string }) {
 }
 
 /** An example month: move the people, or turn the calls off, and the bill follows. */
-export function MonthCard({ currency }: { currency: TeamCurrency }) {
+export function MonthCard({ currency }: { currency: BillCurrency }) {
   const t = useExtracted("teamMonth");
   const locale = useAppLocale();
   const [people, setPeople] = useState(PEOPLE.start);

@@ -121,6 +121,19 @@ export async function anonymizeLearnerRecords({
       work_key = replace(work_key, user_id::text, gen_random_uuid()::text)
     WHERE user_id = ANY(${users})`;
 
+  // Whoever works at a company stays on its list until somebody takes them out, with no account behind the name.
+  // The free course and practice they used stay used.
+  await transaction.$executeRaw`
+    UPDATE teams_people SET user_id = NULL WHERE user_id = ANY(${users})`;
+
+  await transaction.$executeRaw`
+    UPDATE teams_companies SET free_course_by_id = gen_random_uuid()
+    WHERE free_course_by_id = ANY(${users})`;
+
+  await transaction.$executeRaw`
+    UPDATE teams_companies SET free_practice_by_id = gen_random_uuid()
+    WHERE free_practice_by_id = ANY(${users})`;
+
   const byUser = { userId: { in: [...userIds] } };
 
   await transaction.attempt.deleteMany({ where: byUser });

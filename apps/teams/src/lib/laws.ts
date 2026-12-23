@@ -1,4 +1,4 @@
-import { type TeamCurrency } from "@zoonk/company-prices/team-amounts";
+import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { lawCards } from "@zoonk/core/requirements/requirements";
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES, type SupportedLocale } from "@zoonk/utils/locale";
@@ -11,7 +11,7 @@ type Words = LawCard["name"];
 const LAW_PLACES = ["US", "BR", "EU", "ES", "DE", "GB"] as const;
 export type LawPlace = (typeof LAW_PLACES)[number];
 
-const PLACE_CURRENCIES: Record<LawPlace, TeamCurrency> = {
+const PLACE_CURRENCIES: Record<LawPlace, BillCurrency> = {
   BR: "brl",
   DE: "eur",
   ES: "eur",
@@ -35,7 +35,7 @@ export function getLawPlace({ id, places }: LawCard): LawPlace {
 }
 
 /** A law's page has one price, in the money of the place it's about. */
-export function getLawCurrency(card: LawCard): TeamCurrency {
+export function getLawCurrency(card: LawCard): BillCurrency {
   return PLACE_CURRENCIES[getLawPlace(card)];
 }
 

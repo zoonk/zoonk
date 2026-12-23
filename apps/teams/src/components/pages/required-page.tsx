@@ -3,7 +3,7 @@ import { Piece } from "@/components/pieces";
 import { SitePage } from "@/components/site-page";
 import { getLawLocales, getLawPath, listLawsByPlace, readWords } from "@/lib/laws";
 import { getPageMetadata } from "@/lib/page-metadata";
-import { type TeamCurrency } from "@zoonk/company-prices/team-amounts";
+import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { hasLessons } from "@zoonk/core/requirements/requirements";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
@@ -83,7 +83,7 @@ function LawsByPlace() {
 }
 
 /** Every law we have a card for, by the place it applies in. */
-export function RequiredPage({ currency }: { currency: TeamCurrency }) {
+export function RequiredPage({ currency }: { currency: BillCurrency }) {
   const t = useExtracted();
 
   return (
