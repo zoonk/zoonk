@@ -18,13 +18,13 @@ The last line is the speech model (640 MB) that finds each line in a recording a
 
 Copy the example in the video's style, from `scripts/marketing/explainer/examples/`, to a folder outside the repository. Every command takes that folder.
 
-| File         | What it is                                                                                  |
-| ------------ | ------------------------------------------------------------------------------------------- |
+| File         | What it is                                                                                   |
+| ------------ | -------------------------------------------------------------------------------------------- |
 | `video.json` | the language, the style, the direction for the voices and the music, and the script in lines |
-| `scenes.py`  | what each scene draws, in `SCENES`, and `thumbnail`                                         |
-| `audio/`     | the recordings: one per scene, one more for anyone else who speaks in it, and `music`       |
-| `work/`      | what the commands make on the way, safe to delete                                           |
-| `out/`       | `video.mp4`, `captions.srt` and `thumbnail.png`                                             |
+| `scenes.py`  | what each scene draws, in `SCENES`, and `thumbnail`                                          |
+| `audio/`     | the recordings: one per scene, one more for anyone else who speaks in it, and `music`        |
+| `work/`      | what the commands make on the way, safe to delete                                            |
+| `out/`       | `video.mp4`, `captions.srt` and `thumbnail.png`                                              |
 
 ## Steps
 
