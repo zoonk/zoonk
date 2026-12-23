@@ -86,12 +86,15 @@ async function openCheckout(actor: BrandActor): Promise<BrandActionResult> {
     {
       // Every price we show and every line we add is in dollars, so the plan is charged in them too.
       adaptive_pricing: { enabled: false },
+      allow_promotion_codes: true,
       cancel_url: billing,
       customer,
       customer_update: { address: "auto", name: "auto" },
       line_items: [{ price, quantity: 1 }],
       metadata,
       mode: "subscription",
+      // A code can take the whole price off, and then there's no card to ask for.
+      payment_method_collection: "if_required",
       subscription_data: { billing_mode: { type: "flexible" }, metadata },
       success_url: siteUrl({ path: `${DASHBOARD_PATHS.billing}?${CHECKOUT_PARAM}=paid`, slug }),
       tax_id_collection: { enabled: true },
