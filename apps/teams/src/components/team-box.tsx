@@ -1,4 +1,5 @@
-import { NEED_PARAM, getStartHref } from "@/lib/start-path";
+import { NEED_PARAM } from "@/lib/site-paths";
+import { getStartHref } from "@/lib/start-path";
 import { TEAM_PRICES, type TeamCurrency } from "@zoonk/company-prices/team-amounts";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { SiteBar, SiteBarField, SiteBarSubmit } from "@zoonk/ui/components/site-bar";

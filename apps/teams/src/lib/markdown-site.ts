@@ -2,7 +2,7 @@ import { TEAM_PRICES, type TeamCurrency } from "@zoonk/company-prices/team-amoun
 import { type MarkdownPage, type MarkdownSite } from "@zoonk/page-markdown/site";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { TEAMS_URL } from "@zoonk/utils/url";
-import { OTHER_CURRENCIES, SITE_PATHS, getCurrencyPath } from "./site-paths";
+import { OTHER_CURRENCIES, SITE_PATHS, START_PATH, getCurrencyPath } from "./site-paths";
 
 const CENTS = 100;
 
@@ -41,7 +41,7 @@ export const MARKDOWN_SITE: MarkdownSite = {
   ],
   locales: SUPPORTED_LOCALES,
   name: "Zoonk for Teams",
-  starts: ["/start"],
+  starts: [START_PATH],
   url: TEAMS_URL,
   without: [],
 };

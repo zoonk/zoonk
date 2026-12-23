@@ -27,3 +27,9 @@ export const OTHER_CURRENCIES = TEAM_CURRENCIES.filter((currency) => currency !=
 export function getCurrencyPath({ currency, path }: { currency: string; path: string }): string {
   return `/in/${currency}${path === "/" ? "" : path}`;
 }
+
+/** Where a visitor sees what their team would get, before any account. */
+export const START_PATH = "/start";
+
+/** What they said their team needs. */
+export const NEED_PARAM = "need";

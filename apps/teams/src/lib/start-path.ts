@@ -1,11 +1,6 @@
 import { getPathname } from "@zoonk/learner-web/i18n/navigation";
 import { type SupportedLocale } from "@zoonk/utils/locale";
-
-/** Where a visitor sees what their team would get, before any account. */
-export const START_PATH = "/start";
-
-/** What they said their team needs. */
-export const NEED_PARAM = "need";
+import { NEED_PARAM, START_PATH } from "./site-paths";
 
 export function getStartHref({ locale, need }: { locale: SupportedLocale; need?: string }): string {
   return getPathname({

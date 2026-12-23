@@ -35,6 +35,7 @@ for (const { name, viewport } of SCREENS) {
     for (const { headline, path } of PAGES) {
       // oxlint-disable-next-line no-await-in-loop -- One tab reads the pages one after another.
       const response = await page.goto(path);
+
       expect(response?.status()).toBe(200);
 
       // oxlint-disable-next-line no-await-in-loop -- As above.
@@ -77,16 +78,20 @@ test("pressing an example writes it in the box, ready to send", async ({ page })
 
 test("the example month follows the team's size and the calls it turns off", async ({ page }) => {
   await page.goto("/pricing");
+
   await expect(page.getByText("About $286")).toBeVisible();
 
   await page.getByRole("switch", { name: "Practice calls" }).click();
+
   await expect(page.getByText("About $280")).toBeVisible();
 
   const people = page.getByRole("slider", { name: "People in your team" });
   await people.press("End");
+
   await expect(page.getByText("About $1,120")).toBeVisible();
 
   await people.press("Home");
+
   await expect(page.getByRole("heading", { name: "Just you" })).toBeVisible();
   await expect(page.getByText("About", { exact: false }).filter({ hasText: "$1," })).toHaveCount(0);
 });
@@ -101,10 +106,12 @@ test("a visitor in Brazil reads prices in reais at the same address, also after 
   });
 
   await page.goto("/en/pricing");
+
   await expect(page.getByRole("heading", { level: 1 })).toContainText("R$19 a person");
   await expect(page).toHaveURL(/\/en\/pricing$/u);
 
   await page.getByRole("link", { name: "Courses" }).first().click();
+
   await expect(page.getByText("R$19 a month for each person, however many")).toBeVisible();
 
   await page.close();
@@ -119,10 +126,12 @@ test("an AI agent asking for Markdown reads the prices of its reader's country a
     });
 
     expect(response.headers()["content-type"]).toContain("text/markdown");
+
     return response.text();
   };
 
   const [american, brazilian] = await Promise.all([read("US"), read("BR")]);
+
   expect(american).toContain("$5");
   expect(brazilian).toContain("R$19");
   expect(american).toContain("BRL: 19 a month for each person");

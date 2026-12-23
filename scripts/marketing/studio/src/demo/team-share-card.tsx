@@ -3,7 +3,7 @@ import { SiteLogo } from "@zoonk/ui/components/site-logo";
 import { useExtracted } from "next-intl";
 import { SharePhone } from "./share-phone";
 import { ZoonkCourses } from "./team-courses";
-import { FirstDay } from "./team-people";
+import { FirstDay } from "./team-first-month";
 
 /** What a shared link to the teams' site shows: its headline beside two of its screens. */
 export function TeamShareCard() {

@@ -20,10 +20,6 @@ export const TEAM_CURRENCIES = [
   "mxn",
 ] as const satisfies readonly TeamCurrency[];
 
-export function isTeamCurrency(currency: string): currency is TeamCurrency {
-  return Object.hasOwn(TEAM_PRICES, currency);
-}
-
 /** How the example month's AI, counted in US cents, reads in each currency. */
 const PER_DOLLAR: Record<TeamCurrency, number> = {
   brl: 5.68,
