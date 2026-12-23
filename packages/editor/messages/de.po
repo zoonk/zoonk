@@ -265,7 +265,9 @@ msgctxt "H_r5m6"
 msgid "Move down"
 msgstr "Nach unten verschieben"
 
+#. Deletes a screen someone else changed meanwhile.
 #: src/lesson/editable-line.tsx
+#: src/lesson/screen-card.tsx
 #: src/lesson/screen-menu.tsx
 msgctxt "K3r6DQ"
 msgid "Delete"
@@ -368,6 +370,12 @@ msgid "New question"
 msgstr "Neue Frage"
 
 #: src/lesson/practice-questions.tsx
+#: src/lesson/screen-card.tsx
+msgctxt "IB0IIi"
+msgid "Someone else changed this after you deleted it."
+msgstr ""
+
+#: src/lesson/practice-questions.tsx
 msgctxt "Gta773"
 msgid "Delete this question"
 msgstr "Diese Frage löschen"
@@ -376,6 +384,11 @@ msgstr "Diese Frage löschen"
 msgctxt "ZsT0Tx"
 msgid "Practice questions"
 msgstr "Übungsfragen"
+
+#: src/lesson/practice-questions.tsx
+msgctxt "u7KQSQ"
+msgid "That’s {count, number} questions changed. Publish them, then go on."
+msgstr ""
 
 #: src/lesson/practice-questions.tsx
 msgctxt "PmnsLm"
@@ -448,6 +461,11 @@ msgstr "{count, plural, one {# gespeicherte Antwort} other {# gespeicherte Antwo
 msgctxt "4rTn6X"
 msgid "Someone else deleted this screen. It comes back if you publish."
 msgstr "Jemand anderes hat diese Seite gelöscht. Wenn du veröffentlichst, ist sie wieder da."
+
+#: src/lesson/screen-list.tsx
+msgctxt "IU-vZI"
+msgid "Someone else moved these screens too."
+msgstr ""
 
 #: src/lesson/screen-list.tsx
 msgctxt "x4ykYS"

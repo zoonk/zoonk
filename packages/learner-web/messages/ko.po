@@ -109,104 +109,6 @@ msgid "Follow the brands you use, and see what’s new to learn from them."
 msgstr "이용하는 브랜드를 팔로우하고, 새로 배울 내용을 확인해 보세요."
 
 #: src/brands/review-words.ts
-msgctxt "1wgeA2"
-msgid "A picture for this is still being drawn."
-msgstr "이 이미지를 만들고 있어요."
-
-#: src/brands/review-words.ts
-msgctxt "EAQW_J"
-msgid "A picture for this couldn’t be drawn, so this change can’t be published."
-msgstr "이미지를 만들지 못해 변경 사항을 게시할 수 없어요."
-
-#: src/brands/review-words.ts
-msgctxt "x_Gquu"
-msgid "Ideas in this lesson"
-msgstr "이 레슨의 개념"
-
-#: src/brands/review-words.ts
-msgctxt "Do1Pfd"
-msgid "Chapters"
-msgstr "챕터"
-
-#. [language-list] The languages a company's page is in.
-#: src/brands/review-words.ts
-msgctxt "languageList"
-msgid "Languages"
-msgstr "언어"
-
-#: src/brands/review-words.ts
-msgctxt "iqLF8D"
-msgid "Lessons"
-msgstr "레슨"
-
-#: src/brands/review-words.ts
-#: src/frame/company-links.tsx
-msgctxt "7NFfmz"
-msgid "Products"
-msgstr "제품"
-
-#: src/brands/review-words.ts
-msgctxt "ynVq6x"
-msgid "Counted together with"
-msgstr "함께 집계되는 문제"
-
-#: src/brands/review-words.ts
-msgctxt "Kfl71f"
-msgid "No longer counted together with"
-msgstr "더 이상 함께 집계되지 않음"
-
-#. Beside an item whose place in a list changes.
-#: src/brands/review-words.ts
-msgctxt "tJD2B0"
-msgid "Moved"
-msgstr "이동됨"
-
-#: src/brands/review-words.ts
-msgctxt "5ljKSh"
-msgid "New chapter"
-msgstr "새 챕터"
-
-#: src/brands/review-words.ts
-msgctxt "JAlQAO"
-msgid "New icon"
-msgstr "새 아이콘"
-
-#: src/brands/review-words.ts
-msgctxt "xKOPRN"
-msgid "New picture"
-msgstr "새 이미지"
-
-#: src/brands/review-words.ts
-msgctxt "q1VJbt"
-msgid "New recording"
-msgstr "새 녹음"
-
-#: src/brands/review-words.ts
-msgctxt "oIKToP"
-msgid "New icon to make"
-msgstr "만들 새 아이콘"
-
-#: src/brands/review-words.ts
-msgctxt "F-vPta"
-msgid "New picture to make"
-msgstr "만들 새 이미지"
-
-#: src/brands/review-words.ts
-msgctxt "l2Ozjx"
-msgid "New recording to make"
-msgstr "만들 새 녹음"
-
-#: src/brands/review-words.ts
-msgctxt "y1w0x6"
-msgid "No longer a right answer"
-msgstr "더 이상 정답이 아님"
-
-#: src/brands/review-words.ts
-msgctxt "fa5n3n"
-msgid "Now a right answer"
-msgstr "이제 정답임"
-
-#: src/brands/review-words.ts
 msgctxt "Jf6UtZ"
 msgid "What applicants already know"
 msgstr "지원자가 이미 아는 것"
@@ -254,6 +156,12 @@ msgctxt "Q8Qw5B"
 msgid "Description"
 msgstr "설명"
 
+#. In a change to a lesson: what was asked for when its picture was drawn.
+#: src/brands/review-words.ts
+msgctxt "DGAGhT"
+msgid "What the picture was asked to show"
+msgstr ""
+
 #: src/brands/review-words.ts
 msgctxt "j0Wbhq"
 msgid "Example answer"
@@ -275,6 +183,12 @@ msgstr "강조됨"
 msgctxt "y1Z3or"
 msgid "Language"
 msgstr "언어"
+
+#. In a change to a practice question: the lesson it practices.
+#: src/brands/review-words.ts
+msgctxt "PJivSX"
+msgid "Lesson"
+msgstr ""
 
 #. [item-name] The name of a company or something it has.
 #: src/brands/review-words.ts
@@ -353,6 +267,124 @@ msgid "Website"
 msgstr "웹사이트"
 
 #: src/brands/review-words.ts
+msgctxt "fa5n3n"
+msgid "Now a right answer"
+msgstr "이제 정답임"
+
+#: src/brands/review-words.ts
+msgctxt "_g2zOj"
+msgid "Right answer"
+msgstr "정답"
+
+#: src/brands/review-words.ts
+msgctxt "y1w0x6"
+msgid "No longer a right answer"
+msgstr "더 이상 정답이 아님"
+
+#: src/brands/review-words.ts
+msgctxt "1wgeA2"
+msgid "A picture for this is still being drawn."
+msgstr "이 이미지를 만들고 있어요."
+
+#: src/brands/review-words.ts
+msgctxt "EAQW_J"
+msgid "A picture for this couldn’t be drawn, so this change can’t be published."
+msgstr "이미지를 만들지 못해 변경 사항을 게시할 수 없어요."
+
+#: src/brands/review-words.ts
+msgctxt "x_Gquu"
+msgid "Ideas in this lesson"
+msgstr "이 레슨의 개념"
+
+#: src/brands/review-words.ts
+msgctxt "Do1Pfd"
+msgid "Chapters"
+msgstr "챕터"
+
+#. [language-list] The languages a company's page is in.
+#: src/brands/review-words.ts
+msgctxt "languageList"
+msgid "Languages"
+msgstr "언어"
+
+#: src/brands/review-words.ts
+msgctxt "iqLF8D"
+msgid "Lessons"
+msgstr "레슨"
+
+#: src/brands/review-words.ts
+#: src/frame/company-links.tsx
+msgctxt "7NFfmz"
+msgid "Products"
+msgstr "제품"
+
+#: src/brands/review-words.ts
+msgctxt "ynVq6x"
+msgid "Counted together with"
+msgstr "함께 집계되는 문제"
+
+#: src/brands/review-words.ts
+msgctxt "Kfl71f"
+msgid "No longer counted together with"
+msgstr "더 이상 함께 집계되지 않음"
+
+#: src/brands/review-words.ts
+msgctxt "ubzXOt"
+msgid "Now the step with the mistake"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "KJ6_eq"
+msgid "The step with the mistake"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "MBxwKN"
+msgid "No longer the step with the mistake"
+msgstr ""
+
+#. Beside an item whose place in a list changes.
+#: src/brands/review-words.ts
+msgctxt "tJD2B0"
+msgid "Moved"
+msgstr "이동됨"
+
+#: src/brands/review-words.ts
+msgctxt "5ljKSh"
+msgid "New chapter"
+msgstr "새 챕터"
+
+#: src/brands/review-words.ts
+msgctxt "JAlQAO"
+msgid "New icon"
+msgstr "새 아이콘"
+
+#: src/brands/review-words.ts
+msgctxt "xKOPRN"
+msgid "New picture"
+msgstr "새 이미지"
+
+#: src/brands/review-words.ts
+msgctxt "q1VJbt"
+msgid "New recording"
+msgstr "새 녹음"
+
+#: src/brands/review-words.ts
+msgctxt "oIKToP"
+msgid "New icon to make"
+msgstr "만들 새 아이콘"
+
+#: src/brands/review-words.ts
+msgctxt "F-vPta"
+msgid "New picture to make"
+msgstr "만들 새 이미지"
+
+#: src/brands/review-words.ts
+msgctxt "l2Ozjx"
+msgid "New recording to make"
+msgstr "만들 새 녹음"
+
+#: src/brands/review-words.ts
 msgctxt "uJYdoS"
 msgid "Removed picture"
 msgstr "삭제된 이미지"
@@ -392,11 +424,6 @@ msgstr "이 레슨을 수정했어요. 변경 사항이 대체돼요."
 msgctxt "rVVNoq"
 msgid "Lessons to write again"
 msgstr "다시 만들 레슨"
-
-#: src/brands/review-words.ts
-msgctxt "_g2zOj"
-msgid "Right answer"
-msgstr "정답"
 
 #. Beside a lesson's title: how many screens it has.
 #: src/brands/review-words.ts

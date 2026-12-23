@@ -109,104 +109,6 @@ msgid "Follow the brands you use, and see what’s new to learn from them."
 msgstr "Suis les marques que tu utilises et découvre ce qu’elles ont de nouveau à t’apprendre."
 
 #: src/brands/review-words.ts
-msgctxt "1wgeA2"
-msgid "A picture for this is still being drawn."
-msgstr "Une image est en cours de création."
-
-#: src/brands/review-words.ts
-msgctxt "EAQW_J"
-msgid "A picture for this couldn’t be drawn, so this change can’t be published."
-msgstr "L’image n’a pas pu être générée, cette modification ne peut donc pas être publiée."
-
-#: src/brands/review-words.ts
-msgctxt "x_Gquu"
-msgid "Ideas in this lesson"
-msgstr "Idées dans cette leçon"
-
-#: src/brands/review-words.ts
-msgctxt "Do1Pfd"
-msgid "Chapters"
-msgstr "Chapitres"
-
-#. [language-list] The languages a company's page is in.
-#: src/brands/review-words.ts
-msgctxt "languageList"
-msgid "Languages"
-msgstr "Langues"
-
-#: src/brands/review-words.ts
-msgctxt "iqLF8D"
-msgid "Lessons"
-msgstr "Leçons"
-
-#: src/brands/review-words.ts
-#: src/frame/company-links.tsx
-msgctxt "7NFfmz"
-msgid "Products"
-msgstr "Produits"
-
-#: src/brands/review-words.ts
-msgctxt "ynVq6x"
-msgid "Counted together with"
-msgstr "Compté avec"
-
-#: src/brands/review-words.ts
-msgctxt "Kfl71f"
-msgid "No longer counted together with"
-msgstr "N’est plus compté avec"
-
-#. Beside an item whose place in a list changes.
-#: src/brands/review-words.ts
-msgctxt "tJD2B0"
-msgid "Moved"
-msgstr "Déplacé"
-
-#: src/brands/review-words.ts
-msgctxt "5ljKSh"
-msgid "New chapter"
-msgstr "Nouveau chapitre"
-
-#: src/brands/review-words.ts
-msgctxt "JAlQAO"
-msgid "New icon"
-msgstr "Nouvelle icône"
-
-#: src/brands/review-words.ts
-msgctxt "xKOPRN"
-msgid "New picture"
-msgstr "Nouvelle image"
-
-#: src/brands/review-words.ts
-msgctxt "q1VJbt"
-msgid "New recording"
-msgstr "Nouvel enregistrement"
-
-#: src/brands/review-words.ts
-msgctxt "oIKToP"
-msgid "New icon to make"
-msgstr "Nouvelle icône à créer"
-
-#: src/brands/review-words.ts
-msgctxt "F-vPta"
-msgid "New picture to make"
-msgstr "Nouvelle image à créer"
-
-#: src/brands/review-words.ts
-msgctxt "l2Ozjx"
-msgid "New recording to make"
-msgstr "Nouvel enregistrement à créer"
-
-#: src/brands/review-words.ts
-msgctxt "y1w0x6"
-msgid "No longer a right answer"
-msgstr "N’est plus une bonne réponse"
-
-#: src/brands/review-words.ts
-msgctxt "fa5n3n"
-msgid "Now a right answer"
-msgstr "Est maintenant une bonne réponse"
-
-#: src/brands/review-words.ts
 msgctxt "Jf6UtZ"
 msgid "What applicants already know"
 msgstr "Ce que les candidats savent déjà"
@@ -254,6 +156,12 @@ msgctxt "Q8Qw5B"
 msgid "Description"
 msgstr "Description"
 
+#. In a change to a lesson: what was asked for when its picture was drawn.
+#: src/brands/review-words.ts
+msgctxt "DGAGhT"
+msgid "What the picture was asked to show"
+msgstr ""
+
 #: src/brands/review-words.ts
 msgctxt "j0Wbhq"
 msgid "Example answer"
@@ -275,6 +183,12 @@ msgstr "Mis en évidence"
 msgctxt "y1Z3or"
 msgid "Language"
 msgstr "Langue"
+
+#. In a change to a practice question: the lesson it practices.
+#: src/brands/review-words.ts
+msgctxt "PJivSX"
+msgid "Lesson"
+msgstr ""
 
 #. [item-name] The name of a company or something it has.
 #: src/brands/review-words.ts
@@ -353,6 +267,124 @@ msgid "Website"
 msgstr "Site web"
 
 #: src/brands/review-words.ts
+msgctxt "fa5n3n"
+msgid "Now a right answer"
+msgstr "Est maintenant une bonne réponse"
+
+#: src/brands/review-words.ts
+msgctxt "_g2zOj"
+msgid "Right answer"
+msgstr "Bonne réponse"
+
+#: src/brands/review-words.ts
+msgctxt "y1w0x6"
+msgid "No longer a right answer"
+msgstr "N’est plus une bonne réponse"
+
+#: src/brands/review-words.ts
+msgctxt "1wgeA2"
+msgid "A picture for this is still being drawn."
+msgstr "Une image est en cours de création."
+
+#: src/brands/review-words.ts
+msgctxt "EAQW_J"
+msgid "A picture for this couldn’t be drawn, so this change can’t be published."
+msgstr "L’image n’a pas pu être générée, cette modification ne peut donc pas être publiée."
+
+#: src/brands/review-words.ts
+msgctxt "x_Gquu"
+msgid "Ideas in this lesson"
+msgstr "Idées dans cette leçon"
+
+#: src/brands/review-words.ts
+msgctxt "Do1Pfd"
+msgid "Chapters"
+msgstr "Chapitres"
+
+#. [language-list] The languages a company's page is in.
+#: src/brands/review-words.ts
+msgctxt "languageList"
+msgid "Languages"
+msgstr "Langues"
+
+#: src/brands/review-words.ts
+msgctxt "iqLF8D"
+msgid "Lessons"
+msgstr "Leçons"
+
+#: src/brands/review-words.ts
+#: src/frame/company-links.tsx
+msgctxt "7NFfmz"
+msgid "Products"
+msgstr "Produits"
+
+#: src/brands/review-words.ts
+msgctxt "ynVq6x"
+msgid "Counted together with"
+msgstr "Compté avec"
+
+#: src/brands/review-words.ts
+msgctxt "Kfl71f"
+msgid "No longer counted together with"
+msgstr "N’est plus compté avec"
+
+#: src/brands/review-words.ts
+msgctxt "ubzXOt"
+msgid "Now the step with the mistake"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "KJ6_eq"
+msgid "The step with the mistake"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "MBxwKN"
+msgid "No longer the step with the mistake"
+msgstr ""
+
+#. Beside an item whose place in a list changes.
+#: src/brands/review-words.ts
+msgctxt "tJD2B0"
+msgid "Moved"
+msgstr "Déplacé"
+
+#: src/brands/review-words.ts
+msgctxt "5ljKSh"
+msgid "New chapter"
+msgstr "Nouveau chapitre"
+
+#: src/brands/review-words.ts
+msgctxt "JAlQAO"
+msgid "New icon"
+msgstr "Nouvelle icône"
+
+#: src/brands/review-words.ts
+msgctxt "xKOPRN"
+msgid "New picture"
+msgstr "Nouvelle image"
+
+#: src/brands/review-words.ts
+msgctxt "q1VJbt"
+msgid "New recording"
+msgstr "Nouvel enregistrement"
+
+#: src/brands/review-words.ts
+msgctxt "oIKToP"
+msgid "New icon to make"
+msgstr "Nouvelle icône à créer"
+
+#: src/brands/review-words.ts
+msgctxt "F-vPta"
+msgid "New picture to make"
+msgstr "Nouvelle image à créer"
+
+#: src/brands/review-words.ts
+msgctxt "l2Ozjx"
+msgid "New recording to make"
+msgstr "Nouvel enregistrement à créer"
+
+#: src/brands/review-words.ts
 msgctxt "uJYdoS"
 msgid "Removed picture"
 msgstr "Image supprimée"
@@ -392,11 +424,6 @@ msgstr "Tu as modifié cette leçon. Tes changements seront remplacés."
 msgctxt "rVVNoq"
 msgid "Lessons to write again"
 msgstr "Leçons à préparer à nouveau"
-
-#: src/brands/review-words.ts
-msgctxt "_g2zOj"
-msgid "Right answer"
-msgstr "Bonne réponse"
 
 #. Beside a lesson's title: how many screens it has.
 #: src/brands/review-words.ts
