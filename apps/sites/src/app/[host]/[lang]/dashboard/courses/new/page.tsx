@@ -2,13 +2,13 @@ import { CourseBox } from "@/components/dashboard/courses/course-box";
 import { OwnAIRow } from "@/components/dashboard/courses/own-ai-row";
 import { PeopleAskFor } from "@/components/dashboard/courses/people-ask-for";
 import { StartCourseRow } from "@/components/dashboard/courses/start-course";
-import { DashboardChildPage } from "@/components/dashboard/dashboard-page";
 import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
 import { readyOrMissing } from "@/lib/dashboard-answer";
 import { listBrandProblems } from "@zoonk/core/brands/problems/list-brand-problems";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
+import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
@@ -42,7 +42,7 @@ export default async function NewCoursePage() {
   const t = await getExtracted();
 
   return (
-    <DashboardChildPage
+    <PlaceChildPage
       back={{ href: "/dashboard/courses", label: t("Courses") }}
       className="gap-10"
       measure="column"
@@ -51,6 +51,6 @@ export default async function NewCoursePage() {
       <Suspense fallback={<RowsSkeleton />}>
         <NewCourse />
       </Suspense>
-    </DashboardChildPage>
+    </PlaceChildPage>
   );
 }
