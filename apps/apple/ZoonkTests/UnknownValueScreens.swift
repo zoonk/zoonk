@@ -246,9 +246,11 @@ enum UnknownValueScreens {
       window.windowScene = nil
     }
     window.layoutIfNeeded()
-    return UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
-      window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
-    }.pngData()
+    var isComplete = false
+    let image = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
+      isComplete = window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+    }
+    return isComplete ? image.pngData() : nil
   }
 
   /// A map's drawing is asked for by the name the API sent, so one added later loads like any other
