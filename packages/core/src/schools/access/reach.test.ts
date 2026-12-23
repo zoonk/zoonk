@@ -11,6 +11,9 @@ import { workInSchool } from "./work-in-school";
 const EVERYONE = ["family", "staff", "student"] as const;
 const titles = z.array(z.object({ title: z.string().nullable() }));
 
+/** What this test gives, beside the lesson every class of the world already has. */
+const PRACTICE = { kind: "practice" } as const;
+
 const listGiven = defineSchoolList({
   area: "work",
   audiences: EVERYONE,
@@ -18,7 +21,7 @@ const listGiven = defineSchoolList({
   input: z.strictObject({}),
   name: "listGiven",
   output: titles,
-  run: ({ reach }) => reach.assignment.findMany(),
+  run: ({ reach }) => reach.assignment.findMany({ where: PRACTICE }),
 });
 
 const listWorks = defineSchoolList({
@@ -29,7 +32,11 @@ const listWorks = defineSchoolList({
   name: "listWorks",
   output: titles,
   run: async ({ reach }) => {
-    const works = await reach.work.findMany({ include: { assignment: true } });
+    const works = await reach.work.findMany({
+      include: { assignment: true },
+      where: { assignment: PRACTICE },
+    });
+
     return works.map(({ assignment }) => ({ title: assignment.title }));
   },
 });
@@ -76,7 +83,7 @@ describe("what someone reaches", () => {
         ],
       });
 
-      const assignments = await db.assignment.findMany();
+      const assignments = await db.assignment.findMany({ where: PRACTICE });
 
       await db.work.createMany({
         data: assignments.map(({ id, title }) => ({

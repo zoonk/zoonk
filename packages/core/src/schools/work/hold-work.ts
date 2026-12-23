@@ -1,0 +1,72 @@
+import "server-only";
+import { type TransactionClient, type Work, type WorkAnswer } from "@zoonk/db";
+import { refuse } from "../access/define-school-capability";
+
+type WorkDb = Pick<TransactionClient, "$queryRaw" | "assignment" | "work" | "workAnswer">;
+
+export type HeldWork = {
+  /** Oldest first. */
+  answers: WorkAnswer[];
+  assignment: { id: string; lessonId: string; version: number };
+  work: Work;
+};
+
+/**
+ * One student's work, held until the transaction ends: two tabs, a double tap and an answer that arrives
+ * with Finish take turns. Refused once the year is closed: what it holds is the year's record.
+ */
+export async function holdWork(db: Omit<WorkDb, "workAnswer">, workId: string) {
+  await db.$queryRaw`SELECT id FROM works WHERE id = ${workId}::uuid FOR UPDATE`;
+  const work = await db.work.findUnique({ where: { id: workId } });
+
+  if (!work) {
+    return null;
+  }
+
+  const assignment = await db.assignment.findUniqueOrThrow({
+    include: { classSubject: { include: { schoolClass: { include: { year: true } } } } },
+    where: { id: work.assignmentId },
+  });
+
+  if (assignment.classSubject.schoolClass.year.state !== "open") {
+    return refuse("yearClosed");
+  }
+
+  return { assignment, work };
+}
+
+/** The same for a try at a lesson, with its answers. Null for a work that isn't there or isn't a lesson's. */
+export async function holdLessonWork(db: WorkDb, workId: string): Promise<HeldWork | null> {
+  const held = await holdWork(db, workId);
+
+  if (!held) {
+    return null;
+  }
+
+  const { assignment, work } = held;
+  const { id, lessonId, lessonVersion: version } = assignment;
+
+  if (!lessonId || version === null) {
+    return null;
+  }
+
+  const answers = await db.workAnswer.findMany({
+    orderBy: [{ answeredAt: "asc" }, { id: "asc" }],
+    where: { workId },
+  });
+
+  return { answers, assignment: { id, lessonId, version }, work };
+}
+
+/** Names one try, so a scene and the order of choices are this work's own and stay put until it ends. */
+export function getWorkSeed({
+  enrollmentId,
+  lessonId,
+  round,
+}: {
+  enrollmentId: string;
+  lessonId: string;
+  round: number;
+}): string {
+  return `given:${enrollmentId}:${lessonId}:${round}`;
+}

@@ -20,6 +20,7 @@ msgstr "Your school"
 
 #: src/app/[lang]/(app)/today/page.tsx
 #: src/components/app/school-navigation.tsx
+#: src/components/lesson/lesson-stops.tsx
 #: src/components/site/site-header.tsx
 msgctxt "zWgbGg"
 msgid "Today"
@@ -833,6 +834,11 @@ msgctxt "K92tsq"
 msgid "Zoonk for Schools"
 msgstr "Zoonk for Schools"
 
+#: src/app/[lang]/lesson/[assignmentId]/page.tsx
+msgctxt "PJivSX"
+msgid "Lesson"
+msgstr "Lesson"
+
 #: src/app/global-not-found.tsx
 #: src/components/site/not-found-page.tsx
 msgctxt "QRccCM"
@@ -846,15 +852,48 @@ msgid "Main menu"
 msgstr "Main menu"
 
 #: src/components/app/sign-in-gate.tsx
+#: src/components/lesson/lesson-stops.tsx
 msgctxt "acWSVG"
 msgid "Log in to continue"
 msgstr "Log in to continue"
 
 #: src/components/app/sign-in-gate.tsx
+#: src/components/lesson/lesson-stops.tsx
 #: src/components/site/site-header.tsx
 msgctxt "odXlk8"
 msgid "Log in"
 msgstr "Log in"
+
+#: src/components/lesson/lesson-end.tsx
+msgctxt "KM8RgK"
+msgid "{count, plural, one {# right answer} other {# right answers}}"
+msgstr "{count, plural, one {# right answer} other {# right answers}}"
+
+#: src/components/lesson/lesson-end.tsx
+msgctxt "2T_YHJ"
+msgid "{count, plural, one {# to see again} other {# to see again}}"
+msgstr "{count, plural, one {# to see again} other {# to see again}}"
+
+#: src/components/lesson/lesson-end.tsx
+msgctxt "66cCwR"
+msgid "{count, plural, one {# for your teacher} other {# for your teacher}}"
+msgstr "{count, plural, one {# for your teacher} other {# for your teacher}}"
+
+#. [button] Leaves a finished lesson for the Today page.
+#: src/components/lesson/lesson-end.tsx
+msgctxt "JXdbo8"
+msgid "Done"
+msgstr "Done"
+
+#: src/components/lesson/lesson-end.tsx
+msgctxt "UI79fv"
+msgid "Next lesson"
+msgstr "Next lesson"
+
+#: src/components/lesson/lesson-stops.tsx
+msgctxt "jLFDyL"
+msgid "This lesson isn’t here"
+msgstr "This lesson isn’t here"
 
 #: src/components/settings/color-field.tsx
 msgctxt "k2tJ9k"

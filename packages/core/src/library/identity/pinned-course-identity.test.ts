@@ -1,7 +1,13 @@
 import { type Course } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
-import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
+import {
+  courseChapterFixture,
+  libraryChapterFixture,
+} from "@zoonk/testing/fixtures/library-chapters";
+import {
+  chapterLessonFixture,
+  libraryLessonFixture,
+} from "@zoonk/testing/fixtures/library-lessons";
 import { brandFixture, productFixture } from "@zoonk/testing/fixtures/products";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it } from "vitest";
@@ -53,8 +59,16 @@ function chapterRequest({ course, word }: { course: IdentityCourse; word: string
   };
 }
 
-async function homedChapter({ courseId, word }: { courseId: string; word: string }) {
-  return libraryChapterFixture({ homeCourseId: courseId, title: `Charging ${word}` });
+/** Placed in its course, since a company's content outside its courses isn't in use. */
+async function homedChapter({ course, word }: { course: IdentityCourse; word: string }) {
+  const chapter = await libraryChapterFixture({
+    homeCourseId: course.id,
+    organizationId: course.contentOwner.organizationId,
+    title: `Charging ${word}`,
+  });
+
+  await courseChapterFixture({ chapterId: chapter.id, courseId: course.id });
+  return chapter;
 }
 
 async function chapterCandidates(request: ReturnType<typeof chapterRequest>, matchId: string) {
@@ -70,8 +84,8 @@ describe("chapter identity of pinned courses", () => {
     const { general, main, pinned } = await productCourses();
 
     const [fromMain, fromPinned] = await Promise.all([
-      homedChapter({ courseId: main.id, word }),
-      homedChapter({ courseId: pinned.id, word }),
+      homedChapter({ course: main, word }),
+      homedChapter({ course: pinned, word }),
     ]);
 
     const candidates = await chapterCandidates(
@@ -86,7 +100,7 @@ describe("chapter identity of pinned courses", () => {
   it("offers a pinned course no chapter to reuse", async () => {
     const word = uniqueWord();
     const { general, pinned } = await productCourses();
-    const generalChapter = await homedChapter({ courseId: general.id, word });
+    const generalChapter = await homedChapter({ course: general, word });
 
     const candidates = await chapterCandidates(
       chapterRequest({ course: pinned, word }),
@@ -112,9 +126,17 @@ async function lessonRequest({ course, word }: { course: IdentityCourse; word: s
   };
 }
 
-async function homedLesson({ courseId, word }: { courseId: string; word: string }) {
-  const chapter = await libraryChapterFixture({ homeCourseId: courseId });
-  return libraryLessonFixture({ homeChapterId: chapter.id, title: `Battery care ${word}` });
+async function homedLesson({ course, word }: { course: IdentityCourse; word: string }) {
+  const chapter = await homedChapter({ course, word });
+
+  const lesson = await libraryLessonFixture({
+    homeChapterId: chapter.id,
+    organizationId: course.contentOwner.organizationId,
+    title: `Battery care ${word}`,
+  });
+
+  await chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id });
+  return lesson;
 }
 
 async function lessonCandidates(request: Awaited<ReturnType<typeof lessonRequest>>) {
@@ -130,9 +152,9 @@ describe("lesson identity of pinned courses", () => {
     const { general, main, pinned } = await productCourses();
 
     const [fromMain, fromGeneral] = await Promise.all([
-      homedLesson({ courseId: main.id, word }),
-      homedLesson({ courseId: general.id, word }),
-      homedLesson({ courseId: pinned.id, word }),
+      homedLesson({ course: main, word }),
+      homedLesson({ course: general, word }),
+      homedLesson({ course: pinned, word }),
     ]);
 
     const candidates = await lessonCandidates(await lessonRequest({ course: main, word }));
@@ -145,10 +167,10 @@ describe("lesson identity of pinned courses", () => {
     const { general, main, otherPinned, pinned } = await productCourses();
 
     const [own, fromGeneral] = await Promise.all([
-      homedLesson({ courseId: pinned.id, word }),
-      homedLesson({ courseId: general.id, word }),
-      homedLesson({ courseId: main.id, word }),
-      homedLesson({ courseId: otherPinned.id, word }),
+      homedLesson({ course: pinned, word }),
+      homedLesson({ course: general, word }),
+      homedLesson({ course: main, word }),
+      homedLesson({ course: otherPinned, word }),
     ]);
 
     const candidates = await lessonCandidates(await lessonRequest({ course: pinned, word }));

@@ -11,7 +11,7 @@ import { type SchoolReader } from "./reader";
 import { claimReceipt, fillReceipt } from "./receipts";
 import { NOT_FOUND, type Outcome } from "./school-answer";
 import { getSchoolDay } from "./school-day";
-import { getSchoolTag } from "./school-tags";
+import { getOwnWorkTag, getSchoolTag } from "./school-tags";
 
 const PRACTICE_POLICY = 'row-level security policy "school_records';
 
@@ -94,17 +94,19 @@ async function saveChange({
   const changed = await run(given);
   const data = capability.output.parse(changed.output);
 
-  await writeSchoolHistory({
-    db,
-    entry: {
-      ...asked,
-      actor: { ...given.actor, name },
-      after: changed.after,
-      before: changed.before,
-      capability: capability.name,
-      target,
-    },
-  });
+  if (!capability.isOwnWork) {
+    await writeSchoolHistory({
+      db,
+      entry: {
+        ...asked,
+        actor: { ...given.actor, name },
+        after: changed.after,
+        before: changed.before,
+        capability: capability.name,
+        target,
+      },
+    });
+  }
 
   if (receipt) {
     await fillReceipt({ db, output: data, ...receipt });
@@ -112,9 +114,11 @@ async function saveChange({
 
   return {
     outcome: { data, status: "ready" },
-    tags: [capability.area, ...capability.alsoChanges].map((area) =>
-      getSchoolTag({ area, schoolId: school.id }),
-    ),
+    tags: capability.isOwnWork
+      ? [getOwnWorkTag(grant.personId)]
+      : [capability.area, ...capability.alsoChanges].map((area) =>
+          getSchoolTag({ area, schoolId: school.id }),
+        ),
   };
 }
 
