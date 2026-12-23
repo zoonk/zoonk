@@ -208,20 +208,23 @@ function CreatePasskey({
 
 /**
  * An account's first passkey: the code already on its way to their email, then the passkey itself.
- * Whoever opens this sends the code first (`sendEmailCode`), from the person's own press.
+ * Whoever opens this sends the code first (`sendEmailCode`), from the person's own press, unless they
+ * just signed in with one (`needsCodeForPasskey`).
  */
 export function FirstPasskey({
+  needsCode = true,
   onAdded,
   onCancel,
   person,
   title,
 }: {
+  needsCode?: boolean;
   onAdded: () => void;
   onCancel: () => void;
   person: Person;
   title: Title;
 }) {
-  const [hasCode, setHasCode] = useState(false);
+  const [hasCode, setHasCode] = useState(!needsCode);
 
   const askAgain = async () => {
     await sendEmailCode(person.email);

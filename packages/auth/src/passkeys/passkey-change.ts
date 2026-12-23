@@ -8,6 +8,9 @@ import { storeSingleUseValue, takeSingleUseValue } from "./single-use-values";
 /** Long enough to confirm with one passkey and then create the next one. */
 const CONFIRMATION_MS = 300_000;
 
+/** Long enough to sign up with a code, say your name and reach the first thing that takes a passkey. */
+const FIRST_PASSKEY_MS = 600_000;
+
 /** What an emailed code confirms, as a confirmation's stored value. */
 const FIRST_PASSKEY = "firstPasskey";
 
@@ -98,10 +101,23 @@ export async function allowFirstPasskey(owner: Owner): Promise<void> {
   if (passkeys === 0) {
     await storeSingleUseValue({
       identifier: confirmationKey(owner, "add"),
-      ttlMs: CONFIRMATION_MS,
+      ttlMs: FIRST_PASSKEY_MS,
       value: FIRST_PASSKEY,
     });
   }
+}
+
+/** Whether this session signed in with an emailed code just now and hasn't used it for a passkey yet. */
+export async function mayAddFirstPasskey(owner: Owner): Promise<boolean> {
+  const allowed = await prisma.verification.count({
+    where: {
+      expiresAt: { gt: new Date() },
+      identifier: confirmationKey(owner, "add"),
+      value: FIRST_PASSKEY,
+    },
+  });
+
+  return allowed > 0;
 }
 
 /**

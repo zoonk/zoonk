@@ -118,4 +118,32 @@ test.describe("Approving for a company", () => {
     await expect(page.getByRole("heading", { name: "Change published" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Confirm with passkey" })).toBeHidden();
   });
+
+  test("someone who just signed in with a code sets a passkey up without another", async ({
+    baseURL,
+    noProgressUser: owner,
+    page,
+  }) => {
+    const brand = await company(owner);
+    const batchId = await proposeQuestion(brand);
+    await addAuthenticator(page);
+    const headers = { origin: new URL(baseURL ?? "").origin };
+    const { email } = owner;
+
+    await page.request.post("/api/auth/email-otp/send-verification-otp", {
+      data: { email, type: "sign-in" },
+      headers,
+    });
+
+    const otp = await getOTPForEmail(email);
+    await page.request.post("/api/auth/sign-in/email-otp", { data: { email, otp }, headers });
+
+    await page.goto(`/approve/changes/${batchId}`);
+    await page.getByRole("button", { name: "Confirm with passkey" }).click();
+    await page.getByRole("button", { name: "Create passkey" }).click();
+
+    await expect(page.getByRole("heading", { name: "Publish this change?" })).toBeVisible();
+    await expect(prisma.passkey.count({ where: { userId: owner.id } })).resolves.toBe(1);
+    await expect(getOTPForEmail(email, 1)).resolves.toBeNull();
+  });
 });

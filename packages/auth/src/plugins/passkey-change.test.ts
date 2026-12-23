@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
+import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { betterAuth } from "better-auth/minimal";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { BETTER_AUTH_BASE_PATH } from "../config";
 import {
   passkeyFixture,
@@ -116,12 +117,44 @@ async function signUp(existingEmail?: string) {
 }
 
 describe("passkey changes", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("asks for no second code from the session one just opened, for ten minutes and one passkey", async () => {
+    const asks = async (browser: Awaited<ReturnType<typeof signUp>>) => {
+      const { body } = await browser.request("/passkey-change/options", { action: "add" });
+      return (body as { codeNeeded: boolean }).codeNeeded;
+    };
+
+    const elsewhere = await signUp();
+    const [browser, late] = await Promise.all([signUp(elsewhere.email), signUp()]);
+    await Promise.all([browser.enterCode(), late.enterCode()]);
+
+    // Another session of the same account, such as one from Google or on another device.
+    await expect(asks(elsewhere)).resolves.toBe(true);
+    await expect(elsewhere.register(makeRestoreKey())).resolves.toMatchObject({ status: 403 });
+
+    vi.useFakeTimers({ now: Date.now() + 9 * MS_PER_MINUTE, toFake: ["Date"] });
+
+    await expect(asks(browser)).resolves.toBe(false);
+    await expect(browser.register(makeRestoreKey())).resolves.toMatchObject({ status: 200 });
+
+    // The account has one now, which confirms the next.
+    await expect(browser.register(makeRestoreKey())).resolves.toMatchObject({ status: 403 });
+
+    vi.setSystemTime(Date.now() + 2 * MS_PER_MINUTE);
+
+    await expect(asks(late)).resolves.toBe(true);
+    await expect(late.register(makeRestoreKey())).resolves.toMatchObject({ status: 403 });
+  });
+
   it("takes an account's first passkey only after an emailed code, and no second one with it", async () => {
     const browser = await signUp();
 
     await expect(
       browser.request("/passkey-change/options", { action: "add" }),
-    ).resolves.toStrictEqual({ body: { options: null }, status: 200 });
+    ).resolves.toStrictEqual({ body: { codeNeeded: true, options: null }, status: 200 });
 
     await expect(browser.register(makeRestoreKey())).resolves.toMatchObject({
       body: { code: "PASSKEY_CONFIRMATION_REQUIRED" },
