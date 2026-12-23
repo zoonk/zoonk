@@ -38,14 +38,21 @@ export function mismatch({
   });
 
   return Math.min(
-    ...BLURS.map((blur) => {
-      const expected = drawBlurred(pattern, blur);
-
-      return (
-        seen.reduce((sum, level, at) => sum + Math.abs(level - expected[at]!), 0) / 2 / seen.length
-      );
-    }),
+    ...expectedLooks(pattern).map(
+      (expected) =>
+        seen.reduce((sum, level, at) => sum + Math.abs(level - expected[at]!), 0) / 2 / seen.length,
+    ),
   );
+}
+
+/** A card looks the same in every frame, so each is drawn once. */
+const drawn = new WeakMap<Float32Array, Float64Array[]>();
+
+function expectedLooks(pattern: Float32Array) {
+  const looks = drawn.get(pattern) ?? BLURS.map((blur) => drawBlurred(pattern, blur));
+  drawn.set(pattern, looks);
+
+  return looks;
 }
 
 /** The mark with its frame and some paper around it, blurred, looked at as `mismatch` looks. */
