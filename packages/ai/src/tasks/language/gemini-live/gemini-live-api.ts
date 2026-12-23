@@ -1,4 +1,5 @@
 import { getString, isJsonObject } from "@zoonk/utils/json";
+import { passAiExit } from "../../../_utils/ai-exit";
 import { isTestEnvironment } from "../../../_utils/is-test-environment";
 import { liveCallFetch } from "../../../_utils/live-call-fetch";
 import { isAiSpendDisabled } from "../../../_utils/no-ai-spend";
@@ -55,6 +56,8 @@ export async function postGeminiLive({
 }
 
 export function openGeminiLiveSocket(): WebSocket {
+  passAiExit("live");
+
   if (isTestEnvironment() || isAiSpendDisabled()) {
     throw new Error("Live call connections are disabled here.");
   }

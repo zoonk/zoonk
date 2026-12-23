@@ -1,3 +1,31 @@
 # Zoonk for Schools
 
 The country is data. Its rules are one file in `places/files` and its official curriculum is rows, so no other code names a country or asks which one a school is in. Read [adding a country](../../../../.agents/guides/adding-a-country.md) before changing either.
+
+## A school's records
+
+One question judges every change here: can one school's child ever show up anywhere else? The database answers it first. The ordinary connection has no right on a school's tables, so a query outside a capability is refused, and inside one it sees only the schools it named.
+
+**Every read and change a person makes is declared once,** with `defineSchoolRead`, `defineSchoolChange` or `defineSchoolList` ([define-school-capability.ts](access/define-school-capability.ts)), and joins [capabilities.ts](capabilities.ts). Screens, the API, the phone apps and the permission test all use that. [school-look.ts](schools/school-look.ts) is the pattern to copy.
+
+- **Say what it's about in `target`,** from the input alone. The runner finds it, narrows the transaction to its school, checks the person's role today and answers "not found" the same for what isn't there and what isn't theirs. A new kind of target is one more finder in [targets.ts](access/targets.ts).
+- **Never write or filter `schoolId`.** The database fills and holds it.
+- **A list gets `reach` and no database:** each table there is already cut to what this person may see, before paging or counting. An `include` can still widen it, so select only what the list shows.
+- **`audiences` is the staff unless you say otherwise.** Naming `student` or `family` opens it to them for themselves or their child, and for their own class when it's about a class: what leaves must then hold no other child.
+- **`output` is a `z.object`,** which drops what you didn't declare. A test's key never leaves by accident.
+- **`load` reads what isn't the school's** (a lesson, a skill, a course) before the transaction, which has one connection. Nobody has been checked yet, so it reads only what anyone may, and `run` makes sure it belongs to the target. What it found never comes back through `input`.
+- **A change returns `before` and `after`,** and the runner writes the history, the receipt and the cleared reads. `alsoChanges` names other areas whose pages show it. `refuse("reason")` saves nothing and tells the screen why.
+- **Never catch a duplicate.** A failed query ends the transaction, and it then refuses to commit. `createMany` with `skipDuplicates`, then read.
+- **Private areas** (care, custody, health, support) are opened with `openSchoolRecord`, from an action the person took. Every opening is in the history, so a page fetched ahead can't be one.
+- **Sealed words** (`seal`, `unseal`) stay sealed in `before`, `after` and logs.
+- **`fromQueue`** lets a phone send a change late. After its person left, it waits for the office.
+
+**In a page,** export a function of its own with `"use cache: private"` and plain values, which calls `askSchool` ([get-school-look.ts](schools/get-school-look.ts)). It tags itself, and a change clears it. In an action, call `changeSchool`, with the device's own `key` when it may be sent twice.
+
+**With no person behind it** (a workflow's step, a sweep), `workInSchool(schoolId, …)`.
+
+**Give each capability its case** in [capability-cases.ts](_test-utils/capability-cases.ts): who can, written by hand and never worked out from the roles. Without one, the permission test fails. `makeSchoolWorld` has two schools of one town, a stranger's, a practice space, and a person of every kind.
+
+**A practice space** (nobody confirmed who answers for it, or nobody read its place's privacy law) holds first names or numbers. The database refuses a birth date, a family, a health note or a child's key there, and `school.keepsRecords` says which it is.
+
+**A new table** goes in its migration between `SET ROLE zoonk_schools_owner;` and `RESET ROLE;`, with `SELECT protect_school_table('its_name');`. Changing one needs the same two lines. Our local server lets you forget them and production doesn't, so a test reads the migrations. Under row security an enum in an index is never used: make it a partial index.

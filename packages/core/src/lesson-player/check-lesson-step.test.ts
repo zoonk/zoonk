@@ -35,6 +35,7 @@ import { getMistakePractice } from "../mistakes/get-mistake-practice";
 import { lessonPlace } from "./_test-utils/lesson-place";
 import { lessonRunFixture } from "./_test-utils/lesson-run-fixture";
 import { setupPlayableLesson, stepOfKind } from "./_test-utils/playable-lesson-setup";
+import { readRodAnswer } from "./_test-utils/rod-answer";
 import { typedGrade } from "./_test-utils/typed-grade";
 import { savePracticeAnswer } from "./_utils/answer-recording";
 import { checkLessonStep } from "./check-lesson-step";
@@ -587,36 +588,9 @@ describe(checkLessonStep, () => {
     });
 
     const stepId = stepOfKind(steps, "activity").id;
-    const loaded = await getPlayableLibraryLesson({ lessonId: lesson.id });
+    const { answer, content, moved } = await readRodAnswer({ lessonId: lesson.id, stepId });
 
-    const shown =
-      loaded?.status === "ready" && loaded.lesson.steps.find((step) => step.id === stepId);
-
-    if (!shown || shown.kind !== "activity" || shown.content.template !== "scene") {
-      throw new Error("Expected assigned scene");
-    }
-
-    expect(JSON.stringify(shown.content)).not.toMatch(
-      /causes|fair|states|O vento também move o papel/u,
-    );
-
-    const near = shown.content.fields.rounds[0]?.views?.find((view) => view.positions === "01");
-
-    const moved = near?.drawings.findIndex(
-      (drawing, index) => drawing.alt !== near.references[index]?.alt,
-    );
-
-    if (moved === undefined || moved < 0) {
-      throw new Error("Expected a changed angle");
-    }
-
-    const answer: LessonStepAnswer = {
-      answer: {
-        frames: [{ marked: [moved], none: false, positions: "01", rejected: [], round: 0 }],
-        kind: "scene",
-      },
-      kind: "activity",
-    };
+    expect(JSON.stringify(content)).not.toMatch(/causes|fair|states|O vento também move o papel/u);
 
     const expected = {
       isCorrect: true,

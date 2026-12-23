@@ -5,7 +5,7 @@ import { type Client } from "pg";
  * read a school's tables from anywhere, so a suite that touches them signs in as this role: it owns
  * what production's owns, skips row security as Neon's does, and may only switch to the schools' roles.
  */
-export const APP_ROLE = "zoonk_app";
+const APP_ROLE = "zoonk_app";
 
 export function asAppRole(url: string): string {
   const next = new URL(url);
@@ -31,6 +31,11 @@ export async function giveToAppRole(client: Client): Promise<void> {
 
       PERFORM pg_advisory_xact_lock(hashtext('${APP_ROLE}'));
 
+      -- The one thing production's may not do: a test picks who loses a deadlock.
+      IF NOT has_parameter_privilege('${APP_ROLE}', 'deadlock_timeout', 'SET') THEN
+        GRANT SET ON PARAMETER deadlock_timeout TO ${APP_ROLE};
+      END IF;
+
       FOR target IN
         SELECT rolname AS name FROM pg_roles
         WHERE rolname IN ('zoonk_schools', 'zoonk_schools_owner') AND NOT pg_has_role('${APP_ROLE}', oid, 'SET')
@@ -49,11 +54,13 @@ export async function giveToAppRole(client: Client): Promise<void> {
 
       FOR target IN
         SELECT procedure.oid::regprocedure AS name FROM pg_proc procedure
-        WHERE procedure.pronamespace = 'public'::regnamespace AND pg_get_userbyid(procedure.proowner) <> '${APP_ROLE}'
+        WHERE procedure.pronamespace = 'public'::regnamespace AND pg_get_userbyid(procedure.proowner) NOT IN ('${APP_ROLE}', 'zoonk_schools_owner')
           AND NOT EXISTS (SELECT FROM pg_depend WHERE objid = procedure.oid AND deptype = 'e')
       LOOP
         EXECUTE format('ALTER ROUTINE %s OWNER TO ${APP_ROLE}', target.name);
       END LOOP;
+
+      GRANT EXECUTE ON FUNCTION move_school_skill(UUID, UUID) TO ${APP_ROLE};
 
       EXECUTE format('ALTER DATABASE %I OWNER TO ${APP_ROLE}', current_database());
     END $$;
