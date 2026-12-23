@@ -1,6 +1,6 @@
 "use client";
 
-import { fillField } from "@/lib/fill-field";
+import { fillField } from "@zoonk/ui/lib/fill-field";
 import { MAX_GOAL_PROMPT_LENGTH } from "@zoonk/core/goals/goal-input-limits";
 import { carryPastedMaterial } from "@zoonk/learn/onboarding/entry/carried-material";
 import { takeEarlyPastes } from "@zoonk/learn/onboarding/entry/goal-box";

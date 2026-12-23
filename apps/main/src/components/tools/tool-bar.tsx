@@ -1,6 +1,6 @@
 "use client";
 
-import { fillField } from "@/lib/fill-field";
+import { fillField } from "@zoonk/ui/lib/fill-field";
 import { TOOL_WORDS_PARAM } from "@/lib/public/public-hrefs";
 import { MAX_GOAL_PROMPT_LENGTH } from "@zoonk/core/goals/goal-input-limits";
 import { type ToolBoxClassNames } from "@zoonk/learn/tools/tool-box";
