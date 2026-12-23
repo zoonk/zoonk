@@ -21,12 +21,12 @@ function Example({
   );
 }
 
-/** The same page for four made-up companies: only the question and the thing to play with change. */
+/** The same page for four made-up companies: only the question and the thing to play with change. A drawing, so its Markdown leaves it out. */
 export function HomeExamples() {
   const t = useExtracted();
 
   return (
-    <Field tone="paper">
+    <Field data-markdown="skip" tone="paper">
       <div className="st-wrap st-rail-head">
         <Headline>
           {t.rich({

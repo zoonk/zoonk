@@ -1,3 +1,4 @@
+import { MarkdownLink } from "@/components/markdown-link";
 import { PostPoster, type PosterSize } from "@/components/post-poster";
 import { POSTS } from "@/lib/posts";
 import { MailIcon } from "lucide-react";
@@ -22,6 +23,7 @@ export default function Home() {
 
   return (
     <div className="st-wrap blog-index">
+      <MarkdownLink path="/" />
       <h1 className="st-headline" data-size="wide">
         {INTRO.title} <em>{INTRO.accent}</em>
       </h1>

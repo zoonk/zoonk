@@ -1,5 +1,5 @@
 import { BrandsPage } from "@/components/brands/brands-page";
-import { getLocalizedUrl } from "@/lib/metadata/localized-url";
+import { getLocalizedAlternates } from "@/lib/metadata/localized-url";
 import { getPageShareCardImage } from "@/lib/metadata/share-card-image";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 
   return {
-    alternates: { canonical: getLocalizedUrl({ href: "/brands", language }) },
+    alternates: getLocalizedAlternates({ href: "/brands", language }),
     description: t(
       "Find the brands you use and follow them. Say what you want to do, and get a short plan of lessons for it.",
     ),

@@ -1,6 +1,7 @@
 /node_modules
 
 /.next/
+/public/agents/
 /.next-e2e/
 /test-results/
 /out/
