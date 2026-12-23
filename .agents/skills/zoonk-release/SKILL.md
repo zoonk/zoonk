@@ -9,8 +9,6 @@ Publishing a stable GitHub release deploys production: the workflow checks that 
 
 ## 1. Pick the commit and the version
 
-Choose both once and keep them.
-
 - **Last release:** the newest published stable release whose Production Release run succeeded and whose tag is on `main` (`gh release list --exclude-drafts --exclude-pre-releases`, then `git merge-base --is-ancestor <tag> origin/main`). A hotfix's tag sits on its own branch, so the release before it is the base.
 - **Release commit:** the newest commit in `git log --first-parent origin/main` whose CI passed (`gh run list --workflow ci.yml --commit <sha>`). When the newest commit's run is still going, wait for that run only, and keep that commit even if `main` moves on. When it failed, take the newest commit that passed and name the ones left out in the handoff.
 - **Version:** bump the patch of the newest release's tag (`v2.13.1` to `v2.13.2`), features included. The minor (`v2.14.0`) is for a release worth a blog post: take it for a new product or a redesign, and name any other feature worth one in the handoff. A version the user gives wins, and only they change the major. A draft release that already has the version is this release's: finish it instead of creating another.
@@ -72,8 +70,10 @@ Write the notes to a file outside the repository and publish:
 gh release create <tag> --target <release commit's full sha> --title <tag> --notes-file <notes file>
 ```
 
-This creates the tag on the release commit and publishes the release. To publish a draft the user reviewed, run `gh release edit <tag> --draft=false`. Either one starts the Production Release workflow: find the run whose branch is the new tag (`gh run list --workflow production.yml --event release`, a few seconds later) and wait for it with `gh run watch <run id> --exit-status --interval 60`, whose exit code is the result. Investigate a failure from its log. Re-run the failed jobs (`gh run rerun <run id> --failed`) only after a provider outage; never delete and republish the release to retry it.
+This creates the tag on the release commit and publishes the release. To publish a draft the user reviewed, run `gh release edit <tag> --draft=false`. Either one starts the Production Release workflow: find the run whose branch is the new tag (`gh run list --workflow production.yml --event release`, a few seconds later) and wait for it with `gh run watch <run id> --exit-status --interval 60`, whose exit code is the result. Re-run the failed jobs (`gh run rerun <run id> --failed`) only after a provider outage; never delete and republish the release to retry it.
 
 A failed run means the release didn't ship: say so in the handoff's first line, and hold anything that announces it, such as its blog post, until a release of that version deploys (the post's PR fails code quality until then).
+
+Once it succeeds, [update the plugin](references/plugin.md).
 
 Hand back with the release link, its tag and commit, the deployment's result, the PRs you cut for length (so the user can bring one back) and the commits left for the next release.
