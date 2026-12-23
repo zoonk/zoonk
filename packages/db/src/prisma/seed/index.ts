@@ -14,7 +14,9 @@ import { writeEnemDataTables } from "./library/enem/enem-data-tables";
 import { getEnemEdition, getPlannedEnemEdition } from "./library/enem/enem-edition";
 import { englishCourse } from "./library/english/english-course";
 import { kanbanCourse } from "./library/kanban-course";
+import { libraryIds } from "./library/library-ids";
 import { physicsCourse } from "./library/physics/physics-course";
+import { ratiosCourse } from "./library/ratios-course";
 import { serbianCourse } from "./library/serbian/serbian-course";
 import { stockMarketCourse } from "./library/stock-market/stock-market-course";
 import { writeLibraryCourse } from "./library/write-course";
@@ -61,6 +63,19 @@ export async function writeSeedLibrary(prisma: PrismaClient): Promise<Date> {
   await writeEnemDataTables({ now, prisma });
 
   return now;
+}
+
+/** What a school's classes study. It's written for their age, so nothing of the grown-ups' seed shows it. */
+export async function writeSeedSchoolLibrary(
+  prisma: PrismaClient,
+): Promise<{ courseId: string; lessonId: string }> {
+  const { id } = await prisma.organization.findUniqueOrThrow({ where: { slug: AI_ORG_SLUG } });
+  await writeLibraryCourse({ course: ratiosCourse, organizationId: id, prisma });
+
+  return {
+    courseId: libraryIds.course(ratiosCourse.key, "en"),
+    lessonId: libraryIds.lesson(ratiosCourse.key, "matching-paint", "en"),
+  };
 }
 
 /**

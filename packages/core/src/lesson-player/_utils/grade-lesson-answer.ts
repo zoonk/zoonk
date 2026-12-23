@@ -1,7 +1,7 @@
 import "server-only";
 import { type TypedAnswerCorrection } from "@zoonk/ai/tasks/grading/grade-typed-answer";
 import { matchTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
-import { safeAsync } from "@zoonk/utils/error";
+import { safeAsync, withoutPayload } from "@zoonk/utils/error";
 import { isWrittenInLatin } from "@zoonk/utils/languages";
 import { logWarning } from "@zoonk/utils/logger";
 import { inReadingScript } from "@zoonk/utils/reading-script";
@@ -290,7 +290,11 @@ async function judgeReply({
   );
 
   if (error) {
-    logWarning("Couldn't judge a conversation reply no listed answer matches.", error);
+    logWarning(
+      "Couldn't judge a conversation reply no listed answer matches.",
+      withoutPayload(error),
+    );
+
     return null;
   }
 

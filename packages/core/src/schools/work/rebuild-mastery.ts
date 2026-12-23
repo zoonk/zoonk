@@ -28,7 +28,7 @@ const broughtMemorySchema = z.object({
 });
 
 /** What a student knew when they came from another school, under `skills` in their enrollment's `brought`. */
-export const broughtSkillsSchema = z.object({
+const broughtSkillsSchema = z.object({
   skills: z.record(z.string(), broughtMemorySchema).optional(),
 });
 

@@ -1,4 +1,5 @@
 import { prisma } from "@zoonk/db";
+import { LESSON_CASES } from "./lesson-cases";
 import { type Persona, type SchoolWorld, type WorldPlace } from "./school-world";
 
 /** Who still reaches it when it's about a class or a child they have nothing to do with. */
@@ -39,6 +40,7 @@ function rejoin({ home, townId }: SchoolWorld) {
 
 /** One for each capability. Without one, the permission test fails. */
 export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
+  ...LESSON_CASES,
   addSchoolToNetwork: {
     can: ["principal"],
     canElsewhere: ["principal"],

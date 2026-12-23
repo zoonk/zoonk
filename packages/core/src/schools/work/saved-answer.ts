@@ -7,7 +7,11 @@ const savedAnswerSchema = z.object({
   /** Null when nobody timed it: a card, a sheet or a teacher's tap. */
   durationMs: z.number().nullable(),
   expectedDurationMs: z.number().optional(),
+  /** Why it missed, once the student asked. */
+  explanation: z.string().optional(),
   given: z.unknown(),
+  /** When a model was asked about it, so it's asked once however often the request comes. */
+  modelAskedAt: z.partialRecord(z.enum(["explanation", "verdict"]), z.iso.datetime()).optional(),
   /** The answer as it reads. Null for the student's own words, which are sealed apart. */
   picked: z.string().nullable(),
   /** Partial credit, from 0 to 1. */

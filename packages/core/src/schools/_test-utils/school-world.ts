@@ -11,6 +11,7 @@ import {
 } from "../seed/seeded-ids";
 import { type SeededAdult, type SeededSchool, writeSchool } from "../seed/write-school";
 import { SCHOOL_SESSION_HEADER } from "../sessions/school-session-token";
+import { type GivenPlace, giveSchoolLesson, writeSchoolCourse } from "./seeded-lesson";
 import {
   type Account,
   type Identity,
@@ -98,6 +99,7 @@ export type WorldPlace = {
   classId: string;
   classSubjectId: string;
   enrollmentId: string;
+  given: GivenPlace;
   personId: string;
   schoolId: string;
 };
@@ -110,7 +112,7 @@ function toPlace({
   className: string;
   key: string;
   student: readonly [string, string];
-}): WorldPlace {
+}): Omit<WorldPlace, "given"> {
   return {
     classId: seededClassId(key, className),
     classSubjectId: seededSubjectId(key, { name: className, subject: "math" }),
@@ -137,6 +139,28 @@ async function addAccounts<Key extends string>(
 
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- One account for each key.
   return Object.fromEntries(users) as Record<Key, Account>;
+}
+
+/** Every school of the world has its class and child, whose teacher gave the same lesson. */
+async function givePlaces(keys: Record<"home" | "practice" | "sibling" | "stranger", string>) {
+  const course = await writeSchoolCourse();
+
+  const giveIn = async (place: ReturnType<typeof toPlace>): Promise<WorldPlace> => ({
+    ...place,
+    given: await giveSchoolLesson(place, course),
+  });
+
+  const placeOf = (key: string) => giveIn(toPlace({ className: "6A", key, student: AVA }));
+
+  const [home, homeElsewhere, practice, sibling, stranger] = await Promise.all([
+    placeOf(keys.home),
+    giveIn(toPlace({ className: "7B", key: keys.home, student: NOAH })),
+    placeOf(keys.practice),
+    placeOf(keys.sibling),
+    placeOf(keys.stranger),
+  ]);
+
+  return { course, home, homeElsewhere, practice, sibling, stranger };
 }
 
 /**
@@ -240,8 +264,7 @@ export async function makeSchoolWorld({ life }: Pick<SeededSchool, "life"> = {})
     }),
   ]);
 
-  const placeOf = (key: string) => toPlace({ className: "6A", key, student: AVA });
-  const home = placeOf(keys.home);
+  const { course, home, homeElsewhere, practice, sibling, stranger } = await givePlaces(keys);
 
   const motherId = seededPersonId(keys.home, FAMILIES.mother.name);
 
@@ -287,22 +310,23 @@ export async function makeSchoolWorld({ life }: Pick<SeededSchool, "life"> = {})
       identified.set(persona, identity);
       return asSomeone(await identity, act);
     },
+    course,
     /** The mother's copy of a message about the child. */
     deliveryId,
     home,
     /** Another class and another child of the same school. */
-    homeElsewhere: toPlace({ className: "7B", key: keys.home, student: NOAH }),
+    homeElsewhere,
     /** The first school's children besides the one everything is about. */
     others: { classmate: toOther(keys.home, BEN), elsewhere: toOther(keys.home, NOAH) },
-    practice: placeOf(keys.practice),
-    sibling: placeOf(keys.sibling),
+    practice,
+    sibling,
     /** Signs in as one of the first school's people. */
     signIn: (persona: Persona) =>
       isWithoutAccount(persona)
         ? signInWithSchoolSession(withoutAccount[persona])
         : signInToSchool(accounts[persona]),
     staffId: (persona: keyof typeof STAFF) => seededPersonId(keys.home, STAFF[persona].name),
-    stranger: placeOf(keys.stranger),
+    stranger,
     townId: seededId(keys.town, "school"),
   };
 }
