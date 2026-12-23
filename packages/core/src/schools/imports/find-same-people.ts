@@ -215,14 +215,21 @@ function listDoubts({
 
 export function findSamePeople({
   answers,
+  known = [],
   people,
 }: {
   /** By a doubt's id: whether they're one person. */
   answers: Record<string, boolean>;
+  /** Pairs something else already proved. */
+  known?: [string, string][];
   /** Those the school has already come first, so a group keeps their id. */
   people: Comparable[];
 }): { doubts: SamePersonDoubt[]; groups: Groups } {
   const groups = makeGroups();
+
+  for (const [first, second] of known) {
+    groups.join(first, second);
+  }
 
   const compared = listPairs(people.map((person) => toPerson(person))).map(([first, second]) => ({
     pair: [first, second] satisfies [Person, Person],

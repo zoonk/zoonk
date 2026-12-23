@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { type SchoolArea } from "./areas";
+import { type SchoolAction, type SchoolArea } from "./areas";
 import { type SchoolAudience } from "./grants";
 import { type SchoolsDb } from "./in-schools";
 import { type SchoolReach } from "./reach";
@@ -46,6 +46,8 @@ type SeeSpec<
   Loaded,
 > = LoadSpec<Input, Loaded> &
   Shape<Area, Input, Output> & {
+    /** Only for whoever may change it too, such as a list of people on its way in. */
+    forChangers?: boolean;
     run: (given: AboutOne & { loaded: Loaded }, input: z.output<Input>) => Promise<z.input<Output>>;
     /** Named from the input alone: the runner finds it, and answers the same for one that isn't theirs. */
     target: (input: z.output<Input>) => SchoolTarget;
@@ -67,6 +69,8 @@ type ChangeSpec<
     fromQueue?: boolean;
     /** Beyond what the area asks, such as changing a closed mark. */
     needsSecondStep?: (input: z.output<Input>) => boolean;
+    /** Milliseconds it may take, for the few that change a whole school at once. */
+    timeout?: number;
     run: (
       given: AboutOne & { loaded: Loaded },
       input: z.output<Input>,
@@ -106,6 +110,8 @@ export type SeeCapability<
   Output extends z.ZodType = z.ZodType,
 > = Declared<Area, Input, Output> & {
   action: "see";
+  /** What someone must be able to do here to see it. */
+  asks: SchoolAction;
   kind: "one";
   prepare: (
     sent: unknown,
@@ -120,6 +126,7 @@ export type ChangeCapability<
   action: "change";
   alsoChanges: readonly SchoolArea[];
   fromQueue: boolean;
+  timeout?: number;
   kind: "one";
   prepare: (
     sent: unknown,
@@ -200,6 +207,7 @@ export function defineSchoolRead<
   return {
     ...declare(spec),
     action: "see",
+    asks: spec.forChangers ? "change" : "see",
     kind: "one",
     prepare: prepareWith(spec.input, (input) => ({
       load: () => loadWith(spec, input),
@@ -226,6 +234,7 @@ export function defineSchoolChange<
       needsSecondStep: spec.needsSecondStep?.(input) ?? false,
       target: spec.target(input),
     })),
+    timeout: spec.timeout,
   };
 }
 

@@ -17,7 +17,13 @@ export type TableRow = {
   sheet: string | null;
 };
 
-export type ListTable = { columns: TableColumn[]; isStaff: boolean; rows: TableRow[] };
+export type ListTable = {
+  columns: TableColumn[];
+  isStaff: boolean;
+  /** The lines that say what the rows mean: the headings, and the class above them. */
+  lines: string[];
+  rows: TableRow[];
+};
 
 const FEWEST_KNOWN = 2;
 const KNOWN_SHARE = 0.4;
@@ -149,13 +155,23 @@ function joinTables(tables: ListTable[]): ListTable[] {
 
   return [...byColumns.values()].flatMap((same) => {
     const [first] = same;
-    return first ? [{ ...first, rows: same.flatMap(({ rows }) => rows) }] : [];
+
+    return first
+      ? [
+          {
+            ...first,
+            lines: same.flatMap(({ lines }) => lines),
+            rows: same.flatMap(({ rows }) => rows),
+          },
+        ]
+      : [];
   });
 }
 
 type SheetState = {
   classText: string;
   isStaff: boolean;
+  lines: string[];
   /** Lines before any heading, or the whole of a list that has none. */
   loose: TableRow[];
   skipTo: number;
@@ -200,8 +216,11 @@ function readLine({
 
   const headings = readHeadings({ isFirst: !table, next: sheet.rows[index + 1], row });
 
+  const id = `${place}.${index + 1}`;
+
   if (headings) {
-    tables.push({ columns: headings.columns, isStaff: state.isStaff, rows: [] });
+    const lines = Array.from({ length: headings.lines }, (_, at) => `${place}.${index + at + 1}`);
+    tables.push({ columns: headings.columns, isStaff: state.isStaff, lines, rows: [] });
     state.skipTo = index + headings.lines;
     return;
   }
@@ -211,17 +230,19 @@ function readLine({
 
   if (!table && saysStaff(first)) {
     state.isStaff = true;
+    state.lines.push(id);
   }
 
   if (classText !== null) {
     state.classText = classText;
+    state.lines.push(id);
     return;
   }
 
   (table?.rows ?? loose).push({
     cells: row,
     classText: state.classText,
-    id: `${place}.${index + 1}`,
+    id,
     row: index + 1,
     sheet: sheet.name,
   });
@@ -241,6 +262,7 @@ function readSheet({
   const state: SheetState = {
     classText: readClassLine({ grades, isNamed: true, row: [name] }) ?? "",
     isStaff: saysStaff(name),
+    lines: [],
     loose: [],
     skipTo: 0,
     tables: [],
@@ -254,12 +276,12 @@ function readSheet({
     }
   }
 
-  const { isStaff, loose, tables } = state;
+  const { isStaff, lines, loose, tables } = state;
 
   // Lines above the headings are the school's name and the date it was printed.
   return tables.length > 0 || loose.length === 0
-    ? tables
-    : [{ columns: guessColumns({ grades, rows: loose }), isStaff, rows: loose }];
+    ? tables.map((table) => ({ ...table, lines: [...table.lines, ...lines] }))
+    : [{ columns: guessColumns({ grades, rows: loose }), isStaff, lines, rows: loose }];
 }
 
 export function findTables({

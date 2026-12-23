@@ -14,6 +14,7 @@ import {
   type RowDoubt,
   type SamePersonDoubt,
 } from "./list-contract";
+import { namePractice } from "./practice-names";
 import { readClassName, readShift } from "./read-class-name";
 import { getUsualDayOrder } from "./read-dates";
 import { type ListColumn } from "./read-heading";
@@ -25,7 +26,13 @@ import { settleColumns } from "./settle-columns";
 export type UnderstoodList = {
   adults: ListAdult[];
   classes: ListClass[];
-  doubts: { classes: ClassDoubt[]; rows: RowDoubt[]; samePerson: SamePersonDoubt[] };
+  doubts: {
+    classes: ClassDoubt[];
+    /** Students with no class in the list. */
+    noClass: number;
+    rows: RowDoubt[];
+    samePerson: SamePersonDoubt[];
+  };
   /** How many lines are of people who left. */
   left: number;
   /** Headings we bring nothing from. */
@@ -41,12 +48,12 @@ export type ChosenColumns = Record<string, ListColumn>;
 type Existing = { staff: Comparable[]; students: Comparable[] };
 
 /** A country we haven't prepared still says which language its lists are in. */
-function getListLanguage({ code, languages, prepared }: Place): string {
+export function getListLanguage({ code, languages, prepared }: Place): string {
   const [first = "en"] = languages;
   return prepared ? first : new Intl.Locale(`und-${code.slice(0, 2)}`).maximize().language;
 }
 
-function applyChosen(table: ListTable, chosen: ChosenColumns): ListTable {
+export function applyChosen(table: ListTable, chosen: ChosenColumns): ListTable {
   return {
     ...table,
     columns: table.columns.map((column) => ({
@@ -56,7 +63,7 @@ function applyChosen(table: ListTable, chosen: ChosenColumns): ListTable {
   };
 }
 
-function readFirstNames(tables: ListTable[]): Set<string> {
+export function readFirstNames(tables: ListTable[]): Set<string> {
   const names = tables.flatMap(({ columns, rows }) =>
     columns
       .filter(({ meaning }) => meaning && ["givenName", "name"].includes(meaning.what))
@@ -203,7 +210,41 @@ function makeClassBook({ answers, place }: { answers: ListAnswers; place: Place 
     return [read.key];
   };
 
-  return { add, classes };
+  const { classForRest } = answers;
+
+  return {
+    add,
+    classes,
+    rest: classForRest
+      ? [{ gradeText: classForRest.gradeKey, shiftText: "", text: classForRest.name }]
+      : [],
+  };
+}
+
+/**
+ * A practice space has only "Ana" in 6A. The whole list, brought once the school is confirmed, gives her
+ * the name that would have made her that, and she gets the rest of it instead of a twin.
+ */
+function findPracticeNames({
+  existing,
+  students,
+}: {
+  existing: Comparable[];
+  students: Pick<ListStudent, "classKeys" | "familyName" | "givenName" | "id">[];
+}): [string, string][] {
+  const names = namePractice(students);
+
+  const byName = new Map(
+    students.map(({ classKeys, id }, index) => [
+      `${classKeys[0] ?? ""} ${normalizeString(names[index] ?? "")}`,
+      id,
+    ]),
+  );
+
+  return existing.flatMap(({ classKeys, familyName, givenName, id }): [string, string][] => {
+    const same = byName.get(`${classKeys[0] ?? ""} ${normalizeString(givenName)}`);
+    return familyName || !same ? [] : [[id, same]];
+  });
 }
 
 /**
@@ -245,10 +286,10 @@ export function understandList({
 
   const rows = read
     .flatMap((part) => part.rows)
-    .map((row) => ({
-      ...row,
-      classKeys: [...new Set(row.classes.flatMap((said) => book.add(said)))],
-    }));
+    .map((row) => {
+      const said = row.student && row.classes.length === 0 ? book.rest : row.classes;
+      return { ...row, classKeys: [...new Set(said.flatMap((one) => book.add(one)))] };
+    });
 
   const students = rows.flatMap(({ adults, classKeys, student }) =>
     student ? [{ ...student, adultRows: adults, classKeys }] : [],
@@ -260,6 +301,7 @@ export function understandList({
 
   const sameStudents = findSamePeople({
     answers: answers.samePerson,
+    known: findPracticeNames({ existing: existing.students, students }),
     people: [...existing.students, ...students],
   });
 
@@ -311,6 +353,7 @@ export function understandList({
           name,
           students: allStudents.filter(({ classKeys }) => classKeys.includes(key)).length,
         })),
+      noClass: allStudents.filter(({ classKeys }) => classKeys.length === 0).length,
       rows: read.flatMap(({ doubts }) => doubts),
       samePerson: [...sameStudents.doubts, ...sameStaff.doubts],
     },

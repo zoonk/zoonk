@@ -148,8 +148,9 @@ export async function runChange({
   const now = new Date();
   const read = reader.schools.map(({ id }) => id);
 
-  const { outcome, tags } = await openSchools({ read, writes: true }, (opened) =>
-    saveChange({ capability, key, now, opened, prepared, reader, run }),
+  const { outcome, tags } = await openSchools(
+    { read, timeout: capability.timeout, writes: true },
+    (opened) => saveChange({ capability, key, now, opened, prepared, reader, run }),
   ).catch(
     // oxlint-disable-next-line zoonk/no-silent-catch -- `toRefusal` throws again what isn't a refusal.
     (error: unknown): SavedChange => ({ outcome: toRefusal(error), tags: [] }),

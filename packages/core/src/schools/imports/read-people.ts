@@ -275,7 +275,6 @@ function readPersonLine(
 
     return {
       doubt: {
-        cells: row.cells.filter(Boolean),
         id: row.id,
         name: text,
         problem: problem ?? "name",

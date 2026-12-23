@@ -11,8 +11,9 @@ import { type SchoolFacts } from "./school-facts";
 import { hasSecondStep } from "./second-step";
 import { type FoundTarget, type SchoolTarget, findTarget } from "./targets";
 
-export function toAsked({ action, area, audiences }: SchoolCapability): Asked {
-  return { action, area, audiences };
+export function toAsked(capability: SchoolCapability): Asked {
+  const { action, area, audiences } = capability;
+  return { action: "asks" in capability ? capability.asks : action, area, audiences };
 }
 
 /** Asked before the transaction opens, since it's another table on another connection. */

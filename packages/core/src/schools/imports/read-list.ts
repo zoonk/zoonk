@@ -38,7 +38,12 @@ function toCell(text: string): string {
   );
 }
 
-class TooBigError extends Error {}
+class TooBigError extends Error {
+  constructor() {
+    super("The file says it holds more than one school could");
+    this.name = "TooBigError";
+  }
+}
 
 /** What one file may fill, however many sheets, tables and merged cells it says it has. */
 function makeBudget() {
@@ -123,6 +128,7 @@ function toRows(table: OfficeContentNode, budget: Budget): string[][] {
 
       const text = readCell(cell);
       const bottom = top + down;
+
       budget.spend({
         cells: down * Math.min(MAX_COLUMNS, across),
         rows: Math.max(0, bottom - rows.length),

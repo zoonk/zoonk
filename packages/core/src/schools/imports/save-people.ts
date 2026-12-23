@@ -1,0 +1,247 @@
+import "server-only";
+import { randomUUIDv7 } from "node:crypto";
+import { type SchoolPerson } from "@zoonk/db";
+import { normalizeString } from "@zoonk/utils/string";
+import { type SchoolsDb } from "../access/in-schools";
+import { toNameFields, toNumberFields } from "../people/person-fields";
+import { type Filled } from "./import-content";
+import { type ListAdult, type ListStaff, type ListStudent } from "./list-contract";
+import { namePractice } from "./practice-names";
+import { type Ids, type Saving, pickMade } from "./saving";
+
+function toDay(iso: string | null): Date | null {
+  return iso ? new Date(`${iso}T00:00:00Z`) : null;
+}
+
+type Missing = Filled & {
+  names: ReturnType<typeof toNameFields> | null;
+  numbers: ReturnType<typeof toNumberFields> | null;
+};
+
+/** Only what's empty in the school's record and there in the list. */
+function findMissing(row: SchoolPerson, said: ListStudent): Missing | null {
+  const birthDate = row.birthDate ? null : said.birthDate;
+  const isNamed = !row.familyName && said.familyName !== null;
+  const numbers = row.officialNumbers === null ? toNumberFields(said.numbers) : null;
+  const numberDigest = numbers?.officialNumberDigest ?? null;
+
+  if (!birthDate && !isNamed && !numberDigest) {
+    return null;
+  }
+
+  return {
+    id: row.id,
+    names: isNamed ? toNameFields({ ...said, calledName: row.calledName }) : null,
+    numbers: numberDigest ? numbers : null,
+    ...(birthDate && { birthDate }),
+    ...(numberDigest && { numberDigest }),
+    ...(isNamed && { givenName: said.givenName, wasNamed: row.givenName }),
+  };
+}
+
+/** Someone the school has keeps every answer it has, and only what was empty is filled. */
+export async function fillKnown({
+  db,
+  keepsRecords,
+  known,
+}: {
+  db: SchoolsDb;
+  keepsRecords: boolean;
+  known: ListStudent[];
+}): Promise<Filled[]> {
+  if (!keepsRecords || known.length === 0) {
+    return [];
+  }
+
+  const said = new Map(known.map((student) => [student.id, student]));
+  const rows = await db.schoolPerson.findMany({ where: { id: { in: [...said.keys()] } } });
+
+  const missing = rows.flatMap((row) => {
+    const student = said.get(row.id);
+    const found = student && findMissing(row, student);
+    return found ? [found] : [];
+  });
+
+  const changes = missing.map(({ birthDate, id, names, numbers }) => ({
+    birthDate,
+    id,
+    ...names,
+    ...numbers,
+  }));
+
+  // A whole school at once, the day it's confirmed.
+  await db.$executeRaw`
+    UPDATE school_people SET
+      birth_date = coalesce(said."birthDate", birth_date),
+      given_name = coalesce(said."givenName", given_name),
+      family_name = coalesce(said."familyName", family_name),
+      search_name = coalesce(said."searchName", search_name),
+      official_numbers = coalesce(said."officialNumbers", official_numbers),
+      official_number_digest = coalesce(said."officialNumberDigest", official_number_digest),
+      updated_at = ${new Date()}::timestamp
+    FROM jsonb_to_recordset(${JSON.stringify(changes)}::jsonb) AS said(
+      id uuid, "birthDate" date, "givenName" text, "familyName" text, "searchName" text,
+      "officialNumbers" text, "officialNumberDigest" text)
+    WHERE school_people.id = said.id`;
+
+  return missing.map(({ names: _names, numbers: _numbers, ...filled }) => filled);
+}
+
+export async function savePeople({
+  adults,
+  ids,
+  saving: { db, keepsRecords, list },
+}: {
+  adults: ListAdult[];
+  ids: Ids;
+  saving: Saving;
+}): Promise<string[]> {
+  const practiceNames = keepsRecords ? [] : namePractice(list.students);
+  const seen = new Set<string>();
+
+  const students = list.students.map((student, index) => ({
+    ...(keepsRecords
+      ? toNameFields(student)
+      : toNameFields({
+          calledName: null,
+          familyName: null,
+          givenName: practiceNames[index] ?? student.givenName,
+        })),
+    ...(keepsRecords && {
+      birthDate: toDay(student.birthDate),
+      ...toNumberFields(student.numbers),
+    }),
+    languages: keepsRecords ? student.languages : [],
+    listId: student.id,
+  }));
+
+  const grownUps = [...list.staff, ...adults].map((adult) => ({
+    ...toNameFields(adult),
+    languages: adult.languages,
+    listId: adult.id,
+  }));
+
+  const people = [...students, ...grownUps].flatMap(({ listId, ...person }) => {
+    const id = ids.get(listId);
+    const isNew = id && !seen.has(id);
+    seen.add(id ?? "");
+    return isNew ? [{ ...person, id }] : [];
+  });
+
+  await db.schoolPerson.createMany({ data: people });
+  return people.map(({ id }) => id);
+}
+
+export async function saveContacts({
+  adults,
+  ids,
+  saving: { db, keepsRecords, list, place },
+}: {
+  adults: ListAdult[];
+  ids: Ids;
+  saving: Saving;
+}): Promise<string[]> {
+  const [language] = place.languages;
+  const people = keepsRecords ? [...list.staff, ...adults, ...list.students] : list.staff;
+
+  const rows = people.flatMap(({ contacts, id }) =>
+    contacts.map(({ address, channel }) => ({
+      address,
+      channel,
+      id: randomUUIDv7(),
+      language,
+      personId: ids.get(id) ?? id,
+    })),
+  );
+
+  await db.contact.createMany({ data: rows, skipDuplicates: true });
+
+  const saved = await db.contact.findMany({
+    select: { id: true },
+    where: { personId: { in: [...new Set(rows.map(({ personId }) => personId))] } },
+  });
+
+  return pickMade(rows, saved);
+}
+
+/**
+ * A parent the list names hears from the school and sees their child. Who may pick a child up is never read
+ * from a list: someone who knows says so.
+ */
+export async function saveGuardians({
+  ids,
+  saving: { db, keepsRecords, list },
+}: {
+  ids: Ids;
+  saving: Saving;
+}): Promise<string[]> {
+  if (!keepsRecords) {
+    return [];
+  }
+
+  const rows = list.students.flatMap(({ adults, id }) =>
+    adults.map(({ adultId, relation }) => ({
+      adultId: ids.get(adultId) ?? adultId,
+      childId: ids.get(id) ?? id,
+      getsMessages: true,
+      id: randomUUIDv7(),
+      maySee: true,
+      relation,
+    })),
+  );
+
+  await db.guardian.createMany({ data: rows, skipDuplicates: true });
+
+  const saved = await db.guardian.findMany({
+    select: { id: true },
+    where: { childId: { in: [...new Set(rows.map(({ childId }) => childId))] } },
+  });
+
+  return pickMade(rows, saved);
+}
+
+function toFullName({ familyName, givenName }: { familyName: string | null; givenName: string }) {
+  return normalizeString([givenName, familyName].filter(Boolean).join(" "));
+}
+
+/** An adult whose name and phone the school has is the one it has, be they a parent, a teacher or both. */
+export async function findAdults({
+  adults,
+  db,
+  staff,
+}: {
+  adults: ListAdult[];
+  db: SchoolsDb;
+  staff: ListStaff[];
+}): Promise<Map<string, string>> {
+  const addresses = [...adults, ...staff].flatMap(({ contacts }) =>
+    contacts.map(({ address }) => address),
+  );
+
+  const known = await db.contact.findMany({
+    select: { address: true, person: { select: { familyName: true, givenName: true, id: true } } },
+    where: { address: { in: addresses } },
+  });
+
+  const owners = new Map(
+    known.map(({ address, person }) => [`${toFullName(person)} ${address}`, person.id]),
+  );
+
+  const found = new Map<string, string>();
+
+  for (const adult of [...staff, ...adults]) {
+    const keys = adult.contacts.map(({ address }) => `${toFullName(adult)} ${address}`);
+    const id = keys.map((key) => owners.get(key)).find(Boolean) ?? null;
+
+    if (id) {
+      found.set(adult.id, id);
+    } else {
+      // The same teacher and parent further down this list.
+      const own = randomUUIDv7();
+      found.set(adult.id, own);
+      keys.forEach((key) => owners.set(key, own));
+    }
+  }
+
+  return found;
+}

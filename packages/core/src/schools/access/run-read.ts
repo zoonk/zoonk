@@ -65,6 +65,7 @@ async function runSee({
         db,
         entry: {
           ...asked,
+          action: "see",
           actor: { ...given.actor, name },
           after: null,
           before: null,

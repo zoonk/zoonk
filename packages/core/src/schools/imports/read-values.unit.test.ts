@@ -97,6 +97,14 @@ describe("phones and addresses", () => {
     ]);
   });
 
+  it.each([
+    ["o'brien@example.com", ["o'brien@example.com"]],
+    ["'ana@example.com', mailto:bia@example.com.", ["ana@example.com", "bia@example.com"]],
+    ["ana@@example.com / ana@example", []],
+  ])("reads whole addresses only in %s", (text, addresses) => {
+    expect(readEmails(text).map(({ address }) => address)).toStrictEqual(addresses);
+  });
+
   it("reads addresses among other words", () => {
     expect(readEmails("Ana <Ana.Lima@example.com>; ana.lima@example.com")).toStrictEqual([
       { address: "ana.lima@example.com", channel: "email" },
