@@ -25,7 +25,7 @@ import { SchoolHistory } from "./school-history";
 import { SchoolMenu } from "./school-menu";
 import { SchoolPlaces } from "./school-places";
 import { SchoolUse } from "./school-use";
-import { WaitingAgreements } from "./waiting-agreements";
+import { WaitingAgreements, listWaiting } from "./waiting-agreements";
 
 export const metadata: Metadata = { title: "School" };
 
@@ -63,7 +63,12 @@ function SchoolHeader({ customer }: { customer: SchoolCustomerDetail }) {
 
   return (
     <AdminDetailHeader
-      actions={<PlanButton hasPlan={running !== null} />}
+      actions={
+        <PlanButton
+          hasPlan={running !== null}
+          isMain={running === null && listWaiting(customer).length === 0}
+        />
+      }
       facts={[
         countryOf(school.place),
         KIND_WORDS[school.kind],

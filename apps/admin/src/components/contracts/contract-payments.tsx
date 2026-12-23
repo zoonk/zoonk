@@ -15,8 +15,8 @@ const COLUMNS = [
   { label: "Due" },
   { align: "right" as const, label: "Amount", size: "wide" as const },
   { label: "State", size: "wide" as const },
-  { label: "Invoice", size: "wide" as const },
-  { align: "right" as const, label: "", size: "wide" as const },
+  { label: "Invoice" },
+  { align: "right" as const, label: "" },
 ];
 
 function toIsoDay(day: Date): string {

@@ -22,11 +22,11 @@ import { givePlanAction } from "./_actions/give-plan";
 const OpenPlanSheet = createContext<() => void>(() => {});
 
 /** The header draws its buttons once for each width, so they share the one form below. */
-export function PlanButton({ hasPlan }: { hasPlan: boolean }) {
+export function PlanButton({ hasPlan, isMain }: { hasPlan: boolean; isMain: boolean }) {
   const open = useContext(OpenPlanSheet);
 
   return (
-    <Button onClick={open} size="bar" variant={hasPlan ? "outline" : "default"}>
+    <Button onClick={open} size="bar" variant={isMain ? "default" : "outline"}>
       {hasPlan ? "Change the plan" : "Give a plan"}
     </Button>
   );

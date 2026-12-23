@@ -88,7 +88,7 @@ export function SchoolMenu({
         {...dialogOf("end")}
         action={endPlanAction}
         confirmLabel="End it"
-        description="Everything goes on for 30 days after its last. Then it's read only, with 90 days to take the records."
+        description="Everything goes on for 30 days after that. Then it’s read only, with 90 days to take the records."
         destructive
         title={`End ${name}’s plan?`}
       >

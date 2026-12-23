@@ -26,19 +26,21 @@ function OfficialContact({ official }: Pick<Agreement, "official">) {
   );
 }
 
+export function listWaiting({ agreements, school: customer, schools }: SchoolCustomerDetail) {
+  return agreements.filter(
+    ({ checkedAt, refusedAt, school }) =>
+      !checkedAt &&
+      !refusedAt &&
+      !customer.confirmedAt &&
+      !schools.find(({ id }) => id === school.id)?.isConfirmed,
+  );
+}
+
 /** Someone says they answer for a school's records. We call its official contact, then say yes or no. */
 export async function WaitingAgreements({ customer }: { customer: SchoolCustomerDetail }) {
   const timeZone = await getAdminTimeZone();
 
-  const waiting = customer.agreements.filter(
-    ({ checkedAt, refusedAt, school }) =>
-      !checkedAt &&
-      !refusedAt &&
-      !customer.school.confirmedAt &&
-      !customer.schools.find(({ id }) => id === school.id)?.isConfirmed,
-  );
-
-  return waiting.map((agreement) => {
+  return listWaiting(customer).map((agreement) => {
     const { acceptedAs, acceptedAt, acceptedByName, id, official, school, version } = agreement;
 
     return (

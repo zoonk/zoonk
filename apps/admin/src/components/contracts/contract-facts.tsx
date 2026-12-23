@@ -44,6 +44,7 @@ function EditFacts({ contractId, facts }: { contractId: string; facts: ContractF
     <>
       <Button
         aria-label="Edit who to talk to and the notes"
+        edge="end"
         onClick={() => setOpen(true)}
         size="sm"
         variant="ghost"
