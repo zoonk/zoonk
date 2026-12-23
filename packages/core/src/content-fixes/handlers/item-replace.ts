@@ -1,6 +1,7 @@
 import { type TransactionClient } from "@zoonk/db";
 import { z } from "zod";
 import { type FixScope } from "../_utils/fix-scope";
+import { toOriginId } from "../_utils/origin-id";
 import { type Json, PRIVATE_CONTENT, type Resolution, refuse } from "../_utils/resolved-change";
 import { isPrivateQuestion, loadBankItem } from "./bank-item";
 import {
@@ -13,19 +14,26 @@ import {
 import { ITEMS, contentChange, contentOf } from "./item-content";
 import { checkItemContent } from "./item-content-rules";
 import { newRowId } from "./new-row-ids";
-import { moveCompanyAnswers, replacedAnswersSchema } from "./replaced-answers";
+import {
+  type ChangedAnswers,
+  changedAnswersSchema,
+  moveCompanyAnswers,
+  newAnswersSchema,
+  resolveAnswers,
+  revertAnswers,
+} from "./question-answers";
 
 const contentSchema = z
-  .strictObject({ answers: replacedAnswersSchema.optional(), content: z.json() })
+  .strictObject({ answers: newAnswersSchema.optional(), content: z.json() })
   .meta({ description: "The question's whole content, as its format stores it" });
 
-type Answers = z.infer<typeof replacedAnswersSchema>;
+type Answers = z.infer<typeof newAnswersSchema>;
 
 type ReplaceStored = {
   fields: FieldChange[];
   id: string;
   model: "Item";
-  answers?: Answers;
+  answers?: ChangedAnswers;
   op: "replace";
   replacementId: string;
 };
@@ -87,7 +95,7 @@ async function resolveItemReplace(
     effects: [{ itemId: id, kind: "itemReplaced", replacementId: newId }],
     ok: true,
     stored: {
-      ...(answers && { answers }),
+      ...(await resolveAnswers(db, { answers: answers ?? [], itemId: id })),
       fields: contentChange({ after: checked.after, before: loaded.item.content }),
       id,
       model: "Item",
@@ -98,15 +106,22 @@ async function resolveItemReplace(
   };
 }
 
-type RestoreStored = { id: string; model: "Item"; op: "restore"; retires: string };
+type RestoreStored = {
+  answers?: ChangedAnswers;
+  id: string;
+  model: "Item";
+  op: "restore";
+  retires: string;
+};
 
 /**
  * Undoes a replacement: the original goes back to practice and its replacement leaves it, only
- * while the replacement is still the question practice asks.
+ * while the replacement is still the question practice asks. What the company wrote on the
+ * replacement since goes back with it.
  */
 async function resolveItemRestore(
   db: TransactionClient,
-  { id, retires }: { id: string; retires: string },
+  { answers, id, retires }: { answers: Answers; id: string; retires: string },
   scope: FixScope,
 ): Promise<Resolution<RestoreStored>> {
   const items = await db.item.findMany({
@@ -144,9 +159,19 @@ async function resolveItemRestore(
       { itemId: retires, kind: "itemRetired" },
     ],
     ok: true,
-    stored: { id, model: "Item", op: "restore", retires },
+    stored: {
+      ...(await resolveAnswers(db, { answers, itemId: retires })),
+      id,
+      model: "Item",
+      op: "restore",
+      retires,
+    },
     unit: { id, kind: "item" },
   };
+}
+
+function toNewAnswers(answers: ChangedAnswers = []): Answers {
+  return answers.map(({ after, answer }) => ({ after, answer }));
 }
 
 function itemTargets(ids: readonly string[]): FixTarget[] {
@@ -174,6 +199,7 @@ export const itemReplace = defineFixHandler({
         mediaAssetId: original.mediaAssetId,
         model: "content-fix",
         organizationId: original.organizationId,
+        originId: toOriginId(original),
         promptVersion: "content-fix",
         runId: fixId,
         skillId: original.skillId,
@@ -187,10 +213,10 @@ export const itemReplace = defineFixHandler({
     await tx.item.update({ data: { retiredAt: now }, where: { id: stored.id } });
 
     await moveCompanyAnswers(tx, {
-      answers: stored.answers ?? [],
+      answers: stored.answers,
       context,
-      original,
-      replacementId: stored.replacementId,
+      from: original,
+      to: stored.replacementId,
     });
   },
   audience: "everyone",
@@ -209,10 +235,14 @@ export const itemReplace = defineFixHandler({
     proposed: { id: string; replace: { answers?: Answers; content: Json }; replacementId?: string },
     scope,
   ) => resolveItemReplace(db, proposed, scope),
-  revert: (db, stored, _context, scope) =>
-    resolveItemRestore(db, { id: stored.id, retires: stored.replacementId }, scope),
+  revert: async (db, { answers, id, replacementId: retires }, _context, scope) =>
+    resolveItemRestore(
+      db,
+      { answers: await revertAnswers(db, { answers, itemId: retires }), id, retires },
+      scope,
+    ),
   stored: z.object({
-    answers: replacedAnswersSchema.optional(),
+    answers: changedAnswersSchema.optional(),
     fields: z.array(fieldChangeSchema).min(1),
     id: idSchema,
     model: z.literal("Item"),
@@ -226,26 +256,34 @@ export const itemReplace = defineFixHandler({
   ],
   toProposed: ({ answers, fields, id, replacementId }) => ({
     id,
-    replace: { content: contentOf(fields), ...(answers && { answers }) },
+    replace: { content: contentOf(fields), ...(answers && { answers: toNewAnswers(answers) }) },
     replacementId,
   }),
 });
 
 export const itemRestore = defineFixHandler({
-  apply: async (tx, stored, { now }) => {
-    await tx.item.update({ data: { retiredAt: null }, where: { id: stored.id } });
-    await tx.item.update({ data: { retiredAt: now }, where: { id: stored.retires } });
+  apply: async (tx, { answers, id, retires }, context) => {
+    await tx.item.update({ data: { retiredAt: null }, where: { id } });
+
+    const from = await tx.item.update({ data: { retiredAt: context.now }, where: { id: retires } });
+
+    await moveCompanyAnswers(tx, { answers, context, from, to: id });
   },
   audience: "everyone",
   lockIds: ({ id, retires }) => [id, retires],
   model: "Item",
   op: "restore",
   planRoots: ({ id, retires }) => ({ itemIds: [id, retires] }),
-  resolve: (db, proposed: { id: string; retires: string }, scope) =>
+  resolve: (db, proposed: { answers: Answers; id: string; retires: string }, scope) =>
     resolveItemRestore(db, proposed, scope),
-  revert: (db, stored, _context, scope) =>
-    resolveItemRestore(db, { id: stored.retires, retires: stored.id }, scope),
+  revert: async (db, { answers, id: retires, retires: id }, _context, scope) =>
+    resolveItemRestore(
+      db,
+      { answers: await revertAnswers(db, { answers, itemId: retires }), id, retires },
+      scope,
+    ),
   stored: z.object({
+    answers: changedAnswersSchema.optional(),
     id: idSchema,
     model: z.literal("Item"),
     op: z.literal("restore"),
@@ -253,5 +291,5 @@ export const itemRestore = defineFixHandler({
   }),
   table: ITEMS,
   targets: ({ id, retires }) => itemTargets([id, retires]),
-  toProposed: ({ id, retires }) => ({ id, retires }),
+  toProposed: ({ answers, id, retires }) => ({ answers: toNewAnswers(answers), id, retires }),
 });

@@ -61,7 +61,7 @@ function ListedScreen({
       onChange={(change) => parts.change(view, change)}
       onDelete={() => parts.remove(view, index)}
       onDown={index < views.length - 1 ? () => parts.move(view, 1) : undefined}
-      onTakeTheirs={() => parts.takeTheirs(view)}
+      onTakeTheirs={(paths) => parts.takeTheirs(view, paths)}
       onUp={index > 0 ? () => parts.move(view, -1) : undefined}
       view={view}
     >

@@ -12,7 +12,7 @@ import { type Edit, readText } from "./content-paths";
 import { toScreenPlace } from "./draft-answers";
 import { type ScreenView } from "./draft-views";
 import { type ScreenChange } from "./draft-writes";
-import { type Block, isBlank } from "./layout";
+import { type Block, findUntold, isBlank } from "./layout";
 import { type LineMarks } from "./line-marks";
 import { type AnswersEdit, SavedAnswers } from "./saved-answers";
 import { readScreenBlocks } from "./screen-layout";
@@ -120,16 +120,19 @@ function TeammateNotes({
   canEdit,
   onDelete,
   onTakeTheirs,
-  view: { isBack, isGone, isTheirs },
+  view: { conflicts, content, isBack, isGone, isTheirs, kind },
 }: Pick<
   React.ComponentProps<typeof ScreenCard>,
   "canEdit" | "onDelete" | "onTakeTheirs" | "view"
 >) {
   const t = useExtracted();
+  const untold = findUntold(readScreenBlocks({ content, kind }), conflicts);
 
   return (
     <>
-      {isTheirs && <TheirChange onTake={onTakeTheirs} />}
+      {(isTheirs || untold.length > 0) && canEdit && (
+        <TheirChange onTake={() => onTakeTheirs(untold)} />
+      )}
       {isBack && canEdit && (
         <div
           className="flex items-start justify-between gap-3 text-sm"
@@ -178,7 +181,7 @@ export function ScreenCard({
   name: string;
   onChange: (change: ScreenChange) => void;
   /** Shows what someone else changed on it meanwhile, in place of this person's. */
-  onTakeTheirs: () => void;
+  onTakeTheirs: (paths: readonly string[][]) => void;
   onDelete: () => void;
   onDown?: () => void;
   onUp?: () => void;
@@ -225,6 +228,7 @@ export function ScreenCard({
             blocks={blocks}
             canEdit={canEdit}
             conflicts={conflicts}
+            content={content}
             language={language}
             live={live?.content ?? null}
             marked={toMarked(view, onChange)}

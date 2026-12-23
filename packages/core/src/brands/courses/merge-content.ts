@@ -1,6 +1,8 @@
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
+import { isPartId, isPartReference } from "../../library/activities/part-references";
 
-type Value = JsonObject[string] | undefined;
+type Entry = JsonObject[string];
+type Value = Entry | undefined;
 
 export type Merged<Content = JsonObject> = {
   /** Where both people changed the same thing; `content` has mine there. */
@@ -45,9 +47,7 @@ const MARKS = ["isCorrect", "isStrong"];
 function marksOf(list: readonly Value[]): string {
   return JSON.stringify(
     list.flatMap((entry, index) =>
-      isJsonObject(entry) && MARKS.some((mark) => entry[mark] === true)
-        ? [entry.id ?? index]
-        : [],
+      isJsonObject(entry) && MARKS.some((mark) => entry[mark] === true) ? [entry.id ?? index] : [],
     ),
   );
 }
@@ -97,7 +97,7 @@ function mergeValue({ mine, path, theirs, was }: Sides): Merged<Value> {
   return { conflicts: [path], content: mine };
 }
 
-type Lists = Record<"mine" | "theirs" | "was", Value[]> & { path: string[] };
+type Lists = Record<"mine" | "theirs" | "was", Entry[]> & { path: string[] };
 
 function join(rows: readonly Merged<Value>[]): Merged<Value> {
   return {
@@ -125,9 +125,7 @@ function mergeRows({
   my,
   path,
   their,
-}: Record<"base" | "my" | "their", ReadonlyMap<string, Row>> & {
-  path: string[];
-}): Merged<Value> {
+}: Record<"base" | "my" | "their", ReadonlyMap<string, Row>> & { path: string[] }): Merged<Value> {
   const [was, is, now] = [base, my, their].map((rows) => [...rows.keys()].join("\n"));
   const [lead, other] = is === was ? [their, my] : [my, their];
 
@@ -184,35 +182,35 @@ function mergePlaces({ mine, path, theirs, was }: Lists): Merged<Value> {
         return { conflicts: [], content: now };
       }
 
-      return {
-        conflicts: listDifferences(now, before, [...path, String(index)]),
-        content: row,
-      };
+      return { conflicts: listDifferences(now, before, [...path, String(index)]), content: row };
     }),
   );
 }
 
-function listIds(value: Value): string[] {
-  if (Array.isArray(value)) {
-    return value.flatMap((entry) => listIds(entry));
-  }
+type Text = { path: string[]; text: string };
 
-  return isJsonObject(value)
-    ? Object.entries(value).flatMap(([key, entry]) =>
-        key === "id" && typeof entry === "string" ? [entry] : listIds(entry),
-      )
-    : [];
-}
-
-/** Where `value` names one of `gone`, such as the step with the mistake once it was deleted. */
-function findNamed(value: Value, gone: ReadonlySet<string>, path: string[]): string[][] {
+function listTexts(value: Value, path: string[] = []): Text[] {
   if (typeof value === "string") {
-    return gone.has(value) ? [path] : [];
+    return [{ path, text: value }];
   }
 
   return typeof value === "object" && value !== null
-    ? Object.entries(value).flatMap(([key, entry]) => findNamed(entry, gone, [...path, key]))
+    ? Object.entries(value).flatMap(([key, entry]) => listTexts(entry, [...path, key]))
     : [];
+}
+
+function listPartIds(texts: readonly Text[]): ReadonlySet<string> {
+  return new Set(texts.filter(({ path }) => isPartId(path)).map(({ text }) => text));
+}
+
+/** Where `content` names a part it no longer has, such as the step with the mistake. */
+function findLost(content: JsonObject, was: JsonObject): string[][] {
+  const texts = listTexts(content);
+  const [left, had] = [listPartIds(texts), listPartIds(listTexts(was))];
+
+  return texts.flatMap(({ path, text }) =>
+    isPartReference(path) && had.has(text) && !left.has(text) ? [path] : [],
+  );
 }
 
 /**
@@ -235,7 +233,5 @@ export function mergeContent({
   }
 
   const isMixed = !isSame(content, mine) && !isSame(content, theirs);
-  const left = new Set(listIds(content));
-  const gone = new Set(listIds(was).filter((id) => !left.has(id)));
-  return { conflicts: [...conflicts, ...(isMixed ? findNamed(content, gone, []) : [])], content };
+  return { conflicts: [...conflicts, ...(isMixed ? findLost(content, was) : [])], content };
 }

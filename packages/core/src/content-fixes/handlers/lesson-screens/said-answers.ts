@@ -3,7 +3,7 @@ import { type TransactionClient } from "@zoonk/db";
 import { COMPANY_WRITER } from "../../../library/courses/whole-course";
 import { type FixScope } from "../../_utils/fix-scope";
 import { type FixContext } from "../fix-handler";
-import { type Screen, type ScreenList, type StoredScreens } from "./schema";
+import { type Screen, type ScreenList, type ScreenSnapshot, type StoredScreens } from "./schema";
 
 type Said = NonNullable<StoredScreens["said"]>[number];
 type Asked = Said["asked"];
@@ -48,6 +48,20 @@ export async function readAnswerRows(
       text: answer,
     })),
   ];
+}
+
+/** What the company wrote on the screens a new list leaves out. */
+export async function readTakenAnswers(
+  db: TransactionClient,
+  { before, kept }: { before: ScreenSnapshot; kept: ReadonlySet<string> },
+): Promise<Pick<StoredScreens, "taken">> {
+  const gone = before.screens.filter(({ id }) => !kept.has(id)).map(({ id }) => id);
+
+  const taken = (gone.length > 0 ? await readAnswerRows(db, gone) : [])
+    .filter(({ model }) => model === COMPANY_WRITER)
+    .map(({ asked, screenId, text }) => ({ asked, screenId, text }));
+
+  return taken.length > 0 ? { taken } : {};
 }
 
 /**

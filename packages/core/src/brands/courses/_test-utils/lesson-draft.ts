@@ -23,12 +23,12 @@ export function edited(screen: LessonScreen, content: JsonObject): Entry {
 
   return {
     edit: { content, pictureId, was: { content: screen.content, pictureId } },
-    id: screen.id,
+    id: screen.key,
   };
 }
 
-export function keep({ id }: LessonScreen): Entry {
-  return { id };
+export function keep({ key }: LessonScreen): Entry {
+  return { id: key };
 }
 
 export function option(id: string, isCorrect = false) {
@@ -86,10 +86,10 @@ export function press({
       ...draft,
       screens: {
         deleted: lesson.screens
-          .filter((screen) => !left.has(screen.id))
-          .map((screen) => ({ id: screen.id, was: seen(screen) })),
+          .filter((screen) => !left.has(screen.key))
+          .map((screen) => ({ id: screen.key, was: seen(screen) })),
         list,
-        seen: lesson.screens.map((screen) => screen.id),
+        seen: lesson.screens.map((screen) => screen.key),
       },
     } satisfies LessonDraft,
     organizationId,

@@ -1,60 +1,35 @@
 import { type Item, prisma } from "@zoonk/db";
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
+import { toOriginId } from "../../../content-fixes/_utils/origin-id";
 import { toJson } from "../../../content-fixes/_utils/resolved-change";
 import { contentFixChangesSchema } from "../../../content-fixes/contract";
 import { checkItemContent } from "../../../content-fixes/handlers/item-content-rules";
 import { COMPANY_WRITER } from "../../../library/courses/whole-course";
 import { type SentDraft } from "../lesson-draft-contract";
 import { isSameContent, mergeContent } from "../merge-content";
-import { areAnswersSame } from "../seen-screen";
+import { type SeenAnswer, areAnswersSame } from "../seen-screen";
 import { practicedWith } from "./practice-questions";
 import { NOTHING, type Part } from "./publish-part";
-import { type AnswerChange, toAnswerPart } from "./publish-saved-answers";
+import { type AnswerChange, toAnswerPart, toSeenAnswers } from "./publish-saved-answers";
 
 type SentQuestion = SentDraft["questions"][number];
 
-/** Every question that took another's place since, by the first one's id, in order. */
-async function followReplaced(
-  organizationId: string,
-  ids: readonly string[],
-): Promise<Map<string, string[]>> {
-  const fixes =
-    ids.length > 0
-      ? await prisma.contentFix.findMany({
-          orderBy: { decidedAt: "asc" },
-          where: { organizationId, status: "applied", unit: "item", unitId: { in: [...ids] } },
-        })
-      : [];
-
-  const next = Map.groupBy(
-    fixes
-      .flatMap((fix) => contentFixChangesSchema.parse(fix.changes))
-      .filter((change) => change.model === "Item" && change.op === "replace"),
-    ({ id }) => id,
-  );
-
-  const replacements = [...next.values()].flat().map(({ replacementId }) => replacementId);
-
-  if (replacements.length === 0) {
-    return new Map();
-  }
-
-  const later = await followReplaced(organizationId, replacements);
-
-  return new Map(
-    [...next].map(([id, changes]) => [
-      id,
-      changes.flatMap(({ replacementId }) => [replacementId, ...(later.get(replacementId) ?? [])]),
-    ]),
-  );
-}
-
 /** What a question someone added said as it was sent, when their press went live unheard. */
-async function readAdded(organizationId: string, ids: readonly string[]) {
+async function readAdded(organizationId: string, keys: readonly string[]) {
   const fixes =
-    ids.length > 0
+    keys.length > 0
       ? await prisma.contentFix.findMany({
-          where: { organizationId, status: "applied", unit: "item", unitId: { in: [...ids] } },
+          orderBy: { id: "asc" },
+          select: { changes: true },
+          where: {
+            OR: keys.flatMap((key) => [
+              { unitId: key },
+              { changes: { array_contains: [{ op: "create", row: { originId: key } }] } },
+            ]),
+            organizationId,
+            status: "applied",
+            unit: "item",
+          },
         })
       : [];
 
@@ -63,7 +38,7 @@ async function readAdded(organizationId: string, ids: readonly string[]) {
       .flatMap((fix) => contentFixChangesSchema.parse(fix.changes))
       .flatMap((change) =>
         change.model === "Item" && change.op === "create"
-          ? [[change.id, change.row.content] as const]
+          ? [[change.row.originId ?? change.id, change.row.content] as const]
           : [],
       ),
   );
@@ -71,7 +46,7 @@ async function readAdded(organizationId: string, ids: readonly string[]) {
 
 type Practiced = Item & { answerExplanations: { explanation: string; normalizedAnswer: string }[] };
 
-/** The questions practice asks about the lesson that a draft names, by the id it knows each by. */
+/** The questions practice asks about the lesson that a draft names, by what each goes by. */
 export async function readPracticed({
   draft: { answers, questions },
   organizationId,
@@ -82,7 +57,7 @@ export async function readPracticed({
   skillIds: string[];
 }): Promise<{
   added: Map<string, JsonObject>;
-  findQuestion: (id: string) => Practiced | undefined;
+  findQuestion: (key: string) => Practiced | undefined;
 }> {
   const keys = questions.flatMap((question) => ("key" in question ? [question.key] : []));
 
@@ -92,29 +67,28 @@ export async function readPracticed({
     ...answers.map(({ placeId }) => placeId),
   ];
 
-  const replaced = await followReplaced(organizationId, named);
+  const items =
+    named.length > 0
+      ? await prisma.item.findMany({
+          include: {
+            answerExplanations: { orderBy: { id: "asc" }, where: { model: COMPANY_WRITER } },
+          },
+          where: {
+            ...practicedWith({ organizationId, skillIds }),
+            OR: [{ id: { in: named }, originId: null }, { originId: { in: named } }],
+            retiredAt: null,
+          },
+        })
+      : [];
 
-  const items = await prisma.item.findMany({
-    include: { answerExplanations: { where: { model: COMPANY_WRITER } } },
-    where: {
-      ...practicedWith({ organizationId, skillIds }),
-      id: { in: [...named, ...[...replaced.values()].flat()] },
-      retiredAt: null,
-    },
-  });
-
-  // Taking a replacement back brings the one before it, so whichever is asked now is the one.
-  const findQuestion = (id: string) => {
-    const names = new Set([id, ...(replaced.get(id) ?? [])]);
-    return items.find((item) => names.has(item.id));
-  };
+  const asked = new Map(items.map((item) => [toOriginId(item), item]));
 
   return {
     added: await readAdded(
       organizationId,
-      keys.filter((key) => findQuestion(key)),
+      keys.filter((key) => asked.has(key)),
     ),
-    findQuestion,
+    findQuestion: (key) => asked.get(key),
   };
 }
 
@@ -133,13 +107,12 @@ async function toNewQuestion({
   key: string;
   lessonId: string;
 }): Promise<Part> {
-  // One they added before that's gone since comes back as another question.
-  const id = (await isTaken(key)) ? undefined : key;
+  // One that's gone comes back as another question, under the name it had.
+  const change = (await isTaken(key))
+    ? { create: { content, lessonId, originId: key } }
+    : { create: { content, lessonId }, id: key };
 
-  return {
-    ...NOTHING,
-    fixes: [{ changes: [{ create: { content, lessonId }, ...(id && { id }), model: "Item" }] }],
-  };
+  return { ...NOTHING, fixes: [{ changes: [{ ...change, model: "Item" }] }] };
 }
 
 function toDeleted(
@@ -151,10 +124,12 @@ function toDeleted(
     return NOTHING;
   }
 
-  const answers = item.answerExplanations.map(({ explanation, normalizedAnswer }) => ({
-    asked: { kind: "answer" as const, words: normalizedAnswer },
-    text: explanation,
-  }));
+  const answers: SeenAnswer[] = item.answerExplanations.map(
+    ({ explanation, normalizedAnswer }) => ({
+      asked: { kind: "answer", words: normalizedAnswer },
+      text: explanation,
+    }),
+  );
 
   const isAsSeen =
     isJsonObject(item.content) &&
@@ -162,7 +137,14 @@ function toDeleted(
     areAnswersSame(answers, was.answers);
 
   return isAsSeen
-    ? { ...NOTHING, fixes: [{ changes: [{ id: item.id, model: "Item", retire: true }] }] }
+    ? {
+        fixes: [{ changes: [{ id: item.id, model: "Item", retire: true }] }],
+        kept: [],
+        seen: [
+          { field: "content", id: item.id, value: toJson(item.content) },
+          { field: "answers", id: item.id, value: toJson(answers) },
+        ],
+      }
     : { ...NOTHING, kept: [id] };
 }
 
@@ -216,11 +198,16 @@ function toEdited({
 
   // What they wrote for its answers is about the new words, so it goes on the new question.
   const written = onIt.flatMap(({ asked, text }) =>
-    asked.kind === "answer" ? [{ answer: asked.words, explanation: text }] : [],
+    asked.kind === "answer" ? [{ after: text, answer: asked.words }] : [],
   );
 
   const replace = { content, ...(written.length > 0 && { answers: written }) };
-  return { fixes: [{ changes: [{ id: item.id, model: "Item", replace }] }], kept: [], seen };
+
+  return {
+    fixes: [{ changes: [{ id: item.id, model: "Item", replace }] }],
+    kept: [],
+    seen: [...seen, ...toSeenAnswers(onIt)],
+  };
 }
 
 /**

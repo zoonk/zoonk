@@ -10,7 +10,6 @@ import { type LessonDraft } from "./draft-schema";
 import {
   type ScreenView,
   countChangedQuestions,
-  namesOf,
   showsIdeas,
   viewIdeas,
   viewQuestions,
@@ -106,9 +105,9 @@ function findIdeaMissing(draft: LessonDraft, lesson: Lesson): Missing | null {
 }
 
 /** Someone who types a wrong answer needs to be told why, and an explanation needs its answer. */
-function findAnswerMissing(draft: LessonDraft, names: readonly string[]): string | undefined {
+function findAnswerMissing(draft: LessonDraft, key: string): string | undefined {
   return Object.entries(draft.answers).find(
-    ([, answer]) => names.includes(answer.placeId) && isHalfWritten(answer),
+    ([, answer]) => answer.placeId === key && isHalfWritten(answer),
   )?.[0];
 }
 
@@ -129,7 +128,7 @@ function findScreenMissing(draft: LessonDraft, lesson: Lesson): LessonMissing | 
         (findMissing(readScreenBlocks({ content, kind }), view.live?.content) ??
           findPictureMissing(view));
 
-      const answer = findAnswerMissing(draft, view.live ? namesOf(view.live) : [key]);
+      const answer = findAnswerMissing(draft, key);
 
       return [
         ...(missing ? [{ key, kind: "screen" as const, missing }] : []),
@@ -145,7 +144,7 @@ function findPracticeMissing(draft: LessonDraft, { questions }: Lesson): LessonM
   const [first] = viewQuestions({ draft, questions }).flatMap((view): LessonMissing[] => {
     const { isChanged: isNew, key, live } = view;
     const missing = isNew && findMissing(readPracticeBlocks(view), live?.content);
-    const answer = findAnswerMissing(draft, live ? namesOf(live) : [key]);
+    const answer = findAnswerMissing(draft, key);
 
     return [
       ...(missing ? [{ key, kind: "practice" as const, missing }] : []),

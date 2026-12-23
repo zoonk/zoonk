@@ -57,6 +57,8 @@ export function createHandler<Model extends string, Fields, Row>(spec: {
   table: Sql;
   toFields: (row: Row) => Fields;
   undo: (db: TransactionClient, id: string, scope: FixScope) => Promise<Resolution<unknown>>;
+  /** What people read of it that others can change, so undoing it never takes their words along. */
+  writes?: readonly string[];
   unit: (id: string, row: Row) => FixUnit;
   write: (
     tx: TransactionClient,
@@ -89,11 +91,13 @@ export function createHandler<Model extends string, Fields, Row>(spec: {
       return refuse("id: leave it out, since Zoonk names what you add.");
     }
 
-    if (chosen && (await isTaken(db, chosen))) {
+    const named = allocated?.id ?? chosen;
+
+    if (named && (await isTaken(db, named))) {
       return refuse("id: something has it already.");
     }
 
-    const id = allocated?.id ?? chosen ?? (await newRowId(db));
+    const id = named ?? (await newRowId(db));
 
     const prepared = await spec.prepare(db, {
       allocated: allocated?.row,
@@ -150,7 +154,8 @@ export function createHandler<Model extends string, Fields, Row>(spec: {
       row: spec.row,
     }),
     table: spec.table,
-    targets: ({ id }) => [{ id, model: spec.model, part: "created" }],
+    targets: ({ id }) =>
+      ["created", ...(spec.writes ?? [])].map((part) => ({ id, model: spec.model, part })),
     toProposed: (stored) => ({ allocated: stored, fields: spec.toFields(stored.row) }),
   });
 }

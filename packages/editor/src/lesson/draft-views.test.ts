@@ -20,16 +20,16 @@ import { startScreen } from "./new-screens";
 import { readScreenBlocks } from "./screen-layout";
 import { toSentLesson } from "./to-sent-lesson";
 
-function screen(id: string, text = id, earlierIds: string[] = []): LessonScreen {
+function screen(key: string, text = key): LessonScreen {
   return {
     beside: { example: null, hasIcon: false, source: null, underline: null },
     content: { text },
     drawings: [],
-    earlierIds,
     hiddenExplanations: 0,
     icon: null,
-    id,
+    id: crypto.randomUUID(),
     isTyped: false,
+    key,
     kind: "explanation",
     optionPictures: {},
     picture: null,
@@ -73,7 +73,7 @@ function send(draft: typeof NO_DRAFT, screens: LessonScreen[]) {
 describe("someone's draft over a lesson a colleague publishes meanwhile", () => {
   it("follows its screens into the lesson's new version", () => {
     const draft = writeScreen(NO_DRAFT, view("b"), { content: { text: "Mine" } });
-    const newer = [screen("a2", "a", ["a"]), screen("b2", "b", ["b"]), screen("c2", "c", ["c"])];
+    const newer = [screen("a"), screen("b"), screen("c")];
 
     expect(read(draft, newer)).toStrictEqual(["a", "Mine", "c"]);
   });
@@ -133,20 +133,15 @@ describe("someone's draft over a lesson a colleague publishes meanwhile", () => 
     }
 
     const draft = writeAnswer(NO_DRAFT, { place, view: shown }, { text: "Mine" });
-    const newer = { ...answered, earlierIds: ["b"], id: "b2" };
+    const newer = { ...answered, id: crypto.randomUUID() };
     const lesson = { questions: [], screens: [newer] };
 
     expect(toSentAnswers(draft, lesson)).toStrictEqual([
-      { asked, placeId: "b2", text: "Mine", was: "Before" },
+      { asked, placeId: "b", text: "Mine", was: "Before" },
     ]);
 
-    const settled = { draft, questions: [], screens: [newer] };
-
-    expect(settleDraft({ ...settled, kept: [toAnswerKey("b2", asked)] }).answers).toStrictEqual(
-      draft.answers,
-    );
-
-    expect(settleDraft({ ...settled, kept: [] }).answers).toStrictEqual({});
+    expect(settleDraft(draft, [toAnswerKey("b", asked)]).answers).toStrictEqual(draft.answers);
+    expect(settleDraft(draft, []).answers).toStrictEqual({});
   });
 
   it("brings back a screen this person deleted once a colleague says where it's from", () => {

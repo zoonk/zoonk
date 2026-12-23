@@ -1,4 +1,4 @@
-import { assert, boolean, nat, option as maybe, property, record } from "fast-check";
+import { assert, boolean, option as maybe, nat, property, record } from "fast-check";
 import { describe, expect, it } from "vitest";
 import { mergeContent } from "./merge-content";
 
@@ -69,17 +69,16 @@ describe(mergeContent, () => {
             was: strip(PAIRS),
           });
 
-          const texts = JSON.stringify(content);
           const { pairs } = content.fields as { pairs: Pair[] };
+          const texts = JSON.stringify(content);
+          const wrote = conflicts.length > 0 ? [] : [...wroteIn(mine), ...wroteIn(theirs)];
 
-          for (const { left, why } of pairs) {
-            expect(why.split(" ")[0] || left.split(" ")[0]).toBe(left.split(" ")[0]);
-          }
+          const strays = pairs.filter(
+            ({ left, why }) => why !== "" && why.split(" ")[0] !== left.split(" ")[0],
+          );
 
-          if (conflicts.length === 0) {
-            const wrote = [...wroteIn(mine), ...wroteIn(theirs)];
-            expect(wrote.filter((text) => !texts.includes(text))).toStrictEqual([]);
-          }
+          expect(strays).toStrictEqual([]);
+          expect(wrote.filter((text) => !texts.includes(text))).toStrictEqual([]);
         }),
         { numRuns: 2000 },
       );

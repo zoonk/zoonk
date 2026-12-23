@@ -16,7 +16,7 @@ import {
   safeParseStepContent,
 } from "../../library/steps/contract/step-contract";
 import { type FixScope, isPrivateTo } from "../_utils/fix-scope";
-import { PRIVATE_CONTENT } from "../_utils/resolved-change";
+import { PRIVATE_CONTENT, refuse } from "../_utils/resolved-change";
 import { QUESTION_READERS, questionPartProblem } from "./bank-item";
 import { createHandler } from "./company-create";
 import { buddyAnswerRemoval, explanationRemoval, screenPartProblem } from "./company-removals";
@@ -73,6 +73,7 @@ export const buddyAnswerCreate = createHandler({
         runId: fixId,
       },
     }),
+  writes: ["answer"],
 });
 
 const explanationFields = z
@@ -158,11 +159,14 @@ export const explanationCreate = createHandler({
       },
     });
   },
+  writes: ["explanation"],
 });
 
 const questionFields = z.strictObject({
   content: z.record(z.string(), z.json()),
   lessonId: idSchema.meta({ description: "The lesson it practices" }),
+  /** By hand only: what one that's gone went by, when it's added again. */
+  originId: idSchema.optional(),
 });
 
 const questionRow = questionFields.extend({ question: screenQuestionSchema, skillId: idSchema });
@@ -183,6 +187,16 @@ export const questionCreate = createHandler({
   named: ({ lessonId }) => lessonId,
   planRoots: ({ skillId }) => ({ skillIds: [skillId] }),
   prepare: async (db, { fields, scope }) => {
+    const { originId } = fields;
+
+    if (originId && !(scope.kind === "company" && scope.byHand)) {
+      return { problem: "originId: leave it out, since Zoonk names what you add." };
+    }
+
+    if (originId && (await db.item.count({ where: { originId, retiredAt: null } })) > 0) {
+      return { problem: "originId: practice asks it already." };
+    }
+
     const lesson = await db.lesson.findUniqueOrThrow({
       include: { skills: { orderBy: [{ createdAt: "asc" }, { skillId: "asc" }] } },
       where: { id: fields.lessonId },
@@ -212,8 +226,18 @@ export const questionCreate = createHandler({
   rules:
     "create: { lessonId, content: { context?, question, options } }, like a check screen. Practice and review ask it after the lesson; the lesson itself stays as it is. Item.retire takes one out.",
   table: sql`items`,
-  toFields: ({ content, lessonId }) => ({ content, lessonId }),
-  undo: (db, id, scope) => resolveItemRetire(db, id, scope),
+  toFields: ({ content, lessonId, originId }) => ({
+    content,
+    lessonId,
+    ...(originId && { originId }),
+  }),
+  undo: async (db, id, scope) => {
+    const retired = await resolveItemRetire(db, id, scope);
+
+    return retired.ok && retired.stored.taken?.answers.length
+      ? refuse("Someone explained an answer to this question since. Delete it instead.")
+      : retired;
+  },
   unit: (id) => ({ id, kind: "item" }),
   write: async (tx, { id, row }, { fixId, now, writer }) => {
     const lesson = await tx.lesson.findUniqueOrThrow({
@@ -232,9 +256,11 @@ export const questionCreate = createHandler({
         generatedAt: now,
         id,
         model: writer,
+        originId: row.originId,
         promptVersion: "create",
         runId: fixId,
       },
     });
   },
+  writes: ["content", "retired"],
 });

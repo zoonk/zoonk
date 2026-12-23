@@ -70,6 +70,8 @@ export type AnswerChange = {
   place: Place;
   seen: Part["seen"];
   text: string | null;
+  /** What it said there, or null where nothing did. */
+  was: string | null;
 };
 
 function toAdded(asked: SentAnswer["asked"], { id, kind }: Place, text: string) {
@@ -101,7 +103,7 @@ function toChange({
   row: Row | undefined;
   text: string | null;
 }): AnswerChange {
-  const base = { asked, place, text };
+  const base = { asked, place, text, was: row?.text ?? null };
 
   if (!row) {
     return { ...base, change: toAdded(asked, place, text ?? ""), seen: [] };
@@ -161,6 +163,15 @@ export async function readAnswers({
     changes: read.flatMap(({ changes }) => changes),
     kept: read.flatMap(({ kept }) => kept),
   };
+}
+
+/** The same answers written together with the screen or the question they're on. */
+export function toSeenAnswers(answers: readonly AnswerChange[]): Part["seen"] {
+  return answers.map(({ asked, place, was }) => ({
+    field: toAnswerKey("", asked),
+    id: place.id,
+    value: was,
+  }));
 }
 
 /** One change is about one thing, the lesson or a practice question, and adding something is its own. */

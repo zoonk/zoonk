@@ -73,9 +73,9 @@ function toSentScreen({
           content,
           was: { beside: live.beside, content: live.content, pictureId: live.picture?.id ?? null },
         },
-        id: live.id,
+        id: key,
       }
-    : { id: live.id };
+    : { id: key };
 }
 
 function toSentIdeas(draft: LessonDraft, lesson: Lesson, isRecapNew: boolean): SentLesson["ideas"] {
@@ -110,7 +110,7 @@ export function toSentLesson({
   const views = viewScreens({ draft, screens });
   const asked = viewQuestions({ draft, questions });
   const ideaCount = viewIdeas({ draft, ideas: lesson.ideas }).list.length;
-  const kept = new Set(views.flatMap((view) => view.live?.id ?? []));
+  const kept = new Set(views.flatMap((view) => view.live?.key ?? []));
 
   const isRecapNew = views.some((view) => !view.live && showsIdeas(view, ideaCount));
 
@@ -128,13 +128,13 @@ export function toSentLesson({
         }
 
         return view.live
-          ? [{ content, id: view.live.id, was: view.live.content }]
+          ? [{ content, id: view.key, was: view.live.content }]
           : [{ content: toNewQuestion(content), key: view.key }];
       }),
       ...questions
-        .filter((question) => !asked.some((view) => view.live?.id === question.id))
+        .filter((question) => !asked.some((view) => view.key === question.key))
         .map((question) => ({
-          id: question.id,
+          id: question.key,
           isDeleted: true as const,
           was: { answers: toOwnAnswers(question), content: question.content },
         })),
@@ -142,10 +142,10 @@ export function toSentLesson({
     requestKey,
     screens: {
       deleted: screens
-        .filter((screen) => !kept.has(screen.id))
-        .map((screen) => ({ id: screen.id, was: toSeen(screen) })),
+        .filter((screen) => !kept.has(screen.key))
+        .map((screen) => ({ id: screen.key, was: toSeen(screen) })),
       list: views.map((view) => toSentScreen({ draft, ideaCount, view })),
-      seen: screens.map((screen) => screen.id),
+      seen: screens.map((screen) => screen.key),
     },
     topics: toSentTopics(draft, lesson),
   };

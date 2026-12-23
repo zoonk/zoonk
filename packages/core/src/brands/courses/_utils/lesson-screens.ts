@@ -8,6 +8,7 @@ import {
 } from "@zoonk/db";
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { OWN_FILES_WEB_PATH, toOwnFileUrl } from "@zoonk/utils/user-blobs";
+import { toOriginId } from "../../../content-fixes/_utils/origin-id";
 import { loadLessonIcons } from "../../../lesson-player/_utils/lesson-marks";
 import { getScreenPicture } from "../../../lesson-player/picture-policy";
 import { toTutorFigureView } from "../../../lesson-questions/figures/teaching-change-view";
@@ -32,14 +33,14 @@ export type LessonScreen = {
   content: JsonObject;
   /** What the buddy drew here because someone asked. */
   drawings: TutorFigureView[];
-  /** What this screen's id was in earlier versions of the lesson. */
-  earlierIds: string[];
   /** Explanations our AI wrote here for answers people typed, which nobody at the company reads. */
   hiddenExplanations: number;
   icon: LessonIcon | null;
   id: string;
   /** People type the answer, so a wrong one can be explained. */
   isTyped: boolean;
+  /** What the screen goes by in every version of the lesson, so what someone wrote over it finds it. */
+  key: string;
   kind: StepKind;
   /** What each answer shows, by its id, in a question whose answers are pictures. */
   optionPictures: Record<string, string>;
@@ -107,15 +108,7 @@ export function findEditedSteps(lessonId: string) {
 
 type EditedStep = Awaited<ReturnType<typeof findEditedSteps>>[number];
 
-function toScreen({
-  earlier,
-  icons,
-  step,
-}: {
-  earlier: ReadonlyMap<string, string[]>;
-  icons: ReadonlyMap<string, LessonIcon>;
-  step: EditedStep;
-}): LessonScreen {
+function toScreen(step: EditedStep, icons: ReadonlyMap<string, LessonIcon>): LessonScreen {
   const { id, item, kind, mediaAsset, source } = step;
   const iconId = readSavedStepMarks(step.marks)?.iconId;
   const { hiddenExplanations, savedAnswers } = toExplanations(step.answerExplanations);
@@ -124,11 +117,11 @@ function toScreen({
     beside: readBeside(step),
     content: toContent(step.content),
     drawings: step.tutorFigures.flatMap((figure) => toTutorFigureView(figure) ?? []),
-    earlierIds: earlier.get(id) ?? [],
     hiddenExplanations,
     icon: (iconId && icons.get(iconId)) || null,
     id,
     isTyped: kind === "typedAnswer" || (item !== null && isTypedFormat(item.format)),
+    key: toOriginId(step),
     kind,
     optionPictures: Object.fromEntries(
       step.optionPictures.map((picture) => [picture.optionId, toWebFile(picture.mediaAsset.url)]),
@@ -147,16 +140,10 @@ function toScreen({
   };
 }
 
-export async function toScreens({
-  earlier,
-  steps,
-}: {
-  earlier: ReadonlyMap<string, string[]>;
-  steps: readonly EditedStep[];
-}): Promise<LessonScreen[]> {
+export async function toScreens(steps: readonly EditedStep[]): Promise<LessonScreen[]> {
   const icons = await loadLessonIcons(
     steps.flatMap(({ marks }) => readSavedStepMarks(marks)?.iconId ?? []),
   );
 
-  return steps.map((step) => toScreen({ earlier, icons, step }));
+  return steps.map((step) => toScreen(step, icons));
 }

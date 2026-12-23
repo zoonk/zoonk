@@ -21,6 +21,11 @@ export function tellChange(change: StoredChange): unknown {
     return { id, model, op, ...tellScreens(change), kinds: screens.map((screen) => screen.kind) };
   }
 
+  if (change.op === "retire") {
+    const { taken: _taken, ...told } = change;
+    return told;
+  }
+
   if (change.op !== "create") {
     return change;
   }

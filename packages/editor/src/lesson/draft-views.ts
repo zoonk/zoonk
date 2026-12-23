@@ -45,15 +45,12 @@ export type QuestionView = {
   live: PracticeQuestion | null;
 };
 
-type Named = Pick<LessonScreen, "earlierIds" | "id">;
-
-export function namesOf({ earlierIds, id }: Named): string[] {
-  return [id, ...earlierIds];
-}
-
-/** A screen or a question as it's live, by any id it had. */
-export function findLive<Row extends Named>(rows: readonly Row[], key: string): Row | undefined {
-  return rows.find((row) => namesOf(row).includes(key));
+/** A screen or a question as it's live, by what it goes by in every version. */
+export function findLive<Row extends { key: string }>(
+  rows: readonly Row[],
+  key: string,
+): Row | undefined {
+  return rows.find((row) => row.key === key);
 }
 
 /** The answers the company wrote, which a deletion takes along. */
@@ -137,7 +134,7 @@ function toWritten(written: ScreenDraft): Written | null {
 }
 
 function viewLive(live: LessonScreen, draft: LessonDraft): ScreenView {
-  const [draftOfIt] = namesOf(live).flatMap((name) => draft.screens[name] ?? []);
+  const draftOfIt = draft.screens[live.key];
   const written = draftOfIt ? toWritten(draftOfIt) : null;
 
   const same = {
@@ -150,7 +147,7 @@ function viewLive(live: LessonScreen, draft: LessonDraft): ScreenView {
     isDrawn: false,
     isGone: false,
     isTheirs: false,
-    key: live.id,
+    key: live.key,
     kind: live.kind,
     live,
     picture: toPicture(live),
@@ -214,12 +211,12 @@ function viewOwn(key: string, written: ScreenDraft): ScreenView {
 
 type Lists = { draft: LessonDraft; screens: readonly LessonScreen[] };
 
-/** Screens they deleted that someone else changed since, by the ids they have now. */
+/** Screens they deleted that someone else changed since. */
 function findBack({ draft: { order }, screens }: Lists): ReadonlySet<string> {
   return new Set(
-    Object.entries(order?.deleted ?? {}).flatMap(([name, was]) => {
-      const live = findLive(screens, name);
-      return live && !isAsSeen(toSeen(live), was) ? [live.id] : [];
+    Object.entries(order?.deleted ?? {}).flatMap(([key, was]) => {
+      const live = findLive(screens, key);
+      return live && !isAsSeen(toSeen(live), was) ? [key] : [];
     }),
   );
 }
@@ -227,29 +224,26 @@ function findBack({ draft: { order }, screens }: Lists): ReadonlySet<string> {
 function mergeLists({ draft, keeps = "mine", screens }: Lists & { keeps?: "mine" | "theirs" }) {
   const { order } = draft;
   const back = findBack({ draft, screens });
-  const toName = (key: string) => findLive(screens, key)?.id ?? key;
   // One someone else deleted while this person wrote in it is theirs to add again.
-  const isOwn = (name: string) => !findLive(screens, name) && draft.screens[name] !== undefined;
-  const live = screens.map(({ id }) => id);
+  const isOwn = (key: string) => !findLive(screens, key) && draft.screens[key] !== undefined;
+  const live = screens.map(({ key }) => key);
 
   const merged = mergeOrder({
-    base: (order?.base ?? live)
-      .map((key) => toName(key))
-      .filter((name) => !back.has(name) && !isOwn(name)),
+    base: (order?.base ?? live).filter((key) => !back.has(key) && !isOwn(key)),
     keeps,
-    mine: (order?.keys ?? live).map((key) => toName(key)),
+    mine: order?.keys ?? live,
     theirs: live,
   });
 
   const placed = new Set(merged.order);
   const orphans = Object.keys(draft.screens).filter((key) => isOwn(key) && !placed.has(key));
 
-  return { back, isConflict: merged.isConflict, names: [...merged.order, ...orphans] };
+  return { back, isConflict: merged.isConflict, keys: [...merged.order, ...orphans] };
 }
 
 /** The list in someone else's order, with what this person added and without what they deleted. */
 export function listInTheirOrder(lists: Lists): string[] {
-  return mergeLists({ ...lists, keeps: "theirs" }).names;
+  return mergeLists({ ...lists, keeps: "theirs" }).keys;
 }
 
 /** Someone else moved the screens this person moved, each another way. */
@@ -264,17 +258,17 @@ export function isOrderTheirs(lists: Lists): boolean {
  * colleague changes it.
  */
 export function viewScreens({ draft, screens }: Lists): ScreenView[] {
-  const { back, names } = mergeLists({ draft, screens });
+  const { back, keys } = mergeLists({ draft, screens });
 
-  return names.flatMap((name) => {
-    const live = screens.find(({ id }) => id === name);
-    const written = draft.screens[name];
+  return keys.flatMap((key) => {
+    const live = findLive(screens, key);
+    const written = draft.screens[key];
 
     if (live) {
-      return [{ ...viewLive(live, draft), isBack: back.has(live.id) }];
+      return [{ ...viewLive(live, draft), isBack: back.has(key) }];
     }
 
-    return written ? [viewOwn(name, written)] : [];
+    return written ? [viewOwn(key, written)] : [];
   });
 }
 
@@ -286,8 +280,8 @@ export function viewQuestions({
   questions: readonly PracticeQuestion[];
 }): QuestionView[] {
   const live = questions.flatMap((question): QuestionView[] => {
-    const { content, format, id } = question;
-    const [written] = namesOf(question).flatMap((name) => draft.questions[name] ?? []);
+    const { content, format, key } = question;
+    const written = draft.questions[key];
     const was = written?.was ?? written?.sent;
 
     const base = {
@@ -297,7 +291,7 @@ export function viewQuestions({
       isBack: false,
       isChanged: false,
       isGone: false,
-      key: id,
+      key,
       live: question,
     };
 

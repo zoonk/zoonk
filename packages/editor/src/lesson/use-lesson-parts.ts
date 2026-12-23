@@ -4,7 +4,7 @@ import { type BrandLessonDetail } from "@zoonk/core/brands/courses/get-brand-les
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
 import { type BlocksProps } from "./content-blocks";
-import { type Edit, readText, writeAt } from "./content-paths";
+import { type Edit, readText, takeTheirs, writeAt } from "./content-paths";
 import { type DraftIdea, type LessonDraft } from "./draft-schema";
 import {
   type QuestionView,
@@ -37,9 +37,7 @@ type Place = {
 
 function placeOfScreen({ key }: ScreenView): Place {
   const find = (draft: LessonDraft, { screens }: BrandLessonDetail) =>
-    viewScreens({ draft, screens }).find(
-      (view) => view.key === key || view.live?.earlierIds.includes(key),
-    );
+    viewScreens({ draft, screens }).find((view) => view.key === key);
 
   return {
     read: (draft, lesson) => find(draft, lesson)?.content,
@@ -52,9 +50,7 @@ function placeOfScreen({ key }: ScreenView): Place {
 
 function placeOfQuestion({ key }: QuestionView): Place {
   const find = (draft: LessonDraft, { questions }: BrandLessonDetail) =>
-    viewQuestions({ draft, questions }).find(
-      (view) => view.key === key || view.live?.earlierIds.includes(key),
-    );
+    viewQuestions({ draft, questions }).find((view) => view.key === key);
 
   return {
     read: (draft, lesson) => find(draft, lesson)?.content,
@@ -125,8 +121,8 @@ export function useScreenParts({
     remove,
     takeTheirIdeas: () => update((current) => ({ ...current, ideas: null })),
     takeTheirOrder: () => update((current) => takeTheirOrder(current, screens)),
-    /** Lets go of this person's picture and marks for the ones someone else put there. */
-    takeTheirs: (view: ScreenView) =>
+    /** Lets go of this person's picture, marks and `paths` for what someone else put there. */
+    takeTheirs: (view: ScreenView, paths: readonly string[][]) =>
       update((current) =>
         view.live
           ? writeScreen(
@@ -134,6 +130,7 @@ export function useScreenParts({
               { ...view, isTheirs: false },
               {
                 beside: view.live.beside,
+                content: takeTheirs(view.live.content, paths)(view.content),
                 isDrawn: false,
                 picture: view.live.picture && {
                   id: view.live.picture.id,

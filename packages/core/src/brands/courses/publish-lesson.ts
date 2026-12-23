@@ -1,8 +1,8 @@
 import "server-only";
+import { isDeepStrictEqual } from "node:util";
 import { prisma } from "@zoonk/db";
 import { toJson } from "../../content-fixes/_utils/resolved-change";
 import { checkScreenContentChange } from "../../content-fixes/screen-content-rules";
-import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { getBrandEditor } from "../_utils/brand-actor";
 import { type PublishAnswer, toPublishAnswer } from "../changes/publish-answer";
 import { publishBrandChanges, publishPreparedChanges } from "../changes/publish-brand-changes";
@@ -16,6 +16,7 @@ import {
   readDrawings,
   readTopics,
   toAnswerPart,
+  toSeenAnswers,
 } from "./_utils/publish-saved-answers";
 import { fitBeside, isBesideSame, toBesideEntry } from "./_utils/screen-beside";
 import { readSentAgain } from "./_utils/sent-again";
@@ -67,7 +68,7 @@ function saidOn({ answers = [], current }: NextScreen, said: Said) {
   };
 }
 
-function toEntry(screen: NextScreen, said: Said, taken: ReadonlySet<string>) {
+function toEntry(screen: NextScreen, said: Said) {
   const { content, current, draw, key, kind, pictureId } = screen;
 
   if (current && isUntouched(screen)) {
@@ -76,8 +77,7 @@ function toEntry(screen: NextScreen, said: Said, taken: ReadonlySet<string>) {
 
   return {
     ...(current ? { id: current.id } : { kind }),
-    // One they added before that's gone since comes back as another screen.
-    ...(key && !taken.has(key) && { key }),
+    ...(key && { key }),
     ...saidOn(screen, said),
     ...toBesideEntry(screen),
     content,
@@ -113,19 +113,23 @@ function toSaidPart({ answers, drawings }: Said, kept: string[]): Part {
   return { fixes: [...fixes, ...(dropped.length > 0 ? [{ changes: dropped }] : [])], kept, seen };
 }
 
-/** The keys of added screens that already name a screen, one that's gone from the lesson. */
-async function readTakenKeys(screens: readonly NextScreen[]): Promise<ReadonlySet<string>> {
-  const keys = screens.flatMap(({ key }) => key ?? []);
-
-  const taken =
-    keys.length > 0
-      ? await prisma.step.findMany({ select: { id: true }, where: { id: { in: keys } } })
-      : [];
-
-  return new Set(taken.map(({ id }) => id));
+/** All someone saw of a screen they changed or deleted, which is checked again as it's written. */
+function toSeenScreen({
+  answers,
+  beside,
+  content,
+  id,
+  mediaAssetId,
+}: EditedLesson["screens"][number]): Part["seen"] {
+  return [
+    { field: "answers", id, value: toJson(answers) },
+    { field: "beside", id, value: toJson(beside) },
+    { field: "content", id, value: toJson(content) },
+    { field: "pictureId", id, value: mediaAssetId },
+  ];
 }
 
-async function readScreens(lesson: EditedLesson, draft: SentDraft, said: Said): Promise<Part> {
+function readScreens(lesson: EditedLesson, draft: SentDraft, said: Said): Part {
   const merged = mergeScreens({
     current: lesson.screens,
     findId: lesson.findId,
@@ -145,8 +149,8 @@ async function readScreens(lesson: EditedLesson, draft: SentDraft, said: Said): 
     ({ id }) => !screens.some(({ current }) => current?.id === id),
   );
 
-  const seen = [...touched.flatMap(({ current }) => current ?? []), ...gone].map(
-    ({ content, id }) => ({ field: "content", id, value: toJson(content) }),
+  const seen = [...touched.flatMap(({ current }) => current ?? []), ...gone].flatMap((screen) =>
+    toSeenScreen(screen),
   );
 
   // What people get back is written with a new version, so one undo brings all of it back.
@@ -163,18 +167,20 @@ async function readScreens(lesson: EditedLesson, draft: SentDraft, said: Said): 
     return { fixes: [{ changes }], kept, seen };
   }
 
-  const taken = await readTakenKeys(screens);
-
   const setScreens = {
     ...(ideas && { ideas: toIdeas(ideas) }),
-    screens: screens.map((screen) => toEntry(screen, said, taken)),
+    screens: screens.map((screen) => toEntry(screen, said)),
     version: lesson.version,
   };
 
   return {
     fixes: [{ changes: [{ id: draft.lessonId, model: "Lesson", setScreens }] }],
     kept,
-    seen,
+    seen: [
+      ...seen,
+      ...toSeenAnswers(said.answers),
+      { field: "ideas", id: draft.lessonId, value: toJson(lesson.ideas) },
+    ],
   };
 }
 
@@ -189,7 +195,7 @@ async function readParts({
   sent: SentDraft;
 }): Promise<Part[]> {
   const { findId, skillIds } = lesson;
-  const draft = readSentAgain(sent, lesson);
+  const draft = await readSentAgain(sent, lesson);
   const practice = await readPracticed({ draft, organizationId, skillIds });
 
   const [{ changes, kept }, drawings, topics] = await Promise.all([
@@ -202,22 +208,10 @@ async function readParts({
     changes.filter(({ place }) => place.kind === kind),
   );
 
-  const [screens, questions] = await Promise.all([
-    readScreens(lesson, draft, { answers: onScreens, drawings }),
-    readQuestions({ answers: onQuestions, draft, practice }),
-  ]);
+  const screens = readScreens(lesson, draft, { answers: onScreens, drawings });
+  const questions = await readQuestions({ answers: onQuestions, draft, practice });
 
   return [screens, topics, ...questions, { ...NOTHING, kept }];
-}
-
-/** Whether someone else changed the lesson since it was read, so what was made of it can't fit. */
-async function isLessonNew({ lessonId }: SentDraft, lesson: EditedLesson): Promise<boolean> {
-  const now = await prisma.step.findFirst({
-    select: { version: true },
-    where: { lessonId, ...CURRENT_STEPS },
-  });
-
-  return (now?.version ?? 0) !== lesson.version;
 }
 
 /** The batch this very press made, when its answer got lost and it's sent again. */
@@ -229,9 +223,13 @@ async function findSamePress({
   requestKey: string;
 }) {
   return prisma.contentFix.findUnique({
-    select: { batchId: true },
+    select: { batchId: true, requestKept: true },
     where: { organizationRequest: { organizationId, requestKey } },
   });
+}
+
+function withKept(answer: PublishAnswer, kept: string[]): PublishAnswer {
+  return "batchId" in answer && kept.length > 0 ? { ...answer, kept } : answer;
 }
 
 /**
@@ -262,39 +260,47 @@ export async function publishLesson({
   const draft = parsed.data;
   const { organizationId } = editor;
   const { lessonId, requestKey } = draft;
-  const lesson = await readEditedLesson({ lessonId, organizationId });
 
-  if (!lesson) {
+  const read = async () => {
+    const lesson = await readEditedLesson({ lessonId, organizationId });
+    return lesson && readParts({ lesson, organizationId, sent: draft });
+  };
+
+  const parts = await read();
+
+  if (!parts) {
     return { status: "notFound" };
   }
 
-  const [parts, earlier] = await Promise.all([
-    readParts({ lesson, organizationId, sent: draft }),
-    findSamePress({ organizationId, requestKey }),
-  ]);
+  // After the lesson is read, so the same press going live meanwhile is found.
+  const earlier = await findSamePress({ organizationId, requestKey });
+
+  // What stayed out is told as it was then: the lesson has moved on, and so has what they compare to.
+  if (earlier) {
+    const answer = await publishPreparedChanges({
+      batchId: earlier.batchId,
+      organizationId: asked,
+    });
+
+    return withKept(toPublishAnswer(answer), earlier.requestKept);
+  }
 
   const fixes = parts.flatMap((part) => part.fixes);
   const kept = parts.flatMap((part) => part.kept);
 
-  if (!earlier && fixes.length === 0) {
+  if (fixes.length === 0) {
     return { status: "changed" };
   }
 
-  const answer = toPublishAnswer(
-    earlier
-      ? await publishPreparedChanges({ batchId: earlier.batchId, organizationId: asked })
-      : await publishBrandChanges({
-          input: { fixes, requestKey },
-          organizationId: asked,
-          seen: parts.flatMap((part) => part.seen),
-        }),
-  );
+  const answer = await publishBrandChanges({
+    input: { fixes, requestKey },
+    kept,
+    organizationId: asked,
+    seen: parts.flatMap((part) => part.seen),
+  });
 
-  if ("batchId" in answer) {
-    return kept.length > 0 ? { ...answer, kept } : answer;
-  }
-
-  return answer.status === "invalid" && (await isLessonNew(draft, lesson))
+  // What was made of the lesson as it was can't fit once someone else changed it.
+  return answer.status === "invalid" && !isDeepStrictEqual(await read(), parts)
     ? { status: "changed" }
-    : answer;
+    : withKept(toPublishAnswer(answer), kept);
 }

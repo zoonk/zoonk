@@ -106,7 +106,7 @@ const kept = z.strictObject({ ...common, id: idSchema, remark: z.literal(true).o
 
 const added = z.strictObject({
   ...common,
-  /** By hand only: the id the screen gets, so sending it again finds it instead of adding another. */
+  /** By hand only: what the screen goes by, so sending it again finds it instead of adding another. */
   key: idSchema.optional(),
   kind: stepKind,
   numeric: numeric.optional(),
@@ -178,6 +178,7 @@ const screen = z.object({
   marks: z.json(),
   mediaAssetId: idSchema.nullable(),
   optionPictures: z.array(z.object({ mediaAssetId: idSchema, optionId: z.string() })),
+  originId: idSchema.nullable().default(null),
   pictureAvailableAt: z.string().nullable(),
   /** Fixes stored before the daily redraw counted tries have none. */
   pictureRedraws: z.int().nonnegative().default(0),
@@ -256,7 +257,14 @@ export const storedScreensSchema = z.object({
       }),
     )
     .optional(),
+  /** What the company wrote on a screen that goes, which goes with it. */
+  taken: z.array(z.object({ asked, screenId: idSchema, text: z.string() })).optional(),
 });
+
+/** What the company wrote for people to get back on something. */
+export const companyAnswersSchema = z.array(z.object({ asked, text: z.string() }));
+export type CompanyAnswers = z.infer<typeof companyAnswersSchema>;
+
 export type Screen = z.infer<typeof screen>;
 export type ScreenSnapshot = z.infer<typeof snapshotSchema>;
 export type ScreenList = z.infer<typeof setScreensSchema>;

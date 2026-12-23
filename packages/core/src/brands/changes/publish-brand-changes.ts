@@ -119,8 +119,9 @@ async function publish(
           return fields.length > 0 ? { fields, status: "changed" as const } : null;
         });
 
-  // Undo is offered only for what can go back (`canGoBack`), so only a later change stops one.
-  const isStale = action === "undo" && "proposals" in submission && stored.status === "invalid";
+  // Undo is offered only for what can go back (`canGoBack`), so only a later change stops one, or
+  // someone who undid it first.
+  const isStale = action === "undo" && stored.status === "invalid";
   const refused = isStale ? { fields: [], status: "changed" as const } : stored;
   const result = refused.status === "stored" ? await publishOwn(actor, refused.batchId) : refused;
 
@@ -140,15 +141,21 @@ async function publish(
  */
 export function publishBrandChanges({
   input,
+  kept,
   organizationId,
   seen,
 }: {
   input: unknown;
+  /** What of the same request stays out, told again when it's sent again. */
+  kept?: readonly string[];
   organizationId?: string;
   /** What the person saw in the fields they changed, so nothing newer is written over. */
   seen?: readonly SeenField[];
 }): Promise<PublishResult> {
-  return publish({ action: "publish", organizationId, seen }, (actor) => readChanges(actor, input));
+  return publish({ action: "publish", organizationId, seen }, (actor) => {
+    const changes = readChanges(actor, input);
+    return "proposals" in changes ? { ...changes, kept } : changes;
+  });
 }
 
 /** Puts back what a change replaced, as a new change. One made since stays, and the undo ends stale. */

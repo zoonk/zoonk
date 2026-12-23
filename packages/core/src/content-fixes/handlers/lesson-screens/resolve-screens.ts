@@ -6,7 +6,7 @@ import { buildScreens } from "./build";
 import { companyScreenProblems } from "./company-rules";
 import { checkProposedMedia } from "./media";
 import { changedRows, checkScreenReferences } from "./references";
-import { resolveSaidAnswers } from "./said-answers";
+import { readTakenAnswers, resolveSaidAnswers } from "./said-answers";
 import { type ScreenList, type StoredScreens } from "./schema";
 import { type ScreenLesson } from "./snapshot";
 import { distractorEffects, resolveVocabulary } from "./vocabulary";
@@ -84,6 +84,8 @@ export async function resolveScreenList(
   }
 
   const said = await resolveSaidAnswers(db, { list, problems, scope, screens });
+  const kept = new Set(list.screens.flatMap((entry) => ("id" in entry ? [entry.id] : [])));
+  const taken = await readTakenAnswers(db, { before, kept });
   const pending = await checkProposedMedia(db, { lesson, list, problems, scope, screens });
 
   const written: Written = {
@@ -97,6 +99,7 @@ export async function resolveScreenList(
     op: "setScreens",
     proposal: list,
     ...said,
+    ...taken,
   };
 
   await checkScreenReferences(db, { ...written, before, problems, scope, teamOnly });

@@ -3,6 +3,7 @@ import { isDeepStrictEqual } from "node:util";
 import { getLessonScreenSkillId } from "../../../library/lessons/_utils/lesson-screen-skill";
 import { getOptionPictureRequests } from "../../../library/media/_utils/step-image-request";
 import { STEP_CONTRACT_VERSION } from "../../../library/steps/contract/step-contract";
+import { toOriginId } from "../../_utils/origin-id";
 import { type ContentFixEffect } from "../../contract";
 import { redrawTableReads } from "../screen-content";
 import { fillAddedContent, prepareAdded } from "./added";
@@ -31,6 +32,7 @@ function blankScreen({ entry, lesson }: { entry: AddedEntry; lesson: ScreenLesso
     marks: null,
     mediaAssetId: null,
     optionPictures: [],
+    originId: entry.key ?? null,
     pictureAvailableAt: null,
     pictureRedraws: 0,
     pictureRemovedAt: null,
@@ -46,10 +48,6 @@ function blankScreen({ entry, lesson }: { entry: AddedEntry; lesson: ScreenLesso
     sources: [],
     wordId: null,
   };
-}
-
-function toNewId(entry: Entry): string {
-  return ("kind" in entry && entry.key) || randomUUID();
 }
 
 function draftScreen({
@@ -76,6 +74,7 @@ function draftScreen({
         ? fillAddedContent({ content: content ?? {}, kind: entry.kind })
         : (content ?? base.content),
     id,
+    originId: "kind" in entry ? base.originId : toOriginId(base),
     position,
     ...(entry.citation !== undefined && {
       sourceId: entry.citation?.sourceId ?? null,
@@ -174,7 +173,7 @@ export function buildScreens({
       base,
       byCompany,
       entry,
-      id: allocatedScreen?.id ?? toNewId(entry),
+      id: allocatedScreen?.id ?? randomUUID(),
       position,
     });
 

@@ -2,6 +2,7 @@ import "server-only";
 import { type GenerationStatus, type ItemFormat, prisma } from "@zoonk/db";
 import { type JsonObject } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
+import { toOriginId } from "../../content-fixes/_utils/origin-id";
 import { isSkillShared } from "../../content-fixes/_utils/shared-skill";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
@@ -18,7 +19,6 @@ import {
 } from "./_utils/lesson-screens";
 import { findOtherWays } from "./_utils/other-ways";
 import { practicedWith } from "./_utils/practice-questions";
-import { readEarlierIds, readRowChanges } from "./_utils/screen-lineage";
 import { type SavedAnswer } from "./saved-answer";
 
 export type { LessonChange } from "./_utils/lesson-history";
@@ -27,14 +27,14 @@ export type { LessonScreen } from "./_utils/lesson-screens";
 
 export type PracticeQuestion = {
   content: JsonObject;
-  /** What this question's id was before new wording or answers made it another one. */
-  earlierIds: string[];
   format: ItemFormat;
   /** Explanations our AI wrote for answers people typed, which nobody at the company reads. */
   hiddenExplanations: number;
   id: string;
   /** People type the answer, so a wrong one can be explained. */
   isTyped: boolean;
+  /** What it goes by once new wording or answers make it another one. */
+  key: string;
   picture: string | null;
   savedAnswers: SavedAnswer[];
 };
@@ -136,19 +136,11 @@ export async function getBrandLesson({
 
   const itemIds = [...items, ...retired].map((item) => item.id);
 
-  const [applied, rowChanges] = await Promise.all([
-    readApplied({ itemIds, lessonId, organizationId: ownerId, skillIds }),
-    readRowChanges({ itemIds, lessonId, organizationId: ownerId }),
-  ]);
-
-  const earlier = readEarlierIds({
-    applied: rowChanges,
-    ids: [...steps, ...items].map((row) => row.id),
-  });
+  const applied = await readApplied({ itemIds, lessonId, organizationId: ownerId, skillIds });
 
   const [history, screens] = await Promise.all([
     readHistory({ applied, organizationId: ownerId }),
-    toScreens({ earlier, steps }),
+    toScreens(steps),
   ]);
 
   const course = lesson.homeChapter?.homeCourse;
@@ -163,12 +155,12 @@ export async function getBrandLesson({
       isOnlyOne: lesson.chapters.some(({ chapter }) => chapter._count.lessons === 1),
       language: lesson.language,
       otherWays,
-      questions: items.map(({ answerExplanations, content, format, id, mediaAsset }) => ({
+      questions: items.map(({ answerExplanations, content, format, id, mediaAsset, originId }) => ({
         content: toContent(content),
-        earlierIds: earlier.get(id) ?? [],
         format,
         id,
         isTyped: isTypedFormat(format),
+        key: toOriginId({ id, originId }),
         picture: mediaAsset && toWebFile(mediaAsset.url),
         ...toExplanations(answerExplanations),
       })),
