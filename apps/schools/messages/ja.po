@@ -379,8 +379,8 @@ msgstr ""
 
 #. Under “Point at the pile. See what to teach again.”
 #: src/app/[lang]/(site)/features/teachers/page.tsx
-msgctxt "6O96WY"
-msgid "Your phone reads each sheet and stops only when a mark isn’t clear. The question most students missed comes first."
+msgctxt "dH3u7c"
+msgid "Your phone reads each sheet and stops only when a mark isn’t clear. The question to teach again comes first."
 msgstr ""
 
 #. Describes a picture for people who can't see it.
@@ -393,8 +393,8 @@ msgstr ""
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 #: src/components/site/home-ideas.tsx
-msgctxt "09G26L"
-msgid "The question most students missed."
+msgctxt "B_fwLh"
+msgid "The test’s results, with the question to teach again first."
 msgstr ""
 
 #. The comments on a student's report are drafted from what that student did. <em> marks the part on its own line.

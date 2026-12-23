@@ -78,7 +78,7 @@ export async function CardsIdea() {
             name="cards"
             phone={[60, 20, 260, 4]}
           />
-          <Cast at={[438, 560, 180, 6]} layer={4} name="zu-wow" phone={[-12, 480, 100, -6]} />
+          <Cast at={[438, 560, 180, 6]} layer={4} name="zu-wow" phone={[-18, 520, 82, -6]} />
         </Scene>
       }
       tone="sky"
@@ -163,7 +163,7 @@ export async function PaperIdea() {
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
-              message: "The question most students missed.",
+              message: "The test’s results, with the question to teach again first.",
             })}
             at={[280, 200, 330, 4]}
             cut={652}

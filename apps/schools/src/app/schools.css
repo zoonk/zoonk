@@ -82,7 +82,10 @@
 .schools-bill-notes {
   margin-top: 28px;
   text-align: center;
-  text-wrap: balance;
+
+  @media (width < 64rem) {
+    text-align: start;
+  }
 }
 
 .schools-promises {

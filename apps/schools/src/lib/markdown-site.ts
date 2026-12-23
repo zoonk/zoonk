@@ -8,7 +8,7 @@ const getPriceFacts = () => ({
   ...Object.fromEntries(
     Object.entries(PRICES).map(([place, { currency, lessons, school, smallestBill }]) => [
       `price ${place}`,
-      `School ${school}, School and lessons ${lessons}, smallest bill ${smallestBill} (${currency.toUpperCase()}, a student, a year)`,
+      `${currency.toUpperCase()}: School ${school}, School and lessons ${lessons}, for each student each year; smallest bill ${smallestBill} a year`,
     ]),
   ),
   discount: `School and lessons is a third off from ${LARGE_SCHOOL} students, except br-public`,

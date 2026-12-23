@@ -114,7 +114,7 @@ async function PaperIdea() {
       lead={t({
         description: "Under “Point at the pile. See what to teach again.”",
         message:
-          "Your phone reads each sheet and stops only when a mark isn’t clear. The question most students missed comes first.",
+          "Your phone reads each sheet and stops only when a mark isn’t clear. The question to teach again comes first.",
       })}
       scene={
         <Scene height={880} phone={640}>
@@ -130,7 +130,7 @@ async function PaperIdea() {
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
-              message: "The question most students missed.",
+              message: "The test’s results, with the question to teach again first.",
             })}
             at={[280, 200, 330, 4]}
             cut={652}
