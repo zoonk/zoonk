@@ -133,7 +133,7 @@ export function lessonsOwnedBy(organizationId: string | null) {
     : { NOT: { homeChapter: { homeCourse: COMPANY_COURSE } }, organizationId: null };
 }
 
-/** A company's or the library's lessons that aren't one learner's own. */
+/** A company's or the library's lessons that aren't one learner's own or written for a stage. */
 export function sharedLessonsOf({ organizationId, teamOnly }: ContentOwner) {
   return {
     AND: [
@@ -141,6 +141,7 @@ export function sharedLessonsOf({ organizationId, teamOnly }: ContentOwner) {
       teamOnly
         ? { OR: [{ visibility: "public" as const }, { ownerId: null }] }
         : { visibility: "public" as const },
+      { stage: null },
     ],
   };
 }

@@ -1,5 +1,6 @@
 import "server-only";
 import {
+  type ContentStage,
   type CourseLevel,
   type Lesson,
   type LessonUncheckedCreateInput,
@@ -31,6 +32,8 @@ export type NewLessonDetails = Partial<
 export type CreateLibraryLessonInput = NewLessonDetails & {
   identityKey: string;
   language: string;
+  /** The age it's written for; today's readers when it isn't given. */
+  stage?: ContentStage;
   targetLanguage: string | null;
   level: CourseLevel;
   title: string;
@@ -115,6 +118,7 @@ function toLessonRow({ access, input, slug }: NewLesson) {
     spec: input.spec,
     specRunId: input.specRunId,
     specStatus: input.specStatus,
+    stage: input.stage,
     targetLanguage: input.targetLanguage,
     title: input.title,
     ...access,

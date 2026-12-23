@@ -40,6 +40,7 @@ export async function findExplanationLesson({
       contentStatus: "completed",
       level: "overview",
       skills: { some: { skillId } },
+      stage: null,
     },
   });
 

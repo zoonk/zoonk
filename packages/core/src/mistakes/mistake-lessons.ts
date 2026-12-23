@@ -70,7 +70,12 @@ async function findNotebookTeachingLessons({
     },
     orderBy: { createdAt: "asc" },
     where: {
-      lesson: { ...libraryRowsVisibleTo(userId), NOT: SECOND_TAKE_KEY_WHERE, setAsideAt: null },
+      lesson: {
+        ...libraryRowsVisibleTo(userId),
+        NOT: SECOND_TAKE_KEY_WHERE,
+        setAsideAt: null,
+        stage: null,
+      },
       skillId: { in: [...skillIds] },
     },
   });

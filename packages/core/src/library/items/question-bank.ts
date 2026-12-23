@@ -1,3 +1,4 @@
+import { type ContentStage } from "@zoonk/db/enums";
 import {
   type ContentOwner,
   LIBRARY_OWNER,
@@ -15,6 +16,8 @@ export type QuestionBank = {
   /** Owners of the skills whose courses aren't all `owner`'s. */
   owners: ReadonlyMap<string, readonly ContentOwner[]>;
   owner: ContentOwner;
+  /** The age its content is written for; null is zoonk.com's. */
+  stage: ContentStage | null;
   viewerId: string | null;
 };
 
@@ -22,11 +25,23 @@ export type QuestionBank = {
 export const LIBRARY_BANK: QuestionBank = {
   owner: LIBRARY_OWNER,
   owners: new Map(),
+  stage: null,
   viewerId: null,
 };
 
 export function companyBank(owner: ContentOwner, viewerId: string | null = null): QuestionBank {
-  return { owner, owners: new Map(), viewerId };
+  return { owner, owners: new Map(), stage: null, viewerId };
+}
+
+/** The questions a lesson's own readers may be asked. */
+export function lessonBank({
+  owner,
+  stage,
+}: {
+  owner: ContentOwner;
+  stage: ContentStage | null;
+}): QuestionBank {
+  return { ...companyBank(owner), stage };
 }
 
 /** Whose a question written for this skill is. */
@@ -72,7 +87,9 @@ export function itemsReadableBy(viewerId: string | null) {
 }
 
 export function getBankFilter(bank: QuestionBank) {
-  return { AND: [bySkillOwner(bank, itemsOwnedBy), itemsReadableBy(bank.viewerId)] };
+  return {
+    AND: [bySkillOwner(bank, itemsOwnedBy), itemsReadableBy(bank.viewerId), { stage: bank.stage }],
+  };
 }
 
 /** `ChapterSkill` rows whose chapter teaches its skill for the bank's goal. */
@@ -82,5 +99,7 @@ export function getBankChapterFilter(bank: QuestionBank) {
 
 /** `LessonSkill` rows whose lesson teaches its skill for the bank's goal. */
 export function getBankLessonFilter(bank: QuestionBank) {
-  return bySkillOwner(bank, (organizationId) => ({ lesson: lessonsOwnedBy(organizationId) }));
+  return bySkillOwner(bank, (organizationId) => ({
+    lesson: { ...lessonsOwnedBy(organizationId), stage: bank.stage },
+  }));
 }

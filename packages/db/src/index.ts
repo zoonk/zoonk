@@ -134,6 +134,7 @@ export {
   ContentFixStatus,
   ContentFixUnit,
   ContentAudience,
+  ContentStage,
   CourseFormat,
   CourseLevel,
   FeedbackContentKind,

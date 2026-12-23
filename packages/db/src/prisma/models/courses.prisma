@@ -4,8 +4,19 @@ enum ContentAudience {
   practitioner
 }
 
+/// The age content is written for. How hard it is stays in its level: a hard lesson for a
+/// nine-year-old is still for a nine-year-old. Null is today's content, for teens and adults.
+enum ContentStage {
+  /// Usually 8 to 10.
+  children
+  /// Usually 11 to 14.
+  youngTeens
+}
+
 model Course {
   audience              ContentAudience?
+  /// A course with a stage is a school's to use: it never shows in the public catalog.
+  stage                 ContentStage?
   country               String?              @db.VarChar(2)
   id                    String               @id @default(dbgenerated("uuidv7()")) @db.Uuid
   familyId              String?              @map("family_id") @db.Uuid

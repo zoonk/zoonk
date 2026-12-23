@@ -27,7 +27,7 @@ export async function findTeachingLessonIds({
       orderBy: { createdAt: "asc" },
       select: { lesson: { select: LESSON_ORGANIZATION_SELECT }, lessonId: true, skillId: true },
       where: {
-        lesson: { ...libraryRowsVisibleTo(userId), NOT: SECOND_TAKE_KEY_WHERE },
+        lesson: { ...libraryRowsVisibleTo(userId), NOT: SECOND_TAKE_KEY_WHERE, stage: null },
         skillId: { in: skillIds },
       },
     }),

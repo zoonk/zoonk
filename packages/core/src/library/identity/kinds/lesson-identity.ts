@@ -55,6 +55,7 @@ async function findExactLesson({
     select: { ...LESSON_ORGANIZATION_SELECT, id: true, ownerId: true, visibility: true },
     where: {
       languageIdentity: { identityKey, language: request.language },
+      stage: null,
       ...(audience
         ? {
             OR: [
@@ -109,7 +110,9 @@ function toOutsidePinnedSql(courseId: string | null): Sql {
 function toEligibleLessonSql(request: LessonIdentityRequest): Sql {
   const contentOwner = getRequestOwner(request);
 
+  // A unit names its staged lessons itself, so a search only ever looks for one with no stage.
   return sql`l.language = ${request.language}
+    AND l.stage IS NULL
     AND NOT EXISTS (
       SELECT 1 FROM library_chapters ch JOIN courses home ON home.id = ch.home_course_id
       WHERE ch.id = l.home_chapter_id AND (home.country IS DISTINCT FROM ${getContentCountryScope(request)}

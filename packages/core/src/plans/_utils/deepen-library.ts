@@ -156,6 +156,7 @@ export async function findDeepenLessons({
   const eligible = {
     ...readyLessonWhere(userId),
     language: anchor.language,
+    stage: null,
     targetLanguage: anchor.targetLanguage,
   };
 
@@ -186,6 +187,7 @@ export async function findDeepenLessons({
       AND l.level = ${anchor.level}::"CourseLevel"
       AND l.content_status = 'completed'
       AND l.set_aside_at IS NULL
+      AND l.stage IS NULL
       AND ${toLessonOwnedBySql(getContentOrganizationId(anchor))}
       AND ${LESSON_IN_USE_SQL}
       AND (l.visibility = 'public' OR l.owner_id = ${userId}::uuid)

@@ -56,7 +56,7 @@ async function listCourseSkills({
       FROM chapter_teaching AS chapter
       LEFT JOIN chapter_lessons AS placement ON placement.chapter_id = chapter.chapter_id
       LEFT JOIN library_lessons AS lesson ON lesson.id = placement.lesson_id
-        AND lesson.visibility = 'public' AND lesson.set_aside_at IS NULL
+        AND lesson.visibility = 'public' AND lesson.set_aside_at IS NULL AND lesson.stage IS NULL
         AND lesson.language = ${language} AND lesson.target_language IS NULL
       WHERE (chapter.course_id = ANY(${[...courseIds]}::uuid[]) AND lesson.id IS NOT NULL)
         OR chapter.skill_id = ANY(${[...skillIds]}::uuid[])
@@ -67,7 +67,7 @@ async function listCourseSkills({
       JOIN chapter_lessons ON chapter_lessons.lesson_id = lesson.id
       JOIN library_chapters AS chapter ON chapter.id = chapter_lessons.chapter_id
       JOIN chapter_courses AS placement ON placement.chapter_id = chapter.id
-      WHERE lesson.visibility = 'public' AND lesson.set_aside_at IS NULL
+      WHERE lesson.visibility = 'public' AND lesson.set_aside_at IS NULL AND lesson.stage IS NULL
         AND lesson.language = ${language}
         AND lesson.target_language IS NULL
         AND chapter.visibility = 'public' AND chapter.language = ${language}
