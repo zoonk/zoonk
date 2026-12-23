@@ -1,18 +1,15 @@
 import "server-only";
 import { BRAND_READ_SCOPE } from "@zoonk/auth/brand-access-contract";
-import { stripeClient } from "@zoonk/auth/stripe/client";
 import { isUnpaid } from "@zoonk/auth/stripe/stop-web-plus";
 import { type BrandPeriod, type Subscription, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
 import { toCents, toWorkKey } from "./_utils/bill-amounts";
 import { COMPANY_PLAN, PAYMENT_GRACE_DAYS, SUBSCRIPTION_CENTS } from "./_utils/company-plan";
+import { askBilling } from "./ask-billing";
 import { type CompanyInvoice, type CompanyMonth, type CompanyPlanStatus } from "./bill-contract";
 import { isCompanyFull } from "./full-bills";
 import { listWaitingRewrites } from "./hold-approved-rewrite";
-import type Stripe from "stripe";
-
-const INVOICES_SHOWN = 24;
 
 function toPlanStatus(subscription: Subscription | null): CompanyPlanStatus {
   if (!subscription) {
@@ -132,14 +129,7 @@ export async function getCompanyBill({ organizationId }: { organizationId?: stri
   };
 }
 
-const INVOICE_STATUS: Partial<Record<Stripe.Invoice.Status, CompanyInvoice["status"]>> = {
-  open: "due",
-  paid: "paid",
-  uncollectible: "due",
-  void: "void",
-};
-
-/** What the company was billed before, newest first, each with Stripe's own page for it. */
+/** What the company was billed before, newest first. Throws when Stripe doesn't answer. */
 export async function listCompanyInvoices({
   organizationId,
 }: { organizationId?: string } = {}): Promise<
@@ -151,36 +141,10 @@ export async function listCompanyInvoices({
     return actor;
   }
 
-  const company = await prisma.organization.findUniqueOrThrow({
-    select: { stripeCustomerId: true },
-    where: { id: actor.organizationId },
+  const { invoices } = await askBilling({
+    ask: "listInvoices",
+    organizationId: actor.organizationId,
   });
 
-  if (!company.stripeCustomerId) {
-    return { invoices: [], status: "ready" };
-  }
-
-  const { data } = await stripeClient.invoices.list({
-    customer: company.stripeCustomerId,
-    limit: INVOICES_SHOWN,
-  });
-
-  return {
-    invoices: data.flatMap((invoice) => {
-      const status = invoice.status && INVOICE_STATUS[invoice.status];
-
-      return status
-        ? [
-            {
-              amountCents: invoice.total,
-              createdAt: new Date(invoice.created * 1000).toISOString(),
-              id: invoice.id,
-              status,
-              url: invoice.hosted_invoice_url ?? null,
-            },
-          ]
-        : [];
-    }),
-    status: "ready",
-  };
+  return { invoices, status: "ready" };
 }

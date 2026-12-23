@@ -6,6 +6,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { COMPANY_PLAN } from "./_utils/company-plan";
+import { askBilling } from "./ask-billing";
 import { billPeriod, listPeriodsToBill } from "./bill-period";
 import { readCompanyId, saveCompanySubscription } from "./save-company-subscription";
 import { tidyBill } from "./tidy-bill";
@@ -277,7 +278,15 @@ export async function reconcileCompanyBill(organizationId: string): Promise<void
  * hourly run ends the plan.
  */
 export async function endPlanOfLostPage(organizationId: string): Promise<void> {
-  const { error } = await safeAsync(() => reconcileCompanyBill(organizationId));
+  const paying = await prisma.organization.count({
+    where: { id: organizationId, stripeCustomerId: { not: null } },
+  });
+
+  if (paying === 0) {
+    return;
+  }
+
+  const { error } = await safeAsync(() => askBilling({ ask: "reconcile", organizationId }));
 
   if (error) {
     reportFailure("A company lost its page and its plan hasn't ended yet", {

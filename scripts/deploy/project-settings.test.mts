@@ -108,7 +108,12 @@ describe(checkProjectSettings, () => {
     serveSettings({
       without: {
         "brands-project": ["BRAND_PAGES_SECRET"],
-        "sites-project": ["STRIPE_SECRET_KEY", "BETTER_AUTH_SECRET", "sites.zoonk.app"],
+        "sites-project": [
+          "BLOB_STORE_ID",
+          "BETTER_AUTH_SECRET",
+          "STRIPE_SECRET_KEY",
+          "sites.zoonk.app",
+        ],
       },
     });
 
@@ -116,7 +121,7 @@ describe(checkProjectSettings, () => {
       [
         "Nothing was deployed: these Vercel projects lack what production needs.",
         "zoonk-brands: BRAND_PAGES_SECRET",
-        "zoonk-sites: the domain sites.zoonk.app, BETTER_AUTH_SECRET, STRIPE_SECRET_KEY",
+        "zoonk-sites: the domain sites.zoonk.app, BETTER_AUTH_SECRET, BLOB_STORE_ID",
       ].join("\n"),
     );
   });

@@ -107,7 +107,7 @@ describe(oweFollowUps, () => {
   it("asks the API to run the learner's work, with the shared secret", async () => {
     const user = await userFixture();
     const flush = runDeferredWork();
-    const fetch = vi.fn<typeof globalThis.fetch>(async () => new Response(null, { status: 202 }));
+    const fetch = vi.fn<typeof globalThis.fetch>(async () => Response.json({}, { status: 202 }));
 
     vi.stubEnv("APP_FOLLOW_UP_SECRET", "test-secret");
     vi.stubGlobal("fetch", fetch);

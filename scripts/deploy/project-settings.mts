@@ -20,9 +20,10 @@ const SETTINGS: { apps: readonly App[]; names: readonly string[]; onlyProduction
       "BLOB_STORE_ID",
       "MAILER_API_KEY",
       "PRIVATE_BLOB_STORE_ID",
-      "STRIPE_SECRET_KEY",
     ],
   },
+  // Sites asks the API for what needs Stripe, so a key that moves money stays out of it.
+  { apps: ["admin", "api", "main"], names: ["STRIPE_SECRET_KEY"] },
   { apps: ["api", "main", "sites"], names: ["BRAND_AI_PRICE"] },
   { apps: ["api", "brands"], names: ["BRAND_PAGES_SECRET"] },
   {
