@@ -29,7 +29,7 @@ model OrganizationContract {
   organizationId String?           @map("organization_id") @db.Uuid
   organization   Organization?     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   /// The signer's own organizations it covers, such as a network's schools. Empty means all of them.
-  coveredIds     String[]          @map("covered_ids") @db.Uuid
+  coveredIds     String[]          @default([]) @map("covered_ids") @db.Uuid
   /// What they told us when they asked to talk.
   askedFor       String?           @map("asked_for")
   contactName    String?           @map("contact_name")
