@@ -147,12 +147,12 @@ msgstr "製品"
 #: src/brands/review-words.ts
 msgctxt "ynVq6x"
 msgid "Counted together with"
-msgstr "一緒に数えられる"
+msgstr "まとめて数える課題"
 
 #: src/brands/review-words.ts
 msgctxt "Kfl71f"
 msgid "No longer counted together with"
-msgstr "一緒には数えられなくなる"
+msgstr "まとめて数えなくなる課題"
 
 #. Beside an item whose place in a list changes.
 #: src/brands/review-words.ts
@@ -223,7 +223,7 @@ msgstr "閲覧できる人"
 #: src/brands/review-words.ts
 msgctxt "JwVBr3"
 msgid "What people can do after it"
-msgstr "利用後にできること"
+msgstr "学習後にできること"
 
 #: src/brands/review-words.ts
 #: src/plan/chapter-page.tsx
@@ -244,7 +244,7 @@ msgstr "コース"
 #: src/brands/review-words.ts
 msgctxt "CxkobO"
 msgid "What customers already know"
-msgstr "顧客がすでに知っていること"
+msgstr "お客さまがすでに知っていること"
 
 #: src/brands/review-words.ts
 msgctxt "Q8Qw5B"
@@ -348,7 +348,7 @@ msgstr "削除されます。"
 #: src/brands/review-words.ts
 msgctxt "1gXi-U"
 msgid "This comes back."
-msgstr "元に戻ります。"
+msgstr "復元されます。"
 
 #. A new version of a company's product.
 #: src/brands/review-words.ts
@@ -394,7 +394,7 @@ msgstr "練習問題"
 #: src/brands/review-words.ts
 msgctxt "jeO0t5"
 msgid "Company details"
-msgstr "会社情報"
+msgstr "企業情報"
 
 #: src/brands/review-words.ts
 msgctxt "UqonIK"
@@ -504,17 +504,17 @@ msgstr "すべての変更を公開できませんでした"
 #: src/brands/reviewed-changes.tsx
 msgctxt "pI14ep"
 msgid "One of your team’s documents changed."
-msgstr "チームのドキュメントが変更されました。"
+msgstr "チームの資料が変更されました。"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "ryvaD4"
 msgid "Proposed by {name} via {tool}"
-msgstr "{name}が{tool}経由で提案"
+msgstr "{name}さんが{tool}経由で提案"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "sxDEJ5"
 msgid "Proposed by {name}"
-msgstr "{name}が提案"
+msgstr "{name}さんが提案"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "2Nr7N0"
@@ -539,7 +539,7 @@ msgstr "取り下げ"
 #: src/brands/reviewed-changes.tsx
 msgctxt "0VzMAX"
 msgid "About {price} of AI usage, on your company’s bill."
-msgstr "会社の請求に計上されるAI利用料は約{price}です。"
+msgstr "企業の請求に含まれるAIの利用は約{price}です。"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "NLI2h5"
@@ -565,13 +565,13 @@ msgstr "{brand}との共有を停止しますか？"
 #: src/brands/shared-companies-section.tsx
 msgctxt "22tIvE"
 msgid "{brand} no longer sees you. You keep your plans on zoonk.com."
-msgstr "{brand}からあなたの情報が見えなくなります。学習計画はzoonk.comのアカウントに残ります。"
+msgstr "{brand}から自分の情報が見えなくなります。学習計画はzoonk.comのアカウントに残ります。"
 
 #. Over the companies the person shares their details with, in Settings, Privacy.
 #: src/brands/shared-companies-section.tsx
 msgctxt "3IInif"
 msgid "Companies"
-msgstr "会社"
+msgstr "企業"
 
 #: src/buddy/buddy-layout.tsx
 #: src/settings/appearance-page.tsx
@@ -706,7 +706,7 @@ msgstr "求人"
 #: src/company/job-understood.tsx
 msgctxt "9YazHG"
 msgid "Company"
-msgstr "会社"
+msgstr "企業"
 
 #. Over the main things a company's job asks someone to do or know.
 #: src/company/job-understood.tsx

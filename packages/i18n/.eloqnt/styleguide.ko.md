@@ -73,6 +73,7 @@
 - “claim” (a company's page, by proving the website is theirs): “페이지 소유자로 등록하다”; “take down” (a page): “내리다”
 - “owner” / “admin” (of a company's page): “소유자” / “관리자”
 - On a company's bill, “finished lesson”: “완료한 레슨”; “AI usage”: “AI 사용”; “billing month”: “청구 기간”
+- On a company's page and dashboard, “people”: “이용자”, never “구성원”, which is a “member” of its team; “monthly limit”: “월간 한도”; a “picture” Zoonk draws: “이미지”, never “사진”
 
 ## Feature names and states
 

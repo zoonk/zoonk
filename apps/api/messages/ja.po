@@ -16,7 +16,7 @@ msgstr "コードが正しくありません。"
 #: src/app/auth/[locale]/claim/claim-code-form.tsx
 msgctxt "GIgwya"
 msgid "We can’t send more codes for now. Go back and show it another way."
-msgstr "現在、これ以上コードを送信できません。戻って、別の方法で提示してください。"
+msgstr "現在、これ以上コードを送信できません。戻って、別の方法で証明してください。"
 
 #: src/app/auth/[locale]/claim/claim-code-form.tsx
 #: src/app/auth/[locale]/otp/otp-form.tsx
@@ -39,7 +39,7 @@ msgstr "どの企業ですか？"
 #: src/app/auth/[locale]/connect/connect-form.tsx
 msgctxt "wdrFbL"
 msgid "{tool} can read your page, your courses and what customers ask, with the names and emails they share with you. It can suggest edits, and nothing changes until your team approves."
-msgstr "{tool}はページやコース、顧客からの質問と、顧客が共有した名前やメールアドレスを確認できます。編集案を提案できますが、チームが承認するまで変更は反映されません。"
+msgstr "{tool}はページやコース、お客さまからの質問と、お客さまが共有した名前やメールアドレスを確認できます。編集案を提案できますが、チームが承認するまで変更は反映されません。"
 
 #: src/app/auth/[locale]/connect/connect-form.tsx
 msgctxt "-vVZ_G"
@@ -75,7 +75,7 @@ msgstr "企業ページがまだありません"
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "N5vmSf"
 msgid "Make one, or ask your company’s owner to invite you."
-msgstr "ページを作成するか、企業のオーナーに招待してもらってください。"
+msgstr "ページを作成するか、企業ページのオーナーに招待してもらってください。"
 
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "Oz0NAD"
@@ -323,7 +323,7 @@ msgstr "今月の請求額は{limit}の上限に対して{total}です。"
 #: src/lib/brands/bill-notice-email.ts
 msgctxt "S7Eedn"
 msgid "{company} is close to its monthly limit"
-msgstr "{company}の今月の請求額が上限に近づいています"
+msgstr "{company}の請求額が月間上限に近づいています"
 
 #. Email to a company's owners. {limit} is the monthly limit they chose for the whole bill.
 #: src/lib/brands/bill-notice-email.ts
@@ -335,13 +335,13 @@ msgstr "上限を{limit}に設定しました。来月までは、新しいレ�
 #: src/lib/brands/bill-notice-email.ts
 msgctxt "Tk7jdB"
 msgid "{company} reached its monthly limit"
-msgstr "{company}の今月の請求額が上限に達しました"
+msgstr "{company}の請求額が月間上限に達しました"
 
 #. Email to a company's owners. {date} is a day, such as December 29.
 #: src/lib/brands/bill-notice-email.ts
 msgctxt "CfxHry"
 msgid "Update your card by {date}. After that, new lessons will use each learner’s own Zoonk plan."
-msgstr "{date}までにカード情報を更新してください。その後、新しいレッスンには各学習者のZoonkプランが適用されます。"
+msgstr "{date}までにカード情報を更新してください。この日を過ぎると、新しいレッスンには各学習者のZoonkプランが適用されます。"
 
 #. Email subject. {company} is the company whose bill it is.
 #: src/lib/brands/bill-notice-email.ts
@@ -353,7 +353,7 @@ msgstr "{company}のお支払いが完了しませんでした"
 #: src/lib/brands/bill-notice-email.ts
 msgctxt "AVWTD5"
 msgid "It’s at {total} so far. You can set a monthly limit in Billing."
-msgstr "現在の請求額は{total}です。請求画面で月ごとの上限を設定できます。"
+msgstr "現在の請求額は{total}です。請求画面で月間上限を設定できます。"
 
 #. Email subject. {company} is the company whose bill it is.
 #: src/lib/brands/bill-notice-email.ts

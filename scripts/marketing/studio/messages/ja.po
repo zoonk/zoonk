@@ -176,7 +176,7 @@ msgstr "SMSでリマインダーを送る"
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.jBT2Gq"
 msgid "Has a lesson"
-msgstr "レッスンがある"
+msgstr "レッスンあり"
 
 #: src/demo/brand-dashboard.tsx
 #: src/demo/brand-frame.tsx
@@ -243,13 +243,13 @@ msgstr "新しいコース"
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.Smgdyb"
 msgid "book guests in other time zones…"
-msgstr "別のタイムゾーンから海外のゲストが予約できる…"
+msgstr "別のタイムゾーンのゲストの予約を受ける…"
 
 #. Starts the sentence a company finishes to ask for a course: “People will be able to book guests in other time zones”.
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.rWYmbM"
 msgid "People will be able to"
-msgstr "利用者が"
+msgstr "できるようになること"
 
 #. Over things a company's customers ask for, each finishing the sentence.
 #: src/demo/brand-dashboard.tsx
@@ -337,7 +337,7 @@ msgstr "水っぽくならないアイスコーヒーを作る…"
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.lnZvgd"
 msgid "I want to"
-msgstr "したいこと"
+msgstr "やりたいこと"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.Lm22xE"
@@ -357,7 +357,7 @@ msgstr "何を自動化したいですか？"
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.9pb2fs"
 msgid "get paid before every call…"
-msgstr "会話の前に支払いを済ませてもらう…"
+msgstr "通話の前に支払いを済ませてもらう…"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.xAcgfq"
@@ -373,7 +373,7 @@ msgstr "my-chain.jpg"
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.141KTD"
 msgid "stop my chain slipping on hills"
-msgstr "坂道でチェーンが外れないようにする"
+msgstr "坂道でチェーンが歯飛びしないようにする"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.qYRSfL"
@@ -393,7 +393,7 @@ msgstr "目標"
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.PHD0uD"
 msgid "Stop the chain slipping on hills"
-msgstr "坂道でチェーンが外れないようにする"
+msgstr "坂道でチェーンが歯飛びしないようにする"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.ojy0Aw"
@@ -546,7 +546,7 @@ msgstr "怒っている開発者に対応する"
 #: src/demo/brand-plan.tsx
 msgctxt "brandDemo.TalwEL"
 msgid "Practice interview"
-msgstr "面接の練習"
+msgstr "模擬面接"
 
 #. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for brands”, our service for companies.
 #: src/demo/brand-share-card.tsx
@@ -558,7 +558,7 @@ msgstr "法人向け"
 #: src/demo/brand-share-card.tsx
 msgctxt "brandDemo.lQDr1k"
 msgid "Type your website. <em>Get your academy.</em>"
-msgstr "ウェブサイトを入力。<em>学びの場を作る。</em>"
+msgstr "ウェブサイトを入力。<em>学びの場を作成。</em>"
 
 #. The city name London, where an example practice call is set.
 #: src/demo/demo-call-story.ts

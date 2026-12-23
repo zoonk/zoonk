@@ -75,7 +75,7 @@ msgstr "아직 기업 페이지가 없어요"
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "N5vmSf"
 msgid "Make one, or ask your company’s owner to invite you."
-msgstr "기업 페이지를 만들거나 기업 소유자에게 초대를 요청해 보세요."
+msgstr "기업 페이지를 만들거나 기업 페이지 소유자에게 초대를 요청해 보세요."
 
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "Oz0NAD"
@@ -323,7 +323,7 @@ msgstr "이번 달 사용액은 {limit} 한도 중 {total}이에요."
 #: src/lib/brands/bill-notice-email.ts
 msgctxt "S7Eedn"
 msgid "{company} is close to its monthly limit"
-msgstr "{company}의 월 한도에 가까워졌어요"
+msgstr "{company}의 월간 한도에 가까워졌어요"
 
 #. Email to a company's owners. {limit} is the monthly limit they chose for the whole bill.
 #: src/lib/brands/bill-notice-email.ts
@@ -335,13 +335,13 @@ msgstr "{limit} 한도를 설정하셨어요. 다음 달까지 새 레슨에는 
 #: src/lib/brands/bill-notice-email.ts
 msgctxt "Tk7jdB"
 msgid "{company} reached its monthly limit"
-msgstr "{company}의 월 한도에 도달했어요"
+msgstr "{company}의 월간 한도에 도달했어요"
 
 #. Email to a company's owners. {date} is a day, such as December 29.
 #: src/lib/brands/bill-notice-email.ts
 msgctxt "CfxHry"
 msgid "Update your card by {date}. After that, new lessons will use each learner’s own Zoonk plan."
-msgstr "{date}까지 결제 카드를 업데이트해 주세요. 그 이후에는 새 레슨에 각 학습자의 Zoonk 요금제가 적용돼요."
+msgstr "{date}까지 결제 카드를 업데이트해 주세요. 이 날짜가 지나면 새 레슨에 각 학습자의 Zoonk 요금제가 적용돼요."
 
 #. Email subject. {company} is the company whose bill it is.
 #: src/lib/brands/bill-notice-email.ts
@@ -353,7 +353,7 @@ msgstr "{company}의 결제가 처리되지 않았어요"
 #: src/lib/brands/bill-notice-email.ts
 msgctxt "AVWTD5"
 msgid "It’s at {total} so far. You can set a monthly limit in Billing."
-msgstr "현재 사용액은 {total}이에요. 청구에서 월 한도를 설정할 수 있어요."
+msgstr "현재 사용액은 {total}이에요. 결제에서 월간 한도를 설정할 수 있어요."
 
 #. Email subject. {company} is the company whose bill it is.
 #: src/lib/brands/bill-notice-email.ts

@@ -9377,7 +9377,7 @@ msgstr "Plan bölümünde bir hedefi duraklat veya aynı anda daha fazla hedef �
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.2ZtHmU"
 msgid "Pause one in your Plan to start another."
-msgstr "Başka bir hedefe başlamak için Plan’ındaki hedeflerden birini duraklat"
+msgstr "Başka bir hedefe başlamak için Plan’ındaki hedeflerden birini duraklat."
 
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.bfkD6F"

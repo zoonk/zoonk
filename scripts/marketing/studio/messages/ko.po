@@ -150,7 +150,7 @@ msgstr "회의와 함께 회의실 예약"
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.vzZDNU"
 msgid "Needs a lesson"
-msgstr "레슨 필요"
+msgstr "레슨이 필요한 문제"
 
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.OJ6_Uk"
@@ -176,13 +176,13 @@ msgstr "문자로 알림 보내기"
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.jBT2Gq"
 msgid "Has a lesson"
-msgstr "레슨 있음"
+msgstr "레슨이 있는 문제"
 
 #: src/demo/brand-dashboard.tsx
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.Tpy00S"
 msgid "People"
-msgstr "사람"
+msgstr "이용자"
 
 #. Downloads the list of people.
 #: src/demo/brand-dashboard.tsx
@@ -209,7 +209,7 @@ msgstr "{count, plural, other {레슨 #개}}"
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.RyCW0g"
 msgid "{count, plural, one {# page} other {# pages}}"
-msgstr "{count, plural, other {페이지 #개}}"
+msgstr "{count, plural, other {#페이지}}"
 
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.2_2yg-"
@@ -243,13 +243,13 @@ msgstr "새 코스"
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.Smgdyb"
 msgid "book guests in other time zones…"
-msgstr "다른 시간대의 손님 예약…"
+msgstr "다른 시간대의 손님 예약받기…"
 
 #. Starts the sentence a company finishes to ask for a course: “People will be able to book guests in other time zones”.
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.rWYmbM"
 msgid "People will be able to"
-msgstr "사람들이 할 수 있는 일:"
+msgstr "사람들이 할 수 있게 될 일"
 
 #. Over things a company's customers ask for, each finishing the sentence.
 #: src/demo/brand-dashboard.tsx
@@ -337,7 +337,7 @@ msgstr "묽지 않은 아이스 커피 만들기…"
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.lnZvgd"
 msgid "I want to"
-msgstr "원하는 것"
+msgstr "하고 싶은 것"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.Lm22xE"
@@ -373,7 +373,7 @@ msgstr "my-chain.jpg"
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.141KTD"
 msgid "stop my chain slipping on hills"
-msgstr "언덕에서 체인이 빠지지 않게 하기"
+msgstr "언덕에서 체인이 헛돌지 않게 하기"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.qYRSfL"
@@ -393,12 +393,12 @@ msgstr "목표"
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.PHD0uD"
 msgid "Stop the chain slipping on hills"
-msgstr "언덕에서 체인이 빠지지 않게 하기"
+msgstr "언덕에서 체인이 헛돌지 않게 하기"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.ojy0Aw"
 msgid "Your photo"
-msgstr "사진"
+msgstr "내 사진"
 
 #. What was read from a photo of a bike's chain and gears.
 #: src/demo/brand-pages.tsx
@@ -409,7 +409,7 @@ msgstr "가운데 체인링이 닳아 보여요"
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.aUDDkG"
 msgid "What will help"
-msgstr "도움이 될 만한 것"
+msgstr "도움이 되는 것"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.3C8MCN"
@@ -474,7 +474,7 @@ msgstr "고객 지원"
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.x6gKF7"
 msgid "What you’d do"
-msgstr "담당 업무"
+msgstr "맡게 될 일"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.ft0TQM"
@@ -546,7 +546,7 @@ msgstr "화가 난 개발자에게 답변"
 #: src/demo/brand-plan.tsx
 msgctxt "brandDemo.TalwEL"
 msgid "Practice interview"
-msgstr "면접 연습"
+msgstr "모의 면접"
 
 #. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for brands”, our service for companies.
 #: src/demo/brand-share-card.tsx
@@ -558,7 +558,7 @@ msgstr "기업용"
 #: src/demo/brand-share-card.tsx
 msgctxt "brandDemo.lQDr1k"
 msgid "Type your website. <em>Get your academy.</em>"
-msgstr "웹사이트를 입력하세요. <em>아카데미를 만들어 보세요.</em>"
+msgstr "웹사이트를 입력하세요. <em>아카데미를 만드세요.</em>"
 
 #. The city name London, where an example practice call is set.
 #: src/demo/demo-call-story.ts

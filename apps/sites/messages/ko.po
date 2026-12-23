@@ -42,7 +42,7 @@ msgstr "제품"
 #: src/app/[host]/[lang]/(app)/(settings)/settings/privacy/stop-sharing-link.tsx
 msgctxt "Y5ADRe"
 msgid "Stop sharing with {brand}"
-msgstr "{brand}와 공유 중지"
+msgstr "{brand}와(과) 공유 중지"
 
 #. Title of the page where someone takes over the page we made for their company.
 #: src/app/[host]/[lang]/claim/page.tsx
@@ -61,12 +61,12 @@ msgstr "변경 사항"
 #: src/app/[host]/[lang]/dashboard/changes/[batchId]/page.tsx
 msgctxt "l7LrIx"
 msgid "Your monthly limit is full. The pictures wait until it’s raised."
-msgstr "월간 한도에 도달했어요. 한도가 늘어날 때까지 사진이 기다리고 있어요."
+msgstr "월간 한도에 도달했어요. 한도를 올릴 때까지 이미지를 만들지 않아요."
 
 #: src/app/[host]/[lang]/dashboard/changes/[batchId]/page.tsx
 msgctxt "rEOGdz"
 msgid "You can approve it once its pictures are ready."
-msgstr "사진 준비가 끝나면 승인할 수 있어요."
+msgstr "이미지 준비가 끝나면 승인할 수 있어요."
 
 #: src/app/[host]/[lang]/dashboard/changes/[batchId]/page.tsx
 #: src/app/[host]/[lang]/dashboard/docs/[documentId]/page.tsx
@@ -171,7 +171,7 @@ msgstr "{count, plural, other {#명 준비 중}}"
 #: src/components/dashboard/people-views.tsx
 msgctxt "Tpy00S"
 msgid "People"
-msgstr "사람들"
+msgstr "이용자"
 
 #: src/app/[host]/[lang]/dashboard/jobs/new/page.tsx
 #: src/components/dashboard/jobs/no-jobs.tsx
@@ -265,7 +265,7 @@ msgstr "경고를 확인하고 Create as a plugin을 선택한 다음 설치하�
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
 msgctxt "XcIh2I"
 msgid "Log in to Zoonk and pick your company."
-msgstr "Zoonk에 로그인하고 회사를 선택하세요."
+msgstr "Zoonk에 로그인하고 기업을 선택하세요."
 
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
 msgctxt "F5NB4h"
@@ -329,7 +329,7 @@ msgstr "고객은 무료로 학습해요"
 #: src/app/[host]/[lang]/dashboard/settings/billing/page.tsx
 msgctxt "AoIa2C"
 msgid "Subscription canceled"
-msgstr "구독 해지"
+msgstr "구독이 해지되었어요"
 
 #: src/app/[host]/[lang]/dashboard/settings/billing/page.tsx
 msgctxt "PBJjrp"
@@ -390,7 +390,7 @@ msgstr "다시 시도"
 #: src/app/[host]/[lang]/page.tsx
 msgctxt "eh54Fj"
 msgid "Say what you want to do and {company} gives you a short plan, with a first lesson you can start now."
-msgstr "원하는 일을 말하면 {company}가 지금 바로 시작할 수 있는 첫 레슨이 포함된 짧은 계획을 만들어 줘요."
+msgstr "원하는 일을 말하면 {company}에서 지금 바로 시작할 수 있는 첫 레슨이 포함된 짧은 계획을 만들어 줘요."
 
 #. Over what someone uses until a company pays for their lessons again: “Your own Zoonk plan”.
 #: src/app/[host]/[lang]/paused/page.tsx
@@ -401,7 +401,7 @@ msgstr "그때까지"
 #: src/app/[host]/[lang]/paused/page.tsx
 msgctxt "s79EOG"
 msgid "Your own Zoonk plan"
-msgstr "내 Zoonk 계획"
+msgstr "내 Zoonk 요금제"
 
 #. Over how many lessons someone's own plan still has this month.
 #: src/app/[host]/[lang]/paused/page.tsx
@@ -509,7 +509,7 @@ msgstr "코드 받기"
 #: src/components/claim-form.tsx
 msgctxt "EKUpgp"
 msgid "By continuing, you agree to our <terms>terms for companies</terms>."
-msgstr "계속하면 <terms>기업 이용 약관</terms>에 동의하게 돼요."
+msgstr "계속하면 <terms>기업용 이용약관</terms>에 동의하게 돼요."
 
 #: src/components/claim-form.tsx
 msgctxt "vnsx4G"
@@ -601,7 +601,7 @@ msgstr "이 주소는 {website}과(와) 일치하지 않아요. 이 주소를 �
 #: src/components/claim-words.ts
 msgctxt "GNaJ4y"
 msgid "We’ve sent too many codes to {website} today. Show it’s yours one of these ways."
-msgstr "오늘 {website}으로 코드를 너무 많이 보냈어요. 다음 방법 중 하나로 소유자임을 확인해 주세요."
+msgstr "오늘 {website}(으)로 코드를 너무 많이 보냈어요. 다음 방법 중 하나로 소유자임을 확인해 주세요."
 
 #: src/components/claim-words.ts
 msgctxt "zc4far"
@@ -623,7 +623,7 @@ msgstr "아직 확인되지 않아요. 표시되기까지 몇 분 걸릴 수 있
 #: src/components/claim-words.ts
 msgctxt "U6OzjX"
 msgid "Use your own email at the company, or another way."
-msgstr "기업에서 사용하는 이메일 주소를 입력하거나 다른 방법을 사용해 주세요."
+msgstr "기업에서 쓰는 본인 이메일 주소를 입력하거나 다른 방법을 사용해 주세요."
 
 #. When a company's page is already run by someone, so an email isn't enough to take it over.
 #: src/components/claim-words.ts
@@ -656,7 +656,7 @@ msgstr "파일 업로드"
 #: src/components/claim-words.ts
 msgctxt "h3gBkU"
 msgid "Add a tag to your home page"
-msgstr "홈페이지에 태그 추가"
+msgstr "메인 페이지에 태그 추가"
 
 #: src/components/dashboard/asked-count.tsx
 msgctxt "11DUhG"
@@ -698,7 +698,7 @@ msgstr "결제 실패"
 #: src/components/dashboard/billing/limit-reached.tsx
 msgctxt "-Loj2j"
 msgid "Monthly limit reached"
-msgstr "월 한도 도달"
+msgstr "월간 한도 도달"
 
 #: src/components/dashboard/billing/billing-actions.tsx
 msgctxt "KiHDv6"
@@ -772,17 +772,17 @@ msgstr "한도를 높이거나 새 달이 시작될 때까지 새 레슨에는 �
 #: src/components/dashboard/billing/limit-setting.tsx
 msgctxt "1wzpjw"
 msgid "Monthly limit"
-msgstr "월 한도"
+msgstr "월간 한도"
 
 #: src/components/dashboard/billing/limit-setting.tsx
 msgctxt "cqctCW"
 msgid "Monthly limit in US dollars"
-msgstr "미국 달러 기준 월 한도"
+msgstr "미국 달러 기준 월간 한도"
 
 #: src/components/dashboard/billing/limit-setting.tsx
 msgctxt "rKpU8K"
 msgid "Your page alone is {price}"
-msgstr "내 페이지에만 {price}가 들어요"
+msgstr "페이지 요금만 {price}예요"
 
 #: src/components/dashboard/billing/limit-setting.tsx
 msgctxt "MajpY1"
@@ -861,12 +861,12 @@ msgstr "철회"
 #: src/components/dashboard/changes/change-list.tsx
 msgctxt "jeO0t5"
 msgid "Company details"
-msgstr "회사 정보"
+msgstr "기업 정보"
 
 #: src/components/dashboard/changes/change-list.tsx
 msgctxt "0e1Fjj"
 msgid "{name} via {tool}"
-msgstr "{tool}을(를) 통해 {name}"
+msgstr "{name}님({tool} 사용)"
 
 #. Taken away from learners.
 #: src/components/dashboard/changes/change-list.tsx
@@ -926,7 +926,7 @@ msgstr "분리됨"
 #: src/components/dashboard/changes/change-list.tsx
 msgctxt "jJ5Eva"
 msgid "{thing} and {count, plural, one {# more} other {# more}}"
-msgstr "{thing} 외 {count, plural, other {#개 더}}"
+msgstr "{thing} 외 {count, plural, other {#개}}"
 
 #: src/components/dashboard/changes/change-list.tsx
 msgctxt "kjUNOW"
@@ -1002,7 +1002,7 @@ msgstr "5분 안에 설정하기…"
 #: src/components/dashboard/courses/course-box.tsx
 msgctxt "rWYmbM"
 msgid "People will be able to"
-msgstr "직원들이 할 수 있는 일"
+msgstr "사람들이 할 수 있게 될 일"
 
 #: src/components/dashboard/courses/course-box.tsx
 #: src/components/dashboard/page-preview.tsx
@@ -1023,7 +1023,7 @@ msgstr "팀 전용"
 #: src/components/dashboard/courses/course-box.tsx
 msgctxt "p1ih7d"
 msgid "Write it"
-msgstr "작성하기"
+msgstr "만들기"
 
 #: src/components/dashboard/courses/course-list.tsx
 #: src/components/dashboard/courses/course-screen.tsx
@@ -1044,7 +1044,7 @@ msgstr "“{title}” 변경"
 #: src/components/dashboard/courses/course-screen.tsx
 msgctxt "wnrcyP"
 msgid "Not written yet"
-msgstr "아직 작성되지 않음"
+msgstr "아직 만들지 않음"
 
 #: src/components/dashboard/courses/course-screen.tsx
 msgctxt "jrJnO0"
@@ -1061,7 +1061,7 @@ msgstr "레슨 순서"
 #: src/components/dashboard/your-page/piece-form.tsx
 msgctxt "9a9-ww"
 msgid "Title"
-msgstr "직책"
+msgstr "제목"
 
 #: src/components/dashboard/courses/course-screen.tsx
 #: src/components/dashboard/courses/part-menu.tsx
@@ -1224,7 +1224,7 @@ msgstr "{title}은(는) 이미 문서에 있어요."
 #: src/components/dashboard/docs/add-document.tsx
 msgctxt "BcPekr"
 msgid "Who is it for?"
-msgstr "누구를 위한 자료인가요?"
+msgstr "누구를 위한 문서인가요?"
 
 #: src/components/dashboard/docs/add-document.tsx
 msgctxt "fr30KR"
@@ -1268,7 +1268,7 @@ msgstr "{title}을(를) 삭제할까요?"
 #: src/components/dashboard/docs/document-actions.tsx
 msgctxt "2teyvl"
 msgid "{count, plural, =0 {New lessons won’t use it.} one {The lesson written from it stays. New ones won’t use it.} other {The # lessons written from it stay. New ones won’t use it.}}"
-msgstr "{count, plural, =0 {새 레슨에는 사용되지 않아요.} =1 {이 자료로 만든 레슨은 유지돼요. 새 레슨에는 사용되지 않아요.} other {이 자료로 만든 #개 레슨은 유지돼요. 새 레슨에는 사용되지 않아요.}}"
+msgstr "{count, plural, =0 {새 레슨에는 사용되지 않아요.} =1 {이 문서로 만든 레슨은 유지돼요. 새 레슨에는 사용되지 않아요.} other {이 문서로 만든 레슨 #개는 유지돼요. 새 레슨에는 사용되지 않아요.}}"
 
 #: src/components/dashboard/docs/document-actions.tsx
 #: src/components/dashboard/jobs/jobs-page-settings.tsx
@@ -1445,12 +1445,12 @@ msgstr "문서 내용을 바탕으로 레슨을 만들어요"
 #: src/components/dashboard/docs/no-documents.tsx
 msgctxt "AUrFhc"
 msgid "Add your help center, a file or a GitHub folder."
-msgstr "고객 지원 센터, 파일 또는 GitHub 폴더를 추가해 보세요."
+msgstr "도움말 센터, 파일 또는 GitHub 폴더를 추가해 보세요."
 
 #: src/components/dashboard/docs/pick-material.tsx
 msgctxt "2x2eFq"
 msgid "Website, help center or GitHub folder"
-msgstr "웹사이트, 고객 지원 센터 또는 GitHub 폴더"
+msgstr "웹사이트, 도움말 센터 또는 GitHub 폴더"
 
 #. [navigation-action] Goes to the next step of adding a document.
 #. [navigation-action] Goes to a list's next page.
@@ -1499,22 +1499,22 @@ msgstr "언어 선택"
 #: src/components/dashboard/settings/own-domain.tsx
 msgctxt "490lok"
 msgid "Use your own address"
-msgstr "내 주소 사용"
+msgstr "자체 도메인 사용"
 
 #: src/components/dashboard/jobs/job-actions.tsx
 msgctxt "71mwon"
 msgid "The job is closed"
-msgstr "채용 공고가 닫혔어요"
+msgstr "채용이 마감됐어요"
 
 #: src/components/dashboard/jobs/job-actions.tsx
 msgctxt "vkaDCT"
 msgid "The job is open again"
-msgstr "채용 공고가 다시 열렸어요"
+msgstr "채용을 다시 시작했어요"
 
 #: src/components/dashboard/jobs/job-actions.tsx
 msgctxt "vOMJuu"
 msgid "Close job"
-msgstr "채용 공고 닫기"
+msgstr "채용 마감"
 
 #: src/components/dashboard/jobs/job-actions.tsx
 msgctxt "FMkGJo"
@@ -1562,7 +1562,7 @@ msgstr "직무명"
 #: src/components/dashboard/jobs/job-form.tsx
 msgctxt "9Bc4py"
 msgid "Where people apply"
-msgstr "지원 방법"
+msgstr "지원 링크"
 
 #. A field a person can leave empty: where a job is.
 #: src/components/dashboard/jobs/job-form.tsx
@@ -1655,7 +1655,7 @@ msgstr "내 채용 페이지 읽기를 중지할까요?"
 #: src/components/dashboard/jobs/jobs-page-settings.tsx
 msgctxt "2bmzTT"
 msgid "The jobs that came from it close. The ones you added stay."
-msgstr "해당 페이지에서 가져온 채용 공고는 종료되고, 직접 추가한 공고는 그대로 남아요."
+msgstr "해당 페이지에서 가져온 채용 공고는 마감되고, 직접 추가한 공고는 그대로 남아요."
 
 #: src/components/dashboard/jobs/no-jobs.tsx
 msgctxt "yFe6xf"
@@ -1680,7 +1680,7 @@ msgstr "이 줄과 관련 없는 내용이에요. 어떻게 바꾸면 좋을지 
 #: src/components/dashboard/lesson-editor/ask-for-change.tsx
 msgctxt "0lIumK"
 msgid "Your monthly limit is full. You can still type the change yourself."
-msgstr "이번 달 한도를 다 썼어요. 그래도 직접 수정 내용을 입력할 수 있어요."
+msgstr "월간 한도를 다 썼어요. 그래도 직접 수정 내용을 입력할 수 있어요."
 
 #: src/components/dashboard/lesson-editor/ask-for-change.tsx
 msgctxt "rzYQ6t"
@@ -1795,12 +1795,12 @@ msgstr "분리"
 #: src/components/dashboard/merge/merged-problems.tsx
 msgctxt "ynVq6x"
 msgid "Counted together with"
-msgstr "함께 집계됨"
+msgstr "함께 집계되는 문제"
 
 #: src/components/dashboard/merge/merged-problems.tsx
 msgctxt "ZfsCPb"
 msgid "Also counts"
-msgstr "함께 계산"
+msgstr "함께 집계하는 문제"
 
 #. [other-options] The tab for the dashboard pages a phone's tab bar has no room for.
 #: src/components/dashboard/more-tab.tsx
@@ -1953,7 +1953,7 @@ msgstr "직접 한 말"
 #: src/components/dashboard/settings/address-list.tsx
 msgctxt "QU5Of-"
 msgid "We can’t find its records anymore"
-msgstr "더 이상 기록을 찾을 수 없어요"
+msgstr "더 이상 DNS 레코드를 찾을 수 없어요"
 
 #: src/components/dashboard/settings/address-list.tsx
 msgctxt "y46LUG"
@@ -1963,12 +1963,12 @@ msgstr "연결 해제 중"
 #: src/components/dashboard/settings/address-list.tsx
 msgctxt "gGl4E5"
 msgid "Waiting for your records"
-msgstr "기록 대기 중"
+msgstr "DNS 레코드 추가 대기 중"
 
 #: src/components/dashboard/settings/connected-tools.tsx
 msgctxt "ipTA5m"
 msgid "Last used today"
-msgstr "오늘 마지막으로 사용"
+msgstr "마지막 사용: 오늘"
 
 #: src/components/dashboard/settings/connected-tools.tsx
 msgctxt "opiE3d"
@@ -1997,7 +1997,7 @@ msgstr "연결 해제"
 #: src/components/dashboard/settings/invite-form.tsx
 msgctxt "SMZ_xh"
 msgid "Invite someone"
-msgstr "멤버 초대"
+msgstr "구성원 초대"
 
 #. Names the choice of what someone may do on a company's team: member, admin or owner. Not a job.
 #: src/components/dashboard/settings/invite-form.tsx
@@ -2019,7 +2019,7 @@ msgstr "기본 언어"
 #: src/components/dashboard/settings/language-switches.tsx
 msgctxt "gtLGul"
 msgid "{people, plural, one {# person asked in it} other {# people asked in it}}"
-msgstr "{people, plural, other {#명이 이 언어를 요청했어요}}"
+msgstr "{people, plural, other {#명이 이 언어로 질문했어요}}"
 
 #. Connects a company's own web address.
 #: src/components/dashboard/settings/own-domain.tsx
@@ -2075,7 +2075,7 @@ msgstr "값"
 #: src/components/dashboard/settings/role-words.ts
 msgctxt "RGaFUy"
 msgid "Also approves changes and exports people"
-msgstr "변경 사항 승인 및 구성원 내보내기도 가능해요"
+msgstr "변경 사항 승인 및 이용자 목록 내보내기도 가능해요"
 
 #. A role on a company's team.
 #: src/components/dashboard/settings/role-words.ts
@@ -2092,12 +2092,12 @@ msgstr "모든 내용을 확인하고 코스를 수정할 수 있어요"
 #: src/components/dashboard/settings/role-words.ts
 msgctxt "7L86Z5"
 msgid "Member"
-msgstr "멤버"
+msgstr "구성원"
 
 #: src/components/dashboard/settings/role-words.ts
 msgctxt "qZo_Ah"
 msgid "Also handles billing, the address and the team"
-msgstr "청구, 주소, 팀 관리도 가능해요"
+msgstr "결제, 주소, 팀 관리도 가능해요"
 
 #. A role on a company's team.
 #: src/components/dashboard/settings/role-words.ts
@@ -2108,7 +2108,7 @@ msgstr "소유자"
 #: src/components/dashboard/settings/team-access.tsx
 msgctxt "fg1Emc"
 msgid "Let your tools see team-only courses and docs"
-msgstr "도구에서 팀 전용 코스와 자료를 볼 수 있어요"
+msgstr "도구에 팀 전용 코스와 문서 보여 주기"
 
 #: src/components/dashboard/settings/team-list.tsx
 msgctxt "36I5wj"
@@ -2175,12 +2175,12 @@ msgstr "소유자가 구독하면 이 내용을 변경할 수 있어요."
 #: src/components/dashboard/subscribe-invite.tsx
 msgctxt "yEO1RQ"
 msgid "Subscribe to teach from your own docs."
-msgstr "내 자료로 가르치려면 구독하세요."
+msgstr "내 문서로 가르치려면 구독하세요."
 
 #: src/components/dashboard/subscribe-invite.tsx
 msgctxt "2RYSNF"
 msgid "Subscribe to use an address of your own."
-msgstr "내 주소를 사용하려면 구독하세요."
+msgstr "자체 도메인을 사용하려면 구독하세요."
 
 #: src/components/dashboard/subscribe-invite.tsx
 #: src/components/dashboard/use-publish.ts
@@ -2191,7 +2191,7 @@ msgstr "구독하면 페이지와 코스를 수정할 수 있어요."
 #: src/components/dashboard/subscribe-invite.tsx
 msgctxt "vJD_KI"
 msgid "Subscribe to help people prepare for your jobs."
-msgstr "구독하면 사람들이 등록한 직무에 대비하도록 도울 수 있어요."
+msgstr "구독하면 채용을 준비하는 사람들을 도울 수 있어요."
 
 #: src/components/dashboard/subscribe-invite.tsx
 msgctxt "93YB2C"
@@ -2338,7 +2338,7 @@ msgstr "월간 한도에 도달했어요. 한도가 늘어나면 게시돼요."
 #: src/components/dashboard/use-publish.ts
 msgctxt "V-QUKb"
 msgid "This needs new pictures or audio. It goes live when they’re ready."
-msgstr "새 사진이나 오디오가 필요해요. 준비되면 게시돼요."
+msgstr "새 이미지나 오디오가 필요해요. 준비되면 게시돼요."
 
 #: src/components/dashboard/use-publish.ts
 msgctxt "wdDqLU"
@@ -2374,25 +2374,25 @@ msgstr "주별 레슨 완료자"
 #: src/components/dashboard/your-page/color-field.tsx
 msgctxt "XjGbuY"
 msgid "Black"
-msgstr "검은띠"
+msgstr "검은색"
 
 #. A color.
 #: src/components/dashboard/your-page/color-field.tsx
 msgctxt "k2tJ9k"
 msgid "Blue"
-msgstr "파란띠"
+msgstr "파란색"
 
 #. A color.
 #: src/components/dashboard/your-page/color-field.tsx
 msgctxt "1W4okO"
 msgid "Green"
-msgstr "초록띠"
+msgstr "초록색"
 
 #. A color.
 #: src/components/dashboard/your-page/color-field.tsx
 msgctxt "n3m1xt"
 msgid "Orange"
-msgstr "주황띠"
+msgstr "주황색"
 
 #. A color.
 #: src/components/dashboard/your-page/color-field.tsx
@@ -2499,7 +2499,7 @@ msgstr "사람들이 바꾸는 내용"
 #: src/components/dashboard/your-page/piece-form.tsx
 msgctxt "8y67LY"
 msgid "Small heading"
-msgstr "짧은 제목"
+msgstr "작은 제목"
 
 #: src/components/dashboard/your-page/piece-form.tsx
 msgctxt "GUqHWA"

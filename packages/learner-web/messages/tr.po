@@ -56,7 +56,7 @@ msgstr "Takip ediliyor"
 #: src/brands/following-client.tsx
 msgctxt "UaRGHD"
 msgid "Made by Zoonk"
-msgstr "Zoonk tarafından yapıldı"
+msgstr "Zoonk hazırladı"
 
 #. Shown when no brand on the list matches what the visitor typed in its search. {query} is what they typed.
 #: src/brands/following-client.tsx
@@ -283,7 +283,7 @@ msgstr "Kaynak"
 #: src/brands/review-words.ts
 msgctxt "VfktxJ"
 msgid "Place"
-msgstr "Yer"
+msgstr "Konum"
 
 #: src/brands/review-words.ts
 msgctxt "x_ZVlU"
@@ -384,7 +384,7 @@ msgstr "Kaldırıldı"
 #: src/brands/review-words.ts
 msgctxt "Tgo-3c"
 msgid "Your page"
-msgstr "Sayfanız"
+msgstr "Sayfan"
 
 #: src/brands/review-words.ts
 msgctxt "oh8Ngx"
@@ -439,12 +439,12 @@ msgstr "Bu dersteki kelimeler"
 #: src/brands/reviewed-changes.tsx
 msgctxt "S5z22-"
 msgid "Update your course to {release}?"
-msgstr "Kursunu {release} sürümüne güncelle?"
+msgstr "Kursun {release} sürümüne güncellensin mi?"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "C9MorO"
 msgid "{count, plural, one {Write this lesson again?} other {Write # lessons again?}}"
-msgstr "{count, plural, one {Bu dersi yeniden yazalım mı?} other {# dersi yeniden yazalım mı?}}"
+msgstr "{count, plural, one {Bu dersi yeniden hazırlayalım mı?} other {# dersi yeniden hazırlayalım mı?}}"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "jBwbMK"
@@ -559,7 +559,7 @@ msgstr "Paylaşmayı durdur"
 #: src/brands/shared-companies-section.tsx
 msgctxt "E11diQ"
 msgid "Stop sharing with {brand}?"
-msgstr "{brand} ile paylaşımı durdur?"
+msgstr "{brand} ile paylaşım durdurulsun mu?"
 
 #. Asked before someone stops sharing their details with a company they learn with or follow. Their plans with it stay in their Zoonk account.
 #: src/brands/shared-companies-section.tsx
@@ -758,7 +758,7 @@ msgstr "Tekrar dene"
 #: src/company/request-client.tsx
 msgctxt "9tnhuB"
 msgid "This one goes beyond {company}"
-msgstr "Bu hedef {company}’nin sunduklarının ötesinde"
+msgstr "Bu hedef, {company} kapsamının dışında"
 
 #. Title over the box when what a person wrote or sent doesn't say what they want to do.
 #: src/company/request-client.tsx
@@ -1042,7 +1042,7 @@ msgstr "Yenilikler"
 #: src/frame/company-links.tsx
 msgctxt "hzSNj4"
 msgid "Dashboard"
-msgstr "Kontrol paneli"
+msgstr "Panel"
 
 #: src/frame/learn-frame.tsx
 msgctxt "ZKtRoA"

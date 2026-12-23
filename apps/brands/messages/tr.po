@@ -10,7 +10,7 @@ msgstr ""
 #: src/app/[lang]/page.tsx
 msgctxt "jji4HO"
 msgid "Type your company’s website and get a page where customers bring a problem and learn to solve it with your products. See it before you pay."
-msgstr "Şirketinizin web sitesini yazın, müşterilerin sorunlarını ürünlerinizle çözmeyi öğrenebileceği bir sayfa edinin. Ödeme yapmadan önce görün."
+msgstr "Şirketinin web sitesini yaz, müşterilerin sorunlarını ürünlerinle çözmeyi öğrenebileceği bir sayfa edin. Ödeme yapmadan önce gör."
 
 #. The companies' site's title in search results and the browser tab.
 #: src/app/[lang]/page.tsx
@@ -28,7 +28,7 @@ msgstr "Web siteni yaz. <em>Akademini kur.</em>"
 #: src/app/[lang]/pricing/page.tsx
 msgctxt "0ewi2k"
 msgid "Your company’s learning page costs {month} a month, plus {lesson} for each lesson a person finishes and the AI your page uses. Set a monthly limit if you want one."
-msgstr "Şirketinizin öğrenme sayfası aylık {month}; tamamlanan her ders için {lesson} ve sayfanızın kullandığı yapay zekâ ücreti de eklenir. İsterseniz aylık bir üst sınır belirleyin."
+msgstr "Şirketinin öğrenme sayfası aylık {month}; bir kişinin tamamladığı her ders için {lesson} ve sayfanın kullandığı yapay zekâ ücreti de eklenir. İstersen aylık bir sınır belirle."
 
 #: src/app/[lang]/pricing/page.tsx
 #: src/components/site-header.tsx
@@ -40,12 +40,12 @@ msgstr "Fiyatlar"
 #: src/app/[lang]/terms/page.tsx
 msgctxt "LAkajr"
 msgid "What your company agrees to when it has a page on Zoonk: people’s data, email, prices, and canceling."
-msgstr "Şirketinizin Zoonk’ta bir sayfa açtığında kabul ettikleri: kişisel veriler, e-posta, fiyatlar ve iptal."
+msgstr "Şirketinin Zoonk’ta bir sayfa açtığında kabul ettikleri: kişisel veriler, e-posta, fiyatlar ve iptal."
 
 #: src/app/[lang]/terms/page.tsx
 msgctxt "7k9Z3B"
 msgid "Terms for companies"
-msgstr "Şirketlere yönelik koşullar"
+msgstr "Şirketler için koşullar"
 
 #: src/app/global-not-found.tsx
 #: src/components/not-found-page.tsx
@@ -69,7 +69,7 @@ msgstr "Bir ayda tamamlanan dersler"
 #: src/components/bill-card.tsx
 msgctxt "bill.Tgo-3c"
 msgid "Your page"
-msgstr "Sayfanız"
+msgstr "Sayfan"
 
 #. On an example bill: lessons people finished this month.
 #: src/components/bill-card.tsx
@@ -117,13 +117,13 @@ msgstr "Politika, incelemen için hazır:"
 #: src/components/home-ai-idea.tsx
 msgctxt "c-dPsG"
 msgid "Return any part within 30 days."
-msgstr "Herhangi bir parçayı 30 gün içinde iade edin."
+msgstr "Herhangi bir parçayı 30 gün içinde iade edebilirsin."
 
 #. In the drawn chat, the same line after the change.
 #: src/components/home-ai-idea.tsx
 msgctxt "Lbf9F3"
 msgid "Return any part within 60 days, with the receipt."
-msgstr "Herhangi bir parçayı, fişiyle birlikte 60 gün içinde iade edin."
+msgstr "Herhangi bir parçayı, fişiyle birlikte 60 gün içinde iade edebilirsin."
 
 #. On the drawn chat's button, which publishes the change.
 #: src/components/home-ai-idea.tsx
@@ -135,19 +135,19 @@ msgstr "Onayla"
 #: src/components/home-ai-idea.tsx
 msgctxt "gzS-nk"
 msgid "Ask your own AI. <em>You approve it.</em>"
-msgstr "Kendi yapay zekâna sor. <em>Onay sende.</em>"
+msgstr "Kendi yapay zekâna söyle. <em>Onay sende.</em>"
 
 #. Under “Ask your own AI. You approve it.”
 #: src/components/home-ai-idea.tsx
 msgctxt "VGNWi-"
 msgid "Run your page from Claude, ChatGPT, Grok or Cursor. They read and suggest, and nothing changes until you say so."
-msgstr "Sayfanızı Claude, ChatGPT, Grok veya Cursor üzerinden yönetin. Bunlar okuyup öneriler sunar; siz onaylayana kadar hiçbir şey değişmez."
+msgstr "Sayfanı Claude, ChatGPT, Grok veya Cursor üzerinden yönet. Bunlar okuyup öneriler sunar; sen onaylayana kadar hiçbir şey değişmez."
 
 #. Leads to the guide on connecting a company's page to Claude, ChatGPT and others.
 #: src/components/home-ai-idea.tsx
 msgctxt "Cn2YuA"
 msgid "How to connect yours"
-msgstr "Kendi sayfanı nasıl bağlarsın"
+msgstr "Nasıl bağlanır?"
 
 #. Over example pages for a robot maker, a coffee roaster, a booking app and a bike shop: any company can have one. <em> marks the part on its own line.
 #: src/components/home-examples.tsx
@@ -183,7 +183,7 @@ msgstr "Her şehirden müşteri <em>bul</em>"
 #: src/components/home-examples.tsx
 msgctxt "xUFpwA"
 msgid "Fix <em>a slipping chain</em>"
-msgstr "Gevşeyen zinciri <em>onar</em>"
+msgstr "Atan zinciri <em>onar</em>"
 
 #. On the companies' site: a company's customers come to its page with a problem to solve. <em> marks the part on its own line.
 #: src/components/home-ideas.tsx
@@ -195,13 +195,13 @@ msgstr "İnsanlar <em>sorunlarını getirir.</em>"
 #: src/components/home-ideas.tsx
 msgctxt "-xNcgV"
 msgid "They type it or drop a file. Your page answers with a plan that uses your products."
-msgstr "Sorunlarını yazar ya da dosya eklerler. Sayfanız, ürünlerinizi kullanarak çözüm sunan bir planla cevap verir."
+msgstr "Sorunlarını yazar ya da dosya eklerler. Sayfan, ürünlerini kullanarak çözüm sunan bir planla cevap verir."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
 msgctxt "IzsKWF"
 msgid "A bike shop’s page asks what you want to fix, with a photo attached."
-msgstr "Bir bisikletçinin sayfası, ekli fotoğrafla birlikte neyi tamir etmek istediğinizi soruyor."
+msgstr "Bir bisikletçinin sayfası, ekli fotoğrafla birlikte neyi tamir etmek istediğini soruyor."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
@@ -219,7 +219,7 @@ msgstr "Yaparak <em>öğrenirler.</em>"
 #: src/components/home-ideas.tsx
 msgctxt "b8N9Yd"
 msgid "Every page has something to move, built from what your company does."
-msgstr "Her sayfada, şirketinizin yaptıklarından yola çıkarak hazırlanmış, üzerinde işlem yapılabilen bir şey vardır."
+msgstr "Her sayfada, şirketinin yaptığı işten yola çıkarak hazırlanmış, hareket ettirebileceğin bir şey vardır."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
@@ -237,13 +237,13 @@ msgstr "Robotun iki kutuya da ulaşana kadar ilerletildiği bir robot üreticisi
 #: src/components/home-ideas.tsx
 msgctxt "OFcoWt"
 msgid "Drop your docs. <em>We write the lessons.</em>"
-msgstr "Belgelerinizi ekleyin. <em>Dersleri biz hazırlayalım.</em>"
+msgstr "Belgelerini ekle. <em>Dersleri biz hazırlayalım.</em>"
 
 #. Under “Drop your docs. We write the lessons.”
 #: src/components/home-ideas.tsx
 msgctxt "vXL72q"
 msgid "A help center, a PDF, a folder on GitHub. Your page is good without them and better with them."
-msgstr "Bir yardım merkezi, PDF ya da GitHub klasörü. Sayfanız bunlar olmadan da kullanışlı, bunlarla daha da iyi."
+msgstr "Bir yardım merkezi, PDF ya da GitHub klasörü. Sayfan bunlar olmadan da kullanışlı, bunlarla daha da iyi."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
@@ -261,7 +261,7 @@ msgstr "İnsanların tekrar tekrar sorduğu konulardan yeni bir kurs isteme."
 #: src/components/home-ideas.tsx
 msgctxt "CR1MSP"
 msgid "See where <em>they get stuck.</em>"
-msgstr "Nerede <em>takıldıklarını görün.</em>"
+msgstr "Nerede <em>takıldıklarını gör.</em>"
 
 #. Under “See where they get stuck.”
 #: src/components/home-ideas.tsx
@@ -279,7 +279,7 @@ msgstr "İnsanların yaşadığı sorunlar ve her birini yaşayan kişi sayısı
 #: src/components/home-ideas.tsx
 msgctxt "My6Lg4"
 msgid "Know who’s <em>learning.</em>"
-msgstr "<em>Kimlerin öğrendiğini görün.</em>"
+msgstr "<em>Kimlerin öğrendiğini</em> gör."
 
 #. Under “Know who’s learning.”
 #: src/components/home-ideas.tsx
@@ -297,25 +297,25 @@ msgstr "Öğrenen kişiler, e-posta adresleri ve tamamladıkları dersler."
 #: src/components/home-ideas.tsx
 msgctxt "LseDF-"
 msgid "Hire people who <em>already know it.</em>"
-msgstr "Ürününüzü <em>zaten bilenleri işe alın.</em>"
+msgstr "Ürününü <em>zaten bilenleri işe al.</em>"
 
 #. Under “Hire people who already know it.”
 #: src/components/home-ideas.tsx
 msgctxt "s3T80E"
 msgid "Each opening comes with a plan to get ready for it, so people arrive knowing your product."
-msgstr "Her açık pozisyon için hazırlık planı sunulur; böylece insanlar ürününüzü tanıyarak gelir."
+msgstr "Her iş ilanı için hazırlık planı sunulur; böylece insanlar ürününü tanıyarak gelir."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
 msgctxt "i-9K7-"
 msgid "A job opening on a company’s page."
-msgstr "Bir şirketin sayfasındaki açık pozisyon."
+msgstr "Bir şirketin sayfasındaki iş ilanı."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
 msgctxt "AaZazU"
 msgid "The plan to get ready for it, ending in a practice interview."
-msgstr "Pozisyona hazırlık planı ve sonunda bir deneme mülakatı."
+msgstr "İş ilanına hazırlık planı ve sonunda bir deneme mülakatı."
 
 #. Leads back to the site's first page.
 #: src/components/not-found-page.tsx
@@ -327,7 +327,7 @@ msgstr "Ana sayfa"
 #: src/components/price-questions.tsx
 msgctxt "DLiJzk"
 msgid "Writing your lessons and answering people’s questions. A lesson is written once and reused, and you can set a monthly limit for all of it."
-msgstr "Derslerin hazırlanması ve insanların sorularının yanıtlanması. Her ders bir kez hazırlanır ve tekrar kullanılır. Tüm bunlar için aylık bir limit belirleyebilirsin."
+msgstr "Derslerin hazırlanması ve insanların sorularının cevaplanması. Her ders bir kez hazırlanır ve tekrar kullanılır. Tüm bunlar için aylık bir sınır belirleyebilirsin."
 
 #. A company asking about the AI line on its bill.
 #: src/components/price-questions.tsx
@@ -339,7 +339,7 @@ msgstr "Yapay zekâ kullanımı nedir?"
 #: src/components/price-questions.tsx
 msgctxt "FtpDGD"
 msgid "Not if you set a monthly limit. When you reach it, nobody is stopped in the middle of a lesson, and new lessons use each person’s own Zoonk plan."
-msgstr "Aylık bir limit belirlersen faturanda sürprizle karşılaşmazsın. Limite ulaştığında kimsenin dersi yarıda kesilmez; yeni dersler herkesin kendi Zoonk planını kullanır."
+msgstr "Aylık bir sınır belirlersen faturanda sürprizle karşılaşmazsın. Sınıra ulaştığında kimsenin dersi yarıda kesilmez; yeni dersler herkesin kendi Zoonk paketini kullanır."
 
 #. A company asking whether it can pay more than it expected.
 #: src/components/price-questions.tsx
@@ -375,7 +375,7 @@ msgstr "Kendi alan adımı kullanabilir miyim?"
 #: src/components/price-questions.tsx
 msgctxt "orqXhP"
 msgid "Your page stays up at its zoonk.app address, where people keep learning on their own Zoonk plan. You can keep using your lessons, and export them from your dashboard."
-msgstr "Sayfan zoonk.app adresinde yayında kalır; insanlar kendi Zoonk planlarıyla öğrenmeye devam eder. Derslerini kullanmaya devam edebilir, kontrol panelinden dışa aktarabilirsin."
+msgstr "Sayfan zoonk.app adresinde yayında kalır; insanlar kendi Zoonk paketleriyle öğrenmeye devam eder. Derslerini kullanmaya devam edebilir, panelinden dışa aktarabilirsin."
 
 #. A company asking what happens to its page after it stops paying.
 #: src/components/price-questions.tsx
@@ -393,7 +393,7 @@ msgstr "Sorular"
 #: src/components/prices.tsx
 msgctxt "HIaVfo"
 msgid "Your page, with your name and address"
-msgstr "Adın ve adresinle kendi sayfan"
+msgstr "Şirketinin adı ve web adresiyle kendi sayfan"
 
 #. On the prices card, what a company gets: no limit on learners.
 #: src/components/prices.tsx

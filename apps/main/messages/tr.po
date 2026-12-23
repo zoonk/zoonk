@@ -1375,7 +1375,7 @@ msgstr "{brand} ile ne yapmak istediğini söyle, bunun için kısa bir ders pla
 #: src/app/[lang]/(courses)/b/[brandSlug]/page.tsx
 msgctxt "vLm1QY"
 msgid "Learn to use {brand}"
-msgstr "{brand} ile çalışmayı öğren"
+msgstr "{brand} kullanmayı öğren"
 
 #. A search result's title for the page that lists brands.
 #: src/app/[lang]/(courses)/brands/page.tsx
@@ -1568,12 +1568,12 @@ msgstr "Önce başka birini sahip yap."
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.F6dDBl"
 msgid "Your passkey didn’t confirm, so nothing changed. Try again."
-msgstr "Geçiş anahtarın onaylamadı, bu yüzden hiçbir şey değişmedi. Tekrar dene."
+msgstr "Geçiş anahtarınla onaylanamadı, bu yüzden hiçbir şey değişmedi. Tekrar dene."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.eRn1za"
 msgid "Your company needs a subscription to publish changes."
-msgstr "Şirketinin değişiklikleri yayınlamak için aboneliği olması gerekiyor."
+msgstr "Şirketinin değişiklikleri yayımlamak için aboneliği olması gerekiyor."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.huTMd3"
@@ -1628,7 +1628,7 @@ msgstr "Sahipler; ekip, faturalandırma ve alan adı dâhil her şeyi yönetebil
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "OZL20I"
 msgid "Your bill can then grow with every new learner."
-msgstr "Böylece faturanız her yeni öğrenciyle artabilir."
+msgstr "Böylece faturan her yeni öğrenciyle artabilir."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "v7Vi4R"
@@ -1638,17 +1638,17 @@ msgstr "Dersler için {price} kalıyor. Sonrasında yeni dersler her öğrencini
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "igvnjT"
 msgid "That’s your page alone, so new lessons use each learner’s own Zoonk plan."
-msgstr "Sayfa yalnızca sana ait, bu yüzden yeni dersler her öğrencinin kendi Zoonk paketiyle karşılanır."
+msgstr "Bu tutar yalnızca sayfanın ücretini karşılar, bu yüzden yeni dersler her öğrencinin kendi Zoonk paketiyle karşılanır."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "5dQiS1"
 msgid "We write it from your website."
-msgstr "Web sitenizden hazırlıyoruz."
+msgstr "Web sitenden hazırlıyoruz."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "Rj3inU"
 msgid "Add {language} to your page?"
-msgstr "Sayfanıza {language} ekle?"
+msgstr "Sayfana {language} eklensin mi?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "t9avXI"
@@ -1663,22 +1663,22 @@ msgstr "Aboneliği sürdür"
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "gVhMNv"
 msgid "Cancel your subscription?"
-msgstr "Aboneliğini iptal et?"
+msgstr "Aboneliğin iptal edilsin mi?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "HKRG5d"
 msgid "Make {name} an admin?"
-msgstr "{name} kişisini yönetici yap?"
+msgstr "{name} yönetici yapılsın mı?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "ro6BIr"
 msgid "Make {name} a member?"
-msgstr "{name} kişisini üye yap?"
+msgstr "{name} üye yapılsın mı?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "_TFp_e"
 msgid "Make {name} an owner?"
-msgstr "{name} kişisini sahip yap?"
+msgstr "{name} sahip yapılsın mı?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "TSqaQ9"
@@ -1688,7 +1688,7 @@ msgstr "Sonraki adımda, bu alan adını yönettiğin yerde bir kayıt ekleyecek
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "9dsDn5"
 msgid "Use this domain for your page?"
-msgstr "Bu alan adını sayfan için kullan?"
+msgstr "Bu alan adı sayfan için kullanılsın mı?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "L1WmMM"
@@ -1698,7 +1698,7 @@ msgstr "Bu alan adına giden bağlantılar çalışmaz. zoonk.app adresin kalır
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "6eX0Ms"
 msgid "Stop using this domain?"
-msgstr "Bu alan adını kullanmayı bırak?"
+msgstr "Bu alan adını kullanmayı bırakmak istiyor musun?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "x_aeEl"
@@ -1713,42 +1713,42 @@ msgstr "{count, plural, one {# kişi} other {# kişi}}"
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "sSu6hm"
 msgid "Download names and emails?"
-msgstr "Adları ve e-posta adreslerini indir?"
+msgstr "Adlar ve e-posta adresleri indirilsin mi?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "O371c_"
 msgid "Invite an admin?"
-msgstr "Yönetici davet et?"
+msgstr "Yönetici davet edilsin mi?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "p9vHmz"
 msgid "Invite a member?"
-msgstr "Üye davet et?"
+msgstr "Üye davet edilsin mi?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "JS051V"
 msgid "Invite an owner?"
-msgstr "Sahip davet et?"
+msgstr "Sahip davet edilsin mi?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "fDk6x6"
 msgid "Open your card and invoices?"
-msgstr "Kartını ve faturalarını aç?"
+msgstr "Kartın ve faturaların açılsın mı?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "__ceDe"
 msgid "Pay for people who prepare for your jobs?"
-msgstr "İşlerin için hazırlık yapan kişilerin ücretini öde?"
+msgstr "İş ilanlarına hazırlanan kişiler için şirketin ödesin mi?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "8qaepB"
 msgid "They lose access to your dashboard right away."
-msgstr "Kontrol paneline erişimlerini hemen kaybederler."
+msgstr "Paneline erişimlerini hemen kaybederler."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "dmrInH"
 msgid "Remove {name} from the team?"
-msgstr "{name} kişisini ekipten çıkar?"
+msgstr "{name} ekipten çıkarılsın mı?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "CH1oEo"
@@ -1758,17 +1758,17 @@ msgstr "Şimdi {price}"
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "4OmHcs"
 msgid "Remove your monthly limit?"
-msgstr "Aylık limitini kaldır?"
+msgstr "Aylık sınırın kaldırılsın mı?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "zyBzQI"
 msgid "Limit your bill to {price} a month?"
-msgstr "Faturanı ayda {price} ile sınırla?"
+msgstr "Faturan ayda {price} ile sınırlansın mı?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "WAgf3P"
 msgid "Everything in them can then reach the companies that make those tools."
-msgstr "Bu araçlardaki her şey, bu araçları geliştiren şirketlere ulaşabilir."
+msgstr "Bu durumda içlerindeki her şey, bu araçları geliştiren şirketlere ulaşabilir."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "gYn2xN"
@@ -1783,23 +1783,23 @@ msgstr "Bu, hemen tüm araçlar için geçerli olur."
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "xTLGjp"
 msgid "Keep team-only courses and docs away from your AI tools?"
-msgstr "Ekibine özel kursları ve belgeleri yapay zekâ araçlarından gizli tut?"
+msgstr "Yalnızca ekibine açık kurslar ve belgeler yapay zekâ araçlarından gizlensin mi?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "CLcjcZ"
 msgid "Keep your subscription?"
-msgstr "Aboneliğini sürdür?"
+msgstr "Aboneliğin sürdürülsün mü?"
 
 #. Under “Start your subscription?”, for a company's owner. <terms> is a link to what the company agrees to.
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "sREtPZ"
 msgid "You’ll pay on the next page. By subscribing, you agree to our <terms>terms for companies</terms>."
-msgstr "Sonraki sayfada ödeme yapacaksın. Abone olarak, şirketler için <terms>koşullarımızı</terms> kabul etmiş olursun."
+msgstr "Sonraki sayfada ödeme yapacaksın. Abone olarak <terms>şirketler için koşullarımızı</terms> kabul etmiş olursun."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "l4MXc5"
 msgid "Start your subscription?"
-msgstr "Aboneliğini başlat?"
+msgstr "Aboneliğin başlatılsın mı?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "hxqhi6"
@@ -1859,7 +1859,7 @@ msgstr "{tool} tarafından hazırlandı"
 #: src/app/[lang]/approve/changes/[batchId]/make-media.tsx
 msgctxt "approve.-w2Z6_"
 msgid "{count, plural, one {Make the picture} other {Make the pictures}}"
-msgstr "{count, plural, one {# resmi oluştur} other {# resmi oluştur}}"
+msgstr "{count, plural, one {Görseli oluştur} other {Görselleri oluştur}}"
 
 #: src/app/[lang]/approve/changes/[batchId]/make-media.tsx
 msgctxt "approve.hHunyp"
@@ -1874,7 +1874,7 @@ msgstr "Değişiklikleri onayla"
 #: src/app/[lang]/approve/changes/[batchId]/page.tsx
 msgctxt "l7LrIx"
 msgid "Your monthly limit is full. The pictures wait until it’s raised."
-msgstr "Aylık limitin doldu. Limit yükselene kadar görseller bekleyecek."
+msgstr "Aylık sınırın doldu. Sınır yükseltilene kadar görseller bekleyecek."
 
 #. [button] Finishes an interaction, dismisses a screen, or returns from a result.
 #: src/app/[lang]/approve/changes/[batchId]/page.tsx
@@ -2225,7 +2225,7 @@ msgstr "{name} seni sahip olarak davet etti."
 #: src/app/[lang]/join/[invitationId]/page.tsx
 msgctxt "1s-TYB"
 msgid "Join {company}?"
-msgstr "{company} şirketine katıl?"
+msgstr "{company} ekibine katılmak istiyor musun?"
 
 #: src/app/[lang]/m/[code]/page.tsx
 msgctxt "mindMapMaker.XZfQsi"
@@ -2435,13 +2435,13 @@ msgstr "{brand} şirketinde mi çalışıyorsun? <em>Bu sayfayı sahiplen.</em>"
 #: src/components/brands/brand-profile-page.tsx
 msgctxt "ye9pTv"
 msgid "get started with {product}"
-msgstr "{product} ile başla"
+msgstr "{product} kullanmaya başlamak"
 
 #. The question on a brand's page. {product} is something it makes, like “Lumen One”. <em> marks the part on its own line.
 #: src/components/brands/brand-profile-page.tsx
 msgctxt "QnTVn9"
 msgid "What do you want to do <em>with {product}?</em>"
-msgstr "<em>{product} ile ne yapmak istiyorsun?</em>"
+msgstr "<em>{product} ile</em> ne yapmak istiyorsun?"
 
 #. Under the box on the page of a brand that didn't make it. {brand} is the company's name.
 #: src/components/brands/brand-profile-page.tsx
@@ -2465,7 +2465,7 @@ msgstr "{brand} şirketinin kendi sayfasına git"
 #: src/components/brands/brand-search.tsx
 msgctxt "uZ_MNg"
 msgid "I use"
-msgstr "Kullanıyorum"
+msgstr "Kullandığım şey"
 
 #. The gray example after “I use” in the search box on the page that lists brands.
 #: src/components/brands/brand-search.tsx
@@ -2482,7 +2482,7 @@ msgstr "Bul"
 #: src/components/brands/brand-search.tsx
 msgctxt "UaRGHD"
 msgid "Made by Zoonk"
-msgstr "Zoonk tarafından yapıldı"
+msgstr "Zoonk hazırladı"
 
 #. Shown when no brand on the list matches what the visitor typed in its search. {query} is what they typed.
 #: src/components/brands/brand-search.tsx
