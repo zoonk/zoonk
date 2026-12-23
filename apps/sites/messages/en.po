@@ -762,6 +762,16 @@ msgid "Monthly limit in US dollars"
 msgstr "Monthly limit in US dollars"
 
 #: src/components/dashboard/billing/limit-setting.tsx
+msgctxt "rKpU8K"
+msgid "Your page alone is {price}"
+msgstr "Your page alone is {price}"
+
+#: src/components/dashboard/billing/limit-setting.tsx
+msgctxt "MajpY1"
+msgid "Leaves {price} for lessons"
+msgstr "Leaves {price} for lessons"
+
+#: src/components/dashboard/billing/limit-setting.tsx
 msgctxt "96H0Q6"
 msgid "Raise limit"
 msgstr "Raise limit"

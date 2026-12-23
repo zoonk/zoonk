@@ -1626,6 +1626,21 @@ msgid "Owners can do everything, including the team, billing and the domain."
 msgstr ""
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "OZL20I"
+msgid "Your bill can then grow with every new learner."
+msgstr ""
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "4LKlHO"
+msgid "That leaves {price} for lessons. After that, new ones use each learner’s own plan."
+msgstr ""
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "gy9qCQ"
+msgid "That’s your page alone, so new lessons use each learner’s own plan."
+msgstr ""
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "5dQiS1"
 msgid "We write it from your website."
 msgstr ""
@@ -1733,16 +1748,6 @@ msgstr ""
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "dmrInH"
 msgid "Remove {name} from the team?"
-msgstr ""
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "OZL20I"
-msgid "Your bill can then grow with every new learner."
-msgstr ""
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "77RP2r"
-msgid "At the limit, new lessons use each learner’s own plan."
 msgstr ""
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx

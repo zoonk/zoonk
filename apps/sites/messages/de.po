@@ -74,7 +74,7 @@ msgstr ""
 #: src/app/[host]/[lang]/dashboard/jobs/page.tsx
 msgctxt "1A8Z_l"
 msgid "Check again"
-msgstr ""
+msgstr "Noch einmal prüfen"
 
 #: src/app/[host]/[lang]/dashboard/changes/page.tsx
 msgctxt "xktYmj"
@@ -759,6 +759,16 @@ msgstr ""
 #: src/components/dashboard/billing/limit-setting.tsx
 msgctxt "cqctCW"
 msgid "Monthly limit in US dollars"
+msgstr ""
+
+#: src/components/dashboard/billing/limit-setting.tsx
+msgctxt "rKpU8K"
+msgid "Your page alone is {price}"
+msgstr ""
+
+#: src/components/dashboard/billing/limit-setting.tsx
+msgctxt "MajpY1"
+msgid "Leaves {price} for lessons"
 msgstr ""
 
 #: src/components/dashboard/billing/limit-setting.tsx

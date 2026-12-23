@@ -238,6 +238,9 @@ test("a plan someone built before signing up is the paying company's, not one of
   const login = await asked;
   const { searchParams } = new URL(login.url());
 
+  // The browser's own error page has to be there first, or it interrupts the way back.
+  await expect(page).toHaveURL("chrome-error://chromewebdata/");
+
   await prisma.brandPerson.create({ data: { consentedAt: new Date(), organizationId, userId } });
 
   const state = searchParams.get("state") ?? "";
