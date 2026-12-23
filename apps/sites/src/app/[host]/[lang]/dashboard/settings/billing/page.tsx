@@ -37,7 +37,7 @@ async function NotSubscribed() {
   const t = await getExtracted();
 
   return (
-    <SettingsPage bar={<SubscribeBar />} title={t("Make every lesson free")}>
+    <SettingsPage bar={<SubscribeBar />} title={t("Your customers learn for free")}>
       <PlanPrices />
     </SettingsPage>
   );

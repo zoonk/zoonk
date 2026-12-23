@@ -38,7 +38,7 @@ type Document = {
 
 // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The API generates and checks this document; the test reads only its shape.
 const document = JSON.parse(
-  readFileSync(join(process.cwd(), "../android/api/openapi.json"), "utf8"),
+  readFileSync(join(process.cwd(), "../api/contract/openapi.json"), "utf8"),
 ) as Document;
 
 /** Every operation the API publishes, so a new one is covered the day it's added. */
