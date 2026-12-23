@@ -1,4 +1,5 @@
 import { type SchoolCapability } from "./access/define-school-capability";
+import { seeAiHelp } from "./ai/see-ai-help";
 import {
   addClassSubject,
   addStudentsToClass,
@@ -37,6 +38,15 @@ import {
   setYearCurriculum,
 } from "./settings/curricula";
 import { changeGrading, previewGrading, seeGrading } from "./settings/grading";
+import {
+  answerGivenLesson,
+  finishLesson,
+  keepLessonClock,
+  keepLessonPlace,
+  openNextLesson,
+  startLesson,
+} from "./work/play-lesson";
+import { seeGivenLesson, seeGivenWork, seeLessonWorks, seeNextLesson } from "./work/see-lesson";
 import { addSchoolDays, removeSchoolDays, setHolidayDate } from "./years/change-days";
 import { setDayLength, setSchoolCycle, setYearDates, splitYear } from "./years/change-year";
 import { makeNextYear, seeNextYear } from "./years/next-year";
@@ -54,14 +64,24 @@ import { listSchoolYears, seeSchoolYear } from "./years/see-school-year";
  */
 export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   addSchoolToNetwork,
+  answerGivenLesson,
   askToCorrectAlert,
   changeSchoolCrest,
   changeSchoolLook,
+  finishLesson,
   joinNetwork,
+  keepLessonClock,
+  keepLessonPlace,
   leaveNetwork,
   listAlerts,
+  openNextLesson,
   removeSchoolFromNetwork,
   saveHealthNote,
+  seeAiHelp,
+  seeGivenLesson,
+  seeGivenWork,
+  seeLessonWorks,
+  seeNextLesson,
   seeSchoolLook,
 
   // The year, its classes and how the school works.
@@ -109,4 +129,5 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   startSchoolYear,
   listSchoolYears,
   seeSchoolYear,
+  startLesson,
 ];

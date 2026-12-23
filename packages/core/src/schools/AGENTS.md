@@ -33,7 +33,7 @@ One question judges every change here: can one school's child ever show up anywh
 
 **With no person behind it** (a workflow's step, a sweep), `workInSchool(schoolId, …)`.
 
-**Give each capability its case** in [capability-cases.ts](_test-utils/capability-cases.ts): who can, written by hand and never worked out from the roles. Without one, the permission test fails. `makeSchoolWorld` has two schools of one town, a stranger's, a practice space, and a person of every kind.
+**Give each capability its case** in [capability-cases.ts](_test-utils/capability-cases.ts): who can, written by hand and never worked out from the roles. Without one, the permission test fails. `makeSchoolWorld` has two schools of one town, a stranger's, a practice space, and a person of every kind. The test also reads every answer and fails when it names a child that person has nothing to do with ([find-outsider.ts](_test-utils/find-outsider.ts)). It can only notice what's there, so give each child of that world a row of what your capability reads.
 
 **A practice space** (nobody confirmed who answers for it, or nobody read its place's privacy law) holds first names or numbers. The database refuses a birth date, a family, a health note or a child's key there, and `school.keepsRecords` says which it is.
 

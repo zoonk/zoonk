@@ -1,6 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { VELDORA_RULES } from "./invented-country";
+import { seedClassLesson } from "./seed-class-lesson";
 import {
   type SeededAdult,
   type SeededFamily,
@@ -436,4 +437,5 @@ export async function seedSchools(): Promise<void> {
       writeTeaching({ key, teaching, timeZone }),
     ),
   );
+  await seedClassLesson({ className: "6A", school: RIVERBEND, teacher: ["Grace", "Lin"] });
 }

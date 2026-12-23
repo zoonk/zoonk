@@ -67,6 +67,11 @@ type ChangeSpec<
     fromQueue?: boolean;
     /** Only what may still be put right after the year ended. Every other change to one of its classes is refused. */
     inClosedYear?: boolean;
+    /**
+     * A student doing their own work, whose rows already say who and when. It writes no history, and only
+     * that student's reads are read again instead of the whole school's.
+     */
+    isOwnWork?: true;
     /** Beyond what the area asks, such as changing a closed mark. */
     needsSecondStep?: (input: z.output<Input>) => boolean;
     run: (
@@ -130,6 +135,7 @@ export type ChangeCapability<
   alsoChanges: readonly SchoolArea[];
   fromQueue: boolean;
   inClosedYear: boolean;
+  isOwnWork: boolean;
   kind: "one";
   prepare: (
     sent: unknown,
@@ -231,6 +237,7 @@ export function defineSchoolChange<
     alsoChanges: spec.alsoChanges ?? [],
     fromQueue: spec.fromQueue ?? false,
     inClosedYear: spec.inClosedYear ?? false,
+    isOwnWork: spec.isOwnWork ?? false,
     kind: "one",
     prepare: prepareWith(spec.input, (input) => ({
       load: () => loadWith(spec, input),

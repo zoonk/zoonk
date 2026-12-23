@@ -1,0 +1,246 @@
+import "server-only";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import {
+  type LessonStepCheckResult,
+  lessonStepCheckInputSchema,
+  lessonStepCheckResultSchema,
+} from "../../lesson-player/contract";
+import { lessonClockInputSchema } from "../../lesson-player/lesson-clock-contract";
+import { lessonPlaceSchema } from "../../lesson-player/lesson-place-contract";
+import { loadCourseLessons } from "../../library/courses/load-course-lessons";
+import { readCurrentLessonVersion } from "../../library/lessons/lesson-versions";
+import { defineSchoolChange, refuse } from "../access/define-school-capability";
+import { answerLesson, loadScreen } from "./answer-lesson";
+import { findClassCourse, findNextLesson, isOldEnough } from "./class-course";
+import { finishGivenLesson } from "./finish-lesson";
+import { openClassLesson } from "./give-lesson";
+import { loadGivenRows } from "./given-lesson";
+import { loadToPlay } from "./load-to-play";
+import { moveLessonClock, saveLessonPlace } from "./move-in-lesson";
+import { type GivenLessonRun, startGivenLesson, toGivenRun } from "./start-lesson";
+import { findStudentInClass } from "./student-in-class";
+
+const STUDENT = ["student"] as const;
+const lessonAtVersion = { lessonId: uuidSchema(), version: z.int().positive() };
+const inAssignment = { assignmentId: uuidSchema(), ...lessonAtVersion };
+const inWork = { workId: uuidSchema(), ...lessonAtVersion };
+
+export const startLesson = defineSchoolChange({
+  area: "learning",
+  audiences: STUDENT,
+  input: z.strictObject(inAssignment),
+  isOwnWork: true,
+  load: loadToPlay,
+  name: "startLesson",
+  output: z.object({ clockId: uuidSchema(), run: z.custom<GivenLessonRun>() }),
+  run: async ({ actor, db, loaded, now, target }, { assignmentId, lessonId, version }) => {
+    const { classId } = target;
+    const found = await findStudentInClass({ classId, db, personId: actor.personId });
+    const assignment = await db.assignment.findUniqueOrThrow({ where: { id: assignmentId } });
+
+    if (
+      !loaded ||
+      !found ||
+      assignment.lessonId !== lessonId ||
+      assignment.lessonVersion !== version ||
+      found.age === null ||
+      !isOldEnough({ age: found.age, stage: loaded.stage })
+    ) {
+      return refuse("notForYou");
+    }
+
+    if (!found.isYearOpen) {
+      return refuse("yearClosed");
+    }
+
+    const started = await startGivenLesson({ assignmentId, db, now, student: found.student });
+
+    if (!started) {
+      return refuse("notForYou");
+    }
+
+    const { lesson, screens } = loaded;
+    const run = await toGivenRun({ ...started, lesson, screens });
+    return { after: {}, before: null, output: { clockId: started.clockId, run } };
+  },
+  target: ({ assignmentId }) => ({ assignment: assignmentId }),
+});
+
+/** Whoever of the class gets there first makes it, for everyone. Later ones find it. */
+export const openNextLesson = defineSchoolChange({
+  area: "learning",
+  audiences: STUDENT,
+  input: z.strictObject({
+    classSubjectId: uuidSchema(),
+    courseId: uuidSchema(),
+    lessonId: uuidSchema(),
+  }),
+  isOwnWork: true,
+  load: async ({ courseId, lessonId }) => {
+    const [lessons, version] = await Promise.all([
+      loadCourseLessons(courseId),
+      readCurrentLessonVersion(lessonId),
+    ]);
+
+    return { lessons, loaded: version ? await loadToPlay({ lessonId, version }) : null, version };
+  },
+  name: "openNextLesson",
+  output: z.object({ assignmentId: uuidSchema() }),
+  run: async (
+    { actor, db, loaded: { lessons, loaded, version }, target },
+    { classSubjectId, courseId, lessonId },
+  ) => {
+    const { classId } = target;
+    const found = await findStudentInClass({ classId, db, personId: actor.personId });
+    const { gradeKey = "" } = found?.student ?? {};
+
+    if (
+      !classId ||
+      !found?.isYearOpen ||
+      !loaded ||
+      !version ||
+      (await findClassCourse({ classSubjectId, db, gradeKey })) !== courseId ||
+      found.age === null ||
+      !isOldEnough({ age: found.age, stage: loaded.stage })
+    ) {
+      return refuse("notForYou");
+    }
+
+    const enrollmentId = found.student.id;
+    const next = await findNextLesson({ classSubjectId, db, enrollmentId, lessons });
+    const placeOf = (id: string) => lessons.findIndex((lesson) => lesson.id === id);
+    const reached = next ? placeOf(next.id) : lessons.length;
+
+    if (placeOf(lessonId) === -1 || placeOf(lessonId) > reached) {
+      return refuse("notYet");
+    }
+
+    const { id: assignmentId } = await openClassLesson({
+      classId,
+      classSubjectId,
+      db,
+      lesson: loaded.lesson,
+      until: found.yearEnds,
+      version,
+    });
+
+    return { after: {}, before: null, output: { assignmentId } };
+  },
+  target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
+});
+
+const checked = z.object({
+  result: z.custom<LessonStepCheckResult>(
+    (value) => lessonStepCheckResultSchema.safeParse(value).success,
+  ),
+  status: z.literal("checked"),
+});
+
+export const answerGivenLesson = defineSchoolChange({
+  area: "learning",
+  audiences: STUDENT,
+  input: lessonStepCheckInputSchema
+    .pick({ answer: true, durationMs: true, retryRound: true, usedHelp: true })
+    .extend({ attemptId: uuidSchema(), stepId: uuidSchema(), workId: uuidSchema() })
+    .strict(),
+  isOwnWork: true,
+  load: async ({ stepId }) => {
+    // Taken before the screen is read, which can reorder two answers sent together.
+    const receivedAt = new Date();
+    return { receivedAt, screen: await loadScreen(stepId) };
+  },
+  name: "answerGivenLesson",
+  output: z.object({
+    outcome: z.union([checked, z.object({ status: z.enum(["invalid", "notFound", "runEnded"]) })]),
+  }),
+  run: async (
+    { db, loaded: { receivedAt, screen }, school },
+    { answer, attemptId, durationMs, retryRound, usedHelp, workId },
+  ) => ({
+    after: {},
+    before: null,
+    output: {
+      outcome: screen
+        ? await answerLesson({
+            db,
+            input: { answer, attemptId, durationMs, retryRound, usedHelp },
+            receivedAt,
+            screen,
+            timeZone: school.timeZone,
+            workId,
+          })
+        : { status: "notFound" as const },
+    },
+  }),
+  target: ({ workId }) => ({ work: workId }),
+});
+
+const movedSchema = z.object({ status: z.enum(["ignored", "notFound", "updated"]) });
+
+export const keepLessonPlace = defineSchoolChange({
+  area: "learning",
+  audiences: STUDENT,
+  input: z.strictObject({ ...inWork, place: lessonPlaceSchema }),
+  isOwnWork: true,
+  load: ({ lessonId, version }) => loadGivenRows({ lessonId, version }),
+  name: "keepLessonPlace",
+  output: movedSchema,
+  run: async ({ db, loaded: steps }, { place, workId, ...given }) => ({
+    after: {},
+    before: null,
+    output: await saveLessonPlace({ db, given, place, steps, workId }),
+  }),
+  target: ({ workId }) => ({ work: workId }),
+});
+
+export const keepLessonClock = defineSchoolChange({
+  area: "learning",
+  audiences: STUDENT,
+  input: lessonClockInputSchema,
+  isOwnWork: true,
+  name: "keepLessonClock",
+  output: movedSchema,
+  run: async ({ db }, input) => ({
+    after: {},
+    before: null,
+    output: await moveLessonClock({ db, input }),
+  }),
+  target: ({ runId }) => ({ work: runId }),
+});
+
+export const finishLesson = defineSchoolChange({
+  area: "learning",
+  audiences: STUDENT,
+  input: z.strictObject({ ...inWork, skippedWritingStepIds: z.array(uuidSchema()).optional() }),
+  isOwnWork: true,
+  load: loadToPlay,
+  name: "finishLesson",
+  output: z.object({
+    /** Null when an answer they gave never arrived, so the lesson goes back to it. */
+    finished: z.object({ right: z.int(), waiting: z.int(), wrong: z.int() }).nullable(),
+  }),
+  run: async ({ db, loaded, now }, { skippedWritingStepIds, workId, ...given }) => {
+    const outcome = loaded
+      ? await finishGivenLesson({
+          db,
+          given,
+          now,
+          screens: loaded.screens,
+          skippedWritingStepIds,
+          workId,
+        })
+      : { status: "notFound" as const };
+
+    if (outcome.status === "notFound") {
+      return refuse("notForYou");
+    }
+
+    return {
+      after: {},
+      before: null,
+      output: { finished: outcome.status === "finished" ? outcome.finished : null },
+    };
+  },
+  target: ({ workId }) => ({ work: workId }),
+});

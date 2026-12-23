@@ -4,10 +4,7 @@ import { type Goal, prisma } from "@zoonk/db";
 import { type FollowUp } from "../../follow-ups/follow-up-contract";
 import { readSkillMistakeSignals } from "../../learner/read-skill-mistake-signals";
 import { startableLessonWhere } from "../../lesson-player/_utils/lesson-rows";
-import {
-  LESSON_ORGANIZATION_SELECT,
-  getContentOwner,
-} from "../../library/_utils/content-organization";
+import { getContentOwner } from "../../library/_utils/content-organization";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { loadQuestionBank } from "../../library/items/load-question-bank";
 import { type QuestionBank, getQuestionOwner } from "../../library/items/question-bank";
@@ -218,11 +215,11 @@ async function loadSecondTakes({
 }: Pick<Input, "client"> & { bank: QuestionBank; skillIds: readonly string[] }) {
   const lessons = await client.lesson.findMany({
     select: {
-      ...LESSON_ORGANIZATION_SELECT,
       _count: { select: { steps: { where: CURRENT_STEPS } } },
       contentStatus: true,
       id: true,
       identityKey: true,
+      organizationId: true,
       ownerId: true,
       setAsideAt: true,
       title: true,

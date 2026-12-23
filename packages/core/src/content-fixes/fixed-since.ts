@@ -41,12 +41,30 @@ export async function findRowsFixedSince({
   rows: readonly FixedRow[];
   startedAt: Date;
 }): Promise<FixedRow[]> {
+  const fixes = await findLastFixes({ rows, startedAt });
+  return rows.filter((row) => fixes.has(row));
+}
+
+/** Whether a fix made then changed what someone who started at `startedAt` may still be looking at. */
+export function isFixedSince({ fixedAt, startedAt }: { fixedAt: Date; startedAt: Date }): boolean {
+  return fixedAt.getTime() >= startedAt.getTime() - FETCHED_BEFORE_START_MS;
+}
+
+/** When each row was last changed by a fix, for a caller that learns only later when someone started. */
+export async function findLastFixes({
+  rows,
+  startedAt,
+}: {
+  rows: readonly FixedRow[];
+  startedAt: Date;
+}): Promise<Map<FixedRow, Date>> {
   if (rows.length === 0) {
-    return [];
+    return new Map();
   }
 
   const fixes = await prisma.contentFix.findMany({
-    select: { changes: true },
+    orderBy: { decidedAt: "desc" },
+    select: { changes: true, decidedAt: true },
     where: {
       OR: rows.map((row) => ({ changes: { array_contains: [row] } })),
       decidedAt: { gte: new Date(startedAt.getTime() - FETCHED_BEFORE_START_MS) },
@@ -54,5 +72,10 @@ export async function findRowsFixedSince({
     },
   });
 
-  return rows.filter((row) => fixes.some((fix) => contains(fix.changes, [row])));
+  return new Map(
+    rows.flatMap((row) => {
+      const last = fixes.find((fix) => contains(fix.changes, [row]));
+      return last?.decidedAt ? [[row, last.decidedAt] as const] : [];
+    }),
+  );
 }

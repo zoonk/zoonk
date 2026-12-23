@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { beforeAll, describe, expect, it } from "vitest";
 import { CAPABILITY_CASES, type CapabilityCase } from "../_test-utils/capability-cases";
+import { findOutsider } from "../_test-utils/find-outsider";
 import {
+  LIFE_FOR_EVERY_CHILD,
   PERSONAS,
   type Persona,
   type SchoolWorld,
@@ -17,12 +19,23 @@ const FORGED: WorldPlace = {
   classId: randomUUID(),
   classSubjectId: randomUUID(),
   enrollmentId: randomUUID(),
+  given: {
+    assignmentId: randomUUID(),
+    courseId: randomUUID(),
+    lessonId: randomUUID(),
+    nextLessonId: randomUUID(),
+    stepId: randomUUID(),
+    workId: randomUUID(),
+  },
   personId: randomUUID(),
   schoolId: randomUUID(),
   yearId: randomUUID(),
 };
 
-/** Whose answer isn't "not found". Anything else, a refusal included, says it's there. */
+/**
+ * Whose answer isn't "not found". Anything else, a refusal included, says it's there. Nobody's answer may
+ * name a child they have nothing to do with.
+ */
 async function whoGetsIn({
   capability,
   place,
@@ -36,9 +49,10 @@ async function whoGetsIn({
 }): Promise<Persona[]> {
   const ask = (persona: Persona) =>
     world.as(persona, async () => {
-      const { status } = await runSchoolCapability({ capability, sent: test.input(place, world) });
+      const outcome = await runSchoolCapability({ capability, sent: test.input(place, world) });
+      const data = outcome.status === "ready" ? outcome.data : null;
 
-      return { persona, status };
+      return { outsider: findOutsider({ data, persona, world }), persona, status: outcome.status };
     });
 
   // A change that's put back has one person try it at a time.
@@ -61,6 +75,7 @@ async function whoGetsIn({
   const wrong = answers.filter(({ status }) => !known.has(status));
 
   expect(wrong).toStrictEqual([]);
+  expect(answers.filter(({ outsider }) => outsider !== null)).toStrictEqual([]);
 
   return answers.filter(({ status }) => status !== "notFound").map(({ persona }) => persona);
 }
@@ -69,7 +84,7 @@ describe("who can do what in a school", () => {
   let world: SchoolWorld;
 
   beforeAll(async () => {
-    world = await makeSchoolWorld();
+    world = await makeSchoolWorld({ life: LIFE_FOR_EVERY_CHILD });
   });
 
   it("has one name and one case for each capability", () => {

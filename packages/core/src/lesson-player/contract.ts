@@ -158,6 +158,7 @@ export const lessonStepCheckResultSchema = z
         description:
           "A typed answer that was right apart from a typo: the right spelling. A typo isn't a mistake.",
       }),
+    waitsForTeacher: z.literal(true).optional().describe("A school's teacher reads this answer"),
   })
   .meta({ id: "LessonStepCheckResult" });
 
