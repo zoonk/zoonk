@@ -48,7 +48,7 @@ async function voiceAgain({
     text: clip.text,
   });
 
-  if (voiced.status === "voiced" && voiced.ending === "clean") {
+  if (voiced.status === "voiced" && voiced.passed) {
     const replaced = await replaceSpeechClipStep({
       assetId,
       candidate: voiced.candidate,

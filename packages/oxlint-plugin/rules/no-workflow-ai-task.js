@@ -17,6 +17,7 @@ function isGenerationModule(source) {
 const WORKFLOW_HELPERS = new Set([
   "audio/judge-clip:PRONUNCIATION_LISTENS",
   "audio/judge-clip:judgeClip",
+  "audio/judge-clip:pickFallbackClip",
   "curriculum/_utils/bounded-path:buildsBoundedPath",
   "curriculum/_utils/skill-graph-sections:toSectionCalls",
   "items/item-schemas:groupDrawingRequests",
