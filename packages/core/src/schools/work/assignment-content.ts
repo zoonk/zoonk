@@ -3,6 +3,7 @@ import { z } from "zod";
 import { storedItemSchema } from "../../library/items/item-content";
 import { itemImageSchema } from "../../library/items/item-image";
 import { itemSetViewSchema } from "../../library/items/item-set-view";
+import { askedQuestionSchema } from "./asked-question";
 import { countChoices } from "./question-choices";
 
 /**
@@ -102,10 +103,13 @@ const fileSchema = z.strictObject({
   prompt: z.string(),
 });
 
-/** `Assignment.content` by kind. A lesson has none: its id and version say what's played. */
+/** Its id and version say what's played. This is what its questions said when it was given. */
+const lessonSchema = z.strictObject({ questions: z.array(askedQuestionSchema) });
+
+/** `Assignment.content` by kind. */
 export const assignmentContentSchemas = {
   file: fileSchema,
-  lesson: z.null(),
+  lesson: lessonSchema,
   practice: questionsSchema,
   quickCheck: questionsSchema,
   readAloud: readAloudSchema,

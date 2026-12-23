@@ -153,11 +153,13 @@ function answerAsShown(question: GivenQuestion, choices: readonly number[]): Que
     case "spoken":
     case "typed":
       return { text: "evaporation" };
+    default:
+      throw new Error("Unknown question format.");
   }
 }
 
 function grade(question: GivenQuestion, answer: QuestionAnswer | null) {
-  const verdict = gradeQuestion({ answer, question });
+  const { verdict } = gradeQuestion({ answer, question });
   return { points: getQuestionPoints({ question, verdict }), verdict };
 }
 
@@ -181,7 +183,7 @@ describe("what was given", () => {
       return gradeQuestion({
         answer: readShownAnswer({ answer: shown, choices, question }),
         question,
-      });
+      }).verdict;
     });
 
     expect(verdicts).toStrictEqual(questions.map(() => "right"));
@@ -251,7 +253,31 @@ describe("what was given", () => {
       showQuestion({ choices: [3, 1, 0, 2].slice(0, 4), question }),
     );
 
-    const words = JSON.stringify(shown);
+    const recording = showQuestion({
+      choices: [],
+      question: {
+        ...typed,
+        set: {
+          count: 1,
+          id: id(51),
+          kind: "audio",
+          listening: {
+            audio: { durationMs: 4000, url: "https://example.com/puddle.mp3" },
+            plays: 2,
+            task: null,
+            title: null,
+            transcript: [{ speaker: "A", text: "It is called evaporation." }],
+          },
+          position: 0,
+          source: null,
+          text: null,
+          title: null,
+          visual: null,
+        },
+      },
+    });
+
+    const words = JSON.stringify([...shown, recording]);
 
     expect(words).not.toMatch(/isCorrect|isTrue|reason|Because|sinks|evaporation|commonMistakes/iu);
     expect(words).toContain("How many in 3 rows of 4?");

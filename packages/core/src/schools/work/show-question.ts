@@ -2,6 +2,7 @@ import { toQuestionView } from "../../learner/_utils/choice-items";
 import { toMathQuestionView } from "../../learner/_utils/math-items";
 import { toTypedQuestionView } from "../../learner/_utils/typed-items";
 import { withWrittenNumbers } from "../../library/items/item-math";
+import { withLearnerVisual } from "../../library/quality/learner-visual";
 import { toOrderedMatchQuestion } from "../../sessions/_utils/match-items";
 import { toArrangedOrderQuestion } from "../../sessions/_utils/order-items";
 import { type GivenQuestion } from "./assignment-content";
@@ -49,6 +50,17 @@ function toView(question: GivenQuestion, choices: readonly number[]) {
   }
 }
 
+/** A recording's words answer its questions, so they stay out until the work is handed in. */
+function hideWords(set: GivenQuestion["set"]): GivenQuestion["set"] {
+  return (
+    set &&
+    withLearnerVisual({
+      ...set,
+      listening: set.listening && { ...set.listening, transcript: null },
+    })
+  );
+}
+
 /** The question as one version asks it, with nothing that gives its answer away. */
 export function showQuestion({
   choices,
@@ -64,7 +76,7 @@ export function showQuestion({
     itemId: question.itemId,
     points: question.points,
     questionId: question.id,
-    set: question.set,
+    set: hideWords(question.set),
     skillId: question.skillId,
   };
 }

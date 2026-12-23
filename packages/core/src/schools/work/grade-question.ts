@@ -20,30 +20,34 @@ export function toBankQuestion<Question extends GivenQuestion>(question: Questio
   return { ...question, image: question.picture, skillId: question.skillId ?? "" };
 }
 
-function isRight(question: GivenQuestion, answer: QuestionAnswer): boolean {
+function gradeByCode(question: GivenQuestion, answer: QuestionAnswer) {
   const item = toBankQuestion(question);
 
   switch (item.format) {
     case "matchPairs":
-      return gradeOrderedMatch({ answer, item, order: savedPlaces(item.content.pairs) }).isCorrect;
+      return gradeOrderedMatch({ answer, item, order: savedPlaces(item.content.pairs) });
     case "multipleChoice":
-    case "trueFalse": {
-      const choice = choiceAnswerSchema.safeParse(answer).data;
-      return choice !== undefined && gradeChoiceAnswer({ answer: choice, item }).isCorrect;
-    }
+    case "trueFalse":
+      return gradeChoiceAnswer({
+        answer: choiceAnswerSchema.safeParse(answer).data ?? { dontKnow: true },
+        item,
+      });
     case "numeric":
       return gradeMathAnswer({
         answer: "number" in answer ? answer.number : null,
         item,
         version: withWrittenNumbers({ ...item.content, language: item.language }),
-      }).isCorrect;
+      });
     case "order":
-      return gradeArrangedOrder({ answer, item, order: savedPlaces(item.content.steps) }).isCorrect;
+      return gradeArrangedOrder({ answer, item, order: savedPlaces(item.content.steps) });
     case "typed":
-      return "text" in answer && matchesAcceptedAnswer({ item, text: answer.text });
+      return {
+        isCorrect: "text" in answer && matchesAcceptedAnswer({ item, text: answer.text }),
+        snapshot: { answer: null },
+      };
     case "essay":
     case "spoken":
-      return false;
+      return { isCorrect: false, snapshot: { answer: null } };
     default:
       throw new Error("Unknown question format.");
   }
@@ -53,25 +57,43 @@ function isBlank(answer: QuestionAnswer | null): boolean {
   return answer === null || ("text" in answer && answer.text.trim() === "");
 }
 
-/** By code alone. Words no listed answer matches wait for the teacher; they're never wrong. */
+function getVerdict({
+  answer,
+  format,
+  isCorrect,
+}: {
+  answer: QuestionAnswer | null;
+  format: GivenQuestion["format"];
+  isCorrect: boolean;
+}): QuestionVerdict {
+  if (answer === null || isBlank(answer)) {
+    return "notAnAnswer";
+  }
+
+  if (isCorrect) {
+    return "right";
+  }
+
+  return "text" in answer && ["essay", "spoken", "typed"].includes(format) ? "waiting" : "wrong";
+}
+
+/**
+ * By code alone. Words no listed answer matches wait for the teacher; they're never wrong. `picked` is the
+ * answer as it reads, null for the student's own words.
+ */
 export function gradeQuestion({
   answer,
   question,
 }: {
   answer: QuestionAnswer | null;
   question: GivenQuestion;
-}): QuestionVerdict {
-  if (answer === null || isBlank(answer)) {
-    return "notAnAnswer";
-  }
+}): { picked: string | null; verdict: QuestionVerdict } {
+  const { isCorrect, snapshot } = gradeByCode(question, answer ?? { dontKnow: true });
 
-  if (isRight(question, answer)) {
-    return "right";
-  }
-
-  return "text" in answer && ["essay", "spoken", "typed"].includes(question.format)
-    ? "waiting"
-    : "wrong";
+  return {
+    picked: answer && "text" in answer ? null : snapshot.answer,
+    verdict: getVerdict({ answer, format: question.format, isCorrect }),
+  };
 }
 
 /** Null while the teacher hasn't said. */
