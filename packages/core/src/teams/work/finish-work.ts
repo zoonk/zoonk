@@ -1,8 +1,9 @@
 import "server-only";
 import { type TeamsCompany, type TeamsPerson, type TransactionClient } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
-import { findRequirement } from "../../requirements/requirements";
+import { findLawCard } from "../../requirements/requirements";
 import { systemDb } from "../access/system-db";
+import { toPersonFacts } from "../required/law-facts";
 import { listNeeds } from "./_utils/list-needs";
 import { lockPeople, lockWork } from "./_utils/lock-people";
 import { readFinished, writeProof } from "./_utils/write-proof";
@@ -104,11 +105,20 @@ async function readForFinish(tx: TransactionClient, { now, organizationId, workI
     db.teamsOwnPart.findMany({ orderBy: { position: "asc" }, where: { workId } }),
   ]);
 
+  const earlier =
+    work?.trainingId &&
+    (await db.teamsProof.findFirst({
+      select: { id: true },
+      where: { personId: work.personId, trainingId: work.trainingId, workId: { not: workId } },
+    }));
+
   return (
     work && {
-      card: work.training?.cardId ? findRequirement(work.training.cardId) : null,
+      card: work.training?.cardId ? findLawCard(work.training.cardId) : null,
       channels: work.training?.situation?.channels ?? null,
       company,
+      facts: toPersonFacts(company, { leads: work.person.groups.some(({ leads }) => leads) }),
+      isFirstTime: !earlier,
       parts,
       today: getPersonDay({ company, now, person: work.person }),
       work,
@@ -124,7 +134,7 @@ async function saveFinished(
   {
     now,
     organizationId,
-    read: { card, channels, parts, today, work },
+    read: { card, channels, facts, isFirstTime, parts, today, work },
     saved,
   }: { now: Date; organizationId: string; read: Read; saved: ReturnType<typeof toColumns> },
 ): Promise<string | null> {
@@ -142,6 +152,8 @@ async function saveFinished(
     work.kind === "training"
       ? await writeProof(tx, {
           card,
+          facts,
+          isFirstTime,
           organizationId,
           parts,
           withoutPractice: channels !== null && !saved.practicedOn && !work.practicedOn,
@@ -194,7 +206,7 @@ export async function finishWork(
   }
 
   const db = systemDb(tx, organizationId);
-  const { card, channels, company, parts, today, work } = read;
+  const { card, channels, company, isFirstTime, parts, today, work } = read;
 
   if (work.doneOn) {
     const proof = await db.teamsProof.findFirst({ where: { correctsId: null, workId } });
@@ -208,7 +220,9 @@ export async function finishWork(
     card,
     channels,
     company,
+    facts: read.facts,
     hasEditions: Boolean(work.training?.editions.length),
+    isFirstTime,
     isTicked: facts.ticked ?? false,
     parts,
     training: work.training,
