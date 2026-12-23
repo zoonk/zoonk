@@ -63,6 +63,10 @@
 - “study time”, the time spent studying: “学習時間”; the time of day the learner studies: “学習する時刻”
 - “You've reached today's study time”: “今日の学習時間に達しました”, in every line that starts with it
 - “Keep Plus” (turns a stopped renewal back on): “Plusを継続する”
+- “company” (one with a page on Zoonk): “企業”, never “会社” or “当社”, which is Zoonk; “learn with a company”: “企業のページで学ぶ”, not “企業で学ぶ”, which reads as learning at the workplace
+- “claim” (a company's page, by proving the website is theirs): “ページのオーナーとして登録する”; “take down” (a page): “取り下げる”
+- “owner” / “admin” (of a company's page): “オーナー” / “管理者”
+- On a company's bill, “finished lesson”: “完了したレッスン”; “AI usage”: “AIの利用”; “billing month”: “請求期間”, not “請求月”, which reads as the month the bill is sent
 
 ## Feature names and states
 

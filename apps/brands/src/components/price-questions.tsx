@@ -56,7 +56,7 @@ function usePriceQuestions() {
       answer: t({
         description: "Answers “What happens if I cancel?” on the companies' prices page.",
         message:
-          "Your page stays up at its zoonk.app address, where people keep learning on their own Zoonk plan. Your lessons stay yours, and you can export them.",
+          "Your page stays up at its zoonk.app address, where people keep learning on their own Zoonk plan. You can keep using your lessons, and export them from your dashboard.",
       }),
       question: t({
         description: "A company asking what happens to its page after it stops paying.",
