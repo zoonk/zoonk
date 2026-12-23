@@ -13,12 +13,13 @@ import { PublicAddress } from "@/components/dashboard/billing/public-address";
 import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { SettingsPage } from "@/components/dashboard/settings/settings-page";
 import { readyOrMissing } from "@/lib/dashboard-answer";
+import { getViewerDay } from "@/lib/viewer-day";
 import { getCompanyBill } from "@zoonk/core/brands/billing/get-company-bill";
 import { isCheckoutUnsaved } from "@zoonk/core/brands/billing/settle-checkout";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { PlanPrices } from "@zoonk/learner-web/brands/plan-prices";
-import { getExtracted, getFormatter } from "next-intl/server";
+import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
 type Bill = Extract<Awaited<ReturnType<typeof getCompanyBill>>, { status: "ready" }>;
@@ -83,7 +84,7 @@ async function PastDue({ month, sponsorEndsAt }: Pick<Bill, "month"> & { sponsor
 }
 
 async function Subscribed({ month, plan }: Pick<Bill, "month" | "plan">) {
-  const [t, format] = await Promise.all([getExtracted(), getFormatter()]);
+  const [t, day] = await Promise.all([getExtracted(), getViewerDay()]);
   const endsAt = plan.status === "canceling" ? new Date(plan.endsAt) : null;
 
   return (
@@ -91,7 +92,7 @@ async function Subscribed({ month, plan }: Pick<Bill, "month" | "plan">) {
       {endsAt && (
         <p className="text-sm">
           {t("Your subscription ends on {date}. Then new lessons use each learner’s own plan.", {
-            date: format.dateTime(endsAt, { dateStyle: "medium" }),
+            date: day(endsAt, { dateStyle: "medium" }),
           })}
         </p>
       )}

@@ -3,6 +3,7 @@ import { DashboardFrame } from "@/components/dashboard/dashboard-frame";
 import { DashboardGate } from "@/components/dashboard/dashboard-gate";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { getRequestSite } from "@zoonk/core/brands/sites/get-site";
+import { LearnerClock } from "@zoonk/learner-web/components/learner/learner-clock";
 import { MAIN_URL } from "@zoonk/utils/url";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -38,7 +39,9 @@ async function TeamDashboard({ children }: { children: React.ReactNode }) {
 
   return (
     <DashboardProvider dashboard={{ companiesUrl, company, person, subscribed }}>
-      <DashboardFrame>{children}</DashboardFrame>
+      <LearnerClock>
+        <DashboardFrame>{children}</DashboardFrame>
+      </LearnerClock>
     </DashboardProvider>
   );
 }

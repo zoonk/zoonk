@@ -9,13 +9,16 @@ import { readyOrMissing } from "@/lib/dashboard-answer";
 import { getBrandHome } from "@zoonk/core/brands/numbers/get-brand-home";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { getSitePage } from "@zoonk/core/brands/sites/get-site";
+import { getStudyTimeZone } from "@zoonk/learner-web/lib/learner/learner-clock";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
 async function HomeContent() {
+  const timeZone = await getStudyTimeZone();
+
   const [home, dashboard] = await Promise.all([
-    getBrandHome().then(readyOrMissing),
+    getBrandHome({ timeZone }).then(readyOrMissing),
     getBrandDashboard().then(readyOrMissing),
   ]);
 

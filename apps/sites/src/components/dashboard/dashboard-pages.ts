@@ -50,8 +50,21 @@ export function useYourPageLabel(): string {
   return t({ description: "Opens the company's own public page.", message: "Your page" });
 }
 
-/** Home is every other page's parent, so it's current only on its own address and on what it leads to. */
+function isUnder(pathname: string, href: string): boolean {
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+/**
+ * Home is every other page's parent, so it's current only on its own address. Changes is one of the
+ * settings, though its address isn't.
+ */
 export function isCurrentPage(pathname: string, href: string): boolean {
-  const under = href === "/dashboard" ? "/dashboard/changes" : href;
-  return pathname === href || pathname === under || pathname.startsWith(`${under}/`);
+  if (href === "/dashboard") {
+    return pathname === href;
+  }
+
+  return (
+    isUnder(pathname, href) ||
+    (href === "/dashboard/settings" && isUnder(pathname, "/dashboard/changes"))
+  );
 }

@@ -1,3 +1,4 @@
+import { getViewerDay } from "@/lib/viewer-day";
 import { type BrandChangeRow } from "@zoonk/core/brands/changes/list-brand-changes";
 import {
   ListGroup,
@@ -15,7 +16,7 @@ import { getReviewWords } from "@zoonk/learner-web/brands/review-words";
 import { findChangedSentence } from "@zoonk/review/compare-text";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
-import { getExtracted, getFormatter } from "next-intl/server";
+import { getExtracted } from "next-intl/server";
 import { UndoChange } from "./undo-change";
 
 const STAFF = { image: null, name: "Zoonk" };
@@ -73,8 +74,8 @@ async function RowWords({ change }: { change: BrandChangeRow }) {
 }
 
 async function ChangeDate({ at }: Pick<BrandChangeRow, "at">) {
-  const format = await getFormatter();
-  return <>{format.dateTime(at, { day: "numeric", month: "short" })}</>;
+  const day = await getViewerDay();
+  return day(at, { day: "numeric", month: "short" });
 }
 
 /** What waits for someone, each opening its review. */

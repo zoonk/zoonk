@@ -1,3 +1,5 @@
+"use client";
+
 import { BRAND_PRICES } from "@zoonk/brand-prices/amounts";
 import { useBrandPriceLines } from "@zoonk/brand-prices/price-lines";
 import { type CompanyMonth } from "@zoonk/core/brands/billing/bill-contract";
@@ -5,7 +7,8 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { PriceRows } from "@zoonk/learner-web/brands/price-rows";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
-import { useExtracted, useFormatter } from "next-intl";
+import { useExtracted } from "next-intl";
+import { useViewerDay } from "../use-viewer-day";
 import { usePrice } from "./use-price";
 
 /** What the running month adds up to, line by line. */
@@ -41,15 +44,11 @@ export function MonthLines({ month }: { month: CompanyMonth }) {
 /** The month so far, against its limit when there is one. */
 export function MonthTotal({ month }: { month: CompanyMonth }) {
   const t = useExtracted();
-  const format = useFormatter();
+  const day = useViewerDay();
   const price = usePrice();
   const { limitCents, limitReached, startsAt, totalCents } = month;
 
-  const since = format.dateTime(new Date(startsAt), {
-    day: "numeric",
-    month: "short",
-    timeZone: "UTC",
-  });
+  const since = day(startsAt, { day: "numeric", month: "short" });
 
   return (
     <div className="flex flex-col gap-1">

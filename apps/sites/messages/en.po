@@ -87,12 +87,13 @@ msgid "Older changes"
 msgstr "Older changes"
 
 #: src/app/[host]/[lang]/dashboard/changes/page.tsx
-#: src/app/[host]/[lang]/dashboard/not-found.tsx
-#: src/app/[host]/[lang]/dashboard/page.tsx
+#: src/app/[host]/[lang]/dashboard/settings/page.tsx
 #: src/components/dashboard/dashboard-pages.ts
-msgctxt "ejEGdx"
-msgid "Home"
-msgstr "Home"
+#: src/components/dashboard/settings/settings-page.tsx
+#: src/components/site-palette.tsx
+msgctxt "D3idYv"
+msgid "Settings"
+msgstr "Settings"
 
 #: src/app/[host]/[lang]/dashboard/courses/[courseId]/[lessonId]/page.tsx
 msgctxt "YrB0ys"
@@ -190,6 +191,13 @@ msgstr "Your jobs page"
 msgctxt "hzSNj4"
 msgid "Dashboard"
 msgstr "Dashboard"
+
+#: src/app/[host]/[lang]/dashboard/not-found.tsx
+#: src/app/[host]/[lang]/dashboard/page.tsx
+#: src/components/dashboard/dashboard-pages.ts
+msgctxt "ejEGdx"
+msgid "Home"
+msgstr "Home"
 
 #: src/app/[host]/[lang]/dashboard/people/[personId]/page.tsx
 #: src/components/dashboard/person-facts.tsx
@@ -314,9 +322,9 @@ msgid "Confirming your payment"
 msgstr "Confirming your payment"
 
 #: src/app/[host]/[lang]/dashboard/settings/billing/page.tsx
-msgctxt "SQKc76"
-msgid "Make every lesson free"
-msgstr "Make every lesson free"
+msgctxt "omMgDC"
+msgid "Your customers learn for free"
+msgstr "Your customers learn for free"
 
 #: src/app/[host]/[lang]/dashboard/settings/billing/page.tsx
 msgctxt "AoIa2C"
@@ -344,14 +352,6 @@ msgstr "Your subscription ends on {date}. Then new lessons use each learner’s 
 msgctxt "GsBRWL"
 msgid "Languages"
 msgstr "Languages"
-
-#: src/app/[host]/[lang]/dashboard/settings/page.tsx
-#: src/components/dashboard/dashboard-pages.ts
-#: src/components/dashboard/settings/settings-page.tsx
-#: src/components/site-palette.tsx
-msgctxt "D3idYv"
-msgid "Settings"
-msgstr "Settings"
 
 #. Opens the company's own public page.
 #: src/app/[host]/[lang]/dashboard/settings/page/page.tsx
@@ -918,6 +918,7 @@ msgstr "Waiting for approval"
 #. A change someone took back later.
 #: src/components/dashboard/changes/change-list.tsx
 #: src/components/dashboard/lesson-editor/lesson-history.tsx
+#: src/components/dashboard/use-publish.ts
 msgctxt "Egy6OC"
 msgid "Undone"
 msgstr "Undone"

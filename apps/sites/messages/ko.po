@@ -87,12 +87,13 @@ msgid "Older changes"
 msgstr ""
 
 #: src/app/[host]/[lang]/dashboard/changes/page.tsx
-#: src/app/[host]/[lang]/dashboard/not-found.tsx
-#: src/app/[host]/[lang]/dashboard/page.tsx
+#: src/app/[host]/[lang]/dashboard/settings/page.tsx
 #: src/components/dashboard/dashboard-pages.ts
-msgctxt "ejEGdx"
-msgid "Home"
-msgstr ""
+#: src/components/dashboard/settings/settings-page.tsx
+#: src/components/site-palette.tsx
+msgctxt "D3idYv"
+msgid "Settings"
+msgstr "설정"
 
 #: src/app/[host]/[lang]/dashboard/courses/[courseId]/[lessonId]/page.tsx
 msgctxt "YrB0ys"
@@ -189,6 +190,13 @@ msgstr ""
 #: src/components/dashboard/dashboard-navigation.tsx
 msgctxt "hzSNj4"
 msgid "Dashboard"
+msgstr ""
+
+#: src/app/[host]/[lang]/dashboard/not-found.tsx
+#: src/app/[host]/[lang]/dashboard/page.tsx
+#: src/components/dashboard/dashboard-pages.ts
+msgctxt "ejEGdx"
+msgid "Home"
 msgstr ""
 
 #: src/app/[host]/[lang]/dashboard/people/[personId]/page.tsx
@@ -314,8 +322,8 @@ msgid "Confirming your payment"
 msgstr ""
 
 #: src/app/[host]/[lang]/dashboard/settings/billing/page.tsx
-msgctxt "SQKc76"
-msgid "Make every lesson free"
+msgctxt "omMgDC"
+msgid "Your customers learn for free"
 msgstr ""
 
 #: src/app/[host]/[lang]/dashboard/settings/billing/page.tsx
@@ -344,14 +352,6 @@ msgstr ""
 msgctxt "GsBRWL"
 msgid "Languages"
 msgstr "언어"
-
-#: src/app/[host]/[lang]/dashboard/settings/page.tsx
-#: src/components/dashboard/dashboard-pages.ts
-#: src/components/dashboard/settings/settings-page.tsx
-#: src/components/site-palette.tsx
-msgctxt "D3idYv"
-msgid "Settings"
-msgstr "설정"
 
 #. Opens the company's own public page.
 #: src/app/[host]/[lang]/dashboard/settings/page/page.tsx
@@ -918,6 +918,7 @@ msgstr ""
 #. A change someone took back later.
 #: src/components/dashboard/changes/change-list.tsx
 #: src/components/dashboard/lesson-editor/lesson-history.tsx
+#: src/components/dashboard/use-publish.ts
 msgctxt "Egy6OC"
 msgid "Undone"
 msgstr ""
