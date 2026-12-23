@@ -7,7 +7,8 @@
   "schedules": {
     "company-bills": { "schedule": "20 * * * *", "function": "cron/company-bills" },
     "daily-sweeps": { "schedule": "0 6 * * *", "function": "cron/daily-sweeps" },
-    "study-reminders": { "schedule": "*/15 * * * *", "function": "cron/study-reminders" }
+    "study-reminders": { "schedule": "*/15 * * * *", "function": "cron/study-reminders" },
+    "team-messages": { "schedule": "5,20,35,50 * * * *", "function": "cron/team-messages" }
   },
   "functions": {
     "src/app/cron/company-bills/route.ts": {
@@ -17,6 +18,9 @@
       "experimentalTriggers": [{ "type": "schedule/v1beta" }]
     },
     "src/app/cron/study-reminders/route.ts": {
+      "experimentalTriggers": [{ "type": "schedule/v1beta" }]
+    },
+    "src/app/cron/team-messages/route.ts": {
       "experimentalTriggers": [{ "type": "schedule/v1beta" }]
     },
     "src/app/v1/generations/*/events/route.ts": { "supportsCancellation": true }
