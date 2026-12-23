@@ -31,7 +31,6 @@ function reportCard(student: string): PrintItem {
         school={SCHOOL}
         signatures={["Responsável"]}
         student={student}
-        tableName="Notas"
       />
     ),
     id: student,

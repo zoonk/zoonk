@@ -45,7 +45,6 @@ function brazilReportCard({ id, student }: { id: string; student: string }): Pri
         school={BRAZIL_SCHOOL}
         signatures={["Direção", "Responsável"]}
         student={student}
-        tableName="Notas e faltas por disciplina"
       />
     ),
     id,
@@ -90,7 +89,6 @@ export const reportCardUs: Sample = {
           school={US_SCHOOL}
           signatures={["Teacher", "Parent or guardian"]}
           student="Ava Brookhollow"
-          tableName="Grades by subject"
         />
       ),
       id: "ava",

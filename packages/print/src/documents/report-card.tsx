@@ -12,8 +12,6 @@ type ReportCardProps = DocumentProps & {
   school: School;
   signatures: string[];
   student: string;
-  /** What the table holds, for someone who hears it, such as "Marks for term 2". */
-  tableName: string;
 };
 
 export function ReportCard({
@@ -25,7 +23,6 @@ export function ReportCard({
   school,
   signatures,
   student,
-  tableName,
   ...document
 }: ReportCardProps) {
   return (
@@ -37,7 +34,6 @@ export function ReportCard({
       <SchoolHeader details={details} school={school} />
       <h1>{student}</h1>
       <table>
-        <caption>{tableName}</caption>
         <thead>
           <tr>
             {columns.map((column) => (

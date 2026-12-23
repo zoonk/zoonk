@@ -2,6 +2,7 @@ import { PDFDict, type PDFDocument, PDFName, type PDFPage, PDFRef } from "pdf-li
 import { markDecoration } from "./mark-decoration";
 import { getContentRefs, readPageContent, readStream } from "./pdf-streams";
 import { type RepeatedTags, finishTags } from "./pdf-tags";
+import { toRealLetter } from "./real-letters";
 
 const LETTERS = PDFName.of("ToUnicode");
 
@@ -35,13 +36,16 @@ function markPage({
   page.node.set(PDFName.of("Contents"), pdf.context.register(stream));
 }
 
-/** Joined letters, as in Arabic or Hindi, get their words from the text beside them and a zero as their own, which PDF/UA refuses. */
-function nameJoinedLetters(pdf: PDFDocument) {
+function nameLetters(pdf: PDFDocument) {
   pdf.context.enumerateIndirectObjects().forEach(([, font]) => {
     const ref = font instanceof PDFDict ? font.get(LETTERS) : undefined;
 
     if (font instanceof PDFDict && ref instanceof PDFRef) {
-      const letters = readStream({ pdf, ref }).replaceAll(/> <0000>$/gmu, "> <FFFD>");
+      const letters = readStream({ pdf, ref }).replaceAll(
+        /(?<=> <)(?:0000|2E[89A-F][\dA-F]|2F[\dA-D][\dA-F])(?=>$)/gmu,
+        (letter) => toRealLetter(letter),
+      );
+
       font.set(LETTERS, pdf.context.register(pdf.context.flateStream(letters)));
       pdf.context.delete(ref);
     }
@@ -79,7 +83,7 @@ export async function finishPdf({
   const repeated = finishTags(pdf);
 
   pdf.getPages().forEach((page) => markPage({ page, pdf, repeated }));
-  nameJoinedLetters(pdf);
+  nameLetters(pdf);
 
   if (sides === 2) {
     startOnFronts({ counts, pdf });

@@ -13,7 +13,7 @@ export const planInEnglish: Sample = {
           lang="en"
           paper="letter"
           school={US_SCHOOL}
-          speakMath={speakFractions("over")}
+          speakMath={speakFractions(({ bottom, top }) => `${top} over ${bottom}`)}
           steps={[
             {
               length: "5 min",
@@ -66,7 +66,7 @@ export const planInTurkish: Sample = {
           lang="tr"
           paper="a4"
           school={TURKEY_SCHOOL}
-          speakMath={speakFractions("bölü")}
+          speakMath={speakFractions(({ bottom, top }) => `${top} bölü ${bottom}`)}
           steps={[
             {
               length: "5 dk",

@@ -51,7 +51,7 @@ export const worksheet: Sample = {
               },
             ]}
             school={MEXICO_SCHOOL}
-            speakMath={speakFractions("sobre")}
+            speakMath={speakFractions(({ bottom, top }) => `${top} sobre ${bottom}`)}
             title="Fracciones que valen lo mismo"
           />
           <AnswerKey
@@ -71,7 +71,7 @@ export const worksheet: Sample = {
             lang="es-MX"
             paper="letter"
             school={MEXICO_SCHOOL}
-            speakMath={speakFractions("sobre")}
+            speakMath={speakFractions(({ bottom, top }) => `${top} sobre ${bottom}`)}
             title="Respuestas"
           />
         </>

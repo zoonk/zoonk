@@ -26,13 +26,18 @@
     box-sizing: border-box;
   }
 
-  :is(h1, h2, p, ol, ul, li, table, caption, th, td) {
+  :is(h1, h2, p, ol, ul, li, table, th, td) {
     margin: 0;
     padding: 0;
     border: 0;
     font-size: inherit;
     list-style: none;
     text-align: start;
+  }
+
+  /* Keeps the space where a line wraps, or a screen reader runs the two words together. */
+  :is(h1, h2, p, li, th, td) {
+    white-space: pre-wrap;
   }
 
   :is(h1, h2, strong, b) {
@@ -65,6 +70,7 @@
 
   math {
     font-family: var(--print-font), math;
+    white-space: normal;
   }
 
   /* A child reads both numbers of a fraction as easily as the words around it, where a screen's math.css draws them small. */
@@ -240,15 +246,6 @@
   table {
     width: 100%;
     border-collapse: collapse;
-  }
-
-  /* Read out before the table; the page's own title says it to the eye. */
-  caption {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
   }
 
   :is(th, td) {

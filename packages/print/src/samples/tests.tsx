@@ -34,7 +34,7 @@ function testInJapanese(student: string): PrintItem {
             { choices: ["2.5 cm", "25 cm", "250 cm", "2500 cm"], text: "2.5 m は何 cm ですか。" },
           ]}
           school={JAPAN_SCHOOL}
-          speakMath={speakFractions("ぶんの")}
+          speakMath={speakFractions(({ bottom, top }) => `${bottom}分の${top}`)}
           student={student}
           title="割合のテスト"
         />
