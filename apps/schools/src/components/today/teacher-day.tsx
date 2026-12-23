@@ -232,7 +232,9 @@ export function TeacherDay({
       )}
 
       {current.length === 0 && !next && !hasMore && (
-        <p className="text-muted-foreground text-sm">{t("No classes coming up")}</p>
+        <p className="text-muted-foreground text-sm">
+          {today.hasClasses ? t("No classes coming up") : t("Nothing to do today")}
+        </p>
       )}
 
       {later.length > 0 && (

@@ -77,6 +77,13 @@ export function FaceGrid({ children, label }: { children: React.ReactNode; label
     });
   });
 
+  // With a keyboard the first name typed counts, with no Tab before it. A phone has nothing to focus.
+  useEffect(() => {
+    if (globalThis.matchMedia("(pointer: fine)").matches) {
+      ref.current?.querySelector<HTMLElement>("[data-face]")?.focus({ preventScroll: true });
+    }
+  }, []);
+
   const findTyped = (faces: HTMLElement[], letter: string) => {
     const now = performance.now();
     const text = now - typed.current.at < TYPING_MS ? typed.current.text + letter : letter;
