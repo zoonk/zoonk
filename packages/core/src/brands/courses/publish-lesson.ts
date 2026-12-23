@@ -1,33 +1,33 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
+import { isJsonObject } from "@zoonk/utils/json";
 import { toJson } from "../../content-fixes/_utils/resolved-change";
 import { contentFixChangesSchema } from "../../content-fixes/contract";
-import { checkItemContent } from "../../content-fixes/handlers/item-content-rules";
 import { checkScreenContentChange } from "../../content-fixes/screen-content-rules";
-import { readLessonMap } from "../../library/lessons/lesson-map";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { getBrandEditor } from "../_utils/brand-actor";
-import { type SeenField } from "../changes/_utils/submit-changes";
 import { type PublishAnswer, toPublishAnswer } from "../changes/publish-answer";
 import { publishBrandChanges, publishPreparedChanges } from "../changes/publish-brand-changes";
+import { readIdeas } from "./_utils/lesson-ideas";
 import {
   type CurrentScreen,
   type NextScreen,
   mergeScreens,
   withoutLostQuotes,
 } from "./_utils/merge-screens";
-import { practicedWith } from "./_utils/practice-questions";
+import { type Part } from "./_utils/publish-part";
+import { readQuestions } from "./_utils/publish-questions";
+import {
+  type AnswerChange,
+  readAnswers,
+  readDrawings,
+  readTopics,
+  toAnswerPart,
+} from "./_utils/publish-saved-answers";
+import { fitBeside, isBesideSame, readBeside, toBesideEntry } from "./_utils/screen-beside";
 import { readEarlierIds } from "./_utils/screen-lineage";
 import { type SentDraft, lessonDraftSchema } from "./lesson-draft-contract";
-import { isSameContent, mergeContent } from "./merge-content";
-
-type Change = { model: string } & Record<string, unknown>;
-
-/** What goes live, and what the person saw in it, which is checked again as it's written. */
-type Part = { fixes: { changes: Change[] }[]; kept: string[]; seen: SeenField[] };
-
-const NOTHING: Part = { fixes: [], kept: [], seen: [] };
+import { isSameContent } from "./merge-content";
 
 const VERSIONS_READ = 40;
 
@@ -74,9 +74,10 @@ async function readLesson({
 
   return {
     findId: (id: string) => names.get(id) ?? null,
-    ideas: readLessonMap(lesson.summary)?.ideas ?? [],
+    ideas: readIdeas(lesson.summary),
     screens: lesson.steps.map((step): CurrentScreen & { version: number } => ({
       ...step,
+      beside: readBeside(step),
       content: isJsonObject(step.content) ? step.content : {},
     })),
     skillIds: lesson.skills.map((link) => link.skillId),
@@ -85,35 +86,59 @@ async function readLesson({
 
 type Lesson = NonNullable<Awaited<ReturnType<typeof readLesson>>>;
 
-function isUntouched({ content, current, draw, pictureId }: NextScreen): boolean {
+function isUntouched({ beside, content, current, draw, pictureId }: NextScreen): boolean {
   return (
     current !== null &&
     draw === undefined &&
+    isBesideSame(beside, current.beside) &&
     pictureId === current.mediaAssetId &&
     isSameContent(content, current.content)
   );
 }
 
-/** Only its words change, so the screen stays the one people are on. */
-function isReworded({ content, current, draw, kind, pictureId }: NextScreen): boolean {
+/**
+ * Only its words change, so the screen stays the one people are on. One that loses its frame or its
+ * underline with them is a new screen, so an undo brings those back too.
+ */
+function isReworded(screen: NextScreen): boolean {
+  const { beside, content, current, draw, kind, pictureId } = screen;
+
   return (
     current !== null &&
     draw === undefined &&
+    isBesideSame(beside, current.beside) &&
+    isBesideSame(beside, fitBeside({ beside, content, kind })) &&
     pictureId === current.mediaAssetId &&
     current.item?.format !== "numeric" &&
     checkScreenContentChange({ after: content, before: current.content, kind }).ok
   );
 }
 
-function toEntry(screen: NextScreen) {
+/** What people get back in the lesson, changed with its screens. */
+type Said = { answers: AnswerChange[]; drawings: { id: string; screenId: string }[] };
+
+function saidOn({ answers = [], current }: NextScreen, said: Said) {
+  const written = current ? said.answers.filter(({ place }) => place.id === current.id) : answers;
+
+  const dropped = said.drawings.filter(({ screenId }) => screenId === current?.id);
+
+  return {
+    ...(written.length > 0 && { answers: written.map(({ asked, text }) => ({ asked, text })) }),
+    ...(dropped.length > 0 && { droppedDrawings: dropped.map(({ id }) => id) }),
+  };
+}
+
+function toEntry(screen: NextScreen, said: Said) {
   const { content, current, draw, kind, pictureId } = screen;
 
   if (current && isUntouched(screen)) {
-    return { id: current.id };
+    return { ...saidOn(screen, said), id: current.id };
   }
 
   return {
     ...(current ? { id: current.id } : { kind }),
+    ...saidOn(screen, said),
+    ...toBesideEntry(screen),
     content,
     ...(draw
       ? { picture: draw }
@@ -124,21 +149,30 @@ function toEntry(screen: NextScreen) {
 type Ideas = NonNullable<SentDraft["ideas"]>;
 
 function toIdeas({ list, was }: Ideas) {
-  return list.map(({ from, label, text }) => {
+  return list.map(({ about, from, label, text }) => {
     const old = from === undefined ? undefined : was[from];
-    return old?.label === label && old.text === text ? { from } : { from, label, text };
+    const isSame = old?.label === label && old.text === text && old.about === about;
+    return isSame ? { from } : { about, from, label, text };
   });
 }
 
 /** Someone else changed the lesson's ideas since, so theirs stay. */
 function areIdeasNew(lesson: Lesson, { was }: Ideas): boolean {
   return (
-    JSON.stringify(was) !==
-    JSON.stringify(lesson.ideas.map(({ label = "", text }) => ({ label, text })))
+    JSON.stringify(was.map(({ about, label, text }) => [about, label, text])) !==
+    JSON.stringify(lesson.ideas.map(({ about, label, text }) => [about, label, text]))
   );
 }
 
-function readScreens(lesson: Lesson, draft: SentDraft): Part | "listChanged" {
+/** On screens that stay as they are, each answer changes alone. */
+function toSaidPart({ answers, drawings }: Said, kept: string[]): Part {
+  const { fixes, seen } = toAnswerPart(answers);
+  const dropped = drawings.map(({ id }) => ({ id, model: "TutorFigure", remove: true }));
+
+  return { fixes: [...fixes, ...(dropped.length > 0 ? [{ changes: dropped }] : [])], kept, seen };
+}
+
+function readScreens(lesson: Lesson, draft: SentDraft, said: Said): Part | "listChanged" {
   const merged = mergeScreens({
     current: lesson.screens,
     findId: lesson.findId,
@@ -155,7 +189,7 @@ function readScreens(lesson: Lesson, draft: SentDraft): Part | "listChanged" {
   const touched = screens.filter((screen) => !isUntouched(screen));
 
   if (!merged.isNewList && !ideas && touched.length === 0) {
-    return { ...NOTHING, kept };
+    return toSaidPart(said, kept);
   }
 
   const gone = merged.isNewList
@@ -166,7 +200,10 @@ function readScreens(lesson: Lesson, draft: SentDraft): Part | "listChanged" {
     ({ content, id }) => ({ field: "content", id, value: toJson(content) }),
   );
 
-  if (!merged.isNewList && !ideas && touched.every((screen) => isReworded(screen))) {
+  // What people get back is written with a new version, so one undo brings all of it back.
+  const isOnlyWords = said.answers.length === 0 && said.drawings.length === 0;
+
+  if (!merged.isNewList && !ideas && isOnlyWords && touched.every((row) => isReworded(row))) {
     const changes = touched.map(({ content, current }) => ({
       id: current?.id,
       model: "Step",
@@ -178,7 +215,7 @@ function readScreens(lesson: Lesson, draft: SentDraft): Part | "listChanged" {
 
   const setScreens = {
     ...(ideas && { ideas: toIdeas(ideas) }),
-    screens: screens.map((screen) => toEntry(screen)),
+    screens: screens.map((screen) => toEntry(screen, said)),
     version: lesson.screens[0]?.version ?? 0,
   };
 
@@ -187,95 +224,6 @@ function readScreens(lesson: Lesson, draft: SentDraft): Part | "listChanged" {
     kept,
     seen,
   };
-}
-
-/** What someone gets back on a screen that stays as it is; one that changes loses its answers. */
-function readAnswers({ answers }: SentDraft): Part {
-  return {
-    fixes: answers.map(({ id, kind, text }) => ({
-      changes: [
-        kind === "buddy"
-          ? { id, model: "TutorSharedAnswer", set: { answer: text } }
-          : { id, model: "AnswerExplanation", set: { explanation: text } },
-      ],
-    })),
-    kept: [],
-    seen: answers.map(({ id, kind, was }) => ({
-      field: kind === "buddy" ? "answer" : "explanation",
-      id,
-      value: was,
-    })),
-  };
-}
-
-type SentQuestion = SentDraft["questions"][number];
-
-function toNewQuestion({ content, lessonId }: { content: JsonObject; lessonId: string }): Part {
-  return { ...NOTHING, fixes: [{ changes: [{ create: { content, lessonId }, model: "Item" }] }] };
-}
-
-async function readQuestions({
-  draft: { lessonId, questions },
-  organizationId,
-  skillIds,
-}: {
-  draft: SentDraft;
-  organizationId: string;
-  skillIds: string[];
-}): Promise<Part[]> {
-  const ids = questions.flatMap((question) => ("id" in question ? [question.id] : []));
-
-  const items = await prisma.item.findMany({
-    where: { ...practicedWith({ organizationId, skillIds }), id: { in: ids }, retiredAt: null },
-  });
-
-  return questions.map((question: SentQuestion): Part => {
-    if (!("id" in question)) {
-      return toNewQuestion({ content: question.content, lessonId });
-    }
-
-    const { id, was } = question;
-    const item = items.find((row) => row.id === id);
-    const theirs = isJsonObject(item?.content) ? item.content : null;
-
-    if (!item || !theirs) {
-      return { ...NOTHING, kept: [id] };
-    }
-
-    if ("isDeleted" in question) {
-      return isSameContent(theirs, was)
-        ? { ...NOTHING, fixes: [{ changes: [{ id, model: "Item", retire: true }] }] }
-        : { ...NOTHING, kept: [id] };
-    }
-
-    const { conflicts, content } = mergeContent({ mine: question.content, theirs, was });
-
-    if (conflicts.length > 0) {
-      return { ...NOTHING, kept: [id] };
-    }
-
-    // New words keep the question and what people answered to it; a new answer key is a new question.
-    const reworded = checkItemContent({
-      byCompany: true,
-      inPlace: true,
-      item,
-      sent: toJson(content),
-    });
-
-    return {
-      fixes: [
-        {
-          changes: [
-            "after" in reworded
-              ? { id, model: "Item", set: { content } }
-              : { id, model: "Item", replace: { content } },
-          ],
-        },
-      ],
-      kept: [],
-      seen: [{ field: "content", id, value: toJson(theirs) }],
-    };
-  });
 }
 
 /** The batch this very press made, when its answer got lost and it's sent again. */
@@ -333,16 +281,27 @@ export async function publishLesson({
     return { status: "notFound" };
   }
 
-  const screens = readScreens(lesson, draft);
+  const { findId, skillIds } = lesson;
+
+  const [{ changes, kept: keptAnswers }, drawings, topics, questions] = await Promise.all([
+    readAnswers({ draft, findId, organizationId, skillIds }),
+    readDrawings(draft),
+    readTopics({ draft, skillIds }),
+    readQuestions({ draft, organizationId, skillIds }),
+  ]);
+
+  const [onScreens, onQuestions] = ["screen", "question"].map((kind) =>
+    changes.filter(({ place }) => place.kind === kind),
+  );
+
+  const screens = readScreens(lesson, draft, { answers: onScreens ?? [], drawings });
 
   if (screens === "listChanged") {
     return { status: "changed" };
   }
 
-  const questions = await readQuestions({ draft, organizationId, skillIds: lesson.skillIds });
-
-  // Answers go first: a new version of the lesson takes along the ones its kept screens have.
-  const parts = [readAnswers(draft), screens, ...questions];
+  const answers = { ...toAnswerPart(onQuestions ?? []), kept: keptAnswers };
+  const parts = [screens, answers, topics, ...questions];
   const fixes = parts.flatMap((part) => part.fixes);
   const kept = parts.flatMap((part) => part.kept);
 

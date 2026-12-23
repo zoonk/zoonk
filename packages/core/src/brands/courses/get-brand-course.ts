@@ -1,4 +1,8 @@
 import "server-only";
+import {
+  type MindMapStructure,
+  mindMapStructureSchema,
+} from "@zoonk/ai/tasks/mind-maps/mind-map-schema";
 import { type CourseLevel, type GenerationStatus, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type BrandRefusal } from "../_utils/brand-actor";
@@ -22,6 +26,8 @@ type OutlineChapter = {
   id: string;
   lessons: OutlineLesson[];
   level: CourseLevel;
+  /** The map people can open after the chapter, once someone asked for it. */
+  map: { hasPicture: boolean; id: string; structure: MindMapStructure } | null;
   title: string;
 };
 
@@ -43,6 +49,16 @@ function toOutline(status: GenerationStatus | null): BrandCourseDetail["outline"
   }
 
   return status === "failed" ? "failed" : "writing";
+}
+
+type MapRow = { id: string; imageUrl: string | null; status: GenerationStatus; structure: unknown };
+
+function toMap(row: MapRow | null): OutlineChapter["map"] {
+  const structure = mindMapStructureSchema.safeParse(row?.structure);
+
+  return row?.status === "completed" && structure.success
+    ? { hasPicture: row.imageUrl !== null, id: row.id, structure: structure.data }
+    : null;
 }
 
 /** One of the company's courses, whole, for its team to put in order. */
@@ -77,6 +93,7 @@ export async function getBrandCourse({
                     },
                     orderBy: { position: "asc" },
                   },
+                  mindMap: { select: { id: true, imageUrl: true, status: true, structure: true } },
                 },
               },
             },
@@ -122,6 +139,7 @@ export async function getBrandCourse({
           title: lesson.title,
         })),
         level,
+        map: toMap(chapter.mindMap),
         title: chapter.title,
       })),
       description: course.description ?? "",

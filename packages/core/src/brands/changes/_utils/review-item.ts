@@ -56,7 +56,7 @@ export type ReviewItem =
       was: number | null;
     }
   /** The lesson's map of ideas, or the words and sentences it teaches. */
-  | { hasUnseen: boolean; kind: "lesson"; lines: ReviewLine[]; of: "ideas" | "words" }
+  | { hasUnseen: boolean; kind: "lesson"; lines: ReviewLine[]; of: "answers" | "ideas" | "words" }
   /** Two problems said in other words and counted as one; `into` is null when they part again. */
   | { into: string | null; kind: "merge"; was: string | null }
   | { change: "archived" | "created" | "removed" | "restored"; kind: "presence" }

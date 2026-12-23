@@ -14,9 +14,16 @@ import { type ScreenLesson } from "./snapshot";
 /** What the map says about an idea before the lesson, and its drawing, tell its old words. */
 function reword(
   old: SavedLessonMapIdea | null | undefined,
-  said: Pick<SavedLessonMapIdea, "about" | "label" | "text">,
+  { about: line, ...words }: Pick<SavedLessonMapIdea, "label" | "text"> & { about?: string | null },
   byCompany: boolean,
 ): SavedLessonMapIdea {
+  const said = { ...words, ...(line && { about: line }) };
+
+  if (line === null && old) {
+    const { about: _about, ...silent } = old;
+    return reword(silent, words, byCompany);
+  }
+
   if (!old || !byCompany || (old.label === said.label && old.text === said.text)) {
     return { ...old, ...said };
   }

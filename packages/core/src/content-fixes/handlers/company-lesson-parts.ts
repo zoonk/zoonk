@@ -122,7 +122,7 @@ export const explanationCreate = createHandler({
 
     return taken > 0 || !normalizedAnswer
       ? { problem: "That answer already has an explanation. Set it instead." }
-      : { row: { ...fields, language, lessonId: screen?.step.lessonId } };
+      : { row: { ...fields, language, ...(screen && { lessonId: screen.step.lessonId }) } };
   },
   row: explanationRow,
   rules:

@@ -60,7 +60,8 @@ const sentence = z.object({
 const idea = z.union([
   z.strictObject({ from: z.int().nonnegative() }),
   z.strictObject({
-    about: text.optional(),
+    /** null takes it off. */
+    about: text.nullable().optional(),
     from: z.int().nonnegative().optional(),
     label: text,
     text,
@@ -71,9 +72,25 @@ const numeric = GENERATED_ITEM_SCHEMAS.numeric
   .pick({ context: true, math: true, question: true })
   .extend({ correctReason: text });
 
+/** What someone typed there, or which of the buddy's suggestions they tapped. */
+const asked = z.discriminatedUnion("kind", [
+  z.strictObject({ kind: z.literal("answer"), words: text }),
+  z.strictObject({
+    kind: z.literal("buddy"),
+    suggestion: z.enum(["simpler", "deeper", "example"]),
+  }),
+]);
+
 const common = {
+  /**
+   * By hand only: what people get back on the screen, written with it. null takes one out, and an
+   * answer nobody names stays as a kept screen's do.
+   */
+  answers: z.array(z.strictObject({ asked, text: text.nullable() })).optional(),
   citation: z.strictObject({ page: sourcePageSchema, sourceId: idSchema }).nullable().optional(),
   content: content.optional(),
+  /** By hand only: what the buddy drew there that goes. */
+  droppedDrawings: z.array(idSchema).optional(),
   /** Sentences of an explanation or worked example that stand out: one framed, one underlined. */
   highlight: z
     .strictObject({ example: text.nullable().optional(), underline: text.nullable().optional() })
@@ -209,6 +226,7 @@ export const storedScreensSchema = z.object({
   before: snapshotSchema,
   changedSentenceIds: z.array(idSchema),
   changedWordIds: z.array(idSchema),
+  droppedDrawings: z.array(idSchema).optional(),
   id: idSchema,
   mediaLinks: z.array(mediaLink).optional(),
   model: z.literal("Lesson"),
@@ -217,6 +235,17 @@ export const storedScreensSchema = z.object({
   proposal: setScreensSchema.nullable(),
   /** For an undo: the screens it puts back, in order, whose saved answers come back with them. */
   restores: z.array(idSchema).optional(),
+  /** What people get back on a screen of the new version, where a person wrote it with the screen. */
+  said: z
+    .array(
+      z.object({
+        after: z.string().nullable(),
+        asked,
+        before: z.string().nullable(),
+        screenId: idSchema,
+      }),
+    )
+    .optional(),
 });
 export type Screen = z.infer<typeof screen>;
 export type ScreenSnapshot = z.infer<typeof snapshotSchema>;

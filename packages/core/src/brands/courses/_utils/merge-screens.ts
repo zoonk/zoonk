@@ -3,8 +3,10 @@ import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { getScreenReadingTexts, holdsQuote } from "../../../library/steps/question-bases";
 import { type SentDraft } from "../lesson-draft-contract";
 import { isSameContent, mergeContent } from "../merge-content";
+import { type ScreenBeside, fitBeside, isBesideSame, mergeBeside } from "./screen-beside";
 
 export type CurrentScreen = Pick<Step, "id" | "kind" | "mediaAssetId" | "position"> & {
+  beside: ScreenBeside;
   content: JsonObject;
   item: Pick<Item, "format"> | null;
 };
@@ -14,6 +16,9 @@ type Edit = NonNullable<Extract<Sent, { id: string }>["edit"]>;
 
 /** A screen as it goes live. `current` is null for one they added. */
 export type NextScreen = {
+  /** What people get back on one they added. */
+  answers?: Extract<Sent, { kind: string }>["answers"];
+  beside: ScreenBeside;
   content: JsonObject;
   current: CurrentScreen | null;
   draw?: { alt: string; prompt: string };
@@ -34,11 +39,11 @@ type MergedScreens =
     };
 
 function toNext(current: CurrentScreen): NextScreen {
-  const { content, kind, mediaAssetId } = current;
-  return { content, current, kind, pictureId: mediaAssetId };
+  const { beside, content, kind, mediaAssetId } = current;
+  return { beside, content, current, kind, pictureId: mediaAssetId };
 }
 
-/** Null when someone else changed the same line or picture since they saw it. */
+/** Null when someone else changed the same line, picture or mark since they saw it. */
 function applyEdit(current: CurrentScreen, edit: Edit): NextScreen | null {
   const { conflicts, content } = mergeContent({
     mine: edit.content,
@@ -46,14 +51,23 @@ function applyEdit(current: CurrentScreen, edit: Edit): NextScreen | null {
     was: edit.was.content,
   });
 
+  const beside = mergeBeside({
+    next: isBesideSame(edit.beside, edit.was.beside)
+      ? edit.beside
+      : fitBeside({ beside: edit.beside, content, kind: current.kind }),
+    theirs: current.beside,
+    was: edit.was.beside,
+  });
+
   const changesPicture = edit.draw !== undefined || edit.pictureId !== edit.was.pictureId;
   const isPictureNew = current.mediaAssetId !== edit.was.pictureId;
 
-  if (conflicts.length > 0 || (changesPicture && isPictureNew)) {
+  if (!beside || conflicts.length > 0 || (changesPicture && isPictureNew)) {
     return null;
   }
 
   return {
+    beside,
     content,
     current,
     draw: edit.draw,
@@ -105,8 +119,8 @@ export function mergeScreens({
 
   const place = (entry: Sent): NextScreen[] => {
     if ("kind" in entry) {
-      const { content, draw, kind, pictureId } = entry;
-      return [{ content, current: null, draw, kind, pictureId }];
+      const { answers, beside, content, draw, kind, pictureId } = entry;
+      return [{ answers, beside, content, current: null, draw, kind, pictureId }];
     }
 
     const screen = find(entry.id);

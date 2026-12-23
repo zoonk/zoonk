@@ -685,8 +685,8 @@ describe("a lesson's whole content, changed by hand", () => {
       press({
         answers: [
           {
-            id: theirs.answerExplanation.id,
-            kind: "answer",
+            asked: { kind: "answer", words: theirs.answerExplanation.normalizedAnswer },
+            placeId: theirs.answerExplanation.stepId ?? "",
             text: "Mine",
             was: theirs.answerExplanation.explanation,
           },
