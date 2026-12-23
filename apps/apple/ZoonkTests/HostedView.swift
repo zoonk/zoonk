@@ -126,10 +126,26 @@ extension XCTestCase {
       return ready != nil
     }
     let element = try XCTUnwrap(ready, file: file, line: line)
-    guard element.accessibilityActivate() else {
+    guard element.accessibilityActivate() || pressAlertButton(element, in: window) else {
       XCTFail("\(element.accessibilityLabel ?? "Control") didn't act", file: file, line: line)
       throw HostedActivationFailure()
     }
+  }
+
+  /// On iOS 26 every alert's button, a plain UIKit one's too, leaves its activation to the touch
+  /// VoiceOver sends next, which a test can't, so the alert closes and the button's action runs.
+  @MainActor
+  private func pressAlertButton(_ element: NSObject, in window: UIWindow) -> Bool {
+    var controller = window.rootViewController
+    while let next = controller?.presentedViewController { controller = next }
+    guard let alert = controller as? UIAlertController,
+      let action = alert.actions.first(where: { $0.title == element.accessibilityLabel }),
+      let handler = action.value(forKey: "handler")
+    else { return false }
+    typealias Handler = @convention(block) (UIAlertAction) -> Void
+    let run = unsafeBitCast(handler as AnyObject, to: Handler.self)
+    alert.dismiss(animated: true) { run(action) }
+    return true
   }
 
   @MainActor
