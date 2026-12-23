@@ -3,9 +3,10 @@ import { BRAND_READ_SCOPE } from "@zoonk/auth/brand-access-contract";
 import { type ContentFixStatus, type ContentFixUnit, type Sql, prisma, sql } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { DASHBOARD_CLIENT } from "../../companies/company-caller";
+import { type CompanyAuthor, getCompanyEditor } from "../../companies/get-company-editor";
 import { withoutTeamOnly } from "../../content-fixes/_utils/team-only-batches";
 import { contentFixChangesSchema } from "../../content-fixes/contract";
-import { type BrandActor, type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
+import { type BrandRefusal } from "../_utils/brand-actor";
 import { getPersonName, toNamedPerson } from "../_utils/person-name";
 import { canGoBack } from "./_utils/can-undo";
 import {
@@ -91,7 +92,7 @@ function findNewest({ after, organizationId, show }: Listing & { organizationId:
 
 /** A full page of what this person or tool may see: one left out makes room for the next. */
 async function findShown(
-  actor: BrandActor,
+  actor: CompanyAuthor,
   { after, show }: Listing,
 ): Promise<{ batchId: string; id: string }[]> {
   const found = await findNewest({ after, organizationId: actor.organizationId, show });
@@ -125,7 +126,7 @@ export async function listBrandChanges({
   organizationId?: string;
   show: "history" | "waiting";
 }): Promise<BrandRefusal | { changes: BrandChangeRow[]; next: string | null; status: "ready" }> {
-  const actor = await getBrandActor({
+  const actor = await getCompanyEditor({
     organizationId,
     role: "member",
     toolScope: BRAND_READ_SCOPE,

@@ -6,17 +6,13 @@ import { PASSKEY_REGISTRATION_ORIGIN } from "@zoonk/auth/passkeys/relying-party"
 import { type ContentFix, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type PasskeyHold, passPasskeyGate } from "../../approvals/passkey-gate";
+import { type CompanyAuthor, getCompanyEditor } from "../../companies/get-company-editor";
 import { applyApprovedBatch } from "../../content-fixes/_utils/apply-approved-batch";
 import { closeProposed } from "../../content-fixes/_utils/close-proposed";
 import { type ContentFixOutcome, readOutcomes } from "../../content-fixes/_utils/decision";
 import { ofScope } from "../../content-fixes/_utils/fix-scope";
 import { withoutTeamOnly } from "../../content-fixes/_utils/team-only-batches";
-import {
-  type BrandActor,
-  type BrandRefusal,
-  getBrandActor,
-  getBrandEditor,
-} from "../_utils/brand-actor";
+import { type BrandRefusal } from "../_utils/brand-actor";
 import { logBrandChange } from "./_utils/log-change";
 import { companyScope } from "./_utils/submit-changes";
 
@@ -24,7 +20,7 @@ type Decided = { fixes: ContentFixOutcome[]; status: "decided" };
 
 /** Names this person's decision on exactly these changes, media included, as they are now. */
 export function digestReview(
-  { organizationId, userId }: Pick<BrandActor, "organizationId" | "userId">,
+  { organizationId, userId }: Pick<CompanyAuthor, "organizationId" | "userId">,
   fixes: readonly Pick<ContentFix, "changes" | "effects" | "id" | "media">[],
 ): string {
   const shown = fixes
@@ -54,7 +50,7 @@ export async function approveBrandChanges({
   organizationId: string;
   reviewed: string;
 }): Promise<BrandRefusal | Decided | PasskeyHold | { status: "changed" | "subscriptionNeeded" }> {
-  const actor = await getBrandEditor({ organizationId, role: "admin" });
+  const actor = await getCompanyEditor({ needsPlan: true, organizationId, role: "admin" });
 
   if (actor.status !== "ready") {
     return actor;
@@ -101,7 +97,7 @@ export async function approveBrandChanges({
 
 async function applyDecided(
   action: "approve" | "resume",
-  actor: BrandActor,
+  actor: CompanyAuthor,
   batchId: string,
 ): Promise<Decided> {
   const { fixes } = await applyApprovedBatch({
@@ -126,7 +122,7 @@ export async function resumeBrandChanges({
   batchId: string;
   organizationId: string;
 }): Promise<BrandRefusal | Decided | { status: "subscriptionNeeded" }> {
-  const actor = await getBrandEditor({ organizationId, role: "admin" });
+  const actor = await getCompanyEditor({ needsPlan: true, organizationId, role: "admin" });
 
   if (actor.status !== "ready") {
     return actor;
@@ -142,7 +138,7 @@ async function close({
   onlyOwn,
 }: {
   action: "reject" | "withdraw";
-  actor: BrandActor;
+  actor: CompanyAuthor;
   batchId: string;
   onlyOwn: boolean;
 }): Promise<BrandRefusal | (Decided & { closed: number })> {
@@ -180,7 +176,7 @@ export async function rejectBrandChanges({
   batchId: string;
   organizationId?: string;
 }) {
-  const actor = await getBrandActor({ organizationId, role: "admin" });
+  const actor = await getCompanyEditor({ organizationId, role: "admin" });
 
   return actor.status === "ready"
     ? close({ action: "reject", actor, batchId, onlyOwn: false })
@@ -195,7 +191,7 @@ export async function withdrawBrandChanges({
   batchId: string;
   organizationId?: string;
 }) {
-  const actor = await getBrandActor({
+  const actor = await getCompanyEditor({
     organizationId,
     role: "member",
     toolScope: BRAND_PROPOSE_SCOPE,

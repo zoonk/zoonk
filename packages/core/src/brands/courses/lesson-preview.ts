@@ -4,6 +4,7 @@ import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { getCompanyEditor } from "../../companies/get-company-editor";
 import { toCheckResult } from "../../lesson-player/_utils/check-results";
 import { gradeLessonAnswer } from "../../lesson-player/_utils/grade-lesson-answer";
 import { playableStepInclude } from "../../lesson-player/_utils/lesson-rows";
@@ -25,7 +26,7 @@ import {
 } from "../../lesson-player/playable-lesson";
 import { type LessonScreenSuggestion } from "../../lesson-questions/contract";
 import { findAnswerExplanation } from "../../library/items/answer-explanations";
-import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
+import { type BrandRefusal } from "../_utils/brand-actor";
 
 /** What the buddy already has to say on a screen, by the suggestion that asks for it. */
 type ReadyAnswers = Partial<Record<LessonScreenSuggestion, string>>;
@@ -62,7 +63,7 @@ export async function getLessonPreview({
   lessonId: string;
   organizationId?: string;
 }): Promise<BrandRefusal | { preview: LessonPreview; status: "ready" }> {
-  const actor = await getBrandActor({ organizationId, role: "member" });
+  const actor = await getCompanyEditor({ organizationId, role: "member" });
 
   if (actor.status !== "ready") {
     return actor;
@@ -172,7 +173,7 @@ export async function checkPreviewAnswer({
   input: unknown;
   organizationId?: string;
 }): Promise<PreviewCheck> {
-  const actor = await getBrandActor({ organizationId, role: "member" });
+  const actor = await getCompanyEditor({ organizationId, role: "member" });
 
   if (actor.status !== "ready") {
     return actor;

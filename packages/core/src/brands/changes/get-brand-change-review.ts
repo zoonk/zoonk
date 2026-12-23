@@ -4,11 +4,12 @@ import { BRAND_PRICES } from "@zoonk/brand-prices/amounts";
 import { type ContentFix, type ContentFixStatus, type ContentFixUnit, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { DASHBOARD_CLIENT } from "../../companies/company-caller";
+import { getCompanyEditor } from "../../companies/get-company-editor";
 import { withoutTeamOnly } from "../../content-fixes/_utils/team-only-batches";
 import { type StoredChange, contentFixChangesSchema } from "../../content-fixes/contract";
 import { readContentFixMedia } from "../../content-fixes/media-schema";
 import { getMemberSession, getSession } from "../../users/get-session";
-import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
+import { type BrandRefusal } from "../_utils/brand-actor";
 import { toNamedPerson } from "../_utils/person-name";
 import { isCompanyFull } from "../billing/full-bills";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
@@ -176,7 +177,7 @@ export async function getBrandChangeReview({
     return findRefusal();
   }
 
-  const actor = await getBrandActor({
+  const actor = await getCompanyEditor({
     organizationId,
     role: "member",
     toolScope: BRAND_READ_SCOPE,

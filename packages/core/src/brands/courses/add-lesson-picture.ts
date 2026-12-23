@@ -7,6 +7,7 @@ import { OWN_FILES_WEB_PATH, toOwnFileUrl } from "@zoonk/utils/user-blobs";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import sharp from "sharp";
 import { z } from "zod";
+import { getCompanyEditor } from "../../companies/get-company-editor";
 import { optimizeImage } from "../../images/optimize-image";
 import { COMPANY_WRITER } from "../../library/courses/whole-course";
 import { uploadImageFile } from "../../library/media/_utils/save-image-asset";
@@ -16,7 +17,7 @@ import {
   deleteUploadedBlob,
   readUploadedBlob,
 } from "../../library/sources/upload-blob";
-import { type BrandRefusal, getBrandEditor } from "../_utils/brand-actor";
+import { type BrandRefusal } from "../_utils/brand-actor";
 import { isCompanyFile } from "../documents/_utils/company-file";
 
 /** Twice what the widest screen of a lesson draws. */
@@ -79,7 +80,7 @@ export async function addLessonPicture({
   | { picture: { id: string; url: string }; status: "added" }
   | { status: "invalid" | "subscriptionNeeded" }
 > {
-  const editor = await getBrandEditor({ organizationId: asked, role: "member" });
+  const editor = await getCompanyEditor({ needsPlan: true, organizationId: asked, role: "member" });
 
   if (editor.status !== "ready") {
     return editor;

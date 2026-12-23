@@ -1,9 +1,9 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { prisma } from "@zoonk/db";
+import { getCompanyEditor } from "../../companies/get-company-editor";
 import { toJson } from "../../content-fixes/_utils/resolved-change";
 import { checkScreenContentChange } from "../../content-fixes/screen-content-rules";
-import { getBrandEditor } from "../_utils/brand-actor";
 import { type PublishAnswer, toPublishAnswer } from "../changes/publish-answer";
 import { publishBrandChanges, publishPreparedChanges } from "../changes/publish-brand-changes";
 import { type EditedLesson, readEditedLesson } from "./_utils/edited-lesson";
@@ -245,7 +245,7 @@ export async function publishLesson({
   input: unknown;
   organizationId?: string;
 }): Promise<PublishAnswer> {
-  const editor = await getBrandEditor({ organizationId: asked, role: "member" });
+  const editor = await getCompanyEditor({ needsPlan: true, organizationId: asked, role: "member" });
 
   if (editor.status !== "ready") {
     return editor;
