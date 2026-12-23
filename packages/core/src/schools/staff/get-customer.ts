@@ -2,40 +2,19 @@ import "server-only";
 import { type OrganizationContract, prisma } from "@zoonk/db";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { isUuid } from "@zoonk/utils/uuid";
-import { getContractStage, pickContract } from "../../contracts/contract-needs";
+import { pickContract } from "../../contracts/contract-needs";
+import { readHeldPlans } from "../../contracts/find-plans";
+import { SHOWN_CONTRACT_FIELDS, toShownContract } from "../../contracts/shown-contract";
 import { getStaffSessionUser } from "../../staff/_utils/staff-session";
 import { sumStudents } from "./customer-row";
 import { readMonthlyUse } from "./monthly-use";
 
-const CONTRACT_FIELDS = {
-  payments: { orderBy: { dueOn: "asc" as const } },
-  subscription: { select: { plan: true } },
-} as const;
-
-type StoredContract = NonNullable<Awaited<ReturnType<typeof findRequest>>>;
-
 function findRequest(id: string) {
   return prisma.organizationContract.findFirst({
-    include: CONTRACT_FIELDS,
+    include: SHOWN_CONTRACT_FIELDS,
     where: { id, organizationId: null, product: "schools" },
   });
 }
-
-/** Amounts leave as plain numbers, which hold any contract to the cent. */
-function toContract({ payments, price, subscription, ...contract }: StoredContract, today: string) {
-  return {
-    ...contract,
-    payments: payments.map(({ amount, ...payment }) => ({
-      ...payment,
-      amount: amount === null ? null : Number(amount),
-    })),
-    plan: subscription?.plan ?? null,
-    price: price === null ? null : Number(price),
-    stage: getContractStage({ ...contract, payments, price }, today),
-  };
-}
-
-export type CustomerContract = ReturnType<typeof toContract>;
 
 /** The names of our team in a customer's history. */
 async function readStaffNames(ids: readonly (string | null)[]): Promise<Record<string, string>> {
@@ -68,7 +47,7 @@ async function readSchool(id: string) {
       where: { id },
     }),
     prisma.organizationContract.findMany({
-      include: CONTRACT_FIELDS,
+      include: SHOWN_CONTRACT_FIELDS,
       orderBy: [{ startsOn: "desc" }, { createdAt: "desc" }],
       where: { organizationId: id, product: "schools" },
     }),
@@ -117,12 +96,14 @@ export async function getSchoolCustomer(id: string) {
   ]);
 
   const shown = pickContract(contracts, today);
+  const plans = await readPlans({ parent, school });
 
   return {
     agreements: [school, ...schools].flatMap((one) => toAgreements(one)),
-    contracts: contracts.map((contract) => toContract(contract, today)),
+    contracts: contracts.map((contract) => toShownContract(contract, today)),
     currentId: shown?.id ?? null,
     names,
+    plans,
     school: {
       color: school.color,
       confirmedAt: school.confirmedAt,
@@ -146,6 +127,43 @@ export async function getSchoolCustomer(id: string) {
   };
 }
 
+/**
+ * Every plan a new one for this customer could meet: its own, its schools' and what its network lends it.
+ * Days are the customer's own.
+ */
+async function readPlans({
+  parent,
+  school,
+}: {
+  parent: { id: string; name: string } | null;
+  school: { id: string; name: string; schools: { id: string; name: string }[]; timeZone: string };
+}) {
+  const { id, schools, timeZone } = school;
+  const known = [school, ...schools, ...(parent ? [parent] : [])];
+
+  const plans = await readHeldPlans({
+    organizationIds: known.map((one) => one.id),
+    product: "schools",
+  });
+
+  return plans
+    .filter(
+      ({ coveredIds, referenceId }) =>
+        referenceId !== parent?.id || coveredIds.length === 0 || coveredIds.includes(id),
+    )
+    .map(({ coveredIds, endsAt, id: planId, plan, provider, referenceId, startsAt }) => ({
+      /** Empty for all of theirs. */
+      covers: referenceId !== id && referenceId !== parent?.id ? [referenceId] : coveredIds,
+      endsOn: endsAt && getIsoDay({ now: new Date(endsAt.getTime() - 1), timeZone }),
+      id: planId,
+      isCard: provider !== "zoonk",
+      isLent: referenceId === parent?.id,
+      plan,
+      signer: known.find((one) => one.id === referenceId)?.name ?? "",
+      startsOn: getIsoDay({ now: startsAt, timeZone }),
+    }));
+}
+
 export type SchoolCustomerDetail = Extract<
   Awaited<ReturnType<typeof getSchoolCustomer>>,
   { status: "ready" }
@@ -163,7 +181,7 @@ export async function getContractRequest(id: string) {
 
   return request
     ? {
-        request: toContract(request, request.createdAt.toISOString().slice(0, 10)),
+        request: toShownContract(request, request.createdAt.toISOString().slice(0, 10)),
         status: "ready" as const,
       }
     : { status: "notFound" as const };

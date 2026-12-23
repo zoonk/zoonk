@@ -12,6 +12,7 @@ import { type StaffWriteHold } from "../../staff/staff-write-hold";
 import { setUpNewSchool } from "../access/in-schools";
 import { toSchoolTarget } from "../access/targets";
 import { writeSchoolHistory } from "../history/write-history";
+import { findPlace } from "../places/find-place";
 
 const MAX_NAME = 120;
 const MOST_FOUND = 100;
@@ -40,7 +41,11 @@ export async function findSchoolsToOpen(typed: string) {
     where: { AND: query.split(" ").map((word) => ({ searchName: { contains: word } })) },
   });
 
-  return found.map(({ _count, ...school }) => ({ ...school, isHere: _count.schools > 0 }));
+  return found.map(({ _count, ...school }) => ({
+    ...school,
+    isHere: _count.schools > 0,
+    timeZone: findPlace({ code: school.place }).timeZone ?? null,
+  }));
 }
 
 export type SchoolToOpen = Awaited<ReturnType<typeof findSchoolsToOpen>>[number];

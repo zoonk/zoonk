@@ -1,6 +1,7 @@
 import "server-only";
 import { type SchoolWhereInput, prisma } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
+import { cache } from "react";
 import { CONTRACT_PLANS } from "../../contracts/contract-terms";
 import { getStaffSessionUser } from "../../staff/_utils/staff-session";
 import {
@@ -42,7 +43,7 @@ function toStored({ confirmedAt, officialSchool, ...school }: FoundSchool): Stor
 }
 
 /** Every school and network with a plan, a trial or a question, and by name the ones with none. */
-async function readCustomers(search?: string): Promise<SchoolCustomer[]> {
+const readCustomers = cache(async (search?: string): Promise<SchoolCustomer[]> => {
   const [contracts, cards, waiting] = await Promise.all([
     prisma.organizationContract.findMany({
       include: {
@@ -91,7 +92,7 @@ async function readCustomers(search?: string): Promise<SchoolCustomer[]> {
 
   const requests = contracts.filter(({ organizationId }) => organizationId === null);
   return [...requests.map((contract) => toRequest(contract)), ...customers];
-}
+});
 
 function isInView({ needs, stage }: SchoolCustomer, view: CustomerView): boolean {
   if (view === "all") {
