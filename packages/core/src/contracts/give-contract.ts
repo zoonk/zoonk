@@ -253,18 +253,17 @@ export async function giveContract({
 
     const lastDay = addIsoDays({ day: terms.startsOn, days: -1 });
 
-    await Promise.all(
-      onDays.map(({ id }) =>
-        shortenContract({
-          lastDay,
-          staffId: gate.userId,
-          subscriptionId: id,
-          timeZone: signer.timeZone,
-          tx,
-          why: null,
-        }),
-      ),
-    );
+    for (const { id } of onDays) {
+      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+      await shortenContract({
+        lastDay,
+        staffId: gate.userId,
+        subscriptionId: id,
+        timeZone: signer.timeZone,
+        tx,
+        why: null,
+      });
+    }
 
     const contractId = await saveContract({
       input,

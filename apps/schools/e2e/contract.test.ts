@@ -46,11 +46,16 @@ test("whoever handles the money sees what was agreed and what's late, and a teac
   await expect(main.getByText("$4,800").first()).toBeVisible();
   await expect(main.getByText("1 of 400")).toBeVisible();
   await expect(main.getByText("Late")).toBeVisible();
-  await expect(main.getByText("Lessons students do on their own aren’t in it.")).toBeVisible();
+
+  // Settings, hidden under this page, has the same line after the plan's name.
+  await expect(
+    main.getByText("Lessons students do on their own aren’t in it.", { exact: true }),
+  ).toBeVisible();
 
   const teacherPage = await teacher.newPage();
   await teacherPage.goto("/settings/contract");
 
+  await expect(teacherPage.getByRole("heading", { name: "This page isn’t here" })).toBeVisible();
   await expect(teacherPage.getByRole("link", { name: "Riverbend School" })).toBeVisible();
   await expect(teacherPage.getByText("$4,800")).toHaveCount(0);
 
