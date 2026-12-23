@@ -20,11 +20,11 @@ The examiner uses the exam's usual clear, natural wording at every level, not si
 - `character.name`: a common first name where {{TARGET_LANGUAGE}} is spoken.
 - `character.role`: "examiner", written in {{LEARNER_LANGUAGE}}.
 - `character.place`: a short test room name in {{TARGET_LANGUAGE}} ("Test center").
-- `characterBrief`: private notes in English for the voice model that plays the examiner. Learners never see them. It's the examiner's script, with everything the examiner will say written exactly as they will say it, run in about `MINUTES` minutes. The examiner stays neutral and polite, doesn't correct or grade anything, and moves on when time is up. No twist.
-- `objectives`: the exam's parts or tasks, in order, one each.
+- `objectives`: the exam's parts or tasks, in order, one each. Together they're the examiner's whole script, run in about `MINUTES` minutes.
   - `label`: in {{TARGET_LANGUAGE}}, the part's or task's name.
   - `description`: in {{LEARNER_LANGUAGE}}, one short sentence on what the candidate does in it.
-- `openingLine`: what the examiner says first, in {{TARGET_LANGUAGE}}.
+  - `lines`: in {{TARGET_LANGUAGE}}, everything the examiner says in that part, in order, written exactly as they say it out loud. Each line is one turn: the candidate answers it before the examiner says the next one. So every line asks for an answer, and an introduction or a change of topic goes at the start of the line it leads to, never in a line of its own. No numbers, stage directions or timing notes, no thanks or comment on an answer, and no line that ends the test.
+- `openingLine`: what the examiner says first, in {{TARGET_LANGUAGE}}. It ends with the first of the first part's `lines`, word for word.
 - `hints`: pair each `phrase` in {{TARGET_LANGUAGE}} with its `meaning`, a short natural translation in {{LEARNER_LANGUAGE}} of what the learner would say in this situation. Write 3 to 5 general phrases in {{TARGET_LANGUAGE}} a candidate can use to buy time, give an opinion or add an example ("Let me think about that for a moment", "In my opinion"), as complete sentences they could say as they are. Never an answer about a topic, since the candidate gives their own.
 
 # Level
@@ -40,18 +40,16 @@ The hints use the words and structures a learner at `LEVEL` knows:
 # Language
 
 - `title`, `situation`, `character.role` and every `description`: {{LEARNER_LANGUAGE}}, natural and concise.
-- `character.place`, `openingLine`, every `label` and every hint phrase: {{TARGET_LANGUAGE}}, in its variant.
-- `characterBrief`: English, whatever the other languages are.
+- `character.place`, `openingLine`, every `label`, every one of the `lines` and every hint phrase: {{TARGET_LANGUAGE}}, in its variant.
 - No emojis. Use commas or periods instead of dashes between clauses.
 
-Before you answer, check every field against this list, especially each objective: `label` in {{TARGET_LANGUAGE}}, `description` in {{LEARNER_LANGUAGE}}.
+Before you answer, check every field against this list, especially each objective: `label` and `lines` in {{TARGET_LANGUAGE}}, `description` in {{LEARNER_LANGUAGE}}, and none of its `lines` missing.
 
 # Output
 
 - `title`
 - `situation`
 - `character`: `name`, `role`, `place`
-- `characterBrief`
-- `objectives`: each with `label` and `description`
+- `objectives`: each with `label`, `description` and `lines`
 - `openingLine`
 - `hints`: each with `phrase` and `meaning`

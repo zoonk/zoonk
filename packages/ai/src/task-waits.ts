@@ -23,7 +23,6 @@ export const TASK_WAITS = {
   "cite-material": "later",
   "compare-release-lessons": "later",
   "conversation-feedback": "learner",
-  "conversation-objectives": "learner",
   "conversation-scenario": "soon",
   "course-details": "soon",
   "course-icon": "soon",

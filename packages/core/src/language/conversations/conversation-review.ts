@@ -14,8 +14,7 @@ import { loadLanguageSkillEvidence } from "../levels/record-language-evidence";
 import {
   type ExamScore,
   type WrittenFeedback,
-  checkReviewedObjectives,
-  getExamTaskObjectives,
+  getFinishedParts,
   scoreReviewedExam,
   writeCallReviewFeedback,
 } from "./_utils/conversation-feedback";
@@ -28,10 +27,9 @@ import { settleConversation } from "./_utils/settle-conversation";
 import { getSpeakingEvidence } from "./_utils/speaking-evidence";
 import { type ReviewClaim } from "./claim-conversation-review";
 import { type ConversationTurn, conversationFeedbackSchema } from "./conversation-contract";
-import { getMetObjectives } from "./conversation-rules";
 import { type OwnedConversation, findOwnedConversation } from "./get-language-conversation";
 
-export type ConversationReview = { feedback: WrittenFeedback | null; objectivesMet: string[] };
+export type ConversationReview = { feedback: WrittenFeedback | null };
 
 export type ConversationReviewInput = {
   connectionId: string;
@@ -94,7 +92,6 @@ function readKeptReview(row: ConversationRow): ConversationReview | null {
         runId: row.runId,
       },
     },
-    objectivesMet: row.objectivesMet,
   };
 }
 
@@ -120,7 +117,7 @@ async function keepReview({
     await lockUsageForViewer({ transaction, userId });
 
     const { count } = await transaction.languageConversation.updateMany({
-      data: { feedback, objectivesMet: review.objectivesMet, ...provenance },
+      data: { feedback, ...provenance },
       where: { id: conversationId, reviewRunId: runId, status: "ready" },
     });
 
@@ -141,13 +138,7 @@ async function readReview({ conversationId, spokenSeconds, turns, userId }: Revi
   return { call, kept: readKeptReview(owned.row) };
 }
 
-/** One of the review's model calls. Does not store the transcript; a model failure throws. */
-export async function checkConversationCallObjectives(input: ReviewStepInput): Promise<string[]> {
-  const { call, kept } = await readReview(input);
-  return kept ? kept.objectivesMet : checkReviewedObjectives(call);
-}
-
-/** The exam score runs alongside the part check. */
+/** Does not store the transcript; a model failure throws. */
 export async function scoreConversationCall(input: ReviewStepInput): Promise<ExamScore> {
   const { call, kept } = await readReview(input);
   return kept ? { exam: true, feedback: kept.feedback } : scoreReviewedExam(call);
@@ -155,24 +146,17 @@ export async function scoreConversationCall(input: ReviewStepInput): Promise<Exa
 
 /** Kept on the call, so a retried settle reads the same review back. */
 export async function writeConversationCallReview({
-  objectivesMet,
   runId,
   score,
   ...input
-}: ReviewStepInput & {
-  objectivesMet: string[];
-  runId: string;
-  score: ExamScore;
-}): Promise<ConversationReview> {
+}: ReviewStepInput & { runId: string; score: ExamScore }): Promise<ConversationReview> {
   const { call, kept } = await readReview(input);
 
   if (kept) {
     return kept;
   }
 
-  const feedback = score.exam ? score.feedback : await writeCallReviewFeedback(call);
-
-  const review = { feedback, objectivesMet };
+  const review = { feedback: score.exam ? score.feedback : await writeCallReviewFeedback(call) };
 
   await keepReview({ conversationId: input.conversationId, review, runId, userId: input.userId });
   return review;
@@ -236,15 +220,13 @@ export async function settleConversationReview({
 }): Promise<ConversationReviewOutcome> {
   const { level, owned, scenario } = await loadReviewedCall({ conversationId, userId });
 
-  const { feedback, objectivesMet } = review ?? {
-    feedback: null,
-    objectivesMet: scenario.examTask
-      ? getExamTaskObjectives({ scenario, turns })
-      : getMetObjectives({
-          labels: owned.row.objectivesMet,
-          objectives: scenario.objectives ?? [],
-        }),
-  };
+  const feedback = review?.feedback ?? null;
+
+  const objectivesMet = getFinishedParts({
+    objectivesMet: owned.row.objectivesMet,
+    scenario,
+    turns,
+  });
 
   const answers = turns.filter(
     (turn, index) => turn.speaker === "learner" && turns[index - 1]?.speaker !== "learner",

@@ -7,12 +7,12 @@ import { findPlainTextProblems, repairPlainText } from "./learner-text";
 export function checkScenarioText({
   characterBrief,
   ...shown
-}: GenerateConversationScenarioSchema & {
+}: Omit<GenerateConversationScenarioSchema, "characterBrief"> & {
+  characterBrief?: string;
   objectives?: z.infer<typeof mockScenarioSchema>["objectives"];
 }) {
   const repaired = mockScenarioSchema
     .partial({ objectives: true })
-    .omit({ characterBrief: true })
     .extend({ hintPairs: hintPairsSchema.optional(), hints: z.array(z.string()) })
     .parse(mapJsonStrings(shown, repairPlainText));
 
@@ -21,6 +21,6 @@ export function checkScenarioText({
   return {
     problems: findPlainTextProblems(shown),
     remaining,
-    scenario: { ...repaired, characterBrief },
+    scenario: { ...repaired, ...(characterBrief !== undefined && { characterBrief }) },
   };
 }

@@ -98,7 +98,6 @@ export const boundaries = {
   },
   "@zoonk/ai/tasks/language/check-sentence-orders": { checkSentenceOrders: vi.fn() },
   "@zoonk/ai/tasks/language/conversation-feedback": { writeConversationFeedback: vi.fn() },
-  "@zoonk/ai/tasks/language/conversation-objectives": { checkConversationObjectives: vi.fn() },
   "@zoonk/ai/tasks/language/conversation-scenario": { generateConversationScenario: vi.fn() },
   "@zoonk/ai/tasks/language/exam-speaking-card": { generateExamSpeakingCard: vi.fn() },
   "@zoonk/ai/tasks/language/exam-speaking-photo": { drawExamSpeakingPhoto: vi.fn() },

@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { checkCallGoodbye } from "@zoonk/ai/tasks/language/call-goodbye";
 import { writeConversationFeedback } from "@zoonk/ai/tasks/language/conversation-feedback";
-import { checkConversationObjectives } from "@zoonk/ai/tasks/language/conversation-objectives";
 import { generateConversationScenario } from "@zoonk/ai/tasks/language/conversation-scenario";
 import { prisma } from "@zoonk/db";
 import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
@@ -672,8 +671,6 @@ describe("language conversations", () => {
     ]);
 
     expect(setup.script.cues.opening).toContain("as a native speaker of English (United Kingdom)");
-
-    expect(checkConversationObjectives).not.toHaveBeenCalled();
 
     expect(writeConversationFeedback).toHaveBeenCalledWith(
       expect.objectContaining({ addressForm: "feminine", targetRegion: "GB" }),

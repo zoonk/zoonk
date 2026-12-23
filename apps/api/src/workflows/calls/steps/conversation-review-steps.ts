@@ -2,7 +2,6 @@ import { claimConversationReview } from "@zoonk/core/language/conversations/clai
 import {
   type ConversationReview,
   type ConversationReviewInput,
-  checkConversationCallObjectives,
   scoreConversationCall,
   settleConversationReview,
   writeConversationCallReview,
@@ -32,11 +31,6 @@ async function unlessBlocked<T>(review: () => Promise<T>): Promise<T | null> {
   }
 
   return data;
-}
-
-export async function checkObjectivesStep(input: ConversationReviewInput) {
-  "use step";
-  return unlessBlocked(() => checkConversationCallObjectives(input));
 }
 
 export async function scoreCallStep(input: ConversationReviewInput) {

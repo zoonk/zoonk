@@ -1,18 +1,17 @@
 import { type Task } from "@/lib/types";
-import { type GenerateConversationScenarioSchema } from "@zoonk/ai/tasks/language/conversation-scenario";
 import {
   type GenerateSpeakingMockScenarioParams,
   generateSpeakingMockScenario,
 } from "@zoonk/ai/tasks/language/speaking-mock-scenario";
-import { checkScenario } from "../conversation-scenario/scorer";
 import { SPEAKING_MOCK_SCENARIO_CRITERIA } from "./criteria";
+import { type SpeakingMockOutput, checkMockScenario } from "./scorer";
 import { TEST_CASES } from "./test-cases";
 
 export const speakingMockScenarioTask: Task<
   GenerateSpeakingMockScenarioParams,
-  GenerateConversationScenarioSchema
+  SpeakingMockOutput
 > = {
-  codeChecks: checkScenario,
+  codeChecks: checkMockScenario,
   criteria: SPEAKING_MOCK_SCENARIO_CRITERIA,
   description:
     "Write one practice mock of an exam's speaking test: the examiner, their script with the exam's parts, the opening line, objectives and hints",

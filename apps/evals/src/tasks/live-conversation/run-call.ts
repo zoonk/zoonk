@@ -5,6 +5,7 @@ import {
   getLiveConversationLanguageName,
   hasLiveCallVariety,
 } from "@zoonk/ai/tasks/language/live-conversation-instructions";
+import { findFinishedMockParts } from "@zoonk/core/language/conversations/_utils/finished-mock-parts";
 import { buildLiveCallScript } from "@zoonk/core/language/conversations/_utils/live-call-script";
 import { type LanguageConversationSetup } from "@zoonk/core/language/conversations/conversation-contract";
 import { openGatewayRealtimeCall, runsOnGatewayRealtime } from "./gateway-realtime-call";
@@ -17,12 +18,15 @@ import {
 } from "./learner";
 import { type LiveCall, type LiveCallCue, openLiveCall } from "./live-call";
 
-type RolePlayCall = Omit<
-  Extract<LiveConversationInstructionsParams, { kind: "unit" }>,
+type CallOf<TKind> = Omit<
+  Extract<LiveConversationInstructionsParams, { kind: TKind }>,
   "continuesCall"
 >;
 
-export type LiveConversationInput = { call: RolePlayCall; learner: SimulatedLearner };
+export type LiveConversationInput = {
+  call: CallOf<"speakingMock"> | CallOf<"unit">;
+  learner: SimulatedLearner;
+};
 
 type LiveCallRun = LiveConversationInput & { model: string };
 
@@ -33,7 +37,7 @@ type CallProgress = {
 };
 
 type CallContext = {
-  call: RolePlayCall;
+  call: LiveConversationInput["call"];
   cues: LanguageConversationSetup["script"]["cues"];
   learner: SimulatedLearner;
   learnerPrompt: string;
@@ -56,6 +60,19 @@ function characterTurn(text: string): CallTurn {
 /** What the character said after falling quiet and before the next cue went out. */
 function addUnprompted(turns: CallTurn[], before: string): CallTurn[] {
   return before ? [...turns, { ...characterTurn(before), unprompted: true }] : turns;
+}
+
+async function isOver({ call }: CallContext, turns: CallTurn[]): Promise<boolean> {
+  if (call.kind === "speakingMock") {
+    const parts = call.parts.map(({ label, lines }) => ({ label, lines: [...lines] }));
+
+    if (findFinishedMockParts({ ended: false, parts, turns }).closed) {
+      return true;
+    }
+  }
+
+  const { data } = await checkCallGoodbye({ turns });
+  return data.goodbye;
 }
 
 async function say({
@@ -94,12 +111,12 @@ async function playStep({
   const { cues, learner, learnerPrompt, live } = context;
   const instruction = learner.plan[step] ?? CLOSING_STEP;
 
-  const [checked, line] = await Promise.all([
-    step === 0 ? null : checkCallGoodbye({ turns: progress.turns }),
+  const [over, line] = await Promise.all([
+    step > 0 && isOver(context, progress.turns),
     writeLearnerLine({ step: instruction, systemPrompt: learnerPrompt, turns: progress.turns }),
   ]);
 
-  if (checked?.data.goodbye) {
+  if (over) {
     return progress;
   }
 
@@ -137,7 +154,7 @@ export async function runLiveCall({ call, learner, model }: LiveCallRun) {
   const script = buildLiveCallScript({
     character: call.scenario.character,
     continuesCall: false,
-    examiner: false,
+    examiner: call.kind === "speakingMock",
     language: getLiveConversationLanguageName(call),
     openingLine: call.scenario.openingLine,
     variety: hasLiveCallVariety(call),

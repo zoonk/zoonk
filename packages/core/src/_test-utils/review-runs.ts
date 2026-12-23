@@ -4,7 +4,6 @@ import { type ConversationReviewRuns } from "../language/conversations/complete-
 import {
   type ConversationReviewInput,
   type ConversationReviewOutcome,
-  checkConversationCallObjectives,
   scoreConversationCall,
   settleConversationReview,
   writeConversationCallReview,
@@ -31,11 +30,10 @@ async function runReview(
 
   const review = await (
     claim.test
-      ? Promise.all([checkConversationCallObjectives(input), scoreConversationCall(input)]).then(
-          ([objectivesMet, score]) =>
-            writeConversationCallReview({ ...input, objectivesMet, runId, score }),
+      ? scoreConversationCall(input).then((score) =>
+          writeConversationCallReview({ ...input, runId, score }),
         )
-      : writeConversationCallReview({ ...input, objectivesMet: [], runId, score: { exam: false } })
+      : writeConversationCallReview({ ...input, runId, score: { exam: false } })
   ).catch(() => null);
 
   return settleConversationReview({ ...input, review, runId });

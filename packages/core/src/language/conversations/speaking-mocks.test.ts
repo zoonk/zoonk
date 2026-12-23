@@ -1,4 +1,5 @@
-import { checkConversationObjectives } from "@zoonk/ai/tasks/language/conversation-objectives";
+import { checkCallGoodbye } from "@zoonk/ai/tasks/language/call-goodbye";
+import { SPEAKING_MOCK_CLOSING } from "@zoonk/ai/tasks/language/exam-speaking-exams";
 import { generateSpeakingMockScenario } from "@zoonk/ai/tasks/language/speaking-mock-scenario";
 import { scoreSpeaking } from "@zoonk/ai/tasks/language/speaking-score";
 import { prisma } from "@zoonk/db";
@@ -36,8 +37,16 @@ const TOEFL_SCENARIO = {
   ...RENTING_SCENARIO,
   character: { name: "Sarah", place: "Test centre", role: "examinadora" },
   objectives: [
-    { description: "Repita cada frase exatamente.", label: "Listen and Repeat" },
-    { description: "Responda às quatro perguntas.", label: "Take an Interview" },
+    {
+      description: "Repita cada frase exatamente.",
+      label: "Listen and Repeat",
+      lines: ["Welcome to the science building."],
+    },
+    {
+      description: "Responda às quatro perguntas.",
+      label: "Take an Interview",
+      lines: ["How do you usually study for exams?"],
+    },
   ],
 };
 
@@ -107,11 +116,7 @@ describe("speaking mocks", () => {
       userPrompt: "",
     });
 
-    vi.mocked(checkConversationObjectives).mockResolvedValue({
-      ...GENERATED,
-      data: { goodbye: false, met: ["Listen and Repeat"] },
-      userPrompt: "",
-    });
+    vi.mocked(checkCallGoodbye).mockReset().mockRejectedValue(new Error("model down"));
   });
 
   afterEach(cleanupTestCalls);
@@ -188,7 +193,7 @@ describe("speaking mocks", () => {
     expect(generateSpeakingMockScenario).not.toHaveBeenCalled();
   });
 
-  it("advances the active mock part once and keeps it when the next check fails", async () => {
+  it("marks each part from the whole transcript, with the goodbye check failing, and ends the call on the examiner's closing", async () => {
     const { goal } = await examGoalFixture("Preciso do TOEFL para o mestrado");
     const conversationId = await startMock(goal.id);
 
@@ -198,21 +203,17 @@ describe("speaking mocks", () => {
         input: testCallCompletionInput(conversationId, { turns }),
       });
 
-    await expect(check(TURNS.slice(0, 2))).resolves.toMatchObject({
-      check: { objectivesMet: ["Listen and Repeat"] },
-      status: "ready",
-    });
-
-    vi.mocked(checkConversationObjectives).mockRejectedValueOnce(new Error("model down"));
-
-    await expect(check(TURNS)).resolves.toStrictEqual({
+    await expect(check(TURNS.slice(0, 3))).resolves.toStrictEqual({
       check: { goodbye: false, objectivesMet: ["Listen and Repeat"] },
       status: "ready",
     });
 
-    expect(checkConversationObjectives).toHaveBeenLastCalledWith(
-      expect.objectContaining({ objectives: [TOEFL_SCENARIO.objectives[1]] }),
-    );
+    await expect(
+      check([...TURNS, { speaker: "character", text: SPEAKING_MOCK_CLOSING }]),
+    ).resolves.toStrictEqual({
+      check: { goodbye: true, objectivesMet: ["Listen and Repeat", "Take an Interview"] },
+      status: "ready",
+    });
   });
 
   it("scores a TOEFL mock by TOEFL criteria and stores its feedback once", async () => {
@@ -240,7 +241,15 @@ describe("speaking mocks", () => {
     expect(first).toMatchObject({
       conversation: {
         exam: "toefl",
-        result: { feedback: { ...TOEFL_SCORE, kind: "speakingMock" }, spokenSeconds: 120 },
+        objectives: [
+          { description: "Repita cada frase exatamente.", label: "Listen and Repeat", met: true },
+          { description: "Responda às quatro perguntas.", label: "Take an Interview", met: true },
+        ],
+        result: {
+          brainPower: 20,
+          feedback: { ...TOEFL_SCORE, kind: "speakingMock" },
+          spokenSeconds: 120,
+        },
         status: "completed",
       },
       status: "completed",
