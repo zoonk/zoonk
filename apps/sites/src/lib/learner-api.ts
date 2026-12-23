@@ -54,7 +54,6 @@ const operations = new Map<string, string>([
   ["goals/:id/language-today", "GET"],
   ["goals/:id/language-units", "GET"],
   ["goals/:id/map", "GET"],
-  ["goals/:id/mistake-pattern", "GET"],
   ["goals/:id/mock-deferrals", "POST"],
   ["goals/:id/mock-writing", "GET"],
   ["goals/:id/mocks", "GET,POST"],
