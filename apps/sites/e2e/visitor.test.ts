@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { authorizeSite } from "@zoonk/auth/site-login";
 import { prisma } from "@zoonk/db";
-import { attachTable } from "./attach-file";
+import { attachFile } from "@zoonk/e2e/attach-file";
 import { createAccount } from "./site-account";
 import { expect, test } from "./test";
 import { subscribeCompany, visitedCompany } from "./visited-company";
@@ -82,11 +82,13 @@ test("a guest goes from an unclaimed page's private link to a plan and its first
   const company = await visitedCompany({ name: "Reed Lamps", site: { claimedAt: null } });
   await page.goto(`${company.url}/open/${company.previewKey}`);
 
-  await attachTable({
-    name: "visitors.csv",
+  const table = "Hour,Visitors\n8 am,900\n9 am,12600\n10 am,8200\n";
+
+  await attachFile({
+    file: { buffer: Buffer.from(table), mimeType: "text/csv", name: "visitors.csv" },
     organizationId: company.organizationId,
     page,
-    table: "Hour,Visitors\n8 am,900\n9 am,12600\n10 am,8200\n",
+    text: table,
   });
 
   await expect(page.getByText("visitors.csv")).toBeVisible();
