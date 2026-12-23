@@ -10,7 +10,7 @@ const MIN_ASKS = 3;
 
 const checkReading: TaskCodeChecks<ReadJobPostingExpected> = ({ output, testCase }) => {
   const reading = JSON.parse(output) as ReadJobPosting;
-  const words = JSON.stringify([reading.asks, reading.applicantsKnow]).toLowerCase();
+  const asks = JSON.stringify(reading.asks).toLowerCase();
   const known = reading.applicantsKnow?.toLowerCase() ?? "";
   const expected = testCase.expected;
   const { languages } = testCase.userInput as ReadJobPostingParams;
@@ -32,6 +32,10 @@ const checkReading: TaskCodeChecks<ReadJobPostingExpected> = ({ output, testCase
               : known === "",
             problem: `Says applicants already know "${reading.applicantsKnow}"`,
           },
+          ...(expected.unknown ?? []).map((word) => ({
+            passed: !known.includes(word),
+            problem: `Says applicants already know "${word}"`,
+          })),
           ...languages.map((language) => ({
             passed: (reading.asks[language]?.length ?? 0) >= MIN_ASKS,
             problem: `Has too few lines in ${language}`,
@@ -39,8 +43,8 @@ const checkReading: TaskCodeChecks<ReadJobPostingExpected> = ({ output, testCase
         ]
       : []),
     ...(expected?.absent ?? []).map((word) => ({
-      passed: !words.includes(word.toLowerCase()),
-      problem: `Writes "${word}"`,
+      passed: !asks.includes(word.toLowerCase()),
+      problem: `Asks for "${word}"`,
     })),
   ];
 
@@ -61,7 +65,7 @@ const CRITERIA = [
   },
   {
     expectations:
-      "Read only `applicantsKnow`, as someone who has to write lessons for whoever applies. Notice something the page doesn't require and the sentence says they have (a plus, something taught there, what such jobs usually ask), a requirement that's missing or put lower or higher than the page puts it, and one that says years, papers or who the person is. It has to be null when the page lets anyone start.",
+      "Read only `applicantsKnow`, as someone who has to write lessons for whoever applies. Notice something the page doesn't require and the sentence says they have (a plus, something taught there, what such jobs usually ask), a requirement that's missing or put lower or higher than the page puts it, and a duty of the job taken for something they can already do, and one that says a language they speak or who the person is. It has to be null when the page lets anyone start.",
     id: "startsRight",
     label: "Says where applicants start",
   },
