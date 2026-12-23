@@ -1,0 +1,51 @@
+{
+  "name": "teams",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "next build && tsx ../../packages/page-markdown/src/after-build.mts src/lib/markdown-site.ts",
+    "build:clear": "node ../../scripts/dev/build-output.mts .next",
+    "build:e2e": "node ../../scripts/e2e/prepare-catalogs.mts teams && node ../../scripts/run-test-env.mts e2e --quiet-on-success next build && node ../../scripts/run-test-env.mts e2e tsx ../../packages/page-markdown/src/after-build.mts src/lib/markdown-site.ts",
+    "build:e2e:clear": "node ../../scripts/dev/build-output.mts .next-e2e",
+    "dev": "node ../../scripts/dev/run-service.mts teams",
+    "dev:app": "next dev",
+    "dev:direct": "next dev -p 3303",
+    "e2e": "node ../../scripts/run-test-env.mts e2e playwright test",
+    "i18n:extract": "eloqnt extract",
+    "i18n:lint": "eloqnt lint --strict",
+    "i18n": "translate-aligned --prepare i18n:extract",
+    "start": "node ../../scripts/dev/run-service.mts teams start:app",
+    "start:app": "next start",
+    "typecheck": "node ../../scripts/dev/typegen.mts teams && tsrs --noEmit"
+  },
+  "dependencies": {
+    "@vercel/analytics": "catalog:",
+    "@zoonk/company-prices": "workspace:*",
+    "@zoonk/core": "workspace:*",
+    "@zoonk/learn": "workspace:*",
+    "@zoonk/learner-web": "workspace:*",
+    "@zoonk/page-markdown": "workspace:*",
+    "@zoonk/ui": "workspace:*",
+    "@zoonk/utils": "workspace:*",
+    "lucide-react": "catalog:",
+    "next": "catalog:",
+    "next-intl": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "server-only": "catalog:",
+    "translation-resilience": "catalog:"
+  },
+  "devDependencies": {
+    "@sentry/nextjs": "catalog:",
+    "@tailwindcss/turbopack": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@zoonk/e2e": "workspace:*",
+    "@zoonk/i18n": "workspace:*",
+    "@zoonk/tsconfig": "workspace:*",
+    "raw-loader": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:"
+  }
+}

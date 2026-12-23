@@ -18,6 +18,12 @@ const catalogWorkspaces = {
     "../../packages/learner-web",
     "../../packages/company-prices",
   ],
+  teams: [
+    ".",
+    "../../packages/learn",
+    "../../packages/learner-web",
+    "../../packages/company-prices",
+  ],
 };
 
 const SCRATCH_DIRECTORY = "./.e2e-catalogs";

@@ -1,0 +1,1187 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @eloqnt/format-po\n"
+"X-Message-Key: msgctxt\n"
+
+#. The product's name. Zoonk is the company's name and stays as it is.
+#: src/app/[lang]/layout.tsx
+msgctxt "zFZuEW"
+msgid "Zoonk for Teams"
+msgstr ""
+
+#: src/app/global-not-found.tsx
+#: src/components/not-found-screen.tsx
+msgctxt "QRccCM"
+msgid "Page not found"
+msgstr ""
+
+#: src/components/course-shelves.tsx
+msgctxt "LPU3U2"
+msgid "English for work"
+msgstr ""
+
+#: src/components/course-shelves.tsx
+msgctxt "bnGjlx"
+msgid "Spanish for work"
+msgstr ""
+
+#: src/components/course-shelves.tsx
+msgctxt "-mUgUX"
+msgid "Emails people answer"
+msgstr ""
+
+#: src/components/course-shelves.tsx
+msgctxt "8nqeOY"
+msgid "Slides worth looking at"
+msgstr ""
+
+#. Over a shelf of courses for work: languages, emails and slides.
+#: src/components/course-shelves.tsx
+msgctxt "c9nD-y"
+msgid "Speak and write"
+msgstr ""
+
+#: src/components/course-shelves.tsx
+msgctxt "16LB-r"
+msgid "Excel for everyday work"
+msgstr ""
+
+#: src/components/course-shelves.tsx
+msgctxt "b2Fm8x"
+msgid "Read a profit and loss report"
+msgstr ""
+
+#: src/components/course-shelves.tsx
+msgctxt "N9f31p"
+msgid "Ask AI for the right thing"
+msgstr ""
+
+#: src/components/course-shelves.tsx
+msgctxt "l1kP6B"
+msgid "Data without fear"
+msgstr ""
+
+#. Over a shelf of courses for work: spreadsheets, reports and data.
+#: src/components/course-shelves.tsx
+msgctxt "CSlXrq"
+msgid "Numbers and tools"
+msgstr ""
+
+#: src/components/course-shelves.tsx
+msgctxt "srbvx3"
+msgid "Your first month as a lead"
+msgstr ""
+
+#: src/components/course-shelves.tsx
+msgctxt "7Jyfts"
+msgid "Feedback that helps"
+msgstr ""
+
+#: src/components/course-shelves.tsx
+msgctxt "wVSx_h"
+msgid "Interview fairly"
+msgstr ""
+
+#: src/components/course-shelves.tsx
+msgctxt "GiUFIT"
+msgid "Run a meeting people like"
+msgstr ""
+
+#. Over a shelf of courses for whoever leads a team.
+#: src/components/course-shelves.tsx
+msgctxt "bhfSJZ"
+msgid "Lead"
+msgstr ""
+
+#. On the teams' site: a company asks for training on any subject. <em> marks the part on its own line.
+#. On the page about courses: a company asks for training on any subject. <em> marks the part on its own line.
+#: src/components/home-ideas.tsx
+#: src/components/pages/courses-page.tsx
+msgctxt "Qr2l67"
+msgid "Type a subject. <em>Get a course.</em>"
+msgstr ""
+
+#. Under “Type a subject. Get a course.”
+#: src/components/home-ideas.tsx
+msgctxt "4Dj31m"
+msgid "Excel for the office, English for sales, how to lead a team. Give one and see who finished, or let people pick their own. If nobody has asked for it yet, we write it."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-ideas.tsx
+msgctxt "8IBlT8"
+msgid "A company’s page for any subject, with courses by kind of work."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-ideas.tsx
+msgctxt "xoUwFi"
+msgid "Inside an Excel lesson: a formula somebody wrote, checked at once."
+msgstr ""
+
+#. On the teams' site: the training a law asks a company for already exists. <em> marks the part on its own line.
+#: src/components/home-ideas.tsx
+msgctxt "QXu5_I"
+msgid "What the law asks, <em>already written.</em>"
+msgstr ""
+
+#. Under “What the law asks, already written.”
+#: src/components/home-ideas.tsx
+msgctxt "RXE_tD"
+msgid "Harassment, privacy, phishing and more, for Brazil, the United States, Europe and the United Kingdom. Each course shows what the law asks and the lesson that covers it. Change it, or bring your own."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-ideas.tsx
+msgctxt "Qh3km7"
+msgid "Mandatory courses, ready to give."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-ideas.tsx
+msgctxt "3rbH8e"
+msgid "What New York’s law asks, and the lesson that covers each thing."
+msgstr ""
+
+#. On the teams' site: people practice a difficult phone call with an AI before the real one. <em> marks the part on its own line.
+#. On the page about practice calls: people practice a difficult phone call with an AI before the real one. <em> marks the part on its own line.
+#: src/components/home-ideas.tsx
+#: src/components/pages/practice-page.tsx
+msgctxt "lhANt5"
+msgid "The hard call, <em>before the hard call.</em>"
+msgstr ""
+
+#. Under “The hard call, before the hard call.”
+#: src/components/home-ideas.tsx
+msgctxt "A1gNBc"
+msgid "Support, sales, or a hard talk with someone on the team. The other person is an AI that wants something, hides something and can hang up. Then they go back to the moment it went wrong."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-ideas.tsx
+#: src/components/practice-ideas.tsx
+msgctxt "73Ddz4"
+msgid "A practice call with a hotel that wants a discount."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-ideas.tsx
+msgctxt "I0iSaO"
+msgid "How a call ended, and the moment that turned it."
+msgstr ""
+
+#. On the teams' site: a company adds its own document and gets a course from it. <em> marks the part on its own line.
+#: src/components/home-ideas.tsx
+msgctxt "hZXmo-"
+msgid "Drop a file. <em>Get a course.</em>"
+msgstr ""
+
+#. Under “Drop a file. Get a course.”
+#: src/components/home-ideas.tsx
+msgctxt "Se1bv8"
+msgid "Your refund policy, a manual, a price list. Or say it in a sentence, here or in the Claude or ChatGPT you already use. You read the course before anybody gets it."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-ideas.tsx
+msgctxt "NoZClv"
+msgid "A sentence and a file, about to become a course."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-ideas.tsx
+msgctxt "-xGXng"
+msgid "The course, ready to read."
+msgstr ""
+
+#. On the teams' site: a new person's first weeks at a company are prepared before they arrive. <em> marks the part on its own line.
+#: src/components/home-ideas.tsx
+msgctxt "TYqO-s"
+msgid "Day one, <em>already planned.</em>"
+msgstr ""
+
+#. Under “Day one, already planned.”
+#: src/components/home-ideas.tsx
+msgctxt "XB6ceG"
+msgid "Lessons, first practice calls and a person to meet, in the order someone new needs them."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-ideas.tsx
+msgctxt "QPwnD3"
+msgid "A new person’s first day."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-ideas.tsx
+msgctxt "17jX7F"
+msgid "Their first month, seen by whoever leads them."
+msgstr ""
+
+#. On the teams' site: a company sees who finished a course, and never a person's wrong answers. <em> marks the part on its own line.
+#: src/components/home-ideas.tsx
+#: src/components/pages/privacy-page.tsx
+msgctxt "t9-wI8"
+msgid "You see who finished. <em>Never what they got wrong.</em>"
+msgstr ""
+
+#. Under “You see who finished. Never what they got wrong.”
+#: src/components/home-ideas.tsx
+msgctxt "kdQnWF"
+msgid "Who finished, who passed, and what a team finds hard, without names. Each person picks one practice to show you. Their wrong answers stay with them."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-ideas.tsx
+msgctxt "LOLdlM"
+msgid "What a manager sees about one person."
+msgstr ""
+
+#. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for teams”, our service for training a company's people.
+#: src/components/home-link.tsx
+msgctxt "Z2k88g"
+msgid "for teams"
+msgstr ""
+
+#. Answers “Can I trust a course written by AI?”
+#: src/components/home-questions.tsx
+msgctxt "UqN_ya"
+msgid "Open any lesson before you give it. A second AI checks each one, your people can say “this isn’t how we do it”, and you can change every word."
+msgstr ""
+
+#. A company asking whether it can rely on courses made by AI.
+#: src/components/home-questions.tsx
+msgctxt "9pa3j0"
+msgid "Can I trust a course written by AI?"
+msgstr ""
+
+#. Answers “Who checks the mandatory courses?”
+#: src/components/home-questions.tsx
+msgctxt "Hmaeiz"
+msgid "You can. Each one lists what the law asks, the lesson that covers it and a link to the law. It isn’t legal advice."
+msgstr ""
+
+#. A company asking who makes sure the training a law asks for is right.
+#: src/components/home-questions.tsx
+msgctxt "GmzkhL"
+msgid "Who checks the mandatory courses?"
+msgstr ""
+
+#. Answers “Do I need my own ChatGPT or Claude?”
+#: src/components/home-questions.tsx
+msgctxt "HctIvR"
+msgid "No. Type what your team needs here and we write it. If your company already uses one, connect it and ask from there."
+msgstr ""
+
+#. A company asking whether it has to bring its own AI.
+#: src/components/home-questions.tsx
+msgctxt "g_rkpP"
+msgid "Do I need my own ChatGPT or Claude?"
+msgstr ""
+
+#. Answers “How much will the AI cost?” {lesson} and {call} are prices, such as $0.60.
+#: src/components/home-questions.tsx
+msgctxt "G6AnIl"
+msgid "Nothing for a lesson that’s already written. About {lesson} for a new one, once, and about {call} for a 4-minute practice call. You can turn calls off or set a monthly limit."
+msgstr ""
+
+#. A company asking about the AI on its bill.
+#: src/components/home-questions.tsx
+msgctxt "5MwROT"
+msgid "How much will the AI cost?"
+msgstr ""
+
+#. Answers “We’re hundreds of people. Does it work for us?”
+#: src/components/home-questions.tsx
+msgctxt "_isFn4"
+msgid "Yes. Bring people from a spreadsheet, Google or Microsoft, and give one course to everybody at once. Talk to us: we agree on a price for the year, and you pay by invoice."
+msgstr ""
+
+#. A large company asking whether this is for it.
+#: src/components/home-questions.tsx
+msgctxt "yaJDuW"
+msgid "We’re hundreds of people. Does it work for us?"
+msgstr ""
+
+#. Over a slider that sets how many people a team has, at its start.
+#: src/components/month-card.tsx
+msgctxt "teamMonth.6cobXf"
+msgid "Just you"
+msgstr ""
+
+#. Over a slider: how many people a team has.
+#: src/components/month-card.tsx
+msgctxt "teamMonth.wvpAzz"
+msgid "{count, plural, one {# person} other {# people}}"
+msgstr ""
+
+#. Beside “50 people” on an example bill: how many of them learn something that month.
+#: src/components/month-card.tsx
+msgctxt "teamMonth.xae8ev"
+msgid "{count, plural, one {if # learns this month} other {if # learn this month}}"
+msgstr ""
+
+#. Names the slider that changes an example month's bill, for screen readers.
+#: src/components/month-card.tsx
+msgctxt "teamMonth.CelCJ-"
+msgid "People in your team"
+msgstr ""
+
+#. On an example bill: one person with no team, who pays nothing.
+#: src/components/month-card.tsx
+msgctxt "teamMonth.1BqUpR"
+msgid "Alone"
+msgstr ""
+
+#. On an example bill: the AI that wrote the month's new lessons. A lesson that already exists costs nothing.
+#: src/components/month-card.tsx
+msgctxt "teamMonth.DlAML4"
+msgid "AI, for {count, plural, one {# new lesson} other {# new lessons}}"
+msgstr ""
+
+#. On an example bill, beside a switch that turns the calls off: people practice hard phone calls with an AI.
+#: src/components/month-card.tsx
+msgctxt "teamMonth.p511Je"
+msgid "AI, for {count, plural, one {# practice call} other {# practice calls}}"
+msgstr ""
+
+#. Names the switch that turns practice calls on or off in an example bill, for screen readers.
+#: src/components/month-card.tsx
+msgctxt "teamMonth.B5IWXh"
+msgid "Practice calls"
+msgstr ""
+
+#. On an example bill: practice by message, and questions people ask inside a lesson.
+#: src/components/month-card.tsx
+msgctxt "teamMonth.8wStti"
+msgid "AI, for chats and help"
+msgstr ""
+
+#. On an example bill, beside the month's total.
+#: src/components/month-card.tsx
+msgctxt "teamMonth.YtUcA-"
+msgid "A month"
+msgstr ""
+
+#. Leads back to the site's first page.
+#: src/components/not-found-screen.tsx
+msgctxt "ejEGdx"
+msgid "Home"
+msgstr ""
+
+#. The page about courses on any subject, in search results.
+#: src/components/pages/courses-page.tsx
+msgctxt "Kkrw8u"
+msgid "Courses for work on any subject: Excel, English, leading a team. Give one to your team and see who finished. If nobody has asked for yours yet, we write it."
+msgstr ""
+
+#. The courses page's title in search results.
+#: src/components/pages/courses-page.tsx
+msgctxt "_Xe-tH"
+msgid "Online courses for your team"
+msgstr ""
+
+#. On the page about courses: a company can choose a course for its people, or people choose. <em> marks the part on its own line.
+#: src/components/pages/courses-page.tsx
+msgctxt "FnjBe_"
+msgid "Give one. <em>Or let them pick.</em>"
+msgstr ""
+
+#. Under “Give one. Or let them pick.”
+#: src/components/pages/courses-page.tsx
+msgctxt "_IMiTS"
+msgid "Give Excel to Finance with a date, like any course of your own. Or leave the door open, and each person learns what they want in a space only they see."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/components/pages/courses-page.tsx
+msgctxt "PuMS_M"
+msgid "What a company gave one person, and by when."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/components/pages/courses-page.tsx
+msgctxt "oGCfNa"
+msgid "A box where a person types anything they want to learn."
+msgstr ""
+
+#. On the page about courses: every course costs the same, whatever its subject. <em> marks the part on its own line.
+#: src/components/pages/courses-page.tsx
+msgctxt "70258U"
+msgid "Every subject, <em>one price.</em>"
+msgstr ""
+
+#. Under “Every subject, one price.” {person} and {lesson} are prices, such as $5 and $0.60.
+#: src/components/pages/courses-page.tsx
+msgctxt "SrtVtb"
+msgid "{person} a month for each person, however many courses they take. A lesson that’s already written costs nothing more. A new one is about {lesson} of AI, once."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/components/pages/courses-page.tsx
+msgctxt "dHp4aN"
+msgid "A month’s bill: the people, and the AI they used."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/components/pages/courses-page.tsx
+msgctxt "NbrCur"
+msgid "Courses a company can give, by kind of work."
+msgstr ""
+
+#. Under “Type a subject. Get a course.”
+#: src/components/pages/courses-page.tsx
+msgctxt "hHWk6L"
+msgid "Every Zoonk course is open to your team. If nobody has asked for yours yet, we write it."
+msgstr ""
+
+#. Ends the sentence “Our team needs …”, in the box and as an example to press.
+#: src/components/pages/courses-page.tsx
+#: src/components/pages/home-page.tsx
+msgctxt "jwNHSR"
+msgid "better Excel"
+msgstr ""
+
+#. The teams' site in search results: what it is and what a company gets.
+#: src/components/pages/home-page.tsx
+msgctxt "h3Kdq8"
+msgid "Training for your team on any subject, the courses the law asks for already written, and practice calls with an AI. See who finished. Start free."
+msgstr ""
+
+#. The teams' site's title in search results and the browser tab.
+#: src/components/pages/home-page.tsx
+msgctxt "CO4fRr"
+msgid "Zoonk for Teams: employee training on any subject"
+msgstr ""
+
+#. Ends the sentence “Our team needs …”, in the box and as an example to press.
+#: src/components/pages/home-page.tsx
+msgctxt "in5Mci"
+msgid "harassment training"
+msgstr ""
+
+#. Ends the sentence “Our team needs …”, in the box and as an example to press.
+#: src/components/pages/home-page.tsx
+#: src/components/pages/practice-page.tsx
+msgctxt "6BPGZZ"
+msgid "to calm angry customers"
+msgstr ""
+
+#. Ends the sentence “Our team needs …”, in the box and as an example to press: the English language.
+#: src/components/pages/home-page.tsx
+msgctxt "WkrNSk"
+msgid "English"
+msgstr ""
+
+#. Ends the sentence “Our team needs …”, in the box and as an example to press: people have to learn the policy.
+#: src/components/pages/home-page.tsx
+msgctxt "vopgs3"
+msgid "our refund policy"
+msgstr ""
+
+#. Ends the sentence “Our team needs …”, in the box and as an example to press: what someone new does in their first week.
+#: src/components/pages/home-page.tsx
+msgctxt "1vLrWd"
+msgid "a first-week plan"
+msgstr ""
+
+#. The teams' site's headline: a company trains its people on any subject. <em> marks the part on its own line.
+#: src/components/pages/home-page.tsx
+msgctxt "1zzjMF"
+msgid "Train your team <em>on anything.</em>"
+msgstr ""
+
+#. The page about practice calls, in search results.
+#: src/components/pages/practice-page.tsx
+msgctxt "uQoXhx"
+msgid "Your team practices the difficult calls first: support, sales and hard talks, with an AI that hides things and can hang up. Nobody else hears it."
+msgstr ""
+
+#. The practice page's title in search results: phone calls people practice with an AI.
+#: src/components/pages/practice-page.tsx
+msgctxt "mGYa9C"
+msgid "Practice calls for support and sales"
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/components/pages/practice-page.tsx
+msgctxt "zBPwi8"
+msgid "A practice call with a customer."
+msgstr ""
+
+#. Under “The hard call, before the hard call.”
+#: src/components/pages/practice-page.tsx
+msgctxt "iCtzGt"
+msgid "Support, sales, or a hard talk with someone on the team. They practice with an AI that hides things and can hang up. Nobody else hears it."
+msgstr ""
+
+#. The button that opens a practice call with an AI customer, before any account.
+#: src/components/pages/practice-page.tsx
+msgctxt "Is_gvU"
+msgid "Answer a call now"
+msgstr ""
+
+#. The teams' prices page in search results. {person} is a price, such as $5.
+#: src/components/pages/pricing-page.tsx
+msgctxt "4nJmYK"
+msgid "{person} a month for each person, plus the AI you use, at a price you see first. Every Zoonk course and mandatory course included. By yourself, you pay nothing."
+msgstr ""
+
+#: src/components/pages/pricing-page.tsx
+#: src/components/site-header.tsx
+msgctxt "5Wwopw"
+msgid "Pricing"
+msgstr ""
+
+#. Answers “Who counts as a person?”
+#: src/components/pages/pricing-page.tsx
+msgctxt "aTBT0U"
+msgid "Everyone you add, from the day you add them to the day you take them out. By yourself, you pay nothing."
+msgstr ""
+
+#. A company asking which people it pays for.
+#: src/components/pages/pricing-page.tsx
+msgctxt "Hxh-pN"
+msgid "Who counts as a person?"
+msgstr ""
+
+#. Answers “How much is the AI?” {lesson}, {call} and {chat} are prices, such as $0.60.
+#: src/components/pages/pricing-page.tsx
+msgctxt "svoHIg"
+msgid "A lesson that’s already written costs nothing. A new one is about {lesson}, once, and then it’s there for everybody. A 4-minute practice call is about {call} and a chat about {chat}. Your bill shows each kind."
+msgstr ""
+
+#. A company asking about the AI on its bill.
+#: src/components/pages/pricing-page.tsx
+msgctxt "mt4pAT"
+msgid "How much is the AI?"
+msgstr ""
+
+#. Answers “Can we turn practice off?”
+#: src/components/pages/pricing-page.tsx
+msgctxt "02jka5"
+msgid "Yes: calls, chats or both, any day. They’re on when you start, with the price beside each switch."
+msgstr ""
+
+#. A company asking whether it can do without practice calls and chats.
+#: src/components/pages/pricing-page.tsx
+msgctxt "u2OZVI"
+msgid "Can we turn practice off?"
+msgstr ""
+
+#. Answers “Can the AI bill run away?”
+#: src/components/pages/pricing-page.tsx
+msgctxt "5qXbAY"
+msgid "Set a monthly limit, any amount. It never stops what somebody already started."
+msgstr ""
+
+#. A company worried that the AI could cost far more than it expects.
+#: src/components/pages/pricing-page.tsx
+msgctxt "ldADVd"
+msgid "Can the AI bill run away?"
+msgstr ""
+
+#. Answers “Are Zoonk’s courses extra?” {person} is the price of each person, such as $5.
+#: src/components/pages/pricing-page.tsx
+msgctxt "fE_zog"
+msgid "No. They’re in the {person}. You choose who can use them: everyone, some teams or nobody."
+msgstr ""
+
+#. A company asking whether it pays more for the courses Zoonk already has.
+#: src/components/pages/pricing-page.tsx
+msgctxt "xUBWnz"
+msgid "Are Zoonk’s courses extra?"
+msgstr ""
+
+#. Answers “What do I get by myself?”
+#: src/components/pages/pricing-page.tsx
+msgctxt "iKwsje"
+msgid "Every mandatory course to read, one course for your team, and a practice call. Bring in a second person and everything opens."
+msgstr ""
+
+#. Someone asking what they can use before adding anybody else, while it costs nothing.
+#: src/components/pages/pricing-page.tsx
+msgctxt "ltC3z4"
+msgid "What do I get by myself?"
+msgstr ""
+
+#. Answers “We’re a big company. Can we sign a contract?”
+#: src/components/pages/pricing-page.tsx
+msgctxt "aX5vjt"
+msgid "Yes. Talk to us. We agree on a price for the year, and you pay by invoice or bank transfer, with no card."
+msgstr ""
+
+#. A large company asking whether it can pay without a card.
+#: src/components/pages/pricing-page.tsx
+msgctxt "QEemks"
+msgid "We’re a big company. Can we sign a contract?"
+msgstr ""
+
+#. Answers “Do we keep our records if we leave?”
+#: src/components/pages/pricing-page.tsx
+msgctxt "n-fS5p"
+msgid "Yes. Download them any day: your courses, and who finished what and when. After you close your account, the proof a law asks you to keep stays here for you to read, at no cost."
+msgstr ""
+
+#. A company asking what happens to its courses and training records after it stops paying.
+#: src/components/pages/pricing-page.tsx
+msgctxt "Tasal8"
+msgid "Do we keep our records if we leave?"
+msgstr ""
+
+#. The page about who sees what, in search results.
+#: src/components/pages/privacy-page.tsx
+msgctxt "V9onTa"
+msgid "What a company sees when its team learns here: who finished and who passed. Wrong answers and everything said in practice stay with each person."
+msgstr ""
+
+#. In the footer: leads to the page that says what a company sees about each person, and what only the person sees.
+#: src/components/pages/privacy-page.tsx
+#: src/components/site-footer.tsx
+msgctxt "J8y4uJ"
+msgid "Who sees what"
+msgstr ""
+
+#. In the list of what a company sees about each person: the courses it gave.
+#: src/components/pages/privacy-page.tsx
+msgctxt "nu5Ijf"
+msgid "What it gave, the day each person started and the day they finished"
+msgstr ""
+
+#. In the list of what a company sees about each person: the working time a course counts for.
+#: src/components/pages/privacy-page.tsx
+msgctxt "pylJNP"
+msgid "Paid minutes, the same for everyone who finishes"
+msgstr ""
+
+#. In the list of what a company sees about each person.
+#: src/components/pages/privacy-page.tsx
+msgctxt "AosPHh"
+msgid "Signatures and certificates it asked for"
+msgstr ""
+
+#. In the list of what a company sees about each person: only what the person chose to send.
+#: src/components/pages/privacy-page.tsx
+msgctxt "JJZ-BR"
+msgid "A question someone sends, or a practice they pick to show"
+msgstr ""
+
+#. In the list of what a company sees: a team's results, with no names.
+#: src/components/pages/privacy-page.tsx
+msgctxt "mwNYLr"
+msgid "How five people or more are doing, never who"
+msgstr ""
+
+#. In the list of what a company sees about each person: a test's only results.
+#: src/components/pages/privacy-page.tsx
+msgctxt "GJx-uf"
+msgid "“Passed” or “not yet”, on a test that says it’s one"
+msgstr ""
+
+#. In the list of what only the person sees, never their company.
+#: src/components/pages/privacy-page.tsx
+msgctxt "wkuU3t"
+msgid "Their answers, and what they got wrong"
+msgstr ""
+
+#. In the list of what only the person sees, never their company.
+#: src/components/pages/privacy-page.tsx
+msgctxt "6nUqWd"
+msgid "What they learn for themselves"
+msgstr ""
+
+#. In the list of what only the person sees, never their company: practice calls and chats.
+#: src/components/pages/privacy-page.tsx
+msgctxt "CNvlH2"
+msgid "Everything they said in practice"
+msgstr ""
+
+#. In the list of what only the person sees, never their company.
+#: src/components/pages/privacy-page.tsx
+msgctxt "2cWfl1"
+msgid "What they ask the app"
+msgstr ""
+
+#: src/components/pages/privacy-page.tsx
+msgctxt "pMNpat"
+msgid "The company sees"
+msgstr ""
+
+#: src/components/pages/privacy-page.tsx
+msgctxt "V1O19_"
+msgid "Only the person sees"
+msgstr ""
+
+#. Answers “Can we use this to decide a promotion?”
+#: src/components/pages/privacy-page.tsx
+msgctxt "WYN6GG"
+msgid "No. Our terms rule it out, and no page or file here ranks people or scores them."
+msgstr ""
+
+#. A company asking whether it can judge its people with this.
+#: src/components/pages/privacy-page.tsx
+msgctxt "ADTnCf"
+msgid "Can we use this to decide a promotion?"
+msgstr ""
+
+#. Answers “Could someone in our IT open a person’s practice?”
+#: src/components/pages/privacy-page.tsx
+msgctxt "i1ymmg"
+msgid "No page of ours shows it. Whoever runs your work email could sign in as somebody, as with any tool at work, so each person can add a lock of their own: their face, finger or phone."
+msgstr ""
+
+#. Asks whether the people who run a company's computers could read what someone practiced.
+#: src/components/pages/privacy-page.tsx
+msgctxt "kdv3zq"
+msgid "Could someone in our IT open a person’s practice?"
+msgstr ""
+
+#. Answers “Does anything listen to how people sound?”
+#: src/components/pages/privacy-page.tsx
+msgctxt "rHMOif"
+msgid "Practice looks at the words. We don’t read emotions, recognize voices or keep any sound."
+msgstr ""
+
+#. Asks whether practice calls judge a person's voice.
+#: src/components/pages/privacy-page.tsx
+msgctxt "PDgbUw"
+msgid "Does anything listen to how people sound?"
+msgstr ""
+
+#. Answers “Does our data train an AI?”
+#: src/components/pages/privacy-page.tsx
+msgctxt "lw_MnW"
+msgid "No. Your documents, your courses and what your people write or say never train an AI, ours or anyone else’s."
+msgstr ""
+
+#. A company asking whether AI models learn from what it puts here.
+#: src/components/pages/privacy-page.tsx
+msgctxt "5FVF8S"
+msgid "Does our data train an AI?"
+msgstr ""
+
+#. Answers “Where is our data kept?”
+#: src/components/pages/privacy-page.tsx
+msgctxt "PEyXgU"
+msgid "In the United States. It travels encrypted, and our privacy policy names every company that handles it for us."
+msgstr ""
+
+#. A company asking in which country its data is stored.
+#: src/components/pages/privacy-page.tsx
+msgctxt "c8YS-d"
+msgid "Where is our data kept?"
+msgstr ""
+
+#. Answers “What happens when someone leaves?”
+#: src/components/pages/privacy-page.tsx
+msgctxt "nx6fdv"
+msgid "Your courses close for them the day you take them off the list, and you keep the day they finished each one. Their certificates go with them, and so does anything they learned for themselves."
+msgstr ""
+
+#. A company asking about a person who stops working there.
+#: src/components/pages/privacy-page.tsx
+msgctxt "8iSESD"
+msgid "What happens when someone leaves?"
+msgstr ""
+
+#. Under “You see who finished. Never what they got wrong.”
+#: src/components/pages/privacy-page.tsx
+msgctxt "X1sdLK"
+msgid "The same page is shown to every person before their first course, in their language."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/components/pages/privacy-page.tsx
+msgctxt "xOQOBA"
+msgid "What the company sees, and what only the person sees."
+msgstr ""
+
+#. The page about using the AI a company already has, in search results.
+#: src/components/pages/your-ai-page.tsx
+msgctxt "csw78u"
+msgid "Connect Claude, ChatGPT, Grok, Muse or Antigravity to Zoonk. It writes courses for your team from your documents, and nobody gets one until you approve it."
+msgstr ""
+
+#. The title in search results of the page about asking Claude, ChatGPT and others for a course.
+#: src/components/pages/your-ai-page.tsx
+msgctxt "y_br5_"
+msgid "Courses from your own AI"
+msgstr ""
+
+#. An example of what someone writes to their company's AI assistant, in quotes.
+#: src/components/pages/your-ai-page.tsx
+msgctxt "OXBVrZ"
+msgid "“Turn our return policy into a short course for Support, with a practice call at the end.”"
+msgstr ""
+
+#. An example of what someone writes to their company's AI assistant, in quotes.
+#: src/components/pages/your-ai-page.tsx
+msgctxt "MRvgzp"
+msgid "“Read last month’s tickets and make three situations out of what went wrong.”"
+msgstr ""
+
+#. An example of what someone writes to their company's AI assistant, in quotes.
+#: src/components/pages/your-ai-page.tsx
+msgctxt "1yMAvy"
+msgid "“Which teams still need the card payments course? Write the reminder.”"
+msgstr ""
+
+#: src/components/pages/your-ai-page.tsx
+msgctxt "0z4e9f"
+msgid "Ask it something like"
+msgstr ""
+
+#. On the page about using your own AI: it writes a course, and a person approves it. <em> marks the part on its own line.
+#: src/components/pages/your-ai-page.tsx
+msgctxt "7NpwRQ"
+msgid "It writes. <em>You say yes.</em>"
+msgstr ""
+
+#. Under “It writes. You say yes.”
+#: src/components/pages/your-ai-page.tsx
+msgctxt "AqHU6w"
+msgid "Your AI can write and suggest. It can’t publish, give a course to anyone or see a name until one of you says so."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/components/pages/your-ai-page.tsx
+msgctxt "-5wy-D"
+msgid "A course waiting for approval."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/components/pages/your-ai-page.tsx
+msgctxt "DLmRyy"
+msgid "Asking an AI assistant for a course."
+msgstr ""
+
+#. On the page about using your own AI: a company asks for a course from Claude, ChatGPT or another assistant it already has. <em> marks the part on its own line.
+#: src/components/pages/your-ai-page.tsx
+msgctxt "gDATPE"
+msgid "Ask the AI <em>you already use.</em>"
+msgstr ""
+
+#. Under “Ask the AI you already use.” Keep the names of the AI tools.
+#: src/components/pages/your-ai-page.tsx
+msgctxt "-iith0"
+msgid "Connect Claude, ChatGPT, Grok, Muse or Antigravity once. It writes the course from your documents, and you approve it."
+msgstr ""
+
+#. The button that starts connecting an AI assistant the company already has.
+#: src/components/pages/your-ai-page.tsx
+msgctxt "UDtXFM"
+msgid "Connect your AI"
+msgstr ""
+
+#. On the page about practice calls: after a call, people return to the point where it went wrong. <em> marks the part on its own line.
+#: src/components/practice-ideas.tsx
+msgctxt "GQgbea"
+msgid "Go back <em>to the moment.</em>"
+msgstr ""
+
+#. Under “Go back to the moment.”
+#: src/components/practice-ideas.tsx
+msgctxt "8NV23G"
+msgid "It opens on how the call ended, the moment that turned it and one thing to try. Then the phone rings again, right there."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/components/practice-ideas.tsx
+msgctxt "rzLokI"
+msgid "Diane hung up, and the moment that made her."
+msgstr ""
+
+#. On the page about practice calls: a salesperson lowers a price nobody asked them to lower. <em> marks the part on its own line.
+#: src/components/practice-ideas.tsx
+msgctxt "ehgiWZ"
+msgid "The discount <em>nobody asked for.</em>"
+msgstr ""
+
+#. Under “The discount nobody asked for.”
+#: src/components/practice-ideas.tsx
+msgctxt "Np6waR"
+msgid "Helen didn’t say no. The price fell $3,000 anyway. At the end they see that moment, one thing to try and a short lesson about it, if they want one."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/components/practice-ideas.tsx
+msgctxt "6OUjej"
+msgid "The deal closed, and the discount nobody asked for."
+msgstr ""
+
+#. On the page about practice calls: a company writes who calls and what a good answer is. <em> marks the part on its own line.
+#: src/components/practice-ideas.tsx
+msgctxt "4n5Fvh"
+msgid "Your customers. <em>Your answers.</em>"
+msgstr ""
+
+#. Under “Your customers. Your answers.”
+#: src/components/practice-ideas.tsx
+msgctxt "Wa411D"
+msgid "Say who’s calling and what they want. We write what they hide, when they get angrier and what a good answer looks like. You can change every word."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/components/practice-ideas.tsx
+msgctxt "TCzKRk"
+msgid "A customer, written on one page."
+msgstr ""
+
+#. On the page about practice calls: a person practices a real conversation they have to have soon. <em> marks the part on its own line.
+#: src/components/practice-ideas.tsx
+msgctxt "XixivM"
+msgid "Bring <em>tomorrow’s talk.</em>"
+msgstr ""
+
+#. Under “Bring tomorrow’s talk.”
+#: src/components/practice-ideas.tsx
+msgctxt "3qSEyZ"
+msgid "Type the conversation you’re worried about. In a minute you’re having it, and it’s only yours."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/components/practice-ideas.tsx
+msgctxt "E3qxEe"
+msgid "Preparing to tell someone they didn’t get the job."
+msgstr ""
+
+#. On the page about practice calls: two people at work practice together, one playing the customer. <em> marks the part on its own line.
+#: src/components/practice-ideas.tsx
+msgctxt "_xHIK3"
+msgid "Or do it <em>with a colleague.</em>"
+msgstr ""
+
+#. Under “Or do it with a colleague.”
+#: src/components/practice-ideas.tsx
+msgctxt "uGUrSv"
+msgid "One of you plays the customer and gets her secrets. The other answers. It takes five minutes and two phones."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/components/practice-ideas.tsx
+msgctxt "72Nsx7"
+msgid "What the person playing the customer sees."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/components/practice-ideas.tsx
+msgctxt "FoX7DW"
+msgid "What the person answering sees."
+msgstr ""
+
+#. On the prices of AI: a lesson that exists costs nothing to give.
+#: src/components/prices.tsx
+msgctxt "Spog55"
+msgid "A lesson that’s already written"
+msgstr ""
+
+#. Under “A lesson that’s already written”, which costs nothing: the courses a law asks for are written too.
+#: src/components/prices.tsx
+msgctxt "Q9POEK"
+msgid "Mandatory courses included."
+msgstr ""
+
+#. On the prices of AI: a lesson nobody has asked for before, which AI writes.
+#: src/components/prices.tsx
+msgctxt "u_1aaX"
+msgid "A new lesson"
+msgstr ""
+
+#. Under the price of a new lesson.
+#: src/components/prices.tsx
+msgctxt "GXui0B"
+msgid "You pay once, and everybody can take it."
+msgstr ""
+
+#. On the prices of AI: a phone call with an AI customer, to practice a hard conversation.
+#: src/components/prices.tsx
+msgctxt "0W3o1m"
+msgid "A practice call"
+msgstr ""
+
+#. Under the price of a practice call.
+#: src/components/prices.tsx
+msgctxt "6Vrcpc"
+msgid "For 4 minutes. You can turn calls off."
+msgstr ""
+
+#. On the prices of AI: practicing a hard conversation by message.
+#: src/components/prices.tsx
+msgctxt "ZOv94o"
+msgid "A practice chat"
+msgstr ""
+
+#. Under the price of a practice chat, below a line that says calls can be turned off.
+#: src/components/prices.tsx
+msgctxt "kuX9dH"
+msgid "You can turn these off too."
+msgstr ""
+
+#. Beside a price in large type, such as $5.
+#: src/components/prices.tsx
+msgctxt "vfTeCv"
+msgid "a month for each person, plus the AI you use"
+msgstr ""
+
+#. The button on the prices card. It starts before any account or card.
+#: src/components/prices.tsx
+msgctxt "i7IHHZ"
+msgid "Start free"
+msgstr ""
+
+#. On the prices, what a company gets.
+#: src/components/prices.tsx
+msgctxt "2c-Vk3"
+msgid "Every Zoonk course, on any subject"
+msgstr ""
+
+#. On the prices, what a company gets: the training a law asks for.
+#: src/components/prices.tsx
+msgctxt "NtN2KV"
+msgid "Every mandatory course we’ve written"
+msgstr ""
+
+#. On the prices, what a company gets: hard conversations to practice with an AI.
+#: src/components/prices.tsx
+msgctxt "FpexCf"
+msgid "Practice calls and chats"
+msgstr ""
+
+#. On the prices, what a company gets: an AI it already uses, such as Claude, can write its courses.
+#: src/components/prices.tsx
+msgctxt "L6-qb2"
+msgid "Courses your own AI writes"
+msgstr ""
+
+#. On the prices, what a company gets: a record it can show an inspector.
+#: src/components/prices.tsx
+msgctxt "7z_Nzh"
+msgid "Who finished, with proof"
+msgstr ""
+
+#. On the prices, what a company gets.
+#: src/components/prices.tsx
+msgctxt "k5Qmaj"
+msgid "A monthly limit on AI, if you want one"
+msgstr ""
+
+#. Over the prices: one person alone pays nothing, and a team pays for each person. {price} is a price, such as $5. <em> marks the part on its own line.
+#: src/components/prices.tsx
+msgctxt "L2Eg6q"
+msgid "Start free. <em>{price} a person when your team joins.</em>"
+msgstr ""
+
+#. [faq-heading] The heading over a public page's frequently asked questions.
+#: src/components/questions.tsx
+msgctxt "publicQuestionsTitle"
+msgid "Questions"
+msgstr ""
+
+#. The last question on every page of the teams' site, over the box where a visitor types what their team needs. <em> marks the part on its own line.
+#: src/components/site-closing.tsx
+msgctxt "lTnaIw"
+msgid "So, what does <em>your team need?</em>"
+msgstr ""
+
+#. An example in an empty box, after “Our team needs”. English here is the language people learn.
+#: src/components/site-closing.tsx
+msgctxt "sZUVGU"
+msgid "English for meetings"
+msgstr ""
+
+#: src/components/site-footer.tsx
+msgctxt "k7JNE3"
+msgid "© {year} Zoonk"
+msgstr ""
+
+#: src/components/site-footer.tsx
+msgctxt "Vge-RX"
+msgid "Footer"
+msgstr ""
+
+#. [policy-link] A public footer link to Zoonk’s privacy policy.
+#: src/components/site-footer.tsx
+msgctxt "cXBJ7U"
+msgid "Privacy"
+msgstr ""
+
+#: src/components/site-footer.tsx
+msgctxt "xkr-zo"
+msgid "Terms"
+msgstr ""
+
+#. [language-label] Label for choosing the app language.
+#: src/components/site-footer.tsx
+msgctxt "y1Z3or"
+msgid "Language"
+msgstr ""
+
+#: src/components/site-header.tsx
+msgctxt "R85gsW"
+msgid "Courses"
+msgstr ""
+
+#. In the site's menu: leads to the page about phone calls people practice with an AI before the real one.
+#: src/components/site-header.tsx
+msgctxt "B5IWXh"
+msgid "Practice calls"
+msgstr ""
+
+#. In the site's menu: leads to the page about asking for a course from the AI a company already uses, such as Claude or ChatGPT.
+#: src/components/site-header.tsx
+msgctxt "ioXsUm"
+msgid "Your own AI"
+msgstr ""
+
+#: src/components/site-header.tsx
+msgctxt "tKMlOc"
+msgid "Menu"
+msgstr ""
+
+#: src/components/site-header.tsx
+msgctxt "odXlk8"
+msgid "Log in"
+msgstr ""
+
+#: src/components/site-header.tsx
+msgctxt "rbrahO"
+msgid "Close"
+msgstr ""
+
+#. A link that opens an email to us, for a company with a question.
+#: src/components/talk-to-us.tsx
+msgctxt "aX9C8R"
+msgid "Talk to us"
+msgstr ""
+
+#. Starts the sentence a visitor finishes in the box with what their team has to learn: “Our team needs better Excel”, “Our team needs to calm angry customers”.
+#: src/components/team-box.tsx
+msgctxt "24_L0E"
+msgid "Our team needs"
+msgstr ""
+
+#. The button beside “Our team needs …”: it shows the course for what was typed, before any account.
+#: src/components/team-box.tsx
+msgctxt "Tj-WUd"
+msgid "See it"
+msgstr ""
+
+#: src/components/team-box.tsx
+msgctxt "3GLH-d"
+msgid "Examples"
+msgstr ""
+
+#. Under the box. {price} is a price, such as $5.
+#: src/components/team-box.tsx
+msgctxt "TlSvCl"
+msgid "Start free, no account needed. With your team, {price} a month for each person, plus the AI you use."
+msgstr ""
+
+#. Describes the picture a shared link to Zoonk for Teams shows.
+#: src/lib/page-metadata.ts
+msgctxt "GfxY0C"
+msgid "Train your team on anything."
+msgstr ""

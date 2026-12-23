@@ -53,6 +53,7 @@ const PACKAGE_ROOTS: Record<PackageName, string> = {
   native: "packages/i18n",
   player: "packages/player",
   sites: "apps/sites",
+  teams: "apps/teams",
 };
 
 export const TARGET_LOCALES = SUPPORTED_LOCALES.filter((locale) => locale !== DEFAULT_LOCALE);

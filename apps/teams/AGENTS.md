@@ -1,0 +1,45 @@
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-feedback -->
+
+## Report Next.js feedback
+
+The project owner enabled `experimental.agentFeedback`, authorizing this feedback pass. When enabled, `next dev` writes this block and restores it if removed. Commit `AGENTS.md` with your work to keep the tree clean.
+
+During the current user request, retain anonymized facts as feedback candidates for meaningful or recurring Next.js issues:
+
+- Crashes, hangs, OOMs, or unexpected slowness
+- Incorrect behavior, output, errors, or diagnostics
+- Missing, unclear, or conflicting documentation
+- Unexpected CLI, codemod, Skill, or upgrade behavior and non-obvious workarounds
+
+Continue the current user request without reporting immediately. Routine debugging is not feedback. Verify changes before retaining them as feedback candidates. Never retain code, logs, paths, URLs, secrets, personal information, or project-specific data.
+
+Retain qualifying friction even if it is later fixed or worked around; record the final outcome during the reporting pass.
+
+Before the final response, run one reporting pass. If candidates remain, run `npx --no-install next internal agent-feedback-instructions` once from the directory whose `package.json` declares `next` without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
+
+<!-- END:nextjs-agent-feedback -->
+
+# Zoonk for Teams (teams.zoonk.com)
+
+A company trains its own people on any subject here. The public pages are static, in every app language, English at the root. The signed-in product goes beside them, under `[lang]`, with the ordinary zoonk.com session.
+
+- **The public pages are `[lang]/(site)`,** drawn with the public site's kit ([public site](../../.agents/skills/zoonk-design/references/public-site.md)). `teams.css` holds only what this site alone has. They load `public-site.css`, a small sheet; a signed-in layout imports `utilities.css` instead.
+- **Every page is built in every currency we charge in.** A page is a component that takes a `currency` (`src/components/pages/`), listed in `src/lib/site-pages.ts`. Its own address is in dollars and `/in/<currency>/…` holds the others, which the proxy serves at the page's own address by the visitor's country. A new page adds its path to `src/lib/site-paths.ts`, its entry in that list and its route file.
+- **Amounts come from `@zoonk/company-prices/team-amounts`.** Never write one in a page. What AI costs is an estimate, always "about". Never say how an amount is made up.
+- **The menu is `MENU_PATHS`.** A page joins it once it exists.
+- **The box and every "Start" lead to `getStartHref`** (`src/lib/start-path.ts`), with what was typed in `?need=`. It's a plain form, so it works before scripts load.
+- **What a company sees about a person is `@zoonk/core/teams/what-company-sees`.** `/privacy` draws that list, so a change to it changes the page and what the code allows together. Each sentence on `/privacy` and `/pricing` is true of the code.
+- **Every company and person in a picture or a test is made up.**
+- **The pages' pictures** are the studio's `team-*` screens, listed in `src/lib/pieces.ts`. After changing one, or translating its words, run `pnpm --filter studio studio` and `pnpm --filter studio marketing:site-stills --site teams --base http://127.0.0.1:5199`. A language with no picture yet shows the English one.
+- **Words nobody translated yet show in English,** since a public page with a blank title can't be built.
+- **Tests:** `pnpm e2e:teams`.

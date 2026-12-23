@@ -20,6 +20,7 @@ const RESERVED = new Set([
   "static",
   "status",
   "support",
+  "teams",
   "www",
 ]);
 
