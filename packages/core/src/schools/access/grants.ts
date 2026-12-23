@@ -13,18 +13,27 @@ type StaffReach =
 type OpenEnrollment = { classId: string; id: string };
 
 /** One reason someone may be here now: a role, a child, or their own enrollment. */
-export type Grant = { personId: string; schoolId: string } & (
-  | {
-      audience: "family";
-      childId: string;
-      enrollments: OpenEnrollment[];
-      from: { guardianId: string };
-    }
-  | { audience: "staff"; from: { roleId: string }; reach: StaffReach; role: string }
-  | { audience: "student"; enrollments: OpenEnrollment[]; from: { enrollmentIds: string[] } }
-);
+export type Grant = { personId: string; schoolId: string } &
+  /** Messages sent to this person: about nobody, or about a child they still may hear about. */
+  (
+    | {
+        audience: "recipient";
+        childIds: string[];
+        /** The one a link opened. Null opens them all. */
+        onlyDeliveryId: string | null;
+      }
+    | {
+        audience: "family";
+        childId: string;
+        enrollments: OpenEnrollment[];
+        from: { guardianId: string };
+      }
+    | { audience: "staff"; from: { roleId: string }; reach: StaffReach; role: string }
+    | { audience: "student"; enrollments: OpenEnrollment[]; from: { enrollmentIds: string[] } }
+  );
 
-export type SchoolAudience = Grant["audience"];
+/** Whom a capability can be for. A message's recipient is its family. */
+export type SchoolAudience = Exclude<Grant["audience"], "recipient">;
 
 type Input = {
   db: SchoolsDb;
@@ -104,11 +113,11 @@ async function listStaffGrants({
 }
 
 async function listFamilyGrants({
+  caller,
   db,
   now,
-  personIds,
   schools,
-}: Input & { personIds: string[] }): Promise<Grant[]> {
+}: Input & { caller: SchoolCaller }): Promise<Grant[]> {
   const guardians = await db.guardian.findMany({
     include: {
       child: {
@@ -117,17 +126,38 @@ async function listFamilyGrants({
         },
       },
     },
-    where: { adultId: { in: personIds }, maySee: true },
+    where: { OR: [{ maySee: true }, { getsMessages: true }], adultId: { in: listPeople(caller) } },
   });
 
-  return guardians.map((guardian) => ({
-    audience: "family",
-    childId: guardian.childId,
-    enrollments: guardian.child.enrollments,
-    from: { guardianId: guardian.id },
-    personId: guardian.adultId,
-    schoolId: guardian.schoolId,
+  // A link opens its own message. Everything else waits for the contact to be proven.
+  const linked = new Set(
+    caller.places.flatMap(({ deliveryId, personId }) => (deliveryId ? [personId] : [])),
+  );
+
+  const children = guardians.flatMap((guardian): Grant[] =>
+    guardian.maySee && !linked.has(guardian.adultId)
+      ? [
+          {
+            audience: "family",
+            childId: guardian.childId,
+            enrollments: guardian.child.enrollments,
+            from: { guardianId: guardian.id },
+            personId: guardian.adultId,
+            schoolId: guardian.schoolId,
+          },
+        ]
+      : [],
+  );
+
+  const recipients = caller.places.map(({ deliveryId = null, personId, schoolId }): Grant => ({
+    audience: "recipient",
+    childIds: guardians.filter(({ adultId }) => adultId === personId).map(({ childId }) => childId),
+    onlyDeliveryId: deliveryId,
+    personId,
+    schoolId,
   }));
+
+  return [...children, ...recipients];
 }
 
 /**
@@ -184,12 +214,10 @@ export async function listGrants({
   }
 
   if (caller.kind === "family") {
-    // A link opens its own message. Everything else waits for the contact to be proven.
-    const proven = caller.places.filter(({ deliveryId }) => !deliveryId);
-    return listFamilyGrants({ ...input, personIds: proven.map(({ personId }) => personId) });
+    return listFamilyGrants({ ...input, caller });
   }
 
   // One transaction has one connection, so these take turns.
   const staff = await listStaffGrants({ ...input, personIds });
-  return [...staff, ...(await listFamilyGrants({ ...input, personIds }))];
+  return [...staff, ...(await listFamilyGrants({ ...input, caller }))];
 }

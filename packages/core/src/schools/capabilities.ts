@@ -1,5 +1,12 @@
 import { type SchoolCapability } from "./access/define-school-capability";
 import { seeAiHelp } from "./ai/see-ai-help";
+import { askToCorrectAlert, listAlerts, saveHealthNote } from "./people/health-notes";
+import {
+  addSchoolToNetwork,
+  joinNetwork,
+  leaveNetwork,
+  removeSchoolFromNetwork,
+} from "./schools/join-network";
 import { changeSchoolLook, seeSchoolLook } from "./schools/school-look";
 import {
   answerGivenLesson,
@@ -16,12 +23,19 @@ import { seeGivenLesson, seeGivenWork, seeLessonWorks, seeNextLesson } from "./w
  * here fails its own area's checks, and one without a case in `capability-cases.ts` fails there.
  */
 export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
+  addSchoolToNetwork,
   answerGivenLesson,
+  askToCorrectAlert,
   changeSchoolLook,
   finishLesson,
+  joinNetwork,
   keepLessonClock,
   keepLessonPlace,
+  leaveNetwork,
+  listAlerts,
   openNextLesson,
+  removeSchoolFromNetwork,
+  saveHealthNote,
   seeAiHelp,
   seeGivenLesson,
   seeGivenWork,

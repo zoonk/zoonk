@@ -20,6 +20,7 @@ type SavedChange = { outcome: Outcome; tags: string[] };
 
 async function saveChange({
   capability,
+  isPast,
   key,
   now,
   opened,
@@ -28,6 +29,7 @@ async function saveChange({
   run,
 }: {
   capability: ChangeCapability;
+  isPast: boolean;
   key: string | undefined;
   now: Date;
   opened: OpenedSchools;
@@ -49,6 +51,10 @@ async function saveChange({
     };
   }
 
+  if (!isPast) {
+    return { outcome: { status: "secondStepNeeded" }, tags: [] };
+  }
+
   const { school, target } = found;
   const isOwn = grant.schoolId === school.id;
   const name = await readActorName({ db, personId: grant.personId });
@@ -57,7 +63,7 @@ async function saveChange({
   // A town's role is a row of the town's, which this school's change can't touch.
   const day = getSchoolDay({ now, timeZone: school.timeZone });
 
-  if (isOwn && !(await holdGrant({ day, db, grant }))) {
+  if (isOwn && !(await holdGrant({ day, db, grant, target }))) {
     return { outcome: NOT_FOUND, tags: [] };
   }
 
@@ -84,7 +90,7 @@ async function saveChange({
     };
   }
 
-  const given = toGiven({ db, found, grant, now });
+  const given = toGiven({ area: capability.area, db, found, grant, now });
   const changed = await run(given);
   const data = capability.output.parse(changed.output);
 
@@ -141,16 +147,14 @@ async function prepareAndSave({ capability, key, reader, sent }: Asking): Promis
     return prepared;
   }
 
-  if (!(await isPastSecondStep({ capability, needed: prepared.needsSecondStep, reader }))) {
-    return { status: "secondStepNeeded" };
-  }
+  const isPast = await isPastSecondStep({ capability, needed: prepared.needsSecondStep, reader });
 
   const run = await prepared.load();
   const now = new Date();
   const read = reader.schools.map(({ id }) => id);
 
   const { outcome, tags } = await openSchools({ read, writes: true }, (opened) =>
-    saveChange({ capability, key, now, opened, prepared, reader, run }),
+    saveChange({ capability, isPast, key, now, opened, prepared, reader, run }),
   ).catch(
     // oxlint-disable-next-line zoonk/no-silent-catch -- `toRefusal` throws again what isn't a refusal.
     (error: unknown): SavedChange => ({ outcome: toRefusal(error), tags: [] }),
