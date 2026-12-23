@@ -20,6 +20,7 @@ Each package's code imports only the ones listed before it; the one exception is
 - `learn`: the learner's screens (Today, Plan, Progress, exams, onboarding and the rest) as components that render core's view models; an app injects routes, auth and data ([README](../../packages/learn/README.md)).
 - `player`: the lesson player that runs a lesson's screens ([README](../../packages/player/README.md)).
 - `review`: a content change before and after, and the bar that decides on it. Admin, Zoonk's approval page and a company's dashboard pass in their own words and actions.
+- `print`: what a school prints, as components, and the server step that makes many of them one accessible PDF ([README](../../packages/print/README.md)).
 - `learner-web`: what a Next.js app needs to serve `learn`'s and `player`'s screens: their route views, Server Actions, browser session, navigation and words. Main and `sites` mount them; each keeps its route files and says what's its own with `LearnerSiteProvider`.
 - `editor`: the lesson editor, where people write and change a lesson as learners read it ([README](../../packages/editor/README.md)). `sites` mounts it and passes in its actions; any app whose people write lessons can.
 - `oxlint-plugin` and `tsconfig`: our lint rules and shared TypeScript settings ([plugin](../../packages/oxlint-plugin/AGENTS.md)).
