@@ -100,9 +100,9 @@ const WORK = `
 const ANSWERS = `
   INSERT INTO work_answers (id, school_id, assignment_id, work_id, person_id, skill_id, question_key, answer, via, verdict, submission_id, answered_at)
     SELECT pg_temp.id(16, (n * 150 + k * 30 + a) * 16 + q), pg_temp.id(1, s), pg_temp.id(14, (c * 5 + k) * 30 + a), pg_temp.id(15, n * 150 + k * 30 + a), pg_temp.id(5, n),
-      pg_temp.id(21, (c % 16 / 4) * 60 + k * 12 + (a + q) % 12), gen_random_uuid()::text, jsonb_build_object('option', gen_random_uuid()), 'screen',
+      pg_temp.id(21, (c % 16 / 4) * 60 + k * 12 + (a + q) % 12), 'question-' || q, jsonb_build_object('option', 'option-' || (n + q) % 4), 'screen',
       CASE WHEN (n * 3 + q) % 97 = 0 THEN 'waiting' WHEN (n + a + q) % 4 = 0 THEN 'wrong' ELSE 'right' END::"AnswerVerdict",
-      gen_random_uuid(), '2026-02-03'::timestamp + a * interval '9 days'
+      uuidv7(), '2026-02-03'::timestamp + a * interval '9 days'
     FROM students, generate_series(0, 4) k, generate_series(0, 29) a, generate_series(0, 15) q
     WHERE s = 1 OR (a < 5 AND q < 4);
   INSERT INTO masteries (id, school_id, person_id, skill_id, state, stability, difficulty, reps, due)
@@ -145,7 +145,7 @@ async function main() {
   // Every row here points where it should by how it's made, and checking each would take most of the time.
   await client.query("SET session_replication_role = replica; SET synchronous_commit = off");
 
-  for (const [name, sql] of Object.entries({ ID, PEOPLE, DAYS, MARKS, WORK, ANSWERS, MESSAGES })) {
+  for (const [name, sql] of Object.entries({ ANSWERS, DAYS, ID, MARKS, MESSAGES, PEOPLE, WORK })) {
     const started = performance.now();
     // oxlint-disable-next-line no-await-in-loop -- Each part names rows of the ones before it.
     await client.query(sql);

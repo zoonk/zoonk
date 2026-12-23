@@ -6,7 +6,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { isProcessRunning } from "@zoonk/utils/process";
 import { Client } from "pg";
-import { giveToAppRole } from "./app-role";
+import { APP_ROLE, giveToAppRole } from "./app-role";
 import {
   TEST_RUN_DATABASE_MARKER,
   getTestEnvironment,
@@ -353,6 +353,24 @@ async function setup({
     await teardown();
     throw error;
   }
+}
+
+/** As the superuser our machines and CI connect as, whatever role the suite itself signs in with. */
+export async function connectToTestDatabase({
+  mode,
+  run,
+}: {
+  mode: "e2e" | "test";
+  run: (client: Client) => Promise<void>;
+}): Promise<void> {
+  const url = new URL(getTestEnvironment(mode).DATABASE_URL_UNPOOLED);
+
+  if (decodeURIComponent(url.username) === APP_ROLE) {
+    url.username = "postgres";
+    url.password = "postgres";
+  }
+
+  await withClient({ run, url: url.toString() });
 }
 
 /** For a config that takes `getAppRunEnvironment`. */
