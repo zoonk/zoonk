@@ -70,6 +70,21 @@ describe("course cache notifications", () => {
     );
   });
 
+  it("tells the schools app about a corrected lesson, so a class doesn't open the old one", async () => {
+    vi.stubEnv("ZOONK_APP", "admin");
+    vi.stubEnv("SCHOOLS_APP_URL", "https://schools.zoonk.com");
+    vi.stubEnv("APP_CACHE_SECRET", "test-secret");
+    const fetch = vi.fn().mockResolvedValue(new Response(null, { status: 200 }));
+    vi.stubGlobal("fetch", fetch);
+
+    await notifyCourseContent([getLibraryLessonCacheTag("lesson")]);
+
+    expect(fetch).toHaveBeenCalledWith(
+      new URL("https://schools.zoonk.com/api/cache/tags"),
+      expect.objectContaining({ method: "POST" }),
+    );
+  });
+
   it("tells Main about a direct API outline write once the response is sent", async () => {
     vi.stubEnv("ZOONK_APP", "api");
     vi.stubEnv("APP_CACHE_SECRET", "test-secret");

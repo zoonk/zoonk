@@ -1,0 +1,83 @@
+name: E2E Tests (Schools)
+
+on:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        required: false
+        default: ""
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: e2e-schools-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # setup-node gives these jobs Node 26 already, so pnpm skips downloading devEngines' runtime.
+  PNPM_CONFIG_RUNTIME: "false"
+  DATABASE_URL: postgres://postgres:postgres@localhost:5432/zoonk_e2e
+  DATABASE_URL_UNPOOLED: postgres://postgres:postgres@localhost:5432/zoonk_e2e
+  E2E_TESTING: "true"
+  NEXT_PUBLIC_APP_DOMAIN: localhost:3302
+  NEXT_PUBLIC_API_URL: http://localhost:4000
+  TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+  TURBO_TEAM: ${{ vars.TURBO_TEAM }}
+
+jobs:
+  changes:
+    uses: ./.github/workflows/code-changes.yml
+
+  schools:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    name: e2e (schools)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+
+      - name: Start Postgres
+        uses: ./.github/actions/start-postgres
+        with:
+          database: zoonk_e2e
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+
+      - name: Setup pnpm
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          node-version-file: false
+          cache: true
+          save-cache: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Wait for Postgres
+        uses: ./.github/actions/wait-for-postgres
+
+      - name: Setup Playwright headless shell
+        uses: ./.github/actions/setup-playwright-browser
+
+      - name: Build the schools app
+        run: |
+          pnpm --filter @zoonk/db db:setup:e2e
+          pnpm turbo run build:e2e --filter schools --env-mode=loose \
+            --log-order=stream --log-prefix=none
+
+      - name: Check its pages
+        run: pnpm --filter schools e2e
+
+      - name: Check its built stylesheets
+        run: pnpm perf:styles --built schools --dist apps/schools/.next-e2e
