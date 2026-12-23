@@ -1,0 +1,136 @@
+import { practicePageSchema } from "@zoonk/ai/tasks/practice/practice-page";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { defineOwnChange } from "../teams/access/define-teams-capability";
+import { type OwnDb } from "../teams/access/own-db";
+import { notThere, refuse } from "../teams/access/teams-answer";
+import { checkMayPractice } from "./may-practice";
+import { startMood } from "./mood";
+import { type PracticeRun, type RunLine, type RunPage } from "./practice-run";
+import { pickScene } from "./scene";
+
+type Copied = {
+  fromId: string;
+  lines: readonly RunLine[];
+  mood: number;
+  /** The line it goes on from. */
+  position: number;
+};
+
+/**
+ * Opens a run with the first thing the other person says, or with what was said until a moment. A colleague
+ * says it out loud, and nothing is kept. Only one is open at a time, for each person.
+ */
+export async function openRun({
+  copied,
+  data,
+  db,
+  now,
+  page,
+}: {
+  copied?: Copied;
+  data: Pick<PracticeRun, "channel" | "situationId" | "workId">;
+  db: OwnDb;
+  now: Date;
+  page: RunPage;
+}): Promise<{ runId: string }> {
+  const mood = copied?.mood ?? startMood({ isHard: page.isHard, starts: page.scene.starts }).mood;
+
+  await db.practiceRun.updateMany({
+    data: { endedAt: now, ending: "dropped" },
+    where: { endedAt: null },
+  });
+
+  const run = await db.practiceRun.create({
+    data: {
+      ...data,
+      copiedFromId: copied?.fromId ?? null,
+      copiedFromLine: copied?.position ?? null,
+      mood,
+      page,
+    },
+  });
+
+  if (copied) {
+    await db.practiceLine.createMany({
+      data: copied.lines.map(({ heard, mood: moodAfter, side, words }, position) => ({
+        mood: moodAfter,
+        position,
+        runId: run.id,
+        side,
+        words,
+        ...(heard && { marks: heard }),
+      })),
+    });
+  } else if (data.channel !== "colleague") {
+    await db.practiceLine.create({
+      data: { mood, position: 0, runId: run.id, side: "other", words: page.scene.opening },
+    });
+  }
+
+  return { runId: run.id };
+}
+
+async function checkIsTheirs({
+  db,
+  situationId,
+  workId,
+}: {
+  db: OwnDb;
+  situationId: string;
+  workId: string;
+}): Promise<void> {
+  const work = await db.teamsWork.findFirst({ where: { id: workId } });
+
+  const training = work?.trainingId
+    ? await db.teamsTraining.findFirst({ where: { id: work.trainingId } })
+    : null;
+
+  if (work?.situationId !== situationId && training?.situationId !== situationId) {
+    notThere();
+  }
+}
+
+/** A situation somebody was given, opens from a course or picked alone. Its secret is another each time. */
+export const startPractice = defineOwnChange({
+  input: z.strictObject({
+    channel: z.enum(["phone", "chat", "colleague"]),
+    isHard: z.boolean(),
+    situationId: uuidSchema(),
+    workId: uuidSchema().nullable(),
+  }),
+  name: "startPractice",
+  output: z.object({ runId: uuidSchema() }),
+  run: async ({ actor, db, now, tx }, { channel, isHard, situationId, workId }) => {
+    const situation = await db.teamsSituation.findFirst({
+      where: { id: situationId, state: "ready" },
+    });
+
+    if (!situation) {
+      return notThere();
+    }
+
+    if (workId) {
+      await checkIsTheirs({ db, situationId, workId });
+    }
+
+    // Chat is always possible: it's what's left of a situation by phone once calls are off.
+    if (channel === "phone" && !situation.channels.includes("phone")) {
+      refuse("chatOnly");
+    }
+
+    await checkMayPractice({ channel, db, organizationId: actor.organizationId, tx });
+    const timesBefore = await db.practiceRun.count({ where: { copiedFromId: null, situationId } });
+
+    return openRun({
+      data: { channel, situationId, workId },
+      db,
+      now,
+      page: {
+        isHard,
+        language: situation.language,
+        scene: pickScene({ page: practicePageSchema.parse(situation.page), timesBefore }),
+      },
+    });
+  },
+});

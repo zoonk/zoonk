@@ -92,6 +92,7 @@ import { levelTestConfirmationsTask } from "./level-test-confirmations/task";
 import { libraryIdentityDecisionTask } from "./library-identity-decision/task";
 import { librarySearchTermsTask } from "./library-search-terms/task";
 import { liveConversationTask } from "./live-conversation/task";
+import { markPracticeLineTask } from "./mark-practice-line/task";
 import { matchBrandProblemsTask } from "./match-brand-problems/task";
 import { memberCoverageTask } from "./member-coverage/task";
 import { memoryExtractionTask } from "./memory-extraction/task";
@@ -111,6 +112,7 @@ import { pickCompanyPagesTask } from "./pick-company-pages/task";
 import { pictureNeedTask } from "./picture-need/task";
 import { placementItemsTask } from "./placement-items/task";
 import { planEditIntentTask } from "./plan-edit-intent/task";
+import { practiceChatTask } from "./practice-chat/task";
 import { practitionerAudienceTask } from "./practitioner-audience/task";
 import { questionGeneralityTask } from "./question-generality/task";
 import { quickExplanationTask } from "./quick-explanation/task";
@@ -120,6 +122,7 @@ import { readProductPagesTask } from "./read-product-pages/task";
 import { readSubjectTopicsTask } from "./read-subject-topics/task";
 import { readWrittenGradingTask } from "./read-written-grading/task";
 import { researchPlanTask } from "./research-plan/task";
+import { reviewPracticeTask } from "./review-practice/task";
 import { rewriteLessonLineTask } from "./rewrite-lesson-line/task";
 import { sketchFeedbackTask } from "./sketch-feedback/task";
 import { skillGraphTask } from "./skill-graph/task";
@@ -149,6 +152,8 @@ import { writeFirstStopPracticeTask } from "./write-first-stop-practice/task";
 import { writeItemSetTask } from "./write-item-set/task";
 import { writeListeningSetTask } from "./write-listening-set/task";
 import { writeOpeningPathTask } from "./write-opening-path/task";
+import { writePracticeLineTask } from "./write-practice-line/task";
+import { writePracticeSituationTask } from "./write-practice-situation/task";
 import { writeTeamPathTask } from "./write-team-path/task";
 import { writeWritingPromptTask } from "./write-writing-prompt/task";
 import { writingFeedbackTask } from "./writing-feedback/task";
@@ -350,6 +355,16 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       callGoodbyeTask,
       liveConversationTask,
       speakingScoreTask,
+    ],
+  },
+  {
+    name: "Practice at work",
+    tasks: [
+      markPracticeLineTask,
+      writePracticeLineTask,
+      practiceChatTask,
+      reviewPracticeTask,
+      writePracticeSituationTask,
     ],
   },
 ];
