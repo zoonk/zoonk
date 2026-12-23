@@ -1,8 +1,17 @@
-import { activityContentFixtures, regionPractice } from "@zoonk/testing/fixtures/activity-contents";
+import {
+  activityContentFixtures,
+  regionPractice,
+  tableFixtures,
+} from "@zoonk/testing/fixtures/activity-contents";
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { describe, expect, it } from "vitest";
 import { getActivityExpected } from "../../../library/activities/activity-expected";
 import { activityContentSchema } from "../../../library/activities/activity-templates";
+import {
+  isKeyedByPart,
+  isPartId,
+  isPartReference,
+} from "../../../library/activities/part-references";
 import { sceneSolution } from "../../../library/activities/templates/scene";
 import { changesLine, readScreen } from "./screen-lines";
 
@@ -52,7 +61,7 @@ function listOthers(content: JsonObject, path: readonly string[]): Json[] {
     return [value + 1, 1 - value];
   }
 
-  if (typeof value !== "string" || path.at(-1) === "id") {
+  if (typeof value !== "string" || isPartId(path)) {
     return isJsonObject(value) ? [undefined] : [];
   }
 
@@ -106,37 +115,90 @@ function findHidden(content: JsonObject): string[] {
   );
 }
 
+/** Whether something else in the activity finds a part by `id`, so another part under it matters. */
+function isNamed(content: JsonObject, id: Json): boolean {
+  return listPaths(content).some(
+    (path) =>
+      (isPartReference(path) && readAt(content, path) === id) ||
+      (isKeyedByPart(path.slice(0, -1)) && path.at(-1) === id),
+  );
+}
+
+/** Every two parts of one list with one field the other way around, where another answer is right. */
+function listTrades(content: JsonObject): { path: string; traded: JsonObject }[] {
+  const key = readKey(content);
+
+  return listPaths(content).flatMap((path) => {
+    const list = readAt(content, path);
+    const rows = Array.isArray(list) ? list : [];
+
+    return rows.flatMap((row, index) =>
+      rows.slice(index + 1).flatMap((other, offset) =>
+        (isJsonObject(row) && isJsonObject(other) ? Object.keys(row) : []).flatMap((field) => {
+          const [here, there] = [index, index + offset + 1].map((at) => [
+            ...path,
+            String(at),
+            field,
+          ]);
+
+          const [mine, theirs] = [readAt(content, here ?? []), readAt(content, there ?? [])];
+          const traded = withValue(withValue(content, here ?? [], theirs), there ?? [], mine);
+          const now = readKey(traded);
+
+          const isRenamed = field === "id" && !isNamed(content, mine) && !isNamed(content, theirs);
+
+          return now === null || now === key || isRenamed
+            ? []
+            : [{ path: (here ?? []).join("."), traded }];
+        }),
+      ),
+    );
+  });
+}
+
 function sayAdded(content: object): string[] {
   return readScreen({ after: content, before: null }).lines.flatMap(({ after, correct }) =>
     correct?.after ? [`✓ ${after ?? ""}`] : (after ?? []),
   );
 }
 
+const { spreadsheet: _spreadsheet, ...purchases } = activityContentFixtures.fillTable.fields;
+
+const activities = [
+  ...Object.entries(activityContentFixtures),
+  ...Object.entries(tableFixtures),
+  ["a table outside a spreadsheet", { ...activityContentFixtures.fillTable, fields: purchases }],
+  ["region", regionPractice],
+] as const;
+
 describe("what decides the right answer, in a review", () => {
-  it.each([...Object.entries(activityContentFixtures), ["region", regionPractice] as const])(
-    "reads differently once another answer is right: %s",
+  it.each(activities)("reads differently once another answer is right: %s", (_, content) => {
+    expect(findHidden(content as unknown as JsonObject)).toStrictEqual([]);
+  });
+
+  it.each(activities)(
+    "reads differently once two parts trade what they go by and another answer is right: %s",
     (_, content) => {
-      expect(findHidden(content as unknown as JsonObject)).toStrictEqual([]);
+      const activity = content as unknown as JsonObject;
+      const hidden = listTrades(activity).filter(({ traded }) => read(traded) === read(activity));
+
+      expect(hidden.map(({ path }) => path)).toStrictEqual([]);
     },
   );
 
-  it.each([
-    [activityContentFixtures.categorize, ["fields", "groups"]],
-    [activityContentFixtures.findError, ["fields", "steps"]],
-  ])("reads differently once two of its parts trade ids", (content, list) => {
-    const activity = content as unknown as JsonObject;
-    const [first, second] = ["0", "1"].map((place) => [...list, place, "id"]);
-    const [firstId, secondId] = [first ?? [], second ?? []].map((path) => readAt(activity, path));
-    const traded = withValue(withValue(activity, first ?? [], secondId), second ?? [], firstId);
-
-    expect(read(traded)).not.toBe(read(activity));
-  });
-
   it("is told in the words a learner reads", () => {
-    const { categorize, findError, matchPairs, processOrder } = activityContentFixtures;
+    const { categorize, fillTable, findError, matchPairs, processOrder } = activityContentFixtures;
 
     expect(sayAdded(categorize)).toContain("Burning wood → New substance");
     expect(sayAdded(findError)).toContain("✓ 2. Down 20%: 120 × 0.8 = 100");
+
+    expect(sayAdded(fillTable).filter((line) => line.startsWith("✓"))).toStrictEqual([
+      "✓ Item → Mercado",
+      "✓ Valor (R$) → Hoje 47 R$",
+      "✓ Item → Farmácia",
+      "✓ Valor (R$) → Hoje 23 R$",
+    ]);
+
     expect(sayAdded(matchPairs)).toContain("embarazada → pregnant");
     expect(sayAdded(processOrder)).toContain("1. Chlorophyll absorbs sunlight");
   });
