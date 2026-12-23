@@ -137,12 +137,6 @@ export function useGoToStudyDestination() {
         case "mistakesPractice":
           router.push(`/mistakes/practice?blockId=${destination.blockId}`);
           return true;
-        case "pattern":
-          router.push(
-            `/pattern/${destination.patternId}?session=${destination.sessionId}&block=${destination.blockId}`,
-          );
-
-          return true;
         case "essay": {
           // Opening a written question is its start: the tap admits the grading or starts the question's writing.
           const { blockId } = destination;

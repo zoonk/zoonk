@@ -10,6 +10,7 @@ export function readSavedPracticeAnswer(value: unknown): JsonObject {
       ([key]) =>
         key !== "earnedGlasses" &&
         key !== "practiceMistakeId" &&
+        key !== "practiceRuleId" &&
         key !== "practiceShowing" &&
         key !== "fixedMistakeIds",
     ),

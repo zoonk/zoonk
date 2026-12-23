@@ -1,20 +1,17 @@
 "use client";
 
 import { type GoalClarification } from "@zoonk/core/goals/goal-clarifications";
+import { type InstrumentChoice } from "@zoonk/core/goals/instrument-choice-contract";
 import {
   type GoalUnderstandingView,
   type OnboardingDraftView,
 } from "@zoonk/core/view-models/onboarding/onboarding-contract";
-import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
-import { useState, useTransition } from "react";
-import { useAppLocale } from "../../_utils/locale";
 import { type GoalError } from "../goal-errors";
 import {
   type CreateGoalsOutcome,
   type GoalLimit,
   type OnboardingActions,
   type OnboardingRoutes,
-  type WaitlistOutcome,
 } from "../onboarding-actions";
 import { offersChoice } from "../start-state";
 import { EditMaterial } from "../understood/edit-material";
@@ -61,40 +58,28 @@ function InstrumentDraft({
   creation,
   draft,
   instrument,
+  instrumentChoices,
   routes,
 }: {
   actions: OnboardingActions;
   creation: Creation;
   draft: OnboardingDraftView;
   instrument: string;
+  instrumentChoices: readonly InstrumentChoice[];
   routes: OnboardingRoutes;
 }) {
-  const locale = useAppLocale();
-  const { createMusicianship } = useDraftGoals(actions);
-  const [waitlist, setWaitlist] = useState<WaitlistOutcome | null>(null);
-  const [isJoining, startJoining] = useTransition();
+  const { createInstrument, createMusicianship } = useDraftGoals(actions);
 
   return (
     <InstrumentGoal
       error={creation.error}
       goal={draft.prompt}
       instrument={instrument}
-      isJoining={isJoining}
       isStarting={creation.isCreating}
-      onJoinWaitlist={() =>
-        startJoining(async () => {
-          const result = await untilNavigation(
-            actions.joinWaitlist({ instrument, language: locale }),
-          ).catch((): WaitlistOutcome => "failed");
-
-          if (result !== LEFT) {
-            setWaitlist(result);
-          }
-        })
-      }
+      instrumentChoices={instrumentChoices}
+      onPick={(picked) => creation.run(() => createInstrument({ draft, instrument: picked }))}
       onStartMusicianship={() => creation.run(() => createMusicianship({ draft, instrument }))}
       signUpHref={routes.signUp}
-      waitlist={waitlist}
     />
   );
 }
@@ -220,6 +205,7 @@ export function ReadDraft({
           creation={creation}
           draft={draft}
           instrument={current.instrument}
+          instrumentChoices={current.instrumentChoices}
           routes={routes}
         />
       );

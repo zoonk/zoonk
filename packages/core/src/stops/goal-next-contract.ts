@@ -102,7 +102,7 @@ export const stopSchema = z
       .nullable()
       .meta({
         description:
-          "How many questions it asks. Null for a lesson, and until they're chosen: a stage's mistakes are chosen when it starts",
+          "How many questions it asks. Null for a lesson, for a set played on an instrument, and until they're chosen: a stage's mistakes are chosen when it starts",
       }),
     sessionId: uuidSchema()
       .nullable()

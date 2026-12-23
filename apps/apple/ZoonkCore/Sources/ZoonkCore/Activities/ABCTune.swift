@@ -4,7 +4,7 @@ import Foundation
 /// other voices are read past and left out.
 public struct ABCTune: Hashable, Sendable {
   public enum Clef: Hashable, Sendable {
-    case treble, bass
+    case treble, alto, bass
   }
 
   public enum Meter: Hashable, Sendable {
@@ -356,6 +356,8 @@ private struct ABCReader {
 
       if lowered == "bass" || lowered.hasPrefix("clef=bass") {
         tune.clef = hasMusic ? tune.clef : .bass
+      } else if lowered == "alto" || lowered.hasPrefix("clef=alto") {
+        tune.clef = hasMusic ? tune.clef : .alto
       } else if lowered == "treble" || lowered.hasPrefix("clef=treble") {
         tune.clef = hasMusic ? tune.clef : .treble
       } else if let accidental = Self.explicitAccidental(word) {

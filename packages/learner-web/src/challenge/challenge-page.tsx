@@ -21,7 +21,7 @@ type Props = RouteProps<"planItemId">;
 
 export async function getChallengeMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { robots: { follow: false, index: false }, title: t("Challenge") };
+  return { robots: { follow: false, index: false }, title: t("The Trickster") };
 }
 
 type Query = Record<string, string | string[] | undefined>;

@@ -163,7 +163,7 @@ export async function LibraryCoursePage({
             values: { em },
           })}
         />
-        <CourseKindSection kind={kind} />
+        <CourseKindSection instrument={course.instrument} kind={kind} />
         <CourseFit course={course} kind={kind} />
         <CourseOutlineSection
           areas={areas}

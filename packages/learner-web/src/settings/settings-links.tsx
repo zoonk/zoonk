@@ -15,9 +15,7 @@ import { BuddyArt } from "@zoonk/learn/buddies/buddy-art";
 import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
 import {
   BellIcon,
-  BrainIcon,
   LifeBuoyIcon,
-  LightbulbIcon,
   LogOutIcon,
   ShieldIcon,
   SlidersHorizontalIcon,
@@ -66,15 +64,6 @@ function useSettingsPages({
     ),
     toPage("reminders", t("Reminders")),
     toPlace("aboutYou", t("About you")),
-    toPlace(
-      "howYouLearn",
-      t({
-        description:
-          "A page inside Settings with the learner's own sentences about how they learn.",
-        message: "How you learn",
-      }),
-    ),
-    toPlace("memory", t("Memory")),
     toPage(
       "privacy",
       t({
@@ -117,8 +106,6 @@ export function SettingsNavLinks(shown: SettingsPagesShown) {
 const ICONS: Partial<Record<MenuKey, React.ReactNode>> = {
   aboutYou: <UserRoundIcon />,
   appearance: <SlidersHorizontalIcon />,
-  howYouLearn: <LightbulbIcon />,
-  memory: <BrainIcon />,
   privacy: <ShieldIcon />,
   reminders: <BellIcon />,
   subscription: <SparklesIcon />,
@@ -180,13 +167,13 @@ function RemindersValue({ reminders }: { reminders: HubReminders }) {
       });
 }
 
-/** How many of the About you questions have an answer, such as "4 of 10". */
+/** How many of the About you questions have an answer, such as "4 of 11". */
 function AboutYouValue({ answered, total }: { answered: number; total: number }) {
   const t = useExtracted();
 
   return t({
     description:
-      "Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 10”.",
+      "Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 11”.",
     message: "{answered} of {total}",
     values: { answered: String(answered), total: String(total) },
   });
@@ -195,34 +182,22 @@ function AboutYouValue({ answered, total }: { answered: number; total: number })
 export type SettingsHubValues = {
   aboutYou?: { answered: number; total: number } | null;
   buddy?: LearnBuddy | null;
-  memory?: number | null;
   reminders?: HubReminders | null;
 };
 
 function useHubTrails({
   aboutYou,
   buddy,
-  memory,
   reminders,
 }: SettingsHubValues): Partial<Record<MenuKey, React.ReactNode>> {
-  const t = useExtracted();
-
   return {
     aboutYou: aboutYou && aboutYou.total > 0 && <AboutYouValue {...aboutYou} />,
     appearance: buddy && <BuddyArt buddy={buddy} className="size-7" view="face" />,
-    memory: memory ? (
-      <>
-        <span aria-hidden="true">{memory}</span>
-        <span className="sr-only">
-          {t("{count, plural, one {# saved} other {# saved}}", { count: memory })}
-        </span>
-      </>
-    ) : null,
     reminders: reminders && <RemindersValue reminders={reminders} />,
   };
 }
 
-/** Each row with its mark and, where it has one, its value drawn: the buddy, a reminder time, a ring, a count. */
+/** Each row with its mark and, where it has one, its value: the buddy, a reminder time, a count. */
 export function SettingsHubLists({
   values,
   ...shown

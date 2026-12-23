@@ -202,6 +202,7 @@ export function ActivityStep({
   readings,
   recap,
   restored,
+  score,
   expected: checkedExpected,
   showsDebrief,
 }: ActivityStepProps & { restored?: boolean; showsDebrief?: boolean }) {
@@ -280,6 +281,7 @@ export function ActivityStep({
         expected={expected}
         labelId={labelId}
         onAnswerChange={changeCanvasAnswer}
+        score={score}
         phase={phase}
       />
     </ActivityBoard>

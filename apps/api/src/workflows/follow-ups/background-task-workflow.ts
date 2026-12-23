@@ -11,14 +11,11 @@ import {
   askToCancelSecondStorePlusStep,
   checkFactSensitivityStep,
   checkMistakePatternStep,
-  claimDailyInsightStep,
   endWebPlusBesideStoreStep,
   gradeMockEssayStep,
   proposeOnboardingMemoryStep,
   resolveMistakeCauseStep,
-  saveDailyInsightStep,
   updateLessonsShowingStep,
-  writeDailyInsightStep,
 } from "./steps/background-task-steps";
 import { drawInOrder } from "./steps/draw-tutor-figure-steps";
 import { endFollowUpStep } from "./steps/follow-up-steps";
@@ -69,24 +66,7 @@ export function getBackgroundTaskToken(task: BackgroundTask): string {
     return `${kind}:${key}`;
   }
 
-  const subject = kind === "checkDailyInsight" ? (task.input.itemId ?? key) : key;
-  return `${kind}:${userId}:${subject}`;
-}
-
-type InsightTask = Extract<BackgroundTask, { kind: "checkDailyInsight" }>;
-
-/** Claim, write and save are separate steps, so a retried save never asks the model again. */
-async function checkDailyInsight({ input, userId }: InsightTask): Promise<void> {
-  const claim = await claimDailyInsightStep({ ...input, userId });
-
-  if (!claim) {
-    return;
-  }
-
-  const { endedAt, timeZone } = input;
-  const written = await writeDailyInsightStep({ claim, endedAt, timeZone, userId });
-
-  await saveDailyInsightStep({ claim, userId, written });
+  return `${kind}:${userId}:${key}`;
 }
 
 async function suggestProfileTools(
@@ -147,8 +127,6 @@ async function runTask(task: BackgroundTask): Promise<void> {
       return drawInOrder(task.input.figureIds, userId);
     case "suggestProfileTools":
       return suggestProfileTools(task);
-    case "checkDailyInsight":
-      return checkDailyInsight(task);
     case "checkFactSensitivity":
       return checkFactSensitivityStep(task.input);
     case "voiceWord":

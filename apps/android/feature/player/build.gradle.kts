@@ -1,3 +1,5 @@
+import com.zoonk.buildlogic.fixturePath
+
 plugins {
     id("zoonk.android.feature")
 }
@@ -18,4 +20,21 @@ dependencies {
     implementation(libs.coil.compose)
 
     testImplementation(testFixtures(project(":core:lesson")))
+}
+
+// Every kind of instrument's set, as the API sends it.
+val playSets =
+    isolated.rootProject.projectDirectory
+        .file("../../packages/core/fixtures/play-sets.json")
+        .asFile
+
+// The lessons the web's reducer tests play, which LessonScenarioTest replays.
+val lessonScenarios =
+    isolated.rootProject.projectDirectory
+        .file("../../packages/player/src/lesson/lesson-scenarios-native-fixtures.json")
+        .asFile
+
+tasks.withType<Test>().configureEach {
+    fixturePath("zoonk.lessonScenarios", lessonScenarios)
+    fixturePath("zoonk.playSets", playSets)
 }

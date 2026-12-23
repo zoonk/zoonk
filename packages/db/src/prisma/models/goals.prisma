@@ -145,10 +145,9 @@ model Goal {
   studySessions              StudySession[]
   activeProfile              UserLearningProfile?
   goalSources                GoalSource[]
-  memoryInsights             MemoryInsight[]
+  memoryInsights             MemoryInsight[]         @ignore
   learnerCallScenarios       LearnerCallScenario[]
   languageConversations      LanguageConversation[]
-  mistakePatterns            MistakePattern[]
   mockExams                  MockExam[]
   examResult                 ExamResult?
   evaluationRuns             EvaluationRun[]
@@ -186,8 +185,8 @@ model Plan {
   settings             Json            @default("{}")
   version              Int             @default(1)
   inputVersion         Int             @default(0) @map("input_version")
-  /// Marks a layout stale; never rejects plan writes.
-  sourceVersion        Int             @default(0) @map("source_version")
+  /// Unused.
+  sourceVersion        Int             @default(0) @map("source_version") @ignore
   /// Full pre-cut skill dependencies, including aliases, for content-writer invalidation.
   sourceSkillIds       String[]        @default([]) @map("source_skill_ids") @db.Uuid
   model                String?

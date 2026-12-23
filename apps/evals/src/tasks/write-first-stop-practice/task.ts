@@ -1,5 +1,3 @@
-import { scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task, type TaskCodeChecks } from "@/lib/types";
 import {
   type FirstStopPractice,
@@ -49,24 +47,11 @@ export const writeFirstStopPracticeTask: Task<WriteFirstStopPracticeParams, Firs
   latencyBudget: { p50: 5, p95: 9 },
   name: "Practice for the wait",
   priorities: {
-    comparison: {
-      criteria: { answerable: "counts", plainLanguage: "counts" },
-      preference: "separates",
-      trade: COMPARISON_TRADES.private,
-      weights: { answerable: 3 },
-    },
     distribution: "private",
     first: "quality",
     reads: "One person whose next lesson isn't written yet",
     reason: "A wrong key teaches the wrong thing about their own case",
     waits: "It's written while they read the opening",
   },
-  score: ({ criteria, output, testCase }) =>
-    scoreWithCodeChecks({
-      check: (value) => checkPractice({ output: value, testCase }),
-      criteria,
-      output,
-      testCase,
-    }),
   testCases: TEST_CASES,
 };

@@ -1,5 +1,3 @@
-import { scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task, type TaskCodeChecks } from "@/lib/types";
 import {
   type ReadJobPosting,
@@ -81,23 +79,11 @@ export const readJobPostingTask: Task<
   id: "read-job-posting",
   name: "Read a job posting",
   priorities: {
-    comparison: {
-      criteria: { saysTheWork: "counts", startsRight: "counts" },
-      preference: "canBlock",
-      trade: COMPARISON_TRADES.shared,
-    },
     distribution: "shared",
     first: "quality",
     reads: "Everyone who opens the job, and the company",
     reason: "Read once for each posting, and shown under the company's name",
     waits: "Nobody: a company's jobs page is read once a day",
   },
-  score: ({ criteria, output, testCase }) =>
-    scoreWithCodeChecks({
-      check: (value) => checkReading({ output: value, testCase }),
-      criteria,
-      output,
-      testCase,
-    }),
   testCases: TEST_CASES,
 };

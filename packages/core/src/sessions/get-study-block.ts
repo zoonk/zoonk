@@ -13,6 +13,8 @@ import { loadBlockedTestOutChapters } from "../learner/test-out/_utils/offer-eli
 import { readNoticeFormats } from "../library/exams/notice-formats";
 import { type TrueFalseLabels, getTrueFalseLabels } from "../library/exams/true-false-labels";
 import { loadLearnerBlueprint } from "../library/exams/words/learner-exam";
+import { type PlayScore } from "../library/instruments/play-score-contract";
+import { scorePlay } from "../library/instruments/score-play";
 import { isQuotedItem } from "../library/items/item-content";
 import { ITEM_IMAGE_INCLUDE } from "../library/items/item-image";
 import { ITEM_SET_INCLUDE, toItemSetView } from "../library/items/item-sets";
@@ -53,6 +55,8 @@ type StudyBlockDetail = {
   block: StudyBlockView;
   /** Checkpoints withhold hints, explanations, and the tutor until completion. */
   hints: boolean;
+  /** The set an instrument course's block plays in place of questions. */
+  play?: PlayScore;
   questions: StudyBlockQuestion[];
   sayIt: StudyBlockSayIt | null;
   trueFalseLabels: TrueFalseLabels;
@@ -330,6 +334,7 @@ export async function loadStudyBlock(owned: Extract<OwnedStudyBlock, { status: "
       questions: questionCount,
     }),
     hints: owned.block.kind !== "checkpoint",
+    play: (payload.play && scorePlay(payload.play)) ?? undefined,
     questions,
     sayIt: toSayItView({ answered: sayItAnswer, payload, questions }),
     // Before blueprint linking, the notice's first-pass formats remain authoritative.

@@ -43,7 +43,7 @@ async function forgetSaves(
   `;
 }
 
-/** The buddy and the daily tip keep a line about what they heard, with where they heard it. */
+/** The buddy keeps a line about what it heard, with where it heard it. */
 async function forgetHeard(
   tx: TransactionClient,
   { goalIds, questions, userIds }: Copied,
@@ -55,8 +55,6 @@ async function forgetHeard(
   await tx.learnerSaying.deleteMany({
     where: { source: "buddy", sourceRef: { in: questionIds }, userId },
   });
-
-  await tx.memoryInsight.deleteMany({ where: { goalId: { in: [...goalIds] }, userId } });
 
   await tx.$executeRaw`
     DELETE FROM memory_facts

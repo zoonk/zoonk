@@ -11,7 +11,6 @@ import {
 } from "./cost";
 import { loadScores, outputsToScore } from "./eval-runner";
 import { formatDollars } from "./format";
-import { type JudgeMode, SCORING_JUDGE_MODEL_ID } from "./judge";
 import { average, sum } from "./math";
 import { type ModelConfig } from "./models";
 import { runsToGenerate } from "./output-generator";
@@ -181,17 +180,14 @@ function priceRun({
 
 /**
  * Priced from the task's past paid scoring calls. A score saved without one came from a free code
- * check, which says nothing about what the next paid call costs. Only the scoring judge runs
- * through OpenAI's batch; a task's own judge keeps its live price.
+ * check, which says nothing about what the next paid call costs.
  */
 function priceJudgment({
   attempts,
-  mode,
   planned,
   prices,
 }: {
   attempts: { calls: ModelCall[]; testCaseId: string }[];
-  mode: JudgeMode;
   planned: string[];
   prices: GatewayPrices;
 }): Price {
@@ -206,19 +202,7 @@ function priceJudgment({
     priceEach({
       history: attempts,
       planned,
-      price: (runs) =>
-        average(
-          runs.map(({ calls }) =>
-            getCallsCost({
-              calls: calls.map((call) =>
-                call.modelId === SCORING_JUDGE_MODEL_ID
-                  ? { ...call, serviceTier: mode === "batch" ? "batch" : undefined }
-                  : call,
-              ),
-              prices,
-            }),
-          ),
-        ),
+      price: (runs) => average(runs.map(({ calls }) => getCallsCost({ calls, prices }))),
     }),
   );
 
@@ -238,16 +222,16 @@ function priceJudgment({
 /** Counts the work with the same checks the run uses to decide what to generate and score. */
 export async function forecastTask({
   fresh,
-  judging,
   latency,
   models,
+  paidScoring,
   prices,
   runIds,
   runs,
   task,
 }: {
   fresh: boolean;
-  judging: JudgeMode;
+  paidScoring: boolean;
   latency: boolean;
   models: ModelConfig[];
   prices: GatewayPrices;
@@ -285,11 +269,8 @@ export async function forecastTask({
 
       return {
         generate: generated.length,
-        judge: judging === "off" ? 0 : judged.length,
-        judgment:
-          judging === "off"
-            ? null
-            : priceJudgment({ attempts, mode: judging, planned: judged, prices }),
+        judge: paidScoring ? judged.length : 0,
+        judgment: paidScoring ? priceJudgment({ attempts, planned: judged, prices }) : null,
         modelId: model.id,
         run:
           generated.length === 0

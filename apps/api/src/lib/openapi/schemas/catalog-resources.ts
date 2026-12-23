@@ -1,5 +1,6 @@
 import { coursePlanExampleSchema } from "@zoonk/core/catalog/course-plan-example-contract";
 import { goalContentCountrySchema } from "@zoonk/core/goals/country-contract";
+import { instrumentChoiceSchema } from "@zoonk/core/goals/instrument-choice-contract";
 import { lessonMapSchema } from "@zoonk/core/library/lessons/lesson-map";
 import { courseReleaseSchema } from "@zoonk/core/plans/plan-course-contract";
 import { ContentAudience, CourseFormat, CourseLevel } from "@zoonk/db";
@@ -104,6 +105,12 @@ export const courseResourceSchema = z
     }),
     id: uuidSchema(),
     imageUrl: z.string().nullable(),
+    instrument: instrumentChoiceSchema
+      .nullable()
+      .meta({
+        description:
+          "The instrument the course teaches to play; null for other courses. Its level question asks how much the learner plays already and takes `none`, `basic` (a little) or `intermediate` (whole songs), with no test",
+      }),
     landingPage: courseLandingPageSchema
       .nullable()
       .meta({ description: "The course page's copy; null until the course's details are written" }),

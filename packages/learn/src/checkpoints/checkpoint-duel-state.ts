@@ -155,7 +155,6 @@ export function getDuelScore({
     kind: checkpoint.kind,
     passMark: checkpoint.passMark,
     questions,
-    weeklyActivity: checkpoint.weeklyActivity,
   });
 
   return {

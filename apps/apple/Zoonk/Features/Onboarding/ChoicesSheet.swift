@@ -7,6 +7,7 @@ struct ChoicesSheet<Value: Hashable>: View {
     let value: Value
     let title: Text
     var detail: Text?
+    var instrument: InstrumentChoice?
   }
 
   let title: Text
@@ -28,7 +29,15 @@ struct ChoicesSheet<Value: Hashable>: View {
               apply(choice.value)
             } label: {
               ChoiceRowLabel(isPicked: choice.value == current) {
-                ChoiceWords(title: choice.title, detail: choice.detail)
+                HStack(spacing: 12) {
+                  if let instrument = choice.instrument {
+                    InstrumentMark(instrument: instrument)
+                      .foregroundStyle(.mutedForeground)
+                      .frame(minWidth: 24)
+                  }
+
+                  ChoiceWords(title: choice.title, detail: choice.detail)
+                }
               }
             }
             .pickedRow(choice.value == current)

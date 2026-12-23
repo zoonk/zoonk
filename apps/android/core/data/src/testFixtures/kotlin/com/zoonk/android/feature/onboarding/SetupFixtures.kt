@@ -234,18 +234,6 @@ fun planOf(
     )
 }
 
-fun subjectOf(
-    name: String,
-    percent: Int? = null,
-    assumed: Boolean = false,
-) = """
-    {"areas":["$name"],"chapters":[],"covers":[],"key":"${name.lowercase().replace(' ', '-')}","lessonsDone":0,"lessonsKnown":0,
-     "lessonsTotal":10,"matrix":[],"name":"$name","sharedWith":[],"shortName":"$name","source":"notice","topics":[]
-     ${percent?.let {
-    ""","displayWeight":{"basis":"${if (assumed) "assumed" else "stated"}","percent":$it,"share":${it / 100.0}}"""
-} ?: ""}}
-    """.trimIndent()
-
 fun syllabusOf(
     subjects: List<String>,
     kind: String = "notice",
@@ -325,17 +313,3 @@ fun specialtyChoice(subject: String? = null) =
       "options":[{"fixedPick":null,"name":"Auditoria","shortName":null},{"fixedPick":null,"name":"Tecnologia da Informação – Desenvolvimento de Sistemas","shortName":"Desenvolvimento de Sistemas"}],
       "subjects":[${subject?.let { "\"$it\"" }.orEmpty()}],"take":1,"required":false}]
     """.trimIndent()
-
-/** A Statistics plan in three stages of three chapters each, its first stage current. */
-fun learnPlanOf(): Plan =
-    planOf(
-        targetDate = null,
-        stages =
-            listOf("Descriptive statistics", "Probability", "Inference").mapIndexed { index, name ->
-                val chapters = listOf("Averages", "Spread", "Charts").joinToString(",", "[", "]") { chapterOf("$name: $it") }
-                stageOf(index + 1, if (index == 0) "current" else "upcoming", chapters)
-            },
-    )
-
-/** The Statistics goal [learnPlanOf] plans. */
-fun learnGoalOf(): PathGoal = examGoal().copy(kind = PathGoal.Kind.LEARN, title = "Learn statistics", displayName = "Statistics")

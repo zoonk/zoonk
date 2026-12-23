@@ -1,5 +1,6 @@
+import { noteToMidi, spellChord } from "@zoonk/core/library/activities/templates/_utils/music";
 import { describe, expect, it } from "vitest";
-import { chordMidis, midiToNote, nameChord, noteToMidi, spellChord } from "./music-notes";
+import { chordMidis, midiToNote, nameChord } from "./music-notes";
 
 describe("note numbers", () => {
   it("converts between names and MIDI numbers around middle C", () => {

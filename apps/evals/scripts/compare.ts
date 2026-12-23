@@ -2,13 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { checkRuns } from "@/lib/comparisons/checks";
-import {
-  decide,
-  decisionSchema,
-  decisiveUnresolved,
-  needsCoverageReads,
-  needsModelReads,
-} from "@/lib/comparisons/decision";
+import { acceptedReads, canAdjudicate, caseVotes } from "@/lib/comparisons/evidence";
 import {
   DEFAULT_RESERVE_READ_CAP,
   confirmForecast,
@@ -23,7 +17,7 @@ import {
   modelReader,
 } from "@/lib/comparisons/reader-selection";
 import { imageContent, readPacket } from "@/lib/comparisons/readers";
-import { formatDecision } from "@/lib/comparisons/report";
+import { formatReport } from "@/lib/comparisons/report";
 import {
   type Attempt,
   type Comparison,
@@ -34,13 +28,8 @@ import {
   ownerResponseSchema,
   responseSchema,
 } from "@/lib/comparisons/schemas";
-import {
-  directory,
-  loadComparison,
-  readBlob,
-  readOptional,
-  writeRecord,
-} from "@/lib/comparisons/storage";
+import { directory, loadComparison, readBlob, readOptional } from "@/lib/comparisons/storage";
+import { summarize } from "@/lib/comparisons/summary";
 import { verifyClaims } from "@/lib/comparisons/verify";
 import { runInOrder } from "@/lib/concurrency";
 import { routeEvalCalls } from "@/lib/eval-tier";
@@ -78,7 +67,7 @@ const usage = `Usage: pnpm --filter evals eval:compare --task <task> --id <id> [
   --limit-usd <amount>     Stop when the forecast passes this amount (default 1)
   --confirm                Go past the forecast limit
   --saved-only             Use saved outputs only, never generate
-  --stop-after <stage>     freeze, seal, checks, packet or reads
+  --stop-after <stage>     freeze, seal, checks, packet or reads (checks prints the table before any paid read)
   --attempt <name>         Attempt label for reads and imports (default first)
   --packet <id>            Packet to export or import
   --export <file>          Write the packet, protocol and response schema to a new file
@@ -305,119 +294,82 @@ function activeReserveCap(manifest: Manifest) {
   return Math.min(frozen, reserveCap ?? frozen);
 }
 
-async function readOrder(
-  comparison: Comparison,
-  reverse: boolean,
-  reserve = false,
-  wanted = needsModelReads,
-) {
-  if (!wanted(comparison)) {
-    return false;
-  }
-
+/** Cases every required family read without settling them: a second look at each is worth paying for. */
+function unresolvedCases(comparison: Comparison): Set<string> {
   const { manifest } = comparison;
-  const decisive = reserve ? new Set(decisiveUnresolved(comparison)) : null;
-  const unresolved = decide(comparison).cases.filter((entry) => entry.result === "unresolved");
 
-  const started = reserve ? await reserveStarts(comparison) : new Set<string>();
-
-  const pending = manifest.packets.filter((packet) => {
-    if (
-      decisive &&
-      (!decisive.has(packet.mapping[0]?.caseId ?? "") || started.has(`${packet.id}-${attempt}`))
-    ) {
-      return false;
-    }
-
-    if (Boolean(packet.reader.reserve) !== reserve) {
-      return false;
-    }
-
-    if (packet.reverse !== reverse || packet.reader.channel === "owner") {
-      return false;
-    }
-
-    if (
-      (reverse || reserve) &&
-      !unresolved.some((entry) => entry.caseId === packet.mapping[0]?.caseId)
-    ) {
-      return false;
-    }
-
-    return !comparison.attempts.some(
-      (stored) => stored.packetId === packet.id && isSkipped(stored),
-    );
-  });
-
-  const cap = activeReserveCap(manifest);
-
-  const used = started.size;
-
-  const available = reserve ? pending.slice(0, Math.max(0, cap - used)) : pending;
-
-  const first = available.at(0);
-
-  if (stopAfter === "packet" && first) {
-    await readOne(first, comparison);
-    return true;
-  }
-
-  await runInOrder(available, async (packet) => {
-    if (!wanted(comparison)) {
-      return;
-    }
-
-    if (reserve && !decisiveUnresolved(await current()).includes(packet.mapping[0]?.caseId ?? "")) {
-      return;
-    }
-
-    comparison.attempts.push(await readOne(packet, comparison));
-  });
-
-  return false;
-}
-
-async function readPackets(comparison: Comparison) {
-  return (
-    (await readOrder(comparison, false)) ||
-    (await readOrder(comparison, true)) ||
-    (options.reserve !== "none" && (await readOrder(comparison, true, true)))
+  return new Set(
+    caseVotes(comparison, acceptedReads(comparison))
+      .filter((entry) => entry.result === "unresolved" && canAdjudicate(manifest, entry))
+      .map((entry) => entry.caseId),
   );
 }
 
-async function evidenceStep(attempted: Set<string>) {
-  const comparison = await current();
-  const reads = comparison.attempts.length;
-
-  if ((await readPackets(comparison)) || stopAfter === "packet" || stopAfter === "reads") {
-    return "stop";
-  }
-
-  const checked = comparison.attempts.length === reads ? comparison : await current();
-  const previous = checked.verifications.length;
-  await verifyClaims(checked, attempt, attempted);
-
-  if (checked.verifications.length !== previous) {
-    return needsModelReads(checked) || needsCoverageReads(checked) ? "read again" : "report";
-  }
-
-  const before = checked.attempts.length;
-  await readOrder(checked, false, false, needsCoverageReads);
-
-  return checked.attempts.length === before ? "report" : "read again";
+function pendingPackets(comparison: Comparison): SealedPacket[] {
+  return comparison.manifest.packets.filter(
+    (packet) =>
+      packet.reader.channel !== "owner" &&
+      !comparison.attempts.some((stored) => stored.packetId === packet.id && isSkipped(stored)),
+  );
 }
 
-async function collectEvidence() {
-  const attempted = new Set<string>();
+async function readAll(packets: SealedPacket[], comparison: Comparison) {
+  await runInOrder(packets, async (packet) => {
+    comparison.attempts.push(await readOne(packet, comparison));
+  });
+}
 
-  for (;;) {
-    // oxlint-disable-next-line no-await-in-loop -- A saved verification can make another read decisive.
-    const next = await evidenceStep(attempted);
+function isReserve(packet: SealedPacket): boolean {
+  return Boolean(packet.reader.reserve);
+}
 
-    if (next !== "read again") {
-      return next === "stop";
-    }
+function isUnresolved(packet: SealedPacket, cases: Set<string>): boolean {
+  return cases.has(packet.mapping[0]?.caseId ?? "");
+}
+
+/**
+ * Every pair once, the unresolved cases again in reverse order, then the reserve reader on what
+ * still isn't settled, up to its cap.
+ */
+async function readPackets(comparison: Comparison) {
+  const first = pendingPackets(comparison).filter(
+    (packet) => !packet.reverse && !isReserve(packet),
+  );
+
+  if (stopAfter === "packet" && first[0]) {
+    await readOne(first[0], comparison);
+    return;
   }
+
+  await readAll(first, comparison);
+  const split = unresolvedCases(comparison);
+
+  await readAll(
+    pendingPackets(comparison).filter(
+      (packet) => packet.reverse && !isReserve(packet) && isUnresolved(packet, split),
+    ),
+    comparison,
+  );
+
+  if (options.reserve === "none") {
+    return;
+  }
+
+  const started = await reserveStarts(comparison);
+  const left = Math.max(0, activeReserveCap(comparison.manifest) - started.size);
+  const stillSplit = unresolvedCases(comparison);
+
+  await readAll(
+    pendingPackets(comparison)
+      .filter(
+        (packet) =>
+          isReserve(packet) &&
+          isUnresolved(packet, stillSplit) &&
+          !started.has(`${packet.id}-${attempt}`),
+      )
+      .slice(0, left),
+    comparison,
+  );
 }
 
 async function getManifest() {
@@ -489,8 +441,8 @@ async function forecastResume(manifest: Manifest, needsForecast: boolean) {
   // packet: as the read order does, reverse and reserve reads only for unresolved cases, and reserve
   // reads up to the cap.
   const unresolved = new Set(
-    decide(comparison)
-      .cases.filter((entry) => entry.result === "unresolved")
+    caseVotes(comparison, acceptedReads(comparison))
+      .filter((entry) => entry.result === "unresolved")
       .map((entry) => entry.caseId),
   );
 
@@ -595,18 +547,19 @@ async function run() {
     await checkRuns(getTaskById(taskId), await current());
   }
 
-  if (stopAfter === "checks") {
-    return;
-  }
-
-  if (await collectEvidence()) {
-    return;
-  }
-
   const comparison = await current();
-  const decision = decide(comparison);
-  await writeRecord(path.join(dir, "decision.json"), decisionSchema, decision, true);
-  process.stdout.write(formatDecision(decision, comparison));
+
+  if (stopAfter !== "checks") {
+    await readPackets(comparison);
+
+    if (stopAfter === "packet" || stopAfter === "reads") {
+      return;
+    }
+
+    await verifyClaims(comparison, attempt);
+  }
+
+  process.stdout.write(formatReport(summarize(comparison), comparison));
 }
 
 await fs.mkdir(dir, { recursive: true });

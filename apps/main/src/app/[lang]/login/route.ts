@@ -11,7 +11,7 @@ import { type NextRequest } from "next/server";
 
 /** Only learner-facing pages can be an implicit return target, never auth or API routes. */
 const RETURN_PAGE = new RegExp(
-  `^/(?:(?:${SUPPORTED_LOCALES.join("|")})(?:/|$))?(?:$|(?:activity|b|blog|buddy|content|courses|energy|exam|learn|level|logbook|mind-maps|mistakes|mock|patterns|plan|pricing|privacy|profile|score|settings|speaking|start|stats|subscription|support|terms|today)(?:/|$))`,
+  `^/(?:(?:${SUPPORTED_LOCALES.join("|")})(?:/|$))?(?:$|(?:activity|b|blog|buddy|content|courses|energy|exam|learn|level|mind-maps|mistakes|mock|patterns|plan|pricing|privacy|profile|score|settings|speaking|start|stats|subscription|support|terms|today)(?:/|$))`,
   "u",
 );
 

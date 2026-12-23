@@ -2,7 +2,6 @@ import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { type QuickExplanation } from "@zoonk/ai/tasks/explain/quick-explanation";
 import { prisma } from "@zoonk/db";
-import { safeAsync } from "@zoonk/utils/error";
 import { buildLessonIdentityKey, scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { isJsonObject } from "@zoonk/utils/json";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
@@ -13,7 +12,6 @@ import { createGoalPath } from "../../plans/create-goal-plan";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
 import { libraryRowsVisibleTo } from "../_utils/library-visibility";
 import { claimLibraryGeneration } from "../claims/generation-claim";
-import { markPlansReadingLesson } from "../lessons/_utils/mark-lesson-plans";
 import { createLibraryLesson } from "../lessons/create-library-lesson";
 import { startLessonVersion } from "../lessons/lesson-versions";
 import { STEP_CONTRACT_VERSION } from "../steps/contract/step-contract";
@@ -63,53 +61,37 @@ async function publishSteps({
   steps: readonly ExplanationStep[];
   workflowRunId: string;
 }): Promise<boolean> {
-  const lostClaim = new Error("The explanation publication claim was lost");
+  const saved = await prisma.$transaction(async (tx) => {
+    const claimed = await tx.lesson.updateMany({
+      data: {
+        contentStatus: "completed",
+        relatedQuestions: explanation.goFurther.relatedQuestions,
+        summary: { ideas: explanation.recap.map((text) => ({ text })) },
+      },
+      where: { contentRunId: workflowRunId, contentStatus: "running", id: lessonId },
+    });
 
-  const { data: saved, error } = await safeAsync(() =>
-    prisma.$transaction(async (tx) => {
-      const skills = await tx.lessonSkill.findMany({ where: { lessonId } });
+    if (claimed.count === 0) {
+      return false;
+    }
 
-      await markPlansReadingLesson(tx, { id: lessonId, skills });
+    const version = await startLessonVersion(tx, lessonId);
 
-      const claimed = await tx.lesson.updateMany({
-        data: {
-          contentStatus: "completed",
-          relatedQuestions: explanation.goFurther.relatedQuestions,
-          summary: { ideas: explanation.recap.map((text) => ({ text })) },
-        },
-        where: { contentRunId: workflowRunId, contentStatus: "running", id: lessonId },
-      });
+    await tx.step.createMany({
+      data: steps.map((step, position) => ({
+        content: step.content,
+        contractVersion: STEP_CONTRACT_VERSION,
+        kind: step.kind,
+        lessonId,
+        position,
+        skillId,
+        version,
+        ...toProvenanceData(provenance),
+      })),
+    });
 
-      if (claimed.count === 0) {
-        throw lostClaim;
-      }
-
-      const version = await startLessonVersion(tx, lessonId);
-
-      await tx.step.createMany({
-        data: steps.map((step, position) => ({
-          content: step.content,
-          contractVersion: STEP_CONTRACT_VERSION,
-          kind: step.kind,
-          lessonId,
-          position,
-          skillId,
-          version,
-          ...toProvenanceData(provenance),
-        })),
-      });
-
-      return true;
-    }),
-  );
-
-  if (error === lostClaim) {
-    return false;
-  }
-
-  if (error) {
-    throw error;
-  }
+    return true;
+  });
 
   if (saved) {
     revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);

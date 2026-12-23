@@ -105,21 +105,12 @@ data class SayItState(
     val answered: Boolean get() = isCorrect != null
 }
 
-/** What a map review's finish owes the visit that asked for it. */
-internal sealed interface MapReviewFinish {
-    data object Failed : MapReviewFinish
-
-    data class Done(
-        val completion: StudyBlockCompletion,
-    ) : MapReviewFinish
-}
-
 /**
  * Plays one block: checks each answer, then finishes the block from the learner's last tap. The
  * run lives here; the block's questions stay the store's.
  */
 class QuestionBlockViewModel(
-    private val key: BlockKey,
+    internal val key: BlockKey,
     private val store: QuestionBlockStore,
     choices: TodayChoices,
     private val sessions: SessionSource,
@@ -136,12 +127,6 @@ class QuestionBlockViewModel(
 
     /** The learner left, or the block isn't open anymore (finished elsewhere). */
     val closed: StateFlow<Boolean> = closing.asStateFlow()
-
-    private var keepingMapPlace: Job? = null
-    private val mapReviewSave = MutableStateFlow(false)
-    internal val mapReviewSaving: StateFlow<Boolean> = mapReviewSave.asStateFlow()
-    private var mapReviewFinished = false
-    internal val mapReviewFinish = visit.outcome<MapReviewFinish>()
 
     internal val sessionId get() = key.sessionId
 
@@ -445,56 +430,22 @@ class QuestionBlockViewModel(
     }
 
     /** From Finish on a fully answered block, or Try again after finishing failed. */
-    fun finish() = finishBlock()
-
-    internal fun keepMapReviewPlace(
-        handle: DraftHandle<MapPlace>,
-        place: MapPlace,
-    ) {
-        if (mapReviewSave.value || mapReviewFinished) return
-        val previous = keepingMapPlace
-        keepingMapPlace =
-            viewModelScope.launch {
-                previous?.join()
-                handle.save(place)
-            }
-    }
-
-    internal fun finishMapReview(place: DraftHandle<MapPlace>) = finishBlock(place)
-
-    private fun finishBlock(place: DraftHandle<MapPlace>? = null) {
-        val map = place != null
-        if (finishing?.isActive == true || mapReviewFinished) return
-        val started = visit.number
-        if (map) {
-            mapReviewSave.value = true
-            mapReviewFinish.clear()
-        } else {
-            run.update { it?.finishing() }
-        }
+    fun finish() {
+        if (finishing?.isActive == true) return
+        run.update { it?.finishing() }
         finishing =
             viewModelScope.launch {
-                when (val result = store.finish(key, place, keepingMapPlace)) {
+                when (val result = store.finish(key)) {
                     is MutationResult.Done -> {
-                        if (place != null) {
-                            mapReviewFinished = true
-                            mapReviewFinish.send(started, MapReviewFinish.Done(result.value))
-                        } else {
-                            run.update { it?.finished(result.value) }
-                        }
+                        run.update { it?.finished(result.value) }
                     }
 
                     is MutationResult.Failed -> {
-                        if (map) {
-                            mapReviewFinish.send(started, MapReviewFinish.Failed)
-                        } else {
-                            run.update { it?.failed(RunPhase.FinishFailed) }
-                        }
+                        run.update { it?.failed(RunPhase.FinishFailed) }
                     }
 
                     MutationResult.Obsolete -> {}
                 }
-                if (map) mapReviewSave.value = false
             }
     }
 

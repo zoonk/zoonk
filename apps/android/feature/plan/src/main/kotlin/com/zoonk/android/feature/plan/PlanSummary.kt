@@ -40,7 +40,6 @@ import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.format.formatProgressShare
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.PlanPlacementTest
-import kotlin.math.min
 
 /**
  * Main's `PlanSummary`, the Plan's top: the goal's measure as its readout over the plan's meter, with the exam's day
@@ -124,8 +123,8 @@ private fun StandingReadout(
     val style = planReadoutStyle()
     val lessonsDone =
         (standing as? Standing.Progress)
-            ?.takeIf { it.total > 0 }
-            ?.let { lessonsDoneSpoken(it.done + it.known, it.total) }
+            ?.takeIf { it.lessons.total > 0 }
+            ?.let { lessonsDoneSpoken(it.done, it.lessons.total) }
 
     Box(
         Modifier
@@ -139,8 +138,7 @@ private fun StandingReadout(
             }
 
             is Standing.Progress -> {
-                val share = if (standing.total > 0) min(1.0, (standing.done + standing.known).toDouble() / standing.total) else 0.0
-                val shown = formatProgressShare(share, locale)
+                val shown = formatProgressShare(standing.share, locale)
                 val said = listOfNotNull(stringResource(R.string.plan_readout_done, shown), lessonsDone).joinToString()
                 ShareReadout(shown, said, style = style)
             }

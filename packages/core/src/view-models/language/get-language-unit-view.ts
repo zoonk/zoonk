@@ -9,7 +9,6 @@ import { getSpeakingLevel } from "../../language/conversations/_utils/conversati
 import { loadPracticeCall } from "../../language/conversations/_utils/practice-call";
 import { getScenarioRegion } from "../../language/conversations/_utils/unit-scenario";
 import { formatLevels } from "../../language/levels/skill-level-rules";
-import { findFreshMistakePattern } from "../../language/patterns/find-fresh-pattern";
 import { inLearnerScript } from "../../language/reading-script/_utils/learner-script";
 import { type LearnerScope, toLearnerScope } from "../../learner/_utils/learner-scope";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
@@ -247,16 +246,6 @@ export async function getLanguageUnitView({
 
   const done = new Set(rows.flatMap((row) => (row.done ? [row.lessonId] : [])));
 
-  const pattern =
-    mistakes.length > 0
-      ? await findFreshMistakePattern({
-          language: targetLanguage,
-          mistakeIds: mistakes.map((mistake) => mistake.id),
-          organizationId: owner.organizationId,
-          userId,
-        })
-      : null;
-
   const summaries = chapter.lessons.flatMap(({ lesson }) => {
     const ideas = done.has(lesson.id) ? readLessonMapSentences(lesson.summary) : [];
     return ideas.length > 0 ? [{ ideas, lessonId: lesson.id, title: lesson.title }] : [];
@@ -287,7 +276,7 @@ export async function getLanguageUnitView({
         written: lesson.contentStatus === "completed",
       })),
       mistakes,
-      pattern,
+      pattern: null,
       pronunciation,
       summaries,
       unit: {

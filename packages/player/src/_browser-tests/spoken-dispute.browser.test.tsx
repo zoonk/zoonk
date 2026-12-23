@@ -66,7 +66,7 @@ function missedReplay(grade: SpokenAnswerGrade) {
       feedback: REASON,
       isCorrect: false,
       keyPoints: null,
-      savedMistake: true,
+      savedMistake: false,
       score: grade.score,
       spelling: null,
     },
@@ -444,7 +444,7 @@ describe("a wrong spoken verdict the learner says they said right", () => {
     await expect.poll(() => vi.mocked(adapters.completeLesson).mock.calls.length).toBe(1);
   });
 
-  it("stops counting a notebook replay, which finishes once the dispute is answered and shows no saved mark", async () => {
+  it("stops counting a notebook replay, which finishes once the dispute is answered", async () => {
     allowMicrophone();
     const takeId = crypto.randomUUID();
     const answer = Promise.withResolvers<SpokenDisputeOutcome>();
@@ -461,7 +461,6 @@ describe("a wrong spoken verdict the learner says they said right", () => {
     await sayIt();
 
     await expect.element(verdict("Almost there")).toBeVisible();
-    await expect.element(verdict("Saved")).not.toBeInTheDocument();
     expect(segments()).toStrictEqual(["wrong"]);
 
     await pressISaidItRight();

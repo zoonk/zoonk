@@ -26,7 +26,7 @@ export function useKindName() {
       case "mock":
         return t("Mock exam");
       case "challenge":
-        return t("Challenge");
+        return t("The Trickster");
       case "essay":
         return t("Writing");
       case "conversation":

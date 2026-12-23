@@ -165,6 +165,118 @@ msgctxt "dgQ_kd"
 msgid "Don’t play this string"
 msgstr "Bu teli çalma"
 
+#: src/activities/_components/instruments/keys-drawing.tsx
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "WcPjQX"
+msgid "Left hand"
+msgstr "Sol el"
+
+#: src/activities/_components/instruments/keys-drawing.tsx
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "R6c8VF"
+msgid "Right hand"
+msgstr "Sağ el"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "8rVUNQ"
+msgid "String {string}, open"
+msgstr "{string}. tel, boş"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "Kx5Lrp"
+msgid "String {string}, fret {fret}, finger {finger}"
+msgstr "{string}. tel, {fret}. perde, {finger}. parmak"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "51NB-e"
+msgid "String {string}, finger {finger}"
+msgstr "{string}. tel, {finger}. parmak"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "FKAA6u"
+msgid "Left index finger over half the hole"
+msgstr "Sol işaret parmağı deliğin yarısında"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "ftrLsS"
+msgid "Left index finger"
+msgstr "Sol işaret parmağı"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "upbVsR"
+msgid "Right index finger"
+msgstr "Sağ işaret parmağı"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "oBUV_I"
+msgid "Left little finger"
+msgstr "Sol serçe parmak"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "_VpuWY"
+msgid "Right little finger"
+msgstr "Sağ serçe parmak"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "gDLBqZ"
+msgid "Left middle finger"
+msgstr "Sol orta parmak"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "y3boKk"
+msgid "Right middle finger"
+msgstr "Sağ orta parmak"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "bf9lEX"
+msgid "Left ring finger"
+msgstr "Sol yüzük parmağı"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "haQlL9"
+msgid "Right ring finger"
+msgstr "Sağ yüzük parmağı"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "dcgCNf"
+msgid "Left thumb"
+msgstr "Sol başparmak"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "mmaxQy"
+msgid "Right thumb"
+msgstr "Sağ başparmak"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "K6xawa"
+msgid "{note}, left hand, finger {finger}"
+msgstr "{note}, sol el, {finger}. parmak"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "6CL7wu"
+msgid "{note}, right hand, finger {finger}"
+msgstr "{note}, sağ el, {finger}. parmak"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "YgGMLF"
+msgid "No valves"
+msgstr "Pistonlara basma"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "V6UpKg"
+msgid "{count, plural, one {Valve {valves}} other {Valves {valves}}}"
+msgstr "{count, plural, one {Piston {valves}} other {Pistonlar {valves}}}"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "Ap5DRc"
+msgid "Slide position {position}"
+msgstr "Sürgü {position}. pozisyonda"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "kUtq62"
+msgid "No fingers"
+msgstr "Parmak yok"
+
 #: src/activities/_sandbox/hint-surface.tsx
 msgctxt "_FQ6v7"
 msgid "We couldn’t get a hint. Try again in a moment."
@@ -237,6 +349,7 @@ msgstr "Çalışan kodu göster"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
 #: src/activities/map-explorer/map-explorer-activity.tsx
+#: src/activities/play/play-screen.tsx
 #: src/activities/rhythm-tapper/rhythm-controls.tsx
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
 #: src/activities/sketch/reopen-sketch.tsx
@@ -2361,6 +2474,165 @@ msgctxt "w8hCjj"
 msgid "{passing, plural, =0 {# of {total} pass} one {# of {total} pass} other {# of {total} pass}}"
 msgstr "{passing, plural, =0 {# / {total} başarılı} other {# / {total} başarılı}}"
 
+#: src/activities/play/hum-view.tsx
+msgctxt "ay_2pd"
+msgid "Hum a note that feels easy"
+msgstr "Sana kolay gelen bir notayı mırıldan"
+
+#: src/activities/play/microphone-note.tsx
+msgctxt "-nnqt_"
+msgid "Zoonk listens on this device. Nothing is recorded."
+msgstr "Zoonk bu cihazda dinler. Hiçbir şey kaydedilmez."
+
+#: src/activities/play/no-microphone-action.tsx
+#: src/activities/play/play-menu.tsx
+msgctxt "XNOMiw"
+msgid "No microphone"
+msgstr "Mikrofonsuz"
+
+#. [playing] Said when a set played on an instrument stops for a while.
+#: src/activities/play/play-announcer.tsx
+msgctxt "playPaused"
+msgid "Paused"
+msgstr "Duraklatıldı"
+
+#. Said by a screen reader: the string sounds too low, so tighten it.
+#: src/activities/play/play-announcer.tsx
+msgctxt "En4BRo"
+msgid "Tune the {note} string higher"
+msgstr "{note} telini daha tize akort et"
+
+#. Said by a screen reader: the string sounds too high, so loosen it.
+#: src/activities/play/play-announcer.tsx
+msgctxt "N3VqIU"
+msgid "Tune the {note} string lower"
+msgstr "{note} telini daha pese akort et"
+
+#: src/activities/play/play-announcer.tsx
+msgctxt "uX4e1k"
+msgid "Tune the {note} string"
+msgstr "{note} telini akort et"
+
+#: src/activities/play/play-bar.tsx
+msgctxt "pqGtuR"
+msgid "Microphone is off"
+msgstr "Mikrofon kapalı"
+
+#: src/activities/play/play-bar.tsx
+#: src/activities/play/play-block.tsx
+#: src/activities/play/play-screen.tsx
+#: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
+#: src/activities/sketch/reopen-sketch.tsx
+#: src/activities/speak/speak-activity.tsx
+#: src/lesson/completion/lesson-completion-moment.tsx
+#: src/lesson/lesson-player-shell.tsx
+msgctxt "acrOoz"
+msgid "Continue"
+msgstr "Devam et"
+
+#: src/activities/play/play-bar.tsx
+msgctxt "_4tOwT"
+msgid "Skip"
+msgstr "Atla"
+
+#: src/activities/play/play-bar.tsx
+#: src/components/prompt-audio-button.tsx
+msgctxt "tFFMkF"
+msgid "Pause"
+msgstr "Duraklat"
+
+#: src/activities/play/play-block.tsx
+msgctxt "NDV5Mq"
+msgid "Options"
+msgstr "Seçenekler"
+
+#: src/activities/play/play-block.tsx
+msgctxt "lo5qKo"
+msgid "Keep the screen where you can see it"
+msgstr "Ekranı görebileceğin bir yere koy"
+
+#. [start-button] Button that starts a learning activity.
+#. [start-button] Begins an activity, lesson, goal, or other learning flow.
+#: src/activities/play/play-block.tsx
+#: src/activities/play/play-screen.tsx
+#: src/activities/speak/speak-activity.tsx
+#: src/lesson/access/lesson-access-screen.tsx
+msgctxt "mOFG3K"
+msgid "Start"
+msgstr "Başla"
+
+#: src/activities/play/play-block.tsx
+#: src/activities/play/play-screen.tsx
+#: src/activities/speak/speak-activity.tsx
+#: src/questions/lesson-question-errors.tsx
+msgctxt "3kJE8G"
+msgid "Something went wrong. Try again."
+msgstr "Bir sorun oluştu. Tekrar dene."
+
+#. [replay] Button that plays the finished set once more.
+#: src/activities/play/play-block.tsx
+#: src/activities/play/play-screen.tsx
+msgctxt "playSetAgain"
+msgid "Again"
+msgstr "Tekrarla"
+
+#: src/activities/play/play-explore.tsx
+msgctxt "f6zKAc"
+msgid "Hear it"
+msgstr "Dinle"
+
+#: src/activities/play/play-menu.tsx
+msgctxt "zGnFfg"
+msgid "Left-handed"
+msgstr "Solak"
+
+#: src/activities/play/play-menu.tsx
+msgctxt "S0Re_V"
+msgid "Tune"
+msgstr "Akort et"
+
+#: src/activities/play/played-strips.tsx
+msgctxt "eGtmR0"
+msgid "{heard, number} of {played, number} heard"
+msgstr "{played, number} sesten {heard, number} tanesi duyuldu"
+
+#. The title while a string sounds too low: turn its peg to make it tighter.
+#: src/activities/play/tuner-view.tsx
+msgctxt "SNfzv6"
+msgid "Tighten the string"
+msgstr "Teli ger"
+
+#. The title while a string sounds too high: turn its peg to make it looser.
+#: src/activities/play/tuner-view.tsx
+msgctxt "zeFOh7"
+msgid "Loosen the string"
+msgstr "Teli gevşet"
+
+#: src/activities/play/tuner-view.tsx
+msgctxt "GbnjxT"
+msgid "Tune each string"
+msgstr "Her teli akort et"
+
+#: src/activities/play/use-set-words.ts
+msgctxt "a-zd_y"
+msgid "You sang along"
+msgstr "Birlikte söyledin"
+
+#: src/activities/play/use-set-words.ts
+msgctxt "Piq_Y9"
+msgid "You played along"
+msgstr "Birlikte çaldın"
+
+#: src/activities/play/use-set-words.ts
+msgctxt "BBs1bh"
+msgid "What you sang"
+msgstr "Söylediklerin"
+
+#: src/activities/play/use-set-words.ts
+msgctxt "nbBFlf"
+msgid "What you played"
+msgstr "Çaldıkların"
+
 #: src/activities/process-order/process-order-activity.tsx
 msgctxt "YPgZJh"
 msgid "Steps, in your order"
@@ -2533,15 +2805,6 @@ msgstr "Sesi ayarla"
 msgctxt "Nl2YDQ"
 msgid "Start the beat"
 msgstr "Ritmi başlat"
-
-#: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
-#: src/activities/sketch/reopen-sketch.tsx
-#: src/activities/speak/speak-activity.tsx
-#: src/lesson/completion/lesson-completion-moment.tsx
-#: src/lesson/lesson-player-shell.tsx
-msgctxt "acrOoz"
-msgid "Continue"
-msgstr "Devam et"
 
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
 msgctxt "WYzHAI"
@@ -2798,14 +3061,6 @@ msgctxt "rbrahO"
 msgid "Close"
 msgstr "Kapat"
 
-#. [start-button] Button that starts a learning activity.
-#. [start-button] Begins an activity, lesson, goal, or other learning flow.
-#: src/activities/speak/speak-activity.tsx
-#: src/lesson/access/lesson-access-screen.tsx
-msgctxt "mOFG3K"
-msgid "Start"
-msgstr "Başla"
-
 #: src/activities/speak/speak-activity.tsx
 msgctxt "rnf3Ss"
 msgid "Record again"
@@ -2815,12 +3070,6 @@ msgstr "Tekrar kaydet"
 msgctxt "7Y6Yvq"
 msgid "Record"
 msgstr "Kaydet"
-
-#: src/activities/speak/speak-activity.tsx
-#: src/questions/lesson-question-errors.tsx
-msgctxt "3kJE8G"
-msgid "Something went wrong. Try again."
-msgstr "Bir sorun oluştu. Tekrar dene."
 
 #: src/activities/speak/speak-panes.tsx
 msgctxt "7hx5EO"
@@ -3208,11 +3457,6 @@ msgstr "Telaffuzu duraklat"
 msgctxt "lYWSeP"
 msgid "Play pronunciation"
 msgstr "Telaffuzu dinle"
-
-#: src/components/prompt-audio-button.tsx
-msgctxt "tFFMkF"
-msgid "Pause"
-msgstr "Duraklat"
 
 #. [play-audio] Button that plays a recording.
 #: src/components/prompt-audio-button.tsx
@@ -3642,7 +3886,7 @@ msgctxt "LnHBcu"
 msgid "Quick check · {current} of {total}"
 msgstr "Hızlı kontrol · {current} / {total}"
 
-#. Chip over a lesson question the learner missed earlier, now asked again at the lesson's end.
+#. [missed-question] Chip over a lesson question the learner missed earlier, now asked again at the lesson's end.
 #: src/lesson/lesson-notice.tsx
 msgctxt "dPDzyl"
 msgid "Again"
@@ -3831,11 +4075,6 @@ msgid "You picked <strong>{answer}</strong> on “<question></question>”"
 msgstr "<strong>{answer}</strong> cevabını “<question></question>” sorusunda seçtin"
 
 #: src/mind-maps/mind-map-reader-menu.tsx
-msgctxt "Pu0pPx"
-msgid "Finish review"
-msgstr "Tekrarı tamamla"
-
-#: src/mind-maps/mind-map-reader-menu.tsx
 msgctxt "pyQIKJ"
 msgid "Start from the first map"
 msgstr "İlk haritadan başla"
@@ -3876,11 +4115,6 @@ msgstr "Önceki haritaya dön"
 msgctxt "9-Ddtu"
 msgid "Next"
 msgstr "Sonraki"
-
-#: src/mind-maps/mind-map-reader.tsx
-msgctxt "kBuYqz"
-msgid "Map {current, number} of {total, number}"
-msgstr "Harita {current, number} / {total, number}"
 
 #: src/mind-maps/mind-map-slides.tsx
 msgctxt "F7hTXT"

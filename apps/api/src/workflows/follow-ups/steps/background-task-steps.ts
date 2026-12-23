@@ -2,14 +2,6 @@ import { updateLessonsShowing } from "@zoonk/core/content-fixes/update-lessons-s
 import { gradeOwedMockEssay } from "@zoonk/core/exams/mocks/grade-mock-essays";
 import { checkMistakePattern } from "@zoonk/core/language/patterns/find-mistake-pattern";
 import { checkFactSensitivity } from "@zoonk/core/memory/check-fact-sensitivity";
-import {
-  type InsightClaim,
-  type InsightDay,
-  type WrittenInsight,
-  claimDailyInsight,
-  saveDailyInsight,
-  writeDailyInsight,
-} from "@zoonk/core/memory/insights/daily-insight";
 import { proposeOnboardingMemory } from "@zoonk/core/memory/memory-follow-ups";
 import { resolveMistakeCause } from "@zoonk/core/mistakes/resolve-mistake-cause";
 import { settleOwedSessionDay } from "@zoonk/core/sessions/settle-owed-session-day";
@@ -67,21 +59,4 @@ export async function proposeOnboardingMemoryStep(input: {
 }): Promise<ProposedMemory | null> {
   "use step";
   return proposeOnboardingMemory(input);
-}
-
-export async function claimDailyInsightStep(day: InsightDay): Promise<InsightClaim | null> {
-  "use step";
-  return claimDailyInsight(day);
-}
-
-export async function writeDailyInsightStep(
-  input: Parameters<typeof writeDailyInsight>[0],
-): Promise<WrittenInsight | null> {
-  "use step";
-  return writeDailyInsight(input);
-}
-
-export async function saveDailyInsightStep(input: Parameters<typeof saveDailyInsight>[0]) {
-  "use step";
-  await saveDailyInsight(input);
 }

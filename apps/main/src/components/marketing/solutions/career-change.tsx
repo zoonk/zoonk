@@ -200,7 +200,7 @@ export async function getCareerChangeSolution(): Promise<SolutionContent> {
   ]);
 
   return {
-    also: ["mistake-review", "personal-tutor", "spaced-review", "challenges"],
+    also: ["mistake-review", "personal-tutor", "spaced-review", "trickster"],
     closing: t.rich({
       description:
         "The Career change page's last question, over the box where a visitor types their goal. <em> marks the part on its own line.",

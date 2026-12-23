@@ -7,6 +7,7 @@ import { getString, isJsonObject } from "../../packages/utils/src/json.ts";
 import { addsVulnerability, auditDependencies } from "./dependencies.mts";
 import {
   type ChangedFile,
+  TEST_WEIGHT_TRAILER,
   auditDiff,
   auditTestWeight,
   parseDiff,
@@ -114,9 +115,15 @@ const tracked = lines(
   git(["ls-files", "--cached", "--others", "--exclude-standard", "--", "apps", "packages"]),
 );
 
+const testWeightReason = git([
+  "log",
+  `--format=%(trailers:key=${TEST_WEIGHT_TRAILER},valueonly)`,
+  `${base}..HEAD`,
+]).trim();
+
 const flags = [
   ...auditDiff(files, (path) => /^\s*["']use client["']/mu.test(read(path))),
-  ...auditTestWeight(files),
+  ...auditTestWeight(files, { isBranch: values.base !== "HEAD", reason: testWeightReason }),
   ...auditWaterfalls(files, read),
   ...auditDuplication(files, tracked, read),
   ...auditStrings(files, { read, readBase }),

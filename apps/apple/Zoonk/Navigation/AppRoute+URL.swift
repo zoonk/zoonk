@@ -102,7 +102,6 @@ enum AppLink: Equatable {
     case (3, "content", "chapters", let chapterId): return .route(.chapter(chapterId: chapterId))
     case (3, "content", "units", let chapterId): return .route(.languageUnit(chapterId: chapterId))
     case (1, "session", _, _): return value("block").map { .block(blockId: $0) } ?? .route(.session)
-    case (1, "logbook", _, _): return .route(.logbook)
     case (1, "collection", _, _): return .route(.collection)
     case (2, "learn", let lessonId, _):
       // A lesson linked as a stop of a goal is started with it, never on its own.
@@ -126,7 +125,7 @@ enum AppLink: Equatable {
         .mistakePractice(
           MistakePracticeScope(
             skillId: value("skill"), blockId: value("blockId"), mockId: value("mockId"))))
-    case (2, "pattern", let patternId, _): return .route(.pattern(patternId: patternId))
+    case (2, "pattern", _, _): return .route(.mistakes)
     case (2, "test-out", let testOutId, _):
       return .route(.testOut(.sitting(id: testOutId)))
     case (1, "focus-test", _, _):
@@ -155,8 +154,10 @@ enum AppLink: Equatable {
     case (2, "explain", let goalId, _): return .route(.explain(goalId: goalId))
     case (2, "plan-link", let planId, _): return .route(.planLink(planId: planId))
     case (1, "settings", _, _): return .sheet(.account())
-    case (2, "settings", "how-you-learn", _): return .sheet(.account(.howYouLearn))
-    case (2, "settings", "memory", _): return .sheet(.account(.memory))
+    // The last two are pages it took over, which saved links still name.
+    case (2, "settings", "about-you", _), (2, "settings", "how-you-learn", _),
+      (2, "settings", "memory", _):
+      return .sheet(.account(.aboutYou))
     case (2, "settings", "reminders", _): return .sheet(.account(.reminders))
     case (2, "settings", "appearance", _): return .sheet(.account(.preferences))
     case (1, "profile", _, _): return .sheet(.account(.profile))

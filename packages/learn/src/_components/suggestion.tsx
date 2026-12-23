@@ -13,7 +13,6 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { SparkleIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { createContext, use, useRef } from "react";
-import { ListRow, ListRowButton, ListRowContent, ListRowLeading, ListRowTitle } from "./list-group";
 import { NOTICE_SURFACE_CLASS } from "./notice-card";
 import { ChangeSaveError } from "./save-error";
 import { type Answered, useFocusOnAnswer, useFocusOnRemovedControl } from "./suggestion-focus";
@@ -80,7 +79,7 @@ export function Suggestion({
   );
 }
 
-export function SuggestionMark() {
+function SuggestionMark() {
   const { mark } = useSuggestion();
 
   return (
@@ -140,43 +139,6 @@ export function useMainActionVariant(): "default" | "outline" {
   const pageHasMainAction = use(PageHasMainAction);
 
   return inPanel && pageHasMainAction ? "outline" : "default";
-}
-
-/**
- * The suggestion as one row in a list of rows (Today's status rows): its mark, its words and a
- * chevron, the whole row opening its sheet. With an `action`, the row says it all and is answered
- * in place, such as a tip's "Got it": no sheet.
- */
-export function SuggestionRow({
-  action,
-  children,
-}: {
-  action?: React.ReactNode;
-  children: React.ReactNode;
-}) {
-  const words = (
-    <>
-      <ListRowLeading>
-        <SuggestionMark />
-      </ListRowLeading>
-      <ListRowContent>
-        <ListRowTitle>{children}</ListRowTitle>
-      </ListRowContent>
-    </>
-  );
-
-  if (action) {
-    return (
-      <ListRow data-slot="suggestion-row">
-        {words}
-        <span className="flex shrink-0 items-center">{action}</span>
-      </ListRow>
-    );
-  }
-
-  return (
-    <DrawerTrigger render={<ListRowButton data-slot="suggestion-row" />}>{words}</DrawerTrigger>
-  );
 }
 
 export function SuggestionOpen({ children }: { children?: React.ReactNode }) {

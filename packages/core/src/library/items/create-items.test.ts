@@ -3,7 +3,6 @@ import { put } from "@vercel/blob";
 import { checkLessonImage } from "@zoonk/ai/tasks/images/image-check";
 import { prisma } from "@zoonk/db";
 import { courseCategoryFixture, courseFixture } from "@zoonk/testing/fixtures/courses";
-import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
@@ -349,10 +348,8 @@ describe(createItems, () => {
     await expect(prisma.item.count({ where: { skillId: skill.id } })).resolves.toBe(1);
   });
 
-  it("returns the stored items instead of copies when a workflow step retries, marking plans reading the skill once", async () => {
-    const [skill, user] = await Promise.all([skillFixture(), userFixture()]);
-    const goal = await goalFixture({ userId: user.id });
-    const plan = await planFixture({ goalId: goal.id, sourceSkillIds: [skill.id] });
+  it("returns the stored items instead of copies when a workflow step retries", async () => {
+    const skill = await skillFixture();
     const provenance = generatedProvenance();
     const items = [generatedTypedItem(), generatedTypedItem({ question: "Another question?" })];
 
@@ -372,10 +369,6 @@ describe(createItems, () => {
     );
 
     await expect(prisma.item.count({ where: { skillId: skill.id } })).resolves.toBe(2);
-
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      sourceVersion: plan.sourceVersion + 1,
-    });
   });
 
   it("stores each format one run wrote for a skill, and still no copies on a retry", async () => {

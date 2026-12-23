@@ -16,6 +16,7 @@ enum FollowUpKind {
   suggestProfileTools        @map("suggest_profile_tools")
   drawTutorFigure            @map("draw_tutor_figure")
   rememberOnboarding         @map("remember_onboarding")
+  /// Unused: Today no longer shows a tip from recent answers.
   checkDailyInsight          @map("check_daily_insight")
   checkFactSensitivity       @map("check_fact_sensitivity")
   voiceWord                  @map("voice_word")

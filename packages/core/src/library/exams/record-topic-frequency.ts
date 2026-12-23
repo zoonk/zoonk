@@ -3,7 +3,7 @@ import { prisma } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getExamBlueprintCacheTag } from "../../cache/tags";
 import { formatExamName } from "../../exams/exam-name";
-import { lockPlanBlueprintWrite, writePlanInputs } from "../_utils/plan-input-write";
+import { lockSourceBlueprint } from "../../plans/_utils/plan-source-publication";
 import { examStructureSchema, topicFrequencySchema } from "./blueprint-contract";
 import { type PastTopicFrequency } from "./blueprint-past-contract";
 import { listUnratedSubjects, needsTopicFrequency } from "./topic-frequency";
@@ -56,8 +56,8 @@ export async function recordTopicFrequency({
   examBlueprintId: string;
   subjects: PastTopicFrequency["subjects"];
 }): Promise<void> {
-  await writePlanInputs(async (tx) => {
-    await lockPlanBlueprintWrite(tx, examBlueprintId);
+  await prisma.$transaction(async (tx) => {
+    await lockSourceBlueprint(tx, examBlueprintId);
 
     const blueprint = await tx.examBlueprint.findUnique({
       select: { structure: true },

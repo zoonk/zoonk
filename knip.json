@@ -1,7 +1,11 @@
 {
   "$schema": "./node_modules/knip/schema.json",
   "ignore": ["**/*.d.**.ts"],
-  "ignoreIssues": { "**/.next/**/types/routes.d.ts": ["types"] },
+  "ignoreIssues": {
+    "**/.next/**/types/routes.d.ts": ["types"],
+    "packages/ai/src/**/_test-utils/**": ["exports"],
+    "packages/db/src/test-{database,environment}.ts": ["exports"]
+  },
   "ignoreWorkspaces": ["packages/e2e!", "packages/testing!"],
   "ignoreBinaries": ["make", "oxfmt!", "psql", "turbo!", "vm_stat"],
   "ignoreDependencies": ["@prisma/client", "next", "tsx"],
@@ -28,17 +32,11 @@
       "project": ["src/**/*.{ts,tsx}!"]
     },
     "apps/android": {
-      "entry": [
-        ".eloqnt/config.ts",
-        ".eloqnt/android-xml.ts",
-        "scripts/sandbox/sandbox-page.mts",
-        "scripts/with-emulator.mts"
-      ],
-      "project": [".eloqnt/**/*.ts", "scripts/**/*.mts", "!scripts/run-emulator.mts"]
+      "entry": ["scripts/sandbox/sandbox-page.mts", "scripts/with-emulator.mts"],
+      "project": ["scripts/**/*.mts", "!scripts/run-emulator.mts"]
     },
     "apps/apple": {
-      "entry": [".eloqnt/config.ts"],
-      "ignoreDependencies": ["@eloqnt/format-apple-xcstrings"],
+      "entry": ["scripts/add-translations.mts!"],
       "project": ["!scripts/run-simulator.mts"]
     },
     "apps/api": {
@@ -75,7 +73,11 @@
       "project": ["src/**/*.{ts,tsx}!", "e2e/**/*.ts"]
     },
     "packages/i18n": {
-      "entry": ["src/translations/{align,check-cli,extract-all,space-catalogs}.ts!"]
+      "entry": [
+        ".eloqnt/config.ts",
+        "src/native/generate.ts!",
+        "src/translations/{align,check-cli,extract-cli,space-catalogs}.ts!"
+      ]
     },
     "packages/ai": {
       "entry": ["scripts/*.ts!"],

@@ -8,6 +8,7 @@ import {
   getContentOrganizationId,
   toChapterOwnedBySql,
 } from "../../_utils/content-organization";
+import { INSTRUMENT_IDENTITY_PREFIX } from "../../instruments/contract";
 import { listChapterCourses } from "../_utils/candidate-courses";
 import { isInRequestScope, toSharedRowsSql } from "../_utils/exact-match-scope";
 import { type ChapterIdentityRequest, type IdentityKindSearch } from "../_utils/identity-requests";
@@ -65,6 +66,7 @@ async function findChapterCandidateIds({
       AND ${toSharedRowsSql({ contentOwner, row: sql`c` })}
       AND ${toChapterOwnedBySql(contentOwner.organizationId)}
       AND ${CHAPTER_IN_USE_SQL}
+      AND NOT starts_with(c.identity_key, ${INSTRUMENT_IDENTITY_PREFIX})
       AND c.target_language IS NOT DISTINCT FROM ${request.targetLanguage}
       AND NOT EXISTS (
         SELECT 1 FROM course_chapters cc

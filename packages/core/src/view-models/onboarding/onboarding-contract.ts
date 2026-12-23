@@ -12,6 +12,7 @@ import {
 } from "../../goals/goal-clarifications";
 import { type GoalView } from "../../goals/goal-contract";
 import { MAX_GOAL_PROMPT_LENGTH, MAX_GOAL_SOURCES } from "../../goals/goal-input-limits";
+import { type InstrumentChoice } from "../../goals/instrument-choice-contract";
 import { reasonAnswerSchema } from "../../language/aims/language-aim-schemas";
 import { type OnboardingLanguageAim } from "../../language/aims/language-aims";
 import { answerTimeZoneSchema as timeZoneSchema } from "../../learner/contract";
@@ -223,6 +224,8 @@ export type OnboardingView = {
   goal: GoalView;
   goalIds: string[];
   guide: OnboardingGuide;
+  /** What the goal teaches to play; null for other goals. */
+  instrument: InstrumentChoice | null;
   languageAim: OnboardingLanguageAim | null;
   /** As the time answers say it, so the time question opens on its wait while the plan can't answer. */
   planReadiness: { ready: boolean; readingNotice: boolean };

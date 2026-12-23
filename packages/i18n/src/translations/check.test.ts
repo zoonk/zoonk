@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { checkCatalogs } from "./check.ts";
-import { type Catalog, type PackageName, addressOf } from "./groups.ts";
+import { type Catalog, addressOf } from "./groups.ts";
 
 function catalog(
-  packageName: PackageName,
+  packageName: Catalog["packageName"],
   messages: (Partial<Catalog["messages"][number]> & { english: string })[],
 ): Catalog {
   return {
@@ -36,14 +36,6 @@ function summary(catalogs: Catalog[]) {
       return {
         kind: problem.kind,
         unmarked: problem.unmarked.map((occurrence) => addressOf(occurrence)),
-      };
-    }
-
-    if (problem.kind === "branch") {
-      return {
-        address: addressOf(problem.copy.native),
-        kind: problem.kind,
-        locale: problem.locale,
       };
     }
 
@@ -260,31 +252,6 @@ describe(checkCatalogs, () => {
 
     expect(summary(catalogs)).toMatchObject([{ kind: "wordings", locale: "pt" }]);
     expect(summary(catalogs.slice(1))).toStrictEqual([]);
-  });
-
-  it("compares a native string shown for one branch of a web plural with that branch", () => {
-    const english = "{count, plural, one {Opens tomorrow} other {Opens in # days}}";
-
-    const learn = catalog("learn", [
-      {
-        english,
-        translations: {
-          de: "{count, plural, one {Öffnet morgen} other {Öffnet in # Tagen}}",
-          pt: "{count, plural, one {Abre amanhã} other {Abre em # dias}}",
-        },
-      },
-    ]);
-
-    const android = catalog("android", [
-      {
-        english: "Opens tomorrow",
-        translations: { de: "Öffnet morgen", pt: "Abre no dia seguinte" },
-      },
-    ]);
-
-    expect(summary([learn, android])).toStrictEqual([
-      { address: "android/android/android-0", kind: "branch", locale: "pt" },
-    ]);
   });
 
   it("catches breakable translations even without a second copy and keeps message syntax intact", () => {

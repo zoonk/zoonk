@@ -1,5 +1,5 @@
 import { type ActivityExpectedAnswer } from "./activity-expected-answer";
-import { type ActivityCheck } from "./activity-schemas";
+import { type ActivityCheck, MIN_WRITTEN_HINTS } from "./activity-schemas";
 import { type ActivityStepContent, type ActivityTemplate } from "./activity-templates";
 import { controlReading } from "./control-reading";
 import { type ActivityCheckTarget, type ActivityIssue } from "./define-activity-template";
@@ -111,6 +111,14 @@ export function checkIssues(
 
   if (template.requiresPractice && !content.practice) {
     return [issue("invalidSchema", "practice", "A practice needs its bridge and hints")];
+  }
+
+  if (
+    content.practice &&
+    !template.writtenByCode &&
+    content.practice.hints.length < MIN_WRITTEN_HINTS
+  ) {
+    return [issue("invalidSchema", "practice.hints", "A practice needs two or three hints")];
   }
 
   if (!template.allowedChecks(content.fields).includes(check.kind)) {

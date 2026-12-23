@@ -153,7 +153,7 @@ export async function getStudyPlanPage(): Promise<FeaturePageContent> {
           <Scene height={820} phone={540}>
             <Piece
               alt={t(
-                "A plan in numbered stages: the first done, the second open on its topics and the challenge that ends it, the next ones ahead, and the lessons it skipped.",
+                "A plan in numbered stages: the first done, the second open on its topics and the Trickster that ends it, the next ones ahead, and the lessons it skipped.",
               )}
               at={[10, 110, 440, -3]}
               name="planPath"
@@ -241,7 +241,7 @@ export async function getStudyPlanPage(): Promise<FeaturePageContent> {
       },
       freeQuestion,
     ],
-    related: ["short-lessons", "spaced-review", "study-reminders", "challenges"],
+    related: ["short-lessons", "spaced-review", "study-reminders", "trickster"],
     statement: t.rich({
       description:
         "The Study plan page's problem, then what the plan does. <back> marks the first sentence, drawn lighter.",

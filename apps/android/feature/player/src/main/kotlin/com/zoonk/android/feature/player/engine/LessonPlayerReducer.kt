@@ -16,10 +16,12 @@ sealed interface LessonAction {
         val answer: LessonAnswer?,
     ) : LessonAction
 
+    /** [waits]: more edits follow in a row, so the server can get the latest a little later. */
     data class PracticeEdit(
         val stepId: String,
         val key: String,
         val value: String,
+        val waits: Boolean = false,
     ) : LessonAction
 
     data class PracticeHint(
@@ -310,12 +312,19 @@ private fun LessonPlayerState.failCheck(action: LessonAction.CheckFailed): Lesso
     if (phase == LessonPhase.Checking) copy(checkFailed = true, checkIssue = action.issue, phase = LessonPhase.Playing) else this
 
 private fun LessonPlayerState.confirmCheck(action: LessonAction.CheckConfirmed): LessonPlayerState {
-    val current = results[action.stepId]
+    val id = action.stepId
+    val current = results[id]?.takeIf { it.attemptId == action.attemptId }?.copy(savedMistake = action.savedMistake)
+    val setAside = firstAttempts[id]?.takeIf { it.result.attemptId == action.attemptId }
 
-    if (current == null || current.attemptId != action.attemptId) return this
-
-    val confirmed = current.copy(savedMistake = action.savedMistake)
-    return copy(results = results + (action.stepId to confirmed))
+    return copy(
+        results = if (current != null) results + (id to current) else results,
+        firstAttempts =
+            if (setAside != null) {
+                firstAttempts + (id to setAside.copy(result = setAside.result.copy(savedMistake = action.savedMistake)))
+            } else {
+                firstAttempts
+            },
+    )
 }
 
 private fun LessonPlayerState.withCompletion(change: (LessonCompletion) -> LessonCompletion): LessonPlayerState =
@@ -367,20 +376,27 @@ private fun LessonPlayerState.startRun(
 
     if (action.keepsScreen) {
         val protected = action.workedStepIds + listOfNotNull(currentStep?.id)
-        return started.fillUntouched(answers, action.workedStepIds).restorePlace(action.place, protected)
+        return started.fillUntouched(answers, action.workedStepIds, now).restorePlace(action.place, protected)
     }
-    if (missedTry == null && action.place == null && resumedPlace == null && firstVerdicts == runVerdicts(answers)) {
-        return started.fillUntouched(answers, action.workedStepIds)
+    val showsTheRun = missedTry == null && action.place == null && resumedPlace == null && firstVerdicts == runVerdicts(answers)
+    if (showsTheRun && phase != LessonPhase.Completed) {
+        return started.fillUntouched(answers, action.workedStepIds, now)
     }
 
     return started.resumeFrom(answers, now, action.place)
 }
 
-/** The server's answers, then the device's held ones in turn; the server records nothing on a screen after its right answer. */
+/**
+ * The server's answers, then the device's held ones in turn. One the server has too was saved and only its reply was lost, and
+ * the server records nothing on a screen after its right answer.
+ */
 private fun withHeld(
     answers: List<RunAnswer>,
     held: List<RunAnswer>,
-): List<RunAnswer> = held.fold(answers) { all, answer -> if (all.any { it.stepId == answer.stepId && it.isCorrect }) all else all + answer }
+): List<RunAnswer> =
+    held
+        .filterNot { own -> answers.any { it.stepId == own.stepId && it.answer == own.answer } }
+        .fold(answers) { all, answer -> if (all.any { it.stepId == answer.stepId && it.isCorrect }) all else all + answer }
 
 /**
  * Pictures drawn since are restored first; then every screen the server has no answer for is marked with why, and the

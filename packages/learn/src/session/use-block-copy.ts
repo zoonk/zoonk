@@ -1,6 +1,5 @@
 "use client";
 
-import { isTricksterDuel } from "@zoonk/core/sessions/brain-power";
 import { useExtracted } from "next-intl";
 import { useUnitCallName } from "../language/conversation/use-unit-call-name";
 import { useWritingTaskTitle } from "../writing/writing-header";
@@ -17,9 +16,7 @@ type BlockCopyInput = Pick<
   | "fullReview"
   | "hasWritingDraft"
   | "kind"
-  | "maps"
   | "mistakesOnly"
-  | "patternId"
   | "questions"
   | "reinforcement"
   | "returning"
@@ -31,7 +28,7 @@ type BlockCopyInput = Pick<
   | "writingTask"
 >;
 
-/** A challenge's row has one name, from what the learner does in it. */
+/** What ends a stage or a unit, and a mock, are named by what the learner does in them. */
 function useCheckpointTitle() {
   const t = useExtracted();
   const unitCallName = useUnitCallName();
@@ -45,23 +42,11 @@ function useCheckpointTitle() {
       return unitCallName(checkpoint.unitCall).title;
     }
 
-    if (checkpoint?.kind === "weekly" && checkpoint.call) {
-      return t({
-        description:
-          "The name of a study step: the week's live voice call in the language being learned.",
-        message: "Conversation",
-      });
-    }
-
     if (checkpoint?.call) {
       return t({
         description: "The name of a study step: a live voice call in the language being learned.",
         message: "Call",
       });
-    }
-
-    if (checkpoint && !isTricksterDuel(checkpoint)) {
-      return t("Challenge");
     }
 
     return checkpoint?.rematch
@@ -86,13 +71,6 @@ export function useBlockTitle() {
       return checkpointTitle(block);
     }
 
-    if (block.maps) {
-      return t({
-        description: "The name of a study step that reviews mind maps the day before an exam.",
-        message: "Mind maps",
-      });
-    }
-
     if (block.kind === "review" || block.fullReview) {
       return reviewTitle();
     }
@@ -112,15 +90,6 @@ export function useBlockTitle() {
     if (block.screen === "mistakesPractice") {
       return t("{count, plural, one {Fix # mistake} other {Fix # mistakes}}", {
         count: block.questions,
-      });
-    }
-
-    if (block.patternId && block.title) {
-      return t({
-        description:
-          'A study step that drills one rule the learner keeps getting wrong, titled like the day\'s other practice steps ("Practice: Fractions"). {pattern} names the rule, like "Adjective endings after der".',
-        message: "Practice: {pattern}",
-        values: { pattern: block.title },
       });
     }
 

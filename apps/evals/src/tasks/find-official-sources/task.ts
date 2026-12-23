@@ -44,7 +44,6 @@ type FoundOutput = {
   evidence?: Evidence[];
   board: string | null;
   documents: { edition?: string | null; kind: string; title: string; url: string }[];
-  officialFound: boolean;
   searchCalls: number;
 };
 

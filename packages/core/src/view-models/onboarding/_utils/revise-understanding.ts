@@ -9,6 +9,7 @@ import { isGoalRegion } from "../../../goals/_utils/goal-region";
 import { type GoalDraft } from "../../../goals/goal-contract";
 import { isLanguageAim } from "../../../language/aims/language-aims";
 import { canHaveLanguageFocus } from "../../../language/aims/language-focus";
+import { type InstrumentId } from "../../../library/instruments/play-contract";
 import { type GoalUnderstandingView, type UnderstoodGoalView } from "../onboarding-contract";
 import { type OnboardingDraftEdit } from "../onboarding-draft-edit-contract";
 import { getUnderstoodAim } from "./understanding-view";
@@ -91,11 +92,35 @@ function reviseReadingScript({
     : null;
 }
 
+/** The goal is named after its instrument, so it takes the new one's name. */
+function reviseInstrument({
+  goal,
+  value,
+}: {
+  goal: UnderstoodGoalView;
+  value: InstrumentId;
+}): UnderstoodGoalView | null {
+  const choice = goal.instrumentChoices.find(({ id }) => id === value);
+
+  return choice
+    ? {
+        ...goal,
+        draft: {
+          ...goal.draft,
+          details: { ...goal.draft.details, playsInstrument: choice.id, subject: choice.name },
+          displayName: choice.name,
+          instrument: choice.id,
+          title: choice.name,
+        },
+      }
+    : null;
+}
+
 function reviseGoal({
   edit,
   goal,
 }: {
-  edit: Exclude<GoalEdit, { field: "languageFocus" | "purpose" }>;
+  edit: Exclude<GoalEdit, { field: "instrument" | "languageFocus" | "purpose" }>;
   goal: UnderstoodGoalView;
 }): UnderstoodGoalView | null {
   switch (edit.field) {
@@ -156,6 +181,10 @@ function reviseAnyGoal({
 }): UnderstoodGoalView | null {
   if (edit.field === "purpose") {
     return goal.draft.kind === "learn" ? setTextDetail({ edit, goal }) : null;
+  }
+
+  if (edit.field === "instrument") {
+    return reviseInstrument({ goal, value: edit.value });
   }
 
   if (edit.field !== "languageFocus") {

@@ -263,7 +263,7 @@ private fun Key(
  * A piano keeps its look in dark theme, as main's does: the white keys turn a soft light gray so they don't glare and the
  * black keys stay black, from the theme's fixed roles, which are the same in light and dark.
  */
-private class PianoColors(
+internal class PianoColors(
     val white: Color,
     val whiteBorder: Color,
     val black: Color,
@@ -273,7 +273,7 @@ private class PianoColors(
     val markRing: Color,
 )
 
-private fun pianoColors(colors: ColorScheme): PianoColors {
+internal fun pianoColors(colors: ColorScheme): PianoColors {
     val isDark = colors.surface.luminance() < HALF
 
     return PianoColors(

@@ -11,11 +11,11 @@ A bug fix starts, when practical, from a test that fails at the assertion the fi
 
 A test costs CI time, can flake and changes with the code it pins, and once written it always finds a defender, so decide first, in a line: **when it fails, what goes wrong for a learner?** They can't sign in, study or finish what they started; their answers, progress or data are lost or corrupted; they're charged wrongly or lose paid access; AI spend starts unadmitted or twice; another learner's data shows; a contract a client or provider relies on breaks; or a gate, deploy or cleanup script lets through what it should stop. With no answer, run the case once and don't commit it ([what not to test](#what-not-to-test)).
 
-- **One test for each such break:** list how the change can go wrong this way (a rule's edge that loses or double-counts, such as a tie, a missing value or a second document; a write and whatever reads it back, an export included; the plan or setting it must respect), and make sure one test fails for each. A case that guards a different break is no duplicate, even when it runs the same code.
+- **The break that would hurt a learner most:** name the one way this change could hurt a learner most, and commit the test that fails for it. Another test is owed only for a different break that would, by itself, lose a learner's money, access, answers or privacy. The other edges you thought of, run once and leave out.
 - **At the lowest layer that owns the decision:** not again in a wrapper, at each caller, in a flow test of what a unit test already fails for, or in Main, Apple and Android when core or the API decides it. A race or a "once" claim is tested once, at the capability that claims. A seam no lower layer can see, such as a cache the write must refresh, gets its one test where it shows.
 - **Extend before you add:** a row or an assertion in the test that already covers the behavior.
 - **A test that proves a fix,** from a review, an attack or a learner, is committed only when it answers the question above and no test already fails for the bug. Otherwise run it once, failing before the fix and passing after, and leave it out of the commit and the PR.
-- **Weigh the whole change:** `pnpm verify:diff` names one whose test lines pass half its source; ask each test the question before you commit.
+- **Weigh the whole change:** `pnpm verify:diff --base <base>` blocks a branch whose test lines pass half its source. Cut the tests that miss the bar. When the ones left are all owed, say why once, in a `Test-Weight: <why>` trailer on a commit.
 
 ## Choose coverage
 
@@ -36,7 +36,7 @@ Do not write React component unit tests or add tests for `admin`, `evals`, or `b
 
 - Create unique records through existing `*Fixture()` helpers. Tests that mutate user state need a unique user per test; a fresh browser context does not isolate database state.
 - Keep shared seeded data read-only. It may serve as a guaranteed structural dependency or a route smoke test, but content assertions and mutations need test-owned records.
-- A date column holds a calendar day. Build relative target dates with `daysAfterLearnerToday` or use a fixed test clock and an explicit date. To reproduce a Core or API clock check from CI, set `ZOONK_TEST_NOW` to the instant printed by the check before running Vitest.
+- A date column holds a calendar day. Build relative target dates with `daysAfterLearnerToday` or use a fixed test clock and an explicit date. CI runs at the real clock, so a test about a day or week boundary sets that instant itself.
 - A test sets every device or browser setting it reads (the text size, reduced motion, the sounds setting, the time zone, a saved default): a run that takes the machine's own passes on one and fails on the next.
 - Parallelize independent fixture creation. Tests must work in any order; release contexts and other owned resources, and clean up test-owned state when isolation requires it.
 - Do not mock Prisma, `@zoonk/db`, repositories, or other persistence APIs for data behavior. Mock only an unavoidable external/platform boundary or a failure that cannot safely be produced with the real dependency, and explain why beside the mock.

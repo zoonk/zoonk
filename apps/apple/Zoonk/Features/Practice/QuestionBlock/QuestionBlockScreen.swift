@@ -11,6 +11,8 @@ struct QuestionBlockScreen: View {
   @Environment(\.spokenAnswerRecording) private var recording
   @Environment(\.dismiss) private var dismiss
   @State private var load: PracticeLoad<QuestionBlockRun> = .loading
+  @State private var playing: PlayingSetKey.Playing?
+  @State private var finished: Components.Schemas.StudyBlockCompletion?
 
   init(
     sessionId: String, blockId: String,
@@ -29,6 +31,10 @@ struct QuestionBlockScreen: View {
           PageLoading()
         case .failed(let error):
           PracticeLoadFailureView(error: error) { Task { await read() } }
+        case .loaded(let run) where run.detail.play != nil:
+          if let score = run.detail.play {
+            played(score, in: run.detail)
+          }
         case .loaded(let run):
           QuestionBlockView(
             run: run, sessionId: sessionId, onFinished: onFinished,
@@ -50,7 +56,36 @@ struct QuestionBlockScreen: View {
       return ""
     }
 
-    return run.detail.block.displayTitle
+    return playing?.set.tune ?? run.detail.block.displayTitle
+  }
+
+  @ViewBuilder
+  private func played(_ score: PlayScore, in detail: QuestionBlockDetail) -> some View {
+    if let finished {
+      // In a session, the session's screen tells the block's story and ends on Up next.
+      if onFinished == nil {
+        BlockFinishedView(completion: finished) { dismiss() }
+      }
+    } else {
+      let client = LiveQuestionBlockClient(
+        practice: practice, sessionId: sessionId, blockId: blockId)
+
+      PlayBlock(detail: detail, score: score) { played in
+        try await client.finish(played: played)
+      } onFinished: { completion in
+        finished = completion
+        onFinished?(completion)
+      }
+      .onPreferenceChange(PlayingSetKey.self) { playing = $0 }
+      .studySkipOptions(
+        .task(blockID: blockId), showsOptions: playing != nil,
+        label: Text("Question options", tableName: "Practice")
+      ) {
+        if let playing {
+          PlayMenuItems(set: playing.set)
+        }
+      }
+    }
   }
 
   /// Reads the block already opened by the learner’s tap.
@@ -203,7 +238,9 @@ struct QuestionBlockView: View {
       }
 
       if let drill = run.drill, run.drillStage == .idea, let lesson = drill.lesson {
-        DrillIdeaView(drill: drill, lesson: lesson)
+        DrillIdeaView(
+          lesson: lesson,
+          count: run.detail.questions.count { $0.mistakeId == question.mistakeId })
       } else {
         if let drill = run.drill, !drill.isIdeaFirst, run.isFirstOfDrill {
           DrillNoteView(drill: drill)

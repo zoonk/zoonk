@@ -41,26 +41,18 @@ export async function oweBlockCompletion(
   tx: TransactionClient,
   {
     block,
-    rewardMissions,
     source,
     timeZone,
     userId,
   }: {
     block: Pick<StudySessionBlock, "id" | "sessionId">;
-    rewardMissions?: boolean;
     /** The activity that finished the block, as its own settlement names it. */
     source?: MissionCompletionSource;
     timeZone: string;
     userId: string;
   },
 ): Promise<void> {
-  const input: OwedDay = {
-    blockId: block.id,
-    rewardMissions,
-    sessionId: block.sessionId,
-    source,
-    timeZone,
-  };
+  const input: OwedDay = { blockId: block.id, sessionId: block.sessionId, source, timeZone };
 
   await keepFinishedDay(tx, { blockId: block.id, timeZone });
 
@@ -71,11 +63,11 @@ async function awardSavedBlockMilestones({
   payload,
   userId,
 }: {
-  payload: BlockPayload | null;
+  payload: BlockPayload;
   userId: string;
 }) {
-  const reward = payload?.milestoneReward;
-  const facts = payload?.storyFacts;
+  const reward = payload.milestoneReward;
+  const facts = payload.storyFacts;
 
   if (reward || facts?.progress?.length || facts?.brainPower.after) {
     await awardMilestones({ ...getBlockMilestoneAwards({ payload, reward }), userId });
@@ -88,35 +80,31 @@ export async function settleOwedSessionDay(owed: OwedDay & { userId: string }): 
 
   const session = await prisma.studySession.findFirst({
     select: {
-      ...(blockId && {
-        blocks: { select: { id: true, payload: true, status: true }, where: { id: blockId } },
-      }),
+      blocks: { select: { id: true, payload: true, status: true }, where: { id: blockId } },
     },
     where: { id: sessionId, userId },
   });
 
-  if (!session) {
+  const block = session?.blocks[0];
+
+  if (block?.status !== "completed") {
     return;
   }
 
-  const block = blockId ? session.blocks[0] : null;
-  const payload = block ? readBlockPayload(block) : null;
+  const payload = readBlockPayload(block);
+  const finishDayId = (await openFinishDay({ blockId: block.id, userId })) ?? sessionId;
 
-  if (block?.status === "completed" && owed.rewardMissions !== false) {
-    const finishDayId = (await openFinishDay({ blockId: block.id, userId })) ?? sessionId;
-
-    await settleMissions({
-      blockId: block.id,
-      sessionId: finishDayId,
-      source: owed.source,
-      trackAnalytics: false,
-      userId,
-    });
-  }
+  await settleMissions({
+    blockId: block.id,
+    sessionId: finishDayId,
+    source: owed.source,
+    trackAnalytics: false,
+    userId,
+  });
 
   await awardSavedBlockMilestones({ payload, userId });
 
-  if (block && payload?.storyFacts) {
+  if (payload.storyFacts) {
     await keepBlockStory({ blockId: block.id, userId });
   }
 }

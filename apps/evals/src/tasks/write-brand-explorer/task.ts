@@ -1,5 +1,3 @@
-import { scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task, type TaskCodeChecks } from "@/lib/types";
 import {
   type BrandExplorer,
@@ -44,24 +42,11 @@ export const writeBrandExplorerTask: Task<WriteBrandExplorerParams, BrandExplore
   latencyBudget: { p50: 6, p95: 9 },
   name: "Write a brand's piece to play with",
   priorities: {
-    comparison: {
-      criteria: { accuracy: "counts", plainLanguage: "counts", worthPlaying: "counts" },
-      preference: "separates",
-      trade: COMPARISON_TRADES.shared,
-      weights: { accuracy: 3 },
-    },
     distribution: "shared",
     first: "quality",
     reads: "The company first, then every customer who opens its page",
     reason: "The page's one thing to do; a wrong or borrowed idea makes the company look careless",
     waits: "The rest of the page shows while it's written",
   },
-  score: ({ criteria, output, testCase }) =>
-    scoreWithCodeChecks({
-      check: (value) => checkExplorer({ output: value, testCase }),
-      criteria,
-      output,
-      testCase,
-    }),
   testCases: TEST_CASES,
 };

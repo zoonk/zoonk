@@ -13,6 +13,10 @@ import { z } from "zod";
 import { type LessonPlayerState } from "./lesson-player-state";
 import { type LessonPlayerAdapters } from "./lesson-player-types";
 import { type StartedRun } from "./use-held-answers";
+import { usePageLifecycle } from "./use-page-lifecycle";
+
+/** How long a place that can wait stays only on this device. */
+const WAIT_MS = 10_000;
 
 const keptPlace = z.object({ input: lessonPlaceInputSchema, keptAt: z.number() });
 
@@ -41,6 +45,7 @@ export function useLessonPlace({
   runRef,
   status,
   update,
+  waits,
 }: {
   learnerId: string | null;
   lessonId: string;
@@ -48,11 +53,16 @@ export function useLessonPlace({
   runRef: RefObject<Promise<StartedRun | null> | null>;
   status: LessonPlayerState["run"]["status"];
   update: LessonPlayerAdapters["updateLessonPlace"];
+  /** The place is one of many in a row, so the server gets only the latest every few seconds. */
+  waits?: boolean;
 }) {
   const sending = useRef(new Map<string, Promise<LessonPlace | undefined>>());
   const last = useRef<LessonPlace | undefined>(undefined);
   const owner = useRef(learnerId);
   const visit = useRef<string | null>(null);
+  const waiting = useRef<Kept | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const sentAt = useRef(0);
 
   const send = useCallback(
     async ({ input, key, value }: Kept) => {
@@ -83,6 +93,23 @@ export function useLessonPlace({
     [update],
   );
 
+  const takeWaiting = useCallback(() => {
+    const kept = waiting.current;
+    clearTimeout(timer.current);
+    waiting.current = null;
+    sentAt.current = Date.now();
+    return kept;
+  }, []);
+
+  const sendWaiting = useCallback(() => {
+    if (waiting.current) {
+      const kept = takeWaiting();
+      void (kept && send(kept));
+    }
+  }, [send, takeWaiting]);
+
+  usePageLifecycle({ onAway: sendWaiting, onLeave: sendWaiting });
+
   const replayPlaces = useCallback(() => {
     const id = owner.current;
 
@@ -93,11 +120,13 @@ export function useLessonPlace({
     const kept = deviceStorage.keys(keyPrefix(id, lessonId)).flatMap((key) => readKept(key));
 
     if (kept.length > 0) {
+      takeWaiting();
+
       return Promise.all(kept.map((entry) => send(entry))).then((places) =>
         places.filter((item) => item !== undefined),
       );
     }
-  }, [learnerId, lessonId, send, update]);
+  }, [learnerId, lessonId, send, takeWaiting, update]);
 
   useLayoutEffect(() => {
     const started = runRef.current;
@@ -125,9 +154,17 @@ export function useLessonPlace({
       const input = { place, runId: run.runId };
       const value = JSON.stringify({ input, keptAt: Date.now() });
       deviceStorage.set(key, value);
-      void send({ input, key, value });
+      clearTimeout(timer.current);
+      waiting.current = { input, key, value };
+      const due = waits ? sentAt.current + WAIT_MS - Date.now() : 0;
+
+      if (due > 0) {
+        timer.current = setTimeout(sendWaiting, due);
+      } else {
+        sendWaiting();
+      }
     });
-  }, [learnerId, lessonId, place, runRef, send, status, update]);
+  }, [learnerId, lessonId, place, runRef, sendWaiting, status, update, waits]);
 
   return replayPlaces;
 }

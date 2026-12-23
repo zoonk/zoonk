@@ -5,24 +5,19 @@ import com.zoonk.android.data.ANA
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
-import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.DraftsChange
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.audio.VoiceRecording
-import com.zoonk.android.feature.mindmaps.MapPlace
-import com.zoonk.android.feature.plan.learnerSummary
 import com.zoonk.android.feature.player.TodayChoice
 import com.zoonk.android.feature.player.TodayChoices
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.practice.block.BlockKey
-import com.zoonk.android.feature.practice.block.MapReviewFinish
 import com.zoonk.android.feature.practice.block.QuestionBlockApi
 import com.zoonk.android.feature.practice.block.QuestionBlockStore
 import com.zoonk.android.feature.practice.block.QuestionBlockViewModel
 import com.zoonk.android.feature.questions.Answer
-import com.zoonk.android.feature.session.decodeFixture
 import com.zoonk.android.feature.session.fixture
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.LessonStepCheckResult
@@ -31,6 +26,7 @@ import com.zoonk.api.models.SpokenAnswerGrade
 import com.zoonk.api.models.StudyAnswerFeedback
 import com.zoonk.api.models.StudyAnswerInput
 import com.zoonk.api.models.StudyBlockCompletion
+import com.zoonk.api.models.StudyBlockCompletionInput
 import com.zoonk.api.models.StudyBlockDetail
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -53,7 +49,6 @@ import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonObject
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -153,7 +148,7 @@ class QuestionBlockViewModelTest {
                 override suspend fun finish(
                     session: AuthenticatedSession,
                     key: BlockKey,
-                    timeZone: String,
+                    input: StudyBlockCompletionInput,
                 ) = finish()
 
                 override suspend fun speakSayIt(
@@ -267,79 +262,6 @@ class QuestionBlockViewModelTest {
             viewModel.finish()
             advanceUntilIdle()
             assertEquals(2, finishes)
-        }
-
-    @Test
-    fun aMapReviewKeepsItsPlaceOnFailureAndClearsItOnSuccess() =
-        runTest(dispatcher) {
-            val viewModel = viewModel()
-            val drafts = DraftStore(folder.root, backgroundScope, io = dispatcher)
-            val account = requireNotNull(session.current)
-            drafts.follow { DraftsChange(account.accountId) }
-            val handle = drafts.open(account, "map-review", MapPlace.serializer())
-            val place = MapPlace(FIRST, SECOND)
-            viewModel.keepMapReviewPlace(handle, place)
-            viewModel.finishMapReview(handle)
-            viewModel.keepMapReviewPlace(handle, MapPlace(FIRST))
-            viewModel.finishMapReview(handle)
-            advanceUntilIdle()
-            assertEquals(MapReviewFinish.Failed, viewModel.mapReviewFinish.value)
-            assertFalse(viewModel.mapReviewSaving.value)
-            assertEquals(place, handle.value.first())
-            assertEquals(1, finishes)
-
-            val completed = decodeFixture<StudyBlockCompletion>("study-block-completion")
-            finish = {
-                finishes++
-                completed
-            }
-            viewModel.finishMapReview(handle)
-            advanceUntilIdle()
-            viewModel.finishMapReview(handle)
-            advanceUntilIdle()
-
-            assertEquals(MapReviewFinish.Done(completed), viewModel.mapReviewFinish.value)
-            viewModel.keepMapReviewPlace(handle, place)
-            advanceUntilIdle()
-            assertNull(handle.value.first())
-            assertEquals(2, finishes)
-            assertTrue(sent.isEmpty())
-        }
-
-    @Test
-    fun aMapReviewFinishThatSucceedsAfterTheLearnerLeftShowsNothingOnReturn() = mapReviewLeftWhileFinishing(succeeds = true)
-
-    @Test
-    fun aMapReviewFinishThatFailsAfterTheLearnerLeftShowsNothingOnReturn() = mapReviewLeftWhileFinishing(succeeds = false)
-
-    /** Finish review, then the reader goes (the zoom view over it) before the save answers. */
-    private fun mapReviewLeftWhileFinishing(succeeds: Boolean) =
-        runTest(dispatcher) {
-            val held = CompletableDeferred<Unit>()
-            val completed = decodeFixture<StudyBlockCompletion>("study-block-completion")
-            finish = {
-                finishes++
-                held.await()
-                if (succeeds) completed else throw ApiException(ApiError.Network)
-            }
-            val viewModel = viewModel()
-            val drafts = DraftStore(folder.root, backgroundScope, io = dispatcher)
-            val account = requireNotNull(session.current)
-            drafts.follow { DraftsChange(account.accountId) }
-            val handle = drafts.open(account, "map-review", MapPlace.serializer())
-            viewModel.keepMapReviewPlace(handle, MapPlace(FIRST))
-
-            viewModel.finishMapReview(handle)
-            runCurrent()
-            assertTrue(viewModel.mapReviewSaving.value)
-            viewModel.visit.end()
-            held.complete(Unit)
-            advanceUntilIdle()
-
-            assertNull(viewModel.mapReviewFinish.value)
-            assertFalse(viewModel.mapReviewSaving.value)
-            assertEquals(1, finishes)
-            assertEquals(if (succeeds) null else MapPlace(FIRST), handle.value.first())
         }
 
     @Test

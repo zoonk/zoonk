@@ -165,6 +165,118 @@ msgctxt "dgQ_kd"
 msgid "Don’t play this string"
 msgstr "Don’t play this string"
 
+#: src/activities/_components/instruments/keys-drawing.tsx
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "WcPjQX"
+msgid "Left hand"
+msgstr "Left hand"
+
+#: src/activities/_components/instruments/keys-drawing.tsx
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "R6c8VF"
+msgid "Right hand"
+msgstr "Right hand"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "8rVUNQ"
+msgid "String {string}, open"
+msgstr "String {string}, open"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "Kx5Lrp"
+msgid "String {string}, fret {fret}, finger {finger}"
+msgstr "String {string}, fret {fret}, finger {finger}"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "51NB-e"
+msgid "String {string}, finger {finger}"
+msgstr "String {string}, finger {finger}"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "FKAA6u"
+msgid "Left index finger over half the hole"
+msgstr "Left index finger over half the hole"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "ftrLsS"
+msgid "Left index finger"
+msgstr "Left index finger"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "upbVsR"
+msgid "Right index finger"
+msgstr "Right index finger"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "oBUV_I"
+msgid "Left little finger"
+msgstr "Left little finger"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "_VpuWY"
+msgid "Right little finger"
+msgstr "Right little finger"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "gDLBqZ"
+msgid "Left middle finger"
+msgstr "Left middle finger"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "y3boKk"
+msgid "Right middle finger"
+msgstr "Right middle finger"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "bf9lEX"
+msgid "Left ring finger"
+msgstr "Left ring finger"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "haQlL9"
+msgid "Right ring finger"
+msgstr "Right ring finger"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "dcgCNf"
+msgid "Left thumb"
+msgstr "Left thumb"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "mmaxQy"
+msgid "Right thumb"
+msgstr "Right thumb"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "K6xawa"
+msgid "{note}, left hand, finger {finger}"
+msgstr "{note}, left hand, finger {finger}"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "6CL7wu"
+msgid "{note}, right hand, finger {finger}"
+msgstr "{note}, right hand, finger {finger}"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "YgGMLF"
+msgid "No valves"
+msgstr "No valves"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "V6UpKg"
+msgid "{count, plural, one {Valve {valves}} other {Valves {valves}}}"
+msgstr "{count, plural, one {Valve {valves}} other {Valves {valves}}}"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "Ap5DRc"
+msgid "Slide position {position}"
+msgstr "Slide position {position}"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "kUtq62"
+msgid "No fingers"
+msgstr "No fingers"
+
 #: src/activities/_sandbox/hint-surface.tsx
 msgctxt "_FQ6v7"
 msgid "We couldn’t get a hint. Try again in a moment."
@@ -237,6 +349,7 @@ msgstr "Show working code"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
 #: src/activities/map-explorer/map-explorer-activity.tsx
+#: src/activities/play/play-screen.tsx
 #: src/activities/rhythm-tapper/rhythm-controls.tsx
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
 #: src/activities/sketch/reopen-sketch.tsx
@@ -2361,6 +2474,165 @@ msgctxt "w8hCjj"
 msgid "{passing, plural, =0 {# of {total} pass} one {# of {total} pass} other {# of {total} pass}}"
 msgstr "{passing, plural, =0 {# of {total} pass} one {# of {total} pass} other {# of {total} pass}}"
 
+#: src/activities/play/hum-view.tsx
+msgctxt "ay_2pd"
+msgid "Hum a note that feels easy"
+msgstr "Hum a note that feels easy"
+
+#: src/activities/play/microphone-note.tsx
+msgctxt "-nnqt_"
+msgid "Zoonk listens on this device. Nothing is recorded."
+msgstr "Zoonk listens on this device. Nothing is recorded."
+
+#: src/activities/play/no-microphone-action.tsx
+#: src/activities/play/play-menu.tsx
+msgctxt "XNOMiw"
+msgid "No microphone"
+msgstr "No microphone"
+
+#. [playing] Said when a set played on an instrument stops for a while.
+#: src/activities/play/play-announcer.tsx
+msgctxt "playPaused"
+msgid "Paused"
+msgstr "Paused"
+
+#. Said by a screen reader: the string sounds too low, so tighten it.
+#: src/activities/play/play-announcer.tsx
+msgctxt "En4BRo"
+msgid "Tune the {note} string higher"
+msgstr "Tune the {note} string higher"
+
+#. Said by a screen reader: the string sounds too high, so loosen it.
+#: src/activities/play/play-announcer.tsx
+msgctxt "N3VqIU"
+msgid "Tune the {note} string lower"
+msgstr "Tune the {note} string lower"
+
+#: src/activities/play/play-announcer.tsx
+msgctxt "uX4e1k"
+msgid "Tune the {note} string"
+msgstr "Tune the {note} string"
+
+#: src/activities/play/play-bar.tsx
+msgctxt "pqGtuR"
+msgid "Microphone is off"
+msgstr "Microphone is off"
+
+#: src/activities/play/play-bar.tsx
+#: src/activities/play/play-block.tsx
+#: src/activities/play/play-screen.tsx
+#: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
+#: src/activities/sketch/reopen-sketch.tsx
+#: src/activities/speak/speak-activity.tsx
+#: src/lesson/completion/lesson-completion-moment.tsx
+#: src/lesson/lesson-player-shell.tsx
+msgctxt "acrOoz"
+msgid "Continue"
+msgstr "Continue"
+
+#: src/activities/play/play-bar.tsx
+msgctxt "_4tOwT"
+msgid "Skip"
+msgstr "Skip"
+
+#: src/activities/play/play-bar.tsx
+#: src/components/prompt-audio-button.tsx
+msgctxt "tFFMkF"
+msgid "Pause"
+msgstr "Pause"
+
+#: src/activities/play/play-block.tsx
+msgctxt "NDV5Mq"
+msgid "Options"
+msgstr "Options"
+
+#: src/activities/play/play-block.tsx
+msgctxt "lo5qKo"
+msgid "Keep the screen where you can see it"
+msgstr "Keep the screen where you can see it"
+
+#. [start-button] Button that starts a learning activity.
+#. [start-button] Begins an activity, lesson, goal, or other learning flow.
+#: src/activities/play/play-block.tsx
+#: src/activities/play/play-screen.tsx
+#: src/activities/speak/speak-activity.tsx
+#: src/lesson/access/lesson-access-screen.tsx
+msgctxt "mOFG3K"
+msgid "Start"
+msgstr "Start"
+
+#: src/activities/play/play-block.tsx
+#: src/activities/play/play-screen.tsx
+#: src/activities/speak/speak-activity.tsx
+#: src/questions/lesson-question-errors.tsx
+msgctxt "3kJE8G"
+msgid "Something went wrong. Try again."
+msgstr "Something went wrong. Try again."
+
+#. [replay] Button that plays the finished set once more.
+#: src/activities/play/play-block.tsx
+#: src/activities/play/play-screen.tsx
+msgctxt "playSetAgain"
+msgid "Again"
+msgstr "Again"
+
+#: src/activities/play/play-explore.tsx
+msgctxt "f6zKAc"
+msgid "Hear it"
+msgstr "Hear it"
+
+#: src/activities/play/play-menu.tsx
+msgctxt "zGnFfg"
+msgid "Left-handed"
+msgstr "Left-handed"
+
+#: src/activities/play/play-menu.tsx
+msgctxt "S0Re_V"
+msgid "Tune"
+msgstr "Tune"
+
+#: src/activities/play/played-strips.tsx
+msgctxt "eGtmR0"
+msgid "{heard, number} of {played, number} heard"
+msgstr "{heard, number} of {played, number} heard"
+
+#. The title while a string sounds too low: turn its peg to make it tighter.
+#: src/activities/play/tuner-view.tsx
+msgctxt "SNfzv6"
+msgid "Tighten the string"
+msgstr "Tighten the string"
+
+#. The title while a string sounds too high: turn its peg to make it looser.
+#: src/activities/play/tuner-view.tsx
+msgctxt "zeFOh7"
+msgid "Loosen the string"
+msgstr "Loosen the string"
+
+#: src/activities/play/tuner-view.tsx
+msgctxt "GbnjxT"
+msgid "Tune each string"
+msgstr "Tune each string"
+
+#: src/activities/play/use-set-words.ts
+msgctxt "a-zd_y"
+msgid "You sang along"
+msgstr "You sang along"
+
+#: src/activities/play/use-set-words.ts
+msgctxt "Piq_Y9"
+msgid "You played along"
+msgstr "You played along"
+
+#: src/activities/play/use-set-words.ts
+msgctxt "BBs1bh"
+msgid "What you sang"
+msgstr "What you sang"
+
+#: src/activities/play/use-set-words.ts
+msgctxt "nbBFlf"
+msgid "What you played"
+msgstr "What you played"
+
 #: src/activities/process-order/process-order-activity.tsx
 msgctxt "YPgZJh"
 msgid "Steps, in your order"
@@ -2533,15 +2805,6 @@ msgstr "Set up your sound"
 msgctxt "Nl2YDQ"
 msgid "Start the beat"
 msgstr "Start the beat"
-
-#: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
-#: src/activities/sketch/reopen-sketch.tsx
-#: src/activities/speak/speak-activity.tsx
-#: src/lesson/completion/lesson-completion-moment.tsx
-#: src/lesson/lesson-player-shell.tsx
-msgctxt "acrOoz"
-msgid "Continue"
-msgstr "Continue"
 
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
 msgctxt "WYzHAI"
@@ -2798,14 +3061,6 @@ msgctxt "rbrahO"
 msgid "Close"
 msgstr "Close"
 
-#. [start-button] Button that starts a learning activity.
-#. [start-button] Begins an activity, lesson, goal, or other learning flow.
-#: src/activities/speak/speak-activity.tsx
-#: src/lesson/access/lesson-access-screen.tsx
-msgctxt "mOFG3K"
-msgid "Start"
-msgstr "Start"
-
 #: src/activities/speak/speak-activity.tsx
 msgctxt "rnf3Ss"
 msgid "Record again"
@@ -2815,12 +3070,6 @@ msgstr "Record again"
 msgctxt "7Y6Yvq"
 msgid "Record"
 msgstr "Record"
-
-#: src/activities/speak/speak-activity.tsx
-#: src/questions/lesson-question-errors.tsx
-msgctxt "3kJE8G"
-msgid "Something went wrong. Try again."
-msgstr "Something went wrong. Try again."
 
 #: src/activities/speak/speak-panes.tsx
 msgctxt "7hx5EO"
@@ -3208,11 +3457,6 @@ msgstr "Pause pronunciation"
 msgctxt "lYWSeP"
 msgid "Play pronunciation"
 msgstr "Play pronunciation"
-
-#: src/components/prompt-audio-button.tsx
-msgctxt "tFFMkF"
-msgid "Pause"
-msgstr "Pause"
 
 #. [play-audio] Button that plays a recording.
 #: src/components/prompt-audio-button.tsx
@@ -3642,7 +3886,7 @@ msgctxt "LnHBcu"
 msgid "Quick check · {current} of {total}"
 msgstr "Quick check · {current} of {total}"
 
-#. Chip over a lesson question the learner missed earlier, now asked again at the lesson's end.
+#. [missed-question] Chip over a lesson question the learner missed earlier, now asked again at the lesson's end.
 #: src/lesson/lesson-notice.tsx
 msgctxt "dPDzyl"
 msgid "Again"
@@ -3831,11 +4075,6 @@ msgid "You picked <strong>{answer}</strong> on “<question></question>”"
 msgstr "You picked <strong>{answer}</strong> on “<question></question>”"
 
 #: src/mind-maps/mind-map-reader-menu.tsx
-msgctxt "Pu0pPx"
-msgid "Finish review"
-msgstr "Finish review"
-
-#: src/mind-maps/mind-map-reader-menu.tsx
 msgctxt "pyQIKJ"
 msgid "Start from the first map"
 msgstr "Start from the first map"
@@ -3876,11 +4115,6 @@ msgstr "Previous map"
 msgctxt "9-Ddtu"
 msgid "Next"
 msgstr "Next"
-
-#: src/mind-maps/mind-map-reader.tsx
-msgctxt "kBuYqz"
-msgid "Map {current, number} of {total, number}"
-msgstr "Map {current, number} of {total, number}"
 
 #: src/mind-maps/mind-map-slides.tsx
 msgctxt "F7hTXT"

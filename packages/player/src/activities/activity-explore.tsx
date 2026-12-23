@@ -2,6 +2,7 @@
 
 import { getExploreExpected } from "@zoonk/core/library/activities/activity-expected";
 import { type ExploreActivityContent } from "@zoonk/core/library/activities/activity-templates";
+import { type PlayScore } from "@zoonk/core/library/instruments/play-score-contract";
 import { type ActivityBadgeKind, isExploreBadge } from "./_components/activity-badge";
 import { ExplorePanel } from "./_components/explore-panel";
 import { noAnswer, toCanvasContent } from "./_utils/explore-canvas";
@@ -18,10 +19,12 @@ export function ActivityExplore({
   content,
   fallback,
   labelId,
+  score,
 }: {
   content: ExploreActivityContent;
   fallback?: React.ReactNode;
   labelId: string;
+  score?: PlayScore;
 }) {
   return (
     <ExplorePanel>
@@ -33,6 +36,7 @@ export function ActivityExplore({
           labelId={labelId}
           onAnswerChange={noAnswer}
           phase="explore"
+          score={score}
         />
       </CanvasBoundary>
     </ExplorePanel>

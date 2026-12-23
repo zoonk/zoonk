@@ -23,6 +23,7 @@ import { planFight, planUnitCall } from "./fight-block";
 import { buildLanguagePractice } from "./language-practice";
 import { loadMockPaper } from "./long-task-size";
 import { type PathFacts } from "./path-facts";
+import { isPlayStop, planPlayStop } from "./play-sets";
 import {
   type ReturningLesson,
   findReturningLessonId,
@@ -230,7 +231,6 @@ async function planMockBlock({
           passMark: getPassMark(paper.questions),
           rematch: false,
           timeLimitMinutes: paper.minutes,
-          weeklyActivity: "mockExam",
         },
         longTask,
         skillIds: facts.graph.skills.map((skill) => skill.skillId),
@@ -289,6 +289,10 @@ function planLongTask(input: StopInput & { longTask: CurrentLongTask }): Promise
 function planPathStop(input: StopInput & { stop: PathStop }): Promise<StopBlockPlan> {
   const { block, item, stage, unitMode } = input.stop;
 
+  if (isPlayStop(input)) {
+    return planPlayStop(input);
+  }
+
   if (item.kind === "boss") {
     const fight = { ...input, item, lessons: stage.items.filter((row) => row.kind === "lesson") };
     return input.asPractice ? planPractice({ ...fight, block }) : planFight(fight);
@@ -338,7 +342,7 @@ export async function planReviewBlock({
     ? {
         block: {
           canDo: null,
-          estimatedMinutes: getReviewMinutes(review.questions),
+          estimatedMinutes: getReviewMinutes(review),
           kind: "review",
           lessonId: null,
           payload: toReviewPayload(review),

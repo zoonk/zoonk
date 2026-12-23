@@ -17,6 +17,7 @@ import {
   alphabetLessonFixture,
   languageGoalFixture,
 } from "@zoonk/testing/fixtures/language";
+import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { languageLevelTestResultSchema } from "../src/lib/openapi/schemas/language";
@@ -85,21 +86,14 @@ test.describe("Language goal API", () => {
   test("requires authentication", async () => {
     const apiContext = await request.newContext({ baseURL });
 
-    const [progress, conversation, pattern, notebookPattern] = await Promise.all([
+    const [progress, conversation] = await Promise.all([
       apiContext.get(`/v1/goals/${randomUUID()}/language-progress`),
       apiContext.post("/v1/language-conversations", {
         data: { chapterId: randomUUID(), kind: "practice", minutes: 2 },
       }),
-      apiContext.get(`/v1/mistake-patterns/${randomUUID()}`),
-      apiContext.get(`/v1/goals/${randomUUID()}/mistake-pattern`),
     ]);
 
-    expect([
-      progress.status(),
-      conversation.status(),
-      pattern.status(),
-      notebookPattern.status(),
-    ]).toStrictEqual([401, 401, 401, 401]);
+    expect([progress.status(), conversation.status()]).toStrictEqual([401, 401]);
 
     await apiContext.dispose();
   });
@@ -710,38 +704,25 @@ test.describe("Language goal API", () => {
     await Promise.all([apiContext.dispose(), stranger.dispose(), anonymous.dispose()]);
   });
 
-  test("shows a noticed pattern and scores its drill", async () => {
+  test("names the rule mistakes share, and no pattern to apps from v2.13.0", async () => {
     const { apiContext, user } = await createAuthenticatedApiContext({
       baseURL,
-      prefix: "language-pattern",
+      prefix: "language-rule",
     });
 
-    const { goal } = await languageGoalFixture({ userId: user.id });
+    const [{ goal }, mistake] = await Promise.all([
+      languageGoalFixture({ userId: user.id }),
+      mistakeFixture({ userId: user.id }),
+    ]);
+
+    const contrast = [{ example: "since 2020", label: "since + quando começou" }];
 
     const pattern = await prisma.mistakePattern.create({
       data: {
-        content: {
-          contrast: [{ example: "since 2020", label: "since + quando começou" }],
-          drill: [
-            {
-              answer: "for",
-              feedback: "Duração.",
-              options: ["since", "for", "from"],
-              sentence: "I've lived here ___ six years.",
-            },
-          ],
-          examples: [
-            {
-              answer: "I live here since 2020",
-              correctAnswer: "I've lived here since 2020",
-              format: "typedAnswer",
-            },
-          ],
-          rule: "Começou no passado e continua? Use have + particípio.",
-        },
-        goalId: goal.id,
+        content: { contrast, drill: [], rule: "Since marca o começo." },
         kind: "pattern",
         language: "en",
+        mistakeIds: [mistake.id],
         model: "test",
         promptVersion: "test",
         runId: "test",
@@ -750,48 +731,24 @@ test.describe("Language goal API", () => {
       },
     });
 
-    const offered = await apiContext.get(`/v1/goals/${goal.id}/mistake-pattern`);
+    const [notebook, offered] = await Promise.all([
+      apiContext.get("/v1/me/mistakes"),
+      apiContext.get(`/v1/goals/${goal.id}/mistake-pattern`),
+    ]);
 
-    expect(await offered.json()).toStrictEqual({
-      pattern: { id: pattern.id, kind: "pattern", title: "since e for" },
+    expect(await notebook.json()).toMatchObject({
+      rules: [
+        {
+          contrast,
+          id: pattern.id,
+          mistakeIds: [mistake.id],
+          rule: "Since marca o começo.",
+          title: "since e for",
+        },
+      ],
     });
 
-    const view = await apiContext.get(`/v1/mistake-patterns/${pattern.id}`);
-
-    expect(await view.json()).toMatchObject({
-      occurrences: 1,
-      practiced: false,
-      title: "since e for",
-    });
-
-    const drill = { answers: ["for"], requestId: randomUUID() };
-
-    const practice = await apiContext.post(`/v1/mistake-patterns/${pattern.id}/practices`, {
-      data: drill,
-    });
-
-    const result = await practice.json();
-
-    expect(result).toMatchObject({ correct: 1, total: 1 });
-
-    const retry = await apiContext.post(`/v1/mistake-patterns/${pattern.id}/practices`, {
-      data: drill,
-    });
-
-    expect(await retry.json()).toStrictEqual(result);
-
-    const dismissed = await apiContext.post(`/v1/mistake-patterns/${pattern.id}/dismissals`);
-
-    expect(dismissed.status()).toBe(204);
-
-    const afterDismissal = await apiContext.get(`/v1/goals/${goal.id}/mistake-pattern`);
-
-    expect(await afterDismissal.json()).toStrictEqual({ pattern: null });
-
-    const otherGoal = await goalFixture({ userId: user.id });
-    const other = await apiContext.get(`/v1/goals/${otherGoal.id}/mistake-pattern`);
-
-    expect(await other.json()).toStrictEqual({ pattern: null });
+    expect(await offered.json()).toStrictEqual({ pattern: null });
 
     await apiContext.dispose();
   });

@@ -201,7 +201,7 @@ const LONG_FORM_PATH =
   /^(?:\/[a-z]{2})?\/(?:commercial-disclosure|learn|privacy|terms)(?:[/?#]|$)|\/l\/[^/?#]+\/?(?:[?#]|$)/u;
 
 const MARKETING_PATH =
-  /^(?:\/[a-z]{2})?(?:\/?(?:[?#]|$)|\/(?:b|blog|c|catalog-not-found|courses|features|plan-link|pricing|solutions)(?:[/?#]|$))/u;
+  /^(?:\/[a-z]{2})?(?:\/?(?:[?#]|$)|\/(?:b|blog|c|courses|features|plan-link|pricing|solutions)(?:[/?#]|$))/u;
 
 export function pageKind(app: string, path: string): PageKind {
   if (LONG_FORM_PATH.test(path)) {

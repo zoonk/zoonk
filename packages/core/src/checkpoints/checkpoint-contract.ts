@@ -17,15 +17,14 @@ export function getDuelDecision({
   kind,
   passMark,
   questions,
-  weeklyActivity,
-}: Pick<BlockCheckpoint, "kind" | "passMark" | "weeklyActivity"> & {
+}: Pick<BlockCheckpoint, "kind" | "passMark"> & {
   /** Questions answered, each once. */
   answered: number;
   correct: number;
   /** The duel's questions, asked or not. */
   questions: number;
 }): DuelDecision | null {
-  if (!isTricksterDuel({ kind, weeklyActivity }) || passMark <= 0) {
+  if (!isTricksterDuel({ kind }) || passMark <= 0) {
     return null;
   }
 
@@ -39,7 +38,7 @@ export function getDuelDecision({
 
 export type CheckpointView = Pick<
   BlockCheckpoint,
-  "kind" | "mock" | "rematch" | "timeLimitMinutes" | "weeklyActivity"
+  "kind" | "mock" | "rematch" | "timeLimitMinutes"
 > & {
   /** Saved verdicts include answered questions whose content was removed from the bank. */
   answeredQuestions?: { isCorrect: boolean; itemId: string }[];

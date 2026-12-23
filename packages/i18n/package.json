@@ -10,19 +10,24 @@
     "./define-eloqnt-config": "./src/define-eloqnt-config.ts"
   },
   "scripts": {
-    "i18n:extract-all": "node src/translations/extract-all.ts",
-    "i18n:lint": "node src/translations/check-cli.ts",
+    "i18n": "node src/translations/translate-aligned.ts",
+    "i18n:extract": "node src/translations/extract-cli.ts",
+    "i18n:lint": "eloqnt lint --strict && node src/translations/check-cli.ts",
     "i18n:spacing": "node src/translations/space-catalogs.ts",
     "test": "vitest run",
     "typecheck": "tsrs --noEmit"
   },
   "dependencies": {
     "@eloqnt/cli": "catalog:",
+    "@eloqnt/format-android-xml": "catalog:",
+    "@eloqnt/format-apple-xcstrings": "catalog:",
     "@eloqnt/format-po": "0.1.3",
     "@formatjs/icu-messageformat-parser": "3.5.23",
     "@zoonk/utils": "workspace:*",
     "ai": "catalog:",
     "ai-sdk-provider-codex-cli": "2.4.0",
+    "fast-xml-builder": "1.3.2",
+    "fast-xml-parser": "5.12.1",
     "zod": "catalog:"
   },
   "devDependencies": {

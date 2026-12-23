@@ -36,9 +36,9 @@ export function practiceActions(
           }
         });
     },
-    editPractice: (stepId, key, value) => {
+    editPractice: (stepId, key, value, waits) => {
       void ensureRun();
-      dispatch({ key, stepId, type: "practiceEdited", value });
+      dispatch({ key, stepId, type: "practiceEdited", value, waits });
     },
     hintShown: (stepId, shown) => {
       if (shown) {

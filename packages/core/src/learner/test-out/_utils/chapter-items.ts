@@ -21,7 +21,7 @@ export function getChapterSkills({
   return plan.skills.filter((skill) => skill.areaId === chapterId || taught.has(skill.id));
 }
 
-/** Counts todo lessons teaching only these skills, even when placed in other chapters. */
+/** Counts todo lessons a test on these skills could skip, even when placed in other chapters. */
 export function countSkippableItems({
   plan,
   skills,
@@ -29,6 +29,10 @@ export function countSkippableItems({
   plan: TestOutPlan;
   skills: readonly Pick<GoalSkillNode, "id">[];
 }): number {
+  if (plan.playsInstrument) {
+    return 0;
+  }
+
   const ids = new Set(skills.flatMap(({ id }) => (plan.writtenSkillIds?.has(id) ? [] : [id])));
 
   return plan.items.filter(

@@ -96,7 +96,13 @@ function writtenLines(file: ChangedFile): number {
   return file.added.filter((added) => added.text.trim()).length;
 }
 
-export function auditTestWeight(files: ChangedFile[]): Flag[] {
+export const TEST_WEIGHT_TRAILER = "Test-Weight";
+
+/** Blocks a whole branch, not one commit, which may hold only tests, until a commit says why. */
+export function auditTestWeight(
+  files: ChangedFile[],
+  { isBranch, reason }: { isBranch: boolean; reason: string },
+): Flag[] {
   const code = files.filter(
     (file) => CODE_FILE.test(file.path) && !NOT_WRITTEN_BY_HAND.test(file.path),
   );
@@ -110,7 +116,7 @@ export function auditTestWeight(files: ChangedFile[]): Flag[] {
 
   const largest = tests.toSorted((a, b) => writtenLines(b) - writtenLines(a))[0];
 
-  if (!largest || testLines < TEST_WEIGHT_FLOOR || testLines * 2 <= sourceLines) {
+  if (reason || !largest || testLines < TEST_WEIGHT_FLOOR || testLines * 2 <= sourceLines) {
     return [];
   }
 
@@ -119,8 +125,9 @@ export function auditTestWeight(files: ChangedFile[]): Flag[] {
       lines: [largest.added[0]?.line ?? 1],
       path: largest.path,
       rule: {
+        blocks: isBranch,
         name: "Tests for more than half the change",
-        question: `${testLines} new test lines for ${sourceLines} of source. Ask each new test the keep bar's question (\`.agents/skills/zoonk-testing/SKILL.md\`): when it fails, what goes wrong for a learner, and does no other test already fail for it? Fold the rest into the test that covers the behavior, or run them once and leave them out.`,
+        question: `${testLines} new test lines for ${sourceLines} of source. Keep the test for the break that would hurt a learner most, and another only for a different break that would by itself lose their money, access, answers or privacy (\`.agents/skills/zoonk-testing/SKILL.md\`). Cut the rest. When every one left is owed, say why once, in a \`${TEST_WEIGHT_TRAILER}: <why>\` trailer on a commit.`,
         role: "engineering",
       },
       sample: "",

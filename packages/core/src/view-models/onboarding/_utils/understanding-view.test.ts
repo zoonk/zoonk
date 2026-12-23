@@ -4,6 +4,7 @@ import { prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { describe, expect, it } from "vitest";
 import { type FoundExam, listExamLookups } from "./exam-facts";
+import { reviseUnderstanding } from "./revise-understanding";
 import { toUnderstandingView } from "./understanding-view";
 
 const TODAY = "2026-10-30";
@@ -41,6 +42,16 @@ async function cardOf({
   });
 
   return view.status === "goals" ? view.goals[0] : null;
+}
+
+async function instrumentView(instrument: string, language = "en") {
+  const view = await toUnderstandingView({
+    context: { goal: instrument, language, onboardingId: randomUUID(), today: TODAY },
+    exams: [],
+    understanding: { instrument, route: "instrument" },
+  });
+
+  return view.status === "goals" ? { card: view.goals[0], view } : { card: null, view };
 }
 
 describe(toUnderstandingView, () => {
@@ -216,5 +227,39 @@ describe(toUnderstandingView, () => {
 
     expect(card?.examDates).toStrictEqual([NOTICE_DAY]);
     expect(card?.draft.details).not.toHaveProperty("examYear");
+  });
+
+  it("reads an instrument it teaches as a goal to play it, which the card can change", async () => {
+    const { card, view } = await instrumentView("Sax");
+
+    expect(card?.draft).toMatchObject({
+      details: { playsInstrument: "altoSax" },
+      instrument: "altoSax",
+      kind: "learn",
+      title: "Alto sax",
+    });
+
+    const understanding = view.status === "goals" ? view : { goals: [], status: "goals" as const };
+
+    const changed = await reviseUnderstanding({
+      edit: { field: "instrument", goal: 0, value: "tenorSax" },
+      understanding,
+    });
+
+    expect(changed?.goals[0]?.draft).toMatchObject({
+      displayName: "Tenor sax",
+      instrument: "tenorSax",
+      title: "Tenor sax",
+    });
+  });
+
+  it("names an instrument it doesn't teach, with the ones it does", async () => {
+    const { view } = await instrumentView("bagpipes");
+
+    expect(view).toMatchObject({ instrument: "bagpipes", status: "instrument" });
+
+    expect(view.status === "instrument" && view.instrumentChoices.map(({ id }) => id)).toContain(
+      "guitar",
+    );
   });
 });

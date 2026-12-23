@@ -1,12 +1,21 @@
-import { mkdirSync, mkdtempSync, realpathSync, utimesSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  realpathSync,
+  utimesSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   AUTO_SWEEP_COOLDOWN_MS,
   LOW_DISK_FREE_BYTES,
+  changedSince,
   findBuildOutputs,
-  lastChange,
+  moveBuildOutput,
   shouldSkipAutomaticSweep,
 } from "./sweep.mts";
 
@@ -36,12 +45,16 @@ describe(findBuildOutputs, () => {
       "apps/apple/DerivedData/Make/info.plist",
       "apps/apple/DerivedData/Make/Build/",
       "apps/apple/DerivedData/Make/Logs/Test/run.xcresult/",
+      "apps/apple/ZoonkCore/Package.swift",
+      "apps/apple/ZoonkCore/.build/debug/",
       "apps/android/settings.gradle.kts",
       "apps/android/build/",
       "apps/android/.gradle/",
       "apps/android/core/ui/build.gradle.kts",
       "apps/android/core/ui/build/",
       "apps/main/node_modules/.bin/",
+      "apps/api/.next/workflow-data/world.db",
+      "scripts/marketing/studio/.next/server/",
       "packages/ui/src/build/index.ts",
       "tmp/review/build/REPORT.md",
     ]);
@@ -52,8 +65,10 @@ describe(findBuildOutputs, () => {
         "apps/android/build",
         "apps/android/core/ui/build",
         "apps/apple/DerivedData/Make/Build",
+        "apps/apple/ZoonkCore/.build",
         "apps/main/.next",
         "apps/main/.next-e2e",
+        "scripts/marketing/studio/.next",
       ].map((path) => join(root, path)),
     );
   });
@@ -111,7 +126,27 @@ describe(findBuildOutputs, () => {
   });
 });
 
-describe(lastChange, () => {
+describe(moveBuildOutput, () => {
+  it("leaves local workflow runs and test results where they were", () => {
+    const root = makeTree([
+      ".next/server/page.js",
+      ".next/workflow-data/world.db",
+      "build/intermediates/classes.dex",
+      "build/reports/lint.html",
+      "build/test-results/run.xml",
+      "trash/",
+    ]);
+
+    moveBuildOutput({ output: join(root, ".next"), to: join(root, "trash/next") });
+    moveBuildOutput({ output: join(root, "build"), to: join(root, "trash/build") });
+
+    expect(readdirSync(join(root, ".next"))).toStrictEqual(["workflow-data"]);
+    expect(existsSync(join(root, ".next/workflow-data/world.db"))).toBe(true);
+    expect(readdirSync(join(root, "build")).toSorted()).toStrictEqual(["reports", "test-results"]);
+  });
+});
+
+describe(changedSince, () => {
   it("sees a build log written a few folders down", () => {
     const root = makeTree(["DerivedData/Make/Logs/Build/run.xcactivitylog"]);
     const old = new Date("2026-01-01T00:00:00Z");
@@ -120,7 +155,10 @@ describe(lastChange, () => {
       utimesSync(join(root, path), old, old);
     }
 
-    expect(lastChange(join(root, "DerivedData"))).toBeGreaterThan(old.getTime());
+    const target = join(root, "DerivedData");
+
+    expect(changedSince({ since: old.getTime(), target })).toBe(true);
+    expect(changedSince({ since: Date.now() + 1000, target })).toBe(false);
   });
 });
 

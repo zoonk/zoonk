@@ -8,7 +8,7 @@ import { MISTAKE_PRACTICE_EVENT } from "../../mistakes/_utils/practice-runs";
 import { isWorkFinished } from "../../plans/_utils/work-progress";
 import { addDays } from "../../plans/path/plan-date";
 import { LEARN_KINDS } from "../../plans/path/plan-item-rules";
-import { type BlockPayload, isRemedialPractice, readBlockPayload } from "../block-payload";
+import { type BlockPayload, readBlockPayload } from "../block-payload";
 import { type MissionPick } from "./catalog";
 
 type FinishedBlock = { kind: string; payload: BlockPayload };
@@ -35,7 +35,6 @@ const BLOCK_MISSIONS: ReadonlySet<MissionPick["kind"]> = new Set([
   "review",
   "somethingNew",
   "weakSpot",
-  "weeklyChallenge",
 ]);
 
 const OUTSIDE_MISSIONS: ReadonlySet<MissionPick["kind"]> = new Set([
@@ -136,8 +135,8 @@ function isPractice({ kind, payload }: FinishedBlock): boolean {
   const { checkpoint } = payload;
 
   return kind === "practice"
-    ? !isRemedialPractice(payload)
-    : checkpoint?.kind === "weekly" && !checkpoint.mock && !checkpoint.weeklyActivity;
+    ? payload.mistakeIds.length === 0
+    : checkpoint?.kind === "weekly" && !checkpoint.mock;
 }
 
 function isAreaPractice({ anchor }: MissionPick, { kind, payload }: FinishedBlock): boolean {
@@ -163,7 +162,6 @@ export function countMissionDone({
     case "call":
       return activity.calls;
     case "challenge":
-    case "weeklyChallenge":
       return blocks.filter((block) => block.payload.milestoneReward?.bossWon).length;
     case "essay":
       return blocks.filter((block) => block.kind === "produce").length;

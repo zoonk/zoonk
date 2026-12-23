@@ -67,7 +67,6 @@ import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.components.listRowDescription
-import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.CloseButton
 import com.zoonk.android.ui.theme.ZoonkRadius
@@ -223,7 +222,7 @@ fun ReadyLessonsSheet(
             .collect { if (!moreFailed) more() }
     }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberExpandedBottomSheetState()) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
         // As tall as the window allows, so a search that finds fewer lessons never moves the sheet.
         Column(Modifier.fillMaxHeight().navigationBarsPadding().imePadding()) {
             Row(Modifier.fillMaxWidth().padding(start = SHEET_MARGIN, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {

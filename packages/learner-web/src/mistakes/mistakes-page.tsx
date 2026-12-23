@@ -1,5 +1,4 @@
 import { getCurrentGoal } from "@zoonk/core/goals/get-active-goal-id";
-import { getNoticedPattern } from "@zoonk/core/language/patterns/get-noticed-pattern";
 import { mistakeListInputSchema } from "@zoonk/core/mistakes/contract";
 import { listCurrentUserMistakes } from "@zoonk/core/mistakes/list-current-user-mistakes";
 import { MistakesNotebookBar } from "@zoonk/learn/mistakes/mistakes-notebook";
@@ -44,10 +43,7 @@ async function MistakesBody({ searchParams }: Pick<Props, "searchParams">) {
 
   const input = readQuery(query);
 
-  const [result, language] = await Promise.all([
-    listCurrentUserMistakes({ ...input, goalId: goal?.id }),
-    goal ? getNoticedPattern({ goalId: goal.id }) : null,
-  ]);
+  const result = await listCurrentUserMistakes({ ...input, goalId: goal?.id });
 
   if (result.status === "unauthorized") {
     const t = await getExtracted();
@@ -77,14 +73,8 @@ async function MistakesBody({ searchParams }: Pick<Props, "searchParams">) {
           nextOffset: result.hasMore ? input.offset + input.limit : null,
           status: input.status ?? "open",
         }}
-        hrefs={{
-          lesson: "/learn",
-          notebook: "/mistakes",
-          pattern: "/pattern",
-          practice: "/mistakes/practice",
-        }}
+        hrefs={{ lesson: "/learn", notebook: "/mistakes", practice: "/mistakes/practice" }}
         notebook={result}
-        pattern={language?.status === "ready" ? language.pattern : null}
       />
     </DrawnMath>
   );

@@ -6,7 +6,6 @@ import {
   checkDrawnActivityData,
   getActivitySourceCredit,
 } from "../../library/activities/activity-data";
-import { runnerLanguageProblem } from "../../library/activities/runner-languages";
 import { validateActivity } from "../../library/activities/validate-activity";
 import { checkDrawnVisual } from "../../library/quality/_utils/drawn-visuals";
 import { findUnboundSourceCredit } from "../../library/quality/_utils/source-credit";
@@ -220,16 +219,12 @@ export function screenContentProblem({
 
   if (kind !== "activity") {
     return (
-      runnerLanguageProblem({
-        before: field(before, "explore"),
-        content: field(content, "explore"),
-      }) ??
       romanizationProblem({ content, kind, language }) ??
       screenScriptProblem({ content, kind, language })
     );
   }
 
-  const activity = validateActivity(parsed.data, { before });
+  const activity = validateActivity(parsed.data);
 
   if (!activity.ok) {
     return `content isn't a valid activity: ${activity.issues.map((issue) => issue.message).join("; ")}`;

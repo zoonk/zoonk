@@ -29,6 +29,8 @@ typeOverrides:
     # A visual of a kind this build doesn't know draws nothing instead of failing the response.
     LessonVisual: ZoonkWire.LessonVisual
     PlayableLibraryStep: ZoonkWire.LessonStep
+    PlayedSet: ZoonkWire.PlayedSet
+    PlayScore: ZoonkWire.PlayScore
     TutorFigureContent: ZoonkWire.ActivityExploreContent
     StudyCheckpoint: "ZoonkWire.CheckpointResponse<Components.Schemas.StudyCheckpointMock, Components.Schemas.StudyCheckpointLesson>"
 filter:
@@ -38,7 +40,6 @@ filter:
     - addBackToPlan
     - answerCurrentUserProfileQuestion
     - answerLanguageLevelTest
-    - answerMemoryInsight
     - answerOnboardingQuestion
     - answerPronunciationReview
     - answerTestOut
@@ -119,7 +120,6 @@ filter:
     - deleteOwnMindMap
     - deleteSaying
     - dismissGoalUploadRequest
-    - dismissMistakePattern
     - disputeSpokenTake
     - endConversationCall
     - endMockBreak
@@ -143,7 +143,6 @@ filter:
     - getChapterQuestionThread
     - getCheckpoint
     - getCourse
-    - getCurrentMemoryInsight
     - getCurrentUser
     - getCurrentUserActivity
     - getCurrentUserAllowance
@@ -171,7 +170,6 @@ filter:
     - getGoalChapter
     - getGoalGeneration
     - getGoalMap
-    - getGoalMistakePattern
     - getGoalNext
     - getGoalPlacement
     - getGoalPlan
@@ -195,7 +193,6 @@ filter:
     - getLibraryLessonProgress
     - getLibraryLessonReadiness
     - getLibraryMindMap
-    - getMistakePattern
     - getMock
     - getMockQuestionThread
     - getMockWriting
@@ -220,8 +217,6 @@ filter:
     - getUsernameAvailability
     - getWritingAttempt
     - gradeMockEssays
-    - joinInstrumentWaitlist
-    - leaveInstrumentWaitlist
     - listBrandOpenings
     - listBrands
     - listCalls
@@ -241,7 +236,6 @@ filter:
     - listFollowedBrands
     - listGoalMindMaps
     - listGoals
-    - listInstrumentWaitlist
     - listMocks
     - listOwnMindMaps
     - listPronunciationReviews
@@ -256,7 +250,6 @@ filter:
     - saveLibraryMindMap
     - shareMindMap
     - shareSpokenTakeRecording
-    - practiceMistakePattern
     - prepareCall
     - prepareGoalNext
     - previewPlanChange

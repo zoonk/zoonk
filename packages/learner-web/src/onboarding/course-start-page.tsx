@@ -7,6 +7,7 @@ import { listPublishedCourseEditions } from "@zoonk/core/courses/list-published-
 import { type AllowanceLimit } from "@zoonk/core/entitlements/contract";
 import { findGoalStartLimit } from "@zoonk/core/entitlements/find-goal-start-limit";
 import { getCourseQuickTestMinutes } from "@zoonk/core/goals/course-quick-test";
+import { findInstrumentChoice } from "@zoonk/core/goals/match-instrument";
 import { resolveCourseStartLanguage } from "@zoonk/core/goals/resolve-course-start-language";
 import { findCoursePathStart } from "@zoonk/core/goals/start-course-goal";
 import { getLibraryCourse } from "@zoonk/core/library/courses/get-library-course";
@@ -112,7 +113,12 @@ async function loadCourseStart(courseId: string, language: string) {
 
   const [course, editions, existing, limit] = await Promise.all([
     loadStartableCourse(courseId).then(
-      (found) => found && { ...found, quickTestMinutes: getCourseQuickTestMinutes(found) },
+      (found) =>
+        found && {
+          ...found,
+          instrument: findInstrumentChoice({ id: found.instrument, language }),
+          quickTestMinutes: getCourseQuickTestMinutes(found),
+        },
     ),
     listPublishedCourseEditions({ courseId }),
     findCoursePathStart(courseId),
@@ -206,7 +212,12 @@ async function CourseStartContent({ params, searchParams }: Props) {
       lessons: item.lessons.length,
       title: item.title,
     })),
-    course: { id: course.id, quickTestMinutes: course.quickTestMinutes, title: course.title },
+    course: {
+      id: course.id,
+      instrument: course.instrument,
+      quickTestMinutes: course.quickTestMinutes,
+      title: course.title,
+    },
     initialFailure: toLimitFailure(limit) ?? toFailure(readParam(query[COURSE_START_ERROR_PARAM])),
     languageNote:
       start.kind === "learnerLanguage"

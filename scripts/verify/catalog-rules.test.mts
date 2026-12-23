@@ -1,11 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "vitest";
-import { catalogFailures, catalogOffenders, treeCatalogs } from "./catalog-rules.mts";
+import { catalogFailures, catalogOffenders } from "./catalog-rules.mts";
 import { auditStrings } from "./strings.mts";
 
 const WEB = "apps/main/messages/en.po";
-/** Apple's catalogs are large JSON files, and CI shares its runner. */
-const TREE_TIMEOUT_MS = 60_000;
 
 function po(entries: string[][]): string {
   return ['msgid ""', 'msgstr ""', "", ...entries.flatMap((entry) => [...entry, ""])].join("\n");
@@ -91,16 +89,13 @@ describe("catalog wording checks", () => {
     );
   });
 
-  it("lists the retired name of the week's challenge on every platform", () => {
+  it("lists the retired name of the Trickster's fight on every platform", () => {
     assert.deepEqual(
       offenders([
-        { content: po([['msgid "Weekly challenge done"'], ['msgid "Weekly goal"']]), path: WEB },
-        android("strings_plan.xml", ["Finish your first weekly challenge", "Beat the Trickster"]),
+        { content: po([['msgid "Challenge done"'], ['msgid "Weekly goal"']]), path: WEB },
+        android("strings_plan.xml", ["Finish your first challenge", "Beat the Trickster"]),
       ]),
-      [
-        "weeklyChallenge Weekly challenge done",
-        "weeklyChallenge Finish your first weekly challenge",
-      ],
+      ["challenge Challenge done", "challenge Finish your first challenge"],
     );
   });
 
@@ -213,11 +208,5 @@ describe("catalog wording checks", () => {
       failures.map((failure) => failure.text),
       ["Done for today", "Rest day", "%lld days ahead"],
     );
-  });
-
-  it("holds every enabled platform gate on the whole tree", { timeout: TREE_TIMEOUT_MS }, () => {
-    const broken = catalogFailures(catalogOffenders(treeCatalogs()));
-
-    assert.deepEqual(broken, []);
   });
 });

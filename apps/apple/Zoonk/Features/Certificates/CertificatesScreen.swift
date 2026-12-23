@@ -114,8 +114,8 @@ private struct EmptyCertificates: View {
         }
         ListRow(
           Text(
-            "Win the required challenges", tableName: "Certificates",
-            comment: "Challenge requirement to earn a certificate")
+            "Win every Trickster fight", tableName: "Certificates",
+            comment: "Fight requirement to earn a certificate")
         ) {
           RowSymbol("trophy")
         }

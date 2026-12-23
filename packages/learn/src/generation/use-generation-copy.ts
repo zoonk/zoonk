@@ -114,7 +114,7 @@ function useChallengeQuestionsCopy(): KindCopy<"challengeQuestions"> {
   const t = useExtracted();
 
   return {
-    name: t("Writing your challenge"),
+    name: t("Getting the Trickster ready"),
     phases: { questions: { label: t("Writing questions on what you studied") } },
   };
 }

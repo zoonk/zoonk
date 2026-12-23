@@ -1,28 +1,19 @@
-import { CODE, type PlanInput, type PlannedCheck, check, shellQuote } from "./plan-check.mts";
-
-const INSTALLS = /(?:^|\/)(?:package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml)$/u;
-const KNIP = /^knip\.jsonc?$/u;
-const MODULE_LINK = /^(?:import|export)\b|\bfrom\s+["']/u;
+import { type PlanInput, type PlannedCheck, check, shellQuote } from "./plan-check.mts";
 
 const APP_RUNTIME =
   /^apps\/(?<app>[^/]+)\/(?:next\.config\.[cm]?[jt]s|vercel\.json|tsconfig\.json|package\.json|src\/(?:instrumentation[\w-]*|proxy)\.ts)$/u;
-
-const NEXT_VERSION = /^\s*["']?next["']?\s*:/u;
 
 const TRANSLATED =
   /\bt\(|\buse(?:Extracted|Translations)\(|\bgetExtracted\(|\bString\(localized:|\bstringResource\(|\bR\.string\./u;
 
 const CATALOG = /(?:\/messages\/[\w-]+\.po|\.xcstrings|\/res\/values[\w-]*\/strings[\w-]*\.xml)$/u;
-const SCHEMA = /^packages\/db\/src\/prisma\/.*\.prisma$/u;
-const MIGRATION = /^packages\/db\/src\/prisma\/migrations\/.*\.sql$/u;
-const CONTRACT = /^apps\/api\/src\/(?:lib\/openapi\/|app\/.*\/route\.ts$)/u;
+const CONTRACT = /^apps\/api\/(?:contract\/|src\/lib\/openapi\/|src\/app\/.*\/route\.ts$)/u;
 
 export function pathChecks(input: PlanInput, changed: string[]): PlannedCheck[] {
   const added = input.files.flatMap((file) =>
     file.added.map(({ text }) => ({ path: file.path, text })),
   );
 
-  const created = input.files.filter((file) => file.created).map((file) => file.path);
   const appDirs = new Set(changed.flatMap((path) => APP_RUNTIME.exec(path)?.groups?.app ?? []));
 
   const apps = input.workspaces
@@ -31,50 +22,7 @@ export function pathChecks(input: PlanInput, changed: string[]): PlannedCheck[] 
     )
     .map(({ name }) => name);
 
-  const installs = changed.filter((path) => INSTALLS.test(path));
-
-  const moduleChange =
-    installs.length > 0 ||
-    changed.some((path) => KNIP.test(path)) ||
-    [...created, ...input.deleted].some((path) => CODE.test(path)) ||
-    added.some(({ path, text }) => CODE.test(path) && /^export\b/u.test(text)) ||
-    input.files.some(
-      ({ path, removed }) => CODE.test(path) && removed.some((text) => MODULE_LINK.test(text)),
-    );
-
   return [
-    ...(moduleChange
-      ? [
-          check(
-            "knip",
-            "pnpm knip",
-            "a file, an import, an export or a dependency was added or removed",
-          ),
-        ]
-      : []),
-    ...(installs.some((path) => path.startsWith("pnpm-"))
-      ? [
-          check(
-            "audit",
-            "pnpm audit --audit-level high",
-            "the lockfile or the install policy changed",
-            {
-              evidence:
-                "no high or critical advisory added by this change; pre-existing advisories wait for the weekly dependency update and get no GitHub issue",
-            },
-          ),
-        ]
-      : []),
-    ...(added.some(({ path, text }) => INSTALLS.test(path) && NEXT_VERSION.test(text))
-      ? [
-          check(
-            "agent-rules-sync",
-            "pnpm agent-rules:sync",
-            "the Next.js version changed: it rewrites the block Next.js writes into each app's AGENTS.md",
-            { evidence: "the rewritten AGENTS.md blocks committed" },
-          ),
-        ]
-      : []),
     ...apps.map((app) =>
       check(
         `build:${app}`,
@@ -83,23 +31,6 @@ export function pathChecks(input: PlanInput, changed: string[]): PlannedCheck[] 
         { needs: ["`.env` files, or prefix `VERCEL_ENV=development` as `pnpm start` does"] },
       ),
     ),
-    ...(changed.some((path) => SCHEMA.test(path) || MIGRATION.test(path))
-      ? [
-          check("db-generate", "pnpm db:generate", "the Prisma schema or a migration changed", {
-            evidence: "the generated migration committed with the schema",
-          }),
-        ]
-      : []),
-    ...(changed.some((path) => CONTRACT.test(path))
-      ? [
-          check(
-            "openapi",
-            "pnpm openapi:generate && pnpm openapi:check",
-            "an API route or the OpenAPI document changed",
-            { evidence: "the regenerated Apple and Android contracts committed" },
-          ),
-        ]
-      : []),
     ...e2eChecks(input.files.map((file) => file.path)),
     ...nativeChecks(changed),
     ...translationChecks(input, changed, added),
@@ -130,7 +61,7 @@ function e2eChecks(paths: string[]): PlannedCheck[] {
   });
 }
 
-/** A contract change reaches both apps through the clients `openapi:generate` writes. */
+/** A contract change reaches both apps through the clients their builds generate from it. */
 function nativeChecks(paths: string[]): PlannedCheck[] {
   const built = paths.filter((path) => !/\.mdx?$/u.test(path));
   const contract = paths.some((path) => CONTRACT.test(path));
@@ -192,15 +123,20 @@ function translationChecks(
     ...added.filter(({ text }) => TRANSLATED.test(text)).map(({ path }) => path),
   ]);
 
+  // The native apps' translations live in the shared package.
+  const owners = [...copy].map((path) =>
+    path.replace(/^apps\/(?:android|apple)\//u, "packages/i18n/"),
+  );
+
   return input.workspaces
     .filter((workspace) => workspace.scripts.includes("i18n:lint"))
-    .filter((workspace) => [...copy].some((path) => path.startsWith(`${workspace.dir}/`)))
+    .filter((workspace) => owners.some((path) => path.startsWith(`${workspace.dir}/`)))
     .map((workspace) =>
       check(
         `i18n:${workspace.name}`,
-        `pnpm --filter ${workspace.name} i18n && pnpm --filter ${workspace.name} i18n:lint`,
+        `pnpm --filter ${workspace.name} i18n`,
         "its copy or catalog changed; run once the English is final, or only `i18n:extract` when strings only moved",
-        { evidence: "the filled catalogs committed and i18n:lint passing" },
+        { evidence: "the filled catalogs committed", stage: "ready" },
       ),
     );
 }

@@ -11,8 +11,8 @@ import { getPracticeTimeZone } from "../mistakes/mistake-availability";
 import { type ProgressChange } from "../stats/credit-activity";
 import { completeBlockMoment } from "./_utils/block-completion";
 import { finishEmptyBlock } from "./_utils/finish-empty-block";
-import { finishMapReview } from "./_utils/finish-map-review";
 import { finishMistakeBlock } from "./_utils/finish-mistake-block";
+import { finishPlayedSet } from "./_utils/finish-played-set";
 import { loadLessonResult } from "./_utils/lesson-block";
 import { getNetScore } from "./_utils/net-score";
 import { readSettledQuestionBlock } from "./_utils/read-settled-question-block";
@@ -20,9 +20,9 @@ import { parseSessionItem } from "./_utils/session-items";
 import { settleQuestionBlock } from "./_utils/settle-question-block";
 import { toSiteResult } from "./_utils/site-results";
 import { type StudySessionRow, findStudyBlockFor } from "./_utils/study-session-access";
-import { type BlockPayload, isMapReview, readBlockPayload } from "./block-payload";
+import { type BlockPayload, readBlockPayload } from "./block-payload";
 import { type StudyBlockCompletion } from "./completion-contract";
-import { type StudySessionTimeZoneInput } from "./contract";
+import { type StudyBlockCompletionInput } from "./contract";
 import { type MissionCompletionSource } from "./missions/settle-missions";
 
 export type FinishStudyBlockResult =
@@ -213,9 +213,8 @@ export async function finishLessonBlock({
 
 type FinishStudyBlockInput = {
   blockId: string;
-  input: StudySessionTimeZoneInput;
+  input: StudyBlockCompletionInput;
   sessionId: string;
-  showsMapReview?: boolean;
 };
 
 /**
@@ -226,7 +225,6 @@ export async function finishStudyBlockFor({
   blockId,
   input,
   sessionId,
-  showsMapReview,
   userId,
   organizationId,
 }: FinishStudyBlockInput & {
@@ -254,18 +252,12 @@ export async function finishStudyBlockFor({
   const timeZone = getAnswerTimeZone({ goal: owned.session.goal, timeZone: input.timeZone });
   const context = { ...owned, timeZone };
 
-  if (isMapReview(payload)) {
-    return finishMapReview({ ...context, showsMapReview });
+  if (payload.play) {
+    return finishPlayedSet({ ...context, played: input.played });
   }
 
   if (owned.block.kind === "learn") {
     return finishLessonBlock(context);
-  }
-
-  const { mistakeIds, patternId } = readBlockPayload(owned.block);
-
-  if (mistakeIds.length > 0 || patternId) {
-    return { status: "notFound" };
   }
 
   const source = await findMissionSource(owned.block);

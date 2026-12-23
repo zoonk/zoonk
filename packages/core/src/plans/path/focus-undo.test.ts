@@ -2,6 +2,12 @@ import { prisma } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
+import {
+  approve,
+  proposeFix,
+  signInApprover,
+  signInProposer,
+} from "../../content-fixes/_test-utils/content-fix-steps";
 import { type OwedFollowUp } from "../../follow-ups/follow-up-contract";
 import { endFollowUp, listFollowUps } from "../../follow-ups/follow-up-rows";
 import { saveExamWords } from "../../library/exams/words/exam-words-store";
@@ -12,7 +18,7 @@ import { seedPathPersonaCopy } from "../../seed/seed";
 import { changeGoalPath } from "../change-goal-plan";
 import { refreshGoalPath } from "../refresh-goal-path";
 import { decidePathChange } from "./decide-path-change";
-import { parsePlanSettings } from "./plan-state";
+import { parsePlanGraph, parsePlanSettings } from "./plan-state";
 
 const SCIENCES = "Ciências da Natureza e suas Tecnologias";
 
@@ -148,4 +154,62 @@ describe("focus Undo across lesson preparation", () => {
       await expect(lessonOrder(goalId)).resolves.toStrictEqual(before);
     },
   );
+
+  it("still undoes after staff rename a subject, under the subject's new name", async () => {
+    const { exam, goalId, userId } = await examPersona();
+    const before = await lessonOrder(goalId);
+    const renamed = "Ciências da Natureza e Tecnologia";
+    const { structure } = toExamText(exam);
+
+    const { graph } = await prisma.plan.findUniqueOrThrow({ where: { goalId } });
+
+    const studied = [...new Set(parsePlanGraph(graph).skills.flatMap(({ area }) => area ?? []))];
+
+    const edit = await changeGoalPath({
+      goalId,
+      input: { operations: [{ areas: studied.slice(0, 2), kind: "focusAreas" }] },
+    });
+
+    if (edit.status !== "applied") {
+      throw new Error(`Focus answered ${edit.status}.`);
+    }
+
+    await signInProposer();
+
+    const fix = await proposeFix({
+      changes: [
+        {
+          id: exam.id,
+          model: "ExamBlueprint",
+          set: {
+            structure: {
+              ...structure,
+              subjects: structure.subjects.map((subject) =>
+                subject.name === SCIENCES ? { ...subject, name: renamed } : subject,
+              ),
+            },
+          },
+        },
+      ],
+      reason: "Use the notice's name",
+    });
+
+    const approver = await signInApprover();
+    await approve({ fixId: fix.id, key: approver.key });
+    mockSession(userId);
+
+    await prepareLessons(await getOwedPreparation(userId));
+
+    await expect(
+      decidePathChange({ changeId: edit.changeId, decision: { status: "undone" }, goalId }),
+    ).resolves.toMatchObject({ change: { status: "undone" }, status: "updated" });
+
+    const restored = await prisma.plan.findUniqueOrThrow({ where: { goalId } });
+    const areas = parsePlanGraph(restored.graph).skills.map((skill) => skill.area);
+
+    expect(parsePlanSettings(restored.settings).focusAreas).toStrictEqual([renamed]);
+    expect(areas).toContain(renamed);
+    expect(areas).not.toContain(SCIENCES);
+    await expect(lessonOrder(goalId)).resolves.toStrictEqual(before);
+  });
 });

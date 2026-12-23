@@ -25,7 +25,7 @@ function useQuestionsName() {
       return t("Writing your practice");
     }
 
-    return stopKind === "test" ? t("Writing your test") : t("Writing your challenge");
+    return stopKind === "test" ? t("Writing your test") : t("Getting the Trickster ready");
   };
 }
 

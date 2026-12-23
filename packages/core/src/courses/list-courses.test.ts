@@ -137,6 +137,7 @@ describe(listCourses, () => {
       "description",
       "id",
       "imageUrl",
+      "instrument",
       "language",
       "organization",
       "promise",

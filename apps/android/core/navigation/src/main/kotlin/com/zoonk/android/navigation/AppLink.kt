@@ -233,10 +233,6 @@ object AppLink {
                         )
                     }
 
-                    "logbook" -> {
-                        AppRoute.Logbook
-                    }
-
                     "focus-test" -> {
                         AppRoute.FocusTest(goalId = query["goal"])
                     }
@@ -332,7 +328,7 @@ object AppLink {
                     }
 
                     "pattern" -> {
-                        AppRoute.Pattern(patternId = second)
+                        AppRoute.Mistakes
                     }
 
                     "test-out" -> {
@@ -457,11 +453,14 @@ object AppLink {
     private fun settingsPage(page: String): AppRoute? =
         when (page) {
             "appearance" -> AppRoute.Preferences
-            "memory" -> AppRoute.Memory
+
             "privacy" -> AppRoute.PrivacySettings
+
             "reminders" -> AppRoute.Reminders
-            "about-you" -> AppRoute.AboutYou
-            "how-you-learn" -> AppRoute.HowYouLearn
+
+            // The last two are pages it took over, which saved links still name.
+            "about-you", "how-you-learn", "memory" -> AppRoute.AboutYou
+
             else -> null
         }
 

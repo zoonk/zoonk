@@ -232,7 +232,8 @@ struct UpNextScreen: View {
           }
         }
 
-        if stop.kind == .review {
+        // An instrument's Review is a set to play, which has no questions to explain.
+        if stop.kind == .review, stop.questions != nil {
           ReviewIntro(isOpen: $isReviewIntroOpen)
         }
       }
@@ -727,8 +728,8 @@ extension GoalStop.Kind {
         comment: "Up next, while a test's questions are being written")
     default:
       LocalizedStringResource(
-        "Writing your challenge", table: "Session",
-        comment: "Up next, while a challenge's questions are being written")
+        "Getting the Trickster ready", table: "Session",
+        comment: "Up next, while the questions of a fight with the Trickster are being written")
     }
   }
 }

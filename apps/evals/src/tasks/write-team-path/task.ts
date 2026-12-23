@@ -1,5 +1,3 @@
-import { scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task, type TaskCodeChecks } from "@/lib/types";
 import { type BrandAnswer, findPathFlaws } from "@zoonk/ai/tasks/brands/brand-answer-rules";
 import { type WriteTeamPathParams, writeTeamPath } from "@zoonk/ai/tasks/brands/write-team-path";
@@ -51,24 +49,11 @@ export const writeTeamPathTask: Task<WriteTeamPathParams, BrandAnswer, TeamPathE
   latencyBudget: { p50: 8, p95: 14 },
   name: "Write a team's lessons",
   priorities: {
-    comparison: {
-      criteria: { plainLanguage: "counts", solvesNeed: "counts", trueToPages: "counts" },
-      preference: "canBlock",
-      trade: COMPARISON_TRADES.shared,
-      weights: { trueToPages: 3 },
-    },
     distribution: "shared",
     first: "quality",
     reads: "Everyone on one company's team",
     reason: "Every lesson paid for after it follows this list, and a missed rule is never taught",
     waits: "The person who asked watches the titles arrive",
   },
-  score: ({ criteria, output, testCase }) =>
-    scoreWithCodeChecks({
-      check: (value) => checkPath({ output: value, testCase }),
-      criteria,
-      output,
-      testCase,
-    }),
   testCases: TEST_CASES,
 };

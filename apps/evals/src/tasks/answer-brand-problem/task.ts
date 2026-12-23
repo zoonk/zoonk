@@ -1,5 +1,3 @@
-import { scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task, type TaskCodeChecks } from "@/lib/types";
 import {
   type AnswerBrandProblemParams,
@@ -42,24 +40,11 @@ export const answerBrandProblemTask: Task<
   latencyBudget: { p50: 8, p95: 14 },
   name: "Answer a customer's need",
   priorities: {
-    comparison: {
-      criteria: { plainLanguage: "counts", solvesNeed: "counts", trueToPages: "counts" },
-      preference: "canBlock",
-      trade: COMPARISON_TRADES.shared,
-      weights: { trueToPages: 3 },
-    },
     distribution: "shared",
     first: "quality",
     reads: "Everyone who brings this need, and the company",
     reason: "Written once for each need, and every lesson paid for after it follows this list",
     waits: "The first person with the need watches the titles arrive",
   },
-  score: ({ criteria, output, testCase }) =>
-    scoreWithCodeChecks({
-      check: (value) => checkAnswer({ output: value, testCase }),
-      criteria,
-      output,
-      testCase,
-    }),
   testCases: TEST_CASES,
 };

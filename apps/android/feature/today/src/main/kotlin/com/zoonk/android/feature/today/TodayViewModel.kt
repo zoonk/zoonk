@@ -25,7 +25,6 @@ import com.zoonk.android.feature.session.ref
 import com.zoonk.android.feature.session.route
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.api.models.LearnerSummaryGoal
-import com.zoonk.api.models.MemoryInsight
 import com.zoonk.api.models.PathChangeResult
 import com.zoonk.api.models.Today
 import com.zoonk.api.models.TodayFocusTest
@@ -194,14 +193,12 @@ class TodayViewModel(
     var noticeHold by mutableStateOf<NoticeHold?>(null)
         private set
 
-    val isAnsweringNotice get() = isAnsweringInsight || isSavingExamChoice
-
     fun holdNotice(
         read: TodayRead.Day,
         picked: Today.Notice?,
         opens: Boolean,
     ) {
-        noticeHold = noticeHold.next(read.today.goal.id, read.week.today, picked, read.today.insight, opens)
+        noticeHold = noticeHold.next(read.today.goal.id, read.week.today, picked, opens)
     }
 
     /**
@@ -213,7 +210,6 @@ class TodayViewModel(
         noticeHold = null
         examChoiceMade = null
         examChoiceFailedOn = null
-        insightAnswers = emptyMap()
     }
 
     /** An answer or a failed tap that comes back after the learner left Today belongs to no card or row and opens nothing. */
@@ -386,27 +382,6 @@ class TodayViewModel(
         }
     }
 
-    /** Kept per insight for this visit, so its card shows what the answer did once Today no longer carries it. */
-    var insightAnswers by mutableStateOf(mapOf<UUID, InsightAnswer>())
-        private set
-
-    var isAnsweringInsight by mutableStateOf(false)
-        private set
-
-    fun noteInsight(insight: MemoryInsight) {
-        if (isAnsweringInsight) return
-        isAnsweringInsight = true
-        insightAnswers -= insight.id
-        val started = visit
-
-        viewModelScope.launch {
-            val result = store.answerInsight(insight)
-            isAnsweringInsight = false
-            if (visit != started || result == MutationResult.Obsolete) return@launch
-            insightAnswers += insight.id to if (result is MutationResult.Done) InsightAnswer.Noted else InsightAnswer.Failed
-        }
-    }
-
     /** [write] gets the visit that asked, and says whether it worked. */
     private fun run(
         tap: TodayTap,
@@ -456,8 +431,6 @@ data class TodayRoute(
     val goalId: UUID? = null,
     val localDate: kotlinx.datetime.LocalDate? = null,
 )
-
-enum class InsightAnswer { Noted, Failed }
 
 /** The goal and day a notice belongs to: an answer shows only on them. */
 data class NoticeVisit(

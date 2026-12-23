@@ -45,9 +45,6 @@
     <!-- [ability-status] Read by TalkBack after the next thing the learner will be able to do, which they can't do yet. -->
     <string name="language_can_do_not_yet">Not yet</string>
     <string name="language_lesson_level">Lesson level</string>
-    <string name="language_pattern_noticed">We noticed a pattern</string>
-    <string name="language_pattern_typos">Just typos</string>
-    <string name="language_pattern_typos_description">Your recent mistakes were typos, not a rule to learn.</string>
     <!-- A practice row. %d is how many words are due to be said out loud again, a count, never a word's number: "Say 2 words again" means repeat two words. -->
     <plurals name="language_say_again">
         <item quantity="one">Say %d word again</item>

@@ -1,5 +1,5 @@
 import path from "node:path";
-import { acceptedReads, canAdjudicate, caseVotes, needsBlindOwnerRead } from "./evidence";
+import { acceptedReads, canAdjudicate, caseVotes } from "./evidence";
 import { hash } from "./identity";
 import { type Adjudication, adjudicationSchema } from "./schemas";
 import { directory, loadComparison, writeRecord } from "./storage";
@@ -20,7 +20,7 @@ export async function importAdjudication({ taskId, id, ...ruling }: ImportArgs) 
     throw new Error("The case must remain unresolved after every available family reads it.");
   }
 
-  if (needsBlindOwnerRead(comparison.manifest, item)) {
+  if (comparison.manifest.priorities.distribution === "shared" && !item.owner) {
     throw new Error("Read this case blind before ruling on it.");
   }
 

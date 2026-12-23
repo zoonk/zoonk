@@ -112,7 +112,6 @@ export function toToday(
     allowance: null,
     exam: null,
     goal: { ...base.goal, displayName: goal, title: goal },
-    insight: null,
     next: {
       ...next,
       block: isLongTask(end)

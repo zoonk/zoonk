@@ -880,12 +880,20 @@ describe(saveExamSkillGraph, () => {
 });
 
 describe("saving an exam's graph again", () => {
-  it("marks the exam's plans only when its graph changes, never for another run's", async () => {
+  it("replaces the stored graph for the run that wrote it, never for another run", async () => {
     const blueprint = await examBlueprintFixture({ language: "pt" });
     const runId = crypto.randomUUID();
     const built = await builtGoal({ blueprintId: blueprint.id, runId });
-    const plan = await prisma.plan.findFirstOrThrow({ where: { goalId: built.inputs.goal.id } });
-    const readPlan = () => prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+
+    const readSkillIds = async () => {
+      const { graph } = await prisma.examSkillGraph.findFirstOrThrow({
+        where: { examBlueprintId: blueprint.id },
+      });
+
+      return parsePlanGraph(graph).skills.map((skill) => skill.skillId);
+    };
+
+    const before = await readSkillIds();
 
     const provenance = {
       generatedAt: new Date(),
@@ -897,16 +905,12 @@ describe("saving an exam's graph again", () => {
     const save = (graph: typeof built.graph, run = provenance) =>
       saveExamSkillGraph({ graph, inputs: built.inputs, provenance: run, scope: SHARED });
 
-    await save(built.graph);
-
-    await expect(readPlan()).resolves.toMatchObject({ sourceVersion: plan.sourceVersion });
-
     await save(
       { ...built.graph, skills: built.graph.skills.slice(0, 1) },
       { ...provenance, runId: crypto.randomUUID() },
     );
 
-    await expect(readPlan()).resolves.toMatchObject({ sourceVersion: plan.sourceVersion });
+    await expect(readSkillIds()).resolves.toStrictEqual(before);
 
     const added = await skillFixture();
 
@@ -915,7 +919,7 @@ describe("saving an exam's graph again", () => {
       skills: [...built.graph.skills, { ...built.graph.skills[0], skillId: added.id }],
     } as typeof built.graph);
 
-    await expect(readPlan()).resolves.toMatchObject({ sourceVersion: plan.sourceVersion + 1 });
+    await expect(readSkillIds()).resolves.toStrictEqual([...before, added.id]);
   });
 });
 

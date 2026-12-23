@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.player
 
-import android.content.Context
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsActions
@@ -24,22 +23,14 @@ import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.dp
-import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
-import coil3.ImageLoader
-import coil3.intercept.Interceptor
-import coil3.request.ImageResult
 import com.zoonk.android.R
-import com.zoonk.android.data.PrivateImages
 import com.zoonk.android.feature.activities.ActivityFixtures
 import com.zoonk.android.feature.player.language.reading
-import com.zoonk.android.ui.components.PrivatePictures
 import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.appPlural
 import com.zoonk.android.ui.testing.appString
-import kotlinx.coroutines.awaitCancellation
-import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -151,19 +142,4 @@ class LessonSpreadTest {
         val FOLD: Dp = 353.5.dp
         val PLACED get() = appString(R.string.player_language_position, 1, "gato.")
     }
-}
-
-/** Pictures that stay loading, so each shows as the frame it fills. */
-internal fun loadingPictures(): PrivatePictures {
-    val loader =
-        ImageLoader
-            .Builder(ApplicationProvider.getApplicationContext<Context>())
-            .components {
-                add(
-                    object : Interceptor {
-                        override suspend fun intercept(chain: Interceptor.Chain): ImageResult = awaitCancellation()
-                    },
-                )
-            }.build()
-    return PrivatePictures(PrivateImages("https://api.zoonk.test/v1/".toHttpUrl(), loader), null)
 }

@@ -2,8 +2,6 @@ import {
   MemoryCategory,
   type MemoryFact,
   type MemoryFactStatus,
-  type MemoryInsightKind,
-  MemoryInsightStatus,
   type MemoryOrigin,
 } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -89,24 +87,6 @@ export const memoryUndoInputSchema = z
 
 export type MemoryUndoInput = z.infer<typeof memoryUndoInputSchema>;
 
-export const memoryInsightQuerySchema = z
-  .object({ goalId: uuidSchema().optional().meta({ description: "Only insights for this goal" }) })
-  .strict()
-  .meta({ id: "MemoryInsightQuery" });
-
-export type MemoryInsightQuery = z.infer<typeof memoryInsightQuerySchema>;
-
-export const memoryInsightAnswerSchema = z
-  .object({
-    status: z
-      .enum([MemoryInsightStatus.accepted, MemoryInsightStatus.dismissed])
-      .meta({ description: "accepted acknowledges the tip; dismissed closes it" }),
-  })
-  .strict()
-  .meta({ id: "MemoryInsightAnswer" });
-
-export type MemoryInsightAnswerInput = z.infer<typeof memoryInsightAnswerSchema>;
-
 export type MemoryFactView = {
   id: string;
   category: MemoryCategory;
@@ -137,20 +117,5 @@ export type MemoryExport = {
     lastUsedAt: Date | null;
     deletedAt: Date | null;
   })[];
-  insights: {
-    id: string;
-    kind: MemoryInsightKind;
-    message: string;
-    status: MemoryInsightStatus;
-    createdAt: Date;
-  }[];
-};
-
-export type MemoryInsightView = {
-  id: string;
-  goalId: string | null;
-  kind: "tip";
-  message: string;
-  status: MemoryInsightStatus;
-  createdAt: Date;
+  insights: never[];
 };

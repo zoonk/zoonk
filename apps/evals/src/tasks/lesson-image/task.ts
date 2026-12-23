@@ -1,4 +1,3 @@
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { scoreImageEdges } from "@/lib/image-edges";
 import { SHARED_LIBRARY_IMAGE, readEvalImage, saveEvalImage } from "@/lib/image-files";
 import { judgeImage } from "@/lib/image-judge";
@@ -117,12 +116,6 @@ export const lessonImageTask: Task<LessonImageInput, LessonImageOutput> = {
   name: "Lesson image",
   output: "image",
   priorities: {
-    comparison: {
-      criteria: { style: "counts", teaches: "counts", text: "counts" },
-      preference: "separates",
-      trade: COMPARISON_TRADES.shared,
-      weights: { teaches: 3, text: 3 },
-    },
     distribution: "shared",
     first: "cost",
     reads: "A learner sees the picture on a lesson screen",

@@ -46,10 +46,7 @@ async function readPlan(goalId: string) {
     where: { goalId },
   });
 
-  return {
-    lessons: plan.items.map((item) => item.lessonId ?? TO_WRITE),
-    sourceVersion: plan.sourceVersion,
-  };
+  return plan.items.map((item) => item.lessonId ?? TO_WRITE);
 }
 
 type Outcome = {
@@ -128,23 +125,18 @@ describe("a company's change while someone is midway through its course", () => 
 
     expect(published).toMatchObject({ fixes: [{ status: "applied" }], status: "published" });
 
-    const marked = await readPlan(goalId);
-
-    expect(marked.sourceVersion).toBeGreaterThan(before.sourceVersion);
-
     await refreshGoalPath({ goalId });
     const gone = leaves(world);
 
-    await expect(readPlan(goalId)).resolves.toMatchObject({
-      lessons: before.lessons.filter((id) => !gone.includes(id)),
-    });
+    await expect(readPlan(goalId)).resolves.toStrictEqual(
+      before.filter((id) => !gone.includes(id)),
+    );
 
     const batchId = "batchId" in published ? published.batchId : "";
     await undoBrandChanges({ input: { batchId }, organizationId });
     await refreshGoalPath({ goalId });
     const undone = await readPlan(goalId);
 
-    expect(undone.sourceVersion).toBeGreaterThan(marked.sourceVersion);
-    expect(undone.lessons.toSorted()).toStrictEqual(before.lessons.toSorted());
+    expect(undone.toSorted()).toStrictEqual(before.toSorted());
   });
 });

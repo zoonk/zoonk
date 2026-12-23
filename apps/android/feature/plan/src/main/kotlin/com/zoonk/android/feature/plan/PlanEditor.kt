@@ -87,7 +87,6 @@ import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.controlInk
 import com.zoonk.android.ui.components.iconButtonEdge
 import com.zoonk.android.ui.components.listRowDescription
-import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.scaffold.CloseButton
 import com.zoonk.android.ui.scaffold.pageFold
@@ -269,7 +268,6 @@ internal fun PlanEditor(
         ModalBottomSheet(
             onDismissRequest = onDismiss,
             modifier = Modifier.semantics { paneTitle = title },
-            sheetState = rememberExpandedBottomSheetState(),
         ) {
             PlanEditorBody(page, edits, section, onClose = onDismiss, drafts = drafts)
         }

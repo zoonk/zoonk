@@ -1,6 +1,8 @@
 import "server-only";
 import { type LibraryOutline } from "@/data/catalog/resolve-catalog-route";
 import { getLessonHref } from "@/lib/public/public-hrefs";
+import { findLessonPlay } from "@zoonk/core/library/instruments/lesson-play";
+import { type PlayScore } from "@zoonk/core/library/instruments/play-score-contract";
 import {
   type PublicLibraryLesson,
   getPublicLibraryLesson,
@@ -12,6 +14,7 @@ type OutlineLesson = OutlineChapter["lessons"][number];
 /** A lesson's own first words, which are all a page draws of it: its opening screen, or its line. */
 export type LessonPicture = {
   description: string | null;
+  play: PlayScore | null;
   screen: Extract<PublicLibraryLesson["firstScreen"], { kind: "choice" | "text" }> | null;
 };
 
@@ -32,6 +35,7 @@ function toPicture(lesson: PublicLibraryLesson | null): LessonPicture {
 
   return {
     description: lesson?.description ?? null,
+    play: lesson && findLessonPlay(lesson.identityKey),
     screen: screen?.kind === "choice" || screen?.kind === "text" ? screen : null,
   };
 }
@@ -66,7 +70,8 @@ export function readShownLessons({
 
 /**
  * The lesson a first screen shows: the first that opens with a question, else with words, else one
- * that has a line. The rail under it gets that lesson back without what the first screen drew.
+ * that is played, else one that has a line. The rail under it gets that lesson back without what the
+ * first screen drew.
  */
 export function pickSample(lessons: readonly ShownLesson[]): {
   rail: ShownLesson[];
@@ -75,6 +80,7 @@ export function pickSample(lessons: readonly ShownLesson[]): {
   const sample =
     lessons.find((lesson) => lesson.picture.screen?.kind === "choice") ??
     lessons.find((lesson) => lesson.picture.screen) ??
+    lessons.find((lesson) => lesson.picture.play) ??
     lessons.find((lesson) => lesson.picture.description) ??
     null;
 
@@ -84,7 +90,9 @@ export function pickSample(lessons: readonly ShownLesson[]): {
         ? {
             ...lesson,
             picture: {
-              description: lesson.picture.screen ? lesson.picture.description : null,
+              description:
+                (lesson.picture.screen ?? lesson.picture.play) ? lesson.picture.description : null,
+              play: null,
               screen: null,
             },
           }

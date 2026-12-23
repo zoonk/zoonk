@@ -1,6 +1,7 @@
 enum StaffJobKind {
   /// Drafting the activities older lessons lack, as content fixes.
   lessonActivities @map("lesson_activities")
+  /// Unused: the clip audit was removed.
   clipAudit        @map("clip_audit")
 }
 
@@ -8,30 +9,31 @@ enum StaffJobItemStatus {
   queued
   running
   drafted
+  /// Unused: the clip audit was removed.
   clean
+  /// Unused: the clip audit was removed.
   flagged
   skipped
   failed
 }
 
-/// One staff command that works through many targets, such as lessons to draft. One job of a kind
-/// runs at a time, and the targets it claims count toward that kind's limit per 24 hours. The
+/// One staff command that works through many targets, such as lessons to draft. One job runs at a
+/// time, and the targets it claims count toward the limit per 24 hours. The
 /// proposer is a plain id: the job outlives it.
 model StaffJob {
   id         String         @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  kind       StaffJobKind
+  /// Unused.
+  kind       StaffJobKind   @default(lessonActivities) @ignore
   proposerId String         @map("proposer_id") @db.Uuid
   /// Identifies the input, so the same command joins this proposer’s running job.
   key        String
-  /// Number of recordings without a saved verdict when an audit starts.
-  reserved   Int?
+  /// Unused.
+  reserved   Int?           @ignore
   /// Set once no target is queued or running.
   endedAt    DateTime?      @map("ended_at")
   createdAt  DateTime       @default(now()) @map("created_at")
   items      StaffJobItem[]
 
-  @@index([kind, endedAt])
-  @@index([kind, createdAt])
   @@map("staff_jobs")
 }
 

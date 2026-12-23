@@ -47,7 +47,9 @@ export async function readCourseProbes(
     ...new Set([...ids.slice(0, COURSE_QUESTION_LIMIT), ...(opening ? [opening.id] : [])]),
   ];
 
-  const possible = ahead.slice(0, -1).some((topic) => eligible.includes(topic));
+  const possible =
+    !plan.playsInstrument && ahead.slice(0, -1).some((topic) => eligible.includes(topic));
+
   return { ahead, eligible, ids, opening, plan, position, possible, prioritySkillIds };
 }
 

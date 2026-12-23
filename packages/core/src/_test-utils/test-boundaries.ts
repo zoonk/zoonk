@@ -69,7 +69,6 @@ export const boundaries = {
   "@zoonk/ai/tasks/brands/write-team-path": { writeTeamPath: vi.fn() },
   "@zoonk/ai/tasks/courses/course-details": { generateCourseDetails: vi.fn() },
   "@zoonk/ai/tasks/courses/course-icon": { generateCourseIcon: vi.fn() },
-  "@zoonk/ai/tasks/courses/course-intent": { classifyCourseIntent: vi.fn() },
   "@zoonk/ai/tasks/curriculum/coverage-check": { checkCoverage: vi.fn() },
   "@zoonk/ai/tasks/curriculum/goal-connections": { writeGoalConnections: vi.fn() },
   // A goal that names no complete list, unless a test says otherwise.
@@ -92,6 +91,7 @@ export const boundaries = {
   "@zoonk/ai/tasks/icons/lesson-icon-image": { generateLessonIconImage: vi.fn() },
   "@zoonk/ai/tasks/identity/library-identity-decision": { decideLibraryIdentity: vi.fn() },
   "@zoonk/ai/tasks/identity/library-search-terms": { generateSearchTerms: vi.fn() },
+  "@zoonk/ai/tasks/identity/unsafe-prompt": { classifyUnsafePrompt: vi.fn() },
   "@zoonk/ai/tasks/images/image-check": { checkLessonImage: vi.fn() },
   "@zoonk/ai/tasks/images/image-scene": { generateImageScene: vi.fn() },
   "@zoonk/ai/tasks/images/lesson-diagram": { generateLessonDiagram: vi.fn() },
@@ -147,7 +147,6 @@ export const boundaries = {
   "@zoonk/ai/tasks/material/cite-material": { citeMaterial: vi.fn() },
   "@zoonk/ai/tasks/memory/memory-extraction": { extractMemoryFacts: vi.fn() },
   "@zoonk/ai/tasks/memory/memory-gate": { gateMemoryFact: vi.fn() },
-  "@zoonk/ai/tasks/memory/memory-insight": { generateMemoryInsight: vi.fn() },
   "@zoonk/ai/tasks/memory/memory-reconcile": { reconcileMemoryFact: vi.fn() },
   "@zoonk/ai/tasks/memory/memory-relevance": { selectRelevantMemoryFacts: vi.fn() },
   "@zoonk/ai/tasks/mind-maps/mind-map-check": { checkMindMapImage: vi.fn() },

@@ -10,7 +10,7 @@ import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { openGoalDay } from "../stops/_utils/day-record";
 
 /** Only active owned goals qualify; language activities credit only goals learning that language. */
-export async function findActivityGoal({
+async function findActivityGoal({
   goalId,
   language,
   organizationId,

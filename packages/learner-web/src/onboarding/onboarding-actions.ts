@@ -2,8 +2,6 @@
 
 import { pathGoalCreateInputSchema } from "@zoonk/core/goals/goal-path-contract";
 import { updatePathGoal } from "@zoonk/core/goals/update-path-goal";
-import { instrumentWaitlistJoinSchema } from "@zoonk/core/instrument-waitlist/instrument-waitlist-contract";
-import { joinInstrumentWaitlist } from "@zoonk/core/instrument-waitlist/join-instrument-waitlist";
 import { answerPlacementQuestion } from "@zoonk/core/learner/placement/answer-placement-question";
 import { finishGoalPlacement } from "@zoonk/core/learner/placement/finish-goal-placement";
 import {
@@ -24,7 +22,6 @@ import {
   type CreateGoalsOutcome,
   type PlacementOutcome,
   type PlanOutcome,
-  type WaitlistOutcome,
 } from "@zoonk/learn/onboarding/onboarding-actions";
 import { type PlacementFinishOutcome } from "@zoonk/learn/placement-test/placement-test-actions";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -215,23 +212,6 @@ export async function getPlanAction(goalId: string): Promise<PlanOutcome> {
 
   const revealed = await readRevealedPlan(goalId);
   return revealed ? { ...revealed, status: "ready" } : { status: "failed" };
-}
-
-export async function joinWaitlistAction(input: unknown): Promise<WaitlistOutcome> {
-  const parsed = instrumentWaitlistJoinSchema.safeParse(input);
-
-  if (!parsed.success) {
-    await logRefusedInput("joinWaitlistAction", parsed.error);
-    return "failed";
-  }
-
-  const result = await joinInstrumentWaitlist(parsed.data);
-
-  if (result.status === "joined" || result.status === "signInRequired") {
-    return result.status;
-  }
-
-  return "failed";
 }
 
 export async function releaseSetupAction(input: unknown) {

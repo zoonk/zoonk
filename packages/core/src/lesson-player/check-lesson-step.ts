@@ -5,17 +5,18 @@ import { getLearnerTimeZone } from "../learner/_utils/goal-time-zone";
 import { getLearnerScope } from "../learner/_utils/learner-scope";
 import { countLessonTakesMovedPast } from "../spoken-takes/_utils/count-held-takes";
 import { findClosingAnswer, findRunAttempt } from "./_utils/answer-recording";
+import { assignedStep } from "./_utils/assigned-step";
 import { checkPerformance } from "./_utils/check-performance";
 import { checkSaved, toCheckResult } from "./_utils/check-results";
 import { excuseFixedAnswer, loadStepToCheck } from "./_utils/fixed-screens";
 import { gradeRunAnswer } from "./_utils/grade-run-answer";
 import { findPlayableStepRow, getAnswerSkillId } from "./_utils/lesson-rows";
-import { findLastLessonFinish, findLessonRun } from "./_utils/lesson-runs";
+import { findLessonRun } from "./_utils/lesson-runs";
 import { type PracticeAnswer, practiceAnswers } from "./_utils/practice-answers";
 import { needsPrivateCheck } from "./_utils/private-check";
 import { recordCheck, recordCompletion } from "./_utils/record-lesson-check";
+import { recordsPlayedLesson } from "./_utils/record-played-lesson";
 import { resolveMeasuredOutput } from "./_utils/resolve-measured-output";
-import { assignScene, lessonSeed } from "./_utils/shown-step-options";
 import { getStepQuestion } from "./_utils/step-question";
 import { toStoredAnswer } from "./_utils/stored-answer";
 import { isDeferrablePractice, readDeferredStepIds } from "./_utils/unchecked-answers";
@@ -212,6 +213,7 @@ async function checkRunStep(submission: Submission): Promise<LessonStepCheckOutc
       step,
       userId,
       verdict,
+      withFirstAnswer: await recordsPlayedLesson({ ...submission, answer: ready.answer, step }),
     });
   }
 
@@ -234,25 +236,6 @@ async function checkRunStep(submission: Submission): Promise<LessonStepCheckOutc
     timeZone: await getLearnerTimeZone({ timeZone: input.timeZone, userId }),
     userId,
     verdict,
-  });
-}
-
-async function assignedStep(
-  step: PlayableLibraryStep,
-  row: PlayableStepRow,
-  userId: string,
-  before: Date,
-) {
-  if (step.kind !== "activity" || step.content.template !== "scene") {
-    return step;
-  }
-
-  const finishedAt = await findLastLessonFinish({ before, lessonId: row.lessonId, userId });
-
-  return assignScene({
-    language: row.lesson.language,
-    seed: `${lessonSeed(userId, row.lessonId, finishedAt)}:${step.id}`,
-    step,
   });
 }
 

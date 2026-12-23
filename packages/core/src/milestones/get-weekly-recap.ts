@@ -54,7 +54,7 @@ type WeeklyRecap = {
   weekStart: Date;
 };
 
-export type WeeklyRecapResult =
+type WeeklyRecapResult =
   | { recap: WeeklyRecap; status: "ready" }
   | { status: "notFound" }
   | { status: "unauthorized" };

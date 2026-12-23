@@ -1,8 +1,8 @@
-import { type KeyFlaw, type TestCase, keyFlawSchema } from "@/lib/types";
+import { type TestCase } from "@/lib/types";
 import { type LevelTestQuestion } from "@zoonk/ai/tasks/language/level-test-bank";
 import controls from "../../../datasets/controls/level-test-bank.json" with { type: "json" };
 
-export type Finding = { criterion: string; problem: string; severity: "major"; keyFlaw?: KeyFlaw };
+type Finding = { criterion: string; problem: string };
 
 export function reviewedFinding({
   itemLocator,
@@ -35,17 +35,5 @@ export function reviewedFinding({
     return undefined;
   }
 
-  return {
-    criterion: pair.criterion,
-    keyFlaw: pair.keyKind
-      ? {
-          itemLocator,
-          keyedAnswer: question.options[question.answerIndex] ?? "",
-          kind: keyFlawSchema.shape.kind.parse(pair.keyKind),
-          workedAnswer: pair.defect,
-        }
-      : undefined,
-    problem: `${itemLocator}: ${pair.defect}`,
-    severity: "major",
-  };
+  return { criterion: pair.criterion, problem: `${itemLocator}: ${pair.defect}` };
 }

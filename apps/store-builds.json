@@ -6,6 +6,42 @@
     "iOS": "1.0 (4)",
     "handled": [
       {
+        "change": "operation removed",
+        "operations": ["GET /me/earlier-questions"],
+        "why": "Neither app calls it; its words appear only in a link that opens the buddy."
+      },
+      {
+        "change": "operation removed",
+        "operations": ["GET /me/memory/insights/current", "PATCH /me/memory/insights/{insightId}"],
+        "why": "Both apps send the PATCH only from Today's insight card, and Today.insight is always null. Neither calls the GET."
+      },
+      {
+        "change": "operation removed",
+        "operations": [
+          "GET /mistake-patterns/{patternId}",
+          "POST /mistake-patterns/{patternId}/dismissals",
+          "POST /mistake-patterns/{patternId}/practices"
+        ],
+        "why": "Every answer that offered a pattern is null. An old /pattern link gets a 404, which both apps show as their not-found screen. A drill open during the release can't be saved, only closed; its mistakes stay in the notebook."
+      },
+      {
+        "change": "weeklyActivity removed",
+        "operations": [
+          "GET /call-page",
+          "POST /call-page",
+          "GET /challenges/{planItemId}",
+          "GET /checkpoints/{blockId}",
+          "GET /checkpoints/{blockId}/language-call",
+          "POST /goals/{goalId}/area-practice",
+          "GET /language-conversations/{conversationId}",
+          "POST /language-conversations/{conversationId}/completions",
+          "POST /library/lessons/{lessonId}/completions",
+          "GET /study-sessions/{sessionId}/blocks/{blockId}",
+          "POST /study-sessions/{sessionId}/blocks/{blockId}/completions"
+        ],
+        "why": "Optional, and read from a stored block. No block holds it, and both apps treat mockExam, the one value still written, like no value."
+      },
+      {
         "change": "goodbyeDone removed",
         "operations": ["POST /language-conversations/{conversationId}/connections"],
         "why": "Optional: both apps say `goodbye` instead (LiveCall.swift 643, LiveCall.kt 514)."
@@ -14,6 +50,35 @@
         "change": "progress removed",
         "operations": ["POST /language-conversations/{conversationId}/objective-checks"],
         "why": "Optional: without it both apps send the examiner no note, and the parts still get ticked (LiveCall.swift 755, LiveCall.kt 580)."
+      },
+      {
+        "change": "hints minItems",
+        "operations": [
+          "GET /goals/{goalId}/explanation",
+          "GET /library/lessons/{lessonId}",
+          "GET /me/mistake-practice",
+          "GET /study-sessions/{sessionId}/blocks/{blockId}"
+        ],
+        "why": "Only a tune's practice has no hints, and both apps show that screen as one that needs the latest Zoonk without reading its practice."
+      },
+      {
+        "change": "template=play",
+        "operations": [
+          "GET /goals/{goalId}/explanation",
+          "GET /library/lessons/{lessonId}",
+          "GET /me/mistake-practice",
+          "GET /study-sessions/{sessionId}/blocks/{blockId}"
+        ],
+        "why": "Both apps show a screen whose template they don't know as one that needs the latest Zoonk, with Update and Continue, and leave out an explanation's. Finishing without it records nothing as played."
+      },
+      {
+        "change": "kind=played",
+        "operations": [
+          "GET /library/lessons/{lessonId}",
+          "POST /library/lessons/{lessonId}/starts",
+          "GET /me/mistake-practice"
+        ],
+        "why": "Only a tune has this answer. iOS keeps an activity's answer as JSON it reads only for templates it knows, and Android has an unknown answer. A lesson half played elsewhere opens in both and keeps its notes."
       }
     ]
   }

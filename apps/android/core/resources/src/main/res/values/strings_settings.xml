@@ -2,7 +2,6 @@
 <resources>
     <!-- [app-settings] A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”. -->
     <string name="settings_preferences">Preferences</string>
-    <string name="settings_memory">Memory</string>
     <!-- [privacy-settings] The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy. -->
     <string name="settings_privacy">Privacy</string>
     <!-- [setting] Beside "Reminders" in Settings when neither email nor push reminders are on. -->
@@ -66,7 +65,7 @@
     <string name="settings_app_language_en" translatable="false">English (US)</string>
     <string name="settings_app_language_es" translatable="false">Español (México)</string>
     <string name="settings_app_language_pt" translatable="false">Português (Brasil)</string>
-    <!-- Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 10”. -->
+    <!-- Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 11”. -->
     <string name="settings_about_you_value">%1$s of %2$s</string>
     <string name="settings_how_you_learn">How you learn</string>
     <string name="settings_edit_saying">Edit</string>

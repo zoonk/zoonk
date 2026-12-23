@@ -34,10 +34,7 @@ export function ConversationIntro({
 }) {
   const { examTask } = conversation;
 
-  const kind =
-    conversation.planned || conversation.weeklyActivity === "conversation"
-      ? "checkpoint"
-      : conversation.kind;
+  const kind = conversation.planned ? "checkpoint" : conversation.kind;
 
   const note = <CallGateNote locked={locked} kind={kind} />;
 

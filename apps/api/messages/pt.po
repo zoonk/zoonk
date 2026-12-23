@@ -25,7 +25,7 @@ msgstr ""
 #: src/app/auth/[locale]/connect/connect-form.tsx
 msgctxt "47FYwb"
 msgid "Cancel"
-msgstr ""
+msgstr "Cancelar"
 
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "ecG_B5"
@@ -137,7 +137,7 @@ msgstr ""
 #: src/app/auth/[locale]/login/failed/try-again-link.tsx
 msgctxt "FazwRl"
 msgid "Try again"
-msgstr ""
+msgstr "Tentar de novo"
 
 #: src/app/auth/[locale]/login/login-screen.tsx
 msgctxt "B04QDm"
@@ -878,11 +878,6 @@ msgstr "Abaixo você pode ver quando seu plano inclui a prática de {subject}."
 msgctxt "3zTiTF"
 msgid "Below you can save where you live for new goals and your examples."
 msgstr "Abaixo, você pode salvar onde mora para usar em novos objetivos e nos seus exemplos."
-
-#: src/lib/tutor-confirmation.ts
-msgctxt "zPC6bz"
-msgid "Below is your week in review."
-msgstr "Abaixo está o resumo da sua semana."
 
 #: src/lib/tutor-confirmation.ts
 msgctxt "CinPvg"

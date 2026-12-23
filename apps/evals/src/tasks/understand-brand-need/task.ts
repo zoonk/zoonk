@@ -1,5 +1,3 @@
-import { scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task, type TaskCodeChecks } from "@/lib/types";
 import {
   type UnderstandBrandNeedParams,
@@ -87,11 +85,6 @@ export const understandBrandNeedTask: Task<
   latencyBudget: { p50: 5, p95: 8 },
   name: "Understand what a customer needs",
   priorities: {
-    comparison: {
-      criteria: { plainLanguage: "counts", understood: "counts" },
-      preference: "separates",
-      trade: COMPARISON_TRADES.private,
-    },
     distribution: "private",
     first: "quality",
     reads: "The person who typed it, then code that matches it with other people's",
@@ -99,12 +92,5 @@ export const understandBrandNeedTask: Task<
       "A detail left in would be shared with other customers; one cheap call for each request",
     waits: "They watch the screen until it says what was understood",
   },
-  score: ({ criteria, output, testCase }) =>
-    scoreWithCodeChecks({
-      check: (value) => checkNeed({ output: value, testCase }),
-      criteria,
-      output,
-      testCase,
-    }),
   testCases: TEST_CASES,
 };

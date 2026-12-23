@@ -1,13 +1,13 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { prisma } from "@zoonk/db";
 import { type PlacementQuickFormat } from "../../learner/placement/placement-quick-format";
 import { toItemExam } from "../../lookahead/item-exam";
 import { type ItemSetTarget } from "../../lookahead/item-set-targets";
-import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { loadLearnerBlueprint } from "../exams/words/learner-exam";
 import { type FieldItemTarget } from "../items/field-items";
 import { readItemSetTitle } from "../items/item-set-content";
 import { ITEM_WRITING_SKILL_SELECT } from "../items/item-writing-skill";
+import { lockItems } from "../items/lock-items";
 
 const MAX_ITEM_REWRITES = 5;
 
@@ -244,18 +244,9 @@ export async function retireRewrittenItems({
   itemIds: readonly string[];
   preparedAt: Date;
 }): Promise<void> {
-  await writePlanInputs(async (tx: TransactionClient) => {
-    const retired = await tx.item.findMany({
-      select: { examBlueprintId: true, skillId: true },
-      where: { id: { in: [...itemIds] } },
-    });
-
-    await lockPlanSourceWrite(tx, {
-      blueprintIds: [...new Set(retired.flatMap(({ examBlueprintId }) => examBlueprintId ?? []))],
-      skillIds: [...new Set(retired.map(({ skillId }) => skillId))],
-    });
-
+  await prisma.$transaction(async (tx) => {
     const now = new Date();
+    await lockItems(tx, itemIds);
 
     await tx.item.updateMany({
       data: { retiredAt: now },

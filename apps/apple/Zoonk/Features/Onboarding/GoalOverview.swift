@@ -47,6 +47,8 @@ struct GoalOverview: View {
   }
 
   let name: String
+  /// What the goal plays, drawn above its name.
+  var instrument: InstrumentChoice?
   let kind: Kind
   let guide: OnboardingGuide
   /// What the press under way asked for, which its button spins for.
@@ -65,7 +67,8 @@ struct GoalOverview: View {
 
   var body: some View {
     ZoonkList {
-      StepHeader(title: Text(verbatim: name), says: guide.firstGoal ? says : nil)
+      StepHeader(
+        title: Text(verbatim: name), says: guide.firstGoal ? says : nil, instrument: instrument)
 
       Section {
         GuideSteps(steps: steps)

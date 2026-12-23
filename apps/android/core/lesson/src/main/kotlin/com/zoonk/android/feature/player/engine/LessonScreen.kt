@@ -3,6 +3,9 @@ package com.zoonk.android.feature.player.engine
 import androidx.compose.runtime.Immutable
 import com.zoonk.android.feature.activities.PracticeTurn
 import com.zoonk.android.feature.activities.code.isRevealed
+import com.zoonk.android.feature.activities.play.PlayWork
+import com.zoonk.android.feature.activities.play.partSegments
+import com.zoonk.android.feature.activities.play.playSet
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
@@ -159,6 +162,17 @@ private fun LessonPlayerState.segment(index: Int): TaskSegment {
     }
 }
 
+/** A practice's exercise is one segment, and a set played on an instrument one for each of its parts. */
+private fun LessonPlayerState.exerciseSegments(
+    stepId: String,
+    segment: TaskSegment,
+): List<TaskSegment> {
+    val parts = steps[stepId]?.playSet?.parts ?: return listOf(segment)
+    if (segment != TaskSegment.Current) return parts.map { segment }
+    val current = steps[stepId]?.playSet?.let { PlayWork.decode(practiceWork[PlayWork.KEY], it) }?.part ?: 0
+    return partSegments(parts.size, current)
+}
+
 private fun LessonPlayerState.segments(): List<TaskSegment> =
     queue.indices.flatMap { index ->
         val id = queue[index]
@@ -169,29 +183,20 @@ private fun LessonPlayerState.segments(): List<TaskSegment> =
             }
 
             status == TaskSegment.Ahead -> {
-                List(3) { status }
+                listOf(status) + exerciseSegments(id, status) + status
             }
 
             status == TaskSegment.Current && bridge -> {
-                listOf(status, TaskSegment.Ahead, TaskSegment.Ahead)
+                listOf(status) + exerciseSegments(id, TaskSegment.Ahead) + TaskSegment.Ahead
             }
 
             status == TaskSegment.Current -> {
-                listOf(TaskSegment.Done, status, TaskSegment.Ahead)
+                listOf(TaskSegment.Done) + exerciseSegments(id, status) + TaskSegment.Ahead
             }
 
             else -> {
-                listOf(
-                    TaskSegment.Done,
-                    status,
-                    if (index == position &&
-                        phase != LessonPhase.Completed
-                    ) {
-                        TaskSegment.Current
-                    } else {
-                        TaskSegment.Done
-                    },
-                )
+                listOf(TaskSegment.Done) + exerciseSegments(id, status) +
+                    if (index == position && phase != LessonPhase.Completed) TaskSegment.Current else TaskSegment.Done
             }
         }
     } + listOfNotNull(TaskSegment.Ahead.takeIf { isMapAhead && phase != LessonPhase.Completed })

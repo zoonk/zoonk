@@ -228,9 +228,9 @@ export async function PracticeGroup() {
           phone={[25, 190, 300, 2]}
         />
       </WallPoster>
-      <WallPoster height={480} name={names.challenges} slug="challenges" span={8} tone="violet">
+      <WallPoster height={480} name={names.trickster} slug="trickster" span={8} tone="violet">
         <Piece
-          alt={t("A challenge question against the Trickster.")}
+          alt={t("A question from the Trickster.")}
           at={[70, 165, 270, -5]}
           name="duel"
           phone={[10, 165, 240, -5]}

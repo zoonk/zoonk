@@ -17,7 +17,7 @@ import { saveLessonIn } from "../lib/saved-lessons/save-lesson";
 import { type LessonOpening } from "../lib/session/lesson-opening";
 import { requestSpokenGrade } from "../lib/speech/spoken-answer-request";
 import { SPOKEN_TAKE_REQUESTS } from "../lib/speech/spoken-take-requests";
-import { setSoundsEnabledAction } from "../settings/appearance-actions";
+import { setLeftHandedAction, setSoundsEnabledAction } from "../settings/appearance-actions";
 import {
   completeLibraryLessonAction,
   getLessonFiguresAction,
@@ -83,7 +83,7 @@ export function createAdapters({
     runCode: requestCodeRun,
     ...(hasOwnExamples && { getExampleLine, requestExampleLine }),
     ...(goalId && { saveLesson: saveLessonIn(goalId) }),
-    ...(learnerId && { saveSounds: setSoundsEnabledAction }),
+    ...(learnerId && { saveLeftHanded: setLeftHandedAction, saveSounds: setSoundsEnabledAction }),
     ...(learnerId &&
       targetLanguage && {
         setReadingScript: (script) => setReadingScriptAction(targetLanguage, script),

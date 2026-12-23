@@ -80,13 +80,11 @@
 - “Stage” (the plan’s numbered part, “Stage 2”): “etap” (“Etap 2”)
 - “Beat” a stage of the plan, as in a game: “zaliczyć” (“Zalicz 5 etapów”), never “ukończyć”: a stage can end without being beaten
 - “Mock exam”, including speaking mocks: “egzamin próbny”
-- “Logbook”: “Dziennik nauki”
 - “Fading” (needs review): “Do powtórki”
 - “Overview” (a course level): “Przegląd”
 - “Beginner” / “Intermediate” / “Advanced” (course levels): “Początkujący” / “Średnio zaawansowany” / “Zaawansowany”
 - “Quick lesson”: “Szybka lekcja”
 - “Focus test”: “Test priorytetów”
-- “Weekly summary”: “Podsumowanie tygodnia”
 - “Full review”: “Pełna powtórka”; spaced review: “powtórka”
 - Belts: “pas”, not “pasek”; “Purple belt”: “Fioletowy pas”
 

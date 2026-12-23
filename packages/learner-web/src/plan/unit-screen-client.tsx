@@ -41,7 +41,6 @@ export function UnitScreenClient({
         back: "/plan",
         call: callHref({ from: "unit", source: { chapterId, goalId, kind: "practice" } }),
         lesson: (lessonId) => `/learn/${lessonId}`,
-        pattern: (patternId) => `/pattern/${patternId}`,
         pronunciation: goalId ? `/pronunciation?goal=${goalId}` : "/pronunciation",
         unit: (unitId) => `/content/units/${unitId}`,
       }}

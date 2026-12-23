@@ -27,6 +27,7 @@ const COURSE_CARD_SELECT = {
   description: true,
   id: true,
   imageUrl: true,
+  instrument: true,
   landingPage: true,
   language: true,
   organization: { select: { id: true, logo: true, name: true, slug: true } },

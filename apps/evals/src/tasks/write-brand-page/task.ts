@@ -1,5 +1,3 @@
-import { scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task, type TaskCodeChecks } from "@/lib/types";
 import { COMPANY_BOX_LABELS } from "@zoonk/ai/tasks/brands/company-box-label";
 import {
@@ -121,24 +119,11 @@ export const writeBrandPageTask: Task<
   latencyBudget: { p50: 6, p95: 9 },
   name: "Write a brand's page",
   priorities: {
-    comparison: {
-      criteria: { customersJob: "counts", plainLanguage: "counts", trueToSite: "counts" },
-      preference: "separates",
-      trade: COMPARISON_TRADES.shared,
-      weights: { trueToSite: 3 },
-    },
     distribution: "shared",
     first: "quality",
     reads: "The company first, then every customer who opens its page",
     reason: "A false line keeps a company from claiming its page; one cheap call for each company",
     waits: "Someone who typed their website watches the page appear",
   },
-  score: ({ criteria, output, testCase }) =>
-    scoreWithCodeChecks({
-      check: (value) => checkPage({ output: value, testCase }),
-      criteria,
-      output,
-      testCase,
-    }),
   testCases: TEST_CASES,
 };

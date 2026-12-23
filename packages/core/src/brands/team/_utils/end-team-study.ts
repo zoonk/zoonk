@@ -1,6 +1,6 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
-import { lockPlanSourceWrite } from "../../../library/_utils/plan-input-write";
+import { markReadingPlansChanged } from "../../../learner/_utils/mark-learner-changed";
 import { forgetCopiedWords } from "./forget-copied-words";
 
 /** A course only a company's team may study. */
@@ -86,7 +86,7 @@ async function forgetTeamWords(
 
   // A lesson of their own can be in a plan of their own, whatever it was written from.
   if (lessonIds.length > 0) {
-    await lockPlanSourceWrite(tx, { lessonIds, skillIds: mistakeIds });
+    await markReadingPlansChanged(tx, { lessonIds, skillIds: mistakeIds });
   }
 
   const threads = {

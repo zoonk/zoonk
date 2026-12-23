@@ -1,9 +1,6 @@
 "use client";
 
-import {
-  type MemoryInsightAnswerInput,
-  type MemoryInsightView,
-} from "@zoonk/core/memory/memory-contract";
+import { type WeekSummary } from "@zoonk/core/milestones/contract";
 import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { type GoalTodayView } from "@zoonk/core/view-models/today/get-today";
 import { createContext, use } from "react";
@@ -24,10 +21,6 @@ export type ExamChoiceChange = { canUndo: boolean; id: string };
 export type TodayActions = {
   /** Starts the next level of a finished goal and opens it. */
   acceptNextLevel: (offer: NextLevel) => Promise<boolean>;
-  /** The insight as it stands after the answer; null when it wasn't saved. */
-  answerInsight: (
-    input: MemoryInsightAnswerInput & { insightId: string },
-  ) => Promise<MemoryInsightView | null>;
   /** Today reads itself again once the goal is archived, and shows the learner's next goal. */
   archiveGoal: () => Promise<boolean>;
   /** Null when it wasn't saved. */
@@ -35,6 +28,7 @@ export type TodayActions = {
     group: string;
     subjects: string[];
   }) => Promise<{ change: ExamChoiceChange | null } | null>;
+  collectionHref: string;
   courseHref: (course: NextCourse) => string;
   dismissFocusTest: () => Promise<boolean>;
   examHref: string;
@@ -50,6 +44,11 @@ export type TodayActions = {
   prepare: () => Promise<boolean>;
   profileQuestionHref: (question: ProfileQuestion) => string;
   readLesson: (lessonId: string) => Promise<LessonReadiness | null>;
+  /**
+   * What the week adds up to so far; null when it couldn't be read. A company's site leaves it out,
+   * since it counts everything the learner does on Zoonk.
+   */
+  readWeeklyRecap?: () => Promise<WeekSummary | null>;
   /** Reads Today again only when the plan changed since it was read. */
   refresh: () => unknown;
   reread: () => void;
@@ -59,7 +58,6 @@ export type TodayActions = {
   /** Starts the Focus test and opens its first question; false when it didn't start. */
   startFocusTest: () => Promise<boolean>;
   undoExamChoice: (changeId: string) => Promise<boolean>;
-  weekSummaryHref: string;
 };
 
 /** Today shows the one notice its read picked (`today.notice`), so the host passes every one it has. */

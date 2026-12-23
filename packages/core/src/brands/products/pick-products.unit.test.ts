@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { MAX_DESCRIBED_PRODUCTS, MAX_NAMED_PRODUCTS, pickProducts } from "./pick-products";
+import { pickProducts } from "./pick-products";
+
+const MAX_DESCRIBED_PRODUCTS = 40;
+const MAX_NAMED_PRODUCTS = 400;
 
 const KINDS = ["Lamp", "Mirror", "Curtain", "Rug", "Shelf", "Basket", "Vase", "Cushion"];
 const ROOMS = ["kitchen", "hallway", "bedroom", "office", "garden", "bathroom"];

@@ -27,10 +27,10 @@ export function useGlassesActionLabel(
 
     switch (glasses) {
       case "star":
-        return t("Start the challenge");
       case "aviator":
+      case "monocle":
         return t({
-          description: "[label] Collection button that opens the weekly Trickster duel.",
+          description: "[label] Collection button that opens the Trickster's next fight.",
           message: "Beat the Trickster",
         });
       case "catEye":
@@ -41,8 +41,6 @@ export function useGlassesActionLabel(
             "[action] Opens today's review, where the learner reviews what they studied.",
           message: "Review",
         });
-      case "monocle":
-        return t("Start the last challenge");
       case "diamond":
         return t("Ask {buddy} a question", { buddy: buddyName });
       case "heart":
@@ -69,19 +67,12 @@ export function useGlassesActionLabel(
 export function useChallengeWinKindName(): (kind: ChallengeWinKind | null) => string {
   const t = useExtracted();
 
-  return (kind) => {
-    switch (kind ?? "boss") {
-      case "weeklyTrickster":
-        return t("The Trickster");
-      case "finalBoss":
-        return t({
-          description: "The plan's last and biggest challenge, a fight with the Trickster.",
-          message: "Last challenge",
-        });
-      case "boss":
-        return t("Challenge");
-      default:
-        return t("Challenge");
-    }
-  };
+  return (kind) =>
+    kind === "finalBoss"
+      ? t({
+          description:
+            "A win on the learner's list of fights won against the Trickster: the one that ended the plan's last numbered stage.",
+          message: "Last stage",
+        })
+      : t("The Trickster");
 }

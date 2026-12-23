@@ -192,7 +192,7 @@ describe("shared daily skill reviews", () => {
     },
   );
 
-  it("skips a fully reviewed block once and owes settlement without adding rewards", async () => {
+  it("skips a fully reviewed block once and owes no settlement", async () => {
     const fixture = await setup();
 
     await prisma.studySessionBlock.update({
@@ -237,7 +237,7 @@ describe("shared daily skill reviews", () => {
 
     await expect(
       prisma.followUp.count({ where: { kind: "settleSessionDay", userId: fixture.user.id } }),
-    ).resolves.toBe(1);
+    ).resolves.toBe(0);
   });
 
   it("does not select a due-today skill already reviewed today, even if its due date stayed today", async () => {

@@ -8,6 +8,7 @@ import { GOAL_BREADTHS } from "../../goals/goal-breadth";
 import { goalClarificationSchema } from "../../goals/goal-clarifications";
 import { goalDraftSchema, regionChoiceSchema } from "../../goals/goal-contract";
 import { pathGoalDraftSchema } from "../../goals/goal-path-contract";
+import { instrumentChoiceSchema } from "../../goals/instrument-choice-contract";
 import { languageAimViewSchema } from "../../language/aims/language-aim-schemas";
 import { readerScriptFields } from "../../language/reading-script/reading-script-contract";
 import { sourceReadStatusSchema } from "../../library/sources/source-contract";
@@ -88,6 +89,13 @@ const understoodGoalSchema = z
         description:
           "The exam's dates for the named year (or the next ones): from its stored notice, or estimated from its usual timing",
       }),
+    instrumentChoices: z
+      .array(instrumentChoiceSchema)
+      .default([])
+      .meta({
+        description:
+          "The instruments a goal to play one can change to for `draft.instrument`, named in the learner's language, the most played first; edit it with field instrument. Empty for other goals",
+      }),
     job: namedOpeningSchema
       .nullable()
       .default(null)
@@ -143,7 +151,15 @@ export const goalUnderstandingViewSchema = z
       instrument: z
         .string()
         .meta({
-          description: "Playing it joins the waitlist; musicianship is offered as a learn goal",
+          description:
+            "One Zoonk doesn't teach, in the learner's words. The basics of music can be created as a learn goal instead",
+        }),
+      instrumentChoices: z
+        .array(instrumentChoiceSchema)
+        .default([])
+        .meta({
+          description:
+            "The instruments Zoonk teaches, named in the learner's language, the most played first. Picking one creates a learn goal with that `instrument` from this draft",
         }),
       status: z.literal("instrument"),
     }),

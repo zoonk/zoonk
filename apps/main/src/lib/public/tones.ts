@@ -33,7 +33,6 @@ type PosterLook = { art: Art; tone: Exclude<Tone, "paper"> };
 /** Each feature's color and picture: its page's hero, its tile in the menus and its share card. */
 export const FEATURE_LOOKS: Readonly<Record<FeatureSlug, PosterLook>> = {
   certificates: { art: { cast: "zu-proud" }, tone: "sky" },
-  challenges: { art: { cast: "trickster-sly" }, tone: "violet" },
   "conversation-practice": { art: { cast: "zu-wow" }, tone: "mint" },
   "hands-on-practice": { art: { prop: "electrical-work" }, tone: "sky" },
   "mind-maps": { art: { prop: "drawing" }, tone: "peach" },
@@ -45,6 +44,7 @@ export const FEATURE_LOOKS: Readonly<Record<FeatureSlug, PosterLook>> = {
   "spaced-review": { art: { prop: "psychology" }, tone: "peach" },
   "study-plan": { art: { cast: "zu-happy" }, tone: "blue" },
   "study-reminders": { art: { cast: "zu-sleepy" }, tone: "sky" },
+  trickster: { art: { cast: "trickster-sly" }, tone: "violet" },
   "writing-feedback": { art: { prop: "creative-writing" }, tone: "peach" },
   "your-own-material": { art: { prop: "biology" }, tone: "violet" },
 };

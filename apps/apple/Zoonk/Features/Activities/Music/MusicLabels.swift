@@ -11,6 +11,14 @@ enum MusicLabels {
     MusicNotes.displayName(name, languageCode: languageCode)
   }
 
+  static func chordSymbol(root: String, quality: ChordQuality) -> String {
+    MusicNotes.chordSymbol(root: root, quality: quality, languageCode: languageCode)
+  }
+
+  static func sung(_ note: String) -> String {
+    MusicNotes.sungName(note, languageCode: languageCode)
+  }
+
   static func spoken(_ name: String) -> String {
     let shown = display(name)
     let letter = String(shown.prefix { $0 != "♯" && $0 != "♭" })
@@ -62,10 +70,13 @@ enum MusicLabels {
     }
   }
 
+  /// What an open string is called, on the screen and read aloud.
+  static func stringName(_ note: String) -> String {
+    MusicNotes.displayStringName(note, languageCode: languageCode)
+  }
+
   static var stringNames: [String] {
-    ["E", "A", "D", "G", "B", "E"].map {
-      MusicNotes.displayStringName($0, languageCode: languageCode)
-    }
+    ["E", "A", "D", "G", "B", "E"].map(stringName)
   }
 
   static func string(_ index: Int) -> String {

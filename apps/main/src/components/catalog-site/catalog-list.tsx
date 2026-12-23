@@ -66,7 +66,12 @@ function CoursePoster({
             </span>
           )}
         </div>
-        <CourseArt course={course} sizes="(width < 64rem) 50vw, 290px" subject={course.subject} />
+        <CourseArt
+          course={course}
+          instrumentArt={course.instrumentArt}
+          sizes="(width < 64rem) 50vw, 290px"
+          subject={course.subject}
+        />
       </Link>
     </li>
   );

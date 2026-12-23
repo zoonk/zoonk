@@ -7,9 +7,11 @@ import {
   type getLessonGenerationStates,
 } from "../library/generation/lesson-generation-state";
 import { getGoalFieldInput } from "../library/items/item-field";
+import { parsePlanGraph } from "../plans/path/plan-state";
 
 export type GoalPreparationAccess =
   | { goalId: string; status: "guest" | "ready"; userId: string }
+  | { status: "nothingToWrite" }
   | { status: "notFound" }
   | { status: "unauthorized" };
 
@@ -51,6 +53,16 @@ async function decideGoalAccess({
   goal: Goal;
   userId: string;
 }): Promise<GoalPreparationAccess> {
+  const plan = await prisma.plan.findUnique({
+    select: { graph: true },
+    where: { goalId: goal.id },
+  });
+
+  // Code wrote an instrument's lessons, and its practices ask no question.
+  if (parsePlanGraph(plan?.graph).courseOutline?.instrument) {
+    return { status: "nothingToWrite" };
+  }
+
   return { goalId: goal.id, status: (await isGuest(userId)) ? "guest" : "ready", userId };
 }
 

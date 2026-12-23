@@ -1,5 +1,3 @@
-import { scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task, type TaskCodeChecks } from "@/lib/types";
 import {
   type BrandAnswer,
@@ -57,24 +55,11 @@ export const writeOpeningPathTask: Task<WriteOpeningPathParams, BrandAnswer, Ope
     latencyBudget: { p50: 8, p95: 14 },
     name: "Prepare for a job",
     priorities: {
-      comparison: {
-        criteria: { plainLanguage: "counts", readyForTheJob: "counts", trueToPages: "counts" },
-        preference: "canBlock",
-        trade: COMPARISON_TRADES.shared,
-        weights: { trueToPages: 3 },
-      },
       distribution: "shared",
       first: "quality",
       reads: "Everyone who prepares for this job, and the company",
       reason: "Written once for each job, and every lesson paid for after it follows this list",
       waits: "The first person who prepares for the job watches the titles arrive",
     },
-    score: ({ criteria, output, testCase }) =>
-      scoreWithCodeChecks({
-        check: (value) => checkOpening({ output: value, testCase }),
-        criteria,
-        output,
-        testCase,
-      }),
     testCases: TEST_CASES,
   };

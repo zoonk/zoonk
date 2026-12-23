@@ -263,7 +263,7 @@ describe("placing pre-existing exam plans after their first wording", () => {
 
     await expect(
       prisma.plan.findUniqueOrThrow({ where: { id: clean?.id } }),
-    ).resolves.toMatchObject({ sourceVersion: 0 });
+    ).resolves.toMatchObject({ version: clean?.version });
 
     expect(checkCoverage).toHaveBeenCalledOnce();
     expect(translateExamWords).not.toHaveBeenCalled();

@@ -71,7 +71,6 @@ export const instant = {
         lang: "en",
         lessonId: "sample",
         lessonSlug: "sample",
-        patternId: "sample",
         planId: "sample",
         planItemId: "sample",
         question: "sample",

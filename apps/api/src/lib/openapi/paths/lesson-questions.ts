@@ -8,8 +8,6 @@ import { languageConversationPathParamsSchema } from "../schemas/language";
 import {
   createLessonQuestionRequestSchema,
   createdLessonQuestionResponseSchema,
-  earlierQuestionsQuerySchema,
-  earlierQuestionsResponseSchema,
   lessonQuestionAnswerStreamSchema,
   lessonQuestionResponseSchema,
   lessonQuestionThreadQuerySchema,
@@ -187,24 +185,6 @@ export const lessonQuestionPaths = {
     pathSchema: lessonPathParamsSchema,
     tag: "Lessons",
   }),
-  "/me/earlier-questions": {
-    get: {
-      description:
-        "The learner's questions about lessons from an earlier version of their courses (before every course was rewritten), newest first, a page at a time (`nextCursor`), with the answers they got and the course and lesson titles they saw then. The lessons are gone, so these are read-only history with nothing to open. Empty for a learner who has none.",
-      operationId: "listEarlierQuestions",
-      requestParams: { query: earlierQuestionsQuerySchema },
-      responses: {
-        "200": jsonResponse(
-          earlierQuestionsResponseSchema,
-          "A page of the learner's earlier questions, newest first",
-        ),
-        "400": badRequestResponse,
-        "401": unauthorizedResponse,
-      },
-      summary: "List the learner's questions from an earlier version of their courses",
-      tags: ["Lessons"],
-    },
-  },
   "/mocks/{blockId}/questions": tutorQuestionPaths({
     about: "one of the learner's mock exams",
     context:

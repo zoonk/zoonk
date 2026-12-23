@@ -660,7 +660,9 @@ class MistakePracticeViewModel(
                 run =
                     state.run.answered(
                         Answer.DontKnow,
-                        feedback.recode<MistakePracticeFeedback, AnswerFeedback>(),
+                        feedback
+                            .recode<MistakePracticeFeedback, AnswerFeedback>()
+                            .copy(savedToNotebook = feedback.lessonResult?.savedMistake == true),
                         blank = state.run.answers[state.run.index]?.blank ?: (feedback.lessonResult?.checked == false),
                     ),
                 lesson =

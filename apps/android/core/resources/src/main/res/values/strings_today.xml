@@ -63,9 +63,6 @@
     <string name="today_take_mock">Take a mock exam</string>
     <string name="today_continue_mock">Continue your mock exam</string>
     <string name="today_notice_exam">Your exam</string>
-    <string name="today_insight_label">From your recent answers</string>
-    <string name="today_insight_got_it">Got it</string>
-    <string name="today_noted">Noted.</string>
     <string name="today_undo">Undo</string>
     <string name="today_notice_exam_choice">Exam choice</string>
     <!-- After the learner picked which of the exam's options they take: %1$s names what they picked, such as "Spanish". -->
@@ -78,7 +75,7 @@
     <string name="today_resume">Resume</string>
     <string name="today_unfinished_setup">You didn’t finish setting this up.</string>
     <string name="study_block_skip_call">Skip this call</string>
-    <string name="study_block_skip_challenge">Skip this challenge</string>
+    <string name="study_block_skip_challenge">Skip the Trickster</string>
     <string name="study_block_skip_lesson">Skip this lesson</string>
     <string name="study_block_skip_mock">Skip this mock exam</string>
     <!-- A menu item that skips a set of practice questions. -->
@@ -91,8 +88,6 @@
     <string name="today_step_more_options">More options for %1$s</string>
     <!-- A row on Today that opens the day's missions. -->
     <string name="today_missions_row">Missions</string>
-    <!-- A row in the week's sheet on Today that opens a summary of the learner's week. -->
-    <string name="today_weekly_summary">Weekly summary</string>
     <!-- [status] Today's title while the learner's goal is paused, under their sleeping buddy. -->
     <string name="today_paused_title">Paused</string>
     <!-- Today's title once the learner's plan is made and waiting to be seen, under their cheering buddy. -->

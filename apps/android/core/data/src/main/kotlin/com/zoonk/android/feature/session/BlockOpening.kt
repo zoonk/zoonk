@@ -31,7 +31,7 @@ fun StudyBlockOpening.route(): AppRoute? =
         }
 
         is StudyBlockOpening.StudyBlockOpeningChallengeValue -> {
-            AppRoute.Challenge(value.planItemId.toString(), value.sessionId.toString(), blockId = value.blockId.toString())
+            AppRoute.Challenge(value.planItemId.toString(), value.sessionId.toString())
         }
 
         is StudyBlockOpening.StudyBlockOpeningSessionValue -> {
@@ -41,10 +41,6 @@ fun StudyBlockOpening.route(): AppRoute? =
 
         is StudyBlockOpening.StudyBlockOpeningMistakesPracticeValue -> {
             AppRoute.MistakePractice(blockId = value.blockId.toString(), sessionId = value.sessionId.toString())
-        }
-
-        is StudyBlockOpening.StudyBlockOpeningPatternValue -> {
-            AppRoute.Pattern(value.patternId.toString(), value.sessionId.toString(), blockId = value.blockId.toString())
         }
 
         is StudyBlockOpening.StudyBlockOpeningTodayValue -> {

@@ -104,7 +104,7 @@ export function LessonNotice() {
         <Eyebrow icon={<RotateCcwIcon aria-hidden="true" />}>
           {t({
             description:
-              "Chip over a lesson question the learner missed earlier, now asked again at the lesson's end.",
+              "[missed-question] Chip over a lesson question the learner missed earlier, now asked again at the lesson's end.",
             message: "Again",
           })}
         </Eyebrow>

@@ -32,6 +32,10 @@ export async function setSoundsEnabledAction(soundsEnabled: boolean): Promise<bo
   return saveProfile({ soundsEnabled });
 }
 
+export async function setLeftHandedAction(leftHanded: boolean): Promise<boolean> {
+  return saveProfile({ leftHanded });
+}
+
 export async function setHomeCountryAction(homeCountry: unknown): Promise<boolean> {
   return saveProfile({ homeCountry });
 }

@@ -195,7 +195,7 @@ fun BuddyPage(
                     Text(stringResource(R.string.buddy_delete_message), style = LocalTextStyle.current.balanced())
                     TextButton(onClick = {
                         vm.confirmation.clear()
-                        navigator.open(AppRoute.Memory)
+                        navigator.open(AppRoute.AboutYou)
                     }, enabled = !deleting) { Text(stringResource(R.string.buddy_page_remembers, name)) }
                     if (confirmation == BuddyViewModel.Deletion.Failed) {
                         Text(
@@ -422,12 +422,12 @@ private fun BuddyNameMenu(
                 text = { Text(stringResource(R.string.buddy_page_remembers, name)) },
                 onClick = {
                     open = false
-                    navigator.open(AppRoute.Memory)
+                    navigator.open(AppRoute.AboutYou)
                 },
                 leadingIcon = { Icon(painterResource(R.drawable.ic_psychology), contentDescription = null) },
             )
-            HorizontalDivider()
             onConversations?.let {
+                HorizontalDivider()
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.buddy_page_past_conversations)) },
                     onClick = {
@@ -437,14 +437,6 @@ private fun BuddyNameMenu(
                     leadingIcon = { Icon(painterResource(R.drawable.ic_forum), contentDescription = null) },
                 )
             }
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.buddy_page_weekly_summary)) },
-                onClick = {
-                    open = false
-                    navigator.open(AppRoute.Logbook)
-                },
-                leadingIcon = { Icon(painterResource(R.drawable.ic_event_note), contentDescription = null) },
-            )
             if (onDelete != null) {
                 HorizontalDivider()
                 DropdownMenuItem(

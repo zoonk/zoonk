@@ -1,13 +1,12 @@
 #if DEBUG
   import SwiftUI
 
-  /// `ZOONK_DEBUG_GALLERY=tip:<pt|es|zh|he|de|one|short|same|old>`, `summary`, `worked`, `pattern` or
-  /// `unitTips`.
+  /// `ZOONK_DEBUG_GALLERY=tip:<pt|es|zh|he|de|one|short|same|old>`, `summary`, `worked` or `unitTips`.
   struct DebugGrammarTip: View {
     let key: String
 
     static func handles(_ section: String) -> Bool {
-      section.hasPrefix("tip:") || ["summary", "worked", "pattern", "unitTips"].contains(section)
+      section.hasPrefix("tip:") || ["summary", "worked", "unitTips"].contains(section)
     }
 
     var body: some View {
@@ -25,8 +24,6 @@
                 WorkedExampleStepView(
                   step: LessonStep(id: "worked", position: 0, content: .workedExample(Self.worked)),
                   content: Self.worked, shown: Self.worked.steps.count, part: .screen)
-              } else if key == "pattern" {
-                PatternIntroView(pattern: Self.pattern)
               } else {
                 let content = Self.explanation(key.replacingOccurrences(of: "tip:", with: ""))
                 ExplanationStepView(
@@ -112,20 +109,6 @@
             {"text":"Add it to the bill: R$ 180 + R$ 18 = R$ 198."},
             {"text":"Split the total four ways.","math":"198 \\\\div 4 = 49.5"}],
           "result":"Each friend pays **R$ 49,50**."}
-        """.utf8))
-
-    static let pattern = try! JSONDecoder().decode(
-      Components.Schemas.MistakePattern.self,
-      from: Data(
-        """
-        {"id":"8a6f3c1e-2b4d-4f5a-9c7e-1d2b3c4d5e6f","kind":"pattern","occurrences":3,"practiced":false,
-          "title":"The particle goes to the end",
-          "examples":[{"answer":"Ich anrufe dich morgen","correctAnswer":"Ich rufe dich morgen an","format":"translation"},
-            {"answer":"Ich aufstehe um sieben","correctAnswer":"Ich stehe um sieben auf","format":"translation"}],
-          "rule":"With a separable verb, the verb comes second and its particle goes to the very end: **rufe** … **an**.",
-          "contrast":[{"label":"anrufen + infinitive","example":"Ich will dich anrufen."},
-            {"label":"rufen … an + present","example":"Ich rufe dich an."}],
-          "drill":[{"sentence":"Ich ___ dich morgen an.","answer":"rufe","options":["rufe","anrufe"],"feedback":"","translation":""}]}
         """.utf8))
 
     static let summary = try! JSONDecoder().decode(

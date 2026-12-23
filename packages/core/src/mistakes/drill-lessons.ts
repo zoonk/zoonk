@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { type MistakeRule } from "../language/patterns/pattern-contract";
 import {
   LESSON_ORGANIZATION_SELECT,
   getContentOrganizationId,
@@ -9,6 +10,7 @@ import { readLessonMapSentences } from "../library/lessons/lesson-map";
 import { SECOND_TAKE_KEY_WHERE } from "../library/second-takes/second-take-identity";
 import { getMistakeOwner, loadMistakeOwners } from "./_utils/mistake-owners";
 import { type DrillLesson, type DrillView, type MistakeDrill } from "./mistake-drills";
+import { type MistakeReplay } from "./mistake-replay";
 
 /** The lesson that teaches each mistake's skill, by mistake; only ones visible to this learner. */
 export async function findTeachingLessonIds({
@@ -81,4 +83,30 @@ export function toDrillView({
     kind: drill.kind,
     lesson: drill.lessonId ? (lessons.get(drill.lessonId) ?? null) : null,
   };
+}
+
+/** A rule several mistakes share is what's missing, more than what the lesson of one of them says. */
+export function toRuleDrill({
+  drill,
+  replay,
+  rule,
+}: {
+  drill: DrillView;
+  replay: MistakeReplay;
+  rule: MistakeRule;
+}): DrillView {
+  const lessonId =
+    drill.lesson?.id ?? (replay.kind === "lesson" ? replay.lesson.lessonId : undefined);
+
+  return lessonId
+    ? {
+        kind: "reteach",
+        lesson: {
+          id: lessonId,
+          ideas: [rule.rule],
+          rule: { contrast: rule.contrast, id: rule.id },
+          title: rule.title,
+        },
+      }
+    : drill;
 }

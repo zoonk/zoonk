@@ -57,7 +57,7 @@ describe(listReadyLessons, () => {
   });
 
   it("reads past pages with nothing to play, so a page is empty only when it's the last", async () => {
-    const language = "it";
+    const language = "tn";
 
     await Promise.all(
       Array.from({ length: 12 }, (_, index) =>

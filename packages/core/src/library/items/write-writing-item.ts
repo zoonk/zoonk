@@ -12,7 +12,6 @@ import { getAnswerAttemptId } from "../../learner/_utils/answer-once";
 import { getWritingSkillIds } from "../../learner/writing-skills";
 import { parsePlanGraph } from "../../plans/path/plan-state";
 import { toProvenanceData } from "../_utils/library-rows";
-import { lockPlanBlueprintWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { findExamSkillGraph } from "../curriculum/exam-skill-graph";
 import { type WritingSheet } from "../exams/written-grading";
 import { createSkill } from "../skills/create-skill";
@@ -255,20 +254,16 @@ export async function writeWritingItem({
     throw new Error("A writing prompt must assess a skill.");
   }
 
-  await writePlanInputs(async (tx) => {
-    await lockPlanBlueprintWrite(tx, blueprint.id);
-
-    await tx.item.createMany({
-      data: {
-        ...toProvenanceData(provenance),
-        content,
-        examBlueprintId: blueprint.id,
-        format: "essay",
-        id: itemId,
-        language: goal.language,
-        skillId,
-      },
-      skipDuplicates: true,
-    });
+  await prisma.item.createMany({
+    data: {
+      ...toProvenanceData(provenance),
+      content,
+      examBlueprintId: blueprint.id,
+      format: "essay",
+      id: itemId,
+      language: goal.language,
+      skillId,
+    },
+    skipDuplicates: true,
   });
 }

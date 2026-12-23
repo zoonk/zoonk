@@ -1,4 +1,5 @@
 import "server-only";
+import { randomUUID } from "node:crypto";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
@@ -9,7 +10,7 @@ import { toProvenanceData } from "../../library/_utils/library-rows";
 import { mistakesOf, visibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import { readMistakeSnapshot } from "../../mistakes/mistake-snapshot";
 import { findLearnerLanguageGoal } from "../_utils/language-goal";
-import { MAX_DRILL_QUESTIONS } from "./pattern-contract";
+import { MAX_RULE_QUESTIONS, type MistakePatternContent } from "./pattern-contract";
 
 const MAX_MISTAKES = 20;
 const MISTAKES_PER_CHECK = 3;
@@ -104,27 +105,21 @@ export async function checkMistakePattern({ language, userId }: LearnerLanguage)
     return;
   }
 
-  const shown = data.mistakeNumbers.flatMap((number) => {
-    const snapshot = snapshots[number - 1];
-    const mistake = mistakes[number - 1];
-    return snapshot && mistake ? [{ id: mistake.id, snapshot }] : [];
-  });
+  const mistakeIds = data.mistakeNumbers.flatMap((number) => mistakes[number - 1]?.id ?? []);
+
+  const content: MistakePatternContent = {
+    contrast: data.contrast,
+    drill: data.drill
+      .slice(0, MAX_RULE_QUESTIONS)
+      .map((question) => ({ ...question, asked: false, id: randomUUID() })),
+    rule: data.rule,
+  };
 
   const pattern = {
-    content: {
-      contrast: data.contrast,
-      drill: data.drill.slice(0, MAX_DRILL_QUESTIONS),
-      examples: shown.map(({ snapshot }) => ({
-        answer: snapshot.answer ?? "",
-        correctAnswer: snapshot.correctAnswer ?? "",
-        format: snapshot.format ?? "",
-      })),
-      rule: data.rule,
-    },
-    goalId: goal?.id ?? null,
+    content,
     kind: data.kind,
     language,
-    mistakeIds: shown.map(({ id }) => id),
+    mistakeIds,
     title: data.title,
     userId,
     ...toProvenanceData(provenance),
@@ -141,7 +136,7 @@ export async function checkMistakePattern({ language, userId }: LearnerLanguage)
           mistakes: {
             some: {
               ...visibleMistakeWhere,
-              id: { in: pattern.mistakeIds },
+              id: { in: mistakeIds },
               snapshot: { equals: "typedAnswer", path: ["format"] },
               userId,
             },

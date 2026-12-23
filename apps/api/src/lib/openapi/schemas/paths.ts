@@ -120,10 +120,6 @@ export const memoryFactPathParamsSchema = z
   .object({ factId: uuidSchema().meta({ description: "Memory fact ID" }) })
   .meta({ id: "MemoryFactPathParams" });
 
-export const memoryInsightPathParamsSchema = z
-  .object({ insightId: uuidSchema().meta({ description: "Memory insight ID" }) })
-  .meta({ id: "MemoryInsightPathParams" });
-
 export const planChangePathParamsSchema = goalPathParamsSchema
   .extend({ changeId: uuidSchema().meta({ description: "Plan change ID" }) })
   .meta({ id: "PlanChangePathParams" });

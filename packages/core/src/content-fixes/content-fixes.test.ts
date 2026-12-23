@@ -339,7 +339,6 @@ describe(approveContentFixes, () => {
 
     await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
       inputVersion: plan.inputVersion,
-      sourceVersion: plan.sourceVersion,
     });
 
     const [step, explanations, stored, after] = await Promise.all([
@@ -405,7 +404,6 @@ describe(approveContentFixes, () => {
 
     await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
       inputVersion: plan.inputVersion,
-      sourceVersion: plan.sourceVersion + 1,
     });
 
     const items = await prisma.planItem.findMany({ where: { id: { in: [todo.id, done.id] } } });

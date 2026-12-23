@@ -42,8 +42,8 @@ export function getCourseStartHref({
 
 export const PLAN_PARAM = "plan";
 
-export function getPlanLinkStartHref({ goal, planId }: { goal: string; planId: string }) {
-  return `/start?${GOAL_PARAM}=${encodeURIComponent(goal)}&${PLAN_PARAM}=${planId}` as const;
+export function getPlanLinkStartHref(planId: string) {
+  return `/start?${PLAN_PARAM}=${planId}` as const;
 }
 
 export function getGoalSetupHref(goalId: string) {

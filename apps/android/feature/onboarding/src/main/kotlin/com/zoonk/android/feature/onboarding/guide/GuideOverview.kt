@@ -3,6 +3,7 @@ package com.zoonk.android.feature.onboarding.guide
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,6 +17,7 @@ import com.zoonk.android.feature.guide.GuideMark
 import com.zoonk.android.feature.guide.GuideStep
 import com.zoonk.android.feature.guide.GuideSteps
 import com.zoonk.android.feature.guide.personalizeLine
+import com.zoonk.android.feature.onboarding.InstrumentMark
 import com.zoonk.android.feature.onboarding.setup.StepHeading
 import com.zoonk.android.feature.onboarding.start.OnboardingActions
 import com.zoonk.android.ui.components.Button
@@ -25,6 +27,7 @@ import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatDuration
+import com.zoonk.api.models.InstrumentChoice
 import com.zoonk.api.models.OnboardingGuide
 import com.zoonk.api.models.OnboardingGuideLesson
 import com.zoonk.api.models.OnboardingGuideStepsInner
@@ -198,7 +201,10 @@ internal fun ColumnScope.GuideOverview(
     title: String,
     guide: OnboardingGuide,
     why: String?,
+    /** What the goal plays, drawn above its name. */
+    instrument: InstrumentChoice? = null,
 ) {
+    instrument?.let { InstrumentMark(it, Modifier.size(32.dp)) }
     StepHeading(title, why = why.takeIf { guide.firstGoal })
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (guide.firstGoal) {

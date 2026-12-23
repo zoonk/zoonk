@@ -127,14 +127,11 @@
     <string name="onboarding_declined_description">Zoonk doesn’t teach anything that could hurt you or others, gambling or ways to cheat. Is there something else you’d like to learn?</string>
     <string name="onboarding_try_another_goal">New goal</string>
     <string name="onboarding_learn_title">What do you want to learn?</string>
-    <!-- %1$s is an instrument's name, such as "guitar". -->
+    <!-- %1$s is an instrument's name, such as "drums". -->
     <string name="onboarding_instrument_title">We can’t teach %1$s yet</string>
     <string name="onboarding_instrument_description">You can start with the basics of music today: reading notes, rhythm and training your ear.</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="onboarding_start_musicianship">Start</string>
-    <string name="onboarding_join_waitlist">Join waitlist</string>
-    <string name="onboarding_waitlist_joined">You’re on the list. We’ll let you know when lessons for playing are ready.</string>
-    <string name="onboarding_waitlist_sign_in">Create an account so we can let you know.</string>
     <!-- Title of the goal that teaches musicianship for an instrument. %1$s is the instrument. -->
     <string name="onboarding_musicianship_title">Musicianship for %1$s</string>
     <!-- The subject of a musicianship goal, mid-sentence. -->
@@ -489,4 +486,16 @@
     <string name="onboarding_lesson_one_done">Lesson 1 done</string>
     <string name="onboarding_lesson_one_why_plan">Let’s see what comes after your first lesson.</string>
     <string name="onboarding_lesson_one_why_personalize">Tell me what you know so I can adjust the lessons ahead.</string>
+    <string name="onboarding_row_instrument">Instrument</string>
+    <string name="onboarding_instruments">Instruments</string>
+    <string name="onboarding_level_played_title">Have you played before?</string>
+    <string name="onboarding_level_sung_title">Have you sung before?</string>
+    <!-- [played-level] An answer to “Have you played before?”, about an instrument or singing. -->
+    <string name="onboarding_level_played_never">Never</string>
+    <!-- [played-level] An answer to “Have you played before?”, about an instrument or singing. -->
+    <string name="onboarding_level_played_little">A little</string>
+    <!-- [played-level] An answer to “Have you played before?”. -->
+    <string name="onboarding_level_played_songs">I play whole songs</string>
+    <!-- [played-level] An answer to “Have you sung before?”. -->
+    <string name="onboarding_level_sung_songs">I sing whole songs</string>
 </resources>

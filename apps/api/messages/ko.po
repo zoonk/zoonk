@@ -25,7 +25,7 @@ msgstr ""
 #: src/app/auth/[locale]/connect/connect-form.tsx
 msgctxt "47FYwb"
 msgid "Cancel"
-msgstr ""
+msgstr "취소"
 
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "ecG_B5"
@@ -137,7 +137,7 @@ msgstr ""
 #: src/app/auth/[locale]/login/failed/try-again-link.tsx
 msgctxt "FazwRl"
 msgid "Try again"
-msgstr ""
+msgstr "다시 시도"
 
 #: src/app/auth/[locale]/login/login-screen.tsx
 msgctxt "B04QDm"
@@ -878,11 +878,6 @@ msgstr "아래에서 계획에 포함된 {subject} 연습 일정을 확인할 �
 msgctxt "3zTiTF"
 msgid "Below you can save where you live for new goals and your examples."
 msgstr "아래에서 사는 곳을 저장해 새 목표와 예시에 반영할 수 있어요."
-
-#: src/lib/tutor-confirmation.ts
-msgctxt "zPC6bz"
-msgid "Below is your week in review."
-msgstr "아래에서 이번 주를 돌아볼 수 있어요."
 
 #: src/lib/tutor-confirmation.ts
 msgctxt "CinPvg"

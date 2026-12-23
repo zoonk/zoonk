@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "vitest";
-import { type ChangedFile, auditDiff, parseDiff, renderAudit } from "./diff-audit.mts";
+import {
+  type ChangedFile,
+  auditDiff,
+  auditTestWeight,
+  parseDiff,
+  renderAudit,
+} from "./diff-audit.mts";
 
 /** Built at runtime, so this file never holds a credential the audit would flag. */
 const LIVE_KEY = ["sk", "live", "4eC39HqLyjWDarjtT1zdp7dc"].join("_");
@@ -25,6 +31,25 @@ function weekCopies(path: string, lines: string[]) {
     .filter((flag) => flag.rule.name === "Days in a week defined again" && flag.rule.blocks)
     .flatMap((flag) => flag.lines);
 }
+
+describe("weighing a change's tests", () => {
+  it("blocks a branch whose tests pass half its source until a commit says why", () => {
+    const lines = Array.from({ length: 200 }, () => "const a = 1;");
+
+    const files = [
+      file("packages/core/src/a.ts", lines),
+      file("packages/core/src/a.test.ts", lines),
+    ];
+
+    const blocks = (isBranch: boolean, reason = "") =>
+      auditTestWeight(files, { isBranch, reason }).map(({ rule }) => rule.blocks);
+
+    assert.deepEqual(
+      [blocks(true), blocks(false), blocks(true, "Two charges and a refund.")],
+      [[true], [false], []],
+    );
+  });
+});
 
 describe("reading a diff", () => {
   it("numbers each added line, keeps removed ones and marks new files", () => {

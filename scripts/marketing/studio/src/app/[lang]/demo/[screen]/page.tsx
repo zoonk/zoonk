@@ -49,7 +49,7 @@ function DemoContent({ language, story }: { language: string; story: DemoStory }
     case "level":
       return <DemoLevel back="#" level={story.level} />;
     case "memory":
-      return <DemoMemory memory={story.memory} />;
+      return <DemoMemory aboutYou={story.aboutYou} />;
     case "mindMaps":
       return <DemoMindMaps mindMaps={story.mindMaps} />;
     case "mock":
@@ -144,7 +144,7 @@ export default async function Demo({ params }: Props) {
     <DemoHost
       fullScreen={FULL_SCREEN.has(story.kind)}
       heading={headings[story.kind]}
-      title={story.kind === "memory" ? tApp("Memory") : undefined}
+      title={story.kind === "memory" ? tApp("About you") : undefined}
     >
       {ON_DEVICE.has(story.kind) ? (
         <OnDevice>

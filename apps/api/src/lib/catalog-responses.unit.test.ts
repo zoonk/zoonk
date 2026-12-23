@@ -11,6 +11,7 @@ describe(toCatalogCourse, () => {
       description: "Academic reading is the practice of reading scholarly texts.",
       id: crypto.randomUUID(),
       imageUrl: null,
+      instrument: null,
       language: "en",
       organization: { id: crypto.randomUUID(), logo: null, name: "Zoonk", slug: "zoonk" },
       promise: "Read academic articles without losing the point.",

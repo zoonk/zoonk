@@ -1,8 +1,7 @@
 import { type GeneratedItem, type ItemFormat } from "@zoonk/ai/tasks/items/item-schemas";
-import { type Item } from "@zoonk/db";
+import { type Item, type TransactionClient, prisma } from "@zoonk/db";
 import { type ContentOwner, LIBRARY_OWNER } from "../_utils/content-organization";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
-import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { scheduleFreshnessChecks } from "../exams/freshness-checks";
 import {
   type ImageAnalytics,
@@ -43,7 +42,7 @@ const PICTURE_FAILED = "Its picture couldn't be drawn, so the question can't be 
 type StoredEntry = CheckedItem & { mediaAssetId: string | null; tableSource: SourceVersion | null };
 
 async function reconcileItemSources(
-  transaction: Parameters<Parameters<typeof writePlanInputs>[0]>[0],
+  transaction: TransactionClient,
   stored: readonly { id: string; source: SourceVersion | null }[],
 ) {
   const bySource = Map.groupBy(
@@ -72,7 +71,7 @@ async function storeBatch({
 }): Promise<Item[]> {
   const { answerFormat, contentOwner, format, provenance, skillId, source, ...shared } = rows;
 
-  return writePlanInputs(async (transaction) => {
+  return prisma.$transaction(async (transaction) => {
     const existing = await transaction.item.findMany({
       orderBy: { id: "asc" },
       where: {
@@ -89,11 +88,6 @@ async function storeBatch({
     if (existing.length > 0 || entries.length === 0) {
       return existing;
     }
-
-    await lockPlanSourceWrite(transaction, {
-      blueprintIds: shared.examBlueprintId ? [shared.examBlueprintId] : [],
-      skillIds: [skillId],
-    });
 
     const sources = entries.map((entry) =>
       shared.sourceCitation ? source : (entry.tableSource ?? source),

@@ -4,11 +4,7 @@ import {
   generateLanguageLessonActivities,
 } from "@zoonk/ai/tasks/language/language-lesson";
 import { PLAIN_LANGUAGE_CRITERION } from "../plain-language-criterion";
-import {
-  LANGUAGE_LESSON_ACTIVITIES_CRITERIA,
-  checkLanguageLessonActivities,
-  scoreLanguageLessonActivities,
-} from "./scorer";
+import { LANGUAGE_LESSON_ACTIVITIES_CRITERIA, checkLanguageLessonActivities } from "./scorer";
 import {
   type LanguageLessonActivitiesExpected,
   type LanguageLessonActivitiesInput,
@@ -34,6 +30,5 @@ export const languageLessonActivitiesTask: Task<
     reason: "The screens join a shared lesson every learner of the pair reads",
     waits: "A staff person drafting a batch of fixes",
   },
-  score: scoreLanguageLessonActivities,
   testCases: TEST_CASES,
 };
