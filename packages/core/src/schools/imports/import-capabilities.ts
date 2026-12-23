@@ -2,11 +2,13 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
-import { getRoleAccess } from "../access/roles";
+import { canChange } from "../access/roles";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { findOrOpenYear } from "../schools/open-first-year";
-import { type ImportContent, answersSchema, openContent, sealContent } from "./import-content";
+import { findSchoolPlace } from "../schools/school-place";
+import { answersSchema, chosenSchema, openContent, sealContent } from "./import-content";
+import { keepAnswers, keepNeeded } from "./keep-needed";
 import { type ListAnswers, NO_ANSWERS } from "./list-contract";
 import { saveList } from "./save-list";
 import { type MadeRows } from "./saving";
@@ -65,25 +67,34 @@ const sheetsSchema = z.array(
   z.strictObject({ name: z.string().nullable(), rows: z.array(z.array(z.string())) }),
 );
 
-/** The list as `keepNeeded` left it: nothing here is more than the school may keep. */
+/** Keeps only what the school may, whatever is sent: `keepNeeded` again, on what it already left. */
 export const fillImport = defineSchoolChange({
   area: "people",
   input: importId.extend({
-    chosen: z.record(
-      z.string(),
-      z.custom<ImportContent["chosen"][string]>((value) => typeof value === "object"),
-    ),
+    chosen: chosenSchema,
     leftOut: z.array(z.string()),
     sheets: sheetsSchema,
   }),
   name: "fillImport",
   output: z.object({}),
-  run: async ({ db }, { chosen, importId: id, leftOut, sheets }) => {
+  run: async ({ db, school }, { chosen, importId: id, leftOut, sheets }) => {
+    const kept = keepNeeded({
+      chosen,
+      keepsRecords: school.keepsRecords,
+      place: findSchoolPlace(school),
+      sheets,
+    });
+
+    const content = {
+      answers: NO_ANSWERS,
+      chosen,
+      filled: [],
+      leftOut: [...new Set([...leftOut, ...kept.leftOut])],
+      sheets: kept.sheets,
+    };
+
     const { count } = await db.schoolImport.updateMany({
-      data: {
-        content: sealContent({ answers: NO_ANSWERS, chosen, filled: [], leftOut, sheets }),
-        state: "asking",
-      },
+      data: { content: sealContent(content), state: "asking" },
       where: { id, state: "reading" },
     });
 
@@ -109,7 +120,7 @@ export const answerImport = defineSchoolChange({
   input: importId.extend({ answers: answersSchema.partial() }),
   name: "answerImport",
   output: z.object({}),
-  run: async ({ db }, { answers, importId: id }) => {
+  run: async ({ db, school }, { answers: given, importId: id }) => {
     const [row] = await db.$queryRaw<{ content: string }[]>`
       SELECT content FROM school_imports WHERE id = ${id}::uuid AND state = 'asking' FOR UPDATE`;
 
@@ -118,6 +129,7 @@ export const answerImport = defineSchoolChange({
     }
 
     const content = openContent(row.content);
+    const answers = school.keepsRecords ? given : keepAnswers(given, findSchoolPlace(school));
 
     await db.schoolImport.update({
       data: { content: sealContent({ ...content, answers: addAnswers(content.answers, answers) }) },
@@ -134,6 +146,7 @@ export const saveImport = defineSchoolChange({
   area: "people",
   input: importId,
   name: "saveImport",
+  needsSecondStepIn: ({ keepsRecords }) => keepsRecords,
   output: z.object({ classes: count, people: count }),
   run: async ({ actor, db, now, school }, { importId: id }) => {
     // Two taps wait here for each other, and the second finds it saved.
@@ -151,15 +164,11 @@ export const saveImport = defineSchoolChange({
       return refuse("classWithoutGrade");
     }
 
-    const access = getRoleAccess({
-      changes: Object.fromEntries(
-        Object.entries(school.settings.roles).map(([role, change]) => [role, change.access]),
-      ),
-      role: actor.role,
-    });
+    const may = (area: "contacts" | "custody" | "roles") =>
+      canChange({ areas: [area], role: actor.role, roles: school.settings.roles });
 
     const { filled, made } = await saveList({
-      canGiveRoles: access.roles === "change",
+      can: { contacts: may("contacts"), custody: may("custody"), roles: may("roles") },
       db,
       keepsRecords: school.keepsRecords,
       list,
@@ -190,8 +199,9 @@ export const undoImport = defineSchoolChange({
   area: "people",
   input: importId,
   name: "undoImport",
+  needsSecondStepIn: ({ keepsRecords }) => keepsRecords,
   output: z.object({ kept: count, removed: count }),
-  run: async ({ db, now }, { importId: id }) => {
+  run: async ({ actor, db, now, school }, { importId: id }) => {
     const [row] = await db.$queryRaw<{ content: string; made: unknown; savedAt: Date }[]>`
       SELECT content, made, saved_at AS "savedAt" FROM school_imports
       WHERE id = ${id}::uuid AND state = 'saved' FOR UPDATE`;
@@ -201,13 +211,19 @@ export const undoImport = defineSchoolChange({
     }
 
     const { filled } = openContent(row.content);
+    const made = madeSchema.parse(row.made);
 
-    const output = await undoList({
-      db,
-      filled,
-      made: madeSchema.parse(row.made),
-      savedAt: row.savedAt,
-    });
+    const areas = [
+      made.contacts.length > 0 && ("contacts" as const),
+      made.guardians.length > 0 && ("custody" as const),
+      made.roles.length > 0 && ("roles" as const),
+    ].filter((area) => area !== false);
+
+    if (!canChange({ areas, role: actor.role, roles: school.settings.roles })) {
+      return refuse("notYours");
+    }
+
+    const output = await undoList({ db, filled, made, savedAt: row.savedAt });
 
     await db.schoolImport.update({ data: { content: "", state: "undone" }, where: { id } });
     return { after: { importId: id, ...output }, before: null, output };

@@ -10,6 +10,7 @@ import { localizedSchema } from "../places/place-schema";
 import { type YearRules, yearRulesSchema } from "../places/year-schema";
 import { findFirstYear } from "./first-year";
 import { findOrOpenYear } from "./open-first-year";
+import { findSchoolPlace } from "./school-place";
 import { readSchoolSettings } from "./school-settings";
 
 const MAX_TEXT = 120;
@@ -47,10 +48,6 @@ const startSchema = z.object({
 });
 
 export type SchoolStart = z.output<typeof startSchema>;
-
-function getPlace({ place, settings }: Pick<SchoolFacts, "place" | "settings">): Place {
-  return findPlace({ changes: settings.place, code: place });
-}
 
 function same(text: string) {
   return { en: text };
@@ -180,7 +177,7 @@ export const changeSchoolStart = defineSchoolChange({
     }
 
     const official = findPlace({ code: school.place });
-    const [usualTerm] = getPlace(school).terms;
+    const [usualTerm] = findSchoolPlace(school).terms;
 
     const changes = {
       ...school.settings.place,

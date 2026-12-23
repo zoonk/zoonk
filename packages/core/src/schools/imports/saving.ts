@@ -14,8 +14,8 @@ export type MadeRows = {
 };
 
 export type Saving = {
-  /** Whether whoever brings the list may also say who sees what here. */
-  canGiveRoles: boolean;
+  /** The areas whoever brings the list may change. What they may not is left out of what is saved. */
+  can: { contacts: boolean; custody: boolean; roles: boolean };
   db: SchoolsDb;
   keepsRecords: boolean;
   list: UnderstoodList;

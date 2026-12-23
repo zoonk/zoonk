@@ -15,7 +15,7 @@ import {
   removeSchoolFromNetwork,
 } from "./schools/join-network";
 import { acceptAgreement, seeAgreement } from "./schools/school-agreement";
-import { changeSchoolLook, seeSchoolLook } from "./schools/school-look";
+import { changeSchoolCrest, changeSchoolLook, seeSchoolLook } from "./schools/school-look";
 import { changeSchoolStart, openFirstYear, seeSchoolStart } from "./schools/school-start";
 
 /**
@@ -27,6 +27,7 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   addSchoolToNetwork,
   answerImport,
   askToCorrectAlert,
+  changeSchoolCrest,
   changeSchoolLook,
   changeSchoolStart,
   fillImport,

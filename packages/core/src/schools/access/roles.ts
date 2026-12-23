@@ -107,3 +107,24 @@ export function getRoleAccess({
 }): RoleAccess {
   return changes[role] ?? ready[role] ?? {};
 }
+
+/** What someone's own role lets them change here, for a change that writes in more than one area. */
+export function canChange({
+  areas,
+  role,
+  roles,
+}: {
+  areas: readonly SchoolArea[];
+  role: string;
+  /** The school's own word on its roles. */
+  roles: Partial<Record<string, { access: RoleAccess }>>;
+}): boolean {
+  const access = getRoleAccess({
+    changes: Object.fromEntries(
+      Object.entries(roles).map(([name, change]) => [name, change?.access]),
+    ),
+    role,
+  });
+
+  return areas.every((area) => access[area] === "change");
+}

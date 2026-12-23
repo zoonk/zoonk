@@ -69,6 +69,8 @@ type ChangeSpec<
     fromQueue?: boolean;
     /** Beyond what the area asks, such as changing a closed mark. */
     needsSecondStep?: (input: z.output<Input>) => boolean;
+    /** For what's harmless in a practice space and not in a school that keeps records. */
+    needsSecondStepIn?: (school: SchoolFacts) => boolean;
     /** Milliseconds it may take, for the few that change a whole school at once. */
     timeout?: number;
     run: (
@@ -126,6 +128,7 @@ export type ChangeCapability<
   action: "change";
   alsoChanges: readonly SchoolArea[];
   fromQueue: boolean;
+  needsSecondStepIn?: (school: SchoolFacts) => boolean;
   timeout?: number;
   kind: "one";
   prepare: (

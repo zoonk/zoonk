@@ -9,8 +9,8 @@ import { type MadeRows, type Saving } from "./saving";
 
 /** Everything a list says, in the transaction that saves it. */
 export async function saveList(saving: Saving): Promise<{ filled: Filled[]; made: MadeRows }> {
-  const { db, keepsRecords, list } = saving;
-  const adults = keepsRecords ? list.adults : [];
+  const { can, db, keepsRecords, list } = saving;
+  const adults = keepsRecords && can.custody ? list.adults : [];
   const listed = list.students.map(({ id }) => id);
 
   const known = await db.schoolPerson.findMany({
@@ -55,8 +55,8 @@ export async function saveList(saving: Saving): Promise<{ filled: Filled[]; made
 
   // A practice space writes a phone only for someone who works here, so the job comes first.
   const { roles, subjects } = await saveRoles({ classes, ids, saving });
-  const contacts = await saveContacts({ adults, ids, saving });
-  const guardians = await saveGuardians({ ids, saving });
+  const contacts = can.contacts ? await saveContacts({ adults, ids, saving }) : [];
+  const guardians = can.custody ? await saveGuardians({ ids, saving }) : [];
   const enrollments = await saveEnrollments({ classes, ids, saving });
 
   return {

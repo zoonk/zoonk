@@ -2,6 +2,7 @@ import { type Place } from "../places/find-place";
 import { listGradeNames } from "../places/read-grades";
 import { type TableColumn, findTables } from "./find-tables";
 import { type HeadingMeaning } from "./heading-words";
+import { type ListAnswers } from "./list-contract";
 import { type ListSheet } from "./read-list";
 import { readPersonName } from "./read-person-name";
 import { saysTheyLeft } from "./role-words";
@@ -147,4 +148,23 @@ export function keepNeeded({
       }),
     })),
   };
+}
+
+/** Someone's own words on a doubt, held to what a practice space may keep. */
+export function keepAnswers(answers: Partial<ListAnswers>, place: Place): Partial<ListAnswers> {
+  const language = getListLanguage(place);
+
+  const rows = Object.entries(answers.rows ?? {}).map(
+    ([id, { name, skip }]): [string, ListAnswers["rows"][string]] => [
+      id,
+      {
+        skip,
+        ...(name && {
+          name: shorten({ firstNames: new Set(), isFamilyFirst: false, language, text: name }),
+        }),
+      },
+    ],
+  );
+
+  return { ...answers, ...(answers.rows && { rows: Object.fromEntries(rows) }) };
 }

@@ -113,6 +113,8 @@ export function getAppEnv({
           APP_FOLLOW_UP_SECRET: access.followUpSecret,
           BETTER_AUTH_SECRET: access.authSecret,
           BRAND_AI_PRICE: PREVIEW_AI_PRICE,
+          // Everyone in a preview's schools is made up, so its key is made from what it already has.
+          SCHOOLS_RECORDS_KEY: Buffer.from(access.authSecret, "hex").toString("base64"),
         }
       : {}),
     DATABASE_URL: withVerifiedCertificate(requiredEnv("DATABASE_URL")),

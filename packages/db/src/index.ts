@@ -136,6 +136,7 @@ export type {
   SchoolMessage,
   SchoolPayment,
   SchoolPerson,
+  SchoolReach,
   SchoolReceipt,
   SchoolRole,
   SchoolSession,

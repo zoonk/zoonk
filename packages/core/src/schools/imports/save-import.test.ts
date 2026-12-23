@@ -5,6 +5,8 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { signInToSchool } from "../_test-utils/sign-in";
 import { inSchools } from "../access/in-schools";
 import { askSchool, changeSchool } from "../access/run-school-capability";
+import { unseal } from "../access/seal";
+import { recordSecondStep } from "../access/second-step";
 import { workInSchool } from "../access/work-in-school";
 import { findPlace } from "../places/find-place";
 import { openSchool } from "../schools/open-school";
@@ -25,7 +27,7 @@ type UglyFile = typeof BRAZIL;
 
 async function open(place: string, { confirmed = true } = {}) {
   const principal = await userFixture({ name: "Dana Cole" });
-  await signInToSchool(principal);
+  const sessionId = await signInToSchool(principal);
 
   const opened = await openSchool({
     from: "typed",
@@ -41,6 +43,8 @@ async function open(place: string, { confirmed = true } = {}) {
   }
 
   if (confirmed) {
+    await recordSecondStep({ sessionId, userId: principal.id });
+
     await prisma.school.update({
       data: { confirmedAt: new Date() },
       where: { id: opened.schoolId },
@@ -308,7 +312,112 @@ describe("bringing a school's people", () => {
   });
 });
 
+describe("who may bring what", () => {
+  it("asks for the second step before children, families and roles are saved or taken back", async () => {
+    const { principal, schoolId } = await open("BR");
+    const importId = await bring(schoolId, "Nome,Turma,Mãe\nAna Lima,6A,Rosa Lima");
+    await signInToSchool(principal);
+
+    await expect(changeSchool(saveImport, { importId, schoolId })).resolves.toStrictEqual({
+      status: "secondStepNeeded",
+    });
+
+    const sessionId = await signInToSchool(principal);
+    await recordSecondStep({ sessionId, userId: principal.id });
+
+    await expect(changeSchool(saveImport, { importId, schoolId })).resolves.toMatchObject({
+      status: "ready",
+    });
+
+    await signInToSchool(principal);
+
+    await expect(changeSchool(undoImport, { importId, schoolId })).resolves.toStrictEqual({
+      status: "secondStepNeeded",
+    });
+  });
+
+  it("leaves out what someone's own role can't change", async () => {
+    const { schoolId } = await open("BR");
+    const clerk = await userFixture({ name: "Rita Nunes" });
+
+    await prisma.school.update({
+      data: { settings: { roles: { clerk: { access: { people: "change" } } } } },
+      where: { id: schoolId },
+    });
+
+    const personId = await workInSchool(schoolId, async ({ db }) => {
+      const person = await db.schoolPerson.create({
+        data: { givenName: "Rita", searchName: "rita" },
+      });
+
+      await db.schoolRole.create({ data: { personId: person.id, reach: "school", role: "clerk" } });
+      return person.id;
+    });
+
+    await prisma.schoolLogin.create({
+      data: { personId: personId ?? "", schoolId, userId: clerk.id },
+    });
+
+    const sessionId = await signInToSchool(clerk);
+    await recordSecondStep({ sessionId, userId: clerk.id });
+
+    const importId = await bring(
+      schoolId,
+      "Nome,Turma,Cargo,E-mail,Mãe\nAna Lima,6A,Aluno,,Rosa Lima\nCaio Prado,,Diretor,caio@example.com,",
+    );
+
+    await changeSchool(saveImport, { importId, schoolId });
+    const school = await readSchool(schoolId);
+    const caio = school.people.find(({ givenName }) => givenName === "Caio");
+
+    expect(listStudents(school)).toStrictEqual(["Ana Lima 6A 1"]);
+    expect(school.guardians).toStrictEqual([]);
+    expect(school.contacts).toBe(0);
+    // His job has a name and reaches nothing until someone who may give it does.
+    expect(caio?.roles).toStrictEqual([{ reach: "schoolClass", role: "principal" }]);
+  });
+});
+
 describe("a school nobody confirmed", () => {
+  it("keeps first names only, even of a list sent past the screen that trims it", async () => {
+    const { schoolId } = await open("US", { confirmed: false });
+    const started = await changeSchool(startImport, { fileName: "list", schoolId });
+    const importId = started.status === "ready" ? started.data.importId : "";
+
+    await changeSchool(fillImport, {
+      chosen: {},
+      importId,
+      leftOut: [],
+      schoolId,
+      sheets: [
+        {
+          name: null,
+          rows: [
+            ["Name", "Class", "DOB", "Mother", "Mother phone"],
+            ["Ana Lima", "6A", "3/9/2015", "Rosa Lima", "(503) 555-0123"],
+            ["Be?n Ito", "6A", "4/9/2015", "", ""],
+          ],
+        },
+      ],
+    });
+
+    await changeSchool(answerImport, {
+      answers: { rows: { "0.3": { birthDate: "2015-04-09", name: "Ben Itoyama" } } },
+      importId,
+      schoolId,
+    });
+
+    const content = await inSchools({ read: [schoolId] }, (db) =>
+      db.schoolImport.findUniqueOrThrow({ where: { id: importId } }),
+    );
+
+    expect(unseal(content.content)).not.toMatch(/Lima|Ito|2015|555|Rosa/u);
+
+    await changeSchool(saveImport, { importId, schoolId });
+
+    expect(listStudents(await readSchool(schoolId))).toStrictEqual(["Ana 6A 2", "Ben 6A 1"]);
+  });
+
   it("saves first names and classes, and the whole list completes them once it is", async () => {
     const { schoolId } = await open("US", { confirmed: false });
     const first = await bring(schoolId, UNITED_STATES);

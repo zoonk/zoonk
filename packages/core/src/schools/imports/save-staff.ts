@@ -105,9 +105,9 @@ export async function saveRoles({
   ids: Ids;
   saving: Saving;
 }): Promise<{ roles: string[]; subjects: string[] }> {
-  const { canGiveRoles, db, list, place } = saving;
+  const { can, db, list, place } = saving;
 
-  const subjects = canGiveRoles
+  const subjects = can.roles
     ? await saveSubjects({ classes, saving })
     : { idOf: new Map<string, string>(), made: [] };
 
@@ -127,7 +127,7 @@ export async function saveRoles({
     }
 
     // Only someone who may give a role gives one that sees anything. The others are a name with a job.
-    if (!canGiveRoles) {
+    if (!can.roles) {
       return [{ id: randomUUIDv7(), personId, reach: "schoolClass", role }];
     }
 

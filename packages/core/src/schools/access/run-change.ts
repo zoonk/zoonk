@@ -19,6 +19,7 @@ type SavedChange = { outcome: Outcome; tags: string[] };
 
 async function saveChange({
   capability,
+  hasStep,
   isPast,
   key,
   now,
@@ -28,6 +29,8 @@ async function saveChange({
   run,
 }: {
   capability: ChangeCapability;
+  /** Read only where the school decides whether it's needed. */
+  hasStep: boolean;
   isPast: boolean;
   key: string | undefined;
   now: Date;
@@ -50,7 +53,7 @@ async function saveChange({
     };
   }
 
-  if (!isPast) {
+  if (!isPast || (capability.needsSecondStepIn?.(found.school) && !hasStep)) {
     return { outcome: { status: "secondStepNeeded" }, tags: [] };
   }
 
@@ -129,6 +132,46 @@ function toRefusal(error: unknown): Outcome {
   throw error;
 }
 
+/**
+ * Whether this person may make this change now, with nothing made. For what has to happen before it and
+ * outside it, such as storing a file: the change itself checks again.
+ */
+export async function checkChange({
+  capability,
+  reader,
+  sent,
+}: {
+  capability: ChangeCapability;
+  reader: SchoolReader;
+  sent: unknown;
+}): Promise<Outcome> {
+  const prepared = capability.prepare(sent);
+
+  if (prepared.status === "invalid") {
+    return prepared;
+  }
+
+  const needed = prepared.needsSecondStep;
+  const isPast = await isPastSecondStep({ capability, needed, reader });
+  const read = reader.schools.map(({ id }) => id);
+
+  const found = await openSchools({ read, writes: false }, ({ db }) =>
+    findAllowed({
+      asked: toAsked(capability),
+      db,
+      now: new Date(),
+      reader,
+      target: prepared.target,
+    }),
+  );
+
+  if (!found) {
+    return NOT_FOUND;
+  }
+
+  return isPast ? { data: null, status: "ready" } : { status: "secondStepNeeded" };
+}
+
 export async function runChange({
   capability,
   key,
@@ -148,13 +191,18 @@ export async function runChange({
 
   const isPast = await isPastSecondStep({ capability, needed: prepared.needsSecondStep, reader });
 
+  const hasStep = capability.needsSecondStepIn
+    ? await isPastSecondStep({ capability, needed: true, reader })
+    : isPast;
+
   const run = await prepared.load();
   const now = new Date();
   const read = reader.schools.map(({ id }) => id);
 
   const { outcome, tags } = await openSchools(
     { read, timeout: capability.timeout, writes: true },
-    (opened) => saveChange({ capability, isPast, key, now, opened, prepared, reader, run }),
+    (opened) =>
+      saveChange({ capability, hasStep, isPast, key, now, opened, prepared, reader, run }),
   ).catch(
     // oxlint-disable-next-line zoonk/no-silent-catch -- `toRefusal` throws again what isn't a refusal.
     (error: unknown): SavedChange => ({ outcome: toRefusal(error), tags: [] }),
