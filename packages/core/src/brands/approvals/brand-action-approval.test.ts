@@ -139,6 +139,21 @@ describe(approveBrandAction, () => {
     ).resolves.toStrictEqual({ status: "notFound" });
   });
 
+  it.each([
+    null,
+    { input: {}, kind: "constructor" },
+    { input: {}, kind: "__proto__" },
+    { input: {}, kind: { not: "removeMember" } },
+  ])("refuses a member who asks for what isn't an action: %j", async (action) => {
+    const { organizationId } = await teamFixture();
+    const { user } = await brandMemberFixture({ organizationId, role: "member" });
+    await signInAs(user);
+
+    await expect(requestBrandAction({ action, organizationId })).resolves.toStrictEqual({
+      status: "invalid",
+    });
+  });
+
   it("never leaves a company without an owner, even when both removals run at once", async () => {
     const { key, organizationId, ownerMember } = await teamFixture();
     const other = await brandMemberFixture({ organizationId, role: "owner" });

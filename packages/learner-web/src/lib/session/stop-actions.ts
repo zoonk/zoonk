@@ -20,6 +20,7 @@ import { type LessonLimit } from "@zoonk/learn/_components/help-limit-notice";
 import { safeAsync } from "@zoonk/utils/error";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { reportFailure } from "@zoonk/utils/logger";
+import { type Unchecked } from "@zoonk/utils/unchecked";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { postAsLearner } from "../api/learner-api";
@@ -30,7 +31,11 @@ const ACCEPTED = 202;
 const EXAM_CHOICE_REQUIRED = "EXAM_CHOICE_REQUIRED";
 const QUESTIONS_NEEDED = "QUESTIONS_NEEDED";
 
-const goalIdSchema = z.object({ goalId: uuidSchema() });
+const goal = { goalId: uuidSchema() };
+const startSchema = startStopBodySchema.extend(goal);
+const prepareSchema = prepareGoalNextBodySchema.extend(goal);
+const deferSchema = deferMockBodySchema.extend(goal);
+const skipSchema = skipStopBodySchema.extend(goal);
 
 const writingSchema = z.object({
   generationId: z.string().nullable(),
@@ -72,16 +77,16 @@ function readRefusal({ json, status }: Response): StopStartOutcome {
 }
 
 /** Through the API, which starts writing a stop that isn't written yet. */
-export async function startStopAction(input: StartStopInput): Promise<StopStartOutcome> {
-  const { goalId, ...fields } = input;
-  const body = startStopBodySchema.safeParse(fields);
+export async function startStopAction(input: Unchecked<StartStopInput>): Promise<StopStartOutcome> {
+  const parsed = startSchema.safeParse(input);
 
-  if (!body.success || !goalIdSchema.safeParse({ goalId }).success) {
-    await logRefusedInput("startStopAction", body.error);
+  if (!parsed.success) {
+    await logRefusedInput("startStopAction", parsed.error);
     return { status: "failed" };
   }
 
-  const response = await postAsLearner({ body: body.data, path: `/v1/goals/${goalId}/stops` });
+  const { goalId, ...body } = parsed.data;
+  const response = await postAsLearner({ body, path: `/v1/goals/${goalId}/stops` });
 
   if (!response.ok) {
     return readRefusal(response);
@@ -96,24 +101,19 @@ export async function startStopAction(input: StartStopInput): Promise<StopStartO
 }
 
 /** Asks for what comes next to be prepared. Null when the ask didn't get through. */
-export async function prepareGoalNextAction({
-  goalId,
-  timeZone,
-}: {
-  goalId: string;
-  timeZone: string;
-}): Promise<GoalNext | null> {
-  const body = prepareGoalNextBodySchema.safeParse({ timeZone });
+export async function prepareGoalNextAction(
+  input: Unchecked<{ goalId: string; timeZone: string }>,
+): Promise<GoalNext | null> {
+  const parsed = prepareSchema.safeParse(input);
 
-  if (!body.success || !goalIdSchema.safeParse({ goalId }).success) {
-    await logRefusedInput("prepareGoalNextAction", body.error);
+  if (!parsed.success) {
+    await logRefusedInput("prepareGoalNextAction", parsed.error);
     return null;
   }
 
-  const response = await postAsLearner({
-    body: body.data,
-    path: `/v1/goals/${goalId}/next/preparations`,
-  });
+  const { goalId, ...body } = parsed.data;
+
+  const response = await postAsLearner({ body, path: `/v1/goals/${goalId}/next/preparations` });
 
   if (!response.ok) {
     return null;
@@ -124,30 +124,29 @@ export async function prepareGoalNextAction({
     : (goalNextSchema.safeParse(response.json).data ?? null);
 }
 
-export async function deferMockAction({ goalId, ...fields }: DeferMockInput) {
-  const body = deferMockBodySchema.safeParse(fields);
+export async function deferMockAction(input: Unchecked<DeferMockInput>) {
+  const parsed = deferSchema.safeParse(input);
 
-  if (!body.success || !goalIdSchema.safeParse({ goalId }).success) {
-    await logRefusedInput("deferMockAction", body.error);
+  if (!parsed.success) {
+    await logRefusedInput("deferMockAction", parsed.error);
     return null;
   }
 
-  const result = await deferMock({ ...body.data, goalId });
+  const result = await deferMock(parsed.data);
   return result.status === "ready" ? result.next : null;
 }
 
 export async function skipStopAction(
-  input: SkipStopInput,
+  input: Unchecked<SkipStopInput>,
 ): Promise<Extract<SkipStopResult, { next: GoalNext }> | null> {
-  const { goalId, ...fields } = input;
-  const body = skipStopBodySchema.safeParse(fields);
+  const parsed = skipSchema.safeParse(input);
 
-  if (!body.success || !goalIdSchema.safeParse({ goalId }).success) {
-    await logRefusedInput("skipStopAction", body.error);
+  if (!parsed.success) {
+    await logRefusedInput("skipStopAction", parsed.error);
     return null;
   }
 
-  const { data: result, error } = await safeAsync(() => skipStop({ ...body.data, goalId }));
+  const { data: result, error } = await safeAsync(() => skipStop(parsed.data));
 
   if (error) {
     reportFailure("Failed to skip a stop", { error, key: "skipStopAction" });

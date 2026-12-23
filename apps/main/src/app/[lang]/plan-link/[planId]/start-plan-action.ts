@@ -8,9 +8,13 @@ import {
   startPlanLinkGoal,
 } from "@zoonk/learner-web/lib/goals/start-plan-link-goal";
 import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
+import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
 
-export async function startPlanAction(planId: string, formData: FormData): Promise<PlanLinkStart> {
+export async function startPlanAction(
+  planId: Unchecked<string>,
+  formData: FormData,
+): Promise<PlanLinkStart> {
   const input = pathLinkStartInputSchema.safeParse({
     language: formData.get(LOCALE_FIELD) || undefined,
     timeZone: formData.get("timeZone") || undefined,

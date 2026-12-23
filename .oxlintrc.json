@@ -214,6 +214,7 @@
     "zoonk/static-failure-operation": "error",
     "zoonk/padding-around-multiline-statements": "error",
     "zoonk/tailwind-canonical-classes": "error",
+    "zoonk/unchecked-action-input": "error",
     "zoonk/unique-sibling-keys": "error"
   },
   "overrides": [

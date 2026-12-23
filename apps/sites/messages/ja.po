@@ -469,13 +469,13 @@ msgstr ""
 #: src/components/claim-code.tsx
 msgctxt "5UeJRL"
 msgid "Code from the email"
-msgstr "メールで届いたコード"
+msgstr ""
 
 #: src/components/claim-code.tsx
 #: src/components/claim-form.tsx
 msgctxt "acrOoz"
 msgid "Continue"
-msgstr "続ける"
+msgstr ""
 
 #. Over the three ways to show that a website is yours: a DNS record, a tag or a file.
 #: src/components/claim-form.tsx
@@ -2595,7 +2595,7 @@ msgstr "間違いノート"
 #: src/components/site-palette.tsx
 msgctxt "cSY-ZN"
 msgid "Your lessons"
-msgstr "レッスン一覧"
+msgstr ""
 
 #: src/components/site-palette.tsx
 msgctxt "60v8Pt"

@@ -601,7 +601,7 @@ msgstr "Oggi"
 #: src/company/job-client.tsx
 msgctxt "ujaB7H"
 msgid "Where"
-msgstr "Dove"
+msgstr ""
 
 #. The button that opens a company's own page to apply for a job.
 #: src/company/job-client.tsx

@@ -2,6 +2,7 @@
 
 import { decideCliLogin } from "@zoonk/core/staff/decide-cli-login";
 import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
+import { type Unchecked } from "@zoonk/utils/unchecked";
 import { z } from "zod";
 
 const decisionSchema = z.object({
@@ -10,7 +11,7 @@ const decisionSchema = z.object({
   userCode: z.string(),
 });
 
-export async function decideCliLoginAction(input: z.input<typeof decisionSchema>) {
+export async function decideCliLoginAction(input: Unchecked<z.input<typeof decisionSchema>>) {
   const parsed = decisionSchema.safeParse(input);
 
   if (!parsed.success) {

@@ -6,6 +6,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { getLocaleFromRequest } from "@zoonk/utils/locale-request";
 import { logWarning, reportFailure } from "@zoonk/utils/logger";
 import { NEWSLETTER_SECRET_HEADER } from "@zoonk/utils/shared-secret";
+import { type Unchecked } from "@zoonk/utils/unchecked";
 import { API_URL } from "@zoonk/utils/url";
 import { checkBotId } from "botid/server";
 import { headers } from "next/headers";
@@ -13,7 +14,7 @@ import { headers } from "next/headers";
 const NO_CONTENT = 204;
 const BAD_REQUEST = 400;
 
-export async function subscribeToNewsletterAction(email: string): Promise<boolean> {
+export async function subscribeToNewsletterAction(email: Unchecked<string>): Promise<boolean> {
   const secret = process.env.NEWSLETTER_SIGNUP_SECRET?.trim();
 
   if (!secret || typeof email !== "string") {

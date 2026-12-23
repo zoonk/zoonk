@@ -8,12 +8,13 @@ import {
 import { startLanguageLevelTest } from "@zoonk/core/language/level-test/start-language-level-test";
 import { getNextLevelTestOut } from "@zoonk/core/learner/test-out/next-level-test-out";
 import { type OnboardingMissionsView } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
+import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
 import { readLevelTestView } from "./level-test-view";
 
 /** Opens a level test, or answers with the one already open. */
 export async function startLevelTestAttemptAction(
-  goalId: string,
+  goalId: Unchecked<string>,
 ): Promise<LanguageLevelTestView | null> {
   if (!isUuid(goalId)) {
     return null;
@@ -25,8 +26,8 @@ export async function startLevelTestAttemptAction(
 
 /** Null when it wasn't saved. */
 export async function finishLevelTestAttemptAction(
-  goalId: string,
-  attemptId: string,
+  goalId: Unchecked<string>,
+  attemptId: Unchecked<string>,
 ): Promise<{
   nextTestOutLevel: string | null;
   onboardingMissions: OnboardingMissionsView | null;
@@ -53,7 +54,7 @@ export async function finishLevelTestAttemptAction(
 
 /** The open attempt, when one is; read-only. */
 export async function getLevelTestAttemptAction(
-  goalId: string,
+  goalId: Unchecked<string>,
 ): Promise<LanguageLevelTestView | null> {
-  return readLevelTestView(goalId);
+  return isUuid(goalId) ? readLevelTestView(goalId) : null;
 }

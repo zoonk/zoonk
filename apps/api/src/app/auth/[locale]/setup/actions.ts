@@ -6,13 +6,14 @@ import { suggestCurrentUsername, updateCurrentUser } from "@zoonk/core/users/cur
 import { safeAsync } from "@zoonk/utils/error";
 import { parseFormField } from "@zoonk/utils/form";
 import { reportFailure } from "@zoonk/utils/logger";
+import { type Unchecked } from "@zoonk/utils/unchecked";
 import { redirect } from "next/navigation";
 import { getCallbackHref } from "../../_utils/auth-redirect";
 
 export type SetupState = { status: "error" | "idle" | "nameTooLong" };
 
 export async function setupProfileAction(
-  redirectTo: string | null,
+  redirectTo: Unchecked<string | null>,
   _prevState: SetupState,
   formData: FormData,
 ): Promise<SetupState> {
@@ -36,5 +37,5 @@ export async function setupProfileAction(
     return { status: "error" };
   }
 
-  redirect(getCallbackHref(redirectTo));
+  redirect(getCallbackHref(typeof redirectTo === "string" ? redirectTo : null));
 }

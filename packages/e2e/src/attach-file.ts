@@ -40,8 +40,9 @@ export async function attachFile({
   );
 
   await page.route("**/v1/uploads", async (route) => {
-    const { cookie = "" } = await route.request().allHeaders();
-    const token = /session_token=(?<token>[^.;]+)/u.exec(cookie)?.groups?.token ?? "";
+    const cookies = await page.context().cookies(route.request().url());
+    const session = cookies.find((cookie) => cookie.name.endsWith("session_token"));
+    const [token = ""] = session?.value.split(".") ?? [];
 
     const { userId } = await prisma.session.findUniqueOrThrow({
       where: { token: decodeURIComponent(token) },

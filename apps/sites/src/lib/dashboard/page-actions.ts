@@ -3,9 +3,14 @@
 import { changeBrandLogo } from "@zoonk/core/brands/pages/change-brand-logo";
 import { drawBrandPiece } from "@zoonk/core/brands/pages/draw-brand-piece";
 import { type BrandPageWords } from "@zoonk/core/brands/pages/get-brand-page";
+import { type Unchecked } from "@zoonk/utils/unchecked";
 import { refresh } from "next/cache";
 
-export async function changeLogoAction(file: File | null) {
+export async function changeLogoAction(file: Unchecked<File | null>) {
+  if (file !== null && !(file instanceof File)) {
+    return { status: "unreadable" as const };
+  }
+
   const { status } = await changeBrandLogo({
     image: file && new Uint8Array(await file.arrayBuffer()),
   });
@@ -18,6 +23,6 @@ export async function changeLogoAction(file: File | null) {
 }
 
 /** The piece as a visitor would see it, or what keeps it from being drawn. */
-export async function drawPieceAction(piece: NonNullable<BrandPageWords["explorer"]>) {
+export async function drawPieceAction(piece: Unchecked<NonNullable<BrandPageWords["explorer"]>>) {
   return drawBrandPiece({ piece });
 }

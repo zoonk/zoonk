@@ -5,6 +5,7 @@ import { learningProfileUpdateSchema } from "@zoonk/core/profile/learning-profil
 import { updateLearningProfile } from "@zoonk/core/profile/update-learning-profile";
 import { type AppearanceBuddy } from "@zoonk/learn/appearance/appearance-screen";
 import { type BuddyGlasses } from "@zoonk/utils/buddy";
+import { type Unchecked } from "@zoonk/utils/unchecked";
 import { readLearnerSummary } from "../lib/learner/read-learner-summary";
 import { logRefusedInput } from "../lib/refused-input";
 
@@ -20,19 +21,21 @@ async function saveProfile(input: unknown): Promise<boolean> {
   return result.status === "updated";
 }
 
-export async function saveBuddyAction(buddy: AppearanceBuddy): Promise<boolean> {
+export async function saveBuddyAction(buddy: Unchecked<AppearanceBuddy>): Promise<boolean> {
   return saveProfile({ buddy });
 }
 
-export async function wearBuddyGlassesAction(buddyGlasses: BuddyGlasses): Promise<boolean> {
+export async function wearBuddyGlassesAction(
+  buddyGlasses: Unchecked<BuddyGlasses>,
+): Promise<boolean> {
   return saveProfile({ buddyGlasses });
 }
 
-export async function setSoundsEnabledAction(soundsEnabled: boolean): Promise<boolean> {
+export async function setSoundsEnabledAction(soundsEnabled: Unchecked<boolean>): Promise<boolean> {
   return saveProfile({ soundsEnabled });
 }
 
-export async function setLeftHandedAction(leftHanded: boolean): Promise<boolean> {
+export async function setLeftHandedAction(leftHanded: Unchecked<boolean>): Promise<boolean> {
   return saveProfile({ leftHanded });
 }
 

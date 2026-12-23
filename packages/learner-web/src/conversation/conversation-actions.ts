@@ -11,24 +11,30 @@ import {
 } from "@zoonk/core/language/conversations/conversation-contract";
 import { type ConversationConnection } from "@zoonk/learn/language/conversation/conversation-screen";
 import { getString, isJsonObject } from "@zoonk/utils/json";
-import { hasLocale } from "next-intl";
+import { type Unchecked } from "@zoonk/utils/unchecked";
+import { isUuid } from "@zoonk/utils/uuid";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
 import { routing } from "../i18n/routing";
 import { postAsLearner } from "../lib/api/learner-api";
 import { logRefusedInput } from "../lib/refused-input";
 import { readConnectionRefusal } from "./connection-refusal";
 
+const connectSchema = z.object({ conversationId: uuidSchema(), locale: z.enum(routing.locales) });
+
 /** Reserves through the API, which settles the call even when this browser vanishes. */
-export async function connectConversationAction({
-  conversationId,
-  locale,
-}: {
-  conversationId: string;
-  locale: string;
-}): Promise<ConversationConnection> {
-  if (!hasLocale(routing.locales, locale)) {
+export async function connectConversationAction(
+  input: Unchecked<{ conversationId: string; locale: string }>,
+): Promise<ConversationConnection> {
+  const parsed = connectSchema.safeParse(input);
+
+  if (!parsed.success) {
+    await logRefusedInput("connectConversationAction", parsed.error);
     return { status: "failed" };
   }
+
+  const { conversationId, locale } = parsed.data;
 
   const response = await postAsLearner({
     path: `/v1/language-conversations/${conversationId}/calls`,
@@ -57,9 +63,13 @@ export async function connectConversationAction({
 }
 
 export async function endConversationConnectionAction(
-  conversationId: string,
-  connectionId: string,
+  conversationId: Unchecked<string>,
+  connectionId: Unchecked<string>,
 ): Promise<boolean> {
+  if (!isUuid(conversationId) || !isUuid(connectionId)) {
+    return false;
+  }
+
   const response = await postAsLearner({
     path: `/v1/language-conversations/${conversationId}/calls/${connectionId}/end`,
   });
@@ -68,12 +78,12 @@ export async function endConversationConnectionAction(
 }
 
 export async function checkObjectivesAction(
-  conversationId: string,
+  conversationId: Unchecked<string>,
   input: unknown,
 ): Promise<LanguageConversationObjectiveCheck | null> {
   const parsed = languageConversationObjectiveCheckInputSchema.safeParse(input);
 
-  if (!parsed.success) {
+  if (!parsed.success || !isUuid(conversationId)) {
     await logRefusedInput("checkObjectivesAction", parsed.error);
     return null;
   }
@@ -91,7 +101,7 @@ export async function checkObjectivesAction(
 }
 
 export async function completeConversationAction(
-  conversationId: string,
+  conversationId: Unchecked<string>,
   input: unknown,
 ): Promise<
   | { conversation: CompletedLanguageConversation; status: "completed" }
@@ -99,7 +109,7 @@ export async function completeConversationAction(
 > {
   const parsed = languageConversationCompletionInputSchema.safeParse(input);
 
-  if (!parsed.success) {
+  if (!parsed.success || !isUuid(conversationId)) {
     await logRefusedInput("completeConversationAction", parsed.error);
     return { status: "failed" };
   }

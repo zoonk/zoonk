@@ -7,7 +7,8 @@ import { type OnboardingOwnLevel } from "@zoonk/core/view-models/onboarding/onbo
 import { type GoalLimit, type GoalOpens } from "@zoonk/learn/onboarding/onboarding-actions";
 import { parseFormField } from "@zoonk/utils/form";
 import { DEFAULT_LOCALE, type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
-import { isUuid } from "@zoonk/utils/uuid";
+import { type Unchecked } from "@zoonk/utils/unchecked";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { redirect } from "../i18n/navigation";
 import { postAsLearner } from "../lib/api/learner-api";
@@ -25,6 +26,11 @@ const UNAUTHORIZED = 401;
 const startSchema = z.object({
   goal: z.object({ id: z.string() }),
   onboardingMissions: sentOnboardingMissionsSchema,
+});
+
+const courseStartSchema = coursePathStartInputSchema.extend({
+  chapterId: uuidSchema().nullish(),
+  courseId: uuidSchema(),
 });
 
 /**
@@ -55,33 +61,26 @@ function toRefusedOutcome({
   return toGoalStartFailure(json);
 }
 
-export async function startCourseAction({
-  chapterId,
-  courseId,
-  language,
-  level,
-  timeZone,
-}: {
-  chapterId?: string | null;
-  courseId: string;
-  language: string;
-  level?: OnboardingOwnLevel | null;
-  timeZone?: string;
-}): Promise<CourseStartOutcome> {
-  const input = coursePathStartInputSchema.safeParse({
-    chapterId: chapterId ?? undefined,
-    language,
-    level,
-    timeZone,
-  });
+export async function startCourseAction(
+  input: Unchecked<{
+    chapterId?: string | null;
+    courseId: string;
+    language: string;
+    level?: OnboardingOwnLevel | null;
+    timeZone?: string;
+  }>,
+): Promise<CourseStartOutcome> {
+  const parsed = courseStartSchema.safeParse(input);
 
-  if (!input.success || !isUuid(courseId)) {
-    await logRefusedInput("startCourseAction", input.error);
+  if (!parsed.success) {
+    await logRefusedInput("startCourseAction", parsed.error);
     return { status: "failed" };
   }
 
+  const { chapterId, courseId, ...start } = parsed.data;
+
   const response = await postAsLearner({
-    body: input.data,
+    body: { ...start, chapterId: chapterId ?? undefined },
     path: `/v1/courses/${encodeURIComponent(courseId)}/goals`,
   });
 

@@ -5,26 +5,42 @@ import { finishTestOut } from "@zoonk/core/learner/test-out/finish-test-out";
 import { testOutAnswerInputSchema } from "@zoonk/core/learner/test-out/test-out-contract";
 import { NOTHING_REACHED } from "@zoonk/core/sessions/reached";
 import { type TestOutOutcome } from "@zoonk/learn/questions/test-out-run";
+import { type Unchecked } from "@zoonk/utils/unchecked";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
 import { logRefusedInput } from "../lib/refused-input";
 
-type Sitting = { goalId: string; testOutId: string };
+const sittingSchema = z.object({ goalId: uuidSchema(), testOutId: uuidSchema() });
+
+type Sitting = z.infer<typeof sittingSchema>;
 
 /** False when it wasn't saved; the same answer sent again is saved once. */
-export async function answerTestOutAction(sitting: Sitting, input: unknown): Promise<boolean> {
+export async function answerTestOutAction(
+  sitting: Unchecked<Sitting>,
+  input: unknown,
+): Promise<boolean> {
+  const place = sittingSchema.safeParse(sitting);
   const parsed = testOutAnswerInputSchema.safeParse(input);
 
-  if (!parsed.success) {
-    await logRefusedInput("answerTestOutAction", parsed.error);
+  if (!place.success || !parsed.success) {
+    await logRefusedInput("answerTestOutAction", place.error ?? parsed.error);
     return false;
   }
 
-  const result = await answerTestOut({ ...sitting, input: parsed.data });
+  const result = await answerTestOut({ ...place.data, input: parsed.data });
   return result.status === "ready";
 }
 
 /** Null when it couldn't finish; finishing again returns the same result. */
-export async function finishTestOutAction(sitting: Sitting): Promise<TestOutOutcome> {
-  const result = await finishTestOut(sitting);
+export async function finishTestOutAction(sitting: Unchecked<Sitting>): Promise<TestOutOutcome> {
+  const place = sittingSchema.safeParse(sitting);
+
+  if (!place.success) {
+    await logRefusedInput("finishTestOutAction", place.error);
+    return null;
+  }
+
+  const result = await finishTestOut(place.data);
   const finished = result.status === "ready" ? result.testOut : null;
 
   if (!finished?.result) {
