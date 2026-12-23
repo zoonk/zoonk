@@ -248,6 +248,28 @@ export function PersonFamily({
           })}
         </ListGroup>
       )}
+      {custody && (
+        <div className="flex flex-col gap-6 py-3">
+          {custody.map((adult) => (
+            <CustodyRows
+              adult={adult}
+              key={adult.id}
+              onChanged={(next) =>
+                setCustody((before) =>
+                  (before ?? []).flatMap((one) => {
+                    if (one.id !== adult.id) {
+                      return [one];
+                    }
+
+                    return next ? [next] : [];
+                  }),
+                )
+              }
+              personId={personId}
+            />
+          ))}
+        </div>
+      )}
       {canChange && (
         <div className="flex flex-wrap gap-2">
           {adults.length > 0 && !custody && (
@@ -267,28 +289,6 @@ export function PersonFamily({
           >
             {t("Add an adult")}
           </Button>
-        </div>
-      )}
-      {custody && (
-        <div className="flex flex-col gap-6">
-          {custody.map((adult) => (
-            <CustodyRows
-              adult={adult}
-              key={adult.id}
-              onChanged={(next) =>
-                setCustody((before) =>
-                  (before ?? []).flatMap((one) => {
-                    if (one.id !== adult.id) {
-                      return [one];
-                    }
-
-                    return next ? [next] : [];
-                  }),
-                )
-              }
-              personId={personId}
-            />
-          ))}
         </div>
       )}
       <AddAdult onClose={() => setIsAdding(false)} open={isAdding} personId={personId} />
