@@ -191,7 +191,7 @@ export function PeopleIdea() {
       })}
       lead={t({
         description: "Under “Know who’s learning.”",
-        message: "Every name and email, what each person wants to do and how far they got.",
+        message: "Names and emails, what each person wants to do and how far they got.",
       })}
       scene={
         <Scene height={760} phone={520}>

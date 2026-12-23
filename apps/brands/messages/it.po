@@ -283,8 +283,8 @@ msgstr ""
 
 #. Under “Know who’s learning.”
 #: src/components/home-ideas.tsx
-msgctxt "XB8TeT"
-msgid "Every name and email, what each person wants to do and how far they got."
+msgctxt "Hl0YPd"
+msgid "Names and emails, what each person wants to do and how far they got."
 msgstr ""
 
 #. Describes a picture for people who can't see it.
@@ -337,8 +337,8 @@ msgstr ""
 
 #. Answers “Can the bill surprise me?” on the companies' prices page.
 #: src/components/price-questions.tsx
-msgctxt "vdHrmY"
-msgid "Not if you set a monthly limit. You pick any amount. When you reach it, nobody is stopped in the middle of a lesson, and new lessons use each person’s own Zoonk plan."
+msgctxt "FtpDGD"
+msgid "Not if you set a monthly limit. When you reach it, nobody is stopped in the middle of a lesson, and new lessons use each person’s own Zoonk plan."
 msgstr ""
 
 #. A company asking whether it can pay more than it expected.
@@ -409,8 +409,8 @@ msgstr ""
 
 #. On the prices card, what a company gets to see about its learners.
 #: src/components/prices.tsx
-msgctxt "wk1Xtk"
-msgid "Everyone’s name, email, questions and progress"
+msgctxt "EUDvCF"
+msgid "Names, emails, questions and progress"
 msgstr ""
 
 #. On the prices card, what a company gets: it can run its page by asking its own AI, such as Claude or ChatGPT.

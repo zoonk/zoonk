@@ -47,7 +47,7 @@ async function writeNotice(notice: OwedBillNotice): Promise<Words> {
         description:
           "Email to a company's owners. {limit} is the monthly limit they chose for the whole bill.",
         message:
-          "You set a {limit} limit. Until next month, new lessons use each learner's own plan. Lessons already started keep going.",
+          "You set a {limit} limit. Until next month, new lessons use each learner’s own plan. Lessons already started keep going.",
         values: { limit },
       }),
       title: t({
@@ -60,24 +60,24 @@ async function writeNotice(notice: OwedBillNotice): Promise<Words> {
       body: t({
         description: "Email to a company's owners. {date} is a day, such as December 29.",
         message:
-          "Update your card by {date}. After that, new lessons will use each learner's own plan.",
+          "Update your card by {date}. After that, new lessons will use each learner’s own plan.",
         values: { date: formatDay(notice.sponsorEndsAt, locale) },
       }),
       title: t({
         description: "Email subject. {company} is the company whose bill it is.",
-        message: "{company}'s payment didn't go through",
+        message: "{company}’s payment didn’t go through",
         values: { company },
       }),
     },
     usageJump: {
       body: t({
         description: "Email to a company's owners who set no monthly limit.",
-        message: "It's at {total} so far. You can set a monthly limit in Billing.",
+        message: "It’s at {total} so far. You can set a monthly limit in Billing.",
         values: { total },
       }),
       title: t({
         description: "Email subject. {company} is the company whose bill it is.",
-        message: "{company}'s bill is much higher than last month",
+        message: "{company}’s bill is much higher than last month",
         values: { company },
       }),
     },
