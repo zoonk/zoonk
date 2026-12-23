@@ -64,7 +64,7 @@ struct CompanyMark: View {
 
   private var fill: Color {
     switch brand.kind {
-    case .zoonk: .muted
+    case .unrecognized, .zoonk: .muted
     case .company:
       brand.color.map { Color(.sRGB, red: $0.red, green: $0.green, blue: $0.blue) }
         ?? Color(.foreground)
@@ -73,7 +73,7 @@ struct CompanyMark: View {
 
   private var ink: Color {
     switch brand.kind {
-    case .zoonk: Color(.foreground)
+    case .unrecognized, .zoonk: Color(.foreground)
     case .company: brand.color.map { $0.takesBlackInk ? .black : .white } ?? Color(.background)
     }
   }

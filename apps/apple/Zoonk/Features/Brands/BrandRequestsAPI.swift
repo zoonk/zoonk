@@ -96,9 +96,12 @@ extension BrandRequestsAPI {
     switch output {
     case .ok(let response): return .started(goalID: try response.body.json.goalId)
     case .created(let response): return .started(goalID: try response.body.json.goalId)
-    case .code402: return .subscriptionNeeded
-    case .conflict(let response):
-      return try response.body.json.error.code == "OPENING_CLOSED" ? .jobClosed : .consentNeeded
+    case .code402(let response) where try response.body.json.error.code == "PLUS_REQUIRED":
+      return .subscriptionNeeded
+    case .conflict(let response) where try response.body.json.error.code == "OPENING_CLOSED":
+      return .jobClosed
+    case .conflict(let response) where try response.body.json.error.code == "CONSENT_NEEDED":
+      return .consentNeeded
     case .forbidden(let response): throw OnboardingAPI.error(try response.body.json)
     case .tooManyRequests(let response): throw OnboardingAPI.error(try response.body.json)
     case .unauthorized: throw APIError.unauthorized
@@ -129,7 +132,6 @@ extension BrandRequest {
 }
 
 extension BrandRequest.Status {
-  /// A status this build doesn't know can still be read again or changed.
   fileprivate init(_ status: Components.Schemas.BrandRequest.StatusPayload) {
     self =
       switch status {
@@ -138,7 +140,8 @@ extension BrandRequest.Status {
       case .reading: .reading
       case .unclear: .unclear
       case .unsafe: .unsafe
-      case .failed, .unrecognized: .failed
+      case .failed: .failed
+      case .unrecognized: .unrecognized
       }
   }
 }

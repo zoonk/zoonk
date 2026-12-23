@@ -9,6 +9,8 @@ struct BrandRequest: Equatable, Identifiable, Sendable {
     case helps
     case reading
     case unclear
+    /// Added after this version came out: it can't show what the request came to, only what was sent.
+    case unrecognized
     case unsafe
   }
 

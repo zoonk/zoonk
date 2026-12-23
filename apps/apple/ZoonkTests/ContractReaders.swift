@@ -314,6 +314,29 @@ let contractReaders: [String: ContractReader] = [
   "getOwnMindMap": { try await OwnMindMapsAPI(clients: $0).map(token: "t", id: "1") },
   "getSharedMindMap": { try await OwnMindMapsAPI(clients: $0).sharedMap(code: "1") },
   "listOwnMindMaps": { try await OwnMindMapsAPI(clients: $0).list(token: "t") },
+  // Brands
+  "listBrands": {
+    try await BrandsAPI(clients: $0).list(language: "en", query: nil, cursor: nil)
+  },
+  "getBrand": { try await BrandsAPI(clients: $0).profile(slug: "1", language: "en") },
+  "listBrandOpenings": { try await BrandsAPI(clients: $0).jobs(slug: "1") },
+  "getBrandOpening": {
+    try await BrandsAPI(clients: $0).job(slug: "1", brandSlug: "1", language: "en")
+  },
+  "listFollowedBrands": { try await BrandsAPI(clients: $0).followed(token: "t", language: "en") },
+  "getFollowedBrandNews": {
+    try await BrandsAPI(clients: $0).news(token: "t", language: "en") as Any
+  },
+  "getBrandFollow": { try await BrandsAPI(clients: $0).follow(token: "t", brandID: "1") },
+  "listSharedCompanies": { try await BrandsAPI(clients: $0).sharing(token: "t") },
+  "getBrandRequest": { try await BrandRequestsAPI(clients: $0).read(id: "1", token: "t") },
+  "createBrandRequest": {
+    try await BrandRequestsAPI(clients: $0).send(
+      "Words", files: [], to: "1", replacing: nil, token: "t")
+  },
+  "createBrandRequestGeneration": {
+    try await BrandRequestsAPI(clients: $0).readAgain(id: "1", token: "t")
+  },
   // Courses and progress
   "listCourses": {
     try await CourseCatalogAPI(clients: $0).listCourses(
