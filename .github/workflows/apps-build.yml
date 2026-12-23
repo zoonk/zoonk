@@ -7,6 +7,11 @@ on:
     types: [published]
   # `gh workflow run apps-build.yml --ref v2.14.0` builds a release again.
   workflow_dispatch:
+    inputs:
+      replace-review:
+        description: Upload the Android app even if that cancels a version Google is reviewing
+        type: boolean
+        default: false
 
 concurrency:
   group: ${{ github.workflow }}${{ github.event.release.prerelease && '-prerelease' || '' }}
@@ -67,19 +72,19 @@ jobs:
           APP_STORE_CONNECT_KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
           APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
         working-directory: scripts/deploy
-        run: bundle exec fastlane ios uploaded
+        run: bundle exec fastlane ios needed
 
       # `simulator` restores the Swift packages and the generated client without main's Debug build, which a Release
       # archive can't use.
       - name: Restore Swift packages
-        if: steps.store.outputs.uploaded == 'false'
+        if: steps.store.outputs.needed == 'true'
         uses: ./.github/actions/apple-last-build
         with:
           build: simulator
 
       - name: Install the store certificate and profile
         id: signing
-        if: steps.store.outputs.uploaded == 'false'
+        if: steps.store.outputs.needed == 'true'
         env:
           APPLE_CERTIFICATE_P12: ${{ secrets.APPLE_CERTIFICATE_P12 }}
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
@@ -89,7 +94,7 @@ jobs:
           echo "profile=$profile" >> "$GITHUB_OUTPUT"
 
       - name: Archive and export the app
-        if: steps.store.outputs.uploaded == 'false'
+        if: steps.store.outputs.needed == 'true'
         env:
           PROFILE: ${{ steps.signing.outputs.profile }}
           XCODEBUILD_ARGUMENTS: >-
@@ -100,7 +105,7 @@ jobs:
         run: make -C apps/apple archive ipa
 
       - name: Upload debug symbols to Sentry
-        if: steps.store.outputs.uploaded == 'false'
+        if: steps.store.outputs.needed == 'true'
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_CLI: https://github.com/getsentry/sentry-cli/releases/download/3.8.4/sentry-cli-Darwin-universal
@@ -113,7 +118,7 @@ jobs:
             apps/apple/DerivedData/Zoonk.xcarchive/dSYMs
 
       - name: Upload the app to TestFlight
-        if: steps.store.outputs.uploaded == 'false'
+        if: steps.store.outputs.needed == 'true'
         env:
           APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           APP_STORE_CONNECT_KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
@@ -143,6 +148,7 @@ jobs:
       PNPM_CONFIG_RUNTIME: "false"
       # The version this Android Gradle Plugin asks for. Without it the bundle carries no native symbols.
       NDK: ndk;28.2.13676358
+      REPLACE_REVIEW: ${{ inputs.replace-review }}
       VERSION: ${{ needs.version.outputs.version }}
     steps:
       - name: Check out the release
@@ -159,43 +165,43 @@ jobs:
           service_account: ${{ secrets.GOOGLE_SERVICE_ACCOUNT }}
           workload_identity_provider: ${{ secrets.GOOGLE_WORKLOAD_IDENTITY_PROVIDER }}
 
-      - name: Look for this build in Google Play
+      - name: Look for this build, or a review it would cancel, in Google Play
         id: store
         working-directory: scripts/deploy
-        run: bundle exec fastlane android uploaded
+        run: bundle exec fastlane android needed
 
       - name: Setup Node.js
-        if: steps.store.outputs.uploaded == 'false'
+        if: steps.store.outputs.needed == 'true'
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: package.json
 
       - name: Setup pnpm
-        if: steps.store.outputs.uploaded == 'false'
+        if: steps.store.outputs.needed == 'true'
         uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           node-version-file: false
 
       # The build generates the app's translations with these.
       - name: Install the translation generator
-        if: steps.store.outputs.uploaded == 'false'
+        if: steps.store.outputs.needed == 'true'
         run: pnpm install --frozen-lockfile --prod --ignore-scripts --filter @zoonk/i18n
 
       - name: Set up JDK 25
-        if: steps.store.outputs.uploaded == 'false'
+        if: steps.store.outputs.needed == 'true'
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: 25
 
       - name: Restore the last build
-        if: steps.store.outputs.uploaded == 'false'
+        if: steps.store.outputs.needed == 'true'
         uses: ./.github/actions/android-last-build
         with:
           build: release
 
       - name: Build the signed bundle and upload its mapping to Sentry
-        if: steps.store.outputs.uploaded == 'false'
+        if: steps.store.outputs.needed == 'true'
         env:
           GRADLE_ARGUMENTS: >-
             --no-daemon --console=plain --no-build-cache -Pkotlin.daemon.jvmargs="-Xmx4g -XX:+UseParallelGC"
@@ -211,7 +217,7 @@ jobs:
           make -C apps/android release
 
       - name: Upload the app to Play's internal testing
-        if: steps.store.outputs.uploaded == 'false'
+        if: steps.store.outputs.needed == 'true'
         env:
           AAB: ${{ github.workspace }}/apps/android/app/build/outputs/bundle/release/app-release.aab
         working-directory: scripts/deploy

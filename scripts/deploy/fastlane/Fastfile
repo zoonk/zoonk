@@ -11,9 +11,15 @@ def version = ENV.fetch("VERSION")
 def build = ENV.fetch("BUILD")
 def notes(store) = JSON.parse(ENV.fetch("NOTES")).fetch(store)
 
-def report(uploaded)
-  $stdout.puts("::notice::The store already has #{version} (#{build}), so there's nothing to build.") if uploaded
-  File.write(ENV.fetch("GITHUB_OUTPUT"), "uploaded=#{uploaded}\n", mode: "a")
+def report(uploaded:, in_review: false)
+  if uploaded
+    $stdout.puts("::notice::The store already has #{version} (#{build}), so there's nothing to build.")
+  elsif in_review
+    $stdout.puts("::warning::Google is reviewing a version, and any upload would cancel that review, so #{version} wasn't " \
+      "built for Android. Once the review ends, run: gh workflow run apps-build.yml --ref v#{version}")
+  end
+
+  File.write(ENV.fetch("GITHUB_OUTPUT"), "needed=#{!uploaded && !in_review}\n", mode: "a")
 end
 
 platform :ios do
@@ -79,9 +85,9 @@ platform :ios do
     sleep(15) while locked.call
   end
 
-  desc "Say whether App Store Connect already has this build"
-  lane :uploaded do
-    report(!find_build.call(find_app.call).nil?)
+  desc "Say whether this build still has to be made"
+  lane :needed do
+    report(uploaded: !find_build.call(find_app.call).nil?)
   end
 
   desc "Upload the build at IPA to TestFlight"
@@ -131,30 +137,43 @@ platform :android do
   # Written by google-github-actions/auth: it names the federated login and holds no key.
   credentials = -> { ENV.fetch("GOOGLE_APPLICATION_CREDENTIALS") }
 
-  desc "Say whether Google Play already has this build"
-  lane :uploaded do
+  # Google cancels a review in progress when anything new is committed, the internal track included, unless told not to.
+  replace_review = -> { ENV["REPLACE_REVIEW"] == "true" }
+
+  open_play = lambda do
     Supply.config = FastlaneCore::Configuration.create(
       Supply::Options.available_options, { package_name: APP, json_key: credentials.call }
     )
-    play = Supply::Client.make_from_config
+    Supply::Client.make_from_config
+  end
+
+  desc "Say whether this build still has to be made, which waits while Google reviews a version"
+  lane :needed do
+    play = open_play.call
     play.begin_edit(package_name: APP)
     uploaded = play.aab_version_codes.include?(build.to_i)
     play.abort_current_edit
-    report(uploaded)
+
+    waiting = ["RELEASE_LIFECYCLE_STATE_IN_REVIEW", "RELEASE_LIFECYCLE_STATE_QUEUED"]
+    in_review = !uploaded && !replace_review.call &&
+      play.list_track_release_summaries(APP, "production").any? do |release|
+        waiting.include?(release.release_lifecycle_state)
+      end
+
+    report(uploaded: uploaded, in_review: in_review)
   end
 
   desc "Upload the bundle at AAB to the internal testing track"
   lane :upload do
-    upload_to_play_store(
-      json_key: credentials.call,
-      aab: ENV.fetch("AAB"),
-      track: "internal",
-      skip_upload_apk: true,
-      skip_upload_metadata: true,
-      skip_upload_changelogs: true,
-      skip_upload_images: true,
-      skip_upload_screenshots: true
-    )
+    play = open_play.call
+    play.begin_edit(package_name: APP)
+    code = play.upload_bundle(ENV.fetch("AAB"))
+    release = AndroidPublisher::TrackRelease.new(status: Supply::ReleaseStatus::COMPLETED, version_codes: [code])
+    play.update_track("internal", AndroidPublisher::Track.new(track: "internal", releases: [release]))
+
+    # A review may have started since the build did, and fastlane has no option for this.
+    play.client.request_options.query = { "changesInReviewBehavior" => "ERROR_IF_IN_REVIEW" } unless replace_review.call
+    play.commit_current_edit!
   end
 
   desc "Send the build already on the internal track to production, live for everyone once approved"
