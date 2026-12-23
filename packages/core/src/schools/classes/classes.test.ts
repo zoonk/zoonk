@@ -6,7 +6,7 @@ import { askSchool, changeSchool } from "../access/run-school-capability";
 import { giveCourseToClass, giveCourseToGrade, takeCourseFromGrade } from "../courses/give-course";
 import { getMyAreas } from "../schools/my-schools";
 import { switchSchoolTool } from "../settings/change-tools";
-import { changeClass, removeClassSubject } from "./change-class";
+import { changeClass, removeClassSubject, setSubjectHours } from "./change-class";
 import { listClasses } from "./list-classes";
 import { makeClass } from "./make-class";
 import { seeClassSetup } from "./see-class-setup";
@@ -72,6 +72,57 @@ describe("classes", () => {
 
     await expect(askSchool(listClasses, { schoolId })).resolves.toStrictEqual({
       status: "notFound",
+    });
+  });
+
+  it("tells a school when its teacher has two classes at once, and never what they do in another", async () => {
+    const theo = await userFixture();
+    const nine = [{ day: 1, ends: "09:50", starts: "09:00" }];
+
+    const staff = [
+      { email: theo.email, name: THEO, place: { inClass: "6A", subject: "math" }, role: "teacher" },
+    ] as const;
+
+    const first = await makeOneSchool({ classes: CLASSES, staff });
+
+    await changeSchool(setSubjectHours, {
+      classSubjectId: first.subjectId("6A", "math"),
+      meets: nine,
+    });
+
+    const second = await makeOneSchool({ classes: CLASSES, staff });
+
+    await changeSchool(setSubjectHours, {
+      classSubjectId: second.subjectId("6A", "math"),
+      meets: nine,
+    });
+
+    const setup = await askSchool(seeClassSetup, { classId: second.classId("6A") });
+
+    expect(setup).toMatchObject({ data: { subjects: [{ clash: null, key: "math" }, {}] } });
+
+    await second.within((db) =>
+      db.classSubject.update({
+        data: { meets: nine },
+        where: { id: second.subjectId("7B", "math") },
+      }),
+    );
+
+    await changeSchool(setSubjectTeacher, {
+      classSubjectId: second.subjectId("7B", "math"),
+      personId: second.personId(THEO),
+    });
+
+    const both = await askSchool(seeClassSetup, { classId: second.classId("6A") });
+
+    expect(both).toMatchObject({
+      data: { subjects: [{ clash: { className: "7B" }, key: "math" }, {}] },
+    });
+
+    await signInToSchool(theo);
+
+    await expect(askSchool(listClasses, { schoolId: first.schoolId })).resolves.toMatchObject({
+      data: { classes: [{ id: first.classId("6A") }] },
     });
   });
 

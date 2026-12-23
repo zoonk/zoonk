@@ -1,12 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { readLearningCommons } from "./learning-commons";
 
-const SCHOOL = JSON.stringify(["K", "1", "2"]);
+const SCHOOL = ["K", "1", "2"];
 
-function toItemLine(identifier: string, description: string, type?: string) {
+function toItemLine({
+  description,
+  grades = SCHOOL,
+  identifier,
+  type,
+}: {
+  description: string;
+  grades?: string[];
+  identifier: string;
+  type?: string;
+}) {
   const properties = {
     description,
-    gradeLevel: SCHOOL,
+    gradeLevel: JSON.stringify(grades),
     jurisdiction: "Oregon",
     normalizedStatementType: type,
   };
@@ -41,21 +51,25 @@ const FRAMEWORK = JSON.stringify({
 const LINES = {
   nodes: [
     FRAMEWORK,
-    toItemLine("practice", "Model with mathematics.", "Standard"),
-    toItemLine("grade", "Grade 1"),
-    toItemLine("domain", "Algebraic reasoning"),
-    toItemLine("add", "Add within 20.", "Standard"),
+    toItemLine({ description: "Model it.", identifier: "practice", type: "Standard" }),
+    toItemLine({ description: "Grade 1", identifier: "grade" }),
+    toItemLine({ description: "Algebraic reasoning", identifier: "domain" }),
+    toItemLine({ description: "Add within 20.", identifier: "add", type: "Standard" }),
+    toItemLine({ description: "Grade 2", grades: ["2"], identifier: "own" }),
+    toItemLine({ description: "Tell time.", grades: ["1", "2"], identifier: "shared" }),
   ],
   relationships: [
     toChildLine("framework", "practice"),
     toChildLine("framework", "grade"),
     toChildLine("grade", "domain"),
     toChildLine("domain", "add"),
+    toChildLine("framework", "own"),
+    toChildLine("own", "shared"),
   ],
 };
 
 describe(readLearningCommons, () => {
-  it("puts what's under a grade's heading in that grade, not the whole school's", async () => {
+  it("reads the grade from a heading that carries the whole school's, and leaves shared statements be", async () => {
     const curricula = await Array.fromAsync(
       readLearningCommons({
         async *openLines(file) {
@@ -71,6 +85,8 @@ describe(readLearningCommons, () => {
       ["grade", ["1"]],
       ["domain", ["1"]],
       ["add", ["1"]],
+      ["own", ["2"]],
+      ["shared", ["1", "2"]],
     ]);
   });
 });

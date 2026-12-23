@@ -132,12 +132,14 @@ const ONE_GRADE = /^(?:Grade (?<number>\d{1,2})|Kindergarten)$/u;
 
 /**
  * Oregon's mathematics gives every statement of a school the whole school's grades, under a heading that
- * says which one it's for. Anywhere else a heading like it and what's under it already agree.
+ * says which one it's for, and carries them all too. Anywhere else the heading has just its own grade, and
+ * what's under it can be for more: a statement for grades 6 to 8 hangs from all three.
  */
 function readHeadingGrade({ properties }: ItemNode): string | null {
   const found = ONE_GRADE.exec(properties.description ?? "");
   const grade = found && (found.groups?.number ?? "K");
-  return grade && properties.gradeLevel.includes(grade) ? grade : null;
+  const isWider = properties.gradeLevel.length > 1;
+  return grade && isWider && properties.gradeLevel.includes(grade) ? grade : null;
 }
 
 function toItem({
