@@ -487,12 +487,16 @@ model PersonNote {
   kind        String
   /// Sealed.
   words       String?
+  /// Everyone with this child must know it: an allergy, a medicine to give in an emergency. It's read with
+  /// their name, by any of the staff who have them that day.
+  isAlert     Boolean        @default(false) @map("is_alert")
   happenedOn  DateTime       @map("happened_on") @db.Date
   writtenById String?        @map("written_by_id") @db.Uuid
   createdAt   DateTime       @default(now()) @map("created_at")
   updatedAt   DateTime       @default(now()) @updatedAt @map("updated_at")
 
   @@index([personId, happenedOn])
+  @@index([personId], map: "person_notes_alerts_idx", where: raw("is_alert"))
   @@map("person_notes")
 }
 

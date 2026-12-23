@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { purgeEndedSchoolSessions } from "../schools/sessions/end-school-session";
 
 /**
  * A rotated refresh token stays until it expires: presenting one again is how the OAuth provider
@@ -25,19 +26,21 @@ export async function purgeExpiredAuthRecords(): Promise<{
 }> {
   const now = new Date();
 
-  const [sessions, recordsPurged, deviceCodes, oauthTokensPurged] = await Promise.all([
-    prisma.session.deleteMany({ where: { expiresAt: { lt: now } } }),
-    prisma.$executeRaw`
+  const [sessions, recordsPurged, deviceCodes, oauthTokensPurged, schoolSessions] =
+    await Promise.all([
+      prisma.session.deleteMany({ where: { expiresAt: { lt: now } } }),
+      prisma.$executeRaw`
       DELETE FROM access_records
       WHERE created_at < ${now}::timestamp - INTERVAL '6 months'
     `,
-    prisma.deviceCode.deleteMany({ where: { expiresAt: { lt: now } } }),
-    purgeExpiredOauthTokens(now),
-  ]);
+      prisma.deviceCode.deleteMany({ where: { expiresAt: { lt: now } } }),
+      purgeExpiredOauthTokens(now),
+      purgeEndedSchoolSessions(now),
+    ]);
 
   return {
     oauthRecordsPurged: deviceCodes.count + oauthTokensPurged,
     recordsPurged,
-    sessionsPurged: sessions.count,
+    sessionsPurged: sessions.count + schoolSessions,
   };
 }

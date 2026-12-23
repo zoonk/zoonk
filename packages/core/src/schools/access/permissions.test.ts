@@ -7,12 +7,11 @@ import {
   type SchoolWorld,
   type WorldPlace,
   makeSchoolWorld,
-  signOutOfSchool,
 } from "../_test-utils/school-world";
+import { signOutOfSchool } from "../_test-utils/sign-in";
 import { SCHOOL_CAPABILITIES } from "../capabilities";
 import { type SchoolCapability } from "./define-school-capability";
 import { runSchoolCapability } from "./run-school-capability";
-import { recordSecondStep } from "./second-step";
 
 const FORGED: WorldPlace = {
   classId: randomUUID(),
@@ -34,28 +33,35 @@ async function whoGetsIn({
   test: CapabilityCase;
   world: SchoolWorld;
 }): Promise<Persona[]> {
-  const answers: { persona: Persona; status: string }[] = [];
+  const ask = (persona: Persona) =>
+    world.as(persona, async () => {
+      const { status } = await runSchoolCapability({ capability, sent: test.input(place, world) });
 
-  // Signing in is one mocked session for the whole file, so each person takes a turn.
-  for (const persona of PERSONAS) {
-    // oxlint-disable-next-line no-await-in-loop -- One person is signed in at a time.
-    const sessionId = await world.signIn(persona);
+      return { persona, status };
+    });
 
-    if (persona !== "student") {
-      // oxlint-disable-next-line no-await-in-loop -- The same person's second step.
-      await recordSecondStep({ sessionId, userId: world.accounts[persona].id });
-    }
+  // A change that's put back has one person try it at a time.
+  const answers = test.undo
+    ? await PERSONAS.reduce<Promise<Awaited<ReturnType<typeof ask>>[]>>(
+        async (earlier, persona) => {
+          const done = await earlier;
+          const answer = await ask(persona);
 
-    // oxlint-disable-next-line no-await-in-loop -- The same person's try.
-    const { status } = await runSchoolCapability({ capability, sent: test.input(place) });
-    answers.push({ persona, status });
-  }
+          await test.undo?.(world);
 
-  const wrong = answers.filter(({ status }) => status !== "ready" && status !== "notFound");
+          return [...done, answer];
+        },
+        Promise.resolve([]),
+      )
+    : await Promise.all(PERSONAS.map((persona) => ask(persona)));
+
+  // A refusal is an answer too: only someone who got in hears it.
+  const known = new Set(["notFound", "ready", "refused"]);
+  const wrong = answers.filter(({ status }) => !known.has(status));
 
   expect(wrong).toStrictEqual([]);
 
-  return answers.filter(({ status }) => status === "ready").map(({ persona }) => persona);
+  return answers.filter(({ status }) => status !== "notFound").map(({ persona }) => persona);
 }
 
 describe("who can do what in a school", () => {
@@ -121,7 +127,7 @@ describe("who can do what in a school", () => {
         signOutOfSchool();
 
         await expect(
-          runSchoolCapability({ capability, sent: test.input(world.home) }),
+          runSchoolCapability({ capability, sent: test.input(world.home, world) }),
         ).resolves.toStrictEqual({ status: "signedOut" });
       });
     },
