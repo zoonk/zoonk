@@ -1,9 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { type User, prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { headers } from "next/headers";
-import { vi } from "vitest";
-import { mockAccountSession, mockSession } from "../../_test-utils/mock-session";
+import { recordSecondStep } from "../access/second-step";
+import { workInSchool } from "../access/work-in-school";
 import {
   type SeededAdult,
   type SeededSchool,
@@ -14,9 +12,17 @@ import {
   seededSubjectId,
   writeSchool,
 } from "../seed/write-school";
-import { SCHOOL_SESSION_HEADER, digestToken } from "../sessions/school-session-token";
-
-const FAR = new Date("2099-01-01");
+import { SCHOOL_SESSION_HEADER } from "../sessions/school-session-token";
+import {
+  type Account,
+  type Identity,
+  type SchoolSessionInput,
+  addSchoolSession,
+  addSession,
+  asSomeone,
+  signInToSchool,
+  signInWithSchoolSession,
+} from "./sign-in";
 
 /** Class 6A is the one everybody below has something to do with, and nobody has anything to do with 7B. */
 const CLASSES = [
@@ -57,7 +63,10 @@ const FAMILIES = {
   mother: { children: [{ maySee: true, name: AVA }], name: ["Maya", "Moss"], relation: "mother" },
 } as const;
 
-export type Persona = keyof typeof FAMILIES | keyof typeof STAFF | "student" | "townOffice";
+/** People with no account: a child, a mother on a phone she proved, and whoever holds a message's link. */
+type WithoutAccount = "linkHolder" | "motherByPhone" | "student";
+
+export type Persona = WithoutAccount | keyof typeof FAMILIES | keyof typeof STAFF | "townOffice";
 
 export const PERSONAS: readonly Persona[] = [
   "coordinator",
@@ -67,8 +76,10 @@ export const PERSONAS: readonly Persona[] = [
   "former",
   "helper",
   "homeroom",
+  "linkHolder",
   "mathTeacher",
   "mother",
+  "motherByPhone",
   "office",
   "principal",
   "student",
@@ -103,43 +114,8 @@ function toPlace({
   };
 }
 
-type Account = Pick<User, "email" | "id" | "name">;
-
-/** Signs in as an account whose session row is really there, since schools read it fresh. */
-export async function signInToSchool(account: Account): Promise<string> {
-  const session = await prisma.session.create({
-    data: { expiresAt: FAR, token: randomUUID(), userId: account.id },
-  });
-
-  vi.mocked(headers).mockResolvedValue(new Headers());
-  mockAccountSession({ sessionId: session.id, user: account });
-  return session.id;
-}
-
-export function signOutOfSchool(): void {
-  vi.mocked(headers).mockResolvedValue(new Headers());
-  mockSession(null);
-}
-
-/** Signs in a child or a family with a session of their own. */
-export async function signInWithSchoolSession({
-  kind = "student",
-  personId,
-  schoolId,
-}: {
-  kind?: "family" | "student";
-  personId: string;
-  schoolId: string;
-}): Promise<string> {
-  const token = randomUUID();
-
-  await prisma.schoolSession.create({
-    data: { endsAt: FAR, kind, personId, schoolId, tokenDigest: digestToken(token) },
-  });
-
-  mockSession(null);
-  vi.mocked(headers).mockResolvedValue(new Headers({ [SCHOOL_SESSION_HEADER]: token }));
-  return token;
+function isWithoutAccount(persona: Persona): persona is WithoutAccount {
+  return persona === "linkHolder" || persona === "motherByPhone" || persona === "student";
 }
 
 async function addAccounts<Key extends string>(
@@ -169,7 +145,7 @@ export async function makeSchoolWorld() {
   };
 
   const accounts = await addAccounts([
-    ...PERSONAS.filter((persona) => persona !== "student"),
+    ...PERSONAS.filter((persona) => !isWithoutAccount(persona)),
     "practicePrincipal",
     "strangerPrincipal",
     "teacherAndParent",
@@ -256,8 +232,52 @@ export async function makeSchoolWorld() {
   const placeOf = (key: string) => toPlace({ className: "6A", key, student: AVA });
   const home = placeOf(keys.home);
 
+  const motherId = seededPersonId(keys.home, FAMILIES.mother.name);
+
+  const delivery = await workInSchool(home.schoolId, ({ db }) =>
+    db.messageDelivery.create({
+      data: {
+        message: {
+          create: { aboutId: home.personId, language: "en", words: "Is Ava coming today?" },
+        },
+        person: { connect: { id: motherId } },
+      },
+    }),
+  );
+
+  const deliveryId = delivery?.id ?? "";
+
+  const withoutAccount: Record<WithoutAccount, SchoolSessionInput> = {
+    linkHolder: { deliveryId, kind: "family", personId: motherId, schoolId: home.schoolId },
+    motherByPhone: { kind: "family", personId: motherId, schoolId: home.schoolId },
+    student: { personId: home.personId, schoolId: home.schoolId },
+  };
+
+  const identified = new Map<Persona, Promise<Identity>>();
+
+  async function identify(persona: Persona): Promise<Identity> {
+    if (isWithoutAccount(persona)) {
+      const token = await addSchoolSession(withoutAccount[persona]);
+      const request = new Headers({ [SCHOOL_SESSION_HEADER]: token });
+      return { account: null, request, sessionId: null };
+    }
+
+    const account = accounts[persona];
+    const sessionId = await addSession(account);
+    await recordSecondStep({ sessionId, userId: account.id });
+    return { account, request: new Headers(), sessionId };
+  }
+
   return {
     accounts,
+    /** Runs as one of the first school's people, past their second step, beside anybody else. */
+    as: async <T>(persona: Persona, act: () => Promise<T>): Promise<T> => {
+      const identity = identified.get(persona) ?? identify(persona);
+      identified.set(persona, identity);
+      return asSomeone(await identity, act);
+    },
+    /** The mother's copy of a message about the child. */
+    deliveryId,
     home,
     /** Another class and another child of the same school. */
     homeElsewhere: toPlace({ className: "7B", key: keys.home, student: NOAH }),
@@ -265,8 +285,8 @@ export async function makeSchoolWorld() {
     sibling: placeOf(keys.sibling),
     /** Signs in as one of the first school's people. */
     signIn: (persona: Persona) =>
-      persona === "student"
-        ? signInWithSchoolSession({ personId: home.personId, schoolId: home.schoolId })
+      isWithoutAccount(persona)
+        ? signInWithSchoolSession(withoutAccount[persona])
         : signInToSchool(accounts[persona]),
     staffId: (persona: keyof typeof STAFF) => seededPersonId(keys.home, STAFF[persona].name),
     stranger: placeOf(keys.stranger),

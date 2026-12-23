@@ -1,6 +1,7 @@
 import "server-only";
 import { type Grant } from "./grants";
 import { type SchoolsDb } from "./in-schools";
+import { type FoundTarget } from "./targets";
 
 /**
  * Whether the reason someone may do this still stands, kept as it is until the change is saved. So ending a
@@ -10,10 +11,12 @@ export async function holdGrant({
   db,
   day,
   grant,
+  target,
 }: {
   db: SchoolsDb;
   day: Date;
   grant: Grant;
+  target: FoundTarget;
 }): Promise<boolean> {
   if (grant.audience === "staff") {
     const roles = await db.$queryRaw<unknown[]>`
@@ -21,6 +24,14 @@ export async function holdGrant({
         AND (ends_at IS NULL OR ends_at > (clock_timestamp() AT TIME ZONE 'UTC')) FOR SHARE`;
 
     return roles.length > 0;
+  }
+
+  if (grant.audience === "recipient") {
+    const guardians = await db.$queryRaw<unknown[]>`
+      SELECT id FROM guardians WHERE adult_id = ${grant.personId}::uuid AND child_id = ${target.personId}::uuid
+        AND (may_see OR gets_messages) FOR SHARE`;
+
+    return target.personId === null || guardians.length > 0;
   }
 
   if (grant.audience === "family") {
