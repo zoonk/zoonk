@@ -1,5 +1,6 @@
 import { type SchoolCapability } from "./access/define-school-capability";
 import { askToCorrectAlert, listAlerts, saveHealthNote } from "./people/health-notes";
+import { seeContract } from "./plans/see-contract";
 import {
   addSchoolToNetwork,
   joinNetwork,
@@ -22,5 +23,6 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   listAlerts,
   removeSchoolFromNetwork,
   saveHealthNote,
+  seeContract,
   seeSchoolLook,
 ];

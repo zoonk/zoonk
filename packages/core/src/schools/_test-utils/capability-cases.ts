@@ -90,6 +90,11 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
       words: "Peanuts. The pen is in the office",
     }),
   },
+  seeContract: {
+    can: ["finance", "principal"],
+    canElsewhere: ["finance", "principal"],
+    input: ({ schoolId }) => ({ schoolId }),
+  },
   seeSchoolLook: {
     can: SETTINGS_READERS,
     canElsewhere: SETTINGS_READERS,

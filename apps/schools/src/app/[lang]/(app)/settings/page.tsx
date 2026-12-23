@@ -1,7 +1,7 @@
 import { SchoolRootPage } from "@/components/app/school-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { SettingsList, SettingsListSkeleton } from "@/components/settings/settings-list";
-import { getCurrentSchool } from "@/lib/current-school";
+import { getCurrentSchool, hasSettings } from "@/lib/current-school";
 import { getSignedInPerson } from "@/lib/signed-in-person";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -20,8 +20,8 @@ async function Settings() {
     return <SignInGate next="/settings" />;
   }
 
-  return current?.areas.settings === "change" ? (
-    <SettingsList school={current.school.name} />
+  return current && hasSettings(current.areas) ? (
+    <SettingsList areas={current.areas} school={current.school} />
   ) : (
     notFound()
   );

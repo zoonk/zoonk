@@ -39,7 +39,7 @@ export function describeNeed(need: CustomerNeed): string {
       return `Asked to talk ${daysAgo(need.since)}`;
 
     case "confirm":
-      return `To confirm, asked ${daysAgo(need.since)}`;
+      return "To be confirmed";
 
     case "ended":
       return `Ended ${formatCount(need.days, "day")} ago`;

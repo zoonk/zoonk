@@ -1,4 +1,4 @@
-import { getCurrentSchool } from "@/lib/current-school";
+import { getCurrentSchool, hasSettings } from "@/lib/current-school";
 import { getSignedInPerson } from "@/lib/signed-in-person";
 import {
   PlaceBarAccountSkeleton,
@@ -9,8 +9,8 @@ import { AccountMenu } from "./account-menu";
 
 async function Account({ at }: { at: "bar" | "side" }) {
   const [person, current] = await Promise.all([getSignedInPerson(), getCurrentSchool()]);
-  const hasSettings = at === "bar" && current?.areas.settings === "change";
-  return person && <AccountMenu at={at} hasSettings={hasSettings} person={person} />;
+  const isInMenu = at === "bar" && hasSettings(current?.areas);
+  return person && <AccountMenu at={at} hasSettings={isInMenu} person={person} />;
 }
 
 export function SchoolSideAccount() {

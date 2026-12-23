@@ -5,9 +5,10 @@ import { type SchoolAudience } from "../access/grants";
 
 const DAY_MS = 86_400_000;
 /** How long everything goes on after a plan ends. */
-const NOTICE_DAYS = 30;
-/** How long a school can still read and take its records after that. */
+export const READ_ONLY_AFTER_DAYS = 30;
 const DOWNLOAD_DAYS = 90;
+/** How long a school can still read and take its records. */
+export const TAKEN_AFTER_DAYS = READ_ONLY_AFTER_DAYS + DOWNLOAD_DAYS;
 
 export type SchoolPlanName = ContractPlan<"schools">;
 
@@ -43,11 +44,11 @@ function isSchoolPlanName(name: string): name is SchoolPlanName {
 function getEndedState({ endsAt, now }: { endsAt: Date; now: Date }) {
   const days = (now.getTime() - endsAt.getTime()) / DAY_MS;
 
-  if (days < NOTICE_DAYS) {
+  if (days < READ_ONLY_AFTER_DAYS) {
     return "notice" as const;
   }
 
-  return days < NOTICE_DAYS + DOWNLOAD_DAYS ? ("readOnly" as const) : ("closed" as const);
+  return days < TAKEN_AFTER_DAYS ? ("readOnly" as const) : ("closed" as const);
 }
 
 export function toSchoolPlan({ now, plan }: { now: Date; plan: PlanNow | undefined }): SchoolPlan {

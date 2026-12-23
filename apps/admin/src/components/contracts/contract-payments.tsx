@@ -1,4 +1,4 @@
-import { AdminTableColumns } from "@/components/admin-table-columns";
+import { type AdminTableColumn, AdminTableColumns } from "@/components/admin-table-columns";
 import { AdminTableRow } from "@/components/admin-table-row";
 import { StateMark } from "@/components/state-mark";
 import { formatCount, formatDay } from "@/lib/format";
@@ -11,12 +11,12 @@ import { PaidButton } from "./paid-button";
 
 type Payment = ShownContract["payments"][number];
 
-const COLUMNS = [
+const COLUMNS: AdminTableColumn[] = [
   { label: "Due" },
-  { align: "right" as const, label: "Amount", size: "wide" as const },
-  { label: "State", size: "wide" as const },
-  { label: "Invoice" },
-  { align: "right" as const, label: "" },
+  { align: "right", label: "Amount", phone: "hide", size: "wide" },
+  { label: "State", phone: "fact", size: "wide" },
+  { label: "Invoice", phone: "hide" },
+  { align: "right", label: "" },
 ];
 
 function toIsoDay(day: Date): string {
@@ -64,12 +64,19 @@ export function ContractPayments({
     <AdminTableColumns columns={COLUMNS} emptyLabel="None." isEmpty={payments.length === 0}>
       {payments.map((payment) => {
         const { amount, dueOn, fileName, id, paidOn } = payment;
+        const price = amount === null ? "—" : formatMoney(amount, currency);
         const canBePaid = !paidOn && (id === next?.id || toIsoDay(dueOn) < today);
 
         return (
           <AdminTableRow key={id}>
-            <TableCell className="font-medium">{formatDay(dueOn)}</TableCell>
-            <TableCell numeric>{amount === null ? "—" : formatMoney(amount, currency)}</TableCell>
+            <TableCell className="font-medium">
+              {formatDay(dueOn)}
+              {/* A phone has no room for the amount's own column. */}
+              <span className="text-muted-foreground block font-mono text-xs font-normal md:hidden">
+                {price}
+              </span>
+            </TableCell>
+            <TableCell numeric>{price}</TableCell>
             <TableCell>
               <PaymentState isNext={id === next?.id} payment={payment} today={today} />
             </TableCell>
@@ -78,7 +85,7 @@ export function ContractPayments({
                 <InvoiceCell fileName={fileName} href={fileHref(id)} paymentId={id} />
               )}
             </TableCell>
-            <TableCell className="text-right">
+            <TableCell className="text-right max-md:col-span-full">
               {canBePaid && <PaidButton due={formatDay(dueOn)} paymentId={id} today={today} />}
             </TableCell>
           </AdminTableRow>

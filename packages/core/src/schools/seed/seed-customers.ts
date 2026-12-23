@@ -50,6 +50,8 @@ type Customer = {
   kind?: SchoolKind;
   name: string;
   place: string;
+  /** Who handles its money there, and signs in to see the contract. */
+  payer?: { email: string; name: readonly [string, string]; role: "finance" | "principal" };
   /** For each of its schools, or for itself. */
   schools: readonly { name: string; students: number }[];
   timeZone: string;
@@ -107,6 +109,7 @@ const CUSTOMERS: readonly Customer[] = [
     key: "seed-vale-verde",
     kind: "network",
     name: "Rede Vale Verde",
+    payer: { email: "vidal@zoonk.test", name: ["Teresa", "Vidal"], role: "finance" },
     place: "BR",
     schools: VALE_VERDE_SCHOOLS.map(([name, students]) => ({ name, students })),
     timeZone: "America/Sao_Paulo",
@@ -156,6 +159,7 @@ const CUSTOMERS: readonly Customer[] = [
     },
     key: "seed-maple-street",
     name: "Maple Street School",
+    payer: { email: "joan@zoonk.test", name: ["Joan", "Ellery"], role: "principal" },
     place: "US",
     schools: [{ name: "Maple Street School", students: 240 }],
     timeZone: "America/New_York",
@@ -175,7 +179,14 @@ function toUse(students: number, monthsAgo: number): MonthlyUse {
   };
 }
 
-async function writeCustomer({ schools, ...customer }: Customer): Promise<void> {
+async function writeCustomer({ payer, schools, ...customer }: Customer): Promise<void> {
+  if (payer) {
+    await prisma.user.createMany({
+      data: { email: payer.email, emailVerified: true, name: payer.name.join(" ") },
+      skipDuplicates: true,
+    });
+  }
+
   const shared = {
     classes: [],
     confirmed: true,
@@ -185,7 +196,7 @@ async function writeCustomer({ schools, ...customer }: Customer): Promise<void> 
     year: Number(today.slice(0, "YYYY".length)),
   };
 
-  await writeSchool({ ...shared, ...customer });
+  await writeSchool({ ...shared, ...customer, staff: payer ? [payer] : [] });
 
   const places =
     customer.kind === "network"

@@ -25,11 +25,11 @@ import { countryOf } from "./school-words";
 
 const COLUMNS: AdminTableColumn[] = [
   { label: "Name", twoLines: true },
-  { label: "Plan", size: "wide" },
-  { align: "right", label: "Students", size: "narrow" },
-  { label: "Pays by", size: "wide" },
-  { label: "Until" },
-  { label: "State", size: "text" },
+  { label: "Plan", phone: "hide", size: "wide" },
+  { align: "right", label: "Students", phone: "hide", size: "narrow" },
+  { label: "Pays by", phone: "hide", size: "wide" },
+  { label: "Until", phone: "hide" },
+  { label: "State", phone: "fact", size: "text" },
 ];
 
 const VIEW_LABELS: Record<CustomerView, string> = {
