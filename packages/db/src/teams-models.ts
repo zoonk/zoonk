@@ -30,7 +30,7 @@ export const TEAMS_COMPANY_MODELS: readonly TeamsCompanyModel[] = databaseSchema
   .filter((name) => isTeamsCompanyModel(name));
 
 type Operation<Model extends TeamsModel> = Models[Model]["operations"];
-type Data<Args> = Args extends { data: infer Written } ? Written : never;
+type Data<Args> = Args extends { data: infer Sent } ? Sent : never;
 
 export type TeamsRow<Model extends TeamsModel> = Models[Model]["payload"]["scalars"];
 export type TeamsColumn<Model extends TeamsModel> = Extract<keyof TeamsRow<Model>, string>;

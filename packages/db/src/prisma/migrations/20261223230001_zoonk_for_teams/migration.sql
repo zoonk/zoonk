@@ -249,6 +249,7 @@ CREATE TABLE "teams_people" (
     "notice_read_on" DATE,
     "buddy_id" UUID,
     "buddy_until" DATE,
+    "leaves_on" DATE,
     "left_on" DATE,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -307,6 +308,7 @@ CREATE TABLE "teams_links" (
     "person_id" UUID,
     "group_id" UUID,
     "assignment_id" UUID,
+    "made_by_id" UUID,
     "shows" JSONB,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -364,6 +366,7 @@ CREATE TABLE "teams_editions" (
     "course_id" UUID NOT NULL,
     "chapter_ids" UUID[] DEFAULT ARRAY[]::UUID[],
     "ready_at" TIMESTAMP(3),
+    "read_lesson_ids" UUID[] DEFAULT ARRAY[]::UUID[],
     "behind_since" TIMESTAMP(3),
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -546,6 +549,7 @@ CREATE TABLE "teams_notes" (
     "answer_by" DATE,
     "answer" TEXT,
     "answered_at" TIMESTAMP(3),
+    "answer_seen_at" TIMESTAMP(3),
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
@@ -606,6 +610,7 @@ CREATE TABLE "teams_shown_practices" (
     "answer" TEXT,
     "answer_line" INTEGER,
     "answered_at" TIMESTAMP(3),
+    "answer_seen_at" TIMESTAMP(3),
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
@@ -794,6 +799,9 @@ CREATE INDEX "teams_links_organization_id_group_id_idx" ON "teams_links"("organi
 
 -- CreateIndex
 CREATE INDEX "teams_links_organization_id_assignment_id_idx" ON "teams_links"("organization_id", "assignment_id");
+
+-- CreateIndex
+CREATE INDEX "teams_links_organization_id_made_by_id_idx" ON "teams_links"("organization_id", "made_by_id");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "teams_links_organization_id_id_key" ON "teams_links"("organization_id", "id");
@@ -1076,6 +1084,9 @@ ALTER TABLE "teams_links" ADD CONSTRAINT "teams_links_organization_id_group_id_f
 ALTER TABLE "teams_links" ADD CONSTRAINT "teams_links_organization_id_assignment_id_fkey" FOREIGN KEY ("organization_id", "assignment_id") REFERENCES "teams_assignments"("organization_id", "id") ON DELETE NO ACTION ON UPDATE CASCADE;
 
 -- AddForeignKey
+ALTER TABLE "teams_links" ADD CONSTRAINT "teams_links_organization_id_made_by_id_fkey" FOREIGN KEY ("organization_id", "made_by_id") REFERENCES "teams_people"("organization_id", "id") ON DELETE NO ACTION ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE "teams_imports" ADD CONSTRAINT "teams_imports_organization_id_fkey" FOREIGN KEY ("organization_id") REFERENCES "teams_companies"("organization_id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
@@ -1261,8 +1272,7 @@ ALTER TABLE teams_works ADD CONSTRAINT teams_works_kind_check CHECK (
 CREATE FUNCTION check_teams_company_organization() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM organizations WHERE id = NEW.organization_id AND kind = 'teams') THEN
-    RAISE EXCEPTION 'A Teams company needs an organization of kind teams: %', NEW.organization_id
-      USING ERRCODE = 'foreign_key_violation';
+    RAISE EXCEPTION 'A Teams company needs an organization of kind teams: %', NEW.organization_id;
   END IF;
 
   RETURN NEW;
@@ -1286,8 +1296,7 @@ FOR EACH ROW WHEN (OLD.kind = 'teams') EXECUTE FUNCTION delete_teams_company();
 
 CREATE FUNCTION refuse_teams_kind_change() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
-  RAISE EXCEPTION 'An organization is of kind teams from the start, or never: %', OLD.id
-    USING ERRCODE = 'check_violation';
+  RAISE EXCEPTION 'An organization is of kind teams from the start, or never: %', OLD.id;
 END
 $$;
 
@@ -1300,8 +1309,7 @@ EXECUTE FUNCTION refuse_teams_kind_change();
 CREATE FUNCTION refuse_public_teams_content() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF EXISTS (SELECT 1 FROM organizations WHERE id = NEW.organization_id AND kind = 'teams') THEN
-    RAISE EXCEPTION 'Everything a Teams company owns is private: % %', TG_TABLE_NAME, NEW.id
-      USING ERRCODE = 'check_violation';
+    RAISE EXCEPTION 'Everything a Teams company owns is private: % %', TG_TABLE_NAME, NEW.id;
   END IF;
 
   RETURN NEW;
@@ -1353,8 +1361,7 @@ BEGIN
     RETURN OLD;
   END IF;
 
-  RAISE EXCEPTION 'A proof of training is kept as it is until %: %', OLD.keep_until, OLD.id
-    USING ERRCODE = 'restrict_violation';
+  RAISE EXCEPTION 'A proof of training is kept as it is until %: %', OLD.keep_until, OLD.id;
 END
 $$;
 
@@ -1370,7 +1377,7 @@ BEGIN
     RETURN OLD;
   END IF;
 
-  RAISE EXCEPTION 'A company''s history only grows: %', OLD.id USING ERRCODE = 'restrict_violation';
+  RAISE EXCEPTION 'A company''s history only grows: %', OLD.id;
 END
 $$;
 
