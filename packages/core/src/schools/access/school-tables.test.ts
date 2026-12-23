@@ -159,6 +159,15 @@ describe("a school's tables", () => {
     });
   });
 
+  it("start every list empty, since a null one is found by no filter", async () => {
+    const lists = await prisma.$queryRaw`
+      SELECT c.relname || '.' || a.attname AS column FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid
+      WHERE pg_get_userbyid(c.relowner) = 'zoonk_schools_owner' AND c.relkind = 'r' AND a.attndims > 0
+        AND a.attnum > 0 AND NOT a.attisdropped AND NOT a.atthasdef`;
+
+    expect(lists).toStrictEqual([]);
+  });
+
   it("point at no account, lesson, skill or course", () => {
     const names = new Set(schoolModels.map(({ name }) => name));
 

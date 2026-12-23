@@ -1,4 +1,5 @@
 import "server-only";
+import { runWithAiClosed } from "@zoonk/ai/ai-lock";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { writeSchoolHistory } from "../history/write-history";
 import { refuseClosedYear } from "./closed-year";
@@ -172,7 +173,7 @@ export async function checkChange({
   return isPast ? { data: null, status: "ready" } : { status: "secondStepNeeded" };
 }
 
-export async function runChange({
+async function makeChange({
   capability,
   key,
   reader,
@@ -207,4 +208,9 @@ export async function runChange({
   }
 
   return outcome;
+}
+
+/** With every way to a model closed, unless the school's own gate opens it inside. */
+export function runChange(input: Parameters<typeof makeChange>[0]): Promise<Outcome> {
+  return runWithAiClosed(() => makeChange(input));
 }
