@@ -47,6 +47,24 @@ function toPrice({ price }: ContractTerms) {
   };
 }
 
+/** A request this plan can answer: one from nobody we knew yet, or from this same organization. */
+function findableRequest({
+  organizationId,
+  product,
+  requestId,
+}: {
+  organizationId: string;
+  product: ContractProduct;
+  requestId: string;
+}) {
+  return {
+    OR: [{ organizationId: null }, { organizationId }],
+    id: requestId,
+    product,
+    state: "asked" as const,
+  };
+}
+
 async function saveContract({
   input: { coveredIds, facts, requestId, terms },
   organizationId,
@@ -95,7 +113,7 @@ async function saveContract({
     ? tx.organizationContract.update({
         data,
         select: { id: true },
-        where: { id: requestId, product, state: "asked" },
+        where: findableRequest({ organizationId, product, requestId }),
       })
     : tx.organizationContract.create({ data, select: { id: true } }));
 
@@ -160,7 +178,7 @@ export async function giveContract({
   if (
     requestId &&
     (await prisma.organizationContract.count({
-      where: { id: requestId, product, state: "asked" },
+      where: findableRequest({ organizationId, product, requestId }),
     })) === 0
   ) {
     return { status: "notFound" };
