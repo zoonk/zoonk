@@ -3,11 +3,7 @@ import { defineRule } from "@oxlint/plugins";
 /** `FormData` gives each field as text or a file, which TypeScript already makes the action tell apart. */
 const UNCHECKED_TYPES = new Set(["FormData", "Unchecked"]);
 
-const FUNCTIONS = new Set([
-  "ArrowFunctionExpression",
-  "FunctionDeclaration",
-  "FunctionExpression",
-]);
+const FUNCTIONS = new Set(["ArrowFunctionExpression", "FunctionDeclaration", "FunctionExpression"]);
 
 function isServerDirective(statement) {
   return statement.type === "ExpressionStatement" && statement.directive === "use server";
@@ -107,9 +103,7 @@ export default defineRule({
     };
   },
   meta: {
-    docs: {
-      description: "A Server Action's arguments stay unusable until something checks them.",
-    },
+    docs: { description: "A Server Action's arguments stay unusable until something checks them." },
     messages: {
       hidden:
         "Declare the Server Action here as a function, so what it takes from the browser can be checked in this file.",
