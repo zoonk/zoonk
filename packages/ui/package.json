@@ -1,4 +1,8 @@
 {
+  "name": "@zoonk/ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
   "exports": {
     "./components/*": "./src/components/*.tsx",
     "./fonts": "./src/fonts.ts",
@@ -50,10 +54,6 @@
     "./styles/typography.css": "./src/styles/typography.css",
     "./turbopack": "./src/turbopack.ts"
   },
-  "name": "@zoonk/ui",
-  "version": "0.0.0",
-  "private": true,
-  "type": "module",
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest",
