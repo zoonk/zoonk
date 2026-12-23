@@ -8,8 +8,15 @@ import { askForContract } from "../../contracts/ask-for-contract";
 const TEAM = "hello@zoonk.com";
 const MAX_TEXT = 200;
 const MAX_WORDS = 2000;
-const text = z.string().trim().min(1).max(MAX_TEXT);
-const optional = z.string().trim().max(MAX_TEXT).nullable();
+/** One line, since the first is the email's subject and the request's name in Admin. */
+const line = z
+  .string()
+  .trim()
+  .max(MAX_TEXT)
+  .regex(/^[^\r\n]*$/u);
+
+const text = line.min(1);
+const optional = line.nullable();
 
 export const askToTalkSchema = z.strictObject({
   email: z.string().trim().toLowerCase().pipe(z.email().max(MAX_TEXT)),
