@@ -69,7 +69,7 @@ Vercel project settings select the build machine for every environment, includin
 
 Main, the API and Admin restore Vercel's build cache for the Turbopack cache their builds write: a warm one takes the API's compile from about 35 seconds to 3. A trimmed `node_modules` can't be installed over, so their installs remove the restored one first. The blog compiles in 3 seconds, so it builds without restoring and writes no Turbopack cache on Vercel. A build's log gives each phase, and its deployment's `duration.timeToContainerExit` is what Vercel bills.
 
-The public site's pictures (`apps/main/public/marketing/stills`) are Git LFS files. Main's build fetches them with `pnpm site-pictures:pull`, which fails instead of publishing broken pictures. Keep Git Large File Storage off in the Vercel projects: Vercel ignores `.lfsconfig` and downloads the saved eval results too, 1.4 GB on every build.
+The public sites' pictures (`public/marketing/stills` in Main and in the brands app) are Git LFS files. Each one's build fetches its own with `pnpm site-pictures:pull <app>`, which fails instead of publishing broken pictures. Keep Git Large File Storage off in the Vercel projects: Vercel ignores `.lfsconfig` and downloads the saved eval results too, 1.4 GB on every build.
 
 Every app keeps Next's default build worker count (one fewer than the cores). On-demand concurrency is a Vercel project setting and applies across its environments. Production deployment requests are submitted concurrently; their actual build start times depend on available build capacity.
 
