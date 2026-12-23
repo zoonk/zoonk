@@ -32,7 +32,7 @@ import { withLessonMarks } from "./_utils/lesson-marks";
 import { playableStepInclude } from "./_utils/lesson-rows";
 import { loadPlayableSteps } from "./_utils/load-playable-steps";
 import { withOwnFileNames } from "./_utils/own-file-names";
-import { showLessonSteps } from "./_utils/shown-step-options";
+import { lessonSeed, showLessonSteps } from "./_utils/shown-step-options";
 import { isDeferrablePractice } from "./_utils/unchecked-answers";
 import { type PlayableLibraryLesson } from "./playable-lesson";
 
@@ -335,10 +335,9 @@ export async function getPlayableLibraryLesson({
     ...lesson,
     steps: await withOwnFileNames({
       steps: showLessonSteps({
-        finishedAt,
         lesson: { ...lesson, visibility: cached.access.visibility },
+        seed: lessonSeed(userId, lesson.id, finishedAt),
         steps,
-        userId,
       }),
       userId,
     }),

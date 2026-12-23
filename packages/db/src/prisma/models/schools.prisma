@@ -792,6 +792,8 @@ enum AnswerVerdict {
   /// Code can't check it, so the teacher does.
   waiting
   notAnAnswer
+  /// Done to learn, and nobody scores it.
+  practice
 }
 
 model WorkAnswer {

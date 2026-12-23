@@ -21,6 +21,7 @@
   },
   "dependencies": {
     "@vercel/analytics": "catalog:",
+    "@zoonk/ai": "workspace:*",
     "@zoonk/auth": "workspace:*",
     "@zoonk/core": "workspace:*",
     "@zoonk/db": "workspace:*",

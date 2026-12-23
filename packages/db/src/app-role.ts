@@ -5,7 +5,7 @@ import { Client } from "pg";
  * read a school's tables from anywhere, so a suite that touches them signs in as this role: it owns
  * what production's owns, skips row security as Neon's does, and may only switch to the schools' roles.
  */
-export const APP_ROLE = "zoonk_app";
+const APP_ROLE = "zoonk_app";
 
 export function asAppRole(url: string): string {
   const next = new URL(url);
@@ -30,6 +30,11 @@ export async function giveToAppRole(client: Client): Promise<void> {
       END;
 
       PERFORM pg_advisory_xact_lock(hashtext('${APP_ROLE}'));
+
+      -- The one thing production's may not do: a test picks who loses a deadlock.
+      IF NOT has_parameter_privilege('${APP_ROLE}', 'deadlock_timeout', 'SET') THEN
+        GRANT SET ON PARAMETER deadlock_timeout TO ${APP_ROLE};
+      END IF;
 
       FOR target IN
         SELECT rolname AS name FROM pg_roles
