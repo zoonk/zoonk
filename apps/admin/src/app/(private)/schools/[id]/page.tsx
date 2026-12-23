@@ -10,6 +10,7 @@ import { AdminRecordTabs, readAdminTab } from "@/components/admin-tabs";
 import { ContractContact } from "@/components/contracts/contract-facts";
 import { getRequest, getSchool } from "@/data/schools/schools";
 import { formatCount } from "@/lib/format";
+import { readQueryParam } from "@/lib/query-param";
 import { type ShownContract } from "@zoonk/core/contracts/shown-contract";
 import { type SchoolCustomerDetail } from "@zoonk/core/schools/staff/get-customer";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
@@ -18,7 +19,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AddSchoolButton } from "../add-school";
 import { countryOf } from "../school-words";
-import { toDraft, toFacts } from "./plan-draft";
+import { toDraft, toFacts, withProposal } from "./plan-draft";
 import { PlanButton, PlanSheet } from "./plan-sheet";
 import { RequestSection, SchoolContract } from "./school-contract";
 import { SchoolHistory } from "./school-history";
@@ -165,7 +166,7 @@ async function SchoolDetail({ params, searchParams }: PageProps<"/schools/[id]">
 
   return (
     <PlanSheet
-      draft={toDraft(customer)}
+      draft={withProposal(toDraft(customer), readQueryParam(give))}
       hasPlan={findRunning(customer) !== null}
       name={customer.school.name}
       places={customer.schools}

@@ -5,7 +5,7 @@ import { fixTarget, readJsonObject, requireReason } from "./fix-arguments.ts";
 import { commandUsage } from "./help.ts";
 import { type ApiRequest } from "./http.ts";
 import { type LessonActivitiesCommand, lessonActivitiesCommand } from "./lesson-activities.ts";
-import { type Note, proposalNote, revertNote, withdrawalNote } from "./notes.ts";
+import { type Note, planNote, proposalNote, revertNote, withdrawalNote } from "./notes.ts";
 import { type OutputShape } from "./output.ts";
 import {
   countCommand,
@@ -177,6 +177,33 @@ const COMMANDS = new Map<string, CommandSpec>([
         note: withdrawalNote,
       }),
       options: ["batch"],
+    },
+  ],
+  [
+    "staff schools",
+    {
+      arguments: "any",
+      build: (words) =>
+        get(
+          words.length > 0
+            ? `/staff/schools?search=${encodeURIComponent(words.join(" "))}`
+            : "/staff/schools",
+        ),
+      options: [],
+    },
+  ],
+  [
+    "staff give-plan",
+    {
+      arguments: 1,
+      build: ([file = ""]) => ({
+        ...post(
+          "/staff/school-plans",
+          readJsonObject(file, "{ schoolId, terms, coveredIds?, orderNumber? }"),
+        ),
+        note: planNote,
+      }),
+      options: [],
     },
   ],
   [

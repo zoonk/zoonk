@@ -6,7 +6,7 @@ import { endContract } from "../../contracts/change-contract";
 import { giveContract } from "../../contracts/give-contract";
 
 /** A school's network and its schools, or the school alone: whoever two plans could meet on. */
-async function findSigner(organizationId: string) {
+export async function findSigner(organizationId: string) {
   const school = isUuid(organizationId)
     ? await prisma.school.findUnique({
         select: { id: true, parentId: true, timeZone: true },

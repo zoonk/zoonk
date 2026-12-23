@@ -105,24 +105,10 @@ function isInView({ needs, stage }: SchoolCustomer, view: CustomerView): boolean
   return view === "todo" ? needs.length > 0 : stage === view;
 }
 
-/** One row for whoever signs, what needs our team first. */
-export async function listSchoolCustomers({
-  limit,
-  offset,
-  search,
-  view,
-}: {
-  limit: number;
-  offset: number;
-  search?: string;
-  view: CustomerView;
-}) {
-  const staff = await getStaffSessionUser();
+type Search = { limit: number; offset: number; search?: string; view: CustomerView };
 
-  if (staff.status !== "ready") {
-    return staff;
-  }
-
+/** For the readers that checked who asks. What needs our team comes first. */
+export async function searchCustomers({ limit, offset, search, view }: Search) {
   const words = normalizeString(search ?? "").split(" ");
   const customers = await readCustomers(search);
 
@@ -136,10 +122,18 @@ export async function listSchoolCustomers({
 
   return {
     customers: found.slice(offset, offset + limit),
-    status: "ready" as const,
     toDo: customers.filter(({ needs }) => needs.length > 0).length,
     total: found.length,
   };
+}
+
+/** One row for whoever signs. */
+export async function listSchoolCustomers(search: Search) {
+  const staff = await getStaffSessionUser();
+
+  return staff.status === "ready"
+    ? { ...(await searchCustomers(search)), status: "ready" as const }
+    : staff;
 }
 
 /** Internal bridge for Admin's inbox, which checks staff itself. */

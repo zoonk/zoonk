@@ -25,6 +25,18 @@ Staff (production data)
       --limit <n>, --offset <n>            Groups per page with --by: default and at most 1000
       --sum <field>                        Also add up a number field, in all or per group: "sum"
 
+Schools
+  staff schools [name...]                  What waits for our team, or the schools and networks
+                                           with that name: their plan, their students as a count,
+                                           and what each needs. Never a student.
+  staff give-plan <file.json>              Check what was agreed and print a link to Admin's form
+                                           filled in with it, to sign with your passkey. The file:
+      { "schoolId", "coveredIds"?: [ids], "orderNumber"?, "terms": { "plan": "school" or
+        "schoolAndLessons", "people", "startsOn", "endsOn" (YYYY-MM-DD), "price": null for a
+        trial, or { "amount" (smallest unit), "currency", "unit": "everyone",
+        "payHow": bankTransfer purchaseOrder check boleto pix other,
+        "payEveryMonths": 1, 3, 6 or null for all at once } } }
+
 Example mind maps
   staff seed-example-maps [--apply]        Preview adding the marketing pages' example mind maps
                                            as public map pages, one per language. --apply adds

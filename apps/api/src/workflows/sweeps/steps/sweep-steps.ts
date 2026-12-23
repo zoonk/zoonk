@@ -20,6 +20,7 @@ import {
 import { countOpenReviewFlags } from "@zoonk/core/library/review-flags/flagged-content";
 import { listOwedSkillLevels } from "@zoonk/core/library/skills/tag-skill-levels";
 import { purgeMemoryFacts } from "@zoonk/core/memory/purge-memory-facts";
+import { countSchoolsUse, listSchoolsToCount } from "@zoonk/core/schools/staff/count-school-use";
 import {
   countAbandonedSpokenTakes,
   deleteExpiredSpokenTakes,
@@ -163,4 +164,17 @@ export async function purgeExpiredAuthRecordsStep() {
   "use step";
 
   return purgeExpiredAuthRecords();
+}
+
+export async function listSchoolsToCountStep(): Promise<string[]> {
+  "use step";
+
+  return listSchoolsToCount(new Date());
+}
+
+/** Counts, never records: what our team sees of a school. Counting one again replaces its month. */
+export async function countSchoolsUseStep(schoolIds: string[]): Promise<void> {
+  "use step";
+
+  await countSchoolsUse({ now: new Date(), schoolIds });
 }

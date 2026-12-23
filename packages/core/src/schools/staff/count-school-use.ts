@@ -1,6 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { splitEvenly } from "@zoonk/utils/split-evenly";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { CONTRACT_PLANS } from "../../contracts/contract-terms";
 import { getSchoolDay, openOn } from "../access/school-day";
@@ -99,4 +100,20 @@ export async function countSchoolUse({
     data: { monthlyUse: addMonth(readMonthlyUse(monthlyUse), counted) },
     where: { id: schoolId },
   });
+}
+
+const AT_ONCE = 5;
+
+/** A few at a time, since each holds a connection of the pool everybody shares. */
+export async function countSchoolsUse({
+  now,
+  schoolIds,
+}: {
+  now: Date;
+  schoolIds: readonly string[];
+}): Promise<void> {
+  for (const group of splitEvenly({ items: schoolIds, size: AT_ONCE })) {
+    // oxlint-disable-next-line no-await-in-loop -- The next few start when these are done.
+    await Promise.all(group.map((schoolId) => countSchoolUse({ now, schoolId })));
+  }
 }

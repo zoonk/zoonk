@@ -19,7 +19,7 @@ import { createContext, useContext, useState } from "react";
 import { SCHOOLS, STUDENTS } from "../school-words";
 import { givePlanAction } from "./_actions/give-plan";
 
-const OpenPlanSheet = createContext<() => void>(() => {});
+const OpenPlanSheet = createContext<(() => void) | undefined>(undefined);
 
 /** The header draws its buttons once for each width, so they share the one form below. */
 export function PlanButton({ hasPlan, isMain }: { hasPlan: boolean; isMain: boolean }) {

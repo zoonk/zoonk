@@ -1,6 +1,7 @@
 import "server-only";
 import { type ContractDraft, getYearEnd } from "@/components/contracts/contract-draft";
 import { getDayAfter } from "@zoonk/core/contracts/contract-needs";
+import { readProposal } from "@zoonk/core/contracts/contract-proposal";
 import { type ContractFacts } from "@zoonk/core/contracts/contract-terms";
 import { type ShownContract } from "@zoonk/core/contracts/shown-contract";
 import { type SchoolCustomerDetail } from "@zoonk/core/schools/staff/get-customer";
@@ -63,6 +64,32 @@ function toNextFacts(contract: ShownContract | null): ContractFacts {
   return contract
     ? { ...toFacts(contract), fileName: null, fileUrl: null, orderNumber: null }
     : NO_FACTS;
+}
+
+/** What was written in the command line, over what the form would open with. */
+export function withProposal(draft: ContractDraft, written: string | undefined): ContractDraft {
+  const proposal = written ? readProposal(written) : null;
+
+  if (!proposal) {
+    return draft;
+  }
+
+  const { coveredIds, orderNumber, terms } = proposal;
+  const { endsOn, people, plan, price, startsOn } = terms;
+
+  return {
+    ...draft,
+    amount: price?.amount ?? null,
+    coveredIds,
+    currency: price?.currency ?? draft.currency,
+    endsOn,
+    facts: { ...draft.facts, orderNumber },
+    payEveryMonths: price ? price.payEveryMonths : draft.payEveryMonths,
+    payHow: price?.payHow ?? draft.payHow,
+    people,
+    plan: plan === "school" ? "school" : "schoolAndLessons",
+    startsOn,
+  };
 }
 
 /** What the plan form opens with: what they have, for the year that comes, or who asked to talk. */

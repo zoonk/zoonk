@@ -1,6 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { countSchoolUse } from "../staff/count-school-use";
+import { countSchoolsUse } from "../staff/count-school-use";
 import { ENDING_TRIAL, price, runningYear, seedCustomers } from "./seed-customers";
 import {
   type SeededAdult,
@@ -379,7 +379,5 @@ export async function seedSchools(): Promise<void> {
   const now = new Date();
   const counted = SCHOOLS.filter(({ kind }) => kind === undefined);
 
-  await Promise.all(
-    counted.map(({ key }) => countSchoolUse({ now, schoolId: seededId(key, "school") })),
-  );
+  await countSchoolsUse({ now, schoolIds: counted.map(({ key }) => seededId(key, "school")) });
 }
