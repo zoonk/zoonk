@@ -81,3 +81,6 @@ jobs:
 
       - name: Check its built stylesheets
         run: pnpm perf:styles --built teams --dist apps/teams/.next-e2e
+
+      - name: Check its pages are static
+        run: node scripts/perf/check-static-routes.mts --app apps/teams/src/app --dist apps/teams/.next-e2e
