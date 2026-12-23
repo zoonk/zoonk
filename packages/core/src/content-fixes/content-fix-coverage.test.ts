@@ -55,13 +55,12 @@ const NOT_FIXED: Record<string, string> = {
   Certificate: ONE_LEARNERS,
   "Chapter: merging": "Structure fixes rearrange existing rows only.",
   ChapterSource:
-  ContractPayment: SIGN_IN,
-  OrganizationContract: SIGN_IN,
     "Which pages a company's answer was written from, picked again when it's written again.",
   CodeLanguageDemand: BOOKKEEPING,
   CodeRun: ONE_LEARNERS,
   ContentFix: "The fixes themselves; revert proposes an inverse fix.",
   ContentReviewFlag: BOOKKEEPING,
+  ContractPayment: SIGN_IN,
   "Course: merging": "Structure fixes rearrange existing rows only.",
   CourseFamily: "Holds only an id grouping a course's editions in other languages.",
   DailyProgress: ONE_LEARNERS,
@@ -122,6 +121,7 @@ const NOT_FIXED: Record<string, string> = {
   OnboardingMissions: ONE_LEARNERS,
   "Organization: an account's organization":
     "Better Auth owns organizations research didn't write.",
+  OrganizationContract: SIGN_IN,
   Passkey: SIGN_IN,
   Plan: ONE_LEARNERS,
   PlanChange: ONE_LEARNERS,
