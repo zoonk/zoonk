@@ -38,8 +38,11 @@ data class BrandMark(
     }
 }
 
-/** Every other kind, one this build doesn't know included, is drawn as Zoonk's own page. */
+/** It runs its own page and takes requests there. A kind this build doesn't know may not, so its mark keeps quiet letters. */
 val BrandKind.isCompany: Boolean get() = this == BrandKind.COMPANY
+
+/** Zoonk wrote its page. Said of no other kind, one this build doesn't know included. */
+val BrandKind.isByZoonk: Boolean get() = this == BrandKind.ZOONK
 
 val BrandSummary.mark get() = BrandMark(name, logo, color, kind.isCompany, domain)
 

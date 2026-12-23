@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import com.zoonk.android.data.ANA
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
+import com.zoonk.android.data.FUTURE_VALUE
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.GenerationEvent
 import com.zoonk.android.data.GenerationSource
@@ -63,6 +64,25 @@ class AskViewModelTest {
             advanceUntilIdle()
             assertEquals(BrandRequest.Status.HELPS, ask.status(shown(), ask.run.value))
         }
+
+    @Test
+    fun anAnswerThisBuildDoesNotKnowEndsTheWaitWithoutReadingAsOneThatFailed() =
+        runTest(dispatcher) {
+            val cache = AppCache(FakeSession(AuthenticatedSession(ANA, "token", "local")), CoroutineScope(SupervisorJob() + dispatcher))
+            val store = BrandRequestsStore(OneRequestApi(answer = FUTURE_VALUE), cache) { null }
+            val ask = AskViewModel(REQUEST, store, OneStops(stopped = "run-1"), SavedStateHandle())
+            store.requests[REQUEST].load()
+
+            ask.readAgain()
+            advanceUntilIdle()
+
+            val shown =
+                checkNotNull(
+                    store.requests[REQUEST]
+                        .state.value.value,
+                )
+            assertEquals(BrandRequest.Status.UNKNOWN_DEFAULT_OPEN_API, ask.status(shown, ask.run.value))
+        }
 }
 
 /** The run named [stopped] fails; any other finishes. */
@@ -83,14 +103,16 @@ private class OneStops(
     override suspend fun status(id: String) = if (id == stopped) Generation.Status.FAILED else Generation.Status.COMPLETED
 }
 
-/** A request read by `run-1`, and once it's read again by `run-2`, which answers it. */
-private class OneRequestApi : BrandRequestsApi {
+/** A request read by `run-1`, and once it's read again by `run-2`, which answers it with the status [answer]. */
+private class OneRequestApi(
+    private val answer: String = "helps",
+) : BrandRequestsApi {
     private var restarted = false
 
     override suspend fun read(
         session: AuthenticatedSession,
         id: String,
-    ) = if (restarted) request("helps", "run-2") else request("reading", "run-1")
+    ) = if (restarted) request(answer, "run-2") else request("reading", "run-1")
 
     override suspend fun readAgain(
         session: AuthenticatedSession,

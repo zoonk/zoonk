@@ -99,6 +99,7 @@
     "AllowanceLimit.tier",
     "AllowanceResponse.tier",
     "AnytimeMock.status",
+    "BrandRequest.status",
     "Challenge.access",
     "Challenge.kind",
     "Challenge.status",
