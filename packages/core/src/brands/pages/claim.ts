@@ -47,7 +47,14 @@ async function findNameProblem({
     return "unrelated" as const;
   }
 
-  const name = await checkName({ organizationId: row.organizationId, proven: true, slug, tx });
+  const name = await checkName({
+    domain,
+    organizationId: row.organizationId,
+    proven: true,
+    slug,
+    tx,
+  });
+
   return name === "available" ? null : name;
 }
 
