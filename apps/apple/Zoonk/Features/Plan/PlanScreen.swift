@@ -256,8 +256,7 @@ private struct PlanContent: View {
       let openingContext = context
       context.slotOpening = {
         SuggestionOpening(
-          item: openingContext.suggestions(in: store).shown,
-          inSheet: sheet?.isSuggestion == true, editing: adjusting != nil)
+          item: openingContext.suggestions(in: store).shown, editing: adjusting != nil)
       }
       return context
     }()
@@ -542,13 +541,11 @@ struct PlanContext {
 }
 
 /// One opening of the Plan's suggestion: whatever changes a field (put off, paged past, a refresh
-/// that shows another, its sheet closed, another goal, the editor opened) ends what the opening
-/// asked for. Nothing else does: the rest of the plan can change under it.
+/// that shows another, another goal, the editor opened) ends what the opening asked for. Nothing
+/// else does: the rest of the plan can change under it.
 struct SuggestionOpening: Equatable {
   /// The suggestion shown.
   let item: PlanSlotItem?
-  /// Its sheet: closing it ends what was asked in it.
-  let inSheet: Bool
   /// The Plan's editor: the learner changes the plan by hand, and nothing lands under it.
   let editing: Bool
 }

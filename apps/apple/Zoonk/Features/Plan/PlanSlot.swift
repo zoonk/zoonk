@@ -53,9 +53,9 @@ struct PlanSlotAnswer {
 /// One thing at a time, with "{count} more" bringing up the next, as main's slot does: "Not now"
 /// puts one off for as long as the app runs.
 /// An answer that changes the plan says what it did, with Undo, for a moment. In the page's column
-/// each is main's suggestion line, its summary with its own action, or "View" ("See" for a change to
-/// the plan) opening the whole suggestion in a sheet, which the screen presents (`sheetItem`); beside
-/// the page (`isInline`) it's the whole suggestion.
+/// each is main's suggestion line, its summary with its own action, or an exam choice's "Choose"
+/// opening its options in a sheet, which the screen presents (`sheetChoice`); beside the page
+/// (`isInline`) it's the whole suggestion.
 struct PlanSuggestionSection: View {
   private enum Focus: Hashable {
     case item
@@ -73,12 +73,12 @@ struct PlanSuggestionSection: View {
   let context: PlanContext
   @Binding var answer: PlanSlotAnswer?
   var isInline = false
-  /// The suggestion the screen's sheet shows in full.
-  var sheetItem: PlanSlotItem?
+  /// The exam choice the screen's sheet shows.
+  var sheetChoice: GoalPlan.ExamChoice?
 
   var body: some View {
-    if let sheetItem {
-      sheet(sheetItem)
+    if let sheetChoice {
+      sheet(.choice(sheetChoice))
     } else {
       section
     }
@@ -147,6 +147,7 @@ struct PlanSuggestionSection: View {
               slot(item)
               answerFailure(item)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .noticeCard()
             .layoutBlock(.card)
           } else {
@@ -444,11 +445,11 @@ struct PlanSuggestionSection: View {
   @ViewBuilder
   private func lineAction(_ item: PlanSlotItem) -> some View {
     switch item {
-    case .choice:
+    case .choice(let choice):
       SuggestionViewButton(
         label: Text("Choose", tableName: "Plan", comment: "Opens an exam choice's options")
       ) {
-        context.show(.suggestion(item))
+        context.show(.choice(choice))
       }
     case .courseComplete:
       CertificateClaimButton(context: context, item: item)
@@ -616,45 +617,31 @@ private struct PlanFinishedSlot: View {
   @Environment(AppRouter.self) private var router
   @Environment(PlanStore.self) private var store
   @Environment(LearnerSummaryStore.self) private var learner
-  @Environment(\.isInSuggestionSheet) private var isInSheet
 
   let context: PlanContext
 
   var body: some View {
     let end = store.planEnd(goalId: context.goal.id)
 
-    Group {
-      if isInSheet {
-        SuggestionSheetBody(note: claimFailed ? BarNote(SuggestionSaveError.message) : nil) {
-          words
-          related
-          if start.failed { SuggestionSaveError() }
-        } actions: {
-          actions(end.value)
-            .buttonStyle(.outline)
-        }
-      } else {
-        VStack(alignment: .leading, spacing: 8) {
-          words
-          if start.failed { SuggestionSaveError() }
+    VStack(alignment: .leading, spacing: 8) {
+      words
+      if start.failed { SuggestionSaveError() }
 
-          if level == nil {
-            related
-          }
+      if level == nil {
+        related
+      }
 
-          ButtonRow(wraps: true) {
-            actions(end.value)
-          }
-          .buttonStyle(.outline)
+      ButtonRow(wraps: true) {
+        actions(end.value)
+      }
+      .buttonStyle(.outline)
 
-          if level != nil {
-            related
-          }
+      if level != nil {
+        related
+      }
 
-          if claimFailed {
-            SuggestionSaveError()
-          }
-        }
+      if claimFailed {
+        SuggestionSaveError()
       }
     }
     .loads(end, refreshable: false)

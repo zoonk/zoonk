@@ -3,17 +3,16 @@ import XCTest
 
 @testable import Zoonk
 
-/// PR comment 34: a finished plan's claim waiting for its answer belongs to the suggestion's
-/// opening, so closing it drops what the claim would open.
 @MainActor
 final class PlanSlotOpeningTests: XCTestCase {
-  /// PR comment 34: "Get your certificate" in the finished plan's sheet, the sheet closed before the
-  /// claim answers. Nothing opens then, nor when another of the Plan's sheets closes later.
-  func testClosingTheSheetDropsAClaimStillWaiting() async throws {
+  /// "Get your certificate" on a finished plan, the Plan left before the claim answers: nothing
+  /// opens over what the learner moved on to.
+  func testLeavingThePlanDropsAClaimStillWaiting() async throws {
     let claims = HeldClaims()
-    let router = AppRouter()
+    var shown: [PlanClaim] = []
     let dependencies = AppDependencies.hosted()
     let certificates = CertificatesStore(api: claims, cache: dependencies.cache)
+    let plans = PlanStore(api: try await finishedPlan(), cache: dependencies.cache)
     let goal = LearnerGoal(
       id: "goal", kind: .learn, language: "en", status: .active,
       targetDate: nil, displayName: "Finance", title: "Finance")
@@ -25,33 +24,27 @@ final class PlanSlotOpeningTests: XCTestCase {
         guard case .done = result else { return nil }
         return .certificates
       },
-      showClaim: { _ in router.present(.account(.certificates)) })
+      showClaim: { shown.append($0) })
+    await plans.planEnd(goalId: goal.id).refresh()
     try await readsWhatVoiceOverReads()
     let window = try show(
-      ClaimOpening(context: context)
-        .environment(PlanStore(api: try await finishedPlan(), cache: dependencies.cache))
-        .appDependencies(dependencies)
-        .environment(router)
-        .zoonkStyles())
-    window.frame = CGRect(x: 0, y: 0, width: 420, height: 912)
+      List {
+        PlanSuggestionSection(context: context, answer: .constant(nil))
+      }
+      .environment(plans)
+      .appDependencies(dependencies)
+      .environment(AppRouter())
+      .zoonkStyles())
 
-    try await activate(String(localized: "View", table: "Plan"), in: window)
     try await activate(Self.claim, in: window)
     try await claims.waitUntilAsked()
-    weak let consumer = context.slotCheck(.finished, request: .claim)
-    XCTAssertTrue(consumer?.isWorking == true)
-    try await closeRequestSheet(in: window)
-    XCTAssertNotNil(consumer, "The pending consumer still owns its check after the sheet closes")
+    weak let check = context.slotCheck(.finished, request: .claim)
+    XCTAssertTrue(check?.isWorking == true)
+    context.slotChecks.leave()
     await claims.answer()
-    // The opening drops the check on close; only its running consumer retains it afterward.
-    try await waitForTestCondition("The closed opening's claim consumer did not finish") {
-      consumer == nil
-    }
-    XCTAssertNil(router.sheet, "Nothing opens once its sheet closed")
-
-    try await activate(String(localized: "View", table: "Plan"), in: window)
-    try await closeRequestSheet(in: window)
-    XCTAssertNil(router.sheet, "Nor when a later sheet closes")
+    // Leaving drops the check; only its running claim keeps it until the answer is handled.
+    try await waitForTestCondition("The claim did not finish") { check == nil }
+    XCTAssertTrue(shown.isEmpty)
   }
 
   private static let claim = String(localized: "Get your certificate", table: "Plan")
@@ -70,27 +63,6 @@ final class PlanSlotOpeningTests: XCTestCase {
     return api
   }
 
-}
-
-/// Keeps the real sheet modifier across openings while exposing the opening owner to the test.
-private struct ClaimOpening: View {
-  let context: PlanContext
-  @State private var sheet: PlanSheet?
-  @State private var answer: PlanSlotAnswer?
-
-  var body: some View {
-    Button {
-      sheet = .suggestion(.finished)
-    } label: {
-      Text("View", tableName: "Plan")
-    }
-    .planSheets($sheet, context: context, slotAnswer: $answer)
-    .onChange(of: sheet) { old, new in
-      if old?.isSuggestion == true && new?.isSuggestion != true {
-        context.slotChecks.leave()
-      }
-    }
-  }
 }
 
 /// A claim that answers when the test says, with two certificates already shown before, so the

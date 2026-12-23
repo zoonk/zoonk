@@ -337,9 +337,8 @@ struct SuggestionViewButton: View {
 }
 
 /// A suggestion's sheet: the whole suggestion, as tall as what it holds, closed with its close
-/// button or by any place opened from it, such as a finished plan's next course. Its content is a
-/// `SuggestionSheetBody`, so it ends the way the app's other sheets do; taller than the screen, it
-/// stops at the top and its words scroll.
+/// button or by any place opened from it. Its content is a `SuggestionSheetBody`, so it ends the way
+/// the app's other sheets do; taller than the screen, it stops at the top and its words scroll.
 struct SuggestionSheet<Content: View>: View {
   @Environment(\.dismiss) private var dismiss
 
