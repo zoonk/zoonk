@@ -45,7 +45,7 @@ The Makefile shortcuts require GNU Make and a POSIX shell. On native Windows, us
 
 ## Emulators and builds
 
-Several agents share one machine (Play Store AVDs use ~4.5 GB host RAM; `Zoonk_ATD_37` uses ~2 GB less). Overloaded emulators get killed by the hang detector.
+Several agents share one machine (Play Store AVDs use ~4.5 GB host RAM; `Zoonk_ATD_37` uses ~2 GB less). The emulator's hang detector kills one that stops responding; before blaming load, search its crash report (on macOS, `~/Library/Logs/DiagnosticReports/qemu-system-*.ips`) for `netsim::packet::GetChannel`. A thread waiting there couldn't reach the emulator's network helper, usually because macOS cleaned the temp folder that says where it is: start the emulator with the launcher, which keeps its own folder.
 
 - Use existing AVDs (`emulator -list-avds`); don't create AVDs per task. `pnpm android:phone` and `pnpm android:tablet` build before booting, tune Apple Silicon AVD `config.ini` files to Metal host GPU and `<=2` cores (`ZOONK_EMULATOR_GPU` / `ZOONK_EMULATOR_TUNE_AVDS=0` override), and pass `-- --headless` for `-read-only` agent boots (then attach the device tool to that serial). Shut yours down when done; the sweep reclaims orphaned `zoonk-test-*` emulators and idle ones unused for 2 hours.
 - Never sign an account into or set a screen lock on any AVD but `Play_Billing`: a PIN keeps every app but Android's own from starting, and the launch scripts stop on it. Play Billing checks that need the owner's license-tester Google account boot `Play_Billing` by name; its PIN is `1111` because the account's Workspace requires a screen lock.
