@@ -140,7 +140,7 @@ async function prepareExistingPlan({
     return { goalId, speculativeLessonIds: [], status: "ready" };
   }
 
-  await outlinePlanAhead({ context, forGuest: inputs.isGuest, goalId, userId: inputs.goal.userId });
+  await outlinePlanAhead({ context, forGuest: inputs.isGuest, goalId });
   await goalProgressStep({ entityId: goalId, status: "started", step: "prepareFirstLessons" });
 
   const [[{ firstLesson, started }]] = await Promise.all([

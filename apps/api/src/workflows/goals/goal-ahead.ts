@@ -1,6 +1,7 @@
 import { startLevelTestBank } from "@/lib/level-test-bank";
 import { startListeningSets } from "@/lib/listening-sets";
 import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
+import { asGoalLearner } from "../_shared/as-goal-learner";
 import { settle } from "../_shared/workflow-report";
 import { writeAlphabetLesson } from "../language/alphabet-lesson";
 import { type LikelyLessons, startLikelyLessons } from "./goal-lookahead";
@@ -110,11 +111,14 @@ async function prepareAlphabetLesson({
     return;
   }
 
+  const write = (userId: string) =>
+    writeAlphabetLesson({ ...context, learnerLanguage: goal.language, targetLanguage, userId });
+
   await settle("alphabetLesson", [
-    writeAlphabetLesson({
-      ...context,
-      learnerLanguage: goal.language,
-      targetLanguage,
+    asGoalLearner({
+      again: write,
+      goalId: goal.id,
+      run: () => write(goal.userId),
       userId: goal.userId,
     }),
   ]);

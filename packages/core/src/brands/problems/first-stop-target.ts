@@ -2,19 +2,24 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { scopeIdentityKey } from "@zoonk/utils/identity-key";
+import { readRequestOwner } from "./_utils/request-owner";
 import { findGoalAnswer } from "./answer-course";
 
 const KEY_HASH_LENGTH = 16;
 
 /** Which request and files a first stop is about: the same ones never make a second. */
-export type FirstStopTarget = {
-  draftId: string;
-  goalId: string;
-  isGuest: boolean;
-  key: string;
-  language: string;
-  userId: string;
-};
+export type FirstStopTarget = { draftId: string; goalId: string; key: string; language: string };
+
+/** Whose first stop it is as it's saved. */
+export async function readFirstStopOwner({ draftId }: FirstStopTarget) {
+  const owner = await readRequestOwner(draftId);
+
+  if (!owner) {
+    throw new Error("The request a first stop was written for is gone.");
+  }
+
+  return owner;
+}
 
 function getFirstStopKey({ id, sourceIds }: { id: string; sourceIds: readonly string[] }): string {
   const files = createHash("sha256").update(sourceIds.join(",")).digest("hex");
@@ -59,12 +64,7 @@ export async function findFirstStop({
   requestId?: string;
 }): Promise<FirstStopTarget | null> {
   const goal = await prisma.goal.findUnique({
-    select: {
-      onboardingDraftId: true,
-      organizationId: true,
-      user: { select: { isAnonymous: true } },
-      userId: true,
-    },
+    select: { onboardingDraftId: true, organizationId: true, userId: true },
     where: { id: goalId },
   });
 
@@ -104,12 +104,5 @@ export async function findFirstStop({
     return null;
   }
 
-  return {
-    draftId: draft.id,
-    goalId,
-    isGuest: goal.user.isAnonymous,
-    key,
-    language: draft.language,
-    userId: goal.userId,
-  };
+  return { draftId: draft.id, goalId, key, language: draft.language };
 }

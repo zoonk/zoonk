@@ -104,7 +104,7 @@ async function understand({
   }
 
   const problemId = await findProblem({ draft, reading, workflowRunId });
-  await completeRequestStep({ draftId: draft.id, problemId, reading, userId: draft.userId });
+  await completeRequestStep({ draftId: draft.id, problemId, reading });
 }
 
 /**
@@ -133,14 +133,14 @@ async function answerRequest({
   draft: RequestDraft;
   workflowRunId: string;
 }): Promise<void> {
-  const { id: requestId, userId } = draft;
+  const { id: requestId } = draft;
 
   try {
     if (draft.status !== "understood") {
       await understand({ draft, workflowRunId });
     }
   } catch (error) {
-    await failRequestStep({ draftId: requestId, userId });
+    await failRequestStep(requestId);
 
     await requestProgressStep(
       {

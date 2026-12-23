@@ -19,6 +19,7 @@ import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-conte
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { linkGuestAccount } from "../../../../auth/src/guests/link-guest-account";
 import { prepareCourseGoalPlan } from "../../goals/prepare-course-goal-plan";
 import { checkLessonStep } from "../../lesson-player/check-lesson-step";
 import { completeLibraryLesson } from "../../lesson-player/complete-library-lesson";
@@ -912,6 +913,40 @@ describe("the plan it leads to", () => {
     await expect(
       findReadyPractice({ lessonId: answer.lessonIds[0] ?? "", userId: stranger.id }),
     ).resolves.toBeNull();
+  });
+
+  it("gives a guest who makes an account meanwhile the opening made from their words", async () => {
+    const { answer, goalId, user } = await planned();
+    await prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } });
+    const account = await userFixture();
+    const target = await findFirstStop({ goalId });
+
+    if (!target) {
+      throw new Error("The plan needs no first stop.");
+    }
+
+    const written = await writeFirstStop({ target, workflowRunId: "stop" });
+    await linkGuestAccount({ account: { id: account.id }, guestUserId: user.id });
+
+    const { isGuest, lessonId } = await saveFirstStop({ target, workflowRunId: "stop", written });
+    await placeFirstStop({ lessonId, target });
+
+    const input = { explanation: written.explanation, target, workflowRunId: "practice" };
+    await savePractice({ ...input, written: await writePractice(input) });
+
+    expect(isGuest).toBe(false);
+
+    await expect(
+      prisma.planItem.findFirstOrThrow({
+        include: { lesson: true },
+        orderBy: { position: "asc" },
+        where: { plan: { goal: { userId: account.id } } },
+      }),
+    ).resolves.toMatchObject({ lesson: { id: lessonId, ownerId: account.id } });
+
+    await expect(
+      findReadyPractice({ lessonId: answer.lessonIds[0] ?? "", userId: account.id }),
+    ).resolves.toMatchObject({ title: "Spot the crowd" });
   });
 
   it("opens again instead of starting twice, for the same request or a later one", async () => {

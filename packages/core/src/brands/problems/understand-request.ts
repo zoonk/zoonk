@@ -13,6 +13,7 @@ import { OFFERED_PRODUCT } from "./_utils/answered-problem";
 import { findAnsweringProblemId } from "./_utils/merged-problems";
 import { hasPersonalDetails } from "./_utils/personal-details";
 import { loadRequestFiles } from "./_utils/request-files";
+import { readRequestOwner } from "./_utils/request-owner";
 import { type BrandUnderstanding } from "./brand-request-contract";
 import { loadAnswerPages } from "./company-pages";
 import { toCheckedFileLine } from "./file-numbers";
@@ -341,15 +342,20 @@ export async function completeRequest({
   draftId,
   problemId: matchedId,
   reading,
-  userId,
 }: {
   draftId: string;
   problemId: string | null;
   reading: RequestReading;
-  userId: string;
 }): Promise<BrandUnderstanding> {
   const problemId = matchedId && (await findAnsweringProblemId(matchedId));
   const understanding = await toUnderstanding({ problemId, reading });
+  const owner = await readRequestOwner(draftId);
+
+  if (!owner) {
+    return understanding;
+  }
+
+  const { userId } = owner;
 
   await writeLearnerChange({ userId }, async (tx) => {
     const { count } = await tx.onboardingDraft.updateMany({
@@ -364,17 +370,15 @@ export async function completeRequest({
   return understanding;
 }
 
-export async function failRequest({
-  draftId,
-  userId,
-}: {
-  draftId: string;
-  userId: string;
-}): Promise<void> {
+export async function failRequest(draftId: string): Promise<void> {
   await prisma.onboardingDraft.updateMany({
     data: { status: "failed" },
-    where: { id: draftId, status: "understanding", userId },
+    where: { id: draftId, status: "understanding" },
   });
 
-  revalidateCacheTags([getOnboardingDraftsCacheTag(userId)]);
+  const owner = await readRequestOwner(draftId);
+
+  if (owner) {
+    revalidateCacheTags([getOnboardingDraftsCacheTag(owner.userId)]);
+  }
 }
