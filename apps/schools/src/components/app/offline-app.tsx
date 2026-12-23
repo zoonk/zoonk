@@ -1,6 +1,7 @@
 "use client";
 
 import { readKeptDay } from "@/offline/kept-day";
+import { usePhoneRolls } from "@/offline/use-phone-rolls";
 import { loadWaitingRolls, sendWaitingRolls } from "@/offline/waiting-rolls";
 import { type KeptDay } from "@zoonk/core/schools/day/get-kept-day";
 import { LearnShell, LearnShellContent, LearnShellMain } from "@zoonk/learn/shell/learn-shell";
@@ -58,14 +59,21 @@ function useReturnOnline() {
 
 function OfflineDay({ day }: { day: KeptDay | null }) {
   const t = useExtracted();
+  const { waiting } = usePhoneRolls();
 
   return (
-    <PlaceRootPage account={null} identity={<SiteLogo className="size-7" />} title={t("Today")}>
-      <p className="text-muted-foreground flex items-center gap-2 text-sm">
-        <CloudOffIcon aria-hidden="true" className="size-4 shrink-0" />
-        {t("No internet")}
-      </p>
-      {day && <TeacherDay today={day.today} />}
+    <PlaceRootPage
+      account={null}
+      identity={<SiteLogo className="ms-1 size-7" />}
+      title={t("Today")}
+    >
+      {waiting.length === 0 && (
+        <p className="text-muted-foreground flex items-center gap-2 text-sm">
+          <CloudOffIcon aria-hidden="true" className="size-4 shrink-0" />
+          {t("No internet")}
+        </p>
+      )}
+      {day && <TeacherDay isKept today={day.today} />}
     </PlaceRootPage>
   );
 }
