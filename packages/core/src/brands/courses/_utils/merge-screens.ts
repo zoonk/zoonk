@@ -37,8 +37,8 @@ type MergedScreens = {
   /** Whether screens come, go or move. */
   isNewList: boolean;
   /**
-   * What someone else changed too, left as they have it: the ids of screens this person edited or
-   * deleted, and `order`.
+   * What someone else changed too, left as they have it: the screens this person edited or deleted,
+   * by the ids they sent, and `order`.
    */
   kept: string[];
   screens: NextScreen[];
@@ -99,24 +99,25 @@ export function mergeScreens({
   const toName = (id: string) => findId(id) ?? id;
 
   // One they deleted that someone else changed since stays, as if it had come meanwhile.
-  const stays = deleted.flatMap(({ id, was }) => {
+  const changed = deleted.flatMap(({ id, was }) => {
     const screen = byId.get(toName(id));
-    const now = screen && { ...screen, pictureId: screen.mediaAssetId };
-    return now && !isAsSeen(now, was) ? [now.id] : [];
+    return screen && !isAsSeen({ ...screen, pictureId: screen.mediaAssetId }, was) ? [id] : [];
   });
+
+  const stays = new Set(changed.map((id) => toName(id)));
 
   const sent = new Map(
     list.map((entry) => ["kind" in entry ? entry.key : toName(entry.id), entry] as const),
   );
 
   const { isConflict, order } = mergeOrder({
-    base: seen.map((id) => toName(id)).filter((id) => !stays.includes(id)),
+    base: seen.map((id) => toName(id)).filter((id) => !stays.has(id)),
     keeps: "theirs",
     mine: [...sent.keys()],
     theirs: current.map(({ id }) => id),
   });
 
-  const kept = [...stays, ...(isConflict ? ["order"] : [])];
+  const kept = [...changed, ...(isConflict ? ["order"] : [])];
 
   const screens = order.flatMap((name): NextScreen[] => {
     const entry = sent.get(name);

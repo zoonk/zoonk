@@ -50,11 +50,11 @@ export function question(ids: readonly string[], right: string): Added {
 }
 
 /** All someone saw of a screen, as the editor sends one they delete. */
-export function seen({ beside, content, picture, savedAnswers }: LessonScreen) {
+function seen({ beside, content, picture, savedAnswers }: LessonScreen) {
   return { answers: ownAnswers(savedAnswers), beside, content, pictureId: picture?.id ?? null };
 }
 
-export function ownAnswers(saved: LessonScreen["savedAnswers"]) {
+function ownAnswers(saved: LessonScreen["savedAnswers"]) {
   return saved.flatMap(({ asked, isOwn, text }) => (isOwn ? [{ asked, text }] : []));
 }
 

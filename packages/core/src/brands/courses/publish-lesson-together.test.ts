@@ -134,7 +134,8 @@ describe("two people editing one lesson", () => {
     const now = await readLesson(world);
 
     expect(answer).toMatchObject({ status: "published" });
-    expect("kept" in answer && answer.kept).toHaveLength(2);
+    // By the ids this person knows, since a newer version names each screen again.
+    expect("kept" in answer && answer.kept).toStrictEqual([first.id, second.id]);
 
     expect(now.screens.map((screen) => screen.content)).toStrictEqual(
       [first, second, ...rest].map((screen) => screen.content),
