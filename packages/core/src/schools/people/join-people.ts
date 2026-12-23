@@ -16,7 +16,12 @@ export const joinPeople = defineSchoolChange({
   input: z.strictObject({ otherId: uuidSchema(), personId: uuidSchema() }),
   name: "joinPeople",
   output: z.object({}),
-  run: async ({ db, now, school }, { otherId, personId }) => {
+  run: async ({ db, now, reach, school }, { otherId, personId }) => {
+    // The other record is asked for the same way as this one: by what this person may reach.
+    if (!(await reach.schoolPerson.findFirst({ where: { id: otherId } }))) {
+      return refuse("notFound");
+    }
+
     const [person, other] = [
       await db.schoolPerson.findUnique({ where: { id: personId } }),
       await db.schoolPerson.findUnique({
@@ -82,7 +87,11 @@ export const splitPeople = defineSchoolChange({
   input: z.strictObject({ otherId: uuidSchema(), personId: uuidSchema() }),
   name: "splitPeople",
   output: z.object({}),
-  run: async ({ db }, { otherId, personId }) => {
+  run: async ({ db, reach }, { otherId, personId }) => {
+    if (!(await reach.schoolPerson.findFirst({ where: { id: otherId } }))) {
+      return refuse("notFound");
+    }
+
     const { count } = await db.schoolPerson.updateMany({
       data: { mergedIntoId: null },
       where: { id: otherId, mergedIntoId: personId },

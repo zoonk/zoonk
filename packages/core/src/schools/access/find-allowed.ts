@@ -60,7 +60,13 @@ async function listOpenClassIds({
   return enrollments.map(({ classId }) => classId);
 }
 
-export type Found = { grants: Grant[]; school: SchoolFacts; target: FoundTarget };
+export type Found = {
+  grants: Grant[];
+  school: SchoolFacts;
+  /** Every school this person is in: a town's role is read by the town's own settings. */
+  schools: readonly SchoolFacts[];
+  target: FoundTarget;
+};
 
 export async function findAllowed({
   asked,
@@ -93,14 +99,16 @@ export async function findAllowed({
 
   const openClassIds = await listOpenClassIds({ db, now, school, target });
   const grants = giving.filter((grant) => reaches({ grant, openClassIds, target }));
-  return grants.length > 0 ? { grants, school, target } : null;
+  return grants.length > 0 ? { grants, school, schools, target } : null;
 }
 
-export function toActor(grant: Grant): SchoolActor {
+export function toActor(grant: Grant, schools: readonly SchoolFacts[]): SchoolActor {
   const audience = grant.audience === "recipient" ? "family" : grant.audience;
 
   return {
     audience,
+    canChange: (area) =>
+      givesArea({ asked: { action: "change", area, audiences: ["staff"] }, grant, schools }),
     personId: grant.personId,
     role: grant.audience === "staff" ? grant.role : audience,
   };
@@ -133,7 +141,7 @@ type Given = {
 export function toGiven({
   area,
   db,
-  found: { grants, school, target },
+  found: { grants, school, schools, target },
   grant,
   now,
 }: {
@@ -144,5 +152,5 @@ export function toGiven({
   now: Date;
 }): Given {
   const reach = getReach({ area, db, grants, now, schools: [school] });
-  return { actor: toActor(grant), db, now, reach, school, target };
+  return { actor: toActor(grant, schools), db, now, reach, school, target };
 }

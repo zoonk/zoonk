@@ -138,3 +138,32 @@ export const seeImport = defineSchoolRead({
   },
   target: ({ schoolId }) => ({ school: schoolId }),
 });
+
+const lastSchema = z.object({ importId: z.string(), people: z.number(), undoUntil: z.string() });
+export type LastImport = z.output<typeof lastSchema>;
+
+/** The last list that was saved, while it can still be taken back. */
+export const seeLastImport = defineSchoolRead({
+  area: "people",
+  forChangers: true,
+  input: z.strictObject({ schoolId: uuidSchema() }),
+  name: "seeLastImport",
+  output: lastSchema.nullable(),
+  run: async ({ db, now }) => {
+    const row = await db.schoolImport.findFirst({
+      orderBy: { savedAt: "desc" },
+      where: { savedAt: { gt: new Date(now.getTime() - UNDO_DAYS * MS_PER_DAY) }, state: "saved" },
+    });
+
+    const made = z.object({ people: z.array(z.string()) }).safeParse(row?.made);
+
+    return row?.savedAt && made.data && made.data.people.length > 0
+      ? {
+          importId: row.id,
+          people: made.data.people.length,
+          undoUntil: new Date(row.savedAt.getTime() + UNDO_DAYS * MS_PER_DAY).toISOString(),
+        }
+      : null;
+  },
+  target: ({ schoolId }) => ({ school: schoolId }),
+});

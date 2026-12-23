@@ -30,7 +30,11 @@ export const moveStudent = defineSchoolChange({
   input: onPerson.extend({ classId: uuidSchema(), from: z.iso.date() }),
   name: "moveStudent",
   output: z.object({ enrollmentId: z.string() }),
-  run: async ({ db }, { classId, from, personId }) => {
+  run: async ({ db, reach }, { classId, from, personId }) => {
+    if (!(await reach.schoolClass.findFirst({ where: { id: classId } }))) {
+      return refuse("noClass");
+    }
+
     const old = await findOpen(db, personId);
 
     if (old?.classId === classId) {

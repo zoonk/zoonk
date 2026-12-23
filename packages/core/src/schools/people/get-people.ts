@@ -1,5 +1,6 @@
 import "server-only";
 import { askSchool } from "../access/run-school-capability";
+import { seeClassChoices } from "./class-choices";
 import { seeContacts } from "./family";
 import { listPeople } from "./list-people";
 import { seePerson } from "./see-person";
@@ -25,4 +26,10 @@ export async function getContacts({ personId }: { personId: string }) {
   "use cache: private";
 
   return askSchool(seeContacts, { personId });
+}
+
+export async function getClassChoices({ schoolId }: { schoolId: string }) {
+  "use cache: private";
+
+  return askSchool(seeClassChoices, { schoolId });
 }

@@ -19,6 +19,8 @@ import "../base.css";
 
 export const ensureStatic = "shell";
 
+const SAMPLE_ID = "00000000-0000-7000-8000-000000000000";
+
 /** What a page may read from a request. The build fails on one that reads a name missing here. */
 export const instant = {
   unstable_samples: [
@@ -36,8 +38,21 @@ export const instant = {
         ["x-zoonk-site", null],
         ["x-zoonk-school-session", null],
       ],
-      params: { importId: null, lang: "en", schoolId: null },
-      searchParams: { name: null, place: null, school: null, town: null },
+      params: {
+        importId: SAMPLE_ID,
+        lang: "en",
+        personId: SAMPLE_ID,
+        schoolId: SAMPLE_ID,
+      },
+      searchParams: {
+        find: null,
+        name: null,
+        place: null,
+        school: null,
+        show: null,
+        skip: null,
+        town: null,
+      },
     },
   ],
 };

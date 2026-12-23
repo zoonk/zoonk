@@ -86,6 +86,7 @@ export function NewSchool({
     });
   }
 
+  // oxlint-disable-next-line typescript/switch-exhaustiveness-check -- The search is where everyone starts, so it's the default.
   switch (step.at) {
     case "name":
       return (
@@ -131,7 +132,7 @@ export function NewSchool({
           opening={opening}
         />
       );
-    case "search":
+    default:
       return (
         <SearchStep
           name={step.name}

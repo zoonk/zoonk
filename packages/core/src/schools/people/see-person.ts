@@ -1,7 +1,6 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
-import { canChange } from "../access/roles";
 import { unseal } from "../access/seal";
 import { toShownName } from "./list-people";
 import { numbersSchema } from "./person-fields";
@@ -77,12 +76,6 @@ export const seePerson = defineSchoolRead({
       where: { personId: { in: ids } },
     });
 
-    const mayChange = canChange({
-      areas: ["people"],
-      role: actor.role,
-      roles: school.settings.roles,
-    });
-
     return {
       birthDate: toIsoDay(person.birthDate),
       calledName: person.calledName,
@@ -108,7 +101,7 @@ export const seePerson = defineSchoolRead({
       languages: person.languages,
       name: toShownName(person),
       numbers:
-        mayChange && person.officialNumbers
+        actor.canChange("people") && person.officialNumbers
           ? numbersSchema.parse(JSON.parse(unseal(person.officialNumbers)))
           : [],
       roles: person.roles.map(({ classSubject, id, role, schoolClass }) => ({

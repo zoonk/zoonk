@@ -8,8 +8,8 @@ import {
   ListRowIcon,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
-import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { StatusRegion } from "@zoonk/learn/_components/status-region";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@zoonk/ui/components/input-group";
 import { PlusIcon, SchoolIcon, SearchIcon, UserIcon } from "lucide-react";
 import { useExtracted } from "next-intl";

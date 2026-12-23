@@ -53,7 +53,7 @@ async function saveChange({
     };
   }
 
-  if (!isPast || (capability.needsSecondStepIn?.(found.school) && !hasStep)) {
+  if (!isPast || (!hasStep && capability.needsSecondStepIn?.(found.school))) {
     return { outcome: { status: "secondStepNeeded" }, tags: [] };
   }
 

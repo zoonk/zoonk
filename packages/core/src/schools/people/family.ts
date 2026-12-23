@@ -156,10 +156,10 @@ export const addGuardian = defineSchoolChange({
   }),
   name: "addGuardian",
   output: z.object({ adultId: z.string() }),
-  run: async ({ db }, { adult, personId, ...custody }) => {
+  run: async ({ db, reach }, { adult, personId, ...custody }) => {
     const known =
       "id" in adult
-        ? await db.schoolPerson.findUnique({ where: { id: adult.id } })
+        ? await reach.schoolPerson.findFirst({ where: { id: adult.id } })
         : await db.schoolPerson.create({ data: toNameFields({ ...adult, calledName: null }) });
 
     if (!known || known.id === personId) {

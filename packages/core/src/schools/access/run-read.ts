@@ -155,7 +155,7 @@ async function runList({
         db,
         entry: {
           ...asked,
-          actor: { ...toActor(grant), name },
+          actor: { ...toActor(grant, reader.schools), name },
           after: null,
           before: null,
           capability: capability.name,

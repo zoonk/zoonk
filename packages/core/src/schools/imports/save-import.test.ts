@@ -51,7 +51,7 @@ async function open(place: string, { confirmed = true } = {}) {
     });
   }
 
-  return { principal, schoolId: opened.schoolId };
+  return { principal, schoolId: opened.schoolId, sessionId };
 }
 
 async function bring(schoolId: string, file: UglyFile | string): Promise<string> {
@@ -419,7 +419,7 @@ describe("a school nobody confirmed", () => {
   });
 
   it("saves first names and classes, and the whole list completes them once it is", async () => {
-    const { schoolId } = await open("US", { confirmed: false });
+    const { principal, schoolId, sessionId } = await open("US", { confirmed: false });
     const first = await bring(schoolId, UNITED_STATES);
     await changeSchool(saveImport, { importId: first, schoolId });
     const practice = await readSchool(schoolId);
@@ -441,6 +441,9 @@ describe("a school nobody confirmed", () => {
     ).toBe(true);
 
     await prisma.school.update({ data: { confirmedAt: new Date() }, where: { id: schoolId } });
+
+    // What's in the list is no longer harmless, so saving it asks for the second step first.
+    await recordSecondStep({ sessionId, userId: principal.id });
 
     const second = await bring(schoolId, UNITED_STATES);
     const seen = await look(schoolId, second);

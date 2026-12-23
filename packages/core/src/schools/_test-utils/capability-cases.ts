@@ -202,13 +202,28 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: SETTINGS_READERS,
     input: ({ schoolId }) => ({ schoolId }),
   },
+  seeClassChoices: {
+    can: PEOPLE_WRITERS,
+    canElsewhere: PEOPLE_WRITERS,
+    input: ({ schoolId }) => ({ schoolId }),
+  },
   seeContacts: {
     can: [...SCHOOL_WIDE, "helper", "homeroom", "mathTeacher"],
     canElsewhere: SCHOOL_WIDE,
     input: ({ personId }) => ({ personId }),
   },
   seeCustody: onPerson,
+  seeFirstDay: {
+    can: ["principal"],
+    canElsewhere: ["principal"],
+    input: ({ schoolId }) => ({ schoolId }),
+  },
   seeImport: onImport,
+  seeLastImport: {
+    can: PEOPLE_WRITERS,
+    canElsewhere: PEOPLE_WRITERS,
+    input: ({ schoolId }) => ({ schoolId }),
+  },
   seePerson: {
     can: PEOPLE_READERS,
     canElsewhere: [...SCHOOL_WIDE, "townOffice"],

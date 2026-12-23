@@ -2,7 +2,6 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
-import { canChange } from "../access/roles";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { findOrOpenYear } from "../schools/open-first-year";
@@ -164,11 +163,12 @@ export const saveImport = defineSchoolChange({
       return refuse("classWithoutGrade");
     }
 
-    const may = (area: "contacts" | "custody" | "roles") =>
-      canChange({ areas: [area], role: actor.role, roles: school.settings.roles });
-
     const { filled, made } = await saveList({
-      can: { contacts: may("contacts"), custody: may("custody"), roles: may("roles") },
+      can: {
+        contacts: actor.canChange("contacts"),
+        custody: actor.canChange("custody"),
+        roles: actor.canChange("roles"),
+      },
       db,
       keepsRecords: school.keepsRecords,
       list,
@@ -201,7 +201,7 @@ export const undoImport = defineSchoolChange({
   name: "undoImport",
   needsSecondStepIn: ({ keepsRecords }) => keepsRecords,
   output: z.object({ kept: count, removed: count }),
-  run: async ({ actor, db, now, school }, { importId: id }) => {
+  run: async ({ actor, db, now }, { importId: id }) => {
     const [row] = await db.$queryRaw<{ content: string; made: unknown; savedAt: Date }[]>`
       SELECT content, made, saved_at AS "savedAt" FROM school_imports
       WHERE id = ${id}::uuid AND state = 'saved' FOR UPDATE`;
@@ -219,7 +219,7 @@ export const undoImport = defineSchoolChange({
       made.roles.length > 0 && ("roles" as const),
     ].filter((area) => area !== false);
 
-    if (!canChange({ areas, role: actor.role, roles: school.settings.roles })) {
+    if (!areas.every((area) => actor.canChange(area))) {
       return refuse("notYours");
     }
 

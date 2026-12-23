@@ -9,6 +9,8 @@ import { type FoundTarget, type SchoolTarget } from "./targets";
 /** Who is doing it, as they are at the school it's about. */
 export type SchoolActor = {
   audience: SchoolAudience;
+  /** What else their role lets them change, for a change that writes in more than one area. */
+  canChange: (area: SchoolArea) => boolean;
   /** Their id at the school that knows them, which for a town's people is the town. */
   personId: string;
   role: string;
@@ -128,8 +130,9 @@ export type ChangeCapability<
   action: "change";
   alsoChanges: readonly SchoolArea[];
   fromQueue: boolean;
-  needsSecondStepIn?: (school: SchoolFacts) => boolean;
-  timeout?: number;
+  /** Never left out, so a capability that asks for it can't lose it on the way to the runner. */
+  needsSecondStepIn: ((school: SchoolFacts) => boolean) | null;
+  timeout: number | undefined;
   kind: "one";
   prepare: (
     sent: unknown,
@@ -232,6 +235,7 @@ export function defineSchoolChange<
     alsoChanges: spec.alsoChanges ?? [],
     fromQueue: spec.fromQueue ?? false,
     kind: "one",
+    needsSecondStepIn: spec.needsSecondStepIn ?? null,
     prepare: prepareWith(spec.input, (input) => ({
       load: () => loadWith(spec, input),
       needsSecondStep: spec.needsSecondStep?.(input) ?? false,
