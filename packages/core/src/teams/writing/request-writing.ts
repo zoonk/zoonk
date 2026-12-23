@@ -6,6 +6,7 @@ import { lessonsOwnedBy } from "../../library/_utils/content-organization";
 import { getLessonGenerationStates } from "../../library/generation/lesson-generation-state";
 import { hasLivePlan } from "../has-live-plan";
 import { type TeamsJob, type WritingPayer } from "../jobs";
+import { ZOONK_TEAMS_SLUG } from "../zoonk-company";
 import { claimFreeCourse, findFreeCourseId } from "./claim-free-course";
 import { type NotHeld, holdCourse, holdLessons } from "./hold-writing";
 
@@ -100,14 +101,32 @@ export async function requestWriting(
   return { lessonIds, status: "owed" };
 }
 
+async function isOwnCourse(
+  tx: TransactionClient,
+  { courseId, payer }: { courseId: string; payer: WritingPayer },
+): Promise<boolean> {
+  const organization =
+    payer.kind === "zoonk" ? { slug: ZOONK_TEAMS_SLUG } : { id: payer.organizationId };
+
+  const count = await tx.course.count({
+    where: { archivedAt: null, id: courseId, organization, userId: null },
+  });
+
+  return count > 0;
+}
+
 /**
  * Has a whole course written: its lessons named, then each one. Nobody can say yes to what isn't there, so a
- * course for Teams is never written one lesson ahead of whoever takes it.
+ * course for Teams is never written one lesson ahead of whoever takes it. `notFound` is any but the payer's own.
  */
 export async function requestCourseWriting(
   tx: TransactionClient,
   { courseId, now = new Date(), payer, userId }: Asked & { courseId: string },
-): Promise<WritingRefusal | { status: "owed" }> {
+): Promise<WritingRefusal | { status: "notFound" | "owed" }> {
+  if (!(await isOwnCourse(tx, { courseId, payer }))) {
+    return { status: "notFound" };
+  }
+
   if (payer.kind === "free" && !(await claimFreeCourse(tx, { ...payer, courseId, userId }))) {
     return { status: "freeUsed" };
   }
