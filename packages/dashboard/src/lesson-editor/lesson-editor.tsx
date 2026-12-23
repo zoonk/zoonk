@@ -49,17 +49,38 @@ function ScreenLinks({ keys, names }: { keys: readonly string[]; names: readonly
   );
 }
 
-/** Shows what keeps the lesson from going live, and puts the keyboard there. */
-function useShowMissing(missing: LessonMissing | null) {
+/**
+ * Shows what keeps the lesson from going live, and puts the keyboard there. Only a press of Publish
+ * does: moving on to the next gap as they fill one would take the field from under their typing.
+ */
+function useShowMissing(refusals: number) {
   const lesson = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const place = missing && lesson.current?.querySelector("[data-missing]");
-    place?.scrollIntoView({ block: "center" });
-    place?.querySelector<HTMLElement>("button, textarea")?.focus({ preventScroll: true });
-  }, [missing]);
+    const place = refusals > 0 && lesson.current?.querySelector("[data-missing]");
+
+    if (!place) {
+      return;
+    }
+
+    place.scrollIntoView({ block: "center" });
+    place.querySelector<HTMLElement>("button, textarea")?.focus({ preventScroll: true });
+  }, [refusals]);
 
   return lesson;
+}
+
+/** What someone else changed first is told on its line, which may be far from the button. */
+function useShowTheirs(publishing: boolean) {
+  const wasPublishing = useRef(false);
+
+  useEffect(() => {
+    if (wasPublishing.current && !publishing) {
+      document.querySelector("[data-their-change]")?.scrollIntoView({ block: "center" });
+    }
+
+    wasPublishing.current = publishing;
+  }, [publishing]);
 }
 
 function useScreenName() {
@@ -76,6 +97,10 @@ function useScreenName() {
   };
 }
 
+function toCardKey(missing: LessonMissing): string {
+  return "key" in missing ? missing.key : missing.kind;
+}
+
 function useLessonPublish({
   lesson,
   written,
@@ -86,8 +111,11 @@ function useLessonPublish({
   const t = useExtracted();
   const { preparing, publish, publishing } = usePublish();
   const [missing, setMissing] = useState<LessonMissing | null>(null);
+  const [refusals, setRefusals] = useState(0);
   const { draft, settle, startPublish } = written;
-  const left = missing && findLessonMissing(draft, lesson);
+  const now = missing && findLessonMissing(draft, lesson);
+  // Told on the card they were refused for, so one they add next doesn't open in red.
+  const left = now && toCardKey(now) === toCardKey(missing) ? now : null;
 
   return {
     missing: left,
@@ -96,7 +124,9 @@ function useLessonPublish({
       const lacks = findLessonMissing(draft, lesson);
       setMissing(lacks);
 
-      if (!lacks) {
+      if (lacks) {
+        setRefusals((count) => count + 1);
+      } else {
         const requestKey = crypto.randomUUID();
         startPublish();
 
@@ -108,6 +138,7 @@ function useLessonPublish({
       }
     },
     publishing,
+    refusals,
   };
 }
 
@@ -125,8 +156,14 @@ function Editor({
   const t = useExtracted();
   const written = useLessonDraft({ lesson, started });
   const { discard, draft, isChanged, update } = written;
-  const { missing, preparing, publish, publishing } = useLessonPublish({ lesson, written });
-  const place = useShowMissing(missing);
+
+  const { missing, preparing, publish, publishing, refusals } = useLessonPublish({
+    lesson,
+    written,
+  });
+
+  const place = useShowMissing(refusals);
+  useShowTheirs(publishing);
   const questions = useQuestionParts(written);
   const askFor = useAskFor({ lesson, written });
   const toName = useScreenName();

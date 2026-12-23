@@ -20,6 +20,8 @@ export type ScreenView = {
   isGone: boolean;
   /** Someone else changed its picture, or what it shows beside its words, too. */
   isTheirs: boolean;
+  /** It says or shows something else, so what our AI answered about it goes. */
+  hasNewWords: boolean;
   key: string;
   kind: StepKind;
   live: LessonScreen | null;
@@ -100,6 +102,7 @@ function viewLive(live: LessonScreen, draft: LessonDraft): ScreenView {
     beside: live.beside,
     conflicts: [],
     content: live.content,
+    hasNewWords: false,
     isChanged: false,
     isDrawn: false,
     isGone: false,
@@ -124,16 +127,19 @@ function viewLive(live: LessonScreen, draft: LessonDraft): ScreenView {
   const beside = mergeBeside(written, live.beside);
   const { isTheirs, picture } = mergePicture(written, live);
 
+  const hasNewWords =
+    written.isDrawn ||
+    !isSamePicture(picture, live.picture) ||
+    !isSameContent(content, live.content) ||
+    JSON.stringify(beside.value.source) !== JSON.stringify(live.beside.source);
+
   return {
     ...same,
     beside: beside.value,
     conflicts,
     content,
-    isChanged:
-      written.isDrawn ||
-      !isSameContent(beside.value, live.beside) ||
-      !isSamePicture(picture, live.picture) ||
-      !isSameContent(content, live.content),
+    hasNewWords,
+    isChanged: hasNewWords || !isSameContent(beside.value, live.beside),
     isDrawn: written.isDrawn,
     isTheirs: isTheirs || beside.isTheirs,
     picture,
@@ -149,6 +155,7 @@ function viewOwn(key: string, written: ScreenDraft): ScreenView {
     beside,
     conflicts: [],
     content,
+    hasNewWords: true,
     isChanged: true,
     isDrawn,
     isGone: was !== null,

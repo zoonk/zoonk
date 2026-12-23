@@ -63,8 +63,8 @@ export const choiceOptionSchema = z
   })
   .strict();
 
-export const MIN_CHOICE_OPTIONS = 2;
-export const MAX_CHOICE_OPTIONS = 5;
+const MIN_CHOICE_OPTIONS = 2;
+const MAX_CHOICE_OPTIONS = 5;
 
 export function choiceOptionsSchema<TOption extends z.ZodType<{ id: string; isCorrect: boolean }>>(
   option: TOption,

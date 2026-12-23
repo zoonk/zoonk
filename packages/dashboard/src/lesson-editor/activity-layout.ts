@@ -153,7 +153,7 @@ const ACTIVITY_FIELDS: Partial<Record<string, Fields>> = {
           // Nothing comes before the first step, unless it was further down.
           return [
             toLine(content, [...at, "text"], "step"),
-            ...(index === 0 && isBlank(reason) ? [] : [reason]),
+            { ...reason, isHidden: index === 0 && isBlank(reason) },
           ];
         },
         make: { id: NEW_ID, text: "", why: "" },

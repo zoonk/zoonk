@@ -1,6 +1,10 @@
 import { LessonRichLine } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
-import { CornerIcon, MarkedText, hasExampleFrame } from "@zoonk/player/lesson/marked-text";
+import {
+  CornerIcon,
+  MarkedText,
+  hasExampleFrame,
+} from "@zoonk/player/lesson/_components/marked-text";
 import { type Line } from "./layout";
 import { type LineMarks } from "./line-marks";
 

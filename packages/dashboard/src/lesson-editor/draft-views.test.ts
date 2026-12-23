@@ -5,6 +5,9 @@ import { toScreenPlace, toSentAnswers, viewAnswers, writeAnswer } from "./draft-
 import { NO_DRAFT } from "./draft-schema";
 import { viewScreens } from "./draft-views";
 import { addScreen, deleteScreen, moveScreen, settleDraft, writeScreen } from "./draft-writes";
+import { cleanContent } from "./layout";
+import { startScreen } from "./new-screens";
+import { readScreenBlocks } from "./screen-layout";
 
 function screen(id: string, text = id, earlierIds: string[] = []): LessonScreen {
   return {
@@ -115,5 +118,16 @@ describe("someone's draft over a lesson a colleague publishes meanwhile", () => 
     ).toStrictEqual(draft.answers);
 
     expect(settleDraft({ draft, kept: [], screens: [newer] }).answers).toStrictEqual({});
+  });
+
+  it("sends no empty reason for the step that opens a process", () => {
+    const { content } = startScreen("order");
+    const blocks = readScreenBlocks({ content, kind: "activity" });
+
+    expect(cleanContent(content, blocks)).toMatchObject({
+      fields: { steps: [{ id: expect.any(String), text: "" }, { why: "" }, { why: "" }] },
+    });
+
+    expect(cleanContent(content, blocks)).not.toHaveProperty("fields.steps.0.why");
   });
 });

@@ -220,7 +220,7 @@ export function ScreenCard({
       )}
       <SavedAnswers
         {...answers}
-        drawings={view.isChanged ? undefined : live?.drawings}
+        drawings={view.hasNewWords ? undefined : live?.drawings}
         hasBuddy
         isOpened={isAnswering}
         isTyped={live?.isTyped ?? false}

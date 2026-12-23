@@ -122,6 +122,12 @@ msgctxt "rIAJlE"
 msgid "Added"
 msgstr "추가됨"
 
+#. A screen frames or underlines other words of its text.
+#: src/changes/use-change-kind-words.ts
+msgctxt "Nwz2Gk"
+msgid "Frame or underline"
+msgstr ""
+
 #. Two problems count as one now.
 #: src/changes/use-change-kind-words.ts
 msgctxt "9O0Gdr"
@@ -163,11 +169,25 @@ msgctxt "AxgRz5"
 msgid "New version"
 msgstr "새 버전"
 
+#. What a screen of a lesson shows beside its words changed, such as its icon.
+#: src/changes/use-change-kind-words.ts
+msgctxt "vvEp64"
+msgid "How a screen looks"
+msgstr ""
+
 #. Two problems no longer count as one.
 #: src/changes/use-change-kind-words.ts
 msgctxt "-cif1G"
 msgid "Separated"
 msgstr "분리됨"
+
+#. A screen of a lesson says it comes from another document.
+#. Picks the company's own document a lesson's screen comes from.
+#: src/changes/use-change-kind-words.ts
+#: src/lesson-editor/screen-menu.tsx
+msgctxt "_xA1dq"
+msgid "Where it’s from"
+msgstr ""
 
 #: src/changes/use-publish.ts
 msgctxt "CXg3Hg"
@@ -975,12 +995,6 @@ msgstr ""
 #: src/lesson-editor/screen-menu.tsx
 msgctxt "-hu1g4"
 msgid "What the buddy says"
-msgstr ""
-
-#. Picks the company's own document a lesson's screen comes from.
-#: src/lesson-editor/screen-menu.tsx
-msgctxt "_xA1dq"
-msgid "Where it’s from"
 msgstr ""
 
 #. Takes the small drawing beside a screen's text off.

@@ -38,7 +38,7 @@ export function PartMenu({
           </Button>
         }
       />
-      <DropdownMenuContent align="end" className="w-48">
+      <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuItem onClick={onEdit}>
           <PencilIcon aria-hidden="true" />
           {t("Name and description")}

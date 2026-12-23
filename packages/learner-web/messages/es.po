@@ -276,11 +276,6 @@ msgctxt "y1Z3or"
 msgid "Language"
 msgstr "Idioma"
 
-#: src/brands/review-words.ts
-msgctxt "PJivSX"
-msgid "Lesson"
-msgstr ""
-
 #. [item-name] The name of a company or something it has.
 #: src/brands/review-words.ts
 msgctxt "itemName"
@@ -363,9 +358,9 @@ msgid "Removed picture"
 msgstr "Imagen eliminada"
 
 #: src/brands/review-words.ts
-msgctxt "52-AfM"
-msgid "This will be archived."
-msgstr "Se archivará."
+msgctxt "Lr_6h_"
+msgid "This will be deleted."
+msgstr ""
 
 #: src/brands/review-words.ts
 msgctxt "Y4r51z"

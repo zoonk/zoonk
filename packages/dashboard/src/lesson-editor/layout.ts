@@ -35,6 +35,8 @@ export type Hint =
 
 export type Line = {
   hint: Hint;
+  /** Nothing to say there, so nobody is asked, and it goes when the screen is sent. */
+  isHidden?: boolean;
   /** Leaving it empty takes it off the screen. */
   isOptional: boolean;
   path: string[];

@@ -3,7 +3,7 @@
 import { type AskedFor } from "@zoonk/core/brands/courses/saved-answer";
 import { type TutorFigureView } from "@zoonk/core/lesson-questions/teaching-change-contract";
 import { QuietDisclosure } from "@zoonk/learn/_components/quiet-disclosure";
-import { FigureBody } from "@zoonk/player/lesson/figure-body";
+import { FigureBody } from "@zoonk/player/lesson/steps/figure-body";
 import { Button } from "@zoonk/ui/components/button";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { PlusIcon, Trash2Icon } from "lucide-react";

@@ -1166,9 +1166,6 @@ importers:
       '@zoonk/player':
         specifier: workspace:*
         version: link:../../packages/player
-      '@zoonk/review':
-        specifier: workspace:*
-        version: link:../../packages/review
       '@zoonk/ui':
         specifier: workspace:*
         version: link:../../packages/ui

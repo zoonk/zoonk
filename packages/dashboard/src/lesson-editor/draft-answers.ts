@@ -202,11 +202,11 @@ export function toAddedAnswers(draft: LessonDraft, key: string) {
 }
 
 export function toScreenPlace({
-  isChanged,
+  hasNewWords,
   key,
   live,
 }: {
-  isChanged: boolean;
+  hasNewWords: boolean;
   key: string;
   live: LessonScreen | null;
 }): AnswerPlace {
@@ -214,6 +214,6 @@ export function toScreenPlace({
     id: key,
     live: live?.savedAnswers ?? [],
     names: live ? namesOf(live) : [key],
-    willChange: isChanged,
+    willChange: hasNewWords,
   };
 }

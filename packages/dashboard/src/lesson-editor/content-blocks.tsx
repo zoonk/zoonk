@@ -138,7 +138,8 @@ function BlockRow({
   rows: Rows;
 }) {
   const { canEdit, onEdit } = props;
-  const { inner, lines, mark, move, remove } = row;
+  const { inner, mark, move, remove } = row;
+  const lines = row.lines.filter((line) => !line.isHidden);
 
   const run = (edit: Edit | null | undefined, follow: () => void) =>
     edit

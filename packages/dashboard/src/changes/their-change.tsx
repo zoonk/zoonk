@@ -17,7 +17,11 @@ export function TheirChange({
     : t("Someone else left this empty.");
 
   return (
-    <div className="flex items-start justify-between gap-3 text-sm" role="status">
+    <div
+      className="flex items-start justify-between gap-3 text-sm"
+      data-their-change=""
+      role="status"
+    >
       <p className="line-clamp-4 min-w-0 pt-1.5 wrap-anywhere">
         {words === undefined ? t("Someone else changed this too.") : said}
       </p>

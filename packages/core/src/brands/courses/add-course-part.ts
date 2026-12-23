@@ -106,7 +106,8 @@ export async function addCoursePart({
     }),
   );
 
-  if (answer.status !== "published") {
+  // One that goes live a moment later, behind a colleague's, is named already.
+  if (!("batchId" in answer)) {
     return answer;
   }
 
