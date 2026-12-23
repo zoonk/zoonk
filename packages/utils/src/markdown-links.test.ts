@@ -68,6 +68,10 @@ describe(keepAllowedMarkdownLinks, () => {
     "Write to someone@example.com",
     "[/today](javascript:alert(1))",
     "[a path the app never gave](/admin)",
+    "It starts with www.",
+    "> www.",
+    "- **ends with www.**",
+    String.raw`Not \*bold\*, then www\.example.com`,
   ])("leaves no link to anywhere else in %j", (markdown) => {
     const result = sanitize(markdown);
 

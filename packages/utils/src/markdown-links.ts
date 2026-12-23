@@ -1,14 +1,30 @@
-import { type Definition, type Nodes, type Root } from "mdast";
+import { type Definition, type Nodes, type Paragraph, type Text } from "mdast";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { gfmFromMarkdown } from "mdast-util-gfm";
 import { gfm } from "micromark-extension-gfm";
 
 /** GFM autolinks these in plain text, and no escape stops it, so such words become inline code. */
-const AUTOLINK_TEXT = /:\/\/|www\.|@/u;
+const AUTOLINK_TEXT = /:\/\/|www|@/iu;
+
+/** Without any of these, nothing in a text can become a link. */
+const LINK_SIGN = /[[<@&]|www|http/iu;
+
+/** The parser's time grows with the square of how deep quotes and lists nest on one line. */
+const DEEP_NESTING = /^(?:[ \t]*(?:>|(?:[-+*]|\d{1,9}[.)])[ \t])){21}/mu;
+
+/**
+ * GFM finds some addresses in plain text only after parsing, and what it makes of them has no place
+ * in the source. That step runs here on one text at a time (`readAddresses`), so every node of the
+ * tree says where it's written.
+ */
+const GFM_NODES = gfmFromMarkdown().map(({ transforms: _transforms, ...nodes }) => nodes);
+const FIND_ADDRESSES = gfmFromMarkdown().flatMap(({ transforms }) => transforms ?? []);
 
 type Rewrite = {
   definitions: ReadonlyMap<string, Definition>;
   isAllowed: (href: string) => boolean;
+  /** Nothing inside a link's label is a link of its own. */
+  isInLink: boolean;
   kept: string[];
   removed: string[];
   source: string;
@@ -80,7 +96,12 @@ function rewriteLabel(node: Nodes, rewrite: Rewrite): string {
     return "";
   }
 
-  return spliceChildren({ end: getSpan(last).end, node, rewrite, start: getSpan(first).start });
+  return spliceChildren({
+    end: getSpan(last).end,
+    node,
+    rewrite: { ...rewrite, isInLink: true },
+    start: getSpan(first).start,
+  });
 }
 
 function rewriteLink({
@@ -104,15 +125,61 @@ function rewriteLink({
   return AUTOLINK_TEXT.test(readWords(node)) ? toCodeSpan(readWords(node)) : label;
 }
 
+function escapeMarkdown(words: string): string {
+  return words.replaceAll(MARKDOWN_PUNCTUATION, String.raw`\$&`);
+}
+
 function rewriteImage(alt: string, rewrite: Rewrite): string {
   rewrite.removed.push("image");
+  return AUTOLINK_TEXT.test(alt) ? toCodeSpan(alt) : escapeMarkdown(alt);
+}
 
-  return AUTOLINK_TEXT.test(alt)
-    ? toCodeSpan(alt)
-    : alt.replaceAll(MARKDOWN_PUNCTUATION, String.raw`\$&`);
+function readAddresses(node: Text): Paragraph["children"] {
+  const paragraph: Paragraph = { children: [{ ...node }], type: "paragraph" };
+
+  for (const find of FIND_ADDRESSES) {
+    find({ children: [paragraph], type: "root" });
+  }
+
+  return paragraph.children;
+}
+
+function rewriteText(node: Text, rewrite: Rewrite): string {
+  const { end, start } = getSpan(node);
+  const written = rewrite.source.slice(start, end);
+  const pieces = rewrite.isInLink ? [] : readAddresses(node);
+  const hrefs = pieces.flatMap((piece) => (piece.type === "link" ? [piece.url] : []));
+  const refused = new Set(hrefs.filter((href) => !rewrite.isAllowed(href)));
+
+  if (refused.size === 0) {
+    rewrite.kept.push(...hrefs);
+    return written;
+  }
+
+  return pieces
+    .map((piece) => {
+      const words = readWords(piece);
+
+      if (piece.type !== "link") {
+        return written === node.value ? words : escapeMarkdown(words);
+      }
+
+      if (refused.has(piece.url)) {
+        rewrite.removed.push(piece.url);
+        return toCodeSpan(words);
+      }
+
+      rewrite.kept.push(piece.url);
+      return `[${escapeMarkdown(words)}](${piece.url})`;
+    })
+    .join("");
 }
 
 function rewriteNode(node: Nodes, rewrite: Rewrite): string {
+  if (node.type === "text") {
+    return rewriteText(node, rewrite);
+  }
+
   if (node.type === "link") {
     return rewriteLink({ href: node.url, node, rewrite });
   }
@@ -153,14 +220,12 @@ function rewriteOnce({
   isAllowed: (href: string) => boolean;
   markdown: string;
 }): Rewrite & { markdown: string } {
-  const tree: Root = fromMarkdown(markdown, {
-    extensions: [gfm()],
-    mdastExtensions: [gfmFromMarkdown()],
-  });
+  const tree = fromMarkdown(markdown, { extensions: [gfm()], mdastExtensions: GFM_NODES });
 
   const rewrite: Rewrite = {
     definitions: collectDefinitions(tree, new Map()),
     isAllowed,
+    isInLink: false,
     kept: [],
     removed: [],
     source: markdown,
@@ -190,6 +255,14 @@ export function keepAllowedMarkdownLinks({
   isAllowed: (href: string) => boolean;
   markdown: string;
 }): { kept: string[]; markdown: string; removed: string[] } {
+  if (!LINK_SIGN.test(markdown)) {
+    return { kept: [], markdown, removed: [] };
+  }
+
+  if (DEEP_NESTING.test(markdown)) {
+    return { kept: [], markdown: toCodeBlock(markdown), removed: ["nested"] };
+  }
+
   const removed: string[] = [];
   let text = markdown;
 
