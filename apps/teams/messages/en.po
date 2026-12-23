@@ -360,11 +360,11 @@ msgctxt "teamMonth.8wStti"
 msgid "AI, for chats and help"
 msgstr "AI, for chats and help"
 
-#. On an example bill, beside the month's total.
+#. On an example bill, beside the month's total, an estimate in large type: “A month, about $286”.
 #: src/components/month-card.tsx
-msgctxt "teamMonth.YtUcA-"
-msgid "A month"
-msgstr "A month"
+msgctxt "teamMonth.F1Urqf"
+msgid "A month, about"
+msgstr "A month, about"
 
 #. Leads back to the site's first page.
 #: src/components/not-found-screen.tsx

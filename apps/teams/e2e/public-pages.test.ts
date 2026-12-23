@@ -79,6 +79,7 @@ test("pressing an example writes it in the box, ready to send", async ({ page })
 test("the example month follows the team's size and the calls it turns off", async ({ page }) => {
   await page.goto("/pricing");
 
+  await expect(page.getByText("A month, about")).toBeVisible();
   await expect(page.getByText("$286", { exact: true })).toBeVisible();
 
   await page.getByRole("switch", { name: "Practice calls" }).click();

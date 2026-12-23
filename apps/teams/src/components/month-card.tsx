@@ -120,7 +120,11 @@ export function MonthCard({ currency }: { currency: TeamCurrency }) {
           })}
         </Line>
         <Line price={price(month.total)}>
-          {t({ description: "On an example bill, beside the month's total.", message: "A month" })}
+          {t({
+            description:
+              "On an example bill, beside the month's total, an estimate in large type: “A month, about $286”.",
+            message: "A month, about",
+          })}
         </Line>
       </dl>
     </div>
