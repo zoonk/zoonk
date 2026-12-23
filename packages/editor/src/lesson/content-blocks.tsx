@@ -156,7 +156,11 @@ function BlockRow({
   };
 
   return (
-    <li className="flex items-start gap-2.5">
+    <li
+      className="flex items-start gap-2.5"
+      // A radio group holds radios, so its rows aren't a list's.
+      role={marks === "one" ? "presentation" : undefined}
+    >
       {isNumbered && !mark && (
         <span
           aria-hidden="true"
