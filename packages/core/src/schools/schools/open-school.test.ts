@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it } from "vitest";
-import { signInToSchool, signOutOfSchool } from "../_test-utils/school-world";
+import { signInToSchool, signOutOfSchool } from "../_test-utils/sign-in";
 import { inSchools } from "../access/in-schools";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { findOfficialSchools } from "../official-schools/find-official-schools";

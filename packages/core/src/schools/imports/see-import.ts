@@ -1,4 +1,5 @@
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { isUuid } from "@zoonk/utils/uuid";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
@@ -60,10 +61,6 @@ const importSchema = z.object({
 
 export type SeenImport = z.output<typeof importSchema>;
 
-function isOneOfTheirs(id: string): boolean {
-  return !id.includes(".");
-}
-
 function toSeenPerson({
   classNames,
   person,
@@ -74,7 +71,7 @@ function toSeenPerson({
   return {
     birthDate: person.birthDate,
     classes: person.classKeys.map((key) => classNames.get(key) ?? key),
-    isHere: isOneOfTheirs(person.id),
+    isHere: isUuid(person.id),
     name: [person.givenName, person.familyName].filter(Boolean).join(" "),
   };
 }
@@ -110,7 +107,7 @@ export const seeImport = defineSchoolRead({
       counts: {
         classes: list.classes.length,
         families: list.adults.length,
-        known: list.students.filter((student) => isOneOfTheirs(student.id)).length,
+        known: list.students.filter((student) => isUuid(student.id)).length,
         staff: list.staff.length,
         students: list.students.length,
       },

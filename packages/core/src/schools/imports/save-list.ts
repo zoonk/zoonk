@@ -1,5 +1,6 @@
 import "server-only";
 import { randomUUIDv7 } from "node:crypto";
+import { isUuid } from "@zoonk/utils/uuid";
 import { type Filled } from "./import-content";
 import { saveClasses, saveEnrollments } from "./save-classes";
 import { fillKnown, findAdults, saveContacts, saveGuardians, savePeople } from "./save-people";
@@ -15,13 +16,13 @@ export async function saveList(saving: Saving): Promise<{ filled: Filled[]; made
   const known = await db.schoolPerson.findMany({
     select: { id: true },
     where: {
-      id: { in: [...listed, ...list.staff.map(({ id }) => id)].filter((id) => !id.includes(".")) },
+      id: { in: [...listed, ...list.staff.map(({ id }) => id)].filter((id) => isUuid(id)) },
     },
   });
 
   const isKnown = new Set(known.map(({ id }) => id));
   const newStaff = list.staff.filter(({ id }) => !isKnown.has(id));
-  const adultIds = await findAdults({ adults, db, staff: newStaff });
+  const adultIds = await findAdults({ adults, db, staff: newStaff, students: list.students });
 
   const ids = new Map([
     ...listed.filter((id) => !isKnown.has(id)).map((id) => [id, randomUUIDv7()] as const),

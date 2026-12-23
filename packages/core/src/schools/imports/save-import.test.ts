@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { type User, prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it } from "vitest";
-import { signInToSchool } from "../_test-utils/school-world";
+import { signInToSchool } from "../_test-utils/sign-in";
 import { inSchools } from "../access/in-schools";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
@@ -238,7 +238,8 @@ describe("bringing a school's people", () => {
     });
 
     await expect(changeSchool(saveImport, { importId: third, schoolId })).resolves.toMatchObject({
-      data: { classes: 0, people: 0 },
+      // Caio again, since nobody said the two are one.
+      data: { classes: 0, people: 1 },
     });
   });
 

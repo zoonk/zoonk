@@ -2,6 +2,7 @@ import "server-only";
 import { randomUUIDv7 } from "node:crypto";
 import { type SchoolPerson } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
+import { isUuid } from "@zoonk/utils/uuid";
 import { type SchoolsDb } from "../access/in-schools";
 import { toNameFields, toNumberFields } from "../people/person-fields";
 import { type Filled } from "./import-content";
@@ -209,10 +210,12 @@ export async function findAdults({
   adults,
   db,
   staff,
+  students,
 }: {
   adults: ListAdult[];
   db: SchoolsDb;
   staff: ListStaff[];
+  students: ListStudent[];
 }): Promise<Map<string, string>> {
   const addresses = [...adults, ...staff].flatMap(({ contacts }) =>
     contacts.map(({ address }) => address),
@@ -227,10 +230,30 @@ export async function findAdults({
     known.map(({ address, person }) => [`${toFullName(person)} ${address}`, person.id]),
   );
 
+  // With no phone in the list, the same name beside the same child is the same parent.
+  const parents = await db.guardian.findMany({
+    select: { adult: { select: { familyName: true, givenName: true, id: true } }, childId: true },
+    where: { childId: { in: students.map(({ id }) => id).filter((id) => isUuid(id)) } },
+  });
+
+  for (const { adult, childId } of parents) {
+    owners.set(`${toFullName(adult)} ${childId}`, adult.id);
+  }
+
+  const childrenOf = Map.groupBy(
+    students.flatMap(({ adults: own, id }) => own.map(({ adultId }) => ({ adultId, id }))),
+    ({ adultId }) => adultId,
+  );
+
   const found = new Map<string, string>();
 
   for (const adult of [...staff, ...adults]) {
-    const keys = adult.contacts.map(({ address }) => `${toFullName(adult)} ${address}`);
+    const marks = [
+      ...adult.contacts.map(({ address }) => address),
+      ...(childrenOf.get(adult.id) ?? []).map(({ id }) => id),
+    ];
+
+    const keys = marks.map((mark) => `${toFullName(adult)} ${mark}`);
     const id = keys.map((key) => owners.get(key)).find(Boolean) ?? null;
 
     if (id) {
