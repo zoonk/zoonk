@@ -1,0 +1,257 @@
+import { prisma } from "@zoonk/db";
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { setAiPrice } from "../../_test-utils/company-learner";
+import { settleHold } from "../../brands/billing/holds";
+import { makeCourse, readHolds } from "../_test-utils/teams-courses";
+import { subscribe } from "../_test-utils/teams-plan";
+import { makeCompany } from "../_test-utils/teams-world";
+import { type WritingPayer } from "../jobs";
+import { addEdition, createTraining } from "../trainings/create-training";
+import { findPayer, requestCourseWriting, requestWriting } from "./request-writing";
+
+function listOwed(userId: string) {
+  return prisma.followUp.findMany({ where: { kind: "teams", userId } });
+}
+
+async function makeTraining(organizationId: string) {
+  const course = await makeCourse({ contentStatus: "pending", organizationId });
+
+  const made = await prisma.$transaction((tx) =>
+    createTraining(tx, { course: { id: course.courseId }, organizationId, title: "Refunds" }),
+  );
+
+  return { ...course, trainingId: made.status === "created" ? made.trainingId : "" };
+}
+
+type Training = Awaited<ReturnType<typeof makeTraining>>;
+
+function write({
+  organizationId,
+  training: { courseId, trainingId },
+  userId,
+}: {
+  organizationId: string;
+  training: Pick<Training, "courseId" | "trainingId">;
+  userId: string;
+}) {
+  return prisma.$transaction(async (tx) => {
+    const payer = await findPayer(tx, { organizationId, trainingId });
+    return requestCourseWriting(tx, { courseId, payer, userId });
+  });
+}
+
+async function askCourse({ organizationId }: { organizationId: string }, userId: string) {
+  return write({ organizationId, training: await makeTraining(organizationId), userId });
+}
+
+describe(requestWriting, () => {
+  beforeEach(() => {
+    setAiPrice();
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("puts a company's lessons on its bill, each with a hold its run carries", async () => {
+    const { organizationId } = await makeCompany();
+    const [user] = await Promise.all([userFixture(), subscribe(organizationId)]);
+    const { lessonIds, trainingId } = await makeTraining(organizationId);
+
+    const asked = await prisma.$transaction(async (tx) => {
+      const payer = await findPayer(tx, { organizationId, trainingId });
+      return requestWriting(tx, { lessons: lessonIds, payer, userId: user.id });
+    });
+
+    expect(asked).toMatchObject({ status: "owed" });
+
+    const [holds, owed] = await Promise.all([readHolds(organizationId), listOwed(user.id)]);
+
+    expect(holds).toHaveLength(lessonIds.length);
+
+    expect(owed).toMatchObject([
+      {
+        input: {
+          job: "writeLessons",
+          lessons: expect.arrayContaining(
+            holds.map(({ id }) => ({ holdId: id, lessonId: expect.any(String) })),
+          ),
+        },
+      },
+    ]);
+  });
+
+  it("lets a second company pay for a lesson of ours after the first one's writing failed", async () => {
+    const companies = await Promise.all([makeCompany(), makeCompany()]);
+    const user = await userFixture();
+    const { lessonIds } = await makeCourse({ contentStatus: "pending", organizationId: null });
+
+    const ask = async ({ organizationId }: { organizationId: string }) => {
+      await subscribe(organizationId);
+      const payer: WritingPayer = { kind: "company", organizationId };
+
+      return prisma.$transaction((tx) =>
+        requestWriting(tx, { lessons: lessonIds, payer, userId: user.id }),
+      );
+    };
+
+    const [first, second] = companies;
+
+    await expect(ask(first)).resolves.toMatchObject({ status: "owed" });
+
+    const held = await readHolds(first.organizationId);
+    await Promise.all(held.map(({ id }) => settleHold(id)));
+
+    await prisma.lesson.updateMany({
+      data: { contentStatus: "failed" },
+      where: { id: { in: lessonIds } },
+    });
+
+    await expect(ask(second)).resolves.toMatchObject({ status: "owed" });
+    await expect(readHolds(second.organizationId)).resolves.toHaveLength(lessonIds.length);
+  });
+
+  it("refuses a company with no plan, and owes nothing", async () => {
+    const { organizationId } = await makeCompany();
+    const user = await userFixture();
+    const { lessonIds } = await makeCourse({ contentStatus: "pending", organizationId });
+
+    await expect(
+      prisma.$transaction((tx) =>
+        requestWriting(tx, {
+          lessons: lessonIds,
+          payer: { kind: "company", organizationId },
+          userId: user.id,
+        }),
+      ),
+    ).resolves.toStrictEqual({ status: "noPlan" });
+
+    await expect(listOwed(user.id)).resolves.toStrictEqual([]);
+  });
+
+  it("never writes another company's lesson, whoever says they pay", async () => {
+    const [{ organizationId }, other] = await Promise.all([makeCompany(), makeCompany()]);
+    const [user] = await Promise.all([userFixture(), subscribe(organizationId)]);
+    const { lessonIds } = await makeTraining(other.organizationId);
+
+    await expect(
+      prisma.$transaction((tx) =>
+        requestWriting(tx, {
+          lessons: lessonIds,
+          payer: { kind: "company", organizationId },
+          userId: user.id,
+        }),
+      ),
+    ).resolves.toStrictEqual({ status: "notFound" });
+  });
+
+  it("asks for nothing that's written already", async () => {
+    const { organizationId } = await makeCompany();
+    const [user] = await Promise.all([userFixture(), subscribe(organizationId)]);
+    const { lessonIds } = await makeCourse({ organizationId });
+
+    await expect(
+      prisma.$transaction((tx) =>
+        requestWriting(tx, {
+          lessons: lessonIds,
+          payer: { kind: "company", organizationId },
+          userId: user.id,
+        }),
+      ),
+    ).resolves.toStrictEqual({ lessonIds: [], status: "owed" });
+
+    await expect(readHolds(organizationId)).resolves.toStrictEqual([]);
+  });
+});
+
+describe(requestCourseWriting, () => {
+  beforeEach(() => {
+    setAiPrice();
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("writes one free course for somebody alone: once for the company, once for the account", async () => {
+    const [first, second, user, friend] = await Promise.all([
+      makeCompany(),
+      makeCompany(),
+      userFixture(),
+      userFixture(),
+    ]);
+
+    // Two companies of one account, in the same moment.
+    const answers = await Promise.all([askCourse(first, user.id), askCourse(second, user.id)]);
+
+    expect(answers.map(({ status }) => status).toSorted()).toStrictEqual(["freeUsed", "owed"]);
+
+    const taken = answers[0]?.status === "owed" ? first : second;
+
+    await expect(askCourse(taken, friend.id)).resolves.toStrictEqual({ status: "freeUsed" });
+
+    await expect(listOwed(user.id)).resolves.toMatchObject([
+      { input: { holdId: null, job: "writeCourse", payer: { kind: "free" } } },
+    ]);
+  });
+
+  it("writes what failed in the free course again, and nothing else for nothing", async () => {
+    const { organizationId } = await makeCompany();
+    const user = await userFixture();
+
+    const [free, other, spanish] = await Promise.all([
+      makeTraining(organizationId),
+      makeTraining(organizationId),
+      makeCourse({ contentStatus: "pending", language: "es", organizationId }),
+    ]);
+
+    const { trainingId } = free;
+    await write({ organizationId, training: free, userId: user.id });
+
+    await prisma.$transaction((tx) =>
+      addEdition(tx, { course: { id: spanish.courseId }, organizationId, trainingId }),
+    );
+
+    const askLessons = (lessons: string[], payFor: string) =>
+      prisma.$transaction((tx) =>
+        requestWriting(tx, {
+          lessons,
+          payer: { kind: "free", organizationId, trainingId: payFor },
+          userId: user.id,
+        }),
+      );
+
+    const answers = await Promise.all([
+      askLessons(free.lessonIds, trainingId),
+      askLessons(other.lessonIds, other.trainingId),
+      askLessons(other.lessonIds, trainingId),
+      askLessons(spanish.lessonIds, trainingId),
+    ]);
+
+    expect(answers.map(({ status }) => status)).toStrictEqual([
+      "owed",
+      "freeUsed",
+      "notFound",
+      "notFound",
+    ]);
+
+    await expect(
+      write({ organizationId, training: { ...spanish, trainingId }, userId: user.id }),
+    ).resolves.toStrictEqual({ status: "freeUsed" });
+  });
+
+  it("is on the bill of a company with a plan, and leaves its free course alone", async () => {
+    const { db, organizationId } = await makeCompany();
+    const [user] = await Promise.all([userFixture(), subscribe(organizationId)]);
+    await write({ organizationId, training: await makeTraining(organizationId), userId: user.id });
+
+    const [hold] = await readHolds(organizationId);
+
+    await expect(listOwed(user.id)).resolves.toMatchObject([
+      { input: { holdId: hold?.id, payer: { kind: "company", organizationId } } },
+    ]);
+
+    await expect(db.teamsCompany.findFirst()).resolves.toMatchObject({ freeCourseById: null });
+  });
+});
