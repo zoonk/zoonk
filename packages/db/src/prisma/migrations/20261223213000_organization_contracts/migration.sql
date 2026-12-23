@@ -50,6 +50,8 @@ CREATE TABLE "contract_payments" (
     "due_on" DATE NOT NULL,
     "amount" BIGINT,
     "paid_on" DATE,
+    "file_url" TEXT,
+    "file_name" TEXT,
     "said_by_id" UUID,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,

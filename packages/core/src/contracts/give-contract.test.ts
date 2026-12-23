@@ -5,6 +5,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockAdminSession } from "../_test-utils/mock-session";
 import { approvalFor, signInStaffWithPasskey, withApproval } from "../_test-utils/staff-approval";
+import { askForContract } from "./ask-for-contract";
 import { endContract, recordContractPayment } from "./change-contract";
 import { type PlanFamily, claimPlanDays } from "./claim-plan-days";
 import { type ContractInput } from "./contract-terms";
@@ -200,6 +201,39 @@ describe("a plan given by contract", () => {
 
     expect(kept).toMatchObject({ endsOn: new Date("2097-06-14"), people: 900, state: "agreed" });
     expect(kept.payments.at(-1)?.dueOn).toStrictEqual(new Date("2097-05-31"));
+  });
+
+  it("answers the request they made, and never one from somebody else", async () => {
+    const [family, other] = await Promise.all([makeFamily(0), makeFamily(0)]);
+
+    const asked = {
+      askedFor: "Fourteen schools",
+      contactEmail: `${family.headId}@example.test`,
+      contactName: "Rute Paiva",
+      contactPhone: null,
+      contactRole: null,
+    };
+
+    const first = await askForContract({ asked, product: "schools" });
+
+    await expect(askForContract({ asked, product: "schools" })).resolves.toStrictEqual({
+      id: first.id,
+      isNew: false,
+    });
+
+    const theirs = await askForContract({
+      asked,
+      organizationId: other.headId,
+      product: "schools",
+    });
+
+    await expect(
+      signAndGive({ family, sent: agreed({ requestId: theirs.id }) }),
+    ).resolves.toStrictEqual({ status: "notFound" });
+
+    await expect(
+      signAndGive({ family, sent: agreed({ requestId: first.id }) }),
+    ).resolves.toStrictEqual({ contractId: first.id, status: "given" });
   });
 
   it("lets two contracts of one signer run together when they cover different places", async () => {

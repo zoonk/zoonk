@@ -77,6 +77,9 @@ model ContractPayment {
   /// In the contract's currency, in its smallest unit. Null until what was used is counted.
   amount     BigInt?
   paidOn     DateTime?            @map("paid_on") @db.Date
+  /// The invoice our team attached.
+  fileUrl    String?              @map("file_url")
+  fileName   String?              @map("file_name")
   /// The staff account that said it came.
   saidById   String?              @map("said_by_id") @db.Uuid
   createdAt  DateTime             @default(now()) @map("created_at")
