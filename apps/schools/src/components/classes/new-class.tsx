@@ -1,0 +1,145 @@
+"use client";
+
+import { makeClassAction } from "@/lib/class-actions";
+import { useChange } from "@/lib/use-change";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
+import { Field, FieldLabel } from "@zoonk/ui/components/field";
+import { Input } from "@zoonk/ui/components/input";
+import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { showSuccessToast } from "@zoonk/ui/components/toast";
+import { useExtracted } from "next-intl";
+import { useId, useState } from "react";
+import { NamesField } from "./names-field";
+import { PickChips } from "./pick-chips";
+
+const MAX_NAME = 40;
+
+type Grade = { key: string; name: string; subjects: string[] };
+
+/** A class in one page. A teacher alone also says what they teach and who's in it, and can start. */
+export function NewClass({
+  grades,
+  isAlone,
+  schoolId,
+  subjects,
+  takesNames,
+}: {
+  grades: Grade[];
+  isAlone: boolean;
+  schoolId: string;
+  subjects: { key: string; name: string }[];
+  takesNames: boolean;
+}) {
+  const t = useExtracted();
+  const router = useRouter();
+  const nameId = useId();
+  const { change, pending } = useChange();
+  const [name, setName] = useState("");
+  const [gradeKeys, setGradeKeys] = useState<string[]>([]);
+  const [teaches, setTeaches] = useState<string[]>([]);
+  const [students, setStudents] = useState("");
+
+  const inGrades = new Set(
+    grades.filter(({ key }) => gradeKeys.includes(key)).flatMap((grade) => grade.subjects),
+  );
+
+  const offered = subjects.filter(({ key }) => inGrades.has(key));
+  const taught = teaches.filter((key) => inGrades.has(key));
+  const isReady = name.trim() !== "" && gradeKeys.length > 0 && (!isAlone || taught.length > 0);
+
+  function save() {
+    change(
+      () =>
+        makeClassAction({
+          gradeKeys,
+          name,
+          schoolId,
+          students,
+          subjectKeys: isAlone ? taught : undefined,
+        }),
+      {
+        onDone: ({ classId }) => {
+          showSuccessToast(t("{name} is ready", { name: name.trim() }));
+          // A school's class still needs its teachers and hours.
+          if (takesNames) {
+            router.push("/classes");
+          } else {
+            router.push(`/classes/${classId}/edit`);
+          }
+        },
+        why: { nameTaken: t("There’s already a class with that name.") },
+      },
+    );
+  }
+
+  return (
+    <form
+      className="contents"
+      onSubmit={(event) => {
+        event.preventDefault();
+
+        if (isReady && !pending) {
+          save();
+        }
+      }}
+    >
+      <fieldset className="max-w-column flex min-w-0 flex-col gap-8" disabled={pending}>
+        <Field>
+          <FieldLabel htmlFor={nameId}>{t("Name")}</FieldLabel>
+          <Input
+            autoComplete="off"
+            id={nameId}
+            maxLength={MAX_NAME}
+            onChange={(event) => setName(event.target.value)}
+            placeholder="6A"
+            required
+            value={name}
+          />
+        </Field>
+        <PickChips label={t("Grade")} onChange={setGradeKeys} options={grades} picked={gradeKeys} />
+        {isAlone && offered.length > 0 && (
+          <PickChips
+            label={t("What do you teach them?")}
+            onChange={setTeaches}
+            options={offered}
+            picked={taught}
+          />
+        )}
+        {takesNames && <NamesField onChange={setStudents} value={students} />}
+      </fieldset>
+      <BottomBar>
+        <BottomBarActions>
+          <EnterButton
+            busy={pending}
+            className="w-full lg:w-auto"
+            disabled={!isReady}
+            size="lg"
+            type="submit"
+          >
+            {t("Make the class")}
+          </EnterButton>
+        </BottomBarActions>
+      </BottomBar>
+    </form>
+  );
+}
+
+const CHIPS = ["w-20", "w-24", "w-18", "w-22", "w-26"];
+
+export function NewClassSkeleton() {
+  return (
+    <div aria-hidden="true" className="max-w-column flex flex-col gap-8">
+      <div className="flex flex-col gap-3">
+        <Skeleton className="h-4 w-12 rounded-sm" />
+        <Skeleton className="h-9 w-full rounded-md" />
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {CHIPS.map((width) => (
+          <Skeleton className={`${width} h-8 rounded-lg`} key={width} />
+        ))}
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,253 @@
+"use client";
+
+import {
+  ListGroup,
+  ListRow,
+  ListRowButton,
+  ListRowContent,
+  ListRowIcon,
+  ListRowTitle,
+  ListRowTrailing,
+} from "@zoonk/learn/_components/list-group";
+import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { useFormatShare } from "@zoonk/learn/_utils/percent";
+import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
+import { Button } from "@zoonk/ui/components/button";
+import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { Tabs, TabsList, TabsTrigger } from "@zoonk/ui/components/tabs";
+import { ClipboardCheckIcon, FlagIcon, type LucideIcon, RotateCcwIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
+import { useState } from "react";
+import { type GradingGroup, type GradingScale } from "./grading-view";
+import { AttendanceSheet, PassingSheet } from "./passing-sheets";
+import { ScaleBar } from "./scale-bar";
+import { ScaleSheet } from "./scale-sheet";
+
+type Sheet = "attendance" | "passing" | "scale";
+
+function RuleRow({
+  icon: Icon,
+  label,
+  onOpen,
+  value,
+}: {
+  icon: LucideIcon;
+  label: string;
+  /** Left out when this person, or a closed year, can't change it. */
+  onOpen?: () => void;
+  value?: string | null;
+}) {
+  const inside = (
+    <>
+      <ListRowIcon>
+        <Icon aria-hidden="true" />
+      </ListRowIcon>
+      <ListRowContent>
+        <ListRowTitle>{label}</ListRowTitle>
+      </ListRowContent>
+      {value && <ListRowTrailing className="font-sans">{value}</ListRowTrailing>}
+    </>
+  );
+
+  return onOpen ? (
+    <ListRowButton aria-haspopup="dialog" onClick={onOpen}>
+      {inside}
+    </ListRowButton>
+  ) : (
+    <ListRow className="items-center">{inside}</ListRow>
+  );
+}
+
+function useToPassMark() {
+  const t = useExtracted();
+  const locale = useAppLocale();
+  const format = useFormatNumber();
+
+  function toPassMark(scale: GradingScale | null): string | null {
+    if (scale?.kind === "levels") {
+      const level = scale.levels.find(({ key }) => key === scale.pass);
+      return level ? (level.label[locale] ?? Object.values(level.label)[0] ?? null) : null;
+    }
+
+    if (scale?.kind !== "number" || scale.pass === undefined) {
+      return null;
+    }
+
+    return scale.better === "higher"
+      ? t("{mark} or more", { mark: format(scale.pass) })
+      : t("{mark} or less", { mark: format(scale.pass) });
+  }
+
+  return toPassMark;
+}
+
+function PassingRules({ group, onOpen }: { group: GradingGroup; onOpen?: (sheet: Sheet) => void }) {
+  const t = useExtracted();
+  const format = useFormatNumber();
+  const formatShare = useFormatShare();
+  const toPassMark = useToPassMark();
+  const { attendance, passing, scale } = group;
+  const open = (sheet: Sheet) => onOpen && (() => onOpen(sheet));
+
+  const secondChances =
+    passing?.kind === "marks"
+      ? [
+          passing.recovery && t("Second exam"),
+          passing.carry > 0 &&
+            t(
+              "{count, plural, one {# failed subject goes along} other {# failed subjects go along}}",
+              { count: passing.carry },
+            ),
+          passing.council &&
+            t({
+              description: "Teachers decide a student's year together.",
+              message: "Teachers decide",
+            }),
+        ].filter((chance) => typeof chance === "string")
+      : [];
+
+  return (
+    <PageSection>
+      <PageSectionTitle>{t("To pass the year")}</PageSectionTitle>
+      <ListGroup>
+        {passing?.kind === "always" && (
+          <RuleRow icon={FlagIcon} label={t("Everyone moves on")} onOpen={open("passing")} />
+        )}
+        {passing?.kind === "marks" && (
+          <>
+            <RuleRow
+              icon={FlagIcon}
+              label={
+                {
+                  area: t({
+                    description: "What a student has to pass: every group of subjects.",
+                    message: "In each area",
+                  }),
+                  subject: t("In each subject"),
+                  year: t("On the year’s average"),
+                }[passing.by]
+              }
+              onOpen={open("scale")}
+              value={toPassMark(scale)}
+            />
+            <RuleRow
+              icon={RotateCcwIcon}
+              label={t("If they don’t pass")}
+              onOpen={open("passing")}
+              value={
+                secondChances.length > 0 ? secondChances.join(", ") : t("They repeat the grade")
+              }
+            />
+          </>
+        )}
+        {passing?.kind === "credits" && (
+          <RuleRow
+            icon={FlagIcon}
+            label={t({
+              description: "What a high school student collects to graduate.",
+              message: "Credits to graduate",
+            })}
+            value={passing.graduate ? format(passing.graduate) : t("Your school decides")}
+          />
+        )}
+        <RuleRow
+          icon={ClipboardCheckIcon}
+          label={t("Attendance")}
+          onOpen={open("attendance")}
+          value={
+            attendance
+              ? t("{share} or more", { share: formatShare(attendance.share) })
+              : t("Your school decides")
+          }
+        />
+      </ListGroup>
+    </PageSection>
+  );
+}
+
+/** How marks are given and what it takes to pass, for one group of grades at a time. */
+export function GradingScreen({
+  canChange,
+  groups,
+  marks,
+  yearId,
+}: {
+  canChange: boolean;
+  groups: GradingGroup[];
+  /** What this place calls them, such as "Grades". */
+  marks: string;
+  yearId: string;
+}) {
+  const t = useExtracted();
+  const [shown, setShown] = useState(0);
+  const [sheet, setSheet] = useState<Sheet | null>(null);
+  // A change can split one group of grades in two or join them.
+  const group = groups[shown] ?? groups[0];
+  const close = () => setSheet(null);
+
+  if (!group) {
+    return null;
+  }
+
+  const sheetProps = { group, onClose: close, yearId };
+
+  return (
+    <div className="flex flex-col gap-9">
+      <PageSection className="gap-4">
+        <PageSectionHeader>
+          <PageSectionTitle>{marks}</PageSectionTitle>
+          {canChange && (
+            <Button onClick={() => setSheet("scale")} size="sm" variant="outline">
+              {t({
+                description: "Opens how a school gives marks, to change it.",
+                message: "Change",
+              })}
+            </Button>
+          )}
+        </PageSectionHeader>
+        {groups.length > 1 && (
+          <Tabs
+            onValueChange={(value) => setShown(Number(value))}
+            value={String(groups.indexOf(group))}
+          >
+            <TabsList aria-label={t("Grades")}>
+              {groups.map(({ name }, index) => (
+                <TabsTrigger key={name} value={String(index)}>
+                  {name}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
+        )}
+        {group.scale?.kind === "comment" ? (
+          <p className="text-muted-foreground text-sm">
+            {t("Teachers write how each student is doing.")}
+          </p>
+        ) : (
+          group.scale && <ScaleBar scale={group.scale} />
+        )}
+      </PageSection>
+      <PassingRules group={group} onOpen={canChange ? setSheet : undefined} />
+      {sheet === "scale" && <ScaleSheet {...sheetProps} title={marks} />}
+      {sheet === "attendance" && <AttendanceSheet {...sheetProps} />}
+      {sheet === "passing" && <PassingSheet {...sheetProps} />}
+    </div>
+  );
+}
+
+export function GradingScreenSkeleton() {
+  return (
+    <div aria-hidden="true" className="flex flex-col gap-9">
+      <div className="flex flex-col gap-4">
+        <Skeleton className="h-4 w-16 rounded-sm" />
+        <Skeleton className="h-14 w-full rounded-lg" />
+      </div>
+      <div className="flex flex-col gap-5">
+        <Skeleton className="h-4 w-28 rounded-sm" />
+        <Skeleton className="h-4 w-full rounded-sm" />
+        <Skeleton className="h-4 w-full rounded-sm" />
+      </div>
+    </div>
+  );
+}
