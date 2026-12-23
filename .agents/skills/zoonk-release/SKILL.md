@@ -9,11 +9,11 @@ Publishing a stable GitHub release deploys production: the release workflow chec
 
 ## 1. Pick the commit and the version
 
-Choose both once and keep them. You can start reading what changed while a CI run you wait for finishes.
+Choose both once and keep them.
 
 - **Last release:** the newest published stable release whose tag is on `main` (`gh release list --exclude-drafts --exclude-pre-releases`, then `git merge-base --is-ancestor <tag> origin/main`). A hotfix's tag sits on its own branch, so the release before it is the base.
 - **Release commit:** the newest commit in `git log --first-parent origin/main` whose CI passed (`gh run list --workflow ci.yml --commit <sha>`). When the newest commit's run is still going, wait for that run only, and keep that commit even if `main` moves on. When it failed, take the newest commit that passed and name the ones left out in the handoff.
-- **Version:** bump the minor of the newest release's tag (`v2.13.2` to `v2.14.0`). A hotfix bumps the patch (`v2.14.0` to `v2.14.1`), and the major changes only when the user asks. A version the user gives wins. A draft release that already has the version is this release's: finish it instead of creating another.
+- **Version:** bump the patch of the newest release's tag (`v2.13.1` to `v2.13.2`), new features included. The minor (`v2.14.0`) is for a release the user wants to announce in a blog post: when a feature seems worth one, name it in the handoff. A version the user gives wins, and only they change the major. A draft release that already has the version is this release's: finish it instead of creating another.
 
 The tag is the release's version, and the app builds take theirs from it, so it needs all three numbers and a release changes no files: leave the versions in `package.json` files, the OpenAPI document and the native projects alone.
 
