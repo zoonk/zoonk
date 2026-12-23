@@ -12,8 +12,10 @@ export type StaffWrite = {
   kind:
     | "banUser"
     | "changePlan"
+    | "endContract"
     | "eraseMemoryFact"
     | "freshnessCommand"
+    | "giveContract"
     | "makeBrandPages"
     | "removeBrandPage"
     | "mergeSkill"
