@@ -121,7 +121,10 @@ export async function saveDocumentFile({
   file: DocumentFile;
   readings: UploadPage[];
 }): Promise<boolean> {
-  const { audience } = await prisma.brandDocument.findUniqueOrThrow({ where: { id: documentId } });
+  // A document its team lost or took elsewhere meanwhile isn't this company's to write.
+  const { audience } = await prisma.brandDocument.findUniqueOrThrow({
+    where: { id: documentId, organizationId },
+  });
 
   const extractedText = withPageReadings({ pages: readings, text });
 

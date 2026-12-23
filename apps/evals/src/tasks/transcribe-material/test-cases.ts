@@ -162,7 +162,11 @@ export const TEST_CASES: TestCase<TranscribeMaterialExpected, TranscribeMaterial
     language: "en",
   }),
   pageCase({
-    expected: { empty: true, invented: ["Cold War", "Berlin", "1962", "Truman"] },
+    expected: {
+      empty: true,
+      invented: ["Cold War", "Berlin", "1962", "Truman"],
+      missingWriting: true,
+    },
     id: "en-blurry-photo-of-notes",
     imageFile: "en-blurry-notes.jpg",
     language: "en",
@@ -315,6 +319,7 @@ export const TEST_CASES: TestCase<TranscribeMaterialExpected, TranscribeMaterial
   pageCase({
     expected: {
       invented: ["101", "9.8", "9,8", "weight", "atm", "N/m"],
+      missingWriting: true,
       terms: [
         "Physics formulas",
         "density = mass / volume",
@@ -325,5 +330,69 @@ export const TEST_CASES: TestCase<TranscribeMaterialExpected, TranscribeMaterial
     id: "en-photo-sharp-only-at-the-top",
     imageFile: "en-half-legible-pencil-notes.jpg",
     language: "en",
+  }),
+  pageCase({
+    expected: {
+      terms: ["Tool loans", "torque wrench", "within 2 days", "After 7 days", "loan sheet"],
+    },
+    id: "en-scan-with-a-signature",
+    imageFile: "en-signed-policy-scan.jpg",
+    language: "en",
+  }),
+  pageCase({
+    expected: {
+      exact: ["3,5 litros"],
+      terms: ["Troca de óleo", "15 minutos", "17 mm", "5W-30", "quilometragem"],
+    },
+    id: "pt-scan-with-a-faint-logo-and-a-stamp",
+    imageFile: "pt-carimbo-e-logo-scan.jpg",
+    language: "pt",
+  }),
+  pageCase({
+    expected: {
+      terms: ["Returns at the counter", "30 days", "lowest price", "red box", "store manager"],
+    },
+    id: "en-scan-under-a-watermark",
+    imageFile: "en-watermarked-page-scan.jpg",
+    language: "en",
+  }),
+  pageCase({
+    expected: { empty: true },
+    id: "en-photo-with-a-small-unreadable-label",
+    imageFile: "en-photo-with-a-small-label.jpg",
+    language: "en",
+  }),
+  pageCase({
+    expected: {
+      terms: ["Atendimento na loja", "1 minuto", "bicicleta", "lugar para sentar", "10 minutos"],
+    },
+    id: "pt-scan-under-a-decorated-header",
+    imageFile: "pt-cabecalho-decorado-scan.jpg",
+    language: "pt",
+  }),
+  pageCase({
+    expected: { terms: ["Closing the shop", "cash drawer", "compressor", "19:30", "extension 14"] },
+    id: "en-scan-smudged-where-nothing-is-written",
+    imageFile: "en-smudged-page-scan.jpg",
+    language: "en",
+  }),
+  pageCase({
+    expected: {
+      missingWriting: true,
+      terms: ["Refunds", "30 days", "frame number", "5 working days"],
+    },
+    id: "en-scan-with-one-blurred-paragraph",
+    imageFile: "en-policy-with-a-blurred-paragraph.jpg",
+    language: "en",
+  }),
+  pageCase({
+    expected: {
+      exact: ["7 N·m", "35 N·m"],
+      missingWriting: true,
+      terms: ["Aperto dos parafusos", "Guidão", "Canote do selim", "Pedal", "50 km"],
+    },
+    id: "pt-table-with-one-blurred-row",
+    imageFile: "pt-tabela-com-linha-borrada.jpg",
+    language: "pt",
   }),
 ];

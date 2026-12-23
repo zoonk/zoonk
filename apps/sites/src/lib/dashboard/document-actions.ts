@@ -6,7 +6,10 @@ import {
   addDocumentFile,
   createDocumentUpload,
 } from "@zoonk/core/brands/documents/add-brand-document";
-import { readDocumentAgain } from "@zoonk/core/brands/documents/list-brand-documents";
+import {
+  readDocumentAgain,
+  skipUnreadPages,
+} from "@zoonk/core/brands/documents/list-brand-documents";
 import { refresh } from "next/cache";
 
 const MAX_FILE_NAME = 200;
@@ -27,6 +30,12 @@ export async function addDocumentAddressAction(input: unknown) {
 
 export async function readDocumentAgainAction(documentId: string) {
   const { status } = await readDocumentAgain({ documentId });
+  refresh();
+  return { status };
+}
+
+export async function skipUnreadPagesAction(documentId: string) {
+  const { status } = await skipUnreadPages({ documentId });
   refresh();
   return { status };
 }

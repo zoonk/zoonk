@@ -30,13 +30,13 @@ async function readUploadPageStep(input: {
 }): Promise<UploadPage> {
   "use step";
 
-  const text = await readUploadPage(input);
+  const page = await readUploadPage(input);
 
-  if (text === null) {
+  if (!page) {
     throw new FatalError(RENDER_TIMED_OUT);
   }
 
-  return { index: input.index, text };
+  return page;
 }
 
 async function saveUploadReadingStep(

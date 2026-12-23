@@ -1,10 +1,12 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { DbNull, prisma } from "@zoonk/db";
 import { type BrandDocumentOrigin, type BrandDocumentProblem } from "@zoonk/db/enums";
 import { MS_PER_DAY, MS_PER_WEEK } from "@zoonk/utils/date";
+import { type PageReading, pageReadingsSchema } from "../../library/sources/_utils/page-readings";
 import { findBrandSubscription } from "../sites/subscription";
 import { listPaidDocuments } from "./_utils/paid-documents";
 
+export const NOTHING_UNREAD = { pagesRead: DbNull, unreadPages: [] };
 export const NO_REPLACEMENT = { replacementTitle: null, replacementUrl: null } as const;
 
 export type DocumentToRead = {
@@ -12,6 +14,8 @@ export type DocumentToRead = {
   known: string[];
   organizationId: string;
   origin: BrandDocumentOrigin;
+  /** What its company chose to use, without the pages that couldn't be read. */
+  pagesRead: PageReading[] | null;
   /** The newest file's, when one waits to take the document's place. */
   title: string;
   url: string | null;
@@ -24,9 +28,11 @@ export type DocumentToRead = {
 export async function startDocumentReading({
   documentId,
   runId,
+  skipUnread = false,
 }: {
   documentId: string;
   runId: string;
+  skipUnread?: boolean;
 }): Promise<DocumentToRead | null> {
   const document = await prisma.brandDocument.findFirst({
     include: { sources: { select: { source: { select: { url: true } } } } },
@@ -37,7 +43,7 @@ export async function startDocumentReading({
     return null;
   }
 
-  const { origin, replacementTitle, replacementUrl, title, url } =
+  const { origin, pagesRead, replacementTitle, replacementUrl, title, url } =
     await prisma.brandDocument.update({
       data: { nextReadAt: new Date(Date.now() + MS_PER_DAY), runId, state: "reading" },
       where: { id: documentId },
@@ -47,6 +53,7 @@ export async function startDocumentReading({
     known: document.sources.flatMap(({ source }) => source.url ?? []),
     organizationId: document.organizationId,
     origin,
+    pagesRead: skipUnread ? pageReadingsSchema.nullable().parse(pagesRead) : null,
     title: replacementTitle ?? title,
     url: replacementUrl ?? url,
   };
@@ -56,15 +63,30 @@ export type ReadingOutcome =
   /** `gone` are addresses that don't exist anymore, and `found` how many pages it has in all. */
   | { found: number; gone: string[]; status: "read" }
   | { problem: BrandDocumentProblem; status: "failed" }
+  /** Some of a file's pages, by number, and what the others say. */
+  | { pagesRead: PageReading[]; status: "partlyRead"; unreadPages: number[] }
   /** The company's limit is full, so the next sweep tries again. */
   | { status: "waiting" };
 
 function toState(outcome: ReadingOutcome, now: Date) {
   switch (outcome.status) {
     case "read":
-      return { problem: null, readAt: now, state: "ready" as const };
+      return { problem: null, readAt: now, state: "ready" as const, ...NOTHING_UNREAD };
     case "failed":
-      return { problem: outcome.problem, state: "failed" as const, ...NO_REPLACEMENT };
+      return {
+        problem: outcome.problem,
+        state: "failed" as const,
+        ...NOTHING_UNREAD,
+        ...NO_REPLACEMENT,
+      };
+    // The file stays, since its company may use it without those pages.
+    case "partlyRead":
+      return {
+        pagesRead: outcome.pagesRead,
+        problem: "pagesUnread" as const,
+        state: "failed" as const,
+        unreadPages: outcome.unreadPages,
+      };
     case "waiting":
       return { state: "owed" as const };
     default:

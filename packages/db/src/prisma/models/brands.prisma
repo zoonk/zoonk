@@ -300,12 +300,18 @@ model BrandDocument {
   title            String
   /// Where its pages are read from: an address, or a file's place in our private storage.
   url              String?
-  /// A newer file sent in the place of this one. It takes `url` and `title` once it's read whole.
+  /// A newer file sent in the place of this one. It takes `url` and `title` once it's read whole, or
+  /// its company uses it without its `unreadPages`.
   replacementUrl   String?               @map("replacement_url")
   replacementTitle String?               @map("replacement_title")
   state            BrandDocumentState    @default(owed)
   /// Why the last reading brought nothing.
   problem          BrandDocumentProblem?
+  /// The page numbers that `pagesUnread` is about; none when it's the whole file.
+  unreadPages      Int[]                 @default([]) @map("unread_pages")
+  /// What the other scanned pages say, so the company can use the file without `unreadPages` and
+  /// not pay to have it read again.
+  pagesRead        Json?                 @map("pages_read")
   runId            String?               @map("run_id")
   /// How many pages it has, when that's more than we read.
   pagesFound       Int?                  @map("pages_found")

@@ -4,7 +4,6 @@ import { transcribeMaterial } from "@zoonk/ai/tasks/material/transcribe-material
 import { listDocumentsOwingChecks } from "@zoonk/core/brands/documents/changed-pages";
 import { prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
-import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
 import { describe, expect, it, vi } from "vitest";
 import { FatalError } from "workflow";
 import { getRun, start } from "workflow/api";
@@ -74,10 +73,10 @@ function partlyScanned() {
   return keepFile({ bytes: new Uint8Array([1]), contentType: PDF });
 }
 
-async function read(documentId: string) {
+async function read(documentId: string, ask: { skipUnread?: boolean } = {}) {
   const runId = await startDocumentReading({
     id: documentId,
-    input: { documentId },
+    input: { documentId, ...ask },
     revision: Date.now(),
   });
 
@@ -123,34 +122,55 @@ async function replacedHandbook() {
   return { documentId, newer, old };
 }
 
+function readScannedPages(page: { missingWriting: boolean; text: string }) {
+  vi.mocked(transcribeMaterial).mockResolvedValue(taskResult(page));
+}
+
 function failScannedPages() {
   vi.mocked(transcribeMaterial).mockRejectedValue(new FatalError("The page couldn't be read"));
 }
 
 describe("a newer file sent in the place of a company's handbook", () => {
-  it("changes nothing when one of its pages can't be read, and says so", async () => {
-    const sent = recordFailureReports();
+  it.each([
+    ["fails", () => failScannedPages()],
+    ["is too blurry", () => readScannedPages({ missingWriting: true, text: "" })],
+    ["has a sentence that is", () => readScannedPages({ missingWriting: true, text: "Refunds" })],
+  ])("changes nothing when one of its pages %s, and says which", async (_, answer) => {
     const { documentId, newer, old } = await replacedHandbook();
-    failScannedPages();
+    answer();
 
     await expect(read(documentId)).resolves.toMatchObject({
       document: {
         problem: "pagesUnread",
-        replacementUrl: null,
+        replacementUrl: newer,
         state: "failed",
         title: "handbook.txt",
+        unreadPages: [2],
         url: old,
       },
       text: POLICY,
     });
 
-    expect([files.has(old), files.has(newer)]).toStrictEqual([true, false]);
-    expect(sent).toMatchObject([{ operation: "Reading a company's file failed" }]);
+    expect(files.has(old)).toBe(true);
+  });
+
+  it("takes its place without that page when the company says so, and pays for no page again", async () => {
+    const { documentId, newer } = await replacedHandbook();
+    readScannedPages({ missingWriting: true, text: "Refunds" });
+    await read(documentId);
+    vi.mocked(transcribeMaterial).mockClear();
+
+    await expect(read(documentId, { skipUnread: true })).resolves.toMatchObject({
+      document: { pagesRead: null, problem: null, state: "ready", unreadPages: [], url: newer },
+      text: "Welcome to the shop.\f",
+    });
+
+    expect(transcribeMaterial).not.toHaveBeenCalled();
   });
 
   it("takes its place once every page is read", async () => {
     const { documentId, newer, old } = await replacedHandbook();
-    vi.mocked(transcribeMaterial).mockResolvedValue(taskResult({ text: "Approve over 900." }));
+    readScannedPages({ missingWriting: false, text: "Approve over 900." });
     const { document, text } = await read(documentId);
 
     expect(document).toMatchObject({
@@ -158,6 +178,7 @@ describe("a newer file sent in the place of a company's handbook", () => {
       replacementUrl: null,
       state: "ready",
       title: "handbook-new.pdf",
+      unreadPages: [],
       url: newer,
     });
 
@@ -199,7 +220,7 @@ describe("what a company's file teaches", () => {
     failScannedPages();
 
     await expect(read(documentId)).resolves.toMatchObject({
-      document: { problem: "pagesUnread", state: "failed", url },
+      document: { problem: "pagesUnread", state: "failed", unreadPages: [2], url },
       text: null,
     });
   });
