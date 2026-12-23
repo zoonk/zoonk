@@ -57,6 +57,8 @@ export const rollSchema = z.object({
   /** Goes up with each change. 0 before anybody took it. */
   revision: z.int(),
   schoolId: z.string(),
+  /** Who is looking, by their id at this school. */
+  seenBy: z.string(),
   slot: slotSchema.nullable(),
   slots: z.array(slotSchema),
   students: z.array(studentSchema),
@@ -170,6 +172,7 @@ export const seeRoll = defineSchoolRead({
       languages: rules.languages,
       revision: roll?.revision ?? 0,
       schoolId: school.id,
+      seenBy: actor.personId,
       slot: slot && toSlot(slot),
       slots: slots.map((one) => toSlot(one)),
       students: students.map((student) => {

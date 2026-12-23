@@ -203,6 +203,7 @@ export function AttendanceScreen({
       earlier: [],
       here,
       input: {
+        by: roll.seenBy,
         classId: roll.classId,
         classSubjectId: slot.classSubjectId,
         day,

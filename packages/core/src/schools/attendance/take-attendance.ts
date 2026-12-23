@@ -20,6 +20,8 @@ const marksSchema = z
   .max(MOST_STUDENTS);
 
 export const takeAttendanceInput = z.strictObject({
+  /** Who tapped it, as the roll they opened said. A phone can change hands before it sends. */
+  by: uuidSchema(),
   classId: uuidSchema(),
   /** The lesson's subject, when it's taken by lesson. */
   classSubjectId: uuidSchema().nullable(),
@@ -205,14 +207,18 @@ export const takeAttendance = defineSchoolChange({
   fromQueue: true,
   input: takeAttendanceInput,
   name: "takeAttendance",
-  output: z.object({ here: z.int(), of: z.int(), revision: z.int() }),
+  output: z.object({ here: z.int(), marks: marksSchema, of: z.int(), revision: z.int() }),
   run: async (
     { actor, db, now, school, target },
-    { classId, classSubjectId: asked, day, marks: mine, seen, slot },
+    { by, classId, classSubjectId: asked, day, marks: mine, seen, slot },
   ) => {
     // The role was checked against the subject's own class, so that's the only one this may change.
     if (target.classId !== classId) {
       refuse("notInClass");
+    }
+
+    if (by !== actor.personId) {
+      refuse("otherPerson");
     }
 
     const date = toDate(day);
@@ -241,13 +247,11 @@ export const takeAttendance = defineSchoolChange({
           where: { rollId: roll.id },
         });
 
-    const isCurrent = isNew || seen.revision === roll.revision;
-
     const { disagreements, marks } = mergeMarks({
       current,
       expected: roll.expected,
       mine,
-      seen: isCurrent ? { marks: current, revision: roll.revision } : seen,
+      seen: isNew ? { marks: current, revision: roll.revision } : seen,
     });
 
     if (disagreements.length > 0) {
@@ -280,6 +284,7 @@ export const takeAttendance = defineSchoolChange({
       before: isNew ? null : before,
       output: {
         here: roll.expected.length - marks.filter(({ code }) => isAway.has(code)).length,
+        marks,
         of: roll.expected.length,
         revision,
       },

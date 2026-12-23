@@ -3,7 +3,7 @@ import { type TakeAttendance } from "@zoonk/core/schools/attendance/take-attenda
 import { postToApp } from "@zoonk/learner-web/lib/http/post-to-app";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
-import { forget, keep, readKept } from "./kept-store";
+import { forget, forgetEverything, keep, readKept } from "./kept-store";
 
 type Marks = TakeAttendance["marks"];
 
@@ -30,7 +30,7 @@ export type SettledRoll = Pick<WaitingRoll, "here" | "of"> &
   Pick<TakeAttendance, "classId" | "day" | "marks" | "slot"> & { revision: number };
 
 type Answer = {
-  data?: { here: number; of: number; revision: number };
+  data?: Pick<SettledRoll, "here" | "marks" | "of" | "revision">;
   reason?: string;
   status: string;
 };
@@ -94,8 +94,11 @@ async function dropRoll({ input, key }: WaitingRoll): Promise<void> {
   }
 }
 
-/** Reads what an earlier visit left on this phone. */
-export async function loadWaitingRolls(): Promise<void> {
+/**
+ * Reads what an earlier visit of the same person left on this phone. What somebody else took waits, sealed,
+ * for them to come back or for its two days to pass.
+ */
+export async function loadWaitingRolls(personIds: readonly string[]): Promise<void> {
   const { data: kept, error } = await safeAsync(() => readKept(PREFIX));
 
   if (error) {
@@ -103,7 +106,8 @@ export async function loadWaitingRolls(): Promise<void> {
   }
 
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Only `putRoll` writes under this prefix.
-  const left = (kept ?? []).map(({ value }) => value as WaitingRoll);
+  const every = (kept ?? []).map(({ value }) => value as WaitingRoll);
+  const left = every.filter(({ input }) => personIds.includes(input.by));
 
   show({
     waiting: [
@@ -196,12 +200,12 @@ async function sendRoll(roll: WaitingRoll): Promise<"done" | "refused" | "waitin
   }
 
   if (answer.status === "ready" && answer.data) {
-    const { classId, day, marks, slot } = roll.input;
+    const { classId, day, slot } = roll.input;
 
     show({
       settled: [
         ...rolls.settled.filter((one) => !isSameRoll(one, roll.input)),
-        { ...answer.data, classId, day, marks, slot },
+        { ...answer.data, classId, day, slot },
       ],
     });
   }
@@ -254,7 +258,17 @@ export async function answerTheirs(roll: WaitingRoll, marks: Marks): Promise<str
   return sendWaitingRolls();
 }
 
-/** Whether something would be lost if this phone forgot everything now. */
-export function hasWaitingRolls(): boolean {
-  return rolls.waiting.length > 0;
+/** The classes that would be lost if this phone forgot everything now. */
+export function listWaitingClasses(): string[] {
+  return rolls.waiting.map(({ className }) => className);
+}
+
+/** For signing out: nothing of this person stays, here or on the page. */
+export async function forgetPerson(): Promise<void> {
+  show(NO_ROLLS);
+  const { error } = await safeAsync(forgetEverything);
+
+  if (error) {
+    logWarning("This phone kept what it had, for two days at most:", error);
+  }
 }

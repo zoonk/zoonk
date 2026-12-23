@@ -48,6 +48,7 @@ export function StudentNotes({
         <PageSectionTitle>{t("Notes")}</PageSectionTitle>
         {canWrite && (
           <Button
+            edge="end"
             icon={<PlusIcon aria-hidden="true" />}
             onClick={() => setIsWriting(true)}
             size="sm"

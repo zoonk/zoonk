@@ -32,8 +32,13 @@ describe("taking attendance", () => {
     return answer.data;
   }
 
-  function toSent(roll: Roll, marks: Record<string, string>): TakeAttendance {
+  function toSent(
+    roll: Roll,
+    marks: Record<string, string>,
+    by: "homeroom" | "mathTeacher" | "office" = "homeroom",
+  ): TakeAttendance {
     return {
+      by: world.staffId(by),
       classId: world.home.classId,
       classSubjectId: null,
       day: roll.day,
@@ -53,7 +58,7 @@ describe("taking attendance", () => {
     marks: Record<string, string>,
     { by = "homeroom", key }: { by?: "homeroom" | "office"; key?: string } = {},
   ) {
-    return world.as(by, () => changeSchool(takeAttendance, toSent(roll, marks), { key }));
+    return world.as(by, () => changeSchool(takeAttendance, toSent(roll, marks, by), { key }));
   }
 
   const listCodes = async (day = TODAY) => {
@@ -97,7 +102,10 @@ describe("taking attendance", () => {
     ]);
 
     expect(answers).toStrictEqual(
-      answers.map(() => ({ data: { here: 1, of: 2, revision: 1 }, status: "ready" })),
+      answers.map(() => ({
+        data: { here: 1, marks: [{ code: "unexcused", enrollmentId: ben }], of: 2, revision: 1 },
+        status: "ready",
+      })),
     );
 
     await expect(listStories()).resolves.toMatchObject({
@@ -149,7 +157,7 @@ describe("taking attendance", () => {
   });
 
   it("never lets a subject's teacher change another class by naming both", async () => {
-    const sent = toSent(await see(), {});
+    const sent = toSent(await see(), {}, "mathTeacher");
 
     const answer = await world.as("mathTeacher", () =>
       changeSchool(takeAttendance, {
@@ -162,6 +170,14 @@ describe("taking attendance", () => {
     expect(answer).toStrictEqual({ reason: "notInClass", status: "refused" });
 
     await expect(atHome((db) => db.attendanceRoll.count())).resolves.toBe(0);
+  });
+
+  it("never saves one teacher's taps as another's, on a phone that changed hands", async () => {
+    const sent = toSent(await see(), { [ben]: "unexcused" });
+
+    await expect(
+      world.as("office", () => changeSchool(takeAttendance, sent)),
+    ).resolves.toStrictEqual({ reason: "otherPerson", status: "refused" });
   });
 
   it("marks who the family already told us about, and asks them nothing", async () => {

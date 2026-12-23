@@ -2,7 +2,7 @@
 
 import { keepApp, startWorker } from "@/offline/keep-app";
 import { keepDay } from "@/offline/kept-day";
-import { hasWaitingRolls, loadWaitingRolls, sendWaitingRolls } from "@/offline/waiting-rolls";
+import { listWaitingClasses, loadWaitingRolls, sendWaitingRolls } from "@/offline/waiting-rolls";
 import { runWhenIdle } from "@zoonk/learner-web/lib/run-when-idle";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
@@ -28,9 +28,9 @@ export function KeepTheDay({ offlinePath }: { offlinePath: string }) {
 
   useEffect(() => {
     const start = async () => {
-      await loadWaitingRolls();
+      const day = await keepDay();
+      await loadWaitingRolls(day?.personIds ?? []);
       await send();
-      await keepDay({ isAnew: false });
       await startWorker();
       await keepApp(offlinePath);
     };
@@ -44,7 +44,7 @@ export function KeepTheDay({ offlinePath }: { offlinePath: string }) {
     const stopIdle = runWhenIdle(() => void start());
 
     const timer = setInterval(() => {
-      if (hasWaitingRolls()) {
+      if (listWaitingClasses().length > 0) {
         void send();
       }
     }, TRY_AGAIN_MS);

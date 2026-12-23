@@ -189,7 +189,9 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
   takeAttendance: {
     can: TAKES_ATTENDANCE,
     canElsewhere: SCHOOL_TEACHERS,
-    input: ({ classId, enrollmentId }) => ({
+    // Refused, since each of them names the same teacher: only someone who got in hears it.
+    input: ({ classId, enrollmentId }, { staffId }) => ({
+      by: staffId("homeroom"),
       classId,
       classSubjectId: null,
       day: "2026-09-08",

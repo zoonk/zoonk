@@ -81,8 +81,9 @@ export function OfflineApp() {
 
   useEffect(() => {
     const read = async () => {
-      await loadWaitingRolls();
-      setDay(await readKeptDay());
+      const kept = await readKeptDay();
+      await loadWaitingRolls(kept?.personIds ?? []);
+      setDay(kept);
       setAsked(readAsked(readTo()));
       setIsRead(true);
     };

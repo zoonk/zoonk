@@ -22,6 +22,7 @@ import { SubjectGlyph } from "@zoonk/learn/_components/subject-label";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
 import { formatClockTime, formatIsoDate } from "@zoonk/utils/date-format";
+import { getTimeZoneOffsetName } from "@zoonk/utils/time-zone";
 import { CircleAlertIcon, ClipboardListIcon, UserPlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
@@ -58,12 +59,25 @@ function useOwnRolls(meetings: TodayMeeting[]): TodayMeeting[] {
   });
 }
 
+/** "GMT-4", and only when the day's schools don't keep the same time. */
+function getClockNames({ asOf, schools }: Today): Partial<Record<string, string>> {
+  const date = new Date(asOf);
+
+  const names = schools.map(
+    ({ id, timeZone }) => [id, getTimeZoneOffsetName({ date, timeZone })] as const,
+  );
+
+  return new Set(names.map(([, name]) => name)).size > 1 ? Object.fromEntries(names) : {};
+}
+
 function MeetingRow({
   clashes,
+  clock,
   meeting: { classId, className, languages, roll, starts, subjectKey, subjectName },
   school,
 }: {
   clashes: boolean;
+  clock: string | undefined;
   meeting: TodayMeeting;
   school: School | null;
 }) {
@@ -89,6 +103,7 @@ function MeetingRow({
           </>
         )}
         {roll?.taken && <DoneMark />}
+        {clock && <span className="font-mono">{clock}</span>}
         {subjectName && readName({ language: locale, languages, name: subjectName })}
         {school && <SchoolCrest className="size-5" isNamed school={school} />}
       </ListRowTrailing>
@@ -170,6 +185,7 @@ export function TeacherDay({ today }: { today: Today }) {
     isOne ? null : (today.schools.find(({ id }) => id === schoolId) ?? null);
 
   const { next } = today;
+  const clocks = getClockNames(today);
   const nextZone = today.schools.find(({ id }) => id === next?.schoolId)?.timeZone ?? "UTC";
   const nextToday = getIsoDay({ now: new Date(now), timeZone: nextZone });
   const isTomorrow = next?.day === addIsoDays({ day: nextToday, days: 1 });
@@ -213,6 +229,7 @@ export function TeacherDay({ today }: { today: Today }) {
           <ListGroup>
             {later.map((meeting) => (
               <MeetingRow
+                clock={clocks[meeting.schoolId]}
                 clashes={meetings.some((other) => other !== meeting && overlaps(other, meeting))}
                 key={toKey(meeting)}
                 meeting={meeting}
