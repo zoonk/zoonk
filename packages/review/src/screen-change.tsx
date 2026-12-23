@@ -17,14 +17,13 @@ const MARKS = {
   step: { Icon: XIcon, look: "border-destructive bg-destructive text-background" },
 } as const;
 
-function pickedLabel({ correct, role }: ReviewLine, words: ReviewWords) {
-  if (!correct) {
-    return null;
-  }
+/** Whether it was the one to pick, and is. A line that goes keeps the mark it had. */
+function getPick({ after, correct }: ReviewLine): { is: boolean; was: boolean } {
+  const was = correct?.before ?? false;
+  return { is: after === null ? was : (correct?.after ?? false), was };
+}
 
-  const told = role === "step" ? words.mistakes : words.answers;
-  const [is, was] = [correct.after, correct.before];
-
+function pickedLabel({ is, was }: { is: boolean; was: boolean }, told: ReviewWords["answers"]) {
   if (is) {
     return was ? told.is : told.added;
   }
@@ -33,10 +32,13 @@ function pickedLabel({ correct, role }: ReviewLine, words: ReviewWords) {
 }
 
 function PickLine({ line, words }: { line: ReviewLine; words: ReviewWords }) {
-  const isPicked = line.correct?.after ?? false;
+  const { is: isPicked, was } = getPick(line);
   const { Icon, look } = MARKS[line.role === "step" ? "step" : "answer"];
-  const label = pickedLabel(line, words);
-  const changesPick = line.correct !== null && line.correct.after !== line.correct.before;
+
+  const label = pickedLabel(
+    { is: isPicked, was },
+    line.role === "step" ? words.mistakes : words.answers,
+  );
 
   return (
     <p className="flex items-start gap-2.5">
@@ -52,7 +54,7 @@ function PickLine({ line, words }: { line: ReviewLine; words: ReviewWords }) {
       <span className="min-w-0 wrap-anywhere">
         <ChangedText after={line.after} before={line.before} />
         {label && (
-          <span className={cn("ms-2 text-xs", changesPick ? "font-medium" : "sr-only")}>
+          <span className={cn("ms-2 text-xs", isPicked === was ? "sr-only" : "font-medium")}>
             {label}
           </span>
         )}
@@ -141,8 +143,7 @@ export function ScreenChange({
       {lines.map((line, index) => (
         <div
           className={cn(
-            isNewLesson &&
-              line.role === "text" &&
+            line.role === "text" &&
               lines[index - 1]?.role === "answer" &&
               "text-muted-foreground -mt-2 ps-6.5 text-sm",
           )}

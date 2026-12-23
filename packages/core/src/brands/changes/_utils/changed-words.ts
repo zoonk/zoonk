@@ -109,10 +109,16 @@ export function readChangeKind(
   return readScreenKind(items.filter((item) => item.kind === "screen"));
 }
 
-/** What changed on a screen beside its words. */
+/** Whether screens only joined or left, or what changed on one beside its words. */
 function readScreenKind(
   screens: readonly Extract<ReviewItem, { kind: "screen" }>[],
-): "highlight" | "picture" | "screen" | "source" | null {
+): "created" | "highlight" | "picture" | "removed" | "screen" | "source" | null {
+  const [change, ...others] = new Set(screens.map((screen) => screen.change));
+
+  if (others.length === 0 && (change === "added" || change === "removed")) {
+    return change === "added" ? "created" : "removed";
+  }
+
   if (screens.some(({ picture }) => picture.after?.url !== picture.before?.url)) {
     return "picture";
   }
