@@ -101,6 +101,7 @@ const isMissing = (name: string) =>
 const jobs = only
   ? known.filter((name) => only.includes(name))
   : [...recordings.keys()].filter((name) => isMissing(name));
+
 const { generateSpeech } = gateway();
 
 function request(name: string) {
