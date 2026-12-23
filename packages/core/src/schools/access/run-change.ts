@@ -19,6 +19,23 @@ const PRACTICE_POLICY = 'row-level security policy "school_records';
 type Prepared = Extract<ReturnType<ChangeCapability["prepare"]>, { status: "ready" }>;
 type SavedChange = { outcome: Outcome; tags: string[] };
 
+type Earlier = Awaited<ReturnType<typeof claimReceipt>>;
+
+/** What a change that was already sent answers. Null the first time. */
+function toEarlierAnswer(earlier: Earlier): Outcome | null {
+  if (earlier.status === "first") {
+    return null;
+  }
+
+  if (earlier.status === "done") {
+    return { data: earlier.output, status: "ready" };
+  }
+
+  return earlier.status === "held"
+    ? { status: "held" }
+    : { reason: "alreadySent", status: "refused" };
+}
+
 async function saveChange({
   capability,
   isPast,
@@ -61,10 +78,10 @@ async function saveChange({
   const name = await readActorName({ db, personId: grant.personId });
   await narrow(school);
 
-  // A town's role is a row of the town's, which this school's change can't touch.
-  const day = getSchoolDay({ now, timeZone: school.timeZone });
+  const holding = { day: getSchoolDay({ now, timeZone: school.timeZone }), db, grant, target };
 
-  if (isOwn && !(await holdGrant({ day, db, grant, target }))) {
+  // A town's role is a row of the town's, which this school's change can't touch.
+  if (isOwn && !(await holdGrant(holding))) {
     return { outcome: NOT_FOUND, tags: [] };
   }
 
@@ -79,18 +96,10 @@ async function saveChange({
       })
     : { status: "first" as const };
 
-  if (earlier.status === "done") {
-    return { outcome: { data: earlier.output, status: "ready" }, tags: [] };
-  }
+  const answered = toEarlierAnswer(earlier);
 
-  if (earlier.status !== "first") {
-    return {
-      outcome:
-        earlier.status === "held"
-          ? { status: "held" }
-          : { reason: "alreadySent", status: "refused" },
-      tags: [],
-    };
+  if (answered) {
+    return { outcome: answered, tags: [] };
   }
 
   const given = toGiven({ area: capability.area, db, found, grant, now });

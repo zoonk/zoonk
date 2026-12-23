@@ -144,7 +144,7 @@ export const sheetSchema = z.strictObject({
 });
 
 /** Reads a school's own list for its year, with the rows nobody could read. */
-export function readOwnSheet({
+function readOwnSheet({
   sheet: { columns, rows, subject },
   year,
 }: {

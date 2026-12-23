@@ -34,7 +34,7 @@ import {
 const NOBODY = "";
 
 /** Who has the class, from everyone who works at the school. */
-export function TeacherRow({
+function TeacherRow({
   icon,
   label,
   none,

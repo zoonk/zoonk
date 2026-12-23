@@ -1,6 +1,5 @@
 "use client";
 
-import { FormSheet } from "@/components/app/form-sheet";
 import { useChange } from "@/lib/use-change";
 import { makeNextYearAction } from "@/lib/year-actions";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
@@ -20,106 +19,21 @@ import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { ArrowRightIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import {
+  LEAVES,
+  type NextGroup,
+  STAYS,
+  StudentsSheet,
+  UNSAID,
+  type Ways,
+} from "./next-year-students";
 
-type Student = { id: string; name: string; stays: boolean };
-
-/** One class's students of one grade, who go together unless someone says otherwise. */
-export type NextGroup = {
-  choices: string[];
-  classId: string;
-  className: string;
-  gradeKey: string;
-  /** The grade, where the class has more than one. */
-  gradeName: string | null;
-  /** What a class made for them would be called. */
-  newClass: string | null;
-  students: Student[];
-  /** A class, "new", "leaves", or nothing while the office has to say. */
-  to: string;
-};
-
-const LEAVES = "leaves";
 const NEW = "new";
-const STAYS = "stays";
-const UNSAID = "";
 
 const keyOf = ({ classId, gradeKey }: Pick<NextGroup, "classId" | "gradeKey">) =>
   `${classId} ${gradeKey}`;
 
 const toGoing = (to: string) => (to === LEAVES || to === NEW ? to : { classId: to });
-
-type Ways = Record<string, string>;
-
-/** Where each student of a class goes, for the few who don't go with it. */
-function StudentsSheet({
-  group,
-  names,
-  onChange,
-  onClose,
-  ways,
-}: {
-  group: NextGroup;
-  names: ReadonlyMap<string, string>;
-  onChange: (ways: Ways) => void;
-  onClose: () => void;
-  ways: Ways;
-}) {
-  const t = useExtracted();
-  const [draft, setDraft] = useState(ways);
-
-  return (
-    <FormSheet
-      action={t("Done")}
-      busy={false}
-      onClose={onClose}
-      onSubmit={() => {
-        onChange(draft);
-        onClose();
-      }}
-      title={group.className}
-    >
-      <ListGroup>
-        {group.students.map(({ id, name }) => (
-          <ListRow className="items-center" key={id}>
-            <ListRowContent>
-              <ListRowTitle>{name}</ListRowTitle>
-            </ListRowContent>
-            <NativeSelect
-              aria-label={name}
-              onChange={(event) => setDraft({ ...draft, [id]: event.target.value })}
-              size="sm"
-              value={draft[id] ?? UNSAID}
-            >
-              <NativeSelectOption value={UNSAID}>
-                {t({
-                  description: "A student who goes where their class goes.",
-                  message: "With the class",
-                })}
-              </NativeSelectOption>
-              {group.choices.map((classId) => (
-                <NativeSelectOption key={classId} value={classId}>
-                  {names.get(classId)}
-                </NativeSelectOption>
-              ))}
-              <NativeSelectOption value={STAYS}>
-                {t({
-                  description: "A student who repeats the same grade.",
-                  message: "Same grade again",
-                })}
-              </NativeSelectOption>
-              <NativeSelectOption value={LEAVES}>
-                {t({
-                  description: "A student who won't be at this school.",
-                  message: "Leaves the school",
-                })}
-              </NativeSelectOption>
-            </NativeSelect>
-          </ListRow>
-        ))}
-      </ListGroup>
-    </FormSheet>
-  );
-}
 
 function GroupRow({
   apart,

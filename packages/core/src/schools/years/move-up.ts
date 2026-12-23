@@ -2,10 +2,6 @@ import { normalizeString } from "@zoonk/utils/string";
 import { type Stage } from "../places/place-schema";
 
 export type ClassToMove = { gradeKeys: string[]; id: string; name: string };
-export type StudentToMove = { classId: string; gradeKey: string; id: string; personId: string };
-
-/** Where a student is next year: a class and a grade in it, or nowhere here. */
-export type NextPlace = { classId: string; gradeKey: string } | null;
 
 function listGradeKeys(stages: Stage[]): string[] {
   return stages.flatMap(({ grades }) => grades.map(({ key }) => key));

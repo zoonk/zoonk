@@ -435,10 +435,12 @@ describe("a school's year", () => {
 
     // Nobody closed it, and it's long over.
     setToday("2027-10-01");
+
     await expect(countStudents(grace)).resolves.toBe(0);
 
     setToday("2027-07-20");
     await ready(changeSchool(closeSchoolYear, { yearId }));
+
     await expect(countStudents(grace)).resolves.toBe(0);
   });
 

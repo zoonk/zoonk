@@ -2,7 +2,7 @@ import { type SchoolArea } from "../access/areas";
 import { type SchoolSettings } from "../schools/school-settings";
 
 /** What a school may do somewhere else, by the area each one's pages belong to. */
-export const SCHOOL_TOOLS = {
+const SCHOOL_TOOLS = {
   attendance: ["attendance"],
   marks: ["marks", "results"],
   messages: ["messages"],

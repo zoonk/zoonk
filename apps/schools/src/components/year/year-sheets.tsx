@@ -46,14 +46,14 @@ function DateFields({
       <legend className="mb-2 text-sm font-medium">{name}</legend>
       <div className="grid grid-cols-2 gap-3">
         <Input
-          aria-label={t("First day")}
+          aria-label={t({ description: "The date a school term starts.", message: "From" })}
           onChange={(event) => onChange({ starts: event.target.value })}
           required
           type="date"
           value={starts}
         />
         <Input
-          aria-label={t("Last day")}
+          aria-label={t({ description: "The date a school term ends.", message: "To" })}
           onChange={(event) => onChange({ ends: event.target.value })}
           required
           type="date"

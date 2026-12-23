@@ -437,5 +437,6 @@ export async function seedSchools(): Promise<void> {
       writeTeaching({ key, teaching, timeZone }),
     ),
   );
+
   await seedClassLesson({ className: "6A", school: RIVERBEND, teacher: ["Grace", "Lin"] });
 }

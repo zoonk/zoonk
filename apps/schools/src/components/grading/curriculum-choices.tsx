@@ -187,12 +187,14 @@ export function CurriculumChoices({
   yearId: string;
 }) {
   const t = useExtracted();
+
   const [shown, setShown] = useState(
     () =>
       stages.find(({ grades }) =>
         followed.some(({ curriculum, grade }) => curriculum && grades.includes(grade)),
       )?.key ?? "",
   );
+
   const stage = stages.find(({ key }) => key === shown) ?? stages[0];
   const own = options.filter(({ isOwn }) => isOwn);
 

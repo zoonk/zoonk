@@ -26,8 +26,8 @@ test("a coordinator adds two strike days and takes them back", async ({
 
   await page.getByRole("button", { name: "Add a day" }).click();
   await page.getByRole("textbox", { name: "What is it?" }).fill("Strike");
-  await page.getByLabel("First day").fill("2027-05-11");
-  await page.getByLabel("Last day").fill("2027-05-12");
+  await page.getByLabel("From").fill("2027-05-11");
+  await page.getByLabel("To").fill("2027-05-12");
   await page.getByRole("button", { exact: true, name: "Add" }).click();
 
   await expect(page.getByText("222 days")).toBeVisible();
