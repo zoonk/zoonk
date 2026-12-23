@@ -5,7 +5,8 @@ Ask Muse Code about your company's Zoonk page, and approve what it suggests.
 Run this in your terminal. Your browser opens: log in to Zoonk and pick your company.
 
 ```sh
-muse mcp add zoonk --url https://api.zoonk.com/mcp --user && muse mcp login zoonk --oauth-client-id zoonk-muse
+muse mcp add zoonk --url https://api.zoonk.com/mcp --user &&
+muse mcp login zoonk --oauth-client-id zoonk-muse
 ```
 
 Then start Muse Code again. `/mcp` shows zoonk as connected.

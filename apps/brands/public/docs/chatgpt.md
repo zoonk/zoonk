@@ -17,7 +17,8 @@ On ChatGPT Business, an owner or an admin adds it first.
 ## Codex
 
 ```sh
-codex plugin marketplace add zoonk/plugin && codex plugin add zoonk@zoonk
+codex plugin marketplace add zoonk/plugin &&
+codex plugin add zoonk@zoonk
 ```
 
 Then log in:

@@ -13,7 +13,7 @@ export const PLUGIN_REPOSITORY = "zoonk/plugin";
 
 export const CLAUDE_CODE_INSTALL = `claude plugin install zoonk --marketplace ${PLUGIN_REPOSITORY}`;
 
-export const CODEX_INSTALL = `codex plugin marketplace add ${PLUGIN_REPOSITORY} && codex plugin add zoonk@zoonk`;
+export const CODEX_INSTALL = `codex plugin marketplace add ${PLUGIN_REPOSITORY} &&\ncodex plugin add zoonk@zoonk`;
 
 export const GROK_TERMINAL_INSTALL = `grok plugin install ${PLUGIN_REPOSITORY} --trust`;
 
@@ -23,7 +23,7 @@ export const COMMAND_LINE_LOGIN = "npx zoonk login";
 
 /** No plugin file of Muse Code's can hold the client, so the login names it. */
 export function getMuseCodeInstall(mcpUrl: string): string {
-  return `muse mcp add zoonk --url ${mcpUrl} --user && muse mcp login zoonk --oauth-client-id ${MUSE_CODE_CLIENT_ID}`;
+  return `muse mcp add zoonk --url ${mcpUrl} --user &&\nmuse mcp login zoonk --oauth-client-id ${MUSE_CODE_CLIENT_ID}`;
 }
 
 /** Claude's own page, with our server's name and address filled in. */
