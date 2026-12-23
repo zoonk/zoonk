@@ -2,6 +2,7 @@ import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { type z } from "zod";
+import { DASHBOARD_CLIENT } from "../../../companies/company-caller";
 import {
   type BuiltProposal,
   type PreparedProposal,
@@ -14,7 +15,7 @@ import { type FixScope } from "../../../content-fixes/_utils/fix-scope";
 import { proposedChange } from "../../../content-fixes/_utils/prepare-content-fix";
 import { type Json, toJson } from "../../../content-fixes/_utils/resolved-change";
 import { type StoredChange } from "../../../content-fixes/contract";
-import { type BrandActor, DASHBOARD_CLIENT } from "../../_utils/brand-actor";
+import { type BrandActor } from "../../_utils/brand-actor";
 import { readIdeas } from "../../courses/_utils/lesson-ideas";
 import { readBeside } from "../../courses/_utils/screen-beside";
 import { toAnswerKey } from "../../courses/saved-answer";
