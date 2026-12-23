@@ -1,8 +1,8 @@
 import { type GrayImage } from "../gray-image.ts";
 import { type Mark } from "./find-marks.ts";
-import { type Homography, fitHomography, mapPoint } from "./homography.ts";
-import { type Point, sampleAt } from "./image.ts";
-import { FRAME, INSIDE, PAPER, type Plane, SIDES, SPAN, fitPlane, planeAt } from "./mark-cells.ts";
+import { type Homography, fitHomography } from "./homography.ts";
+import { type Point } from "./image.ts";
+import { type Light, evenLight, lightAcross, readCells } from "./light.ts";
 import { INNER_CELLS, MARK_CELLS, isBlack } from "./mark-shape.ts";
 import { mismatch } from "./mismatch.ts";
 
@@ -74,15 +74,19 @@ export function readPattern({
   image: GrayImage;
 }): Mark | null {
   const matrix = fitHomography({ from: UNIT_SQUARE, to: corners });
-  const light = matrix && readLight({ image, matrix });
 
-  if (!light) {
+  if (!matrix) {
     return null;
   }
 
-  const found = match(book, light.cells);
+  const cells = readCells({ image, matrix });
 
-  if (!found || mismatch({ image, light, matrix, pattern: book[found.entry]! }) > MAX_MISMATCH) {
+  const found =
+    readUnder({ book, image, light: evenLight(cells), matrix }) ??
+    readUnder({ book, image, light: lightAcross(cells, "rows"), matrix }) ??
+    readUnder({ book, image, light: lightAcross(cells, "columns"), matrix });
+
+  if (!found) {
     return null;
   }
 
@@ -95,150 +99,22 @@ export function readPattern({
   };
 }
 
-const MIN_CONTRAST = 20;
-/** Of the 6 cells along a side: a thumb can cover one of the frame, and two thumbs the paper. */
-const MIN_FRAME = 5;
-const MIN_PAPER = 4;
-const MIN_BRIGHT_CELLS = 5;
-
-export type Light = {
-  /** The 16 inner cells from -1, ink, to 1, paper. */
-  cells: Float64Array;
-  /** Ink's brightness across the mark, and how much brighter paper is there. */
-  ink: Plane;
-  paper: Plane;
-};
-
-/** What ink and paper look like across the mark, or null when there's no frame around it. */
-function readLight({ image, matrix }: { image: GrayImage; matrix: Homography }): Light | null {
-  const seen = new Float64Array(SPAN * SPAN);
-
-  for (let row = 0; row < SPAN; row++) {
-    for (let column = 0; column < SPAN; column++) {
-      seen[row * SPAN + column] = cellBrightness({ column, image, matrix, row });
-    }
-  }
-
-  const ink = median(FRAME.map((at) => seen[at]!));
-  const light = brightInside(seen);
-
-  if (light - ink < MIN_CONTRAST) {
-    return null;
-  }
-
-  const limit = ink + (light - ink) / 2;
-
-  // Glare can wipe out a whole row, and the frame then seems to start one cell late. The row it
-  // would start from shows as ink where that side's paper should be.
-  const isWhole = SIDES.every(
-    ({ frame, paper }) =>
-      count(frame, (at) => seen[at]! < limit) >= MIN_FRAME &&
-      count(paper, (at) => seen[at]! > limit) >= MIN_PAPER,
-  );
-
-  if (!isWhole) {
-    return null;
-  }
-
-  const inkPlane = fitPlane(
-    FRAME.filter((at) => seen[at]! < limit),
-    (at) => seen[at]!,
-  );
-
-  const above = seen.map((value, at) => value - planeAt(inkPlane, at));
-  const white = brightInside(above);
-
-  const bright = [...INSIDE, ...PAPER].filter(
-    (at) => above[at]! > white * 0.65 && above[at]! < white * 1.35,
-  );
-
-  if (bright.length < MIN_BRIGHT_CELLS) {
-    return null;
-  }
-
-  const paperPlane = fitPlane(bright, (at) => above[at]!);
-
-  return {
-    cells: sharpen(
-      above.map((value, at) => (2 * value) / Math.max(planeAt(paperPlane, at), 10) - 1),
-    ),
-    ink: inkPlane,
-    paper: paperPlane,
-  };
-}
-
-/** Every pattern has at least 6 paper cells, so the middle of the 6 brightest is paper. */
-function brightInside(levels: Float64Array) {
-  const inside = INSIDE.map((at) => levels[at]!).toSorted((a, b) => b - a);
-
-  return (inside[2]! + inside[3]!) / 2;
-}
-
-function count(places: number[], test: (at: number) => boolean) {
-  return places.filter((at) => test(at)).length;
-}
-
-function cellBrightness({
-  column,
+function readUnder({
+  book,
   image,
+  light,
   matrix,
-  row,
 }: {
-  column: number;
+  book: PatternBook;
   image: GrayImage;
+  light: Light | null;
   matrix: Homography;
-  row: number;
 }) {
-  const x = paperCenter(column);
-  const y = paperCenter(row);
-  let sum = 0;
+  const found = light && match(book, light.cells);
 
-  for (let i = -1; i <= 1; i++) {
-    for (let j = -1; j <= 1; j++) {
-      const point = mapPoint(matrix, x + j * SPREAD, y + i * SPREAD);
-      sum += sampleAt(image, point.x, point.y);
-    }
-  }
-
-  return sum / 9;
-}
-
-const SPREAD = 0.2;
-/** The paper around a mark can be thinner than a cell, so it's read close to the frame. */
-const PAPER_AWAY = 0.35;
-
-function paperCenter(index: number) {
-  if (index === 0) {
-    return -PAPER_AWAY;
-  }
-
-  return index === SPAN - 1 ? MARK_CELLS + PAPER_AWAY : index - 0.5;
-}
-
-function median(values: number[]) {
-  return [...values].toSorted((a, b) => a - b)[values.length >> 1]!;
-}
-
-const SHARPEN = 0.25;
-
-/** Blur mixes a small cell with the four beside it. This takes part of that back out. */
-function sharpen(levels: Float64Array) {
-  const cells = new Float64Array(INNER);
-
-  for (let row = 0; row < INNER_CELLS; row++) {
-    for (let column = 0; column < INNER_CELLS; column++) {
-      const at = (row + 2) * SPAN + column + 2;
-      const value = levels[at]!;
-      const around = levels[at - 1]! + levels[at + 1]! + levels[at - SPAN]! + levels[at + SPAN]!;
-
-      cells[row * INNER_CELLS + column] = Math.min(
-        Math.max(value + SHARPEN * (value - around / 4), -1),
-        1,
-      );
-    }
-  }
-
-  return cells;
+  return found && mismatch({ image, light, matrix, pattern: book[found.entry]! }) <= MAX_MISMATCH
+    ? found
+    : null;
 }
 
 /** Any two patterns differ in 6 cells, so a perfect reading leads the next best by 12. */

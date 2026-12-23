@@ -34,7 +34,7 @@ describe("cards held up in a room", () => {
     );
 
     await expect(cardsIn("room-1010.jpg")).resolves.toBe(
-      "1C 5D 6A 7D 9A 18A 21C 24C 32C 33B 36D 45A 46B 48D 49C 50D 55B 60C",
+      "1C 5D 6A 7D 9A 18A 21C 22B 24C 29D 32C 33B 36D 45A 46B 48D 49C 50D 55B 60C",
     );
   });
 

@@ -1,12 +1,19 @@
 import { type GrayImage } from "../gray-image.ts";
 import { type Homography, mapPoint } from "./homography.ts";
 import { sampleAt } from "./image.ts";
-import { PLACES, SPAN, isFrame, isPaper, planeOver } from "./mark-cells.ts";
+import { type Light } from "./light.ts";
+import { PLACES, SPAN, isFrame, isPaper } from "./mark-cells.ts";
 import { INNER_CELLS, MARK_CELLS } from "./mark-shape.ts";
-import { type Light } from "./read-pattern.ts";
 
 const LOOKS_PER_CELL = 3;
 const LOOKS = MARK_CELLS * LOOKS_PER_CELL;
+const EDGE = 1 / LOOKS_PER_CELL;
+/** Not at the very edge, where a bright window behind the card glows over it. */
+const LOOK_PLACES = Array.from({ length: LOOKS * LOOKS }, (_, at) => ({
+  x: ((at % LOOKS) + 0.5) / LOOKS_PER_CELL,
+  y: (Math.floor(at / LOOKS) + 0.5) / LOOKS_PER_CELL,
+})).filter(({ x, y }) => Math.min(x, y) > EDGE && Math.max(x, y) < MARK_CELLS - EDGE);
+
 /** Blurs to try, as a share of a cell. */
 const BLURS = [0.12, 0.25, 0.4];
 
@@ -26,15 +33,11 @@ export function mismatch({
   matrix: Homography;
   pattern: Float32Array;
 }) {
-  const seen = Array.from({ length: LOOKS * LOOKS }, (_, at) => {
-    const x = ((at % LOOKS) + 0.5) / LOOKS_PER_CELL;
-    const y = (Math.floor(at / LOOKS) + 0.5) / LOOKS_PER_CELL;
+  const seen = LOOK_PLACES.map(({ x, y }) => {
     const point = mapPoint(matrix, x, y);
-    const low = planeOver(light.ink, x + 0.5, y + 0.5);
-    const high = Math.max(planeOver(light.paper, x + 0.5, y + 0.5), 10);
-    const level = (2 * (sampleAt(image, point.x, point.y) - low)) / high - 1;
+    const brightness = sampleAt(image, point.x, point.y);
 
-    return Math.min(Math.max(level, -1), 1);
+    return Math.min(Math.max(light.levelAt({ brightness, column: x + 0.5, row: y + 0.5 }), -1), 1);
   });
 
   return Math.min(
@@ -57,16 +60,13 @@ function expectedLooks(pattern: Float32Array) {
 
 /** The mark with its frame and some paper around it, blurred, looked at as `mismatch` looks. */
 function drawBlurred(pattern: Float32Array, blur: number) {
-  const steps = Array.from({ length: LOOKS }, (_, look) => {
-    const x = (look + 0.5) / LOOKS_PER_CELL;
-
-    return Array.from({ length: SPAN }, (_cell, at) => {
+  const reach = (x: number) =>
+    Array.from({ length: SPAN }, (_, at) => {
       const from = at === 0 ? -10 : at - 1;
       const to = at === SPAN - 1 ? 20 : at;
 
       return edge((to - x) / blur) - edge((from - x) / blur);
     });
-  });
 
   const levels = PLACES.map((at) => {
     if (isPaper(at)) {
@@ -76,9 +76,9 @@ function drawBlurred(pattern: Float32Array, blur: number) {
     return isFrame(at) ? -1 : pattern[(Math.floor(at / SPAN) - 2) * INNER_CELLS + (at % SPAN) - 2]!;
   });
 
-  return Float64Array.from({ length: LOOKS * LOOKS }, (_, at) => {
-    const across = steps[at % LOOKS]!;
-    const down = steps[Math.floor(at / LOOKS)]!;
+  return Float64Array.from(LOOK_PLACES, ({ x, y }) => {
+    const across = reach(x);
+    const down = reach(y);
 
     return levels.reduce(
       (sum, level, place) => sum + level * across[place % SPAN]! * down[Math.floor(place / SPAN)]!,

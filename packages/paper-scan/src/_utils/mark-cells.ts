@@ -43,7 +43,7 @@ export function isFrame(at: number) {
 /** Pulls a slope toward flat when few cells back it. */
 const SLOPE_DOUBT = 15;
 
-export type Plane = { base: number; perColumn: number; perRow: number };
+type Plane = { base: number; perColumn: number; perRow: number };
 
 /** Light falls unevenly over a card, so ink and paper each get a slope of their own. */
 export function fitPlane(places: number[], valueAt: (at: number) => number): Plane {
@@ -66,12 +66,8 @@ export function fitPlane(places: number[], valueAt: (at: number) => number): Pla
   return { base, perColumn: columnTop / columnBottom, perRow: rowTop / rowBottom };
 }
 
-export function planeAt(plane: Plane, at: number) {
-  return planeOver(plane, at % SPAN, Math.floor(at / SPAN));
-}
-
 /** `column` and `row` count from the middle of the first cell of paper. */
-export function planeOver({ base, perColumn, perRow }: Plane, column: number, row: number) {
+export function planeAt({ base, perColumn, perRow }: Plane, column: number, row: number) {
   const middle = (SPAN - 1) / 2;
 
   return base + perColumn * (column - middle) + perRow * (row - middle);
