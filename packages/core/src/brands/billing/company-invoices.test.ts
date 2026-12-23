@@ -9,9 +9,9 @@ import { companyEvent, createFakeStripe, paidNow } from "../../_test-utils/fake-
 import { getMemberSession } from "../../users/get-session";
 import { removeBrandPage } from "../pages/manage";
 import { findBrandSubscription } from "../sites/subscription";
+import { listPeriodsToBill } from "./_utils/periods-to-bill";
 import { askBilling } from "./ask-billing";
 import { claimBillNotices } from "./bill-notices";
-import { listPeriodsToBill } from "./bill-period";
 import { chargeHold } from "./charges";
 import { confirmCheckout, isCheckoutUnsaved } from "./confirm-checkout";
 import {

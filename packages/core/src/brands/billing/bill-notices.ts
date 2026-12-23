@@ -4,7 +4,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { siteUrl } from "../sites/site-url";
-import { toCents } from "./_utils/bill-amounts";
+import { toCents, toMonthCents } from "./_utils/bill-amounts";
 import { readBillTerms } from "./_utils/bill-terms";
 import { PAYMENT_GRACE_DAYS } from "./_utils/company-plan";
 
@@ -67,7 +67,7 @@ export async function claimBillNotices(
             sponsorEndsAt: new Date(
               period.startsAt.getTime() + PAYMENT_GRACE_DAYS * MS_PER_DAY,
             ).toISOString(),
-            totalCents: toCents(fixedMicros) + toCents(period.settledMicros),
+            totalCents: toCents(fixedMicros) + toMonthCents(period.settledMicros, period),
           },
         ]
       : [];

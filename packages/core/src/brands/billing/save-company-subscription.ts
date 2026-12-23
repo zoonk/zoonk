@@ -5,8 +5,12 @@ import { isUnpaid, toDate } from "@zoonk/auth/stripe/stop-web-plus";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { reportFailure } from "@zoonk/utils/logger";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
+import { claimPlanDays } from "../../contracts/claim-plan-days";
+import { getTeamsTag } from "../../teams/access/run-teams-capability";
+import { fixTeamsCurrency } from "../../teams/money/_utils/teams-bill-settings";
+import { PERSON_CENTS_KEY } from "../../teams/money/_utils/teams-plan";
 import { sitePageTags } from "../sites/get-site";
-import { COMPANY_PLAN } from "./_utils/company-plan";
+import { type BillTerms, readBillTerms } from "./_utils/bill-terms";
 import { lockBill, lockPlan } from "./_utils/lock-bill";
 import { openPeriod } from "./_utils/period";
 import type Stripe from "stripe";
@@ -69,13 +73,44 @@ export async function saveCompanySubscription(
     return null;
   }
 
+  if (saved === "underContract") {
+    await stripeClient.subscriptions.cancel(subscriptionId, { prorate: false });
+
+    reportFailure("A company with a contract paid by card too, so the card's plan was stopped", {
+      tags: { "stripe.subscription": subscriptionId },
+    });
+
+    return null;
+  }
+
   const { changed, organizationId, subscription } = saved;
 
   if (changed) {
-    revalidateCourseContent(sitePageTags(organizationId));
+    revalidateCourseContent([...sitePageTags(organizationId), getTeamsTag(organizationId)]);
   }
 
   return { organizationId, subscription };
+}
+
+/** Agreed at the checkout, so a price that changes later isn't theirs. */
+function readPersonCents({ metadata }: Stripe.Subscription): number | undefined {
+  const cents = metadata[PERSON_CENTS_KEY];
+  return cents === undefined ? undefined : Number(cents);
+}
+
+/** Whether our team already agreed on these days, which leaves no room for a card. */
+async function isUnderContract(
+  tx: TransactionClient,
+  { organizationId, startsAt, terms }: { organizationId: string; startsAt: Date; terms: BillTerms },
+): Promise<boolean> {
+  const held = await claimPlanDays({
+    asked: { coveredIds: [], endsAt: null, referenceId: organizationId, startsAt },
+    family: { headId: organizationId, memberIds: [organizationId] },
+    product: terms.product,
+    tx,
+  });
+
+  return held.some((plan) => plan.provider === "zoonk");
 }
 
 async function saveRead(tx: TransactionClient, subscription: Stripe.Subscription) {
@@ -91,10 +126,19 @@ async function saveRead(tx: TransactionClient, subscription: Stripe.Subscription
   }
 
   await lockBill(tx, organizationId);
+  const terms = await readBillTerms(tx, organizationId);
 
   const saved = await tx.subscription.findFirst({
     where: { provider: "stripe", stripeSubscriptionId: subscription.id },
   });
+
+  if (!saved && (await isUnderContract(tx, { organizationId, startsAt: row.periodStart, terms }))) {
+    return "underContract" as const;
+  }
+
+  if (terms.product === "teams") {
+    await fixTeamsCurrency(tx, { currency: subscription.currency, organizationId });
+  }
 
   await (saved
     ? tx.subscription.update({ data: row, where: { id: saved.id } })
@@ -102,14 +146,18 @@ async function saveRead(tx: TransactionClient, subscription: Stripe.Subscription
         data: {
           ...row,
           billingInterval: "month",
-          plan: COMPANY_PLAN.name,
+          plan: terms.planName,
           provider: "stripe",
           referenceId: organizationId,
           stripeSubscriptionId: subscription.id,
         },
       }));
 
-  const period = await openPeriod(tx, { now: new Date(), organizationId });
+  const period = await openPeriod(tx, {
+    now: new Date(),
+    organizationId,
+    personCents: readPersonCents(subscription),
+  });
 
   if (period && isUnpaid(subscription)) {
     await tx.brandBillNotice.createMany({
