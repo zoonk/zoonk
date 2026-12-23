@@ -39,7 +39,10 @@ class CodeSandboxDeviceTest {
     @Test
     fun runsJavaScriptLikeMainAndStopsALoopThatNeverEnds() {
         val printed = onMain { runProgram("console.log([1, 2], { a: 1 })\nconsole.error('careful')", SandboxLanguage.JavaScript) }
-        assertEquals(ProgramRun(error = null, errorOutput = "careful\n", output = "[ 1, 2 ] { a: 1 }\n", stop = ProgramStop.Done), printed)
+        assertEquals(
+            ProgramRun(error = null, errorOutput = "careful\n", output = "[ 1, 2 ] { a: 1 }\n", stop = ProgramStop.Done, readLines = 0),
+            printed,
+        )
 
         val failed = onMain { runProgram("const a = 1\nthrow new Error('boom')", SandboxLanguage.JavaScript) }
         assertEquals(ProgramError(2, "Error: boom"), failed.error)

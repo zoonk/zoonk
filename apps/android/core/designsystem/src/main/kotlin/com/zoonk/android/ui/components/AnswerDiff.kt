@@ -249,7 +249,8 @@ fun diffCorrection(
     correction: String,
 ): List<AnswerDiffPart> = narrowUnspaced(spaced(stretches(diffWords(tokens(quote), tokens(correction), Token::text), exact = true)))
 
-private val UNSPACED = Regex("[\\p{IsHan}\\p{IsHiragana}\\p{IsKatakana}\\p{IsThai}\\p{IsLao}\\p{IsKhmer}\\p{IsMyanmar}]")
+private val UNSPACED =
+    Regex("[\\p{script=Han}\\p{script=Hiragana}\\p{script=Katakana}\\p{script=Thai}\\p{script=Lao}\\p{script=Khmer}\\p{script=Myanmar}]")
 
 private fun String.isUnspaced() = UNSPACED.containsMatchIn(this) && none(Char::isWhitespace)
 

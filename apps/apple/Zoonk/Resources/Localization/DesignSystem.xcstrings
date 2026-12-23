@@ -202,6 +202,9 @@
     },
     "Your version of the app can’t show this yet" : {
       "comment" : "Title in place of a page, a lesson screen, a practice or a drawing that was added to Zoonk after the installed version of the app came out. A button that updates the app can follow it."
+    },
+    "you@example.com" : {
+      "comment" : "An example email address in an empty email field. Localize \"you\" and keep example.com."
     }
   },
   "version" : "1.0"

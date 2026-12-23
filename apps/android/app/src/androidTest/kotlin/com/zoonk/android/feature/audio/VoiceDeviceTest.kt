@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.audio
 
-import android.Manifest
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.CompletableDeferred
@@ -26,12 +25,7 @@ class VoiceDeviceTest {
     private val scope = MainScope()
 
     @Before
-    fun grantMicrophone() {
-        InstrumentationRegistry.getInstrumentation().uiAutomation.grantRuntimePermission(
-            context.packageName,
-            Manifest.permission.RECORD_AUDIO,
-        )
-    }
+    fun allowMicrophone() = grantMicrophone()
 
     @After
     fun stop() {

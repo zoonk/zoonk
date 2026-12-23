@@ -840,7 +840,7 @@ struct PlanStudyPlaceRows: View {
               "Your lessons", tableName: "Plan",
               comment: "Opens the page of the lessons the learner finished or saved")
           ) {
-            Image(systemName: AppTab.lessons.systemImage)
+            RowSymbol(AppTab.lessons.systemImage)
           }
         }
       }
@@ -848,7 +848,7 @@ struct PlanStudyPlaceRows: View {
       if places.mindMaps {
         PageLink(route: .mindMaps()) {
           ListRow(Text("Mind maps", tableName: "Plan", comment: "Opens the goal's mind maps")) {
-            Image(systemName: LearnKind.mindMap.systemImage)
+            RowSymbol(LearnKind.mindMap.systemImage)
           }
         }
       }

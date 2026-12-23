@@ -11,6 +11,7 @@ class ZoonkIssueRegistry : IssueRegistry() {
     override val issues: List<Issue> =
         listOf(
             CentralizedFormattingDetector.ISSUE,
+            DeviceRegexDetector.ISSUE,
             HardcodedComposeTextDetector.ISSUE,
             ImplicitLocaleFormatDetector.ISSUE,
             InlineContentAlternateTextDetector.ISSUE,

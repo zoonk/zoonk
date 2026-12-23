@@ -59,12 +59,7 @@ struct EmailLoginView: View {
             ) {
               LabeledTextField(
                 text: $email.text,
-                prompt: Text(
-                  "you@example.com",
-                  tableName: "Account",
-                  comment:
-                    "An example email address in an empty email field. Localize \"you\" and keep example.com."
-                )
+                prompt: LabeledTextField.emailPrompt
               ) {
                 Text("Email", tableName: "Account", comment: "Email sign-in field label")
               }

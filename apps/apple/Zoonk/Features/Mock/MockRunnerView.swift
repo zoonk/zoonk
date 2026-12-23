@@ -773,6 +773,8 @@ private struct MockAnswerSheet: View {
         .barFootRoom(10)
       }
     }
+    // iOS 26 only fades the numbers out under the bar, so they show around its outlined button.
+    .scrollEdgeEffectStyle(.hard, for: .bottom)
   }
 }
 
