@@ -1,0 +1,198 @@
+# The store calls apps-build.yml and apps-submit.yml make. VERSION and BUILD come from the release's tag.
+require "json"
+require "tmpdir"
+
+opt_out_usage
+skip_docs
+
+APP = "com.zoonk"
+
+def version = ENV.fetch("VERSION")
+def build = ENV.fetch("BUILD")
+def notes(store) = JSON.parse(ENV.fetch("NOTES")).fetch(store)
+
+def report(uploaded)
+  $stdout.puts("::notice::The store already has #{version} (#{build}), so there's nothing to build.") if uploaded
+  File.write(ENV.fetch("GITHUB_OUTPUT"), "uploaded=#{uploaded}\n", mode: "a")
+end
+
+platform :ios do
+  store_versions = Spaceship::ConnectAPI::AppStoreVersion::AppVersionState
+  ios = Spaceship::ConnectAPI::Platform::IOS
+
+  sent = [
+    store_versions::WAITING_FOR_REVIEW,
+    store_versions::IN_REVIEW,
+    store_versions::ACCEPTED,
+    store_versions::PENDING_APPLE_RELEASE,
+    store_versions::PENDING_DEVELOPER_RELEASE,
+    store_versions::PROCESSING_FOR_DISTRIBUTION,
+    store_versions::READY_FOR_DISTRIBUTION
+  ]
+
+  find_app = lambda do
+    app_store_connect_api_key(
+      key_id: ENV.fetch("APP_STORE_CONNECT_KEY_ID"),
+      issuer_id: ENV.fetch("APP_STORE_CONNECT_ISSUER_ID"),
+      key_content: ENV.fetch("APP_STORE_CONNECT_KEY")
+    )
+
+    Spaceship::ConnectAPI::App.find(APP)
+  end
+
+  find_build = lambda do |app|
+    Spaceship::ConnectAPI::Build.all(app_id: app.id, version: version, build_number: build, platform: ios).first
+  end
+
+  # Apple takes one version at a time, so an older one in review, or refused by it, gives way. So does a draft that a
+  # stopped run never sent, whichever version it's for: this submission then sets the build and the approved notes again.
+  make_room = lambda do |app|
+    in_review = app.get_in_progress_review_submissions(platform: ios).find(&:includes_app_store_version?)
+    draft = app.get_ready_review_submission(platform: ios)
+
+    # After reading what would be withdrawn, so a newer version that entered review meanwhile is never the one taken back.
+    newer = app.get_app_store_versions(filter: { platform: ios }).find do |candidate|
+      sent.include?(candidate.app_version_state) && Gem::Version.new(candidate.version_string) > Gem::Version.new(version)
+    end
+    UI.user_error!("#{newer.version_string} is newer than #{version} and already submitted.") if newer
+
+    if in_review
+      UI.important("Taking the submission that was in review back, so #{version} can take its place.")
+      in_review.cancel_submission
+    end
+
+    if draft
+      items = Spaceship::ConnectAPI::ReviewSubmissionItem.all(review_submission_id: draft.id, includes: "appStoreVersion")
+      items.select(&:app_store_version).each do |item|
+        Spaceship::ConnectAPI.client.tunes_request_client.delete("v1/reviewSubmissionItems/#{item.id}")
+      end
+    end
+
+    locked = lambda do
+      app.get_in_progress_review_submissions(platform: ios).any? { |submission| submission.id == in_review&.id } ||
+        app.get_app_store_versions(filter: { platform: ios }).any? do |candidate|
+          [store_versions::WAITING_FOR_REVIEW, store_versions::IN_REVIEW, store_versions::READY_FOR_REVIEW]
+            .include?(candidate.app_version_state)
+        end
+    end
+
+    sleep(15) while locked.call
+  end
+
+  desc "Say whether App Store Connect already has this build"
+  lane :uploaded do
+    report(!find_build.call(find_app.call).nil?)
+  end
+
+  desc "Upload the build at IPA to TestFlight"
+  lane :upload do
+    app = find_app.call
+    upload_to_testflight(ipa: ENV.fetch("IPA"), skip_submission: true, skip_waiting_for_build_processing: true)
+
+    automatic = app.get_beta_groups.select { |group| group.is_internal_group && group.has_access_to_all_builds }
+    next unless automatic.empty?
+
+    $stdout.puts("::warning::No internal TestFlight group gets new builds by itself, so nobody will see this one. " \
+      "Make one with automatic distribution in App Store Connect.")
+  end
+
+  desc "Send the build already in TestFlight to review, live for everyone once approved"
+  lane :submit do
+    app = find_app.call
+    current = app.get_app_store_versions(filter: { platform: ios }).find { |item| item.version_string == version }
+
+    if current && sent.include?(current.app_version_state)
+      UI.success("#{version} was already submitted (#{current.app_version_state}).")
+      next
+    end
+
+    tested = find_build.call(app)
+    UI.user_error!("App Store Connect has no build #{version} (#{build}). Run apps-build.yml on its tag first.") unless tested
+    UI.user_error!("Build #{version} (#{build}) isn't ready: #{tested.processing_state}.") unless tested.processing_state == "VALID"
+
+    make_room.call(app)
+
+    upload_to_app_store(
+      app_version: version,
+      build_number: build,
+      release_notes: notes("ios"),
+      submit_for_review: true,
+      automatic_release: true,
+      phased_release: false,
+      skip_binary_upload: true,
+      skip_screenshots: true,
+      run_precheck_before_submit: false,
+      force: true
+    )
+  end
+end
+
+platform :android do
+  # Written by google-github-actions/auth: it names the federated login and holds no key.
+  credentials = -> { ENV.fetch("GOOGLE_APPLICATION_CREDENTIALS") }
+
+  desc "Say whether Google Play already has this build"
+  lane :uploaded do
+    Supply.config = FastlaneCore::Configuration.create(
+      Supply::Options.available_options, { package_name: APP, json_key: credentials.call }
+    )
+    play = Supply::Client.make_from_config
+    play.begin_edit(package_name: APP)
+    uploaded = play.aab_version_codes.include?(build.to_i)
+    play.abort_current_edit
+    report(uploaded)
+  end
+
+  desc "Upload the bundle at AAB to the internal testing track"
+  lane :upload do
+    upload_to_play_store(
+      json_key: credentials.call,
+      aab: ENV.fetch("AAB"),
+      track: "internal",
+      skip_upload_apk: true,
+      skip_upload_metadata: true,
+      skip_upload_changelogs: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true
+    )
+  end
+
+  desc "Send the build already on the internal track to production, live for everyone once approved"
+  lane :submit do
+    live = google_play_track_version_codes(json_key: credentials.call, track: "production")
+
+    if live.include?(build.to_i)
+      UI.success("#{version} (#{build}) was already submitted.")
+      next
+    end
+
+    UI.user_error!("Production has #{live.max}, which is newer than #{build}.") if live.any? { |code| code > build.to_i }
+
+    Dir.mktmpdir do |folder|
+      notes("android").each do |language, text|
+        changelogs = File.join(folder, language, "changelogs")
+        FileUtils.mkdir_p(changelogs)
+        File.write(File.join(changelogs, "#{build}.txt"), text)
+      end
+
+      # Play lists only a track's newest build, and a later release may have replaced the tested one there, so
+      # track_promote_force names the build instead of looking it up. Play refuses one it never got.
+      upload_to_play_store(
+        json_key: credentials.call,
+        track: "internal",
+        track_promote_to: "production",
+        track_promote_force: true,
+        version_code: build.to_i,
+        version_name: version,
+        metadata_path: folder,
+        skip_upload_apk: true,
+        skip_upload_aab: true,
+        skip_upload_metadata: true,
+        skip_upload_images: true,
+        skip_upload_screenshots: true,
+        # Otherwise a release Play won't send to review by itself passes here and waits in the console unseen.
+        rescue_changes_not_sent_for_review: false
+      )
+    end
+  end
+end

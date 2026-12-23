@@ -1,85 +1,125 @@
-[
-  {
-    "contract": "apps/android/api/openapi.json",
-    "release": "v2.13.0",
-    "Android": "0.1.0 (3748)",
-    "iOS": "1.0 (4)",
-    "handled": [
-      {
-        "change": "operation removed",
-        "operations": ["GET /me/earlier-questions"],
-        "why": "Neither app calls it; its words appear only in a link that opens the buddy."
+{
+  "ios": { "oldest": "2.13.0", "since": "2026-12-22" },
+  "android": { "oldest": "2.13.0", "since": "2026-12-22" },
+  "handled": [
+    {
+      "builds": ["ios-v2.13.0", "android-v2.13.0"],
+      "changes": { "operation removed": ["GET /me/earlier-questions"] },
+      "why": "Neither app calls it; its words appear only in a link that opens the buddy."
+    },
+    {
+      "builds": ["ios-v2.13.0", "android-v2.13.0"],
+      "changes": {
+        "operation removed": [
+          "GET /me/memory/insights/current",
+          "PATCH /me/memory/insights/{insightId}"
+        ]
       },
-      {
-        "change": "operation removed",
-        "operations": ["GET /me/memory/insights/current", "PATCH /me/memory/insights/{insightId}"],
-        "why": "Both apps send the PATCH only from Today's insight card, and Today.insight is always null. Neither calls the GET."
-      },
-      {
-        "change": "operation removed",
-        "operations": [
+      "why": "Both apps send the PATCH only from Today's insight card, and Today.insight is always null. Neither calls the GET."
+    },
+    {
+      "builds": ["ios-v2.13.0", "android-v2.13.0"],
+      "changes": {
+        "operation removed": [
           "GET /mistake-patterns/{patternId}",
           "POST /mistake-patterns/{patternId}/dismissals",
           "POST /mistake-patterns/{patternId}/practices"
-        ],
-        "why": "Every answer that offered a pattern is null. An old /pattern link gets a 404, which both apps show as their not-found screen. A drill open during the release can't be saved, only closed; its mistakes stay in the notebook."
+        ]
       },
-      {
-        "change": "weeklyActivity removed",
-        "operations": [
+      "why": "Every answer that offered a pattern is null. An old /pattern link gets a 404, which both apps show as their not-found screen. A drill open during the release can't be saved, only closed; its mistakes stay in the notebook."
+    },
+    {
+      "builds": ["ios-v2.13.0", "android-v2.13.0"],
+      "changes": {
+        "LanguageConversationIntro.weeklyActivity removed": [
           "GET /call-page",
           "POST /call-page",
-          "GET /challenges/{planItemId}",
-          "GET /checkpoints/{blockId}",
-          "GET /checkpoints/{blockId}/language-call",
+          "GET /checkpoints/{blockId}/language-call"
+        ],
+        "Challenge.weeklyActivity removed": ["GET /challenges/{planItemId}"],
+        "Checkpoint.weeklyActivity removed": ["GET /checkpoints/{blockId}"],
+        "LanguageCheckpointCallPreparing.weeklyActivity removed": [
+          "GET /checkpoints/{blockId}/language-call"
+        ],
+        "StudyCheckpointMock.weeklyActivity removed": [
           "POST /goals/{goalId}/area-practice",
-          "GET /language-conversations/{conversationId}",
-          "POST /language-conversations/{conversationId}/completions",
+          "GET /study-sessions/{sessionId}/blocks/{blockId}"
+        ],
+        "StudyCheckpointLesson.weeklyActivity removed": [
+          "POST /goals/{goalId}/area-practice",
+          "GET /study-sessions/{sessionId}/blocks/{blockId}"
+        ],
+        "LanguageConversation.weeklyActivity removed": [
+          "GET /language-conversations/{conversationId}"
+        ],
+        "CompletedLanguageConversation.weeklyActivity removed": [
+          "POST /language-conversations/{conversationId}/completions"
+        ],
+        "StudyBlockCompletion.checkpoint.weeklyActivity removed": [
           "POST /library/lessons/{lessonId}/completions",
-          "GET /study-sessions/{sessionId}/blocks/{blockId}",
           "POST /study-sessions/{sessionId}/blocks/{blockId}/completions"
-        ],
-        "why": "Optional, and read from a stored block. No block holds it, and both apps treat mockExam, the one value still written, like no value."
+        ]
       },
-      {
-        "change": "goodbyeDone removed",
-        "operations": ["POST /language-conversations/{conversationId}/connections"],
-        "why": "Optional: both apps say `goodbye` instead (LiveCall.swift 643, LiveCall.kt 514)."
+      "why": "Optional, and read from a stored block. No block holds it, and both apps treat mockExam, the one value still written, like no value."
+    },
+    {
+      "builds": ["ios-v2.13.0", "android-v2.13.0"],
+      "changes": {
+        "LiveCallCues.goodbyeDone removed": [
+          "POST /language-conversations/{conversationId}/connections"
+        ]
       },
-      {
-        "change": "progress removed",
-        "operations": ["POST /language-conversations/{conversationId}/objective-checks"],
-        "why": "Optional: without it both apps send the examiner no note, and the parts still get ticked (LiveCall.swift 755, LiveCall.kt 580)."
+      "why": "Optional: both apps say `goodbye` instead (LiveCall.swift 643, LiveCall.kt 514)."
+    },
+    {
+      "builds": ["ios-v2.13.0", "android-v2.13.0"],
+      "changes": {
+        "LanguageConversationObjectiveCheck.progress removed": [
+          "POST /language-conversations/{conversationId}/objective-checks"
+        ]
       },
-      {
-        "change": "hints minItems",
-        "operations": [
+      "why": "Optional: without it both apps send the examiner no note, and the parts still get ticked (LiveCall.swift 755, LiveCall.kt 580)."
+    },
+    {
+      "builds": ["ios-v2.13.0", "android-v2.13.0"],
+      "changes": {
+        "ActivityPractice.hints minItems": [
+          "GET /goals/{goalId}/explanation",
+          "GET /library/lessons/{lessonId}",
+          "GET /me/mistake-practice",
+          "GET /study-sessions/{sessionId}/blocks/{blockId}"
+        ]
+      },
+      "why": "Only a tune's practice has no hints, and both apps show that screen as one that needs the latest Zoonk without reading its practice."
+    },
+    {
+      "builds": ["ios-v2.13.0", "android-v2.13.0"],
+      "changes": {
+        "PlayableLibraryStepExplanation.content.explore template=play": [
           "GET /goals/{goalId}/explanation",
           "GET /library/lessons/{lessonId}",
           "GET /me/mistake-practice",
           "GET /study-sessions/{sessionId}/blocks/{blockId}"
         ],
-        "why": "Only a tune's practice has no hints, and both apps show that screen as one that needs the latest Zoonk without reading its practice."
-      },
-      {
-        "change": "template=play",
-        "operations": [
+        "PlayableLibraryStepActivity.content template=play": [
           "GET /goals/{goalId}/explanation",
           "GET /library/lessons/{lessonId}",
           "GET /me/mistake-practice",
           "GET /study-sessions/{sessionId}/blocks/{blockId}"
-        ],
-        "why": "Both apps show a screen whose template they don't know as one that needs the latest Zoonk, with Update and Continue, and leave out an explanation's. Finishing without it records nothing as played."
+        ]
       },
-      {
-        "change": "kind=played",
-        "operations": [
+      "why": "Both apps show a screen whose template they don't know as one that needs the latest Zoonk, with Update and Continue, and leave out an explanation's. Finishing without it records nothing as played."
+    },
+    {
+      "builds": ["ios-v2.13.0", "android-v2.13.0"],
+      "changes": {
+        "LessonStepAnswerActivityAnswer kind=played": [
           "GET /library/lessons/{lessonId}",
           "POST /library/lessons/{lessonId}/starts",
           "GET /me/mistake-practice"
-        ],
-        "why": "Only a tune has this answer. iOS keeps an activity's answer as JSON it reads only for templates it knows, and Android has an unknown answer. A lesson half played elsewhere opens in both and keeps its notes."
-      }
-    ]
-  }
-]
+        ]
+      },
+      "why": "Only a tune has this answer. iOS keeps an activity's answer as JSON it reads only for templates it knows, and Android has an unknown answer. A lesson half played elsewhere opens in both and keeps its notes."
+    }
+  ]
+}

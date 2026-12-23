@@ -193,7 +193,7 @@ struct PracticeCitation: Hashable, Sendable, Decodable {
   let url: String?
 }
 
-struct PracticeDrill: Hashable, Sendable, Decodable {
+struct PracticeDrill: Hashable, OmittableAPIContent, Sendable {
   enum Kind: String, Decodable, Sendable {
     case noGuessing, readCarefully, reteach, retry, spotTheTrap
   }
@@ -323,6 +323,9 @@ struct PracticeQuestion: Identifiable, Hashable, Sendable, Decodable {
     skillId = try container.decodeIfPresent(String.self, forKey: .skillId)
     unit = try container.decodeIfPresent(PracticeNumericUnit.self, forKey: .unit)
     visual = try container.decodeIfPresent(LessonVisual.self, forKey: .visual)
+
+    // A question about a visual this version can't draw can't be answered, as in a lesson.
+    if visual == .unknown || set?.visual == .unknown { throw UnsupportedAPIEnum() }
   }
 }
 

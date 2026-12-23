@@ -11,6 +11,7 @@ import com.zoonk.android.data.perform
 import com.zoonk.android.feature.maps.BaseMaps
 import com.zoonk.android.feature.maps.prepareFor
 import com.zoonk.android.feature.questions.Answer
+import com.zoonk.android.feature.questions.requireAskable
 import com.zoonk.android.feature.questions.tap
 import com.zoonk.api.models.StartTestOut200Response
 import com.zoonk.api.models.TestOut
@@ -101,9 +102,11 @@ class TestOutStore(
     private val timeZone: () -> String,
 ) {
     val testOuts =
-        cache.keyed<TestOutKey, TestOut>(Audience.SignedIn, READ_DOMAINS) { session, key ->
-            session?.let { api.testOut(it, key) }
-        }
+        cache.keyed<TestOutKey, TestOut>(
+            Audience.SignedIn,
+            READ_DOMAINS,
+            needs = { requireAskable(it.questions, it.trueFalseLabels) },
+        ) { session, key -> session?.let { api.testOut(it, key) } }
 
     /** From the learner's tap only: a chapter's start counts as AI help, and either may write questions. */
     suspend fun start(

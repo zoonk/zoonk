@@ -247,12 +247,12 @@ export async function waitForBoot({
 
     const userUnlocked =
       tryReadCommand({
-        arguments: ["-s", serial, "shell", "getprop", "sys.user.0.ce_available"],
+        arguments: ["-s", serial, "shell", "am", "get-started-user-state", "0"],
         command: adbPath,
         environment,
         timeoutMs: COMMAND_TIMEOUT_MS,
         workingDirectory: androidDirectory,
-      }) === "true";
+      }) === "RUNNING_UNLOCKED";
 
     if (deviceState === "device" && bootCompleted === "1") {
       if (expectedId) {

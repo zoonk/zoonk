@@ -313,10 +313,10 @@ extension APIClientFactory {
     switch output {
     case .ok(let response):
       switch try response.body.json.status {
-      case .pending, .running: return .working
+      // A status this version doesn't know isn't a failure: the run's own events end the wait.
+      case .pending, .running, .unrecognized: return .working
       case .completed: return .completed
       case .failed, .cancelled: return .stopped
-      case .unrecognized: throw APIError.unavailable
       }
     case .notFound:
       throw APIError.notFound

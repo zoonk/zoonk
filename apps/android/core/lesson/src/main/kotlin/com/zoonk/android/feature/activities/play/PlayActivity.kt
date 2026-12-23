@@ -43,8 +43,6 @@ import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.android.ui.theme.ZoonkRadius
 
-const val PLAY = "play"
-
 /** The set a practice plays on the learner's instrument, null for any other step. */
 val LessonStep.playSet: PlaySet?
     get() = (content as? StepContent.Activity)?.takeIf { it.frame.template == PLAY && it.frame.practice != null }?.score?.toPlaySet()

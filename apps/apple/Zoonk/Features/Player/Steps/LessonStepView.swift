@@ -65,7 +65,19 @@ struct LessonStepView: View {
     case .summary(let content):
       if part == .screen { SummaryStepView(content: content) }
     case .unsupported:
-      if part == .screen { UnsupportedStepMessage() }
+      if part == .screen {
+        VStack(alignment: .leading, spacing: 24) {
+          UnsupportedStepMessage(
+            line: Text(
+              "It won’t count against you.", tableName: "Player",
+              comment:
+                "Under the title of a lesson screen the installed app can't show: skipping it with Continue isn't a mistake."
+            ))
+          UpdateOffer()
+            .buttonStyle(.outline)
+            .controlSize(.large)
+        }
+      }
     }
   }
 

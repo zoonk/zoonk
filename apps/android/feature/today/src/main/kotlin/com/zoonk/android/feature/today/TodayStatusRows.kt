@@ -23,6 +23,8 @@ import com.zoonk.android.feature.missions.MissionRows
 import com.zoonk.android.feature.missions.MissionsRow
 import com.zoonk.android.feature.missions.OnboardingMissionsRow
 import com.zoonk.android.feature.missions.OnboardingMissionsSheet
+import com.zoonk.android.feature.missions.current
+import com.zoonk.android.feature.missions.known
 import com.zoonk.android.feature.missions.over
 import com.zoonk.android.feature.session.DayMission
 import com.zoonk.android.feature.session.MissionOpens
@@ -160,8 +162,13 @@ internal fun TodayOnboardingMissionsSheet(
     if (open) OnboardingMissionsSheet(missions, aside.buddyName, actions, onDismiss = { open = false })
 }
 
-/** The onboarding missions while one is still open. */
-internal val TodayModel.onboardingMissions: OnboardingMissions? get() = today.onboardingMissions?.takeUnless { it.over }
+/** The onboarding missions while one this app can show is still open. */
+internal val TodayModel.onboardingMissions: OnboardingMissions?
+    get() =
+        today.onboardingMissions
+            ?.takeUnless { it.over }
+            ?.known()
+            ?.takeIf { it.current != null }
 
 /** The day the onboarding missions end, read from Today or from the write that ended them. */
 private val TodayModel.dailyMissionsTomorrow: Boolean get() = today.dailyMissionsTomorrow || today.onboardingMissions?.over == true

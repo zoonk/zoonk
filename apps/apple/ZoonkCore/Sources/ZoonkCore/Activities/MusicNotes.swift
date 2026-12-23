@@ -262,11 +262,7 @@ public enum MusicNotes {
   }
 }
 
-/// A chord's quality, in core's order (`CHORD_QUALITIES`), which decides the name a set of notes
-/// gets first.
-public enum ChordQuality: String, CaseIterable, Codable, Hashable, Sendable {
-  case augmented, diminished, dominant7, major, major7, minor, minor7
-
+extension ChordQuality {
   public var intervals: [MusicInterval] {
     switch self {
     case .augmented: [.majorThird, .minorSixth]

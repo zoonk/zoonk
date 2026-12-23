@@ -1,10 +1,11 @@
 package com.zoonk.android.feature.activities.play
 
 import com.zoonk.android.feature.activities.music.ChordQuality
-import com.zoonk.api.models.InstrumentId
+import com.zoonk.android.feature.player.model.ActivityFrame
 import com.zoonk.api.models.PlayDrawing
 import com.zoonk.api.models.PlayDrawingFretsStringsInner
 import com.zoonk.api.models.PlayDrawingHolesHolesInner
+import com.zoonk.api.models.PlayDrawingHolesHolesInner.Shape
 import com.zoonk.api.models.PlayLimits
 import com.zoonk.api.models.PlayPosition
 import com.zoonk.api.models.PlayPositionKeysKeysInner
@@ -13,9 +14,17 @@ import com.zoonk.api.models.PlayScoreChord
 import com.zoonk.api.models.PlayScorePart
 import com.zoonk.api.models.PlayScoreStep
 
+const val PLAY = "play"
+
+/** Whether this build can draw it: a set is drawn, sounded and judged from its score, and every other template from its fields. */
+fun ActivityFrame.canDrawFrom(score: PlayScore?): Boolean = template != PLAY || score?.toPlaySet() != null
+
 /** Core's score as the app draws, sounds and judges it. */
 data class PlaySet(
-    val instrument: InstrumentId,
+    /** Names it on this device, an instrument newer than the build included. */
+    val instrument: String,
+    /** Its General MIDI sound, counted from 0. */
+    val program: Int,
     val drawing: Drawing,
     val limits: PlayLimits,
     val parts: List<PlayPart>,
@@ -46,7 +55,6 @@ data class PlaySet(
     }
 
     val strings: List<OpenString>? get() = (drawing as? Drawing.Neck)?.strings
-    val says: PlaySays get() = if (drawing == Drawing.Voice) PlaySays.Sung else PlaySays.Played
 }
 
 data class OpenString(
@@ -142,8 +150,11 @@ sealed interface Position {
     data class Key(
         val midi: Int,
         val finger: Int?,
-        val isLeftHand: Boolean,
+        /** Null for one this build doesn't know. */
+        val hand: Hand?,
     )
+
+    enum class Hand { Left, Right }
 
     data class Keys(
         val keys: List<Key>,
@@ -174,7 +185,13 @@ fun PlayScore.toPlaySet(): PlaySet? {
     val strings = (drawing as? PlaySet.Drawing.Neck)?.strings?.size ?: 0
 
     return PlaySet(
-        instrument = instrument.id,
+        instrument =
+            (
+                listOf(
+                    instrument.id.value,
+                ) + (drawing as? PlaySet.Drawing.Neck)?.strings.orEmpty().map { it.written }
+            ).joinToString("-"),
+        program = instrument.program.toInt(),
         drawing = drawing,
         limits = limits,
         parts = parts.map { it.toPart(strings) ?: return null },
@@ -183,23 +200,51 @@ fun PlayScore.toPlaySet(): PlaySet? {
 
 private fun PlayDrawing.toDrawing(): PlaySet.Drawing? =
     when (this) {
-        is PlayDrawing.PlayDrawingFretsValue -> PlaySet.Drawing.Neck(value.strings.map { it.toOpenString() }, hasFrets = true)
-        is PlayDrawing.PlayDrawingStringValue -> PlaySet.Drawing.Neck(value.strings.map { it.toOpenString() }, hasFrets = false)
-        is PlayDrawing.PlayDrawingKeysValue -> PlaySet.Drawing.Keys
-        is PlayDrawing.PlayDrawingValvesValue -> PlaySet.Drawing.Valves(value.valves.toInt())
-        is PlayDrawing.PlayDrawingSlideValue -> PlaySet.Drawing.Slide(value.positions.toInt())
-        is PlayDrawing.PlayDrawingHolesValue -> PlaySet.Drawing.Holes(value.holes)
-        is PlayDrawing.PlayDrawingHeightValue -> PlaySet.Drawing.Voice
-        is PlayDrawing.PlayDrawingUnknownValue -> null
+        is PlayDrawing.PlayDrawingFretsValue -> {
+            PlaySet.Drawing.Neck(value.strings.map { it.toOpenString() }, hasFrets = true)
+        }
+
+        is PlayDrawing.PlayDrawingStringValue -> {
+            PlaySet.Drawing.Neck(value.strings.map { it.toOpenString() }, hasFrets = false)
+        }
+
+        is PlayDrawing.PlayDrawingKeysValue -> {
+            PlaySet.Drawing.Keys
+        }
+
+        is PlayDrawing.PlayDrawingValvesValue -> {
+            PlaySet.Drawing.Valves(value.valves.toInt())
+        }
+
+        is PlayDrawing.PlayDrawingSlideValue -> {
+            PlaySet.Drawing.Slide(value.positions.toInt())
+        }
+
+        is PlayDrawing.PlayDrawingHolesValue -> {
+            PlaySet.Drawing.Holes(value.holes).takeIf { drawing -> drawing.holes.none { it.shape == Shape.UNKNOWN_DEFAULT_OPEN_API } }
+        }
+
+        is PlayDrawing.PlayDrawingHeightValue -> {
+            PlaySet.Drawing.Voice
+        }
+
+        is PlayDrawing.PlayDrawingUnknownValue -> {
+            null
+        }
     }
 
 private fun PlayDrawingFretsStringsInner.toOpenString() = OpenString(midi.toInt(), written)
 
-private fun PlayScorePart.toPart(strings: Int): PlayPart? =
-    PlayPart(
+private fun PlayScorePart.toPart(strings: Int): PlayPart? {
+    return PlayPart(
         key = key,
         title = title,
-        keepsTime = pace == PlayScorePart.Pace.BEAT,
+        keepsTime =
+            when (pace) {
+                PlayScorePart.Pace.BEAT -> true
+                PlayScorePart.Pace.FREE -> false
+                PlayScorePart.Pace.UNKNOWN_DEFAULT_OPEN_API -> return null
+            },
         tempo = tempo.toInt(),
         beatsPerBar = beatsPerBar.toInt(),
         pickup = pickup ?: 0.0,
@@ -207,13 +252,17 @@ private fun PlayScorePart.toPart(strings: Int): PlayPart? =
         tonicMidi = tonicMidi.toInt(),
         view =
             when (view) {
+                // Blocks draw any step, so a part shown in a new way is still played.
                 PlayScorePart.View.BLOCKS, PlayScorePart.View.UNKNOWN_DEFAULT_OPEN_API -> PlayPart.View.Blocks
+
                 PlayScorePart.View.STAFF -> PlayPart.View.Staff
+
                 PlayScorePart.View.TAB -> PlayPart.View.Tab
             },
         abc = abc,
         steps = steps.map { it.toStep(strings) ?: return null },
     )
+}
 
 private fun PlayScoreStep.toStep(strings: Int): PlayStep? =
     when (this) {
@@ -274,7 +323,7 @@ private fun PlayPosition.toPosition(strings: Int): Position? =
         is PlayPosition.PlayPositionKeysValue -> {
             Position.Keys(
                 value.propertyKeys.map {
-                    Position.Key(it.midi.toInt(), it.finger?.toInt(), isLeftHand = it.hand == PlayPositionKeysKeysInner.Hand.LEFT)
+                    Position.Key(it.midi.toInt(), it.finger?.toInt(), it.hand.toHand())
                 },
             )
         }
@@ -298,4 +347,11 @@ private fun PlayPosition.toPosition(strings: Int): Position? =
         is PlayPosition.PlayPositionUnknownValue -> {
             null
         }
+    }
+
+private fun PlayPositionKeysKeysInner.Hand.toHand(): Position.Hand? =
+    when (this) {
+        PlayPositionKeysKeysInner.Hand.LEFT -> Position.Hand.Left
+        PlayPositionKeysKeysInner.Hand.RIGHT -> Position.Hand.Right
+        PlayPositionKeysKeysInner.Hand.UNKNOWN_DEFAULT_OPEN_API -> null
     }

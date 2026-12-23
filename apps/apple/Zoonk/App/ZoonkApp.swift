@@ -78,6 +78,7 @@ private struct AppWindow: View {
 
   var body: some View {
     AppView()
+      .updatesWhenNeeded(restoresTestOut: restoresTestOut && openTestOut != nil)
       #if DEBUG
         .layoutFrame(isApp: true)
         .modifier(DebugLaunch())

@@ -33,7 +33,6 @@ import com.zoonk.android.feature.player.LessonColumnBeforeFold
 import com.zoonk.android.feature.player.LessonTitle
 import com.zoonk.android.feature.player.leaveTaskFor
 import com.zoonk.android.feature.player.steps.LessonMessage
-import com.zoonk.android.feature.player.steps.UpdateAppButton
 import com.zoonk.android.feature.practice.AnswerActions
 import com.zoonk.android.feature.practice.Draft
 import com.zoonk.android.feature.practice.DrillStage
@@ -71,6 +70,7 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
+import com.zoonk.android.ui.components.UpdateButton
 import com.zoonk.android.ui.components.focusOnShow
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import kotlinx.coroutines.launch
@@ -354,10 +354,7 @@ private fun AlreadyFixed(
     ) {}
 }
 
-/**
- * Every mistake read is on a screen this app can't show: the lesson's placeholder message, with Update beside Done. The mistakes
- * stay open; a day block's run still ends so the day goes on.
- */
+/** Every mistake read is on a screen this app can't show. The mistakes stay open; a day block's run still ends so the day goes on. */
 @Composable
 private fun NeedsUpdate(
     state: PracticeState,
@@ -365,11 +362,6 @@ private fun NeedsUpdate(
     navigator: AppNavigator,
 ) {
     val onDone = viewModel.wayOn(navigator)
-
-    val one = state.read.leftOut.size == 1
-    val title = if (one) R.string.mistakes_practice_unsupported_title_one else R.string.mistakes_practice_unsupported_title
-    val description =
-        if (one) R.string.mistakes_practice_unsupported_description_one else R.string.mistakes_practice_unsupported_description
 
     TaskScaffold(
         onClose = viewModel::leave,
@@ -380,7 +372,6 @@ private fun NeedsUpdate(
                     RetryFinish(state, viewModel)
                 } else {
                     TaskActions { width ->
-                        UpdateAppButton()
                         Button(busy = state.finishing, onClick = onDone, modifier = width) {
                             Text(stringResource(R.string.mistakes_practice_done))
                         }
@@ -391,11 +382,8 @@ private fun NeedsUpdate(
     ) { padding ->
         Box(Modifier.padding(padding)) {
             LessonColumnBeforeFold {
-                LessonMessage(
-                    R.drawable.ic_mobile_arrow_down,
-                    stringResource(title),
-                    stringResource(description),
-                )
+                LessonMessage(R.drawable.ic_mobile_arrow_down, stringResource(R.string.cannot_show_yet), description = null)
+                if (!state.unsaved) UpdateButton()
                 unsavedLine(state, first = R.string.mistakes_practice_not_marked)?.let {
                     Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
                 }

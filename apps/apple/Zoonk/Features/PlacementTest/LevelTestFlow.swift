@@ -39,7 +39,7 @@ enum LanguageTestPhase: Equatable {
     }
 
     self = .question(
-      attemptID: attemptID, question, selectsAll: next.kind == "confirmation",
+      attemptID: attemptID, question, selectsAll: next.kind == .confirmation,
       number: (test.answered ?? 0) + 1, total: test.total, canStop: test.canStop == true)
   }
 }
@@ -93,22 +93,29 @@ struct LevelTestFlow: View {
   @State private var total: Int?
   @State private var showsSaveReport = false
   @State private var tasks = ScreenTasks()
+  @State private var update = TestUpdate()
 
   private var isOnboarding: Bool { onOnboardingDone != nil }
 
   var body: some View {
-    content
-      .trackQuestionTime($shownAt)
-      .task { await open() }
-      .onDisappear {
-        tasks.cancel()
-        undoRequest.leave()
-        moments.hear(finishedMissions)
-        finishedMissions = nil
+    Group {
+      if update.isNeeded {
+        PracticeLoadFailureView(error: .updateNeeded) {}
+      } else {
+        content
       }
-      .feedbackSheet(
-        isPresented: $showsSaveReport,
-        context: FeedbackContext(screen: "level-test", reportType: .saveFailure), isReport: true)
+    }
+    .trackQuestionTime($shownAt)
+    .task { await open() }
+    .onDisappear {
+      tasks.cancel()
+      undoRequest.leave()
+      moments.hear(finishedMissions)
+      finishedMissions = nil
+    }
+    .feedbackSheet(
+      isPresented: $showsSaveReport,
+      context: FeedbackContext(screen: "level-test", reportType: .saveFailure), isReport: true)
   }
 
   private var context: AnalyticsEvent.TestContext {
@@ -327,7 +334,7 @@ struct LevelTestFlow: View {
       case .start:
         try await start()
       case .read:
-        let test = try await store.languageTest(goalID: goalID)
+        let test = try await update.reading { try await store.languageTest(goalID: goalID) }
         total = test.total
         phase = LanguageTestPhase(opened: test, testOutFirst: testOutFirst && testOutLevel != nil)
         if !isOnboarding, case .result = phase { savedTest = test }
@@ -340,7 +347,11 @@ struct LevelTestFlow: View {
 
   /// Shows the test once it's ready; false when it couldn't be read.
   private func read(attemptID: String) async -> Bool {
-    guard let test = try? await store.languageTest(goalID: goalID, attemptID: attemptID) else {
+    guard
+      let test = try? await update.reading({
+        try await store.languageTest(goalID: goalID, attemptID: attemptID)
+      })
+    else {
       return false
     }
 
@@ -362,7 +373,9 @@ struct LevelTestFlow: View {
 
     do {
       shown = try await question.waitingForAudio(read: {
-        try await store.languageTest(goalID: goalID, attemptID: attemptID)
+        try await update.reading {
+          try await store.languageTest(goalID: goalID, attemptID: attemptID)
+        }
       })
     } catch {
       return
@@ -380,7 +393,9 @@ struct LevelTestFlow: View {
       phase = .question(
         attemptID: attemptID, shown, selectsAll: selectsAll, number: number, total: total,
         canStop: canStop)
-    } else if let test = try? await store.languageTest(goalID: goalID, attemptID: attemptID) {
+    } else if let test = try? await update.reading({
+      try await store.languageTest(goalID: goalID, attemptID: attemptID)
+    }) {
       try? await show(test, attemptID: attemptID)
     } else {
       var unconfirmed = current
@@ -425,7 +440,7 @@ struct LevelTestFlow: View {
   /// The accepted start, which opens the test or goes on with the open one.
   private func start() async throws {
     visit.started()
-    let test = try await store.startLanguageTest(goalID: goalID)
+    let test = try await update.reading { try await store.startLanguageTest(goalID: goalID) }
     total = test.total
 
     guard let attemptID = test.attemptId else {
@@ -496,7 +511,9 @@ struct LevelTestFlow: View {
 
       do {
         if failedAnswer != nil {
-          let current = try await store.languageTest(goalID: goalID, attemptID: attemptID)
+          let current = try await update.reading {
+            try await store.languageTest(goalID: goalID, attemptID: attemptID)
+          }
           try Task.checkCancellation()
           let opened = LanguageTestPhase(opened: current)
           guard case .question(let id, let next, _, _, _, _) = opened, id == attemptID,
@@ -514,10 +531,12 @@ struct LevelTestFlow: View {
         }
 
         let skipped = if skips, case .dontKnow = answer { true } else { false }
-        let test = try await store.answerLevelTest(
-          goalID: goalID, questionID: question.id, answerIndex: answer.levelTestIndex,
-          answerIndices: answer.levelTestIndices, skipped: skipped, audioDeferred: defersAudio,
-          duration: .milliseconds(sent.durationMs), attemptID: attemptID)
+        let test = try await update.reading {
+          try await store.answerLevelTest(
+            goalID: goalID, questionID: question.id, answerIndex: answer.levelTestIndex,
+            answerIndices: answer.levelTestIndices, skipped: skipped, audioDeferred: defersAudio,
+            duration: .milliseconds(sent.durationMs), attemptID: attemptID)
+        }
         answerFailures = 0
         failedAnswer = nil
         try await show(test, attemptID: attemptID)

@@ -1,5 +1,6 @@
 import { sign } from "node:crypto";
 import { connect } from "node:http2";
+import { type StudyReminderPush } from "@/lib/openapi/schemas/events";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { getEnvironment } from "@zoonk/utils/environment";
 import { safeAsync } from "@zoonk/utils/error";
@@ -147,8 +148,7 @@ export async function sendApnsReminder({
           "interruption-level": "active",
           sound: "default",
         },
-        goalId,
-        type: "study_reminder",
+        ...({ goalId, type: "study_reminder" } satisfies StudyReminderPush),
       }),
       headers: {
         "apns-collapse-id": "study-reminder",

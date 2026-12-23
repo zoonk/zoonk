@@ -471,8 +471,8 @@ private struct MistakeEntryView: View {
 
     VStack(alignment: .leading, spacing: 12) {
       AccessibilityStack {
-        if let cause = causeLabel {
-          Chip(Text(cause), systemImage: causeIcon, filled: true)
+        if let cause = mistake.cause?.value1, let label = cause.label {
+          Chip(Text(label), systemImage: cause.symbol, filled: true)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
 
@@ -559,20 +559,50 @@ private struct MistakeEntryView: View {
     let date = mistake.status == .fixed ? (mistake.fixedAt ?? mistake.createdAt) : mistake.createdAt
     return PlanDate.momentDay(date)
   }
+}
 
-  private var causeIcon: String {
-    switch mistake.cause?.value1 {
+/// What the learner answered, or the right answer, after the fact: the answer option's result
+/// look, locked (main's `AnswerPair`).
+struct MistakeAnswerRow: View {
+  let answer: RichInline
+  let isRight: Bool
+
+  init(answer: RichInline, isRight: Bool) {
+    self.answer = answer
+    self.isRight = isRight
+  }
+
+  init(text: String, isRight: Bool, isLiteral: Bool) {
+    self.init(
+      answer: isLiteral ? RichInline(text: AttributedString(text)) : LessonRichText.typeset(text),
+      isRight: isRight)
+  }
+
+  var body: some View {
+    AnswerOption(
+      isPicked: !isRight,
+      result: isRight ? .right : .wrong,
+      text: answer,
+      action: nil
+    )
+    .accessibilityValue(Text("Your answer", tableName: "Practice"), isEnabled: !isRight)
+  }
+}
+
+extension Components.Schemas.MistakeCause {
+  var symbol: String {
+    switch self {
     case .gap: "lightbulb"
     case .guess: "hand.raised"
     case .misread: "eye"
     case .time: "timer"
     case .trap: "exclamationmark.triangle"
-    case .unrecognized, nil: "circle.dashed"
+    case .unrecognized: "circle.dashed"
     }
   }
 
-  private var causeLabel: String? {
-    switch mistake.cause?.value1 {
+  var label: String? {
+    switch self {
     case .gap:
       String(
         localized: "Didn’t know it", table: "Practice",
@@ -601,36 +631,8 @@ private struct MistakeEntryView: View {
         localized: "Guessed", table: "Practice",
         comment:
           "Why the learner got a question wrong, as a short tag on a mistake card: they guessed.")
-    case .unrecognized, nil:
+    case .unrecognized:
       nil
     }
-  }
-}
-
-/// What the learner answered, or the right answer, after the fact: the answer option's result
-/// look, locked (main's `AnswerPair`).
-struct MistakeAnswerRow: View {
-  let answer: RichInline
-  let isRight: Bool
-
-  init(answer: RichInline, isRight: Bool) {
-    self.answer = answer
-    self.isRight = isRight
-  }
-
-  init(text: String, isRight: Bool, isLiteral: Bool) {
-    self.init(
-      answer: isLiteral ? RichInline(text: AttributedString(text)) : LessonRichText.typeset(text),
-      isRight: isRight)
-  }
-
-  var body: some View {
-    AnswerOption(
-      isPicked: !isRight,
-      result: isRight ? .right : .wrong,
-      text: answer,
-      action: nil
-    )
-    .accessibilityValue(Text("Your answer", tableName: "Practice"), isEnabled: !isRight)
   }
 }

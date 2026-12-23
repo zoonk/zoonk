@@ -76,12 +76,12 @@ struct TutorThreadPage: Equatable, Sendable {
 
 struct TutorAskedQuestion: Equatable, Sendable {
   let turn: TutorTurn
-  let missionMoment: Components.Schemas.StudyMissionMoment?
+  let missionMoment: DayResult.MissionMoment?
   /// The onboarding missions after the question, naming those it finished.
   var onboardingMissions: OnboardingMissions? = nil
 }
 
-struct TutorMemoryChange: Decodable, Equatable, Sendable {
+struct TutorMemoryChange: OmittableAPIContent, Equatable, Sendable {
   enum Action: String, Decodable, Sendable {
     case added
     case removed

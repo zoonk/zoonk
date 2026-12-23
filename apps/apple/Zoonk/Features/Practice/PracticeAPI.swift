@@ -72,7 +72,6 @@ typealias MistakeListStatus = Operations.ListCurrentUserMistakes.Input.Query.Sta
 
 /// The original question first.
 struct MistakePracticeEntry: Equatable, Identifiable {
-  var cause: Components.Schemas.MistakeCause?
   var drill: PracticeDrill
   var ideasFirst: Bool
   var mistakeId: String
@@ -283,7 +282,6 @@ struct PracticeAPI: Sendable {
           roundId: practice.roundId, progress: practice.progress,
           entries: try practice.practice.map { entry in
             MistakePracticeEntry(
-              cause: entry.cause?.value1,
               drill: try PracticeJSON.recode(entry.drill),
               ideasFirst: entry.ideasFirst,
               mistakeId: entry.mistakeId,

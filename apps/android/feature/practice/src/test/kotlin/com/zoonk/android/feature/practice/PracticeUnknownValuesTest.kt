@@ -1,0 +1,40 @@
+package com.zoonk.android.feature.practice
+
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.data.knownValue
+import com.zoonk.android.data.unknownValue
+import com.zoonk.android.feature.completedlessons.title
+import com.zoonk.android.feature.mistakes.causeLabel
+import com.zoonk.android.feature.mistakes.toQuestions
+import com.zoonk.android.feature.practice.block.toTask
+import com.zoonk.api.models.CompletedLessonFilter
+import com.zoonk.api.models.MistakePractice
+import com.zoonk.api.models.StudyBlockSayIt
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class PracticeUnknownValuesTest {
+    @Test
+    fun practiceAsksTheSameWhateverTheLessonsLevelAndTheMistakesCause() {
+        assertEquals(
+            knownValue<MistakePractice>("MistakePractice.practice.lesson.level").toQuestions(),
+            unknownValue<MistakePractice>("MistakePractice.practice.lesson.level").toQuestions(),
+        )
+        assertEquals(
+            knownValue<MistakePractice>("MistakePractice.practice.cause").toQuestions(),
+            unknownValue<MistakePractice>("MistakePractice.practice.cause").toQuestions(),
+        )
+        assertEquals(
+            knownValue<StudyBlockSayIt>("StudyBlockSayIt.lesson.level").toTask(),
+            unknownValue<StudyBlockSayIt>("StudyBlockSayIt.lesson.level").toTask(),
+        )
+    }
+
+    @Test
+    fun aListGroupedInANewWayHasNoNameForItsGroups() {
+        assertNull(unknownValue<CompletedLessonFilter>("CompletedLessonFilter.kind").kind.title)
+    }
+}

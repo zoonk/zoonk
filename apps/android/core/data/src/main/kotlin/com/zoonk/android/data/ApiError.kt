@@ -12,7 +12,15 @@ import retrofit2.Response
 import java.io.IOException
 import kotlin.coroutines.cancellation.CancellationException
 
-enum class ApiError { Network, NotFound, Unauthorized, Unavailable }
+enum class ApiError {
+    Network,
+    NotFound,
+    Unauthorized,
+    Unavailable,
+
+    /** The answer needs a value this build doesn't know. */
+    UpdateNeeded,
+}
 
 /**
  * [code] is the API's error code (`RATE_LIMIT_EXCEEDED`) when it sent one, with its [details];
@@ -28,10 +36,15 @@ class ApiException(
     cause: Throwable? = null,
 ) : Exception(code ?: error.name, cause)
 
+/**
+ * [perform] already told an answer that breaks the contract apart, so a value that doesn't read after it ([recode]) is one the
+ * API added since this build.
+ */
 fun Throwable.toApiError(): ApiError =
     when (this) {
         is ApiException -> error
         is IOException -> ApiError.Network
+        is SerializationException -> ApiError.UpdateNeeded
         else -> ApiError.Unavailable
     }
 

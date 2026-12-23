@@ -141,7 +141,7 @@ private struct ReadyLessonsSheet: View {
 
 /// Main's `ReadyLessonRow`: the kind's mark, the course with its lesson under it and a play mark.
 /// The whole row plays.
-private struct ReadyLessonRow: View {
+struct ReadyLessonRow: View {
   let item: ReadyLesson
   let play: () -> Void
 

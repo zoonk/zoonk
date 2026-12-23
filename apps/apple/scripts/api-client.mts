@@ -56,6 +56,22 @@ function readAppleContract(contractPath: string): Buffer {
   return Buffer.from(projectContract(readFileSync(contractPath, "utf8"), "apple"));
 }
 
+/** `ZoonkTests` reads the contract the client comes from here, since a simulator can't project it. */
+function keepContractForTests({
+  documentBytes,
+  stampPath,
+}: {
+  documentBytes: Buffer;
+  stampPath: string;
+}) {
+  const kept = path.join(path.dirname(stampPath), ".generated-contract.json");
+
+  if (!existsSync(kept) || !readFileSync(kept).equals(documentBytes)) {
+    mkdirSync(path.dirname(kept), { recursive: true });
+    writeFileSync(kept, documentBytes);
+  }
+}
+
 function computeApiClientHash({
   configBytes,
   documentBytes,
@@ -207,6 +223,7 @@ export function ensureApiClient({
   const configBytes = readFileSync(configPath);
   const inputHash = computeApiClientHash({ configBytes, documentBytes, toolHash });
   const useDeterministicTimes = deterministicTimes ?? Boolean(environment.CI);
+  keepContractForTests({ documentBytes, stampPath });
 
   if (!useDeterministicTimes && isCheckoutUpToDate({ generatedDirectory, inputHash, stampPath })) {
     return {

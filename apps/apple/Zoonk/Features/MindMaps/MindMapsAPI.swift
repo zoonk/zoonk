@@ -49,7 +49,8 @@ struct MindMapsAPI: MindMapsAPIClient {
         path: .init(goalId: goalId, chapterId: chapterId))
       {
       case .ok(let response):
-        return ChapterMindMap.Status(rawValue: try response.body.json.status.rawValue) ?? .failed
+        return ChapterMindMap.Status(rawValue: try response.body.json.status.rawValue)
+          ?? .unrecognized
       case .unauthorized: throw APIError.unauthorized
       case .notFound: throw APIError.notFound
       default: throw APIError.unavailable

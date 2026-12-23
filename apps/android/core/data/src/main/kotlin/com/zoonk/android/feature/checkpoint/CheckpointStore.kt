@@ -13,6 +13,7 @@ import com.zoonk.android.feature.maps.BaseMaps
 import com.zoonk.android.feature.maps.prepareFor
 import com.zoonk.android.feature.practice.block.isStaleBlock
 import com.zoonk.android.feature.questions.Answer
+import com.zoonk.android.feature.questions.requireAskable
 import com.zoonk.api.models.Checkpoint
 import com.zoonk.api.models.QuestionAnswer
 import com.zoonk.api.models.StudyAnswerFeedback
@@ -74,9 +75,11 @@ class CheckpointStore(
     private val timeZone: () -> String,
 ) {
     val checkpoints =
-        cache.keyed<UUID, Checkpoint>(Audience.SignedIn, setOf(DataDomain.UserSession)) { session, blockId ->
-            session?.let { api.checkpoint(it, blockId) }
-        }
+        cache.keyed<UUID, Checkpoint>(
+            Audience.SignedIn,
+            setOf(DataDomain.UserSession),
+            needs = { requireAskable(it.questions, it.trueFalseLabels) },
+        ) { session, blockId -> session?.let { api.checkpoint(it, blockId) } }
 
     suspend fun answer(
         checkpoint: Checkpoint,

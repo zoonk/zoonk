@@ -11,3 +11,5 @@ enum class PlaySays(
     Played(R.string.activities_play_played, R.string.activities_play_played_along),
     Sung(R.string.activities_play_sung, R.string.activities_play_sung_along),
 }
+
+val PlaySet.says: PlaySays get() = if (drawing == PlaySet.Drawing.Voice) PlaySays.Sung else PlaySays.Played

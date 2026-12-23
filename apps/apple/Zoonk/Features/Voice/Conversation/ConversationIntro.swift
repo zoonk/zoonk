@@ -296,6 +296,21 @@ struct CharacterRow: View {
   let isTalking: Bool
   @ScaledMetric(relativeTo: .subheadline) private var markSize = 32.0
 
+  /// Whom the AI plays; nothing for a role this version doesn't know.
+  static func role(_ role: Components.Schemas.SpeakingTask.RolePayload) -> Text? {
+    switch role {
+    case .examiner:
+      Text(
+        "Examiner (AI)", tableName: "Voice",
+        comment: "Whom the AI plays in an exam task, in place of a human examiner")
+    case .partner:
+      Text(
+        "Other candidate (AI)", tableName: "Voice",
+        comment: "Whom the AI plays in an exam task, in place of a real candidate")
+    case .unrecognized: nil
+    }
+  }
+
   var body: some View {
     let character = intro.character
 
@@ -323,17 +338,7 @@ struct CharacterRow: View {
 
         Group {
           if let role = intro.speakingTask?.task.role {
-            switch role {
-            case .unrecognized: EmptyView()
-            case .examiner:
-              Text(
-                "Examiner (AI)", tableName: "Voice",
-                comment: "Whom the AI plays in an exam task, in place of a human examiner")
-            case .partner:
-              Text(
-                "Other candidate (AI)", tableName: "Voice",
-                comment: "Whom the AI plays in an exam task, in place of a real candidate")
-            }
+            Self.role(role)
           } else {
             FactSegments([character.role, character.place].filter { !$0.isEmpty })
           }

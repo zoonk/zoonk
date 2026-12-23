@@ -10,6 +10,7 @@ final class LessonPlayerStore {
     case loading
     case failed
     case notFound
+    case updateNeeded
     case sessionRequired(LessonOutline?)
     case setupRequired(String?)
     /// The screens are being written, or wait for the learner to ask for them.
@@ -279,7 +280,11 @@ final class LessonPlayerStore {
 
   func appliedFigure(for stepId: String) -> Components.Schemas.AppliedFigure? {
     guard case .ready(let current) = lessonResource.value else { return nil }
-    return current.appliedFigures.first { $0.stepId == stepId && $0.changeId != deferredChange }
+    // One this version can't draw leaves the screen as the lesson has it.
+    return current.appliedFigures.first {
+      $0.stepId == stepId && $0.changeId != deferredChange
+        && ActivityRendererRegistry.app.drawing($0.content) != nil
+    }
   }
 
   var pendingChangeId: String? {
@@ -438,6 +443,8 @@ final class LessonPlayerStore {
       return
     } catch APIError.notFound {
       screen = .notFound
+    } catch APIError.updateNeeded {
+      screen = .updateNeeded
     } catch {
       screen = .failed
     }

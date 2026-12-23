@@ -14,8 +14,8 @@ final class StoryGlassesTests: XCTestCase {
     await learner.summary.load()
     var completed = 0
     let milestone = StoryBeat.MilestoneBeat(
-      id: "reward", key: "star", milestoneId: "glasses", milestoneKind: "glasses",
-      shownAt: "2026-12-03")
+      id: "reward", key: "star", milestoneId: "glasses", milestoneKind: .glasses,
+      shownAt: .distantPast)
     let window = try show(
       NavigationStack {
         Story(

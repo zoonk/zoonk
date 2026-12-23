@@ -1,0 +1,9 @@
+{
+  "$schema": "../../node_modules/turbo/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "build": { "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/apps/store-builds.json"] },
+    "build:e2e": { "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/apps/store-builds.json"] },
+    "test": { "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/apps/store-builds.json"] }
+  }
+}

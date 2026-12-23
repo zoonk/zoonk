@@ -25,8 +25,13 @@ struct StudyMission: OmittableAPIContent, Hashable, Sendable {
   }
 
   /// A stop of a goal's path by its key, or the place that does the mission.
+  /// One this version doesn't know leaves its row with nowhere to open.
   struct Opens: OmittableAPIContent, Hashable, Sendable {
-    let kind: String
+    enum Kind: String, Decodable, Sendable {
+      case areaPractice, buddy, call, mistakePractice, mockChooser, pronunciation, stop
+    }
+
+    let kind: Kind
     let areaId: String?
     let chapterId: String?
     let goalId: String?

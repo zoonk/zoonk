@@ -8,13 +8,17 @@ import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.ShownFailure
 import com.zoonk.android.data.perform
+import com.zoonk.android.data.recode
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.audio.isRecordingProblem
 import com.zoonk.android.feature.maps.BaseMaps
 import com.zoonk.android.feature.maps.prepareFor
 import com.zoonk.android.feature.questions.Answer
+import com.zoonk.android.feature.questions.Drill
+import com.zoonk.android.feature.questions.requireAskable
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.LessonStepAnswer
+import com.zoonk.api.models.MistakeDrill
 import com.zoonk.api.models.MistakeIdeasInput
 import com.zoonk.api.models.MistakePlaceInput
 import com.zoonk.api.models.MistakePractice
@@ -172,9 +176,11 @@ class MistakesStore(
         cache.keyed<PracticeKey, MistakePractice>(
             Audience.SignedIn,
             setOf(DataDomain.LearnerModel),
-        ) { session, key ->
-            session?.let { api.practice(it, key, timeZone()) }
-        }
+            needs = { read ->
+                requireAskable(read.practice.flatMap { it.questions }, read.trueFalseLabels)
+                read.practice.forEach { it.drill.recode<MistakeDrill, Drill>() }
+            },
+        ) { session, key -> session?.let { api.practice(it, key, timeZone()) } }
 
     suspend fun place(
         key: PracticeKey,

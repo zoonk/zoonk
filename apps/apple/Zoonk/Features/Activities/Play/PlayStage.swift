@@ -234,9 +234,9 @@ private struct PlayStepStage: View {
     switch (moment.part.view, set.score.instrument.drawing) {
     case (_, .height):
       EmptyView()
-    case (.tab, .frets(let strings)):
+    case (.tab?, .frets(let strings)):
       TabTrack(moment: moment, strings: strings.count, width: width)
-    case (.staff, _) where moment.part.abc != nil:
+    case (.staff?, _) where moment.part.abc != nil:
       StaffTrack(moment: moment, width: width)
     default:
       BlockTrack(moment: moment, width: width)

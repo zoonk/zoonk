@@ -5,6 +5,7 @@ const ENGLISH = `<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="brand" translatable="false">Zoonk</string>
     <!-- A row of cards. -->
     <string name="cards" formatted="false">Q &amp; A %s</string>
+    <string name="headline">Go, &lt;em&gt;learn.&lt;/em&gt;</string>
     <string name="greeting">Hello, <xliff:g id="name">%1$s</xliff:g>!</string>
     <plurals name="lessons">
         <item quantity="one">%1$d lesson</item>
@@ -20,6 +21,7 @@ const ENGLISH = `<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
 const SPANISH = {
   cards: "P y R %s",
   greeting: "¡Hola, {arg1}!",
+  headline: "Ve, <em>aprende.</em>",
   lessons: "{lessons, plural, one {{arg1} lección} other {{arg1} lecciones}}",
   "levels.0": "Principiante",
   "levels.1": "Avanzado",
@@ -41,7 +43,11 @@ describe(writeAndroidLocale, () => {
     expect(xml).toContain('¡Hola, <xliff:g id="name">%1$s</xliff:g>!');
     expect(xml).toContain('<item quantity="many">%1$d lecciones</item>');
     expect(xml).not.toContain("brand");
-    expect(readAndroidEnglish(xml).map(({ id }) => id)).toHaveLength(5);
+    expect(readAndroidEnglish(xml).map(({ id }) => id)).toHaveLength(6);
+  });
+
+  it("keeps a headline's colored half in the string Android reads", () => {
+    expect(write(SPANISH)).toContain("Ve, &lt;em&gt;aprende.&lt;/em&gt;");
   });
 
   it("leaves a half-translated list in English, so no item takes another's place", () => {

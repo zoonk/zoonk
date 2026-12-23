@@ -27,6 +27,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.WindowCompat
+import com.zoonk.android.app.HoldsWork
 import com.zoonk.android.ui.scaffold.HoldUntilFoldsRead
 import com.zoonk.android.ui.scaffold.pageFold
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
@@ -47,6 +48,7 @@ fun AlertDialog(
     title: @Composable (() -> Unit)? = null,
     text: @Composable (() -> Unit)? = null,
 ) {
+    HoldsWork()
     val place = dialogPlace()
 
     androidx.compose.material3.AlertDialog(
@@ -77,6 +79,7 @@ fun DatePickerDialog(
     dismissButton: @Composable (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    HoldsWork()
     val place = dialogPlace()
 
     androidx.compose.material3.DatePickerDialog(
@@ -102,6 +105,7 @@ fun TimeOfDayDialog(
     onPick: (LocalTime) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    HoldsWork()
     val place = dialogPlace()
     val state = rememberTimePickerState(initial.hour, initial.minute, DateFormat.is24HourFormat(LocalContext.current))
 

@@ -63,6 +63,7 @@ import com.zoonk.android.feature.onboarding.MAX_PASTED_TEXT_LENGTH
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.goalStartLimit
 import com.zoonk.android.feature.onboarding.lifted
+import com.zoonk.android.feature.onboarding.pickable
 import com.zoonk.android.feature.onboarding.setup.LocalSetupBuddy
 import com.zoonk.android.feature.onboarding.setup.SETUP_COLUMN_WIDTH
 import com.zoonk.android.feature.onboarding.setup.SetupColumn
@@ -820,7 +821,7 @@ private fun ColumnScope.DraftContent(
                 instrument = instrument,
                 isStarting = vm.isCreating || rereading,
                 error = vm.creationError,
-                choices = understanding.value.instrumentChoices,
+                choices = understanding.value.instrumentChoices.pickable,
                 onPick = { vm.create(instrumentInput(draft, it, language), GoalOpens.Setup) },
                 onStartMusicianship = { vm.create(musicianshipInput(draft, instrument, title, subject, language), GoalOpens.Setup) },
                 onCreateAccount = actions.createAccount,

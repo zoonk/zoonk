@@ -55,6 +55,7 @@ import com.zoonk.android.feature.onboarding.GoalLimitReason
 import com.zoonk.android.feature.onboarding.InstrumentMark
 import com.zoonk.android.feature.onboarding.MAX_GOAL_LENGTH
 import com.zoonk.android.feature.onboarding.lifted
+import com.zoonk.android.feature.onboarding.pickable
 import com.zoonk.android.feature.onboarding.setup.MAX_ANSWER_LENGTH
 import com.zoonk.android.feature.onboarding.setup.TargetDatePicker
 import com.zoonk.android.feature.onboarding.setup.goalZone
@@ -202,7 +203,7 @@ internal fun ColumnScope.UnderstoodScreen(
                     languageAim = understood.languageAim.takeIf { row.id == "targetScore" },
                     variety = understood.variety().takeIf { row.editable == EditableField.TargetRegion },
                     country = understood.takeIf { row.editable == EditableField.ContentCountry },
-                    instruments = understood.instrumentChoices.takeIf { row.editable == EditableField.Instrument },
+                    instruments = understood.instrumentChoices.pickable.takeIf { row.editable == EditableField.Instrument },
                     callsRequirePlus = callsRequirePlus,
                     editValue = editValue(understood, row),
                     editing = edits.editing == key,

@@ -118,6 +118,7 @@ struct MaterialBox<Send: View>: View {
     }
     .padding(12)
     .inputPanel(isFocused: isFocused)
+    .countsAsUnsentWork(!words.isEmpty || composer?.items.isEmpty == false)
     // What's left of the uploads shows under the box and takes the paperclip away at none, on
     // every screen the box is on.
     .loads(

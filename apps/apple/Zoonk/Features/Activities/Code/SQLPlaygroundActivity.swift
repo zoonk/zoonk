@@ -54,8 +54,12 @@ struct SQLPlaygroundFields: Decodable, Sendable {
 
   struct Table: Decodable, Sendable {
     struct Column: Decodable, Sendable {
+      enum Kind: String, Decodable, Sendable {
+        case integer, real, text
+      }
+
       let name: String
-      let type: String
+      let type: Kind
     }
 
     let columns: [Column]

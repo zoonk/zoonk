@@ -416,6 +416,9 @@ private struct LessonPlayerContent: View {
     case .notFound:
       LessonUnavailableView(refusal: .notFound, retry: {})
         .lonePage()
+    case .updateNeeded:
+      PageLoadFailure(label: { EmptyView() }, retry: {})
+        .environment(\.needsLatestApp, true)
     case .setupRequired(let goalID):
       PageLoading()
         .onAppear {

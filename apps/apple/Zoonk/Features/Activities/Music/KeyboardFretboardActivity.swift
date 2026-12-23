@@ -6,7 +6,7 @@ extension ActivityRenderer {
     badge: .by { content in
       (try? content.fields(as: KeyboardFretboardFields.self))?.isByEar == true
         ? .earTraining : nil
-    }, grade: KeyboardFretboard.grade, canAnswer: \.hasPlayableInstrument,
+    }, grade: KeyboardFretboard.grade, canDraw: \.hasPlayableInstrument,
     explain: { (checked: ActivityChecked, fields: KeyboardFretboardFields) in
       let isInteraction = if case .interaction = checked.content.check { true } else { false }
 

@@ -14,6 +14,7 @@ import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
+import com.zoonk.android.data.unknownValue
 import com.zoonk.android.feature.plan.FakePlanApi
 import com.zoonk.android.feature.plan.PlanApi
 import com.zoonk.android.feature.session.todayResponse
@@ -97,6 +98,18 @@ class TodayRebuildTest {
         }
 
         rule.onNodeWithText(appString(R.string.country_rebuild_failed_body)).assertExists()
+    }
+
+    @Test
+    fun aNoticeThisBuildDoesNotKnowShowsNothing() {
+        var today by mutableStateOf(failedRebuild())
+        val viewModel = today { today }
+        rule.runOnIdle {
+            viewModel.endVisit()
+            today = today.copy(notice = unknownValue<Today>("Today.notice").notice, goal = today.goal.copy(id = UUID(0, 2)))
+        }
+
+        rule.onNodeWithText(appString(R.string.country_rebuild_failed_title)).assertDoesNotExist()
     }
 
     private fun today(

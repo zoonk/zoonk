@@ -1344,6 +1344,18 @@ final class LessonPlayerLoadingTests: XCTestCase {
       .sessionRequired(.init(id: "lesson", title: "Ready", description: "")))
   }
 
+  func testALessonThisVersionCannotReadAsksForTheUpdateInsteadOfARetry() async {
+    let cache = AppCache(session: SessionStore.preview(account: nil))
+    let content: Resource<LessonLoad> = cache.resource(audience: .viewer) { _ in
+      throw APIError.updateNeeded
+    }
+
+    let store = player(cache: cache, content: content)
+    await store.load()
+
+    XCTAssertEqual(store.screen, .updateNeeded)
+  }
+
   func testFailedGenerationRefreshDoesNotReuseTheUnwrittenOutline() async {
     let cache = AppCache(session: SessionStore.preview(account: nil))
     var reads = 0

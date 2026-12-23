@@ -73,6 +73,10 @@ class DraftStore internal constructor(
 
     private val lock = Mutex()
     private var current: AccountDrafts? = null
+    private val refused = ConcurrentHashMap.newKeySet<String>()
+
+    /** The disk refused a draft, so its words are only on their screen until a later save lands. */
+    val hasUnsaved: Boolean get() = refused.isNotEmpty()
 
     fun <T> open(
         session: AuthenticatedSession,
@@ -178,11 +182,13 @@ class DraftStore internal constructor(
                         }
                     }
                 }
+                refused -= key
             } catch (e: CancellationException) {
                 // A closed file drops the write; only the caller's own cancellation propagates.
                 currentCoroutineContext().ensureActive()
             } catch (e: IOException) {
                 // A disk that refuses a draft leaves it on screen for a later save; it never crashes the app.
+                if (entry == null) refused -= key else refused += key
             }
         }
 
@@ -210,6 +216,7 @@ class DraftStore internal constructor(
             owner = null
             job.cancelAndJoin()
             pending.clear()
+            refused.clear()
         }
 
         /** Only its own job writes it, so a flush that's cancelled while waiting for it can't drop it. */

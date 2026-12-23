@@ -1348,7 +1348,9 @@ private struct FreeAllowanceCard: View {
   init?(_ plan: PlanAllowance) {
     let items = plan.items?.items ?? []
 
-    func item(_ kind: String, total: (LearnerAllowance.Item) -> Int?) -> Allowance? {
+    func item(_ kind: LearnerAllowance.Item.Kind, total: (LearnerAllowance.Item) -> Int?)
+      -> Allowance?
+    {
       guard let item = items.first(where: { $0.kind == kind }), let left = item.remaining,
         let total = total(item)
       else {
@@ -1363,7 +1365,7 @@ private struct FreeAllowanceCard: View {
     }
 
     lines = [
-      item("lessonStart", total: \.rollingLimit).map {
+      item(.lessonStart, total: \.rollingLimit).map {
         Line(
           id: "lessons",
           title: Text(
@@ -1381,7 +1383,7 @@ private struct FreeAllowanceCard: View {
               "On the Free card of the subscription page, names how many goals a learner can follow at the same time."
           ), allowance: $0)
       },
-      item("upload", total: \.dailyLimit).map {
+      item(.upload, total: \.dailyLimit).map {
         Line(
           id: "uploads",
           title: Text(

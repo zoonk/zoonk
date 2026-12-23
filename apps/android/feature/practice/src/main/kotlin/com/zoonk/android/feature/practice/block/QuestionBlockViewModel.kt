@@ -477,7 +477,7 @@ class QuestionBlockViewModel(
 }
 
 /** The say-it as this app plays it, or null when its screen is one this app can't show. */
-private fun StudyBlockSayIt.toTask(): SayItTask? {
+internal fun StudyBlockSayIt.toTask(): SayItTask? {
     val step = lesson.step.toLessonStep().forThisApp()
     if (step.isUnsupported) return null
     return SayItTask(lesson.lessonId.toString(), lesson.language, lesson.targetLanguage, step)

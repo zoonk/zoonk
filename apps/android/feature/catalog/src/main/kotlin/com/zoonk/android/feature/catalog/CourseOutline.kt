@@ -385,6 +385,7 @@ internal fun outlineLevel(
             ?.goals
             ?.find { it.courseId?.toString() == courseId }
             ?.courseLevel
+            ?.takeIf { it != LearnerSummaryGoal.CourseLevel.UNKNOWN_DEFAULT_OPEN_API }
     return CourseChapter.Level.entries.find { it.value == level?.value } ?: chapters.firstOrNull()?.level
 }
 

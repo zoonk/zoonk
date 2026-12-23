@@ -27,6 +27,24 @@ test.each([
   "pkill -f 'next dev'",
   "pnpm dev:stop; killall node",
   "pgrep -f playground | xargs kill",
+  "gh api repos/zoonk/zoonk/actions/runs/1/pending_deployments -F 'environment_ids[]=2' -f state=approved -f comment=ok",
+  'gh api -X POST "repos/zoonk/zoonk/actions/runs/1/pending_deployments" --input body.json',
+  "gh api --method=POST /repos/zoonk/zoonk/actions/runs/$RUN/pending_deployments \\\n  --input -",
+  "gh api repos/zoonk/zoonk/actions/runs/1/deployment_protection_rule -f state=approved",
+  "gh \\\n api -X POST repos/zoonk/zoonk/actions/runs/1/pending_deployments --input body.json",
+  "gh 'api' -X POST repos/zoonk/zoonk/actions/runs/1/pending_deployments",
+  "gh api --jq '.[]|.id' repos/zoonk/zoonk/actions/runs/1/pending_deployments -X POST",
+  "E=graphql; gh api $E -f query='mutation { approveDeployments(input: {}) { clientMutationId } }'",
+  "Q='mutation { approveDeployments(input: {}) { clientMutationId } }'; gh api graphql -f query=\"$Q\"",
+  'gh api graphql --input - <<\'EOF\'\n{"query":"mutation { rejectDeployments(input: {}) { clientMutationId } }"}\nEOF',
+  "gh api graphql -f query='mutation { approveDeployments(input: {}) { clientMutationId } }'",
+  "gh api -X PUT repos/zoonk/zoonk/environments/app-stores",
+  "gh api -X DELETE 'repos/zoonk/zoonk/environments/app-stores'",
+  "gh api repos/zoonk/zoonk/environments/app-stores/deployment-branch-policies -f name=main",
+  "curl -X POST -d @body.json https://api.github.com/repos/zoonk/zoonk/actions/runs/1/pending_deployments",
+  "curl -sXPOST 'https://api.github.com/repos/zoonk/zoonk/actions/runs/1/pending_deployments' -d @body.json",
+  'gh api -X POST "repos/$(gh repo view --json nameWithOwner | jq -r .nameWithOwner)/actions/runs/1/pending_deployments" --input body.json',
+  'curl https://api.github.com/graphql -d \'{"query":"mutation { approveDeployments(input: {}) { clientMutationId } }"}\'',
 ])("blocks %s", (command) => {
   expect(blockedReason(command)).not.toBeNull();
 });
@@ -49,6 +67,12 @@ test.each([
   "kill 4242",
   "pkill -P 4242",
   "pgrep -f playground",
+  "gh api repos/zoonk/zoonk/actions/runs/1/pending_deployments",
+  "gh api repos/zoonk/zoonk/environments/app-stores --jq .protection_rules",
+  "gh secret set SENTRY_AUTH_TOKEN --env app-testing < token.txt",
+  'gh workflow run apps-submit.yml --ref v2.14.0 -f notes="$(cat notes.json)"',
+  "gh run rerun 1 --failed",
+  "git commit -m 'block gh api approveDeployments and pending_deployments -X POST'",
 ])("allows %s", (command) => {
   expect(blockedReason(command)).toBeNull();
 });

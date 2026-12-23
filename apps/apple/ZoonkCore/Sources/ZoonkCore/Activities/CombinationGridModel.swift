@@ -28,14 +28,17 @@ public struct CombinationGridFields: Decodable, Hashable, Sendable {
     public let recessive: String
   }
 
-  /// "alleles", "sum" or "product".
-  public let rule: String
+  public enum Rule: String, Decodable, Hashable, Sendable {
+    case alleles, product, sum
+  }
+
+  public let rule: Rule
   public let title: String
   public let rows: Side
   public let columns: Side
   public let traits: Traits?
 
-  public var isAllele: Bool { rule == "alleles" }
+  public var isAllele: Bool { rule == .alleles }
 }
 
 /// Mirrors core's `combination-grid` template and main's `grid-model`.
@@ -57,9 +60,9 @@ public enum CombinationGrid {
     -> String
   {
     switch fields.rule {
-    case "alleles": return genotype(row, column)
-    case "sum": return text((Double(row) ?? 0) + (Double(column) ?? 0))
-    default: return text((Double(row) ?? 0) * (Double(column) ?? 0))
+    case .alleles: return genotype(row, column)
+    case .sum: return text((Double(row) ?? 0) + (Double(column) ?? 0))
+    case .product: return text((Double(row) ?? 0) * (Double(column) ?? 0))
     }
   }
 
