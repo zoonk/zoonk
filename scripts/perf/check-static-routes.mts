@@ -36,10 +36,10 @@ const REDIRECT_MIN = 300;
 const REDIRECT_END = 400;
 const IMPLICIT_TAG_PREFIX = "_N_T_";
 
-const MAIN_APP = "apps/main/src/app";
+/** Public sites with no library of courses, which serve only the two every site has. */
+const SITES_WITHOUT_LIBRARY = new Set(["apps/teams/src/app"]);
 
-/** What only Main serves beside the two every public site has. */
-const MAIN_METADATA_SOURCES = [
+const LIBRARY_METADATA_SOURCES = [
   "/sitemaps/courses/sitemap/[__metadata_id__]",
   "/sitemaps/library-chapters/sitemap/[__metadata_id__]",
   "/sitemaps/library-lessons/sitemap/[__metadata_id__]",
@@ -49,7 +49,7 @@ const MAIN_METADATA_SOURCES = [
 
 const { values } = parseArgs({
   options: {
-    app: { default: MAIN_APP, type: "string" },
+    app: { default: "apps/main/src/app", type: "string" },
     dist: { default: "apps/main/.next-e2e", type: "string" },
   },
 });
@@ -59,7 +59,7 @@ const dist = resolve(values.dist);
 const metadataSources = [
   "/robots.txt",
   "/sitemap.xml",
-  ...(values.app === MAIN_APP ? MAIN_METADATA_SOURCES : []),
+  ...(SITES_WITHOUT_LIBRARY.has(values.app) ? [] : LIBRARY_METADATA_SOURCES),
 ];
 
 async function json<T>(file: string): Promise<T> {
