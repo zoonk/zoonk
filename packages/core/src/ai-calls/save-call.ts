@@ -1,11 +1,12 @@
 import "server-only";
+import { type AiGeneration } from "@zoonk/ai/provenance/ai-generation-sink";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { readAiPrice } from "../brands/billing/_utils/ai-price";
 import { MICROS_PER_DOLLAR } from "../brands/billing/_utils/bill-amounts";
 import { chargeHold } from "../brands/billing/charges";
-import { type AiCallRow, withLinkedIds } from "./write-ai-calls";
+import { type AiCallRow, toAiCallRow, withLinkedIds } from "./write-ai-calls";
 
 /** Null when the call's cost can't be known, which bills nothing and needs someone to look. */
 function toBilledMicros(row: AiCallRow): number | null {
@@ -18,18 +19,20 @@ function toBilledMicros(row: AiCallRow): number | null {
 
 async function saveCall(
   tx: TransactionClient,
-  { holdId, row }: { holdId: string; row: AiCallRow },
+  { holdId, row }: { holdId?: string; row: AiCallRow },
 ): Promise<void> {
-  const hold = await tx.brandHold.findUniqueOrThrow({ where: { id: holdId } });
+  const hold = holdId && (await tx.brandHold.findUniqueOrThrow({ where: { id: holdId } }));
   const [linked] = await withLinkedIds([row], tx);
 
   if (row.failed !== null) {
     await tx.aiCall.deleteMany({ where: { id: row.runId, runId: row.runId } });
   }
 
-  await tx.aiCall.create({ data: { ...row, ...linked, payerOrganizationId: hold.organizationId } });
+  await tx.aiCall.create({
+    data: { ...row, ...linked, ...(hold && { payerOrganizationId: hold.organizationId }) },
+  });
 
-  if (row.failed !== false) {
+  if (!holdId || row.failed !== false) {
     return;
   }
 
@@ -51,6 +54,14 @@ async function saveCall(
     occurredAt: new Date(row.createdAt ?? Date.now()),
     sourceKey: row.runId,
   });
+}
+
+/**
+ * Saves a call in the write that settles its work, so neither stays without the other, with its line
+ * on the bill when a company pays for it. Call it after any learner lock.
+ */
+export function saveCallInWrite(tx: TransactionClient, generation: AiGeneration): Promise<void> {
+  return saveCall(tx, { holdId: generation.context?.holdId, row: toAiCallRow(generation) });
 }
 
 /**

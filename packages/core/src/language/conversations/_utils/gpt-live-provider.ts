@@ -7,6 +7,7 @@ import {
   isGptLiveSessionOn,
   recordGptLiveUsage,
 } from "@zoonk/ai/tasks/language/gpt-live/gpt-live-session";
+import { describeGptLiveUsage } from "@zoonk/ai/tasks/language/gpt-live/gpt-live-usage";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { getGptLiveCostMicros } from "../../../entitlements/limits";
@@ -37,6 +38,7 @@ const UNCLAIMED_SESSION_SECONDS = 28;
 export const gptLive: LiveCallProvider = {
   close,
   delegates: true,
+  describeUsage: describeGptLiveUsage,
   getCostMicros: getGptLiveCostMicros,
   isAvailable: isGptLiveAvailable,
   isOn: isGptLiveSessionOn,
@@ -81,5 +83,4 @@ export const gptLive: LiveCallProvider = {
     return null;
   },
   protocol: "gpt-live",
-  recordUsage: ({ analytics, runId, seconds }) => recordGptLiveUsage({ analytics, runId, seconds }),
 };
