@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { get } from "@vercel/blob";
 import { answerFromMaterial } from "@zoonk/ai/tasks/material/answer-from-material";
 import { prisma } from "@zoonk/db";
+import { engineModeFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture, learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
@@ -23,6 +24,8 @@ import { readProfileQuestionState } from "../../learner/facts/profile-questions"
 import { getLearnerSummary } from "../../learner/summary/get-learner-summary";
 import { lessonRunFixture } from "../../lesson-player/_test-utils/lesson-run-fixture";
 import { stepOfKind } from "../../lesson-player/_test-utils/playable-lesson-setup";
+import { readRodAnswer } from "../../lesson-player/_test-utils/rod-answer";
+import { checkLessonStep } from "../../lesson-player/check-lesson-step";
 import { completeLibraryLesson } from "../../lesson-player/complete-library-lesson";
 import { getLessonVisit, hasStartedLesson } from "../../lesson-player/get-lesson-progress";
 import { getPlayableLibraryLesson } from "../../lesson-player/get-playable-library-lesson";
@@ -282,6 +285,57 @@ describe("A company's site and what someone does outside it", () => {
       run: { answers: [], replay: false, saved: false },
       status: "started",
     });
+  });
+
+  it("grades the scene it shows, for someone who finished the lesson on zoonk.com first", async () => {
+    const { goal, organizationId, personal, user } = await learnerOfBoth();
+
+    // Each screen has two scenes to pick from, so several make a wrong pick show.
+    const { lesson, steps } = await playableLessonFixture({
+      steps: Array.from({ length: 8 }, () => ({
+        content: engineModeFixtures.scene.rods,
+        kind: "activity" as const,
+      })),
+    });
+
+    const lessonId = lesson.id;
+
+    const finished = await lessonRunFixture({
+      endedAt: new Date(Date.now() - 2 * MS_PER_HOUR),
+      lessonId,
+      startedAt: new Date(Date.now() - 3 * MS_PER_HOUR),
+      userId: user.id,
+    });
+
+    await prisma.learningEvent.update({
+      data: { goalId: personal.id },
+      where: { id: finished.id },
+    });
+
+    visit(user, organizationId);
+
+    const started = await startLibraryLesson({ input: { goalId: goal.id }, lessonId });
+
+    if (started.status !== "started") {
+      throw new Error(`Expected a run, received ${started.status}`);
+    }
+
+    const { runId } = started.run;
+
+    const checked = await Promise.all(
+      steps.map(async ({ id: stepId }) => {
+        const { answer } = await readRodAnswer({ lessonId, stepId });
+        return checkLessonStep({ input: { answer, durationMs: 4000, runId }, stepId });
+      }),
+    );
+
+    const right = steps.map(() => ({ result: { isCorrect: true } }));
+
+    expect(checked).toMatchObject(right);
+
+    const { resume } = await getLessonVisit({ lessonId });
+
+    expect(resume).toMatchObject(right);
   });
 
   it("offers something else to open while a lesson is written only from a plan with the company", async () => {

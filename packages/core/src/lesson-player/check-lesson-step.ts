@@ -256,7 +256,7 @@ function invalidReplay(completed: PracticeAnswer, { input, row }: Submission, re
 }
 
 async function loadSubmission(submission: Submission) {
-  const { input, receivedAt, row, run, userId } = submission;
+  const { input, organizationId, receivedAt, row, run, userId } = submission;
   const stepId = row.id;
   const { attemptId, saved } = await findRunAttempt({ key: input.attemptId, run, stepId, userId });
 
@@ -286,7 +286,12 @@ async function loadSubmission(submission: Submission) {
     return loaded.outcome;
   }
 
-  const step = await assignedStep(loaded.step, row, userId, run.startedAt);
+  const step = await assignedStep({
+    before: run.startedAt,
+    learner: { organizationId, userId },
+    row,
+    step: loaded.step,
+  });
 
   if (reopened && !isDeferrablePractice(step)) {
     return { status: "runEnded" as const };

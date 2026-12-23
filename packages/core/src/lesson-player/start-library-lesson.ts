@@ -91,6 +91,7 @@ async function loadRunProgress({
     restoreRunAnswers({
       attempts,
       completions,
+      learner,
       lesson: {
         ...lesson,
         readingScript,
@@ -100,7 +101,6 @@ async function loadRunProgress({
         ...take,
         targetText: inReaderScript(take.targetText, { language, script: readingScript }),
       })),
-      userId,
     }),
     getRunHyperdrive({ learner, lessonId, run, steps: lesson.steps, studySessionId }),
   ]);
