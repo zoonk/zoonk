@@ -1,5 +1,22 @@
 import { type SchoolCapability } from "./access/define-school-capability";
+import { exportHistory, seeHistory } from "./history/see-history";
+import {
+  inviteFamilies,
+  inviteStaff,
+  seeFamiliesToInvite,
+  seeStaffToInvite,
+} from "./invitations/invite";
+import {
+  listLockedOut,
+  makeClassCards,
+  openClassCode,
+  openStudentCard,
+  openStudentPictures,
+  seeClassKeys,
+} from "./keys/class-keys";
 import { askToCorrectAlert, listAlerts, saveHealthNote } from "./people/health-notes";
+import { dropRole, saveRole, seeRoles } from "./roles/school-roles";
+import { endRole, giveRole } from "./roles/staff-roles";
 import {
   addSchoolToNetwork,
   joinNetwork,
@@ -23,4 +40,23 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   removeSchoolFromNetwork,
   saveHealthNote,
   seeSchoolLook,
+
+  // Getting in: keys, invitations, roles and the history of all of it.
+  dropRole,
+  endRole,
+  exportHistory,
+  giveRole,
+  inviteFamilies,
+  inviteStaff,
+  listLockedOut,
+  makeClassCards,
+  openClassCode,
+  openStudentCard,
+  openStudentPictures,
+  saveRole,
+  seeClassKeys,
+  seeFamiliesToInvite,
+  seeHistory,
+  seeRoles,
+  seeStaffToInvite,
 ];

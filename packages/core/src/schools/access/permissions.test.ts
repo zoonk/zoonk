@@ -42,8 +42,14 @@ async function whoGetsIn({
     world.as(persona, async () => {
       const outcome = await runSchoolCapability({ capability, sent: test.input(place, world) });
       const data = outcome.status === "ready" ? outcome.data : null;
+      const shown = test.shows?.(place);
+      const isInside = !shown || data === null || JSON.stringify(data).includes(shown);
 
-      return { outsider: findOutsider({ data, persona, world }), persona, status: outcome.status };
+      return {
+        outsider: findOutsider({ data, persona, world }),
+        persona,
+        status: isInside ? outcome.status : "notFound",
+      };
     });
 
   // A change that's put back has one person try it at a time.

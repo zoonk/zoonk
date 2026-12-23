@@ -174,20 +174,23 @@ function toFamilyGrants(guardians: readonly GuardianRow[], caller: SchoolCaller)
   return [...children, ...recipients];
 }
 
-/**
- * A student is in only while an enrollment is open, in a school that keeps records and has named two people
- * to answer when one asks for someone.
- */
+/** A school that keeps records and has named two people to answer when a student asks for someone. */
+export function letsStudentsIn({
+  keepsRecords,
+  settings,
+}: Pick<SchoolFacts, "keepsRecords" | "settings">): boolean {
+  const [first, second] = settings.helpers;
+  return keepsRecords && Boolean(first && second);
+}
+
+/** A student is in only while an enrollment is open. */
 async function listStudentGrants({
   db,
   now,
   personIds,
   schools,
 }: Input & { personIds: string[] }): Promise<Grant[]> {
-  const ready = schools.filter(({ keepsRecords, settings }) => {
-    const [first, second] = settings.helpers;
-    return keepsRecords && first && second;
-  });
+  const ready = schools.filter((school) => letsStudentsIn(school));
 
   if (ready.length === 0) {
     return [];

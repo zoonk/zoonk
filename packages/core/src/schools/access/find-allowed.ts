@@ -1,5 +1,5 @@
 import "server-only";
-import { type SchoolArea, asksSecondStep } from "./areas";
+import { type SchoolAction, type SchoolArea, asksSecondStep } from "./areas";
 import { type Asked, givesArea, reaches } from "./covers";
 import { type SchoolActor, type SchoolCapability } from "./define-school-capability";
 import { type Grant, listGrants } from "./grants";
@@ -59,7 +59,9 @@ async function listOpenClassIds({
   return enrollments.map(({ classId }) => classId);
 }
 
-export type Found = { grants: Grant[]; school: SchoolFacts; target: FoundTarget };
+type May = (action: SchoolAction, area: SchoolArea) => boolean;
+
+export type Found = { grants: Grant[]; may: May; school: SchoolFacts; target: FoundTarget };
 
 export async function findAllowed({
   asked,
@@ -92,7 +94,16 @@ export async function findAllowed({
 
   const openClassIds = await listOpenClassIds({ db, now, school, target });
   const grants = giving.filter((grant) => reaches({ grant, openClassIds, target }));
-  return grants.length > 0 ? { grants, school, target } : null;
+
+  const may: May = (action, area) =>
+    every.some(
+      (grant) =>
+        grant.audience === "staff" &&
+        givesArea({ asked: { action, area, audiences: ["staff"] }, grant, schools }) &&
+        reaches({ grant, openClassIds, target }),
+    );
+
+  return grants.length > 0 ? { grants, may, school, target } : null;
 }
 
 export function toActor(grant: Grant): SchoolActor {
@@ -123,6 +134,7 @@ export async function readActorName({
 type Given = {
   actor: SchoolActor;
   db: SchoolsDb;
+  may: May;
   now: Date;
   reach: SchoolReach;
   school: SchoolFacts;
@@ -132,7 +144,7 @@ type Given = {
 export function toGiven({
   area,
   db,
-  found: { grants, school, target },
+  found: { grants, may, school, target },
   grant,
   now,
 }: {
@@ -143,5 +155,5 @@ export function toGiven({
   now: Date;
 }): Given {
   const reach = getReach({ area, db, grants, now, schools: [school] });
-  return { actor: toActor(grant), db, now, reach, school, target };
+  return { actor: toActor(grant), db, may, now, reach, school, target };
 }

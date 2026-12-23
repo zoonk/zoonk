@@ -1,4 +1,5 @@
 import { prisma } from "@zoonk/db";
+import { GETTING_IN_CASES } from "./getting-in-cases";
 import { type Persona, type SchoolWorld, type WorldPlace } from "./school-world";
 
 /** Who still reaches it when it's about a class or a child they have nothing to do with. */
@@ -8,6 +9,8 @@ export type CapabilityCase = {
   /** The same, for another class and child of that school. The same as `can` for what's the school's. */
   canElsewhere: readonly Persona[];
   input: (place: WorldPlace, world: SchoolWorld) => Record<string, unknown>;
+  /** For a list of every school someone is in, which answers anybody: what says this place is in it. */
+  shows?: (place: WorldPlace) => string;
   /** Puts back what the change did, when the next person's try needs it as it was. */
   undo?: (world: SchoolWorld) => Promise<unknown>;
 };
@@ -39,6 +42,7 @@ function rejoin({ home, townId }: SchoolWorld) {
 
 /** One for each capability. Without one, the permission test fails. */
 export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
+  ...GETTING_IN_CASES,
   addSchoolToNetwork: {
     can: ["principal"],
     canElsewhere: ["principal"],

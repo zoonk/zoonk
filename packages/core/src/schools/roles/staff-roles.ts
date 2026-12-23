@@ -1,0 +1,138 @@
+import { normalizeString } from "@zoonk/utils/string";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { defineSchoolChange, refuse } from "../access/define-school-capability";
+import { type SchoolsDb } from "../access/in-schools";
+import { toFullName } from "../keys/key-students";
+import { type RoleReach, getSchoolRole, listSchoolRoles } from "./role-list";
+import { holdRoles, liveRole, mustKeepSomeone, mustNotGiveMore } from "./role-rules";
+
+const MAX_NAME = 120;
+
+type GivenFor = { classId: string | null; studentId: string | null };
+
+/** A role goes to a class, a student or the school, as it says, and to one that's really there. */
+async function findReach({
+  db,
+  givenFor: { classId, studentId },
+  isNetwork,
+  reach,
+}: {
+  db: SchoolsDb;
+  givenFor: GivenFor;
+  isNetwork: boolean;
+  reach: RoleReach;
+}) {
+  if (reach === "school") {
+    return { reach: isNetwork ? ("network" as const) : ("school" as const) };
+  }
+
+  if (reach === "classes") {
+    const found = classId && (await db.schoolClass.findUnique({ where: { id: classId } }));
+    return found ? { classId: found.id, reach: "schoolClass" as const } : refuse("noClass");
+  }
+
+  const child = studentId && (await db.enrollment.count({ where: { personId: studentId } })) > 0;
+  return child ? { reach: "student" as const, studentId } : refuse("noStudent");
+}
+
+/** Gives one of the staff a role, or someone new to the school with it. */
+export const giveRole = defineSchoolChange({
+  alsoChanges: ["people"],
+  area: "roles",
+  input: z.strictObject({
+    classId: uuidSchema().nullable(),
+    role: z.string(),
+    schoolId: uuidSchema(),
+    studentId: uuidSchema().nullable(),
+    who: z.union([
+      z.strictObject({ personId: uuidSchema() }),
+      z.strictObject({
+        familyName: z.string().trim().max(MAX_NAME),
+        givenName: z.string().trim().min(1).max(MAX_NAME),
+      }),
+    ]),
+  }),
+  name: "giveRole",
+  output: z.object({ personId: z.string(), roleId: z.string() }),
+  run: async ({ db, may, now, school }, { classId, role, studentId, who }) => {
+    const held = await holdRoles({ db, school });
+    const shape = listSchoolRoles(held).find((known) => known.role === role);
+
+    if (!shape) {
+      return refuse("notFound");
+    }
+
+    mustNotGiveMore({ after: shape.access, may });
+
+    const reach = await findReach({
+      db,
+      givenFor: { classId, studentId },
+      isNetwork: role === "townOffice",
+      reach: shape.reach,
+    });
+
+    const person =
+      "personId" in who
+        ? await db.schoolPerson.findUnique({ where: { id: who.personId } })
+        : await db.schoolPerson.create({
+            data: {
+              familyName: who.familyName || null,
+              givenName: who.givenName,
+              searchName: normalizeString(`${who.givenName} ${who.familyName}`),
+            },
+          });
+
+    // A child here is a student, whatever anyone calls them.
+    const isStudent =
+      person && (await db.enrollment.count({ where: { endsOn: null, personId: person.id } })) > 0;
+
+    if (!person || person.mergedIntoId || isStudent) {
+      return refuse(isStudent ? "isStudent" : "notFound");
+    }
+
+    const row = { personId: person.id, role, ...reach };
+    await db.schoolRole.createMany({ data: { ...row, startsAt: now }, skipDuplicates: true });
+    const given = await db.schoolRole.findFirstOrThrow({ where: { ...row, endsAt: null } });
+
+    return {
+      after: { person: toFullName(person), role: shape.name ?? role },
+      before: null,
+      output: { personId: person.id, roleId: given.id },
+    };
+  },
+  target: ({ schoolId }) => ({ school: schoolId }),
+});
+
+/** Ends one role now. Whoever had only this one is out with their next tap. */
+export const endRole = defineSchoolChange({
+  alsoChanges: ["people"],
+  area: "roles",
+  input: z.strictObject({ roleId: uuidSchema(), schoolId: uuidSchema() }),
+  name: "endRole",
+  output: z.object({}),
+  run: async ({ db, now, school }, { roleId }) => {
+    const held = await holdRoles({ db, school });
+
+    const role = await db.schoolRole.findFirst({
+      include: { person: { select: { calledName: true, familyName: true, givenName: true } } },
+      where: { ...liveRole(now), id: roleId },
+    });
+
+    if (!role) {
+      return refuse("notFound");
+    }
+
+    await db.schoolRole.update({ data: { endsAt: now }, where: { id: roleId } });
+    await mustKeepSomeone({ db, now, school: held });
+
+    const name = getSchoolRole({ role: role.role, school: held }).name ?? role.role;
+
+    return {
+      after: { person: toFullName(role.person), role: null },
+      before: { person: toFullName(role.person), role: name },
+      output: {},
+    };
+  },
+  target: ({ schoolId }) => ({ school: schoolId }),
+});

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { type SchoolArea } from "./areas";
+import { type SchoolAction, type SchoolArea } from "./areas";
 import { type SchoolAudience } from "./grants";
 import { type SchoolsDb } from "./in-schools";
 import { type SchoolReach } from "./reach";
@@ -28,7 +28,13 @@ type Shape<Area extends SchoolArea, Input extends z.ZodObject, Output extends z.
   output: Output;
 };
 
-type Given = { actor: SchoolActor; now: Date; school: SchoolFacts };
+type Given = {
+  actor: SchoolActor;
+  /** Whether they could also do this to the same target, so a screen offers only what they may. */
+  may: (action: SchoolAction, area: SchoolArea) => boolean;
+  now: Date;
+  school: SchoolFacts;
+};
 
 type LoadSpec<Input extends z.ZodObject, Loaded> = {
   /**
@@ -52,7 +58,7 @@ type SeeSpec<
   };
 
 /** What was there, what's there now, and what the caller gets. The history is written from the first two. */
-type Changed<Output> = { after: SchoolFields; before: SchoolFields | null; output: Output };
+export type Changed<Output> = { after: SchoolFields; before: SchoolFields | null; output: Output };
 
 type ChangeSpec<
   Area extends SchoolArea,
@@ -89,7 +95,14 @@ type Ready<Work> = Work & { sent: unknown; status: "ready" };
 type AboutOne = Given & { db: SchoolsDb; reach: SchoolReach; target: FoundTarget };
 /** Everything loaded, it needs only the open transaction. */
 type RunOne<Result> = (given: AboutOne) => Promise<Result>;
-type AboutMany = { now: Date; reach: SchoolReach; schools: readonly SchoolFacts[] };
+
+type AboutMany = {
+  now: Date;
+  /** Who they are at each school, by the ids of its people. */
+  personIds: readonly string[];
+  reach: SchoolReach;
+  schools: readonly SchoolFacts[];
+};
 
 type Declared<Area extends SchoolArea, Input extends z.ZodObject, Output extends z.ZodType> = {
   area: Area;

@@ -1,0 +1,196 @@
+import { addIsoDays } from "@zoonk/utils/calendar-day";
+import { normalizeString } from "@zoonk/utils/string";
+import { getTimeZoneOffsetMs } from "@zoonk/utils/time-zone";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { SCHOOL_AREAS, type SchoolArea } from "../access/areas";
+import { defineSchoolChange, defineSchoolRead } from "../access/define-school-capability";
+import { type SchoolsDb } from "../access/in-schools";
+import { toFullName } from "../keys/key-students";
+import { type May } from "../roles/role-rules";
+import { isSealed, toShownChanges } from "./shown-changes";
+
+const PAGE = 50;
+const MAX_NAME = 80;
+const MOST_ROWS_A_DAY = 50_000;
+const AREAS = Object.keys(SCHOOL_AREAS).filter((area): area is SchoolArea => area in SCHOOL_AREAS);
+
+/** The kinds the page sorts it by. A kind this reader may see none of isn't offered. */
+export const HISTORY_KINDS = {
+  access: ["exports", "keys", "roles", "settings"],
+  health: ["care", "health", "support"],
+  marks: ["marks", "results"],
+  people: ["contacts", "custody", "people"],
+} as const satisfies Record<string, readonly SchoolArea[]>;
+
+export type HistoryKind = keyof typeof HISTORY_KINDS;
+const KINDS = Object.keys(HISTORY_KINDS).filter(
+  (kind): kind is HistoryKind => kind in HISTORY_KINDS,
+);
+
+/** What someone may not read isn't in their history either. */
+function listAreas(may: May, among: readonly SchoolArea[] = AREAS): SchoolArea[] {
+  return among.filter((area) => may("see", area));
+}
+
+async function readNames({
+  db,
+  rows,
+}: {
+  db: SchoolsDb;
+  rows: readonly { classId: string | null; personId: string | null }[];
+}) {
+  const personIds = [...new Set(rows.flatMap(({ personId }) => personId ?? []))];
+  const classIds = [...new Set(rows.flatMap(({ classId }) => classId ?? []))];
+
+  const [people, classes] = [
+    await db.schoolPerson.findMany({
+      select: { calledName: true, familyName: true, givenName: true, id: true },
+      where: { id: { in: personIds } },
+    }),
+    await db.schoolClass.findMany({
+      select: { id: true, name: true },
+      where: { id: { in: classIds } },
+    }),
+  ];
+
+  return {
+    classes: new Map(classes.map(({ id, name }) => [id, name])),
+    people: new Map(people.map((person) => [person.id, toFullName(person)])),
+  };
+}
+
+/** Whoever did it or whom it's about, by any part of their name. */
+async function matchName({ db, name }: { db: SchoolsDb; name: string }) {
+  const people = await db.schoolPerson.findMany({
+    select: { id: true },
+    take: 200,
+    where: { searchName: { contains: normalizeString(name) } },
+  });
+
+  const ids = people.map(({ id }) => id);
+  return { OR: [{ personId: { in: ids } }, { actorId: { in: ids } }] };
+}
+
+const changeSchema = z.object({ after: z.string(), before: z.string() });
+
+const rowSchema = z.object({
+  action: z.enum(["change", "see"]),
+  actorName: z.string(),
+  area: z.string(),
+  at: z.iso.datetime(),
+  changes: z.array(changeSchema),
+  className: z.string().nullable(),
+  id: z.string(),
+  personName: z.string().nullable(),
+});
+
+/** Who saw or changed what, newest first. Nobody can edit it. */
+export const seeHistory = defineSchoolRead({
+  area: "history",
+  input: z.strictObject({
+    /** The last row of the page before. */
+    after: uuidSchema().nullable(),
+    kind: z.enum(KINDS).nullable(),
+    name: z.string().trim().max(MAX_NAME),
+    schoolId: uuidSchema(),
+  }),
+  name: "seeHistory",
+  output: z.object({
+    canExport: z.boolean(),
+    hasMore: z.boolean(),
+    kinds: z.array(z.enum(KINDS)),
+    rows: z.array(rowSchema),
+    timeZone: z.string(),
+  }),
+  run: async ({ db, may, school }, { after, kind, name }) => {
+    const areas = listAreas(may, kind ? HISTORY_KINDS[kind] : AREAS);
+
+    const found = await db.schoolHistory.findMany({
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      take: PAGE + 1,
+      where: { area: { in: areas }, ...(name && (await matchName({ db, name }))) },
+      ...(after && { cursor: { id: after }, skip: 1 }),
+    });
+
+    const rows = found.slice(0, PAGE);
+    const { classes, people } = await readNames({ db, rows });
+
+    return {
+      canExport: may("change", "exports"),
+      hasMore: found.length > PAGE,
+      kinds: KINDS.filter((key) => listAreas(may, HISTORY_KINDS[key]).length > 0),
+      rows: rows.map((row) => ({
+        action: row.action,
+        actorName: row.actorName,
+        area: row.area,
+        at: row.createdAt.toISOString(),
+        changes: toShownChanges(row.before, row.after),
+        className: row.classId && (classes.get(row.classId) ?? null),
+        id: row.id,
+        personName: row.personId && (people.get(row.personId) ?? null),
+      })),
+      timeZone: school.timeZone,
+    };
+  },
+  target: ({ schoolId }) => ({ school: schoolId }),
+});
+
+function startOfDay({ day, timeZone }: { day: string; timeZone: string }): Date {
+  const midnight = new Date(`${day}T00:00:00Z`);
+  return new Date(midnight.getTime() - getTimeZoneOffsetMs({ date: midnight, timeZone }));
+}
+
+/** What a sealed text says stays with whoever may open it, one at a time. */
+function toFileValue(fields: unknown): string {
+  return fields === null
+    ? ""
+    : JSON.stringify(fields, (_key, value: unknown) =>
+        typeof value === "string" && isSealed(value) ? "sealed" : value,
+      );
+}
+
+/** One day's history for a file, by the school's own clock. Taking it is in the history too. */
+export const exportHistory = defineSchoolChange({
+  area: "exports",
+  input: z.strictObject({ day: z.iso.date(), schoolId: uuidSchema() }),
+  name: "exportHistory",
+  output: z.object({ rows: z.array(z.array(z.string())) }),
+  run: async ({ db, may, school }, { day }) => {
+    const { timeZone } = school;
+
+    const found = await db.schoolHistory.findMany({
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      take: MOST_ROWS_A_DAY,
+      where: {
+        area: { in: may("see", "history") ? listAreas(may) : [] },
+        createdAt: {
+          gte: startOfDay({ day, timeZone }),
+          lt: startOfDay({ day: addIsoDays({ day, days: 1 }), timeZone }),
+        },
+      },
+    });
+
+    const { classes, people } = await readNames({ db, rows: found });
+
+    return {
+      after: { day, rows: found.length },
+      before: null,
+      output: {
+        rows: found.map((row) => [
+          row.createdAt.toISOString(),
+          row.actorName,
+          row.actorRole,
+          row.action,
+          row.area,
+          row.capability,
+          (row.personId && people.get(row.personId)) ?? "",
+          (row.classId && classes.get(row.classId)) ?? "",
+          toFileValue(row.before),
+          toFileValue(row.after),
+        ]),
+      },
+    };
+  },
+  target: ({ schoolId }) => ({ school: schoolId }),
+});

@@ -1,0 +1,302 @@
+import { prisma } from "@zoonk/db";
+import { headers } from "next/headers";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
+import { signInToSchool, signOutOfSchool } from "../_test-utils/sign-in";
+import { askSchool, changeSchool } from "../access/run-school-capability";
+import { type SchoolAnswer } from "../access/school-answer";
+import { workInSchool } from "../access/work-in-school";
+import {
+  listLockedOut,
+  makeClassCards,
+  openClassCode,
+  openStudentCard,
+  openStudentPictures,
+  seeClassKeys,
+} from "./class-keys";
+import { CODE_LETTERS, readTypedCode, showCode } from "./key-code";
+import { KEY_PICTURES } from "./key-pictures";
+import { findSignInClass, signInWithCard, signInWithNumber } from "./sign-in-student";
+
+const WRONG_TRIES = 5;
+const AVA = 1;
+const BEN = 2;
+/** Riverside's grades 6 and 7 are 11 and 12 years old, so 6A taps pictures and 7B types. */
+const NOAH = 1;
+
+function ready<Data>(answer: SchoolAnswer<Data>): Data {
+  if (answer.status !== "ready") {
+    throw new Error(`Not ready: ${answer.status}`);
+  }
+
+  return answer.data;
+}
+
+/** Pictures that aren't this child's. */
+function others(pictures: readonly string[]): string {
+  return pictures.map((name) => KEY_PICTURES.find((other) => other !== name)).join(" ");
+}
+
+function tap(classCode: string, number: number, given: string) {
+  return signInWithNumber({ classCode, given, isSharedDevice: true, number });
+}
+
+describe("how a student gets in", () => {
+  let world: SchoolWorld;
+
+  beforeAll(async () => {
+    world = await makeSchoolWorld();
+  });
+
+  beforeEach(() => {
+    signOutOfSchool();
+  });
+
+  const teach = <T>(act: () => Promise<T>) => world.as("principal", act);
+
+  const openCode = async (classId: string, isNew = false) => {
+    const answer = await teach(() => changeSchool(openClassCode, { classId, isNew }));
+    return ready(answer).code;
+  };
+
+  const openPictures = async (enrollmentId: string, isNew = false) => {
+    const answer = await teach(() => changeSchool(openStudentPictures, { enrollmentId, isNew }));
+    return ready(answer).pictures;
+  };
+
+  const openCard = async (enrollmentId: string, isLost = false) => {
+    const answer = await teach(() => changeSchool(openStudentCard, { enrollmentId, isLost }));
+    return ready(answer).card;
+  };
+
+  async function getBen() {
+    const students = await workInSchool(world.home.schoolId, ({ db }) =>
+      db.enrollment.findMany({
+        orderBy: { number: "asc" },
+        where: { classId: world.home.classId },
+      }),
+    );
+
+    return students?.[1]?.id ?? "";
+  }
+
+  it("with a class code that shows numbers, and never a name", async () => {
+    const code = await openCode(world.home.classId);
+    signOutOfSchool();
+    const found = await findSignInClass(showCode(code).toLowerCase());
+
+    expect(found).toMatchObject({
+      code,
+      name: "6A",
+      numbers: [
+        { number: AVA, way: "pictures" },
+        { number: BEN, way: "pictures" },
+      ],
+      school: { name: "Riverside Middle School" },
+    });
+
+    expect(JSON.stringify(found)).not.toMatch(/Ava|Moss|Ben|Ito/u);
+
+    await expect(findSignInClass("BBBBBB")).resolves.toBeNull();
+    await expect(findSignInClass("")).resolves.toBeNull();
+  });
+
+  it("with their number and pictures, the same each time they're opened", async () => {
+    const code = await openCode(world.home.classId);
+    const pictures = await openPictures(world.home.enrollmentId);
+
+    await expect(openPictures(world.home.enrollmentId)).resolves.toStrictEqual(pictures);
+
+    signOutOfSchool();
+
+    await expect(tap(code, AVA, pictures.join(" "))).resolves.toMatchObject({ status: "ready" });
+    await expect(tap(code, AVA, others(pictures))).resolves.toStrictEqual({ status: "wrong" });
+    await expect(tap(code, 9, pictures.join(" "))).resolves.toStrictEqual({ status: "notFound" });
+  });
+
+  it("older, with their number and what's on their card", async () => {
+    const { classId, enrollmentId } = world.homeElsewhere;
+    const code = await openCode(classId);
+    const card = await openCard(enrollmentId);
+    signOutOfSchool();
+
+    await expect(findSignInClass(code)).resolves.toMatchObject({
+      numbers: [{ number: NOAH, way: "card" }],
+    });
+
+    await expect(tap(code, NOAH, showCode(card.code))).resolves.toMatchObject({ status: "ready" });
+    await expect(tap(code, NOAH, "BBBBBB")).resolves.toStrictEqual({ status: "wrong" });
+  });
+
+  it("with the square on a card, until it's lost, which also ends what it opened", async () => {
+    const { enrollmentId, personId, schoolId } = world.home;
+    const card = await openCard(enrollmentId);
+
+    expect(card).toMatchObject({ name: "Ava", number: AVA });
+    await expect(openCard(enrollmentId)).resolves.toStrictEqual(card);
+
+    signOutOfSchool();
+
+    await expect(signInWithCard({ isSharedDevice: true, link: card.link })).resolves.toMatchObject({
+      session: { status: "ready" },
+    });
+
+    const countSessions = () =>
+      prisma.schoolSession.count({ where: { key: { kind: "card" }, personId, schoolId } });
+
+    await expect(countSessions()).resolves.toBe(1);
+
+    const next = await openCard(enrollmentId, true);
+
+    expect(next.link).not.toBe(card.link);
+    await expect(countSessions()).resolves.toBe(0);
+
+    signOutOfSchool();
+
+    const forged = `${card.link.slice(0, -1)}${card.link.endsWith("A") ? "B" : "A"}`;
+
+    const lost = await Promise.all(
+      [card.link, forged, "", "not a card"].map((link) =>
+        signInWithCard({ isSharedDevice: true, link }),
+      ),
+    );
+
+    expect(lost.map(({ session }) => session.status)).toStrictEqual(
+      Array.from({ length: 4 }, () => "notFound"),
+    );
+  });
+
+  it("stops after five wrong tries, all at once too, and their teacher hears of it", async () => {
+    const enrollmentId = await getBen();
+    const code = await openCode(world.home.classId);
+    const pictures = await openPictures(enrollmentId);
+    signOutOfSchool();
+
+    const tries = await Promise.all(
+      Array.from({ length: 12 }, () => tap(code, BEN, others(pictures))),
+    );
+
+    expect(tries.filter(({ status }) => status === "wrong")).toHaveLength(WRONG_TRIES - 1);
+    await expect(tap(code, BEN, pictures.join(" "))).resolves.toStrictEqual({ status: "stopped" });
+
+    const seen = await world.as("mathTeacher", () => askSchool(listLockedOut, {}));
+
+    expect(ready(seen)).toMatchObject([{ className: "6A", name: "Ben Ito" }]);
+
+    const keys = await world.as("mathTeacher", () =>
+      askSchool(seeClassKeys, { classId: world.home.classId }),
+    );
+
+    expect(ready(keys).students.map(({ isLockedOut }) => isLockedOut)).toStrictEqual([false, true]);
+
+    const concerns = () =>
+      workInSchool(world.home.schoolId, ({ db }) =>
+        db.concern.count({ where: { closedAt: null } }),
+      );
+
+    await expect(concerns()).resolves.toBe(1);
+
+    const fresh = await openPictures(enrollmentId);
+
+    await expect(concerns()).resolves.toBe(0);
+
+    signOutOfSchool();
+
+    await expect(tap(code, BEN, fresh.join(" "))).resolves.toMatchObject({ status: "ready" });
+
+    const after = await world.as("mathTeacher", () => askSchool(listLockedOut, {}));
+
+    expect(ready(after)).toStrictEqual([]);
+  });
+
+  it("stops a class's code that somebody is guessing with, and one child getting in starts the count again", async () => {
+    const { classId, enrollmentId } = world.home;
+    const code = await openCode(classId, true);
+    const wrong = { digest: { not: "" }, kind: "classCode" as const, stoppedAt: null };
+
+    const setTries = (wrongTries: number) =>
+      prisma.schoolKey.updateMany({ data: { wrongTries }, where: { ...wrong, classId } });
+
+    await setTries(18);
+    const pictures = await openPictures(enrollmentId, true);
+    signOutOfSchool();
+    await tap(code, AVA, pictures.join(" "));
+    await tap(code, AVA, others(pictures));
+
+    await expect(findSignInClass(code)).resolves.not.toBeNull();
+
+    await setTries(19);
+    await tap(code, AVA, others(pictures));
+
+    await expect(findSignInClass(code)).resolves.toBeNull();
+    await expect(openCode(classId)).resolves.not.toBe(code);
+  });
+
+  it("not at all in a practice space, nor before two people are named to answer", async () => {
+    const { home, practice } = world;
+    await signInToSchool(world.accounts.practicePrincipal);
+
+    await expect(
+      changeSchool(makeClassCards, { classId: practice.classId }),
+    ).resolves.toStrictEqual({ reason: "practiceSpace", status: "refused" });
+
+    const code = await openCode(home.classId);
+    const where = { id: home.schoolId };
+    const { settings } = await prisma.school.findUniqueOrThrow({ where });
+    await prisma.school.update({ data: { settings: {} }, where });
+    signOutOfSchool();
+
+    await expect(findSignInClass(code)).resolves.toBeNull();
+
+    await expect(
+      teach(() => changeSchool(openClassCode, { classId: home.classId, isNew: false })),
+    ).resolves.toStrictEqual({ reason: "needsHelpers", status: "refused" });
+
+    await prisma.school.update({ data: { settings: settings ?? {} }, where });
+  });
+
+  it("leaving who, from where and when for the law, and nothing else", async () => {
+    const code = await openCode(world.home.classId);
+    const pictures = await openPictures(world.home.enrollmentId, true);
+    signOutOfSchool();
+    vi.mocked(headers).mockResolvedValue(new Headers({ "x-forwarded-for": "203.0.113.7" }));
+    await tap(code, AVA, pictures.join(" "));
+
+    const { personId } = world.home;
+
+    const [session] = await prisma.schoolSession.findMany({
+      orderBy: { createdAt: "desc" },
+      where: { personId },
+    });
+
+    const record = await prisma.accessRecord.findUnique({ where: { id: session?.id ?? "" } });
+
+    expect(record).toStrictEqual({
+      createdAt: expect.any(Date),
+      id: session?.id,
+      ipAddress: "203.0.113.7",
+      userId: personId,
+    });
+  });
+
+  it("sixty at once from one address, and nobody waits or is refused", async () => {
+    const code = await openCode(world.home.classId);
+    const pictures = await openPictures(world.home.enrollmentId);
+    signOutOfSchool();
+
+    const all = await Promise.all(
+      Array.from({ length: 60 }, () => tap(code, AVA, pictures.join(" "))),
+    );
+
+    expect(new Set(all.map(({ status }) => status))).toStrictEqual(new Set(["ready"]));
+  });
+});
+
+describe("a code as people type it", () => {
+  it("reads any case, dashes, spaces and the letters that aren't in one", () => {
+    expect(readTypedCode(" k7m-2qp ")).toBe("K7M2QP");
+    expect(readTypedCode("SZ8")).toBe("52B");
+    expect(readTypedCode("K7M2QPK7M2QP")).toBe("K7M2QP");
+    expect(CODE_LETTERS).not.toMatch(/[01AEILOU8SZ]/u);
+  });
+});

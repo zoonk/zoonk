@@ -1013,6 +1013,7 @@
     "./schools/access/pass-second-step": "./src/schools/access/pass-second-step.ts",
     "./schools/access/run-school-capability": "./src/schools/access/run-school-capability.ts",
     "./schools/access/school-answer": "./src/schools/access/school-answer.ts",
+    "./schools/history/see-history": "./src/schools/history/see-history.ts",
     "./schools/schools/change-crest": "./src/schools/schools/change-crest.ts",
     "./schools/schools/get-school-look": "./src/schools/schools/get-school-look.ts",
     "./schools/schools/my-schools": "./src/schools/schools/my-schools.ts",

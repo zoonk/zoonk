@@ -16,6 +16,8 @@ export const SCHOOL_AREAS = {
   exports: { secondStep: "always" },
   health: { isPrivate: true, secondStep: "always" },
   history: {},
+  /** How students get in: a class's code, their cards and their pictures. */
+  keys: {},
   /** What a student does in a lesson, and what they know. */
   learning: {},
   marks: {},

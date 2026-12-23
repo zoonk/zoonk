@@ -1,0 +1,87 @@
+import "server-only";
+import { SCHOOL_AREAS, type SchoolAction, type SchoolArea } from "../access/areas";
+import { refuse } from "../access/define-school-capability";
+import { type SchoolsDb } from "../access/in-schools";
+import { type RoleAccess } from "../access/roles";
+import { type SchoolFacts } from "../access/school-facts";
+import { readSchoolSettings } from "../schools/school-settings";
+import { type RoleSchool, getSchoolRole, givesMoreThanOwn } from "./role-list";
+
+const AREAS = Object.keys(SCHOOL_AREAS).filter((area): area is SchoolArea => area in SCHOOL_AREAS);
+
+export type May = (action: SchoolAction, area: SchoolArea) => boolean;
+
+/** All that this person may do in the school, whichever of their roles gives it. */
+export function getOwnAccess(may: May): RoleAccess {
+  return Object.fromEntries(
+    AREAS.flatMap((area): [SchoolArea, SchoolAction][] => {
+      if (may("change", area)) {
+        return [[area, "change"]];
+      }
+
+      return may("see", area) ? [[area, "see"]] : [];
+    }),
+  );
+}
+
+export function mustNotGiveMore({
+  after,
+  before = {},
+  may,
+}: {
+  after: RoleAccess;
+  before?: RoleAccess;
+  may: May;
+}): void {
+  if (givesMoreThanOwn({ after, before, own: getOwnAccess(may) })) {
+    refuse("notYours");
+  }
+}
+
+/**
+ * Changes to roles take turns in a school, and each reads the settings the last one left. So two people who
+ * take each other's right away at the same moment don't both succeed.
+ */
+export async function holdRoles({
+  db,
+  school,
+}: {
+  db: SchoolsDb;
+  school: SchoolFacts;
+}): Promise<RoleSchool> {
+  await db.$queryRaw`SELECT 1 FROM schools WHERE id = ${school.id}::uuid FOR NO KEY UPDATE`;
+
+  const { settings } = await db.school.findUniqueOrThrow({
+    select: { settings: true },
+    where: { id: school.id },
+  });
+
+  return { kind: school.kind, settings: readSchoolSettings(settings) };
+}
+
+export function liveRole(now: Date) {
+  return { OR: [{ endsAt: null }, { endsAt: { gt: now } }], startsAt: { lte: now } };
+}
+
+/** Somebody who signs in must still be able to change roles, or nobody ever could again. */
+export async function mustKeepSomeone({
+  db,
+  now,
+  school,
+}: {
+  db: SchoolsDb;
+  now: Date;
+  school: RoleSchool;
+}): Promise<void> {
+  const held = await db.schoolRole.findMany({
+    distinct: ["role"],
+    select: { role: true },
+    where: { ...liveRole(now), person: { logins: { some: {} } }, reach: "school" },
+  });
+
+  const isKept = held.some(({ role }) => getSchoolRole({ role, school }).access.roles === "change");
+
+  if (!isKept) {
+    refuse("lastOne");
+  }
+}
