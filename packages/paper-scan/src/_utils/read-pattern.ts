@@ -96,8 +96,9 @@ export function readPattern({
 }
 
 const MIN_CONTRAST = 20;
-/** Of the 6 cells along a side. Two thumbs can cover the others. */
-const MIN_PER_SIDE = 4;
+/** Of the 6 cells along a side: a thumb can cover one of the frame, and two thumbs the paper. */
+const MIN_FRAME = 5;
+const MIN_PAPER = 4;
 const MIN_BRIGHT_CELLS = 5;
 
 export type Light = {
@@ -131,8 +132,8 @@ function readLight({ image, matrix }: { image: GrayImage; matrix: Homography }):
   // would start from shows as ink where that side's paper should be.
   const isWhole = SIDES.every(
     ({ frame, paper }) =>
-      count(frame, (at) => seen[at]! < limit) >= MIN_PER_SIDE &&
-      count(paper, (at) => seen[at]! > limit) >= MIN_PER_SIDE,
+      count(frame, (at) => seen[at]! < limit) >= MIN_FRAME &&
+      count(paper, (at) => seen[at]! > limit) >= MIN_PAPER,
   );
 
   if (!isWhole) {
@@ -243,8 +244,8 @@ function sharpen(levels: Float64Array) {
 /** Any two patterns differ in 6 cells, so a perfect reading leads the next best by 12. */
 const FULL_LEAD = 12;
 
-/** One wrong cell leaves a lead of 8 at most. In rendered rooms every wrong reading stayed under 8.4. */
-const MIN_LEAD = 9.4;
+/** One wrong cell leaves a lead of 8 at most. No wrong reading of a hidden card came near this. */
+const MIN_LEAD = 10.5;
 
 function match(book: PatternBook, cells: Float64Array) {
   let best = -Infinity;

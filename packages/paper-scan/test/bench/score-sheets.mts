@@ -1,7 +1,12 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { layoutSheet } from "@zoonk/paper-scan/layout-sheet";
-import { type ReadSheet, findSheet, readSheet } from "@zoonk/paper-scan/read-sheet";
+import {
+  type FoundSheet,
+  type ReadSheet,
+  findSheet,
+  readSheet,
+} from "@zoonk/paper-scan/read-sheet";
 import { UPRIGHT_FRAME, UPRIGHT_PHOTO, photograph, planFaults } from "./camera.mts";
 import { seededRandom } from "./random.mts";
 import { type SheetTruth } from "./sheets.mts";
@@ -13,10 +18,14 @@ export type SheetScore = {
   marks: number;
   milliseconds: number;
   notes: SheetTruth["notes"];
+  /** How many it took to find the sheet. */
+  pictures: number;
   /** Two filled, or one half rubbed out: a person has to look. */
   rightlyAsked: number;
   wrong: string[];
 };
+
+const MAX_PICTURES = 3;
 
 export async function scoreSheet({
   folder,
@@ -38,20 +47,32 @@ export async function scoreSheet({
   const truth: SheetTruth = JSON.parse(readFileSync(path, "utf8"));
   const size = shot === "photo" ? UPRIGHT_PHOTO : UPRIGHT_FRAME;
   const random = seededRandom(seed * 17 + (shot === "photo" ? 0 : 5));
-  const faults = planFaults(random, size);
-  const picture = join(folder, `${name}.jpg`);
-  const { image } = await photograph({ faults, picture, random, size });
   const [page] = layoutSheet({ paper: truth.paper, questions: truth.questions });
-  const start = performance.now();
-  const found = findSheet(image);
-  const read = found && readSheet({ image, page: page!, toPicture: found.toPicture });
+  const picture = join(folder, `${name}.jpg`);
+  let pictures = 0;
+  let milliseconds = 0;
+  let found: FoundSheet | null = null;
+  let read: ReadSheet | null = null;
+
+  // A phone looks again by itself while it can't tell whose sheet it is.
+  while (!found && pictures < MAX_PICTURES) {
+    pictures++;
+    const faults = planFaults(random, size);
+    // eslint-disable-next-line no-await-in-loop -- The next picture is only taken when this one fails.
+    const { image } = await photograph({ faults, picture, random, size });
+    const start = performance.now();
+    found = findSheet(image);
+    read = found && readSheet({ image, page: page!, toPicture: found.toPicture });
+    milliseconds = performance.now() - start;
+  }
 
   const score: SheetScore = {
     doubts: [],
     isFound: Boolean(found),
     marks: 0,
-    milliseconds: performance.now() - start,
+    milliseconds,
     notes: truth.notes,
+    pictures,
     rightlyAsked: 0,
     wrong: [],
   };

@@ -189,7 +189,7 @@ function sheetReport(results: Result[]) {
       const doubts = scores.flatMap((score) => score.doubts);
 
       return [
-        `${shot}: ${scores.length} sheets, ${found.length} found, ${clean.length} with nothing to ask (${percent(clean.length / scores.length)})`,
+        `${shot}: ${scores.length} sheets, ${found.filter((score) => score.pictures === 1).length} found at the first picture and ${found.length} within three, ${clean.length} with nothing to ask (${percent(clean.length / scores.length)})`,
         `  ${scores.reduce((sum, score) => sum + score.marks, 0)} marks read, ${doubts.length} doubts, ${wrong.length} wrong, ${scores.reduce((sum, score) => sum + score.rightlyAsked, 0)} rightly asked`,
         `  ${median(scores.map((score) => score.milliseconds)).toFixed(0)} ms a sheet`,
         ...wrong.map((line) => `  WRONG ${line}`),
