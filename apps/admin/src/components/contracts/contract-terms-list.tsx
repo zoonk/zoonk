@@ -1,5 +1,5 @@
 import { DetailField, DetailFields } from "@/components/detail-field";
-import { formatCount, formatDay } from "@/lib/format";
+import { formatDay } from "@/lib/format";
 import { type ShownContract } from "@zoonk/core/contracts/shown-contract";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -114,8 +114,4 @@ export function ContractTermsList({
       )}
     </DetailFields>
   );
-}
-
-export function peopleCount(count: number, { many, one }: PeopleWords): string {
-  return formatCount(count, one, many.toLowerCase());
 }

@@ -15,7 +15,7 @@ import { workInSchool } from "../access/work-in-school";
 import { seededEnrollmentId, seededId, seededPersonId } from "../seed/seeded-ids";
 import { writeSchool } from "../seed/write-school";
 import { settleSchoolAgreement } from "./confirm-school";
-import { countSchoolUse, listSchoolsToCount } from "./count-school-use";
+import { countSchoolsUse, listSchoolsToCount } from "./count-school-use";
 import { getCustomerUse, getSchoolCustomer } from "./get-customer";
 import { giveSchoolPlan } from "./give-school-plan";
 import { listSchoolCustomers } from "./list-customers";
@@ -266,8 +266,8 @@ describe("a school our team sells to", () => {
 
     await expect(listSchoolsToCount(now)).resolves.toContain(id);
 
-    await countSchoolUse({ now, schoolId: id });
-    await countSchoolUse({ now, schoolId: id });
+    await countSchoolsUse({ now, schoolIds: [id] });
+    await countSchoolsUse({ now, schoolIds: [id] });
 
     const use = await getCustomerUse({ id, months: 12 });
 

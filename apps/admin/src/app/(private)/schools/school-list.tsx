@@ -45,7 +45,7 @@ const EMPTY_LABELS: Partial<Record<CustomerView, string>> = { todo: "Nothing wai
 type SearchParams = PageProps<"/schools">["searchParams"];
 
 /** What waits for us, unless somebody is looking for one by name. */
-export function readView(params: Awaited<SearchParams>): CustomerView {
+function readView(params: Awaited<SearchParams>): CustomerView {
   return (
     readEnumQueryParam({ allowed: CUSTOMER_VIEWS, value: params.view }) ??
     (params.search ? "all" : "todo")

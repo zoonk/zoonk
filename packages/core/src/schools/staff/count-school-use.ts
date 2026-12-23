@@ -45,13 +45,7 @@ export async function listSchoolsToCount(now: Date): Promise<string[]> {
  * How much a school used this month, as numbers our team may see. It counts inside the school and keeps only
  * the counts outside, so nobody reads a child's record to know them. Counting again replaces the month's.
  */
-export async function countSchoolUse({
-  now,
-  schoolId,
-}: {
-  now: Date;
-  schoolId: string;
-}): Promise<void> {
+async function countSchoolUse({ now, schoolId }: { now: Date; schoolId: string }): Promise<void> {
   // Run just after midnight, so on the 1st this closes the month that ended.
   const yesterday = new Date(now.getTime() - MS_PER_DAY);
 
