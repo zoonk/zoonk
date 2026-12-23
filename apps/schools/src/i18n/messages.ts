@@ -28,3 +28,9 @@ export async function getAllMessages(locale: string) {
   // Words nobody translated yet show in English, since a public page with a blank title can't be built.
   return mergeMessages(player, learn, learnerWeb, english, school);
 }
+
+/** The only words the public pages need in the browser. */
+export async function getPublicMessages(locale: string) {
+  const { prices } = await getAllMessages(locale);
+  return { prices };
+}

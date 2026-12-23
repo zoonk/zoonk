@@ -57,6 +57,7 @@ const screens = [
   "review-maps",
   "review-question",
   "review-school",
+  "school-lesson",
   "test-out",
   "tutor-another",
   "tutor-customers",
