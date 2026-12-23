@@ -3,9 +3,9 @@ import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
-import { type ScreenText, readScreenTexts } from "../changes/_utils/screen-lines";
+import { type ReviewLine, readScreen } from "../changes/_utils/screen-lines";
 
-export type ExportedLine = Pick<ScreenText, "role" | "text"> & { isRight: boolean };
+export type ExportedLine = Pick<ReviewLine, "role"> & { isRight: boolean; text: string };
 
 export type ExportedCourse = {
   chapters: {
@@ -21,11 +21,10 @@ export type ExportedCourse = {
   title: string;
 };
 
-const RIGHT_ANSWERS: ReadonlySet<string> = new Set(["acceptedAnswers", "answers"]);
-
-/** A question lists what counts as right in answers of its own, which carry no mark. */
-function toLine({ correct, path, role, text }: ScreenText): ExportedLine {
-  return { isRight: correct ?? path.some((key) => RIGHT_ANSWERS.has(key)), role, text };
+function toLines(content: unknown): ExportedLine[] {
+  return readScreen({ after: content, before: content }).lines.flatMap(({ after, correct, role }) =>
+    after?.trim() ? [{ isRight: correct?.after ?? false, role, text: after }] : [],
+  );
 }
 
 /**
@@ -85,7 +84,7 @@ export async function exportCourse({
       chapters: course.courseChapters.map(({ chapter }) => ({
         lessons: chapter.lessons.map(({ lesson }) => ({
           screens: lesson.steps.map(({ content, mediaAsset }) => ({
-            lines: readScreenTexts(content).map((line) => toLine(line)),
+            lines: toLines(content),
             picture: mediaAsset?.url ? { alt: mediaAsset.alt ?? "", url: mediaAsset.url } : null,
           })),
           title: lesson.title,

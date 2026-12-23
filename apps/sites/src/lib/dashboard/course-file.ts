@@ -3,7 +3,7 @@ import { toBoldParts } from "@zoonk/utils/bold-parts";
 import { PUBLIC_IMAGE_HOSTS } from "@zoonk/utils/public-image-hosts";
 
 const STYLE =
-  "body{font:16px/1.6 system-ui,sans-serif;max-width:42rem;margin:3rem auto;padding:0 1.25rem;color:#111}h1{font-size:2rem}h2{font-size:1.4rem;margin-top:3rem}h3{font-size:1.15rem;margin-top:2.25rem;border-top:1px solid #ddd;padding-top:1.5rem}h4{font-size:1rem;margin:1.5rem 0 .25rem}p{white-space:pre-line}ul{list-style:none;padding:0}li{padding-inline-start:1.75rem;position:relative}li::before{content:'○';position:absolute;inset-inline-start:0}li.right::before{content:'✓'}li.right{font-weight:600}img{max-width:100%;border-radius:12px}@media print{h3{break-after:avoid}}";
+  "body{font:16px/1.6 system-ui,sans-serif;max-width:42rem;margin:3rem auto;padding:0 1.25rem;color:#111}h1{font-size:2rem}h2{font-size:1.4rem;margin-top:3rem}h3{font-size:1.15rem;margin-top:2.25rem;border-top:1px solid #ddd;padding-top:1.5rem}h4{font-size:1rem;margin:1.5rem 0 .25rem}p{white-space:pre-line}ul{list-style:none;padding:0}li{padding-inline-start:1.75rem;position:relative}li::before{content:'○';position:absolute;inset-inline-start:0}li.right::before{content:'✓'}li.right{font-weight:600}li.mistake::before{content:'✗'}li.mistake{font-weight:600}img{max-width:100%;border-radius:12px}@media print{h3{break-after:avoid}}";
 
 const ENTITIES: Record<string, string> = {
   '"': "&quot;",
@@ -30,9 +30,12 @@ function toLine({ isRight, role, text }: ExportedLine): string {
     return `<h4>${toRichText(text)}</h4>`;
   }
 
-  return role === "answer"
-    ? `<ul><li${isRight ? ' class="right"' : ""}>${toRichText(text)}</li></ul>`
-    : `<p>${toRichText(text)}</p>`;
+  if (role === "text") {
+    return `<p>${toRichText(text)}</p>`;
+  }
+
+  const look = role === "step" ? "mistake" : "right";
+  return `<ul><li${isRight ? ` class="${look}"` : ""}>${toRichText(text)}</li></ul>`;
 }
 
 /** Only a picture anyone may open: a file kept for years can't carry a private one. */

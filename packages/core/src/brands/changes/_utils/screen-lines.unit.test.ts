@@ -24,9 +24,7 @@ describe(readScreen, () => {
     const image = { alt: "A finished garden", prompt: "A garden at dusk, flat colors" };
     const content = { image, text: "Send it the same day." };
 
-    expect(readScreenTexts(content).map(({ text }) => text)).toStrictEqual([
-      "Send it the same day.",
-    ]);
+    expect(readScreenTexts(content)).toStrictEqual(["Send it the same day."]);
 
     const { lines } = readScreen({ after: content, before: { text: "Send it soon." } });
 

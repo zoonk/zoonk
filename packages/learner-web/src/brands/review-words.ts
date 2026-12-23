@@ -11,6 +11,11 @@ export async function getReviewWords(): Promise<ReviewWords> {
   const suggestions = await wordTutorSuggestions(await getAppLocale());
 
   return {
+    answers: {
+      added: t("Now a right answer"),
+      is: t("Right answer"),
+      removed: t("No longer a right answer"),
+    },
     drawing: t("A picture for this is still being drawn."),
     drawingFailed: t("A picture for this couldn’t be drawn, so this change can’t be published."),
     ideas: t("Ideas in this lesson"),
@@ -26,6 +31,11 @@ export async function getReviewWords(): Promise<ReviewWords> {
       products: t("Products"),
     },
     merges: { into: t("Counted together with"), out: t("No longer counted together with") },
+    mistakes: {
+      added: t("Now the step with the mistake"),
+      is: t("The step with the mistake"),
+      removed: t("No longer the step with the mistake"),
+    },
     moved: t({ description: "Beside an item whose place in a list changes.", message: "Moved" }),
     newChapter: t("New chapter"),
     newMedia: {
@@ -36,8 +46,6 @@ export async function getReviewWords(): Promise<ReviewWords> {
         recording: t("New recording to make"),
       },
     },
-    noLongerRight: t("No longer a right answer"),
-    nowRight: t("Now a right answer"),
     parts: {
       applicantsKnow: t("What applicants already know"),
       applyUrl: t("Apply link"),
@@ -111,7 +119,6 @@ export async function getReviewWords(): Promise<ReviewWords> {
     release: t({ description: "A new version of a company's product.", message: "New release" }),
     replacesEdit: t("You edited this lesson. Your changes will be replaced."),
     rewrites: t("Lessons to write again"),
-    right: t("Right answer"),
     screenCount: (count) =>
       t({
         description: "Beside a lesson's title: how many screens it has.",

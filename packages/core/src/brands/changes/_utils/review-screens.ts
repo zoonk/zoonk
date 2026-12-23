@@ -99,9 +99,7 @@ function saidOnScreen({ after, before }: ScreensChange): ReadonlySet<string> {
   const closing = before.screens.length === 0 ? after.screens : [];
 
   return new Set(
-    closing.flatMap(({ content, kind }) =>
-      kind === "summary" ? readScreenTexts(content).map(({ text }) => text) : [],
-    ),
+    closing.flatMap(({ content, kind }) => (kind === "summary" ? readScreenTexts(content) : [])),
   );
 }
 

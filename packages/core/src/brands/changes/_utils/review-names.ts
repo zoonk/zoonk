@@ -114,7 +114,7 @@ export async function loadReviewNames({
     const [opening] = readScreenTexts(step.content);
     const parts = [step.answerExplanations, step.sharedTutorAnswers, step.tutorFigures].flat();
 
-    return opening ? [step, ...parts].map(({ id }): [string, string] => [id, opening.text]) : [];
+    return opening ? [step, ...parts].map(({ id }): [string, string] => [id, opening]) : [];
   });
 
   return {
