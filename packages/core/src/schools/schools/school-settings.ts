@@ -1,0 +1,31 @@
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { SCHOOL_AREAS, type SchoolArea } from "../access/areas";
+import { AI_HELP, schoolChangesSchema } from "../places/place-schema";
+
+const areas = Object.keys(SCHOOL_AREAS).filter((area): area is SchoolArea => area in SCHOOL_AREAS);
+
+const roleSchema = z.strictObject({
+  access: z.partialRecord(z.enum(areas), z.enum(["see", "change"])),
+  name: z.string().min(1).optional().describe("Only for a role the school made"),
+});
+
+/** What a school decided for itself. What's missing is the place's, or off. */
+export const schoolSettingsSchema = z.strictObject({
+  ai: z
+    .record(z.string(), z.enum(AI_HELP))
+    .default({})
+    .describe("How much a student may get from AI, by grade. A grade that isn't here gets none"),
+  helpers: z
+    .array(uuidSchema())
+    .default([])
+    .describe("Who answers when a student asks for someone, the first one first"),
+  place: schoolChangesSchema.default({}),
+  roles: z.record(z.string(), roleSchema).default({}),
+  toolsOff: z.array(z.string()).default([]),
+});
+export type SchoolSettings = z.output<typeof schoolSettingsSchema>;
+
+export function readSchoolSettings(stored: unknown): SchoolSettings {
+  return schoolSettingsSchema.parse(stored);
+}

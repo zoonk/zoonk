@@ -1,0 +1,99 @@
+import { type SchoolAction, type SchoolArea } from "./areas";
+import { type Grant, type SchoolAudience } from "./grants";
+import { getRoleAccess } from "./roles";
+import { type SchoolFacts } from "./school-facts";
+import { type FoundTarget } from "./targets";
+
+export type Asked = {
+  action: SchoolAction;
+  area: SchoolArea;
+  /** Whom the capability is for. A student's or a family's own is never the staff's by accident. */
+  audiences: readonly SchoolAudience[];
+};
+
+/** Whether a role gives this area at all, wherever it reaches. */
+export function givesArea({
+  asked: { action, area, audiences },
+  grant,
+  schools,
+}: {
+  asked: Asked;
+  grant: Grant;
+  schools: readonly SchoolFacts[];
+}): boolean {
+  if (!audiences.includes(grant.audience)) {
+    return false;
+  }
+
+  if (grant.audience !== "staff") {
+    return true;
+  }
+
+  // The roles are those of the school that gave the role, a town's own included.
+  const changes = schools.find(({ id }) => id === grant.schoolId)?.settings.roles ?? {};
+
+  const access = getRoleAccess({
+    changes: Object.fromEntries(
+      Object.entries(changes).map(([role, change]) => [role, change.access]),
+    ),
+    role: grant.role,
+  })[area];
+
+  return access === "change" || (access === "see" && action === "see");
+}
+
+/** What's a whole class's is each of its students' too, unless it was given to others. */
+function isForOne({
+  enrollments,
+  target,
+}: {
+  enrollments: readonly { classId: string; id: string }[];
+  target: FoundTarget;
+}): boolean {
+  return enrollments.some(
+    ({ classId, id }) =>
+      classId === target.classId &&
+      (target.forEnrollmentIds.length === 0 || target.forEnrollmentIds.includes(id)),
+  );
+}
+
+/** Whether what's asked about is within a grant's reach. `openClassIds` are the person's classes today. */
+export function reaches({
+  grant,
+  openClassIds,
+  target,
+}: {
+  grant: Grant;
+  openClassIds: readonly string[];
+  target: FoundTarget;
+}): boolean {
+  const isAbout = (personId: string) => target.personId === personId;
+
+  if (grant.audience !== "staff") {
+    const own = grant.audience === "student" ? grant.personId : grant.childId;
+
+    return target.personId === null
+      ? isForOne({ enrollments: grant.enrollments, target })
+      : isAbout(own);
+  }
+
+  const { reach } = grant;
+
+  if (reach.kind === "school") {
+    return reach.schoolIds.includes(target.schoolId);
+  }
+
+  if (reach.kind === "student") {
+    return isAbout(reach.studentId);
+  }
+
+  // A person's own page is theirs to open while the child is in the class.
+  const inClass =
+    target.classId === null
+      ? openClassIds.includes(reach.classId)
+      : target.classId === reach.classId;
+
+  return reach.kind === "class"
+    ? inClass
+    : inClass && (target.classSubjectId === null || target.classSubjectId === reach.classSubjectId);
+}

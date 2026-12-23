@@ -49,11 +49,13 @@ export async function giveToAppRole(client: Client): Promise<void> {
 
       FOR target IN
         SELECT procedure.oid::regprocedure AS name FROM pg_proc procedure
-        WHERE procedure.pronamespace = 'public'::regnamespace AND pg_get_userbyid(procedure.proowner) <> '${APP_ROLE}'
+        WHERE procedure.pronamespace = 'public'::regnamespace AND pg_get_userbyid(procedure.proowner) NOT IN ('${APP_ROLE}', 'zoonk_schools_owner')
           AND NOT EXISTS (SELECT FROM pg_depend WHERE objid = procedure.oid AND deptype = 'e')
       LOOP
         EXECUTE format('ALTER ROUTINE %s OWNER TO ${APP_ROLE}', target.name);
       END LOOP;
+
+      GRANT EXECUTE ON FUNCTION move_school_skill(UUID, UUID) TO ${APP_ROLE};
 
       EXECUTE format('ALTER DATABASE %I OWNER TO ${APP_ROLE}', current_database());
     END $$;

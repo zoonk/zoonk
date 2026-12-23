@@ -1,0 +1,107 @@
+import "server-only";
+import { createHash } from "node:crypto";
+import { z } from "zod";
+import { type SchoolsDb } from "./in-schools";
+import { seal } from "./seal";
+import { type FoundTarget } from "./targets";
+
+type Sent = {
+  capability: string;
+  /** Made by the device before it first sent the change. */
+  key: string;
+  personId: string;
+  sent: unknown;
+  targetId: string;
+};
+
+type Earlier =
+  | { output: unknown; status: "done" }
+  | { status: "first" }
+  | { status: "held" | "other" | "refused" };
+
+function sortKeys(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    return value.map((item) => sortKeys(item));
+  }
+
+  return value && typeof value === "object" && !(value instanceof Date)
+    ? Object.fromEntries(
+        Object.entries(value)
+          .toSorted(([a], [b]) => a.localeCompare(b))
+          .map(([key, item]) => [key, sortKeys(item)]),
+      )
+    : value;
+}
+
+function digest({ capability, personId, sent, targetId }: Sent): string {
+  return createHash("sha256")
+    .update(JSON.stringify([personId, capability, targetId, sortKeys(sent)]))
+    .digest("hex");
+}
+
+/**
+ * Claims a change's key, inside its transaction and only once its person may make it. A second one with the
+ * same key waits here for the first, then gets its answer. The same key for anything else gets none.
+ */
+export async function claimReceipt({ db, sent }: { db: SchoolsDb; sent: Sent }): Promise<Earlier> {
+  const { capability, key, personId } = sent;
+
+  const { count } = await db.schoolReceipt.createMany({
+    data: { capability, digest: digest(sent), key, outcome: "done", personId },
+    skipDuplicates: true,
+  });
+
+  if (count === 1) {
+    return { status: "first" };
+  }
+
+  const earlier = await db.schoolReceipt.findUnique({ where: { personKey: { key, personId } } });
+
+  if (earlier?.digest !== digest(sent)) {
+    return { status: "other" };
+  }
+
+  return earlier.outcome === "done"
+    ? { output: earlier.output, status: "done" }
+    : { status: earlier.outcome };
+}
+
+export async function fillReceipt({
+  db,
+  key,
+  output,
+  personId,
+}: {
+  db: SchoolsDb;
+  key: string;
+  output: unknown;
+  personId: string;
+}): Promise<void> {
+  await db.schoolReceipt.updateMany({
+    data: { output: z.json().parse(output) ?? undefined },
+    where: { key, personId },
+  });
+}
+
+/** Keeps what someone sent after they'd left, for the office to accept or not. */
+export async function holdForOffice({
+  db,
+  sent,
+  target,
+}: {
+  db: SchoolsDb;
+  sent: Sent;
+  target: FoundTarget;
+}): Promise<void> {
+  await db.schoolReceipt.createMany({
+    data: {
+      asked: seal(JSON.stringify({ sent: sent.sent, targetId: target.id })),
+      capability: sent.capability,
+      digest: digest(sent),
+      key: sent.key,
+      outcome: "held",
+      personId: sent.personId,
+    },
+    skipDuplicates: true,
+  });
+}

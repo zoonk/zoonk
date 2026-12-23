@@ -22,6 +22,7 @@ import noNetworkIdle from "./rules/no-network-idle.js";
 import noObjectParamsInCache from "./rules/no-object-params-in-cache.js";
 import noOfficialExamText from "./rules/no-official-exam-text.js";
 import noPageTopSpacing from "./rules/no-page-top-spacing.js";
+import noPlainSchoolTables from "./rules/no-plain-school-tables.js";
 import noPlusBadge from "./rules/no-plus-badge.js";
 import noPromptWording from "./rules/no-prompt-wording.js";
 import noSilentCatch from "./rules/no-silent-catch.js";
@@ -72,6 +73,7 @@ export default eslintCompatPlugin({
     "no-hardcoded-aria-label": noHardcodedAriaLabel,
     "no-instant-opt-out": noInstantOptOut,
     "no-page-top-spacing": noPageTopSpacing,
+    "no-plain-school-tables": noPlainSchoolTables,
     "no-plus-badge": noPlusBadge,
     "no-silent-catch": noSilentCatch,
     "no-official-exam-text": noOfficialExamText,
