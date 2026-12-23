@@ -79,6 +79,23 @@ describe(findFinishedMockParts, () => {
     ]);
   });
 
+  it("hears a line a short sound split in two, and no closing before the last part", () => {
+    const split = [
+      ...INTERVIEWED.slice(0, -1),
+      examiner("Thank you. In the future, how do you think"),
+      candidate("Mm."),
+      examiner("students will use libraries differently?"),
+      candidate("On their phones."),
+      examiner(SPEAKING_MOCK_CLOSING),
+    ];
+
+    expect(find(split).finished).toStrictEqual([REPEAT.label, INTERVIEW.label]);
+
+    expect(
+      find([...REPEATING, candidate("Mm."), examiner("Thank you. That's the end of Part 1.")]),
+    ).toStrictEqual({ closed: false, finished: [] });
+  });
+
   it("finishes a part whose last answer ended the call, and no part left halfway", () => {
     expect(find([...INTERVIEWED, candidate("On their phones.")], true).finished).toStrictEqual([
       REPEAT.label,

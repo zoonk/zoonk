@@ -12,6 +12,7 @@ const WORD = /[\p{L}\p{N}]+/gu;
 
 type ScriptLine = { last: boolean; part: number; words: ReadonlySet<string> };
 type SaidLine = { at: number; line: ScriptLine };
+type Heard = { pending: string; said: SaidLine[] };
 
 function toWords(text: string): Set<string> {
   return new Set(normalizeString(text).replaceAll(APOSTROPHE, "").match(WORD));
@@ -34,6 +35,23 @@ function findLine(script: readonly ScriptLine[], text: string): ScriptLine | und
     .toSorted((first, second) => second.shared - first.shared)[0]?.line;
 }
 
+/** A short "mm" splits a line in two, so words that match no line wait for the ones after them. */
+function findSaidLines(script: readonly ScriptLine[], turns: readonly ConversationTurn[]) {
+  return turns.reduce<Heard>(
+    ({ pending, said }, { speaker, text }, at) => {
+      if (speaker === "learner") {
+        return { pending, said };
+      }
+
+      const joined = `${pending} ${text}`;
+      const line = findLine(script, text) ?? findLine(script, joined);
+
+      return line ? { pending: "", said: [...said, { at, line }] } : { pending: joined, said };
+    },
+    { pending: "", said: [] },
+  ).said;
+}
+
 /**
  * The parts of a mock the learner got through, from what the examiner said: a slip or a short "mm"
  * never decides it, and a line nobody heard right is caught by the next one. A part is finished once
@@ -54,13 +72,14 @@ export function findFinishedMockParts({
   const firstAnswer = turns.findIndex((turn) => turn.speaker === "learner");
   const lastAnswer = turns.findLastIndex((turn) => turn.speaker === "learner");
 
-  const said = turns.flatMap((turn, at): SaidLine[] => {
-    const line = turn.speaker === "character" ? findLine(script, turn.text) : undefined;
-    return line ? [{ at, line }] : [];
-  });
-
+  const said = findSaidLines(script, turns);
   const answered = said.filter(({ at }) => firstAnswer !== -1 && at > firstAnswer);
-  const closed = answered.some(({ line }) => line.part === parts.length);
+
+  // "That's the end of Part 1" sounds like the closing, which only the last part can lead to.
+  const lastPart = said.findIndex(({ line }) => line.part === parts.length - 1);
+
+  const closed =
+    lastPart !== -1 && said.slice(lastPart).some(({ line }) => line.part === parts.length);
 
   const isFinished = (part: number) => {
     const last = said.findLast(({ line }) => line.part === part && line.last);
