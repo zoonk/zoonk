@@ -26,7 +26,7 @@ export const RD_1026_2024: OfficialText = {
   name: "Real Decreto 1026/2024",
   readOn: READ_ON,
   title:
-    "Real Decreto 1026/2024, de 8 de octubre, sobre las medidas para la igualdad y no discriminación de las personas LGTBI en las empresas",
+    "Real Decreto 1026/2024, de 8 de octubre, por el que se desarrolla el conjunto planificado de las medidas para la igualdad y no discriminación de las personas LGTBI en las empresas",
   url: `${BOE}BOE-A-2024-20402`,
 };
 

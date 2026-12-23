@@ -325,7 +325,12 @@ export const euAiHiring: Requirement = {
   },
   who: {
     conditions: [{ company: "usesHiringAi", roles: ["aiOverseer"] }],
-    from: [TRAINING, source("art. 6(3)"), source("Annex III, point 4(a)"), source("art. 113(c)")],
+    from: [
+      TRAINING,
+      source("art. 6(3)"),
+      source("Annex III, point 4(a)"),
+      source("art. 111(2) and 113(c)"),
+    ],
     people: {
       de: "Wer die KI bei der Personalauswahl überwacht",
       en: "Whoever oversees the AI used in hiring",
@@ -336,13 +341,13 @@ export const euAiHiring: Requirement = {
       pt: "Quem supervisiona a IA usada para contratar",
     },
     words: {
-      de: "Firmen, deren KI Stellenanzeigen gezielt ausspielt, Bewerbungen filtert oder Menschen bewertet. Kleine Hilfen, die das Ergebnis nicht beeinflussen, zählen nicht, außer sie erstellen Profile von Menschen. Diese Regeln gelten ab dem 2. Dezember 2027.",
-      en: "Companies whose AI targets job ads, filters applications or rates candidates. Small helpers that don’t sway the result don’t count, unless they build a profile of a person. These rules start on December 2, 2027.",
-      es: "Empresas cuya IA dirige anuncios de empleo, filtra solicitudes o evalúa a quien se postula. Las ayudas pequeñas que no influyen en el resultado no cuentan, salvo que creen perfiles de personas. Estas reglas empiezan el 2 de diciembre de 2027.",
-      fr: "Les entreprises dont l’IA cible des offres d’emploi, trie des candidatures ou évalue des candidats. Les petites aides sans effet sur le résultat ne comptent pas, sauf si elles dressent le profil de personnes. Ces règles commencent le 2 décembre 2027.",
-      it: "Aziende la cui IA indirizza annunci di lavoro, filtra candidature o valuta chi si candida. I piccoli aiuti che non influiscono sul risultato non contano, a meno che creino profili di persone. Queste regole iniziano il 2 dicembre 2027.",
-      pl: "Firmy, których AI kieruje ogłoszenia o pracę, filtruje zgłoszenia lub ocenia kandydatów. Drobne ułatwienia bez wpływu na wynik się nie liczą, chyba że tworzą profile osób. Te zasady zaczną obowiązywać 2 grudnia 2027 r.",
-      pt: "Empresas cuja IA direciona anúncios de vagas, filtra candidaturas ou avalia candidatos. Pequenas ajudas que não influenciam o resultado não contam, a não ser que criem perfis de pessoas. Essas regras começam em 2 de dezembro de 2027.",
+      de: "Firmen, deren KI Stellenanzeigen gezielt ausspielt, Bewerbungen filtert oder Menschen bewertet. Kleine Hilfen, die das Ergebnis nicht beeinflussen, zählen nicht, außer sie erstellen Profile von Menschen. Diese Regeln gelten ab dem 2. Dezember 2027. Ein Tool, das schon vorher auf dem Markt war, fällt erst darunter, wenn es stark verändert wird.",
+      en: "Companies whose AI targets job ads, filters applications or rates candidates. Small helpers that don’t sway the result don’t count, unless they build a profile of a person. These rules start on December 2, 2027. A tool already on the market by then is only included once its design changes in a big way.",
+      es: "Empresas cuya IA dirige anuncios de empleo, filtra solicitudes o evalúa a quien se postula. Las ayudas pequeñas que no influyen en el resultado no cuentan, salvo que creen perfiles de personas. Estas reglas empiezan el 2 de diciembre de 2027. Una herramienta que ya estaba en el mercado solo entra cuando su diseño cambia mucho.",
+      fr: "Les entreprises dont l’IA cible des offres d’emploi, trie des candidatures ou évalue des candidats. Les petites aides sans effet sur le résultat ne comptent pas, sauf si elles dressent le profil de personnes. Ces règles commencent le 2 décembre 2027. Un outil déjà sur le marché n’est concerné qu’après un changement important de sa conception.",
+      it: "Aziende la cui IA indirizza annunci di lavoro, filtra candidature o valuta chi si candida. I piccoli aiuti che non influiscono sul risultato non contano, a meno che creino profili di persone. Queste regole iniziano il 2 dicembre 2027. Uno strumento già sul mercato rientra solo quando la sua progettazione cambia molto.",
+      pl: "Firmy, których AI kieruje ogłoszenia o pracę, filtruje zgłoszenia lub ocenia kandydatów. Drobne ułatwienia bez wpływu na wynik się nie liczą, chyba że tworzą profile osób. Te zasady zaczną obowiązywać 2 grudnia 2027 r. Narzędzie, które było już wtedy na rynku, podlega im dopiero po dużej zmianie projektu.",
+      pt: "Empresas cuja IA direciona anúncios de vagas, filtra candidaturas ou avalia candidatos. Pequenas ajudas que não influenciam o resultado não contam, a não ser que criem perfis de pessoas. Essas regras começam em 2 de dezembro de 2027. Uma ferramenta que já estava no mercado só entra quando seu projeto muda muito.",
     },
   },
 };
