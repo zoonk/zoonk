@@ -42,7 +42,9 @@ function intercept(handler: (call: Call) => unknown): undefined {
       url,
     });
 
-    return Promise.resolve(value).then((body) => Response.json(body));
+    return Promise.resolve(value).then((body) =>
+      body === null ? new Response(null, { status: 404 }) : Response.json(body),
+    );
   });
 }
 
@@ -148,6 +150,27 @@ describe(deploy, () => {
     expect(events.filter((event) => event.startsWith("promote")).toSorted()).toStrictEqual(
       PROJECTS.map((project) => `promote ${project.id}`).toSorted(),
     );
+  });
+
+  it("waits for a new app's domain, which serves nothing before its first release", async () => {
+    let asked = 0;
+
+    intercept((call) => {
+      if (call.method === "POST" && call.url.pathname === "/v13/deployments") {
+        return { id: String(call.body.project) };
+      }
+
+      if (call.url.pathname.endsWith("/sites.zoonk.app")) {
+        asked += 1;
+        return asked === 1 ? null : { id: "sites-project" };
+      }
+
+      return productionResponse(call);
+    });
+
+    await deploy("production");
+
+    expect(asked).toBe(2);
   });
 
   it("starts every preview build at once, pointing each app at the others' PR addresses", async () => {
