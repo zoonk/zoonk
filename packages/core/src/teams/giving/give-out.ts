@@ -66,3 +66,18 @@ export async function giveOut(
   await giveLot(tx, { assignmentId, now, organizationId, personIds: lots.flat() });
   return { isGoing: false, people };
 }
+
+type InCompany = { organizationId: string };
+
+/** Everybody who works there. A lead's own door would count only their team. */
+export function countWhoWorksThere(tx: TransactionClient, { organizationId }: InCompany) {
+  return systemDb(tx, organizationId).teamsStay.count({ where: { toDay: null } });
+}
+
+/** Everybody and every team something is for, whoever this person reaches. */
+export function countTargets(
+  tx: TransactionClient,
+  { assignmentId, organizationId }: InCompany & { assignmentId: string },
+) {
+  return systemDb(tx, organizationId).teamsAssignmentTarget.count({ where: { assignmentId } });
+}

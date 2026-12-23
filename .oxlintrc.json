@@ -585,6 +585,8 @@
         "packages/core/src/teams/people/_utils/lock-company.ts",
         "packages/core/src/teams/people/away.ts",
         "packages/core/src/teams/people/stays.ts",
+        "packages/core/src/teams/results/make-topics.ts",
+        "packages/core/src/teams/today/company-day.ts",
         "packages/core/src/teams/trainings/create-training.ts",
         "packages/core/src/teams/trainings/get-edition.ts",
         "packages/core/src/teams/work/_utils/lock-people.ts",

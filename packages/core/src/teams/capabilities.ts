@@ -9,12 +9,34 @@ import { readPracticeForModel } from "../practice/see-run";
 import { settlePracticeLine } from "../practice/settle-line";
 import { startPractice } from "../practice/start-practice";
 import { type OwnCapability, type TeamsCapability } from "./access/define-teams-capability";
+import { give } from "./giving/give";
+import { listTargets, previewGiving } from "./giving/preview-giving";
+import { seeGroup } from "./giving/see-group";
+import { stopGiving } from "./giving/stop-giving";
+import { countAlone } from "./lessons/count-alone";
+import { finishLesson } from "./lessons/finish-lesson";
+import { answerLesson, keepClock, keepPlace, openLesson } from "./lessons/play-lesson";
+import { answerReturn, seeReturns } from "./lessons/returns";
+import { sayItHelped } from "./lessons/say-it-helped";
+import { seeCourse } from "./lessons/see-course";
+import { seeLesson } from "./lessons/see-lesson";
+import { changeWorkingHours, seeWorkingHours } from "./messages/change-working-hours";
 import { changeGroupPeople } from "./people/change-group-people";
 import { changeRole } from "./people/change-role";
 import { listGroups, makeGroup, renameGroup } from "./people/groups";
 import { listPeople } from "./people/list-people";
 import { seeMyPlace } from "./people/see-my-place";
 import { bringBackPerson, takeOutPerson } from "./people/take-out";
+import { listEverythingGiven, listPaidMinutes } from "./results/files";
+import { seeHome } from "./results/see-home";
+import { seeMyTeam } from "./results/see-my-team";
+import { openPerson, seePerson } from "./results/see-person";
+import { listProgress, seeProgress } from "./results/see-progress";
+import { seeResults } from "./results/see-results";
+import { writeToPeople } from "./results/write-to-people";
+import { seeAnswer, startLanguage, tickWork } from "./today/do-it";
+import { seeMyCourses } from "./today/see-my-courses";
+import { seeToday } from "./today/see-today";
 import { seeMyWork } from "./work/see-my-work";
 
 /**
@@ -25,26 +47,59 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   bringBackPerson,
   changeGroupPeople,
   changeRole,
+  changeWorkingHours,
+  give,
+  listEverythingGiven,
   listGroups,
+  listPaidMinutes,
   listPeople,
+  listProgress,
+  listTargets,
   makeGroup,
+  openPerson,
+  previewGiving,
   renameGroup,
+  seeGroup,
+  seeHome,
+  seeMyTeam,
+  seePerson,
+  seeProgress,
+  seeResults,
+  seeWorkingHours,
+  stopGiving,
   takeOutPerson,
+  writeToPeople,
 ];
 
 /** Everything somebody can see or do of their own at a company. */
 export const OWN_CAPABILITIES: readonly OwnCapability[] = [
+  answerLesson,
+  answerReturn,
   claimPracticeLine,
   claimPracticeReview,
+  countAlone,
   dropPracticeLine,
   endPractice,
+  finishLesson,
   goBackInPractice,
+  keepClock,
+  keepPlace,
+  openLesson,
   readPracticeForModel,
   savePracticeAnswer,
   savePracticeReview,
+  sayItHelped,
+  seeAnswer,
+  seeCourse,
+  seeLesson,
+  seeMyCourses,
   seeMyPlace,
   seeMyWork,
   seePractice,
+  seeReturns,
+  seeToday,
   settlePracticeLine,
+  startLanguage,
   startPractice,
+  tickWork,
 ];

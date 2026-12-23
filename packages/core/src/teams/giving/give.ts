@@ -16,7 +16,7 @@ import {
   givenToSchema,
 } from "./_utils/give-contract";
 import { checkTargets } from "./_utils/reach-people";
-import { giveOut } from "./give-out";
+import { countWhoWorksThere, giveOut } from "./give-out";
 
 type Checking = { db: PeopleDb; organizationId: string; tx: TransactionClient };
 
@@ -69,8 +69,8 @@ async function readThing(
 }
 
 /** Somebody alone gives to themselves for free. The second person needs a plan. */
-async function checkPlan({ db, organizationId, tx }: Checking): Promise<void> {
-  const people = await db.teamsStay.count({ where: { toDay: null } });
+async function checkPlan({ organizationId, tx }: Checking): Promise<void> {
+  const people = await countWhoWorksThere(tx, { organizationId });
 
   if (people > 1 && !(await hasLivePlan(organizationId, { db: tx }))) {
     refuse("noPlan");

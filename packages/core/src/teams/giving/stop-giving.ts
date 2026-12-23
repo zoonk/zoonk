@@ -5,7 +5,7 @@ import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
 import { type GivenTo } from "./_utils/give-contract";
 import { checkTargets } from "./_utils/reach-people";
-import { giveOut } from "./give-out";
+import { countTargets, giveOut } from "./give-out";
 
 /** Nobody new gets it, it leaves whoever hasn't started, and what somebody started they finish. */
 export const stopGiving = defineTeamsChange({
@@ -15,12 +15,12 @@ export const stopGiving = defineTeamsChange({
   output: z.object({ assignmentId: uuidSchema() }),
   reach: "people",
   run: async ({ actor, db, now, tx }, { assignmentId }) => {
-    const [assignment, targets] = await Promise.all([
-      db.teamsAssignment.findFirst({
-        include: { _count: { select: { targets: true } }, training: true },
-        where: { id: assignmentId, stoppedAt: null },
-      }),
+    const { organizationId, userId } = actor;
+
+    const [assignment, targets, allTargets] = await Promise.all([
+      db.teamsAssignment.findFirst({ include: { training: true }, where: { id: assignmentId } }),
       db.teamsAssignmentTarget.findMany({ where: { assignmentId } }),
+      countTargets(tx, { assignmentId, organizationId }),
     ]);
 
     if (!assignment) {
@@ -37,23 +37,23 @@ export const stopGiving = defineTeamsChange({
 
     await checkTargets({ actor, db }, to);
 
-    // It's also for a team this person doesn't lead, whose rows never reach them.
-    // oxlint-disable-next-line no-underscore-dangle -- Prisma's own name for a count.
-    if (assignment._count.targets > targets.length) {
+    // It's also for somebody this person doesn't lead, whose row never reaches them.
+    if (allTargets > targets.length) {
       return refuse("alsoSomebodyElses");
+    }
+
+    const title = assignment.training?.title ?? assignment.words;
+    const output = { assignmentId };
+
+    if (assignment.stoppedAt) {
+      return { aboutId: assignmentId, after: null, before: { title }, output };
     }
 
     await db.teamsAssignment.updateMany({ data: { stoppedAt: now }, where: { id: assignmentId } });
 
-    const { organizationId, userId } = actor;
     await giveOut(tx, { assignmentId, now, organizationId, userId });
 
-    return {
-      aboutId: assignmentId,
-      after: { stopped: true },
-      before: { title: assignment.training?.title ?? assignment.words },
-      output: { assignmentId },
-    };
+    return { aboutId: assignmentId, after: { stopped: true }, before: { title }, output };
   },
   tool: false,
 });

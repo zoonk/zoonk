@@ -1,0 +1,251 @@
+import "server-only";
+import { type TransactionClient } from "@zoonk/db";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { advanceLessonPlace } from "../../lesson-player/_utils/advance-lesson-place";
+import {
+  type LessonStepCheckResult,
+  lessonStepAnswerSchema,
+  lessonStepCheckInputSchema,
+  lessonStepCheckResultSchema,
+} from "../../lesson-player/contract";
+import { type LessonPlace, lessonPlaceSchema } from "../../lesson-player/lesson-place-contract";
+import { defineOwnChange } from "../access/define-teams-capability";
+import { type OwnDb } from "../access/own-db";
+import { type TeamsActor } from "../access/teams-actor";
+import { notThere } from "../access/teams-answer";
+import { answerScreen } from "./_utils/answer-screen";
+import { type LoadedLesson, getGivenSeed, loadScreen, loadToPlay } from "./_utils/given-content";
+import { toSavedAnswer } from "./_utils/own-answers";
+import { countTime, getRound, holdPart, readPlace } from "./_utils/own-part";
+import { type OwnRun, toOwnRun } from "./_utils/own-run";
+import { toJson } from "./_utils/to-json";
+import { type OpenedLesson, getGivenId, openGivenLesson } from "./given";
+import { holdOpenedPart, pinLessons } from "./start-course";
+
+const lessonAt = { lessonId: uuidSchema(), version: z.int().positive() };
+const inGiven = { givenId: uuidSchema(), ...lessonAt };
+
+/** Which go at a check their screen shows. What arrives from an earlier one is too late to count. */
+export const inRound = { ...inGiven, round: z.int().positive() };
+
+type Asking = { actor: TeamsActor; db: OwnDb; tx: TransactionClient };
+
+/** The lesson somebody names, checked again by whatever they do in it. */
+export async function openForChange(
+  { actor, db, tx }: Asking,
+  { givenId, lessonId }: { givenId: string; lessonId: string },
+): Promise<OpenedLesson> {
+  const { organizationId } = actor;
+  const opened = await openGivenLesson({ client: tx, db, organizationId }, { givenId, lessonId });
+  return opened ?? notThere();
+}
+
+/**
+ * Whoever opens a lesson is only looking until their first answer or second screen, so opening one they haven't
+ * started keeps nothing. Coming back to one starts its clock and keeps its version another year.
+ */
+export const openLesson = defineOwnChange({
+  input: z.strictObject(inGiven),
+  load: loadToPlay,
+  name: "openLesson",
+  output: z.object({ run: z.custom<OwnRun>().nullable() }),
+  run: async ({ loaded, now, ...asking }, { version, ...named }) => {
+    const { db, tx } = asking;
+    const { lesson } = await openForChange(asking, named);
+    const held = lesson.part && (await holdPart(tx, { db, partId: lesson.part.id }));
+
+    if (!loaded || (held && held.part.lessonVersion !== version)) {
+      return notThere();
+    }
+
+    if (!held) {
+      return { run: null };
+    }
+
+    if (!held.part.doneAt) {
+      await db.teamsOwnPart.updateMany({ data: { lastSeenAt: now }, where: { id: held.part.id } });
+    }
+
+    await pinLessons(tx, { lessons: [{ id: lesson.id, version }], now });
+    return { run: await toOwnRun({ held, loaded }) };
+  },
+});
+
+export const answerOutcomeSchema = z.union([
+  z.object({
+    result: z.custom<LessonStepCheckResult>(
+      (value) => lessonStepCheckResultSchema.safeParse(value).success,
+    ),
+    status: z.literal("checked"),
+  }),
+  z.object({ status: z.enum(["invalid", "notFound", "runEnded"]) }),
+]);
+
+/** Saves an answer once, whoever sends it twice, and says what code makes of it. */
+export const answerLesson = defineOwnChange({
+  input: z.strictObject({
+    ...inRound,
+    answer: lessonStepAnswerSchema,
+    attemptId: uuidSchema(),
+    retryRound: lessonStepCheckInputSchema.shape.retryRound,
+    stepId: uuidSchema(),
+  }),
+  load: async ({ stepId }) => {
+    // Taken before the screen is read, which can reorder two answers sent together.
+    const receivedAt = new Date();
+    return { receivedAt, screen: await loadScreen(stepId) };
+  },
+  name: "answerLesson",
+  output: z.object({ outcome: answerOutcomeSchema }),
+  run: async (
+    { loaded: { receivedAt, screen }, now, ...asking },
+    { answer, attemptId, retryRound, round, stepId, version, ...named },
+  ) => {
+    const { actor, db, tx } = asking;
+
+    if (screen?.row.lessonId !== named.lessonId || screen.row.version !== version) {
+      return notThere();
+    }
+
+    const opened = await openForChange(asking, named);
+    const { answers, part } = await holdOpenedPart({ actor, db, now, opened, tx, version });
+
+    if (round !== getRound(part)) {
+      return { outcome: { status: "runEnded" as const } };
+    }
+
+    const { keep, outcome } = await answerScreen({
+      answers,
+      isDone: part.doneAt !== null,
+      receivedAt,
+      screen,
+      seed: getGivenSeed({
+        givenId: getGivenId(opened),
+        lessonId: named.lessonId,
+        round,
+        userId: actor.userId,
+      }),
+      sent: { answer, attemptId, retryRound },
+      startedAt: part.createdAt,
+    });
+
+    if (!keep) {
+      return { outcome };
+    }
+
+    const { count } = await db.teamsOwnAnswer.createMany({
+      data: [
+        {
+          ...toSavedAnswer(keep),
+          createdAt: receivedAt,
+          id: attemptId,
+          partId: part.id,
+          stepId,
+          try: round,
+        },
+      ],
+      skipDuplicates: true,
+    });
+
+    // Another screen, or somebody else, already has that id.
+    if (count === 0) {
+      return { outcome: { status: "invalid" as const } };
+    }
+
+    await db.teamsOwnPart.updateMany({
+      data: { ...countTime(part, { now }), ...leaveExercise(readPlace(part), stepId) },
+      where: { id: part.id },
+    });
+
+    return { outcome };
+  },
+});
+
+/** A practice's unsent work goes once it's sent, and the screen opens on what came of it. */
+function leaveExercise(place: LessonPlace | undefined, stepId: string) {
+  if (place?.stepId !== stepId || place.view !== "exercise") {
+    return {};
+  }
+
+  const { draft: _draft, ...rest } = place;
+  return { place: toJson({ ...rest, view: "debrief" }) };
+}
+
+/** On the first screen with nothing done, they're only looking. */
+function isLooking(place: LessonPlace, { lesson: { steps } }: LoadedLesson): boolean {
+  return (
+    place.stepId === steps[0]?.id &&
+    place.guesses.length === 0 &&
+    place.examples.length === 0 &&
+    place.samples.length === 0 &&
+    place.draft === undefined
+  );
+}
+
+const movedSchema = z.object({ status: z.enum(["ignored", "updated"]) });
+
+export const keepPlace = defineOwnChange({
+  input: z.strictObject({ ...inRound, place: lessonPlaceSchema }),
+  load: loadToPlay,
+  name: "keepPlace",
+  output: movedSchema,
+  run: async ({ loaded, now, ...asking }, { place, round, version, ...named }) => {
+    const { actor, db, tx } = asking;
+    const opened = await openForChange(asking, named);
+
+    if (!loaded || (!opened.lesson.part && isLooking(place, loaded))) {
+      return { status: "ignored" as const };
+    }
+
+    const { part } = await holdOpenedPart({ actor, db, now, opened, tx, version });
+    const earlier = readPlace(part);
+
+    const next =
+      part.doneAt || round !== getRound(part)
+        ? null
+        : advanceLessonPlace({
+            place,
+            places: earlier ? [earlier] : [],
+            steps: loaded.screens.rows,
+          });
+
+    if (!next) {
+      return { status: "ignored" as const };
+    }
+
+    await db.teamsOwnPart.updateMany({
+      data: { ...countTime(part, { now }), place: toJson(next) },
+      where: { id: part.id },
+    });
+
+    return { status: "updated" as const };
+  },
+});
+
+/** Time counts only while the lesson is in front of them. */
+export const keepClock = defineOwnChange({
+  input: z.strictObject({
+    givenId: uuidSchema(),
+    lessonId: uuidSchema(),
+    state: z.enum(["paused", "running"]),
+  }),
+  name: "keepClock",
+  output: movedSchema,
+  run: async ({ now, ...asking }, { state, ...named }) => {
+    const { db, tx } = asking;
+    const { lesson } = await openForChange(asking, named);
+    const held = lesson.part && (await holdPart(tx, { db, partId: lesson.part.id }));
+
+    if (!held || held.part.doneAt) {
+      return { status: "ignored" as const };
+    }
+
+    await db.teamsOwnPart.updateMany({
+      data: countTime(held.part, { isLeaving: state === "paused", now }),
+      where: { id: held.part.id },
+    });
+
+    return { status: "updated" as const };
+  },
+});

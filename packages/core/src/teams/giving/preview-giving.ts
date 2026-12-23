@@ -42,7 +42,7 @@ export const listTargets = defineTeamsRead({
           _count: { select: { people: { where: { person: works } } } },
           people: {
             include: { person: { select: { id: true, name: true } } },
-            orderBy: [{ leads: "desc" }, { joinedOn: "asc" }, { personId: "asc" }],
+            orderBy: [{ leads: "desc" }, { person: { name: "asc" } }, { personId: "asc" }],
             take: FACES,
             where: { person: works },
           },

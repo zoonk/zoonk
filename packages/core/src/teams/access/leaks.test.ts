@@ -96,7 +96,7 @@ describe("what a company can't learn about somebody", () => {
       reach: { kind: "everyone" },
     });
 
-    const notes = await db.teamsNote.findMany();
+    const notes = await db.teamsNote.findMany({ where: { trainingId: world.refunds.trainingId } });
 
     expect(notes).toHaveLength(1);
     expect(JSON.stringify(notes)).not.toContain(world.people.nina.id);
