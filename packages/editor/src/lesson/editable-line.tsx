@@ -19,7 +19,7 @@ export type RowTools = { onDelete?: () => void; onDown?: () => void; onUp?: () =
 type Ask = { onAsk: React.ComponentProps<typeof AskForChange>["onAsk"]; place: LinePlace };
 
 type LineProps = {
-  /** Has our AI write the line again; not for one that's still empty. */
+  /** Has our AI write the line again; not for one that was empty when they opened it. */
   ask?: Ask;
   hint: string;
   language: string;
@@ -111,6 +111,7 @@ function useLeaveAfterPress(onLeave: () => void): () => void {
 
 function OpenLine({
   ask,
+  before,
   hint,
   language,
   line: { role, text },
@@ -118,9 +119,12 @@ function OpenLine({
   onChange,
   onClose,
   tools,
-}: LineProps & { onClose: () => void }) {
+}: LineProps & {
+  /** What it said when they opened it. */
+  before: string;
+  onClose: () => void;
+}) {
   const t = useExtracted();
-  const before = useRef(text);
   const leave = useLeaveAfterPress(onClose);
 
   const { isBold, pickedText, ref, save, toggle } = useBoldField({
@@ -134,7 +138,7 @@ function OpenLine({
 
   return (
     <div
-      className="flex flex-col gap-4 pb-2"
+      className="flex flex-col gap-4"
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) {
           leave();
@@ -154,7 +158,7 @@ function OpenLine({
         onInput={(event) => save(event.currentTarget)}
         onKeyDown={(event) => {
           if (event.key === "Escape") {
-            onChange(before.current);
+            onChange(before);
             onClose();
           } else if (canBold && (event.metaKey || event.ctrlKey) && event.key === "b") {
             event.preventDefault();
@@ -165,7 +169,7 @@ function OpenLine({
         role="textbox"
         tabIndex={0}
       />
-      <div className="flex flex-wrap items-start gap-2">
+      <div className="flex flex-wrap items-start gap-2 pb-2 empty:hidden">
         {canBold && (
           <Button
             aria-label={t({ description: "Makes the selected words bold.", message: "Bold" })}
@@ -182,7 +186,8 @@ function OpenLine({
         )}
         {marks && <MarkActions marks={marks} onClose={onClose} picked={pickedText} text={text} />}
         {tools && <RowActions {...tools} />}
-        {ask && text.trim() !== "" && (
+        {/* Not once they type in an empty line: it would move the page under them. */}
+        {ask && before.trim() !== "" && (
           <div className="min-w-0 flex-1 basis-52">
             <AskForChange line={text} onAsk={ask.onAsk} place={ask.place} />
           </div>
@@ -216,16 +221,14 @@ export function EditableLine({
 }) {
   const t = useExtracted();
   const wordsId = useId();
-  const [open, setOpen] = useState(false);
+  const [before, setBefore] = useState<string | null>(null);
   const { hint, language, line, marks, onChange } = edit;
   const isEmpty = line.text.trim() === "";
   const isLong = isTooLong(line.text, was);
 
   return (
     <div data-line="" data-missing={isMissing || undefined} id={id}>
-      {open ? (
-        <OpenLine {...edit} onClose={() => setOpen(false)} />
-      ) : (
+      {before === null ? (
         <div className="relative">
           <button
             aria-describedby={isEmpty ? undefined : wordsId}
@@ -237,7 +240,7 @@ export function EditableLine({
               isChanged && !isEmpty && "before:bg-selected-tint hover:before:bg-selected-tint",
               (isMissing || isLong) && "ring-destructive ring-1",
             )}
-            onClick={() => setOpen(true)}
+            onClick={() => setBefore(line.text)}
             type="button"
           />
           <div className="pointer-events-none relative" id={wordsId}>
@@ -250,6 +253,8 @@ export function EditableLine({
               ))}
           </div>
         </div>
+      ) : (
+        <OpenLine {...edit} before={before} onClose={() => setBefore(null)} />
       )}
       {isLong && (
         <p className="text-destructive-text mt-3 text-sm" role="alert">
