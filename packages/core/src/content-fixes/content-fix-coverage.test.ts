@@ -55,6 +55,8 @@ const NOT_FIXED: Record<string, string> = {
   Certificate: ONE_LEARNERS,
   "Chapter: merging": "Structure fixes rearrange existing rows only.",
   ChapterSource:
+  ContractPayment: SIGN_IN,
+  OrganizationContract: SIGN_IN,
     "Which pages a company's answer was written from, picked again when it's written again.",
   CodeLanguageDemand: BOOKKEEPING,
   CodeRun: ONE_LEARNERS,
