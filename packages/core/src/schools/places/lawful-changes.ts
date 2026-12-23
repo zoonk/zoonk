@@ -1,5 +1,5 @@
 import { type Place } from "./find-place";
-import { type AttendanceMinimum, type Source } from "./place-schema";
+import { type AttendanceMinimum, type Grade, type Source } from "./place-schema";
 import { matchGrade, ruleFor, rulesFor } from "./rule-for";
 import { getPassMark, getPassShare, isMarked } from "./scale-values";
 
@@ -16,14 +16,16 @@ const ROUNDING_NOISE = 1e-9;
 
 type Places = { chosen: Place; official: Place };
 
+function listGrades(place: Place): Grade[] {
+  return place.stages.flatMap((stage) => stage.grades);
+}
+
 /** Every grade of the school beside the place's own, which holds the law for it. */
 function pairGrades({ chosen, official }: Places) {
-  return chosen.stages
-    .flatMap((stage) => stage.grades)
-    .map((grade) => ({
-      grade: grade.key,
-      lawGrade: matchGrade({ grade, stages: official.stages })?.key ?? grade.key,
-    }));
+  return listGrades(chosen).map((grade) => ({
+    grade: grade.key,
+    lawGrade: matchGrade({ grade, stages: official.stages })?.key ?? grade.key,
+  }));
 }
 
 function isWeaker({ asked, law }: { asked: AttendanceMinimum | null; law: AttendanceMinimum }) {
@@ -75,16 +77,25 @@ function findBrokenMinimums({ chosen, official }: Places) {
   });
 }
 
-/** Where the law moves everyone on, such as Brazil's first two grades, marks can't hold a child. */
+/** Marks can't hold a child the law moves on, and nobody passes by default where it asks for marks. */
 function findBrokenPassing({ chosen, official }: Places) {
   return pairGrades({ chosen, official }).flatMap(({ grade, lawGrade }): BrokenRule[] => {
     const asked = ruleFor({ grade, rules: chosen.passing, stages: chosen.stages });
     const law = ruleFor({ grade: lawGrade, rules: official.passing, stages: official.stages });
 
-    return law?.kind === "always" && law.source && asked?.kind !== "always"
+    return law?.source && (law.kind === "always") !== (asked?.kind === "always")
       ? [{ asked: null, grade, least: null, rule: "passing", source: law.source }]
       : [];
   });
+}
+
+/** A grade's age finds its law, so one of the place's own grades keeps the age it has there. */
+export function findAgeIssues({ chosen, official }: Places): string[] {
+  const ages = new Map(listGrades(official).map(({ age, key }) => [key, age]));
+
+  return listGrades(chosen)
+    .filter(({ age, key }) => ages.has(key) && ages.get(key) !== age)
+    .map(({ key }) => `Grade ${key} is for age ${ages.get(key)} here`);
 }
 
 /** Under a legal minimum, only the law says which absences it ignores and what its codes mean. */

@@ -364,7 +364,21 @@ describe("what a school may change", () => {
     };
   }
 
+  function withAge(place: typeof brazil, changedKey: string): SchoolChanges {
+    const stages = place.stages.map((stage) => ({
+      ...stage,
+      grades: stage.grades.map((grade) =>
+        grade.key === changedKey ? { ...grade, age: 6 } : grade,
+      ),
+    }));
+
+    return { stages };
+  }
+
   it.each<[string, string, SchoolChanges]>([
+    ["an older grade with a younger one's age", "BR", withAge(brazil, "EM1")],
+    ["high school with a younger grade's age", "US-TX", withAge(texas, "9")],
+    ["everyone passing, whatever they learned", "US-TX", { passing: [{ kind: "always" }] }],
     ["a lower minimum", "BR", withMinimums({ share: 0.7 })],
     ["no minimum", "BR", { attendance: { ...brazil.attendance, minimums: [] } }],
     ["a minimum that holds nobody", "BR", withMinimums({ decides: false, share: 0.8 })],

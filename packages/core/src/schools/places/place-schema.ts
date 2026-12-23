@@ -56,23 +56,27 @@ const termChoiceSchema = z.strictObject({
   words: placeWordsSchema.optional(),
 });
 
-export const numberScaleSchema = z.strictObject({
-  ...reach,
-  bands: z
-    .array(z.strictObject({ from: z.number(), label: z.string().min(1) }))
-    .optional()
-    .describe("Labels shown for a number, best first, each from the worst number that earns it"),
-  better: z.enum(["higher", "lower"]),
-  key,
-  kind: z.literal("number"),
-  max: z.number(),
-  min: z.number(),
-  pass: z.number().optional(),
-  resultStep: z.number().positive().optional(),
-  rounding: z.enum(["down", "nearest", "up"]).default("nearest"),
-  step: z.number().positive(),
-});
-
+export const numberScaleSchema = z
+  .strictObject({
+    ...reach,
+    bands: z
+      .array(z.strictObject({ from: z.number(), label: z.string().min(1) }))
+      .optional()
+      .describe("Labels shown for a number, best first, each from the worst number that earns it"),
+    better: z.enum(["higher", "lower"]),
+    key,
+    kind: z.literal("number"),
+    max: z.number(),
+    min: z.number(),
+    pass: z.number().optional(),
+    resultStep: z.number().positive().optional(),
+    rounding: z.enum(["down", "nearest", "up"]).default("nearest"),
+    step: z.number().positive(),
+  })
+  .refine(
+    ({ max, min, pass }) => min < max && (pass === undefined || (min <= pass && pass <= max)),
+    "A scale goes from its lowest to its highest mark, with the pass mark between them",
+  );
 export type NumberScale = z.input<typeof numberScaleSchema>;
 
 export const levelScaleSchema = z.strictObject({
@@ -82,6 +86,10 @@ export const levelScaleSchema = z.strictObject({
   levels: z
     .array(z.strictObject({ key, label: localizedSchema, value: z.number() }))
     .min(2)
+    .refine(
+      (levels) => new Set(levels.map(({ value }) => value)).size === levels.length,
+      "Each level has its own value",
+    )
     .describe("From the lowest to the highest"),
   pass: key.optional(),
 });

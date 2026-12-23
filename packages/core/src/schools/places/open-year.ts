@@ -1,7 +1,7 @@
 import { addIsoDays, daysBetweenIsoDays } from "@zoonk/utils/calendar-day";
 import { findDates, getWeekday } from "./date-rules";
 import { type Place, findPlace } from "./find-place";
-import { type BrokenRule, findBrokenRules, findCodeIssues } from "./lawful-changes";
+import { type BrokenRule, findAgeIssues, findBrokenRules, findCodeIssues } from "./lawful-changes";
 import { type PlaceFile, type SchoolChanges } from "./place-schema";
 import { type YearRules, yearRulesSchema } from "./year-schema";
 
@@ -138,7 +138,11 @@ export function openYear({
 
   const broken = findBrokenRules({ chosen, official });
 
-  const codeIssues = findCodeIssues({ chosen, official });
+  const unlawful = [
+    ...findAgeIssues({ chosen, official }),
+    ...findCodeIssues({ chosen, official }),
+  ];
+
   const yearDates = getYearDates({ dates, place: chosen, year });
   const holidays = listHolidays({ ...yearDates, place: chosen });
 
@@ -162,9 +166,9 @@ export function openYear({
     words: chosen.terms[0]?.words ?? {},
   });
 
-  if (!parsed.success || broken.length > 0 || codeIssues.length > 0) {
+  if (!parsed.success || broken.length > 0 || unlawful.length > 0) {
     const invalid = parsed.error?.issues.map(({ message }) => message) ?? [];
-    return { broken, issues: [...codeIssues, ...invalid], ok: false };
+    return { broken, issues: [...unlawful, ...invalid], ok: false };
   }
 
   return { ok: true, rules: parsed.data };
