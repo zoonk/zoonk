@@ -95,7 +95,9 @@ describe(startUploadReading, () => {
       visibility: "private",
     });
 
-    vi.mocked(transcribeMaterial).mockResolvedValue(taskResult({ text: "Scanned drawing" }));
+    vi.mocked(transcribeMaterial).mockResolvedValue(
+      taskResult({ missingWriting: false, text: "Scanned drawing" }),
+    );
 
     try {
       const runId = await startUploadReading(source.id);
@@ -319,7 +321,7 @@ describe(goalUnderstandingWorkflow, () => {
           throw new Error("Transcription service is unavailable");
         }
 
-        return taskResult({ text });
+        return taskResult({ missingWriting: false, text });
       });
 
       const user = await userFixture();

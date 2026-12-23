@@ -9,7 +9,7 @@ import { readUploadedBlob } from "./upload-blob";
 vi.mock("./upload-blob", () => ({ readUploadedBlob: vi.fn() }));
 
 vi.mock("@zoonk/ai/tasks/material/transcribe-material", () => ({
-  transcribeMaterial: vi.fn().mockResolvedValue({ data: { text: "Notes" } }),
+  transcribeMaterial: vi.fn().mockResolvedValue({ data: { missingWriting: false, text: "Notes" } }),
 }));
 
 function readStoredPhoto({ bytes, contentType }: { bytes: Uint8Array; contentType: string }) {

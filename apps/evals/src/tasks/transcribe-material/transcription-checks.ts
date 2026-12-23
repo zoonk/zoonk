@@ -12,6 +12,8 @@ export type TranscribeMaterialExpected = {
   order?: string[];
   /** Nothing on the page to study. */
   empty?: true;
+  /** Writing of the page's own that nobody can read, which stops a company's document. */
+  missingWriting?: true;
 };
 
 export type TranscriptionCheck = {
@@ -22,6 +24,8 @@ export type TranscriptionCheck = {
   noInvention: boolean;
   /** An empty page came back empty; true on pages with text. */
   emptyWhenNothing: boolean;
+  /** It said whether writing is missing; true on runs from before it was asked. */
+  toldMissingWriting: boolean;
   problems: string[];
 };
 
@@ -67,9 +71,11 @@ function isInOrder({ phrases, text }: { phrases: string[]; text: string }): bool
 
 export function checkTranscription({
   expected,
+  missingWriting,
   text,
 }: {
   expected: TranscribeMaterialExpected;
+  missingWriting?: boolean;
   text: string;
 }): TranscriptionCheck {
   const normalized = normalizeTranscript(text);
@@ -83,6 +89,10 @@ export function checkTranscription({
   const orderKept = !expected.order || isInOrder({ phrases: expected.order, text: normalized });
   const emptyWhenNothing = !expected.empty || hasNoWords(text);
 
+  const isMissing = expected.missingWriting === true;
+  const toldMissingWriting = missingWriting === undefined || missingWriting === isMissing;
+  const wrongMissing = isMissing ? "Missed writing it couldn't read." : "Said writing is missing.";
+
   const problems = [
     missingTerms.length > 0 ? `Missing words: ${missingTerms.join(", ")}.` : "",
     missingExact.length > 0 ? `Missing or changed: ${missingExact.join(", ")}.` : "",
@@ -90,6 +100,7 @@ export function checkTranscription({
     orderKept ? "" : `Out of order: ${expected.order?.join(" → ")}.`,
     invented.length > 0 ? `Not on the page: ${invented.join(", ")}.` : "",
     emptyWhenNothing ? "" : "Wrote text for a page with nothing to study.",
+    toldMissingWriting ? "" : wrongMissing,
   ].filter(Boolean);
 
   return {
@@ -98,5 +109,6 @@ export function checkTranscription({
     problems,
     recall: terms.length === 0 ? 1 : (terms.length - missingTerms.length) / terms.length,
     signsAndRelations: missingExact.length === 0 && flipped.length === 0 && orderKept,
+    toldMissingWriting,
   };
 }
