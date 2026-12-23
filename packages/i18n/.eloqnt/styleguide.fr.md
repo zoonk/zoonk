@@ -41,6 +41,9 @@
 - “claim” (a company's page, by proving the website is theirs): “revendiquer”; “take down” (a page): “retirer”
 - “owner” / “admin” (of a company's page): “propriétaire” / “administrateur”
 - On a company's bill, “finished lesson”: “leçon terminée”; “AI usage”: “utilisation de l’IA”; “billing month”: “mois de facturation”
+- “approve” (a change someone suggested): “approuver”; “turn down”: “rejeter”
+- “cancel” (a subscription): “résilier”, never “annuler”
+- “record” (of a domain): “enregistrement”, never “données”; a company's “job”: “offre d’emploi”
 
 ## Feature names and states
 

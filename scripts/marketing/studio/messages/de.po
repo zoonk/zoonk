@@ -243,7 +243,7 @@ msgstr "Neuer Kurs"
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.Smgdyb"
 msgid "book guests in other time zones…"
-msgstr "Gäste in anderen Zeitzonen buchen…"
+msgstr "Termine mit Gästen in anderen Zeitzonen buchen…"
 
 #. Starts the sentence a company finishes to ask for a course: “People will be able to book guests in other time zones”.
 #: src/demo/brand-dashboard.tsx
@@ -327,7 +327,7 @@ msgstr "Suchen"
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.mibtMa"
 msgid "Add a file or link"
-msgstr "Datei oder Link hinzufügen"
+msgstr "Datei oder Link"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.a9Ylns"
@@ -347,7 +347,7 @@ msgstr "Wie soll dein Kaffee schmecken?"
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.E_LbZs"
 msgid "load a machine overnight…"
-msgstr "Eine Maschine über Nacht laufen lassen…"
+msgstr "eine Maschine über Nacht beladen…"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.cvr2V8"
@@ -357,7 +357,7 @@ msgstr "Was möchtest du automatisieren?"
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.9pb2fs"
 msgid "get paid before every call…"
-msgstr "Vor jedem Gespräch bezahlt werden…"
+msgstr "vor jedem Gespräch bezahlt werden…"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.xAcgfq"
@@ -373,7 +373,7 @@ msgstr "my-chain.jpg"
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.141KTD"
 msgid "stop my chain slipping on hills"
-msgstr "Verhindern, dass meine Kette am Berg abspringt"
+msgstr "verhindern, dass meine Kette am Berg durchrutscht"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.qYRSfL"
@@ -393,7 +393,7 @@ msgstr "Dein Ziel"
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.PHD0uD"
 msgid "Stop the chain slipping on hills"
-msgstr "Verhindern, dass die Kette am Berg abspringt"
+msgstr "Verhindern, dass die Kette am Berg durchrutscht"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.ojy0Aw"
@@ -526,7 +526,7 @@ msgstr "20 g Kaffee, 320 g Wasser"
 #: src/demo/brand-pieces.tsx
 msgctxt "brandDemo.M7KMFG"
 msgid "Move the robot until it reaches both boxes"
-msgstr "Bewege den Roboter, bis er beide Kästchen erreicht"
+msgstr "Bewege den Roboter, bis er beide Kisten erreicht"
 
 #: src/demo/brand-plan.tsx
 msgctxt "brandDemo.QU002v"

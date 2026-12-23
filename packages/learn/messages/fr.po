@@ -2002,6 +2002,7 @@ msgctxt "QRnLkX"
 msgid "Comes with your buddy"
 msgstr "Incluses avec ton binôme"
 
+#. [buddy] Opens changing the buddy. {buddy} is its name.
 #: src/buddies/buddy-menu.tsx
 msgctxt "wjFAMp"
 msgid "Change {buddy}"
@@ -3079,7 +3080,7 @@ msgstr "Combats remportés"
 #: src/company/problem-box.tsx
 msgctxt "mibtMa"
 msgid "Add a file or link"
-msgstr "Ajouter un fichier ou un lien"
+msgstr "Fichier ou lien"
 
 #. The name of a line saying what we saw in the photo a person sent.
 #: src/company/request-facts.tsx
@@ -3676,6 +3677,7 @@ msgctxt "viNhrP"
 msgid "{time} long"
 msgstr "{time} au total"
 
+#. [date-and-time] An exam day's date, then the time it starts.
 #: src/exam/exam-format-section.tsx
 msgctxt "QGnOZU"
 msgid "{date} at {time}"
@@ -9377,7 +9379,7 @@ msgstr "Mets un objectif en pause dans ton Plan ou abonne-toi pour en suivre plu
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.2ZtHmU"
 msgid "Pause one in your Plan to start another."
-msgstr "Mets ton plan en pause pour en commencer un autre"
+msgstr "Mets un objectif en pause dans ton Plan pour en commencer un autre."
 
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.bfkD6F"

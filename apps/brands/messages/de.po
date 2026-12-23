@@ -10,25 +10,25 @@ msgstr ""
 #: src/app/[lang]/page.tsx
 msgctxt "jji4HO"
 msgid "Type your company’s website and get a page where customers bring a problem and learn to solve it with your products. See it before you pay."
-msgstr "Gib die Website deines Unternehmens ein und erhalte eine Seite, auf der Kunden mit einem Problem kommen und lernen, es mit deinen Produkten zu lösen. Sieh sie dir an, bevor du zahlst."
+msgstr "Gib die Website deines Unternehmens ein und erhalte eine Seite, auf die Kunden mit einem Problem kommen und lernen, es mit deinen Produkten zu lösen. Sieh sie dir an, bevor du zahlst."
 
 #. The companies' site's title in search results and the browser tab.
 #: src/app/[lang]/page.tsx
 msgctxt "0Hw6ww"
 msgid "Zoonk for Brands: turn your website into an academy"
-msgstr "Zoonk für Unternehmen: Mach deine Website zur Lernakademie"
+msgstr "Zoonk für Unternehmen: Mach deine Website zur Akademie"
 
 #. The companies' site's headline: what a company does, then what it gets, a place where its customers learn. <em> marks the part on its own line.
 #: src/app/[lang]/page.tsx
 msgctxt "lQDr1k"
 msgid "Type your website. <em>Get your academy.</em>"
-msgstr "Gib deine Website ein. <em>Erhalte deine Lernplattform.</em>"
+msgstr "Gib deine Website ein. <em>Hol dir deine Akademie.</em>"
 
 #. The companies' prices page in search results.
 #: src/app/[lang]/pricing/page.tsx
 msgctxt "0ewi2k"
 msgid "Your company’s learning page costs {month} a month, plus {lesson} for each lesson a person finishes and the AI your page uses. Set a monthly limit if you want one."
-msgstr "Deine Lernseite fürs Unternehmen kostet {month} im Monat, dazu kommen {lesson} für jede Lektion, die jemand abschließt, und die KI, die deine Seite nutzt. Wenn du möchtest, leg ein monatliches Limit fest."
+msgstr "Die Lernseite deines Unternehmens kostet {month} im Monat, dazu kommen {lesson} für jede Lektion, die jemand abschließt, und die KI, die deine Seite nutzt. Wenn du möchtest, leg ein Monatslimit fest."
 
 #: src/app/[lang]/pricing/page.tsx
 #: src/components/site-header.tsx
@@ -40,7 +40,7 @@ msgstr "Preise"
 #: src/app/[lang]/terms/page.tsx
 msgctxt "LAkajr"
 msgid "What your company agrees to when it has a page on Zoonk: people’s data, email, prices, and canceling."
-msgstr "Worauf sich dein Unternehmen einlässt, wenn es eine Seite bei Zoonk hat: Daten von Personen, E-Mails, Preise und Kündigungen."
+msgstr "Was dein Unternehmen mit einer Seite bei Zoonk vereinbart: Daten von Personen, E-Mails, Preise und Kündigung."
 
 #: src/app/[lang]/terms/page.tsx
 msgctxt "7k9Z3B"
@@ -93,7 +93,7 @@ msgstr "etwa {price}"
 #: src/components/bill-card.tsx
 msgctxt "bill.YtUcA-"
 msgid "A month"
-msgstr "Ein Monat"
+msgstr "Pro Monat"
 
 #. In a drawn chat, what a company's founder types to their own AI, such as Claude. The company is a made-up bike shop.
 #: src/components/home-ai-idea.tsx
@@ -111,7 +111,7 @@ msgstr "47 Personen haben gefragt, wie man einen Gepäckträger montiert. Bisher
 #: src/components/home-ai-idea.tsx
 msgctxt "sNwogq"
 msgid "The policy is ready for you to read:"
-msgstr "Der Vorschlag kann jetzt gelesen werden:"
+msgstr "Du kannst die neue Richtlinie jetzt lesen:"
 
 #. In the drawn chat, a lesson's line before the change, crossed out.
 #: src/components/home-ai-idea.tsx
@@ -129,7 +129,7 @@ msgstr "Jeder Artikel kann innerhalb von 60 Tagen mit Kassenbon zurückgegeben w
 #: src/components/home-ai-idea.tsx
 msgctxt "WCaf5C"
 msgid "Approve"
-msgstr "Zulassen"
+msgstr "Genehmigen"
 
 #. On the companies' site: a company runs its page by asking its own AI, such as Claude or ChatGPT, and approves what it suggests. <em> marks the part on its own line.
 #: src/components/home-ai-idea.tsx
@@ -231,13 +231,13 @@ msgstr "Die Seite einer Buchungs-App mit Zeiten, die in zwei Städten aufeinande
 #: src/components/home-ideas.tsx
 msgctxt "TV8uOb"
 msgid "A robot maker’s page, with a robot to move until it reaches both boxes."
-msgstr "Die Seite eines Roboterherstellers mit einem Roboter, den man bewegen muss, bis er beide Kästen erreicht."
+msgstr "Die Seite eines Roboterherstellers mit einem Roboter, den man bewegen muss, bis er beide Kisten erreicht."
 
 #. On the companies' site: a company adds its documents and we write lessons from them. <em> marks the part on its own line.
 #: src/components/home-ideas.tsx
 msgctxt "OFcoWt"
 msgid "Drop your docs. <em>We write the lessons.</em>"
-msgstr "Lade deine Unterlagen hoch. <em>Wir erstellen die Lektionen.</em>"
+msgstr "Lade deine Dokumente hoch. <em>Wir erstellen die Lektionen.</em>"
 
 #. Under “Drop your docs. We write the lessons.”
 #: src/components/home-ideas.tsx
@@ -249,7 +249,7 @@ msgstr "Ein Hilfebereich, eine PDF-Datei, ein Ordner auf GitHub. Deine Seite fun
 #: src/components/home-ideas.tsx
 msgctxt "w3-9Z2"
 msgid "A company’s documents."
-msgstr "Unterlagen eines Unternehmens."
+msgstr "Dokumente eines Unternehmens."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
@@ -327,7 +327,7 @@ msgstr "Startseite"
 #: src/components/price-questions.tsx
 msgctxt "DLiJzk"
 msgid "Writing your lessons and answering people’s questions. A lesson is written once and reused, and you can set a monthly limit for all of it."
-msgstr "Lektionen erstellen und Fragen beantworten. Jede Lektion wird einmal erstellt und dann wiederverwendet. Dafür kannst du ein monatliches Limit festlegen."
+msgstr "Lektionen erstellen und Fragen beantworten. Jede Lektion wird einmal erstellt und dann wiederverwendet. Für alles zusammen kannst du ein Monatslimit festlegen."
 
 #. A company asking about the AI line on its bill.
 #: src/components/price-questions.tsx
@@ -339,7 +339,7 @@ msgstr "Was bedeutet KI-Nutzung?"
 #: src/components/price-questions.tsx
 msgctxt "FtpDGD"
 msgid "Not if you set a monthly limit. When you reach it, nobody is stopped in the middle of a lesson, and new lessons use each person’s own Zoonk plan."
-msgstr "Nicht, wenn du ein monatliches Limit festlegst. Wenn es erreicht ist, wird niemand mitten in einer Lektion gestoppt. Neue Lektionen werden über den jeweiligen Zoonk-Plan abgerechnet."
+msgstr "Nicht, wenn du ein Monatslimit festlegst. Wenn es erreicht ist, wird niemand mitten in einer Lektion gestoppt. Neue Lektionen laufen dann über den eigenen Zoonk-Tarif jeder Person."
 
 #. A company asking whether it can pay more than it expected.
 #: src/components/price-questions.tsx
@@ -375,7 +375,7 @@ msgstr "Kann ich meine eigene Domain verwenden?"
 #: src/components/price-questions.tsx
 msgctxt "orqXhP"
 msgid "Your page stays up at its zoonk.app address, where people keep learning on their own Zoonk plan. You can keep using your lessons, and export them from your dashboard."
-msgstr "Deine Seite bleibt unter ihrer zoonk.app-Adresse erreichbar, sodass andere mit ihrem eigenen Zoonk-Plan weiterlernen können. Du kannst deine Lektionen weiterhin nutzen und sie über dein Dashboard exportieren."
+msgstr "Deine Seite bleibt unter ihrer zoonk.app-Adresse erreichbar, und Menschen lernen dort mit ihrem eigenen Zoonk-Tarif weiter. Du kannst deine Lektionen weiterhin nutzen und sie über dein Dashboard exportieren."
 
 #. A company asking what happens to its page after it stops paying.
 #: src/components/price-questions.tsx
@@ -423,7 +423,7 @@ msgstr "Deine Seite über deine eigene KI steuern"
 #: src/components/prices.tsx
 msgctxt "YqQdf_"
 msgid "Any of {count} languages"
-msgstr "Beliebige {count} Sprachen"
+msgstr "Auswahl aus {count} Sprachen"
 
 #. The button that makes a company's learning page from its website. The page can be seen before paying.
 #: src/components/prices.tsx
@@ -435,13 +435,13 @@ msgstr "Meine Seite erstellen"
 #: src/components/prices.tsx
 msgctxt "JZ3Gq7"
 msgid "Pay as <em>they learn.</em>"
-msgstr "Zahle, während <em>sie lernen.</em>"
+msgstr "Zahle, wenn <em>sie lernen.</em>"
 
 #. The last question on the companies' site, over the box where a visitor types their website. <em> marks the part on its own line.
 #: src/components/site-closing.tsx
 msgctxt "AaOY8U"
 msgid "So, what’s <em>your website?</em>"
-msgstr "Und, wie lautet <em>deine Website?</em>"
+msgstr "Und wie lautet <em>deine Website?</em>"
 
 #: src/components/site-footer.tsx
 msgctxt "k7JNE3"
@@ -543,4 +543,4 @@ msgstr "Sieh dir deine Seite an, bevor du zahlst."
 #: src/lib/page-metadata.ts
 msgctxt "aVpkQf"
 msgid "Type your website. Get your academy."
-msgstr "Gib deine Website ein. Erhalte deine Lernplattform."
+msgstr "Gib deine Website ein. Hol dir deine Akademie."

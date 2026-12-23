@@ -150,7 +150,7 @@ msgstr "Réserver une salle pour la réunion"
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.vzZDNU"
 msgid "Needs a lesson"
-msgstr "Nécessite une leçon"
+msgstr "Sans leçon"
 
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.OJ6_Uk"
@@ -176,7 +176,7 @@ msgstr "Envoyer un rappel par SMS"
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.jBT2Gq"
 msgid "Has a lesson"
-msgstr "A une leçon"
+msgstr "Avec une leçon"
 
 #: src/demo/brand-dashboard.tsx
 #: src/demo/brand-frame.tsx
@@ -327,7 +327,7 @@ msgstr "Rechercher"
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.mibtMa"
 msgid "Add a file or link"
-msgstr "Ajouter un fichier ou un lien"
+msgstr "Fichier ou lien"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.a9Ylns"
@@ -347,7 +347,7 @@ msgstr "Quel goût veux-tu donner à ton café ?"
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.E_LbZs"
 msgid "load a machine overnight…"
-msgstr "faire tourner une machine toute la nuit…"
+msgstr "charger une machine pendant la nuit…"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.cvr2V8"
@@ -373,7 +373,7 @@ msgstr "my-chain.jpg"
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.141KTD"
 msgid "stop my chain slipping on hills"
-msgstr "empêcher ma chaîne de dérailler dans les côtes"
+msgstr "empêcher ma chaîne de sauter dans les côtes"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.qYRSfL"
@@ -393,7 +393,7 @@ msgstr "Ton objectif"
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.PHD0uD"
 msgid "Stop the chain slipping on hills"
-msgstr "Empêcher la chaîne de dérailler dans les côtes"
+msgstr "Empêcher la chaîne de sauter dans les côtes"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.ojy0Aw"
@@ -526,7 +526,7 @@ msgstr "20 g de café, 320 g d’eau"
 #: src/demo/brand-pieces.tsx
 msgctxt "brandDemo.M7KMFG"
 msgid "Move the robot until it reaches both boxes"
-msgstr "Déplace le robot jusqu’à ce qu’il atteigne les deux cases"
+msgstr "Déplace le robot jusqu’à ce qu’il atteigne les deux caisses"
 
 #: src/demo/brand-plan.tsx
 msgctxt "brandDemo.QU002v"
@@ -558,7 +558,7 @@ msgstr "pour les entreprises"
 #: src/demo/brand-share-card.tsx
 msgctxt "brandDemo.lQDr1k"
 msgid "Type your website. <em>Get your academy.</em>"
-msgstr "Saisis l’adresse de ton site. <em>Crée ton académie.</em>"
+msgstr "Saisis ton site. <em>Crée ton académie.</em>"
 
 #. The city name London, where an example practice call is set.
 #: src/demo/demo-call-story.ts

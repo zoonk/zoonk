@@ -44,7 +44,12 @@ function MemberMenu({ member }: { member: Member }) {
       <DropdownMenuTrigger
         render={
           <Button
-            aria-label={t("Change {name}", { name: member.name })}
+            aria-label={t({
+              description:
+                "[team-member] Names the menu that changes a teammate's role or takes them off the team. {name} is a person.",
+              message: "Change {name}",
+              values: { name: member.name },
+            })}
             busy={pending}
             edge="end"
             size="icon-sm"

@@ -116,7 +116,7 @@ msgstr "Une image est en cours de création."
 #: src/brands/review-words.ts
 msgctxt "7PzPay"
 msgid "A picture for this couldn’t be drawn, so it can’t be published."
-msgstr "L’image n’a pas pu être créée et ne peut donc pas être publiée."
+msgstr "L’image n’a pas pu être créée, la modification ne peut donc pas être publiée."
 
 #: src/brands/review-words.ts
 msgctxt "x_Gquu"
@@ -348,7 +348,7 @@ msgstr "Sera supprimé."
 #: src/brands/review-words.ts
 msgctxt "1gXi-U"
 msgid "This comes back."
-msgstr "Revient."
+msgstr "Sera rétabli."
 
 #. A new version of a company's product.
 #: src/brands/review-words.ts
@@ -414,7 +414,7 @@ msgstr "Ton équipe uniquement"
 #: src/brands/review-words.ts
 msgctxt "Fv1ZSz"
 msgid "Closed"
-msgstr "Fermé"
+msgstr "Fermée"
 
 #: src/brands/review-words.ts
 msgctxt "JfG49w"
@@ -444,7 +444,7 @@ msgstr "Mettre ton cours à jour vers {release} ?"
 #: src/brands/reviewed-changes.tsx
 msgctxt "C9MorO"
 msgid "{count, plural, one {Write this lesson again?} other {Write # lessons again?}}"
-msgstr "{count, plural, =1 {Réécrire cette leçon ?} one {Réécrire # leçons ?} other {Réécrire # leçons ?}}"
+msgstr "{count, plural, =1 {Préparer cette leçon à nouveau ?} one {Préparer # leçon à nouveau ?} other {Préparer # leçons à nouveau ?}}"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "jBwbMK"
@@ -494,7 +494,7 @@ msgstr "{count, plural, =0 {Aucune modification retirée} one {Cette modificatio
 #: src/brands/reviewed-changes.tsx
 msgctxt "8UaGIX"
 msgid "{count, plural, one {This change was turned down} other {These changes were turned down}}"
-msgstr "{count, plural, =0 {Aucune modification refusée} one {Cette modification a été refusée} other {Ces modifications ont été refusées}}"
+msgstr "{count, plural, =0 {Aucune modification rejetée} one {Cette modification a été rejetée} other {Ces modifications ont été rejetées}}"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "b3tz2A"
@@ -529,12 +529,12 @@ msgstr "Publié"
 #: src/brands/reviewed-changes.tsx
 msgctxt "O5oLKi"
 msgid "Turned down"
-msgstr "Refusé"
+msgstr "Rejetée"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "J2RR_D"
 msgid "Taken back"
-msgstr "Retiré"
+msgstr "Retirée"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "0VzMAX"
@@ -544,7 +544,7 @@ msgstr "Environ {price} d’utilisation de l’IA, facturée à ton entreprise."
 #: src/brands/reviewed-changes.tsx
 msgctxt "NLI2h5"
 msgid "Your monthly limit is full, so they wait until there’s room."
-msgstr "La limite mensuelle est atteinte, ils attendent donc qu’il y ait de la place."
+msgstr "Ta limite mensuelle est atteinte, il faut donc attendre qu’elle le permette à nouveau."
 
 #: src/brands/shared-companies-section.tsx
 msgctxt "Y5ADRe"
@@ -758,7 +758,7 @@ msgstr "Réessayer"
 #: src/company/request-client.tsx
 msgctxt "9tnhuB"
 msgid "This one goes beyond {company}"
-msgstr "Celui-ci ne correspond pas à {company}"
+msgstr "Ça dépasse ce que propose {company}"
 
 #. Title over the box when what a person wrote or sent doesn't say what they want to do.
 #: src/company/request-client.tsx

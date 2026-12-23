@@ -49,6 +49,10 @@
 - “claim” (a company's page, by proving the website is theirs): “übernehmen”; “take down” (a page): “entfernen”
 - “owner” / “admin” (of a company's page): “Inhaber” / “Admin”; name the page the first time (“Inhaber der Seite”), since “Inhaber” alone reads as the owner of the business
 - On a company's bill, “finished lesson”: “abgeschlossene Lektion”; “AI usage”: “KI-Nutzung”; “billing month”: “Abrechnungsmonat”
+- “approve” (a change someone suggested): “genehmigen”, never “bestätigen”, which is “confirm”; “monthly limit”: “Monatslimit”
+- New lessons “use each learner's own Zoonk plan”: “laufen über den eigenen Zoonk-Tarif jeder Person”, never “abgerechnet”, which reads as a charge
+- “team-only” (a course or document): “teaminterne Kurse und Dokumente”, never “Kurse nur für das Team” after “erlauben” or “zeigen”
+- “practice interview” (for a job): “Übungsgespräch”
 
 ## Feature names and states
 

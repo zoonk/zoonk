@@ -1887,7 +1887,7 @@ msgctxt "s1e4Tz"
 msgid "Get ready for this job at {brand} with a short plan of lessons and a practice interview."
 msgstr "짧은 레슨 계획과 모의 면접으로 {brand}의 이 일자리를 준비해 보세요."
 
-#. A search result's title for a company's job. {job} is its title.
+#. [job-at-company] A search result's title for a company's job. {job} is its title.
 #: src/app/[lang]/b/[brandSlug]/jobs/[openingSlug]/page.tsx
 msgctxt "mMDwKL"
 msgid "{job} at {brand}"

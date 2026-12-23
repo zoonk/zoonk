@@ -46,7 +46,7 @@ export function FreshHome({
   const t = useExtracted();
 
   return (
-    <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
+    <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <div className="bg-muted flex flex-col gap-5 rounded-2xl p-4 sm:p-8">
         <span className="bg-background border-input flex min-h-9 w-fit max-w-full items-center gap-2 rounded-lg border ps-3 pe-1 text-sm font-medium">
           <GlobeIcon aria-hidden="true" className="size-4 shrink-0" />
