@@ -2,7 +2,8 @@ import { Prices } from "@/components/prices";
 import { Questions } from "@/components/questions";
 import { SitePage } from "@/components/site-page";
 import { getPageMetadata } from "@/lib/page-metadata";
-import { TEAM_PRICES, type TeamCurrency } from "@zoonk/company-prices/team-amounts";
+import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
+import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { formatPrice } from "@zoonk/utils/currency";
@@ -10,7 +11,7 @@ import { type Metadata } from "next";
 import { useExtracted } from "next-intl";
 import { getExtracted } from "next-intl/server";
 
-export async function getPricingMetadata(currency: TeamCurrency): Promise<Metadata> {
+export async function getPricingMetadata(currency: BillCurrency): Promise<Metadata> {
   const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
 
   return getPageMetadata({
@@ -25,7 +26,7 @@ export async function getPricingMetadata(currency: TeamCurrency): Promise<Metada
   });
 }
 
-function PriceQuestions({ currency }: { currency: TeamCurrency }) {
+function PriceQuestions({ currency }: { currency: BillCurrency }) {
   const t = useExtracted();
   const locale = useAppLocale();
   const { call, chat, lesson, person } = TEAM_PRICES[currency];
@@ -130,7 +131,7 @@ function PriceQuestions({ currency }: { currency: TeamCurrency }) {
   return <Questions items={items} />;
 }
 
-export function PricingPage({ currency }: { currency: TeamCurrency }) {
+export function PricingPage({ currency }: { currency: BillCurrency }) {
   return (
     <SitePage currency={currency} path="/pricing" tone="peach">
       <Prices currency={currency} first />

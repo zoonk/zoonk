@@ -8,6 +8,12 @@ import { FirstDay, NewHire } from "./team-first-month";
 import { FormulaLesson } from "./team-lesson";
 import { PersonPage, WhatTheySee } from "./team-person";
 import { RequiredCourse, RequiredLibrary } from "./team-required";
+import {
+  RequiredBrazil,
+  RequiredEurope,
+  RequiredKingdom,
+  RequiredStates,
+} from "./team-required-places";
 import { TeamShareCard } from "./team-share-card";
 import { ColleagueAnswers, ColleaguePlays, OwnSituation, SituationPage } from "./team-situations";
 
@@ -30,6 +36,10 @@ export const TEAM_SCREENS: Readonly<Record<string, ComponentType>> = {
   "team-own-situation": OwnSituation,
   "team-person": PersonPage,
   "team-required": RequiredCourse,
+  "team-required-brazil": RequiredBrazil,
+  "team-required-europe": RequiredEurope,
+  "team-required-kingdom": RequiredKingdom,
+  "team-required-states": RequiredStates,
   "team-sales-call": HotelCall,
   "team-sales-end": HotelCallEnd,
   "team-share-card": TeamShareCard,

@@ -1,0 +1,21 @@
+/// An official page a law's card cites, read again on a schedule by code alone. When it says something else, staff
+/// read the new words against the card. It's about public pages, so it names no company and no person.
+model LawText {
+  /// The official address, as the card cites it.
+  url          String    @id
+  /// The page's words when a person last checked the card against them, and their hash. Null until the first read.
+  words        String?
+  textHash     String?   @map("text_hash")
+  /// The last time it answered.
+  readAt       DateTime? @map("read_at")
+  /// Reads in a row that failed, or that wanted a person: staff open that one by hand.
+  failures     Int       @default(0)
+  /// What it says now, while that differs from `words` and nobody has settled it.
+  changedWords String?   @map("changed_words")
+  changedAt    DateTime? @map("changed_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @default(now()) @updatedAt @map("updated_at")
+
+  @@index([changedAt], map: "law_texts_changed_idx", where: raw("changed_at IS NOT NULL"))
+  @@map("law_texts")
+}

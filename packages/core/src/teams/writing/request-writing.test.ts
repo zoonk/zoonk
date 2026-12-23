@@ -241,6 +241,23 @@ describe(requestCourseWriting, () => {
     ).resolves.toStrictEqual({ status: "freeUsed" });
   });
 
+  it("never writes another company's course, and sets nothing aside for it", async () => {
+    const [{ organizationId }, other] = await Promise.all([makeCompany(), makeCompany()]);
+
+    const [user, theirs] = await Promise.all([
+      userFixture(),
+      makeTraining(other.organizationId),
+      subscribe(organizationId),
+    ]);
+
+    await expect(
+      write({ organizationId, training: theirs, userId: user.id }),
+    ).resolves.toStrictEqual({ status: "notFound" });
+
+    await expect(readHolds(organizationId)).resolves.toStrictEqual([]);
+    await expect(listOwed(user.id)).resolves.toStrictEqual([]);
+  });
+
   it("is on the bill of a company with a plan, and leaves its free course alone", async () => {
     const { db, organizationId } = await makeCompany();
     const [user] = await Promise.all([userFixture(), subscribe(organizationId)]);

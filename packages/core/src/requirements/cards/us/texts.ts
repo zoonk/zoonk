@@ -289,3 +289,11 @@ export const NIST_AI: OfficialText = {
   title: "AI RMF Core",
   url: "https://airc.nist.gov/airmf-resources/airmf/5-sec-core/",
 };
+
+export const OSHA_TRUCKS: OfficialText = {
+  id: "osha-1910-178",
+  name: "OSHA 1910.178",
+  readOn: "2026-12-23",
+  title: "29 CFR 1910.178, Powered industrial trucks",
+  url: "https://www.ecfr.gov/current/title-29/section-1910.178",
+};

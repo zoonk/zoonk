@@ -65,7 +65,7 @@ export const listPlusLearnerCosts = cacheAdminData(async (timeZone: string) => {
         SELECT DISTINCT ON (reference_id)
           reference_id AS id, billing_interval, provider, status
         FROM subscriptions
-        WHERE plan != 'free'
+        WHERE plan = ${PLUS_PLAN.name}
           AND status IN ('active', 'trialing')
           AND (provider != 'apple' OR (ended_at IS NULL AND period_end > NOW()))
         ORDER BY reference_id, id DESC

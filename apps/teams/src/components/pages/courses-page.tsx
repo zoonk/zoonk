@@ -3,7 +3,8 @@ import { Piece } from "@/components/pieces";
 import { SitePage } from "@/components/site-page";
 import { TeamBox } from "@/components/team-box";
 import { getPageMetadata } from "@/lib/page-metadata";
-import { TEAM_PRICES, type TeamCurrency } from "@zoonk/company-prices/team-amounts";
+import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
+import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { IdeaField } from "@zoonk/ui/components/idea-field";
 import { Scene } from "@zoonk/ui/components/poster";
@@ -77,7 +78,7 @@ function PickIdea() {
   );
 }
 
-function PriceIdea({ currency }: { currency: TeamCurrency }) {
+function PriceIdea({ currency }: { currency: BillCurrency }) {
   const t = useExtracted();
   const locale = useAppLocale();
   const { lesson, person } = TEAM_PRICES[currency];
@@ -121,7 +122,7 @@ function PriceIdea({ currency }: { currency: TeamCurrency }) {
 }
 
 /** Any subject, for a whole company. */
-export function CoursesPage({ currency }: { currency: TeamCurrency }) {
+export function CoursesPage({ currency }: { currency: BillCurrency }) {
   const t = useExtracted();
 
   return (

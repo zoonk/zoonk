@@ -2,7 +2,7 @@ import { Piece } from "@/components/pieces";
 import { Questions } from "@/components/questions";
 import { SitePage } from "@/components/site-page";
 import { getPageMetadata } from "@/lib/page-metadata";
-import { type TeamCurrency } from "@zoonk/company-prices/team-amounts";
+import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
 import {
   COMPANY_SEES,
   type CompanySees,
@@ -205,7 +205,7 @@ function PrivacyQuestions() {
 }
 
 /** The page an employee opens first. */
-export function PrivacyPage({ currency }: { currency: TeamCurrency }) {
+export function PrivacyPage({ currency }: { currency: BillCurrency }) {
   const t = useExtracted();
 
   return (

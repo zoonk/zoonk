@@ -1,10 +1,11 @@
-import { TEAM_PRICES, type TeamCurrency } from "@zoonk/company-prices/team-amounts";
+import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
+import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { formatPrice } from "@zoonk/utils/currency";
 import { useExtracted } from "next-intl";
 import { Questions } from "./questions";
 
-export function HomeQuestions({ currency }: { currency: TeamCurrency }) {
+export function HomeQuestions({ currency }: { currency: BillCurrency }) {
   const t = useExtracted();
   const locale = useAppLocale();
   const price = (cents: number) => formatPrice(cents, currency, locale);
