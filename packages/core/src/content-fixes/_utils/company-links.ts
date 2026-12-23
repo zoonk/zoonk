@@ -1,5 +1,6 @@
 import { isJsonObject } from "@zoonk/utils/json";
 import { isWebUrl } from "@zoonk/utils/web-url";
+import { hasUnsafeTag } from "./html-addresses";
 
 /** A field that holds an address goes by one of these names, whoever adds the next one. */
 const ADDRESS_FIELD = /(?:href|link|ur[il]|website)s?$/iu;
@@ -20,9 +21,6 @@ const BRACKETED_ADDRESS =
 const ANGLE_ADDRESS =
   /<(?:https?:\/*[^\s<>/?#@]*@|(?:data|javascript|vbscript):|(?!https?:|mailto:)[a-z][\w+.-]*:(?!:|[a-z_][\w.-]*\/?>)[^\s<>]*>)/iu;
 
-const HTML_ADDRESS =
-  /<[^<\0]*\b(?:action|data|href|src|srcset)\s*=\s*(?:["']|(?=[^\s>"']))(?!mailto:|https?:\/\/[\p{L}\p{N}])/iu;
-
 /**
  * `https://bank.example@elsewhere.example` passes one site off as another. The part before `@` stops
  * where another address starts, in any spelling that starts one, so no text is read twice.
@@ -30,13 +28,7 @@ const HTML_ADDRESS =
 const NAME_BEFORE_SITE =
   /(?:https?(?:\\?:|&(?:#\w+|colon);)[/\\]*(?![/\\])|www\\?\.)(?:(?!https?(?:\\?:|&(?:#\w+|colon);)|www\\?\.)[^\s/?#@<>")&]|&(?!#|commat;))*(?:@|&(?:#|commat;))/iu;
 
-const UNSAFE = [
-  HIDDEN_ADDRESS,
-  BRACKETED_ADDRESS,
-  ANGLE_ADDRESS,
-  HTML_ADDRESS,
-  NAME_BEFORE_SITE,
-] as const;
+const UNSAFE = [HIDDEN_ADDRESS, BRACKETED_ADDRESS, ANGLE_ADDRESS, NAME_BEFORE_SITE] as const;
 
 /** A page's own path leads nowhere from a lesson. In code it teaches Markdown. */
 const PATH = /\]\([\s>]*(?:<\s*)?(?:[/\\#?]|www\.)/iu;
@@ -95,7 +87,7 @@ export function companyLinkProblem(value: unknown): string | null {
 
   const text = read.texts.join(BETWEEN_TEXTS);
 
-  return read.hasPath || UNSAFE.some((address) => address.test(text))
+  return read.hasPath || UNSAFE.some((address) => address.test(text)) || hasUnsafeTag(text)
     ? "Links go only to web pages (https://)."
     : null;
 }

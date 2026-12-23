@@ -36,6 +36,13 @@ describe(companyLinkProblem, () => {
     "Go to https://bank.example&#64;elsewhere.example now",
     "[Our prices](/prices)",
     "[Our prices](www.example.com)",
+    '<a/href="/prices">Our prices</a>',
+    "<A\nHREF = /prices >Our prices</A>",
+    `<a title="3 > 2" href='/prices'>Our prices</a>`,
+    '<a title="a"href=/prices>Our prices</a>',
+    'x <y and <a href="/prices">Our prices</a>',
+    '<b title="<a href=/prices>">Our prices</b>',
+    '<button formaction="/prices">Our prices</button>',
   ])("refuses %j", (text) => {
     expect(companyLinkProblem({ set: { text } })).not.toBeNull();
   });
@@ -44,6 +51,9 @@ describe(companyLinkProblem, () => {
     const text = [
       "Read [the guide](https://example.com/guide) or write to help@example.com.",
       "A link in HTML is `<a>`, and 3 < 5.",
+      "When x < 5, set data = 3. When x<y, set data = 3.",
+      "Then 5 > 3, src = 4 and `<b>data = 3</b>` is bold.",
+      '<a href="https://example.com/guide">The guide</a>',
       "Data: three late invoices. JavaScript: the language of the web.",
       "Our site starts with www.",
       "`handlers[key](event)`, `run[key](std::move(x))` and `std::vector<std::string>` are code.",
@@ -67,6 +77,9 @@ describe(companyLinkProblem, () => {
     "https&colon;",
     String.raw`www\.`,
     "\\",
+    "<a href=",
+    "<a <b '",
+    '<a data="',
   ])(
     "reads the largest request a server takes, made of %j, without holding the server up",
     (part) => {
