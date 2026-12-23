@@ -1633,12 +1633,12 @@ msgstr "Ta facture peut ensuite augmenter avec chaque nouvelle personne qui appr
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "v7Vi4R"
 msgid "That leaves {price} for lessons. After that, new ones use each learner’s own Zoonk plan."
-msgstr "Ça laisse {price} pour les leçons. Ensuite, les nouvelles leçons sont couvertes par la formule Zoonk de chaque personne."
+msgstr "Ça laisse {price} pour les leçons. Ensuite, les nouvelles leçons utilisent la formule Zoonk de chaque personne."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "igvnjT"
 msgid "That’s your page alone, so new lessons use each learner’s own Zoonk plan."
-msgstr "Cette page ne concerne que toi, donc les nouvelles leçons sont couvertes par la formule Zoonk de chaque personne."
+msgstr "Ça ne couvre que ta page, donc les nouvelles leçons utilisent la formule Zoonk de chaque personne."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "5dQiS1"
@@ -1653,7 +1653,7 @@ msgstr "Ajouter {language} à ta page ?"
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "t9avXI"
 msgid "You keep it until {date}. After that, new lessons use each learner’s own Zoonk plan."
-msgstr "Tu gardes ta formule jusqu’au {date}. Ensuite, les nouvelles leçons sont couvertes par la formule Zoonk de chaque personne."
+msgstr "Tu le gardes jusqu’au {date}. Ensuite, les nouvelles leçons utilisent la formule Zoonk de chaque personne."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "KiHDv6"
@@ -1663,7 +1663,7 @@ msgstr "Garder l’abonnement"
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "gVhMNv"
 msgid "Cancel your subscription?"
-msgstr "Annuler ton abonnement ?"
+msgstr "Résilier ton abonnement ?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "HKRG5d"
@@ -1693,7 +1693,7 @@ msgstr "Utiliser ce domaine pour ta page ?"
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "L1WmMM"
 msgid "Links to it stop working. Your zoonk.app address stays."
-msgstr "Les liens vers cette page ne fonctionneront plus. Ton adresse zoonk.app restera disponible."
+msgstr "Les liens vers ce domaine ne fonctionneront plus. Ton adresse zoonk.app restera disponible."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "6eX0Ms"
@@ -1743,7 +1743,7 @@ msgstr "Payer pour les personnes qui se préparent à tes offres d’emploi ?"
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "8qaepB"
 msgid "They lose access to your dashboard right away."
-msgstr "Elles perdront immédiatement l’accès à ton tableau de bord."
+msgstr "Cette personne perdra immédiatement l’accès à ton tableau de bord."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "dmrInH"
@@ -1753,7 +1753,7 @@ msgstr "Retirer {name} de l’équipe ?"
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "CH1oEo"
 msgid "Now {price}"
-msgstr "Maintenant : {price}"
+msgstr "Actuellement : {price}"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "4OmHcs"
@@ -1824,7 +1824,7 @@ msgstr "Ta page est déjà dans cette langue"
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "1RPO-z"
 msgid "Make someone else an owner first"
-msgstr "Commence par faire de quelqu’un d’autre un propriétaire"
+msgstr "Désigne d’abord une autre personne comme propriétaire"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "5qNla7"
@@ -1885,13 +1885,13 @@ msgstr "Terminé"
 #: src/app/[lang]/b/[brandSlug]/jobs/[openingSlug]/page.tsx
 msgctxt "s1e4Tz"
 msgid "Get ready for this job at {brand} with a short plan of lessons and a practice interview."
-msgstr "Prépare-toi à ce poste chez {brand} avec un plan court de leçons et un entretien blanc."
+msgstr "Prépare-toi à ce poste chez {brand} avec un plan court de leçons et un entretien d’entraînement."
 
-#. A search result's title for a company's job. {job} is its title.
+#. [job-at-company] A search result's title for a company's job. {job} is its title.
 #: src/app/[lang]/b/[brandSlug]/jobs/[openingSlug]/page.tsx
 msgctxt "mMDwKL"
 msgid "{job} at {brand}"
-msgstr "{job} à {brand}"
+msgstr "{job} chez {brand}"
 
 #: src/app/[lang]/c/[code]/certificate-not-found.tsx
 #: src/app/[lang]/c/[code]/page.tsx
@@ -2001,7 +2001,7 @@ msgstr "Refuser"
 #: src/app/[lang]/device/cli-login-form.tsx
 msgctxt "deviceLogin.WCaf5C"
 msgid "Approve"
-msgstr "Autoriser"
+msgstr "Approuver"
 
 #: src/app/[lang]/device/cli-login-form.tsx
 msgctxt "deviceLogin.R-mNZZ"
@@ -2079,7 +2079,7 @@ msgstr "{count, plural, one {# jour sans activité} other {# jours sans activit�
 #: src/app/[lang]/device/cli-login-grant.tsx
 msgctxt "deviceLogin.v6Rcfx"
 msgid "If you approve"
-msgstr "Si tu autorises la connexion"
+msgstr "Si tu approuves la connexion"
 
 #. A row on the CLI login page for companies: the CLI may read what the person's companies have on Zoonk. Shown with a check mark.
 #: src/app/[lang]/device/cli-login-grant.tsx
@@ -2109,7 +2109,7 @@ msgstr "Proposer des modifications"
 #: src/app/[lang]/device/cli-login-grant.tsx
 msgctxt "deviceLogin.CyZoUv"
 msgid "your team approves"
-msgstr "validation de ton équipe"
+msgstr "ton équipe approuve"
 
 #: src/app/[lang]/device/cli-login-grant.tsx
 msgctxt "deviceLogin.a9xRdM"
@@ -2459,7 +2459,7 @@ msgstr "Que veux-tu faire avec {brand} ?"
 #: src/components/brands/brand-profile-page.tsx
 msgctxt "frqbfM"
 msgid "Go to {brand}’s own page"
-msgstr "Aller sur le site de {brand}"
+msgstr "Aller sur la page créée par {brand}"
 
 #. Starts the sentence a visitor finishes in the search box on the page that lists brands, such as “I use my camera”.
 #: src/components/brands/brand-search.tsx
@@ -2517,7 +2517,7 @@ msgstr "Tu fabriques quelque chose ? <em>Apprends aux gens à l’utiliser.</e
 #: src/components/brands/company-box.tsx
 msgctxt "publicGoal.mibtMa"
 msgid "Add a file or link"
-msgstr "Ajouter un fichier ou un lien"
+msgstr "Fichier ou lien"
 
 #: src/components/brands/company-box.tsx
 #: src/components/brands/company-scene.tsx

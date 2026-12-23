@@ -81,7 +81,7 @@
       "comment" : "A pair of the buddy's glasses"
     },
     "Change %@" : {
-      "comment" : "Opens changing the buddy; the argument is its name"
+      "comment" : "[buddy] Opens changing the buddy; the argument is its name"
     },
     "Choose your buddy" : {
       "comment" : "Opens choosing a buddy and its name"

@@ -10,7 +10,7 @@ msgstr ""
 #: src/app/[lang]/page.tsx
 msgctxt "jji4HO"
 msgid "Type your company’s website and get a page where customers bring a problem and learn to solve it with your products. See it before you pay."
-msgstr "Saisis l’adresse de ton entreprise pour créer une page où tes clients peuvent poser un problème et apprendre à le résoudre avec tes produits. Découvre-la avant de payer."
+msgstr "Saisis le site web de ton entreprise et obtiens une page où tes clients viennent avec un problème et apprennent à le résoudre avec tes produits. Découvre-la avant de payer."
 
 #. The companies' site's title in search results and the browser tab.
 #: src/app/[lang]/page.tsx
@@ -93,7 +93,7 @@ msgstr "environ {price}"
 #: src/components/bill-card.tsx
 msgctxt "bill.YtUcA-"
 msgid "A month"
-msgstr "Un mois"
+msgstr "Par mois"
 
 #. In a drawn chat, what a company's founder types to their own AI, such as Claude. The company is a made-up bike shop.
 #: src/components/home-ai-idea.tsx
@@ -129,13 +129,13 @@ msgstr "Retourne toute pièce sous 60 jours avec le reçu."
 #: src/components/home-ai-idea.tsx
 msgctxt "WCaf5C"
 msgid "Approve"
-msgstr "Autoriser"
+msgstr "Approuver"
 
 #. On the companies' site: a company runs its page by asking its own AI, such as Claude or ChatGPT, and approves what it suggests. <em> marks the part on its own line.
 #: src/components/home-ai-idea.tsx
 msgctxt "gzS-nk"
 msgid "Ask your own AI. <em>You approve it.</em>"
-msgstr "Demande à ta propre IA. <em>Tu valides ses propositions.</em>"
+msgstr "Demande à ta propre IA. <em>Tu approuves.</em>"
 
 #. Under “Ask your own AI. You approve it.”
 #: src/components/home-ai-idea.tsx
@@ -177,13 +177,13 @@ msgstr "Préparer <em>un meilleur café</em>"
 #: src/components/home-examples.tsx
 msgctxt "zl47zo"
 msgid "Get booked <em>in any city</em>"
-msgstr "Être réservé <em>dans toutes les villes</em>"
+msgstr "Trouver des clients <em>dans toutes les villes</em>"
 
 #. What someone wants to do on a bike shop's page. <em> marks the part on its own line.
 #: src/components/home-examples.tsx
 msgctxt "xUFpwA"
 msgid "Fix <em>a slipping chain</em>"
-msgstr "Réparer <em>une chaîne qui déraille</em>"
+msgstr "Réparer <em>une chaîne qui saute</em>"
 
 #. On the companies' site: a company's customers come to its page with a problem to solve. <em> marks the part on its own line.
 #: src/components/home-ideas.tsx
@@ -231,7 +231,7 @@ msgstr "La page d’une appli de réservation, avec des horaires à aligner dans
 #: src/components/home-ideas.tsx
 msgctxt "TV8uOb"
 msgid "A robot maker’s page, with a robot to move until it reaches both boxes."
-msgstr "La page d’un fabricant de robots, avec un robot à déplacer jusqu’à ce qu’il atteigne les deux cases."
+msgstr "La page d’un fabricant de robots, avec un robot à déplacer jusqu’à ce qu’il atteigne les deux caisses."
 
 #. On the companies' site: a company adds its documents and we write lessons from them. <em> marks the part on its own line.
 #: src/components/home-ideas.tsx
@@ -333,7 +333,7 @@ msgstr "L’IA prépare tes leçons et répond aux questions. Chaque leçon est 
 #: src/components/price-questions.tsx
 msgctxt "6lhmGG"
 msgid "What is AI usage?"
-msgstr "Que paie-je pour l’utilisation de l’IA ?"
+msgstr "À quoi correspond l’utilisation de l’IA ?"
 
 #. Answers “Can the bill surprise me?” on the companies' prices page.
 #: src/components/price-questions.tsx
@@ -375,7 +375,7 @@ msgstr "Puis-je utiliser mon propre nom de domaine ?"
 #: src/components/price-questions.tsx
 msgctxt "orqXhP"
 msgid "Your page stays up at its zoonk.app address, where people keep learning on their own Zoonk plan. You can keep using your lessons, and export them from your dashboard."
-msgstr "Ta page reste accessible à l’adresse zoonk.app, où chacun peut continuer à apprendre avec son propre plan Zoonk. Tu peux continuer à utiliser tes leçons et les exporter depuis ton tableau de bord."
+msgstr "Ta page reste en ligne à son adresse zoonk.app, où chacun peut continuer à apprendre avec sa propre formule Zoonk. Tu peux continuer à utiliser tes leçons et les exporter depuis ton tableau de bord."
 
 #. A company asking what happens to its page after it stops paying.
 #: src/components/price-questions.tsx

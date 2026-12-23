@@ -65,6 +65,9 @@
 - “claim” (a company's page, by proving the website is theirs): “przejąć”; “take down” (a page): “usunąć”
 - “owner” / “admin” (of a company's page): “właściciel” / “administrator”
 - On a company's bill, “finished lesson”: “ukończona lekcja”; “AI usage”: “użycie AI”; “billing month”: “miesiąc rozliczeniowy”
+- A company's name after “firma”, which takes the ending: “rachunek firmy {company}”, “Firma {company} zbliża się…”, never “firmy: {company}”
+- “subscribe” / “subscription”: “wykupić subskrypcję” / “subskrypcja”, never “pakiet”, since Free is one too
+- “terms for companies”: “regulamin dla firm”; “picture” (one we draw): “ilustracja”, never “zdjęcie”, which is a photo
 
 ## Feature names and states
 

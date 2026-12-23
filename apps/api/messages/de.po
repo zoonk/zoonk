@@ -39,7 +39,7 @@ msgstr "Um welches Unternehmen geht es?"
 #: src/app/auth/[locale]/connect/connect-form.tsx
 msgctxt "wdrFbL"
 msgid "{tool} can read your page, your courses and what customers ask, with the names and emails they share with you. It can suggest edits, and nothing changes until your team approves."
-msgstr "{tool} kann deine Seite, deine Kurse und die Fragen deiner Kundschaft lesen, einschließlich der Namen und E-Mail-Adressen, die sie mit dir teilen. {tool} kann Änderungen vorschlagen. Erst wenn dein Team sie freigibt, werden sie übernommen."
+msgstr "{tool} kann deine Seite, deine Kurse und die Fragen deiner Kunden lesen, einschließlich der Namen und E-Mail-Adressen, die sie mit dir teilen. {tool} kann Änderungen vorschlagen. Erst wenn dein Team sie genehmigt, werden sie übernommen."
 
 #: src/app/auth/[locale]/connect/connect-form.tsx
 msgctxt "-vVZ_G"
@@ -323,25 +323,25 @@ msgstr "Diesen Monat liegt die Rechnung bei {total} von deinem Limit von {limit}
 #: src/lib/brands/bill-notice-email.ts
 msgctxt "S7Eedn"
 msgid "{company} is close to its monthly limit"
-msgstr "{company} ist nahe am monatlichen Limit"
+msgstr "{company} ist nahe am Monatslimit"
 
 #. Email to a company's owners. {limit} is the monthly limit they chose for the whole bill.
 #: src/lib/brands/bill-notice-email.ts
 msgctxt "7izYwE"
 msgid "You set a {limit} limit. Until next month, new lessons use each learner’s own Zoonk plan. Lessons already started keep going."
-msgstr "Du hast ein Limit von {limit} festgelegt. Bis zum nächsten Monat werden neue Lektionen über den jeweiligen Zoonk-Tarif der Lernenden abgerechnet. Bereits begonnene Lektionen laufen weiter."
+msgstr "Du hast ein Limit von {limit} festgelegt. Bis zum nächsten Monat laufen neue Lektionen über den eigenen Zoonk-Tarif jeder Person. Bereits begonnene Lektionen laufen weiter."
 
 #. Email subject. {company} is the company whose bill it is.
 #: src/lib/brands/bill-notice-email.ts
 msgctxt "Tk7jdB"
 msgid "{company} reached its monthly limit"
-msgstr "{company} hat das monatliche Limit erreicht"
+msgstr "{company} hat das Monatslimit erreicht"
 
 #. Email to a company's owners. {date} is a day, such as December 29.
 #: src/lib/brands/bill-notice-email.ts
 msgctxt "CfxHry"
 msgid "Update your card by {date}. After that, new lessons will use each learner’s own Zoonk plan."
-msgstr "Aktualisiere deine Karte bis zum {date}. Danach werden neue Lektionen über den jeweiligen Zoonk-Tarif der Lernenden abgerechnet."
+msgstr "Aktualisiere deine Karte bis zum {date}. Danach laufen neue Lektionen über den eigenen Zoonk-Tarif jeder Person."
 
 #. Email subject. {company} is the company whose bill it is.
 #: src/lib/brands/bill-notice-email.ts
@@ -353,7 +353,7 @@ msgstr "Die Zahlung von {company} ist nicht durchgegangen"
 #: src/lib/brands/bill-notice-email.ts
 msgctxt "AVWTD5"
 msgid "It’s at {total} so far. You can set a monthly limit in Billing."
-msgstr "Bisher liegt die Rechnung bei {total}. Du kannst unter „Abrechnung“ ein monatliches Limit festlegen."
+msgstr "Bisher liegt die Rechnung bei {total}. Du kannst unter „Abrechnung“ ein Monatslimit festlegen."
 
 #. Email subject. {company} is the company whose bill it is.
 #: src/lib/brands/bill-notice-email.ts

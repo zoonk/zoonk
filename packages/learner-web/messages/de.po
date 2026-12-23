@@ -277,7 +277,7 @@ msgstr "Name"
 #: src/brands/review-words.ts
 msgctxt "dM-p3_"
 msgid "From"
-msgstr "Von"
+msgstr "Quelle"
 
 #. Where a job is, such as a city.
 #: src/brands/review-words.ts
@@ -364,7 +364,7 @@ msgstr "Du hast diese Lektion bearbeitet. Deine Änderungen werden ersetzt."
 #: src/brands/review-words.ts
 msgctxt "rVVNoq"
 msgid "Lessons to write again"
-msgstr "Lektionen zum erneuten Erstellen"
+msgstr "Lektionen, die noch einmal erstellt werden"
 
 #: src/brands/review-words.ts
 msgctxt "_g2zOj"
@@ -444,7 +444,7 @@ msgstr "Deinen Kurs auf {release} aktualisieren?"
 #: src/brands/reviewed-changes.tsx
 msgctxt "C9MorO"
 msgid "{count, plural, one {Write this lesson again?} other {Write # lessons again?}}"
-msgstr "{count, plural, one {Diese Lektion noch einmal schreiben?} other {Diese # Lektionen noch einmal schreiben?}}"
+msgstr "{count, plural, one {Diese Lektion noch einmal erstellen?} other {Diese # Lektionen noch einmal erstellen?}}"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "jBwbMK"
@@ -469,7 +469,7 @@ msgstr "{count, plural, one {Diese Änderung wurde rückgängig gemacht} other {
 #: src/brands/reviewed-changes.tsx
 msgctxt "00zzPb"
 msgid "{count, plural, one {Waiting for approval} other {# changes waiting for approval}}"
-msgstr "{count, plural, one {Wartet auf Freigabe} other {# Änderungen warten auf Freigabe}}"
+msgstr "{count, plural, one {Wartet auf Genehmigung} other {# Änderungen warten auf Genehmigung}}"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "FXibMW"
@@ -489,7 +489,7 @@ msgstr "{count, plural, one {Änderung veröffentlicht} other {# Änderungen ver
 #: src/brands/reviewed-changes.tsx
 msgctxt "GF6m_f"
 msgid "{count, plural, one {This change was taken back} other {These changes were taken back}}"
-msgstr "{count, plural, one {Diese Änderung wurde zurückgenommen} other {Diese Änderungen wurden zurückgenommen}}"
+msgstr "{count, plural, one {Diese Änderung wurde zurückgezogen} other {Diese Änderungen wurden zurückgezogen}}"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "8UaGIX"
@@ -534,7 +534,7 @@ msgstr "Abgelehnt"
 #: src/brands/reviewed-changes.tsx
 msgctxt "J2RR_D"
 msgid "Taken back"
-msgstr "Zurückgenommen"
+msgstr "Zurückgezogen"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "0VzMAX"
@@ -653,7 +653,7 @@ msgstr "Kostenloses Konto erstellen"
 #: src/company/job-plan.tsx
 msgctxt "WxKZm2"
 msgid "Subscribe to prepare for this job."
-msgstr "Abonnieren, um dich auf diese Stelle vorzubereiten"
+msgstr "Schließ ein Abo ab, um dich auf diese Stelle vorzubereiten."
 
 #. Under a company's job, before someone makes a plan to get ready for it. {company} is its name.
 #: src/company/job-plan.tsx

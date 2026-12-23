@@ -116,7 +116,7 @@ msgstr "Ilustracja do tego jest jeszcze tworzona."
 #: src/brands/review-words.ts
 msgctxt "7PzPay"
 msgid "A picture for this couldn’t be drawn, so it can’t be published."
-msgstr "Nie udało się stworzyć ilustracji, więc nie można jej opublikować."
+msgstr "Nie udało się stworzyć ilustracji, więc tej zmiany nie można opublikować."
 
 #: src/brands/review-words.ts
 msgctxt "x_Gquu"
@@ -223,7 +223,7 @@ msgstr "Kto może otworzyć"
 #: src/brands/review-words.ts
 msgctxt "JwVBr3"
 msgid "What people can do after it"
-msgstr "Co można robić później"
+msgstr "Co można robić po ukończeniu"
 
 #: src/brands/review-words.ts
 #: src/plan/chapter-page.tsx
@@ -323,7 +323,7 @@ msgstr "Temat"
 #: src/brands/review-words.ts
 msgctxt "JkLHGw"
 msgid "Website"
-msgstr "Otwórz stronę"
+msgstr "Witryna"
 
 #: src/brands/review-words.ts
 msgctxt "uJYdoS"
@@ -414,7 +414,7 @@ msgstr "Tylko twój zespół"
 #: src/brands/review-words.ts
 msgctxt "Fv1ZSz"
 msgid "Closed"
-msgstr "Zamknięte"
+msgstr "Zamknięta"
 
 #: src/brands/review-words.ts
 msgctxt "JfG49w"
@@ -444,7 +444,7 @@ msgstr "Zaktualizować kurs do {release}?"
 #: src/brands/reviewed-changes.tsx
 msgctxt "C9MorO"
 msgid "{count, plural, one {Write this lesson again?} other {Write # lessons again?}}"
-msgstr "{count, plural, one {Napisać tę lekcję jeszcze raz?} few {Napisać te # lekcje jeszcze raz?} many {Napisać tych # lekcji jeszcze raz?} other {Napisać te # lekcji jeszcze raz?}}"
+msgstr "{count, plural, one {Przygotować tę lekcję jeszcze raz?} few {Przygotować te # lekcje jeszcze raz?} many {Przygotować te # lekcji jeszcze raz?} other {Przygotować te # lekcji jeszcze raz?}}"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "jBwbMK"
@@ -454,17 +454,17 @@ msgstr "{count, plural, one {Opublikować tę zmianę?} few {Opublikować te # z
 #: src/brands/reviewed-changes.tsx
 msgctxt "_svSI9"
 msgid "{count, plural, one {This needs a new picture} other {This needs # new pictures}}"
-msgstr "{count, plural, one {Potrzebne jest nowe zdjęcie} few {Potrzebne są # nowe zdjęcia} many {Potrzebnych jest # nowych zdjęć} other {Potrzebne jest # nowego zdjęcia}}"
+msgstr "{count, plural, one {Potrzebna jest nowa ilustracja} few {Potrzebne są # nowe ilustracje} many {Potrzebnych jest # nowych ilustracji} other {Potrzebne jest # nowej ilustracji}}"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "lmYVX8"
 msgid "This needs new pictures or recordings"
-msgstr "Potrzebne są nowe zdjęcia lub nagrania"
+msgstr "Potrzebne są nowe ilustracje lub nagrania"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "GhFAjd"
 msgid "{count, plural, one {This change was undone} other {These changes were undone}}"
-msgstr "{count, plural, one {Ta zmiana została cofnięta} few {Te # zmiany zostały cofnięte} many {Tych # zmian nie udało się cofnąć} other {Te # zmiany zostały cofnięte}}"
+msgstr "{count, plural, one {Ta zmiana została cofnięta} few {Te zmiany zostały cofnięte} many {Te zmiany zostały cofnięte} other {Te zmiany zostały cofnięte}}"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "00zzPb"
@@ -489,12 +489,12 @@ msgstr "{count, plural, one {Zmiana opublikowana} few {Opublikowano # zmiany} ma
 #: src/brands/reviewed-changes.tsx
 msgctxt "GF6m_f"
 msgid "{count, plural, one {This change was taken back} other {These changes were taken back}}"
-msgstr "{count, plural, one {Ta zmiana została wycofana} few {Te # zmiany zostały wycofane} many {Tych # zmian nie udało się wycofać} other {Te # zmiany zostały wycofane}}"
+msgstr "{count, plural, one {Ta zmiana została wycofana} few {Te zmiany zostały wycofane} many {Te zmiany zostały wycofane} other {Te zmiany zostały wycofane}}"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "8UaGIX"
 msgid "{count, plural, one {This change was turned down} other {These changes were turned down}}"
-msgstr "{count, plural, one {Ta zmiana została odrzucona} few {Te # zmiany zostały odrzucone} many {Tych # zmian nie udało się odrzucić} other {Te # zmiany zostały odrzucone}}"
+msgstr "{count, plural, one {Ta zmiana została odrzucona} few {Te zmiany zostały odrzucone} many {Te zmiany zostały odrzucone} other {Te zmiany zostały odrzucone}}"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "b3tz2A"
@@ -509,12 +509,12 @@ msgstr "Zmieniono jeden z dokumentów twojego zespołu."
 #: src/brands/reviewed-changes.tsx
 msgctxt "ryvaD4"
 msgid "Proposed by {name} via {tool}"
-msgstr "Propozycja od {name} przez {tool}"
+msgstr "Proponuje {name} przez {tool}"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "sxDEJ5"
 msgid "Proposed by {name}"
-msgstr "Propozycja od {name}"
+msgstr "Proponuje {name}"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "2Nr7N0"
@@ -539,12 +539,12 @@ msgstr "Wycofano"
 #: src/brands/reviewed-changes.tsx
 msgctxt "0VzMAX"
 msgid "About {price} of AI usage, on your company’s bill."
-msgstr "Około {price} za korzystanie z AI obciąży rachunek twojej firmy."
+msgstr "Około {price} za użycie AI obciąży rachunek twojej firmy."
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "NLI2h5"
 msgid "Your monthly limit is full, so they wait until there’s room."
-msgstr "Miesięczny limit został wyczerpany, więc poczekają, aż znów będzie dostępne miejsce."
+msgstr "Miesięczny limit został wykorzystany, więc to poczeka, aż limit na to pozwoli."
 
 #: src/brands/shared-companies-section.tsx
 msgctxt "Y5ADRe"
@@ -653,7 +653,7 @@ msgstr "Załóż bezpłatne konto"
 #: src/company/job-plan.tsx
 msgctxt "WxKZm2"
 msgid "Subscribe to prepare for this job."
-msgstr "Zasubskrybuj, aby przygotować się do tej pracy."
+msgstr "Wykup subskrypcję, aby przygotować się do tej pracy."
 
 #. Under a company's job, before someone makes a plan to get ready for it. {company} is its name.
 #: src/company/job-plan.tsx
@@ -758,7 +758,7 @@ msgstr "Spróbuj ponownie"
 #: src/company/request-client.tsx
 msgctxt "9tnhuB"
 msgid "This one goes beyond {company}"
-msgstr "Tego nie da się dopasować do firmy {company}"
+msgstr "To wykracza poza ofertę firmy {company}"
 
 #. Title over the box when what a person wrote or sent doesn't say what they want to do.
 #: src/company/request-client.tsx

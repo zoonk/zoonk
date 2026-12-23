@@ -16,7 +16,7 @@ msgstr "Ce code n’est pas correct."
 #: src/app/auth/[locale]/claim/claim-code-form.tsx
 msgctxt "GIgwya"
 msgid "We can’t send more codes for now. Go back and show it another way."
-msgstr "Impossible d’envoyer d’autres codes pour le moment. Retourne en arrière et montre-le autrement."
+msgstr "Impossible d’envoyer d’autres codes pour le moment. Reviens en arrière et prouve-le autrement."
 
 #: src/app/auth/[locale]/claim/claim-code-form.tsx
 #: src/app/auth/[locale]/otp/otp-form.tsx
@@ -39,7 +39,7 @@ msgstr "Quelle entreprise ?"
 #: src/app/auth/[locale]/connect/connect-form.tsx
 msgctxt "wdrFbL"
 msgid "{tool} can read your page, your courses and what customers ask, with the names and emails they share with you. It can suggest edits, and nothing changes until your team approves."
-msgstr "{tool} peut consulter ta page, tes cours et les questions des clients, ainsi que les noms et adresses e-mail qu’ils partagent avec toi. Il peut suggérer des modifications, qui ne seront appliquées qu’après validation par ton équipe."
+msgstr "{tool} peut consulter ta page, tes cours et les questions des clients, ainsi que les noms et adresses e-mail qu’ils partagent avec toi. Il peut suggérer des modifications, et rien ne change tant que ton équipe ne les approuve pas."
 
 #: src/app/auth/[locale]/connect/connect-form.tsx
 msgctxt "-vVZ_G"
@@ -75,7 +75,7 @@ msgstr "Tu n’as pas encore de page d’entreprise"
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "N5vmSf"
 msgid "Make one, or ask your company’s owner to invite you."
-msgstr "Crée-en une ou demande au propriétaire de ton entreprise de t’inviter."
+msgstr "Crées-en une ou demande au propriétaire de la page de ton entreprise de t’inviter."
 
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "Oz0NAD"

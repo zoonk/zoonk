@@ -2002,6 +2002,7 @@ msgctxt "QRnLkX"
 msgid "Comes with your buddy"
 msgstr "짝꿍이 처음부터 갖고 있어요"
 
+#. [buddy] Opens changing the buddy. {buddy} is its name.
 #: src/buddies/buddy-menu.tsx
 msgctxt "wjFAMp"
 msgid "Change {buddy}"
@@ -3676,6 +3677,7 @@ msgctxt "viNhrP"
 msgid "{time} long"
 msgstr "{time} 소요"
 
+#. [date-and-time] An exam day's date, then the time it starts.
 #: src/exam/exam-format-section.tsx
 msgctxt "QGnOZU"
 msgid "{date} at {time}"

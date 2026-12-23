@@ -60,7 +60,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ),
     robots: { follow: true, index: job.isOpen },
     title: t({
-      description: "A search result's title for a company's job. {job} is its title.",
+      description:
+        "[job-at-company] A search result's title for a company's job. {job} is its title.",
       message: "{job} at {brand}",
       values: { brand: brand.name, job: job.title },
     }),

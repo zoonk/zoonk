@@ -64,7 +64,13 @@ export function BuddyNameMenu({
       <DropdownMenuContent align="center" className="w-60">
         <DropdownMenuItem onClick={onEdit}>
           {buddy.picked ? <PencilIcon aria-hidden="true" /> : <SmileIcon aria-hidden="true" />}
-          {buddy.picked ? t("Change {buddy}", { buddy: name }) : t("Choose your buddy")}
+          {buddy.picked
+            ? t({
+                description: "[buddy] Opens changing the buddy. {buddy} is its name.",
+                message: "Change {buddy}",
+                values: { buddy: name },
+              })
+            : t("Choose your buddy")}
         </DropdownMenuItem>
 
         <DropdownMenuItem render={<LearnLink href={hrefs.collection} />}>

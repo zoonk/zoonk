@@ -39,7 +39,7 @@ msgstr "Która firma?"
 #: src/app/auth/[locale]/connect/connect-form.tsx
 msgctxt "wdrFbL"
 msgid "{tool} can read your page, your courses and what customers ask, with the names and emails they share with you. It can suggest edits, and nothing changes until your team approves."
-msgstr "{tool} może czytać informacje o twojej stronie, kursach i pytaniach klientów, a także imiona i adresy e-mail, które ci udostępniają. Może proponować zmiany, które zostaną wprowadzone dopiero po zatwierdzeniu przez twój zespół."
+msgstr "{tool} może czytać twoją stronę, kursy i pytania klientów, a także imiona i adresy e-mail, które ci udostępniają. Może proponować zmiany, ale nic się nie zmieni, dopóki twój zespół ich nie zatwierdzi."
 
 #: src/app/auth/[locale]/connect/connect-form.tsx
 msgctxt "-vVZ_G"
@@ -75,12 +75,12 @@ msgstr "Nie masz jeszcze strony firmy"
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "N5vmSf"
 msgid "Make one, or ask your company’s owner to invite you."
-msgstr "Utwórz ją lub poproś właściciela firmy o zaproszenie."
+msgstr "Utwórz ją lub poproś właściciela strony swojej firmy o zaproszenie."
 
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "Oz0NAD"
 msgid "Connect to {company}?"
-msgstr "Połącz z firmą: {company}?"
+msgstr "Połączyć z firmą {company}?"
 
 #: src/app/auth/[locale]/layout.tsx
 msgctxt "dqGyqS"
@@ -91,7 +91,7 @@ msgstr "Zaloguj się do Zoonka"
 #: src/app/auth/[locale]/login/company/page.tsx
 msgctxt "Kotmk7"
 msgid "{company} gets your name, email, questions and progress, and can email you."
-msgstr "Twoje imię i nazwisko, adres e-mail, pytania i postępy pozna firma: {company}. Może też wysyłać ci e-maile."
+msgstr "Twoje imię i nazwisko, adres e-mail, pytania i postępy pozna firma {company}. Może też wysyłać ci e-maile."
 
 #. Title of sign-up for someone who already has a plan and would lose it.
 #: src/app/auth/[locale]/login/company/page.tsx
@@ -323,43 +323,43 @@ msgstr "W tym miesiącu wykorzystano {total} z limitu {limit}."
 #: src/lib/brands/bill-notice-email.ts
 msgctxt "S7Eedn"
 msgid "{company} is close to its monthly limit"
-msgstr "Firma: {company} zbliża się do miesięcznego limitu"
+msgstr "Firma {company} zbliża się do miesięcznego limitu"
 
 #. Email to a company's owners. {limit} is the monthly limit they chose for the whole bill.
 #: src/lib/brands/bill-notice-email.ts
 msgctxt "7izYwE"
 msgid "You set a {limit} limit. Until next month, new lessons use each learner’s own Zoonk plan. Lessons already started keep going."
-msgstr "Ustalono limit {limit}. Do przyszłego miesiąca nowe lekcje są rozliczane z pakietu Zoonk każdej osoby uczącej się. Rozpoczęte lekcje będą kontynuowane."
+msgstr "Ustalono limit {limit}. Do przyszłego miesiąca nowe lekcje korzystają z własnego pakietu Zoonka każdej osoby. Rozpoczęte lekcje będą kontynuowane."
 
 #. Email subject. {company} is the company whose bill it is.
 #: src/lib/brands/bill-notice-email.ts
 msgctxt "Tk7jdB"
 msgid "{company} reached its monthly limit"
-msgstr "Firma: {company} osiągnęła miesięczny limit"
+msgstr "Firma {company} osiągnęła miesięczny limit"
 
 #. Email to a company's owners. {date} is a day, such as December 29.
 #: src/lib/brands/bill-notice-email.ts
 msgctxt "CfxHry"
 msgid "Update your card by {date}. After that, new lessons will use each learner’s own Zoonk plan."
-msgstr "Zaktualizuj kartę do {date}. Po tym terminie nowe lekcje będą rozliczane z pakietu Zoonk każdej osoby uczącej się."
+msgstr "Zaktualizuj kartę do {date}. Po tym terminie nowe lekcje będą korzystać z własnego pakietu Zoonka każdej osoby."
 
 #. Email subject. {company} is the company whose bill it is.
 #: src/lib/brands/bill-notice-email.ts
 msgctxt "UdHF0I"
 msgid "{company}’s payment didn’t go through"
-msgstr "Płatność firmy: {company} nie powiodła się"
+msgstr "Płatność firmy {company} nie powiodła się"
 
 #. Email to a company's owners who set no monthly limit.
 #: src/lib/brands/bill-notice-email.ts
 msgctxt "AVWTD5"
 msgid "It’s at {total} so far. You can set a monthly limit in Billing."
-msgstr "Dotychczas wykorzystano {total}. Miesięczny limit możesz ustawić w rozliczeniach."
+msgstr "Na razie wynosi {total}. Miesięczny limit możesz ustawić w sekcji Rozliczenia."
 
 #. Email subject. {company} is the company whose bill it is.
 #: src/lib/brands/bill-notice-email.ts
 msgctxt "h5X34C"
 msgid "{company}’s bill is much higher than last month"
-msgstr "Rachunek firmy: {company} jest znacznie wyższy niż w zeszłym miesiącu"
+msgstr "Rachunek firmy {company} jest znacznie wyższy niż w zeszłym miesiącu"
 
 #. What a wrong answer to one question takes away, in a learner's exported mock exam file, like "−1 if wrong".
 #: src/lib/mock-export/export-score-words.ts

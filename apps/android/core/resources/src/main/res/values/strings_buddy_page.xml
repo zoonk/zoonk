@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- [buddy] Opens changing the buddy. %1$s is its name. -->
     <string name="buddy_page_change">Change %1$s</string>
     <string name="buddy_page_choose">Choose your buddy</string>
     <string name="buddy_page_past_conversations">Past conversations</string>
