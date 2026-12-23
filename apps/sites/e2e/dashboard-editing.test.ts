@@ -319,3 +319,50 @@ test("writes a question into a lesson, keeps it through a refresh and a colleagu
 
   await expect(cards).toHaveCount(before.length);
 });
+
+test("tries the lesson without being a learner, and comes back to the edits left open", async ({
+  page,
+  visitSite,
+}) => {
+  const { answer, cookie, host } = await ownCompany();
+  const lessonId = answer.lessons[0]?.lesson.id ?? "";
+  const origin = await visitSite({ cookie, host });
+  const editor = `${origin}/dashboard/courses/${answer.course.id}/${lessonId}`;
+  await page.goto(editor);
+
+  await page.getByRole("button", { name: "Change this line" }).first().click();
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.type("Words nobody published");
+  await page.getByRole("link", { name: "Try it" }).click();
+
+  await expect(page.getByRole("alertdialog", { name: "Your edits aren’t live yet" })).toBeVisible();
+
+  await page.getByRole("link", { name: "Try it anyway" }).click();
+  const lesson = page.getByRole("main", { name: "Lesson content" });
+
+  await expect(lesson).toBeVisible();
+  await expect(lesson).not.toContainText("Words nobody published");
+
+  const forward = page.getByRole("button", { name: /^(?:See answer|Continue|Next step)/u });
+  const wrong = lesson.getByRole("radio", { name: "The electron's size" });
+
+  await lesson.getByRole("radio").first().click();
+
+  await expect(async () => {
+    await forward.click();
+
+    await expect(wrong).toBeVisible({ timeout: 500 });
+  }).toPass();
+
+  await wrong.click();
+  await page.getByRole("button", { name: "Check" }).click();
+
+  await expect(page.getByText("Not quite")).toBeVisible();
+  await expect(page.getByText("Saved", { exact: true })).toHaveCount(0);
+
+  await page.getByRole("link", { name: "Leave" }).click();
+
+  await expect(page).toHaveURL(editor);
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
+  await expect(page.getByText("Words nobody published").first()).toBeVisible();
+});

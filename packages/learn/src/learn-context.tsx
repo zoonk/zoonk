@@ -57,7 +57,7 @@ export type LearnAdapters = {
 
 export const LearnAdaptersContext = createContext<LearnAdapters | null>(null);
 
-function useLearnAdapters(): LearnAdapters {
+export function useLearnAdapters(): LearnAdapters {
   const adapters = use(LearnAdaptersContext);
 
   if (!adapters) {

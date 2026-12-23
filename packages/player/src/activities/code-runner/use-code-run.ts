@@ -65,7 +65,7 @@ export function useCodeRun({
   onAnswerChange: (answer: ActivityAnswer | null) => void;
 }) {
   const { adapters, lesson, track } = useLessonPlayerConfig();
-  const check = useCheckWhenAnswered(answer?.kind === "output");
+  const check = useCheckWhenAnswered(answer?.kind === "output" || answer?.kind === "revealed");
   const runsOnServer = isSandboxLanguage(language);
   const runtime = useSandboxRuntime(runsOnServer ? null : language);
   const [run, setRun] = useState<ProgramRun | null>(() => runFromAnswer(answer));
@@ -113,6 +113,11 @@ export function useCodeRun({
     source: RunSource,
     finish: (run: { error: boolean; matches: number[] }) => void,
   ) {
+    if (runsOnServer && !adapters.runCode) {
+      setProblem("notHere");
+      return;
+    }
+
     const started = isChecked || limit ? null : editorRun.start();
 
     if (started === null) {
@@ -213,6 +218,10 @@ export function useCodeRun({
     runsOnServer,
     runtimeStatus: runtime.status,
     shortBreak: refusal?.status === "slowDown",
+    showSolution: () => {
+      onAnswerChange({ kind: "revealed" });
+      check();
+    },
     start,
   };
 }

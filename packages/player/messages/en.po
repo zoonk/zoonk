@@ -294,10 +294,16 @@ msgid "Show solution"
 msgstr "Show solution"
 
 #: src/activities/_sandbox/hint-surface.tsx
+#: src/activities/_sandbox/sandbox-run-bar.tsx
 #: src/lesson/steps/practice-view.tsx
 msgctxt "-37-LF"
 msgid "Solution"
 msgstr "Solution"
+
+#: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "HMjFqq"
+msgid "{runtime} code doesn’t run in a preview."
+msgstr "{runtime} code doesn’t run in a preview."
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
 msgctxt "sPp3x1"

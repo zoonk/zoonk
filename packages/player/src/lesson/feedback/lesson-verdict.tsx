@@ -109,6 +109,7 @@ export function getVerdictTone(shown: ShownVerdict): VerdictTone {
  */
 function useUncheckedReason({ result, step }: Pick<ShownVerdict, "result" | "step">) {
   const t = useExtracted();
+  const { slots } = useLessonPlayerConfig();
 
   if (result.checked || result.answerText === null) {
     return null;
@@ -116,6 +117,10 @@ function useUncheckedReason({ result, step }: Pick<ShownVerdict, "result" | "ste
 
   if (step.kind === "reply" && result.correctAnswer) {
     return null;
+  }
+
+  if (slots.uncheckedReason) {
+    return slots.uncheckedReason;
   }
 
   if (!result.correctAnswer) {

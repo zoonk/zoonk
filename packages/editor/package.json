@@ -12,7 +12,9 @@
     "./lesson/lesson-actions": "./src/lesson/lesson-actions.tsx",
     "./lesson/lesson-editor": "./src/lesson/lesson-editor.tsx",
     "./messages": "./src/messages.ts",
-    "./messages/*.po": "./messages/*.po"
+    "./messages/*.po": "./messages/*.po",
+    "./preview/lesson-preview": "./src/preview/lesson-preview.tsx",
+    "./preview/try-lesson": "./src/preview/try-lesson.tsx"
   },
   "scripts": {
     "i18n:extract": "eloqnt extract",

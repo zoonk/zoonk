@@ -809,3 +809,39 @@ msgstr "ポイントを追加"
 msgctxt "Xx-jCt"
 msgid "Screen deleted"
 msgstr "画面を削除しました"
+
+#: src/preview/preview-player.tsx
+msgctxt "yj7u7v"
+msgid "Learners can ask anything about this screen. This preview only has the answers already written for it."
+msgstr "この画面について何でも質問できます。このプレビューで答えられるのは、あらかじめ用意された回答だけです。"
+
+#: src/preview/preview-player.tsx
+msgctxt "6RyVvp"
+msgid "Learners’ answers get checked. This preview can’t check what someone writes or says."
+msgstr "学習者の答えは答え合わせされます。このプレビューでは、書いたり話したりした答えの答え合わせはできません。"
+
+#. Opens a lesson its writer is editing, to take it as a learner does.
+#: src/preview/try-lesson.tsx
+msgctxt "YrB0ys"
+msgid "Try it"
+msgstr "試してみる"
+
+#: src/preview/try-lesson.tsx
+msgctxt "9mR7Kq"
+msgid "Your edits aren’t live yet"
+msgstr "編集内容はまだ公開されていません"
+
+#: src/preview/try-lesson.tsx
+msgctxt "7s2btS"
+msgid "You’ll try the lesson without them. Publish first to try them too."
+msgstr "編集内容を反映せずにレッスンを試します。編集内容も試すには、先に公開してください。"
+
+#: src/preview/try-lesson.tsx
+msgctxt "nZCHBx"
+msgid "Keep editing"
+msgstr "編集を続ける"
+
+#: src/preview/try-lesson.tsx
+msgctxt "zw38D7"
+msgid "Try it anyway"
+msgstr "それでも試す"

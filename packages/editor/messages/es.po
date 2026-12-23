@@ -809,3 +809,39 @@ msgstr "Agregar una idea"
 msgctxt "Xx-jCt"
 msgid "Screen deleted"
 msgstr "Pantalla eliminada"
+
+#: src/preview/preview-player.tsx
+msgctxt "yj7u7v"
+msgid "Learners can ask anything about this screen. This preview only has the answers already written for it."
+msgstr "Quienes aprenden pueden preguntar lo que quieran sobre esta pantalla. Esta vista previa solo incluye las respuestas que ya están preparadas."
+
+#: src/preview/preview-player.tsx
+msgctxt "6RyVvp"
+msgid "Learners’ answers get checked. This preview can’t check what someone writes or says."
+msgstr "Se comprueban las respuestas de quienes aprenden. Esta vista previa no puede comprobar lo que alguien escribe o dice."
+
+#. Opens a lesson its writer is editing, to take it as a learner does.
+#: src/preview/try-lesson.tsx
+msgctxt "YrB0ys"
+msgid "Try it"
+msgstr "Probarlo"
+
+#: src/preview/try-lesson.tsx
+msgctxt "9mR7Kq"
+msgid "Your edits aren’t live yet"
+msgstr "Tus cambios aún no están publicados"
+
+#: src/preview/try-lesson.tsx
+msgctxt "7s2btS"
+msgid "You’ll try the lesson without them. Publish first to try them too."
+msgstr "Probarás la lección sin esos cambios. Publícala primero para probarla también con ellos."
+
+#: src/preview/try-lesson.tsx
+msgctxt "nZCHBx"
+msgid "Keep editing"
+msgstr "Seguir editando"
+
+#: src/preview/try-lesson.tsx
+msgctxt "zw38D7"
+msgid "Try it anyway"
+msgstr "Probarla de todos modos"

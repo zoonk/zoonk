@@ -174,21 +174,24 @@ function useLessonCheckNote(): React.ReactNode {
  */
 function DeferSketch({ stepId }: { stepId: string }) {
   const { actions, state, screen } = useLessonPlayer();
+  const { adapters } = useLessonPlayerConfig();
   const t = useExtracted();
 
   const answer = state.answers[stepId];
 
   return (
     <>
-      <SketchPhotoAction
-        stepId={stepId}
-        key={stepId}
-        disabled={state.phase !== "playing"}
-        remove={answer?.kind === "activity" && answer.answer.kind === "sketchPhoto"}
-        choose={(photo) =>
-          actions.selectAnswer(stepId, photo ? { answer: photo, kind: "activity" } : null)
-        }
-      />
+      {adapters.uploadSketch && (
+        <SketchPhotoAction
+          stepId={stepId}
+          key={stepId}
+          disabled={state.phase !== "playing"}
+          remove={answer?.kind === "activity" && answer.answer.kind === "sketchPhoto"}
+          choose={(photo) =>
+            actions.selectAnswer(stepId, photo ? { answer: photo, kind: "activity" } : null)
+          }
+        />
+      )}
       <QuestionSecondAction
         disabled={state.phase !== "playing"}
         onClick={() =>

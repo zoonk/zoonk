@@ -10,11 +10,8 @@ import { getLessonGoalConnection } from "@zoonk/core/plans/get-lesson-goal-conne
 import { getLearningProfile } from "@zoonk/core/profile/get-learning-profile";
 import { getLearnerSession } from "@zoonk/core/users/get-session";
 import { getLessonFit } from "@zoonk/core/view-models/onboarding/get-lesson-fit";
-import { LessonSkeleton } from "@zoonk/learn/_components/lesson-skeleton";
-import { TaskSkeleton } from "@zoonk/learn/_components/task-layout";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { wordLessonTutor } from "@zoonk/player/questions/tutor-suggestion-words";
-import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { type ComponentProps, Suspense } from "react";
@@ -48,6 +45,7 @@ import {
   loadWaiting,
   readOpenedFrom,
 } from "./lesson-page-reads";
+import { LessonPlayerSkeleton } from "./lesson-player-skeleton";
 import { LessonWaitingView } from "./lesson-waiting-view";
 
 type Props = RouteProps<"lessonId">;
@@ -62,14 +60,6 @@ export async function getLearnLessonMetadata({ params }: Props): Promise<Metadat
 
   // The player is the app, not a page to find: the public lesson page is the one search indexes.
   return { robots: { follow: false, index: false }, title: lesson.title };
-}
-
-function LessonPlayerSkeleton() {
-  return (
-    <TaskSkeleton aside menu="lesson" progress title={<Skeleton className="h-4 w-40" />}>
-      <LessonSkeleton />
-    </TaskSkeleton>
-  );
 }
 
 function readPlayerQuery(query: Awaited<Props["searchParams"]>) {

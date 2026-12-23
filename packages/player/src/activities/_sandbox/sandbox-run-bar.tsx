@@ -12,7 +12,8 @@ import { type SandboxRuntimeStatus } from "./use-sandbox-runtime";
 /** A warm run answers sooner, so its phases never flash. */
 const PHASE_AFTER_MS = 400;
 
-export type ServerRunProblem = "offline" | "tooLong" | "unavailable";
+/** `notHere`: the host runs no code on our servers, as when someone tries their own lesson. */
+export type ServerRunProblem = "notHere" | "offline" | "tooLong" | "unavailable";
 
 /** A run that didn't happen through no fault of the program's, so Try again takes Run's place. */
 function needsRetry({
@@ -22,7 +23,7 @@ function needsRetry({
   problem: ServerRunProblem | null;
   runtimeStatus: SandboxRuntimeStatus;
 }): boolean {
-  return (problem !== null && problem !== "tooLong") || runtimeStatus === "failed";
+  return problem === "offline" || problem === "unavailable" || runtimeStatus === "failed";
 }
 
 export type RunProblem = { text: string; tone: "error" | "neutral" };
@@ -43,6 +44,11 @@ export function useRunProblem({
   const t = useExtracted();
 
   switch (problem) {
+    case "notHere":
+      return {
+        text: t("{runtime} code doesn’t run in a preview.", { runtime: runtimeName }),
+        tone: "neutral",
+      };
     case "offline":
       return {
         text: t("Running {runtime} code needs a connection.", { runtime: runtimeName }),
@@ -110,6 +116,23 @@ export function useRunStatus({
     default:
       return current satisfies never;
   }
+}
+
+/** In Run's place where the code can't run, so there's still a way on. */
+export function SolutionButton({ onClick }: { onClick: () => void }) {
+  const t = useExtracted();
+
+  return (
+    <Button
+      className="w-full"
+      icon={<Code aria-hidden="true" />}
+      onClick={onClick}
+      size="lg"
+      variant="outline"
+    >
+      {t("Solution")}
+    </Button>
+  );
 }
 
 function SolutionToggle({

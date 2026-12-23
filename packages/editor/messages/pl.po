@@ -809,3 +809,39 @@ msgstr "Dodaj zagadnienie"
 msgctxt "Xx-jCt"
 msgid "Screen deleted"
 msgstr "Ekran usunięty"
+
+#: src/preview/preview-player.tsx
+msgctxt "yj7u7v"
+msgid "Learners can ask anything about this screen. This preview only has the answers already written for it."
+msgstr "Uczniowie mogą zapytać o wszystko na tym ekranie. Ten podgląd zawiera tylko przygotowane już odpowiedzi."
+
+#: src/preview/preview-player.tsx
+msgctxt "6RyVvp"
+msgid "Learners’ answers get checked. This preview can’t check what someone writes or says."
+msgstr "Odpowiedzi uczniów są sprawdzane. Ten podgląd nie może sprawdzić tego, co ktoś napisze ani powie."
+
+#. Opens a lesson its writer is editing, to take it as a learner does.
+#: src/preview/try-lesson.tsx
+msgctxt "YrB0ys"
+msgid "Try it"
+msgstr "Wypróbuj"
+
+#: src/preview/try-lesson.tsx
+msgctxt "9mR7Kq"
+msgid "Your edits aren’t live yet"
+msgstr "Twoje zmiany nie są jeszcze opublikowane"
+
+#: src/preview/try-lesson.tsx
+msgctxt "7s2btS"
+msgid "You’ll try the lesson without them. Publish first to try them too."
+msgstr "Wypróbujesz lekcję bez nich. Najpierw ją opublikuj, żeby wypróbować ją także ze zmianami."
+
+#: src/preview/try-lesson.tsx
+msgctxt "nZCHBx"
+msgid "Keep editing"
+msgstr "Edytuj dalej"
+
+#: src/preview/try-lesson.tsx
+msgctxt "zw38D7"
+msgid "Try it anyway"
+msgstr "Mimo to wypróbuj"

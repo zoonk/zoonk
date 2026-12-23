@@ -44,6 +44,11 @@ msgctxt "Y5ADRe"
 msgid "Stop sharing with {brand}"
 msgstr "Przestań udostępniać dane firmie {brand}"
 
+#: src/app/[host]/[lang]/(preview)/dashboard/courses/[courseId]/[lessonId]/try/page.tsx
+msgctxt "TJo5E6"
+msgid "Preview"
+msgstr "Podgląd"
+
 #. Title of the page where someone takes over the page we made for their company.
 #: src/app/[host]/[lang]/claim/page.tsx
 #: src/components/claim-client.tsx
@@ -1245,11 +1250,6 @@ msgstr "Co zawiera"
 msgctxt "SVwJTM"
 msgid "Export"
 msgstr "Eksportuj"
-
-#: src/components/dashboard/courses/lesson-actions.tsx
-msgctxt "YrB0ys"
-msgid "Try it"
-msgstr "Wypróbuj"
 
 #: src/components/dashboard/courses/lesson-actions.tsx
 #: src/components/dashboard/courses/use-course-edits.ts
