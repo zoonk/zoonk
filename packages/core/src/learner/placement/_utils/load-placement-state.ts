@@ -219,7 +219,7 @@ async function loadLegacyPlacement({
   const { answeredOnly, focusAreas, knownAreas, quickFormat } = exam;
 
   const turn = exam.test
-    ? startTestTurn({ setup: exam.test, sittingOutcomes, skills, testSkills })
+    ? startTestTurn({ attempts, setup: exam.test, sittingOutcomes, skills, testSkills })
     : null;
 
   const askable = isAskable(turn);

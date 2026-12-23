@@ -219,7 +219,7 @@ describe(voiceClip, () => {
 
     expect(result).toStrictEqual({
       candidate: expect.objectContaining({ url: second?.url }),
-      ending: "clean",
+      passed: true,
       status: "voiced",
     });
 
@@ -235,7 +235,7 @@ describe(voiceClip, () => {
 
     expect(result).toStrictEqual({
       candidate: expect.objectContaining({ url: first?.url }),
-      ending: "added",
+      passed: false,
       status: "voiced",
     });
 
@@ -251,7 +251,7 @@ describe(voiceClip, () => {
 
     const result = await voiceClip(openPhrase);
 
-    expect(result).toMatchObject({ ending: "added", status: "voiced" });
+    expect(result).toMatchObject({ passed: false, status: "voiced" });
     expect(voicedModels()).toStrictEqual([FLASH, FLASH_LITE, MAI_VOICE]);
   });
 
@@ -260,19 +260,26 @@ describe(voiceClip, () => {
 
     const result = await voiceClip(lookAlike);
 
-    expect(result).toMatchObject({ ending: "clean", status: "voiced" });
+    expect(result).toMatchObject({ passed: true, status: "voiced" });
     expect(voicedModels()).toStrictEqual([FLASH, FLASH]);
     expect(writeWordIpa).toHaveBeenCalledOnce();
     expect(checkWordPronunciation).toHaveBeenCalledTimes(4);
   });
 
-  it("never remembers a clip that was both added to and misread", async () => {
-    listens(false, true, false, true, false, true);
-    endings("speech", "speech", "speech");
+  it("keeps the vetoed look-alike clip heard the English way least, then the one saying only its word", async () => {
+    listens(false, false, true, false, true, false);
+    endings("none", "speech", "none");
 
-    await expect(voiceClip({ ...lookAlike, text: "Name" })).resolves.toStrictEqual({
-      status: "unvoiceable",
+    const result = await voiceClip(lookAlike);
+    const [first, second, third] = uploads();
+
+    expect(result).toStrictEqual({
+      candidate: expect.objectContaining({ url: third?.url }),
+      passed: false,
+      status: "voiced",
     });
+
+    expect(vi.mocked(del).mock.calls.flat()).toStrictEqual([first?.url, second?.url]);
   });
 
   it("still voices a word whose IPA couldn't be written", async () => {

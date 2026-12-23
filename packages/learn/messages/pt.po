@@ -4359,6 +4359,11 @@ msgid "Picked from your answers and how much your exam asks about each."
 msgstr "Com base nas suas respostas e no quanto cada matéria é cobrada na prova."
 
 #: src/focus-test/focus-test-result.tsx
+msgctxt "HiQp9v"
+msgid "We used your earlier answers, so you don’t need to take this test."
+msgstr "A gente usou suas respostas anteriores, então você não precisa fazer este teste."
+
+#: src/focus-test/focus-test-result.tsx
 msgctxt "qI81MQ"
 msgid "{count, plural, one {Your plan also skips # lesson you already know.} other {Your plan also skips # lessons you already know.}}"
 msgstr "{count, plural, one {Seu plano também pula # aula com conteúdo que você já conhece.} other {Seu plano também pula # aulas com conteúdo que você já conhece.}}"

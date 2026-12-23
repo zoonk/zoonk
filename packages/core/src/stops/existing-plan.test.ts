@@ -462,3 +462,70 @@ describe("a practice an earlier release's set opened", () => {
     });
   });
 });
+
+describe("a goal set up before its first lesson was saved", () => {
+  it("opens on the lesson its learner began deep in the plan, while it waits to be written again", async () => {
+    setClock();
+
+    const { goal, plan } = await pathGoalFixture({
+      chapters: [
+        { lessons: 5, title: "Reading a balance sheet" },
+        { lessons: 5, title: "Cash flow basics" },
+        { lessons: 5, title: "Valuing a company" },
+      ],
+    });
+
+    const items = await listItems(plan.id);
+    const lessonItems = items.filter((item) => item.kind === "lesson");
+    const begun = pick(lessonItems, 11);
+    const begunKey = `lesson:${begun.lessonId}`;
+
+    const session = await studySessionFixture({
+      goalId: goal.id,
+      localDate: new Date("2026-09-01T00:00:00Z"),
+      userId: goal.userId,
+    });
+
+    await Promise.all([
+      studySessionBlockFixture({
+        lessonId: begun.lessonId,
+        payload: { planItemId: begun.id },
+        position: 0,
+        sessionId: session.id,
+        startedAt: new Date("2026-09-01T12:00:00Z"),
+        status: "active",
+      }),
+      ...[12, 13].map((index, position) =>
+        studySessionBlockFixture({
+          lessonId: pick(lessonItems, index).lessonId,
+          payload: { planItemId: pick(lessonItems, index).id },
+          position: position + 1,
+          sessionId: session.id,
+          status: "skipped",
+        }),
+      ),
+    ]);
+
+    await refreshGoalPath({ goalId: goal.id });
+
+    await expect(readNext(goal.id)).resolves.not.toMatchObject({ nextKey: begunKey });
+
+    await Promise.all([
+      prisma.lesson.update({
+        data: { contentStatus: "pending", specStatus: "pending" },
+        where: { id: begun.lessonId ?? "" },
+      }),
+      prisma.goal.update({
+        data: {
+          openingLessonId: begun.lessonId,
+          openingStartedAt: new Date("2026-09-01T12:00:00Z"),
+        },
+        where: { id: goal.id },
+      }),
+    ]);
+
+    await refreshGoalPath({ goalId: goal.id });
+
+    await expect(readNext(goal.id)).resolves.toMatchObject({ nextKey: begunKey });
+  });
+});

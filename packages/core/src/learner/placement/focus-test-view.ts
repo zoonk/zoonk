@@ -224,12 +224,14 @@ function listUnasked(subjects: readonly SubjectProgress[]): SubjectProgress[] {
 }
 
 export function toFocusTestSummary({
+  hasResult,
   inputsKey,
   offer,
   progress,
   rows,
   settled,
 }: {
+  hasResult: boolean;
   inputsKey: string;
   offer: SittingOffer | null;
   progress: TestProgress;
@@ -239,7 +241,7 @@ export function toFocusTestSummary({
   const { subjects } = progress;
 
   return {
-    asked: subjects.filter((subject) => subject.asked > 0).length,
+    asked: hasResult ? subjects.filter((subject) => subject.asked > 0).length : 0,
     complete: settled,
     inputsKey,
     offerQuestions: offer?.questions ?? null,
@@ -257,6 +259,7 @@ export function toFocusTestSummary({
 export function toFocusTestView({
   asking,
   colorFor,
+  hasResult,
   lessonsSkipped,
   offer,
   plan,
@@ -265,6 +268,7 @@ export function toFocusTestView({
 }: {
   asking: AskingNow;
   colorFor: ExamAreaColor;
+  hasResult: boolean;
   lessonsSkipped: number;
   offer: SittingOffer | null;
   plan: FocusPlan;
@@ -274,10 +278,13 @@ export function toFocusTestView({
   const { subjects } = progress;
 
   return {
-    checkpoint:
-      progress.answers > 0
-        ? { focus: toFocus({ colorFor, plan, rows, subjects }), lessonsSkipped }
-        : null,
+    checkpoint: hasResult
+      ? {
+          focus: toFocus({ colorFor, plan, rows, subjects }),
+          fromEarlierAnswers: progress.answers === 0,
+          lessonsSkipped,
+        }
+      : null,
     offer: offer && { minutes: offer.minutes, questions: offer.questions },
     sitting: toSitting({ asking, progress }),
     subjects: subjects.map((subject) => toSubjectView(subject)),

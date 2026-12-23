@@ -3,6 +3,7 @@ import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { listOwed } from "../_test-utils/follow-ups";
 import { holdLearnerLock, waitForBlockedStatement } from "../_test-utils/learner-lock";
 import { mockSession } from "../_test-utils/mock-session";
 import { recordGoalNoticeFormats } from "../library/exams/notice-formats";
@@ -97,6 +98,10 @@ describe(findCourseWeightsLookup, () => {
     await recordCourseWeights({ finding: FOUND, goalId: goal.id, lookup, provenance });
 
     await expect(readPlan()).resolves.toStrictEqual({ inputVersion: plan.inputVersion + 1 });
+
+    await expect(listOwed(goal.userId)).resolves.toStrictEqual([
+      { input: { goalId: goal.id }, key: goal.id, kind: "refreshPath" },
+    ]);
 
     await expect(readPlan(otherPlan.id)).resolves.toStrictEqual({
       inputVersion: otherPlan.inputVersion,

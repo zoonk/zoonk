@@ -68,6 +68,8 @@
         <item quantity="one">Your plan skips %d lesson you already know</item>
         <item quantity="other">Your plan skips %d lessons you already know</item>
     </plurals>
+    <!-- Under the Focus test's result when the learner's answers for another exam left it nothing to ask. -->
+    <string name="focustest_from_earlier_answers">We used your earlier answers, so you don’t need to take this test.</string>
     <!-- The Focus test's result headline when it found nothing to focus on or skip. -->
     <string name="focustest_title_basics">Your plan starts from the basics</string>
     <!-- Over the subjects outside the focus on the Focus test's result. -->

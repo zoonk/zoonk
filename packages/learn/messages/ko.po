@@ -4359,6 +4359,11 @@ msgid "Picked from your answers and how much your exam asks about each."
 msgstr "내 답변과 시험에서 각 과목이 얼마나 다뤄지는지를 바탕으로 선정했어요."
 
 #: src/focus-test/focus-test-result.tsx
+msgctxt "HiQp9v"
+msgid "We used your earlier answers, so you don’t need to take this test."
+msgstr "이전에 답한 내용을 반영했으니 이 테스트는 안 봐도 돼요."
+
+#: src/focus-test/focus-test-result.tsx
 msgctxt "qI81MQ"
 msgid "{count, plural, one {Your plan also skips # lesson you already know.} other {Your plan also skips # lessons you already know.}}"
 msgstr "{count, plural, other {계획에서 이미 아는 레슨 #개도 건너뛰어요.}}"
