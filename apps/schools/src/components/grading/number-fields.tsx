@@ -18,6 +18,8 @@ export type NumberDraft = {
   min: string;
   pass: string;
   step: string;
+  /** The top the letters and the pass mark were said for. */
+  top: string;
 };
 
 const STEPS = ["1", "0.5", "0.25", "0.1", "0.01"];
@@ -30,6 +32,7 @@ export const STARTING_NUMBERS: NumberDraft = {
   min: "0",
   pass: "50",
   step: "1",
+  top: "100",
 };
 
 const toText = (value: number | undefined) => (value === undefined ? "" : String(value));
@@ -45,6 +48,7 @@ export function toNumberDraft(scale: NumberScale): NumberDraft {
     min: String(scale.min),
     pass: toText(scale.pass),
     step: String(scale.step),
+    top: String(scale.max),
   };
 }
 
@@ -65,6 +69,29 @@ export function toNumberScale({ bands, better, max, min, pass, step }: NumberDra
     min: toNumber(min),
     pass: isNumber(pass) ? toNumber(pass) : undefined,
     step: toNumber(step),
+  };
+}
+
+const TENTHS = 10;
+
+/** Marks up to 100 that now go up to 10 keep their meaning: A from 90 is A from 9. */
+function followTop(draft: NumberDraft): NumberDraft {
+  const [before, after] = [toNumber(draft.top), toNumber(draft.max)];
+
+  if (!isNumber(draft.max) || before <= 0 || after <= 0) {
+    return draft;
+  }
+
+  const move = (text: string) =>
+    isNumber(text)
+      ? String(Math.round(((toNumber(text) * after) / before) * TENTHS) / TENTHS)
+      : text;
+
+  return {
+    ...draft,
+    bands: draft.bands.map((band) => ({ ...band, from: move(band.from) })),
+    pass: move(draft.pass),
+    top: draft.max,
   };
 }
 
@@ -104,6 +131,7 @@ export function NumberFields({
           <Input
             id={ids.max}
             inputMode="decimal"
+            onBlur={() => draft.max !== draft.top && onChange(followTop(draft))}
             onChange={(event) => set({ max: event.target.value })}
             required
             value={draft.max}

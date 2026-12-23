@@ -94,7 +94,7 @@ export function BringCurriculum({
 
   return (
     <>
-      <div className="flex flex-col gap-8">
+      <div className="max-w-column flex flex-col gap-8">
         {preview && (
           <div className="flex flex-col gap-1">
             <BigQuantity>
