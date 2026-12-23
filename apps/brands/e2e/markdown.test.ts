@@ -15,11 +15,12 @@ test("an AI agent reads a page's prices as Markdown, and a browser gets the page
     return { status: response.status(), text: await response.text(), type };
   };
 
-  const [asked, written, page, htmlFirst, missing, list] = await Promise.all([
+  const [asked, written, page, htmlFirst, refused, missing, list] = await Promise.all([
     get("/pt/pricing", AGENT),
     get("/pt/pricing.md", "*/*"),
     get("/pt/pricing", BROWSER),
-    get("/pt/pricing", "text/html, text/markdown;q=0.5"),
+    get("/pt/pricing", "text/html;q=1.0, text/markdown;q=0.5"),
+    get("/pt/pricing", "text/markdown;q=0, */*"),
     get("/pt/nothing.md", AGENT),
     get("/llms.txt", "*/*"),
   ]);
@@ -28,7 +29,7 @@ test("an AI agent reads a page's prices as Markdown, and a browser gets the page
   expect(asked.text).toMatch(/^\*\*US\$\s49\*\* por mês$/mu);
   expect(written).toStrictEqual(asked);
   expect(page).toMatchObject({ status: 200, type: "text/html" });
-  expect(htmlFirst.type).toBe("text/html");
+  expect([htmlFirst.type, refused.type]).toStrictEqual(["text/html", "text/html"]);
   expect(missing.status).toBe(404);
   expect(list.text).toContain("(https://brands.zoonk.com/pricing.md): ");
 });

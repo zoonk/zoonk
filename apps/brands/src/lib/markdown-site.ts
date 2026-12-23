@@ -5,10 +5,10 @@ import { BRANDS_URL } from "@zoonk/utils/url";
 import { DOC_SLUGS, getDocPath } from "../docs/slugs";
 import { MCP_URL } from "../plugin/mcp-url";
 
-const PRICE_FACTS = {
+const getPriceFacts = () => ({
   currency: DEFAULT_CURRENCY.toUpperCase(),
   prices: "In US dollars, the same in every country.",
-};
+});
 
 /**
  * The public pages an AI agent reads as Markdown (`@zoonk/page-markdown`), and `llms.txt`'s list.
@@ -18,8 +18,8 @@ export const MARKDOWN_SITE: MarkdownSite = {
   groups: [
     {
       pages: [
-        { facts: PRICE_FACTS, path: "/" },
-        { facts: PRICE_FACTS, path: "/pricing" },
+        { facts: getPriceFacts, path: "/" },
+        { facts: getPriceFacts, path: "/pricing" },
         { path: "/terms" },
       ],
       title: "Pages",

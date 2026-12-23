@@ -89,7 +89,7 @@
         "!.next-e2e/cache/**",
         "!.next-e2e/dev/**",
         "next-env.d.ts",
-        "public/agents/**",
+        "public/agents-e2e/**",
         "src/app/.well-known/workflow/**"
       ]
     },

@@ -12,10 +12,10 @@ function getPriceFacts(currency: string) {
   const code = currency.toUpperCase();
   const others = OTHER_CURRENCIES.join(", ");
 
-  return {
+  return (pageUrl: string) => ({
     currency: code,
-    prices: `Prices differ by country. These are in ${code} (${currencyNames.of(code) ?? code}). For another currency, open ${SITE_URL}/pricing/<code>.md with one of these codes: ${others}. For US dollars, open ${SITE_URL}/pricing.md.`,
-  };
+    prices: `Prices differ by country. These are in ${code} (${currencyNames.of(code) ?? code}). For another currency, open ${pageUrl}/<code>.md with one of these codes: ${others}. For US dollars, open ${pageUrl}.md.`,
+  });
 }
 
 const PRICING: MarkdownPage[] = [
@@ -57,7 +57,9 @@ export const MARKDOWN_SITE: MarkdownSite = {
       pages: [
         {
           // The list changes between releases, and a company that leaves must leave every copy of it.
-          facts: { companies: `They change often, so the list is only on ${SITE_URL}/brands` },
+          facts: (pageUrl) => ({
+            companies: `They change often, so the list is only on ${pageUrl}`,
+          }),
           path: "/brands",
         },
       ],

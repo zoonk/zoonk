@@ -86,7 +86,7 @@ function getTop({ description, language, page, pageUrl, title }: ReadPage): stri
     ["description", description],
     ["url", pageUrl],
     ["language", language ?? "en"],
-    ...Object.entries(page.facts ?? {}),
+    ...Object.entries(page.facts?.(pageUrl) ?? {}),
   ];
 
   const lines = facts.map(([name, value]) => `${name}: ${JSON.stringify(value)}`);

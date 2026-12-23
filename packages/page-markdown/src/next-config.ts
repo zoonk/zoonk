@@ -13,15 +13,20 @@ type BeforeFiles = NonNullable<Exclude<Rewrite, unknown[]>["beforeFiles"]>;
 
 /**
  * An agent asks for Markdown in `Accept`; a browser never names it. One that puts HTML first, by
- * order or by weight, gets the page.
+ * order or by weight, or refuses Markdown, gets the page. So does Next.js's own navigation.
  */
 const ASKS_FOR_MARKDOWN = {
   has: [{ key: "accept", type: "header" as const, value: "(.*)text/markdown(.*)" }],
   missing: [
-    "(.*)text/html *,(.*)text/markdown(.*)",
-    "(.*)text/markdown *; *q=0(.*)text/html *",
-    "(.*)text/markdown *; *q=0(.*)text/html *,(.*)",
-  ].map((value) => ({ key: "accept", type: "header" as const, value })),
+    { key: "rsc", type: "header" as const },
+    ...[
+      "(.*)text/html[^,]*,(.*)text/markdown(.*)",
+      "(.*)text/markdown *; *q=0[.0]*",
+      "(.*)text/markdown *; *q=0[.0]* *,(.*)",
+      "(.*)text/markdown *; *q=0(.*)text/html *",
+      "(.*)text/markdown *; *q=0(.*)text/html *,(.*)",
+    ].map((value) => ({ key: "accept", type: "header" as const, value })),
+  ],
 };
 
 /** One pattern of addresses: the page's, its Markdown's, the file that answers both and the address search engines keep. */
@@ -66,6 +71,8 @@ function getPageAddresses({
   }
 
   const { file, oneLanguage, variantOf } = first;
+  // A file we wrote is one page's, and its own address names no page.
+  const kept = variantOf ?? (file ? first.path : "/:page");
   const pattern = `/:page(${pages.map(({ path }) => path.slice(1)).join("|")})`;
 
   return getPrefixes(site.locales).map(({ canonical, folder, page }) => {
@@ -73,7 +80,7 @@ function getPageAddresses({
     const written = `/${MARKDOWN_FOLDER}${oneLanguage ? getPrefixes(site.locales)[0]?.folder : folder}/:page.md`;
 
     return {
-      canonical: `${language}${variantOf ?? "/:page"}`,
+      canonical: `${language}${kept}`,
       file: file ?? written,
       markdown: `${page}${pattern}.md`,
       page: `${page}${pattern}`,
@@ -108,14 +115,16 @@ const VARY = { key: "Vary", value: "Accept" };
 
 /** For `headers` in `next.config.ts`. */
 export function getMarkdownHeaders(site: MarkdownSite): Headers {
-  return getAddresses(site).flatMap(({ canonical, markdown, page }) => {
+  return getAddresses(site).flatMap(({ canonical, file, markdown, page }) => {
     const link = { key: "Link", value: `<${site.url}${canonical}>; rel="canonical"` };
     const type = { key: "Content-Type", value: `${MARKDOWN_TYPE}; charset=utf-8` };
+    const isWrittenByUs = !file.startsWith(`/${MARKDOWN_FOLDER}/`);
 
     return [
       { headers: [VARY], source: page },
       { ...ASKS_FOR_MARKDOWN, headers: [link, type], source: page },
       { headers: [VARY, link, type], source: markdown },
+      ...(isWrittenByUs ? [{ headers: [VARY, link, type], source: file }] : []),
     ];
   });
 }

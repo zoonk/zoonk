@@ -1,7 +1,7 @@
 /** A page of a public site, by its address in the default language ("/pricing"). */
 export type MarkdownPage = {
   /** Lines for the top of the file that the page draws instead of saying, such as its currency. */
-  facts?: Readonly<Record<string, string>>;
+  facts?: (pageUrl: string) => Readonly<Record<string, string>>;
   /** The Markdown we wrote ourselves, under `public`; the page is drawn from it. */
   file?: string;
   /** The page is the same text in every language, so it has one Markdown file. */
@@ -38,13 +38,21 @@ export type MarkdownSite = {
   without: readonly string[];
 };
 
-/** Written by the build, so it's never committed. */
-export const MARKDOWN_FOLDER = "agents";
+/** Written by the build, so it's never committed. Tests build without our prices, so theirs stay apart. */
+export const MARKDOWN_FOLDER = process.env.E2E_TESTING === "true" ? "agents-e2e" : "agents";
 
 export const MARKDOWN_TYPE = "text/markdown";
 
 export function getPages({ groups }: Pick<MarkdownSite, "groups">): MarkdownPage[] {
   return groups.flatMap(({ pages }) => pages);
+}
+
+/** Whether a page has Markdown, by its address in any language. */
+export function hasMarkdown(site: MarkdownSite, pathname: string): boolean {
+  const [, language = ""] = pathname.split("/");
+  const isLocalized = site.locales?.includes(language);
+  const path = isLocalized ? pathname.slice(language.length + 1) || "/" : pathname;
+  return getPages(site).some((page) => page.path === path);
 }
 
 /** A page's address without the slash that would end the home page's in a language ("/pt"). */
