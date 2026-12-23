@@ -7,7 +7,7 @@ import { type YearRules, yearRulesSchema } from "./year-schema";
 
 type Dates = { ends: string; starts: string };
 
-type OpenedYear =
+export type OpenedYear =
   | { broken: BrokenRule[]; issues: string[]; ok: false }
   | { ok: true; rules: YearRules };
 
