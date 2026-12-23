@@ -16,12 +16,17 @@ const EUROPEAN_HOSTS = [
   "normattiva.it",
 ];
 
-/** CERT.br is the national team that answers internet security incidents in Brazil. */
+/**
+ * CERT.br is the national team that answers internet security incidents in Brazil, Acas the UK's
+ * public body that advises on work, and PCI's council writes the card payment standard.
+ */
 const OFFICIAL_HOSTS: Readonly<Record<string, readonly string[]>> = {
   BR: ["cert.br", "gov.br"],
   DE: EUROPEAN_HOSTS,
   ES: EUROPEAN_HOSTS,
   EU: EUROPEAN_HOSTS,
+  GB: ["acas.org.uk", "gov.uk"],
+  US: ["gov", "pcisecuritystandards.org"],
 };
 
 const LEGAL_PROMISES = [
@@ -110,7 +115,7 @@ describe("requirement cards", () => {
   });
 
   it.each(requirements)("$id never promises that the law is met", (card) => {
-    const promises = collectJsonStrings(card).filter((text) =>
+    const promises = collectJsonStrings(collectWords(card)).filter((text) =>
       LEGAL_PROMISES.some((promise) => promise.test(text)),
     );
 
@@ -160,7 +165,47 @@ describe(appliesTo, () => {
       { company: ["inNis2Scope"], place: { country: "DE" }, roles: ["recruiter"] },
       false,
     ],
-  ])("settles %s", (_, id, facts, reached) => {
+    [
+      "a small shop in California",
+      "us-work-violence-california",
+      {
+        company: ["openToPublic"],
+        people: { workplace: 4 },
+        place: { country: "US", region: "CA" },
+      },
+      true,
+    ],
+    [
+      "a small closed office in California",
+      "us-work-violence-california",
+      { people: { workplace: 4 }, place: { country: "US", region: "CA" } },
+      false,
+    ],
+    [
+      "New York with a law of its own",
+      "us-harassment-other-states",
+      { place: { country: "US", region: "NY" } },
+      false,
+    ],
+    [
+      "California, whose course we don’t have",
+      "us-harassment-other-states",
+      { place: { country: "US", region: "CA" } },
+      false,
+    ],
+    [
+      "a manager in a Connecticut company of two",
+      "us-harassment-connecticut-delaware-maine",
+      { people: { company: 2 }, place: { country: "US", region: "CT" }, roles: ["manager"] },
+      true,
+    ],
+    [
+      "Northern Ireland, under its own equality law",
+      "gb-harassment",
+      { place: { country: "GB", region: "NIR" } },
+      false,
+    ],
+  ])("decides on %s", (_, id, facts, reached) => {
     const card = findRequirement(id);
 
     expect(card && appliesTo(card, facts)).toBe(reached);

@@ -1,15 +1,23 @@
 import { safeAsync } from "@zoonk/utils/error";
 import { requirements } from "../src/requirements/requirements";
 
-const HTTP_OK = 200;
 const REQUEST_TIMEOUT_MS = 60_000;
+
+/** Several governments refuse a client that doesn't look like a browser, and others one that claims to be. */
+const USER_AGENTS = [
+  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36",
+  "curl/8.7.1",
+];
+
+const OK = 200;
+const ACCEPTED = 202;
+const FORBIDDEN = 403;
+
+/** What a site answers when it wants a person: the page may be there, and a script can't tell. */
+const WANTS_A_PERSON: ReadonlySet<number | undefined> = new Set([ACCEPTED, FORBIDDEN]);
 
 /** A CELEX number writes an act’s own number with at least this many digits. */
 const CELEX_DIGITS = 4;
-
-/** Several governments refuse a client that doesn't look like a browser. */
-const BROWSER =
-  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36";
 
 const EUR_LEX =
   /^https:\/\/eur-lex\.europa\.eu\/eli\/(?<type>dir|reg)\/(?<year>\d{4})\/(?<number>\d+)\/(?<version>oj|\d{4}-\d{2}-\d{2})$/u;
@@ -31,21 +39,43 @@ function getCheckedAddress(url: string): string {
   return `https://publications.europa.eu/resource/celex/${celex}`;
 }
 
-async function openPage(url: string) {
+function getSite(url: string) {
+  return new URL(url).hostname.replace(/^www\./u, "");
+}
+
+/** A site that sends scripts elsewhere, such as to a captcha, hasn't shown the page. */
+async function requestPage(url: string, userAgent: string) {
   const { data: response, error } = await safeAsync(() =>
-    fetch(getCheckedAddress(url), {
-      headers: { "user-agent": BROWSER },
+    fetch(url, {
+      headers: { "user-agent": userAgent },
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     }),
   );
 
   await response?.body?.cancel();
 
-  return {
-    answered: response?.status === HTTP_OK,
-    status: error?.message ?? response?.status,
-    url,
-  };
+  const isAnotherSite = response?.redirected === true && getSite(response.url) !== getSite(url);
+
+  return { error, status: isAnotherSite ? FORBIDDEN : response?.status };
+}
+
+async function openPage(url: string) {
+  const checked = getCheckedAddress(url);
+
+  const answers = await Promise.all(
+    USER_AGENTS.map((userAgent) => requestPage(checked, userAgent)),
+  );
+
+  if (answers.some(({ status }) => status === OK)) {
+    return { answered: true, status: String(OK), url };
+  }
+
+  if (answers.some(({ status }) => WANTS_A_PERSON.has(status))) {
+    return { answered: true, status: "open it in a browser", url };
+  }
+
+  const [first] = answers;
+  return { answered: false, status: first?.error?.message ?? first?.status, url };
 }
 
 const urls = new Set(requirements.flatMap(({ texts }) => texts.map(({ url }) => url)));

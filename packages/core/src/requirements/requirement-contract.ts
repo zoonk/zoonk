@@ -32,22 +32,35 @@ const SUBJECTS = [
 
 /** Facts about the whole company that its place, size and kind of work don't settle. */
 const COMPANY_FACTS = [
+  /** Under California's consumer privacy law. */
+  "coveredByCcpa",
+  /** Works with health records on behalf of a health care company. */
+  "handlesHealthRecords",
   "hasCipa",
+  "hasDataOfficer",
   "hasNr5Representative",
   /** Essential or important under the European Union's NIS2 directive. */
   "inNis2Scope",
   /** Over the headcount and the turnover in article 17 of France's Sapin II law. */
   "inSapin2Scope",
   "isFirstCipa",
+  /** Two of three: over £36 million in sales, £18 million in assets or 250 employees. */
+  "largeUkOrganization",
+  "openToPublic",
+  "takesCards",
   "usesHiringAi",
 ] as const;
 
 const KINDS_OF_WORK = [
   "callCenter",
+  "consumerFinance",
   "foodService",
+  "healthCare",
   "machines",
   "office",
   "protectiveEquipment",
+  "restaurantOrBar",
+  "retail",
   "selfServiceStore",
 ] as const;
 
@@ -66,7 +79,9 @@ const ROLES = [
   "machineOperator",
   "manager",
   "nr5Representative",
+  "privacyRequestHandler",
   "recruiter",
+  "screenUser",
 ] as const;
 
 const PROOF_FIELDS = [
@@ -76,11 +91,15 @@ const PROOF_FIELDS = [
   "courseMaterial",
   "date",
   "hours",
+  "instructorQualifications",
   "instructorResume",
   "instructors",
+  "jobTitle",
   "personName",
   "personSignature",
   "place",
+  /** The person's word that the notice came in the language they chose. */
+  "primaryLanguage",
   "reusedTraining",
   "technicalLeadSignature",
   "testResult",
@@ -148,14 +167,18 @@ const clauseSchema = z.strictObject({
   since: z.iso.date().optional(),
 });
 
-const lineSchema = clauseSchema.extend({ id: idSchema, words: wordsSchema });
+const lineSchema = clauseSchema.extend({
+  id: idSchema,
+  /** The least time a text sets for this line alone, inside the course's own minimum. */
+  minutes: z.int().positive().optional(),
+  words: wordsSchema,
+});
 
 const askSchema = z.discriminatedUnion("by", [
   lineSchema.extend({ by: z.enum(["company", "lesson"]) }),
   /** Somebody in the room, never a screen. */
   lineSchema.extend({
     by: z.literal("person"),
-    minutes: z.int().positive().optional(),
     /** Who may do it. */
     who: wordsSchema,
   }),

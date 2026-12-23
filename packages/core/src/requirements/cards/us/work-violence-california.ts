@@ -1,0 +1,194 @@
+import { type Requirement } from "../../requirement-contract";
+import { CALIFORNIA } from "./places";
+import { CA_LABOR_6401_9 } from "./texts";
+
+const law = (article: string) => ({ article, text: CA_LABOR_6401_9.id });
+
+export const usWorkViolenceCalifornia: Requirement = {
+  asks: [
+    {
+      by: "lesson",
+      from: [law("(e)(2)(A)")],
+      id: "the-plan",
+      words: {
+        en: "Your company’s plan: what it says, how to get a free copy and how to help improve it",
+        es: "El plan de tu empresa: qué dice, cómo obtener una copia gratis y cómo ayudar a mejorarlo",
+      },
+    },
+    {
+      by: "lesson",
+      from: [law("(e)(2)(B)"), law("(a)(6)")],
+      id: "what-counts",
+      words: {
+        en: "What counts as violence at work, threats too, and what the law asks",
+        es: "Qué cuenta como violencia en el trabajo, también las amenazas, y qué pide la ley",
+      },
+    },
+    {
+      by: "lesson",
+      from: [law("(e)(2)(C)")],
+      id: "report",
+      words: {
+        en: "How to report it to the company or the police without being punished for it",
+        es: "Cómo denunciarlo a la empresa o a la policía sin que te castiguen por eso",
+      },
+    },
+    {
+      by: "lesson",
+      from: [law("(e)(2)(D)")],
+      id: "your-job",
+      words: {
+        en: "The dangers of your own job, what the company did about them, how to get help and how to avoid being hurt",
+        es: "Los peligros de tu propio trabajo, qué hizo la empresa, cómo pedir ayuda y cómo evitar que te lastimen",
+      },
+    },
+    {
+      by: "lesson",
+      from: [law("(e)(2)(E)"), law("(f)(6)")],
+      id: "log",
+      words: {
+        en: "The list of violent incidents, and how to get a copy of the records",
+        es: "La lista de incidentes violentos, y cómo obtener una copia de los registros",
+      },
+    },
+    {
+      by: "person",
+      from: [law("(e)(2)(F)")],
+      id: "questions",
+      who: {
+        en: "Somebody who knows your company’s plan well",
+        es: "Alguien que conozca bien el plan de tu empresa",
+      },
+      words: {
+        en: "Questions and answers about the plan",
+        es: "Preguntas y respuestas sobre el plan",
+      },
+    },
+    {
+      by: "company",
+      from: [law("(c)")],
+      id: "written-plan",
+      words: {
+        en: "A written plan for each place and kind of work, made with your people and reviewed every year",
+        es: "Un plan por escrito para cada lugar y tipo de trabajo, hecho con tu gente y revisado cada año",
+      },
+    },
+    {
+      by: "company",
+      from: [law("(d)"), law("(f)")],
+      id: "records",
+      words: {
+        en: "A list of every violent incident, without names, and the investigations, kept for 5 years",
+        es: "Una lista de cada incidente violento, sin nombres, y las investigaciones, guardadas 5 años",
+      },
+    },
+  ],
+  basis: "law",
+  check: [],
+  id: "us-work-violence-california",
+  languages: ["es"],
+  lessons: [
+    {
+      covers: ["what-counts"],
+      title: { en: "A threat counts too", es: "Una amenaza también cuenta" },
+    },
+    {
+      covers: ["your-job"],
+      title: { en: "Where your job can go wrong", es: "Dónde puede haber peligro en tu trabajo" },
+    },
+    {
+      covers: ["the-plan", "written-plan"],
+      title: { en: "Your workplace’s plan", es: "El plan de tu lugar de trabajo" },
+    },
+    {
+      covers: ["your-job"],
+      title: { en: "Getting out and getting help", es: "Salir y pedir ayuda" },
+    },
+    {
+      covers: ["report", "log", "records"],
+      title: { en: "Say it, and it gets written down", es: "Dilo, y queda registrado" },
+    },
+  ],
+  name: { en: "Violence at work, California", es: "Violencia en el trabajo, California" },
+  needs: [
+    {
+      id: "emergencyPlan",
+      words: {
+        en: "Your plan against violence at work",
+        es: "Tu plan contra la violencia en el trabajo",
+      },
+    },
+    {
+      id: "risks",
+      words: {
+        en: "The dangers of each job, and what you did about them",
+        es: "Los peligros de cada trabajo, y qué hiciste al respecto",
+      },
+    },
+    { id: "reportingChannel", words: { en: "How people report it", es: "Cómo se denuncia" } },
+    {
+      id: "questionsContact",
+      words: {
+        en: "Who answers questions about the plan",
+        es: "Quién responde las preguntas sobre el plan",
+      },
+    },
+  ],
+  notice: [],
+  offeredIn: [{ from: [law("(e)(1)")], languages: ["personsOwn"] }],
+  online: {
+    from: [law("(e)(2)(F)")],
+    words: {
+      en: "The lessons, yes. The law also wants time to ask questions to somebody who knows your plan.",
+      es: "Las lecciones, sí. La ley también pide un momento para hacer preguntas a alguien que conozca tu plan.",
+    },
+  },
+  places: [CALIFORNIA],
+  proof: {
+    keep: [{ after: "training", from: [law("(f)(2)")], years: 1 }],
+    shows: [
+      {
+        fields: [
+          "date",
+          "content",
+          "instructors",
+          "instructorQualifications",
+          "personName",
+          "jobTitle",
+        ],
+        from: [law("(f)(2)")],
+      },
+    ],
+    words: {
+      en: "The dates, what was taught, who taught it and why they can, and the name and job of each person, kept for at least a year.",
+      es: "Las fechas, lo que se enseñó, quién enseñó y con qué preparación, y el nombre y puesto de cada persona, por al menos un año.",
+    },
+  },
+  subject: "workViolence",
+  texts: [CA_LABOR_6401_9],
+  time: { minimum: [], words: { en: "The law sets no hours.", es: "La ley no define horas." } },
+  when: {
+    again: [{ from: [law("(e)(2)")], months: 12 }],
+    first: [],
+    onChange: [
+      {
+        from: [law("(e)(3)")],
+        words: { en: "A new danger is found", es: "Se descubre un peligro nuevo" },
+      },
+      { from: [law("(e)(3)")], words: { en: "The plan changes", es: "El plan cambia" } },
+    ],
+    words: {
+      en: "When the plan starts, and then every year. Again, only on what’s new, when a danger appears or the plan changes. The law sets no date for somebody new.",
+      es: "Cuando empieza el plan, y luego cada año. De nuevo, solo sobre lo que cambia, cuando aparece un peligro o cambia el plan. La ley no define un plazo para alguien nuevo.",
+    },
+  },
+  who: {
+    conditions: [{ people: { at: "workplace", min: 10 } }, { company: "openToPublic" }],
+    from: [law("(b)")],
+    people: { en: "Every employee", es: "Todo el personal" },
+    words: {
+      en: "Almost every workplace in California. Out are places with fewer than 10 people that the public can’t enter, as long as they follow the state’s basic safety program, people working from a place they chose, and health care, which has its own rule.",
+      es: "Casi todos los lugares de trabajo de California. Quedan fuera los lugares con menos de 10 personas donde no entra el público, si siguen el programa básico de seguridad del estado, quien trabaja desde un lugar que eligió, y la atención médica, que tiene su propia regla.",
+    },
+  },
+};

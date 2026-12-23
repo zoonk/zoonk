@@ -1,0 +1,218 @@
+import { type Requirement, type RequirementCondition } from "../../requirement-contract";
+import {
+  HIPAA_ACCESS_2026,
+  HIPAA_BREACH,
+  HIPAA_DEFINITIONS,
+  HIPAA_PRIVACY,
+  HIPAA_SECURITY,
+} from "./texts";
+
+const privacy = (article: string) => ({ article, text: HIPAA_PRIVACY.id });
+const security = (article: string) => ({ article, text: HIPAA_SECURITY.id });
+const breach = (article: string) => ({ article, text: HIPAA_BREACH.id });
+
+const healthCare: RequirementCondition = { work: ["healthCare"] };
+
+export const usHealthPrivacy: Requirement = {
+  asks: [
+    {
+      by: "lesson",
+      for: healthCare,
+      from: [privacy("164.530(b)(1)"), privacy("164.502(a)")],
+      id: "what-is-protected",
+      words: {
+        en: "What health information is protected, and when you may use or share it",
+        es: "Qué información de salud está protegida, y cuándo puedes usarla o compartirla",
+      },
+    },
+    {
+      by: "lesson",
+      for: healthCare,
+      from: [privacy("164.502(b)")],
+      id: "only-what-is-needed",
+      words: {
+        en: "Looking at and sharing only what the task needs",
+        es: "Ver y compartir solo lo que necesita la tarea",
+      },
+    },
+    {
+      by: "lesson",
+      for: healthCare,
+      from: [privacy("164.524"), privacy("164.530(d)")],
+      id: "patient-rights",
+      words: {
+        en: "What patients can ask for: their records, and a way to complain",
+        es: "Lo que pueden pedir los pacientes: su expediente y una forma de quejarse",
+      },
+    },
+    {
+      by: "lesson",
+      for: healthCare,
+      from: [privacy("164.530(c)")],
+      id: "everyday-care",
+      words: {
+        en: "Paper, screens and conversations that others can see or hear",
+        es: "Papeles, pantallas y conversaciones que otros pueden ver u oír",
+      },
+    },
+    {
+      by: "lesson",
+      from: [security("164.308(a)(5)")],
+      id: "security",
+      words: {
+        en: "Passwords, sign-ins and harmful files",
+        es: "Contraseñas, inicios de sesión y archivos dañinos",
+      },
+    },
+    {
+      by: "lesson",
+      from: [privacy("164.530(b)(1)"), breach("164.404(a)(2) and 164.410(a)(2)")],
+      id: "breaches",
+      words: {
+        en: "Telling somebody at once when information gets out",
+        es: "Avisar de inmediato cuando la información se filtra",
+      },
+    },
+    {
+      by: "company",
+      for: healthCare,
+      from: [privacy("164.530(a)"), privacy("164.530(i)")],
+      id: "privacy-policies",
+      words: {
+        en: "Your written privacy rules, somebody in charge of them, and a contact for complaints",
+        es: "Tus reglas de privacidad por escrito, alguien a cargo y un contacto para quejas",
+      },
+    },
+    {
+      by: "company",
+      for: healthCare,
+      from: [privacy("164.530(e)")],
+      id: "sanctions",
+      words: {
+        en: "What happens to somebody who breaks those rules",
+        es: "Qué pasa con quien no respeta esas reglas",
+      },
+    },
+    {
+      by: "company",
+      for: healthCare,
+      from: [{ article: "164.524(b)(2), from July 19, 2027", text: HIPAA_ACCESS_2026.id }],
+      id: "faster-access",
+      since: "2027-07-19",
+      words: {
+        en: "From July 19, 2027, patients normally get their records within 15 days instead of 30",
+        es: "Desde el 19 de julio de 2027, los pacientes normalmente reciben su expediente en 15 días en lugar de 30",
+      },
+    },
+  ],
+  basis: "law",
+  check: [],
+  id: "us-health-privacy",
+  languages: ["es"],
+  lessons: [
+    {
+      covers: ["what-is-protected"],
+      title: { en: "This is health information", es: "Esto es información de salud" },
+    },
+    {
+      covers: ["only-what-is-needed"],
+      title: { en: "Only what the task needs", es: "Solo lo que necesita la tarea" },
+    },
+    {
+      covers: ["everyday-care"],
+      title: { en: "Hallways, screens and paper", es: "Pasillos, pantallas y papeles" },
+    },
+    {
+      covers: ["patient-rights", "faster-access"],
+      title: { en: "When a patient asks", es: "Cuando un paciente pregunta" },
+    },
+    {
+      covers: ["security"],
+      title: { en: "Your sign-in is yours alone", es: "Tu cuenta es solo tuya" },
+    },
+    {
+      covers: ["breaches", "privacy-policies", "sanctions"],
+      title: { en: "Something got out: tell us now", es: "Algo se filtró: avisa ahora" },
+    },
+  ],
+  name: { en: "Health information and privacy", es: "Información de salud y privacidad" },
+  needs: [
+    {
+      id: "policy",
+      words: { en: "Your privacy and security rules", es: "Tus reglas de privacidad y seguridad" },
+    },
+    {
+      id: "dataOfficer",
+      words: { en: "Who’s in charge of privacy", es: "Quién está a cargo de la privacidad" },
+    },
+    {
+      id: "contacts",
+      words: {
+        en: "Who to tell when information gets out",
+        es: "A quién avisar cuando se filtra información",
+      },
+    },
+  ],
+  notice: [],
+  offeredIn: [],
+  online: {
+    from: [privacy("164.530(b)")],
+    words: {
+      en: "Yes. The rule doesn’t choose a format. It wants your own privacy rules taught, as far as each job needs them.",
+      es: "Sí. La norma no elige un formato. Pide que se enseñen tus propias reglas de privacidad, según lo que necesita cada puesto.",
+    },
+  },
+  places: [{ country: "US" }],
+  proof: {
+    keep: [
+      {
+        after: "training",
+        for: healthCare,
+        from: [privacy("164.530(b)(2)(ii) and (j)(2)")],
+        years: 6,
+      },
+    ],
+    shows: [],
+    words: {
+      en: "A record that the training was given, kept for 6 years. The rule doesn’t say what goes in it: keep the date, what was taught and who took it.",
+      es: "Un registro de que se dio la capacitación, guardado 6 años. La norma no dice qué lleva: guarda la fecha, lo que se enseñó y quién participó.",
+    },
+  },
+  subject: "healthPrivacy",
+  texts: [HIPAA_PRIVACY, HIPAA_SECURITY, HIPAA_BREACH, HIPAA_DEFINITIONS, HIPAA_ACCESS_2026],
+  time: { minimum: [], words: { en: "The rule sets no hours.", es: "La norma no define horas." } },
+  when: {
+    again: [],
+    first: [],
+    onChange: [
+      {
+        for: healthCare,
+        from: [privacy("164.530(b)(2)(i)(C)")],
+        words: {
+          en: "Your privacy rules change in a way that affects the person’s job",
+          es: "Tus reglas de privacidad cambian y eso afecta el trabajo de la persona",
+        },
+      },
+    ],
+    words: {
+      en: "Soon after somebody joins, and again when the rules change. The law sets no yearly date. It also mentions regular reminders about security.",
+      es: "Poco después de que alguien entra, y de nuevo cuando cambian las reglas. La ley no define una fecha anual. También menciona recordatorios regulares sobre seguridad.",
+    },
+  },
+  who: {
+    conditions: [healthCare, { company: "handlesHealthRecords" }],
+    from: [
+      privacy("164.530(b)(1)"),
+      security("164.308(a)(5)(i)"),
+      { article: "covered entity, business associate and workforce", text: HIPAA_DEFINITIONS.id },
+    ],
+    people: {
+      en: "Everybody on the team, volunteers and trainees too",
+      es: "Todo el equipo, también voluntarios y personas en formación",
+    },
+    words: {
+      en: "Clinics, dentists, pharmacies and others that bill health plans electronically, and the health plans. Companies that handle health records for them have to give the security part.",
+      es: "Clínicas, dentistas, farmacias y otros que cobran a los seguros de salud por medios electrónicos, y los seguros de salud. Las empresas que manejan expedientes por encargo de ellos tienen que dar la parte de seguridad.",
+    },
+  },
+};
