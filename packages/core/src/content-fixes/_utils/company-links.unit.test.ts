@@ -55,13 +55,24 @@ describe(companyLinkProblem, () => {
     ).toBeNull();
   });
 
-  it.each(["Our site starts with www. ", "> - ", "[a](", "](<", "<a:", "](\t", "https:", "]: "])(
+  it.each([
+    "Our site starts with www. ",
+    "> - ",
+    "[a](",
+    "](<",
+    "<a:",
+    "](\t",
+    "https:",
+    "]: ",
+    "https&colon;",
+    String.raw`www\.`,
+    "\\",
+  ])(
     "reads the largest request a server takes, made of %j, without holding the server up",
     (part) => {
-      const texts = [
-        part.repeat(2_000_000 / part.length),
-        ...Array.from({ length: 1600 }, () => part.repeat(300)),
-      ];
+      const long = `https:${part.repeat(900_000 / part.length)}`;
+      const texts = [long, long, ...Array.from({ length: 1600 }, () => part.repeat(300))];
+
       const start = performance.now();
       companyLinkProblem({ create: { texts } });
 

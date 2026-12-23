@@ -10,11 +10,11 @@ const ADDRESS_FIELD = /(?:href|link|ur[il]|website)s?$/iu;
  * so code such as `run[key](std::move(x))` passes.
  */
 const HIDDEN_ADDRESS =
-  /\][(:][\s\p{C}>]*(?![\s\p{C}><]|mailto:|https?:\/\/[\p{L}\p{N}_.-]+(?::\d+)?(?:[\s/?#)]|[!"'*,;:]+(?:\s|$)|$))[\w+.\-\p{C}]*(?:\\?:(?!:)[^\s)]|&#?\w{1,31};)/iu;
+  /\][(:][\s\p{Cc}>]*(?![\s\p{Cc}><]|mailto:|https?:\/\/[\p{L}\p{N}_.-]+(?::\d+)?(?:[\s/?#)]|[!"'*,;:]+(?:\s|$)|$))[\w+.\-\p{Cc}]*(?:\\?:(?!:)[^\s)]|&#?\w{1,31};)/iu;
 
 /** The same as `[words](<address>)`, where neither a space nor a bracket ends it. */
 const BRACKETED_ADDRESS =
-  /\][(:][\s\p{C}>]*<[\s\p{C}]*(?![\s\p{C}]|mailto:|https?:\/\/[\p{L}\p{N}_.-]+(?::\d+)?(?:[/?#>\n]|$))[\w+.\-\p{C}]*(?:\\?:(?!:)|&#?\w{1,31};)/iu;
+  /\][(:][\s\p{Cc}>]*<[\s\p{Cc}]*(?![\s\p{Cc}]|mailto:|https?:\/\/[\p{L}\p{N}_.-]+(?::\d+)?(?:[/?#>\n]|$))[\w+.\-\p{Cc}]*(?:\\?:(?!:)|&#?\w{1,31};)/iu;
 
 /** `<scheme:…>`. A name in code, such as `<std::string>` or `<dc:title>`, isn't an address. */
 const ANGLE_ADDRESS =
@@ -23,9 +23,12 @@ const ANGLE_ADDRESS =
 const HTML_ADDRESS =
   /<[^<\0]*\b(?:action|data|href|src|srcset)\s*=\s*(?:["']|(?=[^\s>"']))(?!mailto:|https?:\/\/[\p{L}\p{N}])/iu;
 
-/** `https://bank.example@elsewhere.example` passes one site off as another. */
+/**
+ * `https://bank.example@elsewhere.example` passes one site off as another. The part before `@` stops
+ * where another address starts, in any spelling that starts one, so no text is read twice.
+ */
 const NAME_BEFORE_SITE =
-  /(?:https?(?:\\?:|&(?:#\w+|colon);)[/\\]*|www\\?\.)(?:(?!https?:|www\.)[^\s/?#@<>")&]|&(?!#|commat;))*(?:@|&(?:#|commat;))/iu;
+  /(?:https?(?:\\?:|&(?:#\w+|colon);)[/\\]*(?![/\\])|www\\?\.)(?:(?!https?(?:\\?:|&(?:#\w+|colon);)|www\\?\.)[^\s/?#@<>")&]|&(?!#|commat;))*(?:@|&(?:#|commat;))/iu;
 
 const UNSAFE = [
   HIDDEN_ADDRESS,
@@ -41,7 +44,10 @@ const PATH = /\]\([\s>]*(?:<\s*)?(?:[/\\#?]|www\.)/iu;
 /** No address reads on past it, and no text holds it, since the database refuses a NUL. */
 const BETWEEN_TEXTS = '\n"\0';
 
-type Read = { badField: string | null; hasPath: boolean; texts: string[] };
+/** Far past anything people read, and short enough that one run of the same character stays quick. */
+const MAX_TEXT = 1_000_000;
+
+type Read = { badField: string | null; hasPath: boolean; isTooLong: boolean; texts: string[] };
 
 function readTexts(value: unknown, field: string, read: Read): void {
   if (typeof value === "string") {
@@ -49,7 +55,11 @@ function readTexts(value: unknown, field: string, read: Read): void {
       read.badField ??= field;
     }
 
-    read.hasPath ||= value.includes("](") && !value.includes("`") && PATH.test(value);
+    read.isTooLong ||= value.length > MAX_TEXT;
+
+    read.hasPath ||=
+      !read.isTooLong && value.includes("](") && !value.includes("`") && PATH.test(value);
+
     read.texts.push(value);
   } else if (Array.isArray(value)) {
     for (const entry of value) {
@@ -72,11 +82,15 @@ function readTexts(value: unknown, field: string, read: Read): void {
  * link written as an example, in code, is refused like any other.
  */
 export function companyLinkProblem(value: unknown): string | null {
-  const read: Read = { badField: null, hasPath: false, texts: [] };
+  const read: Read = { badField: null, hasPath: false, isTooLong: false, texts: [] };
   readTexts(value, "", read);
 
   if (read.badField !== null) {
     return `${read.badField} must be a web address that starts with https://.`;
+  }
+
+  if (read.isTooLong) {
+    return "A text in this change is too long.";
   }
 
   const text = read.texts.join(BETWEEN_TEXTS);
