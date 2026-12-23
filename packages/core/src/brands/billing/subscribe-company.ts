@@ -6,6 +6,7 @@ import { type Subscription, prisma } from "@zoonk/db";
 import { z } from "zod";
 import { type BrandActor } from "../_utils/brand-actor";
 import { type BrandActionResult, defineBrandAction } from "../approvals/define-brand-action";
+import { OWN_DOMAIN } from "../pages/address";
 import { CHECKOUT_PARAM, DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { siteUrl } from "../sites/site-url";
 import { changeTeam } from "../team/lock-team";
@@ -51,14 +52,27 @@ async function resume(subscription: Subscription): Promise<BrandActionResult> {
 }
 
 /**
+ * How Zoonk pays for its own page. Nobody else gets it: Stripe's codes work across our account and
+ * take the usage off too, which comes a month after a checkout without a card.
+ */
+const PAID_BY_CODE = {
+  allow_promotion_codes: true,
+  payment_method_collection: "if_required",
+} as const;
+
+/**
  * One checkout at a time: an open one is used again, and two requests at once ask Stripe with the
  * same key, so a company can't pay twice from two tabs.
  */
 async function openCheckout(actor: BrandActor): Promise<BrandActionResult> {
   const { organizationId, slug, userId } = actor;
 
-  const [user, price] = await Promise.all([
+  const [user, { domain }, price] = await Promise.all([
     prisma.user.findUniqueOrThrow({ select: { email: true }, where: { id: userId } }),
+    prisma.organization.findUniqueOrThrow({
+      select: { domain: true },
+      where: { id: organizationId },
+    }),
     getCompanyPriceId(),
   ]);
 
@@ -86,18 +100,16 @@ async function openCheckout(actor: BrandActor): Promise<BrandActionResult> {
     {
       // Every price we show and every line we add is in dollars, so the plan is charged in them too.
       adaptive_pricing: { enabled: false },
-      allow_promotion_codes: true,
       cancel_url: billing,
       customer,
       customer_update: { address: "auto", name: "auto" },
       line_items: [{ price, quantity: 1 }],
       metadata,
       mode: "subscription",
-      // A code can take the whole price off, and then there's no card to ask for.
-      payment_method_collection: "if_required",
       subscription_data: { billing_mode: { type: "flexible" }, metadata },
       success_url: siteUrl({ path: `${DASHBOARD_PATHS.billing}?${CHECKOUT_PARAM}=paid`, slug }),
       tax_id_collection: { enabled: true },
+      ...(domain === OWN_DOMAIN && PAID_BY_CODE),
     },
     { idempotencyKey: `company-checkout-${customer}-${latest?.id ?? "first"}` },
   );

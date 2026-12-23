@@ -11,7 +11,7 @@ const SLUG_BASE_LIMIT = 45;
 const DOMAIN_AFFIX = /^(?:get|try|use|join|the|with|meet)-?|-?(?:app|hq|inc)$/gu;
 const MIN_NAME_LENGTH = 3;
 /** Zoonk is a company with a page like any other, and only its own website may carry its name. */
-const OWN_DOMAIN = "zoonk.com";
+export const OWN_DOMAIN = "zoonk.com";
 const RESERVED = /(?:^|\.)(?:zoonk\.(?:app|dev)|vercel\.app)$/u;
 
 export function companyAddress(website: string) {
@@ -91,7 +91,7 @@ export async function checkName({
 }: {
   tx: TransactionClient;
   /** The website the name is for. */
-  domain?: string;
+  domain?: string | null;
   slug: string;
   organizationId?: string;
   proven?: boolean;
