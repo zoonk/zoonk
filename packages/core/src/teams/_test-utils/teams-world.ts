@@ -217,6 +217,33 @@ export async function makeTeamsWorld() {
     ]),
   });
 
+  const shown = await db.teamsShownPractice.createManyAndReturn({
+    data: practiced.map((persona) => ({
+      personId: people[persona].id,
+      situationId: situation.id,
+      toId: people.leo.id,
+      until: new Date("2099-01-01"),
+      words: {
+        how: "personLeft",
+        lines: [{ side: "person", words: "When do you need it by?" }],
+        other: scene.person.name,
+        title: scene.title,
+      },
+    })),
+  });
+
+  const withColleagues = await db.practiceRun.createManyAndReturn({
+    data: practiced.map((persona) => ({
+      channel: "colleague" as const,
+      endedAt: FIRST_DAY,
+      ending: "personLeft" as const,
+      mood: 3,
+      page: { isHard: false, language: "en", scene },
+      situationId: situation.id,
+      userId: people[persona].userId,
+    })),
+  });
+
   return {
     ...company,
     /** Runs as one of its people. */
@@ -226,11 +253,16 @@ export async function makeTeamsWorld() {
     people,
     /** A situation open to everybody, and for each of Support a chat where they said one line. */
     practice: {
+      colleagueRunOf: (persona: Persona) =>
+        withColleagues.find(({ userId }) => userId === people[persona].userId)?.id ?? "",
       runOf: (persona: Persona) =>
         runs.find(({ userId }) => userId === people[persona].userId)?.id ?? "",
       situationId: situation.id,
     },
     refunds,
+    /** One practice each of Support chose to show Leo. */
+    shownBy: (persona: Persona) =>
+      shown.find(({ personId }) => personId === people[persona].id)?.id ?? "",
   };
 }
 

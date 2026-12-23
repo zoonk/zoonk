@@ -54,6 +54,9 @@ export function readEnd({ lines, page, result, run }: OpenRun): PracticeEnd | nu
   };
 }
 
+const lineSchema = z.object({ call: z.string().nullable(), name: z.string(), url: z.string() });
+const helpSchema = z.object({ emergency: z.string().nullable(), lines: z.array(lineSchema) });
+
 /** One practice as its page shows it, while it goes on and once it ended. What they hide stays on our server. */
 export const seePractice = defineOwnRead({
   input: z.strictObject({ runId: uuidSchema() }),
@@ -63,14 +66,7 @@ export const seePractice = defineOwnRead({
     end: endSchema.nullable(),
     goals: z.array(z.string()),
     /** Where to get help in the company's country, once danger was said. */
-    help: z
-      .object({
-        emergency: z.string().nullable(),
-        lines: z.array(
-          z.object({ call: z.string().nullable(), name: z.string(), url: z.string() }),
-        ),
-      })
-      .nullable(),
+    help: helpSchema.nullable(),
     isHard: z.boolean(),
     language: z.string(),
     lines: z.array(
@@ -88,6 +84,7 @@ export const seePractice = defineOwnRead({
     situationId: z.string().nullable(),
     story: z.string(),
     title: z.string(),
+    workId: z.string().nullable(),
   }),
   run: async ({ db }, { runId }) => {
     const [open, company] = await Promise.all([readRun(db, runId), db.teamsCompany.findFirst()]);
@@ -108,6 +105,7 @@ export const seePractice = defineOwnRead({
       situationId: open.run.situationId,
       story,
       title,
+      workId: open.run.workId,
     };
   },
 });

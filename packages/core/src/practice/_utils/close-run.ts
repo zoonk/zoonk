@@ -1,0 +1,53 @@
+import { type TransactionClient } from "@zoonk/db";
+import { type OwnDb } from "../../teams/access/own-db";
+import { finishWork } from "../../teams/work/finish-work";
+import { countsAsPracticed } from "../mood";
+import {
+  type OpenRun,
+  type PracticeRun,
+  type RunResult,
+  lastState,
+  playRun,
+  runResultSchema,
+} from "../practice-run";
+
+export type InPractice = { db: OwnDb; now: Date; organizationId: string; tx: TransactionClient };
+
+/**
+ * Ends a run once, however it ends, and tells the work it was given with that it was practiced. That's the one
+ * thing the company hears. Somebody who said they were in danger never has to do it again.
+ */
+export async function closeRun({
+  db,
+  ending,
+  now,
+  open,
+  organizationId,
+  result = {},
+  tx,
+}: InPractice & {
+  ending: NonNullable<PracticeRun["ending"]>;
+  open: OpenRun;
+  result?: Partial<RunResult>;
+}): Promise<void> {
+  const { run } = open;
+
+  const counts =
+    ending === "danger" ||
+    ending === "theyLeft" ||
+    (run.channel === "colleague" && ending === "personLeft") ||
+    countsAsPracticed(lastState(playRun(open)));
+
+  const { count } = await db.practiceRun.updateMany({
+    data: {
+      endedAt: now,
+      ending,
+      result: runResultSchema.parse({ ...open.result, ...result, counts }),
+    },
+    where: { endedAt: null, id: run.id },
+  });
+
+  if (count > 0 && counts && run.workId) {
+    await finishWork(tx, { facts: { practiced: true }, now, organizationId, workId: run.workId });
+  }
+}

@@ -32,7 +32,9 @@ export const goBackInPractice = defineOwnChange({
       data: { channel: run.channel, situationId: run.situationId, workId: run.workId },
       db,
       now,
+      organizationId: actor.organizationId,
       page,
+      tx,
     });
 
     return opened;

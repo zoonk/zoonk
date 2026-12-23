@@ -4,9 +4,10 @@ import { z } from "zod";
 import { defineOwnChange } from "../teams/access/define-teams-capability";
 import { type OwnDb } from "../teams/access/own-db";
 import { notThere, refuse } from "../teams/access/teams-answer";
+import { type InPractice, closeRun } from "./_utils/close-run";
 import { checkMayPractice } from "./may-practice";
 import { startMood } from "./mood";
-import { type PracticeRun, type RunLine, type RunPage } from "./practice-run";
+import { type PracticeRun, type RunLine, type RunPage, lockRun } from "./practice-run";
 import { pickScene } from "./scene";
 
 type Copied = {
@@ -24,22 +25,22 @@ type Copied = {
 export async function openRun({
   copied,
   data,
-  db,
-  now,
   page,
-}: {
+  ...given
+}: InPractice & {
   copied?: Copied;
   data: Pick<PracticeRun, "channel" | "situationId" | "workId">;
-  db: OwnDb;
-  now: Date;
   page: RunPage;
 }): Promise<{ runId: string }> {
+  const { db } = given;
   const mood = copied?.mood ?? startMood({ isHard: page.isHard, starts: page.scene.starts }).mood;
 
-  await db.practiceRun.updateMany({
-    data: { endedAt: now, ending: "dropped" },
-    where: { endedAt: null },
-  });
+  const left = await db.practiceRun.findMany({ where: { endedAt: null } });
+
+  for (const { id } of left) {
+    // oxlint-disable-next-line no-await-in-loop -- One write after another in the same transaction.
+    await closeRun({ ...given, ending: "dropped", open: await lockRun(db, id) });
+  }
 
   const run = await db.practiceRun.create({
     data: {
@@ -126,11 +127,13 @@ export const startPractice = defineOwnChange({
       data: { channel, situationId, workId },
       db,
       now,
+      organizationId: actor.organizationId,
       page: {
         isHard,
         language: situation.language,
         scene: pickScene({ page: practicePageSchema.parse(situation.page), timesBefore }),
       },
+      tx,
     });
   },
 });

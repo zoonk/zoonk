@@ -4,10 +4,18 @@ import { dropPracticeLine } from "../practice/drop-line";
 import { endPractice } from "../practice/end-practice";
 import { goBackInPractice } from "../practice/go-back";
 import { listMyPractices, seeSituation } from "../practice/list-practices";
+import { seeColleaguePart } from "../practice/play-colleague";
 import { claimPracticeReview, savePracticeReview } from "../practice/review-run";
 import { seePractice } from "../practice/see-practice";
 import { readPracticeForModel } from "../practice/see-run";
 import { settlePracticeLine } from "../practice/settle-line";
+import {
+  listMyShown,
+  seeWhoToShow,
+  showPractice,
+  takePracticeBack,
+} from "../practice/show-practice";
+import { answerShownPractice, listShownToMe, seeShownPractice } from "../practice/shown-to-me";
 import { startPractice } from "../practice/start-practice";
 import { type OwnCapability, type TeamsCapability } from "./access/define-teams-capability";
 import { changeGroupPeople } from "./people/change-group-people";
@@ -23,6 +31,9 @@ import { seeMyWork } from "./work/see-my-work";
  * it. One without a case in `_test-utils/capability-cases.ts` fails there.
  */
 export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
+  answerShownPractice,
+  listShownToMe,
+  seeShownPractice,
   bringBackPerson,
   changeGroupPeople,
   changeRole,
@@ -35,6 +46,11 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
 
 /** Everything somebody can see or do of their own at a company. */
 export const OWN_CAPABILITIES: readonly OwnCapability[] = [
+  listMyShown,
+  seeColleaguePart,
+  seeWhoToShow,
+  showPractice,
+  takePracticeBack,
   claimPracticeLine,
   claimPracticeReview,
   dropPracticeLine,

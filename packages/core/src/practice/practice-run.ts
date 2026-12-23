@@ -39,7 +39,7 @@ export const runResultSchema = z.object({
   reviewClaimedAt: z.number().nullable().default(null),
 });
 
-type RunResult = z.infer<typeof runResultSchema>;
+export type RunResult = z.infer<typeof runResultSchema>;
 export type RunLine = Omit<PracticeLine, "marks"> & { heard: HeardLine | null };
 
 export type OpenRun = { lines: RunLine[]; page: RunPage; result: RunResult; run: PracticeRun };

@@ -15,6 +15,7 @@ import { dropPracticeLine } from "./drop-line";
 import { endPractice } from "./end-practice";
 import { goBackInPractice } from "./go-back";
 import { hearLine } from "./hear-line";
+import { sofaArrivedTorn } from "./ready/sofa-arrived-torn";
 import { reviewRun } from "./review-run";
 import { seePractice } from "./see-practice";
 import { startPractice } from "./start-practice";
@@ -150,11 +151,11 @@ describe("a practice", () => {
     const last = await nina.talk(runId, "I'll check it myself");
     const after = await nina.see(runId);
 
-    expect(JSON.stringify(during)).not.toMatch(/turns eighty|day’s pay|hour after six/u);
     expect(during.end).toBeNull();
     expect(last).toMatchObject({ data: { leaves: "agreed" }, status: "ready" });
     expect(after.end).toMatchObject({ counts: true, how: "agreed" });
-    expect(after.end?.hid).toContain("day’s pay");
+    expect(sofaArrivedTorn.page.secrets.map(({ hides }) => hides)).toContain(after.end?.hid);
+    expect(JSON.stringify(during)).not.toContain(after.end?.hid);
     expect(after.end?.goals.map(({ line }) => line)).toStrictEqual([1, 3, 3]);
   });
 
@@ -282,6 +283,39 @@ describe("a practice", () => {
     );
 
     await expect(review()).resolves.toMatchObject({ data: { review: { moment: 1 } } });
+  });
+
+  it("tells the work it was practiced, once, and nothing about how it went", async () => {
+    const { db, people, practice } = world;
+
+    const assignment = await db.teamsAssignment.create({
+      data: { givenById: people.maya.id, kind: "situation", situationId: practice.situationId },
+    });
+
+    const work = await db.teamsWork.create({
+      data: {
+        assignmentId: assignment.id,
+        kind: "situation",
+        personId: people.marcus.id,
+        situationId: practice.situationId,
+      },
+    });
+
+    const marcus = as("marcus");
+    const read = () => db.teamsWork.findFirst({ where: { id: work.id } });
+
+    const short = await marcus.open({ workId: work.id });
+    await marcus.talk(short, "When do you need it?");
+    const long = await marcus.open({ workId: work.id });
+    const afterOneLine = await read();
+
+    await marcus.talk(long, RUDE);
+    await marcus.talk(long, RUDE);
+    const after = await read();
+
+    expect(afterOneLine?.practicedOn).toBeNull();
+    expect(after?.practicedOn).toStrictEqual(after?.doneOn);
+    expect(after).toMatchObject({ doneOn: expect.any(Date), result: null });
   });
 
   it("starts nothing once chats are off, and lets whoever is in one finish", async () => {
