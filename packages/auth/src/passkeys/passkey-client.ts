@@ -61,6 +61,15 @@ async function confirmChange(change: PasskeyChange) {
   return confirmed.data ? { isFirst: false, prompts } : ({ failure: "notConfirmed" } as const);
 }
 
+/**
+ * Whether this account's first passkey waits for a code we email. It doesn't right after signing in
+ * with one, which proved the same mailbox for this session.
+ */
+export async function needsCodeForPasskey(): Promise<boolean> {
+  const started = await client.passkeyChange.options({ action: "add" });
+  return started.data?.codeNeeded ?? true;
+}
+
 export async function addPasskey(): Promise<
   { passkey: AddedPasskey; status: "added" } | { status: PasskeyChangeFailure }
 > {

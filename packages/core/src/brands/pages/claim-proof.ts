@@ -1,15 +1,17 @@
 import "server-only";
-import { createHmac, randomBytes, randomInt } from "node:crypto";
-import { getAuthSecret } from "@zoonk/auth/auth-secret";
-import { type BrandClaimProof, prisma } from "@zoonk/db";
+import { randomBytes } from "node:crypto";
+import { sendBrandClaimCode } from "@zoonk/auth/brand-claim-emails";
+import { type BrandClaimProof, type TransactionClient, prisma } from "@zoonk/db";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { headers } from "next/headers";
 import { getSession } from "../../users/get-session";
 import { countOnceToday } from "../_utils/daily-count";
+import { findLiveSite } from "../sites/get-site";
 import { requestSiteHost } from "../sites/request";
 import { siteIdentity } from "../sites/site-auth";
 import { lockNames } from "./address";
+import { digest, randomCode } from "./claim-code";
 import { eligibleAddress } from "./company-email";
 import { checkWebProof } from "./proofs";
 
@@ -22,31 +24,27 @@ export type Claim = {
   slug: string;
 };
 
-const EMAIL_TTL = 10 * MS_PER_MINUTE;
+/** How long a mailed code works, and how long what it proved waits for the claim. */
+export const EMAIL_TTL = 10 * MS_PER_MINUTE;
 const WEB_TTL = MS_PER_DAY;
-/** Eight digits: with a company's daily codes tried once each, guessing one is hopeless. */
-const CODE_MIN = 10_000_000;
-const CODE_LIMIT = 100_000_000;
 const TOKEN_BYTES = 32;
+const REPLY_BYTES = 16;
 /** Active at once, for one person and method. */
 const MAX_PROOFS = 5;
-/** Codes mailed to one company's domain, whoever asks and whatever address they type. */
+/**
+ * Codes mailed to one company's domain, whatever address is typed, for people with an account and
+ * again for visitors. Each is tried
+ * once, so guessing one is hopeless.
+ */
 const MAX_OPEN_CODES = 5;
 const MAX_DAILY_CODES = 20;
 const PROOFS = new Set<BrandClaimProof>(["dns", "email", "file", "tag"]);
-const SPENT = "spent";
+export const SPENT = "spent";
 
-function digest(value: string) {
-  const secret = getAuthSecret();
-
-  if (!secret) {
-    throw new Error("Missing auth secret");
-  }
-
-  return createHmac("sha256", secret).update(value).digest("hex");
-}
-
-/** On the company's own site they needn't have agreed to share anything with it to claim it. */
+/**
+ * On the company's own site they needn't have agreed to share anything with it to claim it. Nobody
+ * signed in there is a `visitor`, once this browser may see the page at all.
+ */
 async function readAccount(organizationId: string) {
   const request = await headers();
   const host = requestSiteHost(request);
@@ -55,22 +53,30 @@ async function readAccount(organizationId: string) {
     return getSession();
   }
 
-  const visitor = host ? await siteIdentity({ host, request }) : null;
+  const account = host ? await siteIdentity({ host, request }) : null;
+  const site = account?.site ?? (host ? await findLiveSite(host, request) : null);
 
-  return visitor && !visitor.site.custom && visitor.site.organizationId === organizationId
-    ? visitor
-    : null;
-}
-
-async function claimingUser(organizationId: string) {
-  const account = await readAccount(organizationId);
-
-  if (!account || account.user.isAnonymous) {
+  if (!site || site.custom || site.organizationId !== organizationId) {
     return null;
   }
 
+  return account && !account.user.isAnonymous ? account : ("visitor" as const);
+}
+
+/** Who asks for a company's page: someone with a live account, a `visitor` to its site, or `refused`. */
+export async function readClaimant(organizationId: string) {
+  const account = await readAccount(organizationId);
+
+  if (account === "visitor") {
+    return { status: "visitor" } as const;
+  }
+
+  if (!account || account.user.isAnonymous) {
+    return { status: "refused" } as const;
+  }
+
   const session = await prisma.session.findUnique({
-    select: { userId: true },
+    select: { id: true, userId: true },
     where: {
       expiresAt: { gt: new Date() },
       id: account.session.id,
@@ -80,19 +86,26 @@ async function claimingUser(organizationId: string) {
     },
   });
 
-  return session?.userId ?? null;
+  return session
+    ? ({ sessionId: session.id, status: "account", userId: session.userId } as const)
+    : ({ status: "refused" } as const);
 }
 
-export async function claimContext(input: Claim) {
-  const { method, organizationId } = input;
-  const userId = PROOFS.has(method) ? await claimingUser(organizationId) : null;
+type Claimant = Awaited<ReturnType<typeof readClaimant>>;
 
-  if (!userId) {
-    return { status: "refused" } as const;
-  }
-
+/** The page, when this person may still prove it's theirs this way. */
+export async function findClaimable({
+  email: typed,
+  method,
+  organizationId,
+  userId,
+}: Omit<Claim, "slug"> & { userId: string | null }) {
   const row = await prisma.brandSite.findUnique({
-    include: { organization: { include: { members: { where: { role: "owner", userId } } } } },
+    include: {
+      organization: {
+        include: { members: { where: { role: "owner", userId: { in: userId ? [userId] : [] } } } },
+      },
+    },
     where: {
       organizationId,
       removedAt: null,
@@ -120,24 +133,75 @@ export async function claimContext(input: Claim) {
     return { status: "hasOwner" } as const;
   }
 
-  const email = byEmail ? (input.email?.trim().toLowerCase() ?? "") : "";
+  const email = byEmail ? (typed?.trim().toLowerCase() ?? "") : "";
 
   if (byEmail && (row.state !== "ready" || !eligibleAddress({ domain, email }))) {
     return { status: "address" } as const;
   }
 
+  return { domain, email, row, status: "ready" } as const;
+}
+
+export async function claimContext(input: Claim, claimant: Claimant) {
+  const { method, organizationId, slug } = input;
+
+  if (claimant.status !== "account" || !PROOFS.has(method)) {
+    return { status: "refused" } as const;
+  }
+
+  const { userId } = claimant;
+  const page = await findClaimable({ ...input, userId });
+
+  if (page.status !== "ready") {
+    return page;
+  }
+
+  const { domain, email, row } = page;
+
   return {
-    domain,
-    email,
+    ...page,
     identifier: `brand-claim:${userId}:${method}:${digest(JSON.stringify([organizationId, domain, email]))}`,
-    row,
-    slug: row.claimedAt ? row.organization.slug : input.slug,
-    status: "ready",
+    slug: row.claimedAt ? row.organization.slug : slug,
     userId,
   } as const;
 }
 
 export type Context = Extract<Awaited<ReturnType<typeof claimContext>>, { status: "ready" }>;
+
+/**
+ * Counts a code about to be mailed to this company's domain, under `lockNames`. False once it had too
+ * many. Visitors' codes count apart, so a stranger with no account can't use up those of people with one.
+ */
+export function countMailedCode(
+  tx: TransactionClient,
+  { asker, organizationId }: { asker: "account" | "visitor"; organizationId: string },
+) {
+  return countOnceToday(tx, {
+    burst: { limit: MAX_OPEN_CODES, ms: EMAIL_TTL },
+    key: `brand-claim-mail:${asker === "visitor" ? "visitor:" : ""}${organizationId}`,
+    limit: MAX_DAILY_CODES,
+  });
+}
+
+export async function mailClaimCode({
+  code,
+  domain,
+  email,
+  signsIn,
+}: {
+  code: string;
+  domain: string;
+  email: string;
+  signsIn: boolean;
+}) {
+  await sendBrandClaimCode({
+    code,
+    domain,
+    replyTo: `claim-${randomBytes(REPLY_BYTES).toString("hex")}@zoonk.com`,
+    signsIn,
+    to: email,
+  });
+}
 
 /**
  * A new code or token for this claim, stored hashed. `mailLimited` when this person or the company's
@@ -155,9 +219,7 @@ export async function saveProof({
   const byEmail = method === "email";
   const expiresAt = new Date(Date.now() + (byEmail ? EMAIL_TTL : WEB_TTL));
 
-  const token = byEmail
-    ? String(randomInt(CODE_MIN, CODE_LIMIT))
-    : randomBytes(TOKEN_BYTES).toString("base64url");
+  const token = byEmail ? randomCode() : randomBytes(TOKEN_BYTES).toString("base64url");
 
   return prisma.$transaction(async (tx) => {
     await lockNames(tx);
@@ -175,11 +237,7 @@ export async function saveProof({
 
     const canMail =
       !byEmail ||
-      (await countOnceToday(tx, {
-        burst: { limit: MAX_OPEN_CODES, ms: EMAIL_TTL },
-        key: `brand-claim-mail:${row.organizationId}`,
-        limit: MAX_DAILY_CODES,
-      }));
+      (await countMailedCode(tx, { asker: "account", organizationId: row.organizationId }));
 
     if (!canMail) {
       return { status: "mailLimited" } as const;
@@ -194,7 +252,7 @@ export async function saveProof({
 }
 
 /** One try for each code, right or wrong, so nobody can count up to it. */
-async function spend({ id, value }: { id: string; value: string }) {
+export async function spend({ id, value }: { id: string; value: string }) {
   const { count } = await prisma.verification.updateMany({
     data: { value: SPENT },
     where: { expiresAt: { gt: new Date() }, id, value },

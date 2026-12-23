@@ -6,6 +6,30 @@ msgstr ""
 "X-Generator: next-intl\n"
 "X-Message-Key: msgctxt\n"
 
+#. When the code someone typed isn't the one we emailed. It can't be tried again, and the button under this sends a new one.
+#: src/app/auth/[locale]/claim/claim-code-form.tsx
+msgctxt "5ZwYlU"
+msgid "That code isn’t right."
+msgstr "That code isn’t right."
+
+#. When too many codes were emailed to people at one company, so no more go out for now.
+#: src/app/auth/[locale]/claim/claim-code-form.tsx
+msgctxt "GIgwya"
+msgid "We can’t send more codes for now. Go back and show it another way."
+msgstr "We can’t send more codes for now. Go back and show it another way."
+
+#: src/app/auth/[locale]/claim/claim-code-form.tsx
+#: src/app/auth/[locale]/otp/otp-form.tsx
+msgctxt "ChATeO"
+msgid "Change email"
+msgstr "Change email"
+
+#: src/app/auth/[locale]/claim/page.tsx
+#: src/app/auth/[locale]/otp/otp-screen.tsx
+msgctxt "zx7CKB"
+msgid "Check your email"
+msgstr "Check your email"
+
 #: src/app/auth/[locale]/connect/connect-form.tsx
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "uk2aYJ"
@@ -82,7 +106,7 @@ msgid "Log in or create an account"
 msgstr "Log in or create an account"
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
-#: src/app/auth/[locale]/otp/otp-form.tsx
+#: src/components/code-entry-form.tsx
 msgctxt "vfGboh"
 msgid "Temporary emails don’t work. Use another."
 msgstr "Temporary emails don’t work. Use another."
@@ -99,7 +123,7 @@ msgid "Enter a valid email address."
 msgstr "Enter a valid email address."
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
-#: src/app/auth/[locale]/otp/otp-form.tsx
+#: src/components/code-entry-form.tsx
 msgctxt "b27sTL"
 msgid "Too many tries. Try again in a minute."
 msgstr "Too many tries. Try again in a minute."
@@ -116,8 +140,8 @@ msgid "you@example.com"
 msgstr "you@example.com"
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
-#: src/app/auth/[locale]/otp/otp-form.tsx
 #: src/app/auth/[locale]/setup/setup-form.tsx
+#: src/components/code-entry-form.tsx
 msgctxt "acrOoz"
 msgid "Continue"
 msgstr "Continue"
@@ -164,70 +188,10 @@ msgctxt "BmecBA"
 msgid "Continue with Apple"
 msgstr "Continue with Apple"
 
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "53BU5b"
-msgid "We couldn’t send a new code. Try again."
-msgstr "We couldn’t send a new code. Try again."
-
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "QNbzsf"
-msgid "Wait a minute, then ask for a new code."
-msgstr "Wait a minute, then ask for a new code."
-
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "eHPJeo"
-msgid "We emailed you again."
-msgstr "We emailed you again."
-
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "_8e0dn"
-msgid "Something went wrong. Try again in a moment."
-msgstr "Something went wrong. Try again in a moment."
-
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "ldhOgu"
-msgid "This code expired."
-msgstr "This code expired."
-
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "Ginhup"
-msgid "Too many wrong tries."
-msgstr "Too many wrong tries."
-
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "egXm40"
-msgid "That code isn’t right. Try again."
-msgstr "That code isn’t right. Try again."
-
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "5UeJRL"
-msgid "Code from the email"
-msgstr "Code from the email"
-
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "gdlGkp"
-msgid "Send a new code"
-msgstr "Send a new code"
-
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "qs4xBq"
-msgid "Send again"
-msgstr "Send again"
-
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "ChATeO"
-msgid "Change email"
-msgstr "Change email"
-
 #: src/app/auth/[locale]/otp/otp-screen.tsx
 msgctxt "xNDAQj"
 msgid "Enter the code we sent to <address>{email}</address>."
 msgstr "Enter the code we sent to <address>{email}</address>."
-
-#: src/app/auth/[locale]/otp/otp-screen.tsx
-msgctxt "zx7CKB"
-msgid "Check your email"
-msgstr "Check your email"
 
 #: src/app/auth/[locale]/setup/setup-form.tsx
 msgctxt "3r-8pk"
@@ -287,6 +251,56 @@ msgctxt "tr8eOK"
 msgid "Back to {company}"
 msgstr "Back to {company}"
 
+#: src/components/code-entry-form.tsx
+msgctxt "53BU5b"
+msgid "We couldn’t send a new code. Try again."
+msgstr "We couldn’t send a new code. Try again."
+
+#: src/components/code-entry-form.tsx
+msgctxt "QNbzsf"
+msgid "Wait a minute, then ask for a new code."
+msgstr "Wait a minute, then ask for a new code."
+
+#: src/components/code-entry-form.tsx
+msgctxt "eHPJeo"
+msgid "We emailed you again."
+msgstr "We emailed you again."
+
+#: src/components/code-entry-form.tsx
+msgctxt "_8e0dn"
+msgid "Something went wrong. Try again in a moment."
+msgstr "Something went wrong. Try again in a moment."
+
+#: src/components/code-entry-form.tsx
+msgctxt "ldhOgu"
+msgid "This code expired."
+msgstr "This code expired."
+
+#: src/components/code-entry-form.tsx
+msgctxt "Ginhup"
+msgid "Too many wrong tries."
+msgstr "Too many wrong tries."
+
+#: src/components/code-entry-form.tsx
+msgctxt "egXm40"
+msgid "That code isn’t right. Try again."
+msgstr "That code isn’t right. Try again."
+
+#: src/components/code-entry-form.tsx
+msgctxt "5UeJRL"
+msgid "Code from the email"
+msgstr "Code from the email"
+
+#: src/components/code-entry-form.tsx
+msgctxt "gdlGkp"
+msgid "Send a new code"
+msgstr "Send a new code"
+
+#: src/components/code-entry-form.tsx
+msgctxt "qs4xBq"
+msgid "Send again"
+msgstr "Send again"
+
 #: src/components/open-zoonk-screen.tsx
 #: src/lib/reminders/reminder-copy.ts
 msgctxt "l22EVR"
@@ -313,9 +327,9 @@ msgstr "{company} is close to its monthly limit"
 
 #. Email to a company's owners. {limit} is the monthly limit they chose for the whole bill.
 #: src/lib/brands/bill-notice-email.ts
-msgctxt "9eC0lz"
-msgid "You set a {limit} limit. Until next month, new lessons use each learner's own plan. Lessons already started keep going."
-msgstr "You set a {limit} limit. Until next month, new lessons use each learner's own plan. Lessons already started keep going."
+msgctxt "zkobxP"
+msgid "You set a {limit} limit. Until next month, new lessons use each learner’s own plan. Lessons already started keep going."
+msgstr "You set a {limit} limit. Until next month, new lessons use each learner’s own plan. Lessons already started keep going."
 
 #. Email subject. {company} is the company whose bill it is.
 #: src/lib/brands/bill-notice-email.ts
@@ -325,27 +339,27 @@ msgstr "{company} reached its monthly limit"
 
 #. Email to a company's owners. {date} is a day, such as December 29.
 #: src/lib/brands/bill-notice-email.ts
-msgctxt "jvpXj3"
-msgid "Update your card by {date}. After that, new lessons will use each learner's own plan."
-msgstr "Update your card by {date}. After that, new lessons will use each learner's own plan."
+msgctxt "M85xnl"
+msgid "Update your card by {date}. After that, new lessons will use each learner’s own plan."
+msgstr "Update your card by {date}. After that, new lessons will use each learner’s own plan."
 
 #. Email subject. {company} is the company whose bill it is.
 #: src/lib/brands/bill-notice-email.ts
-msgctxt "lSUa-J"
-msgid "{company}'s payment didn't go through"
-msgstr "{company}'s payment didn't go through"
+msgctxt "UdHF0I"
+msgid "{company}’s payment didn’t go through"
+msgstr "{company}’s payment didn’t go through"
 
 #. Email to a company's owners who set no monthly limit.
 #: src/lib/brands/bill-notice-email.ts
-msgctxt "TMhvUh"
-msgid "It's at {total} so far. You can set a monthly limit in Billing."
-msgstr "It's at {total} so far. You can set a monthly limit in Billing."
+msgctxt "AVWTD5"
+msgid "It’s at {total} so far. You can set a monthly limit in Billing."
+msgstr "It’s at {total} so far. You can set a monthly limit in Billing."
 
 #. Email subject. {company} is the company whose bill it is.
 #: src/lib/brands/bill-notice-email.ts
-msgctxt "bWISxm"
-msgid "{company}'s bill is much higher than last month"
-msgstr "{company}'s bill is much higher than last month"
+msgctxt "h5X34C"
+msgid "{company}’s bill is much higher than last month"
+msgstr "{company}’s bill is much higher than last month"
 
 #. What a wrong answer to one question takes away, in a learner's exported mock exam file, like "−1 if wrong".
 #: src/lib/mock-export/export-score-words.ts

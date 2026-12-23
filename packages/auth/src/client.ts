@@ -10,11 +10,11 @@ export function signOutAppHost() {
 }
 
 /**
- * The app and central auth can share a database session, so this signs out of both. Only this
- * app's sign-out decides whether the page reloads: once it succeeds the account is gone here,
- * whatever central auth answered.
+ * The app and central auth can share a database session, so this signs out of both. Only this app's
+ * sign-out decides whether it worked: once it succeeds the account is gone here, whatever central
+ * auth answered.
  */
-export async function logout() {
+export async function endSession(): Promise<boolean> {
   const centralAuthClient = createAuthClient({ baseURL: new URL("/v1/auth", API_URL).href });
 
   const [{ data }] = await Promise.all([
@@ -22,7 +22,12 @@ export async function logout() {
     safeAsync(() => centralAuthClient.signOut()),
   ]);
 
-  if (data && !data.error) {
+  return Boolean(data && !data.error);
+}
+
+/** Signs out and leaves the signed-in page. */
+export async function logout() {
+  if (await endSession()) {
     globalThis.location.href = "/";
   }
 }

@@ -2496,8 +2496,8 @@ msgstr ""
 
 #. Opens Zoonk's site for companies that want a page where their customers learn. “Zoonk” is our name.
 #: src/components/brands/brands-link.tsx
-msgctxt "u46V4i"
-msgid "Zoonk for brands"
+msgctxt "-l-zqQ"
+msgid "Zoonk for Brands"
 msgstr ""
 
 #. The headline of the page that lists brands: learn to use a thing from the company that makes it. <em> marks the part on its own line.

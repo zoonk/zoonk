@@ -2,6 +2,7 @@ import { ClaimClient } from "@/components/claim-client";
 import { CLAIM_METHODS, type ClaimMethod } from "@/lib/claim-methods";
 import { getCompanySite } from "@/lib/site";
 import { listPageNames } from "@zoonk/core/brands/pages/address";
+import { getProvenEmail } from "@zoonk/core/brands/pages/claim-sign-in";
 import { getLearnerSession } from "@zoonk/core/users/get-session";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
@@ -45,24 +46,29 @@ async function Claim({ searchParams }: Pick<Props, "searchParams">) {
   }
 
   const { name, organizationId, slug, website } = site;
+  const account = session && !session.user.isAnonymous ? session.user : null;
+  const emailAllowed = site.state === "ready" && !site.claimed;
 
-  const addresses = site.claimed
-    ? []
-    : await listPageNames({ domain: website, name, organizationId, slug });
+  const [names, provenEmail] = await Promise.all([
+    site.claimed ? null : listPageNames({ domain: website, name, organizationId, slug }),
+    account && emailAllowed ? getProvenEmail(organizationId) : null,
+  ]);
 
+  const addresses = names ?? [];
   const asked = readField(query.slug);
 
   return (
     <ClaimClient
+      account={account && { email: account.email, name: account.name }}
       addresses={addresses}
-      emailAllowed={site.state === "ready" && !site.claimed}
-      hasAccount={session !== null && !session.user.isAnonymous}
+      emailAllowed={emailAllowed}
       hasOwner={site.claimed}
       initial={{
         method: readMethod(query.method),
-        name: readField(query.name) ?? "",
+        name: readField(query.name) ?? provenEmail?.split("@")[0] ?? "",
         slug: asked && addresses.includes(asked) ? asked : (addresses[0] ?? slug),
       }}
+      provenEmail={provenEmail}
       website={website}
     />
   );

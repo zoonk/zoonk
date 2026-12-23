@@ -71,6 +71,22 @@ export function buildAuthLoginUrl({
   return authUrl.toString();
 }
 
+/** Where someone enters the code mailed for a company's page (`codeId`), which signs them in too. */
+export function buildClaimCodeUrl({
+  callbackUrl,
+  codeId,
+  locale,
+}: {
+  callbackUrl: string;
+  codeId: string;
+  locale: SupportedLocale;
+}): string {
+  const url = new URL(`/auth/${locale}/claim`, API_URL);
+  url.searchParams.set("code", codeId);
+  url.searchParams.set("redirectTo", callbackUrl);
+  return url.toString();
+}
+
 const ZOONK_DOMAINS = ["zoonk.com", "zoonk.dev", "zoonk.app"];
 
 const LOCAL_DEVELOPMENT_HOSTS = ["localhost:*", "*.localhost", "*.localhost:*"];

@@ -9,7 +9,7 @@ export type Begun = Awaited<ReturnType<typeof beginClaimAction>>;
 
 /** What stopped a claim, said where the person can fix it. */
 export type Refusal =
-  | Exclude<Begun["status"], "proof" | "sent" | "yours">
+  | Exclude<Begun["status"], "proof" | "sent" | "signIn" | "yours">
   | Exclude<Awaited<ReturnType<typeof finishClaimAction>>["status"], "claimed" | "disputed">
   | "failed";
 

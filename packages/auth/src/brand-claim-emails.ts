@@ -34,18 +34,23 @@ export async function sendBrandClaimCode({
   code,
   domain,
   replyTo,
+  signsIn,
   to,
 }: {
   code: string;
   domain: string;
   replyTo: string;
+  /** Whoever enters it is logged in to `to`'s account, so the email says so. */
+  signsIn: boolean;
   to: string;
 }): Promise<void> {
   const t = await getRequestTranslation();
   const intro = escapeHtml(fill(t.brandClaimCodeIntro, { domain }));
 
+  const facts = [t.brandClaimCodeExpiry, ...(signsIn ? [t.brandClaimCodeSignsIn] : [])].join(" ");
+
   await send({
-    html: `<p style="margin:0 0 6px;color:${EMAIL_MUTED_COLOR}">${intro}</p><p style="margin:0 0 20px;font-family:${EMAIL_MONO_FONT};font-size:36px;line-height:1.1;font-weight:600;letter-spacing:0.08em">${code}</p><p style="margin:0 0 24px">${escapeHtml(t.brandClaimCodeExpiry)}</p>${quiet(t.brandClaimCodeDisclaimer)}`,
+    html: `<p style="margin:0 0 6px;color:${EMAIL_MUTED_COLOR}">${intro}</p><p style="margin:0 0 20px;font-family:${EMAIL_MONO_FONT};font-size:36px;line-height:1.1;font-weight:600;letter-spacing:0.08em">${code}</p><p style="margin:0 0 24px">${escapeHtml(facts)}</p>${quiet(t.brandClaimCodeDisclaimer)}`,
     replyTo,
     subject: fill(t.brandClaimCodeSubject, { code, domain }),
     to,
