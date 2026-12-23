@@ -14,6 +14,7 @@ import {
   activityDataSchema,
   practiceSchema,
   writtenActivityDataSchema,
+  writtenPracticeSchema,
 } from "./activity-schemas";
 import { type ExpressionRange } from "./expression/sample-expression";
 
@@ -62,7 +63,10 @@ type NumericReading = {
   value: number;
 };
 
-type Exploration<T> = { answerText?: string; readings: T; valid: boolean; complete: boolean };
+/** `readings`: what the result draws that the answer doesn't already hold. */
+type AnswerState<T> = { answerText?: string; complete: boolean; readings?: T; valid: boolean };
+
+type Exploration<T> = AnswerState<T> & { readings: T };
 
 type PracticeCues<TFields> = { fields: TFields; lines: string[]; locale: string; prompt: string };
 
@@ -82,7 +86,7 @@ type ActivityTemplateHooks<TFields, T> = {
   };
   retry?: (fields: TFields, answer: ActivityAnswer) => ActivityAnswer | null;
   verifyCheck?: (content: CheckContent<TFields>) => ActivityIssue[];
-  readAnswer?: (fields: TFields, answer: ActivityAnswer) => Exploration<T> | null | undefined;
+  readAnswer?: (fields: TFields, answer: ActivityAnswer) => AnswerState<T> | null | undefined;
   read?: (fields: TFields, inputs: Readonly<Record<string, number>>) => Exploration<T> | null;
   expected?: (fields: TFields, submitted?: ActivityAnswer) => ActivityExpectedAnswer | null;
   formulas?: (fields: TFields) => ActivityFormula[];
@@ -116,6 +120,8 @@ type ActivityTemplateDefinition<
   presentation: { exercise: string; result: string };
   deferrable?: boolean;
   requiresPractice?: boolean;
+  /** Filled by core alone: no prompt offers it, and its practice needs no written hints. */
+  writtenBy?: "code";
   checks: readonly ActivityCheckKind[];
   checksFor?: (fields: z.output<TFields>) => readonly ActivityCheckKind[];
   choicesNeedValues?: FieldsRule<z.output<TFields>>;
@@ -287,7 +293,7 @@ export function defineActivityTemplate<const TId extends string, TFields extends
     readAnswer: (
       input: unknown,
       answer: ActivityAnswer,
-    ): Exploration<ReadingsFor<TId>> | null | undefined => {
+    ): AnswerState<ReadingsFor<TId>> | null | undefined => {
       if (!read && !readAnswer) {
         return;
       }
@@ -318,9 +324,10 @@ export function defineActivityTemplate<const TId extends string, TFields extends
       const parsed = parseFields(input);
       return parsed === null || !verify ? [] : verify(parsed);
     },
+    writtenByCode: definition.writtenBy === "code",
     writtenContent: buildContentSchema(definition.id, writtenFields).extend({
       data: (drawsData ? writtenActivityDataSchema : exampleDataSchema).optional(),
-      practice: practiceSchema,
+      practice: writtenPracticeSchema,
       prompt: aimForCharacters(promptSchema, PRACTICE_PROMPT_CHARACTERS),
     }),
   };

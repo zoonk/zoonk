@@ -21,7 +21,7 @@ The flow from a goal typed to a first lesson and a plan: where a goal is typed, 
 
 ## Questions
 
-- The approved question screen, one reason per question in the buddy's voice (20px under the title), level first; no goal name over the title. Optional questions have Skip and the dashes; required ones have Back only: no dashes, no ⋯, no Skip, an exam's country included. A single choice that makes up the whole exam is the screen's question.
+- The question screen, one reason per question in the buddy's voice (20px under the title), level first; no goal name over the title. Optional ones have Skip and a dash for each one counted (none for one); required ones, an exam's country included, have Back only: no dashes, ⋯ or Skip. A single choice that makes up the whole exam is the screen's question.
 - **A language's level test** is Personalize's last offer, a screen of its own: "Already know some {language}?", the minutes large, "{language} level test · Up to N questions", Skip and Start test. Lesson 1 is never a card beside it.
 - **About you** comes after them behind its intro: its true count for the learner's language (`aboutYouQuestions`) drawn large, the topics left (work and studies, what you enjoy, what helps you learn), "Later, in Settings" and "Answer now". "Later" skips them for good from setup; Settings keeps them. Never for a language goal, never on Today.
 
@@ -36,7 +36,7 @@ The flow from a goal typed to a first lesson and a plan: where a goal is typed, 
 ## Its frame
 
 - Onboarding is a page of the frame for everyone, visitors included (`OnboardingPage`), with no tab bar and no tab marked. Each screen's question is the page's title, and its answer and next step read down one column.
-- **Its bar** is the page top (`OnboardingPageBar`): "‹ Back", the dashes in the middle while personalizing, and one "⋯" with "Finish later" and "Start over" (asks first). The first screen holds ✕ ("Leave").
+- **Its bar** is the page top (`OnboardingPageBar`): "‹ Back", the dashes while personalizing, and one "⋯" with "Finish later" and "Start over" (asks first). The first screen holds ✕ ("Leave").
 - **A test** (placement, a level test, the Focus test) is a task from its first question to its result (`OnboardingTask`), with the lesson player's top.
 - **The bottom bar** holds the main action and at most one quiet other action, drawn one way on every way into a goal: [the other action](other-action.md). Space between a title and the buddy's sentence is 20px on every screen that has both.
 

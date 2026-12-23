@@ -197,6 +197,7 @@ final class LessonPlayerStore {
   private var heldOnDevice: HeldLessonAnswers?
   private var placeSaves: LessonPlaceSaves?
   private var localPlace: LessonPlace?
+  private var isMidPart = false
   private var originalPractice: LessonPlayerState?
   private var replayRound = 0
   private var sendFailed = false
@@ -458,7 +459,9 @@ final class LessonPlayerStore {
       lessonId: lesson.id, steps: lesson.steps.map(playable), hasMap: lesson.summary != nil)
     leaveOutDictation(&state)
     localPlace = nil
-    let known = lesson.resume.filter { state.steps[$0.stepId] != nil }
+    // A start sends what this device kept and brings it back. Without one, the lesson shows it as is.
+    let unsent = activated ? [] : keptAnswers(lesson).map(\.runAnswer)
+    let known = lesson.resume.adding(held: unsent).filter { state.steps[$0.stepId] != nil }
     placeSaves = session.authenticatedSession.flatMap {
       LessonPlaceSaves(
         lessonId: lesson.id, identity: $0, cache: cache, api: api, defaults: defaults)
@@ -477,6 +480,15 @@ final class LessonPlayerStore {
     works = [:]
     acted = false
     screen = .playing
+    if !activated { placeSaves?.send() }
+  }
+
+  private func keptAnswers(_ lesson: PlayableLesson) -> [HeldAnswer] {
+    session.account.map {
+      HeldLessonAnswers(
+        learnerId: $0.user.id, lessonId: lesson.id, defaults: defaults, guestRuns: lesson.guestRuns
+      ).read()
+    } ?? []
   }
 
   func leave() {
@@ -1208,8 +1220,17 @@ final class LessonPlayerStore {
     originalPractice?.keepRetry(from: place)
     localPlace = place
     if let runId = state.runId {
-      placeSaves?.keep(place, runId: runId)
+      placeSaves?.keep(place, runId: runId, waits: isMidPart)
     }
+  }
+
+  /// A running set keeps its place on every sound. Mid-part the server can have it a little later;
+  /// once a part ends or the set stops, it gets the latest at once.
+  func keepSet(_ set: PlayWork, for stepId: String, isMidPart: Bool) {
+    self.isMidPart = isMidPart
+    work(for: stepId, round: state?.rounds[stepId] ?? 0).set(set, for: PlayWork.draftKey)
+    self.isMidPart = false
+    if !isMidPart { placeSaves?.send() }
   }
 
   func continueLesson() {

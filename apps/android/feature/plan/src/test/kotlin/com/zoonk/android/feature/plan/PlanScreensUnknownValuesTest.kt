@@ -44,7 +44,7 @@ class PlanScreensUnknownValuesTest {
         val page = PlanPageState(summary.goals.first(), learnPlan(), summary)
 
         fun words(progress: GoalProgress) =
-            shown.of { PreparationDetails(Standing.Preparation(progress), PlanLinks(rememberAppNavigator(), page)) }
+            shown.of { PreparationDetails(Standing.Preparation(progress, topics = null), PlanLinks(rememberAppNavigator(), page)) }
 
         val known = progress()
         val plain = words(known)

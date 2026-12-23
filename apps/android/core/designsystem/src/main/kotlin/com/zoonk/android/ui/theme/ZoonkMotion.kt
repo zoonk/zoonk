@@ -1,7 +1,11 @@
 package com.zoonk.android.ui.theme
 
+import android.provider.Settings
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Easing
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 
 /**
  * Main's motion tokens (`packages/ui/src/styles/globals.css`); what each is for is in the
@@ -84,6 +88,13 @@ object ZoonkMotion {
             0.958f to 1.005f,
             1f to 1f,
         )
+}
+
+/** The learner turned animations off, for what Compose doesn't scale itself: anything that follows a clock. */
+@Composable
+fun animationsOff(): Boolean {
+    val resolver = LocalContext.current.contentResolver
+    return remember(resolver) { Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
 }
 
 /** CSS's `linear()`: straight lines between sampled (progress, value) points. */

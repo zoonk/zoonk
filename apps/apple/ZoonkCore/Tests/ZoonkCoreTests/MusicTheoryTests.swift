@@ -218,4 +218,19 @@ final class MusicTheoryTests: XCTestCase {
   private func content(_ json: String) throws -> ActivityStepContent {
     try JSONDecoder().decode(ActivityStepContent.self, from: Data(json.utf8))
   }
+
+  /// Songbooks print chords by letter where notes are sung as syllables, and a singer sings
+  /// syllables wherever they live.
+  func testNamesChordsByLetterAndSungNotesBySyllable() {
+    func chord(_ language: String) -> String {
+      MusicNotes.chordSymbol(root: "B", quality: .minor, languageCode: language)
+    }
+    XCTAssertEqual(chord("en"), "Bm")
+    XCTAssertEqual(chord("pt"), "Bm")
+    XCTAssertEqual(chord("ja"), "Bm")
+    XCTAssertEqual(chord("de"), "Hm")
+    XCTAssertEqual(MusicNotes.sungName("B4", languageCode: "en"), "Ti")
+    XCTAssertEqual(MusicNotes.sungName("B4", languageCode: "de"), "Si")
+    XCTAssertEqual(MusicNotes.sungName("C4", languageCode: "pt"), "Dó")
+  }
 }

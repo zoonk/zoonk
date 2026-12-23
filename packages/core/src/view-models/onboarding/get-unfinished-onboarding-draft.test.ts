@@ -59,12 +59,20 @@ describe(getUnfinishedOnboardingDraft, () => {
     });
   });
 
-  it("leaves a card set aside for a newer goal, even an archived one", async () => {
+  it("leaves a card set aside for a newer goal, even an archived one or once signing up moves them", async () => {
     const user = await signedInGuest();
-    const draft = await onboardingDraftFixture({ userId: user.id });
-    await prisma.onboardingDraft.update({ data: { updatedAt: past() }, where: { id: draft.id } });
+    const draft = await onboardingDraftFixture({ createdAt: past(), userId: user.id });
 
     await goalFixture({ status: "archived", userId: user.id });
+
+    await expect(getUnfinishedOnboardingDraft()).resolves.toBeNull();
+
+    const account = await signedInGuest();
+    const toAccount = { data: { userId: account.id }, where: { userId: user.id } };
+    await prisma.goal.updateMany(toAccount);
+    await prisma.onboardingDraft.updateMany(toAccount);
+
+    await expect(prisma.onboardingDraft.count({ where: { id: draft.id } })).resolves.toBe(1);
 
     await expect(getUnfinishedOnboardingDraft()).resolves.toBeNull();
   });
@@ -81,7 +89,7 @@ describe(getUnfinishedOnboardingDraft, () => {
   it("offers the card the learner just typed, even after an earlier read", async () => {
     const user = await signedInGuest();
     const older = await onboardingDraftFixture({ prompt: "learn Spanish", userId: user.id });
-    await prisma.onboardingDraft.update({ data: { updatedAt: past() }, where: { id: older.id } });
+    await prisma.onboardingDraft.update({ data: { createdAt: past() }, where: { id: older.id } });
     const read = readLikeNextDev();
 
     await expect(read()).resolves.toMatchObject({ draftId: older.id });

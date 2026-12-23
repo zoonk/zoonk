@@ -230,10 +230,6 @@ msgctxt "2Vj2p8"
 msgid "Go to the chapter"
 msgstr "챕터로 가기"
 
-msgctxt "2YkR0O"
-msgid "{arg1}%% to {arg2}%%"
-msgstr "{arg1}%%~{arg2}%%"
-
 #. What the buddy wears: heart glasses
 msgctxt "2bwvfr"
 msgid "Heart glasses"
@@ -869,11 +865,6 @@ msgctxt "CRUUB5"
 msgid "The lessons are back in your plan."
 msgstr "레슨이 계획에 다시 포함됐어요."
 
-#. Under a next step toward an exam, such as "Take your first mock exam". %1$s is a share, such as "75%".
-msgctxt "CU9X6J"
-msgid "Needed to go past {arg1} preparation"
-msgstr "준비도를 {arg1} 넘기려면 필요"
-
 msgctxt "CcxAq8"
 msgid "In your mock exams: {arg1} of {arg2} right when sure, {arg3} of {arg4} right when not sure."
 msgstr "모의고사에서 확신한 답은 {arg1}/{arg2}개 맞혔고, 헷갈린 답은 {arg3}/{arg4}개 맞혔어요."
@@ -1048,6 +1039,11 @@ msgctxt "H2wL8h"
 msgid "Yours {arg1}"
 msgstr "내 마인드맵 {arg1}개"
 
+#. VoiceOver: the one trumpet valve to press, by number.
+msgctxt "H7sGO_"
+msgid "Valve {arg1}"
+msgstr "밸브 {arg1}"
+
 #. VoiceOver, after a step of a process moves
 msgctxt "HBGN9C"
 msgid "{arg1} is now step {arg2}."
@@ -1086,6 +1082,11 @@ msgctxt "Hhrxal"
 msgid "Terms of Service"
 msgstr "이용 약관"
 
+#. The system asks for the microphone with this reason. Calls are the speaking practice with a character.
+msgctxt "HogktL"
+msgid "Zoonk hears you in speaking exercises, calls and music lessons. What you play or sing is never recorded."
+msgstr "말하기 연습, 대화, 음악 레슨에서 소리를 들어요. 연주와 노래는 절대 녹음하지 않아요."
+
 #. A mock exam of half the exam
 msgctxt "I-HsNh"
 msgid "Half the exam"
@@ -1100,11 +1101,6 @@ msgstr "{arg1}({arg2})부터 {arg3}({arg4})까지"
 msgctxt "I3UdRI"
 msgid "Go back"
 msgstr "돌아가기"
-
-#. Where a question sits among the first mission's four steps
-msgctxt "I4fLv9"
-msgid "Personalize, step 2 of 4"
-msgstr "맞춤 설정, 4단계 중 2단계"
 
 #. %1$s is a count of days, such as "12 days"; %2$s a count of mock exams, such as "3 mock exams".
 msgctxt "IDUCC0"
@@ -1321,10 +1317,6 @@ msgstr "막힐 때마다 도와주는 AI 공부 짝꿍"
 msgctxt "LRIm8Q"
 msgid "Use as evidence"
 msgstr "근거로 사용하기"
-
-msgctxt "LVdGjs"
-msgid "Band {arg1} to {arg2}"
-msgstr "밴드 {arg1}~{arg2}"
 
 #. The week's questions as a large number with its word, such as “106 questions”.
 msgctxt "LcGVaq"
@@ -1594,6 +1586,11 @@ msgstr "주"
 msgctxt "PT6F1r"
 msgid "The certificate didn’t load. Try again."
 msgstr "인증서를 불러오지 못했어요. 다시 시도해 보세요."
+
+#. VoiceOver: the trumpet valves to press together, by number: "1 and 2".
+msgctxt "PcXU2d"
+msgid "Valves {arg1}"
+msgstr "밸브 {arg1}"
 
 #. VoiceOver: a SQL table's name, then how many rows it has
 #. Spoken for a goal's slot: the goal's name, then the language and country the learner chose, such as “Spanish (Argentina)”
@@ -2087,6 +2084,11 @@ msgctxt "XnLvL0"
 msgid "What you’ll be able to do"
 msgstr "배우고 나면 할 수 있는 것"
 
+#. The system asks to add to the learner's photos with this reason.
+msgctxt "Xq36y9"
+msgid "Zoonk saves the mind maps you choose to your photos."
+msgstr "선택한 마인드맵을 사진에 저장해요."
+
 #. The approximate line count of a written answer past its limit at a typical handwriting size; it's still graded in full, since small handwriting could fit it.
 msgctxt "Xq4oOc"
 msgid "{count, plural, one {about {arg1} of {arg2} line · may not fit on paper} other {about {arg1} of {arg2} lines · may not fit on paper}}"
@@ -2476,11 +2478,6 @@ msgstr "최근에 본 짧은 모의고사에서"
 msgctxt "cbhIf_"
 msgid "{count, plural, one {{arg1} of {arg2} answered} other {{arg1} of {arg2} answered}}"
 msgstr "{count, plural, other {{arg2}개 중 {arg1}개 답변 완료}}"
-
-#. The first week's warm-up: only placement's questions, which check rather than review.
-msgctxt "ciRMEp"
-msgid "What you already know"
-msgstr "이미 아는 내용"
 
 #. The lesson's version of a sentence the learner got right in another order.
 #. After a right answer whose words came in another order, before the lesson's own version of the sentence, which is right too.
@@ -3022,6 +3019,11 @@ msgstr "건너뛸 레슨이 없어요"
 msgctxt "mkzroM"
 msgid "Orange"
 msgstr "주황띠"
+
+#. The system asks for the camera with this reason.
+msgctxt "mvENMJ"
+msgid "Zoonk takes photos of your notes or pages to read them."
+msgstr "노트나 책의 내용을 읽기 위해 사진을 찍어요."
 
 #. In the goal box's paperclip menu: takes a photo to add as material
 msgctxt "mw_mAi"

@@ -5,6 +5,7 @@ import { type TargetCutoff } from "../../exams/cutoffs/target-cutoff-contract";
 import { type GoalContentCountry, type SuggestedCountry } from "../../goals/country-contract";
 import { type GoalBreadth } from "../../goals/goal-breadth";
 import { type GoalDraft } from "../../goals/goal-contract";
+import { type InstrumentChoice } from "../../goals/instrument-choice-contract";
 import { type LanguageAimView } from "../../language/aims/language-aims";
 
 export type OnboardingExamDate = {
@@ -40,6 +41,8 @@ export type UnderstoodGoalView = {
   draft: GoalDraft;
   /** Empty until research has stored notice dates. */
   examDates: OnboardingExamDate[];
+  /** The instruments a goal to play one can change to; empty for other goals. */
+  instrumentChoices: InstrumentChoice[];
   languageAim: LanguageAimView | null;
   /**
    * Language goals not studied for a certificate only: whether the plan leans toward speaking with
@@ -55,6 +58,6 @@ export type UnderstoodGoalView = {
 export type GoalUnderstandingView =
   | { goals: UnderstoodGoalView[]; status: "goals" }
   | { question: string; status: "explain" }
-  | { instrument: string; status: "instrument" }
+  | { instrument: string; instrumentChoices: InstrumentChoice[]; status: "instrument" }
   | { status: "unclear"; question: string; choices: string[] }
   | { status: "unsafe" };

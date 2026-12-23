@@ -1,5 +1,6 @@
 import { isJsonObject } from "@zoonk/utils/json";
 import { type z } from "zod";
+import { verifyPlay } from "../instruments/verify-play";
 import {
   type ActivityStepContent,
   type ActivityTemplate,
@@ -10,7 +11,7 @@ import {
   isExploreTemplate,
 } from "./activity-templates";
 import { type ActivityIssue } from "./define-activity-template";
-import { exploreActivitySchema } from "./explore-activity-schema";
+import { writtenExploreActivitySchema } from "./explore-activity-schema";
 import { sampleExpression } from "./expression/sample-expression";
 import { issue } from "./templates/_utils/template-helpers";
 import { checkIssues } from "./validate-check";
@@ -74,6 +75,8 @@ function fieldIssues(
     ...formulaIssues(template, content.fields),
     ...template.verifyFields(content.fields),
     ...template.verifyCheck(content),
+    // Here instead of its template, which every lesson screen loads: the instruments stay on the server.
+    ...(content.template === "play" ? verifyPlay(content.fields) : []),
   ];
 }
 
@@ -130,7 +133,7 @@ export function validateActivity(input: unknown): ActivityValidationResult {
 }
 
 type ExploreValidationResult =
-  | { content: ExploreActivityContent; ok: true }
+  | { content: z.infer<typeof writtenExploreActivitySchema>; ok: true }
   | { issues: ActivityIssue[]; ok: false };
 
 function solvedStateIssues(template: ActivityTemplate, fields: unknown): ActivityIssue[] {
@@ -162,7 +165,7 @@ export function validateExploreActivity(input: unknown): ExploreValidationResult
     };
   }
 
-  const parsed = exploreActivitySchema.safeParse(input);
+  const parsed = writtenExploreActivitySchema.safeParse(input);
 
   if (!parsed.success) {
     return { issues: parsed.error.issues.map((zodIssue) => toIssue(zodIssue)), ok: false };

@@ -268,7 +268,6 @@ msgstr "Studiato"
 #: src/_components/create-account-link.tsx
 #: src/_components/subscribe-gate.tsx
 #: src/mind-maps/own-map-parts.tsx
-#: src/onboarding/entry/goal-outcomes.tsx
 #: src/onboarding/guest-lesson-ending.tsx
 #: src/reminders/reminders-screen.tsx
 #: src/tools/tool-attachments.tsx
@@ -5038,19 +5037,9 @@ msgid "Keep going with your lessons"
 msgstr "Continua con le tue lezioni"
 
 #: src/journey/preparation/use-still-needed.ts
-msgctxt "fEvUvT"
-msgid "{count, plural, one {# topic, in your next reviews} other {# topics, in your next reviews}}"
-msgstr "{count, plural, one {# argomento nei prossimi ripassi} other {# argomenti nei prossimi ripassi}}"
-
-#: src/journey/preparation/use-still-needed.ts
 msgctxt "b0dj76"
 msgid "Review what you’re starting to forget"
 msgstr "Ripassa quello che stai iniziando a dimenticare"
-
-#: src/journey/preparation/use-still-needed.ts
-msgctxt "vn_iV0"
-msgid "Needed to go past 75% preparation"
-msgstr "Necessario per superare il 75% di preparazione"
 
 #: src/journey/preparation/use-still-needed.ts
 msgctxt "v5t0w3"
@@ -5211,6 +5200,7 @@ msgstr "Su cosa esercitarti di più"
 
 #: src/language-aim/language-focus.tsx
 #: src/onboarding/understood/edit-material.tsx
+#: src/onboarding/understood/instrument-picker.tsx
 #: src/onboarding/understood/purpose-picker.tsx
 #: src/onboarding/understood/understood-aim-picker.tsx
 #: src/onboarding/understood/understood-country-picker.tsx
@@ -9154,30 +9144,20 @@ msgid "Zoonk doesn’t teach anything that could hurt you or others, gambling or
 msgstr "Zoonk non insegna nulla che possa fare del male a te o agli altri, né a giocare d’azzardo o a imbrogliare. C’è qualcos’altro che vorresti imparare?"
 
 #: src/onboarding/entry/goal-outcomes.tsx
-msgctxt "8UAauA"
-msgid "You’re on the list. We’ll let you know when lessons for playing are ready."
-msgstr "Sei in lista. Ti avviseremo quando saranno pronte le lezioni per imparare a suonare."
-
-#: src/onboarding/entry/goal-outcomes.tsx
-msgctxt "nOrf4S"
-msgid "Create an account so we can let you know."
-msgstr "Crea un account così potremo avvisarti."
-
-#: src/onboarding/entry/goal-outcomes.tsx
-msgctxt "iZKwrf"
-msgid "Join waitlist"
-msgstr "Iscriviti alla lista d’attesa"
-
-#. {instrument} names what the learner wants to play, or singing, like "guitar".
-#: src/onboarding/entry/goal-outcomes.tsx
-msgctxt "DzH97q"
-msgid "We can’t teach {instrument} yet"
-msgstr "Non possiamo ancora insegnarti {instrument}"
+msgctxt "M-fPW2"
+msgid "Instruments"
+msgstr "Strumenti"
 
 #: src/onboarding/entry/goal-outcomes.tsx
 msgctxt "UKaff7"
 msgid "You can start with the basics of music today: reading notes, rhythm and training your ear."
 msgstr "Puoi iniziare oggi dalle basi della musica: leggere le note, capire il ritmo e allenare l’orecchio."
+
+#. {instrument} names the instrument the learner wants to play, like "drums".
+#: src/onboarding/entry/goal-outcomes.tsx
+msgctxt "DzH97q"
+msgid "We can’t teach {instrument} yet"
+msgstr "Non possiamo ancora insegnarti {instrument}"
 
 #: src/onboarding/entry/guest-goal-gate.tsx
 msgctxt "lMKRgM"
@@ -9442,7 +9422,7 @@ msgid "Getting started"
 msgstr "Primi passi"
 
 #: src/onboarding/onboarding-skeletons.tsx
-#: src/onboarding/steps/question-steps.tsx
+#: src/onboarding/steps/level-choices.tsx
 msgctxt "8s-b4U"
 msgid "How much do you already know?"
 msgstr "Quanto ne sai già?"
@@ -9680,6 +9660,40 @@ msgstr "Ogni opzione corrisponde a un esame diverso, quindi mi serve sapere qual
 msgctxt "K8LmJV"
 msgid "Decide later"
 msgstr "Decidi più tardi"
+
+#. [played-level] An answer to “Have you played before?”, about an instrument or singing.
+#: src/onboarding/steps/level-choices.tsx
+msgctxt "fzIBIL"
+msgid "A little"
+msgstr "Un po’"
+
+#. [played-level] An answer to “Have you sung before?”.
+#: src/onboarding/steps/level-choices.tsx
+msgctxt "8gQtVB"
+msgid "I sing whole songs"
+msgstr "Canto canzoni intere"
+
+#. [played-level] An answer to “Have you played before?”.
+#: src/onboarding/steps/level-choices.tsx
+msgctxt "8vCcBd"
+msgid "I play whole songs"
+msgstr "Suono canzoni intere"
+
+#. [played-level] An answer to “Have you played before?”, about an instrument or singing.
+#: src/onboarding/steps/level-choices.tsx
+msgctxt "du1laW"
+msgid "Never"
+msgstr "Mai"
+
+#: src/onboarding/steps/level-choices.tsx
+msgctxt "6uH5qr"
+msgid "Have you sung before?"
+msgstr "Hai mai cantato prima?"
+
+#: src/onboarding/steps/level-choices.tsx
+msgctxt "SVjfhe"
+msgid "Have you played before?"
+msgstr "Hai mai suonato prima?"
 
 #: src/onboarding/steps/level-choices.tsx
 msgctxt "BY-vT3"
@@ -9938,6 +9952,11 @@ msgctxt "65ILOx"
 msgid "Subjects you know well"
 msgstr "Materie che conosci bene"
 
+#: src/onboarding/understood/instrument-picker.tsx
+msgctxt "wduJme"
+msgid "Instrument"
+msgstr "Strumento"
+
 #: src/onboarding/understood/purpose-picker.tsx
 msgctxt "SNyNNm"
 msgid "I want a quick look at the big ideas"
@@ -10142,6 +10161,11 @@ msgctxt "lbfh2z"
 msgid "Exam country"
 msgstr "Paese dell’esame"
 
+#: src/onboarding/understood/use-target-row.ts
+msgctxt "GQ5B1n"
+msgid "Target score"
+msgstr "Punteggio da raggiungere"
+
 #. [language-label] Label for the language the learner wants to study.
 #: src/onboarding/understood/use-understood-rows.ts
 msgctxt "y1Z3or"
@@ -10152,11 +10176,6 @@ msgstr "Lingua"
 msgctxt "A3FR2N"
 msgid "You speak"
 msgstr "Parli"
-
-#: src/onboarding/understood/use-understood-rows.ts
-msgctxt "GQ5B1n"
-msgid "Target score"
-msgstr "Punteggio da raggiungere"
 
 #: src/onboarding/understood/use-understood-rows.ts
 msgctxt "onDfe_"

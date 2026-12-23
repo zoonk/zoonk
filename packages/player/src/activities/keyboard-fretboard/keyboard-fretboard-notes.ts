@@ -4,8 +4,11 @@ import {
   type ChordQuality,
   chordPitchClasses,
   isKeyboardMelody,
+  noteToMidi,
   notesPitchClasses,
+  pitchClassName,
   sortedUnique,
+  spellChord,
 } from "@zoonk/core/library/activities/templates/_utils/music";
 import { type NoteMarkKind } from "../_components/note-mark";
 import { expectedInteraction } from "../_utils/activity-expected";
@@ -15,14 +18,7 @@ import {
   findGuitarVoicing,
   stringNoteMidi,
 } from "../_utils/guitar-voicing";
-import {
-  chordMidis,
-  midiToNote,
-  nameChord,
-  noteToMidi,
-  pitchClassName,
-  spellChord,
-} from "../_utils/music-notes";
+import { chordMidis, midiToNote, nameChord } from "../_utils/music-notes";
 import { type SoundEvent, oneByOne, together } from "../_utils/sound-events";
 import { type ActivityPhase } from "../activity-renderer";
 

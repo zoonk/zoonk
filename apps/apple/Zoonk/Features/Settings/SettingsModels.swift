@@ -5,6 +5,8 @@ struct LearningPreferences: Equatable, Sendable {
   var buddyPicked: Bool
   var availableGlasses: [BuddyGlasses]
   var soundsEnabled: Bool
+  /// Drawings of a neck are mirrored.
+  var leftHanded = false
   /// Where the learner says they live, named in the app's language; nil when they haven't said.
   var homeCountry: CountryChoice? = nil
   /// The countries its picker offers first.
@@ -14,6 +16,7 @@ struct LearningPreferences: Equatable, Sendable {
 enum PreferencesUpdate: Equatable, Sendable {
   case buddy(BuddyChoice)
   case homeCountry(CountryChoice)
+  case leftHanded(Bool)
   /// The summary shows it, so it changes nothing here.
   case shareUsageData(Bool)
   case soundsEnabled(Bool)
@@ -27,6 +30,8 @@ enum PreferencesUpdate: Equatable, Sendable {
       next.buddyPicked = true
     case .homeCountry(let country):
       next.homeCountry = country
+    case .leftHanded(let isLeftHanded):
+      next.leftHanded = isLeftHanded
     case .shareUsageData:
       break
     case .soundsEnabled(let enabled):
@@ -49,6 +54,8 @@ enum PreferencesUpdate: Equatable, Sendable {
     case .homeCountry:
       next.homeCountry = source.homeCountry
       next.suggestedCountries = source.suggestedCountries
+    case .leftHanded:
+      next.leftHanded = source.leftHanded
     case .shareUsageData:
       break
     case .soundsEnabled:
@@ -64,6 +71,8 @@ enum PreferencesUpdate: Equatable, Sendable {
       buddy.input.map { .init(buddy: .init(value1: $0)) }
     case .homeCountry(let country):
       .init(homeCountry: country.code)
+    case .leftHanded(let isLeftHanded):
+      .init(leftHanded: isLeftHanded)
     case .shareUsageData(let shares):
       .init(shareUsageData: shares)
     case .soundsEnabled(let enabled):
@@ -196,6 +205,7 @@ extension LearningPreferences {
       buddyPicked: profile.buddy.picked,
       availableGlasses: profile.availableGlasses.compactMap { BuddyGlasses(rawValue: $0.rawValue) },
       soundsEnabled: profile.soundsEnabled,
+      leftHanded: profile.leftHanded,
       homeCountry: profile.homeCountry.map { code in
         CountryChoice(code: code, name: profile.homeCountryName ?? code, isHome: true)
       },

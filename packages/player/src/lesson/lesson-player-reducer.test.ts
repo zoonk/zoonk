@@ -2080,6 +2080,14 @@ describe(lessonPlayerReducer, () => {
     ]);
   });
 
+  it("asks a miss once more when this device still holds it after the server saved it", () => {
+    const miss = runAnswer("q1", false);
+    const steps = [checkStep("q1"), explanationStep("next"), checkStep("q2")];
+    const started = play(steps, [runStarted({ answers: [miss], held: [miss] })]);
+
+    expect([started.queue, started.retried]).toStrictEqual([["q1", "next", "q2", "q1"], ["q1"]]);
+  });
+
   it("closes an interrupted correction if the run already has its second miss", () => {
     const miss = blankAnswer("rent", false);
 

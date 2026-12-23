@@ -41,7 +41,8 @@ struct LessonFigureView: View {
           ActivityCanvasContext(
             template: content.template, payload: content.payload, check: nil, phase: .explore,
             answer: nil, setAnswer: { _ in }, complete: { _ in }, data: content.data,
-            baseMap: content.baseMap, codeLanguage: content.codeLanguage))
+            baseMap: content.baseMap, codeLanguage: content.codeLanguage,
+            score: content.score))
       }
     }
   }

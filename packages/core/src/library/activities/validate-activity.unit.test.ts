@@ -12,7 +12,7 @@ import { describe, expect, it } from "vitest";
 import { parseStepContent } from "../steps/contract/step-contract";
 import { checkActivityAnswer } from "./activity-answers";
 import { type ActivityTemplateId, activityTemplates } from "./activity-templates";
-import { exploreActivitySchema } from "./explore-activity-schema";
+import { writtenExploreActivitySchema } from "./explore-activity-schema";
 import { DEFAULT_PROCESS_ICON } from "./process-icons";
 import { validateActivity, validateExploreActivity } from "./validate-activity";
 
@@ -843,7 +843,9 @@ function explored(id: ActivityTemplateId) {
   return asWritten({ data, fields, template });
 }
 
-const exploreIds = exploreActivitySchema.options.map((option) => option.shape.template.value);
+const exploreIds = writtenExploreActivitySchema.options.map(
+  (option) => option.shape.template.value,
+);
 
 describe(validateExploreActivity, () => {
   it.each(exploreIds)("accepts the %s fixture explored on an explanation screen", (id) => {

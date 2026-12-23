@@ -52,8 +52,10 @@ import com.zoonk.android.feature.country.CountrySheet
 import com.zoonk.android.feature.country.choices
 import com.zoonk.android.feature.onboarding.GoalError
 import com.zoonk.android.feature.onboarding.GoalLimitReason
+import com.zoonk.android.feature.onboarding.InstrumentMark
 import com.zoonk.android.feature.onboarding.MAX_GOAL_LENGTH
 import com.zoonk.android.feature.onboarding.lifted
+import com.zoonk.android.feature.onboarding.pickable
 import com.zoonk.android.feature.onboarding.setup.MAX_ANSWER_LENGTH
 import com.zoonk.android.feature.onboarding.setup.TargetDatePicker
 import com.zoonk.android.feature.onboarding.setup.goalZone
@@ -79,11 +81,14 @@ import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
+import com.zoonk.api.models.InstrumentChoice
+import com.zoonk.api.models.InstrumentId
 import com.zoonk.api.models.OnboardingDraftSource
 import com.zoonk.api.models.PathGoalUnderstandingGoals
 import com.zoonk.api.models.PathOnboardingDraftEdit
 import com.zoonk.api.models.PathOnboardingDraftEditContentCountry
 import com.zoonk.api.models.PathOnboardingDraftEditDetails
+import com.zoonk.api.models.PathOnboardingDraftEditInstrument
 import com.zoonk.api.models.PathOnboardingDraftEditLanguageFocus
 import com.zoonk.api.models.PathOnboardingDraftEditName
 import com.zoonk.api.models.PathOnboardingDraftEditPurpose
@@ -198,6 +203,7 @@ internal fun ColumnScope.UnderstoodScreen(
                     languageAim = understood.languageAim.takeIf { row.id == "targetScore" },
                     variety = understood.variety().takeIf { row.editable == EditableField.TargetRegion },
                     country = understood.takeIf { row.editable == EditableField.ContentCountry },
+                    instruments = understood.instrumentChoices.pickable.takeIf { row.editable == EditableField.Instrument },
                     callsRequirePlus = callsRequirePlus,
                     editValue = editValue(understood, row),
                     editing = edits.editing == key,
@@ -370,6 +376,7 @@ private fun FactRow(
     languageAim: com.zoonk.api.models.LanguageAim? = null,
     variety: Variety? = null,
     country: PathUnderstoodGoal? = null,
+    instruments: List<InstrumentChoice>? = null,
     callsRequirePlus: Boolean = false,
     timeZone: String,
     editValue: String,
@@ -395,6 +402,7 @@ private fun FactRow(
                 Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.Bottom) {
+                        row.instrument?.let { InstrumentMark(it, Modifier.size(24.dp)) }
                         if (row.value.isNotEmpty()) {
                             Text(
                                 row.value,
@@ -460,6 +468,7 @@ private fun FactRow(
                     painterResource(
                         if (languageAim != null ||
                             editor == EditorKind.Focus ||
+                            editor == EditorKind.Instrument ||
                             editor == EditorKind.Purpose
                         ) {
                             R.drawable.ic_expand_more
@@ -494,6 +503,9 @@ private fun FactRow(
     }
     if (editing && editor == EditorKind.Purpose) {
         PurposeSheet(value = editValue, onDismiss = { onEdit(false) }, onPick = save, pending = saving, failed = failed)
+    }
+    if (editing && instruments != null) {
+        InstrumentSheet(instruments, editValue, onDismiss = { onEdit(false) }, onPick = save, pending = saving, failed = failed)
     }
     if (editing && languageAim != null) {
         com.zoonk.android.feature.plan.LanguageAimSheet(
@@ -598,7 +610,9 @@ private fun editValue(
     row: UnderstoodRow,
 ): String =
     when (row.editable) {
-        null, EditableField.TargetRegion, EditableField.ReadingScript, EditableField.ContentCountry, EditableField.Purpose -> {
+        null, EditableField.TargetRegion, EditableField.ReadingScript, EditableField.ContentCountry, EditableField.Purpose,
+        EditableField.Instrument,
+        -> {
             row.editDefault ?: row.value
         }
 
@@ -630,6 +644,16 @@ private fun draftEdit(
         EditableField.ContentCountry -> {
             PathOnboardingDraftEdit.PathOnboardingDraftEditContentCountryValue(
                 PathOnboardingDraftEditContentCountry(PathOnboardingDraftEditContentCountry.Field.CONTENT_COUNTRY, goal.toLong(), value),
+            )
+        }
+
+        EditableField.Instrument -> {
+            PathOnboardingDraftEdit.PathOnboardingDraftEditInstrumentValue(
+                PathOnboardingDraftEditInstrument(
+                    PathOnboardingDraftEditInstrument.Field.INSTRUMENT,
+                    goal.toLong(),
+                    InstrumentId.entries.first { it.value == value },
+                ),
             )
         }
 

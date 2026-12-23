@@ -85,7 +85,7 @@ export async function finishEmptyBlock({
   return finishNeutralMoment({ block, session, timeZone, userId });
 }
 
-async function finishNeutralMoment({
+export async function finishNeutralMoment({
   block,
   session,
   timeZone,

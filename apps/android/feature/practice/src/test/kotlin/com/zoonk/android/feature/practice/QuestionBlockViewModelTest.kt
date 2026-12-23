@@ -26,6 +26,7 @@ import com.zoonk.api.models.SpokenAnswerGrade
 import com.zoonk.api.models.StudyAnswerFeedback
 import com.zoonk.api.models.StudyAnswerInput
 import com.zoonk.api.models.StudyBlockCompletion
+import com.zoonk.api.models.StudyBlockCompletionInput
 import com.zoonk.api.models.StudyBlockDetail
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -147,7 +148,7 @@ class QuestionBlockViewModelTest {
                 override suspend fun finish(
                     session: AuthenticatedSession,
                     key: BlockKey,
-                    timeZone: String,
+                    input: StudyBlockCompletionInput,
                 ) = finish()
 
                 override suspend fun speakSayIt(

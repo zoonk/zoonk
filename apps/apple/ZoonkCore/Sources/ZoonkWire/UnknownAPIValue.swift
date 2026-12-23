@@ -47,3 +47,25 @@ extension RawRepresentable where Self: Decodable, RawValue == String {
     }
   }
 }
+
+/// A detail its screen goes on without: nil when it's a value this version doesn't know.
+@propertyWrapper
+public struct IfKnown<Value: Codable & Hashable & Sendable>: Codable, Hashable, Sendable {
+  public let wrappedValue: Value?
+
+  public init(wrappedValue: Value?) {
+    self.wrappedValue = wrappedValue
+  }
+
+  public init(from decoder: any Decoder) throws {
+    do {
+      wrappedValue = try Value?(from: decoder)
+    } catch is UnsupportedAPIEnum {
+      wrappedValue = nil
+    }
+  }
+
+  public func encode(to encoder: any Encoder) throws {
+    try wrappedValue.encode(to: encoder)
+  }
+}

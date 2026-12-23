@@ -1,30 +1,26 @@
 "use server";
 
-import { type CourseStartFailure } from "@/components/public/use-course-start";
-import { startPlanLinkGoal } from "@/lib/goals/start-plan-link-goal";
+import { isBotGuest } from "@/lib/bot/is-bot-guest";
+import { type PlanLinkStart, startPlanLinkGoal } from "@/lib/goals/start-plan-link-goal";
+import { LOCALE_FIELD } from "@/lib/public/public-hrefs";
 import { logRefusedInput } from "@/lib/refused-input";
 import { pathLinkStartInputSchema } from "@zoonk/core/plans/plan-link-contract";
 import { isUuid } from "@zoonk/utils/uuid";
 
-export type StartPlanState = { failure: CourseStartFailure } | { started: true } | null;
-
-export async function startPlanAction(
-  planId: string,
-  _state: StartPlanState,
-  formData: FormData,
-): Promise<StartPlanState> {
+export async function startPlanAction(planId: string, formData: FormData): Promise<PlanLinkStart> {
   const input = pathLinkStartInputSchema.safeParse({
+    language: formData.get(LOCALE_FIELD) || undefined,
     timeZone: formData.get("timeZone") || undefined,
   });
 
   if (!input.success || !isUuid(planId)) {
     await logRefusedInput("startPlanAction", input.error);
-    return { failure: { status: "failed" } };
+    return { status: "failed" };
   }
 
-  const result = await startPlanLinkGoal({ input: input.data, planId });
+  if (await isBotGuest()) {
+    return { reason: "signUpRequired", status: "limitReached" };
+  }
 
-  return result.status === "limitReached" || result.status === "failed"
-    ? { failure: result }
-    : { started: true };
+  return startPlanLinkGoal({ input: input.data, planId });
 }

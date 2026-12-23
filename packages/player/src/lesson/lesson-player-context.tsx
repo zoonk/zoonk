@@ -49,7 +49,8 @@ export type LessonPlayerActions = {
   /** Leaves out speaking screens the learner can't answer while they can't talk, with a way to undo it. */
   skipSpeaking: (stepIds: string[], options: { opening: boolean }) => void;
   skipSteps: (stepIds: string[]) => void;
-  editPractice?: (stepId: string, key: string, value: string) => void;
+  /** `waits`: more edits follow in a row, so the server can get the latest a little later. */
+  editPractice?: (stepId: string, key: string, value: string, waits?: boolean) => void;
   startPractice: () => void;
   startRecording: () => void;
   /** Hands back a missed answer the learner fixes themselves, its verdict put away. */

@@ -43,6 +43,7 @@ export function useLessonRun({
     runRef,
     status: state.run.status,
     update: adapters.updateLessonPlace,
+    waits: state.placeWaits,
   });
 
   const startRun = useCallback(

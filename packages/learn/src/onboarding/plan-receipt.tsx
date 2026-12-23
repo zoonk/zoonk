@@ -13,7 +13,12 @@ import { useLevelRangeFacts } from "../language/level-test/level-test-parts";
 import { useLevelTestName } from "../language/level-test/use-level-test-name";
 import { readSetupLevel } from "./_utils/setup-level";
 import { OnboardingRailSection } from "./onboarding-rail";
-import { useOwnLevelLabels } from "./steps/level-choices";
+import {
+  type PlayedInstrument,
+  useLevelTitle,
+  useOwnLevelLabels,
+  usePlayedLevelLabels,
+} from "./steps/level-choices";
 import { useDetailRows, useLanguageRows } from "./understood/use-understood-rows";
 
 type ReceiptFact = { id: string; label: string; note?: string; value: string };
@@ -23,8 +28,10 @@ function isAnswered({ goal, question }: { goal: GoalPathView; question: string }
   return Array.isArray(answered) && answered.includes(question);
 }
 
-function useLevelText() {
-  const ownLevels = useOwnLevelLabels();
+function useLevelText(instrument: PlayedInstrument) {
+  const known = useOwnLevelLabels();
+  const played = usePlayedLevelLabels(instrument);
+  const ownLevels = instrument ? { ...known, ...played, advanced: played.intermediate } : known;
 
   return function levelText(details: GoalPathView["details"]): string | null {
     const level = readSetupLevel(details);
@@ -43,11 +50,20 @@ function readSavedTestRanges(details: GoalPathView["details"]): LevelTestRanges 
   return isJsonObject(test) ? readLevelTestRanges(test.lastResult) : undefined;
 }
 
-function useLevelFact(goal: GoalPathView, testRanges?: LevelTestRanges | null): ReceiptFact | null {
+function useLevelFact({
+  goal,
+  instrument,
+  testRanges,
+}: {
+  goal: GoalPathView;
+  instrument: PlayedInstrument;
+  testRanges?: LevelTestRanges | null;
+}): ReceiptFact | null {
   const t = useExtracted();
-  const levelText = useLevelText();
+  const levelText = useLevelText(instrument);
   const levelRangeFacts = useLevelRangeFacts();
   const levelTestName = useLevelTestName();
+  const title = useLevelTitle(instrument);
 
   if (goal.kind === "language") {
     const shown = testRanges === undefined ? readSavedTestRanges(goal.details) : testRanges;
@@ -64,11 +80,13 @@ function useLevelFact(goal: GoalPathView, testRanges?: LevelTestRanges | null): 
     ? null
     : {
         id: "level",
-        label: t({
-          description:
-            'Row with what the learner said they already know about their goal\'s subject, such as "I know a few things".',
-          message: "What you know",
-        }),
+        label: instrument
+          ? title
+          : t({
+              description:
+                'Row with what the learner said they already know about their goal\'s subject, such as "I know a few things".',
+              message: "What you know",
+            }),
         value: level,
       };
 }
@@ -109,12 +127,12 @@ function useExamDateFact() {
   };
 }
 
-function useReceiptFacts(goal: GoalPathView, testRanges?: LevelTestRanges | null): ReceiptFact[] {
+function useReceiptFacts({ goal, ...level }: Parameters<typeof useLevelFact>[0]): ReceiptFact[] {
   const t = useExtracted();
   const languageRows = useLanguageRows();
   const detailRows = useDetailRows();
   const examDateFact = useExamDateFact();
-  const level = useLevelFact(goal, testRanges);
+  const levelFact = useLevelFact({ ...level, goal });
   const audience = useAudienceFact(goal);
 
   const facts: (ReceiptFact | null)[] = [
@@ -128,7 +146,7 @@ function useReceiptFacts(goal: GoalPathView, testRanges?: LevelTestRanges | null
         ? toLanguageAimView({ details: goal.details, targetLanguage: goal.targetLanguage ?? null })
         : null,
     ),
-    level,
+    levelFact,
     audience,
   ];
 
@@ -137,13 +155,15 @@ function useReceiptFacts(goal: GoalPathView, testRanges?: LevelTestRanges | null
 
 export function PlanReceipt({
   goal,
+  instrument = null,
   testRanges,
 }: {
   goal: GoalPathView;
+  instrument?: PlayedInstrument;
   testRanges?: LevelTestRanges | null;
 }) {
   const t = useExtracted();
-  const facts = useReceiptFacts(goal, testRanges);
+  const facts = useReceiptFacts({ goal, instrument, testRanges });
 
   return (
     <OnboardingRailSection id="onboarding-plan-so-far" title={t("Your plan so far")}>

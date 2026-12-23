@@ -153,6 +153,7 @@ private struct LessonPlayerContent: View {
   /// reports no screen, as main's.
   let isHosted: Bool
   @State private var answerOption: LessonAnswerOption?
+  @State private var playing: PlayingSetKey.Playing?
   @State private var isLeaving = false
   @State private var reviewed = false
   @State private var isShowingMap = false
@@ -212,6 +213,7 @@ private struct LessonPlayerContent: View {
         }
         .lessonSaveVisit()
         .onPreferenceChange(LessonAnswerOptionKey.self) { answerOption = $0 }
+        .onPreferenceChange(PlayingSetKey.self) { playing = $0 }
         .studySkipOptions(
           store.state?.phase == .completed ? nil : skipSource,
           showsOptions: store.screen == .playing && store.state != nil && !isRefused && !isInStory,
@@ -485,6 +487,11 @@ private struct LessonPlayerContent: View {
           {
             SpeakPractice(store: store, state: state, step: step, content: content, fields: fields)
               .id(step.id)
+          } else if let step = state.currentStep, case .activity(let content) = step.content,
+            content.tool is PlayFields, let score = content.score
+          {
+            PlayPractice(store: store, state: state, step: step, content: content, score: score)
+              .id(step.id)
           } else {
             LessonStageView(store: store, state: state)
               .onDisappear { sounds.stop() }
@@ -595,12 +602,14 @@ private struct LessonPlayerContent: View {
 
   @ViewBuilder
   private func screenMenuItems(_ state: LessonPlayerState) -> some View {
-    Section {
-      Label {
-        Text(
-          "Made with AI. It may contain mistakes.", tableName: "Player")
-      } icon: {
-        Image(systemName: "sparkles")
+    if state.currentStep?.isPlaySet != true {
+      Section {
+        Label {
+          Text(
+            "Made with AI. It may contain mistakes.", tableName: "Player")
+        } icon: {
+          Image(systemName: "sparkles")
+        }
       }
     }
 
@@ -642,6 +651,10 @@ private struct LessonPlayerContent: View {
     }
 
     answerOption?.button
+
+    if let playing {
+      PlayMenuItems(set: playing.set)
+    }
 
     if state.canSkipWriting {
       Button {
@@ -701,7 +714,9 @@ private struct LessonPlayerContent: View {
   }
 
   private var title: Text {
-    if let lesson = store.lesson {
+    if let tune = playing?.set.tune {
+      Text(verbatim: tune)
+    } else if let lesson = store.lesson {
       Text(lesson.title)
     } else if case .waiting(let outline, _) = store.screen {
       Text(outline.title)

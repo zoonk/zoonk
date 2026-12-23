@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.onboarding.start
 
+import com.zoonk.api.models.InstrumentChoice
 import com.zoonk.api.models.PathGoalCreateInput
 import com.zoonk.api.models.PathGoalCreateInputOutput
 import com.zoonk.api.models.PathGoalDraft
@@ -38,6 +39,30 @@ internal fun explanationInput(
                 prompt = draft.prompt,
                 title = question,
                 details = mapOf("onboardingId" to JsonPrimitive(draft.id.toString()), "question" to JsonPrimitive(draft.prompt)),
+            ),
+        ),
+    timeZone = TimeZone.getDefault().id,
+)
+
+/** The goal to play [instrument], picked where the learner asked for one we don't teach. */
+internal fun instrumentInput(
+    draft: PathOnboardingDraft,
+    instrument: InstrumentChoice,
+    language: String,
+) = PathGoalCreateInput(
+    goals =
+        listOf(
+            PathGoalDraft(
+                kind = PathGoalDraft.Kind.LEARN,
+                language = language,
+                prompt = draft.prompt,
+                title = instrument.name,
+                instrument = instrument.id,
+                details =
+                    mapOf(
+                        "onboardingId" to JsonPrimitive(draft.id.toString()),
+                        "subject" to JsonPrimitive(instrument.name),
+                    ),
             ),
         ),
     timeZone = TimeZone.getDefault().id,
@@ -84,6 +109,7 @@ private fun PathGoalDraftOutput.toGoalDraft() =
         prompt = prompt,
         title = title,
         displayName = displayName,
+        instrument = instrument,
         details = details,
         examBlueprintId = examBlueprintId,
         primaryCourseId = primaryCourseId,

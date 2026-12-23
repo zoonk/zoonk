@@ -22,7 +22,7 @@ import com.zoonk.api.models.EssayDraft
 import com.zoonk.api.models.EssaySubmissionInput
 import com.zoonk.api.models.SaveWritingDraft
 import com.zoonk.api.models.StudyBlockCompletion
-import com.zoonk.api.models.StudySessionTimeZone
+import com.zoonk.api.models.StudyBlockCompletionInput
 import com.zoonk.api.models.WritingAttempt
 import com.zoonk.api.models.WritingDraft
 import com.zoonk.api.models.WritingStart
@@ -193,7 +193,11 @@ class LiveEssayApi(
         blockId: UUID,
         timeZone: String,
     ) = perform {
-        api.streamingClients(session).studySessions.createStudyBlockCompletion(sessionId, blockId, StudySessionTimeZone(timeZone))
+        api
+            .streamingClients(
+                session,
+            ).studySessions
+            .createStudyBlockCompletion(sessionId, blockId, StudyBlockCompletionInput(timeZone = timeZone))
     }
 
     override suspend fun attempt(

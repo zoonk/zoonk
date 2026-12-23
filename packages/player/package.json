@@ -3,6 +3,9 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./activities/play/play-block": "./src/activities/play/play-block.tsx",
+    "./activities/play/play-picture": "./src/activities/play/play-picture.tsx",
+    "./activities/play/tuned-on-device": "./src/activities/play/tuned-on-device.ts",
     "./lesson/can-say-it": "./src/lesson/can-say-it.ts",
     "./lesson/lesson-player-context": "./src/lesson/lesson-player-context.tsx",
     "./lesson/lesson-player-provider": "./src/lesson/lesson-player-provider.tsx",

@@ -19,6 +19,10 @@ const OWNERS: Record<string, string> = {
     "The profile, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
   "Features/Activities/Music/RhythmTapperActivity.swift: calibration":
     "Audio calibration on the device, not a request.",
+  "Features/Activities/Play/PlayBlock.swift: finishing, set":
+    "A block's set holds its split inside the stage; closing it ends the microphone, the sound and the finish still out.",
+  "Features/Activities/Play/PlayPractice.swift: set":
+    "A lesson's set holds its split inside the stage; leaving it ends the microphone and the sound.",
   "Features/Buddy/BuddyScreen.swift: deletion, saving":
     "Buddy holds the split. Changing panes leaves the page in place, and leaving it ends both dialogs.",
   "Features/Certificates/CertificateScreen.swift: nameSave, printing":

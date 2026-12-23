@@ -1,5 +1,6 @@
 import AVFoundation
 import Accelerate
+import SwiftUI
 import XCTest
 
 @testable import Zoonk
@@ -50,6 +51,46 @@ final class MusicActivitiesTests: XCTestCase {
     XCTAssertTrue(
       try isUnplayable(
         changeOneNote.replacingOccurrences(of: #""piano","guitar""#, with: #""futureInstrument""#)))
+  }
+
+  /// Core's `play-sets.json`, with a guitar this version can't draw, and with no score at all.
+  func testASetThisVersionCannotDrawAsksForTheUpdateAndItsExplanationGoesOnWithoutIt() throws {
+    let file = testSourceURL().deletingLastPathComponent()
+      .appending(path: "../../../packages/core/fixtures/play-sets.json")
+    let sets = try JSONDecoder().decode(JSONValue.self, from: Data(contentsOf: file))
+    let registry = ActivityRendererRegistry.app
+
+    func step(_ sent: JSONValue?, _ change: (inout [String: JSONValue]) -> Void = { _ in }) throws
+      -> LessonStep
+    {
+      guard case .object(var fields) = sent else { throw UnsupportedAPIEnum() }
+      change(&fields)
+      let json = try JSONEncoder().encode(JSONValue.object(fields))
+      return registry.playable(try JSONDecoder().decode(LessonStep.self, from: json))
+    }
+
+    func explores(_ step: LessonStep) -> Bool? {
+      guard case .explanation(let content) = step.content else { return nil }
+      return content.explore != nil
+    }
+
+    let (guitar, explanation) = (sets["steps"]?["guitar"], sets["explanation"])
+    XCTAssertEqual(try step(guitar).kind, .activity)
+    XCTAssertEqual(explores(try step(explanation)), true)
+
+    let newDrawing: (inout [String: JSONValue]) -> Void = { fields in
+      guard case .object(var score) = fields["score"],
+        case .object(var instrument) = score["instrument"]
+      else { return }
+      instrument["drawing"] = .object(["kind": .string("aNewDrawing")])
+      score["instrument"] = .object(instrument)
+      fields["score"] = .object(score)
+    }
+
+    for change in [newDrawing, { $0["score"] = nil }] {
+      XCTAssertEqual(try step(guitar, change).kind, .unsupported)
+      XCTAssertEqual(explores(try step(explanation, change)), false)
+    }
   }
 
   func testChangingOneNoteTurnsCMajorIntoCMinor() throws {
@@ -243,9 +284,36 @@ final class MusicActivitiesTests: XCTestCase {
     XCTAssertNil(released)
   }
 
-  func testSynthesizesPianoAndGuitarAtTheirPitch() throws {
+  func testSynthesizesEachVoiceAtItsPitch() throws {
     XCTAssertEqual(try loudestPeriodFrequency(.piano, midi: 69), 440, accuracy: 4)
     XCTAssertEqual(try loudestPeriodFrequency(.guitar, midi: 57), 220, accuracy: 3)
+    XCTAssertEqual(try loudestPeriodFrequency(.held, midi: 57), 220, accuracy: 3)
+  }
+
+  func testAHeldNoteLastsAsLongAsItsWritten() throws {
+    let renderer = MusicRenderer(sampleRate: 48_000)
+    renderer.schedule([.init(heardAt: 0, voice: .held, midi: 60, duration: 1, click: .beat)])
+    let samples = try render(renderer, seconds: 1.4).map(abs)
+    let loudest = { (from: Double) in
+      samples[Int(from * 48_000)..<Int((from + 0.1) * 48_000)].max() ?? 0
+    }
+    XCTAssertEqual(loudest(0.85), loudest(0.2), accuracy: 0.03)
+    XCTAssertEqual(loudest(1.25), 0)
+  }
+
+  /// A viola's middle C is on the staff's middle line, where a treble staff has a B.
+  func testAStripWritesAnAltoStaffOnOneLine() throws {
+    let tune = ABCTune(notation: "X:1\nM:4/4\nL:1/8\nK:C clef=alto\nC2 C2 z4 | C8 |]")
+    let drawing = NotationDrawing(line: tune, barWidth: 200, space: 10)
+
+    XCTAssertEqual(drawing.centers.count, 4)
+    XCTAssertEqual(drawing.centers, drawing.centers.sorted())
+    XCTAssertGreaterThan(drawing.end, try XCTUnwrap(drawing.centers.last))
+
+    let whole = try XCTUnwrap(
+      drawing.items.first { $0.element == NotationElementID(bar: 1, index: 0) })
+    guard case .fill(let head) = whole.mark else { return XCTFail("The note has no head") }
+    XCTAssertEqual(head.boundingRect.midY, 20, accuracy: 1)
   }
 
   func testStopsEverySoundAndRestsSilent() throws {

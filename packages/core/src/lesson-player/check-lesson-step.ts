@@ -14,6 +14,7 @@ import { findLastLessonFinish, findLessonRun } from "./_utils/lesson-runs";
 import { type PracticeAnswer, practiceAnswers } from "./_utils/practice-answers";
 import { needsPrivateCheck } from "./_utils/private-check";
 import { recordCheck, recordCompletion } from "./_utils/record-lesson-check";
+import { recordsPlayedLesson } from "./_utils/record-played-lesson";
 import { resolveMeasuredOutput } from "./_utils/resolve-measured-output";
 import { assignScene, lessonSeed } from "./_utils/shown-step-options";
 import { getStepQuestion } from "./_utils/step-question";
@@ -206,6 +207,7 @@ async function checkRunStep(submission: Submission): Promise<LessonStepCheckOutc
       step,
       userId,
       verdict,
+      withFirstAnswer: await recordsPlayedLesson({ ...submission, answer: ready.answer, step }),
     });
   }
 

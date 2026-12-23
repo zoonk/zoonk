@@ -17,6 +17,7 @@ import { getCertificateStory } from "./demo-certificate-story";
 import { getDialogueLesson } from "./demo-dialogue-story";
 import { type DemoDuelStory, getDuelStory } from "./demo-duel-story";
 import { type DemoLessonStory, getExamLesson } from "./demo-exam-lesson";
+import { getGuitarHoldLesson, getGuitarLesson } from "./demo-guitar-story";
 import {
   getMapLesson,
   getPianoLesson,
@@ -161,6 +162,8 @@ const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
   "lesson-customers": async () => lessonStory(await getCustomersLesson()),
   "lesson-dialogue": async () => lessonStory(await getDialogueLesson()),
   "lesson-done": async () => lessonStory(await getPercentLesson("chart"), { finished: true }),
+  "lesson-guitar": async () => lessonStory(await getGuitarLesson()),
+  "lesson-guitar-hold": async () => lessonStory(await getGuitarHoldLesson()),
   "lesson-light": async () => lessonStory(await getLightLesson()),
   "lesson-map": async () => lessonStory(await getMapLesson(), { answered: "selected" }),
   "lesson-piano": async () => lessonStory(await getPianoLesson()),

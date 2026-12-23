@@ -308,6 +308,7 @@
     "./session/story/story-next-level": "./src/session/story/story-next-level.tsx",
     "./session/study-block-skip-menu": "./src/session/study-block-skip-menu.tsx",
     "./session/up-next": "./src/session/up-next.tsx",
+    "./session/use-block-copy": "./src/session/use-block-copy.ts",
     "./session/use-lesson-readiness": "./src/session/use-lesson-readiness.ts",
     "./shell/goal-room": "./src/shell/goal-room.ts",
     "./shell/goal-slots": "./src/shell/goal-slots.tsx",

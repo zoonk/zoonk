@@ -53,6 +53,38 @@
       "change": "progress removed",
       "operations": ["POST /language-conversations/{conversationId}/objective-checks"],
       "why": "Optional: without it both apps send the examiner no note, and the parts still get ticked (LiveCall.swift 755, LiveCall.kt 580)."
+    },
+    {
+      "builds": ["ios-v2.13.0", "android-v2.13.0"],
+      "change": "hints minItems",
+      "operations": [
+        "GET /goals/{goalId}/explanation",
+        "GET /library/lessons/{lessonId}",
+        "GET /me/mistake-practice",
+        "GET /study-sessions/{sessionId}/blocks/{blockId}"
+      ],
+      "why": "Only a tune's practice has no hints, and both apps show that screen as one that needs the latest Zoonk without reading its practice."
+    },
+    {
+      "builds": ["ios-v2.13.0", "android-v2.13.0"],
+      "change": "template=play",
+      "operations": [
+        "GET /goals/{goalId}/explanation",
+        "GET /library/lessons/{lessonId}",
+        "GET /me/mistake-practice",
+        "GET /study-sessions/{sessionId}/blocks/{blockId}"
+      ],
+      "why": "Both apps show a screen whose template they don't know as one that needs the latest Zoonk, with Update and Continue, and leave out an explanation's. Finishing without it records nothing as played."
+    },
+    {
+      "builds": ["ios-v2.13.0", "android-v2.13.0"],
+      "change": "kind=played",
+      "operations": [
+        "GET /library/lessons/{lessonId}",
+        "POST /library/lessons/{lessonId}/starts",
+        "GET /me/mistake-practice"
+      ],
+      "why": "Only a tune has this answer. iOS keeps an activity's answer as JSON it reads only for templates it knows, and Android has an unknown answer. A lesson half played elsewhere opens in both and keeps its notes."
     }
   ]
 }

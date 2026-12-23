@@ -22,7 +22,7 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
     case baseMap, citation, codeLanguage, content, exercise, id, image, imagePending, kind,
       listening, marks
     case minTolerance, offersSolution, optionPictures, picture, pictureWaitStartedAt, position,
-      roundedAnswer
+      roundedAnswer, score
     case skillId, wordHints
   }
 
@@ -93,6 +93,7 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
       explanation.visual = explanation.visual.drawn
       explanation.explore?.baseMap = Self.baseMap(in: container)
       explanation.explore?.codeLanguage = Self.codeLanguage(in: container)
+      explanation.explore?.score = try container.decodeIfKnown(PlayScore.self, forKey: .score)
       content = .explanation(explanation)
     case "workedExample":
       var example = try container.decode(WorkedExampleContent.self, forKey: .content)
@@ -120,6 +121,7 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
         ActivityRoundedAnswer.self, forKey: .roundedAnswer)
       activity.baseMap = Self.baseMap(in: container)
       activity.codeLanguage = Self.codeLanguage(in: container)
+      activity.score = try container.decodeIfPresent(PlayScore.self, forKey: .score)
       content = .activity(activity)
     case "summary":
       content = .summary(try container.decode(SummaryContent.self, forKey: .content))
@@ -182,6 +184,7 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
       try container.encode(value, forKey: .content)
       try container.encode(value.explore?.baseMap, forKey: .baseMap)
       try container.encodeIfPresent(value.explore?.codeLanguage, forKey: .codeLanguage)
+      try container.encodeIfPresent(value.explore?.score, forKey: .score)
     case .workedExample(let value): try container.encode(value, forKey: .content)
     case .check(let value): try container.encode(value, forKey: .content)
     case .typedAnswer(let value): try container.encode(value, forKey: .content)
@@ -195,6 +198,7 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
       try container.encode(value.roundedAnswer, forKey: .roundedAnswer)
       try container.encode(value.baseMap, forKey: .baseMap)
       try container.encodeIfPresent(value.codeLanguage, forKey: .codeLanguage)
+      try container.encodeIfPresent(value.score, forKey: .score)
     case .summary(let value): try container.encode(value, forKey: .content)
     case .language, .unsupported: break
     }

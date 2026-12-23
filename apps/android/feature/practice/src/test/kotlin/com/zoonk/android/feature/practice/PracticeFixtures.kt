@@ -28,6 +28,7 @@ import com.zoonk.api.models.SpokenAnswerGrade
 import com.zoonk.api.models.StudyAnswerFeedback
 import com.zoonk.api.models.StudyAnswerInput
 import com.zoonk.api.models.StudyBlockCompletion
+import com.zoonk.api.models.StudyBlockCompletionInput
 import com.zoonk.api.models.StudyBlockDetail
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -114,7 +115,15 @@ internal fun practiceViewModel(
     cache: AppCache,
     detail: StudyBlockDetail,
     feedback: (StudyAnswerInput) -> StudyAnswerFeedback = { studyFeedback(isCorrect = true) },
-): QuestionBlockViewModel {
+): QuestionBlockViewModel = QuestionBlockViewModel(practiceKey, practiceStore(cache, detail, feedback), noChoices(), FakeSession(null))
+
+internal val practiceKey = BlockKey(UUID.fromString(PRACTICE_SESSION), UUID.fromString(PRACTICE_BLOCK))
+
+internal fun practiceStore(
+    cache: AppCache,
+    detail: StudyBlockDetail,
+    feedback: (StudyAnswerInput) -> StudyAnswerFeedback = { studyFeedback(isCorrect = true) },
+): QuestionBlockStore {
     val api =
         object : QuestionBlockApi {
             override suspend fun block(
@@ -131,7 +140,7 @@ internal fun practiceViewModel(
             override suspend fun finish(
                 session: AuthenticatedSession,
                 key: BlockKey,
-                timeZone: String,
+                input: StudyBlockCompletionInput,
             ): StudyBlockCompletion = error("Not used")
 
             override suspend fun speakSayIt(
@@ -149,17 +158,7 @@ internal fun practiceViewModel(
                 input: SayItListeningInput,
             ): LessonStepCheckResult = error("Not used")
         }
-    return QuestionBlockViewModel(
-        BlockKey(
-            UUID.fromString(PRACTICE_SESSION),
-            UUID.fromString(PRACTICE_BLOCK),
-        ),
-        QuestionBlockStore(api, cache) {
-            "UTC"
-        },
-        noChoices(),
-        FakeSession(null),
-    )
+    return QuestionBlockStore(api, cache) { "UTC" }
 }
 
 /** Loads the block and starts its run, as the screen does once its questions show. */

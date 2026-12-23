@@ -202,7 +202,7 @@ export function rememberRetry(
   const retry = { revision, round, stepId: step.id };
 
   if (action.type === "practiceRetried") {
-    return { ...state, localPlace: { ...place, retry } };
+    return { ...state, localPlace: { ...place, retry }, placeWaits: false };
   }
 
   const { answer, shown, edit } = action;
@@ -219,7 +219,12 @@ export function rememberRetry(
   });
 
   return draft.success
-    ? { ...state, engaged: true, localPlace: { ...place, retry: { ...retry, draft: draft.data } } }
+    ? {
+        ...state,
+        engaged: true,
+        localPlace: { ...place, retry: { ...retry, draft: draft.data } },
+        placeWaits: action.waits,
+      }
     : state;
 }
 
@@ -311,7 +316,9 @@ export function rememberPlace(
     stepIds: Object.keys(state.steps),
   });
 
-  return JSON.stringify(localPlace) === JSON.stringify(prior) ? state : { ...state, localPlace };
+  return JSON.stringify(localPlace) === JSON.stringify(prior)
+    ? state
+    : { ...state, localPlace, placeWaits: edit?.waits };
 }
 
 export function markHelped(

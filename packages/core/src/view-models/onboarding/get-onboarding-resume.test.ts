@@ -28,7 +28,7 @@ async function age({ id, model }: { id: string; model: "draft" | "goal" }) {
     return;
   }
 
-  await prisma.onboardingDraft.update({ data: { updatedAt: past }, where: { id } });
+  await prisma.onboardingDraft.update({ data: { createdAt: past }, where: { id } });
 }
 
 describe(getOnboardingResume, () => {

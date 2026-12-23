@@ -53,6 +53,7 @@ import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.LocalPrivatePictures
 import com.zoonk.android.ui.components.PrivatePictures
 import com.zoonk.android.ui.theme.ZoonkTheme
+import com.zoonk.api.models.LessonPlace
 import com.zoonk.api.models.ReadingScript
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -115,9 +116,10 @@ internal class LessonPlayerHarness(
         targetLanguage: String? = null,
         readingScript: ReadingScript? = null,
         heldAnswer: LessonAnswer? = null,
+        place: LessonPlace? = null,
         configure: FakeLessonPlayerApi.() -> Unit = {},
     ) {
-        val lesson = playable(steps).copy(targetLanguage = targetLanguage, readingScript = readingScript)
+        val lesson = playable(steps).copy(targetLanguage = targetLanguage, readingScript = readingScript, place = place)
         api = FakeLessonPlayerApi(LessonLoad.Ready(lesson)).apply(configure)
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         cache = AppCache(session, scope)

@@ -46,7 +46,7 @@ export function statementQuestion(question: string): Question {
   return { ...ASKED, format: "trueFalse", options: null, question, select: null };
 }
 
-const BLOCK: Detail["block"] = {
+export const BLOCK: Detail["block"] = {
   answered: 0,
   areaId: null,
   areas: [],

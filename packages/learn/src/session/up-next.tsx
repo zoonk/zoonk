@@ -99,6 +99,11 @@ function getShownTitle({
   return (stop.kind === "practice" && next.status === "study" && next.block.title) || title;
 }
 
+/** An instrument's Review is a set to play, which no question explains. */
+function asksReviewQuestions({ kind, questions }: Pick<GoalStop, "kind" | "questions">): boolean {
+  return kind === "review" && questions !== null;
+}
+
 /**
  * What comes next in a goal: the stop's mark, its title, its size and one Start. It's the last
  * screen of the story after a task (`story`), and the session's screen on its own. `stop` is the one
@@ -150,7 +155,7 @@ export function UpNext({
       notWritten={notWritten}
       writing={writing}
       stop={{
-        about: stop.kind === "review" && <ReviewIntro />,
+        about: asksReviewQuestions(stop) && <ReviewIntro />,
         defer:
           stop.paper?.canDefer && actions.defer
             ? actions.defer.bind(null, stop.paper.day)

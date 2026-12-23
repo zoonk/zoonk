@@ -1,0 +1,51 @@
+{
+  "chords": [
+    {
+      "asked": [0, 4, 7],
+      "sound": "guitar-c-chord-48khz",
+      "verdicts": [{ "foreign": [], "isRight": true, "missing": [] }]
+    },
+    {
+      "asked": [0, 4, 9],
+      "sound": "guitar-c-chord-48khz",
+      "verdicts": [{ "foreign": [7], "isRight": false, "missing": [9] }]
+    },
+    {
+      "asked": [0, 4, 7],
+      "sound": "guitar-c-chord-open-b",
+      "verdicts": [{ "foreign": [11], "isRight": false, "missing": [] }]
+    },
+    {
+      "asked": [2, 7, 11],
+      "sound": "guitar-g-then-d",
+      "verdicts": [
+        { "foreign": [], "isRight": true, "missing": [] },
+        { "foreign": [9, 6], "isRight": false, "missing": [7, 11] }
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "asked": 57,
+      "cents": 2,
+      "sound": "piano-a3",
+      "verdicts": [{ "match": "right", "midi": 57 }]
+    },
+    {
+      "asked": 58,
+      "cents": 2,
+      "sound": "piano-a3",
+      "verdicts": [{ "match": "other", "midi": 57 }]
+    },
+    {
+      "asked": 69,
+      "cents": 2,
+      "sound": "piano-a3",
+      "verdicts": [{ "match": "octave", "midi": 57 }]
+    },
+    { "asked": 28, "cents": 10, "sound": "bass-e1", "verdicts": [{ "match": "right", "midi": 28 }] }
+  ],
+  "strumSeconds": [0.244, 0.848],
+  "withinCents": 3,
+  "withinSeconds": 0.012
+}

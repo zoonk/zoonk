@@ -5,13 +5,15 @@
  *
  * `part` keeps only the elements it names, `through` keeps the screen down to that element, and
  * `cut` ends it at its last whole line above that height. `height` is a screen taller than a phone's,
- * for a chat that scrolls on one.
+ * for a chat that scrolls on one, or one short enough to bring its bar up. `moving` keeps the
+ * screen's motion on, for one whose motion shows what it's doing, such as listening.
  *
  * @lintignore Knip's production run doesn't see the capture script that reads this.
  */
 export type ScreenPieceSpec = {
   cut?: number;
   height?: number;
+  moving?: boolean;
   part?: string;
   screen: string;
   through?: string;
@@ -44,6 +46,8 @@ export const SCREEN_PIECES = {
   lessonChart: stage("lesson-chart"),
   lessonCustomers: stage("lesson-customers"),
   lessonDialogue: stage("lesson-dialogue"),
+  lessonGuitar: { height: 640, moving: true, screen: "lesson-guitar" },
+  lessonGuitarHold: stage("lesson-guitar-hold"),
   lessonLight: stage("lesson-light"),
   lessonMap: stage("lesson-map"),
   lessonMistake: stage("mistake"),

@@ -216,12 +216,16 @@ struct PracticeAPI: Sendable {
     }
   }
 
-  func finishStudyBlock(token: String, sessionId: String, blockId: String) async throws
-    -> Components.Schemas.StudyBlockCompletion
-  {
-    try await clients.perform(token: token) { client in
+  /// `played` is what the device heard, for a block that plays a set.
+  func finishStudyBlock(
+    token: String, sessionId: String, blockId: String, played: PlayedSet? = nil
+  ) async throws -> Components.Schemas.StudyBlockCompletion {
+    let input = Components.Schemas.StudyBlockCompletionInput(
+      played: played.map { .init(value1: $0) }, timeZone: timeZone)
+
+    return try await clients.perform(token: token) { client in
       switch try await client.createStudyBlockCompletion(
-        path: .init(sessionId: sessionId, blockId: blockId), body: .json(.init(timeZone: timeZone)))
+        path: .init(sessionId: sessionId, blockId: blockId), body: .json(input))
       {
       case .ok(let response): return try response.body.json
       case .unauthorized: throw APIError.unauthorized

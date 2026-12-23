@@ -27,11 +27,15 @@ struct LiveQuestionBlockClient: QuestionBlockClient {
   }
 
   func finish() async throws -> Components.Schemas.StudyBlockCompletion {
+    try await finish(played: nil)
+  }
+
+  func finish(played: PlayedSet?) async throws -> Components.Schemas.StudyBlockCompletion {
     let (practice, sessionId, blockId) = (practice, sessionId, blockId)
     return try Self.value(
       await practice.write(.finished) { identity in
         try await practice.api.finishStudyBlock(
-          token: identity.bearerToken, sessionId: sessionId, blockId: blockId)
+          token: identity.bearerToken, sessionId: sessionId, blockId: blockId, played: played)
       })
   }
 

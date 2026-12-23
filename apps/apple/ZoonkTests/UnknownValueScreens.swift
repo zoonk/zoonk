@@ -36,6 +36,28 @@ enum UnknownValueScreens {
         maps.chapters.count { $0.status == .unavailable } == 1
           && !maps.notMade.contains { $0.status == .unavailable }
       }),
+    // An instrument of a new family is drawn as a note, and played rather than sung.
+    "InstrumentChoice.family": { answer in
+      let choices = check(
+        InstrumentChoice.self, isNew: { $0.family == .unrecognized },
+        isLeftOut: { new in
+          var bowed = new
+          bowed.family = .bowed
+          return PlayedLevel(new) == .played
+            && !drawsAlike(new, bowed) { InstrumentMark(instrument: $0) }
+        })
+      let courses = check(
+        CourseInstrument.self, isNew: { !$0.isSung }, isLeftOut: { PlayedLevel($0) == .played })
+      return choices(answer) || courses(answer)
+    },
+    "InstrumentChoice.id": check(
+      InstrumentChoice.self, isNew: { $0.id == .unrecognized },
+      isLeftOut: { new in
+        var known = new
+        known.id = .cello
+        return [new].pickable.isEmpty && [known].pickable.count == 1
+          && drawsAlike(new, known) { InstrumentMark(instrument: $0) }
+      }),
     "MemoryFact.origin": unsourcedFact,
     "MemorySource.kind": unsourcedFact,
     "Mistake.cause": check(
@@ -60,6 +82,20 @@ enum UnknownValueScreens {
     "PathSyllabusTopic.notPlannedReason": check(
       SyllabusSubject.Topic.self, isNew: { $0.notPlannedReason == unknownValue },
       isLeftOut: { saysOnlyNotPlanned($0.notPlannedReason) }),
+    // Its drawing, sound and limits come with it, so an instrument added later plays like the rest.
+    "PlayInstrument.id": check(
+      PlayScore.self, isNew: { $0.instrument.id == Contract.unknownValue },
+      isLeftOut: { new in
+        guard let sent = try? JSONEncoder().encode(new),
+          let known = try? JSONDecoder().decode(
+            PlayScore.self,
+            from: Data(
+              String(decoding: sent, as: UTF8.self)
+                .replacing(Contract.unknownValue, with: "guitar").utf8))
+        else { return false }
+        return known.instrument.id == "guitar"
+          && drawsAlike(new, known) { PlayBridgePicture(score: $0) }
+      }),
     "ReadyLesson.kind": check(
       ReadyLesson.self, isNew: { $0.kind == .unrecognized },
       isLeftOut: { ReadyLessonRow.symbol($0.kind) == ReadyLessonRow.symbol(.learn) }),

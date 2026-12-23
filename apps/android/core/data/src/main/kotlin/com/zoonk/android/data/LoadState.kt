@@ -38,7 +38,6 @@ enum class DataDomain {
     BuddyConversations,
     Certificates,
     Goals,
-    InstrumentWaitlist,
     LearnerModel,
     LearningProfile,
     Memory,

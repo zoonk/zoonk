@@ -215,6 +215,14 @@ extension TypeStyle {
       weight: legibility == .bold ? weight.withBoldText : weight)
   }
 
+  /// For text inside a drawing, which grows with the drawing instead of with Dynamic Type.
+  static func drawn(_ size: Double, _ weight: Font.Weight = .medium, legibility: LegibilityWeight?)
+    -> Font
+  {
+    TypeStyle(size: size, relativeTo: .body, weight: weight)
+      .font(pointSize: size, legibility: legibility)
+  }
+
   /// For text that can't take `typeStyle(_:)`, such as text a `Canvas` resolves.
   func font(in environment: EnvironmentValues) -> Font {
     font(

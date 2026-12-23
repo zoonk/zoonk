@@ -29,6 +29,7 @@ import {
   type DemoReadings,
   type DemoStep,
 } from "./demo-exam-lesson";
+import { HEARD_NOTE, useGuitarInTheRoom } from "./demo-guitar-sound";
 import { DEMO_BUDDY } from "./demo-tutor";
 import { type DemoLessonTutor } from "./demo-tutor-story";
 
@@ -79,7 +80,7 @@ function buildStep(step: DemoStep, id: string, position: number): PlayableLibrar
     case "check":
       return toCheck({ id, position, question: step.question });
     case "explanation":
-      return contentStep("explanation", { content: step.content, id });
+      return contentStep("explanation", { content: step.content, id, image: step.image });
     case "reply":
       return replyTurn({ conversation: step.conversation, id, index: step.turn });
     case "workedExample":
@@ -248,9 +249,15 @@ function DemoLessonPlayer({ answered, back, finished, language, lesson, tutor }:
  */
 export function DemoLesson(props: DemoLessonProps) {
   const mounted = useIsMounted();
+  const { playedNotes, presses } = props.lesson;
+  useGuitarInTheRoom(playedNotes);
 
   return (
-    <div className="contents" data-still-enter={props.lesson.presses}>
+    <div
+      className="contents"
+      data-still-enter={presses}
+      data-still-until={playedNotes && `:nth-match(${HEARD_NOTE}, ${playedNotes.length})`}
+    >
       {mounted && <DemoLessonPlayer {...props} />}
     </div>
   );

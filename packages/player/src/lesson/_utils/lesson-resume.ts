@@ -15,7 +15,19 @@ function isAfterRightAnswer(answer: LessonRunAnswers[number], earlier: LessonRun
   return earlier.some((other) => other.stepId === answer.stepId && other.isCorrect);
 }
 
-/** The server records nothing on a screen after its right answer, so a held answer behind one never counts. */
+/** Saved, with only its reply lost. */
+function isSaved(answer: LessonRunAnswers[number], saved: LessonRunAnswers): boolean {
+  return saved.some(
+    (other) =>
+      other.stepId === answer.stepId &&
+      JSON.stringify(other.answer) === JSON.stringify(answer.answer),
+  );
+}
+
+/**
+ * A held answer the run already has counts once. The server records nothing on a screen after its
+ * right answer, so a held answer behind one never counts.
+ */
 export function addHeldAnswers(
   answers: LessonRunAnswers,
   held: LessonRunAnswers,
@@ -23,7 +35,9 @@ export function addHeldAnswers(
   return [
     ...answers,
     ...held.filter(
-      (answer, index) => !isAfterRightAnswer(answer, [...answers, ...held.slice(0, index)]),
+      (answer, index) =>
+        !isSaved(answer, answers) &&
+        !isAfterRightAnswer(answer, [...answers, ...held.slice(0, index)]),
     ),
   ];
 }

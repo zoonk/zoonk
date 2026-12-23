@@ -62,6 +62,9 @@ import com.zoonk.android.feature.activities.numericAnswer
 import com.zoonk.android.feature.activities.numericValue
 import com.zoonk.android.feature.activities.opensTitle
 import com.zoonk.android.feature.activities.patternTableRenderer
+import com.zoonk.android.feature.activities.play.PLAY
+import com.zoonk.android.feature.activities.play.canDrawFrom
+import com.zoonk.android.feature.activities.play.playRenderer
 import com.zoonk.android.feature.activities.reasoning.argumentBuilderRenderer
 import com.zoonk.android.feature.activities.reasoning.combinationGridRenderer
 import com.zoonk.android.feature.activities.reasoning.fillsGridFirst
@@ -158,6 +161,7 @@ val activityRenderers: Map<String, ActivityRenderer> =
         "numberLine" to numberLineRenderer,
         "patternTable" to patternTableRenderer,
         "patternTester" to patternTesterRenderer,
+        PLAY to playRenderer,
         "processOrder" to processOrderRenderer,
         "randomSimulation" to randomSimulationRenderer,
         "rhythmTapper" to rhythmTapperRenderer,
@@ -187,7 +191,7 @@ internal val ActivityFrame.renderer: ActivityRenderer?
 
 /** A question about a picture this build can't draw can't be answered, whatever its check. */
 val StepContent.Activity.isPlayable: Boolean
-    get() = frame.renderer != null
+    get() = frame.renderer != null && frame.canDrawFrom(score)
 
 /** Main's `ActivityStep`: the badge and prompt, the picture, the check and the template's canvas, then its own feedback. */
 @Composable
@@ -261,6 +265,7 @@ internal fun ActivityView(
             navigator = navigator,
             codeLanguage = content.codeLanguage,
             readings = result?.readings,
+            score = content.score,
         )
 
     // On a spread, a canvas the question asks about sits under its prompt; an interaction's canvas is the answer, so it stays
@@ -517,6 +522,7 @@ internal fun ExploredActivityCanvas(
                 stepId = stepId,
                 navigator = navigator,
                 codeLanguage = explore.codeLanguage,
+                score = explore.score,
             ),
         )
     }

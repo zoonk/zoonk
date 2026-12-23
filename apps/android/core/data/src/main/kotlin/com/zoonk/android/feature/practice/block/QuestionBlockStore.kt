@@ -1,15 +1,19 @@
 package com.zoonk.android.feature.practice.block
 
 import com.zoonk.android.data.ApiClients
+import com.zoonk.android.data.ApiError
+import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
+import com.zoonk.android.data.DraftHandle
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.ShownFailure
 import com.zoonk.android.data.perform
 import com.zoonk.android.data.recode
+import com.zoonk.android.feature.activities.play.toPlaySet
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.audio.isRecordingProblem
 import com.zoonk.android.feature.maps.BaseMaps
@@ -19,15 +23,16 @@ import com.zoonk.android.feature.questions.requireAskable
 import com.zoonk.api.models.CheckpointQuestionsInnerAnswered
 import com.zoonk.api.models.LessonStepAnswer
 import com.zoonk.api.models.LessonStepCheckResult
+import com.zoonk.api.models.PlayedSet
 import com.zoonk.api.models.QuestionAnswer
 import com.zoonk.api.models.SayItListeningInput
 import com.zoonk.api.models.SpokenAnswerGrade
 import com.zoonk.api.models.StudyAnswerFeedback
 import com.zoonk.api.models.StudyAnswerInput
 import com.zoonk.api.models.StudyBlockCompletion
+import com.zoonk.api.models.StudyBlockCompletionInput
 import com.zoonk.api.models.StudyBlockDetail
 import com.zoonk.api.models.StudyBlockSayItAnswered
-import com.zoonk.api.models.StudySessionTimeZone
 import java.util.UUID
 
 data class BlockKey(
@@ -50,7 +55,7 @@ interface QuestionBlockApi {
     suspend fun finish(
         session: AuthenticatedSession,
         key: BlockKey,
-        timeZone: String,
+        input: StudyBlockCompletionInput,
     ): StudyBlockCompletion
 
     /** The block's say-it said out loud: graded once for the block, so a repeat gets the saved grade. */
@@ -89,13 +94,8 @@ class LiveQuestionBlockApi(
     override suspend fun finish(
         session: AuthenticatedSession,
         key: BlockKey,
-        timeZone: String,
-    ) = perform {
-        api
-            .streamingClients(session)
-            .studySessions
-            .createStudyBlockCompletion(key.sessionId, key.blockId, StudySessionTimeZone(timeZone))
-    }
+        input: StudyBlockCompletionInput,
+    ) = perform { api.streamingClients(session).studySessions.createStudyBlockCompletion(key.sessionId, key.blockId, input) }
 
     override suspend fun speakSayIt(
         session: AuthenticatedSession,
@@ -141,7 +141,10 @@ class QuestionBlockStore(
         cache.keyed<BlockKey, StudyBlockDetail>(
             Audience.SignedIn,
             setOf(DataDomain.UserSession),
-            needs = { requireAskable(it.questions, it.trueFalseLabels) },
+            needs = {
+                requireAskable(it.questions, it.trueFalseLabels)
+                it.play?.run { toPlaySet() ?: throw ApiException(ApiError.UpdateNeeded) }
+            },
         ) { session, key -> session?.let { api.block(it, key) } }
 
     suspend fun answer(
@@ -221,8 +224,18 @@ class QuestionBlockStore(
         }
     }
 
-    suspend fun finish(key: BlockKey): MutationResult<StudyBlockCompletion> =
-        cache.save { cache.mutate(invalidating = FINISHED) { session -> api.finish(session, key, timeZone()) } }
+    /** [place] is what the device kept of a set on an instrument while it was open, and [played] what it heard. */
+    suspend fun finish(
+        key: BlockKey,
+        place: DraftHandle<*>? = null,
+        played: PlayedSet? = null,
+    ): MutationResult<StudyBlockCompletion> =
+        cache.save {
+            val input = StudyBlockCompletionInput(played = played, timeZone = timeZone())
+            val result = cache.mutate(invalidating = FINISHED) { session -> api.finish(session, key, input) }
+            if (result is MutationResult.Done) place?.remove()
+            result
+        }
 
     private companion object {
         val ANSWERED = setOf(DataDomain.LearnerModel, DataDomain.UserProgress, DataDomain.UserSession)

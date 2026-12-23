@@ -5,13 +5,14 @@ import { oweFollowUps } from "../follow-ups/owe-follow-ups";
 import { findActiveGoalId } from "../goals/_utils/goal-view";
 import { type FinishedChapter } from "../sessions/completion-contract";
 import { chapterLessonStats } from "./_utils/chapter-lesson-stats";
+import { drawableChapter } from "./_utils/drawable-chapter";
 import { planChapters } from "./_utils/plan-chapters";
 
 type FinishedChapterRow = FinishedChapter & { owesMap: boolean };
 
 /**
  * Pass the write's transaction and the plan items it just marked done or tested out: returns the
- * non-language chapters that write finished, and owes the map of each whose lessons are all written
+ * chapters that write finished which a map can draw, and owes the map of each whose lessons are all written
  * or set aside and that has no map ready. The follow-up checks the owner's liveness outside the
  * completion transaction and joins an active run for free, just as a tap does.
  */
@@ -46,7 +47,7 @@ export async function settleFinishedChapters(
       AND (c.visibility = 'public' OR c.owner_id = g.user_id)
     CROSS JOIN LATERAL (${chapterLessonStats(sql`pc.chapter_id`)}) stats
     WHERE pc.finished AND pc.item_ids && ${touched}::uuid[]
-      AND g.kind <> 'language' AND c.target_language IS NULL
+      AND ${drawableChapter}
     ORDER BY pc.goal_id, pc.plan_position`;
 
   await oweFollowUps({

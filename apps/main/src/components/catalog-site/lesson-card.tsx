@@ -1,7 +1,9 @@
 import { type Placed, placeStyle } from "@/components/marketing/poster";
 import { Link } from "@/i18n/navigation";
+import { type PlayScore } from "@zoonk/core/library/instruments/play-score-contract";
 import { LessonRichLine } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
+import { PlayPicture } from "@zoonk/player/activities/play/play-picture";
 import { type LessonPicture, type ShownLesson } from "./library-lessons";
 
 function LessonFace({ picture: { description, screen } }: { picture: LessonPicture }) {
@@ -40,20 +42,35 @@ export function LessonCard({ picture, ...placed }: Placed & { picture: LessonPic
   );
 }
 
+export function PlayingCard({
+  heard,
+  play,
+  ...placed
+}: Placed & { heard: number; play: PlayScore }) {
+  return (
+    <div className="st-piece st-lesson" style={placeStyle(placed)}>
+      <PlayPicture heard={heard} score={play} />
+    </div>
+  );
+}
+
 /**
  * The same card on a first screen, where it opens the lesson. Its height is the lesson's words', so
  * its place counts up from the scene's foot and a short one still stands beside the character there.
  */
 export function LessonCardLink({ lesson, ...placed }: Placed & { lesson: ShownLesson }) {
+  const { play } = lesson.picture;
+
   return (
     <Link
-      aria-label={lesson.title}
       className="st-piece st-lesson st-lesson-standing"
       href={lesson.href}
       style={placeStyle(placed)}
     >
       <span className="st-lesson-name">{lesson.title}</span>
-      <LessonFace picture={lesson.picture} />
+      <div aria-hidden="true">
+        {play ? <PlayPicture score={play} /> : <LessonFace picture={lesson.picture} />}
+      </div>
     </Link>
   );
 }

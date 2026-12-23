@@ -27,6 +27,18 @@ export async function getAiLessonsQuestion(): Promise<MarketingQuestion> {
   };
 }
 
+export async function getListeningQuestion(): Promise<MarketingQuestion> {
+  const t = await getExtracted("marketing");
+
+  return {
+    answer: t(
+      "It listens on your device while you play and shows what it heard. Nothing is recorded.",
+    ),
+    id: "listening",
+    question: t("How does it know what I’m playing?"),
+  };
+}
+
 /** The one way every page answers what's free: no amounts, which change; the prices page has them. */
 export async function getFreeQuestion(): Promise<MarketingQuestion> {
   const t = await getExtracted("marketing");

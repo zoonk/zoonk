@@ -49,6 +49,7 @@
     "apps/apple/ZoonkCore/Sources/ZoonkWire/code-languages.json",
     "apps/api/contract/openapi.json",
     "apps/android/api/code-languages.json",
+    "packages/core/fixtures/play-sets.json",
     "packages/core/src/profile/questions/profile-native-fixtures.json",
     "packages/player/src/lesson/lesson-scenarios-native-fixtures.json",
     "packages/player/src/questions/tutor-math-native-fixtures.json",

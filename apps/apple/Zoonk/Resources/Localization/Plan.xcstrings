@@ -1,28 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "%lld topics, in your next reviews" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld topic, in your next reviews"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld topics, in your next reviews"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "Face the Trickster" : {},
     "Keep going with your lessons" : {},
     "Lessons studied" : {},
@@ -1050,9 +1028,6 @@
     },
     "Bring back your daily review?" : {
       "comment" : "Asks to have the day's review again"
-    },
-    "By subject" : {
-      "comment" : "Section of the preparation of each subject"
     },
     "By the end of this unit" : {
       "comment" : "Section of what a unit teaches"
@@ -2319,7 +2294,36 @@
     },
     "Your progress" : {
       "comment" : "How written answers move\nTitle of the goal progress sheet"
-    }
+    },
+    "%lld done" : {
+      "comment" : "[review-count] How many reviews of every topic the learner has done, beside the label \"Reviews of every topic\". The count is of reviews.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld done"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld done"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Review every topic once" : {},
+    "Reviews of every topic" : {},
+    "Study the topics that count most" : {},
+    "Take your first mock exam" : {},
+    "Topics studied" : {},
+    "Topics you already knew" : {}
   },
   "version" : "1.0"
 }

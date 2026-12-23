@@ -1,82 +1,45 @@
-import { isProfileQuestion } from "@zoonk/core/profile/questions/profile-question-rules";
+import { guideQuestionGroup } from "@zoonk/core/view-models/onboarding/guide-questions";
 import { type PathOnboardingStep } from "@zoonk/core/view-models/onboarding/onboarding-steps";
 
 type ProgressInput = {
   current: PathOnboardingStep;
   history: readonly PathOnboardingStep[];
+  queue: { given: readonly { question: string }[] };
   view: { goal?: { kind: string }; steps: readonly PathOnboardingStep[] };
 };
 
 /**
- * A test is a task of its own, so it has no dash, except a language's, which opens on its offer, a
- * question like the others. The plan the questions lead to is the last one.
+ * The questions of `current`'s own count, a dash each: as many as the goal's card or About you's
+ * intro said, so one settled before this visit has none. A language's level test opens on its
+ * offer, which that card counts too. An answer can add a question, whose dash joins those ahead.
+ * None for a single question.
  */
-function dashes(view: ProgressInput["view"]): (step: PathOnboardingStep) => boolean {
-  return (step) => step !== "placement" || view.goal?.kind === "language";
-}
-
-/** Every profile screen shares one dot, so the bar keeps its scale. */
-function toDot(step: PathOnboardingStep): string {
-  return isProfileQuestion(step) ? "profile" : step;
-}
-
-/**
- * Each question counts once, where the learner meets it: an earlier one opened again from a later
- * screen keeps its place, and the screen it was opened from is still ahead.
- */
-function getPlace<Step extends string>({
-  ahead,
-  behind,
-  current,
-}: {
-  ahead: readonly Step[];
-  behind: readonly Step[];
-  current: Step;
-}): { current: number; order: Step[] } {
-  const passed = behind.filter((step) => step === current || !ahead.includes(step));
-  const order = [...new Set([...passed, current, ...ahead])];
-  return { current: order.indexOf(current), order };
-}
-
-/** An answer can add a question, whose dash then joins those ahead. None for a plan no question led to. */
 export function getSetupProgress({
   current,
   history,
+  queue: { given },
   view,
 }: ProgressInput): { current: number; total: number } | null {
-  const hasDash = dashes(view);
+  const groupOf = (step: PathOnboardingStep) =>
+    step === "placement" && view.goal?.kind === "language" ? "goal" : guideQuestionGroup(step);
 
-  if (!hasDash(current)) {
+  const group = groupOf(current);
+
+  if (!group) {
     return null;
   }
 
-  const place = getPlace({
-    ahead: view.steps.filter((step) => hasDash(step)).map((step) => toDot(step)),
-    behind: history.filter((step) => hasDash(step)).map((step) => toDot(step)),
-    current: toDot(current),
-  });
+  // Each question counts once, where the learner meets it: an earlier one opened again from a later
+  // screen keeps its place, and the screen it was opened from is still ahead.
+  const ahead = view.steps.filter((step) => groupOf(step) === group);
 
-  const total = place.order.length;
-  return total > 1 ? { current: place.current, total } : null;
-}
+  const behind = history.filter(
+    (step) =>
+      groupOf(step) === group &&
+      (step === current || !ahead.includes(step)) &&
+      given.some(({ question }) => question === step),
+  );
 
-/** Counts only this run's profile screens, so a learner with memory off sees "1 of 2". */
-export function getProfileProgress({
-  current,
-  history,
-  view,
-}: ProgressInput): { canSkipAll: boolean; current: number; total: number } | null {
-  if (!isProfileQuestion(current)) {
-    return null;
-  }
-
-  const place = getPlace({
-    ahead: view.steps.filter((step) => isProfileQuestion(step)),
-    behind: history.filter((step) => isProfileQuestion(step)),
-    current,
-  });
-
-  const position = place.current + 1;
-  const total = place.order.length;
-  return { canSkipAll: position < total, current: position, total };
+  const order = [...new Set([...behind, current, ...ahead])];
+  return order.length > 1 ? { current: order.indexOf(current), total: order.length } : null;
 }

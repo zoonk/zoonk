@@ -16,10 +16,12 @@ sealed interface LessonAction {
         val answer: LessonAnswer?,
     ) : LessonAction
 
+    /** [waits]: more edits follow in a row, so the server can get the latest a little later. */
     data class PracticeEdit(
         val stepId: String,
         val key: String,
         val value: String,
+        val waits: Boolean = false,
     ) : LessonAction
 
     data class PracticeHint(
@@ -384,11 +386,17 @@ private fun LessonPlayerState.startRun(
     return started.resumeFrom(answers, now, action.place)
 }
 
-/** The server's answers, then the device's held ones in turn; the server records nothing on a screen after its right answer. */
+/**
+ * The server's answers, then the device's held ones in turn. One the server has too was saved and only its reply was lost, and
+ * the server records nothing on a screen after its right answer.
+ */
 private fun withHeld(
     answers: List<RunAnswer>,
     held: List<RunAnswer>,
-): List<RunAnswer> = held.fold(answers) { all, answer -> if (all.any { it.stepId == answer.stepId && it.isCorrect }) all else all + answer }
+): List<RunAnswer> =
+    held
+        .filterNot { own -> answers.any { it.stepId == own.stepId && it.answer == own.answer } }
+        .fold(answers) { all, answer -> if (all.any { it.stepId == answer.stepId && it.isCorrect }) all else all + answer }
 
 /**
  * Pictures drawn since are restored first; then every screen the server has no answer for is marked with why, and the

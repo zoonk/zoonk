@@ -393,7 +393,7 @@ class OnboardingStore(
                         title = main.title,
                     )
                 val started = api.createFromPlanLink(session, planId, start)
-                CreatedGoals(listOf(started.goal.id.toString()), missions = started.onboardingMissions)
+                CreatedGoals(listOf(started.goalId), missions = started.missions)
             }
         }
 
@@ -470,14 +470,17 @@ class OnboardingStore(
     val planLinks =
         cache.keyed<String, PlanLink>(Audience.Viewer, setOf(DataDomain.Goals)) { session, planId -> api.planLink(session, planId) }
 
-    /** A signed-in learner's own goal from a shared plan; the owner gets their own goal back. */
-    suspend fun startFromPlanLink(planId: String): WriteOutcome<String> =
-        request(setOf(DataDomain.Goals, DataDomain.LearningProfile, DataDomain.Allowance)) { session ->
-            api
-                .createFromPlanLink(session, planId, PlanLinkStartInput(timeZone = TimeZone.getDefault().id))
-                .goal.id
-                .toString()
+    /** The learner's own goal from a shared plan, a visitor's as a guest; the owner gets their own goal back. */
+    suspend fun startFromPlanLink(
+        planId: String,
+        language: String,
+    ): WriteOutcome<PlanLinkStarted> {
+        startAsGuest()?.let { return it }
+        val start = PlanLinkStartInput(language = language, timeZone = TimeZone.getDefault().id)
+        return request(setOf(DataDomain.Goals, DataDomain.LearningProfile, DataDomain.Allowance)) { session ->
+            api.createFromPlanLink(session, planId, start)
         }
+    }
 
     /**
      * A language goal whose reason names a certificate moves to that exam: the reply is the new goal's setup. The
@@ -520,11 +523,6 @@ class OnboardingStore(
             coroutineScope { goalIds.map { async { api.archive(session, it) } }.awaitAll() }
             Unit
         }
-
-    suspend fun joinWaitlist(
-        instrument: String,
-        language: String,
-    ) = write(setOf(DataDomain.InstrumentWaitlist)) { api.joinWaitlist(it, instrument, language) }
 
     /**
      * With a [goalId], the upload is that goal's source; without one, onboarding attaches it before the goal exists. A
@@ -954,6 +952,13 @@ data class CourseStarted(
     /** The new goal's lesson 1 when it's written: it opens at once. */
     val readyLessonId: String? = null,
     /** The onboarding missions starting it finished, played over where it opens. */
+    val missions: OnboardingMissions? = null,
+)
+
+data class PlanLinkStarted(
+    val goalId: String,
+    /** False for the goal the learner already has from this plan. */
+    val isNew: Boolean,
     val missions: OnboardingMissions? = null,
 )
 

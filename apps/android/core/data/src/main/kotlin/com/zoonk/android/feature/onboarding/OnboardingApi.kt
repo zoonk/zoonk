@@ -18,7 +18,6 @@ import com.zoonk.api.models.GoalCreateResponse
 import com.zoonk.api.models.GoalGenerationRun
 import com.zoonk.api.models.GoalStart
 import com.zoonk.api.models.GoalUnderstandingInput
-import com.zoonk.api.models.JoinInstrumentWaitlistRequest
 import com.zoonk.api.models.LanguageLevelTest
 import com.zoonk.api.models.LanguageLevelTestAnswerInput
 import com.zoonk.api.models.LanguageLevelTestGeneration
@@ -64,6 +63,7 @@ import okio.BufferedSink
 import okio.source
 import java.io.IOException
 import java.io.InputStream
+import java.net.HttpURLConnection
 import java.util.Base64
 import java.util.TimeZone
 import java.util.UUID
@@ -134,13 +134,7 @@ interface OnboardingApi {
         session: AuthenticatedSession,
         planId: String,
         input: PlanLinkStartInput,
-    ): GoalStart
-
-    suspend fun joinWaitlist(
-        session: AuthenticatedSession,
-        instrument: String,
-        language: String,
-    )
+    ): PlanLinkStarted
 
     /** [tailor] returns every step still ahead, also once lesson 1 was started. */
     suspend fun onboarding(
@@ -352,14 +346,15 @@ class LiveOnboardingApi(
         session: AuthenticatedSession,
         planId: String,
         input: PlanLinkStartInput,
-    ) = perform { api.clients(session).plans.createGoalFromPlanLink(UUID.fromString(planId), input) }
-
-    override suspend fun joinWaitlist(
-        session: AuthenticatedSession,
-        instrument: String,
-        language: String,
-    ) {
-        perform { api.clients(session).onboarding.joinInstrumentWaitlist(JoinInstrumentWaitlistRequest(instrument, language)) }
+    ): PlanLinkStarted {
+        var isNew = false
+        val start =
+            perform {
+                api.clients(session).plans.createGoalFromPlanLink(UUID.fromString(planId), input).also {
+                    isNew = it.code() == HttpURLConnection.HTTP_CREATED
+                }
+            }
+        return PlanLinkStarted(start.goal.id.toString(), isNew, start.onboardingMissions)
     }
 
     override suspend fun onboarding(

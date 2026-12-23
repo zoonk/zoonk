@@ -165,6 +165,118 @@ msgctxt "dgQ_kd"
 msgid "Don’t play this string"
 msgstr "이 줄은 연주하지 않음"
 
+#: src/activities/_components/instruments/keys-drawing.tsx
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "WcPjQX"
+msgid "Left hand"
+msgstr "왼손"
+
+#: src/activities/_components/instruments/keys-drawing.tsx
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "R6c8VF"
+msgid "Right hand"
+msgstr "오른손"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "8rVUNQ"
+msgid "String {string}, open"
+msgstr "{string}번 줄, 개방현"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "Kx5Lrp"
+msgid "String {string}, fret {fret}, finger {finger}"
+msgstr "{string}번 줄, {fret}번 프렛, {finger}번 손가락"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "51NB-e"
+msgid "String {string}, finger {finger}"
+msgstr "{string}번 줄, {finger}번 손가락"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "FKAA6u"
+msgid "Left index finger over half the hole"
+msgstr "왼손 집게손가락으로 구멍 반만 막기"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "ftrLsS"
+msgid "Left index finger"
+msgstr "왼손 집게손가락"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "upbVsR"
+msgid "Right index finger"
+msgstr "오른손 집게손가락"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "oBUV_I"
+msgid "Left little finger"
+msgstr "왼손 새끼손가락"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "_VpuWY"
+msgid "Right little finger"
+msgstr "오른손 새끼손가락"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "gDLBqZ"
+msgid "Left middle finger"
+msgstr "왼손 가운뎃손가락"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "y3boKk"
+msgid "Right middle finger"
+msgstr "오른손 가운뎃손가락"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "bf9lEX"
+msgid "Left ring finger"
+msgstr "왼손 약손가락"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "haQlL9"
+msgid "Right ring finger"
+msgstr "오른손 약손가락"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "dcgCNf"
+msgid "Left thumb"
+msgstr "왼손 엄지손가락"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "mmaxQy"
+msgid "Right thumb"
+msgstr "오른손 엄지손가락"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "K6xawa"
+msgid "{note}, left hand, finger {finger}"
+msgstr "{note}, 왼손, {finger}번 손가락"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "6CL7wu"
+msgid "{note}, right hand, finger {finger}"
+msgstr "{note}, 오른손, {finger}번 손가락"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "YgGMLF"
+msgid "No valves"
+msgstr "밸브 누르지 않기"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "V6UpKg"
+msgid "{count, plural, one {Valve {valves}} other {Valves {valves}}}"
+msgstr "{count, plural, other {밸브 {valves}}}"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "Ap5DRc"
+msgid "Slide position {position}"
+msgstr "슬라이드 {position}번 포지션"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "kUtq62"
+msgid "No fingers"
+msgstr "손가락으로 누르지 않기"
+
 #: src/activities/_sandbox/hint-surface.tsx
 msgctxt "_FQ6v7"
 msgid "We couldn’t get a hint. Try again in a moment."
@@ -237,6 +349,7 @@ msgstr "작동하는 코드 보기"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
 #: src/activities/map-explorer/map-explorer-activity.tsx
+#: src/activities/play/play-screen.tsx
 #: src/activities/rhythm-tapper/rhythm-controls.tsx
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
 #: src/activities/sketch/reopen-sketch.tsx
@@ -2361,6 +2474,165 @@ msgctxt "w8hCjj"
 msgid "{passing, plural, =0 {# of {total} pass} one {# of {total} pass} other {# of {total} pass}}"
 msgstr "{passing, plural, =0 {통과한 예시는 #개예요(전체 {total}개)} other {예시 #개가 통과했어요(전체 {total}개)}}"
 
+#: src/activities/play/hum-view.tsx
+msgctxt "ay_2pd"
+msgid "Hum a note that feels easy"
+msgstr "편하게 낼 수 있는 음으로 허밍해 보세요"
+
+#: src/activities/play/microphone-note.tsx
+msgctxt "-nnqt_"
+msgid "Zoonk listens on this device. Nothing is recorded."
+msgstr "Zoonk는 이 기기 안에서만 소리를 들어요. 녹음은 하지 않아요."
+
+#: src/activities/play/no-microphone-action.tsx
+#: src/activities/play/play-menu.tsx
+msgctxt "XNOMiw"
+msgid "No microphone"
+msgstr "마이크 없이"
+
+#. [playing] Said when a set played on an instrument stops for a while.
+#: src/activities/play/play-announcer.tsx
+msgctxt "playPaused"
+msgid "Paused"
+msgstr "일시 중지됨"
+
+#. Said by a screen reader: the string sounds too low, so tighten it.
+#: src/activities/play/play-announcer.tsx
+msgctxt "En4BRo"
+msgid "Tune the {note} string higher"
+msgstr "{note}줄을 더 높게 조율해 보세요"
+
+#. Said by a screen reader: the string sounds too high, so loosen it.
+#: src/activities/play/play-announcer.tsx
+msgctxt "N3VqIU"
+msgid "Tune the {note} string lower"
+msgstr "{note}줄을 더 낮게 조율해 보세요"
+
+#: src/activities/play/play-announcer.tsx
+msgctxt "uX4e1k"
+msgid "Tune the {note} string"
+msgstr "{note}줄을 조율해 보세요"
+
+#: src/activities/play/play-bar.tsx
+msgctxt "pqGtuR"
+msgid "Microphone is off"
+msgstr "마이크가 꺼져 있어요"
+
+#: src/activities/play/play-bar.tsx
+#: src/activities/play/play-block.tsx
+#: src/activities/play/play-screen.tsx
+#: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
+#: src/activities/sketch/reopen-sketch.tsx
+#: src/activities/speak/speak-activity.tsx
+#: src/lesson/completion/lesson-completion-moment.tsx
+#: src/lesson/lesson-player-shell.tsx
+msgctxt "acrOoz"
+msgid "Continue"
+msgstr "계속하기"
+
+#: src/activities/play/play-bar.tsx
+msgctxt "_4tOwT"
+msgid "Skip"
+msgstr "건너뛰기"
+
+#: src/activities/play/play-bar.tsx
+#: src/components/prompt-audio-button.tsx
+msgctxt "tFFMkF"
+msgid "Pause"
+msgstr "일시 정지"
+
+#: src/activities/play/play-block.tsx
+msgctxt "NDV5Mq"
+msgid "Options"
+msgstr "옵션"
+
+#: src/activities/play/play-block.tsx
+msgctxt "lo5qKo"
+msgid "Keep the screen where you can see it"
+msgstr "화면을 잘 보이는 곳에 두세요"
+
+#. [start-button] Button that starts a learning activity.
+#. [start-button] Begins an activity, lesson, goal, or other learning flow.
+#: src/activities/play/play-block.tsx
+#: src/activities/play/play-screen.tsx
+#: src/activities/speak/speak-activity.tsx
+#: src/lesson/access/lesson-access-screen.tsx
+msgctxt "mOFG3K"
+msgid "Start"
+msgstr "시작"
+
+#: src/activities/play/play-block.tsx
+#: src/activities/play/play-screen.tsx
+#: src/activities/speak/speak-activity.tsx
+#: src/questions/lesson-question-errors.tsx
+msgctxt "3kJE8G"
+msgid "Something went wrong. Try again."
+msgstr "문제가 생겼어요. 다시 시도해 보세요."
+
+#. [replay] Button that plays the finished set once more.
+#: src/activities/play/play-block.tsx
+#: src/activities/play/play-screen.tsx
+msgctxt "playSetAgain"
+msgid "Again"
+msgstr "다시 하기"
+
+#: src/activities/play/play-explore.tsx
+msgctxt "f6zKAc"
+msgid "Hear it"
+msgstr "들어 보기"
+
+#: src/activities/play/play-menu.tsx
+msgctxt "zGnFfg"
+msgid "Left-handed"
+msgstr "왼손잡이용"
+
+#: src/activities/play/play-menu.tsx
+msgctxt "S0Re_V"
+msgid "Tune"
+msgstr "조율하기"
+
+#: src/activities/play/played-strips.tsx
+msgctxt "eGtmR0"
+msgid "{heard, number} of {played, number} heard"
+msgstr "{played, number}개 중 {heard, number}개 들림"
+
+#. The title while a string sounds too low: turn its peg to make it tighter.
+#: src/activities/play/tuner-view.tsx
+msgctxt "SNfzv6"
+msgid "Tighten the string"
+msgstr "줄을 조여 보세요"
+
+#. The title while a string sounds too high: turn its peg to make it looser.
+#: src/activities/play/tuner-view.tsx
+msgctxt "zeFOh7"
+msgid "Loosen the string"
+msgstr "줄을 풀어 보세요"
+
+#: src/activities/play/tuner-view.tsx
+msgctxt "GbnjxT"
+msgid "Tune each string"
+msgstr "줄을 하나씩 조율하기"
+
+#: src/activities/play/use-set-words.ts
+msgctxt "a-zd_y"
+msgid "You sang along"
+msgstr "함께 불렀어요"
+
+#: src/activities/play/use-set-words.ts
+msgctxt "Piq_Y9"
+msgid "You played along"
+msgstr "함께 연주했어요"
+
+#: src/activities/play/use-set-words.ts
+msgctxt "BBs1bh"
+msgid "What you sang"
+msgstr "부른 음"
+
+#: src/activities/play/use-set-words.ts
+msgctxt "nbBFlf"
+msgid "What you played"
+msgstr "연주한 음"
+
 #: src/activities/process-order/process-order-activity.tsx
 msgctxt "YPgZJh"
 msgid "Steps, in your order"
@@ -2533,15 +2805,6 @@ msgstr "소리 설정"
 msgctxt "Nl2YDQ"
 msgid "Start the beat"
 msgstr "박자 재생하기"
-
-#: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
-#: src/activities/sketch/reopen-sketch.tsx
-#: src/activities/speak/speak-activity.tsx
-#: src/lesson/completion/lesson-completion-moment.tsx
-#: src/lesson/lesson-player-shell.tsx
-msgctxt "acrOoz"
-msgid "Continue"
-msgstr "계속하기"
 
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
 msgctxt "WYzHAI"
@@ -2798,14 +3061,6 @@ msgctxt "rbrahO"
 msgid "Close"
 msgstr "닫기"
 
-#. [start-button] Button that starts a learning activity.
-#. [start-button] Begins an activity, lesson, goal, or other learning flow.
-#: src/activities/speak/speak-activity.tsx
-#: src/lesson/access/lesson-access-screen.tsx
-msgctxt "mOFG3K"
-msgid "Start"
-msgstr "시작"
-
 #: src/activities/speak/speak-activity.tsx
 msgctxt "rnf3Ss"
 msgid "Record again"
@@ -2815,12 +3070,6 @@ msgstr "다시 녹음하기"
 msgctxt "7Y6Yvq"
 msgid "Record"
 msgstr "녹음"
-
-#: src/activities/speak/speak-activity.tsx
-#: src/questions/lesson-question-errors.tsx
-msgctxt "3kJE8G"
-msgid "Something went wrong. Try again."
-msgstr "문제가 생겼어요. 다시 시도해 보세요."
 
 #: src/activities/speak/speak-panes.tsx
 msgctxt "7hx5EO"
@@ -3208,11 +3457,6 @@ msgstr "발음 재생 일시 정지"
 msgctxt "lYWSeP"
 msgid "Play pronunciation"
 msgstr "발음 재생"
-
-#: src/components/prompt-audio-button.tsx
-msgctxt "tFFMkF"
-msgid "Pause"
-msgstr "일시 정지"
 
 #. [play-audio] Button that plays a recording.
 #: src/components/prompt-audio-button.tsx
@@ -3642,7 +3886,7 @@ msgctxt "LnHBcu"
 msgid "Quick check · {current} of {total}"
 msgstr "간단 확인 · {current}/{total}"
 
-#. Chip over a lesson question the learner missed earlier, now asked again at the lesson's end.
+#. [missed-question] Chip over a lesson question the learner missed earlier, now asked again at the lesson's end.
 #: src/lesson/lesson-notice.tsx
 msgctxt "dPDzyl"
 msgid "Again"

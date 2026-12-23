@@ -19,6 +19,7 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.recode
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.activities.play.toPlaySet
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
 import com.zoonk.android.feature.player.BlockStory
 import com.zoonk.android.feature.player.leaveTaskFor
@@ -130,6 +131,19 @@ internal fun QuestionBlockContent(
 
     when (val state = loaded) {
         is LoadState.Loaded -> {
+            val set = remember(state.value.play) { state.value.play?.toPlaySet() }
+            val session = app.sessions.current
+            if (set != null && session != null) {
+                PlayBlock(viewModel.key, state.value.block, set, session, app, close) { completion ->
+                    if (finished != null) {
+                        finished(completion)
+                    } else {
+                        BlockFinished(completion, state.value.isReview, close, onLeave, navigator::open)
+                    }
+                }
+                return
+            }
+
             LaunchedEffect(state.value) { viewModel.begin(state.value) }
             val shownRead by viewModel.read.collectAsStateWithLifecycle()
             val run by viewModel.state.collectAsStateWithLifecycle()

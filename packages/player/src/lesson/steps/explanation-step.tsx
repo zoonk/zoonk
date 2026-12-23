@@ -81,7 +81,7 @@ export function ExplanationStepView({ step }: LessonStepViewProps<StepOf<"explan
             <span hidden id={ideaId}>
               {spoken.blocks(idea)}
             </span>
-            <ActivityExplore content={explored} labelId={ideaId} />
+            <ActivityExplore content={explored} labelId={ideaId} score={step.score} />
           </>
         )}
         {content.exampleLineSlot && (

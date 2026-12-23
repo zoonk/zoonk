@@ -232,7 +232,8 @@ struct UpNextScreen: View {
           }
         }
 
-        if stop.kind == .review {
+        // An instrument's Review is a set to play, which has no questions to explain.
+        if stop.kind == .review, stop.questions != nil {
           ReviewIntro(isOpen: $isReviewIntroOpen)
         }
       }

@@ -7,8 +7,6 @@
     <!-- A language plan's live call with the Trickster. -->
     <string name="session_block_call">Call</string>
     <string name="session_block_mock_exam">Mock exam</string>
-    <!-- The first week's warm-up: only placement's questions, which check rather than review. -->
-    <string name="session_block_what_you_know">What you already know</string>
     <string name="session_block_new_lesson">New lesson</string>
     <string name="session_block_practice_mistakes">Practice mistakes</string>
     <!-- [noun] A block of the day's practice questions, when it's the day's only one -->

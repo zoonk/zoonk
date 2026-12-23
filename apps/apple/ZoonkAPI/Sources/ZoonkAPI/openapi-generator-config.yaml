@@ -29,6 +29,8 @@ typeOverrides:
     # A visual of a kind this build doesn't know draws nothing instead of failing the response.
     LessonVisual: ZoonkWire.LessonVisual
     PlayableLibraryStep: ZoonkWire.LessonStep
+    PlayedSet: ZoonkWire.PlayedSet
+    PlayScore: ZoonkWire.PlayScore
     TutorFigureContent: ZoonkWire.ActivityExploreContent
     StudyCheckpoint: "ZoonkWire.CheckpointResponse<Components.Schemas.StudyCheckpointMock, Components.Schemas.StudyCheckpointLesson>"
 filter:
@@ -203,8 +205,6 @@ filter:
     - getUsernameAvailability
     - getWritingAttempt
     - gradeMockEssays
-    - joinInstrumentWaitlist
-    - leaveInstrumentWaitlist
     - listCalls
     - listCertificates
     - listBuddyConversations
@@ -221,7 +221,6 @@ filter:
     - listCurrentUserMistakes
     - listGoalMindMaps
     - listGoals
-    - listInstrumentWaitlist
     - listMocks
     - listOwnMindMaps
     - listPronunciationReviews

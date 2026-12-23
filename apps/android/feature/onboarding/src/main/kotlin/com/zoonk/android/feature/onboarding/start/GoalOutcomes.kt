@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -36,21 +37,23 @@ import com.zoonk.android.feature.onboarding.Choice
 import com.zoonk.android.feature.onboarding.ChoiceList
 import com.zoonk.android.feature.onboarding.GoalError
 import com.zoonk.android.feature.onboarding.GoalLimitReason
+import com.zoonk.android.feature.onboarding.InstrumentMark
 import com.zoonk.android.feature.onboarding.MAX_GOAL_LENGTH
 import com.zoonk.android.feature.onboarding.goalLimitMessage
 import com.zoonk.android.feature.onboarding.setup.AnswerField
 import com.zoonk.android.feature.onboarding.setup.PageActions
 import com.zoonk.android.feature.onboarding.setup.SetupColumn
 import com.zoonk.android.feature.onboarding.setup.StepForm
+import com.zoonk.android.feature.onboarding.setup.setupNotes
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.Eyebrow
-import com.zoonk.android.ui.components.LinkButton
+import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.QuietAction
 import com.zoonk.android.ui.components.StackedTaskActions
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonkType
+import com.zoonk.api.models.InstrumentChoice
 import com.zoonk.api.models.LearnerSummaryGoal
 
 /**
@@ -110,13 +113,16 @@ internal fun ColumnScope.GoalFooter(
     onCreateAccount: () -> Unit,
     onOpenPlan: () -> Unit,
     onSubscribe: () -> Unit,
+    /** What the main action starts, right above it. */
+    note: (@Composable () -> Unit)? = null,
     actions: @Composable ColumnScope.() -> Unit,
 ) {
     if (error?.needsAccount == true) {
         OnboardingActions { GoalErrorAlert(error, onCreateAccount, onOpenPlan, onSubscribe) }
         return
     }
-    OnboardingActions(note = error?.let { { GoalErrorAlert(it, onCreateAccount, onOpenPlan, onSubscribe) } }, content = actions)
+    val alert: (@Composable () -> Unit)? = error?.let { { GoalErrorAlert(it, onCreateAccount, onOpenPlan, onSubscribe) } }
+    OnboardingActions(note = setupNotes(alert, note), content = actions)
 }
 
 /** In place of confirming, when only subscribing makes room for the goal. */
@@ -292,69 +298,67 @@ internal fun ColumnScope.InstrumentGoal(
     instrument: String,
     isStarting: Boolean,
     error: GoalError?,
-    waitlist: WaitlistOutcome?,
-    isJoining: Boolean,
+    choices: List<InstrumentChoice>,
+    onPick: (InstrumentChoice) -> Unit,
     onStartMusicianship: () -> Unit,
-    onJoinWaitlist: () -> Unit,
     onCreateAccount: () -> Unit,
     onOpenPlan: () -> Unit,
     onSubscribe: () -> Unit,
 ) {
     TypedGoal(goal)
     OutcomeIcon(R.drawable.ic_music_note)
-    OnboardingHeading(
-        stringResource(R.string.onboarding_instrument_title, instrument),
-        stringResource(R.string.onboarding_instrument_description),
-    )
+    OnboardingHeading(stringResource(R.string.onboarding_instrument_title, instrument))
+    InstrumentPicks(choices.take(OFFERED_INSTRUMENTS), enabled = !isStarting, onPick)
 
-    val status = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
-    when (waitlist) {
-        WaitlistOutcome.Joined -> {
+    GoalFooter(
+        error,
+        onCreateAccount,
+        onOpenPlan,
+        onSubscribe,
+        note = {
             Text(
-                stringResource(R.string.onboarding_waitlist_joined),
-                modifier = status,
-                color = MaterialTheme.colorScheme.onTertiaryContainer,
+                stringResource(R.string.onboarding_instrument_description),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
             )
-        }
-
-        WaitlistOutcome.SignInRequired -> {
-            Column(status) {
-                Text(
-                    stringResource(R.string.onboarding_waitlist_sign_in),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                LinkButton(stringResource(R.string.onboarding_create_account), onClick = onCreateAccount)
-            }
-        }
-
-        WaitlistOutcome.Failed -> {
-            Text(
-                stringResource(R.string.onboarding_save_failed),
-                modifier = status,
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
-
-        null -> {}
-    }
-
-    GoalFooter(error, onCreateAccount, onOpenPlan, onSubscribe) {
+        },
+    ) {
         TaskActions { main ->
-            QuietAction(
-                busy = isJoining,
-                onClick = onJoinWaitlist,
-                enabled = waitlist != WaitlistOutcome.Joined,
-                leadingIcon = { ButtonIcon(R.drawable.ic_notifications) },
-            ) { Text(stringResource(R.string.onboarding_join_waitlist)) }
             Button(busy = isStarting, onClick = onStartMusicianship, modifier = main) {
                 Text(stringResource(R.string.onboarding_start_musicianship))
             }
         }
     }
 }
+
+@Composable
+private fun InstrumentPicks(
+    choices: List<InstrumentChoice>,
+    enabled: Boolean,
+    onPick: (InstrumentChoice) -> Unit,
+) {
+    val label = stringResource(R.string.onboarding_instruments)
+
+    FlowRow(
+        Modifier.semantics { contentDescription = label },
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        choices.forEach { choice ->
+            @Suppress("LoudOtherAction") // Its buttons sit in the page, not the bar.
+            OutlinedButton(
+                onClick = { onPick(choice) },
+                enabled = enabled,
+                leadingIcon = { InstrumentMark(choice, Modifier.size(20.dp)) },
+            ) {
+                Text(choice.name)
+            }
+        }
+    }
+}
+
+/** Enough to find a neighbor of what they asked for; any other is one they can type. */
+private const val OFFERED_INSTRUMENTS = 8
 
 @Composable
 internal fun GuestGoalGate(

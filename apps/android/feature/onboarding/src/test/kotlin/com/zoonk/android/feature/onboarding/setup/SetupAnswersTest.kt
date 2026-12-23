@@ -1,10 +1,12 @@
 package com.zoonk.android.feature.onboarding.setup
 
 import com.zoonk.api.ApiJson
+import com.zoonk.api.models.PathGoal
 import com.zoonk.api.models.PathOnboardingAnswerInput
 import com.zoonk.api.models.PathOnboardingStep
 import com.zoonk.api.models.PathOnboardingStep.BUDDY
 import com.zoonk.api.models.PathOnboardingStep.CONDITIONS
+import com.zoonk.api.models.PathOnboardingStep.CONTENT_COUNTRY
 import com.zoonk.api.models.PathOnboardingStep.EXAM_CHOICE
 import com.zoonk.api.models.PathOnboardingStep.LEVEL
 import com.zoonk.api.models.PathOnboardingStep.LISTEN
@@ -327,6 +329,20 @@ class SetupAnswersTest {
 
         assertEquals(listOf(LEVEL_BASIC), saved.queue.given.map { it.input })
         assertFalse("Private note" in Json.encodeToString(SetupFlow.serializer(), saved))
+    }
+
+    /** Main's `setup-progress.test.ts`. */
+    @Test
+    fun theBarHasAsManyPartsAsTheCardAndTheIntroSaid() {
+        val asked = start(LEVEL, STUDIES, WATCH, TOOLS, PLACEMENT, PLAN)
+        val aboutYou = asked.answer(LEVEL_BASIC)
+        val again = asked.copy(history = listOf(CONTENT_COUNTRY), before = listOf(CONTENT_COUNTRY))
+
+        assertNull(setupProgress(asked, PathGoal.Kind.LEARN, required = emptySet()))
+        assertNull(setupProgress(again, PathGoal.Kind.EXAM, required = emptySet()))
+        assertNull(setupProgress(again.copy(before = emptyList()), PathGoal.Kind.EXAM, required = setOf(CONTENT_COUNTRY.value)))
+        assertEquals(SetupProgress(0, 2), setupProgress(asked, PathGoal.Kind.LANGUAGE, required = emptySet()))
+        assertEquals(SetupProgress(0, 3), setupProgress(aboutYou, PathGoal.Kind.LEARN, required = emptySet()))
     }
 
     private companion object {

@@ -12,7 +12,7 @@ data class AbcTune(
     val fifths: Int = 0,
     val bars: List<Bar> = emptyList(),
 ) {
-    enum class Clef { Treble, Bass }
+    enum class Clef { Treble, Alto, Bass }
 
     sealed interface Meter {
         data object None : Meter
@@ -352,6 +352,7 @@ private class AbcReader {
 
             when {
                 lowered == "bass" || lowered.startsWith("clef=bass") -> if (!hasMusic) clef = AbcTune.Clef.Bass
+                lowered == "alto" || lowered.startsWith("clef=alto") -> if (!hasMusic) clef = AbcTune.Clef.Alto
                 lowered == "treble" || lowered.startsWith("clef=treble") -> if (!hasMusic) clef = AbcTune.Clef.Treble
                 else -> explicitAccidental(word)?.let { extras[it.first] = it.second }
             }

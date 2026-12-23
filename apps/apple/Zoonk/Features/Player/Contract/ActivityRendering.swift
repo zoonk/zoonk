@@ -26,6 +26,8 @@ struct ActivityCanvasContext {
   /// The template's tolerance floor, which a numeric check also accepts.
   var minTolerance: ActivityCheck.Tolerance? = nil
   var codeLanguage: CodeLanguageDescriptor? = nil
+  /// Set only for `play`.
+  var score: PlayScore? = nil
 
   func fields<Fields: Decodable>(as type: Fields.Type = Fields.self) throws -> Fields {
     try payload.activityFields(as: type)
@@ -205,7 +207,9 @@ struct ActivityRendererRegistry: Sendable {
   /// Any question is about what its canvas draws, so without one it can't be answered fairly.
   func isUnplayable(_ step: LessonStep) -> Bool {
     guard case .activity(let content) = step.content else { return step.kind == .unsupported }
-    guard renderer(for: content.template)?.drawing(content.payload) != nil else { return true }
+    guard renderer(for: content.template)?.drawing(content.payload) != nil,
+      hasItsScore(content.template, content.score)
+    else { return true }
     return content.check.isExplore && content.tool?.explores != true
   }
 
@@ -214,8 +218,14 @@ struct ActivityRendererRegistry: Sendable {
     switch content.template {
     case "table": LessonFigureView.table(content)
     case "workedSteps": LessonFigureView.workedSteps(content)
+    case _ where !hasItsScore(content.template, content.score): nil
     default: renderer(for: content.template)?.drawing(content.payload)
     }
+  }
+
+  /// A set is drawn, sounded and judged from its score, which the API sends beside its fields.
+  private func hasItsScore(_ template: String, _ score: PlayScore?) -> Bool {
+    template != PlayFields.template || score != nil
   }
 
   /// An activity step's instant grade, so its check doesn't wait for the server.

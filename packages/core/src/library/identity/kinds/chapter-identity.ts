@@ -2,6 +2,7 @@ import "server-only";
 import { type LibraryIdentityCandidate } from "@zoonk/ai/tasks/identity/library-identity-subject";
 import { prisma, sql } from "@zoonk/db";
 import { buildChapterIdentityKey, scopeIdentityKey } from "@zoonk/utils/identity-key";
+import { INSTRUMENT_IDENTITY_PREFIX } from "../../instruments/contract";
 import { listChapterCourses } from "../_utils/candidate-courses";
 import { isInRequestScope } from "../_utils/exact-match-scope";
 import { type ChapterIdentityRequest, type IdentityKindSearch } from "../_utils/identity-requests";
@@ -49,6 +50,7 @@ async function findChapterCandidateIds({
         IS NOT DISTINCT FROM ${request.audience ?? null}::"ContentAudience"
       AND c.level = ${request.level}::"CourseLevel"
       AND c.visibility = 'public'
+      AND NOT starts_with(c.identity_key, ${INSTRUMENT_IDENTITY_PREFIX})
       AND c.target_language IS NOT DISTINCT FROM ${request.targetLanguage}
       AND NOT EXISTS (
         SELECT 1 FROM course_chapters cc

@@ -99,6 +99,8 @@ enum ActionIcon: String {
   case forward = "chevron.forward"
   case lesson = "book"
   case mindMap = "flowchart"
+  /// The app plays without listening.
+  case noMicrophone = "mic.slash"
   case notSure = "questionmark.circle"
   case notify = "bell"
   /// Starts or resumes something: a session, a lesson, a test, a mock, a task.

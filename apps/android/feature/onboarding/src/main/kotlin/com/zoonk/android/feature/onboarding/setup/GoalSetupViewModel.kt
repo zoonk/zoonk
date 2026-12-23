@@ -19,6 +19,7 @@ import com.zoonk.android.feature.profile.ProfileDraft
 import com.zoonk.android.feature.profile.profileQuestion
 import com.zoonk.android.feature.profile.profileSkipAll
 import com.zoonk.api.models.OnboardingMissions
+import com.zoonk.api.models.PathGoal
 import com.zoonk.api.models.PathOnboarding
 import com.zoonk.api.models.PathOnboardingAnswerInput
 import com.zoonk.api.models.PathOnboardingAnswerInputQuestionsLater
@@ -30,7 +31,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 
-/** The screens one per question, before placement and the plan, that the dots count. */
+/** The screens Back returns to, beside the questions about the learner. */
 internal val QUESTION_SCREENS =
     setOf(
         PathOnboardingStep.CONTENT_COUNTRY,
@@ -49,26 +50,45 @@ internal data class SetupProgress(
 )
 
 /**
- * Placement is optional and has no dash. The plan is the last dash. The questions
- * about the learner share one dot, so the setup keeps one display throughout.
- * Each question counts once, where the learner meets it: an earlier one opened again from a later
- * screen keeps its place, and the screen it was opened from is still ahead. A question an answer adds gets its dash
- * then.
+ * Main's `getSetupProgress`: the questions of the current one's own count, a dash each, as many as the goal's card or About
+ * you's intro said. A language's level test opens on its offer, which that card counts too. An answer can add a question,
+ * whose dash joins those ahead. None for a single question.
  */
-internal fun setupProgress(flow: SetupFlow): SetupProgress? {
-    val steps = flow.stepsAhead
-    val current = flow.current?.takeIf(::countsAsQuestion) ?: return null
-    val ahead = steps.filter(::countsAsQuestion)
-    val behind = flow.history.filter { countsAsQuestion(it) && (it == current || it !in ahead) }
-    val order = (behind + current + ahead).map { if (it.profileQuestion != null) PathOnboardingStep.WORK else it }.distinct()
-    val index = order.indexOf(if (current.profileQuestion != null) PathOnboardingStep.WORK else current)
-    return SetupProgress(index, order.size)
+internal fun setupProgress(
+    flow: SetupFlow,
+    goalKind: PathGoal.Kind,
+    /** Required questions answered on this visit, which the card doesn't count either. */
+    required: Set<String>,
+): SetupProgress? {
+    val current = flow.current ?: return null
+    val group = questionGroup(current, goalKind) ?: return null
+
+    // Each question counts once, where the learner meets it: an earlier one opened again from a later screen keeps its place,
+    // and the screen it was opened from is still ahead.
+    val ahead = flow.stepsAhead.filter { questionGroup(it, goalKind) == group }
+    val behind =
+        flow.history.filter {
+            questionGroup(it, goalKind) == group && (it == current || (it !in ahead && it !in flow.before && it.value !in required))
+        }
+    val order = (behind + current + ahead).distinct()
+    return SetupProgress(order.indexOf(current), order.size).takeIf { it.total > 1 }
 }
 
-internal enum class SetupExit { Back, FinishLater, CloseTest }
+private enum class QuestionGroup { Goal, AboutYou }
 
-private fun countsAsQuestion(step: PathOnboardingStep) =
-    step != PathOnboardingStep.PLACEMENT && (step in QUESTION_SCREENS || step.profileQuestion != null || step == PathOnboardingStep.PLAN)
+/** Core's `guideQuestionGroup`: which of the counts a learner is told a question belongs to. */
+private fun questionGroup(
+    step: PathOnboardingStep,
+    goalKind: PathGoal.Kind,
+): QuestionGroup? =
+    when {
+        step.profileQuestion != null -> QuestionGroup.AboutYou
+        step == PathOnboardingStep.PLACEMENT -> QuestionGroup.Goal.takeIf { goalKind == PathGoal.Kind.LANGUAGE }
+        step == PathOnboardingStep.BUDDY || step !in QUESTION_SCREENS -> null
+        else -> QuestionGroup.Goal
+    }
+
+internal enum class SetupExit { Back, FinishLater, CloseTest }
 
 /**
  * Each answer is a POST from the learner's tap, and its reply is the goal's whole new setup. An answer shows the next
@@ -105,6 +125,8 @@ internal class GoalSetupViewModel(
 
     /** Required questions answered on this visit: the overview follows them, and no other visit brings it back. */
     private var requiredAnswered by mutableStateOf(handle.get<ArrayList<String>>(REQUIRED_ANSWERED).orEmpty().toSet())
+
+    fun progress(view: PathOnboarding): SetupProgress? = setupProgress(flow, view.goal.kind, requiredAnswered)
 
     /** The overview shows next: a required answer on this visit led here, and Personalize isn't pressed yet. */
     val overviewOwed get() = requiredAnswered.isNotEmpty() && !overviewPassed
@@ -221,7 +243,8 @@ internal class GoalSetupViewModel(
             follower.follow(view.generationId)
         }
         if (flow.current == null) {
-            update(SetupFlow(flow.goalId, view.steps.firstOrNull() ?: PathOnboardingStep.PLAN, answeredScreens(view), view.steps))
+            val answered = answeredScreens(view)
+            update(SetupFlow(flow.goalId, view.steps.firstOrNull() ?: PathOnboardingStep.PLAN, answered, view.steps, before = answered))
         }
         send()
     }

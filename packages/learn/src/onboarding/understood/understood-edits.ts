@@ -1,4 +1,5 @@
 import { MAX_GOAL_TITLE_LENGTH } from "@zoonk/core/goals/goal-input-limits";
+import { instrumentIdSchema } from "@zoonk/core/library/instruments/play-contract";
 import { type UnderstoodGoalView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { type OnboardingDraftEdit } from "@zoonk/core/view-models/onboarding/onboarding-draft-edit-contract";
 import { MAX_ONBOARDING_ANSWER_LENGTH } from "@zoonk/core/view-models/onboarding/onboarding-limits";
@@ -13,6 +14,14 @@ export function readEditLimit(field: EditableField): number {
   return field.key === "displayName" ? MAX_GOAL_TITLE_LENGTH : MAX_ONBOARDING_ANSWER_LENGTH;
 }
 
+const DRAFT_KEYS = [
+  "contentCountry",
+  "displayName",
+  "instrument",
+  "readingScript",
+  "targetRegion",
+] as const satisfies (EditableField["key"] & keyof GoalDraft)[];
+
 export function readEditValue({ draft, row }: { draft: GoalDraft; row: UnderstoodRow }): string {
   const field = row.editable;
 
@@ -20,8 +29,10 @@ export function readEditValue({ draft, row }: { draft: GoalDraft; row: Understoo
     return row.editDefault ?? row.value;
   }
 
-  if (field.key === "displayName") {
-    return draft.displayName ?? "";
+  const draftKey = DRAFT_KEYS.find((key) => key === field.key);
+
+  if (draftKey) {
+    return draft[draftKey] ?? "";
   }
 
   if (field.key === "languageFocus") {
@@ -30,18 +41,6 @@ export function readEditValue({ draft, row }: { draft: GoalDraft; row: Understoo
 
   if (field.key === "targetDate") {
     return draft.targetDate ?? row.editDefault ?? "";
-  }
-
-  if (field.key === "targetRegion") {
-    return draft.targetRegion ?? "";
-  }
-
-  if (field.key === "contentCountry") {
-    return draft.contentCountry ?? "";
-  }
-
-  if (field.key === "readingScript") {
-    return draft.readingScript ?? "";
   }
 
   const value = draft.details?.[field.key];
@@ -81,6 +80,10 @@ export function toDraftEdit({
     }
 
     return { field: "readingScript", goal, value };
+  }
+
+  if (field.key === "instrument") {
+    return { field: "instrument", goal, value: instrumentIdSchema.parse(value) };
   }
 
   if (field.key === "languageFocus") {
