@@ -18,6 +18,7 @@ const SUBJECTS = [
   "fraud",
   "harassment",
   "healthPrivacy",
+  "lgbtiEquality",
   "machines",
   "phishing",
   "preventiveHealth",
@@ -30,15 +31,24 @@ const SUBJECTS = [
 ] as const;
 
 /** Facts about the whole company that its place, size and kind of work don't settle. */
-const COMPANY_FACTS = ["hasCipa"] as const;
+const COMPANY_FACTS = [
+  "hasCipa",
+  /** Essential or important under the European Union's NIS2 directive. */
+  "inNis2Scope",
+  /** Over the headcount and the turnover in article 17 of France's Sapin II law. */
+  "inSapin2Scope",
+  "usesHiringAi",
+] as const;
 
-const KINDS_OF_WORK = ["callCenter", "foodService", "selfServiceStore"] as const;
+const KINDS_OF_WORK = ["callCenter", "foodService", "office", "selfServiceStore"] as const;
 
 const ROLES = [
+  "aiOverseer",
   "callCenterManager",
   "callCenterOperator",
   "checkoutOperator",
   "cipaMember",
+  "director",
   "equipmentWearer",
   "foodHandler",
   "foodLead",
@@ -46,6 +56,7 @@ const ROLES = [
   "machineOperator",
   "manager",
   "nr5Representative",
+  "recruiter",
 ] as const;
 
 const PROOF_FIELDS = [
