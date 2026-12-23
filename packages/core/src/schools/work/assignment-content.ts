@@ -74,8 +74,6 @@ const questionsSchema = z
     }
   });
 
-type GivenQuestions = z.infer<typeof questionsSchema>;
-
 const rubricRowSchema = z.strictObject({
   criterion: z.string(),
   description: z.string(),
