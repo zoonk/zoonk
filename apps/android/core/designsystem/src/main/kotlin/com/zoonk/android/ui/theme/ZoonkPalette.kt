@@ -69,6 +69,13 @@ data class ZoonkPalette(
     val vizGrid: Color,
     val destructiveTint: Color,
     val successTint: Color,
+    val posterStart: Color,
+    val posterMiddle: Color,
+    val posterEnd: Color,
+    val posterText: Color,
+    val posterAccent: Color,
+    val posterAction: Color,
+    val posterActionText: Color,
     /** Main's `[data-subject]` roles by subject key, `general` included. */
     val subjects: Map<String, SubjectColors>,
 )
@@ -141,6 +148,13 @@ val LightPalette =
         vizGrid = Color(0xFFEDEDED),
         destructiveTint = Color(0xFFFDEFF3),
         successTint = Color(0xFFEFF6FD),
+        posterStart = Color(0xFF133BF1),
+        posterMiddle = Color(0xFF2156FF),
+        posterEnd = Color(0xFF3573F3),
+        posterText = Color(0xFFFFFFFF),
+        posterAccent = Color(0xFFACFFF0),
+        posterAction = Color(0xFFFFFFFF),
+        posterActionText = Color(0xFF10121E),
         subjects =
             mapOf(
                 "health" to SubjectColors(Color(0xFFD17A8F), Color(0xFF854354), Color(0xFFF9EEF0)),
@@ -223,6 +237,13 @@ internal val DarkPalette =
         vizGrid = Color(0xFF1C1C1D),
         destructiveTint = Color(0xFF1F1418),
         successTint = Color(0xFF141A20),
+        posterStart = Color(0xFF0A1F94),
+        posterMiddle = Color(0xFF1238C4),
+        posterEnd = Color(0xFF2350C2),
+        posterText = Color(0xFFFFFFFF),
+        posterAccent = Color(0xFFACFFF0),
+        posterAction = Color(0xFFFFFFFF),
+        posterActionText = Color(0xFF10121E),
         subjects =
             mapOf(
                 "health" to SubjectColors(Color(0xFFE896A8), Color(0xFFF3B8C4), Color(0xFF2D2024)),
@@ -305,6 +326,13 @@ internal val LightMoreContrastPalette =
         vizGrid = Color(0xFF737373),
         destructiveTint = Color(0xFFF7E8EF),
         successTint = Color(0xFFEAEDF9),
+        posterStart = Color(0xFF0A1F94),
+        posterMiddle = Color(0xFF1238C4),
+        posterEnd = Color(0xFF2350C2),
+        posterText = Color(0xFFFFFFFF),
+        posterAccent = Color(0xFFACFFF0),
+        posterAction = Color(0xFFFFFFFF),
+        posterActionText = Color(0xFF10121E),
         subjects =
             mapOf(
                 "health" to SubjectColors(Color(0xFF832644), Color(0xFF000000), Color(0xFFFFFFFF)),
@@ -387,6 +415,13 @@ internal val DarkMoreContrastPalette =
         vizGrid = Color(0xFFA1A1A1),
         destructiveTint = Color(0xFF170F13),
         successTint = Color(0xFF111417),
+        posterStart = Color(0xFF0A1F94),
+        posterMiddle = Color(0xFF1238C4),
+        posterEnd = Color(0xFF2350C2),
+        posterText = Color(0xFFFFFFFF),
+        posterAccent = Color(0xFFACFFF0),
+        posterAction = Color(0xFFFFFFFF),
+        posterActionText = Color(0xFF10121E),
         subjects =
             mapOf(
                 "health" to SubjectColors(Color(0xFFFFBBCA), Color(0xFFFFFFFF), Color(0xFF000000)),

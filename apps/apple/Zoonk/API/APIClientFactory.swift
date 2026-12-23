@@ -12,11 +12,13 @@ struct APIClientFactory {
   init(
     baseURL: URL,
     transport: any ClientTransport,
-    streamingTransport: (any ClientTransport)? = nil
+    streamingTransport: (any ClientTransport)? = nil,
+    client: ClientVersion = .live
   ) {
     self.serverURL = baseURL.appending(path: "v1")
-    self.transport = transport
-    self.streamingTransport = streamingTransport ?? transport
+    self.transport = ClientVersionTransport(transport: transport, client: client)
+    self.streamingTransport = ClientVersionTransport(
+      transport: streamingTransport ?? transport, client: client)
   }
 
   /// Cookie-free: the Keychain bearer token is the only credential. Streams get their own session
@@ -79,6 +81,21 @@ struct APIClientFactory {
   /// An attachment keeps the server's bytes and filename. The generated JSON client decodes the
   /// body into a model and discards Content-Disposition.
   func attachment(token: String, path: String, operationID: String) async throws -> (String, Data) {
+    let (response, data) = try await file(token: token, path: path, operationID: operationID)
+
+    guard
+      let disposition = response.headerFields[.contentDisposition],
+      let name = HTTPURLResponse(
+        url: serverURL, statusCode: 200, httpVersion: nil,
+        headerFields: ["Content-Disposition": disposition])?.suggestedFilename,
+      name.hasSuffix(".md")
+    else { throw APIError.unavailable }
+
+    return (name, data)
+  }
+
+  /// The bytes the server sent, so a file keeps what this version doesn't know.
+  func file(token: String, path: String, operationID: String) async throws -> (HTTPResponse, Data) {
     let request = HTTPRequest(method: .get, scheme: nil, authority: nil, path: path)
     do {
       let (response, body) = try await RefusalMiddleware(failures: .shared).intercept(
@@ -91,15 +108,9 @@ struct APIClientFactory {
         }
       }
       if response.status == .unauthorized { throw APIError.unauthorized }
-      guard response.status == .ok, let body,
-        let disposition = response.headerFields[.contentDisposition],
-        let name = HTTPURLResponse(
-          url: serverURL, statusCode: 200, httpVersion: nil,
-          headerFields: ["Content-Disposition": disposition])?.suggestedFilename,
-        name.hasSuffix(".md")
-      else { throw APIError.unavailable }
+      guard response.status == .ok, let body else { throw APIError.unavailable }
 
-      return (name, try await Data(collecting: body, upTo: .max))
+      return (response, try await Data(collecting: body, upTo: .max))
     } catch {
       throw apiError(from: error)
     }

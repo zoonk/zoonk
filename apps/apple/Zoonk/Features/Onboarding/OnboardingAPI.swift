@@ -8,6 +8,17 @@ typealias OnboardingDraftSource = Components.Schemas.OnboardingDraftSource
 typealias GoalOnboarding = Components.Schemas.PathOnboarding
 
 extension GoalOnboarding {
+  /// Without the questions added after this version: it has no screen for one, and an empty one would
+  /// hold the learner there. A required one stays unanswered, so the API still asks it where it's
+  /// known.
+  fileprivate var known: GoalOnboarding {
+    var known = self
+    known.decidesWhatFollows.removeAll { $0 == .unrecognized }
+    known.required.removeAll { $0 == .unrecognized }
+    known.steps.removeAll { $0 == .unrecognized }
+    return known
+  }
+
   /// The draft the goal came from, which joins the attempt's events to the goal's.
   var onboardingID: String? {
     struct Details: Decodable {
@@ -253,12 +264,17 @@ struct LevelTest: Decodable, Equatable, Sendable {
   }
 
   struct Next: Decodable, Equatable, Sendable {
-    /// `question`; `confirmation`, a question at the level the answers propose, where every right
-    /// option is picked; or `done`.
-    let kind: String
+    enum Kind: String, Decodable, Sendable {
+      case question
+      /// A question at the level the answers propose, where every right option is picked.
+      case confirmation
+      case done
+    }
+
+    let kind: Kind
     let question: Question?
 
-    var isQuestion: Bool { kind == "question" || kind == "confirmation" }
+    var isQuestion: Bool { kind != .done }
   }
 
   /// The open test; nil before one starts.
@@ -506,7 +522,7 @@ struct OnboardingAPI: Sendable {
 
     switch output {
     case .ok(let response):
-      return try response.body.json
+      return try response.body.json.known
     case .notFound:
       throw APIError.notFound
     case .unauthorized:
@@ -530,7 +546,7 @@ struct OnboardingAPI: Sendable {
 
     switch output {
     case .ok(let response):
-      return try response.body.json
+      return try response.body.json.known
     case .unprocessableContent:
       throw OnboardingError.refused
     case .unauthorized:
@@ -623,7 +639,7 @@ struct OnboardingAPI: Sendable {
 
     switch output {
     case .ok(let response):
-      return try response.body.json
+      return try response.body.json.askable()
     case .unauthorized:
       throw APIError.unauthorized
     default:
@@ -642,7 +658,9 @@ struct OnboardingAPI: Sendable {
 
     switch output {
     case .ok(let response):
-      return try response.body.json
+      let answered = try response.body.json
+      _ = try answered.placement.askable()
+      return answered
     case .unauthorized:
       throw APIError.unauthorized
     default:
@@ -659,7 +677,7 @@ struct OnboardingAPI: Sendable {
 
     switch output {
     case .ok(let response):
-      return try response.body.json
+      return try response.body.json.askable()
     case .unauthorized:
       throw APIError.unauthorized
     default:

@@ -72,6 +72,8 @@ val openApiGenerate =
         // Unions of JSON values the generator can't express; a new one fails compilation, so add it here.
         schemaMappings =
             listOf(
+                // The learner's own copy of their data, saved as the API wrote it: a model would drop what's newer than the build.
+                "AccountDataExport",
                 // Its `level` is null for a quick test and absent to ask it in the setup, which the model can't tell apart.
                 "CourseGoalStartInput",
                 "ExamTopicFrequency",

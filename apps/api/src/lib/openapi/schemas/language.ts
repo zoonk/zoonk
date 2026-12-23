@@ -86,7 +86,11 @@ export const languageLevelTestGenerationSchema = z
   .meta({ id: "LanguageLevelTestGeneration" });
 
 export const goalMistakePatternSchema = z
-  .object({ pattern: z.null().describe("Always null: apps built from v2.13.0 read it.") })
+  .object({
+    pattern: z
+      .null()
+      .meta({ deprecated: true, description: "Always null: apps built from v2.13.0 read it." }),
+  })
   .meta({ id: "GoalMistakePattern" });
 
 export const callCompletionResponseSchema = completedLanguageConversationSchema

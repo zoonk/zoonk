@@ -51,6 +51,7 @@ internal fun PartTrack(
     modifier: Modifier = Modifier,
 ) {
     val strings = set.strings
+    val abc = part.abc
 
     when {
         part.view == PlayPart.View.Tab && strings != null -> {
@@ -63,8 +64,8 @@ internal fun PartTrack(
             )
         }
 
-        part.view == PlayPart.View.Staff && part.abc != null -> {
-            StaffTrack(part, part.abc, snapshot, modifier)
+        part.view == PlayPart.View.Staff && abc != null -> {
+            StaffTrack(part, abc, snapshot, modifier)
         }
 
         else -> {

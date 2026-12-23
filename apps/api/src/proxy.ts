@@ -1,5 +1,6 @@
 import { errors } from "@/lib/api-errors";
 import { AUTH_BASE_PATH } from "@/lib/auth-base-path";
+import { CLIENT_HEADER, UPDATE_HEADER, UPDATE_REQUIRED, needsUpdate } from "@/lib/client-update";
 import { isCorsAllowedOrigin } from "@zoonk/utils/origin";
 import { API_URL } from "@zoonk/utils/url";
 import { type NextRequest, NextResponse } from "next/server";
@@ -61,7 +62,7 @@ function isApiOrigin(request: NextRequest, origin: string | null): boolean {
   return origin === request.nextUrl.origin || origin === API_ORIGIN;
 }
 
-export function proxy(request: NextRequest) {
+function answer(request: NextRequest): NextResponse {
   const origin = request.headers.get("origin");
 
   if (requiresSameOrigin(request) && !isApiOrigin(request, origin)) {
@@ -95,6 +96,20 @@ export function proxy(request: NextRequest) {
     Object.entries(corsHeaders).forEach(([key, value]) => {
       response.headers.set(key, value);
     });
+  }
+
+  return response;
+}
+
+/**
+ * An app too old for this API is told on every answer, whatever its status, and never refused. The
+ * header is set here because an answer from the CDN's cache runs no route.
+ */
+export function proxy(request: NextRequest) {
+  const response = answer(request);
+
+  if (needsUpdate(request.headers.get(CLIENT_HEADER))) {
+    response.headers.set(UPDATE_HEADER, UPDATE_REQUIRED);
   }
 
   return response;

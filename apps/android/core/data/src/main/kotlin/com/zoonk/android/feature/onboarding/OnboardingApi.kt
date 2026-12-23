@@ -32,6 +32,7 @@ import com.zoonk.api.models.PathOnboarding
 import com.zoonk.api.models.PathOnboardingAnswerInput
 import com.zoonk.api.models.PathOnboardingDraft
 import com.zoonk.api.models.PathOnboardingDraftEdit
+import com.zoonk.api.models.PathOnboardingStep
 import com.zoonk.api.models.Placement
 import com.zoonk.api.models.PlacementAnswerInput
 import com.zoonk.api.models.PlacementAnswerResult
@@ -272,6 +273,15 @@ interface OnboardingApi {
     ): LanguageLevelTestResult
 }
 
+/**
+ * Without the questions added after this build: it has no screen for one, and an empty one would hold the learner there. A
+ * required one stays unanswered, so the API still asks it wherever it's known.
+ */
+internal fun PathOnboarding.known(): PathOnboarding =
+    copy(decidesWhatFollows = decidesWhatFollows.known(), required = required.known(), steps = steps.known())
+
+private fun List<PathOnboardingStep>.known() = filterNot { it == PathOnboardingStep.UNKNOWN_DEFAULT_OPEN_API }
+
 /** Adding material and answering an ask for it stay on their screen, so a mission they finished plays through [moments]. */
 class LiveOnboardingApi(
     private val api: ApiClients,
@@ -356,7 +366,7 @@ class LiveOnboardingApi(
             UUID.fromString(goalId),
             OnboardingClient.TailorGetOnboarding.TRUE.takeIf { tailor },
         )
-    }
+    }.known()
 
     override suspend fun answer(
         session: AuthenticatedSession,
@@ -369,7 +379,7 @@ class LiveOnboardingApi(
             input,
             OnboardingClient.TailorAnswerOnboardingQuestion.TRUE.takeIf { tailor },
         )
-    }
+    }.known()
 
     override suspend fun markPlanRevealed(
         session: AuthenticatedSession,

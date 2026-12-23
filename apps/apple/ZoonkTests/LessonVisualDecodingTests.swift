@@ -14,17 +14,19 @@ final class LessonVisualDecodingTests: XCTestCase {
     XCTAssertNil(content.visual, "a question written before charts shows none")
   }
 
-  func testAVisualOfAnUnknownKindDrawsNothingAndTheRestStillPlays() throws {
+  func testAVisualThisVersionCantDrawLeavesOutOnlyWhatNeedsIt() throws {
     let unknown = #"{"kind": "diagram", "title": "Somewhere", "nodes": []}"#
 
     XCTAssertEqual(try visual(unknown), .unknown)
+    XCTAssertEqual(
+      try step(check(visual: unknown)).kind, .unsupported, "its question can't be answered")
 
-    guard case .check(let content) = try step(check(visual: unknown)).content else {
-      return XCTFail("Expected a check")
-    }
-
-    XCTAssertEqual(content.visual, .unknown)
-    XCTAssertEqual(content.question, "What now?")
+    let explanation = try step(
+      #"""
+      {"id": "1", "position": 0, "kind": "explanation",
+       "content": {"title": null, "text": "Look around.", "visual": \#(unknown)}}
+      """#)
+    XCTAssertEqual(explanation.kind, .explanation, "an explanation goes on without it")
 
     let set = try JSONDecoder().decode(
       PracticeItemSet.self,
@@ -34,6 +36,12 @@ final class LessonVisualDecodingTests: XCTestCase {
          "source": null, "text": null, "title": "Read the chart", "visual": \#(unknown)}
         """#.utf8))
     XCTAssertEqual(set.visual, .unknown, "a question's set still opens")
+  }
+
+  /// Its classes' colors say whether they run low to high, so a guess would misread the map.
+  func testAMapWhoseScaleIsNewIsntDrawn() throws {
+    XCTAssertEqual(
+      try visual(mapVisual.replacing(#""ranges""#, with: #""bands""#)), .unknown)
   }
 
   func testAMapAndAMapActivitysDrawingDecode() throws {

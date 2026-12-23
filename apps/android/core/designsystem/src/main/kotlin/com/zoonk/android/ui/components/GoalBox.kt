@@ -183,6 +183,7 @@ fun GoalBox(
     val words = (wordsStyle ?: MaterialTheme.zoonkType.lead.copy(lineHeight = GOAL_LINE_HEIGHT)).copy(color = colors.onSurface)
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
+    HoldsTypedWords(state, !isSubmitting)
     val left = rememberCharactersLeft(state, maxLength)
     val scroll = rememberScrollState()
     val paste by rememberUpdatedState(onPasteMaterial.takeUnless { isSubmitting })
@@ -397,6 +398,7 @@ fun QuestionPanel(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
+    HoldsTypedWords(state, !isAsking)
     val left = rememberCharactersLeft(state, maxLength)
     val scroll = rememberScrollState()
     val focus = remember { FocusRequester() }

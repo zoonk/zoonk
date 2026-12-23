@@ -39,7 +39,7 @@ private fun ApiError.recovery(): String =
         ApiError.Network -> "The API request failed. Check that the local API is running and reachable from this device."
         ApiError.NotFound -> "The API could not find the account. Check the Debug build's API URL and get a token from that API."
         ApiError.Unauthorized -> "The API rejected the session token. Get a fresh session token from the Debug build's API."
-        ApiError.Unavailable -> "The API could not validate the session. Check the API logs."
+        ApiError.Unavailable, ApiError.UpdateNeeded -> "The API could not validate the session. Check the API logs."
     }
 
 private fun logFailure(reason: String) = Log.w(TAG, "Debug sign-in failed. $reason Run $BROADCAST_COMMAND")

@@ -72,6 +72,7 @@
   "files": [
     { "path": "Configuration/Debug.xcconfig" },
     { "path": "Configuration/Release.xcconfig" },
+    { "path": "Configuration/Shared.xcconfig" },
     {
       "kind": "group",
       "name": "UI Test Resources",
@@ -121,14 +122,6 @@
       "build-phases": [
         {
           "kind": "script",
-          "name": "Check Production's API Contract",
-          "run-on-every-build": true,
-          "scope": "install",
-          "shell": "/bin/sh",
-          "script": "scripts/served-contract.sh",
-        },
-        {
-          "kind": "script",
           "name": "Record Swift Inputs for String Extraction",
           "run-on-every-build": true,
           "shell": "/bin/sh",
@@ -161,17 +154,6 @@
           "run-on-every-build": true,
           "shell": "/bin/sh",
           "script": "scripts/finish-string-extraction.sh",
-        },
-        {
-          "kind": "script",
-          "name": "Upload Debug Symbols to Sentry",
-          "input-paths": [
-            "$(DWARF_DSYM_FOLDER_PATH)/$(DWARF_DSYM_FILE_NAME)/Contents/Resources/DWARF/$(EXECUTABLE_NAME)",
-          ],
-          "run-on-every-build": true,
-          "scope": "install",
-          "shell": "/bin/sh",
-          "script": "scripts/upload-debug-symbols.sh",
         },
       ],
       "package-product-members": [

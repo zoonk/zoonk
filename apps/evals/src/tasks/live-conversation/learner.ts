@@ -8,6 +8,8 @@ export type SimulatedLearner = {
   about: string;
   /** What they do on the call, one step for each line they say. */
   plan: string[];
+  /** In a speaking mock, the plan step that gives each part's last answer. */
+  finishes?: number[];
 };
 
 export type CallTurn = {

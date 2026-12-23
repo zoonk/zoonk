@@ -20,15 +20,12 @@ BUILD_TASKS := :app:assembleRelease
 build:
 	$(call SUITE,BUILD_TASKS) $(GRADLE_FLAGS) $(BUILD_TASKS)
 
-# Built only from the API contract production serves, signed with Play's upload key, its password from
-# UPLOAD_STORE_PASSWORD or the macOS Keychain, and numbered by HEAD's commit count, so each upload is higher than the last.
-UPLOAD_STORE ?= $(HOME)/.android/zoonk-upload.jks
-
+# What Play gets, built by apps-build.yml with the release's VERSION and BUILD numbers, signed with the upload key at
+# UPLOAD_STORE, whose password is in UPLOAD_STORE_PASSWORD. SENTRY_AUTH_TOKEN uploads the R8 mapping.
 release:
-	@node ../../scripts/deploy/served-contract.mts apps/api/contract/openapi.json
-	@password="$${UPLOAD_STORE_PASSWORD:-$$(security find-generic-password -s com.zoonk.android.upload-keystore -a zoonk-upload -w)}" || exit 1; \
-	ORG_GRADLE_PROJECT_uploadStorePassword="$$password" $(GRADLEW) $(GRADLE_FLAGS) -PsentryUploadMapping=true \
-		-PuploadStoreFile=$(UPLOAD_STORE) -PuploadKeyAlias=zoonk-upload -Pzoonk.versionCode=$$(git rev-list --count HEAD) :app:bundleRelease
+	@ORG_GRADLE_PROJECT_uploadStorePassword="$$UPLOAD_STORE_PASSWORD" $(GRADLEW) $(GRADLE_FLAGS) \
+		$(if $(SENTRY_AUTH_TOKEN),-PsentryUploadMapping=true) -PuploadStoreFile="$(UPLOAD_STORE)" -PuploadKeyAlias=zoonk-upload \
+		-Pzoonk.versionName="$(VERSION)" -Pzoonk.versionCode="$(BUILD)" :app:bundleRelease
 
 test:
 	$(call SUITE,TEST_TASKS) $(GRADLE_FLAGS) $(TEST_TASKS)

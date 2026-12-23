@@ -35,7 +35,7 @@ function createCheckoutFixture(checkout: string) {
   const configPath = path.join(sourcesDirectory, "openapi-generator-config.yaml");
   const stampPath = path.join(root, "ZoonkAPI", ".generated-hash");
 
-  writeFileSync(contractPath, '{"openapi":"3.0.3","paths":{"/v1/health":{}}}\n');
+  writeFileSync(contractPath, '{"openapi":"3.0.3","paths":{"/v1/health":{"get":{}}}}\n');
   writeFileSync(configPath, "generate:\n  - types\n  - client\n");
   writeFileSync(path.join(generatorDirectory, "Package.swift"), "// manifest\n");
   writeFileSync(path.join(generatorDirectory, "Package.resolved"), '{"version":3}\n');
@@ -142,7 +142,7 @@ describe("cached Apple API client generation", () => {
       const unchangedPath = path.join(checkout.generatedDirectory, "Client.swift");
       utimesSync(unchangedPath, oldTime, oldTime);
 
-      writeFileSync(checkout.contractPath, '{"openapi":"3.0.3","paths":{"/v1/new":{}}}\n');
+      writeFileSync(checkout.contractPath, '{"openapi":"3.0.3","paths":{"/v1/new":{"get":{}}}}\n');
 
       ensureApiClient({
         ...checkout,
@@ -174,8 +174,8 @@ describe("cached Apple API client generation", () => {
     try {
       const cacheBaseDirectory = path.join(base, "cache");
       const checkout = createCheckoutFixture(path.join(base, "wt"));
-      const contractC = '{"openapi":"3.0.3","paths":{"/v1/c":{}}}\n';
-      const contractD = '{"openapi":"3.0.3","paths":{"/v1/d":{}}}\n';
+      const contractC = '{"openapi":"3.0.3","paths":{"/v1/c":{"get":{}}}}\n';
+      const contractD = '{"openapi":"3.0.3","paths":{"/v1/d":{"get":{}}}}\n';
       writeFileSync(checkout.contractPath, contractC);
 
       const first = ensureApiClient({

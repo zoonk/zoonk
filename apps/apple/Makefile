@@ -28,7 +28,7 @@ BUILD_FLAGS := -configuration "$(CONFIGURATION)" CODE_SIGNING_ALLOWED=NO $(WARNI
 # rest. One that needs longer sets its own `executionTimeAllowance`.
 UNIT_TEST_LIMITS := -test-timeouts-enabled YES -default-test-execution-time-allowance 180
 
-.PHONY: build build-ios api-client test test-core test-mac build-mac-tests ui-test format format-check strings-check formatting-check check
+.PHONY: build build-ios archive ipa api-client test test-core test-mac build-mac-tests ui-test format format-check strings-check formatting-check check
 
 build: build-ios
 
@@ -37,6 +37,18 @@ api-client:
 
 build-ios: api-client
 	$(XCODEBUILD) -scheme "$(APP_SCHEME)" $(BUILD_FLAGS) -destination "generic/platform=iOS" build
+
+# What the App Store gets, built by apps-build.yml with the release's VERSION and BUILD numbers. PROFILE is the installed
+# store profile's UUID (scripts/store-signing.sh); without one the archive is unsigned, to check that it builds.
+ARCHIVE := DerivedData/Zoonk.xcarchive
+ARCHIVE_SIGNING = $(if $(PROFILE),CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Apple Distribution" ZOONK_STORE_PROFILE="$(PROFILE)",CODE_SIGNING_ALLOWED=NO)
+
+archive: api-client
+	$(XCODEBUILD) -scheme "$(APP_SCHEME)" -configuration Release -destination "generic/platform=iOS" -archivePath "$(ARCHIVE)" \
+		MARKETING_VERSION="$(VERSION)" CURRENT_PROJECT_VERSION="$(BUILD)" $(ARCHIVE_SIGNING) $(WARNINGS_AS_ERRORS) archive
+
+ipa:
+	sh scripts/export-ipa.sh "$(ARCHIVE)" "$(PROFILE)" DerivedData/Export
 
 test: SCHEME := $(UNIT_TEST_SCHEME)
 test: ONLY_TESTING ?= ZoonkTests

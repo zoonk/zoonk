@@ -235,7 +235,7 @@ fun RunLoadFailed(
     onClose: () -> Unit,
     onRetry: () -> Unit,
 ) {
-    TaskScaffold(onClose = onClose) { padding -> LoadFailedMessage(onRetry = onRetry, modifier = Modifier.padding(padding)) }
+    TaskScaffold(onClose = onClose) { padding -> LoadFailedMessage(onRetry, Modifier.padding(padding)) }
 }
 
 /** A recording set's place and task; its player comes with the listening milestone. */

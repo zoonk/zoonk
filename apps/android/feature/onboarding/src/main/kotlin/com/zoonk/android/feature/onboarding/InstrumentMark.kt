@@ -20,10 +20,13 @@ internal fun InstrumentMark(
     tint: Color = LocalContentColor.current,
 ) = Icon(painterResource(instrument.icon), contentDescription = null, modifier = modifier, tint = tint)
 
+/** The ones a learner can pick: one newer than this build has no id it could save. */
+internal val List<InstrumentChoice>.pickable: List<InstrumentChoice> get() = filter { it.id != InstrumentId.UNKNOWN_DEFAULT_OPEN_API }
+
 private val saxes = setOf(InstrumentId.ALTO_SAX, InstrumentId.SOPRANO_SAX, InstrumentId.TENOR_SAX)
 
 @get:DrawableRes
-private val InstrumentChoice.icon: Int
+internal val InstrumentChoice.icon: Int
     get() =
         when (family) {
             InstrumentChoice.Family.BOWED -> R.drawable.ic_instrument_bowed

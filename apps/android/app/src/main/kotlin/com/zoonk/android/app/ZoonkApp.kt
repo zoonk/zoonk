@@ -114,6 +114,7 @@ import com.zoonk.android.feature.search.SearchHost
 import com.zoonk.android.feature.stats.LevelButton
 import com.zoonk.android.feature.story.LocalStoryHost
 import com.zoonk.android.feature.tutor.LocalTutorDrawing
+import com.zoonk.android.feature.update.LocalAppUpdates
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppSection
@@ -169,6 +170,7 @@ fun ZoonkApp(
     link: AppRoute? = null,
     onLinkOpened: () -> Unit = {},
     navigator: AppNavigator = rememberAppNavigator(),
+    isAwaitingResult: () -> Boolean = { false },
 ) {
     val access = app.learnerAccess.collectAsStateWithLifecycle()
     val summary by app.learnerSummary.summary.collectShown()
@@ -221,28 +223,32 @@ fun ZoonkApp(
         LocalTutorDrawing provides { drawing, id -> LessonFigure(drawing, id, navigator) },
         LocalSnackbarHostState provides snackbars,
         LocalSnackbarLayer provides remember { SnackbarLayer() },
+        LocalOpenWork provides remember { OpenWork() },
         LocalPrivatePictures provides pictures,
         LocalBaseMaps provides app.baseMaps,
         LocalUriHandler provides links,
         LocalTabRootBar provides rememberTabRootBar(app, navigator),
         LocalEventTracker provides app.analytics,
+        LocalAppUpdates provides app.updates,
         LocalCountryCatalog provides app.countries.catalog,
         LocalCodeLanguages provides app.codeLanguages,
         LocalStoryHost provides rememberStoryHost(app, navigator),
     ) {
-        AsksForRating(app.ratings, navigator)
+        UpdateGate(app, navigator, isAwaitingResult) {
+            AsksForRating(app, navigator)
 
-        val sendFeedback = rememberSendFeedback(app, "sidebar")
+            val sendFeedback = rememberSendFeedback(app, "sidebar")
 
-        SearchHost(app, navigator) {
-            AppShell(
-                navigator,
-                entryProvider,
-                sendFeedback::open,
-                summary = summary.value.takeIf { signedIn },
-                visitor = visitor,
-                snackbarHostState = snackbars,
-            )
+            SearchHost(app, navigator) {
+                AppShell(
+                    navigator,
+                    entryProvider,
+                    sendFeedback::open,
+                    summary = summary.value.takeIf { signedIn },
+                    visitor = visitor,
+                    snackbarHostState = snackbars,
+                )
+            }
         }
     }
 }

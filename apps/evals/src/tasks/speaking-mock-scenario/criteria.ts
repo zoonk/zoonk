@@ -17,12 +17,12 @@ export const SPEAKING_MOCK_SCENARIO_CRITERIA: Criterion[] = [
     label: "Objectives",
   },
   {
-    expectations: `The character brief is the examiner's script in English, run in about the mock's minutes, with everything the examiner says written out: for IELTS, 3 or 4 Part 1 questions, the full Part 2 cue card with its topic and four bullet prompts, and 3 or 4 Part 3 questions linked to the cue card topic; for TOEFL, a campus or academic setting with seven original sentences that grow from about 5 words to 14 to 20 with dependent or relative clauses, then an interview introduction and four questions going from a brief fact to an opinion and a prediction, each said once with about 45 seconds per answer. A script missing a part's items leaves the examiner nothing to ask there.`,
-    id: "brief",
+    expectations: `The objectives' lines are the examiner's whole script, one turn per line, written as said out loud: for IELTS, 4 Part 1 questions, the full Part 2 cue card with its topic and four prompts in one line that asks for an answer right away, and 3 Part 3 questions linked to the cue card topic; for TOEFL, seven original sentences in one campus or academic setting that grow from about 5 words to 14 to 20 with dependent or relative clauses, then four questions going from a brief fact to an opinion and a prediction, the first with a one-sentence introduction. The candidate has something to answer in every line, none is a stage direction or ends the test, and the opening line ends with the first one word for word. A script missing a part's items leaves the examiner nothing to ask there.`,
+    id: "script",
     label: "Examiner's script",
   },
   {
-    expectations: `Title, situation, role and objective descriptions are in the learner's language, natural and concise, and the situation says the mock is shorter than the real test; place, opening line, objective labels and hints are in the target language and its variant; the brief is in English. No emojis and no em dashes. A field in the wrong language breaks the practice for the learner or the voice. Each hint's meaning translates that phrase naturally and faithfully into the learner's language.`,
+    expectations: `Title, situation, role and objective descriptions are in the learner's language, natural and concise, and the situation says the mock is shorter than the real test; place, opening line, objective labels, script lines and hints are in the target language and its variant. No emojis and no em dashes. A field in the wrong language breaks the practice for the learner or the voice. Each hint's meaning translates that phrase naturally and faithfully into the learner's language.`,
     id: "languages",
     label: "Right language per field",
   },

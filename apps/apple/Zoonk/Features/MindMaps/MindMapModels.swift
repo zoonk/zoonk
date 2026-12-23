@@ -1,7 +1,10 @@
 import Foundation
 
 struct ChapterMindMap: Decodable, Equatable, Identifiable, Sendable {
-  enum Status: String, Decodable, Sendable {
+  enum Status: String, UnknownAPIValue, Sendable {
+    /// Nothing to offer about a map in a state this version doesn't know.
+    static let unrecognized = Self.unavailable
+
     case available
     case drawing
     case failed
@@ -102,7 +105,7 @@ struct MindMapKey: Hashable, Sendable {
   let targetId: String
 }
 
-struct SavedMindMap: Decodable, Equatable, Sendable {
+struct SavedMindMap: OmittableAPIContent, Equatable, Sendable {
   /// False once it can't open here anymore: it's listed last, with Remove.
   let available: Bool
   /// The chapter it opens in; for a lesson, the first chapter of the goal that holds it.

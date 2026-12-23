@@ -16,12 +16,14 @@ import com.zoonk.android.feature.session.GoalNextView
 import com.zoonk.android.feature.session.toDayMission
 import com.zoonk.android.feature.session.toView
 import com.zoonk.api.ApiJson
+import com.zoonk.api.models.ExamMoment
 import com.zoonk.api.models.GoalMission
 import com.zoonk.api.models.LanguageToday
 import com.zoonk.api.models.LessonReadiness
 import com.zoonk.api.models.MistakeListAvailability
 import com.zoonk.api.models.StudyWeek
 import com.zoonk.api.models.Today
+import com.zoonk.api.models.TodayUploadRequest
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -256,8 +258,13 @@ suspend fun read(
 
 fun Today.toRead(): TodayRead.Day =
     TodayRead.Day(
-        today = this,
-        next = next.toView() ?: throw ApiException(ApiError.Unavailable),
+        // A stage of the exam or a reason to ask for a file newer than the build has no words here.
+        today =
+            copy(
+                exam = exam?.takeIf { it.stage != ExamMoment.Stage.UNKNOWN_DEFAULT_OPEN_API },
+                uploadRequest = uploadRequest?.takeIf { it.reason != TodayUploadRequest.Reason.UNKNOWN_DEFAULT_OPEN_API },
+            ),
+        next = next.toView() ?: throw ApiException(ApiError.UpdateNeeded),
         missions = missions.mapNotNull(GoalMission::toDayMission),
         week = week,
     )

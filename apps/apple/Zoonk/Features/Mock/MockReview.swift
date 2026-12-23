@@ -282,7 +282,7 @@ private struct MockAnswerRow: View {
 
   var body: some View {
     let key = item.outcome == .right ? item.learnerAnswer ?? item.correctAnswer : item.correctAnswer
-    let correct = TrueFalseWords.savedAnswer(key, format: item.format, labels: labels)
+    let correct = TrueFalseWords.savedAnswer(key, format: item.format?.rawValue, labels: labels)
     DisclosureGroup(isExpanded: $expanded) {
       VStack(alignment: .leading, spacing: 12) {
         FactSegments(facts)
@@ -293,12 +293,12 @@ private struct MockAnswerRow: View {
           context: item.context, image: item.image, visual: item.visual, isMuted: true)
         if item.outcome != .right,
           let answer = TrueFalseWords.savedAnswer(
-            item.learnerAnswer, format: item.format, labels: labels)
+            item.learnerAnswer, format: item.format?.rawValue, labels: labels)
         {
-          MistakeAnswerRow(text: answer, isRight: false, isLiteral: item.format == "typed")
+          MistakeAnswerRow(text: answer, isRight: false, isLiteral: item.format == .typed)
         }
         if let correct {
-          MistakeAnswerRow(text: correct, isRight: true, isLiteral: item.format == "typed")
+          MistakeAnswerRow(text: correct, isRight: true, isLiteral: item.format == .typed)
         }
         if let explanation = item.explanation {
           LessonTextBlocks(explanation).typeStyle(.shortReading)
@@ -330,7 +330,7 @@ private struct MockAnswerRow: View {
           HStack(spacing: 6) {
             Text(item.number, format: .number).typeStyle(.meta.monospaced()).fixedSize()
             if let correct {
-              if item.format == "trueFalse" {
+              if item.format == .trueFalse {
                 Text(
                   "Answer key: \(correct)", tableName: "Mock",
                   comment:
@@ -342,7 +342,7 @@ private struct MockAnswerRow: View {
                     Text(
                       "Right answer", tableName: "Mock",
                       comment: "The correct answer to a mock exam question"))
-                if item.format == "typed" {
+                if item.format == .typed {
                   Text(verbatim: correct)
                 } else {
                   LessonRichText(correct)

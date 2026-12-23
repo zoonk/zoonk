@@ -72,6 +72,7 @@ struct TutorComposerBar: View {
     .padding(.trailing, 8)
     .padding(.vertical, panelInset)
     .inputPanel(isFocused: isFocused, softFocus: true)
+    .countsAsUnsentWork(!conversation.draft.isEmpty)
     .listRowEdges()
     .padding(.vertical, 8)
   }

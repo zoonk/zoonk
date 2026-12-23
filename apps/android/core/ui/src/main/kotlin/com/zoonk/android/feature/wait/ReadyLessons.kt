@@ -169,7 +169,7 @@ fun PlayLessonNow(
     if (open) ReadyLessonsSheet(lessons, onDismiss = { open = false })
 }
 
-private val ReadyLesson.Kind.icon: Int
+internal val ReadyLesson.Kind.icon: Int
     get() =
         when (this) {
             ReadyLesson.Kind.LANGUAGE -> R.drawable.ic_translate

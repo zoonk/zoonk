@@ -189,7 +189,9 @@ export const languageUnitViewSchema = z
       )
       .meta({ description: "In teaching order" }),
     mistakes: z.array(unitMistakeSchema).meta({ description: "Open mistakes, newest first" }),
-    pattern: z.null().describe("Always null: apps built from v2.13.0 read it."),
+    pattern: z
+      .null()
+      .meta({ deprecated: true, description: "Always null: apps built from v2.13.0 read it." }),
     pronunciation: duePronunciationSchema
       .nullable()
       .meta({ description: "Mispronounced words in the language due to be said again today" }),

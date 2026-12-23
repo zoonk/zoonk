@@ -3,13 +3,11 @@ import SwiftUI
 /// The learner's onboarding missions while they last: six missions, one per part of the app, each a
 /// few steps core records. `finished` names the missions the write that answered finished, once.
 struct OnboardingMissions: Decodable, Hashable, Sendable {
-  enum MissionKey: String, UnknownAPIValue, Sendable {
-    case unrecognized
+  enum MissionKey: String, OmittableAPIContent, Sendable {
     case firstSteps, studyTools, practice, courses, languages, exams
   }
 
-  enum StepKey: String, UnknownAPIValue, Sendable {
-    case unrecognized
+  enum StepKey: String, OmittableAPIContent, Sendable {
     case goal, personalize, lesson, plan
     case askBuddy, explain, mindMap, saveLesson, upload, editPlan
     case pathPractice, review, mistakes, challenge
@@ -29,14 +27,19 @@ struct OnboardingMissions: Decodable, Hashable, Sendable {
   }
 
   /// Where an open step leads; the write it leads to checks again.
-  struct Opens: Decodable, Hashable, Sendable {
-    let kind: String
+  struct Opens: OmittableAPIContent, Hashable, Sendable {
+    enum Kind: String, Decodable, Sendable {
+      case aboutYou, buddy, chapterTest, examFocus, goal, levelTest, mindMaps, mistakes
+      case mockChooser, newGoal, placement, plan, pronunciation, setup, stop, upload
+    }
+
+    let kind: Kind
     let goalId: String?
     let stopKey: String?
     let goalKind: String?
   }
 
-  struct Step: Decodable, Hashable, Sendable, Identifiable {
+  struct Step: OmittableAPIContent, Hashable, Sendable, Identifiable {
     let key: StepKey
     let state: State
     let blockedBy: Blocked?
@@ -46,7 +49,7 @@ struct OnboardingMissions: Decodable, Hashable, Sendable {
     var canOpen: Bool { state == .open && blockedBy == nil && opens != nil }
   }
 
-  struct Mission: Decodable, Hashable, Sendable, Identifiable {
+  struct Mission: OmittableAPIContent, Hashable, Sendable, Identifiable {
     let key: MissionKey
     let state: State
     let done: Int
@@ -56,7 +59,7 @@ struct OnboardingMissions: Decodable, Hashable, Sendable {
     var id: MissionKey { key }
   }
 
-  struct Next: Decodable, Hashable, Sendable {
+  struct Next: OmittableAPIContent, Hashable, Sendable {
     let mission: MissionKey
     let step: StepKey
   }
@@ -110,8 +113,6 @@ extension OnboardingMissions.MissionKey {
         comment: "[language-subject] Onboarding mission: learning a language")
     case .exams:
       LocalizedStringResource("Exams", table: "Today", comment: "Onboarding mission: exams")
-    case .unrecognized:
-      LocalizedStringResource(stringLiteral: "")
     }
   }
 }
@@ -198,8 +199,6 @@ extension OnboardingMissions.StepKey {
       String(
         localized: "Write an essay", table: "Today",
         comment: "Onboarding mission step: an exam's writing")
-    case .unrecognized:
-      ""
     }
   }
 
@@ -230,7 +229,6 @@ extension OnboardingMissions.StepKey {
     case .mock: LearnKind.mock.systemImage
     case .focus: "scope"
     case .essay: LearnKind.essay.systemImage
-    case .unrecognized: "circle"
     }
   }
 }
@@ -268,7 +266,7 @@ extension OnboardingMissions.Step {
       Text(
         "Start an exam first", tableName: "Today",
         comment: "Why an Exams mission step can't be done yet: the learner has no exam goal")
-    case .firstSteps, .studyTools, .practice, .unrecognized:
+    case .firstSteps, .studyTools, .practice:
       Text(
         "Set a goal first", tableName: "Today",
         comment: "Why an onboarding mission step needs a study goal of any kind")
@@ -282,31 +280,32 @@ extension AppRouter {
     _ opens: OnboardingMissions.Opens, learner: LearnerSummaryStore, goalSwitch: GoalSwitch
   ) {
     switch opens.kind {
-    case "setup":
+    case .setup:
       if let goalID = opens.goalId { open(.goalSetup(goalId: goalID, tailor: true)) }
-    case "aboutYou":
+    case .aboutYou:
       present(.account(.aboutYou))
-    case "plan", "goal", "upload", "chapterTest", "mockChooser":
+    case .plan, .goal, .upload, .chapterTest, .mockChooser:
       guard let goalID = opens.goalId else { return }
-      let destination: AppLink = opens.kind == "mockChooser" ? .route(.mockChooser) : .tab(.plan)
+      let destination: AppLink = opens.kind == .mockChooser ? .route(.mockChooser) : .tab(.plan)
       goalSwitch.start(goalID, learner: learner, router: self, then: destination)
-    case "buddy":
+    case .buddy:
       select(.buddy)
-    case "newGoal":
+    case .newGoal:
       open(.startGoal())
-    case "mindMaps":
+    case .mindMaps:
       open(.mindMaps())
-    case "mistakes":
+    case .mistakes:
       open(.mistakes)
-    case "placement":
+    case .placement:
       if let goalID = opens.goalId { open(.placementTest(goalId: goalID)) }
-    case "pronunciation":
+    case .pronunciation:
       open(.pronunciation(goalId: opens.goalId))
-    case "levelTest":
+    case .levelTest:
       if let goalID = opens.goalId { open(.levelTest(goalId: goalID)) }
-    case "examFocus":
+    case .examFocus:
       open(.focusTest(goalId: opens.goalId))
-    default:
+    // Today starts a stop.
+    case .stop:
       break
     }
   }
@@ -314,7 +313,7 @@ extension AppRouter {
 
 extension OnboardingMissions.Opens {
   var stop: StopPlace? {
-    guard kind == "stop", let goalId, let stopKey else { return nil }
+    guard kind == .stop, let goalId, let stopKey else { return nil }
     return StopPlace(goalID: goalId, stopKey: stopKey)
   }
 }

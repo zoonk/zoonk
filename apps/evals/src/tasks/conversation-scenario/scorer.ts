@@ -2,7 +2,7 @@ import { type TaskCodeChecks } from "@/lib/types";
 import { type GenerateConversationScenarioSchema } from "@zoonk/ai/tasks/language/conversation-scenario";
 import { checkScenarioText } from "@zoonk/ai/tasks/language/scenario-text";
 
-export const checkScenario: TaskCodeChecks = ({ output }) => {
+export const checkScenario = (({ output }) => {
   const { problems, remaining } = checkScenarioText(
     JSON.parse(output) as GenerateConversationScenarioSchema,
   );
@@ -17,4 +17,4 @@ export const checkScenario: TaskCodeChecks = ({ output }) => {
     problems,
     total: 2,
   };
-};
+}) satisfies TaskCodeChecks;

@@ -299,7 +299,7 @@ private struct StoryLevelScreen: View {
     ) {
       ZStack {
         LevelBelt(
-          belt: ProgressBelt(rawValue: level.color) ?? .white, level: level.level, marked: true
+          belt: level.color, level: level.level, marked: true
         )
         .frame(maxWidth: height == .compact ? 192 : width == .regular ? 416 : 300)
         StoryBurst()
@@ -440,7 +440,7 @@ private struct StoryMilestoneScreen: View {
   let arrives: Bool
   let worn: Bool?
 
-  private var isGlasses: Bool { beat.milestoneKind == "glasses" }
+  private var isGlasses: Bool { beat.milestoneKind == .glasses }
 
   var body: some View {
     let copy = MilestoneCopy(milestone: beat.milestone, buddy: facts.buddyName)
@@ -474,7 +474,7 @@ private struct StoryMilestoneScreen: View {
         }
         .typeStyle(.reading.weight(.medium))
         .foregroundStyle(.successText)
-      } else if beat.milestoneKind == "belt", let threshold = beat.beltStartBrainPower {
+      } else if beat.milestoneKind == .belt, let threshold = beat.beltStartBrainPower {
         Text("\(threshold) Brain Power", tableName: "Session")
           .stageLabel()
           .monospacedDigit()
@@ -491,10 +491,10 @@ private struct StoryMilestoneScreen: View {
   private var look: BuddyLook {
     var look = facts.buddy
 
-    if beat.milestoneKind == "belt", let belt = ProgressBelt(rawValue: beat.key) {
+    if beat.milestoneKind == .belt, let belt = ProgressBelt(rawValue: beat.key) {
       look.belt = belt
     }
-    if beat.milestoneKind == "buddyStage", let stage = BuddyStage(key: beat.key) {
+    if beat.milestoneKind == .buddyStage, let stage = BuddyStage(key: beat.key) {
       look = look.grown(to: stage)
     }
     if isGlasses, worn == true, let glasses = BuddyGlasses(rawValue: beat.key) {

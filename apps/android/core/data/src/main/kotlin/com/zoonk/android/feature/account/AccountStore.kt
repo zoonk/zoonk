@@ -12,11 +12,11 @@ import com.zoonk.android.data.ShownFailures
 import com.zoonk.android.data.SignInResult
 import com.zoonk.android.data.toApiError
 import com.zoonk.api.ApiJson
-import com.zoonk.api.models.AccountDataExport
 import com.zoonk.api.models.MeUser
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 import kotlin.coroutines.cancellation.CancellationException
 
 /** Signing in, starting as a guest and setting up the profile, through [SessionStore]. */
@@ -102,7 +102,7 @@ class AccountStore(
         val session = sessions.current ?: return null
         return try {
             val data = api.exportData(session)
-            withContext(Dispatchers.Default) { ExportJson.encodeToString(AccountDataExport.serializer(), data) }
+            withContext(Dispatchers.Default) { ExportJson.encodeToString(JsonElement.serializer(), data) }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

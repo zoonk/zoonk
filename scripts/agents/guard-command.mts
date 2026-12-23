@@ -52,6 +52,47 @@ const RULES = [
   },
 ];
 
+const OWNERS_CLICK =
+  "Approving or refusing a pending deployment, and changing what an environment asks for, are the owner's clicks: they put a build in front of every learner. Give them the run's link and wait.";
+
+const API_TOOL = /\b(?:gh\s+api|curl)\b/u;
+const API_CALL = /\b(?:gh\s+api|curl)\b(?:[^'";&|\n]|'[^']*'|"(?:\\.|[^"\\])*")*/gu;
+
+/** `gh api` reads unless it's given a method or a body. `-iXPOST` and `-XPOST` are the same flag. */
+const API_WRITE =
+  /\s(?:-[a-z]*X[\s=]*|--method[\s=]+)(?:POST|PUT|PATCH|DELETE)\b|\s(?:-i?f|--(?:raw-)?field\b|--input\b)/iu;
+
+const APPROVAL_PATH =
+  /\/pending_deployments\b|\/deployment_protection_rule\b|\/environments\/[^/\s]+(?:\/?(?=[\s?]|$)|\/deployment[-_])/u;
+
+const APPROVAL_MUTATION =
+  /\b(?:approveDeployments|rejectDeployments|(?:create|update|delete)Environment)\b/u;
+
+function unquoteWords(command: string): string {
+  return command.replaceAll(
+    /'(?<single>[^'\s;&|]*)'|"(?<double>[^"\s;&|]*)"/gu,
+    "$<single>$<double>",
+  );
+}
+
+function decidesDeployment(command: string): boolean {
+  const joined = unquoteWords(command.replaceAll("\\\n", " "));
+
+  if (!API_TOOL.test(withoutQuotedText(joined))) {
+    return false;
+  }
+
+  const calls = (joined.match(API_CALL) ?? []).map((call) => call.replaceAll(/['"]/gu, ""));
+
+  // A GraphQL query can reach the call from a variable, a pipe or a heredoc.
+  return (
+    APPROVAL_MUTATION.test(command) ||
+    calls.some(
+      (call) => APPROVAL_PATH.test(call) && (call.startsWith("curl") || API_WRITE.test(call)),
+    )
+  );
+}
+
 const ISSUE_CREATE = /\bgh\b[^;&|\n]*?\sissue\s+(?:create|new)\b(?![^;&|\n]*\s(?:--help|-h)\b)/u;
 const OTHER_REPO = /(?:--repo|-R)[\s=]+(?!(?:https:\/\/github\.com\/)?zoonk\/zoonk\b)\S/u;
 const OUTSIDE_TASK = /(?:^|[\s;&|(])ZOONK_FIND_OUTSIDE_TASK=1\s/u;
@@ -68,7 +109,11 @@ function withoutQuotedText(command: string): string {
 
 export function blockedReason(command: string): string | null {
   const code = withoutQuotedText(command);
-  return RULES.find(({ pattern }) => pattern.test(code))?.reason ?? null;
+
+  return (
+    RULES.find(({ pattern }) => pattern.test(code))?.reason ??
+    (decidesDeployment(command) ? OWNERS_CLICK : null)
+  );
 }
 
 /**
@@ -80,9 +125,7 @@ export function issueReason(
   { command, repo = "", tool }: { command: string; repo?: string; tool: string },
   holdsTask: () => boolean,
 ): string | null {
-  const code = withoutQuotedText(
-    command.replaceAll(/'(?<single>[^'\s]*)'|"(?<double>[^"\s]*)"/gu, "$<single>$<double>"),
-  );
+  const code = withoutQuotedText(unquoteWords(command));
 
   const files = tool.endsWith("create_issue")
     ? repo === "" || repo.endsWith("zoonk/zoonk")

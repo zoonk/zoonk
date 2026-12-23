@@ -42,7 +42,8 @@ public struct PlayScore: Codable, Hashable, Sendable {
     public let times: Int
     public let beatsPerBar: Int
     public let pickup: Double?
-    public let view: View
+    /// Drawn as `blocks` when it's a view this version doesn't know.
+    @IfKnown public var view: View?
     /// Nil for `blocks`.
     public let abc: String?
     /// A singer's own hummed note takes its place, and every `midi` moves by the difference.
@@ -80,8 +81,8 @@ public enum PlayDrawing: Codable, Hashable, Sendable {
     }
 
     public let id: String
-    public let hand: PlayHand
-    public let finger: Finger
+    @IfKnown public var hand: PlayHand?
+    @IfKnown public var finger: Finger?
     public let shape: Shape
     /// A main hole is 1 across, in `x` and `y`; `y` counts from the mouthpiece down.
     public let x: Double
@@ -116,8 +117,7 @@ public enum PlayDrawing: Codable, Hashable, Sendable {
     case "holes": self = .holes(try container.decode([Hole].self, forKey: .holes))
     case "height": self = .height
     default:
-      throw DecodingError.dataCorruptedError(
-        forKey: .kind, in: container, debugDescription: "Unsupported instrument drawing")
+      throw UnsupportedAPIEnum()
     }
   }
 
@@ -163,7 +163,7 @@ public enum PlayPosition: Codable, Hashable, Sendable {
   public struct Key: Codable, Hashable, Sendable {
     /// Nil when any finger can take it.
     public let finger: Int?
-    public let hand: PlayHand
+    @IfKnown public var hand: PlayHand?
     public let midi: Int
   }
 
@@ -206,8 +206,7 @@ public enum PlayPosition: Codable, Hashable, Sendable {
         semitones: try container.decode(Int.self, forKey: .semitones),
         degree: try container.decodeIfPresent(Int.self, forKey: .degree))
     default:
-      throw DecodingError.dataCorruptedError(
-        forKey: .kind, in: container, debugDescription: "Unsupported position")
+      throw UnsupportedAPIEnum()
     }
   }
 
@@ -250,7 +249,7 @@ public struct PlayStep: Codable, Hashable, Sendable {
     case note(written: String, midi: Int, position: PlayPosition)
     /// `written` names each of `midis`; `pitchClasses` is what to listen for.
     case chord(
-      root: String, quality: String, written: [String], midis: [Int], pitchClasses: [Int],
+      root: String, quality: ChordQuality, written: [String], midis: [Int], pitchClasses: [Int],
       position: PlayPosition)
     case rest
   }
@@ -275,15 +274,14 @@ public struct PlayStep: Codable, Hashable, Sendable {
     case "chord":
       sound = .chord(
         root: try container.decode(String.self, forKey: .root),
-        quality: try container.decode(String.self, forKey: .quality),
+        quality: try container.decode(ChordQuality.self, forKey: .quality),
         written: try container.decode([String].self, forKey: .written),
         midis: try container.decode([Int].self, forKey: .midis),
         pitchClasses: try container.decode([Int].self, forKey: .pitchClasses),
         position: try container.decode(PlayPosition.self, forKey: .position))
     case "rest": sound = .rest
     default:
-      throw DecodingError.dataCorruptedError(
-        forKey: .kind, in: container, debugDescription: "Unsupported step")
+      throw UnsupportedAPIEnum()
     }
   }
 
@@ -309,6 +307,12 @@ public struct PlayStep: Codable, Hashable, Sendable {
       try container.encode("rest", forKey: .kind)
     }
   }
+}
+
+/// A chord's quality, in core's order (`CHORD_QUALITIES`), which decides the name a set of notes
+/// gets first.
+public enum ChordQuality: String, CaseIterable, Codable, Hashable, Sendable {
+  case augmented, diminished, dominant7, major, major7, minor, minor7
 }
 
 /// How a step went. `helped`: only help got through it. `missed`: the beat went on without it.

@@ -867,7 +867,7 @@ private struct ExamMapSection: View {
 
   var body: some View {
     let groups = map.groups
-    let showFrequency = setsApart(map.subjects.map { $0.frequency == "high" })
+    let showFrequency = setsApart(map.subjects.map { $0.frequency == .high })
 
     ForEach(Array(groups.enumerated()), id: \.offset) { index, group in
       Section {
@@ -903,7 +903,7 @@ private struct ExamMapSubjectRow: View {
   let hasFrequency: Bool
 
   var body: some View {
-    let showTopicFrequency = setsApart(subject.topics.map { $0.frequency == "high" })
+    let showTopicFrequency = setsApart(subject.topics.map { $0.frequency == .high })
 
     DisclosureGroup {
       ForEach(subject.topics, id: \.name) { topic in
@@ -911,7 +911,7 @@ private struct ExamMapSubjectRow: View {
           if let appearances = topic.appearances {
             Text("\(appearances) times", tableName: "Exam", comment: "Times a topic was asked")
               .monospacedDigit()
-          } else if showTopicFrequency, topic.frequency == "high" {
+          } else if showTopicFrequency, topic.frequency == .high {
             FrequencyChip()
           }
         } label: {
@@ -929,7 +929,7 @@ private struct ExamMapSubjectRow: View {
     } label: {
       LabeledContent {
         HStack(spacing: 8) {
-          if showFrequency, subject.frequency == "high" {
+          if showFrequency, subject.frequency == .high {
             FrequencyChip()
           }
 

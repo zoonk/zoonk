@@ -1,9 +1,8 @@
 import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
 import { type CefrLevel } from "@zoonk/utils/cefr";
-import { isJsonObject } from "@zoonk/utils/json";
 import { SPEAKING_MOCK_LANGUAGE, getSpeakingMockExam } from "../../../exams/language-exam";
-import { type SpeakingMockExam } from "../conversation-contract";
+import { type SpeakingMockExam, speakingMockScenarioSchema } from "../conversation-contract";
 import { SPEAKING_MOCK_MINUTES } from "../speaking-mock-format";
 import { getSpeakingLevel } from "./conversation-goal";
 import { getSpeakingMockScenario } from "./conversation-scenario";
@@ -38,7 +37,7 @@ export async function findSpeakingMockSetup({
 }
 
 function isMockFor({ exam, scenario }: { exam: SpeakingMockExam; scenario: unknown }): boolean {
-  return isJsonObject(scenario) && scenario.exam === exam;
+  return speakingMockScenarioSchema.safeParse(scenario).data?.exam === exam;
 }
 
 export async function findWaitingSpeakingMock({

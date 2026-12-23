@@ -263,7 +263,7 @@ private val BuddyKind.faceBox: Rect
 enum class BuddyCrop { Whole, Face, Ink }
 
 /** The body defines the side edges. Glasses and the soft halo can extend beyond them without moving it. */
-internal val BuddyLook.bodyInk: Rect
+val BuddyLook.bodyInk: Rect
     get() {
         val halfWidth =
             when (kind) {

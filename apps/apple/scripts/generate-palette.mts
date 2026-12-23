@@ -10,7 +10,7 @@ import { subjectPalette } from "../../../scripts/theme/subject-palette.mts";
 const appleRoot = process.argv[2] ?? fileURLToPath(new URL("../", import.meta.url));
 const assets = join(appleRoot, "Zoonk/Resources/Assets.xcassets");
 const output = join(assets, "Palette");
-const { palette, radii, subjects, tokens } = readPalette();
+const { palette, posterField, radii, subjects, tokens } = readPalette();
 
 type Appearance = { appearance: "contrast" | "luminosity"; value: "dark" | "high" };
 
@@ -40,7 +40,7 @@ function colorsForMode(mode: Mode): Map<string, Rgba> {
     }
   }
 
-  return colors;
+  return new Map([...colors, ...posterField[mode]]);
 }
 
 const modes = MODES.map(({ appearances, mode }) => ({ appearances, colors: colorsForMode(mode) }));

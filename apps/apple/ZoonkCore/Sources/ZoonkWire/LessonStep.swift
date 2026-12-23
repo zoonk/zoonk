@@ -61,7 +61,7 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
 
     do {
       self = try LessonStep(id: id, position: position, in: container)
-    } catch is DecodingError {
+    } catch is DecodingError, is UnsupportedAPIEnum {
       let skillId = (try? container.decodeIfPresent(String.self, forKey: .skillId)) ?? nil
       self = LessonStep(id: id, position: position, skillId: skillId, content: .unsupported)
     }
@@ -71,7 +71,7 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
     self.id = id
     self.position = position
     skillId = try container.decodeIfPresent(String.self, forKey: .skillId)
-    citation = try container.decodeIfPresent(LessonCitation.self, forKey: .citation)
+    citation = try container.decodeIfKnown(LessonCitation.self, forKey: .citation)
     image = try container.decodeIfPresent(LessonStepImage.self, forKey: .image)
     imagePending = try container.decodeIfPresent(Bool.self, forKey: .imagePending) ?? false
     picture = try container.decodeIfPresent(LessonStepPicture.self, forKey: .picture)
@@ -84,23 +84,33 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
 
     switch kind {
     case "hook":
-      content = .hook(try container.decode(HookContent.self, forKey: .content))
+      var hook = try container.decode(HookContent.self, forKey: .content)
+      if hook.variant == .guess { try Self.requireReadable(hook.visual) }
+      hook.visual = hook.visual.drawn
+      content = .hook(hook)
     case "explanation":
       var explanation = try container.decode(ExplanationContent.self, forKey: .content)
+      explanation.visual = explanation.visual.drawn
       explanation.explore?.baseMap = Self.baseMap(in: container)
       explanation.explore?.codeLanguage = Self.codeLanguage(in: container)
-      explanation.explore?.score = try container.decodeIfPresent(PlayScore.self, forKey: .score)
+      explanation.explore?.score = try container.decodeIfKnown(PlayScore.self, forKey: .score)
       content = .explanation(explanation)
     case "workedExample":
-      content = .workedExample(try container.decode(WorkedExampleContent.self, forKey: .content))
+      var example = try container.decode(WorkedExampleContent.self, forKey: .content)
+      example.visual = example.visual.drawn
+      content = .workedExample(example)
     case "check":
-      content = .check(try container.decode(CheckContent.self, forKey: .content))
+      let check = try container.decode(CheckContent.self, forKey: .content)
+      try Self.requireReadable(check.visual)
+      content = .check(check)
     case "typedAnswer":
-      content = .typedAnswer(try container.decode(TypedAnswerContent.self, forKey: .content))
+      let typed = try container.decode(TypedAnswerContent.self, forKey: .content)
+      try Self.requireReadable(typed.visual)
+      content = .typedAnswer(typed)
     case "spokenAnswer":
       content = .spokenAnswer(
         try container.decode(SpokenAnswerContent.self, forKey: .content),
-        listening: try container.decodeIfPresent(LanguageExercise.self, forKey: .listening))
+        listening: try container.decodeIfKnown(LanguageExercise.self, forKey: .listening))
     case "activity":
       var activity = try container.decode(ActivityStepContent.self, forKey: .content)
       activity.offersSolution =
@@ -122,6 +132,12 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
     default:
       content = .unsupported
     }
+  }
+
+  /// A question about a visual this version can't draw can't be answered, while a screen that only
+  /// explains goes on without it.
+  private static func requireReadable(_ visual: LessonVisual?) throws {
+    if visual == .unknown { throw UnsupportedAPIEnum() }
   }
 
   /// A map that doesn't decode shows as unavailable instead of failing the lesson.
@@ -236,6 +252,16 @@ extension LessonStep {
     LessonStep(id: id, position: position, skillId: skillId, content: .unsupported)
   }
 
+  /// The same explanation with nothing to explore.
+  public var withoutExplore: LessonStep {
+    guard case .explanation(var explanation) = content else { return self }
+    explanation.explore = nil
+    return LessonStep(
+      id: id, position: position, skillId: skillId, citation: citation, image: image,
+      imagePending: imagePending, picture: picture, optionPictures: optionPictures,
+      pictureWaitStartedAt: pictureWaitStartedAt, marks: marks, content: .explanation(explanation))
+  }
+
   public var withoutPendingPictures: LessonStep {
     LessonStep(
       id: id, position: position, skillId: skillId, citation: citation, image: image,
@@ -312,7 +338,11 @@ public struct LessonStepImage: Codable, Hashable, Sendable {
 }
 
 public enum LessonCitation: Codable, Hashable, Sendable {
-  case material(title: String, unit: String, page: Int?)
+  public enum Unit: String, Codable, Hashable, Sendable {
+    case page, section, slide
+  }
+
+  case material(title: String, unit: Unit, page: Int?)
   case source(title: String, publisher: String?, url: String?, checkedAt: Date)
   case notInMaterial
 
@@ -327,7 +357,7 @@ public enum LessonCitation: Codable, Hashable, Sendable {
     case "material":
       self = .material(
         title: try container.decode(String.self, forKey: .title),
-        unit: try container.decode(String.self, forKey: .unit),
+        unit: try container.decode(Unit.self, forKey: .unit),
         page: try container.decodeIfPresent(Int.self, forKey: .page))
     case "source":
       self = .source(
@@ -335,8 +365,10 @@ public enum LessonCitation: Codable, Hashable, Sendable {
         publisher: try container.decodeIfPresent(String.self, forKey: .publisher),
         url: try container.decodeIfPresent(String.self, forKey: .url),
         checkedAt: try container.decode(Date.self, forKey: .checkedAt))
-    default:
+    case "notInMaterial":
       self = .notInMaterial
+    default:
+      throw UnsupportedAPIEnum()
     }
   }
 
@@ -382,12 +414,17 @@ public enum LessonVisual: Codable, Hashable, Sendable {
   public init(from decoder: any Decoder) throws {
     let kind = try decoder.container(keyedBy: CodingKeys.self).decode(String.self, forKey: .kind)
 
-    switch kind {
-    case "chart": self = .chart(try LessonChart(from: decoder))
-    case "map": self = .map(try LessonMapVisual(from: decoder))
-    case "plot": self = .plot(try LessonPlot(from: decoder))
-    case "timeline": self = .timeline(try LessonTimeline(from: decoder))
-    default: self = .unknown
+    do {
+      switch kind {
+      case "chart": self = .chart(try LessonChart(from: decoder))
+      case "map": self = .map(try LessonMapVisual(from: decoder))
+      case "plot": self = .plot(try LessonPlot(from: decoder))
+      case "timeline": self = .timeline(try LessonTimeline(from: decoder))
+      default: self = .unknown
+      }
+    } catch is UnsupportedAPIEnum {
+      // A kind it knows, drawn in a way it doesn't.
+      self = .unknown
     }
   }
 
@@ -411,6 +448,11 @@ public enum LessonVisual: Codable, Hashable, Sendable {
       try container.encode("unknown", forKey: .kind)
     }
   }
+}
+
+extension LessonVisual? {
+  /// Nothing in place of a visual this version can't draw.
+  fileprivate var drawn: LessonVisual? { self == .unknown ? nil : self }
 }
 
 public struct LessonChart: Codable, Hashable, Sendable {
@@ -465,13 +507,8 @@ public struct LessonMapVisual: Codable, Hashable, Sendable {
     }
   }
 
-  /// A scale this build doesn't know draws as categories, each class its own color.
   public enum Scale: String, Codable, Hashable, Sendable {
     case ranges, categories
-
-    public init(from decoder: any Decoder) throws {
-      self = Scale(rawValue: try decoder.singleValueContainer().decode(String.self)) ?? .categories
-    }
   }
 
   public let title: String
@@ -562,7 +599,7 @@ public struct HookContent: Codable, Hashable, Sendable {
   public let question: String?
   public let options: [Option]?
   public let reveal: String?
-  public let visual: LessonVisual?
+  public internal(set) var visual: LessonVisual?
 }
 
 public struct ExplanationContent: Codable, Hashable, Sendable {
@@ -574,7 +611,7 @@ public struct ExplanationContent: Codable, Hashable, Sendable {
 
   public let title: String?
   public let text: String
-  public let visual: LessonVisual?
+  public internal(set) var visual: LessonVisual?
   public internal(set) var explore: ActivityExploreContent?
   public let exampleLineSlot: ExampleLineSlot?
   /// Drawn in place of `text` when present.
@@ -617,7 +654,7 @@ public struct WorkedExampleContent: Codable, Hashable, Sendable {
   public let problem: String
   public let steps: [Step]
   public let result: String
-  public let visual: LessonVisual?
+  public internal(set) var visual: LessonVisual?
 }
 
 public struct CheckContent: Codable, Hashable, Sendable {
@@ -810,10 +847,7 @@ public struct LanguageExercise: Codable, Hashable, Sendable {
     id = try container.decode(String.self, forKey: .id)
     let kindName = try container.decode(String.self, forKey: .kind)
 
-    guard let kind = LessonStepKind(rawValue: kindName) else {
-      throw DecodingError.dataCorruptedError(
-        forKey: .kind, in: container, debugDescription: "Unknown exercise \(kindName)")
-    }
+    guard let kind = LessonStepKind(rawValue: kindName) else { throw UnsupportedAPIEnum() }
 
     self.kind = kind
     content = try container.decode(Content.self, forKey: .content)

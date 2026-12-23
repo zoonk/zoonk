@@ -202,7 +202,7 @@ internal fun spokenAs(
 @Composable
 internal fun CharacterRow(
     name: String,
-    detail: String,
+    detail: String?,
     modifier: Modifier = Modifier,
     leading: @Composable () -> Unit = { CharacterAvatar(name) },
 ) {
@@ -210,7 +210,7 @@ internal fun CharacterRow(
         leading()
         Column {
             Text(name, style = MaterialTheme.typography.titleMedium)
-            Text(detail, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+            detail?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium) }
         }
     }
 }

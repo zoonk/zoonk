@@ -280,7 +280,7 @@ struct GoalPlan: Decodable, Equatable, Sendable {
 
   /// An exam plan built before research read its notice: `reading` while the reveal waits for
   /// it, `usual` once the wait ended without it.
-  enum Notice: String, Decodable, Sendable {
+  enum Notice: String, OmittableAPIContent, Sendable {
     case reading
     case usual
   }
@@ -311,7 +311,7 @@ struct GoalPlan: Decodable, Equatable, Sendable {
   /// The Plan's "Skipped" fold: a row per largest whole thing left out, a group opening to its
   /// lessons.
   struct Skipped: Decodable, Equatable, Sendable {
-    struct Row: Decodable, Equatable, Identifiable, Sendable {
+    struct Row: OmittableAPIContent, Equatable, Identifiable, Sendable {
       enum Kind: String, Decodable, Sendable {
         case basic, chapter, lesson, stage, subject
       }
@@ -590,12 +590,25 @@ struct PlanEnd: Decodable, Equatable, Sendable {
   let certificates: Certificates?
 }
 
+/// How often the exam asks a topic: only `high` is said, as "Asked a lot".
+enum TopicFrequency: String, OmittableAPIContent, Sendable {
+  case high, low, medium
+}
+
 struct LanguageStanding: Decodable, Equatable, Sendable {
-  struct Level: Decodable, Equatable, Sendable {
+  struct Level: OmittableAPIContent, Equatable, Sendable {
+    enum Skill: String, Decodable, Sendable {
+      case listening, reading, speaking, writing
+    }
+
+    enum Trend: String, OmittableAPIContent, Sendable {
+      case down, same, up
+    }
+
     let label: String
     let score: Double
-    let skill: String
-    let trend: String
+    let skill: Skill
+    let trend: Trend?
   }
 
   struct Target: Decodable, Equatable, Sendable {
@@ -799,7 +812,7 @@ struct SyllabusSubject: Decodable, Equatable, Identifiable, Sendable {
     var id: String { chapterId ?? skillId ?? "\(position)" }
   }
 
-  struct DisplayWeight: Decodable, Equatable, Sendable {
+  struct DisplayWeight: OmittableAPIContent, Equatable, Sendable {
     enum Basis: String, Decodable, Sendable {
       case assumed
       case stated
@@ -824,7 +837,7 @@ struct SyllabusSubject: Decodable, Equatable, Identifiable, Sendable {
   struct Topic: Decodable, Equatable, Identifiable, Sendable {
     let chapters: [Chapter]
     /// `high` reads "Appears a lot".
-    let frequency: String?
+    let frequency: TopicFrequency?
     let heading: String?
     let name: String
     let notPlannedReason: String?

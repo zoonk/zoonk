@@ -11,6 +11,7 @@ import com.zoonk.android.R
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDuration
 import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.api.models.SpeakingPaperTask
 import java.util.Locale
 import kotlin.math.roundToLong
 
@@ -26,10 +27,14 @@ fun taskMinutes(
         stringResource(R.string.conversation_minutes_range, formatNumber(min, currentLocale()), formatNumber(max, currentLocale()))
     }
 
-/** Always marked as the AI. */
+/** Always marked as the AI; null for a role newer than the build. */
 @Composable
-fun taskRoleLabel(partner: Boolean) =
-    stringResource(if (partner) R.string.conversation_role_partner_label else R.string.conversation_role_examiner_label)
+fun taskRoleLabel(role: SpeakingPaperTask.Role): String? =
+    when (role) {
+        SpeakingPaperTask.Role.PARTNER -> stringResource(R.string.conversation_role_partner_label)
+        SpeakingPaperTask.Role.EXAMINER -> stringResource(R.string.conversation_role_examiner_label)
+        SpeakingPaperTask.Role.UNKNOWN_DEFAULT_OPEN_API -> null
+    }
 
 /** Main's `useCriterionGloss`: the criterion in the learner's words, its official name otherwise. */
 @Composable

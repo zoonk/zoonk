@@ -1,0 +1,218 @@
+name: Build Apps
+
+# Puts each release's iPhone and Android apps in TestFlight and Play's internal testing. The web release never waits
+# for it. apps-submit.yml sends a tested build to everyone.
+on:
+  release:
+    types: [published]
+  # `gh workflow run apps-build.yml --ref v2.14.0` builds a release again.
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}${{ github.event.release.prerelease && '-prerelease' || '' }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    if: "!github.event.release.prerelease"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      build: ${{ steps.release.outputs.build }}
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            package.json
+            scripts/deploy/app-release.mts
+            scripts/deploy/config.mts
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+      - id: release
+        run: node scripts/deploy/app-release.mts
+
+  ios:
+    needs: version
+    runs-on: xcode-27
+    timeout-minutes: 90
+    environment: app-testing
+    permissions:
+      # Restoring main's Swift packages reads its artifacts.
+      actions: read
+      contents: read
+    env:
+      BUILD: ${{ needs.version.outputs.build }}
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - name: Check out the release
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up fastlane
+        uses: ./.github/actions/setup-fastlane
+
+      - name: Look for this build in App Store Connect
+        id: store
+        env:
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+        working-directory: scripts/deploy
+        run: bundle exec fastlane ios uploaded
+
+      # `simulator` restores the Swift packages and the generated client without main's Debug build, which a Release
+      # archive can't use.
+      - name: Restore Swift packages
+        if: steps.store.outputs.uploaded == 'false'
+        uses: ./.github/actions/apple-last-build
+        with:
+          build: simulator
+
+      - name: Install the store certificate and profile
+        id: signing
+        if: steps.store.outputs.uploaded == 'false'
+        env:
+          APPLE_CERTIFICATE_P12: ${{ secrets.APPLE_CERTIFICATE_P12 }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_PROVISIONING_PROFILE: ${{ secrets.APPLE_PROVISIONING_PROFILE }}
+        run: |
+          profile=$(sh apps/apple/scripts/store-signing.sh install)
+          echo "profile=$profile" >> "$GITHUB_OUTPUT"
+
+      - name: Archive and export the app
+        if: steps.store.outputs.uploaded == 'false'
+        env:
+          PROFILE: ${{ steps.signing.outputs.profile }}
+          XCODEBUILD_ARGUMENTS: >-
+            -clonedSourcePackagesDirPath ${{ runner.temp }}/apple-source-packages
+            -onlyUsePackageVersionsFromResolvedFile
+            -skipPackageUpdates
+            COMPILER_INDEX_STORE_ENABLE=NO
+        run: make -C apps/apple archive ipa
+
+      - name: Upload debug symbols to Sentry
+        if: steps.store.outputs.uploaded == 'false'
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_CLI: https://github.com/getsentry/sentry-cli/releases/download/3.8.4/sentry-cli-Darwin-universal
+          SENTRY_CLI_SHA256: b13d1efc827ba06b202e539c44e3ba3633b9b3f028e415de3392f320225ed91b
+        run: |
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/sentry-cli" "$SENTRY_CLI"
+          echo "$SENTRY_CLI_SHA256  $RUNNER_TEMP/sentry-cli" | shasum -a 256 --check
+          chmod +x "$RUNNER_TEMP/sentry-cli"
+          "$RUNNER_TEMP/sentry-cli" debug-files upload --org zoonk --project zoonk-ios --include-sources \
+            apps/apple/DerivedData/Zoonk.xcarchive/dSYMs
+
+      - name: Upload the app to TestFlight
+        if: steps.store.outputs.uploaded == 'false'
+        env:
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          IPA: ${{ github.workspace }}/apps/apple/DerivedData/Export/Zoonk.ipa
+        working-directory: scripts/deploy
+        run: bundle exec fastlane ios upload
+
+      - name: Remove the store certificate and profile
+        if: always()
+        run: sh apps/apple/scripts/store-signing.sh remove
+
+  android:
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment: app-testing
+    permissions:
+      # Restoring main's last release build reads its artifacts.
+      actions: read
+      contents: read
+      # Signs in to Google Play without a stored key.
+      id-token: write
+    env:
+      BUILD: ${{ needs.version.outputs.build }}
+      # setup-node gives this job its Node, so pnpm skips downloading devEngines' runtime.
+      PNPM_CONFIG_RUNTIME: "false"
+      # The version this Android Gradle Plugin asks for. Without it the bundle carries no native symbols.
+      NDK: ndk;28.2.13676358
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - name: Check out the release
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up fastlane
+        uses: ./.github/actions/setup-fastlane
+
+      - name: Sign in to Google Play
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          service_account: ${{ secrets.GOOGLE_SERVICE_ACCOUNT }}
+          workload_identity_provider: ${{ secrets.GOOGLE_WORKLOAD_IDENTITY_PROVIDER }}
+
+      - name: Look for this build in Google Play
+        id: store
+        working-directory: scripts/deploy
+        run: bundle exec fastlane android uploaded
+
+      - name: Setup Node.js
+        if: steps.store.outputs.uploaded == 'false'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+
+      - name: Setup pnpm
+        if: steps.store.outputs.uploaded == 'false'
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          node-version-file: false
+
+      # The build generates the app's translations with these.
+      - name: Install the translation generator
+        if: steps.store.outputs.uploaded == 'false'
+        run: pnpm install --frozen-lockfile --prod --ignore-scripts --filter @zoonk/i18n
+
+      - name: Set up JDK 25
+        if: steps.store.outputs.uploaded == 'false'
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - name: Restore the last build
+        if: steps.store.outputs.uploaded == 'false'
+        uses: ./.github/actions/android-last-build
+        with:
+          build: release
+
+      - name: Build the signed bundle and upload its mapping to Sentry
+        if: steps.store.outputs.uploaded == 'false'
+        env:
+          GRADLE_ARGUMENTS: >-
+            --no-daemon --console=plain --no-build-cache -Pkotlin.daemon.jvmargs="-Xmx4g -XX:+UseParallelGC"
+            -Dorg.gradle.jvmargs="-Xmx8g -XX:+UseParallelGC -Dfile.encoding=UTF-8"
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          UPLOAD_KEYSTORE: ${{ secrets.ANDROID_UPLOAD_KEYSTORE }}
+          UPLOAD_STORE: ${{ runner.temp }}/upload.jks
+          UPLOAD_STORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_PASSWORD }}
+        run: |
+          trap 'rm -f "$UPLOAD_STORE"' EXIT
+          (umask 077 && printf '%s' "$UPLOAD_KEYSTORE" | base64 --decode > "$UPLOAD_STORE")
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "$NDK" > /dev/null
+          make -C apps/android release
+
+      - name: Upload the app to Play's internal testing
+        if: steps.store.outputs.uploaded == 'false'
+        env:
+          AAB: ${{ github.workspace }}/apps/android/app/build/outputs/bundle/release/app-release.aab
+        working-directory: scripts/deploy
+        run: bundle exec fastlane android upload

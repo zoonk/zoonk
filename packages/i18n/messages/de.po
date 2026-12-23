@@ -2014,15 +2014,15 @@ msgctxt "WxGxua"
 msgid "This content may have moved or is no longer available."
 msgstr "Dieser Inhalt wurde möglicherweise verschoben oder ist nicht mehr verfügbar."
 
-#. Under "This mistake needs the latest Zoonk", above Update and Done.
-msgctxt "Wxp2bI"
-msgid "Update the app to practice it."
-msgstr "Aktualisiere die App, um diesen Fehler zu üben."
-
 #. In the goal box's paperclip menu: picks a file, like a PDF, to add as material
 msgctxt "Wz-vgX"
 msgid "Choose File"
 msgstr "Datei auswählen"
+
+#. Under the title of a lesson screen the installed app can't show: skipping it with Continue isn't a mistake.
+msgctxt "X0W4kk"
+msgid "It won’t count against you."
+msgstr "Das zählt nicht als Fehler."
 
 #. Says several subjects left the plan
 #. %1$s lists two or more subjects.
@@ -2145,6 +2145,11 @@ msgctxt "ZEw8Gj"
 msgid "{arg1} belongs in {arg2}."
 msgstr "{arg1} gehört zu {arg2}."
 
+#. Title in place of a page, a lesson screen, a practice or a drawing that was added to Zoonk after the installed version of the app came out. A button that updates the app can follow it.
+msgctxt "ZL2gZJ"
+msgid "Your version of the app can’t show this yet"
+msgstr "Deine App-Version kann das noch nicht anzeigen"
+
 #. Title of the belts on the Level page
 msgctxt "ZPAC5d"
 msgid "Belt progression"
@@ -2250,11 +2255,6 @@ msgstr "{arg1} bis −{arg2}"
 msgctxt "a-ndEm"
 msgid "Use email instead"
 msgstr "Stattdessen E-Mail verwenden"
-
-#. Shown instead of a practice when every mistake in it is on a kind of screen the installed app can't show yet.
-msgctxt "a8dbM5"
-msgid "These mistakes need the latest Zoonk"
-msgstr "Für diese Fehler brauchst du die aktuelle Version von Zoonk"
 
 #. Spoken hint of the goal switcher, after the current goal's title
 msgctxt "a9dDM7"
@@ -2670,11 +2670,6 @@ msgstr "Alles einsortiert. Wähl eine Karte aus, um sie zu verschieben."
 msgctxt "g64lG1"
 msgid "Upload the official notice so your plan follows the real exam."
 msgstr "Lade die offizielle Ausschreibung hoch, damit dein Plan zur tatsächlichen Prüfung passt."
-
-#. Shown instead of a practice when its one mistake is on a kind of screen the installed app can't show yet.
-msgctxt "gEYiEc"
-msgid "This mistake needs the latest Zoonk"
-msgstr "Für diesen Fehler brauchst du die aktuelle Version von Zoonk"
 
 #. On one exam's plan. The names are the learner's other exams that test some of the same topics
 msgctxt "gKK_ze"
@@ -3230,6 +3225,11 @@ msgctxt "t5T2Hv"
 msgid "Your plan, from what you told us"
 msgstr "Dein Plan auf Grundlage deiner Angaben"
 
+#. Headline of the full screen shown when the installed version no longer works, over a button that says Update. It tells the learner to update the app so they can go on studying. The part in <em> takes a second color and a line of its own.
+msgctxt "tH9twC"
+msgid "Update Zoonk, <em>keep learning.</em>"
+msgstr "Aktualisiere Zoonk. <em>Lern weiter.</em>"
+
 #. Under a solved step: the move the learner first picked on it, which was wrong
 #. The learner's first, wrong pick at a step, like "Your first pick: Add 8% first".
 msgctxt "tI2foK"
@@ -3348,11 +3348,6 @@ msgctxt "upiMks"
 msgid "{count, plural, one {# task isn’t done, so this paper gets no estimate. After this, you can’t do it in this mock.} other {# tasks aren’t done, so this paper gets no estimate. After this, you can’t do them in this mock.}}"
 msgstr "{count, plural, one {# Aufgabe ist nicht abgeschlossen, daher gibt es für diesen Prüfungsteil keine Schätzung. Danach kannst du sie in dieser Probeprüfung nicht mehr bearbeiten.} other {# Aufgaben sind nicht abgeschlossen, daher gibt es für diesen Prüfungsteil keine Schätzung. Danach kannst du sie in dieser Probeprüfung nicht mehr bearbeiten.}}"
 
-#. A lesson screen this version of the app can't show, because it was added after the installed version came out.
-msgctxt "uq4tM1"
-msgid "This screen needs the latest Zoonk"
-msgstr "Für diese Seite brauchst du die aktuelle Version von Zoonk"
-
 #. Why a language certificate's official guide is asked for
 msgctxt "urkkwy"
 msgid "Upload the official guide so your plan follows the real exam."
@@ -3404,11 +3399,6 @@ msgctxt "vf52b0"
 msgid "{count, plural, one {The official guide doesn’t say the exam’s size, so this mock exam used # question in {arg1}.} other {The official guide doesn’t say the exam’s size, so this mock exam used # questions in {arg1}.}}"
 msgstr "{count, plural, one {Der offizielle Prüfungsleitfaden nennt den Umfang der Prüfung nicht. Daher war in dieser Probeprüfung # Frage in {arg1} zu beantworten.} other {Der offizielle Prüfungsleitfaden nennt den Umfang der Prüfung nicht. Daher waren in dieser Probeprüfung # Fragen in {arg1} zu beantworten.}}"
 
-#. Under "These mistakes need the latest Zoonk", above Update and Done.
-msgctxt "vgCvan"
-msgid "Update the app to practice them."
-msgstr "Aktualisiere die App, um diese Fehler zu üben."
-
 #. Sends an email code for account deletion reauthorization
 msgctxt "vpEQrc"
 msgid "Send verification code"
@@ -3456,11 +3446,6 @@ msgstr "Beantwortet"
 msgctxt "wFiFWd"
 msgid "0 answered"
 msgstr "0 beantwortet"
-
-#. Under the title of a lesson screen the installed app can't show. "Continue" is the button that goes on to the next screen.
-msgctxt "wJJsp1"
-msgid "Update the app to do it, or continue without it. It won’t count against you."
-msgstr "Aktualisiere die App, um diese Seite zu nutzen, oder mach ohne sie weiter. Das wird dir nicht angerechnet."
 
 #. What personalizing asks of a language goal: only its level test
 msgctxt "wMJwcO"

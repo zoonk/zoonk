@@ -1,7 +1,7 @@
 import { createFixedScore } from "@/lib/score";
 import { type Task } from "@/lib/types";
 import { type CallGoodbyeParams, checkCallGoodbye } from "@zoonk/ai/tasks/language/call-goodbye";
-import { TEST_CASES } from "../conversation-objectives/test-cases";
+import { TEST_CASES } from "./test-cases";
 
 export const callGoodbyeTask: Task<CallGoodbyeParams, { goodbye: boolean }, boolean> = {
   description: "Detect mutual goodbyes in live practice calls.",
@@ -28,11 +28,5 @@ export const callGoodbyeTask: Task<CallGoodbyeParams, { goodbye: boolean }, bool
       classification: { expected: String(expected), predicted: String(goodbye) },
     };
   },
-  testCases: TEST_CASES.filter((item) => !item.userInput.exam).map(
-    ({ expected, id, userInput }) => ({
-      expected: expected?.goodbye ?? false,
-      id,
-      userInput: { turns: userInput.turns },
-    }),
-  ),
+  testCases: TEST_CASES,
 };

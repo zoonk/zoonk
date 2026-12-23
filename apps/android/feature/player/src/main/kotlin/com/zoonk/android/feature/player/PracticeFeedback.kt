@@ -66,7 +66,7 @@ internal fun sketchFeedback(
     if (note == null) return null
     val points =
         when (note.subject) {
-            SketchAssessment.Subject.DRAWING -> {
+            SketchAssessment.Subject.DRAWING, SketchAssessment.Subject.UNKNOWN_DEFAULT_OPEN_API -> {
                 note.points
             }
 
@@ -78,7 +78,7 @@ internal fun sketchFeedback(
                 listOf(stringResource(R.string.player_sketch_unrelated))
             }
 
-            SketchAssessment.Subject.UNREADABLE, SketchAssessment.Subject.UNKNOWN_DEFAULT_OPEN_API -> {
+            SketchAssessment.Subject.UNREADABLE -> {
                 listOf(
                     stringResource(R.string.player_sketch_unreadable),
                 )

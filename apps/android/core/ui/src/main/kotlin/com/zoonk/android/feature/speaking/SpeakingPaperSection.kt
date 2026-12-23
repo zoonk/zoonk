@@ -177,9 +177,7 @@ private fun TaskRow(
         expanded = open,
         leading = { RoleMark(task.role == SpeakingPaperTask.Role.PARTNER) },
         meta = { Text(taskMinutes(task.minutes.min, task.minutes.max), style = MaterialTheme.typography.bodyMedium) },
-        supporting = {
-            Text(taskRoleLabel(task.role == SpeakingPaperTask.Role.PARTNER))
-        },
+        supporting = taskRoleLabel(task.role)?.let { { Text(it) } },
     )
     if (open) {
         Column(
