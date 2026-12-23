@@ -1,6 +1,7 @@
 name: Command Line Release
 
-# Publishes `zoonk`, the companies' command line, at the version in apps/cli/package.json.
+# Sends `zoonk`, the companies' command line, to npm at the version in apps/cli/package.json. It goes
+# public once a maintainer approves it on npm with two-factor authentication.
 on:
   workflow_dispatch:
 
@@ -46,6 +47,6 @@ jobs:
           cp -R apps/cli/dist "$RUNNER_TEMP/zoonk"
           cd "$RUNNER_TEMP/zoonk"
           node zoonk.js help > /dev/null
-      - name: Publish
+      - name: Send it to npm for approval
         working-directory: apps/cli/dist
-        run: npm publish --access public --provenance
+        run: npm stage publish --access public --provenance
