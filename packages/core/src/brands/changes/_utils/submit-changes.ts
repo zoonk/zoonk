@@ -148,6 +148,11 @@ function listReplaced(change: StoredChange): (EditedField & { before: Json })[] 
     }));
   }
 
+  // A chapter goes with its lessons, one added meanwhile included.
+  if (change.op === "archive" && change.model === "Chapter") {
+    return [{ before: change.state.lessonIds, field: "lessonIds", id: change.id }];
+  }
+
   return "fields" in change && "id" in change
     ? change.fields.map(({ before, field }) => ({ before, field, id: change.id }))
     : [];

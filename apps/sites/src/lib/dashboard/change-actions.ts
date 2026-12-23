@@ -40,9 +40,7 @@ export async function publishEditAction(edit: Unchecked<SeenEdit>) {
 /** Adds or archives something, which replaces nobody's words. */
 export async function publishChangeAction(
   change: Unchecked<
-    | { archive: true; id: string; model: string }
-    | { create: object; model: string }
-    | { id: string; model: string; remove: true }
+    { archive: true; id: string; model: string } | { create: object; model: string }
   >,
 ) {
   const result = await publishBrandChanges({ input: { fixes: [{ changes: [change] }] } });

@@ -1,7 +1,7 @@
 "use client";
 
 import { useDraft } from "@/components/dashboard/use-draft";
-import { publishChangeAction, publishEditAction } from "@/lib/dashboard/change-actions";
+import { publishEditAction } from "@/lib/dashboard/change-actions";
 import { type BrandCourseDetail } from "@zoonk/core/brands/courses/get-brand-course";
 import { TextField } from "@zoonk/editor/changes/text-field";
 import { TheirChange } from "@zoonk/editor/changes/their-change";
@@ -125,7 +125,12 @@ export function ChapterMapDrawer({ map, onClose }: { map: ChapterMap; onClose: (
                 message: t("Mind map deleted"),
                 onPublished: onClose,
                 save: () =>
-                  publishChangeAction({ id: map.id, model: "ChapterMindMap", remove: true }),
+                  publishEditAction({
+                    id: map.id,
+                    model: "ChapterMindMap",
+                    remove: true,
+                    was: saved,
+                  }),
               })
             }
             size="lg"

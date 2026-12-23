@@ -1,4 +1,5 @@
 import { prisma } from "@zoonk/db";
+import { type JsonObject } from "@zoonk/utils/json";
 import { describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
 import { companyWorld } from "../../_test-utils/company-world";
@@ -48,6 +49,39 @@ describe(publishEdits, () => {
     await expect(
       publish(organizationId, { ...order, setLessons: [lessonId, otherLessonId] }),
     ).resolves.toStrictEqual({ status: "changed" });
+  });
+
+  it("keeps a map someone else rewrote, and a chapter someone else added a lesson to", async () => {
+    const { chapterId, chapterMap, lessonId, organizationId, otherLessonId, owner } =
+      await companyWorld();
+
+    await signInAs(owner);
+
+    const map = { id: chapterMap.id, model: "ChapterMindMap" };
+    const { structure } = await prisma.chapterMindMap.findUniqueOrThrow({ where: { id: map.id } });
+    const theirs = { ...(structure as JsonObject), centralIdea: "Their main idea" };
+
+    await expect(
+      publish(organizationId, { ...map, set: { structure: theirs }, was: { structure } }),
+    ).resolves.toMatchObject({ status: "published" });
+
+    await expect(
+      publish(organizationId, { ...map, remove: true, was: { structure } }),
+    ).resolves.toStrictEqual({ status: "changed" });
+
+    await expect(
+      publish(organizationId, { ...map, remove: true, was: { structure: theirs } }),
+    ).resolves.toMatchObject({ status: "published" });
+
+    const chapter = { archive: true, id: chapterId, model: "Chapter" };
+
+    await expect(
+      publish(organizationId, { ...chapter, was: { lessonIds: [lessonId] } }),
+    ).resolves.toStrictEqual({ status: "changed" });
+
+    await expect(
+      prisma.chapterLesson.count({ where: { chapterId, lessonId: otherLessonId } }),
+    ).resolves.toBe(1);
   });
 
   it("refuses an edit that doesn't say what the person saw", async () => {
