@@ -11,6 +11,7 @@ import {
 import { findReachedUsageLimit } from "../../entitlements/_utils/reached-usage-limit";
 import { type RefusedUsage, type UsageDecision } from "../../entitlements/contract";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
+import { COMPANY_WRITER } from "../../library/courses/whole-course";
 import { findOwnSources, giveSources } from "../../library/sources/own-sources";
 import { type LearnerSession, getLearnerSession } from "../../users/get-session";
 import { settleHoldInWrite } from "../billing/holds";
@@ -84,12 +85,20 @@ function findSuggestedProblem({
   problemId: string;
 }) {
   return prisma.brandProblem.findFirst({
-    include: { products: { orderBy: { position: "asc" }, where: OFFERED_PRODUCT } },
+    include: {
+      course: { select: { model: true } },
+      products: { orderBy: { position: "asc" }, where: OFFERED_PRODUCT },
+    },
     where: { ...ANSWERED_PROBLEM, id: problemId, language, organizationId },
   });
 }
 
 type SuggestedProblem = NonNullable<Awaited<ReturnType<typeof findSuggestedProblem>>>;
+
+/** Its products are known, or its company wrote the course that answers it. */
+function isUnderstood({ course, products }: SuggestedProblem): boolean {
+  return products.length > 0 || course?.model === COMPANY_WRITER;
+}
 
 /** What helps with it is known already, so nothing is read and nothing is claimed. */
 async function startFromProblem({
@@ -288,7 +297,7 @@ export async function startBrandRequest({
   }
 
   // The first person to pick a new page's suggestion has it read as if they had typed it.
-  if (!problem || problem.products.length === 0) {
+  if (!problem || !isUnderstood(problem)) {
     const asked = problem ? { ...data, prompt: problem.title, sourceIds: [] } : data;
     const result = await startWithWords({ data: asked, replacing, session });
 

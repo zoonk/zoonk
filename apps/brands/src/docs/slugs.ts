@@ -8,6 +8,7 @@ export const DOC_SLUGS = [
   "antigravity",
   "command-line",
   "asking",
+  "writing-lessons",
   "approving",
   "tools",
   "api",

@@ -28,6 +28,7 @@ https://api.zoonk.com/mcp
 ## Once it's connected
 
 - [What you can ask](/docs/asking)
+- [Let your AI write the lessons](/docs/writing-lessons)
 - [How approval works](/docs/approving)
 - [Everything a tool can do](/docs/tools)
 - [API](/docs/api)

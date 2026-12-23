@@ -12,7 +12,7 @@ import {
   normalizeContentFixMediaNeed,
   readContentFixMedia,
 } from "../media-schema";
-import { type FixScope } from "./fix-scope";
+import { type FixScope, toWriter } from "./fix-scope";
 import { changesLessonOutline, changesLessonPlan, lessonProblem } from "./lesson-problem";
 import { changesLearnerLesson } from "./lesson-version-effect";
 import { type FixUnit, type Json, type Refusal, type Resolution, refuse } from "./resolved-change";
@@ -46,7 +46,12 @@ export function inverseChanges(
     ),
   );
 
-  const context = { fixId: original.id, media, now: original.decidedAt ?? new Date() };
+  const context = {
+    fixId: original.id,
+    media,
+    now: original.decidedAt ?? new Date(),
+    writer: toWriter(scope),
+  };
 
   return contentFixChangesSchema
     .parse(original.changes)
@@ -196,6 +201,7 @@ async function unitProblem(
           outline: changesLessonOutline(changes),
           plan: changesLessonPlan(changes),
           scope,
+          whole: changes.some((change) => change.op === "setScreens"),
         })) ??
     (await deletedExplanationProblem(db, changes)) ??
     (await numericScreenProblem(db, changes)) ??

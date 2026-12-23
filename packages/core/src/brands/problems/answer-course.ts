@@ -9,6 +9,7 @@ import { getAvailableCourseSlug } from "../../library/_utils/available-course-sl
 import { toProvenanceData } from "../../library/_utils/library-rows";
 import { attachChapterToCourseInTransaction } from "../../library/chapters/attach-course-chapter";
 import { getChapterCacheTags } from "../../library/chapters/chapter-cache-tags";
+import { COMPANY_WRITER } from "../../library/courses/whole-course";
 import { planOutlineChapter } from "../../library/curriculum/save-outline-chapter";
 import {
   type ContentAnalytics,
@@ -25,7 +26,34 @@ function getChapterKey({ asked, target }: { asked: Asked; target: AnswerTarget }
   return scopeIdentityKey({ key: getAnswerChapterKey(target), ownerId: getPrivateReaderId(asked) });
 }
 
-export type AnswerCourse = { chapterId: string; courseId: string; status: GenerationStatus };
+export type AnswerCourse = {
+  chapterId: string;
+  courseId: string;
+  /** The company wrote it, so all of its chapters are the answer, not one of ours. */
+  isWhole?: boolean;
+  status: GenerationStatus;
+};
+
+async function findWholeAnswer(
+  db: TransactionClient,
+  target: AnswerTarget,
+): Promise<AnswerCourse | null> {
+  const course =
+    target.kind === "problem"
+      ? await db.course.findFirst({
+          include: {
+            courseChapters: { orderBy: [{ level: "asc" }, { position: "asc" }], take: 1 },
+          },
+          where: { brandProblems: { some: { id: target.id } }, model: COMPANY_WRITER },
+        })
+      : null;
+
+  const [first] = course?.courseChapters ?? [];
+
+  return course && first
+    ? { chapterId: first.chapterId, courseId: course.id, isWhole: true, status: "completed" }
+    : null;
+}
 
 async function findAnswerCourse({
   asked,
@@ -36,6 +64,12 @@ async function findAnswerCourse({
   db: TransactionClient;
   target: AnswerTarget;
 }): Promise<AnswerCourse | null> {
+  const whole = await findWholeAnswer(db, target);
+
+  if (whole) {
+    return whole;
+  }
+
   const identityKey = getChapterKey({ asked, target });
 
   const chapter = await db.chapter.findUnique({

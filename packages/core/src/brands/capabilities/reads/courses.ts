@@ -3,11 +3,19 @@ import { prisma } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { chaptersOwnedBy, lessonsOwnedBy } from "../../../library/_utils/content-organization";
+import { readSavedLessonMap } from "../../../library/lessons/lesson-map";
 import { CURRENT_STEPS } from "../../../library/lessons/lesson-versions";
 import { type BrandActor } from "../../_utils/brand-actor";
 import { contentSeenBy } from "../../_utils/team-only";
 import { nextPageSchema, pageSchema, readPage, toPage } from "../_utils/pages";
 import { defineCapability } from "../define-capability";
+import {
+  SCREEN_PARTS_INCLUDE,
+  lessonPracticeFields,
+  readLessonPractice,
+  screenPartsFields,
+  toScreenParts,
+} from "./lesson-parts";
 
 const audienceSchema = z
   .enum(["public", "team"])
@@ -114,7 +122,10 @@ const outlinedLesson = z.object({
   title: z.string(),
   written: z
     .boolean()
-    .meta({ description: "false: its screens are written when the first person opens it" }),
+    .meta({
+      description:
+        "false: send its screens with Lesson.setScreens, or Zoonk's AI writes them when the first person opens it",
+    }),
 });
 
 const chapterSchema = z.object({
@@ -184,12 +195,10 @@ export const getCourse = defineCapability({
   title: "Course",
 });
 
-const explanationSchema = z.object({ explanation: z.string(), id: uuidSchema() });
-
 export const getLesson = defineCapability({
   command: "lesson",
   description:
-    "One lesson and its screens, as they are now. Read it before proposing a change to a screen, since a change sends whole fields.",
+    "Everything in one lesson, as it is now: its screens, what's behind them, and the questions asked later. Each has the id a change names. Read it before proposing a change, since a change sends whole fields.",
   effect: "read",
   input: z.strictObject({ lessonId: uuidSchema() }),
   name: "get_lesson",
@@ -197,13 +206,23 @@ export const getLesson = defineCapability({
     canDo: z.string().nullable(),
     description: z.string(),
     id: uuidSchema(),
+    ideas: z
+      .array(
+        z.object({
+          about: z
+            .string()
+            .nullable()
+            .meta({ description: "What people read about it before they start" }),
+          label: z.string().nullable(),
+          text: z.string(),
+        }),
+      )
+      .meta({ description: "What it teaches, in the order screens name them" }),
     language: z.string(),
     screens: z.array(
       z.object({
         content: z.json().meta({ description: "Its fields, by the kind of screen" }),
-        explanations: z
-          .array(explanationSchema)
-          .meta({ description: "What people read after a wrong answer (AnswerExplanation ids)" }),
+        ...screenPartsFields,
         id: uuidSchema().meta({ description: "The Step id" }),
         kind: z.string(),
         pictureId: uuidSchema().nullable(),
@@ -212,7 +231,11 @@ export const getLesson = defineCapability({
           .meta({ description: "The practice question (Item) id" }),
       }),
     ),
+    ...lessonPracticeFields,
     title: z.string(),
+    version: z
+      .int()
+      .meta({ description: "What Lesson.setScreens takes as version. 0: nobody wrote it yet" }),
     written: z.boolean(),
   }),
   path: "/lessons/{lessonId}",
@@ -221,9 +244,7 @@ export const getLesson = defineCapability({
     const lesson = await prisma.lesson.findFirst({
       include: {
         steps: {
-          include: {
-            answerExplanations: { orderBy: { id: "asc" }, select: { explanation: true, id: true } },
-          },
+          include: SCREEN_PARTS_INCLUDE,
           orderBy: { position: "asc" },
           where: CURRENT_STEPS,
         },
@@ -239,19 +260,24 @@ export const getLesson = defineCapability({
     return lesson
       ? {
           data: {
+            ...(await readLessonPractice(actor, lessonId)),
             canDo: lesson.canDo,
             description: lesson.description,
             id: lesson.id,
+            ideas: (readSavedLessonMap(lesson.summary)?.ideas ?? []).map(
+              ({ about, label, text }) => ({ about: about ?? null, label: label ?? null, text }),
+            ),
             language: lesson.language,
             screens: lesson.steps.map((step) => ({
+              ...toScreenParts(step),
               content: z.json().parse(step.content),
-              explanations: step.answerExplanations,
               id: step.id,
               kind: step.kind,
               pictureId: step.mediaAssetId,
               questionId: step.itemId,
             })),
             title: lesson.title,
+            version: lesson.steps[0]?.version ?? 0,
             written: lesson.contentStatus === "completed",
           },
           status: "ok",

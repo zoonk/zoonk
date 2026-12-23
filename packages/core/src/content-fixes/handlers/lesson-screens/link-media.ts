@@ -105,7 +105,7 @@ function linkLessonMedia({
 export function resolvePublishedScreens(change: StoredScreens, context: FixContext) {
   const provenance = {
     generatedAt: context.now.toISOString(),
-    model: "staff",
+    model: context.writer,
     promptVersion: "setScreens",
     runId: context.fixId,
   };
@@ -152,7 +152,13 @@ export async function linkVocabularyMedia(
       }
 
       const data = toAudioData(media);
-      const provenance = { model: "staff", promptVersion: "setScreens", runId: context.fixId };
+
+      const provenance = {
+        model: context.writer,
+        promptVersion: "setScreens",
+        runId: context.fixId,
+      };
+
       const where = { audioUrl: null, id: link.id, targetLanguage: link.language };
 
       const saveWord = async () => {

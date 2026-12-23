@@ -32,6 +32,10 @@ function readSkill(text: string): Skill {
     throw new Error("The skill has to start with its name and description");
   }
 
+  if (description.includes(": ")) {
+    throw new Error("A colon in the skill's description ends its YAML, and strict tools refuse it");
+  }
+
   return { description, name, text };
 }
 

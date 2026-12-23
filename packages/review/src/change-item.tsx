@@ -2,6 +2,7 @@ import {
   type ReviewItem,
   type ReviewPart,
 } from "@zoonk/core/brands/changes/get-brand-change-review";
+import { Disclosure } from "@zoonk/ui/components/disclosure";
 import { cn } from "@zoonk/ui/lib/utils";
 import {
   EyeOffIcon,
@@ -124,7 +125,72 @@ const PRESENCE_ICONS = {
   restored: UndoIcon,
 } as const;
 
-function Outline({ description, lessons, title }: Item<"outline">) {
+type OutlineLesson = Item<"outline">["lessons"][number];
+
+function LessonHeading({ canDo, description, title }: Omit<OutlineLesson, "items" | "screens">) {
+  return (
+    <span className="flex flex-col gap-0.5 wrap-anywhere">
+      <span className="font-medium">{title}</span>
+      <span className="text-muted-foreground text-sm font-normal">{description}</span>
+      {canDo && <span className="text-sm font-normal">{canDo}</span>}
+    </span>
+  );
+}
+
+/** Where everything is new, marking every word as new only hides them. */
+function withoutMarks<Told extends OutlineLesson["items"][number]>(item: Told): Told {
+  return {
+    ...item,
+    lines: item.lines.map((line) => ({
+      ...line,
+      before: line.after,
+      correct: line.correct && { after: line.correct.after, before: line.correct.after },
+    })),
+  };
+}
+
+/** Every screen of a lesson that's new, as one read from top to bottom. */
+export function NewLesson({ items, words }: { items: OutlineLesson["items"]; words: ReviewWords }) {
+  return (
+    <div className="flex flex-col divide-y">
+      {items
+        .map((item) => withoutMarks(item))
+        .map((item, index) => (
+          // oxlint-disable-next-line react/no-array-index-key -- a lesson's screens never reorder
+          <div className="py-5 first:pt-0 last:pb-0" key={index}>
+            {item.kind === "screen" ? (
+              <ScreenChange isNewLesson item={item} words={words} />
+            ) : (
+              <ChangeItem item={item} words={words} />
+            )}
+          </div>
+        ))}
+    </div>
+  );
+}
+
+/** A lesson sent whole opens where it's listed, closed at first so a long course can be read. */
+function OutlineRow({ lesson, words }: { lesson: OutlineLesson; words: ReviewWords }) {
+  const { items, screens, ...heading } = lesson;
+
+  return items.length > 0 ? (
+    <Disclosure aside={words.screenCount(screens)} summary={<LessonHeading {...heading} />}>
+      <NewLesson items={items} words={words} />
+    </Disclosure>
+  ) : (
+    <div className="py-4 leading-6">
+      <LessonHeading {...heading} />
+    </div>
+  );
+}
+
+function Outline({
+  item: { description, lessons, title },
+  words,
+}: {
+  item: Item<"outline">;
+  words: ReviewWords;
+}) {
   return (
     <div className="flex flex-col gap-3">
       {title && (
@@ -133,13 +199,11 @@ function Outline({ description, lessons, title }: Item<"outline">) {
           {description && <p className="text-muted-foreground text-sm">{description}</p>}
         </div>
       )}
-      <ol className="flex list-decimal flex-col gap-3 ps-5">
+      <ol className="flex flex-col divide-y border-t">
         {lessons.map((lesson, index) => (
           // oxlint-disable-next-line react/no-array-index-key -- two lessons can share a title, and the list never reorders
-          <li className="wrap-anywhere" key={index}>
-            <span className="font-medium">{lesson.title}</span>
-            <span className="text-muted-foreground block text-sm">{lesson.description}</span>
-            {lesson.canDo && <span className="block text-sm">{lesson.canDo}</span>}
+          <li key={index}>
+            <OutlineRow lesson={lesson} words={words} />
           </li>
         ))}
       </ol>
@@ -202,7 +266,7 @@ export function ChangeItem({ item, words }: { item: ReviewItem; words: ReviewWor
     case "list":
       return <ListChange item={item} words={words} />;
     case "outline":
-      return <Outline {...item} />;
+      return <Outline item={item} words={words} />;
     case "release":
       return <ReleaseMove item={item} words={words} />;
     case "rewrite":

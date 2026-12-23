@@ -1,11 +1,14 @@
 import "server-only";
+import { wordTutorSuggestions } from "@zoonk/player/questions/tutor-suggestion-words";
 import { type ReviewWords } from "@zoonk/review/review-words";
 import { LOCALE_LABELS } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
+import { getAppLocale } from "../i18n/locale";
 
 /** What a company's team reads about its changes, on zoonk.com and in its dashboard alike. */
 export async function getReviewWords(): Promise<ReviewWords> {
   const t = await getExtracted();
+  const suggestions = await wordTutorSuggestions(await getAppLocale());
 
   return {
     drawing: t("A picture for this is still being drawn."),
@@ -54,6 +57,10 @@ export async function getReviewWords(): Promise<ReviewWords> {
       description: t("Description"),
       example: t("Example answer"),
       explorer: t("Something to play with"),
+      highlight: t({
+        description: "In a change to a lesson: a sentence of a screen that's framed or underlined.",
+        message: "Highlighted",
+      }),
       language: t({
         description: "[language-label] The language something is in.",
         message: "Language",
@@ -68,13 +75,27 @@ export async function getReviewWords(): Promise<ReviewWords> {
         message: "From",
       }),
       place: t({ description: "Where a job is, such as a city.", message: "Place" }),
+      problem: t({
+        description:
+          "In a change that adds a course: what customers struggle with that it answers.",
+        message: "Answers",
+      }),
       product: t("Product"),
       question: t({
         description:
           "The question a company's page asks its visitors, such as “What do you want to do with Marlowick?”.",
         message: "Your page’s question",
       }),
+      source: t({
+        description: "In a change to a lesson: where what a screen says comes from.",
+        message: "Source",
+      }),
       status: t({ description: "Whether a job is open or closed.", message: "Status" }),
+      suggestion: t({
+        description:
+          "In a change to a lesson: the button someone taps for this answer, such as “Explain it more simply”.",
+        message: "When someone taps",
+      }),
       team: t({ description: "The team a job is in, such as Support.", message: "Team" }),
       title: t("Title"),
       topic: t("Topic"),
@@ -91,6 +112,12 @@ export async function getReviewWords(): Promise<ReviewWords> {
     replacesEdit: t("You edited this lesson. Your changes will be replaced."),
     rewrites: t("Lessons to write again"),
     right: t("Right answer"),
+    screenCount: (count) =>
+      t({
+        description: "Beside a lesson's title: how many screens it has.",
+        message: "{count, plural, one {# screen} other {# screens}}",
+        values: { count },
+      }),
     screens: { added: t("New"), changed: t("Changed"), removed: t("Removed") },
     units: {
       brandPage: t("Your page"),
@@ -110,6 +137,7 @@ export async function getReviewWords(): Promise<ReviewWords> {
           message: "Open",
         }),
       },
+      suggestion: Object.fromEntries(suggestions.map(({ id, label }) => [id, label])),
       topic: { culture: t("How you work"), product: t("Help with your products") },
     },
     words: t("Words in this lesson"),

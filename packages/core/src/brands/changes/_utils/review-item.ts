@@ -14,17 +14,24 @@ export type ReviewPart =
   | "description"
   | "example"
   | "explorer"
+  | "highlight"
   | "language"
   | "name"
   | "origin"
   | "place"
+  | "problem"
   | "product"
   | "question"
+  | "source"
   | "status"
+  | "suggestion"
   | "team"
   | "title"
   | "topic"
   | "website";
+
+/** What one lesson's screens say, with its map of ideas. */
+export type LessonItem = Extract<ReviewItem, { kind: "lesson" | "screen" }>;
 
 export type ReviewItem =
   | { after: string | null; before: string | null; kind: "field"; part: ReviewPart | null }
@@ -36,6 +43,8 @@ export type ReviewItem =
     }
   | {
       change: "added" | "changed" | "removed";
+      /** What it shows beside its own words, when that changes: its highlights and its source. */
+      facts: { after: string | null; before: string | null; part: "highlight" | "source" }[];
       /** Something changes that no line or picture shows, such as how an activity works. */
       hasUnseen: boolean;
       kind: "screen";
@@ -60,6 +69,14 @@ export type ReviewItem =
   | {
       description: string | null;
       kind: "outline";
-      lessons: { canDo: string | null; description: string; title: string }[];
+      lessons: {
+        canDo: string | null;
+        description: string;
+        /** Empty when our AI writes it later, once the first person reaches it. */
+        items: LessonItem[];
+        /** How many screens `items` shows. */
+        screens: number;
+        title: string;
+      }[];
       title: string | null;
     };

@@ -6,7 +6,7 @@ import { toCheckQuestion } from "../../../library/steps/_utils/check-question";
 import { STEP_CONTRACT_VERSION } from "../../../library/steps/contract/step-contract";
 import { type ContentFixEffect } from "../../contract";
 import { redrawTableReads } from "../screen-content";
-import { prepareAdded } from "./added";
+import { fillAddedContent, prepareAdded } from "./added";
 import { checkBasis, remapBasis } from "./basis";
 import { setContent } from "./content";
 import { mapIdeas, remapMarks } from "./ideas";
@@ -60,7 +60,10 @@ function draftScreen({
 }): Screen {
   return {
     ...base,
-    content: entry.content ?? base.content,
+    content:
+      "kind" in entry
+        ? fillAddedContent({ content: entry.content ?? {}, kind: entry.kind })
+        : (entry.content ?? base.content),
     id,
     position,
     ...(entry.citation !== undefined && {
@@ -142,13 +145,35 @@ function updateCheckLink({
   newItems.push({ id, question, skillId: screen.skillId });
 }
 
+/** A check that can be asked on its own joins the questions practice and review pick from. */
+function askInPractice({
+  allocatedItemId,
+  newItems,
+  screen,
+}: {
+  allocatedItemId?: string | null;
+  newItems: StoredScreens["newItems"];
+  screen: Screen;
+}) {
+  const question =
+    screen.kind === "check" && !screen.itemId ? toCheckQuestion(screen.content) : null;
+
+  if (question && screen.skillId) {
+    screen.itemId = allocatedItemId ?? randomUUID();
+    newItems.push({ id: screen.itemId, question, skillId: screen.skillId });
+  }
+}
+
 export function buildScreens({
+  asksInPractice,
   lesson,
   list,
   vocabulary,
   allocated,
   problems,
 }: {
+  /** Whether a new check that doesn't say `standsAlone` is one practice may ask. */
+  asksInPractice: boolean;
   lesson: ScreenLesson;
   list: ScreenList;
   vocabulary: Vocabulary;
@@ -216,6 +241,10 @@ export function buildScreens({
     });
 
     updateCheckLink({ allocatedItemId: allocatedScreen?.itemId, item, newItems, screen });
+
+    if ("kind" in entry && (entry.standsAlone ?? asksInPractice)) {
+      askInPractice({ allocatedItemId: allocatedScreen?.itemId, newItems, screen });
+    }
 
     screen.sources = redrawTableReads({
       after: screen.content,

@@ -3,6 +3,7 @@ import { type TransactionClient, prisma, sql } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { oweFollowUps } from "../follow-ups/owe-follow-ups";
 import { findActiveGoalId } from "../goals/_utils/goal-view";
+import { chapterWrittenByCompany } from "../library/lessons/company-written";
 import { type FinishedChapter } from "../sessions/completion-contract";
 import { chapterLessonStats } from "./_utils/chapter-lesson-stats";
 import { drawableChapter } from "./_utils/drawable-chapter";
@@ -13,7 +14,8 @@ type FinishedChapterRow = FinishedChapter & { owesMap: boolean };
 /**
  * Pass the write's transaction and the plan items it just marked done or tested out: returns the
  * chapters that write finished which a map can draw, and owes the map of each whose lessons are all written
- * or set aside and that has no map ready. The follow-up checks the owner's liveness outside the
+ * or set aside and that has no map ready, unless its company wrote them all: then only a learner's
+ * tap draws one. The follow-up checks the owner's liveness outside the
  * completion transaction and joins an active run for free, just as a tap does.
  */
 export async function settleFinishedChapters(
@@ -40,7 +42,7 @@ export async function settleFinishedChapters(
         SELECT 1 FROM chapter_mind_maps mm
         WHERE mm.chapter_id = pc.chapter_id
           AND (mm.status = 'completed' OR mm.redraw_owed_at IS NOT NULL)
-      ) AS "owesMap"
+      ) AND NOT ${chapterWrittenByCompany(sql`pc.chapter_id`)} AS "owesMap"
     FROM (${planChapters(goals)}) pc
     JOIN goals g ON g.id = pc.goal_id
     JOIN library_chapters c ON c.id = pc.chapter_id

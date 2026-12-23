@@ -1,4 +1,6 @@
 import { randomUUID } from "node:crypto";
+import { type StepKind } from "@zoonk/db";
+import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import { isAnswerableStep } from "../../../lesson-player/lesson-run";
 import { toScreenQuestion } from "../../../library/lessons/_utils/screen-question-item";
@@ -6,6 +8,33 @@ import { toMathCheckContent } from "../../../library/steps/_utils/math-check-con
 import { type Screen, type ScreenList, type StoredScreens } from "./schema";
 import { type ScreenLesson } from "./snapshot";
 import { type resolveVocabulary } from "./vocabulary";
+
+const HAS_BASIS: ReadonlySet<StepKind> = new Set(["check", "typedAnswer"]);
+const FIRST_OPTION_ID = "a".codePointAt(0) ?? 0;
+
+/** What a screen's writer may leave out: which option is which, and the sentence a question rests on. */
+export function fillAddedContent({
+  content,
+  kind,
+}: {
+  content: Screen["content"];
+  kind: StepKind;
+}): Screen["content"] {
+  const { options } = content;
+
+  return {
+    ...(HAS_BASIS.has(kind) && Object.keys(content).length > 0 && { basis: null }),
+    ...content,
+    ...((kind === "check" || kind === "hook") &&
+      Array.isArray(options) && {
+        options: options.map((option, index) =>
+          isJsonObject(option)
+            ? { id: String.fromCodePoint(FIRST_OPTION_ID + index), ...option }
+            : option,
+        ),
+      }),
+  };
+}
 
 type Added = {
   entry: Extract<ScreenList["screens"][number], { kind: string }>;

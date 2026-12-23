@@ -5,6 +5,7 @@ import { getEntitlementViewer } from "../../entitlements/_utils/entitlement-view
 import { type RefusedUsage, isRefusedUsage } from "../../entitlements/contract";
 import { createGoal } from "../../goals/_utils/create-goal-records";
 import { getLearnerSession } from "../../users/get-session";
+import { STARTS_AT_LESSON_ONE } from "../courses/company-start";
 import { findMissingConsent, makeCurrent } from "./_utils/company-start";
 import { readBrandUnderstanding } from "./_utils/read-understanding";
 import { findOwnedRequest, getAnswerTarget } from "./_utils/request-view";
@@ -27,7 +28,7 @@ function toGoalDraft({
   title: string;
 }) {
   return {
-    details: {},
+    details: course.isWhole ? STARTS_AT_LESSON_ONE : {},
     displayName: title,
     kind: "learn" as const,
     language: draft.language,
@@ -108,7 +109,9 @@ export async function startBrandPlan({
     courseStart: {
       country: null,
       courseId: course.courseId,
-      details: { chapterId: course.chapterId, endChapterId: course.chapterId },
+      details: course.isWhole
+        ? { chapterId: null }
+        : { chapterId: course.chapterId, endChapterId: course.chapterId },
     },
     draft: toGoalDraft({ course, draft, title }),
     id: goalId,

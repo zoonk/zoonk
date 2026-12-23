@@ -1,12 +1,16 @@
+import { getBrandAmounts } from "@zoonk/brand-prices/amounts";
+import { useBrandPriceLines } from "@zoonk/brand-prices/price-lines";
 import {
   type BrandChangeReview,
   type NewMedia,
 } from "@zoonk/core/brands/changes/get-brand-change-review";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { ChangesReview } from "@zoonk/review/changes-review";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { formatPrice } from "@zoonk/utils/currency";
 import { getExtracted } from "next-intl/server";
 import { getAppLocale } from "../i18n/locale";
+import { PriceRows } from "./price-rows";
 import { getReviewWords } from "./review-words";
 
 /** While some wait, one a newer change took the place of has nothing left to decide. */
@@ -171,6 +175,17 @@ async function getOutcomes(changes: BrandChangeReview["changes"]) {
     : { stale };
 }
 
+async function LimitNote() {
+  const t = await getExtracted();
+
+  return t({
+    description:
+      "Beside a change whose new lessons or pictures go on the company's bill. “This” is that change's work.",
+    message:
+      "Your monthly limit is full, so this waits until you raise it or your next billing month starts.",
+  });
+}
+
 /** What saying yes adds to the bill, while someone can still say no. */
 async function Cost({ cents, limitReached }: { cents: number; limitReached: boolean }) {
   const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
@@ -182,31 +197,49 @@ async function Cost({ cents, limitReached }: { cents: number; limitReached: bool
       })}
       {limitReached && (
         <span className="block">
-          {t({
-            description:
-              "Beside a change whose new lessons or pictures go on the company's bill. “This” is that change's work.",
-            message:
-              "Your monthly limit is full, so this waits until you raise it or your next billing month starts.",
-          })}
+          <LimitNote />
         </span>
       )}
     </p>
   );
 }
 
+/** What the lessons a change brings cost: our AI's work on them, and each one someone finishes. */
+function NewLessonPrices({ aiCents }: { aiCents: number }) {
+  const locale = useAppLocale();
+  const { ai, lesson } = useBrandPriceLines(locale, { ...getBrandAmounts(), newLessonAi: aiCents });
+
+  return (
+    <PriceRows
+      large
+      rows={[
+        { amount: aiCents === 0 ? formatPrice(0, "usd", locale) : ai.price, name: ai.name },
+        { amount: lesson.price, name: lesson.name, note: lesson.note },
+      ]}
+    />
+  );
+}
+
 /** Each change as people will see it, and what came of it when they didn't all end the same way. */
 export async function ReviewedChanges(review: BrandChangeReview) {
+  const { costCents, limitReached, mediaCents, newLessonsCents, waitingIds } = review;
   const changes = listShown(review);
   const [words, notes] = await Promise.all([getReviewWords(), getOutcomes(changes)]);
 
   return (
     <>
       <ChangesReview changes={changes} notes={notes} words={words} />
-      {review.costCents > 0 && review.waitingIds.length > 0 && (
-        <Cost cents={review.costCents} limitReached={review.limitReached} />
+      {costCents > 0 && waitingIds.length > 0 && (
+        <Cost cents={costCents} limitReached={limitReached} />
       )}
-      {review.mediaCents > 0 && (
-        <Cost cents={review.mediaCents} limitReached={review.limitReached} />
+      {newLessonsCents !== null && <NewLessonPrices aiCents={newLessonsCents} />}
+      {newLessonsCents === null && mediaCents > 0 && (
+        <Cost cents={mediaCents} limitReached={limitReached} />
+      )}
+      {newLessonsCents !== null && mediaCents > 0 && limitReached && (
+        <p>
+          <LimitNote />
+        </p>
       )}
     </>
   );

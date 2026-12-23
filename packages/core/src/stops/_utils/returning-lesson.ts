@@ -11,6 +11,7 @@ import {
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { loadQuestionBank } from "../../library/items/load-question-bank";
 import { type QuestionBank, getQuestionOwner } from "../../library/items/question-bank";
+import { leaveOutCompanyWritten } from "../../library/lessons/company-written";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import {
   SECOND_TAKE_KEY_WHERE,
@@ -280,9 +281,12 @@ export async function loadReturningLesson(input: Input): Promise<ReturningStop |
   return (await findAskedRedo(input)) ?? findSecondTake(input);
 }
 
-/** Asks for one lesson at a time that teaches a missed skill another way: the first with none written or failed. */
+/**
+ * Asks for one lesson at a time that teaches a missed skill another way: the first with none written
+ * or failed. What a company wrote itself is taught only its way.
+ */
 export async function listSecondTakesOwed(input: Input): Promise<FollowUp[]> {
-  const due = await listSecondTakesDue(input);
+  const due = await leaveOutCompanyWritten(await listSecondTakesDue(input), input.client);
 
   if (due.length === 0) {
     return [];

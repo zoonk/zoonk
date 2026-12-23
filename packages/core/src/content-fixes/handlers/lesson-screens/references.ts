@@ -4,20 +4,8 @@ import { type FixScope } from "../../_utils/fix-scope";
 import { type ScreenSnapshot, type StoredScreens } from "./schema";
 
 /** What a lesson may show: public material, and a company's private material in its team's lessons. */
-async function readableByItsLearners(
-  db: TransactionClient,
-  { lessonId, scope }: { lessonId: string; scope: FixScope },
-) {
-  if (scope.kind === "staff") {
-    return { visibility: "public" as const };
-  }
-
-  const { visibility } = await db.lesson.findUniqueOrThrow({
-    select: { visibility: true },
-    where: { id: lessonId },
-  });
-
-  return visibility === "private"
+function readableByItsLearners({ scope, teamOnly }: { scope: FixScope; teamOnly: boolean }) {
+  return scope.kind === "company" && teamOnly
     ? { OR: [{ visibility: "public" as const }, { organizationId: scope.organizationId }] }
     : { visibility: "public" as const };
 }
@@ -27,19 +15,19 @@ export async function checkScreenReferences(
   {
     before,
     after,
-    lessonId,
     mediaLinks = [],
     newItems,
     problems,
     scope,
+    teamOnly,
   }: Pick<StoredScreens, "before" | "after" | "newItems"> & {
-    lessonId: string;
     mediaLinks?: StoredScreens["mediaLinks"];
     problems: string[];
     scope: FixScope;
+    teamOnly: boolean;
   },
 ) {
-  const readable = await readableByItsLearners(db, { lessonId, scope });
+  const readable = readableByItsLearners({ scope, teamOnly });
 
   const mediaIds = after.screens.flatMap((screen) => [
     ...(screen.mediaAssetId ? [screen.mediaAssetId] : []),

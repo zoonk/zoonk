@@ -131,12 +131,24 @@
       "lessonId"
     ],
     "command": "lesson",
-    "description": "One lesson and its screens, as they are now. Read it before proposing a change to a screen, since a change sends whole fields.",
+    "description": "Everything in one lesson, as it is now: its screens, what's behind them, and the questions asked later. Each has the id a change names. Read it before proposing a change, since a change sends whole fields.",
     "file": false,
     "method": "GET",
     "options": [],
     "path": "/lessons/{lessonId}",
     "summary": "One lesson's screens"
+  },
+  {
+    "arguments": [
+      "chapterId"
+    ],
+    "command": "chapter map",
+    "description": "The map of a chapter, which people see after finishing it: its words, branch by branch. Many chapters have none, since it's drawn when someone asks.",
+    "file": false,
+    "method": "GET",
+    "options": [],
+    "path": "/chapters/{chapterId}/map",
+    "summary": "One chapter's map"
   },
   {
     "arguments": [],
@@ -253,10 +265,18 @@
   {
     "arguments": [],
     "command": "changes options",
-    "description": "Everything that can be changed, by model: each operation's rules, fields and an example. A lesson's screen is a Step, and its practice question an Item. Read the models you need before check_changes or propose_changes. In your company's lessons, new pictures, recordings and icons are made only once an admin asks for them, and a changed screen keeps the example box that still fits: `remark` isn't available.",
+    "description": "Everything that can be changed, by model: each operation's rules, fields and an example. A lesson's screen is a Step, and its practice question an Item. Before writing a lesson's screens, ask for guide: lesson, which says how with a whole example. Read the models you need before check_changes or propose_changes. In your company's lessons, new pictures, recordings and icons are made only once an admin asks for them, and a changed screen keeps the example box that still fits: `remark` isn't available.",
     "file": false,
     "method": "GET",
     "options": [
+      {
+        "about": "lesson: how to write a lesson's screens so people learn from them, with a whole example. Alone, it leaves the models out",
+        "choices": [
+          "lesson"
+        ],
+        "name": "guide",
+        "type": "string"
+      },
       {
         "about": "Only these, by comma, such as Course,Lesson; all when left out",
         "name": "models",

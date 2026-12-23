@@ -13,6 +13,7 @@ import {
   splitStatuteArticles,
   toStatuteShortName,
 } from "../../exams/statutes/statute-articles";
+import { WRITTEN_BY_COMPANY } from "../lessons/company-written";
 import { type FlaggedItemRewrite, listFlaggedItemRewrites } from "./flagged-items";
 
 const MAX_FLAGGED_LESSONS = 10;
@@ -145,10 +146,13 @@ async function toDrillGroups({
   );
 }
 
-/** A company's lessons wait while its limit is full, and leave this run's places to the others. */
+/**
+ * A company's lessons wait while its limit is full, and leave this run's places to the others. One it
+ * wrote itself is never written over unasked.
+ */
 async function listFlaggedLessons(openFlags: ContentReviewFlagWhereInput) {
   const flagged = {
-    NOT: { organization: { hiddenFrom: { isNot: null } } },
+    NOT: [{ organization: { hiddenFrom: { isNot: null } } }, WRITTEN_BY_COMPANY],
     contentStatus: "completed" as const,
     reviewFlags: { some: openFlags },
   };

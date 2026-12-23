@@ -10,7 +10,7 @@ import {
 } from "../media-schema";
 import { applyFixChanges, lockFixPlans, lockFixRows } from "./apply-content-fix";
 import { changedSince } from "./changed-since";
-import { type FixScope, ofScope } from "./fix-scope";
+import { type FixScope, ofScope, toWriter } from "./fix-scope";
 import { readFixedQuestions, refreshMistakesAfterFix } from "./fixed-questions";
 import { resolveContentFix, storedChange } from "./prepare-content-fix";
 import { readyFixMedia } from "./ready-fix-media";
@@ -172,7 +172,7 @@ export function applyApprovedFix({
 
     await applyFixChanges(tx, {
       changes: prepared.changes,
-      context: { deciderId, fixId, media: prepared.produced, now },
+      context: { deciderId, fixId, media: prepared.produced, now, writer: toWriter(scope) },
       unit,
     });
 

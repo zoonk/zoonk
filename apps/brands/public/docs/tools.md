@@ -14,6 +14,7 @@ The same things from your AI, the [command line](/docs/command-line) (`npx zoonk
 | Your courses, and how many people started each | `list_courses` | `brand courses` | `GET /courses` |
 | One course's chapters and lessons | `get_course` | `brand course` | `GET /courses/{courseId}` |
 | One lesson's screens | `get_lesson` | `brand lesson` | `GET /lessons/{lessonId}` |
+| One chapter's map | `get_chapter_map` | `brand chapter map` | `GET /chapters/{chapterId}/map` |
 | What your lessons are written from | `list_documents` | `brand documents` | `GET /documents` |
 | Your job openings | `list_openings` | `brand openings` | `GET /openings` |
 | People who agreed you see them | `list_people` | `brand people` | `GET /people` |

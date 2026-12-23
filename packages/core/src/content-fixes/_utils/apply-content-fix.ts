@@ -104,8 +104,9 @@ export async function lockFixRows(
 const TAKES_LESSONS_AWAY = new Set(["archive", "restore"]);
 
 /**
- * An exam's wordings and shared graphs change with its learners' plans, and a company's archived
- * lesson leaves the plans reading it, so those lock before the fix's own rows.
+ * An exam's wordings and shared graphs change with its learners' plans, a company's archived lesson
+ * leaves the plans reading it, and one our AI gave up on can be planned again once the company
+ * writes it, so those lock before the fix's own rows.
  */
 export async function lockFixPlans(
   tx: TransactionClient,
@@ -124,6 +125,18 @@ export async function lockFixPlans(
       lessonIds: archived.flatMap(({ lessonIds = [] }) => lessonIds),
       skillIds: archived.flatMap(({ skillIds = [] }) => skillIds),
     });
+  }
+
+  const setAside = await tx.lesson.findMany({
+    select: { id: true },
+    where: {
+      id: { in: changes.flatMap((change) => (change.op === "setScreens" ? [change.id] : [])) },
+      setAsideAt: { not: null },
+    },
+  });
+
+  if (setAside.length > 0) {
+    await markReadingPlansChanged(tx, { lessonIds: setAside.map(({ id }) => id) });
   }
 
   if (blueprintId && changes.every((change) => change.model === "ExamBlueprintWords")) {

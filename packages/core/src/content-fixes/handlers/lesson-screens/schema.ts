@@ -58,7 +58,12 @@ const sentence = z.object({
 
 const idea = z.union([
   z.strictObject({ from: z.int().nonnegative() }),
-  z.strictObject({ from: z.int().nonnegative().optional(), label: text, text }),
+  z.strictObject({
+    about: text.optional(),
+    from: z.int().nonnegative().optional(),
+    label: text,
+    text,
+  }),
 ]);
 
 const numeric = GENERATED_ITEM_SCHEMAS.numeric
@@ -68,6 +73,12 @@ const numeric = GENERATED_ITEM_SCHEMAS.numeric
 const common = {
   citation: z.strictObject({ page: sourcePageSchema, sourceId: idSchema }).nullable().optional(),
   content: content.optional(),
+  /** Sentences of an explanation or worked example that stand out: one framed, one underlined. */
+  highlight: z
+    .strictObject({ example: text.nullable().optional(), underline: text.nullable().optional() })
+    .optional(),
+  /** Only taken off: an icon comes from the library's drawings. */
+  icon: z.null().optional(),
   idea: z.int().nonnegative().nullable().optional(),
   mediaAssetId: idSchema.nullable().optional(),
   picture: stepImageRequestSchema.optional(),
@@ -81,8 +92,21 @@ const added = z.strictObject({
   numeric: numeric.optional(),
   sentence: text.optional(),
   skillId: idSchema.optional(),
+  /** Practice and review ask a multiple-choice check too, unless it needs the lesson's other screens. */
+  standsAlone: z.boolean().optional(),
   word: text.optional(),
 });
+
+const MAX_WRITTEN_SCREENS = 30;
+
+/** A whole lesson, for one that's being added. */
+export const writtenScreensFields = {
+  ideas: z
+    .array(z.strictObject({ label: text, text }))
+    .min(1)
+    .optional(),
+  screens: z.array(added).min(1).max(MAX_WRITTEN_SCREENS).optional(),
+};
 
 export const setScreensSchema = z.strictObject({
   ideas: z.array(idea).min(1).optional(),
@@ -97,7 +121,8 @@ export const setScreensSchema = z.strictObject({
       ]),
     )
     .optional(),
-  version: z.int().positive(),
+  /** 0 for a lesson nobody wrote yet. */
+  version: z.int().nonnegative(),
   words: z
     .array(
       z.union([
@@ -191,8 +216,22 @@ export const storedScreensSchema = z.object({
   newItems: z.array(z.object({ id: idSchema, question: screenQuestionSchema, skillId: idSchema })),
   op: z.literal("setScreens"),
   proposal: setScreensSchema.nullable(),
+  /** For an undo: the screens it puts back, in order, whose saved answers come back with them. */
+  restores: z.array(idSchema).optional(),
 });
 export type Screen = z.infer<typeof screen>;
 export type ScreenSnapshot = z.infer<typeof snapshotSchema>;
 export type ScreenList = z.infer<typeof setScreensSchema>;
 export type StoredScreens = z.infer<typeof storedScreensSchema>;
+
+/** Every row a screen list points at. A screen's content holds only option ids, which are its own. */
+export function rowsNamedIn({
+  screens,
+  sentences,
+  words,
+}: Pick<ScreenList, "screens" | "sentences" | "words">) {
+  return [
+    ...screens.map(({ content: _content, ...named }) => named),
+    ...[...(sentences ?? []), ...(words ?? [])].map((row) => ("id" in row ? row.id : null)),
+  ];
+}

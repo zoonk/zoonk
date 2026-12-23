@@ -1,3 +1,5 @@
+import { COMPANY_WRITER, STAFF_WRITER } from "../../library/courses/whole-course";
+
 /**
  * Whose content a change may touch and who reviews it: Zoonk's staff or one company's team. Without
  * `seesTeam`, what only the team sees is like what isn't there.
@@ -27,4 +29,8 @@ export function isPrivateTo(
 /** Whether a new row is for the team alone, before it exists to be asked. */
 export function isForTeam(row: unknown): boolean {
   return typeof row === "object" && row !== null && "audience" in row && row.audience === "team";
+}
+
+export function toWriter(scope: FixScope): typeof COMPANY_WRITER | typeof STAFF_WRITER {
+  return scope.kind === "company" ? COMPANY_WRITER : STAFF_WRITER;
 }

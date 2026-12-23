@@ -84,10 +84,7 @@ export function validatePicture({
   for (const option of getOptionPictureRequests(screen)) {
     if (
       !previousOptions.some(
-        (old) =>
-          old.optionId === option.optionId &&
-          old.prompt === option.prompt &&
-          old.alt === option.alt,
+        (old) => old.optionId === option.optionId && old.prompt === option.prompt,
       )
     ) {
       problems.push(

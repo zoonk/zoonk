@@ -3,10 +3,17 @@ import { type ContentFixUnit, prisma } from "@zoonk/db";
 import { collectJsonStrings } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type StoredChange } from "../../../content-fixes/contract";
+import { type BrandActor } from "../../_utils/brand-actor";
+import { contentSeenBy } from "../../_utils/team-only";
+import { readScreenTexts } from "./screen-lines";
 
 export type ReviewPicture = { alt: string | null; url: string };
 
 export type ReviewNames = {
+  /** How the screen opens that an answer, an explanation or a drawing sits beside, by either's id. */
+  beside: ReadonlyMap<string, string>;
+  /** The pictures drawn for this change, by the key its screens ask for them with. */
+  drawn?: ReadonlyMap<string, ReviewPicture>;
   /** What a practice question asks, for a change that only names it. */
   questions: ReadonlyMap<string, unknown>;
   pictures: ReadonlyMap<string, ReviewPicture>;
@@ -19,10 +26,12 @@ export async function loadReviewNames({
   changes,
   organizationId,
   units,
+  viewer,
 }: {
   changes: readonly StoredChange[];
   organizationId: string;
   units: readonly { unit: ContentFixUnit; unitId: string }[];
+  viewer: Pick<BrandActor, "seesTeam">;
 }): Promise<ReviewNames> {
   const ids = [
     ...new Set([
@@ -45,6 +54,8 @@ export async function loadReviewNames({
     steps,
     pictures,
     items,
+    sources,
+    skills,
   ] = await Promise.all([
     prisma.course.findMany({ select: { id: true, title: true }, where: own }),
     prisma.chapter.findMany({ select: { id: true, title: true }, where: own }),
@@ -54,11 +65,39 @@ export async function loadReviewNames({
     prisma.brandOpening.findMany({ select: { id: true, title: true }, where: own }),
     prisma.brandProblem.findMany({ select: { id: true, title: true }, where: own }),
     prisma.step.findMany({
-      select: { id: true, mediaAssetId: true, position: true },
-      where: { ...where, lesson: { organizationId } },
+      select: {
+        answerExplanations: { select: { id: true }, where },
+        content: true,
+        id: true,
+        mediaAssetId: true,
+        position: true,
+        sharedTutorAnswers: { select: { id: true }, where },
+        tutorFigures: { select: { id: true }, where },
+      },
+      where: {
+        OR: [
+          where,
+          { answerExplanations: { some: where } },
+          { sharedTutorAnswers: { some: where } },
+          { tutorFigures: { some: where } },
+        ],
+        lesson: { organizationId },
+      },
     }),
     prisma.mediaAsset.findMany({ select: { alt: true, id: true, url: true }, where }),
     prisma.item.findMany({ select: { content: true, id: true }, where: own }),
+    prisma.source.findMany({
+      select: { id: true, title: true },
+      where: { ...where, ownerId: null },
+    }),
+    prisma.lessonSkill.findMany({
+      orderBy: { lessonId: "asc" },
+      select: { lesson: { select: { title: true } }, skillId: true },
+      where: {
+        lesson: { organizationId, ownerId: null, ...contentSeenBy(viewer) },
+        skillId: { in: ids },
+      },
+    }),
   ]);
 
   const stepPictures = steps.flatMap((step) => step.mediaAssetId ?? []);
@@ -71,14 +110,32 @@ export async function loadReviewNames({
         })
       : [];
 
+  const beside = steps.flatMap((step) => {
+    const [opening] = readScreenTexts(step.content);
+    const parts = [step.answerExplanations, step.sharedTutorAnswers, step.tutorFigures].flat();
+
+    return opening ? [step, ...parts].map(({ id }): [string, string] => [id, opening.text]) : [];
+  });
+
   return {
+    beside: new Map(beside),
     pictures: new Map([...pictures, ...shown].map(({ alt, id, url }) => [id, { alt, url }])),
     questions: new Map(items.map(({ content, id }) => [id, content])),
-    screens: new Map(steps.map(({ id, ...step }) => [id, step])),
+    screens: new Map(
+      steps.map(({ id, mediaAssetId, position }) => [id, { mediaAssetId, position }]),
+    ),
     titles: new Map([
-      ...[...courses, ...chapters, ...lessons, ...documents, ...openings, ...problems].map(
-        (row): [string, string] => [row.id, row.title],
-      ),
+      // What a lesson teaches is told under that lesson.
+      ...skills.map((row): [string, string] => [row.skillId, row.lesson.title]),
+      ...[
+        ...courses,
+        ...chapters,
+        ...lessons,
+        ...documents,
+        ...openings,
+        ...problems,
+        ...sources,
+      ].map((row): [string, string] => [row.id, row.title]),
       ...products.map((row): [string, string] => [row.id, row.name]),
     ]),
   };

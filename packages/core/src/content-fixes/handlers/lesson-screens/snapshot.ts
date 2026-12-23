@@ -1,7 +1,7 @@
 import { type Step, type TransactionClient } from "@zoonk/db";
 import { loadLessonDataTables } from "../../../library/data-tables/load-data-tables";
 import { CURRENT_STEPS } from "../../../library/lessons/lesson-versions";
-import { snapshotSchema } from "./schema";
+import { type ScreenSnapshot, snapshotSchema } from "./schema";
 
 function provenanceOf({
   generatedAt,
@@ -15,7 +15,13 @@ function provenanceOf({
 export async function readLessonScreens(db: TransactionClient, id: string) {
   const lesson = await findLessonScreens(db, id);
 
-  return lesson && { ...toScreenLesson(lesson), tables: await loadLessonDataTables(id, db) };
+  return (
+    lesson && {
+      ...toScreenLesson(lesson),
+      tables: await loadLessonDataTables(id, db),
+      teamOnly: lesson.visibility === "private",
+    }
+  );
 }
 
 async function findLessonScreens(db: TransactionClient, id: string) {
@@ -38,6 +44,7 @@ async function findLessonScreens(db: TransactionClient, id: string) {
       summary: true,
       targetLanguage: true,
       title: true,
+      visibility: true,
       words: { include: { word: true }, orderBy: { position: "asc" } },
     },
     where: { id },
@@ -71,4 +78,23 @@ function toScreenLesson(lesson: NonNullable<Awaited<ReturnType<typeof findLesson
     title: lesson.title,
   };
 }
-export type ScreenLesson = NonNullable<Awaited<ReturnType<typeof readLessonScreens>>>;
+
+const NO_SCREENS: ScreenSnapshot = {
+  screens: [],
+  sentences: [],
+  summary: null,
+  version: 0,
+  words: [],
+};
+
+/** A lesson that's being added, which has no row to read yet. */
+export function toNewScreenLesson(
+  lesson: Pick<ScreenLesson, "language" | "skillIds" | "targetLanguage" | "title">,
+): ScreenLesson {
+  return { ...lesson, before: NO_SCREENS, items: new Map(), tables: [] };
+}
+
+export type ScreenLesson = Omit<
+  NonNullable<Awaited<ReturnType<typeof readLessonScreens>>>,
+  "teamOnly"
+>;

@@ -6,6 +6,7 @@ import { type TransactionClient, sql } from "@zoonk/db";
 import { after as afterResponse } from "next/server";
 import { z } from "zod";
 import { startMindMapRedraw } from "../../follow-ups/follow-up-starter";
+import { type FixScope, isPrivateTo } from "../_utils/fix-scope";
 import {
   type Json,
   PRIVATE_CONTENT,
@@ -97,7 +98,7 @@ export function checkOutline({
 export const RUNNING_MAP =
   "Wait for the current mind-map run before fixing its text. If that run died, the map frees up when a learner asks for it again or its owed redraw is settled by the daily sweep.";
 
-async function loadMap(db: TransactionClient, id: string) {
+async function loadMap(db: TransactionClient, id: string, scope: FixScope) {
   const row = await db.chapterMindMap.findUnique({
     include: { chapter: { select: { ownerId: true, visibility: true } } },
     where: { id },
@@ -107,7 +108,7 @@ async function loadMap(db: TransactionClient, id: string) {
     return { problem: `No ${MODEL} with id ${id}.` };
   }
 
-  if (row.chapter.ownerId || row.chapter.visibility !== "public") {
+  if (isPrivateTo(scope, row.chapter)) {
     return { problem: PRIVATE_CONTENT };
   }
 
@@ -121,8 +122,9 @@ async function loadMap(db: TransactionClient, id: string) {
 async function resolve(
   db: TransactionClient,
   { id, restoredPicture, set }: Proposed,
+  scope: FixScope,
 ): Promise<Resolution<Stored>> {
-  const { problem, row } = await loadMap(db, id);
+  const { problem, row } = await loadMap(db, id, scope);
 
   if (problem !== undefined) {
     return refuse(problem);
@@ -151,7 +153,10 @@ async function resolve(
   const picture = { after: restoredPicture ?? null, before: pictureSchema.parse(row) };
 
   return {
-    effects: picture.after ? [] : [{ chapterId: row.chapterId, kind: "mindMapRedrawOwed" }],
+    effects:
+      picture.after || scope.kind === "company"
+        ? []
+        : [{ chapterId: row.chapterId, kind: "mindMapRedrawOwed" }],
     ok: true,
     stored: { fields, id, model: MODEL, op: "set", picture },
     unit: { id: row.chapterId, kind: "chapter" },
@@ -161,12 +166,14 @@ async function resolve(
 async function apply(tx: TransactionClient, stored: Stored, context: FixContext): Promise<void> {
   const structure = stored.fields.find((field) => field.field === "structure")?.after;
   const restored = stored.picture.after;
+  // A new picture is our AI's work, which no company said yes to: people read the outline instead.
+  const redraws = !restored && context.writer === "staff";
 
   const row = await tx.chapterMindMap.update({
     data: {
       ...(restored ?? NO_PICTURE),
       redrawAttempts: 0,
-      redrawOwedAt: restored ? null : context.now,
+      redrawOwedAt: redraws ? context.now : null,
       runId: null,
       status: "completed",
       structure: mindMapStructureSchema.parse(structure),
@@ -174,24 +181,31 @@ async function apply(tx: TransactionClient, stored: Stored, context: FixContext)
     where: { id: stored.id },
   });
 
-  if (!restored) {
+  if (redraws) {
     afterResponse(() => startMindMapRedraw({ chapterId: row.chapterId }));
   }
 }
 
 export const mindMapSet = defineFixHandler({
   apply,
+  audience: "everyone",
   model: MODEL,
+  named: ({ id }) => id,
   op: "set",
   proposal: {
+    company: {
+      example: null,
+      rules:
+        "set: { structure } rewrites the words of a chapter's map, as get_chapter_map shows it. Keep its branches, points, columns and drawing descriptions. Its picture goes, since it says the old words, and people read the map as an outline.",
+    },
     fields: ["structure"],
     rules:
       "Non-running maps of public chapters only. Keep branches, points, comparison columns and drawing descriptions. The outline changes and a durable workflow redraws the picture; old readers keep their copy. A revert puts the old outline's picture back with no redraw.",
     schema: z.strictObject({ id: idSchema, model: z.literal(MODEL), set: setFieldsSchema }),
   },
   resolve,
-  revert: (db, stored) =>
-    resolve(db, { ...toRevertedSet(stored), restoredPicture: stored.picture.before }),
+  revert: (db, stored, _context, scope) =>
+    resolve(db, { ...toRevertedSet(stored), restoredPicture: stored.picture.before }, scope),
   stored: z.object({
     fields: z.array(fieldChangeSchema).min(1),
     id: idSchema,

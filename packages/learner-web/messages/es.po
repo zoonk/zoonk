@@ -264,6 +264,12 @@ msgctxt "FOD1bb"
 msgid "Something to play with"
 msgstr "Algo para explorar"
 
+#. In a change to a lesson: a sentence of a screen that's framed or underlined.
+#: src/brands/review-words.ts
+msgctxt "Qa6Aho"
+msgid "Highlighted"
+msgstr ""
+
 #. [language-label] The language something is in.
 #: src/brands/review-words.ts
 msgctxt "y1Z3or"
@@ -288,6 +294,12 @@ msgctxt "VfktxJ"
 msgid "Place"
 msgstr "Lugar"
 
+#. In a change that adds a course: what customers struggle with that it answers.
+#: src/brands/review-words.ts
+msgctxt "2mUitd"
+msgid "Answers"
+msgstr ""
+
 #: src/brands/review-words.ts
 msgctxt "x_ZVlU"
 msgid "Product"
@@ -299,11 +311,23 @@ msgctxt "l2xfg6"
 msgid "Your page’s question"
 msgstr "Pregunta de tu página"
 
+#. In a change to a lesson: where what a screen says comes from.
+#: src/brands/review-words.ts
+msgctxt "aH4De2"
+msgid "Source"
+msgstr ""
+
 #. Whether a job is open or closed.
 #: src/brands/review-words.ts
 msgctxt "tzMNF3"
 msgid "Status"
 msgstr "Estado"
+
+#. In a change to a lesson: the button someone taps for this answer, such as “Explain it more simply”.
+#: src/brands/review-words.ts
+msgctxt "8k0Ls3"
+msgid "When someone taps"
+msgstr ""
 
 #. The team a job is in, such as Support.
 #. Over the team of a company that a job is in, such as “Support”.
@@ -373,6 +397,12 @@ msgstr "Lecciones por volver a preparar"
 msgctxt "_g2zOj"
 msgid "Right answer"
 msgstr "Respuesta correcta"
+
+#. Beside a lesson's title: how many screens it has.
+#: src/brands/review-words.ts
+msgctxt "ViWIZV"
+msgid "{count, plural, one {# screen} other {# screens}}"
+msgstr ""
 
 #: src/brands/review-words.ts
 msgctxt "PLUzwy"
@@ -540,16 +570,16 @@ msgctxt "J2RR_D"
 msgid "Taken back"
 msgstr "Retirado"
 
-#: src/brands/reviewed-changes.tsx
-msgctxt "0VzMAX"
-msgid "About {price} of AI usage, on your company’s bill."
-msgstr "Aproximadamente {price} de uso de IA, en la factura de tu empresa."
-
 #. Beside a change whose new lessons or pictures go on the company's bill. “This” is that change's work.
 #: src/brands/reviewed-changes.tsx
 msgctxt "-njw1D"
 msgid "Your monthly limit is full, so this waits until you raise it or your next billing month starts."
 msgstr "Alcanzaste tu límite mensual, así que este cambio queda en espera hasta que lo aumentes o comience tu próximo mes de facturación."
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "0VzMAX"
+msgid "About {price} of AI usage, on your company’s bill."
+msgstr "Aproximadamente {price} de uso de IA, en la factura de tu empresa."
 
 #: src/brands/shared-companies-section.tsx
 msgctxt "Y5ADRe"
