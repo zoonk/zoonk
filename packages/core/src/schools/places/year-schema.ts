@@ -30,10 +30,23 @@ const yearTermSchema = z.strictObject({
   weight: z.number().positive(),
 });
 
+const MOST_WEEKS = 4;
+const MOST_CLASS_DAYS = 10;
+
+/**
+ * How a timetable comes round. By week, day 1 is the first week's Monday and 8 the second's. By class day,
+ * a day without classes doesn't use one up, as A and B days need.
+ */
+const cycleSchema = z.discriminatedUnion("by", [
+  z.strictObject({ by: z.literal("classDay"), days: z.int().min(2).max(MOST_CLASS_DAYS) }),
+  z.strictObject({ by: z.literal("week"), weeks: z.int().min(1).max(MOST_WEEKS) }),
+]);
+
 const yearShape = z.strictObject({
   areas: z.array(areaSchema),
   attendance: attendanceSchema,
   curricula: z.array(curriculumChoiceSchema),
+  cycle: cycleSchema.default({ by: "week", weeks: 1 }),
   days: z.array(schoolDaySchema).describe("What the school adds: storms, strikes, make-up days"),
   ends: z.iso.date(),
   holidays: z.array(z.strictObject({ date: z.iso.date(), key: z.string(), name: localizedSchema })),
