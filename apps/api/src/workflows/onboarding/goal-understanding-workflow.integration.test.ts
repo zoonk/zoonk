@@ -178,7 +178,7 @@ describe(goalUnderstandingWorkflow, () => {
   it("understands a guest's goal when they make an account while it's read", async () => {
     const [guest, account] = await Promise.all([userFixture(), userFixture()]);
     await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } });
-    vi.mocked(classifyCourseIntent).mockResolvedValue(taskResult({ intent: "learn" as const }));
+    vi.mocked(classifyUnsafePrompt).mockResolvedValue({ unsafe: false } as never);
 
     vi.mocked(understandGoal).mockImplementation(async () => {
       await linkGuestAccount({ account: { id: account.id }, guestUserId: guest.id });
