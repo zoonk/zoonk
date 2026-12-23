@@ -46,4 +46,4 @@ msgstr "월간"
 #: src/price-lines.ts
 msgctxt "brandPrices.FJKno2"
 msgid "a month"
-msgstr "한 달"
+msgstr "/월"

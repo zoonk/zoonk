@@ -68,6 +68,7 @@
 - “claim” (a company's page, by proving the website is theirs): “ページのオーナーとして登録する”; “take down” (a page): “取り下げる”
 - “owner” / “admin” (of a company's page): “オーナー” / “管理者”
 - On a company's bill, “finished lesson”: “完了したレッスン”; “AI usage”: “AIの利用”; “billing month”: “請求期間”, not “請求月”, which reads as the month the bill is sent
+- On a company's page and dashboard, “people”: “利用者”, never “人” or “メンバー”, which is its team; its “customers”: “お客さま”; the “problems” they bring: “課題”, not “問題”, an exam's question; “monthly limit”: “月間上限”
 
 ## Feature names and states
 

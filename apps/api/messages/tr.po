@@ -75,12 +75,12 @@ msgstr "Henüz şirket sayfan yok"
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "N5vmSf"
 msgid "Make one, or ask your company’s owner to invite you."
-msgstr "Bir tane oluştur ya da şirketinin sahibinden seni davet etmesini iste."
+msgstr "Bir tane oluştur ya da şirket sayfanın sahibinden seni davet etmesini iste."
 
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "Oz0NAD"
 msgid "Connect to {company}?"
-msgstr "{company} şirketine bağlan?"
+msgstr "{company} ile bağlantı kurulsun mu?"
 
 #: src/app/auth/[locale]/layout.tsx
 msgctxt "dqGyqS"
@@ -150,7 +150,7 @@ msgstr "Devam et"
 #: src/app/auth/[locale]/login/failed/page.tsx
 msgctxt "a5f73J"
 msgid "We couldn’t log you in"
-msgstr "Giriş yapamadık"
+msgstr "Girişini tamamlayamadık"
 
 #. Under “We couldn’t log you in”. What the person did before logging in, such as their plan, is still there.
 #: src/app/auth/[locale]/login/failed/page.tsx
@@ -317,31 +317,31 @@ msgstr "Faturayı aç"
 #: src/lib/brands/bill-notice-email.ts
 msgctxt "iVQVrF"
 msgid "This month is at {total} of your {limit} limit."
-msgstr "Bu ayki tutar, belirlediğin {limit} limitinin {total} seviyesinde."
+msgstr "Bu ayki tutar {total}, belirlediğin sınır {limit}."
 
 #. Email subject. {company} is the company whose bill it is.
 #: src/lib/brands/bill-notice-email.ts
 msgctxt "S7Eedn"
 msgid "{company} is close to its monthly limit"
-msgstr "{company}, aylık limitine yaklaşıyor"
+msgstr "{company}, aylık sınırına yaklaşıyor"
 
 #. Email to a company's owners. {limit} is the monthly limit they chose for the whole bill.
 #: src/lib/brands/bill-notice-email.ts
 msgctxt "7izYwE"
 msgid "You set a {limit} limit. Until next month, new lessons use each learner’s own Zoonk plan. Lessons already started keep going."
-msgstr "Faturanın tamamı için {limit} tutarında bir limit belirlediniz. Gelecek aya kadar yeni derslerin ücretini her öğrenci kendi Zoonk paketinden karşılar. Başlamış dersler devam eder."
+msgstr "{limit} tutarında bir sınır belirledin. Gelecek aya kadar yeni derslerin ücretini her öğrenci kendi Zoonk paketinden karşılar. Başlamış dersler devam eder."
 
 #. Email subject. {company} is the company whose bill it is.
 #: src/lib/brands/bill-notice-email.ts
 msgctxt "Tk7jdB"
 msgid "{company} reached its monthly limit"
-msgstr "{company}, aylık limitine ulaştı"
+msgstr "{company}, aylık sınırına ulaştı"
 
 #. Email to a company's owners. {date} is a day, such as December 29.
 #: src/lib/brands/bill-notice-email.ts
 msgctxt "CfxHry"
 msgid "Update your card by {date}. After that, new lessons will use each learner’s own Zoonk plan."
-msgstr "Kartınızı {date} tarihine kadar güncelleyin. Bu tarihten sonra yeni derslerin ücretini her öğrenci kendi Zoonk paketinden karşılar."
+msgstr "Kartını {date} tarihine kadar güncelle. Bu tarihten sonra yeni derslerin ücretini her öğrenci kendi Zoonk paketinden karşılar."
 
 #. Email subject. {company} is the company whose bill it is.
 #: src/lib/brands/bill-notice-email.ts
@@ -353,13 +353,13 @@ msgstr "{company} için ödeme alınamadı"
 #: src/lib/brands/bill-notice-email.ts
 msgctxt "AVWTD5"
 msgid "It’s at {total} so far. You can set a monthly limit in Billing."
-msgstr "Şu ana kadarki tutar {total}. Fatura bölümünden aylık limit belirleyebilirsin."
+msgstr "Şu ana kadarki tutar {total}. Faturalandırma bölümünden aylık sınır belirleyebilirsin."
 
 #. Email subject. {company} is the company whose bill it is.
 #: src/lib/brands/bill-notice-email.ts
 msgctxt "h5X34C"
 msgid "{company}’s bill is much higher than last month"
-msgstr "{company}’nin faturası geçen aya göre çok daha yüksek"
+msgstr "{company} faturası geçen aya göre çok daha yüksek"
 
 #. What a wrong answer to one question takes away, in a learner's exported mock exam file, like "−1 if wrong".
 #: src/lib/mock-export/export-score-words.ts

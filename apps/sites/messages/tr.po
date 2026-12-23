@@ -61,7 +61,7 @@ msgstr "Değişiklikler"
 #: src/app/[host]/[lang]/dashboard/changes/[batchId]/page.tsx
 msgctxt "l7LrIx"
 msgid "Your monthly limit is full. The pictures wait until it’s raised."
-msgstr "Aylık limitin doldu. Limit yükselene kadar görseller bekleyecek."
+msgstr "Aylık sınırın doldu. Sınır yükseltilene kadar görseller bekleyecek."
 
 #: src/app/[host]/[lang]/dashboard/changes/[batchId]/page.tsx
 msgctxt "rEOGdz"
@@ -157,7 +157,7 @@ msgstr "Ekle"
 #: src/app/[host]/[lang]/dashboard/jobs/[jobId]/edit/page.tsx
 msgctxt "i_wj7z"
 msgid "Edit job"
-msgstr "İşi düzenle"
+msgstr "İş ilanını düzenle"
 
 #: src/app/[host]/[lang]/dashboard/jobs/[jobId]/page.tsx
 msgctxt "wudLpU"
@@ -177,20 +177,20 @@ msgstr "Kişiler"
 #: src/components/dashboard/jobs/no-jobs.tsx
 msgctxt "vXYeQn"
 msgid "Add a job"
-msgstr "İş ekle"
+msgstr "İş ilanı ekle"
 
 #: src/app/[host]/[lang]/dashboard/jobs/page/page.tsx
 #: src/components/dashboard/jobs/jobs-options.tsx
 #: src/components/dashboard/jobs/jobs-page-form.tsx
 msgctxt "p5OoqC"
 msgid "Your jobs page"
-msgstr "İş sayfan"
+msgstr "İş ilanları sayfan"
 
 #: src/app/[host]/[lang]/dashboard/layout.tsx
 #: src/components/dashboard/dashboard-navigation.tsx
 msgctxt "hzSNj4"
 msgid "Dashboard"
-msgstr "Kontrol paneli"
+msgstr "Panel"
 
 #: src/app/[host]/[lang]/dashboard/not-found.tsx
 #: src/app/[host]/[lang]/dashboard/page.tsx
@@ -209,7 +209,7 @@ msgstr "E-posta"
 #: src/app/[host]/[lang]/dashboard/people/page.tsx
 msgctxt "2DxVM1"
 msgid "{count, plural, one {# more person hasn’t shared their name} other {# more people haven’t shared their names}}"
-msgstr "{count, plural, one {# kişi adını paylaşmadı} other {# kişi adını paylaşmadı}}"
+msgstr "{count, plural, one {# kişi daha adını paylaşmadı} other {# kişi daha adını paylaşmadı}}"
 
 #: src/app/[host]/[lang]/dashboard/problems/[problemId]/page.tsx
 #: src/app/[host]/[lang]/dashboard/problems/page.tsx
@@ -360,7 +360,7 @@ msgstr "Diller"
 #: src/components/dashboard/settings/settings-list.tsx
 msgctxt "Tgo-3c"
 msgid "Your page"
-msgstr "Sayfanız"
+msgstr "Sayfan"
 
 #: src/app/[host]/[lang]/dashboard/settings/page/piece/page.tsx
 #: src/components/dashboard/your-page/page-form.tsx
@@ -401,7 +401,7 @@ msgstr "O zamana kadar"
 #: src/app/[host]/[lang]/paused/page.tsx
 msgctxt "s79EOG"
 msgid "Your own Zoonk plan"
-msgstr "Kendi Zoonk planın"
+msgstr "Kendi Zoonk paketin"
 
 #. Over how many lessons someone's own plan still has this month.
 #: src/app/[host]/[lang]/paused/page.tsx
@@ -509,7 +509,7 @@ msgstr "Bana kod gönder"
 #: src/components/claim-form.tsx
 msgctxt "EKUpgp"
 msgid "By continuing, you agree to our <terms>terms for companies</terms>."
-msgstr "Devam ederek <terms>şirketlere yönelik koşullarımızı</terms> kabul etmiş olursun."
+msgstr "Devam ederek <terms>şirketler için koşullarımızı</terms> kabul etmiş olursun."
 
 #: src/components/claim-form.tsx
 msgctxt "vnsx4G"
@@ -623,7 +623,7 @@ msgstr "Henüz göremiyoruz. Görünmesi birkaç dakika sürebilir."
 #: src/components/claim-words.ts
 msgctxt "U6OzjX"
 msgid "Use your own email at the company, or another way."
-msgstr "Şirketin kendi e-posta adresini kullan veya başka bir yol dene."
+msgstr "Şirketteki kendi e-posta adresini kullan veya başka bir yol dene."
 
 #. When a company's page is already run by someone, so an email isn't enough to take it over.
 #: src/components/claim-words.ts
@@ -698,7 +698,7 @@ msgstr "Ödeme başarısız oldu"
 #: src/components/dashboard/billing/limit-reached.tsx
 msgctxt "-Loj2j"
 msgid "Monthly limit reached"
-msgstr "Aylık limite ulaşıldı"
+msgstr "Aylık sınıra ulaşıldı"
 
 #: src/components/dashboard/billing/billing-actions.tsx
 msgctxt "KiHDv6"
@@ -767,17 +767,17 @@ msgstr "Yeniden yazılmayı bekleyen dersler"
 #: src/components/dashboard/billing/limit-reached.tsx
 msgctxt "6KjcAN"
 msgid "New lessons use each learner’s own Zoonk plan until you raise it or a new month starts."
-msgstr "Sen limiti artırana veya yeni ay başlayana kadar yeni derslerde her öğrencinin kendi Zoonk paketi kullanılır."
+msgstr "Sen sınırı yükseltene veya yeni ay başlayana kadar yeni derslerde her öğrencinin kendi Zoonk paketi kullanılır."
 
 #: src/components/dashboard/billing/limit-setting.tsx
 msgctxt "1wzpjw"
 msgid "Monthly limit"
-msgstr "Aylık limit"
+msgstr "Aylık sınır"
 
 #: src/components/dashboard/billing/limit-setting.tsx
 msgctxt "cqctCW"
 msgid "Monthly limit in US dollars"
-msgstr "ABD doları cinsinden aylık limit"
+msgstr "ABD doları cinsinden aylık sınır"
 
 #: src/components/dashboard/billing/limit-setting.tsx
 msgctxt "rKpU8K"
@@ -792,12 +792,12 @@ msgstr "Dersler için {price} kalır"
 #: src/components/dashboard/billing/limit-setting.tsx
 msgctxt "96H0Q6"
 msgid "Raise limit"
-msgstr "Limiti artır"
+msgstr "Sınırı yükselt"
 
 #: src/components/dashboard/billing/limit-setting.tsx
 msgctxt "TTlPGF"
 msgid "Save limit"
-msgstr "Limiti kaydet"
+msgstr "Sınırı kaydet"
 
 #: src/components/dashboard/billing/month-bill.tsx
 msgctxt "qDAcaf"
@@ -817,7 +817,7 @@ msgstr "{date} tarihinden beri"
 #: src/components/dashboard/billing/month-bill.tsx
 msgctxt "pkoD_j"
 msgid "of {limit} since {date}"
-msgstr "{date} tarihinden beri {limit} tutarında"
+msgstr "sınır {limit}, {date} tarihinden beri"
 
 #: src/components/dashboard/billing/payment-failed.tsx
 msgctxt "xj8tI1"
@@ -856,7 +856,7 @@ msgstr "Reddet"
 #: src/components/dashboard/changes/change-decision.tsx
 msgctxt "C-KnTM"
 msgid "Take back"
-msgstr "Geri al"
+msgstr "Geri çek"
 
 #: src/components/dashboard/changes/change-list.tsx
 msgctxt "jeO0t5"
@@ -981,7 +981,7 @@ msgstr "{what} alanını kopyala"
 #: src/components/dashboard/counted-people.tsx
 msgctxt "DZjxti"
 msgid "{people, plural, =0 {learners in the last 7 days} one {learner in the last 7 days} other {learners in the last 7 days}}"
-msgstr "{people, plural, =0 {son 7 günde öğrenen yok} one {son 7 günde öğrenen} other {son 7 günde öğrenenler}}"
+msgstr "{people, plural, =0 {son 7 günde öğrenen kişi} one {son 7 günde öğrenen kişi} other {son 7 günde öğrenen kişi}}"
 
 #: src/components/dashboard/counted-people.tsx
 msgctxt "xAI1X7"
@@ -1023,7 +1023,7 @@ msgstr "Yalnızca ekibe açık"
 #: src/components/dashboard/courses/course-box.tsx
 msgctxt "p1ih7d"
 msgid "Write it"
-msgstr "Yaz"
+msgstr "Hazırla"
 
 #: src/components/dashboard/courses/course-list.tsx
 #: src/components/dashboard/courses/course-screen.tsx
@@ -1044,7 +1044,7 @@ msgstr "“{title}” öğesini değiştir"
 #: src/components/dashboard/courses/course-screen.tsx
 msgctxt "wnrcyP"
 msgid "Not written yet"
-msgstr "Henüz yazılmadı"
+msgstr "Henüz hazırlanmadı"
 
 #: src/components/dashboard/courses/course-screen.tsx
 msgctxt "jrJnO0"
@@ -1138,7 +1138,7 @@ msgstr "İşlem gerçekleşmedi. Tekrar dene."
 #: src/components/dashboard/courses/use-write-course.ts
 msgctxt "W9ZMyB"
 msgid "Your monthly limit is full. Raise it to write a new course."
-msgstr "Aylık limitin doldu. Yeni bir kurs hazırlamak için limitini yükselt."
+msgstr "Aylık sınırın doldu. Yeni bir kurs hazırlamak için sınırını yükselt."
 
 #: src/components/dashboard/courses/waiting-dot.tsx
 msgctxt "wrUVr5"
@@ -1193,7 +1193,7 @@ msgstr "Kenar çubuğunu genişlet"
 #: src/components/dashboard/dashboard-gate.tsx
 msgctxt "nhM4fA"
 msgid "Log in to manage {company}"
-msgstr "{company} yönetmek için giriş yap"
+msgstr "{company} sayfasını yönetmek için giriş yap"
 
 #: src/components/dashboard/dashboard-gate.tsx
 msgctxt "amt8B8"
@@ -1384,7 +1384,7 @@ msgstr "Bunu açamıyoruz. Hâlâ orada ve herkese açık olduğundan emin ol."
 #: src/components/dashboard/docs/document-problem.tsx
 msgctxt "FAg7WP"
 msgid "This is too big to read whole. Add one of its folders."
-msgstr "Bu dosya, tamamını okuyamayacağımız kadar büyük. İçindeki klasörlerden birini ekle."
+msgstr "Bu, tamamını okuyamayacağımız kadar büyük. İçindeki klasörlerden birini ekle."
 
 #: src/components/dashboard/docs/document-problem.tsx
 msgctxt "6qCuS7"
@@ -1420,12 +1420,12 @@ msgstr "Çalışma şeklimiz"
 #: src/components/dashboard/docs/document-words.ts
 msgctxt "PWfntE"
 msgid "For applicants across all jobs"
-msgstr "Tüm iş ilanlarına başvuranlar için"
+msgstr "Tüm iş ilanlarının adayları için"
 
 #: src/components/dashboard/docs/document-words.ts
 msgctxt "GSrg4n"
 msgid "Private courses"
-msgstr "Özel kurslar"
+msgstr "Ekibe özel kurslar"
 
 #: src/components/dashboard/docs/document-words.ts
 msgctxt "z6PWx3"
@@ -1445,7 +1445,7 @@ msgstr "Dersler, belgelerindeki bilgileri öğretir"
 #: src/components/dashboard/docs/no-documents.tsx
 msgctxt "AUrFhc"
 msgid "Add your help center, a file or a GitHub folder."
-msgstr "Yardım merkezinizi, bir dosyayı veya GitHub klasörünü ekleyin."
+msgstr "Yardım merkezini, bir dosyayı veya GitHub klasörünü ekle."
 
 #: src/components/dashboard/docs/pick-material.tsx
 msgctxt "2x2eFq"
@@ -1467,7 +1467,7 @@ msgstr "Dosya seç"
 #: src/components/dashboard/docs/use-add-document.ts
 msgctxt "bkiDXi"
 msgid "We can’t open that address. Check it and try again."
-msgstr "Bu adresi açamıyoruz. Kontrol edip tekrar deneyin."
+msgstr "Bu adresi açamıyoruz. Kontrol edip tekrar dene."
 
 #: src/components/dashboard/export-people.tsx
 msgctxt "5q3qC0"
@@ -1487,18 +1487,18 @@ msgstr "Daha iyi hâle getir"
 #: src/components/dashboard/fresh-home.tsx
 msgctxt "Xm26Lc"
 msgid "Add your support tickets"
-msgstr "Destek taleplerinizi ekleyin"
+msgstr "Destek taleplerini ekle"
 
 #: src/components/dashboard/fresh-home.tsx
 msgctxt "J2vjEC"
 msgid "Choose your languages"
-msgstr "Dillerinizi seçin"
+msgstr "Dillerini seç"
 
 #: src/components/dashboard/fresh-home.tsx
 #: src/components/dashboard/settings/own-domain.tsx
 msgctxt "490lok"
 msgid "Use your own address"
-msgstr "Kendi adresinizi kullanın"
+msgstr "Kendi adresini kullan"
 
 #: src/components/dashboard/jobs/job-actions.tsx
 msgctxt "71mwon"
@@ -1550,7 +1550,7 @@ msgstr "İş ilanı güncellendi"
 #: src/components/dashboard/jobs/job-form.tsx
 msgctxt "N1El6x"
 msgid "The job is on your page"
-msgstr "İş ilanı sayfanda yayınlandı"
+msgstr "İş ilanı sayfanda yayımlandı"
 
 #. The name of a job, such as “Designer”.
 #: src/components/dashboard/jobs/job-form.tsx
@@ -1582,7 +1582,7 @@ msgstr "Ekip (isteğe bağlı)"
 #: src/components/dashboard/your-page/piece-form.tsx
 msgctxt "syEQFE"
 msgid "Publish"
-msgstr "Yayınla"
+msgstr "Yayımla"
 
 #: src/components/dashboard/jobs/job-form.tsx
 msgctxt "PJNEWi"
@@ -1608,12 +1608,12 @@ msgstr "Yapay zekâ kullanımını ve tamamlanan dersleri sen ödersin. Bunu yal
 #: src/components/dashboard/jobs/jobs-options.tsx
 msgctxt "H2f0D7"
 msgid "Applicants need their own Zoonk subscription."
-msgstr "Başvuranların kendi Zoonk abonelikleri olmalı."
+msgstr "Adayların kendi Zoonk aboneliği olmalı."
 
 #: src/components/dashboard/jobs/jobs-options.tsx
 msgctxt "CJ7fgY"
 msgid "Applicants need their own Zoonk subscription. An owner can change this."
-msgstr "Başvuranların kendi Zoonk abonelikleri olmalı. Bunu bir sahip değiştirebilir."
+msgstr "Adayların kendi Zoonk aboneliği olmalı. Bunu bir sahip değiştirebilir."
 
 #: src/components/dashboard/jobs/jobs-options.tsx
 msgctxt "Z7kx_h"
@@ -1649,7 +1649,7 @@ msgstr "İş ilanlarını okumayı durdur"
 #: src/components/dashboard/jobs/jobs-page-settings.tsx
 msgctxt "AVS9BE"
 msgid "Stop reading your jobs page?"
-msgstr "İş ilanları sayfanı okumayı durdur?"
+msgstr "İş ilanları sayfanı okumayı bırakalım mı?"
 
 #: src/components/dashboard/jobs/jobs-page-settings.tsx
 msgctxt "2bmzTT"
@@ -1679,7 +1679,7 @@ msgstr "Bu satırla ilgili değil. Nasıl yazılması gerektiğini söyle."
 #: src/components/dashboard/lesson-editor/ask-for-change.tsx
 msgctxt "0lIumK"
 msgid "Your monthly limit is full. You can still type the change yourself."
-msgstr "Aylık limitin doldu. Değişikliği yine de kendin yazabilirsin."
+msgstr "Aylık sınırın doldu. Değişikliği yine de kendin yazabilirsin."
 
 #: src/components/dashboard/lesson-editor/ask-for-change.tsx
 msgctxt "rzYQ6t"
@@ -1726,7 +1726,7 @@ msgstr "Yeni görselleri ve sesi hazırlıyoruz. Bir dakika sürer."
 #: src/components/dashboard/lesson-editor/lesson-editor.tsx
 msgctxt "nmpevl"
 msgid "Discard"
-msgstr "Vazgeç"
+msgstr "Değişiklikleri sil"
 
 #: src/components/dashboard/lesson-editor/lesson-editor.tsx
 msgctxt "XPKvU_"
@@ -1964,12 +1964,12 @@ msgstr "Kayıtların bekleniyor"
 #: src/components/dashboard/settings/connected-tools.tsx
 msgctxt "ipTA5m"
 msgid "Last used today"
-msgstr "Bugün son kullanıldı"
+msgstr "Son kullanım: bugün"
 
 #: src/components/dashboard/settings/connected-tools.tsx
 msgctxt "opiE3d"
 msgid "Last used {date}"
-msgstr "Son kullanım: {date} tarihinde"
+msgstr "Son kullanım: {date}"
 
 #. Title over the AI tools a company already uses.
 #: src/components/dashboard/settings/connected-tools.tsx
@@ -2015,7 +2015,7 @@ msgstr "Ana dil"
 #: src/components/dashboard/settings/language-switches.tsx
 msgctxt "gtLGul"
 msgid "{people, plural, one {# person asked in it} other {# people asked in it}}"
-msgstr "{people, plural, one {# kişi bu dilde istedi} other {# kişi bu dilde istedi}}"
+msgstr "{people, plural, one {# kişi bu dilde sordu} other {# kişi bu dilde sordu}}"
 
 #. Connects a company's own web address.
 #: src/components/dashboard/settings/own-domain.tsx
@@ -2036,7 +2036,7 @@ msgstr "Kayıtları henüz göremiyoruz. Görünmeleri bir saat sürebilir."
 #: src/components/dashboard/settings/own-domain.tsx
 msgctxt "_ia19C"
 msgid "Add this where you manage {domain}"
-msgstr "Bunu {domain}’i yönettiğin yere ekle"
+msgstr "Bunu {domain} alan adını yönettiğin yere ekle"
 
 #: src/components/dashboard/settings/own-domain.tsx
 msgctxt "09S4d7"
@@ -2093,7 +2093,7 @@ msgstr "Üye"
 #: src/components/dashboard/settings/role-words.ts
 msgctxt "qZo_Ah"
 msgid "Also handles billing, the address and the team"
-msgstr "Faturaları, adresi ve ekibi de yönetir"
+msgstr "Faturalandırmayı, adresi ve ekibi de yönetir"
 
 #. A role on a company's team.
 #: src/components/dashboard/settings/role-words.ts
@@ -2119,7 +2119,7 @@ msgstr "{role} yap"
 #: src/components/dashboard/settings/team-list.tsx
 msgctxt "Ly4uhK"
 msgid "Remove from team"
-msgstr "Takımdan çıkar"
+msgstr "Ekipten çıkar"
 
 #: src/components/dashboard/settings/team-list.tsx
 msgctxt "x-ICEY"
@@ -2146,7 +2146,7 @@ msgstr "Yeni iade politikamızı kursa ekle. Bu hafta müşteriler en çok hangi
 #: src/components/dashboard/settings/tool-example.tsx
 msgctxt "j8YcCd"
 msgid "Here’s what they got stuck on. The new policy goes on your page once your team approves it."
-msgstr "İnsanların takıldığı konular bunlar. Ekibin onaylayınca yeni politika sayfanda yayınlanır."
+msgstr "İnsanların takıldığı konular bunlar. Ekibin onaylayınca yeni politika sayfanda yayımlanır."
 
 #: src/components/dashboard/settings/tool-list.tsx
 msgctxt "sqZ1KN"
@@ -2161,7 +2161,7 @@ msgstr "Bir araç bağla"
 #: src/components/dashboard/subscribe-invite.tsx
 msgctxt "bDXVWK"
 msgid "Once an owner subscribes, you’ll see names and emails as new learners join."
-msgstr "Bir sahip abone olunca yeni öğrenenler katıldıkça adlarını ve e-posta adreslerini görebilirsin."
+msgstr "Bir sahip abone olunca yeni öğrenciler katıldıkça adlarını ve e-posta adreslerini görebilirsin."
 
 #: src/components/dashboard/subscribe-invite.tsx
 msgctxt "-tJ7MI"
@@ -2187,12 +2187,12 @@ msgstr "Sayfanı ve kurslarını değiştirmek için abone ol."
 #: src/components/dashboard/subscribe-invite.tsx
 msgctxt "vJD_KI"
 msgid "Subscribe to help people prepare for your jobs."
-msgstr "İnsanların açık işlerin için hazırlık yapmasına yardımcı olmak için abone ol."
+msgstr "İnsanların iş ilanlarına hazırlanmasına yardım etmek için abone ol."
 
 #: src/components/dashboard/subscribe-invite.tsx
 msgctxt "93YB2C"
 msgid "Subscribe to see names and emails as new learners join."
-msgstr "Yeni öğrenenler katıldıkça adlarını ve e-posta adreslerini görmek için abone ol."
+msgstr "Yeni öğrenciler katıldıkça adlarını ve e-posta adreslerini görmek için abone ol."
 
 #: src/components/dashboard/subscribe-invite.tsx
 msgctxt "b7N3rn"
@@ -2218,7 +2218,7 @@ msgstr "Başka biri bunu da değiştirdi."
 #: src/components/dashboard/their-change.tsx
 msgctxt "UXz3wv"
 msgid "Use theirs"
-msgstr "Onlarınkini kullan"
+msgstr "Onunkini kullan"
 
 #: src/components/dashboard/ticket-import.tsx
 msgctxt "T4loxC"
@@ -2329,12 +2329,12 @@ msgstr "Bunu senden önce başka biri değiştirmiş. Kontrol edip tekrar dene."
 #: src/components/dashboard/use-publish.ts
 msgctxt "TChwDH"
 msgid "Your monthly limit is full. This goes live once it’s raised."
-msgstr "Aylık sınırına ulaştın. Sınır artırılınca yayınlanır."
+msgstr "Aylık sınırına ulaştın. Sınır artırılınca yayımlanır."
 
 #: src/components/dashboard/use-publish.ts
 msgctxt "V-QUKb"
 msgid "This needs new pictures or audio. It goes live when they’re ready."
-msgstr "Yeni fotoğraf veya ses dosyaları gerekiyor. Hazır olduklarında yayınlanır."
+msgstr "Yeni görsel veya ses gerekiyor. Hazır olduklarında yayımlanır."
 
 #: src/components/dashboard/use-publish.ts
 msgctxt "wdDqLU"
@@ -2359,7 +2359,7 @@ msgstr "{people, plural, =0 {# kişi} one {# kişi} other {# kişi}}"
 #: src/components/dashboard/weekly-finishers.tsx
 msgctxt "2cXbbP"
 msgid "{people, plural, =0 {people finished a lesson in the last 7 days} one {person finished a lesson in the last 7 days} other {people finished a lesson in the last 7 days}}"
-msgstr "{people, plural, =0 {Son 7 günde ders bitiren olmadı} one {Son 7 günde bir kişi ders bitirdi} other {Son 7 günde ders bitiren kişiler}}"
+msgstr "{people, plural, =0 {kişi son 7 günde ders bitirdi} one {kişi son 7 günde ders bitirdi} other {kişi son 7 günde ders bitirdi}}"
 
 #: src/components/dashboard/weekly-finishers.tsx
 msgctxt "smm-K1"
@@ -2409,17 +2409,17 @@ msgstr "Başka bir renk"
 #: src/components/dashboard/your-page/logo-field.tsx
 msgctxt "gnPmty"
 msgid "That picture is over 4 MB. Choose a smaller one."
-msgstr "Bu fotoğraf 4 MB’tan büyük. Daha küçük bir tane seç."
+msgstr "Bu görsel 4 MB’tan büyük. Daha küçük bir tane seç."
 
 #: src/components/dashboard/your-page/logo-field.tsx
 msgctxt "iWjB4g"
 msgid "That picture is too small to look sharp. Choose a larger one."
-msgstr "Bu fotoğraf net görünemeyecek kadar küçük. Daha büyük bir tane seç."
+msgstr "Bu görsel net görünemeyecek kadar küçük. Daha büyük bir tane seç."
 
 #: src/components/dashboard/your-page/logo-field.tsx
 msgctxt "G2pojt"
 msgid "We couldn’t open that picture. Try a PNG or JPEG."
-msgstr "Bu fotoğrafı açamadık. PNG veya JPEG dene."
+msgstr "Bu görseli açamadık. PNG veya JPEG dene."
 
 #: src/components/dashboard/your-page/logo-field.tsx
 msgctxt "P3mLup"
@@ -2492,7 +2492,7 @@ msgstr "İnsanların değiştirdiği şey"
 #: src/components/dashboard/your-page/piece-form.tsx
 msgctxt "8y67LY"
 msgid "Small heading"
-msgstr "Kısa başlık"
+msgstr "Küçük başlık"
 
 #: src/components/dashboard/your-page/piece-form.tsx
 msgctxt "GUqHWA"

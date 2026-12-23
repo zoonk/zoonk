@@ -10,7 +10,7 @@ msgstr ""
 #: src/app/[lang]/page.tsx
 msgctxt "jji4HO"
 msgid "Type your company’s website and get a page where customers bring a problem and learn to solve it with your products. See it before you pay."
-msgstr "会社のウェブサイトを入力すると、お客さまが悩みを持ち込み、自社の商品を使って解決する方法を学べるページができます。料金を払う前に確認できます。"
+msgstr "企業のウェブサイトを入力すると、お客さまが悩みを持ち込み、自社の商品を使って解決する方法を学べるページができます。料金を払う前に確認できます。"
 
 #. The companies' site's title in search results and the browser tab.
 #: src/app/[lang]/page.tsx
@@ -28,7 +28,7 @@ msgstr "ウェブサイトを入力。<em>学びの場を作成。</em>"
 #: src/app/[lang]/pricing/page.tsx
 msgctxt "0ewi2k"
 msgid "Your company’s learning page costs {month} a month, plus {lesson} for each lesson a person finishes and the AI your page uses. Set a monthly limit if you want one."
-msgstr "会社の学習ページは月額{month}です。レッスンを1つ終えるごとに{lesson}と、ページで使うAIの料金がかかります。必要であれば、月ごとの上限を設定できます。"
+msgstr "企業の学習ページは月額{month}です。利用者がレッスンを1つ完了するごとに{lesson}と、ページで使うAIの料金がかかります。必要であれば、月間上限を設定できます。"
 
 #: src/app/[lang]/pricing/page.tsx
 #: src/components/site-header.tsx
@@ -40,12 +40,12 @@ msgstr "料金"
 #: src/app/[lang]/terms/page.tsx
 msgctxt "LAkajr"
 msgid "What your company agrees to when it has a page on Zoonk: people’s data, email, prices, and canceling."
-msgstr "Zoonkにページを作る際に会社が同意する内容：個人情報、メール、料金、解約について。"
+msgstr "Zoonkにページを作る際に企業が同意する内容：個人情報、メール、料金、解約について。"
 
 #: src/app/[lang]/terms/page.tsx
 msgctxt "7k9Z3B"
 msgid "Terms for companies"
-msgstr "会社向け利用規約"
+msgstr "企業向け利用規約"
 
 #: src/app/global-not-found.tsx
 #: src/components/not-found-page.tsx
@@ -135,13 +135,13 @@ msgstr "承認する"
 #: src/components/home-ai-idea.tsx
 msgctxt "gzS-nk"
 msgid "Ask your own AI. <em>You approve it.</em>"
-msgstr "自分のAIに相談。<em>採用するかは自分で決める。</em>"
+msgstr "自社のAIに頼む。<em>承認は自分で。</em>"
 
 #. Under “Ask your own AI. You approve it.”
 #: src/components/home-ai-idea.tsx
 msgctxt "VGNWi-"
 msgid "Run your page from Claude, ChatGPT, Grok or Cursor. They read and suggest, and nothing changes until you say so."
-msgstr "Claude、ChatGPT、Grok、Cursorからページを運営できます。これらのAIが内容を読み、変更を提案します。指示するまでページは変更されません。"
+msgstr "Claude、ChatGPT、Grok、Cursorからページを運営できます。これらのAIが内容を読み、変更を提案します。承認するまで、何も変更されません。"
 
 #. Leads to the guide on connecting a company's page to Claude, ChatGPT and others.
 #: src/components/home-ai-idea.tsx
@@ -183,7 +183,7 @@ msgstr "<em>どの街からでも</em>予約を受ける"
 #: src/components/home-examples.tsx
 msgctxt "xUFpwA"
 msgid "Fix <em>a slipping chain</em>"
-msgstr "<em>外れやすいチェーンを</em>直す"
+msgstr "<em>歯飛びするチェーンを</em>直す"
 
 #. On the companies' site: a company's customers come to its page with a problem to solve. <em> marks the part on its own line.
 #: src/components/home-ideas.tsx
@@ -219,13 +219,13 @@ msgstr "<em>実際に試しながら</em>学べます。"
 #: src/components/home-ideas.tsx
 msgctxt "b8N9Yd"
 msgid "Every page has something to move, built from what your company does."
-msgstr "どのページにも、会社の仕事をもとにした操作できるコンテンツがあります。"
+msgstr "どのページにも、企業の事業をもとにした、動かして学べるコンテンツがあります。"
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
 msgctxt "kl-EvL"
 msgid "A booking app’s page, with hours to line up in two cities."
-msgstr "予約アプリのページで、2つの街の営業時間を調整しています。"
+msgstr "予約アプリのページで、2つの街の時間を合わせています。"
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
@@ -237,7 +237,7 @@ msgstr "ロボットメーカーのページで、ロボットを動かして2�
 #: src/components/home-ideas.tsx
 msgctxt "OFcoWt"
 msgid "Drop your docs. <em>We write the lessons.</em>"
-msgstr "資料を追加。<em>レッスンを作成します。</em>"
+msgstr "資料を追加。<em>レッスンはZoonkが作成。</em>"
 
 #. Under “Drop your docs. We write the lessons.”
 #: src/components/home-ideas.tsx
@@ -249,7 +249,7 @@ msgstr "ヘルプセンター、PDF、GitHubのフォルダー。資料がなく
 #: src/components/home-ideas.tsx
 msgctxt "w3-9Z2"
 msgid "A company’s documents."
-msgstr "会社の資料。"
+msgstr "企業の資料。"
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
@@ -273,7 +273,7 @@ msgstr "お客さまから寄せられた質問を集計します。まだレッ
 #: src/components/home-ideas.tsx
 msgctxt "SUHjaz"
 msgid "Problems people have, with how many have each."
-msgstr "お客さまの悩みと、それぞれの件数。"
+msgstr "お客さまの悩みと、それぞれの人数。"
 
 #. On the companies' site: a company sees the people learning on its page. <em> marks the part on its own line.
 #: src/components/home-ideas.tsx
@@ -309,13 +309,13 @@ msgstr "求人ごとに準備用の学習計画が用意されるため、応募
 #: src/components/home-ideas.tsx
 msgctxt "i-9K7-"
 msgid "A job opening on a company’s page."
-msgstr "会社のページに掲載された求人。"
+msgstr "企業のページに掲載された求人。"
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
 msgctxt "AaZazU"
 msgid "The plan to get ready for it, ending in a practice interview."
-msgstr "面接練習で締めくくる、準備用の学習計画。"
+msgstr "模擬面接で締めくくる、準備用の学習計画。"
 
 #. Leads back to the site's first page.
 #: src/components/not-found-page.tsx
@@ -327,19 +327,19 @@ msgstr "ホーム"
 #: src/components/price-questions.tsx
 msgctxt "DLiJzk"
 msgid "Writing your lessons and answering people’s questions. A lesson is written once and reused, and you can set a monthly limit for all of it."
-msgstr "レッスンの作成や、利用者からの質問への回答に使われます。レッスンは一度作成すれば何度でも使えます。これらすべてに対して、月ごとの上限を設定できます。"
+msgstr "レッスンの作成や、利用者からの質問への回答に使われます。レッスンは一度作成すれば何度でも使えます。これらすべてに対して、月間上限を設定できます。"
 
 #. A company asking about the AI line on its bill.
 #: src/components/price-questions.tsx
 msgctxt "6lhmGG"
 msgid "What is AI usage?"
-msgstr "AIの利用料とは何ですか？"
+msgstr "AIの利用とは何ですか？"
 
 #. Answers “Can the bill surprise me?” on the companies' prices page.
 #: src/components/price-questions.tsx
 msgctxt "FtpDGD"
 msgid "Not if you set a monthly limit. When you reach it, nobody is stopped in the middle of a lesson, and new lessons use each person’s own Zoonk plan."
-msgstr "月ごとの上限を設定すれば、請求額が予想外に増えることはありません。上限に達しても、レッスンの途中で誰かが止められることはなく、新しいレッスンには各利用者自身のZoonkプランが使われます。"
+msgstr "月間上限を設定すれば、請求額が予想外に増えることはありません。上限に達しても、レッスンの途中で誰かが止められることはなく、新しいレッスンには各利用者自身のZoonkプランが使われます。"
 
 #. A company asking whether it can pay more than it expected.
 #: src/components/price-questions.tsx
@@ -375,7 +375,7 @@ msgstr "独自ドメインを使えますか？"
 #: src/components/price-questions.tsx
 msgctxt "orqXhP"
 msgid "Your page stays up at its zoonk.app address, where people keep learning on their own Zoonk plan. You can keep using your lessons, and export them from your dashboard."
-msgstr "ページはzoonk.appのアドレスで引き続き公開され、訪れた人はそれぞれのZoonk学習計画で学び続けられます。レッスンは引き続き利用でき、ダッシュボードからエクスポートできます。"
+msgstr "ページはzoonk.appのアドレスで引き続き公開され、訪れた人はそれぞれのZoonkプランで学び続けられます。レッスンは引き続き利用でき、ダッシュボードからエクスポートできます。"
 
 #. A company asking what happens to its page after it stops paying.
 #: src/components/price-questions.tsx
@@ -393,7 +393,7 @@ msgstr "よくある質問"
 #: src/components/prices.tsx
 msgctxt "HIaVfo"
 msgid "Your page, with your name and address"
-msgstr "会社名とアドレスを設定したページ"
+msgstr "企業名とアドレスを設定したページ"
 
 #. On the prices card, what a company gets: no limit on learners.
 #: src/components/prices.tsx

@@ -107,17 +107,17 @@ msgstr "이용하는 브랜드를 팔로우하고, 새로 배울 내용을 확�
 #: src/brands/review-words.ts
 msgctxt "1wgeA2"
 msgid "A picture for this is still being drawn."
-msgstr "이 그림을 그리고 있어요."
+msgstr "이 이미지를 만들고 있어요."
 
 #: src/brands/review-words.ts
 msgctxt "7PzPay"
 msgid "A picture for this couldn’t be drawn, so it can’t be published."
-msgstr "이 그림을 만들지 못해 게시할 수 없어요."
+msgstr "이 이미지를 만들지 못해 게시할 수 없어요."
 
 #: src/brands/review-words.ts
 msgctxt "x_Gquu"
 msgid "Ideas in this lesson"
-msgstr "이 레슨의 아이디어"
+msgstr "이 레슨의 개념"
 
 #: src/brands/review-words.ts
 msgctxt "Do1Pfd"
@@ -143,7 +143,7 @@ msgstr "제품"
 #: src/brands/review-words.ts
 msgctxt "ynVq6x"
 msgid "Counted together with"
-msgstr "함께 집계됨"
+msgstr "함께 집계되는 문제"
 
 #: src/brands/review-words.ts
 msgctxt "Kfl71f"
@@ -169,7 +169,7 @@ msgstr "새 아이콘"
 #: src/brands/review-words.ts
 msgctxt "xKOPRN"
 msgid "New picture"
-msgstr "새 그림"
+msgstr "새 이미지"
 
 #: src/brands/review-words.ts
 msgctxt "q1VJbt"
@@ -184,7 +184,7 @@ msgstr "만들 새 아이콘"
 #: src/brands/review-words.ts
 msgctxt "F-vPta"
 msgid "New picture to make"
-msgstr "만들 새 그림"
+msgstr "만들 새 이미지"
 
 #: src/brands/review-words.ts
 msgctxt "l2Ozjx"
@@ -306,7 +306,7 @@ msgstr "팀"
 #: src/brands/review-words.ts
 msgctxt "9a9-ww"
 msgid "Title"
-msgstr "직책"
+msgstr "제목"
 
 #: src/brands/review-words.ts
 msgctxt "UdtpV7"
@@ -321,7 +321,7 @@ msgstr "웹사이트"
 #: src/brands/review-words.ts
 msgctxt "uJYdoS"
 msgid "Removed picture"
-msgstr "삭제된 그림"
+msgstr "삭제된 이미지"
 
 #: src/brands/review-words.ts
 msgctxt "52-AfM"
@@ -341,7 +341,7 @@ msgstr "삭제돼요."
 #: src/brands/review-words.ts
 msgctxt "1gXi-U"
 msgid "This comes back."
-msgstr "다시 돌아와요."
+msgstr "복원돼요."
 
 #. A new version of a company's product.
 #: src/brands/review-words.ts
@@ -387,7 +387,7 @@ msgstr "연습 문제"
 #: src/brands/review-words.ts
 msgctxt "jeO0t5"
 msgid "Company details"
-msgstr "회사 정보"
+msgstr "기업 정보"
 
 #: src/brands/review-words.ts
 msgctxt "UqonIK"
@@ -447,12 +447,12 @@ msgstr "{count, plural, =1 {이 변경 사항을 게시할까요?} other {변경
 #: src/brands/reviewed-changes.tsx
 msgctxt "_svSI9"
 msgid "{count, plural, one {This needs a new picture} other {This needs # new pictures}}"
-msgstr "{count, plural, =1 {새 사진이 필요해요} other {새 사진 #장이 필요해요}}"
+msgstr "{count, plural, =1 {새 이미지가 필요해요} other {새 이미지 #개가 필요해요}}"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "lmYVX8"
 msgid "This needs new pictures or recordings"
-msgstr "새 사진이나 녹음이 필요해요"
+msgstr "새 이미지나 녹음이 필요해요"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "GhFAjd"
@@ -532,17 +532,17 @@ msgstr "철회됨"
 #: src/brands/reviewed-changes.tsx
 msgctxt "0VzMAX"
 msgid "About {price} of AI usage, on your company’s bill."
-msgstr "회사 청구서에 AI 사용료 약 {price}가 청구돼요."
+msgstr "기업 청구서에 AI 사용 약 {price}가 포함돼요."
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "NLI2h5"
 msgid "Your monthly limit is full, so they wait until there’s room."
-msgstr "월 한도를 다 사용해서, 여유가 생길 때까지 기다려야 해요."
+msgstr "월간 한도를 다 사용해서, 여유가 생길 때까지 기다려야 해요."
 
 #: src/brands/shared-companies-section.tsx
 msgctxt "Y5ADRe"
 msgid "Stop sharing with {brand}"
-msgstr "{brand}와 공유 중지"
+msgstr "{brand}와(과) 공유 중지"
 
 #: src/brands/shared-companies-section.tsx
 msgctxt "WhiGBX"
@@ -552,19 +552,19 @@ msgstr "공유 중지"
 #: src/brands/shared-companies-section.tsx
 msgctxt "E11diQ"
 msgid "Stop sharing with {brand}?"
-msgstr "{brand}와 공유를 중지할까요?"
+msgstr "{brand}와(과) 공유를 중지할까요?"
 
 #. Asked before someone stops sharing their details with a company they learn with or follow. Their plans with it stay in their Zoonk account.
 #: src/brands/shared-companies-section.tsx
 msgctxt "22tIvE"
 msgid "{brand} no longer sees you. You keep your plans on zoonk.com."
-msgstr "이제 {brand}에서 회원님의 정보를 볼 수 없어요. 계획은 zoonk.com 계정에 그대로 남아 있어요."
+msgstr "이제 {brand}에서 내 정보를 볼 수 없어요. 계획은 zoonk.com 계정에 그대로 남아 있어요."
 
 #. Over the companies the person shares their details with, in Settings, Privacy.
 #: src/brands/shared-companies-section.tsx
 msgctxt "3IInif"
 msgid "Companies"
-msgstr "회사"
+msgstr "기업"
 
 #: src/buddy/buddy-layout.tsx
 #: src/settings/appearance-page.tsx
@@ -699,7 +699,7 @@ msgstr "직무"
 #: src/company/job-understood.tsx
 msgctxt "9YazHG"
 msgid "Company"
-msgstr "회사"
+msgstr "기업"
 
 #. Over the main things a company's job asks someone to do or know.
 #: src/company/job-understood.tsx

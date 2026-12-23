@@ -46,4 +46,4 @@ msgstr "月払い"
 #: src/price-lines.ts
 msgctxt "brandPrices.FJKno2"
 msgid "a month"
-msgstr "月"
+msgstr "/月"

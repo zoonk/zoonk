@@ -4,6 +4,7 @@
 
 - Use Turkish for Turkey and informal “sen”.
 - Buttons, links, menu actions and mission names use the “sen” imperative: “Tekrar dene”, “Yeni bir hedefe başla”, “İlk dersini bitir”.
+- A question that asks to confirm an action is a real question, “Aboneliğin iptal edilsin mi?”, never the imperative with a question mark: “Aboneliğini iptal et?”
 - Lines saying what Zoonk is doing while it works speak as “biz” (“3. sayfayı hazırlıyoruz…”). The buddy speaks as “ben”.
 - Localize an exam named only as an example, such as a goal suggestion, for Turkey: YKS, LGS and KPSS. Keep the exam when the screen shows its own scores, sections or questions, such as an SAT course.
 
@@ -63,6 +64,7 @@
 - “claim” (a company's page, by proving the website is theirs): “sahiplenmek”; “take down” (a page): “kaldırmak”
 - “owner” / “admin” (of a company's page): “sahip” / “yönetici”
 - On a company's bill, “finished lesson”: “tamamlanan ders”; “AI usage”: “yapay zekâ kullanımı”; “billing month”: “fatura dönemi”
+- On a company's page and dashboard, “monthly limit”: “aylık sınır”; “dashboard”: “panel”; “job”: “iş ilanı”; “applicant”: “aday”; “publish”: “yayımlamak”
 
 ## Feature names and states
 

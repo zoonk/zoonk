@@ -165,7 +165,7 @@ msgstr "Son dakikada rezervasyon yapılmasını önle"
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.8MvcwB"
 msgid "Take payment before a call"
-msgstr "Sohbetten önce ödeme al"
+msgstr "Görüşmeden önce ödeme al"
 
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.NdjxQd"
@@ -243,13 +243,13 @@ msgstr "Yeni kurs"
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.Smgdyb"
 msgid "book guests in other time zones…"
-msgstr "farklı saat dilimlerindeki misafirlerin rezervasyon yapmasını…"
+msgstr "farklı saat dilimlerindeki misafirlerden rezervasyon almak…"
 
 #. Starts the sentence a company finishes to ask for a course: “People will be able to book guests in other time zones”.
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.rWYmbM"
 msgid "People will be able to"
-msgstr "İnsanlar ... yapabilecek"
+msgstr "İnsanlar şunları yapabilecek:"
 
 #. Over things a company's customers ask for, each finishing the sentence.
 #: src/demo/brand-dashboard.tsx
@@ -337,7 +337,7 @@ msgstr "sulanmayan buzlu kahve yapmak…"
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.lnZvgd"
 msgid "I want to"
-msgstr "İstiyorum"
+msgstr "Hedefim"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.Lm22xE"
@@ -378,7 +378,7 @@ msgstr "Yokuşlarda zincirimin atmasını önlemek"
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.qYRSfL"
 msgid "What do you want to fix?"
-msgstr "Neyi düzeltmek istiyorsun?"
+msgstr "Neyi tamir etmek istiyorsun?"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.z0Gr_R"
@@ -409,7 +409,7 @@ msgstr "Orta dişli aşınmış görünüyor"
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.aUDDkG"
 msgid "What will help"
-msgstr "Ne işe yarar?"
+msgstr "İşine yarayacaklar"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.3C8MCN"
@@ -546,7 +546,7 @@ msgstr "Sinirli bir geliştiriciye cevap ver"
 #: src/demo/brand-plan.tsx
 msgctxt "brandDemo.TalwEL"
 msgid "Practice interview"
-msgstr "Mülakat provası"
+msgstr "Deneme mülakatı"
 
 #. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for brands”, our service for companies.
 #: src/demo/brand-share-card.tsx
@@ -558,7 +558,7 @@ msgstr "şirketler için"
 #: src/demo/brand-share-card.tsx
 msgctxt "brandDemo.lQDr1k"
 msgid "Type your website. <em>Get your academy.</em>"
-msgstr "Web siteni yaz. <em>Akademini oluştur.</em>"
+msgstr "Web siteni yaz. <em>Akademini kur.</em>"
 
 #. The city name London, where an example practice call is set.
 #: src/demo/demo-call-story.ts
