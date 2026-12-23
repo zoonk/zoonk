@@ -1,37 +1,15 @@
 import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
-import { type FocusTiming, pauseTiming } from "../player/contracts/completion-duration";
 import { readBlockPayload } from "../sessions/block-payload";
 import { mergeLearningEventContentIds } from "../stats/record-learning-event";
 import { getLearnerSession } from "../users/get-session";
 import { readRunTiming } from "./_utils/lesson-clock";
 import { findLessonRun, getRunStudySessionId } from "./_utils/lesson-runs";
+import { moveClock } from "./_utils/move-clock";
 import { type LessonClockInput, lessonClockInputSchema } from "./lesson-clock-contract";
 
 export type LessonClockOutcome = { status: "updated" | "ignored" | "unauthorized" | "notFound" };
-
-function moveClock({ timing, input }: { timing: FocusTiming | null; input: LessonClockInput }) {
-  const clock = timing?.clock;
-
-  if (
-    !timing ||
-    !clock ||
-    clock.id !== input.clockId ||
-    clock.runId !== input.runId ||
-    input.sequence <= clock.sequence
-  ) {
-    return null;
-  }
-
-  const now = new Date();
-
-  return {
-    ...pauseTiming({ lesson: true, now, timing }),
-    activeAt: input.state === "running" ? now.toISOString() : null,
-    clock: { ...clock, sequence: input.sequence },
-  };
-}
 
 /** Authorizes the run; stale, replayed and superseded clock transitions change nothing. */
 export async function updateLessonClock({
