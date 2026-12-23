@@ -3,7 +3,7 @@ import { type UnusableMark, readMark } from "../../images/read-mark";
 import { uploadImage } from "../../images/upload-image";
 import { changeSchool, mayChangeSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
-import { changeSchoolCrest, getCrestFolder } from "./school-look";
+import { changeSchoolCrest, signCrest } from "./school-look";
 
 /** Null goes back to the school's initials. Nothing is stored for someone who may not change it. */
 export async function changeCrest({
@@ -14,10 +14,10 @@ export async function changeCrest({
   schoolId: string;
 }): Promise<SchoolAnswer<unknown> | UnusableMark> {
   if (!image) {
-    return changeSchool(changeSchoolCrest, { crestUrl: null, schoolId });
+    return changeSchool(changeSchoolCrest, { crest: null, schoolId });
   }
 
-  const allowed = await mayChangeSchool(changeSchoolCrest, { crestUrl: null, schoolId });
+  const allowed = await mayChangeSchool(changeSchoolCrest, { crest: null, schoolId });
 
   if (allowed.status !== "ready") {
     return allowed;
@@ -29,8 +29,8 @@ export async function changeCrest({
     return read;
   }
 
-  const { data: crestUrl, error } = await uploadImage({
-    fileName: `${getCrestFolder(schoolId)}crest.webp`,
+  const { data: url, error } = await uploadImage({
+    fileName: `schools/${schoolId}/crest/crest.webp`,
     image: read,
   });
 
@@ -38,5 +38,6 @@ export async function changeCrest({
     throw error;
   }
 
-  return changeSchool(changeSchoolCrest, { crestUrl, schoolId });
+  const crest = { proof: signCrest({ crestUrl: url, schoolId }), url };
+  return changeSchool(changeSchoolCrest, { crest, schoolId });
 }

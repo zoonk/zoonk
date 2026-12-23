@@ -1,6 +1,7 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
+import { digestSecret } from "../access/seal";
 
 const MAX_NAME = 120;
 
@@ -47,19 +48,24 @@ export const changeSchoolLook = defineSchoolChange({
   target: ({ schoolId }) => ({ school: schoolId }),
 });
 
-/** Where a school's crest is stored, so a change can't name a picture that isn't the school's. */
-export function getCrestFolder(schoolId: string): string {
-  return `schools/${schoolId}/crest/`;
+/** Only `changeCrest` makes one, for the picture it has just stored for this school. */
+export function signCrest({ crestUrl, schoolId }: { crestUrl: string; schoolId: string }): string {
+  return digestSecret(`crest:${schoolId}:${crestUrl}`);
 }
 
-/** The picture itself is stored first, by `changeCrest`. */
+/** The picture itself is stored first, by `changeCrest`. An address anyone else sends is refused. */
 export const changeSchoolCrest = defineSchoolChange({
   area: "settings",
-  input: z.strictObject({ crestUrl: lookSchema.shape.crestUrl, schoolId: uuidSchema() }),
+  input: z.strictObject({
+    crest: z.strictObject({ proof: z.string(), url: z.url() }).nullable(),
+    schoolId: uuidSchema(),
+  }),
   name: "changeSchoolCrest",
   output: lookSchema,
-  run: async ({ db, school }, { crestUrl }) => {
-    if (crestUrl && !new URL(crestUrl).pathname.startsWith(`/${getCrestFolder(school.id)}`)) {
+  run: async ({ db, school }, { crest }) => {
+    const crestUrl = crest?.url ?? null;
+
+    if (crest && crest.proof !== signCrest({ crestUrl: crest.url, schoolId: school.id })) {
       return refuse("notOurs");
     }
 

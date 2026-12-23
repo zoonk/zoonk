@@ -35,7 +35,6 @@ export const instant = {
         // Every session read looks for it, and only a company's site has it.
         ["x-zoonk-site", null],
         ["x-zoonk-school-session", null],
-        ["cookie", null],
       ],
       params: { lang: "en" },
       searchParams: {},

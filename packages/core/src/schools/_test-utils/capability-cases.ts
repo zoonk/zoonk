@@ -52,7 +52,7 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
   changeSchoolCrest: {
     can: ["principal"],
     canElsewhere: ["principal"],
-    input: ({ schoolId }) => ({ crestUrl: null, schoolId }),
+    input: ({ schoolId }) => ({ crest: null, schoolId }),
   },
   changeSchoolLook: {
     can: ["principal"],
