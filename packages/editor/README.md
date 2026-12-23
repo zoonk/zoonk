@@ -25,7 +25,7 @@ An app that already shows `@zoonk/learn`'s screens (`LearnProvider`, the toaster
 
 ## How it works
 
-One draft holds everything someone wrote (`draft-schema.ts`). This device keeps it, and Publish sends it whole to core's `publishLesson`, which merges it with what a colleague changed meanwhile.
+One draft holds everything someone wrote (`draft-schema.ts`). This device keeps it, and Publish sends it whole to core's `publishLesson`, which merges it with what a colleague changed meanwhile. Both sides merge with the same functions of core (`mergeContent`, `mergeOrder`, `isAsSeen`), so the page shows what publishing does.
 
 Trying a lesson uses the learners' player on the device (`@zoonk/player/preview/checked-adapters`), so there's no run, no model and no consent. A new thing the player asks its host for stays out of the preview until it has an answer there.
 

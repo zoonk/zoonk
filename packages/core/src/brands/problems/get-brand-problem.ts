@@ -18,6 +18,8 @@ export type BrandProblemDetail = ProblemSummary & {
   mergedInto: { id: string; title: string } | null;
   /** Whether everyone sees it: `written` with the page for good, `added` by the team, or neither. */
   onPage: "added" | "no" | "written";
+  /** What it says beside its title, which anyone who picks it on the page gets. */
+  summary: string | null;
 };
 
 const COURSE_SELECT = { archivedAt: true, id: true, outlineStatus: true, title: true } as const;
@@ -117,6 +119,7 @@ export async function getBrandProblem({
       mergedInto: row.mergedInto,
       onPage: toOnPage(row),
       people: asked?.people ?? 0,
+      summary: row.summary === row.title ? null : row.summary,
       tickets: asked?.tickets ?? 0,
       title: row.title,
     },

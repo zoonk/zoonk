@@ -1,65 +1,85 @@
 import "server-only";
-import { type StoredChange } from "../../../content-fixes/contract";
+import { prisma } from "@zoonk/db";
+import { type StoredChange, contentFixChangesSchema } from "../../../content-fixes/contract";
+import { listPlaces } from "../../../content-fixes/handlers/lesson-screens/later-answers";
 
-type ScreensChange = Extract<StoredChange, { op: "setScreens" }>;
+type AppliedChange = { changes: readonly StoredChange[] };
 
-export type AppliedChange = {
-  changes: readonly StoredChange[];
-  id: string;
-  revertsId: string | null;
-};
+const VERSIONS_READ = 40;
 
-/** Which screen each new one took the place of, as pairs of ids. */
-function pairsOf(change: ScreensChange, reverted: ScreensChange | undefined): [string, string][] {
-  if (change.proposal) {
-    return change.proposal.screens.flatMap((entry, index): [string, string][] => {
+/** What gave a lesson's screens and its replaced questions new rows, newest first. */
+export async function readRowChanges({
+  itemIds,
+  lessonId,
+  organizationId,
+}: {
+  itemIds: readonly string[];
+  lessonId: string;
+  organizationId: string;
+}): Promise<{ changes: StoredChange[] }[]> {
+  const own = { organizationId, status: "applied" } as const;
+
+  const [versions, questions] = await Promise.all([
+    prisma.contentFix.findMany({
+      orderBy: { decidedAt: "desc" },
+      select: { changes: true, decidedAt: true },
+      take: VERSIONS_READ,
+      where: { ...own, unit: "lesson", unitId: lessonId },
+    }),
+    prisma.contentFix.findMany({
+      orderBy: { decidedAt: "desc" },
+      select: { changes: true, decidedAt: true },
+      where: { ...own, unit: "item", unitId: { in: [...itemIds] } },
+    }),
+  ]);
+
+  return [...versions, ...questions].map(({ changes }) => ({
+    changes: contentFixChangesSchema.parse(changes),
+  }));
+}
+
+/** Which row took the place of which, as pairs of the old id and the new one. */
+function pairsOf(change: StoredChange): [string, string][] {
+  if (change.op === "setScreens") {
+    return listPlaces(change).flatMap(({ id }, index): [string, string][] => {
       const next = change.after.screens[index];
-      return "id" in entry && next ? [[entry.id, next.id]] : [];
+      return id && next ? [[id, next.id]] : [];
     });
   }
 
-  // An undo puts back what a list of screens replaced, so its pairs are that list's, turned round.
-  return (reverted?.proposal?.screens ?? []).flatMap((entry, index): [string, string][] => {
-    const now = change.before.screens[index];
+  if (change.model === "Item" && change.op === "replace") {
+    return [[change.id, change.replacementId]];
+  }
 
-    const back = reverted?.before.screens.findIndex(
-      (screen) => "id" in entry && screen.id === entry.id,
-    );
-
-    const next = back === undefined ? undefined : change.after.screens[back];
-    return now && next ? [[now.id, next.id]] : [];
-  });
+  return change.model === "Item" && change.op === "restore" ? [[change.retires, change.id]] : [];
 }
 
 /**
- * The ids each current screen had before its lesson got new versions, so what someone wrote over an
- * older one still finds it. `changes` are the lesson's applied changes, newest first.
+ * The ids each current screen or question had before a new row took its place, so what someone wrote
+ * over an older one still finds it. `applied` are the lesson's applied changes, newest first.
  */
 export function readEarlierIds({
-  changes,
+  applied,
   ids,
 }: {
-  changes: readonly AppliedChange[];
+  applied: readonly AppliedChange[];
   ids: readonly string[];
 }): Map<string, string[]> {
-  const screensOf = ({ changes: list }: AppliedChange) =>
-    list.find((change): change is ScreensChange => change.op === "setScreens");
-
   const before = new Map(
-    changes.flatMap((applied) => {
-      const change = screensOf(applied);
-      const reverts = changes.find((other) => other.id === applied.revertsId);
-
-      return change
-        ? pairsOf(change, reverts && screensOf(reverts)).map(([was, is]) => [is, was] as const)
-        : [];
-    }),
+    applied
+      .toReversed()
+      .flatMap(({ changes }) => changes.flatMap((change) => pairsOf(change)))
+      .map(([was, is]) => [is, was] as const),
   );
 
-  const listEarlier = (id: string): string[] => {
+  // A question that came back was there before the one it replaced.
+  const listEarlier = (id: string, later: readonly string[]): string[] => {
     const was = before.get(id);
-    return was === undefined ? [] : [was, ...listEarlier(was)];
+
+    return was === undefined || later.includes(was)
+      ? []
+      : [was, ...listEarlier(was, [...later, was])];
   };
 
-  return new Map(ids.map((id) => [id, listEarlier(id)]));
+  return new Map(ids.map((id) => [id, listEarlier(id, [id])]));
 }

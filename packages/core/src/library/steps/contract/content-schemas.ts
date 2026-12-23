@@ -1,6 +1,7 @@
 import { aimForCharacters } from "@zoonk/utils/character-target";
 import { LANGUAGE_CODE_PATTERN } from "@zoonk/utils/languages";
 import { z } from "zod";
+import { MAX_CHOICE_OPTIONS } from "./choice-limits";
 
 const STEP_TEXT_TARGETS = {
   explanation: 400,
@@ -64,7 +65,6 @@ export const choiceOptionSchema = z
   .strict();
 
 const MIN_CHOICE_OPTIONS = 2;
-const MAX_CHOICE_OPTIONS = 5;
 
 export function choiceOptionsSchema<TOption extends z.ZodType<{ id: string; isCorrect: boolean }>>(
   option: TOption,

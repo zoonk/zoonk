@@ -1,5 +1,6 @@
 "use client";
 
+import { MAX_CHANGED_QUESTIONS } from "@zoonk/core/brands/courses/line-limits";
 import {
   ListGroup,
   ListRowButton,
@@ -15,6 +16,7 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type BlocksProps, ContentBlocks } from "./content-blocks";
 import { type Edit, readText } from "./content-paths";
+import { toQuestionPlace } from "./draft-answers";
 import { type LessonMissing } from "./draft-checks";
 import { type QuestionView } from "./draft-views";
 import { isBlank } from "./layout";
@@ -58,7 +60,7 @@ function OpenQuestion({
   view: QuestionView;
 }) {
   const t = useExtracted();
-  const { content, isChanged, key, live } = view;
+  const { content, live } = view;
 
   const blocks = readPracticeBlocks(view).filter(
     (block) => !live || block.kind !== "line" || !block.line.isOptional || !isBlank(block.line),
@@ -83,11 +85,18 @@ function OpenQuestion({
       <SavedAnswers
         {...answers}
         hasBuddy={false}
-        hidden={live && !isChanged ? { count: live.hiddenExplanations, placeId: live.id } : null}
+        hidden={
+          live && !view.isChanged ? { count: live.hiddenExplanations, placeId: live.id } : null
+        }
         isOpened={false}
         isTyped={live?.isTyped ?? false}
-        place={{ id: key, live: live?.savedAnswers ?? [], names: [key], willChange: isChanged }}
+        place={toQuestionPlace(view)}
       />
+      {view.isBack && (
+        <p className="text-sm" data-their-change="" role="status">
+          {t("Someone else changed this after you deleted it.")}
+        </p>
+      )}
       {props.canEdit && (
         <Button
           className="self-start"
@@ -113,6 +122,7 @@ export function PracticeQuestions({
   onAdd,
   onDelete,
   onEdit,
+  room,
   views,
 }: Pick<BlocksProps, "canEdit" | "language"> & {
   answers: Omit<AnswersEdit, "missing">;
@@ -123,6 +133,8 @@ export function PracticeQuestions({
   onAdd: () => string;
   onDelete: (view: QuestionView) => void;
   onEdit: (view: QuestionView, edit: Edit) => void;
+  /** How many more questions one press takes. */
+  room: number;
   views: readonly QuestionView[];
 }) {
   const t = useExtracted();
@@ -146,7 +158,9 @@ export function PracticeQuestions({
               const answer =
                 missing?.kind === "answers" && missing.key === view.key ? missing.answer : null;
 
-              const isOpen = opened === view.key || lacks !== null || answer !== null;
+              const isTheirs = view.isBack || view.conflicts.length > 0;
+
+              const isOpen = opened === view.key || lacks !== null || answer !== null || isTheirs;
 
               return (
                 <li key={view.key}>
@@ -159,7 +173,7 @@ export function PracticeQuestions({
                     <OpenQuestion
                       answers={{ ...answers, missing: answer }}
                       askFor={askFor(view)}
-                      canEdit={canEdit}
+                      canEdit={canEdit && (room > 0 || view.isChanged)}
                       language={language}
                       missing={lacks}
                       onDelete={() => onDelete(view)}
@@ -172,7 +186,14 @@ export function PracticeQuestions({
             })}
           </ListGroup>
         )}
-        {canEdit && (
+        {canEdit && room <= 0 && (
+          <p className="text-muted-foreground text-sm">
+            {t("That’s {count, number} questions changed. Publish them, then go on.", {
+              count: MAX_CHANGED_QUESTIONS - room,
+            })}
+          </p>
+        )}
+        {canEdit && room > 0 && (
           <Button
             icon={<PlusIcon aria-hidden="true" />}
             onClick={() => setOpened(onAdd())}

@@ -7,13 +7,14 @@ import { publishBrandChanges } from "./publish-brand-changes";
 
 const fieldsSchema = z.record(z.string(), z.json());
 
-const ROW_KEYS: ReadonlySet<string> = new Set(["id", "model", "set", "was"]);
+const ROW_KEYS: ReadonlySet<string> = new Set(["archive", "id", "model", "remove", "set", "was"]);
 
 /** The change engine checks each value; this only takes the edit apart. */
 const editSchema = z
   .looseObject({ id: idSchema, model: z.string(), set: fieldsSchema.optional(), was: fieldsSchema })
   .refine(
     ({ set, was, ...edit }) =>
+      Object.keys(was).length > 0 &&
       [...Object.keys(set ?? {}), ...Object.keys(edit).filter((key) => !ROW_KEYS.has(key))].every(
         (field) => Object.hasOwn(was, field),
       ),
@@ -21,8 +22,8 @@ const editSchema = z
   );
 
 /**
- * One row's change with what the person saw in it: `was` has a value for each field of `set`, or for
- * the operation itself, such as `setLessons`.
+ * One row's change with what the person saw in it: `was` has a value for each field of `set`, for
+ * the operation itself, such as `setLessons`, or for what a deletion takes away.
  */
 export type SeenEdit = z.infer<typeof editSchema>;
 

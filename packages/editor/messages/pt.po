@@ -266,7 +266,9 @@ msgctxt "H_r5m6"
 msgid "Move down"
 msgstr "Mover para baixo"
 
+#. Deletes a screen someone else changed meanwhile.
 #: src/lesson/editable-line.tsx
+#: src/lesson/screen-card.tsx
 #: src/lesson/screen-menu.tsx
 msgctxt "K3r6DQ"
 msgid "Delete"
@@ -369,6 +371,12 @@ msgid "New question"
 msgstr "Nova pergunta"
 
 #: src/lesson/practice-questions.tsx
+#: src/lesson/screen-card.tsx
+msgctxt "IB0IIi"
+msgid "Someone else changed this after you deleted it."
+msgstr "Outra pessoa alterou isto depois que você excluiu."
+
+#: src/lesson/practice-questions.tsx
 msgctxt "Gta773"
 msgid "Delete this question"
 msgstr "Excluir esta pergunta"
@@ -377,6 +385,11 @@ msgstr "Excluir esta pergunta"
 msgctxt "ZsT0Tx"
 msgid "Practice questions"
 msgstr "Perguntas de prática"
+
+#: src/lesson/practice-questions.tsx
+msgctxt "u7KQSQ"
+msgid "That’s {count, number} questions changed. Publish them, then go on."
+msgstr "{count, number} perguntas foram alteradas. Publique-as e continue."
 
 #: src/lesson/practice-questions.tsx
 msgctxt "PmnsLm"
@@ -438,12 +451,12 @@ msgstr "Excluir este desenho"
 #: src/lesson/saved-answers.tsx
 msgctxt "QvhNk3"
 msgid "{count, plural, one {# more, for an answer someone typed} other {# more, for answers people typed}}"
-msgstr ""
+msgstr "{count, plural, one {# a mais, para uma resposta que alguém digitou} many {# a mais, para respostas que alguém digitou} other {# a mais, para respostas que alguém digitou}}"
 
 #: src/lesson/saved-answers.tsx
 msgctxt "lPa5iK"
 msgid "{count, plural, one {Delete it} other {Delete them}}"
-msgstr ""
+msgstr "{count, plural, one {Excluir} many {Excluir} other {Excluir}}"
 
 #: src/lesson/saved-answers.tsx
 msgctxt "6ljUUL"
@@ -459,6 +472,11 @@ msgstr "{count, plural, =0 {# respostas salvas} one {# resposta salva} other {# 
 msgctxt "4rTn6X"
 msgid "Someone else deleted this screen. It comes back if you publish."
 msgstr "Outra pessoa excluiu esta tela. Ela volta se você publicar."
+
+#: src/lesson/screen-list.tsx
+msgctxt "IU-vZI"
+msgid "Someone else moved these screens too."
+msgstr "Outra pessoa também moveu estas telas."
 
 #: src/lesson/screen-list.tsx
 msgctxt "x4ykYS"

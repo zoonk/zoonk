@@ -4,7 +4,6 @@ import { COMPANY_WRITER } from "../../../library/courses/whole-course";
 import { CURRENT_STEPS } from "../../../library/lessons/lesson-versions";
 import { type SentDraft } from "../lesson-draft-contract";
 import { toAnswerKey } from "../saved-answer";
-import { practicedWith } from "./practice-questions";
 import { NOTHING, type Part } from "./publish-part";
 
 type SentAnswer = SentDraft["answers"][number];
@@ -121,35 +120,23 @@ function toChange({
 export async function readAnswers({
   draft: { answers },
   findId,
-  organizationId,
-  skillIds,
+  findQuestion,
 }: {
   draft: SentDraft;
   findId: (id: string) => string | null;
-  organizationId: string;
-  skillIds: string[];
+  findQuestion: (id: string) => { id: string } | undefined;
 }): Promise<{ changes: AnswerChange[]; kept: string[] }> {
   if (answers.length === 0) {
     return { changes: [], kept: [] };
   }
 
-  const items = await prisma.item.findMany({
-    select: { id: true },
-    where: {
-      ...practicedWith({ organizationId, skillIds }),
-      id: { in: answers.map(({ placeId }) => placeId) },
-      retiredAt: null,
-    },
-  });
-
   const findPlace = ({ placeId }: SentAnswer): Place | undefined => {
     const screenId = findId(placeId);
+    const question = screenId ? undefined : findQuestion(placeId);
 
-    if (screenId) {
-      return { id: screenId, kind: "screen" };
-    }
-
-    return items.some(({ id }) => id === placeId) ? { id: placeId, kind: "question" } : undefined;
+    return screenId
+      ? { id: screenId, kind: "screen" }
+      : question && { id: question.id, kind: "question" };
   };
 
   const rows = await readRows(answers.flatMap((answer) => findPlace(answer) ?? []));

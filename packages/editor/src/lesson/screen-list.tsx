@@ -1,12 +1,13 @@
 "use client";
 
 import { type BrandLessonDetail } from "@zoonk/core/brands/courses/get-brand-lesson";
-import { MAX_WRITTEN_SCREENS } from "@zoonk/core/content-fixes/handlers/lesson-screens/limits";
+import { countAllowedScreens } from "@zoonk/core/content-fixes/handlers/lesson-screens/limits";
 import { useExtracted } from "next-intl";
+import { TheirChange } from "../changes/their-change";
 import { AddScreen, ScreenKinds } from "./add-screen";
 import { type LessonMissing, areIdeasChanged } from "./draft-checks";
 import { type DraftIdea } from "./draft-schema";
-import { type ScreenView, showsIdeas, viewIdeas } from "./draft-views";
+import { type ScreenView, isOrderTheirs, showsIdeas, viewIdeas } from "./draft-views";
 import { LessonIdeas } from "./lesson-ideas";
 import { ScreenCard } from "./screen-card";
 import { type useLessonDraft } from "./use-lesson-draft";
@@ -88,7 +89,7 @@ export function ScreenList(props: ListProps) {
   const parts = useScreenParts({ lesson, written });
   const ideas = viewIdeas({ draft: written.draft, ideas: lesson.ideas });
   // A lesson as long as it gets takes no more screens until one goes.
-  const isFull = views.length >= MAX_WRITTEN_SCREENS;
+  const isFull = views.length >= countAllowedScreens(lesson.screens.length);
   const hasRecap = views.some((view) => view.kind === "summary");
 
   if (views.length === 0) {
@@ -97,6 +98,14 @@ export function ScreenList(props: ListProps) {
 
   return (
     <div className="flex min-w-0 flex-col">
+      {canEdit && isOrderTheirs({ draft: written.draft, screens: lesson.screens }) && (
+        <div className="mb-5">
+          <TheirChange
+            onTake={parts.takeTheirOrder}
+            told={t("Someone else moved these screens too.")}
+          />
+        </div>
+      )}
       {views.map((view, index) => (
         <div className="contents" key={view.key}>
           {index > 0 && (!canEdit || isFull) && <div className="h-5" />}
@@ -110,7 +119,7 @@ export function ScreenList(props: ListProps) {
         <p className="text-muted-foreground mt-5 text-sm">
           {t(
             "That’s {count, number} screens, as many as a lesson holds. Start another lesson for the rest.",
-            { count: MAX_WRITTEN_SCREENS },
+            { count: views.length },
           )}
         </p>
       )}

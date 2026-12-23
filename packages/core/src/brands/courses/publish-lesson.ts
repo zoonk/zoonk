@@ -1,22 +1,15 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { isJsonObject } from "@zoonk/utils/json";
 import { toJson } from "../../content-fixes/_utils/resolved-change";
-import { contentFixChangesSchema } from "../../content-fixes/contract";
 import { checkScreenContentChange } from "../../content-fixes/screen-content-rules";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { getBrandEditor } from "../_utils/brand-actor";
 import { type PublishAnswer, toPublishAnswer } from "../changes/publish-answer";
 import { publishBrandChanges, publishPreparedChanges } from "../changes/publish-brand-changes";
-import { readIdeas } from "./_utils/lesson-ideas";
-import {
-  type CurrentScreen,
-  type NextScreen,
-  mergeScreens,
-  withoutLostQuotes,
-} from "./_utils/merge-screens";
-import { type Part } from "./_utils/publish-part";
-import { readQuestions } from "./_utils/publish-questions";
+import { type EditedLesson, readEditedLesson } from "./_utils/edited-lesson";
+import { type NextScreen, mergeScreens, withoutLostQuotes } from "./_utils/merge-screens";
+import { NOTHING, type Part } from "./_utils/publish-part";
+import { readPracticed, readQuestions } from "./_utils/publish-questions";
 import {
   type AnswerChange,
   readAnswers,
@@ -24,67 +17,13 @@ import {
   readTopics,
   toAnswerPart,
 } from "./_utils/publish-saved-answers";
-import { fitBeside, isBesideSame, readBeside, toBesideEntry } from "./_utils/screen-beside";
-import { readEarlierIds } from "./_utils/screen-lineage";
+import { fitBeside, isBesideSame, toBesideEntry } from "./_utils/screen-beside";
+import { readSentAgain } from "./_utils/sent-again";
 import { type SentDraft, lessonDraftSchema } from "./lesson-draft-contract";
 import { isSameContent } from "./merge-content";
 
-const VERSIONS_READ = 40;
-
-async function readLesson({
-  lessonId,
-  organizationId,
-}: {
-  lessonId: string;
-  organizationId: string;
-}) {
-  const lesson = await prisma.lesson.findFirst({
-    include: {
-      skills: { select: { skillId: true } },
-      steps: {
-        include: { item: { select: { format: true } } },
-        orderBy: { position: "asc" },
-        where: CURRENT_STEPS,
-      },
-    },
-    where: { id: lessonId, organizationId, ownerId: null },
-  });
-
-  if (!lesson) {
-    return null;
-  }
-
-  const applied = await prisma.contentFix.findMany({
-    orderBy: { id: "desc" },
-    take: VERSIONS_READ,
-    where: { organizationId, status: "applied", unit: "lesson", unitId: lessonId },
-  });
-
-  const earlier = readEarlierIds({
-    changes: applied.map((fix) => ({
-      ...fix,
-      changes: contentFixChangesSchema.parse(fix.changes),
-    })),
-    ids: lesson.steps.map((step) => step.id),
-  });
-
-  const names = new Map(
-    [...earlier].flatMap(([id, before]) => [id, ...before].map((name) => [name, id] as const)),
-  );
-
-  return {
-    findId: (id: string) => names.get(id) ?? null,
-    ideas: readIdeas(lesson.summary),
-    screens: lesson.steps.map((step): CurrentScreen & { version: number } => ({
-      ...step,
-      beside: readBeside(step),
-      content: isJsonObject(step.content) ? step.content : {},
-    })),
-    skillIds: lesson.skills.map((link) => link.skillId),
-  };
-}
-
-type Lesson = NonNullable<Awaited<ReturnType<typeof readLesson>>>;
+/** Corrected words on a few screens reach whoever is in the lesson; more of them is a new version. */
+const FEW_SCREENS = 3;
 
 function isUntouched({ beside, content, current, draw, pictureId }: NextScreen): boolean {
   return (
@@ -128,8 +67,8 @@ function saidOn({ answers = [], current }: NextScreen, said: Said) {
   };
 }
 
-function toEntry(screen: NextScreen, said: Said) {
-  const { content, current, draw, kind, pictureId } = screen;
+function toEntry(screen: NextScreen, said: Said, taken: ReadonlySet<string>) {
+  const { content, current, draw, key, kind, pictureId } = screen;
 
   if (current && isUntouched(screen)) {
     return { ...saidOn(screen, said), id: current.id };
@@ -137,6 +76,8 @@ function toEntry(screen: NextScreen, said: Said) {
 
   return {
     ...(current ? { id: current.id } : { kind }),
+    // One they added before that's gone since comes back as another screen.
+    ...(key && !taken.has(key) && { key }),
     ...saidOn(screen, said),
     ...toBesideEntry(screen),
     content,
@@ -157,7 +98,7 @@ function toIdeas({ list, was }: Ideas) {
 }
 
 /** Someone else changed the lesson's ideas since, so theirs stay. */
-function areIdeasNew(lesson: Lesson, { was }: Ideas): boolean {
+function areIdeasNew(lesson: EditedLesson, { was }: Ideas): boolean {
   return (
     JSON.stringify(was.map(({ about, label, text }) => [about, label, text])) !==
     JSON.stringify(lesson.ideas.map(({ about, label, text }) => [about, label, text]))
@@ -172,16 +113,24 @@ function toSaidPart({ answers, drawings }: Said, kept: string[]): Part {
   return { fixes: [...fixes, ...(dropped.length > 0 ? [{ changes: dropped }] : [])], kept, seen };
 }
 
-function readScreens(lesson: Lesson, draft: SentDraft, said: Said): Part | "listChanged" {
+/** The keys of added screens that already name a screen, one that's gone from the lesson. */
+async function readTakenKeys(screens: readonly NextScreen[]): Promise<ReadonlySet<string>> {
+  const keys = screens.flatMap(({ key }) => key ?? []);
+
+  const taken =
+    keys.length > 0
+      ? await prisma.step.findMany({ select: { id: true }, where: { id: { in: keys } } })
+      : [];
+
+  return new Set(taken.map(({ id }) => id));
+}
+
+async function readScreens(lesson: EditedLesson, draft: SentDraft, said: Said): Promise<Part> {
   const merged = mergeScreens({
     current: lesson.screens,
     findId: lesson.findId,
     sent: draft.screens,
   });
-
-  if (merged.status === "listChanged") {
-    return "listChanged";
-  }
 
   const ideas = draft.ideas && !areIdeasNew(lesson, draft.ideas) ? draft.ideas : undefined;
   const kept = [...merged.kept, ...(draft.ideas && !ideas ? ["ideas"] : [])];
@@ -192,16 +141,17 @@ function readScreens(lesson: Lesson, draft: SentDraft, said: Said): Part | "list
     return toSaidPart(said, kept);
   }
 
-  const gone = merged.isNewList
-    ? lesson.screens.filter(({ id }) => !screens.some(({ current }) => current?.id === id))
-    : [];
+  const gone = lesson.screens.filter(
+    ({ id }) => !screens.some(({ current }) => current?.id === id),
+  );
 
   const seen = [...touched.flatMap(({ current }) => current ?? []), ...gone].map(
     ({ content, id }) => ({ field: "content", id, value: toJson(content) }),
   );
 
   // What people get back is written with a new version, so one undo brings all of it back.
-  const isOnlyWords = said.answers.length === 0 && said.drawings.length === 0;
+  const isOnlyWords =
+    touched.length <= FEW_SCREENS && said.answers.length === 0 && said.drawings.length === 0;
 
   if (!merged.isNewList && !ideas && isOnlyWords && touched.every((row) => isReworded(row))) {
     const changes = touched.map(({ content, current }) => ({
@@ -213,10 +163,12 @@ function readScreens(lesson: Lesson, draft: SentDraft, said: Said): Part | "list
     return { fixes: [{ changes }], kept, seen };
   }
 
+  const taken = await readTakenKeys(screens);
+
   const setScreens = {
     ...(ideas && { ideas: toIdeas(ideas) }),
-    screens: screens.map((screen) => toEntry(screen, said)),
-    version: lesson.screens[0]?.version ?? 0,
+    screens: screens.map((screen) => toEntry(screen, said, taken)),
+    version: lesson.version,
   };
 
   return {
@@ -224,6 +176,48 @@ function readScreens(lesson: Lesson, draft: SentDraft, said: Said): Part | "list
     kept,
     seen,
   };
+}
+
+/** Everything of a draft that goes live over a lesson, and what someone else changed first. */
+async function readParts({
+  lesson,
+  organizationId,
+  sent,
+}: {
+  lesson: EditedLesson;
+  organizationId: string;
+  sent: SentDraft;
+}): Promise<Part[]> {
+  const { findId, skillIds } = lesson;
+  const draft = readSentAgain(sent, lesson);
+  const practice = await readPracticed({ draft, organizationId, skillIds });
+
+  const [{ changes, kept }, drawings, topics] = await Promise.all([
+    readAnswers({ draft, findId, findQuestion: practice.findQuestion }),
+    readDrawings(draft),
+    readTopics({ draft, skillIds }),
+  ]);
+
+  const [onScreens = [], onQuestions = []] = ["screen", "question"].map((kind) =>
+    changes.filter(({ place }) => place.kind === kind),
+  );
+
+  const [screens, questions] = await Promise.all([
+    readScreens(lesson, draft, { answers: onScreens, drawings }),
+    readQuestions({ answers: onQuestions, draft, practice }),
+  ]);
+
+  return [screens, topics, ...questions, { ...NOTHING, kept }];
+}
+
+/** Whether someone else changed the lesson since it was read, so what was made of it can't fit. */
+async function isLessonNew({ lessonId }: SentDraft, lesson: EditedLesson): Promise<boolean> {
+  const now = await prisma.step.findFirst({
+    select: { version: true },
+    where: { lessonId, ...CURRENT_STEPS },
+  });
+
+  return (now?.version ?? 0) !== lesson.version;
 }
 
 /** The batch this very press made, when its answer got lost and it's sent again. */
@@ -267,55 +261,40 @@ export async function publishLesson({
 
   const draft = parsed.data;
   const { organizationId } = editor;
-  const earlier = await findSamePress({ organizationId, requestKey: draft.requestKey });
-
-  if (earlier) {
-    return toPublishAnswer(
-      await publishPreparedChanges({ batchId: earlier.batchId, organizationId: asked }),
-    );
-  }
-
-  const lesson = await readLesson({ lessonId: draft.lessonId, organizationId });
+  const { lessonId, requestKey } = draft;
+  const lesson = await readEditedLesson({ lessonId, organizationId });
 
   if (!lesson) {
     return { status: "notFound" };
   }
 
-  const { findId, skillIds } = lesson;
-
-  const [{ changes, kept: keptAnswers }, drawings, topics, questions] = await Promise.all([
-    readAnswers({ draft, findId, organizationId, skillIds }),
-    readDrawings(draft),
-    readTopics({ draft, skillIds }),
-    readQuestions({ draft, organizationId, skillIds }),
+  const [parts, earlier] = await Promise.all([
+    readParts({ lesson, organizationId, sent: draft }),
+    findSamePress({ organizationId, requestKey }),
   ]);
 
-  const [onScreens, onQuestions] = ["screen", "question"].map((kind) =>
-    changes.filter(({ place }) => place.kind === kind),
-  );
-
-  const screens = readScreens(lesson, draft, { answers: onScreens ?? [], drawings });
-
-  if (screens === "listChanged") {
-    return { status: "changed" };
-  }
-
-  const answers = { ...toAnswerPart(onQuestions ?? []), kept: keptAnswers };
-  const parts = [screens, answers, topics, ...questions];
   const fixes = parts.flatMap((part) => part.fixes);
   const kept = parts.flatMap((part) => part.kept);
 
-  if (fixes.length === 0) {
+  if (!earlier && fixes.length === 0) {
     return { status: "changed" };
   }
 
   const answer = toPublishAnswer(
-    await publishBrandChanges({
-      input: { fixes, requestKey: draft.requestKey },
-      organizationId: asked,
-      seen: parts.flatMap((part) => part.seen),
-    }),
+    earlier
+      ? await publishPreparedChanges({ batchId: earlier.batchId, organizationId: asked })
+      : await publishBrandChanges({
+          input: { fixes, requestKey },
+          organizationId: asked,
+          seen: parts.flatMap((part) => part.seen),
+        }),
   );
 
-  return "batchId" in answer && kept.length > 0 ? { ...answer, kept } : answer;
+  if ("batchId" in answer) {
+    return kept.length > 0 ? { ...answer, kept } : answer;
+  }
+
+  return answer.status === "invalid" && (await isLessonNew(draft, lesson))
+    ? { status: "changed" }
+    : answer;
 }

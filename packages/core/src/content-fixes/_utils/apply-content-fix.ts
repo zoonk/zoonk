@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma, sql } from "@zoonk/db";
+import { type Sql, type TransactionClient, prisma, sql } from "@zoonk/db";
 import { sitePageTags } from "../../brands/sites/get-site";
 import {
   COURSE_LIST_CACHE_TAG,
@@ -55,33 +55,58 @@ const UNIT_TABLES = {
   word: sql`words`,
 } as const;
 
-/**
- * Lessons are locked before their screens, as publishing a version does, and rows in table and id
- * order, so two approvals and a publication never wait on each other in a cycle. A word or
- * sentence fix also writes other lessons' screens and rows, so it locks those lessons too, and its
- * word or sentence row after them, as a fix to a lesson's screens that records its words does.
- */
-export async function lockFixRows(
-  tx: TransactionClient,
-  { changes, unit }: { changes: readonly StoredChange[]; unit: FixUnit },
-): Promise<void> {
-  const vocabulary = isVocabularyUnit(unit);
+type LockedFix = { changes: readonly StoredChange[]; unit: FixUnit };
 
-  if (unit.kind !== "course" && !vocabulary) {
-    await tx.$queryRaw`SELECT id FROM ${UNIT_TABLES[unit.kind]} WHERE id = ${unit.id}::uuid FOR NO KEY UPDATE`;
-  }
+/** A lesson before anything it holds, then by kind and id. */
+function byLockOrder({ unit: left }: LockedFix, { unit: right }: LockedFix): number {
+  return (
+    Number(right.kind === "lesson") - Number(left.kind === "lesson") ||
+    left.kind.localeCompare(right.kind) ||
+    left.id.localeCompare(right.id)
+  );
+}
 
-  const rows = [
+async function listLockedRows(tx: TransactionClient, { changes, unit }: LockedFix) {
+  return [
     ...changes.map((change) => findStoredHandler(change).lockRows(change)),
     ...(unit.kind === "course" ? [{ ids: [unit.id], table: UNIT_TABLES.course }] : []),
-    ...(vocabulary
+    ...(isVocabularyUnit(unit)
       ? [
           { ids: await findLessonsWritten(tx, changes), table: UNIT_TABLES.lesson },
           { ids: [unit.id], table: UNIT_TABLES[unit.kind] },
         ]
       : []),
   ];
+}
 
+/**
+ * Lessons are locked before their screens, as publishing a version does, and rows in table and id
+ * order, so two approvals and a publication never wait on each other in a cycle. A word or
+ * sentence fix also writes other lessons' screens and rows, so it locks those lessons too, and its
+ * word or sentence row after them, as a fix to a lesson's screens that records its words does.
+ * Fixes applied together lock everything first, in that same order.
+ */
+export async function lockFixRows(
+  tx: TransactionClient,
+  fixes: readonly LockedFix[],
+): Promise<void> {
+  const rows: { ids: string[]; table: Sql }[] = [];
+
+  for (const fix of fixes.toSorted(byLockOrder)) {
+    const { kind, id } = fix.unit;
+
+    if (kind !== "course" && !isVocabularyUnit(fix.unit)) {
+      // oxlint-disable-next-line no-await-in-loop -- Units lock in a fixed order so concurrent fixes can't deadlock.
+      await tx.$queryRaw`SELECT id FROM ${UNIT_TABLES[kind]} WHERE id = ${id}::uuid FOR NO KEY UPDATE`;
+    }
+  }
+
+  for (const fix of fixes) {
+    // oxlint-disable-next-line no-await-in-loop -- An interactive transaction runs one statement at a time.
+    rows.push(...(await listLockedRows(tx, fix)));
+  }
+
+  const changes = fixes.flatMap((fix) => fix.changes);
   const tables = [...new Map(rows.map((row) => [row.table.sql, row.table])).entries()];
 
   for (const [name, table] of tables.toSorted(([left], [right]) => left.localeCompare(right))) {

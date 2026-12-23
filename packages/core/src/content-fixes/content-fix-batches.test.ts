@@ -276,8 +276,8 @@ describe("reverting a batch", () => {
 
     expect(revert).toMatchObject({
       fixes: [
-        { changes: [{ fields: [{ after: lessons[0].title, field: "title" }] }], revertsId: first },
         { changes: [{ fields: [{ after: lessons[1].title, field: "title" }] }], revertsId: second },
+        { changes: [{ fields: [{ after: lessons[0].title, field: "title" }] }], revertsId: first },
       ],
       status: "proposed",
     });

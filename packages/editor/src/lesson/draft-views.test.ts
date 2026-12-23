@@ -2,12 +2,23 @@ import { type LessonScreen } from "@zoonk/core/brands/courses/get-brand-lesson";
 import { toAnswerKey } from "@zoonk/core/brands/courses/saved-answer";
 import { describe, expect, it } from "vitest";
 import { toScreenPlace, toSentAnswers, viewAnswers, writeAnswer } from "./draft-answers";
+import { findLessonMissing, isChanged } from "./draft-checks";
 import { NO_DRAFT } from "./draft-schema";
-import { viewScreens } from "./draft-views";
-import { addScreen, deleteScreen, moveScreen, settleDraft, writeScreen } from "./draft-writes";
+import { isOrderTheirs, viewScreens } from "./draft-views";
+import {
+  addScreen,
+  deleteScreen,
+  moveScreen,
+  putBackScreen,
+  settleDraft,
+  startPress,
+  takeTheirOrder,
+  writeScreen,
+} from "./draft-writes";
 import { cleanContent } from "./layout";
 import { startScreen } from "./new-screens";
 import { readScreenBlocks } from "./screen-layout";
+import { toSentLesson } from "./to-sent-lesson";
 
 function screen(id: string, text = id, earlierIds: string[] = []): LessonScreen {
   return {
@@ -42,6 +53,21 @@ function view(id: string, draft = NO_DRAFT, screens = LESSON) {
   }
 
   return found;
+}
+
+function lessonOf(screens: LessonScreen[]) {
+  return {
+    id: "lesson",
+    ideas: [],
+    questions: [],
+    screens,
+    topics: [],
+    writing: "completed" as const,
+  };
+}
+
+function send(draft: typeof NO_DRAFT, screens: LessonScreen[]) {
+  return toSentLesson({ draft, lesson: lessonOf(screens), requestKey: "press" });
 }
 
 describe("someone's draft over a lesson a colleague publishes meanwhile", () => {
@@ -85,7 +111,7 @@ describe("someone's draft over a lesson a colleague publishes meanwhile", () => 
   });
 
   it("brings back a screen this person deleted once they change its words", () => {
-    const draft = deleteScreen({ draft: NO_DRAFT, screens: LESSON, view: view("b") });
+    const draft = deleteScreen({ draft: NO_DRAFT, ideas: [], screens: LESSON, view: view("b") });
 
     expect(read(draft, LESSON)).toStrictEqual(["a", "c"]);
 
@@ -114,11 +140,116 @@ describe("someone's draft over a lesson a colleague publishes meanwhile", () => 
       { asked, placeId: "b2", text: "Mine", was: "Before" },
     ]);
 
-    expect(
-      settleDraft({ draft, kept: [toAnswerKey("b2", asked)], screens: [newer] }).answers,
-    ).toStrictEqual(draft.answers);
+    const settled = { draft, questions: [], screens: [newer] };
 
-    expect(settleDraft({ draft, kept: [], screens: [newer] }).answers).toStrictEqual({});
+    expect(settleDraft({ ...settled, kept: [toAnswerKey("b2", asked)] }).answers).toStrictEqual(
+      draft.answers,
+    );
+
+    expect(settleDraft({ ...settled, kept: [] }).answers).toStrictEqual({});
+  });
+
+  it("brings back a screen this person deleted once a colleague says where it's from", () => {
+    const draft = deleteScreen({ draft: NO_DRAFT, ideas: [], screens: LESSON, view: view("b") });
+
+    const [first, second, third] = LESSON;
+
+    if (!first || !second || !third) {
+      throw new Error("Expected three screens");
+    }
+
+    const source = { id: "source", page: 2 };
+    const cited = { ...second, beside: { ...second.beside, source } };
+    const screens = [first, cited, third];
+
+    expect(viewScreens({ draft, screens }).map(({ isBack, key }) => [key, isBack])).toStrictEqual([
+      ["a", false],
+      ["b", true],
+      ["c", false],
+    ]);
+
+    expect(send(draft, screens).screens.deleted).toStrictEqual([]);
+  });
+
+  it("follows a colleague's order while this person only added a screen", () => {
+    const { draft } = addScreen({
+      at: 3,
+      content: { text: "New" },
+      draft: NO_DRAFT,
+      kind: "explanation",
+      screens: LESSON,
+    });
+
+    const moved = [screen("b"), screen("a"), screen("c")];
+
+    expect(read(draft, moved)).toStrictEqual(["b", "a", "c", "New"]);
+    expect(isOrderTheirs({ draft, screens: moved })).toBe(false);
+
+    const mine = moveScreen({ by: 1, draft, key: "b", screens: LESSON });
+
+    expect(read(mine, moved)).toStrictEqual(["a", "c", "b", "New"]);
+    expect(isOrderTheirs({ draft: mine, screens: moved })).toBe(true);
+
+    const theirs = takeTheirOrder(mine, moved);
+
+    expect(read(theirs, moved)).toStrictEqual(["b", "New", "a", "c"]);
+    expect(isOrderTheirs({ draft: theirs, screens: moved })).toBe(false);
+  });
+
+  it("leaves nothing of a closing screen added and deleted, and brings it back whole", () => {
+    const { draft, key } = addScreen({
+      at: 3,
+      content: {},
+      draft: NO_DRAFT,
+      kind: "summary",
+      screens: LESSON,
+    });
+
+    const list = [{ about: "", key: "idea", label: "", text: "" }];
+    const recap = { ...draft, ideas: { list, was: [] } };
+    const gone = view(key, recap);
+
+    const after = deleteScreen({ draft: recap, ideas: [], screens: LESSON, view: gone });
+
+    expect(findLessonMissing(after, lessonOf(LESSON))).toBeNull();
+    expect(isChanged(after, lessonOf(LESSON))).toBe(false);
+    expect(send(after, LESSON)).not.toHaveProperty("ideas", expect.anything());
+
+    const back = putBackScreen({ at: 3, before: recap, draft: after, screens: LESSON, view: gone });
+
+    expect(back.ideas).toStrictEqual(recap.ideas);
+  });
+
+  it("adds nothing again that went live without this person hearing of it", () => {
+    const { draft, key } = addScreen({
+      at: 3,
+      content: { text: "New" },
+      draft: NO_DRAFT,
+      kind: "explanation",
+      screens: LESSON,
+    });
+
+    const pressed = startPress(draft);
+
+    expect(startPress(pressed).requestKey).toBe(pressed.requestKey);
+
+    // It's there now, with an id of each option and all else our side fills in.
+    const live = [...LESSON, { ...screen(key, "New"), content: { basis: null, text: "New" } }];
+
+    expect(isChanged(pressed, lessonOf(live))).toBe(false);
+
+    const added = viewScreens({ draft: pressed, screens: live }).at(-1);
+
+    if (!added) {
+      throw new Error("Expected the new screen");
+    }
+
+    const edited = writeScreen(pressed, added, { content: { ...added.content, text: "Newer" } });
+
+    expect(send(edited, live).screens.list.at(-1)).toMatchObject({
+      edit: { content: { basis: null, text: "Newer" }, was: { content: { text: "New" } } },
+      id: key,
+    });
   });
 
   it("sends no empty reason for the step that opens a process", () => {

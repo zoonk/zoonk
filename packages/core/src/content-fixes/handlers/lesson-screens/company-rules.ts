@@ -1,7 +1,7 @@
 import { type StepKind } from "@zoonk/db/enums";
 import { collectJsonStrings } from "@zoonk/utils/json";
 import { isAnswerableStep } from "../../../lesson-player/lesson-run";
-import { MAX_SCREEN_TEXT } from "./limits";
+import { MAX_SCREEN_TEXT, countAllowedScreens } from "./limits";
 import { type Screen, type ScreenList } from "./schema";
 import { type ScreenLesson } from "./snapshot";
 
@@ -127,8 +127,12 @@ export function companyScreenProblems({
 }): string[] {
   const addsWords = [...(list.words ?? []), ...(list.sentences ?? [])].some((row) => "key" in row);
   const isWhole = lesson.before.screens.length === 0;
+  const most = countAllowedScreens(lesson.before.screens.length);
 
   return [
+    ...(list.screens.length > most
+      ? [`screens: a lesson holds ${String(most)}. Put the rest in another lesson.`]
+      : []),
     ...(addsWords
       ? ["words: a new word or sentence joins every language lesson, so only Zoonk adds one."]
       : []),

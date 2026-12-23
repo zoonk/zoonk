@@ -47,7 +47,7 @@ export function readChangedSetting(
   const [setting] = changes
     .flatMap((change) => toReviewItems(change, names))
     .flatMap((item) =>
-      item.kind === "field" && item.part && !TEXT_PARTS.has(item.part)
+      item.kind === "field" && item.after !== item.before && item.part && !TEXT_PARTS.has(item.part)
         ? [{ part: item.part, value: item.after }]
         : [],
     );
@@ -118,5 +118,10 @@ function readScreenKind(
   }
 
   const [fact] = screens.flatMap(({ facts }) => facts);
-  return fact?.part ?? (screens.some(({ hasUnseen }) => hasUnseen) ? "screen" : null);
+
+  if (fact) {
+    return fact.part === "drawing" ? "picture" : fact.part;
+  }
+
+  return screens.some(({ hasUnseen }) => hasUnseen) ? "screen" : null;
 }

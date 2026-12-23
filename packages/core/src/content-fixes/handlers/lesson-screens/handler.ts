@@ -7,6 +7,7 @@ import { lessonProblem } from "../../_utils/lesson-problem";
 import { type Resolution, refuse } from "../../_utils/resolved-change";
 import { defineFixHandler, idSchema } from "../fix-handler";
 import { applyLessonScreens } from "./apply";
+import { listPlaces, readLaterAnswers } from "./later-answers";
 import { resolvePublishedScreens } from "./link-media";
 import { sharedRowsLinkedSince } from "./linked-since";
 import { checkScreenReferences, screenItemIds } from "./references";
@@ -55,17 +56,38 @@ async function resolveRestore(
 ): Promise<{ problems: string[]; written: Written }> {
   const { before } = lesson;
 
-  const problems = isDeepStrictEqual(whatItSays(before), whatItSays(restore.after))
-    ? []
-    : ["version: the lesson changed after approval. Review its current screens before reverting."];
+  const isSame = isDeepStrictEqual(whatItSays(before), whatItSays(restore.after));
+
+  const restores = allocated?.restores ?? {
+    dropped: restore.droppedDrawings ?? [],
+    ids: restore.before.screens.map((screen) => screen.id),
+    places: listPlaces(restore),
+    said: (restore.said ?? []).map(({ after, asked, screenId }) => ({
+      after,
+      asked,
+      place: restore.after.screens.findIndex((screen) => screen.id === screenId),
+    })),
+  };
+
+  const screens = restore.before.screens.map((row, index) => ({
+    ...row,
+    id: allocated?.after.screens[index]?.id ?? randomUUID(),
+  }));
+
+  const later = isSame
+    ? await readLaterAnswers(db, { before, restores, screens })
+    : { dropped: [], isLost: false, said: [] };
+
+  const problems = [
+    !isSame &&
+      "version: the lesson changed after approval. Review its current screens before reverting.",
+    later.isLost && "screens: someone wrote what people get back on a screen this takes away.",
+  ].filter((problem) => problem !== false);
 
   const written: Written = {
     after: {
       ...restore.before,
-      screens: restore.before.screens.map((row, index) => ({
-        ...row,
-        id: allocated?.after.screens[index]?.id ?? randomUUID(),
-      })),
+      screens,
       // Without screens it's a lesson nobody wrote, as it's read back.
       version: restore.before.screens.length > 0 ? version : 0,
     },
@@ -76,7 +98,9 @@ async function resolveRestore(
     newItems: [],
     op: "setScreens",
     proposal: null,
-    restores: allocated?.restores ?? restore.before.screens.map(({ id: screenId }) => screenId),
+    restores,
+    ...(later.dropped.length > 0 && { droppedDrawings: later.dropped }),
+    ...(later.said.length > 0 && { said: later.said }),
   };
 
   await checkScreenReferences(db, {

@@ -11,6 +11,7 @@ import {
   toStoredItem,
 } from "../../library/items/item-content";
 import { checkDrawnVisual } from "../../library/quality/_utils/drawn-visuals";
+import { MAX_PRACTICE_OPTIONS } from "../../library/steps/contract/choice-limits";
 import { type Json, type Refusal, refuse, toJson } from "../_utils/resolved-change";
 
 /** Choice questions are graded by option index and flag, so their wording can change in place. */
@@ -83,7 +84,10 @@ function hasRepeats(texts: readonly string[]): boolean {
  * What a company's question can't be without: how it's worded is the company's call. A numeric one
  * is computed, so it's checked as ours are.
  */
-function companyProblems(parsed: ParsedItemContent, language: string): string[] {
+function companyProblems(
+  parsed: ParsedItemContent,
+  { before, language }: { before: ParsedItemContent; language: string },
+): string[] {
   const { content, format } = parsed;
 
   if (format === "numeric") {
@@ -98,7 +102,11 @@ function companyProblems(parsed: ParsedItemContent, language: string): string[] 
   const right = options.filter((option) => option.isCorrect).length;
   const isAnswerable = select === "all" ? right > 0 && right < options.length : right === select;
 
+  const there = before.format === "multipleChoice" ? before.content.options.length : 0;
+  const most = Math.max(MAX_PRACTICE_OPTIONS, there);
+
   return [
+    ...(options.length > most ? [`A question takes ${String(most)} answers.`] : []),
     ...(isAnswerable ? [] : ["Mark the right answer."]),
     ...(hasRepeats(options.map((option) => option.text)) ? ["Two answers say the same."] : []),
   ];
@@ -174,7 +182,9 @@ export function checkItemContent({
   }
 
   const problems = [
-    ...(byCompany ? companyProblems : problemsOf)(after, item.language),
+    ...(byCompany
+      ? companyProblems(after, { before, language: item.language })
+      : problemsOf(after, item.language)),
     ...visualSourceProblems({ after, before }),
   ];
 

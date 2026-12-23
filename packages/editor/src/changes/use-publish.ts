@@ -79,6 +79,7 @@ export function usePublish(actions: ChangeActions) {
     message,
     onStart,
     onPublished,
+    onRefused,
     save,
   }: {
     /** Nothing brings it back, so no Undo is offered. */
@@ -87,6 +88,8 @@ export function usePublish(actions: ChangeActions) {
     message: string;
     /** `kept` names the fields someone else changed first, which didn't go live. */
     onPublished?: (kept: readonly string[]) => void;
+    /** None of it is live, nor will be. Not called while that's unknown, such as with no answer. */
+    onRefused?: () => void;
     /** Shows the edit before the server answers. */
     onStart?: () => void;
     save: () => Promise<PublishAnswer>;
@@ -99,6 +102,10 @@ export function usePublish(actions: ChangeActions) {
       setPreparing(false);
 
       if (answer?.status !== "published") {
+        if (answer && !("batchId" in answer)) {
+          startTransition(() => onRefused?.());
+        }
+
         showErrorToast(toWords(answer?.status));
         return;
       }

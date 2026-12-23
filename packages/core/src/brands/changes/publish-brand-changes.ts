@@ -61,7 +61,10 @@ async function publishOwn(actor: BrandActor, batchId: string): Promise<PublishRe
     proposerId: actor.userId,
   };
 
-  const fixes = await prisma.contentFix.findMany({ where: own });
+  const fixes = await prisma.contentFix.findMany({
+    include: { reverts: { select: { proposerClientId: true } } },
+    where: own,
+  });
 
   if (fixes.length === 0) {
     return { message: `No changes of yours in ${batchId}.`, status: "notFound" };
@@ -83,7 +86,12 @@ async function publishOwn(actor: BrandActor, batchId: string): Promise<PublishRe
     where: { ...own, mediaOwedAt: null, status: "proposed" },
   });
 
-  const decided = await applyApprovedBatch({ batchId, deciderId: actor.userId, scope });
+  // One press goes live whole, and so does its undo. What a tool proposed were separate changes.
+  const isWhole = fixes.every(
+    ({ reverts }) => !reverts || reverts.proposerClientId === DASHBOARD_CLIENT,
+  );
+
+  const decided = await applyApprovedBatch({ batchId, deciderId: actor.userId, isWhole, scope });
   return { batchId, fixes: decided.fixes, status: "published" };
 }
 
@@ -111,7 +119,10 @@ async function publish(
           return fields.length > 0 ? { fields, status: "changed" as const } : null;
         });
 
-  const result = stored.status === "stored" ? await publishOwn(actor, stored.batchId) : stored;
+  // Undo is offered only for what can go back (`canGoBack`), so only a later change stops one.
+  const isStale = action === "undo" && "proposals" in submission && stored.status === "invalid";
+  const refused = isStale ? { fields: [], status: "changed" as const } : stored;
+  const result = refused.status === "stored" ? await publishOwn(actor, refused.batchId) : refused;
 
   logBrandChange({
     action,

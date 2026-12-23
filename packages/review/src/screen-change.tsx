@@ -4,25 +4,39 @@ import {
   type ReviewPicture,
 } from "@zoonk/core/brands/changes/get-brand-change-review";
 import { cn } from "@zoonk/ui/lib/utils";
-import { CheckIcon, EyeOffIcon } from "lucide-react";
+import { CheckIcon, EyeOffIcon, XIcon } from "lucide-react";
 import { ChangedText } from "./changed-text";
 import { Labeled, Note } from "./labeled";
 import { type ReviewWords } from "./review-words";
 
 type Screen = Extract<ReviewItem, { kind: "screen" }>;
 
-function rightnessLabel({ after, before }: NonNullable<ReviewLine["correct"]>, words: ReviewWords) {
-  if (after) {
-    return before ? words.right : words.nowRight;
+/** The step with the mistake, which is the one to pick, or a right answer. */
+const MARKS = {
+  answer: { Icon: CheckIcon, look: "border-success bg-success text-background" },
+  step: { Icon: XIcon, look: "border-destructive bg-destructive text-background" },
+} as const;
+
+function pickedLabel({ correct, role }: ReviewLine, words: ReviewWords) {
+  if (!correct) {
+    return null;
   }
 
-  return before ? words.noLongerRight : null;
+  const told = role === "step" ? words.mistakes : words.answers;
+  const [is, was] = [correct.after, correct.before];
+
+  if (is) {
+    return was ? told.is : told.added;
+  }
+
+  return was ? told.removed : null;
 }
 
-function AnswerLine({ line, words }: { line: ReviewLine; words: ReviewWords }) {
-  const isRight = line.correct?.after ?? false;
-  const label = line.correct && rightnessLabel(line.correct, words);
-  const changesRight = line.correct !== null && line.correct.after !== line.correct.before;
+function PickLine({ line, words }: { line: ReviewLine; words: ReviewWords }) {
+  const isPicked = line.correct?.after ?? false;
+  const { Icon, look } = MARKS[line.role === "step" ? "step" : "answer"];
+  const label = pickedLabel(line, words);
+  const changesPick = line.correct !== null && line.correct.after !== line.correct.before;
 
   return (
     <p className="flex items-start gap-2.5">
@@ -30,15 +44,15 @@ function AnswerLine({ line, words }: { line: ReviewLine; words: ReviewWords }) {
         aria-hidden="true"
         className={cn(
           "mt-1 grid size-4 shrink-0 place-items-center rounded-full border",
-          isRight && "border-success bg-success text-background",
+          isPicked && look,
         )}
       >
-        {isRight && <CheckIcon className="size-3" strokeWidth={3} />}
+        {isPicked && <Icon className="size-3" strokeWidth={3} />}
       </span>
       <span className="min-w-0 wrap-anywhere">
         <ChangedText after={line.after} before={line.before} />
         {label && (
-          <span className={cn("ms-2 text-xs", changesRight ? "font-medium" : "sr-only")}>
+          <span className={cn("ms-2 text-xs", changesPick ? "font-medium" : "sr-only")}>
             {label}
           </span>
         )}
@@ -48,8 +62,8 @@ function AnswerLine({ line, words }: { line: ReviewLine; words: ReviewWords }) {
 }
 
 export function ScreenLine({ line, words }: { line: ReviewLine; words: ReviewWords }) {
-  if (line.role === "answer") {
-    return <AnswerLine line={line} words={words} />;
+  if (line.role === "answer" || line.role === "step") {
+    return <PickLine line={line} words={words} />;
   }
 
   return line.role === "title" ? (

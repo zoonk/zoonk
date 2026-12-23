@@ -7,6 +7,7 @@ import { readSavedLessonMap } from "../../../library/lessons/lesson-map";
 import { CURRENT_STEPS } from "../../../library/lessons/lesson-versions";
 import { type BrandActor } from "../../_utils/brand-actor";
 import { contentSeenBy } from "../../_utils/team-only";
+import { NOT_FOUND } from "../_utils/not-found";
 import { nextPageSchema, pageSchema, readPage, toPage } from "../_utils/pages";
 import { defineCapability } from "../define-capability";
 import {
@@ -55,8 +56,6 @@ function toCourse(course: {
     title: course.title,
   };
 }
-
-const NOT_FOUND = { message: "Nothing of yours has that id.", status: "notFound" } as const;
 
 export const listCourses = defineCapability({
   command: "courses",

@@ -8,7 +8,13 @@ import { describe, expect, it } from "vitest";
 import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
 import { COMPANY_CHANGES, companyChange } from "../../_test-utils/company-change-cases";
 import { companyWorld, readCompanyView } from "../../_test-utils/company-world";
+import { proposedChange } from "../../content-fixes/_utils/prepare-content-fix";
+import { prepareContentFixes } from "../../content-fixes/_utils/prepare-content-fixes";
 import { COMPANY_MODELS, FIX_HANDLERS } from "../../content-fixes/handlers/registry";
+import { LESSON_GUIDE } from "../capabilities/_utils/lesson-guide";
+import { createdTitle } from "./_utils/created-title";
+import { toReviewItems } from "./_utils/review-items";
+import { loadReviewNames } from "./_utils/review-names";
 import { getBrandChangeReview } from "./get-brand-change-review";
 import { checkBrandChanges, proposeBrandChanges } from "./propose-brand-changes";
 import { publishBrandChanges, undoBrandChanges } from "./publish-brand-changes";
@@ -65,7 +71,7 @@ describe.each(operations)("a company's %s", (operation) => {
 
     expect({ isBack, status: undone.status }).toStrictEqual(
       operation === GOES_FOR_GOOD
-        ? { isBack: false, status: "invalid" }
+        ? { isBack: false, status: "changed" }
         : { isBack: true, status: "published" },
     );
   });
@@ -91,6 +97,140 @@ describe.each(operations)("a company's %s", (operation) => {
     );
 
     expect(answers).toStrictEqual(answers.map(() => "Nothing of yours has the id <id>."));
+  });
+});
+
+/** What the ones above leave out: a screen of every kind, with everything it can say. */
+const MORE_CHANGES: typeof COMPANY_CHANGES = {
+  "Lesson setScreens with words of every kind": ({ lessonId, stepIds }) => ({
+    id: lessonId,
+    model: "Lesson",
+    setScreens: {
+      ideas: [{ about: "What it covers", label: "Low saddle", text: "It hurts your knees." }],
+      screens: [
+        ...stepIds.slice(0, 1).map((id) => ({ id })),
+        ...LESSON_GUIDE.split("\n")
+          .slice(1)
+          .filter((line) => line.startsWith('{"check"'))
+          .map((line) => ({ content: JSON.parse(line) as object, kind: "activity" })),
+        {
+          content: {
+            context: "Omar's heel is on the low pedal.",
+            options: ["Raise it", "Lower it"].map((text, index) => ({
+              id: `option ${text}`,
+              isCorrect: index === 0,
+              reason: `${text} because`,
+              text,
+            })),
+            question: "What should Omar do?",
+          },
+          kind: "check",
+          picture: { alt: "A saddle", prompt: "One saddle on white" },
+        },
+        {
+          content: { text: "A saddle that's too low hurts.", title: "Saddle height" },
+          highlight: { example: "A saddle that's too low hurts.", underline: "too low" },
+          kind: "explanation",
+        },
+        { kind: "summary" },
+      ],
+      version: 1,
+    },
+  }),
+};
+
+const MARK = "marked";
+
+/** What a change stores that reaches people: `proposal` is how it was asked for. */
+function isStored(changes: object): boolean {
+  const stored = JSON.stringify(changes, (key, value: unknown) =>
+    key === "proposal" ? undefined : value,
+  );
+
+  return stored.includes(MARK);
+}
+
+describe("what an approver reads", () => {
+  it.each([...operations, ...Object.keys(MORE_CHANGES)])(
+    "has every word of a company's %s",
+    async (operation) => {
+      const world = await companyWorld();
+      const scope = { kind: "company", ...world, seesTeam: true } as const;
+
+      const build = MORE_CHANGES[operation] ?? COMPANY_CHANGES[operation];
+      const { model, ...change } = { model: "", ...build?.(world) };
+
+      const written = withEachText(change, (text) =>
+        isUuid(text) ? null : `${String(text)} ${MARK}`,
+      );
+
+      const prepared = await prepareContentFixes(
+        written.map((words) => [proposedChange({ ...(words as object), model }, scope)]),
+        scope,
+      );
+
+      const stored = prepared.flatMap((result) =>
+        result.ok && isStored(result.fix.changes) ? [result.fix] : [],
+      );
+
+      const reviews = await Promise.all(
+        stored.map(async ({ changes, media, unit }) => {
+          const names = await loadReviewNames({
+            changes,
+            organizationId: world.organizationId,
+            units: [{ unit: unit.kind, unitId: unit.id }],
+            viewer: { seesTeam: true },
+          });
+
+          const items = changes.flatMap((row) => toReviewItems(row, names));
+          const described = media.map((need) => ("alt" in need ? need.alt : null));
+          return JSON.stringify([createdTitle(changes), described, items]);
+        }),
+      );
+
+      expect(!(operation in MORE_CHANGES) || stored.length > 0).toBe(true);
+      expect(reviews.filter((review) => !review.includes(MARK))).toStrictEqual([]);
+    },
+  );
+
+  it("tells an approver which lesson a question practices, and which question an answer explains", async () => {
+    const { bankItem, lessonId, organizationId, owner } = await companyWorld();
+    const { title } = await prisma.lesson.findUniqueOrThrow({ where: { id: lessonId } });
+    await signInAs(owner);
+
+    const options = ["Yes", "No"].map((text, index) => ({
+      isCorrect: index === 0,
+      reason: `Why ${text}`,
+      text,
+    }));
+
+    const { batchId } = {
+      batchId: "",
+      ...(await proposeBrandChanges({
+        input: toInput(
+          { create: { content: { options, question: "Does it close?" }, lessonId }, model: "Item" },
+          {
+            create: { answer: "never", explanation: "They pay.", itemId: bankItem.id },
+            model: "AnswerExplanation",
+          },
+        ),
+        organizationId,
+      })),
+    };
+
+    const review = await getBrandChangeReview({ batchId });
+    const items = "changes" in review ? review.changes.map((change) => change.items) : [];
+    const lesson = { after: title, before: title, kind: "field", part: "lesson" };
+    const { question } = bankItem.content as { question: string };
+
+    expect(items[0]).toContainEqual(lesson);
+
+    expect(items[1]).toContainEqual({
+      after: question,
+      before: question,
+      kind: "field",
+      part: null,
+    });
   });
 });
 

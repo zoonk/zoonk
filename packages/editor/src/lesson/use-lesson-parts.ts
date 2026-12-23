@@ -15,9 +15,11 @@ import {
 } from "./draft-views";
 import {
   addScreen,
+  deleteQuestion,
   deleteScreen,
   moveScreen,
   putBackScreen,
+  takeTheirOrder,
   writeQuestion,
   writeScreen,
 } from "./draft-writes";
@@ -50,7 +52,9 @@ function placeOfScreen({ key }: ScreenView): Place {
 
 function placeOfQuestion({ key }: QuestionView): Place {
   const find = (draft: LessonDraft, { questions }: BrandLessonDetail) =>
-    viewQuestions({ draft, questions }).find((view) => view.key === key);
+    viewQuestions({ draft, questions }).find(
+      (view) => view.key === key || view.live?.earlierIds.includes(key),
+    );
 
   return {
     read: (draft, lesson) => find(draft, lesson)?.content,
@@ -99,7 +103,7 @@ export function useScreenParts({
 
   function remove(view: ScreenView, at: number) {
     const before = draft;
-    update((current) => deleteScreen({ draft: current, screens, view }));
+    update((current) => deleteScreen({ draft: current, ideas: lesson.ideas, screens, view }));
 
     written.offerUndo(
       showSuccessToast(t("Screen deleted"), {
@@ -120,6 +124,7 @@ export function useScreenParts({
       update((current) => moveScreen({ by, draft: current, key, screens })),
     remove,
     takeTheirIdeas: () => update((current) => ({ ...current, ideas: null })),
+    takeTheirOrder: () => update((current) => takeTheirOrder(current, screens)),
     /** Lets go of this person's picture and marks for the ones someone else put there. */
     takeTheirs: (view: ScreenView) =>
       update((current) =>
@@ -152,7 +157,14 @@ export function useQuestionParts({ update }: Written) {
   return {
     add: (): string => {
       const key = crypto.randomUUID();
-      const question = { content: startQuestion(), isDeleted: false, was: null };
+
+      const question = {
+        content: startQuestion(),
+        isDeleted: false,
+        sent: null,
+        was: null,
+        wasAnswers: [],
+      };
 
       update((current) => ({ ...current, questions: { ...current.questions, [key]: question } }));
 
@@ -160,17 +172,7 @@ export function useQuestionParts({ update }: Written) {
     },
     edit: (view: QuestionView, edit: Edit) =>
       update((current, saved) => placeOfQuestion(view).write(current, saved, edit)),
-    remove: ({ content, key, live }: QuestionView) =>
-      update(({ questions, ...current }) => {
-        const { [key]: _own, ...others } = questions;
-
-        return {
-          ...current,
-          questions: live
-            ? { ...others, [key]: { content, isDeleted: true, was: live.content } }
-            : others,
-        };
-      }),
+    remove: (view: QuestionView) => update((current) => deleteQuestion(current, view)),
   };
 }
 

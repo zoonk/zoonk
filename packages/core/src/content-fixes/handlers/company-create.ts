@@ -26,6 +26,8 @@ type Created<Model extends string, Row> = {
 type Proposed<Fields, Model extends string, Row> = {
   allocated?: Created<Model, Row>;
   fields: Fields;
+  /** By hand only: the id it gets, so sending it again finds it instead of adding another. */
+  id?: string;
 };
 
 /**
@@ -62,9 +64,15 @@ export function createHandler<Model extends string, Fields, Row>(spec: {
     context: FixContext,
   ) => Promise<unknown>;
 }) {
+  async function isTaken(db: TransactionClient, id: string): Promise<boolean> {
+    const rows = await db.$queryRaw<unknown[]>`SELECT id FROM ${spec.table} WHERE id = ${id}::uuid`;
+
+    return rows.length > 0;
+  }
+
   async function resolve(
     db: TransactionClient,
-    { allocated, fields }: Proposed<Fields, Model, Row>,
+    { allocated, fields, id: chosen }: Proposed<Fields, Model, Row>,
     scope: FixScope,
   ): Promise<Resolution<Created<Model, Row>>> {
     if (scope.kind === "staff") {
@@ -77,7 +85,15 @@ export function createHandler<Model extends string, Fields, Row>(spec: {
       return refuse(TEAM_IS_OFF);
     }
 
-    const id = allocated?.id ?? (await newRowId(db));
+    if (chosen && !scope.byHand) {
+      return refuse("id: leave it out, since Zoonk names what you add.");
+    }
+
+    if (chosen && (await isTaken(db, chosen))) {
+      return refuse("id: something has it already.");
+    }
+
+    const id = allocated?.id ?? chosen ?? (await newRowId(db));
 
     const prepared = await spec.prepare(db, {
       allocated: allocated?.row,
@@ -114,8 +130,15 @@ export function createHandler<Model extends string, Fields, Row>(spec: {
       example: spec.example,
       rules: spec.rules,
       schema: z
-        .strictObject({ create: spec.fields, model: z.literal(spec.model) })
-        .transform((value) => ({ fields: spec.fields.parse(value.create) })),
+        .strictObject({
+          create: spec.fields,
+          id: idSchema.optional(),
+          model: z.literal(spec.model),
+        })
+        .transform((value) => ({
+          fields: spec.fields.parse(value.create),
+          id: idSchema.optional().parse(value.id),
+        })),
     },
     resolve,
     revert: (db, stored, _context, scope) => spec.undo(db, stored.id, scope),

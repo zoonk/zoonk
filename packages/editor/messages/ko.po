@@ -266,7 +266,9 @@ msgctxt "H_r5m6"
 msgid "Move down"
 msgstr "아래로 이동"
 
+#. Deletes a screen someone else changed meanwhile.
 #: src/lesson/editable-line.tsx
+#: src/lesson/screen-card.tsx
 #: src/lesson/screen-menu.tsx
 msgctxt "K3r6DQ"
 msgid "Delete"
@@ -369,6 +371,12 @@ msgid "New question"
 msgstr "새 문제"
 
 #: src/lesson/practice-questions.tsx
+#: src/lesson/screen-card.tsx
+msgctxt "IB0IIi"
+msgid "Someone else changed this after you deleted it."
+msgstr "이 화면을 삭제한 뒤 다른 사람이 변경했어요."
+
+#: src/lesson/practice-questions.tsx
 msgctxt "Gta773"
 msgid "Delete this question"
 msgstr "이 문제 삭제"
@@ -379,6 +387,11 @@ msgid "Practice questions"
 msgstr "연습 문제"
 
 #: src/lesson/practice-questions.tsx
+msgctxt "u7KQSQ"
+msgid "That’s {count, number} questions changed. Publish them, then go on."
+msgstr "문제 {count, number}개가 변경됐어요. 게시한 다음 계속 진행하세요."
+
+#: src/lesson/practice-questions.tsx
 msgctxt "PmnsLm"
 msgid "Add a question"
 msgstr "문제 추가"
@@ -386,7 +399,7 @@ msgstr "문제 추가"
 #: src/lesson/row-mark.tsx
 msgctxt "KJ6_eq"
 msgid "The step with the mistake"
-msgstr "실수한 단계"
+msgstr "실수가 있는 단계"
 
 #. An answer to a true or false question.
 #: src/lesson/row-mark.tsx
@@ -438,12 +451,12 @@ msgstr "이 그림 삭제"
 #: src/lesson/saved-answers.tsx
 msgctxt "QvhNk3"
 msgid "{count, plural, one {# more, for an answer someone typed} other {# more, for answers people typed}}"
-msgstr ""
+msgstr "{count, plural, other {#개 더: 누군가 입력한 답변}}"
 
 #: src/lesson/saved-answers.tsx
 msgctxt "lPa5iK"
 msgid "{count, plural, one {Delete it} other {Delete them}}"
-msgstr ""
+msgstr "{count, plural, other {삭제}}"
 
 #: src/lesson/saved-answers.tsx
 msgctxt "6ljUUL"
@@ -459,6 +472,11 @@ msgstr "{count, plural, other {저장된 답변 #개}}"
 msgctxt "4rTn6X"
 msgid "Someone else deleted this screen. It comes back if you publish."
 msgstr "다른 사람이 이 화면을 삭제했어요. 게시하면 다시 나타나요."
+
+#: src/lesson/screen-list.tsx
+msgctxt "IU-vZI"
+msgid "Someone else moved these screens too."
+msgstr "다른 사람이 이 화면들도 옮겼어요."
 
 #: src/lesson/screen-list.tsx
 msgctxt "x4ykYS"

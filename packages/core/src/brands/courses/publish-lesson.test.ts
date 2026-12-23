@@ -4,10 +4,20 @@ import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
 import { type CompanyWorld, companyWorld } from "../../_test-utils/company-world";
+import * as applying from "../../content-fixes/_utils/apply-approved-fix";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { publishBrandChanges, undoBrandChanges } from "../changes/publish-brand-changes";
-import { edited, keep, option, press, question, readLesson } from "./_test-utils/lesson-draft";
+import {
+  edited,
+  keep,
+  explanation as newExplanation,
+  option,
+  press,
+  question,
+  readLesson,
+} from "./_test-utils/lesson-draft";
 import { getBrandLesson } from "./get-brand-lesson";
+import { type LessonDraft } from "./lesson-draft-contract";
 import { publishLesson } from "./publish-lesson";
 
 vi.mock(import("../changes/publish-brand-changes"), async (load) => {
@@ -313,51 +323,32 @@ describe("a lesson's whole content, changed by hand", () => {
     });
   });
 
-  it("publishes nothing over another list of screens, or over a deleted screen's newer words", async () => {
+  it("keeps a deleted screen whose words changed since", async () => {
     const world = await ownWorld();
     const { organizationId } = world;
     const mine = await readLesson(world);
-    const [hook, explanation, ...rest] = mine.screens;
-
-    if (!hook || !explanation) {
-      throw new Error("Expected two screens");
-    }
+    const [, second, ...rest] = mine.screens;
 
     await press({
       lesson: mine,
-      list: [
-        keep(hook),
-        edited(explanation, { ...explanation.content, title: "Theirs" }),
-        ...rest.map((screen) => keep(screen)),
-      ],
-      organizationId,
-    });
-
-    const withoutIt = [keep(hook), ...rest.map((screen) => keep(screen))];
-
-    await expect(press({ lesson: mine, list: withoutIt, organizationId })).resolves.toStrictEqual({
-      status: "changed",
-    });
-
-    const seen = await readLesson(world);
-
-    await press({
-      lesson: seen,
-      list: seen.screens.slice(1).map((screen) => keep(screen)),
+      list: mine.screens.map((screen) =>
+        screen === second ? edited(screen, { ...screen.content, title: "Theirs" }) : keep(screen),
+      ),
       organizationId,
     });
 
     await expect(
       press({
-        lesson: seen,
-        list: seen.screens.toReversed().map((screen) => keep(screen)),
+        lesson: mine,
+        list: mine.screens.filter((screen) => screen !== second).map((screen) => keep(screen)),
         organizationId,
       }),
     ).resolves.toStrictEqual({ status: "changed" });
 
     const now = await readLesson(world);
 
-    expect(lineOf(now.screens[0], "title")).toBe("Theirs");
+    expect(now.screens).toHaveLength(rest.length + 2);
+    expect(lineOf(now.screens[1], "title")).toBe("Theirs");
   });
 
   it("keeps a colleague's line saved while an older one is on its way", async () => {
@@ -395,6 +386,80 @@ describe("a lesson's whole content, changed by hand", () => {
     expect(now.screens).toHaveLength(lesson.screens.length);
   });
 
+  it("publishes new words on every screen of a long lesson", async () => {
+    const world = await ownWorld();
+    const { organizationId } = world;
+    const lesson = await readLesson(world);
+
+    const added = Array.from({ length: 10 }, (_, index) => newExplanation(`Bag ${String(index)}`));
+
+    await press({
+      lesson,
+      list: [...lesson.screens.map((screen) => keep(screen)), ...added],
+      organizationId,
+    });
+
+    const long = await readLesson(world);
+
+    const answer = await press({
+      lesson: long,
+      list: long.screens.map((screen) =>
+        screen.kind === "explanation"
+          ? edited(screen, { ...screen.content, title: "Another title" })
+          : keep(screen),
+      ),
+      organizationId,
+    });
+
+    expect(answer).toMatchObject({ status: "published" });
+
+    const { screens } = await readLesson(world);
+
+    expect(screens.filter((screen) => lineOf(screen, "title") === "Another title")).toHaveLength(
+      11,
+    );
+  });
+
+  it("puts nothing live when a colleague changes a part of it as it's written", async () => {
+    const world = await ownWorld();
+    const { organizationId } = world;
+    const lesson = await readLesson(world);
+
+    const rename = (title: string, questions: LessonDraft["questions"] = []) =>
+      press({
+        lesson,
+        list: lesson.screens.map((screen, index) =>
+          index === 1 ? edited(screen, { ...screen.content, title }) : keep(screen),
+        ),
+        organizationId,
+        questions,
+      });
+
+    const write = applying.applyFixesTogether;
+
+    const race = vi.spyOn(applying, "applyFixesTogether").mockImplementationOnce(async (edit) => {
+      await expect(rename("Theirs")).resolves.toMatchObject({ status: "published" });
+
+      return write(edit);
+    });
+
+    const mine = await rename("Mine", [
+      {
+        content: { options: [practiced("Yes", true), practiced("No")], question: "Does it close?" },
+        key: crypto.randomUUID(),
+      },
+    ]);
+
+    race.mockRestore();
+
+    expect(mine).toStrictEqual({ status: "changed" });
+
+    const now = await readLesson(world);
+
+    expect(lineOf(now.screens[1], "title")).toBe("Theirs");
+    expect(now.questions).toHaveLength(lesson.questions.length);
+  });
+
   it("changes, adds and deletes what practice asks, and undoes the three together", async () => {
     const world = await ownWorld();
     const { organizationId } = world;
@@ -424,12 +489,13 @@ describe("a lesson's whole content, changed by hand", () => {
           id: first.id,
           was: first.content,
         },
-        { id: second.id, isDeleted: true, was: second.content },
+        { id: second.id, isDeleted: true, was: { content: second.content } },
         {
           content: {
             options: [practiced("Yes", true), practiced("No")],
             question: "Does it close?",
           },
+          key: crypto.randomUUID(),
         },
       ],
     });
@@ -459,11 +525,18 @@ describe("a lesson's whole content, changed by hand", () => {
 
     const say = {
       content: { text: "A jacket needs ten liters.", title: "Room for a jacket" },
+      key: crypto.randomUUID(),
       kind: "explanation" as const,
       pictureId: null,
     };
 
-    const recap = { content: {}, kind: "summary" as const, pictureId: null };
+    const recap = {
+      content: {},
+      key: crypto.randomUUID(),
+      kind: "summary" as const,
+      pictureId: null,
+    };
+
     const ideas = { list: [{ label: "Room", text: "Leave ten liters for a jacket." }], was: [] };
 
     expect(lesson).toMatchObject({ screens: [], writing: "pending" });
@@ -680,7 +753,7 @@ describe("a lesson's whole content, changed by hand", () => {
       press({
         lesson,
         organizationId,
-        questions: [{ id: asked.id, isDeleted: true, was: asked.content }],
+        questions: [{ id: asked.id, isDeleted: true, was: { content: asked.content } }],
       }),
       press({
         answers: [

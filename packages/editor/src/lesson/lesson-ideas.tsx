@@ -1,6 +1,7 @@
 "use client";
 
 import { type LessonIdea } from "@zoonk/core/brands/courses/get-brand-lesson";
+import { MAX_IDEAS } from "@zoonk/core/brands/courses/line-limits";
 import { Button } from "@zoonk/ui/components/button";
 import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -107,7 +108,7 @@ export function LessonIdeas({
           );
         })}
       </ul>
-      {canEdit && (
+      {canEdit && list.length < Math.max(MAX_IDEAS, saved.length) && (
         <Button
           className="text-muted-foreground"
           edge="start"

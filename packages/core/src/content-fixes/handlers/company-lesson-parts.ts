@@ -22,6 +22,7 @@ import { createHandler } from "./company-create";
 import { buddyAnswerRemoval, explanationRemoval, screenPartProblem } from "./company-removals";
 import { idSchema } from "./fix-handler";
 import { fillAddedContent } from "./lesson-screens/added";
+import { nameOwnIds } from "./lesson-screens/own-ids";
 import { resolveItemRetire } from "./practice";
 
 const text = z.string().trim().min(1);
@@ -191,7 +192,8 @@ export const questionCreate = createHandler({
       return { problem: PRIVATE_CONTENT };
     }
 
-    const content = fillAddedContent({ content: fields.content, kind: "check" });
+    const named = nameOwnIds({ content: fields.content });
+    const content = fillAddedContent({ content: named, kind: "check" });
     const parsed = safeParseStepContent("check", content);
     const question = toCheckQuestion(content);
     const [skill] = lesson.skills;
@@ -201,7 +203,7 @@ export const questionCreate = createHandler({
     }
 
     return question && skill
-      ? { row: { ...fields, question, skillId: skill.skillId } }
+      ? { row: { ...fields, content: named, question, skillId: skill.skillId } }
       : {
           problem: "A practice question has words only, and a lesson that's still in its chapter.",
         };

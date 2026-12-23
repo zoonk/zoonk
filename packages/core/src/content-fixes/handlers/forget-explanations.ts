@@ -48,12 +48,24 @@ async function resolveForget(
   return { effects: [], ok: true, stored: { fields, id, model, op: "forget", unit }, unit };
 }
 
-/** Deletes what our AI explained for answers people typed, on one screen or practice question. */
+/**
+ * Deletes what our AI explained for answers people typed, on one screen or practice question and on
+ * what they replaced, which an undo can bring back.
+ */
 export const explanationsForget = defineFixHandler({
-  apply: async (tx, { id }) => {
-    await tx.answerExplanation.deleteMany({
-      where: { OR: [{ stepId: id }, { itemId: id }], model: { not: COMPANY_WRITER } },
-    });
+  apply: async (tx, { id, unit }) => {
+    const replaced = { retiredAt: { not: null } };
+
+    const item = unit.kind === "item" ? await tx.item.findUniqueOrThrow({ where: { id } }) : null;
+
+    const place = item
+      ? [
+          { itemId: id },
+          { item: { ...replaced, organizationId: item.organizationId, skillId: item.skillId } },
+        ]
+      : [{ stepId: id }, { step: { ...replaced, lessonId: unit.id } }];
+
+    await tx.answerExplanation.deleteMany({ where: { OR: place, model: { not: COMPANY_WRITER } } });
   },
   audience: "company",
   lockIds: () => [],

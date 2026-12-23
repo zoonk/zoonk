@@ -109,104 +109,6 @@ msgid "Follow the brands you use, and see what’s new to learn from them."
 msgstr "利用しているブランドをフォローして、新しく学べることをチェックしましょう。"
 
 #: src/brands/review-words.ts
-msgctxt "1wgeA2"
-msgid "A picture for this is still being drawn."
-msgstr "この画像を作成しています。"
-
-#: src/brands/review-words.ts
-msgctxt "EAQW_J"
-msgid "A picture for this couldn’t be drawn, so this change can’t be published."
-msgstr "画像を作成できなかったため、この変更は公開できません。"
-
-#: src/brands/review-words.ts
-msgctxt "x_Gquu"
-msgid "Ideas in this lesson"
-msgstr "このレッスンのポイント"
-
-#: src/brands/review-words.ts
-msgctxt "Do1Pfd"
-msgid "Chapters"
-msgstr "章"
-
-#. [language-list] The languages a company's page is in.
-#: src/brands/review-words.ts
-msgctxt "languageList"
-msgid "Languages"
-msgstr "言語"
-
-#: src/brands/review-words.ts
-msgctxt "iqLF8D"
-msgid "Lessons"
-msgstr "レッスン"
-
-#: src/brands/review-words.ts
-#: src/frame/company-links.tsx
-msgctxt "7NFfmz"
-msgid "Products"
-msgstr "製品"
-
-#: src/brands/review-words.ts
-msgctxt "ynVq6x"
-msgid "Counted together with"
-msgstr "まとめて数える課題"
-
-#: src/brands/review-words.ts
-msgctxt "Kfl71f"
-msgid "No longer counted together with"
-msgstr "まとめて数えなくなる課題"
-
-#. Beside an item whose place in a list changes.
-#: src/brands/review-words.ts
-msgctxt "tJD2B0"
-msgid "Moved"
-msgstr "移動しました"
-
-#: src/brands/review-words.ts
-msgctxt "5ljKSh"
-msgid "New chapter"
-msgstr "新しい章"
-
-#: src/brands/review-words.ts
-msgctxt "JAlQAO"
-msgid "New icon"
-msgstr "新しいアイコン"
-
-#: src/brands/review-words.ts
-msgctxt "xKOPRN"
-msgid "New picture"
-msgstr "新しい画像"
-
-#: src/brands/review-words.ts
-msgctxt "q1VJbt"
-msgid "New recording"
-msgstr "新しい録音"
-
-#: src/brands/review-words.ts
-msgctxt "oIKToP"
-msgid "New icon to make"
-msgstr "作成する新しいアイコン"
-
-#: src/brands/review-words.ts
-msgctxt "F-vPta"
-msgid "New picture to make"
-msgstr "作成する新しい画像"
-
-#: src/brands/review-words.ts
-msgctxt "l2Ozjx"
-msgid "New recording to make"
-msgstr "作成する新しい録音"
-
-#: src/brands/review-words.ts
-msgctxt "y1w0x6"
-msgid "No longer a right answer"
-msgstr "正解ではなくなった"
-
-#: src/brands/review-words.ts
-msgctxt "fa5n3n"
-msgid "Now a right answer"
-msgstr "正解になった"
-
-#: src/brands/review-words.ts
 msgctxt "Jf6UtZ"
 msgid "What applicants already know"
 msgstr "応募者がすでに知っていること"
@@ -254,6 +156,12 @@ msgctxt "Q8Qw5B"
 msgid "Description"
 msgstr "説明"
 
+#. In a change to a lesson: what was asked for when its picture was drawn.
+#: src/brands/review-words.ts
+msgctxt "DGAGhT"
+msgid "What the picture was asked to show"
+msgstr "画像に描くよう指定された内容"
+
 #: src/brands/review-words.ts
 msgctxt "j0Wbhq"
 msgid "Example answer"
@@ -275,6 +183,12 @@ msgstr "強調表示"
 msgctxt "y1Z3or"
 msgid "Language"
 msgstr "言語"
+
+#. In a change to a practice question: the lesson it practices.
+#: src/brands/review-words.ts
+msgctxt "PJivSX"
+msgid "Lesson"
+msgstr "レッスン"
 
 #. [item-name] The name of a company or something it has.
 #: src/brands/review-words.ts
@@ -353,6 +267,129 @@ msgid "Website"
 msgstr "ウェブサイト"
 
 #: src/brands/review-words.ts
+msgctxt "fa5n3n"
+msgid "Now a right answer"
+msgstr "正解になった"
+
+#: src/brands/review-words.ts
+msgctxt "_g2zOj"
+msgid "Right answer"
+msgstr "正解"
+
+#: src/brands/review-words.ts
+msgctxt "y1w0x6"
+msgid "No longer a right answer"
+msgstr "正解ではなくなった"
+
+#: src/brands/review-words.ts
+msgctxt "1wgeA2"
+msgid "A picture for this is still being drawn."
+msgstr "この画像を作成しています。"
+
+#: src/brands/review-words.ts
+msgctxt "EAQW_J"
+msgid "A picture for this couldn’t be drawn, so this change can’t be published."
+msgstr "画像を作成できなかったため、この変更は公開できません。"
+
+#: src/brands/review-words.ts
+msgctxt "yXshlr"
+msgid "Deletes what Zoonk’s AI explained here for answers people typed."
+msgstr "ここで入力された回答について、ZoonkのAIが説明した内容を削除します。"
+
+#: src/brands/review-words.ts
+msgctxt "x_Gquu"
+msgid "Ideas in this lesson"
+msgstr "このレッスンのポイント"
+
+#: src/brands/review-words.ts
+msgctxt "Do1Pfd"
+msgid "Chapters"
+msgstr "章"
+
+#. [language-list] The languages a company's page is in.
+#: src/brands/review-words.ts
+msgctxt "languageList"
+msgid "Languages"
+msgstr "言語"
+
+#: src/brands/review-words.ts
+msgctxt "iqLF8D"
+msgid "Lessons"
+msgstr "レッスン"
+
+#: src/brands/review-words.ts
+#: src/frame/company-links.tsx
+msgctxt "7NFfmz"
+msgid "Products"
+msgstr "製品"
+
+#: src/brands/review-words.ts
+msgctxt "ynVq6x"
+msgid "Counted together with"
+msgstr "まとめて数える課題"
+
+#: src/brands/review-words.ts
+msgctxt "Kfl71f"
+msgid "No longer counted together with"
+msgstr "まとめて数えなくなる課題"
+
+#: src/brands/review-words.ts
+msgctxt "ubzXOt"
+msgid "Now the step with the mistake"
+msgstr "間違いがあったステップになりました"
+
+#: src/brands/review-words.ts
+msgctxt "KJ6_eq"
+msgid "The step with the mistake"
+msgstr "間違いがあったステップ"
+
+#: src/brands/review-words.ts
+msgctxt "MBxwKN"
+msgid "No longer the step with the mistake"
+msgstr "間違いがあったステップではなくなりました"
+
+#. Beside an item whose place in a list changes.
+#: src/brands/review-words.ts
+msgctxt "tJD2B0"
+msgid "Moved"
+msgstr "移動しました"
+
+#: src/brands/review-words.ts
+msgctxt "5ljKSh"
+msgid "New chapter"
+msgstr "新しい章"
+
+#: src/brands/review-words.ts
+msgctxt "JAlQAO"
+msgid "New icon"
+msgstr "新しいアイコン"
+
+#: src/brands/review-words.ts
+msgctxt "xKOPRN"
+msgid "New picture"
+msgstr "新しい画像"
+
+#: src/brands/review-words.ts
+msgctxt "q1VJbt"
+msgid "New recording"
+msgstr "新しい録音"
+
+#: src/brands/review-words.ts
+msgctxt "oIKToP"
+msgid "New icon to make"
+msgstr "作成する新しいアイコン"
+
+#: src/brands/review-words.ts
+msgctxt "F-vPta"
+msgid "New picture to make"
+msgstr "作成する新しい画像"
+
+#: src/brands/review-words.ts
+msgctxt "l2Ozjx"
+msgid "New recording to make"
+msgstr "作成する新しい録音"
+
+#: src/brands/review-words.ts
 msgctxt "uJYdoS"
 msgid "Removed picture"
 msgstr "削除した画像"
@@ -392,11 +429,6 @@ msgstr "このレッスンを編集しました。変更内容は置き換えら
 msgctxt "rVVNoq"
 msgid "Lessons to write again"
 msgstr "書き直すレッスン"
-
-#: src/brands/review-words.ts
-msgctxt "_g2zOj"
-msgid "Right answer"
-msgstr "正解"
 
 #. Beside a lesson's title: how many screens it has.
 #: src/brands/review-words.ts

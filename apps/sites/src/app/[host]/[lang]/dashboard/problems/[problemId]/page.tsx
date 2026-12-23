@@ -54,6 +54,11 @@ async function Problem({ params, searchParams }: Props) {
       measure="column"
       title={problem.title}
     >
+      {problem.summary && (
+        <p className="text-muted-foreground -mt-6 text-sm" lang={problem.language}>
+          {problem.summary}
+        </p>
+      )}
       {countAsks(problem) > 0 && <ProblemReadout problem={problem} />}
       {problem.course && <ProblemCourse course={problem.course} />}
       <MergedProblems canEdit={subscribed} problem={problem} />

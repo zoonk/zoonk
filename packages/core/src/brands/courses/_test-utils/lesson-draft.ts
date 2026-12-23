@@ -5,6 +5,7 @@ import { publishLesson } from "../publish-lesson";
 
 type Place = { lessonId: string; organizationId: string };
 type Entry = LessonDraft["screens"]["list"][number];
+type Added = Extract<Entry, { key: string }>;
 
 export async function readLesson(place: Place): Promise<BrandLessonDetail> {
   const answer = await getBrandLesson(place);
@@ -35,14 +36,34 @@ export function option(id: string, isCorrect = false) {
 }
 
 /** A new question, as the editor sends one. */
-export function question(ids: readonly string[], right: string): Entry {
+export function question(ids: readonly string[], right: string): Added {
   return {
     content: {
       basis: null,
       options: ids.map((id) => option(id, id === right)),
       question: "Which bag fits a jacket?",
     },
+    key: crypto.randomUUID(),
     kind: "check",
+    pictureId: null,
+  };
+}
+
+/** All someone saw of a screen, as the editor sends one they delete. */
+function seen({ beside, content, picture, savedAnswers }: LessonScreen) {
+  return { answers: ownAnswers(savedAnswers), beside, content, pictureId: picture?.id ?? null };
+}
+
+function ownAnswers(saved: LessonScreen["savedAnswers"]) {
+  return saved.flatMap(({ asked, isOwn, text }) => (isOwn ? [{ asked, text }] : []));
+}
+
+/** An explanation someone adds, as the editor sends one. */
+export function explanation(title: string): Added {
+  return {
+    content: { text: "Leave ten liters.", title },
+    key: crypto.randomUUID(),
+    kind: "explanation",
     pictureId: null,
   };
 }
@@ -66,7 +87,7 @@ export function press({
       screens: {
         deleted: lesson.screens
           .filter((screen) => !left.has(screen.id))
-          .map(({ content, id }) => ({ id, was: content })),
+          .map((screen) => ({ id: screen.id, was: seen(screen) })),
         list,
         seen: lesson.screens.map((screen) => screen.id),
       },

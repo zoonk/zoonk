@@ -8,30 +8,46 @@ import { type Screen, type ScreenList, type StoredScreens } from "./schema";
 type Said = NonNullable<StoredScreens["said"]>[number];
 type Asked = Said["asked"];
 
-function keyOf(screenId: string, asked: Asked): string {
+export function keyOf(screenId: string, asked: Asked): string {
   return asked.kind === "buddy"
     ? `${screenId}|buddy|${asked.suggestion}`
     : `${screenId}|answer|${normalizeTypedAnswer(asked.words)}`;
 }
 
-async function readSaid(db: TransactionClient, screenIds: string[]): Promise<Map<string, string>> {
-  const where = { stepId: { in: screenIds } };
+/**
+ * What people get back on a screen now. What our AI explained for an answer someone typed holds
+ * their words, so no change reads or stores it.
+ */
+export type AnswerRow = { asked: Asked; model: string; screenId: string; text: string };
+
+export async function readAnswerRows(
+  db: TransactionClient,
+  screenIds: readonly string[],
+): Promise<AnswerRow[]> {
+  const where = { stepId: { in: [...screenIds] } };
 
   const [explanations, buddy] = await Promise.all([
-    db.answerExplanation.findMany({ where: { ...where, model: COMPANY_WRITER } }),
-    db.tutorSharedAnswer.findMany({ where }),
+    db.answerExplanation.findMany({
+      orderBy: { id: "asc" },
+      where: { ...where, model: COMPANY_WRITER },
+    }),
+    db.tutorSharedAnswer.findMany({ orderBy: { id: "asc" }, where }),
   ]);
 
-  return new Map([
-    ...explanations.map(
-      ({ explanation, normalizedAnswer, stepId }) =>
-        [`${stepId ?? ""}|answer|${normalizedAnswer}`, explanation] as const,
-    ),
-    ...buddy.map(
-      ({ answer, stepId, suggestion }) =>
-        [keyOf(stepId, { kind: "buddy", suggestion }), answer] as const,
-    ),
-  ]);
+  return [
+    ...explanations.map(({ explanation, model, normalizedAnswer, stepId }) => ({
+      asked: { kind: "answer" as const, words: normalizedAnswer },
+      model,
+      screenId: stepId ?? "",
+      text: explanation,
+    })),
+    ...buddy.map(({ answer, model, stepId, suggestion }) => ({
+      asked: { kind: "buddy" as const, suggestion },
+      model,
+      screenId: stepId,
+      text: answer,
+    })),
+  ];
 }
 
 /**
@@ -52,19 +68,26 @@ export async function resolveSaidAnswers(
   );
 
   const droppedDrawings = list.screens.flatMap((entry) => entry.droppedDrawings ?? []);
+  const byHand = scope.kind === "company" && scope.byHand;
+
+  if (!byHand && list.screens.some((entry) => "kind" in entry && entry.key)) {
+    problems.push("screens: leave key out, since Zoonk names what you add.");
+  }
 
   if (written.length === 0 && droppedDrawings.length === 0) {
     return {};
   }
 
-  if (scope.kind === "staff" || !scope.byHand) {
+  if (!byHand) {
     problems.push("screens: change answers and drawings with a change of their own.");
   }
 
-  const before = await readSaid(
+  const rows = await readAnswerRows(
     db,
     written.flatMap(({ entry }) => ("id" in entry ? [entry.id] : [])),
   );
+
+  const before = new Map(rows.map((row) => [keyOf(row.screenId, row.asked), row.text]));
 
   return {
     ...(droppedDrawings.length > 0 && { droppedDrawings }),

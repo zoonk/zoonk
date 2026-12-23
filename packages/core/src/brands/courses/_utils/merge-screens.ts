@@ -1,11 +1,16 @@
+import { isDeepStrictEqual } from "node:util";
 import { type Item, type Step } from "@zoonk/db";
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { getScreenReadingTexts, holdsQuote } from "../../../library/steps/question-bases";
 import { type SentDraft } from "../lesson-draft-contract";
-import { isSameContent, mergeContent } from "../merge-content";
+import { mergeContent } from "../merge-content";
+import { mergeOrder } from "../merge-order";
+import { type SeenAnswer, isAsSeen } from "../seen-screen";
 import { type ScreenBeside, fitBeside, isBesideSame, mergeBeside } from "./screen-beside";
 
 export type CurrentScreen = Pick<Step, "id" | "kind" | "mediaAssetId" | "position"> & {
+  /** What the company wrote for people to get back on it. */
+  answers: SeenAnswer[];
   beside: ScreenBeside;
   content: JsonObject;
   item: Pick<Item, "format"> | null;
@@ -22,21 +27,22 @@ export type NextScreen = {
   content: JsonObject;
   current: CurrentScreen | null;
   draw?: { alt: string; prompt: string };
+  /** The id an added one gets, as the person's device named it. */
+  key?: string;
   kind: CurrentScreen["kind"];
   pictureId: string | null;
 };
 
-type MergedScreens =
-  /** Someone else added, deleted or moved screens, and so did they. */
-  | { status: "listChanged" }
-  | {
-      /** Whether screens come, go or move. */
-      isNewList: boolean;
-      /** Ids of the screens someone else changed the same thing on, left as they are. */
-      kept: string[];
-      screens: NextScreen[];
-      status: "merged";
-    };
+type MergedScreens = {
+  /** Whether screens come, go or move. */
+  isNewList: boolean;
+  /**
+   * What someone else changed too, left as they have it: the screens this person edited or deleted,
+   * by the ids they sent, and `order`.
+   */
+  kept: string[];
+  screens: NextScreen[];
+};
 
 function toNext(current: CurrentScreen): NextScreen {
   const { beside, content, kind, mediaAssetId } = current;
@@ -76,10 +82,6 @@ function applyEdit(current: CurrentScreen, edit: Edit): NextScreen | null {
   };
 }
 
-function isSameList(left: readonly (string | null)[], right: readonly (string | null)[]): boolean {
-  return left.length === right.length && left.every((id, index) => id === right[index]);
-}
-
 /**
  * Puts what someone wrote over a lesson on what it says now. `findId` answers what a screen they saw
  * is called now, or null once it's gone.
@@ -94,59 +96,53 @@ export function mergeScreens({
   sent: SentDraft["screens"];
 }): MergedScreens {
   const byId = new Map(current.map((screen) => [screen.id, screen]));
-  const find = (id: string) => byId.get(findId(id) ?? "");
+  const toName = (id: string) => findId(id) ?? id;
 
-  const isNewList = !isSameList(
-    list.map((entry) => ("id" in entry ? entry.id : null)),
-    seen,
-  );
-
-  const theirsIsNew = !isSameList(
-    seen.map((id) => findId(id)),
-    current.map((screen) => screen.id),
-  );
-
-  const isDeletedNew = deleted.some(({ id, was }) => {
-    const screen = find(id);
-    return screen && !isSameContent(screen.content, was);
+  // One they deleted that someone else changed since stays, as if it had come meanwhile.
+  const changed = deleted.flatMap(({ id, was }) => {
+    const screen = byId.get(toName(id));
+    return screen && !isAsSeen({ ...screen, pictureId: screen.mediaAssetId }, was) ? [id] : [];
   });
 
-  if (isNewList && (theirsIsNew || isDeletedNew)) {
-    return { status: "listChanged" };
-  }
+  const stays = new Set(changed.map((id) => toName(id)));
 
-  const kept: string[] = [];
+  const sent = new Map(
+    list.map((entry) => ["kind" in entry ? entry.key : toName(entry.id), entry] as const),
+  );
 
-  const place = (entry: Sent): NextScreen[] => {
-    if ("kind" in entry) {
-      const { answers, beside, content, draw, kind, pictureId } = entry;
-      return [{ answers, beside, content, current: null, draw, kind, pictureId }];
+  const { isConflict, order } = mergeOrder({
+    base: seen.map((id) => toName(id)).filter((id) => !stays.has(id)),
+    keeps: "theirs",
+    mine: [...sent.keys()],
+    theirs: current.map(({ id }) => id),
+  });
+
+  const kept = [...changed, ...(isConflict ? ["order"] : [])];
+
+  const screens = order.flatMap((name): NextScreen[] => {
+    const entry = sent.get(name);
+    const screen = byId.get(name);
+
+    if (entry && "kind" in entry) {
+      return [{ ...entry, current: null }];
     }
 
-    const screen = find(entry.id);
-    const edited = screen && entry.edit ? applyEdit(screen, entry.edit) : null;
-
-    if (entry.edit && !edited) {
-      kept.push(entry.id);
-    }
-
+    const edited = screen && entry?.edit ? applyEdit(screen, entry.edit) : null;
     return screen ? [edited ?? toNext(screen)] : [];
-  };
+  });
 
-  const placed = list.flatMap((entry) => place(entry));
-
-  if (isNewList) {
-    return { isNewList, kept, screens: placed, status: "merged" };
-  }
-
-  // Theirs may be another list by now, which this person's edits don't touch.
-  const edited = new Map(placed.map((next) => [next.current?.id, next]));
+  const refused = list.filter((entry) => {
+    const screen = "id" in entry && entry.edit ? byId.get(toName(entry.id)) : null;
+    return "id" in entry && entry.edit && !(screen && applyEdit(screen, entry.edit));
+  });
 
   return {
-    isNewList,
-    kept,
-    screens: current.map((screen) => edited.get(screen.id) ?? toNext(screen)),
-    status: "merged",
+    isNewList: !isDeepStrictEqual(
+      screens.map((next) => next.current?.id ?? null),
+      current.map(({ id }) => id),
+    ),
+    kept: [...kept, ...refused.flatMap((entry) => ("id" in entry ? [entry.id] : []))],
+    screens,
   };
 }
 

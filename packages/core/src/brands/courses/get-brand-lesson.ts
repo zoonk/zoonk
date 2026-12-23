@@ -18,7 +18,7 @@ import {
 } from "./_utils/lesson-screens";
 import { findOtherWays } from "./_utils/other-ways";
 import { practicedWith } from "./_utils/practice-questions";
-import { readEarlierIds } from "./_utils/screen-lineage";
+import { readEarlierIds, readRowChanges } from "./_utils/screen-lineage";
 import { type SavedAnswer } from "./saved-answer";
 
 export type { LessonChange } from "./_utils/lesson-history";
@@ -27,6 +27,8 @@ export type { LessonScreen } from "./_utils/lesson-screens";
 
 export type PracticeQuestion = {
   content: JsonObject;
+  /** What this question's id was before new wording or answers made it another one. */
+  earlierIds: string[];
   format: ItemFormat;
   /** Explanations our AI wrote for answers people typed, which nobody at the company reads. */
   hiddenExplanations: number;
@@ -107,14 +109,20 @@ export async function getBrandLesson({
   const skills = lesson.skills.map(({ skill }) => skill);
   const skillIds = skills.map(({ id }) => id);
 
-  const [items, otherWays, steps, topics] = await Promise.all([
+  const practiced = practicedWith({ organizationId: ownerId, skillIds });
+
+  const [items, retired, otherWays, steps, topics] = await Promise.all([
     prisma.item.findMany({
       include: {
         answerExplanations: { orderBy: { id: "asc" } },
         mediaAsset: { select: { url: true } },
       },
-      orderBy: { id: "asc" },
-      where: practicedWith({ organizationId: ownerId, skillIds }),
+      orderBy: [{ generatedAt: "asc" }, { id: "asc" }],
+      where: { ...practiced, retiredAt: null },
+    }),
+    prisma.item.findMany({
+      select: { id: true },
+      where: { ...practiced, retiredAt: { not: null } },
     }),
     findOtherWays({ actor: reader, lessonId, skillIds }),
     findEditedSteps(lessonId),
@@ -126,14 +134,17 @@ export async function getBrandLesson({
     ),
   ]);
 
-  const applied = await readApplied({
-    itemIds: items.map((item) => item.id),
-    lessonId,
-    organizationId: ownerId,
-    skillIds,
-  });
+  const itemIds = [...items, ...retired].map((item) => item.id);
 
-  const earlier = readEarlierIds({ changes: applied, ids: steps.map((step) => step.id) });
+  const [applied, rowChanges] = await Promise.all([
+    readApplied({ itemIds, lessonId, organizationId: ownerId, skillIds }),
+    readRowChanges({ itemIds, lessonId, organizationId: ownerId }),
+  ]);
+
+  const earlier = readEarlierIds({
+    applied: rowChanges,
+    ids: [...steps, ...items].map((row) => row.id),
+  });
 
   const [history, screens] = await Promise.all([
     readHistory({ applied, organizationId: ownerId }),
@@ -152,16 +163,15 @@ export async function getBrandLesson({
       isOnlyOne: lesson.chapters.some(({ chapter }) => chapter._count.lessons === 1),
       language: lesson.language,
       otherWays,
-      questions: items
-        .filter((item) => item.retiredAt === null)
-        .map(({ answerExplanations, content, format, id, mediaAsset }) => ({
-          content: toContent(content),
-          format,
-          id,
-          isTyped: isTypedFormat(format),
-          picture: mediaAsset && toWebFile(mediaAsset.url),
-          ...toExplanations(answerExplanations),
-        })),
+      questions: items.map(({ answerExplanations, content, format, id, mediaAsset }) => ({
+        content: toContent(content),
+        earlierIds: earlier.get(id) ?? [],
+        format,
+        id,
+        isTyped: isTypedFormat(format),
+        picture: mediaAsset && toWebFile(mediaAsset.url),
+        ...toExplanations(answerExplanations),
+      })),
       screens,
       title: lesson.title,
       topics,

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
 import { payingCompany } from "../../_test-utils/company-learner";
 import { getProblemIdentityKey } from "../../library/identity/kinds/problem-identity";
+import { getBrandChangeReview } from "../changes/get-brand-change-review";
 import { publishBrandChanges, undoBrandChanges } from "../changes/publish-brand-changes";
 import { getSitePage } from "../sites/get-site";
 import { getSiteProduct, searchSite } from "../sites/site-content";
@@ -58,18 +59,31 @@ describe("a problem a visitor brought", () => {
     await signInAs(owner);
     const own = { organizationId, problemId: problem.id };
 
-    await expect(getBrandProblem(own)).resolves.toMatchObject({ problem: { onPage: "no" } });
+    await expect(getBrandProblem(own)).resolves.toMatchObject({
+      problem: { onPage: "no", summary: problem.summary },
+    });
 
     const change = await put(true);
+    const batchId = "batchId" in change ? change.batchId : "";
 
     expect(change).toMatchObject({ status: "published" });
+
+    // Whoever approves reads all that goes public, not only its title.
+    await expect(getBrandChangeReview({ batchId })).resolves.toMatchObject({
+      changes: [
+        {
+          items: [
+            { after: problem.summary, part: "description" },
+            { after: "public", part: "audience" },
+          ],
+        },
+      ],
+    });
+
     await expect(look()).resolves.toStrictEqual(shown);
     await expect(getBrandProblem(own)).resolves.toMatchObject({ problem: { onPage: "added" } });
 
-    await undoBrandChanges({
-      input: { batchId: "batchId" in change ? change.batchId : "" },
-      organizationId,
-    });
+    await undoBrandChanges({ input: { batchId }, organizationId });
 
     await expect(look()).resolves.toStrictEqual(HIDDEN);
   });

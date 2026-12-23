@@ -84,6 +84,11 @@ async function feedbackProblems(proposals: readonly ProposedFix[]): Promise<stri
   );
 }
 
+/** The budget is for whoever reads someone else's proposal, so a person's own edit has none. */
+function budgetProblem(fix: PreparedFix, scope: FixScope): string | null {
+  return scope.kind === "company" && scope.byHand ? null : reviewBudgetProblem(fix);
+}
+
 /** Every fix of a batch is checked before any is stored, so a batch is proposed whole or not at all. */
 export async function prepareBatch(
   proposals: readonly ProposedFix[],
@@ -101,7 +106,7 @@ export async function prepareBatch(
 
   const problems = [
     ...results.flatMap((result, index) => {
-      const problem = result.ok ? reviewBudgetProblem(result.fix) : result.problem;
+      const problem = result.ok ? budgetProblem(result.fix, scope) : result.problem;
       return problem ? [`${label({ count: proposals.length, index })}${problem}`] : [];
     }),
     ...(prepared.length === proposals.length
@@ -249,7 +254,7 @@ export type BuiltProposal =
   | { message: string; status: "invalid" | "notFound" }
   | { proposals: ProposedFix[] };
 
-/** What puts back everything an applied fix, or every applied fix of a batch, replaced. */
+/** What puts back everything an applied fix, or every applied fix of a batch, replaced, last first. */
 export async function buildRevert(
   { reason, ...target }: RevertTarget & { reason: string },
   scope: FixScope,
@@ -258,11 +263,13 @@ export async function buildRevert(
 
   return found.status === "found"
     ? {
-        proposals: found.applied.map((original) => ({
-          changes: inverseChanges(original, scope),
-          reason,
-          revertsId: original.id,
-        })),
+        proposals: found.applied
+          .toReversed()
+          .map((original) => ({
+            changes: inverseChanges(original, scope),
+            reason,
+            revertsId: original.id,
+          })),
       }
     : found;
 }

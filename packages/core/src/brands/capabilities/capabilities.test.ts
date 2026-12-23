@@ -120,6 +120,7 @@ const REQUESTS: Record<string, (own: Scene) => Record<string, unknown>> = {
   list_changes: NOTHING,
   list_courses: NOTHING,
   list_documents: NOTHING,
+  list_lesson_questions: ({ lessonId }) => ({ lessonId }),
   list_openings: NOTHING,
   list_people: NOTHING,
   list_problems: NOTHING,
@@ -365,6 +366,29 @@ describe("every capability", () => {
     ).resolves.toBe(0);
   });
 
+  it("reaches every practice question of a lesson, however many it has", async () => {
+    const { lessonId, organizationId, owner, skillId } = await companyWorld();
+    const PAGES = 3;
+
+    const added = await Promise.all(
+      Array.from({ length: PAGES * 25 }, () => itemFixture({ organizationId, skillId })),
+    );
+
+    await connectTool({ organizationId, user: owner });
+
+    const [lesson, ...pages] = await Promise.all([
+      readData("get_lesson", { lessonId }),
+      ...[2, 3, 4].map((page) => readData("list_lesson_questions", { lessonId, page })),
+    ]);
+
+    expect(lesson).toMatchObject({ nextQuestionsPage: 2 });
+    expect(pages.at(-1)).toMatchObject({ nextPage: null });
+
+    const all = new Set(collectJsonStrings([lesson, ...pages]));
+
+    expect(added.filter(({ id }) => !all.has(id))).toStrictEqual([]);
+  });
+
   it("needs a subscription, unless it says it doesn't", async () => {
     const own = await scene();
     await prisma.subscription.deleteMany({ where: { referenceId: own.organizationId } });
@@ -559,6 +583,7 @@ describe("what only the company's team sees", () => {
     ).toStrictEqual([
       "list_courses",
       "get_lesson",
+      "list_lesson_questions",
       "list_documents",
       "list_people",
       "get_person",
@@ -594,6 +619,7 @@ describe("what only the company's team sees", () => {
     expect(named.map(({ capability }) => capability.name)).toStrictEqual([
       "get_course",
       "get_lesson",
+      "list_lesson_questions",
       "check_changes",
       "propose_changes",
       "get_changes",

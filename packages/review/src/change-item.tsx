@@ -253,6 +253,8 @@ export function ChangeItem({ item, words }: { item: ReviewItem; words: ReviewWor
   switch (item.kind) {
     case "field":
       return <FieldChange item={item} words={words} />;
+    case "forgotten":
+      return <Note icon={PRESENCE_ICONS.removed}>{words.forgotten}</Note>;
     case "lesson":
       return (
         <Labeled label={item.of === "ideas" ? words.ideas : words.words}>

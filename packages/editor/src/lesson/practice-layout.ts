@@ -1,9 +1,12 @@
+import {
+  MAX_CHOICE_OPTIONS,
+  MAX_PRACTICE_OPTIONS,
+} from "@zoonk/core/library/steps/contract/choice-limits";
 import { type JsonObject } from "@zoonk/utils/json";
 import { writeAt } from "./content-paths";
+import { type QuestionView } from "./draft-views";
 import { type Block, type Row } from "./layout";
-import { type Fields, line, openAnswer, toChoices, toLine, toRows, toTexts } from "./layout-parts";
-
-const MAX_PRACTICE_CHOICES = 8;
+import { line, openAnswer, toChoices, toLine, toRows, toTexts } from "./layout-parts";
 
 /** A practice question keeps the field when there's no context to read first. */
 const NO_CONTEXT = { isOptional: true, whenEmpty: null } as const;
@@ -26,7 +29,10 @@ function trueOrFalse(content: JsonObject): Block {
   };
 }
 
-const PRACTICE_BLOCKS: Partial<Record<string, Fields>> = {
+/** One someone adds is asked like a question on a screen, so it has as many answers. */
+type PracticeFields = (content: JsonObject, isNew: boolean) => Block[];
+
+const PRACTICE_BLOCKS: Partial<Record<string, PracticeFields>> = {
   essay: (content) => [
     line(content, ["context"], "context", NO_CONTEXT),
     line(content, ["question"], "question"),
@@ -65,10 +71,14 @@ const PRACTICE_BLOCKS: Partial<Record<string, Fields>> = {
     },
     line(content, ["reason"], "reveal"),
   ],
-  multipleChoice: (content) => [
+  multipleChoice: (content, isNew) => [
     line(content, ["context"], "context", NO_CONTEXT),
     line(content, ["question"], "question"),
-    toChoices({ content, max: MAX_PRACTICE_CHOICES, path: ["options"] }),
+    toChoices({
+      content,
+      max: isNew ? MAX_CHOICE_OPTIONS : MAX_PRACTICE_OPTIONS,
+      path: ["options"],
+    }),
   ],
   numeric: (content) => [
     line(content, ["context"], "context", NO_CONTEXT),
@@ -96,10 +106,8 @@ const PRACTICE_BLOCKS: Partial<Record<string, Fields>> = {
 export function readPracticeBlocks({
   content,
   format,
-}: {
-  content: JsonObject;
-  format: string;
-}): Block[] {
+  live,
+}: Pick<QuestionView, "content" | "format" | "live">): Block[] {
   const read = PRACTICE_BLOCKS[format === "spoken" ? "typed" : format];
-  return read?.(content) ?? [];
+  return read?.(content, live === null) ?? [];
 }

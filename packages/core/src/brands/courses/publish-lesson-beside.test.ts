@@ -186,6 +186,7 @@ describe("what a lesson shows beside its words, changed by hand", () => {
             { asked: { kind: "buddy", suggestion: "example" }, text: "A tote for a book." },
           ],
           content: { text: "A jacket needs ten liters.", title: "Room for a jacket" },
+          key: crypto.randomUUID(),
           kind: "explanation",
           pictureId: null,
         },

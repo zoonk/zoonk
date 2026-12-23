@@ -42,6 +42,11 @@ export function useCourseEdits(saved: BrandCourseDetail) {
     Lesson: t("Lesson deleted"),
   };
 
+  function listLessonIds(chapterId: string): string[] {
+    const chapter = course.chapters.find(({ id }) => id === chapterId);
+    return (chapter?.lessons ?? []).map(({ id }) => id);
+  }
+
   function remove({ id, model }: Pick<CoursePart, "id" | "model">) {
     publish({
       message: deleted[model],
@@ -51,7 +56,10 @@ export function useCourseEdits(saved: BrandCourseDetail) {
         }
       },
       onStart: () => show(without(course, id)),
-      save: () => publishChangeAction({ archive: true, id, model }),
+      save: () =>
+        model === "Chapter"
+          ? publishEditAction({ archive: true, id, model, was: { lessonIds: listLessonIds(id) } })
+          : publishChangeAction({ archive: true, id, model }),
     });
   }
 
@@ -107,12 +115,7 @@ export function useCourseEdits(saved: BrandCourseDetail) {
           id: chapterId,
           model: "Chapter",
           setLessons: ids,
-          was: {
-            setLessons:
-              course.chapters
-                .find((chapter) => chapter.id === chapterId)
-                ?.lessons.map((lesson) => lesson.id) ?? [],
-          },
+          was: { setLessons: listLessonIds(chapterId) },
         }),
     });
   }

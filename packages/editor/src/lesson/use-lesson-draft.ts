@@ -6,7 +6,7 @@ import { closeToast } from "@zoonk/ui/components/toast";
 import { useLayoutEffect, useRef, useState } from "react";
 import { isChanged } from "./draft-checks";
 import { type LessonDraft, NO_DRAFT, lessonDraftSchema } from "./draft-schema";
-import { settleDraft } from "./draft-writes";
+import { settleDraft, startPress } from "./draft-writes";
 
 function toStorageKey(lessonId: string): string {
   return `lesson-draft:${lessonId}`;
@@ -35,9 +35,8 @@ export function useLessonDraft({
     latest.current.lesson = lesson;
   }, [lesson]);
 
-  function update(write: (draft: LessonDraft, lesson: BrandLessonDetail) => LessonDraft) {
+  function save(next: LessonDraft) {
     const { current } = latest;
-    const next = write(current.draft, current.lesson);
     current.draft = next;
     setDraft(next);
 
@@ -46,6 +45,12 @@ export function useLessonDraft({
     } else {
       deviceStorage.remove(toStorageKey(lesson.id));
     }
+  }
+
+  /** What they write from now on is another press than the one they may still wait for. */
+  function update(write: (draft: LessonDraft, lesson: BrandLessonDetail) => LessonDraft) {
+    const { draft: before, lesson: now } = latest.current;
+    save({ ...write(before, now), requestKey: null });
   }
 
   /**
@@ -90,9 +95,19 @@ export function useLessonDraft({
     isChanged: isChanged(draft, lesson),
     /** A message whose Undo only works until the draft is published. */
     offerUndo: (toastId: string) => offered.current.push(toastId),
+    /** The press came to nothing, so the next one is new. */
+    refuse: () => save({ ...latest.current.draft, requestKey: null }),
     settle: (kept: readonly string[]) =>
-      update((current, { screens }) => settleDraft({ draft: current, kept, screens })),
-    startPublish: leaveDraft,
+      update((current, { questions, screens }) =>
+        settleDraft({ draft: current, kept, questions, screens }),
+      ),
+    /** The draft as it's sent, kept on this device first, since the answer can get lost. */
+    startPress: () => {
+      leaveDraft();
+      const pressed = startPress(latest.current.draft);
+      save(pressed);
+      return pressed;
+    },
     update,
     waitFor,
   };
