@@ -49,6 +49,7 @@ const MODEL_LABELS: Record<StoredChange["model"], string> = {
   Step: "Screen",
   StepSource: "Screen citations",
   TargetCutoff: "Target cutoff",
+  TutorFigure: "Tutor drawing",
   TutorSharedAnswer: "Shared tutor answer",
   Word: "Word",
   WordPronunciation: "Pronunciation guide",
@@ -88,10 +89,18 @@ function ChangeBody({
 /** Only a company proposes these, and it reviews them itself; staff meet one in a company's history. */
 type CompanyChange = Extract<
   StoredChange,
-  { op: "archive" | "create" | "moveToRelease" | "rewrite" } | { state: unknown }
+  | { op: "archive" | "create" | "moveToRelease" | "putBack" | "remove" | "rewrite" }
+  | { state: unknown }
 >;
 
-const COMPANY_OPS: ReadonlySet<string> = new Set(["archive", "create", "moveToRelease", "rewrite"]);
+const COMPANY_OPS: ReadonlySet<string> = new Set([
+  "archive",
+  "create",
+  "moveToRelease",
+  "putBack",
+  "remove",
+  "rewrite",
+]);
 
 function isCompanyChange(change: FieldsChange): change is CompanyChange {
   return COMPANY_OPS.has(change.op) || "state" in change;
@@ -100,6 +109,14 @@ function isCompanyChange(change: FieldsChange): change is CompanyChange {
 function CompanyRowChange({ change }: { change: CompanyChange }) {
   if (change.op === "create") {
     return <AdminJson label="Added" value={change.row} />;
+  }
+
+  if (change.op === "remove") {
+    return <AdminJson label="Removed" value={change.row} />;
+  }
+
+  if (change.op === "putBack") {
+    return <AdminJson label="Put back" value={change.row} />;
   }
 
   if (change.op === "moveToRelease") {
