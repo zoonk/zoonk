@@ -94,6 +94,7 @@ test("the example month follows the team's size and the calls it turns off", asy
 
   await expect(page.getByRole("heading", { name: "Just you" })).toBeVisible();
   await expect(page.getByText("$1,120", { exact: true })).toBeHidden();
+});
 
 test("a visitor in Brazil reads prices in reais at the same address, also after moving to another page", async ({
   baseURL,
