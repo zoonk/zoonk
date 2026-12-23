@@ -752,7 +752,8 @@ model Work {
   words        String?
   /// Sealed.
   conversation String?
-  /// What a model said first, kept beside what the teacher decided.
+  /// What a model said first, kept beside what the teacher decided. It points at places in `words`, and
+  /// never quotes them.
   firstRead    Json?        @map("first_read")
   decision     Json?
   /// The teacher's words to the student.
@@ -801,8 +802,8 @@ model WorkAnswer {
   /// The question's id in the assignment's content, or the lesson screen's.
   questionKey  String        @map("question_key")
   round        Int           @default(1) @db.SmallInt
-  /// The question as they saw it.
-  question     Json
+  /// The question as they saw it, only when the assignment's own copy had changed by then.
+  question     Json?
   answer       Json?
   /// Sealed: what they wrote or said.
   words        String?
@@ -820,6 +821,7 @@ model WorkAnswer {
   @@unique([workId, questionKey, round], name: "workQuestionRound")
   @@unique([schoolId, submissionId], name: "schoolSubmission")
   @@index([personId, skillId, answeredAt])
+  @@index([skillId])
   @@index([assignmentId, questionKey])
   @@index([assignmentId], map: "work_answers_waiting_idx", where: raw("verdict = 'waiting'"))
   @@map("work_answers")
@@ -847,6 +849,7 @@ model Mastery {
 
   @@unique([personId, skillId], name: "personSkill")
   @@index([schoolId, skillId])
+  @@index([skillId])
   @@map("masteries")
 }
 
