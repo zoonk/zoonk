@@ -3,6 +3,7 @@
 @import "@zoonk/ui/styles/site-frame.css";
 @import "@zoonk/ui/styles/site-pages.css";
 @import "@zoonk/ui/styles/site-plans.css";
+@import "./schools.css";
 @import "./public-site.sources.css";
 
 /* `public-site.sources.css` lists the files to scan and is written before each build (`site-sheet.ts`). */

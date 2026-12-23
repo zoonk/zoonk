@@ -11,6 +11,7 @@ beforeEach(() => {
   vi.stubEnv("VERCEL_ORG_ID", "test-team");
   vi.stubEnv("VERCEL_PROJECT_ID_API", "api-project");
   vi.stubEnv("VERCEL_PROJECT_ID_SITES", "sites-project");
+  vi.stubEnv("VERCEL_PROJECT_ID_SCHOOLS", "schools-project");
   vi.stubEnv("VERCEL_PROJECT_ID_MAIN", "main-project");
   vi.stubEnv("VERCEL_PROJECT_ID_ADMIN", "admin-project");
   vi.stubEnv("VERCEL_PROJECT_ID_BRANDS", "brands-project");
@@ -231,6 +232,7 @@ describe(deploy, () => {
       "/v2/deployments/dpl-api-project/aliases": "zoonk-api-pr-42-zoonk.vercel.app",
       "/v2/deployments/dpl-brands-project/aliases": "zoonk-brands-pr-42-zoonk.vercel.app",
       "/v2/deployments/dpl-main-project/aliases": "zoonk-pr-42-zoonk.vercel.app",
+      "/v2/deployments/dpl-schools-project/aliases": "zoonk-schools-pr-42-zoonk.vercel.app",
       "/v2/deployments/dpl-sites-project/aliases": "zoonk-sites-pr-42-zoonk.vercel.app",
     });
   });
@@ -397,6 +399,7 @@ describe("preview course cache access", () => {
 
     expect(sites).toMatchObject({
       NEXT_PUBLIC_APP_DOMAIN: "",
+      SCHOOLS_APP_URL: "https://zoonk-schools-pr-42-zoonk.vercel.app",
       SITES_APP_URL: "https://zoonk-sites-pr-42-zoonk.vercel.app",
     });
 

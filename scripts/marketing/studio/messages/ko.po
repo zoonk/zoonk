@@ -2256,3 +2256,759 @@ msgstr "명확하고 정확해요. 모르는 사람에게는 조금 더 부드�
 msgctxt "marketing.vZa8Q4"
 msgid "Soften the request"
 msgstr "요청을 더 부드럽게"
+
+#. How many cards of the class a phone's camera has read so far.
+#: src/demo/school-camera.tsx
+msgctxt "schoolDemo.vbASRr"
+msgid "{read} of {all}"
+msgstr ""
+
+#: src/demo/school-camera.tsx
+msgctxt "schoolDemo.vdq4Hg"
+msgid "Next question"
+msgstr ""
+
+#: src/demo/school-camera.tsx
+#: src/demo/school-class.tsx
+#: src/demo/school-family.tsx
+msgctxt "schoolDemo.z-A3ay"
+msgid "Ratios test"
+msgstr ""
+
+#. A test's score: right answers, of all questions.
+#: src/demo/school-camera.tsx
+msgctxt "schoolDemo.J0id5R"
+msgid "{right} of {all}"
+msgstr ""
+
+#. How many paper tests a phone's camera has read so far.
+#: src/demo/school-camera.tsx
+msgctxt "schoolDemo.DQ_SLW"
+msgid "{count, plural, one {# read} other {# read}}"
+msgstr ""
+
+#: src/demo/school-class.tsx
+msgctxt "schoolDemo.JXdbo8"
+msgid "Done"
+msgstr ""
+
+#: src/demo/school-class.tsx
+#: src/demo/school-family.tsx
+#: src/demo/school-frame.tsx
+#: src/demo/school-principal.tsx
+#: src/demo/school-student.tsx
+msgctxt "schoolDemo.zWgbGg"
+msgid "Today"
+msgstr ""
+
+#. How many students are here, of all in the class.
+#. How many students are here, of all counted so far.
+#: src/demo/school-class.tsx
+#: src/demo/school-principal.tsx
+msgctxt "schoolDemo.9enaut"
+msgid "{here} of {all}"
+msgstr ""
+
+#: src/demo/school-class.tsx
+msgctxt "schoolDemo.5TfgmK"
+msgid "Who’s missing?"
+msgstr ""
+
+#: src/demo/school-class.tsx
+msgctxt "schoolDemo.n1Oje6"
+msgid "Teach it again"
+msgstr ""
+
+#: src/demo/school-class.tsx
+msgctxt "schoolDemo.qr3cbf"
+msgid "Most missed"
+msgstr ""
+
+#: src/demo/school-class.tsx
+msgctxt "schoolDemo.w2QYQi"
+msgid "18 of 24 students walk to school. What percent is that?"
+msgstr ""
+
+#: src/demo/school-class.tsx
+msgctxt "schoolDemo._rE8i8"
+msgid "By skill"
+msgstr ""
+
+#: src/demo/school-class.tsx
+#: src/demo/school-library.tsx
+msgctxt "schoolDemo.MRCTCm"
+msgid "Tables of equal ratios"
+msgstr ""
+
+#: src/demo/school-class.tsx
+#: src/demo/school-library.tsx
+msgctxt "schoolDemo.K5RwoT"
+msgid "Percent of a number"
+msgstr ""
+
+#: src/demo/school-class.tsx
+#: src/demo/school-library.tsx
+msgctxt "schoolDemo.1WHtY_"
+msgid "Prices and speeds"
+msgstr ""
+
+#: src/demo/school-class.tsx
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.pWjhwg"
+msgid "Looks right"
+msgstr ""
+
+#: src/demo/school-class.tsx
+msgctxt "schoolDemo.dBqHKj"
+msgid "Term 2 reports"
+msgstr ""
+
+#. In a drawn screen: a teacher's comment on a student's report. Farah is a girl's name.
+#: src/demo/school-class.tsx
+msgctxt "schoolDemo.IKZ-ZR"
+msgid "Farah works out ratios quickly and explains her steps out loud, which helps her table. In January she stopped mixing up “per” and “percent”. Next term we’ll practice percent problems with more than one step."
+msgstr ""
+
+#: src/demo/school-class.tsx
+msgctxt "schoolDemo.ThqEXD"
+msgid "From the term"
+msgstr ""
+
+#. How many pieces of homework were handed in, of all given.
+#: src/demo/school-class.tsx
+msgctxt "schoolDemo.sKcn4i"
+msgid "{done} of {all}"
+msgstr ""
+
+#: src/demo/school-class.tsx
+msgctxt "schoolDemo.0DUbiY"
+msgid "Homework"
+msgstr ""
+
+#: src/demo/school-class.tsx
+msgctxt "schoolDemo.lqFVGM"
+msgid "“Per” and “percent”, sorted out"
+msgstr ""
+
+#. A message to a family. Ben is a student's name.
+#: src/demo/school-family.tsx
+msgctxt "schoolDemo.ffUWFA"
+msgid "Ben isn’t at school today. What happened?"
+msgstr ""
+
+#: src/demo/school-family.tsx
+msgctxt "schoolDemo.sYGMhe"
+msgid "Sick"
+msgstr ""
+
+#: src/demo/school-family.tsx
+msgctxt "schoolDemo.Sv67YB"
+msgid "Coming later"
+msgstr ""
+
+#: src/demo/school-family.tsx
+msgctxt "schoolDemo.FtSh32"
+msgid "I didn’t know"
+msgstr ""
+
+#. The answer a family gets after saying their child is sick. Ben is a student's name and Grace Lin his teacher's.
+#: src/demo/school-family.tsx
+msgctxt "schoolDemo._x59Pn"
+msgid "Thanks. Get well soon, Ben! Grace Lin knows."
+msgstr ""
+
+#. A school's question to a family. Sara is a student's name.
+#: src/demo/school-family.tsx
+msgctxt "schoolDemo.cYdTO5"
+msgid "Can Sara go to the museum on Friday?"
+msgstr ""
+
+#: src/demo/school-family.tsx
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.oUWADl"
+msgid "No"
+msgstr ""
+
+#: src/demo/school-family.tsx
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.a5msuh"
+msgid "Yes"
+msgstr ""
+
+#: src/demo/school-family.tsx
+#: src/demo/school-student.tsx
+msgctxt "schoolDemo.FC0AP4"
+msgid "Thu"
+msgstr ""
+
+#: src/demo/school-family.tsx
+#: src/demo/school-student.tsx
+msgctxt "schoolDemo.hFYE2M"
+msgid "Fri"
+msgstr ""
+
+#: src/demo/school-family.tsx
+#: src/demo/school-student.tsx
+msgctxt "schoolDemo.4JfkmJ"
+msgid "Ten questions on ratios"
+msgstr ""
+
+#: src/demo/school-family.tsx
+msgctxt "schoolDemo.mHa7GF"
+msgid "Museum, bring a hat"
+msgstr ""
+
+#: src/demo/school-family.tsx
+msgctxt "schoolDemo.YAgYL6"
+msgid "Tuesday"
+msgstr ""
+
+#: src/demo/school-family.tsx
+msgctxt "schoolDemo.lxblgl"
+msgid "Wednesday"
+msgstr ""
+
+#: src/demo/school-family.tsx
+msgctxt "schoolDemo.qAhUUO"
+msgid "Thursday"
+msgstr ""
+
+#: src/demo/school-family.tsx
+msgctxt "schoolDemo.uqCzFr"
+msgid "Book it"
+msgstr ""
+
+#. Asks a family to pick a time to meet a teacher. Grace Lin is the teacher and Omar the student.
+#: src/demo/school-family.tsx
+msgctxt "schoolDemo.D3-ueN"
+msgid "When can you talk with Grace Lin about Omar?"
+msgstr ""
+
+#: src/demo/school-frame.tsx
+msgctxt "schoolDemo.bl-aGA"
+msgid "Classes"
+msgstr ""
+
+#: src/demo/school-frame.tsx
+#: src/demo/school-library.tsx
+msgctxt "schoolDemo.StcK67"
+msgid "Library"
+msgstr ""
+
+#: src/demo/school-frame.tsx
+msgctxt "schoolDemo.hMzcSq"
+msgid "Messages"
+msgstr ""
+
+#: src/demo/school-frame.tsx
+msgctxt "schoolDemo.Tpy00S"
+msgid "People"
+msgstr ""
+
+#: src/demo/school-frame.tsx
+#: src/demo/school-principal.tsx
+msgctxt "schoolDemo.yaMHMB"
+msgid "Results"
+msgstr ""
+
+#: src/demo/school-frame.tsx
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.D3idYv"
+msgid "Settings"
+msgstr ""
+
+#: src/demo/school-frame.tsx
+msgctxt "schoolDemo.ay-crl"
+msgid "Subjects"
+msgstr ""
+
+#: src/demo/school-frame.tsx
+msgctxt "schoolDemo.QCv9lw"
+msgid "Main menu"
+msgstr ""
+
+#: src/demo/school-frame.tsx
+msgctxt "schoolDemo.CXRlIo"
+msgid "Print"
+msgstr ""
+
+#: src/demo/school-lesson-story.ts
+msgctxt "schoolDemo.DutNx0"
+msgid "Add yellow until each cup of blue has {amount} cups of yellow."
+msgstr ""
+
+#: src/demo/school-lesson-story.ts
+msgctxt "schoolDemo.tp8Uro"
+msgid "2 cups of blue take 3 of yellow, so 8 take 12. Both grow by the same number of times."
+msgstr ""
+
+#: src/demo/school-lesson-story.ts
+msgctxt "schoolDemo.mgpWC_"
+msgid "Yellow for each cup of blue"
+msgstr ""
+
+#: src/demo/school-lesson-story.ts
+msgctxt "schoolDemo.8B-neQ"
+msgid "Cups of yellow"
+msgstr ""
+
+#: src/demo/school-lesson-story.ts
+msgctxt "schoolDemo.sm45YH"
+msgid "A small mix has 2 cups of blue and 3 of yellow. Yours has 8 cups of blue. How much yellow keeps the same green?"
+msgstr ""
+
+#: src/demo/school-lesson-story.ts
+#: src/demo/school-library.tsx
+#: src/demo/school-student.tsx
+msgctxt "schoolDemo.Rkuz4_"
+msgid "Paint that matches"
+msgstr ""
+
+#: src/demo/school-lesson-story.ts
+msgctxt "schoolDemo.08hm0Z"
+msgid "Move the slider to add yellow."
+msgstr ""
+
+#: src/demo/school-lesson-story.ts
+msgctxt "schoolDemo.qzCy9_"
+msgid "8 is four times 2."
+msgstr ""
+
+#: src/demo/school-library.tsx
+msgctxt "schoolDemo.6YrjM5"
+msgid "Change one unit into another"
+msgstr ""
+
+#: src/demo/school-library.tsx
+msgctxt "schoolDemo.mjePDA"
+msgid "Plan it for {name}"
+msgstr ""
+
+#: src/demo/school-library.tsx
+msgctxt "schoolDemo.MreSJ6"
+msgid "What a ratio says"
+msgstr ""
+
+#: src/demo/school-library.tsx
+msgctxt "schoolDemo.a2QQZb"
+msgid "What one costs"
+msgstr ""
+
+#: src/demo/school-library.tsx
+msgctxt "schoolDemo.eS2ZOL"
+msgid "Multiplication tables"
+msgstr ""
+
+#. In a drawn screen: how much a class (6A) knows of what comes before a lesson.
+#: src/demo/school-library.tsx
+msgctxt "schoolDemo.Bz_MdF"
+msgid "{name} so far"
+msgstr ""
+
+#: src/demo/school-library.tsx
+msgctxt "schoolDemo.L4bzMh"
+msgid "Mix it by hand"
+msgstr ""
+
+#: src/demo/school-library.tsx
+msgctxt "schoolDemo.f29Pd3"
+msgid "Quick check"
+msgstr ""
+
+#: src/demo/school-library.tsx
+msgctxt "schoolDemo.Odwee7"
+msgid "Which mixes match?"
+msgstr ""
+
+#: src/demo/school-library.tsx
+msgctxt "schoolDemo.mFPGbf"
+msgid "Ready to use"
+msgstr ""
+
+#: src/demo/school-library.tsx
+msgctxt "schoolDemo.J4RD8z"
+msgid "{count, plural, one {# min} other {# min}}"
+msgstr ""
+
+#: src/demo/school-library.tsx
+msgctxt "schoolDemo.UIUcbm"
+msgid "{count, plural, one {# question} other {# questions}}"
+msgstr ""
+
+#: src/demo/school-library.tsx
+msgctxt "schoolDemo.RyCW0g"
+msgid "{count, plural, one {# page} other {# pages}}"
+msgstr ""
+
+#: src/demo/school-library.tsx
+msgctxt "schoolDemo.e1mIx5"
+msgid "Which green is this?"
+msgstr ""
+
+#: src/demo/school-library.tsx
+msgctxt "schoolDemo.J4Z2wS"
+msgid "Two mixes on the board. Everyone holds up a card."
+msgstr ""
+
+#: src/demo/school-library.tsx
+msgctxt "schoolDemo.os1Y7O"
+msgid "In pairs, build three mixes that make the same green."
+msgstr ""
+
+#: src/demo/school-library.tsx
+msgctxt "schoolDemo.bYCGEF"
+msgid "The lesson, on one tablet per pair."
+msgstr ""
+
+#: src/demo/school-library.tsx
+msgctxt "schoolDemo.l4eJSB"
+msgid "Five questions, alone."
+msgstr ""
+
+#: src/demo/school-library.tsx
+msgctxt "schoolDemo.Hrr2xD"
+msgid "Save to Thursday"
+msgstr ""
+
+#. In a drawn screen: the title of a class's plan. 6A is the class.
+#: src/demo/school-library.tsx
+msgctxt "schoolDemo.czIqsS"
+msgid "6A, Thursday at 9:00"
+msgstr ""
+
+#: src/demo/school-principal.tsx
+msgctxt "schoolDemo.FO5lzw"
+msgid "Not here, and the family didn’t know"
+msgstr ""
+
+#: src/demo/school-principal.tsx
+msgctxt "schoolDemo.-kJt77"
+msgid "Call the family"
+msgstr ""
+
+#: src/demo/school-principal.tsx
+msgctxt "schoolDemo._b65yh"
+msgid "Also waiting"
+msgstr ""
+
+#: src/demo/school-principal.tsx
+msgctxt "schoolDemo.2P1alp"
+msgid "Attendance not taken"
+msgstr ""
+
+#: src/demo/school-principal.tsx
+msgctxt "schoolDemo.4f_ooP"
+msgid "Plans to read"
+msgstr ""
+
+#: src/demo/school-principal.tsx
+msgctxt "schoolDemo.eSwDHT"
+msgid "Messages from families"
+msgstr ""
+
+#: src/demo/school-principal.tsx
+msgctxt "schoolDemo.U0l2xr"
+msgid "Students to talk about"
+msgstr ""
+
+#: src/demo/school-principal.tsx
+msgctxt "schoolDemo.CRZH_P"
+msgid "here today"
+msgstr ""
+
+#: src/demo/school-principal.tsx
+msgctxt "schoolDemo.SVwJTM"
+msgid "Export"
+msgstr ""
+
+#: src/demo/school-principal.tsx
+msgctxt "schoolDemo.zJndpQ"
+msgid "Which grade fell behind in math this term?"
+msgstr ""
+
+#: src/demo/school-principal.tsx
+msgctxt "schoolDemo.0fTUNi"
+msgid "Grade 6, since percent began in November."
+msgstr ""
+
+#: src/demo/school-principal.tsx
+msgctxt "schoolDemo.-z2qRh"
+msgid "Grade {number}"
+msgstr ""
+
+#: src/demo/school-principal.tsx
+msgctxt "schoolDemo.jWH4Ql"
+msgid "{count, plural, one {# student} other {# students}}"
+msgstr ""
+
+#: src/demo/school-principal.tsx
+msgctxt "schoolDemo.MO69L2"
+msgid "Who’s stuck on percent"
+msgstr ""
+
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.wBsQ8W"
+msgid "students"
+msgstr ""
+
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.KhZ4UH"
+msgid "classes"
+msgstr ""
+
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.kEChnO"
+msgid "staff"
+msgstr ""
+
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.itM5Mr"
+msgid "Add everyone"
+msgstr ""
+
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.zoEnvh"
+msgid "We read your list"
+msgstr ""
+
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.BiiNAa"
+msgid "Are these the same person?"
+msgstr ""
+
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.PJLOZK"
+msgid "Ghana"
+msgstr ""
+
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.RpQ_hx"
+msgid "Your own curriculum"
+msgstr ""
+
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.IU5WTA"
+msgid "Primary 1 to 6"
+msgstr ""
+
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.HKcfRQ"
+msgid "0 to 100, pass at 50"
+msgstr ""
+
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.3mBb7r"
+msgid "Three terms, from September"
+msgstr ""
+
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.z4OoBN"
+msgid "Here’s how your school works"
+msgstr ""
+
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.GU8hxi"
+msgid "Grades K to 2"
+msgstr ""
+
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.OvzONl"
+msgid "Off"
+msgstr ""
+
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.1LfT5j"
+msgid "Grades 3 to 5"
+msgstr ""
+
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.9KhA5U"
+msgid "Grades 6 to 8"
+msgstr ""
+
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.IR0NY6"
+msgid "With the teacher"
+msgstr ""
+
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.trn_JZ"
+msgid "Drafts plans, tests and report comments"
+msgstr ""
+
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.Dv9UhI"
+msgid "Reads handwriting"
+msgstr ""
+
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.RgGFUP"
+msgid "Listens to students read aloud"
+msgstr ""
+
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.5qPAxv"
+msgid "Artificial intelligence"
+msgstr ""
+
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.2V5Ehf"
+msgid "Students can ask for help in a lesson"
+msgstr ""
+
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.zXAMy7"
+msgid "For teachers"
+msgstr ""
+
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.GsB-OL"
+msgid "Never, in any school"
+msgstr ""
+
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.dD6Md-"
+msgid "Gives a final grade"
+msgstr ""
+
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.4SNqqd"
+msgid "Labels a student"
+msgstr ""
+
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.eaATbn"
+msgid "Learns from students’ work"
+msgstr ""
+
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.wEqtzf"
+msgid "Download the contract"
+msgstr ""
+
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.nV7Cv-"
+msgid "Contract"
+msgstr ""
+
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.OiPVqi"
+msgid "{count, plural, one {# school} other {# schools}}"
+msgstr ""
+
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.iBcxWi"
+msgid "open until July 31"
+msgstr ""
+
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.QOVJWy"
+msgid "School and lessons"
+msgstr ""
+
+#. What a contract includes, as a plan's name.
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.fz0z4c"
+msgid "Plan"
+msgstr ""
+
+#. How many students a town has now, of all its contract covers.
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.SJUrUj"
+msgid "{now} of {all}"
+msgstr ""
+
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.uhwf-D"
+msgid "Students"
+msgstr ""
+
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.6dqYnF"
+msgid "Invoices"
+msgstr ""
+
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.u_vOPu"
+msgid "Paid"
+msgstr ""
+
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.TFf5u-"
+msgid "September"
+msgstr ""
+
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.lINtN6"
+msgid "August"
+msgstr ""
+
+#. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for schools”.
+#: src/demo/school-share-card.tsx
+msgctxt "schoolDemo.sLZgkv"
+msgid "for schools"
+msgstr ""
+
+#. The schools' site's headline: what a school does with it. <em> marks the part on its own line.
+#: src/demo/school-share-card.tsx
+msgctxt "schoolDemo.jKnpKV"
+msgid "Teach every class. <em>Know every student.</em>"
+msgstr ""
+
+#: src/demo/school-student.tsx
+msgctxt "schoolDemo.dPgwrL"
+msgid "Math"
+msgstr ""
+
+#: src/demo/school-student.tsx
+msgctxt "schoolDemo.mOFG3K"
+msgid "Start"
+msgstr ""
+
+#. A student's homework, over its list.
+#: src/demo/school-student.tsx
+msgctxt "schoolDemo.g9pEhE"
+msgid "Due"
+msgstr ""
+
+#: src/demo/school-student.tsx
+msgctxt "schoolDemo.Y3PD71"
+msgid "A plant in the dark"
+msgstr ""
+
+#: src/demo/school-student.tsx
+msgctxt "schoolDemo.T8JZHe"
+msgid "Mon"
+msgstr ""
+
+#: src/demo/school-student.tsx
+msgctxt "schoolDemo.wcTWRH"
+msgid "My street, in 150 words"
+msgstr ""
+
+#: src/demo/school-student.tsx
+msgctxt "schoolDemo.kw2Kuy"
+msgid "Tests"
+msgstr ""
+
+#. The name of a test, on ratios in math.
+#: src/demo/school-student.tsx
+msgctxt "schoolDemo.Junogh"
+msgid "Ratios"
+msgstr ""
+
+#. A student's button. Ines is the adult at school who will come to them.
+#: src/demo/school-student.tsx
+msgctxt "schoolDemo.2-EtGK"
+msgid "Ask Ines to find me"
+msgstr ""
+
+#: src/demo/school-student.tsx
+msgctxt "schoolDemo.xI7xvP"
+msgid "Need to talk?"
+msgstr ""
+
+#: src/demo/school-student.tsx
+msgctxt "schoolDemo.k0bUXD"
+msgid "Room {number}"
+msgstr ""

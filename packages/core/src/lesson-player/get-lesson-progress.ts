@@ -39,7 +39,7 @@ export async function getLessonVisit({
 
   const lesson = played?.status === "ready" ? played.lesson : null;
 
-  const resume = await restoreRunAnswers({ attempts, completions, lesson, takes, userId });
+  const resume = await restoreRunAnswers({ attempts, completions, learner, lesson, takes });
   const optionalStepIds = readExcusedStepIds({ answers: attempts, uncheckedStepIds });
 
   return {

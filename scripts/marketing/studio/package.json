@@ -15,7 +15,7 @@
     "store:fixtures": "tsx ../store/preview/server.mts",
     "store:preview": "node ../store/preview/compose.mts",
     "store:screenshots": "node ../capture-store-screenshots.mts",
-    "marketing:brand-stills": "node ../capture-brand-stills.mts",
+    "marketing:site-stills": "node ../capture-site-stills.mts",
     "marketing:stills": "node ../capture-stills.mts"
   },
   "dependencies": {

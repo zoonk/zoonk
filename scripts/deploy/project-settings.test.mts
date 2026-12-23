@@ -20,6 +20,7 @@ const EVERYTHING = [
   "STRIPE_SECRET_KEY",
   "VERCEL_ORG_ID",
   "VERCEL_PROJECT_ID_SITES",
+  "VERCEL_PROJECT_ID_SCHOOLS",
 ];
 
 /** Half of the settings are the project's own and half the team's, on a second page. */
@@ -88,6 +89,7 @@ describe(checkProjectSettings, () => {
     vi.stubEnv("VERCEL_PROJECT_ID_ADMIN", "admin-project");
     vi.stubEnv("VERCEL_PROJECT_ID_BRANDS", "brands-project");
     vi.stubEnv("VERCEL_PROJECT_ID_SITES", "sites-project");
+    vi.stubEnv("VERCEL_PROJECT_ID_SCHOOLS", "schools-project");
   });
 
   afterEach(() => {

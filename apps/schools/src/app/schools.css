@@ -1,0 +1,122 @@
+/* What only the schools' site has: three prices for the size a visitor picks, and its promises. */
+
+.schools-choose {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px 48px;
+  width: min(calc(860 * var(--u)), 100%);
+  margin: calc(48 * var(--u)) auto 0;
+
+  @media (width < 64rem) {
+    width: 100%;
+    margin-top: 32px;
+  }
+}
+
+.schools-size {
+  flex: 1 1 280px;
+}
+
+.schools-size-words {
+  display: block;
+  font-size: 26px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.schools-plans {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(20 * var(--u));
+  margin-top: calc(40 * var(--u));
+
+  @media (width < 64rem) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    margin-top: 28px;
+  }
+
+  & .st-price {
+    --price: calc(88 * var(--u));
+    margin-top: calc(20 * var(--u));
+
+    &[data-long] {
+      --price: calc(58 * var(--u));
+    }
+
+    @media (width < 64rem) {
+      --price: 76px;
+
+      &[data-long] {
+        --price: 52px;
+      }
+    }
+  }
+
+  & .st-button {
+    width: 100%;
+    margin-top: 24px;
+  }
+}
+
+.schools-plan-name {
+  font-size: 20px;
+  line-height: 1.2;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+
+.schools-year {
+  margin-top: 12px;
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 560;
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+}
+
+.schools-bill-notes {
+  margin-top: 28px;
+  text-align: center;
+
+  @media (width < 64rem) {
+    text-align: start;
+  }
+}
+
+.schools-promises {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 56px 56px;
+
+  @media (width < 64rem) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+
+  & svg {
+    width: 32px;
+    height: 32px;
+    color: var(--st-accent);
+  }
+
+  & h2 {
+    margin-top: 14px;
+    font-size: 24px;
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+  }
+
+  & p {
+    margin-top: 10px;
+    font-size: 17px;
+    line-height: 28px;
+    letter-spacing: -0.01em;
+    color: var(--st-muted);
+  }
+}
