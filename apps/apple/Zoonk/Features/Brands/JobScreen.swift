@@ -12,12 +12,13 @@ struct JobScreen: View {
     let job = store.job(slug: slug, brandSlug: brandSlug)
     let profile = store.profile(slug: brandSlug)
     let company = store.known(slug: brandSlug)
+    let isClosed = job.value?.isOpen == false || start.stop == .closed
 
     Group {
       if job.state == .failed(.notFound) || profile.state == .failed(.notFound) {
         NotFoundView()
       } else if let job = job.value, let company {
-        JobPage(job: job, company: company, start: start)
+        JobPage(job: job, company: company, isOpen: !isClosed, start: start)
       } else if job.lastReadFailed || profile.lastReadFailed {
         BrandPageFailure {
           await job.refresh()
@@ -27,7 +28,7 @@ struct JobScreen: View {
         PageLoading()
       }
     }
-    .loads(job, profile)
+    .loads(isClosed ? [job, profile, store.jobs(brandSlug: brandSlug)] : [job, profile])
     .jobPlanStart(start, job.value, at: company)
     .barTitleAfterHero(job.value?.title ?? company?.name ?? "")
     .visitorLogIn()
@@ -39,36 +40,35 @@ private struct JobPage: View {
 
   let job: BrandJob
   let company: Brand
+  let isOpen: Bool
   let start: JobPlanStart
 
-  private var isOpen: Bool { job.isOpen && start.stop != .closed }
-
   var body: some View {
-    let page = CompanyStepList(title: job.title, company: company) { content }.lonePage()
-
-    if isOpen {
-      page.bottomBar(note: start.note) {
-        if let url = job.applyURL {
-          Button {
-            openURL(url)
-          } label: {
-            Text(
-              "Apply", tableName: "Brands",
-              comment: "[job] The button that opens a company's own page to apply for a job.")
+    CompanyStepList(title: job.title, company: company) { content }
+      .lonePage()
+      .bottomBar(note: isOpen ? start.note(for: job, at: company) : nil) {
+        if isOpen {
+          if let url = job.applyURL {
+            Button {
+              openURL(url)
+            } label: {
+              Text(
+                "Apply", tableName: "Brands",
+                comment: "[job] The button that opens a company's own page to apply for a job.")
+            }
+            .buttonStyle(.outline)
           }
-          .buttonStyle(.outline)
-        }
 
-        PrepareButton(
-          start: start, job: job, company: company,
-          title: Text(
-            "Prepare for it", tableName: "Brands",
-            comment:
-              "The button on a company's job that makes a short plan to get ready for it."))
+          PrepareButton(
+            start: start, job: job, company: company,
+            title: Text(
+              "Prepare for it", tableName: "Brands",
+              comment:
+                "The button on a company's job that makes a short plan to get ready for it."))
+        } else {
+          OpenJobsButton(job: job, company: company)
+        }
       }
-    } else {
-      page
-    }
   }
 
   @ViewBuilder
@@ -97,24 +97,22 @@ private struct JobPage: View {
         "What you’d do", tableName: "Brands",
         comment: "Over the main things someone would do in a company's job."))
 
-    if isOpen {
-      JobPrivacy(company: company)
-    } else {
-      JobNote(
-        text: Text(
-          "This job is closed.", tableName: "Brands",
-          comment: "In a company's job that no longer takes applications."))
+    if !isOpen {
+      ClosedJobNote()
     }
   }
 }
 
 /// A goal that names a job a company lists here: that job, with the plan everyone gets for it.
 struct JobUnderstood: View {
+  @Environment(BrandsStore.self) private var store
   @State private var start = JobPlanStart()
 
   let named: NamedJob
   /// Brings back the goal as we understood it.
   let onChange: () -> Void
+
+  private var isClosed: Bool { start.stop == .closed }
 
   var body: some View {
     ZoonkList {
@@ -155,16 +153,11 @@ struct JobUnderstood: View {
           "They ask for", tableName: "Brands",
           comment: "Over the main things a company's job asks someone to do or know."))
 
-      if start.stop == .closed {
-        JobNote(
-          text: Text(
-            "This job is closed.", tableName: "Brands",
-            comment: "In a company's job that no longer takes applications."))
-      } else {
-        JobPrivacy(company: named.company)
+      if isClosed {
+        ClosedJobNote()
       }
     }
-    .bottomBar(note: start.note) {
+    .bottomBar(note: start.note(for: named.job, at: named.company)) {
       Button(action: onChange) {
         Text(
           "Fix something", tableName: "Brands",
@@ -175,12 +168,15 @@ struct JobUnderstood: View {
       .quietAction()
       .disabled(start.isStarting)
 
-      if start.stop != .closed {
+      if isClosed {
+        OpenJobsButton(job: named.job, company: named.company)
+      } else {
         PrepareButton(
           start: start, job: named.job, company: named.company,
           title: Text("Build my plan", tableName: "Brands"))
       }
     }
+    .loads(isClosed ? [store.jobs(brandSlug: named.company.slug)] : [], refreshable: false)
     .jobPlanStart(start, named.job, at: named.company)
   }
 }

@@ -2958,12 +2958,6 @@ msgctxt "lq483T"
 msgid "Study reminder"
 msgstr "Study reminder"
 
-#. Under a company's job, before someone makes a plan to get ready for it. The value is its name.
-#. Under a company's job, before someone makes a plan to get ready for it. %1$s is its name.
-msgctxt "lw9dJQ"
-msgid "{arg1} can see that you’re preparing."
-msgstr "{arg1} can see that you’re preparing."
-
 msgctxt "m1MxQW"
 msgid "Lessons on the way"
 msgstr "Lessons on the way"

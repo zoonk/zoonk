@@ -24,12 +24,10 @@ import com.zoonk.android.app.AppContainer
 import com.zoonk.android.app.openWebPage
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
-import com.zoonk.android.data.value
 import com.zoonk.android.feature.account.VisitorBarLinks
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
-import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TaskActions
@@ -79,21 +77,14 @@ fun JobScreen(
                 CompanyPlanViewModel(createSavedStateHandle()) { agreed -> app.brandRequests.prepare(job, agreed, language) }
             }
         CompanyPlanVisit(plan, company, app, navigator)
-        // Read only once this job is closed, to lead on to the others.
-        val openJobs =
-            if (shown.isOpen && plan.stop != CompanyPlanStop.Closed) {
-                null
-            } else {
-                app.brands.jobs[job.brandSlug]
-                    .collectShown()
-                    .value.value
-            }
+        val isOpen = shown.isOpen && plan.stop != CompanyPlanStop.Closed
         JobPage(
             job = shown,
+            isOpen = isOpen,
             company = company,
             plan = plan,
             onApply = { openWebPage(context, shown.applyUrl) },
-            onOtherJobs = { navigator.open(AppRoute.Brand(job.brandSlug)) }.takeIf { openJobs.orEmpty().any { it.slug != job.slug } },
+            onOtherJobs = otherJobs(job, isOpen, app, navigator),
             navigate = navigator::open,
             onBack = { navigator.back() },
             actions = { VisitorBarLinks(app, navigator, beside = 160.dp) },
@@ -113,6 +104,7 @@ private fun <A, B, R> LoadState<A>.with(
 @Composable
 internal fun JobPage(
     job: BrandOpening,
+    isOpen: Boolean,
     company: BrandMark,
     plan: CompanyPlanViewModel,
     onApply: () -> Unit,
@@ -122,7 +114,6 @@ internal fun JobPage(
     onOtherJobs: (() -> Unit)? = null,
     actions: @Composable () -> Unit = {},
 ) {
-    val isOpen = job.isOpen && plan.stop != CompanyPlanStop.Closed
     val room = rememberBarNoteRoom()
 
     PageScaffold(
@@ -156,14 +147,14 @@ internal fun JobPage(
                             },
                         )
                         JobAsks(stringResource(R.string.brands_job_work), job.asks)
-                        JobNote(company.name, isOpen)
+                        if (!isOpen) ClosedJobNote()
                         BarNoteInPage(room)
                     }
                 }
                 if (isOpen) {
                     BottomBar(
                         columnWidth = BRAND_COLUMN_WIDTH,
-                        note = companyPlanNote(plan.stop.takeIf { !plan.asksConsent }),
+                        note = jobPlanNote(plan, company.name, job.isPaidByCompany),
                         noteRoom = room,
                     ) {
                         TaskActions { main ->
@@ -174,7 +165,7 @@ internal fun JobPage(
                 } else if (onOtherJobs != null) {
                     BottomBar(columnWidth = BRAND_COLUMN_WIDTH) {
                         TaskActions { main ->
-                            Button(onClick = onOtherJobs, modifier = main) { Text(stringResource(R.string.brands_see_open_jobs)) }
+                            OpenJobsButton(onOtherJobs, main)
                         }
                     }
                 }

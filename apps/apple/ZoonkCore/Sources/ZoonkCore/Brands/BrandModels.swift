@@ -227,10 +227,12 @@ public struct BrandJob: Equatable, Sendable {
   public let asks: [String]
   /// False once the company closed it: the plans people started from it stay.
   public let isOpen: Bool
+  /// Otherwise preparing for it takes the person's own subscription.
+  public let isPaidByCompany: Bool
 
   public init(
     slug: String, title: String, place: String?, team: String?, applyURL: URL?, asks: [String],
-    isOpen: Bool
+    isOpen: Bool, isPaidByCompany: Bool
   ) {
     self.slug = slug
     self.title = title
@@ -239,5 +241,6 @@ public struct BrandJob: Equatable, Sendable {
     self.applyURL = applyURL
     self.asks = asks
     self.isOpen = isOpen
+    self.isPaidByCompany = isPaidByCompany
   }
 }

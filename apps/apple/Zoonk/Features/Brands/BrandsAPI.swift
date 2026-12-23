@@ -212,7 +212,8 @@ extension BrandJob {
   init(_ opening: Components.Schemas.BrandOpening) {
     self.init(
       slug: opening.slug, title: opening.title, place: opening.place, team: opening.team,
-      applyURL: URL(string: opening.applyUrl), asks: opening.asks, isOpen: opening.isOpen)
+      applyURL: URL(string: opening.applyUrl), asks: opening.asks, isOpen: opening.isOpen,
+      isPaidByCompany: opening.isPaidByCompany)
   }
 }
 
