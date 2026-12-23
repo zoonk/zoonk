@@ -422,6 +422,7 @@ msgstr "Only people with this link can see this page"
 
 #. The button that starts taking over the page we made for your company.
 #: src/components/claim-banner.tsx
+#: src/components/claim-form.tsx
 msgctxt "RBKgNO"
 msgid "Make it yours"
 msgstr "Make it yours"
