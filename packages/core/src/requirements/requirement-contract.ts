@@ -236,6 +236,11 @@ export const requirementSchema = z.strictObject({
   offeredIn: z.array(clauseSchema.extend({ languages: languagesSchema })),
   /** Whether it can be taught on a screen, and what can't. Nothing in `from` when no text says. */
   online: z.strictObject({ from: z.array(sourceSchema), words: wordsSchema }),
+  /** The companies a law does order to train, on a card whose `basis` is weaker for the rest. */
+  orderedFor: z
+    .array(clauseSchema.extend({ for: conditionSchema, words: wordsSchema }))
+    .min(1)
+    .optional(),
   places: z.array(placeSchema).min(1),
   proof: proofSchema,
   subject: z.enum(SUBJECTS),
