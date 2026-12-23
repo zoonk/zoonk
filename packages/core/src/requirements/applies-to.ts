@@ -81,3 +81,15 @@ export function appliesTo({ places, who }: Requirement, facts: RequirementFacts)
     (who.conditions.length === 0 || who.conditions.some((condition) => holdsFor(condition, facts)))
   );
 }
+
+/** The clause of a list of dates or minutes that rules these people. */
+export function pickClause<Clause extends { for?: RequirementCondition }>(
+  clauses: readonly Clause[],
+  facts: RequirementFacts,
+): Clause | null {
+  return (
+    clauses.find((clause) => clause.for && holdsFor(clause.for, facts)) ??
+    clauses.find((clause) => !clause.for) ??
+    null
+  );
+}

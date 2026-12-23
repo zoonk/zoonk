@@ -1,0 +1,138 @@
+import { type Requirement } from "../../requirement-contract";
+import { NR_1 } from "./texts";
+
+const source = (article: string) => ({ article, text: NR_1.id });
+
+export const brSafetyBasics: Requirement = {
+  asks: [
+    {
+      by: "lesson",
+      from: [source("1.4.4, a")],
+      id: "risks",
+      words: { en: "The risks where you work", pt: "Os riscos do lugar onde você trabalha" },
+    },
+    {
+      by: "lesson",
+      from: [source("1.4.4, b")],
+      id: "prevention",
+      words: { en: "How to avoid and control them", pt: "Como evitar e controlar esses riscos" },
+    },
+    {
+      by: "lesson",
+      from: [source("1.4.4, c")],
+      id: "measures",
+      words: { en: "What the company already does", pt: "O que a empresa já faz" },
+    },
+    {
+      by: "lesson",
+      from: [source("1.4.4, d")],
+      id: "emergency",
+      words: { en: "What to do in an emergency", pt: "O que fazer numa emergência" },
+    },
+    {
+      by: "lesson",
+      from: [source("1.4.4, e"), source("1.4.3 a 1.4.3.3")],
+      id: "right-to-stop",
+      words: {
+        en: "The right to stop when there’s serious danger, and who to tell",
+        pt: "O direito de parar quando há perigo grave, e a quem avisar",
+      },
+    },
+    {
+      by: "company",
+      from: [source("1.4.1, c")],
+      id: "work-orders",
+      words: {
+        en: "Your safety instructions, in writing and known by everybody",
+        pt: "Suas instruções de segurança, por escrito e conhecidas por todo mundo",
+      },
+    },
+  ],
+  basis: "law",
+  check: [],
+  id: "br-safety-basics",
+  languages: ["pt"],
+  lessons: [
+    {
+      covers: ["risks"],
+      title: { en: "What can hurt you here", pt: "O que pode machucar você aqui" },
+    },
+    {
+      covers: ["prevention", "measures"],
+      title: { en: "How we avoid accidents", pt: "Como a gente evita acidentes" },
+    },
+    { covers: ["emergency"], title: { en: "In an emergency", pt: "Numa emergência" } },
+    {
+      covers: ["right-to-stop"],
+      title: { en: "When you can stop work", pt: "Quando você pode parar o trabalho" },
+    },
+  ],
+  name: { en: "Safety on day one", pt: "Segurança no primeiro dia" },
+  needs: [
+    {
+      id: "risks",
+      words: {
+        en: "The risks of each workplace and what you do about them",
+        pt: "Os riscos de cada local e o que vocês fazem para controlar cada um",
+      },
+    },
+    {
+      id: "emergencyPlan",
+      words: {
+        en: "Exits, meeting points and who to call",
+        pt: "Saídas, pontos de encontro e para quem ligar",
+      },
+    },
+    {
+      id: "contacts",
+      words: { en: "Who to tell about a danger", pt: "Quem avisar quando há perigo" },
+    },
+  ],
+  notice: [],
+  offeredIn: [],
+  online: {
+    from: [source("1.4.4.1")],
+    words: {
+      en: "Yes. The rule accepts training, a talk or a document, on paper or on a screen. It has to be about your own workplaces.",
+      pt: "Sim. A norma aceita treinamento, conversa ou documento, no papel ou na tela. O conteúdo precisa ser sobre os seus locais de trabalho.",
+    },
+  },
+  places: [{ country: "BR" }],
+  proof: {
+    keep: [],
+    shows: [],
+    words: {
+      en: "The rule names no document for this one. Keep the date, what was said and who got it.",
+      pt: "A norma não cita um documento para este caso. Guarde a data, o que foi informado e quem recebeu.",
+    },
+  },
+  subject: "safetyBasics",
+  texts: [NR_1],
+  time: { minimum: [], words: { en: "The rule sets no hours.", pt: "A norma não define horas." } },
+  when: {
+    again: [],
+    first: [{ countedFrom: "firstDay", days: 0, from: [source("1.4.4")] }],
+    onChange: [
+      {
+        from: [source("1.4.4")],
+        words: {
+          en: "When somebody moves to a job with other risks",
+          pt: "Quando alguém muda para uma função com outros riscos",
+        },
+      },
+    ],
+    words: {
+      en: "On being hired, and on moving to a job with other risks.",
+      pt: "Na contratação e na mudança para uma função com outros riscos.",
+    },
+  },
+  who: {
+    conditions: [],
+    from: [source("1.4.4")],
+    people: { en: "Everybody new", pt: "Quem acabou de chegar" },
+    words: {
+      en: "Every worker, in a company of any size.",
+      pt: "Todo trabalhador, em empresa de qualquer tamanho.",
+    },
+  },
+};

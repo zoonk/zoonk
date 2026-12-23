@@ -1,10 +1,11 @@
 import { collectJsonStrings } from "@zoonk/utils/json";
 import { describe, expect, it } from "vitest";
-import { type RequirementFacts, appliesTo } from "./applies-to";
+import { type RequirementFacts, appliesTo, pickClause } from "./applies-to";
 import { requirementSchema } from "./requirement-contract";
 import { findRequirement, requirements } from "./requirements";
 
-const OFFICIAL_HOSTS: Readonly<Record<string, readonly string[]>> = { BR: ["gov.br"] };
+/** CERT.br is the national team that answers internet security incidents in Brazil. */
+const OFFICIAL_HOSTS: Readonly<Record<string, readonly string[]>> = { BR: ["cert.br", "gov.br"] };
 
 const LEGAL_PROMISE =
   /\bcomplian|\bcompl(?:y|ies)\b|\b(?:meets?|satisf(?:y|ies)|fulfils?) the (?:law|rule)|em conformidade|\b(?:cumpre|atende)m? (?:a|à|às) (?:lei|norma)|dentro da lei/iu;
@@ -102,5 +103,24 @@ describe(appliesTo, () => {
     const card = findRequirement("br-harassment");
 
     expect(card && appliesTo(card, facts)).toBe(reached);
+  });
+});
+
+describe(pickClause, () => {
+  const cipa = findRequirement("br-cipa");
+  const place = { country: "BR" };
+
+  it("counts the hours of the workplace’s own risk grade", () => {
+    const facts: RequirementFacts = { place, riskGrade: 3, roles: ["nr5Representative"] };
+
+    expect(pickClause(cipa?.time.minimum ?? [], facts)?.minutes).toBe(960);
+  });
+
+  it("gives a first CIPA 30 days, and everybody else none", () => {
+    const facts: RequirementFacts = { place, roles: ["cipaMember"] };
+    const first = cipa?.when.first ?? [];
+
+    expect(pickClause(first, { ...facts, company: ["isFirstCipa"] })?.days).toBe(30);
+    expect(pickClause(first, facts)?.days).toBe(0);
   });
 });

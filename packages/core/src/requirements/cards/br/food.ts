@@ -1,0 +1,175 @@
+import { type Requirement } from "../../requirement-contract";
+import { RDC_216, RDC_52 } from "./texts";
+
+const source = (article: string) => ({ article, text: RDC_216.id });
+
+export const brFood: Requirement = {
+  asks: [
+    {
+      by: "lesson",
+      from: [source("4.6.7 e 4.6.2 a 4.6.6")],
+      id: "personal-hygiene",
+      words: { en: "Personal hygiene", pt: "Higiene pessoal" },
+    },
+    {
+      by: "lesson",
+      from: [source("4.6.7, 4.12.2, c, e 4.8")],
+      id: "handling",
+      words: { en: "Handling food hygienically", pt: "Manipulação higiênica dos alimentos" },
+    },
+    {
+      by: "lesson",
+      from: [source("4.6.7 e 4.12.2, b")],
+      id: "illnesses",
+      words: { en: "Illnesses carried by food", pt: "Doenças transmitidas por alimentos" },
+    },
+    {
+      by: "lesson",
+      for: { roles: ["foodLead"] },
+      from: [source("4.12.2, a")],
+      id: "contaminants",
+      words: { en: "What contaminates food", pt: "O que contamina os alimentos" },
+    },
+    {
+      by: "lesson",
+      for: { roles: ["foodLead"] },
+      from: [source("4.12.2, d, e 4.11")],
+      id: "good-practices",
+      words: {
+        en: "Good practices and the kitchen’s procedures",
+        pt: "Boas práticas e os procedimentos da cozinha",
+      },
+    },
+    {
+      by: "lesson",
+      for: { roles: ["kitchenCleaner"] },
+      from: [source("4.2.1 a 4.2.7")],
+      id: "cleaning",
+      words: {
+        en: "Cleaning and disinfecting the kitchen and its equipment",
+        pt: "Limpeza e desinfecção da cozinha e dos equipamentos",
+      },
+    },
+    {
+      by: "company",
+      from: [source("4.11.1, 4.11.4 e 4.11.8")],
+      id: "procedures",
+      words: {
+        en: "Your manual and written procedures, with the hours, the content and how often you train",
+        pt: "Seu manual e seus procedimentos por escrito, com as horas, o conteúdo e a frequência do treinamento",
+      },
+    },
+    {
+      by: "company",
+      from: [source("4.6.7")],
+      id: "supervision",
+      words: {
+        en: "Somebody who watches over how food is handled",
+        pt: "Alguém que acompanhe a manipulação dos alimentos",
+      },
+    },
+    {
+      by: "company",
+      from: [source("4.12.1")],
+      id: "lead",
+      words: {
+        en: "The owner or a trained employee in charge of handling",
+        pt: "O dono ou alguém treinado, responsável pela manipulação",
+      },
+    },
+  ],
+  basis: "law",
+  check: [],
+  id: "br-food",
+  languages: ["pt"],
+  lessons: [
+    {
+      covers: ["illnesses", "contaminants"],
+      title: { en: "How food makes people sick", pt: "Como a comida deixa alguém doente" },
+    },
+    {
+      covers: ["personal-hygiene"],
+      title: { en: "Hands, hair and uniform", pt: "Mãos, cabelo e uniforme" },
+    },
+    {
+      covers: ["handling"],
+      title: { en: "Raw here, cooked there", pt: "Cru de um lado, pronto do outro" },
+    },
+    {
+      covers: ["handling"],
+      title: { en: "Hot, cold and thawing", pt: "Quente, frio e descongelamento" },
+    },
+    {
+      covers: ["cleaning"],
+      title: { en: "Clean first, then disinfect", pt: "Primeiro limpar, depois desinfetar" },
+    },
+    {
+      covers: ["good-practices", "procedures"],
+      title: { en: "The kitchen’s manual", pt: "O manual da cozinha" },
+    },
+  ],
+  name: { en: "Handling food", pt: "Manipulação de alimentos" },
+  needs: [
+    {
+      id: "procedures",
+      words: {
+        en: "Your good practices manual and your procedures",
+        pt: "Seu manual de boas práticas e seus procedimentos",
+      },
+    },
+    {
+      id: "contacts",
+      words: { en: "Who’s in charge of handling", pt: "Quem é responsável pela manipulação" },
+    },
+  ],
+  notice: [],
+  offeredIn: [],
+  online: {
+    from: [source("art. 2º")],
+    words: {
+      en: "The rule doesn’t say. States and cities can ask for more, so check with your local health inspector.",
+      pt: "A norma não diz. Estados e municípios podem pedir mais, então confira com a vigilância sanitária da sua cidade.",
+    },
+  },
+  places: [{ country: "BR" }],
+  proof: {
+    keep: [],
+    shows: [
+      { fields: ["personName", "content", "hours"], from: [source("4.6.7, 4.11.8 e 4.12.2")] },
+    ],
+    words: {
+      en: "Documents that show the training, and a file with the name of everybody who took part. The rule doesn’t say for how long.",
+      pt: "Documentos que comprovem o treinamento e um arquivo com o nome de quem participou. A norma não diz por quanto tempo.",
+    },
+  },
+  subject: "food",
+  texts: [RDC_216, RDC_52],
+  time: {
+    minimum: [{ from: [source("4.11.8")], minutes: "companySets" }],
+    words: {
+      en: "The company sets the hours and writes them in its procedures.",
+      pt: "A empresa define as horas e escreve nos seus procedimentos.",
+    },
+  },
+  when: {
+    again: [{ from: [source("4.6.7 e 4.11.8")], months: "companySets" }],
+    first: [],
+    onChange: [],
+    words: {
+      en: "From time to time. The company sets how often and writes it in its procedures.",
+      pt: "De tempos em tempos. A empresa define a frequência e escreve nos seus procedimentos.",
+    },
+  },
+  who: {
+    conditions: [{ roles: ["foodHandler", "foodLead", "kitchenCleaner"], work: ["foodService"] }],
+    from: [source("2.10, 4.2.1, 4.6.7 e 4.12.2"), { article: "art. 2º", text: RDC_52.id }],
+    people: {
+      en: "Whoever handles food, cleans the kitchen or is in charge",
+      pt: "Quem manipula alimentos, limpa a cozinha ou é responsável por ela",
+    },
+    words: {
+      en: "Restaurants, cafés, bakeries, canteens, caterers and other places that prepare or serve food. Food factories follow other rules.",
+      pt: "Restaurantes, lanchonetes, padarias, cantinas, bufês e outros lugares que preparam ou servem comida. Indústrias de alimentos seguem outras regras.",
+    },
+  },
+};
