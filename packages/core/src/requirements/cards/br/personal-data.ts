@@ -54,20 +54,27 @@ export const brPersonalData: Requirement = {
     },
     {
       by: "company",
-      from: [source("art. 41, caput e § 1º"), { article: "art. 11", text: ANPD_SMALL_AGENTS.id }],
+      from: [
+        source("art. 41, caput e § 1º"),
+        { article: "art. 3º e 11", text: ANPD_SMALL_AGENTS.id },
+      ],
       id: "data-officer",
       words: {
-        en: "Somebody in charge of personal data, with a public contact. A small company may offer just the contact",
-        pt: "Alguém encarregado dos dados pessoais, com contato público. Uma empresa pequena pode oferecer só o canal de contato",
+        en: "Somebody in charge of personal data, with a public contact. Most small companies may offer just the contact",
+        pt: "Alguém encarregado dos dados pessoais, com contato público. A maioria das empresas pequenas pode oferecer só o canal de contato",
       },
     },
     {
       by: "company",
-      from: [source("art. 48"), { article: "art. 6º e 9º", text: ANPD_INCIDENTS.id }],
+      from: [
+        source("art. 48"),
+        { article: "art. 6º e 9º", text: ANPD_INCIDENTS.id },
+        { article: "art. 3º e art. 14, II", text: ANPD_SMALL_AGENTS.id },
+      ],
       id: "report-leaks",
       words: {
-        en: "Telling the data protection agency and the people affected within 3 working days, when a leak can seriously harm them",
-        pt: "Aviso à ANPD e às pessoas afetadas em até 3 dias úteis, quando o vazamento pode causar risco ou dano relevante",
+        en: "Telling the data protection agency and the people affected within 3 working days, or 6 for most small companies, when a leak can seriously harm them",
+        pt: "Aviso à ANPD e às pessoas afetadas em até 3 dias úteis, ou 6 para a maioria das empresas pequenas, quando o vazamento pode causar risco ou dano relevante",
       },
     },
   ],
@@ -146,7 +153,7 @@ export const brPersonalData: Requirement = {
     from: [source("art. 3º, art. 5º, X, e art. 41, § 2º, III")],
     people: {
       en: "Employees and contractors",
-      pt: "Quem trabalha na empresa, contratado ou terceirizado",
+      pt: "Quem trabalha na empresa, terceirizados também",
     },
     words: {
       en: "Every company that keeps data about people, customers or its own team. Whoever is in charge of the data has to guide everybody who works there.",

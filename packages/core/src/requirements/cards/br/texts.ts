@@ -35,6 +35,14 @@ export const LEI_12846: OfficialText = {
   url: `${PLANALTO}/_ato2011-2014/2013/lei/l12846.htm`,
 };
 
+export const LEI_14133: OfficialText = {
+  id: "lei-14133",
+  name: "Lei 14.133",
+  readOn: "2026-12-23",
+  title: "Lei nº 14.133, de 1º de abril de 2021 (Lei de Licitações e Contratos Administrativos)",
+  url: `${PLANALTO}/_ato2019-2022/2021/lei/l14133.htm`,
+};
+
 export const DECRETO_11129: OfficialText = {
   id: "decreto-11129",
   name: "Decreto 11.129",
@@ -129,6 +137,14 @@ export const RDC_52: OfficialText = {
   readOn: "2026-12-23",
   title: "Resolução RDC nº 52, de 29 de setembro de 2014",
   url: `${ANVISA}/2014/rdc0052_29_09_2014.html`,
+};
+
+export const CMN_4893: OfficialText = {
+  id: "cmn-4893",
+  name: "Resolução CMN 4.893",
+  readOn: "2026-12-23",
+  title: "Resolução CMN nº 4.893, de 26 de fevereiro de 2021",
+  url: "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Resolu%C3%A7%C3%A3o%20CMN&numero=4893",
 };
 
 export const ANPD_SMALL_AGENTS: OfficialText = {

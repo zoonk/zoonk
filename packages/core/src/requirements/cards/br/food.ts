@@ -41,6 +41,16 @@ export const brFood: Requirement = {
       },
     },
     {
+      by: "lesson",
+      for: { roles: ["kitchenCleaner"] },
+      from: [source("4.2.1 a 4.2.7")],
+      id: "cleaning",
+      words: {
+        en: "Cleaning and disinfecting the kitchen and its equipment",
+        pt: "Limpeza e desinfecção da cozinha e dos equipamentos",
+      },
+    },
+    {
       by: "company",
       from: [source("4.11.1, 4.11.4 e 4.11.8")],
       id: "procedures",
@@ -88,6 +98,10 @@ export const brFood: Requirement = {
     {
       covers: ["handling"],
       title: { en: "Hot, cold and thawing", pt: "Quente, frio e descongelamento" },
+    },
+    {
+      covers: ["cleaning"],
+      title: { en: "Clean first, then disinfect", pt: "Primeiro limpar, depois desinfetar" },
     },
     {
       covers: ["good-practices", "procedures"],
@@ -147,11 +161,11 @@ export const brFood: Requirement = {
     },
   },
   who: {
-    conditions: [{ roles: ["foodHandler", "foodLead"], work: ["foodService"] }],
-    from: [source("2.10, 4.6.7 e 4.12.2"), { article: "art. 2º", text: RDC_52.id }],
+    conditions: [{ roles: ["foodHandler", "foodLead", "kitchenCleaner"], work: ["foodService"] }],
+    from: [source("2.10, 4.2.1, 4.6.7 e 4.12.2"), { article: "art. 2º", text: RDC_52.id }],
     people: {
-      en: "Whoever touches food, and whoever is in charge",
-      pt: "Quem manipula alimentos e quem é responsável por isso",
+      en: "Whoever handles food, cleans the kitchen or is in charge",
+      pt: "Quem manipula alimentos, limpa a cozinha ou é responsável por ela",
     },
     words: {
       en: "Restaurants, cafés, bakeries, canteens, caterers and other places that prepare or serve food. Food factories follow other rules.",

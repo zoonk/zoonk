@@ -8,9 +8,6 @@ import {
 } from "./nr-training";
 import { NR_1, NR_12 } from "./texts";
 
-const HOUR = 60;
-const INJECTION_HOURS = 8;
-
 const source = (article: string) => ({ article, text: NR_12.id });
 const general = (article: string) => ({ article, text: NR_1.id });
 
@@ -166,27 +163,23 @@ export const brMachines: Requirement = {
     ...NR_TRAINING_PROOF,
     shows: [
       ...NR_TRAINING_PROOF.shows,
-      { fields: ["attendanceList", "instructorResume", "testResult"], from: [source("12.16.5")] },
+      {
+        fields: ["attendanceList", "courseMaterial", "instructorResume", "testResult"],
+        from: [source("12.16.5 e 12.16.6")],
+      },
     ],
     words: {
-      en: "The certificate or the attendance list, the course material, the instructors’ resumes and each person’s test. The labor inspector can ask for all of it. It’s only good at the company that gave it.",
-      pt: "O certificado ou a lista de presença, o material do curso, o currículo dos instrutores e a avaliação de cada pessoa. A fiscalização do trabalho pode pedir tudo isso. Só vale na empresa que deu o treinamento.",
+      en: "The certificate or the attendance list, the course material, the instructors’ resumes and each person’s test. The labor inspector can ask for all of it. With few exceptions, it’s only good at the company that gave it.",
+      pt: "O certificado ou a lista de presença, o material do curso, o currículo dos instrutores e a avaliação de cada pessoa. A fiscalização do trabalho pode pedir tudo isso. Com poucas exceções, só vale na empresa que deu o treinamento.",
     },
   },
   subject: "machines",
   texts: [NR_12, NR_1],
   time: {
-    minimum: [
-      { from: [source("12.16.3, c")], minutes: "companySets" },
-      {
-        for: { roles: ["injectionMoldingOperator"] },
-        from: [source("12.16.11")],
-        minutes: INJECTION_HOURS * HOUR,
-      },
-    ],
+    minimum: [{ from: [source("12.16.3, c")], minutes: "companySets" }],
     words: {
-      en: "The company sets the hours, enough to do the job safely, inside working time. For injection molding machines, at least 8 hours for each type.",
-      pt: "A empresa define as horas, o bastante para trabalhar com segurança, dentro da jornada. Para máquinas injetoras, pelo menos 8 horas para cada tipo.",
+      en: "The company sets the hours, enough to do the job safely, inside working time.",
+      pt: "A empresa define as horas, o bastante para trabalhar com segurança, dentro da jornada.",
     },
   },
   when: {
@@ -208,20 +201,15 @@ export const brMachines: Requirement = {
     },
   },
   who: {
-    conditions: [
-      {
-        roles: ["injectionMoldingOperator", "machineMaintainer", "machineOperator"],
-        work: ["machines"],
-      },
-    ],
-    from: [source("12.1.4, 12.16.1 e 12.16.2")],
+    conditions: [{ roles: ["machineMaintainer", "machineOperator"], work: ["machines"] }],
+    from: [source("12.1.1.1, 12.1.4, 12.16.1, 12.16.2 e 12.16.11"), source("Anexo II, 1.1")],
     people: {
-      en: "Whoever runs, repairs or inspects a machine",
-      pt: "Quem opera, conserta ou inspeciona máquinas",
+      en: "Whoever runs, cleans, repairs or inspects a machine",
+      pt: "Quem opera, limpa, conserta ou inspeciona máquinas",
     },
     words: {
-      en: "Every company whose people run, repair or inspect machines. Machines moved by hand and home appliances are out. Forklifts and other machines that drive themselves ask for more than this course teaches.",
-      pt: "Toda empresa em que alguém opera, conserta ou inspeciona máquinas. Máquinas movidas à mão e eletrodomésticos ficam de fora. Empilhadeiras e outras máquinas autopropelidas pedem mais do que este curso ensina.",
+      en: "Every company whose people run, clean, repair or inspect machines. Machines moved by hand, home appliances and some portable electric tools are out. Forklifts, other machines that drive themselves and injection molding machines ask for more than this course teaches.",
+      pt: "Toda empresa em que alguém opera, limpa, conserta ou inspeciona máquinas. Máquinas movidas à mão, eletrodomésticos e algumas ferramentas elétricas portáteis ficam de fora. Empilhadeiras, outras máquinas autopropelidas e injetoras pedem mais do que este curso ensina.",
     },
   },
 };

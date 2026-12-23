@@ -46,8 +46,8 @@ export const brAiAtWork: Requirement = {
       from: [{ article: "art. 20", text: LGPD.id }],
       id: "decisions",
       words: {
-        en: "Decisions about people: anybody can ask to have an automatic one reviewed",
-        pt: "Decisões sobre pessoas: qualquer um pode pedir a revisão de uma decisão automática",
+        en: "Decisions about people: whoever is affected can ask for a review of one made only by a machine",
+        pt: "Decisões sobre pessoas: quem é afetado pode pedir a revisão de uma decisão tomada só por um sistema",
       },
     },
     {
@@ -97,36 +97,45 @@ export const brAiAtWork: Requirement = {
   offeredIn: [],
   online: {
     from: [],
-    words: { en: "Yes. No law asks for a format.", pt: "Sim. Nenhuma lei pede um formato." },
+    words: {
+      en: "Yes. We found no rule on the format.",
+      pt: "Sim. Não encontramos uma regra sobre o formato.",
+    },
   },
   places: [{ country: "BR" }],
   proof: {
     keep: [],
     shows: [],
     words: {
-      en: "No law asks for one. Keep the date, what was taught and who took it.",
-      pt: "Nenhuma lei pede. Guarde a data, o que foi ensinado e quem participou.",
+      en: "We found no rule on it. Keep the date, what was taught and who took it.",
+      pt: "Não encontramos uma regra. Guarde a data, o que foi ensinado e quem participou.",
     },
   },
   subject: "aiAtWork",
   texts: [CERT_AI, LGPD],
-  time: { minimum: [], words: { en: "No law sets hours.", pt: "Nenhuma lei define horas." } },
+  time: {
+    minimum: [],
+    words: { en: "We found no rule on hours.", pt: "Não encontramos uma regra sobre horas." },
+  },
   when: {
     again: [],
     first: [],
     onChange: [],
     words: {
-      en: "The company decides. No law sets a date.",
-      pt: "A empresa decide. Nenhuma lei define um prazo.",
+      en: "The company decides. We found no rule with a date.",
+      pt: "A empresa decide. Não encontramos uma regra com prazo.",
     },
   },
   who: {
     conditions: [],
-    from: [leaflet("Respeite as regras da empresa para uso de IA")],
+    from: [
+      leaflet("Respeite as regras da empresa para uso de IA"),
+      { article: "art. 1º e 6º", text: LGPD.id },
+    ],
     people: { en: "Whoever uses AI at work", pt: "Quem usa IA no trabalho" },
     words: {
-      en: "No law in Brazil orders training on AI. Data protection law still applies to everything people type into it.",
-      pt: "Nenhuma lei no Brasil obriga um treinamento sobre IA. A LGPD continua valendo para os dados pessoais que as pessoas digitam nela.",
+      en: "We found no law in Brazil that orders training on AI. Data protection law still applies to the personal data people type into it.",
+      pt: "Não encontramos uma lei no Brasil que obrigue um treinamento sobre IA. A LGPD continua valendo para os dados pessoais que as pessoas digitam nela.",
     },
   },
 };

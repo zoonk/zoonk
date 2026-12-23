@@ -1,5 +1,5 @@
 import { type Requirement } from "../../requirement-contract";
-import { ANPD_SECURITY_GUIDE, CERT_SCAMS, CERT_SIGN_IN, LGPD } from "./texts";
+import { ANPD_SECURITY_GUIDE, CERT_SCAMS, CERT_SIGN_IN, CMN_4893, LGPD } from "./texts";
 
 const guide = (article: string) => ({ article, text: ANPD_SECURITY_GUIDE.id });
 const scams = (article: string) => ({ article, text: CERT_SCAMS.id });
@@ -75,8 +75,8 @@ export const brPhishing: Requirement = {
       from: [guide("3.1.1"), { article: "art. 46", text: LGPD.id }],
       id: "security-policy",
       words: {
-        en: "Simple security rules: passwords, email, copies and who can see what",
-        pt: "Regras simples de segurança: senhas, e-mail, cópias e quem pode ver o quê",
+        en: "Simple security rules: passwords, email, backups and who can see what",
+        pt: "Regras simples de segurança: senhas, e-mail, cópias de segurança e quem pode ver o quê",
       },
     },
   ],
@@ -113,36 +113,43 @@ export const brPhishing: Requirement = {
   offeredIn: [],
   online: {
     from: [],
-    words: { en: "Yes. No law asks for a format.", pt: "Sim. Nenhuma lei pede um formato." },
+    words: { en: "Yes. The guides ask for no format.", pt: "Sim. Os guias não pedem um formato." },
   },
   places: [{ country: "BR" }],
   proof: {
     keep: [],
     shows: [],
     words: {
-      en: "No law asks for one. Keep the date, what was taught and who took it.",
-      pt: "Nenhuma lei pede. Guarde a data, o que foi ensinado e quem participou.",
+      en: "The guides ask for none. Keep the date, what was taught and who took it.",
+      pt: "Os guias não pedem. Guarde a data, o que foi ensinado e quem participou.",
     },
   },
   subject: "phishing",
-  texts: [ANPD_SECURITY_GUIDE, LGPD, CERT_SCAMS, CERT_SIGN_IN],
-  time: { minimum: [], words: { en: "No law sets hours.", pt: "Nenhuma lei define horas." } },
+  texts: [ANPD_SECURITY_GUIDE, LGPD, CMN_4893, CERT_SCAMS, CERT_SIGN_IN],
+  time: {
+    minimum: [],
+    words: { en: "The guides set no hours.", pt: "Os guias não definem horas." },
+  },
   when: {
     again: [],
     first: [],
     onChange: [],
     words: {
-      en: "The company decides. No law sets a date.",
-      pt: "A empresa decide. Nenhuma lei define um prazo.",
+      en: "The company decides. The guides set no date.",
+      pt: "A empresa decide. Os guias não definem um prazo.",
     },
   },
   who: {
     conditions: [],
-    from: [guide("3.1.2, itens 26 e 27")],
+    from: [
+      guide("3.1.2, itens 26 e 27"),
+      { article: "art. 46", text: LGPD.id },
+      { article: "art. 1º e art. 3º, VI, a", text: CMN_4893.id },
+    ],
     people: { en: "Everybody", pt: "Todo mundo" },
     words: {
-      en: "No law orders this training. The law does ask every company to protect the personal data it keeps, and the data protection agency suggests training everybody.",
-      pt: "Nenhuma lei obriga este treinamento. A LGPD pede que toda empresa proteja os dados pessoais que guarda, e a ANPD sugere treinar toda a equipe.",
+      en: "Data protection law asks every company to protect the personal data it keeps, without ordering this training. The data protection agency suggests it, to small companies too. Banks have a rule of their own that orders it.",
+      pt: "A LGPD pede que toda empresa proteja os dados pessoais que guarda, sem obrigar este treinamento. A ANPD sugere que ele aconteça, também nas empresas pequenas. Bancos têm uma norma própria, que obriga.",
     },
   },
 };

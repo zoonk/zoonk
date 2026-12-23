@@ -68,8 +68,8 @@ export const brCheckout: Requirement = {
       from: [source("7.6")],
       id: "contributors",
       words: {
-        en: "Your safety team, your occupational doctor and the CIPA take part in the content and in judging the results",
-        pt: "A equipe de segurança, a medicina do trabalho e a CIPA participam do conteúdo e da avaliação dos resultados",
+        en: "Your occupational doctor, and the safety team and CIPA if you have them, take part in the content and in judging the results",
+        pt: "A medicina do trabalho, e a equipe de segurança e a CIPA quando existem, participam do conteúdo e da avaliação dos resultados",
       },
     },
     {

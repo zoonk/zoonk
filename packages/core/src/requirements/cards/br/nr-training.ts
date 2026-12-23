@@ -10,8 +10,8 @@ export const NR_TRAINING_ASKS = [
     from: [source("Anexo II, 3.1, 3.3 e 4.1")],
     id: "teaching-plan",
     words: {
-      en: "A written plan of the course, with who answers for it, reviewed every 2 years",
-      pt: "Um plano escrito do curso, com quem responde por ele, revisto a cada 2 anos",
+      en: "A written plan of the course, reviewed every 2 years, for the inspector, the union and the CIPA to see",
+      pt: "Um plano escrito do curso, revisto a cada 2 anos, à disposição da fiscalização, do sindicato e da CIPA",
     },
   },
   {
@@ -112,6 +112,6 @@ export const NR_TRAINING_PROOF = {
 } satisfies Pick<Requirement["proof"], "keep" | "shows">;
 
 export const NR_TRAINING_PROOF_WORDS = {
-  en: "A certificate for the person and a copy for the company: name and signature, content, hours, date, place, instructors, and the signature of who answers for the training. The test result stays with it, and the access records for 2 years after it expires.",
-  pt: "Um certificado para a pessoa e uma cópia para a empresa: nome e assinatura, conteúdo, horas, data, local, instrutores e a assinatura de quem responde pelo treinamento. Guarde junto o resultado do teste e, por 2 anos depois do vencimento, os registros de acesso.",
+  en: "A certificate for the person and a copy for the company: name and signature, content, hours, date, place, instructors, and the signature of who answers for the training. The test result stays with it, and the access records for 2 years after it expires. Note the training in the person’s employee file too.",
+  pt: "Um certificado para a pessoa e uma cópia para a empresa: nome e assinatura, conteúdo, horas, data, local, instrutores e a assinatura de quem responde pelo treinamento. Guarde junto o resultado do teste e, por 2 anos depois do vencimento, os registros de acesso. Anote o treinamento também nos documentos funcionais da pessoa.",
 };
