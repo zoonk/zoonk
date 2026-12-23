@@ -5,15 +5,15 @@ description: Use when the user asks to publish a Zoonk production release or a h
 
 # Releases
 
-Publishing a stable GitHub release deploys production: the release workflow checks that the tagged commit passed CI, migrates the production database once and deploys the API, Main and Admin ([releases and hotfixes](../../../.github/DEPLOYMENTS.md#releases-and-hotfixes)). The apps aren't part of it: they're built and sent through [zoonk-app-release](../zoonk-app-release/SKILL.md). The user's request to create a release approves publishing it. When they ask to review the notes first, create the release as a draft (`--draft`) and hand back its link; publishing the draft starts the deployment.
+Publishing a stable GitHub release deploys production: the workflow checks that the tagged commit passed CI, migrates the database once and deploys the API and the web apps ([releases and hotfixes](../../../.github/DEPLOYMENTS.md#releases-and-hotfixes)). The phone apps go through [zoonk-app-release](../zoonk-app-release/SKILL.md). The user's request for a release approves publishing it. When they ask to review the notes first, create it as a draft (`--draft`) and hand back its link; publishing the draft starts the deployment.
 
 ## 1. Pick the commit and the version
 
 Choose both once and keep them.
 
-- **Last release:** the newest published stable release whose tag is on `main` (`gh release list --exclude-drafts --exclude-pre-releases`, then `git merge-base --is-ancestor <tag> origin/main`). A hotfix's tag sits on its own branch, so the release before it is the base.
+- **Last release:** the newest published stable release whose Production Release run succeeded and whose tag is on `main` (`gh release list --exclude-drafts --exclude-pre-releases`, then `git merge-base --is-ancestor <tag> origin/main`). A hotfix's tag sits on its own branch, so the release before it is the base.
 - **Release commit:** the newest commit in `git log --first-parent origin/main` whose CI passed (`gh run list --workflow ci.yml --commit <sha>`). When the newest commit's run is still going, wait for that run only, and keep that commit even if `main` moves on. When it failed, take the newest commit that passed and name the ones left out in the handoff.
-- **Version:** bump the patch of the newest release's tag (`v2.13.1` to `v2.13.2`), features included. The minor (`v2.14.0`) is for a release the user wants to announce in a blog post: name a feature worth one in the handoff. A version the user gives wins, and only they change the major. A draft release that already has the version is this release's: finish it instead of creating another.
+- **Version:** bump the patch of the newest release's tag (`v2.13.1` to `v2.13.2`), features included. The minor (`v2.14.0`) is for a release worth a blog post: take it for a new product or a redesign, and name any other feature worth one in the handoff. A version the user gives wins, and only they change the major. A draft release that already has the version is this release's: finish it instead of creating another.
 
 The tag is the release's version, and the app builds take theirs from it, so it needs all three numbers and a release changes no files: leave the versions in `package.json` files, the OpenAPI document and the native projects alone.
 
