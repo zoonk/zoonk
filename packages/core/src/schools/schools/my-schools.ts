@@ -9,9 +9,9 @@ import { getSchoolReader } from "../access/reader";
 import { type SchoolFacts } from "../access/school-facts";
 
 /** Which school's lists someone sees first. Never who may see them, and never what a change is for. */
-export const CURRENT_SCHOOL_COOKIE = "zoonk-current-school";
+const CURRENT_SCHOOL_COOKIE = "zoonk-current-school";
 
-export type MySchool = Pick<SchoolFacts, "color" | "crestUrl" | "id" | "kind" | "name">;
+type MySchool = Pick<SchoolFacts, "color" | "crestUrl" | "id" | "kind" | "name">;
 
 type MySchools = {
   /** Null for someone in no school yet. */
