@@ -99,7 +99,7 @@ export function readBubbles({
 
 function limitsFor(levels: number[][]) {
   const sorted = levels.flat().toSorted((a, b) => a - b);
-  const at = (share: number) => sorted[Math.floor(sorted.length * share)]!;
+  const at = (place: number) => sorted[Math.floor(sorted.length * place)]!;
 
   // At least half the bubbles are empty, since a question has two or more.
   const noise = at(0.4) - at(0.05);
@@ -183,17 +183,24 @@ function look({ image, inkShare, spot }: { image: GrayImage; inkShare: number; s
   const reach = Math.max(paper * (1 - inkShare), 1);
   const darkness = (value: number) => Math.min(Math.max((paper - value) / reach, 0), 1);
   const inside = INSIDE.map((point) => darkness(brightness(point)));
+  const outside = around.map((value) => darkness(value));
   const line = LINE.map((point) => darkness(brightness(point)));
 
   return {
-    darkness: inside.reduce((sum, value) => sum + value, 0) / inside.length,
-    isHidden:
-      line.filter((value) => value > MIN_LINE_DARKNESS).length < line.length * MIN_LINE_SHARE,
-    isMarkedAround:
-      around.filter((value) => darkness(value) > AROUND_DARKNESS).length >
-      around.length * MAX_AROUND_SHARE,
+    // A stain or a neighbor's long tick runs on outside the circle, and a mark mostly doesn't.
+    darkness: mean(inside) - mean(outside),
+    isHidden: share(line, MIN_LINE_DARKNESS) < MIN_LINE_SHARE,
+    isMarkedAround: share(outside, AROUND_DARKNESS) > MAX_AROUND_SHARE,
     place: spot.middle,
   };
+}
+
+function mean(values: number[]) {
+  return values.reduce((sum, value) => sum + value, 0) / values.length;
+}
+
+function share(values: number[], limit: number) {
+  return values.filter((value) => value > limit).length / values.length;
 }
 
 /** Printed black next to paper, as a share, from the frames of the corner marks. */
