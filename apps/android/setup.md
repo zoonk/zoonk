@@ -100,7 +100,7 @@ Translations live with every other app's, in gettext catalogs; the [translation 
 
 ## Releasing to Play
 
-[apps-build.yml](../../.github/workflows/apps-build.yml) builds the bundle for each stable release and puts it in Play's internal testing, and [zoonk-app-release](../../.agents/skills/zoonk-app-release/SKILL.md) sends one to everyone. It runs `make release` with the release's version and build number (`VERSION=2.14.0 BUILD=2014000`) and Play's upload key. Play re-signs the app with its own key, whose SHA-256 main's `assetlinks.json` and the API's restore keys read from `ANDROID_RELEASE_CERT_FINGERPRINTS`.
+[apps-build.yml](../../.github/workflows/apps-build.yml) builds a release's bundle and puts it in Play's internal testing, and [zoonk-app-release](../../.agents/skills/zoonk-app-release/SKILL.md) sends one to everyone. It runs `make release` with the release's version and build number (`VERSION=2.14.0 BUILD=2014000`) and Play's upload key. Play re-signs the app with its own key, whose SHA-256 main's `assetlinks.json` and the API's restore keys read from `ANDROID_RELEASE_CERT_FINGERPRINTS`.
 
 The bundle carries the native libraries' debug symbols for Play's crash and ANR reports, which AGP extracts with the NDK. The workflow installs the NDK version AGP expects (the build's `--info` log names it as `android.ndkVersion`), so an AGP update that changes it changes `NDK` there; without it the bundle builds without symbols and Play warns about it.
 

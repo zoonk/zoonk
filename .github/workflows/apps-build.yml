@@ -1,11 +1,9 @@
 name: Build Apps
 
-# Puts each release's iPhone and Android apps in TestFlight and Play's internal testing. The web release never waits
-# for it. apps-submit.yml sends a tested build to everyone.
+# Puts a release's iPhone and Android apps in TestFlight and Play's internal testing:
+# `gh workflow run apps-build.yml --ref v2.14.0`. It runs only for a release about to go to the stores, since most never
+# do and the iPhone app alone takes over half an hour. apps-submit.yml sends a tested build to everyone.
 on:
-  release:
-    types: [published]
-  # `gh workflow run apps-build.yml --ref v2.14.0` builds a release again.
   workflow_dispatch:
     inputs:
       replace-review:
@@ -14,7 +12,7 @@ on:
         default: false
 
 concurrency:
-  group: ${{ github.workflow }}${{ github.event.release.prerelease && '-prerelease' || '' }}
+  group: ${{ github.workflow }}
   cancel-in-progress: true
 
 permissions:
@@ -22,7 +20,6 @@ permissions:
 
 jobs:
   version:
-    if: "!github.event.release.prerelease"
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
