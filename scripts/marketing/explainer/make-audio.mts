@@ -4,8 +4,10 @@
  *
  *   pnpm --filter studio explainer:audio <video folder> [scene,scene,music]
  *
- * Skips a recording that's already there unless it's named.
+ * Skips a recording that's already there unless it's named, or its scene says something else now. `said.json` keeps
+ * the words of each one.
  */
+import { existsSync } from "node:fs";
 import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { z } from "zod";
@@ -34,6 +36,11 @@ const { lines, music, voice } = schema.parse(
 );
 
 const scenes = [...new Set(lines.map(({ scene }) => scene))];
+
+if (scenes.includes(MUSIC)) {
+  throw new Error("A scene can't be called music: that's the name of the track.");
+}
+
 const known = [...scenes, MUSIC];
 const only = names?.split(",");
 const unknown = only?.filter((name) => !known.includes(name)) ?? [];
@@ -46,7 +53,21 @@ await mkdir(out, { recursive: true });
 
 const recorded = await readdir(out);
 const filesOf = (name: string) => recorded.filter((file) => file.replace(/\.\w+$/u, "") === name);
-const jobs = known.filter((name) => (only ? only.includes(name) : filesOf(name).length === 0));
+const saying = (name: string) =>
+  lines
+    .filter(({ scene }) => scene === name)
+    .map(({ say }) => say)
+    .join("\n");
+
+const saidPath = join(out, "said.json");
+const said = existsSync(saidPath)
+  ? z.record(z.string(), z.string()).parse(JSON.parse(await readFile(saidPath, "utf8")))
+  : {};
+
+const isMissing = (name: string) =>
+  filesOf(name).length === 0 || (name in said && said[name] !== saying(name));
+
+const jobs = known.filter((name) => (only ? only.includes(name) : isMissing(name)));
 const { generateSpeech } = gateway();
 
 function request(name: string) {
@@ -60,12 +81,10 @@ function request(name: string) {
     };
   }
 
-  const said = lines.filter(({ scene }) => scene === name).map(({ say }) => say);
-
   return {
     instructions: voice.instructions,
     model: voice.model,
-    text: said.join("\n"),
+    text: saying(name),
     voice: voice.name,
   };
 }
@@ -77,6 +96,11 @@ async function record(name: string) {
 
   await Promise.all(filesOf(name).map((file) => rm(join(out, file))));
   await writeFile(join(out, `${name}.${type}`), audio.uint8Array);
+
+  if (name !== MUSIC) {
+    said[name] = saying(name);
+  }
+
   process.stdout.write(`${name}.${type}\n`);
 }
 
@@ -94,6 +118,10 @@ await Promise.all(
     }
   }),
 );
+
+if (Object.keys(said).length > 0) {
+  await writeFile(saidPath, `${JSON.stringify(said, null, 2)}\n`);
+}
 
 if (failed.length > 0) {
   process.stderr.write(`Run it again to make only what's missing: ${failed.join(", ")}\n`);

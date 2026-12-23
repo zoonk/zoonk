@@ -11,7 +11,7 @@ COMMANDS = {
     "voice": "cut the recordings into lines and time them",
     "mix": "mix the voice, the music and the sounds",
     "captions": "write the captions",
-    "render": "draw the video",
+    "render": "draw the video, with a new mix and captions when something changed",
     "thumbnail": "draw the thumbnail",
     "check": "listen to the finished video and measure it",
     "all": "everything after the recordings, in order",
@@ -25,7 +25,11 @@ def main():
     )
     parser.add_argument("command", choices=COMMANDS, metavar="command")
     parser.add_argument("video", type=Path, help="the video's folder")
-    parser.add_argument("--scenes", default="", help="only these scenes, such as intro,quiz (stills, render)")
+    parser.add_argument(
+        "--scenes",
+        default="",
+        help="these scenes, such as intro,quiz (stills), or from the first to the last of them (render)",
+    )
     parser.add_argument("--count", type=int, default=4, help="moments of each scene (stills)")
     parser.add_argument("--draft", action="store_true", help="fast and rough, and it runs without sound (render)")
     parser.add_argument("--out", type=Path, help="where to save it (stills, render)")
@@ -39,7 +43,7 @@ def main():
     import voice
     from video import Video
 
-    video = Video(given.video, recorded=given.command not in ("voice", "all"))
+    video = Video(given.video, given.command not in ("voice", "all"))
     if given.command == "stills":
         render.sheet(video, scenes, given.count, given.out)
     elif given.command == "render":
@@ -48,8 +52,6 @@ def main():
         voice.run(video)
         # The recorded voice moves every line, so the video is read again with its real times.
         video = Video(given.video)
-        mix.run(video)
-        captions.run(video)
         render.run(video)
         render.thumbnail(video)
         check.run(video)

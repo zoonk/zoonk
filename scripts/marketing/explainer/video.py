@@ -7,6 +7,7 @@
 <video>/out/          the finished files
 """
 
+import hashlib
 import importlib
 import json
 import math
@@ -17,12 +18,13 @@ from pathlib import Path
 import draw
 import sounds
 
-# Letters a second that a lively narrator reads, to time a script that has no recording yet.
-PACE = 15
+# Characters a second in a lively narration. A slower recording is sped up to it, and a script with no recording yet is
+# timed by it.
+PACE = 17.5
 LEAD = 0.14
 # A pause this short is the narrator's own breath once it's recorded, kept within these bounds.
 BREATH, SHORTEST, LONGEST = 0.35, 0.12, 0.45
-OPENING = 0.2
+OPENING = 0.24
 
 
 class Moments:
@@ -53,6 +55,8 @@ class Video:
         names = [line["id"] for line in self.lines]
         if repeated := {name for name in names if names.count(name) > 1}:
             sys.exit(f"Two lines share an id: {', '.join(sorted(repeated))}")
+        if any(line["scene"] == "music" for line in self.lines):
+            sys.exit("A scene can't be called music: that's the name of the track.")
         self.names = list(dict.fromkeys(line["scene"] for line in self.lines))
         self.half_beat = 30 / self.spec["music"]["bpm"]
         self.voices = self.work / "voice"
@@ -72,7 +76,8 @@ class Video:
         spoken = json.loads(timing.read_text()) if self.recorded else {}
         changed = [line["id"] for line in self.lines if spoken.get(line["id"], {}).get("say") != line["say"]]
         if self.recorded and changed:
-            sys.exit(f"The script changed since the voice was cut ({', '.join(changed)}). Run the `voice` command.")
+            print(f"The script changed since the voice was cut ({', '.join(changed)}), so the times are estimates.")
+            self.recorded, spoken = False, {}
         leads = self.spec.get("leads", {})
         now, last = 0.0, None
         self.said, self.pauses, self.starts, self.ends = {}, {}, {}, {}
@@ -93,6 +98,15 @@ class Video:
         self.length = self._on_beat(now)
         self.ends[last] = self.length
 
+    def need_voice(self):
+        if not self.recorded:
+            sys.exit("The voice isn't cut for this script yet. Run the `voice` command.")
+
+    def fingerprint(self):
+        """Changes with anything the mix depends on."""
+        read = [self.folder / "video.json", self.folder / "scenes.py", self.voices / "timing.json"]
+        return hashlib.sha256(b"".join(path.read_bytes() for path in [*read, Path(self.style.__file__)])).hexdigest()
+
     def _on_beat(self, seconds):
         return math.ceil(seconds / self.half_beat - 1e-6) * self.half_beat
 
@@ -103,14 +117,23 @@ class Video:
         )
         run, at = self.scenes[name]
         t = moment - self.starts[name]
-        canvas.save()
-        if t < OPENING and index > 0:
+        leave = getattr(self.style, "leave", None)
+        opening = t < OPENING and index > 0
+
+        def last_frame():
             before = self.names[index - 1]
-            self.scenes[before][0](canvas, self.ends[before] - self.starts[before] - 1e-3, self.scenes[before][1])
+            draw_before, at_before = self.scenes[before]
+            draw_before(canvas, self.ends[before] - self.starts[before] - 1e-3, at_before)
+
+        canvas.save()
+        if opening and not leave:
+            last_frame()
         if push := getattr(self.style, "PUSH", 0):
             lines = [self.said[line["id"]][0] for line in self.lines if line["scene"] == name]
             draw.push_in(canvas, moment, lines, self.ends[name], name, push)
         run(canvas, t, at)
         canvas.restore()
+        if opening and leave:
+            leave(canvas, t / OPENING, last_frame)
         self.style.finish(canvas)
         draw.watermark(canvas)

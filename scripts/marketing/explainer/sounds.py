@@ -83,9 +83,9 @@ def pencil_scratch(seconds, strokes=8.5):
     return band(hiss(seconds), 2300, 6500) * back_and_forth * edges
 
 
-def marker(seconds):
+def marker(seconds, strokes=12):
     t = clock(seconds)
-    strokes = np.abs(np.sin(np.pi * 12 * t)) ** 0.6 * np.minimum(1, (seconds - t) / 0.08)
+    strokes = np.abs(np.sin(np.pi * strokes * t)) ** 0.6 * np.minimum(1, (seconds - t) / 0.08)
     return (band(hiss(seconds), 500, 2400) * 0.9 + band(hiss(seconds), 2500, 5000) * 0.25) * strokes
 
 
@@ -190,7 +190,10 @@ SOUNDS = {
     "ding": lambda c, luck: [(bell(), 0, -20, 0.2)],
     "fall": lambda c, luck: [(slide_whistle(c.seconds or 0.6, up=False), 0, -21)],
     "pop": lambda c, luck: [(pop(0.8 + 0.5 * luck), 0, -20)],
+    "print": lambda c, luck: [(paper_slap(1.5), 0, -27)],
     "rise": lambda c, luck: [(slide_whistle(c.seconds or 0.7), 0, -23)],
+    "slap": lambda c, luck: [(paper_slap(0.8 + 0.45 * luck), 0, -16)],
+    "slide": lambda c, luck: [(paper_slide(), 0, -22), (paper_slap(0.8), 0.1, -20)],
     "stamp": lambda c, luck: [(rubber_stamp(), 0, -12)],
     "tick": lambda c, luck: [(clock_tick(tick=False), 0, -30)],
 }

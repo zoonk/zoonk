@@ -23,7 +23,7 @@ from draw import (
     text_width,
 )
 from paper import cut, load_picture, picture, torn, torn_paths
-from sounds import marker, paper_slap, paper_slide, paper_turn, pencil_scratch
+from sounds import marker, paper_turn, pencil_scratch
 
 COLORS.update(
     blue="#1440F2",
@@ -36,10 +36,7 @@ COLORS.update(
 )
 
 SOUNDS = {
-    "slap": lambda c, luck: [(paper_slap(0.8 + 0.45 * luck), 0, -16)],
-    "slide": lambda c, luck: [(paper_slide(), 0, -22), (paper_slap(0.8), 0.1, -20)],
     "turn": lambda c, luck: [(paper_turn(), 0, -16)],
-    "print": lambda c, luck: [(paper_slap(1.5), 0, -27)],
     "highlight": lambda c, luck: [(marker(c.seconds), 0, -29)],
     "write": lambda c, luck: [(pencil_scratch(c.seconds), 0, -27)],
 }
@@ -59,7 +56,12 @@ def photo(canvas, name, width, lift=10):
 
 def app_screen(canvas, name, lang, width, height, lift=16):
     """One of the site's pictures of the app on a white card, from (0, 0), cropped at `height`."""
-    path = next((SCREENS / name).glob(f"{lang}-light-*.webp"))
+    code = lang.split("-")[0]
+    path = next(
+        (path for path in sorted((SCREENS / name).glob("*light-*.webp")) if path.name[:3] in (f"{code}-", "lig")), None
+    )
+    if path is None:
+        raise RuntimeError(f"The site has no picture named {name} in {lang}.")
     if path.read_bytes().startswith(b"version https://git-lfs"):
         raise RuntimeError("The site's pictures aren't here yet. Get them with `pnpm site-pictures:pull`.")
     image = load_picture(str(path), width)

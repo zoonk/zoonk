@@ -8,7 +8,7 @@ import numpy as np
 
 from mix import loudness
 from sounds import RATE
-from voice import MATCH, WORKERS, hear, likeness, listener, need_model
+from voice import MATCH, WORKERS, hear, likeness, listener, misread, need_model
 
 # The speech model reads 30 seconds at most.
 LONGEST = 28
@@ -28,11 +28,12 @@ def run(video):
     if not path.exists():
         sys.exit(f"{path} doesn't exist yet. Run the `render` command.")
     need_model()
+    video.need_voice()
     jobs = [(path, video.spec["lang"], line, *video.said[line["id"]]) for line in video.lines]
     unclear = 0
     with get_context("spawn").Pool(WORKERS) as pool:
         for line, (match, heard) in zip(video.lines, pool.imap(_hear_line, jobs)):
-            if match < MATCH:
+            if match < MATCH or misread(line, heard, video.spec["lang"]):
                 unclear += 1
                 print(f"{line['id']}: “{line['say']}” sounds like “{heard}”")
     measured = loudness(path)

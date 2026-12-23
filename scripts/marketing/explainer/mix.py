@@ -100,6 +100,17 @@ def _onsets(track):
     return np.maximum(0, np.diff(np.log(level), prepend=np.log(level[0])))
 
 
+def _tempo(track, bpm):
+    """The track's real tempo, looked for around `bpm`: the one whose beats all find their echo, up to 32 later."""
+    onsets = _onsets(track)
+    onsets -= onsets.mean()
+    size = len(onsets)
+    echo = np.fft.irfft(np.abs(np.fft.rfft(onsets, 2 * size)) ** 2)[:size] / np.arange(size, 0, -1)
+    tries = np.arange(bpm * 0.82, bpm * 1.18, 0.05)
+    beats = np.arange(1, 33)
+    return tries[np.argmax([np.interp(beats * 6000 / each, np.arange(size), echo).sum() for each in tries])]
+
+
 def _bed(video, size):
     """The track, brought to the exact tempo and looped on a whole number of bars."""
     source = next(iter(sorted(video.audio.glob("music.*"))), None)
@@ -115,12 +126,11 @@ def _bed(video, size):
         return track[max(0, int(np.argmax(level > level.max() * 0.06)) - 96) :]
 
     track, bar = load(), 240 / bpm
-    beats = _onsets(track)
-    beats -= beats.mean()
-    alike = np.correlate(beats, beats, "full")[len(beats) - 1 :]
-    # Eight bars, give or take 3%: the shift at which the track repeats itself says its real tempo.
-    shifts = np.arange(int(bar * 800 * 0.97), min(len(alike), int(bar * 800 * 1.03)))
-    measured = 8 * 240 / (shifts[np.argmax(alike[shifts])] / 100)
+    if len(track) < 12 * bar * RATE:
+        sys.exit(f"The music has {len(track) / RATE:.0f} s. It needs {12 * bar:.0f} s at least, 12 bars at {bpm} BPM.")
+    measured = _tempo(track, bpm)
+    if abs(bpm / measured - 1) > 0.03:
+        sys.exit(f"The music is at {measured:.1f} BPM, not {bpm}. Set `bpm` in video.json to it, or record it again.")
     print(f"Music: {len(track) / RATE:.0f} s at {measured:.1f} BPM")
     if abs(bpm / measured - 1) > 0.0015:
         track = load("-af", f"rubberband=tempo={bpm / measured:.5f}")
@@ -205,9 +215,14 @@ def loudness(path):
     }
 
 
+def current(video):
+    """Whether the mix still fits the script, the scenes and the voice."""
+    made = video.work / "mix.txt"
+    return video.recorded and made.exists() and made.read_text() == video.fingerprint()
+
+
 def run(video):
-    if not video.recorded:
-        sys.exit("The voice isn't cut yet. Run the `voice` command first.")
+    video.need_voice()
     length = int(video.length * RATE)
     size = length + RATE
     cues = _cues(video)
@@ -225,4 +240,5 @@ def run(video):
     total[-fade:] *= np.linspace(1, 0, fade)[:, None]
     video.work.mkdir(exist_ok=True)
     master(total, video.work / "mix.wav")
+    (video.work / "mix.txt").write_text(video.fingerprint())
     print(f"Mixed {video.length:.1f} s with {len(cues)} cues")

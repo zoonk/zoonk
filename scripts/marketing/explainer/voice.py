@@ -91,6 +91,12 @@ def likeness(line, heard, lang):
     return max(difflib.SequenceMatcher(None, _plain(words, lang), _plain(heard, lang)).ratio() for words in written)
 
 
+def misread(line, heard, lang):
+    """The numbers in a recording that its line doesn't have. One wrong digit hardly changes how alike they are."""
+    script = _plain(f"{line['say']} {line.get('caption', '')}", lang).split()
+    return [word for word in _plain(heard, "").split() if word.isdigit() and word not in script]
+
+
 def _silences(sounding, first, last):
     found, i = [], first
     while i < last:
@@ -183,11 +189,17 @@ def cut_scene(job):
 def run(video):
     need_model()
     jobs = []
+    # The recorder keeps the words of each clip here. A recording from somewhere else has none to compare.
+    kept = video.audio / "said.json"
+    said = json.loads(kept.read_text()) if kept.exists() else {}
     for scene in video.names:
         found = sorted(video.audio.glob(f"{scene}.*"))
         if not found:
             sys.exit(f"No recording of {scene} in {video.audio}. Make it with explainer:audio.")
-        jobs.append((found[0], video.spec["lang"], [line for line in video.lines if line["scene"] == scene]))
+        lines = [line for line in video.lines if line["scene"] == scene]
+        if scene in said and said[scene] != "\n".join(line["say"] for line in lines):
+            sys.exit(f"{scene} was recorded with other words. Run explainer:audio again to record it.")
+        jobs.append((found[0], video.spec["lang"], lines))
     clips = []
     with get_context("spawn").Pool(WORKERS) as pool:
         for scene, found in zip(video.names, pool.imap(cut_scene, jobs)):
@@ -195,9 +207,9 @@ def run(video):
                 sys.exit(f"{scene} has fewer pauses than lines. Record it again: explainer:audio <video> {scene}")
             clips += found
     video.voices.mkdir(parents=True, exist_ok=True)
-    said = {line["id"]: line["say"] for line in video.lines}
+    lines = {line["id"]: line for line in video.lines}
     # One tempo for the whole narration, so the voice stays even. It's only ever sped up, and by 15% at most.
-    tempo = sum(len(clip) / RATE for _, clip, *_ in clips) / (sum(map(len, said.values())) / PACE)
+    tempo = sum(len(clip) / RATE for _, clip, *_ in clips) / (sum(len(line["say"]) for line in video.lines) / PACE)
     tempo = min(1.15, max(1, tempo))
     timing = {}
     for name, clip, match, heard, breath in clips:
@@ -206,8 +218,8 @@ def run(video):
         source = ["-f", "f32le", "-ar", str(RATE), "-ac", "1", "-i", "-"]
         command = ["ffmpeg", "-y", "-v", "error", *source, *change, str(out)]
         subprocess.run(command, input=clip.astype(np.float32).tobytes(), check=True)
-        timing[name] = {"breath": breath, "say": said[name], "seconds": sf.info(out).duration}
-        if match < MATCH:
-            print(f"Check {name}: it should say “{said[name]}” and sounds like “{heard}”")
+        timing[name] = {"breath": breath, "say": lines[name]["say"], "seconds": sf.info(out).duration}
+        if match < MATCH or misread(lines[name], heard, video.spec["lang"]):
+            print(f"Check {name}: it should say “{lines[name]['say']}” and sounds like “{heard}”")
     (video.voices / "timing.json").write_text(json.dumps(timing, indent=2))
     print(f"{len(timing)} lines, {sum(line['seconds'] for line in timing.values()):.1f} s of voice, tempo ×{tempo:.2f}")

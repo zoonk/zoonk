@@ -13,7 +13,9 @@ from scipy.ndimage import sobel, zoom
 WIDTH, HEIGHT, FPS = 1920, 1080, 30
 FRAME = 1 / FPS
 REPO = Path(__file__).resolve().parents[3]
-FONTS = REPO / "apps/apple/Zoonk/Resources/Fonts"
+GEIST = REPO / "apps/apple/Zoonk/Resources/Fonts"
+# Variable fonts by the name `outline` takes. A style adds its own.
+FACES = {"sans": GEIST / "Geist[wght].ttf", "mono": GEIST / "GeistMono[wght].ttf"}
 COLORS = {"black": "#121212", "white": "#FFFFFF"}
 SMOOTH = skia.SamplingOptions(skia.FilterMode.kLinear, skia.MipmapMode.kLinear)
 SHRINK = skia.SamplingOptions(skia.CubicResampler.Mitchell())
@@ -188,8 +190,8 @@ def listen(run):
 
 
 @functools.lru_cache(20)
-def _font(weight, mono):
-    font = hb.Font(hb.Face(hb.Blob.from_file_path(str(FONTS / f"Geist{'Mono' if mono else ''}[wght].ttf"))))
+def _font(weight, face):
+    font = hb.Font(hb.Face(hb.Blob.from_file_path(str(FACES[face]))))
     font.set_variations({"wght": weight})
     return font
 
@@ -208,12 +210,12 @@ PEN = _pen()
 
 
 @functools.lru_cache(4000)
-def outline(words, size, weight=800, track=0.0, mono=False):
+def outline(words, size, weight=800, track=0.0, face="sans"):
     """A line as one path from (0, 0), and its width.
 
     HarfBuzz draws the letters because Skia gets some wrong in a variable font: Geist's f comes out far too bold.
     """
-    line, font, buffer, x = skia.Path(), _font(weight, mono), hb.Buffer(), 0
+    line, font, buffer, x = skia.Path(), _font(weight, face), hb.Buffer(), 0
     if not words:
         return line, 0
     buffer.add_str(words)

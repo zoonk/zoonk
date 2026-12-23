@@ -9,6 +9,8 @@ from multiprocessing import get_context
 import numpy as np
 import skia
 
+import captions
+import mix
 from draw import FPS, HEIGHT, SHRINK, WIDTH
 from video import Video
 
@@ -57,9 +59,13 @@ def _span(video, scenes):
 def run(video, scenes=(), draft=False, out=None):
     started = time.time()
     first, last = _span(video, scenes)
-    mixed, captions = video.work / "mix.wav", video.out / "captions.srt"
-    if not mixed.exists() and not draft:
-        sys.exit("There's no mix yet. Run the `mix` command, or add --draft to see it without sound.")
+    mixed, subtitles = video.work / "mix.wav", video.out / "captions.srt"
+    if not draft:
+        video.need_voice()
+        captions.run(video)
+        if not mix.current(video):
+            mix.run(video)
+    sound, whole = mix.current(video), not scenes and not draft
     out = out or video.out / ("draft.mp4" if draft or scenes else "video.mp4")
     out.parent.mkdir(parents=True, exist_ok=True)
     parts = video.work / "parts"
@@ -77,12 +83,11 @@ def run(video, scenes=(), draft=False, out=None):
     listed.write_text("".join(f"file '{path.name}'\n" for path, *_ in jobs))
     command = ["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(listed)]
     maps = ["-map", "0:v", "-c:v", "copy"]
-    if mixed.exists():
+    if sound:
         command += ["-ss", str(first / FPS), "-t", str((last - first) / FPS), "-i", str(mixed)]
         maps += ["-map", "1:a", "-c:a", "aac", "-b:a", "192k"]
-    whole = not scenes and mixed.exists() and captions.exists()
     if whole:
-        command += ["-i", str(captions)]
+        command += ["-i", str(subtitles)]
         spoken = LANGUAGES.get(video.spec["lang"].split("-")[0], "und")
         maps += ["-map", "2", "-c:s", "mov_text", "-metadata:s:s:0", f"language={spoken}"]
     subprocess.run([*command, *maps, "-movflags", "+faststart", str(out)], check=True)

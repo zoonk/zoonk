@@ -7,6 +7,7 @@ A new playlist needs a look no other playlist has. The style goes into this repo
    - its colors, added to `COLORS`
    - `SOUNDS`: what each cue plays, as clips with a delay, a level in dB and a side. A cue that isn't there plays the shared sound in `sounds.py`, where a new sound goes too
    - `finish(canvas)`: what covers every frame, such as paper grain
+   - `leave(canvas, gone, last_frame)`, when the last scene moves away over the new one. Without it, the new scene opens over the last one's frame
    - `PUSH`, when the frame should move a little with every line
    - the transition that opens a scene, a headline, a countdown for a guess, and its pieces, each a function that draws for any moment
 3. **Keep one video out of it.** Text on screen comes from the scene, since the style serves every language. A piece that only one video needs stays with that video.
@@ -14,6 +15,6 @@ A new playlist needs a look no other playlist has. The style goes into this repo
 5. **Get the user's yes** on the playlist's first video, and bring what they said back into the style.
 6. **Document it** as `styles/<name>/` here, with its row in [the skill](../SKILL.md). `pnpm agent-rules:check` fails while the row is missing.
    - `style.md`, under the headings the others use
-   - `board.jpg`, drawn from the example: `python scripts/marketing/explainer stills scripts/marketing/explainer/examples/<name> --out .agents/skills/zoonk-explainer/styles/<name>/board.jpg`
+   - `board.jpg`, drawn from the example: `stills scripts/marketing/explainer/examples/<name> --out .agents/skills/zoonk-explainer/styles/<name>/board.jpg`
 
-Real brands, banknotes, app icons and living people stay out of a style. Fonts are the repository's Geist and Geist Mono. Any other font or picture needs a license that allows it, noted in `THIRD_PARTY_NOTICES.md`.
+Real brands, banknotes, app icons and living people stay out of a style. Fonts are the repository's Geist and Geist Mono, and a style can add one of its own to `FACES`. Any new font or picture needs a license that allows it, kept beside it and noted in `THIRD_PARTY_NOTICES.md`.

@@ -94,7 +94,7 @@ def tear_off(canvas, t, name):
 
 
 def mono(canvas, x, y, words, size, name="ink", weight=700, align="left", alpha=1.0):
-    path, width = outline(words, size, weight, mono=True)
+    path, width = outline(words, size, weight, face="mono")
     place(canvas, path, x - {"left": 0, "center": width / 2, "right": width}[align], y, paint(name, alpha))
     return width
 
@@ -103,7 +103,7 @@ def mono(canvas, x, y, words, size, name="ink", weight=700, align="left", alpha=
 def _burnt(words, size, weight, dot):
     """The words as a thermal head burns them: drawn small, then every pixel is a dot."""
     small = size / dot
-    path, length = outline(words, small, weight, mono=True)
+    path, length = outline(words, small, weight, face="mono")
     width, height = int(math.ceil(length)) + 2, int(small * 1.35) + 2
     pixels = np.zeros((height, width, 4), np.uint8)
     surface = skia.Surface(pixels)

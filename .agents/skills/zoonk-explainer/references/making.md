@@ -8,8 +8,7 @@ FFmpeg with `rubberband`, Python 3.12 or newer, and an environment outside the r
 
 ```sh
 python3 -m venv ~/.cache/zoonk-explainer/venv
-source ~/.cache/zoonk-explainer/venv/bin/activate
-pip install -r scripts/marketing/explainer/requirements.txt
+~/.cache/zoonk-explainer/venv/bin/pip install -r scripts/marketing/explainer/requirements.txt
 mkdir -p ~/.cache/zoonk-explainer && curl -L https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-small.tar.bz2 | tar xj -C ~/.cache/zoonk-explainer
 ```
 
@@ -29,18 +28,17 @@ Copy the example in the video's style, from `scripts/marketing/explainer/example
 
 ## Steps
 
-Run the commands from the repository's root, as `python scripts/marketing/explainer <command> <folder>`.
+Run every command from the repository's root, with that environment's Python:
 
-1. **Write the script** in `video.json`. Each line has an `id`, its `scene` and what the narrator says in `say`, with numbers in words. `caption` is how it's written when that differs ("$1,825"). `pause` is the silence after it, in seconds.
+```sh
+~/.cache/zoonk-explainer/venv/bin/python scripts/marketing/explainer <command> <folder>
+```
+
+1. **Write the script** in `video.json`. Each line has an `id`, its `scene` and what the narrator says in `say`, with numbers in words. `caption` is how it's written when that differs ("$1,825"). `pause` is the silence after it, in seconds, and up to 0.35 the narrator's own breath takes its place. `leads` gives a scene more than 0.14 seconds before its first line.
    - Open on the problem, in the first sentence. Ask for a guess before the answer, and give it 1.6 seconds or more: from 1.5 the pause ticks like a clock and the music steps back.
    - Explain one idea per scene. Near the end, ask two or three questions to answer from memory, then say how Zoonk helps in one or two lines, true to the product.
    - Leave the last five seconds or more with room for YouTube's next video.
-2. **Draw the scenes,** before paying for a recording. Without one, the lines are timed from their length. Look at them all, then at one that moves:
-
-   ```sh
-   python scripts/marketing/explainer stills <folder>
-   python scripts/marketing/explainer render <folder> --draft --scenes intro
-   ```
+2. **Draw the scenes,** before paying for a recording. Without one, the lines are timed from their length. Look at them all with `stills`, then at one that moves with `render --draft --scenes intro`. More than one scene draws everything from the first to the last of them.
 
 3. **Record** the voice and the music ([below](#record)).
 4. **Finish** with `all`, which cuts the voice, mixes, writes the captions, draws the video and the thumbnail, and checks the result. `voice`, `mix`, `captions`, `render`, `thumbnail` and `check` run one step again.
@@ -57,7 +55,7 @@ A scene is `scene(canvas, t, at)`. It draws the whole frame for the moment `t`, 
 
 ## Record
 
-`pnpm --filter studio explainer:audio <folder>`, with the folder's full path, records what's missing through AI Gateway, signed in with the Vercel login. It costs about 30 cents a video, nearly all of it music, so ask first when the user hasn't approved the spend. To record a scene again, name it: `explainer:audio <folder> intro,quiz`.
+`pnpm --filter studio explainer:audio <folder>`, with the folder's full path, records what's missing through AI Gateway, signed in with the Vercel login. It costs about 30 cents a video, nearly all of it music, so ask first when the user hasn't approved the spend. To record a scene again, name it: `explainer:audio <folder> intro,quiz`. A scene whose lines changed is recorded again on the next run, since `audio/said.json` keeps the words of each one.
 
 - **Voice:** `google/gemini-3.8-flash-tts`, voice `Charon`. The examples have the direction for English. For Portuguese:
 

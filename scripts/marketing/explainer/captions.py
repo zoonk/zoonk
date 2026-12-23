@@ -6,7 +6,7 @@ LONG = 74
 
 def _halves(words, value):
     """Splits a line at the space where `value` is lowest."""
-    parts = words.split(" ")
+    parts = words.split()
     if len(parts) < 2:
         return [words]
     at = min(range(1, len(parts)), key=lambda i: value(" ".join(parts[:i]), parts[i - 1]))

@@ -1,0 +1,59 @@
+{
+  "lang": "en-US",
+  "style": "exam-sheet",
+  "voice": {
+    "model": "google/gemini-3.8-flash-tts",
+    "name": "Charon",
+    "instructions": "American narrator in his thirties, native American English, neutral accent. Talks like a YouTuber showing a friend a shortcut before a test: lively, confident, quick, about 185 words per minute, with vivid emphasis on the word being tested and very short pauses between sentences. Never dragging, never an announcer voice. Zoonk is said \"zoonk\", like zoo plus nk."
+  },
+  "music": {
+    "model": "elevenlabs/music-v2.5",
+    "bpm": 118,
+    "seconds": 100,
+    "prompt": "Instrumental, exactly 118 BPM, 4/4. Light, curious funk with a tight drum kit, round bass, muted guitar and a few marimba notes. Leaves room for a narrator. Steady energy from the first beat to the last. No vocals, no fade."
+  },
+  "leads": { "question": 0.35 },
+  "lines": [
+    {
+      "id": "a1",
+      "scene": "question",
+      "say": "The dog hurt its paw. Does that need an apostrophe?",
+      "caption": "“The dog hurt its paw.” Does that need an apostrophe?",
+      "pause": 0.25
+    },
+    {
+      "id": "a2",
+      "scene": "question",
+      "say": "Mark your answer: with, or without?",
+      "pause": 1.8
+    },
+    {
+      "id": "b1",
+      "scene": "test",
+      "say": "Erase it, and write it is.",
+      "caption": "Erase it, and write “it is”.",
+      "pause": 0.3
+    },
+    {
+      "id": "b2",
+      "scene": "test",
+      "say": "The dog hurt it is paw? That makes no sense, so no apostrophe.",
+      "caption": "“The dog hurt it is paw”? That makes no sense, so no apostrophe.",
+      "pause": 0.35
+    },
+    {
+      "id": "c1",
+      "scene": "again",
+      "say": "Try the next one. Its raining.",
+      "caption": "Try the next one: “Its raining.”",
+      "pause": 0.3
+    },
+    {
+      "id": "c2",
+      "scene": "again",
+      "say": "It is raining works, so this one takes the apostrophe.",
+      "caption": "“It is raining” works, so this one takes the apostrophe.",
+      "pause": 1.5
+    }
+  ]
+}
