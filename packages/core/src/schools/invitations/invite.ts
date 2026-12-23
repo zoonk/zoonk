@@ -10,6 +10,7 @@ import { toFullName } from "../keys/key-students";
 import { ensureKeys, listLiveKeys, stopKeys } from "../keys/live-keys";
 import { getSchoolRole } from "../roles/role-list";
 import { type May, liveRole, mustNotGiveMore } from "../roles/role-rules";
+import { type Offers, readOffers } from "./offers";
 
 const INVITATION_DAYS = 14;
 /** A large school's whole staff at once. */
@@ -105,6 +106,35 @@ const invitedSchema = z.object({
 
 type Invited = z.infer<typeof invitedSchema>;
 
+type Invitee = { id: string; name: string; roleIds: readonly string[] };
+
+/** Whoever got another role since their code was made needs a new one: the old one doesn't open it. */
+async function stopOutdated({
+  db,
+  isNew,
+  now,
+  people,
+}: {
+  db: SchoolsDb;
+  isNew: boolean;
+  now: Date;
+  people: readonly Invitee[];
+}): Promise<void> {
+  const owners = people.map(({ id }) => ({ personId: id }));
+  const keys = await listLiveKeys({ db, kind: "invitation", now, owners });
+
+  const outdated = people.filter(({ id, roleIds }) => {
+    const own = keys.filter(({ personId }) => personId === id);
+    const offered = new Set(own.flatMap((key) => readOffers(key.offers)));
+    return isNew || roleIds.some((roleId) => !offered.has(roleId));
+  });
+
+  for (const { id } of outdated) {
+    // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+    await stopKeys({ db, kind: "invitation", now, owner: { personId: id } });
+  }
+}
+
 /** The same code while it lasts, so a page printed twice is one page. */
 async function makeInvitations({
   db,
@@ -115,17 +145,16 @@ async function makeInvitations({
   db: SchoolsDb;
   isNew: boolean;
   now: Date;
-  people: readonly { id: string; name: string }[];
+  people: readonly Invitee[];
 }): Promise<Invited[]> {
-  if (isNew) {
-    for (const { id } of people) {
-      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-      await stopKeys({ db, kind: "invitation", now, owner: { personId: id } });
-    }
-  }
-
-  const owners = people.map(({ id }) => ({ personId: id }));
+  await stopOutdated({ db, isNew, now, people });
   const endsAt = new Date(now.getTime() + INVITATION_DAYS * MS_PER_DAY);
+
+  const owners = people.map(({ id, roleIds }) => ({
+    offers: { roleIds: [...roleIds] } satisfies Offers,
+    personId: id,
+  }));
+
   await ensureKeys({ db, endsAt, kind: "invitation", now, owners });
   const keys = await listLiveKeys({ db, kind: "invitation", now, owners });
 
@@ -159,7 +188,9 @@ function mustHaveTheirRoles({
 }): void {
   people
     .flatMap(({ roles }) => roles)
-    .forEach(({ role }) => mustNotGiveMore({ after: getSchoolRole({ role, school }).access, may }));
+    .forEach(({ role }) =>
+      mustNotGiveMore({ after: getSchoolRole({ role, school }).access, may, role }),
+    );
 }
 
 /** One code each for people the school already lists, to send or to print. */
@@ -178,7 +209,11 @@ export const inviteStaff = defineSchoolChange({
       db,
       isNew,
       now,
-      people: people.map((person) => ({ id: person.id, name: toFullName(person) })),
+      people: people.map((person) => ({
+        id: person.id,
+        name: toFullName(person),
+        roleIds: person.roles.map(({ id }) => id),
+      })),
     });
 
     return {
@@ -272,7 +307,7 @@ export const inviteFamilies = defineSchoolChange({
       db,
       isNew,
       now,
-      people: people.map((person) => ({ id: person.id, name: toFullName(person) })),
+      people: people.map((person) => ({ id: person.id, name: toFullName(person), roleIds: [] })),
     });
 
     return {

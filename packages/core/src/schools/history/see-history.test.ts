@@ -48,7 +48,14 @@ describe("a school's history", () => {
     const { rows } = await read();
 
     expect(rows.slice(0, 2)).toMatchObject([
-      { action: "change", actorName: "Paula Nadar", area: "health", personName: "Ava Moss" },
+      {
+        action: "change",
+        actorName: "Paula Nadar",
+        area: "health",
+        // What it says is behind the second step, and stays there.
+        changes: [],
+        personName: "Ava Moss",
+      },
       {
         actorName: "Paula Nadar",
         area: "settings",
@@ -56,7 +63,7 @@ describe("a school's history", () => {
       },
     ]);
 
-    expect(JSON.stringify(rows)).not.toContain("Peanuts");
+    expect(JSON.stringify(rows)).not.toMatch(/Peanuts|allergy/u);
   });
 
   it("holds nothing of an area its reader may not see, in its rows, its kinds or its file", async () => {

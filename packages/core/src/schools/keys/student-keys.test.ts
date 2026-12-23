@@ -126,6 +126,12 @@ describe("how a student gets in", () => {
 
     await expect(tap(code, NOAH, showCode(card.code))).resolves.toMatchObject({ status: "ready" });
     await expect(tap(code, NOAH, "BBBBBB")).resolves.toStrictEqual({ status: "wrong" });
+
+    // Right, on a device nobody said whose it is: asked before anything is saved.
+    await expect(signInWithCard({ isSharedDevice: null, link: card.link })).resolves.toStrictEqual({
+      classCode: code,
+      session: { status: "askDevice" },
+    });
   });
 
   it("with the square on a card, until it's lost, which also ends what it opened", async () => {
@@ -209,23 +215,28 @@ describe("how a student gets in", () => {
     expect(ready(after)).toStrictEqual([]);
   });
 
-  it("stops a class's code that somebody is guessing with, and one child getting in starts the count again", async () => {
+  it("stops a class's code after a day's wrong tries, whoever gets in between them", async () => {
     const { classId, enrollmentId } = world.home;
     const code = await openCode(classId, true);
-    const wrong = { digest: { not: "" }, kind: "classCode" as const, stoppedAt: null };
-
-    const setTries = (wrongTries: number) =>
-      prisma.schoolKey.updateMany({ data: { wrongTries }, where: { ...wrong, classId } });
-
-    await setTries(18);
     const pictures = await openPictures(enrollmentId, true);
     signOutOfSchool();
-    await tap(code, AVA, pictures.join(" "));
+
+    const where = { classId, kind: "classCode" as const, stoppedAt: null };
+    const key = await prisma.schoolKey.findFirstOrThrow({ where });
+
+    await prisma.verification.createMany({
+      data: Array.from({ length: 58 }, () => ({
+        expiresAt: new Date(Date.now() + 60_000),
+        identifier: `school-class-tries:${key.id}`,
+        value: "wrong",
+      })),
+    });
+
     await tap(code, AVA, others(pictures));
+    await tap(code, AVA, pictures.join(" "));
 
     await expect(findSignInClass(code)).resolves.not.toBeNull();
 
-    await setTries(19);
     await tap(code, AVA, others(pictures));
 
     await expect(findSignInClass(code)).resolves.toBeNull();

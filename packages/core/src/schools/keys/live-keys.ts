@@ -6,16 +6,23 @@ import { digestKey } from "./derive-key";
 
 export type KeyOwner = { classId?: string; enrollmentId?: string; personId?: string };
 
+/** An invitation also says which roles it was made for. */
+type NewOwner = KeyOwner & { offers?: { roleIds: string[] } };
+
 /** Two codes can come out the same. Whoever's did tries again with another id. */
 const MOST_TRIES = 5;
 
-type NewKeys = { db: SchoolsDb; endsAt?: Date; kind: SchoolKeyKind; owners: readonly KeyOwner[] };
+type NewKeys = { db: SchoolsDb; endsAt?: Date; kind: SchoolKeyKind; owners: readonly NewOwner[] };
 
 function sameOwner(a: KeyOwner) {
   return (b: { classId: string | null; enrollmentId: string | null; personId: string | null }) =>
     (a.classId ?? null) === b.classId &&
     (a.enrollmentId ?? null) === b.enrollmentId &&
     (a.personId ?? null) === b.personId;
+}
+
+function toOwner({ classId, enrollmentId, personId }: KeyOwner): KeyOwner {
+  return { classId, enrollmentId, personId };
 }
 
 const isLive = { stoppedAt: null, usedAt: null } as const;
@@ -36,7 +43,7 @@ export function listLiveKeys({
     where: {
       ...isLive,
       AND: { OR: [{ endsAt: null }, { endsAt: { gt: now } }] },
-      OR: [...owners],
+      OR: owners.map((owner) => toOwner(owner)),
       kind,
     },
   });
@@ -58,7 +65,9 @@ async function addKeys({ db, endsAt, kind, owners }: NewKeys, triesLeft: number)
 
   await db.schoolKey.createMany({ data: rows, skipDuplicates: true });
 
-  const made = await db.schoolKey.findMany({ where: { ...isLive, OR: [...owners], kind } });
+  const made = await db.schoolKey.findMany({
+    where: { ...isLive, OR: owners.map((owner) => toOwner(owner)), kind },
+  });
 
   const missing = owners.filter((owner) => !made.some((key) => sameOwner(owner)(key)));
   await addKeys({ db, endsAt, kind, owners: missing }, triesLeft - 1);
@@ -79,7 +88,7 @@ export async function ensureKeys({
   if (missing.length > 0) {
     await db.schoolKey.updateMany({
       data: { stoppedAt: now },
-      where: { ...isLive, OR: [...missing], endsAt: { lte: now }, kind },
+      where: { ...isLive, OR: missing.map((owner) => toOwner(owner)), endsAt: { lte: now }, kind },
     });
   }
 

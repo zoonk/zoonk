@@ -1,5 +1,7 @@
 import "server-only";
+import { type SchoolKey } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { returnTry, takeTry } from "../access/daily-tries";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolTag } from "../access/school-tags";
 import { type FoundTarget } from "../access/targets";
@@ -10,12 +12,12 @@ import { findKeyByCode, findKeyByLink } from "../keys/find-key";
 import { toFirstName, toFullName } from "../keys/key-students";
 import { getSchoolRole } from "../roles/role-list";
 import { liveRole } from "../roles/role-rules";
-import { countWrongCode, hasTriesLeft } from "./wrong-codes";
+import { readOffers } from "./offers";
 
 /** A printed code as it was typed, or what the square or the email's link holds. */
 export type InvitationProof = { code: string } | { link: string };
 
-type Invitation = { keyId: string; personId: string; schoolId: string };
+type Invitation = { keyId: string; personId: string; roleIds: string[]; schoolId: string };
 
 type NotOpen = "ended" | "notFound" | "signedOut" | "tooMany" | "used";
 
@@ -28,7 +30,38 @@ async function getAdult(): Promise<Adult | null> {
   return caller?.kind === "adult" ? caller : null;
 }
 
-/** Someone's own code, still open. A typed one is looked up only for an account, whose wrong ones count. */
+/** Six typed letters can be guessed, so an account gets only so many wrong ones a day. */
+const WRONG_CODES_A_DAY = 10;
+
+/** A typed code is looked up only for an account, and only while it has tries left. */
+async function findTyped({
+  adult,
+  code,
+}: {
+  adult: Adult | null;
+  code: string;
+}): Promise<SchoolKey | "signedOut" | "tooMany" | null> {
+  if (!adult) {
+    return "signedOut";
+  }
+
+  const key = `school-invitation-tries:${adult.userId}`;
+  const tryId = await takeTry({ key, limit: WRONG_CODES_A_DAY });
+
+  if (!tryId) {
+    return "tooMany";
+  }
+
+  const found = await findKeyByCode({ code, kind: "invitation" });
+
+  if (found) {
+    await returnTry(tryId);
+  }
+
+  return found;
+}
+
+/** Someone's own code, still open. */
 async function findInvitation({
   adult,
   proof,
@@ -36,25 +69,16 @@ async function findInvitation({
   adult: Adult | null;
   proof: InvitationProof;
 }): Promise<Invitation | NotOpen> {
-  const isTyped = "code" in proof;
+  const key =
+    "code" in proof
+      ? await findTyped({ adult, code: proof.code })
+      : await findKeyByLink({ kind: "invitation", link: proof.link });
 
-  if (isTyped && !adult) {
-    return "signedOut";
+  if (typeof key === "string") {
+    return key;
   }
-
-  if (isTyped && adult && !(await hasTriesLeft(adult.userId))) {
-    return "tooMany";
-  }
-
-  const key = isTyped
-    ? await findKeyByCode({ code: proof.code, kind: "invitation" })
-    : await findKeyByLink({ kind: "invitation", link: proof.link });
 
   if (!key?.personId) {
-    if (isTyped && adult) {
-      await countWrongCode(adult.userId);
-    }
-
     return "notFound";
   }
 
@@ -64,7 +88,35 @@ async function findInvitation({
 
   return key.stoppedAt || !key.endsAt || key.endsAt <= new Date()
     ? "ended"
-    : { keyId: key.id, personId: key.personId, schoolId: key.schoolId };
+    : {
+        keyId: key.id,
+        personId: key.personId,
+        roleIds: readOffers(key.offers),
+        schoolId: key.schoolId,
+      };
+}
+
+/**
+ * What the person has now is what the invitation was made for. Anyone given a role since needs a new one,
+ * made by somebody who may give that role: the old code may be in other hands.
+ */
+async function isStillTheirs({
+  db,
+  invitation: { personId, roleIds },
+}: {
+  db: SchoolsDb;
+  invitation: Invitation;
+}): Promise<boolean> {
+  const person = await db.schoolPerson.findUnique({
+    select: { mergedIntoId: true, roles: { select: { id: true }, where: liveRole(new Date()) } },
+    where: { id: personId },
+  });
+
+  return (
+    person !== null &&
+    person.mergedIntoId === null &&
+    person.roles.every(({ id }) => roleIds.includes(id))
+  );
 }
 
 export type SeenInvitation = {
@@ -92,6 +144,10 @@ export async function seeInvitation(
   const { personId, schoolId } = found;
 
   const invitation = await workInSchool(schoolId, async ({ db, school }) => {
+    if (!(await isStillTheirs({ db, invitation: found }))) {
+      return null;
+    }
+
     const person = await db.schoolPerson.findUniqueOrThrow({
       include: {
         children: { include: { child: { select: NAMES } }, where: { maySee: true } },
@@ -116,7 +172,7 @@ export async function seeInvitation(
     };
   });
 
-  return invitation ? { invitation, status: "ready" } : { status: "notFound" };
+  return invitation ? { invitation, status: "ready" } : { status: "ended" };
 }
 
 /**
@@ -202,9 +258,13 @@ async function takeInvitation({
   adult: Adult;
   db: SchoolsDb;
   invitation: Invitation;
-}): Promise<boolean> {
-  const { keyId, schoolId } = invitation;
+}): Promise<"ended" | "ready" | "used"> {
+  const { keyId, personId, schoolId } = invitation;
   const now = new Date();
+
+  if (!(await isStillTheirs({ db, invitation }))) {
+    return "ended";
+  }
 
   // Claimed first, so of two people with one code only one gets in.
   const { count } = await db.schoolKey.updateMany({
@@ -213,16 +273,8 @@ async function takeInvitation({
   });
 
   if (count === 0) {
-    return false;
+    return "used";
   }
-
-  const invited = await db.schoolPerson.findUniqueOrThrow({
-    select: { id: true, mergedIntoId: true },
-    where: { id: invitation.personId },
-  });
-
-  // The school may have found it was someone's second record since.
-  const personId = invited.mergedIntoId ?? invited.id;
 
   await db.schoolLogin.createMany({
     data: { personId, userId: adult.userId },
@@ -251,7 +303,7 @@ async function takeInvitation({
     },
   });
 
-  return true;
+  return "ready";
 }
 
 /** Joins the invited person to the account that's signed in. */
@@ -272,12 +324,12 @@ export async function joinSchool(
 
   const { schoolId } = found;
 
-  const isTaken = await workInSchool(schoolId, ({ db }) =>
+  const taken = await workInSchool(schoolId, ({ db }) =>
     takeInvitation({ adult, db, invitation: found }),
   );
 
-  if (!isTaken) {
-    return { status: "used" };
+  if (taken !== "ready") {
+    return { status: taken ?? "notFound" };
   }
 
   revalidateCacheTags([

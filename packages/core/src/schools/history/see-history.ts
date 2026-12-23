@@ -3,7 +3,7 @@ import { normalizeString } from "@zoonk/utils/string";
 import { getTimeZoneOffsetMs } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { SCHOOL_AREAS, type SchoolArea } from "../access/areas";
+import { SCHOOL_AREAS, type SchoolArea, asksSecondStep, isPrivateArea } from "../access/areas";
 import { defineSchoolChange, defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { toFullName } from "../keys/key-students";
@@ -27,6 +27,12 @@ export type HistoryKind = keyof typeof HISTORY_KINDS;
 const KINDS = Object.keys(HISTORY_KINDS).filter(
   (kind): kind is HistoryKind => kind in HISTORY_KINDS,
 );
+
+/** That it was opened or changed is for this page. What it says is for whoever opens it there. */
+function hidesChanges(area: string): boolean {
+  const known = AREAS.find((key) => key === area);
+  return !known || isPrivateArea(known) || asksSecondStep({ action: "see", area: known });
+}
 
 /** What someone may not read isn't in their history either. */
 function listAreas(may: May, among: readonly SchoolArea[] = AREAS): SchoolArea[] {
@@ -125,7 +131,7 @@ export const seeHistory = defineSchoolRead({
         actorName: row.actorName,
         area: row.area,
         at: row.createdAt.toISOString(),
-        changes: toShownChanges(row.before, row.after),
+        changes: hidesChanges(row.area) ? [] : toShownChanges(row.before, row.after),
         className: row.classId && (classes.get(row.classId) ?? null),
         id: row.id,
         personName: row.personId && (people.get(row.personId) ?? null),

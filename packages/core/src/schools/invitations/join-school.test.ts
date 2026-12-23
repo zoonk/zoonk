@@ -205,10 +205,13 @@ describe("an invitation", () => {
     await signInNew();
 
     const wrong = await Promise.all(
-      Array.from({ length: 10 }, () => seeInvitation({ code: "BBBBBB" })),
+      Array.from({ length: 14 }, () => seeInvitation({ code: "BBBBBB" })),
     );
 
-    expect(new Set(wrong.map(({ status }) => status))).toStrictEqual(new Set(["notFound"]));
+    expect(wrong.map(({ status }) => status).toSorted()).toStrictEqual([
+      ...Array.from({ length: 10 }, () => "notFound"),
+      ...Array.from({ length: 4 }, () => "tooMany"),
+    ]);
 
     await expect(seeInvitation({ code: invited.code })).resolves.toStrictEqual({
       status: "tooMany",
@@ -216,6 +219,38 @@ describe("an invitation", () => {
 
     // What the email or the square holds can't be guessed, so it still opens.
     await expect(seeInvitation({ link: invited.link })).resolves.toMatchObject({ status: "ready" });
+  });
+
+  it("opens only the roles it was made for, so one given since needs a new code", async () => {
+    const { schoolId } = world.home;
+    const invited = await inviteNewPerson({ givenName: "Rui", role: "finance" });
+
+    await world.as("principal", () =>
+      changeSchool(giveRole, {
+        classId: null,
+        role: "principal",
+        schoolId,
+        studentId: null,
+        who: { personId: invited.personId },
+      }),
+    );
+
+    await signInNew();
+
+    await expect(seeInvitation({ link: invited.link })).resolves.toStrictEqual({ status: "ended" });
+    await expect(joinSchool({ code: invited.code })).resolves.toStrictEqual({ status: "ended" });
+
+    const next = await world.as("principal", () =>
+      changeSchool(inviteStaff, { isNew: false, personIds: [invited.personId], schoolId }),
+    );
+
+    const code = next.status === "ready" ? (next.data.invited[0]?.code ?? "") : "";
+
+    expect(code).not.toBe(invited.code);
+
+    await signInNew();
+
+    await expect(joinSchool({ code })).resolves.toStrictEqual({ schoolId, status: "ready" });
   });
 
   it("is only for the staff who can't sign in yet, and made up for nobody", async () => {

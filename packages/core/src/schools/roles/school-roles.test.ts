@@ -1,9 +1,11 @@
 import { prisma } from "@zoonk/db";
+import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it } from "vitest";
 import { type Persona, type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
-import { signOutOfSchool } from "../_test-utils/sign-in";
+import { signInToSchool, signOutOfSchool } from "../_test-utils/sign-in";
 import { type RoleAccess } from "../access/roles";
 import { askSchool, changeSchool } from "../access/run-school-capability";
+import { recordSecondStep } from "../access/second-step";
 import { workInSchool } from "../access/work-in-school";
 import { seeClassKeys } from "../keys/class-keys";
 import { getMyAreas } from "../schools/my-schools";
@@ -145,6 +147,50 @@ describe("who sees what in a school", () => {
     ).resolves.toMatchObject({ status: "ready" });
   });
 
+  it("never lets anyone in a town give its office, or make it see more", async () => {
+    const { townId } = world;
+
+    const principal = await workInSchool(townId, ({ db }) =>
+      db.schoolPerson.create({
+        data: {
+          givenName: "Petra",
+          roles: { create: { reach: "school", role: "principal" } },
+          searchName: "petra",
+        },
+      }),
+    );
+
+    const account = await userFixture({ name: "Petra" });
+    const personId = principal?.id ?? "";
+    await prisma.schoolLogin.create({ data: { personId, schoolId: townId, userId: account.id } });
+    const sessionId = await signInToSchool(account);
+    await recordSecondStep({ sessionId, userId: account.id });
+
+    await expect(
+      changeSchool(giveRole, {
+        classId: null,
+        role: "townOffice",
+        schoolId: townId,
+        studentId: null,
+        who: { personId },
+      }),
+    ).resolves.toStrictEqual({ reason: "notYours", status: "refused" });
+
+    const change = (access: RoleAccess) =>
+      changeSchool(saveRole, { access, own: null, role: "townOffice", schoolId: townId });
+
+    await expect(change({ health: "see" })).resolves.toStrictEqual({
+      reason: "notYours",
+      status: "refused",
+    });
+
+    await expect(change({ people: "see" })).resolves.toMatchObject({ status: "ready" });
+
+    await expect(
+      changeSchool(dropRole, { role: "townOffice", schoolId: townId }),
+    ).resolves.toMatchObject({ status: "ready" });
+  });
+
   it("never leaves a school with nobody who can change it", async () => {
     const { schoolId } = world.home;
     const principal = await readRole("principal");
@@ -195,7 +241,6 @@ describe("who sees what in a school", () => {
       world.as("principal", () => changeSchool(endRole, { roleId: role?.id ?? "", schoolId })),
     ).resolves.toMatchObject({ status: "ready" });
 
-    const { signInToSchool } = await import("../_test-utils/sign-in");
     await signInToSchool(account);
 
     await expect(askSchool(seeClassKeys, { classId })).resolves.toStrictEqual({

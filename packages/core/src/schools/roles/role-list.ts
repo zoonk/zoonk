@@ -7,6 +7,9 @@ import { type SchoolSettings } from "../schools/school-settings";
 export const ROLE_REACHES = ["classes", "school", "students"] as const;
 export type RoleReach = (typeof ROLE_REACHES)[number];
 
+/** The one role that reaches a town's schools. Our team gives it, once we know who runs the town. */
+export const TOWN_ROLE = "townOffice" satisfies ReadyRole;
+
 const READY_BY_KIND: Record<SchoolKind, readonly ReadyRole[]> = {
   network: ["townOffice", "principal"],
   school: ["teacher", "substitute", "coordinator", "counselor", "office", "finance", "principal"],

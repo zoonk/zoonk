@@ -110,7 +110,7 @@ async function writeRoles({
   const before = getSchoolRole({ role, school }).access;
   const next = getSchoolRole({ role, school: changed }).access;
 
-  mustNotGiveMore({ after: next, before, may });
+  mustNotGiveMore({ after: next, before, may, role });
   await db.school.update({ data: { settings: changed.settings }, where: { id: school.id } });
   await mustKeepSomeone({ db, now, school: changed });
 

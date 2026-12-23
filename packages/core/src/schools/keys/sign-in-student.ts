@@ -1,4 +1,5 @@
 import "server-only";
+import { hasTriesLeft, takeTry } from "../access/daily-tries";
 import { letsStudentsIn } from "../access/grants";
 import { type SchoolsDb } from "../access/in-schools";
 import { openOn } from "../access/school-day";
@@ -14,10 +15,10 @@ import { KEY_STOPPED, MOST_WRONG_TRIES } from "./key-students";
 import { listLiveKeys } from "./live-keys";
 
 /**
- * Wrong tries in a row by a whole class, whoever made them, before its code stops. Someone who found the
- * code would otherwise get five tries at each child.
+ * Wrong tries a whole class may make in a day before its code stops, whoever makes them. Five for each child
+ * is all that someone who found the code would otherwise need. A child who gets in doesn't start it again.
  */
-const MOST_CLASS_TRIES = 20;
+const CLASS_TRIES_A_DAY = 60;
 
 export type SignInClass = {
   code: string;
@@ -99,11 +100,8 @@ async function countTry(db: SchoolsDb, keyId: string): Promise<number | null> {
   return row?.tries ?? null;
 }
 
-async function clearTries(db: SchoolsDb, keyIds: readonly string[]): Promise<void> {
-  await db.schoolKey.updateMany({
-    data: { wrongTries: 0 },
-    where: { id: { in: [...keyIds] }, wrongTries: { gt: 0 } },
-  });
+async function clearTries(db: SchoolsDb, keyId: string): Promise<void> {
+  await db.schoolKey.updateMany({ data: { wrongTries: 0 }, where: { id: keyId } });
 }
 
 async function stopForTries({
@@ -151,12 +149,12 @@ async function stopForTries({
 }
 
 type Tried =
-  | { keyId: string; personId: string; status: "right" }
+  | { keyId: string; personId: string; status: "right"; way: SignInWay }
   | { status: "notFound" | "stopped" | "wrong" };
 
 /** One child's pictures, or the code on their card, against that child's own key. */
 async function tryKey({
-  found: { classId, keyId: classKeyId, schoolId },
+  found: { classId, schoolId },
   given,
   number,
 }: {
@@ -188,14 +186,8 @@ async function tryKey({
     const expected = kind === "card" ? deriveCode(key) : derivePictures(key.id).join(" ");
 
     if (isSame(expected, kind === "card" ? readTypedCode(given) : given)) {
-      await clearTries(db, [key.id, classKeyId]);
-      return { keyId: key.id, personId: student.personId, status: "right" };
-    }
-
-    const inClass = (await countTry(db, classKeyId)) ?? 0;
-
-    if (inClass >= MOST_CLASS_TRIES) {
-      await stopForTries({ classId, db, keyId: classKeyId, personId: null, schoolId });
+      await clearTries(db, key.id);
+      return { keyId: key.id, personId: student.personId, status: "right", way: kind };
     }
 
     if (tries < MOST_WRONG_TRIES) {
@@ -207,8 +199,31 @@ async function tryKey({
   });
 }
 
+/** Stops a class's code once the day's tries are gone, for its teacher to make another. */
+async function countClassTry({ classId, keyId, schoolId }: FoundClass): Promise<void> {
+  const limited = { key: `school-class-tries:${keyId}`, limit: CLASS_TRIES_A_DAY };
+
+  if ((await takeTry(limited)) && (await hasTriesLeft(limited))) {
+    return;
+  }
+
+  await workInSchool(schoolId, ({ db }) =>
+    stopForTries({ classId, db, keyId, personId: null, schoolId }),
+  );
+}
+
 /** `stopped`: only their teacher can let them in now. */
-export type StudentSignIn = StartedSchoolSession | { status: "stopped" | "wrong" };
+export type StudentSignIn = StartedSchoolSession | { status: "askDevice" | "stopped" | "wrong" };
+
+/**
+ * Whose device it is decides how long they stay in. A child who taps pictures is always on a shared one. An
+ * older student is asked, once their card was right, on a device that doesn't know the class yet.
+ */
+type WhoseDevice = { isSharedDevice: boolean | null };
+
+function mustAskDevice({ isSharedDevice, way }: WhoseDevice & { way: SignInWay }): boolean {
+  return isSharedDevice === null && way === "card";
+}
 
 /** With the class's code, the child's number, and then their pictures or what's on their card. */
 export async function signInWithNumber({
@@ -216,22 +231,37 @@ export async function signInWithNumber({
   given,
   isSharedDevice,
   number,
-}: {
+}: WhoseDevice & {
   classCode: string;
   /** Pictures by name with a space between, in the order they were tapped. */
   given: string;
-  isSharedDevice: boolean;
   number: number;
 }): Promise<StudentSignIn> {
   const found = await findClass(classCode);
   const tried = found && (await tryKey({ found, given, number }));
 
-  if (tried?.status !== "right") {
-    return { status: tried?.status ?? "notFound" };
+  if (!found || !tried) {
+    return { status: "notFound" };
   }
 
-  const { keyId, personId } = tried;
-  return startStudentSession({ isSharedDevice, keyId, personId, schoolId: found?.schoolId ?? "" });
+  if (tried.status !== "right") {
+    if (tried.status !== "notFound") {
+      await countClassTry(found);
+    }
+
+    return { status: tried.status };
+  }
+
+  const { keyId, personId, way } = tried;
+
+  return mustAskDevice({ isSharedDevice, way })
+    ? { status: "askDevice" }
+    : startStudentSession({
+        isSharedDevice: isSharedDevice ?? true,
+        keyId,
+        personId,
+        schoolId: found.schoolId,
+      });
 }
 
 /** What the square on a card opens, or null for one that's lost, replaced or made up. */
@@ -246,23 +276,20 @@ async function findCard(link: string) {
 export type CardSignIn = {
   /** The class this device can remember, when the class has a code. */
   classCode: string | null;
-  session: StartedSchoolSession;
+  session: StudentSignIn;
 };
 
 export async function signInWithCard({
   isSharedDevice,
   link,
-}: {
-  isSharedDevice: boolean;
-  link: string;
-}): Promise<CardSignIn> {
+}: WhoseDevice & { link: string }): Promise<CardSignIn> {
   const card = await findCard(link);
 
   const read =
     card &&
-    (await workInSchool(card.schoolId, async ({ db }) => {
-      const { classId, personId } = await db.enrollment.findUniqueOrThrow({
-        select: { classId: true, personId: true },
+    (await workInSchool(card.schoolId, async ({ db, school }) => {
+      const { classId, gradeKey, personId } = await db.enrollment.findUniqueOrThrow({
+        select: { classId: true, gradeKey: true, personId: true },
         where: { id: card.enrollmentId },
       });
 
@@ -273,7 +300,11 @@ export async function signInWithCard({
         owners: [{ classId }],
       });
 
-      return { classCode: code ? deriveCode(code) : null, personId };
+      return {
+        classCode: code ? deriveCode(code) : null,
+        personId,
+        way: getSignInWay({ gradeKey, school }),
+      };
     }));
 
   if (!card || !read) {
@@ -281,14 +312,17 @@ export async function signInWithCard({
   }
 
   const { keyId, schoolId } = card;
+  const { classCode, personId, way } = read;
 
   return {
-    classCode: read.classCode,
-    session: await startStudentSession({
-      isSharedDevice,
-      keyId,
-      personId: read.personId,
-      schoolId,
-    }),
+    classCode,
+    session: mustAskDevice({ isSharedDevice, way })
+      ? { status: "askDevice" }
+      : await startStudentSession({
+          isSharedDevice: isSharedDevice ?? true,
+          keyId,
+          personId,
+          schoolId,
+        }),
   };
 }

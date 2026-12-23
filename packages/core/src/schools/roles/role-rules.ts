@@ -2,10 +2,10 @@ import "server-only";
 import { SCHOOL_AREAS, type SchoolAction, type SchoolArea } from "../access/areas";
 import { refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
-import { type RoleAccess } from "../access/roles";
+import { type RoleAccess, getRoleAccess } from "../access/roles";
 import { type SchoolFacts } from "../access/school-facts";
 import { readSchoolSettings } from "../schools/school-settings";
-import { type RoleSchool, getSchoolRole, givesMoreThanOwn } from "./role-list";
+import { type RoleSchool, TOWN_ROLE, getSchoolRole, givesMoreThanOwn } from "./role-list";
 
 const AREAS = Object.keys(SCHOOL_AREAS).filter((area): area is SchoolArea => area in SCHOOL_AREAS);
 
@@ -28,12 +28,18 @@ export function mustNotGiveMore({
   after,
   before = {},
   may,
+  role,
 }: {
   after: RoleAccess;
   before?: RoleAccess;
   may: May;
+  role: string;
 }): void {
-  if (givesMoreThanOwn({ after, before, own: getOwnAccess(may) })) {
+  // A town's office reaches every school in it, and nobody inside the town's own does. So theirs is cut
+  // down here or put back as it came, and never goes further.
+  const own = role === TOWN_ROLE ? getRoleAccess({ changes: {}, role }) : getOwnAccess(may);
+
+  if (givesMoreThanOwn({ after, before, own })) {
     refuse("notYours");
   }
 }

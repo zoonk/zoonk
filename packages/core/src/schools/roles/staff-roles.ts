@@ -4,7 +4,7 @@ import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { toFullName } from "../keys/key-students";
-import { type RoleReach, getSchoolRole, listSchoolRoles } from "./role-list";
+import { type RoleReach, TOWN_ROLE, getSchoolRole, listSchoolRoles } from "./role-list";
 import { holdRoles, liveRole, mustKeepSomeone, mustNotGiveMore } from "./role-rules";
 
 const MAX_NAME = 120;
@@ -15,16 +15,14 @@ type GivenFor = { classId: string | null; studentId: string | null };
 async function findReach({
   db,
   givenFor: { classId, studentId },
-  isNetwork,
   reach,
 }: {
   db: SchoolsDb;
   givenFor: GivenFor;
-  isNetwork: boolean;
   reach: RoleReach;
 }) {
   if (reach === "school") {
-    return { reach: isNetwork ? ("network" as const) : ("school" as const) };
+    return { reach: "school" as const };
   }
 
   if (reach === "classes") {
@@ -63,14 +61,13 @@ export const giveRole = defineSchoolChange({
       return refuse("notFound");
     }
 
-    mustNotGiveMore({ after: shape.access, may });
+    if (role === TOWN_ROLE) {
+      return refuse("notYours");
+    }
 
-    const reach = await findReach({
-      db,
-      givenFor: { classId, studentId },
-      isNetwork: role === "townOffice",
-      reach: shape.reach,
-    });
+    mustNotGiveMore({ after: shape.access, may, role });
+
+    const reach = await findReach({ db, givenFor: { classId, studentId }, reach: shape.reach });
 
     const person =
       "personId" in who
