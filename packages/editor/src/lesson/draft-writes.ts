@@ -2,6 +2,7 @@ import { type LessonIdea, type LessonScreen } from "@zoonk/core/brands/courses/g
 import { toAnswerKey } from "@zoonk/core/brands/courses/saved-answer";
 import { type StepKind } from "@zoonk/db/enums";
 import { type JsonObject } from "@zoonk/utils/json";
+import { takeTheirs } from "./content-paths";
 import { type LessonDraft, NO_DRAFT, type ScreenDraft } from "./draft-schema";
 import {
   type QuestionView,
@@ -44,6 +45,36 @@ export function writeScreen(
       [key]: { beside, content, isDrawn, kind, picture, sent, sourceTitle, was, ...change },
     },
   };
+}
+
+/**
+ * Lets go of `paths` for what someone else put there, and of the picture and marks only when those
+ * are what both changed.
+ */
+export function takeTheirScreen(
+  draft: LessonDraft,
+  view: ScreenView,
+  paths: readonly string[][],
+): LessonDraft {
+  const { content, isTheirs, live } = view;
+
+  if (!live) {
+    return draft;
+  }
+
+  return writeScreen(
+    draft,
+    { ...view, isTheirs: false },
+    {
+      content: takeTheirs(live.content, paths)(content),
+      ...(isTheirs && {
+        beside: live.beside,
+        isDrawn: false,
+        picture: live.picture && { id: live.picture.id, url: live.picture.url },
+        sourceTitle: live.source?.title ?? null,
+      }),
+    },
+  );
 }
 
 const NOTHING_BESIDE = { example: null, hasIcon: false, source: null, underline: null };

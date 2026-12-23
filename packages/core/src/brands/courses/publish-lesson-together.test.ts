@@ -357,6 +357,79 @@ describe("a change someone took back", () => {
     expect(again?.savedAnswers.map((answer) => answer.text)).toStrictEqual([text]);
   });
 
+  it("still takes back an explanation written before a new wording that was undone", async () => {
+    const world = await ownWorld();
+    const { organizationId, skillId } = world;
+
+    const content = {
+      acceptedAnswers: ["eight days"],
+      context: null,
+      image: null,
+      keyPoints: ["Eight days"],
+      question: "How long before it's due?",
+      sampleAnswer: "Eight days.",
+      visual: null,
+    };
+
+    const { id } = await itemFixture({ content, format: "typed", organizationId, skillId });
+
+    const explained = await press({
+      answers: [
+        { asked: { kind: "answer", words: "seven" }, placeId: id, text: "A day early.", was: null },
+      ],
+      lesson: await readLesson(world),
+      organizationId,
+    });
+
+    const reworded = await press({
+      lesson: await readLesson(world),
+      organizationId,
+      questions: [{ content: { ...content, question: "How many days?" }, id, was: content }],
+    });
+
+    await undo(world, reworded);
+
+    await expect(undo(world, explained)).resolves.toMatchObject({ fixes: [{ status: "applied" }] });
+
+    const { questions } = await readLesson(world);
+
+    expect(questions.find(({ key }) => key === id)?.savedAnswers).toStrictEqual([]);
+  });
+
+  it("asks a question once when its deletion is undone after someone added it again", async () => {
+    const world = await ownWorld();
+    const { organizationId } = world;
+    const key = crypto.randomUUID();
+    const { content } = question(["Yes", "No"], "Yes");
+
+    const read = async () => {
+      const { questions } = await readLesson(world);
+      return questions.filter((asked) => asked.key === key);
+    };
+
+    await press({ lesson: await readLesson(world), organizationId, questions: [{ content, key }] });
+    const [added] = await read();
+
+    const deleted = await press({
+      lesson: await readLesson(world),
+      organizationId,
+      questions: [
+        { id: key, isDeleted: true, was: { answers: [], content: added?.content ?? {} } },
+      ],
+    });
+
+    const mine = { ...content, question: "Does the bag close?" };
+
+    await press({
+      lesson: await readLesson(world),
+      organizationId,
+      questions: [{ content: mine, key }],
+    });
+
+    await expect(undo(world, deleted)).resolves.toMatchObject({ status: "changed" });
+    await expect(read()).resolves.toMatchObject([{ content: { question: "Does the bag close?" } }]);
+  });
+
   it("leaves an open draft its screen once a teammate's deletion is undone", async () => {
     const world = await ownWorld();
     const { organizationId } = world;

@@ -171,6 +171,10 @@ const activities = [
   ["region", regionPractice],
 ] as const;
 
+function namedFact(label: string, text: string) {
+  return { label, value: { kind: "label", text } };
+}
+
 describe("what decides the right answer, in a review", () => {
   it.each(activities)("reads differently once another answer is right: %s", (_, content) => {
     expect(findHidden(content as unknown as JsonObject)).toStrictEqual([]);
@@ -194,13 +198,39 @@ describe("what decides the right answer, in a review", () => {
 
     expect(sayAdded(fillTable).filter((line) => line.startsWith("✓"))).toStrictEqual([
       "✓ Item → Mercado",
-      "✓ Valor (R$) → Hoje 47 R$",
+      "✓ Valor (R$) → 47 R$",
       "✓ Item → Farmácia",
-      "✓ Valor (R$) → Hoje 23 R$",
+      "✓ Valor (R$) → 23 R$",
     ]);
 
     expect(sayAdded(matchPairs)).toContain("embarazada → pregnant");
     expect(sayAdded(processOrder)).toContain("1. Chlorophyll absorbs sunlight");
+  });
+
+  it("tells what a table's button says from the label beside it", () => {
+    const { fillTable } = activityContentFixtures;
+    const { chips, source } = fillTable.fields;
+
+    const withRooms = (first: object, second: object) => ({
+      ...fillTable,
+      fields: {
+        ...fillTable.fields,
+        source: {
+          ...source,
+          facts: source.facts.map((fact) => ({
+            ...fact,
+            ...(fact.id === chips[1]?.fact && first),
+            ...(fact.id === chips[5]?.fact && second),
+          })),
+        },
+      },
+    });
+
+    const [whole, split] = [namedFact("", "Room 101"), namedFact("Room", "101")];
+    const lines = sayAdded(withRooms(whole, split));
+
+    expect(lines).toContain("✓ Item → 101");
+    expect(lines).not.toStrictEqual(sayAdded(withRooms(split, whole)));
   });
 
   it.each([

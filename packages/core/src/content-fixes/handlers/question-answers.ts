@@ -78,9 +78,15 @@ export async function revertAnswers(
   );
 }
 
+/** One answer to a question, which holds one explanation in each language. */
+function toKey({ language, normalizedAnswer }: { language: string; normalizedAnswer: string }) {
+  return JSON.stringify([language, normalizedAnswer]);
+}
+
 /**
  * What a company wrote for a question goes on with the one that takes its place, with what a person
- * changed in it now. The one that goes keeps its own, for whoever is still answering it.
+ * changed in it now. The one that goes keeps its own, for whoever is still answering it. One that
+ * comes back keeps the rows that already say it, so an earlier change can still be undone.
  */
 export async function moveCompanyAnswers(
   tx: TransactionClient,
@@ -124,16 +130,25 @@ export async function moveCompanyAnswers(
 
   const rows = [...kept.map(({ createdAt: _createdAt, id: _id, ...row }) => row), ...added];
 
-  // One that comes back had some of its own.
-  await tx.answerExplanation.deleteMany({
-    where: {
-      OR: [
-        { model: COMPANY_WRITER },
-        { normalizedAnswer: { in: rows.map(({ normalizedAnswer }) => normalizedAnswer) } },
-      ],
-      itemId,
-    },
-  });
+  const wanted = new Map(rows.map((row) => [toKey(row), row]));
+  const there = await tx.answerExplanation.findMany({ where: { itemId } });
 
-  await tx.answerExplanation.createMany({ data: rows.map((row) => ({ ...row, itemId })) });
+  const stays = there.filter(
+    (row) =>
+      row.model === COMPANY_WRITER && row.explanation === wanted.get(toKey(row))?.explanation,
+  );
+
+  const goes = there.filter(
+    (row) => !stays.includes(row) && (row.model === COMPANY_WRITER || wanted.has(toKey(row))),
+  );
+
+  await tx.answerExplanation.deleteMany({ where: { id: { in: goes.map(({ id }) => id) } } });
+
+  for (const row of stays) {
+    wanted.delete(toKey(row));
+  }
+
+  await tx.answerExplanation.createMany({
+    data: [...wanted.values()].map((row) => ({ ...row, itemId })),
+  });
 }

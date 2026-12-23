@@ -4,7 +4,7 @@ import { type BrandLessonDetail } from "@zoonk/core/brands/courses/get-brand-les
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
 import { type BlocksProps } from "./content-blocks";
-import { type Edit, readText, takeTheirs, writeAt } from "./content-paths";
+import { type Edit, readText, writeAt } from "./content-paths";
 import { type DraftIdea, type LessonDraft } from "./draft-schema";
 import {
   type QuestionView,
@@ -20,6 +20,7 @@ import {
   moveScreen,
   putBackScreen,
   takeTheirOrder,
+  takeTheirScreen,
   writeQuestion,
   writeScreen,
 } from "./draft-writes";
@@ -121,26 +122,12 @@ export function useScreenParts({
     remove,
     takeTheirIdeas: () => update((current) => ({ ...current, ideas: null })),
     takeTheirOrder: () => update((current) => takeTheirOrder(current, screens)),
-    /** Lets go of this person's picture, marks and `paths` for what someone else put there. */
+    /**
+     * Lets go of `paths` for what someone else put there, and of the picture and marks when those
+     * are what both changed.
+     */
     takeTheirs: (view: ScreenView, paths: readonly string[][]) =>
-      update((current) =>
-        view.live
-          ? writeScreen(
-              current,
-              { ...view, isTheirs: false },
-              {
-                beside: view.live.beside,
-                content: takeTheirs(view.live.content, paths)(view.content),
-                isDrawn: false,
-                picture: view.live.picture && {
-                  id: view.live.picture.id,
-                  url: view.live.picture.url,
-                },
-                sourceTitle: view.live.source?.title ?? null,
-              },
-            )
-          : current,
-      ),
+      update((current) => takeTheirScreen(current, view, paths)),
     writeIdeas: (list: DraftIdea[]) =>
       update((current) => ({
         ...current,

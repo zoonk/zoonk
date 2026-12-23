@@ -16,6 +16,7 @@ import {
   safeParseStepContent,
 } from "../../library/steps/contract/step-contract";
 import { type FixScope, isPrivateTo } from "../_utils/fix-scope";
+import { isAskedAs } from "../_utils/origin-id";
 import { PRIVATE_CONTENT, refuse } from "../_utils/resolved-change";
 import { QUESTION_READERS, questionPartProblem } from "./bank-item";
 import { createHandler } from "./company-create";
@@ -193,7 +194,7 @@ export const questionCreate = createHandler({
       return { problem: "originId: leave it out, since Zoonk names what you add." };
     }
 
-    if (originId && (await db.item.count({ where: { originId, retiredAt: null } })) > 0) {
+    if (originId && (await isAskedAs(db, originId))) {
       return { problem: "originId: practice asks it already." };
     }
 

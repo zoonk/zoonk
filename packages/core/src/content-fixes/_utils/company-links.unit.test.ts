@@ -46,6 +46,8 @@ describe(companyLinkProblem, () => {
     '<a title=\u00A0"x href=/prices>Our prices</a>',
     "<a href=\u00A0/prices>Our prices</a>",
     '<button formaction="/prices">Our prices</button>',
+    '<svg><set attributeName="href" to="/a" href="/prices"/></svg>',
+    '<math><mtext href="/prices">Our prices</mtext></math>',
   ])("refuses %j", (text) => {
     expect(companyLinkProblem({ set: { text } })).not.toBeNull();
   });
@@ -56,6 +58,8 @@ describe(companyLinkProblem, () => {
       "A link in HTML is `<a>`, and 3 < 5.",
       "When x < 5, set data = 3. When x<y, set data = 3.",
       "Then 5 > 3, src = 4 and `<b>data = 3</b>` is bold.",
+      "If x<y, set background = red. Check y > 0.",
+      'if (x<y) { background = "red" } else if (x>y) { background = "blue" }',
       '<a href="https://example.com/guide">The guide</a>',
       "Data: three late invoices. JavaScript: the language of the web.",
       "Our site starts with www.",

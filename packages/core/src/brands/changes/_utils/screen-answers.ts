@@ -47,19 +47,19 @@ const NAMED_IN: Partial<Record<string, readonly string[][]>> = {
 
 const LABELS = ["label", "text", "title", "name", "prompt"];
 
+/** What a fact holds, which is all its button says. */
+function valueOf(fact: unknown): string | null {
+  const value = entry(fact, "value");
+  return amountOf(value) ?? plain(entry(value, "text")) ?? plain(entry(value, "day"));
+}
+
 /** What a learner reads for something the screen names by its id. */
 function wordsOf(named: unknown, parents: readonly unknown[]): string | null {
-  const amount = entry(named, "value");
-
-  const value = [amountOf(amount), entry(amount, "text"), entry(amount, "day")].find(
-    (words) => typeof words === "string",
-  );
-
   const label = LABELS.map((key) => entry(named, key)).find((words) => words);
   const fact = entry(named, "fact");
 
   return (
-    [label, value].filter((words) => typeof words === "string").join(" ") ||
+    [label, valueOf(named)].filter((words) => typeof words === "string").join(": ") ||
     (typeof fact === "string" ? nameOf({ id: fact, key: "fact", parents }) : null)
   );
 }
@@ -72,21 +72,18 @@ function amountOf(value: unknown): string | null {
     : null;
 }
 
-function nameOf({
-  id,
-  key,
-  parents,
-}: {
-  id: unknown;
-  key: string;
-  parents: readonly unknown[];
-}): string | null {
-  const named = parents
+type Name = { id: unknown; key: string; parents: readonly unknown[] };
+
+function findNamed({ id, key, parents }: Name): unknown {
+  return parents
     .toReversed()
     .flatMap((parent) => (NAMED_IN[key] ?? []).flatMap((path) => listAt(parent, path)))
     .find((row) => entry(row, "id") === id);
+}
 
-  return named === undefined ? null : wordsOf(named, parents);
+function nameOf(name: Name): string | null {
+  const named = findNamed(name);
+  return named === undefined ? null : wordsOf(named, name.parents);
 }
 
 function toArrow(from: unknown, to: unknown): string | null {
@@ -138,7 +135,9 @@ function sayCell({ parents, value }: Named): string | null {
   }
 
   if (sum === undefined) {
-    return nameOf({ id: entry(value, "chip"), key: "chip", parents });
+    const chip = findNamed({ id: entry(value, "chip"), key: "chip", parents });
+    const fact = findNamed({ id: entry(chip, "fact"), key: "fact", parents });
+    return valueOf(fact) ?? wordsOf(chip, parents);
   }
 
   const namesOf = (key: "add" | "subtract") =>

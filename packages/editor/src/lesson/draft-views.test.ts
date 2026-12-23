@@ -13,6 +13,7 @@ import {
   settleDraft,
   startPress,
   takeTheirOrder,
+  takeTheirScreen,
   writeScreen,
 } from "./draft-writes";
 import { cleanContent } from "./layout";
@@ -108,6 +109,27 @@ describe("someone's draft over a lesson a colleague publishes meanwhile", () => 
       "Mine",
       true,
     ]);
+  });
+
+  it("keeps the source this person chose when they take a colleague's words", () => {
+    const source = { id: crypto.randomUUID(), page: 2 };
+    const seen = view("b");
+
+    const draft = writeScreen(NO_DRAFT, seen, {
+      beside: { ...seen.beside, source },
+      content: { text: "Mine" },
+      sourceTitle: "Bike guide",
+    });
+
+    const newer = [screen("a"), screen("b", "Theirs"), screen("c")];
+    const both = view("b", draft, newer);
+
+    expect(both).toMatchObject({ conflicts: [["text"]], isTheirs: false });
+
+    const taken = view("b", takeTheirScreen(draft, both, both.conflicts), newer);
+
+    expect(taken).toMatchObject({ beside: { source }, content: { text: "Theirs" } });
+    expect(taken.isChanged).toBe(true);
   });
 
   it("brings back a screen this person deleted once they change its words", () => {

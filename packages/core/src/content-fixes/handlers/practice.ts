@@ -1,6 +1,7 @@
 import { type TransactionClient, sql } from "@zoonk/db";
 import { z } from "zod";
 import { type FixScope, isPrivateTo } from "../_utils/fix-scope";
+import { isAskedAs, toOriginId } from "../_utils/origin-id";
 import {
   type Json,
   NOT_CURRENT_SCREEN,
@@ -148,6 +149,8 @@ async function resolveItemRestore(
 ): Promise<Resolution<RetirementStored<"unretire">>> {
   const item = await db.item.findUnique({
     select: {
+      id: true,
+      originId: true,
       retiredAt: true,
       skill: { select: { ownerId: true, visibility: true } },
       teamOnly: true,
@@ -165,6 +168,10 @@ async function resolveItemRestore(
 
   if (!item.retiredAt) {
     return refuse(`Item ${id} is already back in practice.`);
+  }
+
+  if (await isAskedAs(db, toOriginId(item))) {
+    return refuse(`Practice already asks item ${id} again, as another item.`);
   }
 
   return {
