@@ -446,6 +446,16 @@
         "eslint/no-magic-numbers": "off"
       }
     },
+    // Loops over millions of pixels: an index in range needs no check, and geometry is numbers.
+    {
+      "files": ["packages/paper-scan/**"],
+      "rules": {
+        "eslint/no-bitwise": "off",
+        "eslint/no-magic-numbers": "off",
+        "eslint/no-plusplus": "off",
+        "typescript/no-non-null-assertion": "off"
+      }
+    },
     {
       "files": ["packages/ui/src/components/**/*-acts.ts"],
       "rules": { "eslint/max-lines": "off", "eslint/no-magic-numbers": "off" }

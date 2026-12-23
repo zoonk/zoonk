@@ -129,6 +129,14 @@
       "entry": ["src/after-build.mts!", "src/next-config.ts!"],
       "includeEntryExports": false
     },
+    "packages/paper-scan": {
+      "entry": [
+        "src/{draw-card,draw-sheet,gray-image,layout-sheet,read-cards,read-sheet,track-cards}.ts!",
+        "test/bench/run.mts"
+      ],
+      "includeEntryExports": false,
+      "project": ["src/**/*.ts!", "test/**/*.mts", "!test/**!"]
+    },
     "packages/player": {
       "entry": [".eloqnt/config.ts"],
       "project": ["src/**/*.{ts,tsx,css}!", "!**/_test-utils/**!"]
