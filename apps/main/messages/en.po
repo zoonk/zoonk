@@ -1631,14 +1631,14 @@ msgid "Your bill can then grow with every new learner."
 msgstr "Your bill can then grow with every new learner."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "4LKlHO"
-msgid "That leaves {price} for lessons. After that, new ones use each learner’s own plan."
-msgstr "That leaves {price} for lessons. After that, new ones use each learner’s own plan."
+msgctxt "v7Vi4R"
+msgid "That leaves {price} for lessons. After that, new ones use each learner’s own Zoonk plan."
+msgstr "That leaves {price} for lessons. After that, new ones use each learner’s own Zoonk plan."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "gy9qCQ"
-msgid "That’s your page alone, so new lessons use each learner’s own plan."
-msgstr "That’s your page alone, so new lessons use each learner’s own plan."
+msgctxt "igvnjT"
+msgid "That’s your page alone, so new lessons use each learner’s own Zoonk plan."
+msgstr "That’s your page alone, so new lessons use each learner’s own Zoonk plan."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "5dQiS1"
@@ -1651,9 +1651,9 @@ msgid "Add {language} to your page?"
 msgstr "Add {language} to your page?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "mKbxzs"
-msgid "You keep it until {date}. After that, new lessons use each learner’s own plan."
-msgstr "You keep it until {date}. After that, new lessons use each learner’s own plan."
+msgctxt "t9avXI"
+msgid "You keep it until {date}. After that, new lessons use each learner’s own Zoonk plan."
+msgstr "You keep it until {date}. After that, new lessons use each learner’s own Zoonk plan."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "KiHDv6"

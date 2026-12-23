@@ -17,7 +17,7 @@ export function PaymentFailed({ sponsorEndsAt }: { sponsorEndsAt: string }) {
         {t("Payment failed")}
       </h2>
       <p className="text-sm">
-        {t("From {date}, new lessons use each learner’s own plan.", { date })}
+        {t("From {date}, new lessons use each learner’s own Zoonk plan.", { date })}
       </p>
     </div>
   );

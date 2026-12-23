@@ -130,7 +130,7 @@ export async function PastChanges({
 
   return (
     <PageSection>
-      <PageSectionTitle>{t("History")}</PageSectionTitle>
+      <PageSectionTitle>{t("Past changes")}</PageSectionTitle>
       <ListGroup>
         {changes.map((change) => {
           const content = (

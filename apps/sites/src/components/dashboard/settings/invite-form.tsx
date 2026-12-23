@@ -44,7 +44,11 @@ export function InviteForm() {
         <div className="flex items-center gap-3">
           <NativeSelect
             aria-describedby={canId}
-            aria-label={t("Role")}
+            aria-label={t({
+              description:
+                "Names the choice of what someone may do on a company's team: member, admin or owner. Not a job.",
+              message: "Role",
+            })}
             onChange={(event) =>
               setRole(ROLES.find((name) => name === event.target.value) ?? "member")
             }

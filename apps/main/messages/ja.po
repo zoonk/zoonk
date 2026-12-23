@@ -246,7 +246,7 @@ msgstr "マインドマップ"
 #: src/components/public/public-footer.tsx
 msgctxt "jWfWEA"
 msgid "Brands"
-msgstr ""
+msgstr "ブランド"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
 #: src/app/[lang]/(app)/(stats)/layout.tsx
@@ -497,7 +497,7 @@ msgstr "「{name}」を削除しますか？"
 #: src/app/[lang]/(app)/(settings)/profile/passkey-dialogs.tsx
 msgctxt "bWmozc"
 msgid "It won’t approve changes anymore. You’ll confirm with one of your passkeys first."
-msgstr ""
+msgstr "このパスキーでは、今後変更を承認できません。変更を承認するには、まず別のパスキーで確認してください。"
 
 #: src/app/[lang]/(app)/(settings)/profile/passkey-dialogs.tsx
 msgctxt "-G_yv9"
@@ -573,7 +573,7 @@ msgstr "パスキー"
 #: src/app/[lang]/(app)/(settings)/profile/passkeys-section.tsx
 msgctxt "eevwRT"
 msgid "You approve changes with a passkey."
-msgstr ""
+msgstr "パスキーで変更を承認できます。"
 
 #: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
 msgctxt "1SvspN"
@@ -1369,24 +1369,24 @@ msgstr "{course}を学ぶオンライン講座"
 #: src/app/[lang]/(courses)/b/[brandSlug]/page.tsx
 msgctxt "he1P6q"
 msgid "Say what you want to do with {brand}, and get a short plan of lessons for it. Start free."
-msgstr ""
+msgstr "{brand}で何をしたいか伝えると、それに向けた短いレッスンの学習計画が作れます。無料で始められます。"
 
 #. A search result's title for a brand's page. {brand} is its name.
 #: src/app/[lang]/(courses)/b/[brandSlug]/page.tsx
 msgctxt "vLm1QY"
 msgid "Learn to use {brand}"
-msgstr ""
+msgstr "{brand}の使い方を学ぶ"
 
 #. A search result's title for the page that lists brands.
 #: src/app/[lang]/(courses)/brands/page.tsx
 msgctxt "lSz0BT"
 msgid "Learn to use what you have, from who makes it"
-msgstr ""
+msgstr "使っているものを、作り手から学ぶ"
 
 #: src/app/[lang]/(courses)/brands/page.tsx
 msgctxt "zd5WC5"
 msgid "Find the brands you use and follow them. Say what you want to do, and get a short plan of lessons for it."
-msgstr ""
+msgstr "使っているブランドを見つけてフォローしましょう。学びたいことを伝えると、それに向けた短いレッスンの学習計画が作れます。"
 
 #: src/app/[lang]/(courses)/courses/page.tsx
 msgctxt "eaiDoo"
@@ -1512,27 +1512,27 @@ msgstr "キーボードショートカット"
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.1bAcQc"
 msgid "They’re already on the team."
-msgstr ""
+msgstr "すでにチームに参加しています。"
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.8NTsDL"
 msgid "You’re already subscribed."
-msgstr ""
+msgstr "すでにサブスクリプションに登録しています。"
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.uTwxtG"
 msgid "That passkey wasn’t accepted. Use one of your own."
-msgstr ""
+msgstr "このパスキーは承認されませんでした。自分のパスキーを使ってください。"
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.iTFMJU"
 msgid "This changed since you opened the page. Read it again, then confirm."
-msgstr ""
+msgstr "ページを開いてから内容が変更されました。もう一度読み、確認してください。"
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.cKqq4z"
 msgid "We couldn’t send a code. Try again."
-msgstr ""
+msgstr "コードを送信できませんでした。もう一度お試しください。"
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.QNbzsf"
@@ -1543,52 +1543,52 @@ msgstr "1分待ってから、新しいコードをリクエストしてくだ�
 #: src/app/[lang]/approve/changes/[batchId]/make-media.tsx
 msgctxt "approve.IlMuZH"
 msgid "That didn’t work. Try again."
-msgstr ""
+msgstr "うまくいきませんでした。もう一度お試しください。"
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.OmsHbt"
 msgid "Your role on the team can’t approve this."
-msgstr ""
+msgstr "チームでの役割では、この変更を承認できません。"
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.LdWxnD"
 msgid "There’s nothing left to approve here."
-msgstr ""
+msgstr "ここで承認する内容はもうありません。"
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.aE6NgL"
 msgid "Your page is already in this language."
-msgstr ""
+msgstr "このページはすでにこの言語で表示されています。"
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.Poq8aW"
 msgid "Make someone else an owner first."
-msgstr ""
+msgstr "先に別の人をオーナーにしてください。"
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.F6dDBl"
 msgid "Your passkey didn’t confirm, so nothing changed. Try again."
-msgstr ""
+msgstr "パスキーで確認できなかったため、変更はありません。もう一度お試しください。"
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.eRn1za"
 msgid "Your company needs a subscription to publish changes."
-msgstr ""
+msgstr "変更を公開するには、企業のサブスクリプションが必要です。"
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.huTMd3"
 msgid "You’ve been logged out. Reload this page to log in."
-msgstr ""
+msgstr "ログアウトしました。ログインするには、このページを再読み込みしてください。"
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.e5Lw9y"
 msgid "Subscribing isn’t open yet. Try again soon."
-msgstr ""
+msgstr "サブスクリプションの登録はまだ始まっていません。しばらくしてからもう一度お試しください。"
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.gvrTnc"
 msgid "Confirm with passkey"
-msgstr ""
+msgstr "パスキーで確認する"
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.47FYwb"
@@ -1598,12 +1598,12 @@ msgstr "キャンセル"
 #: src/app/[lang]/approve/_components/missing-approval.tsx
 msgctxt "aQUUqQ"
 msgid "There’s nothing here for you to approve"
-msgstr ""
+msgstr "承認する内容はありません"
 
 #: src/app/[lang]/approve/_components/missing-approval.tsx
 msgctxt "K3FIEx"
 msgid "The link may have expired, or be for another account."
-msgstr ""
+msgstr "リンクの有効期限が切れたか、別のアカウント向けの可能性があります。"
 
 #: src/app/[lang]/approve/_components/missing-approval.tsx
 msgctxt "mShMz9"
@@ -1613,223 +1613,223 @@ msgstr "ホームに戻る"
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "5HkIPP"
 msgid "Admins edit content, approve changes and download the list of people."
-msgstr ""
+msgstr "管理者はコンテンツを編集し、変更を承認して、メンバーの一覧をダウンロードできます。"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "OqDP9t"
 msgid "Members edit content and suggest changes."
-msgstr ""
+msgstr "メンバーはコンテンツを編集し、変更を提案できます。"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "0Sx8ME"
 msgid "Owners can do everything, including the team, billing and the domain."
-msgstr ""
+msgstr "オーナーはチーム、請求、ドメインの管理を含め、すべての操作ができます。"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "OZL20I"
 msgid "Your bill can then grow with every new learner."
-msgstr ""
+msgstr "新しい学習者が増えるたびに、請求額も増えていきます。"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "4LKlHO"
-msgid "That leaves {price} for lessons. After that, new ones use each learner’s own plan."
-msgstr ""
+msgctxt "v7Vi4R"
+msgid "That leaves {price} for lessons. After that, new ones use each learner’s own Zoonk plan."
+msgstr "レッスンには{price}を使えます。その後、新しいレッスンには各学習者自身のZoonkプランが使われます。"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "gy9qCQ"
-msgid "That’s your page alone, so new lessons use each learner’s own plan."
-msgstr ""
+msgctxt "igvnjT"
+msgid "That’s your page alone, so new lessons use each learner’s own Zoonk plan."
+msgstr "対象はこのページだけなので、新しいレッスンには各学習者自身のZoonkプランが使われます。"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "5dQiS1"
 msgid "We write it from your website."
-msgstr ""
+msgstr "ウェブサイトをもとに作成します。"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "Rj3inU"
 msgid "Add {language} to your page?"
-msgstr ""
+msgstr "ページに{language}を追加しますか？"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "mKbxzs"
-msgid "You keep it until {date}. After that, new lessons use each learner’s own plan."
-msgstr ""
+msgctxt "t9avXI"
+msgid "You keep it until {date}. After that, new lessons use each learner’s own Zoonk plan."
+msgstr "{date}までは利用できます。その後、新しいレッスンには各学習者自身のZoonkプランが使われます。"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "KiHDv6"
 msgid "Keep subscription"
-msgstr ""
+msgstr "サブスクリプションを継続する"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "gVhMNv"
 msgid "Cancel your subscription?"
-msgstr ""
+msgstr "サブスクリプションを解約しますか？"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "HKRG5d"
 msgid "Make {name} an admin?"
-msgstr ""
+msgstr "{name}を管理者にしますか？"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "ro6BIr"
 msgid "Make {name} a member?"
-msgstr ""
+msgstr "{name}をメンバーにしますか？"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "_TFp_e"
 msgid "Make {name} an owner?"
-msgstr ""
+msgstr "{name}をオーナーにしますか？"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "TSqaQ9"
 msgid "Next, you’ll add a record where you manage this domain."
-msgstr ""
+msgstr "次に、このドメインの管理画面でレコードを追加します。"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "9dsDn5"
 msgid "Use this domain for your page?"
-msgstr ""
+msgstr "このドメインをページに使いますか？"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "L1WmMM"
 msgid "Links to it stop working. Your zoonk.app address stays."
-msgstr ""
+msgstr "このドメインへのリンクは使えなくなります。zoonk.appのアドレスは引き続き使えます。"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "6eX0Ms"
 msgid "Stop using this domain?"
-msgstr ""
+msgstr "このドメインの使用をやめますか？"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "x_aeEl"
 msgid "You can download the file for an hour."
-msgstr ""
+msgstr "ファイルは1時間ダウンロードできます。"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "wvpAzz"
 msgid "{count, plural, one {# person} other {# people}}"
-msgstr ""
+msgstr "{count, plural, other {#人}}"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "sSu6hm"
 msgid "Download names and emails?"
-msgstr ""
+msgstr "名前とメールアドレスをダウンロードしますか？"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "O371c_"
 msgid "Invite an admin?"
-msgstr ""
+msgstr "管理者を招待しますか？"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "p9vHmz"
 msgid "Invite a member?"
-msgstr ""
+msgstr "メンバーを招待しますか？"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "JS051V"
 msgid "Invite an owner?"
-msgstr ""
+msgstr "オーナーを招待しますか？"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "fDk6x6"
 msgid "Open your card and invoices?"
-msgstr ""
+msgstr "カード情報と請求書を開きますか？"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "__ceDe"
 msgid "Pay for people who prepare for your jobs?"
-msgstr ""
+msgstr "求人の準備をしている人の費用を負担しますか？"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "8qaepB"
 msgid "They lose access to your dashboard right away."
-msgstr ""
+msgstr "相手はすぐにダッシュボードにアクセスできなくなります。"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "dmrInH"
 msgid "Remove {name} from the team?"
-msgstr ""
+msgstr "チームから{name}を削除しますか？"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "CH1oEo"
 msgid "Now {price}"
-msgstr ""
+msgstr "現在は{price}"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "4OmHcs"
 msgid "Remove your monthly limit?"
-msgstr ""
+msgstr "月ごとの上限を解除しますか？"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "zyBzQI"
 msgid "Limit your bill to {price} a month?"
-msgstr ""
+msgstr "請求額を月{price}に制限しますか？"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "WAgf3P"
 msgid "Everything in them can then reach the companies that make those tools."
-msgstr ""
+msgstr "その後、ツール内のすべての情報が、各ツールを開発した企業に届くようになります。"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "gYn2xN"
 msgid "Let your AI tools see team-only courses and docs?"
-msgstr ""
+msgstr "AIツールにチーム限定のコースや資料を見せますか？"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "nLtY2J"
 msgid "It applies to every tool right away."
-msgstr ""
+msgstr "すべてのツールにすぐ適用されます。"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "xTLGjp"
 msgid "Keep team-only courses and docs away from your AI tools?"
-msgstr ""
+msgstr "チーム限定のコースや資料をAIツールに見せないようにしますか？"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "CLcjcZ"
 msgid "Keep your subscription?"
-msgstr ""
+msgstr "サブスクリプションを継続しますか？"
 
 #. Under “Start your subscription?”, for a company's owner. <terms> is a link to what the company agrees to.
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "sREtPZ"
 msgid "You’ll pay on the next page. By subscribing, you agree to our <terms>terms for companies</terms>."
-msgstr ""
+msgstr "次のページでお支払いいただきます。登録すると、企業向けの<terms>利用規約</terms>に同意したことになります。"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "l4MXc5"
 msgid "Start your subscription?"
-msgstr ""
+msgstr "サブスクリプションを開始しますか？"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "hxqhi6"
 msgid "They’re already on the team"
-msgstr ""
+msgstr "すでにチームに参加しています"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "sBnRVk"
 msgid "You’re already subscribed"
-msgstr ""
+msgstr "すでに登録済みです"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "7LGiX8"
 msgid "There’s nothing left to approve here"
-msgstr ""
+msgstr "ここで承認するものはもうありません"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "3aHKZJ"
 msgid "Your page is already in this language"
-msgstr ""
+msgstr "ページはすでにこの言語に対応しています"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "1RPO-z"
 msgid "Make someone else an owner first"
-msgstr ""
+msgstr "先にほかの人をオーナーにしてください"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "5qNla7"
 msgid "Subscribing isn’t open yet"
-msgstr ""
+msgstr "サブスクリプションの登録はまだできません"
 
 #: src/app/[lang]/approve/[requestId]/page.tsx
 msgctxt "xeS9wb"
@@ -1844,37 +1844,37 @@ msgstr "戻る"
 #: src/app/[lang]/approve/[requestId]/page.tsx
 msgctxt "NAicOb"
 msgid "This is done"
-msgstr ""
+msgstr "完了しています"
 
 #: src/app/[lang]/approve/[requestId]/page.tsx
 msgctxt "ForXNS"
 msgid "This is already on its way"
-msgstr ""
+msgstr "すでに処理中です"
 
 #: src/app/[lang]/approve/[requestId]/page.tsx
 msgctxt "iMwFhC"
 msgid "Prepared by {tool}"
-msgstr ""
+msgstr "{tool}が作成"
 
 #: src/app/[lang]/approve/changes/[batchId]/make-media.tsx
 msgctxt "approve.-w2Z6_"
 msgid "{count, plural, one {Make the picture} other {Make the pictures}}"
-msgstr ""
+msgstr "{count, plural, other {#枚の画像を作成}}"
 
 #: src/app/[lang]/approve/changes/[batchId]/make-media.tsx
 msgctxt "approve.hHunyp"
 msgid "Make them"
-msgstr ""
+msgstr "作成する"
 
 #: src/app/[lang]/approve/changes/[batchId]/page.tsx
 msgctxt "tGgNbz"
 msgid "Approve changes"
-msgstr ""
+msgstr "変更を承認"
 
 #: src/app/[lang]/approve/changes/[batchId]/page.tsx
 msgctxt "l7LrIx"
 msgid "Your monthly limit is full. The pictures wait until it’s raised."
-msgstr ""
+msgstr "今月の上限に達しました。上限が引き上げられるまで、画像は待機します。"
 
 #: src/app/[lang]/approve/changes/[batchId]/page.tsx
 msgctxt "JXdbo8"
@@ -1884,13 +1884,13 @@ msgstr "完了"
 #: src/app/[lang]/b/[brandSlug]/jobs/[openingSlug]/page.tsx
 msgctxt "s1e4Tz"
 msgid "Get ready for this job at {brand} with a short plan of lessons and a practice interview."
-msgstr ""
+msgstr "{brand}のこの職種に向けて、短い学習計画と模擬面接で準備しましょう。"
 
 #. A search result's title for a company's job. {job} is its title.
 #: src/app/[lang]/b/[brandSlug]/jobs/[openingSlug]/page.tsx
 msgctxt "mMDwKL"
 msgid "{job} at {brand}"
-msgstr ""
+msgstr "{job} {brand}"
 
 #: src/app/[lang]/c/[code]/certificate-not-found.tsx
 #: src/app/[lang]/c/[code]/page.tsx
@@ -1931,7 +1931,7 @@ msgstr "自分のレベルから始めましょう。"
 #: src/app/[lang]/companies/page.tsx
 msgctxt "uk2aYJ"
 msgid "Which company?"
-msgstr ""
+msgstr "どの企業ですか？"
 
 #: src/app/[lang]/continue/page.tsx
 #: src/app/global-not-found.tsx
@@ -1943,32 +1943,32 @@ msgstr "ページが見つかりません"
 #: src/app/[lang]/continue/page.tsx
 msgctxt "t84KFp"
 msgid "What you ask {brand} for"
-msgstr ""
+msgstr "{brand}に頼んだこと"
 
 #: src/app/[lang]/continue/page.tsx
 msgctxt "l4DAyZ"
 msgid "Your progress here"
-msgstr ""
+msgstr "ここでの進捗"
 
 #: src/app/[lang]/continue/page.tsx
 msgctxt "-u7FLj"
 msgid "Continue to {brand} as {name}"
-msgstr ""
+msgstr "{name}として{brand}に進む"
 
 #: src/app/[lang]/continue/page.tsx
 msgctxt "DX3_10"
 msgid "Continue to {brand}"
-msgstr ""
+msgstr "{brand}に進む"
 
 #: src/app/[lang]/continue/page.tsx
 msgctxt "zFDppN"
 msgid "What {brand} sees"
-msgstr ""
+msgstr "{brand}に表示される情報"
 
 #: src/app/[lang]/continue/page.tsx
 msgctxt "AWJfgX"
 msgid "{brand} can email you. Adults only."
-msgstr ""
+msgstr "{brand}からメールが届くことがあります。成人のみご利用いただけます。"
 
 #. [policy-link] A public footer link to Zoonk’s privacy policy.
 #: src/app/[lang]/continue/page.tsx
@@ -2084,7 +2084,7 @@ msgstr "承認すると"
 #: src/app/[lang]/device/cli-login-grant.tsx
 msgctxt "deviceLogin.-xcbUu"
 msgid "Read your companies’ data"
-msgstr ""
+msgstr "参加している企業のデータを読み取る"
 
 #. At the end of the Read your companies' data row on the CLI login page: the CLI reads it as the person approving.
 #. At the end of the Read production data row on the CLI login page: the CLI reads it as the person approving.
@@ -2096,24 +2096,24 @@ msgstr "本人として"
 #: src/app/[lang]/device/cli-login-grant.tsx
 msgctxt "deviceLogin.MytHxg"
 msgid "The page, courses and numbers of every company you’re in, and the names and emails of people who agreed to share them."
-msgstr ""
+msgstr "参加している各企業のページ、コース、数値と、共有に同意した人の名前とメールアドレス"
 
 #. A row on the CLI login page for companies: the CLI may suggest edits to what the companies have on Zoonk. Shown with a check mark.
 #: src/app/[lang]/device/cli-login-grant.tsx
 msgctxt "deviceLogin.Yq_rew"
 msgid "Suggest edits"
-msgstr ""
+msgstr "編集を提案する"
 
 #. At the end of the Suggest edits row on the CLI login page: nothing changes until someone on the company's team approves it.
 #: src/app/[lang]/device/cli-login-grant.tsx
 msgctxt "deviceLogin.CyZoUv"
 msgid "your team approves"
-msgstr ""
+msgstr "チームが承認する"
 
 #: src/app/[lang]/device/cli-login-grant.tsx
 msgctxt "deviceLogin.a9xRdM"
 msgid "Nothing changes until an admin approves it with a passkey."
-msgstr ""
+msgstr "管理者がパスキーで承認するまで、変更は反映されません。"
 
 #. A row on the CLI login page: what the CLI may do once approved. Shown with a check mark.
 #: src/app/[lang]/device/cli-login-grant.tsx
@@ -2168,7 +2168,7 @@ msgstr "Zoonk CLIにログイン"
 #: src/app/[lang]/device/page.tsx
 msgctxt "Uqx4FV"
 msgid "Log in first. You’ll come back here to approve it."
-msgstr ""
+msgstr "まずログインしてください。承認後、ここに戻ります。"
 
 #: src/app/[lang]/error.tsx
 #: src/components/errors/global-error-content.tsx
@@ -2179,52 +2179,52 @@ msgstr "ホームに戻る"
 #: src/app/[lang]/join/[invitationId]/join-button.tsx
 msgctxt "join.P6PLpi"
 msgid "Join"
-msgstr ""
+msgstr "参加する"
 
 #: src/app/[lang]/join/[invitationId]/join-button.tsx
 msgctxt "join.xco6ZW"
 msgid "That didn’t work. Reload this page and try again."
-msgstr ""
+msgstr "うまくいきませんでした。このページを再読み込みして、もう一度お試しください。"
 
 #: src/app/[lang]/join/[invitationId]/page.tsx
 msgctxt "NmP9VI"
 msgid "Join a team"
-msgstr ""
+msgstr "チームに参加する"
 
 #: src/app/[lang]/join/[invitationId]/page.tsx
 msgctxt "kzkrcl"
 msgid "This invitation isn’t for this account"
-msgstr ""
+msgstr "このアカウント宛ての招待ではありません"
 
 #: src/app/[lang]/join/[invitationId]/page.tsx
 msgctxt "ToevCK"
 msgid "You’re logged in as {email}. It may be for another email, or it may have expired."
-msgstr ""
+msgstr "{email}でログインしています。別のメールアドレス宛ての招待か、有効期限が切れている可能性があります。"
 
 #: src/app/[lang]/join/[invitationId]/page.tsx
 msgctxt "xULGyE"
 msgid "Use another account"
-msgstr ""
+msgstr "別のアカウントを使う"
 
 #: src/app/[lang]/join/[invitationId]/page.tsx
 msgctxt "Ct0v6w"
 msgid "{name} invited you as an admin."
-msgstr ""
+msgstr "{name}さんから管理者として招待されました。"
 
 #: src/app/[lang]/join/[invitationId]/page.tsx
 msgctxt "lPuYPr"
 msgid "{name} invited you as a member."
-msgstr ""
+msgstr "{name}さんからメンバーとして招待されました。"
 
 #: src/app/[lang]/join/[invitationId]/page.tsx
 msgctxt "VF9fCK"
 msgid "{name} invited you as an owner."
-msgstr ""
+msgstr "{name}さんからオーナーとして招待されました。"
 
 #: src/app/[lang]/join/[invitationId]/page.tsx
 msgctxt "1s-TYB"
 msgid "Join {company}?"
-msgstr ""
+msgstr "{company}に参加しますか？"
 
 #: src/app/[lang]/m/[code]/page.tsx
 msgctxt "mindMapMaker.XZfQsi"
@@ -2422,101 +2422,101 @@ msgstr "もう一度試す"
 #: src/components/brands/brand-profile-page.tsx
 msgctxt "9AcATF"
 msgid "Jobs"
-msgstr ""
+msgstr "採用情報"
 
 #. On the page of a brand Zoonk wrote about, to someone who works at that company. {brand} is its name. <em> marks the part on its own line.
 #: src/components/brands/brand-profile-page.tsx
 msgctxt "hFM_Ly"
 msgid "Work at {brand}? <em>Make this page yours.</em>"
-msgstr ""
+msgstr "{brand}で働いていますか？<em>このページを自分のページに。</em>"
 
 #. The gray example after “I want to” in the box on a brand's page. {product} is something it makes, like “Lumen One”.
 #: src/components/brands/brand-profile-page.tsx
 msgctxt "ye9pTv"
 msgid "get started with {product}"
-msgstr ""
+msgstr "{product}で始める"
 
 #. The question on a brand's page. {product} is something it makes, like “Lumen One”. <em> marks the part on its own line.
 #: src/components/brands/brand-profile-page.tsx
 msgctxt "QnTVn9"
 msgid "What do you want to do <em>with {product}?</em>"
-msgstr ""
+msgstr "<em>{product}で</em>何をしたいですか？"
 
 #. Under the box on the page of a brand that didn't make it. {brand} is the company's name.
 #: src/components/brands/brand-profile-page.tsx
 msgctxt "W6aCkZ"
 msgid "Made by Zoonk, not by {brand}."
-msgstr ""
+msgstr "{brand}ではなく、Zoonkが作成しました。"
 
 #. The question on a company's page when it has none in this language. {brand} is its name.
 #: src/components/brands/brand-profile-page.tsx
 msgctxt "k-5zwH"
 msgid "What do you want to do with {brand}?"
-msgstr ""
+msgstr "{brand}で何をしたいですか？"
 
 #. A link to the company's own learning site. {brand} is its name.
 #: src/components/brands/brand-profile-page.tsx
 msgctxt "frqbfM"
 msgid "Go to {brand}’s own page"
-msgstr ""
+msgstr "{brand}の公式ページに移動"
 
 #. Starts the sentence a visitor finishes in the search box on the page that lists brands, such as “I use my camera”.
 #: src/components/brands/brand-search.tsx
 msgctxt "uZ_MNg"
 msgid "I use"
-msgstr ""
+msgstr "使っている"
 
 #. The gray example after “I use” in the search box on the page that lists brands.
 #: src/components/brands/brand-search.tsx
 msgctxt "KY22Yg"
 msgid "my camera, my booking app…"
-msgstr ""
+msgstr "カメラ、予約アプリなど…"
 
 #. The button that searches the list of brands.
 #: src/components/brands/brand-search.tsx
 msgctxt "qbwJ1I"
 msgid "Find it"
-msgstr ""
+msgstr "探す"
 
 #: src/components/brands/brand-search.tsx
 msgctxt "UaRGHD"
 msgid "Made by Zoonk"
-msgstr ""
+msgstr "Zoonk制作"
 
 #. Shown when no brand on the list matches what the visitor typed in its search. {query} is what they typed.
 #: src/components/brands/brand-search.tsx
 msgctxt "bKArji"
 msgid "“{query}” isn’t here yet."
-msgstr ""
+msgstr "「{query}」に一致するブランドはまだありません。"
 
 #: src/components/brands/brand-search.tsx
 msgctxt "WO0oNx"
 msgid "Say what you want to do with it, and we’ll build your plan."
-msgstr ""
+msgstr "何をしたいか入力すると、学習計画を作成します。"
 
 #. Opens Zoonk's site for companies that want a page where their customers learn. “Zoonk” is our name.
 #: src/components/brands/brands-link.tsx
 msgctxt "-l-zqQ"
 msgid "Zoonk for Brands"
-msgstr ""
+msgstr "法人向けZoonk"
 
 #. The headline of the page that lists brands: learn to use a thing from the company that makes it. <em> marks the part on its own line.
 #: src/components/brands/brands-page.tsx
 #: src/lib/metadata/page-opengraph-image.tsx
 msgctxt "ggjU2f"
 msgid "Learn it from <em>who makes it.</em>"
-msgstr ""
+msgstr "<em>作った企業から</em>学べます。"
 
 #. At the end of the page that lists brands, to a company that makes a product. <em> marks the part on its own line.
 #: src/components/brands/brands-page.tsx
 msgctxt "mk4aIR"
 msgid "Make something? <em>Teach people to use it.</em>"
-msgstr ""
+msgstr "<em>何かを作っていますか？</em>使い方を教えましょう。"
 
 #: src/components/brands/company-box.tsx
 msgctxt "publicGoal.mibtMa"
 msgid "Add a file or link"
-msgstr ""
+msgstr "ファイルまたはリンクを追加"
 
 #: src/components/brands/company-box.tsx
 #: src/components/brands/company-scene.tsx
@@ -3787,7 +3787,7 @@ msgstr "コース"
 #: src/components/marketing/marketing-sheet.tsx
 msgctxt "marketing.jWfWEA"
 msgid "Brands"
-msgstr ""
+msgstr "ブランド"
 
 #: src/components/marketing/marketing-menus.tsx
 #: src/components/marketing/marketing-sheet.tsx
@@ -6539,7 +6539,7 @@ msgstr "学校の資料から作る学習計画 | Zoonk"
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.cKqq4z"
 msgid "We couldn’t send a code. Try again."
-msgstr ""
+msgstr "コードを送信できませんでした。もう一度お試しください。"
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.QNbzsf"
@@ -6554,7 +6554,7 @@ msgstr "確認メールを再送しました。"
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.IlMuZH"
 msgid "That didn’t work. Try again."
-msgstr ""
+msgstr "うまくいきませんでした。もう一度お試しください。"
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.ldhOgu"
@@ -6584,7 +6584,7 @@ msgstr "メールを確認してください"
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.kMLWBg"
 msgid "To set up a passkey, enter the code we sent to {email}."
-msgstr ""
+msgstr "パスキーを設定するには、{email}に送信したコードを入力してください。"
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.5UeJRL"
@@ -6599,7 +6599,7 @@ msgstr "新しいコードを送信する"
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.q5Xl0M"
 msgid "Verify"
-msgstr ""
+msgstr "認証する"
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.qs4xBq"
@@ -6614,17 +6614,17 @@ msgstr "キャンセル"
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.S3Jskc"
 msgid "Set up a passkey"
-msgstr ""
+msgstr "パスキーを設定"
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.xUOU1v"
 msgid "You’ll use it on zoonk.com to approve changes."
-msgstr ""
+msgstr "zoonk.comで変更を承認するときに使います。"
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.M1PHRw"
 msgid "Create passkey"
-msgstr ""
+msgstr "パスキーを作成"
 
 #: src/components/pricing/free-plan.tsx
 msgctxt "d82w2J"

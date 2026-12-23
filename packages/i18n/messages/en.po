@@ -11,11 +11,6 @@ msgctxt "-8iIYU"
 msgid "Reasoning: {arg1}"
 msgstr "Reasoning: {arg1}"
 
-#. TalkBack's name for a Copy button. %1$s is the field it copies, such as "Credential ID".
-msgctxt "-FMcnp"
-msgid "Copy {arg1}"
-msgstr "Copy {arg1}"
-
 #. What the buddy wears: diamond glasses
 msgctxt "-FQPSA"
 msgid "Diamond glasses"
@@ -2111,13 +2106,6 @@ msgstr "Counts toward a mission"
 msgctxt "Yt-2KP"
 msgid "{count, plural, one {# character left} other {# characters left}}"
 msgstr "{count, plural, one {# character left} other {# characters left}}"
-
-#. Part of the text the learner posts: how many lessons they studied. %1$s is the number.
-#. Ends the row "Then: Picking dividend payers": how many lessons it has.
-#. A calendar day's value for a day the learner studied without finishing a lesson.
-msgctxt "Yvq_iZ"
-msgid "{count, plural, one {{arg1} lesson} other {{arg1} lessons}}"
-msgstr "{count, plural, one {{arg1} lesson} other {{arg1} lessons}}"
 
 #. VoiceOver action on a step to order
 #. Moves a corner down

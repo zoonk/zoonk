@@ -246,7 +246,7 @@ msgstr "Mapy myśli"
 #: src/components/public/public-footer.tsx
 msgctxt "jWfWEA"
 msgid "Brands"
-msgstr ""
+msgstr "Marki"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
 #: src/app/[lang]/(app)/(stats)/layout.tsx
@@ -497,7 +497,7 @@ msgstr "Usunąć klucz dostępu: „{name}”?"
 #: src/app/[lang]/(app)/(settings)/profile/passkey-dialogs.tsx
 msgctxt "bWmozc"
 msgid "It won’t approve changes anymore. You’ll confirm with one of your passkeys first."
-msgstr ""
+msgstr "Ten klucz nie będzie już zatwierdzać zmian. Najpierw potwierdzisz je jednym ze swoich kluczy dostępu."
 
 #: src/app/[lang]/(app)/(settings)/profile/passkey-dialogs.tsx
 msgctxt "-G_yv9"
@@ -573,7 +573,7 @@ msgstr "Klucze dostępu"
 #: src/app/[lang]/(app)/(settings)/profile/passkeys-section.tsx
 msgctxt "eevwRT"
 msgid "You approve changes with a passkey."
-msgstr ""
+msgstr "Zmiany zatwierdzasz kluczem dostępu."
 
 #: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
 msgctxt "1SvspN"
@@ -1369,24 +1369,24 @@ msgstr "{course}: kurs online"
 #: src/app/[lang]/(courses)/b/[brandSlug]/page.tsx
 msgctxt "he1P6q"
 msgid "Say what you want to do with {brand}, and get a short plan of lessons for it. Start free."
-msgstr ""
+msgstr "Powiedz, co chcesz robić z {brand}, a dostaniesz krótki plan lekcji. Zacznij za darmo."
 
 #. A search result's title for a brand's page. {brand} is its name.
 #: src/app/[lang]/(courses)/b/[brandSlug]/page.tsx
 msgctxt "vLm1QY"
 msgid "Learn to use {brand}"
-msgstr ""
+msgstr "Naucz się używać {brand}"
 
 #. A search result's title for the page that lists brands.
 #: src/app/[lang]/(courses)/brands/page.tsx
 msgctxt "lSz0BT"
 msgid "Learn to use what you have, from who makes it"
-msgstr ""
+msgstr "Naucz się korzystać z tego, co już masz, od jego twórców"
 
 #: src/app/[lang]/(courses)/brands/page.tsx
 msgctxt "zd5WC5"
 msgid "Find the brands you use and follow them. Say what you want to do, and get a short plan of lessons for it."
-msgstr ""
+msgstr "Znajdź marki, których używasz, i obserwuj je. Powiedz, co chcesz robić, a dostaniesz krótki plan lekcji."
 
 #: src/app/[lang]/(courses)/courses/page.tsx
 msgctxt "eaiDoo"
@@ -1512,27 +1512,27 @@ msgstr "Skróty klawiszowe"
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.1bAcQc"
 msgid "They’re already on the team."
-msgstr ""
+msgstr "Ta osoba jest już w zespole."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.8NTsDL"
 msgid "You’re already subscribed."
-msgstr ""
+msgstr "Masz już subskrypcję."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.uTwxtG"
 msgid "That passkey wasn’t accepted. Use one of your own."
-msgstr ""
+msgstr "Ten klucz dostępu nie został zaakceptowany. Użyj jednego ze swoich."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.iTFMJU"
 msgid "This changed since you opened the page. Read it again, then confirm."
-msgstr ""
+msgstr "Od otwarcia strony coś się zmieniło. Przeczytaj ją ponownie, a potem potwierdź."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.cKqq4z"
 msgid "We couldn’t send a code. Try again."
-msgstr ""
+msgstr "Nie udało się wysłać kodu. Spróbuj ponownie."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.QNbzsf"
@@ -1543,52 +1543,52 @@ msgstr "Poczekaj minutę, a potem poproś o nowy kod."
 #: src/app/[lang]/approve/changes/[batchId]/make-media.tsx
 msgctxt "approve.IlMuZH"
 msgid "That didn’t work. Try again."
-msgstr ""
+msgstr "Coś poszło nie tak. Spróbuj ponownie."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.OmsHbt"
 msgid "Your role on the team can’t approve this."
-msgstr ""
+msgstr "Twoja rola w zespole nie pozwala zatwierdzić tej zmiany."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.LdWxnD"
 msgid "There’s nothing left to approve here."
-msgstr ""
+msgstr "Nie ma tu już nic do zatwierdzenia."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.aE6NgL"
 msgid "Your page is already in this language."
-msgstr ""
+msgstr "Twoja strona jest już dostępna w tym języku."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.Poq8aW"
 msgid "Make someone else an owner first."
-msgstr ""
+msgstr "Najpierw wyznacz kogoś innego na właściciela."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.F6dDBl"
 msgid "Your passkey didn’t confirm, so nothing changed. Try again."
-msgstr ""
+msgstr "Klucz dostępu nie potwierdził operacji, więc nic się nie zmieniło. Spróbuj ponownie."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.eRn1za"
 msgid "Your company needs a subscription to publish changes."
-msgstr ""
+msgstr "Twoja firma potrzebuje subskrypcji, aby opublikować zmiany."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.huTMd3"
 msgid "You’ve been logged out. Reload this page to log in."
-msgstr ""
+msgstr "Wylogowano cię. Odśwież tę stronę, aby się zalogować."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.e5Lw9y"
 msgid "Subscribing isn’t open yet. Try again soon."
-msgstr ""
+msgstr "Subskrypcja nie jest jeszcze dostępna. Spróbuj ponownie wkrótce."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.gvrTnc"
 msgid "Confirm with passkey"
-msgstr ""
+msgstr "Potwierdź kluczem dostępu"
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.47FYwb"
@@ -1598,12 +1598,12 @@ msgstr "Anuluj"
 #: src/app/[lang]/approve/_components/missing-approval.tsx
 msgctxt "aQUUqQ"
 msgid "There’s nothing here for you to approve"
-msgstr ""
+msgstr "Nie ma tu nic do zatwierdzenia"
 
 #: src/app/[lang]/approve/_components/missing-approval.tsx
 msgctxt "K3FIEx"
 msgid "The link may have expired, or be for another account."
-msgstr ""
+msgstr "Link mógł wygasnąć albo prowadzić do innego konta."
 
 #: src/app/[lang]/approve/_components/missing-approval.tsx
 msgctxt "mShMz9"
@@ -1613,223 +1613,223 @@ msgstr "Przejdź na stronę główną"
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "5HkIPP"
 msgid "Admins edit content, approve changes and download the list of people."
-msgstr ""
+msgstr "Administratorzy edytują treści, zatwierdzają zmiany i pobierają listę osób."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "OqDP9t"
 msgid "Members edit content and suggest changes."
-msgstr ""
+msgstr "Członkowie edytują treści i proponują zmiany."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "0Sx8ME"
 msgid "Owners can do everything, including the team, billing and the domain."
-msgstr ""
+msgstr "Właściciele mogą robić wszystko, w tym zarządzać zespołem, płatnościami i domeną."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "OZL20I"
 msgid "Your bill can then grow with every new learner."
-msgstr ""
+msgstr "Rachunek może wtedy rosnąć z każdym nowym uczniem."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "4LKlHO"
-msgid "That leaves {price} for lessons. After that, new ones use each learner’s own plan."
-msgstr ""
+msgctxt "v7Vi4R"
+msgid "That leaves {price} for lessons. After that, new ones use each learner’s own Zoonk plan."
+msgstr "Na lekcje zostaje {price}. Potem nowe lekcje są rozliczane z własnego pakietu Zoonk każdej osoby uczącej się."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "gy9qCQ"
-msgid "That’s your page alone, so new lessons use each learner’s own plan."
-msgstr ""
+msgctxt "igvnjT"
+msgid "That’s your page alone, so new lessons use each learner’s own Zoonk plan."
+msgstr "To tylko twoja strona, więc nowe lekcje są rozliczane z własnego pakietu Zoonk każdej osoby uczącej się."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "5dQiS1"
 msgid "We write it from your website."
-msgstr ""
+msgstr "Przygotowujemy ją na podstawie twojej witryny."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "Rj3inU"
 msgid "Add {language} to your page?"
-msgstr ""
+msgstr "Dodać {language} do twojej strony?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "mKbxzs"
-msgid "You keep it until {date}. After that, new lessons use each learner’s own plan."
-msgstr ""
+msgctxt "t9avXI"
+msgid "You keep it until {date}. After that, new lessons use each learner’s own Zoonk plan."
+msgstr "Masz go do {date}. Potem nowe lekcje są rozliczane z własnego pakietu Zoonk każdej osoby uczącej się."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "KiHDv6"
 msgid "Keep subscription"
-msgstr ""
+msgstr "Zachowaj subskrypcję"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "gVhMNv"
 msgid "Cancel your subscription?"
-msgstr ""
+msgstr "Anulować subskrypcję?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "HKRG5d"
 msgid "Make {name} an admin?"
-msgstr ""
+msgstr "Nadać {name} rolę administratora?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "ro6BIr"
 msgid "Make {name} a member?"
-msgstr ""
+msgstr "Dodać {name} do zespołu?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "_TFp_e"
 msgid "Make {name} an owner?"
-msgstr ""
+msgstr "Nadać {name} rolę właściciela?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "TSqaQ9"
 msgid "Next, you’ll add a record where you manage this domain."
-msgstr ""
+msgstr "Następnie dodasz rekord w miejscu, w którym zarządzasz tą domeną."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "9dsDn5"
 msgid "Use this domain for your page?"
-msgstr ""
+msgstr "Użyć tej domeny dla swojej strony?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "L1WmMM"
 msgid "Links to it stop working. Your zoonk.app address stays."
-msgstr ""
+msgstr "Linki do niej przestaną działać. Adres zoonk.app pozostanie bez zmian."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "6eX0Ms"
 msgid "Stop using this domain?"
-msgstr ""
+msgstr "Przestać używać tej domeny?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "x_aeEl"
 msgid "You can download the file for an hour."
-msgstr ""
+msgstr "Plik będzie można pobrać przez godzinę."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "wvpAzz"
 msgid "{count, plural, one {# person} other {# people}}"
-msgstr ""
+msgstr "{count, plural, one {# osoba} few {# osoby} many {# osób} other {# osoby}}"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "sSu6hm"
 msgid "Download names and emails?"
-msgstr ""
+msgstr "Pobrać imiona i adresy e-mail?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "O371c_"
 msgid "Invite an admin?"
-msgstr ""
+msgstr "Zaprosić administratora?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "p9vHmz"
 msgid "Invite a member?"
-msgstr ""
+msgstr "Zaprosić członka zespołu?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "JS051V"
 msgid "Invite an owner?"
-msgstr ""
+msgstr "Zaprosić właściciela?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "fDk6x6"
 msgid "Open your card and invoices?"
-msgstr ""
+msgstr "Otworzyć kartę i faktury?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "__ceDe"
 msgid "Pay for people who prepare for your jobs?"
-msgstr ""
+msgstr "Opłacać przygotowania kandydatów do pracy?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "8qaepB"
 msgid "They lose access to your dashboard right away."
-msgstr ""
+msgstr "Od razu stracą dostęp do twojego panelu."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "dmrInH"
 msgid "Remove {name} from the team?"
-msgstr ""
+msgstr "Usunąć {name} z zespołu?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "CH1oEo"
 msgid "Now {price}"
-msgstr ""
+msgstr "Teraz {price}"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "4OmHcs"
 msgid "Remove your monthly limit?"
-msgstr ""
+msgstr "Usunąć miesięczny limit?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "zyBzQI"
 msgid "Limit your bill to {price} a month?"
-msgstr ""
+msgstr "Ustawić miesięczny limit rachunku na {price}?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "WAgf3P"
 msgid "Everything in them can then reach the companies that make those tools."
-msgstr ""
+msgstr "Wszystko w nich będzie wtedy dostępne dla firm, które tworzą te narzędzia."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "gYn2xN"
 msgid "Let your AI tools see team-only courses and docs?"
-msgstr ""
+msgstr "Pozwolić narzędziom AI widzieć kursy i dokumenty tylko dla zespołu?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "nLtY2J"
 msgid "It applies to every tool right away."
-msgstr ""
+msgstr "Zmiana od razu obejmie każde narzędzie."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "xTLGjp"
 msgid "Keep team-only courses and docs away from your AI tools?"
-msgstr ""
+msgstr "Nie pokazywać narzędziom AI kursów i dokumentów tylko dla zespołu?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "CLcjcZ"
 msgid "Keep your subscription?"
-msgstr ""
+msgstr "Zachować subskrypcję?"
 
 #. Under “Start your subscription?”, for a company's owner. <terms> is a link to what the company agrees to.
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "sREtPZ"
 msgid "You’ll pay on the next page. By subscribing, you agree to our <terms>terms for companies</terms>."
-msgstr ""
+msgstr "Zapłacisz na następnej stronie. Subskrybując, akceptujesz <terms>warunki dla firm</terms>."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "l4MXc5"
 msgid "Start your subscription?"
-msgstr ""
+msgstr "Rozpocząć subskrypcję?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "hxqhi6"
 msgid "They’re already on the team"
-msgstr ""
+msgstr "Ta osoba już jest w zespole"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "sBnRVk"
 msgid "You’re already subscribed"
-msgstr ""
+msgstr "Subskrybujesz już tę usługę"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "7LGiX8"
 msgid "There’s nothing left to approve here"
-msgstr ""
+msgstr "Nie ma tu już nic do zatwierdzenia"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "3aHKZJ"
 msgid "Your page is already in this language"
-msgstr ""
+msgstr "Twoja strona jest już w tym języku"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "1RPO-z"
 msgid "Make someone else an owner first"
-msgstr ""
+msgstr "Najpierw nadaj komuś innemu rolę właściciela"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "5qNla7"
 msgid "Subscribing isn’t open yet"
-msgstr ""
+msgstr "Subskrypcja nie jest jeszcze dostępna"
 
 #: src/app/[lang]/approve/[requestId]/page.tsx
 msgctxt "xeS9wb"
@@ -1844,37 +1844,37 @@ msgstr "Wróć"
 #: src/app/[lang]/approve/[requestId]/page.tsx
 msgctxt "NAicOb"
 msgid "This is done"
-msgstr ""
+msgstr "To już zrobione"
 
 #: src/app/[lang]/approve/[requestId]/page.tsx
 msgctxt "ForXNS"
 msgid "This is already on its way"
-msgstr ""
+msgstr "To już jest w trakcie realizacji"
 
 #: src/app/[lang]/approve/[requestId]/page.tsx
 msgctxt "iMwFhC"
 msgid "Prepared by {tool}"
-msgstr ""
+msgstr "Przygotowano za pomocą: {tool}"
 
 #: src/app/[lang]/approve/changes/[batchId]/make-media.tsx
 msgctxt "approve.-w2Z6_"
 msgid "{count, plural, one {Make the picture} other {Make the pictures}}"
-msgstr ""
+msgstr "{count, plural, one {Utwórz obraz} few {Utwórz obrazy} many {Utwórz obrazy} other {Utwórz obrazy}}"
 
 #: src/app/[lang]/approve/changes/[batchId]/make-media.tsx
 msgctxt "approve.hHunyp"
 msgid "Make them"
-msgstr ""
+msgstr "Utwórz je"
 
 #: src/app/[lang]/approve/changes/[batchId]/page.tsx
 msgctxt "tGgNbz"
 msgid "Approve changes"
-msgstr ""
+msgstr "Zatwierdź zmiany"
 
 #: src/app/[lang]/approve/changes/[batchId]/page.tsx
 msgctxt "l7LrIx"
 msgid "Your monthly limit is full. The pictures wait until it’s raised."
-msgstr ""
+msgstr "Wykorzystano miesięczny limit. Zdjęcia poczekają, aż limit zostanie zwiększony."
 
 #: src/app/[lang]/approve/changes/[batchId]/page.tsx
 msgctxt "JXdbo8"
@@ -1884,13 +1884,13 @@ msgstr "Gotowe"
 #: src/app/[lang]/b/[brandSlug]/jobs/[openingSlug]/page.tsx
 msgctxt "s1e4Tz"
 msgid "Get ready for this job at {brand} with a short plan of lessons and a practice interview."
-msgstr ""
+msgstr "Przygotuj się do pracy w {brand} dzięki krótkiemu planowi lekcji i rozmowie próbnej."
 
 #. A search result's title for a company's job. {job} is its title.
 #: src/app/[lang]/b/[brandSlug]/jobs/[openingSlug]/page.tsx
 msgctxt "mMDwKL"
 msgid "{job} at {brand}"
-msgstr ""
+msgstr "{job} o {brand}"
 
 #: src/app/[lang]/c/[code]/certificate-not-found.tsx
 #: src/app/[lang]/c/[code]/page.tsx
@@ -1931,7 +1931,7 @@ msgstr "Zacznij na swoim poziomie."
 #: src/app/[lang]/companies/page.tsx
 msgctxt "uk2aYJ"
 msgid "Which company?"
-msgstr ""
+msgstr "Która firma?"
 
 #: src/app/[lang]/continue/page.tsx
 #: src/app/global-not-found.tsx
@@ -1943,32 +1943,32 @@ msgstr "Nie znaleziono strony"
 #: src/app/[lang]/continue/page.tsx
 msgctxt "t84KFp"
 msgid "What you ask {brand} for"
-msgstr ""
+msgstr "O co prosisz {brand}"
 
 #: src/app/[lang]/continue/page.tsx
 msgctxt "l4DAyZ"
 msgid "Your progress here"
-msgstr ""
+msgstr "Twoje postępy tutaj"
 
 #: src/app/[lang]/continue/page.tsx
 msgctxt "-u7FLj"
 msgid "Continue to {brand} as {name}"
-msgstr ""
+msgstr "Przejdź do {brand} jako {name}"
 
 #: src/app/[lang]/continue/page.tsx
 msgctxt "DX3_10"
 msgid "Continue to {brand}"
-msgstr ""
+msgstr "Przejdź do {brand}"
 
 #: src/app/[lang]/continue/page.tsx
 msgctxt "zFDppN"
 msgid "What {brand} sees"
-msgstr ""
+msgstr "Co widzi {brand}"
 
 #: src/app/[lang]/continue/page.tsx
 msgctxt "AWJfgX"
 msgid "{brand} can email you. Adults only."
-msgstr ""
+msgstr "{brand} może wysyłać ci e-maile. Tylko dla dorosłych."
 
 #. [policy-link] A public footer link to Zoonk’s privacy policy.
 #: src/app/[lang]/continue/page.tsx
@@ -2084,7 +2084,7 @@ msgstr "Jeśli zatwierdzisz"
 #: src/app/[lang]/device/cli-login-grant.tsx
 msgctxt "deviceLogin.-xcbUu"
 msgid "Read your companies’ data"
-msgstr ""
+msgstr "Odczyt danych twoich firm"
 
 #. At the end of the Read your companies' data row on the CLI login page: the CLI reads it as the person approving.
 #. At the end of the Read production data row on the CLI login page: the CLI reads it as the person approving.
@@ -2096,24 +2096,24 @@ msgstr "w twoim imieniu"
 #: src/app/[lang]/device/cli-login-grant.tsx
 msgctxt "deviceLogin.MytHxg"
 msgid "The page, courses and numbers of every company you’re in, and the names and emails of people who agreed to share them."
-msgstr ""
+msgstr "Strony, kursy i wyniki wszystkich firm, do których należysz, oraz imiona i adresy e-mail osób, które zgodziły się je udostępnić."
 
 #. A row on the CLI login page for companies: the CLI may suggest edits to what the companies have on Zoonk. Shown with a check mark.
 #: src/app/[lang]/device/cli-login-grant.tsx
 msgctxt "deviceLogin.Yq_rew"
 msgid "Suggest edits"
-msgstr ""
+msgstr "Zaproponuj zmiany"
 
 #. At the end of the Suggest edits row on the CLI login page: nothing changes until someone on the company's team approves it.
 #: src/app/[lang]/device/cli-login-grant.tsx
 msgctxt "deviceLogin.CyZoUv"
 msgid "your team approves"
-msgstr ""
+msgstr "twój zespół zatwierdzi"
 
 #: src/app/[lang]/device/cli-login-grant.tsx
 msgctxt "deviceLogin.a9xRdM"
 msgid "Nothing changes until an admin approves it with a passkey."
-msgstr ""
+msgstr "Nic się nie zmieni, dopóki administrator nie zatwierdzi zmian za pomocą klucza dostępu."
 
 #. A row on the CLI login page: what the CLI may do once approved. Shown with a check mark.
 #: src/app/[lang]/device/cli-login-grant.tsx
@@ -2168,7 +2168,7 @@ msgstr "Zaloguj się do CLI Zoonka"
 #: src/app/[lang]/device/page.tsx
 msgctxt "Uqx4FV"
 msgid "Log in first. You’ll come back here to approve it."
-msgstr ""
+msgstr "Najpierw się zaloguj. Wrócisz tutaj, aby zatwierdzić tę operację."
 
 #: src/app/[lang]/error.tsx
 #: src/components/errors/global-error-content.tsx
@@ -2179,52 +2179,52 @@ msgstr "Przejdź na stronę główną"
 #: src/app/[lang]/join/[invitationId]/join-button.tsx
 msgctxt "join.P6PLpi"
 msgid "Join"
-msgstr ""
+msgstr "Dołącz"
 
 #: src/app/[lang]/join/[invitationId]/join-button.tsx
 msgctxt "join.xco6ZW"
 msgid "That didn’t work. Reload this page and try again."
-msgstr ""
+msgstr "Coś poszło nie tak. Odśwież tę stronę i spróbuj ponownie."
 
 #: src/app/[lang]/join/[invitationId]/page.tsx
 msgctxt "NmP9VI"
 msgid "Join a team"
-msgstr ""
+msgstr "Dołącz do zespołu"
 
 #: src/app/[lang]/join/[invitationId]/page.tsx
 msgctxt "kzkrcl"
 msgid "This invitation isn’t for this account"
-msgstr ""
+msgstr "To zaproszenie nie jest przeznaczone dla tego konta"
 
 #: src/app/[lang]/join/[invitationId]/page.tsx
 msgctxt "ToevCK"
 msgid "You’re logged in as {email}. It may be for another email, or it may have expired."
-msgstr ""
+msgstr "Zalogowano na konto {email}. Zaproszenie może być na inny adres e-mail albo mogło stracić ważność."
 
 #: src/app/[lang]/join/[invitationId]/page.tsx
 msgctxt "xULGyE"
 msgid "Use another account"
-msgstr ""
+msgstr "Użyj innego konta"
 
 #: src/app/[lang]/join/[invitationId]/page.tsx
 msgctxt "Ct0v6w"
 msgid "{name} invited you as an admin."
-msgstr ""
+msgstr "{name} zaprasza cię do zespołu w roli administratora."
 
 #: src/app/[lang]/join/[invitationId]/page.tsx
 msgctxt "lPuYPr"
 msgid "{name} invited you as a member."
-msgstr ""
+msgstr "{name} zaprasza cię do zespołu jako członka."
 
 #: src/app/[lang]/join/[invitationId]/page.tsx
 msgctxt "VF9fCK"
 msgid "{name} invited you as an owner."
-msgstr ""
+msgstr "{name} zaprasza cię do zespołu w roli właściciela."
 
 #: src/app/[lang]/join/[invitationId]/page.tsx
 msgctxt "1s-TYB"
 msgid "Join {company}?"
-msgstr ""
+msgstr "Dołączyć do {company}?"
 
 #: src/app/[lang]/m/[code]/page.tsx
 msgctxt "mindMapMaker.XZfQsi"
@@ -2422,101 +2422,101 @@ msgstr "Spróbuj ponownie"
 #: src/components/brands/brand-profile-page.tsx
 msgctxt "9AcATF"
 msgid "Jobs"
-msgstr ""
+msgstr "Oferty pracy"
 
 #. On the page of a brand Zoonk wrote about, to someone who works at that company. {brand} is its name. <em> marks the part on its own line.
 #: src/components/brands/brand-profile-page.tsx
 msgctxt "hFM_Ly"
 msgid "Work at {brand}? <em>Make this page yours.</em>"
-msgstr ""
+msgstr "Pracujesz w {brand}? <em>Przejmij tę stronę.</em>"
 
 #. The gray example after “I want to” in the box on a brand's page. {product} is something it makes, like “Lumen One”.
 #: src/components/brands/brand-profile-page.tsx
 msgctxt "ye9pTv"
 msgid "get started with {product}"
-msgstr ""
+msgstr "zacznij korzystać z {product}"
 
 #. The question on a brand's page. {product} is something it makes, like “Lumen One”. <em> marks the part on its own line.
 #: src/components/brands/brand-profile-page.tsx
 msgctxt "QnTVn9"
 msgid "What do you want to do <em>with {product}?</em>"
-msgstr ""
+msgstr "Co chcesz robić <em>z {product}?</em>"
 
 #. Under the box on the page of a brand that didn't make it. {brand} is the company's name.
 #: src/components/brands/brand-profile-page.tsx
 msgctxt "W6aCkZ"
 msgid "Made by Zoonk, not by {brand}."
-msgstr ""
+msgstr "Stworzył to Zoonk, a nie {brand}."
 
 #. The question on a company's page when it has none in this language. {brand} is its name.
 #: src/components/brands/brand-profile-page.tsx
 msgctxt "k-5zwH"
 msgid "What do you want to do with {brand}?"
-msgstr ""
+msgstr "Co chcesz robić z {brand}?"
 
 #. A link to the company's own learning site. {brand} is its name.
 #: src/components/brands/brand-profile-page.tsx
 msgctxt "frqbfM"
 msgid "Go to {brand}’s own page"
-msgstr ""
+msgstr "Przejdź na własną stronę {brand}"
 
 #. Starts the sentence a visitor finishes in the search box on the page that lists brands, such as “I use my camera”.
 #: src/components/brands/brand-search.tsx
 msgctxt "uZ_MNg"
 msgid "I use"
-msgstr ""
+msgstr "Używam"
 
 #. The gray example after “I use” in the search box on the page that lists brands.
 #: src/components/brands/brand-search.tsx
 msgctxt "KY22Yg"
 msgid "my camera, my booking app…"
-msgstr ""
+msgstr "mojego aparatu, mojej aplikacji do rezerwacji…"
 
 #. The button that searches the list of brands.
 #: src/components/brands/brand-search.tsx
 msgctxt "qbwJ1I"
 msgid "Find it"
-msgstr ""
+msgstr "Znajdź"
 
 #: src/components/brands/brand-search.tsx
 msgctxt "UaRGHD"
 msgid "Made by Zoonk"
-msgstr ""
+msgstr "Stworzone przez Zoonk"
 
 #. Shown when no brand on the list matches what the visitor typed in its search. {query} is what they typed.
 #: src/components/brands/brand-search.tsx
 msgctxt "bKArji"
 msgid "“{query}” isn’t here yet."
-msgstr ""
+msgstr "„{query}” jeszcze tu nie ma."
 
 #: src/components/brands/brand-search.tsx
 msgctxt "WO0oNx"
 msgid "Say what you want to do with it, and we’ll build your plan."
-msgstr ""
+msgstr "Powiedz, co chcesz z tym robić, a przygotujemy twój plan."
 
 #. Opens Zoonk's site for companies that want a page where their customers learn. “Zoonk” is our name.
 #: src/components/brands/brands-link.tsx
 msgctxt "-l-zqQ"
 msgid "Zoonk for Brands"
-msgstr ""
+msgstr "Zoonk dla firm"
 
 #. The headline of the page that lists brands: learn to use a thing from the company that makes it. <em> marks the part on its own line.
 #: src/components/brands/brands-page.tsx
 #: src/lib/metadata/page-opengraph-image.tsx
 msgctxt "ggjU2f"
 msgid "Learn it from <em>who makes it.</em>"
-msgstr ""
+msgstr "Naucz się obsługi <em>u producenta.</em>"
 
 #. At the end of the page that lists brands, to a company that makes a product. <em> marks the part on its own line.
 #: src/components/brands/brands-page.tsx
 msgctxt "mk4aIR"
 msgid "Make something? <em>Teach people to use it.</em>"
-msgstr ""
+msgstr "Tworzysz coś? <em>Naucz ludzi, jak z tego korzystać.</em>"
 
 #: src/components/brands/company-box.tsx
 msgctxt "publicGoal.mibtMa"
 msgid "Add a file or link"
-msgstr ""
+msgstr "Dodaj plik lub link"
 
 #: src/components/brands/company-box.tsx
 #: src/components/brands/company-scene.tsx
@@ -3787,7 +3787,7 @@ msgstr "Kursy"
 #: src/components/marketing/marketing-sheet.tsx
 msgctxt "marketing.jWfWEA"
 msgid "Brands"
-msgstr ""
+msgstr "Marki"
 
 #: src/components/marketing/marketing-menus.tsx
 #: src/components/marketing/marketing-sheet.tsx
@@ -6539,7 +6539,7 @@ msgstr "Szkoła i studia: plan nauki oparty na materiałach z zajęć | Zoonk"
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.cKqq4z"
 msgid "We couldn’t send a code. Try again."
-msgstr ""
+msgstr "Nie udało się wysłać kodu. Spróbuj ponownie."
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.QNbzsf"
@@ -6554,7 +6554,7 @@ msgstr "Ponownie wysłaliśmy ci e-mail."
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.IlMuZH"
 msgid "That didn’t work. Try again."
-msgstr ""
+msgstr "Coś poszło nie tak. Spróbuj ponownie."
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.ldhOgu"
@@ -6584,7 +6584,7 @@ msgstr "Sprawdź pocztę"
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.kMLWBg"
 msgid "To set up a passkey, enter the code we sent to {email}."
-msgstr ""
+msgstr "Aby skonfigurować klucz dostępu, wpisz kod wysłany na adres {email}."
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.5UeJRL"
@@ -6599,7 +6599,7 @@ msgstr "Wyślij nowy kod"
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.q5Xl0M"
 msgid "Verify"
-msgstr ""
+msgstr "Zweryfikuj"
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.qs4xBq"
@@ -6614,17 +6614,17 @@ msgstr "Anuluj"
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.S3Jskc"
 msgid "Set up a passkey"
-msgstr ""
+msgstr "Skonfiguruj klucz dostępu"
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.xUOU1v"
 msgid "You’ll use it on zoonk.com to approve changes."
-msgstr ""
+msgstr "Będziesz go używać na zoonk.com, aby zatwierdzać zmiany."
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.M1PHRw"
 msgid "Create passkey"
-msgstr ""
+msgstr "Utwórz klucz dostępu"
 
 #: src/components/pricing/free-plan.tsx
 msgctxt "d82w2J"

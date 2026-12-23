@@ -11,11 +11,6 @@ msgctxt "-8iIYU"
 msgid "Reasoning: {arg1}"
 msgstr "理由付け：{arg1}"
 
-#. TalkBack's name for a Copy button. %1$s is the field it copies, such as "Credential ID".
-msgctxt "-FMcnp"
-msgid "Copy {arg1}"
-msgstr "{arg1}をコピーする"
-
 #. What the buddy wears: diamond glasses
 msgctxt "-FQPSA"
 msgid "Diamond glasses"
@@ -630,6 +625,11 @@ msgstr "**{arg2}**問中**{arg1}**問正解"
 msgctxt "8e8lRB"
 msgid "Baby"
 msgstr "赤ちゃん"
+
+#. Read by screen readers on the spinner at the end of the list.
+msgctxt "8tBbDR"
+msgid "Loading more brands…"
+msgstr "ブランドをさらに読み込んでいます…"
 
 #. Under an exam's days, in its last 30: how long until it
 msgctxt "8wq5UZ"
@@ -2107,13 +2107,6 @@ msgctxt "Yt-2KP"
 msgid "{count, plural, one {# character left} other {# characters left}}"
 msgstr "{count, plural, other {あと#文字入力できます}}"
 
-#. Part of the text the learner posts: how many lessons they studied. %1$s is the number.
-#. Ends the row "Then: Picking dividend payers": how many lessons it has.
-#. A calendar day's value for a day the learner studied without finishing a lesson.
-msgctxt "Yvq_iZ"
-msgid "{count, plural, one {{arg1} lesson} other {{arg1} lessons}}"
-msgstr "{count, plural, other {{arg1}レッスン}}"
-
 #. VoiceOver action on a step to order
 #. Moves a corner down
 msgctxt "Yx6LnQ"
@@ -2522,6 +2515,11 @@ msgstr "少し難しい問題ですね。{arg1}に別の説明をしてもらえ
 msgctxt "dUNs7Y"
 msgid "{count, plural, one {# question left} other {# questions left}}"
 msgstr "{count, plural, other {残り#問}}"
+
+#. The list of brands didn't load
+msgctxt "dW0m_F"
+msgid "Brands didn’t load"
+msgstr "ブランドを読み込めませんでした"
 
 msgctxt "dYzgUy"
 msgid "Mind map saved"

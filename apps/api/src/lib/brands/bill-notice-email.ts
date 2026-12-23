@@ -47,7 +47,7 @@ async function writeNotice(notice: OwedBillNotice): Promise<Words> {
         description:
           "Email to a company's owners. {limit} is the monthly limit they chose for the whole bill.",
         message:
-          "You set a {limit} limit. Until next month, new lessons use each learner’s own plan. Lessons already started keep going.",
+          "You set a {limit} limit. Until next month, new lessons use each learner’s own Zoonk plan. Lessons already started keep going.",
         values: { limit },
       }),
       title: t({
@@ -60,7 +60,7 @@ async function writeNotice(notice: OwedBillNotice): Promise<Words> {
       body: t({
         description: "Email to a company's owners. {date} is a day, such as December 29.",
         message:
-          "Update your card by {date}. After that, new lessons will use each learner’s own plan.",
+          "Update your card by {date}. After that, new lessons will use each learner’s own Zoonk plan.",
         values: { date: formatDay(notice.sponsorEndsAt, locale) },
       }),
       title: t({

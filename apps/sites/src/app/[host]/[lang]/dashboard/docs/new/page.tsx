@@ -21,7 +21,7 @@ export default async function NewDocumentPage() {
 
   return (
     <DashboardChildPage
-      back={{ href: "/dashboard/docs", label: t("Docs") }}
+      back={{ href: "/dashboard/docs", label: t("Documents") }}
       measure="column"
       title={t("Add a document")}
     >

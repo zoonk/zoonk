@@ -11,11 +11,6 @@ msgctxt "-8iIYU"
 msgid "Reasoning: {arg1}"
 msgstr "설명: {arg1}"
 
-#. TalkBack's name for a Copy button. %1$s is the field it copies, such as "Credential ID".
-msgctxt "-FMcnp"
-msgid "Copy {arg1}"
-msgstr "{arg1} 복사"
-
 #. What the buddy wears: diamond glasses
 msgctxt "-FQPSA"
 msgid "Diamond glasses"
@@ -630,6 +625,11 @@ msgstr "**{arg2}**문제 중 **{arg1}**문제 정답"
 msgctxt "8e8lRB"
 msgid "Baby"
 msgstr "아기"
+
+#. Read by screen readers on the spinner at the end of the list.
+msgctxt "8tBbDR"
+msgid "Loading more brands…"
+msgstr "브랜드를 더 불러오고 있어요…"
 
 #. Under an exam's days, in its last 30: how long until it
 msgctxt "8wq5UZ"
@@ -2107,13 +2107,6 @@ msgctxt "Yt-2KP"
 msgid "{count, plural, one {# character left} other {# characters left}}"
 msgstr "{count, plural, other {남은 글자 수: #개}}"
 
-#. Part of the text the learner posts: how many lessons they studied. %1$s is the number.
-#. Ends the row "Then: Picking dividend payers": how many lessons it has.
-#. A calendar day's value for a day the learner studied without finishing a lesson.
-msgctxt "Yvq_iZ"
-msgid "{count, plural, one {{arg1} lesson} other {{arg1} lessons}}"
-msgstr "{count, plural, other {레슨 {arg1}개}}"
-
 #. VoiceOver action on a step to order
 #. Moves a corner down
 msgctxt "Yx6LnQ"
@@ -2522,6 +2515,11 @@ msgstr "이 문제는 좀 어려워요. {arg1}(이)가 다른 방식으로 설�
 msgctxt "dUNs7Y"
 msgid "{count, plural, one {# question left} other {# questions left}}"
 msgstr "{count, plural, other {남은 질문 #개}}"
+
+#. The list of brands didn't load
+msgctxt "dW0m_F"
+msgid "Brands didn’t load"
+msgstr "브랜드를 불러오지 못했어요"
 
 msgctxt "dYzgUy"
 msgid "Mind map saved"

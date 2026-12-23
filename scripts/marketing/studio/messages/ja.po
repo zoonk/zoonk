@@ -133,432 +133,432 @@ msgstr "Zoonk Plusが必要です"
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.kdAhOr"
 msgid "Guests abroad see no free times"
-msgstr ""
+msgstr "海外のゲストには空き時間が表示されない"
 
 #: src/demo/brand-dashboard.tsx
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.3Ret8M"
 msgid "Problems"
-msgstr ""
+msgstr "課題"
 
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.ZugmWa"
 msgid "Book a room with the meeting"
-msgstr ""
+msgstr "会議室も一緒に予約する"
 
 #. Over problems a company's customers have that no lesson answers yet.
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.vzZDNU"
 msgid "Needs a lesson"
-msgstr ""
+msgstr "レッスンが必要"
 
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.OJ6_Uk"
 msgid "Share meetings across a team"
-msgstr ""
+msgstr "チーム内で会議を共有する"
 
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.cKNjZP"
 msgid "Stop people booking at the last minute"
-msgstr ""
+msgstr "直前の予約を防ぐ"
 
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.8MvcwB"
 msgid "Take payment before a call"
-msgstr ""
+msgstr "通話前に支払いを受け取る"
 
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.NdjxQd"
 msgid "Send a reminder by text"
-msgstr ""
+msgstr "SMSでリマインダーを送る"
 
 #. Over problems a company's customers have that a lesson already answers.
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.jBT2Gq"
 msgid "Has a lesson"
-msgstr ""
+msgstr "レッスンがある"
 
 #: src/demo/brand-dashboard.tsx
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.Tpy00S"
 msgid "People"
-msgstr ""
+msgstr "利用者"
 
 #. Downloads the list of people.
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.SVwJTM"
 msgid "Export"
-msgstr ""
+msgstr "エクスポート"
 
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.2XDuH4"
 msgid "Everyone"
-msgstr ""
+msgstr "全員"
 
 #. People who follow a company to hear what's new.
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.cPIKU2"
 msgid "Following"
-msgstr ""
+msgstr "フォロー中"
 
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.n7xPkB"
 msgid "{count, plural, one {# lesson} other {# lessons}}"
-msgstr ""
+msgstr "{count, plural, other {#レッスン}}"
 
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.RyCW0g"
 msgid "{count, plural, one {# page} other {# pages}}"
-msgstr ""
+msgstr "{count, plural, other {#ページ}}"
 
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.2_2yg-"
 msgid "Add"
-msgstr ""
+msgstr "追加"
 
 #. A company's documents.
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo._6_sPX"
 msgid "Docs"
-msgstr ""
+msgstr "資料"
 
 #. A document's file name.
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.oN8x5T"
 msgid "Support playbook.pdf"
-msgstr ""
+msgstr "サポート対応手順.pdf"
 
 #. Only the company's team sees this document.
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.viXE32"
 msgid "Private"
-msgstr ""
+msgstr "非公開"
 
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.m826WB"
 msgid "New course"
-msgstr ""
+msgstr "新しいコース"
 
 #. Finishes “People will be able to”, as an example of a course to ask for.
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.Smgdyb"
 msgid "book guests in other time zones…"
-msgstr ""
+msgstr "別のタイムゾーンから海外のゲストが予約できる…"
 
 #. Starts the sentence a company finishes to ask for a course: “People will be able to book guests in other time zones”.
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.rWYmbM"
 msgid "People will be able to"
-msgstr ""
+msgstr "利用者が"
 
 #. Over things a company's customers ask for, each finishing the sentence.
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.NHLtYW"
 msgid "People keep asking to"
-msgstr ""
+msgstr "よくリクエストされること"
 
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.l1Znog"
 msgid "Let guests abroad book me"
-msgstr ""
+msgstr "海外のゲストからも予約を受け付ける"
 
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.Cv7xkS"
 msgid "Connect two calendars"
-msgstr ""
+msgstr "2つのカレンダーを連携する"
 
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.F8Dbf1"
 msgid "Your bike shop"
-msgstr ""
+msgstr "自転車店"
 
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.XTQiEh"
 msgid "Your booking app"
-msgstr ""
+msgstr "予約アプリ"
 
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.lvutaP"
 msgid "Your company"
-msgstr ""
+msgstr "企業"
 
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.crqK-_"
 msgid "Your roastery"
-msgstr ""
+msgstr "コーヒー焙煎所"
 
 #. A made-up company that makes robots.
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.totIUj"
 msgid "Your robots"
-msgstr ""
+msgstr "ロボットメーカー"
 
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.ejEGdx"
 msgid "Home"
-msgstr ""
+msgstr "ホーム"
 
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.R85gsW"
 msgid "Courses"
-msgstr ""
+msgstr "コース"
 
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.I5NMJ8"
 msgid "More"
-msgstr ""
+msgstr "その他"
 
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.zWgbGg"
 msgid "Today"
-msgstr ""
+msgstr "今日"
 
 #: src/demo/brand-frame.tsx
 #: src/demo/brand-plan.tsx
 msgctxt "brandDemo.fz0z4c"
 msgid "Plan"
-msgstr ""
+msgstr "学習計画"
 
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.xmcVZ0"
 msgid "Search"
-msgstr ""
+msgstr "検索"
 
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.mibtMa"
 msgid "Add a file or link"
-msgstr ""
+msgstr "ファイルまたはリンクを追加"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.a9Ylns"
 msgid "make iced coffee that isn’t watery…"
-msgstr ""
+msgstr "水っぽくならないアイスコーヒーを作る…"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.lnZvgd"
 msgid "I want to"
-msgstr ""
+msgstr "したいこと"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.Lm22xE"
 msgid "What do you want your coffee to taste like?"
-msgstr ""
+msgstr "どんな味のコーヒーにしたいですか？"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.E_LbZs"
 msgid "load a machine overnight…"
-msgstr ""
+msgstr "夜間に機械を動かす…"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.cvr2V8"
 msgid "What do you want to automate?"
-msgstr ""
+msgstr "何を自動化したいですか？"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.9pb2fs"
 msgid "get paid before every call…"
-msgstr ""
+msgstr "会話の前に支払いを済ませてもらう…"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.xAcgfq"
 msgid "What do you want to schedule?"
-msgstr ""
+msgstr "何の予定を組みたいですか？"
 
 #. A photo's file name.
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.8EAUfV"
 msgid "my-chain.jpg"
-msgstr ""
+msgstr "my-chain.jpg"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.141KTD"
 msgid "stop my chain slipping on hills"
-msgstr ""
+msgstr "坂道でチェーンが外れないようにする"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.qYRSfL"
 msgid "What do you want to fix?"
-msgstr ""
+msgstr "何を直したいですか？"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.z0Gr_R"
 msgid "Here’s what we understood"
-msgstr ""
+msgstr "わかったこと"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.BUxbAO"
 msgid "Your goal"
-msgstr ""
+msgstr "目標"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.PHD0uD"
 msgid "Stop the chain slipping on hills"
-msgstr ""
+msgstr "坂道でチェーンが外れないようにする"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.ojy0Aw"
 msgid "Your photo"
-msgstr ""
+msgstr "写真"
 
 #. What was read from a photo of a bike's chain and gears.
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.yiXkqg"
 msgid "The middle ring looks worn"
-msgstr ""
+msgstr "真ん中のギアがすり減っているようです"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.aUDDkG"
 msgid "What will help"
-msgstr ""
+msgstr "役立つもの"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.3C8MCN"
 msgid "Chain checker"
-msgstr ""
+msgstr "チェーンチェッカー"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.pS0WH9"
 msgid "See how worn it is"
-msgstr ""
+msgstr "摩耗具合を調べる"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.j5zNcZ"
 msgid "A new chain"
-msgstr ""
+msgstr "新しいチェーン"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.cXnq4H"
 msgid "Pick one that fits your gears"
-msgstr ""
+msgstr "ギアに合うものを選ぶ"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.BeYU44"
 msgid "Chain tool"
-msgstr ""
+msgstr "チェーン工具"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.ew4ad3"
 msgid "Swap it at home"
-msgstr ""
+msgstr "自宅で交換する"
 
 #: src/demo/brand-pages.tsx
 #: src/demo/brand-plan.tsx
 msgctxt "brandDemo.TY987a"
 msgid "Developer Support Engineer"
-msgstr ""
+msgstr "開発者サポートエンジニア"
 
 #. Where a job is done.
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.ujaB7H"
 msgid "Where"
-msgstr ""
+msgstr "勤務形態"
 
 #. A job done from home.
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.JJBzhX"
 msgid "Remote"
-msgstr ""
+msgstr "リモート勤務"
 
 #. The team a job is in.
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.wsUmh9"
 msgid "Team"
-msgstr ""
+msgstr "チーム"
 
 #. A company's customer support team.
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.HqRNN8"
 msgid "Support"
-msgstr ""
+msgstr "カスタマーサポート"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.x6gKF7"
 msgid "What you’d do"
-msgstr ""
+msgstr "仕事内容"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.ft0TQM"
 msgid "Answer app developers"
-msgstr ""
+msgstr "アプリ開発者からの問い合わせに答える"
 
 #: src/demo/brand-pages.tsx
 #: src/demo/brand-plan.tsx
 msgctxt "brandDemo.HhGO2o"
 msgid "Find out why a purchase failed"
-msgstr ""
+msgstr "購入が失敗した原因を調べる"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.jhePPC"
 msgid "Turn answers into docs"
-msgstr ""
+msgstr "回答をドキュメントにまとめる"
 
 #: src/demo/brand-pieces.tsx
 msgctxt "brandDemo.RSYh_h"
 msgid "You, in Berlin"
-msgstr ""
+msgstr "ベルリンにいるあなた"
 
 #: src/demo/brand-pieces.tsx
 msgctxt "brandDemo.OT08i2"
 msgid "Your guest, in São Paulo"
-msgstr ""
+msgstr "サンパウロにいるゲスト"
 
 #: src/demo/brand-pieces.tsx
 msgctxt "brandDemo.-ACR1E"
 msgid "Find hours that work in both cities"
-msgstr ""
+msgstr "2つの都市で都合の合う時間を見つける"
 
 #: src/demo/brand-pieces.tsx
 msgctxt "brandDemo.-khQS7"
 msgid "How strong do you like it?"
-msgstr ""
+msgstr "どのくらい濃いコーヒーが好きですか？"
 
 #. How strong a coffee is.
 #: src/demo/brand-pieces.tsx
 msgctxt "brandDemo.r0q_a1"
 msgid "Balanced"
-msgstr ""
+msgstr "ほどよい濃さ"
 
 #: src/demo/brand-pieces.tsx
 msgctxt "brandDemo.79UOw1"
 msgid "20 g coffee, 320 g water"
-msgstr ""
+msgstr "コーヒー20g、水320g"
 
 #: src/demo/brand-pieces.tsx
 msgctxt "brandDemo.M7KMFG"
 msgid "Move the robot until it reaches both boxes"
-msgstr ""
+msgstr "ロボットを動かして、2つの箱に届かせる"
 
 #: src/demo/brand-plan.tsx
 msgctxt "brandDemo.QU002v"
 msgid "How app subscriptions work"
-msgstr ""
+msgstr "アプリのサブスクリプションの仕組み"
 
 #: src/demo/brand-plan.tsx
 msgctxt "brandDemo.Iu96z2"
 msgid "What your product does"
-msgstr ""
+msgstr "製品でできること"
 
 #: src/demo/brand-plan.tsx
 msgctxt "brandDemo.AVa5HE"
 msgid "Answer an upset developer"
-msgstr ""
+msgstr "怒っている開発者に対応する"
 
 #: src/demo/brand-plan.tsx
 msgctxt "brandDemo.TalwEL"
 msgid "Practice interview"
-msgstr ""
+msgstr "面接の練習"
 
 #. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for brands”, our service for companies.
 #: src/demo/brand-share-card.tsx
 msgctxt "brandDemo.sNPsH1"
 msgid "for brands"
-msgstr ""
+msgstr "法人向け"
 
 #. The companies' site's headline: what a company does, then what it gets, a place where its customers learn. <em> marks the part on its own line.
 #: src/demo/brand-share-card.tsx
 msgctxt "brandDemo.lQDr1k"
 msgid "Type your website. <em>Get your academy.</em>"
-msgstr ""
+msgstr "ウェブサイトを入力。<em>学びの場を作る。</em>"
 
 #. The city name London, where an example practice call is set.
 #: src/demo/demo-call-story.ts

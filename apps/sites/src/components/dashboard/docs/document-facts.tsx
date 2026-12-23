@@ -23,7 +23,7 @@ export function DocumentFacts({
   const facts = [
     use && { name: t("For"), value: use.label },
     (count || document.reading) && {
-      name: t("Length"),
+      name: t("Size"),
       value: (
         <span className="flex items-center gap-2">
           {count ?? t("Reading")}

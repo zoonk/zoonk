@@ -10,13 +10,13 @@ msgstr ""
 #: src/app/auth/[locale]/claim/claim-code-form.tsx
 msgctxt "5ZwYlU"
 msgid "That code isn’t right."
-msgstr ""
+msgstr "코드가 올바르지 않아요."
 
 #. When too many codes were emailed to people at one company, so no more go out for now.
 #: src/app/auth/[locale]/claim/claim-code-form.tsx
 msgctxt "GIgwya"
 msgid "We can’t send more codes for now. Go back and show it another way."
-msgstr ""
+msgstr "지금은 코드를 더 보낼 수 없어요. 돌아가서 다른 방법으로 인증해 주세요."
 
 #: src/app/auth/[locale]/claim/claim-code-form.tsx
 #: src/app/auth/[locale]/otp/otp-form.tsx
@@ -34,17 +34,17 @@ msgstr "이메일을 확인하세요"
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "uk2aYJ"
 msgid "Which company?"
-msgstr ""
+msgstr "어느 기업인가요?"
 
 #: src/app/auth/[locale]/connect/connect-form.tsx
 msgctxt "wdrFbL"
 msgid "{tool} can read your page, your courses and what customers ask, with the names and emails they share with you. It can suggest edits, and nothing changes until your team approves."
-msgstr ""
+msgstr "{tool}에서 페이지와 코스, 고객이 문의한 내용을 확인할 수 있어요. 고객이 알려 준 이름과 이메일도 볼 수 있어요. 수정 사항을 제안할 수 있지만, 팀에서 승인하기 전까지는 아무것도 바뀌지 않아요."
 
 #: src/app/auth/[locale]/connect/connect-form.tsx
 msgctxt "-vVZ_G"
 msgid "Connect"
-msgstr ""
+msgstr "연결"
 
 #: src/app/auth/[locale]/connect/connect-form.tsx
 msgctxt "47FYwb"
@@ -54,12 +54,12 @@ msgstr "취소"
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "ecG_B5"
 msgid "Connect your AI tool"
-msgstr ""
+msgstr "AI 도구 연결"
 
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "EXjBpj"
 msgid "Go back to your AI tool and connect again."
-msgstr ""
+msgstr "AI 도구로 돌아가 다시 연결해 주세요."
 
 #: src/app/auth/[locale]/connect/page.tsx
 #: src/app/auth/[locale]/untrusted-origin/page.tsx
@@ -70,17 +70,17 @@ msgstr "링크를 열 수 없어요"
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "ZQo9mJ"
 msgid "You have no company page yet"
-msgstr ""
+msgstr "아직 기업 페이지가 없어요"
 
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "N5vmSf"
 msgid "Make one, or ask your company’s owner to invite you."
-msgstr ""
+msgstr "기업 페이지를 만들거나 기업 소유자에게 초대를 요청해 보세요."
 
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "Oz0NAD"
 msgid "Connect to {company}?"
-msgstr ""
+msgstr "{company}에 연결할까요?"
 
 #: src/app/auth/[locale]/layout.tsx
 msgctxt "dqGyqS"
@@ -91,13 +91,13 @@ msgstr "Zoonk 로그인"
 #: src/app/auth/[locale]/login/company/page.tsx
 msgctxt "Kotmk7"
 msgid "{company} gets your name, email, questions and progress, and can email you."
-msgstr ""
+msgstr "{company}에서 내 이름과 이메일, 질문, 진도를 확인할 수 있고 이메일도 보낼 수 있어요."
 
 #. Title of sign-up for someone who already has a plan and would lose it.
 #: src/app/auth/[locale]/login/company/page.tsx
 msgctxt "5K4tT1"
 msgid "Save your plan"
-msgstr ""
+msgstr "계획 저장"
 
 #: src/app/auth/[locale]/login/company/page.tsx
 #: src/app/auth/[locale]/login/login-screen.tsx
@@ -150,13 +150,13 @@ msgstr "계속하기"
 #: src/app/auth/[locale]/login/failed/page.tsx
 msgctxt "a5f73J"
 msgid "We couldn’t log you in"
-msgstr ""
+msgstr "로그인하지 못했어요"
 
 #. Under “We couldn’t log you in”. What the person did before logging in, such as their plan, is still there.
 #: src/app/auth/[locale]/login/failed/page.tsx
 msgctxt "Br0wvT"
 msgid "Something went wrong on our side. Nothing you did is lost."
-msgstr ""
+msgstr "저희 쪽에서 문제가 생겼어요. 지금까지 하신 내용은 사라지지 않았어요."
 
 #: src/app/auth/[locale]/login/failed/try-again-link.tsx
 msgctxt "FazwRl"
@@ -249,7 +249,7 @@ msgstr "Zoonk 페이지로 돌아가기"
 #: src/components/auth-frame.tsx
 msgctxt "tr8eOK"
 msgid "Back to {company}"
-msgstr ""
+msgstr "{company} 화면으로 돌아가기"
 
 #: src/components/code-entry-form.tsx
 msgctxt "53BU5b"
@@ -311,55 +311,55 @@ msgstr "Zoonk 열기"
 #: src/lib/brands/bill-notice-email.ts
 msgctxt "ib1gde"
 msgid "Open billing"
-msgstr ""
+msgstr "청구 내역 열기"
 
 #. Email to a company's owners. {limit} is the monthly limit they chose for the whole bill.
 #: src/lib/brands/bill-notice-email.ts
 msgctxt "iVQVrF"
 msgid "This month is at {total} of your {limit} limit."
-msgstr ""
+msgstr "이번 달 사용액은 {limit} 한도 중 {total}이에요."
 
 #. Email subject. {company} is the company whose bill it is.
 #: src/lib/brands/bill-notice-email.ts
 msgctxt "S7Eedn"
 msgid "{company} is close to its monthly limit"
-msgstr ""
+msgstr "{company}의 월 한도에 가까워졌어요"
 
 #. Email to a company's owners. {limit} is the monthly limit they chose for the whole bill.
 #: src/lib/brands/bill-notice-email.ts
-msgctxt "zkobxP"
-msgid "You set a {limit} limit. Until next month, new lessons use each learner’s own plan. Lessons already started keep going."
-msgstr ""
+msgctxt "7izYwE"
+msgid "You set a {limit} limit. Until next month, new lessons use each learner’s own Zoonk plan. Lessons already started keep going."
+msgstr "{limit} 한도를 설정하셨어요. 다음 달까지 새 레슨에는 각 학습자의 Zoonk 요금제가 적용돼요. 이미 시작한 레슨은 계속 진행돼요."
 
 #. Email subject. {company} is the company whose bill it is.
 #: src/lib/brands/bill-notice-email.ts
 msgctxt "Tk7jdB"
 msgid "{company} reached its monthly limit"
-msgstr ""
+msgstr "{company}의 월 한도에 도달했어요"
 
 #. Email to a company's owners. {date} is a day, such as December 29.
 #: src/lib/brands/bill-notice-email.ts
-msgctxt "M85xnl"
-msgid "Update your card by {date}. After that, new lessons will use each learner’s own plan."
-msgstr ""
+msgctxt "CfxHry"
+msgid "Update your card by {date}. After that, new lessons will use each learner’s own Zoonk plan."
+msgstr "{date}까지 결제 카드를 업데이트해 주세요. 그 이후에는 새 레슨에 각 학습자의 Zoonk 요금제가 적용돼요."
 
 #. Email subject. {company} is the company whose bill it is.
 #: src/lib/brands/bill-notice-email.ts
 msgctxt "UdHF0I"
 msgid "{company}’s payment didn’t go through"
-msgstr ""
+msgstr "{company}의 결제가 처리되지 않았어요"
 
 #. Email to a company's owners who set no monthly limit.
 #: src/lib/brands/bill-notice-email.ts
 msgctxt "AVWTD5"
 msgid "It’s at {total} so far. You can set a monthly limit in Billing."
-msgstr ""
+msgstr "현재 사용액은 {total}이에요. 청구에서 월 한도를 설정할 수 있어요."
 
 #. Email subject. {company} is the company whose bill it is.
 #: src/lib/brands/bill-notice-email.ts
 msgctxt "h5X34C"
 msgid "{company}’s bill is much higher than last month"
-msgstr ""
+msgstr "{company}의 청구액이 지난달보다 훨씬 높아요"
 
 #. What a wrong answer to one question takes away, in a learner's exported mock exam file, like "−1 if wrong".
 #: src/lib/mock-export/export-score-words.ts

@@ -279,12 +279,12 @@ msgstr "Criar uma conta grátis"
 #: src/_components/data-note.tsx
 msgctxt "AZEEHw"
 msgid "From {file}"
-msgstr ""
+msgstr "Do arquivo {file}"
 
 #: src/_components/data-note.tsx
 msgctxt "8kodoy"
 msgid "From your file"
-msgstr ""
+msgstr "Do seu arquivo"
 
 #: src/_components/data-note.tsx
 msgctxt "9we_u3"
@@ -519,7 +519,7 @@ msgstr "Praticar"
 #: src/_components/gate-title.ts
 msgctxt "XZKATH"
 msgid "This isn’t available here"
-msgstr ""
+msgstr "Isso não está disponível aqui"
 
 #: src/_components/help-limit-notice.tsx
 #: src/speech/record-note.tsx
@@ -3079,23 +3079,23 @@ msgstr "Lutas vencidas"
 #: src/company/problem-box.tsx
 msgctxt "mibtMa"
 msgid "Add a file or link"
-msgstr ""
+msgstr "Adicionar arquivo ou link"
 
 #. The name of a line saying what we saw in the photo a person sent.
 #: src/company/request-facts.tsx
 msgctxt "ojy0Aw"
 msgid "Your photo"
-msgstr ""
+msgstr "Sua foto"
 
 #: src/company/request-facts.tsx
 msgctxt "aLfvFu"
 msgid "Your files"
-msgstr ""
+msgstr "Seus arquivos"
 
 #: src/company/request-facts.tsx
 msgctxt "_n9ikB"
 msgid "Your file"
-msgstr ""
+msgstr "Seu arquivo"
 
 #. The name of a line with what a person wants to get done, on a company's page.
 #: src/company/request-facts.tsx
@@ -3107,7 +3107,7 @@ msgstr "Seu objetivo"
 #: src/company/request-facts.tsx
 msgctxt "aUDDkG"
 msgid "What will help"
-msgstr ""
+msgstr "O que vai ajudar"
 
 #: src/company/want-label.tsx
 #: src/onboarding/entry/goal-box.tsx
@@ -4950,7 +4950,7 @@ msgstr "Sua prova"
 #: src/journey/plan-sections.tsx
 msgctxt "jWfWEA"
 msgid "Brands"
-msgstr ""
+msgstr "Marcas"
 
 #: src/journey/plan-sections.tsx
 #: src/mind-maps/not-made-yet.tsx
@@ -5260,7 +5260,7 @@ msgstr "Mais prática de fala em voz alta. Para ter uma conversa curta após cad
 #: src/language-aim/language-focus-words.ts
 msgctxt "YOFVSx"
 msgid "More speaking: practice you say out loud"
-msgstr ""
+msgstr "Mais prática de fala: exercícios para falar em voz alta"
 
 #. Titles the choice of what a language plan practices most: conversation, or every skill evenly.
 #: src/language-aim/language-focus-words.ts
@@ -9377,7 +9377,7 @@ msgstr "Pause um objetivo no seu Plano ou assine para estudar mais ao mesmo temp
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.2ZtHmU"
 msgid "Pause one in your Plan to start another."
-msgstr ""
+msgstr "Pause um objetivo no seu plano para começar outro."
 
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.bfkD6F"

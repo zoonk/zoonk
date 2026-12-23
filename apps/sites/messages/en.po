@@ -130,9 +130,9 @@ msgstr "Pages of courses"
 #: src/app/[host]/[lang]/dashboard/docs/new/page.tsx
 #: src/app/[host]/[lang]/dashboard/docs/page.tsx
 #: src/components/dashboard/dashboard-pages.ts
-msgctxt "_6_sPX"
-msgid "Docs"
-msgstr "Docs"
+msgctxt "vBlT6y"
+msgid "Documents"
+msgstr "Documents"
 
 #: src/app/[host]/[lang]/dashboard/docs/[documentId]/page.tsx
 #: src/components/site-palette.tsx
@@ -343,9 +343,9 @@ msgid "Billing"
 msgstr "Billing"
 
 #: src/app/[host]/[lang]/dashboard/settings/billing/page.tsx
-msgctxt "wI229C"
-msgid "Your subscription ends on {date}. Then new lessons use each learner’s own plan."
-msgstr "Your subscription ends on {date}. Then new lessons use each learner’s own plan."
+msgctxt "kmJP0x"
+msgid "Your subscription ends on {date}. Then new lessons use each learner’s own Zoonk plan."
+msgstr "Your subscription ends on {date}. Then new lessons use each learner’s own Zoonk plan."
 
 #: src/app/[host]/[lang]/dashboard/settings/languages/page.tsx
 #: src/components/dashboard/settings/settings-list.tsx
@@ -765,9 +765,9 @@ msgid "Lessons waiting to be rewritten"
 msgstr "Lessons waiting to be rewritten"
 
 #: src/components/dashboard/billing/limit-reached.tsx
-msgctxt "AONaFt"
-msgid "New lessons use each learner’s own plan until you raise it or a new month starts."
-msgstr "New lessons use each learner’s own plan until you raise it or a new month starts."
+msgctxt "6KjcAN"
+msgid "New lessons use each learner’s own Zoonk plan until you raise it or a new month starts."
+msgstr "New lessons use each learner’s own Zoonk plan until you raise it or a new month starts."
 
 #: src/components/dashboard/billing/limit-setting.tsx
 msgctxt "1wzpjw"
@@ -820,14 +820,14 @@ msgid "of {limit} since {date}"
 msgstr "of {limit} since {date}"
 
 #: src/components/dashboard/billing/payment-failed.tsx
-msgctxt "-W-aid"
-msgid "From {date}, new lessons use each learner’s own plan."
-msgstr "From {date}, new lessons use each learner’s own plan."
+msgctxt "xj8tI1"
+msgid "From {date}, new lessons use each learner’s own Zoonk plan."
+msgstr "From {date}, new lessons use each learner’s own Zoonk plan."
 
 #: src/components/dashboard/billing/public-address.tsx
-msgctxt "Vqc1Ov"
-msgid "Still open. Learners use their own plans."
-msgstr "Still open. Learners use their own plans."
+msgctxt "eVUCtr"
+msgid "Still open. Learners use their own Zoonk plan."
+msgstr "Still open. Learners use their own Zoonk plan."
 
 #: src/components/dashboard/changes/change-decision.tsx
 #: src/components/dashboard/courses/study-course-bar.tsx
@@ -958,9 +958,9 @@ msgstr "Not published"
 
 #: src/components/dashboard/changes/change-list.tsx
 #: src/components/dashboard/lesson-editor/lesson-history.tsx
-msgctxt "djJp6c"
-msgid "History"
-msgstr "History"
+msgctxt "jJ_VTG"
+msgid "Past changes"
+msgstr "Past changes"
 
 #: src/components/dashboard/changes/undo-change.tsx
 #: src/components/dashboard/use-publish.ts
@@ -1284,9 +1284,9 @@ msgid "For"
 msgstr "For"
 
 #: src/components/dashboard/docs/document-facts.tsx
-msgctxt "BACCkG"
-msgid "Length"
-msgstr "Length"
+msgctxt "agOXPD"
+msgid "Size"
+msgstr "Size"
 
 #: src/components/dashboard/docs/document-facts.tsx
 #: src/components/dashboard/docs/document-rows.tsx
@@ -1616,14 +1616,14 @@ msgid "Applicants need their own Zoonk subscription. An owner can change this."
 msgstr "Applicants need their own Zoonk subscription. An owner can change this."
 
 #: src/components/dashboard/jobs/jobs-options.tsx
-msgctxt "XcMaxi"
-msgid "Applicants pay"
-msgstr "Applicants pay"
+msgctxt "Z7kx_h"
+msgid "Applicants pay for themselves"
+msgstr "Applicants pay for themselves"
 
 #: src/components/dashboard/jobs/jobs-options.tsx
-msgctxt "GrzTgG"
-msgid "Pay for applicants"
-msgstr "Pay for applicants"
+msgctxt "R2j8wK"
+msgid "Your company pays for applicants"
+msgstr "Your company pays for applicants"
 
 #: src/components/dashboard/jobs/jobs-page-form.tsx
 msgctxt "Grvdwy"
@@ -1995,6 +1995,7 @@ msgctxt "SMZ_xh"
 msgid "Invite someone"
 msgstr "Invite someone"
 
+#. Names the choice of what someone may do on a company's team: member, admin or owner. Not a job.
 #: src/components/dashboard/settings/invite-form.tsx
 msgctxt "1ZgrhW"
 msgid "Role"

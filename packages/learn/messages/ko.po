@@ -279,12 +279,12 @@ msgstr "무료 계정 만들기"
 #: src/_components/data-note.tsx
 msgctxt "AZEEHw"
 msgid "From {file}"
-msgstr ""
+msgstr "출처: {file}"
 
 #: src/_components/data-note.tsx
 msgctxt "8kodoy"
 msgid "From your file"
-msgstr ""
+msgstr "내 파일에서"
 
 #: src/_components/data-note.tsx
 msgctxt "9we_u3"
@@ -519,7 +519,7 @@ msgstr "연습하기"
 #: src/_components/gate-title.ts
 msgctxt "XZKATH"
 msgid "This isn’t available here"
-msgstr ""
+msgstr "여기서는 이용할 수 없어요"
 
 #: src/_components/help-limit-notice.tsx
 #: src/speech/record-note.tsx
@@ -3079,23 +3079,23 @@ msgstr "승리한 대결"
 #: src/company/problem-box.tsx
 msgctxt "mibtMa"
 msgid "Add a file or link"
-msgstr ""
+msgstr "파일 또는 링크 추가"
 
 #. The name of a line saying what we saw in the photo a person sent.
 #: src/company/request-facts.tsx
 msgctxt "ojy0Aw"
 msgid "Your photo"
-msgstr ""
+msgstr "내 사진"
 
 #: src/company/request-facts.tsx
 msgctxt "aLfvFu"
 msgid "Your files"
-msgstr ""
+msgstr "내 파일"
 
 #: src/company/request-facts.tsx
 msgctxt "_n9ikB"
 msgid "Your file"
-msgstr ""
+msgstr "내 파일"
 
 #. The name of a line with what a person wants to get done, on a company's page.
 #: src/company/request-facts.tsx
@@ -3107,7 +3107,7 @@ msgstr "내 목표"
 #: src/company/request-facts.tsx
 msgctxt "aUDDkG"
 msgid "What will help"
-msgstr ""
+msgstr "도움이 되는 것"
 
 #: src/company/want-label.tsx
 #: src/onboarding/entry/goal-box.tsx
@@ -4950,7 +4950,7 @@ msgstr "내 시험"
 #: src/journey/plan-sections.tsx
 msgctxt "jWfWEA"
 msgid "Brands"
-msgstr ""
+msgstr "브랜드"
 
 #: src/journey/plan-sections.tsx
 #: src/mind-maps/not-made-yet.tsx
@@ -5260,7 +5260,7 @@ msgstr "소리 내어 말하는 연습을 더 많이 해요. 각 단원 후 짧�
 #: src/language-aim/language-focus-words.ts
 msgctxt "YOFVSx"
 msgid "More speaking: practice you say out loud"
-msgstr ""
+msgstr "말하기 연습 더하기: 소리 내어 말하는 문장 연습"
 
 #. Titles the choice of what a language plan practices most: conversation, or every skill evenly.
 #: src/language-aim/language-focus-words.ts
@@ -9377,7 +9377,7 @@ msgstr "계획에서 목표 하나를 일시 중지하거나 구독해서 더 �
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.2ZtHmU"
 msgid "Pause one in your Plan to start another."
-msgstr ""
+msgstr "다른 계획을 시작하려면 내 계획에서 하나를 일시 중지해 주세요."
 
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.bfkD6F"

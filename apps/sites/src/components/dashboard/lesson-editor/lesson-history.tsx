@@ -28,7 +28,7 @@ export function LessonHistory({ canUndo, history }: { canUndo: boolean; history:
 
   return shown.length > 0 ? (
     <PageSection>
-      <PageSectionTitle>{t("History")}</PageSectionTitle>
+      <PageSectionTitle>{t("Past changes")}</PageSectionTitle>
       <ListGroup>
         {shown.map(({ at, id, lines, proposer, undone }) => {
           const person = proposer ?? STAFF;

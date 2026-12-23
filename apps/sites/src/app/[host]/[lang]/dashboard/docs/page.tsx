@@ -41,7 +41,7 @@ async function Documents({ searchParams }: Pick<Props, "searchParams">) {
       {invite}
       <DocumentRows documents={documents} />
       <ListPages
-        label={t("Docs")}
+        label={t("Documents")}
         page={page}
         pages={pages}
         toHref={(number) => `/dashboard/docs?page=${number}`}
@@ -78,7 +78,7 @@ export default async function DocsPage({ searchParams }: Props) {
           <AddAction searchParams={searchParams} />
         </Suspense>
       }
-      title={t("Docs")}
+      title={t("Documents")}
     >
       <Suspense fallback={<RowsSkeleton />}>
         <Documents searchParams={searchParams} />

@@ -10,13 +10,13 @@ msgstr ""
 #: src/app/auth/[locale]/claim/claim-code-form.tsx
 msgctxt "5ZwYlU"
 msgid "That code isn’t right."
-msgstr ""
+msgstr "Ten kod jest nieprawidłowy."
 
 #. When too many codes were emailed to people at one company, so no more go out for now.
 #: src/app/auth/[locale]/claim/claim-code-form.tsx
 msgctxt "GIgwya"
 msgid "We can’t send more codes for now. Go back and show it another way."
-msgstr ""
+msgstr "Na razie nie możemy wysłać więcej kodów. Wróć i potwierdź to w inny sposób."
 
 #: src/app/auth/[locale]/claim/claim-code-form.tsx
 #: src/app/auth/[locale]/otp/otp-form.tsx
@@ -34,17 +34,17 @@ msgstr "Sprawdź pocztę"
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "uk2aYJ"
 msgid "Which company?"
-msgstr ""
+msgstr "Która firma?"
 
 #: src/app/auth/[locale]/connect/connect-form.tsx
 msgctxt "wdrFbL"
 msgid "{tool} can read your page, your courses and what customers ask, with the names and emails they share with you. It can suggest edits, and nothing changes until your team approves."
-msgstr ""
+msgstr "{tool} może czytać informacje o twojej stronie, kursach i pytaniach klientów, a także imiona i adresy e-mail, które ci udostępniają. Może proponować zmiany, które zostaną wprowadzone dopiero po zatwierdzeniu przez twój zespół."
 
 #: src/app/auth/[locale]/connect/connect-form.tsx
 msgctxt "-vVZ_G"
 msgid "Connect"
-msgstr ""
+msgstr "Połącz"
 
 #: src/app/auth/[locale]/connect/connect-form.tsx
 msgctxt "47FYwb"
@@ -54,12 +54,12 @@ msgstr "Anuluj"
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "ecG_B5"
 msgid "Connect your AI tool"
-msgstr ""
+msgstr "Połącz narzędzie AI"
 
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "EXjBpj"
 msgid "Go back to your AI tool and connect again."
-msgstr ""
+msgstr "Wróć do narzędzia AI i połącz je ponownie."
 
 #: src/app/auth/[locale]/connect/page.tsx
 #: src/app/auth/[locale]/untrusted-origin/page.tsx
@@ -70,17 +70,17 @@ msgstr "Ten link nie zadziałał"
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "ZQo9mJ"
 msgid "You have no company page yet"
-msgstr ""
+msgstr "Nie masz jeszcze strony firmy"
 
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "N5vmSf"
 msgid "Make one, or ask your company’s owner to invite you."
-msgstr ""
+msgstr "Utwórz ją lub poproś właściciela firmy o zaproszenie."
 
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "Oz0NAD"
 msgid "Connect to {company}?"
-msgstr ""
+msgstr "Połącz z firmą: {company}?"
 
 #: src/app/auth/[locale]/layout.tsx
 msgctxt "dqGyqS"
@@ -91,13 +91,13 @@ msgstr "Zaloguj się do Zoonka"
 #: src/app/auth/[locale]/login/company/page.tsx
 msgctxt "Kotmk7"
 msgid "{company} gets your name, email, questions and progress, and can email you."
-msgstr ""
+msgstr "Twoje imię i nazwisko, adres e-mail, pytania i postępy pozna firma: {company}. Może też wysyłać ci e-maile."
 
 #. Title of sign-up for someone who already has a plan and would lose it.
 #: src/app/auth/[locale]/login/company/page.tsx
 msgctxt "5K4tT1"
 msgid "Save your plan"
-msgstr ""
+msgstr "Zachowaj swój plan"
 
 #: src/app/auth/[locale]/login/company/page.tsx
 #: src/app/auth/[locale]/login/login-screen.tsx
@@ -150,13 +150,13 @@ msgstr "Kontynuuj"
 #: src/app/auth/[locale]/login/failed/page.tsx
 msgctxt "a5f73J"
 msgid "We couldn’t log you in"
-msgstr ""
+msgstr "Nie udało się zalogować"
 
 #. Under “We couldn’t log you in”. What the person did before logging in, such as their plan, is still there.
 #: src/app/auth/[locale]/login/failed/page.tsx
 msgctxt "Br0wvT"
 msgid "Something went wrong on our side. Nothing you did is lost."
-msgstr ""
+msgstr "Coś poszło nie tak po naszej stronie. Nic, co udało ci się zrobić, nie przepadło."
 
 #: src/app/auth/[locale]/login/failed/try-again-link.tsx
 msgctxt "FazwRl"
@@ -249,7 +249,7 @@ msgstr "Wróć do serwisu Zoonk"
 #: src/components/auth-frame.tsx
 msgctxt "tr8eOK"
 msgid "Back to {company}"
-msgstr ""
+msgstr "Wróć do: {company}"
 
 #: src/components/code-entry-form.tsx
 msgctxt "53BU5b"
@@ -311,55 +311,55 @@ msgstr "Otwórz Zoonka"
 #: src/lib/brands/bill-notice-email.ts
 msgctxt "ib1gde"
 msgid "Open billing"
-msgstr ""
+msgstr "Otwórz rozliczenia"
 
 #. Email to a company's owners. {limit} is the monthly limit they chose for the whole bill.
 #: src/lib/brands/bill-notice-email.ts
 msgctxt "iVQVrF"
 msgid "This month is at {total} of your {limit} limit."
-msgstr ""
+msgstr "W tym miesiącu wykorzystano {total} z limitu {limit}."
 
 #. Email subject. {company} is the company whose bill it is.
 #: src/lib/brands/bill-notice-email.ts
 msgctxt "S7Eedn"
 msgid "{company} is close to its monthly limit"
-msgstr ""
+msgstr "Firma: {company} zbliża się do miesięcznego limitu"
 
 #. Email to a company's owners. {limit} is the monthly limit they chose for the whole bill.
 #: src/lib/brands/bill-notice-email.ts
-msgctxt "zkobxP"
-msgid "You set a {limit} limit. Until next month, new lessons use each learner’s own plan. Lessons already started keep going."
-msgstr ""
+msgctxt "7izYwE"
+msgid "You set a {limit} limit. Until next month, new lessons use each learner’s own Zoonk plan. Lessons already started keep going."
+msgstr "Ustalono limit {limit}. Do przyszłego miesiąca nowe lekcje są rozliczane z pakietu Zoonk każdej osoby uczącej się. Rozpoczęte lekcje będą kontynuowane."
 
 #. Email subject. {company} is the company whose bill it is.
 #: src/lib/brands/bill-notice-email.ts
 msgctxt "Tk7jdB"
 msgid "{company} reached its monthly limit"
-msgstr ""
+msgstr "Firma: {company} osiągnęła miesięczny limit"
 
 #. Email to a company's owners. {date} is a day, such as December 29.
 #: src/lib/brands/bill-notice-email.ts
-msgctxt "M85xnl"
-msgid "Update your card by {date}. After that, new lessons will use each learner’s own plan."
-msgstr ""
+msgctxt "CfxHry"
+msgid "Update your card by {date}. After that, new lessons will use each learner’s own Zoonk plan."
+msgstr "Zaktualizuj kartę do {date}. Po tym terminie nowe lekcje będą rozliczane z pakietu Zoonk każdej osoby uczącej się."
 
 #. Email subject. {company} is the company whose bill it is.
 #: src/lib/brands/bill-notice-email.ts
 msgctxt "UdHF0I"
 msgid "{company}’s payment didn’t go through"
-msgstr ""
+msgstr "Płatność firmy: {company} nie powiodła się"
 
 #. Email to a company's owners who set no monthly limit.
 #: src/lib/brands/bill-notice-email.ts
 msgctxt "AVWTD5"
 msgid "It’s at {total} so far. You can set a monthly limit in Billing."
-msgstr ""
+msgstr "Dotychczas wykorzystano {total}. Miesięczny limit możesz ustawić w rozliczeniach."
 
 #. Email subject. {company} is the company whose bill it is.
 #: src/lib/brands/bill-notice-email.ts
 msgctxt "h5X34C"
 msgid "{company}’s bill is much higher than last month"
-msgstr ""
+msgstr "Rachunek firmy: {company} jest znacznie wyższy niż w zeszłym miesiącu"
 
 #. What a wrong answer to one question takes away, in a learner's exported mock exam file, like "−1 if wrong".
 #: src/lib/mock-export/export-score-words.ts

@@ -64,7 +64,7 @@ function PayForApplicants({ isOwner, pays }: { isOwner: boolean; pays: boolean }
       const { data } = await safeAsync(() => stopPayingAction());
 
       if (data?.status === "saved") {
-        showSuccessToast(t("Applicants pay"));
+        showSuccessToast(t("Applicants pay for themselves"));
       } else {
         showErrorToast(t("That didn’t work. Try again."));
       }
@@ -76,7 +76,7 @@ function PayForApplicants({ isOwner, pays }: { isOwner: boolean; pays: boolean }
       checked={shown}
       description={getDescription()}
       disabled={pending || stopping || (!shown && !isOwner)}
-      label={t("Pay for applicants")}
+      label={t("Your company pays for applicants")}
       onCheckedChange={(next) => {
         if (next) {
           ask(() => requestProtectedAction({ input: {}, kind: "payForApplicants" }));

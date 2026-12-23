@@ -11,11 +11,6 @@ msgctxt "-8iIYU"
 msgid "Reasoning: {arg1}"
 msgstr "Uzasadnienie: {arg1}"
 
-#. TalkBack's name for a Copy button. %1$s is the field it copies, such as "Credential ID".
-msgctxt "-FMcnp"
-msgid "Copy {arg1}"
-msgstr "Skopiuj: {arg1}"
-
 #. What the buddy wears: diamond glasses
 msgctxt "-FQPSA"
 msgid "Diamond glasses"
@@ -630,6 +625,11 @@ msgstr "**{arg1}** z **{arg2}** poprawnie"
 msgctxt "8e8lRB"
 msgid "Baby"
 msgstr "Maluch"
+
+#. Read by screen readers on the spinner at the end of the list.
+msgctxt "8tBbDR"
+msgid "Loading more brands…"
+msgstr "Ładowanie kolejnych marek…"
 
 #. Under an exam's days, in its last 30: how long until it
 msgctxt "8wq5UZ"
@@ -2107,13 +2107,6 @@ msgctxt "Yt-2KP"
 msgid "{count, plural, one {# character left} other {# characters left}}"
 msgstr "{count, plural, few {# znaki pozostały} many {# znaków pozostało} one {# znak pozostał} other {# znaku pozostało}}"
 
-#. Part of the text the learner posts: how many lessons they studied. %1$s is the number.
-#. Ends the row "Then: Picking dividend payers": how many lessons it has.
-#. A calendar day's value for a day the learner studied without finishing a lesson.
-msgctxt "Yvq_iZ"
-msgid "{count, plural, one {{arg1} lesson} other {{arg1} lessons}}"
-msgstr "{count, plural, one {{arg1} lekcja} few {{arg1} lekcje} many {{arg1} lekcji} other {{arg1} lekcji}}"
-
 #. VoiceOver action on a step to order
 #. Moves a corner down
 msgctxt "Yx6LnQ"
@@ -2522,6 +2515,11 @@ msgstr "To trudne. {arg1} może wyjaśnić to inaczej."
 msgctxt "dUNs7Y"
 msgid "{count, plural, one {# question left} other {# questions left}}"
 msgstr "{count, plural, one {# pytanie pozostało} few {# pytania pozostały} many {# pytań pozostało} other {# pytania pozostało}}"
+
+#. The list of brands didn't load
+msgctxt "dW0m_F"
+msgid "Brands didn’t load"
+msgstr "Nie udało się wczytać marek"
 
 msgctxt "dYzgUy"
 msgid "Mind map saved"

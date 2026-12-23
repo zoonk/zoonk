@@ -279,12 +279,12 @@ msgstr "Ücretsiz hesap oluştur"
 #: src/_components/data-note.tsx
 msgctxt "AZEEHw"
 msgid "From {file}"
-msgstr ""
+msgstr "Kaynak: {file}"
 
 #: src/_components/data-note.tsx
 msgctxt "8kodoy"
 msgid "From your file"
-msgstr ""
+msgstr "Dosyandan"
 
 #: src/_components/data-note.tsx
 msgctxt "9we_u3"
@@ -519,7 +519,7 @@ msgstr "Pratik yap"
 #: src/_components/gate-title.ts
 msgctxt "XZKATH"
 msgid "This isn’t available here"
-msgstr ""
+msgstr "Burada kullanılamıyor"
 
 #: src/_components/help-limit-notice.tsx
 #: src/speech/record-note.tsx
@@ -3079,23 +3079,23 @@ msgstr "Kazanılan karşılaşmalar"
 #: src/company/problem-box.tsx
 msgctxt "mibtMa"
 msgid "Add a file or link"
-msgstr ""
+msgstr "Dosya veya bağlantı ekle"
 
 #. The name of a line saying what we saw in the photo a person sent.
 #: src/company/request-facts.tsx
 msgctxt "ojy0Aw"
 msgid "Your photo"
-msgstr ""
+msgstr "Fotoğrafın"
 
 #: src/company/request-facts.tsx
 msgctxt "aLfvFu"
 msgid "Your files"
-msgstr ""
+msgstr "Dosyaların"
 
 #: src/company/request-facts.tsx
 msgctxt "_n9ikB"
 msgid "Your file"
-msgstr ""
+msgstr "Dosyan"
 
 #. The name of a line with what a person wants to get done, on a company's page.
 #: src/company/request-facts.tsx
@@ -3107,7 +3107,7 @@ msgstr "Hedefin"
 #: src/company/request-facts.tsx
 msgctxt "aUDDkG"
 msgid "What will help"
-msgstr ""
+msgstr "İşine yarayacaklar"
 
 #: src/company/want-label.tsx
 #: src/onboarding/entry/goal-box.tsx
@@ -4950,7 +4950,7 @@ msgstr "Sınavın"
 #: src/journey/plan-sections.tsx
 msgctxt "jWfWEA"
 msgid "Brands"
-msgstr ""
+msgstr "Markalar"
 
 #: src/journey/plan-sections.tsx
 #: src/mind-maps/not-made-yet.tsx
@@ -5260,7 +5260,7 @@ msgstr "Daha fazla konuşma: Sesli söyleme pratiği. Her üniteden sonraki kıs
 #: src/language-aim/language-focus-words.ts
 msgctxt "YOFVSx"
 msgid "More speaking: practice you say out loud"
-msgstr ""
+msgstr "Daha fazla konuşma: sesli söyleme alıştırması"
 
 #. Titles the choice of what a language plan practices most: conversation, or every skill evenly.
 #: src/language-aim/language-focus-words.ts
@@ -9377,7 +9377,7 @@ msgstr "Plan bölümünde bir hedefi duraklat veya aynı anda daha fazla hedef �
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.2ZtHmU"
 msgid "Pause one in your Plan to start another."
-msgstr ""
+msgstr "Başka bir hedefe başlamak için Plan’ındaki hedeflerden birini duraklat"
 
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.bfkD6F"

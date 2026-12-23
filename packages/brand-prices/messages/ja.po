@@ -10,31 +10,31 @@ msgstr ""
 #: src/price-lines.ts
 msgctxt "brandPrices.CT1awb"
 msgid "AI usage"
-msgstr ""
+msgstr "AIの利用"
 
 #. Under the price of AI usage on a company's prices. A lesson is written once, paid for once, and everyone who needs it gets the same one.
 #: src/price-lines.ts
 msgctxt "brandPrices.NxatHr"
 msgid "For each new lesson. You pay once, everyone reuses it."
-msgstr ""
+msgstr "新しいレッスンごとに料金がかかります。1回支払えば、全員が再利用できます。"
 
 #. An estimated price, such as About $0.60.
 #: src/price-lines.ts
 msgctxt "brandPrices.1eqIqz"
 msgid "About {price}"
-msgstr ""
+msgstr "約{price}"
 
 #. On a company's prices: what it pays the first time each person finishes one of its lessons.
 #: src/price-lines.ts
 msgctxt "brandPrices.jgNdaM"
 msgid "Each finished lesson"
-msgstr ""
+msgstr "完了したレッスンごと"
 
 #. Under the price of each finished lesson on a company's prices: the same person finishing it again costs nothing.
 #: src/price-lines.ts
 msgctxt "brandPrices.AQXbJY"
 msgid "Once per person"
-msgstr ""
+msgstr "一人につき1回"
 
 #. On a company's prices: what its page costs each month.
 #: src/price-lines.ts
@@ -46,4 +46,4 @@ msgstr "月払い"
 #: src/price-lines.ts
 msgctxt "brandPrices.FJKno2"
 msgid "a month"
-msgstr ""
+msgstr "月"

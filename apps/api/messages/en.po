@@ -327,9 +327,9 @@ msgstr "{company} is close to its monthly limit"
 
 #. Email to a company's owners. {limit} is the monthly limit they chose for the whole bill.
 #: src/lib/brands/bill-notice-email.ts
-msgctxt "zkobxP"
-msgid "You set a {limit} limit. Until next month, new lessons use each learner’s own plan. Lessons already started keep going."
-msgstr "You set a {limit} limit. Until next month, new lessons use each learner’s own plan. Lessons already started keep going."
+msgctxt "7izYwE"
+msgid "You set a {limit} limit. Until next month, new lessons use each learner’s own Zoonk plan. Lessons already started keep going."
+msgstr "You set a {limit} limit. Until next month, new lessons use each learner’s own Zoonk plan. Lessons already started keep going."
 
 #. Email subject. {company} is the company whose bill it is.
 #: src/lib/brands/bill-notice-email.ts
@@ -339,9 +339,9 @@ msgstr "{company} reached its monthly limit"
 
 #. Email to a company's owners. {date} is a day, such as December 29.
 #: src/lib/brands/bill-notice-email.ts
-msgctxt "M85xnl"
-msgid "Update your card by {date}. After that, new lessons will use each learner’s own plan."
-msgstr "Update your card by {date}. After that, new lessons will use each learner’s own plan."
+msgctxt "CfxHry"
+msgid "Update your card by {date}. After that, new lessons will use each learner’s own Zoonk plan."
+msgstr "Update your card by {date}. After that, new lessons will use each learner’s own Zoonk plan."
 
 #. Email subject. {company} is the company whose bill it is.
 #: src/lib/brands/bill-notice-email.ts

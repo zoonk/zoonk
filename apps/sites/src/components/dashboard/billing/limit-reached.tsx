@@ -30,7 +30,9 @@ export function LimitReached({
           {t("Monthly limit reached")}
         </h2>
         <p className="text-sm">
-          {t("New lessons use each learner’s own plan until you raise it or a new month starts.")}
+          {t(
+            "New lessons use each learner’s own Zoonk plan until you raise it or a new month starts.",
+          )}
         </p>
       </div>
       {rows.length > 0 && (

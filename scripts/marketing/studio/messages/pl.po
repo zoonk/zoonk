@@ -133,432 +133,432 @@ msgstr "Wymaga Zoonk Plus"
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.kdAhOr"
 msgid "Guests abroad see no free times"
-msgstr ""
+msgstr "Goście z zagranicy nie widzą wolnych terminów"
 
 #: src/demo/brand-dashboard.tsx
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.3Ret8M"
 msgid "Problems"
-msgstr ""
+msgstr "Problemy"
 
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.ZugmWa"
 msgid "Book a room with the meeting"
-msgstr ""
+msgstr "Zarezerwować salę na spotkanie"
 
 #. Over problems a company's customers have that no lesson answers yet.
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.vzZDNU"
 msgid "Needs a lesson"
-msgstr ""
+msgstr "Wymaga lekcji"
 
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.OJ6_Uk"
 msgid "Share meetings across a team"
-msgstr ""
+msgstr "Udostępniać spotkania w zespole"
 
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.cKNjZP"
 msgid "Stop people booking at the last minute"
-msgstr ""
+msgstr "Zapobiec rezerwacjom na ostatnią chwilę"
 
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.8MvcwB"
 msgid "Take payment before a call"
-msgstr ""
+msgstr "Pobrać opłatę przed rozmową"
 
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.NdjxQd"
 msgid "Send a reminder by text"
-msgstr ""
+msgstr "Wysłać przypomnienie SMS-em"
 
 #. Over problems a company's customers have that a lesson already answers.
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.jBT2Gq"
 msgid "Has a lesson"
-msgstr ""
+msgstr "Jest lekcja"
 
 #: src/demo/brand-dashboard.tsx
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.Tpy00S"
 msgid "People"
-msgstr ""
+msgstr "Osoby"
 
 #. Downloads the list of people.
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.SVwJTM"
 msgid "Export"
-msgstr ""
+msgstr "Eksportuj"
 
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.2XDuH4"
 msgid "Everyone"
-msgstr ""
+msgstr "Wszyscy"
 
 #. People who follow a company to hear what's new.
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.cPIKU2"
 msgid "Following"
-msgstr ""
+msgstr "Obserwujący"
 
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.n7xPkB"
 msgid "{count, plural, one {# lesson} other {# lessons}}"
-msgstr ""
+msgstr "{count, plural, one {# lekcja} few {# lekcje} many {# lekcji} other {# lekcji}}"
 
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.RyCW0g"
 msgid "{count, plural, one {# page} other {# pages}}"
-msgstr ""
+msgstr "{count, plural, one {# strona} few {# strony} many {# stron} other {# strony}}"
 
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.2_2yg-"
 msgid "Add"
-msgstr ""
+msgstr "Dodaj"
 
 #. A company's documents.
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo._6_sPX"
 msgid "Docs"
-msgstr ""
+msgstr "Dokumenty"
 
 #. A document's file name.
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.oN8x5T"
 msgid "Support playbook.pdf"
-msgstr ""
+msgstr "Podręcznik wsparcia.pdf"
 
 #. Only the company's team sees this document.
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.viXE32"
 msgid "Private"
-msgstr ""
+msgstr "Prywatny"
 
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.m826WB"
 msgid "New course"
-msgstr ""
+msgstr "Nowy kurs"
 
 #. Finishes “People will be able to”, as an example of a course to ask for.
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.Smgdyb"
 msgid "book guests in other time zones…"
-msgstr ""
+msgstr "rezerwować miejsca dla gości w innych strefach czasowych…"
 
 #. Starts the sentence a company finishes to ask for a course: “People will be able to book guests in other time zones”.
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.rWYmbM"
 msgid "People will be able to"
-msgstr ""
+msgstr "Osoby będą mogły"
 
 #. Over things a company's customers ask for, each finishing the sentence.
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.NHLtYW"
 msgid "People keep asking to"
-msgstr ""
+msgstr "Osoby wciąż proszą o możliwość"
 
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.l1Znog"
 msgid "Let guests abroad book me"
-msgstr ""
+msgstr "Pozwolić gościom z zagranicy rezerwować u mnie"
 
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.Cv7xkS"
 msgid "Connect two calendars"
-msgstr ""
+msgstr "Połączyć dwa kalendarze"
 
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.F8Dbf1"
 msgid "Your bike shop"
-msgstr ""
+msgstr "Twój sklep rowerowy"
 
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.XTQiEh"
 msgid "Your booking app"
-msgstr ""
+msgstr "Twoja aplikacja do rezerwacji"
 
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.lvutaP"
 msgid "Your company"
-msgstr ""
+msgstr "Twoja firma"
 
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.crqK-_"
 msgid "Your roastery"
-msgstr ""
+msgstr "Twoja palarnia kawy"
 
 #. A made-up company that makes robots.
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.totIUj"
 msgid "Your robots"
-msgstr ""
+msgstr "Twoje roboty"
 
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.ejEGdx"
 msgid "Home"
-msgstr ""
+msgstr "Strona główna"
 
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.R85gsW"
 msgid "Courses"
-msgstr ""
+msgstr "Kursy"
 
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.I5NMJ8"
 msgid "More"
-msgstr ""
+msgstr "Więcej"
 
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.zWgbGg"
 msgid "Today"
-msgstr ""
+msgstr "Dziś"
 
 #: src/demo/brand-frame.tsx
 #: src/demo/brand-plan.tsx
 msgctxt "brandDemo.fz0z4c"
 msgid "Plan"
-msgstr ""
+msgstr "Plan"
 
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.xmcVZ0"
 msgid "Search"
-msgstr ""
+msgstr "Szukaj"
 
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.mibtMa"
 msgid "Add a file or link"
-msgstr ""
+msgstr "Dodaj plik lub link"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.a9Ylns"
 msgid "make iced coffee that isn’t watery…"
-msgstr ""
+msgstr "zrobić mrożoną kawę, która nie jest wodnista…"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.lnZvgd"
 msgid "I want to"
-msgstr ""
+msgstr "Chcę"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.Lm22xE"
 msgid "What do you want your coffee to taste like?"
-msgstr ""
+msgstr "Jak ma smakować twoja kawa?"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.E_LbZs"
 msgid "load a machine overnight…"
-msgstr ""
+msgstr "uruchomić maszynę na całą noc…"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.cvr2V8"
 msgid "What do you want to automate?"
-msgstr ""
+msgstr "Co chcesz zautomatyzować?"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.9pb2fs"
 msgid "get paid before every call…"
-msgstr ""
+msgstr "otrzymać płatność przed każdą rozmową…"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.xAcgfq"
 msgid "What do you want to schedule?"
-msgstr ""
+msgstr "Co chcesz zaplanować?"
 
 #. A photo's file name.
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.8EAUfV"
 msgid "my-chain.jpg"
-msgstr ""
+msgstr "my-chain.jpg"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.141KTD"
 msgid "stop my chain slipping on hills"
-msgstr ""
+msgstr "powstrzymać spadanie łańcucha na podjazdach"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.qYRSfL"
 msgid "What do you want to fix?"
-msgstr ""
+msgstr "Co chcesz naprawić?"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.z0Gr_R"
 msgid "Here’s what we understood"
-msgstr ""
+msgstr "Oto, co udało nam się ustalić"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.BUxbAO"
 msgid "Your goal"
-msgstr ""
+msgstr "Twój cel"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.PHD0uD"
 msgid "Stop the chain slipping on hills"
-msgstr ""
+msgstr "Powstrzymać spadanie łańcucha na podjazdach"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.ojy0Aw"
 msgid "Your photo"
-msgstr ""
+msgstr "Twoje zdjęcie"
 
 #. What was read from a photo of a bike's chain and gears.
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.yiXkqg"
 msgid "The middle ring looks worn"
-msgstr ""
+msgstr "Środkowa zębatka wygląda na zużytą"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.aUDDkG"
 msgid "What will help"
-msgstr ""
+msgstr "Co może pomóc"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.3C8MCN"
 msgid "Chain checker"
-msgstr ""
+msgstr "Przymiar do łańcucha"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.pS0WH9"
 msgid "See how worn it is"
-msgstr ""
+msgstr "Sprawdź, jak bardzo jest zużyty"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.j5zNcZ"
 msgid "A new chain"
-msgstr ""
+msgstr "Nowy łańcuch"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.cXnq4H"
 msgid "Pick one that fits your gears"
-msgstr ""
+msgstr "Wybierz pasujący do zębatek"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.BeYU44"
 msgid "Chain tool"
-msgstr ""
+msgstr "Skuwacz do łańcucha"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.ew4ad3"
 msgid "Swap it at home"
-msgstr ""
+msgstr "Wymień go w domu"
 
 #: src/demo/brand-pages.tsx
 #: src/demo/brand-plan.tsx
 msgctxt "brandDemo.TY987a"
 msgid "Developer Support Engineer"
-msgstr ""
+msgstr "Inżynier wsparcia dla programistów"
 
 #. Where a job is done.
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.ujaB7H"
 msgid "Where"
-msgstr ""
+msgstr "Miejsce pracy"
 
 #. A job done from home.
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.JJBzhX"
 msgid "Remote"
-msgstr ""
+msgstr "Zdalnie"
 
 #. The team a job is in.
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.wsUmh9"
 msgid "Team"
-msgstr ""
+msgstr "Zespół"
 
 #. A company's customer support team.
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.HqRNN8"
 msgid "Support"
-msgstr ""
+msgstr "Wsparcie klienta"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.x6gKF7"
 msgid "What you’d do"
-msgstr ""
+msgstr "Zakres obowiązków"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.ft0TQM"
 msgid "Answer app developers"
-msgstr ""
+msgstr "Odpowiadanie na pytania programistów korzystających z aplikacji"
 
 #: src/demo/brand-pages.tsx
 #: src/demo/brand-plan.tsx
 msgctxt "brandDemo.HhGO2o"
 msgid "Find out why a purchase failed"
-msgstr ""
+msgstr "Ustalanie, dlaczego zakup się nie powiódł"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.jhePPC"
 msgid "Turn answers into docs"
-msgstr ""
+msgstr "Tworzenie dokumentacji na podstawie odpowiedzi"
 
 #: src/demo/brand-pieces.tsx
 msgctxt "brandDemo.RSYh_h"
 msgid "You, in Berlin"
-msgstr ""
+msgstr "Ty, w Berlinie"
 
 #: src/demo/brand-pieces.tsx
 msgctxt "brandDemo.OT08i2"
 msgid "Your guest, in São Paulo"
-msgstr ""
+msgstr "Twój gość, w São Paulo"
 
 #: src/demo/brand-pieces.tsx
 msgctxt "brandDemo.-ACR1E"
 msgid "Find hours that work in both cities"
-msgstr ""
+msgstr "Znajdź godziny, które pasują w obu miastach"
 
 #: src/demo/brand-pieces.tsx
 msgctxt "brandDemo.-khQS7"
 msgid "How strong do you like it?"
-msgstr ""
+msgstr "Jak mocną kawę lubisz?"
 
 #. How strong a coffee is.
 #: src/demo/brand-pieces.tsx
 msgctxt "brandDemo.r0q_a1"
 msgid "Balanced"
-msgstr ""
+msgstr "Zrównoważona"
 
 #: src/demo/brand-pieces.tsx
 msgctxt "brandDemo.79UOw1"
 msgid "20 g coffee, 320 g water"
-msgstr ""
+msgstr "20 g kawy, 320 g wody"
 
 #: src/demo/brand-pieces.tsx
 msgctxt "brandDemo.M7KMFG"
 msgid "Move the robot until it reaches both boxes"
-msgstr ""
+msgstr "Przesuwaj robota, aż dotrze do obu skrzynek"
 
 #: src/demo/brand-plan.tsx
 msgctxt "brandDemo.QU002v"
 msgid "How app subscriptions work"
-msgstr ""
+msgstr "Jak działają subskrypcje w aplikacji"
 
 #: src/demo/brand-plan.tsx
 msgctxt "brandDemo.Iu96z2"
 msgid "What your product does"
-msgstr ""
+msgstr "Co robi twój produkt"
 
 #: src/demo/brand-plan.tsx
 msgctxt "brandDemo.AVa5HE"
 msgid "Answer an upset developer"
-msgstr ""
+msgstr "Odpowiadanie zdenerwowanym programistom"
 
 #: src/demo/brand-plan.tsx
 msgctxt "brandDemo.TalwEL"
 msgid "Practice interview"
-msgstr ""
+msgstr "Ćwiczenie rozmowy kwalifikacyjnej"
 
 #. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for brands”, our service for companies.
 #: src/demo/brand-share-card.tsx
 msgctxt "brandDemo.sNPsH1"
 msgid "for brands"
-msgstr ""
+msgstr "dla firm"
 
 #. The companies' site's headline: what a company does, then what it gets, a place where its customers learn. <em> marks the part on its own line.
 #: src/demo/brand-share-card.tsx
 msgctxt "brandDemo.lQDr1k"
 msgid "Type your website. <em>Get your academy.</em>"
-msgstr ""
+msgstr "Podaj adres swojej witryny. <em>Zyskaj własną akademię.</em>"
 
 #. The city name London, where an example practice call is set.
 #: src/demo/demo-call-story.ts

@@ -16,13 +16,13 @@ msgstr "Yeni"
 #: src/brands/follow-button.tsx
 msgctxt "DoRoGn"
 msgid "Follow {brand}?"
-msgstr ""
+msgstr "{brand} takip edilsin mi?"
 
 #. Asked once, before someone first follows a company: what the company will see about them.
 #: src/brands/follow-button.tsx
 msgctxt "4L1ktz"
 msgid "{brand} sees your name and email. Adults only."
-msgstr ""
+msgstr "{brand} adını ve e-posta adresini görür. Yalnızca yetişkinler için."
 
 #: src/brands/follow-button.tsx
 #: src/brands/shared-companies-section.tsx
@@ -35,17 +35,17 @@ msgstr "İptal et"
 #: src/brands/profile-follow.tsx
 msgctxt "ieGrWo"
 msgid "Follow"
-msgstr ""
+msgstr "Takip et"
 
 #: src/brands/follow-button.tsx
 msgctxt "8KW6U9"
 msgid "Following {brand}"
-msgstr ""
+msgstr "{brand} takip ediliyor"
 
 #: src/brands/follow-button.tsx
 msgctxt "pzsUJc"
 msgid "Follow {brand}"
-msgstr ""
+msgstr "{brand} için takibe başla"
 
 #. On a button beside a brand the person already follows.
 #. Over the list of brands the person follows.
@@ -53,23 +53,23 @@ msgstr ""
 #: src/brands/following-client.tsx
 msgctxt "cPIKU2"
 msgid "Following"
-msgstr ""
+msgstr "Takip ediliyor"
 
 #: src/brands/following-client.tsx
 msgctxt "UaRGHD"
 msgid "Made by Zoonk"
-msgstr ""
+msgstr "Zoonk tarafından yapıldı"
 
 #. Shown when no brand on the list matches what the visitor typed in its search. {query} is what they typed.
 #: src/brands/following-client.tsx
 msgctxt "bKArji"
 msgid "“{query}” isn’t here yet."
-msgstr ""
+msgstr "“{query}” henüz listede yok."
 
 #: src/brands/following-client.tsx
 msgctxt "58U15N"
 msgid "No brands here yet."
-msgstr ""
+msgstr "Henüz marka yok."
 
 #: src/brands/following-client.tsx
 msgctxt "ng8fsM"
@@ -79,45 +79,45 @@ msgstr "Bir hedefe başla"
 #: src/brands/following-client.tsx
 msgctxt "aPu-Gx"
 msgid "Search brands"
-msgstr ""
+msgstr "Marka ara"
 
 #. Over the brands the person doesn't follow yet, under the ones they do.
 #: src/brands/following-client.tsx
 msgctxt "44oJPp"
 msgid "More to follow"
-msgstr ""
+msgstr "Takip edebileceğin diğer markalar"
 
 #. Over the list of brands when the person follows none yet.
 #: src/brands/following-client.tsx
 msgctxt "v-bxqD"
 msgid "Brands to follow"
-msgstr ""
+msgstr "Takip edilecek markalar"
 
 #: src/brands/following-page.tsx
 #: src/frame/learn-sidebar-learner.tsx
 msgctxt "jWfWEA"
 msgid "Brands"
-msgstr ""
+msgstr "Markalar"
 
 #: src/brands/following-page.tsx
 msgctxt "HArUHG"
 msgid "Follow the brands you use, and see what’s new to learn from them."
-msgstr ""
+msgstr "Kullandığın markaları takip et, onlardan öğrenebileceğin yenilikleri gör."
 
 #: src/brands/review-words.ts
 msgctxt "1wgeA2"
 msgid "A picture for this is still being drawn."
-msgstr ""
+msgstr "Bunun için bir görsel hâlâ hazırlanıyor."
 
 #: src/brands/review-words.ts
 msgctxt "7PzPay"
 msgid "A picture for this couldn’t be drawn, so it can’t be published."
-msgstr ""
+msgstr "Bunun için görsel hazırlanamadı, bu yüzden yayımlanamıyor."
 
 #: src/brands/review-words.ts
 msgctxt "x_Gquu"
 msgid "Ideas in this lesson"
-msgstr ""
+msgstr "Bu dersteki kavramlar"
 
 #: src/brands/review-words.ts
 msgctxt "Do1Pfd"
@@ -138,88 +138,88 @@ msgstr "Dersler"
 #: src/frame/company-links.tsx
 msgctxt "7NFfmz"
 msgid "Products"
-msgstr ""
+msgstr "Ürünler"
 
 #: src/brands/review-words.ts
 msgctxt "ynVq6x"
 msgid "Counted together with"
-msgstr ""
+msgstr "Birlikte sayıldığı öğe"
 
 #: src/brands/review-words.ts
 msgctxt "Kfl71f"
 msgid "No longer counted together with"
-msgstr ""
+msgstr "Artık birlikte sayılmadığı öğe"
 
 #. Beside an item whose place in a list changes.
 #: src/brands/review-words.ts
 msgctxt "tJD2B0"
 msgid "Moved"
-msgstr ""
+msgstr "Yeri değişti"
 
 #: src/brands/review-words.ts
 msgctxt "5ljKSh"
 msgid "New chapter"
-msgstr ""
+msgstr "Yeni ünite"
 
 #: src/brands/review-words.ts
 msgctxt "JAlQAO"
 msgid "New icon"
-msgstr ""
+msgstr "Yeni simge"
 
 #: src/brands/review-words.ts
 msgctxt "xKOPRN"
 msgid "New picture"
-msgstr ""
+msgstr "Yeni görsel"
 
 #: src/brands/review-words.ts
 msgctxt "q1VJbt"
 msgid "New recording"
-msgstr ""
+msgstr "Yeni kayıt"
 
 #: src/brands/review-words.ts
 msgctxt "oIKToP"
 msgid "New icon to make"
-msgstr ""
+msgstr "Hazırlanacak yeni simge"
 
 #: src/brands/review-words.ts
 msgctxt "F-vPta"
 msgid "New picture to make"
-msgstr ""
+msgstr "Hazırlanacak yeni görsel"
 
 #: src/brands/review-words.ts
 msgctxt "l2Ozjx"
 msgid "New recording to make"
-msgstr ""
+msgstr "Hazırlanacak yeni kayıt"
 
 #: src/brands/review-words.ts
 msgctxt "y1w0x6"
 msgid "No longer a right answer"
-msgstr ""
+msgstr "Artık doğru cevap değil"
 
 #: src/brands/review-words.ts
 msgctxt "fa5n3n"
 msgid "Now a right answer"
-msgstr ""
+msgstr "Artık doğru cevap"
 
 #: src/brands/review-words.ts
 msgctxt "Jf6UtZ"
 msgid "What applicants already know"
-msgstr ""
+msgstr "Adayların zaten bildikleri"
 
 #: src/brands/review-words.ts
 msgctxt "PxD4Pq"
 msgid "Apply link"
-msgstr ""
+msgstr "Başvuru bağlantısı"
 
 #: src/brands/review-words.ts
 msgctxt "BH_-Eb"
 msgid "Who can open it"
-msgstr ""
+msgstr "Kimler açabilir"
 
 #: src/brands/review-words.ts
 msgctxt "JwVBr3"
 msgid "What people can do after it"
-msgstr ""
+msgstr "Sonrasında neler yapılabilir"
 
 #: src/brands/review-words.ts
 #: src/plan/chapter-page.tsx
@@ -230,7 +230,7 @@ msgstr "Ünite"
 #: src/brands/review-words.ts
 msgctxt "uMhpKe"
 msgid "Color"
-msgstr ""
+msgstr "Renk"
 
 #: src/brands/review-words.ts
 msgctxt "onDfe_"
@@ -240,22 +240,22 @@ msgstr "Kurs"
 #: src/brands/review-words.ts
 msgctxt "CxkobO"
 msgid "What customers already know"
-msgstr ""
+msgstr "Müşterilerin zaten bildikleri"
 
 #: src/brands/review-words.ts
 msgctxt "Q8Qw5B"
 msgid "Description"
-msgstr ""
+msgstr "Açıklama"
 
 #: src/brands/review-words.ts
 msgctxt "j0Wbhq"
 msgid "Example answer"
-msgstr ""
+msgstr "Örnek cevap"
 
 #: src/brands/review-words.ts
 msgctxt "FOD1bb"
 msgid "Something to play with"
-msgstr ""
+msgstr "Üzerinde oynanabilecek bir şey"
 
 #: src/brands/review-words.ts
 msgctxt "y1Z3or"
@@ -271,18 +271,18 @@ msgstr "Ad"
 #: src/brands/review-words.ts
 msgctxt "dM-p3_"
 msgid "From"
-msgstr ""
+msgstr "Kaynak"
 
 #. Where a job is, such as a city.
 #: src/brands/review-words.ts
 msgctxt "VfktxJ"
 msgid "Place"
-msgstr ""
+msgstr "Yer"
 
 #: src/brands/review-words.ts
 msgctxt "x_ZVlU"
 msgid "Product"
-msgstr ""
+msgstr "Ürün"
 
 #: src/brands/review-words.ts
 msgctxt "kgOBET"
@@ -293,7 +293,7 @@ msgstr "Soru"
 #: src/brands/review-words.ts
 msgctxt "tzMNF3"
 msgid "Status"
-msgstr ""
+msgstr "Durum"
 
 #. The team a job is in, such as Support.
 #. Over the team of a company that a job is in, such as “Support”.
@@ -301,12 +301,12 @@ msgstr ""
 #: src/company/job-client.tsx
 msgctxt "wsUmh9"
 msgid "Team"
-msgstr ""
+msgstr "Ekip"
 
 #: src/brands/review-words.ts
 msgctxt "9a9-ww"
 msgid "Title"
-msgstr ""
+msgstr "Başlık"
 
 #: src/brands/review-words.ts
 msgctxt "UdtpV7"
@@ -321,43 +321,43 @@ msgstr "Web sitesi"
 #: src/brands/review-words.ts
 msgctxt "uJYdoS"
 msgid "Removed picture"
-msgstr ""
+msgstr "Kaldırılan görsel"
 
 #: src/brands/review-words.ts
 msgctxt "52-AfM"
 msgid "This will be archived."
-msgstr ""
+msgstr "Arşivlenecek."
 
 #: src/brands/review-words.ts
 msgctxt "Y4r51z"
 msgid "This is new."
-msgstr ""
+msgstr "Yeni."
 
 #: src/brands/review-words.ts
 msgctxt "lVqoyY"
 msgid "This will be removed."
-msgstr ""
+msgstr "Kaldırılacak."
 
 #: src/brands/review-words.ts
 msgctxt "1gXi-U"
 msgid "This comes back."
-msgstr ""
+msgstr "Geri geliyor."
 
 #. A new version of a company's product.
 #: src/brands/review-words.ts
 msgctxt "cto4CV"
 msgid "New release"
-msgstr ""
+msgstr "Yeni sürüm"
 
 #: src/brands/review-words.ts
 msgctxt "TzyASJ"
 msgid "You edited this lesson. Your changes will be replaced."
-msgstr ""
+msgstr "Bu dersi düzenledin. Değişikliklerin yerine yenileri gelecek."
 
 #: src/brands/review-words.ts
 msgctxt "rVVNoq"
 msgid "Lessons to write again"
-msgstr ""
+msgstr "Yeniden hazırlanacak dersler"
 
 #: src/brands/review-words.ts
 msgctxt "_g2zOj"
@@ -367,47 +367,47 @@ msgstr "Doğru cevap"
 #: src/brands/review-words.ts
 msgctxt "PLUzwy"
 msgid "Changed"
-msgstr ""
+msgstr "Değişti"
 
 #: src/brands/review-words.ts
 msgctxt "KGzfLt"
 msgid "Removed"
-msgstr ""
+msgstr "Kaldırıldı"
 
 #: src/brands/review-words.ts
 msgctxt "Tgo-3c"
 msgid "Your page"
-msgstr ""
+msgstr "Sayfanız"
 
 #: src/brands/review-words.ts
 msgctxt "oh8Ngx"
 msgid "Practice question"
-msgstr ""
+msgstr "Alıştırma sorusu"
 
 #: src/brands/review-words.ts
 msgctxt "jeO0t5"
 msgid "Company details"
-msgstr ""
+msgstr "Şirket bilgileri"
 
 #: src/brands/review-words.ts
 msgctxt "UqonIK"
 msgid "Part of how this works also changes."
-msgstr ""
+msgstr "Bunun çalışma şeklinin bir kısmı da değişiyor."
 
 #: src/brands/review-words.ts
 msgctxt "2XDuH4"
 msgid "Everyone"
-msgstr ""
+msgstr "Herkes"
 
 #: src/brands/review-words.ts
 msgctxt "pgShkF"
 msgid "Only your team"
-msgstr ""
+msgstr "Yalnızca ekibin"
 
 #: src/brands/review-words.ts
 msgctxt "Fv1ZSz"
 msgid "Closed"
-msgstr ""
+msgstr "Kapalı"
 
 #: src/brands/review-words.ts
 msgctxt "JfG49w"
@@ -417,52 +417,52 @@ msgstr "Aç"
 #: src/brands/review-words.ts
 msgctxt "WJxyk9"
 msgid "How you work"
-msgstr ""
+msgstr "Çalışma şeklin"
 
 #: src/brands/review-words.ts
 msgctxt "ohq57F"
 msgid "Help with your products"
-msgstr ""
+msgstr "Ürünlerinle ilgili yardım"
 
 #: src/brands/review-words.ts
 msgctxt "FjohA5"
 msgid "Words in this lesson"
-msgstr ""
+msgstr "Bu dersteki kelimeler"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "S5z22-"
 msgid "Update your course to {release}?"
-msgstr ""
+msgstr "Kursunu {release} sürümüne güncelle?"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "C9MorO"
 msgid "{count, plural, one {Write this lesson again?} other {Write # lessons again?}}"
-msgstr ""
+msgstr "{count, plural, one {Bu dersi yeniden yazalım mı?} other {# dersi yeniden yazalım mı?}}"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "jBwbMK"
 msgid "{count, plural, one {Publish this change?} other {Publish these # changes?}}"
-msgstr ""
+msgstr "{count, plural, one {Bu değişikliği yayımlayalım mı?} other {Bu # değişikliği yayımlayalım mı?}}"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "_svSI9"
 msgid "{count, plural, one {This needs a new picture} other {This needs # new pictures}}"
-msgstr ""
+msgstr "{count, plural, one {Yeni bir görsel gerekiyor} other {# yeni görsel gerekiyor}}"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "lmYVX8"
 msgid "This needs new pictures or recordings"
-msgstr ""
+msgstr "Yeni görseller veya kayıtlar gerekiyor"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "GhFAjd"
 msgid "{count, plural, one {This change was undone} other {These changes were undone}}"
-msgstr ""
+msgstr "{count, plural, one {Bu değişiklik geri alındı} other {Bu değişiklikler geri alındı}}"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "00zzPb"
 msgid "{count, plural, one {Waiting for approval} other {# changes waiting for approval}}"
-msgstr ""
+msgstr "{count, plural, one {Onay bekliyor} other {# değişiklik onay bekliyor}}"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "FXibMW"
@@ -472,77 +472,77 @@ msgstr "Resimleri çiziyoruz"
 #: src/brands/reviewed-changes.tsx
 msgctxt "Epw0CD"
 msgid "Approved. The new lessons are on their way"
-msgstr ""
+msgstr "Onaylandı. Yeni dersler yolda"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "OwH0bb"
 msgid "{count, plural, one {Change published} other {# changes published}}"
-msgstr ""
+msgstr "{count, plural, one {Değişiklik yayımlandı} other {# değişiklik yayımlandı}}"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "GF6m_f"
 msgid "{count, plural, one {This change was taken back} other {These changes were taken back}}"
-msgstr ""
+msgstr "{count, plural, one {Bu değişiklik geri çekildi} other {Bu değişiklikler geri çekildi}}"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "8UaGIX"
 msgid "{count, plural, one {This change was turned down} other {These changes were turned down}}"
-msgstr ""
+msgstr "{count, plural, one {Bu değişiklik reddedildi} other {Bu değişiklikler reddedildi}}"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "b3tz2A"
 msgid "Not everything was published"
-msgstr ""
+msgstr "Her şey yayımlanmadı"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "pI14ep"
 msgid "One of your team’s documents changed."
-msgstr ""
+msgstr "Ekip belgelerinden biri değişti."
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "ryvaD4"
 msgid "Proposed by {name} via {tool}"
-msgstr ""
+msgstr "{name} tarafından {tool} üzerinden önerildi"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "sxDEJ5"
 msgid "Proposed by {name}"
-msgstr ""
+msgstr "{name} tarafından önerildi"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "2Nr7N0"
 msgid "Someone changed this in the meantime, so it wasn’t published. Ask for it again."
-msgstr ""
+msgstr "Bu sırada biri değişiklik yaptı, bu yüzden yayımlanmadı. Yeniden iste."
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "w7tf2z"
 msgid "Published"
-msgstr ""
+msgstr "Yayımlandı"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "O5oLKi"
 msgid "Turned down"
-msgstr ""
+msgstr "Reddedildi"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "J2RR_D"
 msgid "Taken back"
-msgstr ""
+msgstr "Geri çekildi"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "0VzMAX"
 msgid "About {price} of AI usage, on your company’s bill."
-msgstr ""
+msgstr "Şirketinin faturasında yaklaşık {price} tutarında yapay zekâ kullanımı var."
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "NLI2h5"
 msgid "Your monthly limit is full, so they wait until there’s room."
-msgstr ""
+msgstr "Aylık sınırın doldu. Yer açılana kadar bekliyorlar."
 
 #: src/brands/shared-companies-section.tsx
 msgctxt "Y5ADRe"
 msgid "Stop sharing with {brand}"
-msgstr ""
+msgstr "{brand} ile paylaşımı durdur"
 
 #: src/brands/shared-companies-section.tsx
 msgctxt "WhiGBX"
@@ -552,19 +552,19 @@ msgstr "Paylaşmayı durdur"
 #: src/brands/shared-companies-section.tsx
 msgctxt "E11diQ"
 msgid "Stop sharing with {brand}?"
-msgstr ""
+msgstr "{brand} ile paylaşımı durdur?"
 
 #. Asked before someone stops sharing their details with a company they learn with or follow. Their plans with it stay in their Zoonk account.
 #: src/brands/shared-companies-section.tsx
 msgctxt "22tIvE"
 msgid "{brand} no longer sees you. You keep your plans on zoonk.com."
-msgstr ""
+msgstr "{brand} artık seni göremiyor. Planların zoonk.com hesabında kalır."
 
 #. Over the companies the person shares their details with, in Settings, Privacy.
 #: src/brands/shared-companies-section.tsx
 msgctxt "3IInif"
 msgid "Companies"
-msgstr ""
+msgstr "Şirketler"
 
 #: src/buddy/buddy-layout.tsx
 #: src/settings/appearance-page.tsx
@@ -601,7 +601,7 @@ msgstr "Bugün"
 #: src/company/job-client.tsx
 msgctxt "ujaB7H"
 msgid "Where"
-msgstr ""
+msgstr "Okul"
 
 #. The button that opens a company's own page to apply for a job.
 #: src/company/job-client.tsx
@@ -613,19 +613,19 @@ msgstr "Uygula"
 #: src/company/job-client.tsx
 msgctxt "7L8f4X"
 msgid "Prepare for it"
-msgstr ""
+msgstr "Buna hazırlan"
 
 #. Over the main things someone would do in a company's job.
 #: src/company/job-client.tsx
 msgctxt "x6gKF7"
 msgid "What you’d do"
-msgstr ""
+msgstr "Yapacakların"
 
 #: src/company/job-plan.tsx
 #: src/company/request-client.tsx
 msgctxt "DLxv8Z"
 msgid "We couldn’t start your plan. Try again."
-msgstr ""
+msgstr "Planını başlatamadık. Yeniden dene."
 
 #: src/company/job-plan.tsx
 #: src/components/course-start/course-start-failure.tsx
@@ -646,25 +646,25 @@ msgstr "Ücretsiz hesap oluştur"
 #: src/company/job-plan.tsx
 msgctxt "WxKZm2"
 msgid "Subscribe to prepare for this job."
-msgstr ""
+msgstr "Bu işe hazırlanmak için abone ol."
 
 #. Under a company's job, before someone makes a plan to get ready for it. {company} is its name.
 #: src/company/job-plan.tsx
 msgctxt "y0tMWD"
 msgid "{company} can see that you’re preparing."
-msgstr ""
+msgstr "Hazırlandığını {company} görebilir."
 
 #. In a company's job that no longer takes applications.
 #: src/company/job-plan.tsx
 msgctxt "FErtWN"
 msgid "This job is closed."
-msgstr ""
+msgstr "Bu iş ilanı kapandı."
 
 #. The button on a closed job that shows the company's other jobs.
 #: src/company/job-plan.tsx
 msgctxt "Ee4XGh"
 msgid "See open jobs"
-msgstr ""
+msgstr "Açık iş ilanlarını gör"
 
 #. The button beside “Build my plan”, for a person to correct what we understood of what they want.
 #: src/company/job-understood.tsx
@@ -693,51 +693,51 @@ msgstr "Anladıklarımız şöyle"
 #: src/company/job-understood.tsx
 msgctxt "MEvKnW"
 msgid "Job"
-msgstr ""
+msgstr "İş ilanı"
 
 #. Over the name of a company.
 #: src/company/job-understood.tsx
 msgctxt "9YazHG"
 msgid "Company"
-msgstr ""
+msgstr "Şirket"
 
 #. Over the main things a company's job asks someone to do or know.
 #: src/company/job-understood.tsx
 msgctxt "fmgx_f"
 msgid "They ask for"
-msgstr ""
+msgstr "Arananlar"
 
 #. Title when a company paid for as many lessons as it wanted to this month. {company} is its name and {date} the day it pays for lessons again, like “January 1”.
 #: src/company/lessons-back.tsx
 msgctxt "i5kB6Z"
 msgid "Lessons from {company} are back on {date}"
-msgstr ""
+msgstr "{company} dersleri yeniden {date} tarihinde sunmaya başlıyor"
 
 #. When someone pressed one of the things a company suggests, and the company took it away meanwhile.
 #: src/company/problem-start.tsx
 msgctxt "L1B2he"
 msgid "This one isn’t here anymore. Pick another, or write your own."
-msgstr ""
+msgstr "Bu artık burada yok. Başka bir seçenek belirle ya da kendin yaz."
 
 #: src/company/problem-start.tsx
 msgctxt "ojy0Aw"
 msgid "Your photo"
-msgstr ""
+msgstr "Fotoğrafın"
 
 #: src/company/problem-start.tsx
 msgctxt "_n9ikB"
 msgid "Your file"
-msgstr ""
+msgstr "Dosyan"
 
 #: src/company/request-actions.tsx
 msgctxt "-JBw-b"
 msgid "Change it"
-msgstr ""
+msgstr "Değiştir"
 
 #: src/company/request-actions.tsx
 msgctxt "ejW4yn"
 msgid "Learn it on Zoonk"
-msgstr ""
+msgstr "Zoonk’ta öğren"
 
 #: src/company/request-actions.tsx
 #: src/components/course-start/course-start-failure.tsx
@@ -751,41 +751,41 @@ msgstr "Tekrar dene"
 #: src/company/request-client.tsx
 msgctxt "9tnhuB"
 msgid "This one goes beyond {company}"
-msgstr ""
+msgstr "Bu hedef {company}’nin sunduklarının ötesinde"
 
 #. Title over the box when what a person wrote or sent doesn't say what they want to do.
 #: src/company/request-client.tsx
 msgctxt "MPTY0B"
 msgid "What do you want to be able to do?"
-msgstr ""
+msgstr "Neler yapabilmek istiyorsun?"
 
 #: src/company/request-client.tsx
 msgctxt "Szrsbi"
 msgid "We can’t help with this one"
-msgstr ""
+msgstr "Bu konuda yardımcı olamıyoruz"
 
 #: src/company/request-client.tsx
 msgctxt "L_vuR0"
 msgid "We couldn’t read this"
-msgstr ""
+msgstr "Bunu okuyamadık"
 
 #. Title while we look at the photo a person sent a company.
 #: src/company/request-client.tsx
 msgctxt "Y9WKrn"
 msgid "Looking at your photo"
-msgstr ""
+msgstr "Fotoğrafına bakıyoruz"
 
 #. Title while we work out which of a company's products help with what a person wants.
 #: src/company/request-client.tsx
 msgctxt "mBf2KD"
 msgid "Finding what will help"
-msgstr ""
+msgstr "İşine yarayacak olanı buluyoruz"
 
 #. Title over the box that puts back what a person wrote to a company, for them to change it.
 #: src/company/request-client.tsx
 msgctxt "Ub1lE8"
 msgid "What should we change?"
-msgstr ""
+msgstr "Neyi değiştirelim?"
 
 #: src/components/account/account-dropdown-item.tsx
 #: src/components/auth-gate.tsx
@@ -1025,17 +1025,17 @@ msgstr "{topic} konusunu derinlemesine anlamak istiyorum"
 #: src/frame/company-links.tsx
 msgctxt "9AcATF"
 msgid "Jobs"
-msgstr ""
+msgstr "İş ilanları"
 
 #: src/frame/company-links.tsx
 msgctxt "m_7Y4k"
 msgid "What’s new"
-msgstr ""
+msgstr "Yenilikler"
 
 #: src/frame/company-links.tsx
 msgctxt "hzSNj4"
 msgid "Dashboard"
-msgstr ""
+msgstr "Kontrol paneli"
 
 #: src/frame/learn-frame.tsx
 msgctxt "ZKtRoA"

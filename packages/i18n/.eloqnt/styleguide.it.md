@@ -49,6 +49,7 @@
 - “study time”, the time spent studying: “tempo di studio”; the time of day the learner studies: “orario di studio”
 - “You've reached today's study time”: “Hai esaurito il tempo di studio di oggi”, in every line that starts with it
 - “Keep Plus” (turns a stopped renewal back on): “Mantieni Plus”
+- “Zoonk for Brands” (our service for companies): “Zoonk per le aziende”; beside the logo, “for brands”: “per le aziende”
 - “claim” (a company's page, by proving the website is theirs): “rivendicare”; “take down” (a page): “rimuovere”
 - “owner” / “admin” (of a company's page): “proprietario” / “amministratore”
 - On a company's bill, “finished lesson”: “lezione completata”; “AI usage”: “uso dell’IA”; “billing month”: “mese di fatturazione”

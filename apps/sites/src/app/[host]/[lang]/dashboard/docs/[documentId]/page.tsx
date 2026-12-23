@@ -24,7 +24,7 @@ async function Document({ params, searchParams }: Props) {
   return (
     <DashboardChildPage
       actions={subscribed && <DocumentActions document={document} lessons={lessons} />}
-      back={{ href: "/dashboard/docs", label: t("Docs") }}
+      back={{ href: "/dashboard/docs", label: t("Documents") }}
       measure="column"
       title={
         <span className="wrap-anywhere hyphens-none">
@@ -53,7 +53,7 @@ async function DocumentSkeleton() {
 
   return (
     <DashboardChildPage
-      back={{ href: "/dashboard/docs", label: t("Docs") }}
+      back={{ href: "/dashboard/docs", label: t("Documents") }}
       measure="column"
       title={<PendingTitle />}
     >

@@ -50,6 +50,7 @@
 - “You've reached today's study time”: “Completaste tu tiempo de estudio de hoy”, in every line that starts with it
 - Daily-limit titles: “No more {things} today”: “No te quedan {cosas} hoy”; “You've used your {things}”: “Alcanzaste tu límite de {cosas}”
 - “Keep Plus” (turns a stopped renewal back on): “Conservar Plus”
+- “Zoonk for Brands” (our service for companies): “Zoonk para empresas”; beside the logo, “for brands”: “para empresas”
 - “claim” (a company's page, by proving the website is theirs): “reclamar”; “take down” (a page): “retirar”
 - “owner” / “admin” (of a company's page): “propietario” / “administrador”
 - On a company's bill, “finished lesson”: “lección completada”; “AI usage”: “uso de IA”; “billing month”: “mes de facturación”

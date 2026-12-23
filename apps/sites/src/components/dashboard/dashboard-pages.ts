@@ -33,7 +33,7 @@ export function useDashboardPages(): DashboardPage[] {
       tab: true,
     },
     { href: "/dashboard/courses", icon: BookOpenIcon, label: t("Courses"), tab: true },
-    { href: "/dashboard/docs", icon: FileTextIcon, label: t("Docs"), tab: false },
+    { href: "/dashboard/docs", icon: FileTextIcon, label: t("Documents"), tab: false },
     { href: "/dashboard/people", icon: UsersIcon, label: t("People"), tab: true },
     { href: "/dashboard/jobs", icon: BriefcaseIcon, label: t("Jobs"), tab: false },
   ];

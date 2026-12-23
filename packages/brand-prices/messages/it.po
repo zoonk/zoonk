@@ -10,31 +10,31 @@ msgstr ""
 #: src/price-lines.ts
 msgctxt "brandPrices.CT1awb"
 msgid "AI usage"
-msgstr ""
+msgstr "Uso dell’IA"
 
 #. Under the price of AI usage on a company's prices. A lesson is written once, paid for once, and everyone who needs it gets the same one.
 #: src/price-lines.ts
 msgctxt "brandPrices.NxatHr"
 msgid "For each new lesson. You pay once, everyone reuses it."
-msgstr ""
+msgstr "Per ogni nuova lezione. La paghi una volta, poi la riutilizzano tutti."
 
 #. An estimated price, such as About $0.60.
 #: src/price-lines.ts
 msgctxt "brandPrices.1eqIqz"
 msgid "About {price}"
-msgstr ""
+msgstr "Circa {price}"
 
 #. On a company's prices: what it pays the first time each person finishes one of its lessons.
 #: src/price-lines.ts
 msgctxt "brandPrices.jgNdaM"
 msgid "Each finished lesson"
-msgstr ""
+msgstr "Ogni lezione completata"
 
 #. Under the price of each finished lesson on a company's prices: the same person finishing it again costs nothing.
 #: src/price-lines.ts
 msgctxt "brandPrices.AQXbJY"
 msgid "Once per person"
-msgstr ""
+msgstr "Una volta per persona"
 
 #. On a company's prices: what its page costs each month.
 #: src/price-lines.ts
@@ -46,4 +46,4 @@ msgstr "Mensile"
 #: src/price-lines.ts
 msgctxt "brandPrices.FJKno2"
 msgid "a month"
-msgstr ""
+msgstr "al mese"

@@ -21,7 +21,9 @@ export function PublicAddress({ address }: { address: string }) {
         </ListRowIcon>
         <ListRowContent>
           <ListRowTitle>{address}</ListRowTitle>
-          <ListRowDescription>{t("Still open. Learners use their own plans.")}</ListRowDescription>
+          <ListRowDescription>
+            {t("Still open. Learners use their own Zoonk plan.")}
+          </ListRowDescription>
         </ListRowContent>
         <ExternalLinkIcon aria-hidden="true" className="text-faint size-4 shrink-0 self-center" />
       </a>

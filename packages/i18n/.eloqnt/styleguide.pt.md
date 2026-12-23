@@ -58,8 +58,10 @@
 - “You've reached today's study time”: “Você usou todo o seu tempo de estudo de hoje”, in every line that starts with it
 - Daily-limit titles: “No more {things} today”: “Sem mais {coisas} por hoje”; “You've used your {things}”: “Você atingiu o limite de {coisas}”
 - “Keep Plus” (turns a stopped renewal back on): “Manter o Plus”
+- “Zoonk for Brands” (our service for companies): “Zoonk para empresas”; beside the logo, “for brands”: “para empresas”
 - “claim” (a company's page, by proving the website is theirs): “assumir”, not “reivindicar”; “take down” (a page): “retirar do ar”
 - “owner” / “admin” (of a company's page): “proprietário” / “administrador”
+- “Academy” (what a company's website becomes): “escola”, never “academia”, which is a gym
 - On a company's bill, “finished lesson”: “aula concluída”; “AI usage”: “uso de IA”; “billing month”: “mês de cobrança”
 
 ## Feature names and states

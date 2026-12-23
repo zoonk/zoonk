@@ -16,13 +16,13 @@ msgstr "Nuovo"
 #: src/brands/follow-button.tsx
 msgctxt "DoRoGn"
 msgid "Follow {brand}?"
-msgstr ""
+msgstr "Vuoi seguire {brand}?"
 
 #. Asked once, before someone first follows a company: what the company will see about them.
 #: src/brands/follow-button.tsx
 msgctxt "4L1ktz"
 msgid "{brand} sees your name and email. Adults only."
-msgstr ""
+msgstr "{brand} vedrà il tuo nome e la tua email. Solo per adulti."
 
 #: src/brands/follow-button.tsx
 #: src/brands/shared-companies-section.tsx
@@ -35,17 +35,17 @@ msgstr "Annulla"
 #: src/brands/profile-follow.tsx
 msgctxt "ieGrWo"
 msgid "Follow"
-msgstr ""
+msgstr "Segui"
 
 #: src/brands/follow-button.tsx
 msgctxt "8KW6U9"
 msgid "Following {brand}"
-msgstr ""
+msgstr "Segui già {brand}"
 
 #: src/brands/follow-button.tsx
 msgctxt "pzsUJc"
 msgid "Follow {brand}"
-msgstr ""
+msgstr "Segui {brand}"
 
 #. On a button beside a brand the person already follows.
 #. Over the list of brands the person follows.
@@ -53,23 +53,23 @@ msgstr ""
 #: src/brands/following-client.tsx
 msgctxt "cPIKU2"
 msgid "Following"
-msgstr ""
+msgstr "Seguiti"
 
 #: src/brands/following-client.tsx
 msgctxt "UaRGHD"
 msgid "Made by Zoonk"
-msgstr ""
+msgstr "Creato da Zoonk"
 
 #. Shown when no brand on the list matches what the visitor typed in its search. {query} is what they typed.
 #: src/brands/following-client.tsx
 msgctxt "bKArji"
 msgid "“{query}” isn’t here yet."
-msgstr ""
+msgstr "“{query}” non è ancora disponibile."
 
 #: src/brands/following-client.tsx
 msgctxt "58U15N"
 msgid "No brands here yet."
-msgstr ""
+msgstr "Non ci sono ancora brand."
 
 #: src/brands/following-client.tsx
 msgctxt "ng8fsM"
@@ -79,45 +79,45 @@ msgstr "Inizia un obiettivo"
 #: src/brands/following-client.tsx
 msgctxt "aPu-Gx"
 msgid "Search brands"
-msgstr ""
+msgstr "Cerca brand"
 
 #. Over the brands the person doesn't follow yet, under the ones they do.
 #: src/brands/following-client.tsx
 msgctxt "44oJPp"
 msgid "More to follow"
-msgstr ""
+msgstr "Altri brand da seguire"
 
 #. Over the list of brands when the person follows none yet.
 #: src/brands/following-client.tsx
 msgctxt "v-bxqD"
 msgid "Brands to follow"
-msgstr ""
+msgstr "Brand da seguire"
 
 #: src/brands/following-page.tsx
 #: src/frame/learn-sidebar-learner.tsx
 msgctxt "jWfWEA"
 msgid "Brands"
-msgstr ""
+msgstr "Brand"
 
 #: src/brands/following-page.tsx
 msgctxt "HArUHG"
 msgid "Follow the brands you use, and see what’s new to learn from them."
-msgstr ""
+msgstr "Segui i brand che usi e scopri cosa puoi imparare da loro."
 
 #: src/brands/review-words.ts
 msgctxt "1wgeA2"
 msgid "A picture for this is still being drawn."
-msgstr ""
+msgstr "Si sta ancora creando un’immagine per questo."
 
 #: src/brands/review-words.ts
 msgctxt "7PzPay"
 msgid "A picture for this couldn’t be drawn, so it can’t be published."
-msgstr ""
+msgstr "Non è stato possibile creare un’immagine per questo, quindi non si può pubblicare."
 
 #: src/brands/review-words.ts
 msgctxt "x_Gquu"
 msgid "Ideas in this lesson"
-msgstr ""
+msgstr "Idee in questa lezione"
 
 #: src/brands/review-words.ts
 msgctxt "Do1Pfd"
@@ -138,88 +138,88 @@ msgstr "Lezioni"
 #: src/frame/company-links.tsx
 msgctxt "7NFfmz"
 msgid "Products"
-msgstr ""
+msgstr "Prodotti"
 
 #: src/brands/review-words.ts
 msgctxt "ynVq6x"
 msgid "Counted together with"
-msgstr ""
+msgstr "Conteggiato insieme a"
 
 #: src/brands/review-words.ts
 msgctxt "Kfl71f"
 msgid "No longer counted together with"
-msgstr ""
+msgstr "Non più conteggiato insieme a"
 
 #. Beside an item whose place in a list changes.
 #: src/brands/review-words.ts
 msgctxt "tJD2B0"
 msgid "Moved"
-msgstr ""
+msgstr "Spostato"
 
 #: src/brands/review-words.ts
 msgctxt "5ljKSh"
 msgid "New chapter"
-msgstr ""
+msgstr "Nuovo capitolo"
 
 #: src/brands/review-words.ts
 msgctxt "JAlQAO"
 msgid "New icon"
-msgstr ""
+msgstr "Nuova icona"
 
 #: src/brands/review-words.ts
 msgctxt "xKOPRN"
 msgid "New picture"
-msgstr ""
+msgstr "Nuova immagine"
 
 #: src/brands/review-words.ts
 msgctxt "q1VJbt"
 msgid "New recording"
-msgstr ""
+msgstr "Nuova registrazione"
 
 #: src/brands/review-words.ts
 msgctxt "oIKToP"
 msgid "New icon to make"
-msgstr ""
+msgstr "Nuova icona da creare"
 
 #: src/brands/review-words.ts
 msgctxt "F-vPta"
 msgid "New picture to make"
-msgstr ""
+msgstr "Nuova immagine da creare"
 
 #: src/brands/review-words.ts
 msgctxt "l2Ozjx"
 msgid "New recording to make"
-msgstr ""
+msgstr "Nuova registrazione da creare"
 
 #: src/brands/review-words.ts
 msgctxt "y1w0x6"
 msgid "No longer a right answer"
-msgstr ""
+msgstr "Non è più una risposta corretta"
 
 #: src/brands/review-words.ts
 msgctxt "fa5n3n"
 msgid "Now a right answer"
-msgstr ""
+msgstr "Ora è una risposta corretta"
 
 #: src/brands/review-words.ts
 msgctxt "Jf6UtZ"
 msgid "What applicants already know"
-msgstr ""
+msgstr "Cosa sanno già i candidati"
 
 #: src/brands/review-words.ts
 msgctxt "PxD4Pq"
 msgid "Apply link"
-msgstr ""
+msgstr "Link per candidarsi"
 
 #: src/brands/review-words.ts
 msgctxt "BH_-Eb"
 msgid "Who can open it"
-msgstr ""
+msgstr "Chi può aprirlo"
 
 #: src/brands/review-words.ts
 msgctxt "JwVBr3"
 msgid "What people can do after it"
-msgstr ""
+msgstr "Cosa si può fare dopo"
 
 #: src/brands/review-words.ts
 #: src/plan/chapter-page.tsx
@@ -230,7 +230,7 @@ msgstr "Capitolo"
 #: src/brands/review-words.ts
 msgctxt "uMhpKe"
 msgid "Color"
-msgstr ""
+msgstr "Colore"
 
 #: src/brands/review-words.ts
 msgctxt "onDfe_"
@@ -240,22 +240,22 @@ msgstr "Corso"
 #: src/brands/review-words.ts
 msgctxt "CxkobO"
 msgid "What customers already know"
-msgstr ""
+msgstr "Cosa sanno già i clienti"
 
 #: src/brands/review-words.ts
 msgctxt "Q8Qw5B"
 msgid "Description"
-msgstr ""
+msgstr "Descrizione"
 
 #: src/brands/review-words.ts
 msgctxt "j0Wbhq"
 msgid "Example answer"
-msgstr ""
+msgstr "Risposta d’esempio"
 
 #: src/brands/review-words.ts
 msgctxt "FOD1bb"
 msgid "Something to play with"
-msgstr ""
+msgstr "Qualcosa con cui divertirsi"
 
 #: src/brands/review-words.ts
 msgctxt "y1Z3or"
@@ -271,18 +271,18 @@ msgstr "Nome"
 #: src/brands/review-words.ts
 msgctxt "dM-p3_"
 msgid "From"
-msgstr ""
+msgstr "Fonte"
 
 #. Where a job is, such as a city.
 #: src/brands/review-words.ts
 msgctxt "VfktxJ"
 msgid "Place"
-msgstr ""
+msgstr "Luogo"
 
 #: src/brands/review-words.ts
 msgctxt "x_ZVlU"
 msgid "Product"
-msgstr ""
+msgstr "Prodotto"
 
 #: src/brands/review-words.ts
 msgctxt "kgOBET"
@@ -293,7 +293,7 @@ msgstr "Domanda"
 #: src/brands/review-words.ts
 msgctxt "tzMNF3"
 msgid "Status"
-msgstr ""
+msgstr "Stato"
 
 #. The team a job is in, such as Support.
 #. Over the team of a company that a job is in, such as “Support”.
@@ -301,12 +301,12 @@ msgstr ""
 #: src/company/job-client.tsx
 msgctxt "wsUmh9"
 msgid "Team"
-msgstr ""
+msgstr "Team"
 
 #: src/brands/review-words.ts
 msgctxt "9a9-ww"
 msgid "Title"
-msgstr ""
+msgstr "Titolo"
 
 #: src/brands/review-words.ts
 msgctxt "UdtpV7"
@@ -321,43 +321,43 @@ msgstr "Sito web"
 #: src/brands/review-words.ts
 msgctxt "uJYdoS"
 msgid "Removed picture"
-msgstr ""
+msgstr "Immagine rimossa"
 
 #: src/brands/review-words.ts
 msgctxt "52-AfM"
 msgid "This will be archived."
-msgstr ""
+msgstr "Verrà archiviato."
 
 #: src/brands/review-words.ts
 msgctxt "Y4r51z"
 msgid "This is new."
-msgstr ""
+msgstr "È nuovo."
 
 #: src/brands/review-words.ts
 msgctxt "lVqoyY"
 msgid "This will be removed."
-msgstr ""
+msgstr "Verrà rimosso."
 
 #: src/brands/review-words.ts
 msgctxt "1gXi-U"
 msgid "This comes back."
-msgstr ""
+msgstr "Torna."
 
 #. A new version of a company's product.
 #: src/brands/review-words.ts
 msgctxt "cto4CV"
 msgid "New release"
-msgstr ""
+msgstr "Nuova versione"
 
 #: src/brands/review-words.ts
 msgctxt "TzyASJ"
 msgid "You edited this lesson. Your changes will be replaced."
-msgstr ""
+msgstr "Hai modificato questa lezione. Le tue modifiche verranno sostituite."
 
 #: src/brands/review-words.ts
 msgctxt "rVVNoq"
 msgid "Lessons to write again"
-msgstr ""
+msgstr "Lezioni da riscrivere"
 
 #: src/brands/review-words.ts
 msgctxt "_g2zOj"
@@ -367,47 +367,47 @@ msgstr "Risposta corretta"
 #: src/brands/review-words.ts
 msgctxt "PLUzwy"
 msgid "Changed"
-msgstr ""
+msgstr "Modificato"
 
 #: src/brands/review-words.ts
 msgctxt "KGzfLt"
 msgid "Removed"
-msgstr ""
+msgstr "Rimosso"
 
 #: src/brands/review-words.ts
 msgctxt "Tgo-3c"
 msgid "Your page"
-msgstr ""
+msgstr "La tua pagina"
 
 #: src/brands/review-words.ts
 msgctxt "oh8Ngx"
 msgid "Practice question"
-msgstr ""
+msgstr "Domanda di esercitazione"
 
 #: src/brands/review-words.ts
 msgctxt "jeO0t5"
 msgid "Company details"
-msgstr ""
+msgstr "Dettagli dell’azienda"
 
 #: src/brands/review-words.ts
 msgctxt "UqonIK"
 msgid "Part of how this works also changes."
-msgstr ""
+msgstr "Cambia anche una parte del funzionamento."
 
 #: src/brands/review-words.ts
 msgctxt "2XDuH4"
 msgid "Everyone"
-msgstr ""
+msgstr "Tutti"
 
 #: src/brands/review-words.ts
 msgctxt "pgShkF"
 msgid "Only your team"
-msgstr ""
+msgstr "Solo il tuo team"
 
 #: src/brands/review-words.ts
 msgctxt "Fv1ZSz"
 msgid "Closed"
-msgstr ""
+msgstr "Chiuso"
 
 #: src/brands/review-words.ts
 msgctxt "JfG49w"
@@ -417,52 +417,52 @@ msgstr "Apri"
 #: src/brands/review-words.ts
 msgctxt "WJxyk9"
 msgid "How you work"
-msgstr ""
+msgstr "Come lavori"
 
 #: src/brands/review-words.ts
 msgctxt "ohq57F"
 msgid "Help with your products"
-msgstr ""
+msgstr "Aiuto per i tuoi prodotti"
 
 #: src/brands/review-words.ts
 msgctxt "FjohA5"
 msgid "Words in this lesson"
-msgstr ""
+msgstr "Parole in questa lezione"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "S5z22-"
 msgid "Update your course to {release}?"
-msgstr ""
+msgstr "Aggiornare il tuo corso a {release}?"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "C9MorO"
 msgid "{count, plural, one {Write this lesson again?} other {Write # lessons again?}}"
-msgstr ""
+msgstr "{count, plural, one {Riscrivi questa lezione?} other {Riscrivi # lezioni?}}"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "jBwbMK"
 msgid "{count, plural, one {Publish this change?} other {Publish these # changes?}}"
-msgstr ""
+msgstr "{count, plural, one {Pubblicare questa modifica?} other {Pubblicare queste # modifiche?}}"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "_svSI9"
 msgid "{count, plural, one {This needs a new picture} other {This needs # new pictures}}"
-msgstr ""
+msgstr "{count, plural, one {Serve una nuova immagine} other {Servono # nuove immagini}}"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "lmYVX8"
 msgid "This needs new pictures or recordings"
-msgstr ""
+msgstr "Servono nuove immagini o registrazioni"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "GhFAjd"
 msgid "{count, plural, one {This change was undone} other {These changes were undone}}"
-msgstr ""
+msgstr "{count, plural, one {Questa modifica è stata annullata} other {Queste modifiche sono state annullate}}"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "00zzPb"
 msgid "{count, plural, one {Waiting for approval} other {# changes waiting for approval}}"
-msgstr ""
+msgstr "{count, plural, one {In attesa di approvazione} other {# modifiche in attesa di approvazione}}"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "FXibMW"
@@ -472,77 +472,77 @@ msgstr "Stiamo disegnando le immagini"
 #: src/brands/reviewed-changes.tsx
 msgctxt "Epw0CD"
 msgid "Approved. The new lessons are on their way"
-msgstr ""
+msgstr "Approvato. Le nuove lezioni stanno arrivando"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "OwH0bb"
 msgid "{count, plural, one {Change published} other {# changes published}}"
-msgstr ""
+msgstr "{count, plural, one {Modifica pubblicata} other {# modifiche pubblicate}}"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "GF6m_f"
 msgid "{count, plural, one {This change was taken back} other {These changes were taken back}}"
-msgstr ""
+msgstr "{count, plural, one {Questa modifica è stata ritirata} other {Queste modifiche sono state ritirate}}"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "8UaGIX"
 msgid "{count, plural, one {This change was turned down} other {These changes were turned down}}"
-msgstr ""
+msgstr "{count, plural, one {Questa modifica è stata respinta} other {Queste modifiche sono state respinte}}"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "b3tz2A"
 msgid "Not everything was published"
-msgstr ""
+msgstr "Non è stato pubblicato tutto"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "pI14ep"
 msgid "One of your team’s documents changed."
-msgstr ""
+msgstr "È cambiato uno dei documenti del tuo team."
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "ryvaD4"
 msgid "Proposed by {name} via {tool}"
-msgstr ""
+msgstr "Proposto da {name} tramite {tool}"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "sxDEJ5"
 msgid "Proposed by {name}"
-msgstr ""
+msgstr "Proposto da {name}"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "2Nr7N0"
 msgid "Someone changed this in the meantime, so it wasn’t published. Ask for it again."
-msgstr ""
+msgstr "Nel frattempo qualcuno ha modificato questo contenuto, quindi non è stato pubblicato. Chiedi di nuovo."
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "w7tf2z"
 msgid "Published"
-msgstr ""
+msgstr "Pubblicato"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "O5oLKi"
 msgid "Turned down"
-msgstr ""
+msgstr "Respinto"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "J2RR_D"
 msgid "Taken back"
-msgstr ""
+msgstr "Ritirato"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "0VzMAX"
 msgid "About {price} of AI usage, on your company’s bill."
-msgstr ""
+msgstr "Circa {price} di utilizzo dell’IA, a carico della tua azienda."
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "NLI2h5"
 msgid "Your monthly limit is full, so they wait until there’s room."
-msgstr ""
+msgstr "Il limite mensile è esaurito, quindi aspettano che si liberi spazio."
 
 #: src/brands/shared-companies-section.tsx
 msgctxt "Y5ADRe"
 msgid "Stop sharing with {brand}"
-msgstr ""
+msgstr "Smetti di condividere con {brand}"
 
 #: src/brands/shared-companies-section.tsx
 msgctxt "WhiGBX"
@@ -552,19 +552,19 @@ msgstr "Interrompi la condivisione"
 #: src/brands/shared-companies-section.tsx
 msgctxt "E11diQ"
 msgid "Stop sharing with {brand}?"
-msgstr ""
+msgstr "Smettere di condividere con {brand}?"
 
 #. Asked before someone stops sharing their details with a company they learn with or follow. Their plans with it stay in their Zoonk account.
 #: src/brands/shared-companies-section.tsx
 msgctxt "22tIvE"
 msgid "{brand} no longer sees you. You keep your plans on zoonk.com."
-msgstr ""
+msgstr "{brand} non potrà più vederti. I tuoi piani resteranno su zoonk.com."
 
 #. Over the companies the person shares their details with, in Settings, Privacy.
 #: src/brands/shared-companies-section.tsx
 msgctxt "3IInif"
 msgid "Companies"
-msgstr ""
+msgstr "Aziende"
 
 #: src/buddy/buddy-layout.tsx
 #: src/settings/appearance-page.tsx
@@ -601,7 +601,7 @@ msgstr "Oggi"
 #: src/company/job-client.tsx
 msgctxt "ujaB7H"
 msgid "Where"
-msgstr ""
+msgstr "Dove"
 
 #. The button that opens a company's own page to apply for a job.
 #: src/company/job-client.tsx
@@ -613,19 +613,19 @@ msgstr "Applica"
 #: src/company/job-client.tsx
 msgctxt "7L8f4X"
 msgid "Prepare for it"
-msgstr ""
+msgstr "Preparati"
 
 #. Over the main things someone would do in a company's job.
 #: src/company/job-client.tsx
 msgctxt "x6gKF7"
 msgid "What you’d do"
-msgstr ""
+msgstr "Cosa faresti"
 
 #: src/company/job-plan.tsx
 #: src/company/request-client.tsx
 msgctxt "DLxv8Z"
 msgid "We couldn’t start your plan. Try again."
-msgstr ""
+msgstr "Non siamo riusciti ad avviare il tuo piano. Riprova."
 
 #: src/company/job-plan.tsx
 #: src/components/course-start/course-start-failure.tsx
@@ -646,25 +646,25 @@ msgstr "Crea un account gratuito"
 #: src/company/job-plan.tsx
 msgctxt "WxKZm2"
 msgid "Subscribe to prepare for this job."
-msgstr ""
+msgstr "Abbonati per prepararti a questo lavoro."
 
 #. Under a company's job, before someone makes a plan to get ready for it. {company} is its name.
 #: src/company/job-plan.tsx
 msgctxt "y0tMWD"
 msgid "{company} can see that you’re preparing."
-msgstr ""
+msgstr "{company} può vedere che ti stai preparando."
 
 #. In a company's job that no longer takes applications.
 #: src/company/job-plan.tsx
 msgctxt "FErtWN"
 msgid "This job is closed."
-msgstr ""
+msgstr "Questo annuncio non è più aperto."
 
 #. The button on a closed job that shows the company's other jobs.
 #: src/company/job-plan.tsx
 msgctxt "Ee4XGh"
 msgid "See open jobs"
-msgstr ""
+msgstr "Vedi le posizioni aperte"
 
 #. The button beside “Build my plan”, for a person to correct what we understood of what they want.
 #: src/company/job-understood.tsx
@@ -693,51 +693,51 @@ msgstr "Ecco cosa abbiamo capito"
 #: src/company/job-understood.tsx
 msgctxt "MEvKnW"
 msgid "Job"
-msgstr ""
+msgstr "Posizione"
 
 #. Over the name of a company.
 #: src/company/job-understood.tsx
 msgctxt "9YazHG"
 msgid "Company"
-msgstr ""
+msgstr "Azienda"
 
 #. Over the main things a company's job asks someone to do or know.
 #: src/company/job-understood.tsx
 msgctxt "fmgx_f"
 msgid "They ask for"
-msgstr ""
+msgstr "Cosa cercano"
 
 #. Title when a company paid for as many lessons as it wanted to this month. {company} is its name and {date} the day it pays for lessons again, like “January 1”.
 #: src/company/lessons-back.tsx
 msgctxt "i5kB6Z"
 msgid "Lessons from {company} are back on {date}"
-msgstr ""
+msgstr "Le lezioni offerte da {company} tornano il {date}"
 
 #. When someone pressed one of the things a company suggests, and the company took it away meanwhile.
 #: src/company/problem-start.tsx
 msgctxt "L1B2he"
 msgid "This one isn’t here anymore. Pick another, or write your own."
-msgstr ""
+msgstr "Non c’è più. Scegline un’altra o scrivi la tua."
 
 #: src/company/problem-start.tsx
 msgctxt "ojy0Aw"
 msgid "Your photo"
-msgstr ""
+msgstr "La tua foto"
 
 #: src/company/problem-start.tsx
 msgctxt "_n9ikB"
 msgid "Your file"
-msgstr ""
+msgstr "Il tuo file"
 
 #: src/company/request-actions.tsx
 msgctxt "-JBw-b"
 msgid "Change it"
-msgstr ""
+msgstr "Modifica"
 
 #: src/company/request-actions.tsx
 msgctxt "ejW4yn"
 msgid "Learn it on Zoonk"
-msgstr ""
+msgstr "Imparalo su Zoonk"
 
 #: src/company/request-actions.tsx
 #: src/components/course-start/course-start-failure.tsx
@@ -751,41 +751,41 @@ msgstr "Riprova"
 #: src/company/request-client.tsx
 msgctxt "9tnhuB"
 msgid "This one goes beyond {company}"
-msgstr ""
+msgstr "Questo va oltre ciò che offre {company}"
 
 #. Title over the box when what a person wrote or sent doesn't say what they want to do.
 #: src/company/request-client.tsx
 msgctxt "MPTY0B"
 msgid "What do you want to be able to do?"
-msgstr ""
+msgstr "Che cosa vuoi riuscire a fare?"
 
 #: src/company/request-client.tsx
 msgctxt "Szrsbi"
 msgid "We can’t help with this one"
-msgstr ""
+msgstr "Non possiamo aiutarti con questo"
 
 #: src/company/request-client.tsx
 msgctxt "L_vuR0"
 msgid "We couldn’t read this"
-msgstr ""
+msgstr "Non siamo riusciti a leggerlo"
 
 #. Title while we look at the photo a person sent a company.
 #: src/company/request-client.tsx
 msgctxt "Y9WKrn"
 msgid "Looking at your photo"
-msgstr ""
+msgstr "Stiamo esaminando la tua foto"
 
 #. Title while we work out which of a company's products help with what a person wants.
 #: src/company/request-client.tsx
 msgctxt "mBf2KD"
 msgid "Finding what will help"
-msgstr ""
+msgstr "Stiamo cercando ciò che può aiutarti"
 
 #. Title over the box that puts back what a person wrote to a company, for them to change it.
 #: src/company/request-client.tsx
 msgctxt "Ub1lE8"
 msgid "What should we change?"
-msgstr ""
+msgstr "Che cosa vuoi modificare?"
 
 #: src/components/account/account-dropdown-item.tsx
 #: src/components/auth-gate.tsx
@@ -1025,17 +1025,17 @@ msgstr "Voglio capire a fondo {topic}"
 #: src/frame/company-links.tsx
 msgctxt "9AcATF"
 msgid "Jobs"
-msgstr ""
+msgstr "Offerte di lavoro"
 
 #: src/frame/company-links.tsx
 msgctxt "m_7Y4k"
 msgid "What’s new"
-msgstr ""
+msgstr "Novità"
 
 #: src/frame/company-links.tsx
 msgctxt "hzSNj4"
 msgid "Dashboard"
-msgstr ""
+msgstr "Dashboard"
 
 #: src/frame/learn-frame.tsx
 msgctxt "ZKtRoA"

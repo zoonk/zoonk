@@ -51,10 +51,11 @@ async function getWordsByKind(): Promise<WordsByKind> {
     }
 
     return toCents > monthCents
-      ? t("That leaves {price} for lessons. After that, new ones use each learner’s own plan.", {
-          price: price(toCents - monthCents),
-        })
-      : t("That’s your page alone, so new lessons use each learner’s own plan.");
+      ? t(
+          "That leaves {price} for lessons. After that, new ones use each learner’s own Zoonk plan.",
+          { price: price(toCents - monthCents) },
+        )
+      : t("That’s your page alone, so new lessons use each learner’s own Zoonk plan.");
   };
 
   return {
@@ -65,14 +66,17 @@ async function getWordsByKind(): Promise<WordsByKind> {
       }),
     }),
     cancelCompanyPlan: ({ endsAt }) => ({
-      after: t("You keep it until {date}. After that, new lessons use each learner’s own plan.", {
-        date: formatIsoDate({
-          isoDate: endsAt.slice(0, "YYYY-MM-DD".length),
-          locale,
-          role: "sentence",
-          today: new Date().toISOString().slice(0, "YYYY-MM-DD".length),
-        }),
-      }),
+      after: t(
+        "You keep it until {date}. After that, new lessons use each learner’s own Zoonk plan.",
+        {
+          date: formatIsoDate({
+            isoDate: endsAt.slice(0, "YYYY-MM-DD".length),
+            locale,
+            role: "sentence",
+            today: new Date().toISOString().slice(0, "YYYY-MM-DD".length),
+          }),
+        },
+      ),
       stay: t("Keep subscription"),
       title: t("Cancel your subscription?"),
     }),
