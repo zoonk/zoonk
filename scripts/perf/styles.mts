@@ -69,7 +69,7 @@ function cssLimit({ app, html, where }: { app: string; html?: string; where: str
     where.replaceAll(sep, "/").endsWith("/plan-link/[planId].html") ||
     where.endsWith(`${sep}public-site.css`);
 
-  if (app === "main") {
+  if (app === "main" || app === "schools") {
     return publicPage ? PUBLIC_PAGE_CSS_BYTES : MAIN_APP_CSS_BYTES;
   }
 

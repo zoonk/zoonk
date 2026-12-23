@@ -1,0 +1,123 @@
+msgid ""
+msgstr ""
+"Language: tr\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @eloqnt/format-po\n"
+"X-Message-Key: msgctxt\n"
+
+#: src/app/[lang]/(app)/today/page.tsx
+#: src/components/app/school-navigation.tsx
+msgctxt "zWgbGg"
+msgid "Today"
+msgstr ""
+
+#: src/app/[lang]/(app)/today/page.tsx
+msgctxt "oR2d_u"
+msgid "You’re not in a school yet"
+msgstr ""
+
+#. Starts setting up the person's own school.
+#: src/app/[lang]/(app)/today/page.tsx
+msgctxt "Tr1V9V"
+msgid "Add a school"
+msgstr ""
+
+#. The schools' site in search results: what it is and what a school gets.
+#: src/app/[lang]/(site)/page.tsx
+msgctxt "cfJMg7"
+msgid "Lessons and worksheets for your official curriculum, attendance, tests, grades and messages to families, in one place. Free for teachers."
+msgstr ""
+
+#. The schools' site's headline: what a school does with it. <em> marks the part on its own line.
+#: src/app/[lang]/(site)/page.tsx
+msgctxt "RK7Ysj"
+msgid "Run your school. <em>Teach every lesson.</em>"
+msgstr ""
+
+#. The product's name. Zoonk is the company's name and stays as it is.
+#: src/app/[lang]/layout.tsx
+#: src/components/app/school-identity.tsx
+msgctxt "K92tsq"
+msgid "Zoonk for Schools"
+msgstr ""
+
+#: src/app/global-not-found.tsx
+#: src/components/site/not-found-page.tsx
+msgctxt "QRccCM"
+msgid "Page not found"
+msgstr ""
+
+#. Names the app's main navigation for screen readers.
+#: src/components/app/school-navigation.tsx
+msgctxt "QCv9lw"
+msgid "Main menu"
+msgstr ""
+
+#: src/components/app/sign-in-gate.tsx
+msgctxt "acWSVG"
+msgid "Log in to continue"
+msgstr ""
+
+#: src/components/app/sign-in-gate.tsx
+#: src/components/site/site-header.tsx
+msgctxt "odXlk8"
+msgid "Log in"
+msgstr ""
+
+#. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for schools”.
+#: src/components/site/home-link.tsx
+msgctxt "sLZgkv"
+msgid "for schools"
+msgstr ""
+
+#. Leads back to the site's first page.
+#: src/components/site/not-found-page.tsx
+msgctxt "ejEGdx"
+msgid "Home"
+msgstr ""
+
+#. Starts the sentence a visitor finishes in the box with their school's name: “Our school is Riverbend”.
+#: src/components/site/school-box.tsx
+msgctxt "Gkl7iU"
+msgid "Our school is"
+msgstr ""
+
+#. An example in an empty box: the name of a made-up school.
+#: src/components/site/school-box.tsx
+msgctxt "122RBY"
+msgid "Riverbend School"
+msgstr ""
+
+#. The button that starts setting up the school whose name was typed.
+#: src/components/site/school-box.tsx
+msgctxt "6zfkGJ"
+msgid "Open it"
+msgstr ""
+
+#: src/components/site/site-footer.tsx
+msgctxt "k7JNE3"
+msgid "© {year} Zoonk"
+msgstr ""
+
+#: src/components/site/site-footer.tsx
+msgctxt "Vge-RX"
+msgid "Footer"
+msgstr ""
+
+#. [policy-link] A public footer link to Zoonk’s privacy policy.
+#: src/components/site/site-footer.tsx
+msgctxt "cXBJ7U"
+msgid "Privacy"
+msgstr ""
+
+#: src/components/site/site-footer.tsx
+msgctxt "xkr-zo"
+msgid "Terms"
+msgstr ""
+
+#. [language-label] Label for choosing the app language.
+#: src/components/site/site-footer.tsx
+msgctxt "y1Z3or"
+msgid "Language"
+msgstr ""
