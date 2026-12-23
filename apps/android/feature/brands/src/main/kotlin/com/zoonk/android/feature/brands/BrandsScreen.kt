@@ -85,7 +85,13 @@ internal data class BrandRow(
     val line: String?,
     val follow: Follow?,
     val productNames: List<String> = emptyList(),
+    val isByZoonk: Boolean = false,
 )
+
+internal fun BrandSummary.row() = BrandRow(id, slug, mark, line, follow = null, isByZoonk = kind.isByZoonk)
+
+internal fun BrandToFollow.row() =
+    with(brand) { BrandRow(id, slug, mark, line, Follow(followed, needsAgreement), productNames, kind.isByZoonk) }
 
 /** What the page lists: the brands the learner follows, then the rest. */
 internal data class BrandRows(
@@ -152,7 +158,7 @@ private fun publicRows(
         shown.map { page ->
             // A search can find a brand the list hasn't reached yet.
             val all = (page.brands + found.brands).distinctBy { it.id }
-            BrandRows(more = all.map { BrandRow(it.id, it.slug, it.mark, it.line, follow = null) })
+            BrandRows(more = all.map { it.row() })
         }
     }
 }
@@ -166,13 +172,7 @@ private fun followedRows(
     val shown = state
     return remember(shown) {
         shown.map { list ->
-            BrandRows(
-                following = list.following,
-                more =
-                    list.more.map { (brand, followed) ->
-                        BrandRow(brand.id, brand.slug, brand.mark, brand.line, Follow(followed, brand.needsAgreement), brand.productNames)
-                    },
-            )
+            BrandRows(following = list.following, more = list.more.map { it.row() })
         }
     }
 }
@@ -402,7 +402,7 @@ private fun MoreBrandRow(
     onFollow: () -> Unit,
     onOpen: () -> Unit,
 ) {
-    val line = if (brand.mark.ownPage) brand.line else stringResource(R.string.brands_made_by_zoonk)
+    val line = if (brand.isByZoonk) stringResource(R.string.brands_made_by_zoonk) else brand.line
     val follow = brand.follow
     if (follow == null) {
         ListRow(

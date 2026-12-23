@@ -21,6 +21,7 @@ import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
 import androidx.lifecycle.viewmodel.compose.saveable
 import com.zoonk.android.R
 import com.zoonk.android.app.AppSnackbars
+import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.ui.ActOn
@@ -95,10 +96,10 @@ class FollowViewModel(
     ) = save(id) {
         val started = visit.number
         val result = brands.follow(id, agreed)
-        if (started == visit.number) {
-            asked = id.toString().takeIf { result == MutationResult.Done(FollowAnswer.AgreementNeeded) }
-        }
-        result
+        val needsAgreement = result == MutationResult.Done(FollowAnswer.AgreementNeeded)
+        if (started == visit.number) asked = id.toString().takeIf { needsAgreement && !agreed }
+        // An answer that still asks after the learner agreed can't be accepted here.
+        if (needsAgreement && agreed) MutationResult.Failed(ApiError.Unavailable) else result
     }
 
     private fun save(

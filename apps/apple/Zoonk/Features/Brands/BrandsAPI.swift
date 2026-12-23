@@ -105,7 +105,9 @@ struct BrandsAPI: BrandsAPIClient {
         path: .init(brandId: brandID), body: .json(.init(agreed: agreed ? true : nil)))
       {
       case .ok: return .saved
-      case .conflict: return .agreementNeeded
+      case .conflict(let response)
+      where try response.body.json.error.code == "AGREEMENT_NEEDED":
+        return .agreementNeeded
       case .unauthorized: throw APIError.unauthorized
       case .notFound: throw APIError.notFound
       default: throw APIError.unavailable
@@ -184,9 +186,20 @@ extension Brand {
   fileprivate init(_ fields: some BrandFields) {
     self.init(
       id: fields.id, slug: fields.slug, name: fields.name,
-      kind: fields.kind == .zoonk ? .zoonk : .company, line: fields.line,
+      kind: Kind(fields.kind), line: fields.line,
       logoURL: fields.logo.flatMap(URL.init(string:)),
       color: fields.color.flatMap(BrandColor.init(hex:)), domain: fields.domain)
+  }
+}
+
+extension Brand.Kind {
+  fileprivate init(_ kind: Components.Schemas.BrandKind) {
+    self =
+      switch kind {
+      case .company: .company
+      case .zoonk: .zoonk
+      case .unrecognized: .unrecognized
+      }
   }
 }
 

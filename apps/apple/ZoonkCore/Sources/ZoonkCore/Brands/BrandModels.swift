@@ -4,6 +4,9 @@ public struct Brand: Equatable, Hashable, Identifiable, Sendable {
   public enum Kind: Hashable, Sendable {
     /// It runs its own page.
     case company
+    /// Added after this version came out: a brand like any other, with nobody named as who made its
+    /// page.
+    case unrecognized
     /// Zoonk wrote courses about its products; the brand has no part in them.
     case zoonk
   }

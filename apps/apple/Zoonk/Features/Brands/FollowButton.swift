@@ -26,7 +26,12 @@ final class FollowVisit {
   }
 
   func agree(_ id: Brand.ID, in store: BrandsStore) {
-    run(id) { await store.setFollow(id, agreed: true) }
+    run(id) {
+      let result = await store.setFollow(id, agreed: true)
+      // An answer that still asks after the person agreed can't be accepted here.
+      if case .done(.agreementNeeded) = result { return .failed(.unavailable) }
+      return result
+    }
   }
 
   func leave() {

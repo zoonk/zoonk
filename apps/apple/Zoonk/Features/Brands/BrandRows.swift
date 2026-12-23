@@ -68,7 +68,7 @@ struct MoreBrandRow: View {
       Button {
         router.open(.brand(slug: brand.slug))
       } label: {
-        let row = ListRow(Text(verbatim: brand.name), description: line) {
+        let row = ListRow(Text(verbatim: brand.name), description: brand.rowLine) {
           CompanyMark(brand)
         }
 
@@ -86,12 +86,25 @@ struct MoreBrandRow: View {
     }
     .brandRowInsets()
   }
+}
 
-  private var line: Text? {
-    switch brand.kind {
-    case .company: brand.line.map { Text(verbatim: $0) }
+extension Brand {
+  /// Under its name in a list.
+  var rowLine: Text? {
+    switch kind {
+    case .company, .unrecognized: line.map { Text(verbatim: $0) }
     case .zoonk: Text("Made by Zoonk", tableName: "Brands")
     }
+  }
+
+  /// Under the box on its page, when Zoonk made it.
+  var madeByNote: Text? {
+    guard kind == .zoonk else { return nil }
+    return Text(
+      "Made by Zoonk, not by \(name).", tableName: "Brands",
+      comment:
+        "Under the box on the page of a brand that didn't make it. The value is the company's name."
+    )
   }
 }
 

@@ -88,7 +88,7 @@ class AskViewModel(
 
     /**
      * What [request] came to as this screen knows it. A reading that stopped can be started again, as one the API says failed;
-     * a lost connection may still finish. A status this build doesn't know can be read again or changed too.
+     * a lost connection may still finish.
      */
     fun status(
         request: BrandRequest,
@@ -97,7 +97,6 @@ class AskViewModel(
         val stopped = answerMissing || (run.failure != null && run.failure != GenerationFailure.Connection)
         return when (request.status) {
             BrandRequest.Status.READING -> if (stopped) BrandRequest.Status.FAILED else BrandRequest.Status.READING
-            BrandRequest.Status.UNKNOWN_DEFAULT_OPEN_API -> BrandRequest.Status.FAILED
             else -> request.status
         }
     }

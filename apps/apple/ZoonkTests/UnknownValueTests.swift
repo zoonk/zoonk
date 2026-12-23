@@ -81,6 +81,35 @@ final class UnknownValueTests: XCTestCase {
       handled.union(reasons).subtracting(outcomes.keys), [], "The contract has no such field")
   }
 
+  /// The sweep reads only what `contractReaders` lists, so a new feature's answers would pass unseen.
+  func testEveryListOfValuesTheAppReadsIsInTheSweep() throws {
+    let contract = try Contract()
+
+    func fields(of operations: some Sequence<String>) -> Set<String> {
+      Set(
+        operations.flatMap { operation in
+          contract.answers(of: operation).flatMap {
+            contract.sites(in: $0.schema, named: operation).map(\.name)
+          }
+        })
+    }
+
+    XCTAssertEqual(
+      fields(of: contract.operations).subtracting(fields(of: contractReaders.keys)).sorted(),
+      Self.neverRead,
+      "The app calls operations that send these. Add one that reads each to contractReaders.")
+  }
+
+  /// Sent by operations nobody has put in the sweep yet. Take one out as it joins; add none.
+  private static let neverRead = [
+    "AllowanceLimit.period", "AllowanceLimit.tier", "ContentWriting.status", "Generation.kind",
+    "Generation.status", "GoalCreateResponse.generations.kind", "GoalGeneration.kind",
+    "LearnerReadingScript.readingScript", "LessonClockResult.status", "LessonPlaceResult.status",
+    "MockEssayGrades.status", "MockPlanOfferResult.status", "OwnLevelChange.direction",
+    "OwnLevelChange.level", "SpokenTakeRecording.status", "UploadToken.type",
+    "continueGoalAtNextLevel.generations.kind",
+  ]
+
   /// The learner's own data: a value or a field this version doesn't know stays in their file.
   func testTheDataExportKeepsWhatTheAPISent() async throws {
     let sent = #"{"addressForm":"notInThisBuild","newField":[1]}"#
