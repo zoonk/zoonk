@@ -38,6 +38,7 @@ export function DescribePage() {
   return (
     <div className="flex flex-col gap-4">
       <ComposerBox
+        defaultValue={box.defaultValue}
         example={t({
           description:
             "Example in the box where someone tells us in one sentence what their company does, after “We”.",
