@@ -1,6 +1,8 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { type GatewayProviderOptions } from "@ai-sdk/gateway";
 import { type ImageModelMiddleware, type LanguageModelMiddleware } from "ai";
+import { KEEPS_NOTHING } from "./_utils/ai-exit";
+import { getAiLock } from "./ai-lock";
 import { type AiGenerationContext } from "./provenance/ai-generation-event";
 
 type ProviderOptions = NonNullable<
@@ -54,6 +56,10 @@ export function runUnderPromptTrainingRule<T>({
 }
 
 function withPromptTrainingRule(options: ProviderOptions | undefined): ProviderOptions {
+  if (getAiLock()?.allows === "student") {
+    return { ...options, gateway: { ...options?.gateway, ...KEEPS_NOTHING } };
+  }
+
   if (promptTrainingAllowed.getStore() === true) {
     return { ...options };
   }

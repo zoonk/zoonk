@@ -5,7 +5,7 @@ import {
   findUnfinishedActivities,
 } from "../../language/activities/language-activities";
 import { loadSkippedActivities } from "../../language/activities/skipped-activities";
-import { isAnswerableStep } from "../lesson-run";
+import { type RunAttempt, isAnswerableStep, tallyLessonRun } from "../lesson-run";
 import { findFixedScreenIds } from "./fixed-screens";
 import { type findCompletionLesson } from "./lesson-rows";
 import { loadCompletionScreens } from "./load-playable-steps";
@@ -47,27 +47,25 @@ export async function recordSkippedWritingSteps({
  * can't show is optional, so an installed build older than the content still finishes the lesson,
  * and so is an answer no model could check, which left no verdict.
  */
-export async function loadCompletionSteps({
+export async function loadScreensToFinish({
   lesson,
   runStartedAt,
   skippedWritingStepIds = [],
   uncheckedStepIds = [],
   unplayableStepIds = [],
-  userId,
 }: {
-  lesson: NonNullable<Awaited<ReturnType<typeof findCompletionLesson>>>;
+  lesson: Pick<
+    NonNullable<Awaited<ReturnType<typeof findCompletionLesson>>>,
+    "id" | "language" | "sentenceOrdersAttempts" | "steps" | "targetLanguage"
+  >;
   runStartedAt: Date;
   skippedWritingStepIds?: string[];
   uncheckedStepIds?: string[];
   unplayableStepIds?: string[];
-  userId: string;
 }) {
-  const [steps, fixedStepIds, skippedActivities] = await Promise.all([
+  const [steps, fixedStepIds] = await Promise.all([
     loadCompletionScreens(lesson),
     findFixedScreenIds({ screens: lesson.steps, startedAt: runStartedAt }),
-    lesson.targetLanguage
-      ? loadSkippedActivities({ targetLanguage: lesson.targetLanguage, userId })
-      : null,
   ]);
 
   const writingStepIds = new Set(
@@ -79,7 +77,6 @@ export async function loadCompletionSteps({
   }
 
   return {
-    hasLanguagePlan: skippedActivities !== null,
     optionalStepIds: new Set([
       ...getLatePictureStepIds({ rows: lesson.steps, runStartedAt }),
       ...fixedStepIds,
@@ -94,18 +91,34 @@ export async function loadCompletionSteps({
   };
 }
 
+export async function loadCompletionSteps({
+  userId,
+  ...input
+}: Parameters<typeof loadScreensToFinish>[0] & { userId: string }) {
+  const { targetLanguage } = input.lesson;
+
+  const [screens, skippedActivities] = await Promise.all([
+    loadScreensToFinish(input),
+    targetLanguage ? loadSkippedActivities({ targetLanguage, userId }) : null,
+  ]);
+
+  return screens && { ...screens, hasLanguagePlan: skippedActivities !== null };
+}
+
+type CompletionSteps = NonNullable<Awaited<ReturnType<typeof loadCompletionSteps>>>;
+
 /**
  * Completion accepts any screens the learner's plan could have served, since their copy of a lesson may predate a plan
  * change (an app's cached copy, a change mid-lesson, on another device or between sittings) and the plan lets them
  * skip any kind of practice: in a language lesson of a language they have a plan for, a kind of practice they didn't
  * finish is left out, unless that leaves only the summary, which no read serves. A screen they answered still counts.
  */
-export function findOptionalStepIds({
+function findOptionalStepIds({
   answers,
   completionSteps: { hasLanguagePlan, optionalStepIds, steps },
 }: {
   answers: readonly { stepId: string | null }[];
-  completionSteps: NonNullable<Awaited<ReturnType<typeof loadCompletionSteps>>>;
+  completionSteps: CompletionSteps;
 }): ReadonlySet<string> {
   if (!hasLanguagePlan) {
     return optionalStepIds;
@@ -124,4 +137,35 @@ export function findOptionalStepIds({
     ...optionalStepIds,
     ...steps.filter((step) => !kept.has(step.id)).map((step) => step.id),
   ]);
+}
+
+/** Whether the lesson is finished, decided one way for everyone who plays it. */
+export function tallyCompletion({
+  attempts,
+  completedStepIds,
+  completionSteps,
+}: {
+  attempts: RunAttempt[];
+  completedStepIds: ReadonlySet<string>;
+  completionSteps: CompletionSteps;
+}) {
+  const optionalStepIds = findOptionalStepIds({ answers: attempts, completionSteps });
+
+  const tally = tallyLessonRun({
+    attempts,
+    completedStepIds,
+    optionalStepIds,
+    steps: completionSteps.steps,
+  });
+
+  const missingTimeline =
+    !tally.isComplete &&
+    completionSteps.steps.some(
+      (step) =>
+        step.isInteractiveTimeline &&
+        !optionalStepIds.has(step.id) &&
+        !attempts.some((attempt) => attempt.stepId === step.id),
+    );
+
+  return { missingTimeline, tally };
 }
