@@ -48,7 +48,7 @@ function PriceQuestions({ currency }: { currency: TeamCurrency }) {
         description:
           "Answers “How much is the AI?” {lesson}, {call} and {chat} are prices, such as $0.60.",
         message:
-          "A lesson that’s already written costs nothing. A new one is about {lesson}, once, and then it’s there for everybody. A 4-minute practice call is about {call} and a chat about {chat}. Your bill shows each kind.",
+          "A lesson that’s already written costs nothing. A new one is about {lesson}, once, however many people take it. A 4-minute practice call is about {call} and a chat about {chat}. Your bill shows each kind.",
         values: { call: price(call), chat: price(chat), lesson: price(lesson) },
       }),
       question: t({

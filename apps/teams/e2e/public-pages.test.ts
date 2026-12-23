@@ -79,22 +79,21 @@ test("pressing an example writes it in the box, ready to send", async ({ page })
 test("the example month follows the team's size and the calls it turns off", async ({ page }) => {
   await page.goto("/pricing");
 
-  await expect(page.getByText("About $286")).toBeVisible();
+  await expect(page.getByText("$286", { exact: true })).toBeVisible();
 
   await page.getByRole("switch", { name: "Practice calls" }).click();
 
-  await expect(page.getByText("About $280")).toBeVisible();
+  await expect(page.getByText("$280", { exact: true })).toBeVisible();
 
   const people = page.getByRole("slider", { name: "People in your team" });
   await people.press("End");
 
-  await expect(page.getByText("About $1,120")).toBeVisible();
+  await expect(page.getByText("$1,120", { exact: true })).toBeVisible();
 
   await people.press("Home");
 
   await expect(page.getByRole("heading", { name: "Just you" })).toBeVisible();
-  await expect(page.getByText("About", { exact: false }).filter({ hasText: "$1," })).toHaveCount(0);
-});
+  await expect(page.getByText("$1,120", { exact: true })).toBeHidden();
 
 test("a visitor in Brazil reads prices in reais at the same address, also after moving to another page", async ({
   baseURL,

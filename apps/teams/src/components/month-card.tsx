@@ -119,7 +119,7 @@ export function MonthCard({ currency }: { currency: TeamCurrency }) {
             message: "AI, for chats and help",
           })}
         </Line>
-        <Line price={estimate(month.total)}>
+        <Line price={price(month.total)}>
           {t({ description: "On an example bill, beside the month's total.", message: "A month" })}
         </Line>
       </dl>

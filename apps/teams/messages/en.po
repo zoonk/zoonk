@@ -550,9 +550,9 @@ msgstr "Who counts as a person?"
 
 #. Answers “How much is the AI?” {lesson}, {call} and {chat} are prices, such as $0.60.
 #: src/components/pages/pricing-page.tsx
-msgctxt "svoHIg"
-msgid "A lesson that’s already written costs nothing. A new one is about {lesson}, once, and then it’s there for everybody. A 4-minute practice call is about {call} and a chat about {chat}. Your bill shows each kind."
-msgstr "A lesson that’s already written costs nothing. A new one is about {lesson}, once, and then it’s there for everybody. A 4-minute practice call is about {call} and a chat about {chat}. Your bill shows each kind."
+msgctxt "mAmMuI"
+msgid "A lesson that’s already written costs nothing. A new one is about {lesson}, once, however many people take it. A 4-minute practice call is about {call} and a chat about {chat}. Your bill shows each kind."
+msgstr "A lesson that’s already written costs nothing. A new one is about {lesson}, once, however many people take it. A 4-minute practice call is about {call} and a chat about {chat}. Your bill shows each kind."
 
 #. A company asking about the AI on its bill.
 #: src/components/pages/pricing-page.tsx
