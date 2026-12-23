@@ -59,6 +59,9 @@
 - “study time”, the time spent studying: “çalışma süresi”; the time of day the learner studies: “çalışma saati”
 - “You've reached today's study time”: “Bugünkü çalışma süreni doldurdun”, in every line that starts with it
 - “Keep Plus” (turns a stopped renewal back on): “Plus’ı koru”
+- “claim” (a company's page, by proving the website is theirs): “sahiplenmek”; “take down” (a page): “kaldırmak”
+- “owner” / “admin” (of a company's page): “sahip” / “yönetici”
+- On a company's bill, “finished lesson”: “tamamlanan ders”; “AI usage”: “yapay zekâ kullanımı”; “billing month”: “fatura dönemi”
 
 ## Feature names and states
 
