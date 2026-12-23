@@ -1,4 +1,4 @@
-import { GEMINI_LIVE_MODEL } from "@zoonk/ai/tasks/language/gemini-live/gemini-live-model";
+import { GEMINI_LIVE_MODEL } from "@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-model";
 import { auth } from "@zoonk/auth";
 import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";

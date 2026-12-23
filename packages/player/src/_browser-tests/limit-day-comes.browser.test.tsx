@@ -2,7 +2,7 @@ import { LessonNotWrittenNotice } from "@zoonk/learn/_components/lesson-not-writ
 import { LearnProvider } from "@zoonk/learn/learn-provider";
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
-import { DroppedCallScreen } from "../../../learn/src/language/conversation/dropped-call-screen";
+import { DroppedConversationScreen } from "../../../learn/src/language/conversation/dropped-conversation-screen";
 import { render } from "../_test-utils/render";
 import { buildAdapters, renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { type LessonPlayerAdapters } from "../lesson/lesson-player-types";
@@ -50,7 +50,7 @@ describe("a limit whose day has come", () => {
   it("says the dropped call can be made again, with no Subscribe, once its call time comes back", async () => {
     render(
       <LearnProvider adapters={ADAPTERS}>
-        <DroppedCallScreen
+        <DroppedConversationScreen
           kind="practice"
           dropped={{ reason: "limit", retry: null }}
           limit={{

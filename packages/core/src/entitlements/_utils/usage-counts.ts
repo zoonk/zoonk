@@ -1,5 +1,5 @@
 import { type TransactionClient, USAGE_KINDS, type UsageKind } from "@zoonk/db";
-import { getCallExposureMicros } from "../../language/conversations/_utils/live-call-money";
+import { getCallExposureMicros } from "../../live-calls/_utils/live-call-money";
 import { FREE_LESSON_LIMIT, USAGE_WINDOW_MS } from "../limits";
 import { countActiveGoals } from "./active-goals-left";
 import { loadRollingUsage } from "./rolling-usage";

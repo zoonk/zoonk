@@ -27,6 +27,7 @@ type SpokenTakeSurface = "lesson" | "replay" | "review";
 type ConversationKind = "checkpoint" | "exam_speaking" | "practice" | "speaking_mock";
 
 type CallEndReason =
+  | "character_left"
   | "done"
   | "dropped"
   | "failed"

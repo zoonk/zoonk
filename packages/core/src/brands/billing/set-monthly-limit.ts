@@ -1,5 +1,5 @@
 import "server-only";
-import { getBrandAmounts } from "@zoonk/brand-prices/amounts";
+import { getBrandAmounts } from "@zoonk/company-prices/brand-amounts";
 import { prisma } from "@zoonk/db";
 import { z } from "zod";
 import { defineBrandAction } from "../approvals/define-brand-action";

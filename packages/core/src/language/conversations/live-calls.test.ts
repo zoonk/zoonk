@@ -1,16 +1,16 @@
 import { setTimeout as delay } from "node:timers/promises";
 import { checkCallGoodbye } from "@zoonk/ai/tasks/language/call-goodbye";
-import { GEMINI_LIVE_MODEL } from "@zoonk/ai/tasks/language/gemini-live/gemini-live-model";
+import { GEMINI_LIVE_MODEL } from "@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-model";
 import {
   closeGeminiLiveSession,
   connectGeminiLiveSession,
   createGeminiLiveSession,
   isGeminiLiveAvailable,
-} from "@zoonk/ai/tasks/language/gemini-live/gemini-live-session";
+} from "@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-session";
 import {
   createGptLiveSession,
   isGptLiveAvailable,
-} from "@zoonk/ai/tasks/language/gpt-live/gpt-live-session";
+} from "@zoonk/ai/tasks/live-calls/gpt-live/gpt-live-session";
 import { prisma } from "@zoonk/db";
 import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
@@ -19,26 +19,26 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { mockSession } from "../../_test-utils/mock-session";
 import { lockUsageForViewer } from "../../entitlements/_utils/usage-lock";
+import { getCallMonthlyBudgetMicros, getDailySpendBudgetMicros } from "../../entitlements/limits";
+import { geminiLive } from "../../live-calls/_utils/gemini-live-provider";
+import { type ConversationTurn } from "../../live-calls/conversation-turn-contract";
+import { endLiveCall } from "../../live-calls/end-live-call";
 import {
   LIVE_CALL_WRAP_UP_SECONDS,
-  getCallMonthlyBudgetMicros,
-  getDailySpendBudgetMicros,
   getGeminiLiveCostMicros,
   getLiveCallReservationMicros,
-} from "../../entitlements/limits";
+} from "../../live-calls/live-call-limits";
 import {
   anotherLiveConversation,
   liveCallFixture,
   liveCallHistoryFixture,
 } from "./_test-utils/live-call-fixture";
-import { geminiLive } from "./_utils/gemini-live-provider";
 import { checkLanguageConversationObjectives } from "./check-language-conversation-objectives";
 import { connectLanguageConversation } from "./connect-language-conversation";
-import { type ConversationTurn, type LanguageConversationSetup } from "./conversation-contract";
+import { type LanguageConversationSetup } from "./conversation-contract";
 import { endLanguageConversationConnection } from "./end-language-conversation-connection";
-import { endLiveCall } from "./end-live-call";
 import { connectGptLiveCall, redeemGptLiveSdp } from "./gpt-live/gpt-live-calls";
-import { redeemLiveCallSdp } from "./redeem-live-call-sdp";
+import { redeemLanguageCallSdp } from "./redeem-language-call-sdp";
 import { startLanguageConversation } from "./start-language-conversation";
 
 const TWO_MINUTES = 120;
@@ -75,7 +75,11 @@ function offer(
   conversationId: string,
   turns?: ConversationTurn[],
 ) {
-  return redeemLiveCallSdp({ connectionId, conversationId, input: { sdp: "test-offer", turns } });
+  return redeemLanguageCallSdp({
+    connectionId,
+    conversationId,
+    input: { sdp: "test-offer", turns },
+  });
 }
 
 const CALL_SO_FAR: ConversationTurn[] = [
@@ -262,7 +266,7 @@ describe("live calls", () => {
 
   it.each([
     { kind: "practice", pace: "conversation" },
-    { kind: "examSpeaking", pace: "exam" },
+    { kind: "examSpeaking", pace: "longTurns" },
   ] as const)("waits as long as a $kind call needs while the learner thinks", async (call) => {
     const { conversation } = await learner({ kind: call.kind, plus: true });
     await live(conversation.id);

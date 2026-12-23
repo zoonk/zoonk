@@ -114,9 +114,9 @@ const authLocaleCookies = [
 const e2eAliases: Record<string, string> = isE2E
   ? {
       "@zoonk/ai/_utils/block-test-gateway-fetch": "./e2e/gateway-fetch.ts",
-      "@zoonk/ai/tasks/language/gemini-live/gemini-live-session":
+      "@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-session":
         "../../packages/e2e/src/live-call-providers.ts",
-      "@zoonk/ai/tasks/language/gpt-live/gpt-live-session":
+      "@zoonk/ai/tasks/live-calls/gpt-live/gpt-live-session":
         "../../packages/e2e/src/live-call-providers.ts",
       "@zoonk/auth": "../../packages/auth/src/e2e.ts",
     }

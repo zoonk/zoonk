@@ -12,6 +12,10 @@ import {
   siteSheetList as sitesList,
   writeSiteSheetSources as writeSitesSheet,
 } from "../../apps/sites/site-sheet.ts";
+import {
+  siteSheetList as teamsList,
+  writeSiteSheetSources as writeTeamsSheet,
+} from "../../apps/teams/site-sheet.ts";
 import { writeKitSources } from "../../packages/ui/src/sheet-sources.ts";
 import { builtDocumentProblems } from "./styles-built.mts";
 import { budgetProblems, scopedSheetProblems, sourceProblems } from "./styles.mts";
@@ -75,6 +79,7 @@ function restoreAtExit(lists: string[]) {
 const SCOPED_SHEETS = [
   { list: mainList, write: writeMainSheet },
   { list: sitesList, write: writeSitesSheet },
+  { list: teamsList, write: writeTeamsSheet },
 ];
 
 function checkScopedSheet({ write }: (typeof SCOPED_SHEETS)[number]) {

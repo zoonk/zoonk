@@ -1,8 +1,8 @@
 import { conversationReviewRuns } from "@/lib/conversation-review-runs";
 import { writeConversationFeedback } from "@zoonk/ai/tasks/language/conversation-feedback";
-import { GEMINI_LIVE_MODEL } from "@zoonk/ai/tasks/language/gemini-live/gemini-live-model";
 import { generateSpeakingMockScenario } from "@zoonk/ai/tasks/language/speaking-mock-scenario";
 import { scoreSpeaking } from "@zoonk/ai/tasks/language/speaking-score";
+import { GEMINI_LIVE_MODEL } from "@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-model";
 import { extractMemoryFacts } from "@zoonk/ai/tasks/memory/memory-extraction";
 import { gateMemoryFact } from "@zoonk/ai/tasks/memory/memory-gate";
 import { completeLanguageConversation } from "@zoonk/core/language/conversations/complete-language-conversation";
@@ -16,7 +16,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
 import { conversationReviewWorkflow } from "./conversation-review-workflow";
 
-vi.mock("@zoonk/ai/tasks/language/gemini-live/gemini-live-session", () => ({
+vi.mock("@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-session", () => ({
   closeGeminiLiveSession: vi.fn(async () => "ended"),
   createGeminiLiveSession: vi.fn(),
   isGeminiLiveAvailable: vi.fn(() => true),

@@ -1,6 +1,8 @@
 import "server-only";
 import { type LanguageConversation, prisma } from "@zoonk/db";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
+import { type LiveCallCheck } from "../../live-calls/live-call-check-contract";
+import { markLiveCallActive } from "../../live-calls/mark-live-call-active";
 import { getLearnerSession } from "../../users/get-session";
 import { readSavedScenario } from "./_utils/conversation-view";
 import { findFinishedMockParts } from "./_utils/finished-mock-parts";
@@ -60,7 +62,7 @@ async function checkNewTurns({
 }
 
 export type CheckLanguageConversationObjectivesResult =
-  | { check: LanguageConversationObjectiveCheck; status: "ready" }
+  | { check: LanguageConversationObjectiveCheck & LiveCallCheck; status: "ready" }
   | { status: "conversationEnded" | "invalid" | "notFound" | "unauthorized" };
 
 export async function checkLanguageConversationObjectives({
@@ -99,10 +101,10 @@ export async function checkLanguageConversationObjectives({
     return { status: "invalid" };
   }
 
-  const [connection] = await prisma.liveCallConnection.updateManyAndReturn({
-    data: { lastActiveAt: new Date() },
-    select: { id: true },
-    where: { conversationId: row.id, id: input.connectionId, state: "live", userId },
+  const connection = await markLiveCallActive({
+    connectionId: input.connectionId,
+    ownerId: row.id,
+    userId,
   });
 
   if (!connection) {

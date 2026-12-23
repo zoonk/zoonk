@@ -10,7 +10,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getExtracted, getMessages } from "next-intl/server";
 import "../globals.css";
 
-const CLIENT_NAMESPACES = ["bill", "websiteBox"] as const;
+const CLIENT_NAMESPACES = ["bill", "companyPrices", "websiteBox"] as const;
 
 export const dynamicParams = false;
 

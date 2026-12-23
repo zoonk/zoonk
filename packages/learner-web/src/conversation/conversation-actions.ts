@@ -9,7 +9,7 @@ import {
   languageConversationObjectiveCheckSchema,
   languageConversationSetupSchema,
 } from "@zoonk/core/language/conversations/conversation-contract";
-import { type ConversationConnection } from "@zoonk/learn/language/conversation/conversation-screen";
+import { type CallConnection } from "@zoonk/learn/live-call/use-call-connection";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -26,7 +26,7 @@ const connectSchema = z.object({ conversationId: uuidSchema(), locale: z.enum(ro
 /** Reserves through the API, which settles the call even when this browser vanishes. */
 export async function connectConversationAction(
   input: Unchecked<{ conversationId: string; locale: string }>,
-): Promise<ConversationConnection> {
+): Promise<CallConnection> {
   const parsed = connectSchema.safeParse(input);
 
   if (!parsed.success) {

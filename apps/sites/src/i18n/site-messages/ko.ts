@@ -1,4 +1,4 @@
-import prices from "@zoonk/brand-prices/messages/ko.po";
+import prices from "@zoonk/company-prices/messages/ko.po";
 import editor from "@zoonk/editor/messages/ko.po";
 import learn from "@zoonk/learn/messages/ko.po";
 import { mergeMessages } from "@zoonk/learner-web/i18n/merge-messages";

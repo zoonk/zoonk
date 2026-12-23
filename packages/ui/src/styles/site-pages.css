@@ -36,6 +36,49 @@
   }
 }
 
+/* Examples that fill the box at a press. */
+.st-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+
+  .st-center & {
+    justify-content: center;
+  }
+}
+
+.st-choice {
+  @apply hit-area;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 18px;
+  background: color-mix(in oklch, var(--st-ink) 9%, transparent);
+  color: var(--st-ink);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  outline: none;
+
+  &:hover,
+  &[data-on] {
+    background: color-mix(in oklch, var(--st-ink) 18%, transparent);
+  }
+
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--st-accent);
+  }
+
+  @media not (pointer: fine) {
+    min-height: 44px;
+    border-radius: 22px;
+  }
+}
+
 .st-center-hero {
   z-index: 6;
   min-height: calc(var(--hero-h, 0) * var(--u) - var(--st-header));

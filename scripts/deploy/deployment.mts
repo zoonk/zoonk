@@ -304,6 +304,7 @@ export async function deploy(target: Target): Promise<void> {
     apiUrl: getAppUrl({ app: "api", target, teamSlug }),
     mainAppUrl: getAppUrl({ app: "main", target, teamSlug }),
     sitesAppUrl: getAppUrl({ app: "sites", target, teamSlug }),
+    teamsAppUrl: getAppUrl({ app: "teams", target, teamSlug }),
   };
 
   const results = await Promise.allSettled(

@@ -11,7 +11,7 @@ import {
 import { GateWords, SignUpMainAction, SubscribeMainAction } from "../../_components/subscribe-gate";
 import { useLearnRoutes } from "../../learn-context";
 import { LearnLink } from "../../learn-link";
-import { CallReason } from "./call-reason";
+import { CallReason } from "../../live-call/call-reason";
 
 /** What ran out, or once its day has come, that the call time is back. */
 export function useCallLimitTitle(limit: CallLimit): string {
