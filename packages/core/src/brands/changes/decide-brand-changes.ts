@@ -56,6 +56,11 @@ export async function approveBrandChanges({
     return actor;
   }
 
+  // A team's course is approved with who gets it, on Teams' own page and by one passkey over both.
+  if (actor.product === "teams") {
+    return { status: "notFound" };
+  }
+
   const selected = [...new Set(fixIds)];
 
   if (!isUuid(batchId) || selected.length === 0 || !selected.every((id) => isUuid(id))) {

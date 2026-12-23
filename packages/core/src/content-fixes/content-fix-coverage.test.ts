@@ -1,5 +1,6 @@
 import { ItemFormat, StepKind } from "@zoonk/db/enums";
 import { databaseSchema } from "@zoonk/db/schema";
+import { TEAMS_COMPANY_MODELS, TEAMS_OWN_MODELS } from "@zoonk/db/teams-models";
 import { describe, expect, it } from "vitest";
 import { COMPANY_MODELS, FIXABLE_MODELS, FIX_HANDLERS } from "./handlers/registry";
 
@@ -164,6 +165,12 @@ const NOT_FIXED: Record<string, string> = {
   WorkClaim: ONE_LEARNERS,
   WritingAdmission: ONE_LEARNERS,
   WritingPromptSpend: BOOKKEEPING,
+  ...Object.fromEntries(
+    [...TEAMS_COMPANY_MODELS, ...TEAMS_OWN_MODELS].map((model) => [
+      model,
+      "A Teams company's, or its people's, behind the doors in core/teams/access.",
+    ]),
+  ),
 };
 
 const ITEM_SET = "ItemSet replace";
@@ -203,7 +210,7 @@ const QUESTION_PATHS: Record<ItemFormat, readonly string[]> = {
 };
 
 describe("content fix coverage", () => {
-  const fixable = [...new Set([...FIXABLE_MODELS.keys(), ...COMPANY_MODELS.keys()])];
+  const fixable = [...new Set([...FIXABLE_MODELS.keys(), ...COMPANY_MODELS.brands.keys()])];
   const excludedParts = Object.keys(NOT_FIXED).filter((key) => key.includes(":"));
 
   it("gives every Prisma model one fix path or written exclusion", () => {

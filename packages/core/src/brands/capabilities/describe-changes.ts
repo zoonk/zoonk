@@ -36,21 +36,22 @@ export const describeChanges = defineCapability({
   }),
   path: "/change-options",
   role: "member",
-  run: async (_actor, { guide, models }) => {
+  run: async ({ product }, { guide, models }) => {
+    const changeable = COMPANY_MODELS[product];
     const asked = models?.split(",").map((model) => model.trim());
-    const unknown = asked?.find((model) => !COMPANY_MODELS.has(model));
+    const unknown = asked?.find((model) => !changeable.has(model));
 
     if (unknown !== undefined) {
-      const known = [...COMPANY_MODELS.keys()].toSorted().join(", ");
+      const known = [...changeable.keys()].toSorted().join(", ");
       return { message: `No model ${unknown}. There's ${known}.`, status: "invalid" };
     }
 
-    const shown = asked ?? (guide ? [] : [...COMPANY_MODELS.keys()]);
+    const shown = asked ?? (guide ? [] : [...changeable.keys()]);
 
     return {
       data: {
         ...(guide && { guide: LESSON_GUIDE }),
-        models: [...COMPANY_MODELS]
+        models: [...changeable]
           .filter(([model]) => shown.includes(model))
           .map(([model, operations]) => ({ model, operations })),
       },

@@ -574,8 +574,11 @@
         "packages/core/src/teams/access/history.ts",
         "packages/core/src/teams/access/teams-actor.ts",
         "packages/core/src/teams/people/_utils/lock-company.ts",
+        "packages/core/src/teams/access/teams-editor.ts",
+        "packages/core/src/teams/trainings/course-training.ts",
         "packages/core/src/teams/trainings/create-training.ts",
         "packages/core/src/teams/trainings/get-edition.ts",
+        "packages/core/src/teams/trainings/note-course-change.ts",
         "packages/core/src/teams/writing/claim-free-course.ts",
         "packages/db/src/anonymous-records.ts",
         "packages/db/src/teams-models.ts"

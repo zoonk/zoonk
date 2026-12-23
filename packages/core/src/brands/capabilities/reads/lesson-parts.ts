@@ -2,10 +2,10 @@ import "server-only";
 import { type AnswerExplanation, type Step, prisma } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { type CompanyAuthor } from "../../../companies/get-company-editor";
 import { lessonsOwnedBy } from "../../../library/_utils/content-organization";
 import { CURRENT_STEPS } from "../../../library/lessons/lesson-versions";
 import { readSavedStepMarks } from "../../../library/marks/step-marks";
-import { type BrandActor } from "../../_utils/brand-actor";
 import { contentSeenBy } from "../../_utils/team-only";
 import { findOtherWays } from "../../courses/_utils/other-ways";
 import { splitExplanations } from "../../courses/_utils/own-explanations";
@@ -141,7 +141,7 @@ function findTopics(lessonId: string) {
 }
 
 async function readQuestions(
-  { organizationId, seesTeam }: BrandActor,
+  { organizationId, seesTeam }: CompanyAuthor,
   { page, skillIds }: { page: number; skillIds: string[] },
 ) {
   const found = await prisma.item.findMany({
@@ -180,7 +180,7 @@ async function readQuestions(
 }
 
 /** What a lesson brings beyond its screens: its questions, its topics and its other versions. */
-export async function readLessonPractice(actor: BrandActor, lessonId: string) {
+export async function readLessonPractice(actor: CompanyAuthor, lessonId: string) {
   const topics = await findTopics(lessonId);
   const skillIds = topics.map(({ skill }) => skill.id);
 
