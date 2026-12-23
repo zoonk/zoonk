@@ -57,6 +57,18 @@ const SCOPE_LIVES = {
 /** All a tool from outside can ever ask for. Unset, the provider would offer it staff's scopes too. */
 const TOOL_SCOPES = [BRAND_READ_SCOPE, BRAND_PROPOSE_SCOPE, "offline_access"];
 
+/** Where our client for Muse Code answers, as its migration registers it. */
+const MUSE_CALLBACK = "http://127.0.0.1/oauth/callback";
+const MUSE_CALLBACK_OF_ONE_LOGIN = /^http:\/\/127\.0\.0\.1:\d+\/oauth\/callback\/[\w-]+$/u;
+
+/**
+ * Muse Code ends its callback's path with a new word for every login, which no registered address
+ * can match. It still never leaves the person's own computer.
+ */
+function isMuseLogin(redirectUri: string, registered: readonly string[]): boolean {
+  return registered.includes(MUSE_CALLBACK) && MUSE_CALLBACK_OF_ONE_LOGIN.test(redirectUri);
+}
+
 const oAuthServer = oauthProvider({
   accessTokenExpiresIn: SITE_SESSION_SECONDS,
   advertisedMetadata: { scopes_supported: TOOL_SCOPES },
@@ -102,6 +114,8 @@ const oAuthServer = oauthProvider({
     : {}),
   scopeExpirations: SCOPE_LIVES,
   scopes: Object.keys(SCOPE_LIVES),
+  validateRedirectUri: (redirectUri, registered, matches) =>
+    matches || isMuseLogin(redirectUri, registered),
 });
 
 /** Tools such as Claude and ChatGPT name themselves with the address of a document they publish. */
