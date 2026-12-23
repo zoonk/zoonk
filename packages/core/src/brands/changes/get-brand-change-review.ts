@@ -1,6 +1,6 @@
 import "server-only";
 import { BRAND_READ_SCOPE } from "@zoonk/auth/brand-access-contract";
-import { BRAND_PRICES } from "@zoonk/brand-prices/amounts";
+import { BRAND_PRICES } from "@zoonk/company-prices/brand-amounts";
 import { type ContentFix, type ContentFixStatus, type ContentFixUnit, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { DASHBOARD_CLIENT } from "../../companies/company-caller";

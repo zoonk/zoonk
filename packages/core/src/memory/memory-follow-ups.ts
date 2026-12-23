@@ -2,11 +2,9 @@ import "server-only";
 import { type LanguageConversationKind, prisma } from "@zoonk/db";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getMemoryCacheTag } from "../cache/tags";
-import {
-  type ConversationTurn,
-  conversationScenarioSchema,
-} from "../language/conversations/conversation-contract";
+import { conversationScenarioSchema } from "../language/conversations/conversation-contract";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
+import { type ConversationTurn } from "../live-calls/conversation-turn-contract";
 import { saveMemoryCandidate } from "./remember-candidate";
 import { type ProposedMemoryUpdate, proposeMemoryUpdate } from "./update-memory-from-activity";
 

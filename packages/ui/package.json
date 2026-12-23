@@ -28,6 +28,7 @@
     "./hooks/use-taking-long": "./src/hooks/use-taking-long.ts",
     "./lib/command-palette-event": "./src/lib/command-palette-event.ts",
     "./lib/css-variables": "./src/lib/css-variables.ts",
+    "./lib/fill-field": "./src/lib/fill-field.ts",
     "./lib/held-microphone": "./src/lib/held-microphone.ts",
     "./lib/held-press-controls": "./src/lib/held-press-controls.ts",
     "./lib/held-press-script": "./src/lib/held-press-script.ts",

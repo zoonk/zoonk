@@ -23,7 +23,7 @@
   "dependencies": {
     "@sentry/nextjs": "catalog:",
     "@vercel/analytics": "catalog:",
-    "@zoonk/brand-prices": "workspace:*",
+    "@zoonk/company-prices": "workspace:*",
     "@zoonk/page-markdown": "workspace:*",
     "@zoonk/ui": "workspace:*",
     "@zoonk/utils": "workspace:*",

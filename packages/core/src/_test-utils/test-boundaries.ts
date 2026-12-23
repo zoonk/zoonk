@@ -113,19 +113,6 @@ export const boundaries = {
   "@zoonk/ai/tasks/language/exam-speaking-card": { generateExamSpeakingCard: vi.fn() },
   "@zoonk/ai/tasks/language/exam-speaking-photo": { drawExamSpeakingPhoto: vi.fn() },
   "@zoonk/ai/tasks/language/explain-spoken-answer": { explainSpokenAnswer: vi.fn() },
-  "@zoonk/ai/tasks/language/gemini-live/gemini-live-session": {
-    closeGeminiLiveSession: vi.fn(),
-    connectGeminiLiveSession: vi.fn(),
-    createGeminiLiveSession: vi.fn(),
-    isGeminiLiveAvailable: vi.fn(),
-  },
-  "@zoonk/ai/tasks/language/gpt-live/gpt-live-session": {
-    createGptLiveSession: vi.fn(),
-    hangUpGptLiveSession: vi.fn(),
-    isGptLiveAvailable: vi.fn(),
-    isGptLiveSessionOn: vi.fn(),
-    recordGptLiveUsage: vi.fn(),
-  },
   "@zoonk/ai/tasks/language/language-lesson": {
     generateLanguageLesson: vi.fn(),
     generateLanguageLessonActivities: vi.fn(),
@@ -142,6 +129,19 @@ export const boundaries = {
   "@zoonk/ai/tasks/lesson-writer/lesson-fix": { fixLessonDraft: vi.fn() },
   "@zoonk/ai/tasks/lesson-writer/lesson-writer": { writeLessonDraft: vi.fn() },
   "@zoonk/ai/tasks/listening/write-listening-set": { writeListeningSet: vi.fn() },
+  "@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-session": {
+    closeGeminiLiveSession: vi.fn(),
+    connectGeminiLiveSession: vi.fn(),
+    createGeminiLiveSession: vi.fn(),
+    isGeminiLiveAvailable: vi.fn(),
+  },
+  "@zoonk/ai/tasks/live-calls/gpt-live/gpt-live-session": {
+    createGptLiveSession: vi.fn(),
+    hangUpGptLiveSession: vi.fn(),
+    isGptLiveAvailable: vi.fn(),
+    isGptLiveSessionOn: vi.fn(),
+    recordGptLiveUsage: vi.fn(),
+  },
   "@zoonk/ai/tasks/material/answer-from-material": { answerFromMaterial: vi.fn() },
   "@zoonk/ai/tasks/material/cite-material": { citeMaterial: vi.fn() },
   "@zoonk/ai/tasks/memory/memory-extraction": { extractMemoryFacts: vi.fn() },
@@ -187,14 +187,14 @@ export async function resetBoundaries(): Promise<void> {
     }
   });
 
-  const liveCall = boundaries["@zoonk/ai/tasks/language/gemini-live/gemini-live-session"];
+  const liveCall = boundaries["@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-session"];
   liveCall.isGeminiLiveAvailable.mockReturnValue(true);
 
   liveCall.closeGeminiLiveSession.mockResolvedValue("ended");
   liveCall.connectGeminiLiveSession.mockResolvedValue("test-answer");
   liveCall.createGeminiLiveSession.mockImplementation(async () => `session-${crypto.randomUUID()}`);
 
-  const gptLive = boundaries["@zoonk/ai/tasks/language/gpt-live/gpt-live-session"];
+  const gptLive = boundaries["@zoonk/ai/tasks/live-calls/gpt-live/gpt-live-session"];
   gptLive.isGptLiveAvailable.mockReturnValue(true);
 
   gptLive.createGptLiveSession.mockImplementation(async () => ({

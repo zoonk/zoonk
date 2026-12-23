@@ -1,0 +1,37 @@
+import "server-only";
+import {
+  GEMINI_LIVE_MODEL,
+  getGeminiLiveVoice,
+} from "@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-model";
+import {
+  closeGeminiLiveSession,
+  connectGeminiLiveSession,
+  createGeminiLiveSession,
+  isGeminiLiveAvailable,
+} from "@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-session";
+import { describeGeminiLiveUsage } from "@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-usage";
+import { getGeminiLiveCostMicros } from "../live-call-limits";
+import { type LiveCallProvider } from "./live-call-provider";
+
+export const geminiLive: LiveCallProvider = {
+  close: closeGeminiLiveSession,
+  delegates: false,
+  describeUsage: describeGeminiLiveUsage,
+  getCostMicros: getGeminiLiveCostMicros,
+  isAvailable: isGeminiLiveAvailable,
+  isOn: null,
+  model: GEMINI_LIVE_MODEL,
+  async open({ instructions, pace, sdp, signal, spoken, turns }, start) {
+    const voice = getGeminiLiveVoice(spoken);
+    const sessionId = await createGeminiLiveSession({ instructions, pace, signal, turns, voice });
+
+    // Saved before the app can connect, so no call Google bills is one we can't name.
+    if (!(await start.save(sessionId))) {
+      return null;
+    }
+
+    const answer = await connectGeminiLiveSession({ sdp, sessionId, signal });
+    return (await start.goLive(sessionId, new Date())) ? { sdp: answer, sessionId } : null;
+  },
+  protocol: "gemini-live",
+};

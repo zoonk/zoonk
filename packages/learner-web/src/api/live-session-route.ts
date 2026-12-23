@@ -1,4 +1,4 @@
-import { liveCallSdpInputSchema } from "@zoonk/core/language/conversations/conversation-contract";
+import { liveCallSdpInputSchema } from "@zoonk/core/live-calls/live-call-setup-contract";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { postAsLearner } from "../lib/api/learner-api";

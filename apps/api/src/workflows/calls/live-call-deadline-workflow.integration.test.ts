@@ -1,6 +1,6 @@
 import { waitForSleep } from "@workflow/vitest";
-import { GEMINI_LIVE_MODEL } from "@zoonk/ai/tasks/language/gemini-live/gemini-live-model";
-import { closeGeminiLiveSession } from "@zoonk/ai/tasks/language/gemini-live/gemini-live-session";
+import { GEMINI_LIVE_MODEL } from "@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-model";
+import { closeGeminiLiveSession } from "@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-session";
 import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getRun, start } from "workflow/api";
 import { liveCallDeadlineWorkflow } from "./live-call-deadline-workflow";
 
-vi.mock("@zoonk/ai/tasks/language/gemini-live/gemini-live-session", () => ({
+vi.mock("@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-session", () => ({
   closeGeminiLiveSession: vi.fn(),
   connectGeminiLiveSession: vi.fn(),
   createGeminiLiveSession: vi.fn(),

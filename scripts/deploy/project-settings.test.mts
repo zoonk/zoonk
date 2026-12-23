@@ -88,6 +88,7 @@ describe(checkProjectSettings, () => {
     vi.stubEnv("VERCEL_PROJECT_ID_ADMIN", "admin-project");
     vi.stubEnv("VERCEL_PROJECT_ID_BRANDS", "brands-project");
     vi.stubEnv("VERCEL_PROJECT_ID_SITES", "sites-project");
+    vi.stubEnv("VERCEL_PROJECT_ID_TEAMS", "teams-project");
   });
 
   afterEach(() => {

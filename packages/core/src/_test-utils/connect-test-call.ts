@@ -1,6 +1,6 @@
 import { prisma } from "@zoonk/db";
 import { connectLanguageConversation } from "../language/conversations/connect-language-conversation";
-import { redeemLiveCallSdp } from "../language/conversations/redeem-live-call-sdp";
+import { redeemLanguageCallSdp } from "../language/conversations/redeem-language-call-sdp";
 
 const ownedConversationIds = new Set<string>();
 const originatingConnectionIds = new Map<string, string>();
@@ -27,7 +27,7 @@ export async function connectTestCall(conversationId: string) {
     throw new Error(`Call reservation failed: ${reserved.status}`);
   }
 
-  const redeemed = await redeemLiveCallSdp({
+  const redeemed = await redeemLanguageCallSdp({
     connectionId: reserved.setup.connectionId,
     conversationId,
     input: { sdp: "test-offer" },

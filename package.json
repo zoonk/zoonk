@@ -38,6 +38,7 @@
     "e2e:api": "node scripts/dev/queue.mts --github e2e-api.yml && pnpm --filter @zoonk/db db:setup:e2e && turbo build:e2e --concurrency=1 --cache=local:rw --filter api && pnpm --filter api e2e",
     "e2e:main": "node scripts/dev/queue.mts --github e2e-main.yml node scripts/e2e/live-call-services.mts",
     "e2e:sites": "node scripts/dev/queue.mts --github e2e-sites.yml node scripts/e2e/live-call-services.mts --sites",
+    "e2e:teams": "node scripts/dev/queue.mts --github e2e-teams.yml && pnpm --filter @zoonk/db db:setup:e2e && turbo build:e2e --concurrency=1 --cache=local:rw --filter teams && pnpm --filter teams e2e",
     "evals": "pnpm --silent --filter evals commands",
     "evals:remove": "./apps/evals/scripts/remove-test-cases.sh",
     "format": "oxfmt --check && (pnpm --filter @zoonk/db exec prisma format --check || { echo 'Prisma schema format check failed. Run pnpm format:fix.' >&2; exit 1; })",

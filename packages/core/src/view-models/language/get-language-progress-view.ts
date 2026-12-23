@@ -2,7 +2,6 @@ import "server-only";
 import { getAllowance } from "../../entitlements/get-allowance";
 import { getSpeakingMockExam } from "../../exams/language-exam";
 import { readGoalDetails } from "../../language/_utils/language-goal";
-import { areLiveCallsAvailable } from "../../language/conversations/_utils/live-call-providers";
 import { loadSpeakingPaper } from "../../language/exam-speaking/_utils/exam-speaking-setup";
 import {
   getTargetLevel,
@@ -11,6 +10,7 @@ import {
 import { inLearnerScript } from "../../language/reading-script/_utils/learner-script";
 import { loadDoneUnitIds } from "../../language/units/can-do-events";
 import { type LanguageUnit, findCurrentUnit } from "../../language/units/language-units";
+import { areLiveCallsAvailable } from "../../live-calls/_utils/live-call-providers";
 import { toIsoDate } from "../../plans/path/plan-date";
 import { loadLanguageGoalContext } from "./_utils/language-goal-context";
 import { readPlanLevel } from "./_utils/plan-level";

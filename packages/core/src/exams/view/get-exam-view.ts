@@ -3,7 +3,6 @@ import { type Goal, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getAllowance } from "../../entitlements/get-allowance";
-import { areLiveCallsAvailable } from "../../language/conversations/_utils/live-call-providers";
 import { loadSpeakingPaper } from "../../language/exam-speaking/_utils/exam-speaking-setup";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { readPreparationInputs } from "../../learner/facts/preparation-inputs";
@@ -17,6 +16,7 @@ import {
   type LearnerExamBlueprint,
   readLearnerExamContent,
 } from "../../library/exams/words/learner-exam";
+import { areLiveCallsAvailable } from "../../live-calls/_utils/live-call-providers";
 import { toIsoDate } from "../../plans/path/plan-date";
 import { parsePlanGraph, parsePlanSettings } from "../../plans/path/plan-state";
 import { getExamPrepAccess } from "../../sessions/_utils/exam-access";

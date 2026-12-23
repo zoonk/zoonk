@@ -9,15 +9,16 @@ import { PageSectionTitle } from "../../_components/page";
 import { SubscribeMainAction } from "../../_components/subscribe-gate";
 import { TaskAsideContent } from "../../_components/task-layout";
 import { useFormatDuration } from "../../_utils/time-format";
+import { CallIntroFooter } from "../../live-call/call-intro-footer";
+import { CharacterRow } from "../../live-call/character-row";
+import { type CallAudio } from "../../live-call/use-call-microphone";
 import { TaskFrame } from "../../shell/task-frame";
 import { type MicrophoneProblem } from "../../speech/use-voice-recorder";
 import { ChecklistRow, ChecklistRows } from "../checklist-rows";
 import { ExamTaskIntro } from "../exam-speaking/exam-task-intro";
-import { CallIntroFooter } from "./call-intro-footer";
+import { callsCharacter } from "./calls-character";
 import { CallGateNote } from "./challenge-call-gate";
 import { useConversationTitle } from "./conversation-labels";
-import { CharacterRow } from "./conversation-parts";
-import { type CallAudio } from "./use-call-microphone";
 
 export function ConversationIntro({
   conversation,
@@ -42,8 +43,9 @@ export function ConversationIntro({
     <SubscribeMainAction />
   ) : (
     <CallIntroFooter
-      conversation={conversation}
+      callsCharacter={callsCharacter(conversation)}
       microphoneProblem={microphoneProblem}
+      name={conversation.character.name}
       onStart={onStart}
       start="idle"
     />

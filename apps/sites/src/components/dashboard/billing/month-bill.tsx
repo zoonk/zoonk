@@ -1,7 +1,7 @@
 "use client";
 
-import { BRAND_PRICES } from "@zoonk/brand-prices/amounts";
-import { useBrandPriceLines } from "@zoonk/brand-prices/price-lines";
+import { BRAND_PRICES } from "@zoonk/company-prices/brand-amounts";
+import { useBrandPriceLines } from "@zoonk/company-prices/brand-price-lines";
 import { type CompanyMonth } from "@zoonk/core/brands/billing/bill-contract";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { PriceRows } from "@zoonk/learner-web/brands/price-rows";

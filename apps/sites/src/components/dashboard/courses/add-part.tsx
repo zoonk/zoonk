@@ -1,7 +1,7 @@
 "use client";
 
-import { BRAND_PRICES } from "@zoonk/brand-prices/amounts";
-import { useEstimatedPrice } from "@zoonk/brand-prices/price-lines";
+import { BRAND_PRICES } from "@zoonk/company-prices/brand-amounts";
+import { useEstimatedPrice } from "@zoonk/company-prices/estimated-price";
 import { TextField } from "@zoonk/editor/changes/text-field";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";

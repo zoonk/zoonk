@@ -26,7 +26,7 @@
     "@sentry/nextjs": "catalog:",
     "@vercel/analytics": "catalog:",
     "@zoonk/auth": "workspace:*",
-    "@zoonk/brand-prices": "workspace:*",
+    "@zoonk/company-prices": "workspace:*",
     "@zoonk/core": "workspace:*",
     "@zoonk/db": "workspace:*",
     "@zoonk/learn": "workspace:*",

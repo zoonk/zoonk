@@ -4,6 +4,7 @@ import { scoreSpeaking } from "@zoonk/ai/tasks/language/speaking-score";
 import { type LanguageConversation, prisma } from "@zoonk/db";
 import { type CefrLevel } from "@zoonk/utils/cefr";
 import { toProvenanceData } from "../../../library/_utils/library-rows";
+import { type ConversationTurn } from "../../../live-calls/conversation-turn-contract";
 import { type ExamTaskSnapshot } from "../../exam-speaking/speaking-contract";
 import {
   getSpeakingFormat,
@@ -12,7 +13,6 @@ import {
 } from "../../exam-speaking/speaking-formats";
 import {
   type ConversationFeedback,
-  type ConversationTurn,
   type SpeakingMockExam,
   conversationFeedbackSchema,
 } from "../conversation-contract";

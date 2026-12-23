@@ -1,5 +1,5 @@
 import "server-only";
-import { brandPriceMessages } from "@zoonk/brand-prices/messages";
+import { companyPriceMessages } from "@zoonk/company-prices/messages";
 import { learnMessages } from "@zoonk/learn/messages";
 import { mergeMessages } from "@zoonk/learner-web/i18n/merge-messages";
 import { learnerWebMessages } from "@zoonk/learner-web/messages";
@@ -23,7 +23,7 @@ async function loadAllMessages(locale: string): Promise<Messages> {
     playerMessages(locale),
     learnMessages(locale),
     learnerWebMessages(locale),
-    brandPriceMessages(locale),
+    companyPriceMessages(locale),
     appMessages(locale),
   ]);
 

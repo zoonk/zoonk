@@ -1,0 +1,40 @@
+import { type ComponentType } from "react";
+import { BillingPage } from "./team-billing";
+import { HotelCallEnd, SofaCallEnd } from "./team-call-ends";
+import { HotelCall, SofaCall } from "./team-calls";
+import { ApproveCourse, CourseDraft, CourseStart, OwnAi } from "./team-course-making";
+import { GivenCourses, OwnCourses, ZoonkCourses } from "./team-courses";
+import { FirstDay, NewHire } from "./team-first-month";
+import { FormulaLesson } from "./team-lesson";
+import { PersonPage, WhatTheySee } from "./team-person";
+import { RequiredCourse, RequiredLibrary } from "./team-required";
+import { TeamShareCard } from "./team-share-card";
+import { ColleagueAnswers, ColleaguePlays, OwnSituation, SituationPage } from "./team-situations";
+
+/** The screens the teams' site pictures (`apps/teams/src/lib/pieces.ts`), and its share card. */
+export const TEAM_SCREENS: Readonly<Record<string, ComponentType>> = {
+  "team-approve": ApproveCourse,
+  "team-billing": BillingPage,
+  "team-call": SofaCall,
+  "team-call-ended": SofaCallEnd,
+  "team-colleague-answers": ColleagueAnswers,
+  "team-colleague-plays": ColleaguePlays,
+  "team-course-draft": CourseDraft,
+  "team-course-start": CourseStart,
+  "team-courses": GivenCourses,
+  "team-first-day": FirstDay,
+  "team-library": RequiredLibrary,
+  "team-new-hire": NewHire,
+  "team-own-ai": OwnAi,
+  "team-own-courses": OwnCourses,
+  "team-own-situation": OwnSituation,
+  "team-person": PersonPage,
+  "team-required": RequiredCourse,
+  "team-sales-call": HotelCall,
+  "team-sales-end": HotelCallEnd,
+  "team-share-card": TeamShareCard,
+  "team-situation": SituationPage,
+  "team-what-they-see": WhatTheySee,
+  "team-zoonk-courses": ZoonkCourses,
+  "team-zoonk-lesson": FormulaLesson,
+};

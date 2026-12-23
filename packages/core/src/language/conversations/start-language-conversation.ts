@@ -2,6 +2,7 @@ import { prisma } from "@zoonk/db";
 import "server-only";
 import { hasActiveSubscription } from "../../auth/subscription";
 import { type AllowanceLimit } from "../../entitlements/contract";
+import { areLiveCallsAvailable } from "../../live-calls/_utils/live-call-providers";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { saveDayBeforeActivity } from "../../sessions/save-day-before-activity";
 import { getLearnerSession } from "../../users/get-session";
@@ -16,7 +17,6 @@ import {
 } from "./_utils/checkpoint-call";
 import { createConversation } from "./_utils/create-conversation";
 import { isPlusOnlyLiveCall } from "./_utils/live-call-plus";
-import { areLiveCallsAvailable } from "./_utils/live-call-providers";
 import { practiceSource } from "./_utils/practice-source";
 import { scopeCall } from "./_utils/site-call";
 import { findSpeakingMockSetup, findWaitingSpeakingMock } from "./_utils/speaking-mock";

@@ -53,7 +53,7 @@ const withNextIntl = createNextIntlPlugin({
     messages: {
       format: "po",
       locales: [],
-      path: ["./messages", "../../packages/brand-prices/messages"],
+      path: ["./messages", "../../packages/company-prices/messages"],
       precompile: process.env.NODE_ENV !== "development",
       sourceLocale: "en",
     },
