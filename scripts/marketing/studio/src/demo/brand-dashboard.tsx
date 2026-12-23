@@ -244,11 +244,11 @@ export function NewCoursePage() {
       <ProblemBox
         example={t({
           description: "Finishes “People will be able to”, as an example of a course to ask for.",
-          message: "book guests in other time zones…",
+          message: "schedule meetings across time zones…",
         })}
         label={t({
           description:
-            "Starts the sentence a company finishes to ask for a course: “People will be able to book guests in other time zones”.",
+            "Starts the sentence a company finishes to ask for a course: “People will be able to schedule meetings across time zones”.",
           message: "People will be able to",
         })}
       />
