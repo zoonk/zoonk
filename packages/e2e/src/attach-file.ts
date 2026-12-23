@@ -10,18 +10,19 @@ const ANY_ORIGIN = {
 
 /**
  * Picks a file in the page's box. Only Vercel's private store and the reading of the file are stood
- * in for, since a test has neither: the file belongs to the guest its attaching made, on this site.
+ * in for, since a test has neither: the file belongs to the guest its attaching made, on the
+ * company's site when `organizationId` names one.
  */
-export async function attachTable({
-  name,
+export async function attachFile({
+  file,
   organizationId,
   page,
-  table,
+  text,
 }: {
-  name: string;
-  organizationId: string;
+  file: { buffer: Buffer; mimeType: string; name: string };
+  organizationId?: string;
   page: Page;
-  table: string;
+  text: string;
 }) {
   const store = Buffer.from(JSON.stringify({ storeId: "store_test" })).toString("base64url");
 
@@ -49,30 +50,32 @@ export async function attachTable({
     const source = await prisma.source.create({
       data: {
         contentHash: randomUUID(),
-        extractedText: table,
+        extractedText: text,
         fetchedAt: new Date(),
         identityKey: `upload:${randomUUID()}`,
         kind: "upload",
         language: "en",
-        mimeType: "text/csv",
+        mimeType: file.mimeType,
         ownerId: userId,
-        title: name,
+        title: file.name,
         visibility: "private",
       },
     });
 
     await prisma.learnerSource.create({
-      data: { organizationIds: [organizationId], origin: "upload", sourceId: source.id, userId },
+      data: {
+        organizationIds: organizationId ? [organizationId] : [],
+        origin: "upload",
+        sourceId: source.id,
+        userId,
+      },
     });
 
     await route.fulfill({
-      json: { source: { id: source.id, readStatus: "readable", title: name } },
+      json: { source: { id: source.id, readStatus: "readable", title: file.name } },
       status: 201,
     });
   });
 
-  await page
-    .locator('input[type="file"]')
-    .first()
-    .setInputFiles({ buffer: Buffer.from(table), mimeType: "text/csv", name });
+  await page.locator('input[type="file"]').first().setInputFiles(file);
 }
