@@ -1147,7 +1147,8 @@
     "typecheck": "tsrs --noEmit",
     "stripe:company-price": "tsx scripts/stripe-company-price.ts",
     "maps:build": "tsx scripts/base-maps/build-base-maps.ts",
-    "curricula:bncc": "tsx scripts/build-bncc.ts"
+    "curricula:bncc": "tsx scripts/build-bncc.ts",
+    "schools:official": "tsx --conditions=react-server --import ../../scripts/dev/register-core-imports.mts scripts/load-official-schools.ts"
   },
   "dependencies": {
     "@apple/app-store-server-library": "catalog:",
