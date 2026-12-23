@@ -1,0 +1,94 @@
+import {
+  type CurriculumItem,
+  type CurriculumPart,
+  type LessonCurriculum,
+} from "@zoonk/ai/tasks/_utils/lesson-curriculum";
+import { type ClassQuestions, type SchoolClass } from "@zoonk/ai/tasks/schools/school-class-schema";
+import { type SchoolUnit } from "@zoonk/ai/tasks/schools/school-unit-schema";
+import { type ContentStage } from "@zoonk/db";
+import { type CourseCategory } from "@zoonk/utils/categories";
+import { type ContentAnalytics } from "../../library/generation/content-analytics";
+
+/** The official items one unit answers, as the curriculum publishes them. */
+export type SchoolUnitInput = {
+  analytics?: ContentAnalytics;
+  category: CourseCategory;
+  /** The country whose curriculum it is, as an ISO code. */
+  country: string;
+  /** As the country names it ("6º ano", "Grade 6"). */
+  grade: string;
+  items: CurriculumItem[];
+  language: string;
+  /** How long one of the school's classes lasts. */
+  minutes: number;
+  stage: ContentStage;
+  subject: string;
+};
+
+export type PlannedUnit = SchoolUnit & { model: string; promptVersion: string; runId: string };
+
+/** A lesson of the unit, with the pieces of the official text it answers. */
+export type UnitLesson = {
+  curriculum: LessonCurriculum;
+  lessonId: string;
+  skillIds: string[];
+  title: string;
+};
+
+/** Where one piece of an item's text is taught. */
+export type TaughtPart = CurriculumPart & {
+  /** The lesson that teaches it, by its place in the unit. */
+  lesson: number | null;
+  inClass: boolean;
+};
+
+/** An official item reaches its lessons through the skills it asks for. */
+export type ItemSkills = { code: string; skillIds: string[] };
+
+/**
+ * The proof that a lesson or a plan teaches a piece of an official item: which piece, and the
+ * reviewer that said yes or no.
+ */
+export type TaughtProof = {
+  asks: string;
+  code: string;
+  isTaught: boolean;
+  /** Null for the plan's own proof. */
+  lessonId: string | null;
+  model: string;
+};
+
+/** Something wrong with a teaching plan, and whether it keeps the class from being given. */
+export type PlanFinding = {
+  piece: "activity" | "check" | "plan" | "worksheet";
+  problem: string;
+  reviewer: "code" | "solver" | "student" | "teacher";
+  stops: boolean;
+};
+
+/** An official document the plan was written from, as people read its name. */
+export type PlanSource = { publisher: string | null; title: string; url: string | null };
+
+/**
+ * One version of what a teacher gives for the items it answers: the timed steps with what changes
+ * in each kind of room, the activity without screens, the quick check and the worksheet, which keep
+ * their own copy of every question.
+ */
+export type TeachingPlan = {
+  check: ClassQuestions["check"];
+  codes: string[];
+  /** What its readers still found; on a stopped plan, why no teacher sees it. */
+  findings: PlanFinding[];
+  /** Times it was fixed after its readers. */
+  fixes: number;
+  language: string;
+  minutes: number;
+  models: string[];
+  proofs: TaughtProof[];
+  parts: TaughtPart[];
+  plan: SchoolClass;
+  sources: PlanSource[];
+  stage: ContentStage;
+  status: "ready" | "stopped";
+  worksheet: ClassQuestions["worksheet"];
+};

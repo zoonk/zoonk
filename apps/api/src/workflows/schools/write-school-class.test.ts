@@ -1,0 +1,106 @@
+import { type ClassInput } from "@zoonk/core/schools/content/class-context";
+import {
+  checkClass,
+  readClassAsStudent,
+  readClassAsTeacher,
+  solveCheck,
+} from "@zoonk/core/schools/content/judge-class";
+import { type PlanFinding } from "@zoonk/core/schools/content/school-unit-contract";
+import { writePlan, writeQuestions } from "@zoonk/core/schools/content/write-class";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { writeSchoolClass } from "./write-school-class";
+
+vi.mock("@zoonk/core/schools/content/judge-class", () => ({
+  checkClass: vi.fn(),
+  readClassAsStudent: vi.fn(),
+  readClassAsTeacher: vi.fn(),
+  solveCheck: vi.fn(),
+}));
+
+vi.mock("@zoonk/core/schools/content/write-class", () => ({
+  writePlan: vi.fn(),
+  writeQuestions: vi.fn(),
+}));
+
+const input = {
+  code: "M6.1",
+  lessons: [],
+  parts: [{ asks: "Compare fractions", code: "M6.1", inClass: true, lesson: null }],
+  sourceNames: [],
+  unit: { language: "en", minutes: 50, stage: "youngTeens" },
+} as unknown as ClassInput;
+
+const wrongKey: PlanFinding = {
+  piece: "check",
+  problem: "Question 1: keyed 1/4, but the solver picked 1/2",
+  reviewer: "solver",
+  stops: true,
+};
+
+const awkwardLine: PlanFinding = {
+  piece: "plan",
+  problem: "A line could be shorter",
+  reviewer: "teacher",
+  stops: false,
+};
+
+function toReading(findings: PlanFinding[]) {
+  return {
+    findings,
+    proofs: [
+      { asks: "Compare fractions", code: "M6.1", isTaught: true, lessonId: null, model: "reader" },
+    ],
+  };
+}
+
+describe(writeSchoolClass, () => {
+  beforeEach(() => {
+    vi.mocked(checkClass).mockReturnValue([]);
+    vi.mocked(readClassAsStudent).mockResolvedValue([]);
+    vi.mocked(readClassAsTeacher).mockResolvedValue(toReading([]));
+    vi.mocked(solveCheck).mockResolvedValue([]);
+
+    vi.mocked(writePlan).mockImplementation(async ({ previous }) => ({
+      model: "writer",
+      plan: { title: previous ? "Fixed plan" : "Plan" } as never,
+    }));
+
+    vi.mocked(writeQuestions).mockImplementation(async ({ previous }) => ({
+      model: "writer",
+      questions: { check: [], worksheet: { title: previous ? "Fixed" : "First" } } as never,
+    }));
+  });
+
+  it("fixes only the piece with the wrong key, and tells its next readers what was wrong", async () => {
+    vi.mocked(solveCheck).mockResolvedValueOnce([wrongKey]);
+
+    const plan = await writeSchoolClass(input);
+
+    expect(plan).toMatchObject({
+      findings: [],
+      fixes: 1,
+      plan: { title: "Plan" },
+      status: "ready",
+      worksheet: { title: "Fixed" },
+    });
+
+    expect(vi.mocked(writePlan)).toHaveBeenCalledOnce();
+    expect(vi.mocked(readClassAsTeacher).mock.lastCall?.[0].earlier).toStrictEqual([wrongKey]);
+  });
+
+  it("stops a class whose key stays wrong, so no teacher gives it", async () => {
+    vi.mocked(solveCheck).mockResolvedValue([wrongKey]);
+
+    const plan = await writeSchoolClass(input);
+
+    expect(plan).toMatchObject({ findings: [wrongKey], fixes: 2, status: "stopped" });
+  });
+
+  it("gives a class its readers would only word another way", async () => {
+    vi.mocked(readClassAsTeacher).mockResolvedValue(toReading([awkwardLine]));
+
+    const plan = await writeSchoolClass(input);
+
+    expect(plan).toMatchObject({ fixes: 1, status: "ready" });
+  });
+});

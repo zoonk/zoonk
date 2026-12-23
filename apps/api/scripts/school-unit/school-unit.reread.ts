@@ -1,0 +1,209 @@
+/* oxlint-disable no-console -- This tool reports what it wrote and what it cost. */
+import { appendFileSync, mkdirSync, readFileSync } from "node:fs";
+import { writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { type AiGeneration } from "@zoonk/ai/provenance/ai-generation-sink";
+import { type checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
+import { type readAsStudent } from "@zoonk/ai/tasks/schools/read-as-student";
+import { type reviewSchoolClass } from "@zoonk/ai/tasks/schools/review-school-class";
+import { type SchoolUnitInput } from "@zoonk/core/schools/content/school-unit-contract";
+import { prisma } from "@zoonk/db";
+import { expect, test, vi } from "vitest";
+import { start } from "workflow/api";
+import { z } from "zod";
+import { writeSchoolUnitWorkflow } from "../../src/workflows/schools/write-school-unit-workflow";
+
+const out = process.env.SCHOOL_UNIT_OUT ?? "";
+const MINUTE_MS = 60_000;
+const RUN_MINUTES = 180;
+const RUN_TIMEOUT_MS = RUN_MINUTES * MINUTE_MS;
+
+const spend = vi.hoisted(() => ({ usd: 0 }));
+
+/** Each call is kept as it ends, since a run that fails has still paid for them. */
+vi.mock("@zoonk/ai/provenance/ai-generation-sink", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  captureAiGeneration: async (generation: AiGeneration) => {
+    spend.usd += generation.provenance.costUsd ?? 0;
+
+    appendFileSync(
+      join(process.env.SCHOOL_UNIT_OUT ?? "", "calls.jsonl"),
+      `${JSON.stringify({ at: new Date().toISOString(), ...generation })}\n`,
+    );
+  },
+}));
+
+/** What each reader said, since a lesson or a class that gets fixed keeps only the last word. */
+const keepReading = vi.hoisted(
+  () =>
+    <Input extends object, Output extends { data: unknown }>(
+      name: string,
+      read: (input: Input) => Promise<Output>,
+    ) =>
+    async (input: Input) => {
+      const result = await read(input);
+      const { appendFileSync: append } = await import("node:fs");
+
+      append(
+        `${process.env.SCHOOL_UNIT_OUT}/readings.jsonl`,
+        `${JSON.stringify({ data: result.data, name, of: "lesson" in input ? input.lesson : null })}\n`,
+      );
+
+      return result;
+    },
+);
+
+vi.mock("@zoonk/ai/tasks/quality/lesson-quality-check", async (importOriginal) => {
+  const original = await importOriginal<{ checkLessonQuality: typeof checkLessonQuality }>();
+  return { checkLessonQuality: keepReading("lesson", original.checkLessonQuality) };
+});
+
+vi.mock("@zoonk/ai/tasks/schools/read-as-student", async (importOriginal) => {
+  const original = await importOriginal<{ readAsStudent: typeof readAsStudent }>();
+  return { readAsStudent: keepReading("student", original.readAsStudent) };
+});
+
+vi.mock("@zoonk/ai/tasks/schools/review-school-class", async (importOriginal) => {
+  const original = await importOriginal<{ reviewSchoolClass: typeof reviewSchoolClass }>();
+  return { reviewSchoolClass: keepReading("teacher", original.reviewSchoolClass) };
+});
+
+/** Pictures and copies of public documents stay in the folder, where later steps read them back. */
+vi.mock("@vercel/blob", async (importOriginal) => {
+  const folder = join(process.env.SCHOOL_UNIT_OUT ?? "", "files");
+  const { mkdir, readFile, writeFile: write } = await import("node:fs/promises");
+  const { Readable } = await import("node:stream");
+  const written = new Map<string, { contentType: string; path: string }>();
+
+  return {
+    ...(await importOriginal<object>()),
+    del: async () => null,
+    get: async (urlOrPathname: string) => {
+      const file = written.get(urlOrPathname);
+
+      if (!file) {
+        return null;
+      }
+
+      const bytes = await readFile(file.path);
+
+      return {
+        blob: { contentType: file.contentType, size: bytes.length, url: urlOrPathname },
+        headers: new Headers(),
+        statusCode: 200,
+        stream: Readable.toWeb(Readable.from([bytes])),
+      };
+    },
+    put: async (name: string, bytes: Buffer, options?: { contentType?: string }) => {
+      const pathname = `${written.size}-${name.replaceAll("/", "-")}`;
+      const url = `https://school-unit.invalid/${pathname}`;
+      const file = { contentType: options?.contentType ?? "", path: join(folder, pathname) };
+
+      await mkdir(folder, { recursive: true });
+      await write(file.path, bytes);
+      written.set(url, file);
+      written.set(pathname, file);
+
+      return {
+        contentDisposition: "inline",
+        contentType: file.contentType,
+        downloadUrl: url,
+        etag: "",
+        pathname,
+        url,
+      };
+    },
+    setTtl: async () => null,
+  };
+});
+
+const FILES_HOST = "school-unit.invalid";
+const fetchForReal = globalThis.fetch;
+
+/** The picture check opens a picture by its address, which only this folder has. */
+vi.stubGlobal("fetch", async (...input: Parameters<typeof fetch>) => {
+  const [request] = input;
+  const url = new URL(request instanceof Request ? request.url : request);
+
+  return url.hostname === FILES_HOST
+    ? new Response(readFileSync(join(out, "files", url.pathname.slice(1))), {
+        headers: { "content-type": url.pathname.endsWith(".webp") ? "image/webp" : "" },
+      })
+    : fetchForReal(...input);
+});
+
+/** What a lesson is read from, parents first, so the rows can be copied to a database to play it. */
+const CONTENT_TABLES = [
+  "media_assets",
+  "lesson_icons",
+  "sources",
+  "skills",
+  "courses",
+  "course_categories",
+  "library_chapters",
+  "course_chapters",
+  "library_lessons",
+  "chapter_lessons",
+  "lesson_skills",
+  "library_lesson_sources",
+  "items",
+  "library_steps",
+  "library_step_option_pictures",
+  "library_step_sources",
+];
+
+async function readContentRows() {
+  const tables = await Promise.all(
+    CONTENT_TABLES.map(async (table) => {
+      const rows = await prisma.$queryRawUnsafe<{ row: unknown }[]>(
+        `SELECT to_jsonb(content) AS row FROM ${table} AS content`,
+      );
+
+      return { rows: rows.map(({ row }) => row), table };
+    }),
+  );
+
+  return tables;
+}
+
+function save(name: string, value: unknown): Promise<void> {
+  return writeFile(join(out, name), JSON.stringify(value, null, 2));
+}
+
+test(
+  "writes the unit with this checkout and keeps everything it wrote",
+  async () => {
+    mkdirSync(dirname(join(out, "files", "any")), { recursive: true });
+
+    const input = z
+      .custom<SchoolUnitInput>()
+      .parse(JSON.parse(readFileSync(process.env.SCHOOL_UNIT_INPUT ?? "", "utf8")));
+
+    const startedAt = Date.now();
+    const run = await start(writeSchoolUnitWorkflow, [input]);
+
+    try {
+      const result = await run.returnValue;
+      await save("unit.json", { input, minutes: (Date.now() - startedAt) / MINUTE_MS, ...result });
+
+      console.log(
+        result.lessons.map(({ status, title }) => `lesson ${status}: ${title}`).join("\n"),
+      );
+
+      console.log(
+        [
+          ...result.plans.map(
+            ({ codes, fixes, status }) => `plan ${codes.join(", ")} ${status}, ${fixes} fixes`,
+          ),
+          `missing: ${result.missing.join(", ") || "none"}`,
+        ].join("\n"),
+      );
+    } finally {
+      await save("rows.json", await readContentRows());
+      console.log(`Spent $${spend.usd.toFixed(2)}.`);
+    }
+
+    await expect(run.status).resolves.toBe("completed");
+  },
+  RUN_TIMEOUT_MS,
+);

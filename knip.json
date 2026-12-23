@@ -45,7 +45,9 @@
         "e2e/gateway-fetch.ts",
         "scripts/*.ts",
         "scripts/exam-reread/*.ts!",
-        "scripts/exam-reread/run.mts"
+        "scripts/exam-reread/run.mts",
+        "scripts/school-unit/*.ts!",
+        "scripts/school-unit/run.mts"
       ],
       "ignoreDependencies": ["@tailwindcss/turbopack"],
       "project": ["src/**/*.{ts,tsx}!", "e2e/**/*.ts", "!**/_test-utils/**!"]
