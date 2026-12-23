@@ -4,25 +4,25 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
-import { z } from "zod";
 import { PUSH_EVENTS, operationsIn, schemasIn } from "../../apps/api/contract/contract-parts.mts";
 import { type Node, isObject } from "../../apps/api/contract/native-union-names.mts";
+import {
+  ANY,
+  type Difference,
+  ERROR_GONE,
+  EVENT_TYPE,
+  SCHEMA,
+  changesSchema,
+  question,
+  quoted,
+  statusOf,
+} from "./contract-questions.mts";
 
 const OUTPUT_LIMIT_MB = 256;
 const OUTPUT_LIMIT = OUTPUT_LIMIT_MB * 1024 * 1024;
 
-const changesSchema = z.array(
-  z.object({
-    id: z.string(),
-    level: z.number(),
-    operation: z.string().optional(),
-    operationId: z.string().optional(),
-    path: z.string().optional(),
-    text: z.string(),
-  }),
-);
-
-export type ContractChange = z.infer<typeof changesSchema>[number];
+/** `asked` is what someone has to look up in the app's code, or null when the change breaks it. */
+export type ContractChange = Difference & { asked: string | null };
 
 const BREAKING = 3;
 
@@ -30,16 +30,21 @@ const BREAKING = 3;
 const READABLE =
   /^response-(?!.*-min-items-).*(?:-property-added|-additional-properties-widened|-pattern-changed|-pattern-removed|-increased|-decreased|-unset)$/u;
 
-/** Changes oasdiff calls harmless: iOS fails on a success status it doesn't know, and a renamed optional field just vanishes. */
-const HARMFUL = new Set(["response-optional-property-removed", "response-success-status-added"]);
-
-export const REMOVED = "operation removed";
+/**
+ * Changes oasdiff calls harmless: iOS fails on a success status or a content type it doesn't know, a renamed optional
+ * field just vanishes, and an app that acts on one error (a 401 ends the session) does nothing for another in its place.
+ */
+const HARMFUL = new Set([
+  ERROR_GONE,
+  "response-media-type-name-changed",
+  "response-media-type-name-specialized",
+  "response-optional-property-removed",
+  "response-success-status-added",
+]);
 
 /** A field typed only `null`, named so a change to it can be told from a change to a real type. */
 const ALWAYS_NULL = "always-null";
 
-/** Marks the values and variants of a field the app was shown to handle whatever it holds. */
-const ANY = " (any value)";
 const ANY_VARIANT = "x-any-variant";
 
 function resolvedIn(schemas: Node, value: unknown): Node {
@@ -48,7 +53,7 @@ function resolvedIn(schemas: Node, value: unknown): Node {
   }
 
   return typeof value.$ref === "string"
-    ? resolvedIn(schemas, schemas[value.$ref.replace("#/components/schemas/", "")])
+    ? resolvedIn(schemas, schemas[value.$ref.replace(SCHEMA, "")])
     : value;
 }
 
@@ -136,18 +141,13 @@ function streamedEvents(contract: Node): Map<string, unknown> {
   );
 }
 
-function answerWith(name: unknown) {
-  return {
-    "200": {
-      content: { "application/json": { schema: { $ref: `#/components/schemas/${String(name)}` } } },
-      description: "",
-    },
-  };
+function eventContent(name: unknown) {
+  return { [EVENT_TYPE]: { schema: { $ref: `${SCHEMA}${String(name)}` } } };
 }
 
 /**
- * OpenAPI types a stream as a string, so each one the build reads answers with one of its events
- * instead. Android opens streams without the generated client, so none keeps the name that says who calls it.
+ * OpenAPI types a stream as a string, so each one the build reads also answers with one of its events. Android opens
+ * streams without the generated client, so none keeps the name that says who calls it.
  */
 function showEvents(contract: Node, streams: Set<string>) {
   const events = streamedEvents(contract);
@@ -155,11 +155,15 @@ function showEvents(contract: Node, streams: Set<string>) {
   for (const { operation } of operationsIn(contract)) {
     const { operationId, responses } = operation;
 
-    if (typeof operationId === "string" && streams.has(operationId) && events.has(operationId)) {
-      operation.responses = {
-        ...(isObject(responses) && responses),
-        ...answerWith(events.get(operationId)),
-      };
+    if (typeof operationId === "string" && streams.has(operationId)) {
+      const answer = isObject(responses) && isObject(responses["200"]) ? responses["200"] : null;
+
+      if (answer && events.has(operationId)) {
+        answer.content = {
+          ...(isObject(answer.content) && answer.content),
+          ...eventContent(events.get(operationId)),
+        };
+      }
 
       delete operation.operationId;
     }
@@ -167,7 +171,7 @@ function showEvents(contract: Node, streams: Set<string>) {
 
   const pushes = PUSH_EVENTS.filter((name) => name in schemasIn(contract)).map((name) => [
     `/push-notifications/${name}`,
-    { get: { responses: answerWith(name) } },
+    { get: { responses: { "200": { content: eventContent(name), description: "" } } } },
   ]);
 
   contract.paths = {
@@ -188,7 +192,7 @@ function comparable({
   contract: Node;
   streams: Set<string>;
   unknownValues: string[];
-}): string {
+}): Node {
   const contract = structuredClone(source);
   markUnknownValues(contract, unknownValues);
   showEvents(contract, streams);
@@ -236,36 +240,40 @@ function comparable({
       : { anyOf: variants };
   }
 
-  return JSON.stringify(
-    JSON.parse(JSON.stringify(contract), (key, value: unknown) => {
-      if (!isObject(value)) {
-        return key === "deprecated" && value === true ? undefined : value;
-      }
+  const compared: unknown = JSON.parse(JSON.stringify(contract), (key, value: unknown) => {
+    if (!isObject(value)) {
+      return key === "deprecated" && value === true ? undefined : value;
+    }
 
-      if (Array.isArray(value.enum) && value.enum.every((item) => item === null)) {
-        return { nullable: true, type: ALWAYS_NULL };
-      }
+    if (Array.isArray(value.enum) && value.enum.every((item) => item === null)) {
+      return { nullable: true, type: ALWAYS_NULL };
+    }
 
-      const { anyOf, oneOf, [ANY_VARIANT]: anyVariant, ...schema } = value;
-      const union = oneOf ?? anyOf;
-      return Array.isArray(union) ? { ...schema, ...titled(union, anyVariant === true) } : value;
-    }),
-  );
+    const { anyOf, oneOf, [ANY_VARIANT]: anyVariant, ...schema } = value;
+    const union = oneOf ?? anyOf;
+    return Array.isArray(union) ? { ...schema, ...titled(union, anyVariant === true) } : value;
+  });
+
+  return isObject(compared) ? compared : {};
 }
 
-function matters({ id, level }: ContractChange) {
-  return HARMFUL.has(id) || (level === BREAKING && !READABLE.test(id));
+/** Any operation can still fail with a 500, listed or not. */
+function matters(change: Difference) {
+  const { id, level } = change;
+
+  return id === ERROR_GONE
+    ? statusOf(change) !== "500"
+    : HARMFUL.has(id) || (level === BREAKING && !READABLE.test(id));
 }
 
 /** Where in an answer a change is. */
-function place({ operation: method, path, text }: ContractChange) {
-  const status = /`(?<status>\d{3})`/u.exec(text)?.groups?.status;
-  const property = text.split("`").find((_, index) => index % 2 === 1) ?? "";
-  return { answer: `${method} ${path} ${status}`, property };
+function place(change: Difference) {
+  const answer = `${change.operation} ${change.path} ${statusOf(change)}`;
+  return { answer, property: quoted(change)[0] ?? "" };
 }
 
 /** A field that's now always `null` can't break an app that already read `null` there; `became-nullable` tells when it didn't. */
-function withoutEmptied(changes: ContractChange[]) {
+function withoutEmptied(changes: Difference[]) {
   const emptied = changes
     .filter(
       ({ id, text }) =>
@@ -302,7 +310,7 @@ export async function contractChanges({
     const paths = await Promise.all(
       [released, current].map(async (contract, index) => {
         const path = join(folder, `${index}.json`);
-        await writeFile(path, comparable({ contract, streams, unknownValues }));
+        await writeFile(path, JSON.stringify(comparable({ contract, streams, unknownValues })));
         return path;
       }),
     );
@@ -315,9 +323,17 @@ export async function contractChanges({
       { encoding: "utf8", maxBuffer: OUTPUT_LIMIT },
     );
 
-    return withoutEmptied(
+    const changes = withoutEmptied(
       changesSchema.parse(JSON.parse(stdout)).filter((change) => matters(change)),
-    ).filter((change) => !question(change)?.endsWith(ANY));
+    );
+
+    // Without the fields open to any value, which stand where a schema's name would be.
+    const named =
+      changes.length > 0 ? comparable({ contract: released, streams, unknownValues: [] }) : {};
+
+    return changes
+      .map((change): ContractChange => ({ ...change, asked: question(change, named) }))
+      .filter(({ asked }) => !asked?.endsWith(ANY));
   } finally {
     await rm(folder, { force: true, recursive: true });
   }
@@ -328,44 +344,14 @@ export function sourceWords(source: string): Set<string> {
   return new Set(source.match(/[\w-]+/gu));
 }
 
-export function callsByName(words: Set<string>, { operationId }: ContractChange) {
+export function callsByName(words: Set<string>, { operationId }: Pick<Difference, "operationId">) {
   return !operationId || words.has(operationId);
 }
 
-export function calls(words: Set<string>, change: ContractChange): boolean {
+export function calls(
+  words: Set<string>,
+  change: Pick<Difference, "operationId" | "path">,
+): boolean {
   const address = (change.path ?? "").split("/").filter((part) => part && !part.startsWith("{"));
   return callsByName(words, change) || address.every((part) => words.has(part));
-}
-
-/** The field a change is in: `stage` for `exam/oneOf[subschema #1: kind=exam]/stage/items`. */
-function field(path: string) {
-  const parts = path.replaceAll(/\w+Of\[[^\]]*\]/gu, "").split("/");
-  return parts.findLast((part) => part && part !== "items") ?? path;
-}
-
-/**
- * What to look up in the release's code when the contract alone can't say what a change does there, or null when it breaks
- * the app. An iOS model with no fallback for a new value loses everything it's part of, up to the whole page.
- */
-export function question(change: ContractChange): string | null {
-  const { id, text } = change;
-  const [, first = "", , second = ""] = text.split("`");
-
-  if (id.endsWith("-one-of-added")) {
-    return /subschema #\d+: (?<tag>[^,]+)/u.exec(first)?.groups?.tag ?? null;
-  }
-
-  if (id === "response-property-enum-value-added") {
-    return `${field(second)}=${first}`;
-  }
-
-  if (id.startsWith("response-property-min-items-")) {
-    return `${field(first)} minItems`;
-  }
-
-  if (id === "response-optional-property-removed") {
-    return `${field(first)} removed`;
-  }
-
-  return /^api-(?:path-)?removed/u.test(id) ? REMOVED : null;
 }

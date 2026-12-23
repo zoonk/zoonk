@@ -2,13 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { prepareContract } from "../../apps/api/contract/project.mts";
-import {
-  calls,
-  contractChanges,
-  markUnknownValues,
-  question,
-  sourceWords,
-} from "./contract-changes.mts";
+import { calls, contractChanges, markUnknownValues, sourceWords } from "./contract-changes.mts";
 
 const stage = { enum: ["dayBefore", "examDay"], type: "string" };
 
@@ -168,7 +162,7 @@ describe("An app in a store loses a screen or an action", () => {
     const found = await changes(schemas);
 
     expect(found.map(({ text }) => text).join("\n")).toContain(field);
-    expect(found.map((change) => question(change)).filter(Boolean)).toStrictEqual([]);
+    expect(found.map(({ asked }) => asked).filter(Boolean)).toStrictEqual([]);
   });
 
   it("when an operation it calls is gone, or succeeds with a status it doesn't know", async () => {
@@ -180,10 +174,8 @@ describe("An app in a store loses a screen or an action", () => {
       { "/today": { get: { operationId: "getToday", responses: { "200": today, "202": today } } } },
     );
 
-    const status = found.find(({ operation }) => operation === "GET");
-
-    expect(gone).toMatchObject({ operationId: "getToday" });
-    expect(status && question(status)).toBeNull();
+    expect(gone).toMatchObject({ asked: "operation removed", operationId: "getToday" });
+    expect(found.find(({ operation }) => operation === "GET")).toMatchObject({ asked: null });
   });
 });
 
@@ -235,7 +227,7 @@ describe("Someone reads the release's code", () => {
           },
         },
       },
-      "stage=dayAfter",
+      "Exam.stage=dayAfter",
     ],
     [
       "a variant with several values gains one",
@@ -248,7 +240,7 @@ describe("Someone reads the release's code", () => {
           },
         },
       },
-      "kind=sung",
+      "Typed.kind=sung",
     ],
     [
       "an answer gains a variant",
@@ -262,7 +254,7 @@ describe("Someone reads the release's code", () => {
           },
         },
       },
-      "kind=drawn",
+      "Today.answer kind=drawn",
     ],
     [
       "a list may be shorter",
@@ -272,17 +264,33 @@ describe("Someone reads the release's code", () => {
           properties: { ...exam.properties, tips: { ...exam.properties.tips, minItems: 1 } },
         },
       },
-      "tips minItems",
+      "Exam.tips minItems",
     ],
     [
       "an optional field goes, which a rename does too",
       { Exam: { ...exam, properties: { ...exam.properties, place: undefined } } },
-      "place removed",
+      "Exam.place removed",
     ],
   ])("when %s", async (_name, schemas, asked) => {
     const found = await changes(schemas);
 
-    expect(found.map((change) => question(change))).toStrictEqual([asked]);
+    expect(found.map((change) => change.asked)).toStrictEqual([asked]);
+  });
+
+  it("when one error takes another's place, which an app that acts on the first ignores", async () => {
+    const { get, post } = contract({}).paths["/today"];
+
+    const answering = (status: string) =>
+      contract(released, {
+        "/today": {
+          get: { ...get, responses: { ...get.responses, [status]: { description: "Refused" } } },
+          post,
+        },
+      });
+
+    const found = await contractChanges({ current: answering("403"), released: answering("401") });
+
+    expect(found.map(({ asked }) => asked)).toStrictEqual(["401 removed"]);
   });
 
   it("only about the fields and unions the app wasn't shown to handle", async () => {
@@ -304,7 +312,7 @@ describe("Someone reads the release's code", () => {
     const stageHandled = await changes(schemas, {}, ["Exam.stage"]);
     const bothHandled = await changes(schemas, {}, ["Exam.stage", "Today.answer"]);
 
-    expect(stageHandled.map((change) => question(change))).toStrictEqual(["kind=drawn"]);
+    expect(stageHandled.map(({ asked }) => asked)).toStrictEqual(["Today.answer kind=drawn"]);
     expect(bothHandled).toStrictEqual([]);
   });
 });
@@ -375,6 +383,19 @@ describe("An app in a store reads a stream or a push", () => {
     expect(found.every((change) => calls(new Set(), change))).toBe(true);
   });
 
+  it.each([
+    ["it comes as JSON", { "200": { content: content("Progress"), description: "Events" } }],
+    ["nothing says it still comes", {}],
+  ])("and loses it when %s, whatever its events", async (_name, responses) => {
+    const current = contract(before.components.schemas, {
+      "/events": { get: { ...stream["/events"].get, responses } },
+    });
+
+    const found = await contractChanges({ current, released: before });
+
+    expect(found.map(({ asked }) => asked)).toStrictEqual([null]);
+  });
+
   it("and keeps working when events gain a field, or a stream it never read documents its own", async () => {
     const current = contract(
       {
@@ -410,7 +431,6 @@ describe("An operation counts", () => {
 
     expect(calls(sourceWords("api.client().exportMock(id)"), change)).toBe(true);
     expect(calls(pieces, change)).toBe(true);
-    expect(question(change)).toBe("operation removed");
     expect(calls(sourceWords("api.client().getMock(id)"), change)).toBe(false);
   });
 });
@@ -465,7 +485,7 @@ describe("The fields an app handles any new value of", () => {
       unknownValues: ["Checkpoint.questions.format"],
     });
 
-    expect(added.map((change) => question(change))).toStrictEqual(["grade=drawing"]);
+    expect(added.map(({ asked }) => asked)).toStrictEqual(["Checkpoint.questions.grade=drawing"]);
   });
 
   it.each(["android", "apple"])("exist in the contract, for %s", (app) => {

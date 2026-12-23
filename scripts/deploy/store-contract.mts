@@ -10,13 +10,12 @@ import { prepareContract } from "../../apps/api/contract/project.mts";
 import { type Store } from "./app-release.mts";
 import {
   type ContractChange,
-  REMOVED,
   calls,
   callsByName,
   contractChanges,
-  question,
   sourceWords,
 } from "./contract-changes.mts";
+import { REMOVED, plainText } from "./contract-questions.mts";
 import olderEvents from "./events-2.13.0.json" with { type: "json" };
 import {
   type Build,
@@ -173,7 +172,7 @@ async function findings({
     .map((change) => {
       const named = callsByName(words, change);
       // Common words can spell the address of an operation no app calls, so someone looks.
-      const asked = question(change) ?? (named ? null : "operation changed");
+      const asked = change.asked ?? (named ? null : plainText(change));
 
       return {
         asked,
@@ -199,9 +198,7 @@ async function findings({
     ({ asked, operation }) =>
       !current.storeBuilds.handled.some(
         (entry) =>
-          entry.builds.includes(build.tag) &&
-          entry.change === asked &&
-          entry.operations.includes(operation),
+          entry.builds.includes(build.tag) && entry.changes[asked ?? ""]?.includes(operation),
       ),
   );
 
@@ -240,8 +237,7 @@ function report({
   const handled = [...Map.groupBy(questions, ({ asked }) => asked)].map(([change, uses]) =>
     JSON.stringify({
       builds: tags,
-      change,
-      operations: [...new Set(uses.map(({ operation }) => operation))],
+      changes: { [change]: [...new Set(uses.map(({ operation }) => operation))] },
       why: "",
     }),
   );
@@ -252,7 +248,7 @@ function report({
       broken,
       isCandidate
         ? NOT_IN_A_STORE
-        : `Learners have these apps installed. Keep every operation, field, value and page they use. For a feature you removed, answer "nothing" in the shape they know: null or an empty list. Mark a field or an operation only they read "deprecated", and new apps never learn it; a page may redirect. An operation may go once nothing in those builds leads to it, such as one behind a card for an answer that is now always null: record it under "handled" in ${BUILDS} as {"builds": ${JSON.stringify(tags)}, "change": "${REMOVED}", "operations": ["GET /example"], "why": "what no longer leads there"}.`,
+        : `Learners have these apps installed. Keep every operation, field, value and page they use. For a feature you removed, answer "nothing" in the shape they know: null or an empty list. Mark a field or an operation only they read "deprecated", and new apps never learn it; a page may redirect. An operation may go once nothing in those builds leads to it, such as one behind a card for an answer that is now always null: record it under "handled" in ${BUILDS} as {"builds": ${JSON.stringify(tags)}, "changes": {"${REMOVED}": ["GET /example"]}, "why": "what no longer leads there"}.`,
     ),
     section(
       `error: ${names} may lose something with ${current.name}:`,

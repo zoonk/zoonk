@@ -18,11 +18,10 @@ const supportSchema = z.strictObject({
 
 type Support = z.infer<typeof supportSchema>;
 
-/** What someone read `builds` to handle (`stage=dayAfter`), in which operations, and why it's safe there. */
+/** What someone read `builds` to handle (`Exam.stage=dayAfter`), each in its operations, and why it's safe there. */
 const handledSchema = z.strictObject({
   builds: z.array(z.string()).min(1),
-  change: z.string(),
-  operations: z.array(z.string()),
+  changes: z.record(z.string(), z.array(z.string())),
   why: z.string().trim().min(1),
 });
 
