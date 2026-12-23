@@ -3,7 +3,17 @@ import { getMarkdownAlternate } from "@zoonk/page-markdown/site";
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES, type SupportedLocale } from "@zoonk/utils/locale";
 import { SCHOOLS_URL } from "@zoonk/utils/url";
 
-export const PAGES = ["/"] as const;
+export const PAGES = [
+  "/",
+  "/features",
+  "/features/teachers",
+  "/features/students",
+  "/features/families",
+  "/features/principals",
+  "/pricing",
+  "/towns",
+  "/safety",
+] as const;
 
 export type SitePath = (typeof PAGES)[number];
 

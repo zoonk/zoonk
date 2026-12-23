@@ -1,10 +1,10 @@
 /* oxlint-disable no-console -- A CLI that reports what it captured. */
 /**
- * Captures the companies' site's pictures from the studio: every screen in its `pieces.ts` once per
- * language and theme, its share card in every language, and the characters it borrows from the web
- * app. Run it against `pnpm --filter studio studio`; the demo routes call no model.
+ * Captures the pictures of the companies' site or the schools': every screen in its `pieces.ts` once
+ * per language and theme, its share card in every language, and the characters it borrows from the
+ * web app. Run it against `pnpm --filter studio studio`; the demo routes call no model.
  *
- * pnpm --filter studio marketing:brand-stills --base <studio URL> [--piece <name>] [--locale <code>]
+ * pnpm --filter studio marketing:site-stills --site <brands|schools> --base <studio URL> [--piece <name>] [--locale <code>]
  */
 import { execFileSync } from "node:child_process";
 import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
@@ -13,13 +13,20 @@ import { parseArgs } from "node:util";
 import { type Browser, chromium } from "@playwright/test";
 import sharp from "sharp";
 import { z } from "zod";
-import { CAST, PIECES } from "../../apps/brands/src/lib/pieces.ts";
+import { CAST as BRANDS_CAST, PIECES as BRANDS_PIECES } from "../../apps/brands/src/lib/pieces.ts";
+import {
+  CAST as SCHOOLS_CAST,
+  PIECES as SCHOOLS_PIECES,
+} from "../../apps/schools/src/lib/pieces.ts";
 import { SUPPORTED_LOCALES } from "../../packages/utils/src/locale.ts";
 import { type Theme, openScreen, save } from "./still-capture.mts";
 
-const ROOT = resolve(import.meta.dirname, "../../apps/brands");
+const SITES = {
+  brands: { cast: BRANDS_CAST, pieces: BRANDS_PIECES, shareCard: "brand-share-card" },
+  schools: { cast: SCHOOLS_CAST, pieces: SCHOOLS_PIECES, shareCard: "school-share-card" },
+};
+
 const MAIN_CAST = resolve(import.meta.dirname, "../../apps/main/public/marketing/cast");
-const MANIFEST = join(ROOT, "src/lib/pieces.json");
 const AT_ONCE = 6;
 const SCREEN = { height: 780, width: 360 };
 const SHARE_CARD = { height: 630, width: 1200 };
@@ -41,6 +48,7 @@ const { values } = parseArgs({
     base: { type: "string" },
     locale: { multiple: true, type: "string" },
     piece: { multiple: true, type: "string" },
+    site: { type: "string" },
   },
 });
 
@@ -67,18 +75,26 @@ async function capture({
 }
 
 async function main() {
-  const { base } = values;
+  const { base, site } = values;
 
   if (!base) {
     throw new Error("Pass --base with the running studio URL.");
   }
 
+  if (site !== "brands" && site !== "schools") {
+    throw new Error("Pass --site brands or --site schools.");
+  }
+
+  const { cast, pieces, shareCard } = SITES[site];
+  const root = resolve(import.meta.dirname, "../../apps", site);
+  const manifestFile = join(root, "src/lib/pieces.json");
+
   const locales = values.locale ?? [...SUPPORTED_LOCALES];
   const wanted = (name: string) => !values.piece || values.piece.includes(name);
-  const manifest = manifestSchema.parse(JSON.parse(await readFile(MANIFEST, "utf8")));
+  const manifest = manifestSchema.parse(JSON.parse(await readFile(manifestFile, "utf8")));
   const browser = await chromium.launch();
 
-  const screens = Object.entries(PIECES)
+  const screens = Object.entries(pieces)
     .filter(([name]) => wanted(name))
     .flatMap(([name, screen]) =>
       locales.map((locale) => async () => {
@@ -93,7 +109,7 @@ async function main() {
             theme,
           });
 
-          return save({ image, name: `${name}/${locale}-${theme}`, root: ROOT });
+          return save({ image, name: `${name}/${locale}-${theme}`, root });
         };
 
         const [light, dark] = await Promise.all([shoot("light"), shoot("dark")]);
@@ -109,13 +125,13 @@ async function main() {
           browser,
           locale,
           scale: 1,
-          screen: "brand-share-card",
+          screen: shareCard,
           size: SHARE_CARD,
           theme: "light",
         });
 
         const src = `/marketing/share-card/${locale}.jpg`;
-        const file = join(ROOT, "public", src);
+        const file = join(root, "public", src);
         await mkdir(dirname(file), { recursive: true });
         // Apps that preview links don't all read WebP.
         await writeFile(file, await sharp(image).jpeg({ quality: SHARE_CARD_QUALITY }).toBuffer());
@@ -137,15 +153,15 @@ async function main() {
 
   await browser.close();
 
-  const cast = join(ROOT, "public/marketing/cast");
-  await mkdir(cast, { recursive: true });
+  const castFolder = join(root, "public/marketing/cast");
+  await mkdir(castFolder, { recursive: true });
 
   await Promise.all(
-    CAST.map((name) => copyFile(join(MAIN_CAST, `${name}.svg`), join(cast, `${name}.svg`))),
+    cast.map((name) => copyFile(join(MAIN_CAST, `${name}.svg`), join(castFolder, `${name}.svg`))),
   );
 
   await writeFile(
-    MANIFEST,
+    manifestFile,
     `${JSON.stringify(
       {
         screens: Object.fromEntries(
@@ -158,7 +174,7 @@ async function main() {
     )}\n`,
   );
 
-  execFileSync("pnpm", ["exec", "oxfmt", MANIFEST], { stdio: "inherit" });
+  execFileSync("pnpm", ["exec", "oxfmt", manifestFile], { stdio: "inherit" });
 }
 
 await main();

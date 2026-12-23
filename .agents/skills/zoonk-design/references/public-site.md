@@ -26,7 +26,7 @@ Whatever is composed (headlines, scenes, cards, the room around them) is sized i
 - **A real screen.** Capture a reachable product state in the [local studio](../../../../scripts/marketing/studio/): one capture per screen, at a phone's width and three times its pixels, in every language, light and dark (`pieces.ts`). The page ships no product JavaScript.
 - **It agrees with the page.** A picture's subject, course, language and exam are those of the words beside it, and it appears once on a page.
 - **Clean edges.** A capture ends on a whole line (`through`, `part` or `cut` in `pieces.ts`), never on half a row or an orphan divider.
-- **One command.** `pnpm --filter studio marketing:stills --base http://127.0.0.1:5199`, against `pnpm --filter studio studio`, regenerates every piece, the lesson tools and the cast with no model call, and `marketing:brand-stills` the companies' site's pictures and share cards; `--piece` and `--locale` narrow it. Set `ZOONK_STILLS_ROOT` to an empty external directory to compare a fresh capture with the checked-in set. A new picture is an entry in `pieces.ts` and a run.
+- **One command.** `pnpm --filter studio marketing:stills --base http://127.0.0.1:5199`, against `pnpm --filter studio studio`, regenerates every piece, the lesson tools and the cast with no model call, and `marketing:site-stills --site brands` the companies' site's pictures and share cards; `--piece` and `--locale` narrow it. Set `ZOONK_STILLS_ROOT` to an empty external directory to compare a fresh capture with the checked-in set. A new picture is an entry in `pieces.ts` and a run.
 
 ## Headlines
 

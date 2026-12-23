@@ -1,0 +1,191 @@
+import { Piece } from "@/components/site/pieces";
+import { Questions } from "@/components/site/questions";
+import { SitePage } from "@/components/site/site-page";
+import { getPageMetadata } from "@/lib/page-metadata";
+import { Scene } from "@zoonk/ui/components/poster";
+import { Field, em } from "@zoonk/ui/components/poster-field";
+import { SplitHero } from "@zoonk/ui/components/poster-hero";
+import {
+  BanIcon,
+  EyeOffIcon,
+  FileClockIcon,
+  GraduationCapIcon,
+  type LucideIcon,
+  ShieldCheckIcon,
+  ToggleLeftIcon,
+} from "lucide-react";
+import { type Metadata } from "next";
+import { getExtracted } from "next-intl/server";
+
+export const ensureStatic = "navigation";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getExtracted();
+
+  return getPageMetadata({
+    description: t({
+      description: "The page on student safety and data in search results.",
+      message:
+        "How Zoonk for Schools protects students and their data: no ads, nothing sold, no AI trained on their work, and AI off until the school turns it on.",
+    }),
+    href: "/safety",
+    title: t({
+      description:
+        "The title of the page on how students and their data are protected, in search results and the browser tab.",
+      message: "Student safety and data",
+    }),
+  });
+}
+
+function Promise({
+  children,
+  icon: Icon,
+  title,
+}: {
+  children: string;
+  icon: LucideIcon;
+  title: string;
+}) {
+  return (
+    <li>
+      <Icon aria-hidden="true" />
+      <h2>{title}</h2>
+      <p>{children}</p>
+    </li>
+  );
+}
+
+async function Promises() {
+  const t = await getExtracted();
+
+  return (
+    <Field tone="paper">
+      <div className="st-wrap st-room">
+        <ul className="schools-promises">
+          <Promise icon={BanIcon} title={t("No ads. Nothing sold.")}>
+            {t("Not to students, not to families, not even without names.")}
+          </Promise>
+          <Promise icon={ShieldCheckIcon} title={t("Never used to train AI.")}>
+            {t("What a student writes, says or gets wrong never teaches a model.")}
+          </Promise>
+          <Promise icon={ToggleLeftIcon} title={t("AI is off to start.")}>
+            {t(
+              "Nothing reads or answers a student until your school turns it on, grade by grade. A family can say no for their child.",
+            )}
+          </Promise>
+          <Promise icon={GraduationCapIcon} title={t("A person decides.")}>
+            {t("No computer gives a final grade or puts a label on a child.")}
+          </Promise>
+          <Promise icon={EyeOffIcon} title={t("No faces. No tracking.")}>
+            {t("We don’t recognize faces, read emotions or follow where anyone is.")}
+          </Promise>
+          <Promise icon={FileClockIcon} title={t("Everything on record.")}>
+            {t(
+              "Your school sees who opened or changed a student’s record. Nobody can edit that list.",
+            )}
+          </Promise>
+        </ul>
+      </div>
+    </Field>
+  );
+}
+
+async function SafetyQuestions() {
+  const t = await getExtracted();
+
+  return (
+    <Questions
+      items={[
+        {
+          answer: t({
+            description: "Answers “Does a child need an email or a phone?”",
+            message:
+              "No. Children sign in with a class code, a printed card or three pictures, and a whole class can work from one phone and paper.",
+          }),
+          question: t("Does a child need an email or a phone?"),
+        },
+        {
+          answer: t({
+            description: "Answers “Who can see a student's records?”",
+            message:
+              "Only the people your school gives a role to, and only the part that role needs: a teacher sees their own classes. When someone leaves, their access ends at once.",
+          }),
+          question: t("Who can see a student’s records?"),
+        },
+        {
+          answer: t({
+            description: "Answers “What does the camera keep?”",
+            message:
+              "Nothing. Cards and answer sheets are read on the teacher’s phone, and no picture of the class is kept or sent.",
+          }),
+          question: t({
+            description:
+              "A parent asks about the phone camera that reads the printed cards a class holds up.",
+            message: "What does the camera keep?",
+          }),
+        },
+        {
+          answer: t({
+            description: "Answers “What if a student needs help?”",
+            message:
+              "They can ask for an adult at school from any page, without saying why, and your school chooses who answers. We don’t promise that a computer will notice a child in danger.",
+          }),
+          question: t({
+            description: "A parent asks what happens when a student is in trouble or in danger.",
+            message: "What if a student needs help?",
+          }),
+        },
+        {
+          answer: t({
+            description: "Answers “Can we take our data with us?”",
+            message:
+              "Yes, any day, not only when you leave. After a contract ends you have 90 days to take it, and then we delete it.",
+          }),
+          question: t("Can we take our data with us?"),
+        },
+      ]}
+    />
+  );
+}
+
+export default async function SafetyPage() {
+  const t = await getExtracted();
+
+  return (
+    <SitePage current="/safety" tone="mint">
+      <SplitHero
+        lead={t({
+          description: "Under “Built for children. Checked by adults.”",
+          message:
+            "Your school owns its data. We use it only for your classes, and give it back when you ask.",
+        })}
+        scene={
+          <Scene height={800} phone={580}>
+            <Piece
+              alt={t({
+                description: "Describes a picture for people who can't see it.",
+                message: "What AI may and may never do in the school.",
+              })}
+              at={[140, 60, 380, 4]}
+              cut={660}
+              eager
+              name="ai"
+              phone={[50, 20, 290, 4]}
+            />
+          </Scene>
+        }
+        title={t.rich({
+          description:
+            "The headline of the page on student safety: made for children, with adults in charge. <em> marks the part on its own line.",
+          message: "Built for children. <em>Checked by adults.</em>",
+          values: { em },
+        })}
+        tone="mint"
+      >
+        {null}
+      </SplitHero>
+      <Promises />
+      <SafetyQuestions />
+    </SitePage>
+  );
+}
