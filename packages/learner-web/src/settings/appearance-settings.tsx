@@ -5,6 +5,7 @@ import {
   AppearanceScreen,
   type AppearanceView,
 } from "@zoonk/learn/appearance/appearance-screen";
+import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { useLearnerSite } from "../components/learn/learner-site";
 import { usePathname } from "../i18n/navigation";
 import { switchLanguage } from "../i18n/switch-language";
@@ -20,6 +21,13 @@ const APPEARANCE_ACTIONS: AppearanceActions = {
   setSoundsEnabled: setSoundsEnabledAction,
 };
 
+/** The room of the page while it loads. A company's site has no buddy to keep room for. */
+export function AppearanceRoom({ children }: { children: React.ReactNode }) {
+  const { company } = useLearnerSite();
+  return company ? <Skeleton className="h-27 rounded-lg" /> : children;
+}
+
+/** The buddy and home country are changed on zoonk.com, so a company's site leaves them out. */
 export function AppearanceSettings({ view }: { view: AppearanceView }) {
   const pathname = usePathname();
   const { company } = useLearnerSite();
@@ -29,7 +37,7 @@ export function AppearanceSettings({ view }: { view: AppearanceView }) {
       actions={APPEARANCE_ACTIONS}
       languages={company?.languages}
       onLanguageChange={(locale) => void switchLanguage({ href: pathname, locale })}
-      view={view}
+      view={{ ...view, canPersonalize: view.canPersonalize && !company }}
     />
   );
 }

@@ -17,7 +17,7 @@ import { lang } from "next/root-params";
 import { Suspense } from "react";
 import { SectionPageHeader } from "../components/learn/section-page";
 import { getLearnerBuddy } from "../lib/learn/learner-buddy";
-import { AppearanceSettings } from "./appearance-settings";
+import { AppearanceRoom, AppearanceSettings } from "./appearance-settings";
 
 export async function getAppearanceMetadata(): Promise<Metadata> {
   const t = await getExtracted();
@@ -58,7 +58,7 @@ async function AppearanceContent() {
           energy: buddy.energy,
           studiedToday: buddy.studiedToday,
         },
-        soundsEnabled: profile?.soundsEnabled ?? true,
+        soundsEnabled: profile?.soundsEnabled ?? null,
       }}
     />
   );
@@ -107,7 +107,13 @@ export async function AppearancePage() {
         })}
       />
 
-      <Suspense fallback={<AppearanceSkeleton />}>
+      <Suspense
+        fallback={
+          <AppearanceRoom>
+            <AppearanceSkeleton />
+          </AppearanceRoom>
+        }
+      >
         <AppearanceContent />
       </Suspense>
     </Page>

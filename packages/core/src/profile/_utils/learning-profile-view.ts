@@ -39,16 +39,22 @@ function toLearningProfileView({
   };
 }
 
-/** GETs supply their request facts; write responses omit them for fresh reads. */
+/**
+ * GETs supply their request facts; write responses omit them for fresh reads. A company's site
+ * (`site`) gets the plan chosen there and never where someone lives, studied or what they earned
+ * elsewhere.
+ */
 export async function findLearningProfileView({
   knownProfile,
   language = "en",
   readRecentCountries = loadRecentCountries,
+  site = null,
   userId,
 }: {
   knownProfile?: UserLearningProfile | null | Promise<UserLearningProfile | null>;
   language?: string;
   readRecentCountries?: typeof loadRecentCountries;
+  site?: { activeGoalId: string | null; organizationId: string } | null;
   userId: string;
 }): Promise<LearningProfileView> {
   const [profile, availableGlasses, recent] = await Promise.all([
@@ -56,8 +62,17 @@ export async function findLearningProfileView({
       ? prisma.userLearningProfile.findUnique({ where: { userId } })
       : knownProfile,
     listAvailableGlasses(userId),
-    readRecentCountries(userId),
+    readRecentCountries(userId, site?.organizationId),
   ]);
 
-  return toLearningProfileView({ availableGlasses, language, profile, recent });
+  const view = toLearningProfileView({
+    availableGlasses,
+    language,
+    profile: site && profile ? { ...profile, homeCountry: null } : profile,
+    recent,
+  });
+
+  return site
+    ? { ...view, activeGoalId: site.activeGoalId, availableGlasses: [view.buddy.glasses] }
+    : view;
 }

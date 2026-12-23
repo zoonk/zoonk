@@ -19,19 +19,16 @@ export async function getLearningProfile(language = "en"): Promise<LearningProfi
 
   cacheTag(getLearningProfileCacheTag(session.user.id), getGoalsCacheTag(session.user.id));
 
-  const profile = await findLearningProfileView({
+  const { site } = session;
+
+  return findLearningProfileView({
     knownProfile: readLearningProfile(session.user.id),
     language,
     readRecentCountries,
+    site: site && {
+      activeGoalId: await readSelection(session),
+      organizationId: site.organizationId,
+    },
     userId: session.user.id,
   });
-
-  // The glasses someone owns say what they earned elsewhere.
-  return session.site
-    ? {
-        ...profile,
-        activeGoalId: await readSelection(session),
-        availableGlasses: [profile.buddy.glasses],
-      }
-    : profile;
 }

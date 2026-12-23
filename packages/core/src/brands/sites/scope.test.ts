@@ -166,6 +166,36 @@ describe("Company boundaries", () => {
     await expect(getActiveGoalId()).resolves.toBe(main.id);
   });
 
+  it("saves sounds and usage data from a company's site and answers nothing about life elsewhere", async () => {
+    const { organization, owner } = await brandSiteFixture();
+    const userId = owner.id;
+    account.mockResolvedValue({ session: { id: randomUUID() }, user: owner });
+
+    await Promise.all([
+      goalFixture({ contentCountry: "JP", userId }),
+      learningProfileFixture({ homeCountry: "BR", userId }),
+    ]);
+
+    visit(`${organization.slug}.zoonk.app`);
+
+    const saved = await updateLearningProfile({ shareUsageData: false, soundsEnabled: false });
+
+    expect(saved).toMatchObject({
+      profile: { homeCountry: null, shareUsageData: false, soundsEnabled: false },
+      status: "updated",
+    });
+
+    expect(JSON.stringify(saved)).not.toMatch(/"(?:BR|JP)"/u);
+
+    await expect(updateLearningProfile({ homeCountry: "DE" })).resolves.toStrictEqual({
+      status: "unauthorized",
+    });
+
+    await expect(
+      prisma.userLearningProfile.findUniqueOrThrow({ where: { userId } }),
+    ).resolves.toMatchObject({ homeCountry: "BR", shareUsageData: false, soundsEnabled: false });
+  });
+
   it("checks consent for this person and company before granting learner access", async () => {
     const { organization, owner } = await brandSiteFixture();
     const hostname = `${organization.slug}.zoonk.app`;

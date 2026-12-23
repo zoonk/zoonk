@@ -118,6 +118,83 @@ async function findInvalidField({
   return goalAllowed ? null : "goalNotFound";
 }
 
+/** What someone sets from a company's site: their plan there, and choices of theirs that hold on every site. */
+const SITE_FIELDS = new Set<string>([
+  "activeGoalId",
+  "shareUsageData",
+  "soundsEnabled",
+] satisfies (keyof LearningProfileUpdateInput)[]);
+
+async function selectSiteGoal({
+  goalId,
+  organizationId,
+  userId,
+}: {
+  goalId: string | null;
+  organizationId: string;
+  userId: string;
+}): Promise<boolean> {
+  return writeLearnerChange({ userId }, async (tx) => {
+    if (
+      goalId &&
+      !(await tx.goal.findFirst({
+        select: { id: true },
+        where: { id: goalId, organizationId, status: { not: "archived" }, userId },
+      }))
+    ) {
+      return unchanged(false);
+    }
+
+    const organizationUser = { organizationId, userId };
+
+    await tx.brandPerson.upsert({
+      create: { ...organizationUser, currentGoalId: goalId },
+      update: { currentGoalId: goalId },
+      where: { organizationUser },
+    });
+
+    return true;
+  });
+}
+
+async function updateOnSite({
+  input,
+  language,
+  organizationId,
+  userId,
+}: {
+  input: LearningProfileUpdateInput;
+  language: string;
+  organizationId: string;
+  userId: string;
+}): Promise<LearningProfileUpdateResult> {
+  if (Object.keys(input).some((field) => !SITE_FIELDS.has(field))) {
+    return { status: "unauthorized" };
+  }
+
+  const { activeGoalId: goalId, ...choices } = input;
+
+  if (goalId !== undefined && !(await selectSiteGoal({ goalId, organizationId, userId }))) {
+    return { status: "goalNotFound" };
+  }
+
+  await writeProfile({ data: getProfileData(choices), userId });
+  revalidateCacheTags([getLearningProfileCacheTag(userId)]);
+
+  const person = await prisma.brandPerson.findUnique({
+    select: { currentGoalId: true },
+    where: { organizationUser: { organizationId, userId } },
+  });
+
+  const profile = await findLearningProfileView({
+    language,
+    site: { activeGoalId: person?.currentGoalId ?? null, organizationId },
+    userId,
+  });
+
+  return { profile, status: "updated" };
+}
+
 export async function updateLearningProfile(
   input: LearningProfileUpdateInput,
   language = "en",
@@ -139,45 +216,7 @@ export async function updateLearningProfile(
   const userId = session.user.id;
 
   if (session.site) {
-    if (
-      input.activeGoalId === undefined ||
-      Object.keys(input).some((key) => key !== "activeGoalId")
-    ) {
-      return { status: "unauthorized" };
-    }
-
-    const { organizationId } = session.site;
-    const currentGoalId = input.activeGoalId;
-
-    const selected = await writeLearnerChange({ userId }, async (tx) => {
-      if (
-        currentGoalId &&
-        !(await tx.goal.findFirst({
-          select: { id: true },
-          where: { id: currentGoalId, organizationId, status: { not: "archived" }, userId },
-        }))
-      ) {
-        return unchanged(false);
-      }
-
-      const organizationUser = { organizationId, userId };
-
-      await tx.brandPerson.upsert({
-        create: { ...organizationUser, currentGoalId },
-        update: { currentGoalId },
-        where: { organizationUser },
-      });
-
-      return true;
-    });
-
-    if (!selected) {
-      return { status: "goalNotFound" };
-    }
-
-    revalidateCacheTags([getLearningProfileCacheTag(userId)]);
-    const profile = await findLearningProfileView({ language, userId });
-    return { profile: { ...profile, activeGoalId: currentGoalId }, status: "updated" };
+    return updateOnSite({ input, language, organizationId: session.site.organizationId, userId });
   }
 
   const invalidField = await findInvalidField({ input, userId });

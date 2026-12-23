@@ -21,13 +21,15 @@ export type { AppearanceBuddy } from "./buddy-settings";
 
 export type AppearanceView = {
   availableGlasses: BuddyGlasses[];
+  /** Whether their buddy and home country change here, which are only ever zoonk.com's. */
   canPersonalize: boolean;
   look: BuddyLook;
   buddy: ResolvedBuddy;
   /** Where the learner lives: where they signed in from until they change it; null when that wasn't known. */
   homeCountry: CountryName | null;
   homeCountrySuggested: readonly SuggestedCountry[];
-  soundsEnabled: boolean;
+  /** Null for a visitor, who has nowhere to keep it. */
+  soundsEnabled: boolean | null;
 };
 
 /** How Preferences saves. Each resolves to whether it was saved. */
@@ -99,7 +101,7 @@ export function AppearanceScreen({
       )}
 
       <ListGroup className="xl:in-data-signed-in:col-start-1 xl:in-data-signed-in:row-start-1">
-        {view.canPersonalize && (
+        {appearance.soundsEnabled !== null && (
           <SwitchSettingRow
             checked={appearance.soundsEnabled}
             label={t("Sounds")}

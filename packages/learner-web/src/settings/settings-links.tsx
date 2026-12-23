@@ -190,9 +190,11 @@ function useHubTrails({
   buddy,
   reminders,
 }: SettingsHubValues): Partial<Record<MenuKey, React.ReactNode>> {
+  const { company } = useLearnerSite();
+
   return {
     aboutYou: aboutYou && aboutYou.total > 0 && <AboutYouValue {...aboutYou} />,
-    appearance: buddy && <BuddyArt buddy={buddy} className="size-7" view="face" />,
+    appearance: buddy && !company && <BuddyArt buddy={buddy} className="size-7" view="face" />,
     reminders: reminders && <RemindersValue reminders={reminders} />,
   };
 }
