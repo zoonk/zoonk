@@ -2416,18 +2416,6 @@ msgctxt "N56hoG"
 msgid "Your browser didn’t open the Zoonk app. Close this page and sign in with Apple again in the app."
 msgstr "Tarayıcın Zoonk uygulamasını açamadı. Bu sayfayı kapat ve uygulamada Apple ile tekrar giriş yap."
 
-#. Signing the learner in failed.
-#: src/app/auth/callback/route.ts
-msgctxt "XYaSLa"
-msgid "We couldn’t sign you in."
-msgstr "Oturumunu açamadık."
-
-#: src/app/auth/callback/route.ts
-#: src/components/tools/map-maker.tsx
-msgctxt "FazwRl"
-msgid "Try again"
-msgstr "Tekrar dene"
-
 #: src/components/brands/brand-profile-page.tsx
 msgctxt "9AcATF"
 msgid "Jobs"
@@ -7131,6 +7119,11 @@ msgstr "Zihin haritamı oluştur"
 msgctxt "mindMapMaker.9VxvTZ"
 msgid "The file this map came from isn’t in your library anymore. Add it again to make the map."
 msgstr "Bu haritanın oluşturulduğu dosya artık kütüphanende yok. Haritayı oluşturmak için dosyayı yeniden ekle."
+
+#: src/components/tools/map-maker.tsx
+msgctxt "FazwRl"
+msgid "Try again"
+msgstr "Tekrar dene"
 
 #: src/components/tools/public-map-view.tsx
 msgctxt "mindMapMaker.lYgKI3"
