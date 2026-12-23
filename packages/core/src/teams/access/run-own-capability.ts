@@ -7,9 +7,9 @@ import { type CompanyCaller, getCompanyCaller } from "../../companies/company-ca
 import { getRequestInstant } from "../../learner/facts/request-instant";
 import { type OwnCapability, type OwnChange, type OwnRead } from "./define-teams-capability";
 import { findCompanyId } from "./find-company";
-import { ownDb } from "./own-db";
+import { type OwnDb, ownDb } from "./own-db";
 import { getTeamsTag } from "./run-teams-capability";
-import { findTeamsActor } from "./teams-actor";
+import { type TeamsActor, findTeamsActor } from "./teams-actor";
 import { NOT_FOUND, type Outcome, type TeamsAnswer, toOutcome } from "./teams-answer";
 
 function typed<Output extends z.ZodType>(
@@ -20,18 +20,24 @@ function typed<Output extends z.ZodType>(
   return outcome as TeamsAnswer<z.output<Output>>;
 }
 
+/** Whoever asks is read again, and what isn't in the output is dropped. */
 async function runWith({
   caller,
   capability,
   db,
   now,
-  sent,
+  run,
 }: {
   caller: CompanyCaller;
   capability: OwnCapability;
   db: TransactionClient;
   now: Date;
-  sent: unknown;
+  run: (given: {
+    actor: TeamsActor;
+    db: OwnDb;
+    now: Date;
+    tx: TransactionClient;
+  }) => Promise<unknown>;
 }): Promise<Outcome> {
   const actor = await findTeamsActor(db, caller);
 
@@ -39,14 +45,40 @@ async function runWith({
     return NOT_FOUND;
   }
 
+  const found = await run({ actor, db: ownDb(db, actor), now, tx: db });
+  return { data: capability.output.parse(found), status: "ready" };
+}
+
+async function runRead(
+  capability: OwnRead,
+  { caller, sent }: { caller: CompanyCaller; sent: unknown },
+): Promise<Outcome> {
+  const prepared = capability.prepare(sent);
+
+  return prepared.status === "invalid"
+    ? prepared
+    : runWith({
+        caller,
+        capability,
+        db: prisma,
+        now: await getRequestInstant(),
+        run: prepared.run,
+      });
+}
+
+async function runChange(
+  capability: OwnChange,
+  { caller, sent }: { caller: CompanyCaller; sent: unknown },
+): Promise<Outcome> {
   const prepared = capability.prepare(sent);
 
   if (prepared.status === "invalid") {
     return prepared;
   }
 
-  const found = await prepared.run({ actor, db: ownDb(db, actor), now, tx: db });
-  return { data: capability.output.parse(found), status: "ready" };
+  const run = await prepared.run();
+
+  return prisma.$transaction((tx) => runWith({ caller, capability, db: tx, now: new Date(), run }));
 }
 
 /** One of a person's own capabilities, for themselves. Only somebody signed in passes, never an AI. */
@@ -74,8 +106,8 @@ export async function runOwnCapability({
 
   const ran =
     capability.kind === "read"
-      ? runWith({ caller, capability, db: prisma, now: await getRequestInstant(), sent })
-      : prisma.$transaction((tx) => runWith({ caller, capability, db: tx, now: new Date(), sent }));
+      ? runRead(capability, { caller, sent })
+      : runChange(capability, { caller, sent });
 
   // oxlint-disable-next-line zoonk/no-silent-catch -- `toOutcome` throws again what isn't a refusal.
   return ran.catch((error: unknown) => toOutcome(error));

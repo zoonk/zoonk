@@ -169,8 +169,19 @@ type OwnReadSpec<Input extends z.ZodObject, Output extends z.ZodType> = Shape<In
   run: (given: OwnGiven, input: z.output<Input>) => Promise<z.input<Output>>;
 };
 
-type OwnChangeSpec<Input extends z.ZodObject, Output extends z.ZodType> = Shape<Input, Output> & {
-  run: (given: InWrite & OwnGiven, input: z.output<Input>) => Promise<z.input<Output>>;
+type OwnChangeSpec<Input extends z.ZodObject, Output extends z.ZodType, Loaded> = Shape<
+  Input,
+  Output
+> & {
+  /**
+   * Reads what's the same for everybody, such as a lesson's screens, before the transaction opens. It runs
+   * before anybody is checked, so it holds nothing of a person or a company.
+   */
+  load?: (input: z.output<Input>) => Promise<Loaded>;
+  run: (
+    given: InWrite & OwnGiven & { loaded: Loaded },
+    input: z.output<Input>,
+  ) => Promise<z.input<Output>>;
 };
 
 export type OwnRead<
@@ -186,7 +197,10 @@ export type OwnChange<
   Output extends z.ZodType = z.ZodType,
 > = Shape<Input, Output> & {
   kind: "change";
-  prepare: (sent: unknown) => Prepared<(given: InWrite & OwnGiven) => Promise<unknown>>;
+  /** What it returns loads first, and then runs in the write. */
+  prepare: (
+    sent: unknown,
+  ) => Prepared<() => Promise<(given: InWrite & OwnGiven) => Promise<unknown>>>;
 };
 
 export type OwnCapability = OwnChange | OwnRead;
@@ -208,17 +222,26 @@ export function defineOwnRead<Input extends z.ZodObject, Output extends z.ZodTyp
 }
 
 /** One thing they can do there. The company's history never hears of it. */
-export function defineOwnChange<Input extends z.ZodObject, Output extends z.ZodType>({
+export function defineOwnChange<
+  Input extends z.ZodObject,
+  Output extends z.ZodType,
+  Loaded = undefined,
+>({
   input,
+  load,
   name,
   output,
   run,
-}: OwnChangeSpec<Input, Output>): OwnChange<Input, Output> {
+}: OwnChangeSpec<Input, Output, Loaded>): OwnChange<Input, Output> {
   return {
     input,
     kind: "change",
     name,
     output,
-    prepare: prepareWith(input, (parsed) => (given) => run(given, parsed)),
+    prepare: prepareWith(input, (parsed) => async () => {
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Without `load`, `Loaded` is undefined.
+      const loaded = (await load?.(parsed)) as Loaded;
+      return (given) => run({ ...given, loaded }, parsed);
+    }),
   };
 }
