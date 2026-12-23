@@ -106,6 +106,7 @@ const REQUESTS: Record<string, (own: Scene) => Record<string, unknown>> = {
   describe_changes: NOTHING,
   get_bill: NOTHING,
   get_changes: ({ batchId }) => ({ batchId }),
+  get_chapter_map: ({ otherChapterId }) => ({ chapterId: otherChapterId }),
   get_company: NOTHING,
   get_course: ({ courseId }) => ({ courseId }),
   get_lesson: ({ lessonId }) => ({ lessonId }),

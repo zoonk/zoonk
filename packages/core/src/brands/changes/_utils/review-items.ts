@@ -24,9 +24,11 @@ const PARTS: ReadonlySet<string> = new Set<ReviewPart>([
   "name",
   "origin",
   "place",
+  "problem",
   "product",
   "question",
   "status",
+  "suggestion",
   "team",
   "title",
   "topic",
@@ -132,12 +134,55 @@ function toReaders(onPage: unknown): "public" | "team" {
   return onPage ? "public" : "team";
 }
 
+function said(after: string, part: ReviewPart | null = null): ReviewItem {
+  return { after, before: null, kind: "field", part };
+}
+
+/** Something added beside a lesson's screens; null for what has a title of its own. */
+function createdPart(
+  change: Extract<StoredChange, { op: "create" }>,
+  names: ReviewNames,
+): ReviewItem[] | null {
+  // oxlint-disable-next-line typescript/switch-exhaustiveness-check -- Everything else is told by its fields.
+  switch (change.model) {
+    case "AnswerExplanation":
+      return [
+        { change: "created", kind: "presence" },
+        said(change.row.answer),
+        said(change.row.explanation),
+      ];
+    case "TutorSharedAnswer":
+      return [
+        { change: "created", kind: "presence" },
+        said(change.row.suggestion, "suggestion"),
+        said(change.row.answer),
+      ];
+    case "Item":
+      return [
+        { change: "created", kind: "presence" },
+        screenItem({
+          after: change.row.content,
+          before: null,
+          names,
+          pictures: { after: null, before: null },
+          position: 1,
+        }),
+      ];
+    default:
+      return null;
+  }
+}
+
 /** One change as a person reads it: no ids, no fields nobody sees, and nothing outside the company. */
 export function toReviewItems(change: StoredChange, names: ReviewNames): ReviewItem[] {
   // oxlint-disable-next-line typescript/switch-exhaustiveness-check -- Every other operation is a list of fields.
   switch (change.op) {
     case "create":
-      return createdItems(change.row, names);
+      return createdPart(change, names) ?? createdItems(change.row, names);
+    case "remove":
+      return [{ change: "removed", kind: "presence" }, ...fieldItems(change, names)];
+    case "putBack":
+      return [{ change: "restored", kind: "presence" }, ...fieldItems(change, names)];
     case "archive":
       return [{ change: "archived", kind: "presence" }];
     case "restore":

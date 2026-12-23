@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { DbNull, type Lesson, type TransactionClient, sql } from "@zoonk/db";
+import { DbNull, type Lesson, type TransactionClient } from "@zoonk/db";
 import {
   LESSON_ORGANIZATION_SELECT,
   getContentOwner,
@@ -17,39 +17,10 @@ import { owedClipsData } from "../../../library/lessons/screen-clips";
 import { reconcileLessonReviewFlags } from "../../../library/sources/content-review-flags";
 import { toCheckQuestion } from "../../../library/steps/_utils/check-question";
 import { type FixContext } from "../fix-handler";
+import { copyKeptAnswers } from "./kept-answers";
 import { linkVocabularyMedia, resolvePublishedScreens } from "./link-media";
 import { screenItemIds } from "./references";
 import { type ScreenSnapshot, type StoredScreens } from "./schema";
-
-async function copyKeptAnswers(tx: TransactionClient, { after, proposal }: StoredScreens) {
-  const copies = (proposal?.screens ?? []).flatMap((entry, position) => {
-    const next = after.screens[position];
-    return "id" in entry && next?.provenance ? [{ from: entry.id, to: next.id }] : [];
-  });
-
-  if (copies.length === 0) {
-    return;
-  }
-
-  await tx.$executeRaw(sql`
-    WITH screen_copies AS (
-      SELECT * FROM unnest(${copies.map(({ from }) => from)}::uuid[], ${copies.map(({ to }) => to)}::uuid[])
-        AS copies(source_id, target_id)
-    ),
-    copied_explanations AS (
-      INSERT INTO answer_explanations
-        (step_id, language, normalized_answer, explanation, model, prompt_version, run_id, generated_at)
-      SELECT target_id, language, normalized_answer, explanation, model, prompt_version, run_id, generated_at
-      FROM answer_explanations
-      JOIN screen_copies ON step_id = source_id
-    )
-    INSERT INTO tutor_shared_answers
-      (step_id, suggestion, question, answer, model, prompt_version, run_id, generated_at)
-    SELECT target_id, suggestion, question, answer, model, prompt_version, run_id, generated_at
-    FROM tutor_shared_answers
-    JOIN screen_copies ON step_id = source_id
-  `);
-}
 
 async function updateKeptCheckQuestions(tx: TransactionClient, after: ScreenSnapshot) {
   const checks = after.screens.filter((screen) => screen.kind === "check" && screen.itemId);

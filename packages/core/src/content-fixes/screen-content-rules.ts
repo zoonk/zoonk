@@ -174,6 +174,12 @@ function classOf({ key, kind }: { key: string; kind?: StepKind }): FieldClass | 
   return PROSE_KEYS.has(key) ? "prose" : null;
 }
 
+/** What someone who can't see a picture hears: words, though the picture itself stays. */
+function describesPicture(path: Path): boolean {
+  const [field, picture] = path.toReversed();
+  return field === "alt" && (picture === "image" || picture === "picture");
+}
+
 function classify({
   answered,
   kind,
@@ -183,6 +189,10 @@ function classify({
   kind?: StepKind;
   path: Path;
 }): FieldClass {
+  if (describesPicture(path)) {
+    return "prose";
+  }
+
   const classes = path
     .filter((segment): segment is string => typeof segment === "string")
     .map((key) => classOf({ key, kind }));

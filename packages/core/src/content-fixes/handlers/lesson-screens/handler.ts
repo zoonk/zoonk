@@ -64,6 +64,7 @@ async function resolveRestore(
     newItems: [],
     op: "setScreens",
     proposal: null,
+    restores: allocated?.restores ?? restore.before.screens.map(({ id: screenId }) => screenId),
   };
 
   await checkScreenReferences(db, {

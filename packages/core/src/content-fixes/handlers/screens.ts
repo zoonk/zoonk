@@ -2,6 +2,7 @@ import { isDeepStrictEqual } from "node:util";
 import { type TransactionClient, sql } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
+import { COMPANY_WRITER } from "../../library/courses/whole-course";
 import { loadLessonDataTables } from "../../library/data-tables/load-data-tables";
 import { owedClipsData } from "../../library/lessons/screen-clips";
 import { type DataTables } from "../../library/quality/_utils/table-cells";
@@ -152,11 +153,14 @@ function resolveContent({
   };
 }
 
+/** What a model wrote from a screen goes with its old words. What a company wrote is its own to change. */
+const BY_MODEL = { model: { not: COMPANY_WRITER } };
+
 /** What a screen fix deletes: answers explained and tutor answers shared, written from the old screen. */
 export async function writtenFromScreen(db: TransactionClient, stepId: string) {
   const [explanations, tutorAnswers] = await Promise.all([
-    db.answerExplanation.count({ where: { stepId } }),
-    db.tutorSharedAnswer.count({ where: { stepId } }),
+    db.answerExplanation.count({ where: { ...BY_MODEL, stepId } }),
+    db.tutorSharedAnswer.count({ where: { ...BY_MODEL, stepId } }),
   ]);
 
   return [
@@ -173,8 +177,9 @@ export async function deleteWrittenFromScreens(
   tx: TransactionClient,
   stepIds: readonly string[],
 ): Promise<void> {
-  await tx.answerExplanation.deleteMany({ where: { stepId: { in: [...stepIds] } } });
-  await tx.tutorSharedAnswer.deleteMany({ where: { stepId: { in: [...stepIds] } } });
+  const where = { ...BY_MODEL, stepId: { in: [...stepIds] } };
+  await tx.answerExplanation.deleteMany({ where });
+  await tx.tutorSharedAnswer.deleteMany({ where });
 }
 
 async function withWrittenFromScreen<Stored>(

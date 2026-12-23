@@ -162,6 +162,10 @@ A picture goes on a hook, an explanation or a check, beside content: picture: { 
 
 A check joins the questions people are asked again later, so write it to be understood alone. When it needs an earlier screen, add standsAlone: false beside content.
 
+Also beside content, when it helps: highlight: { example, underline } frames a whole sentence of an explanation and underlines words of it, copied exactly. citation: { sourceId, page } shows where it comes from, with an id from list_documents.
+
+Once the lesson is there, get_lesson shows all of it, and everything in it can change: more practice questions (Item.create), and what the buddy answers when someone taps a suggestion (TutorSharedAnswer.create), which then uses no AI.
+
 ## What makes it good
 
 - Ask every 2 or 3 screens, with at least 2 checks in a lesson: review asks them again later, and nothing else. Never ask what a screen just said: change the case, so the idea decides the answer.

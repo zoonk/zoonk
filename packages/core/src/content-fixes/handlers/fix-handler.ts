@@ -79,6 +79,8 @@ type FixHandlerSpec<Model extends string, Proposed, Stored extends { id: string 
     context: FixContext,
     scope: FixScope,
   ) => Promise<Resolution<unknown>>;
+  /** What undoing it touches, for a change whose own row is gone by then; the row unless it says. */
+  undoes?: (stored: Stored) => string;
   apply: (tx: TransactionClient, stored: Stored, context: FixContext) => Promise<void>;
   /**
    * The reviewed clips a change prepared again at approval no longer needs, when it differs from
@@ -215,7 +217,7 @@ export function defineFixHandler<Model extends string, Proposed, Stored extends 
     reprepare: (db, stored, scope) => resolveInScope(db, spec.toProposed(read(stored)), scope),
     revert: async (db, stored, context, scope) => {
       const change = read(stored);
-      const problem = await reachProblem(db, change.id, scope);
+      const problem = await reachProblem(db, spec.undoes?.(change) ?? change.id, scope);
       return problem ? refuse(problem) : spec.revert(db, change, context, scope);
     },
     stored: spec.stored,

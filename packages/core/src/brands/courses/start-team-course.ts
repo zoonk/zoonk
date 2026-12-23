@@ -11,9 +11,9 @@ import { getEntitlementViewerFor } from "../../entitlements/_utils/entitlement-v
 import { type RefusedUsage, isRefusedUsage } from "../../entitlements/contract";
 import { createGoal } from "../../goals/_utils/create-goal-records";
 import { setActiveGoal } from "../../goals/_utils/set-active-goal";
-import { NO_PLACEMENT } from "../../goals/instrument-level";
 import { type BrandRefusal, getBrandEditor } from "../_utils/brand-actor";
 import { TEAM_COURSE, endTeamStudy } from "../team/_utils/end-team-study";
+import { STARTS_AT_LESSON_ONE } from "./company-start";
 
 export type StartTeamCourseResult =
   | BrandRefusal
@@ -25,9 +25,6 @@ export type StartTeamCourseResult =
       needsConsent: boolean;
       status: "created" | "existing";
     };
-
-/** The whole team takes the same course, so nobody is asked what they know or placed ahead. */
-const STARTS_AT_LESSON_ONE = { ...NO_PLACEMENT, answered: ["level"] };
 
 /**
  * Someone removed while their plan was being made has no plan. Waits out a removal under way, so

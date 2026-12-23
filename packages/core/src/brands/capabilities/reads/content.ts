@@ -64,6 +64,12 @@ export const listProducts = defineCapability({
   title: "Products",
 });
 
+const MAX_NAMED_PAGES = 20;
+
+const namedPagesSchema = z
+  .array(z.object({ id: uuidSchema(), title: z.string() }))
+  .meta({ description: "Its first pages, for a screen's citation" });
+
 export const listDocuments = defineCapability({
   command: "documents",
   description:
@@ -79,6 +85,7 @@ export const listDocuments = defineCapability({
         origin: z.enum(BrandDocumentOrigin),
         pages: z.int(),
         readAt: z.iso.datetime().nullable().meta({ description: "null until it's read" }),
+        sources: namedPagesSchema,
         title: z.string(),
         topic: z.enum(BrandDocumentTopic),
         url: z.string().nullable().meta({ description: "null for a file" }),
@@ -90,7 +97,14 @@ export const listDocuments = defineCapability({
   role: "member",
   run: async (actor, { archived, page }) => {
     const found = await prisma.brandDocument.findMany({
-      include: { _count: { select: { sources: true } } },
+      include: {
+        _count: { select: { sources: true } },
+        sources: {
+          orderBy: { sourceId: "asc" },
+          select: { source: { select: { id: true, title: true } } },
+          take: MAX_NAMED_PAGES,
+        },
+      },
       orderBy: { id: "desc" },
       where: {
         organizationId: actor.organizationId,
@@ -104,10 +118,11 @@ export const listDocuments = defineCapability({
 
     return {
       data: {
-        documents: rows.map(({ _count, readAt, ...row }) => ({
+        documents: rows.map(({ _count, readAt, sources, ...row }) => ({
           ...row,
           pages: _count.sources,
           readAt: readAt?.toISOString() ?? null,
+          sources: sources.map(({ source }) => source),
           // A file's address is its place in our private storage.
           url: row.origin === "upload" ? null : row.url,
         })),

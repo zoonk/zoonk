@@ -10,6 +10,10 @@ Your AI can turn what you already have, such as your help center or a manual, in
 - Write a lesson on setting up the new kettle, from this manual.
 - Write the lessons in our returns course that nobody wrote yet.
 - Make the third lesson shorter, and add a question about the filter.
+- Write three more practice questions for this lesson.
+- Change what the buddy says when someone asks for a simpler explanation of this screen.
+
+It can read, change and remove everything in your lessons: each screen, the reasons behind each answer, the questions asked later, pictures and what they say for people who can't see them, sources, and the buddy's ready answers.
 
 Give it the material, or a link to it. It should use only facts from there, so tell it when something isn't written down.
 

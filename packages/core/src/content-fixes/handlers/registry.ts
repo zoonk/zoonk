@@ -5,11 +5,18 @@ import { type Resolution, refuse } from "../_utils/resolved-change";
 import { organizationSet, productReleaseSet, productSet } from "./brand-rows";
 import { chapterArchive, courseArchive, lessonArchive } from "./company-content-archive";
 import { documentArchive, documentCreate, documentSet } from "./company-documents";
+import { buddyAnswerCreate, explanationCreate, questionCreate } from "./company-lesson-parts";
 import { openingCreate, openingSet } from "./company-openings";
 import { chapterCreate, courseCreate, lessonCreate } from "./company-outline";
 import { brandPageSet, brandSiteSet } from "./company-page";
 import { problemSet } from "./company-problems";
 import { productArchive, productCreate } from "./company-products";
+import {
+  buddyAnswerRemoval,
+  chapterMapRemoval,
+  drawingRemoval,
+  explanationRemoval,
+} from "./company-removals";
 import { courseCategories } from "./course-categories";
 import { courseEditions, unlinkEdition } from "./course-editions";
 import { courseRelease } from "./course-release";
@@ -136,6 +143,17 @@ export const FIX_HANDLERS = [
   openingCreate,
   openingSet,
   problemSet,
+  buddyAnswerCreate,
+  buddyAnswerRemoval.remove,
+  buddyAnswerRemoval.putBack,
+  explanationCreate,
+  explanationRemoval.remove,
+  explanationRemoval.putBack,
+  drawingRemoval.remove,
+  drawingRemoval.putBack,
+  chapterMapRemoval.remove,
+  chapterMapRemoval.putBack,
+  questionCreate,
 ] as const;
 
 type FixableModels = ReadonlyMap<

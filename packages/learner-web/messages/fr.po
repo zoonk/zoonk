@@ -288,6 +288,12 @@ msgctxt "VfktxJ"
 msgid "Place"
 msgstr "Lieu"
 
+#. In a change that adds a course: what customers struggle with that it answers.
+#: src/brands/review-words.ts
+msgctxt "2mUitd"
+msgid "Answers"
+msgstr ""
+
 #: src/brands/review-words.ts
 msgctxt "x_ZVlU"
 msgid "Product"

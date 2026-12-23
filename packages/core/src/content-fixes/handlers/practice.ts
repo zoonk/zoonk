@@ -106,7 +106,7 @@ async function resolveExplanation(
 
 type RetirementStored<Op extends "retire" | "unretire"> = { id: string; model: "Item"; op: Op };
 
-async function resolveItemRetire(
+export async function resolveItemRetire(
   db: TransactionClient,
   id: string,
   scope: FixScope,
@@ -171,9 +171,9 @@ function explanationOf(fields: readonly FieldChange[]): string {
 }
 
 export const explanationSet = defineFixHandler({
-  apply: async (tx, stored) => {
+  apply: async (tx, stored, { writer }) => {
     await tx.answerExplanation.update({
-      data: { explanation: explanationOf(stored.fields) },
+      data: { explanation: explanationOf(stored.fields), model: writer },
       where: { id: stored.id },
     });
   },

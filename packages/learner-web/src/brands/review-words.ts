@@ -1,11 +1,14 @@
 import "server-only";
+import { wordTutorSuggestions } from "@zoonk/player/questions/tutor-suggestion-words";
 import { type ReviewWords } from "@zoonk/review/review-words";
 import { LOCALE_LABELS } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
+import { getAppLocale } from "../i18n/locale";
 
 /** What a company's team reads about its changes, on zoonk.com and in its dashboard alike. */
 export async function getReviewWords(): Promise<ReviewWords> {
   const t = await getExtracted();
+  const suggestions = await wordTutorSuggestions(await getAppLocale());
 
   return {
     drawing: t("A picture for this is still being drawn."),
@@ -68,6 +71,11 @@ export async function getReviewWords(): Promise<ReviewWords> {
         message: "From",
       }),
       place: t({ description: "Where a job is, such as a city.", message: "Place" }),
+      problem: t({
+        description:
+          "In a change that adds a course: what customers struggle with that it answers.",
+        message: "Answers",
+      }),
       product: t("Product"),
       question: t({
         description:
@@ -75,6 +83,11 @@ export async function getReviewWords(): Promise<ReviewWords> {
         message: "Your page’s question",
       }),
       status: t({ description: "Whether a job is open or closed.", message: "Status" }),
+      suggestion: t({
+        description:
+          "In a change to a lesson: the button someone taps for this answer, such as “Explain it more simply”.",
+        message: "When someone taps",
+      }),
       team: t({ description: "The team a job is in, such as Support.", message: "Team" }),
       title: t("Title"),
       topic: t("Topic"),
@@ -116,6 +129,7 @@ export async function getReviewWords(): Promise<ReviewWords> {
           message: "Open",
         }),
       },
+      suggestion: Object.fromEntries(suggestions.map(({ id, label }) => [id, label])),
       topic: { culture: t("How you work"), product: t("Help with your products") },
     },
     words: t("Words in this lesson"),

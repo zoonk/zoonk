@@ -13,6 +13,7 @@ import {
   preparePageLanguage,
   preparePayForApplicants,
 } from "./prepared-actions";
+import { getChapterMap } from "./reads/chapter-map";
 import { getCompany, getPage } from "./reads/company";
 import { listDocuments, listOpenings, listProducts } from "./reads/content";
 import { getCourse, getLesson, listCourses } from "./reads/courses";
@@ -36,6 +37,7 @@ export const BRAND_CAPABILITIES = [
   listCourses,
   getCourse,
   getLesson,
+  getChapterMap,
   listDocuments,
   listOpenings,
   listPeople,

@@ -1487,7 +1487,7 @@
     },
     "/companies/{company}/lessons/{lessonId}": {
       "get": {
-        "description": "One lesson and its screens, as they are now. Read it before proposing a change to a screen, since a change sends whole fields.",
+        "description": "Everything in one lesson, as it is now: its screens, what's behind them, and the questions asked later. Each has the id a change names. Read it before proposing a change, since a change sends whole fields.",
         "operationId": "get_lesson",
         "security": [
           {
@@ -1546,6 +1546,13 @@
                       "items": {
                         "type": "object",
                         "properties": {
+                          "about": {
+                            "description": "What people read about it before they start",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "label": {
                             "type": [
                               "string",
@@ -1557,6 +1564,7 @@
                           }
                         },
                         "required": [
+                          "about",
                           "label",
                           "text"
                         ],
@@ -1576,11 +1584,63 @@
                             "description": "Its fields, by the kind of screen",
                             "$ref": "#/components/schemas/__schema1"
                           },
+                          "buddyAnswers": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "answer": {
+                                  "type": "string"
+                                },
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "suggestion": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "answer",
+                                "id",
+                                "suggestion"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "description": "What the buddy says when someone taps it (TutorSharedAnswer)"
+                          },
+                          "drawings": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "content": {
+                                  "$ref": "#/components/schemas/__schema2"
+                                },
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                }
+                              },
+                              "required": [
+                                "content",
+                                "id"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "description": "What the buddy drew because someone asked (TutorFigure)"
+                          },
                           "explanations": {
                             "type": "array",
                             "items": {
                               "type": "object",
                               "properties": {
+                                "answer": {
+                                  "type": "string",
+                                  "description": "The wrong answer it's for"
+                                },
                                 "explanation": {
                                   "type": "string"
                                 },
@@ -1591,12 +1651,106 @@
                                 }
                               },
                               "required": [
+                                "answer",
                                 "explanation",
                                 "id"
                               ],
                               "additionalProperties": false
                             },
-                            "description": "What people read after a wrong answer (AnswerExplanation ids)"
+                            "description": "What people read after a wrong answer (AnswerExplanation)"
+                          },
+                          "highlight": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "example": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "underline": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "example",
+                                  "underline"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Its framed and underlined sentences, which setScreens changes"
+                          },
+                          "icon": {
+                            "type": "boolean",
+                            "description": "It shows an icon, which setScreens takes off"
+                          },
+                          "idea": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "The place in ideas of the one it's about"
+                          },
+                          "source": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "page": {
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  },
+                                  "url": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "page",
+                                  "title",
+                                  "url"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "The citation people see, which setScreens changes"
                           },
                           "id": {
                             "type": "string",
@@ -1635,7 +1789,13 @@
                         },
                         "required": [
                           "content",
+                          "buddyAnswers",
+                          "drawings",
                           "explanations",
+                          "highlight",
+                          "icon",
+                          "idea",
+                          "source",
                           "id",
                           "kind",
                           "pictureId",
@@ -1643,6 +1803,112 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "otherWays": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "title"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "Lessons that teach it another way to who missed it. Read and change each like a lesson"
+                    },
+                    "questions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "content": {
+                            "$ref": "#/components/schemas/__schema3"
+                          },
+                          "explanations": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "answer": {
+                                  "type": "string",
+                                  "description": "The wrong answer it's for"
+                                },
+                                "explanation": {
+                                  "type": "string"
+                                },
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                }
+                              },
+                              "required": [
+                                "answer",
+                                "explanation",
+                                "id"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "format": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "onScreen": {
+                            "type": "boolean",
+                            "description": "A screen of the lesson asks it too, and changes it"
+                          }
+                        },
+                        "required": [
+                          "content",
+                          "explanations",
+                          "format",
+                          "id",
+                          "onScreen"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "What practice and review ask (Item)"
+                    },
+                    "topics": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "description": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "description",
+                          "id",
+                          "name"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "What it teaches, as review and progress name it (Skill)"
                     },
                     "title": {
                       "type": "string"
@@ -1664,9 +1930,221 @@
                     "ideas",
                     "language",
                     "screens",
+                    "otherWays",
+                    "questions",
+                    "topics",
                     "title",
                     "version",
                     "written"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the request is wrong; the message says what",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No token, or one that ended",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The company has no active plan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The person's role, or the token's scopes, don't cover it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such company or record among the ones this token reaches",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/companies/{company}/chapters/{chapterId}/map": {
+      "get": {
+        "description": "The map of a chapter, which people see after finishing it: its words, branch by branch. Many chapters have none, since it's drawn when someone asks.",
+        "operationId": "get_chapter_map",
+        "security": [
+          {
+            "oauth": [
+              "brand:read"
+            ]
+          }
+        ],
+        "summary": "Chapter map",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "chapterId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "company",
+            "schema": {
+              "type": "string",
+              "description": "The company's name in its zoonk.app address, or its id"
+            },
+            "required": true,
+            "description": "The company's name in its zoonk.app address, or its id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Chapter map",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "hasPicture": {
+                      "type": "boolean"
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "description": "The ChapterMindMap id"
+                    },
+                    "structure": {
+                      "type": "object",
+                      "properties": {
+                        "branches": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "drawing": {
+                                "type": "string"
+                              },
+                              "explanation": {
+                                "type": "string"
+                              },
+                              "points": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "title": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "drawing",
+                              "explanation",
+                              "points",
+                              "title"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "centralIdea": {
+                          "type": "string"
+                        },
+                        "comparison": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "columns": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": "string"
+                                      },
+                                      "points": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "name",
+                                      "points"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "title": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "columns",
+                                "title"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "summary": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "branches",
+                        "centralIdea",
+                        "comparison",
+                        "summary",
+                        "title"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "hasPicture",
+                    "id",
+                    "structure"
                   ],
                   "additionalProperties": false
                 }
@@ -1821,6 +2299,28 @@
                             ],
                             "description": "null until it's read"
                           },
+                          "sources": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "title": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "title"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "description": "Its first pages, for a screen's citation"
+                          },
                           "title": {
                             "type": "string"
                           },
@@ -1845,6 +2345,7 @@
                           "origin",
                           "pages",
                           "readAt",
+                          "sources",
                           "title",
                           "topic",
                           "url"
@@ -2952,7 +3453,7 @@
                               "type": "object",
                               "properties": {
                                 "example": {
-                                  "$ref": "#/components/schemas/__schema2"
+                                  "$ref": "#/components/schemas/__schema4"
                                 },
                                 "fields": {
                                   "readOnly": true,
@@ -3153,11 +3654,11 @@
                         "properties": {
                           "changes": {
                             "description": "What each field holds before and after; screens are only counted",
-                            "$ref": "#/components/schemas/__schema3"
+                            "$ref": "#/components/schemas/__schema5"
                           },
                           "effects": {
                             "description": "What else happens when it's approved",
-                            "$ref": "#/components/schemas/__schema4"
+                            "$ref": "#/components/schemas/__schema6"
                           },
                           "reason": {
                             "type": "string"
@@ -3759,7 +4260,7 @@
                         "properties": {
                           "items": {
                             "description": "Before and after, as the approver reads them",
-                            "$ref": "#/components/schemas/__schema5"
+                            "$ref": "#/components/schemas/__schema7"
                           },
                           "status": {
                             "type": "string",
@@ -4821,6 +5322,68 @@
             },
             "additionalProperties": {
               "$ref": "#/components/schemas/__schema5"
+            }
+          }
+        ]
+      },
+      "__schema6": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          },
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/__schema6"
+            }
+          },
+          {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "$ref": "#/components/schemas/__schema6"
+            }
+          }
+        ]
+      },
+      "__schema7": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          },
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/__schema7"
+            }
+          },
+          {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "$ref": "#/components/schemas/__schema7"
             }
           }
         ]
