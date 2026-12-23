@@ -1,4 +1,5 @@
 import "server-only";
+import { checkPlan } from "../plans/school-plan";
 import { type SchoolArea, asksSecondStep } from "./areas";
 import { type Asked, givesArea, reaches } from "./covers";
 import { type SchoolActor, type SchoolCapability } from "./define-school-capability";
@@ -86,7 +87,7 @@ export async function findAllowed({
   const target = await findTarget({ db, schoolIds: schools.map(({ id }) => id), target: wanted });
   const school = target && schools.find(({ id }) => id === target.schoolId);
 
-  if (!target || !school) {
+  if (!target || !school || checkPlan(school.plan, asked) === "absent") {
     return null;
   }
 

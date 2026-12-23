@@ -4,6 +4,7 @@ import { type SchoolKind, prisma } from "@zoonk/db";
 import { type ReadyRole } from "../access/roles";
 import { workInSchool } from "../access/work-in-school";
 import { openYear } from "../places/open-year";
+import { type SeededContract, writeContract } from "./write-contract";
 
 type Name = readonly [given: string, family: string];
 
@@ -35,6 +36,8 @@ export type SeededSchool = {
   classes: readonly SeededClass[];
   color?: string;
   confirmed: boolean;
+  /** Everything there is, when it's left out. A network's schools have its plan instead. */
+  contract?: SeededContract | null;
   families?: readonly SeededFamily[];
   /** Makes every id below it, so writing it twice writes it once. */
   key: string;
@@ -125,6 +128,12 @@ function toRole(key: string, { endedAt, name, place, role }: SeededAdult) {
     : { ...row, classId: seededClassId(key, inClass), reach: "schoolClass" as const };
 }
 
+const EVERYTHING: SeededContract = {
+  endsOn: "2099-12-31",
+  plan: "schoolAndLessons",
+  startsOn: "2020-01-01",
+};
+
 async function writeSchoolRow(school: SeededSchool): Promise<string> {
   const id = seededId(school.key, "school");
   const helpers = school.staff.filter(({ role }) => role === "principal" || role === "counselor");
@@ -180,6 +189,20 @@ async function writeLogins(schoolId: string, { families = [], key, staff }: Seed
 export async function writeSchool(seeded: SeededSchool): Promise<string> {
   const { classes, families = [], key, staff } = seeded;
   const id = await writeSchoolRow(seeded);
+  const contract = seeded.contract ?? (seeded.contract === null ? null : EVERYTHING);
+
+  if (contract && !seeded.parentKey) {
+    await writeContract({
+      contract,
+      ids: {
+        contractId: seededId(key, "contract"),
+        organizationId: id,
+        subscriptionId: seededId(key, "subscription"),
+      },
+      timeZone: seeded.timeZone,
+    });
+  }
+
   const opened = openYear({ code: seeded.place, year: seeded.year });
 
   if (!opened.ok) {

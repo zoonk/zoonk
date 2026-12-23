@@ -224,6 +224,7 @@ export async function makeSchoolWorld() {
   await writeSchool({
     ...shared,
     confirmed: false,
+    contract: null,
     key: keys.practice,
     name: "Someone's practice space",
     staff: [{ ...STAFF.principal, email: accounts.practicePrincipal.email }],

@@ -1,5 +1,6 @@
 import "server-only";
 import { writeSchoolHistory } from "../history/write-history";
+import { checkPlan } from "../plans/school-plan";
 import { isPrivateArea } from "./areas";
 import { givesArea } from "./covers";
 import { type ListCapability, type SeeCapability } from "./define-school-capability";
@@ -102,7 +103,13 @@ async function runList({
   }
 
   const { from } = prepared;
-  const schools = reader.schools.filter(({ id }) => from === "everySchool" || id === from.school);
+  const asked = toAsked(capability);
+
+  const schools = reader.schools.filter(
+    ({ id, plan }) =>
+      (from === "everySchool" || id === from.school) && checkPlan(plan, asked) !== "absent",
+  );
+
   const [only] = schools;
   const isPrivate = isPrivateArea(capability.area);
 
@@ -121,7 +128,6 @@ async function runList({
   const read = reader.schools.map(({ id }) => id);
 
   return openSchools({ read, writes: isPrivate }, async ({ db, narrow }) => {
-    const asked = toAsked(capability);
     const every = await listGrants({ caller: reader.caller, db, now, schools: reader.schools });
 
     const grants = every.filter(

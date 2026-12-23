@@ -1,6 +1,7 @@
 import "server-only";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { writeSchoolHistory } from "../history/write-history";
+import { checkPlan } from "../plans/school-plan";
 import { type ChangeCapability, SchoolRefusalError } from "./define-school-capability";
 import { findAllowed, isPastSecondStep, readActorName, toAsked, toGiven } from "./find-allowed";
 import { holdGrant } from "./hold-grant";
@@ -16,6 +17,23 @@ const PRACTICE_POLICY = 'row-level security policy "school_records';
 
 type Prepared = Extract<ReturnType<ChangeCapability["prepare"]>, { status: "ready" }>;
 type SavedChange = { outcome: Outcome; tags: string[] };
+
+/** What came of the same change the first time its device sent it. Null for the first. */
+async function answerEarlier(claim: Parameters<typeof claimReceipt>[0]): Promise<Outcome | null> {
+  const earlier = await claimReceipt(claim);
+
+  if (earlier.status === "first") {
+    return null;
+  }
+
+  if (earlier.status === "done") {
+    return { data: earlier.output, status: "ready" };
+  }
+
+  return earlier.status === "held"
+    ? { status: "held" }
+    : { reason: "alreadySent", status: "refused" };
+}
 
 async function saveChange({
   capability,
@@ -66,27 +84,21 @@ async function saveChange({
     return { outcome: NOT_FOUND, tags: [] };
   }
 
-  const receipt = key && isOwn ? { key, personId: grant.personId } : null;
-
-  const earlier = receipt
-    ? await claimReceipt({
-        db,
-        sent: { ...receipt, capability: capability.name, sent: prepared.sent, targetId: target.id },
-      })
-    : { status: "first" as const };
-
-  if (earlier.status === "done") {
-    return { outcome: { data: earlier.output, status: "ready" }, tags: [] };
+  if (checkPlan(school.plan, asked) === "readOnly") {
+    return { outcome: { reason: "planEnded", status: "refused" }, tags: [] };
   }
 
-  if (earlier.status !== "first") {
-    return {
-      outcome:
-        earlier.status === "held"
-          ? { status: "held" }
-          : { reason: "alreadySent", status: "refused" },
-      tags: [],
-    };
+  const receipt = key && isOwn ? { key, personId: grant.personId } : null;
+
+  const earlier =
+    receipt &&
+    (await answerEarlier({
+      db,
+      sent: { ...receipt, capability: capability.name, sent: prepared.sent, targetId: target.id },
+    }));
+
+  if (earlier) {
+    return { outcome: earlier, tags: [] };
   }
 
   const given = toGiven({ area: capability.area, db, found, grant, now });
