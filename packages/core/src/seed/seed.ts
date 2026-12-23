@@ -107,9 +107,9 @@ async function pathSeededLearner({
 export async function seedPath() {
   const { learners, now } = await writeSeed(prisma);
 
-  // The last seed's mocks are gone, so their questions go too. One not retired yet waits for a copy's mock.
+  // The last seed's mocks are gone, so their questions go too. Ones not retired by then are a copy's.
   await prisma.item.deleteMany({
-    where: { ...(await findUnheldMockItems()), retiredAt: { not: null } },
+    where: { ...(await findUnheldMockItems()), retiredAt: { lt: now } },
   });
 
   await Object.values(learners).reduce<Promise<void>>(
