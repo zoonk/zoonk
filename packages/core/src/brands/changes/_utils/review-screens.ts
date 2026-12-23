@@ -49,9 +49,10 @@ function extrasOf({ marks, optionPictures }: SnapshotScreen) {
 
 const NO_EXTRAS = { iconId: null, optionPictures: [] };
 
-function readHighlights({ marks }: SnapshotScreen): (string | null)[] {
+/** Its framed example, then what's underlined, a line each. */
+function readHighlight({ marks }: SnapshotScreen): string | null {
   const saved = readSavedStepMarks(marks);
-  return [saved?.example ?? null, saved?.underline ?? null];
+  return [saved?.example, saved?.underline].filter(Boolean).join("\n") || null;
 }
 
 function readSource({ sourceId, sourcePage }: SnapshotScreen, names: ReviewNames): string | null {
@@ -63,13 +64,11 @@ function listFacts(
   { after, before }: { after: SnapshotScreen; before: SnapshotScreen | null },
   names: ReviewNames,
 ): ScreenItem["facts"] {
-  const old = before ? readHighlights(before) : [];
-
-  const highlights = readHighlights(after).map((quote, index) => ({
-    after: quote,
-    before: old[index] ?? null,
+  const highlight = {
+    after: readHighlight(after),
+    before: before && readHighlight(before),
     part: "highlight" as const,
-  }));
+  };
 
   const source = {
     after: readSource(after, names),
@@ -77,7 +76,7 @@ function listFacts(
     part: "source" as const,
   };
 
-  return [...highlights, source].filter((fact) => fact.after !== fact.before);
+  return [highlight, source].filter((fact) => fact.after !== fact.before);
 }
 
 /** Each kept screen's old position, when its place among the kept ones isn't the one it had. */

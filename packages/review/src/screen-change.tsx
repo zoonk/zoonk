@@ -141,7 +141,7 @@ export function ScreenChange({
       <PictureChange picture={picture} words={words} />
       {facts.map(({ after, before, part }) => (
         <Labeled key={`${part}${after ?? before ?? ""}`} label={words.parts[part]}>
-          <p className="wrap-anywhere">
+          <p className="wrap-anywhere whitespace-pre-line">
             <ChangedText after={after} before={isNewLesson ? after : before} />
           </p>
         </Labeled>

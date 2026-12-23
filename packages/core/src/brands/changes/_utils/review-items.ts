@@ -176,8 +176,26 @@ function createdPart(
   }
 }
 
-/** One change as a person reads it: no ids, no fields nobody sees, and nothing outside the company. */
+/** Which screen something sits beside, since a lesson has many. */
+function besideItem(change: StoredChange, names: ReviewNames): ReviewItem[] {
+  if (!["AnswerExplanation", "TutorFigure", "TutorSharedAnswer"].includes(change.model)) {
+    return [];
+  }
+
+  const stepId = "row" in change && "stepId" in change.row ? change.row.stepId : null;
+
+  const text =
+    names.beside.get(change.id) ?? (typeof stepId === "string" ? names.beside.get(stepId) : null);
+
+  return text ? [{ after: text, before: text, kind: "field", part: null }] : [];
+}
+
 export function toReviewItems(change: StoredChange, names: ReviewNames): ReviewItem[] {
+  return [...besideItem(change, names), ...readChange(change, names)];
+}
+
+/** One change as a person reads it: no ids, no fields nobody sees, and nothing outside the company. */
+function readChange(change: StoredChange, names: ReviewNames): ReviewItem[] {
   // oxlint-disable-next-line typescript/switch-exhaustiveness-check -- Every other operation is a list of fields.
   switch (change.op) {
     case "create":
@@ -252,6 +270,11 @@ function fieldItems(change: StoredChange, names: ReviewNames): ReviewItem[] {
     if (field.field === "onPage") {
       const [before, after] = [toReaders(field.before), toReaders(field.after)];
       return [{ after, before, kind: "field", part: "audience" }];
+    }
+
+    // A bare name under a lesson's title would read as the lesson's own.
+    if (change.model === "Skill" && field.field === "name") {
+      return toFieldItem("topic", field.before, field.after);
     }
 
     return field.field === "productLines"

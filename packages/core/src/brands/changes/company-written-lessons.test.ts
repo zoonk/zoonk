@@ -342,7 +342,16 @@ describe("lessons a company's own AI writes", () => {
     const screen = steps.find(({ kind }) => kind === "explanation");
     const answer = "Raise it until your leg is straight.";
     const create = { answer, stepId: screen?.id, suggestion: "simpler" };
-    await approve(theirs, await suggest(theirs, { create, model: "TutorSharedAnswer" }));
+    const batchId = await suggest(theirs, { create, model: "TutorSharedAnswer" });
+
+    await signInAs(theirs.owner);
+
+    // A lesson has many screens, so the approver is told which one it answers.
+    await expect(getBrandChangeReview({ batchId })).resolves.toMatchObject({
+      changes: [{ items: [{ after: "A low saddle hurts" }, {}, {}, { after: answer }] }],
+    });
+
+    await approve(theirs, batchId);
 
     const set = { content: { text: "Her saddle is too low.", title: "A low saddle hurts" } };
     await approve(theirs, await suggest(theirs, { id: screen?.id, model: "Step", set }));
