@@ -11,6 +11,7 @@ describe("a screen someone writes by hand", () => {
     "can go live once nothing asked for on it is empty: %s",
     (screen) => {
       const { content, kind } = startScreen(screen);
+
       const asked = listLines(readScreenBlocks({ content, kind })).filter(
         (line) => !line.isOptional,
       );
