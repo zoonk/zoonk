@@ -1,10 +1,14 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TeamsPerson, type TransactionClient, prisma } from "@zoonk/db";
+import { type TeamsRow } from "@zoonk/db/teams-models";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { DEFAULT_LOCALE, isValidLocale } from "@zoonk/utils/locale";
 import { reportFailure } from "@zoonk/utils/logger";
 import { TEAMS_URL } from "@zoonk/utils/url";
+import { DASHBOARD_CLIENT } from "../../companies/company-caller";
+import { companyDb } from "../access/company-db";
 import { type SystemDb, everyCompanyDb, systemDb } from "../access/system-db";
+import { findReach, findTeamsActor, holdsNeed } from "../access/teams-actor";
 import { MESSAGE_READERS, type TeamsMessageFacts, type TeamsMessageKind } from "./message-facts";
 import { CLOCK, getMessageMoment } from "./owe-message";
 
@@ -72,6 +76,51 @@ async function drop(db: SystemDb, id: string): Promise<null> {
 }
 
 /**
+ * What a message says today. Null when it isn't true anymore, or when they stopped being who may hear it: somebody
+ * who ran the company or led that team when it was owed may not when it leaves.
+ */
+async function readFacts(
+  tx: TransactionClient,
+  {
+    db,
+    kind,
+    message,
+    now,
+    person,
+  }: {
+    db: SystemDb;
+    kind: TeamsMessageKind;
+    message: TeamsRow<"TeamsMessage">;
+    now: Date;
+    person: TeamsPerson;
+  },
+) {
+  const reader = MESSAGE_READERS[kind];
+
+  if (reader.to === "themselves") {
+    return reader.read({ db, message, now, person });
+  }
+
+  const { id: personId, organizationId, userId } = person;
+
+  const actor =
+    userId && (await findTeamsActor(tx, { clientId: DASHBOARD_CLIENT, organizationId, userId }));
+
+  if (!actor || !holdsNeed(actor, reader.to)) {
+    return null;
+  }
+
+  const reach = await findReach(tx, actor);
+
+  return reader.read({
+    db: companyDb(tx, { organizationId, personId, reach }),
+    message,
+    now,
+    person,
+  });
+}
+
+/**
  * Reads a message as it is now and marks it sent before it leaves, so two runs never send it twice. Null when
  * there's nothing to send: it waits for their hours, or it isn't true anymore and goes.
  */
@@ -111,7 +160,7 @@ export function takeMessage({ id, now }: { id: string; now: Date }): Promise<Tea
     }
 
     const [facts, company, look] = await Promise.all([
-      MESSAGE_READERS[kind]({ db, message, now, person }),
+      readFacts(tx, { db, kind, message, now, person }),
       db.teamsCompany.findFirstOrThrow(),
       tx.organization.findUniqueOrThrow({
         select: { logo: true, name: true },
