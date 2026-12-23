@@ -150,9 +150,9 @@
         "parts": [1, 2],
         "text": "O mapa mostra quatro ruas retas. Confira os cruzamentos com o canto reto do esquadro ou de uma folha. Complete com paralelas (nunca se cruzam) ou perpendiculares (formam ângulos retos).",
         "items": [
-          "As ruas A e B são ____.",
-          "As ruas A e C são ____.",
-          "As ruas B e D se cruzam, mas não são ____."
+          { "text": "As ruas A e B são ____.", "options": [] },
+          { "text": "As ruas A e C são ____.", "options": [] },
+          { "text": "As ruas B e D se cruzam, mas não são ____.", "options": [] }
         ],
         "figure": {
           "kind": "grid",
@@ -173,7 +173,11 @@
       {
         "parts": [2],
         "text": "A tabela mostra a distância entre duas linhas retas, medida em dois lugares. O segundo lugar fica 10 cm à direita do primeiro. Ordene os pares, do que se cruza primeiro à direita ao que nunca se cruza.",
-        "items": ["1º: par ____", "2º: par ____", "3º: par ____"],
+        "items": [
+          { "text": "1º: par ____", "options": [] },
+          { "text": "2º: par ____", "options": [] },
+          { "text": "3º: par ____", "options": [] }
+        ],
         "figure": {
           "kind": "table",
           "headers": ["Par", "Primeiro lugar", "Segundo lugar"],
@@ -190,7 +194,7 @@
       {
         "parts": [2, 3],
         "text": "Dois lados de um quadrilátero, uma figura de quatro lados, já estão traçados. Desenhe os outros dois, cada um paralelo a um lado pronto. Depois complete a frase.",
-        "items": ["A figura tem ____ ângulos retos e se chama ____."],
+        "items": [{ "text": "A figura tem ____ ângulos retos e se chama ____.", "options": [] }],
         "figure": {
           "kind": "grid",
           "columns": 12,
@@ -227,10 +231,10 @@
         "parts": [1, 2, 3],
         "text": "Construa a lateral de uma caixa de som com régua e esquadro, usando as medidas abaixo. Ligue as duas pontas que sobrarem para formar o lado direito. Meça esse lado e complete.",
         "items": [
-          "Base: 9 cm",
-          "Lado esquerdo: 3 cm, perpendicular à base",
-          "Topo: 7 cm, paralelo à base",
-          "Lado direito, medido no desenho: ____ cm"
+          { "text": "Base: 9 cm", "options": [] },
+          { "text": "Lado esquerdo: 3 cm, perpendicular à base", "options": [] },
+          { "text": "Topo: 7 cm, paralelo à base", "options": [] },
+          { "text": "Lado direito, medido no desenho: ____ cm", "options": [] }
         ],
         "figure": null,
         "room": "box",

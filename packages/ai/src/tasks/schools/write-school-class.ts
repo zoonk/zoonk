@@ -1,8 +1,8 @@
 import "server-only";
 import { formatLocalContext } from "../_utils/language-context";
 import {
-  type OfficialItem,
   type CurriculumPart,
+  type OfficialItem,
   formatOfficialItems,
 } from "../_utils/lesson-curriculum";
 import {

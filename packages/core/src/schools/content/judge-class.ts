@@ -5,6 +5,7 @@ import { readAsStudent } from "@zoonk/ai/tasks/schools/read-as-student";
 import { reviewSchoolClass } from "@zoonk/ai/tasks/schools/review-school-class";
 import {
   findClassProblems,
+  findLongPlan,
   findQuestionsProblems,
 } from "@zoonk/ai/tasks/schools/school-class-checks";
 import { type CheckQuestion } from "@zoonk/ai/tasks/schools/school-class-schema";
@@ -19,10 +20,6 @@ type Judged = { draft: DraftedClass; input: ClassInput };
 
 /** `earlier`: what the last reading found, when the draft was fixed for it. */
 type Read = Judged & { earlier?: readonly PlanFinding[] };
-
-function toEarlier({ earlier }: Read, reviewer: PlanFinding["reviewer"]): string[] | undefined {
-  return earlier?.filter((found) => found.reviewer === reviewer).map(({ problem }) => problem);
-}
 
 /** What code can tell: the class holds together, and none of it repeats its sources. */
 export function checkClass({ draft, input }: Judged): PlanFinding[] {
@@ -43,11 +40,17 @@ export function checkClass({ draft, input }: Judged): PlanFinding[] {
       )
     : [];
 
-  return [...problems, ...copied].map((problem) => ({
+  const found = [...problems, ...copied].map((problem) => ({
     ...problem,
     reviewer: "code" as const,
     stops: true,
   }));
+
+  const long = findLongPlan(plan);
+
+  return long
+    ? [...found, { piece: "plan", problem: long, reviewer: "code", stops: false }]
+    : found;
 }
 
 function toSolvable(question: CheckQuestion): SolvableItem {
@@ -103,7 +106,7 @@ export async function readClassAsTeacher(read: Read): Promise<TeacherReading> {
 
   const { data, provenance } = await reviewSchoolClass({
     ...toClassContext(input),
-    earlier: toEarlier(read, "teacher"),
+    earlier: read.earlier?.map(({ problem }) => problem),
     plan: draft.plan,
     questions: draft.questions,
   });
@@ -142,14 +145,16 @@ export async function readClassAsTeacher(read: Read): Promise<TeacherReading> {
   };
 }
 
-export async function readClassAsStudent(read: Read): Promise<PlanFinding[]> {
-  const { draft, input } = read;
+/**
+ * Once, on the first draft: a tired student finds one more hard word in any text, so a second reading
+ * never ends. The teacher reads what the fix changed.
+ */
+export async function readClassAsStudent({ draft, input }: Judged): Promise<PlanFinding[]> {
   const pieces = listStudentPieces(draft);
   const { analytics, language, stage } = toClassContext(input);
 
   const { data } = await readAsStudent({
     analytics,
-    earlier: toEarlier(read, "student"),
     language,
     pieces: pieces.map(({ text }) => text),
     stage,

@@ -1,8 +1,8 @@
 import "server-only";
 import { z } from "zod";
 import {
-  type OfficialItem,
   type CurriculumPart,
+  type OfficialItem,
   formatOfficialItems,
 } from "../_utils/lesson-curriculum";
 import {

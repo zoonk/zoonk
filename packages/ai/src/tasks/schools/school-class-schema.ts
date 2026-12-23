@@ -78,7 +78,7 @@ const checkQuestionSchema = z.object({
 const exerciseSchema = z.object({
   parts: z.array(whole),
   text: z.string(),
-  items: texts,
+  items: z.array(z.object({ text: z.string(), options: texts })),
   figure: figureSchema.nullable(),
   room: z.enum(["none", "lines", "box", "squares"]),
   answer: z.string(),

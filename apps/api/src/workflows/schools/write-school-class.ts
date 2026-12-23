@@ -29,7 +29,7 @@ async function judge(judged: {
     readClassAsTeacherStep(judged),
     checkClassStep(judged),
     solveCheckStep(judged),
-    readClassAsStudentStep(judged),
+    judged.earlier ? [] : readClassAsStudentStep(judged),
   ]);
 
   return { findings: [...teacher.findings, ...others.flat()], proofs: teacher.proofs };

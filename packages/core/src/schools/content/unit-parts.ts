@@ -1,7 +1,7 @@
 import {
-  type OfficialItem,
   type CurriculumPart,
   type LessonCurriculum,
+  type OfficialItem,
 } from "@zoonk/ai/tasks/_utils/lesson-curriculum";
 import { type SchoolUnit, type SchoolUnitItem } from "@zoonk/ai/tasks/schools/school-unit-schema";
 import { type TaughtPart, type TaughtProof, type TeachingPlan } from "./school-unit-contract";

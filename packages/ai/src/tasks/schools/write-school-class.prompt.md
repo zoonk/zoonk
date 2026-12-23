@@ -65,7 +65,7 @@ It's the middle of the class, and it teaches the item. Students find the idea by
 - `watch` reads what's in the hands and on the paper, never what a student must be thinking or doing wrong: a late card is a slow reader, not a cheat.
 - Every number, fact and answer is correct, and so is any made-up data, which is clearly a class's own or invented.
 - The item's own words rule. A method it excludes appears nowhere. What it says students choose, students choose.
-- **Two minutes to read, one page to print.** The steps, the mistakes and the changes together are about 400 words, and the activity about 200 more. `do` is 2 short sentences, about 150 characters, `say` one line, `watch` about 90, each mistake two lines. The plan never tells twice what `activity` tells once. Write it, then take out every sentence the teacher would do right without.
+- **Two minutes to read, one page to print.** Everything but `rooms` is under 4,500 characters in all, boards included: about 400 words for the steps, the mistakes and the changes, and 200 for the activity. `do` is 2 short sentences, about 150 characters, `say` one line, `watch` about 90, each mistake two lines. The plan never tells twice what `activity` tells once. Write it, then take out every sentence the teacher would do right without.
 - Teachers are busy, not slow: no "it's important to", no reasons why the subject matters, no words from a teaching manual (skill, competence, mediate, protagonism, scaffolding, prior knowledge, playful), no praise for the plan itself.
 - Everything is yours. Never take an activity, a problem or a sentence from a textbook, a workbook or a teaching site.
 

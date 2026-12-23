@@ -1,6 +1,5 @@
 import "server-only";
 import { z } from "zod";
-import { formatEarlier } from "./format-school-class";
 import promptTemplate from "./read-as-student.prompt.md";
 import { type SchoolTaskOptions, runSchoolTask } from "./run-school-task";
 
@@ -28,24 +27,18 @@ const schema = z.object({
 export type StudentReading = z.infer<typeof schema>;
 
 export type ReadAsStudentParams = SchoolTaskOptions & {
-  /** What the last reading found, when this text was fixed for it. */
-  earlier?: readonly string[];
   /** What a student sees or hears, in order. */
   pieces: readonly string[];
 };
 
 /** Reads something written for a student as a student of that age, `where` numbered from 1. */
-export function readAsStudent({ earlier, pieces, ...options }: ReadAsStudentParams) {
+export function readAsStudent({ pieces, ...options }: ReadAsStudentParams) {
   return runSchoolTask<StudentReading>({
     ...options,
     chain: CHAIN,
     schema,
     task: "read-as-student",
     template: promptTemplate,
-    userPrompt: [
-      `PIECES:\n\n${pieces.map((piece, index) => `${index + 1}. ${piece}`).join("\n\n")}`,
-      ...formatEarlier(earlier),
-    ].join("\n\n"),
-    variants: { again: Boolean(earlier) },
+    userPrompt: `PIECES:\n\n${pieces.map((piece, index) => `${index + 1}. ${piece}`).join("\n\n")}`,
   });
 }

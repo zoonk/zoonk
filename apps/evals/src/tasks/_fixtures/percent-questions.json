@@ -135,9 +135,12 @@
         "parts": [1],
         "text": "This whole square has 100 small squares, and together they are worth $70. Percent means \"out of 100,\" so one small square is 1%. Use the square to fill in the blanks.",
         "items": [
-          "One full row is ____% of the square, so it is worth $____.",
-          "The part above line A is ____% of the square, so it is worth $____.",
-          "One small square is 1% of the square, so it is worth $____."
+          { "text": "One full row is ____% of the square, so it is worth $____.", "options": [] },
+          {
+            "text": "The part above line A is ____% of the square, so it is worth $____.",
+            "options": []
+          },
+          { "text": "One small square is 1% of the square, so it is worth $____.", "options": [] }
         ],
         "figure": {
           "kind": "grid",
@@ -186,9 +189,18 @@
         "parts": [1, 2],
         "text": "In each story, one number is missing. It is either the part or the whole. Write which one is missing, and then find it.",
         "items": [
-          "A video lasts 20 minutes. Sophia watched 60% of it. How many minutes did she watch? Missing: ____ Answer: ____",
-          "Liam has read 45 pages. That is 50% of his book. How many pages does the book have? Missing: ____ Answer: ____",
-          "At the end of a bake sale, 9 cookies are left. That is 5% of all the cookies. How many cookies were there at the start? Missing: ____ Answer: ____"
+          {
+            "text": "A video lasts 20 minutes. Sophia watched 60% of it. How many minutes did she watch? Missing: ____ Answer: ____",
+            "options": []
+          },
+          {
+            "text": "Liam has read 45 pages. That is 50% of his book. How many pages does the book have? Missing: ____ Answer: ____",
+            "options": []
+          },
+          {
+            "text": "At the end of a bake sale, 9 cookies are left. That is 5% of all the cookies. How many cookies were there at the start? Missing: ____ Answer: ____",
+            "options": []
+          }
         ],
         "figure": null,
         "room": "box",

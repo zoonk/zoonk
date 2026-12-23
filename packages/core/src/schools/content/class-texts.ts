@@ -51,7 +51,13 @@ export function listStudentPieces({
 
   const printed = questions.worksheet.exercises.map(({ figure, items, text }) => ({
     piece: "worksheet" as const,
-    text: [`On the worksheet: ${text}`, describeFigure(figure), ...items]
+    text: [
+      `On the worksheet: ${text}`,
+      describeFigure(figure),
+      ...items.map((item) =>
+        [item.text, ...item.options.map((option) => `( ) ${option}`)].join(" "),
+      ),
+    ]
       .filter(Boolean)
       .join("\n"),
   }));

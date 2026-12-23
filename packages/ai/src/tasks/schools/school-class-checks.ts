@@ -15,6 +15,8 @@ const MISTAKES = 2;
 const MAX_GRID = { columns: 14, rows: 10 };
 const MAX_STRIP_PARTS = 24;
 const MAX_TABLE_COLUMNS = 5;
+/** What one printed page holds, in two columns of small type. */
+const MAX_PLAN_CHARACTERS = 4800;
 const EM_DASH = "—";
 
 export type ClassProblem = { piece: "activity" | "check" | "plan" | "worksheet"; problem: string };
@@ -25,6 +27,25 @@ function countKind(plan: SchoolClass, kind: SchoolClass["steps"][number]["kind"]
 
 function getRoomSteps({ rooms }: SchoolClass): number[] {
   return [...rooms.projector, ...rooms.tablets].map(({ step }) => step);
+}
+
+function countCharacters(value: unknown): number {
+  if (typeof value === "string") {
+    return value.length;
+  }
+
+  return typeof value === "object" && value !== null
+    ? Object.values(value).reduce<number>((sum, entry) => sum + countCharacters(entry), 0)
+    : 0;
+}
+
+/** A plan that runs over is still a good class, so it goes back once and never stops one. */
+export function findLongPlan({ rooms: _rooms, ...plan }: SchoolClass): string | null {
+  const characters = countCharacters(plan);
+
+  return characters > MAX_PLAN_CHARACTERS
+    ? `The plan has ${characters} characters, and one printed page holds ${MAX_PLAN_CHARACTERS}. Take out what the teacher would do right without, the longest boards first.`
+    : null;
 }
 
 export function findClassProblems({
@@ -157,8 +178,13 @@ export function findQuestionsProblems({
   const worksheet = [
     unasked.length > 0 && `No question or exercise practices part ${unasked.join(", ")}.`,
     JSON.stringify(questions).includes(EM_DASH) && "The text has an em dash.",
-    ...questions.worksheet.exercises.flatMap(({ figure }, index) =>
-      findFigureProblems(figure).map((problem) => `Exercise ${index + 1}: ${problem}`),
+    ...questions.worksheet.exercises.flatMap(({ figure, items }, index) =>
+      [
+        ...findFigureProblems(figure),
+        ...(items.some(({ options }) => options.length === 1)
+          ? ["An item has a single answer to tick; it needs two or more, or none."]
+          : []),
+      ].map((problem) => `Exercise ${index + 1}: ${problem}`),
     ),
   ].filter((problem) => problem !== false);
 
