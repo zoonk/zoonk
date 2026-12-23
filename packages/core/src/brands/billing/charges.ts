@@ -1,15 +1,11 @@
 import "server-only";
 import { type BrandChargeKind, type BrandHold, type TransactionClient } from "@zoonk/db";
 import { reportFailure } from "@zoonk/utils/logger";
-import {
-  FINISHED_LESSON_MICROS,
-  SUBSCRIPTION_MICROS,
-  toFinishKey,
-  toWorkKey,
-} from "./_utils/bill-amounts";
+import { FINISHED_LESSON_MICROS, toFinishKey, toWorkKey } from "./_utils/bill-amounts";
+import { type BillTerms, readBillTerms } from "./_utils/bill-terms";
 import { lockBill } from "./_utils/lock-bill";
 import { noteBill } from "./_utils/note-bill";
-import { findNextPeriod, readLimit } from "./_utils/period";
+import { findNextPeriod } from "./_utils/period";
 import { endHold, settleHoldInWrite } from "./holds";
 
 /** The hold's own bill, or the same plan's next one when a renewal closed it while the work ran. */
@@ -23,19 +19,19 @@ async function findChargePeriod(
 
 /** A company never pays past its limit: we absorb what admitted work goes over. */
 function capToLimit({
-  limit,
   micros,
   settled,
+  terms: { fixedMicros, limitMicros },
 }: {
-  limit: bigint | null;
   micros: number;
   settled: bigint;
+  terms: BillTerms;
 }): number {
-  if (limit === null) {
+  if (limitMicros === null) {
     return micros;
   }
 
-  const left = limit - SUBSCRIPTION_MICROS - settled;
+  const left = limitMicros - fixedMicros - settled;
   return left <= 0n ? 0 : Math.min(micros, Number(left));
 }
 
@@ -75,8 +71,8 @@ export async function chargeHold(
     return;
   }
 
-  const limit = await readLimit(tx, organizationId);
-  const amountMicros = capToLimit({ limit, micros, settled: period.settledMicros });
+  const terms = await readBillTerms(tx, organizationId);
+  const amountMicros = capToLimit({ micros, settled: period.settledMicros, terms });
 
   const { count } = await tx.brandCharge.createMany({
     data: [
@@ -119,7 +115,7 @@ export async function chargeHold(
     where: { id: period.id },
   });
 
-  await noteBill(tx, { limit, period: billed });
+  await noteBill(tx, { period: billed, terms });
 }
 
 /**
