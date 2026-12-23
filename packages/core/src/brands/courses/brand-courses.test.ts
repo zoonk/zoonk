@@ -11,8 +11,8 @@ import { getBrandLesson } from "./get-brand-lesson";
 import { listBrandCourses } from "./list-brand-courses";
 import { publishLessonEdits } from "./publish-lesson-edits";
 
-vi.mock("../changes/publish-brand-changes", async (load) => {
-  const real = await load<typeof import("../changes/publish-brand-changes")>();
+vi.mock(import("../changes/publish-brand-changes"), async (load) => {
+  const real = await load();
   return { ...real, publishBrandChanges: vi.fn(real.publishBrandChanges) };
 });
 
@@ -96,6 +96,7 @@ describe("a company's courses as its team edits them", () => {
 
     vi.mocked(publishBrandChanges).mockImplementationOnce(async (change) => {
       await expect(save("The colleague's line.")).resolves.toMatchObject({ status: "published" });
+
       return publish?.(change) ?? { message: "No publisher", status: "invalid" };
     });
 
