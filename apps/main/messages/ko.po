@@ -1975,9 +1975,9 @@ msgid "What {brand} sees"
 msgstr "{brand}에서 볼 수 있는 정보"
 
 #: src/app/[lang]/continue/page.tsx
-msgctxt "AWJfgX"
-msgid "{brand} can email you. Adults only."
-msgstr "{brand}에서 이메일을 보낼 수 있어요. 성인만 이용할 수 있어요."
+msgctxt "ifn4gd"
+msgid "{brand} can email you."
+msgstr "{brand}에서 이메일을 보낼 수 있어요."
 
 #. [policy-link] A public footer link to Zoonk’s privacy policy.
 #: src/app/[lang]/continue/page.tsx

@@ -20,9 +20,9 @@ msgstr "Obserwować {brand}?"
 
 #. Asked once, before someone first follows a company: what the company will see about them.
 #: src/brands/follow-button.tsx
-msgctxt "4L1ktz"
-msgid "{brand} sees your name and email. Adults only."
-msgstr "{brand} zobaczy twoje imię i adres e-mail. Tylko dla dorosłych."
+msgctxt "kzjD7o"
+msgid "{brand} sees your name and email."
+msgstr "{brand} zobaczy twoje imię i adres e-mail."
 
 #: src/brands/follow-button.tsx
 #: src/brands/shared-companies-section.tsx

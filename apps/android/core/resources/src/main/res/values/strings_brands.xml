@@ -29,7 +29,7 @@
     <!-- Asked once, before someone first follows a company. %1$s is its name. -->
     <string name="brands_follow_question">Follow %1$s?</string>
     <!-- Asked once, before someone first follows a company: what the company will see about them. %1$s is its name. -->
-    <string name="brands_follow_agreement">%1$s sees your name and email. Adults only.</string>
+    <string name="brands_follow_agreement">%1$s sees your name and email.</string>
     <string name="brands_cancel">Cancel</string>
     <string name="brands_save_failed">That didn’t save. Try again.</string>
 
@@ -75,7 +75,7 @@
     <!-- In the list of what a company sees about someone: what they asked for help with on its page. %1$s is its name. -->
     <string name="brands_sees_asks">What you ask %1$s for</string>
     <string name="brands_sees_progress">Your progress here</string>
-    <string name="brands_can_email">%1$s can email you. Adults only.</string>
+    <string name="brands_can_email">%1$s can email you.</string>
     <!-- [policy-link] A link to what Zoonk’s privacy policy says about companies. -->
     <string name="brands_privacy">Privacy</string>
     <string name="brands_continue">Continue</string>
