@@ -69,6 +69,7 @@ export type {
   LanguageConversation,
   LanguageLevelTest,
   LanguageSkillGraph,
+  LawText,
   LanguageSkillLevel,
   LearnerCondition,
   LearnerMindMap,

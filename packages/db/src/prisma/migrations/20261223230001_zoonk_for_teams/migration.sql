@@ -110,6 +110,24 @@ CREATE TABLE "exchange_rates" (
 );
 
 -- CreateTable
+CREATE TABLE "law_texts" (
+    "url" TEXT NOT NULL,
+    "words" TEXT,
+    "text_hash" TEXT,
+    "read_at" TIMESTAMP(3),
+    "failures" INTEGER NOT NULL DEFAULT 0,
+    "changed_words" TEXT,
+    "changed_at" TIMESTAMP(3),
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "law_texts_pkey" PRIMARY KEY ("url")
+);
+
+-- CreateIndex
+CREATE INDEX "law_texts_changed_idx" ON "law_texts"("changed_at") WHERE changed_at IS NOT NULL;
+
+-- CreateTable
 CREATE TABLE "teams_own_parts" (
     "id" UUID NOT NULL DEFAULT uuidv7(),
     "organization_id" UUID NOT NULL,
