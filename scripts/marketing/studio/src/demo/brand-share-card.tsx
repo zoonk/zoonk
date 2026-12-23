@@ -1,18 +1,8 @@
 import { Field, Headline, em } from "@zoonk/ui/components/poster-field";
 import { SiteLogo } from "@zoonk/ui/components/site-logo";
 import { useExtracted } from "next-intl";
-import { type ReactNode } from "react";
 import { BikesPage, RobotsPage } from "./brand-pages";
-
-function Phone({ children, className }: { children: ReactNode; className: string }) {
-  return (
-    <div
-      className={`absolute h-[780px] w-[360px] overflow-hidden rounded-[32px] shadow-2xl ${className}`}
-    >
-      {children}
-    </div>
-  );
-}
+import { SharePhone } from "./share-phone";
 
 /** What a shared link to the companies' site shows: its headline beside two of its pages. */
 export function BrandShareCard() {
@@ -37,12 +27,12 @@ export function BrandShareCard() {
             values: { em },
           })}
         </Headline>
-        <Phone className="top-20 right-68 -rotate-6">
+        <SharePhone className="top-20 right-68 -rotate-6">
           <RobotsPage />
-        </Phone>
-        <Phone className="top-40 -right-24 rotate-6">
+        </SharePhone>
+        <SharePhone className="top-40 -right-24 rotate-6">
           <BikesPage />
-        </Phone>
+        </SharePhone>
       </Field>
     </div>
   );
