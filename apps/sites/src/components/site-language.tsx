@@ -19,7 +19,10 @@ export function SiteLanguage({ languages }: { languages: readonly SupportedLocal
   return (
     <NativeSelect
       aria-busy={busy}
-      aria-label={t("Language")}
+      aria-label={t({
+        description: "[language-label] Label for choosing the app language.",
+        message: "Language",
+      })}
       onChange={(event) => {
         const chosen = languages.find((option) => option === event.target.value);
 

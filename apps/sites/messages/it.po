@@ -1250,13 +1250,13 @@ msgctxt "2zjNsa"
 msgid "Read again"
 msgstr "Rileggi"
 
-#. Takes a document out of a company's docs.
-#. Takes a company's logo off its page.
-#. Takes a small piece off a company's page.
+#. [company-content] Takes a document out of a company's docs.
+#. [company-content] Takes a company's logo off its page.
+#. [company-content] Takes a small piece off a company's page.
 #: src/components/dashboard/docs/document-actions.tsx
 #: src/components/dashboard/your-page/logo-field.tsx
 #: src/components/dashboard/your-page/piece-form.tsx
-msgctxt "G_yZLu"
+msgctxt "removeCompanyContent"
 msgid "Remove"
 msgstr "Rimuovi"
 
@@ -1452,7 +1452,8 @@ msgctxt "2x2eFq"
 msgid "Website, help center or GitHub folder"
 msgstr "Sito web, centro assistenza o cartella GitHub"
 
-#. Goes to a list's next page.
+#. [navigation-action] Goes to the next step of adding a document.
+#. [navigation-action] Goes to a list's next page.
 #: src/components/dashboard/docs/pick-material.tsx
 #: src/components/dashboard/list-pages.tsx
 msgctxt "9-Ddtu"
@@ -1801,6 +1802,7 @@ msgctxt "ZfsCPb"
 msgid "Also counts"
 msgstr "Conta anche"
 
+#. [other-options] The tab for the dashboard pages a phone's tab bar has no room for.
 #: src/components/dashboard/more-tab.tsx
 msgctxt "I5NMJ8"
 msgid "More"
@@ -1859,10 +1861,11 @@ msgctxt "2XDuH4"
 msgid "Everyone"
 msgstr "Tutti"
 
+#. The tab with the people who follow the company, beside “Everyone” and “Your team”. Not subscribers.
 #: src/components/dashboard/people-views.tsx
-msgctxt "cPIKU2"
-msgid "Following"
-msgstr "Seguiti"
+msgctxt "pzTOmv"
+msgid "Followers"
+msgstr "Follower"
 
 #: src/components/dashboard/people-views.tsx
 msgctxt "M55cZV"
@@ -1900,10 +1903,11 @@ msgctxt "-eH89J"
 msgid "Since"
 msgstr "Dal"
 
+#. On one person's page in a company's dashboard: over the courses and plans they started.
 #: src/components/dashboard/person-learning.tsx
-msgctxt "BkpBqH"
-msgid "Learning"
-msgstr "In corso"
+msgctxt "snTCe-"
+msgid "What they’re learning"
+msgstr "Cosa sta imparando"
 
 #: src/components/dashboard/person-learning.tsx
 msgctxt "w8njG9"
@@ -2054,11 +2058,11 @@ msgctxt "-U6ozc"
 msgid "Type"
 msgstr "Tipo"
 
-#. A DNS record's name.
-#. A company's name.
+#. [item-name] A DNS record's name.
+#. [item-name] A company's name.
 #: src/components/dashboard/settings/record-card.tsx
 #: src/components/dashboard/your-page/page-form.tsx
-msgctxt "HAlOn1"
+msgctxt "itemName"
 msgid "Name"
 msgstr "Nome"
 
@@ -2437,17 +2441,20 @@ msgctxt "133esS"
 msgid "Your page is updated"
 msgstr "La tua pagina è stata aggiornata"
 
+#. The question a company's page asks its visitors, such as “What do you want to do with Marlowick?”.
 #: src/components/dashboard/your-page/page-form.tsx
 #: src/components/page-arriving.tsx
-msgctxt "LIVM_k"
-msgid "Your question"
-msgstr "La tua domanda"
+msgctxt "l2xfg6"
+msgid "Your page’s question"
+msgstr "Domanda della tua pagina"
 
 #: src/components/dashboard/your-page/page-form.tsx
 msgctxt "j0Wbhq"
 msgid "Example answer"
 msgstr "Risposta d’esempio"
 
+#. [language-label] Label for choosing which language of a company's page to edit.
+#. [language-label] Label for choosing the app language.
 #: src/components/dashboard/your-page/page-languages.tsx
 #: src/components/site-language.tsx
 msgctxt "y1Z3or"
@@ -2570,6 +2577,7 @@ msgctxt "1wg50N"
 msgid "Remove this page"
 msgstr "Rimuovi questa pagina"
 
+#. [policy-link] A public footer link to Zoonk’s privacy policy.
 #: src/components/site-footer.tsx
 msgctxt "cXBJ7U"
 msgid "Privacy"

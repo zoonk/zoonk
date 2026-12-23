@@ -44,7 +44,10 @@ export async function SiteFooter({ site }: { site: LiveSite }) {
         </span>
       )}
       <a className={LINK_CLASS} href={getMainPageUrl({ locale, path: "/privacy" })}>
-        {t("Privacy")}
+        {t({
+          description: "[policy-link] A public footer link to Zoonk’s privacy policy.",
+          message: "Privacy",
+        })}
       </a>
       <a className={LINK_CLASS} href={getMainPageUrl({ locale, path: "/terms" })}>
         {t("Terms")}

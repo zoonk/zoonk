@@ -10,6 +10,9 @@
     "Brands to follow" : {
       "comment" : "Over the list of brands when the person follows none yet."
     },
+    "Brands you follow" : {
+      "comment" : "Over the list of brands the person follows."
+    },
     "Check your connection and try again." : {},
     "Courses" : {},
     "Follow" : {
@@ -18,7 +21,7 @@
     "Follow %@" : {},
     "Follow %@?" : {},
     "Following" : {
-      "comment" : "On a button beside a brand the person already follows.\n[list-title] Over the list of brands the person follows."
+      "comment" : "On a button beside one brand, once the person follows it: the same words as “Following (brand)”, without the name."
     },
     "Following %@" : {},
     "get started with %@" : {
@@ -117,7 +120,9 @@
     "Prepare for it" : {
       "comment" : "The button on a company's job that makes a short plan to get ready for it."
     },
-    "Privacy" : {},
+    "Privacy" : {
+      "comment" : "[policy-link] A link to what Zoonk’s privacy policy says about companies."
+    },
     "Subscribe to prepare for this job." : {
       "comment" : "Under a company's job, when preparing for it takes the person's own subscription. Never name the plan: only the verb subscribe."
     },

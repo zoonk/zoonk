@@ -12,7 +12,14 @@ export function RecordCard({ record }: { record: DomainRecord }) {
       label: t({ description: "A DNS record's type, such as CNAME.", message: "Type" }),
       value: record.type,
     },
-    { label: t({ description: "A DNS record's name.", message: "Name" }), value: record.name },
+    {
+      label: t({
+        description: "[item-name] A DNS record's name.",
+        id: "itemName",
+        message: "Name",
+      }),
+      value: record.name,
+    },
     { label: t({ description: "A DNS record's value.", message: "Value" }), value: record.value },
   ];
 

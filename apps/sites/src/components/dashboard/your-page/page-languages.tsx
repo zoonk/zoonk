@@ -23,7 +23,13 @@ export function PageLanguages({
   }
 
   return (
-    <PageTabs label={t("Language")}>
+    <PageTabs
+      label={t({
+        description:
+          "[language-label] Label for choosing which language of a company's page to edit.",
+        message: "Language",
+      })}
+    >
       {languages.map((language) => (
         <PageTab
           current={language === current}

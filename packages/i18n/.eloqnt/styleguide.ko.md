@@ -68,7 +68,7 @@
 - “study time”, the time spent studying: “학습 시간”; the time of day the learner studies: “학습 시간대”
 - “You've reached today's study time”: “오늘 학습 시간을 다 채웠어요”, in every line that starts with it
 - “Keep Plus” (turns a stopped renewal back on): “Plus 계속 이용하기”
-- “company” (one with a page on Zoonk): “기업”, never “회사”, which is Zoonk in the legal pages
+- “company” (one with a page on Zoonk): “기업”, never “회사”, which is Zoonk in the legal pages; a “brand” is still “브랜드”
 - “Zoonk for Brands” (our service for companies): “기업용 Zoonk”; beside the logo, “for brands”: “기업용”
 - “claim” (a company's page, by proving the website is theirs): “페이지 소유자로 등록하다”; “take down” (a page): “내리다”
 - “owner” / “admin” (of a company's page): “소유자” / “관리자”

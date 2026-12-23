@@ -75,7 +75,10 @@ struct ContinueToBrandSheet: View {
           AttributedString(
             localized: LocalizedStringResource(
               "\(company.name) can email you. Adults only.", table: "Brands")),
-          action: String(localized: LocalizedStringResource("Privacy", table: "Brands"))
+          action: String(
+            localized: LocalizedStringResource(
+              "Privacy", table: "Brands",
+              comment: "[policy-link] A link to what Zoonk’s privacy policy says about companies."))
         ) {
           openURL(AccountLinks.privacyWithCompanies)
         }

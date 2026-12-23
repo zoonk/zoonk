@@ -296,7 +296,11 @@ export function PieceForm({
             size="lg"
             variant="ghost"
           >
-            {t({ description: "Takes a small piece off a company's page.", message: "Remove" })}
+            {t({
+              description: "[company-content] Takes a small piece off a company's page.",
+              id: "removeCompanyContent",
+              message: "Remove",
+            })}
           </Button>
         </div>
       </form>

@@ -47,13 +47,11 @@ msgctxt "pzsUJc"
 msgid "Follow {brand}"
 msgstr "Segui {brand}"
 
-#. On a button beside a brand the person already follows.
-#. Over the list of brands the person follows.
+#. On a button beside one brand, once the person follows it: the same words as “Following (brand)”, without the name.
 #: src/brands/follow-button.tsx
-#: src/brands/following-client.tsx
 msgctxt "cPIKU2"
 msgid "Following"
-msgstr "Seguiti"
+msgstr "Segui già"
 
 #: src/brands/following-client.tsx
 msgctxt "UaRGHD"
@@ -80,6 +78,12 @@ msgstr "Inizia un obiettivo"
 msgctxt "aPu-Gx"
 msgid "Search brands"
 msgstr "Cerca brand"
+
+#. Over the list of brands the person follows.
+#: src/brands/following-client.tsx
+msgctxt "HvJkf6"
+msgid "Brands you follow"
+msgstr "Brand che segui"
 
 #. Over the brands the person doesn't follow yet, under the ones they do.
 #: src/brands/following-client.tsx
@@ -257,13 +261,15 @@ msgctxt "FOD1bb"
 msgid "Something to play with"
 msgstr "Qualcosa con cui divertirsi"
 
+#. [language-label] The language something is in.
 #: src/brands/review-words.ts
 msgctxt "y1Z3or"
 msgid "Language"
 msgstr "Lingua"
 
+#. [item-name] The name of a company or something it has.
 #: src/brands/review-words.ts
-msgctxt "HAlOn1"
+msgctxt "itemName"
 msgid "Name"
 msgstr "Nome"
 
@@ -284,10 +290,11 @@ msgctxt "x_ZVlU"
 msgid "Product"
 msgstr "Prodotto"
 
+#. The question a company's page asks its visitors, such as “What do you want to do with Marlowick?”.
 #: src/brands/review-words.ts
-msgctxt "kgOBET"
-msgid "Question"
-msgstr "Domanda"
+msgctxt "l2xfg6"
+msgid "Your page’s question"
+msgstr "Domanda della tua pagina"
 
 #. Whether a job is open or closed.
 #: src/brands/review-words.ts

@@ -65,7 +65,11 @@ export function LogoField({
         </FileButton>
         {logo && (
           <Button busy={saving} onClick={() => change(null)} variant="ghost">
-            {t({ description: "Takes a company's logo off its page.", message: "Remove" })}
+            {t({
+              description: "[company-content] Takes a company's logo off its page.",
+              id: "removeCompanyContent",
+              message: "Remove",
+            })}
           </Button>
         )}
       </div>

@@ -59,7 +59,13 @@ function MoreRows({ onOpen, pages }: { onOpen: () => void; pages: DashboardPage[
 export function MoreTab({ pages, pathname }: { pages: DashboardPage[]; pathname: string | null }) {
   const t = useExtracted();
   const [open, setOpen] = useState(false);
-  const title = t("More");
+
+  const title = t({
+    description:
+      "[other-options] The tab for the dashboard pages a phone's tab bar has no room for.",
+    message: "More",
+  });
+
   const current = pathname !== null && pages.some((page) => isCurrentPage(pathname, page.href));
 
   return (

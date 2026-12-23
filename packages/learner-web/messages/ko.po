@@ -47,10 +47,8 @@ msgctxt "pzsUJc"
 msgid "Follow {brand}"
 msgstr "{brand} 팔로우"
 
-#. On a button beside a brand the person already follows.
-#. Over the list of brands the person follows.
+#. On a button beside one brand, once the person follows it: the same words as “Following (brand)”, without the name.
 #: src/brands/follow-button.tsx
-#: src/brands/following-client.tsx
 msgctxt "cPIKU2"
 msgid "Following"
 msgstr "팔로우 중"
@@ -80,6 +78,12 @@ msgstr "목표 시작하기"
 msgctxt "aPu-Gx"
 msgid "Search brands"
 msgstr "브랜드 검색"
+
+#. Over the list of brands the person follows.
+#: src/brands/following-client.tsx
+msgctxt "HvJkf6"
+msgid "Brands you follow"
+msgstr "팔로우 중인 브랜드"
 
 #. Over the brands the person doesn't follow yet, under the ones they do.
 #: src/brands/following-client.tsx
@@ -257,13 +261,15 @@ msgctxt "FOD1bb"
 msgid "Something to play with"
 msgstr "직접 해 볼 수 있는 것"
 
+#. [language-label] The language something is in.
 #: src/brands/review-words.ts
 msgctxt "y1Z3or"
 msgid "Language"
 msgstr "언어"
 
+#. [item-name] The name of a company or something it has.
 #: src/brands/review-words.ts
-msgctxt "HAlOn1"
+msgctxt "itemName"
 msgid "Name"
 msgstr "이름"
 
@@ -284,10 +290,11 @@ msgctxt "x_ZVlU"
 msgid "Product"
 msgstr "제품"
 
+#. The question a company's page asks its visitors, such as “What do you want to do with Marlowick?”.
 #: src/brands/review-words.ts
-msgctxt "kgOBET"
-msgid "Question"
-msgstr "문제"
+msgctxt "l2xfg6"
+msgid "Your page’s question"
+msgstr "페이지 질문"
 
 #. Whether a job is open or closed.
 #: src/brands/review-words.ts

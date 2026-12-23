@@ -110,7 +110,9 @@ struct FollowButton: View {
       if isFollowing {
         Text(
           "Following", tableName: "Brands",
-          comment: "On a button beside a brand the person already follows.")
+          comment:
+            "On a button beside one brand, once the person follows it: the same words as “Following (brand)”, without the name."
+        )
       } else {
         Text("Follow", tableName: "Brands", comment: "The button that follows a brand.")
       }

@@ -88,8 +88,8 @@ private struct BrandList: View {
         } header: {
           SectionTitle(
             Text(
-              "Following", tableName: "Brands",
-              comment: "[list-title] Over the list of brands the person follows."))
+              "Brands you follow", tableName: "Brands",
+              comment: "Over the list of brands the person follows."))
         }
       }
 

@@ -96,7 +96,11 @@ async function Review({ params }: Props) {
             className={buttonVariants({ size: "lg", variant: "outline" })}
             href={review.returnTo}
           >
-            {t("Done")}
+            {t({
+              description:
+                "[button] Finishes an interaction, dismisses a screen, or returns from a result.",
+              message: "Done",
+            })}
           </PendingLink>
         </>
       )}

@@ -58,7 +58,10 @@ export function PickMaterial({ onPick }: { onPick: (material: Material) => void 
             value={url}
           />
           <Button disabled={!typed} type="submit" variant="outline">
-            {t("Next")}
+            {t({
+              description: "[navigation-action] Goes to the next step of adding a document.",
+              message: "Next",
+            })}
           </Button>
         </div>
       </form>
