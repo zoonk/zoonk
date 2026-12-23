@@ -12,10 +12,12 @@ export type ReviewPart =
   | "course"
   | "customersKnow"
   | "description"
+  | "drawing"
   | "example"
   | "explorer"
   | "highlight"
   | "language"
+  | "lesson"
   | "name"
   | "origin"
   | "place"
@@ -43,8 +45,12 @@ export type ReviewItem =
     }
   | {
       change: "added" | "changed" | "removed";
-      /** What it shows beside its own words, when that changes: its highlights and its source. */
-      facts: { after: string | null; before: string | null; part: "highlight" | "source" }[];
+      /** What it has beside its own words, when that changes. */
+      facts: {
+        after: string | null;
+        before: string | null;
+        part: "drawing" | "highlight" | "source";
+      }[];
       /** Something changes that no line or picture shows, such as how an activity works. */
       hasUnseen: boolean;
       kind: "screen";

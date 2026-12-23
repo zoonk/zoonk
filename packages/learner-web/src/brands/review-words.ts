@@ -5,6 +5,79 @@ import { LOCALE_LABELS } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
 import { getAppLocale } from "../i18n/locale";
 
+/** What each changed text is, over it. */
+async function getPartWords(): Promise<ReviewWords["parts"]> {
+  const t = await getExtracted();
+
+  return {
+    applicantsKnow: t("What applicants already know"),
+    applyUrl: t("Apply link"),
+    audience: t("Who can open it"),
+    canDo: t({
+      description: "In a change to a course: what someone who finishes it is able to do.",
+      message: "What people learn to do",
+    }),
+    chapter: t("Chapter"),
+    color: t("Color"),
+    course: t({
+      description: "[lesson-course] A company's course of lessons.",
+      id: "lessonCourse",
+      message: "Course",
+    }),
+    customersKnow: t("What customers already know"),
+    description: t("Description"),
+    drawing: t({
+      description: "In a change to a lesson: what was asked for when its picture was drawn.",
+      message: "What the picture was asked to show",
+    }),
+    example: t("Example answer"),
+    explorer: t("Something to play with"),
+    highlight: t({
+      description: "In a change to a lesson: a sentence of a screen that's framed or underlined.",
+      message: "Highlighted",
+    }),
+    language: t({
+      description: "[language-label] The language something is in.",
+      message: "Language",
+    }),
+    lesson: t({
+      description: "In a change to a practice question: the lesson it practices.",
+      message: "Lesson",
+    }),
+    name: t({
+      description: "[item-name] The name of a company or something it has.",
+      id: "itemName",
+      message: "Name",
+    }),
+    origin: t({ description: "Where a document comes from, such as a website.", message: "From" }),
+    place: t({ description: "Where a job is, such as a city.", message: "Place" }),
+    problem: t({
+      description: "In a change that adds a course: what customers struggle with that it answers.",
+      message: "Answers",
+    }),
+    product: t("Product"),
+    question: t({
+      description:
+        "The question a company's page asks its visitors, such as “What do you want to do with Marlowick?”.",
+      message: "Your page’s question",
+    }),
+    source: t({
+      description: "In a change to a lesson: where what a screen says comes from.",
+      message: "Source",
+    }),
+    status: t({ description: "Whether a job is open or closed.", message: "Status" }),
+    suggestion: t({
+      description:
+        "In a change to a lesson: the button someone taps for this answer, such as “Explain it more simply”.",
+      message: "When someone taps",
+    }),
+    team: t({ description: "The team a job is in, such as Support.", message: "Team" }),
+    title: t("Title"),
+    topic: t("Topic"),
+    website: t("Website"),
+  };
+}
+
 /** What a company's team reads about its changes, on zoonk.com and in its dashboard alike. */
 export async function getReviewWords(): Promise<ReviewWords> {
   const t = await getExtracted();
@@ -46,69 +119,7 @@ export async function getReviewWords(): Promise<ReviewWords> {
         recording: t("New recording to make"),
       },
     },
-    parts: {
-      applicantsKnow: t("What applicants already know"),
-      applyUrl: t("Apply link"),
-      audience: t("Who can open it"),
-      canDo: t({
-        description: "In a change to a course: what someone who finishes it is able to do.",
-        message: "What people learn to do",
-      }),
-      chapter: t("Chapter"),
-      color: t("Color"),
-      course: t({
-        description: "[lesson-course] A company's course of lessons.",
-        id: "lessonCourse",
-        message: "Course",
-      }),
-      customersKnow: t("What customers already know"),
-      description: t("Description"),
-      example: t("Example answer"),
-      explorer: t("Something to play with"),
-      highlight: t({
-        description: "In a change to a lesson: a sentence of a screen that's framed or underlined.",
-        message: "Highlighted",
-      }),
-      language: t({
-        description: "[language-label] The language something is in.",
-        message: "Language",
-      }),
-      name: t({
-        description: "[item-name] The name of a company or something it has.",
-        id: "itemName",
-        message: "Name",
-      }),
-      origin: t({
-        description: "Where a document comes from, such as a website.",
-        message: "From",
-      }),
-      place: t({ description: "Where a job is, such as a city.", message: "Place" }),
-      problem: t({
-        description:
-          "In a change that adds a course: what customers struggle with that it answers.",
-        message: "Answers",
-      }),
-      product: t("Product"),
-      question: t({
-        description:
-          "The question a company's page asks its visitors, such as “What do you want to do with Marlowick?”.",
-        message: "Your page’s question",
-      }),
-      source: t({
-        description: "In a change to a lesson: where what a screen says comes from.",
-        message: "Source",
-      }),
-      status: t({ description: "Whether a job is open or closed.", message: "Status" }),
-      suggestion: t({
-        description:
-          "In a change to a lesson: the button someone taps for this answer, such as “Explain it more simply”.",
-        message: "When someone taps",
-      }),
-      team: t({ description: "The team a job is in, such as Support.", message: "Team" }),
-      title: t("Title"),
-      topic: t("Topic"),
-      website: t("Website"),
-    },
+    parts: await getPartWords(),
     pictures: { added: t("New picture"), removed: t("Removed picture") },
     presence: {
       archived: t("This will be deleted."),

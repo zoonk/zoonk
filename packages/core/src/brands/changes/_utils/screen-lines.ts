@@ -99,6 +99,20 @@ function isDrawingRequest(path: readonly string[]): boolean {
   return parent === "image" && field === "prompt";
 }
 
+type Sides<Value> = { after: Value; before: Value };
+
+function readRequest(content: unknown): string | null {
+  const image = entry(content, "image");
+  const request = entry(image, "prompt");
+  return typeof request === "string" && request !== entry(image, "alt") ? request : null;
+}
+
+/** How a picture is asked for, once that changes and its description doesn't say it. */
+function readDrawing({ after, before }: Sides<unknown>): Sides<string | null> | null {
+  const drawing = { after: readRequest(after), before: readRequest(before) };
+  return drawing.after === null || drawing.after === drawing.before ? null : drawing;
+}
+
 type Side = Omit<Place, "path">;
 type Leaf = { after: Place; before: Place; path: readonly string[] };
 
@@ -141,7 +155,7 @@ function toLeaves({
   );
 }
 
-function listLeaves({ after, before }: { after: unknown; before: unknown }): Leaf[] {
+function listLeaves({ after, before }: Sides<unknown>): Leaf[] {
   return toLeaves({
     after: { parents: [], value: after },
     before: { parents: [], value: before },
@@ -202,15 +216,18 @@ function isUnseen(leaf: Leaf): boolean {
 
 /**
  * Every line of a screen or a question in reading order, changed or not, so a change is read where
- * it sits, and whether something changes that no line tells, such as how an activity works.
+ * it sits, how its picture is asked for, and whether something changes that none of it tells, such
+ * as how an activity works.
  */
-export function readScreen({ after, before }: { after: unknown; before: unknown }): {
+export function readScreen({ after, before }: Sides<unknown>): {
+  drawing: Sides<string | null> | null;
   hasUnseen: boolean;
   lines: ReviewLine[];
 } {
   const leaves = listLeaves({ after, before });
 
   return {
+    drawing: readDrawing({ after, before }),
     // What a removed screen held no longer matters.
     hasUnseen: after !== null && leaves.some((leaf) => isUnseen(leaf)),
     lines: leaves.flatMap((leaf) => toLine(leaf) ?? []),

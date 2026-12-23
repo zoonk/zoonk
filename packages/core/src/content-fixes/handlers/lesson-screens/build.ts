@@ -9,6 +9,7 @@ import { fillAddedContent, prepareAdded } from "./added";
 import { checkBasis, remapBasis } from "./basis";
 import { setContent } from "./content";
 import { mapIdeas, remapMarks } from "./ideas";
+import { nameOwnIds } from "./own-ids";
 import { setPictureRequest } from "./pictures";
 import { askInPractice, joinsPractice, letGoOfNumeric, updateCheckLink } from "./practice-link";
 import { changedRows } from "./references";
@@ -49,21 +50,27 @@ function blankScreen({ entry, lesson }: { entry: AddedEntry; lesson: ScreenLesso
 
 function draftScreen({
   base,
+  byCompany,
   entry,
   id,
   position,
 }: {
   base: Screen;
+  byCompany: boolean;
   entry: Entry;
   id: string;
   position: number;
 }): Screen {
+  const content = byCompany
+    ? nameOwnIds({ content: entry.content, original: base.content })
+    : entry.content;
+
   return {
     ...base,
     content:
       "kind" in entry
-        ? fillAddedContent({ content: entry.content ?? {}, kind: entry.kind })
-        : (entry.content ?? base.content),
+        ? fillAddedContent({ content: content ?? {}, kind: entry.kind })
+        : (content ?? base.content),
     id,
     position,
     ...(entry.citation !== undefined && {
@@ -159,7 +166,13 @@ export function buildScreens({
     used.add(base.id);
     const allocatedScreen = allocated?.after.screens[position];
 
-    const screen = draftScreen({ base, entry, id: allocatedScreen?.id ?? randomUUID(), position });
+    const screen = draftScreen({
+      base,
+      byCompany,
+      entry,
+      id: allocatedScreen?.id ?? randomUUID(),
+      position,
+    });
 
     if ("kind" in entry) {
       prepareAdded({

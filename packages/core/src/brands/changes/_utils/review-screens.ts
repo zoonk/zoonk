@@ -1,7 +1,8 @@
 import { isDeepStrictEqual } from "node:util";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type StoredChange } from "../../../content-fixes/contract";
-import { readSavedStepMarks } from "../../../library/marks/step-marks";
+import { readSavedLessonMap } from "../../../library/lessons/lesson-map";
+import { type SavedStepMarks, readSavedStepMarks } from "../../../library/marks/step-marks";
 import { type LessonItem, type ReviewItem } from "./review-item";
 import { type ReviewNames } from "./review-names";
 import { changesLine, readScreen, readScreenTexts } from "./screen-lines";
@@ -11,6 +12,7 @@ type ScreenItem = Extract<ReviewItem, { kind: "screen" }>;
 export function screenItem({
   after,
   before,
+  isDrawn = true,
   names,
   pictures,
   position,
@@ -18,6 +20,8 @@ export function screenItem({
 }: {
   after: unknown;
   before: unknown;
+  /** Until it's drawn, a picture is listed with the change's new media, description included. */
+  isDrawn?: boolean;
   names: ReviewNames;
   pictures: { after: string | null; before: string | null };
   position: number;
@@ -25,14 +29,18 @@ export function screenItem({
 }): ScreenItem {
   const pictureOf = (id: string | null) => (id ? (names.pictures.get(id) ?? null) : null);
   const kept = before === null ? "added" : "changed";
-  const { hasUnseen, lines } = readScreen({ after, before });
+  const { drawing, hasUnseen, lines } = readScreen({ after, before });
+
+  const shown = isDrawn
+    ? lines
+    : readScreen({ after: withoutImage(after), before: withoutImage(before) }).lines;
 
   return {
     change: after === null ? "removed" : kept,
-    facts: [],
+    facts: drawing ? [{ ...drawing, part: "drawing" }] : [],
     hasUnseen,
     kind: "screen",
-    lines,
+    lines: shown,
     picture: { after: pictureOf(pictures.after), before: pictureOf(pictures.before) },
     position,
     was,
@@ -42,8 +50,61 @@ export function screenItem({
 type ScreensChange = Extract<StoredChange, { op: "setScreens" }>;
 type SnapshotScreen = ScreensChange["after"]["screens"][number];
 
-/** What a screen shows that no line, picture or fact tells: its options' pictures and its icon. */
-function extrasOf({ marks, optionPictures }: SnapshotScreen) {
+type Told =
+  /** Its words, picture, highlight or source. */
+  | "shown"
+  /** Ours, and nothing a proposal says. */
+  | "ours"
+  /** Told only as something that changes. */
+  | "unseen";
+
+/** How each part of a stored screen reaches the approver. A new one doesn't compile until it's here. */
+const SCREEN_PARTS = {
+  content: "shown",
+  contractVersion: "ours",
+  id: "ours",
+  itemId: "ours",
+  kind: "unseen",
+  marks: "shown",
+  mediaAssetId: "shown",
+  optionPictures: "unseen",
+  pictureAvailableAt: "ours",
+  pictureRedraws: "ours",
+  pictureRemovedAt: "ours",
+  position: "shown",
+  provenance: "ours",
+  sentenceId: "unseen",
+  skillId: "unseen",
+  sourceId: "shown",
+  sourcePage: "shown",
+  sources: "ours",
+  wordId: "unseen",
+} satisfies Record<keyof SnapshotScreen, Told>;
+
+const MARK_PARTS = {
+  example: "shown",
+  iconId: "unseen",
+  iconNeed: "unseen",
+  iconPending: "ours",
+  ideaIndex: "ours",
+  underline: "shown",
+} satisfies Record<keyof SavedStepMarks, Told>;
+
+function pickUnseen<Row extends object>(row: Row | null, parts: Record<string, Told>) {
+  return Object.fromEntries(
+    Object.entries(row ?? {}).filter(([part, value]) => parts[part] === "unseen" && value !== null),
+  );
+}
+
+/** What a screen has that no line, picture or fact tells, the idea it's about by its words. */
+function extrasOf(screen: SnapshotScreen, { summary }: ScreensChange["after"]) {
+  const marks = readSavedStepMarks(screen.marks);
+  const idea = readSavedLessonMap(summary)?.ideas[marks?.ideaIndex ?? -1]?.text ?? null;
+  return { ...pickUnseen(screen, SCREEN_PARTS), ...pickUnseen(marks, MARK_PARTS), idea };
+}
+
+/** A new screen's kind, skill and idea are how any new one is put together. */
+function newExtrasOf({ marks, optionPictures }: SnapshotScreen) {
   return { iconId: readSavedStepMarks(marks)?.iconId ?? null, optionPictures };
 }
 
@@ -129,12 +190,13 @@ function lessonPartItems(change: ScreensChange): LessonItem[] {
       return [];
     }
 
-    const { hasUnseen, lines } = readScreen(part);
+    const { drawing, hasUnseen, lines } = readScreen(part);
+    const isHidden = drawing !== null || hasUnseen;
     const changed = lines.filter((line) => changesLine(line));
     const untold = changed.filter(({ after: text }) => text === null || !said.has(text));
 
-    return untold.length > 0 || changed.length === 0 || hasUnseen
-      ? [{ hasUnseen: hasUnseen || changed.length === 0, kind: "lesson", lines: untold, of }]
+    return untold.length > 0 || changed.length === 0 || isHidden
+      ? [{ hasUnseen: isHidden || changed.length === 0, kind: "lesson", lines: untold, of }]
       : [];
   });
 
@@ -162,7 +224,6 @@ export function lessonScreenItems(change: ScreensChange, names: ReviewNames): Le
   const keptIds = new Set(kept.map((screen) => screen.id));
   const moved = findMoved(kept);
 
-  // Until it's drawn, a picture is listed with the change's new media, description included.
   const drawn = new Map(
     change.mediaLinks?.flatMap((link) =>
       link.target === "picture" ? [[link.position, names.drawn?.get(link.key) ?? null]] : [],
@@ -170,21 +231,24 @@ export function lessonScreenItems(change: ScreensChange, names: ReviewNames): Le
   );
 
   const shown = change.after.screens.flatMap((screen, index) => {
-    const read = drawn.has(index) ? withoutImage : (content: unknown) => content;
     const from = previous[index] ?? null;
 
     const item = screenItem({
-      after: read(screen.content),
-      before: read(from?.content ?? null),
+      after: screen.content,
+      before: from?.content ?? null,
+      isDrawn: !drawn.has(index),
       names,
       pictures: { after: screen.mediaAssetId, before: from?.mediaAssetId ?? null },
       position: index + 1,
       was: from ? (moved.get(from.id) ?? null) : null,
     });
 
-    const extras = from ? extrasOf(from) : NO_EXTRAS;
-    const changesExtras = !isDeepStrictEqual(extras, extrasOf(screen));
-    const facts = listFacts({ after: screen, before: from }, names);
+    const changesExtras = !isDeepStrictEqual(
+      from ? extrasOf(from, change.before) : NO_EXTRAS,
+      from ? extrasOf(screen, change.after) : newExtrasOf(screen),
+    );
+
+    const facts = [...item.facts, ...listFacts({ after: screen, before: from }, names)];
 
     const stays =
       from !== null &&

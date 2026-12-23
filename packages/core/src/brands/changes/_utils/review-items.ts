@@ -3,6 +3,7 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import { type StoredChange } from "../../../content-fixes/contract";
 import { createdItems } from "./created-items";
+import { createdPart } from "./created-parts";
 import { type ReviewItem, type ReviewPart } from "./review-item";
 import { type ReviewNames } from "./review-names";
 import { lessonScreenItems, questionItems, screenItem } from "./review-screens";
@@ -22,6 +23,7 @@ const PARTS: ReadonlySet<string> = new Set<ReviewPart>([
   "explorer",
   "highlight",
   "language",
+  "lesson",
   "name",
   "origin",
   "place",
@@ -60,7 +62,7 @@ function toFieldItem(field: string, before: unknown, after: unknown): ReviewItem
     return [{ after, before, kind: "field", part }];
   }
 
-  const { hasUnseen, lines } = readScreen({ after, before });
+  const { drawing, hasUnseen, lines } = readScreen({ after, before });
   const changed = lines.filter((line) => changesLine(line));
 
   return [
@@ -70,7 +72,7 @@ function toFieldItem(field: string, before: unknown, after: unknown): ReviewItem
       kind: "field" as const,
       part,
     })),
-    ...(hasUnseen || changed.length === 0 ? [{ kind: "unseen" as const }] : []),
+    ...(drawing || hasUnseen || changed.length === 0 ? [{ kind: "unseen" as const }] : []),
   ];
 }
 
@@ -137,57 +139,35 @@ function toReaders(onPage: unknown): "public" | "team" {
   return onPage ? "public" : "team";
 }
 
-function said(after: string, part: ReviewPart | null = null): ReviewItem {
-  return { after, before: null, kind: "field", part };
+/** Something that stays as it is, told so it's clear what changes. */
+function told(words: string | null | undefined, part: ReviewPart | null): ReviewItem[] {
+  return words ? [{ after: words, before: words, kind: "field", part }] : [];
 }
 
-/** Something added beside a lesson's screens; null for what has a title of its own. */
-function createdPart(
-  change: Extract<StoredChange, { op: "create" }>,
-  names: ReviewNames,
-): ReviewItem[] | null {
-  // oxlint-disable-next-line typescript/switch-exhaustiveness-check -- Everything else is told by its fields.
-  switch (change.model) {
-    case "AnswerExplanation":
-      return [
-        { change: "created", kind: "presence" },
-        said(change.row.answer),
-        said(change.row.explanation),
-      ];
-    case "TutorSharedAnswer":
-      return [
-        { change: "created", kind: "presence" },
-        said(change.row.suggestion, "suggestion"),
-        said(change.row.answer),
-      ];
-    case "Item":
-      return [
-        { change: "created", kind: "presence" },
-        screenItem({
-          after: change.row.content,
-          before: null,
-          names,
-          pictures: { after: null, before: null },
-          position: 1,
-        }),
-      ];
-    default:
-      return null;
-  }
-}
-
-/** Which screen something sits beside, since a lesson has many. */
+/** Which screen or question something sits beside, and which lesson a question is about. */
 function besideItem(change: StoredChange, names: ReviewNames): ReviewItem[] {
+  const row = "row" in change ? change.row : {};
+
+  if (change.model === "Item") {
+    const { lessonId } = { lessonId: null, ...row };
+    const lesson = typeof lessonId === "string" ? names.titles.get(lessonId) : null;
+    return told(lesson ?? names.lessons.get(change.id), "lesson");
+  }
+
   if (!["AnswerExplanation", "TutorFigure", "TutorSharedAnswer"].includes(change.model)) {
     return [];
   }
 
-  const stepId = "row" in change && "stepId" in change.row ? change.row.stepId : null;
+  const { itemId, stepId } = { itemId: null, stepId: null, ...row };
 
-  const text =
-    names.beside.get(change.id) ?? (typeof stepId === "string" ? names.beside.get(stepId) : null);
+  const text = [change.id, stepId, itemId]
+    .map((id) => (typeof id === "string" ? names.beside.get(id) : null))
+    .find(Boolean);
 
-  return text ? [{ after: text, before: text, kind: "field", part: null }] : [];
+  return [
+    ...told(typeof itemId === "string" ? names.lessons.get(itemId) : null, "lesson"),
+    ...told(text, null),
+  ];
 }
 
 export function toReviewItems(change: StoredChange, names: ReviewNames): ReviewItem[] {
@@ -239,12 +219,62 @@ function readChange(change: StoredChange, names: ReviewNames): ReviewItem[] {
   }
 }
 
+type WithFields = Extract<StoredChange, { fields: unknown }>;
+
+type StoredPart<Change> = Change extends unknown
+  ? Exclude<keyof Change, "fields" | "id" | "model" | "op">
+  : never;
+
+/**
+ * What a change of fields stores beside them: only what our server found out, so nothing an approver
+ * has to read. A new part doesn't compile until it's here, or told as `picture` is.
+ */
+const FOUND_BY_US = {
+  checkItemId: true,
+  clip: true,
+  detachIds: true,
+  editionFamilyId: true,
+  editionId: true,
+  lessonId: true,
+  mintedIds: true,
+  parts: true,
+  pictures: true,
+  replacementId: true,
+  restore: true,
+  restorePictures: true,
+  roots: true,
+  row: true,
+  sourceFamilyId: true,
+  unit: true,
+} satisfies Record<Exclude<StoredPart<WithFields>, "picture">, true>;
+
+const TOLD_PARTS: ReadonlySet<string> = new Set(["fields", "id", "model", "op", "picture"]);
+
+/** Refuses to show a change with a part nobody decided how to tell. */
+function assertTold(change: WithFields): void {
+  const untold = Object.keys(change).find(
+    (part) => !TOLD_PARTS.has(part) && !Object.hasOwn(FOUND_BY_US, part),
+  );
+
+  if (untold) {
+    throw new Error(`Say how a review tells ${change.model} ${change.op}'s ${untold}.`);
+  }
+}
+
+/** New words on a map take its drawing away, which said the old ones. */
+function losesDrawing(change: WithFields): boolean {
+  const picture = "picture" in change ? change.picture : null;
+  return Boolean(picture?.before.imageUrl && !picture.after);
+}
+
 function fieldItems(change: StoredChange, names: ReviewNames): ReviewItem[] {
   if (!("fields" in change)) {
-    return [];
+    return [{ kind: "unseen" }];
   }
 
-  return change.fields.flatMap((field): ReviewItem[] => {
+  assertTold(change);
+
+  const items = change.fields.flatMap((field): ReviewItem[] => {
     if (change.model === "Step" || change.model === "Item") {
       const screen = names.screens.get(change.id);
       const pictureId = screen?.mediaAssetId ?? null;
@@ -281,4 +311,6 @@ function fieldItems(change: StoredChange, names: ReviewNames): ReviewItem[] {
       ? productLineItems(field.before, field.after, names)
       : toFieldItem(field.field, field.before, field.after);
   });
+
+  return losesDrawing(change) ? [...items, { kind: "unseen" }] : items;
 }

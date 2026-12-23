@@ -22,6 +22,7 @@ import { mistakesOf, visibleMistakeWhere } from "../../mistakes/_utils/visible-m
 import { getAnsweredShowing, getMistakeShowing } from "../../mistakes/mistake-item";
 import { loadMistakeReplay } from "../../mistakes/mistake-replay";
 import { type LessonScopeContextInput } from "../contract";
+import { withoutDrawingRequests } from "./drawing-requests";
 import { findPrivateCheck, getAnswerContext } from "./library-answer-context";
 import { type QuestionLessonContext } from "./question-access";
 
@@ -34,7 +35,7 @@ function toStepContext({
 }): LessonQuestionStepContext {
   return {
     answerable: isAnswerableStep(step),
-    content: "exercise" in step ? step.exercise : step.content,
+    content: withoutDrawingRequests("exercise" in step ? step.exercise : step.content),
     kind: step.kind,
     sentence: null,
     stepNumber,

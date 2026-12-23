@@ -7,7 +7,13 @@ import { describe, expect, it } from "vitest";
 import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
 import { COMPANY_CHANGES, companyChange } from "../../_test-utils/company-change-cases";
 import { companyWorld, readCompanyView } from "../../_test-utils/company-world";
+import { proposedChange } from "../../content-fixes/_utils/prepare-content-fix";
+import { prepareContentFixes } from "../../content-fixes/_utils/prepare-content-fixes";
 import { COMPANY_MODELS, FIX_HANDLERS } from "../../content-fixes/handlers/registry";
+import { LESSON_GUIDE } from "../capabilities/_utils/lesson-guide";
+import { createdTitle } from "./_utils/created-title";
+import { toReviewItems } from "./_utils/review-items";
+import { loadReviewNames } from "./_utils/review-names";
 import { getBrandChangeReview } from "./get-brand-change-review";
 import { checkBrandChanges, proposeBrandChanges } from "./propose-brand-changes";
 import { publishBrandChanges, undoBrandChanges } from "./publish-brand-changes";
@@ -80,6 +86,100 @@ describe.each(operations)("a company's %s", (operation) => {
 
     expect(answers).toStrictEqual(answers.map(() => "Nothing of yours has the id <id>."));
   });
+});
+
+/** What the ones above leave out: a screen of every kind, with everything it can say. */
+const MORE_CHANGES: typeof COMPANY_CHANGES = {
+  "Lesson setScreens with words of every kind": ({ lessonId, stepIds }) => ({
+    id: lessonId,
+    model: "Lesson",
+    setScreens: {
+      ideas: [{ about: "What it covers", label: "Low saddle", text: "It hurts your knees." }],
+      screens: [
+        ...stepIds.slice(0, 1).map((id) => ({ id })),
+        ...LESSON_GUIDE.split("\n")
+          .slice(1)
+          .filter((line) => line.startsWith('{"check"'))
+          .map((line) => ({ content: JSON.parse(line) as object, kind: "activity" })),
+        {
+          content: {
+            context: "Omar's heel is on the low pedal.",
+            options: ["Raise it", "Lower it"].map((text, index) => ({
+              id: `option ${text}`,
+              isCorrect: index === 0,
+              reason: `${text} because`,
+              text,
+            })),
+            question: "What should Omar do?",
+          },
+          kind: "check",
+          picture: { alt: "A saddle", prompt: "One saddle on white" },
+        },
+        {
+          content: { text: "A saddle that's too low hurts.", title: "Saddle height" },
+          highlight: { example: "A saddle that's too low hurts.", underline: "too low" },
+          kind: "explanation",
+        },
+        { kind: "summary" },
+      ],
+      version: 1,
+    },
+  }),
+};
+
+const MARK = "marked";
+
+/** What a change stores that reaches people: `proposal` is how it was asked for. */
+function isStored(changes: object): boolean {
+  const stored = JSON.stringify(changes, (key, value: unknown) =>
+    key === "proposal" ? undefined : value,
+  );
+
+  return stored.includes(MARK);
+}
+
+describe("what an approver reads", () => {
+  it.each([...operations, ...Object.keys(MORE_CHANGES)])(
+    "has every word of a company's %s",
+    async (operation) => {
+      const world = await companyWorld();
+      const scope = { kind: "company", ...world, seesTeam: true } as const;
+
+      const build = MORE_CHANGES[operation] ?? COMPANY_CHANGES[operation];
+      const { model, ...change } = { model: "", ...build?.(world) };
+
+      const written = withEachText(change, (text) =>
+        isUuid(text) ? null : `${String(text)} ${MARK}`,
+      );
+
+      const prepared = await prepareContentFixes(
+        written.map((words) => [proposedChange({ ...(words as object), model }, scope)]),
+        scope,
+      );
+
+      const stored = prepared.flatMap((result) =>
+        result.ok && isStored(result.fix.changes) ? [result.fix] : [],
+      );
+
+      const reviews = await Promise.all(
+        stored.map(async ({ changes, media, unit }) => {
+          const names = await loadReviewNames({
+            changes,
+            organizationId: world.organizationId,
+            units: [{ unit: unit.kind, unitId: unit.id }],
+            viewer: { seesTeam: true },
+          });
+
+          const items = changes.flatMap((row) => toReviewItems(row, names));
+          const described = media.map((need) => ("alt" in need ? need.alt : null));
+          return JSON.stringify([createdTitle(changes), described, items]);
+        }),
+      );
+
+      expect(!(operation in MORE_CHANGES) || stored.length > 0).toBe(true);
+      expect(reviews.filter((review) => !review.includes(MARK))).toStrictEqual([]);
+    },
+  );
 });
 
 const UNSAFE_ADDRESSES = ["javascript", "JaVaScRiPt", "java\tscript", "data", "vbscript"].map(

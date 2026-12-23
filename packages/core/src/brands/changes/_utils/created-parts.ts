@@ -1,0 +1,66 @@
+import { z } from "zod";
+import { type StoredChange } from "../../../content-fixes/contract";
+import { type ReviewItem, type ReviewPart } from "./review-item";
+import { type ReviewNames } from "./review-names";
+import { screenItem } from "./review-screens";
+
+function said(after: string, part: ReviewPart | null = null): ReviewItem {
+  return { after, before: null, kind: "field", part };
+}
+
+/** Ids of ours that say where it goes, which `besideItem` tells by name. */
+const ownIds = {
+  itemId: z.string().optional(),
+  language: z.string().optional(),
+  lessonId: z.string().optional(),
+  stepId: z.string().optional(),
+};
+
+/** Strict, so a field added to one of these fails here until the approver sees it. */
+const createdParts = {
+  AnswerExplanation: z.strictObject({ ...ownIds, answer: z.string(), explanation: z.string() }),
+  Item: z.strictObject({
+    content: z.json(),
+    lessonId: z.string(),
+    /** `content` as practice keeps it. */
+    question: z.unknown(),
+    skillId: z.string(),
+  }),
+  TutorSharedAnswer: z.strictObject({ ...ownIds, answer: z.string(), suggestion: z.string() }),
+};
+
+/** Something added beside a lesson's screens; null for what has a title of its own. */
+export function createdPart(
+  change: Extract<StoredChange, { op: "create" }>,
+  names: ReviewNames,
+): ReviewItem[] | null {
+  // oxlint-disable-next-line typescript/switch-exhaustiveness-check -- Everything else is told by its fields.
+  switch (change.model) {
+    case "AnswerExplanation": {
+      const { answer, explanation } = createdParts.AnswerExplanation.parse(change.row);
+      return [{ change: "created", kind: "presence" }, said(answer), said(explanation)];
+    }
+    case "TutorSharedAnswer": {
+      const { answer, suggestion } = createdParts.TutorSharedAnswer.parse(change.row);
+
+      return [
+        { change: "created", kind: "presence" },
+        said(suggestion, "suggestion"),
+        said(answer),
+      ];
+    }
+    case "Item":
+      return [
+        { change: "created", kind: "presence" },
+        screenItem({
+          after: createdParts.Item.parse(change.row).content,
+          before: null,
+          names,
+          pictures: { after: null, before: null },
+          position: 1,
+        }),
+      ];
+    default:
+      return null;
+  }
+}
