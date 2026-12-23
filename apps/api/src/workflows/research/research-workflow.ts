@@ -4,6 +4,7 @@ import { type ResearchGoal } from "@zoonk/core/library/sources/plan-research";
 import { toPlanAnalytics } from "@zoonk/core/library/sources/research-analytics";
 import { createHook, getWorkflowMetadata } from "workflow";
 import { type Run } from "workflow/api";
+import { asGoalLearner } from "../_shared/as-goal-learner";
 import { claimRunToken, joinRun, startOnce } from "../_shared/run-token";
 import { waitForAnswer } from "../_shared/wait-for-answer";
 import { scheduleFreshnessChecksStep } from "../freshness/steps/schedule-freshness-checks-step";
@@ -337,7 +338,18 @@ export async function researchWorkflow(input: ResearchInput): Promise<ResearchRe
     await waitForMaterialReading({ kind: "sources", sourceIds });
   }
 
-  const result = await research({ goal, input, runId: workflowRunId });
+  const result = await asGoalLearner<ResearchResult>({
+    again: async () => {
+      const latest = await loadResearchGoalStep(goal.id);
+
+      return latest
+        ? research({ goal: latest, input, runId: workflowRunId })
+        : { status: "missing" };
+    },
+    goalId: goal.id,
+    run: () => research({ goal, input, runId: workflowRunId }),
+    userId: goal.userId,
+  });
 
   await recordResearchOutcomeStep({ goalId: goal.id, result });
 

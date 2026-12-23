@@ -42,6 +42,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import { sleep } from "workflow";
 import { getRun } from "workflow/api";
 import { WorkflowRunFailedError } from "workflow/errors";
+import { linkGuestAccount } from "../../../../../packages/auth/src/guests/link-guest-account";
 import { mockSession } from "../../../../../packages/core/src/_test-utils/mock-session";
 import { openingCourseFixture } from "../../../../../packages/core/src/goals/_test-utils/opening-course";
 import { getStreamedEvents } from "../_test-utils/parse-stream-events";
@@ -226,6 +227,54 @@ describe("a learn goal's opening", () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
+
+  it.each([
+    { during: "opening", isPrivate: false },
+    { during: "opening", isPrivate: true },
+    { during: "graph", isPrivate: false },
+    { during: "graph", isPrivate: true },
+  ])(
+    "keeps a guest's plan when they make an account during the $during call (private: $isPrivate)",
+    async ({ during, isPrivate }) => {
+      const { goal, user } = await newGoal({ planRevealedAt: null });
+      const account = await userFixture();
+      await prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } });
+
+      const makeAccount = () =>
+        linkGuestAccount({ account: { id: account.id }, guestUserId: user.id });
+
+      if (isPrivate) {
+        vi.mocked(classifyGoalSpecificity).mockResolvedValue(
+          taskResult({ generalGoal: null, personalDetails: ["My thesis"], privateCourse: true }),
+        );
+      }
+
+      if (during === "opening") {
+        vi.mocked(generateGoalOpening).mockImplementation(async () => {
+          await makeAccount();
+          return taskResult(opening);
+        });
+      } else {
+        vi.mocked(generateWholeSkillGraph).mockImplementation(async () => {
+          await vi.waitUntil(() => openingLessonStarts().length > 0);
+          await makeAccount();
+          return { ...taskResult(graph), repaired: [] };
+        });
+      }
+
+      recordFailureReports();
+      await goalContentWorkflow({ goalId: goal.id });
+
+      const [saved, skillIds] = await Promise.all([
+        prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
+        readSkillIds(goal.id),
+      ]);
+
+      expect(saved.userId).toBe(account.id);
+      expect(skillIds).toHaveLength(graph.skills.length);
+      expect(openingLessonStarts()).not.toHaveLength(0);
+    },
+  );
 
   it("judges the returning learner before the opening and graph", async () => {
     const { goal, user } = await newGoal({ planRevealedAt: null, subjectIsDiscipline: true });
@@ -712,7 +761,7 @@ describe("a learn goal's opening", () => {
   ] as const)(
     "classifies an old $contentStatus lesson as $cache when requested",
     async ({ cache, contentStatus, status }) => {
-      const user = await userFixture();
+      const { goal } = await newGoal();
 
       const lesson = await libraryLessonFixture({
         contentRunId: "active-lesson-run",
@@ -726,7 +775,7 @@ describe("a learn goal's opening", () => {
       } as never);
 
       await expect(
-        openingSteps.requestOpeningLessonStep({ lessonId: lesson.id, userId: user.id }),
+        openingSteps.requestOpeningLessonStep({ goalId: goal.id, lessonId: lesson.id }),
       ).resolves.toMatchObject({ cache, status });
     },
   );

@@ -51,9 +51,9 @@ export async function completeRequestStep(input: Parameters<typeof completeReque
   return completeRequest(input);
 }
 
-export async function failRequestStep(input: Parameters<typeof failRequest>[0]) {
+export async function failRequestStep(draftId: string) {
   "use step";
-  await failRequest(input);
+  await failRequest(draftId);
 }
 
 export async function findRequestAnswerStep(requestId: string) {

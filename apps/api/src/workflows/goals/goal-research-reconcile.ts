@@ -226,12 +226,7 @@ async function landReading({
 
   if (changed) {
     await Promise.all([
-      outlinePlanAhead({
-        context,
-        forGuest: researched.isGuest,
-        goalId,
-        userId: researched.goal.userId,
-      }),
+      outlinePlanAhead({ context, forGuest: researched.isGuest, goalId }),
       preparePlacementItems({ ...context, forPlacement: true, goalId }),
     ]);
   }

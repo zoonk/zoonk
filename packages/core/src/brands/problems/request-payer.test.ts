@@ -58,7 +58,7 @@ describe("who pays for a request", () => {
 
     // Its run ends, and lets the person try again.
     await settleHold(first ?? "");
-    await failRequest({ draftId: requestId, userId: user.id });
+    await failRequest(requestId);
 
     await expect(retryBrandRequest({ requestId })).resolves.toMatchObject({ status: "start" });
 

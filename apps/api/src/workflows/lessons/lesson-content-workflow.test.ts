@@ -23,9 +23,11 @@ import {
 } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createHook, sleep } from "workflow";
 import { getRun, start } from "workflow/api";
+import { linkGuestAccount } from "../../../../../packages/auth/src/guests/link-guest-account";
 import {
   companyLearner,
   payingCompany,
@@ -280,6 +282,43 @@ describe(lessonContentWorkflow, () => {
     expect(generateLessonSpec).toHaveBeenCalledOnce();
     expect(writeLessonDraft).toHaveBeenCalledOnce();
   });
+
+  it.each(["plan", "draft"] as const)(
+    "writes a guest's own lesson when they make an account during its %s",
+    async (moment) => {
+      const [guest, account] = await Promise.all([userFixture(), userFixture()]);
+      await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } });
+
+      const lesson = await outlinedLesson({
+        identityKey: scopeIdentityKey({ key: crypto.randomUUID(), ownerId: guest.id }),
+        ownerId: guest.id,
+        visibility: "private",
+      });
+
+      const makeAccount = () =>
+        linkGuestAccount({ account: { id: account.id }, guestUserId: guest.id });
+
+      if (moment === "plan") {
+        vi.mocked(generateLessonSpec).mockImplementation(async () => {
+          await makeAccount();
+          return { ...taskResult(recordedSpec), trace: [] };
+        });
+      } else {
+        vi.mocked(writeLessonDraft).mockImplementation(async () => {
+          await makeAccount();
+          return taskResult(recordedDraft);
+        });
+      }
+
+      await expect(
+        lessonContentWorkflow({ analytics: { distinctId: guest.id }, lessonId: lesson.id }),
+      ).resolves.toStrictEqual({ lessonId: lesson.id, status: "ready" });
+
+      await expect(
+        prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
+      ).resolves.toMatchObject({ contentStatus: "completed", ownerId: account.id });
+    },
+  );
 
   it("plans and writes a lesson, streams its progress and starts its pictures and model checks in the background", async () => {
     const lesson = await outlinedLesson();

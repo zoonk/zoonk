@@ -63,7 +63,7 @@ async function writeStop(input: FirstStopWriting): Promise<(() => Promise<unknow
     return null;
   }
 
-  const { lessonId, status } = await saveFirstStopStep({ ...input, written });
+  const { isGuest, lessonId, status } = await saveFirstStopStep({ ...input, written });
   await retryPlanConflicts(placeFirstStopStep, { lessonId, target });
 
   const drawPictures = () =>
@@ -74,7 +74,7 @@ async function writeStop(input: FirstStopWriting): Promise<(() => Promise<unknow
   // What the person can already start on never waits for these.
   return () =>
     settle("firstStopExtras", [
-      status === "saved" && !target.isGuest ? drawPictures() : null,
+      status === "saved" && !isGuest ? drawPictures() : null,
       preparePractice({ ...input, explanation: written.explanation }),
     ]);
 }

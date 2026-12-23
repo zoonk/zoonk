@@ -16,7 +16,7 @@ import {
 } from "../../library/generation/content-analytics";
 import { onlyLearner } from "../../library/private-to";
 import { createOwnSkill } from "./_utils/own-skill";
-import { type FirstStopTarget } from "./first-stop-target";
+import { type FirstStopTarget, readFirstStopOwner } from "./first-stop-target";
 
 function getPracticeKey(key: string): string {
   return `${key}${PRACTICE_KEY_END}`;
@@ -35,8 +35,10 @@ export async function writePractice({
   target: FirstStopTarget;
   workflowRunId: string;
 }): Promise<WrittenPractice> {
+  const { userId } = await readFirstStopOwner(target);
+
   const { data, provenance } = await writeFirstStopPractice({
-    analytics: toContentAnalytics({ analytics, scope: onlyLearner(target.userId), workflowRunId }),
+    analytics: toContentAnalytics({ analytics, scope: onlyLearner(userId), workflowRunId }),
     explanation,
     language: target.language,
   });
@@ -61,6 +63,8 @@ export async function savePractice({
   }
 
   const key = getPracticeKey(target.key);
+  const { userId } = await readFirstStopOwner(target);
+  const scope = { language: target.language, ownerId: userId };
 
   const words = {
     description: explanation.description,
@@ -73,8 +77,8 @@ export async function savePractice({
     explanation: words,
     key,
     provenance,
-    scope: { language: target.language, ownerId: target.userId },
-    skillId: await createOwnSkill({ explanation: words, key, provenance, target }),
+    scope,
+    skillId: await createOwnSkill({ explanation: words, key, provenance, ...scope }),
     steps: [
       ...practice.questions.map((question) => toCheckStep(question)),
       { content: { ideas: explanation.recap.map((text) => ({ text })) }, kind: "summary" },

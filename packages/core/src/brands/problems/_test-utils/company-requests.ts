@@ -155,7 +155,7 @@ export async function readRequestInSteps(draftId: string): Promise<string | null
 
   if (reading.problemId) {
     const { problemId } = reading;
-    await completeRequest({ draftId, problemId, reading, userId: draft.userId });
+    await completeRequest({ draftId, problemId, reading });
     return problemId;
   }
 
@@ -166,7 +166,7 @@ export async function readRequestInSteps(draftId: string): Promise<string | null
     (await saveProblem({ latestId: await readLatestProblem(request), reading, request }));
 
   const problemId = saved?.status === "saved" ? saved.problemId : null;
-  await completeRequest({ draftId, problemId, reading, userId: draft.userId });
+  await completeRequest({ draftId, problemId, reading });
   return problemId;
 }
 
