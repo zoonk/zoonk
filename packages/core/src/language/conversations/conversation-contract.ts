@@ -39,9 +39,8 @@ export type ConversationTurn = z.infer<typeof conversationTurnsSchema>[number];
 
 const hintPairs = z.array(z.object({ meaning: z.string(), phrase: z.string() }));
 
-export const conversationScenarioSchema = z.object({
+const callScenarioSchema = z.object({
   character: z.object({ name: z.string(), place: z.string(), role: z.string() }),
-  characterBrief: z.string(),
   hintPairs: z
     .unknown()
     .transform((pairs) => hintPairs.safeParse(pairs).data)
@@ -52,16 +51,25 @@ export const conversationScenarioSchema = z.object({
   title: z.string(),
 });
 
+export type CallScenario = z.infer<typeof callScenarioSchema>;
+
+export const conversationScenarioSchema = callScenarioSchema.extend({ characterBrief: z.string() });
+
 export type ConversationScenario = z.infer<typeof conversationScenarioSchema>;
 
 const objectives = z.array(z.object({ description: z.string(), label: z.string() }));
-const testScenarioSchema = conversationScenarioSchema.extend({ objectives });
-export const speakingMockScenarioSchema = testScenarioSchema.extend({
+
+/** `lines` is everything the examiner says in a part, one per turn. */
+export const speakingMockScenarioSchema = callScenarioSchema.extend({
   exam: speakingMockExamSchema,
+  objectives: z.array(objectives.element.extend({ lines: z.array(z.string()).min(1) })).min(1),
 });
 
-export const examSpeakingScenarioSchema = testScenarioSchema.extend({
+export type SpeakingMockScenario = z.infer<typeof speakingMockScenarioSchema>;
+
+export const examSpeakingScenarioSchema = conversationScenarioSchema.extend({
   examTask: examTaskSnapshotSchema,
+  objectives,
 });
 
 export const conversationFeedbackSchema = z.discriminatedUnion("kind", [

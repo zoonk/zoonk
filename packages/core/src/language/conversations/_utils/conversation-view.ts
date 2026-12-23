@@ -17,9 +17,9 @@ import { getLevelStanding, getSpeakingEstimate } from "../../exam-speaking/speak
 import { toExamTaskView } from "../../exam-speaking/speaking-views";
 import { inReaderScript } from "../../reading-script/_utils/in-reader-script";
 import {
+  type CallScenario,
   type ConversationFeedback,
   type ConversationFeedbackView,
-  type ConversationScenario,
   type LanguageConversationView,
   type SpeakingMockExam,
   conversationFeedbackSchema,
@@ -29,33 +29,52 @@ import {
 } from "../conversation-contract";
 import { getConversationBrainPower } from "../conversation-rules";
 import { type LiveCallScript } from "../live-call-script-contract";
+import { type MockPart } from "./finished-mock-parts";
 import { buildLiveCallScript } from "./live-call-script";
 
 export type ConversationRow = LanguageConversation & {
   chapter: Pick<Chapter, "id" | "title"> | null;
 };
 
-export type SavedScenario = ConversationScenario & {
-  objectives?: { description: string; label: string }[];
-  exam: SpeakingMockExam | null;
+export type SavedScenario = CallScenario & {
+  /** Every call but a mock, whose examiner has a script. */
+  characterBrief?: string;
   examTask: ExamTaskSnapshot | null;
+  mock: { exam: SpeakingMockExam; parts: MockPart[] } | null;
+  objectives?: { description: string; label: string }[];
 };
+
+function readMock(scenario: unknown): SavedScenario | null {
+  const mock = speakingMockScenarioSchema.safeParse(scenario);
+
+  if (!mock.success) {
+    return null;
+  }
+
+  const { exam, objectives, ...call } = mock.data;
+
+  return {
+    ...call,
+    examTask: null,
+    mock: { exam, parts: objectives.map(({ label, lines }) => ({ label, lines })) },
+    objectives: objectives.map(({ description, label }) => ({ description, label })),
+  };
+}
 
 export function readSavedScenario(
   row: Pick<LanguageConversation, "kind" | "scenario">,
 ): SavedScenario | null {
   if (row.kind === "speakingMock") {
-    const mock = speakingMockScenarioSchema.safeParse(row.scenario);
-    return mock.success ? { ...mock.data, examTask: null } : null;
+    return readMock(row.scenario);
   }
 
   if (row.kind === "examSpeaking") {
     const task = examSpeakingScenarioSchema.safeParse(row.scenario);
-    return task.success ? { ...task.data, exam: null } : null;
+    return task.success ? { ...task.data, mock: null } : null;
   }
 
   const scenario = conversationScenarioSchema.safeParse(row.scenario);
-  return scenario.success ? { ...scenario.data, exam: null, examTask: null } : null;
+  return scenario.success ? { ...scenario.data, examTask: null, mock: null } : null;
 }
 
 function toLiveRole(data: SavedScenario) {
@@ -76,7 +95,7 @@ function toLiveRole(data: SavedScenario) {
       : null;
   }
 
-  return data.exam ? { exam: data.exam, kind: "speakingMock" as const } : { kind: "unit" as const };
+  return data.mock ? { ...data.mock, kind: "speakingMock" as const } : { kind: "unit" as const };
 }
 
 export function getCheckpointOutcome({
@@ -242,7 +261,7 @@ export function getLiveCallBuilder({
   });
 }
 
-function pairedMeanings({ hintPairs, hints }: ConversationScenario) {
+function pairedMeanings({ hintPairs, hints }: CallScenario) {
   if (
     !hintPairs?.length ||
     hintPairs.length !== hints.length ||
@@ -279,7 +298,7 @@ export function toConversationView({
   return {
     challenge: row.kind === "checkpoint" ? checkpointKind : null,
     character: data.character,
-    exam: data.exam,
+    exam: data.mock?.exam ?? null,
     examTask,
     goalId: row.goalId,
     ...pairedMeanings(data),

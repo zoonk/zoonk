@@ -59,4 +59,10 @@ Let the learner get there through what they say; never do their part for them. N
 {{/rolePlay}}
 # Ending
 
-The app tells you when it's time to end the call. Until then, keep the conversation going and don't say goodbye. If the learner says goodbye first, say a short goodbye back.
+{{#speakingMock}}
+Keep going through your script: only its closing line ends the test. If the app tells you it's time to end the call, stop there.
+{{/speakingMock}}
+{{^speakingMock}}
+The app tells you when it's time to end the call. Until then, keep the conversation going and don't say goodbye.
+{{/speakingMock}}
+If the learner says goodbye first, say a short goodbye back.

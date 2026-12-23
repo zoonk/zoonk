@@ -10,6 +10,7 @@ import { selectPromptVariants } from "../_utils/prompt-variants";
 import { type GenerateConversationScenarioSchema } from "./conversation-scenario";
 import {
   SPEAKING_EXAM_VARIETIES,
+  SPEAKING_MOCK_CLOSING,
   type SpeakingExam,
   type SpeakingMockExam,
 } from "./exam-speaking-exams";
@@ -36,16 +37,9 @@ const LEVEL_RULES: Record<CefrLevel, string> = {
   C2: "The learner is at C2. Speak exactly as you would with a native speaker.",
 };
 
-/**
- * An exam keeps its standard wording at every level. IELTS's examiner picks Part 3 questions the
- * candidate can engage with; TOEFL gives every candidate the same items, so nothing changes.
- */
-const SPEAKING_MOCK_LEVEL_RULES: Record<SpeakingMockExam, (level: CefrLevel) => string> = {
-  ielts: (level) =>
-    `Keep the test's standard wording at every level. The candidate is around ${level}, so in Part 3 choose questions they can engage with.`,
-  toefl: () =>
-    "Say the sentences and questions from your notes exactly as written, at a natural pace, whatever the candidate's level: the real test gives every candidate the same items.",
-};
+/** An exam keeps its standard wording at every level. */
+const SPEAKING_MOCK_LEVEL_RULES =
+  "Say the lines of your script exactly as written, at a natural pace, whatever the candidate's level.";
 
 const SPEAKING_MOCK_TEMPLATES: Record<SpeakingMockExam, string> = {
   ielts: speakingMockTemplate,
@@ -61,7 +55,11 @@ type ExamTaskRole = {
 
 type LiveConversationRole =
   | { kind: "unit" }
-  | { exam: SpeakingMockExam; kind: "speakingMock" }
+  | {
+      exam: SpeakingMockExam;
+      kind: "speakingMock";
+      parts: readonly { label: string; lines: readonly string[] }[];
+    }
   | { examTask: ExamTaskRole; kind: "examTask" };
 
 type LiveConversationLanguages = {
@@ -77,7 +75,11 @@ export type LiveConversationInstructionsParams = LiveConversationRole &
     /** GPT-Live delegates to a backend unless told never to; Gemini Live has none. */
     delegates?: boolean;
     readingScript?: ReadingScript | null;
-    scenario: GenerateConversationScenarioSchema & { objectives?: Objective[] };
+    /** A mock's examiner has a script instead of a brief. */
+    scenario: Omit<GenerateConversationScenarioSchema, "characterBrief"> & {
+      characterBrief?: string;
+      objectives?: Objective[];
+    };
     level: CefrLevel;
     /** A memory fact a role-play character may bring up. Other roles leave it out. */
     learnerNote?: string;
@@ -119,7 +121,7 @@ function getRoleRules(params: LiveConversationRole & { learnerNote?: string; lev
   }
 
   return {
-    levelRules: SPEAKING_MOCK_LEVEL_RULES[params.exam](params.level),
+    levelRules: SPEAKING_MOCK_LEVEL_RULES,
     template: SPEAKING_MOCK_TEMPLATES[params.exam],
     variants: {},
   };
@@ -136,7 +138,8 @@ export const LIVE_CONVERSATION_PROMPT_VERSION = getPromptVersion({
     examTaskTemplate,
     ...Object.values(SPEAKING_MOCK_TEMPLATES),
     ...Object.values(LEVEL_RULES),
-    ...Object.values(SPEAKING_MOCK_LEVEL_RULES).map((rules) => rules("A1")),
+    SPEAKING_MOCK_LEVEL_RULES,
+    SPEAKING_MOCK_CLOSING,
   ].join("\n"),
 });
 
@@ -176,6 +179,18 @@ function getExamTaskValues(params: LiveConversationRole): Record<string, string>
     TASK: examTask.task.name,
     TASK_BRIEF: examTask.task.brief,
   };
+}
+
+function getMockValues(params: LiveConversationRole): Record<string, string> {
+  if (params.kind !== "speakingMock") {
+    return {};
+  }
+
+  const script = params.parts.map(({ label, lines }) =>
+    [`${label}:`, ...lines.map((line, index) => `${index + 1}. ${line}`)].join("\n"),
+  );
+
+  return { CLOSING_LINE: SPEAKING_MOCK_CLOSING, SCRIPT: script.join("\n\n") };
 }
 
 /** The learner's country's variety; an exam's examiner speaks the exam's own. */
@@ -224,7 +239,8 @@ export function buildLiveConversationInstructions(
     }),
     {
       ...getExamTaskValues(params),
-      CHARACTER_BRIEF: scenario.characterBrief,
+      ...getMockValues(params),
+      CHARACTER_BRIEF: scenario.characterBrief ?? "",
       CHARACTER_NAME: scenario.character.name,
       CHARACTER_PLACE: scenario.character.place,
       CHARACTER_ROLE: scenario.character.role,
@@ -242,6 +258,7 @@ export function buildLiveConversationInstructions(
       delegates: params.delegates === true,
       resuming: continuesCall,
       rolePlay: params.kind === "unit",
+      speakingMock: params.kind === "speakingMock",
       variety,
     },
   }).replace("{{ROLE}}", () => role.trim());

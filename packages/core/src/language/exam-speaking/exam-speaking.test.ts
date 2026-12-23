@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { checkConversationObjectives } from "@zoonk/ai/tasks/language/conversation-objectives";
 import { generateExamSpeakingCard } from "@zoonk/ai/tasks/language/exam-speaking-card";
 import { drawExamSpeakingPhoto } from "@zoonk/ai/tasks/language/exam-speaking-photo";
 import { scoreSpeaking } from "@zoonk/ai/tasks/language/speaking-score";
@@ -420,8 +419,6 @@ describe("exam speaking tasks", () => {
         turns: TURNS,
       }),
     );
-
-    expect(checkConversationObjectives).not.toHaveBeenCalled();
 
     const row = await prisma.languageConversation.findUniqueOrThrow({
       where: { id: conversationId },

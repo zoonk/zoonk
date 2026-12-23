@@ -2,6 +2,7 @@ import { type Task } from "@/lib/types";
 import { meterAsExtra } from "@zoonk/ai/provenance/billed-calls";
 import { LIVE_CONVERSATION_CRITERIA } from "./criteria";
 import { MEMORY_TEST_CASES } from "./memory-test-cases";
+import { MOCK_TEST_CASES } from "./mock-test-cases";
 import { type LiveConversationInput, runLiveCall } from "./run-call";
 import { type LiveConversationOutput, checkLiveConversationOutput } from "./scorer";
 import { TEST_CASES } from "./test-cases";
@@ -40,5 +41,5 @@ export const liveConversationTask: Task<LiveConversationInput, LiveConversationO
     reason: "A real-time voice call; only one provider serves it today",
     waits: "A learner is live in the call",
   },
-  testCases: [...TEST_CASES, ...MEMORY_TEST_CASES],
+  testCases: [...TEST_CASES, ...MEMORY_TEST_CASES, ...MOCK_TEST_CASES],
 };

@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import { writeConversationFeedback } from "@zoonk/ai/tasks/language/conversation-feedback";
-import { checkConversationObjectives } from "@zoonk/ai/tasks/language/conversation-objectives";
 import { scoreSpeaking } from "@zoonk/ai/tasks/language/speaking-score";
 import { prisma } from "@zoonk/db";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
@@ -125,10 +124,6 @@ async function failSettling({ failures, userId }: { failures: number; userId: st
 
 describe("a completed call's review", () => {
   beforeEach(async () => {
-    vi.mocked(checkConversationObjectives)
-      .mockClear()
-      .mockResolvedValue(modelAnswer({ goodbye: false, met: ["Is it available?"] }));
-
     vi.mocked(writeConversationFeedback)
       .mockClear()
       .mockResolvedValue(modelAnswer({ ...FEEDBACK, understood: 1 }));
@@ -237,6 +232,5 @@ describe("a completed call's review", () => {
     });
 
     expect(writeConversationFeedback).toHaveBeenCalledOnce();
-    expect(checkConversationObjectives).not.toHaveBeenCalled();
   });
 });
