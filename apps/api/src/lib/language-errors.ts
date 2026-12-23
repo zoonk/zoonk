@@ -1,7 +1,7 @@
 import { type UsageDecision, isRefusedUsage } from "@zoonk/core/entitlements/contract";
 import { type ConnectLanguageConversationResult } from "@zoonk/core/language/conversations/connect-language-conversation";
 import { type endLanguageConversationConnection } from "@zoonk/core/language/conversations/end-language-conversation-connection";
-import { type redeemLiveCallSdp } from "@zoonk/core/language/conversations/redeem-live-call-sdp";
+import { type redeemLanguageCallSdp } from "@zoonk/core/language/conversations/redeem-language-call-sdp";
 import { type StartLanguageConversationResult } from "@zoonk/core/language/conversations/start-language-conversation";
 import { LESSON_PLAYER_ERROR_CODES } from "@zoonk/core/lesson-player/error-codes";
 import {
@@ -17,7 +17,7 @@ import { studySessionError } from "./study-session-errors";
 
 type RefusedConversation =
   | Exclude<ConnectLanguageConversationResult, { status: "ready" }>
-  | Exclude<Awaited<ReturnType<typeof redeemLiveCallSdp>>, { status: "ready" }>
+  | Exclude<Awaited<ReturnType<typeof redeemLanguageCallSdp>>, { status: "ready" }>
   | Exclude<Awaited<ReturnType<typeof endLanguageConversationConnection>>, { status: "ended" }>
   | Exclude<StartLanguageConversationResult, { status: "preparing" | "ready" }>;
 

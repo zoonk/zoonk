@@ -1,8 +1,11 @@
 import "server-only";
-import { getGptLiveVoice } from "@zoonk/ai/tasks/language/gpt-live/gpt-live-model";
+import { getGptLiveVoice } from "@zoonk/ai/tasks/live-calls/gpt-live/gpt-live-model";
 import { prisma } from "@zoonk/db";
-import { gptLive } from "../_utils/gpt-live-provider";
-import { canServerHangUp } from "../_utils/live-call-providers";
+import { gptLive } from "../../../live-calls/_utils/gpt-live-provider";
+import { canServerHangUp } from "../../../live-calls/_utils/live-call-providers";
+import { type LiveCallDeadlineScheduler } from "../../../live-calls/live-call-contract";
+import { type LiveCallScript } from "../../../live-calls/live-call-script-contract";
+import { type RedeemLiveCallSdpResult } from "../../../live-calls/redeem-live-call-sdp";
 import {
   type ConnectLanguageConversationResult,
   connectLanguageConversation,
@@ -11,9 +14,7 @@ import {
   type EndLanguageConversationConnectionResult,
   endLanguageConversationConnection,
 } from "../end-language-conversation-connection";
-import { type LiveCallDeadlineScheduler } from "../live-call-contract";
-import { type LiveCallScript } from "../live-call-script-contract";
-import { type RedeemLiveCallSdpResult, redeemLiveCallSdp } from "../redeem-live-call-sdp";
+import { redeemLanguageCallSdp } from "../redeem-language-call-sdp";
 import {
   type GptLiveEndResponse,
   type GptLiveSdpInput,
@@ -100,7 +101,7 @@ export function redeemGptLiveSdp({
 }): Promise<RedeemLiveCallSdpResult> {
   const { sdp, sessionConfig } = input;
   const turns = sessionConfig?.providerOptions?.zoonk?.turns;
-  return redeemLiveCallSdp({ ...call, input: { sdp, turns }, providers: [gptLive] });
+  return redeemLanguageCallSdp({ ...call, input: { sdp, turns }, providers: [gptLive] });
 }
 
 export async function endGptLiveCall(call: {

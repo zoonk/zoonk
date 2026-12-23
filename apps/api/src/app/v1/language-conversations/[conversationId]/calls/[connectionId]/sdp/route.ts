@@ -2,11 +2,11 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { conversationRefusalError } from "@/lib/language-errors";
 import { languageConversationConnectionPathParamsSchema } from "@/lib/openapi/schemas/language";
 import { readBody, readPathParams } from "@/lib/request-input";
+import { redeemLanguageCallSdp } from "@zoonk/core/language/conversations/redeem-language-call-sdp";
 import {
   type LiveCallSdpResponse,
   liveCallSdpInputSchema,
-} from "@zoonk/core/language/conversations/conversation-contract";
-import { redeemLiveCallSdp } from "@zoonk/core/language/conversations/redeem-live-call-sdp";
+} from "@zoonk/core/live-calls/live-call-setup-contract";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function redeemSdp(
@@ -18,7 +18,7 @@ async function redeemSdp(
     readPathParams(context, languageConversationConnectionPathParamsSchema),
   ]);
 
-  const result = await redeemLiveCallSdp({ ...path, input: body });
+  const result = await redeemLanguageCallSdp({ ...path, input: body });
 
   if (result.status !== "ready") {
     return conversationRefusalError(result);

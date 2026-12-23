@@ -7,32 +7,32 @@ import {
 } from "@zoonk/core/language/conversations/conversation-contract";
 import { CelebrationScope } from "@zoonk/ui/hooks/use-celebration";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
+import { CallProblem } from "../../live-call/call-problem";
+import { type CallSummary } from "../../live-call/live-call-so-far";
+import { type CallConnectionActions } from "../../live-call/use-call-connection";
+import { type TappedCallAudio } from "../../live-call/use-call-microphone";
+import { useCallRuns, useLiveCallRun } from "../../live-call/use-live-call-run";
 import { getEarnedBeats } from "../../session/story/story-beats";
 import { ExamSpeakingResult } from "../exam-speaking/exam-speaking-result";
-import { CallProblem } from "./call-problem";
+import { CallLimitScreen } from "./call-limit-screen";
 import { ConversationIntro } from "./conversation-intro";
 import { ConversationLive } from "./conversation-live";
 import { ConversationResult } from "./conversation-result";
-import { getDroppedCall } from "./dropped-call";
-import { DroppedCallScreen } from "./dropped-call-screen";
-import { type CallSoFar, newCallSoFar } from "./live-call-so-far";
+import { DroppedConversationScreen } from "./dropped-conversation-screen";
 import { holdSavedCall, useSavedCall } from "./saved-call";
 import { SpeakingMockResult } from "./speaking-mock-result";
-import { useCallLeave } from "./use-call-leave";
-import { type CallAudio, type TappedCallAudio } from "./use-call-microphone";
-import { useFirstStart } from "./use-connect-call";
-import { type LiveCallActions, useLiveCall } from "./use-live-call";
-
-export type { ConversationConnection } from "./use-call-connection";
-export type { TappedCallAudio } from "./use-call-microphone";
+import { useCallGoals } from "./use-call-goals";
+import { useTrackCallEnded } from "./use-track-call-ended";
 
 type ConversationCompletion =
   | { conversation: CompletedLanguageConversation; status: "completed" }
   | { status: "ended" | "failed" };
 
-export type ConversationActions = LiveCallActions & {
+export type ConversationActions = CallConnectionActions & {
+  /** Null when the check didn't run. */
+  checkObjectives: Parameters<typeof useCallGoals>[0]["checkObjectives"];
   complete: (
     input: Omit<LanguageConversationCompletionInput, "timeZone">,
   ) => Promise<ConversationCompletion>;
@@ -46,147 +46,107 @@ export type ConversationHrefs = {
   nextTask?: (task: string) => string;
 };
 
-type RunStart = "call" | "intro";
+const REFUSED = { status: "failed" } as const;
 
-type SaveState = "ended" | "failed" | "saving";
-
-const SAVE_FAILED = { status: "failed" } as const;
-
-function LiveCallRun({
+function LiveConversation({
   actions,
   callAudio,
   conversation,
-  earlier,
+  goals: { checkExchange, metLabels },
   hrefs,
   onRestart,
   onSaved,
-  startWith,
+  run: { earlier, startWith },
 }: {
   actions: ConversationActions;
   callAudio?: TappedCallAudio;
   conversation: LanguageConversationView;
-  earlier: CallSoFar;
+  goals: ReturnType<typeof useCallGoals>;
   hrefs: ConversationHrefs;
-  onRestart: (run: { earlier: CallSoFar; startWith: RunStart }) => void;
+  onRestart: ReturnType<typeof useCallRuns>["restart"];
   onSaved: (view: CompletedLanguageConversation) => void;
-  startWith: RunStart;
+  run: ReturnType<typeof useCallRuns>["run"];
 }) {
-  const title = conversation.title;
-  const call = useLiveCall({ actions, conversation, earlier, tappedAudio: callAudio });
-  const [saving, setSaving] = useState<SaveState | null>(null);
-  const { finish, start } = call;
+  const { examTask, kind, minutes, title } = conversation;
+  const onEnded = useTrackCallEnded(kind);
 
-  // A dropped call's reconnect may still be reserving: the next run must name its connection. Only
-  // the latest restart goes ahead, and none once the call was ended or the screen left.
-  const restarts = useRef(0);
+  const save = useCallback(
+    async (summary: CallSummary) => {
+      const completion = await actions.complete(summary).catch(() => REFUSED);
 
-  const restart = (next: RunStart) => {
-    restarts.current += 1;
-    const mine = restarts.current;
-    const settled = call.continuing ? call.settle() : Promise.resolve();
-
-    void settled.then(() => {
-      if (restarts.current === mine) {
-        onRestart({ earlier: call.getCallSoFar(), startWith: next });
+      if (completion.status !== "completed") {
+        return completion.status;
       }
-    });
-  };
 
-  const backToIntro = () => restart("intro");
-
-  const end = () => {
-    restarts.current += 1;
-    call.end(backToIntro);
-  };
-
-  useCallLeave((background) => {
-    restarts.current += 1;
-    call.leave(background, backToIntro);
-  });
-
-  const save = useCallback(async () => {
-    setSaving("saving");
-    const summary = await finish();
-
-    if (!summary) {
-      setSaving("failed");
-      return;
-    }
-
-    const completion = await actions.complete(summary).catch(() => SAVE_FAILED);
-
-    if (completion.status === "completed") {
       onSaved(completion.conversation);
-      return;
-    }
+      return "saved";
+    },
+    [actions, onSaved],
+  );
 
-    setSaving(completion.status);
-  }, [actions, finish, onSaved]);
-
-  const saved = useRef(false);
-
-  useEffect(() => {
-    if (call.phase === "ended" && !saved.current) {
-      saved.current = true;
-      void save();
-    }
-  }, [call.phase, save]);
-
-  useFirstStart(startWith, start);
-
-  const onStart = (audio: CallAudio | null) => void start({ audio });
-
-  const onRetry = () => restart("call");
-
-  const dropped = getDroppedCall(call);
+  const { call, dropped, end, ending, onIntro, retry, saveRefused, start } = useLiveCallRun({
+    actions,
+    earlier,
+    onRestart,
+    save,
+    startWith,
+    tappedAudio: callAudio,
+    task: { checkExchange, minutes, onEnded, timedCues: examTask?.cues },
+  });
 
   if (dropped) {
     return (
-      <DroppedCallScreen
+      <DroppedConversationScreen
         dropped={dropped}
-        kind={conversation.planned ? "checkpoint" : conversation.kind}
+        kind={conversation.planned ? "checkpoint" : kind}
         limit={call.limit}
         microphoneProblem={call.microphoneProblem}
         name={conversation.character.name}
         onEnd={end}
-        onRetry={onRetry}
-        onStart={onStart}
+        onRetry={retry}
+        onStart={start}
         title={title}
       />
     );
   }
 
-  const problem = { exitHref: hrefs.exit, onRetry, title };
-  const locked = conversation.locked || call.error === "plusRequired";
+  const problem = { exitHref: hrefs.exit, onRetry: retry, title };
+  const { error } = call;
+  const locked = conversation.locked || error === "plusRequired";
 
-  if (locked || (call.phase === "idle" && (startWith === "intro" || call.microphoneProblem))) {
+  if (locked || onIntro) {
     return (
       <ConversationIntro
         conversation={conversation}
         exitHref={hrefs.exit}
         locked={locked}
         microphoneProblem={call.microphoneProblem}
-        onStart={onStart}
+        onStart={start}
       />
     );
   }
 
-  if (saving === "ended") {
-    return <CallProblem {...problem} error={saving} limit={null} />;
+  if (saveRefused) {
+    return <CallProblem {...problem} error="ended" />;
   }
 
-  const ended = saving || call.phase === "ended";
+  const failure = ending ? null : error;
 
-  if (!ended && call.phase === "failed" && call.error !== "dropped") {
-    return <CallProblem {...problem} error={call.error} limit={call.limit} />;
+  if (failure === "limit") {
+    return <CallLimitScreen {...problem} limit={call.limit} />;
+  }
+
+  if (failure && failure !== "dropped") {
+    return <CallProblem {...problem} error={failure} />;
   }
 
   return (
     <ConversationLive
       call={call}
       conversation={conversation}
-      ending={ended ? { onRetry: () => void save(), state: saving ?? "saving" } : null}
-      grading={conversation.kind === "speakingMock" || conversation.examTask !== null}
+      ending={ending}
+      grading={kind === "speakingMock" || examTask !== null}
+      metLabels={metLabels}
       onEnd={end}
     />
   );
@@ -213,13 +173,9 @@ export function ConversationScreen({
   const start = useSavedCall(conversation);
   const [view, setView] = useState<CompletedLanguageConversation>(start.view);
 
-  const [run, setRun] = useState<{ attempt: number; earlier: CallSoFar; startWith: RunStart }>(
-    () => ({
-      attempt: 0,
-      earlier: newCallSoFar(conversation),
-      startWith: callAudio ? "call" : "intro",
-    }),
-  );
+  const { restart, run } = useCallRuns(callAudio ? "call" : "intro");
+  const { checkObjectives } = actions;
+  const goals = useCallGoals({ checkObjectives, conversation });
 
   const openedWithResult = useFirstValue(Boolean(conversation.result) && !start.held);
   const { result } = view;
@@ -305,16 +261,16 @@ export function ConversationScreen({
   }
 
   return (
-    <LiveCallRun
+    <LiveConversation
       actions={actions}
       callAudio={run.attempt === 0 ? callAudio : undefined}
       conversation={view}
-      earlier={run.earlier}
+      goals={goals}
       hrefs={hrefs}
       key={run.attempt}
-      onRestart={(next) => setRun((current) => ({ ...next, attempt: current.attempt + 1 }))}
+      onRestart={restart}
       onSaved={onSaved}
-      startWith={run.startWith}
+      run={run}
     />
   );
 }

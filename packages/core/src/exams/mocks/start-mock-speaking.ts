@@ -1,5 +1,4 @@
 import "server-only";
-import { areLiveCallsAvailable } from "../../language/conversations/_utils/live-call-providers";
 import { type PreparingCall } from "../../language/conversations/call-writing-contract";
 import {
   findExamSpeakingSetup,
@@ -7,6 +6,7 @@ import {
 } from "../../language/exam-speaking/_utils/exam-speaking-setup";
 import { getSpeakingSection } from "../../language/exam-speaking/get-speaking-section";
 import { type SpeakingSectionView } from "../../language/exam-speaking/speaking-contract";
+import { areLiveCallsAvailable } from "../../live-calls/_utils/live-call-providers";
 import { findOwnedMock } from "./_utils/owned-mock";
 
 export type StartMockSpeakingResult =

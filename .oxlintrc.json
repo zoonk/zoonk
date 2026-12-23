@@ -690,7 +690,7 @@
         "packages/ui/src/lib/held-press-script.ts",
         "packages/learn/src/speech/use-voice-recorder.ts",
         "packages/learn/src/speech/speech-player-provider.tsx",
-        "packages/learn/src/language/conversation/use-call-microphone.ts",
+        "packages/learn/src/live-call/use-call-microphone.ts",
         "packages/player/src/use-word-audio.ts",
         "packages/player/src/activities/_utils/activity-audio.ts",
         "packages/player/src/listening/microphone.ts",

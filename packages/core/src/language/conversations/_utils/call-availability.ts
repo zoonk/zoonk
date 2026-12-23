@@ -5,8 +5,8 @@ import { getUsageCounts } from "../../../entitlements/_utils/usage-counts";
 import { getEstimatedCostMicros } from "../../../entitlements/limits";
 import { getRequestInstant } from "../../../learner/facts/request-instant";
 import { readUsageTotals } from "../../../learner/facts/usage-totals";
+import { areLiveCallsAvailable } from "../../../live-calls/_utils/live-call-providers";
 import { toPracticeCallLengths } from "./call-lengths";
-import { areLiveCallsAvailable } from "./live-call-providers";
 
 export async function readCallAvailability() {
   "use cache: private";

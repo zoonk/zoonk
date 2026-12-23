@@ -7,7 +7,7 @@ import { useId } from "react";
 import { ListGroup } from "../../_components/list-group";
 import { PageSectionTitle } from "../../_components/page";
 import { SheetHeader } from "../../_components/sheet-header";
-import { SpeakButton } from "./conversation-parts";
+import { SpeakButton } from "./speak-button";
 
 function usePhrasesTitle(count: number): string {
   const t = useExtracted();

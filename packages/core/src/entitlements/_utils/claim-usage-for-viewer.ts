@@ -1,13 +1,9 @@
 import { type UsageKind } from "@zoonk/db";
-import { type LiveCallProvider } from "../../language/conversations/_utils/live-call-provider";
-import { type LiveCallReservationResult } from "../../language/conversations/live-call-contract";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { type UsageDecision } from "../contract";
 import { claimUsageInTransaction } from "./claim-usage-in-transaction";
 import { type EntitlementViewer } from "./entitlement-viewer";
 import { type ClaimSubject } from "./find-sponsor";
-import { refreshLiveCallViewer } from "./live-call-viewer";
-import { reserveLiveCall } from "./reserve-live-call";
 import { lockUsageForViewer } from "./usage-lock";
 
 type ClaimInput = {
@@ -59,32 +55,4 @@ export function claimUsageRecordForViewer({
     const result = { decision: claim.decision, recorded: claim.recorded };
     return claim.recorded ? result : unchanged(result);
   });
-}
-
-export async function claimLiveCallUsageForViewer(input: {
-  conversationId: string;
-  now: Date;
-  provider: LiveCallProvider;
-  viewer: EntitlementViewer;
-}): Promise<LiveCallReservationResult> {
-  return writeLearnerChange<LiveCallReservationResult>(
-    { userId: input.viewer.userId },
-    async (transaction) => {
-      await lockUsageForViewer({ transaction, userId: input.viewer.userId });
-
-      const viewer = await refreshLiveCallViewer({
-        isGuest: input.viewer.isGuest,
-        now: input.now,
-        transaction,
-        userId: input.viewer.userId,
-      });
-
-      if (!viewer) {
-        return unchanged({ status: "unauthorized" as const });
-      }
-
-      const result = await reserveLiveCall({ ...input, transaction, viewer });
-      return result.status === "reserved" ? result : unchanged(result);
-    },
-  );
 }
