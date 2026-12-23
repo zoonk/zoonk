@@ -211,10 +211,7 @@ function readAnswers({ answers }: SentDraft): Part {
 type SentQuestion = SentDraft["questions"][number];
 
 function toNewQuestion({ content, lessonId }: { content: JsonObject; lessonId: string }): Part {
-  return {
-    ...NOTHING,
-    fixes: [{ changes: [{ create: { ...content, lessonId }, model: "Item" }] }],
-  };
+  return { ...NOTHING, fixes: [{ changes: [{ create: { content, lessonId }, model: "Item" }] }] };
 }
 
 async function readQuestions({

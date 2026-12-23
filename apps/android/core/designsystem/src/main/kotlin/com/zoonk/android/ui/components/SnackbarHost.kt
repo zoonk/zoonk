@@ -14,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.zoonk.android.app.HoldsWork
 import com.zoonk.android.app.LocalSnackbarLayer
 import com.zoonk.android.app.SnackbarLayer
 import com.zoonk.android.ui.scaffold.PageSpan
@@ -58,6 +59,7 @@ fun SnackbarHost(
 internal fun SnackbarLayerOver(content: @Composable () -> Unit) {
     val under = LocalSnackbarLayer.current
 
+    HoldsWork()
     DisposableEffect(under) {
         under.cover()
         onDispose { under.uncover() }

@@ -44,7 +44,11 @@ struct BuddyAPI: BuddyAPIClient {
     try await clients.perform(token: token) { client in
       switch try await client.getCurrentUserBuddy(query: .init(timeZone: timeZone)) {
       case .ok(let response):
-        return try response.body.json
+        var status = try response.body.json
+        // Today lists the missions, from its own read.
+        status.goalMissions = nil
+        status.today?.missions = []
+        return status
       case .unauthorized:
         throw APIError.unauthorized
       case .badRequest, .internalServerError, .undocumented:
@@ -89,7 +93,16 @@ struct BuddyAPI: BuddyAPIClient {
     try await clients.perform(token: token) { client in
       switch try await client.listCurrentUserMilestones() {
       case .ok(let response):
-        return try response.body.json
+        var collection = try response.body.json
+        // A pair this version can't draw has no tile, and one that's earned somewhere it doesn't
+        // know has no start.
+        collection.glasses.removeAll { $0.glasses == .unrecognized }
+        for index in collection.glasses.indices {
+          if case .CollectionOpensUnknown = collection.glasses[index].opens?.value1 {
+            collection.glasses[index].opens = nil
+          }
+        }
+        return collection
       case .unauthorized:
         throw APIError.unauthorized
       case .internalServerError, .undocumented:

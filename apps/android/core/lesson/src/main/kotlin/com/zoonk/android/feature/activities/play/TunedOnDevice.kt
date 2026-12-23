@@ -2,7 +2,6 @@ package com.zoonk.android.feature.activities.play
 
 import android.content.Context
 import androidx.core.content.edit
-import com.zoonk.api.models.InstrumentId
 import java.util.concurrent.TimeUnit
 
 /** When this device last tuned each instrument, as main keeps it in the browser. */
@@ -11,11 +10,10 @@ internal class TunedOnDevice(
 ) {
     private val preferences = context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
-    fun needsTuning(instrument: InstrumentId): Boolean =
-        System.currentTimeMillis() - preferences.getLong(instrument.value, 0) > TUNED_FOR_MS
+    fun needsTuning(instrument: String): Boolean = System.currentTimeMillis() - preferences.getLong(instrument, 0) > TUNED_FOR_MS
 
-    fun keepTuned(instrument: InstrumentId) {
-        preferences.edit { putLong(instrument.value, System.currentTimeMillis()) }
+    fun keepTuned(instrument: String) {
+        preferences.edit { putLong(instrument, System.currentTimeMillis()) }
     }
 
     private companion object {

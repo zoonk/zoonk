@@ -1,10 +1,11 @@
-import { CourseLevel, sql } from "@zoonk/db";
+import { CourseLevel, type TransactionClient, sql } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
 import { conversationScenarioSchema } from "../../language/conversations/conversation-contract";
-import { isPrivateTo } from "../_utils/fix-scope";
+import { chaptersOwnedBy, lessonsOwnedBy } from "../../library/_utils/content-organization";
+import { type FixScope, isPrivateTo } from "../_utils/fix-scope";
 import { PRIVATE_CONTENT, toJson } from "../_utils/resolved-change";
-import { sharedRowHandler } from "./shared-row";
+import { changesField, sharedRowHandler } from "./shared-row";
 
 const text = z.string().trim().min(1);
 
@@ -15,16 +16,50 @@ const skillFields = {
   name: text,
 };
 
+/** A company renames what only its own lessons teach: any other skill is shared with everyone's. */
+async function skillProblem(
+  db: TransactionClient,
+  id: string,
+  scope: FixScope,
+): Promise<string | undefined> {
+  if (scope.kind === "staff") {
+    return undefined;
+  }
+
+  // Counted by whose they are, since Zoonk's own rows have no organization to compare.
+  const { organizationId } = scope;
+
+  const [lessons, ownLessons, chapters, ownChapters] = await Promise.all([
+    db.lessonSkill.count({ where: { skillId: id } }),
+    db.lessonSkill.count({
+      where: { lesson: { ...lessonsOwnedBy(organizationId), ownerId: null }, skillId: id },
+    }),
+    db.chapterSkill.count({ where: { skillId: id } }),
+    db.chapterSkill.count({
+      where: { chapter: { ...chaptersOwnedBy(organizationId), ownerId: null }, skillId: id },
+    }),
+  ]);
+
+  const isShared = lessons !== ownLessons || chapters !== ownChapters;
+  return isShared ? "Other people's lessons teach this too, so its name stays." : undefined;
+}
+
 export const skillSet = sharedRowHandler({
+  audience: "everyone",
+  company: {
+    rules:
+      "What a lesson teaches, as review and progress name it: get_lesson lists it under topics. Only one that no lesson outside the company teaches. level stays.",
+  },
   fields: skillFields,
-  load: async (db, id) => {
+  load: async (db, id, scope) => {
     const row = await db.skill.findUnique({ where: { id } });
 
     return (
       row && {
         problem:
-          (row.ownerId || row.visibility !== "public" ? PRIVATE_CONTENT : undefined) ||
-          (row.mergedIntoId ? `Use surviving Skill ${row.mergedIntoId}.` : undefined),
+          (isPrivateTo(scope, row) ? PRIVATE_CONTENT : undefined) ||
+          (row.mergedIntoId ? `Use surviving Skill ${row.mergedIntoId}.` : undefined) ||
+          (await skillProblem(db, id, scope)),
         roots: { skillIds: [id] },
         row: {
           description: row.description,
@@ -38,8 +73,12 @@ export const skillSet = sharedRowHandler({
   },
   model: "Skill",
   rules:
-    "Public unmerged skills with no owner. Identity stays; plans refresh on their next write. A new level is the band the skill is taught in from then on; its chapters in other bands keep it until a Chapter and Lesson setSkills fix takes it off them.",
+    "What a lesson teaches, as review and progress name it. Public unmerged skills with no owner. Identity stays; plans refresh on their next write. A new level is the band the skill is taught in from then on; its chapters in other bands keep it until a Chapter and Lesson setSkills fix takes it off them.",
   table: sql`skills`,
+  validate: (row, next, { scope }) =>
+    scope.kind === "company" && changesField({ next, row }, "level")
+      ? "level stays: it decides who gets the lesson."
+      : null,
   write: (tx, id, values) => {
     const data = z.object(skillFields).partial().parse(values);
 
@@ -110,10 +149,13 @@ export const tutorAnswerSet = sharedRowHandler({
   },
   model: "TutorSharedAnswer",
   rules:
-    "What the buddy answers on a screen when someone taps one of its suggestions, such as “Explain it more simply”. Current screens of published lessons only. Saved learner questions keep their own answer.",
+    "What the buddy answers on a current screen of a published lesson when someone taps one of its suggestions. Saved learner questions keep their own answer.",
   table: sql`tutor_shared_answers`,
-  write: (tx, id, values) =>
-    tx.tutorSharedAnswer.update({ data: { answer: text.parse(values.answer) }, where: { id } }),
+  write: (tx, id, values, { writer }) =>
+    tx.tutorSharedAnswer.update({
+      data: { answer: text.parse(values.answer), model: writer },
+      where: { id },
+    }),
 });
 
 export const mediaAltSet = sharedRowHandler({

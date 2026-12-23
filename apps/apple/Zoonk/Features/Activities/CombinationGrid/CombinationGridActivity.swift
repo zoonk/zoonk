@@ -46,7 +46,7 @@ private struct CombinationGridCanvas: View {
   }
   private var isLocked: Bool { isChecked || isReadOnly }
   private var output: String? { CombinationGrid.output(fields, check: context.check) }
-  private var isAllele: Bool { fields.rule == "alleles" }
+  private var isAllele: Bool { fields.rule == .alleles }
   private var isCompact: Bool { fields.columns.values.count > 3 }
 
   /// Cells the check's question counts, marked once checked (none for a filled-in grid, which is
@@ -247,15 +247,15 @@ private struct CombinationGridCanvas: View {
     let columns = fields.columns.values.joined(separator: ", ")
 
     switch fields.rule {
-    case "alleles":
+    case .alleles:
       return Text(
         "A Punnett square for \(fields.title): \(fields.rows.label) (\(fields.rows.values.joined())) down the side, \(fields.columns.label) (\(fields.columns.values.joined())) across the top.",
         tableName: "Activities")
-    case "sum":
+    case .sum:
       return Text(
         "\(fields.title): \(fields.rows.label) (\(rows)) down the side, \(fields.columns.label) (\(columns)) across the top, each square their sum.",
         tableName: "Activities")
-    default:
+    case .product:
       return Text(
         "\(fields.title): \(fields.rows.label) (\(rows)) down the side, \(fields.columns.label) (\(columns)) across the top, each square their product.",
         tableName: "Activities")
@@ -332,7 +332,7 @@ private struct CombinationGridCanvas: View {
       let columns = fields.columns.values
       let row = fields.rows.values[activeCell / columns.count]
       let column = columns[activeCell % columns.count]
-      let symbol = fields.rule == "sum" ? "+" : "×"
+      let symbol = fields.rule == .sum ? "+" : "×"
       Text(verbatim: "\(row) \(symbol) \(column)")
         .typeStyle(.reading.weight(.semibold))
         .opacity(isChecked ? 0 : 1)

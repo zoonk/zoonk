@@ -44,11 +44,13 @@ export async function toolBrowser(user: { email: string; password: string }): Pr
 export async function askToConnect({
   browser,
   clientId = TOOL_CLIENT_ID,
+  hasProof = true,
   redirectUri = TOOL_CALLBACK,
   scope,
 }: {
   browser: Headers;
   clientId?: string;
+  hasProof?: boolean;
   redirectUri?: string;
   scope?: string;
 }): Promise<{ url: URL; verifier: string }> {
@@ -59,12 +61,14 @@ export async function askToConnect({
   const answer = await auth.api.oauth2Authorize({
     body: {
       client_id: clientId,
-      code_challenge: createHash("sha256").update(verifier).digest("base64url"),
-      code_challenge_method: "S256",
       redirect_uri: redirectUri,
       resource: MCP_URL,
       response_type: "code",
       state: "a-state",
+      ...(hasProof && {
+        code_challenge: createHash("sha256").update(verifier).digest("base64url"),
+        code_challenge_method: "S256",
+      }),
       ...(scope && { scope }),
     },
     headers,

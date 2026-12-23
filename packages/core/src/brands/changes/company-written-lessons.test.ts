@@ -4,8 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { signBrandChanges, signInAs, signInWithPasskey } from "../../_test-utils/brand-member";
 import { logInCommandLine, sendNoToken } from "../../_test-utils/brand-tool";
 import { listCharges, payingCompany, setAiPrice } from "../../_test-utils/company-learner";
+import { mockSiteSession } from "../../_test-utils/mock-session";
 import { prepareCourseGoalPlan } from "../../goals/prepare-course-goal-plan";
-import { startCoursePath } from "../../goals/start-course-goal";
 import { checkLessonStep } from "../../lesson-player/check-lesson-step";
 import { completeLibraryLesson } from "../../lesson-player/complete-library-lesson";
 import { startLibraryLesson } from "../../lesson-player/start-library-lesson";
@@ -13,6 +13,10 @@ import { claimLibraryGeneration } from "../../library/claims/generation-claim";
 import { completeLessonContent } from "../../library/generation/lesson-generation-state";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { LESSON_GUIDE } from "../capabilities/_utils/lesson-guide";
+import { PUBLIC_PROBLEM } from "../problems/_utils/answered-problem";
+import { startBrandPlan } from "../problems/start-brand-plan";
+import { startBrandRequest } from "../problems/start-brand-request";
+import { saveConsent } from "../sites/_utils/save-consent";
 import { approveBrandChanges } from "./decide-brand-changes";
 import { getBrandChangeReview } from "./get-brand-change-review";
 import { checkBrandChanges, proposeBrandChanges } from "./propose-brand-changes";
@@ -130,25 +134,28 @@ function readScreens(lessonId: string) {
   });
 }
 
-async function customerOf(company: Company, courseId: string) {
-  const user = await userFixture();
-  await signInAs(user);
-  const started = await startCoursePath({ courseId, input: { timeZone: "UTC" } });
-  const goalId = "goal" in started ? started.goal.id : "";
-
-  await Promise.all([
-    prepareCourseGoalPlan({ goalId }),
-    prisma.goal.update({ data: { organizationId: company.organizationId }, where: { id: goalId } }),
-    prisma.brandPerson.create({
-      data: {
-        consentedAt: new Date(),
-        currentGoalId: goalId,
-        organizationId: company.organizationId,
-        userId: user.id,
-      },
+/** Someone picks it on the company's page, by what it helps with. */
+async function customerOf({ organization, organizationId }: Company, words: string) {
+  const [user, problem] = await Promise.all([
+    userFixture(),
+    prisma.brandProblem.findFirstOrThrow({
+      where: { ...PUBLIC_PROBLEM, organizationId, title: words },
     }),
   ]);
 
+  // Its notice comes before anything else there.
+  await saveConsent({ organizationId, userId: user.id });
+  mockSiteSession({ organizationId, userId: user.id });
+
+  const asked = await startBrandRequest({
+    brandSlug: organization.slug,
+    input: { language: "en", problemId: problem.id },
+  });
+
+  const requestId = "request" in asked ? asked.request.id : "";
+  const started = await startBrandPlan({ agreed: true, requestId });
+  const goalId = "goal" in started ? started.goal.id : "";
+  await prepareCourseGoalPlan({ goalId });
   return { goalId, user };
 }
 
@@ -241,11 +248,7 @@ describe("lessons a company's own AI writes", () => {
 
     await expect(claim(lesson.id)).resolves.toBe("completed");
 
-    const { homeCourseId } = await prisma.chapter.findUniqueOrThrow({
-      where: { id: lesson.homeChapterId ?? "" },
-    });
-
-    const { goalId, user } = await customerOf(theirs, homeCourseId ?? "");
+    const { goalId, user } = await customerOf(theirs, "Your first ride");
 
     await expect(study({ goalId, lessonId: lesson.id })).resolves.toMatchObject({
       status: "completed",
@@ -262,7 +265,10 @@ describe("lessons a company's own AI writes", () => {
       }),
     ]);
 
-    expect(holds.map((hold) => hold.workKey.split(":")[0])).toStrictEqual(["finish"]);
+    // Making a plan sets a little aside too. Neither is for writing.
+    const held = new Set(holds.map((hold) => hold.workKey.split(":")[0]));
+
+    expect(held).toStrictEqual(new Set(["finish", "goal"]));
     expect(charges.map((charge) => charge.kind)).toStrictEqual(["lesson"]);
     expect(owed).toStrictEqual([]);
   });
@@ -326,6 +332,44 @@ describe("lessons a company's own AI writes", () => {
 
     await expect(findLesson(theirs)).resolves.toMatchObject({ contentStatus: "completed" });
     await expect(readScreens(lesson.id)).resolves.toHaveLength(5);
+  });
+
+  it("keep what the company wrote beside a screen when its words change", async () => {
+    const theirs = await payingBrand();
+    await approve(theirs, await suggest(theirs, course([{ ...OUTLINE, ...screens }])));
+    const lesson = await findLesson(theirs);
+    const steps = await readScreens(lesson.id);
+    const screen = steps.find(({ kind }) => kind === "explanation");
+    const answer = "Raise it until your leg is straight.";
+    const create = { answer, stepId: screen?.id, suggestion: "simpler" };
+    const batchId = await suggest(theirs, { create, model: "TutorSharedAnswer" });
+
+    await signInAs(theirs.owner);
+
+    // A lesson has many screens, so the approver is told which one it answers.
+    await expect(getBrandChangeReview({ batchId })).resolves.toMatchObject({
+      changes: [{ items: [{ after: "A low saddle hurts" }, {}, {}, { after: answer }] }],
+    });
+
+    await approve(theirs, batchId);
+
+    const set = { content: { text: "Her saddle is too low.", title: "A low saddle hurts" } };
+    await approve(theirs, await suggest(theirs, { id: screen?.id, model: "Step", set }));
+
+    const list = steps.map(({ id }) => ({
+      id,
+      ...(id === screen?.id && { content: { text: "It's too low.", title: "Low" } }),
+    }));
+
+    const setScreens = { screens: list, version: 1 };
+    await approve(theirs, await suggest(theirs, { id: lesson.id, model: "Lesson", setScreens }));
+
+    await expect(
+      prisma.tutorSharedAnswer.findMany({
+        select: { answer: true },
+        where: { step: { ...CURRENT_STEPS, lessonId: lesson.id } },
+      }),
+    ).resolves.toStrictEqual([{ answer }]);
   });
 
   it("are refused, naming the lesson, the screen and the fix, when nobody could learn from them", async () => {

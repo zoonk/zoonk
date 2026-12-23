@@ -18,6 +18,7 @@ import com.zoonk.android.data.SignInResult
 import com.zoonk.android.feature.missions.MissionMoments
 import com.zoonk.android.feature.onboarding.setup.LevelChoice
 import com.zoonk.android.feature.profile.profileQuestion
+import com.zoonk.android.feature.questions.requireAskable
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitPeriod
 import com.zoonk.android.ui.components.LimitTier
@@ -671,9 +672,11 @@ class OnboardingStore(
     ): WriteOutcome<T> = cache.outcome(invalidating, replacing, refuse, shows, write)
 
     val placements =
-        cache.keyed<String, Placement>(Audience.SignedIn, setOf(DataDomain.Goals, DataDomain.LearnerModel)) { session, goalId ->
-            session?.let { api.placement(it, goalId) }
-        }
+        cache.keyed<String, Placement>(
+            Audience.SignedIn,
+            setOf(DataDomain.Goals, DataDomain.LearnerModel),
+            needs = { requireAskable(listOfNotNull(it.next), it.trueFalseLabels) },
+        ) { session, goalId -> session?.let { api.placement(it, goalId) } }
 
     suspend fun answerPlacement(
         goalId: String,

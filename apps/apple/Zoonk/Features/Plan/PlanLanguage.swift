@@ -63,15 +63,15 @@ struct LessonLevelValue: View {
 extension LanguageStanding.Level {
   fileprivate var direction: String? {
     switch trend {
-    case "up":
+    case .up:
       String(
         localized: "up since you started", table: "Plan",
         comment: "VoiceOver after a rising estimate")
-    case "down":
+    case .down:
       String(
         localized: "down since you started", table: "Plan",
         comment: "VoiceOver after a falling estimate")
-    default: nil
+    case .same, nil: nil
     }
   }
 
@@ -79,19 +79,19 @@ extension LanguageStanding.Level {
   /// language.
   fileprivate var estimate: String {
     switch skill {
-    case "reading":
+    case .reading:
       String(
         localized: "Estimated reading level: \(label)", table: "Plan",
         comment: "What VoiceOver says for a skill's row; the argument is a CEFR level, such as B2")
-    case "listening":
+    case .listening:
       String(
         localized: "Estimated listening level: \(label)", table: "Plan",
         comment: "What VoiceOver says for a skill's row; the argument is a CEFR level, such as B2")
-    case "speaking":
+    case .speaking:
       String(
         localized: "Estimated speaking level: \(label)", table: "Plan",
         comment: "What VoiceOver says for a skill's row; the argument is a CEFR level, such as B2")
-    default:
+    case .writing:
       String(
         localized: "Estimated writing level: \(label)", table: "Plan",
         comment: "What VoiceOver says for a skill's row; the argument is a CEFR level, such as B2")
@@ -259,9 +259,9 @@ private struct SkillLevelGrid: View {
             .accessibilityHidden(true)
           HStack(spacing: 2) {
             Text(verbatim: level.label).typeStyle(.data.weight(.medium))
-            Image(systemName: level.trend == "down" ? "arrow.down" : "arrow.up")
+            Image(systemName: level.trend == .down ? "arrow.down" : "arrow.up")
               .typeStyle(.body)
-              .foregroundStyle(level.trend == "up" ? Color.successText : Color.mutedForeground)
+              .foregroundStyle(level.trend == .up ? Color.successText : Color.mutedForeground)
               .opacity(level.direction == nil ? 0 : 1)
           }
           .gridColumnAlignment(.trailing)
@@ -280,7 +280,7 @@ private struct SkillLevelGrid: View {
   }
 
   private func name(_ level: LanguageStanding.Level) -> some View {
-    Text(verbatim: languageSkillName(level.skill))
+    Text(verbatim: languageSkillName(level.skill.rawValue))
       .typeStyle(.rowTitle)
       .accessibilityLabel(Text(verbatim: level.estimate))
       .accessibilityValue(Text(verbatim: level.direction ?? ""))

@@ -24,7 +24,6 @@ import { checkWordPronunciationTask } from "./check-word-pronunciation/task";
 import { citeMaterialTask } from "./cite-material/task";
 import { compareReleaseLessonsTask } from "./compare-release-lessons/task";
 import { conversationFeedbackTask } from "./conversation-feedback/task";
-import { conversationObjectivesTask } from "./conversation-objectives/task";
 import { conversationScenarioTask } from "./conversation-scenario/task";
 import { courseDetailsTask } from "./course-details/task";
 import { courseIconTask } from "./course-icon/task";
@@ -349,7 +348,6 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       examSpeakingCardTask,
       conversationFeedbackTask,
       callGoodbyeTask,
-      conversationObjectivesTask,
       liveConversationTask,
       speakingScoreTask,
     ],

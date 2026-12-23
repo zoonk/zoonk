@@ -66,7 +66,7 @@ describe(findPlainTextProblems, () => {
       characterBrief,
       hintPairs: [{ meaning: "The **station**", phrase: "M&uuml;nchen" }],
       hints: ["M&uuml;nchen"],
-      objectives: [{ description: "Ask for a room.", label: "<b>Book</b>" }],
+      objectives: [{ description: "Ask for a room.", label: "<b>Book</b>", lines: ["Hi"] }],
       openingLine: "Hi",
       situation: "Book a room",
       title: "M&uuml;nchen",

@@ -147,7 +147,6 @@ export function StuckIdea() {
 
   return (
     <IdeaField
-      flip
       headline={t.rich({
         description:
           "On the companies' site: a company sees which problems its customers have most. <em> marks the part on its own line.",
@@ -183,6 +182,7 @@ export function PeopleIdea() {
 
   return (
     <IdeaField
+      flip
       headline={t.rich({
         description:
           "On the companies' site: a company sees the people learning on its page. <em> marks the part on its own line.",
@@ -217,7 +217,6 @@ export function HiringIdea() {
 
   return (
     <IdeaField
-      flip
       headline={t.rich({
         description:
           "On the companies' site: people prepare for a company's job openings on its page, so they already know its product. <em> marks the part on its own line.",

@@ -6,10 +6,16 @@ Your AI can turn what you already have, such as your help center or a manual, in
 
 ## What to say
 
-- Turn our help center into a course for new customers.
-- Write a lesson on setting up the new kettle, from this manual.
-- Write the lessons in our returns course that nobody wrote yet.
-- Make the third lesson shorter, and add a question about the filter.
+These are examples:
+
+> - Turn our help center into a course for new customers.
+> - Write a lesson on setting up the new kettle, from this manual.
+> - Write the lessons in our returns course that nobody wrote yet.
+> - Make the third lesson shorter, and add a question about the filter.
+> - Write three more practice questions for this lesson.
+> - Change what the buddy says when someone asks for a simpler explanation of this screen.
+
+It can read, change and remove everything in your lessons: each screen, the reasons behind each answer, the questions asked later, pictures and what they say for people who can't see them, sources, and the buddy's ready answers.
 
 Give it the material, or a link to it. It should use only facts from there, so tell it when something isn't written down.
 
@@ -17,7 +23,7 @@ Give it the material, or a link to it. It should use only facts from there, so t
 
 Your AI gives you a link. Each lesson is listed with how many screens it has: open one to read every word people will see, with the right answers marked. Nothing is on your page until you approve it, all at once, with your passkey.
 
-Something wrong? Turn it down, tell your AI what to change, and it suggests it again. After it's published, you can fix any line in your dashboard, or undo it all.
+Something wrong? Turn it down, tell your AI what to change, and it suggests it again. After it's published, you can change anything in your dashboard, or undo it all.
 
 ## What it costs
 

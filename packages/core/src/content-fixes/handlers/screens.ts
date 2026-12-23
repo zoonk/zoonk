@@ -2,6 +2,7 @@ import { isDeepStrictEqual } from "node:util";
 import { type TransactionClient, sql } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
+import { COMPANY_WRITER } from "../../library/courses/whole-course";
 import { loadLessonDataTables } from "../../library/data-tables/load-data-tables";
 import { owedClipsData } from "../../library/lessons/screen-clips";
 import { type DataTables } from "../../library/quality/_utils/table-cells";
@@ -152,11 +153,14 @@ function resolveContent({
   };
 }
 
+/** What a model wrote from a screen goes with its old words. What a company wrote is its own to change. */
+const BY_MODEL = { model: { not: COMPANY_WRITER } };
+
 /** What a screen fix deletes: answers explained and tutor answers shared, written from the old screen. */
 export async function writtenFromScreen(db: TransactionClient, stepId: string) {
   const [explanations, tutorAnswers] = await Promise.all([
-    db.answerExplanation.count({ where: { stepId } }),
-    db.tutorSharedAnswer.count({ where: { stepId } }),
+    db.answerExplanation.count({ where: { ...BY_MODEL, stepId } }),
+    db.tutorSharedAnswer.count({ where: { ...BY_MODEL, stepId } }),
   ]);
 
   return [
@@ -173,8 +177,9 @@ export async function deleteWrittenFromScreens(
   tx: TransactionClient,
   stepIds: readonly string[],
 ): Promise<void> {
-  await tx.answerExplanation.deleteMany({ where: { stepId: { in: [...stepIds] } } });
-  await tx.tutorSharedAnswer.deleteMany({ where: { stepId: { in: [...stepIds] } } });
+  const where = { ...BY_MODEL, stepId: { in: [...stepIds] } };
+  await tx.answerExplanation.deleteMany({ where });
+  await tx.tutorSharedAnswer.deleteMany({ where });
 }
 
 async function withWrittenFromScreen<Stored>(
@@ -248,6 +253,9 @@ const contentStored = z.object({
 const SCREEN_RULES =
   "A current screen of a published lesson, of any kind; send the whole content. It keeps its fields, ids, option count and order (setOptions changes options), references and picture requests, and changes what learners read before answering or which answer is right, never both, except a language exercise's words (fillBlank, multipleChoice, matchColumns…), which may change together. A screen with a numeric practice question changes in the same fix as that Item, as the question draws it. A spoken screen's sentence fields and a word or sentence screen change with their Word or Sentence. An explanation or worked example whose text changes gets the example box and underline it lacks marked at proposal. Its saved answer explanations and shared tutor answers are deleted. A learner who started the lesson before the fix is never marked wrong for it.";
 
+const COMPANY_SCREEN_RULES =
+  "One screen's words; send its whole content, as get_lesson shows it. It keeps its kind, fields, ids, option count and order (setOptions changes options), and changes what people read before answering or which answer is right, never both. Its practice question changes with it. What our AI had answered about the old words is deleted; what the company wrote stays, so check it still fits. Someone who already started the lesson is never marked wrong for the change.";
+
 export const stepSet = defineFixHandler({
   apply: async (tx, stored, context) => {
     const content = contentOf(stored.fields);
@@ -268,6 +276,7 @@ export const stepSet = defineFixHandler({
   op: "set",
   planRoots: ({ checkItemId }) => ({ itemIds: checkItemId ? [checkItemId] : [] }),
   proposal: {
+    company: { rules: COMPANY_SCREEN_RULES },
     fields: ["content"],
     rules: SCREEN_RULES,
     schema: z.strictObject({ id: idSchema, model: z.literal("Step"), set: setFieldsSchema }),

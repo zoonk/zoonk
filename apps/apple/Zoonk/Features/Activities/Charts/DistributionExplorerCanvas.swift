@@ -13,14 +13,17 @@ struct DistributionExplorerFields: Decodable, Hashable, Sendable {
     init(from decoder: any Decoder) throws {
       let container = try decoder.container(keyedBy: CodingKeys.self)
 
-      if try container.decode(String.self, forKey: .kind) == "uniform" {
+      switch try container.decode(String.self, forKey: .kind) {
+      case "uniform":
         self = .uniform(
           min: try container.decode(Double.self, forKey: .min),
           max: try container.decode(Double.self, forKey: .max))
-      } else {
+      case "normal":
         self = .normal(
           mean: try container.decode(Double.self, forKey: .mean),
           sd: try container.decode(Double.self, forKey: .sd))
+      default:
+        throw UnsupportedAPIEnum()
       }
     }
   }

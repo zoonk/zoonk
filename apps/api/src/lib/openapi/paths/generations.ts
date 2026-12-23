@@ -47,6 +47,7 @@ export const generationPaths = {
       },
       security: PUBLIC_SECURITY,
       summary: "Stream generation events (SSE)",
+      "x-events": "GenerationEvent",
     },
   },
 };

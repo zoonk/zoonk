@@ -7,6 +7,7 @@ import { type Json, type Resolution, refuse, toJson } from "../_utils/resolved-c
 import { bankedCheckRef, screenSelect, syncStepCheckQuestion } from "./check-question";
 import { defineFixHandler, fieldChangeSchema, idSchema } from "./fix-handler";
 import { prepareOptions } from "./option-collections";
+import { deleteWrittenFromScreens, writtenFromScreen } from "./screens";
 
 const pictureSchema = z.object({ mediaAssetId: idSchema, optionId: z.string() });
 
@@ -72,13 +73,12 @@ async function resolve(db: TransactionClient, proposed: Proposed): Promise<Resol
     return refuse("An option picture's asset no longer exists or is not public.");
   }
 
-  const [pictures, explanations, tutorAnswers] = await Promise.all([
+  const [pictures, written] = await Promise.all([
     db.stepOptionPicture.findMany({
       select: { mediaAssetId: true, optionId: true },
       where: { optionId: { in: result.removedIds }, stepId },
     }),
-    db.answerExplanation.count({ where: { stepId } }),
-    db.tutorSharedAnswer.count({ where: { stepId } }),
+    writtenFromScreen(db, stepId),
   ]);
 
   return {
@@ -88,12 +88,7 @@ async function resolve(db: TransactionClient, proposed: Proposed): Promise<Resol
       ...(pictures.length > 0
         ? [{ count: pictures.length, kind: "optionPicturesUnlinked" as const, stepId }]
         : []),
-      ...(explanations
-        ? [{ count: explanations, kind: "answerExplanationsDeleted" as const, stepId }]
-        : []),
-      ...(tutorAnswers
-        ? [{ count: tutorAnswers, kind: "tutorAnswersDeleted" as const, stepId }]
-        : []),
+      ...written,
     ],
     ok: true,
     stored: {
@@ -124,8 +119,7 @@ export const stepSetOptions = defineFixHandler({
     });
 
     const stepId = updated.id;
-    await tx.answerExplanation.deleteMany({ where: { stepId } });
-    await tx.tutorSharedAnswer.deleteMany({ where: { stepId } });
+    await deleteWrittenFromScreens(tx, [stepId]);
 
     await syncStepCheckQuestion(tx, updated);
 

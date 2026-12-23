@@ -705,7 +705,7 @@ final class MaterialComposerTests: XCTestCase {
         tier: "free",
         items: [
           .init(
-            kind: "upload", remaining: 4, dailyLimit: nil, rollingLimit: nil, totalLimit: 10,
+            kind: .upload, remaining: 4, dailyLimit: nil, rollingLimit: nil, totalLimit: 10,
             usedToday: 6, usedLast30Days: 6, usedTotal: 6, availableAt: nil)
         ]))
 
@@ -723,7 +723,7 @@ final class MaterialComposerTests: XCTestCase {
         tier: "free",
         items: [
           .init(
-            kind: "upload", remaining: 0, dailyLimit: nil, rollingLimit: 10, totalLimit: nil,
+            kind: .upload, remaining: 0, dailyLimit: nil, rollingLimit: 10, totalLimit: nil,
             usedToday: 0, usedLast30Days: 10, usedTotal: 10, availableAt: .distantPast)
         ]))
     XCTAssertNil(MaterialComposer().shownUploads(allowance))

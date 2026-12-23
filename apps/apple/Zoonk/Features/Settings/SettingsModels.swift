@@ -191,7 +191,7 @@ struct PlanAllowance: Equatable, Sendable {
   /// A free learner's uploads from three left, with the limit once none are; `spent` counts the
   /// uploads a page started since this read.
   func shownUploads(spent: Int = 0) -> (allowance: Allowance, limit: HelpLimit?)? {
-    items?.spending(spent, of: "upload").shown("upload")
+    items?.spending(spent, of: .upload).shown(.upload)
   }
 }
 
@@ -252,9 +252,12 @@ extension PlanAllowance {
         availableAt: goals?.availableAt),
       items: LearnerAllowance(
         tier: allowance.tier.rawValue,
-        items: allowance.items.map { item in
-          LearnerAllowance.Item(
-            kind: item.kind.rawValue, remaining: item.remaining, dailyLimit: item.dailyLimit,
+        items: allowance.items.compactMap { item in
+          guard let kind = LearnerAllowance.Item.Kind(rawValue: item.kind.rawValue) else {
+            return nil
+          }
+          return LearnerAllowance.Item(
+            kind: kind, remaining: item.remaining, dailyLimit: item.dailyLimit,
             rollingLimit: item.rollingLimit, totalLimit: item.totalLimit,
             usedToday: item.usedToday, usedLast30Days: item.usedLast30Days,
             usedTotal: item.usedTotal, availableAt: item.availableAt)

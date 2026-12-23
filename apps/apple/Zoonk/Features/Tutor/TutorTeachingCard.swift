@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct TutorTeachingCard: View {
+  @Environment(\.activityRenderers) private var renderers
   @Environment(\.tutorPrimaryAction) private var primaryAction
 
   let change: Components.Schemas.TeachingChange
@@ -10,15 +11,25 @@ struct TutorTeachingCard: View {
 
   @AccessibilityFocusState private var isResultFocused: Bool
 
+  private var ready: ActivityExploreContent? {
+    guard figure?.status == .ready, let content = figure?.content?.value1,
+      renderers.drawing(content) != nil
+    else { return nil }
+    return content
+  }
+
   private var request: VisitRequest<TutorPlanDecisions.Outcome>? { decisions[change.id] }
 
   var body: some View {
     VStack(alignment: .leading, spacing: 16) {
       if let figure, figure.status == .drawing || figure.status == .ready {
-        if figure.status == .ready, let content = figure.content?.value1 {
+        if let content = ready {
           LessonFigureView(content: content)
             .environment(decisions.preview(for: figure.id))
             .frame(minHeight: change.form == .table ? 184 : nil, alignment: .top)
+        } else if figure.status == .ready, figure.content != nil {
+          Text.cantShowYet
+            .typeStyle(.body)
         } else {
           drawing
         }
@@ -36,7 +47,7 @@ struct TutorTeachingCard: View {
         block.frame(height: 44).accessibilityHidden(true)
       } else if change.canApply,
         figure == nil || figure?.status == .failed
-          || (figure?.status == .ready && figure?.content != nil)
+          || ready != nil
       {
         BusyButton(isBusy: request?.isRunning == true) {
           answer(.applied)
@@ -113,7 +124,7 @@ struct TutorTeachingCard: View {
 }
 
 extension Components.Schemas.TeachingChange.FormPayload {
-  fileprivate var title: LocalizedStringResource? {
+  var title: LocalizedStringResource? {
     switch self {
     case .diagram, .explorable:
       LocalizedStringResource("Diagrams", table: "Tutor", comment: "Title of a requested diagram.")

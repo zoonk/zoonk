@@ -152,6 +152,21 @@ extension TypeStyle {
   static let letterReadout = TypeStyle(
     size: 48, relativeTo: .largeTitle, weight: .semibold, tracking: -0.04, lineHeight: 1)
 
+  static let posterLineHeight = 1.02
+
+  /// The public site's `st-headline`, on the update screen's poster only, at the size its layout
+  /// fits to the screen and the text size.
+  static func poster(_ size: Double) -> TypeStyle {
+    TypeStyle(
+      size: size, relativeTo: .largeTitle, weight: .bold, tracking: -0.05,
+      lineHeight: posterLineHeight)
+  }
+
+  /// The words of the poster's button, at the size its layout fits.
+  static func posterButton(_ size: Double) -> TypeStyle {
+    TypeStyle(size: size, relativeTo: .body, weight: .semibold, tracking: -0.02)
+  }
+
   func weight(_ weight: Font.Weight) -> TypeStyle {
     var style = self
     style.weight = weight

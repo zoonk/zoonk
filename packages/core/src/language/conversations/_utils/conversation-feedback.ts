@@ -19,14 +19,11 @@ import {
 import { getMetObjectives } from "../conversation-rules";
 import { getSpeakingMockOverall, getSpeakingMockRating } from "../speaking-mock-format";
 import { type SavedScenario } from "./conversation-view";
-import { runObjectiveCheck } from "./objective-check";
+import { findFinishedMockParts } from "./finished-mock-parts";
 
 type ReviewInput = {
   level: CefrLevel;
-  row: Pick<
-    LanguageConversation,
-    "goalId" | "language" | "objectivesMet" | "targetLanguage" | "targetRegion"
-  >;
+  row: Pick<LanguageConversation, "language" | "targetLanguage" | "targetRegion">;
   scenario: SavedScenario;
   spokenSeconds: number;
   turns: ConversationTurn[];
@@ -139,41 +136,29 @@ async function writeFeedback({
   return write();
 }
 
-export function getExamTaskObjectives({
-  scenario,
+/** The parts of a call that ended: a mock's by its script, an exam task's once they spoke. */
+export function getFinishedParts({
+  objectivesMet,
+  scenario: { mock, objectives = [] },
   turns,
 }: {
+  objectivesMet: string[];
   scenario: SavedScenario;
   turns: ConversationTurn[];
 }): string[] {
+  if (mock) {
+    const { finished } = findFinishedMockParts({ ended: true, parts: mock.parts, turns });
+    return getMetObjectives({ labels: [...objectivesMet, ...finished], objectives });
+  }
+
   const spoke = turns.some((turn) => turn.speaker === "learner");
-
-  return spoke && scenario.objectives
-    ? scenario.objectives.map((objective) => objective.label)
-    : [];
+  return spoke ? objectives.map((objective) => objective.label) : [];
 }
 
-async function findObjectivesMet(input: ReviewInput): Promise<string[]> {
-  const { met } = await runObjectiveCheck(input);
-
-  return getMetObjectives({
-    labels: [...input.row.objectivesMet, ...met],
-    objectives: input.scenario.objectives ?? [],
-  });
-}
-
-/** A live call's objectives are checked again on the whole call; an exam task's need no model. */
-export function checkReviewedObjectives(input: ReviewInput): Promise<string[]> {
-  return input.scenario.examTask
-    ? Promise.resolve(getExamTaskObjectives(input))
-    : findObjectivesMet(input);
-}
-
-/** An exam's score doesn't read the objectives, so it's written alongside their check. */
 export type ExamScore = { exam: false } | { exam: true; feedback: WrittenFeedback | null };
 
 export async function scoreReviewedExam(input: ReviewInput): Promise<ExamScore> {
-  const { exam, examTask } = input.scenario;
+  const { examTask, mock } = input.scenario;
 
   if (examTask) {
     const feedback = await writeFeedback({
@@ -184,10 +169,10 @@ export async function scoreReviewedExam(input: ReviewInput): Promise<ExamScore> 
     return { exam: true, feedback };
   }
 
-  if (exam) {
+  if (mock) {
     const feedback = await writeFeedback({
       turns: input.turns,
-      write: () => writeMockFeedback({ exam, input }),
+      write: () => writeMockFeedback({ exam: mock.exam, input }),
     });
 
     return { exam: true, feedback };

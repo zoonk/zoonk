@@ -2,6 +2,7 @@
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { withoutDeprecated, withoutEvents } from "./contract-parts.mts";
 import { prepareNativeEnums } from "./native-enum-tags.mts";
 import { type NativeDocument } from "./native-union-names.mts";
 
@@ -9,12 +10,22 @@ export type NativePlatform = "android" | "apple";
 
 export const CONTRACT_PATH = path.join(import.meta.dirname, "openapi.json");
 
-/** The contract as one platform's client generator needs it. */
+/** A contract with the names and shapes one platform's client generator needs. */
+export function prepareContract(contract: object, platform: NativePlatform): NativeDocument {
+  const document: NativeDocument = structuredClone(contract);
+  prepareNativeEnums(document, platform);
+  return document;
+}
+
+/**
+ * The contract one platform's client is generated from: without what's `deprecated`, which only older
+ * builds read, and the events, which the apps decode by hand.
+ */
 export function projectContract(contract: string, platform: NativePlatform): string {
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- `pnpm openapi:generate` writes this file.
   const document = JSON.parse(contract) as NativeDocument;
-  prepareNativeEnums(document, platform);
-  return `${JSON.stringify(document, null, 2)}\n`;
+  const read = withoutEvents(withoutDeprecated(document));
+  return `${JSON.stringify(prepareContract(read, platform), null, 2)}\n`;
 }
 
 if (import.meta.main) {

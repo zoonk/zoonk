@@ -7,21 +7,22 @@ import {
   readSavedStepMarks,
 } from "../../../library/marks/step-marks";
 import { safeParseStepContent } from "../../../library/steps/contract/step-contract";
+import { toMarksNeedScreen } from "../../_utils/screen-marks";
 import { type Screen, type ScreenList } from "./schema";
 import { type ScreenLesson } from "./snapshot";
 
 /** What the map says about an idea before the lesson, and its drawing, tell its old words. */
 function reword(
   old: SavedLessonMapIdea | null | undefined,
-  { label, text }: Pick<SavedLessonMapIdea, "label" | "text">,
+  said: Pick<SavedLessonMapIdea, "about" | "label" | "text">,
   byCompany: boolean,
 ): SavedLessonMapIdea {
-  if (!old || !byCompany || (old.label === label && old.text === text)) {
-    return { ...old, label, text };
+  if (!old || !byCompany || (old.label === said.label && old.text === said.text)) {
+    return { ...old, ...said };
   }
 
   const { about: _about, iconId, ...rest } = old;
-  return { ...rest, ...(old.label === label && { iconId }), label, text };
+  return { ...rest, ...(old.label === said.label && { iconId }), ...said };
 }
 
 export function mapIdeas({
@@ -55,7 +56,8 @@ export function mapIdeas({
     }
 
     if ("text" in entry) {
-      return [reword(old, entry, byCompany)];
+      const { from: _from, ...said } = entry;
+      return [reword(old, said, byCompany)];
     }
 
     return old ? [old] : [];
@@ -103,6 +105,42 @@ function fitEditedMarks(screen: Screen, marks: SavedStepMarks | null) {
     ...(!iconVisible && { iconId: null, iconNeed: null, iconPending: false }),
   };
 }
+/** The sentences the proposer picked, when the screen says them. */
+function readHighlight({
+  highlight,
+  path,
+  problems,
+  screen,
+}: {
+  highlight: ScreenList["screens"][number]["highlight"];
+  path: string;
+  problems: string[];
+  screen: Screen;
+}) {
+  const said = highlight && toMarksNeedScreen(screen)?.text;
+
+  if (!highlight) {
+    return {};
+  }
+
+  if (said === undefined) {
+    problems.push(`${path}.highlight: only an explanation or a worked example has one.`);
+    return {};
+  }
+
+  const { example, underline } = highlight;
+
+  if (example && !isExampleQuote({ quote: example, text: said })) {
+    problems.push(`${path}.highlight.example: copy one or more whole sentences of its text.`);
+  }
+
+  if (underline && !isUnderlineQuote({ quote: underline, text: said })) {
+    problems.push(`${path}.highlight.underline: copy words of its text, without Markdown.`);
+  }
+
+  return highlight;
+}
+
 export function remapMarks({
   base,
   screen,
@@ -135,7 +173,9 @@ export function remapMarks({
     problems.push(`${path}.idea: choose an index in the final ideas list or null.`);
   }
 
-  if (!marks && index === null) {
+  const highlight = readHighlight({ highlight: entry.highlight, path, problems, screen });
+
+  if (!marks && index === null && Object.keys(highlight).length === 0) {
     return null;
   }
 
@@ -147,6 +187,8 @@ export function remapMarks({
     iconPending: false,
     underline: null,
     ...kept,
+    ...highlight,
+    ...(entry.icon === null && { iconId: null, iconNeed: null, iconPending: false }),
     ideaIndex: index,
   };
 }

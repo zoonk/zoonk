@@ -1,6 +1,6 @@
 ---
 name: zoonk-brands
-description: Read and suggest changes to a company's Zoonk learning page. Use when someone asks what their customers struggle with, how many people are learning, or to add, change or remove a course, lesson, product, document, job opening or text on their Zoonk page (zoonk.app or their own domain).
+description: Run a company's Zoonk learning page. See what its customers struggle with, write courses and lessons, and suggest changes a person approves. Use when someone asks what their customers struggle with, how many people are learning, or to add, change or remove a course, lesson, product, document, job opening or text on their Zoonk page (zoonk.app or their own domain).
 ---
 
 # Zoonk for Brands
@@ -9,7 +9,7 @@ A company's Zoonk page is where its customers bring a problem and get a short co
 
 ## Connect
 
-Use the MCP server at `https://api.zoonk.com/mcp`. Without MCP, use the command line: `npx zoonk login`, then `npx zoonk help`.
+Use the tools of the MCP server at `https://api.zoonk.com/mcp`. When they're there but refuse you, ask the person to log in to it. Without MCP, use the command line: `npx zoonk login`, then `npx zoonk help`. The way in for each tool is at https://brands.zoonk.com/docs.
 
 ## Answer a question
 

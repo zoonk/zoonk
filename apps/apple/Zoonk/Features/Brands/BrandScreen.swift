@@ -80,11 +80,7 @@ private struct BrandPage: View {
         GoalStartEntry(
           part: .box, goal: $goal,
           example: LocalizedStringResource(String.LocalizationValue(example)),
-          note: Text(
-            "Made by Zoonk, not by \(brand.name).", tableName: "Brands",
-            comment:
-              "Under the box on the page of a brand that didn't make it. The value is the company's name."
-          ))
+          note: brand.madeByNote)
       }
 
       if !profile.courses.isEmpty {
@@ -115,9 +111,9 @@ private struct BrandPage: View {
     }
     .lonePage()
     .loads(
-      brand.kind == .company
-        ? [store.followState(id: brand.id), store.jobs(brandSlug: brand.slug)]
-        : [store.followState(id: brand.id)],
+      brand.kind == .zoonk
+        ? [store.followState(id: brand.id)]
+        : [store.followState(id: brand.id), store.jobs(brandSlug: brand.slug)],
       refreshable: false
     )
     // Files on their way keep going under what the box opened.

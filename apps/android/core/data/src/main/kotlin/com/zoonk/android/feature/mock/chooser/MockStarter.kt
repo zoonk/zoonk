@@ -107,9 +107,14 @@ class MockStarter(
 
     private fun outcome(mock: AnytimeMock): MockStartOutcome =
         when (mock.status) {
-            AnytimeMock.Status.STARTED, AnytimeMock.Status.RUNNING -> MockStartOutcome.Opened(checkNotNull(mock.id).toString())
-            AnytimeMock.Status.PREPARING -> MockStartOutcome.Preparing
-            AnytimeMock.Status.UNKNOWN_DEFAULT_OPEN_API -> throw ApiException(ApiError.Unavailable)
+            AnytimeMock.Status.PREPARING -> {
+                MockStartOutcome.Preparing
+            }
+
+            // A sitting it names is open, whatever a newer status calls it.
+            AnytimeMock.Status.STARTED, AnytimeMock.Status.RUNNING, AnytimeMock.Status.UNKNOWN_DEFAULT_OPEN_API -> {
+                MockStartOutcome.Opened(mock.id?.toString() ?: throw ApiException(ApiError.Unavailable))
+            }
         }
 }
 

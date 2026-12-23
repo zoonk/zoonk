@@ -4,6 +4,7 @@ import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
 import { getAvailableCourseSlug } from "../../library/_utils/available-course-slug";
+import { answerProblem, offerCourse } from "./company-answer";
 import { chapterArchive, courseArchive, lessonArchive } from "./company-content-archive";
 import { createHandler } from "./company-create";
 import {
@@ -38,6 +39,9 @@ const courseFields = z.strictObject({
   chapters: z.array(chapterFields).min(1).max(MAX_CHAPTERS),
   description: outlineText,
   language: z.enum(SUPPORTED_LOCALES),
+  problemId: idSchema
+    .optional()
+    .meta({ description: "The problem it answers, from list_problems, when customers brought it" }),
   productId: idSchema.optional().meta({ description: "The product it teaches" }),
   title: outlineTitle,
 });
@@ -78,22 +82,29 @@ export const courseCreate = createHandler({
       return { problem: "That product is archived. Restore it, or leave productId out." };
     }
 
+    const { audience, language, problemId } = fields;
+
+    if (problemId && audience === "team") {
+      return { problem: "problemId is for a course customers take. Leave it out of a team's." };
+    }
+
+    const taken = problemId ? await answerProblem(db, { language, problemId }) : null;
+
+    if (taken) {
+      return { problem: taken };
+    }
+
     return toPrepared(
       await allocateChapters(db, {
         allocated: allocated?.chapters,
         chapters: fields.chapters,
-        readers: {
-          language: fields.language,
-          scope,
-          targetLanguage: null,
-          teamOnly: fields.audience === "team",
-        },
+        readers: { language, scope, targetLanguage: null, teamOnly: audience === "team" },
       }),
       (chapters) => ({ ...fields, chapters }),
     );
   },
   row: courseFields.extend({ chapters: z.array(chapterRow).min(1) }),
-  rules: `create: { title, description, language, chapters, audience?, productId? } adds a course of up to 20 chapters with up to 10 lessons each, and opens it. ${outlineRules}`,
+  rules: `create: { title, description, language, chapters, audience?, problemId?, productId? } adds a course of up to 20 chapters with up to 10 lessons each. People pick it on the company's page by its title, so say what they'll be able to do, as they'd say it: "Get paid on time". ${outlineRules}`,
   table: sql`courses`,
   toFields: ({ chapters, ...course }) => ({
     ...course,
@@ -134,6 +145,16 @@ export const courseCreate = createHandler({
       courseId: id,
       home: { language, level: FIRST_LEVEL, organizationId, targetLanguage: null, visibility },
     });
+
+    if (visibility === "public") {
+      const { description, problemId, productId, title } = row;
+
+      await offerCourse(tx, {
+        course: { description, id, language, organizationId, productId, title },
+        now: context.now,
+        problemId,
+      });
+    }
   },
 });
 

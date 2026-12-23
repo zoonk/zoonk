@@ -17,6 +17,20 @@ import { readPathOnboarding } from "../view-models/onboarding/get-onboarding";
 import { findActiveGoalId } from "./_utils/goal-view";
 import { readGoalRebuildRequest, setGoalRebuildAudience } from "./goal-rebuild-follow-up";
 
+/**
+ * An instrument's goal asks only how much they play, which its plan already holds, and one picked on
+ * a company's page is in the company's words.
+ */
+function saysSomethingNew({
+  goal,
+  graph,
+}: {
+  goal: { brandProblem: { title: string } | null; prompt: string | null };
+  graph: ReturnType<typeof parsePlanGraph>;
+}): boolean {
+  return !graph.courseOutline?.instrument && goal.prompt !== goal.brandProblem?.title;
+}
+
 export type PlanRevealedResult =
   | { onboardingMissions: OnboardingMissionsView | null; status: "ready" }
   | { status: "notFound" | "unauthorized" };
@@ -64,7 +78,10 @@ export async function markPlanRevealed(goalId: string): Promise<PlanRevealedResu
       { lockPlanIds: plan ? [plan.id] : [], userId: owned.userId },
       async (tx) => {
         const goal = await tx.goal.findFirst({
-          include: { plan: { select: { buildFailedAt: true, graph: true, id: true } } },
+          include: {
+            brandProblem: { select: { title: true } },
+            plan: { select: { buildFailedAt: true, graph: true, id: true } },
+          },
           where: { id: goalId, planRevealedAt: null, userId: owned.userId },
         });
 
@@ -78,8 +95,7 @@ export async function markPlanRevealed(goalId: string): Promise<PlanRevealedResu
         await tx.goal.update({ data: { planRevealedAt: new Date() }, where: { id: goalId } });
 
         // Every onboarding answer is in by the reveal: what they say about the learner is remembered.
-        // An instrument's goal asks only how much they play, which its plan already holds.
-        if (!graph.courseOutline?.instrument) {
+        if (saysSomethingNew({ goal, graph })) {
           await oweFollowUps({
             db: tx,
             followUps: [{ input: { goalId }, kind: "rememberOnboarding" }],

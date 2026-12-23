@@ -53,6 +53,7 @@ import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.Skeleton
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TaskActions
+import com.zoonk.android.ui.components.UpdateButton
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.companyMarkSize
 import com.zoonk.android.ui.components.listRowDescription
@@ -197,6 +198,8 @@ internal fun UnderstoodAsk(
         }
         if (status != BrandRequest.Status.UNSAFE) RequestFacts(request, reading)
         if (reading) PendingProducts() else Products(request.products)
+        // Last, since it holds its room before the store has a newer build.
+        if (status == BrandRequest.Status.UNKNOWN_DEFAULT_OPEN_API) UpdateButton()
     }
 }
 
@@ -226,8 +229,12 @@ private fun askTitle(
             stringResource(R.string.brands_unsafe)
         }
 
-        BrandRequest.Status.FAILED, BrandRequest.Status.UNKNOWN_DEFAULT_OPEN_API -> {
+        BrandRequest.Status.FAILED -> {
             stringResource(R.string.brands_unread)
+        }
+
+        BrandRequest.Status.UNKNOWN_DEFAULT_OPEN_API -> {
+            stringResource(R.string.cannot_show_yet)
         }
     }
 

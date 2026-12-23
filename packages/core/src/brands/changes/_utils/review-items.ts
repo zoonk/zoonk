@@ -20,14 +20,17 @@ const PARTS: ReadonlySet<string> = new Set<ReviewPart>([
   "description",
   "example",
   "explorer",
+  "highlight",
   "language",
-  "lesson",
   "name",
   "origin",
   "place",
+  "problem",
   "product",
   "question",
+  "source",
   "status",
+  "suggestion",
   "team",
   "title",
   "topic",
@@ -119,6 +122,7 @@ function pictureItem(
 
   return {
     change: "changed",
+    facts: [],
     hasUnseen: false,
     kind: "screen",
     lines: [],
@@ -133,12 +137,73 @@ function toReaders(onPage: unknown): "public" | "team" {
   return onPage ? "public" : "team";
 }
 
-/** One change as a person reads it: no ids, no fields nobody sees, and nothing outside the company. */
+function said(after: string, part: ReviewPart | null = null): ReviewItem {
+  return { after, before: null, kind: "field", part };
+}
+
+/** Something added beside a lesson's screens; null for what has a title of its own. */
+function createdPart(
+  change: Extract<StoredChange, { op: "create" }>,
+  names: ReviewNames,
+): ReviewItem[] | null {
+  // oxlint-disable-next-line typescript/switch-exhaustiveness-check -- Everything else is told by its fields.
+  switch (change.model) {
+    case "AnswerExplanation":
+      return [
+        { change: "created", kind: "presence" },
+        said(change.row.answer),
+        said(change.row.explanation),
+      ];
+    case "TutorSharedAnswer":
+      return [
+        { change: "created", kind: "presence" },
+        said(change.row.suggestion, "suggestion"),
+        said(change.row.answer),
+      ];
+    case "Item":
+      return [
+        { change: "created", kind: "presence" },
+        screenItem({
+          after: change.row.content,
+          before: null,
+          names,
+          pictures: { after: null, before: null },
+          position: 1,
+        }),
+      ];
+    default:
+      return null;
+  }
+}
+
+/** Which screen something sits beside, since a lesson has many. */
+function besideItem(change: StoredChange, names: ReviewNames): ReviewItem[] {
+  if (!["AnswerExplanation", "TutorFigure", "TutorSharedAnswer"].includes(change.model)) {
+    return [];
+  }
+
+  const stepId = "row" in change && "stepId" in change.row ? change.row.stepId : null;
+
+  const text =
+    names.beside.get(change.id) ?? (typeof stepId === "string" ? names.beside.get(stepId) : null);
+
+  return text ? [{ after: text, before: text, kind: "field", part: null }] : [];
+}
+
 export function toReviewItems(change: StoredChange, names: ReviewNames): ReviewItem[] {
+  return [...besideItem(change, names), ...readChange(change, names)];
+}
+
+/** One change as a person reads it: no ids, no fields nobody sees, and nothing outside the company. */
+function readChange(change: StoredChange, names: ReviewNames): ReviewItem[] {
   // oxlint-disable-next-line typescript/switch-exhaustiveness-check -- Every other operation is a list of fields.
   switch (change.op) {
     case "create":
-      return createdItems(change.row, names);
+      return createdPart(change, names) ?? createdItems(change.row, names);
+    case "remove":
+      return [{ change: "removed", kind: "presence" }, ...fieldItems(change, names)];
+    case "putBack":
+      return [{ change: "restored", kind: "presence" }, ...fieldItems(change, names)];
     case "archive":
       return [{ change: "archived", kind: "presence" }];
     case "restore":
@@ -205,6 +270,11 @@ function fieldItems(change: StoredChange, names: ReviewNames): ReviewItem[] {
     if (field.field === "onPage") {
       const [before, after] = [toReaders(field.before), toReaders(field.after)];
       return [{ after, before, kind: "field", part: "audience" }];
+    }
+
+    // A bare name under a lesson's title would read as the lesson's own.
+    if (change.model === "Skill" && field.field === "name") {
+      return toFieldItem("topic", field.before, field.after);
     }
 
     return field.field === "productLines"

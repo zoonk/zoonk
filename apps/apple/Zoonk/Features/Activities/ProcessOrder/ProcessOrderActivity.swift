@@ -19,7 +19,17 @@ extension ActivityRenderer {
 
 struct ProcessOrderFields: Decodable, Hashable, Sendable {
   struct Step: Decodable, Hashable, Sendable, Identifiable {
-    let icon: String?
+    /// One this version has no symbol for leaves the step with its number alone.
+    struct Icon: OmittableAPIContent, Hashable, Sendable {
+      let name: String
+
+      init(from decoder: any Decoder) throws {
+        name = try decoder.singleValueContainer().decode(String.self)
+        guard ProcessIcons.symbol(for: name) != nil else { throw UnsupportedAPIEnum() }
+      }
+    }
+
+    let icon: Icon?
     let id: String
     let text: String
     let why: String?
@@ -71,7 +81,7 @@ private struct ProcessOrderCanvas: View {
 
     return OrderSteps(
       order: isChecked ? fields.steps.map(\.id) : order, selectedId: $selectedId,
-      text: { byId[$0]?.text }, icon: { byId[$0]?.icon },
+      text: { byId[$0]?.text }, icon: { byId[$0]?.icon?.name },
       checked: isChecked ? { results[$0] } : nil,
       onReorder: { moved in
         order = moved
@@ -82,7 +92,7 @@ private struct ProcessOrderCanvas: View {
   private var explore: some View {
     VStack(alignment: .leading, spacing: 8) {
       ForEach(Array(fields.steps.enumerated()), id: \.element.id) { index, step in
-        ProcessStepRow(position: index + 1, icon: step.icon, mark: .plain) {
+        ProcessStepRow(position: index + 1, icon: step.icon?.name, mark: .plain) {
           VStack(alignment: .leading, spacing: 4) {
             LessonRichText(step.text)
               .typeWeight(.medium)

@@ -226,7 +226,7 @@
 
       let duel = StoryBeat.DuelOutcome(
         id: "debug-duel-\(round)", answered: 5, badgeId: "debug-badge", brainPower: 40, correct: 4,
-        outcome: "won", passMark: 4, wins: wins[round % wins.count])
+        outcome: .won, passMark: 4, wins: wins[round % wins.count])
 
       let earned = StoryBeat.earned(
         from: day, chapter: ("debug-chapter", "Why prices move"), id: "debug-\(round)"
@@ -277,11 +277,11 @@
         .duelOutcome(
           StoryBeat.DuelOutcome(
             id: "debug-duel-won-\(round)", answered: 7, badgeId: nil, brainPower: 450, correct: 6,
-            outcome: "won", passMark: 5, wins: 1, completes: won)),
+            outcome: .won, passMark: 5, wins: 1, completes: won)),
         .duelOutcome(
           StoryBeat.DuelOutcome(
             id: "debug-duel-lost-\(round)", answered: 7, badgeId: nil, brainPower: 0, correct: 0,
-            outcome: "lost", passMark: 5, wins: nil)),
+            outcome: .lost, passMark: 5, wins: nil)),
       ]
     }
 

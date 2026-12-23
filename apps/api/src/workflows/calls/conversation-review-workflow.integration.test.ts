@@ -1,6 +1,5 @@
 import { conversationReviewRuns } from "@/lib/conversation-review-runs";
 import { writeConversationFeedback } from "@zoonk/ai/tasks/language/conversation-feedback";
-import { checkConversationObjectives } from "@zoonk/ai/tasks/language/conversation-objectives";
 import { GEMINI_LIVE_MODEL } from "@zoonk/ai/tasks/language/gemini-live/gemini-live-model";
 import { generateSpeakingMockScenario } from "@zoonk/ai/tasks/language/speaking-mock-scenario";
 import { scoreSpeaking } from "@zoonk/ai/tasks/language/speaking-score";
@@ -25,10 +24,6 @@ vi.mock("@zoonk/ai/tasks/language/gemini-live/gemini-live-session", () => ({
 
 vi.mock("@zoonk/ai/tasks/language/conversation-feedback", () => ({
   writeConversationFeedback: vi.fn(),
-}));
-
-vi.mock("@zoonk/ai/tasks/language/conversation-objectives", () => ({
-  checkConversationObjectives: vi.fn(),
 }));
 
 vi.mock("@zoonk/ai/tasks/language/speaking-mock-scenario", () => ({
@@ -144,10 +139,6 @@ describe(conversationReviewWorkflow, () => {
       .mockResolvedValue({ decision: "keep", sensitive: false } as Awaited<
         ReturnType<typeof gateMemoryFact>
       >);
-
-    vi.mocked(checkConversationObjectives)
-      .mockReset()
-      .mockResolvedValue(modelAnswer({ goodbye: false, met: ["Is it available?"] }));
   });
 
   it("[3] retries a review that failed once and settles the call once", async () => {
@@ -160,7 +151,6 @@ describe(conversationReviewWorkflow, () => {
 
     await expect(run.returnValue).resolves.toMatchObject({ status: "completed" });
     expect(writeConversationFeedback).toHaveBeenCalledTimes(2);
-    expect(checkConversationObjectives).not.toHaveBeenCalled();
 
     const [conversation, events, connection] = await Promise.all([
       prisma.languageConversation.findUniqueOrThrow({ where: { id: call.conversationId } }),
@@ -285,7 +275,13 @@ describe(conversationReviewWorkflow, () => {
     vi.mocked(generateSpeakingMockScenario).mockResolvedValue(
       modelAnswer({
         ...RENTING_SCENARIO,
-        objectives: [{ description: "Answer questions about yourself", label: "Part 1" }],
+        objectives: [
+          {
+            description: "Answer questions about yourself",
+            label: "Part 1",
+            lines: ["Where do you live?"],
+          },
+        ],
       }),
     );
 

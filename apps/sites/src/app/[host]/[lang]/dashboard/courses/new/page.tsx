@@ -1,4 +1,5 @@
 import { CourseBox } from "@/components/dashboard/courses/course-box";
+import { OwnAIRow } from "@/components/dashboard/courses/own-ai-row";
 import { PeopleAskFor } from "@/components/dashboard/courses/people-ask-for";
 import { StartCourse } from "@/components/dashboard/courses/start-course";
 import { DashboardChildPage } from "@/components/dashboard/dashboard-page";
@@ -23,6 +24,7 @@ async function NewCourse() {
       {subscribed ? (
         <div className="flex flex-col gap-4">
           <CourseBox />
+          <OwnAIRow />
           <StartCourse />
         </div>
       ) : (

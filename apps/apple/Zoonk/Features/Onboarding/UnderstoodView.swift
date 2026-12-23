@@ -154,7 +154,7 @@ struct ReadDraftView: View {
           ) {
             GoalOverview(
               name: goal.displayName ?? goal.title,
-              instrument: understood.goals[0].instrumentChoices.first {
+              instrument: understood.goals[0].instrumentChoices.pickable.first {
                 $0.id == goal.instrument?.value1
               },
               kind: GoalOverview.Kind(goal.kind.rawValue),
@@ -199,7 +199,7 @@ struct ReadDraftView: View {
     case .PathGoalUnderstandingInstrument(let instrument):
       InstrumentOutcome(
         goal: draft.prompt, instrument: instrument.instrument,
-        choices: instrument.instrumentChoices, isStarting: isWaiting, error: creation.error
+        choices: instrument.instrumentChoices.pickable, isStarting: isWaiting, error: creation.error
       ) { picked in
         create {
           try await onboarding.createInstrument(draft: draft, instrument: picked)
@@ -460,7 +460,7 @@ private struct UnderstoodCard: View {
     }
     .sheet(item: $choosingInstrument) { choice in
       InstrumentChoicesSheet(
-        choices: understood.goals[choice.goal].instrumentChoices,
+        choices: understood.goals[choice.goal].instrumentChoices.pickable,
         current: rows(goal: choice.goal).first { $0.field == .instrument }?.instrument
       ) { picked in
         await save(field: .instrument, goal: choice.goal, value: picked.id.rawValue)

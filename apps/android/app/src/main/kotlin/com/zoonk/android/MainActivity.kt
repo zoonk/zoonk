@@ -31,6 +31,9 @@ class MainActivity : ComponentActivity() {
     private val screenKeys = ScreenKeys(showShortcuts = ::requestShowKeyboardShortcuts)
     private var pendingLink by mutableStateOf<AppRoute?>(null)
 
+    // The camera, a photo, a file or a sign-in the learner went out for, which comes back to what they were doing.
+    private var isAwaitingResult = false
+
     // A device language Zoonk lacks stays first in Android's configuration while the strings fall back
     // to English, so dates, language names and plurals would follow that language inside English copy.
     @SuppressLint("AppBundleLocaleChanges") // It picks the device's language whose split Play installed, or the base's English.
@@ -59,7 +62,12 @@ class MainActivity : ComponentActivity() {
         setContent {
             ZoonkTheme {
                 screenKeys.Host {
-                    ZoonkApp(app = container, link = pendingLink, onLinkOpened = { pendingLink = null })
+                    ZoonkApp(
+                        app = container,
+                        link = pendingLink,
+                        onLinkOpened = { pendingLink = null },
+                        isAwaitingResult = { isAwaitingResult },
+                    )
                 }
             }
         }
@@ -83,6 +91,24 @@ class MainActivity : ComponentActivity() {
         handleAppleLink(intent)
         intent.appLink()?.let { pendingLink = it }
         openReminder(intent)
+    }
+
+    // The result launchers every screen uses start their activities here.
+    @Suppress("OVERRIDE_DEPRECATION", "DEPRECATION")
+    override fun startActivityForResult(
+        intent: Intent,
+        requestCode: Int,
+        options: Bundle?,
+    ) {
+        super.startActivityForResult(intent, requestCode, options)
+        // `startActivity` comes through here too, with a negative code.
+        if (requestCode >= 0) isAwaitingResult = true
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Android hands a result over before it resumes the activity.
+        isAwaitingResult = false
     }
 
     override fun onStart() {

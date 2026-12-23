@@ -183,6 +183,9 @@
     "Unit" : {
       "comment" : "Title shown instead of a unit of a language plan until it can open"
     },
+    "Update Zoonk, <em>keep learning.</em>" : {
+      "comment" : "Headline of the full screen shown when the installed version no longer works, over a button that says Update. It tells the learner to update the app so they can go on studying. The part in <em> takes a second color and a line of its own."
+    },
     "We couldn’t start this goal. Try again." : {
       "comment" : "A goal waiting in the goal switcher didn't start"
     },

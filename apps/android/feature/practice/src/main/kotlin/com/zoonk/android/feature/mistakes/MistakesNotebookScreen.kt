@@ -55,9 +55,11 @@ import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.recode
+import com.zoonk.android.data.recodeOrNull
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.questions.Drill
 import com.zoonk.android.feature.questions.ItemLine
+import com.zoonk.android.feature.questions.ItemSet
 import com.zoonk.android.feature.questions.ItemSetText
 import com.zoonk.android.feature.questions.ItemSupport
 import com.zoonk.android.feature.questions.ItemText
@@ -704,7 +706,7 @@ private fun MistakeEntry(
                 style = MaterialTheme.zoonkType.data,
             )
         }
-        snapshot.set?.let { ItemSetText(it.recode(), continued = continued) }
+        snapshot.set?.recodeOrNull<_, ItemSet>()?.let { ItemSetText(it, continued = continued) }
         ItemSupport(
             context = snapshot.context,
             image = snapshot.image?.recode(),
@@ -755,7 +757,7 @@ private fun MistakeEntry(
 }
 
 @Composable
-private fun causeLabel(cause: MistakeCause): String? {
+internal fun causeLabel(cause: MistakeCause): String? {
     return stringResource(
         when (cause) {
             MistakeCause.UNKNOWN_DEFAULT_OPEN_API -> return null

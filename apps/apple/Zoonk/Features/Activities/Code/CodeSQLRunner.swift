@@ -68,7 +68,7 @@ final class CodeSQLRunner {
   private static func setupStatements(_ tables: [SQLPlaygroundFields.Table]) -> [[String: Any]] {
     tables.flatMap { table in
       let name = identifier(table.name)
-      let columns = table.columns.map { "\(identifier($0.name)) \($0.type.uppercased())" }
+      let columns = table.columns.map { "\(identifier($0.name)) \($0.type.rawValue.uppercased())" }
       let placeholders = table.columns.map { _ in "?" }.joined(separator: ", ")
       let create: [String: Any] = [
         "params": [Any](), "sql": "CREATE TABLE \(name) (\(columns.joined(separator: ", ")));",

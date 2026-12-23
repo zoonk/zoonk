@@ -40,7 +40,10 @@ internal class PlayWords(
 
     fun spoken(step: PlayStep.Sounded): String = listOf(spokenName(step), position(step)).filter { it.isNotEmpty() }.joinToString(". ")
 
-    /** Where the hands go, in words: what a learner who can't see the drawing hears. */
+    /**
+     * Where the hands go, in words: what a learner who can't see the drawing hears. Empty when this build can't name a finger
+     * of it, since the rest alone would be another position.
+     */
     private fun position(step: PlayStep.Sounded): String =
         when (val position = step.position) {
             is Position.Neck -> {
@@ -50,7 +53,7 @@ internal class PlayWords(
             }
 
             is Position.Keys -> {
-                position.keys.zip(step.names).joinToString(". ") { (key, name) -> onKey(key, labels.spoken(name)) }
+                allNamed(position.keys.zip(step.names).map { (key, name) -> onKey(key, labels.spoken(name)) }, ". ")
             }
 
             is Position.Valves -> {
@@ -70,13 +73,8 @@ internal class PlayWords(
             }
 
             is Position.Holes -> {
-                (drawing as? PlaySet.Drawing.Holes)
-                    ?.holes
-                    .orEmpty()
-                    .filter { it.id in position.closed }
-                    .mapNotNull(::onHole)
-                    .joinToString(", ")
-                    .ifEmpty { resources.getString(R.string.activities_play_no_fingers) }
+                val holes = (drawing as? PlaySet.Drawing.Holes)?.holes.orEmpty().filter { it.id in position.closed }
+                if (holes.isEmpty()) resources.getString(R.string.activities_play_no_fingers) else allNamed(holes.map(::onHole), ", ")
             }
 
             is Position.Height -> {
@@ -84,16 +82,21 @@ internal class PlayWords(
             }
         }
 
+    private fun allNamed(
+        words: List<String?>,
+        separator: String,
+    ): String = if (null in words) "" else words.joinToString(separator)
+
     private fun onKey(
         key: Position.Key,
         name: String,
-    ): String =
-        if (key.finger == null) {
-            resources.getString(if (key.isLeftHand) R.string.activities_play_left_hand else R.string.activities_play_right_hand)
-        } else {
-            val words = if (key.isLeftHand) R.string.activities_play_key_left else R.string.activities_play_key_right
-            resources.getString(words, name, key.finger.toString())
-        }
+    ): String? {
+        val isLeft = (key.hand ?: return null) == Position.Hand.Left
+        val finger =
+            key.finger
+                ?: return resources.getString(if (isLeft) R.string.activities_play_left_hand else R.string.activities_play_right_hand)
+        return resources.getString(if (isLeft) R.string.activities_play_key_left else R.string.activities_play_key_right, name, "$finger")
+    }
 
     /** Players number the strings from the thinnest. */
     private fun onString(
@@ -118,6 +121,7 @@ internal class PlayWords(
 
     private fun onHole(hole: PlayDrawingHolesHolesInner): String? {
         if (hole.shape == PlayDrawingHolesHolesInner.Shape.HALF) return resources.getString(R.string.activities_play_half_hole)
+        if (hole.hand == Hand.UNKNOWN_DEFAULT_OPEN_API) return null
         val isLeft = hole.hand == Hand.LEFT
         val word =
             when (hole.finger) {

@@ -162,6 +162,7 @@ export async function listBrandChanges({
       changes: read.flatMap((fix) => fix.changes),
       organizationId: company,
       units: fixes,
+      viewer: actor,
     }),
     readVia(fixes.map((fix) => fix.proposerClientId)),
   ]);

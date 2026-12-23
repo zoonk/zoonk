@@ -40,7 +40,7 @@ function contrastRatio({ background, foreground }: { background: Rgba; foregroun
   return (Math.max(first, second) + WCAG.flare) / (Math.min(first, second) + WCAG.flare);
 }
 
-const { palette, subjects, tokens } = readPalette();
+const { palette, posterField, subjects, tokens } = readPalette();
 const modes: Mode[] = ["light", "dark", "lightMoreContrast", "darkMoreContrast"];
 const surfaces = ["background", "card", "muted"];
 
@@ -305,6 +305,30 @@ const filledPairs = modes.flatMap((mode) => {
 
 describe("words on a fill", () => {
   it.each(filledPairs)("$mode: $where over $surface meets $minimum:1", ({ minimum, ratio }) => {
+    expect(ratio).toBeGreaterThanOrEqual(minimum);
+  });
+});
+
+/** The update screen's headline is at least 20 points and bold, which WCAG counts as large. */
+const MINIMUM_LARGE_TEXT_CONTRAST = 3;
+
+const posterPairs = modes.flatMap((mode) =>
+  ["poster-text", "poster-accent"].flatMap((text) =>
+    ["poster-start", "poster-middle", "poster-end"].map((ground) => ({
+      ground,
+      minimum: mode.endsWith("MoreContrast") ? MINIMUM_TEXT_CONTRAST : MINIMUM_LARGE_TEXT_CONTRAST,
+      mode,
+      ratio: contrastRatio({
+        background: pick(posterField[mode], ground),
+        foreground: pick(posterField[mode], text),
+      }),
+      text,
+    })),
+  ),
+);
+
+describe("the update screen's blue field", () => {
+  it.each(posterPairs)("$mode: $text on $ground meets $minimum:1", ({ minimum, ratio }) => {
     expect(ratio).toBeGreaterThanOrEqual(minimum);
   });
 });

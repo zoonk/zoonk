@@ -26,6 +26,14 @@ vi.mock("@better-auth/cimd/node", async () => {
   return { fetchClientMetadataResource: fetchToolMetadata };
 });
 
+const DESKTOP_APP = { clientId: "zoonk-cursor", redirectUri: "http://localhost:8787/callback" };
+const GROK = { clientId: "zoonk-grok", redirectUri: "http://127.0.0.1:52113/callback" };
+
+const MUSE = {
+  clientId: "zoonk-muse",
+  redirectUri: "http://127.0.0.1:52113/oauth/callback/aB3-_x",
+};
+
 const TOOL_SCOPE = `${BRAND_READ_SCOPE} ${BRAND_PROPOSE_SCOPE} offline_access`;
 
 async function person() {
@@ -90,23 +98,70 @@ describe("AI tools of a company", () => {
     "never offers a tool %s",
     async (scope) => {
       const browser = await toolBrowser(await person());
-      const cursor = { clientId: "zoonk-cursor", redirectUri: "http://localhost:8787/callback" };
 
       const asked = await Promise.all([
         askToConnect({ browser, scope }),
         askToConnect({ browser, scope: `${BRAND_READ_SCOPE} ${scope}` }),
-        askToConnect({ browser, ...cursor, scope }),
+        askToConnect({ browser, ...DESKTOP_APP, scope }),
+        askToConnect({ browser, ...GROK, scope }),
+        askToConnect({ browser, ...MUSE, scope }),
       ]);
 
-      expect(asked.map(({ url }) => url.searchParams.get("error"))).toStrictEqual([
-        "invalid_scope",
-        "invalid_scope",
-        "invalid_scope",
-      ]);
+      const errors = new Set(asked.map(({ url }) => url.searchParams.get("error")));
+
+      expect([...errors]).toStrictEqual(["invalid_scope"]);
 
       await expect(
         auth.api.deviceCode({ body: { client_id: BRANDS_CLI_CLIENT_ID, scope } }),
       ).rejects.toMatchObject({ statusCode: 400 });
+    },
+  );
+
+  it.each([GROK, MUSE])("lets $clientId in with the id it was given", async (client) => {
+    const user = await person();
+    const organizationId = randomUUID();
+    const tool = await connectedToolFixture({ ...client, organizationId, user });
+
+    expect(tool).toMatchObject({ expiresIn: 3600, scope: TOOL_SCOPE });
+
+    await expect(readToken(tool.accessToken)).resolves.toMatchObject({
+      clientId: client.clientId,
+      organizationId,
+    });
+
+    await expect(refreshTool({ ...client, ...tool })).resolves.toMatchObject({ expires_in: 3600 });
+  });
+
+  it.each([
+    [GROK.clientId, "https://tool.example/callback"],
+    [GROK.clientId, "http://127.0.0.1.tool.example:52113/callback"],
+    [GROK.clientId, "http://192.168.1.20:52113/callback"],
+    [GROK.clientId, MUSE.redirectUri],
+    [MUSE.clientId, "https://tool.example/oauth/callback/aB3"],
+    [MUSE.clientId, "http://127.0.0.1.tool.example:52113/oauth/callback/aB3"],
+    [MUSE.clientId, "http://127.0.0.1:52113@tool.example/oauth/callback/aB3"],
+    [MUSE.clientId, "http://127.0.0.1:52113/oauth/callback/aB3/../../elsewhere"],
+    [MUSE.clientId, GROK.redirectUri],
+    [TOOL_CLIENT_ID, MUSE.redirectUri],
+  ])("never sends %s's answer to %s", async (clientId, redirectUri) => {
+    const browser = await toolBrowser(await person());
+
+    const url = await askToConnect({ browser, clientId, redirectUri }).then(
+      (asked) => asked.url,
+      () => null,
+    );
+
+    expect(url?.pathname).not.toBe(CONNECT_PATH);
+    expect(url?.origin).not.toBe(new URL(redirectUri).origin);
+  });
+
+  it.each([DESKTOP_APP, GROK, MUSE])(
+    "refuses $clientId without the proof only its own login holds",
+    async (client) => {
+      const browser = await toolBrowser(await person());
+      const { url } = await askToConnect({ browser, ...client, hasProof: false });
+
+      expect(url.searchParams.get("error")).toBe("invalid_request");
     },
   );
 

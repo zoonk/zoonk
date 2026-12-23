@@ -51,6 +51,11 @@ async function findCompanyIds(
           OR ${isSeenLesson(sql`step.lesson_id`)}))
       OR EXISTS (SELECT 1 FROM tutor_shared_answers row JOIN library_steps step ON step.id = row.step_id
         WHERE row.id = asked.id AND ${isSeenLesson(sql`step.lesson_id`)})
+      OR EXISTS (SELECT 1 FROM tutor_figures row JOIN library_steps step ON step.id = row.step_id
+        WHERE row.id = asked.id AND ${isSeenLesson(sql`step.lesson_id`)})
+      OR EXISTS (SELECT 1 FROM chapter_mind_maps map JOIN library_chapters row ON row.id = map.chapter_id
+        LEFT JOIN courses home ON home.id = row.home_course_id
+        WHERE map.id = asked.id AND COALESCE(row.organization_id, home.organization_id) = ${organizationId}::uuid ${forEveryone})
       OR EXISTS (SELECT 1 FROM brand_sites row WHERE row.id = asked.id AND row.organization_id = ${organizationId}::uuid)
       OR EXISTS (SELECT 1 FROM brand_pages row WHERE row.id = asked.id AND row.organization_id = ${organizationId}::uuid)
       OR EXISTS (SELECT 1 FROM brand_documents row WHERE row.id = asked.id AND row.organization_id = ${organizationId}::uuid ${readByEveryone})

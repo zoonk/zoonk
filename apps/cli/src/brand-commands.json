@@ -131,12 +131,24 @@
       "lessonId"
     ],
     "command": "lesson",
-    "description": "One lesson and its screens, as they are now. Read it before proposing a change to a screen, since a change sends whole fields.",
+    "description": "Everything in one lesson, as it is now: its screens, what's behind them, and the questions asked later. Each has the id a change names. Read it before proposing a change, since a change sends whole fields.",
     "file": false,
     "method": "GET",
     "options": [],
     "path": "/lessons/{lessonId}",
     "summary": "One lesson's screens"
+  },
+  {
+    "arguments": [
+      "chapterId"
+    ],
+    "command": "chapter map",
+    "description": "The map of a chapter, which people see after finishing it: its words, branch by branch. Many chapters have none, since it's drawn when someone asks.",
+    "file": false,
+    "method": "GET",
+    "options": [],
+    "path": "/chapters/{chapterId}/map",
+    "summary": "One chapter's map"
   },
   {
     "arguments": [],

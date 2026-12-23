@@ -104,8 +104,13 @@ internal fun KeysDrawing(
         }
 
         val handY = HEIGHT - 12
-        if (position.keys.any { it.isLeftHand }) label(leftHand, Offset(0f, handY), 16f, colors.ink, align = InstrumentScope.AT_START)
-        if (position.keys.any { !it.isLeftHand }) {
+        if (position.keys.any {
+                it.hand == Position.Hand.Left
+            }
+        ) {
+            label(leftHand, Offset(0f, handY), 16f, colors.ink, align = InstrumentScope.AT_START)
+        }
+        if (position.keys.any { it.hand == Position.Hand.Right }) {
             label(
                 rightHand,
                 Offset(DRAWING_WIDTH, handY),

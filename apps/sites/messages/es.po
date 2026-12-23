@@ -111,11 +111,24 @@ msgid "Zoonk writes this lesson when the first person opens it, unless you write
 msgstr ""
 
 #: src/app/[host]/[lang]/dashboard/courses/new/page.tsx
+#: src/app/[host]/[lang]/dashboard/courses/new/your-ai/page.tsx
 #: src/app/[host]/[lang]/dashboard/courses/page.tsx
 #: src/components/dashboard/courses/start-course.tsx
 msgctxt "m826WB"
 msgid "New course"
 msgstr "Nuevo curso"
+
+#. What a person pastes into their own AI, such as Claude, to have it write a course. {company} is the company and {address} its page, like acme.zoonk.app.
+#: src/app/[host]/[lang]/dashboard/courses/new/your-ai/page.tsx
+msgctxt "gmUrsm"
+msgid "Write a course for {company}’s Zoonk page, {address}. Look at what customers struggle with, our documents and the courses we already have, then suggest one and its lessons. Once I agree, write it and give me the link to approve it."
+msgstr ""
+
+#. Title of the page with what to ask your own AI, such as Claude, for a new course.
+#: src/app/[host]/[lang]/dashboard/courses/new/your-ai/page.tsx
+msgctxt "bvxNxZ"
+msgid "Ask your own AI"
+msgstr ""
 
 #: src/app/[host]/[lang]/dashboard/courses/page.tsx
 msgctxt "-oex-3"
@@ -259,9 +272,9 @@ msgid "Name it Zoonk, paste the address and choose OAuth."
 msgstr "Ponle Zoonk, pega la dirección y elige OAuth."
 
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
-msgctxt "Cvc_sP"
-msgid "Review the warning, choose Create as a plugin and install it."
-msgstr "Lee la advertencia, elige Crear como plugin e instálalo."
+msgctxt "8l7JAR"
+msgid "Choose “Create as a plugin”, then “I understand and want to continue”, and install it."
+msgstr ""
 
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
 msgctxt "XcIh2I"
@@ -269,9 +282,24 @@ msgid "Log in to Zoonk and pick your company."
 msgstr "Inicia sesión en Zoonk y elige tu empresa."
 
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "vgEGms"
+msgid "Start a new chat, type @ and pick Zoonk."
+msgstr ""
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
 msgctxt "F5NB4h"
 msgid "Open Grok"
 msgstr "Abrir Grok"
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "rNtXg7"
+msgid "Grok Build app"
+msgstr ""
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "Mh-2S_"
+msgid "Grok Build terminal"
+msgstr ""
 
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
 msgctxt "QqyR09"
@@ -287,6 +315,36 @@ msgstr "Pega la dirección."
 msgctxt "9WyylR"
 msgid "Command"
 msgstr "Comando"
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "EYHdfw"
+msgid "Muse app"
+msgstr ""
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "nrbCO_"
+msgid "Run the command in your terminal. You need Muse Code."
+msgstr ""
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "Qx6003"
+msgid "Your browser opens. Log in to Zoonk and pick your company."
+msgstr ""
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "eHqZPI"
+msgid "Antigravity app"
+msgstr ""
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "yfYyvt"
+msgid "Run the command in your terminal."
+msgstr ""
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "34C3gJ"
+msgid "Open Antigravity there, type /plugin, open zoonk and choose Sign in."
+msgstr ""
 
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
 msgctxt "OXTc_1"
@@ -537,11 +595,13 @@ msgstr "Usar otra cuenta"
 
 #: src/components/claim-proof.tsx
 #: src/components/dashboard/copy-button.tsx
+#: src/components/dashboard/courses/ask-your-ai.tsx
 msgctxt "p556q3"
 msgid "Copied"
 msgstr "Copiado"
 
 #: src/components/claim-proof.tsx
+#: src/components/dashboard/courses/ask-your-ai.tsx
 msgctxt "4l6vz1"
 msgid "Copy"
 msgstr "Copiar"
@@ -836,6 +896,7 @@ msgstr "Sigue abierta. Cada persona usa su propio plan de Zoonk."
 #: src/components/dashboard/courses/use-write-course.ts
 #: src/components/dashboard/jobs/jobs-options.tsx
 #: src/components/dashboard/lesson-editor/ask-for-change.tsx
+#: src/components/dashboard/lesson-editor/screen-picture.tsx
 #: src/components/dashboard/settings/disconnect-tool.tsx
 #: src/components/dashboard/use-protected-action.ts
 msgctxt "IlMuZH"
@@ -1049,6 +1110,17 @@ msgctxt "47BW_P"
 msgid "What the lesson covers"
 msgstr ""
 
+#. Under “Connect a tool”: title over the words to paste into it once it's there.
+#: src/components/dashboard/courses/ask-your-ai.tsx
+msgctxt "KCYULt"
+msgid "Then ask it"
+msgstr ""
+
+#: src/components/dashboard/courses/ask-your-ai.tsx
+msgctxt "qTUMfq"
+msgid "what to ask"
+msgstr ""
+
 #: src/components/dashboard/courses/course-box.tsx
 msgctxt "eX75I9"
 msgid "Say it in one short line."
@@ -1172,6 +1244,17 @@ msgctxt "SVwJTM"
 msgid "Export"
 msgstr "Exportar"
 
+#: src/components/dashboard/courses/no-courses.tsx
+msgctxt "mvv91z"
+msgid "Who writes your first course?"
+msgstr ""
+
+#. An answer to “Who writes your first course?”, beside “Zoonk”: the AI the company already uses, such as Claude.
+#: src/components/dashboard/courses/no-courses.tsx
+msgctxt "ioXsUm"
+msgid "Your own AI"
+msgstr ""
+
 #. Saves the address of a company's own jobs page.
 #: src/components/dashboard/courses/order-drawer.tsx
 #: src/components/dashboard/jobs/jobs-page-form.tsx
@@ -1189,16 +1272,21 @@ msgctxt "a6aZVO"
 msgid "We couldn’t plan these lessons."
 msgstr "No pudimos planear estas lecciones."
 
+#. On a company's New course page, under the box that has Zoonk write one. Opens what to ask their own AI, such as Claude.
+#: src/components/dashboard/courses/own-ai-row.tsx
+msgctxt "C7gsel"
+msgid "Have your own AI write it"
+msgstr ""
+
 #: src/components/dashboard/courses/part-menu.tsx
 msgctxt "EWFB2Q"
 msgid "Change the order"
 msgstr "Cambiar el orden"
 
-#. [delete-part] Takes an answer, a step or a screen out of a lesson.
 #: src/components/dashboard/courses/part-menu.tsx
 #: src/components/dashboard/lesson-editor/editable-line.tsx
 #: src/components/dashboard/lesson-editor/screen-menu.tsx
-msgctxt "deletePart"
+msgctxt "K3r6DQ"
 msgid "Delete"
 msgstr ""
 
@@ -2188,7 +2276,7 @@ msgctxt "2LCg6d"
 msgid "A hint that helps without giving the answer"
 msgstr ""
 
-#. The name of a group people sort cards into.
+#. [noun] The name of a group people sort cards into.
 #: src/components/dashboard/lesson-editor/use-hint-words.ts
 msgctxt "HpoDwk"
 msgid "Group"

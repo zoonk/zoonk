@@ -19,8 +19,7 @@ enum NoteTarget: Decodable, Hashable, Sendable {
     case "notes":
       self = .notes(try container.decode([String].self, forKey: .notes))
     default:
-      throw DecodingError.dataCorruptedError(
-        forKey: .kind, in: container, debugDescription: "Unknown note target")
+      throw UnsupportedAPIEnum()
     }
   }
 
@@ -53,9 +52,13 @@ enum NoteTarget: Decodable, Hashable, Sendable {
 }
 
 struct KeyboardFretboardFields: Decodable, Hashable, Sendable {
+  enum Instrument: String, OmittableAPIContent, Hashable, Sendable {
+    case guitar, piano
+  }
+
   /// The target sounds but isn't named or shown until the learner answers.
   let byEar: Bool?
-  let instruments: [String]
+  let instruments: [Instrument]
   let start: NoteTarget?
   let target: NoteTarget
 
@@ -75,8 +78,8 @@ struct KeyboardFretboardFields: Decodable, Hashable, Sendable {
 
   var hasPlayableInstrument: Bool { showsPiano || showsGuitar }
   var isByEar: Bool { byEar == true }
-  var showsPiano: Bool { instruments.contains("piano") }
-  var showsGuitar: Bool { instruments.contains("guitar") }
+  var showsPiano: Bool { instruments.contains(.piano) }
+  var showsGuitar: Bool { instruments.contains(.guitar) }
 }
 
 /// Mirrors main's `keyboard-fretboard-notes.ts`.

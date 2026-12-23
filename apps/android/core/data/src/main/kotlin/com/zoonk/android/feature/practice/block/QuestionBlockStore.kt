@@ -1,6 +1,8 @@
 package com.zoonk.android.feature.practice.block
 
 import com.zoonk.android.data.ApiClients
+import com.zoonk.android.data.ApiError
+import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
@@ -11,11 +13,13 @@ import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.ShownFailure
 import com.zoonk.android.data.perform
 import com.zoonk.android.data.recode
+import com.zoonk.android.feature.activities.play.toPlaySet
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.audio.isRecordingProblem
 import com.zoonk.android.feature.maps.BaseMaps
 import com.zoonk.android.feature.maps.prepareFor
 import com.zoonk.android.feature.questions.Answer
+import com.zoonk.android.feature.questions.requireAskable
 import com.zoonk.api.models.CheckpointQuestionsInnerAnswered
 import com.zoonk.api.models.LessonStepAnswer
 import com.zoonk.api.models.LessonStepCheckResult
@@ -134,11 +138,14 @@ class QuestionBlockStore(
     private val timeZone: () -> String,
 ) {
     val blocks =
-        cache.keyed<BlockKey, StudyBlockDetail>(Audience.SignedIn, setOf(DataDomain.UserSession)) { session, key ->
-            session?.let {
-                api.block(it, key)
-            }
-        }
+        cache.keyed<BlockKey, StudyBlockDetail>(
+            Audience.SignedIn,
+            setOf(DataDomain.UserSession),
+            needs = {
+                requireAskable(it.questions, it.trueFalseLabels)
+                it.play?.run { toPlaySet() ?: throw ApiException(ApiError.UpdateNeeded) }
+            },
+        ) { session, key -> session?.let { api.block(it, key) } }
 
     suspend fun answer(
         key: BlockKey,

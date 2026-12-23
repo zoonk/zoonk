@@ -78,7 +78,8 @@ export const lessonArchive = archiveHandlers({
     ]);
 
     return {
-      archived: places.length === 0,
+      // One that teaches a skill another way has no chapter, only what it teaches.
+      archived: places.length === 0 && skills.length === 0,
       problem: places.some(({ chapter }) => chapter._count.lessons === 1)
         ? "It's the only lesson in its chapter. Archive the chapter instead."
         : undefined,

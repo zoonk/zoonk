@@ -55,7 +55,7 @@ export function createHandler<Model extends string, Fields, Row>(spec: {
   table: Sql;
   toFields: (row: Row) => Fields;
   undo: (db: TransactionClient, id: string, scope: FixScope) => Promise<Resolution<unknown>>;
-  unit: (id: string) => FixUnit;
+  unit: (id: string, row: Row) => FixUnit;
   write: (
     tx: TransactionClient,
     created: { id: string; organizationId: string; row: Row },
@@ -96,7 +96,7 @@ export function createHandler<Model extends string, Fields, Row>(spec: {
       media: prepared.media,
       ok: true,
       stored: { id, model: spec.model, op: "create", organizationId, row: prepared.row },
-      unit: spec.unit(id),
+      unit: spec.unit(id, prepared.row),
     };
   }
 

@@ -42,8 +42,8 @@ export function useBrandPriceLines(
       }),
       note: t({
         description:
-          "Under the price of AI usage on a company's prices. A lesson is written once, paid for once, and everyone who needs it gets the same one.",
-        message: "For each new lesson. You pay once, everyone reuses it.",
+          "Under the price of AI usage on a company's prices. “We” is Zoonk: a lesson the company's own AI writes has no such cost. A lesson is written once, paid for once, and everyone who needs it gets the same one.",
+        message: "For each new lesson we write. You pay once, everyone reuses it.",
       }),
       price: estimate(amounts.newLessonAi),
     },

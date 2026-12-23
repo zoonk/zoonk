@@ -11,4 +11,4 @@ It reads your page, courses, customers' problems and numbers, and suggests chang
 
 `npx zoonk help` lists every command. It needs Node.js 24 or later.
 
-[Guide](https://brands.zoonk.com/docs/command-line) · [Connect Claude, ChatGPT, Grok or Cursor](https://brands.zoonk.com/docs)
+[Guide](https://brands.zoonk.com/docs/command-line) · [Connect Claude, ChatGPT, Grok or Muse](https://brands.zoonk.com/docs)

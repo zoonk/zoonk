@@ -56,6 +56,9 @@ DerivedData/
 *.dSYM
 *.dSYM.zip
 
+# fastlane writes one on each run
+scripts/deploy/fastlane/report.xml
+
 # Swift Playgrounds
 timeline.xctimeline
 playground.xcworkspace

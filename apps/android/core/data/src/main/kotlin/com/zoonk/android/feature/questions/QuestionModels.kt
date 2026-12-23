@@ -1,6 +1,10 @@
 package com.zoonk.android.feature.questions
 
+import com.zoonk.android.data.ApiError
+import com.zoonk.android.data.ApiException
+import com.zoonk.android.data.recode
 import com.zoonk.android.ui.components.LessonVisual
+import com.zoonk.api.models.TrueFalseLabels
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -59,6 +63,21 @@ data class Question(
     val answered: AnsweredMark? = null,
     val area: String? = null,
 )
+
+/**
+ * Every question of a run and the words its statements are answered with, or an update: a run can't go on past one it can't ask,
+ * and one about a visual this build can't draw can't be answered, as in a lesson.
+ */
+internal inline fun <reified T> requireAskable(
+    questions: List<T>,
+    words: TrueFalseLabels,
+) {
+    val asked = questions.map { it.recode<T, Question>() }
+    words.recode<TrueFalseLabels, TrueFalseWords>()
+    if (asked.any { it.visual == LessonVisual.Unknown || it.set?.visual == LessonVisual.Unknown }) {
+        throw ApiException(ApiError.UpdateNeeded)
+    }
+}
 
 @Serializable
 enum class QuestionFormat {

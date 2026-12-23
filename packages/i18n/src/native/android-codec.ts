@@ -26,6 +26,11 @@ export function readAndroidEnglish(xml: string): AndroidMessage[] {
     });
 }
 
+/** Android drops a tag it can't draw as it reads a string, so a headline's `<em>` is written as text, for the app to color. */
+function withEmphasisAsText(xml: string) {
+  return xml.replaceAll(/<(?<tag>\/?em)>/gu, "&lt;$<tag>&gt;");
+}
+
 /** One locale's resources, laid out as the English file is; that file owns printf types, XLIFF and resource kinds. */
 export function writeAndroidLocale({
   english,
@@ -47,8 +52,9 @@ export function writeAndroidLocale({
     return message === undefined ? [] : [{ ...source, message }];
   });
 
-  return completePluralCategories({
-    locale,
-    xml: codec.encode(completeMessages({ messages, sources }), { sourceMessagesById: sources }),
+  const xml = codec.encode(completeMessages({ messages, sources }), {
+    sourceMessagesById: sources,
   });
+
+  return withEmphasisAsText(completePluralCategories({ locale, xml }));
 }

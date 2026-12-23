@@ -8,9 +8,9 @@ export function createdTitle(changes: readonly StoredChange[]): string | null {
     return null;
   }
 
-  if ("question" in change.row) {
-    return change.row.question;
+  if ("name" in change.row) {
+    return change.row.name;
   }
 
-  return "name" in change.row ? change.row.name : change.row.title;
+  return "title" in change.row ? change.row.title : null;
 }

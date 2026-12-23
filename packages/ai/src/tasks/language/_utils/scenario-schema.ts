@@ -19,13 +19,20 @@ export const scenarioSchema = z.object({
   hints: hintPairsSchema,
 });
 
-/** A speaking mock follows the exam's parts, in order, and the app shows them as the call goes. */
+/**
+ * A speaking mock follows the exam's parts, in order, and the app shows them as the call goes.
+ * `lines` is the examiner's whole script: the call's instructions print it, and code marks a part
+ * finished from the lines it hears.
+ */
 export const mockScenarioSchema = z.object({
   title: z.string(),
   situation: z.string(),
   character: z.object({ name: z.string(), role: z.string(), place: z.string() }),
-  characterBrief: z.string(),
-  objectives: z.array(z.object({ label: z.string(), description: z.string() })).min(1),
+  objectives: z
+    .array(
+      z.object({ label: z.string(), description: z.string(), lines: z.array(z.string()).min(1) }),
+    )
+    .min(1),
   openingLine: z.string(),
   hints: hintPairsSchema,
 });

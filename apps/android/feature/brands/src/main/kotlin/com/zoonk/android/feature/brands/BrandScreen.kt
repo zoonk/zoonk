@@ -88,16 +88,15 @@ private fun BrandProfileScreen(
     val follows = viewModel { FollowViewModel(app.brands, createSavedStateHandle()) }
     val follow by app.brands.followState[brand.id].collectShown()
     val session by app.sessions.state.collectAsStateWithLifecycle()
-    val isCompany = brand.kind.isCompany
     val language = currentLocale().language
     val listed = remember(brand.id) { app.brands.isListedAsFollowed(brand.id, language) }
     val jobs =
-        if (isCompany) {
+        if (brand.kind.isByZoonk) {
+            null
+        } else {
             app.brands.jobs[brand.slug]
                 .collectShown()
                 .value.value
-        } else {
-            null
         }
     FollowVisit(follows, app.snackbars) { brand.mark }
 
@@ -117,18 +116,18 @@ private fun BrandProfileScreen(
         onBack = { navigator.back() },
         actions = { VisitorBarLinks(app, navigator, beside = 160.dp) },
     ) { example ->
-        if (isCompany) {
+        if (brand.kind.isCompany) {
             CompanyBox(brand.slug, example, app, navigator) { navigator.open(AppRoute.Ask(it)) }
         } else {
-            OwnGoalBox(brand.name, example, app, navigator)
+            OwnGoalBox(brand, example, app, navigator)
         }
     }
 }
 
-/** A brand that didn't make its page: what's typed starts a goal of the learner's own. */
+/** A brand that takes no requests, as far as this build knows: what's typed starts a goal of the learner's own. */
 @Composable
 private fun OwnGoalBox(
-    brand: String,
+    brand: BrandProfile,
     example: String,
     app: AppContainer,
     navigator: AppNavigator,
@@ -145,7 +144,7 @@ private fun OwnGoalBox(
             isSubmitting = sender.isSending,
             onPasteMaterial = { sender.pasteToStart(it, goal.text.toString()) },
             placeholder = example,
-            note = stringResource(R.string.brands_not_made_by, brand),
+            note = madeByNote(brand),
         )
         GoalErrorAlert(
             sender.error,
@@ -155,6 +154,10 @@ private fun OwnGoalBox(
         )
     }
 }
+
+@Composable
+internal fun madeByNote(brand: BrandProfile): String? =
+    if (brand.kind.isByZoonk) stringResource(R.string.brands_not_made_by, brand.name) else null
 
 @Composable
 internal fun BrandPage(
@@ -169,7 +172,11 @@ internal fun BrandPage(
     box: @Composable (example: String) -> Unit,
 ) {
     // A brand Zoonk wrote about is known by something it makes.
-    val subject = if (brand.kind.isCompany) brand.name else brand.products.firstOrNull()?.name ?: brand.name
+    val subject =
+        brand.products
+            .firstOrNull()
+            ?.name
+            ?.takeIf { brand.kind.isByZoonk } ?: brand.name
 
     PageScaffold(
         onBack = onBack,

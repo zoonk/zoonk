@@ -6,19 +6,20 @@ import com.zoonk.android.feature.activities.music.MusicClock
 import com.zoonk.android.feature.activities.music.MusicInstrument
 import com.zoonk.android.feature.activities.music.MusicSound
 import com.zoonk.android.feature.activities.music.ScheduledClick
-import com.zoonk.api.models.InstrumentId
 import kotlin.math.max
 
-/** The instrument's demo sound: struck, plucked, or held for whatever is bowed, blown or sung. */
+/**
+ * The instrument's demo sound, by General MIDI: keys come first, then what's plucked; organs, the accordion, and everything
+ * bowed, blown or sung hold their notes.
+ */
 internal class InstrumentSound(
     set: PlaySet,
     private val audio: MusicAudio,
 ) : PlaySound {
     private val voice =
-        when {
-            set.instrument == InstrumentId.ACCORDION -> MusicInstrument.Held
-            set.drawing == PlaySet.Drawing.Keys -> MusicInstrument.Piano
-            (set.drawing as? PlaySet.Drawing.Neck)?.hasFrets == true -> MusicInstrument.Guitar
+        when (set.program) {
+            in 0..<16 -> MusicInstrument.Piano
+            in 24..<40 -> MusicInstrument.Guitar
             else -> MusicInstrument.Held
         }
 

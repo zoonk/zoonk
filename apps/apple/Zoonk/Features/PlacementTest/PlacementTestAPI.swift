@@ -56,7 +56,7 @@ extension OnboardingAPI {
 
     switch output {
     case .ok(let response):
-      return try response.body.json
+      return try response.body.json.askable()
     case .unauthorized:
       throw APIError.unauthorized
     default:

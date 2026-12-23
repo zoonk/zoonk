@@ -336,7 +336,7 @@ struct TodayGoalView: View {
           dismiss: dismissFocusTest)
       }
     case .limit:
-      if let shown = view.allowance?.shown("lessonStart") {
+      if let shown = view.allowance?.shown(.lessonStart) {
         TodayLimitSheet(allowance: shown.allowance, limit: shown.limit) {
           close(then: .subscribe)
         }
@@ -384,7 +384,7 @@ struct TodayGoalView: View {
     case .focusTest:
       return notice == .focusTest && focusTestDismissal.outcome != true && focusTestOffer != nil
     case .limit:
-      return view.allowance?.shown("lessonStart") != nil
+      return view.allowance?.shown(.lessonStart) != nil
     case .missions:
       if let missions = view.onboardingMissions, !missions.areOver { return true }
       return !view.dailyMissionsTomorrow && !view.missions.isEmpty
@@ -667,7 +667,7 @@ struct TodayGoalView: View {
   }
 
   private var lessonsReturnAt: Date? {
-    guard case .usedUp(_, let availableAt?) = view.allowance?.shown("lessonStart")?.limit else {
+    guard case .usedUp(_, let availableAt?) = view.allowance?.shown(.lessonStart)?.limit else {
       return nil
     }
 

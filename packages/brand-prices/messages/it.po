@@ -18,11 +18,11 @@ msgctxt "brandPrices.CT1awb"
 msgid "AI usage"
 msgstr "Uso dell’IA"
 
-#. Under the price of AI usage on a company's prices. A lesson is written once, paid for once, and everyone who needs it gets the same one.
+#. Under the price of AI usage on a company's prices. “We” is Zoonk: a lesson the company's own AI writes has no such cost. A lesson is written once, paid for once, and everyone who needs it gets the same one.
 #: src/price-lines.ts
-msgctxt "brandPrices.NxatHr"
-msgid "For each new lesson. You pay once, everyone reuses it."
-msgstr "Per ogni nuova lezione. La paghi una volta, poi la riutilizzano tutti."
+msgctxt "brandPrices.4F4eod"
+msgid "For each new lesson we write. You pay once, everyone reuses it."
+msgstr ""
 
 #. On a company's prices: what it pays the first time each person finishes one of its lessons.
 #: src/price-lines.ts

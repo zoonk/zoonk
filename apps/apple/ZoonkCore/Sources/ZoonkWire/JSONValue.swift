@@ -47,6 +47,15 @@ public enum JSONValue: Codable, Hashable, Sendable {
     try JSONDecoder().decode(type, from: JSONEncoder().encode(self))
   }
 
+  /// An activity's `fields`, or an error when they hold a value this version doesn't know: a canvas
+  /// that stood in for one would draw or grade something else.
+  public func activityFields<Fields: Decodable>(as type: Fields.Type = Fields.self) throws -> Fields
+  {
+    let decoder = JSONDecoder()
+    decoder.userInfo[.refusesUnknownValues] = true
+    return try decoder.decode(type, from: JSONEncoder().encode(self["fields"] ?? .null))
+  }
+
   public subscript(key: String) -> JSONValue? {
     guard case .object(let object) = self else {
       return nil

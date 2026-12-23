@@ -14,14 +14,17 @@ export type ReviewPart =
   | "description"
   | "example"
   | "explorer"
+  | "highlight"
   | "language"
-  | "lesson"
   | "name"
   | "origin"
   | "place"
+  | "problem"
   | "product"
   | "question"
+  | "source"
   | "status"
+  | "suggestion"
   | "team"
   | "title"
   | "topic"
@@ -40,6 +43,8 @@ export type ReviewItem =
     }
   | {
       change: "added" | "changed" | "removed";
+      /** What it shows beside its own words, when that changes: its highlights and its source. */
+      facts: { after: string | null; before: string | null; part: "highlight" | "source" }[];
       /** Something changes that no line or picture shows, such as how an activity works. */
       hasUnseen: boolean;
       kind: "screen";

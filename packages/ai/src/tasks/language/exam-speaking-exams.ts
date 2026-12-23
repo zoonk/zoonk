@@ -11,6 +11,9 @@ export const SPEAKING_MOCK_EXAMS = ["ielts", "toefl"] as const;
 
 export type SpeakingMockExam = (typeof SPEAKING_MOCK_EXAMS)[number];
 
+/** The examiner says it after the last answer, so code can tell the mock is over. */
+export const SPEAKING_MOCK_CLOSING = "Thank you. That's the end of the speaking test.";
+
 export const SPEAKING_EXAM_LANGUAGES: Readonly<Record<SpeakingExam, string>> = {
   cambridge: "en",
   dele: "es",

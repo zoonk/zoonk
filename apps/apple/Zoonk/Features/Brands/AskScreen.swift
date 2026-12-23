@@ -118,6 +118,15 @@ struct AskScreen: View {
         }
 
         RequestProducts(products: request.products)
+
+        // Last, since it holds its room before the App Store answers.
+        if request.status == .unrecognized {
+          Section {
+            UpdateOffer()
+              .buttonStyle(.outline)
+              .listRowSeparator(.hidden)
+          }
+        }
       }
       .bottomBar(note: note) { actions(request) }
     }
@@ -229,7 +238,7 @@ struct AskScreen: View {
       }
       .buttonStyle(.mainAction)
       .keyboardShortcut(.defaultAction)
-    case .unsafe:
+    case .unrecognized, .unsafe:
       changeButton(request)
     case .reading, .unclear:
       EmptyView()
@@ -267,6 +276,8 @@ struct AskScreen: View {
       LocalizedStringResource("We can’t help with this one", table: "Brands")
     case .failed:
       LocalizedStringResource("We couldn’t read this", table: "Brands")
+    case .unrecognized:
+      .cantShowYet
     }
   }
 
@@ -299,7 +310,8 @@ struct AskScreen: View {
         try Task.checkCancellation()
         requestID = sent.id
         isChanging = false
-        await store.request(id: sent.id).load()
+        // Read even when it's known: the same words sent again answer with the request they made.
+        await store.request(id: sent.id).refresh()
         return nil
       } catch is CancellationError {
         return nil

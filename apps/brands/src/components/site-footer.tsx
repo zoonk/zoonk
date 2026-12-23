@@ -22,7 +22,7 @@ export function SiteFooter() {
             <Link href="/docs">
               {t({
                 description:
-                  "A footer link to the guide on running a company's page from its own AI.",
+                  "In the site's menu and footer: leads to the guide on running a company's page from its own AI.",
                 message: "Docs",
               })}
             </Link>

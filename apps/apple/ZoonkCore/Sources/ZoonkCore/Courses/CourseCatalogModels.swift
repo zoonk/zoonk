@@ -200,11 +200,9 @@ public struct Course: Codable, Equatable, Identifiable, Sendable {
 
 /// How an instrument is played, which decides what its learner is asked.
 public struct CourseInstrument: Codable, Equatable, Sendable {
-  public let id: String
   public let isSung: Bool
 
-  public init(id: String, isSung: Bool) {
-    self.id = id
+  public init(isSung: Bool) {
     self.isSung = isSung
   }
 }

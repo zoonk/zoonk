@@ -6,7 +6,7 @@ The toolchain, the commands, the API client, StoreKit testing, local sign-in, lo
 
 - macOS with Xcode 27 or newer
 - Xcode command-line tools selected with `xcode-select`
-- An installed iOS simulator for the full iPhone unit suite and UI tests
+- An installed iOS simulator for the full iPhone unit suite and UI tests (an older iOS: `xcodebuild -downloadPlatform iOS -buildVersion <version>`)
 
 ## Commands
 
@@ -25,6 +25,7 @@ Run commands from this directory:
 | `make api-client`    | Sync or regenerate the cached `ZoonkAPI` Swift client.              |
 | `make build`         | Build the iPhone and iPad app in Debug configuration.               |
 | `make build-ios`     | Build the iPhone and iPad app in Debug configuration.               |
+| `make archive`       | Archive the store build, unsigned unless given a profile.           |
 | `make test`          | Run the hosted unit tests on a free iPhone simulator.               |
 | `make test-core`     | Run the native `ZoonkCore` unit tests via `swift test` (~seconds).  |
 | `make test-mac`      | Run the Mac-compatible hosted unit tests without a simulator.       |
@@ -86,6 +87,12 @@ The generator only builds the operations listed under `filter` in `ZoonkAPI/Sour
 
 The standalone `ZoonkAPIGenerator` package runs `swift-openapi-generator` and then spreads its three largest files over a fixed set of smaller ones (`GenerateSplitSources`). The generated API is the same. The compiler holds a whole file in memory at once, so smaller files compile in parallel within the memory CI's runner has, and a declaration's file depends only on its name, so a contract change recompiles only the files it touches instead of the whole client. Raise the splitter's file counts if those files grow large again. Once swift-openapi-generator can split its own output directly ([SOAR-0017](https://github.com/apple/swift-openapi-generator/pull/973)), use that and delete `GenerateSplitSources`.
 
+### New values
+
+The web ships many times between two store builds, so the API can send a value this build doesn't know. A list's row that carries one is skipped and an optional detail is left out: mark the type `OmittableAPIContent` ([`APIEnumDecoding.swift`](Zoonk/App/APIEnumDecoding.swift)). A lesson screen that needs one says this version can't show it and lets the learner go on without it, and an explanation goes without a drawing that holds one ([`ActivityRendererRegistry.playable`](Zoonk/Features/Player/Contract/ActivityRendering.swift)): read an activity's `fields` with `fields(as:)`, which fails on any new value, and never decode one as a value the app knows. Without a mark, the whole read fails as `APIError.updateNeeded` and its page says this version can't show it, so leave it unmarked only where dropping the value would mislead or lose work (a grade, a status, what a tap does).
+
+`UnknownValueTests` puts a new value in every field the app reads, through the code that reads it ([`contractReaders`](ZoonkTests/ContractReaders.swift)), and fails for one nobody decided about or no reader reaches. Add it to `unknown-values.json` once the app leaves it out, which tells the store check to stop asking, or say why it must keep asking in `unknown-values-asked.json`. A value that reaches its screen as one the app doesn't know also needs a check of what the screen draws, in [`UnknownValueScreens`](ZoonkTests/UnknownValueScreens.swift). `TEST_RUNNER_ZOONK_UNKNOWN_VALUES_REPORT=<file>` writes what each field becomes.
+
 ## StoreKit testing
 
 The shared `Zoonk` scheme activates `Zoonk/Resources/StoreKit/Subscriptions.storekit` when the app runs from Xcode. This test-only file contains the Plus monthly and yearly products and is excluded from the app bundle. The `pnpm iphone` and `pnpm ipad` launchers install the built app directly and therefore do not attach the scheme's StoreKit configuration; use Xcode Run when local product data is required. To see the store with those products without Xcode, write its pictures: `TEST_RUNNER_ZOONK_SHOTS=<folder> make -C apps/apple test ONLY_TESTING=ZoonkTests/SubscriptionStoreShots` (add `TEST_DESTINATION='platform=iOS Simulator,id=<udid>'` for an iPad or iPhone Duo).
@@ -125,9 +132,13 @@ To change a simulator's language, boot it, run `xcrun simctl spawn <udid> defaul
 
 Release builds send crashes, hangs and errors to the `zoonk-ios` project in Sentry. A hang is the main thread stuck for 750 ms or more, the same bar as Android. Debug builds and tests don't report. When iOS kills the app, for a watchdog or its memory limit, Sentry's report of it gets the stack trace and Apple's reason from MetricKit when MetricKit's diagnostic arrives within 30 seconds of the next launch; one that comes later is its own event. MetricKit also reports CPU and disk overuse and slow launches. The app links Sentry's source-built `SentrySPM` product (`import SentrySwift`): the prebuilt `Sentry` binary is built with an older Xcode and can't receive iOS 27's memory diagnostics. Simulators get no MetricKit reports: on an iPhone, Xcode's Debug > Simulate MetricKit Payloads sends a sample.
 
-Archiving uploads the app's debug symbols, so crash reports show our code instead of memory addresses. Before your first archive, run `brew install getsentry/tools/sentry-cli`, then `sentry-cli login`. Archiving stops with an error until both are done.
+## Store builds
 
-Archiving also stops unless the app's API contract is the one production serves, the release its last successful Production Release deployed (and any release still deploying), since a build from a newer contract can't read production's answers. Archive from that release's tag (`git checkout v<version>`), or from a later commit that leaves the contract alone; the check reads the deploys with `gh`, so sign in with `gh auth login` first.
+[apps-build.yml](../../.github/workflows/apps-build.yml) archives the app for each stable release, uploads its debug symbols to Sentry, so crash reports show our code instead of memory addresses, and puts it in TestFlight. [zoonk-app-release](../../.agents/skills/zoonk-app-release/SKILL.md) sends one to everyone. It runs `make archive ipa` with the release's version and build number and the store profile's UUID. `make archive CONFIGURATION=Release VERSION=2.14.0 BUILD=2014000` makes the same archive unsigned, to check that it builds.
+
+## Asking for an update
+
+Release builds send their version on every API request (`Zoonk-Client: ios/2.14.0`); Debug builds send none. When an answer says `Zoonk-Update: required`, the app asks the App Store whether this device can install a newer version and keeps both facts (`AppUpdate`). The next time the app opens or returns with nothing open, it shows `UpdateScreen`, with the buddy the app saved last. TestFlight and Xcode builds never show it, since the App Store has no update for them. A page, lesson screen or practice this version can't show offers the same update with `UpdateOffer`, which asks the App Store as the screen appears and shows nothing until there is one. To see the screen, launch a Debug build with `-ZOONK_DEBUG_STORE_UPDATE 1` twice against an API that sends the header: the first opening hears it, the second shows it.
 
 ## Usage analytics
 

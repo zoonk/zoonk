@@ -640,9 +640,6 @@
       "comment" : "Under “Not checked this time”: we corrected this lesson question while the learner was in the lesson, so their answer isn't graded either way."
     },
     "This question was waiting for its picture. Answer it to finish the lesson." : {},
-    "This screen needs the latest Zoonk" : {
-      "comment" : "A lesson screen this version of the app can't show, because it was added after the installed version came out."
-    },
     "to the power of %@" : {
       "comment" : "Screen reader words for an exponent, said after its base: \"2 to the power of 10\"."
     },
@@ -659,9 +656,6 @@
     },
     "Update" : {
       "comment" : "Button that opens the app's store page to install the latest version."
-    },
-    "Update the app to do it, or continue without it. It won’t count against you." : {
-      "comment" : "Under the title of a lesson screen the installed app can't show. \"Continue\" is the button that goes on to the next screen."
     },
     "Usage:" : {},
     "vector %@" : {
@@ -715,7 +709,10 @@
     },
     "Your plan goes on without it." : {},
     "Your recording" : {},
-    "Getting the Trickster ready" : {}
+    "Getting the Trickster ready" : {},
+    "It won’t count against you." : {
+      "comment" : "Under the title of a lesson screen the installed app can't show: skipping it with Continue isn't a mistake."
+    }
   },
   "version" : "1.0"
 }

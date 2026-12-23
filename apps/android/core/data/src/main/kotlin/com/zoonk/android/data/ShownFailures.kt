@@ -108,6 +108,6 @@ private fun Throwable.reason(): String? = (this as? MissingFieldException)?.miss
 fun isUnexpected(
     error: ApiError,
     code: String?,
-): Boolean = error == ApiError.Unavailable && code !in ADMISSION_REFUSALS
+): Boolean = (error == ApiError.Unavailable && code !in ADMISSION_REFUSALS) || error == ApiError.UpdateNeeded
 
 private val ADMISSION_REFUSALS = setOf("PLUS_REQUIRED", "SIGN_UP_REQUIRED", "SLOW_DOWN", "USAGE_LIMIT_REACHED")

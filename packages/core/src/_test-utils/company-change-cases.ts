@@ -22,6 +22,15 @@ const lesson = { description: "Remind a customer without sounding rude.", title:
 
 /** A valid change for every operation a company's team can propose. */
 export const COMPANY_CHANGES: Record<string, (world: CompanyWorld) => object> = {
+  "AnswerExplanation create": ({ screens }) => ({
+    create: { answer: "never", explanation: "They pay once you ask.", stepId: screens.check.id },
+    model: "AnswerExplanation",
+  }),
+  "AnswerExplanation remove": ({ answerExplanation }) => ({
+    id: answerExplanation.id,
+    model: "AnswerExplanation",
+    remove: true,
+  }),
   "AnswerExplanation set": ({ answerExplanation }) => ({
     id: answerExplanation.id,
     model: "AnswerExplanation",
@@ -91,6 +100,16 @@ export const COMPANY_CHANGES: Record<string, (world: CompanyWorld) => object> = 
     model: "Chapter",
     setLessons: [otherLessonId, lessonId],
   }),
+  "ChapterMindMap remove": ({ chapterMap }) => ({
+    id: chapterMap.id,
+    model: "ChapterMindMap",
+    remove: true,
+  }),
+  "ChapterMindMap set": ({ chapterMap }) => ({
+    id: chapterMap.id,
+    model: "ChapterMindMap",
+    set: { structure: { ...fieldsOf(chapterMap.structure), title: "Paid sooner" } },
+  }),
   "Course archive": ({ courseId }) => ({ archive: true, id: courseId, model: "Course" }),
   "Course create": ({ product }) => ({
     create: {
@@ -115,15 +134,8 @@ export const COMPANY_CHANGES: Record<string, (world: CompanyWorld) => object> = 
       { area: null, chapterId, level: "beginner" },
     ],
   }),
-  "Item create": ({ lessonId }) => ({
-    create: {
-      lessonId,
-      options: [
-        { isCorrect: true, reason: "They still remember the job.", text: "Today" },
-        { isCorrect: false, reason: "The time to pay starts late too.", text: "Next month" },
-      ],
-      question: "When do you send it?",
-    },
+  "Item create": ({ lessonId, screens }) => ({
+    create: { content: rewordQuestion(screens.check.content, "Which one is overdue?"), lessonId },
     model: "Item",
   }),
   "Item replace": ({ bankItem }) => ({
@@ -175,6 +187,7 @@ export const COMPANY_CHANGES: Record<string, (world: CompanyWorld) => object> = 
     model: "Product",
     set: { name: "Papertrail Billing", website: product.website.replace(/\/?$/u, "/billing") },
   }),
+  "Skill set": ({ skillId }) => ({ id: skillId, model: "Skill", set: { name: "Kind reminders" } }),
   "Step detachPicture": ({ screens }) => ({
     detachPicture: true,
     id: screens.worked.id,
@@ -190,10 +203,24 @@ export const COMPANY_CHANGES: Record<string, (world: CompanyWorld) => object> = 
     model: "Step",
     setOptions: { content: withoutLastOption(screens.check.content) },
   }),
+  "TutorFigure remove": ({ drawing }) => ({ id: drawing.id, model: "TutorFigure", remove: true }),
+  "TutorSharedAnswer create": ({ screens }) => ({
+    create: {
+      answer: "A plumber sends it on Friday and is paid by Monday.",
+      stepId: screens.worked.id,
+      suggestion: "example",
+    },
+    model: "TutorSharedAnswer",
+  }),
+  "TutorSharedAnswer remove": ({ buddyAnswer }) => ({
+    id: buddyAnswer.id,
+    model: "TutorSharedAnswer",
+    remove: true,
+  }),
   "TutorSharedAnswer set": ({ buddyAnswer }) => ({
     id: buddyAnswer.id,
     model: "TutorSharedAnswer",
-    set: { answer: "Send it while they remember the job." },
+    set: { answer: "You did the work, so ask for the money." },
   }),
 };
 

@@ -19,6 +19,8 @@ android {
             // The API refuses tokens for `com.zoonk.debug`, so a debug build sends none rather than spend Google decodes.
             buildConfigField("String", "PLAY_INTEGRITY_CLOUD_PROJECT_NUMBER", "\"\"")
             buildConfigField("String", "VERSION_NAME", "\"${providers.gradleProperty("zoonk.versionName").get()}-debug\"")
+            // A debug build doesn't say what it is, so the API never counts it as an old one.
+            buildConfigField("String", "API_CLIENT", "\"\"")
         }
 
         release {
@@ -26,6 +28,7 @@ android {
             buildConfigField("String", "APPLE_CLIENT_ID", property("appleClientId"))
             buildConfigField("String", "PLAY_INTEGRITY_CLOUD_PROJECT_NUMBER", property("playIntegrityCloudProjectNumber"))
             buildConfigField("String", "VERSION_NAME", "\"${providers.gradleProperty("zoonk.versionName").get()}\"")
+            buildConfigField("String", "API_CLIENT", "\"android/${providers.gradleProperty("zoonk.versionName").get()}\"")
         }
     }
 
@@ -68,6 +71,9 @@ dependencies {
     implementation(libs.billing.ktx)
     implementation(libs.play.integrity)
 
+    // Whether Play has a newer build for this device.
+    implementation(libs.play.app.update)
+
     // Speech clips and recorded answers.
     implementation(libs.androidx.media3.exoplayer)
 
@@ -101,7 +107,6 @@ val goalNextFixtures = rootDir.file("../../packages/core/fixtures/goal-next.json
 val todayFixtures = rootDir.file("../../packages/core/fixtures/today.json").asFile
 val playSets = rootDir.file("../../packages/core/fixtures/play-sets.json").asFile
 val codeRunEvents = rootDir.file("../../packages/core/src/library/activities/programs/code-run-events.json").asFile
-val apiContract = rootDir.file("../api/contract/openapi.json").asFile
 
 tasks.withType<Test>().configureEach {
     fixturePath("zoonk.profileFixtures", nativeProfileFixtures)
@@ -109,5 +114,4 @@ tasks.withType<Test>().configureEach {
     fixturePath("zoonk.goalNextFixtures", goalNextFixtures)
     fixturePath("zoonk.todayFixtures", todayFixtures)
     fixturePath("zoonk.playSets", playSets)
-    fixturePath("zoonk.apiContract", apiContract)
 }

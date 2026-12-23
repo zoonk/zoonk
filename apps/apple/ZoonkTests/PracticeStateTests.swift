@@ -259,7 +259,7 @@ final class CheckpointDuelTests: XCTestCase {
           .init(
             id: "recap", brainPower: 13, correct: 2, total: 3,
             netScore: nil, taskKind: .checkpoint)),
-        .level(.init(id: "level", brainPower: 400, color: "yellow", level: 2)),
+        .level(.init(id: "level", brainPower: 400, color: .yellow, level: 2)),
       ])
   }
 
@@ -319,7 +319,7 @@ private func makeEntry(
   questions: [String]
 ) -> MistakePracticeEntry {
   MistakePracticeEntry(
-    cause: nil, drill: drill, ideasFirst: drill.isIdeaFirst, mistakeId: mistakeId,
+    drill: drill, ideasFirst: drill.isIdeaFirst, mistakeId: mistakeId,
     questions: questions.map {
       PracticeQuestion(itemId: $0, format: .multipleChoice, question: $0, options: ["x", "y"])
     },

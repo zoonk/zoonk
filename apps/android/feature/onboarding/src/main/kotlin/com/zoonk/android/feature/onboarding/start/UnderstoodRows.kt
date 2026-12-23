@@ -3,6 +3,7 @@ package com.zoonk.android.feature.onboarding.start
 import android.content.res.Resources
 import android.icu.text.ListFormatter
 import com.zoonk.android.R
+import com.zoonk.android.feature.onboarding.pickable
 import com.zoonk.android.feature.plan.languageAimTitle
 import com.zoonk.android.feature.plan.varietyNote
 import com.zoonk.android.ui.format.DateStyle
@@ -104,7 +105,7 @@ fun PathGoal.facts() =
 
 /** What a goal to play an instrument, or to sing, plays. */
 internal val PathUnderstoodGoal.instrument: InstrumentChoice?
-    get() = instrumentChoices.firstOrNull { it.id == draft.instrument }
+    get() = instrumentChoices.pickable.firstOrNull { it.id == draft.instrument }
 
 private fun List<RegionChoice>.taughtRegion() = firstOrNull { it.taught }?.code
 

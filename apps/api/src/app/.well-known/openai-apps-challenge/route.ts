@@ -1,6 +1,9 @@
 import { httpStatus } from "@/lib/api-errors";
 
-/** Proves to OpenAI's plugin directory that this address is ours, with the token its portal shows. */
+/**
+ * Proves to OpenAI's plugin directory that this address is ours, with the token its portal shows.
+ * The answer is prerendered, so a new token needs a new deployment.
+ */
 export function GET() {
   const token = process.env.OPENAI_APPS_CHALLENGE;
 

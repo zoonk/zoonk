@@ -4,9 +4,9 @@ import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.account
-import com.zoonk.api.models.AccountDataExport
 import com.zoonk.api.models.MeResponse
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.serialization.json.JsonElement
 
 class FakeAccountApi : AccountApi {
     val codesSent = mutableListOf<String>()
@@ -64,7 +64,7 @@ class FakeAccountApi : AccountApi {
         }
     }
 
-    override suspend fun exportData(session: AuthenticatedSession): AccountDataExport = throw ApiException(ApiError.Unavailable)
+    override suspend fun exportData(session: AuthenticatedSession): JsonElement = throw ApiException(ApiError.Unavailable)
 
     override suspend fun sendDeletionCode(
         session: AuthenticatedSession,

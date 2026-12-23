@@ -2,7 +2,7 @@ import Foundation
 
 /// What a completion result says about a certificate it earned: enough to word its moment while
 /// its pictures load.
-struct CertificateFacts: Decodable, Hashable, Identifiable, Sendable {
+struct CertificateFacts: OmittableAPIContent, Hashable, Identifiable, Sendable {
   enum Kind: String, Decodable, Sendable {
     case course
     case languageLevel

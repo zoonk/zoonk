@@ -201,6 +201,7 @@ export async function getBrandChangeReview({
       changes: parsed.flatMap((fix) => fix.changes),
       organizationId,
       units: fixes,
+      viewer: actor,
     }),
     prisma.organization.findUniqueOrThrow({
       select: { brandSite: { select: { color: true } }, logo: true, name: true },

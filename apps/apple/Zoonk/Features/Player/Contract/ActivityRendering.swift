@@ -30,7 +30,7 @@ struct ActivityCanvasContext {
   var score: PlayScore? = nil
 
   func fields<Fields: Decodable>(as type: Fields.Type = Fields.self) throws -> Fields {
-    try (payload["fields"] ?? .null).decode(as: type)
+    try payload.activityFields(as: type)
   }
 }
 
@@ -83,7 +83,8 @@ struct ActivityRenderer: Sendable {
   /// Computed like core's `checkActivityAnswer`, for instant feedback. Without it, the player waits
   /// for the server's verdict.
   let grade: (@Sendable (ActivityStepContent, ActivityAnswer) -> Bool)?
-  let canAnswer: @Sendable (ActivityStepContent) -> Bool
+  /// What the canvas draws from, nil when it needs something this version doesn't know.
+  let drawing: @Sendable (JSONValue) -> (any Sendable)?
   let canvas: @MainActor @Sendable (ActivityCanvasContext) -> AnyView
   /// Main's `explain`: what a check has to say in words, which the board doesn't add under itself
   /// so nothing on the screen moves. Nil when this check has nothing to say, so the bar offers no
@@ -114,7 +115,7 @@ struct ActivityRenderer: Sendable {
     resultTitle: (@MainActor @Sendable (Fields, LessonStepResult) -> String?)? = nil,
     expected: (@Sendable (Fields) -> ActivityExpectedAnswer?)? = nil,
     grade: (@Sendable (ActivityStepContent, ActivityAnswer) -> Bool)? = nil,
-    canAnswer: @escaping @Sendable (Fields) -> Bool = { _ in true },
+    canDraw: @escaping @Sendable (Fields) -> Bool = { _ in true },
     explain: (@MainActor @Sendable (ActivityChecked, Fields) -> AnyView?)? = nil,
     question: (@MainActor @Sendable (Fields, ActivityWork) -> CanvasQuestion)? = nil,
     @ViewBuilder canvas: @escaping @MainActor @Sendable (ActivityCanvasContext, Fields) -> Canvas
@@ -149,8 +150,11 @@ struct ActivityRenderer: Sendable {
     self.showsCheckFirst = showsCheckFirst
     self.answersOnCanvas = answersOnCanvas
     self.grade = grade ?? expected.map { ActivityExpectedAnswer.grader(Fields.self, expected: $0) }
-    self.canAnswer = { content in
-      (try? content.fields(as: Fields.self)).map(canAnswer) ?? false
+    self.drawing = { payload in
+      guard let fields = try? payload.activityFields(as: Fields.self), canDraw(fields) else {
+        return nil
+      }
+      return fields
     }
     self.explain = { checked in
       guard let explain, let fields = try? checked.content.fields(as: Fields.self) else {
@@ -190,26 +194,38 @@ struct ActivityRendererRegistry: Sendable {
   }
 
   /// The one place that decides what this build can play: a kind it doesn't know already decodes as
-  /// `unsupported`, and an activity it can't answer becomes one here.
+  /// `unsupported`, and an activity it can't draw becomes one here. An explanation only goes without
+  /// a drawing it can't show.
   func playable(_ step: LessonStep) -> LessonStep {
-    isUnplayable(step) ? step.unsupported : step
+    if isUnplayable(step) { return step.unsupported }
+    guard case .explanation(let content) = step.content, let explore = content.explore,
+      drawing(explore) == nil
+    else { return step }
+    return step.withoutExplore
   }
 
+  /// Any question is about what its canvas draws, so without one it can't be answered fairly.
   func isUnplayable(_ step: LessonStep) -> Bool {
-    if step.kind == .unsupported { return true }
-    guard case .activity(let content) = step.content else { return false }
-    let renderer = renderer(for: content.template)
-    switch content.check {
-    case .explore:
-      return content.tool?.explores != true
-        || renderer?.canAnswer(content) != true
-    case .interaction:
-      return renderer?.canAnswer(content) != true
-    case .numeric where renderer?.answersOnCanvas == true:
-      return renderer?.canAnswer(content) != true
-    default:
-      return false
+    guard case .activity(let content) = step.content else { return step.kind == .unsupported }
+    guard renderer(for: content.template)?.drawing(content.payload) != nil,
+      hasItsScore(content.template, content.score)
+    else { return true }
+    return content.check.isExplore && content.tool?.explores != true
+  }
+
+  /// What a figure draws from, nil when this version doesn't know its template or a value in it.
+  func drawing(_ content: ActivityExploreContent) -> (any Sendable)? {
+    switch content.template {
+    case "table": LessonFigureView.table(content)
+    case "workedSteps": LessonFigureView.workedSteps(content)
+    case _ where !hasItsScore(content.template, content.score): nil
+    default: renderer(for: content.template)?.drawing(content.payload)
     }
+  }
+
+  /// A set is drawn, sounded and judged from its score, which the API sends beside its fields.
+  private func hasItsScore(_ template: String, _ score: PlayScore?) -> Bool {
+    template != PlayFields.template || score != nil
   }
 
   /// An activity step's instant grade, so its check doesn't wait for the server.

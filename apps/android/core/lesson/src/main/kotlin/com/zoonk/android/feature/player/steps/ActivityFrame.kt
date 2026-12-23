@@ -63,8 +63,8 @@ import com.zoonk.android.feature.activities.numericValue
 import com.zoonk.android.feature.activities.opensTitle
 import com.zoonk.android.feature.activities.patternTableRenderer
 import com.zoonk.android.feature.activities.play.PLAY
+import com.zoonk.android.feature.activities.play.canDrawFrom
 import com.zoonk.android.feature.activities.play.playRenderer
-import com.zoonk.android.feature.activities.play.toPlaySet
 import com.zoonk.android.feature.activities.reasoning.argumentBuilderRenderer
 import com.zoonk.android.feature.activities.reasoning.combinationGridRenderer
 import com.zoonk.android.feature.activities.reasoning.fillsGridFirst
@@ -189,11 +189,9 @@ val activityRenderers: Map<String, ActivityRenderer> =
 internal val ActivityFrame.renderer: ActivityRenderer?
     get() = if (hasSupportedCanvas) activityRenderers[template] else null
 
-/** Apple's rule: a choice or number check can be answered from the frame alone; interactions and explorations need their canvas. */
+/** A question about a picture this build can't draw can't be answered, whatever its check. */
 val StepContent.Activity.isPlayable: Boolean
-    get() =
-        frame.check is ChoiceCheckValue || frame.check is NumericCheckValue ||
-            (frame.renderer != null && (frame.template != PLAY || score?.toPlaySet() != null))
+    get() = frame.renderer != null && frame.canDrawFrom(score)
 
 /** Main's `ActivityStep`: the badge and prompt, the picture, the check and the template's canvas, then its own feedback. */
 @Composable

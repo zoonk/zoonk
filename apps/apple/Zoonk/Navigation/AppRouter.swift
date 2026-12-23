@@ -52,6 +52,12 @@ final class AppRouter {
   var sheet: AppSheet?
   /// Every sheet open in this window, a page's own included, which `sheet` doesn't name.
   private var openSheets: Set<UUID> = []
+  /// What the learner wrote on this window's pages and hasn't sent.
+  @ObservationIgnored private let unsentWork = NSHashTable<UnsentWork>.weakObjects()
+  /// A test-out the window had open as the app closed, which opens again once sign-in is checked.
+  var isRestoringTestOut = false
+  /// The update screen covers this window.
+  var showsUpdate = false
   /// The speaking paper's open task in this window, as main's `/speaking?task=`.
   var speakingTask: String?
   /// Speaking opens at the learner's calls, as main's `/speaking#calls`.
@@ -330,7 +336,20 @@ final class AppRouter {
   }
 
   /// Opening a task now would close a sheet the learner is still using.
-  var hasSheet: Bool { sheet != nil || !openSheets.isEmpty }
+  var hasSheet: Bool { showsUpdate || hasOpenSheet }
+
+  private var hasOpenSheet: Bool { sheet != nil || !openSheets.isEmpty }
+
+  /// Something closing the app would take away: a task (a lesson, a practice, a mock, a call), a
+  /// sheet, or words not sent yet.
+  var hasOpenWork: Bool {
+    !tasks.isEmpty || hasOpenSheet || speakingTask != nil || isRestoringTestOut
+      || unsentWork.allObjects.contains(where: \.isHeld)
+  }
+
+  fileprivate func track(_ work: UnsentWork) {
+    unsentWork.add(work)
+  }
 
   fileprivate func count(sheet id: UUID, isOpen: Bool) {
     if isOpen {
@@ -517,6 +536,34 @@ extension View {
   /// For a sheet's content: the window knows it's open (`AppRouter.hasSheet`).
   func countsAsOpenSheet() -> some View {
     modifier(CountsAsOpenSheet())
+  }
+}
+
+extension View {
+  /// For a box on a page of the window: `isHeld` while it holds what the learner wrote or added and
+  /// hasn't sent (`AppRouter.hasOpenWork`).
+  func countsAsUnsentWork(_ isHeld: Bool) -> some View {
+    modifier(CountsAsUnsentWork(isHeld: isHeld))
+  }
+}
+
+/// Kept by the view, so it goes with the words, not as the page is left for another tab.
+@MainActor
+private final class UnsentWork {
+  var isHeld = false
+}
+
+private struct CountsAsUnsentWork: ViewModifier {
+  @Environment(AppRouter.self) private var router: AppRouter?
+  @State private var work = UnsentWork()
+
+  let isHeld: Bool
+
+  func body(content: Content) -> some View {
+    content.onChange(of: isHeld, initial: true) {
+      work.isHeld = isHeld
+      router?.track(work)
+    }
   }
 }
 

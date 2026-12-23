@@ -356,6 +356,7 @@
     "./language/aims/language-aims": "./src/language/aims/language-aims.ts",
     "./language/aims/language-bands": "./src/language/aims/language-bands.ts",
     "./language/alphabet/skip-alphabet-intro": "./src/language/alphabet/skip-alphabet-intro.ts",
+    "./language/conversations/_utils/finished-mock-parts": "./src/language/conversations/_utils/finished-mock-parts.ts",
     "./language/conversations/_utils/live-call-script": "./src/language/conversations/_utils/live-call-script.ts",
     "./language/conversations/call-page-contract": "./src/language/conversations/call-page-contract.ts",
     "./language/conversations/call-writing-contract": "./src/language/conversations/call-writing-contract.ts",

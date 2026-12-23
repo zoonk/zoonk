@@ -93,7 +93,8 @@ export const memoryExportSchema = z
           .meta({ description: "The fact that replaced this one" }),
       }),
     ),
-    // Always empty: apps built from v2.13.0 read it.
-    insights: z.array(memoryInsightSchema.omit({ goalId: true })),
+    insights: z
+      .array(memoryInsightSchema.omit({ goalId: true }))
+      .meta({ deprecated: true, description: "Always empty: apps built from v2.13.0 read it." }),
   })
   .meta({ id: "MemoryExport" });

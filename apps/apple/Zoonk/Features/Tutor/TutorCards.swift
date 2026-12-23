@@ -263,7 +263,7 @@ struct TutorMemoryUpdate: View {
 struct TutorMissionMoment: View {
   let detail: String
 
-  init(moment: Components.Schemas.StudyMissionMoment) {
+  init(moment: DayResult.MissionMoment) {
     detail = Self.progress(moment)
   }
 
@@ -287,7 +287,7 @@ struct TutorMissionMoment: View {
     .accessibilityElement(children: .combine)
   }
 
-  static func said(_ moment: Components.Schemas.StudyMissionMoment) -> String {
+  static func said(_ moment: DayResult.MissionMoment) -> String {
     [title, progress(moment)].joinedSentences()
   }
 
@@ -302,7 +302,7 @@ struct TutorMissionMoment: View {
       comment: "Asking the buddy completed one of the day's missions")
   }
 
-  private static func progress(_ moment: Components.Schemas.StudyMissionMoment) -> String {
+  private static func progress(_ moment: DayResult.MissionMoment) -> String {
     let done = moment.missions.filter { $0.status == .done }.count
 
     return String(

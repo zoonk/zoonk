@@ -136,6 +136,7 @@ async function readHistory({
     changes: applied.flatMap(({ changes }) => changes),
     organizationId,
     units: applied,
+    viewer: { seesTeam: true },
   });
 
   // One press publishes several changes at once, and one undo takes them all back.

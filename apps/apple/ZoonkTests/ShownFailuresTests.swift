@@ -90,7 +90,7 @@ final class ShownFailuresTests: XCTestCase {
     XCTAssertEqual(
       failures.take(),
       [
-        FailedRequest(operation: "getCurrentUserSummary", cause: "DecodingError"),
+        FailedRequest(operation: "getCurrentUserSummary", cause: "UnsupportedAPIEnum"),
         FailedRequest(
           operation: "updateCurrentUserLearningProfile", status: 500, cause: "DecodingError"),
       ])

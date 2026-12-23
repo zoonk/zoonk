@@ -82,7 +82,7 @@ final class TutorConversation {
   private(set) var answerFailures: [String: TutorFailure] = [:]
   private(set) var memoryChanges: [String: [TutorMemoryChange]] = [:]
   private(set) var memoryUndos: [String: MemoryUndo] = [:]
-  private(set) var missionMoment: Components.Schemas.StudyMissionMoment?
+  private(set) var missionMoment: DayResult.MissionMoment?
   /// The onboarding missions the learner's last question or accepted change finished.
   private(set) var finishedMissions: [OnboardingMissions.MissionKey] = []
   private(set) var isLoadingEarlier = false
@@ -642,7 +642,7 @@ final class TutorConversation {
       .signedOut
     case .notFound:
       .gone
-    case .network, .unavailable, nil:
+    case .network, .unavailable, .updateNeeded, nil:
       .failed
     }
   }

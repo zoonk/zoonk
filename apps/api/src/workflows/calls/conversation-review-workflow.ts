@@ -10,7 +10,6 @@ import { reportFromWorkflow } from "../_shared/workflow-report";
 import { callContentWorkflow } from "./call-content-workflow";
 import { callMemoryWorkflow, getCallMemoryToken } from "./call-memory-workflow";
 import {
-  checkObjectivesStep,
   claimReviewStep,
   endReviewedCallStep,
   findNextCallWritingStep,
@@ -23,16 +22,8 @@ async function reviewCall(
   test: boolean,
   input: ConversationReviewInput & { runId: string },
 ): Promise<ConversationReview | null> {
-  if (!test) {
-    return writeReviewStep({ ...input, objectivesMet: [], score: { exam: false } });
-  }
-
-  const [objectivesMet, score] = await Promise.all([
-    checkObjectivesStep(input),
-    scoreCallStep(input),
-  ]);
-
-  return objectivesMet && score ? writeReviewStep({ ...input, objectivesMet, score }) : null;
+  const score = test ? await scoreCallStep(input) : { exam: false as const };
+  return score ? writeReviewStep({ ...input, score }) : null;
 }
 
 /**

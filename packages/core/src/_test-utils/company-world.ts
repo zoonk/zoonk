@@ -16,6 +16,19 @@ export function subscribe(organizationId: string) {
   });
 }
 
+const CHAPTER_MAP = {
+  branches: ["Ask", "Remind", "Get paid"].map((title) => ({
+    drawing: "an envelope",
+    explanation: "Do it early.",
+    points: ["The same day"],
+    title,
+  })),
+  centralIdea: "Money you earned",
+  comparison: null,
+  summary: "Ask early and kindly.",
+  title: "Getting paid faster",
+};
+
 /** A subscribed company with one of everything its team can change. */
 export async function companyWorld() {
   const site = await brandSiteFixture();
@@ -100,20 +113,35 @@ export async function companyWorld() {
     where: { kind: "check", lessonId: second.lesson.id, ...CURRENT_STEPS },
   });
 
-  const [answer, buddyAnswer] = await Promise.all([
+  const [answer] = await Promise.all([
     answerExplanationFixture({ stepId: elsewhere.id }),
+    prisma.step.update({ data: { mediaAssetId: asset.id }, where: { id: worked.id } }),
+  ]);
+
+  const provenance = { model: "test", promptVersion: "test", runId: "test" };
+
+  const [buddyAnswer, chapterMap, drawing] = await Promise.all([
     prisma.tutorSharedAnswer.create({
       data: {
-        answer: "Send it the same day.",
-        model: "test",
-        promptVersion: "test",
-        question: "Explain it more simply",
-        runId: "test",
-        stepId: elsewhere.id,
+        ...provenance,
+        answer: "An unpaid invoice is money you already earned.",
+        question: "simpler",
+        stepId: worked.id,
         suggestion: "simpler",
       },
     }),
-    prisma.step.update({ data: { mediaAssetId: asset.id }, where: { id: worked.id } }),
+    prisma.chapterMindMap.create({
+      data: { chapterId: chapter.id, language: "en", status: "completed", structure: CHAPTER_MAP },
+    }),
+    prisma.tutorFigure.create({
+      data: {
+        ...provenance,
+        content: { rows: [["Day 1", "Invoice sent"]] },
+        form: "table",
+        status: "ready",
+        stepId: worked.id,
+      },
+    }),
   ]);
 
   return {
@@ -122,8 +150,10 @@ export async function companyWorld() {
     bankItem,
     buddyAnswer,
     chapterId: site.answer.chapter.id,
+    chapterMap,
     courseId,
     document,
+    drawing,
     lessonId: first.lesson.id,
     opening,
     organizationId,
@@ -132,6 +162,7 @@ export async function companyWorld() {
     otherLessonId: second.lesson.id,
     otherProblem,
     screens: { check, explanation, hook, worked },
+    skillId: first.skillId,
     stepIds: steps.map((step) => step.id),
   };
 }
@@ -166,14 +197,18 @@ export async function readCompanyView({ organizationId }: Pick<CompanyWorld, "or
                     select: {
                       lesson: {
                         select: {
-                          _count: { select: { skills: true } },
+                          skills: {
+                            orderBy: { skillId: "asc" },
+                            select: { skill: { select: { description: true, name: true } } },
+                          },
                           steps: {
                             orderBy: { position: "asc" },
                             select: {
                               answerExplanations: { select: { explanation: true } },
                               content: true,
                               mediaAssetId: true,
-                              sharedTutorAnswers: { select: { answer: true } },
+                              sharedTutorAnswers: { select: { answer: true, suggestion: true } },
+                              tutorFigures: { select: { content: true, form: true } },
                             },
                             where: CURRENT_STEPS,
                           },
@@ -182,6 +217,7 @@ export async function readCompanyView({ organizationId }: Pick<CompanyWorld, "or
                       },
                     },
                   },
+                  mindMap: { select: { imageUrl: true, structure: true } },
                   title: true,
                 },
               },
@@ -214,7 +250,7 @@ export async function readCompanyView({ organizationId }: Pick<CompanyWorld, "or
       prisma.brandProblem.findMany({
         orderBy: { title: "asc" },
         select: { mergedInto: { select: { title: true } }, title: true },
-        where: { organizationId },
+        where: { NOT: { course: { archivedAt: { not: null } } }, organizationId },
       }),
     ],
   );

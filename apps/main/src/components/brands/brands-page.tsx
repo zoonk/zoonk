@@ -2,7 +2,6 @@ import { HeroGoal } from "@/components/marketing/hero-goal";
 import { Cast, Prop } from "@/components/marketing/poster-art";
 import { PublicPage } from "@/components/public/public-page";
 import { getLocalizedUrl } from "@/lib/metadata/localized-url";
-import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { itemListJsonLd } from "@/lib/public/structured-data";
 import { listBrands } from "@zoonk/core/brands/directory/list-brands";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
@@ -47,6 +46,37 @@ async function BrandsHero({ children }: { children: ReactNode }) {
   );
 }
 
+/** Goals about the things on the first screen, each learned from whoever makes it. */
+async function getBrandGoals() {
+  const t = await getExtracted();
+
+  const first = t({
+    description:
+      "An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my” where your language says it, never “your”). It is about a camera, pictured beside the box.",
+    message: "take sharper photos",
+  });
+
+  const others = [
+    t({
+      description:
+        "An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my” where your language says it, never “your”). It is about a pour-over coffee maker, pictured beside the box.",
+      message: "brew better coffee",
+    }),
+    t({
+      description:
+        "An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my” where your language says it, never “your”). It is about a laptop with charts, pictured beside the box.",
+      message: "turn my sales into charts",
+    }),
+    t({
+      description:
+        "An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my” where your language says it, never “your”). It is about a musical instrument, pictured beside the box.",
+      message: "play my first song",
+    }),
+  ];
+
+  return { all: [first, ...others], first };
+}
+
 /** For a company reading its own list: its page starts on another site. */
 async function BrandsClosing() {
   const t = await getExtracted();
@@ -75,10 +105,8 @@ export async function BrandsPage() {
   const [t, brands, goals] = await Promise.all([
     getExtracted(),
     listBrands({ language }),
-    getExampleGoals(),
+    getBrandGoals(),
   ]);
-
-  const example = goals["learn-anything"];
 
   return (
     <PublicPage closing={<BrandsClosing />} ownStart pathname="/brands" tone="peach">
@@ -97,7 +125,7 @@ export async function BrandsPage() {
 
       {brands.length === 0 ? (
         <BrandsHero>
-          <HeroGoal example={example} />
+          <HeroGoal example={goals.first} examples={goals.all} />
         </BrandsHero>
       ) : (
         <BrandSearch>
@@ -108,7 +136,7 @@ export async function BrandsPage() {
             <div className="st-wrap st-room">
               <BrandList
                 brands={brands}
-                example={example}
+                example={goals.first}
                 goalAction={getPathname({ href: "/start", locale: language })}
               />
             </div>

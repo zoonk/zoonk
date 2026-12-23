@@ -3,6 +3,26 @@ import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { type FixScope, isPrivateTo } from "../_utils/fix-scope";
 import { PRIVATE_CONTENT, refuse } from "../_utils/resolved-change";
 
+export const QUESTION_READERS = {
+  select: {
+    retiredAt: true,
+    skill: { select: { ownerId: true, visibility: true } },
+    teamOnly: true,
+  },
+} as const;
+
+/** Why what's written beside a practice question can't change. */
+export function questionPartProblem(
+  scope: FixScope,
+  item: Parameters<typeof isPrivateQuestion>[1] & { retiredAt: Date | null },
+): string | undefined {
+  if (isPrivateQuestion(scope, item)) {
+    return PRIVATE_CONTENT;
+  }
+
+  return item.retiredAt ? "Practice no longer asks that question." : undefined;
+}
+
 /** A team's question is its company's to change, never staff's or another learner's. */
 export function isPrivateQuestion(
   scope: FixScope,

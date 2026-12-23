@@ -1,30 +1,56 @@
 import StoreKit
 import SwiftUI
 
-/// A screen this build can't play: what it needs, under the mark the App Store uses for an update,
-/// in the lesson's `StopMessage`. A lesson shows it in the screen's place, where the learner can go
-/// on without it.
+/// A screen added after this build came out, in the lesson's `StopMessage`. A lesson shows it in the
+/// screen's place, where the learner goes on without it.
 struct UnsupportedStepMessage: View {
-  var title = Text(
-    "This screen needs the latest Zoonk", tableName: "Player",
-    comment:
-      "A lesson screen this version of the app can't show, because it was added after the installed version came out."
-  )
-  var line = Text(
-    "Update the app to do it, or continue without it. It won’t count against you.",
-    tableName: "Player",
-    comment:
-      "Under the title of a lesson screen the installed app can't show. \"Continue\" is the button that goes on to the next screen."
-  )
+  var line: Text?
 
   var body: some View {
-    StopMessage(title: title, symbol: "arrow.down.app") {
+    StopMessage(title: .cantShowYet, symbol: "arrow.down.app") {
       line
     }
   }
 }
 
-/// Opens Zoonk's App Store page. `button` draws it in its bar's style with its label, whether it's
+extension LocalizedStringResource {
+  /// True whether or not the store already has a version that can, so it stays as `UpdateOffer`
+  /// comes in under it.
+  static var cantShowYet: LocalizedStringResource {
+    LocalizedStringResource(
+      "Your version of the app can’t show this yet", table: "DesignSystem",
+      comment:
+        "Title in place of a page, a lesson screen, a practice or a drawing that was added to Zoonk after the installed version of the app came out. A button that updates the app can follow it."
+    )
+  }
+}
+
+extension Text {
+  static var cantShowYet: Text { Text(.cantShowYet) }
+}
+
+/// "Update" on every screen this build can't show, only once the App Store says it has a newer
+/// version for this device. The store is asked as the screen appears and as the app returns to it.
+/// The button's room is there from the start, so the answer moves nothing.
+struct UpdateOffer: View {
+  @Environment(\.appUpdate) private var update
+  @Environment(\.scenePhase) private var scenePhase
+
+  var body: some View {
+    UpdateAppButton { title, isBusy, open in
+      BusyButton(isBusy: isBusy, action: open) { Text(title) }
+    }
+    .opacity(update.isOffered ? 1 : 0)
+    .disabled(!update.isOffered)
+    .accessibilityHidden(!update.isOffered)
+    .task { await update.askStore() }
+    .onChange(of: scenePhase) {
+      if scenePhase == .active { Task { await update.askStore() } }
+    }
+  }
+}
+
+/// Opens Zoonk's App Store page. `button` draws it in its bar's style with a label, whether it's
 /// still finding the page after a tap, and the action. The page is found while the button shows, so
 /// a tap that comes first waits for it, and the store never opens after the learner has moved on.
 struct UpdateAppButton<Content: View>: View {

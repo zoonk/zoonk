@@ -5,7 +5,7 @@ import { type CefrLevel } from "@zoonk/utils/cefr";
 import { writeLearnerChange } from "../../../learner/_utils/write-learner-change";
 import { findFactForCall } from "../../../memory/call-fact";
 import { type ExamTaskSnapshot } from "../../exam-speaking/speaking-contract";
-import { type ConversationScenario, type SpeakingMockExam } from "../conversation-contract";
+import { type ConversationScenario, type SpeakingMockScenario } from "../conversation-contract";
 
 type NewConversation = {
   chapterId: string | null;
@@ -15,11 +15,12 @@ type NewConversation = {
   level: CefrLevel;
   markChanged: true;
   minutes: number;
-  scenario: ConversationScenario & {
-    exam?: SpeakingMockExam;
-    examTask?: ExamTaskSnapshot;
-    objectives?: { label: string; description: string }[];
-  };
+  scenario:
+    | SpeakingMockScenario
+    | (ConversationScenario & {
+        examTask?: ExamTaskSnapshot;
+        objectives?: { label: string; description: string }[];
+      });
   sectionId?: string;
   studyBlockId?: string;
   targetLanguage: string;
