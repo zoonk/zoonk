@@ -1,0 +1,160 @@
+import { type Requirement } from "../../requirement-contract";
+import {
+  NR_TRAINING_ASKS,
+  NR_TRAINING_NEEDS,
+  NR_TRAINING_ON_CHANGE,
+  NR_TRAINING_PROOF,
+  NR_TRAINING_PROOF_WORDS,
+  NR_TRAINING_TEST,
+} from "./nr-training";
+import { NR_1, NR_17_CALL_CENTER } from "./texts";
+
+const FIRST_TRAINING_MINUTES = 240;
+
+const source = (article: string) => ({ article, text: NR_17_CALL_CENTER.id });
+
+export const brCallCenter: Requirement = {
+  asks: [
+    {
+      by: "lesson",
+      from: [source("7.1.2, a")],
+      id: "risks",
+      words: {
+        en: "What makes people ill in a call center",
+        pt: "O que adoece quem trabalha numa central",
+      },
+    },
+    {
+      by: "lesson",
+      from: [source("7.1.2, b")],
+      id: "prevention",
+      words: { en: "What reduces those risks", pt: "O que diminui esses riscos" },
+    },
+    {
+      by: "lesson",
+      from: [source("7.1.2, c")],
+      id: "symptoms",
+      words: {
+        en: "Early signs in muscles, mind, voice, hearing and sight",
+        pt: "Sinais nos músculos, na mente, na voz, na audição e na visão",
+      },
+    },
+    {
+      by: "lesson",
+      from: [source("7.1.2, d")],
+      id: "workstation",
+      words: {
+        en: "Adjusting the chair, the desk and the screen, and caring for the headset",
+        pt: "Como ajustar cadeira, mesa e tela, e cuidar do fone",
+      },
+    },
+    {
+      by: "company",
+      from: [source("7.1.2.2")],
+      id: "handout",
+      words: {
+        en: "The course content, handed to each person",
+        pt: "O conteúdo do curso, entregue a cada pessoa",
+      },
+    },
+    {
+      by: "company",
+      from: [source("7.3")],
+      id: "contributors",
+      words: {
+        en: "Your occupational doctor, and the safety team and CIPA if you have them, take part in the content and in judging the results",
+        pt: "A medicina do trabalho, e a equipe de segurança e a CIPA quando existem, participam do conteúdo e da avaliação dos resultados",
+      },
+    },
+    ...NR_TRAINING_ASKS,
+  ],
+  basis: "law",
+  check: [NR_TRAINING_TEST],
+  id: "br-call-center",
+  languages: ["pt"],
+  lessons: [
+    {
+      covers: ["risks"],
+      title: { en: "What a day of calls does to you", pt: "O que um dia de ligações faz com você" },
+    },
+    {
+      covers: ["symptoms"],
+      title: { en: "Neck, shoulders and hands", pt: "Pescoço, ombros e mãos" },
+    },
+    { covers: ["symptoms"], title: { en: "Voice, ears and eyes", pt: "Voz, ouvidos e olhos" } },
+    {
+      covers: ["symptoms", "prevention"],
+      title: { en: "Pressure and angry customers", pt: "Pressão e cliente agressivo" },
+    },
+    {
+      covers: ["prevention"],
+      title: { en: "Breaks are part of the job", pt: "Pausa faz parte do trabalho" },
+    },
+    { covers: ["workstation"], title: { en: "Set up your desk", pt: "Ajuste o seu posto" } },
+  ],
+  name: { en: "Health in the call center", pt: "Saúde na central de atendimento" },
+  needs: [
+    {
+      id: "equipment",
+      words: {
+        en: "The chairs, desks and headsets people use",
+        pt: "As cadeiras, as mesas e os fones que as pessoas usam",
+      },
+    },
+    {
+      id: "contacts",
+      words: {
+        en: "Who to look for after a hard call or a symptom",
+        pt: "Quem procurar depois de uma ligação difícil ou de um sintoma",
+      },
+    },
+    ...NR_TRAINING_NEEDS,
+  ],
+  notice: [],
+  offeredIn: [],
+  online: {
+    from: [{ article: "1.7.9", text: NR_1.id }],
+    words: {
+      en: "Yes, following NR-1’s rules for distance training.",
+      pt: "Sim, seguindo as regras da NR-1 para o ensino a distância.",
+    },
+  },
+  places: [{ country: "BR" }],
+  proof: { ...NR_TRAINING_PROOF, words: NR_TRAINING_PROOF_WORDS },
+  subject: "callCenter",
+  texts: [NR_17_CALL_CENTER, NR_1],
+  time: {
+    minimum: [{ from: [source("7.1.2.1")], minutes: FIRST_TRAINING_MINUTES, round: "first" }],
+    words: {
+      en: "4 hours the first time, inside working hours. The rule sets no hours for the next ones.",
+      pt: "4 horas na primeira vez, durante a jornada. A norma não define horas para as seguintes.",
+    },
+  },
+  when: {
+    again: [{ from: [source("7.1.2.1")], months: 6 }],
+    first: [{ countedFrom: "firstDay", days: 0, from: [source("7.1.2.1")] }],
+    onChange: [
+      {
+        from: [source("7.2")],
+        words: {
+          en: "When a new method, tool, kind of call or manager’s rule brings new risks",
+          pt: "Quando um método, um equipamento, um tipo de atendimento ou uma mudança de gestão traz novos riscos",
+        },
+      },
+      ...NR_TRAINING_ON_CHANGE.slice(1),
+    ],
+    words: { en: "On being hired, and every 6 months.", pt: "Na contratação, e a cada 6 meses." },
+  },
+  who: {
+    conditions: [{ roles: ["callCenterManager", "callCenterOperator"], work: ["callCenter"] }],
+    from: [source("2.1, 2.1.1.1, 7.1 e 7.1.1")],
+    people: {
+      en: "Whoever answers customers, managers and temporary workers too",
+      pt: "Quem atende, quem lidera e quem é temporário",
+    },
+    words: {
+      en: "Every company with a call center, even when it’s only one of its departments.",
+      pt: "Toda empresa com central de atendimento, mesmo que seja só um dos setores.",
+    },
+  },
+};

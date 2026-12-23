@@ -110,7 +110,7 @@ export const POLAND_SAFETY: OfficialText = {
   name: "Poland, Dz.U. 2024 poz. 1327",
   readOn: READ_ON,
   title: "Rozporządzenie w sprawie szkolenia w dziedzinie bezpieczeństwa i higieny pracy",
-  url: "https://eli.gov.pl/eli/DU/2024/1327/ogl/pol/pdf",
+  url: "https://api.sejm.gov.pl/eli/acts/DU/2024/1327/text.pdf",
 };
 
 export const PORTUGAL_RGPC: OfficialText = {

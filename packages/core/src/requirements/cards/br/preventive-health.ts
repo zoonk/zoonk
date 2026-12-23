@@ -1,0 +1,142 @@
+import { type Requirement } from "../../requirement-contract";
+import {
+  CLT,
+  HEALTH_BREAST,
+  HEALTH_HPV,
+  HEALTH_PROSTATE,
+  HEALTH_VACCINES,
+  LEI_15377,
+} from "./texts";
+
+const INFORM = { article: "art. 169-A", text: CLT.id };
+
+export const brPreventiveHealth: Requirement = {
+  asks: [
+    {
+      by: "lesson",
+      from: [INFORM, { article: "Calendário Nacional de Vacinação", text: HEALTH_VACCINES.id }],
+      id: "vaccines",
+      words: { en: "Official vaccination campaigns", pt: "Campanhas oficiais de vacinação" },
+    },
+    {
+      by: "lesson",
+      from: [INFORM, { article: "Prevenção", text: HEALTH_HPV.id }],
+      id: "hpv",
+      words: { en: "HPV", pt: "HPV" },
+    },
+    {
+      by: "lesson",
+      from: [INFORM, { article: "Câncer de mama", text: HEALTH_BREAST.id }],
+      id: "breast-cancer",
+      words: { en: "Breast cancer", pt: "Câncer de mama" },
+    },
+    {
+      by: "lesson",
+      from: [INFORM, { article: "Prevenção", text: HEALTH_HPV.id }],
+      id: "cervical-cancer",
+      words: { en: "Cervical cancer", pt: "Câncer de colo do útero" },
+    },
+    {
+      by: "lesson",
+      from: [INFORM, { article: "Câncer de próstata", text: HEALTH_PROSTATE.id }],
+      id: "prostate-cancer",
+      words: { en: "Prostate cancer", pt: "Câncer de próstata" },
+    },
+    {
+      by: "lesson",
+      from: [INFORM],
+      id: "where-to-go",
+      words: { en: "Where to get tested", pt: "Onde fazer os exames" },
+    },
+    {
+      by: "lesson",
+      from: [
+        { article: "art. 169-A, parágrafo único, e art. 473, XII e § 3º", text: CLT.id },
+        { article: "art. 1º e 2º", text: LEI_15377.id },
+      ],
+      id: "paid-days",
+      words: {
+        en: "Up to 3 paid days every 12 months for preventive cancer tests, with proof",
+        pt: "Até 3 dias pagos a cada 12 meses para exames preventivos de câncer, com comprovante",
+      },
+    },
+    {
+      by: "company",
+      from: [INFORM],
+      id: "awareness",
+      words: {
+        en: "Awareness campaigns of your own, following the Ministry of Health",
+        pt: "Ações de conscientização, seguindo o Ministério da Saúde",
+      },
+    },
+  ],
+  basis: "law",
+  check: [],
+  id: "br-preventive-health",
+  languages: ["pt"],
+  lessons: [
+    {
+      covers: ["vaccines"],
+      title: { en: "Vaccines aren’t just for children", pt: "Vacina não é só para criança" },
+    },
+    {
+      covers: ["hpv", "cervical-cancer"],
+      title: { en: "HPV and cervical cancer", pt: "HPV e câncer de colo do útero" },
+    },
+    { covers: ["breast-cancer"], title: { en: "Breast cancer", pt: "Câncer de mama" } },
+    { covers: ["prostate-cancer"], title: { en: "Prostate cancer", pt: "Câncer de próstata" } },
+    {
+      covers: ["where-to-go", "paid-days"],
+      title: { en: "Get tested without losing pay", pt: "Exame sem desconto no salário" },
+    },
+  ],
+  name: { en: "Vaccines, HPV and cancer", pt: "Vacinas, HPV e câncer" },
+  needs: [
+    {
+      id: "contacts",
+      words: {
+        en: "Who to tell about a day off for a test",
+        pt: "Quem avisar sobre o dia do exame",
+      },
+    },
+  ],
+  notice: [],
+  offeredIn: [],
+  online: {
+    from: [INFORM],
+    words: {
+      en: "The information can be on a screen, since the law names no format. It also asks for awareness campaigns, and those are up to the company.",
+      pt: "A informação pode estar numa tela, porque a lei não cita um formato. Ela também pede ações de conscientização, e essas são da empresa.",
+    },
+  },
+  places: [{ country: "BR" }],
+  proof: {
+    keep: [],
+    shows: [],
+    words: {
+      en: "The law doesn’t say. Keep the date, what was sent and to whom.",
+      pt: "A lei não diz. Guarde a data, o que foi enviado e para quem.",
+    },
+  },
+  subject: "preventiveHealth",
+  texts: [LEI_15377, CLT, HEALTH_VACCINES, HEALTH_HPV, HEALTH_BREAST, HEALTH_PROSTATE],
+  time: { minimum: [], words: { en: "The law sets no hours.", pt: "A lei não define horas." } },
+  when: {
+    again: [],
+    first: [],
+    onChange: [],
+    words: {
+      en: "The law sets no date and doesn’t say how often. It has applied since April 6, 2026.",
+      pt: "A lei não define um prazo nem de quanto em quanto tempo. Ela vale desde 6 de abril de 2026.",
+    },
+  },
+  who: {
+    conditions: [],
+    from: [INFORM, { article: "art. 1º e 3º", text: LEI_15377.id }],
+    people: { en: "Every employee", pt: "Quem tem carteira assinada" },
+    words: {
+      en: "Every company with employees, of any size. The law asks the company to inform people, not to give a course.",
+      pt: "Toda empresa com pessoas empregadas, de qualquer tamanho. A lei pede que a empresa informe, não que dê um curso.",
+    },
+  },
+};

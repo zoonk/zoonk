@@ -33,14 +33,23 @@ const SUBJECTS = [
 /** Facts about the whole company that its place, size and kind of work don't settle. */
 const COMPANY_FACTS = [
   "hasCipa",
+  "hasNr5Representative",
   /** Essential or important under the European Union's NIS2 directive. */
   "inNis2Scope",
   /** Over the headcount and the turnover in article 17 of France's Sapin II law. */
   "inSapin2Scope",
+  "isFirstCipa",
   "usesHiringAi",
 ] as const;
 
-const KINDS_OF_WORK = ["callCenter", "foodService", "office", "selfServiceStore"] as const;
+const KINDS_OF_WORK = [
+  "callCenter",
+  "foodService",
+  "machines",
+  "office",
+  "protectiveEquipment",
+  "selfServiceStore",
+] as const;
 
 const ROLES = [
   "aiOverseer",
@@ -52,7 +61,8 @@ const ROLES = [
   "equipmentWearer",
   "foodHandler",
   "foodLead",
-  "injectionMoldingOperator",
+  "kitchenCleaner",
+  "machineMaintainer",
   "machineOperator",
   "manager",
   "nr5Representative",
@@ -63,6 +73,7 @@ const PROOF_FIELDS = [
   "accessLog",
   "attendanceList",
   "content",
+  "courseMaterial",
   "date",
   "hours",
   "instructorResume",
@@ -83,6 +94,7 @@ const NEEDS = [
   "equipment",
   "machines",
   "policy",
+  "procedures",
   "questionsContact",
   "reportingChannel",
   "risks",
@@ -126,7 +138,10 @@ const conditionSchema = z.strictObject({
 const sourceSchema = z.strictObject({ article: textSchema, text: idSchema });
 
 const clauseSchema = z.strictObject({
-  /** Only for these companies and people; left out, for everybody the card is for. */
+  /**
+   * Only for these companies and people; left out, for everybody the card is for. In a list of
+   * dates or minutes, a clause for some people replaces the one for everybody.
+   */
   for: conditionSchema.optional(),
   from: z.array(sourceSchema).min(1),
   /** The day it starts to apply, while that's ahead of the day the text was read. */
@@ -168,7 +183,6 @@ const proofFieldsSchema = z.array(z.enum(PROOF_FIELDS)).min(1);
 const amountSchema = z.union([z.int().positive(), z.literal("companySets")]);
 
 const timeSchema = z.strictObject({
-  /** The longest that applies to a person wins. */
   minimum: z.array(
     clauseSchema.extend({
       minutes: amountSchema,
@@ -189,6 +203,7 @@ const againSchema = clauseSchema.extend({
 });
 
 const firstSchema = clauseSchema.extend({
+  /** `newRole` is the day somebody takes on what the card is for: a job, a machine, a seat. */
   countedFrom: z.enum(["firstDay", "newRole"]),
   /** 0 is before starting. */
   days: z.int().nonnegative(),
