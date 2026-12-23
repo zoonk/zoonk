@@ -98,6 +98,10 @@ model User {
   settledBrandClaims    BrandClaimDispute[]       @relation("settledBrandClaims")
   brandHandovers        BrandHandoverPerson[]
   brandAgreements       BrandHandoverAgreement[]
+  teamsOwnParts         TeamsOwnPart[]
+  teamsOwnAnswers       TeamsOwnAnswer[]
+  practiceRuns          PracticeRun[]
+  practiceLines         PracticeLine[]
 
   @@unique([email])
   @@unique([username])
@@ -117,6 +121,8 @@ model Session {
   user                 User                @relation(fields: [userId], references: [id], onDelete: Cascade)
   impersonatedBy       String?             @map("impersonated_by") @db.Uuid
   activeOrganizationId String?             @map("active_organization_id") @db.Uuid
+  /// How they signed in, for a proof of training that has to say it. Null: a session from before the column.
+  signedInWith         String?             @map("signed_in_with")
   restoreKey           RestoreKey?
   oauthRefreshTokens   OauthRefreshToken[]
   oauthAccessTokens    OauthAccessToken[]
