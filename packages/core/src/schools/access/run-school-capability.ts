@@ -10,7 +10,7 @@ import {
   type SeeCapability,
 } from "./define-school-capability";
 import { getSchoolReader, readSchoolReader } from "./reader";
-import { runChange } from "./run-change";
+import { checkChange, runChange } from "./run-change";
 import { runRead } from "./run-read";
 import { type Outcome, type SchoolAnswer } from "./school-answer";
 import { getSchoolTag } from "./school-tags";
@@ -94,6 +94,15 @@ export async function changeSchool<
   return reader
     ? typed(capability, await runChange({ capability, key, reader, sent }))
     : { status: "signedOut" };
+}
+
+/** Whether they may make it, before storing a file it will name. Nothing is changed or written down. */
+export async function mayChangeSchool<Input extends z.ZodObject>(
+  capability: ChangeCapability<SchoolArea, Input>,
+  sent: z.input<Input>,
+): Promise<SchoolAnswer<unknown>> {
+  const reader = await readSchoolReader();
+  return reader ? checkChange({ capability, reader, sent }) : { status: "signedOut" };
 }
 
 /** The same runner for one picked by name, as the API, the search box and the permission test do. */

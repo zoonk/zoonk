@@ -194,6 +194,17 @@ describe("a school's tables", () => {
     expect(schoolModels.filter(({ name }) => listed.has(name))).toStrictEqual([]);
   });
 
+  it("have one file that ever becomes their owner", () => {
+    const core = resolve(import.meta.dirname, "../..");
+
+    const files = globSync(resolve(core, "**/*.ts")).filter(
+      (file) =>
+        !file.endsWith(".test.ts") && readFileSync(file, "utf8").includes("zoonk_schools_owner"),
+    );
+
+    expect(files.map((file) => basename(file))).toStrictEqual(["delete-school.ts"]);
+  });
+
   it("are changed by a later migration only as their owner, which it gives back", () => {
     const later = globSync(resolve(PRISMA, "migrations/*/migration.sql")).filter(
       (file) => basename(dirname(file)) > FIRST_MIGRATION,

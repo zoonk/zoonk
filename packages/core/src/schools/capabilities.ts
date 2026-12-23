@@ -26,7 +26,7 @@ import {
   leaveNetwork,
   removeSchoolFromNetwork,
 } from "./schools/join-network";
-import { changeSchoolLook, seeSchoolLook } from "./schools/school-look";
+import { changeSchoolCrest, changeSchoolLook, seeSchoolLook } from "./schools/school-look";
 import { seeSchoolTools, switchSchoolTool } from "./settings/change-tools";
 import {
   bringCurriculum,
@@ -49,6 +49,7 @@ import { listSchoolYears, seeSchoolYear } from "./years/see-school-year";
 export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   addSchoolToNetwork,
   askToCorrectAlert,
+  changeSchoolCrest,
   changeSchoolLook,
   joinNetwork,
   leaveNetwork,

@@ -6,6 +6,18 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
+#: src/app/[lang]/(app)/settings/page.tsx
+#: src/app/[lang]/(app)/settings/school/page.tsx
+#: src/components/app/settings-link.tsx
+msgctxt "D3idYv"
+msgid "Settings"
+msgstr "Settings"
+
+#: src/app/[lang]/(app)/settings/school/page.tsx
+msgctxt "IEptVK"
+msgid "Your school"
+msgstr "Your school"
+
 #: src/app/[lang]/(app)/today/page.tsx
 #: src/components/app/school-navigation.tsx
 #: src/components/site/site-header.tsx
@@ -843,6 +855,109 @@ msgstr "Log in to continue"
 msgctxt "odXlk8"
 msgid "Log in"
 msgstr "Log in"
+
+#: src/components/settings/color-field.tsx
+msgctxt "k2tJ9k"
+msgid "Blue"
+msgstr "Blue"
+
+#: src/components/settings/color-field.tsx
+msgctxt "VDk6BO"
+msgid "Light blue"
+msgstr "Light blue"
+
+#: src/components/settings/color-field.tsx
+msgctxt "1W4okO"
+msgid "Green"
+msgstr "Green"
+
+#: src/components/settings/color-field.tsx
+msgctxt "5Tw3Ta"
+msgid "Yellow"
+msgstr "Yellow"
+
+#: src/components/settings/color-field.tsx
+msgctxt "n3m1xt"
+msgid "Orange"
+msgstr "Orange"
+
+#: src/components/settings/color-field.tsx
+msgctxt "D-ZFS_"
+msgid "Red"
+msgstr "Red"
+
+#: src/components/settings/color-field.tsx
+msgctxt "KIm2E5"
+msgid "Pink"
+msgstr "Pink"
+
+#: src/components/settings/color-field.tsx
+msgctxt "tihmF3"
+msgid "Purple"
+msgstr "Purple"
+
+#: src/components/settings/color-field.tsx
+msgctxt "Yp7v0H"
+msgid "Gray"
+msgstr "Gray"
+
+#: src/components/settings/color-field.tsx
+msgctxt "_dMpyu"
+msgid "Your color"
+msgstr "Your color"
+
+#: src/components/settings/color-field.tsx
+msgctxt "uMhpKe"
+msgid "Color"
+msgstr "Color"
+
+#: src/components/settings/crest-field.tsx
+msgctxt "gnPmty"
+msgid "That picture is over 4 MB. Choose a smaller one."
+msgstr "That picture is over 4 MB. Choose a smaller one."
+
+#: src/components/settings/crest-field.tsx
+msgctxt "iWjB4g"
+msgid "That picture is too small to look sharp. Choose a larger one."
+msgstr "That picture is too small to look sharp. Choose a larger one."
+
+#: src/components/settings/crest-field.tsx
+msgctxt "G2pojt"
+msgid "We couldn’t open that picture. Try a PNG or JPEG."
+msgstr "We couldn’t open that picture. Try a PNG or JPEG."
+
+#. Replaces a school's crest.
+#: src/components/settings/crest-field.tsx
+msgctxt "NWyXzo"
+msgid "Change crest"
+msgstr "Change crest"
+
+#. Puts a school's own crest in.
+#: src/components/settings/crest-field.tsx
+msgctxt "itER6E"
+msgid "Add crest"
+msgstr "Add crest"
+
+#. [company-content] Takes a school's crest off.
+#: src/components/settings/crest-field.tsx
+msgctxt "removeSchoolCrest"
+msgid "Remove"
+msgstr "Remove"
+
+#: src/components/settings/look-form.tsx
+msgctxt "fsB_4p"
+msgid "Saved"
+msgstr "Saved"
+
+#: src/components/settings/look-form.tsx
+msgctxt "HAlOn1"
+msgid "Name"
+msgstr "Name"
+
+#: src/components/settings/look-form.tsx
+msgctxt "jvo0vs"
+msgid "Save"
+msgstr "Save"
 
 #. Over a class in the United States, one in Brazil and a school with its own curriculum. <em> marks the part on its own line.
 #: src/components/site/home-countries.tsx

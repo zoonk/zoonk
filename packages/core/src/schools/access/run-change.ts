@@ -132,6 +132,46 @@ function toRefusal(error: unknown): Outcome {
   throw error;
 }
 
+/**
+ * Whether this person may make this change now, with nothing made. For what has to happen before it and
+ * outside it, such as storing a file: the change itself checks again.
+ */
+export async function checkChange({
+  capability,
+  reader,
+  sent,
+}: {
+  capability: ChangeCapability;
+  reader: SchoolReader;
+  sent: unknown;
+}): Promise<Outcome> {
+  const prepared = capability.prepare(sent);
+
+  if (prepared.status === "invalid") {
+    return prepared;
+  }
+
+  const needed = prepared.needsSecondStep;
+  const isPast = await isPastSecondStep({ capability, needed, reader });
+  const read = reader.schools.map(({ id }) => id);
+
+  const found = await openSchools({ read, writes: false }, ({ db }) =>
+    findAllowed({
+      asked: toAsked(capability),
+      db,
+      now: new Date(),
+      reader,
+      target: prepared.target,
+    }),
+  );
+
+  if (!found) {
+    return NOT_FOUND;
+  }
+
+  return isPast ? { data: null, status: "ready" } : { status: "secondStepNeeded" };
+}
+
 export async function runChange({
   capability,
   key,

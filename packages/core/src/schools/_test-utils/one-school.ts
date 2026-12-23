@@ -3,16 +3,14 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { type SchoolsDb } from "../access/in-schools";
 import { workInSchool } from "../access/work-in-school";
 import {
-  type SeededAdult,
   type SeededClass,
-  type SeededSchool,
   seededClassId,
   seededEnrollmentId,
   seededId,
   seededPersonId,
   seededSubjectId,
-  writeSchool,
-} from "../seed/write-school";
+} from "../seed/seeded-ids";
+import { type SeededAdult, type SeededSchool, writeSchool } from "../seed/write-school";
 import { signInToSchool } from "./sign-in";
 
 const PRINCIPAL = { name: ["Paula", "Nadar"], role: "principal" } as const;

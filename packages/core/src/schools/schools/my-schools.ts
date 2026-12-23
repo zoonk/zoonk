@@ -1,6 +1,10 @@
 import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cookies } from "next/headers";
+import { SCHOOL_AREAS, type SchoolAction, type SchoolArea } from "../access/areas";
+import { givesArea } from "../access/covers";
+import { listGrants } from "../access/grants";
+import { openSchools } from "../access/in-schools";
 import { getSchoolReader } from "../access/reader";
 import { type SchoolFacts } from "../access/school-facts";
 
@@ -49,4 +53,52 @@ export async function getMySchools(): Promise<MySchools | null> {
     kind: caller.kind,
     schools: mine,
   };
+}
+
+const AREAS = Object.keys(SCHOOL_AREAS).filter((area): area is SchoolArea => area in SCHOOL_AREAS);
+
+export type SchoolAreas = Partial<Record<SchoolArea, SchoolAction>>;
+
+/**
+ * What the staff of a school may open there, so a menu shows only that. It opens nothing: each page and
+ * each change asks for itself.
+ */
+export async function getMyAreas({ schoolId }: { schoolId: string }): Promise<SchoolAreas> {
+  "use cache: private";
+
+  const reader = await getSchoolReader();
+
+  if (!reader || reader.caller.kind !== "adult") {
+    return {};
+  }
+
+  const { caller, schools } = reader;
+  const read = schools.map(({ id }) => id);
+
+  const grants = await openSchools({ read, writes: false }, ({ db }) =>
+    listGrants({ caller, db, now: new Date(), schools }),
+  );
+
+  const here = grants.filter(
+    (grant) =>
+      grant.audience === "staff" &&
+      (grant.reach.kind === "school"
+        ? grant.reach.schoolIds.includes(schoolId)
+        : grant.schoolId === schoolId),
+  );
+
+  const can = (area: SchoolArea, action: SchoolAction) =>
+    here.some((grant) =>
+      givesArea({ asked: { action, area, audiences: ["staff"] }, grant, schools }),
+    );
+
+  return Object.fromEntries(
+    AREAS.flatMap((area): [SchoolArea, SchoolAction][] => {
+      if (can(area, "change")) {
+        return [[area, "change"]];
+      }
+
+      return can(area, "see") ? [[area, "see"]] : [];
+    }),
+  );
 }

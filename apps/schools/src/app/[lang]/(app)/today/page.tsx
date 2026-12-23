@@ -2,6 +2,7 @@ import { SchoolRootPage } from "@/components/app/school-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { NEW_SCHOOL_PATH } from "@/lib/new-school-path";
 import { getSignedInPerson } from "@/lib/signed-in-person";
+import { getMySchools } from "@zoonk/core/schools/schools/my-schools";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import {
@@ -23,10 +24,18 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function Today() {
-  const [t, person] = await Promise.all([getExtracted(), getSignedInPerson()]);
+  const [t, person, mine] = await Promise.all([
+    getExtracted(),
+    getSignedInPerson(),
+    getMySchools(),
+  ]);
 
   if (!person) {
     return <SignInGate next="/today" />;
+  }
+
+  if (mine?.current) {
+    return null;
   }
 
   return (
