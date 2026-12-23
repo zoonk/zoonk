@@ -2,6 +2,7 @@
 
 import { type LearnAdapters, LearnProvider } from "@zoonk/learn/learn-provider";
 import { loadCountries } from "@zoonk/learner-web/lib/countries/load-countries";
+import { SecondStepProvider } from "../second-step/second-step-provider";
 import { SchoolLink } from "./school-link";
 
 const ADAPTERS: LearnAdapters = {
@@ -15,5 +16,9 @@ const ADAPTERS: LearnAdapters = {
 
 /** Around every signed-in screen: the frame's pages, and a full-screen one from its own layout. */
 export function SchoolProviders({ children }: { children: React.ReactNode }) {
-  return <LearnProvider adapters={ADAPTERS}>{children}</LearnProvider>;
+  return (
+    <LearnProvider adapters={ADAPTERS}>
+      <SecondStepProvider>{children}</SecondStepProvider>
+    </LearnProvider>
+  );
 }

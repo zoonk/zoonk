@@ -578,6 +578,7 @@
     {
       "files": [
         "packages/core/src/schools/access/in-schools.ts",
+        "packages/core/src/schools/access/pass-second-step.ts",
         "packages/core/src/schools/access/school-facts.ts",
         "packages/core/src/schools/access/second-step.ts",
         "packages/core/src/schools/access/shared-library.ts",
