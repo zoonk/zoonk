@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 import { prisma } from "@zoonk/db";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { collectJsonStrings, isJsonObject } from "@zoonk/utils/json";
@@ -34,6 +35,9 @@ const toInput = (...changes: object[]) => ({
   fixes: changes.map((change) => ({ changes: [change] })),
 });
 
+/** It deletes what people typed, which nobody at the company may read, so it keeps no copy. */
+const GOES_FOR_GOOD = "AnswerExplanation forget";
+
 describe.each(operations)("a company's %s", (operation) => {
   it("changes only its own rows, and an undo puts them back", async () => {
     const [world, other] = await Promise.all([companyWorld(), companyWorld()]);
@@ -51,11 +55,19 @@ describe.each(operations)("a company's %s", (operation) => {
 
     const batchId = "batchId" in published ? published.batchId : "";
 
-    await expect(
-      undoBrandChanges({ input: { batchId }, organizationId: world.organizationId }),
-    ).resolves.toMatchObject({ fixes: [{ status: "applied" }], status: "published" });
+    const undone = await undoBrandChanges({
+      input: { batchId },
+      organizationId: world.organizationId,
+    });
 
-    await expect(readCompanyView(world)).resolves.toStrictEqual(before);
+    const after = await readCompanyView(world);
+    const isBack = isDeepStrictEqual(after, before);
+
+    expect({ isBack, status: undone.status }).toStrictEqual(
+      operation === GOES_FOR_GOOD
+        ? { isBack: false, status: "invalid" }
+        : { isBack: true, status: "published" },
+    );
   });
 
   it("refuses another company's row anywhere in it, like one that doesn't exist", async () => {

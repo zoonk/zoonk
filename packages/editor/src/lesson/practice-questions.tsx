@@ -83,6 +83,7 @@ function OpenQuestion({
       <SavedAnswers
         {...answers}
         hasBuddy={false}
+        hidden={live && !isChanged ? { count: live.hiddenExplanations, placeId: live.id } : null}
         isOpened={false}
         isTyped={live?.isTyped ?? false}
         place={{ id: key, live: live?.savedAnswers ?? [], names: [key], willChange: isChanged }}

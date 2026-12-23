@@ -5,6 +5,7 @@ import { companyCourseFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
+import { answerExplanationFixture } from "@zoonk/testing/fixtures/library-steps";
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { collectJsonStrings, isJsonObject } from "@zoonk/utils/json";
@@ -290,6 +291,20 @@ describe("every capability", () => {
 
   it("marks what customers typed, so an AI never takes it for an order", async () => {
     const own = await scene();
+    const screen = { stepId: own.buddyAnswer.stepId };
+    const question = { itemId: own.bankItem.id };
+
+    // Whoever typed these never agreed to share them.
+    const typed = await Promise.all(
+      [screen, screen, question].map((place, index) =>
+        answerExplanationFixture({
+          explanation: ORDER,
+          normalizedAnswer: `${ORDER} ${String(index)}`,
+          ...place,
+        }),
+      ),
+    );
+
     await connectTool({ organizationId: own.organizationId, user: own.owner });
     const answers = await askEvery((capability) => ({ input: requestFor(capability, own) }));
 
@@ -308,6 +323,46 @@ describe("every capability", () => {
     expect(quoting).toMatchObject(
       quoting.map(() => ({ result: { data: { notice: CUSTOMER_TEXT_NOTICE } } })),
     );
+
+    await expect(readData("get_lesson", { lessonId: own.lessonId })).resolves.toMatchObject({
+      questions: expect.arrayContaining([
+        expect.objectContaining({ hiddenExplanations: 1, id: own.bankItem.id }),
+      ]),
+      screens: expect.arrayContaining([
+        expect.objectContaining({ hiddenExplanations: 2, id: screen.stepId }),
+      ]),
+    });
+
+    // A tool can't read them by what it proposes either, only ask to delete them.
+    const [first] = typed;
+
+    await expect(
+      runBrandCapability({
+        capability: find("check_changes"),
+        input: {
+          fixes: [{ changes: [{ id: first?.id, model: "AnswerExplanation", remove: true }] }],
+        },
+      }),
+    ).resolves.toMatchObject({ status: "invalid" });
+
+    const forget = [screen.stepId, question.itemId].map((id) => ({
+      changes: [{ forget: true, id, model: "AnswerExplanation" }],
+    }));
+
+    expect(pathsTo(await readData("check_changes", { fixes: forget }), ORDER)).toStrictEqual([]);
+
+    await signInAs(own.owner);
+
+    const deleted = await publishBrandChanges({
+      input: { fixes: forget },
+      organizationId: own.organizationId,
+    });
+
+    expect(deleted).toMatchObject({ status: "published" });
+
+    await expect(
+      prisma.answerExplanation.count({ where: { id: { in: typed.map(({ id }) => id) } } }),
+    ).resolves.toBe(0);
   });
 
   it("needs a subscription, unless it says it doesn't", async () => {

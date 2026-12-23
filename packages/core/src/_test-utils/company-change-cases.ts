@@ -26,6 +26,11 @@ export const COMPANY_CHANGES: Record<string, (world: CompanyWorld) => object> = 
     create: { answer: "never", explanation: "They pay once you ask.", stepId: screens.check.id },
     model: "AnswerExplanation",
   }),
+  "AnswerExplanation forget": ({ answerExplanation }) => ({
+    forget: true,
+    id: answerExplanation.stepId ?? "",
+    model: "AnswerExplanation",
+  }),
   "AnswerExplanation remove": ({ answerExplanation }) => ({
     id: answerExplanation.id,
     model: "AnswerExplanation",

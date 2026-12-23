@@ -11,6 +11,7 @@ import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { sentenceFixture, wordFixture } from "@zoonk/testing/fixtures/words";
 import { beforeAll, describe, expect, it } from "vitest";
+import { COMPANY_WRITER } from "../../library/courses/whole-course";
 import { companyRowProblem, findTeamIds } from "./company-rows";
 
 /** One of every kind of row nobody owns that a company reaches only because its lesson uses it. */
@@ -46,7 +47,7 @@ async function lessonWithEverything(organizationId: string, visibility: LibraryV
   const taught = { ...written, lessonId, position: 0, translation: "test" };
 
   const [explanation, buddyAnswer] = await Promise.all([
-    answerExplanationFixture({ stepId: step.id }),
+    answerExplanationFixture({ model: COMPANY_WRITER, stepId: step.id }),
     prisma.tutorSharedAnswer.create({
       data: {
         ...written,

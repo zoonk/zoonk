@@ -169,7 +169,7 @@ function removalHandlers<
   };
 }
 
-const ON_SCREEN = {
+export const ON_SCREEN = {
   select: {
     lesson: { select: { ownerId: true, visibility: true } },
     lessonId: true,

@@ -2,6 +2,7 @@ import { type Sql, type TransactionClient, sql } from "@zoonk/db";
 import { collectJsonStrings } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
 import { toLessonOwnedBySql } from "../../library/_utils/content-organization";
+import { COMPANY_WRITER } from "../../library/courses/whole-course";
 
 /** Whose rows, and whether what only the company's team sees is among them. */
 export type CompanyViewer = { organizationId: string; seesTeam: boolean };
@@ -32,6 +33,7 @@ async function findCompanyIds(
     WHERE l.id = ${lessonId} AND ${toLessonOwnedBySql(organizationId)}
       AND (${seesTeam} OR l.visibility = 'public'))`;
 
+  // An explanation our AI wrote holds what someone typed, so the company reaches only its own.
   const rows = await db.$queryRaw<{ id: string }[]>(sql`
     WITH asked AS (SELECT unnest(${ids}::uuid[]) AS id)
     SELECT asked.id::text AS id FROM asked WHERE
@@ -47,7 +49,7 @@ async function findCompanyIds(
           WHERE step.item_id = row.id AND ${isSeenLesson(sql`step.lesson_id`)}))))
       OR EXISTS (SELECT 1 FROM answer_explanations row
         LEFT JOIN library_steps step ON step.id = row.step_id LEFT JOIN items item ON item.id = row.item_id
-        WHERE row.id = asked.id AND ((item.organization_id = ${organizationId}::uuid AND (${seesTeam} OR NOT item.team_only))
+        WHERE row.id = asked.id AND row.model = ${COMPANY_WRITER} AND ((item.organization_id = ${organizationId}::uuid AND (${seesTeam} OR NOT item.team_only))
           OR ${isSeenLesson(sql`step.lesson_id`)}))
       OR EXISTS (SELECT 1 FROM tutor_shared_answers row JOIN library_steps step ON step.id = row.step_id
         WHERE row.id = asked.id AND ${isSeenLesson(sql`step.lesson_id`)})

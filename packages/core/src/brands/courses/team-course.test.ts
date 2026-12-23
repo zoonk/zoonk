@@ -12,7 +12,13 @@ import { getGoalPath } from "../../plans/get-goal-plan";
 import { getPathLink } from "../../plans/get-plan-link";
 import { getBrandPerson } from "../people/get-brand-person";
 import { listBrandPeople } from "../people/list-brand-people";
-import { SECRET, findWordsKept, studied, teamCourse } from "./_test-utils/team-course";
+import {
+  SECRET,
+  findWordsKept,
+  splitJsonColumns,
+  studied,
+  teamCourse,
+} from "./_test-utils/team-course";
 import { startTeamCourse } from "./start-team-course";
 
 /** Where someone still on the team keeps copies of its words. */
@@ -32,7 +38,71 @@ const WORDS_COPIED_IN = [
   "saved_mind_maps",
   "step_example_lines",
   "study_session_blocks",
+  "study_sessions",
 ];
+
+/** The JSON columns of a person's rows that never copy a lesson's words, by why. */
+const NO_TEAM_WORDS: Record<string, readonly string[]> = {
+  "A certificate is made to be shown, and stays its owner's": ["certificates.details"],
+  "A course, a lesson or a map of their own": [
+    "courses.landing_page",
+    "library_chapters.tools",
+    "library_lessons.held_back_drafts",
+    "library_lessons.spec",
+    "library_lessons.staged_summary",
+    "library_lessons.summary",
+    "mind_maps.structure",
+  ],
+  "A team course is for no exam": [
+    "exam_blueprints.edition",
+    "exam_blueprints.structure",
+    "exam_blueprints.topic_frequency",
+    "goals.requested_mock",
+    "mock_exams.conditions",
+    "mock_exams.listening_plays",
+    "mock_exams.result",
+    "mock_exams.verdicts",
+  ],
+  "A team course teaches no language": [
+    "language_conversations.feedback",
+    "language_conversations.scenario",
+    "language_skill_levels.living_plan_window",
+    "learner_call_scenarios.content",
+    "mistake_patterns.content",
+    "spoken_takes.context",
+    "spoken_takes.words",
+  ],
+  "Goes with the plan of the course": [
+    "evaluation_runs.answers",
+    "evaluation_runs.input",
+    "goals.details",
+    "goals.living_plan_window",
+    "goals.opening_skill",
+    "plan_items.facts",
+    "plans.graph",
+    "plans.settings",
+    "test_outs.questions",
+  ],
+  "Holds ids, settings or what's left to run": [
+    "feedback.context",
+    "follow_ups.input",
+    "learning_events.content_ids",
+    "learning_events.place",
+    "memory_facts.source_ref",
+    "sources.reuse_policy",
+  ],
+  "What they wrote, answered or uploaded": [
+    "attempts.answer",
+    "goal_understandings.result",
+    "lesson_questions.tool_offer",
+    "media_assets.scene",
+    "memory_facts.profile_answer",
+    "memory_insights.payload",
+    "onboarding_drafts.clarifications",
+    "onboarding_drafts.understanding",
+    "sources.structure",
+  ],
+};
 
 describe(startTeamCourse, () => {
   it("writes from the team's documents, for the team alone", async () => {
@@ -180,6 +250,11 @@ describe(startTeamCourse, () => {
         studied({ chapterId: answer.chapterId, lessonId, stepId, userId: user.id }),
       ),
     );
+
+    // A new one that copies a lesson's words goes in `studied`, and is cleared as they leave.
+    const { empty } = await splitJsonColumns({ userId: teammate.user.id, words: SECRET });
+
+    expect(empty).toStrictEqual(Object.values(NO_TEAM_WORDS).flat().toSorted());
 
     await expect(
       approveOnZoonk({

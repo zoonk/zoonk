@@ -79,7 +79,22 @@ export async function studied({
   const { id: goalId } = await prisma.goal.findFirstOrThrow({ where: { userId } });
 
   const [session, elsewhere, taught] = await Promise.all([
-    studySessionFixture({ goalId, userId }),
+    studySessionFixture({
+      goalId,
+      missions: {
+        picks: [
+          {
+            anchor: { chapterId, lessonIds: [lessonId] },
+            detail: { chapterTitle: SECRET },
+            kind: "finishChapter",
+            total: 1,
+          },
+        ],
+        source: "path",
+        version: 1,
+      },
+      userId,
+    }),
     goalFixture({ userId }),
     prisma.lessonSkill.findFirstOrThrow({ where: { lessonId } }),
   ]);
@@ -112,7 +127,7 @@ export async function studied({
     data: {
       answer: SECRET,
       contextKind: "lesson",
-      contextSnapshot: {},
+      contextSnapshot: { screen: SECRET },
       goalId,
       question: SECRET,
       requestFingerprint: "test",
@@ -190,17 +205,18 @@ export async function studied({
 }
 
 /** What belongs to a person through another row of theirs, by how it's found. */
-const HELD_THROUGH = [
-  "SELECT 'study_session_blocks' FROM study_session_blocks t JOIN study_sessions p ON p.id = t.session_id",
-  "SELECT 'lesson_questions' FROM lesson_questions t JOIN lesson_question_threads p ON p.id = t.thread_id",
-  "SELECT 'plan_items' FROM plan_items t JOIN plans held ON held.id = t.plan_id JOIN goals p ON p.id = held.goal_id",
-  "SELECT 'plan_changes' FROM plan_changes t JOIN plans held ON held.id = t.plan_id JOIN goals p ON p.id = held.goal_id",
-  "SELECT 'plan_change_snapshots' FROM plan_change_snapshots t JOIN plan_changes c ON c.id = t.change_id JOIN plans held ON held.id = c.plan_id JOIN goals p ON p.id = held.goal_id",
-  "SELECT 'plans' FROM plans t JOIN goals p ON p.id = t.goal_id",
-];
+const HELD_THROUGH = {
+  lesson_questions: "JOIN lesson_question_threads p ON p.id = t.thread_id",
+  plan_change_snapshots:
+    "JOIN plan_changes c ON c.id = t.change_id JOIN plans held ON held.id = c.plan_id JOIN goals p ON p.id = held.goal_id",
+  plan_changes: "JOIN plans held ON held.id = t.plan_id JOIN goals p ON p.id = held.goal_id",
+  plan_items: "JOIN plans held ON held.id = t.plan_id JOIN goals p ON p.id = held.goal_id",
+  plans: "JOIN goals p ON p.id = t.goal_id",
+  study_session_blocks: "JOIN study_sessions p ON p.id = t.session_id",
+};
 
-/** Every table with a row of this person's that still says `words`, whatever wrote it. */
-export async function findWordsKept({ userId, words }: { userId: string; words: string }) {
+/** Every table that holds rows of a person's, and how theirs are found in it. */
+async function findOwnTables(): Promise<{ from: string; table: string }[]> {
   const owned = await prisma.$queryRaw<{ column: string; table: string }[]>`
     SELECT columns.column_name AS column, columns.table_name AS table
     FROM information_schema.columns columns
@@ -209,20 +225,68 @@ export async function findWordsKept({ userId, words }: { userId: string; words: 
       AND columns.column_name IN ('user_id', 'owner_id')
   `;
 
-  const reads = [
-    ...owned.map(
-      ({ column, table }) => `SELECT '${table}' FROM "${table}" t WHERE t.${column}::text = $1`,
-    ),
-    ...HELD_THROUGH.map((read) => `${read} WHERE p.user_id::text = $1`),
+  return [
+    ...owned.map(({ column, table }) => ({
+      from: `"${table}" t WHERE t.${column}::text = $1`,
+      table,
+    })),
+    ...Object.entries(HELD_THROUGH).map(([table, join]) => ({
+      from: `${table} t ${join} WHERE p.user_id::text = $1`,
+      table,
+    })),
   ];
+}
 
-  const kept = await prisma.$queryRawUnsafe<{ table: string }[]>(
-    `SELECT DISTINCT kept.name AS table FROM (${reads
-      .map((read) => `${read.replace(" FROM", " AS name FROM")} AND strpos(t::text, $2) > 0`)
-      .join(" UNION ALL ")}) kept`,
-    userId,
-    words,
+async function findNames(reads: readonly string[], words: { userId: string; words: string }) {
+  const kept = await prisma.$queryRawUnsafe<{ name: string }[]>(
+    `SELECT DISTINCT name FROM (${reads.join(" UNION ALL ")}) kept`,
+    words.userId,
+    words.words,
   );
 
-  return kept.map(({ table }) => table).toSorted();
+  return kept.map(({ name }) => name).toSorted();
+}
+
+/** Every table with a row of this person's that still says `words`, whatever wrote it. */
+export async function findWordsKept(kept: { userId: string; words: string }) {
+  const tables = await findOwnTables();
+
+  return findNames(
+    tables.map(
+      ({ from, table }) => `SELECT '${table}' AS name FROM ${from} AND strpos(t::text, $2) > 0`,
+    ),
+    kept,
+  );
+}
+
+/**
+ * The JSON columns of a person's rows, split by whether this person's say `words`. What a JSON
+ * column holds isn't in the schema, so one nobody put in `studied` could keep the team's words
+ * while `findWordsKept` finds nothing.
+ */
+export async function splitJsonColumns(kept: { userId: string; words: string }) {
+  const [tables, columns] = await Promise.all([
+    findOwnTables(),
+    prisma.$queryRaw<{ column: string; table: string }[]>`
+      SELECT column_name AS column, table_name AS table FROM information_schema.columns
+      WHERE table_schema = 'public' AND data_type IN ('json', 'jsonb')
+    `,
+  ]);
+
+  const own = tables.flatMap(({ from, table }) =>
+    columns
+      .filter((column) => column.table === table)
+      .map(({ column }) => ({ column, from, name: `${table}.${column}` })),
+  );
+
+  const filled = await findNames(
+    own.map(
+      ({ column, from, name }) =>
+        `SELECT '${name}' AS name FROM ${from} AND strpos(t.${column}::text, $2) > 0`,
+    ),
+    kept,
+  );
+
+  const names = [...new Set(own.map(({ name }) => name))].toSorted();
+  return { empty: names.filter((name) => !filled.includes(name)), filled };
 }

@@ -12,7 +12,7 @@ An app that already shows `@zoonk/learn`'s screens (`LearnProvider`, the toaster
   - `lesson`: what core's `getBrandLesson` answers.
   - `canEdit`: whether this person may change it. Without it the page only reads.
   - `coursePath`: where the app shows the lesson's course. Each lesson is one step below it, by its id.
-  - `actions`: seven Server Actions (`LessonEditorActions`), each a thin call to core's function of the same job: `publish`, `finish`, `undo`, `suggestLine`, `addPicture`, `createUpload` and `findSources`.
+  - `actions`: eight Server Actions (`LessonEditorActions`), each a thin call to core's function of the same job: `publish`, `finish`, `undo`, `suggestLine`, `deleteExplanations`, `addPicture`, `createUpload` and `findSources`.
 - **The words:** `editorMessages` in its messages, and this package in its list in `packages/i18n/src/build-catalogs.ts`.
 - **The styles:** `@source` this package's `src` in its Tailwind sources.
 

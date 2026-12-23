@@ -83,6 +83,12 @@ async function blankHistory(
     },
   });
 
+  // A day's missions name the chapter to finish. They end with the plan, so nothing reads them.
+  await tx.studySession.updateMany({
+    data: { missions: {} },
+    where: { goalId: { in: [...goalIds] }, userId: { in: [...userIds] } },
+  });
+
   await tx.$executeRaw`
     UPDATE learning_events event
     SET title_snapshot = NULL

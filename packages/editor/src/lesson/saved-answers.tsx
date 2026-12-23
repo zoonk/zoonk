@@ -9,6 +9,7 @@ import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { PlusIcon, Trash2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { Suspense, useId } from "react";
+import { usePublish } from "../changes/use-publish";
 import {
   type AnswerPlace,
   type AnswerView,
@@ -19,6 +20,7 @@ import {
 } from "./draft-answers";
 import { type LessonDraft } from "./draft-schema";
 import { EditableLine } from "./editable-line";
+import { useLessonActions } from "./lesson-actions";
 import { LessonWords } from "./lesson-words";
 import { useHintWords } from "./use-hint-words";
 
@@ -139,6 +141,49 @@ function Drawing({
   );
 }
 
+/** What people typed isn't the team's to read, so these are only counted. */
+function HiddenExplanations({
+  canEdit,
+  count,
+  placeId,
+}: {
+  canEdit: boolean;
+  count: number;
+  placeId: string;
+}) {
+  const t = useExtracted();
+  const actions = useLessonActions();
+  const { publish, publishing } = usePublish(actions);
+
+  return (
+    <li className="flex flex-col items-start gap-3">
+      <p className="text-sm font-medium">
+        {t(
+          "{count, plural, one {# more, for an answer someone typed} other {# more, for answers people typed}}",
+          { count },
+        )}
+      </p>
+      {canEdit && (
+        <Button
+          busy={publishing}
+          icon={<Trash2Icon aria-hidden="true" />}
+          onClick={() =>
+            publish({
+              isForGood: true,
+              message: t("Deleted"),
+              save: () => actions.deleteExplanations(placeId),
+            })
+          }
+          size="sm"
+          variant="outline"
+        >
+          {t("{count, plural, one {Delete it} other {Delete them}}", { count })}
+        </Button>
+      )}
+    </li>
+  );
+}
+
 /**
  * What people get back on a screen or a question: the buddy's ready answers, why a wrong answer
  * someone typed is wrong, and what the buddy drew. It's the same for everyone.
@@ -146,6 +191,7 @@ function Drawing({
 export function SavedAnswers({
   drawings,
   hasBuddy,
+  hidden,
   isOpened,
   isTyped,
   place,
@@ -154,6 +200,8 @@ export function SavedAnswers({
   drawings?: readonly TutorFigureView[];
   /** The buddy helps here, so its three answers have their places. */
   hasBuddy: boolean;
+  /** The live screen or question our AI explained typed answers on, and how many. */
+  hidden?: { count: number; placeId: string } | null;
   /** They asked for it from the screen's menu, so it's in sight. */
   isOpened: boolean;
   isTyped: boolean;
@@ -164,7 +212,8 @@ export function SavedAnswers({
   const written = viewAnswers({ draft, place, withBlanks: false });
   const views = viewAnswers({ draft, place, withBlanks: canEdit && hasBuddy });
   const shown = (drawings ?? []).filter(({ id }) => !draft.deletedDrawings.includes(id));
-  const count = written.length + shown.length;
+  const hiddenCount = hidden?.count ?? 0;
+  const count = written.length + shown.length + hiddenCount;
   const isMissing = views.some(({ key }) => key === missing);
 
   if (count === 0 && !isOpened && !(canEdit && isTyped)) {
@@ -194,6 +243,7 @@ export function SavedAnswers({
             }
           />
         ))}
+        {hidden && hiddenCount > 0 && <HiddenExplanations canEdit={canEdit} {...hidden} />}
       </ul>
       {canEdit && isTyped && (
         <Button

@@ -36,6 +36,7 @@ msgstr "元に戻す"
 
 #. Taken away from learners.
 #: src/changes/use-change-kind-words.ts
+#: src/lesson/saved-answers.tsx
 msgctxt "KQvWvD"
 msgid "Deleted"
 msgstr "削除済み"
@@ -433,6 +434,16 @@ msgstr "頼まれて相棒が描いたもの"
 msgctxt "i0aK_t"
 msgid "Delete this drawing"
 msgstr "この絵を削除"
+
+#: src/lesson/saved-answers.tsx
+msgctxt "QvhNk3"
+msgid "{count, plural, one {# more, for an answer someone typed} other {# more, for answers people typed}}"
+msgstr ""
+
+#: src/lesson/saved-answers.tsx
+msgctxt "lPa5iK"
+msgid "{count, plural, one {Delete it} other {Delete them}}"
+msgstr ""
 
 #: src/lesson/saved-answers.tsx
 msgctxt "6ljUUL"

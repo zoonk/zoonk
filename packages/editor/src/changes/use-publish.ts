@@ -75,11 +75,14 @@ export function usePublish(actions: ChangeActions) {
   }
 
   function publish({
+    isForGood = false,
     message,
     onStart,
     onPublished,
     save,
   }: {
+    /** Nothing brings it back, so no Undo is offered. */
+    isForGood?: boolean;
     /** What the person hears once it's live. */
     message: string;
     /** `kept` names the fields someone else changed first, which didn't go live. */
@@ -102,10 +105,12 @@ export function usePublish(actions: ChangeActions) {
 
       startTransition(() => onPublished?.((data && "kept" in data && data.kept) || []));
 
-      showSuccessToast(message, {
-        label: t("Undo"),
-        onClick: () => undo({ batchId: answer.batchId }),
-      });
+      showSuccessToast(
+        message,
+        isForGood
+          ? undefined
+          : { label: t("Undo"), onClick: () => undo({ batchId: answer.batchId }) },
+      );
     });
   }
 

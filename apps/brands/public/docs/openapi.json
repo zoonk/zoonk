@@ -1657,7 +1657,13 @@
                               ],
                               "additionalProperties": false
                             },
-                            "description": "What people read after a wrong answer (AnswerExplanation)"
+                            "description": "What your company wrote for people to read after a wrong answer (AnswerExplanation)"
+                          },
+                          "hiddenExplanations": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991,
+                            "description": "How many more our AI wrote for answers people typed. Those words are theirs, so none is here; AnswerExplanation's forget deletes them"
                           },
                           "highlight": {
                             "anyOf": [
@@ -1792,6 +1798,7 @@
                           "buddyAnswers",
                           "drawings",
                           "explanations",
+                          "hiddenExplanations",
                           "highlight",
                           "icon",
                           "idea",
@@ -1863,6 +1870,12 @@
                           "format": {
                             "type": "string"
                           },
+                          "hiddenExplanations": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991,
+                            "description": "How many more our AI wrote for answers people typed. Those words are theirs, so none is here; AnswerExplanation's forget deletes them"
+                          },
                           "id": {
                             "type": "string",
                             "format": "uuid",
@@ -1877,6 +1890,7 @@
                           "content",
                           "explanations",
                           "format",
+                          "hiddenExplanations",
                           "id",
                           "onScreen"
                         ],
