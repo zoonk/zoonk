@@ -1,0 +1,49 @@
+import "server-only";
+import { getRoll } from "../attendance/get-attendance";
+import { type Roll } from "../attendance/see-roll";
+import { getToday } from "./get-day";
+import { type Today } from "./list-today";
+
+/** What a teacher's phone keeps for a day with no signal. */
+export type KeptDay = { rolls: Roll[]; today: Today };
+
+/** First names only, and nothing about anyone's health or what a family said. */
+function toKept(roll: Roll): Roll {
+  return {
+    ...roll,
+    students: roll.students.map((student) => ({
+      ...student,
+      alerts: [],
+      name: { ...student.name, full: student.name.short },
+      told: null,
+    })),
+  };
+}
+
+/** Today's classes and their attendance. Null for anyone who takes none, whose phone then keeps nothing. */
+export async function getKeptDay(): Promise<KeptDay | null> {
+  const answer = await getToday();
+
+  if (answer.status !== "ready") {
+    return null;
+  }
+
+  const today = { ...answer.data, newcomers: [] };
+
+  const asked = new Map(
+    today.meetings.flatMap(({ classId, day, roll }) =>
+      roll ? [[`${classId}:${roll.slot}`, { classId, day, slot: roll.slot }] as const] : [],
+    ),
+  );
+
+  if (asked.size === 0) {
+    return null;
+  }
+
+  const rolls = await Promise.all([...asked.values()].map((place) => getRoll(place)));
+
+  return {
+    rolls: rolls.flatMap((roll) => (roll.status === "ready" ? [toKept(roll.data)] : [])),
+    today,
+  };
+}

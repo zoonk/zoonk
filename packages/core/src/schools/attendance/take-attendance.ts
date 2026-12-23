@@ -6,11 +6,10 @@ import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { toDate, toDay } from "../day/day-date";
 import { type ClassDays, readClassDays } from "../day/read-class";
-import { hasClasses } from "../places/cycle";
 import { toMeaning } from "./attendance-codes";
 import { inClassOn } from "./expected-students";
 import { type RollMark, mergeMarks } from "./merge-marks";
-import { getTaken } from "./roll-slots";
+import { getTaken, listRollSlots } from "./roll-slots";
 import { endAbsences, writeAbsences } from "./write-absences";
 
 const MINUTES_IN_A_DAY = 1440;
@@ -76,12 +75,14 @@ async function openRoll({
   return { isNew: count === 1, roll: await db.attendanceRoll.findUniqueOrThrow({ where: key }) };
 }
 
-function checkDay({
+function checkPlace({
+  classSubjectId,
   day,
-  schoolClass: { calendar, grade, rules },
+  schoolClass,
   slot,
   today,
 }: {
+  classSubjectId: string | null;
   day: string;
   schoolClass: ClassDays;
   slot: number;
@@ -91,13 +92,10 @@ function checkDay({
     refuse("notYet");
   }
 
-  if (!calendar.some((one) => one.date === day && hasClasses(one))) {
-    refuse("noClasses");
-  }
+  const slots = listRollSlots({ ...schoolClass, date: day });
+  const isThere = slots.some((one) => one.slot === slot && one.classSubjectId === classSubjectId);
 
-  const { every, sessionsADay } = getTaken({ grade, rules });
-
-  if (every !== "lesson" && slot > (every === "day" ? 1 : sessionsADay)) {
+  if (!isThere) {
     refuse("noClasses");
   }
 }
@@ -209,27 +207,32 @@ export const takeAttendance = defineSchoolChange({
   name: "takeAttendance",
   output: z.object({ here: z.int(), of: z.int(), revision: z.int() }),
   run: async (
-    { actor, db, now, school },
-    { classId, classSubjectId, day, marks: mine, seen, slot },
+    { actor, db, now, school, target },
+    { classId, classSubjectId: asked, day, marks: mine, seen, slot },
   ) => {
+    // The role was checked against the subject's own class, so that's the only one this may change.
+    if (target.classId !== classId) {
+      refuse("notInClass");
+    }
+
     const date = toDate(day);
     const today = toDay(getSchoolDay({ now, timeZone: school.timeZone }));
     const schoolClass = await readClassDays({ classId, db });
-    const { grade, rules, subjects } = schoolClass;
-    const isByLesson = getTaken({ grade, rules }).every === "lesson";
+    const { grade, rules } = schoolClass;
+    const classSubjectId = getTaken({ grade, rules }).every === "lesson" ? asked : null;
 
-    checkDay({ day, schoolClass, slot, today });
-
-    if (isByLesson && !subjects.some(({ id }) => id === classSubjectId)) {
-      refuse("whichLesson");
-    }
+    checkPlace({ classSubjectId, day, schoolClass, slot, today });
 
     const { isNew, roll } = await openRoll({
       db,
       now,
       personId: actor.personId,
-      place: { classId, classSubjectId: isByLesson ? classSubjectId : null, day: date, slot },
+      place: { classId, classSubjectId, day: date, slot },
     });
+
+    if (roll.classSubjectId !== classSubjectId) {
+      refuse("otherLesson");
+    }
 
     const current = isNew
       ? []

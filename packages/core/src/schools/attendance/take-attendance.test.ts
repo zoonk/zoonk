@@ -148,6 +148,22 @@ describe("taking attendance", () => {
     });
   });
 
+  it("never lets a subject's teacher change another class by naming both", async () => {
+    const sent = toSent(await see(), {});
+
+    const answer = await world.as("mathTeacher", () =>
+      changeSchool(takeAttendance, {
+        ...sent,
+        classId: world.homeElsewhere.classId,
+        classSubjectId: world.home.classSubjectId,
+      }),
+    );
+
+    expect(answer).toStrictEqual({ reason: "notInClass", status: "refused" });
+
+    await expect(atHome((db) => db.attendanceRoll.count())).resolves.toBe(0);
+  });
+
   it("marks who the family already told us about, and asks them nothing", async () => {
     await atHome((db) =>
       db.absence.create({
