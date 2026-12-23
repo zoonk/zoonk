@@ -422,6 +422,7 @@ msgstr ""
 
 #. The button that starts taking over the page we made for your company.
 #: src/components/claim-banner.tsx
+#: src/components/claim-form.tsx
 msgctxt "RBKgNO"
 msgid "Make it yours"
 msgstr ""
@@ -518,6 +519,18 @@ msgstr ""
 #: src/components/claim-form.tsx
 msgctxt "egcNcv"
 msgid "Use my work email"
+msgstr ""
+
+#. Over the name and email of the account a company's page will belong to, before someone takes it over.
+#: src/components/claim-owner.tsx
+msgctxt "7BwMGW"
+msgid "The page’s owner"
+msgstr ""
+
+#: src/components/claim-owner.tsx
+#: src/components/dashboard/use-another-account.tsx
+msgctxt "xULGyE"
+msgid "Use another account"
 msgstr ""
 
 #: src/components/claim-proof.tsx
@@ -2269,11 +2282,6 @@ msgstr ""
 #: src/components/dashboard/use-another-account.tsx
 msgctxt "b1GSJE"
 msgid "Couldn’t log you out. Try again."
-msgstr ""
-
-#: src/components/dashboard/use-another-account.tsx
-msgctxt "xULGyE"
-msgid "Use another account"
 msgstr ""
 
 #: src/components/dashboard/use-protected-action.ts

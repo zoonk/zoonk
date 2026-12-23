@@ -6,6 +6,30 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
+#. When the code someone typed isn't the one we emailed. It can't be tried again, and the button under this sends a new one.
+#: src/app/auth/[locale]/claim/claim-code-form.tsx
+msgctxt "5ZwYlU"
+msgid "That code isn’t right."
+msgstr ""
+
+#. When too many codes were emailed to people at one company, so no more go out for now.
+#: src/app/auth/[locale]/claim/claim-code-form.tsx
+msgctxt "GIgwya"
+msgid "We can’t send more codes for now. Go back and show it another way."
+msgstr ""
+
+#: src/app/auth/[locale]/claim/claim-code-form.tsx
+#: src/app/auth/[locale]/otp/otp-form.tsx
+msgctxt "ChATeO"
+msgid "Change email"
+msgstr "Cambia email"
+
+#: src/app/auth/[locale]/claim/page.tsx
+#: src/app/auth/[locale]/otp/otp-screen.tsx
+msgctxt "zx7CKB"
+msgid "Check your email"
+msgstr "Controlla la tua email"
+
 #: src/app/auth/[locale]/connect/connect-form.tsx
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "uk2aYJ"
@@ -82,7 +106,7 @@ msgid "Log in or create an account"
 msgstr "Accedi o crea un account"
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
-#: src/app/auth/[locale]/otp/otp-form.tsx
+#: src/components/code-entry-form.tsx
 msgctxt "vfGboh"
 msgid "Temporary emails don’t work. Use another."
 msgstr "Le email temporanee non funzionano. Usane un’altra."
@@ -99,7 +123,7 @@ msgid "Enter a valid email address."
 msgstr "Inserisci un indirizzo email valido."
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
-#: src/app/auth/[locale]/otp/otp-form.tsx
+#: src/components/code-entry-form.tsx
 msgctxt "b27sTL"
 msgid "Too many tries. Try again in a minute."
 msgstr "Troppi tentativi. Riprova tra un minuto."
@@ -116,8 +140,8 @@ msgid "you@example.com"
 msgstr "tu@example.com"
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
-#: src/app/auth/[locale]/otp/otp-form.tsx
 #: src/app/auth/[locale]/setup/setup-form.tsx
+#: src/components/code-entry-form.tsx
 msgctxt "acrOoz"
 msgid "Continue"
 msgstr "Continua"
@@ -164,70 +188,10 @@ msgctxt "BmecBA"
 msgid "Continue with Apple"
 msgstr "Continua con Apple"
 
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "53BU5b"
-msgid "We couldn’t send a new code. Try again."
-msgstr "Non siamo riusciti a inviare un nuovo codice. Riprova."
-
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "QNbzsf"
-msgid "Wait a minute, then ask for a new code."
-msgstr "Aspetta un minuto, poi richiedi un nuovo codice."
-
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "eHPJeo"
-msgid "We emailed you again."
-msgstr "Ti abbiamo inviato un’altra email."
-
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "_8e0dn"
-msgid "Something went wrong. Try again in a moment."
-msgstr "Qualcosa è andato storto. Riprova tra poco."
-
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "ldhOgu"
-msgid "This code expired."
-msgstr "Questo codice è scaduto."
-
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "Ginhup"
-msgid "Too many wrong tries."
-msgstr "Troppi tentativi errati."
-
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "egXm40"
-msgid "That code isn’t right. Try again."
-msgstr "Questo codice non è valido. Riprova."
-
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "5UeJRL"
-msgid "Code from the email"
-msgstr "Codice ricevuto via email"
-
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "gdlGkp"
-msgid "Send a new code"
-msgstr "Invia un nuovo codice"
-
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "qs4xBq"
-msgid "Send again"
-msgstr "Invia di nuovo"
-
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "ChATeO"
-msgid "Change email"
-msgstr "Cambia email"
-
 #: src/app/auth/[locale]/otp/otp-screen.tsx
 msgctxt "xNDAQj"
 msgid "Enter the code we sent to <address>{email}</address>."
 msgstr "Inserisci il codice che abbiamo inviato a <address>{email}</address>."
-
-#: src/app/auth/[locale]/otp/otp-screen.tsx
-msgctxt "zx7CKB"
-msgid "Check your email"
-msgstr "Controlla la tua email"
 
 #: src/app/auth/[locale]/setup/setup-form.tsx
 msgctxt "3r-8pk"
@@ -287,6 +251,56 @@ msgctxt "tr8eOK"
 msgid "Back to {company}"
 msgstr ""
 
+#: src/components/code-entry-form.tsx
+msgctxt "53BU5b"
+msgid "We couldn’t send a new code. Try again."
+msgstr "Non siamo riusciti a inviare un nuovo codice. Riprova."
+
+#: src/components/code-entry-form.tsx
+msgctxt "QNbzsf"
+msgid "Wait a minute, then ask for a new code."
+msgstr "Aspetta un minuto, poi richiedi un nuovo codice."
+
+#: src/components/code-entry-form.tsx
+msgctxt "eHPJeo"
+msgid "We emailed you again."
+msgstr "Ti abbiamo inviato un’altra email."
+
+#: src/components/code-entry-form.tsx
+msgctxt "_8e0dn"
+msgid "Something went wrong. Try again in a moment."
+msgstr "Qualcosa è andato storto. Riprova tra poco."
+
+#: src/components/code-entry-form.tsx
+msgctxt "ldhOgu"
+msgid "This code expired."
+msgstr "Questo codice è scaduto."
+
+#: src/components/code-entry-form.tsx
+msgctxt "Ginhup"
+msgid "Too many wrong tries."
+msgstr "Troppi tentativi errati."
+
+#: src/components/code-entry-form.tsx
+msgctxt "egXm40"
+msgid "That code isn’t right. Try again."
+msgstr "Questo codice non è valido. Riprova."
+
+#: src/components/code-entry-form.tsx
+msgctxt "5UeJRL"
+msgid "Code from the email"
+msgstr "Codice ricevuto via email"
+
+#: src/components/code-entry-form.tsx
+msgctxt "gdlGkp"
+msgid "Send a new code"
+msgstr "Invia un nuovo codice"
+
+#: src/components/code-entry-form.tsx
+msgctxt "qs4xBq"
+msgid "Send again"
+msgstr "Invia di nuovo"
+
 #: src/components/open-zoonk-screen.tsx
 #: src/lib/reminders/reminder-copy.ts
 msgctxt "l22EVR"
@@ -313,8 +327,8 @@ msgstr ""
 
 #. Email to a company's owners. {limit} is the monthly limit they chose for the whole bill.
 #: src/lib/brands/bill-notice-email.ts
-msgctxt "9eC0lz"
-msgid "You set a {limit} limit. Until next month, new lessons use each learner's own plan. Lessons already started keep going."
+msgctxt "zkobxP"
+msgid "You set a {limit} limit. Until next month, new lessons use each learner’s own plan. Lessons already started keep going."
 msgstr ""
 
 #. Email subject. {company} is the company whose bill it is.
@@ -325,26 +339,26 @@ msgstr ""
 
 #. Email to a company's owners. {date} is a day, such as December 29.
 #: src/lib/brands/bill-notice-email.ts
-msgctxt "jvpXj3"
-msgid "Update your card by {date}. After that, new lessons will use each learner's own plan."
+msgctxt "M85xnl"
+msgid "Update your card by {date}. After that, new lessons will use each learner’s own plan."
 msgstr ""
 
 #. Email subject. {company} is the company whose bill it is.
 #: src/lib/brands/bill-notice-email.ts
-msgctxt "lSUa-J"
-msgid "{company}'s payment didn't go through"
+msgctxt "UdHF0I"
+msgid "{company}’s payment didn’t go through"
 msgstr ""
 
 #. Email to a company's owners who set no monthly limit.
 #: src/lib/brands/bill-notice-email.ts
-msgctxt "TMhvUh"
-msgid "It's at {total} so far. You can set a monthly limit in Billing."
+msgctxt "AVWTD5"
+msgid "It’s at {total} so far. You can set a monthly limit in Billing."
 msgstr ""
 
 #. Email subject. {company} is the company whose bill it is.
 #: src/lib/brands/bill-notice-email.ts
-msgctxt "bWISxm"
-msgid "{company}'s bill is much higher than last month"
+msgctxt "h5X34C"
+msgid "{company}’s bill is much higher than last month"
 msgstr ""
 
 #. What a wrong answer to one question takes away, in a learner's exported mock exam file, like "−1 if wrong".

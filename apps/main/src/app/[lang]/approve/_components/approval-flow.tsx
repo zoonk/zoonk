@@ -2,6 +2,7 @@
 
 import { FirstPasskey } from "@/components/passkeys/first-passkey";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
+import { needsCodeForPasskey } from "@zoonk/auth/passkeys/passkey-client";
 import { sendEmailCode } from "@zoonk/core/auth/hooks/use-email-code";
 import { decideWithPasskey } from "@zoonk/review/decide-with-passkey";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
@@ -77,16 +78,21 @@ export function ApprovalFlow({
   const router = useRouter();
   const notices = useNotices();
   const [notice, setNotice] = useState<Notice | null>(null);
-  const [isSettingUp, setIsSettingUp] = useState(false);
+  const [setup, setSetup] = useState<{ needsCode: boolean } | null>(null);
   const [canSign, setCanSign] = useState(hasPasskey);
   const { leave, leaving } = useLeavePage();
   const [isPending, startTransition] = useTransition();
 
   const setUp = async () => {
+    if (!(await needsCodeForPasskey())) {
+      setSetup({ needsCode: false });
+      return;
+    }
+
     const sent = await sendEmailCode(person.email);
 
     if (sent === "sent") {
-      setIsSettingUp(true);
+      setSetup({ needsCode: true });
     } else {
       setNotice(sent === "rateLimited" ? "codeTooSoon" : "codeNotSent");
     }
@@ -136,15 +142,16 @@ export function ApprovalFlow({
     });
   };
 
-  if (isSettingUp) {
+  if (setup) {
     return (
       <div className="mx-auto w-full max-w-sm">
         <FirstPasskey
+          needsCode={setup.needsCode}
           onAdded={() => {
             setCanSign(true);
-            setIsSettingUp(false);
+            setSetup(null);
           }}
-          onCancel={() => setIsSettingUp(false)}
+          onCancel={() => setSetup(null)}
           person={person}
           title={StepTitle}
         />

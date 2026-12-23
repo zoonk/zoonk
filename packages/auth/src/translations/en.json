@@ -2,6 +2,7 @@
   "brandClaimCodeDisclaimer": "Didn’t ask for it? Ignore this email and don’t share the code.",
   "brandClaimCodeExpiry": "It expires in 10 minutes.",
   "brandClaimCodeIntro": "Your code to make {domain}’s page yours",
+  "brandClaimCodeSignsIn": "It also logs you in to Zoonk.",
   "brandClaimCodeSubject": "{code} is your code for {domain}",
   "brandClaimGranted": "We checked, and {company}’s page is yours now.",
   "brandClaimGrantedSubject": "{company}’s page is yours",

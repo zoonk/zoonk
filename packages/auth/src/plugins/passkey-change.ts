@@ -11,6 +11,7 @@ import {
   allowFirstPasskey,
   confirmPasskeyChange,
   createPasskeyChangeOptions,
+  mayAddFirstPasskey,
   spendPasskeyConfirmation,
 } from "../passkeys/passkey-change";
 import {
@@ -99,14 +100,17 @@ export function passkeyChangePlugin() {
       createPasskeyChangeOptions: createAuthEndpoint(
         "/passkey-change/options",
         { body: passkeyChangeSchema, method: "POST", use: [sessionMiddleware] },
-        async (context) =>
-          context.json({
-            options: await createPasskeyChangeOptions({
-              change: context.body,
-              sessionId: context.context.session.session.id,
-              userId: context.context.session.user.id,
-            }),
-          }),
+        async (context) => {
+          const { session, user } = context.context.session;
+          const owner = { sessionId: session.id, userId: user.id };
+          const options = await createPasskeyChangeOptions({ ...owner, change: context.body });
+
+          return context.json({
+            /** Without a passkey to confirm with, only a code we email can, unless one just did. */
+            codeNeeded: !options && !(await mayAddFirstPasskey(owner)),
+            options,
+          });
+        },
       ),
     },
     hooks: {

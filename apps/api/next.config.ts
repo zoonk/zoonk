@@ -107,7 +107,7 @@ const authLocaleCookies = [
   { has: [LOCALE_QUERY], headers: REMEMBER_LOCALE, source: AUTH_PAGE },
   {
     headers: REMEMBER_LOCALE,
-    source: `/auth/:locale(${SUPPORTED_LOCALES.join("|")})/:page(connect|login|otp|setup|untrusted-origin)`,
+    source: `/auth/:locale(${SUPPORTED_LOCALES.join("|")})/:page(claim|connect|login|otp|setup|untrusted-origin)`,
   },
 ];
 

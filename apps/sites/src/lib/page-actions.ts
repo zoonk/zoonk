@@ -1,6 +1,10 @@
 "use server";
 
-import { beginBrandClaim, finishBrandClaim } from "@zoonk/core/brands/pages/claim";
+import {
+  beginBrandClaim,
+  finishBrandClaim,
+  finishProvenClaim,
+} from "@zoonk/core/brands/pages/claim";
 import { describeBrandPage } from "@zoonk/core/brands/pages/describe-page";
 import { resumeBrandPage } from "@zoonk/core/brands/pages/resume-page";
 import { startPages } from "@zoonk/core/brands/pages/start-pages";
@@ -13,6 +17,7 @@ import { getLoginPath } from "@zoonk/learner-web/lib/auth/login-href";
 import { isBotGuest } from "@zoonk/learner-web/lib/bot/is-bot-guest";
 import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 import { SUPPORTED_LOCALES, getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
+import { type Unchecked } from "@zoonk/utils/unchecked";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { headers } from "next/headers";
 import { z } from "zod";
@@ -63,7 +68,10 @@ const claimSchema = z.object({
   slug: z.string().trim().toLowerCase().max(MAX_FIELD),
 });
 
-/** The company is always the one whose page this is, never one the browser names. */
+/**
+ * The company is always the one whose page this is, never one the browser names. Someone with no
+ * account is mailed a code too, so a bot is turned away first.
+ */
 export async function beginClaimAction(input: unknown) {
   const parsed = claimSchema.safeParse(input);
   const site = await getRequestSite();
@@ -71,6 +79,10 @@ export async function beginClaimAction(input: unknown) {
   if (!parsed.success || !site) {
     await logRefusedInput("beginClaimAction", parsed.error);
     return { status: "refused" as const };
+  }
+
+  if (parsed.data.method === "email" && (await isBotGuest())) {
+    return { status: "failed" as const };
   }
 
   const result = await beginBrandClaim({ ...parsed.data, organizationId: site.organizationId });
@@ -86,19 +98,11 @@ async function getPageLocale() {
   return getSupportedLocaleFromLanguage(request.get(LOCALE_HEADER) ?? "");
 }
 
-const proofSchema = claimSchema.extend({ id: uuidSchema(), token: z.string().max(MAX_FIELD) });
+type Finished = Awaited<ReturnType<typeof finishBrandClaim | typeof finishProvenClaim>>;
+type ClaimedSite = NonNullable<Awaited<ReturnType<typeof getRequestSite>>>;
 
-export async function finishClaimAction(input: unknown) {
-  const parsed = proofSchema.safeParse(input);
-  const site = await getRequestSite();
-
-  if (!parsed.success || !site) {
-    await logRefusedInput("finishClaimAction", parsed.error);
-    return { status: "refused" as const };
-  }
-
-  const result = await finishBrandClaim({ ...parsed.data, organizationId: site.organizationId });
-
+/** Where the person goes once the page is theirs, or what stopped it. */
+async function toClaimAnswer({ result, site }: { result: Finished; site: ClaimedSite }) {
   // Already finished, such as in another tab.
   if (result.status === "yours") {
     return {
@@ -125,6 +129,38 @@ export async function finishClaimAction(input: unknown) {
       slug: result.slug,
     }),
   };
+}
+
+const proofSchema = claimSchema.extend({ id: uuidSchema(), token: z.string().max(MAX_FIELD) });
+
+export async function finishClaimAction(input: unknown) {
+  const parsed = proofSchema.safeParse(input);
+  const site = await getRequestSite();
+
+  if (!parsed.success || !site) {
+    await logRefusedInput("finishClaimAction", parsed.error);
+    return { status: "refused" as const };
+  }
+
+  const result = await finishBrandClaim({ ...parsed.data, organizationId: site.organizationId });
+  return toClaimAnswer({ result, site });
+}
+
+const slugSchema = claimSchema.shape.slug;
+
+/** Takes the page for someone whose sign-in proved they're from the company. */
+export async function finishProvenClaimAction(slug: Unchecked<string>) {
+  const parsed = slugSchema.safeParse(slug);
+  const site = await getRequestSite();
+
+  if (!parsed.success || !site) {
+    await logRefusedInput("finishProvenClaimAction", parsed.error);
+    return { status: "refused" as const };
+  }
+
+  const { organizationId } = site;
+  const result = await finishProvenClaim({ organizationId, slug: parsed.data });
+  return toClaimAnswer({ result, site });
 }
 
 const searchSchema = z.object({

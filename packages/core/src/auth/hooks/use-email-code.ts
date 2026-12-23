@@ -21,7 +21,9 @@ export type EmailCodeStatus =
 
 export type EmailCodeSending = "failed" | "idle" | "rateLimited" | "sending" | "sent";
 
-type Answer = EmailCodeStatus | "signedIn";
+export type EmailCodeAnswer = EmailCodeStatus | "signedIn";
+
+export type EmailCodeSent = Exclude<EmailCodeSending, "idle" | "sending">;
 
 function getErrorStatus(error: { code?: string; status: number }): EmailCodeStatus {
   if (error.code === DISPOSABLE_EMAIL_ERROR_CODE) {
@@ -43,15 +45,15 @@ function getErrorStatus(error: { code?: string; status: number }): EmailCodeStat
   return error.code === "INVALID_OTP" ? "wrongCode" : "error";
 }
 
-function needsNewCode(status: Answer): boolean {
+function needsNewCode(status: EmailCodeAnswer): boolean {
   return status === "expired" || status === "tooManyAttempts";
 }
 
-function canTryAnotherCode(answer: Answer): boolean {
+function canTryAnotherCode(answer: EmailCodeAnswer): boolean {
   return answer === "wrongCode" || answer === "error";
 }
 
-async function signInWithCode(input: { email: string; otp: string }): Promise<Answer> {
+async function signInWithCode(input: { email: string; otp: string }): Promise<EmailCodeAnswer> {
   const { data: result, error } = await safeAsync(() => authClient.signIn.emailOtp(input));
 
   if (error) {
@@ -61,9 +63,7 @@ async function signInWithCode(input: { email: string; otp: string }): Promise<An
   return result.error ? getErrorStatus(result.error) : "signedIn";
 }
 
-export async function sendEmailCode(
-  email: string,
-): Promise<Exclude<EmailCodeSending, "idle" | "sending">> {
+export async function sendEmailCode(email: string): Promise<EmailCodeSent> {
   const { data: result, error } = await safeAsync(() =>
     authClient.emailOtp.sendVerificationOtp({ email, type: "sign-in" }),
   );
@@ -84,17 +84,19 @@ function readCode(form: HTMLFormElement): string {
 }
 
 /**
- * Entering the code we emailed, which signs the person in. The form names its code field `otp` and
- * takes `handleSubmit`; `codeRound` keys the field, so a new code starts it over.
+ * Entering a code we emailed, which `signIn` checks and `send` mails again. The form names its code
+ * field `otp` and takes `handleSubmit`; `codeRound` keys the field, so a new code starts it over.
  */
-export function useEmailCode({
+export function useCodeEntry({
   codeLength,
-  email,
   onSignedIn,
+  send,
+  signIn,
 }: {
   codeLength: number;
-  email: string;
   onSignedIn: () => void;
+  send: () => Promise<EmailCodeSent>;
+  signIn: (otp: string) => Promise<EmailCodeAnswer>;
 }) {
   /**
    * A ref, since state lags an answer until it renders: a code finished in between must be neither
@@ -120,8 +122,8 @@ export function useEmailCode({
   }: {
     form: HTMLFormElement;
     otp: string;
-  }): Promise<{ answer: Answer; otp: string }> => {
-    const answer = await signInWithCode({ email, otp });
+  }): Promise<{ answer: EmailCodeAnswer; otp: string }> => {
+    const answer = await signIn(otp);
     const latestCode = readCode(form);
     const isNewerCode = latestCode.length === codeLength && latestCode !== otp;
 
@@ -165,7 +167,7 @@ export function useEmailCode({
 
   const sendNewCode = async () => {
     setSending("sending");
-    const sent = await sendEmailCode(email);
+    const sent = await send();
     setSending(sent);
 
     if (sent === "sent") {
@@ -192,4 +194,20 @@ export function useEmailCode({
     /** A rejected code's answer goes once the person edits it. */
     status: status === "wrongCode" && !isRejected ? ("idle" as const) : status,
   };
+}
+
+/** Entering the code that signs `email` in to Zoonk. */
+export function useEmailCode({
+  email,
+  ...entry
+}: {
+  codeLength: number;
+  email: string;
+  onSignedIn: () => void;
+}) {
+  return useCodeEntry({
+    ...entry,
+    send: () => sendEmailCode(email),
+    signIn: (otp) => signInWithCode({ email, otp }),
+  });
 }

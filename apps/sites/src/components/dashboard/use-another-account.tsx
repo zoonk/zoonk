@@ -1,6 +1,6 @@
 "use client";
 
-import { logout } from "@zoonk/learner-web/lib/logout";
+import { leaveAccount } from "@zoonk/learner-web/lib/logout";
 import { Button } from "@zoonk/ui/components/button";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
@@ -17,9 +17,9 @@ export function UseAnotherAccount({ loginHref }: { loginHref: string }) {
       busy={pending}
       onClick={() =>
         startTransition(async () => {
-          const { error } = await safeAsync(logout);
+          const { data: left } = await safeAsync(leaveAccount);
 
-          if (error) {
+          if (!left) {
             showErrorToast(t("Couldn’t log you out. Try again."));
             return;
           }
