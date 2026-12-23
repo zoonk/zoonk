@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import {
-  type CurriculumItem,
+  type OfficialItem,
   type CurriculumPart,
   formatOfficialItems,
 } from "../_utils/lesson-curriculum";
@@ -48,7 +48,7 @@ export type ReviewSchoolClassParams = SchoolTaskOptions &
     /** The titles of the lessons a room with tablets can use. */
     lessons: readonly { title: string }[];
     inClass: readonly CurriculumPart[];
-    item: CurriculumItem;
+    item: OfficialItem;
     minutes: number;
     plan: SchoolClass;
     questions: ClassQuestions;

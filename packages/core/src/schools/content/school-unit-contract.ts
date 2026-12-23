@@ -1,5 +1,5 @@
 import {
-  type CurriculumItem,
+  type OfficialItem,
   type CurriculumPart,
   type LessonCurriculum,
 } from "@zoonk/ai/tasks/_utils/lesson-curriculum";
@@ -17,7 +17,7 @@ export type SchoolUnitInput = {
   country: string;
   /** As the country names it ("6º ano", "Grade 6"). */
   grade: string;
-  items: CurriculumItem[];
+  items: OfficialItem[];
   language: string;
   /** How long one of the school's classes lasts. */
   minutes: number;

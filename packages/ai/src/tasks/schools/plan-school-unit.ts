@@ -1,6 +1,6 @@
 import "server-only";
 import { draftAgainWhenFlawed } from "../_utils/draft-again";
-import { type CurriculumItem, formatOfficialItems } from "../_utils/lesson-curriculum";
+import { type OfficialItem, formatOfficialItems } from "../_utils/lesson-curriculum";
 import { getVerbForm } from "../_utils/verb-form";
 import promptTemplate from "./plan-school-unit.prompt.md";
 import { type SchoolTaskOptions, runSchoolTask } from "./run-school-task";
@@ -11,7 +11,7 @@ const CHAIN = ["openai/gpt-6.1-sol", "anthropic/claude-opus-5.6"] as const;
 
 export type PlanSchoolUnitParams = SchoolTaskOptions & {
   grade: string;
-  items: readonly CurriculumItem[];
+  items: readonly OfficialItem[];
   subject: string;
 };
 

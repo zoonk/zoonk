@@ -1,5 +1,5 @@
 import { normalizeString } from "@zoonk/utils/string";
-import { type CurriculumItem } from "../_utils/lesson-curriculum";
+import { type OfficialItem } from "../_utils/lesson-curriculum";
 import { type SchoolUnit, type SchoolUnitItem } from "./school-unit-schema";
 
 const WORD = /[\p{L}\p{M}\p{N}]+/gu;
@@ -12,7 +12,7 @@ function toWords(text: string): string[] {
 }
 
 /** The words of the official text that no part quotes, so nobody was asked to teach them. */
-function findUnquotedWords({ item, parts }: { item: CurriculumItem; parts: string[] }): string[] {
+function findUnquotedWords({ item, parts }: { item: OfficialItem; parts: string[] }): string[] {
   const quoted = new Set(parts.flatMap((part) => toWords(part)));
 
   return [...new Set(toWords(item.text))].filter(
@@ -25,7 +25,7 @@ function findItemFlaws({
   lessonCount,
   planned,
 }: {
-  item: CurriculumItem;
+  item: OfficialItem;
   lessonCount: number;
   planned: readonly SchoolUnitItem[];
 }): string[] {
@@ -94,7 +94,7 @@ export function findUnitFlaws({
   items,
   unit,
 }: {
-  items: readonly CurriculumItem[];
+  items: readonly OfficialItem[];
   unit: SchoolUnit;
 }): string[] {
   const codes = new Set(items.map(({ code }) => code));

@@ -1,5 +1,5 @@
 /** One entry of an official curriculum, as it's published. */
-export type CurriculumItem = {
+export type OfficialItem = {
   /** What the curriculum calls it, or its own number in the list when it has no codes. */
   code: string;
   /** Word for word, never retyped or shortened. */
@@ -13,7 +13,7 @@ export type CurriculumItem = {
 export type CurriculumPart = { asks: string; code: string };
 
 /** What the official curriculum expects of a lesson. */
-export type LessonCurriculum = { items: CurriculumItem[]; parts: CurriculumPart[] };
+export type LessonCurriculum = { items: OfficialItem[]; parts: CurriculumPart[] };
 
 /** Where the plan teaches and practices each part, by 0-based screen. */
 type PartCoverage = { part: number; practicedOn: number[]; taughtOn: number[] };
@@ -27,7 +27,7 @@ export type PlannedCurriculum = LessonCurriculum & {
   verdicts?: PartVerdict[];
 };
 
-function formatItem({ code, examples, explanation, text }: CurriculumItem): string {
+function formatItem({ code, examples, explanation, text }: OfficialItem): string {
   return [
     `- ${code}: ${text}`,
     explanation && `  Its own explanation: ${explanation}`,
@@ -37,7 +37,7 @@ function formatItem({ code, examples, explanation, text }: CurriculumItem): stri
     .join("\n");
 }
 
-export function formatOfficialItems(items: readonly CurriculumItem[]): string {
+export function formatOfficialItems(items: readonly OfficialItem[]): string {
   return `OFFICIAL:\n${items.map((item) => formatItem(item)).join("\n")}`;
 }
 

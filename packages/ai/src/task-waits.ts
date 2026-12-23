@@ -123,7 +123,8 @@ export const TASK_WAITS = {
   "practitioner-audience": "learner",
   "question-generality": "learner",
   "quick-explanation": "learner",
-  "read-as-student": "later",
+  // On flex, Gemini Flash held a class back for over 4 minutes to save a third of a cent.
+  "read-as-student": "soon",
   "read-data-table": "soon",
   /** Read when a company's jobs page changes, with nobody waiting. */
   "read-job-posting": "later",

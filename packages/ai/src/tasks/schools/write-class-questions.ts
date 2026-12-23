@@ -1,6 +1,6 @@
 import "server-only";
 import { formatLocalContext } from "../_utils/language-context";
-import { type CurriculumItem, formatOfficialItems } from "../_utils/lesson-curriculum";
+import { type OfficialItem, formatOfficialItems } from "../_utils/lesson-curriculum";
 import {
   type ClassContext,
   type ClassFix,
@@ -21,7 +21,7 @@ import promptTemplate from "./write-class-questions.prompt.md";
 const CHAIN = ["anthropic/claude-opus-5.6", "google/gemini-4-neon"] as const;
 
 export type WriteClassQuestionsParams = SchoolTaskOptions &
-  ClassContext & { fix?: ClassFix<ClassQuestions>; item: CurriculumItem; plan: SchoolClass };
+  ClassContext & { fix?: ClassFix<ClassQuestions>; item: OfficialItem; plan: SchoolClass };
 
 /** Also fixes them: `fix` holds the questions as they are and what's wrong with them. */
 export function writeClassQuestions(params: WriteClassQuestionsParams) {

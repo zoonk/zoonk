@@ -1,4 +1,4 @@
-import { type CurriculumItem } from "@zoonk/ai/tasks/_utils/lesson-curriculum";
+import { type OfficialItem } from "@zoonk/ai/tasks/_utils/lesson-curriculum";
 
 /** Word for word: Brazil's BNCC and its computing annex, and the Common Core State Standards. */
 export const SCHOOL_ITEMS = {
@@ -41,7 +41,7 @@ export const SCHOOL_ITEMS = {
       "O valor de uma sentença lógica pode ser modificado usando a operação de negação, indicada por termos como NÃO e NÃO É VERDADE QUE.",
     text: "Associar os valores 'verdadeiro' e 'falso' a sentenças lógicas que dizem respeito a situações do dia a dia, fazendo uso de termos que indicam negação.",
   },
-} as const satisfies Record<string, CurriculumItem>;
+} as const satisfies Record<string, OfficialItem>;
 
 export const BRAZIL_GRADE_3 = {
   country: "BR",

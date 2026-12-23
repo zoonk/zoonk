@@ -1,5 +1,5 @@
 import {
-  type CurriculumItem,
+  type OfficialItem,
   type CurriculumPart,
   type LessonCurriculum,
 } from "@zoonk/ai/tasks/_utils/lesson-curriculum";
@@ -12,7 +12,7 @@ export function toLessonCurriculum({
   lesson,
   unit,
 }: {
-  items: readonly CurriculumItem[];
+  items: readonly OfficialItem[];
   /** From 0. */
   lesson: number;
   unit: SchoolUnit;

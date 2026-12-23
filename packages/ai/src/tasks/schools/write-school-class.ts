@@ -1,7 +1,7 @@
 import "server-only";
 import { formatLocalContext } from "../_utils/language-context";
 import {
-  type CurriculumItem,
+  type OfficialItem,
   type CurriculumPart,
   formatOfficialItems,
 } from "../_utils/lesson-curriculum";
@@ -31,7 +31,7 @@ export type WriteSchoolClassParams = SchoolTaskOptions &
     fix?: ClassFix<SchoolClass>;
     /** The parts students do in the room. */
     inClass: readonly CurriculumPart[];
-    item: CurriculumItem;
+    item: OfficialItem;
     lessons: readonly ClassLesson[];
     minutes: number;
   };
