@@ -137,20 +137,34 @@ function LessonHeading({ canDo, description, title }: Omit<OutlineLesson, "items
   );
 }
 
+/** Where everything is new, marking every word as new only hides them. */
+function withoutMarks<Told extends OutlineLesson["items"][number]>(item: Told): Told {
+  return {
+    ...item,
+    lines: item.lines.map((line) => ({
+      ...line,
+      before: line.after,
+      correct: line.correct && { after: line.correct.after, before: line.correct.after },
+    })),
+  };
+}
+
 /** Every screen of a lesson that's new, as one read from top to bottom. */
 export function NewLesson({ items, words }: { items: OutlineLesson["items"]; words: ReviewWords }) {
   return (
     <div className="flex flex-col divide-y">
-      {items.map((item, index) => (
-        // oxlint-disable-next-line react/no-array-index-key -- a lesson's screens never reorder
-        <div className="py-5 first:pt-0 last:pb-0" key={index}>
-          {item.kind === "screen" ? (
-            <ScreenChange isNewLesson item={item} words={words} />
-          ) : (
-            <ChangeItem item={item} words={words} />
-          )}
-        </div>
-      ))}
+      {items
+        .map((item) => withoutMarks(item))
+        .map((item, index) => (
+          // oxlint-disable-next-line react/no-array-index-key -- a lesson's screens never reorder
+          <div className="py-5 first:pt-0 last:pb-0" key={index}>
+            {item.kind === "screen" ? (
+              <ScreenChange isNewLesson item={item} words={words} />
+            ) : (
+              <ChangeItem item={item} words={words} />
+            )}
+          </div>
+        ))}
     </div>
   );
 }
@@ -185,7 +199,7 @@ function Outline({
           {description && <p className="text-muted-foreground text-sm">{description}</p>}
         </div>
       )}
-      <ol className="flex flex-col divide-y border-y">
+      <ol className="flex flex-col divide-y border-t">
         {lessons.map((lesson, index) => (
           // oxlint-disable-next-line react/no-array-index-key -- two lessons can share a title, and the list never reorders
           <li key={index}>

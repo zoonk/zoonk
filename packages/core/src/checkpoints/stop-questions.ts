@@ -6,6 +6,7 @@ import { claimUsageFor } from "../entitlements/claim-usage";
 import { loadListeningSkillIds } from "../exams/listening/listening-skills";
 import { getPlacementQuickFormat } from "../learner/placement/placement-quick-format";
 import { loadQuestionBank } from "../library/items/load-question-bank";
+import { leaveOutCompanyWritten } from "../library/lessons/company-written";
 import { mistakesOf, openVisibleMistakeWhere } from "../mistakes/_utils/visible-mistake";
 import { type PathItem } from "../plans/path/path-item";
 import { type PlanGraph, type PlanSettings } from "../plans/path/plan-state";
@@ -16,7 +17,10 @@ import { type ChallengeQuestionsRequest } from "./challenge-questions";
 import { getFightQuestionSkills } from "./checkpoint-minutes";
 import { listTaughtSkills, orderFightSkills, planChallengeWrites } from "./checkpoint-rules";
 
-/** A listening-only goal's questions are all on recordings, which nothing writes on demand. */
+/**
+ * A listening-only goal's questions are all on recordings, which nothing writes on demand, and a
+ * company that wrote its own lessons is asked for no more.
+ */
 async function listWrittenSkills({
   goal,
   skillIds,
@@ -29,7 +33,7 @@ async function listWrittenSkills({
   }
 
   const listening = await loadListeningSkillIds(goal.id);
-  return skillIds.filter((skillId) => !listening.has(skillId));
+  return leaveOutCompanyWritten(skillIds.filter((skillId) => !listening.has(skillId)));
 }
 
 export async function canWriteStopQuestions(input: {

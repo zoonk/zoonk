@@ -1,5 +1,5 @@
 import "server-only";
-import { type Sql, sql } from "@zoonk/db";
+import { type Sql, type TransactionClient, prisma, sql } from "@zoonk/db";
 import { COMPANY_WRITER, STAFF_WRITER } from "../courses/whole-course";
 import { CURRENT_STEPS } from "./lesson-versions";
 
@@ -17,6 +17,25 @@ export const WRITTEN_BY_COMPANY = {
     some: { ...CURRENT_STEPS, model: COMPANY_WRITER },
   },
 };
+
+/** The skills our models may write more for: a company's own lessons are practiced with its questions. */
+export async function leaveOutCompanyWritten(
+  skillIds: readonly string[],
+  client: TransactionClient = prisma,
+): Promise<string[]> {
+  if (skillIds.length === 0) {
+    return [];
+  }
+
+  const taught = await client.lessonSkill.findMany({
+    distinct: ["skillId"],
+    select: { skillId: true },
+    where: { lesson: WRITTEN_BY_COMPANY, skillId: { in: [...skillIds] } },
+  });
+
+  const theirs = new Set(taught.map(({ skillId }) => skillId));
+  return skillIds.filter((skillId) => !theirs.has(skillId));
+}
 
 /** Whether every written lesson of a chapter is one of those. */
 export function chapterWrittenByCompany(chapterId: Sql): Sql {

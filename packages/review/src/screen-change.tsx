@@ -125,8 +125,18 @@ export function ScreenChange({
     <div className="flex flex-col gap-3">
       {note && <p className="text-muted-foreground text-xs">{note}</p>}
       {lines.map((line, index) => (
-        // oxlint-disable-next-line react/no-array-index-key -- a screen's lines never reorder
-        <ScreenLine key={index} line={line} words={words} />
+        <div
+          className={cn(
+            isNewLesson &&
+              line.role === "text" &&
+              lines[index - 1]?.role === "answer" &&
+              "text-muted-foreground -mt-2 ps-6.5 text-sm",
+          )}
+          // oxlint-disable-next-line react/no-array-index-key -- a screen's lines never reorder
+          key={index}
+        >
+          <ScreenLine line={line} words={words} />
+        </div>
       ))}
       <PictureChange picture={picture} words={words} />
       {hasUnseen && <Note icon={EyeOffIcon}>{words.unseen}</Note>}

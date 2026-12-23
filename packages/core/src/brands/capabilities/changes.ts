@@ -12,6 +12,7 @@ import {
   proposeBrandUndo,
 } from "../changes/propose-brand-changes";
 import { getBrandReviewUrl } from "../changes/review-url";
+import { tellChange, tellReview } from "./_utils/told-changes";
 import { type CapabilityRefusal, defineCapability } from "./define-capability";
 
 const batchIdSchema = uuidSchema().meta({ description: "The batchId propose_changes answered" });
@@ -64,7 +65,11 @@ export const checkChanges = defineCapability({
   output: z.object({
     fixes: z.array(
       z.object({
-        changes: z.json().meta({ description: "What each field holds before and after" }),
+        changes: z
+          .json()
+          .meta({
+            description: "What each field holds before and after; screens are only counted",
+          }),
         effects: z.json().meta({ description: "What else happens when it's approved" }),
         reason: z.string(),
         unit: z.enum(ContentFixUnit),
@@ -80,7 +85,7 @@ export const checkChanges = defineCapability({
       ? {
           data: {
             fixes: result.fixes.map(({ changes, effects, reason, unit }) => ({
-              changes: z.json().parse(changes),
+              changes: z.json().parse(changes.map((change) => tellChange(change))),
               effects: z.json().parse(effects),
               reason,
               unit,
@@ -266,7 +271,7 @@ export const getChanges = defineCapability({
         approveAt: isWaiting ? getBrandReviewUrl(batchId) : null,
         batchId,
         changes: review.changes.map(({ items, status, title, unit }) => ({
-          items: z.json().parse(items),
+          items: z.json().parse(tellReview(items)),
           status,
           title,
           unit,

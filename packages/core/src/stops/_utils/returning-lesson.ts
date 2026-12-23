@@ -11,7 +11,7 @@ import {
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { loadQuestionBank } from "../../library/items/load-question-bank";
 import { type QuestionBank, getQuestionOwner } from "../../library/items/question-bank";
-import { WRITTEN_BY_COMPANY } from "../../library/lessons/company-written";
+import { leaveOutCompanyWritten } from "../../library/lessons/company-written";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import {
   SECOND_TAKE_KEY_WHERE,
@@ -281,31 +281,12 @@ export async function loadReturningLesson(input: Input): Promise<ReturningStop |
   return (await findAskedRedo(input)) ?? findSecondTake(input);
 }
 
-async function leaveOutCompanyWritten({
-  client,
-  skillIds,
-}: Pick<Input, "client"> & { skillIds: readonly string[] }): Promise<string[]> {
-  const taught = await client.lessonSkill.findMany({
-    distinct: ["skillId"],
-    select: { skillId: true },
-    where: { lesson: WRITTEN_BY_COMPANY, skillId: { in: [...skillIds] } },
-  });
-
-  const theirs = new Set(taught.map(({ skillId }) => skillId));
-  return skillIds.filter((skillId) => !theirs.has(skillId));
-}
-
 /**
  * Asks for one lesson at a time that teaches a missed skill another way: the first with none written
  * or failed. What a company wrote itself is taught only its way.
  */
 export async function listSecondTakesOwed(input: Input): Promise<FollowUp[]> {
-  const missed = await listSecondTakesDue(input);
-
-  const due =
-    missed.length > 0
-      ? await leaveOutCompanyWritten({ client: input.client, skillIds: missed })
-      : [];
+  const due = await leaveOutCompanyWritten(await listSecondTakesDue(input), input.client);
 
   if (due.length === 0) {
     return [];

@@ -164,7 +164,7 @@ A check joins the questions people are asked again later, so write it to be unde
 
 ## What makes it good
 
-- Ask every 2 or 3 screens. Never ask what a screen just said: change the case, so the idea decides the answer.
+- Ask every 2 or 3 screens, with at least 2 checks in a lesson: review asks them again later, and nothing else. Never ask what a screen just said: change the case, so the idea decides the answer.
 - Wrong options are mistakes people really make, as long and as specific as the right one.
 - A reason says why, and names an option by its words: the app shuffles them.
 - Under 250 characters a screen and 60 an option. Refused over 1,200.

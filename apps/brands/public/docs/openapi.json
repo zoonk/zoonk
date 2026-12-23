@@ -1541,6 +1541,29 @@
                       "format": "uuid",
                       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                     },
+                    "ideas": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "label": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "label",
+                          "text"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "What it teaches, in the order screens name them"
+                    },
                     "language": {
                       "type": "string"
                     },
@@ -1621,29 +1644,6 @@
                         "additionalProperties": false
                       }
                     },
-                    "ideas": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "label": {
-                            "type": [
-                              "string",
-                              "null"
-                            ]
-                          },
-                          "text": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "label",
-                          "text"
-                        ],
-                        "additionalProperties": false
-                      },
-                      "description": "What it teaches, in the order screens name them"
-                    },
                     "title": {
                       "type": "string"
                     },
@@ -1661,9 +1661,9 @@
                     "canDo",
                     "description",
                     "id",
+                    "ideas",
                     "language",
                     "screens",
-                    "ideas",
                     "title",
                     "version",
                     "written"
@@ -3152,7 +3152,7 @@
                         "type": "object",
                         "properties": {
                           "changes": {
-                            "description": "What each field holds before and after",
+                            "description": "What each field holds before and after; screens are only counted",
                             "$ref": "#/components/schemas/__schema3"
                           },
                           "effects": {
