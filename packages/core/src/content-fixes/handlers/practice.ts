@@ -153,6 +153,7 @@ async function resolveItemRestore(
       originId: true,
       retiredAt: true,
       skill: { select: { ownerId: true, visibility: true } },
+      skillId: true,
       teamOnly: true,
     },
     where: { id },
@@ -170,7 +171,7 @@ async function resolveItemRestore(
     return refuse(`Item ${id} is already back in practice.`);
   }
 
-  if (await isAskedAs(db, toOriginId(item))) {
+  if (await isAskedAs(db, { originId: toOriginId(item), skillId: item.skillId })) {
     return refuse(`Practice already asks item ${id} again, as another item.`);
   }
 

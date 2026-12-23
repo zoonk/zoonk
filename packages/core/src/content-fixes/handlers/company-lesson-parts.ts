@@ -194,10 +194,6 @@ export const questionCreate = createHandler({
       return { problem: "originId: leave it out, since Zoonk names what you add." };
     }
 
-    if (originId && (await isAskedAs(db, originId))) {
-      return { problem: "originId: practice asks it already." };
-    }
-
     const lesson = await db.lesson.findUniqueOrThrow({
       include: { skills: { orderBy: [{ createdAt: "asc" }, { skillId: "asc" }] } },
       where: { id: fields.lessonId },
@@ -215,6 +211,10 @@ export const questionCreate = createHandler({
 
     if (!parsed.success) {
       return { problem: `content: ${describeContentIssues(parsed.error).join("; ")}` };
+    }
+
+    if (originId && skill && (await isAskedAs(db, { originId, skillId: skill.skillId }))) {
+      return { problem: "originId: practice asks it already." };
     }
 
     return question && skill
