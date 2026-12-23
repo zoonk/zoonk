@@ -83,9 +83,10 @@ def _hold(canvas, tool, x, y, *more):
     _tools.append(show)
 
 
-def leave(canvas, gone, last_frame):
+def change(canvas, gone, last_frame, new_frame):
     """The transition: the last scene's sheet is lifted off the new one. A `kept` sheet stays where it is."""
     global _leaving
+    new_frame()
     if _kept:
         return
     gone, held = gone**1.6, _tools[:]

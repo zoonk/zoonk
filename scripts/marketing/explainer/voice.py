@@ -4,6 +4,7 @@ import difflib
 import functools
 import json
 import re
+import shutil
 import subprocess
 import sys
 import unicodedata
@@ -58,19 +59,22 @@ def hear(model, clip, before=0.5, after=1.0):
     return stream.result.text.strip()
 
 
-def _numbers(words):
-    return {word: str(value) for value, word in enumerate(words.split())}
+def _numbers(words, tens):
+    small = {word: str(value) for value, word in enumerate(words.split())}
+    return {**small, **{word: str(value * 10) for value, word in enumerate(tens.split(), 3)}}
 
 
-# The model writes “10” where the script says “dez”. Bigger numbers match through the caption.
+# The model writes “10” where the script says “dez”. Any other number matches through the caption.
 NUMBERS = {
     "en": _numbers(
         "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
-        "seventeen eighteen nineteen twenty"
+        "seventeen eighteen nineteen twenty",
+        "thirty forty fifty sixty seventy eighty ninety",
     ),
     "pt": _numbers(
         "zero um dois tres quatro cinco seis sete oito nove dez onze doze treze quatorze quinze dezesseis dezessete "
-        "dezoito dezenove vinte"
+        "dezoito dezenove vinte",
+        "trinta quarenta cinquenta sessenta setenta oitenta noventa",
     ),
 }
 
@@ -93,7 +97,9 @@ def likeness(line, heard, lang):
 
 def misread(line, heard, lang):
     """The numbers in a recording that its line doesn't have. One wrong digit hardly changes how alike they are."""
-    script = _plain(f"{line['say']} {line.get('caption', '')}", lang).split()
+    written = f"{line['say']} {line.get('caption', '')}"
+    # A line can say a number in the other language, such as “fifteen” in a video in Portuguese.
+    script = " ".join(_plain(written, known) for known in (lang, *NUMBERS)).split()
     return [word for word in _plain(heard, "").split() if word.isdigit() and word not in script]
 
 
@@ -193,34 +199,45 @@ def run(video):
     # The recorder keeps the words of each clip here. A recording from somewhere else has none to compare.
     kept = video.audio / "said.json"
     said = json.loads(kept.read_text()) if kept.exists() else {}
-    for scene in video.names:
-        found = sorted(video.audio.glob(f"{scene}.*"))
+    recorded = video.clips()
+    for name, lines in recorded.items():
+        found = sorted(video.audio.glob(f"{name}.*"))
         if not found:
-            sys.exit(f"No recording of {scene} in {video.audio}. Make it with explainer:audio.")
-        lines = [line for line in video.lines if line["scene"] == scene]
-        if scene in said and said[scene] != "\n".join(line["say"] for line in lines):
-            sys.exit(f"{scene} was recorded with other words. Run explainer:audio again to record it.")
-        jobs.append((found[0], video.spec["lang"], lines))
+            sys.exit(f"No recording of {name} in {video.audio}. Make it with explainer:audio.")
+        if name in said and said[name] != "\n".join(line["say"] for line in lines):
+            sys.exit(f"{name} was recorded with other words. Run explainer:audio again to record it.")
+        jobs.append((found[0], video.lang(lines[0]), lines))
     clips = []
     with get_context("spawn").Pool(WORKERS) as pool:
-        for scene, found in zip(video.names, pool.imap(cut_scene, jobs)):
+        for name, found in zip(recorded, pool.imap(cut_scene, jobs)):
             if found is None:
-                sys.exit(f"{scene} has fewer pauses than lines. Record it again: explainer:audio <video> {scene}")
+                sys.exit(f"{name} has fewer pauses than lines. Record it again: explainer:audio <video> {name}")
             clips += found
     video.voices.mkdir(parents=True, exist_ok=True)
     lines = {line["id"]: line for line in video.lines}
+    follows = dict(zip(lines, [*list(lines.values())[1:], None]))
     # One tempo for the whole narration, so the voice stays even. It's only ever sped up, and by 15% at most.
-    tempo = sum(len(clip) / RATE for _, clip, *_ in clips) / (sum(len(line["say"]) for line in video.lines) / PACE)
-    tempo = min(1.15, max(1, tempo))
+    # Anyone else who speaks keeps their own.
+    narrated = [len(clip) / RATE for name, clip, *_ in clips if "speaker" not in lines[name]]
+    letters = sum(len(line["say"]) for line in video.lines if "speaker" not in line)
+    tempo = min(1.15, max(1, sum(narrated) / (letters / PACE))) if letters else 1
     timing = {}
     for name, clip, match, heard, breath in clips:
         out = video.voices / f"{name}.wav"
-        change = ["-af", f"rubberband=tempo={tempo:.4f}"] if tempo > 1.02 else []
+        line, after = lines[name], follows[name]
+        faster = "speaker" not in line and tempo > 1.02
+        change = ["-af", f"rubberband=tempo={tempo:.4f}"] if faster else []
+        if after and ("again" in after or after.get("speaker") != line.get("speaker")):
+            breath = None
         source = ["-f", "f32le", "-ar", str(RATE), "-ac", "1", "-i", "-"]
         command = ["ffmpeg", "-y", "-v", "error", *source, *change, str(out)]
         subprocess.run(command, input=clip.astype(np.float32).tobytes(), check=True)
-        timing[name] = {"breath": breath, "say": lines[name]["say"], "seconds": sf.info(out).duration}
-        if match < MATCH or misread(lines[name], heard, video.spec["lang"]):
-            print(f"Check {name}: it should say “{lines[name]['say']}” and sounds like “{heard}”")
+        timing[name] = {"breath": breath, "say": line["say"], "seconds": sf.info(out).duration}
+        if match < MATCH or misread(line, heard, video.lang(line)):
+            print(f"Check {name}: it should say “{line['say']}” and sounds like “{heard}”")
+    for line in video.lines:
+        if "again" in line:
+            shutil.copy(video.voices / f"{line['again']}.wav", video.voices / f"{line['id']}.wav")
+            timing[line["id"]] = {**timing[line["again"]], "breath": None}
     (video.voices / "timing.json").write_text(json.dumps(timing, indent=2))
     print(f"{len(timing)} lines, {sum(line['seconds'] for line in timing.values()):.1f} s of voice, tempo ×{tempo:.2f}")

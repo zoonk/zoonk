@@ -156,6 +156,35 @@ def mouse_click():
     return np.concatenate([down, np.zeros(int(0.035 * RATE)), up])
 
 
+def card_flip(bright=0.5):
+    """One card of a split-flap board falling on the next."""
+    t = clock(0.03)
+    snap = band(hiss(0.03), 1400 + 1500 * bright, 5200 + 2600 * bright) * np.exp(-t / 0.0045)
+    return snap + 0.5 * np.sin(2 * np.pi * (420 + 260 * bright) * t) * np.exp(-t / 0.006)
+
+
+def metal_sign():
+    t = clock(0.35)
+    parts = ((310, 1, 0.05), (742, 0.5, 0.07), (1330, 0.3, 0.05))
+    ring = sum(loud * np.sin(2 * np.pi * pitch * t) * np.exp(-t / fall) for pitch, loud, fall in parts)
+    return ring + 0.5 * band(hiss(0.35), 900, 4000) * np.exp(-t / 0.01)
+
+
+def phone_ring():
+    t = clock(0.4)
+    tone = np.sin(2 * np.pi * 400 * t) + np.sin(2 * np.pi * 450 * t)
+    once = tone * np.minimum(1, np.minimum(t / 0.01, (0.4 - t) / 0.02))
+    return np.concatenate([once, np.zeros(int(0.2 * RATE)), once])
+
+
+def airport_chime():
+    t, out, second = clock(1.1), np.zeros(int(1.5 * RATE)), int(0.28 * RATE)
+    note = lambda pitch: (np.sin(2 * np.pi * pitch * t) + 0.3 * np.sin(4 * np.pi * pitch * t)) * np.exp(-t / 0.35)
+    out[: len(t)] += note(659)
+    out[second : second + len(t)] += note(880)
+    return out
+
+
 def rubber_stamp():
     t = clock(0.3)
     thud = 1.1 * np.sin(2 * np.pi * (62 + 70 * np.exp(-t * 45)) * t) * np.exp(-t / 0.06)

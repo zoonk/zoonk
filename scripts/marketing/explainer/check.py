@@ -29,11 +29,11 @@ def run(video):
         sys.exit(f"{path} doesn't exist yet. Run the `render` command.")
     need_model()
     video.need_voice()
-    jobs = [(path, video.spec["lang"], line, *video.said[line["id"]]) for line in video.lines]
+    jobs = [(path, video.lang(line), line, *video.said[line["id"]]) for line in video.lines]
     unclear = 0
     with get_context("spawn").Pool(WORKERS) as pool:
         for line, (match, heard) in zip(video.lines, pool.imap(_hear_line, jobs)):
-            if match < MATCH or misread(line, heard, video.spec["lang"]):
+            if match < MATCH or misread(line, heard, video.lang(line)):
                 unclear += 1
                 print(f"{line['id']}: “{line['say']}” sounds like “{heard}”")
     measured = loudness(path)

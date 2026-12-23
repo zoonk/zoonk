@@ -20,9 +20,9 @@ Copy the example in the video's style, from `scripts/marketing/explainer/example
 
 | File         | What it is                                                                                  |
 | ------------ | ------------------------------------------------------------------------------------------- |
-| `video.json` | the language, the style, the direction for the voice and the music, and the script in lines |
+| `video.json` | the language, the style, the direction for the voices and the music, and the script in lines |
 | `scenes.py`  | what each scene draws, in `SCENES`, and `thumbnail`                                         |
-| `audio/`     | the recordings: one per scene, and `music`                                                  |
+| `audio/`     | the recordings: one per scene, one more for anyone else who speaks in it, and `music`       |
 | `work/`      | what the commands make on the way, safe to delete                                           |
 | `out/`       | `video.mp4`, `captions.srt` and `thumbnail.png`                                             |
 
@@ -48,20 +48,22 @@ Run every command from the repository's root, with that environment's Python:
 
 A scene is `scene(canvas, t, at)`. It draws the whole frame for the moment `t`, in seconds from its start, so any frame can be drawn alone. `at("a1")` is when a line starts, `at("a1", 0.5)` is halfway through it, and `at.end("a1")` is its end. Tie every move to a line, never to a number of seconds: a new recording then moves the picture with it.
 
-- `draw.py` has what every style shares (`text`, `slap_words`, `pose`, `counted`, `credit`), and `paper.py` has `Placed`, for paper that lands and leaves. The rest is in the style's own file.
+- `draw.py` has what every style shares (`text`, `slap_words`, `pose`, `counted`, `credit`), and `paper.py` has `Placed`, for paper that lands and leaves, and `Screen`, for the app's real screens. The rest is in the style's own file.
 - Sounds come from the picture. A move that a style draws already marks its cue, and `cue("ding", at("c1"))` adds one. `hush(at("c1"), 0.5)` stops the music for a result that should land in silence.
 - Something moves in every second, and a scene opens with its style's own transition, over the last frame of the scene before.
 - What only one video needs, such as an animal or a building, stays in its `scenes.py`.
 
 ## Record
 
-`pnpm --filter studio explainer:audio <folder>`, with the folder's full path, records what's missing through AI Gateway, signed in with the Vercel login. It costs about 30 cents a video, nearly all of it music, so ask first when the user hasn't approved the spend. To record a scene again, name it: `explainer:audio <folder> intro,quiz`. A scene whose lines changed is recorded again on the next run, since `audio/said.json` keeps the words of each one.
+`pnpm --filter studio explainer:audio <folder>`, with the folder's full path, records what's missing through AI Gateway, signed in with the Vercel login. It costs about 30 cents a video, nearly all of it music, so ask first when the user hasn't approved the spend. To record a scene again, name it: `explainer:audio <folder> intro,quiz`, or `intro-station` for what `station` says in it. A scene whose lines changed is recorded again on the next run, since `audio/said.json` keeps the words of each one.
 
 - **Voice:** `google/gemini-3.8-flash-tts`, voice `Charon`. The examples have the direction for English. For Portuguese:
 
   > Narrador brasileiro de uns 30 anos, português do Brasil nativo, sotaque neutro de São Paulo. Fala como um youtuber explicando algo a um amigo: animado, curioso, direto, com um pouco de humor, rápido, cerca de 190 palavras por minuto, com ênfase viva nos números e pausas bem curtas entre as frases. Nunca arrastado, nunca com voz de locutor. Zoonk se fala "zunk".
 
   Add how to say any word it could get wrong. Without the pace and "native", it comes out slow, or with a foreign accent.
+
+- **Someone else who speaks,** such as a voice on the phone, goes in `speakers` with a `name`, `instructions` and the `lang` they speak. `phone` makes them sound like a call or a loudspeaker. Their lines have a `speaker`, and a line with `again` plays another line's recording once more, such as the same call after the lesson. The [departures board's example](../../../../scripts/marketing/explainer/examples/departures-board/video.json) has both.
 
 - **Music:** `elevenlabs/music-v2.5`, 100 seconds, with an exact tempo and `bpm` set to the same number. The mix loops it on its bars, and every scene starts on a half beat. Another language of the same video reuses its track: copy `music.mp3`.
 

@@ -74,12 +74,18 @@ def _thinking(video):
     ]
 
 
+def _on_the_phone(clip):
+    return np.tanh(band(clip / np.abs(clip).max(), 280, 3800, 3) * 1.5)
+
+
 def _voice(video, size):
     out = np.zeros(size)
     for line in video.lines:
         clip, rate = sf.read(video.voices / f"{line['id']}.wav")
         if rate != RATE:
             sys.exit(f"{line['id']}.wav is at {rate} Hz. Run the `voice` command again.")
+        if video.speakers.get(line.get("speaker"), {}).get("phone"):
+            clip = _on_the_phone(clip)
         clip = high(clip, 85)
         clip = clip + 0.12 * high(clip, 4000, 1)
         loud = np.sort(clip**2)

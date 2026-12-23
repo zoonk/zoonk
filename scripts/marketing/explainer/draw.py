@@ -103,6 +103,13 @@ def pose(t, at, poses):
     return poses[max(0, min(frame, len(poses) - 1))]
 
 
+def popped(since):
+    """The size of something small since it appeared: it grows a little too much and settles."""
+    if since < 0.09:
+        return max(0, since * 1.14 / 0.09)
+    return max(1, 1.14 - (since - 0.09) * 2.3)
+
+
 def noise(x):
     """The same number from 0 to 1 every time for the same input."""
     wave = math.sin(x * 127.1 + 311.7) * 43758.5453

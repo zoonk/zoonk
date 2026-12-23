@@ -1,6 +1,6 @@
 """One video: its folder, its script and the moment each line is said.
 
-<video>/video.json    the script, the voice, the music and the style
+<video>/video.json    the script, the voices, the music and the style
 <video>/scenes.py     what each scene draws
 <video>/audio/        the recordings, made by `make-audio.mts`
 <video>/work/         what the commands make on the way
@@ -52,13 +52,18 @@ class Video:
         self.folder = Path(folder).resolve()
         self.audio, self.work, self.out = (self.folder / name for name in ("audio", "work", "out"))
         self.spec = json.loads((self.folder / "video.json").read_text())
-        self.lines = self.spec["lines"]
+        said = {line["id"]: line for line in self.spec["lines"]}
+        # A line with `again` plays another one's recording once more.
+        self.lines = [{**said[line["again"]], **line} if "again" in line else line for line in self.spec["lines"]]
         names = [line["id"] for line in self.lines]
         if repeated := {name for name in names if names.count(name) > 1}:
             sys.exit(f"Two lines share an id: {', '.join(sorted(repeated))}")
         if any(line["scene"] == "music" for line in self.lines):
             sys.exit("A scene can't be called music: that's the name of the track.")
         self.names = list(dict.fromkeys(line["scene"] for line in self.lines))
+        self.speakers = self.spec.get("speakers", {})
+        if unknown := {line["speaker"] for line in self.lines if "speaker" in line} - set(self.speakers):
+            sys.exit(f"Nobody in `speakers` is called {', '.join(sorted(unknown))}.")
         self.half_beat = 30 / self.spec["music"]["bpm"]
         self.voices = self.work / "voice"
         self._time(recorded)
@@ -99,6 +104,18 @@ class Video:
         self.length = self._on_beat(now)
         self.ends[last] = self.length
 
+    def lang(self, line):
+        return self.speakers.get(line.get("speaker"), {}).get("lang", self.spec["lang"])
+
+    def clips(self):
+        """The recordings and their lines: one for each scene's narrator, and one for each other speaker in it."""
+        found = {}
+        for line in self.lines:
+            if "again" not in line:
+                name = f"{line['scene']}-{line['speaker']}" if "speaker" in line else line["scene"]
+                found.setdefault(name, []).append(line)
+        return found
+
     def need_voice(self):
         if not self.recorded:
             sys.exit("The voice isn't cut for this script yet. Run the `voice` command.")
@@ -123,27 +140,25 @@ class Video:
         index, name = next(
             (i, name) for i, name in enumerate(self.names) if self.starts[name] - 1e-9 <= moment < self.ends[name]
         )
-        run, at = self.scenes[name]
         t = moment - self.starts[name]
-        leave = getattr(self.style, "leave", None)
         length = getattr(self.style, "OPENING", OPENING)
-        opening = t < length and index > 0
+        change = getattr(self.style, "change", None)
 
-        def last_frame():
-            before = self.names[index - 1]
-            draw_before, at_before = self.scenes[before]
+        def frame(name, moment):
+            run, at = self.scenes[name]
             canvas.save()
-            self._push(canvas, before, self.ends[before] - 1e-3)
-            draw_before(canvas, self.ends[before] - self.starts[before] - 1e-3, at_before)
+            self._push(canvas, name, moment)
+            run(canvas, moment - self.starts[name], at)
             canvas.restore()
 
-        canvas.save()
-        if opening and not leave:
+        new_frame = lambda: frame(name, moment)
+        last_frame = lambda: frame(self.names[index - 1], self.ends[self.names[index - 1]] - 1e-3)
+        if t >= length or index == 0:
+            new_frame()
+        elif change:
+            change(canvas, t / length, last_frame, new_frame)
+        else:
             last_frame()
-        self._push(canvas, name, moment)
-        run(canvas, t, at)
-        canvas.restore()
-        if opening and leave:
-            leave(canvas, t / length, last_frame)
+            new_frame()
         self.style.finish(canvas)
         draw.watermark(canvas)

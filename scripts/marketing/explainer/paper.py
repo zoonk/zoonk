@@ -5,7 +5,21 @@ import math
 
 import skia
 
-from draw import REPO, SHRINK, SMOOTH, cue, noise, paint, polygon, pose, seed, shadow
+from draw import (
+    REPO,
+    SHRINK,
+    SMOOTH,
+    cue,
+    noise,
+    paint,
+    polygon,
+    popped,
+    pose,
+    rounded,
+    rounded_path,
+    seed,
+    shadow,
+)
 
 SCREENS = REPO / "apps/main/public/marketing/stills"
 
@@ -173,3 +187,73 @@ def picture(canvas, path, width, lift=10):
         SMOOTH,
     )
     canvas.drawImageRect(image, skia.Rect.MakeXYWH(-width / 2, -height / 2, width, height), SMOOTH)
+
+
+class Screen:
+    """One of the site's pictures of the app, with its top left corner at (x, y) and `width` wide.
+
+    Inside `with Screen(...):`, the coordinates are the picture's own, 1080 across. It slides in at `at` from `start`,
+    and leaves at `until` toward `end`. Without `at` it's there from the scene's first frame.
+    """
+
+    def __init__(self, canvas, t, name, lang, x, y, width, turn=0, at=None, start=(0, 900), until=None, end=(0, -1300)):
+        self.canvas, self.scale = canvas, width / 1080
+        self.on = (at is None or t >= at) and (until is None or t < until + 0.25)
+        if not self.on:
+            return
+        self.image = load_picture(screen_path(name, lang), 1080)
+        self.height = self.image.height() * 1080 / self.image.width()
+        left = 0
+        if at is not None:
+            cue("screen", at, name)
+            left = pose(t, at, SLIDE)
+        gone = pose(t, until, PULL) if until is not None and t >= until else 0
+        tilt, dx, dy = twitch(name, t, 0.18)
+        self.place = (
+            x + start[0] * left + end[0] * gone + dx,
+            y + start[1] * left + end[1] * gone + dy,
+            turn + left * 5 - gone * 8 + tilt,
+        )
+
+    def __enter__(self):
+        canvas = self.canvas
+        canvas.save()
+        if not self.on:
+            canvas.clipRect(skia.Rect.MakeEmpty())
+            return self
+        x, y, turn = self.place
+        canvas.translate(x + self.scale * 540, y + self.scale * self.height / 2)
+        canvas.rotate(turn)
+        canvas.scale(self.scale, self.scale)
+        canvas.translate(-540, -self.height / 2)
+        self.card()
+        return self
+
+    def __exit__(self, *_):
+        self.canvas.restore()
+
+    def card(self):
+        """What the picture lies on. A style draws its own around `picture`."""
+        card = rounded_path(-26, -26, 1132, self.height + 52, 64)
+        shadow(self.canvas, card, 20 / self.scale)
+        self.canvas.drawPath(card, paint("white"))
+        self.picture(card)
+
+    def picture(self, inside):
+        self.canvas.save()
+        self.canvas.clipPath(inside, skia.ClipOp.kIntersect, True)
+        self.canvas.drawImageRect(self.image, skia.Rect.MakeWH(1080, self.height), SMOOTH)
+        self.canvas.restore()
+
+
+def ring(canvas, t, x, y, width, height, at, name="pink"):
+    """Marks an option on a screen."""
+    grown = popped(t - at)
+    if grown <= 0:
+        return
+    canvas.save()
+    canvas.translate(x + width / 2, y + height / 2)
+    canvas.scale(grown, grown)
+    rounded(canvas, -width / 2, -height / 2, width, height, 44, name, 0.16)
+    rounded(canvas, -width / 2, -height / 2, width, height, 44, name, 1, 10)
+    canvas.restore()

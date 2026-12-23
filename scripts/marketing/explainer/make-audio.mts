@@ -1,10 +1,11 @@
 /* oxlint-disable no-await-in-loop -- Each worker makes one recording at a time. */
 /**
- * Records a video's voice and music from its `video.json`: one clip per scene, then one track.
+ * Records a video's voices and music from its `video.json`: one clip for each scene, one more for
+ * anyone else who speaks in it, named `scene-speaker`, then one track.
  *
- *   pnpm --filter studio explainer:audio <video folder> [scene,scene,music]
+ *   pnpm --filter studio explainer:audio <video folder> [clip,clip,music]
  *
- * Skips a recording that's already there unless it's named, or its scene says something else now. `said.json` keeps
+ * Skips a recording that's already there unless it's named, or its lines changed. `said.json` keeps
  * the words of each one.
  */
 import { existsSync } from "node:fs";
@@ -17,32 +18,46 @@ const WORKERS = 4;
 const MS = 1000;
 const MUSIC = "music";
 
+const speaker = z.object({ instructions: z.string(), name: z.string() });
+
 const schema = z.object({
-  lines: z.array(z.object({ say: z.string(), scene: z.string() })),
+  lines: z.array(
+    z.object({
+      again: z.string().optional(),
+      say: z.string().optional(),
+      scene: z.string(),
+      speaker: z.string().optional(),
+    }),
+  ),
   music: z.object({ model: z.string(), prompt: z.string(), seconds: z.number() }),
-  voice: z.object({ instructions: z.string(), model: z.string(), name: z.string() }),
+  speakers: z.record(z.string(), speaker).default({}),
+  voice: speaker.extend({ model: z.string() }),
 });
 
 const [folder, names] = process.argv.slice(2);
 
 if (!folder) {
-  throw new Error("Usage: pnpm --filter studio explainer:audio <video folder> [scene,scene,music]");
+  throw new Error("Usage: pnpm --filter studio explainer:audio <video folder> [clip,clip,music]");
 }
 
 const video = resolve(folder);
 const out = join(video, "audio");
 
-const { lines, music, voice } = schema.parse(
+const { lines, music, speakers, voice } = schema.parse(
   JSON.parse(await readFile(join(video, "video.json"), "utf8")),
 );
 
-const scenes = [...new Set(lines.map(({ scene }) => scene))];
+// A line with `again` plays another one's recording, so it isn't recorded.
+const recordings = Map.groupBy(
+  lines.filter(({ again }) => !again),
+  (line) => (line.speaker ? `${line.scene}-${line.speaker}` : line.scene),
+);
 
-if (scenes.includes(MUSIC)) {
+if (recordings.has(MUSIC)) {
   throw new Error("A scene can't be called music: that's the name of the track.");
 }
 
-const known = [...scenes, MUSIC];
+const known = [...recordings.keys(), MUSIC];
 const only = names?.split(",");
 const unknown = only?.filter((name) => !known.includes(name)) ?? [];
 
@@ -55,11 +70,23 @@ await mkdir(out, { recursive: true });
 const recorded = await readdir(out);
 const filesOf = (name: string) => recorded.filter((file) => file.replace(/\.\w+$/u, "") === name);
 
-const saying = (name: string) =>
-  lines
-    .filter(({ scene }) => scene === name)
-    .map(({ say }) => say)
-    .join("\n");
+const saying = (name: string) => (recordings.get(name) ?? []).map(({ say }) => say).join("\n");
+
+function speakerOf(name: string) {
+  const who = recordings.get(name)?.[0]?.speaker;
+
+  if (!who) {
+    return voice;
+  }
+
+  const found = speakers[who];
+
+  if (!found) {
+    throw new Error(`Nobody in speakers is called ${who}.`);
+  }
+
+  return found;
+}
 
 const saidPath = join(out, "said.json");
 
@@ -84,12 +111,9 @@ function request(name: string) {
     };
   }
 
-  return {
-    instructions: voice.instructions,
-    model: voice.model,
-    text: saying(name),
-    voice: voice.name,
-  };
+  const { instructions, name: voiceName } = speakerOf(name);
+
+  return { instructions, model: voice.model, text: saying(name), voice: voiceName };
 }
 
 async function record(name: string) {

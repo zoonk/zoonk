@@ -6,11 +6,11 @@ from pathlib import Path
 
 import skia
 
+import paper
 from draw import (
     COLORS,
     FACES,
     HEIGHT,
-    SMOOTH,
     WIDTH,
     cue,
     ease,
@@ -18,16 +18,16 @@ from draw import (
     outline,
     paint,
     paper_grain,
+    popped,
     pose,
     rgb,
-    rounded,
     rounded_path,
     shadow,
     share,
     text,
     text_width,
 )
-from paper import PULL, SLIDE, load_picture, screen_path, twitch
+from paper import ring as ring
 from sounds import marker, mouse_click, paper_slap, paper_slide, plip
 
 COLORS.update(
@@ -87,13 +87,6 @@ def square(canvas, x, y, size, name, grown=1):
     canvas.drawRect(skia.Rect.MakeXYWH(left, top, side, side), paint(tone))
 
 
-def _popped(since):
-    """A square's size since it was painted: it grows a little too much and settles."""
-    if since < 0.09:
-        return max(0, since * 1.14 / 0.09)
-    return max(1, 1.14 - (since - 0.09) * 2.3)
-
-
 @functools.lru_cache(400)
 def letters(words):
     """The squares of a line of pixel letters from (0, 0), its baseline, and its width in squares."""
@@ -135,7 +128,7 @@ def fill(canvas, t, squares, x, y, at, name="ink", size=SQUARE, seconds=0.3, ord
     high = max(one[1] for one in squares) - top + 1
     for column, row, *key in squares:
         turn = ORDERS[order]((column - left) / wide, (row - top) / high, noise(column * 7.1 + row * 3.3))
-        grown = _popped(t - at - turn * seconds - noise(column * 3 + row * 11) * 0.05)
+        grown = popped(t - at - turn * seconds - noise(column * 3 + row * 11) * 0.05)
         if until is not None and t >= until:
             grown *= 1 - share((t - until - turn * 0.25) / 0.08)
         tone = name if isinstance(name, str) else name[key[0]]
@@ -238,55 +231,15 @@ def label(canvas, t, x, y, words, at, size=58, name="yellow", ink="ink"):
     say(canvas, t, x + 35, y + 82, words, at + 0.12, size, ink)
 
 
-class Screen:
-    """One of the site's pictures of the app, with its top left corner at (x, y) and `width` wide.
+class Screen(paper.Screen):
+    """On a white card with a dark edge."""
 
-    Inside `with Screen(...):`, the coordinates are the picture's own, 1080 across. It slides in at `at` from `start`,
-    and leaves at `until` toward `end`. Without `at` it's there from the scene's first frame.
-    """
-
-    def __init__(self, canvas, t, name, lang, x, y, width, turn=0, at=None, start=(0, 900), until=None, end=(0, -1300)):
-        self.canvas, self.scale = canvas, width / 1080
-        self.on = (at is None or t >= at) and (until is None or t < until + 0.25)
-        if not self.on:
-            return
-        self.image = load_picture(screen_path(name, lang), 1080)
-        self.height = self.image.height() * 1080 / self.image.width()
-        left = 0
-        if at is not None:
-            cue("screen", at, name)
-            left = pose(t, at, SLIDE)
-        gone = pose(t, until, PULL) if until is not None and t >= until else 0
-        tilt, dx, dy = twitch(name, t, 0.18)
-        self.place = (
-            x + start[0] * left + end[0] * gone + dx,
-            y + start[1] * left + end[1] * gone + dy,
-            turn + left * 5 - gone * 8 + tilt,
-        )
-
-    def __enter__(self):
-        canvas = self.canvas
-        canvas.save()
-        if not self.on:
-            canvas.clipRect(skia.Rect.MakeEmpty())
-            return self
-        x, y, turn = self.place
-        canvas.translate(x + self.scale * 540, y + self.scale * self.height / 2)
-        canvas.rotate(turn)
-        canvas.scale(self.scale, self.scale)
-        canvas.translate(-540, -self.height / 2)
+    def card(self):
         card = rounded_path(-26, -26, 1132, self.height + 52, 64)
-        shadow(canvas, card, 20 / self.scale)
-        canvas.drawPath(card, paint("white"))
-        canvas.save()
-        canvas.clipPath(card, skia.ClipOp.kIntersect, True)
-        canvas.drawImageRect(self.image, skia.Rect.MakeWH(1080, self.height), SMOOTH)
-        canvas.restore()
-        canvas.drawPath(card, paint("ink", 1, 6))
-        return self
-
-    def __exit__(self, *_):
-        self.canvas.restore()
+        shadow(self.canvas, card, 20 / self.scale)
+        self.canvas.drawPath(card, paint("white"))
+        self.picture(card)
+        self.canvas.drawPath(card, paint("ink", 1, 6))
 
 
 def highlight(canvas, t, x, y, width, height, at, name="yellow", seconds=0.22, size=20):
@@ -296,25 +249,12 @@ def highlight(canvas, t, x, y, width, height, at, name="yellow", seconds=0.22, s
     cue("highlight", at, f"{at:.2f}", seconds=seconds)
     columns = math.ceil(width / size)
     for column, row in block(columns, math.ceil(height / size)):
-        grown = min(1, _popped(t - at - column / columns * seconds - noise(column + row * 9) * 0.03))
+        grown = min(1, popped(t - at - column / columns * seconds - noise(column + row * 9) * 0.03))
         if grown > 0:
             brush, side = paint(_tone(name, int(noise(column * 3 + row) * 7)), 0.62), size * grown
             brush.setBlendMode(skia.BlendMode.kMultiply)
             left, top = x + column * size + (size - side) / 2, y + row * size + (size - side) / 2
             canvas.drawRect(skia.Rect.MakeXYWH(left, top, side, side), brush)
-
-
-def ring(canvas, t, x, y, width, height, at, name="pink"):
-    """Marks an option on a screen."""
-    grown = _popped(t - at)
-    if grown <= 0:
-        return
-    canvas.save()
-    canvas.translate(x + width / 2, y + height / 2)
-    canvas.scale(grown, grown)
-    rounded(canvas, -width / 2, -height / 2, width, height, 44, name, 0.16)
-    rounded(canvas, -width / 2, -height / 2, width, height, 44, name, 1, 10)
-    canvas.restore()
 
 
 HAND = drawing(
