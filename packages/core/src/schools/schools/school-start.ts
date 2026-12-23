@@ -21,9 +21,9 @@ const target = ({ schoolId }: { schoolId: string }) => ({ school: schoolId });
 const namedSchema = z.object({ key: z.string(), name: localizedSchema });
 
 const scaleSchema = z.object({
-  /** The best and the worst, as they're written there: "A" and "F", or "10" and "0". */
-  best: localizedSchema,
-  worst: localizedSchema,
+  /** As people there say them: "A" to "F", best first, and "0" to "10", whichever end is better. */
+  from: localizedSchema,
+  to: localizedSchema,
 });
 
 const startSchema = z.object({
@@ -63,13 +63,14 @@ function readScale(scales: Place["scales"]): z.input<typeof scaleSchema> | null 
 
   if (scale.kind === "levels") {
     const [first, last] = [scale.levels[0], scale.levels.at(-1)];
-    return first && last ? { best: last.label, worst: first.label } : null;
+    return first && last ? { from: last.label, to: first.label } : null;
   }
 
   const [best, worst] = [scale.bands?.[0], scale.bands?.at(-1)];
-  const [high, low] = scale.better === "higher" ? [scale.max, scale.min] : [scale.min, scale.max];
 
-  return { best: same(best?.label ?? String(high)), worst: same(worst?.label ?? String(low)) };
+  return best && worst
+    ? { from: same(best.label), to: same(worst.label) }
+    : { from: same(String(scale.min)), to: same(String(scale.max)) };
 }
 
 async function readRules({

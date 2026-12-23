@@ -168,10 +168,7 @@ export function ConfirmSchool({
           />
         )}
         {start.scale && (
-          <Fact
-            icon={FlagIcon}
-            label={`${toName(start.scale.best)} – ${toName(start.scale.worst)}`}
-          />
+          <Fact icon={FlagIcon} label={`${toName(start.scale.from)} – ${toName(start.scale.to)}`} />
         )}
         <Fact
           end={t("{count, plural, one {# term} other {# terms}}", { count: start.terms })}

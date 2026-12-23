@@ -6,6 +6,7 @@ import { workInSchool } from "../access/work-in-school";
 import { addStudent, changePerson } from "./change-person";
 import { leaveSchool, moveStudent, undoEnrollmentChange } from "./enrollments";
 import { addContact, addGuardian, changeCustody, seeContacts, seeCustody } from "./family";
+import { listAlerts } from "./health-notes";
 import { joinPeople, splitPeople } from "./join-people";
 import { listPeople } from "./list-people";
 import { seePerson } from "./see-person";
@@ -179,7 +180,19 @@ describe("the people of a school", () => {
   });
 
   it("stops an adult at once when custody changes, whatever they had open", async () => {
-    const { personId } = world.home;
+    const { personId, schoolId } = world.home;
+
+    await workInSchool(schoolId, ({ db }) =>
+      db.personNote.create({
+        data: {
+          area: "health",
+          happenedOn: new Date("2026-09-01"),
+          isAlert: true,
+          kind: "allergy",
+          personId,
+        },
+      }),
+    );
 
     const adultId = await inSchools({ read: [world.home.schoolId] }, async (db) => {
       const mother = await db.guardian.findFirstOrThrow({
@@ -189,9 +202,12 @@ describe("the people of a school", () => {
       return mother.adultId;
     });
 
-    await expect(
-      world.as("mother", () => askSchool(seePerson, { personId })),
-    ).resolves.toStrictEqual({ status: "notFound" });
+    const openAs = (persona: "mother" | "motherByPhone") =>
+      world.as(persona, () => askSchool(listAlerts, { personId, schoolId }));
+
+    // Signed in on her computer and on her phone.
+    await expect(openAs("mother")).resolves.toMatchObject({ data: [{ personId }] });
+    await expect(openAs("motherByPhone")).resolves.toMatchObject({ data: [{ personId }] });
 
     const before = await world.as("office", () => openSchoolRecord(seeCustody, { personId }));
 
@@ -207,6 +223,9 @@ describe("the people of a school", () => {
         relation: "mother",
       }),
     );
+
+    await expect(openAs("mother")).resolves.toStrictEqual({ status: "notFound" });
+    await expect(openAs("motherByPhone")).resolves.toStrictEqual({ status: "notFound" });
 
     const [custody, history] = await inSchools({ read: [world.home.schoolId] }, async (db) => [
       await db.guardian.findFirstOrThrow({ where: { adultId, childId: personId } }),

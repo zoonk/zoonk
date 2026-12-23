@@ -7,6 +7,7 @@ import {
   ListRow,
   ListRowButton,
   ListRowContent,
+  ListRowIcon,
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
@@ -22,6 +23,7 @@ import {
 import { Input } from "@zoonk/ui/components/input";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
+import { MergeIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useState } from "react";
 import { type ListedPeople } from "./people-list";
@@ -155,9 +157,22 @@ export function SamePerson({ person }: { person: SeenPerson }) {
           </ListGroup>
         </>
       )}
-      <Button className="self-start" edge="start" onClick={() => setIsOpen(true)} variant="ghost">
-        {t("Here twice?")}
-      </Button>
+      <ListGroup>
+        <ListRowButton onClick={() => setIsOpen(true)}>
+          <ListRowIcon>
+            <MergeIcon aria-hidden="true" />
+          </ListRowIcon>
+          <ListRowContent>
+            <ListRowTitle>
+              {t({
+                description:
+                  "Someone was added to a school twice. Opens a search for their other entry, to make them one.",
+                message: "Join with a duplicate",
+              })}
+            </ListRowTitle>
+          </ListRowContent>
+        </ListRowButton>
+      </ListGroup>
       <Drawer onOpenChange={setIsOpen} open={isOpen}>
         <DrawerPopup>
           <DrawerHeader closeLabel={t("Close")}>
