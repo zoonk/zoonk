@@ -768,9 +768,9 @@ importers:
       '@vercel/analytics':
         specifier: 'catalog:'
         version: 2.0.1(next@16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
-      '@zoonk/brand-prices':
+      '@zoonk/company-prices':
         specifier: workspace:*
-        version: link:../../packages/brand-prices
+        version: link:../../packages/company-prices
       '@zoonk/page-markdown':
         specifier: workspace:*
         version: link:../../packages/page-markdown
@@ -978,9 +978,9 @@ importers:
       '@zoonk/auth':
         specifier: workspace:*
         version: link:../../packages/auth
-      '@zoonk/brand-prices':
+      '@zoonk/company-prices':
         specifier: workspace:*
-        version: link:../../packages/brand-prices
+        version: link:../../packages/company-prices
       '@zoonk/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -1160,9 +1160,9 @@ importers:
       '@zoonk/auth':
         specifier: workspace:*
         version: link:../../packages/auth
-      '@zoonk/brand-prices':
+      '@zoonk/company-prices':
         specifier: workspace:*
-        version: link:../../packages/brand-prices
+        version: link:../../packages/company-prices
       '@zoonk/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -1383,7 +1383,7 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0(@napi-rs/canvas@1.2.1)(@noble/hashes@2.5.1))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
 
-  packages/brand-prices:
+  packages/company-prices:
     dependencies:
       '@zoonk/utils':
         specifier: workspace:*
@@ -1410,6 +1410,9 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0(@napi-rs/canvas@1.2.1)(@noble/hashes@2.5.1))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
 
   packages/core:
     dependencies:
@@ -1440,9 +1443,9 @@ importers:
       '@zoonk/auth':
         specifier: workspace:*
         version: link:../auth
-      '@zoonk/brand-prices':
+      '@zoonk/company-prices':
         specifier: workspace:*
-        version: link:../brand-prices
+        version: link:../company-prices
       '@zoonk/db':
         specifier: workspace:*
         version: link:../db
@@ -1671,9 +1674,9 @@ importers:
 
   packages/editor:
     dependencies:
-      '@zoonk/brand-prices':
+      '@zoonk/company-prices':
         specifier: workspace:*
-        version: link:../brand-prices
+        version: link:../company-prices
       '@zoonk/core':
         specifier: workspace:*
         version: link:../core
@@ -1845,9 +1848,9 @@ importers:
       '@zoonk/auth':
         specifier: workspace:*
         version: link:../auth
-      '@zoonk/brand-prices':
+      '@zoonk/company-prices':
         specifier: workspace:*
-        version: link:../brand-prices
+        version: link:../company-prices
       '@zoonk/core':
         specifier: workspace:*
         version: link:../core

@@ -44,7 +44,7 @@ const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url));
 
 const PACKAGE_ROOTS: Record<PackageName, string> = {
   api: "apps/api",
-  "brand-prices": "packages/brand-prices",
+  "company-prices": "packages/company-prices",
   brands: "apps/brands",
   editor: "packages/editor",
   learn: "packages/learn",

@@ -8,7 +8,7 @@ const catalogWorkspaces = {
     "../../packages/player",
     "../../packages/learn",
     "../../packages/learner-web",
-    "../../packages/brand-prices",
+    "../../packages/company-prices",
   ],
   sites: [
     ".",
@@ -16,7 +16,7 @@ const catalogWorkspaces = {
     "../../packages/player",
     "../../packages/learn",
     "../../packages/learner-web",
-    "../../packages/brand-prices",
+    "../../packages/company-prices",
   ],
 };
 

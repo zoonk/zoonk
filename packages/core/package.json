@@ -1158,7 +1158,7 @@
     "@vercel/sandbox": "5.4.1",
     "@zoonk/ai": "workspace:*",
     "@zoonk/auth": "workspace:*",
-    "@zoonk/brand-prices": "workspace:*",
+    "@zoonk/company-prices": "workspace:*",
     "@zoonk/db": "workspace:*",
     "@zoonk/mailer": "workspace:*",
     "@zoonk/utils": "workspace:*",

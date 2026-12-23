@@ -1,20 +1,9 @@
 import { DEFAULT_CURRENCY, formatPrice } from "@zoonk/utils/currency";
 import { useExtracted } from "next-intl";
-import { BRAND_PRICES, type BrandAmounts } from "./amounts";
+import { BRAND_PRICES, type BrandAmounts } from "./brand-amounts";
+import { useEstimatedPrice } from "./estimated-price";
 
 type PriceLine = { name: string; note?: string; price: string };
-
-/** An estimate in the words every one uses, for what a press would cost. */
-export function useEstimatedPrice(locale: string): (cents: number) => string {
-  const t = useExtracted("brandPrices");
-
-  return (cents) =>
-    t({
-      description: "[price-estimate] An estimated price, such as About $0.60.",
-      message: "About {price}",
-      values: { price: formatPrice(cents, DEFAULT_CURRENCY, locale) },
-    });
-}
 
 /**
  * What a company pays, in the words every screen with a price uses. An approval passes the `amounts`

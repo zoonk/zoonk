@@ -1,17 +1,20 @@
 {
-  "name": "@zoonk/brand-prices",
+  "name": "@zoonk/company-prices",
   "private": true,
   "type": "module",
   "exports": {
-    "./amounts": "./src/amounts.ts",
+    "./brand-amounts": "./src/brand-amounts.ts",
+    "./brand-price-lines": "./src/brand-price-lines.ts",
+    "./estimated-price": "./src/estimated-price.ts",
     "./messages": "./src/messages.ts",
     "./messages/*.po": "./messages/*.po",
-    "./price-lines": "./src/price-lines.ts"
+    "./team-amounts": "./src/team-amounts.ts"
   },
   "scripts": {
     "i18n:extract": "eloqnt extract",
     "i18n:lint": "eloqnt lint --strict",
     "i18n": "translate-aligned --prepare i18n:extract",
+    "test": "vitest run",
     "typecheck": "tsrs --noEmit"
   },
   "dependencies": {
@@ -24,6 +27,7 @@
     "@zoonk/i18n": "workspace:*",
     "@zoonk/tsconfig": "workspace:*",
     "react": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   }
 }

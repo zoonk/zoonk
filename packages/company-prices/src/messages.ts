@@ -1,8 +1,8 @@
 import { isJsonObject } from "@zoonk/utils/json";
 
-type BrandPriceMessages = Record<string, unknown>;
+type CompanyPriceMessages = Record<string, unknown>;
 
-export async function brandPriceMessages(locale: string): Promise<BrandPriceMessages> {
+export async function companyPriceMessages(locale: string): Promise<CompanyPriceMessages> {
   const translations: unknown = await import(`../messages/${locale}.po`);
 
   if (!isJsonObject(translations) || !isJsonObject(translations.default)) {

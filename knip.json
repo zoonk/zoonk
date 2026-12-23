@@ -92,7 +92,7 @@
     "packages/auth": {
       "project": ["src/**/*.ts!", "!**/_test-utils/**!", "!src/{e2e,testing}.ts"]
     },
-    "packages/brand-prices": { "entry": [".eloqnt/config.ts"] },
+    "packages/company-prices": { "entry": [".eloqnt/config.ts"] },
     "packages/core": {
       "entry": [
         "scripts/build-sandbox-bases.ts!",

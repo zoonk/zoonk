@@ -1,7 +1,8 @@
 "use client";
 
 import { useAppLocale } from "@/i18n/use-app-locale";
-import { estimateBrandMonth } from "@zoonk/brand-prices/amounts";
+import { estimateBrandMonth } from "@zoonk/company-prices/brand-amounts";
+import { useEstimatedPrice } from "@zoonk/company-prices/estimated-price";
 import { DEFAULT_CURRENCY, formatPrice } from "@zoonk/utils/currency";
 import { getFormattingLocale } from "@zoonk/utils/locale";
 import { useExtracted } from "next-intl";
@@ -16,14 +17,8 @@ export function BillCard() {
   const locale = useAppLocale();
   const [lessons, setLessons] = useState(LESSONS.start);
   const month = estimateBrandMonth({ finishedLessons: lessons, newLessons: NEW_LESSONS });
+  const about = useEstimatedPrice(locale);
   const price = (cents: number) => formatPrice(cents, DEFAULT_CURRENCY, locale);
-
-  const about = (cents: number) =>
-    t({
-      description: "[price-estimate] An estimated amount on an example bill, such as “About $12”.",
-      message: "About {price}",
-      values: { price: price(cents) },
-    });
 
   const finished = t({
     description:

@@ -1,5 +1,5 @@
 import { useAppLocale } from "@/i18n/use-app-locale";
-import { useBrandPriceLines } from "@zoonk/brand-prices/price-lines";
+import { useBrandPriceLines } from "@zoonk/company-prices/brand-price-lines";
 import { Field, Headline, em } from "@zoonk/ui/components/poster-field";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { CheckIcon } from "lucide-react";

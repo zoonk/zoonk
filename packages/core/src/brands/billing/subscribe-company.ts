@@ -1,7 +1,7 @@
 import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
 import { COMPANY_KIND } from "@zoonk/auth/stripe/company-events";
-import { getBrandAmounts } from "@zoonk/brand-prices/amounts";
+import { getBrandAmounts } from "@zoonk/company-prices/brand-amounts";
 import { type Subscription, prisma } from "@zoonk/db";
 import { z } from "zod";
 import { type BrandActor } from "../_utils/brand-actor";
