@@ -8,6 +8,7 @@ import {
   refuse,
   toJson,
 } from "../_utils/resolved-change";
+import { type ContentFixMediaNeed } from "../media-schema";
 import { type FixContext, type PlanRoots, defineFixHandler, idSchema } from "./fix-handler";
 import { newRowId } from "./new-row-ids";
 
@@ -35,11 +36,19 @@ export function createHandler<Model extends string, Fields, Row>(spec: {
   example?: Json;
   fields: z.ZodType<Fields>;
   model: Model;
+  /** The part of `fields` whose ids name rows; all of it unless it holds ids of its own. */
+  named?: (fields: Fields) => unknown;
   /** What the change writes, or why it can't. Given what it allocated before, it allocates the same. */
   prepare: (
     db: TransactionClient,
-    change: { allocated?: Row; fields: Fields; organizationId: string },
-  ) => Promise<{ problem: string } | { row: Row }>;
+    change: {
+      allocated?: Row;
+      fields: Fields;
+      id: string;
+      organizationId: string;
+      scope: FixScope;
+    },
+  ) => Promise<{ problem: string } | { media?: ContentFixMediaNeed[]; row: Row }>;
   planRoots?: (row: Row) => PlanRoots;
   row: z.ZodType<Row>;
   rules: string;
@@ -68,16 +77,23 @@ export function createHandler<Model extends string, Fields, Row>(spec: {
       return refuse(TEAM_IS_OFF);
     }
 
-    const prepared = await spec.prepare(db, { allocated: allocated?.row, fields, organizationId });
+    const id = allocated?.id ?? (await newRowId(db));
+
+    const prepared = await spec.prepare(db, {
+      allocated: allocated?.row,
+      fields,
+      id,
+      organizationId,
+      scope,
+    });
 
     if ("problem" in prepared) {
       return refuse(prepared.problem);
     }
 
-    const id = allocated?.id ?? (await newRowId(db));
-
     return {
       effects: [],
+      media: prepared.media,
       ok: true,
       stored: { id, model: spec.model, op: "create", organizationId, row: prepared.row },
       unit: spec.unit(id),
@@ -91,7 +107,7 @@ export function createHandler<Model extends string, Fields, Row>(spec: {
     audience: "company",
     lockIds: () => [],
     model: spec.model,
-    named: ({ fields }) => toJson(fields),
+    named: ({ fields }) => (spec.named ? spec.named(fields) : toJson(fields)),
     op: "create",
     planRoots: ({ row }) => spec.planRoots?.(row) ?? {},
     proposal: {

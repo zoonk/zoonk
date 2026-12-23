@@ -140,8 +140,17 @@ export const FIX_HANDLERS = [
 
 type FixableModels = ReadonlyMap<
   string,
-  (NonNullable<FixHandler["proposal"]> & { operation: string })[]
+  (Omit<NonNullable<FixHandler["proposal"]>, "company"> & { operation: string })[]
 >;
+
+function describeOperation({ op, proposal }: FixHandler, scope: FixScope["kind"]) {
+  if (!proposal) {
+    return [];
+  }
+
+  const { company, ...staff } = proposal;
+  return [{ ...staff, ...(scope === "company" && company), operation: op }];
+}
 
 function isOpenTo({ audience }: FixHandler, scope: FixScope["kind"]): boolean {
   return audience === "everyone" || audience === scope;
@@ -154,9 +163,7 @@ function listFixableModels(scope: FixScope["kind"]): FixableModels {
     [...new Set(open.map((handler) => handler.model))].map((model) => [
       model,
       open.flatMap((handler: FixHandler) =>
-        handler.model === model && handler.proposal
-          ? [{ ...handler.proposal, operation: handler.op }]
-          : [],
+        handler.model === model ? describeOperation(handler, scope) : [],
       ),
     ]),
   );

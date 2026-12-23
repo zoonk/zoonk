@@ -1,88 +1,14 @@
 import { type CourseLevel, type LibraryVisibility, type TransactionClient } from "@zoonk/db";
 import { scopeCompanyKey } from "@zoonk/utils/identity-key";
 import { normalizeString, pickAvailableSlug, toSlug } from "@zoonk/utils/string";
-import { z } from "zod";
 import { toLibraryAccess } from "../../library/_utils/library-rows";
 import { COMPANY_WRITER } from "../../library/courses/whole-course";
 import { placeChapterLessonsInTransaction } from "../../library/lessons/place-chapter-lessons";
-import { type FixContext, idSchema } from "./fix-handler";
-import { newRowIds } from "./new-row-ids";
+import { type ChapterRow, type LessonRow } from "./company-outline-fields";
+import { type FixContext } from "./fix-handler";
+import { applyLessonScreens } from "./lesson-screens/apply";
 
-const MAX_TITLE = 120;
-const MAX_TEXT = 600;
-const MAX_LESSONS = 10;
 const LESSON_MINUTES = 5;
-
-export const outlineTitle = z.string().trim().min(1).max(MAX_TITLE);
-export const outlineText = z.string().trim().min(1).max(MAX_TEXT);
-
-export const lessonFields = z.strictObject({
-  canDo: outlineText.optional().meta({ description: "What someone can do after it" }),
-  description: outlineText,
-  title: outlineTitle,
-});
-
-export const chapterFields = z.strictObject({
-  description: outlineText,
-  lessons: z.array(lessonFields).min(1).max(MAX_LESSONS),
-  title: outlineTitle,
-});
-
-export const lessonRow = lessonFields.extend({ id: idSchema, skillId: idSchema });
-export const chapterRow = chapterFields.extend({
-  id: idSchema,
-  lessons: z.array(lessonRow).min(1),
-});
-
-type LessonFields = z.infer<typeof lessonFields>;
-type LessonRow = z.infer<typeof lessonRow>;
-type ChapterFields = z.infer<typeof chapterFields>;
-type ChapterRow = z.infer<typeof chapterRow>;
-
-export function toLessonFields({ id: _id, skillId: _skillId, ...lesson }: LessonRow): LessonFields {
-  return lesson;
-}
-
-export function toChapterFields({ id: _id, lessons, ...chapter }: ChapterRow): ChapterFields {
-  return { ...chapter, lessons: lessons.map((lesson) => toLessonFields(lesson)) };
-}
-
-/** Each lesson has a row and a skill of its own, both named here. */
-export async function allocateLessons(
-  db: TransactionClient,
-  lessons: readonly LessonFields[],
-): Promise<LessonRow[]> {
-  const ids = await newRowIds(db, lessons.length * 2);
-
-  return lessons.map((lesson, index) => ({
-    ...lesson,
-    id: idSchema.parse(ids[index * 2]),
-    skillId: idSchema.parse(ids[index * 2 + 1]),
-  }));
-}
-
-export async function allocateChapters(
-  db: TransactionClient,
-  chapters: readonly ChapterFields[],
-): Promise<ChapterRow[]> {
-  const [ids, lessons] = await Promise.all([
-    newRowIds(db, chapters.length),
-    allocateLessons(
-      db,
-      chapters.flatMap((chapter) => chapter.lessons),
-    ),
-  ]);
-
-  const starts = chapters.map((_, index) =>
-    chapters.slice(0, index).reduce((count, chapter) => count + chapter.lessons.length, 0),
-  );
-
-  return chapters.map((chapter, index) => ({
-    ...chapter,
-    id: idSchema.parse(ids[index]),
-    lessons: lessons.slice(starts[index], (starts[index] ?? 0) + chapter.lessons.length),
-  }));
-}
 
 type Home = {
   language: string;
@@ -126,7 +52,7 @@ function assignSlugs(titles: readonly string[], taken: readonly string[], fallba
   });
 }
 
-/** The lessons wait to be written, as an outline's do: the first person who reaches one starts it. */
+/** One sent without screens waits to be written: the first person who reaches it starts that. */
 export async function insertLessons(
   tx: TransactionClient,
   {
@@ -184,6 +110,13 @@ export async function insertLessons(
   await tx.lessonSkill.createMany({
     data: lessons.map((lesson) => ({ lessonId: lesson.id, skillId: lesson.skillId })),
   });
+
+  for (const { written } of lessons) {
+    if (written) {
+      // oxlint-disable-next-line no-await-in-loop -- An interactive transaction runs one statement at a time.
+      await applyLessonScreens(tx, written, context);
+    }
+  }
 }
 
 export async function insertChapters(

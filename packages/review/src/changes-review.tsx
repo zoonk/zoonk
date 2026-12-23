@@ -1,7 +1,7 @@
 import { type ReviewedChange } from "@zoonk/core/brands/changes/get-brand-change-review";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ImageIcon } from "lucide-react";
-import { ChangeItem } from "./change-item";
+import { ChangeItem, NewLesson } from "./change-item";
 import { Note } from "./labeled";
 import { NewMediaList } from "./new-media";
 import { type ReviewWords } from "./review-words";
@@ -75,6 +75,13 @@ export function ChangesReview({
   );
 }
 
+/** The screens of a lesson that's all new, which read as one. */
+function readNewLesson(items: ReviewedChange["items"]) {
+  return items.some((item) => item.kind === "presence" && item.change === "created")
+    ? items.filter((item) => item.kind === "screen" || item.kind === "lesson")
+    : [];
+}
+
 /** One change as the people who read it will see it, with what goes struck out and what's new marked. */
 function ChangeReview({
   change: { items, media, newMedia, title, unit },
@@ -84,6 +91,8 @@ function ChangeReview({
   words: ReviewWords;
 }) {
   const heading = title ?? words.units[unit];
+  const lesson = readNewLesson(items);
+  const told = items.filter((item) => !lesson.some((entry) => entry === item));
 
   // A lone screen that opens with its own title needs no second one over it.
   const [only] = items;
@@ -98,10 +107,11 @@ function ChangeReview({
           {heading}
         </h2>
       )}
-      {items.map((item, index) => (
+      {told.map((item, index) => (
         // oxlint-disable-next-line react/no-array-index-key -- a change's items never reorder
         <ChangeItem item={item} key={index} words={words} />
       ))}
+      {lesson.length > 0 && <NewLesson items={lesson} words={words} />}
       <NewMediaList change={{ media, newMedia }} words={words} />
       {(media === "failed" || media === "waiting") && (
         <Note icon={ImageIcon}>{media === "failed" ? words.drawingFailed : words.drawing}</Note>

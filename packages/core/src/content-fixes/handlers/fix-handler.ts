@@ -1,6 +1,7 @@
 import { type Sql, type TransactionClient } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { type COMPANY_WRITER, type STAFF_WRITER } from "../../library/courses/whole-course";
 import { companyLinkProblem } from "../_utils/company-links";
 import { companyRowProblem } from "../_utils/company-rows";
 import { type FixScope } from "../_utils/fix-scope";
@@ -36,10 +37,14 @@ export type FixContext = {
   fixId: string;
   media: ReadonlyMap<string, ProducedContentFixMedia>;
   now: Date;
+  /** Who wrote the words, as provenance names them: Zoonk's staff or the company itself. */
+  writer: typeof COMPANY_WRITER | typeof STAFF_WRITER;
 };
 
 /** Who may propose an operation. A company reaches only its own rows with it. */
 export type FixAudience = "company" | "everyone" | "staff";
+
+type OperationGuide = { example: Json; rules: string };
 
 type FixHandlerSpec<Model extends string, Proposed, Stored extends { id: string }> = {
   /** Staff only unless a handler says otherwise. */
@@ -51,6 +56,8 @@ type FixHandlerSpec<Model extends string, Proposed, Stored extends { id: string 
   op: string;
   /** Present for an operation the CLI may propose; an operation only a revert builds has none. */
   proposal?: {
+    /** What a company's AI reads instead, where staff's rules name what only staff can do. */
+    company?: OperationGuide;
     example?: Json;
     fields?: readonly string[];
     rules: string;
@@ -96,7 +103,12 @@ export type FixHandler<Model extends string = string, Stored = unknown> = {
     proposed: unknown,
     scope: FixScope,
   ) => Promise<Resolution<unknown>>;
-  proposal: { example?: Json; fields: readonly string[]; rules: string } | null;
+  proposal: {
+    company?: OperationGuide;
+    example?: Json;
+    fields: readonly string[];
+    rules: string;
+  } | null;
   reprepare: (
     db: TransactionClient,
     stored: unknown,
@@ -112,10 +124,22 @@ export type FixHandler<Model extends string = string, Stored = unknown> = {
   targets: (stored: unknown) => FixTarget[];
 };
 
+/** What's wrong in the shape the value came closest to, since "Invalid input" tells nobody what to fix. */
+function toLeafIssues(issue: z.core.$ZodIssue, path: PropertyKey[] = []): string[] {
+  const at = [...path, ...issue.path];
+
+  const [closest] =
+    issue.code === "invalid_union"
+      ? issue.errors.toSorted((left, right) => left.length - right.length)
+      : [];
+
+  return closest && closest.length > 0
+    ? closest.flatMap((inner) => toLeafIssues(inner, at))
+    : [`${at.map(String).join(".") || "change"}: ${issue.message}`];
+}
+
 function describeIssues(error: z.ZodError): string {
-  return error.issues
-    .map((issue) => `${issue.path.join(".") || "change"}: ${issue.message}`)
-    .join("; ");
+  return error.issues.flatMap((issue) => toLeafIssues(issue)).join("; ");
 }
 
 /**
@@ -171,6 +195,7 @@ export function defineFixHandler<Model extends string, Proposed, Stored extends 
     planRoots: (stored) => spec.planRoots?.(read(stored)) ?? {},
     proposal: spec.proposal
       ? {
+          ...(spec.proposal.company && { company: spec.proposal.company }),
           ...(spec.proposal.example === undefined ? {} : { example: spec.proposal.example }),
           fields: spec.proposal.fields ?? [],
           rules: spec.proposal.rules,

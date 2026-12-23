@@ -1,6 +1,8 @@
 import { z } from "zod";
+import { storedScreensSchema } from "../../../content-fixes/handlers/lesson-screens/schema";
 import { type ReviewItem, type ReviewPart } from "./review-item";
 import { type ReviewNames } from "./review-names";
+import { lessonScreenItems } from "./review-screens";
 
 /** Ids the server chose, which no one reads. */
 const ownIds = { id: z.string().optional(), skillId: z.string().optional() };
@@ -10,6 +12,7 @@ const lessonSchema = z.strictObject({
   canDo: z.string().nullish(),
   description: z.string(),
   title: z.string(),
+  written: storedScreensSchema.optional(),
 });
 
 const chapterSchema = z.strictObject({
@@ -42,15 +45,21 @@ const createdSchema = z.strictObject({
   topic: z.string().optional(),
   url: z.string().optional(),
   website: z.string().optional(),
+  written: storedScreensSchema.optional(),
 });
 
-function toOutline({ description, lessons, title }: z.infer<typeof chapterSchema>) {
+function toOutline(
+  { description, lessons, title }: z.infer<typeof chapterSchema>,
+  names: ReviewNames,
+) {
   return {
     description: description ?? null,
     kind: "outline" as const,
     lessons: lessons.map((lesson) => ({
       canDo: lesson.canDo ?? null,
       description: lesson.description,
+      items: lesson.written ? lessonScreenItems(lesson.written, names) : [],
+      screens: lesson.written?.after.screens.length ?? 0,
       title: lesson.title,
     })),
     title,
@@ -84,7 +93,10 @@ export function createdItems(created: unknown, names: ReviewNames): ReviewItem[]
     ...fields.flatMap(([part, after]): ReviewItem[] =>
       after ? [{ after, before: null, kind: "field", part }] : [],
     ),
-    ...(row.chapters ?? []).map((chapter) => toOutline(chapter)),
-    ...(row.lessons ? [{ ...toOutline({ lessons: row.lessons, title: "" }), title: null }] : []),
+    ...(row.chapters ?? []).map((chapter) => toOutline(chapter, names)),
+    ...(row.lessons
+      ? [{ ...toOutline({ lessons: row.lessons, title: "" }, names), title: null }]
+      : []),
+    ...(row.written ? lessonScreenItems(row.written, names) : []),
   ];
 }

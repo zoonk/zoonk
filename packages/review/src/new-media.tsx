@@ -32,7 +32,8 @@ export function NewMediaList({
   words: ReviewWords;
 }) {
   return newMedia.map(({ about, kind, url }, index) => {
-    if (url === null && media !== "needed") {
+    // A picture that's drawn shows on the screen it's for.
+    if (url === null ? media !== "needed" : kind === "picture") {
       return null;
     }
 

@@ -1,9 +1,10 @@
 import { isDeepStrictEqual } from "node:util";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type StoredChange } from "../../../content-fixes/contract";
-import { type ReviewItem } from "./review-item";
+import { readSavedStepMarks } from "../../../library/marks/step-marks";
+import { type LessonItem, type ReviewItem } from "./review-item";
 import { type ReviewNames } from "./review-names";
-import { changesLine, readScreen } from "./screen-lines";
+import { changesLine, readScreen, readScreenTexts } from "./screen-lines";
 
 export function screenItem({
   after,
@@ -38,9 +39,15 @@ export function screenItem({
 type ScreensChange = Extract<StoredChange, { op: "setScreens" }>;
 type SnapshotScreen = ScreensChange["after"]["screens"][number];
 
+/** Which of the lesson's ideas a screen is about, which its own words and the map already tell. */
+function namesIdeaOnly(marks: unknown): boolean {
+  const saved = readSavedStepMarks(marks);
+  return saved !== null && !saved.example && !saved.iconId && !saved.underline;
+}
+
 /** What a screen shows beside its words and picture: its source, its options' pictures and its marks. */
 function extrasOf({ marks, optionPictures, sourceId, sourcePage }: SnapshotScreen) {
-  return { marks, optionPictures, sourceId, sourcePage };
+  return { marks: namesIdeaOnly(marks) ? null : marks, optionPictures, sourceId, sourcePage };
 }
 
 const NO_EXTRAS = { marks: null, optionPictures: [], sourceId: null, sourcePage: null };
@@ -60,22 +67,40 @@ function byId(rows: readonly { id: string }[]) {
   return Object.fromEntries(rows.map(({ id, ...row }) => [id, row]));
 }
 
+/** Its closing screen already says a new lesson's ideas, so what's left to tell is their short names. */
+function saidOnScreen({ after, before }: ScreensChange): ReadonlySet<string> {
+  const closing = before.screens.length === 0 ? after.screens : [];
+
+  return new Set(
+    closing.flatMap(({ content, kind }) =>
+      kind === "summary" ? readScreenTexts(content).map(({ text }) => text) : [],
+    ),
+  );
+}
+
 /** What a lesson keeps beside its screens, told whenever any of it changes. */
-function lessonPartItems({ after, before }: ScreensChange): ReviewItem[] {
+function lessonPartItems(change: ScreensChange): LessonItem[] {
+  const { after, before } = change;
+  const said = saidOnScreen(change);
+
   const parts = [
     { after: after.summary, before: before.summary, of: "ideas" as const },
     { after: byId(after.words), before: byId(before.words), of: "words" as const },
     { after: byId(after.sentences), before: byId(before.sentences), of: "words" as const },
   ];
 
-  return parts.flatMap(({ of, ...part }) => {
+  return parts.flatMap(({ of, ...part }): LessonItem[] => {
     if (isDeepStrictEqual(part.after, part.before)) {
       return [];
     }
 
     const { hasUnseen, lines } = readScreen(part);
     const changed = lines.filter((line) => changesLine(line));
-    return [{ hasUnseen: hasUnseen || changed.length === 0, kind: "lesson", lines: changed, of }];
+    const untold = changed.filter(({ after: text }) => text === null || !said.has(text));
+
+    return untold.length > 0 || changed.length === 0 || hasUnseen
+      ? [{ hasUnseen: hasUnseen || changed.length === 0, kind: "lesson", lines: untold, of }]
+      : [];
   });
 }
 
@@ -85,7 +110,7 @@ function withoutImage(content: unknown): unknown {
     : content;
 }
 
-export function lessonScreenItems(change: ScreensChange, names: ReviewNames): ReviewItem[] {
+export function lessonScreenItems(change: ScreensChange, names: ReviewNames): LessonItem[] {
   const old = new Map(change.before.screens.map((screen) => [screen.id, screen]));
 
   // An undo builds every screen again, so each is compared with the one it takes the place of.
@@ -100,9 +125,11 @@ export function lessonScreenItems(change: ScreensChange, names: ReviewNames): Re
   const keptIds = new Set(kept.map((screen) => screen.id));
   const moved = findMoved(kept);
 
-  // A picture being drawn is listed with the change's new media, description included.
-  const drawn = new Set(
-    change.mediaLinks?.flatMap((link) => (link.target === "picture" ? [link.position] : [])),
+  // Until it's drawn, a picture is listed with the change's new media, description included.
+  const drawn = new Map(
+    change.mediaLinks?.flatMap((link) =>
+      link.target === "picture" ? [[link.position, names.drawn?.get(link.key) ?? null]] : [],
+    ),
   );
 
   const shown = change.after.screens.flatMap((screen, index) => {
@@ -128,7 +155,15 @@ export function lessonScreenItems(change: ScreensChange, names: ReviewNames): Re
       from.mediaAssetId === screen.mediaAssetId &&
       isDeepStrictEqual(from.content, screen.content);
 
-    return stays ? [] : [{ ...item, hasUnseen: item.hasUnseen || changesExtras }];
+    return stays
+      ? []
+      : [
+          {
+            ...item,
+            hasUnseen: item.hasUnseen || changesExtras,
+            picture: { ...item.picture, after: drawn.get(index) ?? item.picture.after },
+          },
+        ];
   });
 
   return [

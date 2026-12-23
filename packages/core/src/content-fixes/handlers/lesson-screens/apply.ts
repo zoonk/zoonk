@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { DbNull, type TransactionClient, sql } from "@zoonk/db";
+import { DbNull, type Lesson, type TransactionClient, sql } from "@zoonk/db";
 import {
   LESSON_ORGANIZATION_SELECT,
   getContentOwner,
@@ -90,13 +90,20 @@ async function saveNewGuides(
     before,
     fixId,
     language,
-  }: { after: ScreenSnapshot; before: ScreenSnapshot; fixId: string; language: string },
+    writer,
+  }: {
+    after: ScreenSnapshot;
+    before: ScreenSnapshot;
+    fixId: string;
+    language: string;
+    writer: FixContext["writer"];
+  },
 ) {
   const guides = after.words.flatMap((row) =>
     row.pronunciation && !before.words.some((old) => old.id === row.id)
       ? [
           {
-            model: "staff",
+            model: writer,
             promptVersion: "setScreens",
             pronunciation: row.pronunciation,
             runId: fixId,
@@ -115,6 +122,41 @@ async function saveNewGuides(
   }
 }
 
+/**
+ * A lesson nobody wrote is whole once its screens are here, and waits for a writer again once they
+ * go. Our AI claims the same row under the same condition, so whoever is second finds it taken.
+ */
+async function settleVersion(
+  tx: TransactionClient,
+  {
+    isWritten,
+    lesson,
+    lessonId,
+  }: { isWritten: boolean; lesson: Pick<Lesson, "contentStatus">; lessonId: string },
+) {
+  await reconcileLessonReviewFlags(tx, lessonId);
+
+  if (isWritten === (lesson.contentStatus === "completed")) {
+    return;
+  }
+
+  const { count } = await tx.lesson.updateMany({
+    data: {
+      contentRunId: null,
+      contentStatus: isWritten ? "completed" : "pending",
+      heldBackDrafts: [],
+      setAsideAt: null,
+      spec: DbNull,
+      specStatus: "pending",
+    },
+    where: { contentStatus: { not: "running" }, id: lessonId },
+  });
+
+  if (count === 0) {
+    throw new Error(`Lesson ${lessonId} started being written while its screens were approved.`);
+  }
+}
+
 export async function applyLessonScreens(
   tx: TransactionClient,
   change: StoredScreens,
@@ -122,11 +164,17 @@ export async function applyLessonScreens(
 ) {
   const { id: lessonId, before } = change;
   const after = resolvePublishedScreens(change, context);
-  const provenance = { model: "staff", promptVersion: "setScreens", runId: context.fixId };
+  const provenance = { model: context.writer, promptVersion: "setScreens", runId: context.fixId };
   const version = await startLessonVersion(tx, lessonId);
 
   const lesson = await tx.lesson.findUniqueOrThrow({
-    select: { ...LESSON_ORGANIZATION_SELECT, language: true, ownerId: true, visibility: true },
+    select: {
+      ...LESSON_ORGANIZATION_SELECT,
+      contentStatus: true,
+      language: true,
+      ownerId: true,
+      visibility: true,
+    },
     where: { id: lessonId },
   });
 
@@ -162,7 +210,13 @@ export async function applyLessonScreens(
   await linkVocabularyMedia(tx, change, context);
 
   if (!isDeepStrictEqual(before.words, after.words)) {
-    await saveNewGuides(tx, { after, before, fixId: context.fixId, language });
+    await saveNewGuides(tx, {
+      after,
+      before,
+      fixId: context.fixId,
+      language,
+      writer: context.writer,
+    });
 
     await tx.lessonWord.deleteMany({
       where: { lessonId, wordId: { notIn: after.words.map(({ id }) => id) } },
@@ -264,7 +318,7 @@ export async function applyLessonScreens(
     copyKeptAnswers(tx, change),
   ]);
 
-  await reconcileLessonReviewFlags(tx, lessonId);
+  await settleVersion(tx, { isWritten: after.screens.length > 0, lesson, lessonId });
 
   const removed = screenItemIds(before).filter((id) => !screenItemIds(after).includes(id));
 

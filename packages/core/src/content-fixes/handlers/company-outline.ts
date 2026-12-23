@@ -11,16 +11,19 @@ import {
   allocateLessons,
   chapterFields,
   chapterRow,
-  companyProvenance,
-  insertChapters,
-  insertLessons,
   lessonFields,
   lessonRow,
   outlineText,
   outlineTitle,
+  rowsNamedInChapter,
+  rowsNamedInLesson,
   toChapterFields,
   toLessonFields,
-} from "./company-outline-rows";
+  toPrepared,
+  toReaders,
+  writeLesson,
+} from "./company-outline-fields";
+import { companyProvenance, insertChapters, insertLessons } from "./company-outline-rows";
 import { idSchema } from "./fix-handler";
 import { newRowIds } from "./new-row-ids";
 
@@ -40,7 +43,7 @@ const courseFields = z.strictObject({
 });
 
 const outlineRules =
-  "Each lesson is a title, what it covers and what someone can do after it; its screens are written when the first person reaches it.";
+  "Each lesson is { title, description, canDo?, ideas?, screens? }. With screens it's ready once approved, and writing it costs nothing: describe_changes with guide: lesson says how. Without them, Zoonk's AI writes it when the first person reaches it, on the company's bill.";
 
 export const courseCreate = createHandler({
   example: {
@@ -59,7 +62,11 @@ export const courseCreate = createHandler({
   },
   fields: courseFields,
   model: "Course",
-  prepare: async (db, { allocated, fields }) => {
+  named: ({ chapters, ...course }) => [
+    course,
+    chapters.map((chapter) => rowsNamedInChapter(chapter)),
+  ],
+  prepare: async (db, { allocated, fields, scope }) => {
     const product = fields.productId
       ? await db.product.findUnique({
           select: { archivedAt: true },
@@ -67,17 +74,26 @@ export const courseCreate = createHandler({
         })
       : null;
 
-    return product?.archivedAt
-      ? { problem: "That product is archived. Restore it, or leave productId out." }
-      : {
-          row: {
-            ...fields,
-            chapters: allocated?.chapters ?? (await allocateChapters(db, fields.chapters)),
-          },
-        };
+    if (product?.archivedAt) {
+      return { problem: "That product is archived. Restore it, or leave productId out." };
+    }
+
+    return toPrepared(
+      await allocateChapters(db, {
+        allocated: allocated?.chapters,
+        chapters: fields.chapters,
+        readers: {
+          language: fields.language,
+          scope,
+          targetLanguage: null,
+          teamOnly: fields.audience === "team",
+        },
+      }),
+      (chapters) => ({ ...fields, chapters }),
+    );
   },
   row: courseFields.extend({ chapters: z.array(chapterRow).min(1) }),
-  rules: `create: { title, description, language, chapters, audience?, productId? } adds a course and opens it. ${outlineRules}`,
+  rules: `create: { title, description, language, chapters, audience?, productId? } adds a course of up to 20 chapters with up to 10 lessons each, and opens it. ${outlineRules}`,
   table: sql`courses`,
   toFields: ({ chapters, ...course }) => ({
     ...course,
@@ -126,18 +142,23 @@ const newChapterFields = chapterFields.extend({ courseId: idSchema });
 export const chapterCreate = createHandler({
   fields: newChapterFields,
   model: "Chapter",
+  named: ({ courseId, ...chapter }) => [courseId, rowsNamedInChapter(chapter)],
   planRoots: ({ courseId }) => ({ courseIds: [courseId] }),
-  prepare: async (db, { allocated, fields }) => {
+  prepare: async (db, { allocated, fields, scope }) => {
     const course = await db.course.findUnique({ where: { id: fields.courseId } });
 
-    return !course || course.archivedAt
-      ? { problem: "That course is archived. Restore it before adding a chapter." }
-      : {
-          row: {
-            ...fields,
-            lessons: allocated?.lessons ?? (await allocateLessons(db, fields.lessons)),
-          },
-        };
+    if (!course || course.archivedAt) {
+      return { problem: "That course is archived. Restore it before adding a chapter." };
+    }
+
+    return toPrepared(
+      await allocateLessons(db, {
+        allocated: allocated?.lessons,
+        lessons: fields.lessons,
+        readers: toReaders(course, scope),
+      }),
+      (lessons) => ({ ...fields, lessons }),
+    );
   },
   row: newChapterFields.extend({ lessons: z.array(lessonRow).min(1) }),
   rules: `create: { courseId, title, description, lessons } adds a chapter at the end of a course; Course.setChapters moves it. ${outlineRules}`,
@@ -173,19 +194,33 @@ export const chapterCreate = createHandler({
 });
 
 const newLessonFields = lessonFields.extend({ chapterId: idSchema });
+const newLessonRow = lessonRow.omit({ id: true }).extend({ chapterId: idSchema });
 
 export const lessonCreate = createHandler({
   fields: newLessonFields,
   model: "Lesson",
+  named: ({ chapterId, ...lesson }) => [chapterId, rowsNamedInLesson(lesson)],
   planRoots: ({ chapterId }) => ({ chapterIds: [chapterId] }),
-  prepare: async (db, { allocated, fields }) => {
-    const [skillId] = allocated ? [allocated.skillId] : await newRowIds(db, 1);
-    return { row: { ...fields, skillId: idSchema.parse(skillId) } };
+  prepare: async (db, { allocated, fields: { chapterId, ...lesson }, id, scope }) => {
+    const [chapter, [skillId]] = [
+      await db.chapter.findUniqueOrThrow({ where: { id: chapterId } }),
+      allocated ? [allocated.skillId] : await newRowIds(db, 1),
+    ];
+
+    return toPrepared(
+      await writeLesson(db, {
+        allocated: allocated?.written,
+        fields: lesson,
+        ids: { id, skillId: idSchema.parse(skillId) },
+        readers: toReaders(chapter, scope),
+      }),
+      ({ id: _id, ...row }) => ({ chapterId, ...row }),
+    );
   },
-  row: newLessonFields.extend({ skillId: idSchema }),
-  rules: `create: { chapterId, title, description, canDo? } adds a lesson at the end of a chapter; Chapter.setLessons moves it. ${outlineRules}`,
+  row: newLessonRow,
+  rules: `create: { chapterId, ...lesson } adds a lesson at the end of a chapter; Chapter.setLessons moves it. ${outlineRules}`,
   table: sql`library_lessons`,
-  toFields: ({ skillId: _skillId, ...lesson }) => lesson,
+  toFields: ({ chapterId, ...lesson }) => ({ chapterId, ...toLessonFields(lesson) }),
   undo: lessonArchive.undoCreate,
   unit: (id) => ({ id, kind: "lesson" }),
   write: async (tx, { id, organizationId, row }, context) => {

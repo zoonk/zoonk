@@ -374,6 +374,12 @@ msgctxt "_g2zOj"
 msgid "Right answer"
 msgstr "Doğru cevap"
 
+#. Beside a lesson's title: how many screens it has.
+#: src/brands/review-words.ts
+msgctxt "ViWIZV"
+msgid "{count, plural, one {# screen} other {# screens}}"
+msgstr ""
+
 #: src/brands/review-words.ts
 msgctxt "PLUzwy"
 msgid "Changed"
@@ -540,16 +546,16 @@ msgctxt "J2RR_D"
 msgid "Taken back"
 msgstr "Geri çekildi"
 
-#: src/brands/reviewed-changes.tsx
-msgctxt "0VzMAX"
-msgid "About {price} of AI usage, on your company’s bill."
-msgstr "Şirketinin faturasında yaklaşık {price} tutarında yapay zekâ kullanımı var."
-
 #. Beside a change whose new lessons or pictures go on the company's bill. “This” is that change's work.
 #: src/brands/reviewed-changes.tsx
 msgctxt "-njw1D"
 msgid "Your monthly limit is full, so this waits until you raise it or your next billing month starts."
 msgstr "Aylık sınırın doldu, bu değişiklik sınırı artırana ya da yeni fatura dönemi başlayana kadar bekleyecek."
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "0VzMAX"
+msgid "About {price} of AI usage, on your company’s bill."
+msgstr "Şirketinin faturasında yaklaşık {price} tutarında yapay zekâ kullanımı var."
 
 #: src/brands/shared-companies-section.tsx
 msgctxt "Y5ADRe"

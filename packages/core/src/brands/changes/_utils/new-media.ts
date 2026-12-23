@@ -1,4 +1,5 @@
 import { type ContentFixMedia, readContentFixMedia } from "../../../content-fixes/media-schema";
+import { type ReviewPicture } from "./review-names";
 
 export type NewMedia = {
   /** What it shows or says, in the words it was asked for. */
@@ -23,6 +24,17 @@ function toNewMedia({ need, result }: ContentFixMedia[number]): NewMedia[] {
     default:
       return need satisfies never;
   }
+}
+
+/** The pictures already drawn, by the key a screen asks for its own with. */
+export function listDrawn(media: unknown): Map<string, ReviewPicture> {
+  return new Map(
+    readContentFixMedia(media).flatMap(({ need, result }) =>
+      need.kind === "picture" && result && result !== "failed" && result.kind === "picture"
+        ? [[need.key, { alt: need.alt ?? null, url: result.url }] as const]
+        : [],
+    ),
+  );
 }
 
 /** The pictures, recordings and icons a change brings, which no stored screen shows yet. */

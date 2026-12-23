@@ -40,6 +40,9 @@ const READING_ORDER = [
 /** How a new screen is put together, which its words and place already tell. */
 const STRUCTURE: ReadonlySet<string> = new Set(["id", "kind", "position", "variant"]);
 
+/** A sentence of an earlier screen, read there, that a wrong answer brings back. */
+const QUOTED_BASIS = "basis";
+
 const READ_KEYS: ReadonlySet<string> = new Set(READING_ORDER);
 const ANSWER_LISTS: ReadonlySet<string> = new Set(["acceptedAnswers", "answers"]);
 
@@ -138,7 +141,7 @@ function toLine({ after, before, parents, path }: Leaf): ReviewLine | null {
   const key = path.findLast((part) => !/^\d+$/u.test(part)) ?? "";
 
   const isAdded = parents.before === undefined || parents.before === null;
-  const isHidden = key === "id" || (isAdded && STRUCTURE.has(key));
+  const isHidden = key === "id" || (isAdded && (STRUCTURE.has(key) || path.includes(QUOTED_BASIS)));
 
   if ((was === null && is === null) || isHidden || (!READ_KEYS.has(key) && was === is)) {
     return null;
@@ -159,7 +162,7 @@ const KEYED_TEXT: Partial<Record<string, string>> = { isCorrect: "text", isTrue:
 /** A changed value no line tells: anything but text, except a right answer beside its own words. */
 function isUnseen(leaf: Leaf, isAdded: boolean): boolean {
   const key = leaf.path.findLast((part) => !/^\d+$/u.test(part)) ?? "";
-  const isStructure = isAdded && STRUCTURE.has(key);
+  const isStructure = isAdded && (STRUCTURE.has(key) || leaf.path.includes(QUOTED_BASIS));
 
   if (isStructure || isDeepStrictEqual(leaf.before ?? null, leaf.after ?? null) || toLine(leaf)) {
     return false;

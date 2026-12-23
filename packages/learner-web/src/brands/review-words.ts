@@ -91,6 +91,12 @@ export async function getReviewWords(): Promise<ReviewWords> {
     replacesEdit: t("You edited this lesson. Your changes will be replaced."),
     rewrites: t("Lessons to write again"),
     right: t("Right answer"),
+    screenCount: (count) =>
+      t({
+        description: "Beside a lesson's title: how many screens it has.",
+        message: "{count, plural, one {# screen} other {# screens}}",
+        values: { count },
+      }),
     screens: { added: t("New"), changed: t("Changed"), removed: t("Removed") },
     units: {
       brandPage: t("Your page"),

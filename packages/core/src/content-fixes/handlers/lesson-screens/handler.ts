@@ -7,23 +7,75 @@ import { lessonProblem } from "../../_utils/lesson-problem";
 import { type Resolution, refuse } from "../../_utils/resolved-change";
 import { defineFixHandler, idSchema } from "../fix-handler";
 import { applyLessonScreens } from "./apply";
-import { buildScreens } from "./build";
 import { resolvePublishedScreens } from "./link-media";
 import { sharedRowsLinkedSince } from "./linked-since";
-import { checkProposedMedia } from "./media";
-import { changedRows, checkScreenReferences, screenItemIds } from "./references";
+import { checkScreenReferences, screenItemIds } from "./references";
+import { type Written, resolveScreenList, toStoredScreens } from "./resolve-screens";
 import {
   type ScreenList,
   type StoredScreens,
+  rowsNamedIn,
   setScreensSchema,
   storedScreensSchema,
 } from "./schema";
-import { readLessonScreens } from "./snapshot";
-import { distractorEffects, resolveVocabulary } from "./vocabulary";
+import { type ScreenLesson, readLessonScreens } from "./snapshot";
 
 type Proposal =
   | { id: string; setScreens: ScreenList }
   | { id: string; restore: StoredScreens; allocated?: StoredScreens };
+
+/** Puts back the screens a change replaced; none, when it wrote a lesson nobody had written. */
+async function resolveRestore(
+  db: TransactionClient,
+  {
+    allocated,
+    lesson,
+    proposed: { id, restore },
+    scope,
+    version,
+  }: {
+    allocated?: StoredScreens;
+    lesson: ScreenLesson & { teamOnly: boolean };
+    proposed: Extract<Proposal, { restore: StoredScreens }>;
+    scope: FixScope;
+    version: number;
+  },
+): Promise<{ problems: string[]; written: Written }> {
+  const { before } = lesson;
+
+  const problems = isDeepStrictEqual(before, restore.after)
+    ? []
+    : ["version: the lesson changed after approval. Review its current screens before reverting."];
+
+  const written: Written = {
+    after: {
+      ...restore.before,
+      screens: restore.before.screens.map((row, index) => ({
+        ...row,
+        id: allocated?.after.screens[index]?.id ?? randomUUID(),
+      })),
+      // Without screens it's a lesson nobody wrote, as it's read back.
+      version: restore.before.screens.length > 0 ? version : 0,
+    },
+    effects: [],
+    id,
+    media: [],
+    model: "Lesson",
+    newItems: [],
+    op: "setScreens",
+    proposal: null,
+  };
+
+  await checkScreenReferences(db, {
+    ...written,
+    before,
+    problems,
+    scope,
+    teamOnly: lesson.teamOnly,
+  });
+
+  return { problems, written };
+}
 
 async function resolve(
   db: TransactionClient,
@@ -35,7 +87,7 @@ async function resolve(
 ): Promise<Resolution<StoredScreens>> {
   const { id } = proposed;
 
-  const unavailable = await lessonProblem(db, { lessonId: id, scope });
+  const unavailable = await lessonProblem(db, { lessonId: id, scope, whole: true });
 
   if (unavailable) {
     return refuse(unavailable);
@@ -50,126 +102,32 @@ async function resolve(
     return refuse("id: this lesson is missing. Choose a published lesson.");
   }
 
-  const { before } = lesson;
   const version = (latest._max.version ?? 0) + 1;
-  const problems: string[] = [];
 
-  const build = async () => {
-    if ("restore" in proposed) {
-      const { restore } = proposed;
-
-      if (!isDeepStrictEqual(before, restore.after)) {
-        problems.push(
-          "version: the lesson changed after approval. Review its current screens before reverting.",
-        );
-      }
-
-      const after = {
-        ...restore.before,
-        screens: restore.before.screens.map((row, i) => ({
-          ...row,
-          id: allocated?.after.screens[i]?.id ?? randomUUID(),
-        })),
-        version,
-      };
-
-      return { after, effects: [], media: [], mediaLinks: [], newItems: [], proposal: null };
-    }
-
-    const list = proposed.setScreens;
-
-    if (list.version !== before.version) {
-      problems.push(
-        `version: expected ${String(before.version)}. Reload the lesson and review the current screens.`,
-      );
-    }
-
-    if (
-      scope.kind === "company" &&
-      [...(list.words ?? []), ...(list.sentences ?? [])].some((row) => "key" in row)
-    ) {
-      problems.push(
-        "words: a new word or sentence joins every language lesson, so only Zoonk adds one.",
-      );
-    }
-
-    if (
-      scope.kind === "company" &&
-      list.screens.some((screen) => "remark" in screen && screen.remark)
-    ) {
-      problems.push("remark: a company's screens keep the example box that still fits.");
-    }
-
-    const vocabulary = await resolveVocabulary(db, { allocated, lesson, list, problems });
-
-    const { effects, screens, summary, newItems } = buildScreens({
-      allocated,
-      lesson,
-      list,
-      problems,
-      vocabulary,
-    });
-
-    const pending = await checkProposedMedia(db, { lesson, list, problems, screens });
-
-    return {
-      after: {
-        screens,
-        sentences: vocabulary.sentences,
-        summary,
-        version,
-        words: vocabulary.words,
-      },
-      effects: [...distractorEffects({ list, ...vocabulary }), ...effects],
-      media: [...vocabulary.media, ...pending.media],
-      mediaLinks: [...vocabulary.mediaLinks, ...pending.links],
-      newItems,
-      proposal: list,
-    };
-  };
-
-  const { after, effects, media, mediaLinks, newItems, proposal } = await build();
-
-  await checkScreenReferences(db, {
-    after,
-    before,
-    lessonId: id,
-    mediaLinks,
-    newItems,
-    problems,
-    scope,
-  });
+  const { problems, written } =
+    "restore" in proposed
+      ? await resolveRestore(db, { allocated, lesson, proposed, scope, version })
+      : await resolveScreenList(db, {
+          allocated,
+          id,
+          lesson,
+          list: proposed.setScreens,
+          scope,
+          teamOnly: lesson.teamOnly,
+          version,
+        });
 
   if (problems.length > 0) {
     return refuse(problems.map((problem) => `setScreens.${problem}`).join("\n"));
   }
 
   return {
-    effects,
-    media,
+    effects: written.effects,
+    media: written.media,
     ok: true,
-    stored: {
-      after,
-      before,
-      changedSentenceIds: changedRows(before.sentences, after.sentences),
-      changedWordIds: changedRows(before.words, after.words),
-      id,
-      ...(mediaLinks.length > 0 && { mediaLinks }),
-      model: "Lesson",
-      newItems,
-      op: "setScreens",
-      proposal,
-    },
+    stored: toStoredScreens(written, lesson.before),
     unit: { id, kind: "lesson" },
   };
-}
-
-/** Every row a screen list points at. A screen's content holds only option ids, which are its own. */
-function rowsNamedIn({ screens, sentences, words }: ScreenList) {
-  return [
-    ...screens.map(({ content: _content, ...screen }) => screen),
-    ...[...(sentences ?? []), ...(words ?? [])].map((row) => ("id" in row ? row.id : null)),
-  ];
 }
 
 const proposal = z.strictObject({
@@ -203,6 +161,24 @@ export const lessonSetScreens = defineFixHandler({
     };
   },
   proposal: {
+    company: {
+      example: {
+        id: "0193cfe6-604d-7fb2-ad00-f968c7542841",
+        model: "Lesson",
+        setScreens: {
+          screens: [
+            { id: "0193cfe6-604d-7fb2-ad00-f968c7542842" },
+            {
+              content: { text: "Your leg should be straight now.", title: "Check the height" },
+              kind: "explanation",
+            },
+          ],
+          version: 1,
+        },
+      },
+      rules:
+        "All of a lesson's screens, in order. version is the lesson's from get_lesson, and 0 writes a lesson nobody wrote yet, whole. {id} keeps a screen, an id with content, picture or idea edits it, {kind, content} adds one, and a screen left out is removed. ideas, when sent, is the final list of what the lesson teaches: {from} keeps one by its place, {from, label, text} rewords it, {label, text} adds one; screens name an idea by its place in it. describe_changes with guide: lesson says how to write a screen. Edits of one screen's words go in Step.set instead.",
+    },
     example: {
       id: "0193cfe6-604d-7fb2-ad00-f968c7542841",
       model: "Lesson",

@@ -99,16 +99,31 @@ function PictureChange({
   ) : null;
 }
 
-export function ScreenChange({ item, words }: { item: Screen; words: ReviewWords }) {
-  const { change, hasUnseen, lines, picture, was } = item;
+/** What happens to a screen, among others that stay. */
+function getScreenNote({ change, was }: Screen, words: ReviewWords): string | null {
+  if (change !== "changed") {
+    return words.screens[change];
+  }
+
+  return was === null ? null : words.moved;
+}
+
+export function ScreenChange({
+  isNewLesson = false,
+  item,
+  words,
+}: {
+  /** All of its lesson is new, which is said once, over it. */
+  isNewLesson?: boolean;
+  item: Screen;
+  words: ReviewWords;
+}) {
+  const { hasUnseen, lines, picture } = item;
+  const note = isNewLesson ? null : getScreenNote(item, words);
 
   return (
     <div className="flex flex-col gap-3">
-      {(change !== "changed" || was !== null) && (
-        <p className="text-muted-foreground text-xs">
-          {change === "changed" ? words.moved : words.screens[change]}
-        </p>
-      )}
+      {note && <p className="text-muted-foreground text-xs">{note}</p>}
       {lines.map((line, index) => (
         // oxlint-disable-next-line react/no-array-index-key -- a screen's lines never reorder
         <ScreenLine key={index} line={line} words={words} />

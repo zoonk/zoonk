@@ -3,6 +3,7 @@ import { prisma } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { chaptersOwnedBy, lessonsOwnedBy } from "../../../library/_utils/content-organization";
+import { readLessonMap } from "../../../library/lessons/lesson-map";
 import { CURRENT_STEPS } from "../../../library/lessons/lesson-versions";
 import { type BrandActor } from "../../_utils/brand-actor";
 import { contentSeenBy } from "../../_utils/team-only";
@@ -114,7 +115,10 @@ const outlinedLesson = z.object({
   title: z.string(),
   written: z
     .boolean()
-    .meta({ description: "false: its screens are written when the first person opens it" }),
+    .meta({
+      description:
+        "false: send its screens with Lesson.setScreens, or Zoonk's AI writes them when the first person opens it",
+    }),
 });
 
 const chapterSchema = z.object({
@@ -197,6 +201,9 @@ export const getLesson = defineCapability({
     canDo: z.string().nullable(),
     description: z.string(),
     id: uuidSchema(),
+    ideas: z
+      .array(z.object({ label: z.string().nullable(), text: z.string() }))
+      .meta({ description: "What it teaches, in the order screens name them" }),
     language: z.string(),
     screens: z.array(
       z.object({
@@ -213,6 +220,9 @@ export const getLesson = defineCapability({
       }),
     ),
     title: z.string(),
+    version: z
+      .int()
+      .meta({ description: "What Lesson.setScreens takes as version. 0: nobody wrote it yet" }),
     written: z.boolean(),
   }),
   path: "/lessons/{lessonId}",
@@ -242,6 +252,10 @@ export const getLesson = defineCapability({
             canDo: lesson.canDo,
             description: lesson.description,
             id: lesson.id,
+            ideas: (readLessonMap(lesson.summary)?.ideas ?? []).map(({ label, text }) => ({
+              label: label ?? null,
+              text,
+            })),
             language: lesson.language,
             screens: lesson.steps.map((step) => ({
               content: z.json().parse(step.content),
@@ -252,6 +266,7 @@ export const getLesson = defineCapability({
               questionId: step.itemId,
             })),
             title: lesson.title,
+            version: lesson.steps[0]?.version ?? 0,
             written: lesson.contentStatus === "completed",
           },
           status: "ok",

@@ -81,8 +81,21 @@ const added = z.strictObject({
   numeric: numeric.optional(),
   sentence: text.optional(),
   skillId: idSchema.optional(),
+  /** Practice and review ask a multiple-choice check too, unless it needs the lesson's other screens. */
+  standsAlone: z.boolean().optional(),
   word: text.optional(),
 });
+
+const MAX_WRITTEN_SCREENS = 30;
+
+/** A whole lesson, for one that's being added. */
+export const writtenScreensFields = {
+  ideas: z
+    .array(z.strictObject({ label: text, text }))
+    .min(1)
+    .optional(),
+  screens: z.array(added).min(1).max(MAX_WRITTEN_SCREENS).optional(),
+};
 
 export const setScreensSchema = z.strictObject({
   ideas: z.array(idea).min(1).optional(),
@@ -97,7 +110,8 @@ export const setScreensSchema = z.strictObject({
       ]),
     )
     .optional(),
-  version: z.int().positive(),
+  /** 0 for a lesson nobody wrote yet. */
+  version: z.int().nonnegative(),
   words: z
     .array(
       z.union([
@@ -196,3 +210,15 @@ export type Screen = z.infer<typeof screen>;
 export type ScreenSnapshot = z.infer<typeof snapshotSchema>;
 export type ScreenList = z.infer<typeof setScreensSchema>;
 export type StoredScreens = z.infer<typeof storedScreensSchema>;
+
+/** Every row a screen list points at. A screen's content holds only option ids, which are its own. */
+export function rowsNamedIn({
+  screens,
+  sentences,
+  words,
+}: Pick<ScreenList, "screens" | "sentences" | "words">) {
+  return [
+    ...screens.map(({ content: _content, ...named }) => named),
+    ...[...(sentences ?? []), ...(words ?? [])].map((row) => ("id" in row ? row.id : null)),
+  ];
+}

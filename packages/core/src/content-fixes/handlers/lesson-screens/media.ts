@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 import { type TransactionClient } from "@zoonk/db";
 import { isTTSSupportedLanguage } from "@zoonk/utils/languages";
+import { readSavedLessonMap } from "../../../library/lessons/lesson-map";
+import { type FixScope } from "../../_utils/fix-scope";
 import { isTaggedLesson, toMarksNeedScreen, toMarksTarget } from "../../_utils/screen-marks";
 import { type ContentFixMediaNeed, clipMediaKey } from "../../media-schema";
 import { type PendingMedia, preparePictures, validatePicture } from "./pictures";
@@ -79,6 +81,14 @@ async function prepareAlphabetClip(
   }
 
   return null;
+}
+
+/** A company's idea gets an icon only beside ideas that have theirs, so a map looks like one. */
+function drawsIdeaIcons({ lesson, scope }: { lesson: ScreenLesson; scope: FixScope }): boolean {
+  return (
+    scope.kind === "staff" ||
+    (readSavedLessonMap(lesson.before.summary)?.ideas ?? []).some((idea) => idea.iconId)
+  );
 }
 
 function prepareIdeaIcons(list: ScreenList): PendingLink[] {
@@ -173,7 +183,14 @@ export async function checkProposedMedia(
     lesson,
     list,
     problems,
-  }: { screens: Screen[]; lesson: ScreenLesson; list: ScreenList; problems: string[] },
+    scope,
+  }: {
+    screens: Screen[];
+    lesson: ScreenLesson;
+    list: ScreenList;
+    problems: string[];
+    scope: FixScope;
+  },
 ): Promise<PendingMedia> {
   const checked = await Promise.all(
     screens.map(async (screen) => {
@@ -212,7 +229,7 @@ export async function checkProposedMedia(
 
   const pending = [
     ...checked.flatMap(({ clip }) => (clip ? [clip] : [])),
-    ...prepareIdeaIcons(list),
+    ...(drawsIdeaIcons({ lesson, scope }) ? prepareIdeaIcons(list) : []),
     ...prepareScreenMarks({ lesson, list, problems, screens }),
   ];
 

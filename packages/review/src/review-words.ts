@@ -30,6 +30,8 @@ export type ReviewWords = {
   replacesEdit: string;
   rewrites: string;
   right: string;
+  /** How long a lesson is, beside its title. */
+  screenCount: (count: number) => string;
   screens: Record<ScreenChange, string>;
   /** What a change is about when it has no title of its own. */
   units: Partial<Record<ReviewedChange["unit"], string>>;

@@ -1,0 +1,98 @@
+import { type StepKind } from "@zoonk/db/enums";
+import { collectJsonStrings } from "@zoonk/utils/json";
+import { isAnswerableStep } from "../../../lesson-player/lesson-run";
+import { type Screen, type ScreenList } from "./schema";
+import { type ScreenLesson } from "./snapshot";
+
+/** What a company's lesson is made of: code can check every answer to it. */
+const COMPANY_KINDS: ReadonlySet<StepKind> = new Set([
+  "activity",
+  "check",
+  "explanation",
+  "hook",
+  "summary",
+  "workedExample",
+]);
+
+const KINDS = "hook, explanation, workedExample, check, activity and summary";
+
+/** A model of ours grades these each time someone answers, which nobody approved paying for. */
+const GRADED_BY_AI: ReadonlySet<unknown> = new Set(["shortWriting", "sketch", "speak"]);
+
+/** Several phone screens of text: nobody reads it as one. */
+const MAX_SCREEN_TEXT = 1200;
+
+function listProblems({
+  entry,
+  path,
+}: {
+  entry: ScreenList["screens"][number];
+  path: string;
+}): string[] {
+  if (!("kind" in entry)) {
+    return entry.remark
+      ? ["remark: a company's screens keep the example box that still fits."]
+      : [];
+  }
+
+  if (entry.kind === "typedAnswer") {
+    return [
+      `${path}.kind: our AI would check each typedAnswer, on your bill. Ask it with a check, whose wrong options are real mistakes.`,
+    ];
+  }
+
+  if (!COMPANY_KINDS.has(entry.kind)) {
+    return [
+      `${path}.kind: ${entry.kind} practices a language's words, which a company's lessons don't teach. Use ${KINDS}.`,
+    ];
+  }
+
+  if (entry.kind === "activity" && GRADED_BY_AI.has(entry.content?.template)) {
+    return [
+      `${path}.content.template: our AI would check each answer to it, on your bill. Use categorize, matchPairs, processOrder or findError.`,
+    ];
+  }
+
+  if (entry.content && "exampleLineSlot" in entry.content) {
+    return [
+      `${path}.content.exampleLineSlot: leave it out, since our AI writes that line again for each person. Say the example in text.`,
+    ];
+  }
+
+  const long =
+    entry.kind === "activity"
+      ? undefined
+      : collectJsonStrings(entry.content).find((text) => text.length > MAX_SCREEN_TEXT);
+
+  return long === undefined
+    ? []
+    : [
+        `${path}: a text of ${String(long.length)} characters is too long for a phone. Keep each under ${String(MAX_SCREEN_TEXT)}, better about 250, and give the rest screens of its own.`,
+      ];
+}
+
+/** What a company's screens have to be, besides playable: free of our AI, readable and a lesson. */
+export function companyScreenProblems({
+  lesson,
+  list,
+  screens,
+}: {
+  lesson: ScreenLesson;
+  list: ScreenList;
+  screens: readonly Screen[];
+}): string[] {
+  const addsWords = [...(list.words ?? []), ...(list.sentences ?? [])].some((row) => "key" in row);
+  const isWhole = lesson.before.screens.length === 0;
+
+  return [
+    ...(addsWords
+      ? ["words: a new word or sentence joins every language lesson, so only Zoonk adds one."]
+      : []),
+    ...list.screens.flatMap((entry, index) =>
+      listProblems({ entry, path: `screens[${String(index)}]` }),
+    ),
+    ...(isWhole && !screens.some((screen) => isAnswerableStep(screen))
+      ? ["screens: nobody learns without answering. Add a check, better one every 2 or 3 screens."]
+      : []),
+  ];
+}

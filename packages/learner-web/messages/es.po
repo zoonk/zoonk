@@ -374,6 +374,12 @@ msgctxt "_g2zOj"
 msgid "Right answer"
 msgstr "Respuesta correcta"
 
+#. Beside a lesson's title: how many screens it has.
+#: src/brands/review-words.ts
+msgctxt "ViWIZV"
+msgid "{count, plural, one {# screen} other {# screens}}"
+msgstr ""
+
 #: src/brands/review-words.ts
 msgctxt "PLUzwy"
 msgid "Changed"
@@ -540,16 +546,16 @@ msgctxt "J2RR_D"
 msgid "Taken back"
 msgstr "Retirado"
 
-#: src/brands/reviewed-changes.tsx
-msgctxt "0VzMAX"
-msgid "About {price} of AI usage, on your company’s bill."
-msgstr "Aproximadamente {price} de uso de IA, en la factura de tu empresa."
-
 #. Beside a change whose new lessons or pictures go on the company's bill. “This” is that change's work.
 #: src/brands/reviewed-changes.tsx
 msgctxt "-njw1D"
 msgid "Your monthly limit is full, so this waits until you raise it or your next billing month starts."
 msgstr "Alcanzaste tu límite mensual, así que este cambio queda en espera hasta que lo aumentes o comience tu próximo mes de facturación."
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "0VzMAX"
+msgid "About {price} of AI usage, on your company’s bill."
+msgstr "Aproximadamente {price} de uso de IA, en la factura de tu empresa."
 
 #: src/brands/shared-companies-section.tsx
 msgctxt "Y5ADRe"

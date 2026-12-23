@@ -7,6 +7,8 @@ import { type StoredChange } from "../../../content-fixes/contract";
 export type ReviewPicture = { alt: string | null; url: string };
 
 export type ReviewNames = {
+  /** The pictures drawn for this change, by the key its screens ask for them with. */
+  drawn?: ReadonlyMap<string, ReviewPicture>;
   /** What a practice question asks, for a change that only names it. */
   questions: ReadonlyMap<string, unknown>;
   pictures: ReadonlyMap<string, ReviewPicture>;

@@ -1,0 +1,102 @@
+import { type TransactionClient } from "@zoonk/db";
+import { type FixScope } from "../../_utils/fix-scope";
+import { type ContentFixEffect } from "../../contract";
+import { type ContentFixMediaNeed } from "../../media-schema";
+import { buildScreens } from "./build";
+import { companyScreenProblems } from "./company-rules";
+import { checkProposedMedia } from "./media";
+import { changedRows, checkScreenReferences } from "./references";
+import { type ScreenList, type StoredScreens } from "./schema";
+import { type ScreenLesson } from "./snapshot";
+import { distractorEffects, resolveVocabulary } from "./vocabulary";
+
+export type Written = Omit<StoredScreens, "before" | "changedSentenceIds" | "changedWordIds"> & {
+  effects: ContentFixEffect[];
+  media: ContentFixMediaNeed[];
+};
+
+type LessonPlace = {
+  id: string;
+  lesson: ScreenLesson;
+  /** Only the company's own members open the lesson, so it may show the company's private material. */
+  teamOnly: boolean;
+};
+
+export function toStoredScreens(
+  { effects: _effects, media: _media, mediaLinks = [], ...written }: Written,
+  before: ScreenLesson["before"],
+): StoredScreens {
+  const { after } = written;
+
+  return {
+    ...written,
+    before,
+    changedSentenceIds: changedRows(before.sentences, after.sentences),
+    changedWordIds: changedRows(before.words, after.words),
+    ...(mediaLinks.length > 0 && { mediaLinks }),
+  };
+}
+
+/**
+ * What a list of screens makes of a lesson, whether it changes the ones there or writes all of them,
+ * with every problem it has. `allocated` is what it made before, so it names the same rows again.
+ */
+export async function resolveScreenList(
+  db: TransactionClient,
+  {
+    allocated,
+    id,
+    lesson,
+    list,
+    scope,
+    teamOnly,
+    version,
+  }: LessonPlace & {
+    allocated?: StoredScreens;
+    list: ScreenList;
+    scope: FixScope;
+    version: number;
+  },
+): Promise<{ problems: string[]; written: Written }> {
+  const { before } = lesson;
+
+  const problems =
+    list.version === before.version
+      ? []
+      : [
+          `version: expected ${String(before.version)}. Reload the lesson and review the current screens.`,
+        ];
+
+  const vocabulary = await resolveVocabulary(db, { allocated, lesson, list, problems });
+
+  const { effects, newItems, screens, summary } = buildScreens({
+    allocated,
+    asksInPractice: scope.kind === "company",
+    lesson,
+    list,
+    problems,
+    vocabulary,
+  });
+
+  if (scope.kind === "company") {
+    problems.push(...companyScreenProblems({ lesson, list, screens }));
+  }
+
+  const pending = await checkProposedMedia(db, { lesson, list, problems, scope, screens });
+
+  const written: Written = {
+    after: { screens, sentences: vocabulary.sentences, summary, version, words: vocabulary.words },
+    effects: [...distractorEffects({ list, ...vocabulary }), ...effects],
+    id,
+    media: [...vocabulary.media, ...pending.media],
+    mediaLinks: [...vocabulary.mediaLinks, ...pending.links],
+    model: "Lesson",
+    newItems,
+    op: "setScreens",
+    proposal: list,
+  };
+
+  await checkScreenReferences(db, { ...written, before, problems, scope, teamOnly });
+
+  return { problems, written };
+}

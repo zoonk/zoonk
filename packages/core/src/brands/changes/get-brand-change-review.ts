@@ -4,7 +4,7 @@ import { BRAND_PRICES } from "@zoonk/brand-prices/amounts";
 import { type ContentFix, type ContentFixStatus, type ContentFixUnit, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { withoutTeamOnly } from "../../content-fixes/_utils/team-only-batches";
-import { contentFixChangesSchema } from "../../content-fixes/contract";
+import { type StoredChange, contentFixChangesSchema } from "../../content-fixes/contract";
 import { readContentFixMedia } from "../../content-fixes/media-schema";
 import { getMemberSession, getSession } from "../../users/get-session";
 import { type BrandRefusal, DASHBOARD_CLIENT, getBrandActor } from "../_utils/brand-actor";
@@ -15,7 +15,7 @@ import { siteUrl } from "../sites/site-url";
 import { holdsRole } from "../team/roles";
 import { canGoBack } from "./_utils/can-undo";
 import { createdTitle } from "./_utils/created-title";
-import { type NewMedia, listNewMedia } from "./_utils/new-media";
+import { type NewMedia, listDrawn, listNewMedia } from "./_utils/new-media";
 import { type ReviewItem } from "./_utils/review-item";
 import { toReviewItems } from "./_utils/review-items";
 import { loadReviewNames } from "./_utils/review-names";
@@ -51,6 +51,11 @@ export type BrandChangeReview = {
   company: { color: string | null; logo: string | null; name: string };
   /** What writing its lessons again is expected to add to the bill; 0 when it writes none. */
   costCents: number;
+  /**
+   * What our AI is expected to add to the bill for the lessons it brings, their pictures included: 0
+   * for lessons sent whole. Null when it brings none, or nothing waits.
+   */
+  newLessonsCents: number | null;
   /** What making the media nobody said yes to is expected to add to the bill; 0 when there's none. */
   mediaCents: number;
   /** Changes whose pictures aren't drawn yet wait for room under the company's limit. */
@@ -92,6 +97,38 @@ function priceUnconfirmed(fixes: readonly StoredFix[]): number {
 
 /** The rewrites a company pays for, or would; one turned down or replaced costs nothing. */
 const WRITTEN_AGAIN: ReadonlySet<ContentFixStatus> = new Set(["applied", "approved", "proposed"]);
+
+/** Each lesson the changes bring, and whether it still has to be written. */
+function listNewLessons(change: StoredChange): { isWritten: boolean }[] {
+  if (change.op === "setScreens") {
+    const { after, before } = change;
+    return before.screens.length === 0 && after.screens.length > 0 ? [{ isWritten: true }] : [];
+  }
+
+  if (change.op !== "create") {
+    return [];
+  }
+
+  const rows =
+    (change.model === "Course" && change.row.chapters.flatMap(({ lessons }) => lessons)) ||
+    (change.model === "Chapter" && change.row.lessons) ||
+    (change.model === "Lesson" && [change.row]) ||
+    [];
+
+  return rows.map(({ written }) => ({ isWritten: Boolean(written) }));
+}
+
+function priceNewLessons(
+  fixes: readonly { changes: readonly StoredChange[]; status: ContentFixStatus }[],
+  mediaCents: number,
+): number | null {
+  const lessons = fixes
+    .filter((fix) => fix.status === "proposed")
+    .flatMap((fix) => fix.changes.flatMap((change) => listNewLessons(change)));
+
+  const unwritten = lessons.filter((lesson) => !lesson.isWritten).length;
+  return lessons.length > 0 ? unwritten * BRAND_PRICES.newLessonAi + mediaCents : null;
+}
 
 type StoredFix = Pick<ContentFix, "media" | "mediaUnconfirmed" | "status">;
 
@@ -184,6 +221,8 @@ export async function getBrandChangeReview({
 
   const waiting = fixes.filter((fix) => fix.status === "proposed" && fix.mediaOwedAt === null);
 
+  const mediaCents = priceUnconfirmed(fixes);
+
   const isTeamDocument = parsed.some((fix) =>
     fix.changes.some((change) => change.op === "rewrite" && change.source.kind === "teamDocument"),
   );
@@ -196,7 +235,9 @@ export async function getBrandChangeReview({
     cause: isTeamDocument ? "teamDocument" : null,
     changes: parsed.map((fix) => ({
       id: fix.id,
-      items: fix.changes.flatMap((change) => toReviewItems(change, names)),
+      items: fix.changes.flatMap((change) =>
+        toReviewItems(change, { ...names, drawn: listDrawn(fix.media) }),
+      ),
       media: mediaState(fix),
       newMedia: listNewMedia(fix.media),
       status: fix.status,
@@ -209,7 +250,8 @@ export async function getBrandChangeReview({
     hasPasskey: passkeys > 0,
     isYours: first.proposerId === actor.userId,
     limitReached: await isCompanyFull(organizationId),
-    mediaCents: priceUnconfirmed(fixes),
+    mediaCents,
+    newLessonsCents: priceNewLessons(parsed, mediaCents),
     organizationId,
     proposer: first.proposer && toNamedPerson(first.proposer),
     reason: first.reason,

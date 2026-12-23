@@ -253,10 +253,18 @@
   {
     "arguments": [],
     "command": "changes options",
-    "description": "Everything that can be changed, by model: each operation's rules, fields and an example. A lesson's screen is a Step, and its practice question an Item. Read the models you need before check_changes or propose_changes. In your company's lessons, new pictures, recordings and icons are made only once an admin asks for them, and a changed screen keeps the example box that still fits: `remark` isn't available.",
+    "description": "Everything that can be changed, by model: each operation's rules, fields and an example. A lesson's screen is a Step, and its practice question an Item. Before writing a lesson's screens, ask for guide: lesson, which says how with a whole example. Read the models you need before check_changes or propose_changes. In your company's lessons, new pictures, recordings and icons are made only once an admin asks for them, and a changed screen keeps the example box that still fits: `remark` isn't available.",
     "file": false,
     "method": "GET",
     "options": [
+      {
+        "about": "lesson: how to write a lesson's screens so people learn from them, with a whole example. Alone, it leaves the models out",
+        "choices": [
+          "lesson"
+        ],
+        "name": "guide",
+        "type": "string"
+      },
       {
         "about": "Only these, by comma, such as Course,Lesson; all when left out",
         "name": "models",

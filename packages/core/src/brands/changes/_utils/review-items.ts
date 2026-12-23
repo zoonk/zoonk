@@ -147,7 +147,12 @@ export function toReviewItems(change: StoredChange, names: ReviewNames): ReviewI
     case "unretire":
       return questionItems({ change: "restored", id: change.id, names });
     case "setScreens":
-      return lessonScreenItems(change, names);
+      return [
+        ...(change.before.screens.length === 0
+          ? [{ change: "created" as const, kind: "presence" as const }]
+          : []),
+        ...lessonScreenItems(change, names),
+      ];
     case "rewrite":
       return [{ editedByCompany: change.editId !== null, kind: "rewrite", why: change.why }];
     case "moveToRelease":

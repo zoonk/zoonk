@@ -30,7 +30,15 @@ export async function lessonProblem(
     outline = false,
     plan = false,
     scope,
-  }: { lessonId: string; outline?: boolean; plan?: boolean; scope: FixScope },
+    whole = false,
+  }: {
+    lessonId: string;
+    outline?: boolean;
+    plan?: boolean;
+    scope: FixScope;
+    /** All of its screens at once, which a company may write before our AI does. */
+    whole?: boolean;
+  },
 ): Promise<string | null> {
   const lesson = await db.lesson.findUnique({
     select: {
@@ -54,7 +62,11 @@ export async function lessonProblem(
   }
 
   if (lesson.contentStatus === "running") {
-    return "This lesson is being written right now; fix it once it's published.";
+    return "This lesson is being written right now; read it again and fix it once it's published.";
+  }
+
+  if (whole && scope.kind === "company" && lesson.contentStatus !== "completed") {
+    return null;
   }
 
   // A set-aside lesson waits for staff to write it again, and that draft follows its plan.

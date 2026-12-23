@@ -374,6 +374,12 @@ msgctxt "_g2zOj"
 msgid "Right answer"
 msgstr "정답"
 
+#. Beside a lesson's title: how many screens it has.
+#: src/brands/review-words.ts
+msgctxt "ViWIZV"
+msgid "{count, plural, one {# screen} other {# screens}}"
+msgstr ""
+
 #: src/brands/review-words.ts
 msgctxt "PLUzwy"
 msgid "Changed"
@@ -540,16 +546,16 @@ msgctxt "J2RR_D"
 msgid "Taken back"
 msgstr "철회됨"
 
-#: src/brands/reviewed-changes.tsx
-msgctxt "0VzMAX"
-msgid "About {price} of AI usage, on your company’s bill."
-msgstr "기업 청구서에 AI 사용 약 {price}가 포함돼요."
-
 #. Beside a change whose new lessons or pictures go on the company's bill. “This” is that change's work.
 #: src/brands/reviewed-changes.tsx
 msgctxt "-njw1D"
 msgid "Your monthly limit is full, so this waits until you raise it or your next billing month starts."
 msgstr "월간 한도에 도달해 이 작업은 한도를 높이거나 다음 청구 기간이 시작될 때까지 대기해요."
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "0VzMAX"
+msgid "About {price} of AI usage, on your company’s bill."
+msgstr "기업 청구서에 AI 사용 약 {price}가 포함돼요."
 
 #: src/brands/shared-companies-section.tsx
 msgctxt "Y5ADRe"
