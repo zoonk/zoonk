@@ -7,7 +7,6 @@ import {
   ListRow,
   ListRowContent,
   ListRowTitle,
-  ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useFormatIsoDate } from "@zoonk/learn/_utils/iso-date";
@@ -135,8 +134,7 @@ export function PersonFacts({ isStudent, person }: { isStudent: boolean; person:
   const [isOpen, setIsOpen] = useState(false);
   const languages = new Intl.DisplayNames(locale, { type: "language" });
 
-  const facts = [
-    { name: t("Name"), value: person.name },
+  const known = [
     person.birthDate && {
       name: t("Born"),
       value: formatDate(person.birthDate, "row", { year: "always" }),
@@ -148,6 +146,9 @@ export function PersonFacts({ isStudent, person }: { isStudent: boolean; person:
     },
   ].filter((fact) => fact !== false && fact !== null && fact !== "");
 
+  // The page's title says the name already, so it's here only when nothing else is.
+  const facts = known.length > 0 ? known : [{ name: t("Name"), value: person.name }];
+
   return (
     <PageSection>
       <PageSectionHeader>
@@ -158,11 +159,13 @@ export function PersonFacts({ isStudent, person }: { isStudent: boolean; person:
       </PageSectionHeader>
       <ListGroup>
         {facts.map(({ name, value }) => (
-          <ListRow key={name}>
+          <ListRow className="items-center" key={name}>
             <ListRowContent>
               <ListRowTitle>{name}</ListRowTitle>
             </ListRowContent>
-            <ListRowTrailing>{value}</ListRowTrailing>
+            <span className="text-muted-foreground max-w-3/5 text-end text-sm wrap-break-word">
+              {value}
+            </span>
           </ListRow>
         ))}
       </ListGroup>
