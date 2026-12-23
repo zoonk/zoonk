@@ -3,12 +3,12 @@ import { JobRows } from "@/components/dashboard/jobs/job-rows";
 import { JobsOptions } from "@/components/dashboard/jobs/jobs-options";
 import { NoJobs } from "@/components/dashboard/jobs/no-jobs";
 import { ListPages } from "@/components/dashboard/list-pages";
-import { ReadingRefresh } from "@/components/dashboard/reading-refresh";
 import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
 import { readyOrMissing, toPageNumber } from "@/lib/dashboard-answer";
 import { listCompanyJobs } from "@zoonk/core/brands/openings/list-company-jobs";
 import { LearnLink } from "@zoonk/learn/learn-link";
+import { RefreshUntilReady } from "@zoonk/learner-web/lib/http/refresh-until-ready";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { PlusIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
@@ -56,7 +56,9 @@ async function Jobs({ searchParams }: Pick<Props, "searchParams">) {
           paysJobPrep={paysJobPrep}
         />
       )}
-      {(jobsPage?.state === "reading" || jobsPage?.state === "arriving") && <ReadingRefresh />}
+      {(jobsPage?.state === "reading" || jobsPage?.state === "arriving") && (
+        <RefreshUntilReady again={t("Check again")} />
+      )}
     </>
   );
 }

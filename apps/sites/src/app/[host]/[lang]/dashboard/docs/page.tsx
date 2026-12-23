@@ -2,13 +2,13 @@ import { DashboardRootPage } from "@/components/dashboard/dashboard-page";
 import { DocumentRows } from "@/components/dashboard/docs/document-rows";
 import { NoDocuments } from "@/components/dashboard/docs/no-documents";
 import { ListPages } from "@/components/dashboard/list-pages";
-import { ReadingRefresh } from "@/components/dashboard/reading-refresh";
 import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
 import { readyOrMissing, toPageNumber } from "@/lib/dashboard-answer";
 import { listBrandDocuments } from "@zoonk/core/brands/documents/list-brand-documents";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { LearnLink } from "@zoonk/learn/learn-link";
+import { RefreshUntilReady } from "@zoonk/learner-web/lib/http/refresh-until-ready";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { PlusIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
@@ -46,7 +46,9 @@ async function Documents({ searchParams }: Pick<Props, "searchParams">) {
         pages={pages}
         toHref={(number) => `/dashboard/docs?page=${number}`}
       />
-      {documents.some((document) => document.reading) && <ReadingRefresh />}
+      {documents.some((document) => document.reading) && (
+        <RefreshUntilReady again={t("Check again")} />
+      )}
     </>
   );
 }

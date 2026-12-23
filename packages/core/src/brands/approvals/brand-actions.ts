@@ -5,6 +5,7 @@ import { cancelCompanyPlan, subscribeCompany } from "../billing/subscribe-compan
 import { setToolsSeeTeam } from "../connections/set-tools-see-team";
 import { connectDomain, disconnectDomain } from "../domains/actions";
 import { payForApplicants } from "../openings/pay-for-applicants";
+import { addPageLanguage } from "../pages/add-page-language";
 import { exportPeople } from "../people/export-people";
 import { changeMemberRole } from "../team/change-member-role";
 import { inviteMember } from "../team/invite-member";
@@ -15,6 +16,7 @@ import { removeMember } from "../team/remove-member";
  * it has words for it.
  */
 export const BRAND_ACTIONS = {
+  addPageLanguage,
   cancelCompanyPlan,
   changeMemberRole,
   connectDomain,

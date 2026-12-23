@@ -13,6 +13,22 @@ const COMPANY_PRICE = {
   unit_amount: 4900,
 };
 
+/** A payment of an invoice that just succeeded. */
+export function paidNow(amount = COMPANY_PRICE.unit_amount) {
+  return {
+    amount_paid: amount,
+    payment: { payment_intent: `pi_${randomUUID()}` },
+    status: "paid",
+    status_transitions: { paid_at: Date.now() / 1000 },
+  };
+}
+
+function sumRefunds(refunds: readonly Row[], paymentIntent: string): number {
+  return refunds
+    .filter((refund) => refund.payment_intent === paymentIntent)
+    .reduce((sum, refund) => sum + Number(refund.amount), 0);
+}
+
 function page<T>(data: T[]) {
   return Object.assign(Promise.resolve({ data }), { autoPagingToArray: async () => data });
 }
@@ -97,9 +113,18 @@ export function createFakeStripe() {
     invoices: {
       create: async (input: Record<string, unknown>, options?: Options) =>
         insert(rows.invoices, { ...input, billing_reason: "manual", status: "draft" }, options),
-      finalizeInvoice: async (id: string) => change(rows.invoices, id, { status: "open" }),
+      finalizeInvoice: async (id: string, input: Record<string, unknown> = {}) =>
+        change(rows.invoices, id, { ...input, status: "open" }),
       list: ({ customer }: { customer: string }) => page(ofCustomer(rows.invoices, customer)),
-      retrieve: async (id: string) => get(rows.invoices, id),
+      retrieve: async (id: string) => ({
+        ...get(rows.invoices, id),
+        lines: { data: rows.items.filter((item) => item.invoice === id) },
+      }),
+    },
+    paymentIntents: {
+      retrieve: async (id: string) => ({
+        latest_charge: { amount_refunded: sumRefunds(rows.refunds, id) },
+      }),
     },
     prices: { list: async () => ({ data: [COMPANY_PRICE] }) },
     refunds: {
@@ -124,7 +149,7 @@ export function createFakeStripe() {
     return insert(rows.invoices, {
       billing_reason: billingReason,
       customer,
-      payments: { data: [{ payment: { payment_intent: `pi_${randomUUID()}` }, status: "paid" }] },
+      payments: { data: [paidNow()] },
       status: "draft",
     });
   }

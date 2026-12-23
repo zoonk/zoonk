@@ -28,7 +28,7 @@ ${toTable("read")}
 
 ## Suggest
 
-Nothing here changes your page. An admin [approves it first](/docs/approving).
+Nothing here changes your page or your bill. A person [approves it first](/docs/approving), with a passkey.
 
 ${toTable("propose")}
 

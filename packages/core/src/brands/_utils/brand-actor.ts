@@ -129,6 +129,7 @@ async function toActor(caller: BrandRefusal | Caller, role: BrandRole): Promise<
   const member = await prisma.member.findFirst({
     select: {
       organization: { select: { brandSite: { select: { toolsSeeTeam: true } }, slug: true } },
+      organizationId: true,
       role: true,
     },
     where: {
@@ -151,9 +152,12 @@ async function toActor(caller: BrandRefusal | Caller, role: BrandRole): Promise<
     return { status: "forbidden" };
   }
 
-  const { brandSite, slug } = member.organization;
+  const { organization, organizationId } = member;
+  const { brandSite, slug } = organization;
   const seesTeam = caller.clientId === DASHBOARD_CLIENT || brandSite?.toolsSeeTeam === true;
-  return { ...caller, role: held, seesTeam, slug, status: "ready" };
+
+  // The company that matched, never what was sent: an untyped caller could send a filter instead of an id.
+  return { ...caller, organizationId, role: held, seesTeam, slug, status: "ready" };
 }
 
 /**

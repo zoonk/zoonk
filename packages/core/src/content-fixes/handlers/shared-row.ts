@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { type Sql, type TransactionClient } from "@zoonk/db";
 import { z } from "zod";
 import { type FixScope } from "../_utils/fix-scope";
@@ -23,6 +24,13 @@ import {
   toSetProposal,
 } from "./fix-handler";
 
+type Rows = { next: Record<string, Json>; row: Record<string, Json> };
+
+/** A row's rules are about what an edit changes: a value that no longer fits blocks no other edit. */
+export function changesField({ next, row }: Rows, field: string): boolean {
+  return !isDeepStrictEqual(row[field] ?? null, next[field] ?? null);
+}
+
 type Loaded = { row: Record<string, Json>; unit: FixUnit; problem?: string; roots?: PlanRoots };
 
 export function sharedRowHandler<Model extends string, Op extends string = "set">(spec: {
@@ -34,6 +42,12 @@ export function sharedRowHandler<Model extends string, Op extends string = "set"
   table: Sql;
   fields: Record<string, z.ZodType>;
   rules: string;
+  /** What the edit also keeps, such as part of a list the proposer couldn't see. */
+  complete?: (
+    row: Record<string, Json>,
+    values: Record<string, Json>,
+    db: TransactionClient,
+  ) => Promise<Record<string, Json>>;
   effects?: (unit: FixUnit) => ContentFixEffect[];
   load: (db: TransactionClient, id: string, scope: FixScope) => Promise<Loaded | null>;
   validate?: (
@@ -79,7 +93,8 @@ export function sharedRowHandler<Model extends string, Op extends string = "set"
       return refuse(parsed.error.message);
     }
 
-    const values = z.record(z.string(), z.json()).parse(parsed.data);
+    const asked = z.record(z.string(), z.json()).parse(parsed.data);
+    const values = (await spec.complete?.(loaded.row, asked, db)) ?? asked;
 
     const problem = await spec.validate?.(
       loaded.row,

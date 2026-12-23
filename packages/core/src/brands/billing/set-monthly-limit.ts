@@ -1,4 +1,5 @@
 import "server-only";
+import { getBrandAmounts } from "@zoonk/brand-prices/amounts";
 import { prisma } from "@zoonk/db";
 import { z } from "zod";
 import { defineBrandAction } from "../approvals/define-brand-action";
@@ -9,7 +10,8 @@ import { noteBill } from "./_utils/note-bill";
 import { openPeriod, readLimit } from "./_utils/period";
 import { resumeCompanyWork } from "./resume-company-work";
 
-const MAX_LIMIT_CENTS = 100_000_000;
+/** The column holds a 64-bit count of micros, so this is every amount it can store. */
+const MAX_LIMIT_CENTS = Number((2n ** 63n - 1n) / BigInt(MICROS_PER_CENT));
 
 /**
  * The most the whole monthly bill may reach, the subscription included; null takes the limit away.
@@ -22,7 +24,11 @@ export const setMonthlyLimit = defineBrandAction({
     const current = await prisma.$transaction((tx) => readLimit(tx, organizationId));
 
     return {
-      details: { fromCents: current === null ? null : toCents(current), toCents: limitCents },
+      details: {
+        fromCents: current === null ? null : toCents(current),
+        prices: getBrandAmounts(),
+        toCents: limitCents,
+      },
       status: "ready",
     };
   },

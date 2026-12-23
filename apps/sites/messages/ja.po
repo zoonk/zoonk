@@ -68,6 +68,14 @@ msgctxt "rEOGdz"
 msgid "You can approve it once its pictures are ready."
 msgstr ""
 
+#: src/app/[host]/[lang]/dashboard/changes/[batchId]/page.tsx
+#: src/app/[host]/[lang]/dashboard/docs/[documentId]/page.tsx
+#: src/app/[host]/[lang]/dashboard/docs/page.tsx
+#: src/app/[host]/[lang]/dashboard/jobs/page.tsx
+msgctxt "1A8Z_l"
+msgid "Check again"
+msgstr ""
+
 #: src/app/[host]/[lang]/dashboard/changes/page.tsx
 msgctxt "xktYmj"
 msgid "Nothing has changed yet."
@@ -418,17 +426,6 @@ msgctxt "RBKgNO"
 msgid "Make it yours"
 msgstr ""
 
-#: src/components/claim-client.tsx
-msgctxt "5UeJRL"
-msgid "Code from the email"
-msgstr "メールで届いたコード"
-
-#: src/components/claim-client.tsx
-#: src/components/claim-form.tsx
-msgctxt "acrOoz"
-msgid "Continue"
-msgstr "続ける"
-
 #. Title when a second person proves a company's page is theirs, and it already has people or content. We decide by hand.
 #: src/components/claim-client.tsx
 msgctxt "gnCB4t"
@@ -468,6 +465,17 @@ msgstr ""
 msgctxt "cxIoLP"
 msgid "Use another way"
 msgstr ""
+
+#: src/components/claim-code.tsx
+msgctxt "5UeJRL"
+msgid "Code from the email"
+msgstr "メールで届いたコード"
+
+#: src/components/claim-code.tsx
+#: src/components/claim-form.tsx
+msgctxt "acrOoz"
+msgid "Continue"
+msgstr "続ける"
 
 #. Over the three ways to show that a website is yours: a DNS record, a tag or a file.
 #: src/components/claim-form.tsx
@@ -2120,6 +2128,27 @@ msgctxt "b7N3rn"
 msgid "Subscribe to work on your page from your own AI."
 msgstr ""
 
+#: src/components/dashboard/their-change.tsx
+msgctxt "of_sdm"
+msgid "Someone else changed this to “{words}”."
+msgstr ""
+
+#: src/components/dashboard/their-change.tsx
+msgctxt "OrLCWT"
+msgid "Someone else left this empty."
+msgstr ""
+
+#: src/components/dashboard/their-change.tsx
+msgctxt "Qp9Pbl"
+msgid "Someone else changed this too."
+msgstr ""
+
+#. Drops what I typed and keeps what a teammate wrote instead.
+#: src/components/dashboard/their-change.tsx
+msgctxt "UXz3wv"
+msgid "Use theirs"
+msgstr ""
+
 #: src/components/dashboard/ticket-import.tsx
 msgctxt "T4loxC"
 msgid "We couldn’t find the ticket subjects. Export them as a CSV with a “Subject” column."
@@ -2212,6 +2241,11 @@ msgid "This changed since you opened the page. Reload it and try again."
 msgstr ""
 
 #: src/components/dashboard/use-protected-action.ts
+msgctxt "aE6NgL"
+msgid "Your page is already in this language."
+msgstr ""
+
+#: src/components/dashboard/use-protected-action.ts
 msgctxt "Poq8aW"
 msgid "Make someone else an owner first."
 msgstr ""
@@ -2222,8 +2256,8 @@ msgid "Subscribing isn’t open yet. Try again soon."
 msgstr ""
 
 #: src/components/dashboard/use-publish.ts
-msgctxt "bzi5vL"
-msgid "Someone changed this since you opened it. Reload the page to see it."
+msgctxt "CXg3Hg"
+msgid "Someone else changed this first. Check it and try again."
 msgstr ""
 
 #: src/components/dashboard/use-publish.ts
@@ -2511,11 +2545,6 @@ msgstr "間違いノート"
 msgctxt "cSY-ZN"
 msgid "Your lessons"
 msgstr "レッスン一覧"
-
-#: src/components/site-palette.tsx
-msgctxt "f27UAy"
-msgid "We couldn’t send that. Try again."
-msgstr ""
 
 #: src/components/site-palette.tsx
 msgctxt "60v8Pt"

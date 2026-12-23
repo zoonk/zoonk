@@ -9,12 +9,13 @@ import {
   getEntitlementViewer,
 } from "../../entitlements/_utils/entitlement-viewer";
 import { findReachedUsageLimit } from "../../entitlements/_utils/reached-usage-limit";
-import { claimAssistInWrite } from "../../entitlements/claim-usage";
 import { type RefusedUsage, type UsageDecision } from "../../entitlements/contract";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { findOwnSources, giveSources } from "../../library/sources/own-sources";
 import { type LearnerSession, getLearnerSession } from "../../users/get-session";
+import { settleHoldInWrite } from "../billing/holds";
 import { ANSWERED_PROBLEM, OFFERED_PRODUCT } from "./_utils/answered-problem";
+import { claimRequest } from "./_utils/claim-request";
 import { findAnsweringProblemId } from "./_utils/merged-problems";
 import { type OpenBrandSite, findOpenBrandSite, pickSiteLanguage } from "./_utils/open-brand-site";
 import { pickReaderLanguage } from "./_utils/reader-language";
@@ -46,7 +47,10 @@ type RequestData = {
   userId: string;
 };
 
-/** A request corrected before any plan came from it no longer counts as something someone asked. */
+/**
+ * A request corrected before any plan came from it no longer counts as something someone asked, and
+ * keeps nothing set aside.
+ */
 async function dropReplaced(
   tx: TransactionClient,
   {
@@ -55,10 +59,20 @@ async function dropReplaced(
     userId,
   }: { organizationId: string; replacing?: string; userId: string },
 ): Promise<void> {
-  if (replacing) {
-    await tx.onboardingDraft.deleteMany({
+  const replaced =
+    replacing &&
+    (await tx.onboardingDraft.findFirst({
       where: { goals: { none: {} }, id: replacing, organizationId, userId },
-    });
+    }));
+
+  if (!replaced) {
+    return;
+  }
+
+  await tx.onboardingDraft.delete({ where: { id: replaced.id } });
+
+  if (replaced.brandHoldId) {
+    await settleHoldInWrite(tx, replaced.brandHoldId);
   }
 }
 
@@ -145,7 +159,7 @@ async function startReading({
       return unchanged({ draft: reading });
     }
 
-    const usage = await claimAssistInWrite({ transaction: tx, viewer });
+    const usage = await claimRequest({ organizationId, transaction: tx, viewer });
 
     if (usage.status !== "allowed") {
       return unchanged(usage);
@@ -153,7 +167,10 @@ async function startReading({
 
     await dropReplaced(tx, { organizationId, replacing, userId });
     await giveSources(tx, { organizationId, sourceIds, userId });
-    return { draft: await tx.onboardingDraft.create({ data }) };
+
+    return {
+      draft: await tx.onboardingDraft.create({ data: { ...data, brandHoldId: usage.brandHoldId } }),
+    };
   });
 }
 
@@ -249,7 +266,7 @@ export async function startBrandRequest({
     return { status: "unauthorized" };
   }
 
-  const site = await findOpenBrandSite({ brandSlug, previewKey: input.previewKey, session });
+  const site = await findOpenBrandSite({ brandSlug, session });
 
   if (!site) {
     return { status: "notFound" };

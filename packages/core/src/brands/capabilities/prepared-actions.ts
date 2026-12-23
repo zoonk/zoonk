@@ -1,0 +1,98 @@
+import "server-only";
+import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
+import { z } from "zod";
+import { type BrandActor } from "../_utils/brand-actor";
+import { type BrandActionInput } from "../approvals/brand-actions";
+import { type BrandActionProblem } from "../approvals/define-brand-action";
+import { storeBrandAction } from "../approvals/request-brand-action";
+import { defineCapability } from "./define-capability";
+
+const preparedSchema = z.object({
+  approveAt: z
+    .url()
+    .meta({
+      description: "Give this to the person: only they can open it, and it does exactly this",
+    }),
+  done: z.literal(false).meta({ description: "Nothing changed yet" }),
+  expiresAt: z.iso.datetime().meta({ description: "After this, ask again for a new address" }),
+});
+
+const PROBLEMS: Partial<Record<BrandActionProblem, string>> = {
+  languageAdded: "The page is already in this language.",
+};
+
+/** The tool's own person signs it with a passkey on zoonk.com, as they would from the dashboard. */
+async function prepare(actor: BrandActor, action: BrandActionInput) {
+  const stored = await storeBrandAction(actor, action);
+
+  return stored.status === "approvalNeeded"
+    ? {
+        data: {
+          approveAt: stored.url,
+          done: false as const,
+          expiresAt: stored.expiresAt.toISOString(),
+        },
+        status: "ok" as const,
+      }
+    : {
+        message:
+          ("problem" in stored && PROBLEMS[stored.problem]) || "This can't be done as it's asked.",
+        status: "invalid" as const,
+      };
+}
+
+export const prepareMonthlyLimit = defineCapability({
+  command: "limit",
+  description:
+    "Prepares a new limit for the company's whole monthly bill, the subscription included. Nothing changes until the owner this connection belongs to approves it with a passkey at approveAt: always give them that link.",
+  effect: "propose",
+  input: z.strictObject({
+    limitCents: z
+      .int()
+      .nonnegative()
+      .meta({ description: "In US cents: 7500 is $75 a month. 0 takes the limit away" }),
+  }),
+  method: "POST",
+  name: "prepare_monthly_limit",
+  output: preparedSchema,
+  path: "/monthly-limit",
+  role: "owner",
+  run: (actor, { limitCents }) =>
+    prepare(actor, { input: { limitCents: limitCents || null }, kind: "setMonthlyLimit" }),
+  summary: "Prepare a monthly limit for your bill, for an owner to approve",
+  title: "Prepare a monthly limit",
+});
+
+export const preparePayForApplicants = defineCapability({
+  command: "openings pay",
+  description:
+    "Prepares paying for everyone who prepares for the company's jobs. It spends the company's money, so nothing changes until the owner this connection belongs to approves it with a passkey at approveAt: always give them that link. get_company says whether it's on; an admin turns it off in the dashboard, under Jobs.",
+  effect: "propose",
+  input: z.strictObject({}),
+  method: "POST",
+  name: "prepare_pay_for_applicants",
+  output: preparedSchema,
+  path: "/openings/pay",
+  role: "owner",
+  run: (actor) => prepare(actor, { input: {}, kind: "payForApplicants" }),
+  summary: "Prepare paying for people who prepare for your jobs, for an owner to approve",
+  title: "Prepare paying for applicants",
+});
+
+export const preparePageLanguage = defineCapability({
+  command: "page language",
+  description:
+    "Prepares the company's page in one more language, which Zoonk writes from its website. Nothing changes until the person this connection belongs to approves it with a passkey at approveAt: always give them that link.",
+  effect: "propose",
+  input: z.strictObject({
+    language: z.enum(SUPPORTED_LOCALES).meta({ description: "Such as es for Spanish" }),
+  }),
+  method: "POST",
+  name: "prepare_page_language",
+  output: preparedSchema,
+  path: "/page/languages",
+  role: "admin",
+  run: (actor, { language }) => prepare(actor, { input: { language }, kind: "addPageLanguage" }),
+  summary: "Prepare your page in one more language, for an admin to approve",
+  title: "Prepare a page language",
+});

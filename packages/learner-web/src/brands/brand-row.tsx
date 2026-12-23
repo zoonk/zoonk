@@ -33,9 +33,12 @@ function NewMark() {
   );
 }
 
-/** A followed brand with its newest thing, which opens when a course teaches it, else the brand. */
+/**
+ * A followed brand with its newest thing. The course that teaches it opens only while it's new, so
+ * the brand's page, where someone unfollows, stays in reach.
+ */
 export function FollowedBrandRow({ brand }: { brand: FollowedBrand }) {
-  const courseSlug = brand.news?.courseSlug;
+  const courseSlug = brand.isNew ? brand.news?.courseSlug : null;
 
   return (
     <ListRowLink

@@ -14,6 +14,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.CompanyMark
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.companyMarkSize
@@ -22,6 +23,10 @@ import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.components.rowMarkSize
 import com.zoonk.android.ui.theme.isLargeText
 import com.zoonk.api.models.FollowedBrand
+
+/** Where a followed brand's row goes: the course that teaches what's new, else the brand, whose page is where following it ends. */
+val FollowedBrand.route: AppRoute
+    get() = news?.courseId?.takeIf { isNew }?.let { AppRoute.CatalogCourse(it.toString()) } ?: AppRoute.Brand(slug)
 
 /** A followed brand with its newest thing, and a dot while the learner hasn't opened it. */
 @Composable

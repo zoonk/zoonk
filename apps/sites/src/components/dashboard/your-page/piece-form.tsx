@@ -18,6 +18,8 @@ import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useEffect, useId, useState } from "react";
 import { TextField } from "../text-field";
+import { TheirChange } from "../their-change";
+import { useDraft } from "../use-draft";
 import { usePublish } from "../use-publish";
 
 type Piece = NonNullable<BrandPageWords["explorer"]>;
@@ -74,10 +76,12 @@ function useMistakeWords() {
 }
 
 function LevelSlider({
+  isLocked,
   label,
   level,
   onChange,
 }: {
+  isLocked: boolean;
   label: string;
   level: number;
   onChange: (level: number) => void;
@@ -91,6 +95,7 @@ function LevelSlider({
       </span>
       <Slider
         aria-labelledby={id}
+        disabled={isLocked}
         onValueChange={(value) => onChange(typeof value === "number" ? value : level)}
         value={level}
       >
@@ -106,10 +111,13 @@ function LevelSlider({
 }
 
 function StopFields({
+  isLocked,
   onChange,
   piece,
   stop,
 }: {
+  /** The slider isn't one of the browser's own controls, so a fieldset doesn't turn it off. */
+  isLocked: boolean;
   onChange: (piece: Piece) => void;
   piece: Piece;
   stop: number;
@@ -139,6 +147,7 @@ function StopFields({
       />
       {listPositions(bars).map((position) => (
         <LevelSlider
+          isLocked={isLocked}
           key={position}
           label={bars[position]?.label ?? ""}
           level={bars[position]?.levels[stop] ?? 0}
@@ -171,11 +180,16 @@ export function PieceForm({
   const router = useRouter();
   const mistakeWords = useMistakeWords();
   const { publish, publishing } = usePublish();
-  const [draft, setDraft] = useState<Piece | null>(null);
-  const piece = draft ?? saved;
-  const drawn = useDrawn(draft, savedDrawing);
+
+  const { edit, isTheirs, keep, set, takeTheirs, was, words } = useDraft({
+    saved: { explorer: saved },
+  });
+
+  const piece = words.explorer;
+  const drawn = useDrawn(piece === saved ? null : piece, savedDrawing);
   const { bars, control } = piece;
-  const isChanged = JSON.stringify(piece) !== JSON.stringify(saved);
+  const isChanged = Object.keys(set).length > 0;
+  const change = (explorer: Piece) => edit({ explorer });
 
   return (
     <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_20rem]">
@@ -196,54 +210,66 @@ export function PieceForm({
         onSubmit={(event) => {
           event.preventDefault();
 
-          if (isChanged && drawn.status === "drawn") {
+          if (isChanged && drawn.status === "drawn" && !publishing) {
             publish({
               message: t("Your page is updated"),
-              onPublished: () => setDraft(null),
-              save: () => publishPageAction({ explorer: piece, language }),
+              onPublished: keep,
+              save: () => publishPageAction({ language, set, was }),
             });
           }
         }}
       >
-        <TextField
-          label={t({ description: "The heading of a small interactive piece.", message: "Title" })}
-          maxLength={PAGE_LIMITS.line}
-          onChange={(title) => setDraft({ ...piece, title })}
-          value={piece.title}
-        />
-        <TextField
-          label={t("What people change")}
-          maxLength={PAGE_LIMITS.label}
-          onChange={(label) => setDraft({ ...piece, control: { ...control, label } })}
-          value={control.label}
-        />
-        <TextField
-          label={t("Small heading")}
-          maxLength={PAGE_LIMITS.label}
-          onChange={(subject) => setDraft({ ...piece, subject })}
-          value={piece.subject}
-        />
-        {listPositions(bars).map((position) => (
+        {isTheirs("explorer") && <TheirChange onTake={() => takeTheirs("explorer")} />}
+        <fieldset className="contents" disabled={publishing}>
           <TextField
-            key={position}
-            label={
-              bars.length > 1
-                ? t("Bar {number}", { number: String(position + 1) })
-                : t({ description: "The one bar of a small drawing.", message: "Bar" })
-            }
-            maxLength={MAX_BAR_LABEL}
-            onChange={(label) =>
-              setDraft({
-                ...piece,
-                bars: bars.map((bar, index) => (index === position ? { ...bar, label } : bar)),
-              })
-            }
-            value={bars[position]?.label ?? ""}
+            label={t({
+              description: "The heading of a small interactive piece.",
+              message: "Title",
+            })}
+            maxLength={PAGE_LIMITS.line}
+            onChange={(title) => change({ ...piece, title })}
+            value={piece.title}
           />
-        ))}
-        {listPositions(control.stops).map((stop) => (
-          <StopFields key={stop} onChange={setDraft} piece={piece} stop={stop} />
-        ))}
+          <TextField
+            label={t("What people change")}
+            maxLength={PAGE_LIMITS.label}
+            onChange={(label) => change({ ...piece, control: { ...control, label } })}
+            value={control.label}
+          />
+          <TextField
+            label={t("Small heading")}
+            maxLength={PAGE_LIMITS.label}
+            onChange={(subject) => change({ ...piece, subject })}
+            value={piece.subject}
+          />
+          {listPositions(bars).map((position) => (
+            <TextField
+              key={position}
+              label={
+                bars.length > 1
+                  ? t("Bar {number}", { number: String(position + 1) })
+                  : t({ description: "The one bar of a small drawing.", message: "Bar" })
+              }
+              maxLength={MAX_BAR_LABEL}
+              onChange={(label) =>
+                change({
+                  ...piece,
+                  bars: bars.map((bar, index) => (index === position ? { ...bar, label } : bar)),
+                })
+              }
+              value={bars[position]?.label ?? ""}
+            />
+          ))}
+          {listPositions(control.stops).map((stop) => (
+            <StopFields
+              isLocked={publishing}
+              key={stop}
+              onChange={change}
+              piece={piece}
+              stop={stop}
+            />
+          ))}
+        </fieldset>
         <div className="flex justify-between gap-3">
           <Button
             busy={publishing}
@@ -259,7 +285,12 @@ export function PieceForm({
               publish({
                 message: t("Your page is updated"),
                 onPublished: () => router.push(`/dashboard/settings/page?language=${language}`),
-                save: () => publishPageAction({ explorer: null, language }),
+                save: () =>
+                  publishPageAction({
+                    language,
+                    set: { explorer: null },
+                    was: { explorer: saved },
+                  }),
               })
             }
             size="lg"

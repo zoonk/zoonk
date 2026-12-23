@@ -2,7 +2,6 @@ import "server-only";
 import { ContentFixStatus, ContentFixUnit } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { COMPANY_MODELS } from "../../content-fixes/handlers/registry";
 import { brandChangesSchema, brandUndoFields } from "../changes/contract";
 import { withdrawBrandChanges } from "../changes/decide-brand-changes";
 import { getBrandChangeReview } from "../changes/get-brand-change-review";
@@ -54,52 +53,6 @@ function toProposed(result: Awaited<ReturnType<typeof proposeBrandChanges>>) {
     : toRefusal(result);
 }
 
-const operationSchema = z.object({
-  example: z.json().optional(),
-  fields: z.array(z.string()).readonly(),
-  operation: z.string(),
-  rules: z.string(),
-});
-
-export const describeChanges = defineCapability({
-  command: "changes options",
-  description:
-    "Everything that can be changed, by model: each operation's rules, fields and an example. A lesson's screen is a Step, and its practice question an Item. Read the models you need before check_changes or propose_changes.",
-  effect: "read",
-  input: z.strictObject({
-    models: z
-      .string()
-      .optional()
-      .meta({ description: "Only these, by comma, such as Course,Lesson; all when left out" }),
-  }),
-  name: "describe_changes",
-  output: z.object({
-    models: z.array(z.object({ model: z.string(), operations: z.array(operationSchema) })),
-  }),
-  path: "/change-options",
-  role: "member",
-  run: async (_actor, { models }) => {
-    const asked = models?.split(",").map((model) => model.trim());
-    const unknown = asked?.find((model) => !COMPANY_MODELS.has(model));
-
-    if (unknown !== undefined) {
-      const known = [...COMPANY_MODELS.keys()].toSorted().join(", ");
-      return { message: `No model ${unknown}. There's ${known}.`, status: "invalid" };
-    }
-
-    return {
-      data: {
-        models: [...COMPANY_MODELS]
-          .filter(([model]) => !asked || asked.includes(model))
-          .map(([model, operations]) => ({ model, operations })),
-      },
-      status: "ok",
-    };
-  },
-  summary: "What can change, and how",
-  title: "What can change",
-});
-
 export const checkChanges = defineCapability({
   command: "changes check",
   description:
@@ -144,7 +97,7 @@ export const checkChanges = defineCapability({
 export const proposeChanges = defineCapability({
   command: "changes propose",
   description:
-    "Suggests changes to the company's page, products, courses, chapters, lessons, screens, documents or job openings. Nothing changes until an admin approves them with a passkey at approveAt: always give the person that link. Put everything one request needs in one call, and send a requestKey so a retry never suggests it twice.",
+    "Suggests changes to the company's page, products, courses, chapters, lessons, screens, documents or job openings. Nothing changes until an admin approves them with a passkey at approveAt: always give the person that link. A new picture or recording is made only once an admin asks for it there, since it's on the company's bill. Put everything one request needs in one call, and send a requestKey so a retry never suggests it twice.",
   effect: "propose",
   input: brandChangesSchema,
   method: "POST",
@@ -290,6 +243,12 @@ export const getChanges = defineCapability({
       }),
     ),
     reason: z.string(),
+    waitsForMedia: z
+      .boolean()
+      .meta({
+        description:
+          "true: an admin has to ask for its new pictures or recordings at approveAt before approving",
+      }),
   }),
   path: "/changes/{batchId}",
   role: "member",
@@ -313,6 +272,7 @@ export const getChanges = defineCapability({
           unit,
         })),
         reason: review.reason,
+        waitsForMedia: review.mediaCents > 0,
       },
       status: "ok",
     };

@@ -3,10 +3,10 @@ import { DocumentActions } from "@/components/dashboard/docs/document-actions";
 import { DocumentFacts, DocumentProblem } from "@/components/dashboard/docs/document-facts";
 import { DocumentPages } from "@/components/dashboard/docs/document-pages";
 import { ListPages } from "@/components/dashboard/list-pages";
-import { ReadingRefresh } from "@/components/dashboard/reading-refresh";
 import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { readyOrMissing, toPageNumber } from "@/lib/dashboard-answer";
 import { getBrandDocument } from "@zoonk/core/brands/documents/list-brand-documents";
+import { RefreshUntilReady } from "@zoonk/learner-web/lib/http/refresh-until-ready";
 import { SoftBreaks } from "@zoonk/ui/components/soft-breaks";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -42,7 +42,7 @@ async function Document({ params, searchParams }: Props) {
         pages={pages}
         toHref={(number) => `/dashboard/docs/${document.id}?page=${number}`}
       />
-      {document.reading && <ReadingRefresh />}
+      {document.reading && <RefreshUntilReady again={t("Check again")} />}
     </DashboardChildPage>
   );
 }

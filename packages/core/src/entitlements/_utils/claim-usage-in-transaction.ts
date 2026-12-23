@@ -181,6 +181,7 @@ export async function claimUsageInTransaction({
   preparing = false,
   kind,
   now,
+  runCostMicros,
   seconds,
   subject,
   targetId,
@@ -196,6 +197,8 @@ export async function claimUsageInTransaction({
   preparing?: boolean;
   kind: UsageKind;
   now: Date;
+  /** What a company that pays sets aside for the whole run this starts, when it's more than a call. */
+  runCostMicros?: number;
   seconds?: number;
   /** The goal and lesson the use is for, so a company that sponsors them pays. */
   subject?: ClaimSubject;
@@ -220,6 +223,7 @@ export async function claimUsageInTransaction({
     kind,
     now,
     preparing,
+    runCostMicros,
     subject,
     targetId: recordTarget,
     transaction,

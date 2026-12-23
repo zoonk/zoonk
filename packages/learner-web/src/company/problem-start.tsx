@@ -35,6 +35,14 @@ export function useSendProblem({
   const language = useAppLocale();
   const router = useRouter();
   const startError = useStartError();
+  const t = useExtracted();
+
+  const goneText = t({
+    description:
+      "When someone pressed one of the things a company suggests, and the company took it away meanwhile.",
+    message: "This one isn’t here anymore. Pick another, or write your own.",
+  });
+
   const [error, setError] = useState<GoalError | null>(null);
 
   const show = (outcome: RequestOutcome): boolean => {
@@ -46,6 +54,10 @@ export function useSendProblem({
 
     if (outcome.status === "materialUnavailable") {
       onMissing?.(outcome.sourceIds);
+    } else if (outcome.status === "gone") {
+      // Read again, the page shows what it still has, or that it's not here anymore.
+      router.refresh();
+      setError({ message: goneText, needsAccount: false });
     } else {
       setError(startError(outcome));
     }

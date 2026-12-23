@@ -170,6 +170,7 @@
     "./generation/generation-run": "./src/generation/generation-run.ts",
     "./generation/generation-steps": "./src/generation/generation-steps.tsx",
     "./generation/generation-wait": "./src/generation/generation-wait.tsx",
+    "./generation/use-refresh-until-shown": "./src/generation/use-refresh-until-shown.ts",
     "./generation/use-report-stopped": "./src/generation/use-report-stopped.ts",
     "./generation/use-visible-wait": "./src/generation/use-visible-wait.ts",
     "./journey/journey-links": "./src/journey/journey-links.ts",

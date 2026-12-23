@@ -37,6 +37,7 @@ export async function teamCourse() {
       organizationId,
       origin: "upload",
       sources: { create: { sourceId: source.id } },
+      state: "ready",
       title: "Workshop playbook.pdf",
       url: FILE,
     },

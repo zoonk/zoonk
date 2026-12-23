@@ -5,23 +5,25 @@ import { type LearnerSession } from "../../../users/get-session";
 export type OpenBrandSite = { languages: string[]; name: string; organizationId: string };
 
 /**
- * The page a person is on: claimed, or opened with its private link, and never one taken down. On a
- * company's own site only that company's exists.
+ * The page a person is on: claimed, or one nobody claimed that they opened with its private link,
+ * and never one taken down. On a company's own site only that company's exists, and a session there
+ * means the request held the link's key, which is checked with it and never sent here.
  */
 export async function findOpenBrandSite({
   brandSlug,
-  previewKey,
   session,
 }: {
   brandSlug: string;
-  previewKey?: string;
   session: LearnerSession;
 }): Promise<OpenBrandSite | null> {
   const organization = await prisma.organization.findFirst({
     select: { brandSite: { select: { languages: true } }, id: true, name: true },
     where: {
       brandSite: {
-        OR: [{ claimedAt: { not: null } }, ...(previewKey ? [{ previewKey }] : [])],
+        OR: [
+          { claimedAt: { not: null } },
+          ...(session.site ? [{ organizationId: session.site.organizationId }] : []),
+        ],
         removedAt: null,
         state: "ready",
       },

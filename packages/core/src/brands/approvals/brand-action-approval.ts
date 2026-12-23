@@ -72,6 +72,8 @@ export async function getBrandActionRequest(requestId: string): Promise<
       /** Names what the page shows, so a passkey approves that and nothing newer. */
       reviewed: string;
       status: "ready";
+      /** The tool that prepared it, such as Claude; null for a person's own press. */
+      via: string | null;
     }
 > {
   const opened = await openRequest(requestId);
@@ -82,12 +84,17 @@ export async function getBrandActionRequest(requestId: string): Promise<
 
   const { organizationId, userId } = opened.actor;
 
-  const [company, passkeys] = await Promise.all([
+  const { clientId } = opened.stored.request;
+
+  const [company, passkeys, client] = await Promise.all([
     prisma.organization.findUniqueOrThrow({
       select: { brandSite: { select: { color: true } }, logo: true, name: true },
       where: { id: organizationId },
     }),
     prisma.passkey.count({ where: { userId } }),
+    clientId
+      ? prisma.oauthClient.findUnique({ select: { name: true }, where: { clientId } })
+      : null,
   ]);
 
   return {
@@ -97,6 +104,7 @@ export async function getBrandActionRequest(requestId: string): Promise<
     returnTo: opened.returnTo,
     reviewed: opened.reviewed,
     status: "ready",
+    via: client?.name ?? null,
   };
 }
 

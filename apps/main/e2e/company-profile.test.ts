@@ -1,4 +1,5 @@
 import { prisma } from "@zoonk/db";
+import { attachFile } from "@zoonk/e2e/attach-file";
 import { expectHydrated } from "@zoonk/e2e/hydration";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
@@ -25,7 +26,7 @@ test("a visitor brings a photo to a company, and a send that fails loses neither
 
   await page.goto(`/b/${organization.slug}`);
   await expectHydrated(box);
-  await page.getByLabel("Add a file or link").setInputFiles(PHOTO);
+  await attachFile({ file: PHOTO, page, text: "A worn bike chain" });
   await box.fill(words);
 
   await expect(material).toContainText("chain");

@@ -26300,7 +26300,7 @@
     },
     "/brands/{brandSlug}/requests": {
       "post": {
-        "description": "Saves what a person brings to a company's page, words, files or a problem the page suggests, and starts reading it (202): stream GET /generations/{generationId}/events, then read the request again. A suggested problem is understood at once (201), with nothing charged. The same words and files sent again while they're being read answer with that request, read once. A page nobody has claimed needs its `previewKey`; one that was taken down, or of another company than the site's, answers 404. Reading is one of the person's small AI calls. Guests can call it.",
+        "description": "Saves what a person brings to a company's page, words, files or a problem the page suggests, and starts reading it (202): stream GET /generations/{generationId}/events, then read the request again. A suggested problem is understood at once (201), with nothing charged. The same words and files sent again while they're being read answer with that request, read once. A page nobody has claimed answers only from its own site, opened with its private link; from anywhere else, once taken down, or for another company than the site's, it answers 404. Reading is one of the person's small AI calls. Guests can call it.",
         "operationId": "createBrandRequest",
         "security": [
           {
@@ -36782,11 +36782,6 @@
             "minLength": 1,
             "maxLength": 10,
             "description": "The person's app language. One the company doesn't offer gets its main one"
-          },
-          "previewKey": {
-            "description": "The private link's key, which opens a page nobody has claimed",
-            "type": "string",
-            "maxLength": 200
           },
           "problemId": {
             "description": "A problem the page suggests, understood at once with nothing read",

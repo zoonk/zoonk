@@ -3,10 +3,10 @@ import { prisma } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag } from "../../cache/tags";
 import { getEntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
-import { claimAssistInWrite } from "../../entitlements/claim-usage";
 import { type RefusedUsage, type UsageDecision } from "../../entitlements/contract";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { getLearnerSession } from "../../users/get-session";
+import { claimRequest } from "./_utils/claim-request";
 import { readBrandUnderstanding } from "./_utils/read-understanding";
 import { findOwnedRequest, getAnswerTarget, toBrandRequestView } from "./_utils/request-view";
 import { type AnswerTarget, type BrandRequestView } from "./brand-request-contract";
@@ -53,8 +53,9 @@ export async function retryBrandRequest({
 
   const draft = await findOwnedRequest({ requestId, session });
   const viewer = draft && (await getEntitlementViewer());
+  const organizationId = draft?.organizationId;
 
-  if (!draft || !viewer) {
+  if (!draft || !viewer || !organizationId) {
     return { status: "notFound" };
   }
 
@@ -73,8 +74,18 @@ export async function retryBrandRequest({
       return unchanged({ status: "ready" });
     }
 
-    const usage = await claimAssistInWrite({ transaction: tx, viewer });
-    return usage.status === "allowed" ? { status: "ready" } : unchanged(usage);
+    const usage = await claimRequest({ organizationId, transaction: tx, viewer });
+
+    if (usage.status !== "allowed") {
+      return unchanged(usage);
+    }
+
+    await tx.onboardingDraft.update({
+      data: { brandHoldId: usage.brandHoldId },
+      where: { id: draft.id },
+    });
+
+    return { status: "ready" };
   });
 
   if (retried.status !== "ready") {

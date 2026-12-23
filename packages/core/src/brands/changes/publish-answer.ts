@@ -3,12 +3,16 @@ import { type publishBrandChanges } from "./publish-brand-changes";
 
 /**
  * What came of someone's own edit. `changed`: somebody else changed it first, so nothing was
- * written over. `finishing` (some of it couldn't be written yet), `preparing` and `limitReached`
+ * written over. `kept` names the fields that happened to while the rest went live. `finishing` (some of it couldn't be written yet), `preparing` and `limitReached`
  * finish later with `publishPreparedChanges`.
  */
 export type PublishAnswer =
   | BrandRefusal
-  | { batchId: string; status: "finishing" | "limitReached" | "preparing" | "published" }
+  | {
+      batchId: string;
+      kept?: string[];
+      status: "finishing" | "limitReached" | "preparing" | "published";
+    }
   | { status: "changed" | "invalid" | "subscriptionNeeded" };
 
 export function toPublishAnswer(

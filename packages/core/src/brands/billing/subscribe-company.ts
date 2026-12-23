@@ -1,6 +1,7 @@
 import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
 import { COMPANY_KIND } from "@zoonk/auth/stripe/company-events";
+import { getBrandAmounts } from "@zoonk/brand-prices/amounts";
 import { type Subscription, prisma } from "@zoonk/db";
 import { z } from "zod";
 import { type BrandActor } from "../_utils/brand-actor";
@@ -10,7 +11,7 @@ import { siteUrl } from "../sites/site-url";
 import { changeTeam } from "../team/lock-team";
 import { readAiPrice } from "./_utils/ai-price";
 import { ensureCompanyCustomer } from "./_utils/company-customer";
-import { COMPANY_PLAN, SUBSCRIPTION_CENTS } from "./_utils/company-plan";
+import { COMPANY_PLAN } from "./_utils/company-plan";
 import { getCompanyPriceId } from "./_utils/company-price";
 import { syncCompanySubscription } from "./handle-company-event";
 import { settleUnsavedCheckout } from "./settle-checkout";
@@ -114,7 +115,7 @@ export const subscribeCompany = defineBrandAction({
 
     return readAiPrice() === null
       ? { problem: "unavailable", status: "refused" }
-      : { details: { monthlyCents: SUBSCRIPTION_CENTS, resumes: live !== null }, status: "ready" };
+      : { details: { prices: getBrandAmounts(), resumes: live !== null }, status: "ready" };
   },
   returnPath: DASHBOARD_PATHS.billing,
   role: "owner",

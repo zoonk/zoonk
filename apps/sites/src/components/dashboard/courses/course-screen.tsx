@@ -189,7 +189,7 @@ export function CourseScreen({
           maxLength={MAX_TITLE}
           onClose={close}
           onSave={async (text) => {
-            rename({ id: editing.id, model: editing.model, title: text });
+            rename({ id: editing.id, model: editing.model, title: text, was: editing.title });
             return true;
           }}
           title={t("Rename")}

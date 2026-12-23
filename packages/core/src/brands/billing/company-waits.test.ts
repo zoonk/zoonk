@@ -251,6 +251,19 @@ describe("a company's own work at a full limit", () => {
     });
   });
 
+  it("takes any limit the company asks for", async () => {
+    const company = await payingCompany();
+    const { organizationId, owner } = company;
+    await signInAs(owner);
+    const limitCents = 10_000_000_001;
+
+    await expect(changeLimit(company, limitCents)).resolves.toStrictEqual({ status: "done" });
+
+    await expect(getCompanyBill({ organizationId })).resolves.toMatchObject({
+      month: { limitCents, limitReached: false },
+    });
+  });
+
   it("starts what waited when a new month opens", async () => {
     const company = await payingCompany({ limit: FULL + 1 });
     const { organizationId, owner, subscription } = company;
@@ -261,6 +274,7 @@ describe("a company's own work at a full limit", () => {
         organizationId,
         settledMicros: MICROS_PER_DOLLAR,
         startsAt: subscription.periodStart ?? new Date(),
+        subscriptionId: subscription.id,
       },
     });
 

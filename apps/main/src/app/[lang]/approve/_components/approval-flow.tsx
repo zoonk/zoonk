@@ -29,6 +29,7 @@ function useNotices(): Record<Notice, string> {
     failed: t("That didn’t work. Try again."),
     forbidden: t("Your role on the team can’t approve this."),
     gone: t("There’s nothing left to approve here."),
+    languageAdded: t("Your page is already in this language."),
     lastOwner: t("Make someone else an owner first."),
     notSigned: t("Your passkey didn’t confirm, so nothing changed. Try again."),
     subscriptionNeeded: t("Your company needs a subscription to publish changes."),

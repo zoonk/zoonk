@@ -22,7 +22,7 @@ const PROBLEM_LOCK_NAMESPACE = 51_886;
 
 export type RequestDraft = Pick<
   OnboardingDraft,
-  "id" | "language" | "sourceIds" | "status" | "userId"
+  "brandHoldId" | "id" | "language" | "sourceIds" | "status" | "userId"
 >;
 
 /** Internal workflow bridge: the request must have been admitted by its own person's start. */
@@ -39,7 +39,14 @@ export async function recordRequestRun({
   });
 
   return prisma.onboardingDraft.findFirst({
-    select: { id: true, language: true, sourceIds: true, status: true, userId: true },
+    select: {
+      brandHoldId: true,
+      id: true,
+      language: true,
+      sourceIds: true,
+      status: true,
+      userId: true,
+    },
     where: { id: draftId, organizationId: { not: null } },
   });
 }

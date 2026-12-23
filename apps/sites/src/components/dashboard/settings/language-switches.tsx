@@ -1,6 +1,6 @@
 "use client";
 
-import { setLanguagesAction } from "@/lib/dashboard/settings-actions";
+import { setLanguageAction } from "@/lib/dashboard/settings-actions";
 import {
   ListGroup,
   ListRow,
@@ -43,7 +43,7 @@ export function LanguageSwitches({
 
     startTransition(async () => {
       setShown(next);
-      const { data } = await safeAsync(() => setLanguagesAction(next));
+      const { data } = await safeAsync(() => setLanguageAction({ language, on }));
 
       if (data?.status !== "saved") {
         onFailed();

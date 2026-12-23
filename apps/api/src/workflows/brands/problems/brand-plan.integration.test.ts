@@ -6,6 +6,7 @@ import { writeTeamPath } from "@zoonk/ai/tasks/brands/write-team-path";
 import { generateQuickExplanation } from "@zoonk/ai/tasks/explain/quick-explanation";
 import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
 import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
+import { placeHolds } from "@zoonk/core/brands/billing/holds";
 import { createTeamCourse } from "@zoonk/core/brands/courses/create-team-course";
 import { ensureAnswerCourse } from "@zoonk/core/brands/problems/answer-course";
 import { prisma } from "@zoonk/db";
@@ -14,6 +15,10 @@ import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getRun, start } from "workflow/api";
+import {
+  getBillPeriod,
+  payingCompany,
+} from "../../../../../../packages/core/src/_test-utils/company-learner";
 import { taskResult } from "../../_test-utils/recorded-outputs";
 import { followUpsWorkflow } from "../../follow-ups/follow-ups-workflow";
 import { goalContentWorkflow } from "../../goals/goal-content-workflow";
@@ -202,6 +207,48 @@ describe("a company's plan", () => {
 
     expect(problems).toHaveLength(1);
     expect(answerBrandProblem).toHaveBeenCalledOnce();
+  });
+
+  it("gives back what a request set aside once its lessons are named, or nobody could read it", async () => {
+    const { organizationId } = await payingCompany();
+
+    const requests = await Promise.all(
+      [1, 2].map(async () => {
+        const { request, user } = await bringProblem(organizationId);
+
+        const held = await prisma.$transaction((tx) =>
+          placeHolds(tx, {
+            asks: [{ id: request.id, micros: 120_000, work: "system" }],
+            now: new Date(),
+            organizationId,
+            userId: user.id,
+          }),
+        );
+
+        const [brandHoldId] = held.status === "held" ? held.ids : [];
+        await prisma.onboardingDraft.update({ data: { brandHoldId }, where: { id: request.id } });
+        return request.id;
+      }),
+    );
+
+    await expect(getBillPeriod(organizationId)).resolves.toMatchObject({
+      reservedMicros: 240_000n,
+    });
+
+    const [answered = "", unread = ""] = requests;
+    await getRun(await startBrandRequestRun(answered)).returnValue;
+
+    expect(answerBrandProblem).toHaveBeenCalledOnce();
+
+    await expect(getBillPeriod(organizationId)).resolves.toMatchObject({
+      reservedMicros: 120_000n,
+    });
+
+    vi.mocked(understandBrandNeed).mockRejectedValue(new Error("No model answered"));
+
+    await expect(getRun(await startBrandRequestRun(unread)).returnValue).rejects.toThrow();
+
+    await expect(getBillPeriod(organizationId)).resolves.toMatchObject({ reservedMicros: 0n });
   });
 
   it("names the lessons of a problem its company asked to have answered", async () => {

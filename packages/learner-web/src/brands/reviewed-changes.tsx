@@ -1,4 +1,7 @@
-import { type BrandChangeReview } from "@zoonk/core/brands/changes/get-brand-change-review";
+import {
+  type BrandChangeReview,
+  type NewMedia,
+} from "@zoonk/core/brands/changes/get-brand-change-review";
 import { ChangesReview } from "@zoonk/review/changes-review";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { formatPrice } from "@zoonk/utils/currency";
@@ -17,6 +20,11 @@ function listShown({
     : changes;
 }
 
+/** Someone said yes to its pictures or audio, and they aren't here yet. */
+export function isMakingMedia({ changes }: Pick<BrandChangeReview, "changes">): boolean {
+  return changes.some((change) => change.status === "proposed" && change.media === "waiting");
+}
+
 async function getQuestion(changes: BrandChangeReview["changes"]) {
   const t = await getExtracted();
   const items = changes.flatMap((change) => change.items);
@@ -30,6 +38,24 @@ async function getQuestion(changes: BrandChangeReview["changes"]) {
   return items.every((item) => item.kind === "rewrite")
     ? t("{count, plural, one {Write this lesson again?} other {Write # lessons again?}}", { count })
     : t("{count, plural, one {Publish this change?} other {Publish these # changes?}}", { count });
+}
+
+/** What a tool asked for and nobody said yes to making. */
+export function listNeeded({ changes }: Pick<BrandChangeReview, "changes">): NewMedia[] {
+  return changes.flatMap(({ media, newMedia }) =>
+    media === "needed" ? newMedia.filter(({ url }) => url === null) : [],
+  );
+}
+
+/** What a tool's proposal needs made before anyone can approve it. */
+async function getNeedsTitle(needs: readonly NewMedia[]) {
+  const t = await getExtracted();
+
+  return needs.every(({ kind }) => kind === "picture")
+    ? t("{count, plural, one {This needs a new picture} other {This needs # new pictures}}", {
+        count: needs.length,
+      })
+    : t("This needs new pictures or recordings");
 }
 
 /** What the review is about now: the decision it waits for, or what came of it. */
@@ -63,7 +89,17 @@ export async function getReviewTitle({
         });
   }
 
-  if (changes.some((change) => change.status === "proposed" && change.media === "waiting")) {
+  const needs = listNeeded(review);
+
+  if (needs.length > 0) {
+    return canApprove
+      ? getNeedsTitle(needs)
+      : t("{count, plural, one {Waiting for approval} other {# changes waiting for approval}}", {
+          count,
+        });
+  }
+
+  if (isMakingMedia(review)) {
     return t("Drawing the pictures");
   }
 
@@ -135,17 +171,14 @@ async function getOutcomes(changes: BrandChangeReview["changes"]) {
     : { stale };
 }
 
-/** What writing the lessons again adds to the bill, while someone can still say no. */
-async function RewriteCost({
-  costCents,
-  limitReached,
-}: Pick<BrandChangeReview, "costCents" | "limitReached">) {
+/** What saying yes adds to the bill, while someone can still say no. */
+async function Cost({ cents, limitReached }: { cents: number; limitReached: boolean }) {
   const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
 
   return (
     <p>
       {t("About {price} of AI usage, on your company’s bill.", {
-        price: formatPrice(costCents, "usd", locale),
+        price: formatPrice(cents, "usd", locale),
       })}
       {limitReached && (
         <span className="block">
@@ -164,7 +197,12 @@ export async function ReviewedChanges(review: BrandChangeReview) {
   return (
     <>
       <ChangesReview changes={changes} notes={notes} words={words} />
-      {review.costCents > 0 && review.waitingIds.length > 0 && <RewriteCost {...review} />}
+      {review.costCents > 0 && review.waitingIds.length > 0 && (
+        <Cost cents={review.costCents} limitReached={review.limitReached} />
+      )}
+      {review.mediaCents > 0 && (
+        <Cost cents={review.mediaCents} limitReached={review.limitReached} />
+      )}
     </>
   );
 }

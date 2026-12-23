@@ -162,6 +162,36 @@ msgid "New chapter"
 msgstr ""
 
 #: src/brands/review-words.ts
+msgctxt "JAlQAO"
+msgid "New icon"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "xKOPRN"
+msgid "New picture"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "q1VJbt"
+msgid "New recording"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "oIKToP"
+msgid "New icon to make"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "F-vPta"
+msgid "New picture to make"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "l2Ozjx"
+msgid "New recording to make"
+msgstr ""
+
+#: src/brands/review-words.ts
 msgctxt "y1w0x6"
 msgid "No longer a right answer"
 msgstr ""
@@ -289,11 +319,6 @@ msgid "Website"
 msgstr "Web sitesi"
 
 #: src/brands/review-words.ts
-msgctxt "xKOPRN"
-msgid "New picture"
-msgstr ""
-
-#: src/brands/review-words.ts
 msgctxt "uJYdoS"
 msgid "Removed picture"
 msgstr ""
@@ -417,6 +442,16 @@ msgstr ""
 #: src/brands/reviewed-changes.tsx
 msgctxt "jBwbMK"
 msgid "{count, plural, one {Publish this change?} other {Publish these # changes?}}"
+msgstr ""
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "_svSI9"
+msgid "{count, plural, one {This needs a new picture} other {This needs # new pictures}}"
+msgstr ""
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "lmYVX8"
+msgid "This needs new pictures or recordings"
 msgstr ""
 
 #: src/brands/reviewed-changes.tsx
@@ -568,12 +603,6 @@ msgctxt "ujaB7H"
 msgid "Where"
 msgstr "Okul"
 
-#. The button on a closed job that shows the company's other jobs.
-#: src/company/job-client.tsx
-msgctxt "Ee4XGh"
-msgid "See open jobs"
-msgstr ""
-
 #. The button that opens a company's own page to apply for a job.
 #: src/company/job-client.tsx
 msgctxt "EWw_tK"
@@ -590,12 +619,6 @@ msgstr ""
 #: src/company/job-client.tsx
 msgctxt "x6gKF7"
 msgid "What you’d do"
-msgstr ""
-
-#. In a company's job that no longer takes applications.
-#: src/company/job-client.tsx
-msgctxt "FErtWN"
-msgid "This job is closed."
 msgstr ""
 
 #: src/company/job-plan.tsx
@@ -629,6 +652,18 @@ msgstr ""
 #: src/company/job-plan.tsx
 msgctxt "y0tMWD"
 msgid "{company} can see that you’re preparing."
+msgstr ""
+
+#. In a company's job that no longer takes applications.
+#: src/company/job-plan.tsx
+msgctxt "FErtWN"
+msgid "This job is closed."
+msgstr ""
+
+#. The button on a closed job that shows the company's other jobs.
+#: src/company/job-plan.tsx
+msgctxt "Ee4XGh"
+msgid "See open jobs"
 msgstr ""
 
 #. The button beside “Build my plan”, for a person to correct what we understood of what they want.
@@ -676,6 +711,12 @@ msgstr ""
 #: src/company/lessons-back.tsx
 msgctxt "i5kB6Z"
 msgid "Lessons from {company} are back on {date}"
+msgstr ""
+
+#. When someone pressed one of the things a company suggests, and the company took it away meanwhile.
+#: src/company/problem-start.tsx
+msgctxt "L1B2he"
+msgid "This one isn’t here anymore. Pick another, or write your own."
 msgstr ""
 
 #: src/company/problem-start.tsx

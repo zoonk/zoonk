@@ -7,8 +7,8 @@ public enum FollowAnswer: Equatable, Sendable {
 }
 
 public protocol BrandsAPIClient: Sendable {
-  /// Every brand, or those `query` finds by their name or a product's.
-  func list(language: String, query: String?) async throws -> [Brand]
+  /// A page of every brand, or of those `query` finds by their name or a product's.
+  func list(language: String, query: String?, cursor: String?) async throws -> BrandListPage
   func profile(slug: String, language: String) async throws -> BrandProfile
   /// The jobs a company takes applications for now.
   func jobs(slug: String) async throws -> [BrandJobSummary]

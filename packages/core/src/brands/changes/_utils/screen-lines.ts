@@ -98,6 +98,12 @@ function roleOf(path: readonly string[]): ReviewLine["role"] {
     : "text";
 }
 
+/** How to draw a screen's picture, which nobody on the lesson reads. */
+function isDrawingRequest(path: readonly string[]): boolean {
+  const [field, parent] = path.toReversed();
+  return parent === "image" && field === "prompt";
+}
+
 type Leaf = {
   after: unknown;
   before: unknown;
@@ -115,7 +121,9 @@ function toLeaves({ after, before, parents, path }: Leaf): Leaf[] {
   const isList = Array.isArray(before) || Array.isArray(after);
   const ordered = isList ? keys : keys.toSorted((left, right) => rankOf(left) - rankOf(right));
 
-  return ordered.flatMap((key) =>
+  const read = ordered.filter((key) => !isDrawingRequest([...path, key]));
+
+  return read.flatMap((key) =>
     toLeaves({
       after: entry(after, key),
       before: entry(before, key),
