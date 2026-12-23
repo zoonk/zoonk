@@ -78,7 +78,6 @@ model School {
   keys             SchoolKey[]
   sessions         SchoolSession[]
   dues             SchoolDue[]
-  contracts        SchoolContract[]
   people           SchoolPerson[]
   years            SchoolYear[]
   imports          SchoolImport[]
@@ -241,68 +240,6 @@ model LessonPin {
   @@id([lessonId, version], name: "lessonVersion")
   @@index([until])
   @@map("lesson_pins")
-}
-
-enum SchoolContractState {
-  asked
-  agreed
-  declined
-  ended
-}
-
-/// From "talk to us" to ended. It says who pays and never who answers for a school's records.
-model SchoolContract {
-  id               String              @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  state            SchoolContractState @default(asked)
-  /// Who signs. Null while someone who has no school here only asked to talk.
-  schoolId         String?             @map("school_id") @db.Uuid
-  school           School?             @relation(fields: [schoolId], references: [id], onDelete: Restrict)
-  /// The network's schools it covers. Empty means all of them.
-  coveredSchoolIds String[]            @map("covered_school_ids") @db.Uuid
-  askedFor         String?             @map("asked_for")
-  contactName      String?             @map("contact_name")
-  contactEmail     String?             @map("contact_email")
-  contactPhone     String?             @map("contact_phone")
-  students         Int?
-  /// The whole price, in the currency's smallest unit. Null for a trial.
-  price            BigInt?
-  currency         String?             @db.VarChar(3)
-  startsOn         DateTime?           @map("starts_on") @db.Date
-  endsOn           DateTime?           @map("ends_on") @db.Date
-  payHow           String?             @map("pay_how")
-  orderNumber      String?             @map("order_number")
-  fileUrl          String?             @map("file_url")
-  notes            String?
-  subscriptionId   String?             @unique @map("subscription_id") @db.Uuid
-  subscription     Subscription?       @relation(fields: [subscriptionId], references: [id], onDelete: Restrict)
-  /// The staff account that gave the plan.
-  givenById        String?             @map("given_by_id") @db.Uuid
-  createdAt        DateTime            @default(now()) @map("created_at")
-  updatedAt        DateTime            @default(now()) @updatedAt @map("updated_at")
-  payments         SchoolPayment[]
-
-  @@index([schoolId])
-  @@index([coveredSchoolIds], type: Gin)
-  @@index([createdAt], map: "school_contracts_asked_idx", where: raw("state = 'asked'"))
-  @@map("school_contracts")
-}
-
-model SchoolPayment {
-  id         String         @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  contractId String         @map("contract_id") @db.Uuid
-  contract   SchoolContract @relation(fields: [contractId], references: [id], onDelete: Restrict)
-  dueOn      DateTime       @map("due_on") @db.Date
-  /// In the contract's currency, in its smallest unit.
-  amount     BigInt
-  paidOn     DateTime?      @map("paid_on") @db.Date
-  /// The staff account that said it came.
-  saidById   String?        @map("said_by_id") @db.Uuid
-  createdAt  DateTime       @default(now()) @map("created_at")
-  updatedAt  DateTime       @default(now()) @updatedAt @map("updated_at")
-
-  @@unique([contractId, dueOn], name: "contractDue")
-  @@index([dueOn], map: "school_payments_open_idx", where: raw("paid_on IS NULL"))
-  @@map("school_payments")
 }
 
 /// Everyone a school knows. A student is only this: no account, so nothing outside the school has them.

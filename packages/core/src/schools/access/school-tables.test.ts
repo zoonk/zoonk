@@ -142,8 +142,8 @@ describe("a school's tables", () => {
         has_column_privilege('zoonk_schools', 'school_agreements', 'checked_at', 'INSERT') AS checked,
         has_table_privilege('zoonk_schools', 'school_agreements', 'UPDATE') AS agreement,
         has_column_privilege('zoonk_schools', 'school_agreements', 'check_note', 'SELECT') AS "checkNote",
-        has_column_privilege('zoonk_schools', 'school_contracts', 'notes', 'SELECT') AS notes,
-        has_table_privilege('zoonk_schools', 'school_contracts', 'INSERT, UPDATE, DELETE') AS contract,
+        has_column_privilege('zoonk_schools', 'organization_contracts', 'notes', 'SELECT') AS notes,
+        has_table_privilege('zoonk_schools', 'organization_contracts', 'INSERT, UPDATE, DELETE') AS contract,
         has_table_privilege('zoonk_schools', 'users', 'SELECT, INSERT, UPDATE, DELETE') AS users`;
 
     expect(rights).toStrictEqual({
@@ -172,9 +172,7 @@ describe("a school's tables", () => {
     expect(crossing.toSorted()).toStrictEqual([
       "Organization.school",
       "School.organization",
-      "SchoolContract.subscription",
       "SchoolLogin.user",
-      "Subscription.schoolContract",
       "User.schoolLogins",
     ]);
   });

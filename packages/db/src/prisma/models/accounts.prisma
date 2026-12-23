@@ -311,7 +311,6 @@ model Subscription {
   userId                 String?               @map("user_id") @db.Uuid
   user                   User?                 @relation(fields: [userId], references: [id], onDelete: Cascade)
   brandPeriods           BrandPeriod[]
-  schoolContract         SchoolContract?
   contract               OrganizationContract?
 
   @@unique([provider, providerSubscriptionId])
