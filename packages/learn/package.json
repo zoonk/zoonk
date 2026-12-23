@@ -346,6 +346,7 @@
     "./shell/place-identity": "./src/shell/place-identity.tsx",
     "./shell/place-navigation": "./src/shell/place-navigation.tsx",
     "./shell/place-page": "./src/shell/place-page.tsx",
+    "./shell/place-switcher": "./src/shell/place-switcher.tsx",
     "./shell/places": "./src/shell/places.ts",
     "./shell/tab-root-bar": "./src/shell/tab-root-bar.tsx",
     "./shell/task-frame": "./src/shell/task-frame.tsx",

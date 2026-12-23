@@ -31,9 +31,9 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 # Zoonk for Teams (teams.zoonk.com)
 
-A company trains its own people on any subject here. The public pages are static, in every app language, English at the root. The signed-in product goes beside them, under `[lang]`, with the ordinary zoonk.com session.
+A company trains its own people on any subject here. The public pages are static, in every app language, English at the root. The signed-in product is beside them, in `[lang]/(app)`, for anybody with an ordinary Zoonk account.
 
-- **The public pages are `[lang]/(site)`,** drawn with the public site's kit ([public site](../../.agents/skills/zoonk-design/references/public-site.md)). `teams.css` holds only what this site alone has. They load `public-site.css`, a small sheet; a signed-in layout imports `utilities.css` instead.
+- **The public pages are `[lang]/(site)`,** drawn with the public site's kit ([public site](../../.agents/skills/zoonk-design/references/public-site.md)). `teams.css` holds only what this site alone has. They load `public-site.css`, a small sheet; `(app)` imports `utilities.css` instead.
 - **Every page is built in every currency we charge in.** A page is a component that takes a `currency` (`src/components/pages/`), listed in `src/lib/site-pages.ts`. Its own address is in dollars and `/in/<currency>/…` holds the others, which the proxy serves at the page's own address by the visitor's country. A new page adds its path to `src/lib/site-paths.ts`, its entry in that list and its route file.
 - **Amounts come from `@zoonk/company-prices/team-amounts`.** Never write one in a page. What AI costs is an estimate, always "about". Never say how an amount is made up.
 - **The menu is `MENU_PATHS`.** A page joins it once it exists.
@@ -42,4 +42,9 @@ A company trains its own people on any subject here. The public pages are static
 - **Every company and person in a picture or a test is made up.**
 - **The pages' pictures** are the studio's `team-*` screens, listed in `src/lib/pieces.ts`. After changing one, or translating its words, run `pnpm --filter studio studio` and `pnpm --filter studio marketing:site-stills --site teams --base http://127.0.0.1:5199`. A language with no picture yet shows the English one.
 - **Words nobody translated yet show in English,** since a public page with a blank title can't be built.
+- **Signed-in pages are `[lang]/(app)`,** and a company's are `(app)/c/[company]`: the address says which company, never a cookie. Its pages with the sidebar go in `(places)`, whose one layout draws the frame. A full-screen task goes beside `(places)`, in a layout that wraps `CompanyGate`.
+- **`src/lib/places.ts` is the one list of whose sidebar has what.** A page it lists draws `CompanyRootPage` and reads its company with `getMyPlace`, which answers whoever has no such page like a page that doesn't exist. A page opened from one draws `PlaceChildPage` (`@zoonk/learn/shell/place-page`).
+- **Read who is asking inside a `Suspense`,** never at a page's top. In the browser, `useCompany` has the company on screen and what this person is there.
+- **A menu decides nothing.** Each page shows what one capability of `core/teams` answered, and that capability checks again who is asking.
+- **Sign-in is zoonk.com's,** which sends people back with a one-time token (`/login`, `/auth/callback`). Their own Zoonk is another address with a session of its own, so the way there is a plain link through its `/login`.
 - **Tests:** `pnpm e2e:teams`.
