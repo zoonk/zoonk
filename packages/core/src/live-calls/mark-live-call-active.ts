@@ -1,10 +1,10 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type LiveCallConnection, prisma } from "@zoonk/db";
 
 /**
  * An app on the call just asked about it, which is when a call whose app then vanishes stops being
- * charged. False when this person isn't on that connection. The owner's check of an exchange starts
- * here.
+ * charged. The owner's check of an exchange starts here, with the connection's id as we saved it: a
+ * client can spell one id two ways. Null when this person isn't on that connection.
  */
 export async function markLiveCallActive({
   connectionId,
@@ -14,11 +14,12 @@ export async function markLiveCallActive({
   connectionId: string;
   ownerId: string;
   userId: string;
-}): Promise<boolean> {
-  const { count } = await prisma.liveCallConnection.updateMany({
+}): Promise<Pick<LiveCallConnection, "id"> | null> {
+  const [connection] = await prisma.liveCallConnection.updateManyAndReturn({
     data: { lastActiveAt: new Date() },
+    select: { id: true },
     where: { conversationId: ownerId, id: connectionId, state: "live", userId },
   });
 
-  return count > 0;
+  return connection ?? null;
 }

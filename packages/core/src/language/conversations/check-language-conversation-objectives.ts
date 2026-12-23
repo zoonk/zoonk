@@ -101,9 +101,13 @@ export async function checkLanguageConversationObjectives({
     return { status: "invalid" };
   }
 
-  const { connectionId } = input;
+  const connection = await markLiveCallActive({
+    connectionId: input.connectionId,
+    ownerId: row.id,
+    userId,
+  });
 
-  if (!(await markLiveCallActive({ connectionId, ownerId: row.id, userId }))) {
+  if (!connection) {
     return { status: "invalid" };
   }
 
@@ -115,7 +119,7 @@ export async function checkLanguageConversationObjectives({
   const goodbye =
     closed ||
     (!scenario.examTask &&
-      (await checkNewTurns({ connectionId, row, turns: input.turns, userId })));
+      (await checkNewTurns({ connectionId: connection.id, row, turns: input.turns, userId })));
 
   if (!scenario.objectives) {
     return { check: { goodbye }, status: "ready" };
