@@ -46,6 +46,8 @@ export const COMPANY_HELP = `Usage: zoonk <command>
 
   login                             Log in through your browser
   logout                            End this computer's login
+  update                            Install the latest version, as upgrade does
+  --version                         The version you have
   brand list                        Your companies
 
 What your company has on Zoonk, and suggestions for it:

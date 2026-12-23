@@ -16,6 +16,8 @@ npx zoonk brand problems --days 7
 
 `npx zoonk help` lists every command, and `--help` after one says what it takes. Answers are JSON, so you can pass them to other programs.
 
+`npx zoonk@latest` always runs the latest version. If you installed it with `npm install -g zoonk`, `zoonk update` (or `zoonk upgrade`) brings it up to date, and `zoonk --version` says which one you have.
+
 ## Suggest a change
 
 Put it in a file:
