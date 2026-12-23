@@ -1,7 +1,6 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { readAiPrice } from "../../brands/billing/_utils/ai-price";
-import { NEW_LESSON_MICROS } from "../../brands/billing/_utils/bill-amounts";
 import { readBillTerms } from "../../brands/billing/_utils/bill-terms";
 import { getRoom } from "../../brands/billing/_utils/period";
 import { findBrandSubscription } from "../../brands/sites/subscription";
@@ -201,6 +200,10 @@ export async function findOpenSponsor(query: SponsorQuery): Promise<Sponsor | nu
     }),
   ]);
 
-  const room = getRoom({ period: period ?? { reservedMicros: 0n, settledMicros: 0n }, terms });
-  return room === null || room >= NEW_LESSON_MICROS ? sponsor : null;
+  const room = getRoom({
+    period: period ?? { reservedMicros: 0n, settledMicros: 0n, usdRate: null },
+    terms,
+  });
+
+  return room === null || room >= terms.startMicros ? sponsor : null;
 }
