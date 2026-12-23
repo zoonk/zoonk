@@ -4,7 +4,7 @@ import { configDefaults, defineConfig } from "vitest/config";
 import {
   DATABASE_TEST_TIMEOUT_MS,
   DATABASE_TEST_WORKERS,
-  getTestRunEnvironment,
+  getAppRunEnvironment,
 } from "../db/src/test-environment.ts";
 
 /** Match the apps' raw-loader so prompt versions agree with production. */
@@ -78,7 +78,7 @@ export default defineConfig({
     tsconfigPaths: true,
   },
   test: {
-    env: { ...getTestRunEnvironment(), NEXT_PUBLIC_APP_DOMAIN: "localhost:9000" },
+    env: { ...getAppRunEnvironment(), NEXT_PUBLIC_APP_DOMAIN: "localhost:9000" },
     environment: "node",
     maxWorkers: DATABASE_TEST_WORKERS,
     projects: [

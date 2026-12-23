@@ -112,6 +112,7 @@ model LessonSkill {
 /// general items. A question about a figure is stored only once its picture is drawn and checked.
 model Item {
   mockOnly              Boolean                @default(false) @map("mock_only")
+  stage                 ContentStage?
   id                    String                 @id @default(dbgenerated("uuidv7()")) @db.Uuid
   skillId               String                 @map("skill_id") @db.Uuid
   skill                 Skill                  @relation(fields: [skillId], references: [id], onDelete: Cascade)

@@ -1,3 +1,5 @@
+import { schoolModels } from "@zoonk/db/school-models";
+
 const excludedModels = [
   "Verification",
   "RestoreKey",
@@ -13,6 +15,8 @@ const excludedModels = [
   // A learner's spoken takes and the recordings they chose to send: staff open them only through
   // the disputed-recordings tools, which keep retention and log every read.
   "SpokenTake",
+  // A school's records belong to the school, lookup tables included. Our staff see its counts in Admin.
+  ...schoolModels.map((model) => model.name),
 ];
 
 const strippedFields: Readonly<Record<string, readonly string[]>> = {
@@ -49,7 +53,7 @@ const reviewedFields: Readonly<Record<string, readonly string[]>> = {
   Certificate: ["key", "code"],
   Chapter: ["identityKey"],
   ContentFix: ["requestKey"],
-  Course: ["uncomparableNotesHash"],
+  Course: ["gradeKey", "subjectKey", "uncomparableNotesHash"],
   DataTable: ["requestKey", "sourceHash"],
   EvaluationRun: ["inputHash"],
   ExamBlueprint: ["identityKey"],

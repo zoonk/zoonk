@@ -1,7 +1,7 @@
 import { resolve } from "node:path";
 import { workflowTransformPlugin } from "@workflow/rollup";
 import { defineConfig } from "vitest/config";
-import { getTestRunEnvironment } from "../../packages/db/src/test-environment.ts";
+import { getAppRunEnvironment } from "../../packages/db/src/test-environment.ts";
 
 export default defineConfig({
   assetsInclude: ["**/*.md"],
@@ -18,13 +18,13 @@ export default defineConfig({
   },
   test: {
     env: {
-      ...getTestRunEnvironment(),
+      ...getAppRunEnvironment(),
       AI_GATEWAY_API_KEY: "",
       GOOGLE_GENERATIVE_AI_API_KEY: "",
       NEXT_PUBLIC_APP_DOMAIN: "localhost:9002",
     },
     environment: "node",
-    globalSetup: ["../../packages/db/src/test-database.ts", "./workflow-test-bundle.ts"],
+    globalSetup: ["./global-setup.mts", "./workflow-test-bundle.ts"],
     include: ["src/**/*.integration.test.ts"],
     // On CI's 4-vCPU runners, 3 files at once took a third of the time of 1, and 4 no less; 6 or
     // more starved steps past their inline lease, so they ran twice and tests failed.
