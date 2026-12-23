@@ -18,16 +18,6 @@ enum MemoryFactStatus {
   deleted
 }
 
-enum MemoryInsightKind {
-  tip
-}
-
-enum MemoryInsightStatus {
-  pending
-  accepted
-  dismissed
-}
-
 enum MilestoneKind {
   badge
   belt
@@ -68,32 +58,6 @@ model MemoryFact {
   @@index([supersededById])
   @@index([deletedAt])
   @@map("memory_facts")
-}
-
-/// Unused. Its rows still go with their learner's account.
-model MemoryInsight {
-  id            String              @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  userId        String              @map("user_id") @db.Uuid
-  user          User                @relation(fields: [userId], references: [id], onDelete: Cascade)
-  goalId        String?             @map("goal_id") @db.Uuid
-  goal          Goal?               @relation(fields: [goalId], references: [id], onDelete: SetNull)
-  localDate     DateTime            @map("local_date") @db.Date
-  kind          MemoryInsightKind?
-  message       String?
-  payload       Json                @default("{}")
-  status        MemoryInsightStatus @default(pending)
-  inputHash     String              @map("input_hash")
-  respondedAt   DateTime?           @map("responded_at")
-  model         String?
-  promptVersion String?             @map("prompt_version")
-  runId         String?             @map("run_id")
-  generatedAt   DateTime?           @map("generated_at")
-  createdAt     DateTime            @default(now()) @map("created_at")
-
-  @@unique([userId, localDate], name: "userLocalDate")
-  @@index([goalId])
-  @@map("memory_insights")
-  @@ignore
 }
 
 /// Each is celebrated once (`shownAt`).

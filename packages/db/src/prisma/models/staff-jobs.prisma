@@ -1,18 +1,7 @@
-enum StaffJobKind {
-  /// Drafting the activities older lessons lack, as content fixes.
-  lessonActivities @map("lesson_activities")
-  /// Unused: the clip audit was removed.
-  clipAudit        @map("clip_audit")
-}
-
 enum StaffJobItemStatus {
   queued
   running
   drafted
-  /// Unused: the clip audit was removed.
-  clean
-  /// Unused: the clip audit was removed.
-  flagged
   skipped
   failed
 }
@@ -22,13 +11,9 @@ enum StaffJobItemStatus {
 /// proposer is a plain id: the job outlives it.
 model StaffJob {
   id         String         @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  /// Unused.
-  kind       StaffJobKind   @default(lessonActivities) @ignore
   proposerId String         @map("proposer_id") @db.Uuid
   /// Identifies the input, so the same command joins this proposer’s running job.
   key        String
-  /// Unused.
-  reserved   Int?           @ignore
   /// Set once no target is queued or running.
   endedAt    DateTime?      @map("ended_at")
   createdAt  DateTime       @default(now()) @map("created_at")

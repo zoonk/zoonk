@@ -11,8 +11,6 @@ enum LiveCallEndReason {
   reconnect
   takeover
   completion
-  /// Unused: older calls hold it.
-  refused
   failed
 }
 
@@ -38,8 +36,6 @@ model LiveCallConnection {
   lastActiveAt      DateTime?          @map("last_active_at")
   endedAt           DateTime?          @map("ended_at")
   endReason         LiveCallEndReason? @map("end_reason")
-  /// Unused.
-  endUnconfirmed    Boolean            @default(false) @map("end_unconfirmed") @ignore
   createdAt         DateTime           @default(now()) @map("created_at")
 
   @@index([userId, createdAt])
