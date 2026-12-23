@@ -1,12 +1,7 @@
 "use client";
 
-import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
-import { Volume2Icon } from "lucide-react";
-import { useExtracted } from "next-intl";
-import { FactSegments } from "../../_components/task-meta";
-import { SpeechStatusIcon, useSpeechActionLabel } from "../../speech/speech-parts";
-import { useSpokenAudio } from "../../speech/use-spoken-audio";
+import { FactSegments } from "../_components/task-meta";
 
 export const CALL_MARK_CLASS =
   "grid size-8 shrink-0 place-items-center rounded-full [&>svg]:size-4";
@@ -69,51 +64,5 @@ export function CharacterRow({
         </span>
       </p>
     </div>
-  );
-}
-
-/** A whole screen saying a call can't go on. Inside a sheet or under another title, use `CallReason`. */
-export function CallOffMessage({ children, title }: { children: React.ReactNode; title?: string }) {
-  return (
-    <div className="flex flex-col gap-2" role="alert">
-      {title && <p className="text-title">{title}</p>}
-      {children}
-    </div>
-  );
-}
-
-export function SpeakButton({
-  language,
-  personal = false,
-  text,
-}: {
-  language: string;
-  personal?: boolean;
-  text: string;
-}) {
-  const t = useExtracted();
-  const speech = useSpokenAudio(language);
-  const { status } = speech.state;
-  const label = useSpeechActionLabel(speech.state, t("Listen to {text}", { text }));
-
-  if (!speech.isAvailable) {
-    return null;
-  }
-
-  return (
-    <Button
-      aria-busy={status === "loading"}
-      className="shrink-0"
-      onClick={
-        status === "loading" || status === "playing"
-          ? speech.cancel
-          : () => speech.speak({ segments: [{ audioUrl: null, personal, text }] })
-      }
-      size="icon"
-      variant="outline"
-    >
-      <SpeechStatusIcon idle={<Volume2Icon aria-hidden="true" />} state={speech.state} />
-      <span className="sr-only">{label}</span>
-    </Button>
   );
 }

@@ -2,7 +2,7 @@
 
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
-import { type CallLength, type TimedCue, takeDueExamCue } from "./live-call-clock";
+import { type CallLength, type TimedCue, takeDueCue } from "./live-call-clock";
 import {
   type CallEndingCommand,
   type CallEndingState,
@@ -13,9 +13,8 @@ import {
   startCallEnding,
   stepCallEnding,
 } from "./live-call-ending";
-import { type CallEndingEvent } from "./live-call-ending-event";
+import { type CallEndingEvent, type ExchangeCheck } from "./live-call-ending-event";
 import { type LiveCallSession } from "./live-call-session";
-import { type ObjectiveCheckResult } from "./use-objective-checks";
 
 const TICK_MS = 250;
 
@@ -32,16 +31,16 @@ function isSameView(first: CallEndingView | null, second: CallEndingView) {
 
 /**
  * Runs the call's ending (`live-call-ending.ts`) on the clock and the call's events, and sends the
- * cues it asks for. An exam's own timed cues stop once the ending started.
+ * cues it asks for. The task's own timed cues stop once the ending started.
  */
 export function useCallEnding({
-  examCues = NO_CUES,
-  examCuesSent,
+  timedCues = NO_CUES,
+  cuesSent,
   onCue,
   onHangUp,
 }: {
-  examCues?: readonly TimedCue[];
-  examCuesSent: RefObject<number>;
+  timedCues?: readonly TimedCue[];
+  cuesSent: RefObject<number>;
   /** Any cue went out, which the character's next words may answer instead of the learner. */
   onCue: () => void;
   onHangUp: (reason: CallHangUpReason) => void;
@@ -108,7 +107,7 @@ export function useCallEnding({
   );
 
   const checked = useCallback(
-    (result: ObjectiveCheckResult) => {
+    (result: ExchangeCheck & { snapshotAt: number }) => {
       dispatch({ ...result, at: Date.now(), type: "checked" });
     },
     [dispatch],
@@ -132,20 +131,20 @@ export function useCallEnding({
       setElapsedSeconds(elapsed);
       dispatch({ at, type: "tick" });
 
-      const sent = examCuesSent.current;
-      const due = takeDueExamCue({ cues: examCues, elapsedSeconds: elapsed, sent });
+      const sent = cuesSent.current;
+      const due = takeDueCue({ cues: timedCues, elapsedSeconds: elapsed, sent });
 
-      // An exam's cue starts the character talking, so it waits for a gap, and stays due until then.
+      // A timed cue starts the character talking, so it waits for a gap, and stays due until then.
       const open = call.state.greeted && !call.state.reason && canSendCue(call.state, at);
 
       if (due && open && call.session.instruct(due.cue.say)) {
-        examCuesSent.current = due.sent;
+        cuesSent.current = due.sent;
         onCue();
       }
     }, TICK_MS);
 
     return () => clearInterval(timer);
-  }, [clockFrom, dispatch, examCues, examCuesSent, onCue]);
+  }, [clockFrom, dispatch, timedCues, cuesSent, onCue]);
 
   // A call ended or failed from outside (End, a drop, the server's hangup) stops its clock, so a
   // late tick or check can't end it once more, or save a call the learner may still call again.

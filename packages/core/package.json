@@ -840,6 +840,7 @@
     "./live-calls/end-live-call": "./src/live-calls/end-live-call.ts",
     "./live-calls/live-call-check-contract": "./src/live-calls/live-call-check-contract.ts",
     "./live-calls/live-call-limits": "./src/live-calls/live-call-limits.ts",
+    "./live-calls/live-call-script-contract": "./src/live-calls/live-call-script-contract.ts",
     "./live-calls/live-call-setup-contract": "./src/live-calls/live-call-setup-contract.ts",
     "./lookahead/claim-questions": "./src/lookahead/claim-questions.ts",
     "./lookahead/exam-format-skills": "./src/lookahead/exam-format-skills.ts",

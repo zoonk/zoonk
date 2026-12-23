@@ -3,8 +3,8 @@ import { type CallSource } from "@zoonk/core/language/conversations/call-page-co
 import { type LanguageConversationIntro } from "@zoonk/core/language/conversations/checkpoint-call-contract";
 import { type LanguageConversationView } from "@zoonk/core/language/conversations/conversation-contract";
 import { CallPreview, type Preview } from "@zoonk/learn/language/conversation/call-preview";
-import { type TappedCallAudio } from "@zoonk/learn/language/conversation/conversation-screen";
-import { useCallLeave } from "@zoonk/learn/language/conversation/use-call-leave";
+import { useCallLeave } from "@zoonk/learn/live-call/use-call-leave";
+import { type TappedCallAudio } from "@zoonk/learn/live-call/use-call-microphone";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { type TutorViewer } from "../components/learn/learner-ask-tutor";
 import { type ConversationClient } from "../conversation/conversation-client";

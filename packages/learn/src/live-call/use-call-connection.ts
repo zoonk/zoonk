@@ -1,21 +1,10 @@
 "use client";
 
-import { type LanguageConversationSetup } from "@zoonk/core/language/conversations/conversation-contract";
+import { type LiveCallSetup } from "@zoonk/core/live-calls/live-call-setup-contract";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { type CallLimit, received } from "../../_components/help-limit-notice";
+import { type CallLimit, received } from "../_components/help-limit-notice";
 
-export type LiveCallSetup = Pick<
-  LanguageConversationSetup,
-  | "connectionId"
-  | "continuesCall"
-  | "deadlineAt"
-  | "script"
-  | "seconds"
-  | "sessionUrl"
-  | "talkSeconds"
->;
-
-export type ConversationConnection =
+export type CallConnection =
   | { setup: LiveCallSetup; status: "ready" }
   | { limit: CallLimit; status: "limit" }
   | {
@@ -29,7 +18,7 @@ export type ConversationConnection =
     };
 
 export type CallConnectionActions = {
-  connect: () => Promise<ConversationConnection>;
+  connect: () => Promise<CallConnection>;
   /** Tells the server the learner left the call, which settles it. False when it didn't hear. */
   end: (connectionId: string) => Promise<boolean>;
 };
@@ -78,7 +67,7 @@ export function useCallConnection(actions: CallConnectionActions) {
   const reserving = useRef<Promise<unknown>>(Promise.resolve());
 
   const reserveOnce = useCallback(
-    async ({ isCurrent }: { isCurrent: () => boolean }): Promise<ConversationConnection | null> => {
+    async ({ isCurrent }: { isCurrent: () => boolean }): Promise<CallConnection | null> => {
       const connect = () => actionsRef.current.connect().catch(() => FAILED);
 
       const retry = async () => {

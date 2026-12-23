@@ -1,10 +1,10 @@
 "use client";
 
+import { type LiveCallSetup } from "@zoonk/core/live-calls/live-call-setup-contract";
 import { useCallback, useRef, useState } from "react";
 import { getCallLength } from "./live-call-clock";
-import { type CallSoFar, carryCallSoFar, startCallOver } from "./live-call-so-far";
+import { type CallSoFar, NO_CALL_YET, carryCallSoFar } from "./live-call-so-far";
 import { toConversationTurns } from "./live-call-transcript";
-import { type LiveCallSetup } from "./use-call-connection";
 import { useCallTranscript } from "./use-call-controls";
 
 const SECONDS_PER_MINUTE = 60;
@@ -23,7 +23,7 @@ export function useCallSoFar({
   minutes: number;
 }) {
   const before = useRef(earlier);
-  const examCuesSent = useRef(earlier.examCuesSent);
+  const cuesSent = useRef(earlier.cuesSent);
   const [startedOver, setStartedOver] = useState(false);
   const transcript = useCallTranscript(earlier.turns);
   const { turnsRef, updateTurns } = transcript;
@@ -37,8 +37,8 @@ export function useCallSoFar({
     (setup: LiveCallSetup, answeredAt: number) => {
       if (!setup.continuesCall) {
         updateTurns(getConnectionTurns());
-        before.current = startCallOver(before.current);
-        examCuesSent.current = 0;
+        before.current = NO_CALL_YET;
+        cuesSent.current = 0;
         setStartedOver(true);
       }
 
@@ -51,13 +51,12 @@ export function useCallSoFar({
   );
 
   const carry = useCallback(
-    ({ live, metLabels, spokenMs }: { live: boolean; metLabels: string[]; spokenMs: number }) =>
+    ({ live, spokenMs }: { live: boolean; spokenMs: number }) =>
       carryCallSoFar({
         before: before.current,
         connectionId: getConnectionId(),
-        examCuesSent: examCuesSent.current,
+        cuesSent: cuesSent.current,
         live,
-        metLabels,
         spokenMs,
         turns: turnsRef.current,
       }),
@@ -68,7 +67,7 @@ export function useCallSoFar({
     ...transcript,
     carry,
     continuing: earlier.connectionId !== null && !startedOver,
-    examCuesSent,
+    cuesSent,
     getConnectionTurns,
     prepare,
   };

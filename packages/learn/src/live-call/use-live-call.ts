@@ -1,15 +1,11 @@
 "use client";
 
-import {
-  type LanguageConversationObjectiveCheck,
-  type LanguageConversationObjectiveCheckInput,
-  type LanguageConversationView,
-} from "@zoonk/core/language/conversations/conversation-contract";
+import { type ConversationTurn } from "@zoonk/core/live-calls/conversation-turn-contract";
 import { type RefObject, useCallback, useRef, useState } from "react";
-import { type CallLimit } from "../../_components/help-limit-notice";
-import { type MicrophoneProblem } from "../../speech/use-voice-recorder";
-import { type CallLength } from "./live-call-clock";
-import { type CallEndingEvent } from "./live-call-ending-event";
+import { type CallLimit } from "../_components/help-limit-notice";
+import { type MicrophoneProblem } from "../speech/use-voice-recorder";
+import { type CallLength, type TimedCue } from "./live-call-clock";
+import { type CallEndingEvent, type ExchangeCheck } from "./live-call-ending-event";
 import {
   type LiveCallError,
   useCallLifecycle,
@@ -27,16 +23,29 @@ import { useCallFinish, useCallMute, useCallPhase, useTypedReplies } from "./use
 import { useCallEnding } from "./use-call-ending";
 import { useCallEvents } from "./use-call-events";
 import { type TappedCallAudio, useCallMicrophone } from "./use-call-microphone";
-import { type CallEndReason, type CallReport, useCallReport } from "./use-call-report";
+import {
+  type CallEndReason,
+  type CallReport,
+  type EndedCall,
+  useCallReport,
+} from "./use-call-report";
 import { useCallSoFar } from "./use-call-so-far";
 import { useConnectCall } from "./use-connect-call";
-import { useCallObjectives } from "./use-objective-checks";
+import { useExchangeChecks } from "./use-exchange-checks";
 
-export type LiveCallActions = CallConnectionActions & {
-  /** Null when the check didn't run. */
-  checkObjectives: (
-    input: LanguageConversationObjectiveCheckInput,
-  ) => Promise<LanguageConversationObjectiveCheck | null>;
+/** What the engine needs to know about a call: the rest stays with the product it belongs to. */
+export type LiveCallTask = {
+  /** What our server finds once an exchange is over; a call without it runs on its clock alone. */
+  checkExchange?: (input: {
+    connectionId: string;
+    turns: ConversationTurn[];
+  }) => Promise<ExchangeCheck | null>;
+  /** The whole call's talk time. */
+  minutes: number;
+  /** Must keep its identity between renders, as `checkExchange` must. */
+  onEnded: (call: EndedCall) => void;
+  /** What the character is told at set moments of the call, such as an exam's next step. */
+  timedCues?: readonly TimedCue[];
 };
 
 function useLearnerInput({
@@ -123,22 +132,22 @@ function useLiveCallEvents({
  */
 export function useLiveCall({
   actions,
-  conversation,
   earlier,
   tappedAudio,
+  task,
 }: {
-  actions: LiveCallActions;
-  conversation: LanguageConversationView;
+  actions: CallConnectionActions;
   earlier: CallSoFar;
   tappedAudio?: TappedCallAudio;
+  task: LiveCallTask;
 }) {
   const connection = useCallConnection(actions);
-  const soFar = useCallSoFar({ connection, earlier, minutes: conversation.minutes });
+  const soFar = useCallSoFar({ connection, earlier, minutes: task.minutes });
   const { carry, getConnectionTurns, getTurns, turnsRef, updateTurns } = soFar;
   const { keepSession, session, sessionRef } = useCallSession();
   const { phase, phaseRef, setPhase } = useCallPhase();
   const microphone = useCallMicrophone();
-  const report = useCallReport({ getConnectionTurns, kind: conversation.kind });
+  const report = useCallReport({ getConnectionTurns, onEnded: task.onEnded });
 
   const { endAs, release } = useCallRelease({
     endConnection: connection.end,
@@ -149,10 +158,10 @@ export function useLiveCall({
   });
 
   const ending = useCallEnding({
-    examCues: conversation.examTask?.cues,
-    examCuesSent: soFar.examCuesSent,
+    cuesSent: soFar.cuesSent,
     onCue: useCallback(() => report.record({ type: "cue" }), [report]),
     onHangUp: endAs,
+    timedCues: task.timedCues,
   });
 
   const stopEnding = ending.stop;
@@ -165,16 +174,13 @@ export function useLiveCall({
     [endAs, stopEnding],
   );
 
-  const objectives = useCallObjectives({
-    checkObjectives: actions.checkObjectives,
-    conversation,
+  const checks = useExchangeChecks({
+    check: task.checkExchange,
     getConnectionId: connection.getConnectionId,
     getTurns,
-    metBefore: earlier.metLabels,
-    onResult: ending.checked,
+    onChecked: ending.checked,
   });
 
-  const { metLabels } = objectives;
   const liveSession = phase === "live" ? session : null;
   const { muted, mutedRef, toggleMute } = useCallMute(liveSession);
   const problem = useCallProblem({ phase, release, setPhase });
@@ -192,7 +198,7 @@ export function useLiveCall({
   const input = useLearnerInput({
     dispatch: ending.dispatch,
     mutedRef,
-    onLearnerWords: objectives.onLearnerWords,
+    onLearnerWords: checks.onLearnerWords,
     record: report.record,
   });
 
@@ -213,7 +219,7 @@ export function useLiveCall({
     hangUp: endAtDeadline,
     onLearnerWords: input.onWords,
     onLive: input.onLive,
-    onTurnEnded: objectives.onTurnEnded,
+    onTurnEnded: checks.onTurnEnded,
     phaseRef,
     report,
     sendWaitingReplies,
@@ -246,8 +252,8 @@ export function useLiveCall({
   const { getSpokenMs } = input;
 
   const getCallSoFar = useCallback(
-    () => carry({ live, metLabels, spokenMs: getSpokenMs() }),
-    [carry, getSpokenMs, live, metLabels],
+    () => carry({ live, spokenMs: getSpokenMs() }),
+    [carry, getSpokenMs, live],
   );
 
   const finish = useCallFinish({ getCallSoFar, release, settle: connection.settle });
@@ -273,7 +279,6 @@ export function useLiveCall({
     getCallSoFar,
     leave,
     limit: problem.limit,
-    metLabels,
     micBlocked: microphone.blocked,
     /** A call started again without the intro couldn't use the microphone: ask the learner. */
     microphoneProblem,

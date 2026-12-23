@@ -1,5 +1,5 @@
+import { type LiveCallScript } from "@zoonk/core/live-calls/live-call-script-contract";
 import { type CallEndingEvent } from "./live-call-ending-event";
-import { type LiveCallScript } from "./live-call-script";
 
 /**
  * How a live call ends, as one pure function of the clock and what happened. Google lets only the

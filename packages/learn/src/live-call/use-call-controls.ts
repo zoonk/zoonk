@@ -1,9 +1,10 @@
 "use client";
 
+import { type LiveCallScript } from "@zoonk/core/live-calls/live-call-script-contract";
 import { type RefObject, useCallback, useMemo, useRef, useState } from "react";
-import { type LiveCallScript, toTypedReplyCue } from "./live-call-script";
+import { toTypedReplyCue } from "./live-call-script";
 import { type LiveCallSession } from "./live-call-session";
-import { type CallSoFar, toCallCompletion } from "./live-call-so-far";
+import { type CallSoFar, toCallSummary } from "./live-call-so-far";
 import { type TranscriptTurn, addTypedReply, toConversationTurns } from "./live-call-transcript";
 
 export type LiveCallPhase = "connecting" | "ended" | "failed" | "idle" | "live";
@@ -114,6 +115,6 @@ export function useCallFinish({
   return useCallback(async () => {
     await settle();
     await release();
-    return toCallCompletion(getCallSoFar());
+    return toCallSummary(getCallSoFar());
   }, [getCallSoFar, release, settle]);
 }

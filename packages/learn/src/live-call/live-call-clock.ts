@@ -1,6 +1,6 @@
-import { type LanguageConversationSetup } from "@zoonk/core/language/conversations/conversation-contract";
+import { type LiveCallScript } from "@zoonk/core/live-calls/live-call-script-contract";
+import { type LiveCallSetup } from "@zoonk/core/live-calls/live-call-setup-contract";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
-import { type LiveCallScript } from "./live-call-script";
 
 /**
  * On this device's clock, from when the server's answer arrived: the time it said was left, so a
@@ -24,7 +24,7 @@ export function getCallLength({
 }: {
   answeredAt: number;
   callSeconds: number;
-  setup: Pick<LanguageConversationSetup, "continuesCall" | "script" | "seconds" | "talkSeconds">;
+  setup: Pick<LiveCallSetup, "continuesCall" | "script" | "seconds" | "talkSeconds">;
 }): CallLength {
   return {
     clockFrom: setup.continuesCall
@@ -37,7 +37,7 @@ export function getCallLength({
 }
 
 /** Of the cues due and not sent, only the latest goes: the ones a drop skipped are past. */
-export function takeDueExamCue({
+export function takeDueCue({
   cues,
   elapsedSeconds,
   sent,

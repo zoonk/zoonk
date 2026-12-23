@@ -37,14 +37,12 @@ export function LiveExample({ conversation }: { conversation: LanguageConversati
     finish: empty,
     getCallSoFar: () => ({
       connectionId: null,
-      examCuesSent: 0,
-      metLabels: [],
+      cuesSent: 0,
       spokenMs: 74_000,
       turns: turns.map((turn) => ({ ...turn, startMs: null, transcriptId: null })),
     }),
     leave: ignore,
     limit: null,
-    metLabels: [],
     micBlocked: false,
     microphoneProblem: null,
     muted: false,
@@ -68,7 +66,13 @@ export function LiveExample({ conversation }: { conversation: LanguageConversati
   };
 
   return (
-    <ConversationLive conversation={conversation} call={call} grading={false} onEnd={ignore} />
+    <ConversationLive
+      call={call}
+      conversation={conversation}
+      grading={false}
+      metLabels={[]}
+      onEnd={ignore}
+    />
   );
 }
 

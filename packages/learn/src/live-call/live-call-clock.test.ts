@@ -1,6 +1,6 @@
+import { type LiveCallScript } from "@zoonk/core/live-calls/live-call-script-contract";
 import { describe, expect, it } from "vitest";
-import { getCallLength, takeDueExamCue } from "./live-call-clock";
-import { type LiveCallScript } from "./live-call-script";
+import { getCallLength, takeDueCue } from "./live-call-clock";
 
 const SCRIPT = { cues: {}, timing: {} } as LiveCallScript;
 const ANSWERED_AT = 1_000_000;
@@ -35,7 +35,7 @@ describe(getCallLength, () => {
   });
 });
 
-describe(takeDueExamCue, () => {
+describe(takeDueCue, () => {
   const cues = [
     { atSeconds: 60, say: "first" },
     { atSeconds: 120, say: "second" },
@@ -43,20 +43,20 @@ describe(takeDueExamCue, () => {
   ];
 
   it("sends a cue once, when it's due", () => {
-    expect(takeDueExamCue({ cues, elapsedSeconds: 60, sent: 0 })).toStrictEqual({
+    expect(takeDueCue({ cues, elapsedSeconds: 60, sent: 0 })).toStrictEqual({
       cue: cues[0],
       sent: 1,
     });
 
-    expect(takeDueExamCue({ cues, elapsedSeconds: 61, sent: 1 })).toBeNull();
+    expect(takeDueCue({ cues, elapsedSeconds: 61, sent: 1 })).toBeNull();
   });
 
   it("sends only the latest of the cues that came due while the call was down", () => {
-    expect(takeDueExamCue({ cues, elapsedSeconds: 190, sent: 0 })).toStrictEqual({
+    expect(takeDueCue({ cues, elapsedSeconds: 190, sent: 0 })).toStrictEqual({
       cue: cues[2],
       sent: 3,
     });
 
-    expect(takeDueExamCue({ cues, elapsedSeconds: 190, sent: 3 })).toBeNull();
+    expect(takeDueCue({ cues, elapsedSeconds: 190, sent: 3 })).toBeNull();
   });
 });

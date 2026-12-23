@@ -1,7 +1,4 @@
-import {
-  type LanguageConversationCompletionInput,
-  type LanguageConversationView,
-} from "@zoonk/core/language/conversations/conversation-contract";
+import { type ConversationTurn } from "@zoonk/core/live-calls/conversation-turn-contract";
 import { MAX_SPOKEN_SECONDS } from "@zoonk/core/live-calls/conversation-turn-limits";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { type TranscriptTurn, joinTurns, toConversationTurns } from "./live-call-transcript";
@@ -14,63 +11,43 @@ import { type TranscriptTurn, joinTurns, toConversationTurns } from "./live-call
  */
 export type CallSoFar = {
   connectionId: string | null;
-  examCuesSent: number;
-  metLabels: string[];
+  /** How many of the task's timed cues went out. */
+  cuesSent: number;
   spokenMs: number;
   turns: TranscriptTurn[];
 };
 
-export function newCallSoFar(conversation: LanguageConversationView): CallSoFar {
-  return {
-    connectionId: null,
-    examCuesSent: 0,
-    metLabels: (conversation.objectives ?? [])
-      .filter((objective) => objective.met)
-      .map((objective) => objective.label),
-    spokenMs: 0,
-    turns: [],
-  };
-}
+export const NO_CALL_YET: CallSoFar = { connectionId: null, cuesSent: 0, spokenMs: 0, turns: [] };
+
+/** What a finished call saves. */
+export type CallSummary = {
+  connectionId: string;
+  spokenSeconds: number;
+  turns: ConversationTurn[];
+};
 
 /** Earlier turns lose their transcript, so the next session's words start turns of their own. */
 export function carryCallSoFar({
   before,
   connectionId,
-  examCuesSent,
+  cuesSent,
   live,
-  metLabels,
   spokenMs,
   turns,
 }: CallSoFar & { before: CallSoFar; live: boolean }): CallSoFar {
   if (!live && before.connectionId === null) {
-    return startCallOver(before);
+    return NO_CALL_YET;
   }
 
   return {
     connectionId: connectionId ?? before.connectionId,
-    examCuesSent,
-    metLabels,
+    cuesSent,
     spokenMs: before.spokenMs + spokenMs,
     turns: joinTurns(turns).map((turn) => ({ ...turn, startMs: null, transcriptId: null })),
   };
 }
 
-/** The goals stay met: the server keeps them for the conversation, whichever call met them. */
-export function startCallOver(before: CallSoFar): CallSoFar {
-  return {
-    connectionId: null,
-    examCuesSent: 0,
-    metLabels: before.metLabels,
-    spokenMs: 0,
-    turns: [],
-  };
-}
-
-export function toCallCompletion({
-  connectionId,
-  spokenMs,
-  turns,
-}: CallSoFar): Omit<LanguageConversationCompletionInput, "timeZone"> | null {
+export function toCallSummary({ connectionId, spokenMs, turns }: CallSoFar): CallSummary | null {
   if (!connectionId) {
     return null;
   }

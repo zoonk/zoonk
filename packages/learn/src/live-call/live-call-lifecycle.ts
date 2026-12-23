@@ -1,9 +1,9 @@
 "use client";
 import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
-import { type CallLimit } from "../../_components/help-limit-notice";
+import { type CallLimit } from "../_components/help-limit-notice";
 import { type LiveCallSession } from "./live-call-session";
 import { loadLiveCallSession } from "./load-live-call-session";
-import { type ConversationConnection } from "./use-call-connection";
+import { type CallConnection } from "./use-call-connection";
 import { type LiveCallPhase } from "./use-call-controls";
 import { type CallAudio, openCallAudio } from "./use-call-microphone";
 import { type CallEndReason, type CallReport } from "./use-call-report";
@@ -58,7 +58,7 @@ export async function openCall({
 }
 
 export function toConnectionError(
-  status: Exclude<ConversationConnection["status"], "ready">,
+  status: Exclude<CallConnection["status"], "ready">,
 ): LiveCallError {
   if (status === "failed" || status === "previousConnectionClosing") {
     return "connect";

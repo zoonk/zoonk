@@ -1,6 +1,5 @@
 "use client";
 
-import { type LanguageConversationView } from "@zoonk/core/language/conversations/conversation-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import {
@@ -12,9 +11,8 @@ import {
   PhoneOffIcon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useSentenceSpace } from "../../_utils/locale";
-import { SavingLine } from "./call-problem";
-import { CALL_MARK_CLASS, CharacterAvatar, callTurnClass } from "./conversation-parts";
+import { useSentenceSpace } from "../_utils/locale";
+import { CALL_MARK_CLASS, CharacterAvatar, callTurnClass } from "./character-row";
 import { type LiveCall } from "./use-live-call";
 
 function CallingMark() {
@@ -69,19 +67,15 @@ function useWrapUpLine({ call, name }: { call: LiveCall; name: string }) {
 
 type TurnState = { detail: string | null; mark: React.ReactNode; title: string };
 
-function useYourTurnDetail({
-  call,
-  conversation,
-}: {
+type CallTurnProps = {
   call: LiveCall;
-  conversation: LanguageConversationView;
-}) {
-  const t = useExtracted();
-  const { name } = conversation.character;
+  name: string;
+  /** What to do next on the call, offered while it's the person's turn. */
+  tip?: string | null;
+};
 
-  const next = conversation.examTask
-    ? undefined
-    : conversation.objectives?.find((objective) => !call.metLabels.includes(objective.label));
+function useYourTurnDetail({ call, name, tip }: CallTurnProps) {
+  const t = useExtracted();
 
   if (call.turn?.quietHint) {
     return t("Take your time.");
@@ -91,19 +85,12 @@ function useYourTurnDetail({
     return t("Answer {name} out loud.", { name });
   }
 
-  return next ? t("Tip: {goal}", { goal: next.description }) : null;
+  return tip ? t("Tip: {goal}", { goal: tip }) : null;
 }
 
-function useTurnState({
-  call,
-  conversation,
-}: {
-  call: LiveCall;
-  conversation: LanguageConversationView;
-}): TurnState {
+function useTurnState({ call, name, tip }: CallTurnProps): TurnState {
   const t = useExtracted();
-  const { name } = conversation.character;
-  const yourTurn = useYourTurnDetail({ call, conversation });
+  const yourTurn = useYourTurnDetail({ call, name, tip });
   const { turn } = call;
 
   if (call.reconnecting && call.phase !== "live") {
@@ -122,7 +109,10 @@ function useTurnState({
     return {
       detail: null,
       mark: <CharacterAvatar name={name} talking />,
-      title: t("{name} is saying goodbye", { name }),
+      title:
+        turn.reason === "left"
+          ? t("{name} is hanging up", { name })
+          : t("{name} is saying goodbye", { name }),
     };
   }
 
@@ -167,15 +157,9 @@ function useTurnState({
 }
 
 /** Plain text, read on demand: its flips are audible in the call already. */
-export function CallTurn({
-  call,
-  conversation,
-}: {
-  call: LiveCall;
-  conversation: LanguageConversationView;
-}) {
-  const state = useTurnState({ call, conversation });
-  const wrapUp = useWrapUpLine({ call, name: conversation.character.name });
+export function CallTurn({ call, name, tip }: CallTurnProps) {
+  const state = useTurnState({ call, name, tip });
+  const wrapUp = useWrapUpLine({ call, name });
   const detail = wrapUp ?? state.detail;
 
   return (
@@ -198,13 +182,13 @@ export function CallTurn({
 export function CallAnnouncer({
   call,
   ended,
-  grading,
   name,
+  saving,
 }: {
   call: LiveCall;
   ended: boolean;
-  grading: boolean;
   name: string;
+  saving: React.ReactNode;
 }) {
   const t = useExtracted();
   const space = useSentenceSpace();
@@ -216,7 +200,7 @@ export function CallAnnouncer({
         <>
           {t("Call ended")}
           {space}
-          <SavingLine grading={grading} />
+          {saving}
         </>
       );
     }
@@ -267,10 +251,11 @@ export function CallControls({
   onHelp,
 }: {
   call: LiveCall;
-  /** "dialog" where Help opens the phrases in a sheet, not beside the call. */
+  /** "dialog" where Help opens in a sheet, not beside the call. */
   helpPopup?: "dialog";
   onEnd: () => void;
-  onHelp: () => void;
+  /** Left out, the call offers no help. */
+  onHelp?: () => void;
 }) {
   const t = useExtracted();
   const isOff = call.micBlocked || call.muted;
@@ -278,18 +263,20 @@ export function CallControls({
 
   return (
     <div className="flex gap-2">
-      <CallControl
-        aria-haspopup={helpPopup}
-        label={t({
-          description:
-            "[call-hints] The control that reveals suggested phrases during a practice call.",
-          id: "callHintsHelp",
-          message: "Help",
-        })}
-        onClick={onHelp}
-      >
-        <LifeBuoyIcon aria-hidden="true" />
-      </CallControl>
+      {onHelp && (
+        <CallControl
+          aria-haspopup={helpPopup}
+          label={t({
+            description:
+              "[call-hints] The control that reveals suggested phrases during a practice call.",
+            id: "callHintsHelp",
+            message: "Help",
+          })}
+          onClick={onHelp}
+        >
+          <LifeBuoyIcon aria-hidden="true" />
+        </CallControl>
+      )}
       <CallControl
         aria-pressed={call.muted}
         disabled={!canMute}

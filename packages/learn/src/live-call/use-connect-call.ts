@@ -1,15 +1,16 @@
 "use client";
 
 import { type ConversationTurn } from "@zoonk/core/live-calls/conversation-turn-contract";
+import { type LiveCallSetup } from "@zoonk/core/live-calls/live-call-setup-contract";
 import { type RefObject, useCallback, useEffect, useRef } from "react";
-import { type CallLimit } from "../../_components/help-limit-notice";
-import { type MicrophoneProblem } from "../../speech/use-voice-recorder";
+import { type CallLimit } from "../_components/help-limit-notice";
+import { type MicrophoneProblem } from "../speech/use-voice-recorder";
 import { type CallLength } from "./live-call-clock";
 import { type LiveCallError, openCall, toConnectionError } from "./live-call-lifecycle";
 import { type LiveCallSession } from "./live-call-session";
 import { type LiveCallEvent } from "./live-call-wire";
 import { type SpeechSample } from "./speech-activity";
-import { type LiveCallSetup, type useCallConnection } from "./use-call-connection";
+import { type useCallConnection } from "./use-call-connection";
 import { type LiveCallPhase } from "./use-call-controls";
 import { type CallAudio, type TappedCallAudio } from "./use-call-microphone";
 

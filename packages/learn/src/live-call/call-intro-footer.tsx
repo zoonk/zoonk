@@ -1,14 +1,13 @@
 "use client";
-import { type LanguageConversationIntro } from "@zoonk/core/language/conversations/checkpoint-call-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { useTakingLong } from "@zoonk/ui/hooks/use-taking-long";
 import { HELD_ASK_ATTRIBUTE } from "@zoonk/ui/lib/held-press-controls";
 import { useExtracted } from "next-intl";
 import { useLayoutEffect, useRef, useState } from "react";
-import { StatusRegion } from "../../_components/status-region";
-import { TaskActions } from "../../_components/task-layout";
-import { TaskMainButton } from "../../shell/task-frame";
-import { type MicrophoneProblem } from "../../speech/use-voice-recorder";
+import { StatusRegion } from "../_components/status-region";
+import { TaskActions } from "../_components/task-layout";
+import { TaskMainButton } from "../shell/task-frame";
+import { type MicrophoneProblem } from "../speech/use-voice-recorder";
 import { CallReason } from "./call-reason";
 import { loadLiveCallSession } from "./load-live-call-session";
 import { useCallLeave } from "./use-call-leave";
@@ -18,11 +17,6 @@ type CallIntroFooterState = "failed" | "idle" | "starting";
 
 /** Long enough for a microphone already allowed to answer without a prompt. */
 const PROMPT_SHOWN_MS = 300;
-
-/** An examiner isn’t someone the learner calls, so exams keep "Start call". */
-function callsCharacter(conversation: Pick<LanguageConversationIntro, "examTask" | "kind">) {
-  return !conversation.examTask && conversation.kind !== "speakingMock";
-}
 
 function preloadLiveCall() {
   void loadLiveCallSession();
@@ -95,19 +89,21 @@ function useMicrophoneAsk({
  * Its status region is mounted from the start, so a line that replaces a refused Start is read out.
  */
 export function CallIntroFooter({
-  conversation,
+  callsCharacter,
   microphoneProblem = null,
+  name,
   onStart,
   start,
 }: {
-  conversation: Pick<LanguageConversationIntro, "character" | "examTask" | "kind">;
+  /** The button names who is called; an examiner isn’t someone a person calls. */
+  callsCharacter: boolean;
   microphoneProblem?: MicrophoneProblem | null;
+  name: string;
   onStart: (audio: CallAudio) => void;
   start: CallIntroFooterState;
 }) {
   const t = useExtracted();
   const microphone = useMicrophoneAsk({ onAudio: onStart, problem: microphoneProblem });
-  const { name } = conversation.character;
   const status = useRef<HTMLDivElement>(null);
 
   // Focus the explanation before the frame hands focus from the removed button to the bar.
@@ -145,7 +141,7 @@ export function CallIntroFooter({
         </TaskActions>
       ) : (
         <CallIntroActions
-          callsCharacter={callsCharacter(conversation)}
+          callsCharacter={callsCharacter}
           name={name}
           onStart={microphone.call}
           start={microphone.asking ? "starting" : start}

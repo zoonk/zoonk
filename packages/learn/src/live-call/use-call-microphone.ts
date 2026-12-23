@@ -7,7 +7,7 @@ import {
   type MicrophoneProblem,
   getMicrophoneProblem,
   stopTracks,
-} from "../../speech/use-voice-recorder";
+} from "../speech/use-voice-recorder";
 import { type SpeechSample, sampleSpeech } from "./speech-activity";
 
 /** Called on fail, end and close; an AudioContext closes only once. */

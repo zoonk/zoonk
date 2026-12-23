@@ -1,6 +1,4 @@
-import { type LanguageConversationSetup } from "@zoonk/core/language/conversations/conversation-contract";
-
-export type LiveCallScript = LanguageConversationSetup["script"];
+import { type LiveCallScript } from "@zoonk/core/live-calls/live-call-script-contract";
 
 /** The setup's typed-reply cue ends where the reply goes, quoted so it reads as data. */
 export function toTypedReplyCue(script: LiveCallScript, reply: string): string {

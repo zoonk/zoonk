@@ -1,4 +1,4 @@
-import { type MicrophoneProblem } from "../../speech/use-voice-recorder";
+import { type MicrophoneProblem } from "../speech/use-voice-recorder";
 import { type LiveCallError } from "./live-call-lifecycle";
 import { type LiveCallPhase } from "./use-call-controls";
 
