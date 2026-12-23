@@ -5486,9 +5486,9 @@ msgid "When do reminders come?"
 msgstr "Kiedy dostaję przypomnienia?"
 
 #: src/components/marketing/pages/study-reminders.tsx
-msgctxt "marketing.Nd8pMs"
-msgid "By email for now. The iPhone and Android apps, coming soon, will bring notifications."
-msgstr "Na razie e-mailem. Wkrótce aplikacje na iPhone’a i Androida będą wysyłać powiadomienia."
+msgctxt "marketing.3q1sQA"
+msgid "Yes, with the Zoonk app for iPhone. The Android app is coming soon. Without an app, reminders come by email."
+msgstr "Tak, przez aplikację Zoonk na iPhone’a. Aplikacja na Androida pojawi się wkrótce. Bez aplikacji przypomnienia dostajesz e-mailem."
 
 #: src/components/marketing/pages/study-reminders.tsx
 msgctxt "marketing.D1zdso"

@@ -91,7 +91,7 @@ export async function getStudyRemindersPage(): Promise<FeaturePageContent> {
       },
       {
         answer: t(
-          "By email for now. The iPhone and Android apps, coming soon, will bring notifications.",
+          "Yes, with the Zoonk app for iPhone. The Android app is coming soon. Without an app, reminders come by email.",
         ),
         id: "phone",
         question: t("Do you send notifications to my phone?"),

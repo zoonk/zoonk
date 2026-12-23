@@ -4503,7 +4503,7 @@ msgstr "해안선을 보고 나라 찾기"
 #: src/components/marketing/pages/hands-on-tools.tsx
 msgctxt "marketing.EFWGgA"
 msgid "Maps"
-msgstr "마인드맵"
+msgstr "지도"
 
 #: src/components/marketing/pages/hands-on-tools.tsx
 #: src/components/marketing/pages/short-lessons.tsx
@@ -5486,9 +5486,9 @@ msgid "When do reminders come?"
 msgstr "알림은 언제 받을 수 있나요?"
 
 #: src/components/marketing/pages/study-reminders.tsx
-msgctxt "marketing.Nd8pMs"
-msgid "By email for now. The iPhone and Android apps, coming soon, will bring notifications."
-msgstr "현재는 이메일로 알려 드려요. 곧 출시될 iPhone 및 Android 앱에서는 알림을 받을 수 있어요."
+msgctxt "marketing.3q1sQA"
+msgid "Yes, with the Zoonk app for iPhone. The Android app is coming soon. Without an app, reminders come by email."
+msgstr "네, iPhone용 Zoonk 앱으로 받을 수 있어요. Android 앱도 곧 출시돼요. 앱이 없어도 이메일로 알림을 받을 수 있어요."
 
 #: src/components/marketing/pages/study-reminders.tsx
 msgctxt "marketing.D1zdso"

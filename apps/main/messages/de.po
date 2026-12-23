@@ -4503,7 +4503,7 @@ msgstr "Finde ein Land anhand seiner Küste"
 #: src/components/marketing/pages/hands-on-tools.tsx
 msgctxt "marketing.EFWGgA"
 msgid "Maps"
-msgstr "Mindmaps"
+msgstr "Karten"
 
 #: src/components/marketing/pages/hands-on-tools.tsx
 #: src/components/marketing/pages/short-lessons.tsx
@@ -5486,9 +5486,9 @@ msgid "When do reminders come?"
 msgstr "Wann kommen meine Erinnerungen?"
 
 #: src/components/marketing/pages/study-reminders.tsx
-msgctxt "marketing.Nd8pMs"
-msgid "By email for now. The iPhone and Android apps, coming soon, will bring notifications."
-msgstr "Vorerst per E-Mail. Die iPhone- und Android-Apps kommen bald und bringen Benachrichtigungen mit."
+msgctxt "marketing.3q1sQA"
+msgid "Yes, with the Zoonk app for iPhone. The Android app is coming soon. Without an app, reminders come by email."
+msgstr "Ja, mit der Zoonk-App für iPhone. Die Android-App kommt bald. Ohne App erhältst du Erinnerungen per E-Mail."
 
 #: src/components/marketing/pages/study-reminders.tsx
 msgctxt "marketing.D1zdso"
