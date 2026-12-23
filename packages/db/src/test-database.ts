@@ -6,6 +6,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { isProcessRunning } from "@zoonk/utils/process";
 import { Client } from "pg";
+import { giveToAppRole } from "./app-role";
 import {
   TEST_RUN_DATABASE_MARKER,
   getTestEnvironment,
@@ -301,7 +302,10 @@ async function assertMigrationMatch({
 }
 
 /** Refuses a copy whose migrations differ from the repository's: tests never use an old schema. */
-async function setup(seed?: SeededTemplate): Promise<() => Promise<void>> {
+async function setup({
+  asApp = false,
+  seed,
+}: { asApp?: boolean; seed?: SeededTemplate } = {}): Promise<() => Promise<void>> {
   const templateUrl = getTestEnvironment("test").DATABASE_URL_UNPOOLED;
   const copyUrl = getTestRunEnvironment().DATABASE_URL_UNPOOLED;
   const template = getDatabaseName(templateUrl);
@@ -339,6 +343,11 @@ async function setup(seed?: SeededTemplate): Promise<() => Promise<void>> {
 
   try {
     await assertMigrationMatch({ template, url: copyUrl });
+
+    if (asApp) {
+      await withClient({ run: giveToAppRole, url: copyUrl });
+    }
+
     return teardown;
   } catch (error) {
     await teardown();
@@ -346,8 +355,9 @@ async function setup(seed?: SeededTemplate): Promise<() => Promise<void>> {
   }
 }
 
-export function setupSeededTestDatabase(seed: SeededTemplate): Promise<() => Promise<void>> {
-  return setup(seed);
+/** For a config that takes `getAppRunEnvironment`. */
+export function setupAppTestDatabase(seed?: SeededTemplate): Promise<() => Promise<void>> {
+  return setup({ asApp: true, seed });
 }
 
 export default function setupTestDatabase(): Promise<() => Promise<void>> {

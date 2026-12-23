@@ -10,7 +10,7 @@ generatorHelper.generatorHandler({
       throw new Error("Schema metadata needs an output directory");
     }
 
-    const models = dmmf.datamodel.models.map(({ name, fields, primaryKey }) => ({
+    const models = dmmf.datamodel.models.map(({ dbName, name, fields, primaryKey }) => ({
       fields: fields.map(
         ({ name: fieldName, kind, type, isList, isRequired, isId, nativeType }) => ({
           isId,
@@ -24,6 +24,7 @@ generatorHelper.generatorHandler({
       ),
       name,
       primaryKey: primaryKey?.fields ?? [],
+      table: dbName ?? name,
     }));
 
     const enums = dmmf.datamodel.enums.map(({ name, values }) => ({

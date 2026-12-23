@@ -365,6 +365,7 @@
       "files": [
         "apps/brands/src/components/home-*.tsx",
         "apps/main/src/components/brands/**/*.tsx",
+        "apps/schools/src/app/*/(site)/**/*.tsx",
         "apps/schools/src/components/site/**/*.tsx",
         "apps/main/src/components/catalog-site/**/*.tsx",
         "apps/main/src/components/marketing/**/*.tsx"
