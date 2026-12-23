@@ -60,11 +60,13 @@ export function DocNavBar({ current, map }: NavProps) {
       </button>
       <nav
         aria-label={GUIDE_NAME}
-        className="brands-doc-nav brands-doc-sheet st-wrap"
+        className="brands-doc-nav brands-doc-sheet"
         id={PAGES_ID}
         popover="auto"
       >
-        <DocNavLinks current={current} map={map} />
+        <div className="st-wrap">
+          <DocNavLinks current={current} map={map} />
+        </div>
       </nav>
     </div>
   );

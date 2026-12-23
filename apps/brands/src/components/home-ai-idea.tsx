@@ -119,10 +119,10 @@ export function AIIdea() {
       lead={t({
         description: "Under “No time to write? Ask your AI.”",
         message:
-          "Claude, ChatGPT, Grok or Muse reads your help pages, manuals and tickets, writes the lessons and keeps them up to date. You approve.",
+          "Claude, ChatGPT, Grok or Muse reads your help pages, manuals and tickets, writes the lessons and updates them. You approve.",
       })}
       scene={
-        <Scene height={880} phone={760}>
+        <Scene height={880} phone={830}>
           <CourseChat />
           <UpdateChat />
         </Scene>

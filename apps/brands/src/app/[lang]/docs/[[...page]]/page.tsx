@@ -4,6 +4,7 @@ import { DocArticle } from "@/docs/doc-article";
 import { getDocMap } from "@/docs/doc-map";
 import { DocNav, DocNavBar } from "@/docs/doc-nav";
 import { findDocSlug, readDoc } from "@/docs/docs";
+import { LoadGuide } from "@/docs/load-guide";
 import { DOC_SLUGS, getDocPath } from "@/docs/slugs";
 import { BRANDS_URL } from "@zoonk/utils/url";
 import { type Metadata } from "next";
@@ -61,6 +62,7 @@ export default async function DocPage({ params }: Props) {
         </main>
       </div>
       <SiteFooter />
+      <LoadGuide />
     </div>
   );
 }

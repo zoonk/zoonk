@@ -168,8 +168,8 @@ msgstr ""
 
 #. Under “No time to write? Ask your AI.”
 #: src/components/home-ai-idea.tsx
-msgctxt "nzXUwy"
-msgid "Claude, ChatGPT, Grok or Muse reads your help pages, manuals and tickets, writes the lessons and keeps them up to date. You approve."
+msgctxt "KNvNLR"
+msgid "Claude, ChatGPT, Grok or Muse reads your help pages, manuals and tickets, writes the lessons and updates them. You approve."
 msgstr ""
 
 #. After saying a company's own AI can write its lessons: a company that connects no AI gets everything written by us.

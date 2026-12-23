@@ -1,7 +1,10 @@
 /* What only the companies' site has: its wordmark, a company's mark, and the two price cards. */
 
 .brands-home {
+  @apply hit-area;
+  position: relative;
   display: inline-flex;
+  width: fit-content;
   align-items: center;
   gap: 12px;
   border-radius: 12px;
@@ -322,6 +325,20 @@
     }
   }
 
+  /* A list of pages is a list to tap. */
+  & ul > li:has(> a:first-child) {
+    margin-block: 12px;
+
+    @media (width < 64rem) {
+      margin-block: 16px;
+    }
+
+    & > a {
+      @apply hit-area;
+      position: relative;
+    }
+  }
+
   & a {
     font-weight: 500;
     text-decoration: underline;
@@ -379,7 +396,7 @@
   gap: 8px;
   margin-block: 16px;
   padding: 14px 10px 14px 20px;
-  border-radius: 16px;
+  border-radius: 18px;
   background: var(--st-fill);
 
   & pre {
@@ -424,7 +441,7 @@
   margin-block: 16px;
   padding: 14px 20px;
   border: 1px solid var(--st-line2);
-  border-radius: 16px;
+  border-radius: 18px;
 
   & figcaption {
     display: flex;
