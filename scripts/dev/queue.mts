@@ -1,24 +1,16 @@
 import { spawnSync } from "node:child_process";
-import {
-  appendFileSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  readdirSync,
-  rmSync,
-  statSync,
-  writeFileSync,
-} from "node:fs";
+import { appendFileSync, mkdirSync, readFileSync } from "node:fs";
 import { availableParallelism, homedir, totalmem } from "node:os";
 import { join } from "node:path";
-import { setTimeout as sleep } from "node:timers/promises";
 import { isJsonObject } from "../../packages/utils/src/json.ts";
-import { isProcessRunning } from "../../packages/utils/src/process.ts";
-import { applyCommandExit, getPnpmCommand, runForegroundCommand } from "./process.mts";
+import {
+  applyCommandExit,
+  getPnpmCommand,
+  getTypedLaunch,
+  runForegroundCommand,
+} from "./process.mts";
+import { joinLine } from "./ticket-line.mts";
 
-const HEARTBEAT_MS = 2000;
-// A running process whose ticket went this long without a heartbeat reused a finished job's PID.
-const ABANDONED_TICKET_MS = 600_000;
 const GIGABYTE = 1024 ** 3;
 // EX_TEMPFAIL: the job didn't run, and can run later or elsewhere.
 const BUSY_EXIT_CODE = 75;
@@ -30,7 +22,7 @@ const MAX_JOB_CORES = 6;
 const ROUND = 10;
 
 const defaultDirectory = join(homedir(), ".cache", "zoonk", "queue");
-const directory = process.env.ZOONK_QUEUE_DIR ?? defaultDirectory;
+export const queueDirectory = process.env.ZOONK_QUEUE_DIR ?? defaultDirectory;
 
 const logDirectory =
   process.env.ZOONK_QUEUE_LOG_DIR ??
@@ -103,45 +95,6 @@ function recordQueueEvent(event: QueueEvent): void {
 
 const roundTenth = (value: number) => Math.round(value * ROUND) / ROUND;
 
-type Ticket = { createdAt: number; name: string };
-
-function readLiveTicket({ name, now }: { name: string; now: number }): Ticket | undefined {
-  const stats = statSync(join(directory, name), { throwIfNoEntry: false });
-  const pid = Number(name.split("-")[1]);
-
-  if (!stats || now - stats.mtimeMs > ABANDONED_TICKET_MS || !isProcessRunning(pid)) {
-    return undefined;
-  }
-
-  return { createdAt: stats.birthtimeMs, name };
-}
-
-/** Ordered by when each ticket appeared, so a job joins the line the moment others can see it. */
-function getLiveTickets(): string[] {
-  const now = Date.now();
-  const names = readdirSync(directory);
-  const live = names.flatMap((name) => readLiveTicket({ name, now }) ?? []);
-
-  for (const name of names.filter((ticket) => !live.some((alive) => alive.name === ticket))) {
-    rmSync(join(directory, name), { force: true });
-  }
-
-  return live
-    .toSorted(
-      (first, second) =>
-        first.createdAt - second.createdAt || first.name.localeCompare(second.name),
-    )
-    .map((ticket) => ticket.name);
-}
-
-function getPosition({ path, ticket }: { path: string; ticket: string }): number {
-  if (!existsSync(path)) {
-    writeFileSync(path, "");
-  }
-
-  return getLiveTickets().indexOf(ticket);
-}
-
 function stopForGitHub({ ahead, workflow }: { ahead: number; workflow: string }): never {
   const branch =
     spawnSync("git", ["branch", "--show-current"], { encoding: "utf8" }).stdout?.trim() ||
@@ -178,13 +131,7 @@ export async function waitForTurn({
     return undefined;
   }
 
-  mkdirSync(directory, { recursive: true });
-  const ticket = `${Date.now()}-${process.pid}`;
-  const path = join(directory, ticket);
-  writeFileSync(path, "");
-
-  const heartbeat = setInterval(() => writeFileSync(path, ""), HEARTBEAT_MS);
-  heartbeat.unref();
+  const line = joinLine({ directory: queueDirectory });
 
   const state: { grantedAt?: number; released: boolean; waited: number } = {
     released: false,
@@ -197,8 +144,7 @@ export async function waitForTurn({
     }
 
     state.released = true;
-    clearInterval(heartbeat);
-    rmSync(path, { force: true });
+    line.leave();
     process.off("exit", onExit);
 
     if (state.grantedAt !== undefined) {
@@ -221,8 +167,7 @@ export async function waitForTurn({
   }
 
   process.once("exit", onExit);
-  const started = performance.now();
-  let ahead = getPosition({ path, ticket });
+  const ahead = line.getAhead()?.length ?? 0;
 
   if (github && ahead >= queueSlots) {
     recordQueueEvent({
@@ -243,30 +188,13 @@ export async function waitForTurn({
     process.stderr.write(`Waiting for a turn: ${ahead} jobs ahead, ${queueSlots} run at once.\n`);
   }
 
-  while (ahead < 0 || ahead >= queueSlots) {
-    // oxlint-disable-next-line no-await-in-loop -- polls until a slot frees up
-    await sleep(HEARTBEAT_MS);
-    ahead = getPosition({ path, ticket });
-  }
-
+  state.waited = await line.waitSeconds((tickets) => tickets.length < queueSlots);
   state.grantedAt = performance.now();
-  state.waited = (state.grantedAt - started) / 1000;
-
-  if (state.waited > 1) {
-    process.stderr.write(`Got a turn after ${state.waited.toFixed(0)}s.\n`);
-  }
 
   return {
-    environment: { ZOONK_QUEUE_CORES: String(queueJobCores), ZOONK_QUEUE_TICKET: ticket },
+    environment: { ZOONK_QUEUE_CORES: String(queueJobCores), ZOONK_QUEUE_TICKET: line.ticket },
     release,
   };
-}
-
-/** `pnpm -w dev:queue` runs from the root, so the queued command goes back to where it was typed. */
-function getQueuedCommandDirectory(environment: NodeJS.ProcessEnv, cwd: string): string {
-  return environment.npm_lifecycle_event === "dev:queue" && environment.INIT_CWD
-    ? environment.INIT_CWD
-    : cwd;
 }
 
 /** Whether pnpm appended arguments to the script that started this, such as a file to test. */
@@ -303,14 +231,12 @@ async function runQueue(): Promise<void> {
 
   if (command) {
     const pnpm = getPnpmCommand(process.env);
-    // These say how this queue was launched, so a queued step inside the job (a Makefile's) can't
-    // mistake them for its own launch and run from this one's folder.
-    const { INIT_CWD: _initCwd, npm_lifecycle_event: _event, ...environment } = process.env;
+    const { currentDirectory, environment } = getTypedLaunch("dev:queue");
 
     const result = await runForegroundCommand({
       args: [...pnpm.args, "exec", command, ...args],
       command: pnpm.command,
-      currentDirectory: getQueuedCommandDirectory(process.env, process.cwd()),
+      currentDirectory,
       environment: { ...environment, ...turn?.environment },
     });
 

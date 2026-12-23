@@ -9,6 +9,11 @@ const LOAD_KINDS: LoadKind[] = [
     label: "Browsers (E2E, browser tests, captures, page checks, videos)",
     pattern: /chrome-headless|Chromium|Google Chrome for Testing|ms-playwright/u,
   },
+  {
+    id: "render",
+    label: "3D renders (Blender)",
+    pattern: /(?:^|\/)(?:Blender|blender|MTLCompilerService)(?: |$)/u,
+  },
   { id: "video", label: "Video encoding (ffmpeg)", pattern: /(?:^|\/)ffmpeg(?: |$)/u },
   {
     id: "ios-simulator",
