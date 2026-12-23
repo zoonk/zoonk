@@ -9,8 +9,11 @@ const AUTOLINK_TEXT = /:\/\/|www|@/iu;
 /** Without any of these, nothing in a text can become a link. */
 const LINK_SIGN = /[[<@&]|www|http/iu;
 
-/** The parser's time grows with the square of how deep quotes and lists nest on one line. */
+/** The parser's time grows with the square of how deep quotes and lists nest on one line… */
 const DEEP_NESTING = /^(?:[ \t]*(?:>|(?:[-+*]|\d{1,9}[.)])[ \t])){21}/mu;
+
+/** …and of how many emphasis marks one paragraph has. */
+const MAX_EMPHASIS_MARKS = 1000;
 
 /**
  * GFM finds some addresses in plain text only after parsing, and what it makes of them has no place
@@ -243,6 +246,15 @@ function toCodeBlock(markdown: string): string {
   return `${fence}text\n${markdown}\n${fence}`;
 }
 
+function isTangled(markdown: string): boolean {
+  return (
+    DEEP_NESTING.test(markdown) ||
+    markdown
+      .split(/\n[ \t]*\n/u)
+      .some((paragraph) => (paragraph.match(/[*_~]+/gu)?.length ?? 0) > MAX_EMPHASIS_MARKS)
+  );
+}
+
 /**
  * Every link `isAllowed` rejects becomes its label, images their escaped alt text, and raw HTML and
  * link definitions go; everything else stays as written. Removing a link can make a new one, so it
@@ -259,8 +271,8 @@ export function keepAllowedMarkdownLinks({
     return { kept: [], markdown, removed: [] };
   }
 
-  if (DEEP_NESTING.test(markdown)) {
-    return { kept: [], markdown: toCodeBlock(markdown), removed: ["nested"] };
+  if (isTangled(markdown)) {
+    return { kept: [], markdown: toCodeBlock(markdown), removed: ["tangled"] };
   }
 
   const removed: string[] = [];

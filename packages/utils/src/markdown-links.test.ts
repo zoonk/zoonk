@@ -79,6 +79,14 @@ describe(keepAllowedMarkdownLinks, () => {
     expect(result.kept).toStrictEqual([]);
   });
 
+  it.each(["> - ", "_*"])("saves an answer made of %j in time, as plain text", (part) => {
+    const start = performance.now();
+    const { markdown } = sanitize(`${part.repeat(5000)}[x](https://example.com)`);
+
+    expect(performance.now() - start).toBeLessThan(1000);
+    expect(readLinks(markdown)).toStrictEqual([]);
+  });
+
   it("turns images into their alt text and removes raw HTML", () => {
     const { markdown } = sanitize(
       'Look: ![a diagram](https://example.com/a.png) and <a href="https://example.com">here</a>.',
