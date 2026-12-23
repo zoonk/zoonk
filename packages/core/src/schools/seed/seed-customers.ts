@@ -5,8 +5,9 @@ import { normalizeString } from "@zoonk/utils/string";
 import { type ContractPrice } from "../../contracts/contract-terms";
 import { addMonths } from "../../contracts/payment-days";
 import { type MonthlyUse } from "../staff/monthly-use";
+import { seededId } from "./seeded-ids";
 import { type SeededContract } from "./write-contract";
-import { seededId, writeSchool } from "./write-school";
+import { writeSchool } from "./write-school";
 
 const LATE_DAYS = 21;
 const TRIAL_DAYS_LEFT = 9;

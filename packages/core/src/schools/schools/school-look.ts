@@ -1,6 +1,7 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { defineSchoolChange, defineSchoolRead } from "../access/define-school-capability";
+import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
+import { digestSecret } from "../access/seal";
 
 const MAX_NAME = 120;
 
@@ -38,6 +39,40 @@ export const changeSchoolLook = defineSchoolChange({
 
     const after = await db.school.update({
       data: { color, name },
+      select: LOOK,
+      where: { id: school.id },
+    });
+
+    return { after, before, output: after };
+  },
+  target: ({ schoolId }) => ({ school: schoolId }),
+});
+
+/** Only `changeCrest` makes one, for the picture it has just stored for this school. */
+export function signCrest({ crestUrl, schoolId }: { crestUrl: string; schoolId: string }): string {
+  return digestSecret(`crest:${schoolId}:${crestUrl}`);
+}
+
+/** The picture itself is stored first, by `changeCrest`. An address anyone else sends is refused. */
+export const changeSchoolCrest = defineSchoolChange({
+  area: "settings",
+  input: z.strictObject({
+    crest: z.strictObject({ proof: z.string(), url: z.url() }).nullable(),
+    schoolId: uuidSchema(),
+  }),
+  name: "changeSchoolCrest",
+  output: lookSchema,
+  run: async ({ db, school }, { crest }) => {
+    const crestUrl = crest?.url ?? null;
+
+    if (crest && crest.proof !== signCrest({ crestUrl: crest.url, schoolId: school.id })) {
+      return refuse("notOurs");
+    }
+
+    const before = await db.school.findUniqueOrThrow({ select: LOOK, where: { id: school.id } });
+
+    const after = await db.school.update({
+      data: { crestUrl },
       select: LOOK,
       where: { id: school.id },
     });

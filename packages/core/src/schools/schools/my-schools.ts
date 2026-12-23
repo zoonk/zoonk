@@ -1,13 +1,18 @@
 import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cookies } from "next/headers";
+import { SCHOOL_AREAS, type SchoolAction, type SchoolArea } from "../access/areas";
+import { givesArea } from "../access/covers";
+import { listGrants } from "../access/grants";
+import { openSchools } from "../access/in-schools";
 import { getSchoolReader } from "../access/reader";
 import { type SchoolFacts } from "../access/school-facts";
+import { checkPlan } from "../plans/school-plan";
 
 /** Which school's lists someone sees first. Never who may see them, and never what a change is for. */
-export const CURRENT_SCHOOL_COOKIE = "zoonk-current-school";
+const CURRENT_SCHOOL_COOKIE = "zoonk-current-school";
 
-export type MySchool = Pick<SchoolFacts, "color" | "crestUrl" | "id" | "kind" | "name">;
+type MySchool = Pick<SchoolFacts, "color" | "crestUrl" | "id" | "kind" | "name">;
 
 type MySchools = {
   /** Null for someone in no school yet. */
@@ -49,4 +54,59 @@ export async function getMySchools(): Promise<MySchools | null> {
     kind: caller.kind,
     schools: mine,
   };
+}
+
+const AREAS = Object.keys(SCHOOL_AREAS).filter((area): area is SchoolArea => area in SCHOOL_AREAS);
+
+export type SchoolAreas = Partial<Record<SchoolArea, SchoolAction>>;
+
+/**
+ * What the staff of a school may open there with the plan it has, so a menu shows only that. It opens nothing: each page and
+ * each change asks for itself.
+ */
+export async function getMyAreas({ schoolId }: { schoolId: string }): Promise<SchoolAreas> {
+  "use cache: private";
+
+  const reader = await getSchoolReader();
+
+  if (!reader || reader.caller.kind !== "adult") {
+    return {};
+  }
+
+  const { caller, schools } = reader;
+  const read = schools.map(({ id }) => id);
+
+  const grants = await openSchools({ read, writes: false }, ({ db }) =>
+    listGrants({ caller, db, now: new Date(), schools }),
+  );
+
+  const here = grants.filter(
+    (grant) =>
+      grant.audience === "staff" &&
+      (grant.reach.kind === "school"
+        ? grant.reach.schoolIds.includes(schoolId)
+        : grant.schoolId === schoolId),
+  );
+
+  const school = schools.find(({ id }) => id === schoolId);
+
+  const can = (area: SchoolArea, action: SchoolAction) => {
+    const asked = { action, area, audiences: ["staff"] } as const;
+
+    return (
+      school !== undefined &&
+      checkPlan(school.plan, asked) === "open" &&
+      here.some((grant) => givesArea({ asked, grant, schools }))
+    );
+  };
+
+  return Object.fromEntries(
+    AREAS.flatMap((area): [SchoolArea, SchoolAction][] => {
+      if (can(area, "change")) {
+        return [[area, "change"]];
+      }
+
+      return can(area, "see") ? [[area, "see"]] : [];
+    }),
+  );
 }

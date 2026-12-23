@@ -138,6 +138,7 @@ export type {
   SchoolLogin,
   SchoolMessage,
   SchoolPerson,
+  SchoolReach,
   SchoolReceipt,
   SchoolRole,
   SchoolSession,

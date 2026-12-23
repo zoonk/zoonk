@@ -49,6 +49,11 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: [],
     input: ({ personId }) => ({ personId, words: "It's sesame, not peanuts" }),
   },
+  changeSchoolCrest: {
+    can: ["principal"],
+    canElsewhere: ["principal"],
+    input: ({ schoolId }) => ({ crest: null, schoolId }),
+  },
   changeSchoolLook: {
     can: ["principal"],
     canElsewhere: ["principal"],
