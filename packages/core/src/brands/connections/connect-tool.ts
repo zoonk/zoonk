@@ -89,6 +89,6 @@ export async function decideConnection({
     return { status: actor.status === "unauthorized" ? "unauthorized" : "notFound" };
   }
 
-  const url = await acceptConnection({ ...request, organizationId });
+  const url = await acceptConnection({ ...request, organizationId: actor.organizationId });
   return url ? { status: "done", url } : { status: "expired" };
 }
