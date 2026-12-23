@@ -1,3 +1,4 @@
+import { prisma } from "@zoonk/db";
 import { type GenericEndpointContext } from "better-auth";
 import { betterAuth } from "better-auth/minimal";
 import { describe, expect, it, vi } from "vitest";
@@ -84,6 +85,24 @@ describe("sign-in events", () => {
       [{ name: "sign-up", userId }],
       [{ method: "otp", name: "sign-in", userId }],
       [{ method: "otp", name: "sign-in", userId }],
+    ]);
+  });
+
+  it("keeps on the session how somebody signed in, which a proof of training has to say", async () => {
+    const [withCode, { guestId }] = await Promise.all([
+      signInWithEmailCode(createTestEmail()),
+      signInAsGuest(),
+    ]);
+
+    const sessions = await prisma.session.findMany({
+      orderBy: { signedInWith: { nulls: "last", sort: "asc" } },
+      select: { signedInWith: true, userId: true },
+      where: { userId: { in: [withCode, guestId] } },
+    });
+
+    expect(sessions).toStrictEqual([
+      { signedInWith: "otp", userId: withCode },
+      { signedInWith: null, userId: guestId },
     ]);
   });
 

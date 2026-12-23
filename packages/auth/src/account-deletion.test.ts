@@ -93,6 +93,59 @@ describe(deleteUserDependenciesBeforeAuthDelete, () => {
     ).resolves.toStrictEqual([{ userId: other.id }]);
   });
 
+  it("leaves the learner on the list of the company they work at, with no account behind the name", async () => {
+    const [user, other] = await Promise.all([createTestUser(), createTestUser()]);
+
+    const { id: organizationId } = await prisma.organization.create({
+      data: { kind: "teams", name: "Finch Home", slug: `teams-${randomUUID()}` },
+    });
+
+    await prisma.teamsCompany.create({
+      data: {
+        address: randomUUID(),
+        country: "US",
+        freeCourseById: user.id,
+        languages: ["en"],
+        organizationId,
+        timeZone: "America/New_York",
+      },
+    });
+
+    await prisma.teamsPerson.createMany({
+      data: [
+        { name: "Nina Park", organizationId, userId: user.id },
+        { name: "Noah Fischer", organizationId, userId: other.id },
+      ],
+    });
+
+    await prisma.practiceRun.create({
+      data: { channel: "chat", organizationId, page: {}, userId: user.id },
+    });
+
+    await deleteUserDependenciesBeforeAuthDelete(user);
+    await prisma.user.delete({ where: { id: user.id } });
+
+    const [people, company, runs] = await Promise.all([
+      prisma.teamsPerson.findMany({
+        orderBy: { name: "asc" },
+        select: { name: true, userId: true },
+        where: { organizationId },
+      }),
+      prisma.teamsCompany.findUniqueOrThrow({ where: { organizationId } }),
+      prisma.practiceRun.count({ where: { organizationId } }),
+    ]);
+
+    expect(people).toStrictEqual([
+      { name: "Nina Park", userId: null },
+      { name: "Noah Fischer", userId: other.id },
+    ]);
+
+    // The company's one free course stays used, by nobody anybody can name.
+    expect(company.freeCourseById).not.toBeNull();
+    expect(company.freeCourseById).not.toBe(user.id);
+    expect(runs).toBe(0);
+  });
+
   it("takes back a company's invitations to a proved address, and only that one's", async () => {
     const [user, unproved, inviter, company] = await Promise.all([
       createTestUser(),

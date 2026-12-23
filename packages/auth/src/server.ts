@@ -31,6 +31,7 @@ import {
 } from "./config";
 import {
   ensureUserProgressAfterAuthCreate,
+  getSignInMethod,
   rejectInvalidName,
   rememberHomeCountryAfterSessionCreate,
   reportSignInAfterSessionCreate,
@@ -88,6 +89,7 @@ export const baseAuthConfig: Omit<BetterAuthOptions, "rateLimit"> = {
 
           await rememberHomeCountryAfterSessionCreate(session, context);
         },
+        before: async (_session, context) => ({ data: { signedInWith: getSignInMethod(context) } }),
       },
     },
     user: {
@@ -127,6 +129,9 @@ export const baseAuthConfig: Omit<BetterAuthOptions, "rateLimit"> = {
   onAPIError: { onError: reportAuthApiError },
   secret: getAuthSecret(),
   session: {
+    additionalFields: {
+      signedInWith: { input: false, required: false, returned: false, type: "string" },
+    },
     cookieCache: { enabled: IS_COOKIE_CACHE_ENABLED, maxAge: 60 * COOKIE_CACHE_MINUTES },
     expiresIn: 60 * 60 * 24 * SESSION_EXPIRES_IN_DAYS,
   },
@@ -145,6 +150,7 @@ export const signInDatabaseHooks = {
   ...baseAuthConfig.databaseHooks,
   session: {
     create: {
+      ...baseAuthConfig.databaseHooks?.session?.create,
       after: async (session, context) => {
         await baseAuthConfig.databaseHooks?.session?.create?.after?.(session, context);
         await markAutomatedTestAccount({ context, userId: session.userId });
