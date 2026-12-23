@@ -426,17 +426,6 @@ msgctxt "RBKgNO"
 msgid "Make it yours"
 msgstr ""
 
-#: src/components/claim-client.tsx
-msgctxt "5UeJRL"
-msgid "Code from the email"
-msgstr ""
-
-#: src/components/claim-client.tsx
-#: src/components/claim-form.tsx
-msgctxt "acrOoz"
-msgid "Continue"
-msgstr ""
-
 #. Title when a second person proves a company's page is theirs, and it already has people or content. We decide by hand.
 #: src/components/claim-client.tsx
 msgctxt "gnCB4t"
@@ -475,6 +464,17 @@ msgstr ""
 #: src/components/claim-client.tsx
 msgctxt "cxIoLP"
 msgid "Use another way"
+msgstr ""
+
+#: src/components/claim-code.tsx
+msgctxt "5UeJRL"
+msgid "Code from the email"
+msgstr ""
+
+#: src/components/claim-code.tsx
+#: src/components/claim-form.tsx
+msgctxt "acrOoz"
+msgid "Continue"
 msgstr ""
 
 #. Over the three ways to show that a website is yours: a DNS record, a tag or a file.
@@ -2554,11 +2554,6 @@ msgstr ""
 #: src/components/site-palette.tsx
 msgctxt "cSY-ZN"
 msgid "Your lessons"
-msgstr ""
-
-#: src/components/site-palette.tsx
-msgctxt "f27UAy"
-msgid "We couldn’t send that. Try again."
 msgstr ""
 
 #: src/components/site-palette.tsx
