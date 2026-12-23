@@ -1,0 +1,119 @@
+import { type Requirement } from "../../requirement-contract";
+import { UNITED_KINGDOM } from "./places";
+import { GOV_DATA_PROTECTION, UK_GDPR } from "./texts";
+
+const gdpr = (article: string) => ({ article, text: UK_GDPR.id });
+const government = (article: string) => ({ article, text: GOV_DATA_PROTECTION.id });
+
+export const gbDataProtection: Requirement = {
+  asks: [
+    {
+      by: "lesson",
+      from: [government("Overview"), gdpr("article 5(1)")],
+      id: "what-is-personal",
+      words: { en: "What personal data is, and the rules for using it" },
+    },
+    {
+      by: "lesson",
+      from: [gdpr("article 5(1)(b), (c) and (e)")],
+      id: "only-what-is-needed",
+      words: { en: "Asking only for what you need, using it for that, and not keeping it longer" },
+    },
+    {
+      by: "lesson",
+      from: [gdpr("article 5(1)(f)"), gdpr("article 32(1) and (2)")],
+      id: "keep-it-safe",
+      words: { en: "Keeping it safe, and out of the wrong inbox" },
+    },
+    {
+      by: "lesson",
+      from: [gdpr("articles 29 and 32(4)")],
+      id: "company-instructions",
+      words: { en: "Using it only the way your company tells you to" },
+    },
+    {
+      by: "lesson",
+      from: [gdpr("article 15"), government("What you have to do")],
+      id: "requests",
+      words: { en: "Knowing when somebody is asking for their own data, and who to pass it to" },
+    },
+    {
+      by: "lesson",
+      from: [gdpr("article 33")],
+      id: "breaches",
+      words: { en: "Telling somebody at once when data is lost or sent to the wrong person" },
+    },
+    {
+      by: "company",
+      from: [gdpr("article 33(1)")],
+      id: "report-breaches",
+      words: { en: "Telling the regulator within 72 hours when a leak can harm people" },
+    },
+    {
+      by: "company",
+      from: [gdpr("articles 5(2) and 24"), government("What you have to do")],
+      id: "data-rules",
+      words: { en: "Your rules on data, and telling the regulator how you use it" },
+    },
+  ],
+  basis: "defense",
+  check: [],
+  id: "gb-data-protection",
+  languages: ["en"],
+  lessons: [
+    { covers: ["what-is-personal"], title: { en: "This is personal data" } },
+    {
+      covers: ["only-what-is-needed", "company-instructions"],
+      title: { en: "Ask only for what you need" },
+    },
+    { covers: ["keep-it-safe"], title: { en: "Sent to the wrong Sarah" } },
+    { covers: ["requests"], title: { en: "“What do you hold on me?”" } },
+    {
+      covers: ["breaches", "report-breaches", "data-rules"],
+      title: { en: "Something got out: tell us now" },
+    },
+  ],
+  name: { en: "Data protection" },
+  needs: [
+    { id: "policy", words: { en: "Your rules on personal data" } },
+    { id: "dataOfficer", words: { en: "Who’s in charge of data protection" } },
+    { id: "contacts", words: { en: "Who to tell about a leak or a request" } },
+  ],
+  notice: [],
+  offeredIn: [],
+  online: { from: [], words: { en: "Yes. We found no rule on the format." } },
+  orderedFor: [
+    {
+      for: { company: "hasDataOfficer" },
+      from: [gdpr("article 39(1)(a) and (b)")],
+      words: {
+        en: "Companies with a data protection officer: that person informs staff who work with data, and watches over their training",
+      },
+    },
+  ],
+  places: UNITED_KINGDOM,
+  proof: {
+    keep: [],
+    shows: [],
+    words: {
+      en: "The law doesn’t say what to keep about training. The company has to be able to show how it protects data: keep the date, what was taught and who took it.",
+    },
+  },
+  subject: "customerData",
+  texts: [UK_GDPR, GOV_DATA_PROTECTION],
+  time: { minimum: [], words: { en: "The law sets no hours." } },
+  when: {
+    again: [],
+    first: [],
+    onChange: [],
+    words: { en: "The company decides. The law sets no date." },
+  },
+  who: {
+    conditions: [],
+    from: [gdpr("articles 5(2), 24 and 32"), government("Overview")],
+    people: { en: "Whoever works with personal data" },
+    words: {
+      en: "Every business in the United Kingdom that keeps information about people, customers or staff. The law asks for measures that keep data safe and for proof of them, and training is one of the ways to do it.",
+    },
+  },
+};

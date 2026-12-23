@@ -1,0 +1,100 @@
+import { type Requirement } from "../../requirement-contract";
+import { UNITED_KINGDOM } from "./places";
+import { BRIBERY_ACT, BRIBERY_GUIDANCE } from "./texts";
+
+const act = (article: string) => ({ article, text: BRIBERY_ACT.id });
+const guidance = (article: string) => ({ article, text: BRIBERY_GUIDANCE.id });
+
+const TRAINING = guidance("5.5 and 5.6");
+
+export const gbBribery: Requirement = {
+  asks: [
+    {
+      by: "lesson",
+      from: [act("sections 1 and 2"), TRAINING],
+      id: "what-it-is",
+      words: { en: "What a bribe is: offering one, giving one, asking for one or taking one" },
+    },
+    {
+      by: "lesson",
+      from: [guidance("paragraphs 26 to 32"), guidance("5.3")],
+      id: "gifts",
+      words: { en: "Gifts, meals and events: when they’re fine and when they aren’t" },
+    },
+    {
+      by: "lesson",
+      from: [act("section 6"), guidance("paragraphs 44 to 47")],
+      id: "officials",
+      words: { en: "Foreign officials, and small payments to speed something up" },
+    },
+    {
+      by: "lesson",
+      from: [act("section 7"), guidance("Principle 4")],
+      id: "others",
+      words: { en: "Agents, partners and suppliers who act for your company" },
+    },
+    {
+      by: "lesson",
+      from: [TRAINING, guidance("5.3")],
+      id: "speak-up",
+      words: { en: "What your company’s rules say, and how to speak up" },
+    },
+    {
+      by: "company",
+      from: [act("section 7(2)"), guidance("Principles 1 to 6")],
+      id: "procedures",
+      words: { en: "Rules that match your risk, backed by whoever runs the company" },
+    },
+  ],
+  basis: "defense",
+  check: [],
+  id: "gb-bribery",
+  languages: ["en"],
+  lessons: [
+    { covers: ["what-it-is"], title: { en: "A favor with strings attached" } },
+    { covers: ["gifts"], title: { en: "Two tickets to the final" } },
+    { covers: ["officials"], title: { en: "“A little something to speed it up”" } },
+    { covers: ["others"], title: { en: "The agent who gets things done" } },
+    { covers: ["speak-up", "procedures"], title: { en: "Ask before you accept" } },
+  ],
+  name: { en: "Bribery and gifts" },
+  needs: [
+    { id: "policy", words: { en: "Your rules on gifts, meals and events, with the limits" } },
+    { id: "reportingChannel", words: { en: "How people raise a concern" } },
+  ],
+  notice: [],
+  offeredIn: [],
+  online: {
+    from: [TRAINING],
+    words: {
+      en: "Yes. The government accepts online training, as long as people come out knowing what the rules mean for them.",
+    },
+  },
+  places: UNITED_KINGDOM,
+  proof: {
+    keep: [],
+    shows: [],
+    words: {
+      en: "We found no rule on it. In court, the company has to prove what it did: keep the date, what was taught and who took it.",
+    },
+  },
+  subject: "corruption",
+  texts: [BRIBERY_ACT, BRIBERY_GUIDANCE],
+  time: { minimum: [], words: { en: "The law sets no hours." } },
+  when: {
+    again: [{ from: [TRAINING], months: "companySets" }],
+    first: [],
+    onChange: [],
+    words: {
+      en: "The law sets no date. The government suggests it when somebody joins, and then as something that keeps going.",
+    },
+  },
+  who: {
+    conditions: [],
+    from: [act("section 7"), TRAINING],
+    people: { en: "Everybody, with more for whoever buys, sells or works in riskier countries" },
+    words: {
+      en: "Every company that does business in the United Kingdom, of any size. It answers for a bribe paid for it unless it had good enough rules to prevent one, and training is part of them.",
+    },
+  },
+};

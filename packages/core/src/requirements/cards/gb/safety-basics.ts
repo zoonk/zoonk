@@ -1,0 +1,127 @@
+import { type Requirement } from "../../requirement-contract";
+import { GREAT_BRITAIN, UNITED_KINGDOM } from "./places";
+import { HSE_TRAINING, SAFETY_ACT, SAFETY_NORTHERN_IRELAND, SAFETY_REGULATIONS } from "./texts";
+
+const regulation = (article: string) => [
+  { article: `regulation ${article}`, text: SAFETY_REGULATIONS.id },
+  { article: `regulation ${article}`, text: SAFETY_NORTHERN_IRELAND.id },
+];
+
+const act = (article: string) => ({ article, text: SAFETY_ACT.id });
+const agency = (article: string) => ({ article, text: HSE_TRAINING.id });
+
+const WHO_NEEDS_IT = agency("Who needs health and safety training?");
+const CHANGES = regulation("13(2)(b)");
+
+export const gbSafetyBasics: Requirement = {
+  asks: [
+    {
+      by: "lesson",
+      from: [...regulation("10(1)(a)"), WHO_NEEDS_IT],
+      id: "risks",
+      words: { en: "The dangers of your job and your workplace" },
+    },
+    {
+      by: "lesson",
+      from: regulation("10(1)(b)"),
+      id: "protection",
+      words: { en: "What your company does to protect you, and your part in it" },
+    },
+    {
+      by: "lesson",
+      from: [...regulation("10(1)(c) and (d)"), WHO_NEEDS_IT],
+      id: "emergencies",
+      words: { en: "First aid, fire and getting out: what to do and who to look for" },
+    },
+    {
+      by: "lesson",
+      for: { places: GREAT_BRITAIN },
+      from: [act("section 7"), { article: "regulation 14", text: SAFETY_REGULATIONS.id }],
+      id: "your-duties",
+      words: { en: "Looking after yourself and others, and using equipment as you were shown" },
+    },
+    {
+      by: "lesson",
+      from: [WHO_NEEDS_IT],
+      id: "speak-up",
+      words: { en: "How to say that something isn’t safe" },
+    },
+    {
+      by: "company",
+      from: regulation("13(1) and (2)"),
+      id: "job-training",
+      words: { en: "Training for each job’s own risks, that matches what the person can do" },
+    },
+    {
+      by: "company",
+      from: [...regulation("10(1)"), WHO_NEEDS_IT],
+      id: "safety-information",
+      words: {
+        en: "Clear information on the risks you found, and closer supervision of new and young people",
+      },
+    },
+  ],
+  basis: "law",
+  check: [],
+  id: "gb-safety-basics",
+  languages: ["en"],
+  lessons: [
+    { covers: ["risks"], title: { en: "What can hurt you here" } },
+    {
+      covers: ["protection", "your-duties", "job-training"],
+      title: { en: "Who does what to keep you safe" },
+    },
+    { covers: ["emergencies"], title: { en: "When something goes wrong" } },
+    { covers: ["speak-up", "safety-information"], title: { en: "“That doesn’t look safe”" } },
+  ],
+  name: { en: "Safety basics" },
+  needs: [
+    { id: "risks", words: { en: "What your risk assessment found, for each kind of work" } },
+    { id: "emergencyPlan", words: { en: "What to do in an emergency, in each workplace" } },
+    { id: "contacts", words: { en: "Who’s in charge of safety and first aid" } },
+  ],
+  notice: [],
+  offeredIn: [],
+  online: {
+    from: [agency("How can I do it?, Step 3")],
+    words: {
+      en: "The basics, yes: the safety agency lists learning on a computer among the ways to do it. A risky task still needs its own training on the job.",
+    },
+  },
+  places: UNITED_KINGDOM,
+  proof: {
+    keep: [],
+    shows: [],
+    words: {
+      en: "These rules don’t ask for a record of the training. Keep the date, what was taught and who took it.",
+    },
+  },
+  subject: "safetyBasics",
+  texts: [SAFETY_REGULATIONS, SAFETY_NORTHERN_IRELAND, SAFETY_ACT, HSE_TRAINING],
+  time: {
+    minimum: [],
+    words: { en: "The law sets no hours. The training happens during working hours." },
+  },
+  when: {
+    again: [{ from: regulation("13(3)(a)"), months: "companySets" }],
+    first: [{ countedFrom: "firstDay", days: 0, from: regulation("13(2)(a)") }],
+    onChange: [
+      { from: CHANGES, words: { en: "Somebody moves to another job or takes on more" } },
+      {
+        from: CHANGES,
+        words: { en: "New equipment, technology or ways of working bring new risks" },
+      },
+    ],
+    words: {
+      en: "When somebody starts, when their risks change, and again from time to time when it’s needed.",
+    },
+  },
+  who: {
+    conditions: [],
+    from: [...regulation("13"), act("section 2(2)(c)")],
+    people: { en: "Every employee" },
+    words: {
+      en: "Every employer in the United Kingdom. Northern Ireland has its own regulations, which ask for the same training.",
+    },
+  },
+};

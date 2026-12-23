@@ -4,7 +4,12 @@ import { type RequirementFacts, appliesTo } from "./applies-to";
 import { requirementSchema } from "./requirement-contract";
 import { findRequirement, requirements } from "./requirements";
 
-const OFFICIAL_HOSTS: Readonly<Record<string, readonly string[]>> = { BR: ["gov.br"] };
+/** Acas is the public body that advises on work, and PCI's council writes the card payment standard. */
+const OFFICIAL_HOSTS: Readonly<Record<string, readonly string[]>> = {
+  BR: ["gov.br"],
+  GB: ["acas.org.uk", "gov.uk"],
+  US: ["gov", "pcisecuritystandards.org"],
+};
 
 const LEGAL_PROMISE =
   /\bcomplian|\bcompl(?:y|ies)\b|\b(?:meets?|satisf(?:y|ies)|fulfils?) the (?:law|rule)|em conformidade|\b(?:cumpre|atende)m? (?:a|à|às) (?:lei|norma)|dentro da lei/iu;
@@ -85,7 +90,9 @@ describe("requirement cards", () => {
   });
 
   it.each(requirements)("$id never promises that the law is met", (card) => {
-    expect(collectJsonStrings(card).filter((text) => LEGAL_PROMISE.test(text))).toStrictEqual([]);
+    const words = collectJsonStrings(collectWords(card));
+
+    expect(words.filter((text) => LEGAL_PROMISE.test(text))).toStrictEqual([]);
   });
 });
 
@@ -100,6 +107,53 @@ describe(appliesTo, () => {
     ["a CIPA in another country", { company: ["hasCipa"], place: { country: "PT" } }, false],
   ])("reaches %s: Brazil’s harassment training", (_, facts, reached) => {
     const card = findRequirement("br-harassment");
+
+    expect(card && appliesTo(card, facts)).toBe(reached);
+  });
+
+  it.each<[string, string, RequirementFacts, boolean]>([
+    [
+      "a small shop in California",
+      "us-work-violence-california",
+      {
+        company: ["openToPublic"],
+        people: { workplace: 4 },
+        place: { country: "US", region: "CA" },
+      },
+      true,
+    ],
+    [
+      "a small closed office in California",
+      "us-work-violence-california",
+      { people: { workplace: 4 }, place: { country: "US", region: "CA" } },
+      false,
+    ],
+    [
+      "New York with a law of its own",
+      "us-harassment-other-states",
+      { place: { country: "US", region: "NY" } },
+      false,
+    ],
+    [
+      "California, whose course we don’t have",
+      "us-harassment-other-states",
+      { place: { country: "US", region: "CA" } },
+      false,
+    ],
+    [
+      "a manager in a Connecticut company of two",
+      "us-harassment-connecticut-delaware-maine",
+      { people: { company: 2 }, place: { country: "US", region: "CT" }, roles: ["manager"] },
+      true,
+    ],
+    [
+      "Northern Ireland, under its own equality law",
+      "gb-harassment",
+      { place: { country: "GB", region: "NIR" } },
+      false,
+    ],
+  ])("decides on %s", (_, id, facts, reached) => {
+    const card = findRequirement(id);
 
     expect(card && appliesTo(card, facts)).toBe(reached);
   });

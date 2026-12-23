@@ -30,9 +30,28 @@ const SUBJECTS = [
 ] as const;
 
 /** Facts about the whole company that its place, size and kind of work don't settle. */
-const COMPANY_FACTS = ["hasCipa"] as const;
+const COMPANY_FACTS = [
+  /** Under California's consumer privacy law. */
+  "coveredByCcpa",
+  /** Works with health records on behalf of a health care company. */
+  "handlesHealthRecords",
+  "hasCipa",
+  "hasDataOfficer",
+  /** Two of three: over £36 million in sales, £18 million in assets or 250 employees. */
+  "largeUkOrganization",
+  "openToPublic",
+  "takesCards",
+] as const;
 
-const KINDS_OF_WORK = ["callCenter", "foodService", "selfServiceStore"] as const;
+const KINDS_OF_WORK = [
+  "callCenter",
+  "consumerFinance",
+  "foodService",
+  "healthCare",
+  "restaurantOrBar",
+  "retail",
+  "selfServiceStore",
+] as const;
 
 const ROLES = [
   "callCenterManager",
@@ -46,6 +65,8 @@ const ROLES = [
   "machineOperator",
   "manager",
   "nr5Representative",
+  "privacyRequestHandler",
+  "screenUser",
 ] as const;
 
 const PROOF_FIELDS = [
@@ -76,6 +97,7 @@ const NEEDS = [
   "equipment",
   "machines",
   "policy",
+  "procedures",
   "questionsContact",
   "reportingChannel",
   "risks",
@@ -242,10 +264,10 @@ export const requirementSchema = z.strictObject({
   notice: z.array(clauseSchema.extend({ days: z.int().positive() })),
   /** The languages the training has to be offered in. */
   offeredIn: z.array(clauseSchema.extend({ languages: languagesSchema })),
-  /** The companies a law does order it for, when `basis` is weaker than that for everybody else. */
-  orderedFor: z.array(clauseSchema.extend({ words: wordsSchema })).optional(),
   /** Whether it can be taught on a screen, and what can't. Nothing in `from` when no text says. */
   online: z.strictObject({ from: z.array(sourceSchema), words: wordsSchema }),
+  /** The companies a law does order it for, when `basis` is weaker than that for everybody else. */
+  orderedFor: z.array(clauseSchema.extend({ words: wordsSchema })).optional(),
   places: z.array(placeSchema).min(1),
   proof: proofSchema,
   subject: z.enum(SUBJECTS),

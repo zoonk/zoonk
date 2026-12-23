@@ -1,0 +1,99 @@
+import { type Requirement } from "../../requirement-contract";
+import { GREAT_BRITAIN } from "./places";
+import { ACAS_SEXUAL_HARASSMENT, EQUALITY_ACT, HARASSMENT_GUIDANCE } from "./texts";
+
+const act = (article: string) => ({ article, text: EQUALITY_ACT.id });
+const acas = (article: string) => ({ article, text: ACAS_SEXUAL_HARASSMENT.id });
+const guidance = (article: string) => ({ article, text: HARASSMENT_GUIDANCE.id });
+
+const TRAINING = acas("Inform and train workers");
+
+export const gbHarassment: Requirement = {
+  asks: [
+    {
+      by: "lesson",
+      from: [TRAINING, act("section 26")],
+      id: "what-it-is",
+      words: { en: "What sexual harassment is, and how to recognize it" },
+    },
+    {
+      by: "lesson",
+      from: [act("section 40(1A) to (1C)"), guidance("Key changes")],
+      id: "customers",
+      words: { en: "Harassment by customers, clients and others from outside" },
+    },
+    {
+      by: "lesson",
+      from: [acas("Create the right culture"), acas("Encourage workers to report")],
+      id: "report",
+      words: { en: "How to report it, to more than one person, without being punished for it" },
+    },
+    {
+      by: "lesson",
+      for: { roles: ["manager"] },
+      from: [TRAINING],
+      id: "managers",
+      words: { en: "For managers: seeing where the risk is, and lowering it" },
+    },
+    {
+      by: "company",
+      from: [acas("Considering risks"), act("section 40A(1)")],
+      id: "risks",
+      words: { en: "A look at where it could happen in your company, reviewed regularly" },
+    },
+    {
+      by: "company",
+      from: [acas("Have the right policies and procedures")],
+      id: "policy",
+      words: { en: "Your policy, and a fair way to handle a complaint" },
+    },
+  ],
+  basis: "defense",
+  check: [],
+  id: "gb-harassment",
+  languages: ["en"],
+  lessons: [
+    { covers: ["what-it-is"], title: { en: "What harassment is, and what it isn’t" } },
+    { covers: ["what-it-is"], title: { en: "Banter, messages and work socials" } },
+    { covers: ["customers"], title: { en: "The customer isn’t always right" } },
+    { covers: ["report", "policy"], title: { en: "How to report it here" } },
+    { covers: ["managers", "risks"], title: { en: "If you lead people" } },
+  ],
+  name: { en: "Sexual harassment at work, customers included" },
+  needs: [
+    { id: "policy", words: { en: "Your policy on sexual harassment" } },
+    { id: "reportingChannel", words: { en: "How people report it" } },
+    { id: "contacts", words: { en: "Two people anybody can turn to" } },
+    { id: "risks", words: { en: "Where your people meet customers, alone or late" } },
+  ],
+  notice: [],
+  offeredIn: [],
+  online: { from: [], words: { en: "Yes. We found no rule on the format." } },
+  places: GREAT_BRITAIN,
+  proof: {
+    keep: [],
+    shows: [],
+    words: {
+      en: "We found no rule on it. If there’s a claim, the company has to show the steps it took: keep the date, what was taught and who took it.",
+    },
+  },
+  subject: "harassment",
+  texts: [EQUALITY_ACT, ACAS_SEXUAL_HARASSMENT, HARASSMENT_GUIDANCE],
+  time: { minimum: [], words: { en: "The law sets no hours." } },
+  when: {
+    again: [{ from: [TRAINING], months: "companySets" }],
+    first: [],
+    onChange: [],
+    words: {
+      en: "The law sets no date. Acas suggests starting when somebody joins, and reviewing the training regularly.",
+    },
+  },
+  who: {
+    conditions: [],
+    from: [act("sections 40A, 109 and 124A"), TRAINING, guidance("Where these changes apply")],
+    people: { en: "Everybody, with an extra part for managers" },
+    words: {
+      en: "Every employer in England, Wales and Scotland. Since October 30, 2026, they have to take all reasonable steps to prevent sexual harassment, and training is one that Acas lists. A tribunal can add up to 25% to what a company pays when it didn’t. Northern Ireland has its own law.",
+    },
+  },
+};

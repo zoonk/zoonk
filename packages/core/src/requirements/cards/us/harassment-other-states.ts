@@ -1,0 +1,184 @@
+import { type Requirement } from "../../requirement-contract";
+import { STATES_WITHOUT_HARASSMENT_TRAINING } from "./places";
+import {
+  CFR_1604_11,
+  DC_TIPPED,
+  EEOC_HARASSMENT,
+  EEOC_PRACTICES,
+  ELLERTH,
+  TITLE_VII,
+  WA_ISOLATED,
+} from "./texts";
+
+const eeoc = (article: string) => ({ article, text: EEOC_HARASSMENT.id });
+const practices = (article: string) => ({ article, text: EEOC_PRACTICES.id });
+const rule = (article: string) => ({ article, text: CFR_1604_11.id });
+const court = (article: string) => ({ article, text: ELLERTH.id });
+
+const TRAINING = practices("D. Effective Harassment Training");
+
+export const usHarassmentOtherStates: Requirement = {
+  asks: [
+    {
+      by: "lesson",
+      from: [TRAINING, eeoc("Harassment; Offensive conduct"), rule("(a)")],
+      id: "what-it-is",
+      words: {
+        en: "What harassment is: about sex, race, religion, age, disability or origin, among others",
+        es: "Qué es el acoso: por sexo, raza, religión, edad, discapacidad u origen, entre otros",
+      },
+    },
+    {
+      by: "lesson",
+      from: [TRAINING],
+      id: "examples",
+      words: {
+        en: "Examples from the kind of work you do",
+        es: "Ejemplos del tipo de trabajo que haces",
+      },
+    },
+    {
+      by: "lesson",
+      from: [TRAINING, rule("(e)")],
+      id: "customers",
+      words: {
+        en: "Harassment by a customer or a supplier counts too",
+        es: "El acoso de un cliente o de un proveedor también cuenta",
+      },
+    },
+    {
+      by: "lesson",
+      from: [TRAINING, rule("(f)")],
+      id: "report",
+      words: {
+        en: "Your rights when you live it or see it, and how to report it",
+        es: "Tus derechos cuando lo vives o lo ves, y cómo denunciarlo",
+      },
+    },
+    {
+      by: "lesson",
+      from: [TRAINING, eeoc("Harassment")],
+      id: "retaliation",
+      words: {
+        en: "No punishing somebody who reports or helps",
+        es: "No castigar a quien denuncia o ayuda",
+      },
+    },
+    {
+      by: "lesson",
+      for: { roles: ["manager"] },
+      from: [TRAINING, court("page 765")],
+      id: "managers",
+      words: {
+        en: "What managers do when they see it or hear about it",
+        es: "Lo que hace quien supervisa cuando lo ve o se entera",
+      },
+    },
+    {
+      by: "company",
+      from: [court("page 765"), practices("B. Comprehensive and Effective Harassment Policy")],
+      id: "policy",
+      words: {
+        en: "Your written policy, that everybody gets when they start",
+        es: "Tu política por escrito, que cada persona recibe al empezar",
+      },
+    },
+    {
+      by: "company",
+      from: [
+        court("page 765"),
+        practices("C. Effective and Accessible Harassment Complaint System"),
+      ],
+      id: "complaints",
+      words: {
+        en: "More than one way to complain, and somebody who looks into it quickly",
+        es: "Más de una forma de denunciar, y alguien que lo investigue rápido",
+      },
+    },
+  ],
+  basis: "defense",
+  check: [],
+  id: "us-harassment-other-states",
+  languages: ["es"],
+  lessons: [
+    {
+      covers: ["what-it-is"],
+      title: { en: "What harassment is, and what it isn’t", es: "Qué es acoso y qué no lo es" },
+    },
+    {
+      covers: ["examples"],
+      title: {
+        en: "Jokes, messages and after-work drinks",
+        es: "Bromas, mensajes y salidas después del trabajo",
+      },
+    },
+    {
+      covers: ["customers"],
+      title: { en: "The customer isn’t always right", es: "El cliente no siempre tiene la razón" },
+    },
+    {
+      covers: ["report", "retaliation", "policy", "complaints"],
+      title: { en: "How to report it here", es: "Cómo denunciarlo aquí" },
+    },
+    { covers: ["managers"], title: { en: "If you lead people", es: "Si tienes gente a cargo" } },
+  ],
+  name: { en: "Harassment at work", es: "Acoso en el trabajo" },
+  needs: [
+    { id: "policy", words: { en: "Your policy on harassment", es: "Tu política sobre acoso" } },
+    { id: "reportingChannel", words: { en: "How people complain", es: "Cómo se denuncia" } },
+    {
+      id: "contacts",
+      words: {
+        en: "Two people anybody can turn to",
+        es: "Dos personas a las que cualquiera puede acudir",
+      },
+    },
+  ],
+  notice: [],
+  offeredIn: [],
+  online: {
+    from: [TRAINING],
+    words: {
+      en: "Yes. The federal agency prefers a live trainer, and says that on a screen people should take part.",
+      es: "Sí. La agencia federal prefiere a alguien en vivo, y dice que en una pantalla la gente debe participar.",
+    },
+  },
+  places: STATES_WITHOUT_HARASSMENT_TRAINING,
+  proof: {
+    keep: [],
+    shows: [],
+    words: {
+      en: "We found no rule on it. If there’s a case, you have to show what you did: keep the date, what was taught and who took it.",
+      es: "No encontramos una regla. Si hay un juicio, tienes que mostrar lo que hiciste: guarda la fecha, lo que se enseñó y quién participó.",
+    },
+  },
+  subject: "harassment",
+  texts: [EEOC_PRACTICES, EEOC_HARASSMENT, CFR_1604_11, TITLE_VII, ELLERTH, WA_ISOLATED, DC_TIPPED],
+  time: {
+    minimum: [],
+    words: { en: "Federal law sets no hours.", es: "La ley federal no define horas." },
+  },
+  when: {
+    again: [{ from: [TRAINING], months: "companySets" }],
+    first: [],
+    onChange: [],
+    words: {
+      en: "The company decides. The federal agency suggests repeating it regularly.",
+      es: "La empresa decide. La agencia federal sugiere repetirla con regularidad.",
+    },
+  },
+  who: {
+    conditions: [],
+    from: [
+      TRAINING,
+      { article: "section 701(b)", text: TITLE_VII.id },
+      { article: "(1)(b) and (4)(b)", text: WA_ISOLATED.id },
+      { article: "(a) and (b)", text: DC_TIPPED.id },
+    ],
+    people: { en: "Everybody, managers too", es: "Todo el personal, también quien supervisa" },
+    words: {
+      en: "Federal law orders no company to give it. When a manager harasses somebody, what the company did to prevent it can decide the case. Federal harassment law starts at 15 employees. Washington State has its own training for cleaners, guards and hotel staff who work alone and for their managers, and Washington, D.C., for businesses that pay the tipped wage: this course doesn’t replace those.",
+      es: "La ley federal no obliga a ninguna empresa. Cuando alguien que supervisa acosa a otra persona, lo que la empresa hizo para prevenirlo puede decidir el caso. La ley federal sobre acoso se aplica desde 15 personas empleadas. El estado de Washington tiene su propia capacitación para personal de limpieza, seguridad y hoteles que trabaja a solas y para quien lo supervisa, y Washington, D. C., para negocios que pagan el salario reducido por propinas: este curso no las reemplaza.",
+    },
+  },
+};

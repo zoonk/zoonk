@@ -1,0 +1,234 @@
+import { type Requirement, type RequirementCondition } from "../../requirement-contract";
+import { NEW_YORK, NEW_YORK_CITY } from "./places";
+import { NYC_HARASSMENT_FAQ, NY_HARASSMENT_FAQ, NY_LABOR_201_G } from "./texts";
+
+const RECEIPTS_START = "2027-02-18";
+
+const law = (article: string) => ({ article, text: NY_LABOR_201_G.id });
+const state = (article: string) => ({ article, text: NY_HARASSMENT_FAQ.id });
+const city = (article: string) => ({ article, text: NYC_HARASSMENT_FAQ.id });
+
+const inTheCity: RequirementCondition = {
+  people: { at: "company", min: 15 },
+  places: [NEW_YORK_CITY],
+};
+
+export const usHarassmentNewYork: Requirement = {
+  asks: [
+    {
+      by: "lesson",
+      from: [law("2(a)(i)"), city("question 11")],
+      id: "what-it-is",
+      words: { en: "What sexual harassment is", es: "Qué es el acoso sexual" },
+    },
+    {
+      by: "lesson",
+      from: [law("2(a)(ii)"), city("question 11")],
+      id: "examples",
+      words: { en: "Examples of what isn’t allowed", es: "Ejemplos de lo que no está permitido" },
+    },
+    {
+      by: "lesson",
+      from: [law("2(a)(iii)"), city("question 11")],
+      id: "laws",
+      words: {
+        en: "The federal, state and local laws, and what a victim can get",
+        es: "Las leyes federales, estatales y locales, y lo que puede obtener una víctima",
+      },
+    },
+    {
+      by: "lesson",
+      from: [law("2(a)(iv)"), city("question 11")],
+      id: "where-to-complain",
+      words: {
+        en: "Everybody’s rights, and every place to complain",
+        es: "Los derechos de cada persona y todos los lugares donde denunciar",
+      },
+    },
+    {
+      by: "lesson",
+      from: [law("2(b)"), state("Training, question 11"), city("question 11")],
+      id: "managers",
+      words: {
+        en: "What managers must do, and what they can’t",
+        es: "Lo que debe hacer quien supervisa, y lo que no puede hacer",
+      },
+    },
+    {
+      by: "lesson",
+      for: inTheCity,
+      from: [city("question 11")],
+      id: "retaliation",
+      words: {
+        en: "No punishing somebody who complains, with examples",
+        es: "No castigar a quien denuncia, con ejemplos",
+      },
+    },
+    {
+      by: "lesson",
+      for: inTheCity,
+      from: [city("question 11")],
+      id: "bystanders",
+      words: {
+        en: "How to step in when it happens to somebody else",
+        es: "Cómo intervenir cuando le pasa a otra persona",
+      },
+    },
+    {
+      by: "lesson",
+      for: inTheCity,
+      from: [city("question 11")],
+      id: "complain-here",
+      words: {
+        en: "How to complain inside your company",
+        es: "Cómo denunciar dentro de tu empresa",
+      },
+    },
+    {
+      by: "company",
+      from: [law("1(a) and 1(b)")],
+      id: "policy",
+      words: {
+        en: "Your written policy, with a complaint form and how you investigate",
+        es: "Tu política por escrito, con un formulario de denuncia y cómo investigas",
+      },
+    },
+    {
+      by: "company",
+      from: [law("2-a(a) and 2-a(c)"), state("Languages, question 2")],
+      id: "written-notice",
+      words: {
+        en: "The policy and what the training says, in writing, at hiring and every year: in English and in the person’s main language, when the state has a template in it",
+        es: "La política y lo que dice la capacitación, por escrito, al contratar y cada año: en inglés y en el idioma principal de la persona, cuando el estado tiene un modelo en ese idioma",
+      },
+    },
+    {
+      by: "company",
+      from: [law("3(a), from February 18, 2027")],
+      id: "receipt",
+      since: RECEIPTS_START,
+      words: {
+        en: "A signed and dated receipt for that notice, on paper or on a screen, that confirms its language",
+        es: "Un recibo de ese aviso, firmado y con fecha, en papel o en pantalla, que confirme el idioma",
+      },
+    },
+    {
+      by: "company",
+      for: { places: [NEW_YORK_CITY] },
+      from: [city("questions 28, 31 and 33")],
+      id: "city-poster",
+      words: {
+        en: "The city’s poster in English and Spanish, and its fact sheet for everybody you hire",
+        es: "El cartel de la ciudad en inglés y español, y su hoja informativa para cada persona que contratas",
+      },
+    },
+  ],
+  basis: "law",
+  check: [],
+  id: "us-harassment-new-york",
+  languages: ["es"],
+  lessons: [
+    {
+      covers: ["what-it-is"],
+      title: { en: "What harassment is, and what it isn’t", es: "Qué es acoso y qué no lo es" },
+    },
+    {
+      covers: ["examples"],
+      title: {
+        en: "Jokes, messages and after-work drinks",
+        es: "Bromas, mensajes y salidas después del trabajo",
+      },
+    },
+    {
+      covers: ["laws", "retaliation"],
+      title: { en: "The law is on your side", es: "La ley está de tu lado" },
+    },
+    {
+      covers: ["where-to-complain", "complain-here", "policy", "written-notice"],
+      title: { en: "Where to go for help", es: "Dónde pedir ayuda" },
+    },
+    { covers: ["bystanders"], title: { en: "When you see it happen", es: "Cuando ves que pasa" } },
+    { covers: ["managers"], title: { en: "If you lead people", es: "Si tienes gente a cargo" } },
+  ],
+  name: { en: "Sexual harassment at work, New York", es: "Acoso sexual en el trabajo, Nueva York" },
+  needs: [
+    {
+      id: "policy",
+      words: { en: "Your policy on sexual harassment", es: "Tu política sobre acoso sexual" },
+    },
+    {
+      id: "reportingChannel",
+      words: { en: "How people complain, and the form", es: "Cómo se denuncia, y el formulario" },
+    },
+    {
+      id: "contacts",
+      words: {
+        en: "Two people anybody can turn to",
+        es: "Dos personas a las que cualquiera puede acudir",
+      },
+    },
+    { id: "workplaces", words: { en: "Where your people work", es: "Dónde trabaja tu gente" } },
+  ],
+  notice: [{ days: 7, from: [law("3(b), from February 18, 2027")], since: RECEIPTS_START }],
+  offeredIn: [{ from: [state("Languages, question 2")], languages: ["en", "personsOwn"] }],
+  online: {
+    from: [law("2(a)"), state("Training, questions 8 and 9")],
+    words: {
+      en: "Yes, as long as people take part: questions to answer, or a way to ask one. Watching a video isn’t enough.",
+      es: "Sí, siempre que la gente participe: preguntas que responder o una forma de hacerlas. Ver un video no basta.",
+    },
+  },
+  places: [NEW_YORK],
+  proof: {
+    keep: [
+      {
+        after: "training",
+        fields: ["date", "personSignature", "primaryLanguage"],
+        from: [law("3(a), from February 18, 2027")],
+        since: RECEIPTS_START,
+        years: 6,
+      },
+      { after: "training", for: inTheCity, from: [city("question 12")], years: 3 },
+    ],
+    shows: [
+      {
+        fields: ["date", "personSignature", "primaryLanguage"],
+        from: [law("3(a), from February 18, 2027")],
+        since: RECEIPTS_START,
+      },
+    ],
+    words: {
+      en: "From February 18, 2027, a signed and dated receipt of the written notice, kept for 6 years. New York City asks for a record of every training, a certificate or a signed receipt, kept for 3 years.",
+      es: "Desde el 18 de febrero de 2027, un recibo del aviso escrito, firmado y con fecha, guardado 6 años. La ciudad de Nueva York pide un registro de cada capacitación, un certificado o un recibo firmado, guardado 3 años.",
+    },
+  },
+  subject: "harassment",
+  texts: [NY_LABOR_201_G, NY_HARASSMENT_FAQ, NYC_HARASSMENT_FAQ],
+  time: {
+    minimum: [],
+    words: {
+      en: "The state sets no minimum. The time counts as work.",
+      es: "El estado no define un mínimo. El tiempo cuenta como trabajo.",
+    },
+  },
+  when: {
+    again: [
+      { from: [law("2(c)"), state("Training, question 2"), city("question 14")], months: 12 },
+    ],
+    first: [],
+    onChange: [],
+    words: {
+      en: "Every year. For somebody new, the written notice goes at hiring, and the state says to train as soon as possible.",
+      es: "Cada año. Para alguien nuevo, el aviso escrito se entrega al contratar, y el estado pide capacitar lo antes posible.",
+    },
+  },
+  who: {
+    conditions: [],
+    from: [law("2(c)"), state("Training, questions 1 and 6"), city("questions 1, 3 and 4")],
+    people: { en: "Every employee, managers too", es: "Todo el personal, también quien supervisa" },
+    words: {
+      en: "Every employer in New York State, of any size. In New York City, with 15 or more people, contractors count too, and whoever works more than 80 hours in the year and at least 90 days takes it.",
+      es: "Todas las empresas del estado de Nueva York, de cualquier tamaño. En la ciudad de Nueva York, con 15 personas o más, también cuentan los contratistas, y la toma quien trabaja más de 80 horas en el año y al menos 90 días.",
+    },
+  },
+};
