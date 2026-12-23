@@ -41,6 +41,10 @@ describe("cards held up in a room", () => {
   it("leaves out a card with a row washed out by a projector, which would read as another", async () => {
     await expect(cardsIn("glare.jpg")).resolves.toBe("26C");
   });
+
+  it("leaves out a card half behind another, which would read as a third", async () => {
+    await expect(cardsIn("hidden.jpg")).resolves.toBe("8C 26B 37D 38C 39A");
+  });
 });
 
 const QUESTIONS: SheetQuestion[] = [
@@ -101,6 +105,28 @@ describe("a printed answer sheet", () => {
     ).toStrictEqual([30]);
 
     expect(written.map(({ number }) => number)).toStrictEqual([31]);
+  });
+
+  it("reads a sheet that was folded, with one column a whole row off", async () => {
+    const image = await open("folded-sheet.jpg");
+    const found = findSheet(image);
+
+    const [page] = layoutSheet({
+      paper: "a4",
+      questions: Array.from({ length: 30 }, (_, i) => ({ choices: 3, number: i + 1 })),
+    });
+
+    const { questions } = readSheet({ image, page: page!, toPicture: found!.toPicture });
+
+    expect(found?.code.student).toBe(5_624_617);
+
+    expect(
+      questions
+        .map(({ answer, isDoubtful }) =>
+          isDoubtful ? "?" : (["A", "B", "C"][answer ?? -1] ?? "-"),
+        )
+        .join(""),
+    ).toBe("ABBBB-B?ACBAAACACCABABBBABCCCA");
   });
 
   it("reads no neighbor's answer when a fold moves the page by a row or a choice", async () => {
