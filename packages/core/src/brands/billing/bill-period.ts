@@ -61,7 +61,7 @@ async function readLines(periodId: string): Promise<Line[]> {
 
   return KINDS.flatMap((kind) => {
     const sum = sums.find((row) => row.kind === kind);
-    const cents = toCents(BigInt(sum?._sum.amountMicros ?? 0));
+    const cents = toCents(sum?._sum.amountMicros ?? 0n);
     return sum && cents > 0 ? [{ cents, count: sum._count.id, kind }] : [];
   });
 }

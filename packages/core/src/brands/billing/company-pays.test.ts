@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { inspect } from "node:util";
 import { type AiGeneration } from "@zoonk/ai/provenance/ai-generation-sink";
 import { prisma } from "@zoonk/db";
 import { anonymizeLearnerRecords } from "@zoonk/db/anonymous-records";
@@ -244,9 +245,9 @@ describe("what a company pays for", () => {
     const charges = await listCharges(organizationId);
 
     expect(charges.map(({ amountMicros, kind }) => [kind, amountMicros])).toStrictEqual([
-      ["ai", 200_000 * TEST_AI_PRICE],
-      ["lesson", FINISHED_LESSON_MICROS],
-      ["lesson", FINISHED_LESSON_MICROS],
+      ["ai", BigInt(200_000 * TEST_AI_PRICE)],
+      ["lesson", BigInt(FINISHED_LESSON_MICROS)],
+      ["lesson", BigInt(FINISHED_LESSON_MICROS)],
     ]);
 
     await expect(getBillPeriod(organizationId)).resolves.toMatchObject({
@@ -381,7 +382,7 @@ describe("what a company pays for", () => {
     expect(charges.every(({ periodId }) => periodId === before.id)).toBe(true);
     expect(holds.filter((hold) => hold.userId === staying.user.id)).toHaveLength(1);
 
-    const bill = JSON.stringify([charges, holds]);
+    const bill = inspect([charges, holds], { depth: null, maxArrayLength: null });
 
     expect(bill).not.toContain(userId);
     expect(bill).not.toContain(leaving.goal.id);
@@ -531,7 +532,7 @@ describe("what a company pays for", () => {
     await logAiCall(call({ holdId: null }));
 
     await expect(listCharges(organizationId)).resolves.toMatchObject([
-      { amountMicros: 10_000 * TEST_AI_PRICE, sourceKey: answered.provenance.runId },
+      { amountMicros: BigInt(10_000 * TEST_AI_PRICE), sourceKey: answered.provenance.runId },
     ]);
 
     await expect(
@@ -556,7 +557,7 @@ describe("what a company pays for", () => {
     await prisma.$transaction((tx) => saveCallInWrite(tx, answered));
 
     await expect(listCharges(organizationId)).resolves.toMatchObject([
-      { amountMicros: 10_000 * TEST_AI_PRICE, sourceKey: answered.provenance.runId },
+      { amountMicros: BigInt(10_000 * TEST_AI_PRICE), sourceKey: answered.provenance.runId },
     ]);
 
     await expect(

@@ -83,8 +83,8 @@ async function toMonth(
 
   const ai = sums.find(({ kind }) => kind === "ai");
   const lesson = sums.find(({ kind }) => kind === "lesson");
-  const aiCents = toCents(BigInt(ai?._sum.amountMicros ?? 0));
-  const lessonCents = toCents(BigInt(lesson?._sum.amountMicros ?? 0));
+  const aiCents = toCents(ai?._sum.amountMicros ?? 0n);
+  const lessonCents = toCents(lesson?._sum.amountMicros ?? 0n);
   const subscriptionCents = toCents(fixedMicros);
 
   return {

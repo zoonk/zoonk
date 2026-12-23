@@ -76,7 +76,8 @@ ALTER TYPE "ContractProduct" ADD VALUE 'brands';
 ALTER TYPE "FollowUpKind" ADD VALUE 'teams';
 
 -- AlterTable
-ALTER TABLE "brand_charges" ADD COLUMN     "work" "BrandChargeWork";
+ALTER TABLE "brand_charges" ADD COLUMN     "work" "BrandChargeWork",
+ALTER COLUMN "amount_micros" SET DATA TYPE BIGINT;
 
 -- AlterTable
 ALTER TABLE "brand_holds" ADD COLUMN     "must_start" BOOLEAN NOT NULL DEFAULT false;
