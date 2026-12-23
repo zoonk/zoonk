@@ -17,6 +17,8 @@ const MAX_STRIP_PARTS = 24;
 const MAX_TABLE_COLUMNS = 5;
 /** What one printed page holds, in two columns of small type. */
 const MAX_PLAN_CHARACTERS = 4800;
+/** About 250 words of Portuguese or English. What goes on the board is copied, not read. */
+const MAX_STEP_CHARACTERS = 1500;
 const EM_DASH = "—";
 
 export type ClassProblem = { piece: "activity" | "check" | "plan" | "worksheet"; problem: string };
@@ -40,12 +42,17 @@ function countCharacters(value: unknown): number {
 }
 
 /** A plan that runs over is still a good class, so it goes back once and never stops one. */
-export function findLongPlan({ rooms: _rooms, ...plan }: SchoolClass): string | null {
-  const characters = countCharacters(plan);
+export function findLongTexts({ rooms: _rooms, ...plan }: SchoolClass): string[] {
+  const page = countCharacters(plan);
 
-  return characters > MAX_PLAN_CHARACTERS
-    ? `The plan has ${characters} characters, and one printed page holds ${MAX_PLAN_CHARACTERS}. Take out what the teacher would do right without, the longest boards first.`
-    : null;
+  const steps = countCharacters(plan.steps.map(({ do: does, say, watch }) => [does, say, watch]));
+
+  return [
+    page > MAX_PLAN_CHARACTERS &&
+      `The plan has ${page} characters, and one printed page holds ${MAX_PLAN_CHARACTERS}. Take out what the teacher would do right without.`,
+    steps > MAX_STEP_CHARACTERS &&
+      `Every \`do\`, \`say\` and \`watch\` together have ${steps} characters, and a teacher reads ${MAX_STEP_CHARACTERS} in two minutes with the rest. Keep what they couldn't guess.`,
+  ].filter((problem) => problem !== false);
 }
 
 export function findClassProblems({

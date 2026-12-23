@@ -64,6 +64,8 @@ export type PlanFinding = {
   problem: string;
   reviewer: "code" | "solver" | "student" | "teacher";
   stops: boolean;
+  /** The words at fault and the ones to put there, when that's all it takes. */
+  swap: { from: string; to: string } | null;
 };
 
 /** An official document the plan was written from, as people read its name. */

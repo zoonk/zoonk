@@ -5,7 +5,7 @@ import { readAsStudent } from "@zoonk/ai/tasks/schools/read-as-student";
 import { reviewSchoolClass } from "@zoonk/ai/tasks/schools/review-school-class";
 import {
   findClassProblems,
-  findLongPlan,
+  findLongTexts,
   findQuestionsProblems,
 } from "@zoonk/ai/tasks/schools/school-class-checks";
 import { type CheckQuestion } from "@zoonk/ai/tasks/schools/school-class-schema";
@@ -44,13 +44,18 @@ export function checkClass({ draft, input }: Judged): PlanFinding[] {
     ...problem,
     reviewer: "code" as const,
     stops: true,
+    swap: null,
   }));
 
-  const long = findLongPlan(plan);
+  const long = findLongTexts(plan).map((problem) => ({
+    piece: "plan" as const,
+    problem,
+    reviewer: "code" as const,
+    stops: false,
+    swap: null,
+  }));
 
-  return long
-    ? [...found, { piece: "plan", problem: long, reviewer: "code", stops: false }]
-    : found;
+  return [...found, ...long];
 }
 
 function toSolvable(question: CheckQuestion): SolvableItem {
@@ -92,10 +97,21 @@ export async function solveCheck({ draft, input }: Judged): Promise<PlanFinding[
             problem: `Question ${index + 1}: ${mismatch}`,
             reviewer: "solver" as const,
             stops: true,
+            swap: null,
           },
         ]
       : [];
   });
+}
+
+function toSwap({
+  quote,
+  replacement,
+}: {
+  quote: string;
+  replacement: string | null;
+}): PlanFinding["swap"] {
+  return replacement === null ? null : { from: quote, to: replacement };
 }
 
 type TeacherReading = { findings: PlanFinding[]; proofs: TaughtProof[] };
@@ -111,12 +127,15 @@ export async function readClassAsTeacher(read: Read): Promise<TeacherReading> {
     questions: draft.questions,
   });
 
-  const findings = data.problems.map(({ fix, piece, problem, quote, stops, where }) => ({
-    piece,
-    problem: `${where}, "${quote}": ${problem} Fix: ${fix}`,
-    reviewer: "teacher" as const,
-    stops,
-  }));
+  const findings = data.problems.map(
+    ({ fix, piece, problem, quote, replacement, stops, where }) => ({
+      piece,
+      problem: `${where}, "${quote}": ${problem} Fix: ${fix}`,
+      reviewer: "teacher" as const,
+      stops,
+      swap: toSwap({ quote, replacement }),
+    }),
+  );
 
   const answers = input.parts.map((part, index) => ({
     part,
@@ -131,6 +150,7 @@ export async function readClassAsTeacher(read: Read): Promise<TeacherReading> {
       problem: `Students don't do "${part.asks}": ${review?.evidence ?? "no step was named for it"}. Make them do it in a step.`,
       reviewer: "teacher" as const,
       stops: true,
+      swap: null,
     }));
 
   return {
@@ -160,7 +180,7 @@ export async function readClassAsStudent({ draft, input }: Judged): Promise<Plan
     stage,
   });
 
-  return data.problems.flatMap(({ fix, problem, quote, stops, where }) => {
+  return data.problems.flatMap(({ fix, problem, quote, replacement, stops, where }) => {
     const heard = pieces[where - 1];
 
     return heard
@@ -170,6 +190,7 @@ export async function readClassAsStudent({ draft, input }: Judged): Promise<Plan
             problem: `"${quote}": ${problem} Fix: ${fix}`,
             reviewer: "student" as const,
             stops,
+            swap: toSwap({ quote, replacement }),
           },
         ]
       : [];

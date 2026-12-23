@@ -1,0 +1,40 @@
+import { describe, expect, it } from "vitest";
+import { type DraftedClass } from "./class-draft";
+import { type PlanFinding } from "./school-unit-contract";
+import { swapWords } from "./swap-words";
+
+const draft = {
+  models: ["writer"],
+  plan: { steps: [{ do: "Fold the strip in 3.", watch: "Everyone is thinking." }] },
+  questions: { check: [{ question: "Fold the strip in 3. What is each part?" }] },
+} as unknown as DraftedClass;
+
+function toFinding(swap: PlanFinding["swap"]): PlanFinding {
+  return { piece: "plan", problem: "Nobody can see it", reviewer: "teacher", stops: true, swap };
+}
+
+describe(swapWords, () => {
+  it("changes only the words the reader quoted", () => {
+    const { draft: swapped, left } = swapWords({
+      draft,
+      findings: [toFinding({ from: "Everyone is thinking.", to: "Three equal parts." })],
+    });
+
+    expect(left).toStrictEqual([]);
+
+    expect(swapped).toStrictEqual({
+      ...draft,
+      plan: { steps: [{ do: "Fold the strip in 3.", watch: "Three equal parts." }] },
+    });
+  });
+
+  it("leaves the writer what isn't there once, word for word", () => {
+    const findings = [
+      toFinding({ from: "Fold the strip in 3.", to: "Fold the strip in 4." }),
+      toFinding({ from: "Fold this strip", to: "Fold the strip" }),
+      toFinding(null),
+    ];
+
+    expect(swapWords({ draft, findings })).toStrictEqual({ draft, left: findings });
+  });
+});

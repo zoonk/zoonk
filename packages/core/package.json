@@ -1019,6 +1019,7 @@
     "./schools/content/save-school-unit": "./src/schools/content/save-school-unit.ts",
     "./schools/content/school-unit-contract": "./src/schools/content/school-unit-contract.ts",
     "./schools/content/unit-parts": "./src/schools/content/unit-parts.ts",
+    "./schools/content/swap-words": "./src/schools/content/swap-words.ts",
     "./schools/content/write-class": "./src/schools/content/write-class.ts",
     "./security/headers": "./src/security/headers.ts",
     "./seed/ege-physics-exam": "./src/seed/ege-physics-exam.ts",

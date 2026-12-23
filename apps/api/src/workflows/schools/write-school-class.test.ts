@@ -35,6 +35,7 @@ const wrongKey: PlanFinding = {
   problem: "Question 1: keyed 1/4, but the solver picked 1/2",
   reviewer: "solver",
   stops: true,
+  swap: null,
 };
 
 const awkwardLine: PlanFinding = {
@@ -42,6 +43,7 @@ const awkwardLine: PlanFinding = {
   problem: "A line could be shorter",
   reviewer: "teacher",
   stops: false,
+  swap: null,
 };
 
 function toReading(findings: PlanFinding[]) {
@@ -94,6 +96,25 @@ describe(writeSchoolClass, () => {
     const plan = await writeSchoolClass(input);
 
     expect(plan).toMatchObject({ findings: [wrongKey], fixes: 2, status: "stopped" });
+  });
+
+  it("puts in the words its reader gave, without writing anything again", async () => {
+    vi.mocked(readClassAsTeacher).mockResolvedValueOnce(
+      toReading([
+        { ...awkwardLine, stops: true, swap: { from: "Plan of the class", to: "Halves" } },
+      ]),
+    );
+
+    vi.mocked(writePlan).mockResolvedValue({
+      model: "writer",
+      plan: { title: "Plan of the class" } as never,
+    });
+
+    const plan = await writeSchoolClass(input);
+
+    expect(plan).toMatchObject({ fixes: 1, plan: { title: "Halves" }, status: "ready" });
+    expect(vi.mocked(writePlan)).toHaveBeenCalledOnce();
+    expect(vi.mocked(writeQuestions)).toHaveBeenCalledOnce();
   });
 
   it("gives a class its readers would only word another way", async () => {

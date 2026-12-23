@@ -33,6 +33,7 @@ const schema = z.object({
       quote: z.string(),
       problem: z.string(),
       fix: z.string(),
+      replacement: z.string().nullable(),
       stops: z.boolean(),
     }),
   ),

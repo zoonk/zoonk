@@ -5,6 +5,7 @@ import {
   type TaughtProof,
   type TeachingPlan,
 } from "@zoonk/core/schools/content/school-unit-contract";
+import { swapWords } from "@zoonk/core/schools/content/swap-words";
 import { repeatUntil } from "../_shared/repeat-until";
 import {
   checkClassStep,
@@ -15,10 +16,18 @@ import {
   writeQuestionsStep,
 } from "./steps/school-class-steps";
 
-/** The first draft, and two fixes at most: what two don't clear, a third rarely does. */
-const MAX_DRAFTS = 3;
+/** What two rewrites don't clear, a third rarely does. */
+const MAX_REWRITES = 2;
+/** Swapping words costs one more reading, so it gets a few more turns than writing again. */
+const MAX_ROUNDS = 5;
 
-type Round = { draft: DraftedClass; findings: PlanFinding[]; fixes: number; proofs: TaughtProof[] };
+type Round = {
+  draft: DraftedClass;
+  findings: PlanFinding[];
+  fixes: number;
+  proofs: TaughtProof[];
+  rewrites: number;
+};
 
 async function judge(judged: {
   draft: DraftedClass;
@@ -45,11 +54,25 @@ async function writeFirst(input: ClassInput): Promise<Round> {
     questions: asked.questions,
   };
 
-  return { draft, fixes: 0, ...(await judge({ draft, input })) };
+  return { draft, fixes: 0, rewrites: 0, ...(await judge({ draft, input })) };
 }
 
-async function fix({ input, previous }: { input: ClassInput; previous: Round }): Promise<Round> {
-  const { draft, findings } = previous;
+const hasStop = (findings: readonly PlanFinding[]) => findings.some(({ stops }) => stops);
+
+/** On the first draft everything found is worth writing again for; after it, only what stops it. */
+function needsRewrite({ fixes, left }: { fixes: number; left: readonly PlanFinding[] }): boolean {
+  return fixes === 0 ? left.length > 0 : hasStop(left);
+}
+
+async function rewrite({
+  draft,
+  findings,
+  input,
+}: {
+  draft: DraftedClass;
+  findings: readonly PlanFinding[];
+  input: ClassInput;
+}): Promise<DraftedClass> {
   const ofPlan = findings.filter((finding) => isPlanFinding(finding));
   const ofQuestions = findings.filter((finding) => !isPlanFinding(finding));
 
@@ -65,7 +88,7 @@ async function fix({ input, previous }: { input: ClassInput; previous: Round }):
       ? await writeQuestionsStep({ findings: ofQuestions, input, plan, previous: draft.questions })
       : null;
 
-  const fixed = {
+  return {
     models: [
       ...new Set([
         ...draft.models,
@@ -76,26 +99,46 @@ async function fix({ input, previous }: { input: ClassInput; previous: Round }):
     plan,
     questions: asked?.questions ?? draft.questions,
   };
+}
+
+async function fix({ input, previous }: { input: ClassInput; previous: Round }): Promise<Round> {
+  const { findings, fixes } = previous;
+  const { draft: swapped, left } = swapWords({ draft: previous.draft, findings });
+  const rewrites = needsRewrite({ fixes, left });
+
+  const draft = rewrites ? await rewrite({ draft: swapped, findings: left, input }) : swapped;
 
   return {
-    draft: fixed,
-    fixes: previous.fixes + 1,
-    ...(await judge({ draft: fixed, earlier: findings, input })),
+    draft,
+    fixes: fixes + 1,
+    rewrites: previous.rewrites + (rewrites ? 1 : 0),
+    ...(await judge({ draft, earlier: findings, input })),
   };
 }
 
+/** Whether another turn could still help: a class at its last rewrite only takes swapped words. */
+function isDone({ draft, findings, fixes, rewrites }: Round): boolean {
+  if (fixes === 0) {
+    return findings.length === 0;
+  }
+
+  return (
+    !hasStop(findings) ||
+    (rewrites === MAX_REWRITES && hasStop(swapWords({ draft, findings }).left))
+  );
+}
+
 /**
- * A class nobody would be left standing with. The first draft's every finding is fixed; after that,
- * only what would stop a teacher sends it back, since readers always find one more thing to like
- * better. One that still can't be given is kept with its reasons and shown to no one.
+ * A class nobody would be left standing with. Words a reader gave are put in as they are, and only a
+ * problem in the idea is written again. After the first draft, only what would stop a teacher sends
+ * it back, since readers always find one more thing to like better. One that still can't be given is
+ * kept with its reasons and shown to no one.
  */
 export async function writeSchoolClass(input: ClassInput): Promise<TeachingPlan> {
-  const stops = ({ findings }: Round) => findings.some((finding) => finding.stops);
-
   const { draft, findings, fixes, proofs } = await repeatUntil<Round>({
-    done: (round) => (round.fixes === 0 ? round.findings.length === 0 : !stops(round)),
+    done: isDone,
     run: (previous) => (previous ? fix({ input, previous }) : writeFirst(input)),
-    times: MAX_DRAFTS,
+    times: MAX_ROUNDS,
   });
 
   const { language, minutes, stage } = input.unit;
@@ -113,7 +156,7 @@ export async function writeSchoolClass(input: ClassInput): Promise<TeachingPlan>
     proofs,
     sources: input.sourceNames,
     stage,
-    status: findings.some((finding) => finding.stops) ? "stopped" : "ready",
+    status: hasStop(findings) ? "stopped" : "ready",
     worksheet: draft.questions.worksheet,
   };
 }
