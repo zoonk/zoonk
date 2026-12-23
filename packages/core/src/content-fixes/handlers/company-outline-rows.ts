@@ -3,6 +3,7 @@ import { scopeCompanyKey } from "@zoonk/utils/identity-key";
 import { normalizeString, pickAvailableSlug, toSlug } from "@zoonk/utils/string";
 import { z } from "zod";
 import { toLibraryAccess } from "../../library/_utils/library-rows";
+import { COMPANY_WRITER } from "../../library/courses/whole-course";
 import { placeChapterLessonsInTransaction } from "../../library/lessons/place-chapter-lessons";
 import { type FixContext, idSchema } from "./fix-handler";
 import { newRowIds } from "./new-row-ids";
@@ -104,7 +105,7 @@ function sharedRowData({ language, level, organizationId, targetLanguage, visibi
 }
 
 export function companyProvenance({ fixId, now }: FixContext) {
-  return { generatedAt: now, model: "company", promptVersion: "create", runId: fixId };
+  return { generatedAt: now, model: COMPANY_WRITER, promptVersion: "create", runId: fixId };
 }
 
 function keyOf(home: Home, key: string): string {

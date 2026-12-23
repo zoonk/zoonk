@@ -11,9 +11,9 @@ import { getEntitlementViewerFor } from "../../entitlements/_utils/entitlement-v
 import { type RefusedUsage, isRefusedUsage } from "../../entitlements/contract";
 import { createGoal } from "../../goals/_utils/create-goal-records";
 import { setActiveGoal } from "../../goals/_utils/set-active-goal";
+import { NO_PLACEMENT } from "../../goals/instrument-level";
 import { type BrandRefusal, getBrandEditor } from "../_utils/brand-actor";
-import { readAnswerCourse } from "../problems/answer-course";
-import { endTeamStudy } from "../team/_utils/end-team-study";
+import { TEAM_COURSE, endTeamStudy } from "../team/_utils/end-team-study";
 
 export type StartTeamCourseResult =
   | BrandRefusal
@@ -25,6 +25,9 @@ export type StartTeamCourseResult =
       needsConsent: boolean;
       status: "created" | "existing";
     };
+
+/** The whole team takes the same course, so nobody is asked what they know or placed ahead. */
+const STARTS_AT_LESSON_ONE = { ...NO_PLACEMENT, answered: ["level"] };
 
 /**
  * Someone removed while their plan was being made has no plan. Waits out a removal under way, so
@@ -95,25 +98,28 @@ export async function startTeamCourse({
 
   const [viewer, course] = await Promise.all([
     getEntitlementViewerFor(userId),
-    isUuid(courseId) ? prisma.course.findFirst({ where: { id: courseId, organizationId } }) : null,
+    isUuid(courseId)
+      ? prisma.course.findFirst({
+          where: {
+            ...TEAM_COURSE,
+            archivedAt: null,
+            id: courseId,
+            organization: { brandSite: { removedAt: null }, id: organizationId },
+          },
+        })
+      : null,
   ]);
 
-  const answer = course && (await readAnswerCourse({ id: course.id, kind: "team" }));
-
-  if (!viewer || !course || !answer) {
+  if (!viewer || !course) {
     return { status: "notFound" };
   }
 
   const newId = crypto.randomUUID();
 
   const decision = await createGoal({
-    courseStart: {
-      country: null,
-      courseId: course.id,
-      details: { chapterId: answer.chapterId, endChapterId: answer.chapterId },
-    },
+    courseStart: { country: null, courseId: course.id, details: { chapterId: null } },
     draft: {
-      details: {},
+      details: STARTS_AT_LESSON_ONE,
       displayName: course.title,
       kind: "learn",
       language: course.language,

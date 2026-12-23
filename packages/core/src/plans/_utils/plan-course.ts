@@ -2,6 +2,7 @@ import "server-only";
 import { CourseLevel, type Goal, type PlanItem, prisma } from "@zoonk/db";
 import { endsInCourse } from "../../goals/course-start-details";
 import { isWiderField } from "../../goals/goal-breadth";
+import { isWholeCourse } from "../../library/courses/whole-course";
 import { type PlanCourseLevel, type PlanCourseView } from "../plan-course-contract";
 
 const LEVEL_ORDER = Object.values(CourseLevel);
@@ -53,11 +54,13 @@ export async function loadPlanCourse({
         id: true,
         instrument: true,
         isPublished: true,
+        model: true,
         organization: { select: { slug: true } },
         productId: true,
         slug: true,
         targetLanguage: true,
         title: true,
+        userId: true,
         visibility: true,
       },
       where: { OR: [{ visibility: "public" }, { userId: goal.userId }], id: goal.primaryCourseId },
@@ -73,7 +76,7 @@ export async function loadPlanCourse({
   const placements = course.courseChapters;
 
   const levels =
-    isPrivate || course.instrument
+    isPrivate || isWholeCourse(course)
       ? []
       : LEVEL_ORDER.map((level) => {
           const inLevel = placements.filter((placement) => placement.level === level);
