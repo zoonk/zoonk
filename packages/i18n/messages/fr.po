@@ -2114,12 +2114,6 @@ msgctxt "Yvq_iZ"
 msgid "{count, plural, one {{arg1} lesson} other {{arg1} lessons}}"
 msgstr "{count, plural, one {{arg1} leçon} many {{arg1} leçons} other {{arg1} leçons}}"
 
-#. VoiceOver action on a step to order
-#. Moves a corner down
-msgctxt "Yx6LnQ"
-msgid "Move down"
-msgstr "Déplacer vers le bas"
-
 #. VoiceOver action moving a calendar's picked day a week earlier
 msgctxt "Z3bV8z"
 msgid "Previous week"
@@ -2892,13 +2886,6 @@ msgstr "Tu connais déjà ça"
 msgctxt "kUI1e2"
 msgid "{count, plural, one {{arg1} idea to take from this lesson} other {{arg1} ideas to take from this lesson}}"
 msgstr "{count, plural, one {{arg1} idée à retenir de cette leçon} many {{arg1} idées à retenir de cette leçon} other {{arg1} idées à retenir de cette leçon}}"
-
-#. VoiceOver action on a step to order
-#. Moves a corner up
-#. TalkBack actions that move a row of a list one place.
-msgctxt "kXXRv5"
-msgid "Move up"
-msgstr "Déplacer vers le haut"
 
 #. Title shown when restore finds no eligible App Store purchases
 msgctxt "kfjwBY"

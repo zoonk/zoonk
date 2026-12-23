@@ -53,7 +53,7 @@ export default async function YourAIPage() {
       measure="column"
       title={t({
         description:
-          "Title of the page with what to ask your own AI, such as Claude, for a new course.",
+          "Title of the page with a request to paste into your own AI, such as Claude, so it writes a new course. “Ask” is asking it to do something, never asking it a question.",
         message: "Ask your own AI",
       })}
     >

@@ -160,7 +160,7 @@ msgctxt "BkhEZi"
 msgid "Return any part within 60 days."
 msgstr "Return any part within 60 days."
 
-#. On the companies' site, to a founder with no time to write courses: the AI they already use can write them. <em> marks the part on its own line.
+#. On the companies' site, to a founder with no time to write courses: the AI they already use can write them. “Ask” is asking it to do that, never asking it a question. <em> marks the part on its own line.
 #: src/components/home-ai-idea.tsx
 msgctxt "mJoFzW"
 msgid "No time to write? <em>Ask your AI.</em>"

@@ -112,7 +112,7 @@ export function AIIdea() {
       flip
       headline={t.rich({
         description:
-          "On the companies' site, to a founder with no time to write courses: the AI they already use can write them. <em> marks the part on its own line.",
+          "On the companies' site, to a founder with no time to write courses: the AI they already use can write them. “Ask” is asking it to do that, never asking it a question. <em> marks the part on its own line.",
         message: "No time to write? <em>Ask your AI.</em>",
         values: { em },
       })}

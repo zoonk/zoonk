@@ -108,7 +108,7 @@ msgstr "Kurslar"
 #: src/app/[host]/[lang]/dashboard/courses/[courseId]/[lessonId]/page.tsx
 msgctxt "-rk73f"
 msgid "Zoonk writes this lesson when the first person opens it, unless you write it here."
-msgstr ""
+msgstr "Burada sen yazmadıysan, ilk kişi bu dersi açtığında Zoonk yazar."
 
 #: src/app/[host]/[lang]/dashboard/courses/new/page.tsx
 #: src/app/[host]/[lang]/dashboard/courses/new/your-ai/page.tsx
@@ -122,13 +122,13 @@ msgstr "Yeni kurs"
 #: src/app/[host]/[lang]/dashboard/courses/new/your-ai/page.tsx
 msgctxt "gmUrsm"
 msgid "Write a course for {company}’s Zoonk page, {address}. Look at what customers struggle with, our documents and the courses we already have, then suggest one and its lessons. Once I agree, write it and give me the link to approve it."
-msgstr ""
+msgstr "{company} şirketine ait {address} Zoonk sayfası için bir kurs hazırla. Müşterilerin hangi konularda zorlandığına, belgelerimize ve mevcut kurslarımıza bak; sonra bir kurs ve derslerini öner. Ben onaylayınca kursu yaz ve onaylamam için bağlantısını gönder."
 
-#. Title of the page with what to ask your own AI, such as Claude, for a new course.
+#. Title of the page with a request to paste into your own AI, such as Claude, so it writes a new course. “Ask” is asking it to do something, never asking it a question.
 #: src/app/[host]/[lang]/dashboard/courses/new/your-ai/page.tsx
 msgctxt "bvxNxZ"
 msgid "Ask your own AI"
-msgstr ""
+msgstr "Kendi yapay zekânına yaptır"
 
 #: src/app/[host]/[lang]/dashboard/courses/page.tsx
 msgctxt "-oex-3"
@@ -274,7 +274,7 @@ msgstr "Adını Zoonk koy, adresi yapıştır ve OAuth’u seç."
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
 msgctxt "8l7JAR"
 msgid "Choose “Create as a plugin”, then “I understand and want to continue”, and install it."
-msgstr ""
+msgstr "“Eklenti olarak oluştur”u, ardından “Anladım ve devam etmek istiyorum”u seç, sonra yükle."
 
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
 msgctxt "XcIh2I"
@@ -284,7 +284,7 @@ msgstr "Zoonk’a giriş yap ve şirketini seç."
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
 msgctxt "vgEGms"
 msgid "Start a new chat, type @ and pick Zoonk."
-msgstr ""
+msgstr "Yeni bir sohbet başlat, @ yaz ve Zoonk’ı seç."
 
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
 msgctxt "F5NB4h"
@@ -294,12 +294,12 @@ msgstr "Grok’u aç"
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
 msgctxt "rNtXg7"
 msgid "Grok Build app"
-msgstr ""
+msgstr "Grok Build uygulaması"
 
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
 msgctxt "Mh-2S_"
 msgid "Grok Build terminal"
-msgstr ""
+msgstr "Grok Build uçbirimi"
 
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
 msgctxt "QqyR09"
@@ -319,32 +319,32 @@ msgstr "Komut"
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
 msgctxt "EYHdfw"
 msgid "Muse app"
-msgstr ""
+msgstr "Muse uygulaması"
 
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
 msgctxt "nrbCO_"
 msgid "Run the command in your terminal. You need Muse Code."
-msgstr ""
+msgstr "Komutu uçbiriminde çalıştır. Muse Code gerekli."
 
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
 msgctxt "Qx6003"
 msgid "Your browser opens. Log in to Zoonk and pick your company."
-msgstr ""
+msgstr "Tarayıcın açılır. Zoonk’a giriş yap ve şirketini seç."
 
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
 msgctxt "eHqZPI"
 msgid "Antigravity app"
-msgstr ""
+msgstr "Antigravity uygulaması"
 
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
 msgctxt "yfYyvt"
 msgid "Run the command in your terminal."
-msgstr ""
+msgstr "Komutu uçbiriminde çalıştır."
 
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
 msgctxt "34C3gJ"
 msgid "Open Antigravity there, type /plugin, open zoonk and choose Sign in."
-msgstr ""
+msgstr "Antigravity’yi orada aç, /plugin yaz, zoonk’ı aç ve Oturum aç’ı seç."
 
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
 msgctxt "OXTc_1"
@@ -988,76 +988,77 @@ msgstr "Yardıma ihtiyaç duydukları konular"
 #: src/components/dashboard/courses/add-part.tsx
 msgctxt "Q9xQT7"
 msgid "Chapter added"
-msgstr ""
+msgstr "Ünite eklendi"
 
 #: src/components/dashboard/courses/add-part.tsx
 msgctxt "h40kpu"
 msgid "Lesson added"
-msgstr ""
+msgstr "Ders eklendi"
 
 #. Has Zoonk's AI write a new lesson.
 #: src/components/dashboard/courses/add-part.tsx
 msgctxt "4YdIZn"
 msgid "Zoonk writes it"
-msgstr ""
+msgstr "Zoonk yazsın"
 
 #: src/components/dashboard/courses/add-part.tsx
 #: src/components/dashboard/courses/start-course.tsx
 msgctxt "owF24o"
 msgid "Write it yourself"
-msgstr ""
+msgstr "Kendin yaz"
 
 #: src/components/dashboard/courses/add-part.tsx
 msgctxt "5ljKSh"
 msgid "New chapter"
-msgstr ""
+msgstr "Yeni ünite"
 
 #: src/components/dashboard/courses/add-part.tsx
 msgctxt "n1W87b"
 msgid "New lesson"
-msgstr ""
+msgstr "Yeni ders"
 
 #: src/components/dashboard/courses/add-part.tsx
 msgctxt "WNVxCo"
 msgid "Chapter name"
-msgstr ""
+msgstr "Ünite adı"
 
 #: src/components/dashboard/courses/add-part.tsx
 #: src/components/dashboard/courses/start-course.tsx
 msgctxt "zL7gvo"
 msgid "Its first lesson"
-msgstr ""
+msgstr "İlk dersi"
 
 #: src/components/dashboard/courses/add-part.tsx
 msgctxt "pOTaDA"
 msgid "Lesson name"
-msgstr ""
+msgstr "Ders adı"
 
 #: src/components/dashboard/courses/add-part.tsx
 msgctxt "47BW_P"
 msgid "What the lesson covers"
-msgstr ""
+msgstr "Dersin konusu"
 
 #. Under “Connect a tool”: title over the words to paste into it once it's there.
 #: src/components/dashboard/courses/ask-your-ai.tsx
-msgctxt "KCYULt"
-msgid "Then ask it"
-msgstr ""
+msgctxt "Eqa_mD"
+msgid "Then paste this"
+msgstr "Sonra bunu yapıştır"
 
+#. What a copy button copies: a request to paste into an AI.
 #: src/components/dashboard/courses/ask-your-ai.tsx
-msgctxt "qTUMfq"
-msgid "what to ask"
-msgstr ""
+msgctxt "Wy1Cm4"
+msgid "the request"
+msgstr "isteği"
 
 #: src/components/dashboard/courses/chapter-map.tsx
 msgctxt "CH4Ec8"
 msgid "Point {number, number}"
-msgstr ""
+msgstr "{number, number}. nokta"
 
 #: src/components/dashboard/courses/chapter-map.tsx
 msgctxt "e1J0CC"
 msgid "Branch {number, number}"
-msgstr ""
+msgstr "{number, number}. dal"
 
 #. What one branch of a mind map is called.
 #. The heading of a small interactive piece.
@@ -1071,7 +1072,7 @@ msgstr "Başlık"
 #: src/components/dashboard/courses/chapter-map.tsx
 msgctxt "E9zfbI"
 msgid "What it says"
-msgstr ""
+msgstr "Açıklaması"
 
 #. Puts an edit live on a company's page.
 #: src/components/dashboard/courses/chapter-map.tsx
@@ -1086,50 +1087,50 @@ msgstr "Yayımla"
 #: src/components/dashboard/courses/chapter-map.tsx
 msgctxt "M_zOb-"
 msgid "Mind map deleted"
-msgstr ""
+msgstr "Zihin haritası silindi"
 
 #: src/components/dashboard/courses/chapter-map.tsx
 msgctxt "9FSVHV"
 msgid "Delete the mind map"
-msgstr ""
+msgstr "Zihin haritasını sil"
 
 #: src/components/dashboard/courses/chapter-map.tsx
 #: src/components/dashboard/courses/edit-part.tsx
 msgctxt "xrk6zg"
 msgid "Updated"
-msgstr ""
+msgstr "Güncellendi"
 
 #. A drawing of a chapter's main ideas and how they connect.
 #: src/components/dashboard/courses/chapter-map.tsx
 #: src/components/dashboard/courses/part-menu.tsx
 msgctxt "RIuQL5"
 msgid "Mind map"
-msgstr ""
+msgstr "Zihin haritası"
 
 #: src/components/dashboard/courses/chapter-map.tsx
 msgctxt "nUBz_M"
 msgid "Once you change it, people read these words instead of the drawing."
-msgstr ""
+msgstr "Değiştirdiğinde insanlar çizim yerine bu kelimeleri okur."
 
 #: src/components/dashboard/courses/chapter-map.tsx
 msgctxt "-Mfxyg"
 msgid "Main idea"
-msgstr ""
+msgstr "Ana kavram"
 
 #: src/components/dashboard/courses/chapter-map.tsx
 msgctxt "P--Ru7"
 msgid "Comparison"
-msgstr ""
+msgstr "Karşılaştırma"
 
 #: src/components/dashboard/courses/chapter-map.tsx
 msgctxt "Vd_D9W"
 msgid "What it compares"
-msgstr ""
+msgstr "Neleri karşılaştırıyor"
 
 #: src/components/dashboard/courses/chapter-map.tsx
 msgctxt "T9hbaJ"
 msgid "Column {number, number}"
-msgstr ""
+msgstr "Sütun {number, number}"
 
 #. [item-name] The name of a company or something it has.
 #. [item-name] A DNS record's name.
@@ -1145,7 +1146,7 @@ msgstr "Ad"
 #: src/components/dashboard/courses/chapter-map.tsx
 msgctxt "V_-_8v"
 msgid "In short"
-msgstr ""
+msgstr "Kısaca"
 
 #: src/components/dashboard/courses/course-box.tsx
 msgctxt "eX75I9"
@@ -1210,7 +1211,7 @@ msgstr "Henüz hazırlanmadı"
 #: src/components/dashboard/courses/course-screen.tsx
 msgctxt "6yJaqM"
 msgid "Add a lesson"
-msgstr ""
+msgstr "Ders ekle"
 
 #: src/components/dashboard/courses/course-screen.tsx
 msgctxt "RBCObb"
@@ -1225,18 +1226,18 @@ msgstr "Ünitelerin sıralaması"
 #: src/components/dashboard/courses/course-screen.tsx
 msgctxt "5z0MGF"
 msgid "Add a chapter"
-msgstr ""
+msgstr "Ünite ekle"
 
 #: src/components/dashboard/courses/edit-part.tsx
 #: src/components/dashboard/courses/part-menu.tsx
 msgctxt "EvUIrw"
 msgid "Name and description"
-msgstr ""
+msgstr "Ad ve açıklama"
 
 #: src/components/dashboard/courses/edit-part.tsx
 msgctxt "PllRqz"
 msgid "What it covers"
-msgstr ""
+msgstr "Kapsamı"
 
 #. Downloads a course's lessons as a file.
 #: src/components/dashboard/courses/export-lessons.tsx
@@ -1254,18 +1255,18 @@ msgstr "Dene"
 #: src/components/dashboard/courses/use-course-edits.ts
 msgctxt "PNjWPP"
 msgid "Lesson deleted"
-msgstr ""
+msgstr "Ders silindi"
 
 #: src/components/dashboard/courses/no-courses.tsx
 msgctxt "mvv91z"
 msgid "Who writes your first course?"
-msgstr ""
+msgstr "İlk kursunu kim yazıyor?"
 
 #. An answer to “Who writes your first course?”, beside “Zoonk”: the AI the company already uses, such as Claude.
 #: src/components/dashboard/courses/no-courses.tsx
 msgctxt "ioXsUm"
 msgid "Your own AI"
-msgstr ""
+msgstr "Kendi yapay zekân"
 
 #. Saves the address of a company's own jobs page.
 #: src/components/dashboard/courses/order-drawer.tsx
@@ -1288,7 +1289,7 @@ msgstr "Bu dersleri planlayamadık."
 #: src/components/dashboard/courses/own-ai-row.tsx
 msgctxt "C7gsel"
 msgid "Have your own AI write it"
-msgstr ""
+msgstr "Kursu kendi yapay zekân yazsın"
 
 #: src/components/dashboard/courses/part-menu.tsx
 msgctxt "EWFB2Q"
@@ -1298,7 +1299,7 @@ msgstr "Sırayı değiştir"
 #: src/components/dashboard/courses/part-menu.tsx
 msgctxt "K3r6DQ"
 msgid "Delete"
-msgstr ""
+msgstr "Sil"
 
 #: src/components/dashboard/courses/people-ask-for.tsx
 msgctxt "H5wdcr"
@@ -1308,28 +1309,28 @@ msgstr "En çok sorulan konular"
 #: src/components/dashboard/courses/start-course.tsx
 msgctxt "fxaAxF"
 msgid "Start writing"
-msgstr ""
+msgstr "Yazmaya başla"
 
 #: src/components/dashboard/courses/start-course.tsx
 msgctxt "8m9aOg"
 msgid "Course added"
-msgstr ""
+msgstr "Kurs eklendi"
 
 #: src/components/dashboard/courses/start-course.tsx
 msgctxt "iXdGT6"
 msgid "Course name"
-msgstr ""
+msgstr "Kurs adı"
 
 #: src/components/dashboard/courses/start-course.tsx
 msgctxt "8xxme6"
 msgid "What people will be able to do"
-msgstr ""
+msgstr "İnsanların yapabilecekleri"
 
 #. An answer to “Who writes your first course?”, beside “Zoonk” and “Your own AI”: the person reading writes it by hand.
 #: src/components/dashboard/courses/start-course.tsx
 msgctxt "kJ5W29"
 msgid "You"
-msgstr ""
+msgstr "Sen"
 
 #. Starts learning a course, or goes on with it.
 #: src/components/dashboard/courses/study-course-bar.tsx
@@ -1340,17 +1341,17 @@ msgstr "Çalışma"
 #: src/components/dashboard/courses/use-course-edits.ts
 msgctxt "wwN3zd"
 msgid "Chapter deleted"
-msgstr ""
+msgstr "Ünite silindi"
 
 #: src/components/dashboard/courses/use-course-edits.ts
 msgctxt "RoCRpJ"
 msgid "Course deleted"
-msgstr ""
+msgstr "Kurs silindi"
 
 #: src/components/dashboard/courses/use-course-edits.ts
 msgctxt "rEW5-2"
 msgid "A course needs a lesson. Delete the course instead."
-msgstr ""
+msgstr "Bir kursta en az bir ders olmalı. Onun yerine kursu sil."
 
 #: src/components/dashboard/courses/use-course-edits.ts
 msgctxt "3hIC51"

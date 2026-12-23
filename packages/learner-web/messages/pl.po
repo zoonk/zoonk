@@ -268,7 +268,7 @@ msgstr "Coś do wypróbowania"
 #: src/brands/review-words.ts
 msgctxt "Qa6Aho"
 msgid "Highlighted"
-msgstr ""
+msgstr "Wyróżnione"
 
 #. [language-label] The language something is in.
 #: src/brands/review-words.ts
@@ -298,7 +298,7 @@ msgstr "Miejsce"
 #: src/brands/review-words.ts
 msgctxt "2mUitd"
 msgid "Answers"
-msgstr ""
+msgstr "Odpowiedzi"
 
 #: src/brands/review-words.ts
 msgctxt "x_ZVlU"
@@ -315,7 +315,7 @@ msgstr "Pytanie na twojej stronie"
 #: src/brands/review-words.ts
 msgctxt "aH4De2"
 msgid "Source"
-msgstr ""
+msgstr "Źródło"
 
 #. Whether a job is open or closed.
 #: src/brands/review-words.ts
@@ -327,7 +327,7 @@ msgstr "Status"
 #: src/brands/review-words.ts
 msgctxt "8k0Ls3"
 msgid "When someone taps"
-msgstr ""
+msgstr "Gdy ktoś wybierze"
 
 #. The team a job is in, such as Support.
 #. Over the team of a company that a job is in, such as “Support”.
@@ -360,7 +360,7 @@ msgstr "Usunięta ilustracja"
 #: src/brands/review-words.ts
 msgctxt "Lr_6h_"
 msgid "This will be deleted."
-msgstr ""
+msgstr "To zostanie usunięte."
 
 #: src/brands/review-words.ts
 msgctxt "Y4r51z"
@@ -402,7 +402,7 @@ msgstr "Prawidłowa odpowiedź"
 #: src/brands/review-words.ts
 msgctxt "ViWIZV"
 msgid "{count, plural, one {# screen} other {# screens}}"
-msgstr ""
+msgstr "{count, plural, one {# ekran} few {# ekrany} many {# ekranów} other {# ekranu}}"
 
 #: src/brands/review-words.ts
 msgctxt "PLUzwy"

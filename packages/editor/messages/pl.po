@@ -38,7 +38,7 @@ msgstr "Cofnij"
 #: src/changes/use-change-kind-words.ts
 msgctxt "KQvWvD"
 msgid "Deleted"
-msgstr ""
+msgstr "Usunięto"
 
 #. Something new was made.
 #: src/changes/use-change-kind-words.ts
@@ -50,7 +50,7 @@ msgstr "Dodano"
 #: src/changes/use-change-kind-words.ts
 msgctxt "Nwz2Gk"
 msgid "Frame or underline"
-msgstr ""
+msgstr "Ramka lub podkreślenie"
 
 #. Two problems count as one now.
 #: src/changes/use-change-kind-words.ts
@@ -67,7 +67,7 @@ msgstr "Nowa kolejność"
 #: src/changes/use-change-kind-words.ts
 msgctxt "wvoA3H"
 msgid "Picture"
-msgstr ""
+msgstr "Ilustracja"
 
 #. A new version of a company's product.
 #: src/changes/use-change-kind-words.ts
@@ -97,7 +97,7 @@ msgstr "Nowa wersja"
 #: src/changes/use-change-kind-words.ts
 msgctxt "vvEp64"
 msgid "How a screen looks"
-msgstr ""
+msgstr "Wygląd ekranu"
 
 #. Two problems no longer count as one.
 #: src/changes/use-change-kind-words.ts
@@ -111,7 +111,7 @@ msgstr "Rozdzielono"
 #: src/lesson/screen-menu.tsx
 msgctxt "_xA1dq"
 msgid "Where it’s from"
-msgstr ""
+msgstr "Źródło"
 
 #: src/changes/use-publish.ts
 msgctxt "CXg3Hg"
@@ -153,47 +153,47 @@ msgstr "Cofnięto"
 #: src/lesson/add-screen.tsx
 msgctxt "ZBrwOC"
 msgid "Show an example"
-msgstr ""
+msgstr "Pokaż przykład"
 
 #: src/lesson/add-screen.tsx
 msgctxt "If0eKe"
 msgid "Explain something"
-msgstr ""
+msgstr "Wyjaśnij coś"
 
 #: src/lesson/add-screen.tsx
 msgctxt "m5adJy"
 msgid "Let them guess"
-msgstr ""
+msgstr "Pozwól zgadywać"
 
 #: src/lesson/add-screen.tsx
 msgctxt "SQ_uG1"
 msgid "Match pairs"
-msgstr ""
+msgstr "Połącz w pary"
 
 #: src/lesson/add-screen.tsx
 msgctxt "h0FQVu"
 msgid "Put steps in order"
-msgstr ""
+msgstr "Ułóż kroki w kolejności"
 
 #: src/lesson/add-screen.tsx
 msgctxt "iPfRms"
 msgid "Ask a question"
-msgstr ""
+msgstr "Zadaj pytanie"
 
 #: src/lesson/add-screen.tsx
 msgctxt "5xgqZu"
 msgid "Sum it up"
-msgstr ""
+msgstr "Podsumuj"
 
 #: src/lesson/add-screen.tsx
 msgctxt "9yzaMX"
 msgid "Sort into groups"
-msgstr ""
+msgstr "Podziel na grupy"
 
 #: src/lesson/add-screen.tsx
 msgctxt "3JvT-D"
 msgid "Add a screen"
-msgstr ""
+msgstr "Dodaj ekran"
 
 #. Closes what's open.
 #: src/lesson/add-screen.tsx
@@ -204,7 +204,7 @@ msgstr "Zamknij"
 #: src/lesson/add-screen.tsx
 msgctxt "KtgcGt"
 msgid "Add a screen here"
-msgstr ""
+msgstr "Dodaj tu ekran"
 
 #: src/lesson/ask-for-change.tsx
 msgctxt "-vvKbq"
@@ -240,7 +240,7 @@ msgstr "Przeredaguj ten wiersz"
 #: src/lesson/being-written.tsx
 msgctxt "6GFiAs"
 msgid "Writing this lesson…"
-msgstr ""
+msgstr "Przygotowujemy tę lekcję…"
 
 #: src/lesson/content-blocks.tsx
 #: src/lesson/row-mark.tsx
@@ -251,25 +251,25 @@ msgstr "Prawidłowa odpowiedź"
 #: src/lesson/content-blocks.tsx
 msgctxt "qmYj4X"
 msgid "Tap the circle beside the right answer."
-msgstr ""
+msgstr "Zaznacz kółko obok prawidłowej odpowiedzi."
 
 #: src/lesson/editable-line.tsx
 #: src/lesson/screen-menu.tsx
 msgctxt "wmFdws"
 msgid "Move up"
-msgstr ""
+msgstr "Przesuń w górę"
 
 #: src/lesson/editable-line.tsx
 #: src/lesson/screen-menu.tsx
 msgctxt "H_r5m6"
 msgid "Move down"
-msgstr ""
+msgstr "Przesuń w dół"
 
 #: src/lesson/editable-line.tsx
 #: src/lesson/screen-menu.tsx
 msgctxt "K3r6DQ"
 msgid "Delete"
-msgstr ""
+msgstr "Usuń"
 
 #. Makes the selected words bold.
 #: src/lesson/editable-line.tsx
@@ -285,13 +285,13 @@ msgstr "Zmień ten wiersz"
 #: src/lesson/editable-line.tsx
 msgctxt "JyoXIh"
 msgid "That’s too long to read on a phone. Move some of it to a new screen."
-msgstr ""
+msgstr "To za długie, żeby przeczytać na telefonie. Przenieś część tekstu na nowy ekran."
 
 #: src/lesson/editable-line.tsx
 #: src/lesson/screen-picture.tsx
 msgctxt "jbl2uP"
 msgid "Fill this in."
-msgstr ""
+msgstr "Uzupełnij to."
 
 #: src/lesson/lesson-editor.tsx
 msgctxt "iwp2S0"
@@ -301,7 +301,7 @@ msgstr "Ekrany"
 #: src/lesson/lesson-editor.tsx
 msgctxt "xxTFGn"
 msgid "New screen"
-msgstr ""
+msgstr "Nowy ekran"
 
 #: src/lesson/lesson-editor.tsx
 msgctxt "XPKvU_"
@@ -333,190 +333,190 @@ msgstr "Wcześniejsze zmiany"
 #: src/lesson/lesson-ideas.tsx
 msgctxt "CYKVAJ"
 msgid "What it covers, before people start (optional)"
-msgstr ""
+msgstr "Czego dotyczy, zanim ktoś zacznie (opcjonalnie)"
 
 #: src/lesson/lesson-ideas.tsx
 msgctxt "zb_zTd"
 msgid "Its short name, for the start of the lesson"
-msgstr ""
+msgstr "Krótka nazwa na początek lekcji"
 
 #: src/lesson/lesson-topics.tsx
 msgctxt "x5UKhL"
 msgid "Review calls this lesson’s topic"
-msgstr ""
+msgstr "Powtórka używa tego jako tematu lekcji"
 
 #. Puts a frame with the word Example around the selected sentence.
 #: src/lesson/line-marks.tsx
 msgctxt "2eAKP7"
 msgid "Frame it as an example"
-msgstr ""
+msgstr "Oznacz jako przykład"
 
 #. Underlines the selected words.
 #: src/lesson/line-marks.tsx
 msgctxt "SOtMvF"
 msgid "Underline"
-msgstr ""
+msgstr "Podkreśl"
 
 #: src/lesson/other-ways.tsx
 msgctxt "PkvZeI"
 msgid "For people who need it another way"
-msgstr ""
+msgstr "Dla osób, które potrzebują innego sposobu"
 
 #: src/lesson/practice-questions.tsx
 msgctxt "CKpQbN"
 msgid "New question"
-msgstr ""
+msgstr "Nowe pytanie"
 
 #: src/lesson/practice-questions.tsx
 msgctxt "Gta773"
 msgid "Delete this question"
-msgstr ""
+msgstr "Usuń to pytanie"
 
 #: src/lesson/practice-questions.tsx
 msgctxt "ZsT0Tx"
 msgid "Practice questions"
-msgstr ""
+msgstr "Pytania do ćwiczeń"
 
 #: src/lesson/practice-questions.tsx
 msgctxt "PmnsLm"
 msgid "Add a question"
-msgstr ""
+msgstr "Dodaj pytanie"
 
 #: src/lesson/row-mark.tsx
 msgctxt "KJ6_eq"
 msgid "The step with the mistake"
-msgstr ""
+msgstr "Krok z błędem"
 
 #. An answer to a true or false question.
 #: src/lesson/row-mark.tsx
 msgctxt "KKkUks"
 msgid "True"
-msgstr ""
+msgstr "Prawda"
 
 #. An answer to a true or false question.
 #: src/lesson/row-mark.tsx
 msgctxt "rxqs5U"
 msgid "False"
-msgstr ""
+msgstr "Fałsz"
 
 #: src/lesson/saved-answers.tsx
 msgctxt "8h1QkO"
 msgid "When someone answers “{answer}”"
-msgstr ""
+msgstr "Gdy ktoś odpowie „{answer}”"
 
 #: src/lesson/saved-answers.tsx
 msgctxt "4Pm2_I"
 msgid "When someone taps “Explain in more detail”"
-msgstr ""
+msgstr "Gdy ktoś wybierze „Wyjaśnij dokładniej”"
 
 #: src/lesson/saved-answers.tsx
 msgctxt "o9s1Lr"
 msgid "When someone taps “Give me another example”"
-msgstr ""
+msgstr "Gdy ktoś wybierze „Podaj inny przykład”"
 
 #: src/lesson/saved-answers.tsx
 msgctxt "oHBF5N"
 msgid "When someone taps “Explain it more simply”"
-msgstr ""
+msgstr "Gdy ktoś wybierze „Wyjaśnij prościej”"
 
 #: src/lesson/saved-answers.tsx
 msgctxt "PWkJJ0"
 msgid "A wrong answer someone may type"
-msgstr ""
+msgstr "Błędna odpowiedź, którą ktoś może wpisać"
 
 #: src/lesson/saved-answers.tsx
 msgctxt "lH0xjC"
 msgid "What the buddy drew when someone asked"
-msgstr ""
+msgstr "Co narysował kumpel, gdy ktoś o to poprosił"
 
 #: src/lesson/saved-answers.tsx
 msgctxt "i0aK_t"
 msgid "Delete this drawing"
-msgstr ""
+msgstr "Usuń ten rysunek"
 
 #: src/lesson/saved-answers.tsx
 msgctxt "6ljUUL"
 msgid "Explain a wrong answer"
-msgstr ""
+msgstr "Wyjaśnij błędną odpowiedź"
 
 #: src/lesson/saved-answers.tsx
 msgctxt "HgA6Wz"
 msgid "{count, plural, one {# saved answer} other {# saved answers}}"
-msgstr ""
+msgstr "{count, plural, one {# zapisana odpowiedź} few {# zapisane odpowiedzi} many {# zapisanych odpowiedzi} other {# zapisanej odpowiedzi}}"
 
 #: src/lesson/screen-card.tsx
 msgctxt "4rTn6X"
 msgid "Someone else deleted this screen. It comes back if you publish."
-msgstr ""
+msgstr "Ktoś inny usunął ten ekran. Wróci po opublikowaniu."
 
 #: src/lesson/screen-list.tsx
 msgctxt "x4ykYS"
 msgid "That’s {count, number} screens, as many as a lesson holds. Start another lesson for the rest."
-msgstr ""
+msgstr "Lekcja mieści maksymalnie {count, number} ekranów. Resztę dodaj w kolejnej lekcji."
 
 #: src/lesson/screen-list.tsx
 msgctxt "HxDd7_"
 msgid "Add a question or something to do, so people learn by trying."
-msgstr ""
+msgstr "Dodaj pytanie lub zadanie, żeby można było uczyć się przez działanie."
 
 #: src/lesson/screen-menu.tsx
 msgctxt "4ItSuj"
 msgid "Change the screen “{name}”"
-msgstr ""
+msgstr "Zmień ekran „{name}”"
 
 #: src/lesson/screen-menu.tsx
 msgctxt "mw9jVA"
 msgid "Add a title"
-msgstr ""
+msgstr "Dodaj tytuł"
 
 #. Adds what happens before a question is asked.
 #: src/lesson/screen-menu.tsx
 msgctxt "sLqKfo"
 msgid "Set the scene"
-msgstr ""
+msgstr "Zarysuj sytuację"
 
 #: src/lesson/screen-menu.tsx
 msgctxt "Do_8Pd"
 msgid "Change the picture"
-msgstr ""
+msgstr "Zmień ilustrację"
 
 #: src/lesson/screen-menu.tsx
 msgctxt "x7-IxE"
 msgid "Add a picture"
-msgstr ""
+msgstr "Dodaj ilustrację"
 
 #. Opens what the buddy, the character people ask for help in a lesson, answers on a screen.
 #: src/lesson/screen-menu.tsx
 msgctxt "-hu1g4"
 msgid "What the buddy says"
-msgstr ""
+msgstr "Co mówi kumpel"
 
 #. Takes the small drawing beside a screen's text off.
 #: src/lesson/screen-menu.tsx
 msgctxt "mibf8j"
 msgid "Take the icon off"
-msgstr ""
+msgstr "Usuń ikonę"
 
 #. Takes a chart or a map off a screen.
 #: src/lesson/screen-menu.tsx
 msgctxt "cRE6zh"
 msgid "Take the drawing off"
-msgstr ""
+msgstr "Usuń rysunek"
 
 #: src/lesson/screen-picture.tsx
 msgctxt "zjJZYt"
 msgid "What should it show?"
-msgstr ""
+msgstr "Co ma przedstawiać?"
 
 #: src/lesson/screen-picture.tsx
 msgctxt "dHVHTn"
 msgid "What it shows, for people who can’t see it"
-msgstr ""
+msgstr "Co przedstawia obraz, dla osób, które go nie widzą"
 
 #: src/lesson/screen-picture.tsx
 msgctxt "aPdRm4"
 msgid "That picture is over 20 MB. Choose a smaller one."
-msgstr ""
+msgstr "Ten obraz ma ponad 20 MB. Wybierz mniejszy."
 
 #: src/lesson/screen-picture.tsx
 msgctxt "iWjB4g"
@@ -531,33 +531,33 @@ msgstr "Nie udało się otworzyć tego obrazu. Spróbuj pliku PNG lub JPEG."
 #: src/lesson/screen-picture.tsx
 msgctxt "dK4cF6"
 msgid "We draw it when you publish."
-msgstr ""
+msgstr "Narysujemy go po opublikowaniu."
 
 #: src/lesson/screen-picture.tsx
 msgctxt "Fm7IyX"
 msgid "Change this picture"
-msgstr ""
+msgstr "Zmień ten obraz"
 
 #: src/lesson/screen-picture.tsx
 msgctxt "aGApp_"
 msgid "Use another picture"
-msgstr ""
+msgstr "Użyj innego obrazu"
 
 #: src/lesson/screen-picture.tsx
 msgctxt "viYHy1"
 msgid "Use my picture"
-msgstr ""
+msgstr "Użyj własnego obrazu"
 
 #: src/lesson/screen-picture.tsx
 msgctxt "uUETXc"
 msgid "Draw one for me"
-msgstr ""
+msgstr "Narysuj mi obraz"
 
 #. Takes a picture off a screen.
 #: src/lesson/screen-picture.tsx
 msgctxt "4r0NB1"
 msgid "Take it off"
-msgstr ""
+msgstr "Usuń go"
 
 #: src/lesson/screen-picture.tsx
 msgctxt "47FYwb"
@@ -567,17 +567,17 @@ msgstr "Anuluj"
 #: src/lesson/source-picker.tsx
 msgctxt "szyi1Q"
 msgid "Page (optional)"
-msgstr ""
+msgstr "Strona (opcjonalnie)"
 
 #: src/lesson/source-picker.tsx
 msgctxt "Cns1PS"
 msgid "Where does this screen come from?"
-msgstr ""
+msgstr "Skąd pochodzi ten ekran?"
 
 #: src/lesson/source-picker.tsx
 msgctxt "7ksMcF"
 msgid "Search your documents"
-msgstr ""
+msgstr "Szukaj w swoich dokumentach"
 
 #: src/lesson/source-picker.tsx
 msgctxt "VcxM-8"
@@ -587,225 +587,225 @@ msgstr "Szukaj…"
 #: src/lesson/source-picker.tsx
 msgctxt "15RlJT"
 msgid "Nothing in your documents has that name."
-msgstr ""
+msgstr "W twoich dokumentach nie ma nic o takiej nazwie."
 
 #: src/lesson/source-picker.tsx
-msgctxt "F94DVs"
-msgid "Add a document first, then name it here."
-msgstr ""
+msgctxt "cTm-GE"
+msgid "Add a document first, then type its name here."
+msgstr "Najpierw dodaj dokument, a potem wpisz tutaj jego nazwę."
 
 #. Shows the picked source under the screen.
 #: src/lesson/source-picker.tsx
 msgctxt "VfVs32"
 msgid "Use it"
-msgstr ""
+msgstr "Użyj"
 
 #: src/lesson/source-picker.tsx
 msgctxt "0lt1By"
 msgid "Take off “{title}”"
-msgstr ""
+msgstr "Usuń „{title}”"
 
 #: src/lesson/source-picker.tsx
 msgctxt "hAInJW"
 msgid "{title}, page {page}"
-msgstr ""
+msgstr "{title}, strona {page}"
 
 #: src/lesson/source-picker.tsx
 msgctxt "4db5wg"
 msgid "Change where it comes from: {name}"
-msgstr ""
+msgstr "Zmień źródło: {name}"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "ZG7PJx"
 msgid "Another way to say it that counts as right"
-msgstr ""
+msgstr "Inny sposób, który też jest poprawny"
 
 #. [lesson-answer] Where someone types one of a question's answers.
 #: src/lesson/use-hint-words.ts
 msgctxt "answerHint"
 msgid "Answer"
-msgstr ""
+msgstr "Odpowiedź"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "2RR7jG"
 msgid "What people read"
-msgstr ""
+msgstr "Tekst do przeczytania"
 
 #. What a card people match or sort says.
 #: src/lesson/use-hint-words.ts
 msgctxt "hmnIY5"
 msgid "Card"
-msgstr ""
+msgstr "Karta"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "2d30Tb"
 msgid "Why it goes there"
-msgstr ""
+msgstr "Dlaczego tu pasuje"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "npLkK3"
 msgid "The situation, before the question (optional)"
-msgstr ""
+msgstr "Sytuacja przed pytaniem (opcjonalnie)"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "WJgdEY"
 msgid "How it should be"
-msgstr ""
+msgstr "Jak powinno być"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "rX3s1R"
 msgid "What a good answer does"
-msgstr ""
+msgstr "Co zawiera dobra odpowiedź"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "7oGP2X"
 msgid "Why that step is wrong"
-msgstr ""
+msgstr "Dlaczego ten krok jest błędny"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "g6WsmK"
 msgid "An example from everyday life"
-msgstr ""
+msgstr "Przykład z życia codziennego"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "GT9c5P"
 msgid "Say it in a few short sentences"
-msgstr ""
+msgstr "Opisz to w kilku krótkich zdaniach"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "2LCg6d"
 msgid "A hint that helps without giving the answer"
-msgstr ""
+msgstr "Podpowiedź, która pomaga, ale nie zdradza odpowiedzi"
 
 #. [noun] The name of a group people sort cards into.
 #: src/lesson/use-hint-words.ts
 msgctxt "HpoDwk"
 msgid "Group"
-msgstr ""
+msgstr "Grupa"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "q2OG3p"
 msgid "What belongs in it"
-msgstr ""
+msgstr "Co do niego należy"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "_7bwAo"
 msgid "What a good answer mentions"
-msgstr ""
+msgstr "Co powinna zawierać dobra odpowiedź"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "k_3S19"
 msgid "A good answer"
-msgstr ""
+msgstr "Dobra odpowiedź"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "yDKYDz"
 msgid "What happens, or what someone wants to do"
-msgstr ""
+msgstr "Co się dzieje albo co ktoś chce zrobić"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "TB_XSk"
 msgid "What people do here"
-msgstr ""
+msgstr "Co się tu robi"
 
 #. [lesson-question] Where someone types the question a screen asks.
 #: src/lesson/use-hint-words.ts
 msgctxt "questionHint"
 msgid "Question"
-msgstr ""
+msgstr "Pytanie"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "nZdoJz"
 msgid "Why it’s right"
-msgstr ""
+msgstr "Dlaczego to poprawne"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "2W9YJN"
 msgid "How it ends"
-msgstr ""
+msgstr "Jak to się kończy"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "RX_f02"
 msgid "What people read once they answer"
-msgstr ""
+msgstr "Tekst do przeczytania po udzieleniu odpowiedzi"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "Fpdy8E"
 msgid "Something that’s true or false"
-msgstr ""
+msgstr "Zdanie prawdziwe albo fałszywe"
 
 #. One step of an example or of a process.
 #: src/lesson/use-hint-words.ts
 msgctxt "jXd_F7"
 msgid "Step"
-msgstr ""
+msgstr "Krok"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "0qeRvF"
 msgid "Why it comes after the step before"
-msgstr ""
+msgstr "Dlaczego następuje po poprzednim kroku"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "5eZQtm"
 msgid "What to remember"
-msgstr ""
+msgstr "Co warto zapamiętać"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "AhpJAi"
 msgid "Title (optional)"
-msgstr ""
+msgstr "Tytuł (opcjonalnie)"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "4mT4Vr"
 msgid "Why it’s wrong"
-msgstr ""
+msgstr "Dlaczego to błędne"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "16uCVf"
 msgid "Add another right wording"
-msgstr ""
+msgstr "Dodaj inną poprawną wersję"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "zemhXT"
 msgid "Add an answer"
-msgstr ""
+msgstr "Dodaj odpowiedź"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "oLpiKz"
 msgid "Add a card"
-msgstr ""
+msgstr "Dodaj kartę"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "cako1Z"
 msgid "Add a group"
-msgstr ""
+msgstr "Dodaj grupę"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "y6UP5K"
 msgid "Add a hint"
-msgstr ""
+msgstr "Dodaj podpowiedź"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "JVsiOv"
 msgid "Add a point"
-msgstr ""
+msgstr "Dodaj punkt"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "M7yWj3"
 msgid "Add a pair"
-msgstr ""
+msgstr "Dodaj parę"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "nj4dGB"
 msgid "Add a step"
-msgstr ""
+msgstr "Dodaj krok"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "jOi0XB"
 msgid "Add an idea"
-msgstr ""
+msgstr "Dodaj zagadnienie"
 
 #: src/lesson/use-lesson-parts.ts
 msgctxt "Xx-jCt"
 msgid "Screen deleted"
-msgstr ""
+msgstr "Ekran usunięty"

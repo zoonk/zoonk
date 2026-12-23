@@ -22,7 +22,7 @@ msgstr "KI-Nutzung"
 #: src/price-lines.ts
 msgctxt "brandPrices.4F4eod"
 msgid "For each new lesson we write. You pay once, everyone reuses it."
-msgstr ""
+msgstr "Für jede neue Lektion, die wir erstellen. Du zahlst einmal, alle nutzen sie wieder."
 
 #. On a company's prices: what it pays the first time each person finishes one of its lessons.
 #: src/price-lines.ts

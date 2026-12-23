@@ -124,7 +124,7 @@ msgctxt "gmUrsm"
 msgid "Write a course for {company}’s Zoonk page, {address}. Look at what customers struggle with, our documents and the courses we already have, then suggest one and its lessons. Once I agree, write it and give me the link to approve it."
 msgstr "Write a course for {company}’s Zoonk page, {address}. Look at what customers struggle with, our documents and the courses we already have, then suggest one and its lessons. Once I agree, write it and give me the link to approve it."
 
-#. Title of the page with what to ask your own AI, such as Claude, for a new course.
+#. Title of the page with a request to paste into your own AI, such as Claude, so it writes a new course. “Ask” is asking it to do something, never asking it a question.
 #: src/app/[host]/[lang]/dashboard/courses/new/your-ai/page.tsx
 msgctxt "bvxNxZ"
 msgid "Ask your own AI"
@@ -1040,14 +1040,15 @@ msgstr "What the lesson covers"
 
 #. Under “Connect a tool”: title over the words to paste into it once it's there.
 #: src/components/dashboard/courses/ask-your-ai.tsx
-msgctxt "KCYULt"
-msgid "Then ask it"
-msgstr "Then ask it"
+msgctxt "Eqa_mD"
+msgid "Then paste this"
+msgstr "Then paste this"
 
+#. What a copy button copies: a request to paste into an AI.
 #: src/components/dashboard/courses/ask-your-ai.tsx
-msgctxt "qTUMfq"
-msgid "what to ask"
-msgstr "what to ask"
+msgctxt "Wy1Cm4"
+msgid "the request"
+msgstr "the request"
 
 #: src/components/dashboard/courses/chapter-map.tsx
 msgctxt "CH4Ec8"

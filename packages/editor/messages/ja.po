@@ -38,7 +38,7 @@ msgstr "元に戻す"
 #: src/changes/use-change-kind-words.ts
 msgctxt "KQvWvD"
 msgid "Deleted"
-msgstr ""
+msgstr "削除済み"
 
 #. Something new was made.
 #: src/changes/use-change-kind-words.ts
@@ -50,7 +50,7 @@ msgstr "追加"
 #: src/changes/use-change-kind-words.ts
 msgctxt "Nwz2Gk"
 msgid "Frame or underline"
-msgstr ""
+msgstr "囲み・下線"
 
 #. Two problems count as one now.
 #: src/changes/use-change-kind-words.ts
@@ -67,7 +67,7 @@ msgstr "新しい順序"
 #: src/changes/use-change-kind-words.ts
 msgctxt "wvoA3H"
 msgid "Picture"
-msgstr ""
+msgstr "画像"
 
 #. A new version of a company's product.
 #: src/changes/use-change-kind-words.ts
@@ -97,7 +97,7 @@ msgstr "新しいバージョン"
 #: src/changes/use-change-kind-words.ts
 msgctxt "vvEp64"
 msgid "How a screen looks"
-msgstr ""
+msgstr "画面の見た目"
 
 #. Two problems no longer count as one.
 #: src/changes/use-change-kind-words.ts
@@ -111,7 +111,7 @@ msgstr "分離済み"
 #: src/lesson/screen-menu.tsx
 msgctxt "_xA1dq"
 msgid "Where it’s from"
-msgstr ""
+msgstr "出典"
 
 #: src/changes/use-publish.ts
 msgctxt "CXg3Hg"
@@ -153,47 +153,47 @@ msgstr "取り消し済み"
 #: src/lesson/add-screen.tsx
 msgctxt "ZBrwOC"
 msgid "Show an example"
-msgstr ""
+msgstr "例を見せる"
 
 #: src/lesson/add-screen.tsx
 msgctxt "If0eKe"
 msgid "Explain something"
-msgstr ""
+msgstr "説明する"
 
 #: src/lesson/add-screen.tsx
 msgctxt "m5adJy"
 msgid "Let them guess"
-msgstr ""
+msgstr "予想する"
 
 #: src/lesson/add-screen.tsx
 msgctxt "SQ_uG1"
 msgid "Match pairs"
-msgstr ""
+msgstr "組み合わせる"
 
 #: src/lesson/add-screen.tsx
 msgctxt "h0FQVu"
 msgid "Put steps in order"
-msgstr ""
+msgstr "手順を並べる"
 
 #: src/lesson/add-screen.tsx
 msgctxt "iPfRms"
 msgid "Ask a question"
-msgstr ""
+msgstr "質問する"
 
 #: src/lesson/add-screen.tsx
 msgctxt "5xgqZu"
 msgid "Sum it up"
-msgstr ""
+msgstr "要約する"
 
 #: src/lesson/add-screen.tsx
 msgctxt "9yzaMX"
 msgid "Sort into groups"
-msgstr ""
+msgstr "グループに分ける"
 
 #: src/lesson/add-screen.tsx
 msgctxt "3JvT-D"
 msgid "Add a screen"
-msgstr ""
+msgstr "画面を追加"
 
 #. Closes what's open.
 #: src/lesson/add-screen.tsx
@@ -204,7 +204,7 @@ msgstr "閉じる"
 #: src/lesson/add-screen.tsx
 msgctxt "KtgcGt"
 msgid "Add a screen here"
-msgstr ""
+msgstr "ここに画面を追加"
 
 #: src/lesson/ask-for-change.tsx
 msgctxt "-vvKbq"
@@ -240,7 +240,7 @@ msgstr "この行を書き換える"
 #: src/lesson/being-written.tsx
 msgctxt "6GFiAs"
 msgid "Writing this lesson…"
-msgstr ""
+msgstr "このレッスンを作成しています…"
 
 #: src/lesson/content-blocks.tsx
 #: src/lesson/row-mark.tsx
@@ -251,25 +251,25 @@ msgstr "正解"
 #: src/lesson/content-blocks.tsx
 msgctxt "qmYj4X"
 msgid "Tap the circle beside the right answer."
-msgstr ""
+msgstr "正解の横にある丸を選びます。"
 
 #: src/lesson/editable-line.tsx
 #: src/lesson/screen-menu.tsx
 msgctxt "wmFdws"
 msgid "Move up"
-msgstr ""
+msgstr "上に移動する"
 
 #: src/lesson/editable-line.tsx
 #: src/lesson/screen-menu.tsx
 msgctxt "H_r5m6"
 msgid "Move down"
-msgstr ""
+msgstr "下に移動する"
 
 #: src/lesson/editable-line.tsx
 #: src/lesson/screen-menu.tsx
 msgctxt "K3r6DQ"
 msgid "Delete"
-msgstr ""
+msgstr "削除"
 
 #. Makes the selected words bold.
 #: src/lesson/editable-line.tsx
@@ -285,13 +285,13 @@ msgstr "この行を変更"
 #: src/lesson/editable-line.tsx
 msgctxt "JyoXIh"
 msgid "That’s too long to read on a phone. Move some of it to a new screen."
-msgstr ""
+msgstr "スマートフォンでは読みにくい長さです。一部を新しい画面に移してください。"
 
 #: src/lesson/editable-line.tsx
 #: src/lesson/screen-picture.tsx
 msgctxt "jbl2uP"
 msgid "Fill this in."
-msgstr ""
+msgstr "入力してください。"
 
 #: src/lesson/lesson-editor.tsx
 msgctxt "iwp2S0"
@@ -301,7 +301,7 @@ msgstr "画面"
 #: src/lesson/lesson-editor.tsx
 msgctxt "xxTFGn"
 msgid "New screen"
-msgstr ""
+msgstr "新しい画面"
 
 #: src/lesson/lesson-editor.tsx
 msgctxt "XPKvU_"
@@ -333,190 +333,190 @@ msgstr "変更履歴"
 #: src/lesson/lesson-ideas.tsx
 msgctxt "CYKVAJ"
 msgid "What it covers, before people start (optional)"
-msgstr ""
+msgstr "学習を始める前に内容を説明（任意）"
 
 #: src/lesson/lesson-ideas.tsx
 msgctxt "zb_zTd"
 msgid "Its short name, for the start of the lesson"
-msgstr ""
+msgstr "レッスン冒頭に表示する短い名前"
 
 #: src/lesson/lesson-topics.tsx
 msgctxt "x5UKhL"
 msgid "Review calls this lesson’s topic"
-msgstr ""
+msgstr "復習で使うこのレッスンのトピック"
 
 #. Puts a frame with the word Example around the selected sentence.
 #: src/lesson/line-marks.tsx
 msgctxt "2eAKP7"
 msgid "Frame it as an example"
-msgstr ""
+msgstr "例として囲む"
 
 #. Underlines the selected words.
 #: src/lesson/line-marks.tsx
 msgctxt "SOtMvF"
 msgid "Underline"
-msgstr ""
+msgstr "下線を引く"
 
 #: src/lesson/other-ways.tsx
 msgctxt "PkvZeI"
 msgid "For people who need it another way"
-msgstr ""
+msgstr "別の方法で学びたい人へ"
 
 #: src/lesson/practice-questions.tsx
 msgctxt "CKpQbN"
 msgid "New question"
-msgstr ""
+msgstr "新しい問題"
 
 #: src/lesson/practice-questions.tsx
 msgctxt "Gta773"
 msgid "Delete this question"
-msgstr ""
+msgstr "この問題を削除"
 
 #: src/lesson/practice-questions.tsx
 msgctxt "ZsT0Tx"
 msgid "Practice questions"
-msgstr ""
+msgstr "練習問題"
 
 #: src/lesson/practice-questions.tsx
 msgctxt "PmnsLm"
 msgid "Add a question"
-msgstr ""
+msgstr "問題を追加"
 
 #: src/lesson/row-mark.tsx
 msgctxt "KJ6_eq"
 msgid "The step with the mistake"
-msgstr ""
+msgstr "間違えた手順"
 
 #. An answer to a true or false question.
 #: src/lesson/row-mark.tsx
 msgctxt "KKkUks"
 msgid "True"
-msgstr ""
+msgstr "正しい"
 
 #. An answer to a true or false question.
 #: src/lesson/row-mark.tsx
 msgctxt "rxqs5U"
 msgid "False"
-msgstr ""
+msgstr "誤り"
 
 #: src/lesson/saved-answers.tsx
 msgctxt "8h1QkO"
 msgid "When someone answers “{answer}”"
-msgstr ""
+msgstr "「{answer}」と答えたとき"
 
 #: src/lesson/saved-answers.tsx
 msgctxt "4Pm2_I"
 msgid "When someone taps “Explain in more detail”"
-msgstr ""
+msgstr "「詳しく説明」を選んだとき"
 
 #: src/lesson/saved-answers.tsx
 msgctxt "o9s1Lr"
 msgid "When someone taps “Give me another example”"
-msgstr ""
+msgstr "「別の例を見せて」を選んだとき"
 
 #: src/lesson/saved-answers.tsx
 msgctxt "oHBF5N"
 msgid "When someone taps “Explain it more simply”"
-msgstr ""
+msgstr "「もっと簡単に説明」を選んだとき"
 
 #: src/lesson/saved-answers.tsx
 msgctxt "PWkJJ0"
 msgid "A wrong answer someone may type"
-msgstr ""
+msgstr "入力される可能性のある誤答"
 
 #: src/lesson/saved-answers.tsx
 msgctxt "lH0xjC"
 msgid "What the buddy drew when someone asked"
-msgstr ""
+msgstr "頼まれて相棒が描いたもの"
 
 #: src/lesson/saved-answers.tsx
 msgctxt "i0aK_t"
 msgid "Delete this drawing"
-msgstr ""
+msgstr "この絵を削除"
 
 #: src/lesson/saved-answers.tsx
 msgctxt "6ljUUL"
 msgid "Explain a wrong answer"
-msgstr ""
+msgstr "誤答を説明する"
 
 #: src/lesson/saved-answers.tsx
 msgctxt "HgA6Wz"
 msgid "{count, plural, one {# saved answer} other {# saved answers}}"
-msgstr ""
+msgstr "{count, plural, other {保存済みの回答#件}}"
 
 #: src/lesson/screen-card.tsx
 msgctxt "4rTn6X"
 msgid "Someone else deleted this screen. It comes back if you publish."
-msgstr ""
+msgstr "ほかの人がこの画面を削除しました。公開すると元に戻ります。"
 
 #: src/lesson/screen-list.tsx
 msgctxt "x4ykYS"
 msgid "That’s {count, number} screens, as many as a lesson holds. Start another lesson for the rest."
-msgstr ""
+msgstr "レッスンに追加できる画面は{count, number}個までです。残りは新しいレッスンを始めてください。"
 
 #: src/lesson/screen-list.tsx
 msgctxt "HxDd7_"
 msgid "Add a question or something to do, so people learn by trying."
-msgstr ""
+msgstr "問題や課題を追加すると、実際に試しながら学べます。"
 
 #: src/lesson/screen-menu.tsx
 msgctxt "4ItSuj"
 msgid "Change the screen “{name}”"
-msgstr ""
+msgstr "画面「{name}」を変更"
 
 #: src/lesson/screen-menu.tsx
 msgctxt "mw9jVA"
 msgid "Add a title"
-msgstr ""
+msgstr "タイトルを追加"
 
 #. Adds what happens before a question is asked.
 #: src/lesson/screen-menu.tsx
 msgctxt "sLqKfo"
 msgid "Set the scene"
-msgstr ""
+msgstr "場面を設定"
 
 #: src/lesson/screen-menu.tsx
 msgctxt "Do_8Pd"
 msgid "Change the picture"
-msgstr ""
+msgstr "画像を変更"
 
 #: src/lesson/screen-menu.tsx
 msgctxt "x7-IxE"
 msgid "Add a picture"
-msgstr ""
+msgstr "画像を追加"
 
 #. Opens what the buddy, the character people ask for help in a lesson, answers on a screen.
 #: src/lesson/screen-menu.tsx
 msgctxt "-hu1g4"
 msgid "What the buddy says"
-msgstr ""
+msgstr "相棒の返答"
 
 #. Takes the small drawing beside a screen's text off.
 #: src/lesson/screen-menu.tsx
 msgctxt "mibf8j"
 msgid "Take the icon off"
-msgstr ""
+msgstr "アイコンを外す"
 
 #. Takes a chart or a map off a screen.
 #: src/lesson/screen-menu.tsx
 msgctxt "cRE6zh"
 msgid "Take the drawing off"
-msgstr ""
+msgstr "図を外す"
 
 #: src/lesson/screen-picture.tsx
 msgctxt "zjJZYt"
 msgid "What should it show?"
-msgstr ""
+msgstr "何を表示しますか？"
 
 #: src/lesson/screen-picture.tsx
 msgctxt "dHVHTn"
 msgid "What it shows, for people who can’t see it"
-msgstr ""
+msgstr "見えない人にも伝わる、この画像の説明"
 
 #: src/lesson/screen-picture.tsx
 msgctxt "aPdRm4"
 msgid "That picture is over 20 MB. Choose a smaller one."
-msgstr ""
+msgstr "画像が20MBを超えています。小さい画像を選んでください。"
 
 #: src/lesson/screen-picture.tsx
 msgctxt "iWjB4g"
@@ -531,33 +531,33 @@ msgstr "この画像を開けませんでした。PNGまたはJPEGをお試し�
 #: src/lesson/screen-picture.tsx
 msgctxt "dK4cF6"
 msgid "We draw it when you publish."
-msgstr ""
+msgstr "公開すると画像を作成します。"
 
 #: src/lesson/screen-picture.tsx
 msgctxt "Fm7IyX"
 msgid "Change this picture"
-msgstr ""
+msgstr "この画像を変更"
 
 #: src/lesson/screen-picture.tsx
 msgctxt "aGApp_"
 msgid "Use another picture"
-msgstr ""
+msgstr "別の画像を使う"
 
 #: src/lesson/screen-picture.tsx
 msgctxt "viYHy1"
 msgid "Use my picture"
-msgstr ""
+msgstr "自分の画像を使う"
 
 #: src/lesson/screen-picture.tsx
 msgctxt "uUETXc"
 msgid "Draw one for me"
-msgstr ""
+msgstr "画像を作成してもらう"
 
 #. Takes a picture off a screen.
 #: src/lesson/screen-picture.tsx
 msgctxt "4r0NB1"
 msgid "Take it off"
-msgstr ""
+msgstr "取り除く"
 
 #: src/lesson/screen-picture.tsx
 msgctxt "47FYwb"
@@ -567,17 +567,17 @@ msgstr "キャンセル"
 #: src/lesson/source-picker.tsx
 msgctxt "szyi1Q"
 msgid "Page (optional)"
-msgstr ""
+msgstr "ページ（任意）"
 
 #: src/lesson/source-picker.tsx
 msgctxt "Cns1PS"
 msgid "Where does this screen come from?"
-msgstr ""
+msgstr "この画面の出典はどこですか？"
 
 #: src/lesson/source-picker.tsx
 msgctxt "7ksMcF"
 msgid "Search your documents"
-msgstr ""
+msgstr "資料を検索"
 
 #: src/lesson/source-picker.tsx
 msgctxt "VcxM-8"
@@ -587,225 +587,225 @@ msgstr "検索…"
 #: src/lesson/source-picker.tsx
 msgctxt "15RlJT"
 msgid "Nothing in your documents has that name."
-msgstr ""
+msgstr "その名前の資料はありません。"
 
 #: src/lesson/source-picker.tsx
-msgctxt "F94DVs"
-msgid "Add a document first, then name it here."
-msgstr ""
+msgctxt "cTm-GE"
+msgid "Add a document first, then type its name here."
+msgstr "まず資料を追加し、ここに名前を入力してください。"
 
 #. Shows the picked source under the screen.
 #: src/lesson/source-picker.tsx
 msgctxt "VfVs32"
 msgid "Use it"
-msgstr ""
+msgstr "使う"
 
 #: src/lesson/source-picker.tsx
 msgctxt "0lt1By"
 msgid "Take off “{title}”"
-msgstr ""
+msgstr "「{title}」を外す"
 
 #: src/lesson/source-picker.tsx
 msgctxt "hAInJW"
 msgid "{title}, page {page}"
-msgstr ""
+msgstr "{title}、{page}ページ"
 
 #: src/lesson/source-picker.tsx
 msgctxt "4db5wg"
 msgid "Change where it comes from: {name}"
-msgstr ""
+msgstr "出典を変更：{name}"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "ZG7PJx"
 msgid "Another way to say it that counts as right"
-msgstr ""
+msgstr "正解として認められる別の言い方"
 
 #. [lesson-answer] Where someone types one of a question's answers.
 #: src/lesson/use-hint-words.ts
 msgctxt "answerHint"
 msgid "Answer"
-msgstr ""
+msgstr "答え"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "2RR7jG"
 msgid "What people read"
-msgstr ""
+msgstr "読む内容"
 
 #. What a card people match or sort says.
 #: src/lesson/use-hint-words.ts
 msgctxt "hmnIY5"
 msgid "Card"
-msgstr ""
+msgstr "カードに書かれている内容"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "2d30Tb"
 msgid "Why it goes there"
-msgstr ""
+msgstr "そこに入る理由"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "npLkK3"
 msgid "The situation, before the question (optional)"
-msgstr ""
+msgstr "問題の前提となる状況（任意）"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "WJgdEY"
 msgid "How it should be"
-msgstr ""
+msgstr "あるべき形"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "rX3s1R"
 msgid "What a good answer does"
-msgstr ""
+msgstr "よい答えに必要なこと"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "7oGP2X"
 msgid "Why that step is wrong"
-msgstr ""
+msgstr "その手順が間違っている理由"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "g6WsmK"
 msgid "An example from everyday life"
-msgstr ""
+msgstr "日常生活の例"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "GT9c5P"
 msgid "Say it in a few short sentences"
-msgstr ""
+msgstr "短い文で説明する"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "2LCg6d"
 msgid "A hint that helps without giving the answer"
-msgstr ""
+msgstr "答えを明かさずにヒントを出す"
 
 #. [noun] The name of a group people sort cards into.
 #: src/lesson/use-hint-words.ts
 msgctxt "HpoDwk"
 msgid "Group"
-msgstr ""
+msgstr "グループ"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "q2OG3p"
 msgid "What belongs in it"
-msgstr ""
+msgstr "ここに入るもの"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "_7bwAo"
 msgid "What a good answer mentions"
-msgstr ""
+msgstr "よい答えに含まれること"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "k_3S19"
 msgid "A good answer"
-msgstr ""
+msgstr "よい答え"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "yDKYDz"
 msgid "What happens, or what someone wants to do"
-msgstr ""
+msgstr "起きること、または誰かがしたいこと"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "TB_XSk"
 msgid "What people do here"
-msgstr ""
+msgstr "ここですること"
 
 #. [lesson-question] Where someone types the question a screen asks.
 #: src/lesson/use-hint-words.ts
 msgctxt "questionHint"
 msgid "Question"
-msgstr ""
+msgstr "問題"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "nZdoJz"
 msgid "Why it’s right"
-msgstr ""
+msgstr "正しい理由"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "2W9YJN"
 msgid "How it ends"
-msgstr ""
+msgstr "最後にどうなるか"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "RX_f02"
 msgid "What people read once they answer"
-msgstr ""
+msgstr "答えた後に読む内容"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "Fpdy8E"
 msgid "Something that’s true or false"
-msgstr ""
+msgstr "正しいか間違いかを判断できる文"
 
 #. One step of an example or of a process.
 #: src/lesson/use-hint-words.ts
 msgctxt "jXd_F7"
 msgid "Step"
-msgstr ""
+msgstr "手順"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "0qeRvF"
 msgid "Why it comes after the step before"
-msgstr ""
+msgstr "前の手順に続く理由"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "5eZQtm"
 msgid "What to remember"
-msgstr ""
+msgstr "覚えておくこと"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "AhpJAi"
 msgid "Title (optional)"
-msgstr ""
+msgstr "タイトル（任意）"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "4mT4Vr"
 msgid "Why it’s wrong"
-msgstr ""
+msgstr "間違っている理由"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "16uCVf"
 msgid "Add another right wording"
-msgstr ""
+msgstr "正解として認める別の言い方を追加"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "zemhXT"
 msgid "Add an answer"
-msgstr ""
+msgstr "答えを追加"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "oLpiKz"
 msgid "Add a card"
-msgstr ""
+msgstr "カードを追加"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "cako1Z"
 msgid "Add a group"
-msgstr ""
+msgstr "グループを追加"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "y6UP5K"
 msgid "Add a hint"
-msgstr ""
+msgstr "ヒントを追加"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "JVsiOv"
 msgid "Add a point"
-msgstr ""
+msgstr "ポイントを追加"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "M7yWj3"
 msgid "Add a pair"
-msgstr ""
+msgstr "ペアを追加"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "nj4dGB"
 msgid "Add a step"
-msgstr ""
+msgstr "手順を追加"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "jOi0XB"
 msgid "Add an idea"
-msgstr ""
+msgstr "ポイントを追加"
 
 #: src/lesson/use-lesson-parts.ts
 msgctxt "Xx-jCt"
 msgid "Screen deleted"
-msgstr ""
+msgstr "画面を削除しました"

@@ -268,7 +268,7 @@ msgstr "직접 해 볼 수 있는 것"
 #: src/brands/review-words.ts
 msgctxt "Qa6Aho"
 msgid "Highlighted"
-msgstr ""
+msgstr "강조됨"
 
 #. [language-label] The language something is in.
 #: src/brands/review-words.ts
@@ -298,7 +298,7 @@ msgstr "근무지"
 #: src/brands/review-words.ts
 msgctxt "2mUitd"
 msgid "Answers"
-msgstr ""
+msgstr "답안"
 
 #: src/brands/review-words.ts
 msgctxt "x_ZVlU"
@@ -315,7 +315,7 @@ msgstr "페이지 질문"
 #: src/brands/review-words.ts
 msgctxt "aH4De2"
 msgid "Source"
-msgstr ""
+msgstr "출처"
 
 #. Whether a job is open or closed.
 #: src/brands/review-words.ts
@@ -327,7 +327,7 @@ msgstr "상태"
 #: src/brands/review-words.ts
 msgctxt "8k0Ls3"
 msgid "When someone taps"
-msgstr ""
+msgstr "선택하면"
 
 #. The team a job is in, such as Support.
 #. Over the team of a company that a job is in, such as “Support”.
@@ -360,7 +360,7 @@ msgstr "삭제된 이미지"
 #: src/brands/review-words.ts
 msgctxt "Lr_6h_"
 msgid "This will be deleted."
-msgstr ""
+msgstr "삭제됩니다."
 
 #: src/brands/review-words.ts
 msgctxt "Y4r51z"
@@ -402,7 +402,7 @@ msgstr "정답"
 #: src/brands/review-words.ts
 msgctxt "ViWIZV"
 msgid "{count, plural, one {# screen} other {# screens}}"
-msgstr ""
+msgstr "{count, plural, other {화면 #개}}"
 
 #: src/brands/review-words.ts
 msgctxt "PLUzwy"

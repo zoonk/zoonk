@@ -268,7 +268,7 @@ msgstr "試せるもの"
 #: src/brands/review-words.ts
 msgctxt "Qa6Aho"
 msgid "Highlighted"
-msgstr ""
+msgstr "強調表示"
 
 #. [language-label] The language something is in.
 #: src/brands/review-words.ts
@@ -298,7 +298,7 @@ msgstr "勤務地"
 #: src/brands/review-words.ts
 msgctxt "2mUitd"
 msgid "Answers"
-msgstr ""
+msgstr "回答"
 
 #: src/brands/review-words.ts
 msgctxt "x_ZVlU"
@@ -315,7 +315,7 @@ msgstr "ページの質問"
 #: src/brands/review-words.ts
 msgctxt "aH4De2"
 msgid "Source"
-msgstr ""
+msgstr "出典"
 
 #. Whether a job is open or closed.
 #: src/brands/review-words.ts
@@ -327,7 +327,7 @@ msgstr "募集状況"
 #: src/brands/review-words.ts
 msgctxt "8k0Ls3"
 msgid "When someone taps"
-msgstr ""
+msgstr "選択したとき"
 
 #. The team a job is in, such as Support.
 #. Over the team of a company that a job is in, such as “Support”.
@@ -360,7 +360,7 @@ msgstr "削除した画像"
 #: src/brands/review-words.ts
 msgctxt "Lr_6h_"
 msgid "This will be deleted."
-msgstr ""
+msgstr "削除されます。"
 
 #: src/brands/review-words.ts
 msgctxt "Y4r51z"
@@ -402,7 +402,7 @@ msgstr "正解"
 #: src/brands/review-words.ts
 msgctxt "ViWIZV"
 msgid "{count, plural, one {# screen} other {# screens}}"
-msgstr ""
+msgstr "{count, plural, other {#画面}}"
 
 #: src/brands/review-words.ts
 msgctxt "PLUzwy"

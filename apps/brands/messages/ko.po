@@ -92,7 +92,7 @@ msgstr "완료한 레슨"
 #: src/components/bill-card.tsx
 msgctxt "bill.7_BAea"
 msgid "AI, for {count, plural, one {# lesson} other {# lessons}} we write"
-msgstr ""
+msgstr "AI 사용료, Zoonk가 작성한 레슨 {count, plural, other {#개}}"
 
 #. On an example bill, beside the month's total.
 #: src/components/bill-card.tsx
@@ -104,37 +104,37 @@ msgstr "한 달"
 #: src/components/home-ai-idea.tsx
 msgctxt "H1tyrj"
 msgid "Fix a flat tire"
-msgstr ""
+msgstr "펑크 난 타이어 수리하기"
 
 #. In a drawn chat, a lesson an AI wrote for a made-up bike shop's customers.
 #: src/components/home-ai-idea.tsx
 msgctxt "qgt3WX"
 msgid "Set your saddle height"
-msgstr ""
+msgstr "안장 높이 조절하기"
 
 #. In a drawn chat, a lesson an AI wrote for a made-up bike shop's customers.
 #: src/components/home-ai-idea.tsx
 msgctxt "zYf_L1"
 msgid "Clean and oil your chain"
-msgstr ""
+msgstr "체인 청소하고 기름칠하기"
 
 #. In a drawn chat, a lesson an AI wrote for a made-up bike shop's customers.
 #: src/components/home-ai-idea.tsx
 msgctxt "B0-HcL"
 msgid "Adjust your brakes"
-msgstr ""
+msgstr "브레이크 조정하기"
 
 #. In a drawn chat, what a company's founder types to their own AI, such as Claude. The company is a made-up bike shop.
 #: src/components/home-ai-idea.tsx
 msgctxt "uEaxqR"
 msgid "Turn our help center into a course for new customers."
-msgstr ""
+msgstr "고객 지원 페이지를 신규 고객용 코스로 만들어 줘."
 
 #. In the drawn chat, the AI's answer. Under it is the list of lessons it wrote.
 #: src/components/home-ai-idea.tsx
 msgctxt "K_pjhM"
 msgid "Done. I read 38 pages and wrote 4 lessons:"
-msgstr ""
+msgstr "완료했어요. 페이지 38개를 읽고 레슨 4개를 만들었어요:"
 
 #. On the drawn chat's button, which publishes what the AI wrote.
 #: src/components/home-ai-idea.tsx
@@ -146,7 +146,7 @@ msgstr "승인"
 #: src/components/home-ai-idea.tsx
 msgctxt "Korj5M"
 msgid "Returns are now 60 days."
-msgstr ""
+msgstr "이제 반품 기간은 60일이야."
 
 #. In the drawn chat, a lesson's line before the change, crossed out.
 #: src/components/home-ai-idea.tsx
@@ -158,25 +158,25 @@ msgstr "30일 안에 어떤 부품이든 반품할 수 있어요."
 #: src/components/home-ai-idea.tsx
 msgctxt "BkhEZi"
 msgid "Return any part within 60 days."
-msgstr ""
+msgstr "60일 이내에는 어떤 부품이든 반품할 수 있어요."
 
-#. On the companies' site, to a founder with no time to write courses: the AI they already use can write them. <em> marks the part on its own line.
+#. On the companies' site, to a founder with no time to write courses: the AI they already use can write them. “Ask” is asking it to do that, never asking it a question. <em> marks the part on its own line.
 #: src/components/home-ai-idea.tsx
 msgctxt "mJoFzW"
 msgid "No time to write? <em>Ask your AI.</em>"
-msgstr ""
+msgstr "글 쓸 시간이 없나요? <em>AI에게 맡겨 보세요.</em>"
 
 #. Under “No time to write? Ask your AI.”
 #: src/components/home-ai-idea.tsx
 msgctxt "KNvNLR"
 msgid "Claude, ChatGPT, Grok or Muse reads your help pages, manuals and tickets, writes the lessons and updates them. You approve."
-msgstr ""
+msgstr "Claude, ChatGPT, Grok 또는 Muse가 고객 지원 페이지와 매뉴얼, 문의 내역을 읽고 레슨을 만들고 업데이트해요. 변경 사항은 직접 승인하면 돼요."
 
 #. After saying a company's own AI can write its lessons: a company that connects no AI gets everything written by us.
 #: src/components/home-ai-idea.tsx
 msgctxt "QJIVs9"
 msgid "Don’t use one? We write everything for you."
-msgstr ""
+msgstr "AI를 사용하지 않으시나요? 모든 레슨은 저희가 만들어 드려요."
 
 #. Leads to the guide on connecting a company's page to Claude, ChatGPT and others.
 #: src/components/home-ai-idea.tsx
@@ -362,19 +362,19 @@ msgstr "홈"
 #: src/components/price-questions.tsx
 msgctxt "pcXdZT"
 msgid "Yes. Connect Claude, ChatGPT, Grok or Muse. It can write and change your lessons, update your page and tell you what people struggle with, and you approve every change. Lessons it writes cost nothing to write, and a finished one costs {lesson}, like any other. No AI tool? We write the lessons for you."
-msgstr ""
+msgstr "네. Claude, ChatGPT, Grok 또는 Muse를 연결해 보세요. AI가 레슨을 만들고 수정하고, 페이지를 업데이트하고, 이용자들이 어려워하는 점을 알려 줄 수 있어요. 변경 사항은 모두 직접 승인하면 돼요. AI가 만드는 레슨은 제작 비용이 없고, 완료한 레슨은 다른 레슨과 마찬가지로 {lesson}의 비용이 들어요. AI 도구가 없으신가요? 저희가 레슨을 만들어 드려요."
 
 #. A company asking whether the AI it already uses, such as Claude, can write its lessons and run its page.
 #: src/components/price-questions.tsx
 msgctxt "QnVCQx"
 msgid "Can I use my own AI?"
-msgstr ""
+msgstr "내 AI를 사용할 수 있나요?"
 
 #. Answers “What is AI usage?” on the companies' prices page.
 #: src/components/price-questions.tsx
 msgctxt "3Hlojw"
 msgid "The lessons we write for you, their pictures and answers to people’s questions. A lesson is written once and reused, and you can set a monthly limit for all of it."
-msgstr ""
+msgstr "저희가 만들어 드리는 레슨과 레슨 이미지, 이용자 질문에 대한 답변에 드는 비용이에요. 레슨은 한 번만 만들면 계속 재사용할 수 있고, 전체 비용에 월간 한도를 설정할 수 있어요."
 
 #. A company asking about the AI line on its bill.
 #: src/components/price-questions.tsx
@@ -464,7 +464,7 @@ msgstr "이름, 이메일, 질문, 진도"
 #: src/components/prices.tsx
 msgctxt "Bz3yKq"
 msgid "Lessons and changes from your own AI"
-msgstr ""
+msgstr "내 AI로 만든 레슨과 변경 사항"
 
 #. On the prices card, what a company gets: its page in the languages it picks.
 #: src/components/prices.tsx

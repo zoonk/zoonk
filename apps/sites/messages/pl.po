@@ -108,7 +108,7 @@ msgstr "Kursy"
 #: src/app/[host]/[lang]/dashboard/courses/[courseId]/[lessonId]/page.tsx
 msgctxt "-rk73f"
 msgid "Zoonk writes this lesson when the first person opens it, unless you write it here."
-msgstr ""
+msgstr "Zoonk przygotowuje tę lekcję, gdy otworzy ją pierwsza osoba, chyba że napiszesz ją tutaj."
 
 #: src/app/[host]/[lang]/dashboard/courses/new/page.tsx
 #: src/app/[host]/[lang]/dashboard/courses/new/your-ai/page.tsx
@@ -122,13 +122,13 @@ msgstr "Nowy kurs"
 #: src/app/[host]/[lang]/dashboard/courses/new/your-ai/page.tsx
 msgctxt "gmUrsm"
 msgid "Write a course for {company}’s Zoonk page, {address}. Look at what customers struggle with, our documents and the courses we already have, then suggest one and its lessons. Once I agree, write it and give me the link to approve it."
-msgstr ""
+msgstr "Przygotuj kurs dla strony Zoonk firmy {company}, {address}. Sprawdź, z czym mają trudności klienci, nasze dokumenty i kursy, które już mamy, a potem zaproponuj kurs i jego lekcje. Gdy się zgodzę, przygotuj go i podaj mi link do zatwierdzenia."
 
-#. Title of the page with what to ask your own AI, such as Claude, for a new course.
+#. Title of the page with a request to paste into your own AI, such as Claude, so it writes a new course. “Ask” is asking it to do something, never asking it a question.
 #: src/app/[host]/[lang]/dashboard/courses/new/your-ai/page.tsx
 msgctxt "bvxNxZ"
 msgid "Ask your own AI"
-msgstr ""
+msgstr "Poproś swoje AI"
 
 #: src/app/[host]/[lang]/dashboard/courses/page.tsx
 msgctxt "-oex-3"
@@ -274,7 +274,7 @@ msgstr "Nadaj mu nazwę Zoonk, wklej adres i wybierz OAuth."
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
 msgctxt "8l7JAR"
 msgid "Choose “Create as a plugin”, then “I understand and want to continue”, and install it."
-msgstr ""
+msgstr "Wybierz „Utwórz jako wtyczkę”, potem „Rozumiem i chcę kontynuować” i zainstaluj ją."
 
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
 msgctxt "XcIh2I"
@@ -284,7 +284,7 @@ msgstr "Zaloguj się do Zoonka i wybierz swoją firmę."
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
 msgctxt "vgEGms"
 msgid "Start a new chat, type @ and pick Zoonk."
-msgstr ""
+msgstr "Rozpocznij nowy czat, wpisz @ i wybierz Zoonk."
 
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
 msgctxt "F5NB4h"
@@ -294,12 +294,12 @@ msgstr "Otwórz Grok"
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
 msgctxt "rNtXg7"
 msgid "Grok Build app"
-msgstr ""
+msgstr "Aplikacja Grok Build"
 
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
 msgctxt "Mh-2S_"
 msgid "Grok Build terminal"
-msgstr ""
+msgstr "Terminal Grok Build"
 
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
 msgctxt "QqyR09"
@@ -319,32 +319,32 @@ msgstr "Polecenie"
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
 msgctxt "EYHdfw"
 msgid "Muse app"
-msgstr ""
+msgstr "Aplikacja Muse"
 
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
 msgctxt "nrbCO_"
 msgid "Run the command in your terminal. You need Muse Code."
-msgstr ""
+msgstr "Uruchom polecenie w terminalu. Potrzebujesz Muse Code."
 
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
 msgctxt "Qx6003"
 msgid "Your browser opens. Log in to Zoonk and pick your company."
-msgstr ""
+msgstr "Otworzy się przeglądarka. Zaloguj się w Zoonku i wybierz swoją firmę."
 
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
 msgctxt "eHqZPI"
 msgid "Antigravity app"
-msgstr ""
+msgstr "Aplikacja Antigravity"
 
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
 msgctxt "yfYyvt"
 msgid "Run the command in your terminal."
-msgstr ""
+msgstr "Uruchom polecenie w terminalu."
 
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
 msgctxt "34C3gJ"
 msgid "Open Antigravity there, type /plugin, open zoonk and choose Sign in."
-msgstr ""
+msgstr "Otwórz tam Antigravity, wpisz /plugin, otwórz zoonk i wybierz „Zaloguj się”."
 
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
 msgctxt "OXTc_1"
@@ -988,76 +988,77 @@ msgstr "W czym potrzebują pomocy"
 #: src/components/dashboard/courses/add-part.tsx
 msgctxt "Q9xQT7"
 msgid "Chapter added"
-msgstr ""
+msgstr "Dodano rozdział"
 
 #: src/components/dashboard/courses/add-part.tsx
 msgctxt "h40kpu"
 msgid "Lesson added"
-msgstr ""
+msgstr "Lekcja dodana"
 
 #. Has Zoonk's AI write a new lesson.
 #: src/components/dashboard/courses/add-part.tsx
 msgctxt "4YdIZn"
 msgid "Zoonk writes it"
-msgstr ""
+msgstr "Zoonk przygotuje"
 
 #: src/components/dashboard/courses/add-part.tsx
 #: src/components/dashboard/courses/start-course.tsx
 msgctxt "owF24o"
 msgid "Write it yourself"
-msgstr ""
+msgstr "Napisz samodzielnie"
 
 #: src/components/dashboard/courses/add-part.tsx
 msgctxt "5ljKSh"
 msgid "New chapter"
-msgstr ""
+msgstr "Nowy rozdział"
 
 #: src/components/dashboard/courses/add-part.tsx
 msgctxt "n1W87b"
 msgid "New lesson"
-msgstr ""
+msgstr "Nowa lekcja"
 
 #: src/components/dashboard/courses/add-part.tsx
 msgctxt "WNVxCo"
 msgid "Chapter name"
-msgstr ""
+msgstr "Nazwa rozdziału"
 
 #: src/components/dashboard/courses/add-part.tsx
 #: src/components/dashboard/courses/start-course.tsx
 msgctxt "zL7gvo"
 msgid "Its first lesson"
-msgstr ""
+msgstr "Pierwsza lekcja"
 
 #: src/components/dashboard/courses/add-part.tsx
 msgctxt "pOTaDA"
 msgid "Lesson name"
-msgstr ""
+msgstr "Nazwa lekcji"
 
 #: src/components/dashboard/courses/add-part.tsx
 msgctxt "47BW_P"
 msgid "What the lesson covers"
-msgstr ""
+msgstr "Czego dotyczy lekcja"
 
 #. Under “Connect a tool”: title over the words to paste into it once it's there.
 #: src/components/dashboard/courses/ask-your-ai.tsx
-msgctxt "KCYULt"
-msgid "Then ask it"
-msgstr ""
+msgctxt "Eqa_mD"
+msgid "Then paste this"
+msgstr "Potem wklej to"
 
+#. What a copy button copies: a request to paste into an AI.
 #: src/components/dashboard/courses/ask-your-ai.tsx
-msgctxt "qTUMfq"
-msgid "what to ask"
-msgstr ""
+msgctxt "Wy1Cm4"
+msgid "the request"
+msgstr "polecenie"
 
 #: src/components/dashboard/courses/chapter-map.tsx
 msgctxt "CH4Ec8"
 msgid "Point {number, number}"
-msgstr ""
+msgstr "Punkt {number, number}"
 
 #: src/components/dashboard/courses/chapter-map.tsx
 msgctxt "e1J0CC"
 msgid "Branch {number, number}"
-msgstr ""
+msgstr "Gałąź {number, number}"
 
 #. What one branch of a mind map is called.
 #. The heading of a small interactive piece.
@@ -1071,7 +1072,7 @@ msgstr "Tytuł"
 #: src/components/dashboard/courses/chapter-map.tsx
 msgctxt "E9zfbI"
 msgid "What it says"
-msgstr ""
+msgstr "Co jest napisane"
 
 #. Puts an edit live on a company's page.
 #: src/components/dashboard/courses/chapter-map.tsx
@@ -1086,50 +1087,50 @@ msgstr "Opublikuj"
 #: src/components/dashboard/courses/chapter-map.tsx
 msgctxt "M_zOb-"
 msgid "Mind map deleted"
-msgstr ""
+msgstr "Usunięto mapę myśli"
 
 #: src/components/dashboard/courses/chapter-map.tsx
 msgctxt "9FSVHV"
 msgid "Delete the mind map"
-msgstr ""
+msgstr "Usuń mapę myśli"
 
 #: src/components/dashboard/courses/chapter-map.tsx
 #: src/components/dashboard/courses/edit-part.tsx
 msgctxt "xrk6zg"
 msgid "Updated"
-msgstr ""
+msgstr "Zaktualizowano"
 
 #. A drawing of a chapter's main ideas and how they connect.
 #: src/components/dashboard/courses/chapter-map.tsx
 #: src/components/dashboard/courses/part-menu.tsx
 msgctxt "RIuQL5"
 msgid "Mind map"
-msgstr ""
+msgstr "Mapa myśli"
 
 #: src/components/dashboard/courses/chapter-map.tsx
 msgctxt "nUBz_M"
 msgid "Once you change it, people read these words instead of the drawing."
-msgstr ""
+msgstr "Po zmianie ludzie przeczytają te słowa zamiast oglądać rysunek."
 
 #: src/components/dashboard/courses/chapter-map.tsx
 msgctxt "-Mfxyg"
 msgid "Main idea"
-msgstr ""
+msgstr "Główne zagadnienie"
 
 #: src/components/dashboard/courses/chapter-map.tsx
 msgctxt "P--Ru7"
 msgid "Comparison"
-msgstr ""
+msgstr "Porównanie"
 
 #: src/components/dashboard/courses/chapter-map.tsx
 msgctxt "Vd_D9W"
 msgid "What it compares"
-msgstr ""
+msgstr "Co porównuje"
 
 #: src/components/dashboard/courses/chapter-map.tsx
 msgctxt "T9hbaJ"
 msgid "Column {number, number}"
-msgstr ""
+msgstr "Kolumna {number, number}"
 
 #. [item-name] The name of a company or something it has.
 #. [item-name] A DNS record's name.
@@ -1145,7 +1146,7 @@ msgstr "Nazwa"
 #: src/components/dashboard/courses/chapter-map.tsx
 msgctxt "V_-_8v"
 msgid "In short"
-msgstr ""
+msgstr "W skrócie"
 
 #: src/components/dashboard/courses/course-box.tsx
 msgctxt "eX75I9"
@@ -1210,7 +1211,7 @@ msgstr "Jeszcze nieprzygotowana"
 #: src/components/dashboard/courses/course-screen.tsx
 msgctxt "6yJaqM"
 msgid "Add a lesson"
-msgstr ""
+msgstr "Dodaj lekcję"
 
 #: src/components/dashboard/courses/course-screen.tsx
 msgctxt "RBCObb"
@@ -1225,18 +1226,18 @@ msgstr "Kolejność rozdziałów"
 #: src/components/dashboard/courses/course-screen.tsx
 msgctxt "5z0MGF"
 msgid "Add a chapter"
-msgstr ""
+msgstr "Dodaj rozdział"
 
 #: src/components/dashboard/courses/edit-part.tsx
 #: src/components/dashboard/courses/part-menu.tsx
 msgctxt "EvUIrw"
 msgid "Name and description"
-msgstr ""
+msgstr "Nazwa i opis"
 
 #: src/components/dashboard/courses/edit-part.tsx
 msgctxt "PllRqz"
 msgid "What it covers"
-msgstr ""
+msgstr "Co zawiera"
 
 #. Downloads a course's lessons as a file.
 #: src/components/dashboard/courses/export-lessons.tsx
@@ -1254,18 +1255,18 @@ msgstr "Wypróbuj"
 #: src/components/dashboard/courses/use-course-edits.ts
 msgctxt "PNjWPP"
 msgid "Lesson deleted"
-msgstr ""
+msgstr "Usunięto lekcję"
 
 #: src/components/dashboard/courses/no-courses.tsx
 msgctxt "mvv91z"
 msgid "Who writes your first course?"
-msgstr ""
+msgstr "Kto napisze twój pierwszy kurs?"
 
 #. An answer to “Who writes your first course?”, beside “Zoonk”: the AI the company already uses, such as Claude.
 #: src/components/dashboard/courses/no-courses.tsx
 msgctxt "ioXsUm"
 msgid "Your own AI"
-msgstr ""
+msgstr "Własna AI"
 
 #. Saves the address of a company's own jobs page.
 #: src/components/dashboard/courses/order-drawer.tsx
@@ -1288,7 +1289,7 @@ msgstr "Nie udało się zaplanować tych lekcji."
 #: src/components/dashboard/courses/own-ai-row.tsx
 msgctxt "C7gsel"
 msgid "Have your own AI write it"
-msgstr ""
+msgstr "Poproś własną AI o przygotowanie kursu"
 
 #: src/components/dashboard/courses/part-menu.tsx
 msgctxt "EWFB2Q"
@@ -1298,7 +1299,7 @@ msgstr "Zmień kolejność"
 #: src/components/dashboard/courses/part-menu.tsx
 msgctxt "K3r6DQ"
 msgid "Delete"
-msgstr ""
+msgstr "Usuń"
 
 #: src/components/dashboard/courses/people-ask-for.tsx
 msgctxt "H5wdcr"
@@ -1308,28 +1309,28 @@ msgstr "O co ludzie ciągle pytają"
 #: src/components/dashboard/courses/start-course.tsx
 msgctxt "fxaAxF"
 msgid "Start writing"
-msgstr ""
+msgstr "Zacznij pisać"
 
 #: src/components/dashboard/courses/start-course.tsx
 msgctxt "8m9aOg"
 msgid "Course added"
-msgstr ""
+msgstr "Dodano kurs"
 
 #: src/components/dashboard/courses/start-course.tsx
 msgctxt "iXdGT6"
 msgid "Course name"
-msgstr ""
+msgstr "Nazwa kursu"
 
 #: src/components/dashboard/courses/start-course.tsx
 msgctxt "8xxme6"
 msgid "What people will be able to do"
-msgstr ""
+msgstr "Co ludzie będą umieć"
 
 #. An answer to “Who writes your first course?”, beside “Zoonk” and “Your own AI”: the person reading writes it by hand.
 #: src/components/dashboard/courses/start-course.tsx
 msgctxt "kJ5W29"
 msgid "You"
-msgstr ""
+msgstr "Ty"
 
 #. Starts learning a course, or goes on with it.
 #: src/components/dashboard/courses/study-course-bar.tsx
@@ -1340,17 +1341,17 @@ msgstr "Nauka"
 #: src/components/dashboard/courses/use-course-edits.ts
 msgctxt "wwN3zd"
 msgid "Chapter deleted"
-msgstr ""
+msgstr "Usunięto rozdział"
 
 #: src/components/dashboard/courses/use-course-edits.ts
 msgctxt "RoCRpJ"
 msgid "Course deleted"
-msgstr ""
+msgstr "Usunięto kurs"
 
 #: src/components/dashboard/courses/use-course-edits.ts
 msgctxt "rEW5-2"
 msgid "A course needs a lesson. Delete the course instead."
-msgstr ""
+msgstr "Kurs musi zawierać lekcję. Zamiast tego usuń kurs."
 
 #: src/components/dashboard/courses/use-course-edits.ts
 msgctxt "3hIC51"

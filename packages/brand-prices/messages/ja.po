@@ -22,7 +22,7 @@ msgstr "AIの利用"
 #: src/price-lines.ts
 msgctxt "brandPrices.4F4eod"
 msgid "For each new lesson we write. You pay once, everyone reuses it."
-msgstr ""
+msgstr "当社が新しいレッスンを作成するたびに料金がかかります。料金は1回だけで、必要な利用者全員が同じレッスンを使えます。"
 
 #. On a company's prices: what it pays the first time each person finishes one of its lessons.
 #: src/price-lines.ts

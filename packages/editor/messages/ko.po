@@ -38,7 +38,7 @@ msgstr "실행 취소"
 #: src/changes/use-change-kind-words.ts
 msgctxt "KQvWvD"
 msgid "Deleted"
-msgstr ""
+msgstr "삭제됨"
 
 #. Something new was made.
 #: src/changes/use-change-kind-words.ts
@@ -50,7 +50,7 @@ msgstr "추가됨"
 #: src/changes/use-change-kind-words.ts
 msgctxt "Nwz2Gk"
 msgid "Frame or underline"
-msgstr ""
+msgstr "테두리 표시 또는 밑줄 긋기"
 
 #. Two problems count as one now.
 #: src/changes/use-change-kind-words.ts
@@ -67,7 +67,7 @@ msgstr "새 순서"
 #: src/changes/use-change-kind-words.ts
 msgctxt "wvoA3H"
 msgid "Picture"
-msgstr ""
+msgstr "이미지"
 
 #. A new version of a company's product.
 #: src/changes/use-change-kind-words.ts
@@ -97,7 +97,7 @@ msgstr "새 버전"
 #: src/changes/use-change-kind-words.ts
 msgctxt "vvEp64"
 msgid "How a screen looks"
-msgstr ""
+msgstr "화면 표시 방식"
 
 #. Two problems no longer count as one.
 #: src/changes/use-change-kind-words.ts
@@ -111,7 +111,7 @@ msgstr "분리됨"
 #: src/lesson/screen-menu.tsx
 msgctxt "_xA1dq"
 msgid "Where it’s from"
-msgstr ""
+msgstr "출처"
 
 #: src/changes/use-publish.ts
 msgctxt "CXg3Hg"
@@ -153,47 +153,47 @@ msgstr "되돌림"
 #: src/lesson/add-screen.tsx
 msgctxt "ZBrwOC"
 msgid "Show an example"
-msgstr ""
+msgstr "예시 보여 주기"
 
 #: src/lesson/add-screen.tsx
 msgctxt "If0eKe"
 msgid "Explain something"
-msgstr ""
+msgstr "설명하기"
 
 #: src/lesson/add-screen.tsx
 msgctxt "m5adJy"
 msgid "Let them guess"
-msgstr ""
+msgstr "예상해 보기"
 
 #: src/lesson/add-screen.tsx
 msgctxt "SQ_uG1"
 msgid "Match pairs"
-msgstr ""
+msgstr "짝 맞추기"
 
 #: src/lesson/add-screen.tsx
 msgctxt "h0FQVu"
 msgid "Put steps in order"
-msgstr ""
+msgstr "순서대로 배열하기"
 
 #: src/lesson/add-screen.tsx
 msgctxt "iPfRms"
 msgid "Ask a question"
-msgstr ""
+msgstr "질문하기"
 
 #: src/lesson/add-screen.tsx
 msgctxt "5xgqZu"
 msgid "Sum it up"
-msgstr ""
+msgstr "요약하기"
 
 #: src/lesson/add-screen.tsx
 msgctxt "9yzaMX"
 msgid "Sort into groups"
-msgstr ""
+msgstr "그룹으로 나누기"
 
 #: src/lesson/add-screen.tsx
 msgctxt "3JvT-D"
 msgid "Add a screen"
-msgstr ""
+msgstr "화면 추가"
 
 #. Closes what's open.
 #: src/lesson/add-screen.tsx
@@ -204,7 +204,7 @@ msgstr "닫기"
 #: src/lesson/add-screen.tsx
 msgctxt "KtgcGt"
 msgid "Add a screen here"
-msgstr ""
+msgstr "여기서 화면 추가"
 
 #: src/lesson/ask-for-change.tsx
 msgctxt "-vvKbq"
@@ -240,7 +240,7 @@ msgstr "이 줄 다시 쓰기"
 #: src/lesson/being-written.tsx
 msgctxt "6GFiAs"
 msgid "Writing this lesson…"
-msgstr ""
+msgstr "이 레슨을 만들고 있어요…"
 
 #: src/lesson/content-blocks.tsx
 #: src/lesson/row-mark.tsx
@@ -251,25 +251,25 @@ msgstr "정답"
 #: src/lesson/content-blocks.tsx
 msgctxt "qmYj4X"
 msgid "Tap the circle beside the right answer."
-msgstr ""
+msgstr "정답 옆에 있는 원을 선택해 주세요."
 
 #: src/lesson/editable-line.tsx
 #: src/lesson/screen-menu.tsx
 msgctxt "wmFdws"
 msgid "Move up"
-msgstr ""
+msgstr "위로 이동"
 
 #: src/lesson/editable-line.tsx
 #: src/lesson/screen-menu.tsx
 msgctxt "H_r5m6"
 msgid "Move down"
-msgstr ""
+msgstr "아래로 이동"
 
 #: src/lesson/editable-line.tsx
 #: src/lesson/screen-menu.tsx
 msgctxt "K3r6DQ"
 msgid "Delete"
-msgstr ""
+msgstr "삭제"
 
 #. Makes the selected words bold.
 #: src/lesson/editable-line.tsx
@@ -285,13 +285,13 @@ msgstr "이 줄 수정"
 #: src/lesson/editable-line.tsx
 msgctxt "JyoXIh"
 msgid "That’s too long to read on a phone. Move some of it to a new screen."
-msgstr ""
+msgstr "휴대폰에서 읽기엔 너무 길어요. 일부를 새 화면으로 옮겨 보세요."
 
 #: src/lesson/editable-line.tsx
 #: src/lesson/screen-picture.tsx
 msgctxt "jbl2uP"
 msgid "Fill this in."
-msgstr ""
+msgstr "입력해 주세요."
 
 #: src/lesson/lesson-editor.tsx
 msgctxt "iwp2S0"
@@ -301,7 +301,7 @@ msgstr "화면"
 #: src/lesson/lesson-editor.tsx
 msgctxt "xxTFGn"
 msgid "New screen"
-msgstr ""
+msgstr "새 화면"
 
 #: src/lesson/lesson-editor.tsx
 msgctxt "XPKvU_"
@@ -333,190 +333,190 @@ msgstr "지난 변경 사항"
 #: src/lesson/lesson-ideas.tsx
 msgctxt "CYKVAJ"
 msgid "What it covers, before people start (optional)"
-msgstr ""
+msgstr "시작하기 전에 다룰 내용 (선택)"
 
 #: src/lesson/lesson-ideas.tsx
 msgctxt "zb_zTd"
 msgid "Its short name, for the start of the lesson"
-msgstr ""
+msgstr "레슨 시작 부분에 표시할 짧은 이름"
 
 #: src/lesson/lesson-topics.tsx
 msgctxt "x5UKhL"
 msgid "Review calls this lesson’s topic"
-msgstr ""
+msgstr "복습에서 이 레슨의 주제로 사용돼요"
 
 #. Puts a frame with the word Example around the selected sentence.
 #: src/lesson/line-marks.tsx
 msgctxt "2eAKP7"
 msgid "Frame it as an example"
-msgstr ""
+msgstr "예시로 표시"
 
 #. Underlines the selected words.
 #: src/lesson/line-marks.tsx
 msgctxt "SOtMvF"
 msgid "Underline"
-msgstr ""
+msgstr "밑줄 긋기"
 
 #: src/lesson/other-ways.tsx
 msgctxt "PkvZeI"
 msgid "For people who need it another way"
-msgstr ""
+msgstr "다른 방식이 필요한 사람을 위한 레슨"
 
 #: src/lesson/practice-questions.tsx
 msgctxt "CKpQbN"
 msgid "New question"
-msgstr ""
+msgstr "새 문제"
 
 #: src/lesson/practice-questions.tsx
 msgctxt "Gta773"
 msgid "Delete this question"
-msgstr ""
+msgstr "이 문제 삭제"
 
 #: src/lesson/practice-questions.tsx
 msgctxt "ZsT0Tx"
 msgid "Practice questions"
-msgstr ""
+msgstr "연습 문제"
 
 #: src/lesson/practice-questions.tsx
 msgctxt "PmnsLm"
 msgid "Add a question"
-msgstr ""
+msgstr "문제 추가"
 
 #: src/lesson/row-mark.tsx
 msgctxt "KJ6_eq"
 msgid "The step with the mistake"
-msgstr ""
+msgstr "실수한 단계"
 
 #. An answer to a true or false question.
 #: src/lesson/row-mark.tsx
 msgctxt "KKkUks"
 msgid "True"
-msgstr ""
+msgstr "참"
 
 #. An answer to a true or false question.
 #: src/lesson/row-mark.tsx
 msgctxt "rxqs5U"
 msgid "False"
-msgstr ""
+msgstr "거짓"
 
 #: src/lesson/saved-answers.tsx
 msgctxt "8h1QkO"
 msgid "When someone answers “{answer}”"
-msgstr ""
+msgstr "누군가 “{answer}”라고 답했을 때"
 
 #: src/lesson/saved-answers.tsx
 msgctxt "4Pm2_I"
 msgid "When someone taps “Explain in more detail”"
-msgstr ""
+msgstr "누군가 “더 자세히 설명하기”를 선택했을 때"
 
 #: src/lesson/saved-answers.tsx
 msgctxt "o9s1Lr"
 msgid "When someone taps “Give me another example”"
-msgstr ""
+msgstr "누군가 “예시 하나 더 보기”를 선택했을 때"
 
 #: src/lesson/saved-answers.tsx
 msgctxt "oHBF5N"
 msgid "When someone taps “Explain it more simply”"
-msgstr ""
+msgstr "누군가 “더 쉽게 설명하기”를 선택했을 때"
 
 #: src/lesson/saved-answers.tsx
 msgctxt "PWkJJ0"
 msgid "A wrong answer someone may type"
-msgstr ""
+msgstr "누군가 입력할 수 있는 오답"
 
 #: src/lesson/saved-answers.tsx
 msgctxt "lH0xjC"
 msgid "What the buddy drew when someone asked"
-msgstr ""
+msgstr "누군가 요청했을 때 짝꿍이 그린 그림"
 
 #: src/lesson/saved-answers.tsx
 msgctxt "i0aK_t"
 msgid "Delete this drawing"
-msgstr ""
+msgstr "이 그림 삭제"
 
 #: src/lesson/saved-answers.tsx
 msgctxt "6ljUUL"
 msgid "Explain a wrong answer"
-msgstr ""
+msgstr "오답 설명하기"
 
 #: src/lesson/saved-answers.tsx
 msgctxt "HgA6Wz"
 msgid "{count, plural, one {# saved answer} other {# saved answers}}"
-msgstr ""
+msgstr "{count, plural, other {저장된 답변 #개}}"
 
 #: src/lesson/screen-card.tsx
 msgctxt "4rTn6X"
 msgid "Someone else deleted this screen. It comes back if you publish."
-msgstr ""
+msgstr "다른 사람이 이 화면을 삭제했어요. 게시하면 다시 나타나요."
 
 #: src/lesson/screen-list.tsx
 msgctxt "x4ykYS"
 msgid "That’s {count, number} screens, as many as a lesson holds. Start another lesson for the rest."
-msgstr ""
+msgstr "레슨에는 화면을 {count, number}개까지 추가할 수 있어요. 나머지는 새 레슨을 시작해 추가해 주세요."
 
 #: src/lesson/screen-list.tsx
 msgctxt "HxDd7_"
 msgid "Add a question or something to do, so people learn by trying."
-msgstr ""
+msgstr "직접 해 보며 배울 수 있도록 문제나 활동을 추가해 보세요."
 
 #: src/lesson/screen-menu.tsx
 msgctxt "4ItSuj"
 msgid "Change the screen “{name}”"
-msgstr ""
+msgstr "화면 “{name}” 변경"
 
 #: src/lesson/screen-menu.tsx
 msgctxt "mw9jVA"
 msgid "Add a title"
-msgstr ""
+msgstr "제목 추가"
 
 #. Adds what happens before a question is asked.
 #: src/lesson/screen-menu.tsx
 msgctxt "sLqKfo"
 msgid "Set the scene"
-msgstr ""
+msgstr "상황 설정"
 
 #: src/lesson/screen-menu.tsx
 msgctxt "Do_8Pd"
 msgid "Change the picture"
-msgstr ""
+msgstr "이미지 변경"
 
 #: src/lesson/screen-menu.tsx
 msgctxt "x7-IxE"
 msgid "Add a picture"
-msgstr ""
+msgstr "이미지 추가"
 
 #. Opens what the buddy, the character people ask for help in a lesson, answers on a screen.
 #: src/lesson/screen-menu.tsx
 msgctxt "-hu1g4"
 msgid "What the buddy says"
-msgstr ""
+msgstr "짝꿍의 답변"
 
 #. Takes the small drawing beside a screen's text off.
 #: src/lesson/screen-menu.tsx
 msgctxt "mibf8j"
 msgid "Take the icon off"
-msgstr ""
+msgstr "아이콘 제거"
 
 #. Takes a chart or a map off a screen.
 #: src/lesson/screen-menu.tsx
 msgctxt "cRE6zh"
 msgid "Take the drawing off"
-msgstr ""
+msgstr "그림 제거"
 
 #: src/lesson/screen-picture.tsx
 msgctxt "zjJZYt"
 msgid "What should it show?"
-msgstr ""
+msgstr "무엇을 담을까요?"
 
 #: src/lesson/screen-picture.tsx
 msgctxt "dHVHTn"
 msgid "What it shows, for people who can’t see it"
-msgstr ""
+msgstr "그림을 볼 수 없는 사람을 위한 설명"
 
 #: src/lesson/screen-picture.tsx
 msgctxt "aPdRm4"
 msgid "That picture is over 20 MB. Choose a smaller one."
-msgstr ""
+msgstr "이 그림은 20MB가 넘어요. 더 작은 그림을 선택해 주세요."
 
 #: src/lesson/screen-picture.tsx
 msgctxt "iWjB4g"
@@ -531,33 +531,33 @@ msgstr "이미지를 열 수 없어요. PNG나 JPEG 파일을 사용해 보세�
 #: src/lesson/screen-picture.tsx
 msgctxt "dK4cF6"
 msgid "We draw it when you publish."
-msgstr ""
+msgstr "게시하면 그림을 그려 드려요."
 
 #: src/lesson/screen-picture.tsx
 msgctxt "Fm7IyX"
 msgid "Change this picture"
-msgstr ""
+msgstr "그림 변경"
 
 #: src/lesson/screen-picture.tsx
 msgctxt "aGApp_"
 msgid "Use another picture"
-msgstr ""
+msgstr "다른 그림 사용"
 
 #: src/lesson/screen-picture.tsx
 msgctxt "viYHy1"
 msgid "Use my picture"
-msgstr ""
+msgstr "내 그림 사용"
 
 #: src/lesson/screen-picture.tsx
 msgctxt "uUETXc"
 msgid "Draw one for me"
-msgstr ""
+msgstr "그림 그려 주기"
 
 #. Takes a picture off a screen.
 #: src/lesson/screen-picture.tsx
 msgctxt "4r0NB1"
 msgid "Take it off"
-msgstr ""
+msgstr "삭제"
 
 #: src/lesson/screen-picture.tsx
 msgctxt "47FYwb"
@@ -567,17 +567,17 @@ msgstr "취소"
 #: src/lesson/source-picker.tsx
 msgctxt "szyi1Q"
 msgid "Page (optional)"
-msgstr ""
+msgstr "페이지 (선택 사항)"
 
 #: src/lesson/source-picker.tsx
 msgctxt "Cns1PS"
 msgid "Where does this screen come from?"
-msgstr ""
+msgstr "이 화면은 어디에서 가져왔나요?"
 
 #: src/lesson/source-picker.tsx
 msgctxt "7ksMcF"
 msgid "Search your documents"
-msgstr ""
+msgstr "내 문서 검색"
 
 #: src/lesson/source-picker.tsx
 msgctxt "VcxM-8"
@@ -587,225 +587,225 @@ msgstr "검색…"
 #: src/lesson/source-picker.tsx
 msgctxt "15RlJT"
 msgid "Nothing in your documents has that name."
-msgstr ""
+msgstr "문서에서 그 이름을 찾을 수 없어요."
 
 #: src/lesson/source-picker.tsx
-msgctxt "F94DVs"
-msgid "Add a document first, then name it here."
-msgstr ""
+msgctxt "cTm-GE"
+msgid "Add a document first, then type its name here."
+msgstr "먼저 문서를 추가한 다음 여기에 이름을 입력해 보세요."
 
 #. Shows the picked source under the screen.
 #: src/lesson/source-picker.tsx
 msgctxt "VfVs32"
 msgid "Use it"
-msgstr ""
+msgstr "사용"
 
 #: src/lesson/source-picker.tsx
 msgctxt "0lt1By"
 msgid "Take off “{title}”"
-msgstr ""
+msgstr "“{title}” 연결 해제"
 
 #: src/lesson/source-picker.tsx
 msgctxt "hAInJW"
 msgid "{title}, page {page}"
-msgstr ""
+msgstr "{title}, {page}쪽"
 
 #: src/lesson/source-picker.tsx
 msgctxt "4db5wg"
 msgid "Change where it comes from: {name}"
-msgstr ""
+msgstr "출처 변경: {name}"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "ZG7PJx"
 msgid "Another way to say it that counts as right"
-msgstr ""
+msgstr "정답으로 인정되는 다른 표현"
 
 #. [lesson-answer] Where someone types one of a question's answers.
 #: src/lesson/use-hint-words.ts
 msgctxt "answerHint"
 msgid "Answer"
-msgstr ""
+msgstr "답변"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "2RR7jG"
 msgid "What people read"
-msgstr ""
+msgstr "사람들이 읽는 내용"
 
 #. What a card people match or sort says.
 #: src/lesson/use-hint-words.ts
 msgctxt "hmnIY5"
 msgid "Card"
-msgstr ""
+msgstr "카드"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "2d30Tb"
 msgid "Why it goes there"
-msgstr ""
+msgstr "그곳에 들어가는 이유"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "npLkK3"
 msgid "The situation, before the question (optional)"
-msgstr ""
+msgstr "문제 앞에 나오는 상황 (선택 사항)"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "WJgdEY"
 msgid "How it should be"
-msgstr ""
+msgstr "올바른 모습"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "rX3s1R"
 msgid "What a good answer does"
-msgstr ""
+msgstr "좋은 답변에 필요한 내용"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "7oGP2X"
 msgid "Why that step is wrong"
-msgstr ""
+msgstr "그 풀이 과정이 틀린 이유"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "g6WsmK"
 msgid "An example from everyday life"
-msgstr ""
+msgstr "일상에서 찾은 예시"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "GT9c5P"
 msgid "Say it in a few short sentences"
-msgstr ""
+msgstr "짧은 문장 몇 개로 설명하기"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "2LCg6d"
 msgid "A hint that helps without giving the answer"
-msgstr ""
+msgstr "답을 알려 주지 않고 도움을 주는 힌트"
 
 #. [noun] The name of a group people sort cards into.
 #: src/lesson/use-hint-words.ts
 msgctxt "HpoDwk"
 msgid "Group"
-msgstr ""
+msgstr "그룹"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "q2OG3p"
 msgid "What belongs in it"
-msgstr ""
+msgstr "그 안에 들어갈 내용"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "_7bwAo"
 msgid "What a good answer mentions"
-msgstr ""
+msgstr "좋은 답변에 들어갈 내용"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "k_3S19"
 msgid "A good answer"
-msgstr ""
+msgstr "좋은 답변"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "yDKYDz"
 msgid "What happens, or what someone wants to do"
-msgstr ""
+msgstr "일어나는 일 또는 누군가 하려는 일"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "TB_XSk"
 msgid "What people do here"
-msgstr ""
+msgstr "여기서 하는 일"
 
 #. [lesson-question] Where someone types the question a screen asks.
 #: src/lesson/use-hint-words.ts
 msgctxt "questionHint"
 msgid "Question"
-msgstr ""
+msgstr "문제"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "nZdoJz"
 msgid "Why it’s right"
-msgstr ""
+msgstr "맞는 이유"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "2W9YJN"
 msgid "How it ends"
-msgstr ""
+msgstr "끝나는 방식"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "RX_f02"
 msgid "What people read once they answer"
-msgstr ""
+msgstr "답변한 뒤에 사람들이 읽는 내용"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "Fpdy8E"
 msgid "Something that’s true or false"
-msgstr ""
+msgstr "참 또는 거짓인 내용"
 
 #. One step of an example or of a process.
 #: src/lesson/use-hint-words.ts
 msgctxt "jXd_F7"
 msgid "Step"
-msgstr ""
+msgstr "단계"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "0qeRvF"
 msgid "Why it comes after the step before"
-msgstr ""
+msgstr "앞 단계 다음에 오는 이유"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "5eZQtm"
 msgid "What to remember"
-msgstr ""
+msgstr "기억할 내용"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "AhpJAi"
 msgid "Title (optional)"
-msgstr ""
+msgstr "제목 (선택 사항)"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "4mT4Vr"
 msgid "Why it’s wrong"
-msgstr ""
+msgstr "틀린 이유"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "16uCVf"
 msgid "Add another right wording"
-msgstr ""
+msgstr "정답으로 인정되는 표현 추가"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "zemhXT"
 msgid "Add an answer"
-msgstr ""
+msgstr "답변 추가"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "oLpiKz"
 msgid "Add a card"
-msgstr ""
+msgstr "카드 추가"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "cako1Z"
 msgid "Add a group"
-msgstr ""
+msgstr "그룹 추가"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "y6UP5K"
 msgid "Add a hint"
-msgstr ""
+msgstr "힌트 추가"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "JVsiOv"
 msgid "Add a point"
-msgstr ""
+msgstr "항목 추가"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "M7yWj3"
 msgid "Add a pair"
-msgstr ""
+msgstr "짝 추가"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "nj4dGB"
 msgid "Add a step"
-msgstr ""
+msgstr "단계 추가"
 
 #: src/lesson/use-hint-words.ts
 msgctxt "jOi0XB"
 msgid "Add an idea"
-msgstr ""
+msgstr "아이디어 추가"
 
 #: src/lesson/use-lesson-parts.ts
 msgctxt "Xx-jCt"
 msgid "Screen deleted"
-msgstr ""
+msgstr "화면을 삭제했어요"

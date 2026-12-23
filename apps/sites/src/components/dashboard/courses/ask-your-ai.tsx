@@ -37,12 +37,18 @@ export function ThenAskYourAI({ words }: { words: string }) {
         {t({
           description:
             "Under “Connect a tool”: title over the words to paste into it once it's there.",
-          message: "Then ask it",
+          message: "Then paste this",
         })}
       </PageSectionTitle>
       <Surface className="flex items-start gap-3 p-4 text-sm">
         <p className="flex-1">{words}</p>
-        <CopyButton label={t("what to ask")} value={words} />
+        <CopyButton
+          label={t({
+            description: "What a copy button copies: a request to paste into an AI.",
+            message: "the request",
+          })}
+          value={words}
+        />
       </Surface>
     </PageSection>
   );

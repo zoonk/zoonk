@@ -590,9 +590,9 @@ msgid "Nothing in your documents has that name."
 msgstr "Nothing in your documents has that name."
 
 #: src/lesson/source-picker.tsx
-msgctxt "F94DVs"
-msgid "Add a document first, then name it here."
-msgstr "Add a document first, then name it here."
+msgctxt "cTm-GE"
+msgid "Add a document first, then type its name here."
+msgstr "Add a document first, then type its name here."
 
 #. Shows the picked source under the screen.
 #: src/lesson/source-picker.tsx
