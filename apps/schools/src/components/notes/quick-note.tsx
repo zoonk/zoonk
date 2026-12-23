@@ -4,7 +4,6 @@ import { type NoteKind } from "@zoonk/core/schools/notes/note-kinds";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { ChangeSaveError } from "@zoonk/learn/_components/save-error";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
-import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import {
   Drawer,
   DrawerContent,
@@ -13,7 +12,7 @@ import {
   DrawerTitle,
 } from "@zoonk/ui/components/drawer";
 import { Input } from "@zoonk/ui/components/input";
-import { showSuccessToast } from "@zoonk/ui/components/toast";
+import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
 import { Toggle } from "@zoonk/ui/components/toggle";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
@@ -47,7 +46,6 @@ function NoteForm({
 }) {
   const t = useExtracted();
   const nameOf = useNoteKindName();
-  const router = useRouter();
   const sent = useRef<{ key: string; words: string } | null>(null);
   const [kind, setKind] = useState<string | null>(null);
   const [words, setWords] = useState("");
@@ -57,8 +55,11 @@ function NoteForm({
   const isSerious = kinds.some((one) => one.key === kind && one.isSerious);
 
   const takeBack = async (noteId: string) => {
-    await safeAsync(() => removeNoteAction({ noteId, personId }));
-    router.refresh();
+    const { data: removed } = await safeAsync(() => removeNoteAction({ noteId, personId }));
+
+    if (!removed) {
+      showErrorToast(t("The note is still there. Try again."));
+    }
   };
 
   const save = () => {

@@ -33,11 +33,12 @@ function useRollBase(roll: Roll) {
   const { settled, waiting } = usePhoneRoll({ classId, day, revision, slot: slot?.slot ?? null });
 
   if (waiting) {
-    return { marks: toMap(waiting.input.marks), seen: waiting.input.seen, waiting };
+    return { isTaken: true, marks: toMap(waiting.input.marks), seen: waiting.input.seen, waiting };
   }
 
   if (settled) {
     return {
+      isTaken: true,
       marks: toMap(settled.marks),
       seen: { marks: settled.marks, revision: settled.revision },
       waiting: null,
@@ -45,10 +46,12 @@ function useRollBase(roll: Roll) {
   }
 
   const marks = listMarks(roll);
+  const isTaken = revision > 0;
 
   return {
+    isTaken,
     marks: toMap(marks),
-    seen: { marks: revision > 0 ? marks : [], revision },
+    seen: { marks: isTaken ? marks : [], revision },
     waiting: null,
   };
 }
@@ -94,6 +97,7 @@ function RollSlots({ roll }: { roll: Roll }) {
 function AttendanceBar({
   code,
   isFull,
+  isTaken,
   onDone,
   onPick,
   picked,
@@ -101,6 +105,8 @@ function AttendanceBar({
 }: {
   code: RollCode | null;
   isFull: boolean;
+  /** Somebody said "Done" before, so no marks means everyone was here. */
+  isTaken: boolean;
   onDone: () => void;
   onPick: (code: RollCode) => void;
   /** Whoever was tapped last, unless a second tap brought them back. */
@@ -123,7 +129,11 @@ function AttendanceBar({
               student={picked}
             />
           )}
-          {isFull && <span className="text-muted-foreground text-sm">{t("Everyone’s here")}</span>}
+          {isFull && (
+            <span className="text-muted-foreground text-sm">
+              {isTaken ? t("Everyone’s here") : t("Not taken yet")}
+            </span>
+          )}
         </span>
         <EnterButton className="w-full lg:w-auto" onClick={onDone} size="lg">
           {t("Done")}
@@ -254,6 +264,7 @@ export function AttendanceScreen({
           <AttendanceBar
             code={picked ? codeOf(picked.enrollmentId) : null}
             isFull={marks.size === 0}
+            isTaken={base.isTaken}
             onDone={finish}
             onPick={(code) => picked && mark(picked.enrollmentId, code)}
             picked={picked ?? null}

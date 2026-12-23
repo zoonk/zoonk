@@ -7,11 +7,11 @@ import { Face } from "./face";
 
 const TYPING_MS = 800;
 
-/** Plain letters, so "e" finds Élise. */
+/** Plain letters with no spaces, so "e" finds Élise and "anas" Ana Souza: Space marks whoever is found. */
 function toLetters(name: string): string {
   return name
     .normalize("NFD")
-    .replaceAll(/\p{Diacritic}/gu, "")
+    .replaceAll(/[\p{Diacritic}\s]/gu, "")
     .toLowerCase();
 }
 
