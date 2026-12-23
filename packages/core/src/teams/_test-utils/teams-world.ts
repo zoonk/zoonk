@@ -171,8 +171,20 @@ export async function makeTeamsWorld() {
 
   const lifting = await give({ group: "Warehouse", title: "Safe lifting", to: ["carla", "elena"] });
 
+  const list = await db.teamsImport.create({
+    data: {
+      appliedAt: new Date(),
+      fileName: "people.csv",
+      kind: "people",
+      made: { added: [], changed: [], ended: [], groups: [], joined: [], left: [] },
+      rows: [],
+    },
+  });
+
   return {
     ...company,
+    /** A list that was already added, and can be undone. */
+    addedListId: list.id,
     /** Runs as one of its people. */
     as: <T>(persona: Persona, run: () => Promise<T>) => signedInAs(people[persona].userId, run),
     groupId,

@@ -51,7 +51,7 @@ const COMPANY_FACTS = [
   "usesHiringAi",
 ] as const;
 
-const KINDS_OF_WORK = [
+export const KINDS_OF_WORK = [
   "callCenter",
   "consumerFinance",
   "foodService",
@@ -300,6 +300,7 @@ export const requirementSchema = z.strictObject({
   who: whoSchema,
 });
 
+export type KindOfWork = (typeof KINDS_OF_WORK)[number];
 export type Requirement = z.infer<typeof requirementSchema>;
 export type RequirementCondition = z.infer<typeof conditionSchema>;
 export type RequirementPlace = z.infer<typeof placeSchema>;

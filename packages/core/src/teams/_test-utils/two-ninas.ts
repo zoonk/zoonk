@@ -110,6 +110,7 @@ export function withoutWhich(world: TeamsWorld, value: unknown): string {
 
   return JSON.stringify(value, null, 2)
     .replaceAll(world.address, "<address>")
+    .replaceAll(/[\da-f]{64}|(?<=\/)[\w-]{43}(?=")/gu, "<code>")
     .replaceAll(/[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}/gu, (id) => names.get(id) ?? "<id>")
     .replaceAll(/\d{4}-\d{2}-\d{2}T(?!00:00:00\.000Z)[\d:.]+Z/gu, "<now>");
 }

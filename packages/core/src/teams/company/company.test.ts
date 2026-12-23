@@ -1,0 +1,184 @@
+import { randomUUID } from "node:crypto";
+import { prisma } from "@zoonk/db";
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { describe, expect, it } from "vitest";
+import { provenUser, signedInAs } from "../_test-utils/sign-in";
+import { askTeams, changeTeams } from "../access/run-teams-capability";
+import { everyCompanyDb } from "../access/system-db";
+import { joinByDomain } from "../joining/ask-to-join";
+import { changeCompanySettings, readCompanySettings } from "./change-company";
+import { getCompanyStart } from "./company-start";
+import { getMyCompanies } from "./my-companies";
+import { type NewCompany, openCompany } from "./open-company";
+
+function finch(attrs: Partial<NewCompany> = {}): NewCompany {
+  return {
+    city: "New York",
+    color: "#1f6f54",
+    country: "US",
+    domain: null,
+    languages: ["en", "es"],
+    name: `Finch ${randomUUID()}`,
+    pageId: null,
+    personName: "Maya Torres",
+    region: "NY",
+    size: 148,
+    timeZone: "America/New_York",
+    work: ["retail"],
+    ...attrs,
+  };
+}
+
+function atWork(domain: string) {
+  return { email: `w-${randomUUID()}@${domain}`, name: "Maya Torres" };
+}
+
+function startAs(userId: string) {
+  return signedInAs(userId, () => getCompanyStart());
+}
+
+describe("opening a company", () => {
+  it("opens one for a press that arrives twice, with whoever pressed as its owner", async () => {
+    const domain = `${randomUUID()}.com`;
+    const user = await provenUser(atWork(domain));
+    const company = finch();
+
+    const answers = await signedInAs(user.id, () =>
+      Promise.all([1, 2, 3].map(() => openCompany(company))),
+    );
+
+    const [first] = answers;
+
+    expect(new Set(answers.map((answer) => JSON.stringify(answer))).size).toBe(1);
+    expect(first).toMatchObject({ status: "opened" });
+
+    const mine = await signedInAs(user.id, () => getMyCompanies());
+
+    expect(mine?.companies).toStrictEqual([
+      {
+        address: first?.status === "opened" ? first.address : "",
+        color: "#1f6f54",
+        leads: false,
+        logo: null,
+        name: company.name,
+        personName: "Maya Torres",
+        role: "owns",
+      },
+    ]);
+
+    await expect(
+      everyCompanyDb(prisma).teamsCompany.count({ where: { emailDomain: domain } }),
+    ).resolves.toBe(1);
+  });
+
+  it("gives two companies with one name an address each", async () => {
+    const [ana, bea] = await Promise.all([userFixture(), userFixture()]);
+    const company = finch();
+
+    const [first, second] = await Promise.all([
+      signedInAs(ana.id, () => openCompany(company)),
+      signedInAs(bea.id, () => openCompany(company)),
+    ]);
+
+    expect(first.status).toBe("opened");
+    expect(second.status).toBe("opened");
+    expect(first).not.toStrictEqual(second);
+  });
+
+  it("opens only so many a day, and nothing from facts that make no sense", async () => {
+    const user = await userFixture();
+    const open = (company: NewCompany) => signedInAs(user.id, () => openCompany(company));
+
+    await expect(open(finch({ timeZone: "Mars/Base" }))).resolves.toStrictEqual({
+      status: "invalid",
+    });
+
+    const answers = await Promise.all(Array.from({ length: 7 }, () => open(finch())));
+
+    expect(answers.filter(({ status }) => status === "opened")).toHaveLength(5);
+    expect(answers.filter(({ status }) => status === "limited")).toHaveLength(2);
+
+    await expect(signedInAs(null, () => openCompany(finch()))).resolves.toStrictEqual({
+      status: "unauthorized",
+    });
+  });
+
+  it("offers the company of an email's domain only to whoever proved that email", async () => {
+    const domain = `${randomUUID()}.com`;
+    const owner = await provenUser(atWork(domain));
+    const company = finch();
+    await signedInAs(owner.id, () => openCompany(company));
+
+    const [colleague, pretender] = await Promise.all([
+      provenUser(atWork(domain)),
+      userFixture(atWork(domain)),
+    ]);
+
+    await expect(startAs(colleague.id)).resolves.toMatchObject({
+      opened: [{ name: company.name }],
+    });
+
+    await expect(startAs(pretender.id)).resolves.toMatchObject({ opened: [], workDomain: null });
+  });
+
+  it("opens again for whoever has its domain only once its owner's account is gone", async () => {
+    const domain = `${randomUUID()}.com`;
+
+    const [owner, colleague] = await Promise.all([
+      provenUser(atWork(domain)),
+      provenUser(atWork(domain)),
+    ]);
+
+    const opened = await signedInAs(owner.id, () => openCompany(finch()));
+    const address = opened.status === "opened" ? opened.address : "";
+
+    const ask = () =>
+      signedInAs(colleague.id, () => joinByDomain({ address, locale: "en", name: "Victor Hale" }));
+
+    await expect(ask()).resolves.toStrictEqual({ status: "waits" });
+
+    await prisma.user.update({ data: { banned: true }, where: { id: owner.id } });
+
+    await expect(ask()).resolves.toMatchObject({ status: "waits" });
+
+    const mine = await everyCompanyDb(prisma).teamsPerson.findMany({
+      select: { approvedAt: true, name: true, role: true },
+      where: { userId: colleague.id },
+    });
+
+    expect(mine).toStrictEqual([
+      { approvedAt: expect.any(Date), name: "Victor Hale", role: "owns" },
+    ]);
+  });
+
+  it("keeps each setting changed, who changed it, and what it was", async () => {
+    const user = await userFixture({ name: "Maya Torres" });
+    const opened = await signedInAs(user.id, () => openCompany(finch()));
+    const company = opened.status === "opened" ? opened.address : "";
+
+    await signedInAs(user.id, async () => {
+      await expect(
+        changeTeams(changeCompanySettings, {
+          company,
+          input: { name: "Finch Home", size: 12, wordsItUses: ["guests"] },
+        }),
+      ).resolves.toMatchObject({ status: "ready" });
+
+      await expect(askTeams(readCompanySettings, { company, input: {} })).resolves.toMatchObject({
+        data: { country: "US", name: "Finch Home", size: 12, wordsItUses: ["guests"] },
+      });
+    });
+
+    const history = await everyCompanyDb(prisma).teamsHistory.findFirst({
+      orderBy: { createdAt: "desc" },
+      where: { company: { address: company }, what: "changeCompanySettings" },
+    });
+
+    expect(history).toMatchObject({
+      after: { name: "Finch Home", size: 12, wordsItUses: ["guests"] },
+      before: { size: 148, wordsItUses: [] },
+      by: "person",
+      personName: "Maya Torres",
+    });
+  });
+});

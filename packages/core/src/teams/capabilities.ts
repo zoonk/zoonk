@@ -1,4 +1,10 @@
 import { type OwnCapability, type TeamsCapability } from "./access/define-teams-capability";
+import { changeCompanySettings, readCompanySettings } from "./company/change-company";
+import { approvePeople, declinePeople, listWaitingPeople } from "./joining/answer-people";
+import { applyPeopleList } from "./joining/apply-people-list";
+import { listJoinLinks, makeJoinLink, stopJoinLink } from "./joining/join-links";
+import { listPeopleLists, readPeopleList, startPeopleList } from "./joining/people-list";
+import { undoPeopleList } from "./joining/undo-people-list";
 import { changeGroupPeople } from "./people/change-group-people";
 import { changeRole } from "./people/change-role";
 import { listGroups, makeGroup, renameGroup } from "./people/groups";
@@ -12,14 +18,27 @@ import { seeMyWork } from "./work/see-my-work";
  * it. One without a case in `_test-utils/capability-cases.ts` fails there.
  */
 export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
+  applyPeopleList,
+  approvePeople,
   bringBackPerson,
+  changeCompanySettings,
   changeGroupPeople,
   changeRole,
+  declinePeople,
   listGroups,
+  listJoinLinks,
   listPeople,
+  listPeopleLists,
+  listWaitingPeople,
   makeGroup,
+  makeJoinLink,
+  readCompanySettings,
+  readPeopleList,
   renameGroup,
+  startPeopleList,
+  stopJoinLink,
   takeOutPerson,
+  undoPeopleList,
 ];
 
 /** Everything somebody can see or do of their own at a company. */
