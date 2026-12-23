@@ -2,12 +2,12 @@ import { type GrayImage } from "../gray-image.ts";
 import { type Mark } from "./find-marks.ts";
 import { type Homography, fitHomography, mapPoint } from "./homography.ts";
 import { type Point, sampleAt } from "./image.ts";
+import { FRAME, INSIDE, PAPER, type Plane, SIDES, SPAN, fitPlane, planeAt } from "./mark-cells.ts";
 import { INNER_CELLS, MARK_CELLS, isBlack } from "./mark-shape.ts";
+import { mismatch } from "./mismatch.ts";
 
 const TURNS = 4;
 const INNER = INNER_CELLS * INNER_CELLS;
-/** The mark's cells and one cell of paper around them. */
-const SPAN = MARK_CELLS + 2;
 
 const UNIT_SQUARE: Point[] = [
   { x: 0, y: 0 },
@@ -61,6 +61,9 @@ function turnCell({
   }
 }
 
+/** In rendered rooms 98 of 100 right readings stay under this, and every wrong one is over 0.16. */
+const MAX_MISMATCH = 0.13;
+
 export function readPattern({
   book,
   corners,
@@ -71,15 +74,15 @@ export function readPattern({
   image: GrayImage;
 }): Mark | null {
   const matrix = fitHomography({ from: UNIT_SQUARE, to: corners });
-  const cells = matrix && readCells({ image, matrix });
+  const light = matrix && readLight({ image, matrix });
 
-  if (!cells) {
+  if (!light) {
     return null;
   }
 
-  const found = match(book, cells);
+  const found = match(book, light.cells);
 
-  if (!found) {
+  if (!found || mismatch({ image, light, matrix, pattern: book[found.entry]! }) > MAX_MISMATCH) {
     return null;
   }
 
@@ -97,19 +100,16 @@ const MIN_CONTRAST = 20;
 const MIN_PER_SIDE = 4;
 const MIN_BRIGHT_CELLS = 5;
 
-const PLACES = Array.from({ length: SPAN * SPAN }, (_, at) => at);
-const PAPER = PLACES.filter((at) => isPaper(at));
-const FRAME = PLACES.filter((at) => isFrame(at));
+export type Light = {
+  /** The 16 inner cells from -1, ink, to 1, paper. */
+  cells: Float64Array;
+  /** Ink's brightness across the mark, and how much brighter paper is there. */
+  ink: Plane;
+  paper: Plane;
+};
 
-const SIDES = [0, 1, 2, 3].map((side) => ({
-  frame: alongSide(side, 1),
-  paper: alongSide(side, 0),
-}));
-
-const INSIDE = PLACES.filter((at) => !isPaper(at) && !isFrame(at));
-
-/** The 16 inner cells from -1 (ink) to 1 (paper), or null when there's no frame around them. */
-function readCells({ image, matrix }: { image: GrayImage; matrix: Homography }) {
+/** What ink and paper look like across the mark, or null when there's no frame around it. */
+function readLight({ image, matrix }: { image: GrayImage; matrix: Homography }): Light | null {
   const seen = new Float64Array(SPAN * SPAN);
 
   for (let row = 0; row < SPAN; row++) {
@@ -157,7 +157,13 @@ function readCells({ image, matrix }: { image: GrayImage; matrix: Homography }) 
 
   const paperPlane = fitPlane(bright, (at) => above[at]!);
 
-  return sharpen(above.map((value, at) => (2 * value) / Math.max(planeAt(paperPlane, at), 10) - 1));
+  return {
+    cells: sharpen(
+      above.map((value, at) => (2 * value) / Math.max(planeAt(paperPlane, at), 10) - 1),
+    ),
+    ink: inkPlane,
+    paper: paperPlane,
+  };
 }
 
 /** Every pattern has at least 6 paper cells, so the middle of the 6 brightest is paper. */
@@ -208,66 +214,8 @@ function paperCenter(index: number) {
   return index === SPAN - 1 ? MARK_CELLS + PAPER_AWAY : index - 0.5;
 }
 
-/** How many cells in from the outermost ring. */
-function depth(at: number) {
-  const column = at % SPAN;
-  const row = Math.floor(at / SPAN);
-
-  return Math.min(column, row, SPAN - 1 - column, SPAN - 1 - row);
-}
-
-/** The mark's 6 cells beside its top, right, bottom or left edge, that many rings in. */
-function alongSide(side: number, ring: number) {
-  return Array.from({ length: MARK_CELLS }, (_, i) => {
-    const along = i + 1;
-    const across = side === 0 || side === 3 ? ring : SPAN - 1 - ring;
-
-    return side % 2 === 0 ? across * SPAN + along : along * SPAN + across;
-  });
-}
-
-function isPaper(at: number) {
-  return depth(at) === 0;
-}
-
-function isFrame(at: number) {
-  return depth(at) === 1;
-}
-
 function median(values: number[]) {
   return [...values].toSorted((a, b) => a - b)[values.length >> 1]!;
-}
-
-/** Pulls a slope toward flat when few cells back it. */
-const SLOPE_DOUBT = 15;
-
-type Plane = { base: number; perColumn: number; perRow: number };
-
-/** Light falls unevenly over a card, so ink and paper each get a slope of their own. */
-function fitPlane(places: number[], valueAt: (at: number) => number): Plane {
-  const middle = (SPAN - 1) / 2;
-  const base = places.reduce((sum, at) => sum + valueAt(at), 0) / places.length;
-  let columnTop = 0;
-  let columnBottom = SLOPE_DOUBT;
-  let rowTop = 0;
-  let rowBottom = SLOPE_DOUBT;
-
-  for (const at of places) {
-    const x = (at % SPAN) - middle;
-    const y = Math.floor(at / SPAN) - middle;
-    columnTop += x * (valueAt(at) - base);
-    columnBottom += x * x;
-    rowTop += y * (valueAt(at) - base);
-    rowBottom += y * y;
-  }
-
-  return { base, perColumn: columnTop / columnBottom, perRow: rowTop / rowBottom };
-}
-
-function planeAt({ base, perColumn, perRow }: Plane, at: number) {
-  const middle = (SPAN - 1) / 2;
-
-  return base + perColumn * ((at % SPAN) - middle) + perRow * (Math.floor(at / SPAN) - middle);
 }
 
 const SHARPEN = 0.25;

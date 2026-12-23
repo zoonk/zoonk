@@ -7,6 +7,8 @@ const MAX_SAMPLES = 16;
 const MIN_SHARE = 0.3;
 /** Of 4, for sides that are straight edges from end to end. */
 const MIN_TOTAL_SHARE = 3;
+const EDGE_SHARE = 0.4;
+const MIN_STEP = 10;
 
 type Line = { share: number; x: number; y: number; dx: number; dy: number };
 
@@ -21,13 +23,15 @@ export function fitSquare({
   image: GrayImage;
   square: Point[];
 }): Point[] | null {
-  if (!looksFramed(image, square)) {
+  const contrast = contrastInside(image, square);
+
+  if (contrast === null) {
     return null;
   }
 
-  const rough = fitOnce({ image, reach: 0.13, square });
+  const rough = fitOnce({ contrast, image, reach: 0.13, square });
 
-  return rough && fitOnce({ image, reach: 0.07, square: rough });
+  return rough && fitOnce({ contrast, image, reach: 0.07, square: rough });
 }
 
 const OUTSIDE = 0.055;
@@ -39,8 +43,11 @@ const MAX_BRIGHT = 14;
 const MIN_LOOKS = 13;
 const MIN_LOOK_STEP = 10;
 
-/** A quick look that ends most guesses: is it mostly darker just inside the edge than outside? */
-function looksFramed(image: GrayImage, square: Point[]) {
+/**
+ * How much brighter paper is than ink here. Null when the square isn't mostly darker just inside its
+ * edge than outside, which ends most guesses.
+ */
+function contrastInside(image: GrayImage, square: Point[]) {
   const [topLeft, topRight, bottomRight, bottomLeft] = square;
 
   const brightness = (across: number, down: number) => {
@@ -71,33 +78,38 @@ function looksFramed(image: GrayImage, square: Point[]) {
   }
 
   if (looks < MIN_LOOKS) {
-    return false;
+    return null;
   }
 
-  const limit = ink / (4 * LOOKS_PER_SIDE) + MIN_LOOK_STEP;
-  let bright = 0;
+  const usualInk = ink / (4 * LOOKS_PER_SIDE);
 
-  for (let row = 0; row < INNER_CELLS; row++) {
-    for (let column = 0; column < INNER_CELLS; column++) {
-      const value = brightness((column + 1.5) / MARK_CELLS, (row + 1.5) / MARK_CELLS);
-      bright += Number(value > limit);
-    }
+  const bright = Array.from({ length: INNER_CELLS * INNER_CELLS }, (_, at) =>
+    brightness(
+      ((at % INNER_CELLS) + 1.5) / MARK_CELLS,
+      (Math.floor(at / INNER_CELLS) + 1.5) / MARK_CELLS,
+    ),
+  ).filter((value) => value > usualInk + MIN_LOOK_STEP);
+
+  if (bright.length < MIN_BRIGHT || bright.length > MAX_BRIGHT) {
+    return null;
   }
 
-  return bright >= MIN_BRIGHT && bright <= MAX_BRIGHT;
+  return bright.reduce((sum, value) => sum + value, 0) / bright.length - usualInk;
 }
 
 function fitOnce({
   image,
+  contrast,
   reach,
   square,
 }: {
   image: GrayImage;
+  contrast: number;
   reach: number;
   square: Point[];
 }): Point[] | null {
   const lines = square.map((corner, i) =>
-    fitSide({ end: square[(i + 1) % 4]!, image, reach, start: corner }),
+    fitSide({ contrast, end: square[(i + 1) % 4]!, image, reach, start: corner }),
   );
 
   if (lines.reduce((sum, line) => sum + line.share, 0) < MIN_TOTAL_SHARE) {
@@ -112,11 +124,13 @@ function fitOnce({
 function fitSide({
   end,
   image,
+  contrast,
   reach,
   start,
 }: {
   end: Point;
   image: GrayImage;
+  contrast: number;
   reach: number;
   start: Point;
 }): Line {
@@ -134,6 +148,7 @@ function fitSide({
 
     // Clockwise with y down, outside is to the left of the direction of travel.
     const offset = findEdge({
+      contrast,
       image,
       nx: dy,
       ny: -dx,
@@ -165,12 +180,10 @@ function fitSide({
   };
 }
 
-const MIN_STEP = 14;
-const SHARE_OF_STEEPEST = 0.45;
-
 /** How far outward the picture goes from dark to light fastest. */
 function findEdge({
   image,
+  contrast,
   nx,
   ny,
   range,
@@ -178,6 +191,7 @@ function findEdge({
   y,
 }: {
   image: GrayImage;
+  contrast: number;
   nx: number;
   ny: number;
   range: number;
@@ -195,9 +209,11 @@ function findEdge({
 
   const rise = (i: number) => (values[i + 2 * gap] ?? 0) - (values[i] ?? 0);
   const rises = Array.from({ length: 2 * steps + 1 }, (_, i) => rise(i));
-  const enough = Math.max(MIN_STEP, Math.max(...rises) * SHARE_OF_STEEPEST);
 
-  // The first rise from inside: past the thin paper edge, a bright window can be a steeper one.
+  // Past the thin paper edge, a bright window can be a far steeper rise than ink to paper is.
+  const steepest = Math.min(Math.max(...rises), contrast);
+  const enough = Math.max(steepest * EDGE_SHARE, MIN_STEP);
+
   const bestAt = rises.findIndex(
     (step, i) => step >= enough && step >= (rises[i - 1] ?? 0) && step >= (rises[i + 1] ?? 0),
   );

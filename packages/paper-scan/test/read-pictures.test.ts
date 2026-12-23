@@ -74,6 +74,10 @@ async function printed(marks: Record<number, number[]>) {
   return { image: await open(picture), page: page! };
 }
 
+function isWrong({ answer, number }: { answer: number | null; number: number }) {
+  return answer !== number % 4;
+}
+
 describe("a printed answer sheet", () => {
   it("says whose it is, reads each answer and asks about two marks", async () => {
     const { image, page } = await printed({ 1: [0], 16: [2], 2: [3], 30: [1, 2] });
@@ -99,20 +103,29 @@ describe("a printed answer sheet", () => {
     expect(written.map(({ number }) => number)).toStrictEqual([31]);
   });
 
-  it("answers nothing when the page is lined up one row or one choice off", async () => {
-    const { image, page } = await printed({ 1: [0], 16: [2], 2: [3] });
+  it("reads no neighbor's answer when a fold moves the page by a row or a choice", async () => {
+    const marks = Object.fromEntries(QUESTIONS.map(({ number }) => [number, [number % 4]]));
+    const { image, page } = await printed(marks);
 
-    const doubtsWhenOff = ({ down, right }: { down: number; right: number }) =>
+    const answersWhenOff = ({ down, right }: { down: number; right: number }) =>
       readSheet({
         image,
         page,
         toPicture: (x, y) => ({ x: (x + right) * PIXELS_PER_MM, y: (y + down) * PIXELS_PER_MM }),
-      }).questions.filter((question) => question.isDoubtful).length;
+      }).questions.filter((question) => question.answer !== null);
 
-    expect(doubtsWhenOff({ down: 0, right: 0 })).toBe(0);
-    expect(doubtsWhenOff({ down: 9, right: 0 })).toBe(30);
-    expect(doubtsWhenOff({ down: -9, right: 0 })).toBe(30);
-    expect(doubtsWhenOff({ down: 0, right: 7.6 })).toBe(30);
-    expect(doubtsWhenOff({ down: 0, right: -7.6 })).toBe(30);
+    expect(answersWhenOff({ down: 0, right: 0 })).toHaveLength(30);
+
+    for (const down of [-18, -13, -9, -4, 4, 9, 13, 18]) {
+      expect(
+        answersWhenOff({ down, right: 0 }).filter((question) => isWrong(question)),
+      ).toStrictEqual([]);
+    }
+
+    for (const right of [-7.6, -4, 4, 7.6]) {
+      expect(
+        answersWhenOff({ down: 0, right }).filter((question) => isWrong(question)),
+      ).toStrictEqual([]);
+    }
   });
 });

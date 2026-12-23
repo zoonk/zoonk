@@ -20,15 +20,18 @@ export type ReadQuestion = {
   number: number;
 };
 
-/** Darkness of the marks a sheet's own student makes, for one who barely presses. */
-const MIN_USUAL = 0.1;
-const FILLED_SHARE = 0.45;
+/** How dark a mark must be next to the sheet's usual one, since some children barely press. */
+const FILLED_SHARE = 0.55;
 const MAX_FILLED = 0.24;
-const EMPTY_SHARE = 0.18;
-const MAX_EMPTY = 0.07;
-const MIN_EMPTY = 0.035;
 /** What an eraser leaves, next to the mark that replaced it. */
-const ERASED_SHARE = 0.4;
+const ERASED_SHARE = 0.5;
+/** Clean paper isn't even either. A mark any darker than its unevenness is never called empty. */
+const NOISE_TIMES = 3;
+const MIN_EMPTY = 0.02;
+const MAX_EMPTY = 0.07;
+/** On a sheet marked more faintly than this, or not at all, a person confirms what looks blank. */
+const CLEAR_TIMES = 3;
+
 export function readBubbles({
   image,
   page,
@@ -42,28 +45,37 @@ export function readBubbles({
 }): ReadQuestion[] {
   const inkShare = readInkShare({ image, page, toPicture });
 
+  const looks = aligned.map(({ spots }) => spots.map((spot) => look({ image, inkShare, spot })));
+
+  // Where a whole row can't be seen, its column may be lined up one row off.
+  const hiddenColumns = new Set(
+    aligned
+      .filter((_, row) => looks[row]!.every((bubble) => bubble.isHidden))
+      .map((row) => row.column),
+  );
+
   const rows = page.bubbles.map(({ number }, row) => ({
-    isLost: aligned[row]!.isLost,
+    isLost: aligned[row]!.isLost || hiddenColumns.has(aligned[row]!.column),
     number,
-    seen: aligned[row]!.spots.map((spot) => look({ image, inkShare, spot })),
+    seen: looks[row]!,
   }));
 
   const letters = letterDarkness(rows.map((row) => row.seen.map((bubble) => bubble.darkness)));
 
   const levels = rows.map((row) =>
-    row.seen.map((bubble, choice) => Math.max(bubble.darkness - letters[choice]!, 0)),
+    row.seen.map((bubble, choice) => bubble.darkness - letters[choice]!),
   );
 
-  const { empty, filled } = limitsFor(levels);
+  const { canBeBlank, empty, filled } = limitsFor(levels);
 
   return rows.map(({ isLost, number, seen }, row) => {
     const darkest = Math.max(...levels[row]!);
 
-    const bubbles = seen.map(({ isUnclear, place }, choice): ReadBubble => {
+    const bubbles = seen.map(({ isHidden, isMarkedAround, place }, choice): ReadBubble => {
       const darkness = levels[row]![choice]!;
       const isErased = darkest >= filled && darkness < Math.min(darkest * ERASED_SHARE, filled);
 
-      if (isLost || isUnclear) {
+      if (isLost || isHidden || isMarkedAround) {
         return { darkness, place, state: "doubtful" };
       }
 
@@ -75,33 +87,51 @@ export function readBubbles({
     });
 
     const marked = bubbles.flatMap((bubble, choice) => (bubble.state === "filled" ? [choice] : []));
-    const isDoubtful = marked.length > 1 || bubbles.some((bubble) => bubble.state === "doubtful");
+
+    const isDoubtful =
+      marked.length > 1 ||
+      (marked.length === 0 && !canBeBlank) ||
+      bubbles.some((bubble) => bubble.state === "doubtful");
 
     return { answer: isDoubtful ? null : (marked[0] ?? null), bubbles, isDoubtful, number };
   });
 }
 
 function limitsFor(levels: number[][]) {
-  const marks = levels.map((row) => Math.max(...row)).filter((darkest) => darkest >= MIN_USUAL);
+  const sorted = levels.flat().toSorted((a, b) => a - b);
+  const at = (share: number) => sorted[Math.floor(sorted.length * share)]!;
+
+  // At least half the bubbles are empty, since a question has two or more.
+  const noise = at(0.4) - at(0.05);
+  const empty = Math.min(Math.max(noise * NOISE_TIMES, MIN_EMPTY), MAX_EMPTY);
+  const marks = levels.map((row) => Math.max(...row)).filter((darkest) => darkest > empty);
   const usual = marks.length > 0 ? median(marks) : 1;
 
   return {
-    empty: Math.min(Math.max(usual * EMPTY_SHARE, MIN_EMPTY), MAX_EMPTY),
-    filled: Math.min(usual * FILLED_SHARE, MAX_FILLED),
+    canBeBlank: marks.length > 0 && usual > empty * CLEAR_TIMES,
+    empty,
+    filled: Math.max(Math.min(usual * FILLED_SHARE, MAX_FILLED), empty * 1.5),
   };
 }
 
-const MAX_LETTER = 0.12;
+const LETTER_SPREAD = 0.03;
 
-/** Most bubbles are empty, so a letter's low readings are the letter alone. */
+/**
+ * Most bubbles are empty, so a letter's low readings are the letter alone. Letters are about as dark
+ * as each other, which holds even when a student marked one of them in every row.
+ */
 function letterDarkness(rows: number[][]) {
   const choices = Math.max(...rows.map((row) => row.length));
 
-  return Array.from({ length: choices }, (_, choice) => {
+  const low = Array.from({ length: choices }, (_, choice) => {
     const seen = rows.flatMap((row) => row[choice] ?? []).toSorted((a, b) => a - b);
 
-    return Math.min(seen[Math.floor(seen.length * 0.3)]!, MAX_LETTER);
+    return seen[Math.floor(seen.length * 0.25)]!;
   });
+
+  const lightest = Math.min(...low);
+
+  return low.map((value) => Math.min(value, lightest + LETTER_SPREAD));
 }
 
 function median(values: number[]) {
@@ -157,10 +187,11 @@ function look({ image, inkShare, spot }: { image: GrayImage; inkShare: number; s
 
   return {
     darkness: inside.reduce((sum, value) => sum + value, 0) / inside.length,
-    isUnclear:
-      line.filter((value) => value > MIN_LINE_DARKNESS).length < line.length * MIN_LINE_SHARE ||
+    isHidden:
+      line.filter((value) => value > MIN_LINE_DARKNESS).length < line.length * MIN_LINE_SHARE,
+    isMarkedAround:
       around.filter((value) => darkness(value) > AROUND_DARKNESS).length >
-        around.length * MAX_AROUND_SHARE,
+      around.length * MAX_AROUND_SHARE,
     place: spot.middle,
   };
 }

@@ -4,6 +4,8 @@ import { sampleAt } from "./image.ts";
 import { type PageMap, type Spot, placeIn, spotAt } from "./page-map.ts";
 
 export type AlignedRow = {
+  /** Rows that stand under each other, and are lined up right or wrong together. */
+  column: number;
   /** Circles stand where none was printed, so the row could be its neighbor. */
   isLost: boolean;
   spots: Spot[];
@@ -13,11 +15,11 @@ type Row = { bubbles: readonly Bubble[] };
 type Shift = { clarity: number; x: number; y: number };
 
 const FARTHEST = 3;
+const STARTS = [0, -2 * FARTHEST, 2 * FARTHEST];
 const MAX_CHANGE = 2;
 const FIRST_STEP = 0.5;
 const FINE_STEP = 0.12;
 const FINE_STEPS = 5;
-/** The ends of a row move apart a little where the page bends. */
 const OWN_STEP = 0.35;
 const OWN_STEPS = 4;
 const ANGLES = 12;
@@ -38,71 +40,87 @@ export function alignRows({
   toPicture: PageMap;
 }): AlignedRow[] {
   const spots = rows.map((row) => row.bubbles.map(({ x, y }) => spotAt({ toPicture, x, y })));
+  const shifts: Shift[] = [];
 
-  const shifts = followRows({ image, rows, spots });
+  for (const column of new Set(rows.map((row) => columnOf(row)))) {
+    const places = rows.flatMap((row, i) => (columnOf(row) === column ? [i] : []));
+    const found = alignColumn({ image, rows: places.map((i) => spots[i]!) });
+
+    for (const [at, i] of places.entries()) {
+      shifts[i] = found[at]!;
+    }
+  }
+
   const lostColumns = findLostColumns({ image, rows, shifts, toPicture });
 
   return rows.map((row, i) => ({
+    column: columnOf(row),
     isLost: lostColumns.has(columnOf(row)),
-    spots: spots[i]!.map((spot) => {
-      const near = { around: shifts[i]!, image, row: [spot], step: OWN_STEP, steps: OWN_STEPS };
-      const own = bestShift({ ...near, around: bestShift(near), step: FINE_STEP, steps: 2 });
-
-      return { ...spot, middle: placeIn(spot, own.x, own.y) };
-    }),
+    spots: alignBubbles({ around: shifts[i]!, image, row: spots[i]! }),
   }));
 }
 
 /**
- * Paper bends little from one row to the next, so the search starts at the row nearest the page's
- * top corner, where the marks hold it in place, and each row starts from its nearest found one.
+ * Paper bends little from one row to the next, so each row's search starts where the row above was
+ * found. A fold can move a whole column by a row, so the first row tries three places, and the
+ * column goes where the most printed circles line up.
  */
-function followRows({
-  image,
-  rows,
-  spots,
-}: {
-  image: GrayImage;
-  rows: readonly Row[];
-  spots: readonly Spot[][];
-}): Shift[] {
-  const shifts = new Map<number, Shift>();
-  const top = { bubbles: [{ x: 0, y: 0 }] };
+function alignColumn({ image, rows }: { image: GrayImage; rows: readonly Spot[][] }): Shift[] {
+  return STARTS.map((startDown) => {
+    const shifts: Shift[] = [];
 
-  while (shifts.size < rows.length) {
-    const next = closestPair({ found: [...shifts.keys()], rows, top });
-    const start = shifts.get(next.from) ?? { x: 0, y: 0 };
-    const row = spots[next.to]!;
-    const steps = Math.round((shifts.size === 0 ? FARTHEST : MAX_CHANGE) / FIRST_STEP);
-    const rough = bestShift({ around: start, image, row, step: FIRST_STEP, steps });
+    for (const row of rows) {
+      const around = shifts.at(-1) ?? { x: 0, y: startDown };
+      const steps = Math.round((shifts.length === 0 ? FARTHEST : MAX_CHANGE) / FIRST_STEP);
+      const rough = bestShift({ around, image, row, step: FIRST_STEP, steps });
 
-    shifts.set(
-      next.to,
-      bestShift({ around: rough, image, row, step: FINE_STEP, steps: FINE_STEPS }),
-    );
-  }
+      shifts.push(bestShift({ around: rough, image, row, step: FINE_STEP, steps: FINE_STEPS }));
+    }
 
-  return rows.map((_, i) => shifts.get(i)!);
+    return shifts;
+  }).reduce((best, other) => (totalClarity(other) > totalClarity(best) ? other : best));
 }
 
-function closestPair({ found, rows, top }: { found: number[]; rows: readonly Row[]; top: Row }) {
-  let best = { from: -1, to: 0 };
-  let closest = Infinity;
+/**
+ * A fold can bend one row in the middle. The bubble that shows best holds the row's place, and each
+ * one beside it starts from the one before.
+ */
+function alignBubbles({
+  around,
+  image,
+  row,
+}: {
+  around: Shift;
+  image: GrayImage;
+  row: readonly Spot[];
+}): Spot[] {
+  const alignOne = (spot: Spot, start: Shift) => {
+    const near = { image, row: [spot] };
+    const rough = bestShift({ ...near, around: start, step: OWN_STEP, steps: OWN_STEPS });
 
-  for (const [to, row] of rows.entries()) {
-    if (!found.includes(to)) {
-      for (const from of found.length > 0 ? found : [-1]) {
-        const apart = distance(rows[from] ?? top, row);
+    return bestShift({ ...near, around: rough, step: FINE_STEP, steps: 2 });
+  };
 
-        if (apart < closest) {
-          closest = apart;
-          best = { from, to };
-        }
-      }
-    }
+  const own = row.map((spot) => alignOne(spot, around));
+
+  const clearest = own.reduce(
+    (best, { clarity }, i) => (clarity > own[best]!.clarity ? i : best),
+    0,
+  );
+
+  for (let i = clearest + 1; i < row.length; i++) {
+    own[i] = clearer(own[i]!, alignOne(row[i]!, own[i - 1]!));
   }
 
-  return best;
+  for (let i = clearest - 1; i >= 0; i--) {
+    own[i] = clearer(own[i]!, alignOne(row[i]!, own[i + 1]!));
+  }
+
+  return row.map((spot, i) => ({ ...spot, middle: placeIn(spot, own[i]!.x, own[i]!.y) }));
+}
+
+function clearer(one: Shift, other: Shift) {
+  return other.clarity > one.clarity ? other : one;
 }
 
 function columnOf(row: Row) {
@@ -172,11 +190,8 @@ function isCircle({ image, shift, spot }: { image: GrayImage; shift: Shift; spot
   return false;
 }
 
-function distance(one: Row, other: Row) {
-  return Math.hypot(
-    one.bubbles[0]!.x - other.bubbles[0]!.x,
-    one.bubbles[0]!.y - other.bubbles[0]!.y,
-  );
+function totalClarity(shifts: Shift[]) {
+  return shifts.reduce((sum, shift) => sum + shift.clarity, 0);
 }
 
 function bestShift({
