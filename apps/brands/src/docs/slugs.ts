@@ -14,6 +14,10 @@ export const DOC_SLUGS = [
 
 export type DocSlug = (typeof DOC_SLUGS)[number];
 
-export function getDocPath(slug: DocSlug): string {
-  return slug === "index" ? "/docs" : `/docs/${slug}`;
+export function getDocPath<Slug extends DocSlug>(slug: Slug) {
+  return slug === "index" ? ("/docs" as const) : (`/docs/${slug}` as const);
+}
+
+export function findDocByPath(path: string): DocSlug | null {
+  return DOC_SLUGS.find((slug) => getDocPath(slug) === path) ?? null;
 }

@@ -2516,6 +2516,30 @@ msgctxt "ggjU2f"
 msgid "Learn it from <em>who makes it.</em>"
 msgstr "Apprends à t’en servir auprès de <em>ceux qui le fabriquent.</em>"
 
+#. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my” where your language says it, never “your”). It is about a camera, pictured beside the box.
+#: src/components/brands/brands-page.tsx
+msgctxt "oSyKzH"
+msgid "take sharper photos"
+msgstr ""
+
+#. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my” where your language says it, never “your”). It is about a pour-over coffee maker, pictured beside the box.
+#: src/components/brands/brands-page.tsx
+msgctxt "fXwzGK"
+msgid "brew better coffee"
+msgstr ""
+
+#. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my” where your language says it, never “your”). It is about a laptop with charts, pictured beside the box.
+#: src/components/brands/brands-page.tsx
+msgctxt "S2MbzO"
+msgid "turn my sales into charts"
+msgstr ""
+
+#. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my” where your language says it, never “your”). It is about a musical instrument, pictured beside the box.
+#: src/components/brands/brands-page.tsx
+msgctxt "3J-RCR"
+msgid "play my first song"
+msgstr ""
+
 #. At the end of the page that lists brands, to a company that makes a product. <em> marks the part on its own line.
 #: src/components/brands/brands-page.tsx
 msgctxt "mk4aIR"

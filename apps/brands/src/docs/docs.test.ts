@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { getClaudeInstallUrl, getCursorInstallUrl } from "@zoonk/utils/company-ai-tools";
 import { describe, expect, it } from "vitest";
+import { getDocMap } from "./doc-map";
 import { DOC_SLUGS, getDocPath } from "./slugs";
 
 const PUBLIC = join(import.meta.dirname, "../../public");
@@ -35,6 +36,13 @@ describe("the guide to connecting an AI tool", () => {
 
     expect(links.filter((href) => !known.has(href))).toStrictEqual([]);
     expect(DOC_SLUGS.filter((slug) => !index.includes(`/docs/${slug}.md)`))).toStrictEqual([]);
+  });
+
+  it("leads to every page from the list beside the text", () => {
+    const listed = getDocMap(readPublic("docs/index.md")).flatMap(({ pages }) => pages);
+    const reached = new Set<string>(["index", ...listed.map(({ slug }) => slug)]);
+
+    expect(DOC_SLUGS.filter((slug) => !reached.has(slug))).toStrictEqual([]);
   });
 
   it("publishes the skill a tool can check", () => {

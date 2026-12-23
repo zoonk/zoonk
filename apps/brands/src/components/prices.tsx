@@ -34,8 +34,8 @@ function PriceCard() {
     }),
     t({
       description:
-        "On the prices card, what a company gets: it can run its page by asking its own AI, such as Claude or ChatGPT.",
-      message: "Your page, run from your own AI",
+        "On the prices card, what a company gets: its own AI, such as Claude or ChatGPT, can write lessons and change its page.",
+      message: "Lessons and changes from your own AI",
     }),
     t({
       description: "On the prices card, what a company gets: its page in the languages it picks.",

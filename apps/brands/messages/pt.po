@@ -88,11 +88,11 @@ msgctxt "bill.KaZ7SU"
 msgid "Finished lessons"
 msgstr "Aulas concluídas"
 
-#. On an example bill: the AI that wrote the month's new lessons. {count} is always 20.
+#. On an example bill: the AI that wrote the month's new lessons. “We” is Zoonk: a lesson the company's own AI writes has no such cost. {count} is always 20.
 #: src/components/bill-card.tsx
-msgctxt "bill.DlAML4"
-msgid "AI, for {count, plural, one {# new lesson} other {# new lessons}}"
-msgstr "IA, por {count, plural, one {# aula nova} other {# aulas novas}}"
+msgctxt "bill.7_BAea"
+msgid "AI, for {count, plural, one {# lesson} other {# lessons}} we write"
+msgstr ""
 
 #. On an example bill, beside the month's total.
 #: src/components/bill-card.tsx
@@ -100,23 +100,53 @@ msgctxt "bill.YtUcA-"
 msgid "A month"
 msgstr "Por mês"
 
+#. In a drawn chat, a lesson an AI wrote for a made-up bike shop's customers.
+#: src/components/home-ai-idea.tsx
+msgctxt "H1tyrj"
+msgid "Fix a flat tire"
+msgstr ""
+
+#. In a drawn chat, a lesson an AI wrote for a made-up bike shop's customers.
+#: src/components/home-ai-idea.tsx
+msgctxt "qgt3WX"
+msgid "Set your saddle height"
+msgstr ""
+
+#. In a drawn chat, a lesson an AI wrote for a made-up bike shop's customers.
+#: src/components/home-ai-idea.tsx
+msgctxt "zYf_L1"
+msgid "Clean and oil your chain"
+msgstr ""
+
+#. In a drawn chat, a lesson an AI wrote for a made-up bike shop's customers.
+#: src/components/home-ai-idea.tsx
+msgctxt "B0-HcL"
+msgid "Adjust your brakes"
+msgstr ""
+
 #. In a drawn chat, what a company's founder types to their own AI, such as Claude. The company is a made-up bike shop.
 #: src/components/home-ai-idea.tsx
-msgctxt "-k0v4I"
-msgid "Add our new return policy to the course. And what did customers struggle with this week?"
-msgstr "Adicione nossa nova política de devolução ao curso. E com o que os clientes tiveram dificuldade esta semana?"
+msgctxt "uEaxqR"
+msgid "Turn our help center into a course for new customers."
+msgstr ""
 
-#. In the drawn chat, the AI's answer about what customers struggled with.
+#. In the drawn chat, the AI's answer. Under it is the list of lessons it wrote.
 #: src/components/home-ai-idea.tsx
-msgctxt "fSsc0P"
-msgid "47 people asked how to fit a rack. No lesson covers it yet."
-msgstr "47 pessoas perguntaram como instalar um bagageiro. Ainda não há nenhuma aula sobre isso."
+msgctxt "K_pjhM"
+msgid "Done. I read 38 pages and wrote 4 lessons:"
+msgstr ""
 
-#. In the drawn chat, the AI says it suggested the change. Below it is the change.
+#. On the drawn chat's button, which publishes what the AI wrote.
 #: src/components/home-ai-idea.tsx
-msgctxt "sNwogq"
-msgid "The policy is ready for you to read:"
-msgstr "A política está pronta para você ler:"
+msgctxt "WCaf5C"
+msgid "Approve"
+msgstr "Aprovar"
+
+#. In a second drawn chat, what the founder types to their AI later, so it updates a lesson.
+#: src/components/home-ai-idea.tsx
+msgctxt "Korj5M"
+msgid "Returns are now 60 days."
+msgstr ""
 
 #. In the drawn chat, a lesson's line before the change, crossed out.
 #: src/components/home-ai-idea.tsx
@@ -126,27 +156,27 @@ msgstr "Devolva qualquer peça em até 30 dias."
 
 #. In the drawn chat, the same line after the change.
 #: src/components/home-ai-idea.tsx
-msgctxt "Lbf9F3"
-msgid "Return any part within 60 days, with the receipt."
-msgstr "Devolva qualquer peça em até 60 dias, com o comprovante."
+msgctxt "BkhEZi"
+msgid "Return any part within 60 days."
+msgstr ""
 
-#. On the drawn chat's button, which publishes the change.
+#. On the companies' site, to a founder with no time to write courses: the AI they already use can write them. <em> marks the part on its own line.
 #: src/components/home-ai-idea.tsx
-msgctxt "WCaf5C"
-msgid "Approve"
-msgstr "Aprovar"
+msgctxt "mJoFzW"
+msgid "No time to write? <em>Ask your AI.</em>"
+msgstr ""
 
-#. On the companies' site: a company runs its page by asking its own AI, such as Claude or ChatGPT, and approves what it suggests. <em> marks the part on its own line.
+#. Under “No time to write? Ask your AI.”
 #: src/components/home-ai-idea.tsx
-msgctxt "gzS-nk"
-msgid "Ask your own AI. <em>You approve it.</em>"
-msgstr "Peça para sua própria IA. <em>Você aprova.</em>"
+msgctxt "KNvNLR"
+msgid "Claude, ChatGPT, Grok or Muse reads your help pages, manuals and tickets, writes the lessons and updates them. You approve."
+msgstr ""
 
-#. Under “Ask your own AI. You approve it.”
+#. After saying a company's own AI can write its lessons: a company that connects no AI gets everything written by us.
 #: src/components/home-ai-idea.tsx
-msgctxt "VGNWi-"
-msgid "Run your page from Claude, ChatGPT, Grok or Cursor. They read and suggest, and nothing changes until you say so."
-msgstr "Gerencie sua página pelo Claude, ChatGPT, Grok ou Cursor. Eles leem e dão sugestões, e nada muda até você autorizar."
+msgctxt "QJIVs9"
+msgid "Don’t use one? We write everything for you."
+msgstr ""
 
 #. Leads to the guide on connecting a company's page to Claude, ChatGPT and others.
 #: src/components/home-ai-idea.tsx
@@ -328,11 +358,23 @@ msgctxt "ejEGdx"
 msgid "Home"
 msgstr "Início"
 
+#. Answers “Can my own AI write the lessons?” on the companies' prices page. {lesson} is a price, such as $0.10.
+#: src/components/price-questions.tsx
+msgctxt "Iz7Iwt"
+msgid "Yes. Connect Claude, ChatGPT, Grok or Muse, ask for a course and approve it. Those lessons cost nothing to write, and a finished one costs {lesson}, like any other. AI usage is then only the questions people ask while learning and any pictures you ask us to draw. No AI tool? We write the lessons for you."
+msgstr ""
+
+#. A company asking whether the AI it already uses can write its lessons.
+#: src/components/price-questions.tsx
+msgctxt "IzsVao"
+msgid "Can my own AI write the lessons?"
+msgstr ""
+
 #. Answers “What is AI usage?” on the companies' prices page.
 #: src/components/price-questions.tsx
-msgctxt "DLiJzk"
-msgid "Writing your lessons and answering people’s questions. A lesson is written once and reused, and you can set a monthly limit for all of it."
-msgstr "Criação das aulas e respostas às perguntas das pessoas. Cada aula é criada uma vez e reutilizada, e você pode definir um limite mensal para tudo isso."
+msgctxt "3Hlojw"
+msgid "The lessons we write for you, their pictures and answers to people’s questions. A lesson is written once and reused, and you can set a monthly limit for all of it."
+msgstr ""
 
 #. A company asking about the AI line on its bill.
 #: src/components/price-questions.tsx
@@ -418,11 +460,11 @@ msgctxt "EUDvCF"
 msgid "Names, emails, questions and progress"
 msgstr "Nomes, e-mails, perguntas e progresso"
 
-#. On the prices card, what a company gets: it can run its page by asking its own AI, such as Claude or ChatGPT.
+#. On the prices card, what a company gets: its own AI, such as Claude or ChatGPT, can write lessons and change its page.
 #: src/components/prices.tsx
-msgctxt "487ZOn"
-msgid "Your page, run from your own AI"
-msgstr "Sua página, gerenciada pela sua própria IA"
+msgctxt "Bz3yKq"
+msgid "Lessons and changes from your own AI"
+msgstr ""
 
 #. On the prices card, what a company gets: its page in the languages it picks.
 #: src/components/prices.tsx
@@ -458,8 +500,9 @@ msgctxt "Vge-RX"
 msgid "Footer"
 msgstr "Rodapé"
 
-#. A footer link to the guide on running a company's page from its own AI.
+#. In the site's menu and footer: leads to the guide on running a company's page from its own AI.
 #: src/components/site-footer.tsx
+#: src/components/site-header.tsx
 msgctxt "_6_sPX"
 msgid "Docs"
 msgstr "Documentação"

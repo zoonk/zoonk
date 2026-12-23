@@ -2,7 +2,7 @@ import { type Tone } from "@zoonk/ui/components/poster-field";
 import { type ReactNode } from "react";
 import { SiteClosing } from "./site-closing";
 import { SiteFooter } from "./site-footer";
-import { SiteHeader } from "./site-header";
+import { SiteHeader, type SitePlace } from "./site-header";
 
 /** Every page: the header in its first field's color, the page and the footer. */
 export function SitePage({
@@ -14,7 +14,7 @@ export function SitePage({
   children: ReactNode;
   /** The question again at the end, for a page that sells. */
   closing?: boolean;
-  current?: "pricing";
+  current?: SitePlace;
   tone: Tone;
 }) {
   return (

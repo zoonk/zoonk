@@ -2,7 +2,11 @@
 
 Ask Claude, ChatGPT, Grok or Cursor about your company's Zoonk page, and ask it to change something. It reads and suggests. You approve.
 
-> Add our new return policy to the course, and tell me what customers struggled with this week.
+These are examples of what you can say to it:
+
+> - Turn our help center into a course for new customers.
+> - Add our new return policy to the course.
+> - What did customers struggle with this week?
 
 You need a [page for your company](/) with an active plan.
 

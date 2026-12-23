@@ -28,7 +28,10 @@ function HomeLink() {
   );
 }
 
-function PageLinks({ className, current }: { className: string; current?: "pricing" }) {
+/** The page the header marks, in both its row and the phone's menu. */
+export type SitePlace = "docs" | "pricing";
+
+function PageLinks({ className, current }: { className: string; current?: SitePlace }) {
   const t = useExtracted();
 
   return (
@@ -46,11 +49,22 @@ function PageLinks({ className, current }: { className: string; current?: "prici
       >
         {t("Pricing")}
       </Link>
+      <Link
+        aria-current={current === "docs" ? "page" : undefined}
+        className={className}
+        href="/docs"
+      >
+        {t({
+          description:
+            "In the site's menu and footer: leads to the guide on running a company's page from its own AI.",
+          message: "Docs",
+        })}
+      </Link>
     </>
   );
 }
 
-export function SiteHeader({ current, tone }: { current?: "pricing"; tone: Tone }) {
+export function SiteHeader({ current, tone }: { current?: SitePlace; tone: Tone }) {
   const t = useExtracted();
   const menu = t("Menu");
 
