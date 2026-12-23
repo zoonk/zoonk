@@ -1,0 +1,156 @@
+import { type Requirement } from "../../requirement-contract";
+import { ANPD_INCIDENTS, ANPD_SMALL_AGENTS, LGPD } from "./texts";
+
+const source = (article: string) => ({ article, text: LGPD.id });
+
+const GUIDANCE = source("art. 41, § 2º, III");
+
+export const brPersonalData: Requirement = {
+  asks: [
+    {
+      by: "lesson",
+      from: [GUIDANCE, source("art. 5º, I e II")],
+      id: "what-is-personal",
+      words: {
+        en: "What personal data is, and which data is sensitive",
+        pt: "O que são dados pessoais, e quais são sensíveis",
+      },
+    },
+    {
+      by: "lesson",
+      from: [GUIDANCE, source("art. 6º, I a III, e art. 7º")],
+      id: "only-what-is-needed",
+      words: {
+        en: "Asking only for what’s needed, for a reason the person knows",
+        pt: "Pedir só o necessário, por um motivo que a pessoa conhece",
+      },
+    },
+    {
+      by: "lesson",
+      from: [GUIDANCE, source("art. 46 e 47")],
+      id: "keep-safe",
+      words: {
+        en: "Keeping data safe, even after the work is done",
+        pt: "Proteger os dados, mesmo depois que o trabalho acaba",
+      },
+    },
+    {
+      by: "lesson",
+      from: [GUIDANCE, source("art. 18")],
+      id: "requests",
+      words: {
+        en: "What to do when somebody asks about their own data",
+        pt: "O que fazer quando alguém pede os próprios dados",
+      },
+    },
+    {
+      by: "lesson",
+      from: [GUIDANCE, source("art. 48"), { article: "art. 6º e 9º", text: ANPD_INCIDENTS.id }],
+      id: "leaks",
+      words: {
+        en: "What to do when data leaks: tell somebody right away",
+        pt: "O que fazer quando dados vazam: avisar na hora",
+      },
+    },
+    {
+      by: "company",
+      from: [source("art. 41, caput e § 1º"), { article: "art. 11", text: ANPD_SMALL_AGENTS.id }],
+      id: "data-officer",
+      words: {
+        en: "Somebody in charge of personal data, with a public contact. A small company may offer just the contact",
+        pt: "Alguém encarregado dos dados pessoais, com contato público. Uma empresa pequena pode oferecer só o canal de contato",
+      },
+    },
+    {
+      by: "company",
+      from: [source("art. 48"), { article: "art. 6º e 9º", text: ANPD_INCIDENTS.id }],
+      id: "report-leaks",
+      words: {
+        en: "Telling the data protection agency and the people affected within 3 working days, when a leak can seriously harm them",
+        pt: "Aviso à ANPD e às pessoas afetadas em até 3 dias úteis, quando o vazamento pode causar risco ou dano relevante",
+      },
+    },
+  ],
+  basis: "law",
+  check: [],
+  id: "br-personal-data",
+  languages: ["pt"],
+  lessons: [
+    {
+      covers: ["what-is-personal"],
+      title: { en: "This is personal data", pt: "Isto é dado pessoal" },
+    },
+    {
+      covers: ["only-what-is-needed"],
+      title: { en: "Ask only for what you need", pt: "Peça só o que precisa" },
+    },
+    {
+      covers: ["keep-safe"],
+      title: { en: "Store it, send it, delete it", pt: "Guardar, enviar e apagar" },
+    },
+    {
+      covers: ["requests", "data-officer"],
+      title: { en: "“What do you know about me?”", pt: "“O que vocês sabem sobre mim?”" },
+    },
+    {
+      covers: ["leaks", "report-leaks"],
+      title: { en: "It leaked. Now what?", pt: "Vazou. E agora?" },
+    },
+  ],
+  name: { en: "Personal data every day", pt: "Dados pessoais no dia a dia" },
+  needs: [
+    {
+      id: "dataOfficer",
+      words: {
+        en: "Who’s in charge of personal data, and their contact",
+        pt: "Quem é o encarregado dos dados pessoais, e o contato",
+      },
+    },
+    {
+      id: "reportingChannel",
+      words: {
+        en: "Who to tell right away about a leak",
+        pt: "Quem avisar na hora quando algo vaza",
+      },
+    },
+  ],
+  notice: [],
+  offeredIn: [],
+  online: {
+    from: [],
+    words: { en: "Yes. The law asks for no format.", pt: "Sim. A lei não pede um formato." },
+  },
+  places: [{ country: "BR" }],
+  proof: {
+    keep: [],
+    shows: [],
+    words: {
+      en: "The law doesn’t say. Keep the date, what was taught and who took it.",
+      pt: "A lei não diz. Guarde a data, o que foi ensinado e quem participou.",
+    },
+  },
+  subject: "customerData",
+  texts: [LGPD, ANPD_SMALL_AGENTS, ANPD_INCIDENTS],
+  time: { minimum: [], words: { en: "The law sets no hours.", pt: "A lei não define horas." } },
+  when: {
+    again: [],
+    first: [],
+    onChange: [],
+    words: {
+      en: "The law sets no date and doesn’t say how often.",
+      pt: "A lei não define um prazo nem de quanto em quanto tempo.",
+    },
+  },
+  who: {
+    conditions: [],
+    from: [source("art. 3º, art. 5º, X, e art. 41, § 2º, III")],
+    people: {
+      en: "Employees and contractors",
+      pt: "Quem trabalha na empresa, contratado ou terceirizado",
+    },
+    words: {
+      en: "Every company that keeps data about people, customers or its own team. Whoever is in charge of the data has to guide everybody who works there.",
+      pt: "Toda empresa que guarda dados de pessoas, sejam clientes ou a própria equipe. Quem é encarregado dos dados precisa orientar todo mundo que trabalha nela.",
+    },
+  },
+};
