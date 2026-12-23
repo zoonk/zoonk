@@ -227,7 +227,7 @@ type StoredPart<Change> = Change extends unknown
 
 /**
  * What a change of fields stores beside them: only what our server found out, so nothing an approver
- * has to read. A new part doesn't compile until it's here, or told as `picture` is.
+ * has to read. A new part doesn't compile until it's here, or told as `answers` and `picture` are.
  */
 const FOUND_BY_US = {
   checkItemId: true,
@@ -246,9 +246,16 @@ const FOUND_BY_US = {
   row: true,
   sourceFamilyId: true,
   unit: true,
-} satisfies Record<Exclude<StoredPart<WithFields>, "picture">, true>;
+} satisfies Record<Exclude<StoredPart<WithFields>, "answers" | "picture">, true>;
 
-const TOLD_PARTS: ReadonlySet<string> = new Set(["fields", "id", "model", "op", "picture"]);
+const TOLD_PARTS: ReadonlySet<string> = new Set([
+  "answers",
+  "fields",
+  "id",
+  "model",
+  "op",
+  "picture",
+]);
 
 /** Refuses to show a change with a part nobody decided how to tell. */
 function assertTold(change: WithFields): void {
@@ -312,5 +319,13 @@ function fieldItems(change: StoredChange, names: ReviewNames): ReviewItem[] {
       : toFieldItem(field.field, field.before, field.after);
   });
 
-  return losesDrawing(change) ? [...items, { kind: "unseen" }] : items;
+  const answers = ("answers" in change && change.answers) || [];
+
+  return [
+    ...items,
+    ...answers.flatMap(({ explanation }): ReviewItem[] =>
+      explanation ? [{ after: explanation, before: null, kind: "field", part: null }] : [],
+    ),
+    ...(losesDrawing(change) ? [{ kind: "unseen" as const }] : []),
+  ];
 }

@@ -1,3 +1,4 @@
+import { MAX_CHOICE_OPTIONS } from "@zoonk/core/library/steps/contract/choice-limits";
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import {
   type JsonValue,
@@ -15,7 +16,6 @@ export type Fields = (content: JsonObject) => Block[];
 
 /** Stands for an id until the row is added. */
 export const NEW_ID = "new-id";
-const MAX_CHOICES = 5;
 
 function withNewIds(value: JsonValue): JsonValue {
   if (Array.isArray(value)) {
@@ -119,7 +119,7 @@ function isRight(row: JsonValue): boolean {
 export function toChoices({
   content,
   hasReasons = true,
-  max = MAX_CHOICES,
+  max = MAX_CHOICE_OPTIONS,
   path,
 }: {
   content: JsonObject;

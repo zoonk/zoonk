@@ -9,6 +9,7 @@ import { isHalfWritten, toSentAnswers } from "./draft-answers";
 import { type LessonDraft } from "./draft-schema";
 import {
   type ScreenView,
+  countChangedQuestions,
   namesOf,
   showsIdeas,
   viewIdeas,
@@ -42,10 +43,24 @@ export function toSentTopics(draft: LessonDraft, { topics }: Lesson) {
   });
 }
 
-/** What the buddy drew that they took out and that's still there. */
-export function toDeletedDrawings({ deletedDrawings }: LessonDraft, { screens }: Lesson): string[] {
-  const there = new Set(screens.flatMap(({ drawings }) => drawings.map(({ id }) => id)));
-  return deletedDrawings.filter((id) => there.has(id));
+/** What the buddy drew that they took out and that's still there, on a screen that stays. */
+export function toDeletedDrawings(draft: LessonDraft, { screens }: Lesson): string[] {
+  const there = new Set(
+    viewScreens({ draft, screens }).flatMap(({ live }) => live?.drawings.map(({ id }) => id) ?? []),
+  );
+
+  return draft.deletedDrawings.filter((id) => there.has(id));
+}
+
+/** Whether the ideas they wrote go live: whole, or on a screen that asks for what's missing. */
+export function hasNewIdeas(draft: LessonDraft, { ideas, screens }: Lesson): boolean {
+  const { list } = viewIdeas({ draft, ideas });
+  const isWhole = list.every(({ label, text }) => label.trim() && text.trim());
+
+  return (
+    areIdeasChanged(draft, ideas) &&
+    (isWhole || viewScreens({ draft, screens }).some((view) => showsIdeas(view, list.length)))
+  );
 }
 
 function isListChanged(draft: LessonDraft, screens: readonly LessonScreen[]): boolean {
@@ -58,14 +73,13 @@ function isListChanged(draft: LessonDraft, screens: readonly LessonScreen[]): bo
 }
 
 export function isChanged(draft: LessonDraft, lesson: Lesson): boolean {
-  const { ideas, questions, screens } = lesson;
+  const { questions, screens } = lesson;
 
   return (
     isListChanged(draft, screens) ||
     viewScreens({ draft, screens }).some((view) => view.isChanged) ||
-    areIdeasChanged(draft, ideas) ||
-    viewQuestions({ draft, questions }).some((view) => view.isChanged) ||
-    viewQuestions({ draft, questions }).filter((view) => view.live).length !== questions.length ||
+    hasNewIdeas(draft, lesson) ||
+    countChangedQuestions({ draft, questions }) > 0 ||
     toSentAnswers(draft, lesson).length > 0 ||
     Object.values(draft.answers).some((answer) => isHalfWritten(answer)) ||
     toSentTopics(draft, lesson).length > 0 ||
@@ -131,7 +145,7 @@ function findPracticeMissing(draft: LessonDraft, { questions }: Lesson): LessonM
   const [first] = viewQuestions({ draft, questions }).flatMap((view): LessonMissing[] => {
     const { isChanged: isNew, key, live } = view;
     const missing = isNew && findMissing(readPracticeBlocks(view), live?.content);
-    const answer = findAnswerMissing(draft, [key]);
+    const answer = findAnswerMissing(draft, live ? namesOf(live) : [key]);
 
     return [
       ...(missing ? [{ key, kind: "practice" as const, missing }] : []),

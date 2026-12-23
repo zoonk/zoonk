@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { type TransactionClient } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
+import { COMPANY_WRITER } from "../../library/courses/whole-course";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { getScreenReadingTexts, holdsQuote } from "../../library/steps/question-bases";
 import { type ContentFixEffect, type StoredChange, contentFixChangesSchema } from "../contract";
@@ -148,7 +149,7 @@ function uniqueEffects(effects: readonly ContentFixEffect[]): ContentFixEffect[]
   });
 }
 
-/** Applying a screen fix deletes that screen's answer explanations, so the same fix can't edit one. */
+/** Applying a screen fix deletes what our models explained about it, so the same fix can't edit one. */
 async function deletedExplanationProblem(
   db: TransactionClient,
   changes: readonly StoredChange[],
@@ -170,6 +171,7 @@ async function deletedExplanationProblem(
     where: {
       OR: [{ stepId: { in: [...screenContents(changes).keys()] } }, { itemId: { in: itemIds } }],
       id: { in: explanationIds },
+      model: { not: COMPANY_WRITER },
     },
   });
 

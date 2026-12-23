@@ -1,6 +1,7 @@
 "use client";
 
 import { type BrandLessonDetail } from "@zoonk/core/brands/courses/get-brand-lesson";
+import { MAX_CHANGED_QUESTIONS } from "@zoonk/core/brands/courses/line-limits";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
@@ -12,7 +13,13 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { usePublish } from "../changes/use-publish";
 import { type LessonMissing, findLessonMissing } from "./draft-checks";
 import { type DraftIdea, type LessonDraft, NO_DRAFT } from "./draft-schema";
-import { type ScreenView, viewIdeas, viewQuestions, viewScreens } from "./draft-views";
+import {
+  type ScreenView,
+  countChangedQuestions,
+  viewIdeas,
+  viewQuestions,
+  viewScreens,
+} from "./draft-views";
 import { listLines } from "./layout";
 import {
   LessonActionsProvider,
@@ -117,7 +124,7 @@ function useLessonPublish({
   const { preparing, publish, publishing } = usePublish(actions);
   const [missing, setMissing] = useState<LessonMissing | null>(null);
   const [refusals, setRefusals] = useState(0);
-  const { draft, settle, startPublish } = written;
+  const { draft, refuse, settle, startPress } = written;
   const now = missing && findLessonMissing(draft, lesson);
   // Told on the card they were refused for, so one they add next doesn't open in red.
   const left = now && toCardKey(now) === toCardKey(missing) ? now : null;
@@ -132,13 +139,14 @@ function useLessonPublish({
       if (lacks) {
         setRefusals((count) => count + 1);
       } else {
-        const requestKey = crypto.randomUUID();
-        startPublish();
+        const pressed = startPress();
+        const { requestKey } = pressed;
 
         publish({
           message: t("The lesson is updated"),
           onPublished: settle,
-          save: () => actions.publish(toSentLesson({ draft, lesson, requestKey })),
+          onRefused: refuse,
+          save: () => actions.publish(toSentLesson({ draft: pressed, lesson, requestKey })),
         });
       }
     },
@@ -209,6 +217,10 @@ function Editor({
               onAdd={questions.add}
               onDelete={questions.remove}
               onEdit={questions.edit}
+              room={
+                MAX_CHANGED_QUESTIONS -
+                countChangedQuestions({ draft, questions: lesson.questions })
+              }
               views={viewQuestions({ draft, questions: lesson.questions })}
             >
               <LessonTopics

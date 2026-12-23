@@ -1,0 +1,397 @@
+import { prisma } from "@zoonk/db";
+import { itemFixture } from "@zoonk/testing/fixtures/skills";
+import { sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { type JsonObject } from "@zoonk/utils/json";
+import { describe, expect, it } from "vitest";
+import { signInAs } from "../../_test-utils/brand-member";
+import { type CompanyWorld, companyWorld } from "../../_test-utils/company-world";
+import { proposeBrandChanges } from "../changes/propose-brand-changes";
+import { undoBrandChanges } from "../changes/publish-brand-changes";
+import {
+  edited,
+  explanation,
+  keep,
+  option,
+  press,
+  question,
+  readLesson,
+} from "./_test-utils/lesson-draft";
+import { type LessonDraft } from "./lesson-draft-contract";
+
+type Answers = NonNullable<LessonDraft["answers"]>;
+
+async function ownWorld() {
+  const world = await companyWorld();
+  await signInAs(world.owner);
+  return world;
+}
+
+function undo({ organizationId }: CompanyWorld, answer: object) {
+  const batchId = "batchId" in answer ? answer.batchId : null;
+  return undoBrandChanges({ input: { batchId }, organizationId });
+}
+
+function told(placeId: string, text: string | null, was: string | null = null): Answers[number] {
+  return { asked: { kind: "buddy", suggestion: "example" }, placeId, text, was };
+}
+
+function toTitles(screens: readonly { content: JsonObject }[]) {
+  return screens.map(({ content }) => content.title);
+}
+
+function kept(lesson: Awaited<ReturnType<typeof readLesson>>) {
+  return lesson.screens.map((screen) => keep(screen));
+}
+
+describe("two people editing one lesson", () => {
+  it("keeps what a teammate wrote for people to get back when a screen's addition is undone", async () => {
+    const world = await ownWorld();
+    const { organizationId } = world;
+    const lesson = await readLesson(world);
+
+    const added = await press({
+      lesson,
+      list: [...kept(lesson), explanation("Room for a jacket")],
+      organizationId,
+    });
+
+    const longer = await readLesson(world);
+    const [first] = longer.screens;
+
+    await press({ answers: [told(first?.id ?? "", "A tote.")], lesson: longer, organizationId });
+
+    await expect(undo(world, added)).resolves.toMatchObject({ fixes: [{ status: "applied" }] });
+
+    const now = await readLesson(world);
+
+    expect(now.screens).toHaveLength(lesson.screens.length);
+
+    expect(now.screens[0]?.savedAnswers).toContainEqual({
+      asked: { kind: "buddy", suggestion: "example" },
+      isOwn: true,
+      text: "A tote.",
+    });
+  });
+
+  it("refuses to undo a screen a teammate has written an answer for", async () => {
+    const world = await ownWorld();
+    const { organizationId } = world;
+    const lesson = await readLesson(world);
+
+    const added = await press({
+      lesson,
+      list: [...kept(lesson), explanation("Room for a jacket")],
+      organizationId,
+    });
+
+    const longer = await readLesson(world);
+    const last = longer.screens.at(-1)?.id ?? "";
+
+    await press({ answers: [told(last, "A tote.")], lesson: longer, organizationId });
+
+    await expect(undo(world, added)).resolves.toMatchObject({ status: "changed" });
+
+    const { screens } = await readLesson(world);
+
+    expect(screens.at(-1)).toMatchObject({ id: last, savedAnswers: [{ text: "A tote." }] });
+  });
+
+  it("keeps a deleted screen a teammate has cited or answered since", async () => {
+    const world = await ownWorld();
+    const { document, organizationId } = world;
+    const source = await sourceFixture({ organizationId, title: "Bag guide" });
+
+    await prisma.brandDocumentSource.create({
+      data: { documentId: document.id, sourceId: source.id },
+    });
+
+    const lesson = await readLesson(world);
+    const [first, second, third, ...rest] = lesson.screens;
+
+    if (!first || !second || !third) {
+      throw new Error("Expected three screens");
+    }
+
+    const { beside, content, id } = second;
+    const was = { beside, content, pictureId: null };
+    const cited = { ...was, beside: { ...beside, source: { id: source.id, page: 2 } }, was };
+
+    await press({
+      answers: [told(first.id, "A tote.")],
+      lesson,
+      list: lesson.screens.map((screen) =>
+        screen === second ? { edit: cited, id } : keep(screen),
+      ),
+      organizationId,
+    });
+
+    const answer = await press({
+      lesson,
+      list: rest.map((screen) => keep(screen)),
+      organizationId,
+    });
+
+    const now = await readLesson(world);
+
+    expect(answer).toMatchObject({ status: "published" });
+    expect("kept" in answer && answer.kept).toHaveLength(2);
+
+    expect(now.screens.map((screen) => screen.content)).toStrictEqual(
+      [first, second, ...rest].map((screen) => screen.content),
+    );
+  });
+
+  it("follows a teammate's new order, and says when both moved the same screens", async () => {
+    const world = await ownWorld();
+    const { organizationId } = world;
+    const [first, second, third] = ["One", "Two", "Three"].map((title) => explanation(title));
+    const start = await readLesson(world);
+
+    if (!first || !second || !third) {
+      throw new Error("Expected three screens");
+    }
+
+    await press({ lesson: start, list: [first, second, third], organizationId });
+
+    const lesson = await readLesson(world);
+    const [one, two, three] = kept(lesson);
+
+    if (!one || !two || !three) {
+      throw new Error("Expected three screens");
+    }
+
+    await press({ lesson, list: [two, one, three], organizationId });
+
+    await expect(
+      press({ lesson, list: [one, two, three, explanation("Four")], organizationId }),
+    ).resolves.not.toHaveProperty("kept");
+
+    const longer = await readLesson(world);
+
+    expect(toTitles(longer.screens)).toStrictEqual(["Two", "One", "Three", "Four"]);
+
+    await expect(
+      press({ lesson, list: [three, one, two, explanation("Five")], organizationId }),
+    ).resolves.toMatchObject({ kept: ["order"], status: "published" });
+
+    const now = await readLesson(world);
+
+    expect(toTitles(now.screens)).toStrictEqual(["Two", "Five", "One", "Three", "Four"]);
+  });
+
+  it("puts an explanation written with a question's new wording on the one people get next", async () => {
+    const world = await ownWorld();
+    const { organizationId, skillId } = world;
+
+    const typed = await itemFixture({
+      content: {
+        acceptedAnswers: ["eight days"],
+        context: null,
+        image: null,
+        keyPoints: ["Eight days"],
+        question: "How long before it's due?",
+        sampleAnswer: "Eight days.",
+        visual: null,
+      },
+      format: "typed",
+      organizationId,
+      skillId,
+    });
+
+    const said = (words: string, text: string) => ({
+      asked: { kind: "answer" as const, words },
+      placeId: typed.id,
+      text,
+      was: null,
+    });
+
+    await press({
+      answers: [said("nine", "That's a day early.")],
+      lesson: await readLesson(world),
+      organizationId,
+    });
+
+    const lesson = await readLesson(world);
+    const asked = lesson.questions.find(({ id }) => id === typed.id)?.content ?? {};
+    const reworded = { ...asked, question: "How many days do they have?" };
+
+    await press({
+      answers: [said("ten", "Ten is the day it's due.")],
+      lesson,
+      organizationId,
+      questions: [{ content: reworded, id: typed.id, was: asked }],
+    });
+
+    const now = await readLesson(world);
+    const next = now.questions.find(({ earlierIds }) => earlierIds.includes(typed.id));
+
+    expect(next).toMatchObject({
+      content: { question: "How many days do they have?" },
+      savedAnswers: expect.arrayContaining([
+        expect.objectContaining({ text: "That's a day early." }),
+        expect.objectContaining({ text: "Ten is the day it's due." }),
+      ]),
+    });
+
+    // Someone still answering the old one reads what it said.
+    await expect(
+      prisma.answerExplanation.findMany({ where: { itemId: typed.id } }),
+    ).resolves.toMatchObject([{ explanation: "That's a day early." }]);
+
+    // A teammate who had the old one open edits the new one.
+    await expect(
+      press({
+        lesson,
+        organizationId,
+        questions: [{ content: { ...asked, sampleAnswer: "Ten days." }, id: typed.id, was: asked }],
+      }),
+    ).resolves.toMatchObject({ status: "published" });
+
+    const both = await readLesson(world);
+
+    expect(
+      both.questions.filter(({ content }) => content.sampleAnswer === "Ten days."),
+    ).toMatchObject([{ content: { question: "How many days do they have?" } }]);
+  });
+});
+
+describe("a press whose answer never came back", () => {
+  it("adds nothing twice, sent again as it was or with more words", async () => {
+    const world = await ownWorld();
+    const { organizationId } = world;
+    const lesson = await readLesson(world);
+    const [opening, first, ...others] = lesson.screens;
+    const requestKey = crypto.randomUUID();
+    const screen = question(["Tote", "Pannier"], "Tote");
+
+    const practice = {
+      content: {
+        options: [option("Yes", true), option("No")].map(({ id: _id, ...row }) => row),
+        question: "Does it close?",
+      },
+      key: crypto.randomUUID(),
+    };
+
+    if (!opening || !first) {
+      throw new Error("Expected two screens");
+    }
+
+    const withTitle = (title: string) => [
+      keep(opening),
+      edited(first, { ...first.content, title }),
+      ...others.map((row) => keep(row)),
+    ];
+
+    const list = [...withTitle("Mine"), screen];
+    const sent = { lesson, organizationId, questions: [practice] };
+
+    await press({ lesson, list: withTitle("Theirs"), organizationId });
+
+    const answer = await press({ ...sent, list, requestKey });
+
+    expect(answer).toMatchObject({ kept: [first.id], status: "published" });
+
+    // The same press again still names what a teammate changed first.
+    await expect(press({ ...sent, list, requestKey })).resolves.toStrictEqual(answer);
+
+    await expect(
+      press({
+        ...sent,
+        list: [
+          ...kept(lesson),
+          { ...screen, content: { ...screen.content, question: "Which one fits?" } },
+        ],
+        questions: [
+          { ...practice, content: { ...practice.content, question: "Does the bag close?" } },
+        ],
+      }),
+    ).resolves.toMatchObject({ status: "published" });
+
+    const now = await readLesson(world);
+
+    expect(now.screens).toHaveLength(lesson.screens.length + 1);
+    expect(now.screens.at(-1)?.content.question).toBe("Which one fits?");
+    expect(now.questions).toHaveLength(lesson.questions.length + 1);
+    expect(now.questions.at(-1)?.content.question).toBe("Does the bag close?");
+  });
+});
+
+describe("how long a lesson gets", () => {
+  it("is the same for a tool and a person, and one that's longer can still be corrected", async () => {
+    const world = await ownWorld();
+    const { lessonId, organizationId } = world;
+    const lesson = await readLesson(world);
+    const room = 30 - lesson.screens.length;
+
+    const suggest = (count: number) =>
+      proposeBrandChanges({
+        input: {
+          fixes: [
+            {
+              changes: [
+                {
+                  id: lessonId,
+                  model: "Lesson",
+                  setScreens: {
+                    screens: [
+                      ...lesson.screens.map(({ id }) => ({ id })),
+                      ...Array.from({ length: count }, () => ({
+                        content: { text: "Leave ten liters." },
+                        kind: "explanation",
+                      })),
+                    ],
+                    version: 1,
+                  },
+                },
+              ],
+            },
+          ],
+        },
+        organizationId,
+      });
+
+    await expect(suggest(room + 1)).resolves.toMatchObject({
+      message: expect.stringContaining("a lesson holds 30"),
+      status: "invalid",
+    });
+
+    await expect(suggest(room)).resolves.toMatchObject({ status: "proposed" });
+
+    const step = await prisma.step.findFirstOrThrow({ where: { kind: "explanation", lessonId } });
+
+    await prisma.step.createMany({
+      data: Array.from({ length: room + 1 }, (_, index) => ({
+        content: { text: "Leave ten liters." },
+        contractVersion: step.contractVersion,
+        kind: step.kind,
+        lessonId,
+        model: step.model,
+        position: lesson.screens.length + index,
+        promptVersion: step.promptVersion,
+        runId: step.runId,
+        version: step.version,
+      })),
+    });
+
+    const long = await readLesson(world);
+    const [opening, second, ...others] = long.screens;
+
+    if (!opening || !second) {
+      throw new Error("Expected two screens");
+    }
+
+    const list = [
+      keep(opening),
+      edited(second, { ...second.content, title: "Corrected" }),
+      ...others.map((screen) => keep(screen)),
+    ];
+
+    await expect(press({ lesson: long, list, organizationId })).resolves.toMatchObject({
+      status: "published",
+    });
+
+    await expect(
+      press({ lesson: long, list: [...kept(long), explanation("More")], organizationId }),
+    ).resolves.toStrictEqual({ status: "invalid" });
+  });
+});

@@ -27,6 +27,8 @@ export type { LessonScreen } from "./_utils/lesson-screens";
 
 export type PracticeQuestion = {
   content: JsonObject;
+  /** What this question's id was before new wording or answers made it another one. */
+  earlierIds: string[];
   format: ItemFormat;
   id: string;
   /** People type the answer, so a wrong one can be explained. */
@@ -113,7 +115,7 @@ export async function getBrandLesson({
         answerExplanations: { orderBy: { id: "asc" } },
         mediaAsset: { select: { url: true } },
       },
-      orderBy: { id: "asc" },
+      orderBy: [{ generatedAt: "asc" }, { id: "asc" }],
       where: { ...practiced, retiredAt: null },
     }),
     prisma.item.findMany({
@@ -137,7 +139,7 @@ export async function getBrandLesson({
     skillIds,
   });
 
-  const earlier = readEarlierIds({ changes: applied, ids: steps.map((step) => step.id) });
+  const earlier = readEarlierIds({ applied, ids: [...steps, ...items].map((row) => row.id) });
 
   const [history, screens] = await Promise.all([
     readHistory({ applied, organizationId: ownerId }),
@@ -158,6 +160,7 @@ export async function getBrandLesson({
       otherWays,
       questions: items.map(({ answerExplanations, content, format, id, mediaAsset }) => ({
         content: toContent(content),
+        earlierIds: earlier.get(id) ?? [],
         format,
         id,
         isTyped: isTypedFormat(format),

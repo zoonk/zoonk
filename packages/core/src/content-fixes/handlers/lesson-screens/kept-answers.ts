@@ -6,7 +6,7 @@ import { type StoredScreens } from "./schema";
 function listKeptScreens({ after, proposal, restores }: StoredScreens) {
   return after.screens.flatMap(({ id: to, provenance }, position) => {
     const entry = proposal?.screens[position];
-    const from = entry && "id" in entry ? entry.id : restores?.[position];
+    const from = entry && "id" in entry ? entry.id : restores?.ids[position];
     return from ? [{ from, isSame: provenance !== null, to }] : [];
   });
 }

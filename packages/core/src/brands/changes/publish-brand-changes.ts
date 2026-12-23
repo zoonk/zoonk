@@ -119,7 +119,10 @@ async function publish(
           return fields.length > 0 ? { fields, status: "changed" as const } : null;
         });
 
-  const result = stored.status === "stored" ? await publishOwn(actor, stored.batchId) : stored;
+  // Nothing else keeps an undo from being prepared than what changed since.
+  const isStale = action === "undo" && "proposals" in submission && stored.status === "invalid";
+  const refused = isStale ? { fields: [], status: "changed" as const } : stored;
+  const result = refused.status === "stored" ? await publishOwn(actor, refused.batchId) : refused;
 
   logBrandChange({
     action,

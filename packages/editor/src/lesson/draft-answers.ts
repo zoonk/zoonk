@@ -9,7 +9,7 @@ import {
   toAnswerKey,
 } from "@zoonk/core/brands/courses/saved-answer";
 import { type AnswerDraft, type LessonDraft } from "./draft-schema";
-import { findLive, namesOf } from "./draft-views";
+import { type QuestionView, findLive, namesOf } from "./draft-views";
 
 /** What people get back on a screen or a practice question, as this person has it. */
 export type AnswerView = {
@@ -171,7 +171,7 @@ function findPlace(
   { questions, screens }: Lesson,
   placeId: string,
 ): LessonScreen | Lesson["questions"][number] | undefined {
-  return findLive(screens, placeId) ?? questions.find(({ id }) => id === placeId);
+  return findLive(screens, placeId) ?? findLive(questions, placeId);
 }
 
 /** What changed of what people get back, on screens and questions that are live already. */
@@ -199,6 +199,15 @@ export function toAddedAnswers(draft: LessonDraft, key: string) {
     .filter(({ placeId }) => placeId === key)
     .map((entry) => toSaid(entry))
     .filter(({ asked, text }) => text !== "" && (asked.kind === "buddy" || asked.words !== ""));
+}
+
+export function toQuestionPlace({ isChanged, key, live }: QuestionView): AnswerPlace {
+  return {
+    id: key,
+    live: live?.savedAnswers ?? [],
+    names: live ? namesOf(live) : [key],
+    willChange: isChanged,
+  };
 }
 
 export function toScreenPlace({

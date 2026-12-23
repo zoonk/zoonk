@@ -48,6 +48,10 @@ function blankScreen({ entry, lesson }: { entry: AddedEntry; lesson: ScreenLesso
   };
 }
 
+function toNewId(entry: Entry): string {
+  return ("kind" in entry && entry.key) || randomUUID();
+}
+
 function draftScreen({
   base,
   byCompany,
@@ -170,7 +174,7 @@ export function buildScreens({
       base,
       byCompany,
       entry,
-      id: allocatedScreen?.id ?? randomUUID(),
+      id: allocatedScreen?.id ?? toNewId(entry),
       position,
     });
 

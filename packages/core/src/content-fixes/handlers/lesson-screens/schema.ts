@@ -106,6 +106,8 @@ const kept = z.strictObject({ ...common, id: idSchema, remark: z.literal(true).o
 
 const added = z.strictObject({
   ...common,
+  /** By hand only: the id the screen gets, so sending it again finds it instead of adding another. */
+  key: idSchema.optional(),
   kind: stepKind,
   numeric: numeric.optional(),
   sentence: text.optional(),
@@ -233,8 +235,16 @@ export const storedScreensSchema = z.object({
   newItems: z.array(z.object({ id: idSchema, question: screenQuestionSchema, skillId: idSchema })),
   op: z.literal("setScreens"),
   proposal: setScreensSchema.nullable(),
-  /** For an undo: the screens it puts back, in order, whose saved answers come back with them. */
-  restores: z.array(idSchema).optional(),
+  /** For an undo: the screens it puts back, in order, and what the change it undoes did. */
+  restores: z
+    .object({
+      dropped: z.array(idSchema),
+      ids: z.array(idSchema),
+      /** The screen each current one took the place of, in order, and whether it still said the same. */
+      places: z.array(z.object({ id: idSchema.nullable(), isSame: z.boolean() })),
+      said: z.array(z.object({ after: z.string().nullable(), asked, place: z.int() })),
+    })
+    .optional(),
   /** What people get back on a screen of the new version, where a person wrote it with the screen. */
   said: z
     .array(
@@ -252,14 +262,17 @@ export type ScreenSnapshot = z.infer<typeof snapshotSchema>;
 export type ScreenList = z.infer<typeof setScreensSchema>;
 export type StoredScreens = z.infer<typeof storedScreensSchema>;
 
-/** Every row a screen list points at. A screen's content holds only option ids, which are its own. */
+/** Every row a screen list points at. A screen's content holds only option ids, which are its own, and `key` is one that isn't there yet. */
 export function rowsNamedIn({
   screens,
   sentences,
   words,
 }: Pick<ScreenList, "screens" | "sentences" | "words">) {
   return [
-    ...screens.map(({ content: _content, ...named }) => named),
+    ...screens.map(({ content: _content, ...entry }) => {
+      const { key: _key, ...named } = { key: undefined, ...entry };
+      return named;
+    }),
     ...[...(sentences ?? []), ...(words ?? [])].map((row) => ("id" in row ? row.id : null)),
   ];
 }

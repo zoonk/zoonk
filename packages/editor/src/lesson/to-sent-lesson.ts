@@ -1,14 +1,22 @@
 import { type LessonDraft as SentLesson } from "@zoonk/core/brands/courses/lesson-draft-contract";
-import { isSameContent } from "@zoonk/core/brands/courses/merge-content";
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { toAddedAnswers, toSentAnswers } from "./draft-answers";
-import { type Lesson, areIdeasChanged, toDeletedDrawings, toSentTopics } from "./draft-checks";
+import { type Lesson, hasNewIdeas, toDeletedDrawings, toSentTopics } from "./draft-checks";
 import { type LessonDraft } from "./draft-schema";
-import { type ScreenView, showsIdeas, viewIdeas, viewQuestions, viewScreens } from "./draft-views";
+import {
+  type ScreenView,
+  showsIdeas,
+  toOwnAnswers,
+  toSeen,
+  viewIdeas,
+  viewQuestions,
+  viewScreens,
+} from "./draft-views";
 import { cleanContent } from "./layout";
 import { readPracticeBlocks } from "./practice-layout";
 import { readScreenBlocks } from "./screen-layout";
 
+type SentQuestion = NonNullable<SentLesson["questions"]>[number];
 type SentScreen = SentLesson["screens"]["list"][number];
 
 /** What a picture shows is also what one of theirs was asked for with. */
@@ -55,7 +63,7 @@ function toSentScreen({
   };
 
   if (!live) {
-    return { answers: toAddedAnswers(draft, key), content, kind, ...shown };
+    return { answers: toAddedAnswers(draft, key), content, key, kind, ...shown };
   }
 
   return view.isChanged && !isRecap
@@ -73,7 +81,7 @@ function toSentScreen({
 function toSentIdeas(draft: LessonDraft, lesson: Lesson, isRecapNew: boolean): SentLesson["ideas"] {
   const { isTheirs, list } = viewIdeas({ draft, ideas: lesson.ideas });
 
-  if (list.length === 0 || (!isRecapNew && !areIdeasChanged(draft, lesson.ideas))) {
+  if (list.length === 0 || (!isRecapNew && !hasNewIdeas(draft, lesson))) {
     return undefined;
   }
 
@@ -100,6 +108,7 @@ export function toSentLesson({
 }): SentLesson {
   const { id, questions, screens } = lesson;
   const views = viewScreens({ draft, screens });
+  const asked = viewQuestions({ draft, questions });
   const ideaCount = viewIdeas({ draft, ideas: lesson.ideas }).list.length;
   const kept = new Set(views.flatMap((view) => view.live?.id ?? []));
 
@@ -111,7 +120,7 @@ export function toSentLesson({
     ideas: toSentIdeas(draft, lesson, isRecapNew),
     lessonId: id,
     questions: [
-      ...viewQuestions({ draft, questions }).flatMap((view) => {
+      ...asked.flatMap((view): SentQuestion[] => {
         const content = cleanContent(view.content, readPracticeBlocks(view));
 
         if (!view.isChanged) {
@@ -120,21 +129,21 @@ export function toSentLesson({
 
         return view.live
           ? [{ content, id: view.live.id, was: view.live.content }]
-          : [{ content: toNewQuestion(content) }];
+          : [{ content: toNewQuestion(content), key: view.key }];
       }),
-      ...questions.flatMap((question) => {
-        const written = draft.questions[question.id];
-
-        return written?.isDeleted && written.was && isSameContent(written.was, question.content)
-          ? [{ id: question.id, isDeleted: true as const, was: question.content }]
-          : [];
-      }),
+      ...questions
+        .filter((question) => !asked.some((view) => view.live?.id === question.id))
+        .map((question) => ({
+          id: question.id,
+          isDeleted: true as const,
+          was: { answers: toOwnAnswers(question), content: question.content },
+        })),
     ],
     requestKey,
     screens: {
       deleted: screens
         .filter((screen) => !kept.has(screen.id))
-        .map((screen) => ({ id: screen.id, was: screen.content })),
+        .map((screen) => ({ id: screen.id, was: toSeen(screen) })),
       list: views.map((view) => toSentScreen({ draft, ideaCount, view })),
       seen: screens.map((screen) => screen.id),
     },

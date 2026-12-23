@@ -2,6 +2,7 @@
 
 import { getHighlightField } from "@zoonk/core/brands/courses/screen-highlight";
 import { LessonVisual } from "@zoonk/learn/visuals/lesson-visual";
+import { Button } from "@zoonk/ui/components/button";
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { useExtracted } from "next-intl";
 import { Suspense, useId, useState } from "react";
@@ -150,7 +151,7 @@ export function ScreenCard({
   const [isOpened, setIsOpened] = useState(false);
   const [isAnswering, setIsAnswering] = useState(false);
   const [isSourcing, setIsSourcing] = useState(false);
-  const { content, conflicts, isGone, isTheirs, live } = view;
+  const { content, conflicts, isBack, isGone, isTheirs, live } = view;
   const { absent, blocks } = readShownBlocks(view, isOpened);
   const isAltMissing = missing !== null && missing.kind !== "mark" && missing.path[0] === "image";
 
@@ -227,6 +228,21 @@ export function ScreenCard({
         place={toScreenPlace(view)}
       />
       {isTheirs && <TheirChange onTake={onTakeTheirs} />}
+      {isBack && canEdit && (
+        <div
+          className="flex items-start justify-between gap-3 text-sm"
+          data-their-change=""
+          role="status"
+        >
+          <p className="min-w-0 pt-1.5">{t("Someone else changed this after you deleted it.")}</p>
+          <Button className="shrink-0" onClick={onDelete} size="sm" variant="outline">
+            {t({
+              description: "Deletes a screen someone else changed meanwhile.",
+              message: "Delete",
+            })}
+          </Button>
+        </div>
+      )}
       {isGone && (
         <p className="text-sm" role="status">
           {t("Someone else deleted this screen. It comes back if you publish.")}

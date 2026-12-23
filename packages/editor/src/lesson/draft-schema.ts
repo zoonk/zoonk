@@ -12,6 +12,13 @@ const besideSchema = z.object({
 
 const pictureSchema = z.object({ id: z.string(), url: z.string() }).nullable();
 
+/** What a screen says and shows. */
+const saidSchema = z.object({
+  beside: besideSchema,
+  content: contentSchema,
+  pictureId: z.string().nullable(),
+});
+
 const screenSchema = z.object({
   /** Its frame, underline, icon and source. */
   beside: besideSchema,
@@ -20,12 +27,12 @@ const screenSchema = z.object({
   isDrawn: z.boolean().default(false),
   kind: z.enum(StepKind),
   picture: pictureSchema,
+  /** What one they added said as they pressed Publish, which can be live without them hearing of it. */
+  sent: saidSchema.nullable().default(null),
   /** What the source they picked is called. */
   sourceTitle: z.string().nullable(),
   /** What the screen said when they started; null for one they added. */
-  was: z
-    .object({ beside: besideSchema, content: contentSchema, pictureId: z.string().nullable() })
-    .nullable(),
+  was: saidSchema.nullable(),
 });
 
 const ideaSchema = z.object({
@@ -47,6 +54,8 @@ const askedSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("buddy"), suggestion: z.enum(["simpler", "deeper", "example"]) }),
 ]);
 
+const seenAnswersSchema = z.array(z.object({ asked: askedSchema, text: z.string() }));
+
 const answerSchema = z.object({
   asked: askedSchema,
   /** The screen or the practice question it's on. */
@@ -66,7 +75,8 @@ export const lessonDraftSchema = z.object({
   order: z
     .object({
       base: z.array(z.string()),
-      deleted: z.record(z.string(), contentSchema),
+      /** All they saw of each screen they deleted. */
+      deleted: z.record(z.string(), saidSchema.extend({ answers: seenAnswersSchema })),
       keys: z.array(z.string()),
     })
     .nullable(),
@@ -75,10 +85,16 @@ export const lessonDraftSchema = z.object({
     z.object({
       content: contentSchema,
       isDeleted: z.boolean().default(false),
+      /** What one they added said as they pressed Publish. */
+      sent: contentSchema.nullable().default(null),
       /** Null for one they added. */
       was: contentSchema.nullable(),
+      /** The explanations they saw on one they deleted. */
+      wasAnswers: seenAnswersSchema.default([]),
     }),
   ),
+  /** Names their press until they hear what came of it or write more, so it goes live once. */
+  requestKey: z.string().nullable().default(null),
   screens: z.record(z.string(), screenSchema),
   topics: z.record(z.string(), z.object({ text: z.string(), was: z.string() })),
 });
@@ -94,6 +110,7 @@ export const NO_DRAFT: LessonDraft = {
   ideas: null,
   order: null,
   questions: {},
+  requestKey: null,
   screens: {},
   topics: {},
 };
