@@ -33,7 +33,9 @@ final class ImageLoader {
       let session =
         request.value(forHTTPHeaderField: "Authorization") == nil
         ? URLSession.shared : privateSession
-      return try await session.data(for: request)
+      return try await ClientVersion.live.send(request, to: configuration.apiBaseURL) {
+        try await session.data(for: $0)
+      }
     }
   }
 

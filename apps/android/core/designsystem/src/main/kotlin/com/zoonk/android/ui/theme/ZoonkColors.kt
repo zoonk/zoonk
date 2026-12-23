@@ -63,8 +63,22 @@ data class ZoonkColors(
     val vizStep5: Color,
     /** Main's `--viz-grid`: a drawing's grids, axes and guide lines, never as strong as its shapes. */
     val vizGrid: Color,
+    /** The update screen's blue field, the public site's own; nothing else in the app. */
+    val poster: PosterColors,
     /** By subject key (a course category, or `general`); read through `Subject.colors`. */
     val subjects: Map<String, SubjectColors>,
+)
+
+/** A field's gradient, the words on it with their accent, and its button. */
+@Immutable
+data class PosterColors(
+    val start: Color,
+    val middle: Color,
+    val end: Color,
+    val text: Color,
+    val accent: Color,
+    val action: Color,
+    val actionText: Color,
 )
 
 internal fun ZoonkPalette.zoonkColors() =
@@ -111,6 +125,16 @@ internal fun ZoonkPalette.zoonkColors() =
         vizStep4 = vizStep4,
         vizStep5 = vizStep5,
         vizGrid = vizGrid,
+        poster =
+            PosterColors(
+                start = posterStart,
+                middle = posterMiddle,
+                end = posterEnd,
+                text = posterText,
+                accent = posterAccent,
+                action = posterAction,
+                actionText = posterActionText,
+            ),
         subjects = subjects,
     )
 

@@ -1,8 +1,10 @@
 package com.zoonk.android.feature.onboarding
 
+import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
+import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.SignInResult
 import com.zoonk.android.data.value
 import com.zoonk.api.models.ChoiceAnswer
@@ -53,6 +55,18 @@ class PlacementStoreTest {
                     .itemId
                     .toString(),
             )
+        }
+
+    @Test
+    fun aNextQuestionThisBuildCannotAskSaysToUpdateInsteadOfClosingTheApp() =
+        runTest {
+            val store = store()
+            store.placements[GOAL_ID].load()
+            api.answered = { placementOf(answered = 1, next = trueFalseQuestion(NEXT_ITEM_ID).replace("trueFalse", "aNewFormat")) }
+
+            store.answerPlacement(GOAL_ID, ITEM_ID, DONT_KNOW, durationMs = 4_000)
+
+            assertEquals(LoadState.Failed(ApiError.UpdateNeeded), store.placements[GOAL_ID].state.value)
         }
 
     private companion object {

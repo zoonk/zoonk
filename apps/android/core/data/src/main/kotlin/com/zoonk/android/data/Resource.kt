@@ -36,6 +36,7 @@ class Resource<T : Any> internal constructor(
     private val scope: CoroutineScope,
     private val timeSource: TimeSource,
     private val isEmpty: (T) -> Boolean,
+    private val needs: (T) -> Unit,
     private val fetch: suspend (AuthenticatedSession?) -> T?,
 ) {
     private val stored = MutableStateFlow<LoadState<T>>(LoadState.Idle)
@@ -114,11 +115,12 @@ class Resource<T : Any> internal constructor(
     /** For a response carrying the whole new value: it counts as fresh and an older read in flight can't land. */
     fun replace(value: T) {
         followSession()
+        val failed = runCatching { needs(value) }.exceptionOrNull()?.let { LoadState.Failed(it.toApiError()) }
         cancelRequest {
-            stored.value = shownState(value)
+            stored.value = failed ?: shownState(value)
             loadedAt = timeSource.markNow()
             isInvalidated = false
-            fresh.value = LoadState.Loaded(Unit)
+            fresh.value = failed ?: LoadState.Loaded(Unit)
             revision++
         }
     }
@@ -167,7 +169,7 @@ class Resource<T : Any> internal constructor(
             scope.async(start = CoroutineStart.LAZY) {
                 val result =
                     try {
-                        Result.success(fetch(owner))
+                        Result.success(fetch(owner)?.also(needs))
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
@@ -218,7 +220,7 @@ class Resource<T : Any> internal constructor(
                 revision++
             }
 
-            ApiError.Network, ApiError.Unavailable -> {
+            ApiError.Network, ApiError.Unavailable, ApiError.UpdateNeeded -> {
                 if (!stored.value.hasContent) {
                     stored.value = LoadState.Failed(error)
                     if (isShown) ShownFailures.report(ShownFailure.ContentNotLoaded, cause)
@@ -243,7 +245,10 @@ class Resource<T : Any> internal constructor(
 
 @Suppress("StateFlowValueCalledInComposition") // Only the first frame's state, as for a StateFlow.
 @Composable
-fun <T : Any> Resource<T>.collectShown(): State<LoadState<T>> = shown.collectAsStateWithLifecycle(state.value)
+fun <T : Any> Resource<T>.collectShown(): State<LoadState<T>> {
+    LocalPageReads.current?.Follow(freshState.collectAsStateWithLifecycle())
+    return shown.collectAsStateWithLifecycle(state.value)
+}
 
 class Replacement internal constructor(
     val resource: Resource<*>,

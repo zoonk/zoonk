@@ -793,18 +793,12 @@
     },
     "There’s a trap in here. Find it before you answer." : {},
     "These lessons stay in your plan, and your answers help them start in the right place." : {},
-    "These mistakes need the latest Zoonk" : {
-      "comment" : "Shown instead of a practice when every mistake in it is on a kind of screen the installed app can't show yet."
-    },
     "These questions changed or were removed, so you no longer need to practice them." : {
       "comment" : "Why past mistakes are still readable in the notebook but no longer count toward practice."
     },
     "This call needs a subscription" : {},
     "This didn’t load" : {
       "comment" : "Title when a practice screen can't load."
-    },
-    "This mistake needs the latest Zoonk" : {
-      "comment" : "Shown instead of a practice when its one mistake is on a kind of screen the installed app can't show yet."
     },
     "This question comes back another day to make sure." : {
       "comment" : "After a right answer to a question the learner missed earlier the same day. A mistake is fixed only by a right answer on a later day."
@@ -829,12 +823,6 @@
     },
     "Undo" : {
       "comment" : "Puts a test-out's skipped lessons back in the plan."
-    },
-    "Update the app to practice it." : {
-      "comment" : "Under \"This mistake needs the latest Zoonk\", above Update and Done."
-    },
-    "Update the app to practice them." : {
-      "comment" : "Under \"These mistakes need the latest Zoonk\", above Update and Done."
     },
     "We couldn’t mark it done. Check your connection." : {
       "comment" : "Under \"Already fixed\" when marking the day's practice done didn't reach the server."

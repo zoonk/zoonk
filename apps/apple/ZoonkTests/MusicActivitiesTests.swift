@@ -53,6 +53,46 @@ final class MusicActivitiesTests: XCTestCase {
         changeOneNote.replacingOccurrences(of: #""piano","guitar""#, with: #""futureInstrument""#)))
   }
 
+  /// Core's `play-sets.json`, with a guitar this version can't draw, and with no score at all.
+  func testASetThisVersionCannotDrawAsksForTheUpdateAndItsExplanationGoesOnWithoutIt() throws {
+    let file = testSourceURL().deletingLastPathComponent()
+      .appending(path: "../../../packages/core/fixtures/play-sets.json")
+    let sets = try JSONDecoder().decode(JSONValue.self, from: Data(contentsOf: file))
+    let registry = ActivityRendererRegistry.app
+
+    func step(_ sent: JSONValue?, _ change: (inout [String: JSONValue]) -> Void = { _ in }) throws
+      -> LessonStep
+    {
+      guard case .object(var fields) = sent else { throw UnsupportedAPIEnum() }
+      change(&fields)
+      let json = try JSONEncoder().encode(JSONValue.object(fields))
+      return registry.playable(try JSONDecoder().decode(LessonStep.self, from: json))
+    }
+
+    func explores(_ step: LessonStep) -> Bool? {
+      guard case .explanation(let content) = step.content else { return nil }
+      return content.explore != nil
+    }
+
+    let (guitar, explanation) = (sets["steps"]?["guitar"], sets["explanation"])
+    XCTAssertEqual(try step(guitar).kind, .activity)
+    XCTAssertEqual(explores(try step(explanation)), true)
+
+    let newDrawing: (inout [String: JSONValue]) -> Void = { fields in
+      guard case .object(var score) = fields["score"],
+        case .object(var instrument) = score["instrument"]
+      else { return }
+      instrument["drawing"] = .object(["kind": .string("aNewDrawing")])
+      score["instrument"] = .object(instrument)
+      fields["score"] = .object(score)
+    }
+
+    for change in [newDrawing, { $0["score"] = nil }] {
+      XCTAssertEqual(try step(guitar, change).kind, .unsupported)
+      XCTAssertEqual(explores(try step(explanation, change)), false)
+    }
+  }
+
   func testChangingOneNoteTurnsCMajorIntoCMinor() throws {
     let content = try content(changeOneNote)
     let fields = try content.fields(as: KeyboardFretboardFields.self)

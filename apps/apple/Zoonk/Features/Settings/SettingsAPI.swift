@@ -217,24 +217,12 @@ struct SettingsAPI: SettingsAPIClient {
   }
 
   func exportAccountData(token: String) async throws -> Data {
-    try await clients.perform(token: token) { client in
-      switch try await client.exportCurrentUserData(.init()) {
-      case .ok(let response):
-        return try exportFile(try response.body.json)
-      case .unauthorized:
-        throw APIError.unauthorized
-      default:
-        throw APIError.unavailable
-      }
-    }
+    let (_, data) = try await clients.file(
+      token: token, path: "/me/export", operationID: "exportCurrentUserData")
+    let export = try JSONSerialization.jsonObject(with: data)
+    return try JSONSerialization.data(
+      withJSONObject: export, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])
   }
-}
-
-private func exportFile(_ value: some Encodable) throws -> Data {
-  let encoder = JSONEncoder()
-  encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
-  encoder.dateEncodingStrategy = .iso8601
-  return try encoder.encode(value)
 }
 
 extension SettingsAPI {

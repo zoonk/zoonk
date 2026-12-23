@@ -141,7 +141,7 @@ enum UnderstoodRows {
 
     // The goal is its instrument, so that row stands in for the goal's name.
     let instrument = goal.draft.instrument.flatMap { id in
-      goal.instrumentChoices.first { $0.id == id.value1 }
+      goal.instrumentChoices.pickable.first { $0.id == id.value1 }
     }
 
     var rows = [

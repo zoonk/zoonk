@@ -822,9 +822,9 @@ struct PracticeAssessment {
     else { return nil }
     verdict = note.right ? .correct : .almost
     switch note.subject {
-    case .drawing: points = note.points
+    case .drawing, .unrecognized: points = note.points
     case .blank: points = [String(localized: "The page looks blank.", table: "Player")]
-    case .unreadable, .unrecognized:
+    case .unreadable:
       points = [
         String(localized: "The drawing is hard to see. Try a clearer photo.", table: "Player")
       ]

@@ -151,7 +151,7 @@ fun rememberResultSteps(
 ): ResultSteps {
     val steps =
         items.ifEmpty {
-            listOf(ResultStep("unsupported") { StepTitle(stringResource(R.string.player_unsupported_title), Modifier.stepHeading()) })
+            listOf(ResultStep("unsupported") { StepTitle(stringResource(R.string.cannot_show_yet), Modifier.stepHeading()) })
         }
     val reached = place.reached ?: if (startAtEnd) steps.last().id else steps.first().id
     val shown = if (wide) steps.filterNot { it.beside }.ifEmpty { steps } else steps

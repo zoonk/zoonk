@@ -7,7 +7,7 @@ Setting up the toolchain, the commands, the local API, and the details behind [A
 1. Run `pnpm install` from the repository root.
 2. Open this directory in Android Studio. Choose a [compatible IDE](https://developer.android.com/studio/releases#android_gradle_plugin_and_android_studio_compatibility) for the AGP version in the [version catalog](gradle/libs.versions.toml).
 3. Install `platform-tools`, `platforms;android-37.2`, `build-tools;37.0.0` and Android Emulator with the SDK Manager. Set `JAVA_HOME` to a JDK matching the [Gradle JVM configuration](gradle/gradle-daemon-jvm.properties).
-4. Create phone and tablet AVDs in Device Manager. Use a Google Play image with TalkBack available for accessibility testing. Optionally create a lightweight AOSP ATD AVD (`sdkmanager "system-images;android-37.0;aosp_atd;arm64-v8a"` and `avdmanager create avd -n Zoonk_ATD_37 -k "system-images;android-37.0;aosp_atd;arm64-v8a" -d pixel_7`) — `make -C apps/android ui-test` prefers installed ATD AVDs automatically for lower CPU and RAM use without locking your interactive phone AVD. On Apple Silicon, the launcher scripts also tune installed AVD `config.ini` files to `hw.gpu.enabled=yes`, `hw.gpu.mode=host`, and `hw.cpu.ncore<=2` (set `ZOONK_EMULATOR_TUNE_AVDS=0` to opt out).
+4. Create phone and tablet AVDs in Device Manager. Use a Google Play image with TalkBack available for accessibility testing. Optionally create a lightweight AOSP ATD AVD (`sdkmanager "system-images;android-37.0;aosp_atd;arm64-v8a"` and `avdmanager create avd -n Zoonk_ATD_37 -k "system-images;android-37.0;aosp_atd;arm64-v8a" -d pixel_7`) — `make -C apps/android ui-test` prefers installed ATD AVDs automatically for lower CPU and RAM use without locking your interactive phone AVD. To run the oldest Android the app supports, create an AVD for `MIN_SDK` the same way (`system-images;android-26;google_apis;arm64-v8a`, named `Zoonk_Oldest_26`) and pass its name to the launcher. On Apple Silicon, the launcher scripts also tune installed AVD `config.ini` files to `hw.gpu.enabled=yes`, `hw.gpu.mode=host`, and `hw.cpu.ncore<=2` (set `ZOONK_EMULATOR_TUNE_AVDS=0` to opt out).
 
 The launcher detects the standard SDK location; set `ANDROID_HOME` for a custom installation. Use the committed Gradle wrapper rather than a separately installed Gradle.
 
@@ -22,7 +22,6 @@ Run from the repository root:
 | `pnpm android:phone`           | Build, install, and launch on a phone emulator.                                               |
 | `pnpm android:tablet`          | Build, install, and launch on a tablet emulator.                                              |
 | `pnpm android:build`           | Build the Release APK.                                                                        |
-| `pnpm android:release`         | Build the signed Release bundle for Play and upload its R8 mapping to Sentry.                 |
 | `pnpm android:check`           | Run translation checks, tests, and formatting.                                                |
 | `make -C apps/android lint`    | Check formatting, Android Lint, and the custom lint rules' tests.                             |
 | `make -C apps/android test`    | Run JVM unit tests.                                                                           |
@@ -101,9 +100,27 @@ Translations live with every other app's, in gettext catalogs; the [translation 
 
 ## Releasing to Play
 
-`pnpm android:release` writes `app/build/outputs/bundle/release/app-release.aab`, ready to upload in Play Console. It signs with Play's upload key (`~/.android/zoonk-upload.jks`, or `UPLOAD_STORE=<path>`), whose password it reads from `UPLOAD_STORE_PASSWORD` or the macOS Keychain (service `com.zoonk.android.upload-keystore`, account `zoonk-upload`), and numbers the bundle by `HEAD`'s commit count. It builds only when the app's API contract is the one production serves, the release its last successful Production Release deployed (and any release still deploying), since a build from a newer contract can't read production's answers: build from that release's tag (`git checkout v<version>`), or from a later commit that leaves the contract alone; the check reads the deploys with `gh`, so sign in with `gh auth login` first. Play re-signs the app with its own key, whose SHA-256 main's `assetlinks.json` and the API's restore keys read from `ANDROID_RELEASE_CERT_FINGERPRINTS`.
+[apps-build.yml](../../.github/workflows/apps-build.yml) builds the bundle for each stable release and puts it in Play's internal testing, and [zoonk-app-release](../../.agents/skills/zoonk-app-release/SKILL.md) sends one to everyone. It runs `make release` with the release's version and build number (`VERSION=2.14.0 BUILD=2014000`) and Play's upload key. Play re-signs the app with its own key, whose SHA-256 main's `assetlinks.json` and the API's restore keys read from `ANDROID_RELEASE_CERT_FINGERPRINTS`.
 
-The bundle carries the native libraries' debug symbols for Play's crash and ANR reports, which AGP extracts with the NDK. Before your first release, install the NDK version AGP expects (the build's `--info` log names it as `android.ndkVersion`), for example `sdkmanager --install "ndk;28.2.13676358"` for AGP 9.5; without it the bundle builds without symbols and Play warns about it.
+The bundle carries the native libraries' debug symbols for Play's crash and ANR reports, which AGP extracts with the NDK. The workflow installs the NDK version AGP expects (the build's `--info` log names it as `android.ndkVersion`), so an AGP update that changes it changes `NDK` there; without it the bundle builds without symbols and Play warns about it.
+
+## Builds that are too old
+
+A release build names itself on every API request (`Zoonk-Client: android/2.14.0`), and an answer with `Zoonk-Update: required` says it's no longer supported. [`AppUpdates`](core/data/src/main/kotlin/com/zoonk/android/feature/update/AppUpdates.kt) keeps the latest answer and whether Play has a newer build for the device, and [`UpdateGate`](app/src/main/kotlin/com/zoonk/android/app/UpdateGate.kt) shows the update screen the next time the app opens or comes back with nothing open or unsaved. A new sheet, dialog, menu or field from the design system already counts as open; anything else that holds unsent work calls `HoldsWork`.
+
+A page, lesson screen or practice this build can't show offers the same update with [`UpdateButton`](core/designsystem/src/main/kotlin/com/zoonk/android/ui/components/UpdateButton.kt), which asks Play as the screen appears and shows nothing until there is one.
+
+To see the screen, run a Debug build against an API that answers with the header, and keep Play's answer for it (Play has none for `com.zoonk.debug`):
+
+```sh
+adb shell "run-as com.zoonk.debug sh -c 'mkdir -p shared_prefs && cat > shared_prefs/update.xml'" <<'XML'
+<map><string name="requiredFor">0.1.0-debug</string><string name="availableFor">0.1.0-debug</string></map>
+XML
+```
+
+## Values this build doesn't know
+
+Every enum and union in an answer decodes a value newer than the build to a fallback, and each screen decides what to do with it: an unknown row is skipped, an unknown detail is left out, and only content that can't be shown says this version can't show it. A store reads what its page can't go on without, such as a run's questions, in its resource's `needs`, never the page: a value that doesn't read there fails the load as `ApiError.UpdateNeeded`, and `LoadFailedMessage` then says so on its own, from the reads its page collects with `collectShown()`. [`unknown-values.json`](unknown-values.json) lists the fields (`Schema.field`, nested fields by their path without `[]`) and unions whose new values are proven that way: a test feeds each one with `unknownValue("Schema.field")` and checks what the screen gets. Where any value shows alike, the test compares its words with `knownValue("Schema.field")`'s through `ShownWords`. The API's contract check stops asking about those for builds that have the list. Every other one is in [`unknown-values-asked.json`](unknown-values-asked.json) under the reason the check keeps asking, such as a value that decides a grade. A new enum in the contract fails `pnpm --filter android test` until it's in one of them.
 
 ## Startup profiles
 
@@ -121,7 +138,7 @@ It builds `nonMinifiedRelease`, a debug-signed copy of the release build that ca
 
 Release builds send crashes, hangs and errors to the `zoonk-android` project in Sentry. A hang is the main thread stuck for 750 ms or more, the same bar as iOS; Sentry reports one the app recovers from only on Android 11 and later, and below that only a full ANR. Debug builds and tests don't report.
 
-`pnpm android:release` uploads the bundle's R8 mapping, so crash reports show our code instead of obfuscated names. Before your first release, run `brew install getsentry/tools/sentry-cli`, then `sentry-cli login` once; the upload uses that saved login and fails without it. Other builds, `pnpm android:build` included, upload nothing.
+The store build uploads the bundle's R8 mapping, so crash reports show our code instead of obfuscated names. Other builds, `pnpm android:build` included, upload nothing.
 
 ## Usage analytics
 

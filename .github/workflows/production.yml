@@ -38,7 +38,7 @@ jobs:
       NEON_ROLE: ${{ vars.NEON_ROLE }}
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
     steps:
-      # The release reads only the deploy scripts and the migrations; every workspace manifest
+      # The release reads only the deploy scripts, the contract's own and the migrations; every workspace manifest
       # comes along so the frozen lockfile still matches. A blobless fetch skips the other 22,000
       # files.
       - name: Check out the release tag
@@ -50,6 +50,7 @@ jobs:
           sparse-checkout: |
             /*
             !/*/
+            /apps/api/contract/*.mts
             /scripts/deploy/
             /packages/db/
             /**/package.json
@@ -66,10 +67,13 @@ jobs:
           install: false
       - name: Install the deploy scripts and Prisma
         run: pnpm install --frozen-lockfile --filter . --filter @zoonk/db
-      # Code runner bases are built and checked in that CI run, so nothing after this can fail on
-      # something CI didn't check.
+      # Code runner bases are built and checked in that CI run, so only the store check after this
+      # can fail on something CI didn't check.
       - name: Require successful CI for the tagged commit
         run: pnpm deploy:require-ci
+      # CI checked the builds the stores had when it ran; one may have been submitted since.
+      - name: Check that the apps in the stores can work with this release
+        run: node scripts/deploy/store-contract.mts --against HEAD
       - name: Load production database credentials
         run: pnpm deploy:database
       - name: Check every app runs one release and keep open tabs off older ones

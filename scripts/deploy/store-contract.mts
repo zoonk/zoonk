@@ -1,328 +1,213 @@
-import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
 import { z } from "zod";
-import { projectContract } from "../../apps/api/contract/project.mts";
+import {
+  operationsIn,
+  schemasIn,
+  withoutDeprecated,
+} from "../../apps/api/contract/contract-parts.mts";
+import { type Node, isObject } from "../../apps/api/contract/native-union-names.mts";
+import { prepareContract } from "../../apps/api/contract/project.mts";
+import { type Store } from "./app-release.mts";
+import {
+  type ContractChange,
+  calls,
+  callsByName,
+  contractChanges,
+  sourceWords,
+} from "./contract-changes.mts";
+import { REMOVED, plainText } from "./contract-questions.mts";
+import olderEvents from "./events-2.13.0.json" with { type: "json" };
+import {
+  type Build,
+  type StoreBuilds,
+  raiseProblems,
+  storeBuildsSchema,
+  supportedBuilds,
+  toBuild,
+} from "./store-builds.mts";
+import {
+  type Files,
+  commitOf,
+  filesAt,
+  readOne,
+  readStoreRefs,
+  workingTree,
+} from "./store-git.mts";
+import { type WebRoutes, losesRoutes, lostAddresses, readWebRoutes } from "./store-routes.mts";
 
-const CONTRACT = "apps/api/contract/openapi.json";
 const BUILDS = "apps/store-builds.json";
-const OUTPUT_LIMIT_MB = 256;
-const OUTPUT_LIMIT = OUTPUT_LIMIT_MB * 1024 * 1024;
-const ROOT = resolve(import.meta.dirname, "../..");
+const CONTRACT = "apps/api/contract/openapi.json";
 
-const SOURCES = {
-  Android: [":(glob)apps/android/**/src/main/**/*.kt"],
-  iOS: [":(glob)apps/apple/Zoonk/**/*.swift", ":(glob)apps/apple/ZoonkCore/Sources/**/*.swift"],
+/** Where the first builds' release keeps the contract they read, already prepared for Android. */
+const FIRST_CONTRACT = "apps/android/api/openapi.json";
+
+const APPS: Record<Store, { folders: string[]; source: RegExp; unknownValues: string }> = {
+  android: {
+    folders: ["apps/android"],
+    source: /\/src\/main\/(?:.*\.kt|AndroidManifest\.xml)$/u,
+    unknownValues: "apps/android/unknown-values.json",
+  },
+  ios: {
+    folders: ["apps/apple/Zoonk", "apps/apple/ZoonkCore/Sources"],
+    source: /\.swift$/u,
+    unknownValues: "apps/apple/unknown-values.json",
+  },
 };
 
-/** What someone read the builds to handle (`stage=dayAfter`), in which operations, and why it's safe there. */
-const handledSchema = z.strictObject({
-  change: z.string(),
-  operations: z.array(z.string()),
-  why: z.string().trim().min(1),
-});
+const contractSchema = z.record(z.string(), z.unknown());
 
-/** The builds that count, under the release both were built from. */
-const buildsSchema = z.array(
-  z.strictObject({
-    Android: z.string().optional(),
-    contract: z.string(),
-    handled: z.array(handledSchema),
-    iOS: z.string().optional(),
-    release: z.string(),
-  }),
-);
-
-type StoreBuilds = z.infer<typeof buildsSchema>[number];
-
-const changesSchema = z.array(
-  z.object({
-    id: z.string(),
-    level: z.number(),
-    operation: z.string().optional(),
-    operationId: z.string().optional(),
-    path: z.string().optional(),
-    text: z.string(),
-  }),
-);
-
-export type ContractChange = z.infer<typeof changesSchema>[number];
-
-const BREAKING = 3;
-
-/** What every store build reads without trouble: a field it doesn't know and a looser limit, except a shorter list. */
-const READABLE =
-  /^response-(?!.*-min-items-).*(?:-property-added|-additional-properties-widened|-pattern-changed|-pattern-removed|-increased|-decreased|-unset)$/u;
-
-/** Changes oasdiff calls harmless: iOS fails on a success status it doesn't know, and a renamed optional field just vanishes. */
-const HARMFUL = new Set(["response-optional-property-removed", "response-success-status-added"]);
-
-const REMOVED = "operation removed";
-
-/** A field typed only `null`, named so a change to it can be told from a change to a real type. */
-const ALWAYS_NULL = "always-null";
-
-type Schema = Record<string, unknown>;
-
-function isSchema(value: unknown): value is Schema {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
+function parseContract(text: string): Node {
+  return contractSchema.parse(JSON.parse(text));
 }
 
-/**
- * oasdiff pairs a union's variants by title, else by schema name, so a renamed schema would hide what changed inside it.
- * This titles each variant with its tag (`kind=choice`) and leaves out the generators' fallback variant, which the API never sends.
- */
-function comparable(contract: string): string {
-  const { components } = z
-    .object({ components: z.object({ schemas: z.record(z.string(), z.unknown()) }) })
-    .parse(JSON.parse(contract));
+/** Both sides take Android's names and shapes, since the first builds' contract has no others. */
+function prepared(contract: Node): Node {
+  return contractSchema.parse(prepareContract(contract, "android"));
+}
 
-  function resolved(value: unknown): Schema {
-    if (!isSchema(value)) {
-      return {};
+/** The API and the site the builds are compared with. */
+type Current = { contract: string; name: string; routes: WebRoutes; storeBuilds: StoreBuilds };
+
+async function readCurrent(files: Files, name: string): Promise<Current> {
+  const [contract, storeBuilds, routes] = await Promise.all([
+    readOne(files, CONTRACT),
+    readOne(files, BUILDS),
+    readWebRoutes(files),
+  ]);
+
+  if (!contract || !storeBuilds) {
+    throw new Error(`${name} has no ${contract ? BUILDS : CONTRACT}, so nothing can be compared.`);
+  }
+
+  return { contract, name, routes, storeBuilds: storeBuildsSchema.parse(JSON.parse(storeBuilds)) };
+}
+
+/** A contract from before events were in it, with the ones v2.13.0 reads. */
+function withOlderEvents(contract: Node): Node {
+  const operations = new Map(Object.entries(olderEvents.operations));
+
+  for (const { operation } of operationsIn(contract)) {
+    const events = operations.get(String(operation.operationId));
+
+    if (events) {
+      operation["x-events"] = events;
+    }
+  }
+
+  const { components } = contract;
+  const schemas = { ...schemasIn(contract), ...olderEvents.schemas };
+  return { ...contract, components: { ...(isObject(components) && components), schemas } };
+}
+
+/** Compares each contract once, however many builds read it. */
+function contractReader(current: Current) {
+  const compared = new Map<string, Promise<ContractChange[]>>();
+
+  async function compare(files: Files, path: string, unknownValues: string[]) {
+    const text = (await readOne(files, path)) ?? "";
+
+    if (text === current.contract) {
+      return [];
     }
 
-    return typeof value.$ref === "string"
-      ? resolved(components.schemas[value.$ref.replace("#/components/schemas/", "")])
-      : value;
-  }
+    const contract = parseContract(text);
 
-  function fields(variant: unknown): Schema {
-    const { properties } = resolved(variant);
-    return isSchema(properties) ? properties : {};
-  }
-
-  function values(variant: unknown, key: string): unknown[] {
-    const list = resolved(fields(variant)[key]).enum;
-    return Array.isArray(list) ? list : [];
-  }
-
-  function titled(union: unknown[]): Schema {
-    const variants = union.filter(
-      (variant) =>
-        !Object.keys(fields(variant)).some((key) =>
-          values(variant, key).includes("__unknown_api_union_tag__"),
-        ),
-    );
-
-    const objects = variants.filter((variant) => Object.keys(fields(variant)).length > 0);
-
-    const tag = Object.keys(fields(objects[0])).find((key) => {
-      const tags = objects.map((variant) => values(variant, key));
-
-      return (
-        tags.every((list) => list.length > 0) && new Set(tags.flat()).size === tags.flat().length
-      );
+    return contractChanges({
+      current: prepared(parseContract(current.contract)),
+      released:
+        path === CONTRACT ? prepared(withoutDeprecated(contract)) : withOlderEvents(contract),
+      unknownValues,
     });
-
-    return objects.length > 1 && tag
-      ? {
-          oneOf: variants.map((variant) =>
-            values(variant, tag).length === 1
-              ? { allOf: [variant], title: `${tag}=${String(values(variant, tag)[0])}` }
-              : variant,
-          ),
-        }
-      : { anyOf: variants };
   }
 
-  return JSON.stringify(
-    JSON.parse(contract, (_key, value: unknown) => {
-      if (!isSchema(value)) {
-        return value;
-      }
+  return async function changesFor({ platform, tag }: Build, files: Files) {
+    const { unknownValues } = APPS[platform];
+    const found = await files.list([CONTRACT, FIRST_CONTRACT, unknownValues]);
+    const [contract] = found.filter(({ path }) => path !== unknownValues).toReversed();
+    const list = found.find(({ path }) => path === unknownValues);
 
-      if (Array.isArray(value.enum) && value.enum.every((item) => item === null)) {
-        return { nullable: true, type: ALWAYS_NULL };
-      }
+    if (!contract) {
+      throw new Error(`${tag} has no API contract, so it can't be compared.`);
+    }
 
-      const { anyOf, oneOf, ...schema } = value;
-      const union = oneOf ?? anyOf;
-      return Array.isArray(union) ? { ...schema, ...titled(union) } : value;
-    }),
-  );
+    const key = `${contract.id} ${list?.id ?? ""}`;
+
+    const values = list ? z.array(z.string()).parse(JSON.parse(await files.readAll([list]))) : [];
+
+    const changes = compared.get(key) ?? compare(files, contract.path, values);
+    compared.set(key, changes);
+    return changes;
+  };
 }
 
-function matters({ id, level }: ContractChange) {
-  return HARMFUL.has(id) || (level === BREAKING && !READABLE.test(id));
-}
+type Question = { asked: string; operation: string };
+type Findings = { broken: string[]; questions: Question[] };
 
-/** Where in an answer a change is. */
-function place({ operation: method, path, text }: ContractChange) {
-  const status = /`(?<status>\d{3})`/u.exec(text)?.groups?.status;
-  const property = text.split("`").find((_, index) => index % 2 === 1) ?? "";
-  return { answer: `${method} ${path} ${status}`, property };
-}
+const PAGE = "open";
 
-/** A field that's now always `null` can't break an app that already read `null` there; `became-nullable` tells when it didn't. */
-function withoutEmptied(changes: ContractChange[]) {
-  const emptied = changes
-    .filter(
-      ({ id, text }) =>
-        id === "response-property-type-changed" && text.includes(`to \`${ALWAYS_NULL}\``),
-    )
-    .map((change) => place(change));
+async function findings({
+  build,
+  changesFor,
+  current,
+}: {
+  build: Build;
+  changesFor: ReturnType<typeof contractReader>;
+  current: Current;
+}): Promise<Findings> {
+  const files = filesAt(build.commit);
+  const app = APPS[build.platform];
 
-  return changes.filter((change) => {
-    const { answer, property } = place(change);
+  const [changes, routes] = await Promise.all([changesFor(build, files), readWebRoutes(files)]);
 
-    return (
-      change.id === "response-property-became-nullable" ||
-      !emptied.some(
-        (empty) => empty.answer === answer && `${property}/`.startsWith(`${empty.property}/`),
-      )
-    );
-  });
-}
-
-export function contractChanges({ current, released }: { current: string; released: string }) {
-  const folder = mkdtempSync(join(tmpdir(), "zoonk-store-contract-"));
-
-  try {
-    const [before, after] = [released, current].map((contract, index) => {
-      const path = join(folder, `${index}.json`);
-      writeFileSync(path, comparable(contract));
-      return path;
-    });
-
-    const cli = fileURLToPath(import.meta.resolve("@oasdiff/oasdiff/bin/oasdiff.js"));
-
-    const output = execFileSync(
-      process.execPath,
-      [cli, "changelog", `${before}`, `${after}`, "--flatten-allof", "--format", "json"],
-      { encoding: "utf8", maxBuffer: OUTPUT_LIMIT },
-    );
-
-    return withoutEmptied(
-      changesSchema.parse(JSON.parse(output)).filter((change) => matters(change)),
-    );
-  } finally {
-    rmSync(folder, { force: true, recursive: true });
-  }
-}
-
-/** The words in an app's source, which tell the operations it calls: by generated name, or by an address it builds itself. */
-export function sourceWords(source: string): Set<string> {
-  return new Set(source.match(/[\w-]+/gu));
-}
-
-function callsByName(words: Set<string>, { operationId }: ContractChange) {
-  return !operationId || words.has(operationId);
-}
-
-export function calls(words: Set<string>, change: ContractChange): boolean {
-  const address = (change.path ?? "").split("/").filter((part) => part && !part.startsWith("{"));
-  return callsByName(words, change) || address.every((part) => words.has(part));
-}
-
-/** The field a change is in: `stage` for `exam/oneOf[subschema #1: kind=exam]/stage/items`. */
-function field(path: string) {
-  const parts = path.replaceAll(/\w+Of\[[^\]]*\]/gu, "").split("/");
-  return parts.findLast((part) => part && part !== "items") ?? path;
-}
-
-/**
- * What to look up in the release's code when the contract alone can't say what a change does there, or null when it breaks
- * the app. An iOS model with no fallback for a new value loses everything it's part of, up to the whole page.
- */
-export function question(change: ContractChange): string | null {
-  const { id, text } = change;
-  const [, first = "", , second = ""] = text.split("`");
-
-  if (id.endsWith("-one-of-added")) {
-    return /subschema #\d+: (?<tag>[^,]+)/u.exec(first)?.groups?.tag ?? null;
+  if (changes.length === 0 && !losesRoutes({ current: current.routes, released: routes })) {
+    return { broken: [], questions: [] };
   }
 
-  if (id === "response-property-enum-value-added") {
-    return `${field(second)}=${first}`;
-  }
+  const inFolders = await files.list(app.folders);
+  const source = await files.readAll(inFolders.filter(({ path }) => app.source.test(path)));
+  const words = sourceWords(source);
 
-  if (id.startsWith("response-property-min-items-")) {
-    return `${field(first)} minItems`;
-  }
-
-  if (id === "response-optional-property-removed") {
-    return `${field(first)} removed`;
-  }
-
-  return /^api-(?:path-)?removed/u.test(id) ? REMOVED : null;
-}
-
-function git(...args: string[]) {
-  return execFileSync("git", args, { cwd: ROOT, encoding: "utf8", maxBuffer: OUTPUT_LIMIT });
-}
-
-function fetchRelease(release: string) {
-  const ref = `refs/tags/${release}`;
-
-  if (git("tag", "--list", release).trim() === "") {
-    // CI's checkout has two commits, so it asks for this one alone. In a full clone that would cut the history.
-    const depth =
-      git("rev-parse", "--is-shallow-repository").trim() === "true" ? ["--depth=1"] : [];
-
-    git("fetch", "--quiet", "--no-tags", ...depth, "origin", `${ref}:${ref}`);
-  }
-}
-
-function apps(builds: StoreBuilds) {
-  return (["iOS", "Android"] as const).filter((app) => builds[app]);
-}
-
-function buildNames(builds: StoreBuilds) {
-  return apps(builds)
-    .map((app) => `${app} ${builds[app]}`)
-    .join(" and ");
-}
-
-function operation({ operation: method, path }: ContractChange) {
-  return `${method} ${path}`;
-}
-
-/** The shared contract as Android's client reads it, which is what v2.13.0 kept in a file of its own. */
-function asClientReads(contract: string, text: string) {
-  return contract === CONTRACT ? projectContract(text, "android") : text;
-}
-
-function problems(builds: StoreBuilds, current: string) {
-  const { contract, handled, release } = builds;
-  fetchRelease(release);
-
-  const words = sourceWords(
-    git("grep", "-h", "", release, "--", ...apps(builds).flatMap((app) => SOURCES[app])),
-  );
-
-  const released = asClientReads(contract, git("show", `${release}:${contract}`));
-
-  const open = contractChanges({ current, released })
+  const inContract = changes
     .filter((change) => calls(words, change))
-    .map((change) => ({
+    .map((change) => {
+      const named = callsByName(words, change);
       // Common words can spell the address of an operation no app calls, so someone looks.
-      asked: question(change) ?? (callsByName(words, change) ? null : "operation changed"),
-      change,
-      operation: operation(change),
-    }))
-    .filter(
-      ({ asked, operation: name }) =>
-        !handled.some((entry) => entry.change === asked && entry.operations.includes(name)),
-    );
+      const asked = change.asked ?? (named ? null : plainText(change));
 
-  const [broken = [], asking = []] = [true, false].map((breaks) =>
-    open.filter(
-      ({ asked, change }) =>
-        breaks === (!asked || (asked === REMOVED && callsByName(words, change))),
-    ),
+      return {
+        asked,
+        breaks: !asked || (asked === REMOVED && named),
+        operation: `${change.operation} ${change.path}`,
+        text: change.text,
+      };
+    });
+
+  const pages = lostAddresses({
+    current: current.routes,
+    platform: build.platform,
+    released: routes,
+    source,
+  }).map((address) => ({
+    asked: REMOVED,
+    breaks: true,
+    operation: `${PAGE} ${address}`,
+    text: "no page answers this address, which the app opens or returns to",
+  }));
+
+  const open = [...inContract, ...pages].filter(
+    ({ asked, operation }) =>
+      !current.storeBuilds.handled.some(
+        (entry) =>
+          entry.builds.includes(build.tag) && entry.changes[asked ?? ""]?.includes(operation),
+      ),
   );
 
   return {
-    broken: broken.map(({ change, operation: name }) => `${name}: ${change.text}`),
-    questions: [...Map.groupBy(asking, ({ asked }) => asked)].map(([change, uses]) =>
-      JSON.stringify({
-        change,
-        operations: [...new Set(uses.map((use) => use.operation))],
-        why: "",
-      }),
+    broken: open
+      .filter(({ breaks }) => breaks)
+      .map(({ operation, text }) => `${operation}: ${text}`),
+    questions: open.flatMap(({ asked, breaks, operation }) =>
+      asked && !breaks ? [{ asked, operation }] : [],
     ),
   };
 }
@@ -333,36 +218,148 @@ function section(title: string, lines: string[], advice: string) {
     : "";
 }
 
-function report(builds: StoreBuilds, current: string): string {
-  const { broken, questions } = problems(builds, current);
-  const name = `${buildNames(builds)}, built from ${builds.release},`;
+const NOT_IN_A_STORE = `No learner has this build yet, so nothing needs to stay for it. It was built from another version than the one it would talk to: release that version first, or send the store a build of the one in production.`;
+
+function report({
+  current,
+  findings: { broken, questions },
+  isCandidate,
+  tags,
+}: {
+  current: Current;
+  findings: Findings;
+  isCandidate: boolean;
+  tags: string[];
+}): string {
+  const names = tags.join(", ");
+  const [newest = ""] = tags;
+
+  const handled = [...Map.groupBy(questions, ({ asked }) => asked)].map(([change, uses]) =>
+    JSON.stringify({
+      builds: tags,
+      changes: { [change]: [...new Set(uses.map(({ operation }) => operation))] },
+      why: "",
+    }),
+  );
 
   return [
     section(
-      `error: ${name} can't work with this API contract:`,
+      `error: ${names} can't work with ${current.name}:`,
       broken,
-      `Learners have these apps installed and we can't make them update. Keep every operation, field and value they use. For a feature you removed, answer "nothing" in the shape they know: null or an empty list. Add no mapping layer and no version switch. An operation may go once nothing in those builds leads to it, such as one behind a card for an answer that is now always null: record it under "handled" in ${BUILDS} as {"change": "${REMOVED}", "operations": ["GET /example"], "why": "what no longer leads there"}.`,
+      isCandidate
+        ? NOT_IN_A_STORE
+        : `Learners have these apps installed. Keep every operation, field, value and page they use. For a feature you removed, answer "nothing" in the shape they know: null or an empty list. Mark a field or an operation only they read "deprecated", and new apps never learn it; a page may redirect. An operation may go once nothing in those builds leads to it, such as one behind a card for an answer that is now always null: record it under "handled" in ${BUILDS} as {"builds": ${JSON.stringify(tags)}, "changes": {"${REMOVED}": ["GET /example"]}, "why": "what no longer leads there"}.`,
     ),
     section(
-      `error: ${name} may lose something with this API contract:`,
-      questions,
-      `Read how that release's iOS and Android code handles each one (git grep <type> ${builds.release} -- apps/apple apps/android). An iOS model with no fallback for a new value fails its whole screen. Keep what they can't handle as it was. When both show something sensible, copy the line into "handled" in ${BUILDS} and say why.`,
+      `error: ${names} may lose something with ${current.name}:`,
+      handled,
+      `Read how each build's code handles each one (git grep <type> ${newest} -- apps/apple apps/android). An iOS model with no fallback for a new value fails its whole screen. Keep what they can't handle as it was. When it shows something sensible, copy the line into "handled" in ${BUILDS} and say why.`,
     ),
   ].join("");
 }
 
-if (import.meta.main) {
-  const [contract = CONTRACT] = process.argv.slice(2);
-  const current = asClientReads(contract, readFileSync(resolve(ROOT, contract), "utf8"));
-  const releases = buildsSchema.parse(JSON.parse(readFileSync(join(ROOT, BUILDS), "utf8")));
-  const errors = releases.map((builds) => report(builds, current)).join("");
+async function errorsFor({
+  builds,
+  current,
+  isCandidate,
+}: {
+  builds: Build[];
+  current: Current;
+  isCandidate: boolean;
+}): Promise<string> {
+  const changesFor = contractReader(current);
+
+  const found = await Promise.all(
+    builds.map(async (build) => ({
+      build,
+      result: await findings({ build, changesFor, current }),
+    })),
+  );
+
+  return [...Map.groupBy(found, ({ result }) => JSON.stringify(result)).values()]
+    .map((same) => {
+      const tags = same.map(({ build }) => build.tag);
+      return same[0] ? report({ current, findings: same[0].result, isCandidate, tags }) : "";
+    })
+    .join("");
+}
+
+async function readRaise(mainCommit: string | null, current: Current, today: string) {
+  const text = mainCommit && (await readOne(filesAt(mainCommit), BUILDS));
+  const parsed = text ? storeBuildsSchema.safeParse(JSON.parse(text)).data : undefined;
+
+  return parsed ? raiseProblems({ main: parsed, storeBuilds: current.storeBuilds, today }) : [];
+}
+
+function candidates(names: string[], tags: Map<string, string>): Build[] {
+  return names.map((name) => {
+    const build = toBuild(name, tags.get(name) ?? "");
+
+    if (!build?.commit) {
+      throw new Error(`${name} isn't a build's tag, such as ios-v2.14.0, that origin has.`);
+    }
+
+    return build;
+  });
+}
+
+/**
+ * With no options, compares every supported build with the working tree. `--against` names a release
+ * or `origin/main` to compare with instead, and `--candidate` the tag of a build to check before it
+ * goes to a store. Both repeat.
+ */
+async function main() {
+  const { against, candidate } = parseArgs({
+    options: {
+      against: { default: [], multiple: true, type: "string" },
+      candidate: { default: [], multiple: true, type: "string" },
+    },
+  }).values;
+
+  const today = new Date().toISOString().slice(0, "2026-12-22".length);
+  const refs = await readStoreRefs();
+
+  if (refs.offline) {
+    process.stderr.write("warning: origin can't be reached, so only this clone's tags count.\n");
+  }
+
+  const currents = await Promise.all(
+    against.length > 0
+      ? against.map(async (ref) => {
+          const commit = ref === "origin/main" && refs.main ? refs.main : await commitOf(ref);
+          return readCurrent(filesAt(commit), `Zoonk at ${ref}`);
+        })
+      : [readCurrent(workingTree, "this version of Zoonk")],
+  );
+
+  const results = await Promise.all(
+    currents.map(async (current) => {
+      const isCandidate = candidate.length > 0;
+
+      const builds = isCandidate
+        ? candidates(candidate, refs.tags)
+        : supportedBuilds({ storeBuilds: current.storeBuilds, tags: refs.tags, today });
+
+      const raise = against.length > 0 ? [] : await readRaise(refs.main, current, today);
+
+      return {
+        errors: [
+          ...raise.map((problem) => `${problem}\n\n`),
+          await errorsFor({ builds, current, isCandidate }),
+        ],
+        passed: `${builds.map(({ tag }) => tag).join(", ")} can work with ${current.name}.\n`,
+      };
+    }),
+  );
+
+  const errors = results.flatMap((result) => result.errors).join("");
 
   if (errors) {
-    process.stderr.write(`${errors}apps/api/AGENTS.md says when a build stops counting.\n`);
+    process.stderr.write(`${errors}"Apps in the stores" in apps/api/AGENTS.md has the rules.\n`);
     process.exitCode = 1;
   } else {
-    process.stdout.write(
-      `The apps in the stores can read this API contract: ${releases.map((builds) => buildNames(builds)).join(", ")}.\n`,
-    );
+    process.stdout.write(results.map(({ passed }) => passed).join(""));
   }
 }
+
+await main();

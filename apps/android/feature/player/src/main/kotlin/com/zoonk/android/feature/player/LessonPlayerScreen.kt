@@ -142,7 +142,6 @@ import com.zoonk.android.feature.player.steps.StepKeys
 import com.zoonk.android.feature.player.steps.StepMenuItem
 import com.zoonk.android.feature.player.steps.StepPart
 import com.zoonk.android.feature.player.steps.StepView
-import com.zoonk.android.feature.player.steps.UpdateAppButton
 import com.zoonk.android.feature.player.steps.count
 import com.zoonk.android.feature.player.steps.drawsTurn
 import com.zoonk.android.feature.player.steps.hasPassage
@@ -1218,8 +1217,6 @@ private fun ActionBar(
                 }) { Text(stringResource(R.string.player_not_now_action)) }
             } else if (dontKnow) {
                 NotSureButton(onClick = { step?.let { actions.dontKnow(it.id) } }, dontKnowYet = true)
-            } else if (step?.isUnsupported == true) {
-                UpdateAppButton(Modifier)
             }
             if (step != null && prompt != null) PromptAudioBarButton(step, state, actions, prompt)
             if (records && step != null) {

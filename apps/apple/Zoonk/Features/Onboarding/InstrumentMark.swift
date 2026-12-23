@@ -2,6 +2,11 @@ import SwiftUI
 
 typealias InstrumentChoice = Components.Schemas.InstrumentChoice
 
+extension [InstrumentChoice] {
+  /// The ones a learner can pick: one newer than this version has no id it could save.
+  var pickable: Self { filter { $0.id != .unrecognized } }
+}
+
 /// Main's `InstrumentMark`: the instrument drawn small, beside its name. SF Symbols has no violin,
 /// trumpet, sax or flute, so all of them are main's own drawings, which look like one set.
 struct InstrumentMark: View {

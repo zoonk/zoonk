@@ -1,6 +1,7 @@
 import { type CodeCheckResult, type TaskCodeChecks } from "@/lib/types";
 import { toWords } from "@/lib/words";
 import { hasLiveCallVariety } from "@zoonk/ai/tasks/language/live-conversation-instructions";
+import { findFinishedMockParts } from "@zoonk/core/language/conversations/_utils/finished-mock-parts";
 import { type CallTurn } from "./learner";
 import { type LiveConversationInput } from "./run-call";
 
@@ -106,6 +107,35 @@ function checkNoteQuotes({ input, turns }: { input: LiveConversationInput; turns
       ];
 }
 
+/** `finishes`: the plan step that gives each part's last answer; the part is marked on its reply. */
+function checkMockParts({ input, turns }: { input: LiveConversationInput; turns: CallTurn[] }) {
+  if (input.call.kind !== "speakingMock") {
+    return [];
+  }
+
+  const parts = input.call.parts.map(({ label, lines }) => ({ label, lines: [...lines] }));
+
+  return parts.map(({ label }, index) => {
+    const markedAt = turns.findIndex(
+      (_, at) =>
+        turns[at]?.speaker === "character" &&
+        findFinishedMockParts({
+          ended: false,
+          parts,
+          turns: turns.slice(0, at + 1),
+        }).finished.includes(label),
+    );
+
+    const answers = turns.slice(0, markedAt + 1).filter((turn) => turn.speaker === "learner");
+    const expected = input.learner.finishes?.[index];
+
+    return {
+      passed: markedAt !== -1 && answers.length === expected,
+      problem: `"${label}" was marked after answer ${markedAt === -1 ? "none" : answers.length}, not ${expected}.`,
+    };
+  });
+}
+
 function checkCall({
   input,
   output,
@@ -117,7 +147,11 @@ function checkCall({
 
   const checks = [
     { checks: [checkOpening({ input, turns })], criterion: "role" },
-    { checks: checkTurnLengths({ input, turns }), criterion: "level" },
+    {
+      checks: input.call.kind === "unit" ? checkTurnLengths({ input, turns }) : [],
+      criterion: "level",
+    },
+    { checks: checkMockParts({ input, turns }), criterion: "role" },
     { checks: [checkUnprompted(turns)], criterion: "role" },
     { checks: checkNoteQuotes({ input, turns }), criterion: "memory" },
   ].flatMap(({ checks: group, criterion }) => group.map((check) => ({ ...check, criterion })));

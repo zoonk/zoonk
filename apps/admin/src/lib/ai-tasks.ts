@@ -22,7 +22,6 @@ const AI_TASK_DESCRIPTIONS: Record<string, string> = {
   "cite-material": "Picks the page each lesson screen teaches from",
   "compare-release-lessons": "Finds lessons a product release makes wrong",
   "conversation-feedback": "Writes feedback after a practice call",
-  "conversation-objectives": "Says which of a call's objectives were met",
   "conversation-scenario": "Writes a unit's role-play call",
   "course-details": "Writes a course's public page",
   "course-icon": "Draws a course's icon",

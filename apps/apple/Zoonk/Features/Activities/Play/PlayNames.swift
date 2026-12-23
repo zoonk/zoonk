@@ -7,8 +7,7 @@ extension PlayStep {
     switch sound {
     case .rest: ""
     case .chord(let root, let quality, _, _, _, _):
-      ChordQuality(rawValue: quality).map { MusicLabels.chordSymbol(root: root, quality: $0) }
-        ?? MusicLabels.display(root)
+      MusicLabels.chordSymbol(root: root, quality: quality)
     case .note(let written, _, .height): MusicLabels.sung(written)
     case .note(let written, _, _): MusicLabels.display(written)
     }
@@ -18,7 +17,7 @@ extension PlayStep {
   var spokenName: String {
     switch sound {
     case .chord(let root, let quality, _, _, _, _):
-      ChordQuality(rawValue: quality).map { MusicLabels.chord(root: root, quality: $0) } ?? name
+      MusicLabels.chord(root: root, quality: quality)
     case .note(_, _, .height), .rest: name
     case .note(let written, _, _): MusicLabels.spoken(written)
     }
@@ -29,7 +28,8 @@ extension PlayStep {
   }
 }
 
-/// Where the hands go, in words: what a learner who can't see the drawing hears.
+/// Where the hands go, in words: what a learner who can't see the drawing hears. Empty when this
+/// version can't name a finger of it, since the rest alone would be another position.
 struct PlayPositionWords {
   let drawing: PlayDrawing
   /// The step's notes, spelled for its key: one per key pressed.
@@ -48,7 +48,7 @@ struct PlayPositionWords {
         ""
       }
     case .keys(let keys):
-      zip(keys, written).map(key).joined(separator: ". ")
+      allNamed(zip(keys, written).map(key))?.joined(separator: ". ") ?? ""
     case .valves(let pressed, _):
       valves(pressed)
     case .slide(let position, _):
@@ -61,8 +61,8 @@ struct PlayPositionWords {
         comment: "VoiceOver: a clarinet note played with every hole open.")
     case .holes(let closed):
       if case .holes(let holes) = drawing {
-        holes.filter { closed.contains($0.id) }.map(finger).formatted(
-          .list(type: .and).locale(.appLanguage))
+        allNamed(holes.filter { closed.contains($0.id) }.map(finger))?.formatted(
+          .list(type: .and).locale(.appLanguage)) ?? ""
       } else {
         ""
       }
@@ -92,9 +92,14 @@ struct PlayPositionWords {
         comment: "VoiceOver: where a finger goes on a violin's neck; both are numbers.")
   }
 
-  private func key(_ key: PlayPosition.Key, written: String) -> String {
+  private func allNamed(_ words: [String?]) -> [String]? {
+    words.contains(nil) ? nil : words.compactMap(\.self)
+  }
+
+  private func key(_ key: PlayPosition.Key, written: String) -> String? {
+    guard let hand = key.hand else { return nil }
     guard let number = key.finger else {
-      return key.hand == .left
+      return hand == .left
         ? String(localized: "Left hand", table: "ActivitiesPlay")
         : String(localized: "Right hand", table: "ActivitiesPlay")
     }
@@ -102,7 +107,7 @@ struct PlayPositionWords {
     let note = MusicLabels.spoken(written)
     let finger = String(number)
 
-    return key.hand == .left
+    return hand == .left
       ? String(
         localized: "\(note), left hand, finger \(finger)", table: "ActivitiesPlay",
         comment: "VoiceOver: a piano key and the numbered finger that presses it.")
@@ -130,14 +135,16 @@ struct PlayPositionWords {
     }
   }
 
-  private func finger(_ hole: PlayDrawing.Hole) -> String {
+  private func finger(_ hole: PlayDrawing.Hole) -> String? {
     if hole.shape == .half {
       return String(
         localized: "Left index finger over half the hole", table: "ActivitiesPlay",
         comment: "VoiceOver: the finger rolls down and leaves an oboe's first hole half open.")
     }
 
-    return switch (hole.hand, hole.finger) {
+    guard let hand = hole.hand, let finger = hole.finger else { return nil }
+
+    return switch (hand, finger) {
     case (.left, .thumb): String(localized: "Left thumb", table: "ActivitiesPlay")
     case (.left, .index): String(localized: "Left index finger", table: "ActivitiesPlay")
     case (.left, .middle): String(localized: "Left middle finger", table: "ActivitiesPlay")

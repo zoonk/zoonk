@@ -9,7 +9,7 @@ struct ExamView: Hashable, Decodable, Sendable {
     case afterExam
   }
 
-  enum ChecklistItem: String, Decodable, Sendable {
+  enum ChecklistItem: String, OmittableAPIContent, Sendable {
     case documents
     case blackPen
     case route
@@ -41,11 +41,11 @@ struct ExamView: Hashable, Decodable, Sendable {
     struct Subject: Hashable, Decodable, Sendable, Identifiable {
       struct Topic: Hashable, Decodable, Sendable {
         var appearances: Int?
-        var frequency: String?
+        var frequency: TopicFrequency?
         var name: String
       }
 
-      var frequency: String?
+      var frequency: TopicFrequency?
       var group: String?
       var name: String
       var qualifyingParts: [QualifyingPart]?
@@ -91,13 +91,13 @@ struct ExamView: Hashable, Decodable, Sendable {
     var month: String
   }
 
-  enum SpeakingMock: String, Decodable, Sendable {
+  enum SpeakingMock: String, OmittableAPIContent, Sendable {
     case ielts
     case toefl
   }
 
   struct Progress: Hashable, Decodable, Sendable {
-    struct Point: Hashable, Decodable, Sendable, Identifiable {
+    struct Point: Hashable, OmittableAPIContent, Sendable, Identifiable {
       var finishedAt: Date
       var number: Int
       var percent: Int

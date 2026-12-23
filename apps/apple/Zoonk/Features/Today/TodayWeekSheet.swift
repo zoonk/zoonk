@@ -208,7 +208,7 @@ private struct WeekGain: View {
 }
 
 /// A row with nothing to say isn't drawn, so a light week is a short list.
-private struct WeekAdded: View {
+struct WeekAdded: View {
   @ScaledMetric(relativeTo: .body) private var medal = MarkColumnMetrics.width
 
   let recap: WeeklyRecap

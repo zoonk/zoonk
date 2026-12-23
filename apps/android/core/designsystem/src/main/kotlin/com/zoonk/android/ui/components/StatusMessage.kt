@@ -36,6 +36,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.data.LocalPageReads
+import com.zoonk.android.data.PageReads
 import com.zoonk.android.ui.characters.BuddyExpression
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.characters.TitleBuddy
@@ -61,7 +63,7 @@ fun StatusMessage(
         Icon(
             painter = painterResource(icon),
             contentDescription = null,
-            modifier = Modifier.size(24.dp),
+            modifier = Modifier.glyphInk(icon).size(24.dp),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.size(20.dp))
@@ -136,7 +138,10 @@ fun PageLoading(
     }
 }
 
-/** It can't tell a dropped connection from a failure on Zoonk's side, so it blames neither. */
+/**
+ * It can't tell a dropped connection from a failure on Zoonk's side, so it blames neither. A page this build can't show says so
+ * and offers the update when there is one, since trying again can't help: it knows from the page's own reads ([PageReads]).
+ */
 @Composable
 fun LoadFailedMessage(
     onRetry: () -> Unit,
@@ -145,6 +150,17 @@ fun LoadFailedMessage(
     description: String? = stringResource(R.string.load_failed_description),
     actions: @Composable ColumnScope.() -> Unit = {},
 ) {
+    if (LocalPageReads.current?.needUpdate == true) {
+        StatusMessage(
+            icon = R.drawable.ic_mobile_arrow_down,
+            title = stringResource(R.string.cannot_show_yet),
+            description = null,
+            modifier = modifier.loadFailed(),
+            fillsPage = inBar,
+        ) { LoadFailureRetry(onRetry, inBar) }
+        return
+    }
+
     StatusMessage(
         icon = R.drawable.ic_warning,
         title = stringResource(R.string.load_failed_title),

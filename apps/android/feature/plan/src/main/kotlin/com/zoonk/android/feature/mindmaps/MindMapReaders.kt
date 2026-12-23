@@ -162,7 +162,7 @@ fun PublicMindMapScreen(
                 title = map.title,
                 image = map.image,
                 outline = outline,
-                drawing = map.status == PublicMindMap.Status.DRAWING,
+                drawing = map.isDrawing,
                 close = { navigator.closeTask() },
                 save = map.image?.let { rememberSavePicture(reader::savePicture, it, map.title) },
                 link = "/map/${route.slug}",
@@ -172,6 +172,11 @@ fun PublicMindMapScreen(
         }
     }
 }
+
+/** Only while the API says so: a state newer than the build shows what the map has. */
+internal val PublicMindMap.isDrawing get() = status == PublicMindMap.Status.DRAWING
+
+internal val SharedMindMap.isDrawing get() = status == SharedMindMap.Status.DRAWING
 
 /** A private map shared by its link (main's `/m/{code}`): it stops opening as soon as its owner stops sharing. */
 @Composable
@@ -213,7 +218,7 @@ fun SharedMindMapScreen(
                 title = map.title,
                 image = image,
                 outline = map.outline,
-                drawing = map.status == SharedMindMap.Status.DRAWING,
+                drawing = map.isDrawing,
                 close = { navigator.closeTask() },
                 save = image?.let { rememberSavePicture(reader::savePicture, it, map.title) },
                 link = "/m/${route.code}",

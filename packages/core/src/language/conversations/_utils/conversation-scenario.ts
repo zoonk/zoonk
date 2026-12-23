@@ -7,14 +7,14 @@ import { type CefrLevel } from "@zoonk/utils/cefr";
 import { toProvenanceData } from "../../../library/_utils/library-rows";
 import { type ScenarioUnit } from "../call-writing-contract";
 import {
-  type ConversationScenario,
   type SpeakingMockExam,
+  type SpeakingMockScenario,
   speakingMockScenarioSchema,
 } from "../conversation-contract";
 import { SPEAKING_MOCK_MINUTES } from "../speaking-mock-format";
 import { findUnitScenario } from "./unit-scenario";
 
-function checkedScenario(data: ConversationScenario): ConversationScenario {
+function checkedScenario(data: Parameters<typeof checkScenarioText>[0]) {
   const { remaining, scenario } = checkScenarioText(data);
 
   if (remaining.length > 0) {
@@ -80,7 +80,7 @@ export async function getSpeakingMockScenario({
   level: CefrLevel;
   targetLanguage: string;
   userId: string;
-}) {
+}): Promise<SpeakingMockScenario> {
   const { data } = await generateSpeakingMockScenario({
     analytics: { contentScope: "personal", distinctId: userId, goalId },
     exam,

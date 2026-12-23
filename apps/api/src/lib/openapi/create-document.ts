@@ -93,6 +93,11 @@ import { todayPaths } from "./paths/today";
 import { usernamePaths } from "./paths/usernames";
 import { writingGradePaths } from "./paths/writing-grades";
 import { writingPracticePaths } from "./paths/writing-practice";
+import {
+  codeRunEventSchema,
+  generationEventSchema,
+  studyReminderPushSchema,
+} from "./schemas/events";
 import { internalErrorResponse } from "./schemas/responses";
 import { writingPromptStepSchema } from "./schemas/workflows";
 import { AUTHENTICATED_SECURITY, SECURITY_SCHEMES, createSecuritySchemes } from "./security";
@@ -267,9 +272,12 @@ export function createOpenAPIDocument({
     {
       components: {
         schemas: {
+          CodeRunEvent: codeRunEventSchema,
           CodeRunPhase: codeRunPhaseSchema,
           CodeRunResult: codeRunResultSchema,
+          GenerationEvent: generationEventSchema,
           SaveWritingDraft: saveWritingDraftSchema,
+          StudyReminderPush: studyReminderPushSchema,
           WritingAttempt: writingAttemptSchema,
           WritingPromptStep: writingPromptStepSchema,
           WritingResult: writingResultSchema,

@@ -77,7 +77,8 @@ struct TutorAPI: TutorAPIClient {
     }
 
     return TutorAskedQuestion(
-      turn: TutorTurn(created), missionMoment: created.missionMoment?.value1,
+      turn: TutorTurn(created),
+      missionMoment: try created.missionMoment.map { try StudyJSON.recode($0.value1) },
       onboardingMissions: created.onboardingMissions.flatMap { OnboardingMissions($0.value1) })
   }
 

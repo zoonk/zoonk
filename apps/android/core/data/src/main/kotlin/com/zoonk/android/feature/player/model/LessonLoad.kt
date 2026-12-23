@@ -5,6 +5,8 @@ import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.recode
 import com.zoonk.android.feature.activities.code.CodeLanguageDescriptor
+import com.zoonk.android.feature.activities.play.canDrawFrom
+import com.zoonk.android.ui.components.LessonVisual
 import com.zoonk.api.ApiJson
 import com.zoonk.api.encodeWithKnownEnums
 import com.zoonk.api.models.ActivityBaseMap
@@ -17,6 +19,7 @@ import com.zoonk.api.models.LessonMap
 import com.zoonk.api.models.LessonPlace
 import com.zoonk.api.models.LessonTutorSuggestion
 import com.zoonk.api.models.LibraryLessonRunAnswer
+import com.zoonk.api.models.PlayScore
 import com.zoonk.api.models.PlayableLibraryLessonResponse
 import com.zoonk.api.models.PlayableLibraryLessonResponseNotGeneratedLesson
 import com.zoonk.api.models.PlayableLibraryStep
@@ -47,6 +50,7 @@ import java.util.UUID
 import com.zoonk.api.models.ActivityCheck.ActivityCheckChoiceValue as ChoiceCheckValue
 import com.zoonk.api.models.ActivityCheck.ActivityCheckNumericValue as NumericCheckValue
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentKeyboardFretboardValue as KeyboardContent
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentPlayValue as PlayContent
 
 /** What `/learn/{lessonId}` opens to: its screens, its outline waiting to be written, or a visitor's gate. */
 @Immutable
@@ -104,7 +108,7 @@ data class PlayableLesson(
 fun PlayableLibraryLessonResponse.toLessonLoad(): LessonLoad =
     when (this) {
         is PlayableLibraryLessonResponse.PlayableLibraryLessonResponseUnknownValue -> {
-            throw ApiException(ApiError.Unavailable)
+            throw ApiException(ApiError.UpdateNeeded)
         }
 
         is PlayableLibraryLessonResponse.PlayableLibraryLessonResponseReadyValue -> {
@@ -180,16 +184,19 @@ private val StepContent.isKnown: Boolean
     get() =
         when (this) {
             is StepContent.Activity, is StepContent.Map, is StepContent.Unsupported -> true
-            is StepContent.Check -> content.knownBy(CheckStepContent.serializer())
+            is StepContent.Check -> content.knownBy(CheckStepContent.serializer()) && content.visual.isReadable
             is StepContent.Explanation -> content.copy(explore = null).knownBy(ExplanationStepContent.serializer())
-            is StepContent.Guess -> content.knownBy(GuessHook.serializer())
+            is StepContent.Guess -> content.knownBy(GuessHook.serializer()) && content.visual.isReadable
             is StepContent.Fact -> content.knownBy(TextHook.serializer())
             is StepContent.SpokenAnswer -> content.knownBy(SpokenAnswerStepContent.serializer())
             is StepContent.Summary -> content.knownBy(SummaryStepContent.serializer())
-            is StepContent.TypedAnswer -> content.knownBy(TypedAnswerStepContent.serializer())
+            is StepContent.TypedAnswer -> content.knownBy(TypedAnswerStepContent.serializer()) && content.visual.isReadable
             is StepContent.WorkedExample -> content.knownBy(WorkedExampleStepContent.serializer())
             is StepContent.Language -> exercise.knownBy(LanguageExercise.serializer())
         }
+
+/** A question about a visual this build can't draw can't be answered, while what only explains goes on without its picture. */
+private val StepVisual?.isReadable: Boolean get() = this == null || recode<StepVisual, LessonVisual>() != LessonVisual.Unknown
 
 private fun <T> T.knownBy(serializer: SerializationStrategy<T>) = encodeWithKnownEnums(serializer, this) != null
 
@@ -215,6 +222,8 @@ private fun PlayableLibraryStep.supportedStep(): LessonStep? =
 
         is PlayableLibraryStep.PlayableLibraryStepActivityValue -> {
             with(value) {
+                // It decides which rounded answers count.
+                if (minTolerance?.knownBy(ActivityTolerance.serializer()) == false) return@with null
                 teaching(
                     id = id.toString(),
                     skillId = skillId?.toString(),
@@ -266,7 +275,7 @@ private fun PlayableLibraryStep.supportedStep(): LessonStep? =
                     skillId?.toString(),
                     StepContent.Explanation(
                         content,
-                        content.explore?.let { exploredActivity(it, exploreExpected, baseMap, codeLanguage)?.copy(score = score) },
+                        content.explore?.let { exploredActivity(it, exploreExpected, baseMap, codeLanguage, score) },
                     ),
                     image,
                     imagePending,
@@ -416,7 +425,7 @@ private fun teaching(
         optionPictures.orEmpty().mapValues { (_, picture) ->
             StepImage(picture.id.toString(), picture.url, picture.alt, picture.width, picture.height)
         },
-    citation = citation,
+    citation = citation?.takeIf { it.knownBy(StepCitation.serializer()) },
     picture = picture,
     position = position,
     marks = marks,
@@ -428,9 +437,10 @@ private fun exploredActivity(
     expected: PlayableLibraryStepExplanationExploreExpected?,
     baseMap: ActivityBaseMap?,
     codeLanguage: CodeLanguageDescriptor?,
+    score: PlayScore?,
 ): ExploredActivity? {
     val written = ApiJson.encodeToJsonElement(PlayableLibraryStepExplanationContentExplore.serializer(), explore).jsonObject
-    return exploredActivity(written, expected, baseMap, codeLanguage)
+    return exploredActivity(written, expected, baseMap, codeLanguage, score)
 }
 
 sealed interface LessonDrawing {
@@ -463,7 +473,7 @@ fun lessonDrawing(content: JsonElement): LessonDrawing? {
             }
 
             else -> {
-                exploredActivity(written, null, null, null)?.let { LessonDrawing.Activity(it) }
+                exploredActivity(written, null, null, null, null)?.let { LessonDrawing.Activity(it) }
             }
         }
     } catch (_: IllegalArgumentException) {
@@ -476,14 +486,18 @@ private fun exploredActivity(
     expected: PlayableLibraryStepExplanationExploreExpected?,
     baseMap: ActivityBaseMap?,
     codeLanguage: CodeLanguageDescriptor?,
+    score: PlayScore?,
 ): ExploredActivity? {
     val content = ApiJson.decodeFromJsonElement(ActivityStepContent.serializer(), JsonObject(written + NOTHING_TO_ASK))
     return ExploredActivity(
         content,
-        activityFrame(content)?.takeIf { it.hasSupportedCanvas } ?: return null,
-        expected?.recode<PlayableLibraryStepExplanationExploreExpected, ActivityExpected>(),
+        activityFrame(content)?.takeIf { it.hasSupportedCanvas && it.canDrawFrom(score) } ?: return null,
+        expected
+            ?.takeIf { it.knownBy(PlayableLibraryStepExplanationExploreExpected.serializer()) }
+            ?.recode<PlayableLibraryStepExplanationExploreExpected, ActivityExpected>(),
         baseMap,
         codeLanguage,
+        score,
     )
 }
 
@@ -500,6 +514,14 @@ private val NOTHING_TO_ASK =
 
 private fun activityFrame(content: ActivityStepContent): ActivityFrame? {
     val serializer = ActivityStepContent.serializer()
+    // A set is drawn and judged from its score, so what its fields say in a new way changes nothing.
+    if (content is PlayContent) {
+        return content.recode<ActivityStepContent, ActivityFrame>().takeIf {
+            it.knownBy(
+                ActivityFrame.serializer(),
+            )
+        }
+    }
     val supported = encodeWithKnownEnums(serializer, content.withPlayableInstruments())
     if (supported != null) {
         val frame = ApiJson.decodeFromJsonElement(ActivityFrame.serializer(), supported)

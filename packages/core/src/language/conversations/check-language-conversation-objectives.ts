@@ -3,7 +3,8 @@ import { type LanguageConversation, prisma } from "@zoonk/db";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { getSession } from "../../users/get-session";
 import { readSavedScenario } from "./_utils/conversation-view";
-import { NOTHING_FOUND, type ObjectiveCheck, runObjectiveCheck } from "./_utils/objective-check";
+import { findFinishedMockParts } from "./_utils/finished-mock-parts";
+import { saidGoodbye } from "./_utils/goodbye-check";
 import {
   type LanguageConversationObjectiveCheck,
   type LanguageConversationObjectiveCheckInput,
@@ -26,14 +27,14 @@ async function checkNewTurns({
   connectionId,
   row,
   ...check
-}: Parameters<typeof runObjectiveCheck>[0] & {
+}: Parameters<typeof saidGoodbye>[0] & {
   connectionId: string;
   row: Pick<LanguageConversation, "checkedConnectionId" | "checkedTurns" | "id" | "minutes">;
-}): Promise<ObjectiveCheck> {
+}): Promise<boolean> {
   const checked = row.checkedConnectionId === connectionId ? row.checkedTurns : 0;
 
   if (check.turns.length <= checked) {
-    return NOTHING_FOUND;
+    return false;
   }
 
   const { count } = await prisma.languageConversation.updateMany({
@@ -51,11 +52,11 @@ async function checkNewTurns({
   });
 
   if (count === 0) {
-    return NOTHING_FOUND;
+    return false;
   }
 
   const turns = check.turns.slice(Math.max(0, checked - CONTEXT_TURNS));
-  return runObjectiveCheck({ ...check, row, turns });
+  return saidGoodbye({ ...check, row, turns });
 }
 
 export type CheckLanguageConversationObjectivesResult =
@@ -103,48 +104,43 @@ export async function checkLanguageConversationObjectives({
     return { status: "invalid" };
   }
 
-  const found = scenario.examTask
-    ? NOTHING_FOUND
-    : await checkNewTurns({
-        connectionId: connection.id,
-        row,
-        scenario,
-        turns: input.turns,
-        userId,
-      });
+  const { closed, finished } = scenario.mock
+    ? findFinishedMockParts({ ended: false, parts: scenario.mock.parts, turns: input.turns })
+    : { closed: false, finished: [] };
+
+  // The examiner's closing is the test's goodbye: the app hangs up without asking for another.
+  const goodbye =
+    closed ||
+    (!scenario.examTask &&
+      (await checkNewTurns({ connectionId: connection.id, row, turns: input.turns, userId })));
 
   if (!scenario.objectives) {
-    return { check: { goodbye: found.goodbye }, status: "ready" };
+    return { check: { goodbye }, status: "ready" };
   }
 
-  const newlyMet = found.met;
-
-  const labels =
-    newlyMet.length === 0
-      ? row.objectivesMet
-      : await writeLearnerChange({ userId }, async (tx) => {
-          const current = await tx.languageConversation.findUniqueOrThrow({
-            select: { objectivesMet: true, status: true },
-            where: { id: row.id },
-          });
-
-          const fresh = newlyMet.filter((label) => !current.objectivesMet.includes(label));
-
-          if (current.status !== "ready" || fresh.length === 0) {
-            return unchanged(current.objectivesMet);
-          }
-
-          const { count } = await tx.languageConversation.updateMany({
-            data: { objectivesMet: { push: fresh } },
-            where: { id: row.id, status: "ready" },
-          });
-
-          return count > 0
-            ? [...current.objectivesMet, ...fresh]
-            : unchanged(current.objectivesMet);
+  const labels = finished.every((label) => row.objectivesMet.includes(label))
+    ? row.objectivesMet
+    : await writeLearnerChange({ userId }, async (tx) => {
+        const current = await tx.languageConversation.findUniqueOrThrow({
+          select: { objectivesMet: true, status: true },
+          where: { id: row.id },
         });
+
+        const fresh = finished.filter((label) => !current.objectivesMet.includes(label));
+
+        if (current.status !== "ready" || fresh.length === 0) {
+          return unchanged(current.objectivesMet);
+        }
+
+        const { count } = await tx.languageConversation.updateMany({
+          data: { objectivesMet: { push: fresh } },
+          where: { id: row.id, status: "ready" },
+        });
+
+        return count > 0 ? [...current.objectivesMet, ...fresh] : unchanged(current.objectivesMet);
+      });
 
   const objectivesMet = getMetObjectives({ labels, objectives: scenario.objectives });
 
-  return { check: { goodbye: found.goodbye, objectivesMet }, status: "ready" };
+  return { check: { goodbye, objectivesMet }, status: "ready" };
 }

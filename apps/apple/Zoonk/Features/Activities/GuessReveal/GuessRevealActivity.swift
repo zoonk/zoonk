@@ -23,7 +23,11 @@ struct GuessRevealFields: Decodable, Hashable, Sendable {
   }
 
   struct Truth: Decodable, Hashable, Sendable {
-    let kind: String
+    enum Kind: String, Decodable, Hashable, Sendable {
+      case cited, computed
+    }
+
+    let kind: Kind
     let expression: String?
     let workings: [Working]?
     let value: Double?
@@ -43,7 +47,7 @@ struct GuessRevealFields: Decodable, Hashable, Sendable {
 
   /// The real value, as core's `trueValue` computes it.
   var trueValue: Double? {
-    truth.kind == "cited"
+    truth.kind == .cited
       ? truth.value : truth.expression.flatMap { ActivityExpression.evaluate($0) }
   }
 }
@@ -85,7 +89,7 @@ private struct GuessRevealExplain: View {
         .typeStyle(.body.weight(.semibold))
       }
 
-      if let workings = fields.truth.workings, fields.truth.kind == "computed" {
+      if let workings = fields.truth.workings, fields.truth.kind == .computed {
         Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 8, verticalSpacing: 4) {
           ForEach(Array(workings.enumerated()), id: \.offset) { _, working in
             GridRow {

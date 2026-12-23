@@ -50,9 +50,13 @@
     <string name="answer_tag_your_answer">Your answer</string>
     <!-- [option-tag] Tags the learner's pick when it counts as neither right nor wrong. -->
     <string name="answer_tag_your_guess">Your guess</string>
+    <!-- Headline of the full screen shown when the installed version no longer works, over a button that says Update. It tells the learner to update the app so they can go on studying. The part in <em> takes a second color and a line of its own. -->
+    <string name="app_update_headline">Update Zoonk, &lt;em&gt;keep learning.&lt;/em&gt;</string>
     <string name="load_failed_title">This page didn’t load</string>
     <string name="load_failed_description">Check your connection and try again.</string>
     <string name="load_failed_try_again">Try again</string>
+    <!-- Title in place of a page, a lesson screen, a practice or a drawing that was added to Zoonk after the installed version of the app came out. A button that updates the app can follow it. -->
+    <string name="cannot_show_yet">Your version of the app can’t show this yet</string>
     <!-- Opens the certificate the learner just earned. -->
     <string name="suggestion_view">View</string>
     <string name="suggestion_save_failed">That didn’t save. Try again.</string>

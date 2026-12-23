@@ -68,7 +68,13 @@ async function finishedCall({
           ? {
               ...RENTING_SCENARIO,
               exam: "ielts",
-              objectives: [{ description: "Answer questions about yourself", label: "Part 1" }],
+              objectives: [
+                {
+                  description: "Answer questions about yourself",
+                  label: "Part 1",
+                  lines: ["Where do you live?"],
+                },
+              ],
             }
           : undefined,
       spoke: true,

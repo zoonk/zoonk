@@ -27,6 +27,9 @@ extension EnvironmentValues {
   /// A covered screen doesn't count as showing its resources: a mutation made in the task marks
   /// them stale instead of refetching them behind it, and they revalidate once the task closes.
   @Entry var isCoveredByTask = false
+  /// A resource of the page didn't load because it needs a newer version of the app
+  /// (`PageLoadFailure`).
+  @Entry var needsLatestApp = false
 }
 
 private struct ResourceLoading: ViewModifier {
@@ -56,6 +59,9 @@ private struct ResourceLoading: ViewModifier {
 
   private func loading(_ content: Content) -> some View {
     content
+      .transformEnvironment(\.needsLatestApp) { needs in
+        if resources.contains(where: \.needsUpdate) { needs = true }
+      }
       .task(
         id: ResourceLoadingID(
           resources: resources, session: session.authenticatedSession, isCovered: isCovered)

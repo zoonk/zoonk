@@ -12,6 +12,7 @@ import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.BuildConfig
+import com.zoonk.android.data.ClientVersion
 import com.zoonk.android.data.ContentWritingWait
 import com.zoonk.android.data.DeviceRestoreKeys
 import com.zoonk.android.data.DraftStore
@@ -57,6 +58,7 @@ import com.zoonk.android.feature.audio.SpokenTakes
 import com.zoonk.android.feature.audio.VoiceFiles
 import com.zoonk.android.feature.buddy.BuddyStore
 import com.zoonk.android.feature.buddy.LiveBuddyApi
+import com.zoonk.android.feature.buddy.SavedBuddy
 import com.zoonk.android.feature.catalog.CatalogStore
 import com.zoonk.android.feature.catalog.LiveCatalogApi
 import com.zoonk.android.feature.catalog.LiveReadyLessonApi
@@ -162,6 +164,9 @@ import com.zoonk.android.feature.today.LiveTodayApi
 import com.zoonk.android.feature.today.TodayStore
 import com.zoonk.android.feature.tutor.LiveTutorApi
 import com.zoonk.android.feature.tutor.TutorStore
+import com.zoonk.android.feature.update.AppUpdates
+import com.zoonk.android.feature.update.PlayUpdates
+import com.zoonk.android.feature.update.StoreUpdates
 import com.zoonk.android.navigation.LearnerAccess
 import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.LearnerSummaryGoal
@@ -204,10 +209,21 @@ class AppContainer private constructor(
 
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     val snackbars = AppSnackbars()
+    val updates =
+        AppUpdates(
+            context.getSharedPreferences(AppUpdates.FILE, Context.MODE_PRIVATE),
+            BuildConfig.VERSION_NAME,
+            store = if (preview == null) PlayUpdates(context) else StoreUpdates { null },
+            scope = scope,
+        )
+    private val apiRoot = "$apiBaseUrl/v1/".toHttpUrl()
     val api =
         ApiClients(
-            "$apiBaseUrl/v1/".toHttpUrl(),
-            apiHttpClient(automatedTest = context.isAutomatedTestDevice()) { buildTypeSetup() },
+            apiRoot,
+            apiHttpClient(automatedTest = context.isAutomatedTestDevice()) {
+                buildTypeSetup()
+                addNetworkInterceptor(ClientVersion(apiRoot, BuildConfig.API_CLIENT.ifEmpty { null }, updates::answered))
+            },
         )
     val images = PrivateImages(api.baseUrl, imageLoader(context, api.http))
     val drafts = DraftStore(File(context.filesDir, "drafts"), scope)
@@ -260,6 +276,13 @@ class AppContainer private constructor(
             cache = cache,
             scope = scope,
             isForeground = isForeground,
+        )
+    val savedBuddy =
+        SavedBuddy(
+            context.getSharedPreferences(SavedBuddy.FILE, Context.MODE_PRIVATE),
+            sessions.state,
+            learnerSummary.summary.state,
+            scope,
         )
     val learningProfile = LearningProfileStore(LiveLearningProfileApi(api), cache)
     val push = FirebasePush(context, scope)
@@ -449,6 +472,7 @@ class AppContainer private constructor(
             reminders.reconcile()
         }
         scope.launch { sessions.keepRestoreKeys() }
+        scope.launch { isForeground.collect { if (!it) updates.left() } }
         scope.launch {
             isForeground
                 .filter { it }

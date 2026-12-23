@@ -1,0 +1,163 @@
+name: Submit Apps
+
+run-name: Submit ${{ github.ref_name }} to the stores
+
+# Sends the builds apps-build.yml made of a release to review, once the owner approves:
+# `gh workflow run apps-submit.yml --ref v2.14.0 -f notes="$(cat notes.json)"`. It builds nothing and leaves the store
+# listings alone.
+on:
+  workflow_dispatch:
+    inputs:
+      notes:
+        description: 'What''s new, as {"ios":{"en-US":"…"},"android":{"en-US":"…"}} with every language each store lists. Leave a store out to send it nothing'
+        required: true
+        type: string
+
+permissions: {}
+
+env:
+  # setup-node gives these jobs Node 26 already, so pnpm skips downloading devEngines' runtime.
+  PNPM_CONFIG_RUNTIME: "false"
+
+jobs:
+  protect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # One at a time, so two submissions never both take the other's place.
+    concurrency:
+      group: ${{ github.workflow }}-protect
+      cancel-in-progress: false
+    permissions:
+      # Cancels an older submission still waiting for approval.
+      actions: write
+      # Creates and deletes the ios-v* and android-v* tags.
+      contents: write
+    outputs:
+      build: ${{ steps.release.outputs.build }}
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      - &checkout
+        name: Check out the release
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - &node
+        name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+      - &pnpm
+        name: Setup pnpm
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          node-version-file: false
+          cache: false
+          install: false
+      - &install
+        name: Install the deploy scripts
+        run: pnpm install --frozen-lockfile --filter .
+      - name: Read the version
+        id: release
+        run: node scripts/deploy/app-release.mts
+      - name: Check the notes
+        env:
+          NOTES: ${{ inputs.notes }}
+        run: node scripts/deploy/store-notes.mts
+      # Before the check, not after: a contract change merged first is on main when it runs, and one merged later has
+      # CI that sees these tags.
+      - name: Protect these builds from contract changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/deploy/store-tags.mts protect
+      - name: Check the builds can read the API at production and main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/deploy/check-candidate.mts
+      - name: Stop protecting builds that won't be submitted
+        if: failure() || cancelled()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/deploy/store-tags.mts clean
+
+  # `store-tags.mts` finds these two jobs by name.
+  ios:
+    needs: protect
+    if: fromJSON(inputs.notes).ios
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: app-stores
+    # One submission per store at a time, so none edits the version another is sending. A run that waited here can be
+    # the older one by then, and fastlane refuses it.
+    concurrency:
+      group: ${{ github.workflow }}-ios
+      queue: max
+    permissions:
+      contents: read
+    env: &release
+      BUILD: ${{ needs.protect.outputs.build }}
+      NOTES: ${{ inputs.notes }}
+      VERSION: ${{ needs.protect.outputs.version }}
+    steps:
+      - *checkout
+      - name: Check the build is still protected
+        run: &protected |
+          tag="$GITHUB_JOB-$GITHUB_REF_NAME"
+          git ls-remote --exit-code origin "refs/tags/$tag" ||
+            { echo "::error::$tag is gone, because this submission was refused, expired or replaced. Start a new one."; exit 1; }
+      - name: Set up fastlane
+        uses: ./.github/actions/setup-fastlane
+      - name: Submit the tested build to the App Store
+        env:
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+        working-directory: scripts/deploy
+        run: bundle exec fastlane ios submit
+
+  android:
+    needs: protect
+    if: fromJSON(inputs.notes).android
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: app-stores
+    concurrency:
+      group: ${{ github.workflow }}-android
+      queue: max
+    permissions:
+      contents: read
+      # Signs in to Google Play without a stored key.
+      id-token: write
+    env: *release
+    steps:
+      - *checkout
+      - name: Check the build is still protected
+        run: *protected
+      - name: Set up fastlane
+        uses: ./.github/actions/setup-fastlane
+      - name: Sign in to Google Play
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          service_account: ${{ secrets.GOOGLE_SERVICE_ACCOUNT }}
+          workload_identity_provider: ${{ secrets.GOOGLE_WORKLOAD_IDENTITY_PROVIDER }}
+      - name: Submit the tested build to Google Play
+        working-directory: scripts/deploy
+        run: bundle exec fastlane android submit
+
+  # Runs after a refused or expired approval too. When a newer submission cancels this one, that one cleans up.
+  clean:
+    needs: [protect, ios, android]
+    if: always() && needs.protect.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - *checkout
+      - *node
+      - *pnpm
+      - *install
+      - name: Stop protecting builds that never reached a store
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/deploy/store-tags.mts clean

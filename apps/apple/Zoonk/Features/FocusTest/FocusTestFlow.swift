@@ -50,6 +50,7 @@ struct FocusTestFlow: View {
   @State private var waitRound = 0
   /// The saves and answers: a test left during one does nothing when it answers.
   @State private var tasks = ScreenTasks()
+  @State private var update = TestUpdate()
   /// `startsTest`'s start ran; one that failed offers the test with its Start to try again.
   @State private var triedStart = false
   /// The goal's run while its questions are written, as the wait shows it.
@@ -64,7 +65,9 @@ struct FocusTestFlow: View {
 
   var body: some View {
     Group {
-      if let opening {
+      if update.isNeeded {
+        PracticeLoadFailureView(error: .updateNeeded) {}
+      } else if let opening {
         test(opening)
           .loads(opening, refreshable: false)
           .id(ObjectIdentifier(opening))
@@ -280,7 +283,8 @@ struct FocusTestFlow: View {
   /// Opens the next sitting; asked again, it answers with the one already open.
   private func start() async throws {
     visit.started()
-    try await show(try await store.startPlacementSitting(goalID: goalID))
+    try await show(
+      try await update.reading { try await store.startPlacementSitting(goalID: goalID) })
   }
 
   private func startOnOpen() async {
@@ -322,7 +326,8 @@ struct FocusTestFlow: View {
     } catch is CancellationError {
       throw CancellationError()
     } catch {
-      let current = FocusTestPhase(try await store.placement(goalID: goalID), opening: true)
+      let current = FocusTestPhase(
+        try await update.reading { try await store.placement(goalID: goalID) }, opening: true)
       guard current.sitting?.id != sitting?.id || current.sitting?.answered != sitting?.answered
       else {
         throw error
@@ -374,13 +379,15 @@ struct FocusTestFlow: View {
 
       let result: Components.Schemas.PlacementAnswerResult
       do {
-        result = try await store.answerPlacement(
-          goalID: goalID, itemID: asked.question.itemId, answer: answer,
-          duration: .milliseconds(sent.durationMs), attemptID: asked.sitting.id)
+        result = try await update.reading {
+          try await store.answerPlacement(
+            goalID: goalID, itemID: asked.question.itemId, answer: answer,
+            duration: .milliseconds(sent.durationMs), attemptID: asked.sitting.id)
+        }
       } catch is CancellationError {
         return
       } catch {
-        let read = try? await store.placement(goalID: goalID)
+        let read = try? await update.reading { try await store.placement(goalID: goalID) }
         guard !Task.isCancelled else { return }
         if let read {
           let current = FocusTestPhase(read, opening: true)
@@ -430,7 +437,9 @@ struct FocusTestFlow: View {
           return true
         }
 
-        if let placement = try? await store.placement(goalID: goalID), phase.readsForQuestions {
+        if let placement = try? await update.reading({ try await store.placement(goalID: goalID) }),
+          phase.readsForQuestions
+        {
           await arrive(at: placement, answered: answered)
         }
 

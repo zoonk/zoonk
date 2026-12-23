@@ -86,8 +86,7 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
       correct = try fields.decode(Int.self, forKey: .correct)
       total = try fields.decode(Int.self, forKey: .total)
       netScore = try fields.decodeIfPresent(Int.self, forKey: .netScore)
-      taskKind =
-        TaskKind(rawValue: try fields.decode(String.self, forKey: .taskKind)) ?? .practice
+      taskKind = try fields.decode(TaskKind.self, forKey: .taskKind)
       marks = try fields.decodeIfPresent([String].self, forKey: .marks)?.compactMap(Mark.init)
       mistakesFixed = try fields.decodeIfPresent(Int.self, forKey: .mistakesFixed)
       stage = try fields.decodeIfPresent(LessonStage.self, forKey: .stage)
@@ -95,24 +94,27 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
   }
 
   struct DuelOutcome: Decodable, Hashable, Sendable {
+    /// One this version doesn't know is neither a win nor a loss, so the beat is left out.
+    enum Outcome: String, Decodable, Sendable { case won, lost }
+
     let id: String
     let answered: Int
     let badgeId: String?
     let brainPower: Int
     let correct: Int
-    let outcome: String
+    let outcome: Outcome
     let passMark: Int
     let wins: Int?
     /// The stage this win completed.
     var completes: WonStage?
 
-    var won: Bool { outcome == "won" }
+    var won: Bool { outcome == .won }
   }
 
   struct Level: Decodable, Hashable, Sendable {
     let id: String
     let brainPower: Int
-    let color: String
+    let color: ProgressBelt
     let level: Int
   }
 
@@ -148,6 +150,8 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
       id = try fields.decode(String.self, forKey: .id)
       completed = try fields.decode([String].self, forKey: .completed)
         .compactMap(StudyMission.Kind.init(rawValue:))
+      // Only missions this version doesn't know: a screen of them would be empty.
+      guard !completed.isEmpty else { throw UnsupportedAPIEnum() }
       offered = try fields.decode([Lossy<StudyMission>].self, forKey: .offered)
         .compactMap(\.value)
     }
@@ -158,15 +162,19 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
   }
 
   struct MilestoneBeat: Decodable, Hashable, Sendable {
+    enum Kind: String, Decodable, Sendable {
+      case belt, buddyStage, glasses
+    }
+
     let id: String
     let key: String
     let milestoneId: String
-    let milestoneKind: String
+    let milestoneKind: Kind
     var beltStartBrainPower: Int?
-    var shownAt: String?
+    var shownAt: Date?
 
     var milestone: Milestone {
-      Milestone(id: milestoneId, key: key, kind: milestoneKind)
+      Milestone(id: milestoneId, key: key, kind: milestoneKind.rawValue)
     }
   }
 
@@ -174,7 +182,7 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
     let id: String
     let certificate: CertificateFacts
     let code: String
-    var shownAt: String?
+    var shownAt: Date?
   }
 
   /// The chapter a result finished, where the result carries no story of its block.
@@ -202,7 +210,7 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
 
   /// A finished block of a goal's path.
   struct Block: Decodable, Hashable, Sendable {
-    struct Stop: Decodable, Hashable, Sendable {
+    struct Stop: OmittableAPIContent, Hashable, Sendable {
       enum Status: String, Decodable, Sendable { case done, skipped, known }
 
       let kind: GoalStop.Kind
@@ -380,14 +388,14 @@ extension StoryBeat {
   static func shown(_ beats: [StoryBeat]) -> [StoryBeat] {
     let belts = Set(
       beats.compactMap { beat -> String? in
-        if case .milestone(let milestone) = beat, milestone.milestoneKind == "belt" {
+        if case .milestone(let milestone) = beat, milestone.milestoneKind == .belt {
           return milestone.key
         }
         return nil
       })
 
     return beats.filter { beat in
-      if case .level(let level) = beat { return !belts.contains(level.color) }
+      if case .level(let level) = beat { return !belts.contains(level.color.rawValue) }
       return true
     }
   }
@@ -402,11 +410,11 @@ extension StoryBeat {
   ) -> [StoryBeat] {
     var beats: [StoryBeat] = week.map { [.week($0)] } ?? []
 
-    if let level = day?.reached?.level {
+    if let level = day?.reached?.level, let color = ProgressBelt(rawValue: level.color) {
       beats.append(
         .level(
           Level(
-            id: "level:\(id)", brainPower: level.brainPower, color: level.color,
+            id: "level:\(id)", brainPower: level.brainPower, color: color,
             level: level.level)))
     }
 
@@ -421,12 +429,14 @@ extension StoryBeat {
             id: "missions:\(id)", completed: missions.completed, offered: missions.missions)))
     }
 
-    if let ceremony = day?.ceremony, ["belt", "buddyStage", "glasses"].contains(ceremony.kind) {
+    if let ceremony = day?.ceremony,
+      let kind = MilestoneBeat.Kind(rawValue: ceremony.kind)
+    {
       beats.append(
         .milestone(
           MilestoneBeat(
             id: "milestone:\(ceremony.id)", key: ceremony.key, milestoneId: ceremony.id,
-            milestoneKind: ceremony.kind)))
+            milestoneKind: kind)))
     }
 
     for certificate in day?.certificates ?? [] {

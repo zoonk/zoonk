@@ -5,8 +5,10 @@ import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
+import com.zoonk.android.data.unknownValue
 import com.zoonk.api.models.SkillOutline
 import com.zoonk.api.models.SkillOutlineChapter
+import com.zoonk.api.models.SkillOutlineGeneration
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -147,6 +149,21 @@ class FarTopicViewModelTest {
 
             assertEquals(2, api.plans)
             page.cancel()
+        }
+
+    @Test
+    fun aRequestAnsweredInANewWayReadsWhereTheLessonsAre() =
+        runTest(dispatcher) {
+            val (topics) = setUp()
+            topics.open(flask)
+            advanceUntilIdle()
+            api.writeOutline = { unknownValue<SkillOutlineGeneration>("SkillOutlineGeneration.status") }
+            api.outline = { SkillOutline(emptyList(), SkillOutline.Status.WRITING) }
+
+            topics.request()
+            advanceUntilIdle()
+
+            assertEquals(FarTopicShown.Writing, topics.sheet.value?.shown)
         }
 
     @Test

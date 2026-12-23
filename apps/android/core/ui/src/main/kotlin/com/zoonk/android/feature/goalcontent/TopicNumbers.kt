@@ -1,8 +1,9 @@
 package com.zoonk.android.feature.goalcontent
 
-// JavaScript's `\s` (main's patterns) also matches no-break and other Unicode spaces, which notices use.
-private const val SPACE = "[\\p{IsWhite_Space}\\uFEFF]"
-private const val NOT_SPACE = "[^\\p{IsWhite_Space}\\uFEFF]"
+import com.zoonk.android.ui.code.SPACE_CHARS
+
+private const val SPACE = "[$SPACE_CHARS]"
+private const val NOT_SPACE = "[^$SPACE_CHARS]"
 
 /** "1", "1.1", "5.7.": a notice's item number, never a year opening a topic ("2026 in numbers"). */
 private val ITEM_NUMBER = Regex("^$SPACE*(\\d{1,3}(?:\\.\\d{1,3})*)\\.?$SPACE+($NOT_SPACE.*)$", RegexOption.DOT_MATCHES_ALL)

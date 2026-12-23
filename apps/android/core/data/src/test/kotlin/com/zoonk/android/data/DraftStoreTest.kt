@@ -308,8 +308,10 @@ class DraftStoreTest {
             essay.flush()
             essay.saveDebounced(EssayDraft("refused by the timer"))
             advanceUntilIdle()
+            assertTrue(drafts.hasUnsaved)
             full = false
             essay.save(EssayDraft("written"))
+            assertFalse(drafts.hasUnsaved)
             assertEquals(emptyList<Throwable>(), crashes)
             assertEquals(EssayDraft("written"), essay.value.first())
         }
