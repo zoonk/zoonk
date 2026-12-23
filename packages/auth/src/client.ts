@@ -31,3 +31,20 @@ export async function logout() {
     globalThis.location.href = "/";
   }
 }
+
+/**
+ * The same, for whoever sits down next at a shared computer. It's done only when this app and central
+ * auth both answer that nobody is signed in: central auth would otherwise sign the last person back in.
+ */
+export async function endSessionForNextPerson(): Promise<boolean> {
+  await endSession();
+
+  const centralAuthClient = createAuthClient({ baseURL: new URL("/v1/auth", API_URL).href });
+
+  const answers = await Promise.all([
+    safeAsync(() => authClient.getSession({ query: { disableCookieCache: true } })),
+    safeAsync(() => centralAuthClient.getSession({ query: { disableCookieCache: true } })),
+  ]);
+
+  return answers.every(({ data }) => data !== null && data.error === null && data.data === null);
+}

@@ -1,4 +1,5 @@
 import "server-only";
+import { type SchoolReach as SchoolReachKind } from "@zoonk/db";
 import { type SchoolsDb } from "./in-schools";
 import { openOn } from "./school-day";
 import { type SchoolFacts } from "./school-facts";
@@ -43,20 +44,27 @@ type Input = {
   schools: readonly SchoolFacts[];
 };
 
-function listPeople({ places }: SchoolCaller): string[] {
-  return places.map(({ personId }) => personId);
-}
+type RoleRow = {
+  classId: string | null;
+  classSubjectId: string | null;
+  id: string;
+  personId: string;
+  reach: SchoolReachKind;
+  role: string;
+  schoolId: string;
+  studentId: string | null;
+};
 
-function getStaffReach(
-  role: {
-    classId: string | null;
-    classSubject: { classId: string; id: string } | null;
-    reach: string;
-    schoolId: string;
-    studentId: string | null;
-  },
-  schools: readonly SchoolFacts[],
-): StaffReach | null {
+type GuardianRow = {
+  adultId: string;
+  childId: string;
+  enrollments: OpenEnrollment[];
+  id: string;
+  maySee: boolean;
+  schoolId: string;
+};
+
+function getStaffReach(role: RoleRow, schools: readonly SchoolFacts[]): StaffReach | null {
   if (role.reach === "school") {
     return { kind: "school", schoolIds: [role.schoolId] };
   }
@@ -66,9 +74,9 @@ function getStaffReach(
     return { kind: "school", schoolIds: [role.schoolId, ...inside.map(({ id }) => id)] };
   }
 
-  if (role.classSubject) {
-    const { classId, id } = role.classSubject;
-    return { classId, classSubjectId: id, kind: "classSubject" };
+  if (role.classSubjectId && role.classId) {
+    const { classId, classSubjectId } = role;
+    return { classId, classSubjectId, kind: "classSubject" };
   }
 
   if (role.classId) {
@@ -78,75 +86,81 @@ function getStaffReach(
   return role.studentId ? { kind: "student", studentId: role.studentId } : null;
 }
 
-async function listStaffGrants({
+/**
+ * Every read and change starts here, so it's one trip to the database: the roles of these people that are
+ * live now, and the children they may see or hear about, with the classes each is in today.
+ */
+async function readRows({
+  caller,
   db,
   endedAfter,
   now,
-  personIds,
-  schools,
-}: Input & { personIds: string[] }): Promise<Grant[]> {
-  const roles = await db.schoolRole.findMany({
-    include: { classSubject: { select: { classId: true, id: true } } },
-    where: {
-      OR: [{ endsAt: null }, { endsAt: { gt: endedAfter ?? now } }],
-      personId: { in: personIds },
-      startsAt: { lte: now },
-    },
-  });
+}: Input & { caller: SchoolCaller }): Promise<{ guardians: GuardianRow[]; roles: RoleRow[] }> {
+  const personIds = caller.places.map(({ personId }) => personId);
 
+  const [rows] = await db.$queryRaw<{ guardians: GuardianRow[]; roles: RoleRow[] }[]>`
+    SELECT
+      COALESCE((
+        SELECT jsonb_agg(jsonb_build_object(
+          'id', role.id, 'schoolId', role.school_id, 'personId', role.person_id, 'role', role.role,
+          'reach', role.reach, 'classId', COALESCE(role.class_id, subject.class_id),
+          'classSubjectId', role.class_subject_id, 'studentId', role.student_id
+        ) ORDER BY role.id)
+        FROM school_roles role LEFT JOIN class_subjects subject ON subject.id = role.class_subject_id
+        WHERE role.person_id = ANY (${personIds}::uuid[]) AND role.starts_at <= ${now}::timestamp
+          AND (role.ends_at IS NULL OR role.ends_at > ${endedAfter ?? now}::timestamp)
+      ), '[]') AS roles,
+      COALESCE((
+        SELECT jsonb_agg(jsonb_build_object(
+          'id', guardian.id, 'schoolId', guardian.school_id, 'adultId', guardian.adult_id,
+          'childId', guardian.child_id, 'maySee', guardian.may_see,
+          'enrollments', COALESCE((
+            SELECT jsonb_agg(jsonb_build_object('id', enrollment.id, 'classId', enrollment.class_id))
+            FROM enrollments enrollment JOIN schools school ON school.id = enrollment.school_id
+            WHERE enrollment.person_id = guardian.child_id
+              AND enrollment.starts_on <= (${now}::timestamp AT TIME ZONE 'UTC' AT TIME ZONE school.time_zone)::date
+              AND (enrollment.ends_on IS NULL
+                OR enrollment.ends_on >= (${now}::timestamp AT TIME ZONE 'UTC' AT TIME ZONE school.time_zone)::date)
+          ), '[]')
+        ) ORDER BY guardian.id)
+        FROM guardians guardian
+        WHERE guardian.adult_id = ANY (${personIds}::uuid[]) AND (guardian.may_see OR guardian.gets_messages)
+      ), '[]') AS guardians`;
+
+  return rows ?? { guardians: [], roles: [] };
+}
+
+function toStaffGrants(roles: readonly RoleRow[], schools: readonly SchoolFacts[]): Grant[] {
   return roles.flatMap((role): Grant[] => {
     const reach = getStaffReach(role, schools);
+    const { id, personId, schoolId } = role;
 
     return reach
-      ? [
-          {
-            audience: "staff",
-            from: { roleId: role.id },
-            personId: role.personId,
-            reach,
-            role: role.role,
-            schoolId: role.schoolId,
-          },
-        ]
+      ? [{ audience: "staff", from: { roleId: id }, personId, reach, role: role.role, schoolId }]
       : [];
   });
 }
 
-async function listFamilyGrants({
-  caller,
-  db,
-  now,
-  schools,
-}: Input & { caller: SchoolCaller }): Promise<Grant[]> {
-  const guardians = await db.guardian.findMany({
-    include: {
-      child: {
-        select: {
-          enrollments: { select: { classId: true, id: true }, where: openOn({ now, schools }) },
-        },
-      },
-    },
-    where: { OR: [{ maySee: true }, { getsMessages: true }], adultId: { in: listPeople(caller) } },
-  });
-
+function toFamilyGrants(guardians: readonly GuardianRow[], caller: SchoolCaller): Grant[] {
   // A link opens its own message. Everything else waits for the contact to be proven.
   const linked = new Set(
     caller.places.flatMap(({ deliveryId, personId }) => (deliveryId ? [personId] : [])),
   );
 
-  const children = guardians.flatMap((guardian): Grant[] =>
-    guardian.maySee && !linked.has(guardian.adultId)
-      ? [
-          {
-            audience: "family",
-            childId: guardian.childId,
-            enrollments: guardian.child.enrollments,
-            from: { guardianId: guardian.id },
-            personId: guardian.adultId,
-            schoolId: guardian.schoolId,
-          },
-        ]
-      : [],
+  const children = guardians.flatMap(
+    ({ adultId, childId, enrollments, id, maySee, schoolId }): Grant[] =>
+      maySee && !linked.has(adultId)
+        ? [
+            {
+              audience: "family",
+              childId,
+              enrollments,
+              from: { guardianId: id },
+              personId: adultId,
+              schoolId,
+            },
+          ]
+        : [],
   );
 
   const recipients = caller.places.map(({ deliveryId = null, personId, schoolId }): Grant => ({
@@ -203,21 +217,16 @@ async function listStudentGrants({
 }
 
 /** Everything this caller may be here for, read fresh, with the schools they reach already named. */
-export async function listGrants({
-  caller,
-  ...input
-}: Input & { caller: SchoolCaller }): Promise<Grant[]> {
-  const personIds = listPeople(caller);
+export async function listGrants(input: Input & { caller: SchoolCaller }): Promise<Grant[]> {
+  const { caller, schools } = input;
 
   if (caller.kind === "student") {
+    const personIds = caller.places.map(({ personId }) => personId);
     return listStudentGrants({ ...input, personIds });
   }
 
-  if (caller.kind === "family") {
-    return listFamilyGrants({ ...input, caller });
-  }
-
-  // One transaction has one connection, so these take turns.
-  const staff = await listStaffGrants({ ...input, personIds });
-  return [...staff, ...(await listFamilyGrants({ ...input, caller }))];
+  const { guardians, roles } = await readRows(input);
+  const families = toFamilyGrants(guardians, caller);
+  // A family's session is a parent's, whatever else that parent is at the school.
+  return caller.kind === "adult" ? [...toStaffGrants(roles, schools), ...families] : families;
 }

@@ -10,8 +10,8 @@ import { getSchoolCaller } from "../../../../../../packages/core/src/schools/acc
 import {
   seededId,
   seededPersonId,
-  writeSchool,
-} from "../../../../../../packages/core/src/schools/seed/write-school";
+} from "../../../../../../packages/core/src/schools/seed/seeded-ids";
+import { writeSchool } from "../../../../../../packages/core/src/schools/seed/write-school";
 import {
   SCHOOL_SESSION_COOKIE,
   SCHOOL_SESSION_HEADER,

@@ -30,4 +30,5 @@ export async function signInNewPerson({
   });
 
   await context.addCookies(cookies);
+  return email;
 }

@@ -31,7 +31,7 @@ type Reach = { change?: OpenSchool; read: readonly string[] };
  */
 async function nameSchools(
   db: Pick<TransactionClient, "$executeRaw">,
-  { change, read }: Reach,
+  { change, isReadOnly = false, read }: Reach & { isReadOnly?: boolean },
 ): Promise<void> {
   if (change?.id === SHARED_LIBRARY) {
     throw new Error("The shared library isn't a school: use changeSharedLibrary.");
@@ -43,7 +43,8 @@ async function nameSchools(
     SELECT set_config('app.school_ids', ${ids}::uuid[]::text, true),
       set_config('app.school_id', ${change?.id ?? ""}, true),
       set_config('app.keeps_records', ${change?.keepsRecords ? "on" : "off"}, true),
-      set_config('role', 'zoonk_schools', true)`;
+      set_config('role', 'zoonk_schools', true),
+      CASE WHEN ${isReadOnly} THEN set_config('transaction_read_only', 'on', true) END`;
 }
 
 type Opening = { read: readonly string[]; writes: boolean };
@@ -59,11 +60,7 @@ function openTransaction<T>(
   run: (tx: TransactionClient) => Promise<T>,
 ): Promise<T> {
   return prisma.$transaction(async (tx) => {
-    if (!writes) {
-      await tx.$executeRaw`SET TRANSACTION READ ONLY`;
-    }
-
-    await nameSchools(tx, reach);
+    await nameSchools(tx, { ...reach, isReadOnly: !writes });
     const result = await run(tx);
 
     // Postgres turns the commit of a failed transaction into a rollback and says nothing, so code that

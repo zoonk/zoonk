@@ -43,4 +43,7 @@ One app for everyone in a school: teachers, students, families, the office and t
 - **Children use the signed-in screens,** so nothing in them counts visits or presses. Visit counts live only in `(site)/layout.tsx`.
 - **This is the only app whose pages may ask for the camera** (`next.config.ts`), to read cards and paper.
 - **Every school and person in a drawing or a test is made up,** and comes from several countries.
-- **Tests:** `pnpm e2e:schools`.
+- **Whose school a page shows** comes from `getCurrentSchool`, for its lists and its menu. A page about something finds its school from that thing, and an action names the school its form was drawn for, never the current one.
+- **A page nobody may open answers as one that isn't there:** `readyOrMissing` on the capability's answer. A menu shows only what `areas` has.
+- **A child's token never reaches page scripts.** It's an `HttpOnly` cookie on this host, read by core. Nothing here passes it to the API yet: what does goes through this app's proxy, by a short list, as `apps/sites` does.
+- **Tests:** `pnpm e2e:schools`. They sign in to the database as production does, never as a superuser. `makeSchool` writes one invented school for a test.
