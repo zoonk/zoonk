@@ -992,9 +992,9 @@ msgstr "A new lesson"
 
 #. Under the price of a new lesson.
 #: src/components/prices.tsx
-msgctxt "GXui0B"
-msgid "You pay once, and everybody can take it."
-msgstr "You pay once, and everybody can take it."
+msgctxt "sFJpSt"
+msgid "You pay once, however many people take it."
+msgstr "You pay once, however many people take it."
 
 #. On the prices of AI: a phone call with an AI customer, to practice a hard conversation.
 #: src/components/prices.tsx
