@@ -26,9 +26,11 @@ export const instant = {
       cookies: [
         { name: "__Secure-better-auth.session_token", value: null },
         { name: "better-auth.session_token", value: null },
+        { name: "tz", value: null },
       ],
       headers: [
         ["host", "schools.zoonk.com"],
+        ["x-vercel-ip-timezone", null],
         // A student's session in the phone app. In a browser it's a cookie, read from the whole header.
         ["x-zoonk-school-session", null],
         // Every session read looks for it, and only a company's site has it.
