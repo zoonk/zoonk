@@ -1,0 +1,253 @@
+import { type TransactionClient } from "@zoonk/db";
+import { isJsonObject } from "@zoonk/utils/json";
+import { type FixScope } from "../_utils/fix-scope";
+import { type Resolution, refuse } from "../_utils/resolved-change";
+import { organizationSet, productReleaseSet, productSet } from "./brand-rows";
+import { chapterArchive, courseArchive, lessonArchive } from "./company-content-archive";
+import { documentArchive, documentCreate, documentSet } from "./company-documents";
+import { buddyAnswerCreate, explanationCreate, questionCreate } from "./company-lesson-parts";
+import { openingCreate, openingSet } from "./company-openings";
+import { chapterCreate, courseCreate, lessonCreate } from "./company-outline";
+import { brandPageSet, brandSiteSet } from "./company-page";
+import { problemSet } from "./company-problems";
+import { productArchive, productCreate } from "./company-products";
+import {
+  buddyAnswerRemoval,
+  chapterMapRemoval,
+  drawingRemoval,
+  explanationRemoval,
+} from "./company-removals";
+import { courseCategories } from "./course-categories";
+import { courseEditions, unlinkEdition } from "./course-editions";
+import { courseRelease } from "./course-release";
+import { blueprintSet, cutoffSet, weightsSet } from "./exam-facts";
+import { examWordsSet } from "./exam-words";
+import { type FixHandler } from "./fix-handler";
+import { explanationsForget } from "./forget-explanations";
+import { itemSet } from "./item-content";
+import { itemReplace, itemRestore } from "./item-replace";
+import { itemSetReplace, itemSetRestore } from "./item-set";
+import { lessonPlanSet } from "./lesson-plan";
+import { lessonRewrite } from "./lesson-rewrite";
+import { lessonSetScreens } from "./lesson-screens/handler";
+import { lessonSentenceSet, lessonWordSet } from "./lesson-vocabulary";
+import { levelTestSet } from "./level-test";
+import { mindMapSet } from "./mind-map";
+import { stepAttachPicture, stepDetachPicture } from "./pictures";
+import { explanationSet, itemRetire, itemUnretire } from "./practice";
+import { pronunciationSet } from "./pronunciation";
+import { stepSetOptions } from "./screen-options";
+import { stepSet } from "./screens";
+import {
+  lessonSourcesSet,
+  sourceNoticeSet,
+  sourceSet,
+  stepCitationSet,
+  stepSourcesSet,
+} from "./shared-sources";
+import { mediaAltSet, scenarioSet, skillSet, tutorAnswerSet } from "./shared-text";
+import { standaloneMindMapSet } from "./standalone-mind-map";
+import { examGraph, languageGraph } from "./structure-graphs";
+import { chapterLessons, courseChapters } from "./structure-placements";
+import { chapterSkills, lessonSkills, skillPrerequisites } from "./structure-skills";
+import { chapterSet, courseSet, lessonSet } from "./text-rows";
+import { sentenceMerge, wordMerge } from "./vocabulary-merge";
+import {
+  sentenceRestoreClip,
+  sentenceRevoice,
+  wordRestoreClip,
+  wordRevoice,
+} from "./vocabulary-revoice";
+import { sentenceSet, wordSet } from "./vocabulary-rows";
+
+/**
+ * Every model and operation a content fix can change. Adding one is adding its handler here: its
+ * proposal schema, `staff models` rules, checks, write, inverse and effects all live in it.
+ */
+export const FIX_HANDLERS = [
+  skillSet,
+  scenarioSet,
+  tutorAnswerSet,
+  mediaAltSet,
+  blueprintSet,
+  examWordsSet,
+  cutoffSet,
+  weightsSet,
+  sourceSet,
+  sourceNoticeSet,
+  stepCitationSet,
+  lessonSourcesSet,
+  stepSourcesSet,
+  mindMapSet,
+  standaloneMindMapSet,
+  itemSetReplace,
+  itemSetRestore,
+  courseSet,
+  chapterSet,
+  lessonSet,
+  lessonPlanSet,
+  lessonSetScreens,
+  stepSet,
+  stepDetachPicture,
+  stepAttachPicture,
+  explanationSet,
+  itemRetire,
+  itemUnretire,
+  itemSet,
+  itemReplace,
+  itemRestore,
+  levelTestSet,
+  wordSet,
+  wordMerge,
+  wordRevoice,
+  pronunciationSet,
+  lessonWordSet,
+  sentenceSet,
+  sentenceMerge,
+  sentenceRevoice,
+  lessonSentenceSet,
+  stepSetOptions,
+  courseChapters,
+  chapterLessons,
+  chapterSkills,
+  lessonSkills,
+  skillPrerequisites,
+  examGraph,
+  languageGraph,
+  wordRestoreClip,
+  sentenceRestoreClip,
+  courseCategories,
+  courseEditions,
+  unlinkEdition,
+  productSet,
+  productReleaseSet,
+  organizationSet,
+  brandPageSet,
+  brandSiteSet,
+  productCreate,
+  productArchive.archive,
+  productArchive.restore,
+  courseRelease,
+  lessonRewrite,
+  courseCreate,
+  courseArchive.archive,
+  courseArchive.restore,
+  chapterCreate,
+  chapterArchive.archive,
+  chapterArchive.restore,
+  lessonCreate,
+  lessonArchive.archive,
+  lessonArchive.restore,
+  documentCreate,
+  documentSet,
+  documentArchive.archive,
+  documentArchive.restore,
+  openingCreate,
+  openingSet,
+  problemSet,
+  buddyAnswerCreate,
+  buddyAnswerRemoval.remove,
+  buddyAnswerRemoval.putBack,
+  explanationCreate,
+  explanationRemoval.remove,
+  explanationRemoval.putBack,
+  explanationsForget,
+  drawingRemoval.remove,
+  drawingRemoval.putBack,
+  chapterMapRemoval.remove,
+  chapterMapRemoval.putBack,
+  questionCreate,
+] as const;
+
+type FixableModels = ReadonlyMap<
+  string,
+  (Omit<NonNullable<FixHandler["proposal"]>, "company"> & { operation: string })[]
+>;
+
+function describeOperation({ op, proposal }: FixHandler, scope: FixScope["kind"]) {
+  if (!proposal) {
+    return [];
+  }
+
+  const { company, ...staff } = proposal;
+  return [{ ...staff, ...(scope === "company" && company), operation: op }];
+}
+
+function isOpenTo({ audience }: FixHandler, scope: FixScope["kind"]): boolean {
+  return audience === "everyone" || audience === scope;
+}
+
+function listFixableModels(scope: FixScope["kind"]): FixableModels {
+  const open = FIX_HANDLERS.filter((handler: FixHandler) => isOpenTo(handler, scope));
+
+  return new Map(
+    [...new Set(open.map((handler) => handler.model))].map((model) => [
+      model,
+      open.flatMap((handler: FixHandler) =>
+        handler.model === model ? describeOperation(handler, scope) : [],
+      ),
+    ]),
+  );
+}
+
+/** What `pnpm zoonk staff models` tells an agent it may propose for each model. */
+export const FIXABLE_MODELS = listFixableModels("staff");
+
+/** What a company's team, or its AI, may change of its own. */
+export const COMPANY_MODELS = listFixableModels("company");
+
+export function findStoredHandler(change: { model: string; op: string }): FixHandler {
+  const handler = FIX_HANDLERS.find(
+    (candidate: FixHandler) => candidate.model === change.model && candidate.op === change.op,
+  );
+
+  if (!handler) {
+    throw new Error(`No content fix handler for ${change.model} ${change.op}`);
+  }
+
+  return handler;
+}
+
+function describeOperations(model: string, scope: FixScope): string {
+  const models = scope.kind === "staff" ? FIXABLE_MODELS : COMPANY_MODELS;
+  const operations = models.get(model)?.map((operation) => operation.operation) ?? [];
+
+  if (operations.length > 0) {
+    return `${model} takes ${operations.join(", ")}.`;
+  }
+
+  return scope.kind === "staff"
+    ? `${model} isn't fixable. Run pnpm zoonk staff models to see what is.`
+    : `${model} can't change here. You can change ${[...models.keys()].toSorted().join(", ")}.`;
+}
+
+/** A proposed change names its model and carries one operation's key, such as `set` or `retire`. */
+export function prepareProposedChange(
+  db: TransactionClient,
+  change: unknown,
+  scope: FixScope,
+): Promise<Resolution<unknown>> {
+  if (!isJsonObject(change) || typeof change.model !== "string") {
+    return Promise.resolve(refuse("Each change is { model, id, <operation> }."));
+  }
+
+  const { model } = change;
+
+  const handlers = FIX_HANDLERS.filter(
+    (handler: FixHandler) =>
+      handler.model === model &&
+      isOpenTo(handler, scope.kind) &&
+      handler.proposal &&
+      handler.op in change,
+  );
+
+  const [handler] = handlers;
+
+  if (!handler || handlers.length > 1) {
+    return Promise.resolve(
+      refuse(`A change carries one operation. ${describeOperations(model, scope)}`),
+    );
+  }
+
+  return handler.propose(db, change, scope);
+}

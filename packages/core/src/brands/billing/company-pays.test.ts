@@ -1,0 +1,634 @@
+import { randomUUID } from "node:crypto";
+import { type AiGeneration } from "@zoonk/ai/provenance/ai-generation-sink";
+import { prisma } from "@zoonk/db";
+import { anonymizeLearnerRecords } from "@zoonk/db/anonymous-records";
+import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
+import { MS_PER_DAY, MS_PER_HOUR } from "@zoonk/utils/date";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  TEST_AI_PRICE,
+  companyLearner,
+  companyLesson,
+  getBillPeriod,
+  listCharges,
+  payingCompany,
+  setAiPrice,
+} from "../../_test-utils/company-learner";
+import { mockSession } from "../../_test-utils/mock-session";
+import { logAiCall } from "../../ai-calls/ai-call-log";
+import { countActiveGoals } from "../../entitlements/_utils/active-goals-left";
+import { readGuestSpentMicros } from "../../entitlements/_utils/guest-spend-budget";
+import { claimUsageFor } from "../../entitlements/claim-usage";
+import { findActiveGoalLimit } from "../../goals/_utils/goal-status";
+import { completeLibraryLesson } from "../../lesson-player/complete-library-lesson";
+import { startLibraryLesson } from "../../lesson-player/start-library-lesson";
+import { requestLessonGenerationFor } from "../../lookahead/request-lesson-generation";
+import { FINISHED_LESSON_MICROS, LESSON_HOLD_MICROS } from "./_utils/bill-amounts";
+import { settleFinishedLesson } from "./charges";
+import { holdLessonWriting } from "./hold-lesson-writing";
+import { placeHolds, settleHold } from "./holds";
+
+function call({
+  costUsd = 0.01,
+  holdId,
+  ...rest
+}: Partial<AiGeneration> & { costUsd?: number | null; holdId?: string | null }): AiGeneration {
+  return {
+    context: { ...(holdId && { holdId }) },
+    provenance: {
+      costUsd: costUsd ?? undefined,
+      generatedAt: new Date().toISOString(),
+      latencyMs: 10,
+      model: "openai/gpt-6-sol",
+      promptVersion: "1",
+      provider: "openai",
+      requestedModel: "openai/gpt-6-sol",
+      runId: randomUUID(),
+      usage: {},
+    },
+    task: "lesson-content",
+    ...rest,
+  };
+}
+
+function findStart({ lessonId, userId }: { lessonId: string; userId: string }) {
+  return prisma.usageRecord.findUnique({
+    where: { userUsageTarget: { kind: "lessonStart", targetId: lessonId, userId } },
+  });
+}
+
+function start({
+  goalId,
+  lessonId,
+  userId,
+}: {
+  goalId?: string;
+  lessonId: string;
+  userId: string;
+}) {
+  return claimUsageFor({ kind: "lessonStart", subject: { goalId }, targetId: lessonId, userId });
+}
+
+async function study({
+  goalId,
+  lessonId,
+  userId,
+}: {
+  goalId: string;
+  lessonId: string;
+  userId: string;
+}) {
+  mockSession(userId);
+  const started = await startLibraryLesson({ input: { goalId, timeZone: "UTC" }, lessonId });
+
+  if (started.status !== "started") {
+    throw new Error(`Expected a started run, got ${started.status}`);
+  }
+
+  return () => {
+    mockSession(userId);
+
+    return completeLibraryLesson({
+      input: { runId: started.run.runId, timeZone: "UTC" },
+      lessonId,
+    });
+  };
+}
+
+describe("what a company pays for", () => {
+  beforeEach(() => setAiPrice());
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.useRealTimers();
+  });
+
+  it("pays for its own lesson in its own plan, apart from the learner's allowance", async () => {
+    const { organizationId } = await payingCompany();
+    const lesson = await companyLesson({ organizationId });
+    const { goal, user } = await companyLearner({ lessonIds: [lesson.id], organizationId });
+    await usageRecordsFixture({ count: 20, kind: "lessonStart", userId: user.id });
+
+    await expect(
+      start({ goalId: goal.id, lessonId: lesson.id, userId: user.id }),
+    ).resolves.toMatchObject({ status: "allowed" });
+
+    await expect(findStart({ lessonId: lesson.id, userId: user.id })).resolves.toMatchObject({
+      sponsorOrganizationId: organizationId,
+    });
+
+    await expect(getBillPeriod(organizationId)).resolves.toMatchObject({
+      reservedMicros: BigInt(FINISHED_LESSON_MICROS),
+      settledMicros: 0n,
+    });
+  });
+
+  it("never pays for a lesson or goal that isn't its own, or for someone it doesn't know", async () => {
+    const [company, other] = await Promise.all([payingCompany(), payingCompany()]);
+    const { organizationId } = company;
+
+    const [own, foreign, outside, general] = await Promise.all([
+      companyLesson({ organizationId }),
+      companyLesson({ organizationId: other.organizationId }),
+      companyLesson({ organizationId }),
+      companyLesson({ organizationId: null }),
+    ]);
+
+    const [learner, stranger, guest] = await Promise.all([
+      companyLearner({ lessonIds: [own.id, foreign.id, general.id], organizationId }),
+      companyLearner({ consented: false, lessonIds: [own.id], organizationId }),
+      companyLearner({ lessonIds: [own.id], organizationId }),
+    ]);
+
+    await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.user.id } });
+
+    const personal = await goalFixture({ userId: learner.user.id });
+    await planFixture({ goalId: personal.id, items: [{ kind: "lesson", lessonId: own.id }] });
+
+    const asks = [
+      { goalId: learner.goal.id, lessonId: foreign.id, userId: learner.user.id },
+      { goalId: learner.goal.id, lessonId: general.id, userId: learner.user.id },
+      { goalId: learner.goal.id, lessonId: outside.id, userId: learner.user.id },
+      { goalId: stranger.goal.id, lessonId: own.id, userId: stranger.user.id },
+      { goalId: guest.goal.id, lessonId: own.id, userId: guest.user.id },
+      { goalId: stranger.goal.id, lessonId: own.id, userId: learner.user.id },
+      { goalId: personal.id, lessonId: own.id, userId: learner.user.id },
+    ];
+
+    for (const ask of asks) {
+      // oxlint-disable-next-line no-await-in-loop -- The last three ask for the same learner's lesson.
+      await start(ask);
+    }
+
+    await expect(
+      prisma.brandHold.count({
+        where: { organizationId: { in: [organizationId, other.organizationId] } },
+      }),
+    ).resolves.toBe(0);
+  });
+
+  it.each([
+    { change: "no price is set", prepare: async () => setAiPrice(null) },
+    {
+      change: "the plan ended",
+      prepare: (id: string) =>
+        prisma.subscription.updateMany({
+          data: { endedAt: new Date(), status: "canceled" },
+          where: { referenceId: id },
+        }),
+    },
+    {
+      change: "a renewal failed more than a week ago",
+      prepare: (id: string) =>
+        prisma.subscription.updateMany({
+          data: { periodStart: new Date(Date.now() - 8 * MS_PER_DAY), status: "past_due" },
+          where: { referenceId: id },
+        }),
+    },
+  ])("leaves the start to the learner's own plan when $change", async ({ prepare }) => {
+    const { organizationId } = await payingCompany();
+    const lesson = await companyLesson({ organizationId });
+    const { goal, user } = await companyLearner({ lessonIds: [lesson.id], organizationId });
+    await prepare(organizationId);
+
+    await start({ goalId: goal.id, lessonId: lesson.id, userId: user.id });
+
+    await expect(findStart({ lessonId: lesson.id, userId: user.id })).resolves.toMatchObject({
+      sponsorOrganizationId: null,
+    });
+  });
+
+  it("writes one lesson once for two people at the same moment, and bills both finishes", async () => {
+    const { organizationId } = await payingCompany();
+    const lesson = await companyLesson({ organizationId, written: false });
+
+    const people = await Promise.all([
+      companyLearner({ lessonIds: [lesson.id], organizationId }),
+      companyLearner({ lessonIds: [lesson.id], organizationId }),
+    ]);
+
+    await Promise.all(
+      people.map(({ user }) =>
+        requestLessonGenerationFor({ lessonId: lesson.id, userId: user.id }),
+      ),
+    );
+
+    const holdIds = await Promise.all(
+      people.map(({ goal, user }) =>
+        holdLessonWriting({ goalId: goal.id, lessonId: lesson.id, userId: user.id }),
+      ),
+    );
+
+    expect(new Set(holdIds).size).toBe(1);
+
+    await expect(getBillPeriod(organizationId)).resolves.toMatchObject({
+      reservedMicros: BigInt(LESSON_HOLD_MICROS),
+    });
+
+    await logAiCall(call({ costUsd: 0.2, holdId: holdIds[0] }));
+    await settleHold(holdIds[0] ?? "");
+
+    await prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id: lesson.id } });
+
+    for (const { goal, user } of people) {
+      // oxlint-disable-next-line no-await-in-loop -- One mocked session at a time.
+      const finish = await study({ goalId: goal.id, lessonId: lesson.id, userId: user.id });
+      // oxlint-disable-next-line no-await-in-loop -- The second call repeats the first's request.
+      await Promise.all([finish(), finish()]);
+    }
+
+    const charges = await listCharges(organizationId);
+
+    expect(charges.map(({ amountMicros, kind }) => [kind, amountMicros])).toStrictEqual([
+      ["ai", 200_000 * TEST_AI_PRICE],
+      ["lesson", FINISHED_LESSON_MICROS],
+      ["lesson", FINISHED_LESSON_MICROS],
+    ]);
+
+    await expect(getBillPeriod(organizationId)).resolves.toMatchObject({
+      reservedMicros: 0n,
+      settledMicros: BigInt(200_000 * TEST_AI_PRICE + 2 * FINISHED_LESSON_MICROS),
+    });
+  });
+
+  it("bills a finish once per person ever, and never one that person finished before anywhere", async () => {
+    const { organizationId } = await payingCompany();
+
+    const [again, before] = await Promise.all([
+      companyLesson({ organizationId }),
+      companyLesson({ organizationId }),
+    ]);
+
+    const { goal, user } = await companyLearner({
+      lessonIds: [again.id, before.id],
+      organizationId,
+    });
+
+    const own = await goalFixture({ timezone: "UTC", userId: user.id });
+    await planFixture({ goalId: own.id, items: [{ kind: "lesson", lessonId: before.id }] });
+
+    const runs = [
+      { goalId: own.id, lessonId: before.id },
+      { goalId: goal.id, lessonId: before.id },
+      { goalId: goal.id, lessonId: again.id },
+      { goalId: goal.id, lessonId: again.id },
+    ];
+
+    for (const run of runs) {
+      // oxlint-disable-next-line no-await-in-loop -- Each run follows the one before.
+      const finish = await study({ ...run, userId: user.id });
+
+      // oxlint-disable-next-line no-await-in-loop -- Each run follows the one before.
+      await expect(finish()).resolves.toMatchObject({ status: "completed" });
+    }
+
+    await expect(listCharges(organizationId)).resolves.toMatchObject([
+      { kind: "lesson", lessonId: again.id },
+    ]);
+  });
+
+  it("never pays for a finish in the learner's own plan, nor for the same lesson after it", async () => {
+    const { organizationId } = await payingCompany();
+    const lesson = await companyLesson({ organizationId });
+    const { goal, user } = await companyLearner({ lessonIds: [lesson.id], organizationId });
+    const own = await goalFixture({ timezone: "UTC", userId: user.id });
+    await planFixture({ goalId: own.id, items: [{ kind: "lesson", lessonId: lesson.id }] });
+
+    const run = { lessonId: lesson.id, userId: user.id };
+    const finishForCompany = await study({ ...run, goalId: goal.id });
+    const finishOwn = await study({ ...run, goalId: own.id });
+
+    await expect(getBillPeriod(organizationId)).resolves.toMatchObject({
+      reservedMicros: BigInt(FINISHED_LESSON_MICROS),
+    });
+
+    await expect(finishOwn()).resolves.toMatchObject({ status: "completed" });
+
+    await expect(getBillPeriod(organizationId)).resolves.toMatchObject({ reservedMicros: 0n });
+
+    await expect(finishForCompany()).resolves.toMatchObject({ status: "completed" });
+    await expect(listCharges(organizationId)).resolves.toStrictEqual([]);
+  });
+
+  it("keeps the bill whole and names nobody on it once a learner deletes their account", async () => {
+    const { organizationId } = await payingCompany();
+    const lesson = await companyLesson({ organizationId });
+
+    const [leaving, staying] = await Promise.all([
+      companyLearner({ lessonIds: [lesson.id], organizationId }),
+      companyLearner({ lessonIds: [lesson.id], organizationId }),
+    ]);
+
+    for (const { goal, user } of [leaving, staying]) {
+      // oxlint-disable-next-line no-await-in-loop -- One mocked session at a time.
+      const finish = await study({ goalId: goal.id, lessonId: lesson.id, userId: user.id });
+      // oxlint-disable-next-line no-await-in-loop -- One mocked session at a time.
+      await finish();
+    }
+
+    const userId = leaving.user.id;
+
+    const open = await prisma.$transaction((tx) =>
+      placeHolds(tx, {
+        asks: [{ id: randomUUID(), micros: 50_000, work: "call" }],
+        goalId: leaving.goal.id,
+        now: new Date(),
+        organizationId,
+        userId,
+      }),
+    );
+
+    const before = await getBillPeriod(organizationId);
+
+    await prisma.$transaction((transaction) =>
+      anonymizeLearnerRecords({ emails: [], transaction, userIds: [userId] }),
+    );
+
+    await expect(getBillPeriod(organizationId)).resolves.toStrictEqual(before);
+
+    const retry = {
+      finishedAt: new Date(),
+      isFirstEver: true,
+      lessonId: lesson.id,
+      organizationId,
+    };
+
+    await prisma.$transaction((tx) => settleFinishedLesson(tx, { ...retry, userId }));
+
+    await prisma.$transaction((tx) =>
+      settleFinishedLesson(tx, { ...retry, userId: staying.user.id }),
+    );
+
+    // An answer that was still being written is saved after its learner left.
+    await prisma.user.delete({ where: { id: userId } });
+    const late = call({ holdId: open.status === "held" ? open.ids[0] : null });
+
+    await logAiCall({
+      ...late,
+      context: { ...late.context, distinctId: userId, goalId: leaving.goal.id },
+    });
+
+    const [charges, holds] = await Promise.all([
+      listCharges(organizationId),
+      prisma.brandHold.findMany({ where: { organizationId } }),
+    ]);
+
+    expect(charges.map(({ kind }) => kind)).toStrictEqual(["lesson", "lesson", "ai"]);
+    expect(charges.every(({ periodId }) => periodId === before.id)).toBe(true);
+    expect(holds.filter((hold) => hold.userId === staying.user.id)).toHaveLength(1);
+
+    const bill = JSON.stringify([charges, holds]);
+
+    expect(bill).not.toContain(userId);
+    expect(bill).not.toContain(leaving.goal.id);
+  });
+
+  it("lets only as many new lessons start as the limit still holds", async () => {
+    // $49 of plan and room for three finishes at ten cents.
+    const { organizationId } = await payingCompany({ limit: 49.35 });
+    const lesson = await companyLesson({ organizationId });
+
+    const people = await Promise.all(
+      Array.from({ length: 10 }, () => companyLearner({ lessonIds: [lesson.id], organizationId })),
+    );
+
+    const decisions = await Promise.all(
+      people.map(({ goal, user }) =>
+        start({ goalId: goal.id, lessonId: lesson.id, userId: user.id }),
+      ),
+    );
+
+    expect(decisions.map(({ status }) => status)).toStrictEqual(people.map(() => "allowed"));
+
+    await expect(
+      prisma.usageRecord.count({
+        where: { sponsorOrganizationId: organizationId, targetId: lesson.id },
+      }),
+    ).resolves.toBe(3);
+
+    const period = await getBillPeriod(organizationId);
+
+    expect(period.reservedMicros).toBe(300_000n);
+
+    await expect(
+      prisma.brandBillNotice.findMany({ where: { periodId: period.id } }),
+    ).resolves.toMatchObject([{ kind: "limitReached" }]);
+  });
+
+  it("writes ten new lessons a day for one person at most, however fast they ask", async () => {
+    const { organizationId } = await payingCompany();
+
+    const [written, ...lessons] = await Promise.all([
+      companyLesson({ organizationId }),
+      ...Array.from({ length: 12 }, () => companyLesson({ organizationId, written: false })),
+    ]);
+
+    const lessonIds = [written, ...lessons].map(({ id }) => id);
+
+    const [person, other] = await Promise.all([
+      companyLearner({ lessonIds, organizationId }),
+      companyLearner({ lessonIds, organizationId }),
+    ]);
+
+    const ask = ({ goal, user }: typeof person, lessonId: string, generated = true) =>
+      claimUsageFor({
+        generated,
+        kind: "lessonStart",
+        subject: { goalId: goal.id },
+        targetId: lessonId,
+        userId: user.id,
+      });
+
+    const decisions = await Promise.all(lessons.map(({ id }) => ask(person, id)));
+    const paidFor = { sponsorOrganizationId: organizationId, userId: person.user.id };
+
+    // Past ten they go on as if the company weren't paying, on their own plan.
+    expect(decisions.map(({ status }) => status)).toStrictEqual(lessons.map(() => "allowed"));
+    await expect(prisma.usageRecord.count({ where: paidFor })).resolves.toBe(10);
+
+    await start({ goalId: person.goal.id, lessonId: written.id, userId: person.user.id });
+
+    await expect(prisma.usageRecord.count({ where: paidFor })).resolves.toBe(11);
+
+    const own = await prisma.usageRecord.findFirstOrThrow({
+      where: { sponsorOrganizationId: null, userId: person.user.id },
+    });
+
+    await ask(other, own.targetId);
+
+    await expect(
+      findStart({ lessonId: own.targetId, userId: other.user.id }),
+    ).resolves.toMatchObject({ sponsorOrganizationId: organizationId });
+  });
+
+  it("starts three plans a day for one person at most", async () => {
+    const { organizationId } = await payingCompany();
+    const { user } = await companyLearner({ lessonIds: [], organizationId });
+
+    const plans = await prisma.$transaction(async (tx) => {
+      const placed = [];
+
+      for (let plan = 0; plan < 4; plan += 1) {
+        placed.push(
+          // oxlint-disable-next-line no-await-in-loop -- Each counts the one before.
+          await placeHolds(tx, {
+            asks: [{ id: randomUUID(), micros: 10_000, work: "goal" }],
+            now: new Date(),
+            organizationId,
+            userId: user.id,
+          }),
+        );
+      }
+
+      return placed.map(({ status }) => status);
+    });
+
+    expect(plans).toStrictEqual(["held", "held", "held", "personFull"]);
+  });
+
+  it("absorbs what a started lesson costs past the limit", async () => {
+    const { organizationId } = await payingCompany({ limit: 49.8 });
+    const lesson = await companyLesson({ organizationId, written: false });
+    const { goal, user } = await companyLearner({ lessonIds: [lesson.id], organizationId });
+
+    const holdId = await holdLessonWriting({
+      goalId: goal.id,
+      lessonId: lesson.id,
+      userId: user.id,
+    });
+
+    await logAiCall(call({ costUsd: 0.25, holdId }));
+    await logAiCall(call({ costUsd: 0.25, holdId }));
+
+    const period = await getBillPeriod(organizationId);
+
+    expect(period.settledMicros).toBe(800_000n);
+  });
+
+  it("charges only calls that answered, each once, and never an unknown cost", async () => {
+    const { organizationId } = await payingCompany();
+    const lesson = await companyLesson({ organizationId, written: false });
+    const { goal, user } = await companyLearner({ lessonIds: [lesson.id], organizationId });
+
+    const holdId = await holdLessonWriting({
+      goalId: goal.id,
+      lessonId: lesson.id,
+      userId: user.id,
+    });
+
+    const answered = call({ costUsd: 0.01, holdId });
+    const lost = call({ holdId });
+
+    await logAiCall({ ...answered, pending: true });
+    await logAiCall({ ...lost, pending: true });
+    await logAiCall(answered);
+    await logAiCall(call({ failed: true, holdId }));
+    await logAiCall(call({ costUsd: null, holdId }));
+    await logAiCall(call({ holdId: null }));
+
+    await expect(listCharges(organizationId)).resolves.toMatchObject([
+      { amountMicros: 10_000 * TEST_AI_PRICE, sourceKey: answered.provenance.runId },
+    ]);
+
+    await expect(
+      prisma.aiCall.findMany({ where: { payerOrganizationId: organizationId } }),
+    ).resolves.toHaveLength(4);
+  });
+
+  it("fails the caller when a company's call can't be saved", async () => {
+    await expect(logAiCall(call({ holdId: randomUUID() }))).rejects.toThrow();
+  });
+
+  it("keeps a company's goal out of the learner's own three, and resumes it past them", async () => {
+    const { organizationId } = await payingCompany();
+    const { goal, user } = await companyLearner({ lessonIds: [], organizationId });
+    const targetId = goal.id;
+
+    await expect(
+      claimUsageFor({ kind: "goal", subject: { goalId: targetId }, targetId, userId: user.id }),
+    ).resolves.toMatchObject({ holdId: expect.any(String), status: "allowed" });
+
+    await expect(countActiveGoals({ userId: user.id })).resolves.toBe(0);
+
+    await Promise.all([1, 2, 3].map(() => goalFixture({ userId: user.id })));
+
+    await expect(findActiveGoalLimit({ goalId: targetId, userId: user.id })).resolves.toBeNull();
+  });
+
+  it("spends a company's guests from that company's day, a small one until it's claimed", async () => {
+    const sites = await Promise.all([
+      brandSiteFixture(),
+      brandSiteFixture({ site: { claimedAt: null } }),
+    ]);
+
+    const organizationIds = sites.map(({ organization }) => organization.id);
+    const shared = await readGuestSpentMicros(new Date());
+
+    const admitted = await Promise.all(
+      organizationIds.map(async (organizationId) => {
+        const lesson = await companyLesson({ organizationId, written: false });
+
+        const guests = await Promise.all(
+          Array.from({ length: 12 }, () =>
+            companyLearner({ lessonIds: [lesson.id], organizationId }),
+          ),
+        );
+
+        await prisma.user.updateMany({
+          data: { isAnonymous: true },
+          where: { id: { in: guests.map(({ user }) => user.id) } },
+        });
+
+        const decisions = await Promise.all(
+          guests.map(({ goal, user }) =>
+            claimUsageFor({
+              generated: true,
+              kind: "lessonStart",
+              subject: { goalId: goal.id },
+              targetId: lesson.id,
+              userId: user.id,
+            }),
+          ),
+        );
+
+        return decisions.filter(({ status }) => status === "allowed").length;
+      }),
+    );
+
+    // Twelve lessons fit a claimed page's day; a page nobody claimed stops at ten.
+    expect(admitted).toStrictEqual([12, 10]);
+    await expect(readGuestSpentMicros(new Date())).resolves.toBe(shared);
+
+    await expect(
+      prisma.brandHold.count({ where: { organizationId: { in: organizationIds } } }),
+    ).resolves.toBe(0);
+  });
+
+  it("gives back what work that never ran still holds", async () => {
+    const { organizationId } = await payingCompany({ limit: 49.8 });
+
+    const [dead, waiting] = await Promise.all([
+      companyLesson({ organizationId, written: false }),
+      companyLesson({ organizationId, written: false }),
+    ]);
+
+    const { goal, user } = await companyLearner({
+      lessonIds: [dead.id, waiting.id],
+      organizationId,
+    });
+
+    const learner = { goalId: goal.id, userId: user.id };
+    const holdId = await holdLessonWriting({ ...learner, lessonId: dead.id });
+
+    await expect(holdLessonWriting({ ...learner, lessonId: waiting.id })).resolves.toBeNull();
+
+    await prisma.brandHold.update({
+      data: { createdAt: new Date(Date.now() - 25 * MS_PER_HOUR) },
+      where: { id: holdId ?? "" },
+    });
+
+    await expect(holdLessonWriting({ ...learner, lessonId: waiting.id })).resolves.not.toBeNull();
+  });
+});

@@ -34,6 +34,10 @@ val AppRoute.screen: String
 
             is AppRoute.Speaking -> "speaking"
 
+            AppRoute.Brands -> "following"
+
+            is AppRoute.Ask -> "ask"
+
             AppRoute.Settings, AppRoute.Preferences, AppRoute.PrivacySettings, AppRoute.Reminders,
             AppRoute.AboutYou, is AppRoute.ProfileQuestionEdit,
             -> "settings"
@@ -60,7 +64,7 @@ val AppRoute.screen: String
 
             is AppRoute.Catalog -> "courses"
 
-            is AppRoute.CatalogCourse, is AppRoute.CatalogChapter, is AppRoute.CatalogLesson -> "b"
+            is AppRoute.CatalogCourse, is AppRoute.CatalogChapter, is AppRoute.CatalogLesson, is AppRoute.Brand, is AppRoute.Job -> "b"
 
             is AppRoute.StartGoal, is AppRoute.GoalSetup, is AppRoute.CourseStart -> "start"
 

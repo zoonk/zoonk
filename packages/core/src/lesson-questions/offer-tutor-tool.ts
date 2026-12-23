@@ -14,6 +14,7 @@ import { getScenarioRegion } from "../language/conversations/_utils/unit-scenari
 import { loadDoneUnitIds } from "../language/units/can-do-events";
 import { findCurrentUnit, loadLanguageUnits } from "../language/units/language-units";
 import { loadGoalPlan } from "../learner/_utils/goal-skill-graph";
+import { getLearnerScope } from "../learner/_utils/learner-scope";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { countSkippableItems, getChapterSkills } from "../learner/test-out/_utils/chapter-items";
@@ -21,7 +22,6 @@ import { loadBlockedTestOutChapters } from "../learner/test-out/_utils/offer-eli
 import { getGoalPath } from "../plans/get-goal-plan";
 import { getSkillArea } from "../plans/path/graph-areas";
 import { parsePlanGraph } from "../plans/path/plan-state";
-import { getSession } from "../users/get-session";
 import { findAnsweringQuestion } from "./_utils/answering-question";
 import {
   offerCountry,
@@ -267,9 +267,9 @@ export async function offerTutorTool({
   revision: number;
   tool: TutorTool;
 }): Promise<TutorToolResult> {
-  const session = await getSession();
+  const learner = await getLearnerScope();
 
-  if (!session) {
+  if (!learner) {
     return { status: "unauthorized" };
   }
 
@@ -277,7 +277,7 @@ export async function offerTutorTool({
     return { status: "notFound" };
   }
 
-  const asked = await findAnsweringQuestion({ questionId, revision, userId: session.user.id });
+  const asked = await findAnsweringQuestion({ learner, questionId, revision });
 
   if (!asked) {
     return { status: "notFound" };
@@ -297,7 +297,7 @@ export async function offerTutorTool({
     return result;
   }
 
-  return writeLearnerChange<TutorToolResult>({ userId: session.user.id }, async (tx) => {
+  return writeLearnerChange<TutorToolResult>({ userId: learner.userId }, async (tx) => {
     const answering = await tx.lessonQuestion.findFirst({
       select: { toolOffer: true },
       where: { generationRevision: revision, id: questionId, status: "running" },

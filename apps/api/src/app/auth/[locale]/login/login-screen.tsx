@@ -23,9 +23,19 @@ function linkTo(href: string) {
  * the CDN serves the whole form at once; only the way back streams in after it.
  */
 export async function LoginScreen({
+  company,
   expired,
   searchParams,
 }: {
+  /** The company whose site sent the person, with how its own screen starts. */
+  company?: {
+    /** The website it proved is its own, since it writes its name itself. */
+    domain: string | null;
+    logo: ReactNode;
+    name: string;
+    notice: ReactNode;
+    title: string;
+  };
   expired: boolean;
   searchParams: Promise<{ redirectTo?: string | string[] }>;
 }) {
@@ -33,12 +43,19 @@ export async function LoginScreen({
   const appUrl = searchParams.then((params) => getReturnAppUrl(readRedirectTo(params.redirectTo)));
 
   return (
-    <AuthFrame appUrl={appUrl}>
+    <AuthFrame appName={company?.name} appUrl={appUrl} logo={company?.logo}>
       <InlineScript script={USAGE_DATA_SCRIPT} />
 
       <Login>
         <AuthHeader>
-          <AuthTitle>{t("Log in or create an account")}</AuthTitle>
+          {company && (
+            <AuthDescription className="mb-2 wrap-anywhere">
+              <span className="text-foreground font-medium">{company.name}</span>
+              {company.domain && <span className="block">{company.domain}</span>}
+            </AuthDescription>
+          )}
+          <AuthTitle>{company?.title ?? t("Log in or create an account")}</AuthTitle>
+          {company?.notice}
 
           {expired && (
             <AuthDescription className="text-destructive-text" role="status">

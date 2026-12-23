@@ -7,14 +7,16 @@ import {
   type PasskeyApprovalOptions,
   passkeyAssertionSchema,
 } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { getContentFixApprovalOptions } from "@zoonk/core/staff/content-fixes/decide-content-fix";
-import { proposeContentFixRevertInAdmin } from "@zoonk/core/staff/content-fixes/propose-content-fix";
+import { getContentFixApprovalOptions } from "@zoonk/core/content-fixes/decide-content-fix";
+import { proposeContentFixRevertInAdmin } from "@zoonk/core/content-fixes/propose-content-fix";
 import {
   rejectContentFix,
   rejectContentFixBatch,
-} from "@zoonk/core/staff/content-fixes/reject-content-fix";
+} from "@zoonk/core/content-fixes/reject-content-fix";
 import { parseFormField } from "@zoonk/utils/form";
+import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -28,13 +30,21 @@ export type ApprovalStart =
   | { options: PasskeyApprovalOptions; status: "ready" }
   | { status: "changed" | "failed" | "needsPasskey" };
 
+const selectionSchema = z.object({ batchId: uuidSchema(), fixIds: z.array(uuidSchema()) });
+const approvalSchema = z.object({ assertion: passkeyAssertionSchema, batchId: uuidSchema() });
+
 /** The challenge is stored on the selected fixes; only applying them has to run in the API. */
-export async function startContentFixApprovalAction(input: {
-  batchId: string;
-  fixIds: string[];
-}): Promise<ApprovalStart> {
+export async function startContentFixApprovalAction(
+  input: Unchecked<{ batchId: string; fixIds: string[] }>,
+): Promise<ApprovalStart> {
   await assertAdmin();
-  const result = await getContentFixApprovalOptions(input);
+  const parsed = selectionSchema.safeParse(input);
+
+  if (!parsed.success) {
+    return { status: "failed" };
+  }
+
+  const result = await getContentFixApprovalOptions(parsed.data);
 
   if (result.status === "ready" || result.status === "needsPasskey") {
     return result;
@@ -71,10 +81,6 @@ async function decideInApi({
 }): Promise<ApprovalOutcome> {
   const session = await assertAdmin();
 
-  if (!isUuid(batchId)) {
-    return { status: "failed" };
-  }
-
   const response = await postAdminApi({
     body,
     path: `/v1/content-fix-batches/${batchId}/decisions`,
@@ -94,31 +100,34 @@ async function decideInApi({
   return decision.data;
 }
 
-export async function approveContentFixesAction(input: {
-  assertion: unknown;
-  batchId: string;
-}): Promise<ApprovalOutcome> {
-  const assertion = passkeyAssertionSchema.safeParse(input.assertion);
+export async function approveContentFixesAction(
+  input: Unchecked<{ assertion: unknown; batchId: string }>,
+): Promise<ApprovalOutcome> {
+  const parsed = approvalSchema.safeParse(input);
 
-  return assertion.success
-    ? decideInApi({
-        batchId: input.batchId,
-        body: { assertion: assertion.data, decision: "approve" },
-      })
-    : { status: "failed" };
+  if (!parsed.success) {
+    return { status: "failed" };
+  }
+
+  const { assertion, batchId } = parsed.data;
+  return decideInApi({ batchId, body: { assertion, decision: "approve" } });
 }
 
 /** Finishes what this approver already approved with a passkey, such as after a crash. */
-export async function resumeContentFixesAction(batchId: string): Promise<ApprovalOutcome> {
-  return decideInApi({ batchId, body: { decision: "resume" } });
+export async function resumeContentFixesAction(
+  batchId: Unchecked<string>,
+): Promise<ApprovalOutcome> {
+  return isUuid(batchId)
+    ? decideInApi({ batchId, body: { decision: "resume" } })
+    : { status: "failed" };
 }
 
 export async function rejectContentFixAction(
-  previousState: AdminActionState,
+  _previousState: AdminActionState,
   formData: FormData,
 ): Promise<AdminActionState> {
   await assertAdmin();
-  const submissionId = previousState.submissionId + 1;
+  const submissionId = Date.now();
   const result = await rejectContentFix(parseFormField(formData, "fixId") ?? "");
 
   if (result.status !== "decided") {
@@ -132,11 +141,11 @@ export async function rejectContentFixAction(
 export type BatchRejectState = AdminActionState & { rejected: number | null };
 
 export async function rejectContentFixBatchAction(
-  previousState: BatchRejectState,
+  _previousState: BatchRejectState,
   formData: FormData,
 ): Promise<BatchRejectState> {
   await assertAdmin();
-  const submissionId = previousState.submissionId + 1;
+  const submissionId = Date.now();
   const result = await rejectContentFixBatch(parseFormField(formData, "batchId") ?? "");
 
   if (result.status !== "decided") {
@@ -156,11 +165,11 @@ export async function rejectContentFixBatchAction(
  * secret to start background work itself.
  */
 export async function retryContentFixMediaAction(
-  previousState: AdminActionState,
+  _previousState: AdminActionState,
   formData: FormData,
 ): Promise<AdminActionState> {
   const session = await assertAdmin();
-  const submissionId = previousState.submissionId + 1;
+  const submissionId = Date.now();
   const fixId = parseFormField(formData, "fixId") ?? "";
 
   const response = isUuid(fixId)
@@ -183,7 +192,7 @@ export async function retryContentFixMediaAction(
 }
 
 export async function revertContentFixAction(
-  previousState: AdminActionState,
+  _previousState: AdminActionState,
   formData: FormData,
 ): Promise<AdminActionState> {
   await assertAdmin();
@@ -205,6 +214,6 @@ export async function revertContentFixAction(
       "message" in result
         ? result.message
         : "Couldn't propose the revert. Reload the page and try again.",
-    submissionId: previousState.submissionId + 1,
+    submissionId: Date.now(),
   };
 }

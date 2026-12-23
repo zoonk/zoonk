@@ -25,7 +25,10 @@ export function VarietyOffer({
 
   return (
     <ApplyOfferCard
-      applyLabel={t("Apply")}
+      applyLabel={t({
+        description: "[setting] Turns on what the tutor suggested.",
+        message: "Apply",
+      })}
       description={
         varietyNote({ language, region, taughtRegion }) ??
         t({

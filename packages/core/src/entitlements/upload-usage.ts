@@ -5,10 +5,10 @@ import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag } from "../cache/tags";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
-import { getSession } from "../users/get-session";
+import { getLearnerSession } from "../users/get-session";
 import { claimUsageInTransaction } from "./_utils/claim-usage-in-transaction";
 import { getEntitlementViewer } from "./_utils/entitlement-viewer";
-import { refundGuestSpend } from "./_utils/guest-spend-budget";
+import { findGuestHome, refundGuestSpend } from "./_utils/guest-spend-budget";
 import { lockUsageForViewer } from "./_utils/usage-lock";
 import { getUsagePeriodStarts } from "./_utils/usage-periods";
 import { type UsageDecision } from "./contract";
@@ -176,7 +176,7 @@ export async function releaseUpload(
   recordId: string,
   { signing = false }: { signing?: boolean } = {},
 ) {
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return;
@@ -219,6 +219,7 @@ export async function releaseUpload(
       await refundGuestSpend({
         costMicros: hold.guestSpendMicros,
         now: hold.createdAt,
+        organizationId: session.site?.organizationId ?? (await findGuestHome(transaction, userId)),
         transaction,
       });
     }

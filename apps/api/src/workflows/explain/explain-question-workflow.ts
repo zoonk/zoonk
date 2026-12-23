@@ -4,6 +4,7 @@ import { getImageScope } from "@zoonk/core/library/lessons/image-scope";
 import { WORKFLOW_ERROR_STEP } from "@zoonk/core/workflows/steps";
 import { getWorkflowMetadata } from "workflow";
 import { start } from "workflow/api";
+import { asGoalLearner } from "../_shared/as-goal-learner";
 import { ExpectedRunFailureError } from "../_shared/expected-run-failure";
 import { trackGenerationFailedStep } from "../_shared/generation-failed-step";
 import { repeatUntil } from "../_shared/repeat-until";
@@ -66,7 +67,7 @@ async function saveAndDraw({
 
   const imageScope = getImageScope({
     owner: ownerId ? { isAnonymous: goal.isGuest } : null,
-    ownerId,
+    visibility: ownerId ? "private" : "public",
   });
 
   if (saved.status === "saved" && imageScope) {
@@ -95,6 +96,7 @@ async function linkGoFurther({
       language: goal.language,
       ownerId: null,
       targetLanguage: null,
+      teamId: null,
     };
 
     await start(courseOutlineWorkflow, [
@@ -171,6 +173,8 @@ async function finish(result: ExplainQuestionResult): Promise<void> {
 
 type Answer = { goFurther?: () => Promise<void>; result: ExplainQuestionResult };
 
+type AnswerRun = { platform?: AnalyticsPlatform | null; workflowRunId: string };
+
 /**
  * A question about the learner's own page: written from what the page says and kept private, with
  * no search for anyone's explanation and nothing public made from it, such as a course to go further.
@@ -210,27 +214,12 @@ async function answerFromMaterial({
   return { result: { goalId: goal.id, lessonId: saved.lessonId, status: "ready" } };
 }
 
-async function answer({
-  goalId,
+async function writeAnswer({
+  goal,
   platform,
   workflowRunId,
-}: {
-  goalId: string;
-  platform?: AnalyticsPlatform | null;
-  workflowRunId: string;
-}): Promise<Answer> {
-  await recordGoalRunStep({ generationId: workflowRunId, goalId });
-
-  const goal = await loadExplainGoalStep(goalId);
-
-  if (!goal || goal.answered) {
-    return { result: { goalId, lessonId: null, status: goal ? "ready" : "missing" } };
-  }
-
-  if (goal.declined) {
-    return { result: { goalId, lessonId: null, status: "declined" } };
-  }
-
+}: AnswerRun & { goal: WriteContext["goal"] }): Promise<Answer> {
+  const goalId = goal.id;
   const context = { analytics: { distinctId: goal.userId, goalId, platform }, workflowRunId };
 
   if (goal.sourceIds.length > 0) {
@@ -302,6 +291,25 @@ async function answer({
   return { result: { goalId, lessonId: saved.lessonId, status: "ready" } };
 }
 
+async function answer({ goalId, ...run }: AnswerRun & { goalId: string }): Promise<Answer> {
+  const goal = await loadExplainGoalStep(goalId);
+
+  if (!goal || goal.answered) {
+    return { result: { goalId, lessonId: null, status: goal ? "ready" : "missing" } };
+  }
+
+  if (goal.declined) {
+    return { result: { goalId, lessonId: null, status: "declined" } };
+  }
+
+  return asGoalLearner({
+    again: () => answer({ goalId, ...run }),
+    goalId,
+    run: () => writeAnswer({ goal, ...run }),
+    userId: goal.userId,
+  });
+}
+
 export function getExplainQuestionToken(goalId: string): string {
   return `explain:${goalId}`;
 }
@@ -316,6 +324,8 @@ export async function explainQuestionWorkflow({
   "use workflow";
 
   const { workflowRunId } = getWorkflowMetadata();
+
+  await recordGoalRunStep({ generationId: workflowRunId, goalId });
 
   const { goFurther, result } = await answer({ goalId, platform, workflowRunId }).catch(
     async (error: unknown) => {

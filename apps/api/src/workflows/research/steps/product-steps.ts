@@ -35,6 +35,7 @@ import {
 } from "@zoonk/core/library/products/product-sites";
 import { readProductSources } from "@zoonk/core/library/products/read-product-sources";
 import {
+  ClaimedBrandError,
   type ProductResearch,
   saveProductResearch,
 } from "@zoonk/core/library/products/save-product-research";
@@ -262,10 +263,20 @@ export async function saveProductResearchStep({
 }: {
   learnerRelease: string | null;
   research: ProductResearch;
-}): Promise<{ link: GoalProductLink; organizationId: string }> {
+}): Promise<{ link: GoalProductLink; organizationId: string } | null> {
   "use step";
 
-  const saved = await saveProductResearch(research);
+  const saved = await saveProductResearch(research).catch((error: unknown) => {
+    if (error instanceof ClaimedBrandError) {
+      return null;
+    }
+
+    throw error;
+  });
+
+  if (!saved) {
+    return null;
+  }
 
   return {
     link: linkSavedProduct({

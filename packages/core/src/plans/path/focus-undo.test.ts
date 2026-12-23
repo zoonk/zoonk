@@ -2,6 +2,12 @@ import { prisma } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
+import {
+  approve,
+  proposeFix,
+  signInApprover,
+  signInProposer,
+} from "../../content-fixes/_test-utils/content-fix-steps";
 import { type OwedFollowUp } from "../../follow-ups/follow-up-contract";
 import { endFollowUp, listFollowUps } from "../../follow-ups/follow-up-rows";
 import { saveExamWords } from "../../library/exams/words/exam-words-store";
@@ -9,12 +15,6 @@ import { toExamText } from "../../library/exams/words/learner-exam";
 import { toWrittenPartText } from "../../library/exams/words/written-part-word";
 import { listGoalPreparation } from "../../lookahead/goal-preparation";
 import { seedPathPersonaCopy } from "../../seed/seed";
-import {
-  approve,
-  proposeFix,
-  signInApprover,
-  signInProposer,
-} from "../../staff/content-fixes/_test-utils/content-fix-steps";
 import { changeGoalPath } from "../change-goal-plan";
 import { refreshGoalPath } from "../refresh-goal-path";
 import { decidePathChange } from "./decide-path-change";

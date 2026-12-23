@@ -1,6 +1,7 @@
 import "server-only";
 import { extractPastQuestions } from "@zoonk/ai/tasks/items/past-questions";
 import { type ContentAnalytics, toContentAnalytics } from "../generation/content-analytics";
+import { EVERYONE } from "../private-to";
 import { type PastPaperTarget, loadPastPaperText, savePastQuestions } from "./past-questions";
 
 /** A first set per paper: enough real questions for weeks of practice. */
@@ -23,7 +24,7 @@ export async function importPastQuestions({
   }
 
   const { data, provenance } = await extractPastQuestions({
-    analytics: toContentAnalytics({ analytics, scope: { ownerId: null }, workflowRunId }),
+    analytics: toContentAnalytics({ analytics, scope: EVERYONE, workflowRunId }),
     count: QUESTIONS_PER_PAPER,
     country: target.country,
     exam: target.exam,

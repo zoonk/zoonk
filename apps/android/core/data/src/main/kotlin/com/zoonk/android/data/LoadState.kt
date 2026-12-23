@@ -37,6 +37,7 @@ enum class DataDomain {
     Allowance,
     BuddyConversations,
     Certificates,
+    FollowedBrands,
     Goals,
     LearnerModel,
     LearningProfile,

@@ -1,0 +1,321 @@
+/*
+ * The pieces a page of ours that sells is built from, over `posters.css` and `site-frame.css`: its
+ * first screen, a rail's room, an idea, the questions and the phone's menu.
+ */
+
+/* ================= a page's first screen ================= */
+.st-split {
+  min-height: calc(860 * var(--u) - var(--st-header));
+
+  & .st-bar {
+    width: min(calc(580 * var(--u)), 100%);
+  }
+
+  @media (width < 64rem) {
+    min-height: calc(var(--hero-phone, 0) * var(--u) - var(--st-header));
+
+    & > .st-words {
+      padding-top: calc(28 * var(--u));
+    }
+
+    & .st-bar {
+      width: 100%;
+    }
+  }
+}
+
+.st-start {
+  margin-top: calc(40 * var(--u));
+
+  & > .st-note {
+    margin-top: 16px;
+  }
+
+  @media (width < 64rem) {
+    margin-top: 26px;
+  }
+}
+
+.st-center-hero {
+  z-index: 6;
+  min-height: calc(var(--hero-h, 0) * var(--u) - var(--st-header));
+  padding-top: calc(64 * var(--u));
+
+  @media (width >= 64rem) {
+    padding-bottom: calc(var(--hero-foot, 0) * var(--u));
+  }
+
+  @media (width < 64rem) {
+    min-height: 0;
+    padding-top: calc(28 * var(--u));
+  }
+}
+
+/* With no scene under them, the words keep clear of the next field's shoulders. */
+.st-center-hero:last-child {
+  @media (width < 64rem) {
+    padding-bottom: calc(var(--st-shoulder) + 24px);
+  }
+}
+
+/* What lies around a first screen's words, behind them. */
+.st-behind {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+
+  @media (width < 64rem) {
+    position: relative;
+    order: 1;
+    margin-top: calc(16 * var(--u));
+  }
+}
+
+/* Between the pieces on both sides, a longer language keeps its two lines at a smaller size. */
+.st-behind ~ .st-center-hero .st-headline:is(:lang(es), :lang(fr), :lang(it)) {
+  @media (width >= 64rem) {
+    --fit: 0.7;
+  }
+}
+
+.st-field:has(> .st-behind) {
+  @media (width < 64rem) {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+/* ================= an idea, a rail and a link to more ================= */
+.st-rail-head {
+  padding-block: calc(80 * var(--u)) calc(28 * var(--u));
+
+  @media (width < 64rem) {
+    padding-block: calc(56 * var(--u)) calc(18 * var(--u));
+  }
+}
+
+.st-rail-foot {
+  height: calc(90 * var(--u));
+}
+
+/* An idea's headline shares its row with a scene, so it's a step smaller than a section's own. */
+h2.st-idea-title {
+  --size: 74;
+
+  @media (width < 64rem) {
+    --size: 44;
+  }
+}
+
+.st-idea-link {
+  margin-top: 24px;
+}
+
+.st-more {
+  @apply hit-area;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  border-radius: 8px;
+  outline: none;
+
+  & svg {
+    width: 16px;
+    height: 16px;
+    color: var(--st-accent);
+    stroke-width: 2.25;
+  }
+
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--st-accent);
+  }
+}
+
+/* A slider drawn by the browser, as tall as a finger. */
+.st-range {
+  display: block;
+  width: 100%;
+  height: 44px;
+  accent-color: var(--st-ink);
+  cursor: grab;
+}
+
+/* ================= questions ================= */
+.st-faq {
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  align-items: start;
+  column-gap: 24px;
+
+  & .st-faq-help {
+    margin-top: 16px;
+
+    & a {
+      color: var(--st-ink);
+    }
+  }
+
+  @media (width < 64rem) {
+    display: block;
+
+    & .st-qs {
+      margin-top: 32px;
+    }
+  }
+}
+
+.st-qs {
+  border-top: 2px solid var(--st-line);
+
+  & > details {
+    padding: 0;
+    border: 0;
+    border-bottom: 2px solid var(--st-line);
+
+    & > summary {
+      position: relative;
+      display: block;
+      padding: 26px 40px 26px 0;
+      border-radius: 0;
+      font-size: 22px;
+      line-height: 28px;
+      font-weight: 640;
+      letter-spacing: -0.032em;
+      color: var(--st-ink);
+      box-shadow: none;
+
+      & > [data-slot="line-marker"],
+      & > :last-child:not(:first-child) {
+        display: none;
+      }
+
+      /* A plus that loses its upright when open. */
+      &::before,
+      &::after {
+        content: "";
+        position: absolute;
+        right: 3px;
+        top: 50%;
+        width: 16px;
+        height: 2.5px;
+        margin-top: -1.25px;
+        border-radius: 2px;
+        background: var(--st-accent);
+      }
+
+      &::after {
+        transform: rotate(90deg);
+      }
+
+      &:focus-visible {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+    }
+
+    &[open] > summary::after {
+      display: none;
+    }
+
+    & > div {
+      padding: 0 0 26px;
+    }
+
+    & > div p {
+      max-width: 38rem;
+      padding: 0;
+      font-size: 17px;
+      line-height: 26px;
+      color: var(--st-muted);
+      text-wrap: pretty;
+    }
+
+    & > div a {
+      color: var(--st-ink);
+    }
+
+    @media (width < 64rem) {
+      & > summary {
+        padding-block: 20px;
+        font-size: 19px;
+        line-height: 25px;
+      }
+
+      & > div p {
+        font-size: 16px;
+        line-height: 24px;
+      }
+    }
+  }
+}
+
+/* ================= the phone's menu ================= */
+.st-sheet {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--st-paper);
+  color: var(--st-ink);
+
+  &[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &::backdrop {
+    background: transparent;
+  }
+}
+
+.st-sheet-top {
+  flex: none;
+  height: var(--st-header);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.st-sheet-nav {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-top: 12px;
+}
+
+.st-acc {
+  border-bottom: 1px solid var(--st-line);
+}
+
+.st-acc-link {
+  display: flex;
+  align-items: center;
+  height: 64px;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  outline: none;
+
+  &:focus-visible {
+    text-decoration: underline;
+  }
+}
+
+.st-button-ghost {
+  background: var(--st-surface);
+  color: var(--st-ink);
+  box-shadow: inset 0 0 0 1px var(--st-line);
+}

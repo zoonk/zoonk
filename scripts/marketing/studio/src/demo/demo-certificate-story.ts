@@ -1,7 +1,7 @@
 import { getExampleTargetLanguage } from "@/components/demo/demo-certificate-story";
 import "server-only";
-import { getAppLocale } from "@/i18n/locale";
 import { type CertificateFacts } from "@zoonk/core/certificates/certificate-contract";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getExtracted } from "next-intl/server";
 
 const EARNED_ON = "2026-11-20";

@@ -204,8 +204,8 @@ export async function lookUpSubjectProgress({
   const [answers, mistakes] = await Promise.all([
     loadAnswers({ since, skillIds, userId: goal.userId }),
     loadPracticeMistakes({
+      goal,
       skillIds: getMistakeSkillIds(plan.skills).filter((id) => skillIds.includes(id)),
-      userId: goal.userId,
     }),
   ]);
 

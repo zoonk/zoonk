@@ -125,6 +125,15 @@ model Goal {
   onboardingDraftId          String?                 @map("onboarding_draft_id") @db.Uuid
   onboardingDraft            OnboardingDraft?        @relation(fields: [onboardingDraftId], references: [id], onDelete: SetNull)
   onboardingPlace            Int?                    @map("onboarding_place") @db.SmallInt
+  /// The company whose site, profile or opening the goal started on, once the learner saw its notice.
+  /// Only core writes it. A goal started on zoonk.com that uses a company's course has none, so the
+  /// company never hears of it.
+  organizationId             String?                 @map("organization_id") @db.Uuid
+  organization               Organization?           @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  brandProblemId             String?                 @map("brand_problem_id") @db.Uuid
+  brandProblem               BrandProblem?           @relation(fields: [brandProblemId], references: [id], onDelete: SetNull)
+  brandOpeningId             String?                 @map("brand_opening_id") @db.Uuid
+  brandOpening               BrandOpening?           @relation(fields: [brandOpeningId], references: [id], onDelete: SetNull)
   generationRunId            String?                 @map("generation_run_id")
   /// Asking for research again follows this run instead of paying again, unless it failed.
   researchRunId              String?                 @map("research_run_id")
@@ -151,6 +160,7 @@ model Goal {
   testOuts                   TestOut[]
   sayings                    LearnerSaying[]
   teachingChanges            TeachingChange[]
+  currentFor                 BrandPerson[]
 
   @@index([userId, status])
   @@index([examBlueprintId])
@@ -160,6 +170,9 @@ model Goal {
   @@index([productId])
   @@index([productReleaseId])
   @@index([onboardingDraftId, onboardingPlace])
+  @@index([organizationId, createdAt], map: "goals_organization_id_created_at_idx", where: raw("organization_id IS NOT NULL"))
+  @@index([brandProblemId], map: "goals_brand_problem_id_idx", where: raw("brand_problem_id IS NOT NULL"))
+  @@index([brandOpeningId], map: "goals_brand_opening_id_idx", where: raw("brand_opening_id IS NOT NULL"))
   @@map("goals")
 }
 

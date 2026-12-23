@@ -6,6 +6,7 @@ import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { z } from "zod";
 import { markLearnerChanged } from "../../learner/_utils/mark-learner-changed";
 import { NOT_A_CAPSULE } from "../../lesson-player/_utils/lesson-runs";
+import { readGoalOrganizationId } from "../../lesson-player/_utils/resumable-run";
 import {
   finishLessonChapters,
   readFinishedChapter,
@@ -158,6 +159,7 @@ async function markLessonBlockDone({
       const { languageGoals, planItemIds } = await completeLessonPlanItems(tx, {
         lessonId,
         now,
+        runOrganizationId: await readGoalOrganizationId(tx, goalId),
         userId,
       });
 

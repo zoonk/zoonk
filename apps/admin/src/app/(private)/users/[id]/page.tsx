@@ -8,12 +8,12 @@ import {
 import { AdminNotice } from "@/components/admin-notice";
 import { AdminSectionSkeleton } from "@/components/admin-section";
 import { AdminRecordTabs, readAdminTab } from "@/components/admin-tabs";
-import { AdminUserAvatar } from "@/components/admin-user-avatar";
 import { getUser } from "@/data/users/get-user";
 import { getUserSubscriptions } from "@/data/users/get-user-subscriptions";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { capitalize, formatDate } from "@/lib/format";
 import { getLearnerLabel } from "@/lib/learner-label";
+import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -166,7 +166,7 @@ async function UserHeader({ userId }: { userId: string }) {
         lastActive && `Last active ${formatDate(lastActive, { timeZone })}`,
         `Joined ${formatDate(user.createdAt, { timeZone })}`,
       ]}
-      mark={<AdminUserAvatar size="default" user={user} />}
+      mark={<PersonAvatar person={user} size="default" />}
       menu={
         <UserActionsMenu
           analyticsDisabled={user.analyticsDisabled}

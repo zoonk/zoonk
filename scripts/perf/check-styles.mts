@@ -4,7 +4,14 @@ import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { gzipSync } from "node:zlib";
-import { siteSheetList, writeSiteSheetSources } from "../../apps/main/site-sheet.ts";
+import {
+  siteSheetList as mainList,
+  writeSiteSheetSources as writeMainSheet,
+} from "../../apps/main/site-sheet.ts";
+import {
+  siteSheetList as sitesList,
+  writeSiteSheetSources as writeSitesSheet,
+} from "../../apps/sites/site-sheet.ts";
 import { writeKitSources } from "../../packages/ui/src/sheet-sources.ts";
 import { builtDocumentProblems } from "./styles-built.mts";
 import { budgetProblems, scopedSheetProblems, sourceProblems } from "./styles.mts";
@@ -64,24 +71,30 @@ function restoreAtExit(lists: string[]) {
   });
 }
 
-/** Main's public pages block on their own sheet and not on the app's utilities; both must agree. */
-function checkSiteSheet() {
-  const { full, sheet, unscanned, unstyled } = writeSiteSheetSources();
+/** A page outside the learner's app blocks on its app's own small sheet and not on the whole utilities; both must agree. */
+const SCOPED_SHEETS = [
+  { list: mainList, write: writeMainSheet },
+  { list: sitesList, write: writeSitesSheet },
+];
+
+function checkScopedSheet({ write }: (typeof SCOPED_SHEETS)[number]) {
+  const { full, sheet, unscanned, unstyled } = write();
+  const [fullName, scopedName] = [relative(root, full), relative(root, sheet)];
 
   return [
     ...unstyled.map(
       (document) =>
-        `apps/main/src/app/${document} draws with no utilities. Import "@/app/utilities.css" in its layout, or public-site.css for a page in the public frame.`,
+        `${join(fullName.split(sep).slice(0, 2).join(sep), "src/app", document)} draws with no utilities. Import ${fullName} in its layout, or ${scopedName} for a page outside the learner's app.`,
     ),
     ...unscanned.map(
       (name) =>
-        `A public page draws ${name}, whose classes utilities.css scans from node_modules and public-site.css doesn't. Give public-site.css the same @source.`,
+        `A page of ${scopedName} draws ${name}, whose classes ${fullName} scans from node_modules and it doesn't. Give it the same @source.`,
     ),
     ...scopedSheetProblems({
       full: compile({ minify: false, sheet: full }).toString(),
-      fullName: relative(root, full),
+      fullName,
       scoped: compile({ minify: false, sheet }).toString(),
-      scopedName: relative(root, sheet),
+      scopedName,
     }),
   ];
 }
@@ -100,9 +113,13 @@ function checkSources() {
     .filter((where) => readFileSync(join(root, where), "utf8").includes(`./${KIT_LIST}`))
     .map((where) => join(root, dirname(where), "../.."));
 
-  restoreAtExit([siteSheetList, ...kitApps.map((app) => join(app, "src/app", KIT_LIST))]);
+  restoreAtExit([
+    ...SCOPED_SHEETS.map(({ list }) => list),
+    ...kitApps.map((app) => join(app, "src/app", KIT_LIST)),
+  ]);
+
   kitApps.forEach((app) => writeKitSources({ app }));
-  problems.push(...checkSiteSheet());
+  problems.push(...SCOPED_SHEETS.flatMap((sheet) => checkScopedSheet(sheet)));
 
   const apps = new Set<string>();
   const sheets = globSync(["apps/*/src/**/*.css", "packages/*/src/**/*.css"], { cwd: root });

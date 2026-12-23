@@ -30,6 +30,12 @@ test("central login keeps its form on an error and rejects a revoked cached sess
     await expect(page.getByLabel("Email")).toBeVisible();
     await expect(page.getByText("Logging in took too long. Try again.")).toBeVisible();
 
+    // After a failure on our side they're still logged in, so trying again asks for no other code.
+    await page.goto("/auth/login?error=failed");
+    const goesOn = page.waitForRequest(/\/auth\/callback/u);
+    await page.getByRole("link", { name: "Try again" }).click();
+    await goesOn;
+
     await prisma.session.deleteMany({ where: { userId: user.id } });
     await page.goto("/auth/login");
 

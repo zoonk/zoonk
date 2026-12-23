@@ -27,8 +27,12 @@ async function countNotebookReads(otherGoals: number) {
   const outside = await playableMistakeFixture({ userId: user.id });
   await playableMistakeFixture({ skillId: finer.id, userId: user.id });
 
+  if (!current) {
+    throw new Error("The learner needs a goal of their own.");
+  }
+
   const { result, statements } = await countDatabaseStatements(() =>
-    loadNotebookSkillIds({ goalId: current?.goal.id ?? "", userId: user.id }),
+    loadNotebookSkillIds({ goal: current.goal }),
   );
 
   expect(result).toContain(outside.skillId);

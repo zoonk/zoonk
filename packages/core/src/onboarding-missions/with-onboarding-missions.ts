@@ -1,5 +1,5 @@
 import "server-only";
-import { getSession } from "../users/get-session";
+import { getLearnerSession } from "../users/get-session";
 import { type OnboardingMissionsView } from "./onboarding-missions-contract";
 import { loadOnboardingMissionsView } from "./onboarding-missions-view";
 import { trackFinishedMissions } from "./settle-onboarding-missions";
@@ -44,11 +44,13 @@ export async function withOnboardingMissions<
     throw new Error(`A write ended in ${result.status}, neither done nor not`);
   }
 
-  const session = await getSession();
+  const session = await getLearnerSession();
 
-  const onboardingMissions = session
-    ? await loadOnboardingMissionsView({ finished, goalId, userId: session.user.id })
-    : null;
+  // They teach Zoonk's own app, so a company's site has none.
+  const onboardingMissions =
+    session && !session.site
+      ? await loadOnboardingMissionsView({ finished, goalId, userId: session.user.id })
+      : null;
 
   return { ...result, onboardingMissions };
 }

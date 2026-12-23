@@ -32,7 +32,11 @@ export async function prepareGoalUnderstandingRun({
     return { status: "unauthorized" };
   }
 
-  const draft = await findOwnedDraft({ draftId, userId: viewer.userId });
+  const draft = await findOwnedDraft({
+    draftId,
+    organizationId: viewer.organizationId,
+    userId: viewer.userId,
+  });
 
   if (!draft) {
     return { status: "notFound" };

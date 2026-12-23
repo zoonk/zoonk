@@ -23,6 +23,10 @@ function getDefaultApiUrl(): string {
 export const API_URL = getDefaultApiUrl();
 export const BLOG_URL = "https://blog.zoonk.com";
 export const SITE_URL = "https://www.zoonk.com";
+export const BRANDS_URL = "https://brands.zoonk.com";
+
+/** Where a company's team signs in without naming their page. */
+export const BRAND_LOGIN_URL = "https://www.zoonk.app/login";
 
 /** Server-only: read at runtime, so development and E2E point it at their own main app. */
 function getDefaultMainUrl(): string {
@@ -58,6 +62,12 @@ export const ADMIN_URL = getDefaultAdminUrl();
 export function getMainPageUrl({ locale, path }: { locale: string; path: string }): string {
   const prefix = isValidLocale(locale) ? `/${locale}` : "";
   return new URL(`${prefix}${path}`, MAIN_URL).toString();
+}
+
+/** What a company agrees to when it claims its page or subscribes, for the current reader. */
+export function getCompanyTermsUrl(locale: string): string {
+  const prefix = isValidLocale(locale) ? `/${locale}` : "";
+  return new URL(`${prefix}/terms`, BRANDS_URL).toString();
 }
 
 export const APPLE_SUBSCRIPTIONS_URL = "https://apps.apple.com/account/subscriptions";

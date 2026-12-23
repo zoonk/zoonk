@@ -10,12 +10,12 @@ import {
   DrawerTitle,
 } from "@zoonk/ui/components/drawer";
 import { EnterLink, type EnterLinkHostProps } from "@zoonk/ui/components/enter-button";
+import { SoftBreaks } from "@zoonk/ui/components/soft-breaks";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type CertificateLinks, formatCertificateCode } from "@zoonk/utils/certificate-links";
 import { useExtracted } from "next-intl";
 import { ListGroup, ListRow, ListRowContent } from "../_components/list-group";
 import { SheetHeader } from "../_components/sheet-header";
-import { SoftBreaks } from "../_components/soft-breaks";
 import { CopyButton } from "./certificate-copy-button";
 import { useCertificateDate, useCertificateName } from "./certificate-labels";
 

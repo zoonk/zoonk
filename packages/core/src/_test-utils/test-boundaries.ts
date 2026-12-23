@@ -20,7 +20,8 @@ export const nextServer = { after: vi.fn() };
 
 export const nextHeaders = { cookies: vi.fn(), headers: vi.fn() };
 
-export const session = { getSession: vi.fn() };
+const getSession = vi.fn();
+export const session = { getLearnerSession: getSession, getMemberSession: vi.fn(), getSession };
 
 export const dateContext = { getRequestProgressDateContext: vi.fn() };
 
@@ -43,6 +44,7 @@ export const boundaries = {
     head: vi.fn(),
     issueSignedToken: vi.fn(),
     list: vi.fn(),
+    presignUrl: vi.fn(),
     put: vi.fn(),
     setTtl: vi.fn(),
   },
@@ -57,6 +59,14 @@ export const boundaries = {
     joinListeningParts: vi.fn(),
     voiceListeningPart: vi.fn(),
   },
+  "@zoonk/ai/tasks/brands/answer-brand-problem": { answerBrandProblem: vi.fn() },
+  "@zoonk/ai/tasks/brands/find-changed-lessons": { findChangedLessons: vi.fn() },
+  "@zoonk/ai/tasks/brands/pick-company-pages": { pickCompanyPages: vi.fn() },
+  "@zoonk/ai/tasks/brands/understand-brand-need": { understandBrandNeed: vi.fn() },
+  "@zoonk/ai/tasks/brands/write-brand-culture": { writeBrandCulture: vi.fn() },
+  "@zoonk/ai/tasks/brands/write-first-stop-practice": { writeFirstStopPractice: vi.fn() },
+  "@zoonk/ai/tasks/brands/write-opening-path": { writeOpeningPath: vi.fn() },
+  "@zoonk/ai/tasks/brands/write-team-path": { writeTeamPath: vi.fn() },
   "@zoonk/ai/tasks/courses/course-details": { generateCourseDetails: vi.fn() },
   "@zoonk/ai/tasks/courses/course-icon": { generateCourseIcon: vi.fn() },
   "@zoonk/ai/tasks/curriculum/coverage-check": { checkCoverage: vi.fn() },
@@ -67,6 +77,7 @@ export const boundaries = {
       data: { members: [], reason: null, set: null, uncovered: [] },
     })),
   },
+  "@zoonk/ai/tasks/explain/quick-explanation": { generateQuickExplanation: vi.fn() },
   "@zoonk/ai/tasks/goals/find-exam-date": { findExamDate: vi.fn() },
   "@zoonk/ai/tasks/goals/understand-goal": { understandGoal: vi.fn() },
   "@zoonk/ai/tasks/grading/explain-wrong-answer": { explainWrongAnswer: vi.fn() },

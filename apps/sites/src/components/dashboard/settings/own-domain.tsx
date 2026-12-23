@@ -1,0 +1,121 @@
+"use client";
+
+import { checkDomainAction, requestProtectedAction } from "@/lib/dashboard/settings-actions";
+import { type DomainRecord } from "@zoonk/core/brands/domains/actions";
+import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { Button } from "@zoonk/ui/components/button";
+import { Input } from "@zoonk/ui/components/input";
+import { Label } from "@zoonk/ui/components/label";
+import { showErrorToast } from "@zoonk/ui/components/toast";
+import { safeAsync } from "@zoonk/utils/error";
+import { useExtracted } from "next-intl";
+import { useId, useState, useTransition } from "react";
+import { useProtectedAction } from "../use-protected-action";
+import { RecordCard } from "./record-card";
+
+const EXAMPLE = "learn.example.com";
+
+/** Asks for an address of the company's own; connecting it is approved on zoonk.com. */
+export function ConnectDomain() {
+  const t = useExtracted();
+  const id = useId();
+  const [hostname, setHostname] = useState("");
+  const { ask, pending } = useProtectedAction();
+  const value = hostname.trim().toLowerCase();
+
+  return (
+    <form
+      className="flex flex-col gap-2"
+      onSubmit={(event) => {
+        event.preventDefault();
+
+        if (value) {
+          ask(() => requestProtectedAction({ input: { hostname: value }, kind: "connectDomain" }));
+        }
+      }}
+    >
+      <Label htmlFor={id}>{t("Use your own address")}</Label>
+      <div className="flex gap-2">
+        <Input
+          autoCapitalize="none"
+          autoComplete="off"
+          className="flex-1"
+          id={id}
+          inputMode="url"
+          onChange={(event) => setHostname(event.target.value)}
+          placeholder={EXAMPLE}
+          spellCheck={false}
+          value={hostname}
+        />
+        <Button busy={pending} disabled={!value} type="submit" variant="outline">
+          {t({ description: "Connects a company's own web address.", message: "Connect" })}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+/** What a connected address still waits for: its records, and a check once they're added. */
+export function PendingRecords({
+  domain,
+  records,
+  recordsMissing,
+}: {
+  domain: string;
+  records: DomainRecord[];
+  /** More are needed, and they couldn't be read this time. */
+  recordsMissing: boolean;
+}) {
+  const t = useExtracted();
+  const [pending, startTransition] = useTransition();
+
+  function check() {
+    startTransition(async () => {
+      const { data } = await safeAsync(checkDomainAction);
+
+      if (data?.status !== "live") {
+        showErrorToast(
+          data?.status === "taken"
+            ? t("Another page already uses this address.")
+            : t("We can’t see the records yet. They can take an hour to show."),
+        );
+      }
+    });
+  }
+
+  return (
+    <PageSection>
+      <PageSectionTitle>{t("Add this where you manage {domain}", { domain })}</PageSectionTitle>
+      <div className="flex flex-col gap-3">
+        {records.map((record) => (
+          <RecordCard key={`${record.type} ${record.name}`} record={record} />
+        ))}
+      </div>
+      {recordsMissing && (
+        <p className="text-muted-foreground text-sm">
+          {t("We couldn’t load the other records. Come back in a few minutes.")}
+        </p>
+      )}
+      <Button busy={pending} className="self-start" onClick={check} variant="outline">
+        {t({ description: "Looks for the DNS records a company added.", message: "Check now" })}
+      </Button>
+    </PageSection>
+  );
+}
+
+export function DisconnectDomain({ hostname, id }: { hostname: string; id: string }) {
+  const t = useExtracted();
+  const { ask, pending } = useProtectedAction();
+
+  return (
+    <Button
+      aria-label={t("Disconnect {hostname}", { hostname })}
+      busy={pending}
+      onClick={() => ask(() => requestProtectedAction({ input: { id }, kind: "disconnectDomain" }))}
+      size="sm"
+      variant="outline"
+    >
+      {t({ description: "Stops using a company's own web address.", message: "Disconnect" })}
+    </Button>
+  );
+}

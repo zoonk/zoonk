@@ -2,15 +2,15 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { findRuleMistake } from "../language/patterns/mistake-rules";
 import { findSavedAttempt, getAnswerAttemptId } from "../learner/_utils/answer-once";
+import { type LearnerScope, getLearnerScope } from "../learner/_utils/learner-scope";
 import { saveDayBeforeActivity } from "../sessions/save-day-before-activity";
-import { getSession } from "../users/get-session";
 import { answerItemMistake } from "./_utils/answer-item-mistake";
 import { answerLessonMistake } from "./_utils/answer-lesson-mistake";
 import { getPracticeAnswerScope } from "./_utils/practice-answer-scope";
 import { finishPracticeAnswer, readPracticeFeedback } from "./_utils/practice-feedback";
 import { retryNotebookPractice } from "./_utils/practice-return";
 import { startPracticeRound } from "./_utils/start-practice-round";
-import { visibleMistakeWhere } from "./_utils/visible-mistake";
+import { mistakesOf, visibleMistakeWhere } from "./_utils/visible-mistake";
 import { type MistakePracticeAnswerInput } from "./contract";
 import { getDrillKind } from "./mistake-drills";
 import { isMistakeShowing } from "./mistake-item";
@@ -56,32 +56,32 @@ export async function answerMistakePractice({
   input: MistakePracticeAnswerInput;
   mistakeId: string;
 }): Promise<MistakePracticeAnswerResult> {
-  const session = await getSession();
+  const learner = await getLearnerScope();
 
-  if (!session) {
+  if (!learner) {
     return { status: "unauthorized" };
   }
 
-  const userId = session.user.id;
-
   if ("stepId" in input && input.practiceRetry) {
-    const result = await retryNotebookPractice({ input, mistakeId, userId });
+    const result = await retryNotebookPractice({ input, learner, mistakeId });
     return result ? { feedback: result, status: "ready" } : { status: "invalidItem" };
   }
 
-  return recordPracticeAnswer(input, mistakeId, userId);
+  return recordPracticeAnswer(input, mistakeId, learner);
 }
 
 async function recordPracticeAnswer(
   input: MistakePracticeAnswerInput,
   mistakeId: string,
-  userId: string,
+  learner: LearnerScope,
 ): Promise<MistakePracticeAnswerResult> {
+  const { userId } = learner;
+
   const missed = await prisma.mistake.findFirst({
-    where: { ...visibleMistakeWhere, id: mistakeId, userId },
+    where: { ...visibleMistakeWhere, ...mistakesOf(learner), id: mistakeId },
   });
 
-  const ruleQuestion = missed ? null : await findRuleMistake({ questionId: mistakeId, userId });
+  const ruleQuestion = missed ? null : await findRuleMistake({ learner, questionId: mistakeId });
   const mistake = missed ?? ruleQuestion;
 
   if (!mistake) {
@@ -96,7 +96,7 @@ async function recordPracticeAnswer(
 
   const [saved, scope] = await Promise.all([
     findSavedAttempt({ attemptId, userId }),
-    getPracticeAnswerScope({ ...input.run, mistakeId, timeZone: input.timeZone, userId }),
+    getPracticeAnswerScope({ ...input.run, learner, mistakeId, timeZone: input.timeZone }),
   ]);
 
   if (!scope) {

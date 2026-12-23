@@ -49,6 +49,30 @@ final class UpdateOfferTests: XCTestCase {
     }
   }
 
+  func testInAListTheButtonIsNotReadUntilTheStoreHasOne() async throws {
+    try await readsWhatVoiceOverReads()
+
+    for inStore in [false, true] {
+      let update = AppUpdate(version: "2.14.0", defaults: ownDefaults()) { _ in inStore }
+      let window = try show(
+        ZoonkList {
+          Section { Text(.cantShowYet) }
+          Section { UpdateOffer().buttonStyle(.outline) }
+        }
+        .environment(\.appUpdate, update)
+        .zoonkStyles())
+      try await waitForTestCondition { self.place(in: window) != nil }
+      await update.askStore()
+      if inStore {
+        try await waitForTestCondition { spoken(in: window).contains("Update") }
+      } else {
+        try await Task.sleep(for: .milliseconds(100))
+        XCTAssertFalse(spoken(in: window).contains("Update"))
+      }
+      window.isHidden = true
+    }
+  }
+
   private func place(in window: UIWindow) -> CGRect? {
     accessibilityElements(in: window).first { $0.accessibilityLabel == words }?.accessibilityFrame
   }

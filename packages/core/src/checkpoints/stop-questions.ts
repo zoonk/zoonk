@@ -5,7 +5,9 @@ import { type AnalyticsPlatform } from "../analytics/shared-properties";
 import { claimUsageFor } from "../entitlements/claim-usage";
 import { loadListeningSkillIds } from "../exams/listening/listening-skills";
 import { getPlacementQuickFormat } from "../learner/placement/placement-quick-format";
-import { openVisibleMistakeWhere } from "../mistakes/_utils/visible-mistake";
+import { loadQuestionBank } from "../library/items/load-question-bank";
+import { leaveOutCompanyWritten } from "../library/lessons/company-written";
+import { mistakesOf, openVisibleMistakeWhere } from "../mistakes/_utils/visible-mistake";
 import { type PathItem } from "../plans/path/path-item";
 import { type PlanGraph, type PlanSettings } from "../plans/path/plan-state";
 import { loadExamStructure } from "../sessions/_utils/exam-structure";
@@ -15,7 +17,10 @@ import { type ChallengeQuestionsRequest } from "./challenge-questions";
 import { getFightQuestionSkills } from "./checkpoint-minutes";
 import { listTaughtSkills, orderFightSkills, planChallengeWrites } from "./checkpoint-rules";
 
-/** A listening-only goal's questions are all on recordings, which nothing writes on demand. */
+/**
+ * A listening-only goal's questions are all on recordings, which nothing writes on demand, and a
+ * company that wrote its own lessons is asked for no more.
+ */
 async function listWrittenSkills({
   goal,
   skillIds,
@@ -28,7 +33,7 @@ async function listWrittenSkills({
   }
 
   const listening = await loadListeningSkillIds(goal.id);
-  return skillIds.filter((skillId) => !listening.has(skillId));
+  return leaveOutCompanyWritten(skillIds.filter((skillId) => !listening.has(skillId)));
 }
 
 export async function canWriteStopQuestions(input: {
@@ -83,7 +88,7 @@ export async function loadFightSkillIds({
     prisma.mistake.findMany({
       distinct: ["skillId"],
       select: { skillId: true },
-      where: { ...openVisibleMistakeWhere, skillId: { in: skillIds }, userId: goal.userId },
+      where: { ...openVisibleMistakeWhere, ...mistakesOf(goal), skillId: { in: skillIds } },
     }),
     prisma.attempt.groupBy({
       by: ["skillId"],
@@ -121,19 +126,27 @@ function toSkillsKey(skillIds: readonly string[]): string {
 }
 
 async function claimWriting({
+  goalId,
   planItemId,
   userId,
 }: {
+  goalId: string;
   planItemId: string;
   userId: string;
-}): Promise<Extract<ChallengeQuestionsRequest, { status: "refused" | "unauthorized" }> | null> {
-  const decision = await claimUsageFor({ kind: "assist", targetId: planItemId, userId });
+}): Promise<
+  | Extract<ChallengeQuestionsRequest, { status: "refused" | "unauthorized" }>
+  | { holdId?: string; status: "allowed" }
+> {
+  const decision = await claimUsageFor({
+    kind: "assist",
+    subject: { goalId },
+    targetId: planItemId,
+    userId,
+  });
 
-  if (decision.status === "unauthorized") {
-    return decision;
-  }
-
-  return decision.status === "allowed" ? null : { decision, status: "refused" };
+  return decision.status === "allowed" || decision.status === "unauthorized"
+    ? decision
+    : { decision, status: "refused" };
 }
 
 type StopQuestions = {
@@ -162,6 +175,7 @@ export async function planStopQuestions({
   const { userId } = goal;
 
   const candidates = await loadCheckpointCandidates({
+    bank: await loadQuestionBank({ goal }),
     examBlueprintId: goal.examBlueprintId,
     skillIds: written,
     userId,
@@ -179,17 +193,24 @@ export async function planStopQuestions({
     return { status: "ready" };
   }
 
-  const refused = await claimWriting({ planItemId: targetId, userId });
+  const claim = await claimWriting({ goalId: goal.id, planItemId: targetId, userId });
 
-  return (
-    refused ?? {
-      analytics: { distinctId: userId, goalId: goal.id, platform },
-      key: toSkillsKey(written),
-      quickFormat: getPlacementQuickFormat(await loadExamStructure(goal)),
-      status: "start",
-      writes,
-    }
-  );
+  if (claim.status !== "allowed") {
+    return claim;
+  }
+
+  return {
+    analytics: {
+      distinctId: userId,
+      goalId: goal.id,
+      ...(claim.holdId && { holdId: claim.holdId }),
+      platform,
+    },
+    key: toSkillsKey(written),
+    quickFormat: getPlacementQuickFormat(await loadExamStructure(goal)),
+    status: "start",
+    writes,
+  };
 }
 
 /**

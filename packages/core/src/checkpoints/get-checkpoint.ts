@@ -10,7 +10,7 @@ import { findOwnedStudyBlock } from "../sessions/_utils/study-session-access";
 import { type BlockPayload, readBlockPayload } from "../sessions/block-payload";
 import { isTricksterDuel } from "../sessions/brain-power";
 import { loadStudyBlock } from "../sessions/get-study-block";
-import { getSession } from "../users/get-session";
+import { getLearnerSession } from "../users/get-session";
 import { getAskablePassMark } from "./_utils/checkpoint-outcome";
 import { loadCheckpointReinforcement } from "./_utils/checkpoint-reinforcement";
 import { getCheckpointReview } from "./_utils/checkpoint-review";
@@ -147,7 +147,7 @@ async function getDuelWins(payload: BlockPayload, userId: string): Promise<numbe
 
 /** Requires ownership of the block; only completed checkpoints include a review. */
 export async function getCheckpoint(blockId: string): Promise<CheckpointResult> {
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };

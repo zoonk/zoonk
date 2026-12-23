@@ -1,6 +1,6 @@
 import "server-only";
 import { type GoalStatus, type TransactionClient } from "@zoonk/db";
-import { countActiveGoalsLeft } from "../../entitlements/_utils/active-goals-left";
+import { countActiveGoalsLeft, isSponsoredGoal } from "../../entitlements/_utils/active-goals-left";
 import { getEntitlementViewerFor } from "../../entitlements/_utils/entitlement-viewer";
 import { type AllowanceLimit } from "../../entitlements/contract";
 import { getActiveGoalLimit } from "../../entitlements/limits";
@@ -25,10 +25,14 @@ export async function findActiveGoalLimit({
   goalId: string;
   userId: string;
 }): Promise<AllowanceLimit | null> {
-  const viewer = await getEntitlementViewerFor(userId, db);
+  const [viewer, sponsored] = await Promise.all([
+    getEntitlementViewerFor(userId, db),
+    isSponsoredGoal({ db, goalId, userId }),
+  ]);
+
   const limit = viewer ? getActiveGoalLimit(viewer.tier) : null;
 
-  if (!viewer || limit === null) {
+  if (!viewer || limit === null || sponsored) {
     return null;
   }
 
@@ -50,6 +54,27 @@ export async function moveActiveGoalAway({
 }): Promise<number> {
   if (status !== "archived" && status !== "completed") {
     return 0;
+  }
+
+  const person = await tx.brandPerson.findFirst({
+    select: { organizationId: true },
+    where: { currentGoalId: goalId, userId },
+  });
+
+  if (person) {
+    const { organizationId } = person;
+    const currentGoalId = await fallbackGoalId(tx, userId, organizationId);
+
+    if (currentGoalId === goalId) {
+      return 0;
+    }
+
+    const result = await tx.brandPerson.updateMany({
+      data: { currentGoalId },
+      where: { currentGoalId: goalId, organizationId, userId },
+    });
+
+    return result.count;
   }
 
   const activeGoalId = await fallbackGoalId(tx, userId);

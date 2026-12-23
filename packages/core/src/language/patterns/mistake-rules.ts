@@ -1,5 +1,6 @@
 import "server-only";
 import { type Mistake, type TransactionClient, prisma } from "@zoonk/db";
+import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { type MistakeReplay, loadMistakeReplays } from "../../mistakes/mistake-replay";
 import { type MistakeSnapshot } from "../../mistakes/mistake-snapshot";
 import {
@@ -24,15 +25,19 @@ export type RuleMistake = Mistake & {
   ruleId: string;
 };
 
-/** Newest first; a mistake two rules explain is under the newest. */
+/**
+ * Newest first; a mistake two rules explain is under the newest. A company's goals have none: their
+ * practice asks only what the company teaches, and a rule and its questions are written by Zoonk.
+ */
 export async function loadMistakeRules({
   mistakeIds,
-  userId,
+  owner: { organizationId, userId },
 }: {
   mistakeIds: readonly string[];
-  userId: string;
+  /** The goal the mistakes are of, or the learner. */
+  owner: { organizationId?: string | null; userId: string };
 }): Promise<StoredRule[]> {
-  if (mistakeIds.length === 0) {
+  if (mistakeIds.length === 0 || organizationId) {
     return [];
   }
 
@@ -211,13 +216,13 @@ function findQuestionRow(
 
 /** By its own id, asked or not, so an answer sent again reads its first result. */
 export async function findRuleMistake({
+  learner: { organizationId, userId },
   questionId,
-  userId,
 }: {
+  learner: LearnerScope;
   questionId: string;
-  userId: string;
 }): Promise<RuleMistake | null> {
-  const row = await findQuestionRow(prisma, { questionId, userId });
+  const row = organizationId ? null : await findQuestionRow(prisma, { questionId, userId });
   const content = mistakePatternContentSchema.safeParse(row?.content).data;
 
   if (!row || !content) {

@@ -3,17 +3,22 @@ import { type CurriculumScope } from "../library/curriculum/curriculum-scope";
 import { toSharedGoalName } from "../library/curriculum/shared-graph-prompt";
 import { toGoalCandidateExams } from "../library/exams/candidate-exams";
 import { type LearnerExamBlueprint } from "../library/exams/words/learner-exam";
+import { toCourseReaders } from "../library/private-to";
 
 export const PLAN_COURSE_SCOPE_SELECT = {
   audience: true,
   id: true,
   language: true,
+  organizationId: true,
   targetLanguage: true,
   userId: true,
   visibility: true,
 } as const;
 
-type NeedCourse = Pick<Course, "id" | "language" | "targetLanguage" | "userId" | "visibility"> &
+type NeedCourse = Pick<
+  Course,
+  "id" | "language" | "organizationId" | "targetLanguage" | "userId" | "visibility"
+> &
   Partial<Pick<Course, "audience">>;
 
 type ScopeGoal = Pick<Goal, "details" | "kind" | "targetLanguage"> & {
@@ -28,7 +33,7 @@ export function toPlanCourseScope({
   course: NeedCourse;
   goal: ScopeGoal;
 }): CurriculumScope {
-  const ownerId = course.visibility === "private" ? course.userId : null;
+  const { ownerId, teamId } = toCourseReaders(course);
 
   const exams = ownerId
     ? []
@@ -41,5 +46,6 @@ export function toPlanCourseScope({
     language: course.language,
     ownerId,
     targetLanguage: course.targetLanguage ?? goal.targetLanguage,
+    teamId,
   };
 }

@@ -1,5 +1,5 @@
-import { getAppLocale } from "@/i18n/locale";
 import { type CourseLevel } from "@zoonk/db";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { formatDuration } from "@zoonk/utils/duration";
 import { getExtracted } from "next-intl/server";
 import { getTotalDuration } from "./total-duration";

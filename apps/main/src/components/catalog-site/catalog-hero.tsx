@@ -1,5 +1,5 @@
-import { Field, Headline } from "@/components/marketing/poster-field";
-import { Link } from "@/i18n/navigation";
+import { Link } from "@zoonk/learner-web/i18n/navigation";
+import { Field, Headline } from "@zoonk/ui/components/poster-field";
 import { type ComponentProps, type ReactNode } from "react";
 import { type CourseTone } from "./course-tone";
 import { TwoToneName } from "./two-tone-name";

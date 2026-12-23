@@ -359,6 +359,12 @@
     "floor of" : {
       "comment" : "Screen reader words for the opening floor bracket, rounding down in a formula."
     },
+    "From %@" : {
+      "comment" : "Under a chart of the person's own numbers: the name of the file they sent, such as sales.csv."
+    },
+    "From your file" : {
+      "comment" : "Under a chart of the person's own numbers, when their file has no name to show."
+    },
     "From the lesson" : {
       "comment" : "Heading of the panel that recaps the lesson, not a button."
     },

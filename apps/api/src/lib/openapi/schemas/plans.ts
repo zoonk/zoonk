@@ -126,6 +126,13 @@ export const planResponseSchema = z
     placementTest: planPlacementTestSchema.nullable().optional(),
     planId: uuidSchema(),
     ready: z.boolean().meta({ description: "False while the planner is building the plan" }),
+    shareable: z
+      .boolean()
+      .optional()
+      .meta({
+        description:
+          "Whether the plan has a link anyone can open. False for a course only a company's team may open; missing means true",
+      }),
     steering: z.object({
       difficultyBias: z.enum(["easier", "standard", "harder"]),
       lessonsStudied: z

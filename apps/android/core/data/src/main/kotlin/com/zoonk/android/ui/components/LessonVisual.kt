@@ -36,6 +36,9 @@ sealed interface LessonVisual {
         val axisStart: Double? = null,
         val source: String? = null,
         val sourceUrl: String? = null,
+        /** The learner's own file the numbers came from; its name comes only to them. */
+        val fileId: String? = null,
+        val fileName: String? = null,
     ) : LessonVisual {
         @Serializable
         enum class Kind {
@@ -77,6 +80,9 @@ sealed interface LessonVisual {
         val references: List<Reference> = emptyList(),
         val source: String? = null,
         val sourceUrl: String? = null,
+        /** The learner's own file the numbers came from; its name comes only to them. */
+        val fileId: String? = null,
+        val fileName: String? = null,
     ) : LessonVisual {
         @Serializable
         enum class Mark {
@@ -124,6 +130,9 @@ sealed interface LessonVisual {
         val unit: String? = null,
         val source: String? = null,
         val sourceUrl: String? = null,
+        /** The learner's own file the numbers came from; its name comes only to them. */
+        val fileId: String? = null,
+        val fileName: String? = null,
     ) : LessonVisual {
         @Serializable
         enum class Scale {

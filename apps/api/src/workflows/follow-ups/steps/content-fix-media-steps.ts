@@ -1,3 +1,4 @@
+import { runUnderHold } from "@zoonk/ai/provenance/hold";
 import {
   checkFixPicture,
   drawFixPicture,
@@ -10,7 +11,10 @@ import {
   recordFixMedia,
   saveFixClip,
   storeFixPicture,
-} from "@zoonk/core/staff/content-fixes/prepare-content-fix-media";
+} from "@zoonk/core/content-fixes/prepare-content-fix-media";
+
+/** Null for staff's changes, which are Zoonk's cost. */
+type Held<Input> = Input & { holdId: string | null };
 
 export async function listPendingFixMediaStep(fixId: string) {
   "use step";
@@ -27,29 +31,44 @@ export async function saveFixClipStep(input: Parameters<typeof saveFixClip>[0]) 
   await saveFixClip(input);
 }
 
-export async function produceFixIdeaIconStep(input: Parameters<typeof produceFixIdeaIcon>[0]) {
+export async function produceFixIdeaIconStep({
+  holdId,
+  ...input
+}: Held<Parameters<typeof produceFixIdeaIcon>[0]>) {
   "use step";
-  return produceFixIdeaIcon(input);
+  return runUnderHold(holdId, () => produceFixIdeaIcon(input));
 }
 
-export async function produceFixMarksStep(need: Parameters<typeof produceFixMarks>[0]) {
+export async function produceFixMarksStep(
+  need: Parameters<typeof produceFixMarks>[0],
+  holdId: string | null,
+) {
   "use step";
-  return produceFixMarks(need);
+  return runUnderHold(holdId, () => produceFixMarks(need));
 }
 
-export async function planFixPictureStep(input: Parameters<typeof planFixPicture>[0]) {
+export async function planFixPictureStep({
+  holdId,
+  ...input
+}: Held<Parameters<typeof planFixPicture>[0]>) {
   "use step";
-  return planFixPicture(input);
+  return runUnderHold(holdId, () => planFixPicture(input));
 }
 
-export async function drawFixPictureStep(input: Parameters<typeof drawFixPicture>[0]) {
+export async function drawFixPictureStep({
+  holdId,
+  ...input
+}: Held<Parameters<typeof drawFixPicture>[0]>) {
   "use step";
-  return drawFixPicture(input);
+  return runUnderHold(holdId, () => drawFixPicture(input));
 }
 
-export async function checkFixPictureStep(input: Parameters<typeof checkFixPicture>[0]) {
+export async function checkFixPictureStep({
+  holdId,
+  ...input
+}: Held<Parameters<typeof checkFixPicture>[0]>) {
   "use step";
-  return checkFixPicture(input);
+  return runUnderHold(holdId, () => checkFixPicture(input));
 }
 
 export async function saveFixPictureStep(input: Parameters<typeof storeFixPicture>[0]) {

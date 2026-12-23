@@ -96,7 +96,7 @@ async function planReturningLesson({
   goal,
   returning,
 }: StopInput & { returning: ReturningLesson }): Promise<StopBlockPlan> {
-  const lessonId = await findReturningLessonId({ facts, returning, userId: goal.userId });
+  const lessonId = await findReturningLessonId({ facts, goal, returning });
 
   return lessonId
     ? loadLessonBlock({

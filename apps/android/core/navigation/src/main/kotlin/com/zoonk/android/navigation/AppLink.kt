@@ -131,6 +131,10 @@ object AppLink {
                         AppRoute.MindMaps(subject = fragment)
                     }
 
+                    "brands", "following" -> {
+                        AppRoute.Brands
+                    }
+
                     "mistakes" -> {
                         AppRoute.Mistakes
                     }
@@ -356,6 +360,14 @@ object AppLink {
                         AppRoute.PlanLink(planId = second)
                     }
 
+                    "b" -> {
+                        AppRoute.Brand(slug = second)
+                    }
+
+                    "ask" -> {
+                        AppRoute.Ask(requestId = second)
+                    }
+
                     "c" -> {
                         AppRoute.Certificate(code = second)
                     }
@@ -415,6 +427,10 @@ object AppLink {
                         null
                     }
                 }
+            }
+
+            4 -> {
+                if (first == "b" && third == "jobs") AppRoute.Job(brandSlug = second, slug = path[3]) else null
             }
 
             else -> {

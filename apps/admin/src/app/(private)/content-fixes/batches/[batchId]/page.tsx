@@ -19,7 +19,11 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ContentFixChanges } from "../../_components/content-fix-changes";
-import { RejectForm, ReviewBar, ReviewBarSkeleton } from "../../_components/content-fix-decision";
+import {
+  FixReviewBar,
+  RejectForm,
+  ReviewBarSkeleton,
+} from "../../_components/content-fix-decision";
 import { ContentFixEffects } from "../../_components/content-fix-effects";
 import { ContentFixTechnicalDetails, proposalFacts } from "../../_components/content-fix-facts";
 import { ContentFixMedia, canRetryMedia } from "../../_components/content-fix-media";
@@ -293,7 +297,7 @@ async function BatchContent({ params }: Pick<Props, "params">) {
       <AdminDetailBody
         bar={
           approvable.length > 0 || waiting.length > 1 || mine.length > 0 ? (
-            <ReviewBar
+            <FixReviewBar
               approveLabel={approveLabel({ approvable, fixes })}
               batchId={batchId}
               finishing={mine.length}

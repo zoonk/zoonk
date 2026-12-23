@@ -95,6 +95,8 @@ export type LessonPlayerSlots = {
   reportMenuItem?: (target: LessonReportTarget) => ReactNode;
   /** Lesson 1's See plan, the host's own: it counts the plan seen and plays a mission it finished. */
   seePlan?: (reveal: NonNullable<LibraryLessonCompletion["planReveal"]>) => ReactNode;
+  /** Why an answer wasn't checked, where the host checks none of its kind instead of too many today. */
+  uncheckedReason?: string;
 };
 
 type LessonPlayerConfig = {

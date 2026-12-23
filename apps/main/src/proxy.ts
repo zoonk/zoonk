@@ -1,13 +1,15 @@
 import { hasSessionCookie } from "@zoonk/auth/cookies";
+import { routing } from "@zoonk/learner-web/i18n/routing";
+import { MARKDOWN_TYPE, hasMarkdown } from "@zoonk/page-markdown/site";
 import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { SITE_URL } from "@zoonk/utils/url";
 import createMiddleware from "next-intl/middleware";
 import { type NextRequest, NextResponse } from "next/server";
-import { routing } from "./i18n/routing";
 import { proxyApiRequest } from "./lib/api-proxy";
 import { getBillingCurrency } from "./lib/billing-currency";
 import { getCourseCopyPathname } from "./lib/course-copy-path";
+import { MARKDOWN_SITE } from "./lib/public/markdown-site";
 
 const localizedMiddleware = createMiddleware(routing);
 
@@ -42,6 +44,17 @@ const PRICING_VARIANT_PATH = new RegExp(
   `^/(?:(?:${SUPPORTED_LOCALES.join("|")})/)?pricing/[^/]+/?$`,
   "u",
 );
+
+/** A page's Markdown gets its `Link` in `next.config.ts`, which this response's would replace. */
+function namesItsOwnLinks({ headers, nextUrl: { pathname } }: NextRequest): boolean {
+  const asksForMarkdown = headers.get("accept")?.includes(MARKDOWN_TYPE) ?? false;
+
+  return (
+    (asksForMarkdown && hasMarkdown(MARKDOWN_SITE, pathname)) ||
+    CATALOG_PATH.test(pathname) ||
+    PRICING_VARIANT_PATH.test(pathname)
+  );
+}
 
 /** Moves an answered request to another page at the same address, keeping next-intl's headers. */
 function rewriteTo({
@@ -104,10 +117,7 @@ export default async function proxy(request: NextRequest) {
     return NextResponse.redirect(resolvedUrl);
   }
 
-  if (
-    CATALOG_PATH.test(request.nextUrl.pathname) ||
-    PRICING_VARIANT_PATH.test(request.nextUrl.pathname)
-  ) {
+  if (namesItsOwnLinks(request)) {
     response.headers.delete("link");
   } else if (explicit && !pathname.startsWith(`${DEFAULT_PREFIX}/map/`)) {
     // Courses, published maps and pricing variants name their own canonical in the page.

@@ -2,14 +2,14 @@ import "server-only";
 import { isJsonObject } from "@zoonk/utils/json";
 import { readActiveGoal } from "../learner/facts/learning-profile";
 import { getOwnedGoal } from "../learner/get-owned-goal";
-import { getSession } from "../users/get-session";
+import { getLearnerSession } from "../users/get-session";
 
 export async function getCurrentGoal() {
   "use cache: private";
 
-  const session = await getSession();
+  const session = await getLearnerSession();
 
-  const goal = session ? await readActiveGoal(session.user.id) : null;
+  const goal = session ? await readActiveGoal(session) : null;
 
   return goal
     ? { displayName: goal.displayName, id: goal.id, kind: goal.kind, status: goal.status }

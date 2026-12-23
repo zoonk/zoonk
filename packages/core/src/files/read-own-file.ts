@@ -5,8 +5,11 @@ import { escapeLike } from "@zoonk/db/utils";
 import { mediaResponse } from "@zoonk/utils/media-response";
 import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
 import { isOwnPrivateFile, isPrivateAudioPath } from "@zoonk/utils/user-blobs";
+import { type LearnerScope, getLearnerScope } from "../learner/_utils/learner-scope";
+import { teamRowsVisibleTo } from "../library/_utils/content-organization";
+import { opensHere } from "../library/_utils/opens-here";
+import { givenTo } from "../library/sources/own-sources";
 import { unexpiredTakesWhere } from "../spoken-takes/_utils/kept-recordings";
-import { getSession } from "../users/get-session";
 
 export type OwnFile =
   | { status: "unauthorized" }
@@ -19,30 +22,92 @@ type ServedOwnFile = Extract<OwnFile, { status: "notModified" | "ready" }>;
 /** Private files may be cached only by the browser, which must revalidate with the owner's session. */
 const OWN_FILE_CACHE_CONTROL = "private, no-cache";
 
+type FileRequest = LearnerScope & { pathname: string };
+
+/** Theirs, or their company's team's while they're on it. A company's site opens only its own. */
+function privateRowsOf({ organizationId, userId }: LearnerScope) {
+  return {
+    OR: [{ ownerId: userId }, { organizationId, ownerId: null, ...teamRowsVisibleTo(userId) }],
+  };
+}
+
 /**
  * A picture or a speech clip of the learner's. Guest signup moves ownership without moving files
  * out of the guest's folder.
  */
-async function ownsMediaAsset({ pathname, userId }: { pathname: string; userId: string }) {
+async function ownsMediaAsset({ pathname, ...learner }: FileRequest) {
   const picture = await prisma.mediaAsset.findFirst({
     select: { id: true },
-    where: { ownerId: userId, url: { endsWith: `/${escapeLike(pathname)}` } },
+    where: { ...privateRowsOf(learner), url: { endsWith: `/${escapeLike(pathname)}` } },
   });
 
   return picture !== null;
 }
 
+/** On a company's site, only a picture of a lesson or a question that opens there. */
+async function isPictureHere({ pathname, ...learner }: FileRequest & { organizationId: string }) {
+  const picture = await prisma.mediaAsset.findFirst({
+    select: {
+      items: { select: { organizationId: true } },
+      organizationId: true,
+      stepOptions: { select: { step: { select: { lessonId: true } } } },
+      steps: { select: { lessonId: true } },
+    },
+    where: { ...privateRowsOf(learner), url: { endsWith: `/${escapeLike(pathname)}` } },
+  });
+
+  if (!picture) {
+    return false;
+  }
+
+  if (picture.items.some((item) => item.organizationId === learner.organizationId)) {
+    return true;
+  }
+
+  const shown = [...picture.steps, ...picture.stepOptions.map(({ step }) => step)];
+
+  // Its team just added it, and the lesson that will show it isn't published yet.
+  if (shown.length === 0 && picture.organizationId === learner.organizationId) {
+    return true;
+  }
+
+  const opens = await Promise.all(
+    [...new Set(shown.map(({ lessonId }) => lessonId))].map((id) =>
+      opensHere(learner, { id, kind: "lesson" }),
+    ),
+  );
+
+  return opens.includes(true);
+}
+
+/** A file they gave this company's page. */
+async function isUploadHere({ organizationId, pathname, userId }: FileRequest) {
+  const upload = await prisma.source.findFirst({
+    select: { id: true },
+    where: {
+      blobUrl: { endsWith: `/${escapeLike(pathname)}` },
+      learnerSources: { some: { ...givenTo(organizationId), userId } },
+      ownerId: userId,
+    },
+  });
+
+  return upload !== null;
+}
+
 /** A chapter's or a standalone map's picture, still in the guest folder it was drawn in. */
-async function ownsMovedMindMap({ pathname, userId }: { pathname: string; userId: string }) {
+async function ownsMovedMindMap({ pathname, ...learner }: FileRequest) {
   const url = { endsWith: `/${escapeLike(pathname)}` };
   const picture = [{ imageUrl: url }, { thumbnailUrl: url }];
 
   const [chapterMap, map] = await Promise.all([
     prisma.chapterMindMap.findFirst({
       select: { id: true },
-      where: { OR: picture, chapter: { ownerId: userId } },
+      where: { OR: picture, chapter: privateRowsOf(learner) },
     }),
-    prisma.mindMap.findFirst({ select: { id: true }, where: { OR: picture, ownerId: userId } }),
+    prisma.mindMap.findFirst({
+      select: { id: true },
+      where: { OR: picture, ownerId: learner.userId },
+    }),
   ]);
 
   return chapterMap !== null || map !== null;
@@ -67,16 +132,21 @@ async function ownsKeptRecording({ pathname, userId }: { pathname: string; userI
  * folder: a recording stops opening when its retention ends, even before the sweep deletes it, and
  * opens for the account a guest signed up with, from the guest's folder.
  */
-async function canReadFile({ pathname, userId }: { pathname: string; userId: string }) {
-  if (isPrivateAudioPath(pathname)) {
-    return (await ownsMediaAsset({ pathname, userId })) || ownsKeptRecording({ pathname, userId });
+async function canReadFile(request: FileRequest) {
+  const { organizationId } = request;
+
+  // The rest of their folders was made on zoonk.com or with another company.
+  if (organizationId) {
+    return isPrivateAudioPath(request.pathname)
+      ? ownsMediaAsset(request)
+      : (await isUploadHere(request)) || isPictureHere({ ...request, organizationId });
   }
 
-  return (
-    isOwnPrivateFile({ pathname, userId }) ||
-    (await ownsMediaAsset({ pathname, userId })) ||
-    ownsMovedMindMap({ pathname, userId })
-  );
+  if (isPrivateAudioPath(request.pathname)) {
+    return (await ownsMediaAsset(request)) || ownsKeptRecording(request);
+  }
+
+  return isOwnPrivateFile(request) || (await ownsMediaAsset(request)) || ownsMovedMindMap(request);
 }
 
 /** Requires a session; another learner's file returns notFound. Matching ETags return notModified without downloading. */
@@ -87,13 +157,13 @@ export async function readOwnFile({
   ifNoneMatch: string | null;
   pathname: string;
 }): Promise<OwnFile> {
-  const session = await getSession();
+  const learner = await getLearnerScope();
 
-  if (!session) {
+  if (!learner) {
     return { status: "unauthorized" };
   }
 
-  if (!(await canReadFile({ pathname, userId: session.user.id }))) {
+  if (!(await canReadFile({ ...learner, pathname }))) {
     return { status: "notFound" };
   }
 

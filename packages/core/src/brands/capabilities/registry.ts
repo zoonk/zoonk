@@ -1,0 +1,59 @@
+import "server-only";
+import {
+  checkChanges,
+  getChanges,
+  listChanges,
+  proposeChanges,
+  undoChanges,
+  withdrawChanges,
+} from "./changes";
+import { describeChanges } from "./describe-changes";
+import {
+  prepareMonthlyLimit,
+  preparePageLanguage,
+  preparePayForApplicants,
+} from "./prepared-actions";
+import { getChapterMap } from "./reads/chapter-map";
+import { getCompany, getPage } from "./reads/company";
+import { listDocuments, listOpenings, listProducts } from "./reads/content";
+import { getCourse, getLesson, listCourses } from "./reads/courses";
+import { listLessonQuestions } from "./reads/lesson-parts";
+import { getBill, getNumbers } from "./reads/numbers";
+import { getPerson, listPeople } from "./reads/people";
+import { getProblem, listProblems } from "./reads/problems";
+
+/**
+ * All a company's own AI can do. The brand API, the MCP tools and the CLI are made from it.
+ *
+ * Approving, subscribing, canceling, the card, the team, the domain and exporting people aren't
+ * here, and never go here: a person does those, at the addresses `get_company` answers. The three
+ * actions a tool prepares wait for the passkey of the person it belongs to.
+ */
+export const BRAND_CAPABILITIES = [
+  getCompany,
+  getPage,
+  listProducts,
+  listProblems,
+  getProblem,
+  listCourses,
+  getCourse,
+  getLesson,
+  listLessonQuestions,
+  getChapterMap,
+  listDocuments,
+  listOpenings,
+  listPeople,
+  getPerson,
+  getNumbers,
+  getBill,
+  describeChanges,
+  checkChanges,
+  proposeChanges,
+  listChanges,
+  getChanges,
+  undoChanges,
+  withdrawChanges,
+  prepareMonthlyLimit,
+  preparePayForApplicants,
+  preparePageLanguage,
+] as const;

@@ -5,7 +5,6 @@ import {
   lockLearnerPlans,
   markLockedPlanInputsChanged,
 } from "@zoonk/db/learner-writes";
-import { isJsonObject } from "@zoonk/utils/json";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag, getGoalsCacheTag } from "../../cache/tags";
 import {
@@ -19,12 +18,12 @@ import { markOpeningStarted } from "../../goals/_utils/ready-opening";
 import { adoptStudyZone } from "../../learner/_utils/goal-time-zone";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { oweLessonFigures } from "../../lesson-questions/figures/claim-figures";
-import { pauseRunBlockClocks } from "../../sessions/_utils/block-timing";
 import { startLearningEvent } from "../../stats/record-learning-event";
 import { readPathOnboarding } from "../../view-models/onboarding/get-onboarding";
 import { startLessonClock } from "./lesson-clock";
 import { isOwnExplanation } from "./lesson-rows";
-import { findResumableRun, getRunStudySessionId } from "./lesson-runs";
+import { getRunStudySessionId } from "./lesson-runs";
+import { findResumableRun, moveRun } from "./resumable-run";
 
 const LIBRARY_LESSON_KIND = "library";
 
@@ -147,6 +146,7 @@ async function claimStart({
 
   const { decision, recorded } = await claimUsageInWrite({
     kind: "lessonStart",
+    subject: { goalId },
     targetId: claim.lessonId,
     transaction: tx,
     viewer: claim.viewer,
@@ -200,45 +200,6 @@ export async function reopenRunClock({
   });
 }
 
-/**
- * A run opened from a goal outside its study session leaves the session: the session's block keeps
- * the time studied there and stops counting, and the run's own clock counts from here.
- */
-async function moveRun({
-  goalId,
-  now,
-  run,
-  studySessionId,
-  tx,
-  userId,
-}: {
-  goalId: string | null;
-  now: Date;
-  run: LearningEvent;
-  studySessionId: string | null;
-  tx: TransactionClient;
-  userId: string;
-}): Promise<LearningEvent> {
-  const content = isJsonObject(run.contentIds) ? run.contentIds : {};
-  const leaves = !studySessionId && getRunStudySessionId(run) !== null;
-
-  if (leaves) {
-    await pauseRunBlockClocks({ now, runId: run.id, tx, userId });
-  }
-
-  const { clockBlockId: _block, studySessionId: _session, ...outside } = content;
-
-  return tx.learningEvent.update({
-    data: {
-      contentIds: leaves
-        ? { ...outside, timing: { activeAt: null, elapsedMs: 0 } }
-        : { ...content, ...(studySessionId && { studySessionId }) },
-      goalId,
-    },
-    where: { id: run.id },
-  });
-}
-
 async function openRun({
   askedRedoBlockId,
   claim,
@@ -249,10 +210,20 @@ async function openRun({
   timeZone,
   userId,
 }: RunSource & { claim: StartClaim }): Promise<OpenedRun | RefusedStart> {
-  const [{ chosen, goalId }, existing] = await Promise.all([
-    findRunGoal({ goalId: openedFrom, lessonId: lesson.id, studySessionId, userId }),
-    findResumableRun(prisma, { askedRedoBlockId, lessonId: lesson.id, now, userId }),
-  ]);
+  const { chosen, goalId } = await findRunGoal({
+    goalId: openedFrom,
+    lessonId: lesson.id,
+    studySessionId,
+    userId,
+  });
+
+  const existing = await findResumableRun(prisma, {
+    askedRedoBlockId,
+    goalId,
+    lessonId: lesson.id,
+    now,
+    userId,
+  });
 
   if (chosen && goalId && (await waitsForRequiredSetup({ goalId, lessonId: lesson.id, userId }))) {
     return { refused: { status: "setupRequired" } };
@@ -295,6 +266,7 @@ async function openRun({
 
     const resumable = await findResumableRun(tx, {
       askedRedoBlockId,
+      goalId,
       lessonId: lesson.id,
       now,
       userId,

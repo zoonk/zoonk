@@ -1,11 +1,11 @@
 import "server-only";
 import { getCourseTone } from "@/components/catalog-site/course-tone";
-import { getPathname } from "@/i18n/navigation";
 import { getDefaultChapterImage } from "@/lib/catalog/default-images";
 import { getCategoryNames } from "@/lib/categories/category";
 import { getCourse } from "@zoonk/core/courses/get-course-by-slug";
 import { decodeRouteParam } from "@zoonk/core/navigation/decode-route-param";
 import { getSubject } from "@zoonk/learn/_components/subject-label";
+import { getPathname } from "@zoonk/learner-web/i18n/navigation";
 import { isValidCategory } from "@zoonk/utils/categories";
 import { DEFAULT_LOCALE, getSupportedLocaleFromLanguage, isValidLocale } from "@zoonk/utils/locale";
 import { cacheLife } from "next/cache";

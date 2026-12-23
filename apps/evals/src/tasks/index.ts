@@ -2,12 +2,16 @@ import { type RegisteredTask } from "@/lib/types";
 import { activityHintTask } from "./activity-hint/task";
 import { alphabetLessonFixTask } from "./alphabet-lesson-fix/task";
 import { alphabetLessonTask } from "./alphabet-lesson/task";
+import { answerBrandProblemTask } from "./answer-brand-problem/task";
 import { answerFromMaterialTask } from "./answer-from-material/task";
 import { assessPronunciationTask } from "./assess-pronunciation/task";
 import { backgroundPlacementTask } from "./background-placement/task";
+import { brandFirstStopTask } from "./brand-first-stop/task";
 import { brandPageKindTask } from "./brand-page-kind/task";
+import { brandSiteKindTask } from "./brand-site-kind/task";
 import { callGoodbyeTask } from "./call-goodbye/task";
 import { changingFactsTask } from "./changing-facts/task";
+import { checkBrandExplorerTask } from "./check-brand-explorer/task";
 import { checkCitedFactsTask } from "./check-cited-facts/task";
 import { checkClipEndingTask } from "./check-clip-ending/task";
 import { checkClipReadingTask } from "./check-clip-reading/task";
@@ -33,6 +37,7 @@ import { explainSpokenAnswerTask } from "./explain-spoken-answer/task";
 import { explainWrongAnswerTask } from "./explain-wrong-answer/task";
 import { extractExamBlueprintTask } from "./extract-exam-blueprint/task";
 import { extractQuestionFormatsTask } from "./extract-question-formats/task";
+import { findChangedLessonsTask } from "./find-changed-lessons/task";
 import { findChoiceOptionsTask } from "./find-choice-options/task";
 import { findCourseWeightsTask } from "./find-course-weights/task";
 import { findDataTableTask } from "./find-data-table/task";
@@ -57,6 +62,7 @@ import { goalTutorTask } from "./goal-tutor/task";
 import { gradeEssayTask } from "./grade-essay/task";
 import { gradeReplyTask } from "./grade-reply/task";
 import { gradeTypedAnswerTask } from "./grade-typed-answer/task";
+import { groupBrandTicketsTask } from "./group-brand-tickets/task";
 import { iconMatchTask } from "./icon-match/task";
 import { imageCheckTask } from "./image-check/task";
 import { imageChoiceTask } from "./image-choice/task";
@@ -86,6 +92,7 @@ import { levelTestConfirmationsTask } from "./level-test-confirmations/task";
 import { libraryIdentityDecisionTask } from "./library-identity-decision/task";
 import { librarySearchTermsTask } from "./library-search-terms/task";
 import { liveConversationTask } from "./live-conversation/task";
+import { matchBrandProblemsTask } from "./match-brand-problems/task";
 import { memberCoverageTask } from "./member-coverage/task";
 import { memoryExtractionTask } from "./memory-extraction/task";
 import { memoryGateTask } from "./memory-gate/task";
@@ -100,6 +107,7 @@ import { mistakeCauseTask } from "./mistake-cause/task";
 import { mistakePatternTask } from "./mistake-pattern/task";
 import { nameDataTask } from "./name-data/task";
 import { pastQuestionsTask } from "./past-questions/task";
+import { pickCompanyPagesTask } from "./pick-company-pages/task";
 import { pictureNeedTask } from "./picture-need/task";
 import { placementItemsTask } from "./placement-items/task";
 import { planEditIntentTask } from "./plan-edit-intent/task";
@@ -107,10 +115,12 @@ import { practitionerAudienceTask } from "./practitioner-audience/task";
 import { questionGeneralityTask } from "./question-generality/task";
 import { quickExplanationTask } from "./quick-explanation/task";
 import { readDataTableTask } from "./read-data-table/task";
+import { readJobPostingTask } from "./read-job-posting/task";
 import { readProductPagesTask } from "./read-product-pages/task";
 import { readSubjectTopicsTask } from "./read-subject-topics/task";
 import { readWrittenGradingTask } from "./read-written-grading/task";
 import { researchPlanTask } from "./research-plan/task";
+import { rewriteLessonLineTask } from "./rewrite-lesson-line/task";
 import { sketchFeedbackTask } from "./sketch-feedback/task";
 import { skillGraphTask } from "./skill-graph/task";
 import { skillLevelsTask } from "./skill-levels/task";
@@ -126,13 +136,20 @@ import { topicSkillNamesTask } from "./topic-skill-names/task";
 import { transcribeMaterialTask } from "./transcribe-material/task";
 import { transcribeSpeechTask } from "./transcribe-speech/task";
 import { translateExamWordsTask } from "./translate-exam-words/task";
+import { understandBrandNeedTask } from "./understand-brand-need/task";
 import { understandGoalTask } from "./understand-goal/task";
 import { unsafePromptTask } from "./unsafe-prompt/task";
 import { uploadVisibilityTask } from "./upload-visibility/task";
 import { wordIpaTask } from "./word-ipa/task";
 import { workFieldTask } from "./work-field/task";
+import { writeBrandCultureTask } from "./write-brand-culture/task";
+import { writeBrandExplorerTask } from "./write-brand-explorer/task";
+import { writeBrandPageTask } from "./write-brand-page/task";
+import { writeFirstStopPracticeTask } from "./write-first-stop-practice/task";
 import { writeItemSetTask } from "./write-item-set/task";
 import { writeListeningSetTask } from "./write-listening-set/task";
+import { writeOpeningPathTask } from "./write-opening-path/task";
+import { writeTeamPathTask } from "./write-team-path/task";
 import { writeWritingPromptTask } from "./write-writing-prompt/task";
 import { writingFeedbackTask } from "./writing-feedback/task";
 
@@ -143,6 +160,23 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       understandGoalTask,
       unsafePromptTask,
       brandPageKindTask,
+      understandBrandNeedTask,
+      matchBrandProblemsTask,
+      answerBrandProblemTask,
+      brandFirstStopTask,
+      writeFirstStopPracticeTask,
+      brandSiteKindTask,
+      checkBrandExplorerTask,
+      groupBrandTicketsTask,
+      findChangedLessonsTask,
+      pickCompanyPagesTask,
+      rewriteLessonLineTask,
+      writeBrandExplorerTask,
+      writeBrandPageTask,
+      writeBrandCultureTask,
+      writeOpeningPathTask,
+      writeTeamPathTask,
+      readJobPostingTask,
       changingFactsTask,
       goalSpecificityTask,
       goalOpeningTask,

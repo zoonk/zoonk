@@ -74,10 +74,12 @@ async function mergeIntoPublicSource({
     // A learner who already follows the shared copy keeps that link, which takes on their upload.
     prisma.$executeRaw`
       UPDATE learner_sources AS kept
-      SET origin = 'upload'
+      SET origin = CASE WHEN moved.origin = 'upload' THEN moved.origin ELSE kept.origin END,
+        organization_ids = ARRAY(
+          SELECT DISTINCT unnest(kept.organization_ids || moved.organization_ids)
+        )
       FROM learner_sources AS moved
       WHERE moved.source_id = ${privateSourceId}::uuid
-        AND moved.origin = 'upload'
         AND kept.source_id = ${publicSourceId}::uuid
         AND kept.user_id = moved.user_id
     `,
@@ -102,7 +104,7 @@ async function mergeIntoPublicSource({
 function findPublicCopy(contentHash: string) {
   return prisma.source.findFirst({
     select: { id: true },
-    where: { contentHash, visibility: "public" },
+    where: { contentHash, organizationId: null, visibility: "public" },
   });
 }
 

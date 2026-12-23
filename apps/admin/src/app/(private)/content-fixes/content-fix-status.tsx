@@ -1,5 +1,5 @@
 import { StateMark, type StateTone } from "@/components/state-mark";
-import { contentFixStatusLabels as storedStatusLabels } from "@zoonk/core/staff/content-fixes/status-labels";
+import { contentFixStatusLabels as storedStatusLabels } from "@zoonk/core/content-fixes/status-labels";
 import { type ContentFixStatus } from "@zoonk/db";
 
 type ContentFixState = ContentFixStatus | "reverted";

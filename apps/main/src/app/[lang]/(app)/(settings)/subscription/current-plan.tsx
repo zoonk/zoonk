@@ -1,4 +1,3 @@
-import { SectionPageHeader } from "@/components/learn/section-page";
 import { PLAN_CARD_CLASS, PLAN_NAME_ROW_CLASS } from "@/components/pricing/plan-includes";
 import { PLUS_BENEFIT_COUNT, PlusBenefits } from "@/components/pricing/plus-benefits";
 import { type getWebPlusSubscription } from "@zoonk/core/subscriptions/get-web-plus-subscription";
@@ -7,6 +6,7 @@ import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { Page } from "@zoonk/learn/_components/page";
 import { SheetRow } from "@zoonk/learn/_components/sheet-row";
 import { SURFACE_CLASS } from "@zoonk/learn/_components/surface";
+import { SectionPageHeader } from "@zoonk/learner-web/components/learn/section-page";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { cn } from "@zoonk/ui/lib/utils";
 import { isWebManagedSubscriptionProvider } from "@zoonk/utils/subscription";

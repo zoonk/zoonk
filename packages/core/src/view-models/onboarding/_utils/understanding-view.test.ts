@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { type GoalUnderstanding, type UnderstoodGoal } from "@zoonk/ai/tasks/goals/understand-goal";
+import { prisma } from "@zoonk/db";
+import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { describe, expect, it } from "vitest";
 import { type FoundExam, listExamLookups } from "./exam-facts";
 import { reviseUnderstanding } from "./revise-understanding";
@@ -67,6 +69,48 @@ describe(toUnderstandingView, () => {
 
     expect(card?.draft).toMatchObject({ readingScript: "Latn", targetLanguage: "sr" });
     expect(card?.scriptChoices.map((choice) => choice.code)).toStrictEqual(["Cyrl", "Latn"]);
+  });
+
+  it("offers a company's open job to who wants it, never to who only mentions the company", async () => {
+    const word = `halden${randomUUID().slice(0, 8)}`;
+    const { organization } = await brandSiteFixture({ name: word });
+
+    await prisma.organization.update({
+      data: { domain: `${word}.com` },
+      where: { id: organization.id },
+    });
+
+    await prisma.brandOpening.create({
+      data: {
+        applyUrl: `https://${word}.com/apply`,
+        organizationId: organization.id,
+        slug: "support",
+        title: "Support Engineer",
+      },
+    });
+
+    const learn = (goal: Partial<UnderstoodGoal>) =>
+      cardOf({
+        goal: {
+          countryDependent: false,
+          institution: word,
+          kind: "learn",
+          subject: "Customer support",
+          subjectIsDiscipline: false,
+          title: "Get ready for the job",
+          ...goal,
+        },
+      });
+
+    await expect(learn({ targetPosition: "support engineer" })).resolves.toMatchObject({
+      job: { opening: { slug: "support" } },
+    });
+
+    await expect(learn({ title: "Learn how they do support" })).resolves.toMatchObject({
+      job: null,
+    });
+
+    await expect(learn({ role: "support engineer" })).resolves.toMatchObject({ job: null });
   });
 
   it("offers no scripts for a language written one way", async () => {

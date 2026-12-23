@@ -5,6 +5,7 @@ import { getLibraryLessonCacheTag, getUserProgressCacheTag } from "../../cache/t
 import { findSittingVersion } from "../../lesson-player/_utils/lesson-rows";
 import {
   NOT_A_CAPSULE,
+  findCountedGoals,
   findLastLessonFinish,
   lessonRunsWhere,
   loadProgressAnswers,
@@ -19,40 +20,64 @@ import {
 } from "../../lesson-player/_utils/unchecked-answers";
 import { getRequestInstant } from "./request-instant";
 
-export async function readLastLessonFinish(userId: string, lessonId: string) {
+export async function readLastLessonFinish(
+  userId: string,
+  lessonId: string,
+  organizationId?: string,
+) {
   "use cache: private";
 
   cacheTag(getUserProgressCacheTag(userId));
 
-  return findLastLessonFinish({ lessonId, userId });
+  return findLastLessonFinish({ lessonId, organizationId, userId });
 }
 
-async function readLessonProgressRuns(userId: string, lessonId: string) {
+async function readLessonProgressRuns(userId: string, lessonId: string, organizationId?: string) {
   "use cache: private";
 
   cacheTag(getUserProgressCacheTag(userId), getLibraryLessonCacheTag(lessonId));
 
   const [finishedAt, until] = await Promise.all([
-    readLastLessonFinish(userId, lessonId),
+    readLastLessonFinish(userId, lessonId, organizationId),
     getRequestInstant(),
   ]);
 
-  const { guestRuns, runs } = await loadVisitRuns({ finishedAt, lessonId, until, userId });
+  const { guestRuns, runs } = await loadVisitRuns({
+    finishedAt,
+    lessonId,
+    organizationId,
+    until,
+    userId,
+  });
+
   return { completions: practiceAnswers(runs), guestRuns, places: readPlaces(runs), runs };
 }
 
-export async function readOpenedLessonGoal(userId: string, lessonId: string) {
-  const { runs } = await readLessonProgressRuns(userId, lessonId);
+export async function readOpenedLessonGoal(
+  userId: string,
+  lessonId: string,
+  organizationId?: string,
+) {
+  const { runs } = await readLessonProgressRuns(userId, lessonId, organizationId);
   return runs.at(-1)?.goalId;
 }
 
 /** The lesson version the learner's unfinished sittings play; null plays the current one. */
-export async function readOpenedLessonVersion(userId: string, lessonId: string) {
+export async function readOpenedLessonVersion(
+  userId: string,
+  lessonId: string,
+  organizationId?: string,
+) {
   "use cache: private";
 
   cacheTag(getUserProgressCacheTag(userId), getLibraryLessonCacheTag(lessonId));
 
-  const { completions, places, runs } = await readLessonProgressRuns(userId, lessonId);
+  const { completions, places, runs } = await readLessonProgressRuns(
+    userId,
+    lessonId,
+    organizationId,
+  );
+
   const [first] = runs;
 
   return first
@@ -61,14 +86,18 @@ export async function readOpenedLessonVersion(userId: string, lessonId: string) 
 }
 
 /** What the learner answered in the lesson's unfinished sittings, on the version they play. */
-export async function readLessonProgressAnswers(userId: string, lessonId: string) {
+export async function readLessonProgressAnswers(
+  userId: string,
+  lessonId: string,
+  organizationId?: string,
+) {
   "use cache: private";
 
   cacheTag(getUserProgressCacheTag(userId), getLibraryLessonCacheTag(lessonId));
 
   const [{ completions, guestRuns, places, runs }, version] = await Promise.all([
-    readLessonProgressRuns(userId, lessonId),
-    readOpenedLessonVersion(userId, lessonId),
+    readLessonProgressRuns(userId, lessonId, organizationId),
+    readOpenedLessonVersion(userId, lessonId, organizationId),
   ]);
 
   const [first] = runs;
@@ -102,14 +131,23 @@ export async function readLessonProgressAnswers(userId: string, lessonId: string
   };
 }
 
-export async function readDeferredPractice(userId: string, lessonId: string) {
+export async function readDeferredPractice(
+  userId: string,
+  lessonId: string,
+  organizationId?: string,
+) {
   "use cache: private";
   cacheTag(getUserProgressCacheTag(userId));
+  const goalIds = await findCountedGoals(prisma, { organizationId, userId });
 
   const last = await prisma.learningEvent.findFirst({
     orderBy: { endedAt: "desc" },
     select: { contentIds: true, id: true },
-    where: { ...lessonRunsWhere({ lessonId, userId }), ...NOT_A_CAPSULE, endedAt: { not: null } },
+    where: {
+      ...lessonRunsWhere({ goalIds, lessonId, userId }),
+      ...NOT_A_CAPSULE,
+      endedAt: { not: null },
+    },
   });
 
   if (!last) {

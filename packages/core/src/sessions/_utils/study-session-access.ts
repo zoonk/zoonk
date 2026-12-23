@@ -1,7 +1,7 @@
 import "server-only";
 import { type Goal, type StudySession, type StudySessionBlock, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
-import { getSession } from "../../users/get-session";
+import { getLearnerSession } from "../../users/get-session";
 
 export type StudySessionRow = StudySession & { blocks: StudySessionBlock[]; goal: Goal | null };
 
@@ -19,14 +19,16 @@ export const STUDY_SESSION_INCLUDE = {
 async function findStudySessionFor({
   sessionId,
   userId,
+  organizationId,
 }: {
   sessionId: string;
   userId: string;
+  organizationId?: string;
 }): Promise<Exclude<OwnedStudySession, { status: "unauthorized" }>> {
   const row = isUuid(sessionId)
     ? await prisma.studySession.findFirst({
         include: STUDY_SESSION_INCLUDE,
-        where: { id: sessionId, userId },
+        where: { id: sessionId, userId, ...(organizationId && { goal: { organizationId } }) },
       })
     : null;
 
@@ -45,12 +47,14 @@ export async function findStudyBlockFor({
   blockId,
   sessionId,
   userId,
+  organizationId,
 }: {
   blockId: string;
   sessionId: string;
   userId: string;
+  organizationId?: string;
 }): Promise<Exclude<OwnedStudyBlock, { status: "unauthorized" }>> {
-  const owned = await findStudySessionFor({ sessionId, userId });
+  const owned = await findStudySessionFor({ organizationId, sessionId, userId });
 
   if (owned.status !== "ready") {
     return owned;
@@ -71,9 +75,14 @@ export async function findOwnedStudyBlock({
   blockId: string;
   sessionId: string;
 }): Promise<OwnedStudyBlock> {
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   return session
-    ? findStudyBlockFor({ blockId, sessionId, userId: session.user.id })
+    ? findStudyBlockFor({
+        blockId,
+        organizationId: session.site?.organizationId,
+        sessionId,
+        userId: session.user.id,
+      })
     : { status: "unauthorized" };
 }

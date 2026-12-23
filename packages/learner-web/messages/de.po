@@ -1,0 +1,1673 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: next-intl\n"
+"X-Message-Key: msgctxt\n"
+
+#. Read by screen readers for the dot beside a brand with something the person hasn't opened yet.
+#: src/brands/brand-row.tsx
+#: src/brands/review-words.ts
+msgctxt "bW7B87"
+msgid "New"
+msgstr "Neu"
+
+#: src/brands/follow-button.tsx
+msgctxt "DoRoGn"
+msgid "Follow {brand}?"
+msgstr "Möchtest du {brand} folgen?"
+
+#. Asked once, before someone first follows a company: what the company will see about them.
+#: src/brands/follow-button.tsx
+msgctxt "kzjD7o"
+msgid "{brand} sees your name and email."
+msgstr "{brand} sieht deinen Namen und deine E-Mail-Adresse."
+
+#: src/brands/follow-button.tsx
+#: src/brands/shared-companies-section.tsx
+msgctxt "47FYwb"
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#. The button that follows a brand.
+#: src/brands/follow-button.tsx
+#: src/brands/profile-follow.tsx
+msgctxt "ieGrWo"
+msgid "Follow"
+msgstr "Folgen"
+
+#: src/brands/follow-button.tsx
+msgctxt "8KW6U9"
+msgid "Following {brand}"
+msgstr "Du folgst {brand}"
+
+#: src/brands/follow-button.tsx
+msgctxt "pzsUJc"
+msgid "Follow {brand}"
+msgstr "{brand} folgen"
+
+#. On a button beside one brand, once the person follows it: the same words as “Following (brand)”, without the name.
+#: src/brands/follow-button.tsx
+msgctxt "cPIKU2"
+msgid "Following"
+msgstr "Gefolgt"
+
+#: src/brands/following-client.tsx
+msgctxt "UaRGHD"
+msgid "Made by Zoonk"
+msgstr "Von Zoonk"
+
+#. Shown when no brand on the list matches what the visitor typed in its search. {query} is what they typed.
+#: src/brands/following-client.tsx
+msgctxt "bKArji"
+msgid "“{query}” isn’t here yet."
+msgstr "„{query}“ gibt es noch nicht."
+
+#: src/brands/following-client.tsx
+msgctxt "58U15N"
+msgid "No brands here yet."
+msgstr "Hier gibt es noch keine Marken."
+
+#: src/brands/following-client.tsx
+msgctxt "ng8fsM"
+msgid "Start a goal"
+msgstr "Ziel starten"
+
+#: src/brands/following-client.tsx
+msgctxt "aPu-Gx"
+msgid "Search brands"
+msgstr "Marken suchen"
+
+#. Over the list of brands the person follows.
+#: src/brands/following-client.tsx
+msgctxt "HvJkf6"
+msgid "Brands you follow"
+msgstr "Marken, denen du folgst"
+
+#. Over the brands the person doesn't follow yet, under the ones they do.
+#: src/brands/following-client.tsx
+msgctxt "44oJPp"
+msgid "More to follow"
+msgstr "Weitere Marken zum Folgen"
+
+#. Over the list of brands when the person follows none yet.
+#: src/brands/following-client.tsx
+msgctxt "v-bxqD"
+msgid "Brands to follow"
+msgstr "Marken zum Folgen"
+
+#: src/brands/following-page.tsx
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "jWfWEA"
+msgid "Brands"
+msgstr "Marken"
+
+#: src/brands/following-page.tsx
+msgctxt "HArUHG"
+msgid "Follow the brands you use, and see what’s new to learn from them."
+msgstr "Folge den Marken, die du nutzt, und erfahre, was du Neues von ihnen lernen kannst."
+
+#: src/brands/review-words.ts
+msgctxt "Jf6UtZ"
+msgid "What applicants already know"
+msgstr "Was Bewerber schon wissen"
+
+#: src/brands/review-words.ts
+msgctxt "PxD4Pq"
+msgid "Apply link"
+msgstr "Bewerbungslink"
+
+#: src/brands/review-words.ts
+msgctxt "BH_-Eb"
+msgid "Who can open it"
+msgstr "Wer es öffnen kann"
+
+#. In a change to a course: what someone who finishes it is able to do.
+#: src/brands/review-words.ts
+msgctxt "Qqur-e"
+msgid "What people learn to do"
+msgstr "Was man am Ende kann"
+
+#: src/brands/review-words.ts
+#: src/plan/chapter-page.tsx
+msgctxt "dOgCSN"
+msgid "Chapter"
+msgstr "Kapitel"
+
+#: src/brands/review-words.ts
+msgctxt "uMhpKe"
+msgid "Color"
+msgstr "Farbe"
+
+#. [lesson-course] A company's course of lessons.
+#: src/brands/review-words.ts
+msgctxt "lessonCourse"
+msgid "Course"
+msgstr "Kurs"
+
+#: src/brands/review-words.ts
+msgctxt "CxkobO"
+msgid "What customers already know"
+msgstr "Was Kunden schon wissen"
+
+#: src/brands/review-words.ts
+msgctxt "Q8Qw5B"
+msgid "Description"
+msgstr "Beschreibung"
+
+#. In a change to a lesson: what was asked for when its picture was drawn.
+#: src/brands/review-words.ts
+msgctxt "DGAGhT"
+msgid "What the picture was asked to show"
+msgstr "Was das Bild zeigen sollte"
+
+#: src/brands/review-words.ts
+msgctxt "j0Wbhq"
+msgid "Example answer"
+msgstr "Beispielantwort"
+
+#: src/brands/review-words.ts
+msgctxt "FOD1bb"
+msgid "Something to play with"
+msgstr "Etwas zum Ausprobieren"
+
+#. In a change to a lesson: a sentence of a screen that's framed or underlined.
+#: src/brands/review-words.ts
+msgctxt "Qa6Aho"
+msgid "Highlighted"
+msgstr "Hervorgehoben"
+
+#. [language-label] The language something is in.
+#: src/brands/review-words.ts
+msgctxt "y1Z3or"
+msgid "Language"
+msgstr "Sprache"
+
+#. In a change to a practice question: the lesson it practices.
+#: src/brands/review-words.ts
+msgctxt "PJivSX"
+msgid "Lesson"
+msgstr "Lektion"
+
+#. [item-name] The name of a company or something it has.
+#: src/brands/review-words.ts
+msgctxt "itemName"
+msgid "Name"
+msgstr "Name"
+
+#. Where a document comes from, such as a website.
+#: src/brands/review-words.ts
+msgctxt "dM-p3_"
+msgid "From"
+msgstr "Quelle"
+
+#. Where a job is, such as a city.
+#: src/brands/review-words.ts
+msgctxt "VfktxJ"
+msgid "Place"
+msgstr "Ort"
+
+#. In a change that adds a course: what customers struggle with that it answers.
+#: src/brands/review-words.ts
+msgctxt "2mUitd"
+msgid "Answers"
+msgstr "Antworten"
+
+#: src/brands/review-words.ts
+msgctxt "x_ZVlU"
+msgid "Product"
+msgstr "Produkt"
+
+#. The question a company's page asks its visitors, such as “What do you want to do with Marlowick?”.
+#: src/brands/review-words.ts
+msgctxt "l2xfg6"
+msgid "Your page’s question"
+msgstr "Frage deiner Seite"
+
+#. In a change to a lesson: where what a screen says comes from.
+#: src/brands/review-words.ts
+msgctxt "aH4De2"
+msgid "Source"
+msgstr "Quelle"
+
+#. Whether a job is open or closed.
+#: src/brands/review-words.ts
+msgctxt "tzMNF3"
+msgid "Status"
+msgstr "Status"
+
+#. In a change to a lesson: the button someone taps for this answer, such as “Explain it more simply”.
+#: src/brands/review-words.ts
+msgctxt "8k0Ls3"
+msgid "When someone taps"
+msgstr "Bei Auswahl"
+
+#. The team a job is in, such as Support.
+#. Over the team of a company that a job is in, such as “Support”.
+#: src/brands/review-words.ts
+#: src/company/job-client.tsx
+msgctxt "wsUmh9"
+msgid "Team"
+msgstr "Team"
+
+#: src/brands/review-words.ts
+msgctxt "9a9-ww"
+msgid "Title"
+msgstr "Titel"
+
+#: src/brands/review-words.ts
+msgctxt "UdtpV7"
+msgid "Topic"
+msgstr "Thema"
+
+#: src/brands/review-words.ts
+msgctxt "JkLHGw"
+msgid "Website"
+msgstr "Website"
+
+#: src/brands/review-words.ts
+msgctxt "fa5n3n"
+msgid "Now a right answer"
+msgstr "Jetzt eine richtige Antwort"
+
+#: src/brands/review-words.ts
+msgctxt "_g2zOj"
+msgid "Right answer"
+msgstr "Richtige Antwort"
+
+#: src/brands/review-words.ts
+msgctxt "y1w0x6"
+msgid "No longer a right answer"
+msgstr "Keine richtige Antwort mehr"
+
+#: src/brands/review-words.ts
+msgctxt "1wgeA2"
+msgid "A picture for this is still being drawn."
+msgstr "Dazu wird noch ein Bild gezeichnet."
+
+#: src/brands/review-words.ts
+msgctxt "EAQW_J"
+msgid "A picture for this couldn’t be drawn, so this change can’t be published."
+msgstr "Ein Bild dafür konnte nicht erstellt werden. Deshalb kann diese Änderung nicht veröffentlicht werden."
+
+#: src/brands/review-words.ts
+msgctxt "yXshlr"
+msgid "Deletes what Zoonk’s AI explained here for answers people typed."
+msgstr "Löscht, was die KI von Zoonk hier zu eingegebenen Antworten erklärt hat."
+
+#: src/brands/review-words.ts
+msgctxt "x_Gquu"
+msgid "Ideas in this lesson"
+msgstr "Ideen in dieser Lektion"
+
+#: src/brands/review-words.ts
+msgctxt "Do1Pfd"
+msgid "Chapters"
+msgstr "Kapitel"
+
+#. [language-list] The languages a company's page is in.
+#: src/brands/review-words.ts
+msgctxt "languageList"
+msgid "Languages"
+msgstr "Sprachen"
+
+#: src/brands/review-words.ts
+msgctxt "iqLF8D"
+msgid "Lessons"
+msgstr "Lektionen"
+
+#: src/brands/review-words.ts
+#: src/frame/company-links.tsx
+msgctxt "7NFfmz"
+msgid "Products"
+msgstr "Produkte"
+
+#: src/brands/review-words.ts
+msgctxt "ynVq6x"
+msgid "Counted together with"
+msgstr "Wird zusammengezählt mit"
+
+#: src/brands/review-words.ts
+msgctxt "Kfl71f"
+msgid "No longer counted together with"
+msgstr "Wird nicht mehr zusammengezählt mit"
+
+#: src/brands/review-words.ts
+msgctxt "ubzXOt"
+msgid "Now the step with the mistake"
+msgstr "Jetzt der Schritt mit dem Fehler"
+
+#: src/brands/review-words.ts
+msgctxt "KJ6_eq"
+msgid "The step with the mistake"
+msgstr "Der Schritt mit dem Fehler"
+
+#: src/brands/review-words.ts
+msgctxt "MBxwKN"
+msgid "No longer the step with the mistake"
+msgstr "Nicht mehr der Schritt mit dem Fehler"
+
+#. Beside an item whose place in a list changes.
+#: src/brands/review-words.ts
+msgctxt "tJD2B0"
+msgid "Moved"
+msgstr "Verschoben"
+
+#: src/brands/review-words.ts
+msgctxt "5ljKSh"
+msgid "New chapter"
+msgstr "Neues Kapitel"
+
+#: src/brands/review-words.ts
+msgctxt "JAlQAO"
+msgid "New icon"
+msgstr "Neues Icon"
+
+#: src/brands/review-words.ts
+msgctxt "xKOPRN"
+msgid "New picture"
+msgstr "Neues Bild"
+
+#: src/brands/review-words.ts
+msgctxt "q1VJbt"
+msgid "New recording"
+msgstr "Neue Aufnahme"
+
+#: src/brands/review-words.ts
+msgctxt "oIKToP"
+msgid "New icon to make"
+msgstr "Noch zu erstellendes Icon"
+
+#: src/brands/review-words.ts
+msgctxt "F-vPta"
+msgid "New picture to make"
+msgstr "Noch zu erstellendes Bild"
+
+#: src/brands/review-words.ts
+msgctxt "l2Ozjx"
+msgid "New recording to make"
+msgstr "Noch zu erstellende Aufnahme"
+
+#: src/brands/review-words.ts
+msgctxt "uJYdoS"
+msgid "Removed picture"
+msgstr "Entferntes Bild"
+
+#: src/brands/review-words.ts
+msgctxt "Lr_6h_"
+msgid "This will be deleted."
+msgstr "Das wird gelöscht."
+
+#: src/brands/review-words.ts
+msgctxt "Y4r51z"
+msgid "This is new."
+msgstr "Das ist neu."
+
+#: src/brands/review-words.ts
+msgctxt "lVqoyY"
+msgid "This will be removed."
+msgstr "Wird entfernt."
+
+#: src/brands/review-words.ts
+msgctxt "1gXi-U"
+msgid "This comes back."
+msgstr "Kommt zurück."
+
+#. A new version of a company's product.
+#: src/brands/review-words.ts
+msgctxt "cto4CV"
+msgid "New release"
+msgstr "Neue Version"
+
+#: src/brands/review-words.ts
+msgctxt "TzyASJ"
+msgid "You edited this lesson. Your changes will be replaced."
+msgstr "Du hast diese Lektion bearbeitet. Deine Änderungen werden ersetzt."
+
+#: src/brands/review-words.ts
+msgctxt "rVVNoq"
+msgid "Lessons to write again"
+msgstr "Lektionen, die noch einmal erstellt werden"
+
+#. Beside a lesson's title: how many screens it has.
+#: src/brands/review-words.ts
+msgctxt "ViWIZV"
+msgid "{count, plural, one {# screen} other {# screens}}"
+msgstr "{count, plural, one {# Bildschirm} other {# Bildschirme}}"
+
+#: src/brands/review-words.ts
+msgctxt "PLUzwy"
+msgid "Changed"
+msgstr "Geändert"
+
+#: src/brands/review-words.ts
+msgctxt "KGzfLt"
+msgid "Removed"
+msgstr "Entfernt"
+
+#: src/brands/review-words.ts
+msgctxt "Tgo-3c"
+msgid "Your page"
+msgstr "Deine Seite"
+
+#: src/brands/review-words.ts
+msgctxt "oh8Ngx"
+msgid "Practice question"
+msgstr "Übungsfrage"
+
+#: src/brands/review-words.ts
+msgctxt "jeO0t5"
+msgid "Company details"
+msgstr "Unternehmensdetails"
+
+#: src/brands/review-words.ts
+msgctxt "UqonIK"
+msgid "Part of how this works also changes."
+msgstr "Auch ein Teil der Funktionsweise ändert sich."
+
+#: src/brands/review-words.ts
+msgctxt "2XDuH4"
+msgid "Everyone"
+msgstr "Alle"
+
+#: src/brands/review-words.ts
+msgctxt "pgShkF"
+msgid "Only your team"
+msgstr "Nur dein Team"
+
+#: src/brands/review-words.ts
+msgctxt "Fv1ZSz"
+msgid "Closed"
+msgstr "Geschlossen"
+
+#. [job-status] A job that takes applications.
+#: src/brands/review-words.ts
+msgctxt "openJob"
+msgid "Open"
+msgstr "Offen"
+
+#: src/brands/review-words.ts
+msgctxt "WJxyk9"
+msgid "How you work"
+msgstr "Wie du arbeitest"
+
+#: src/brands/review-words.ts
+msgctxt "ohq57F"
+msgid "Help with your products"
+msgstr "Hilfe zu deinen Produkten"
+
+#: src/brands/review-words.ts
+msgctxt "FjohA5"
+msgid "Words in this lesson"
+msgstr "Wörter in dieser Lektion"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "S5z22-"
+msgid "Update your course to {release}?"
+msgstr "Deinen Kurs auf {release} aktualisieren?"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "C9MorO"
+msgid "{count, plural, one {Write this lesson again?} other {Write # lessons again?}}"
+msgstr "{count, plural, one {Diese Lektion noch einmal erstellen?} other {Diese # Lektionen noch einmal erstellen?}}"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "jBwbMK"
+msgid "{count, plural, one {Publish this change?} other {Publish these # changes?}}"
+msgstr "{count, plural, one {Diese Änderung veröffentlichen?} other {Diese # Änderungen veröffentlichen?}}"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "_svSI9"
+msgid "{count, plural, one {This needs a new picture} other {This needs # new pictures}}"
+msgstr "{count, plural, one {Hier wird ein neues Bild benötigt} other {Hier werden # neue Bilder benötigt}}"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "lmYVX8"
+msgid "This needs new pictures or recordings"
+msgstr "Hier werden neue Bilder oder Aufnahmen benötigt"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "GhFAjd"
+msgid "{count, plural, one {This change was undone} other {These changes were undone}}"
+msgstr "{count, plural, one {Diese Änderung wurde rückgängig gemacht} other {Diese Änderungen wurden rückgängig gemacht}}"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "00zzPb"
+msgid "{count, plural, one {Waiting for approval} other {# changes waiting for approval}}"
+msgstr "{count, plural, one {Wartet auf Genehmigung} other {# Änderungen warten auf Genehmigung}}"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "FXibMW"
+msgid "Drawing the pictures"
+msgstr "Wir zeichnen die Bilder"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "Epw0CD"
+msgid "Approved. The new lessons are on their way"
+msgstr "Genehmigt. Die neuen Lektionen sind unterwegs"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "OwH0bb"
+msgid "{count, plural, one {Change published} other {# changes published}}"
+msgstr "{count, plural, one {Änderung veröffentlicht} other {# Änderungen veröffentlicht}}"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "GF6m_f"
+msgid "{count, plural, one {This change was taken back} other {These changes were taken back}}"
+msgstr "{count, plural, one {Diese Änderung wurde zurückgezogen} other {Diese Änderungen wurden zurückgezogen}}"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "8UaGIX"
+msgid "{count, plural, one {This change was turned down} other {These changes were turned down}}"
+msgstr "{count, plural, one {Diese Änderung wurde abgelehnt} other {Diese Änderungen wurden abgelehnt}}"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "b3tz2A"
+msgid "Not everything was published"
+msgstr "Nicht alles wurde veröffentlicht"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "pI14ep"
+msgid "One of your team’s documents changed."
+msgstr "Ein Dokument aus deinem Team wurde geändert."
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "ryvaD4"
+msgid "Proposed by {name} via {tool}"
+msgstr "Vorgeschlagen von {name} über {tool}"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "sxDEJ5"
+msgid "Proposed by {name}"
+msgstr "Vorgeschlagen von {name}"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "2Nr7N0"
+msgid "Someone changed this in the meantime, so it wasn’t published. Ask for it again."
+msgstr "In der Zwischenzeit hat jemand das geändert, deshalb wurde es nicht veröffentlicht. Bitte fordere es noch einmal an."
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "w7tf2z"
+msgid "Published"
+msgstr "Veröffentlicht"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "O5oLKi"
+msgid "Turned down"
+msgstr "Abgelehnt"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "J2RR_D"
+msgid "Taken back"
+msgstr "Zurückgezogen"
+
+#. Beside a change whose new lessons or pictures go on the company's bill. “This” is that change's work.
+#: src/brands/reviewed-changes.tsx
+msgctxt "-njw1D"
+msgid "Your monthly limit is full, so this waits until you raise it or your next billing month starts."
+msgstr "Dein Monatslimit ist ausgeschöpft. Diese Änderung wird erst umgesetzt, wenn du das Limit erhöhst oder dein nächster Abrechnungsmonat beginnt."
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "0VzMAX"
+msgid "About {price} of AI usage, on your company’s bill."
+msgstr "Etwa {price} für KI-Nutzung auf der Rechnung deines Unternehmens."
+
+#: src/brands/shared-companies-section.tsx
+msgctxt "Y5ADRe"
+msgid "Stop sharing with {brand}"
+msgstr "Teilen mit {brand} beenden"
+
+#: src/brands/shared-companies-section.tsx
+msgctxt "WhiGBX"
+msgid "Stop sharing"
+msgstr "Teilen beenden"
+
+#: src/brands/shared-companies-section.tsx
+msgctxt "E11diQ"
+msgid "Stop sharing with {brand}?"
+msgstr "Teilen mit {brand} beenden?"
+
+#. Asked before someone stops sharing their details with a company they learn with or follow. Their plans with it stay in their Zoonk account.
+#: src/brands/shared-companies-section.tsx
+msgctxt "22tIvE"
+msgid "{brand} no longer sees you. You keep your plans on zoonk.com."
+msgstr "{brand} kann dich nicht mehr sehen. Deine Pläne bleiben auf zoonk.com."
+
+#. Over the companies the person shares their details with, in Settings, Privacy.
+#: src/brands/shared-companies-section.tsx
+msgctxt "3IInif"
+msgid "Companies"
+msgstr "Unternehmen"
+
+#: src/buddy/buddy-layout.tsx
+#: src/settings/appearance-page.tsx
+msgctxt "FRwDt3"
+msgid "Your buddy"
+msgstr "Dein Buddy"
+
+#: src/buddy/buddy-layout.tsx
+msgctxt "6YPtag"
+msgid "Your buddy answers your questions and adjusts your plan."
+msgstr "Dein Buddy beantwortet deine Fragen und passt deinen Plan an."
+
+#: src/call/call-page.tsx
+#: src/conversation/conversation-page.tsx
+msgctxt "gegfoA"
+msgid "Conversation"
+msgstr "Gespräch"
+
+#: src/challenge/challenge-page.tsx
+msgctxt "2yz8Wb"
+msgid "The Trickster"
+msgstr "Der Trickser"
+
+#: src/checkpoint/checkpoint-page.tsx
+#: src/components/learn/not-found-words.tsx
+#: src/session/session-page.tsx
+#: src/today/today-goal-paused.tsx
+#: src/today/today-page.tsx
+msgctxt "zWgbGg"
+msgid "Today"
+msgstr "Heute"
+
+#. Over the place a job is in.
+#: src/company/job-client.tsx
+msgctxt "ujaB7H"
+msgid "Where"
+msgstr "Wo"
+
+#. [job] The button that opens a company's own page to apply for a job.
+#: src/company/job-client.tsx
+msgctxt "applyForJob"
+msgid "Apply"
+msgstr "Bewerben"
+
+#. The button on a company's job that makes a short plan to get ready for it.
+#: src/company/job-client.tsx
+msgctxt "7L8f4X"
+msgid "Prepare for it"
+msgstr "Darauf vorbereiten"
+
+#. Over the main things someone would do in a company's job.
+#: src/company/job-client.tsx
+msgctxt "x6gKF7"
+msgid "What you’d do"
+msgstr "Deine Aufgaben"
+
+#: src/company/job-plan.tsx
+#: src/company/request-client.tsx
+msgctxt "DLxv8Z"
+msgid "We couldn’t start your plan. Try again."
+msgstr "Wir konnten deinen Plan nicht starten. Versuch es noch einmal."
+
+#: src/company/job-plan.tsx
+#: src/components/course-start/course-start-failure.tsx
+msgctxt "gczcC5"
+msgid "Subscribe"
+msgstr "Abonnieren"
+
+#: src/company/job-plan.tsx
+#: src/components/account/account-dropdown-item.tsx
+#: src/components/auth-gate.tsx
+#: src/components/course-start/course-start-failure.tsx
+#: src/settings/settings-account-button.tsx
+msgctxt "d82w2J"
+msgid "Create a free account"
+msgstr "Kostenloses Konto erstellen"
+
+#. Under a company's job, when preparing for it takes the person's own subscription. Never name the plan: only the verb subscribe.
+#: src/company/job-plan.tsx
+msgctxt "WxKZm2"
+msgid "Subscribe to prepare for this job."
+msgstr "Schließ ein Abo ab, um dich auf diese Stelle vorzubereiten."
+
+#. Over the button that makes a plan to get ready for a company's job, when the company pays for the lessons. {company} is its name.
+#: src/company/job-plan.tsx
+msgctxt "KJhwyu"
+msgid "{company} pays for your lessons and will see that you’re preparing."
+msgstr "{company} bezahlt deine Lektionen und sieht, dass du dich auf die Stelle vorbereitest."
+
+#. Over the button that makes a plan to get ready for a company's job. {company} is its name.
+#: src/company/job-plan.tsx
+msgctxt "t5-Gua"
+msgid "{company} will see that you’re preparing."
+msgstr "{company} sieht, dass du dich auf die Stelle vorbereitest."
+
+#. In a company's job that no longer takes applications.
+#: src/company/job-plan.tsx
+msgctxt "FErtWN"
+msgid "This job is closed."
+msgstr "Diese Stelle ist nicht mehr verfügbar."
+
+#. The button on a closed job that shows the company's other jobs.
+#: src/company/job-plan.tsx
+msgctxt "Ee4XGh"
+msgid "See open jobs"
+msgstr "Offene Stellen ansehen"
+
+#. The button beside “Build my plan”, for a person to correct what we understood of what they want.
+#: src/company/job-understood.tsx
+#: src/company/request-actions.tsx
+msgctxt "An59dM"
+msgid "Fix something"
+msgstr "Etwas korrigieren"
+
+#: src/company/job-understood.tsx
+#: src/company/request-actions.tsx
+#: src/components/auth-gate.tsx
+#: src/lesson/guest-plan-start.tsx
+#: src/plan/plan-goal-start.tsx
+msgctxt "UTU-oM"
+msgid "Build my plan"
+msgstr "Meinen Plan erstellen"
+
+#. Title over what we understood from what a person wrote or sent to a company: their goal, what we saw in their file and the products that help.
+#: src/company/job-understood.tsx
+#: src/company/request-client.tsx
+msgctxt "z0Gr_R"
+msgid "Here’s what we understood"
+msgstr "So haben wir dich verstanden"
+
+#. Over the title of a job.
+#: src/company/job-understood.tsx
+msgctxt "MEvKnW"
+msgid "Job"
+msgstr "Stelle"
+
+#. Over the name of a company.
+#: src/company/job-understood.tsx
+msgctxt "9YazHG"
+msgid "Company"
+msgstr "Unternehmen"
+
+#. Over the main things a company's job asks someone to do or know.
+#: src/company/job-understood.tsx
+msgctxt "fmgx_f"
+msgid "They ask for"
+msgstr "Das wird erwartet"
+
+#. Title when a company paid for as many lessons as it wanted to this month. {company} is its name and {date} the day it pays for lessons again, like “January 1”.
+#: src/company/lessons-back.tsx
+msgctxt "i5kB6Z"
+msgid "Lessons from {company} are back on {date}"
+msgstr "Lektionen von {company} gibt es ab {date} wieder"
+
+#. When someone pressed one of the things a company suggests, and the company took it away meanwhile.
+#: src/company/problem-start.tsx
+msgctxt "L1B2he"
+msgid "This one isn’t here anymore. Pick another, or write your own."
+msgstr "Diese Option gibt es nicht mehr. Wähl eine andere oder schreib selbst eine."
+
+#: src/company/problem-start.tsx
+msgctxt "ojy0Aw"
+msgid "Your photo"
+msgstr "Dein Foto"
+
+#: src/company/problem-start.tsx
+msgctxt "_n9ikB"
+msgid "Your file"
+msgstr "Deine Datei"
+
+#: src/company/request-actions.tsx
+msgctxt "-JBw-b"
+msgid "Change it"
+msgstr "Ändern"
+
+#: src/company/request-actions.tsx
+msgctxt "ejW4yn"
+msgid "Learn it on Zoonk"
+msgstr "Auf Zoonk lernen"
+
+#: src/company/request-actions.tsx
+#: src/components/course-start/course-start-failure.tsx
+#: src/lesson/lesson-guest-gate.tsx
+#: src/lesson/lesson-wait-note.tsx
+msgctxt "FazwRl"
+msgid "Try again"
+msgstr "Noch einmal versuchen"
+
+#. Title when nothing a company makes helps with what a person wants. {company} is its name, like “Halden Bikes”.
+#: src/company/request-client.tsx
+msgctxt "9tnhuB"
+msgid "This one goes beyond {company}"
+msgstr "Das geht über {company} hinaus"
+
+#. Title over the box when what a person wrote or sent doesn't say what they want to do.
+#: src/company/request-client.tsx
+msgctxt "MPTY0B"
+msgid "What do you want to be able to do?"
+msgstr "Was möchtest du tun können?"
+
+#: src/company/request-client.tsx
+msgctxt "Szrsbi"
+msgid "We can’t help with this one"
+msgstr "Dabei können wir dir nicht helfen"
+
+#: src/company/request-client.tsx
+msgctxt "L_vuR0"
+msgid "We couldn’t read this"
+msgstr "Das konnten wir nicht lesen"
+
+#. Title while we look at the photo a person sent a company.
+#: src/company/request-client.tsx
+msgctxt "Y9WKrn"
+msgid "Looking at your photo"
+msgstr "Wir sehen uns dein Foto an"
+
+#. Title while we work out which of a company's products help with what a person wants.
+#: src/company/request-client.tsx
+msgctxt "mBf2KD"
+msgid "Finding what will help"
+msgstr "Wir finden heraus, was dir hilft"
+
+#. Title over the box that puts back what a person wrote to a company, for them to change it.
+#: src/company/request-client.tsx
+msgctxt "Ub1lE8"
+msgid "What should we change?"
+msgstr "Was sollen wir ändern?"
+
+#: src/components/account/account-dropdown-item.tsx
+#: src/components/auth-gate.tsx
+#: src/components/login-bar-link.tsx
+#: src/frame/learn-sidebar.tsx
+#: src/lesson/lesson-guest-gate.tsx
+#: src/settings/settings-account-button.tsx
+msgctxt "odXlk8"
+msgid "Log in"
+msgstr "Anmelden"
+
+#: src/components/account/account-dropdown-item.tsx
+#: src/settings/settings-links.tsx
+msgctxt "PlBReU"
+msgid "Log out"
+msgstr "Abmelden"
+
+#: src/components/account/search-dropdown-item.tsx
+#: src/frame/learn-sidebar-links.tsx
+msgctxt "qpMObd"
+msgid "Search or ask…"
+msgstr "Suchen oder fragen…"
+
+#: src/components/account/user-avatar-menu.tsx
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "6b2CRH"
+msgid "User menu"
+msgstr "Nutzermenü"
+
+#: src/components/account/user-dropdown-menu.tsx
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "5Wwopw"
+msgid "Pricing"
+msgstr "Preise"
+
+#: src/components/account/user-dropdown-menu.tsx
+#: src/settings/settings-links.tsx
+msgctxt "R_6nsx"
+msgid "Subscription"
+msgstr "Abo"
+
+#. The plan's name beside Subscription in a menu, shown only to subscribers: the plan they have.
+#: src/components/account/user-dropdown-menu.tsx
+#: src/settings/settings-links.tsx
+msgctxt "subscriberPlanName"
+msgid "Plus"
+msgstr "Plus"
+
+#: src/components/account/user-dropdown-menu.tsx
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "H3eDAS"
+msgid "Statistics"
+msgstr "Statistik"
+
+#: src/components/account/user-dropdown-menu.tsx
+msgctxt "lX2csU"
+msgid "Certificates"
+msgstr "Zertifikate"
+
+#: src/components/account/user-dropdown-menu.tsx
+#: src/settings/settings-layout.tsx
+#: src/settings/settings-links.tsx
+#: src/settings/settings-page.tsx
+msgctxt "D3idYv"
+msgid "Settings"
+msgstr "Einstellungen"
+
+#. [support] The help area for contacting Zoonk.
+#: src/components/account/user-dropdown-menu.tsx
+#: src/settings/settings-links.tsx
+msgctxt "SENRqu"
+msgid "Help"
+msgstr "Hilfe"
+
+#. Under the title, for a guest: what they had before keeps going once they create an account.
+#: src/components/auth-gate.tsx
+msgctxt "df7Wr-"
+msgid "Your plan and progress come with you."
+msgstr "Dein Plan und dein Fortschritt bleiben erhalten."
+
+#: src/components/auth-gate.tsx
+msgctxt "xhBZ5m"
+msgid "Create an account to use this page"
+msgstr "Erstelle ein Konto, um diese Seite zu nutzen"
+
+#. Under "You've been logged out". Their plan is still saved; logging in shows it again.
+#: src/components/auth-gate.tsx
+msgctxt "e3Tyso"
+msgid "Log in to get back to your plan."
+msgstr "Meld dich an, um zu deinem Plan zurückzukehren."
+
+#. Title on a page that needs an account, once the learner is logged out of Zoonk. Not about a study session, which the app also calls a session.
+#: src/components/auth-gate.tsx
+msgctxt "_bnFyB"
+msgid "You’ve been logged out"
+msgstr "Du wurdest abgemeldet"
+
+#: src/components/auth-gate.tsx
+msgctxt "acWSVG"
+msgid "Log in to continue"
+msgstr "Melde dich an, um fortzufahren"
+
+#: src/components/course-start/course-start-failure.tsx
+#: src/lesson/see-plan-press.tsx
+msgctxt "nF8bKj"
+msgid "See plan"
+msgstr "Plan ansehen"
+
+#: src/components/course-start/course-start-failure.tsx
+msgctxt "ndvSzU"
+msgid "We couldn’t start this course."
+msgstr "Wir konnten diesen Kurs nicht starten."
+
+#: src/components/errors/not-found-page.tsx
+msgctxt "QRccCM"
+msgid "Page not found"
+msgstr "Seite nicht gefunden"
+
+#: src/components/errors/page-error-message.tsx
+msgctxt "shell.xUnZ3u"
+msgid "Check your connection and try again."
+msgstr "Prüf deine Verbindung und versuch es noch einmal."
+
+#: src/components/errors/page-error-message.tsx
+msgctxt "shell.moTYVb"
+msgid "This page didn’t load"
+msgstr "Diese Seite konnte nicht geladen werden"
+
+#: src/components/errors/page-error-message.tsx
+msgctxt "shell.FazwRl"
+msgid "Try again"
+msgstr "Noch einmal versuchen"
+
+#: src/components/learn/detail-skeleton.tsx
+msgctxt "iFsDVR"
+msgid "Loading"
+msgstr "Wird geladen"
+
+#: src/components/learn/journey-page-bar.tsx
+#: src/plan/missing-subject.tsx
+#: src/plan/plan-no-goal.tsx
+#: src/plan/plan-page.tsx
+#: src/plan/plan-skeleton.tsx
+#: src/plan/subject-data.tsx
+#: src/plan/subject-page.tsx
+msgctxt "fz0z4c"
+msgid "Plan"
+msgstr "Plan"
+
+#: src/components/learn/not-found-words.tsx
+msgctxt "EdX_cR"
+msgid "The link may be old or mistyped."
+msgstr "Der Link ist vielleicht veraltet oder falsch eingegeben."
+
+#: src/components/learn/not-found-words.tsx
+msgctxt "mShMz9"
+msgid "Go to the home page"
+msgstr "Zur Startseite"
+
+#: src/components/learn/not-found-words.tsx
+msgctxt "d12dsY"
+msgid "This page isn’t here"
+msgstr "Diese Seite gibt es nicht"
+
+#: src/components/learn/upload-request-client.tsx
+msgctxt "Hv1OVQ"
+msgid "Your plan needs a document"
+msgstr "Dein Plan braucht ein Dokument"
+
+#: src/components/learn/upload-request-client.tsx
+msgctxt "CDfuUW"
+msgid "Thanks. We’re reading it now, and your plan will update in a few minutes."
+msgstr "Danke. Wir lesen es gerade und aktualisieren deinen Plan in ein paar Minuten."
+
+#: src/components/learn/upload-request-client.tsx
+msgctxt "p4N05H"
+msgid "Upload"
+msgstr "Hochladen"
+
+#: src/components/usage-data/usage-data-notice.tsx
+msgctxt "publicFrame.zNLs8L"
+msgid "Usage data"
+msgstr "Nutzungsdaten"
+
+#: src/components/usage-data/usage-data-notice.tsx
+msgctxt "publicFrame.9LGL8u"
+msgid "Can we use cookies to see how you use Zoonk, so we can improve it? <link>Privacy</link>"
+msgstr "Dürfen wir Cookies verwenden, um zu sehen, wie du Zoonk nutzt, damit wir es verbessern können? <link>Datenschutz</link>"
+
+#: src/components/usage-data/usage-data-notice.tsx
+msgctxt "publicFrame.pvtgR2"
+msgid "Decline"
+msgstr "Ablehnen"
+
+#: src/components/usage-data/usage-data-notice.tsx
+msgctxt "publicFrame.sjzLbX"
+msgid "Accept"
+msgstr "Akzeptieren"
+
+#: src/essay/answer-page.tsx
+msgctxt "1nJY2_"
+msgid "Your answer"
+msgstr "Deine Antwort"
+
+#: src/essay/essay-page.tsx
+msgctxt "Jo0iJd"
+msgid "Writing practice"
+msgstr "Schreibübung"
+
+#: src/exam/exam-page.tsx
+#: src/frame/learn-sidebar-learner.tsx
+#: src/mock/mock-chooser-page.tsx
+msgctxt "9HjIgh"
+msgid "Your exam"
+msgstr "Deine Prüfung"
+
+#: src/exam/exam-page.tsx
+msgctxt "tBAsQc"
+msgid "Your exam’s areas, how ready you are for each, and its mock exams."
+msgstr "Hier siehst du die Bereiche deiner Prüfung, wie gut du auf jeden Bereich vorbereitet bist und welche Probeprüfungen es gibt."
+
+#: src/explain/explain-client.tsx
+msgctxt "UOYMne"
+msgid "Build a plan for {course}"
+msgstr "Einen Plan für {course} erstellen"
+
+#: src/explain/explain-client.tsx
+msgctxt "CJ4yhP"
+msgid "Build a plan for the whole subject"
+msgstr "Einen Plan für das ganze Fach erstellen"
+
+#: src/explain/explain-client.tsx
+msgctxt "xuyfqZ"
+msgid "I want to understand {topic} in depth"
+msgstr "Ich möchte {topic} gründlich verstehen"
+
+#: src/frame/company-links.tsx
+msgctxt "9AcATF"
+msgid "Jobs"
+msgstr "Jobs"
+
+#: src/frame/company-links.tsx
+msgctxt "m_7Y4k"
+msgid "What’s new"
+msgstr "Neuigkeiten"
+
+#: src/frame/company-links.tsx
+msgctxt "hzSNj4"
+msgid "Dashboard"
+msgstr "Dashboard"
+
+#: src/frame/learn-frame.tsx
+msgctxt "ZKtRoA"
+msgid "Skip to content"
+msgstr "Zum Inhalt springen"
+
+#: src/frame/learn-no-goal.tsx
+#: src/plan/plan-no-goal.tsx
+msgctxt "gvxNIt"
+msgid "Tell us what you want to learn, and we’ll plan your lessons until you get there."
+msgstr "Sag uns, was du lernen möchtest. Wir planen deine Lektionen so, dass du dein Ziel erreichst."
+
+#: src/frame/learn-no-goal.tsx
+msgctxt "l5SUmq"
+msgid "Start with a goal"
+msgstr "Starte mit einem Ziel"
+
+#. Under the dashed slot of the goal or course the learner tried to start, beside the goals that fill every slot.
+#: src/frame/learn-no-goal.tsx
+#: src/onboarding/course-start-screen.tsx
+#: src/today/today-goal-paused.tsx
+msgctxt "Q25Oon"
+msgid "New goal"
+msgstr "Neues Ziel"
+
+#: src/frame/learn-sidebar-learner.tsx
+#: src/mistakes/mistakes-page.tsx
+msgctxt "g3GlDw"
+msgid "Mistakes notebook"
+msgstr "Fehlerheft"
+
+#: src/frame/learn-sidebar-learner.tsx
+#: src/mind-maps/mind-map-study-page.tsx
+msgctxt "Z9Sg5E"
+msgid "Mind maps"
+msgstr "Mindmaps"
+
+#: src/frame/learn-sidebar-learner.tsx
+#: src/mock/mock-page.tsx
+msgctxt "6ppMud"
+msgid "Mock exam"
+msgstr "Probeprüfung"
+
+#: src/frame/learn-sidebar-learner.tsx
+#: src/speaking/speaking-page.tsx
+msgctxt "ONqlu6"
+msgid "Speaking"
+msgstr "Sprechen"
+
+#: src/frame/learn-sidebar-learner.tsx
+#: src/your-lessons/lessons-page.tsx
+msgctxt "cSY-ZN"
+msgid "Your lessons"
+msgstr "Deine Lektionen"
+
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "UTFsoN"
+msgid "Study"
+msgstr "Lernen"
+
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "tKMlOc"
+msgid "Menu"
+msgstr "Menü"
+
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "R85gsW"
+msgid "Courses"
+msgstr "Kurse"
+
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "vj_mVz"
+msgid "{belt}, level {level}"
+msgstr "{belt}, Level {level}"
+
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "bzSrZ6"
+msgid "Level {level}"
+msgstr "Level {level}"
+
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "zF7Cth"
+msgid "Guest"
+msgstr "Gast"
+
+#: src/frame/learn-sidebar-links.tsx
+msgctxt "xmcVZ0"
+msgid "Search"
+msgstr "Suchen"
+
+#: src/frame/learn-sidebar-links.tsx
+msgctxt "G5YSJR"
+msgid "Send feedback"
+msgstr "Feedback senden"
+
+#: src/frame/learn-sidebar.tsx
+msgctxt "JZy6jo"
+msgid "Sidebar"
+msgstr "Seitenleiste"
+
+#: src/frame/learn-sidebar.tsx
+msgctxt "eOJ4QU"
+msgid "Collapse sidebar"
+msgstr "Seitenleiste einklappen"
+
+#: src/frame/learn-sidebar.tsx
+msgctxt "1JgBls"
+msgid "Expand sidebar"
+msgstr "Seitenleiste ausklappen"
+
+#: src/frame/stats-pages.ts
+msgctxt "y1Qr81"
+msgid "Level"
+msgstr "Level"
+
+#: src/frame/stats-pages.ts
+msgctxt "cVpmV7"
+msgid "Energy"
+msgstr "Energie"
+
+#: src/frame/stats-pages.ts
+msgctxt "ZmlNQ3"
+msgid "Activity"
+msgstr "Aktivität"
+
+#. [accuracy-rate] The share of answers that were correct.
+#: src/frame/stats-pages.ts
+msgctxt "yQlMuI"
+msgid "Right answers"
+msgstr "Richtige Antworten"
+
+#: src/frame/stats-pages.ts
+msgctxt "BCauSf"
+msgid "Patterns"
+msgstr "Muster"
+
+#: src/lesson/guest-lesson-player.tsx
+msgctxt "iRb1ZD"
+msgid "Learn something else"
+msgstr "Etwas anderes lernen"
+
+#: src/lesson/guest-plan-start.tsx
+#: src/onboarding/course-start-screen.tsx
+msgctxt "1bImNc"
+msgid "Starting your plan…"
+msgstr "Wir starten deinen Plan…"
+
+#: src/lesson/lesson-guest-gate.tsx
+msgctxt "z5JvPm"
+msgid "We couldn’t open the lesson. Try again, or log in to keep going."
+msgstr "Wir konnten die Lektion nicht öffnen. Versuch es noch einmal oder melde dich an, um weiterzumachen."
+
+#: src/lesson/lesson-guest-gate.tsx
+msgctxt "ZGpU-B"
+msgid "Opening your lesson"
+msgstr "Wir öffnen deine Lektion"
+
+#. Heading over a lesson or review the learner can start now, while or instead of the lesson that isn't ready.
+#: src/lesson/lesson-ready-alternative.tsx
+msgctxt "9VWjJv"
+msgid "Ready to start now"
+msgstr "Jetzt startbereit"
+
+#: src/lesson/lesson-ready-alternative.tsx
+msgctxt "P0sSfc"
+msgid "{count, plural, one {Review # idea} other {Review # ideas}}"
+msgstr "{count, plural, one {# Idee wiederholen} other {# Ideen wiederholen}}"
+
+#: src/lesson/lesson-route-frame.tsx
+msgctxt "A6lEGi"
+msgid "About this lesson"
+msgstr "Zu dieser Lektion"
+
+#: src/lesson/lesson-wait-note.tsx
+msgctxt "uaZ--2"
+msgid "Getting your lesson ready"
+msgstr "Wir bereiten deine Lektion vor"
+
+#: src/lesson/lesson-wait-note.tsx
+msgctxt "RV5w7O"
+msgid "This lesson isn’t ready yet"
+msgstr "Diese Lektion ist noch nicht fertig"
+
+#: src/lesson/lesson-wait-note.tsx
+msgctxt "4Wktrz"
+msgid "Your lesson is ready"
+msgstr "Deine Lektion ist bereit"
+
+#. [start-button] Button to start a lesson once it is ready.
+#. [start-button] Button that starts a learning activity.
+#: src/lesson/lesson-wait-note.tsx
+#: src/lesson/wait-lesson-player.tsx
+msgctxt "mOFG3K"
+msgid "Start"
+msgstr "Starten"
+
+#: src/lesson/lesson-wait-note.tsx
+msgctxt "x0ieQd"
+msgid "We couldn’t get this lesson ready"
+msgstr "Wir konnten diese Lektion nicht vorbereiten"
+
+#: src/lesson/lesson-wait-note.tsx
+msgctxt "UjSkiv"
+msgid "Getting it ready takes a few minutes."
+msgstr "Wir brauchen ein paar Minuten für die Vorbereitung."
+
+#: src/lesson/lesson-wait-note.tsx
+msgctxt "clDFQB"
+msgid "It keeps going if you leave."
+msgstr "Es läuft weiter, auch wenn du die Seite verlässt."
+
+#: src/lesson/lesson-wait-note.tsx
+msgctxt "SSl2nr"
+msgid "Prepare"
+msgstr "Vorbereiten"
+
+#: src/lesson/lesson-waiting.tsx
+msgctxt "iCO2M8"
+msgid "Writing lesson 1"
+msgstr "Wir erstellen Lektion 1"
+
+#: src/lesson/wait-lesson-player.tsx
+#: src/onboarding/course-start-screen.tsx
+#: src/today/today-page.tsx
+#: src/today/today-setup.tsx
+#: src/today/unfinished-goal-link.tsx
+msgctxt "acrOoz"
+msgid "Continue"
+msgstr "Weiter"
+
+#: src/lib/belt-label.ts
+msgctxt "_6Vlf7"
+msgid "{color, select, white {White belt} yellow {Yellow belt} orange {Orange belt} green {Green belt} blue {Blue belt} purple {Purple belt} brown {Brown belt} red {Red belt} gray {Gray belt} black {Black belt} other {Belt}}"
+msgstr "{color, select, white {Weißer Gürtel} yellow {Gelber Gürtel} orange {Oranger Gürtel} green {Grüner Gürtel} blue {Blauer Gürtel} purple {Violetter Gürtel} brown {Brauner Gürtel} red {Roter Gürtel} gray {Grauer Gürtel} black {Schwarzer Gürtel} other {Gürtel}}"
+
+#. A short notice after the learner skipped a lesson, beside an Undo button.
+#: src/lib/session/use-stop-taps.ts
+msgctxt "e25CXp"
+msgid "Lesson skipped"
+msgstr "Lektion übersprungen"
+
+#: src/lib/session/use-stop-taps.ts
+msgctxt "JkS37H"
+msgid "Undo"
+msgstr "Rückgängig machen"
+
+#. The learner opened a test to skip lessons, but their plan already skips all of them.
+#: src/lib/test-out/use-start-test-out.ts
+msgctxt "EptiEN"
+msgid "Nothing to skip: your plan already skips these lessons."
+msgstr "Nichts zu überspringen: Dein Plan überspringt diese Lektionen bereits."
+
+#: src/mistakes/mistake-practice-page.tsx
+msgctxt "HGnX5e"
+msgid "Practice mistakes"
+msgstr "Fehler üben"
+
+#: src/mistakes/mistakes-page.tsx
+msgctxt "iY3_pj"
+msgid "The questions you got wrong, why, and practice until you get them right."
+msgstr "Die Fragen, die du falsch beantwortet hast, warum deine Antworten falsch waren und Übungen, bis du sie richtig beantwortest."
+
+#: src/mock/mock-chooser-page.tsx
+msgctxt "zP4GPk"
+msgid "Mock exams"
+msgstr "Probeprüfungen"
+
+#: src/mock/mock-chooser-page.tsx
+msgctxt "OsH_hN"
+msgid "Mock exam, timed like the real one"
+msgstr "Probeprüfung mit derselben Zeitvorgabe wie die echte Prüfung"
+
+#: src/mock/mock-chooser-page.tsx
+msgctxt "g5EneG"
+msgid "Take a mock exam"
+msgstr "Probeprüfung machen"
+
+#. [course-heading] Page title for starting the named course as a learning goal.
+#: src/onboarding/course-start-page.tsx
+msgctxt "6e3fLf"
+msgid "Start {course}"
+msgstr "{course} starten"
+
+#: src/onboarding/course-start-page.tsx
+msgctxt "9m9h0p"
+msgid "Start a course"
+msgstr "Kurs starten"
+
+#. Under the level question when a course's language isn't the app's. Both placeholders are language names, as they're written mid-sentence
+#: src/onboarding/course-start-page.tsx
+msgctxt "qHRoxo"
+msgid "This course is in {courseLanguage}. Your lessons will be in {language}."
+msgstr "Dieser Kurs ist auf {courseLanguage}. Deine Lektionen sind auf {language}."
+
+#: src/onboarding/course-start-page.tsx
+msgctxt "npIkqE"
+msgid "Start free, no account needed."
+msgstr "Starte kostenlos, ohne Konto."
+
+#: src/onboarding/course-start-screen.tsx
+msgctxt "8Dn3GJ"
+msgid "{chapters, plural, one {# chapter} other {# chapters}} · {lessons, plural, one {# lesson} other {# lessons}}"
+msgstr "{chapters, plural, other {# Kapitel}} · {lessons, plural, one {# Lektion} other {# Lektionen}}"
+
+#: src/onboarding/course-start-screen.tsx
+msgctxt "Cr5XrH"
+msgid "{count, plural, one {and # more chapter} other {and # more chapters}}"
+msgstr "{count, plural, one {und # weiteres Kapitel} other {und # weitere Kapitel}}"
+
+#: src/onboarding/course-start-screen.tsx
+msgctxt "vdOiSM"
+msgid "Your plan starts at this chapter and follows the course from there."
+msgstr "Dein Plan beginnt bei diesem Kapitel und folgt von dort aus dem Kurs."
+
+#: src/onboarding/course-start-screen.tsx
+msgctxt "Vkso7b"
+msgid "Your plan follows this course."
+msgstr "Dein Plan folgt diesem Kurs."
+
+#: src/onboarding/focus-test-page.tsx
+msgctxt "-3M8u-"
+msgid "Focus test"
+msgstr "Fokustest"
+
+#: src/onboarding/focus-test-page.tsx
+msgctxt "ko7e4v"
+msgid "Quick questions that find where your study time should go"
+msgstr "Kurze Fragen, die zeigen, worauf du dich beim Lernen konzentrieren solltest"
+
+#: src/onboarding/level-test-page.tsx
+msgctxt "2n6ZiC"
+msgid "Language level test"
+msgstr "Sprach-Einstufungstest"
+
+#: src/onboarding/level-test-page.tsx
+msgctxt "Ye4GUJ"
+msgid "Find your level and skip what you know"
+msgstr "Finde dein Level und überspringe, was du schon kennst"
+
+#: src/onboarding/onboarding-steps-page.tsx
+msgctxt "ChuNUI"
+msgid "Your plan"
+msgstr "Dein Plan"
+
+#: src/onboarding/onboarding-steps-page.tsx
+msgctxt "5IXcDF"
+msgid "Your lessons in order, a few at a time."
+msgstr "Deine Lektionen in der richtigen Reihenfolge, immer ein paar auf einmal."
+
+#: src/onboarding/placement-test-page.tsx
+msgctxt "QZI9sA"
+msgid "Test what you know"
+msgstr "Wissen testen"
+
+#: src/onboarding/placement-test-page.tsx
+msgctxt "42QSqg"
+msgid "Skip lessons you already know"
+msgstr "Überspringe Lektionen, die du schon kennst"
+
+#: src/onboarding/start-page.tsx
+msgctxt "1XuOI3"
+msgid "Write what you want to achieve in your own words. Zoonk asks only what’s missing and builds your plan. Start free, no account needed."
+msgstr "Schreib mit deinen eigenen Worten, was du erreichen möchtest. Zoonk fragt nur nach, wenn noch etwas fehlt, und erstellt deinen Plan. Kostenlos starten, ganz ohne Konto."
+
+#: src/onboarding/start-page.tsx
+msgctxt "G4ZsrK"
+msgid "Start with your goal"
+msgstr "Mit deinem Ziel starten"
+
+#: src/plan/chapter-page.tsx
+msgctxt "LzFnTo"
+msgid "A chapter of your plan, with its lessons and how far you are."
+msgstr "Ein Kapitel deines Plans mit seinen Lektionen und deinem Fortschritt."
+
+#: src/plan/language-unit-page.tsx
+msgctxt "xkB-8Z"
+msgid "Unit"
+msgstr "Einheit"
+
+#: src/plan/language-unit-page.tsx
+msgctxt "9dC4eV"
+msgid "A unit of your language plan, with its lessons and how far you are."
+msgstr "Eine Einheit deines Sprachplans mit ihren Lektionen und deinem Fortschritt."
+
+#: src/plan/plan-no-goal.tsx
+#: src/plan/subject-page.tsx
+msgctxt "u5_tO9"
+msgid "What you’ll study until your goal, and what it covers."
+msgstr "Was du bis zu deinem Ziel lernst und was dazugehört."
+
+#: src/plan/plan-skeleton.tsx
+msgctxt "wRaHK-"
+msgid "Your plan at a glance"
+msgstr "Dein Plan auf einen Blick"
+
+#: src/pronunciation/pronunciation-page.tsx
+msgctxt "mSmk6Q"
+msgid "Say it again"
+msgstr "Sag es noch einmal"
+
+#: src/settings/about-you-list.tsx
+#: src/settings/about-you-page.tsx
+#: src/settings/about-you-question-page.tsx
+#: src/settings/settings-layout.tsx
+#: src/settings/settings-links.tsx
+msgctxt "c2z6MR"
+msgid "About you"
+msgstr "Über dich"
+
+#: src/settings/about-you-page.tsx
+msgctxt "40quiV"
+msgid "Your answers shape your examples and your buddy. Everything is optional."
+msgstr "Mit deinen Antworten passen wir die Beispiele und deinen Buddy an dich an. Alle Angaben sind freiwillig."
+
+#. [app-settings] The Preferences page for configuring the buddy, sounds, and app language.
+#. [app-settings] A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”.
+#: src/settings/appearance-page.tsx
+#: src/settings/settings-links.tsx
+msgctxt "PCSt5T"
+msgid "Preferences"
+msgstr "Personalisierung"
+
+#: src/settings/privacy-page.tsx
+msgctxt "s8-igB"
+msgid "Your usage data, a copy of your data, and deleting your account."
+msgstr "Deine Nutzungsdaten, eine Kopie deiner Daten und das Löschen deines Kontos."
+
+#. [privacy-settings] The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy.
+#: src/settings/privacy-page.tsx
+#: src/settings/settings-links.tsx
+msgctxt "settingsPrivacy"
+msgid "Privacy"
+msgstr "Datenschutz"
+
+#: src/settings/reminders-page.tsx
+msgctxt "cwph5l"
+msgid "Choose when Zoonk reminds you to study, by email or push notification."
+msgstr "Leg fest, wann Zoonk dich per E-Mail oder Push-Benachrichtigung ans Lernen erinnert."
+
+#: src/settings/reminders-page.tsx
+#: src/settings/settings-links.tsx
+msgctxt "-vBFap"
+msgid "Reminders"
+msgstr "Erinnerungen"
+
+#: src/settings/settings-aside.tsx
+#: src/settings/settings-layout.tsx
+msgctxt "95pnlV"
+msgid "Your account"
+msgstr "Dein Konto"
+
+#: src/settings/settings-links.tsx
+msgctxt "itPgxd"
+msgid "Profile"
+msgstr "Profil"
+
+#. [setting] Study reminders are off: the value beside the Reminders row in Settings
+#: src/settings/settings-links.tsx
+msgctxt "remindersOff"
+msgid "Off"
+msgstr "Aus"
+
+#. Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 11”.
+#: src/settings/settings-links.tsx
+msgctxt "v9voib"
+msgid "{answered} of {total}"
+msgstr "{answered} von {total}"
+
+#: src/speaking/speaking-page.tsx
+msgctxt "M-d2lK"
+msgid "Calls in the language you’re learning, at your level."
+msgstr "Gespräche in der Sprache, die du lernst, passend zu deinem Level."
+
+#. [step-kind] A test-out page's title in the browser.
+#: src/test-out/test-out-page.tsx
+msgctxt "stepKinds.xu6eM8"
+msgid "Test"
+msgstr "Test"
+
+#: src/test-out/test-out-page.tsx
+msgctxt "KGN7UU"
+msgid "This chapter"
+msgstr "Dieses Kapitel"
+
+#. [joined-parts] A language and a CEFR level, such as "Spanish B2": what a level's test covers.
+#: src/test-out/test-out-page.tsx
+msgctxt "ZP9lOu"
+msgid "{language} {level}"
+msgstr "{language} {level}"
+
+#: src/today/reminder-goal-notice.tsx
+msgctxt "GdIZ3t"
+msgid "Your study reminder was for {goal}."
+msgstr "Deine Lernerinnerung war für {goal}."
+
+#: src/today/reminder-goal-notice.tsx
+msgctxt "n1Whvj"
+msgid "Switch"
+msgstr "Wechseln"
+
+#: src/today/reminder-goal-notice.tsx
+msgctxt "o1VjoE"
+msgid "We couldn’t switch goals. Try again."
+msgstr "Wir konnten das Ziel nicht wechseln. Versuch es noch einmal."
+
+#: src/today/today-goal-paused.tsx
+msgctxt "PcSnMu"
+msgid "You finished your {goal} goal."
+msgstr "Du hast dein Ziel {goal} erreicht."
+
+#. [status] Today's title while the learner's goal is paused.
+#: src/today/today-goal-paused.tsx
+msgctxt "C2iTEH"
+msgid "Paused"
+msgstr "Pausiert"
+
+#: src/today/today-page.tsx
+msgctxt "Iqgfb9"
+msgid "Quick explanation"
+msgstr "Kurze Erklärung"
+
+#: src/today/today-page.tsx
+msgctxt "NXFDdl"
+msgid "Your next lessons, reviews and practice for your goal."
+msgstr "Deine nächsten Lektionen, Wiederholungen und Übungen für dein Ziel."
+
+#: src/today/today-setup.tsx
+msgctxt "TZTNNl"
+msgid "See your result"
+msgstr "Dein Ergebnis ansehen"
+
+#: src/today/today-setup.tsx
+msgctxt "1OPoDO"
+msgid "Your test result is ready"
+msgstr "Dein Testergebnis ist fertig"
+
+#: src/today/today-setup.tsx
+msgctxt "G9nQHt"
+msgid "Continue your test"
+msgstr "Test fortsetzen"
+
+#: src/today/unfinished-goal-notice.tsx
+msgctxt "_pSoTA"
+msgid "A goal you started"
+msgstr "Ein Ziel, das du begonnen hast"
+
+#: src/today/unfinished-goal-notice.tsx
+msgctxt "NEmX0O"
+msgid "You didn’t finish setting this up."
+msgstr "Du hast dieses Ziel noch nicht fertig eingerichtet."
+
+#: src/your-lessons/lessons-page.tsx
+msgctxt "6i9xFK"
+msgid "The lessons you finish and save, ready to do again anytime."
+msgstr "Abgeschlossene und gespeicherte Lektionen kannst du jederzeit wiederholen."

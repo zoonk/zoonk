@@ -1,6 +1,7 @@
 import { LegalCompanyNumber } from "@/components/public/legal-company-number";
 import { LegalDocument } from "@/components/public/legal-document";
-import { getAppLocale } from "@/i18n/locale";
+import { getLocalizedAlternates } from "@/lib/metadata/localized-url";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { type MDXModule } from "mdx/types";
 import { type Metadata } from "next";
@@ -22,9 +23,10 @@ const TERMS: Record<SupportedLocale, () => Promise<MDXModule>> = {
 };
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getExtracted();
+  const [t, language] = await Promise.all([getExtracted(), getAppLocale()]);
 
   return {
+    alternates: getLocalizedAlternates({ href: "/terms", language }),
     description: t(
       "Read Zoonk’s terms of use to understand the rules and conditions for using our platform and services",
     ),

@@ -32,7 +32,7 @@ import {
   savedGoal,
 } from "./_test-utils/rebuild-follow-up";
 
-vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
+vi.mock("@zoonk/core/users/get-session", () => import("@/_test-utils/account-session"));
 vi.mock("@zoonk/core/analytics/request-platform", () => ({ getRequestPlatform: async () => null }));
 vi.mock("@zoonk/ai/tasks/identity/goal-specificity", () => ({ classifyGoalSpecificity: vi.fn() }));
 

@@ -1,38 +1,15 @@
 import createMDX from "@next/mdx";
 import { withSentryConfig } from "@sentry/nextjs/config";
-import { getSessionCookieName } from "@zoonk/auth/cookies";
-import { getPublicAppSecurityHeaders } from "@zoonk/core/security/headers";
-import { databaseUrlAlias } from "@zoonk/db/next-config";
-import { getBuildCatalogs } from "@zoonk/i18n/build-catalogs";
-import { tailwindRules } from "@zoonk/ui/turbopack";
+import { createLearnerNextConfig } from "@zoonk/learner-web/next-config";
+import { getMarkdownHeaders, getMarkdownRewrites } from "@zoonk/page-markdown/next-config";
 import { mainCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
-import { localNextBuildExperimental } from "@zoonk/utils/local-next-build";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { type NextConfig } from "next";
-import createNextIntlPlugin from "next-intl/plugin";
 import { writeSiteSheetSources } from "./site-sheet";
 import exampleMapPictures from "./src/lib/public/examples/mind-maps/pictures.json" with { type: "json" };
-
-const CACHE_IMAGE_DAYS = 30;
-
-const isE2E = process.env.E2E_TESTING === "true";
+import { MARKDOWN_SITE } from "./src/lib/public/markdown-site";
 
 writeSiteSheetSources({ everything: process.env.NODE_ENV === "development" });
-const catalogs = getBuildCatalogs({ app: "main", e2e: isE2E });
-
-const e2eAliases: Record<string, string> = isE2E
-  ? {
-      "@zoonk/ai/tasks/language/assess-pronunciation":
-        "../../packages/e2e/src/pronunciation-grader.ts",
-      "@zoonk/ai/tasks/language/gemini-live/gemini-live-session":
-        "../../packages/e2e/src/live-call-providers.ts",
-      "@zoonk/ai/tasks/language/gpt-live/gpt-live-session":
-        "../../packages/e2e/src/live-call-providers.ts",
-      "@zoonk/ai/tasks/language/transcribe-speech":
-        "../../packages/e2e/src/pronunciation-grader.ts",
-      "@zoonk/auth": "../../packages/auth/src/e2e.ts",
-    }
-  : {};
 
 const localePrefixes = ["", `/:locale(${SUPPORTED_LOCALES.join("|")})`];
 
@@ -121,57 +98,24 @@ const stillHeaders = [
   },
 ];
 
-/**
- * A request with neither a session cookie nor a bearer token is a visitor, so its summary is the one
- * drawn at build: most of these reads come from people and crawlers who never signed in, and each
- * started a function.
- */
-const visitorSummaryRewrite = {
-  destination: "/api/learner/summary/visitor",
-  missing: [
-    ...[true, false].map((secure) => ({
-      key: getSessionCookieName({ secure }),
-      type: "cookie" as const,
-    })),
-    { key: "authorization", type: "header" as const },
-  ],
-  source: "/api/learner/summary",
-};
+const learner = createLearnerNextConfig({ app: "main" });
 
 const nextConfig: NextConfig = {
-  cacheComponents: true,
+  ...learner.nextConfig,
   cacheLife: mainCatalogCacheLife,
-  distDir: isE2E ? ".next-e2e" : ".next",
   experimental: {
-    agentFeedback: true,
-    // Dependency upgrades go through the weekly update, so `next dev` adds no upgrade reminders to AGENTS.md.
-    agentUpgrade: false,
-    authInterrupts: true,
-    exposeTestingApiInProductionBuild: isE2E,
+    ...learner.nextConfig.experimental,
     // The root layout sits under `[lang]`, so URLs no route matches need `app/global-not-found.tsx`.
     globalNotFound: true,
     instantInsights: { validationLevel: "experimental-error" },
-    prerenderEarlyExit: false,
-    requestInsights: true,
-    turbopackFileSystemCacheForBuild: true,
-    turbopackRustReactCompiler: true,
-    typedEnv: true,
-    ...localNextBuildExperimental(),
   },
   headers: async () => [
-    ...(await getPublicAppSecurityHeaders()),
+    ...(await learner.nextConfig.headers()),
     ...unsubscribePageHeaders,
     ...stillHeaders,
+    ...getMarkdownHeaders(MARKDOWN_SITE),
   ],
-  images: {
-    localPatterns: localImagePatterns,
-    minimumCacheTTL: 60 * 60 * 24 * CACHE_IMAGE_DAYS,
-    remotePatterns: [
-      new URL("https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/**"),
-      new URL("https://mvrkldmanjesbxos.public.blob.vercel-storage.com/**"),
-    ],
-  },
-  logging: { browserToTerminal: true },
+  images: { ...learner.nextConfig.images, localPatterns: localImagePatterns },
   // fontconfig finds the shaping fonts through fonts.conf, which no import reaches.
   outputFileTracingIncludes: {
     "/\\[lang\\]/c/\\[code\\]/image/\\[variant\\]": [
@@ -180,64 +124,21 @@ const nextConfig: NextConfig = {
     ],
   },
   pageExtensions: ["js", "jsx", "mdx", "ts", "tsx"],
-  partialPrefetching: true,
-  reactCompiler: true,
   redirects: async () => [
     ...oldStartRedirects,
     ...movedPageRedirects,
     ...oldShareCardRedirects,
     ...copyRouteRedirects,
   ],
-  // Plan prefetches its subject links together. Direct visits and other pages need just one subject.
-  rewrites: async () => ({
-    afterFiles: [],
-    beforeFiles: [
-      visitorSummaryRewrite,
-      {
-        destination: "/:lang/plan/subjects/:subject",
-        has: [
-          { key: "sec-fetch-dest", type: "header", value: "empty" },
-          { key: "referer", type: "header", value: "https?://[^/]+/(?:[^/]+/)?plan/?(?:[?].*)?" },
-        ],
-        source: "/:lang/plan/:subject",
-      },
-    ],
-    fallback: [],
-  }),
-  // Mediabunny detects duplicate initialization across the RSC and SSR bundles.
-  serverExternalPackages: ["mediabunny"],
-  turbopack: {
-    resolveAlias: { ...databaseUrlAlias(), ...e2eAliases },
-    rules: { ...tailwindRules, ...catalogs.rules, "*.md": { as: "*.js", loaders: ["raw-loader"] } },
+  rewrites: async () => {
+    const { beforeFiles, ...rewrites } = await learner.nextConfig.rewrites();
+    return { ...rewrites, beforeFiles: [...beforeFiles, ...getMarkdownRewrites(MARKDOWN_SITE)] };
   },
-  typedRoutes: true,
-  typescript: { ignoreBuildErrors: true },
 };
 
 const withMDX = createMDX();
 
-/**
- * `extract` compiles `useExtracted` calls, which a production build can't run without.
- * `eloqnt extract` (`pnpm i18n:extract`) writes the catalogs, so with no `locales` the app only
- * reads them. Development skips precompiling, so a string the catalogs don't have yet still fills
- * in its placeholders.
- */
-const withNextIntl = createNextIntlPlugin({
-  experimental: {
-    extract: { path: "./messages" },
-    messages: {
-      format: "po",
-      locales: [],
-      path: catalogs.paths,
-      precompile: process.env.NODE_ENV !== "development",
-      sourceLocale: "en",
-    },
-    srcPath: "./src",
-  },
-  requestConfig: "./src/i18n/request.ts",
-});
-
-export default withSentryConfig(withNextIntl(withMDX(nextConfig)), {
+export default withSentryConfig(learner.withNextIntl(withMDX(nextConfig)), {
   bundleSizeOptimizations: { excludeDebugStatements: true },
   deterministicPrerenders: true,
   org: "zoonk",

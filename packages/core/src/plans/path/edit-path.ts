@@ -97,7 +97,7 @@ async function evaluatePathEdit({
   }
 
   if (writes) {
-    await ensureQuickBaseLessons(applied.state.settings);
+    await ensureQuickBaseLessons({ goal: context.goal, state: applied.state });
   }
 
   const computed = await computePath({ context, now, preview: !writes, state: applied.state });

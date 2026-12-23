@@ -11,6 +11,7 @@ import { WHOAMI_REQUEST } from "./args.ts";
 import { type StoredLogin, credentialsPath, readLogin, saveLogin } from "./credentials.ts";
 import { EXIT_CODES } from "./errors.ts";
 import { logOut } from "./login.ts";
+import { STAFF } from "./program.ts";
 import { sendAuthorized } from "./session.ts";
 
 /** `lost`: the server takes the refresh, then the connection drops before the answer. */
@@ -33,7 +34,7 @@ const servers: Server[] = [];
 function createCredentialsFile(): string {
   const configHome = mkdtempSync(join(tmpdir(), "zoonk-cli-"));
   directories.push(configHome);
-  return credentialsPath({ XDG_CONFIG_HOME: configHome });
+  return credentialsPath({ XDG_CONFIG_HOME: configHome }, STAFF);
 }
 
 /** Each CLI command is its own process, waiting on the credentials file's lock without blocking the test. */
@@ -170,7 +171,12 @@ describe(sendAuthorized, () => {
 
     await saveLogin({ file, login: storedLogin("old", Date.now() + 1000), origin: api.origin });
 
-    const result = await sendAuthorized({ file, origin: api.origin, request: WHOAMI_REQUEST });
+    const result = await sendAuthorized({
+      file,
+      origin: api.origin,
+      program: STAFF,
+      request: WHOAMI_REQUEST,
+    });
 
     expect(result).toStrictEqual({ body: ME, ok: true, status: 200 });
 
@@ -219,7 +225,12 @@ describe(sendAuthorized, () => {
       origin: api.origin,
     });
 
-    const result = await sendAuthorized({ file, origin: api.origin, request: WHOAMI_REQUEST });
+    const result = await sendAuthorized({
+      file,
+      origin: api.origin,
+      program: STAFF,
+      request: WHOAMI_REQUEST,
+    });
 
     expect(result.status).toBe(200);
     expect(api.staffCalls).toStrictEqual(["Bearer access-revoked", "Bearer access-new"]);
@@ -246,7 +257,12 @@ describe(sendAuthorized, () => {
       origin: api.origin,
     });
 
-    const result = await sendAuthorized({ file, origin: api.origin, request: WHOAMI_REQUEST });
+    const result = await sendAuthorized({
+      file,
+      origin: api.origin,
+      program: STAFF,
+      request: WHOAMI_REQUEST,
+    });
 
     expect(result.status).toBe(200);
     expect(api.refreshRequests).toStrictEqual([]);
@@ -264,7 +280,7 @@ describe(sendAuthorized, () => {
     await saveLogin({ file, login: storedLogin("ended", Date.now() - 1000), origin: api.origin });
 
     await expect(
-      sendAuthorized({ file, origin: api.origin, request: WHOAMI_REQUEST }),
+      sendAuthorized({ file, origin: api.origin, program: STAFF, request: WHOAMI_REQUEST }),
     ).rejects.toMatchObject({
       exitCode: EXIT_CODES.notLoggedIn,
       message: `Not logged in to ${api.origin}. Run \`pnpm zoonk login --api ${api.origin}\`.`,
@@ -294,7 +310,7 @@ describe(sendAuthorized, () => {
     await saveLogin({ file, login: storedLogin("old", Date.now() - 1000), origin: api.origin });
 
     await expect(
-      sendAuthorized({ file, origin: api.origin, request: WHOAMI_REQUEST }),
+      sendAuthorized({ file, origin: api.origin, program: STAFF, request: WHOAMI_REQUEST }),
     ).rejects.toMatchObject({ exitCode: EXIT_CODES.failed });
 
     expect(elsewhere.refreshRequests).toStrictEqual([]);
@@ -317,6 +333,7 @@ describe(sendAuthorized, () => {
     const failure = await sendAuthorized({
       file,
       origin: api.origin,
+      program: STAFF,
       request: WHOAMI_REQUEST,
     }).then(
       () => null,
@@ -339,7 +356,12 @@ describe(sendAuthorized, () => {
 
     await saveLogin({ file, login: storedLogin("old", Date.now() - 1000), origin: api.origin });
 
-    const result = await sendAuthorized({ file, origin: api.origin, request: WHOAMI_REQUEST });
+    const result = await sendAuthorized({
+      file,
+      origin: api.origin,
+      program: STAFF,
+      request: WHOAMI_REQUEST,
+    });
 
     expect(result.status).toBe(200);
 
@@ -367,7 +389,7 @@ describe(sendAuthorized, () => {
     await saveLogin({ file, login: storedLogin("old", Date.now() - 1000), origin: api.origin });
 
     await expect(
-      sendAuthorized({ file, origin: api.origin, request: WHOAMI_REQUEST }),
+      sendAuthorized({ file, origin: api.origin, program: STAFF, request: WHOAMI_REQUEST }),
     ).rejects.toMatchObject({
       exitCode: EXIT_CODES.failed,
       message: `Couldn't confirm the login renewal with ${api.origin}. It's kept; try again shortly.`,
@@ -390,7 +412,7 @@ describe(sendAuthorized, () => {
     await saveLogin({ file, login: withoutReplay, origin: api.origin });
 
     await expect(
-      sendAuthorized({ file, origin: api.origin, request: WHOAMI_REQUEST }),
+      sendAuthorized({ file, origin: api.origin, program: STAFF, request: WHOAMI_REQUEST }),
     ).rejects.toMatchObject({ exitCode: EXIT_CODES.notLoggedIn });
 
     expect(api.refreshRequests).toHaveLength(1);
@@ -410,7 +432,7 @@ describe(sendAuthorized, () => {
     await saveLogin({ file, login: storedLogin("old", Date.now() - 1000), origin: api.origin });
 
     await expect(
-      sendAuthorized({ file, origin: api.origin, request: WHOAMI_REQUEST }),
+      sendAuthorized({ file, origin: api.origin, program: STAFF, request: WHOAMI_REQUEST }),
     ).rejects.toMatchObject({ exitCode: EXIT_CODES.failed });
 
     expect(readLogin({ file, origin: api.origin })).toMatchObject({
@@ -432,7 +454,12 @@ describe(sendAuthorized, () => {
       origin: api.origin,
     });
 
-    const result = await sendAuthorized({ file, origin: api.origin, request: WHOAMI_REQUEST });
+    const result = await sendAuthorized({
+      file,
+      origin: api.origin,
+      program: STAFF,
+      request: WHOAMI_REQUEST,
+    });
 
     expect(result.status).toBe(200);
 
@@ -458,7 +485,7 @@ describe(sendAuthorized, () => {
     });
 
     await expect(
-      sendAuthorized({ file, origin: api.origin, request: WHOAMI_REQUEST }),
+      sendAuthorized({ file, origin: api.origin, program: STAFF, request: WHOAMI_REQUEST }),
     ).rejects.toMatchObject({ exitCode: EXIT_CODES.failed });
 
     expect(api.refreshRequests).toHaveLength(1);
@@ -480,7 +507,7 @@ describe(sendAuthorized, () => {
     });
 
     await expect(
-      sendAuthorized({ file, origin: api.origin, request: WHOAMI_REQUEST }),
+      sendAuthorized({ file, origin: api.origin, program: STAFF, request: WHOAMI_REQUEST }),
     ).rejects.toMatchObject({ exitCode: EXIT_CODES.notLoggedIn });
 
     expect(api.refreshRequests).toStrictEqual([]);
@@ -501,7 +528,7 @@ describe(sendAuthorized, () => {
       origin: api.origin,
     });
 
-    await expect(logOut({ file, origin: api.origin })).rejects.toMatchObject({
+    await expect(logOut({ file, origin: api.origin, program: STAFF })).rejects.toMatchObject({
       message: expect.stringContaining("Logged out on this machine"),
     });
 
@@ -525,7 +552,7 @@ describe(sendAuthorized, () => {
     await saveLogin({ file, login: storedLogin("old", Date.now() - 1000), origin: api.origin });
 
     await expect(
-      sendAuthorized({ file, origin: api.origin, request: WHOAMI_REQUEST }),
+      sendAuthorized({ file, origin: api.origin, program: STAFF, request: WHOAMI_REQUEST }),
     ).rejects.toMatchObject({ exitCode: EXIT_CODES.failed });
 
     expect(readLogin({ file, origin: api.origin })).toMatchObject({ refreshToken: "refresh-old" });
@@ -542,7 +569,7 @@ describe(sendAuthorized, () => {
     await saveLogin({ file, login: storedLogin("old", Date.now() - 1000), origin: api.origin });
 
     await expect(
-      sendAuthorized({ file, origin: api.origin, request: WHOAMI_REQUEST }),
+      sendAuthorized({ file, origin: api.origin, program: STAFF, request: WHOAMI_REQUEST }),
     ).rejects.toMatchObject({ exitCode: EXIT_CODES.failed });
 
     expect(readLogin({ file, origin: api.origin })).toMatchObject({ refreshToken: "refresh-old" });

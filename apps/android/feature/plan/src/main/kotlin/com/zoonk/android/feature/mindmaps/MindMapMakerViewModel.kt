@@ -1,22 +1,14 @@
 package com.zoonk.android.feature.mindmaps
 
-import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.clearText
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.serialization.saved
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
-import androidx.lifecycle.viewmodel.compose.saveable
 import com.zoonk.android.data.Visit
 import com.zoonk.android.feature.onboarding.OnboardingStore
-import com.zoonk.android.feature.onboarding.PastedMaterial
-import com.zoonk.android.feature.onboarding.PickedFile
-import com.zoonk.android.feature.onboarding.start.KeptChip
-import com.zoonk.android.feature.onboarding.start.MaterialComposer
+import com.zoonk.android.feature.onboarding.start.MaterialBox
 import com.zoonk.api.models.OnboardingMissions
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -25,12 +17,8 @@ import java.util.UUID
 internal const val MAX_MAP_SOURCES = 5
 
 /**
- * The mind map maker's box, the goal box's own: the words, the material picked, pasted or dropped into it, and asking
- * for the map, which is a model call only from the learner's tap. A guest adds material too, and what's past a guest's
- * bounds stays as a chip that says so and is never sent. The words and the material survive the process; what's on its
- * way doesn't, since a restore is a new visit.
+ * The mind map maker's box ([MaterialBox]) and asking for the map, which is a model call only from the learner's tap.
  */
-@OptIn(SavedStateHandleSaveableApi::class)
 class MindMapMakerViewModel(
     private val maps: OwnMindMapStore,
     material: OnboardingStore,
@@ -47,25 +35,9 @@ class MindMapMakerViewModel(
     /** Why the last ask made no map, on this visit. */
     val refusal get() = refused.value
 
-    val words = handle.saveable(key = "mapWords", saver = TextFieldState.Saver) { TextFieldState() }
+    val box = MaterialBox(material, handle, key = "map", viewModelScope, visit, capacity = MAX_MAP_SOURCES, send = ::ask)
 
-    private var savedMaterial by handle.saved(key = "mapMaterial") { emptyList<KeptChip>() }
-
-    val composer =
-        MaterialComposer(
-            material,
-            viewModelScope,
-            visit,
-            capacity = MAX_MAP_SOURCES,
-            restored = savedMaterial,
-            onSaved = { savedMaterial = it },
-        )
-
-    /** Material the last ask found gone, marked until it's removed. */
-    var gone by mutableStateOf(emptySet<String>())
-        private set
-
-    var isAsking by mutableStateOf(false)
+    var isRetrying by mutableStateOf(false)
         private set
 
     /** An ask whose answer never came: sending the same words and material again keeps its key, so it makes one map. */
@@ -79,105 +51,39 @@ class MindMapMakerViewModel(
     /** Whether the file the failed map [id] came from is gone, so the box takes its words to add the file again. */
     fun materialMissing(id: UUID) = missing.value == id
 
-    /** Words sent while material was still being added: they go once it's added, with it. */
-    var held by mutableStateOf<String?>(null)
-        private set
-
-    /** The words the box starts with, as a map that wasn't made gives them back. */
-    fun prefill(text: String) {
-        if (words.text.isEmpty()) words.edit { replace(0, length, text) }
-    }
-
-    /** A paste the box doesn't keep as words; false leaves it there. */
-    fun paste(
-        pasted: PastedMaterial,
-        canUpload: Boolean,
-        language: String,
-    ): Boolean = composer.paste(pasted, hasAccount = true, canUpload = canUpload && composer.uploadsOpen, language = language)
-
-    /** [guest] catches a file over a guest's size before it's sent. */
-    fun addFile(
-        file: PickedFile,
-        language: String,
-        preview: String?,
-        guest: Boolean,
-    ) = composer.addFile(file, language, preview, guest)
-
-    /** Pictures a keyboard sent or a drag dropped on the box, each with what shows it on its chip. */
-    fun receivePictures(
-        pictures: List<Pair<PickedFile, String?>>,
-        canUpload: Boolean,
-        language: String,
-        guest: Boolean,
-    ) {
-        if (!canUpload || !composer.uploadsOpen) return
-        pictures.forEach { (file, preview) -> addFile(file, language, preview, guest) }
-    }
-
-    /** A held text back in the words, on a line of its own after them; the sheet offers it only while both fit. */
-    fun putBack(key: String) {
-        val text = composer.takeText(key) ?: return
-        words.edit {
-            val typed = toString().trimEnd()
-            replace(0, length, if (typed.isBlank()) text else "$typed\n$text")
-        }
-    }
-
-    fun remove(key: String) {
-        gone -= key
-        composer.remove(key)
-    }
-
     /**
-     * One ask at a time, with a new key for each new ask: the same tap sent twice makes one map, and so does sending the
-     * same box again after an answer that never came. Words sent while material is
-     * being added wait for it; text held on the device is registered first, and when a piece can't be, nothing is sent
-     * and the box says why.
+     * A new key for each new ask: the same tap sent twice makes one map, and so does sending the same box again after an
+     * answer that never came.
      */
-    fun make(language: String) {
-        val typed = words.text.trim().toString()
-        if (isAsking) return
-        if (composer.isAdding) {
-            held = typed
-            return
-        }
-        held = null
-        if (typed.isEmpty() && !composer.hasSendable) return
-        isAsking = true
+    private suspend fun ask(
+        words: String,
+        sourceIds: List<String>,
+        language: String,
+    ) {
         refused.clear()
         val started = visit.number
-        viewModelScope.launch {
-            val sourceIds = if (composer.registerHeld(language)) composer.sourceIds.filterNot { it in gone } else null
-            if (sourceIds == null || (sourceIds.isEmpty() && typed.isEmpty())) {
-                isAsking = false
-                return@launch
+        val ask =
+            unanswered?.takeIf { it.words == words && it.sourceIds == sourceIds }
+                ?: MapAsk(UUID.randomUUID(), words, sourceIds)
+        unanswered = ask
+        val asked = maps.request(ask.key, language, words.ifEmpty { null }, sourceIds.map(UUID::fromString))
+        if (asked != MindMapAsked.Unreachable) unanswered = null
+        when (asked) {
+            is MindMapAsked.Made -> {
+                box.clear()
+                made.send(started, MadeMap(asked.map.id, asked.missions))
             }
-            val ask =
-                unanswered?.takeIf { it.words == typed && it.sourceIds == sourceIds }
-                    ?: MapAsk(UUID.randomUUID(), typed, sourceIds)
-            unanswered = ask
-            val asked = maps.request(ask.key, language, typed.ifEmpty { null }, sourceIds.map(UUID::fromString))
-            isAsking = false
-            if (asked != MindMapAsked.Unreachable) unanswered = null
-            when (asked) {
-                is MindMapAsked.Made -> {
-                    words.clearText()
-                    composer.clear()
-                    gone = emptySet()
-                    made.send(started, MadeMap(asked.map.id, asked.missions))
-                }
 
-                is MindMapAsked.MaterialGone -> {
-                    gone = asked.sourceIds
-                    refused.send(started, asked)
-                }
-
-                is MindMapAsked.Refused, MindMapAsked.Unreachable -> {
-                    refused.send(started, asked)
-                }
-
-                null -> {}
+            is MindMapAsked.MaterialGone -> {
+                box.markGone(asked.sourceIds)
+                refused.send(started, asked)
             }
+
+            is MindMapAsked.Refused, MindMapAsked.Unreachable -> {
+                refused.send(started, asked)
+            }
+
+            null -> {}
         }
     }
 
@@ -189,15 +95,15 @@ class MindMapMakerViewModel(
         id: UUID,
         words: String?,
     ) {
-        if (isAsking) return
-        isAsking = true
+        if (isRetrying || box.isSending) return
+        isRetrying = true
         refused.clear()
         val started = visit.number
         val key = unansweredRetry?.takeIf { it.first == id }?.second ?: UUID.randomUUID()
         unansweredRetry = id to key
         viewModelScope.launch {
             val asked = maps.retry(id, key)
-            isAsking = false
+            isRetrying = false
             if (asked != MindMapAsked.Unreachable) unansweredRetry = null
             when (asked) {
                 // The same map drawn again shows where it is; another opens at its own address.
@@ -206,7 +112,7 @@ class MindMapMakerViewModel(
                 }
 
                 is MindMapAsked.MaterialGone -> {
-                    words?.let(::prefill)
+                    words?.let(box::prefill)
                     missing.send(started, id)
                 }
 
@@ -219,17 +125,7 @@ class MindMapMakerViewModel(
         }
     }
 
-    /** Words held while material was added go once it is; if it couldn't be, nothing is sent and the box says why. */
-    fun sendHeld(language: String) {
-        if (held == null || composer.isAdding) return
-        if (composer.failure != null) {
-            held = null
-            return
-        }
-        make(language)
-    }
-
-    override fun onCleared() = composer.close()
+    override fun onCleared() = box.close()
 }
 
 private data class MapAsk(

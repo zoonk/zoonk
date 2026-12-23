@@ -31,6 +31,8 @@ struct ListRow<Leading: View, Trailing: View>: View {
   var footnote: Text?
   var alignment = VerticalAlignment.center
   var stackedLeadingSpacing: CGFloat?
+  /// A mark alone, such as a dot, stays at the row's end: it takes no room from the words.
+  var stacksValue: Bool
   var valuePart: RowValuePart
   var hasMark: Bool
   @ViewBuilder let leading: Leading
@@ -40,8 +42,8 @@ struct ListRow<Leading: View, Trailing: View>: View {
     _ title: some PageTitleSource, number: Int? = nil, titleStyle: TypeStyle = .rowTitle,
     description: Text? = nil, descriptionFacts: [String] = [], footnote: Text? = nil,
     alignment: VerticalAlignment = .center,
-    stackedLeadingSpacing: CGFloat? = nil, valuePart: RowValuePart = .inferred,
-    hasMark: Bool? = nil,
+    stackedLeadingSpacing: CGFloat? = nil, stacksValue: Bool = true,
+    valuePart: RowValuePart = .inferred, hasMark: Bool? = nil,
     @ViewBuilder leading: () -> Leading, @ViewBuilder trailing: () -> Trailing
   ) {
     self.title = title.pageTitleText
@@ -53,6 +55,7 @@ struct ListRow<Leading: View, Trailing: View>: View {
     self.footnote = footnote
     self.alignment = alignment
     self.stackedLeadingSpacing = stackedLeadingSpacing
+    self.stacksValue = stacksValue
     self.valuePart = valuePart
     self.hasMark = hasMark ?? (Leading.self != EmptyView.self)
     self.leading = leading()
@@ -62,7 +65,7 @@ struct ListRow<Leading: View, Trailing: View>: View {
   var body: some View {
     RowLayout(
       alignment: alignment, hasMark: hasMark,
-      stackedMarkSpacing: stackedLeadingSpacing, valuePart: valuePart
+      stackedMarkSpacing: stackedLeadingSpacing, stacksValue: stacksValue, valuePart: valuePart
     ) {
       leading
         .foregroundStyle(.mutedForeground)

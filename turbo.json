@@ -12,6 +12,7 @@
       "AZURE_SPEECH_*",
       "BETTER_AUTH_SECRET",
       "BLOB_*",
+      "BRAND_AI_PRICE",
       "E2E_API_URL",
       "E2E_TESTING",
       "FIREBASE_SERVICE_ACCOUNT_KEY",
@@ -20,8 +21,10 @@
       "MAILER_REMINDERS_API_KEY",
       "MAILBOX_URL",
       "MAIN_APP_URL",
+      "SITES_APP_URL",
       "NEXT_PUBLIC_API_URL",
       "OPENAI_API_KEY",
+      "OPENAI_APPS_CHALLENGE",
       "SENTRY_AUTH_TOKEN",
       "STRIPE_*",
       "STUDY_REMINDER_UNSUBSCRIBE_SECRET",
@@ -38,6 +41,7 @@
       "APP_FOLLOW_UP_SECRET",
       "CODEX_SANDBOX",
       "DATABASE_*",
+      "BRAND_PAGES_SECRET",
       "MAIN_CACHE_BYPASS_SECRET",
       "NEWSLETTER_SIGNUP_SECRET",
       "NODE_EXTRA_CA_CERTS",
@@ -62,6 +66,7 @@
         "!.next/dev/**",
         "!.next/workflow-data/**",
         "next-env.d.ts",
+        "public/agents/**",
         "src/app/.well-known/workflow/**"
       ]
     },
@@ -84,6 +89,7 @@
         "!.next-e2e/cache/**",
         "!.next-e2e/dev/**",
         "next-env.d.ts",
+        "public/agents-e2e/**",
         "src/app/.well-known/workflow/**"
       ]
     },

@@ -36,6 +36,14 @@
 - “You've reached today's study time”: “Tu as utilisé tout ton temps d’étude pour aujourd’hui”, in every line that starts with it
 - “match” (pairs, in Match pairs): “associer”, not “trouver”
 - “Keep Plus” (turns a stopped renewal back on): “Garder Plus”
+- “Zoonk for Brands” (our service for companies): “Zoonk pour les entreprises”; beside the logo, “for brands”: “pour les entreprises”
+- “followers” (of a company): “te suivent”, never “abonnés”, who are paying subscribers
+- “claim” (a company's page, by proving the website is theirs): “revendiquer”; “take down” (a page): “retirer”
+- “owner” / “admin” (of a company's page): “propriétaire” / “administrateur”
+- On a company's bill, “finished lesson”: “leçon terminée”; “AI usage”: “utilisation de l’IA”; “billing month”: “mois de facturation”
+- “approve” (a change someone suggested): “approuver”; “turn down”: “rejeter”
+- “cancel” (a subscription): “résilier”, never “annuler”
+- “record” (of a domain): “enregistrement”, never “données”; a company's “job”: “offre d’emploi”
 
 ## Feature names and states
 

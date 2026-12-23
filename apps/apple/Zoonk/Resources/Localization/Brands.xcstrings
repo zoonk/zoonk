@@ -1,0 +1,158 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "“%@” isn’t here yet." : {
+      "comment" : "Shown when no brand on the list matches what the person typed in its search. The value is what they typed."
+    },
+    "Brands didn’t load" : {
+      "comment" : "The list of brands didn't load"
+    },
+    "Brands to follow" : {
+      "comment" : "Over the list of brands when the person follows none yet."
+    },
+    "Brands you follow" : {
+      "comment" : "Over the list of brands the person follows."
+    },
+    "Check your connection and try again." : {},
+    "Courses" : {},
+    "Follow" : {
+      "comment" : "The button that follows a brand."
+    },
+    "Follow %@" : {},
+    "Follow %@?" : {},
+    "Following" : {
+      "comment" : "On a button beside one brand, once the person follows it: the same words as “Following (brand)”, without the name."
+    },
+    "Following %@" : {},
+    "get started with %@" : {
+      "comment" : "The gray example after “I want to” in the box on a brand's page. The value is something it makes, like “Lumen One”."
+    },
+    "Made by Zoonk" : {},
+    "Made by Zoonk, not by %@." : {
+      "comment" : "Under the box on the page of a brand that didn't make it. The value is the company's name."
+    },
+    "More to follow" : {
+      "comment" : "Over the brands the person doesn't follow yet, under the ones they do."
+    },
+    "New" : {
+      "comment" : "Read by screen readers for the dot beside a brand with something the person hasn't opened yet."
+    },
+    "No brands here yet." : {},
+    "Search brands" : {},
+    "Start a goal" : {},
+    "This page didn’t load" : {
+      "comment" : "One brand's page didn't load"
+    },
+    "What do you want to do with %@?" : {
+      "comment" : "The question on a brand's page. The value is the brand or something it makes, like “Lumen One”."
+    },
+    "%@ can email you." : {},
+    "%@ sees your name and email." : {
+      "comment" : "Asked once, before someone first follows a company: what the company will see about them."
+    },
+    "Build my plan" : {},
+    "Cancel" : {},
+    "Change it" : {},
+    "Continue" : {},
+    "Continue to %@ as %@" : {
+      "comment" : "Asked once, before someone first learns with a company. The first value is the company's name, the second the person's first name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Continue to %1$@ as %2$@"
+          }
+        }
+      }
+    },
+    "Finding what will help" : {
+      "comment" : "Title while we work out which of a company's products help with what a person wants."
+    },
+    "Fix something" : {
+      "comment" : "The button beside “Build my plan”, for a person to correct what we understood of what they want."
+    },
+    "Here’s what we understood" : {
+      "comment" : "Title over what we understood from what a person wrote or sent to a company: their goal, what we saw in their file and the products that help."
+    },
+    "Learn it on Zoonk" : {},
+    "Looking at your photo" : {
+      "comment" : "Title while we look at the photo a person sent a company."
+    },
+    "This one goes beyond %@" : {
+      "comment" : "Title when nothing a company makes helps with what a person wants. The value is its name, like “Halden Bikes”."
+    },
+    "Try again" : {},
+    "We can’t help with this one" : {},
+    "We couldn’t read this" : {},
+    "We couldn’t start your plan. Try again." : {},
+    "What %@ sees" : {},
+    "What do you want to be able to do?" : {
+      "comment" : "Title over the box when what a person wrote or sent doesn't say what they want to do."
+    },
+    "What should we change?" : {
+      "comment" : "Title over the box that puts back what a person wrote to a company, for them to change it."
+    },
+    "What will help" : {
+      "comment" : "The title over a company's products that help with what a person wants to get done."
+    },
+    "Your file" : {},
+    "Your files" : {},
+    "Your goal" : {
+      "comment" : "The name of a line with what a person wants to get done, on a company's page."
+    },
+    "Your photo" : {
+      "comment" : "The name of a line saying what we saw in the photo a person sent."
+    },
+    "Your progress here" : {},
+    "%@ pays for your lessons and will see that you’re preparing." : {
+      "comment" : "Over the button that makes a plan to get ready for a company's job, when the company pays for the lessons. The value is its name. The company sees nothing until they press it: keep the future."
+    },
+    "%@ will see that you’re preparing." : {
+      "comment" : "Over the button that makes a plan to get ready for a company's job. The value is its name. The company sees nothing until they press it: keep the future."
+    },
+    "Apply" : {
+      "comment" : "[job] The button that opens a company's own page to apply for a job."
+    },
+    "Company" : {
+      "comment" : "Over the name of a company."
+    },
+    "Job" : {
+      "comment" : "Over the title of a job."
+    },
+    "Jobs" : {},
+    "Prepare for it" : {
+      "comment" : "The button on a company's job that makes a short plan to get ready for it."
+    },
+    "Privacy" : {
+      "comment" : "[policy-link] A link to what Zoonk’s privacy policy says about companies."
+    },
+    "See open jobs" : {
+      "comment" : "The button on a closed job that shows the company's other jobs."
+    },
+    "Subscribe to prepare for this job." : {
+      "comment" : "Under a company's job, when preparing for it takes the person's own subscription. Never name the plan: only the verb subscribe."
+    },
+    "Team" : {
+      "comment" : "Over the team of a company that a job is in, such as “Support”."
+    },
+    "They ask for" : {
+      "comment" : "Over the main things a company's job asks someone to do or know."
+    },
+    "This job is closed." : {
+      "comment" : "In a company's job that no longer takes applications."
+    },
+    "What you ask %@ for" : {
+      "comment" : "In the list of what a company sees about someone: what they asked for help with on its page."
+    },
+    "What you’d do" : {
+      "comment" : "Over the main things someone would do in a company's job."
+    },
+    "Where" : {
+      "comment" : "Over the place a job is in."
+    },
+    "Continue to %@" : {
+      "comment" : "Asked once, before someone who hasn't said their name first learns with a company. The value is the company's name."
+    }
+  },
+  "version" : "1.0"
+}

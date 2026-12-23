@@ -5,6 +5,7 @@ import { z } from "zod";
 // By path: the package name resolves to this file in E2E builds.
 import { blockTestGatewayFetch as failGatewayCall } from "../../../packages/ai/src/_utils/block-test-gateway-fetch";
 import { holdInsideRuns } from "../src/lib/model-call-hold";
+import { answerForBrands } from "./brand-answers";
 
 const words = new Map([
   ["Língua Estrangeira", "Foreign language"],
@@ -20,6 +21,15 @@ const userPrompt = z.object({
 });
 
 const heldOrBlocked = holdInsideRuns(failGatewayCall);
+
+function toModelAnswer(answer: object): Response {
+  return Response.json({
+    content: [{ text: JSON.stringify(answer), type: "text" }],
+    finishReason: { raw: "stop", unified: "stop" },
+    usage: { inputTokens: { total: 1 }, outputTokens: { total: 1 } },
+    warnings: [],
+  });
+}
 
 /** @public The API's E2E build uses this fetch for every model call. */
 export const blockTestGatewayFetch: typeof fetch = async (...args) => {
@@ -46,12 +56,13 @@ export const blockTestGatewayFetch: typeof fetch = async (...args) => {
         ([, index, source = ""]) => ({ id: Number(index), text: words.get(source) ?? source }),
       );
 
-      return Response.json({
-        content: [{ text: JSON.stringify({ translations }), type: "text" }],
-        finishReason: { raw: "stop", unified: "stop" },
-        usage: { inputTokens: { total: 1 }, outputTokens: { total: 1 } },
-        warnings: [],
-      });
+      return toModelAnswer({ translations });
+    }
+
+    const forBrands = answerForBrands(text);
+
+    if (forBrands !== undefined) {
+      return forBrands ? toModelAnswer(forBrands) : failGatewayCall(...args);
     }
   }
 

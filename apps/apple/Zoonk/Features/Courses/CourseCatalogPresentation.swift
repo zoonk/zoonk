@@ -48,7 +48,7 @@ extension CourseCategory {
         "History", table: "Courses", comment: "Course category for history.")
     case .languages:
       LocalizedStringResource(
-        "Languages", table: "Courses", comment: "Course category for languages.")
+        "Languages", table: "Courses", comment: "[language-subject] Course category for languages.")
     case .law:
       LocalizedStringResource("Law", table: "Courses", comment: "Course category for law.")
     case .math:

@@ -82,7 +82,12 @@ private fun ChartVisual(
     ChartCard(visual.title, modifier) {
         if (visual.series.size > 1) Legend(visual)
         Plot(visual)
-        DataNote(visual.source, url = visual.sourceUrl)
+        DataNote(
+            visual.source,
+            url = visual.sourceUrl,
+            fileId = visual.fileId,
+            fileName = visual.fileName,
+        )
     }
 }
 

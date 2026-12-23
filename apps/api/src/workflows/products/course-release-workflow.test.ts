@@ -9,8 +9,14 @@ import {
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
-import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
-import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
+import {
+  courseChapterFixture,
+  libraryChapterFixture,
+} from "@zoonk/testing/fixtures/library-chapters";
+import {
+  chapterLessonFixture,
+  libraryLessonFixture,
+} from "@zoonk/testing/fixtures/library-lessons";
 import {
   brandFixture,
   productFixture,
@@ -172,6 +178,53 @@ describe(courseReleaseWorkflow, () => {
     await expect(
       prisma.course.findUniqueOrThrow({ where: { id: course.id } }),
     ).resolves.toMatchObject({ productReleaseId: releases[2]?.id });
+  });
+
+  it("asks a subscribed company before its course or any lesson changes, and only once", async () => {
+    const { course, releases } = await productCourse();
+    const organizationId = course.organizationId ?? "";
+    await follow(course.id);
+
+    const [lesson] = await homedLessons(course.id, 1);
+
+    await Promise.all([
+      prisma.brandSite.create({
+        data: { claimedAt: new Date(), organizationId, previewKey: randomUUID(), state: "ready" },
+      }),
+      prisma.subscription.create({
+        data: { plan: "company", referenceId: organizationId, status: "active" },
+      }),
+      prisma.lesson.update({ data: { organizationId }, where: { id: lesson?.id } }),
+    ]);
+
+    const chapter = await prisma.chapter.findFirstOrThrow({ where: { homeCourseId: course.id } });
+
+    await Promise.all([
+      courseChapterFixture({ chapterId: chapter.id, courseId: course.id }),
+      chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson?.id ?? "" }),
+    ]);
+
+    compareWith({ changed: [{ change: "Export moved.", lesson: 1 }], whatsNew: null });
+    const waiting = { releasesApplied: 0, status: "awaitingApproval" };
+
+    await expect(courseReleaseWorkflow({ courseId: course.id })).resolves.toStrictEqual(waiting);
+    await expect(courseReleaseWorkflow({ courseId: course.id })).resolves.toStrictEqual(waiting);
+    expect(compareReleaseLessons).toHaveBeenCalledOnce();
+
+    await expect(
+      prisma.course.findUniqueOrThrow({ where: { id: course.id } }),
+    ).resolves.toMatchObject({ productReleaseId: releases[0]?.id });
+
+    await expect(
+      prisma.contentFix.findMany({
+        orderBy: { id: "asc" },
+        select: { status: true, unit: true },
+        where: { organizationId },
+      }),
+    ).resolves.toStrictEqual([
+      { status: "proposed", unit: "course" },
+      { status: "proposed", unit: "lesson" },
+    ]);
   });
 
   it("applies each release in turn until the course teaches the current one", async () => {

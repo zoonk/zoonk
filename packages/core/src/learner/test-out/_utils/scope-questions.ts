@@ -1,5 +1,6 @@
 import "server-only";
 import { type Goal, type TransactionClient } from "@zoonk/db";
+import { loadQuestionBank } from "../../../library/items/load-question-bank";
 import { getAnswerTimeZone } from "../../_utils/owned-goal";
 import { type TestOutScope } from "../test-out-contract";
 import { pickTestOutSkills } from "../test-out-rules";
@@ -22,7 +23,14 @@ export type ScopeQuestions =
 
 type ScopeGoal = Pick<
   Goal,
-  "examBlueprintId" | "id" | "kind" | "language" | "targetLanguage" | "timezone"
+  | "examBlueprintId"
+  | "id"
+  | "kind"
+  | "language"
+  | "primaryCourseId"
+  | "targetLanguage"
+  | "timezone"
+  | "userId"
 >;
 
 function interleave(picks: readonly TestOutQuestionRef[][]): TestOutQuestionRef[] {
@@ -54,6 +62,7 @@ async function pickChapterQuestions({
   const sampled = pickTestOutSkills(eligible.skills).map((skill) => skill.id);
 
   const items = await loadSkillItems({
+    bank: await loadQuestionBank({ goal, tx }),
     examBlueprintId: goal.examBlueprintId,
     skillIds: sampled,
     tx,
@@ -103,7 +112,12 @@ async function pickLevelScopeQuestions({
     return { status: "nothingToSkip" };
   }
 
-  const { listening, questions } = await pickLevelQuestions({ skillIds, tx, userId });
+  const { listening, questions } = await pickLevelQuestions({
+    bank: await loadQuestionBank({ goal, tx }),
+    skillIds,
+    tx,
+    userId,
+  });
 
   return {
     questions,

@@ -4,6 +4,7 @@ import { drawFigure } from "@zoonk/ai/tasks/tutor/draw-figure";
 import { prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type ActivityIssue } from "../../library/activities/define-activity-template";
+import { withoutDrawingRequests } from "../_utils/drawing-requests";
 import { type FigureContent } from "../teaching-change-contract";
 import { chartMismatch, describeFigureForCheck } from "./figure-at-start";
 import { describeFigureTemplate, isDrawnForm, validateFigure } from "./figure-template";
@@ -33,13 +34,13 @@ function readScreen(content: unknown): { text: string; title: string | null } | 
     return { text, title: typeof title === "string" ? title : null };
   }
 
-  return { text: JSON.stringify(content), title: null };
+  return { text: JSON.stringify(withoutDrawingRequests(content)), title: null };
 }
 
 const stepSelect = {
   content: true,
   id: true,
-  lesson: { select: { language: true, ownerId: true, title: true } },
+  lesson: { select: { language: true, title: true, visibility: true } },
 } as const;
 
 async function readFigure(figureId: string, userId: string) {
@@ -61,7 +62,8 @@ async function readFigure(figureId: string, userId: string) {
 
   return {
     analytics: {
-      contentScope: step.lesson.ownerId ? ("personal" as const) : ("shared" as const),
+      contentScope:
+        step.lesson.visibility === "private" ? ("personal" as const) : ("shared" as const),
       distinctId: userId,
     },
     form,

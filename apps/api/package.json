@@ -17,9 +17,9 @@
     "e2e:ui": "node ../../scripts/run-test-env.mts e2e playwright test --ui",
     "exam:reread": "node scripts/exam-reread/run.mts",
     "i18n:lint": "eloqnt lint --strict",
-    "i18n": "translate-aligned",
-    "openapi:check": "tsx scripts/openapi.ts --check",
-    "openapi:generate": "tsx scripts/openapi.ts",
+    "i18n": "translate-aligned --prepare i18n:extract",
+    "openapi:check": "tsx --conditions=react-server --import ../../scripts/dev/register-core-imports.mts scripts/openapi.ts --check",
+    "openapi:generate": "tsx --conditions=react-server --import ../../scripts/dev/register-core-imports.mts scripts/openapi.ts",
     "persona": "tsx --conditions=react-server --env-file-if-exists=.env --import ../../scripts/dev/register-core-imports.mts scripts/persona.ts",
     "remove-test-learners": "tsx --env-file-if-exists=.env scripts/remove-test-learners.ts",
     "start": "node ../../scripts/dev/run-service.mts api start:app",
@@ -32,6 +32,7 @@
     "workflow:web": "workflow web"
   },
   "dependencies": {
+    "@modelcontextprotocol/server": "2.6.0",
     "@sentry/nextjs": "catalog:",
     "@vercel/blob": "3.0.0",
     "@workflow/errors": "5.3.2",
@@ -45,6 +46,7 @@
     "@zoonk/utils": "workspace:*",
     "ai": "catalog:",
     "lucide-react": "catalog:",
+    "mcp-handler": "2.6.0",
     "next": "catalog:",
     "next-intl": "catalog:",
     "p-limit": "catalog:",
@@ -56,6 +58,8 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@modelcontextprotocol/client": "2.6.0",
+    "@modelcontextprotocol/sdk": "1.32.3",
     "@scalar/nextjs-api-reference": "0.12.32",
     "@tailwindcss/turbopack": "catalog:",
     "@types/node": "catalog:",

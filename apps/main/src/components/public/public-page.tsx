@@ -1,6 +1,5 @@
-import { UsageDataNotice } from "@/app/[lang]/usage-data-notice";
-import { Field } from "@/components/marketing/poster-field";
-import { type Tone } from "@/lib/public/tones";
+import { UsageDataNotice } from "@zoonk/learner-web/components/usage-data/usage-data-notice";
+import { Field, type Tone } from "@zoonk/ui/components/poster-field";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type ReactNode } from "react";
@@ -9,8 +8,6 @@ import { PublicBand } from "./public-footer";
 import { PublicHeader } from "./public-header";
 import { PublicStartBar } from "./public-start-bar";
 import { VisitorOnly } from "./visitor-only";
-
-export const PUBLIC_COLUMN_CLASS = "mx-auto w-full max-w-[704px] px-4 sm:px-6";
 
 export function PublicPage({
   children,

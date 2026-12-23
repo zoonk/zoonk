@@ -13,6 +13,7 @@ import {
 export type ChapterLessonMap = {
   lessonId: string;
   map: LessonMap;
+  organizationId: string | null;
   ownerId: string | null;
   /** The lesson's number in its chapter. */
   position: number;
@@ -25,7 +26,7 @@ type ChapterVersion = { chapterId: string; version: number };
 const LESSON_MAP_SELECT = {
   contentStatus: true,
   id: true,
-
+  organizationId: true,
   ownerId: true,
   summary: true,
   title: true,
@@ -62,6 +63,7 @@ function toChapterLessonMaps({
           {
             lessonId: lesson.id,
             map,
+            organizationId: lesson.organizationId,
             ownerId: lesson.ownerId,
             position,
             title: lesson.title,

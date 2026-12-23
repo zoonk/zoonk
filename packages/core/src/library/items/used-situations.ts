@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getItemAudienceFilter, getPublicItemFilter } from "./item-field";
+import { type QuestionBank } from "./question-bank";
 
 const MAX_SITUATION_LENGTH = 200;
 
@@ -53,6 +54,7 @@ export function getItemSituation(item: { content: unknown; set: { content: unkno
  * rewritten passes its id, since its own screens' questions are what it rewrites, not cases to avoid.
  */
 export async function loadUsedSituations({
+  bank,
   examBlueprintId = null,
   field = null,
   includeMockReserve = false,
@@ -60,6 +62,7 @@ export async function loadUsedSituations({
   publicOnly = false,
   skillIds,
 }: {
+  bank: QuestionBank;
   examBlueprintId?: string | null;
   field?: string | null;
   includeMockReserve?: boolean;
@@ -71,7 +74,7 @@ export async function loadUsedSituations({
     return new Map();
   }
 
-  const audience = getItemAudienceFilter({ examBlueprintId, field, inSets: true });
+  const audience = getItemAudienceFilter({ bank, examBlueprintId, field, inSets: true });
   const reserve = { ...getPublicItemFilter(), mockOnly: true, retiredAt: null };
 
   const items = await prisma.item.findMany({

@@ -16,6 +16,7 @@ import { unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
 import { createGoalPath } from "../../plans/create-goal-plan";
 import { DEFAULT_LESSON_MINUTES } from "../../plans/path/plan-units";
 import { getRequestProgressDateContext } from "../../progress/get-request-date-context";
+import { EVERYONE } from "../private-to";
 import { replanGoalsWaitingOnSkills } from "./replan-waiting-goals";
 import { listSkillExtensions, planSkillExtensions } from "./skill-extensions";
 import { tagTeachingChapters } from "./teaching-chapters";
@@ -229,6 +230,7 @@ describe("skill extensions", () => {
           language: "pt",
           ownerId: null,
           targetLanguage: "en",
+          teamId: null,
         },
       },
     ]);
@@ -376,7 +378,7 @@ describe("skill extensions", () => {
         planSkillExtensions({
           courseId: course.id,
           extensions: [{ lessons, skill: ref }],
-          ownerId: null,
+          readers: EVERYONE,
         }),
       ),
     );
@@ -429,7 +431,7 @@ describe("skill extensions", () => {
       planSkillExtensions({
         courseId: course.id,
         extensions: [{ afterChapterId: chapter.id, lessons: 12, skill: ref }],
-        ownerId: null,
+        readers: EVERYONE,
       }),
     ).resolves.toStrictEqual([]);
   });
@@ -451,7 +453,7 @@ describe("skill extensions", () => {
       planSkillExtensions({
         courseId: course.id,
         extensions: [{ afterChapterId: chapter.id, lessons: 5, skill: ref }],
-        ownerId: null,
+        readers: EVERYONE,
         withToolChapters: false,
       }),
     ).resolves.toMatchObject([
@@ -480,7 +482,7 @@ describe("skill extensions", () => {
       planSkillExtensions({
         courseId: course.id,
         extensions: [{ afterChapterId: chapter.id, lessons: 5, skill: ref }],
-        ownerId: null,
+        readers: EVERYONE,
       }),
     ).resolves.toMatchObject([
       { afterChapterId: chapter.id, chapters: [{ title: chapter.title }], lessons: 5 },
@@ -504,7 +506,7 @@ describe("skill extensions", () => {
       planSkillExtensions({
         courseId: course.id,
         extensions: [{ lessons: 5, skill: ref }],
-        ownerId: null,
+        readers: EVERYONE,
       }),
     ).resolves.toMatchObject([
       {

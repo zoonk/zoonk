@@ -1,12 +1,6 @@
+import { type Tone } from "@zoonk/ui/components/poster-field";
 import { type CastName } from "./cast";
 import { type FeatureSlug, type SolutionSlug } from "./marketing-pages";
-
-/**
- * A color field, each with one job: `blue` for goals, plans and exams, `mint` for talking (the tutor,
- * languages), `violet` for a fight and for work, `peach` for exploring (maps, courses), `sky` for
- * doing (lessons, review), and `paper` between them.
- */
-export type Tone = "blue" | "mint" | "paper" | "peach" | "sky" | "violet";
 
 /** The objects that lie on a poster: cut-outs of our own course art (`/marketing/props`). */
 export type PropName =

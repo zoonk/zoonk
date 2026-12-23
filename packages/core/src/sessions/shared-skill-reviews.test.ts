@@ -11,6 +11,7 @@ import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
 import { pickInBlock } from "../_test-utils/shown-choice";
+import { LIBRARY_BANK } from "../library/items/question-bank";
 import { getReviewHorizon, loadReviewCapsules } from "./_utils/load-review-capsules";
 import { answerStudyQuestion } from "./answer-study-question";
 import { readBlockPayload, toBlockPayload } from "./block-payload";
@@ -250,6 +251,7 @@ describe("shared daily skill reviews", () => {
 
     await expect(
       loadReviewCapsules({
+        bank: LIBRARY_BANK,
         cap: 10,
         examBlueprintId: null,
         field: null,
@@ -281,6 +283,7 @@ describe("shared daily skill reviews", () => {
     ]);
 
     const capsules = await loadReviewCapsules({
+      bank: LIBRARY_BANK,
       cap: 10,
       examBlueprintId: null,
       field: null,

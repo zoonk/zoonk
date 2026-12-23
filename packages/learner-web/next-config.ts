@@ -1,0 +1,151 @@
+import { getSessionCookieName } from "@zoonk/auth/cookies";
+import { SITE_COOKIE } from "@zoonk/core/brands/sites/request";
+import { getPublicAppSecurityHeaders } from "@zoonk/core/security/headers";
+import { databaseUrlAlias } from "@zoonk/db/next-config";
+import { getBuildCatalogs } from "@zoonk/i18n/build-catalogs";
+import { tailwindRules } from "@zoonk/ui/turbopack";
+import { localNextBuildExperimental } from "@zoonk/utils/local-next-build";
+import { PUBLIC_IMAGE_HOSTS } from "@zoonk/utils/public-image-hosts";
+import { type NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
+
+const CACHE_IMAGE_DAYS = 30;
+
+const isE2E = process.env.E2E_TESTING === "true";
+
+const e2eAliases: Record<string, string> = isE2E
+  ? {
+      "@zoonk/ai/tasks/language/assess-pronunciation":
+        "../../packages/e2e/src/pronunciation-grader.ts",
+      "@zoonk/ai/tasks/language/gemini-live/gemini-live-session":
+        "../../packages/e2e/src/live-call-providers.ts",
+      "@zoonk/ai/tasks/language/gpt-live/gpt-live-session":
+        "../../packages/e2e/src/live-call-providers.ts",
+      "@zoonk/ai/tasks/language/transcribe-speech":
+        "../../packages/e2e/src/pronunciation-grader.ts",
+      "@zoonk/auth": "../../packages/auth/src/e2e.ts",
+    }
+  : {};
+
+/**
+ * A request with neither a session cookie nor a bearer token is a visitor, so its summary is the one
+ * drawn at build: most of these reads come from people and crawlers who never signed in, and each
+ * started a function.
+ */
+const visitorSummaryRewrite = {
+  destination: "/api/learner/summary/visitor",
+  missing: [
+    ...[true, false].map((secure) => ({
+      key: getSessionCookieName({ secure }),
+      type: "cookie" as const,
+    })),
+    { key: "authorization", type: "header" as const },
+    { key: SITE_COOKIE, type: "cookie" as const },
+  ],
+  source: "/api/learner/summary",
+};
+
+/** Plan prefetches its subject links together. Direct visits and other pages need just one subject. */
+function planSubjectsRewrite(routeBase: string) {
+  return {
+    destination: `${routeBase}/:lang/plan/subjects/:subject`,
+    has: [
+      { key: "sec-fetch-dest", type: "header" as const, value: "empty" },
+      {
+        key: "referer",
+        type: "header" as const,
+        value: "https?://[^/]+/(?:[^/]+/)?plan/?(?:[?].*)?",
+      },
+    ],
+    source: `${routeBase}/:lang/plan/:subject`,
+  };
+}
+
+type LearnerApp = Parameters<typeof getBuildCatalogs>[0]["app"] & ("main" | "sites");
+
+/**
+ * What a Next.js app needs to serve the learner's screens, for it to extend with what's its own.
+ * `apiOnOwnOrigin` sends the browser's API calls to the app's own `/v1`, for one that serves domains
+ * the API doesn't take requests from. `routeBase` is what its routes start with before the language, such as `/:host`.
+ *
+ * @public
+ */
+export function createLearnerNextConfig({
+  apiOnOwnOrigin = false,
+  app,
+  routeBase = "",
+}: {
+  apiOnOwnOrigin?: boolean;
+  app: LearnerApp;
+  routeBase?: string;
+}) {
+  const catalogs = getBuildCatalogs({ app, e2e: isE2E });
+
+  const nextConfig = {
+    cacheComponents: true,
+    distDir: isE2E ? ".next-e2e" : ".next",
+    env: { API_ON_OWN_ORIGIN: String(apiOnOwnOrigin), ZOONK_APP: app },
+    experimental: {
+      agentFeedback: true,
+      // Dependency upgrades go through the weekly update, so `next dev` adds no upgrade reminders to AGENTS.md.
+      agentUpgrade: false,
+      authInterrupts: true,
+      exposeTestingApiInProductionBuild: isE2E,
+      prerenderEarlyExit: false,
+      requestInsights: true,
+      turbopackFileSystemCacheForBuild: true,
+      turbopackRustReactCompiler: true,
+      typedEnv: true,
+      ...localNextBuildExperimental(),
+    },
+    headers: getPublicAppSecurityHeaders,
+    images: {
+      minimumCacheTTL: 60 * 60 * 24 * CACHE_IMAGE_DAYS,
+      remotePatterns: PUBLIC_IMAGE_HOSTS.map((host) => new URL(`https://${host}/**`)),
+    },
+    logging: { browserToTerminal: true },
+    partialPrefetching: true,
+    reactCompiler: true,
+    rewrites: async () => ({
+      afterFiles: [],
+      beforeFiles: [visitorSummaryRewrite, planSubjectsRewrite(routeBase)],
+      fallback: [],
+    }),
+    // Mediabunny detects duplicate initialization across the RSC and SSR bundles.
+    serverExternalPackages: ["mediabunny"],
+    turbopack: {
+      resolveAlias: { ...databaseUrlAlias(), ...e2eAliases },
+      // Core's Server Actions reach prompts, which are Markdown files read as text.
+      rules: {
+        ...tailwindRules,
+        ...catalogs.rules,
+        "*.md": { as: "*.js", loaders: ["raw-loader"] },
+      },
+    },
+    typedRoutes: true,
+    typescript: { ignoreBuildErrors: true },
+  } satisfies NextConfig;
+
+  /**
+   * `extract` compiles `useExtracted` calls, which a production build can't run without.
+   * `eloqnt extract` (`pnpm i18n:extract`) writes the catalogs, so with no `locales` the app only
+   * reads them. Development skips precompiling, so a string the catalogs don't have yet still fills
+   * in its placeholders.
+   */
+  const withNextIntl = createNextIntlPlugin({
+    experimental: {
+      extract: { path: "./messages" },
+      messages: {
+        format: "po",
+        locales: [],
+        path: catalogs.paths,
+        precompile: process.env.NODE_ENV !== "development",
+        sourceLocale: "en",
+      },
+      srcPath: "./src",
+    },
+    requestConfig: "./src/i18n/request.ts",
+  });
+
+  return { nextConfig, withNextIntl };
+}

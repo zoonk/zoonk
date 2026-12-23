@@ -1,4 +1,3 @@
-import { SectionPageHeader } from "@/components/learn/section-page";
 import { BILLING_PERIOD_PARAM, readBillingPeriod } from "@/components/pricing/plus-plan";
 import { PlusPricing } from "@/components/pricing/plus-pricing";
 import { getCurrentPlusSubscription } from "@/data/subscriptions/get-current-plus-subscription";
@@ -8,6 +7,7 @@ import { getAllowance } from "@zoonk/core/entitlements/get-allowance";
 import { getWebPlusSubscription } from "@zoonk/core/subscriptions/get-web-plus-subscription";
 import { getSession } from "@zoonk/core/users/get-session";
 import { Page, PageSection, PageSectionTitle, PageSubtitle } from "@zoonk/learn/_components/page";
+import { SectionPageHeader } from "@zoonk/learner-web/components/learn/section-page";
 import { getExtracted } from "next-intl/server";
 import { CancelPlusButton } from "./cancel-plus-button";
 import { CurrentPlan } from "./current-plan";

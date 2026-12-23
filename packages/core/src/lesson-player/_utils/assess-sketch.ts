@@ -28,6 +28,7 @@ type Submission = {
   attemptId: string;
   content: Content;
   input: LessonStepCheckInput;
+  row: { lessonId: string };
   step: { id: string };
   userId: string;
 };
@@ -91,10 +92,11 @@ function assessment({ subject, present }: SketchEvidence, { criteria }: Content[
   };
 }
 
-async function inspect({ attemptId, userId, content }: Submission, image: Uint8Array) {
+async function inspect({ attemptId, userId, content, row }: Submission, image: Uint8Array) {
   return practiceFeedback({
     attemptId,
     kind: "sketch",
+    lessonId: row.lessonId,
     request: async (abortSignal) => {
       const { inspectSketch } = await import("@zoonk/ai/tasks/grading/sketch-feedback");
 
@@ -177,6 +179,7 @@ export async function assessSketch(submission: Submission) {
     durationMs: input.durationMs,
     grade: () => grade(submission),
     stepId: step.id,
+    subject: { lessonId: submission.row.lessonId },
     userId,
   });
 }

@@ -1,12 +1,14 @@
 import { getExampleTargetLanguage } from "@/components/demo/demo-certificate-story";
 import { getMorePlans } from "@/components/demo/demo-plans-story";
-import { getAppLocale } from "@/i18n/locale";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { Say, Scene, back } from "@zoonk/ui/components/poster";
+import { em } from "@zoonk/ui/components/poster-field";
+import { SplitHero } from "@zoonk/ui/components/poster-hero";
 import { getExtracted } from "next-intl/server";
+import { HeroGoal } from "../hero-goal";
 import { getFreeQuestion } from "../pages/shared-questions";
-import { Cast, Piece, Prop, Say, Scene, back } from "../poster";
-import { em } from "../poster-field";
-import { HeroGoal, SplitHero } from "../poster-hero";
+import { Cast, Piece, Prop } from "../poster-art";
 import { type SolutionContent } from "../solution-page";
 
 /** "Hello" in the language the page's example learner is learning, never in the page's own. */

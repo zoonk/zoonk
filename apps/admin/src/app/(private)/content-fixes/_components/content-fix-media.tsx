@@ -1,8 +1,8 @@
 import { ClipPlayer } from "@/components/clip-player";
 import { StateMark } from "@/components/state-mark";
 import { type ContentFixDetail } from "@/data/content-fixes/get-content-fix";
-import { type StoredChange } from "@zoonk/core/staff/content-fixes/contract";
-import { stepMarksKey } from "@zoonk/core/staff/content-fixes/media-schema";
+import { type StoredChange } from "@zoonk/core/content-fixes/contract";
+import { stepMarksKey } from "@zoonk/core/content-fixes/media-schema";
 import Image from "next/image";
 import { CheckAgainButton } from "./check-again-button";
 import { type MediaItem, PICTURE_HEIGHT, PICTURE_WIDTH } from "./content-fix-media-item";

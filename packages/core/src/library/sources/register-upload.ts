@@ -1,24 +1,22 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { type Source, type TransactionClient, prisma } from "@zoonk/db";
+import { type Source, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
-import { buildSourceIdentityKey, scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type RefusedUsage } from "../../entitlements/contract";
 import { claimUploadRead, releaseUpload } from "../../entitlements/upload-usage";
-import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
-import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
+import { type LearnerScope, toLearnerScope } from "../../learner/_utils/learner-scope";
+import { findOwnedGoal } from "../../learner/_utils/owned-goal";
 import { type OnboardingMissionsView } from "../../onboarding-missions/onboarding-missions-contract";
 import { loadOnboardingMissionsView } from "../../onboarding-missions/onboarding-missions-view";
 import { trackFinishedMissions } from "../../onboarding-missions/settle-onboarding-missions";
-import { getSession } from "../../users/get-session";
-import { libraryRowsVisibleTo } from "../_utils/library-visibility";
+import { getLearnerSession } from "../../users/get-session";
 import { documentStructure } from "./_utils/page-readings";
+import { createPrivateSource, findStoredCopy } from "./_utils/private-source";
 import { getUploadClaimId, isOwnUploadPathname } from "./create-upload-token";
 import { type GuestMaterialBound, findGuestMaterialBound } from "./guest-material-bounds";
 import { type AdoptedUpload, linkUpload } from "./link-upload";
-import { type UploadContent, type UploadRead, getDefaultTitle, prepareUpload } from "./read-upload";
-import { SOURCE_READ_VERSION } from "./source-contract";
+import { type UploadContent, type UploadRead, prepareUpload } from "./read-upload";
 import { withSourceReadStatus } from "./source-read-status";
 import { deleteUploadedBlob, keepUploadedBlob, stagePdf } from "./upload-blob";
 
@@ -45,27 +43,6 @@ export type SourceUploadResult =
       onboardingMissions: OnboardingMissionsView | null;
     });
 
-function findStoredCopy({
-  content,
-  db = prisma,
-  userId,
-}: {
-  content: UploadContent;
-  db?: TransactionClient;
-  userId: string;
-}) {
-  return db.source.findFirst({
-    omit: { extractedText: true },
-    orderBy: { createdAt: "asc" },
-    where: {
-      ...(content.parsed.visualPages
-        ? { kind: "upload", ownerId: userId, visibility: "private" }
-        : libraryRowsVisibleTo(userId)),
-      contentHash: content.hash,
-    },
-  });
-}
-
 async function getOwnGoalId({ goalId, userId }: { goalId?: string | null; userId: string }) {
   if (!goalId || !isUuid(goalId)) {
     return null;
@@ -74,92 +51,6 @@ async function getOwnGoalId({ goalId, userId }: { goalId?: string | null; userId
   const goal = await prisma.goal.findFirst({ select: { id: true }, where: { id: goalId, userId } });
 
   return goal?.id ?? null;
-}
-
-async function createPrivateSource({
-  content,
-  input,
-  userId,
-}: {
-  content: UploadContent;
-  input: SourceUploadInput;
-  userId: string;
-}) {
-  const identityKey = scopeIdentityKey({
-    key: buildSourceIdentityKey({ contentHash: content.hash, url: null }),
-    ownerId: userId,
-  });
-
-  const title = input.title?.trim() || getDefaultTitle(input);
-
-  // Before the source points at the file, so no source is left with a file that expires.
-  if (content.blobUrl) {
-    await keepUploadedBlob(content.blobUrl);
-  }
-
-  return writeLearnerChange({ userId }, async (tx) => {
-    const stored = content.parsed.visualPages
-      ? await findStoredCopy({ content, db: tx, userId })
-      : await tx.source.findUnique({
-          omit: { extractedText: true },
-          where: { languageIdentity: { identityKey, language: input.language } },
-        });
-
-    if (stored) {
-      return unchanged({ created: false, source: stored });
-    }
-
-    const source = await tx.source.create({
-      data: {
-        blobUrl: content.blobUrl,
-        contentHash: content.hash,
-        extractedText: content.parsed.text,
-        fetchedAt: new Date(),
-        identityKey,
-        kind: "upload",
-        language: input.language,
-        mimeType: content.contentType,
-        ownerId: userId,
-        readState: content.parsed.visualPages ? "owed" : null,
-        readVersion: SOURCE_READ_VERSION,
-        structure: documentStructure(content.parsed),
-        title,
-        url: content.url ?? null,
-        visibility: "private",
-      },
-      omit: { extractedText: true },
-    });
-
-    await oweFollowUps({
-      db: tx,
-      followUps: getUploadFollowUps({ content, input, source }),
-      userId,
-    });
-
-    return { created: true, source };
-  });
-}
-
-/**
- * A scan is read; a file or a page is checked for a publisher's copy that reads the same. Pasted text
- * almost never has one, so it stays private unchecked.
- */
-function getUploadFollowUps({
-  content,
-  input,
-  source,
-}: {
-  content: UploadContent;
-  input: SourceUploadInput;
-  source: Pick<Source, "id">;
-}) {
-  if (content.parsed.visualPages) {
-    return [{ input: { sourceId: source.id }, kind: "readUpload" as const }];
-  }
-
-  return input.kind === "text"
-    ? []
-    : [{ input: { sourceId: source.id }, kind: "checkUploadVisibility" as const }];
 }
 
 async function removeUnusedBlob({
@@ -177,24 +68,26 @@ async function removeUnusedBlob({
 async function storeUpload({
   content,
   input,
+  learner,
   recordId,
   uploadId,
-  userId,
 }: {
   content: UploadContent;
   input: SourceUploadInput;
+  learner: LearnerScope;
   recordId: string | null;
   uploadId: string;
-  userId: string;
 }): Promise<StoredUpload> {
+  const { userId } = learner;
+
   const [goalId, storedCopy] = await Promise.all([
     getOwnGoalId({ goalId: input.goalId, userId }),
-    findStoredCopy({ content, userId }),
+    findStoredCopy({ content, learner }),
   ]);
 
   const { created, source } = storedCopy
     ? { created: false, source: storedCopy }
-    : await createPrivateSource({ content, input, userId });
+    : await createPrivateSource({ content, input, learner });
 
   const adopt: AdoptedUpload | undefined =
     content.parsed.visualPages && source.ownerId === userId && source.readState === null
@@ -211,10 +104,10 @@ async function storeUpload({
 
   const adopted = await linkUpload({
     goalId,
+    learner,
     sourceId: source.id,
     uploadId,
     usage: recordId ? { contentHash: content.hash, recordId } : undefined,
-    userId,
     visualReading: content.parsed.visualPages ? { adopt } : undefined,
   });
 
@@ -243,13 +136,15 @@ async function storeUpload({
  */
 async function answerSentUpload({
   input,
+  learner,
   uploadId,
-  userId,
 }: {
   input: SourceUploadInput;
+  learner: LearnerScope;
   uploadId: string;
-  userId: string;
 }): Promise<StoredUpload | null> {
+  const { userId } = learner;
+
   const upload = await prisma.sourceUpload.findFirst({
     include: { source: { omit: { extractedText: true } } },
     where: { id: uploadId, userId },
@@ -260,7 +155,7 @@ async function answerSentUpload({
   }
 
   const goalId = await getOwnGoalId({ goalId: input.goalId, userId });
-  await linkUpload({ goalId, sourceId: upload.sourceId, uploadId, userId });
+  await linkUpload({ goalId, learner, sourceId: upload.sourceId, uploadId });
 
   return { checkVisibility: false, source: withSourceReadStatus(upload.source), status: "ready" };
 }
@@ -268,24 +163,26 @@ async function answerSentUpload({
 async function registerOwnUpload({
   guest,
   input,
-  userId,
+  learner,
 }: {
   guest: boolean;
   input: SourceUploadInput;
-  userId: string;
+  learner: LearnerScope;
 }): Promise<StoredUpload> {
+  const { userId } = learner;
+
   if (input.kind === "file" && !isOwnUploadPathname({ pathname: input.pathname, userId })) {
     return { status: "invalidPathname" };
   }
 
-  const prepared = prepareUpload({ guest, input, userId });
+  const prepared = prepareUpload({ guest, input, learner });
 
   if (prepared.status !== "ready") {
     return prepared;
   }
 
   const uploadId = getUploadClaimId(prepared.key);
-  const sent = await answerSentUpload({ input, uploadId, userId });
+  const sent = await answerSentUpload({ input, learner, uploadId });
 
   if (sent) {
     return sent;
@@ -321,7 +218,7 @@ async function registerOwnUpload({
       ? { ...read.content, blobUrl: await stagePdf({ bytes: read.content.linkedPdf, userId }) }
       : read.content;
 
-    return storeUpload({ content, input, recordId, uploadId, userId });
+    return storeUpload({ content, input, learner, recordId, uploadId });
   });
 
   if (recordId && data?.status !== "ready") {
@@ -336,7 +233,7 @@ async function registerOwnUpload({
 }
 
 export async function registerSourceUpload(input: SourceUploadInput): Promise<SourceUploadResult> {
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };
@@ -345,8 +242,14 @@ export async function registerSourceUpload(input: SourceUploadInput): Promise<So
   const userId = session.user.id;
   const guest = session.user.isAnonymous === true;
 
+  const owned = session.site && input.goalId ? await findOwnedGoal(input.goalId) : null;
+
+  if (owned && owned.status !== "ready") {
+    return { status: "notFound" };
+  }
+
   const { finished, result } = await trackFinishedMissions(() =>
-    registerOwnUpload({ guest, input, userId }),
+    registerOwnUpload({ guest, input, learner: toLearnerScope(session) }),
   );
 
   if (result.status !== "ready") {

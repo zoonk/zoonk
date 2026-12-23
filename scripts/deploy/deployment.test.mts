@@ -10,8 +10,10 @@ beforeEach(() => {
   vi.stubEnv("VERCEL_TOKEN", "test-vercel-token");
   vi.stubEnv("VERCEL_ORG_ID", "test-team");
   vi.stubEnv("VERCEL_PROJECT_ID_API", "api-project");
+  vi.stubEnv("VERCEL_PROJECT_ID_SITES", "sites-project");
   vi.stubEnv("VERCEL_PROJECT_ID_MAIN", "main-project");
   vi.stubEnv("VERCEL_PROJECT_ID_ADMIN", "admin-project");
+  vi.stubEnv("VERCEL_PROJECT_ID_BRANDS", "brands-project");
   vi.stubEnv("GH_TOKEN", "test-github-token");
   vi.stubEnv("GITHUB_REPOSITORY", "zoonk/zoonk");
   vi.stubEnv("GITHUB_REPOSITORY_ID", "924786497");
@@ -84,7 +86,7 @@ describe(deploy, () => {
 
     await deploy("production");
 
-    expect(submissions).toHaveLength(3);
+    expect(submissions).toHaveLength(PROJECTS.length);
 
     expect(submissions.map((call) => call.body.project)).toStrictEqual(
       PROJECTS.map((project) => project.id),
@@ -108,7 +110,7 @@ describe(deploy, () => {
     }
   });
 
-  it("puts every production app live together, once all three builds are ready", async () => {
+  it("puts every production app live together, once all builds are ready", async () => {
     const events: string[] = [];
     const ready = new Set<string>();
 
@@ -184,13 +186,14 @@ describe(deploy, () => {
 
     await deploy("preview");
 
-    expect(submissions).toHaveLength(3);
+    expect(submissions).toHaveLength(PROJECTS.length);
 
-    for (const call of submissions) {
+    const withDatabase = submissions.filter((call) => call.body.project !== "brands-project");
+
+    for (const call of withDatabase) {
       expect(call.body.env).toMatchObject({
         DATABASE_URL: "postgresql://pr-database?sslmode=verify-full&channel_binding=require",
         DATABASE_URL_UNPOOLED: "postgresql://pr-database-direct?sslmode=require",
-        NEXT_PUBLIC_APP_DOMAIN: "",
       });
 
       expect(call.body.build).toMatchObject({ env: call.body.env });
@@ -226,8 +229,41 @@ describe(deploy, () => {
     ).toStrictEqual({
       "/v2/deployments/dpl-admin-project/aliases": "zoonk-admin-pr-42-zoonk.vercel.app",
       "/v2/deployments/dpl-api-project/aliases": "zoonk-api-pr-42-zoonk.vercel.app",
+      "/v2/deployments/dpl-brands-project/aliases": "zoonk-brands-pr-42-zoonk.vercel.app",
       "/v2/deployments/dpl-main-project/aliases": "zoonk-pr-42-zoonk.vercel.app",
+      "/v2/deployments/dpl-sites-project/aliases": "zoonk-sites-pr-42-zoonk.vercel.app",
     });
+  });
+
+  it("cancels a preview that Vercel made production, before it can go live", async () => {
+    const canceled: string[] = [];
+
+    intercept((call) => {
+      const { pathname } = call.url;
+
+      if (call.method === "POST" && pathname === "/v13/deployments") {
+        const id = String(call.body.project);
+        return { id, target: id === "brands-project" ? "production" : null };
+      }
+
+      if (call.method === "PATCH" && pathname.endsWith("/cancel")) {
+        canceled.push(pathname);
+        return {};
+      }
+
+      if (pathname.startsWith("/v2/teams/")) {
+        return { slug: "zoonk" };
+      }
+
+      if (pathname.startsWith("/repos/")) {
+        return { state: "open" };
+      }
+
+      return { aliasAssigned: true, readyState: "READY", url: "preview.vercel.app" };
+    });
+
+    await expect(deploy("preview")).rejects.toThrow("1 preview deployment(s) failed");
+    expect(canceled).toStrictEqual(["/v12/deployments/brands-project/cancel"]);
   });
 
   it("deploys no preview when the team's address suffix can't be read", async () => {
@@ -309,7 +345,7 @@ describe(deploy, () => {
       });
 
       await expect(deploy("production")).rejects.toThrow("1 production deployment(s) failed");
-      expect(completed).toHaveLength(3);
+      expect(completed).toHaveLength(PROJECTS.length);
       expect(promoted).toHaveLength(0);
     },
   );
@@ -349,17 +385,51 @@ describe("preview course cache access", () => {
 
     await deploy("preview");
 
-    const [api, main, admin] = PROJECTS.map((project) => submissions.get(project.id)?.body.env);
+    const [api, main, admin, brands, sites] = PROJECTS.map(
+      (project) => submissions.get(project.id)?.body.env,
+    );
+
     const secret = z.object({ APP_CACHE_SECRET: z.string().regex(/^[a-f0-9]{64}$/u) }).parse(api);
 
     expect(api).toHaveProperty("NEWSLETTER_SIGNUP_SECRET", "run-secret");
     expect(main).not.toHaveProperty("NEWSLETTER_SIGNUP_SECRET");
+    expect(main).toHaveProperty("NEXT_PUBLIC_APP_DOMAIN", "zoonk-pr-42-zoonk.vercel.app");
+
+    expect(sites).toMatchObject({
+      NEXT_PUBLIC_APP_DOMAIN: "",
+      SITES_APP_URL: "https://zoonk-sites-pr-42-zoonk.vercel.app",
+    });
+
     expect(admin).not.toHaveProperty("NEWSLETTER_SIGNUP_SECRET");
     expect(api).toHaveProperty("MAIN_CACHE_BYPASS_SECRET", "main-automation-bypass");
     expect(admin).toHaveProperty("MAIN_CACHE_BYPASS_SECRET", "main-automation-bypass");
     expect(main).not.toHaveProperty("MAIN_CACHE_BYPASS_SECRET");
+    expect(api).toHaveProperty("SITES_APP_URL", "https://zoonk-sites-pr-42-zoonk.vercel.app");
+    expect(sites).toHaveProperty("APP_CACHE_SECRET", secret.APP_CACHE_SECRET);
     expect(main).toHaveProperty("APP_CACHE_SECRET", secret.APP_CACHE_SECRET);
     expect(admin).toHaveProperty("APP_CACHE_SECRET", secret.APP_CACHE_SECRET);
+
+    const shared = z.object({ BRAND_PAGES_SECRET: z.string().regex(/^[a-f0-9]{64}$/u) }).parse(api);
+
+    expect(shared.BRAND_PAGES_SECRET).not.toBe(secret.APP_CACHE_SECRET);
+    expect(main).not.toHaveProperty("BRAND_PAGES_SECRET");
+
+    const signedIn = z
+      .object({
+        APP_FOLLOW_UP_SECRET: z.string().regex(/^[a-f0-9]{64}$/u),
+        BETTER_AUTH_SECRET: z.string().regex(/^[a-f0-9]{64}$/u),
+      })
+      .parse(sites);
+
+    for (const env of [api, main, admin, sites]) {
+      expect(env).toMatchObject({ ...signedIn, BRAND_AI_PRICE: "2" });
+    }
+
+    expect(brands).toStrictEqual({
+      BRAND_PAGES_SECRET: shared.BRAND_PAGES_SECRET,
+      NEXT_PUBLIC_API_URL: "https://zoonk-api-pr-42-zoonk.vercel.app",
+      NEXT_PUBLIC_APP_DOMAIN: "",
+    });
 
     await deploy("preview");
 
@@ -386,6 +456,9 @@ describe("preview course cache access", () => {
 
       for (const call of submissions) {
         expect(call.body.env).not.toHaveProperty("APP_CACHE_SECRET");
+        expect(call.body.env).not.toHaveProperty("APP_FOLLOW_UP_SECRET");
+        expect(call.body.env).not.toHaveProperty("BETTER_AUTH_SECRET");
+        expect(call.body.env).not.toHaveProperty("BRAND_AI_PRICE");
       }
     },
   );

@@ -12,7 +12,7 @@ import {
 } from "../../../library/sources/source-read-status";
 import { type DraftSource } from "../onboarding-contract";
 
-type DraftMaterialKey = Pick<OnboardingDraft, "sourceIds" | "userId">;
+type DraftMaterialKey = Pick<OnboardingDraft, "organizationId" | "sourceIds" | "userId">;
 
 function inOrder<TSource extends { id: string }>({
   ids,
@@ -25,7 +25,8 @@ function inOrder<TSource extends { id: string }>({
 }
 
 function findDraftUploads(draft: DraftMaterialKey, db: TransactionClient = prisma) {
-  return findOwnSources({ db, origin: "upload", sourceIds: draft.sourceIds, userId: draft.userId });
+  const { organizationId, sourceIds, userId } = draft;
+  return findOwnSources({ db, organizationId, origin: "upload", sourceIds, userId });
 }
 
 /** The draft's uploads the goal is created with; `materialMissing` when one is gone. */

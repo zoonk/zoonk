@@ -87,5 +87,5 @@ export async function readReleasePage({
     },
   });
 
-  return saved.link;
+  return saved?.link ?? null;
 }

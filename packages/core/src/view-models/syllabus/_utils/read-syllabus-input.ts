@@ -1,6 +1,6 @@
 import "server-only";
 import { readClaimEvents } from "../../../learner/facts/claim-events";
-import { readOwnedGoal } from "../../../learner/facts/owned-goal";
+import { readAdmittedGoal } from "../../../learner/facts/owned-goal";
 import { readSavedPlan } from "../../../learner/facts/saved-plan";
 import { readTaughtStandInSkills } from "../../../learner/facts/taught-stand-in-skills";
 import { toIdKey } from "../../../library/_utils/shared-rows";
@@ -17,7 +17,7 @@ export async function readSyllabusInput(userId: string, goalId: string) {
 
   // The plan is read beside the goal and used only once the goal is the learner's.
   const [goal, savedPlan, path] = await Promise.all([
-    readOwnedGoal(userId, goalId),
+    readAdmittedGoal(userId, goalId),
     readSavedPlan(userId, goalId),
     readPathItems(userId, goalId),
   ]);

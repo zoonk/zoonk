@@ -13,8 +13,10 @@ env:
   PNPM_CONFIG_RUNTIME: "false"
   VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
   VERCEL_PROJECT_ID_API: ${{ vars.VERCEL_PROJECT_ID_API }}
+  VERCEL_PROJECT_ID_SITES: ${{ vars.VERCEL_PROJECT_ID_SITES }}
   VERCEL_PROJECT_ID_MAIN: ${{ vars.VERCEL_PROJECT_ID_MAIN }}
   VERCEL_PROJECT_ID_ADMIN: ${{ vars.VERCEL_PROJECT_ID_ADMIN }}
+  VERCEL_PROJECT_ID_BRANDS: ${{ vars.VERCEL_PROJECT_ID_BRANDS }}
 
 jobs:
   staging:
@@ -63,6 +65,8 @@ jobs:
         run: pnpm install --frozen-lockfile --filter . --filter @zoonk/db
       - name: Require successful CI for the commit
         run: pnpm deploy:require-ci
+      - name: Check every app has the settings it needs, before anything changes
+        run: pnpm deploy check-settings
       - name: Load staging database credentials
         run: pnpm deploy:database
       - name: Migrate staging once

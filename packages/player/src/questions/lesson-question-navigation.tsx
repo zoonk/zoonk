@@ -17,7 +17,7 @@ export type LessonQuestionNavigation = {
   };
   linkComponent: PlayerLinkComponent;
   loginHref: string;
-  subscriptionHref: string;
+  subscriptionHref?: string;
   renderMemoryUpdate?: (changes: LessonQuestionMemoryChange[]) => ReactNode;
   renderPlanChange?: TutorCards["renderPlanChange"];
   renderToolOffer?: TutorCards["renderToolOffer"];

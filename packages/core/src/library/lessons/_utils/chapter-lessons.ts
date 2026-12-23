@@ -3,7 +3,8 @@ import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { type WriteLessonDraftParams } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 import { type StepKind, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
-import { libraryRowsVisibleTo } from "../../_utils/library-visibility";
+import { libraryRowsFor } from "../../_utils/library-visibility";
+import { type PrivateTo } from "../../private-to";
 import { readLessonMapSentences } from "../lesson-map";
 import { CURRENT_STEPS } from "../lesson-versions";
 import { parseStoredLessonSpec } from "./stored-lesson-spec";
@@ -84,11 +85,11 @@ function describeLesson({
 export async function loadChapterLessons({
   chapterId,
   lessonId,
-  ownerId,
+  readers,
 }: {
   chapterId: string | null;
   lessonId: string;
-  ownerId: string | null;
+  readers: PrivateTo;
 }): Promise<ChapterLesson[]> {
   if (!chapterId) {
     return [];
@@ -111,7 +112,7 @@ export async function loadChapterLessons({
       },
     },
     orderBy: { position: "asc" },
-    where: { chapterId, lesson: libraryRowsVisibleTo(ownerId) },
+    where: { chapterId, lesson: libraryRowsFor(readers) },
   });
 
   const ownPosition = placements.find((placement) => placement.lessonId === lessonId)?.position;

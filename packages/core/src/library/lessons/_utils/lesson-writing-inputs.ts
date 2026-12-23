@@ -5,7 +5,9 @@ import {
 import "server-only";
 import { type CourseLevel, type Skill, prisma } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
+import { loadCourseReadersKnow } from "../../../brands/problems/readers-know";
 import { loadLessonLens } from "../../../profile/sayings/_utils/lesson-lens";
+import { getContentOwner } from "../../_utils/content-organization";
 import {
   type WriterActivityTemplate,
   describeActivityTemplates,
@@ -13,14 +15,16 @@ import {
 import { getLessonAudience, getLessonCountry } from "../../content-country";
 import { loadLessonDataTables } from "../../data-tables/load-data-tables";
 import { type HeldBackDraft, parseHeldBackDrafts } from "../../generation/held-back-drafts";
+import { companyBank } from "../../items/question-bank";
 import { loadUsedSituations } from "../../items/used-situations";
+import { toPrivateTo } from "../../private-to";
 import { type LessonWritingContext } from "../../quality/lesson-quality-gate";
 import { formatThematicMapIds } from "../../quality/map-visuals";
 import { getSiblingsChapterId } from "../../quick-lessons/quick-lesson-identity";
 import { type MaterialPage, formatMaterialPages } from "../../sources/material-pages";
 import { type ChapterLesson, loadChapterLessons } from "./chapter-lessons";
 import { loadLessonExams, loadLessonShortAnswers } from "./lesson-exams";
-import { loadLessonDocuments } from "./lesson-sources";
+import { getTeamName, loadLessonDocuments } from "./lesson-sources";
 import { parseStoredLessonSpec } from "./stored-lesson-spec";
 
 const MAX_LESSON_SITUATIONS = 32;
@@ -29,6 +33,7 @@ export type LessonWritingInputs = {
   lens?: LessonWritingContext["lens"];
   country: string | null;
   practitioner?: boolean;
+  readersKnow?: string;
   activityTemplates: WriterActivityTemplate[];
   usedSituations?: string[];
   chapterLessons: ChapterLesson[];
@@ -45,6 +50,7 @@ export type LessonWritingInputs = {
   ownerId: string | null;
   sources: MaterialPage[];
   shortAnswers: boolean;
+  team?: string;
 };
 
 type LessonWritingState =
@@ -66,7 +72,7 @@ function matchSpecSkills({
 async function findLessonToWrite(lessonId: string) {
   return prisma.lesson.findUnique({
     include: {
-      homeChapter: { include: { homeCourse: true } },
+      homeChapter: { include: { homeCourse: { include: { organization: true } } } },
       skills: { include: { skill: true }, orderBy: [{ createdAt: "asc" }, { skillId: "asc" }] },
     },
     omit: { summary: true },
@@ -97,25 +103,35 @@ async function toWritingState(lesson: LessonToWrite): Promise<LessonWritingState
     lessonId: lesson.id,
   };
 
-  const [{ material, sources }, chapterLessons, exams, shortAnswers, lens, usedSituations, data] =
-    await Promise.all([
-      loadLessonDocuments({ ...goalsOf, query: toMaterialQuery(spec) }),
-      loadChapterLessons({
-        chapterId: getSiblingsChapterId(lesson),
-        lessonId: lesson.id,
-        ownerId: lesson.ownerId,
-      }),
-      loadLessonExams({ ...goalsOf, language: lesson.language }),
-      loadLessonShortAnswers({ ...goalsOf, language: lesson.language }),
-      loadLessonLens({ goalsOf, ownerId: lesson.ownerId }),
-      loadUsedSituations({
-        includeMockReserve: true,
-        lessonId: lesson.id,
-        publicOnly: true,
-        skillIds: lesson.skills.map((entry) => entry.skillId),
-      }),
-      loadLessonDataTables(lesson.id),
-    ]);
+  const [
+    { material, sources },
+    chapterLessons,
+    exams,
+    shortAnswers,
+    lens,
+    usedSituations,
+    data,
+    readersKnow,
+  ] = await Promise.all([
+    loadLessonDocuments({ ...goalsOf, query: toMaterialQuery(spec) }),
+    loadChapterLessons({
+      chapterId: getSiblingsChapterId(lesson),
+      lessonId: lesson.id,
+      readers: toPrivateTo(lesson),
+    }),
+    loadLessonExams({ ...goalsOf, language: lesson.language }),
+    loadLessonShortAnswers({ ...goalsOf, language: lesson.language }),
+    loadLessonLens({ goalsOf, ownerId: lesson.ownerId }),
+    loadUsedSituations({
+      bank: companyBank(getContentOwner(lesson)),
+      includeMockReserve: true,
+      lessonId: lesson.id,
+      publicOnly: true,
+      skillIds: lesson.skills.map((entry) => entry.skillId),
+    }),
+    loadLessonDataTables(lesson.id),
+    loadCourseReadersKnow(goalsOf.courseId),
+  ]);
 
   const course = lesson.homeChapter?.homeCourse;
   const place = { course, skill: lesson.skills[0]?.skill };
@@ -138,6 +154,7 @@ async function toWritingState(lesson: LessonToWrite): Promise<LessonWritingState
       material,
       ownerId: lesson.ownerId,
       practitioner: getLessonAudience(place) === "practitioner",
+      readersKnow,
       shortAnswers,
       skillIds: matchSpecSkills({
         lessonSkills: lesson.skills.map((item) => item.skill),
@@ -145,6 +162,7 @@ async function toWritingState(lesson: LessonToWrite): Promise<LessonWritingState
       }),
       sources,
       spec,
+      team: getTeamName({ course, lesson }),
       usedSituations: [...new Set([...usedSituations.values()].flat())].slice(
         0,
         MAX_LESSON_SITUATIONS,
@@ -184,9 +202,11 @@ export function toWritingContext(inputs: LessonWritingInputs): LessonWritingCont
     level: inputs.level,
     material: inputs.material.length > 0 ? formatMaterialPages(inputs.material) : undefined,
     practitioner: inputs.practitioner,
+    readersKnow: inputs.readersKnow,
     shortAnswers: inputs.shortAnswers,
     sources: inputs.sources.length > 0 ? formatMaterialPages(inputs.sources) : undefined,
     spec: inputs.spec,
+    team: inputs.team,
     thematicMaps: inputs.spec.screens.some(
       (screen) => screen.visualKind === "map" || screen.activityTemplate === "mapExplorer",
     )

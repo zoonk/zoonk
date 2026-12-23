@@ -2,9 +2,8 @@ import { isJsonObject } from "../../../packages/utils/src/json.ts";
 import { secureUrl } from "./api-origin.ts";
 import { type StoredLogin, isPlainToken } from "./credentials.ts";
 import { type HttpResult, RequestError, postForm, unexpectedResponse } from "./http.ts";
+import { type Program } from "./program.ts";
 
-const CLIENT_ID = "zoonk-cli";
-const SCOPE = "staff:read staff:propose staff:repair offline_access";
 const DEVICE_CODE_GRANT = "urn:ietf:params:oauth:grant-type:device_code";
 /** RFC 8628 section 3.2: clients poll every 5 seconds when the server names no interval. */
 const DEFAULT_POLL_SECONDS = 5;
@@ -82,15 +81,26 @@ function tokenError(result: HttpResult): TokenResult {
   return { error: oauthError(result) ?? `HTTP ${result.status}`, ok: false };
 }
 
-export async function requestDeviceCode(origin: string): Promise<DeviceCode> {
+/** The approval page describes a company's login unless it's told of another. */
+function approvalPage(address: unknown, { access }: Program): URL | null {
+  const url = secureUrl(address);
+
+  if (access === "staff") {
+    url?.searchParams.set("access", access);
+  }
+
+  return url;
+}
+
+export async function requestDeviceCode(origin: string, program: Program): Promise<DeviceCode> {
   const result = await postForm(new URL(ENDPOINTS.deviceCode, origin), {
-    client_id: CLIENT_ID,
-    scope: SCOPE,
+    client_id: program.clientId,
+    scope: program.scope,
   });
 
   const body = isJsonObject(result.body) ? result.body : {};
-  const verificationUri = secureUrl(body.verification_uri);
-  const verificationUriComplete = secureUrl(body.verification_uri_complete);
+  const verificationUri = approvalPage(body.verification_uri, program);
+  const verificationUriComplete = approvalPage(body.verification_uri_complete, program);
 
   const hasUnsafeCompleteUri =
     body.verification_uri_complete !== undefined && !verificationUriComplete;
@@ -120,12 +130,14 @@ export async function requestDeviceCode(origin: string): Promise<DeviceCode> {
 export async function exchangeDeviceCode({
   deviceCode,
   origin,
+  program,
 }: {
   deviceCode: string;
   origin: string;
+  program: Program;
 }): Promise<TokenResult> {
   const result = await postForm(new URL(ENDPOINTS.token, origin), {
-    client_id: CLIENT_ID,
+    client_id: program.clientId,
     device_code: deviceCode,
     grant_type: DEVICE_CODE_GRANT,
   });
@@ -145,13 +157,15 @@ export async function exchangeDeviceCode({
 
 export async function refreshLogin({
   origin,
+  program,
   refreshToken,
 }: {
   origin: string;
+  program: Program;
   refreshToken: string;
 }): Promise<RefreshResult> {
   const result = await postForm(new URL(ENDPOINTS.token, origin), {
-    client_id: CLIENT_ID,
+    client_id: program.clientId,
     grant_type: "refresh_token",
     refresh_token: refreshToken,
   }).catch((error: unknown) => {
@@ -177,13 +191,15 @@ export async function refreshLogin({
 /** Revoking the refresh token also ends the access tokens issued with it. */
 export async function revokeLogin({
   origin,
+  program,
   refreshToken,
 }: {
   origin: string;
+  program: Program;
   refreshToken: string;
 }): Promise<Revocation> {
   const result = await postForm(new URL(ENDPOINTS.revoke, origin), {
-    client_id: CLIENT_ID,
+    client_id: program.clientId,
     token: refreshToken,
     token_type_hint: "refresh_token",
   }).catch(() => null);

@@ -1,7 +1,7 @@
 import { type FeatureSlug, getFeatureHref } from "@/lib/public/marketing-pages";
-import { type Tone } from "@/lib/public/tones";
+import { type Tone } from "@zoonk/ui/components/poster-field";
 import { type ComponentProps, type ReactNode } from "react";
-import { Poster } from "./poster";
+import { Poster } from "./poster-art";
 
 /** A poster's width at 1440 for each span of the wall's twelve columns. */
 const SPAN_WIDTH = { 12: 1200, 4: 387, 5: 488, 7: 692, 8: 793 } as const;

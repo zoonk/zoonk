@@ -1,0 +1,7 @@
+@import "@zoonk/learner-web/styles/theme.css";
+@import "./site.sources.css";
+
+/* `site.sources.css` lists the files to scan and is written before each build (`apps/sites/site-sheet.ts`). */
+@layer site {
+  @tailwind utilities source(none);
+}

@@ -3,6 +3,7 @@ import {
   keepMaterialPrivate,
 } from "@zoonk/core/library/curriculum/curriculum-scope";
 import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
+import { asGoalLearner } from "../_shared/as-goal-learner";
 import { startPairLevelTest } from "./goal-ahead";
 import { resolveGoalAudience } from "./goal-audience";
 import { waitForGraphInputs } from "./goal-content-inputs";
@@ -10,7 +11,11 @@ import { type GoalContentInput } from "./goal-content-workflow";
 import { type BuiltCurriculum, buildCurriculum } from "./goal-curriculum";
 import { hasOpening, openGoal, readOwnOpening, stageAudienceOpening } from "./goal-opening";
 import { type GoalRunContext } from "./goal-run-context";
-import { classifyGoalScopeStep, decideGoalScopeStep } from "./steps/goal-curriculum-steps";
+import {
+  classifyGoalScopeStep,
+  decideGoalScopeStep,
+  loadGoalCurriculumStep,
+} from "./steps/goal-curriculum-steps";
 
 type BuiltPlan = {
   curriculum: BuiltCurriculum;
@@ -21,7 +26,7 @@ type BuiltPlan = {
   scope: CurriculumScope;
 };
 
-export async function buildPlan({
+async function buildForLearner({
   context,
   initial,
   input,
@@ -143,5 +148,28 @@ async function decideBuildScope({
     ...context,
     classified,
     inputs: { ...initial, goal: { ...initial.goal, audience } },
+  });
+}
+
+/** Null when there's nothing left to build. */
+export function buildPlan({
+  context,
+  initial,
+  input,
+}: Parameters<typeof buildForLearner>[0]): Promise<BuiltPlan | null> {
+  const { goalId } = input;
+
+  return asGoalLearner({
+    again: async (accountId) => {
+      const latest = await loadGoalCurriculumStep(goalId);
+      const analytics = { ...context.analytics, distinctId: accountId };
+
+      return (
+        latest && buildForLearner({ context: { ...context, analytics }, initial: latest, input })
+      );
+    },
+    goalId,
+    run: () => buildForLearner({ context, initial, input }),
+    userId: initial.goal.userId,
   });
 }

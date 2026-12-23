@@ -10,6 +10,7 @@ import { loadPracticeCall } from "../../language/conversations/_utils/practice-c
 import { getScenarioRegion } from "../../language/conversations/_utils/unit-scenario";
 import { formatLevels } from "../../language/levels/skill-level-rules";
 import { inLearnerScript } from "../../language/reading-script/_utils/learner-script";
+import { type LearnerScope, toLearnerScope } from "../../learner/_utils/learner-scope";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { readActiveLearnBlocks } from "../../learner/facts/active-learn-blocks";
 import { readDuePronunciation } from "../../learner/facts/due-pronunciation";
@@ -24,7 +25,7 @@ import { readLessonMapSentences } from "../../library/lessons/lesson-map";
 import { getDefaultLessonMinutes } from "../../library/lessons/lesson-minutes";
 import { mistakeLearnerText } from "../../mistakes/_utils/mistake-script";
 import { chapterSelection } from "../../plans/_utils/chapter-selection";
-import { getSession } from "../../users/get-session";
+import { getLearnerSession } from "../../users/get-session";
 import { buildPlanLessonRows } from "../_utils/plan-lesson-rows";
 import { readLessonSkills } from "./_utils/lesson-skills";
 import { loadGrammarTips, loadUnitMistakes, loadUnitWords } from "./_utils/unit-content";
@@ -34,7 +35,11 @@ export type LanguageUnitViewResult =
   | { status: "notFound" | "notLanguage" | "unauthorized" }
   | { status: "ready"; unit: LanguageUnitView };
 
-function findVisibleUnit({ chapterId, userId }: { chapterId: string; userId: string }) {
+async function findVisibleUnit({ chapterId, userId }: { chapterId: string; userId: string }) {
+  if (!isUuid(chapterId)) {
+    return null;
+  }
+
   return prisma.chapter.findFirst({
     include: {
       lessons: {
@@ -133,6 +138,19 @@ function buildUnitLessonRows({
   return { lessonChange, rows };
 }
 
+/** Without a goal here, a unit of anyone else's answers with what they learned of it elsewhere. */
+function isElsewhere({
+  chapter,
+  goal,
+  learner: { organizationId },
+}: {
+  chapter: { organizationId: string | null };
+  goal: { id: string } | null;
+  learner: LearnerScope;
+}): boolean {
+  return !goal && organizationId !== undefined && chapter.organizationId !== organizationId;
+}
+
 export async function getLanguageUnitView({
   chapterId,
   goalId,
@@ -142,17 +160,18 @@ export async function getLanguageUnitView({
 }): Promise<LanguageUnitViewResult> {
   "use cache: private";
 
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };
   }
 
-  const userId = session.user.id;
+  const learner = toLearnerScope(session);
+  const { userId } = learner;
 
   const [chapter, activeGoal] = await Promise.all([
-    isUuid(chapterId) ? findVisibleUnit({ chapterId, userId }) : null,
-    readActiveGoal(userId),
+    findVisibleUnit({ chapterId, userId }),
+    readActiveGoal(session),
   ]);
 
   if (!chapter) {
@@ -165,7 +184,13 @@ export async function getLanguageUnitView({
     return { status: "notLanguage" };
   }
 
-  const goal = await findLearnerLanguageGoal({ activeGoal, goalId, targetLanguage, userId });
+  const goal = await findLearnerLanguageGoal({ activeGoal, goalId, targetLanguage, ...learner });
+
+  if (isElsewhere({ chapter, goal, learner })) {
+    return { status: "notFound" };
+  }
+
+  const owner = goal ?? learner;
 
   const lessonIds = chapter.lessons.map(({ lesson }) => lesson.id);
 
@@ -190,7 +215,7 @@ export async function getLanguageUnitView({
     getSpeakingLevel({ goal, targetLanguage, userId }),
     loadGrammarTips(lessonIds),
     loadUnitWords(lessonIds),
-    loadUnitMistakes({ lessonIds, userId }),
+    loadUnitMistakes({ goal: owner, lessonIds }),
     readDuePronunciation(userId, targetLanguage),
     goal
       ? loadBlockedTestOutChapters({
@@ -204,7 +229,7 @@ export async function getLanguageUnitView({
       : new Set<string>(),
     readUnitSkills({ chapterId: chapter.id, saved }),
     saved,
-    listFinishedLessonIds({ lessonIds, userId }),
+    listFinishedLessonIds({ ...learner, lessonIds }),
   ]);
 
   const chapterIds = [...new Set(plan?.items.flatMap((item) => item.chapterId ?? []))];

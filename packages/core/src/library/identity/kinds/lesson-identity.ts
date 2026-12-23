@@ -4,13 +4,25 @@ import {
   type LibraryIdentitySubject,
 } from "@zoonk/ai/tasks/identity/library-identity-subject";
 import { type Sql, prisma, sql } from "@zoonk/db";
-import { buildLessonIdentityKey, scopeIdentityKey } from "@zoonk/utils/identity-key";
+import {
+  buildLessonIdentityKey,
+  scopeCompanyKey,
+  scopeIdentityKey,
+} from "@zoonk/utils/identity-key";
+import {
+  type ContentOwner,
+  LESSON_IN_USE_SQL,
+  LESSON_ORGANIZATION_SELECT,
+  LIBRARY_OWNER,
+  getContentOrganizationId,
+  toLessonOwnedBySql,
+} from "../../_utils/content-organization";
 import { getContentCountryScope } from "../../content-country";
 import { INSTRUMENT_IDENTITY_PREFIX } from "../../instruments/contract";
 import { QUICK_LESSON_KEY_SQL_PATTERN } from "../../quick-lessons/quick-lesson-identity";
 import { SECOND_TAKE_IDENTITY_PATTERN } from "../../second-takes/second-take-identity";
 import { listChaptersCourses } from "../_utils/candidate-courses";
-import { isInRequestScope } from "../_utils/exact-match-scope";
+import { isInRequestScope, toSharedRowsSql } from "../_utils/exact-match-scope";
 import { type IdentityKindSearch, type LessonIdentityRequest } from "../_utils/identity-requests";
 import { LESSON_DOCUMENT, SKILL_DOCUMENT } from "../_utils/search-documents";
 import {
@@ -25,6 +37,10 @@ import {
 } from "../_utils/text-search-sql";
 import { type SearchTerm, toWordTsQuery } from "../text-search-query";
 
+function getRequestOwner({ contentOwner, course }: LessonIdentityRequest): ContentOwner {
+  return course?.contentOwner ?? contentOwner ?? LIBRARY_OWNER;
+}
+
 async function findExactLesson({
   identityKey,
   request,
@@ -36,7 +52,7 @@ async function findExactLesson({
   const home = { homeChapter: { homeCourse: { audience } } };
 
   const lesson = await prisma.lesson.findUnique({
-    select: { id: true, ownerId: true, visibility: true },
+    select: { ...LESSON_ORGANIZATION_SELECT, id: true, ownerId: true, visibility: true },
     where: {
       languageIdentity: { identityKey, language: request.language },
       ...(audience
@@ -56,7 +72,14 @@ async function findExactLesson({
     },
   });
 
-  return lesson && isInRequestScope({ ownerId: request.ownerId, row: lesson }) ? lesson.id : null;
+  return lesson &&
+    isInRequestScope({
+      contentOwner: getRequestOwner(request),
+      ownerId: request.ownerId,
+      row: { ...lesson, organizationId: getContentOrganizationId(lesson) },
+    })
+    ? lesson.id
+    : null;
 }
 
 const LESSON_WITH_SKILLS_DOCUMENT = {
@@ -84,6 +107,8 @@ function toOutsidePinnedSql(courseId: string | null): Sql {
 }
 
 function toEligibleLessonSql(request: LessonIdentityRequest): Sql {
+  const contentOwner = getRequestOwner(request);
+
   return sql`l.language = ${request.language}
     AND NOT EXISTS (
       SELECT 1 FROM library_chapters ch JOIN courses home ON home.id = ch.home_course_id
@@ -103,7 +128,9 @@ function toEligibleLessonSql(request: LessonIdentityRequest): Sql {
         OR country_skill.audience IS DISTINCT FROM ${request.audience ?? null}::"ContentAudience")
     )
     AND l.level = ${request.level}::"CourseLevel"
-    AND l.visibility = 'public'
+    AND ${toSharedRowsSql({ contentOwner, row: sql`l` })}
+    AND ${toLessonOwnedBySql(contentOwner.organizationId)}
+    AND ${LESSON_IN_USE_SQL}
     AND l.target_language IS NOT DISTINCT FROM ${request.targetLanguage}
     AND l.identity_key !~ ${QUICK_LESSON_KEY_SQL_PATTERN}
     AND l.identity_key !~ ${SECOND_TAKE_IDENTITY_PATTERN}
@@ -262,12 +289,15 @@ export function getLessonIdentitySearch(request: LessonIdentityRequest): Identit
   const skillNames = request.skills.map((skill) => skill.name);
 
   const identityKey = scopeIdentityKey({
-    key: buildLessonIdentityKey({
-      courseId: request.course?.id ?? null,
-      level: request.level,
-      skillIds: request.skills.map((skill) => skill.id),
-      targetLanguage: request.targetLanguage,
-      title: request.sharesSkills ? request.title : null,
+    key: scopeCompanyKey({
+      ...(request.course ? LIBRARY_OWNER : getRequestOwner(request)),
+      key: buildLessonIdentityKey({
+        courseId: request.course?.id ?? null,
+        level: request.level,
+        skillIds: request.skills.map((skill) => skill.id),
+        targetLanguage: request.targetLanguage,
+        title: request.sharesSkills ? request.title : null,
+      }),
     }),
     ownerId: request.ownerId,
   });

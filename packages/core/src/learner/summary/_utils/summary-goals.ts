@@ -16,7 +16,7 @@ import { toLearnerBlueprint } from "../../../library/exams/words/learner-exam";
 import { toIsoDate } from "../../../plans/path/plan-date";
 import { isPlanRevealOwed } from "../../../view-models/onboarding/onboarding-steps";
 import { getAnswerTimeZone } from "../../_utils/owned-goal";
-import { type LearnerSummaryGoal } from "../learner-summary-contract";
+import { type LearnerSummaryCompany, type LearnerSummaryGoal } from "../learner-summary-contract";
 
 function getDaysLeft({
   goal,
@@ -38,6 +38,7 @@ function getDaysLeft({
 
 export async function toSummaryGoals({
   activeGoalId,
+  companies,
   countries,
   now,
   nextFacts,
@@ -46,6 +47,8 @@ export async function toSummaryGoals({
 }: {
   courseStarts: Map<string, string>;
   activeGoalId: string | null;
+  /** By goal. */
+  companies: ReadonlyMap<string, LearnerSummaryCompany>;
   countries: Awaited<ReturnType<typeof loadGoalCountryViews>>;
   now: Date;
   nextFacts: readonly PlanNextFacts[];
@@ -94,6 +97,7 @@ export async function toSummaryGoals({
           ...countryView,
           ...reader,
           audience,
+          company: companies.get(goal.id) ?? null,
           courseChapterId: next?.nextChapterId ?? null,
           courseId: followsCourse(goal) ? goal.primaryCourseId : null,
           courseLevel: next?.nextLevel ?? null,

@@ -73,7 +73,13 @@ export async function outlineSkill(
       promptVersion: "v1",
       runId: "run",
     },
-    scope: { generalGoal: "Learn physics", language: "en", ownerId: null, targetLanguage: null },
+    scope: {
+      generalGoal: "Learn physics",
+      language: "en",
+      ownerId: null,
+      targetLanguage: null,
+      teamId: null,
+    },
     workflowRunId: randomUUID(),
   });
 

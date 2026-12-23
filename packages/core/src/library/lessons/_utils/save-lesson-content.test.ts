@@ -19,6 +19,7 @@ import { answerStudyQuestion } from "../../../sessions/answer-study-question";
 import { finishStudyBlock } from "../../../sessions/finish-study-block";
 import { completeLessonContent } from "../../generation/lesson-generation-state";
 import { parseItemContent } from "../../items/item-content";
+import { LIBRARY_BANK } from "../../items/question-bank";
 import { drawnScreen, writtenTemperatureLesson } from "../../quality/_test-utils/written-lessons";
 import { toStepContent } from "../../steps/written-screens";
 import {
@@ -74,8 +75,14 @@ function numericScreen(skillId: string, question?: string): LessonScreenToSave {
 
 async function listAskable({ skillId, userId }: { skillId: string; userId: string }) {
   const [checkpoint, practice] = await Promise.all([
-    loadCheckpointCandidates({ examBlueprintId: null, skillIds: [skillId], userId }),
+    loadCheckpointCandidates({
+      bank: LIBRARY_BANK,
+      examBlueprintId: null,
+      skillIds: [skillId],
+      userId,
+    }),
     loadPracticeItems({
+      bank: LIBRARY_BANK,
       difficultyBias: "standard",
       everySkill: true,
       examBlueprintId: null,

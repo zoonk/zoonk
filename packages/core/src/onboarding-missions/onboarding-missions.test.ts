@@ -4,6 +4,7 @@ import { builtPlanFixture } from "@zoonk/testing/fixtures/built-plan";
 import { goalFixture, planChangeFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
+import { brandFixture } from "@zoonk/testing/fixtures/products";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import {
   studySessionBlockFixture,
@@ -470,6 +471,23 @@ describe("onboarding missions", () => {
     await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
       planRevealedAt: null,
     });
+  });
+
+  it("shows none on a company's plan, and keeps them for the learner's own", async () => {
+    const [user, brand] = await Promise.all([enrolledLearner(), brandFixture()]);
+
+    const [own, company] = await Promise.all([
+      goalFixture({ userId: user.id }),
+      goalFixture({ organizationId: brand.id, userId: user.id }),
+    ]);
+
+    await expect(
+      loadOnboardingMissionsView({ goalId: company.id, userId: user.id }),
+    ).resolves.toBeNull();
+
+    await expect(
+      loadOnboardingMissionsView({ goalId: own.id, userId: user.id }),
+    ).resolves.not.toBeNull();
   });
 
   it("does nothing for a learner without missions", async () => {

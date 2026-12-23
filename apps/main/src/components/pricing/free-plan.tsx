@@ -1,10 +1,10 @@
-import { CurrentPageLoginLink } from "@/components/current-page-login-link";
 import { getFeatureNames } from "@/components/marketing/marketing-names";
 import { PageStartMark } from "@/components/public/page-start";
-import { getAppLocale } from "@/i18n/locale";
-import { Link } from "@/i18n/navigation";
 import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
 import { SURFACE_CLASS } from "@zoonk/learn/_components/surface";
+import { CurrentPageLoginLink } from "@zoonk/learner-web/components/current-page-login-link";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { formatPrice } from "@zoonk/utils/currency";

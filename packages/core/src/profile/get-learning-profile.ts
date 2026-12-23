@@ -1,9 +1,9 @@
 import "server-only";
 import { cacheTag } from "next/cache";
 import { getGoalsCacheTag, getLearningProfileCacheTag } from "../cache/tags";
-import { readLearningProfile } from "../learner/facts/learning-profile";
+import { readLearningProfile, readSelection } from "../learner/facts/learning-profile";
 import { readRecentCountries } from "../learner/facts/recent-countries";
-import { getSession } from "../users/get-session";
+import { getLearnerSession } from "../users/get-session";
 import { findLearningProfileView } from "./_utils/learning-profile-view";
 import { type LearningProfileView } from "./learning-profile-contract";
 
@@ -11,7 +11,7 @@ import { type LearningProfileView } from "./learning-profile-contract";
 export async function getLearningProfile(language = "en"): Promise<LearningProfileView | null> {
   "use cache: private";
 
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return null;
@@ -19,10 +19,16 @@ export async function getLearningProfile(language = "en"): Promise<LearningProfi
 
   cacheTag(getLearningProfileCacheTag(session.user.id), getGoalsCacheTag(session.user.id));
 
+  const { site } = session;
+
   return findLearningProfileView({
     knownProfile: readLearningProfile(session.user.id),
     language,
     readRecentCountries,
+    site: site && {
+      activeGoalId: await readSelection(session),
+      organizationId: site.organizationId,
+    },
     userId: session.user.id,
   });
 }

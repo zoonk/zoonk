@@ -1,5 +1,5 @@
 import { type TransactionClient, type UsageKind } from "@zoonk/db";
-import { refundGuestSpend } from "./guest-spend-budget";
+import { findGuestHome, refundGuestSpend } from "./guest-spend-budget";
 
 export async function refundUsageInTransaction({
   kind,
@@ -26,6 +26,7 @@ export async function refundUsageInTransaction({
     await refundGuestSpend({
       costMicros: record.guestSpendMicros,
       now: record.createdAt,
+      organizationId: await findGuestHome(transaction, userId),
       transaction,
     });
   }

@@ -40,6 +40,7 @@ const SHARED: CurriculumScope = {
   language: "pt",
   ownerId: null,
   targetLanguage: null,
+  teamId: null,
 };
 
 type GoalAttrs = { details?: Record<string, unknown>; language?: string };
@@ -960,7 +961,13 @@ async function languageGoal({
 }
 
 function sharedScope(inputs: { goal: { title: string } }): CurriculumScope {
-  return { generalGoal: inputs.goal.title, language: "pt", ownerId: null, targetLanguage: "it" };
+  return {
+    generalGoal: inputs.goal.title,
+    language: "pt",
+    ownerId: null,
+    targetLanguage: "it",
+    teamId: null,
+  };
 }
 
 const EVERY_BAND = ["beginner", "intermediate", "advanced"] as const;
@@ -1025,6 +1032,7 @@ describe("a shared language goal's graph", () => {
             format: source.format,
             id: source.id,
             ownerId: null,
+            teamId: null,
             title: source.title,
           },
         },

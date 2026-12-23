@@ -78,6 +78,8 @@ export const planGraphSchema = z.object({
   courseOutline: z
     .object({
       courseId: z.string(),
+      /** The plan ends with this chapter; absent when it runs to the course's end. */
+      endChapterId: z.string().optional(),
       /** The instrument its lessons play: the plan practices with sets instead of questions. */
       instrument: instrumentIdSchema.optional(),
       levels: z.array(z.enum(CourseLevel)),

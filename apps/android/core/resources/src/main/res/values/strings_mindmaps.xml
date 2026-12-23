@@ -38,6 +38,7 @@
     <string name="mindmaps_drawing_wait">About half a minute. You can leave; it’ll be here.</string>
     <string name="mindmaps_chapter_finished">Chapter finished</string>
     <string name="mindmaps_create">Create</string>
+    <!-- [open-action] Opens a mind map. -->
     <string name="mindmaps_open">Open</string>
     <string name="mindmaps_try_again">Try again</string>
     <!-- What screen readers say for a row's Create, naming its chapter. -->

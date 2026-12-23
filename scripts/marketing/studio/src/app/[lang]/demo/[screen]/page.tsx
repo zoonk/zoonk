@@ -1,7 +1,8 @@
 import { DemoPlan } from "@/components/demo/demo-plan";
-import { getAppLocale } from "@/i18n/locale";
 import { LearnerClockProvider } from "@zoonk/learn/_utils/learner-clock";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getExtracted } from "next-intl/server";
+import { BRAND_SCREENS } from "../../../../demo/brand-demo";
 import { DemoCall } from "../../../../demo/demo-call";
 import { DemoCertificatePage } from "../../../../demo/demo-certificate";
 import { DemoDuel } from "../../../../demo/demo-duel";
@@ -103,6 +104,11 @@ const FULL_SCREEN: ReadonlySet<DemoStory["kind"]> = new Set([
 
 export default async function Demo({ params }: Props) {
   const { screen } = await params;
+  const BrandScreen = BRAND_SCREENS[screen];
+
+  if (BrandScreen) {
+    return <BrandScreen />;
+  }
 
   if (!isDemoScreen(screen)) {
     throw new Error("Unknown studio screen");

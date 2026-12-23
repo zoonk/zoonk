@@ -2,7 +2,8 @@ import SwiftUI
 
 func languageSkillName(_ skill: String) -> String {
   switch skill {
-  case "reading": String(localized: "Reading", table: "Plan", comment: "A language skill")
+  case "reading":
+    String(localized: "Reading", table: "Plan", comment: "[language-skill] A language skill")
   case "listening": String(localized: "Listening", table: "Plan", comment: "A language skill")
   case "speaking": String(localized: "Speaking", table: "Plan", comment: "A language skill")
   default: String(localized: "Writing", table: "Plan", comment: "A language skill")

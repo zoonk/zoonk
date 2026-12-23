@@ -42,6 +42,7 @@ import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.brands.mark
 import com.zoonk.android.feature.missions.celebrate
 import com.zoonk.android.feature.onboarding.CreatedGoals
 import com.zoonk.android.feature.onboarding.OnboardingStore
@@ -175,7 +176,10 @@ fun GoalSwitcher(
         }
     val description =
         selected?.let {
-            stringResource(R.string.goal_switcher_current_goal, goalSpokenName(it.displayName, it.targetLanguage, it.targetRegion))
+            stringResource(
+                R.string.goal_switcher_current_goal,
+                goalSpokenName(it.displayName, it.targetLanguage, it.targetRegion, it.company?.mark),
+            )
         } ?: stringResource(unselected)
 
     Box {
@@ -235,7 +239,7 @@ private fun RowScope.SwitcherTitle(
     selected: LearnerSummaryGoal?,
     @StringRes unselected: Int,
 ) {
-    if (selected != null) GoalMark(selected.displayName, selected.languageFlag)
+    if (selected != null) GoalMark(selected.displayName, selected.languageFlag, selected.company?.mark)
     Text(
         text = selected?.displayName ?: stringResource(unselected),
         modifier = Modifier.weight(1f, fill = false).padding(horizontal = 8.dp),
@@ -274,12 +278,12 @@ private fun MenuItems(
             DropdownMenuItem(
                 text = {
                     Column {
-                        val spoken = goalSpokenName(goal.displayName, goal.targetLanguage, goal.targetRegion)
+                        val spoken = goalSpokenName(goal.displayName, goal.targetLanguage, goal.targetRegion, goal.company?.mark)
                         Text(goal.displayName, Modifier.semantics { contentDescription = spoken })
                         GoalLine(goal)
                     }
                 },
-                leadingIcon = { GoalMark(goal.displayName, goal.languageFlag) },
+                leadingIcon = { GoalMark(goal.displayName, goal.languageFlag, goal.company?.mark) },
                 trailingIcon = if (isSelected) ({ Icon(painterResource(R.drawable.ic_check), contentDescription = null) }) else null,
                 onClick = {
                     onDismiss()

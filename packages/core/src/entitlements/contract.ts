@@ -25,7 +25,11 @@ export type AllowanceLimit = {
 
 /** slowDown retries after retryAfterSeconds; limitReached waits for a cap reset. signUpRequired moves guest work into an account. */
 export type UsageDecision =
-  | { status: "allowed" }
+  | {
+      /** What a company set aside for this use, which its calls carry so the company pays them. */
+      holdId?: string;
+      status: "allowed";
+    }
   | { limit: AllowanceLimit; status: "limitReached" }
   | { retryAfterSeconds: number; status: "slowDown" }
   | { status: "signUpRequired" }
@@ -44,6 +48,9 @@ export function isRefusedUsage<TResult extends { status: string }>(
 ): result is Extract<TResult, { status: RefusedUsage["status"] }> {
   return REFUSED_USAGE_STATUSES.has(result.status);
 }
+
+/** A limit shows from this many uses left, before the learner runs out. */
+export const ALLOWANCE_SHOWS_FROM = 3;
 
 type AllowanceItemBase = {
   dailyLimit: number | null;

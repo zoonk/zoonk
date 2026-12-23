@@ -114,6 +114,13 @@ export async function anonymizeLearnerRecords({
     FROM exam_results
     WHERE user_id = ANY(${users}) AND exam_blueprint_id IS NOT NULL AND ${CALIBRATION_REPORT}`;
 
+  // A company's bill keeps its holds, and each keeps a key of its own so none is made or charged twice.
+  await transaction.$executeRaw`
+    UPDATE brand_holds
+    SET user_id = NULL, goal_id = NULL,
+      work_key = replace(work_key, user_id::text, gen_random_uuid()::text)
+    WHERE user_id = ANY(${users})`;
+
   const byUser = { userId: { in: [...userIds] } };
 
   await transaction.attempt.deleteMany({ where: byUser });

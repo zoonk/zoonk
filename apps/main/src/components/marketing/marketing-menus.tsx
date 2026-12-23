@@ -1,5 +1,5 @@
-import { Link } from "@/i18n/navigation";
 import { type MarketingSlug } from "@/lib/public/marketing-pages";
+import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { ChevronRightIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
@@ -12,7 +12,7 @@ import {
   getMenuSolutions,
   getMenuTools,
 } from "./marketing-menu-data";
-import { ArtImage } from "./poster";
+import { ArtImage } from "./poster-art";
 
 const SOLUTIONS_MENU_ID = "solutions-menu";
 const FEATURES_MENU_ID = "features-menu";
@@ -125,7 +125,7 @@ function MenuPanel({
 
 /**
  * The laptop's menus: Solutions and Features open panels of small posters (the browser's popover
- * gives Escape, a press outside and focus return), Courses and Pricing are links. Every row is in the HTML, so search engines
+ * gives Escape, a press outside and focus return), Courses, Brands and Pricing are links. Every row is in the HTML, so search engines
  * and a visitor without scripts reach each page. The 404 has `menus={false}`: the root layout
  * sends it with every page for client navigations, so its rows would ride on every page.
  */
@@ -152,6 +152,9 @@ export async function MarketingNav({
         </Link>
         <Link className="st-nav-word" href="/courses">
           {t("Courses")}
+        </Link>
+        <Link className="st-nav-word" href="/brands">
+          {t("Brands")}
         </Link>
         <Link className="st-nav-word" href="/pricing">
           {t("Pricing")}
@@ -226,6 +229,14 @@ export async function MarketingNav({
         href="/courses"
       >
         {t("Courses")}
+      </Link>
+
+      <Link
+        aria-current={section === "brands" ? "page" : undefined}
+        className="st-nav-word"
+        href="/brands"
+      >
+        {t("Brands")}
       </Link>
 
       <Link

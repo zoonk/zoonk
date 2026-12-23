@@ -1,6 +1,6 @@
 import { createErrorResponse, errors, httpStatus } from "@/lib/api-errors";
-import { type proposeContentFix } from "@zoonk/core/staff/content-fixes/propose-content-fix";
-import { type withdrawContentFixes } from "@zoonk/core/staff/content-fixes/withdraw-content-fix";
+import { type proposeContentFix } from "@zoonk/core/content-fixes/propose-content-fix";
+import { type withdrawContentFixes } from "@zoonk/core/content-fixes/withdraw-content-fix";
 import { NextResponse } from "next/server";
 
 const CREATED = 201;

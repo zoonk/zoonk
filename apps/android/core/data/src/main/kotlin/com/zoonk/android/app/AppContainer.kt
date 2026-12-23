@@ -56,6 +56,10 @@ import com.zoonk.android.feature.audio.SpeechClip
 import com.zoonk.android.feature.audio.SpeechPlayer
 import com.zoonk.android.feature.audio.SpokenTakes
 import com.zoonk.android.feature.audio.VoiceFiles
+import com.zoonk.android.feature.brands.BrandRequestsStore
+import com.zoonk.android.feature.brands.BrandsStore
+import com.zoonk.android.feature.brands.LiveBrandRequestsApi
+import com.zoonk.android.feature.brands.LiveBrandsApi
 import com.zoonk.android.feature.buddy.BuddyStore
 import com.zoonk.android.feature.buddy.LiveBuddyApi
 import com.zoonk.android.feature.buddy.SavedBuddy
@@ -421,6 +425,9 @@ class AppContainer private constructor(
             heldTexts = FileHeldTexts(File(context.noBackupFilesDir, "held-texts"), scope),
             startGuest = account::startAsGuest,
         )
+
+    val brands = BrandsStore(LiveBrandsApi(api), cache)
+    val brandRequests = BrandRequestsStore(LiveBrandRequestsApi(api), cache, onboarding::startAsGuest)
 
     // Practice and checks (lane L6).
     val questionBlocks = QuestionBlockStore(LiveQuestionBlockApi(api, baseMaps), cache, timeZone)

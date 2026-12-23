@@ -8,7 +8,7 @@ import { mockSession } from "../../../../../../../../packages/core/src/_test-uti
 import { getHookByToken, getRun } from "../../../../../../mocks/workflow-api";
 import { GET as readMockWriting } from "./route";
 
-vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
+vi.mock("@zoonk/core/users/get-session", () => import("@/_test-utils/account-session"));
 
 const DAY_1 = { area: null, day: 1, kind: "full" } as const;
 const DAY_1_PAPER = JSON.stringify(["full", 1, null]);

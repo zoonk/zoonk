@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct TodayScreen: View {
+  @Environment(BrandsStore.self) private var brands
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(OnboardingStore.self) private var onboarding
   @Environment(SessionStore.self) private var session
@@ -41,7 +42,7 @@ struct TodayScreen: View {
       AccountUnavailable()
     case .restoring, .signedIn:
       signedIn
-        .loads(store.today, onboarding.resume)
+        .loads(store.today, onboarding.resume, brands.news)
     }
   }
 
@@ -192,7 +193,7 @@ private struct UnfinishedGoalCard: View {
   var body: some View {
     TodaySuggestionCard(mark: .symbol("pencil.line")) {
       VStack(alignment: .leading, spacing: 2) {
-        Text(draft.prompt)
+        Text(draft.prompt.labelCased())
           .typeStyle(.body.weight(.medium))
           .lineLimit(2)
 

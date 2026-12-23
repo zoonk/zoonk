@@ -283,7 +283,6 @@ export function LessonPracticeStep(props: Props) {
           nextLesson: null,
           seePlan: () => "/plan",
           signUp: "/login",
-          upgrade: "/plus",
         },
         setSoundsEnabled: idle,
         showWritingAlternatives: false,

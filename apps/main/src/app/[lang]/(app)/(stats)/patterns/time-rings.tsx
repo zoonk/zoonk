@@ -1,8 +1,8 @@
-import { getAppLocale } from "@/i18n/locale";
 import { type ScorePatternsData } from "@zoonk/core/progress/get-score-patterns";
 import { patternPercent } from "@zoonk/core/progress/score-performance";
 import { GoalRing } from "@zoonk/learn/_components/goal-ring";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import {
   ChartInspector,

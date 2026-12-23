@@ -7,9 +7,11 @@ import { Suspense } from "react";
 
 /** The way back to the app that sent the learner, in the shared page top's bar across the frame. */
 async function AuthBackLink({
+  appName = BRAND_NAME,
   appUrl,
   locale,
 }: {
+  appName?: string;
   appUrl: string | Promise<string>;
   locale?: SupportedLocale;
 }) {
@@ -17,14 +19,23 @@ async function AuthBackLink({
 
   return (
     <BackLink
-      aria-label={t({
-        description:
-          'The link shows only the word "Zoonk", so keep "Zoonk" as a separate word, with no ending or particle attached.',
-        message: "Back to Zoonk",
-      })}
+      aria-label={
+        appName === BRAND_NAME
+          ? t({
+              description:
+                'The link shows only the word "Zoonk", so keep "Zoonk" as a separate word, with no ending or particle attached.',
+              message: "Back to Zoonk",
+            })
+          : t({
+              description:
+                "The link shows only the company's name, so keep {company} as a separate word, with no ending or particle attached.",
+              message: "Back to {company}",
+              values: { company: appName },
+            })
+      }
       href={href}
     >
-      {BRAND_NAME}
+      {appName}
     </BackLink>
   );
 }
@@ -43,15 +54,20 @@ export function AuthMain({ children }: { children: React.ReactNode }) {
  * A page outside `auth/[locale]` has no language in its path, so it names the one it shows.
  */
 export function AuthFrame({
+  appName,
   appUrl,
   children,
   footer,
   locale,
+  logo,
 }: {
+  /** Whose app that is, when it isn't Zoonk's own. */
+  appName?: string;
   appUrl: string | Promise<string>;
   children: React.ReactNode;
   footer?: React.ReactNode;
   locale?: SupportedLocale;
+  logo?: React.ReactNode;
 }) {
   return (
     <>
@@ -59,14 +75,14 @@ export function AuthFrame({
         <PageTopBar
           back={
             <Suspense fallback={null}>
-              <AuthBackLink appUrl={appUrl} locale={locale} />
+              <AuthBackLink appName={appName} appUrl={appUrl} locale={locale} />
             </Suspense>
           }
         />
       </div>
 
       <div className="flex w-full max-w-[360px] flex-col items-center gap-6">
-        {!footer && <ZoonkLogo className="size-8" />}
+        {!footer && (logo ?? <ZoonkLogo className="size-8" />)}
         {children}
       </div>
 

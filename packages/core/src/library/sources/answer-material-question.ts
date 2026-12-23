@@ -5,7 +5,7 @@ import { after } from "next/server";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
 import { type UsageDecision } from "../../entitlements/contract";
 import { runMetered } from "../../entitlements/run-metered";
-import { getSession } from "../../users/get-session";
+import { type LearnerScope, getLearnerScope } from "../../learner/_utils/learner-scope";
 import {
   type MaterialPage,
   findMaterialPage,
@@ -27,8 +27,8 @@ export type MaterialQuestionResult =
   | { status: "materialReading" }
   | Exclude<UsageDecision, { status: "allowed" }>;
 
-async function findOwnMaterial({ sourceIds, userId }: { sourceIds: string[]; userId: string }) {
-  const { resolved } = await findOwnSources({ sourceIds, userId });
+async function findOwnMaterial({ sourceIds, ...learner }: LearnerScope & { sourceIds: string[] }) {
+  const { resolved } = await findOwnSources({ ...learner, sourceIds });
 
   const sources = await prisma.source.findMany({
     select: materialSourceFields,
@@ -54,14 +54,14 @@ function toCitations({
 export async function answerMaterialQuestion(
   input: MaterialQuestionInput,
 ): Promise<MaterialQuestionResult> {
-  const session = await getSession();
+  const learner = await getLearnerScope();
 
-  if (!session) {
+  if (!learner) {
     return { status: "unauthorized" };
   }
 
-  const userId = session.user.id;
-  const sources = await findOwnMaterial({ sourceIds: input.sourceIds, userId });
+  const { userId } = learner;
+  const sources = await findOwnMaterial({ ...learner, sourceIds: input.sourceIds });
 
   if (sources.some((source) => source.readState === "owed")) {
     return { status: "materialReading" };

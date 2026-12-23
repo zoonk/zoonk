@@ -16,7 +16,7 @@ async function findExactSource({
   request: SourceIdentityRequest;
 }): Promise<string | null> {
   const source = await prisma.source.findUnique({
-    select: { id: true, ownerId: true, visibility: true },
+    select: { id: true, organizationId: true, ownerId: true, visibility: true },
     where: { languageIdentity: { identityKey, language: request.language } },
   });
 
@@ -33,6 +33,7 @@ async function findSourceCandidateIds({
   return findRankedIds({
     document: SOURCE_DOCUMENT,
     filters: sql`s.language = ${request.language}
+      AND s.organization_id IS NULL
       AND s.visibility = 'public'
       AND ${READABLE_SOURCE_FILTER}`,
     search,

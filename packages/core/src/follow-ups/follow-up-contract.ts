@@ -50,6 +50,9 @@ export const followUpSchema = z.discriminatedUnion("kind", [
   }),
   z.object({ input: z.object({ fixId: uuidSchema() }), kind: z.literal("prepareContentFixMedia") }),
   z.object({ input: z.object({ fixId: uuidSchema() }), kind: z.literal("voiceContentFix") }),
+  z.object({ input: z.object({ courseId: uuidSchema() }), kind: z.literal("writeBrandCourse") }),
+  z.object({ input: z.object({ batchId: uuidSchema() }), kind: z.literal("rewriteLessons") }),
+  z.object({ input: z.object({ organizationId: uuidSchema() }), kind: z.literal("readJobsPage") }),
   z.object({ input: z.object({ lessonId: uuidSchema() }), kind: z.literal("writeSentenceOrders") }),
   z.object({
     input: z.object({ id: uuidSchema(), kind: z.enum(["sentence", "word"]) }),
@@ -197,6 +200,10 @@ export const followUpSchema = z.discriminatedUnion("kind", [
   }),
   z.object({ input: z.object({ sourceId: uuidSchema() }), kind: z.literal("readUpload") }),
   z.object({ input: researchUploadAnswerSchema, kind: z.literal("answerResearchUpload") }),
+  z.object({
+    input: z.object({ documentId: uuidSchema(), skipUnread: z.boolean().optional() }),
+    kind: z.literal("readBrandDocument"),
+  }),
   z.object({ input: z.object({}), kind: z.literal("endWebPlusBesideStore") }),
   z.object({
     input: z.object({

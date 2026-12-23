@@ -21,7 +21,7 @@ import {
   readBlockPayload,
   toBlockPayload,
 } from "../../../sessions/block-payload";
-import { getSession } from "../../../users/get-session";
+import { getLearnerSession } from "../../../users/get-session";
 import { type ExamPicks, readExamPicks } from "../../choices/exam-choices";
 import { isMockAnswerPresent } from "../mock-answer-presence";
 import { type MockConditions, mockConditionsSchema } from "../mock-contract";
@@ -182,7 +182,7 @@ async function findAnytimeMock({
 
 /** Accepts a plan's mock's block id or an anytime mock's own id; another learner's mock is not found. */
 export async function findOwnedMock(id: string): Promise<OwnedMockResult> {
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };
@@ -201,7 +201,9 @@ export async function findOwnedMock(id: string): Promise<OwnedMockResult> {
 
   const owned = plan ?? anytime;
 
-  return owned ? { owned, status: "ready" } : { status: "notFound" };
+  return owned && (!session.site || owned.goal?.organizationId === session.site.organizationId)
+    ? { owned, status: "ready" }
+    : { status: "notFound" };
 }
 
 type SittingClock = Pick<MockSitting, "conditions" | "sectionIndex" | "sectionStartedAt">;

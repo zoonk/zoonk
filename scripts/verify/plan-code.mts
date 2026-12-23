@@ -4,7 +4,7 @@ import { type PlanInput, type PlannedCheck, type Workspace, shellQuote } from ".
 const TEST = /\.test\.[cm]?[jt]sx?$/u;
 const ROOT_TESTS = /^(?:scripts|apps\/apple\/scripts|apps\/evals\/src)\//u;
 const E2E = /^apps\/[^/]+\/e2e\//u;
-const DATABASE_TESTS = new Set(["@zoonk/auth", "@zoonk/core", "api", "main"]);
+const DATABASE_TESTS = new Set(["@zoonk/auth", "@zoonk/core", "@zoonk/learner-web", "api", "main"]);
 
 const DATABASE =
   "the checkout's test database (in a new worktree run `pnpm worktree:setup --skip-install` first; no `.env` may name `zoonk`)";

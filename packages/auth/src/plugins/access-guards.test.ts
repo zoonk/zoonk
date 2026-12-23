@@ -73,8 +73,6 @@ async function signInAsBrandOwner() {
   return { headers: new Headers({ cookie }), organization };
 }
 
-const BRAND_ADDRESS_LOCKED = { body: { code: "BRAND_ADDRESS_LOCKED" }, statusCode: 403 };
-
 async function signUpProfileLearner() {
   const signUp = await organizationAuth.api.signUpEmail({
     body: { email: `profile-${randomUUID()}@example.test`, name: "Ana", password: "pass1234" },
@@ -176,55 +174,48 @@ describe("access guards", () => {
     expect(stripeMocks.create).not.toHaveBeenCalled();
   });
 
-  it("keeps a brand's address: its slug and kind don't change and it isn't deleted", async () => {
+  it("refuses an owner every organization endpoint, since core asks for a passkey", async () => {
     const { headers, organization } = await signInAsBrandOwner();
-    const organizationId = organization.id;
-    const slug = `moved-${randomUUID()}`;
+    headers.set("content-type", "application/json");
+    headers.set("origin", "http://localhost:3000");
 
-    const moves = [
-      { data: { slug }, organizationId },
-      { data: { kind: "school" }, organizationId },
-      { data: { name: "Moved", slug }, organizationId: "" },
-      { data: { kind: "school" } },
-      { data: { slug: organization.slug } },
-    ];
-
-    await Promise.all(
-      moves.map((body) =>
-        expect(organizationAuth.api.updateOrganization({ body, headers })).rejects.toMatchObject(
-          BRAND_ADDRESS_LOCKED,
-        ),
-      ),
+    const endpoints = Object.values<{ options?: { method?: unknown }; path?: string }>(
+      organizationAuth.api,
+    ).flatMap(({ options, path }) =>
+      path?.startsWith("/organization/") ? [{ method: String(options?.method), path }] : [],
     );
 
-    await expect(
-      organizationAuth.api.deleteOrganization({ body: { organizationId }, headers }),
-    ).rejects.toMatchObject(BRAND_ADDRESS_LOCKED);
+    const answers = await Promise.all(
+      endpoints.map(async ({ method, path }) => {
+        const { status } = await organizationAuth.handler(
+          new Request(`http://localhost:3000${BETTER_AUTH_BASE_PATH}${path}`, {
+            body:
+              method === "POST"
+                ? JSON.stringify({
+                    data: { name: "Renamed" },
+                    email: "agent@example.test",
+                    organizationId: organization.id,
+                    role: "owner",
+                  })
+                : undefined,
+            headers,
+            method,
+          }),
+        );
+
+        return { path, status };
+      }),
+    );
+
+    expect(answers.length).toBeGreaterThan(0);
+    expect(answers.filter(({ status }) => status !== 403)).toStrictEqual([]);
 
     await expect(
-      prisma.organization.findUniqueOrThrow({ where: { id: organizationId } }),
-    ).resolves.toMatchObject({ kind: "brand", name: organization.name, slug: organization.slug });
-  });
-
-  it("still renames a brand's name and logo", async () => {
-    const { headers, organization } = await signInAsBrandOwner();
-
-    await organizationAuth.api.updateOrganization({
-      body: {
-        data: { logo: "https://example.test/logo.png", name: "Renamed brand" },
-        organizationId: organization.id,
-      },
-      headers,
-    });
-
-    await expect(
-      prisma.organization.findUniqueOrThrow({ where: { id: organization.id } }),
-    ).resolves.toMatchObject({
-      kind: "brand",
-      logo: "https://example.test/logo.png",
-      name: "Renamed brand",
-      slug: organization.slug,
-    });
+      prisma.organization.findUniqueOrThrow({
+        select: { invitations: true, name: true },
+        where: { id: organization.id },
+      }),
+    ).resolves.toStrictEqual({ invitations: [], name: organization.name });
   });
 
   it("changes a learner's name and username only to text", async () => {

@@ -236,8 +236,13 @@ internal fun MapFigureCard(
 @Composable
 private fun MapDataNote(visual: LessonVisual.Map) {
     val hasValues = visual.classes.any { mapClass -> mapClass.regions.any { it.value != null } }
-    if (visual.source != null || hasValues) {
-        DataNote(visual.source, url = visual.sourceUrl)
+    if (visual.source != null || visual.fileId != null || hasValues) {
+        DataNote(
+            visual.source,
+            url = visual.sourceUrl,
+            fileId = visual.fileId,
+            fileName = visual.fileName,
+        )
     }
 }
 

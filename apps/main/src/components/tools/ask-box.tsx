@@ -1,10 +1,5 @@
 "use client";
 
-import { createOnboardingGoalsAction } from "@/app/[lang]/(app)/(onboarding)/start/onboarding-actions";
-import { useSignUpHref } from "@/components/learn/use-sign-up-href";
-import { useRouter } from "@/i18n/navigation";
-import { ensureGuestSession } from "@/lib/guest/ensure-guest-session";
-import { TOOL_ATTACH_ACTIONS } from "@/lib/tools/tool-attach-actions";
 import { ChangeSaveError } from "@zoonk/learn/_components/save-error";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { usePlayMissionDone } from "@zoonk/learn/missions/mission-done-context";
@@ -16,6 +11,11 @@ import {
 } from "@zoonk/learn/onboarding/onboarding-actions";
 import { ToolBox } from "@zoonk/learn/tools/tool-box";
 import { useToolBox } from "@zoonk/learn/tools/use-tool-box";
+import { useSignUpHref } from "@zoonk/learner-web/components/learn/use-sign-up-href";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { GUEST_ATTACH_ACTIONS } from "@zoonk/learner-web/lib/goals/guest-attach-actions";
+import { ensureGuestSession } from "@zoonk/learner-web/lib/guest/ensure-guest-session";
+import { createOnboardingGoalsAction } from "@zoonk/learner-web/onboarding/onboarding-actions";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
@@ -137,7 +137,7 @@ export function AskBox({
   };
 
   const box = useToolBox({
-    attach: TOOL_ATTACH_ACTIONS,
+    attach: GUEST_ATTACH_ACTIONS,
     language: locale,
     onFailed: () => setRefusal({ status: "failed" }),
     onSend: async (sent) => {

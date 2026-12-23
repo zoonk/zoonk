@@ -47,9 +47,13 @@ type GoalMissionInput = MissionReads & {
 
 /**
  * Daily missions wait while the learner's onboarding missions last, and start the local day after
- * they end, so a day never changes its missions halfway.
+ * they end, so a day never changes its missions halfway. A company's plan has only daily ones.
  */
 async function isOnboardingDay({ goal, now }: Pick<GoalMissionInput, "goal" | "now">) {
+  if (goal.organizationId) {
+    return false;
+  }
+
   const onboarding = await prisma.onboardingMissions.findUnique({
     select: { resolvedAt: true },
     where: { userId: goal.userId },
@@ -71,9 +75,13 @@ export async function endedOnboardingToday({
   goal,
   now,
 }: {
-  goal: Pick<Goal, "timezone" | "userId">;
+  goal: Pick<Goal, "organizationId" | "timezone" | "userId">;
   now: Date;
 }): Promise<boolean> {
+  if (goal.organizationId) {
+    return false;
+  }
+
   const onboarding = await prisma.onboardingMissions.findUnique({
     select: { resolvedAt: true },
     where: { userId: goal.userId },

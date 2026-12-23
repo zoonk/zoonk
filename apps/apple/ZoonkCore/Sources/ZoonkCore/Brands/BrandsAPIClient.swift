@@ -1,0 +1,25 @@
+import Foundation
+
+public enum FollowAnswer: Equatable, Sendable {
+  /// Nothing was saved: the person has to accept what the company sees first.
+  case agreementNeeded
+  case saved
+}
+
+public protocol BrandsAPIClient: Sendable {
+  /// A page of every brand, or of those `query` finds by their name or a product's.
+  func list(language: String, query: String?, cursor: String?) async throws -> BrandListPage
+  func profile(slug: String, language: String) async throws -> BrandProfile
+  /// The jobs a company takes applications for now.
+  func jobs(slug: String) async throws -> [BrandJobSummary]
+  func job(slug: String, brandSlug: String, language: String) async throws -> BrandJob
+  func followed(token: String, language: String) async throws -> FollowedBrands
+  func news(token: String, language: String) async throws -> FollowedBrand?
+  func follow(token: String, brandID: Brand.ID) async throws -> BrandFollow
+  func setFollow(token: String, brandID: Brand.ID, agreed: Bool) async throws -> FollowAnswer
+  func unfollow(token: String, brandID: Brand.ID) async throws
+  /// The companies the person agreed to share their details with.
+  func sharing(token: String) async throws -> [Brand]
+  func stopSharing(token: String, brandID: Brand.ID) async throws
+  func markNewsSeen(token: String, brandID: Brand.ID) async throws
+}

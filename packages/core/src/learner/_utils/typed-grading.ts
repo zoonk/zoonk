@@ -1,5 +1,6 @@
 import "server-only";
 import { gradeTypedAnswer } from "@zoonk/ai/tasks/grading/grade-typed-answer";
+import { type ClaimSubject } from "../../entitlements/_utils/find-sponsor";
 import { claimModelGrade } from "./model-grading";
 import { type TypedItem, getTypedQuestionText, matchesAcceptedAnswer } from "./typed-items";
 
@@ -10,12 +11,14 @@ export async function gradeTypedItemAnswer({
   item,
   claimId,
   practicedLanguage,
+  subject,
   text,
   userId,
 }: {
   item: TypedItem;
   claimId?: string;
   practicedLanguage: string | null;
+  subject: ClaimSubject;
   text: string;
   userId: string;
 }): Promise<TypedVerdict> {
@@ -23,7 +26,14 @@ export async function gradeTypedItemAnswer({
     return { feedback: null, isCorrect: false };
   }
 
-  if (!(await claimModelGrade({ id: claimId, question: { itemId: item.id }, userId }))) {
+  const claim = await claimModelGrade({
+    id: claimId,
+    question: { itemId: item.id },
+    subject,
+    userId,
+  });
+
+  if (!claim) {
     return { feedback: null, isCorrect: matchesAcceptedAnswer({ item, text }) };
   }
 
@@ -31,7 +41,11 @@ export async function gradeTypedItemAnswer({
 
   const { data } = await gradeTypedAnswer({
     acceptedAnswers: content.acceptedAnswers,
-    analytics: { contentScope: "personal", distinctId: userId },
+    analytics: {
+      contentScope: "personal",
+      distinctId: userId,
+      ...(claim.holdId && { holdId: claim.holdId }),
+    },
     answer: text,
     keyPoints: content.keyPoints,
     language: item.language,

@@ -37,6 +37,7 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.Resource
 import com.zoonk.android.data.TrackShown
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.brands.FollowedBrandRow
 import com.zoonk.android.feature.exam.rememberExamChecklist
 import com.zoonk.android.feature.missions.MissionTarget
 import com.zoonk.android.feature.missions.OnboardingMissionActions
@@ -67,7 +68,9 @@ import com.zoonk.android.ui.scaffold.pageListMargin
 import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.scaffold.rememberBarNoteRoom
 import com.zoonk.api.models.AllowanceItem
+import com.zoonk.api.models.FollowedBrand
 import com.zoonk.api.models.LanguageToday
+import com.zoonk.api.models.LearnerSummaryCompany
 import com.zoonk.api.models.LessonGenerationStatus
 import com.zoonk.api.models.Today
 import com.zoonk.api.models.WeeklyRecap
@@ -141,6 +144,11 @@ fun TodayGoalPage(
     onboarding: OnboardingStore? = null,
     weeklyRecap: Resource<WeeklyRecap>? = null,
     loadLesson: suspend (String) -> Unit = {},
+    /** Whose plan the goal is, when a company's. */
+    company: LearnerSummaryCompany? = null,
+    /** Something new from a brand the learner follows. */
+    news: FollowedBrand? = null,
+    onOpenNews: (FollowedBrand) -> Unit = {},
 ) {
     val poll =
         pollWhile(
@@ -280,7 +288,13 @@ fun TodayGoalPage(
                     horizontalAlignment = if (beside) Alignment.Start else Alignment.CenterHorizontally,
                     contentPadding = PaddingValues(top = 8.dp, bottom = 24.dp + noteRoom.height),
                 ) {
-                    todayNext(model, viewModel, actions)
+                    todayNext(model, viewModel, actions, company)
+                    // Under the block, since it's never next.
+                    news?.let { brand ->
+                        item(key = "brand-news", contentType = "brand-news") {
+                            FollowedBrandRow(brand, Modifier.pageRow().padding(top = 20.dp)) { onOpenNews(brand) }
+                        }
+                    }
 
                     if (!beside) {
                         item(key = "aside", contentType = "aside") {

@@ -6,6 +6,7 @@ import { formatLessonDocuments } from "../_utils/lesson-documents";
 import { type LessonExam, formatLessonExams } from "../_utils/lesson-exams";
 import { type LessonLens, formatLessonLens } from "../_utils/lesson-lens";
 import { getPromptLanguageName } from "../_utils/prompt-language";
+import { formatReadersKnow } from "../_utils/readers-know";
 import { type CourseLevel } from "../curriculum/_utils/course-levels";
 import { type ConfirmedDataTable } from "../data-tables/confirmed-data-table";
 import { formatUsedSituations } from "../items/used-situations";
@@ -23,6 +24,8 @@ type LessonActivityTemplate = { id: string; description: string; schema: string 
 export type LessonWritingContext = {
   lens?: LessonLens;
   practitioner?: boolean;
+  /** What everyone who takes the lesson already has and can do, when it isn't nothing. */
+  readersKnow?: string;
   language: string;
   country: string | null;
   level: CourseLevel;
@@ -32,6 +35,8 @@ export type LessonWritingContext = {
   activityTemplates: LessonActivityTemplate[];
   chapterLessons?: ChapterLesson[];
   material?: string;
+  /** The company whose own people the lesson is for; `material` is then what it wrote for them. */
+  team?: string;
   sources?: string;
   data?: readonly ConfirmedDataTable[];
   exams?: LessonExam[];
@@ -161,8 +166,8 @@ ${formatLocalContext({ country: context.country, language: context.language, sha
 ${formatMoneyContext({ country: context.country, language: context.language })}
 ${formatCast({ country: context.country, language: context.language, seed: `${context.courseTitle}:${spec.title}` })}
 ${formatLessonLens(context.lens)}LEVEL: ${context.level}
-COURSE_TITLE: ${context.courseTitle}
-CHAPTER_TITLE: ${context.chapterTitle}
+${formatReadersKnow(context.readersKnow)}COURSE_TITLE: ${context.courseTitle}
+${context.team ? `TEAM (the company the learner works at): ${context.team}\n` : ""}CHAPTER_TITLE: ${context.chapterTitle}
 LESSON_TITLE: ${spec.title}
 LESSON_DESCRIPTION: ${spec.description}
 CAN_DO: ${spec.canDo}

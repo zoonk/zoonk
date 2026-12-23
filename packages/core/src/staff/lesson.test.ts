@@ -3,7 +3,7 @@ import { prisma } from "@zoonk/db";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { describe, expect, it } from "vitest";
-import { signInProposer } from "./content-fixes/_test-utils/content-fix-steps";
+import { signInProposer } from "../content-fixes/_test-utils/content-fix-steps";
 import { getStaffLesson } from "./lesson";
 
 describe("staff lesson", () => {

@@ -20,6 +20,7 @@ import {
   MATH,
   choiceBlueprintFixture,
 } from "../../exams/choices/_test-utils/choice-blueprint";
+import { LIBRARY_BANK } from "../../library/items/question-bank";
 import { chooseExamOptionSkills } from "./exam-option-skills";
 import { loadGoalPlannerLessons, loadSkillLessons } from "./planner-lessons";
 
@@ -103,6 +104,7 @@ describe(loadSkillLessons, () => {
 
     const load = (goal: Parameters<typeof loadSkillLessons>[0]["goal"]) =>
       loadSkillLessons({
+        bank: LIBRARY_BANK,
         goal,
         skillCourses: new Map([[skill.id, [course.id]]]),
         skillIds: [skill.id],

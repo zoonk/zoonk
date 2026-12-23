@@ -10,6 +10,7 @@ import { ACTIVE_SUBSCRIPTION_STATUSES } from "../active-subscription";
 import { issueEarnedCertificates } from "../certificate-issuance";
 import { getCheckoutSessionParams } from "./checkout-session-params";
 import { stripeClient } from "./client";
+import { companyWebhook } from "./company-webhook";
 import { endWebPlusBesideStorePlus } from "./settle-web-plus";
 import { isPendingCancel, saveSubscription } from "./stop-web-plus";
 import { handlePlusGrant, reportSubscriptionChange } from "./subscription-events";
@@ -230,6 +231,7 @@ export function stripePlugin() {
           matcher: (context) => context.path === "/subscription/success",
         },
       ],
+      before: [companyWebhook(webhookSecret)],
     },
   } satisfies BetterAuthPlugin;
 }

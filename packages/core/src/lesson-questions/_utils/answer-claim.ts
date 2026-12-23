@@ -1,10 +1,12 @@
 import "server-only";
 import { type LessonQuestion, type TransactionClient, type TutorSharedAnswer } from "@zoonk/db";
 import { refundUsageInTransaction } from "../../entitlements/_utils/refund-usage-in-transaction";
+import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { abandonedAnswerWhere, isAnswerAbandoned } from "../answer-status";
 import { getPriorTurns, hasBlockingQuestion } from "./answer-turns";
 import { parseLessonQuestionContextSnapshot } from "./context-snapshot-schema";
 import { lessonQuestionResourceOmit, lessonQuestionResourceQuery } from "./question-resource";
+import { questionsOf } from "./questions-of";
 import { getSharedAnswerKey } from "./shared-answers";
 import { lockLessonQuestionThread } from "./thread-lock";
 import { decideTutorAudience } from "./tutor-audience";
@@ -38,19 +40,19 @@ type AnsweredQuestion = Pick<
 >;
 
 async function readAnswerInputs({
+  learner,
   question,
   transaction,
-  userId,
 }: {
+  learner: LearnerScope;
   question: AnsweredQuestion;
   transaction: TransactionClient;
-  userId: string;
 }) {
-  const priorTurns = await getPriorTurns({ question, transaction });
+  const priorTurns = await getPriorTurns({ learner, question, transaction });
   const contextSnapshot = parseLessonQuestionContextSnapshot(question.contextSnapshot);
 
   const [tutor, audience] = await Promise.all([
-    getTutorNeeds({ client: transaction, goalId: question.goalId, userId }),
+    getTutorNeeds({ client: transaction, goalId: question.goalId, learner }),
     decideTutorAudience({ question, transaction }),
   ]);
 
@@ -88,19 +90,19 @@ function getSharedAnswerData(shared: TutorSharedAnswer) {
  * Null when it has none.
  */
 export async function completeFromSharedAnswer({
+  learner,
   question,
   transaction,
-  userId,
 }: {
+  learner: LearnerScope;
   question: AnsweredQuestion;
   transaction: TransactionClient;
-  userId: string;
 }) {
   if (!getSharedAnswerKey({ hasPriorTurns: false, question })) {
     return null;
   }
 
-  const { shared } = await readAnswerInputs({ question, transaction, userId });
+  const { shared } = await readAnswerInputs({ learner, question, transaction });
 
   return shared
     ? transaction.lessonQuestion.update({
@@ -113,18 +115,18 @@ export async function completeFromSharedAnswer({
 
 function getClaimWhere({
   now,
+  learner,
   question,
-  userId,
 }: {
   now: Date;
+  learner: LearnerScope;
   question: { generationRevision: number; id: string };
-  userId: string;
 }) {
   return {
     OR: [{ status: { in: ["pending" as const, "failed" as const] } }, abandonedAnswerWhere(now)],
     generationRevision: question.generationRevision,
     id: question.id,
-    thread: { userId },
+    ...questionsOf(learner),
   };
 }
 
@@ -160,18 +162,20 @@ async function completeWithSharedAnswer({
 
 export async function claimAnswerInTransaction({
   input,
+  learner,
   now,
   transaction,
-  userId,
 }: {
   input: { questionId: string };
+  learner: LearnerScope;
   now: Date;
   transaction: TransactionClient;
-  userId: string;
 }) {
+  const { userId } = learner;
+
   const questionOwner = await transaction.lessonQuestion.findFirst({
     omit: lessonQuestionResourceOmit,
-    where: { id: input.questionId, thread: { userId } },
+    where: { id: input.questionId, ...questionsOf(learner) },
   });
 
   if (!questionOwner) {
@@ -193,10 +197,10 @@ export async function claimAnswerInTransaction({
   }
 
   const { audience, contextSnapshot, priorTurns, shared, sharedKey, tutor } =
-    await readAnswerInputs({ question, transaction, userId });
+    await readAnswerInputs({ learner, question, transaction });
 
   const { addressForm, needs: learnerNeeds } = tutor;
-  const claimWhere = getClaimWhere({ now, question, userId });
+  const claimWhere = getClaimWhere({ learner, now, question });
 
   if (shared) {
     return completeWithSharedAnswer({ shared, transaction, userId, where: claimWhere });

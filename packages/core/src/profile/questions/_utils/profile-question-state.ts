@@ -60,6 +60,14 @@ export async function loadProfileQuestionState({
 }
 export type ProfileQuestionState = Awaited<ReturnType<typeof loadProfileQuestionState>>;
 
+export const NO_PROFILE_ANSWERS: ProfileQuestionState = {
+  answers: [],
+  conditions: [],
+  facts: [],
+  profile: null,
+  supportSaying: null,
+};
+
 export function getQuestionFacts({
   facts,
   question,

@@ -102,7 +102,11 @@ export async function connectLanguageConversation({
     return { status: "unauthorized" };
   }
 
-  const owned = await findOwnedConversation({ conversationId, userId: viewer.userId });
+  const owned = await findOwnedConversation({
+    conversationId,
+    organizationId: viewer.organizationId,
+    userId: viewer.userId,
+  });
 
   if (!owned) {
     return { status: "notFound" };

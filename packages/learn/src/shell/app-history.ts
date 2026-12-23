@@ -1,3 +1,4 @@
+import { type MouseEvent } from "react";
 import { tabStorage } from "../_utils/device-storage";
 
 /*
@@ -104,6 +105,16 @@ export function goBackTo(href: string): boolean {
 
   globalThis.history.back();
   return true;
+}
+
+/** A plain click returns through history when the page behind is the link's own, as it was left. */
+export function goBackOnClick(event: MouseEvent<HTMLAnchorElement>): void {
+  const isPlainClick =
+    event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+
+  if (!event.defaultPrevented && isPlainClick && goBackTo(event.currentTarget.href)) {
+    event.preventDefault();
+  }
 }
 
 function findAppEntryBehind(navigation: Navigation | null): NavigationHistoryEntry | undefined {

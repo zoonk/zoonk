@@ -1,13 +1,20 @@
 "use server";
 
-import { isBotGuest } from "@/lib/bot/is-bot-guest";
-import { type PlanLinkStart, startPlanLinkGoal } from "@/lib/goals/start-plan-link-goal";
-import { LOCALE_FIELD } from "@/lib/public/public-hrefs";
-import { logRefusedInput } from "@/lib/refused-input";
 import { pathLinkStartInputSchema } from "@zoonk/core/plans/plan-link-contract";
+import { isBotGuest } from "@zoonk/learner-web/lib/bot/is-bot-guest";
+import { LOCALE_FIELD } from "@zoonk/learner-web/lib/goals/goal-start-hrefs";
+import {
+  type PlanLinkStart,
+  startPlanLinkGoal,
+} from "@zoonk/learner-web/lib/goals/start-plan-link-goal";
+import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
+import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
 
-export async function startPlanAction(planId: string, formData: FormData): Promise<PlanLinkStart> {
+export async function startPlanAction(
+  planId: Unchecked<string>,
+  formData: FormData,
+): Promise<PlanLinkStart> {
   const input = pathLinkStartInputSchema.safeParse({
     language: formData.get(LOCALE_FIELD) || undefined,
     timeZone: formData.get("timeZone") || undefined,

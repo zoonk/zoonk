@@ -1,9 +1,9 @@
 import "server-only";
 import { type NameDataParams } from "@zoonk/ai/tasks/data-tables/name-data";
-import { prisma } from "@zoonk/db";
+import { type Lesson, prisma } from "@zoonk/db";
 import { toLessonPromptContext } from "../lessons/_utils/lesson-prompt-context";
 
-type LessonDataInput = { prompt: NameDataParams; ownerId: string | null };
+type LessonDataInput = Pick<Lesson, "ownerId" | "visibility"> & { prompt: NameDataParams };
 
 export async function loadLessonDataInput(lessonId: string): Promise<LessonDataInput | null> {
   const lesson = await prisma.lesson.findUnique({
@@ -35,6 +35,7 @@ export async function loadLessonDataInput(lessonId: string): Promise<LessonDataI
       ...toLessonPromptContext(lesson),
       country: lesson.homeChapter?.homeCourse?.country ?? undefined,
     },
+    visibility: lesson.visibility,
   };
 }
 

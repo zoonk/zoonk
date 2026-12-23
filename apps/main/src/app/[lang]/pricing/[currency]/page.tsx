@@ -1,6 +1,9 @@
-import { NotFoundPage, getNotFoundMetadata } from "@/components/errors/not-found-page";
 import { PricingPage, getPricingPageMetadata } from "@/components/pricing/pricing-page";
 import { PublicNotFound } from "@/components/public/public-not-found";
+import {
+  NotFoundPage,
+  getNotFoundMetadata,
+} from "@zoonk/learner-web/components/errors/not-found-page";
 import { BILLING_CURRENCIES, DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import { type Metadata } from "next";
 

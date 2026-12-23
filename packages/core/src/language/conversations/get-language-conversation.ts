@@ -3,7 +3,7 @@ import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { type CheckpointKind } from "../../sessions/brain-power";
-import { getSession } from "../../users/get-session";
+import { getLearnerSession } from "../../users/get-session";
 import { inLearnerScript } from "../reading-script/_utils/learner-script";
 import { deliverConversationView } from "./_utils/conversation-access";
 import { conversationLearnerText } from "./_utils/conversation-script";
@@ -18,9 +18,11 @@ export type OwnedConversation = {
 
 export async function findOwnedConversation({
   conversationId,
+  organizationId,
   userId,
 }: {
   conversationId: string;
+  organizationId?: string;
   userId: string;
 }): Promise<OwnedConversation | null> {
   if (!isUuid(conversationId)) {
@@ -29,7 +31,7 @@ export async function findOwnedConversation({
 
   const found = await prisma.languageConversation.findFirst({
     include: { chapter: { select: { id: true, title: true } }, studyBlock: true },
-    where: { id: conversationId, userId },
+    where: { id: conversationId, ...(organizationId && { goal: { organizationId } }), userId },
   });
 
   if (!found) {
@@ -53,14 +55,20 @@ export type LanguageConversationResult =
 export async function getLanguageConversation(
   conversationId: string,
 ): Promise<LanguageConversationResult> {
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };
   }
 
   const userId = session.user.id;
-  const owned = await findOwnedConversation({ conversationId, userId });
+
+  const owned = await findOwnedConversation({
+    conversationId,
+    organizationId: session.site?.organizationId,
+    userId,
+  });
+
   const conversation = await deliverConversationView({ owned, userId });
 
   if (!conversation) {

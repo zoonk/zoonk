@@ -1,6 +1,7 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
-import { readActiveGoal } from "../../learner/facts/learning-profile";
+import { type LearnerScope } from "../../learner/_utils/learner-scope";
+import { readAdmittedActiveGoal } from "../../learner/facts/learning-profile";
 import { readOpenedLessonGoal } from "../../learner/facts/lesson-progress-runs";
 import { type AppliedFigure } from "../teaching-change-contract";
 import { isDrawnForm } from "./figure-template";
@@ -17,20 +18,20 @@ export async function preferredForm(db: TransactionClient, goalId: string, userI
 }
 
 export async function appliedFigures({
+  learner: { organizationId, userId },
   lessonId,
   stepIds,
-  userId,
 }: {
+  learner: LearnerScope;
   lessonId: string;
   stepIds: string[];
-  userId: string;
 }): Promise<{ appliedFigures?: AppliedFigure[]; pendingChangeId?: string }> {
   if (stepIds.length === 0) {
     return {};
   }
 
-  const opened = await readOpenedLessonGoal(userId, lessonId);
-  const active = opened ? null : await readActiveGoal(userId);
+  const opened = await readOpenedLessonGoal(userId, lessonId, organizationId);
+  const active = opened ? null : await readAdmittedActiveGoal(userId);
   const goalId = opened ?? active?.id;
 
   const change = goalId && (await preferredForm(prisma, goalId, userId));

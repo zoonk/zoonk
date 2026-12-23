@@ -5,6 +5,7 @@ import {
 } from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
+import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { findOpenedVersion, findPlayableLessonRow } from "../../lesson-player/_utils/lesson-rows";
 import { findLastLessonFinish } from "../../lesson-player/_utils/lesson-runs";
 import { loadPlayableSteps } from "../../lesson-player/_utils/load-playable-steps";
@@ -17,10 +18,11 @@ import {
 } from "../../lesson-player/_utils/shown-step-options";
 import { isAnswerableStep } from "../../lesson-player/lesson-run";
 import { type PlayableLibraryStep } from "../../lesson-player/playable-lesson";
-import { visibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
+import { mistakesOf, visibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import { getAnsweredShowing, getMistakeShowing } from "../../mistakes/mistake-item";
 import { loadMistakeReplay } from "../../mistakes/mistake-replay";
 import { type LessonScopeContextInput } from "../contract";
+import { withoutDrawingRequests } from "./drawing-requests";
 import { findPrivateCheck, getAnswerContext } from "./library-answer-context";
 import { type QuestionLessonContext } from "./question-access";
 
@@ -33,7 +35,7 @@ function toStepContext({
 }): LessonQuestionStepContext {
   return {
     answerable: isAnswerableStep(step),
-    content: "exercise" in step ? step.exercise : step.content,
+    content: withoutDrawingRequests("exercise" in step ? step.exercise : step.content),
     kind: step.kind,
     sentence: null,
     stepNumber,
@@ -126,15 +128,17 @@ function getLessonPlace(
 
 async function buildMistakeContext({
   context,
+  learner,
   lesson,
-  userId,
 }: {
   context: Exclude<LessonScopeContextInput, { kind: "lesson" }>;
+  learner: LearnerScope;
   lesson: QuestionLessonContext;
-  userId: string;
 }) {
+  const { userId } = learner;
+
   const mistake = await prisma.mistake.findFirst({
-    where: { ...visibleMistakeWhere, id: context.mistakeId, userId },
+    where: { ...visibleMistakeWhere, ...mistakesOf(learner), id: context.mistakeId },
   });
 
   const replay = mistake ? await loadMistakeReplay({ mistake, userId }) : null;
@@ -209,15 +213,17 @@ async function buildMistakeContext({
 
 export async function buildLibraryQuestionContextSnapshot({
   context,
+  learner,
   lesson,
-  userId,
 }: {
   context: LessonScopeContextInput;
+  learner: LearnerScope;
   lesson: QuestionLessonContext;
-  userId: string;
 }) {
+  const { userId } = learner;
+
   if (context.kind !== "lesson" && context.mistakeId) {
-    return buildMistakeContext({ context, lesson, userId });
+    return buildMistakeContext({ context, learner, lesson });
   }
   // Use the learner's opened version even when a background check has replaced it.
   const [version, finishedAt] = await Promise.all([
@@ -226,7 +232,7 @@ export async function buildLibraryQuestionContextSnapshot({
       stepIds: getContextStepIds(context).filter((id) => isUuid(id)),
       userId,
     }),
-    findLastLessonFinish({ lessonId: lesson.id, userId }),
+    findLastLessonFinish({ ...learner, lessonId: lesson.id }),
   ]);
 
   const row = await findPlayableLessonRow({ lessonId: lesson.id, userId, version });
@@ -249,7 +255,7 @@ export async function buildLibraryQuestionContextSnapshot({
     shown && needsPrivateCheck(shown) ? loaded.find((step) => step.id === shown.id) : null;
 
   const recorded = full
-    ? await findPrivateCheck({ finishedAt, lessonId: lesson.id, stepId: full.id, userId })
+    ? await findPrivateCheck({ finishedAt, learner, lessonId: lesson.id, stepId: full.id })
     : null;
 
   const activeStep =

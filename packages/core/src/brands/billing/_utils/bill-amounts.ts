@@ -1,0 +1,54 @@
+import { BRAND_PRICES } from "@zoonk/brand-prices/amounts";
+import { MS_PER_DAY, MS_PER_HOUR, MS_PER_WEEK } from "@zoonk/utils/date";
+import { SUBSCRIPTION_CENTS } from "./company-plan";
+
+export const MICROS_PER_CENT = 10_000;
+export const MICROS_PER_DOLLAR = 1_000_000;
+
+export const SUBSCRIPTION_MICROS = BigInt(SUBSCRIPTION_CENTS * MICROS_PER_CENT);
+
+export const FINISHED_LESSON_MICROS = BRAND_PRICES.finishedLesson * MICROS_PER_CENT;
+
+/** Set aside while one lesson is written, enough for one that needs a round of fixes. */
+export const LESSON_HOLD_MICROS = 800_000;
+
+/**
+ * What one person can start in a day on a company's bill: plans, and lessons not written yet. A
+ * company has no limit unless it sets one, so one account can't run its bill up.
+ */
+export const PERSON_DAY_STARTS = { goal: 3, lesson: 10 } as const;
+
+/** What a new lesson takes from one person's day, or from a page's guests'. */
+export const LESSON_DAY_MICROS = 500_000;
+
+/** Room for one more person to start one new lesson. */
+export const NEW_LESSON_MICROS = BigInt(LESSON_HOLD_MICROS + FINISHED_LESSON_MICROS);
+
+/**
+ * What a hold is for, which starts its work key. A `call` ends with its first recorded call; a
+ * `finish` waits for a person to finish a lesson; any other ends with its workflow.
+ */
+export type HoldWork = "call" | "finish" | "goal" | "lesson" | "map" | "outline" | "system";
+
+/** Work that never said it ended gives its hold back after this long. */
+export const HOLD_LIFE_MS: Record<HoldWork, number> = {
+  call: MS_PER_HOUR,
+  finish: MS_PER_WEEK,
+  goal: MS_PER_DAY,
+  lesson: MS_PER_DAY,
+  map: MS_PER_DAY,
+  outline: MS_PER_DAY,
+  system: MS_PER_DAY,
+};
+
+export function toWorkKey(work: HoldWork, id: string): string {
+  return `${work}:${id}`;
+}
+
+export function toFinishKey({ lessonId, userId }: { lessonId: string; userId: string }): string {
+  return `${userId}:${lessonId}`;
+}
+
+export function toCents(micros: bigint): number {
+  return Number(micros / BigInt(MICROS_PER_CENT));
+}

@@ -1,45 +1,12 @@
 "use client";
 
-import { useFrameLearner } from "@/components/learner/learner-seed-provider";
-import { usePathname } from "@/i18n/navigation";
 import { getNotFoundSearchWord } from "@/lib/not-found-search-word";
-import { BuddyArt } from "@zoonk/learn/buddies/buddy-art";
-import { useBrowserValue } from "@zoonk/ui/hooks/use-browser-value";
+import { usePathname } from "@zoonk/learner-web/i18n/navigation";
 import { searchInCommandPalette } from "@zoonk/ui/lib/command-palette-event";
 import { cn } from "@zoonk/ui/lib/utils";
 import { SearchIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { Suspense } from "react";
-
-const BUDDY_CLASS = "[--buddy-height:8rem]";
-
-function LearnerBuddy() {
-  const learner = useFrameLearner();
-
-  if (learner.status === "not-loaded") {
-    return <span aria-hidden="true" className={cn(BUDDY_CLASS, "block h-(--buddy-height)")} />;
-  }
-
-  return (
-    <BuddyArt
-      buddy={learner.status === "ready" ? learner.summary.buddy : null}
-      className={BUDDY_CLASS}
-      expression="think"
-      fit="ink"
-    />
-  );
-}
-
-/** The learner's buddy, puzzled; the same room stays empty until it's known which buddy. */
-export function NotFoundBuddy() {
-  return (
-    <Suspense
-      fallback={<span aria-hidden="true" className={cn(BUDDY_CLASS, "block h-(--buddy-height)")} />}
-    >
-      <LearnerBuddy />
-    </Suspense>
-  );
-}
 
 function browserSearchWord() {
   return getNotFoundSearchWord(globalThis.location.pathname);
@@ -62,12 +29,6 @@ function SearchField({ word }: { word: string }) {
       </span>
     </button>
   );
-}
-
-/** The catalog can be rewritten to a shared 404 URL. Only the browser knows what was typed. */
-export function CatalogNotFoundSearch() {
-  const word = useBrowserValue(browserSearchWord, () => "");
-  return <SearchField word={word} />;
 }
 
 function PathSearchField() {

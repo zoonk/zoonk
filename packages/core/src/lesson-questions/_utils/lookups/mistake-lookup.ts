@@ -2,7 +2,7 @@ import "server-only";
 import { type GoalTutorLookUpResult } from "@zoonk/ai/tasks/tutor/goal-tutor-lookup";
 import { type Goal, prisma } from "@zoonk/db";
 import { getMistakeSkillIds, loadGoalPlan } from "../../../learner/_utils/goal-skill-graph";
-import { visibleMistakeWhere } from "../../../mistakes/_utils/visible-mistake";
+import { mistakesOf, visibleMistakeWhere } from "../../../mistakes/_utils/visible-mistake";
 import { readMistakeSnapshot } from "../../../mistakes/mistake-snapshot";
 import { loadNotebookSkillIds } from "../../../mistakes/notebook-skills";
 import { toIsoDate } from "../../../plans/path/plan-date";
@@ -36,7 +36,7 @@ async function loadAreaSkillIds({ area, goal }: { area: string; goal: Goal }) {
 
 async function loadSkillIds({ area, goal }: { area: string | null; goal: Goal }) {
   if (!area) {
-    return loadNotebookSkillIds({ goalId: goal.id, userId: goal.userId });
+    return loadNotebookSkillIds({ goal });
   }
 
   const [plan, areaSkillIds] = await Promise.all([
@@ -73,7 +73,7 @@ export async function lookUpMistakes({
       status: true,
     },
     take: SEARCHED_MISTAKES,
-    where: { ...visibleMistakeWhere, skillId: { in: skillIds }, userId: goal.userId },
+    where: { ...visibleMistakeWhere, ...mistakesOf(goal), skillId: { in: skillIds } },
   });
 
   const mistakes = rows

@@ -1,5 +1,4 @@
 import { prisma } from "@zoonk/db";
-import { isJsonObject } from "@zoonk/utils/json";
 import { type BetterAuthPlugin } from "better-auth";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { ACCESS_ERROR_CODES } from "../access-contract";
@@ -50,20 +49,14 @@ const guardPlusPurchase = createAuthMiddleware(async (context) => {
 });
 
 /**
- * A brand's slug and kind are in all its courses' public addresses. Moving or deleting a brand
- * needs a migration with redirects and cache expiry that doesn't exist yet.
+ * A company's team, name and address change only through core, which asks for a passkey: with the
+ * organization plugin's endpoints a session alone could invite an owner. The apps call none of them.
  */
-const guardBrandAddress = createAuthMiddleware(async (context) => {
-  const body: unknown = context.body;
-  const data = isJsonObject(body) ? body.data : null;
-  const sendsAddress = isJsonObject(data) && ("slug" in data || "kind" in data);
-
-  if (context.path === "/organization/delete" || sendsAddress) {
-    throw new APIError("FORBIDDEN", {
-      code: ACCESS_ERROR_CODES.brandAddressLocked,
-      message: "Brand addresses can't change here.",
-    });
-  }
+const guardCompany = createAuthMiddleware(async () => {
+  throw new APIError("FORBIDDEN", {
+    code: ACCESS_ERROR_CODES.companyChangesElsewhere,
+    message: "Companies can't change here.",
+  });
 });
 
 /**
@@ -140,9 +133,8 @@ export function accessGuardsPlugin() {
         },
         { handler: guardProfileUpdate, matcher: (context) => context.path === "/update-user" },
         {
-          handler: guardBrandAddress,
-          matcher: (context) =>
-            context.path === "/organization/update" || context.path === "/organization/delete",
+          handler: guardCompany,
+          matcher: (context) => context.path?.startsWith("/organization/") === true,
         },
       ],
     },

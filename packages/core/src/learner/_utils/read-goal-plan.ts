@@ -6,7 +6,7 @@ import {
   getLearningProfileCacheTag,
   getUserProgressCacheTag,
 } from "../../cache/tags";
-import { getSession } from "../../users/get-session";
+import { getLearnerSession } from "../../users/get-session";
 import { readSavedPlan } from "../facts/saved-plan";
 import { type GoalPlan, loadGoalPlan } from "./goal-skill-graph";
 
@@ -14,7 +14,7 @@ import { type GoalPlan, loadGoalPlan } from "./goal-skill-graph";
 export async function readGoalPlan(goalId: string): Promise<GoalPlan> {
   "use cache: private";
 
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return loadGoalPlan(goalId);

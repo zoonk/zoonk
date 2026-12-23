@@ -1,4 +1,22 @@
 {
+  "brandClaimCodeDisclaimer": "Didn’t ask for it? Ignore this email and don’t share the code.",
+  "brandClaimCodeExpiry": "It expires in 10 minutes.",
+  "brandClaimCodeIntro": "Your code to make {domain}’s page yours",
+  "brandClaimCodeSignsIn": "It also logs you in to Zoonk.",
+  "brandClaimCodeSubject": "{code} is your code for {domain}",
+  "brandClaimGranted": "We checked, and {company}’s page is yours now.",
+  "brandClaimGrantedSubject": "{company}’s page is yours",
+  "brandClaimKept": "We checked, and {company}’s page stays with the people who run it now. They can invite you to their team.",
+  "brandClaimKeptSubject": "About {company}’s page",
+  "brandClaimLost": "Someone proved they run {domain}, so {company}’s page is theirs now and you can’t open its dashboard anymore.",
+  "brandClaimLostPlan": "Its plan ended because the page isn’t yours anymore. One last bill covers what it used and isn’t paid yet. After that, the card won’t be charged again.",
+  "brandClaimLostSubject": "{company}’s page has a new owner",
+  "brandClaimOpen": "Open the page",
+  "brandClaimQuestions": "Think this is wrong? Reply to this email.",
+  "brandClaimReturned": "We checked again, and {company}’s page is yours, with what your team kept there. If you had a plan, subscribe again to get it back.",
+  "brandClaimReturnedSubject": "{company}’s page is yours again",
+  "brandClaimedNotice": "{email} now runs {company}’s learning page on Zoonk. If you don’t know them, open the page and prove you run {domain}. The page is yours right away.",
+  "brandClaimedNoticeSubject": "{email} runs {company}’s page on Zoonk",
   "checkoutMonthlyRenewal": "Plus renews automatically every month until you cancel. Cancel anytime in Settings › Subscription.",
   "checkoutYearlyRenewal": "Plus renews automatically every year until you cancel. Cancel anytime in Settings › Subscription.",
   "otpDisclaimer": "Didn’t ask for it? Ignore this email.",
@@ -23,5 +41,9 @@
   "plusTwiceIntro": "You just subscribed to Zoonk Plus, but your account already had Plus, so you’re now paying twice.",
   "plusTwiceSubject": "You’re paying for Zoonk Plus twice",
   "plusWebEndedBesideApple": "You already have Zoonk Plus through the App Store, so we canceled the Plus you bought on our website.",
-  "plusWebEndedBesideGoogle": "You already have Zoonk Plus through Google Play, so we canceled the Plus you bought on our website."
+  "plusWebEndedBesideGoogle": "You already have Zoonk Plus through Google Play, so we canceled the Plus you bought on our website.",
+  "teamInvitationAction": "Join the team",
+  "teamInvitationExpiry": "This invitation works for 7 days.",
+  "teamInvitationIntro": "{inviter} invited you to work on {company}’s learning page.",
+  "teamInvitationSubject": "Join {company} on Zoonk"
 }

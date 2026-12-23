@@ -294,10 +294,16 @@ msgid "Show solution"
 msgstr "풀이 보기"
 
 #: src/activities/_sandbox/hint-surface.tsx
+#: src/activities/_sandbox/sandbox-run-bar.tsx
 #: src/lesson/steps/practice-view.tsx
 msgctxt "-37-LF"
 msgid "Solution"
 msgstr "해답"
+
+#: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "HMjFqq"
+msgid "{runtime} code doesn’t run in a preview."
+msgstr "미리 보기에서는 {runtime} 코드가 실행되지 않아요."
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
 msgctxt "sPp3x1"

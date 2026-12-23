@@ -11,30 +11,29 @@ import { uploadImage } from "../../../images/upload-image";
 import {
   type LibraryProvenance,
   createOrFindByIdentity,
-  toLibraryVisibility,
   toProvenanceData,
 } from "../../_utils/library-rows";
+import { type PrivateTo, getPrivateReaderId, toPrivateColumns } from "../../private-to";
 
 const IMAGE_MIME_TYPE = "image/webp";
 
 const IMAGE_FILE_NAME = "step.webp";
 
-type ImageAssetInput = {
+type ImageAssetInput = PrivateTo & {
   alt: string | null;
   reuseKey: string;
   prompt: string;
   scene: ImageScene;
   palette: string;
   language: string | null;
-  ownerId: string | null;
   provenance: LibraryProvenance;
 };
 
-function getImageUpload(ownerId: string | null) {
-  return ownerId
+function getImageUpload(readerId: string | null) {
+  return readerId
     ? {
         access: "private" as const,
-        fileName: `${getPrivateImageFolder(ownerId)}${IMAGE_FILE_NAME}`,
+        fileName: `${getPrivateImageFolder(readerId)}${IMAGE_FILE_NAME}`,
       }
     : { access: "public" as const, fileName: `library/images/${IMAGE_FILE_NAME}` };
 }
@@ -46,10 +45,10 @@ function getImageUpload(ownerId: string | null) {
  */
 export async function uploadImageFile({
   image,
-  ownerId,
+  readers,
 }: {
   image: Uint8Array;
-  ownerId: string | null;
+  readers: PrivateTo;
 }) {
   const { data: optimized, error: optimizeError } = await optimizeImage({
     background: "white",
@@ -62,7 +61,7 @@ export async function uploadImageFile({
 
   const [{ height, width }, upload] = await Promise.all([
     sharp(optimized).metadata(),
-    uploadImage({ ...getImageUpload(ownerId), image: optimized }),
+    uploadImage({ ...getImageUpload(getPrivateReaderId(readers)), image: optimized }),
   ]);
 
   if (upload.error) {
@@ -83,7 +82,7 @@ function saveAsset({
   input: ImageAssetInput;
   loadFile: () => Promise<ImageAssetFile>;
 }): Promise<{ created: boolean; row: MediaAsset }> {
-  assertIdentityKeyScope({ key: input.reuseKey, ownerId: input.ownerId });
+  assertIdentityKeyScope({ key: input.reuseKey, ownerId: getPrivateReaderId(input) });
 
   return createOrFindByIdentity({
     create: async () => {
@@ -102,7 +101,7 @@ function saveAsset({
           scene: input.scene,
           styleVersion: IMAGE_STYLE_VERSION,
           ...file,
-          ...toLibraryVisibility(input.ownerId),
+          ...toPrivateColumns(input),
           ...toProvenanceData(input.provenance),
         },
       });
@@ -115,7 +114,7 @@ export function saveImageAsset({ image, ...input }: ImageAssetInput & { image: U
   return saveAsset({
     checkOwedAt: new Date(),
     input,
-    loadFile: () => uploadImageFile({ image, ownerId: input.ownerId }),
+    loadFile: () => uploadImageFile({ image, readers: input }),
   });
 }
 

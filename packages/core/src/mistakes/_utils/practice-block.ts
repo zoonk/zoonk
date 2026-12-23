@@ -1,20 +1,30 @@
 import "server-only";
 import { type Mistake, type TransactionClient, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
+import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { loadMistakeReplays } from "../mistake-replay";
 import { readPracticeMistakeId } from "./practice-claim";
 import { openVisibleMistakeWhere } from "./visible-mistake";
 
-export async function findPracticeBlock({ blockId, userId }: { blockId: string; userId: string }) {
+export async function findPracticeBlock({
+  blockId,
+  learner: { organizationId, userId },
+}: {
+  blockId: string;
+  learner: LearnerScope;
+}) {
   if (!isUuid(blockId)) {
     return null;
   }
 
   const block = await prisma.studySessionBlock.findFirst({
     include: { session: { include: { goal: true } } },
-    where: { id: blockId, session: { userId } },
+    where: {
+      id: blockId,
+      session: { ...(organizationId && { goal: { organizationId } }), userId },
+    },
   });
 
   if (!block) {

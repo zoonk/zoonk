@@ -62,7 +62,7 @@ export async function prepareQuestionBlock({
       block.kind !== "produce" &&
       getSavedQuestionIds(payload).length === 0 &&
       itemIds.length > 0 &&
-      (await countAskableQuestions({ db, itemIds })) === 0
+      (await countAskableQuestions({ db, itemIds, userId })) === 0
     ) {
       return "emptyBlock";
     }
@@ -77,7 +77,7 @@ export async function prepareQuestionBlock({
   // Judge checkpoints against questions still askable, rather than deleted or unavailable questions.
   const questions =
     payload.checkpoint && answered < itemIds.length
-      ? await countAskableQuestions({ answeredItemIds: answeredIds, db, itemIds })
+      ? await countAskableQuestions({ answeredItemIds: answeredIds, db, itemIds, userId })
       : itemIds.length;
 
   if (

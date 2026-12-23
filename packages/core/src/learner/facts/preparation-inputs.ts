@@ -4,7 +4,7 @@ import { getLearnerModelCacheTag, getUserSubscriptionCacheTag } from "../../cach
 import { readLearnerExamBlueprint } from "../../library/exams/read-exam-blueprint";
 import { loadPreparationInputs } from "../../preparation/_utils/load-preparation-inputs";
 import { readGoalPlan } from "../_utils/read-goal-plan";
-import { readOwnedGoal } from "./owned-goal";
+import { readAdmittedGoal } from "./owned-goal";
 import { getRequestInstant } from "./request-instant";
 import { readSavedPlan } from "./saved-plan";
 import { readActiveSubscription } from "./subscription";
@@ -16,7 +16,7 @@ export async function readPreparationInputs(userId: string, goalId: string) {
   cacheTag(getLearnerModelCacheTag(userId), getUserSubscriptionCacheTag(userId));
 
   const [goal, savedPlan, subscription, now] = await Promise.all([
-    readOwnedGoal(userId, goalId),
+    readAdmittedGoal(userId, goalId),
     readSavedPlan(userId, goalId),
     readActiveSubscription(userId),
     getRequestInstant(),

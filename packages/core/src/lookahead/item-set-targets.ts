@@ -8,6 +8,7 @@ import { readLearnerExamContent } from "../library/exams/words/learner-exam";
 import { readItemSetTitle } from "../library/items/item-set-content";
 import { ITEM_WRITING_SKILL_SELECT } from "../library/items/item-writing-skill";
 import { listPastQuestionExamples } from "../library/items/past-question-examples";
+import { LIBRARY_BANK } from "../library/items/question-bank";
 import { loadUsedSituations } from "../library/items/used-situations";
 import { getSkillArea } from "../plans/path/graph-areas";
 import { readItemExamPlan, toItemExam } from "./item-exam";
@@ -96,6 +97,7 @@ export async function pickItemSetTargets({
   }
 
   const usedSituations = await loadUsedSituations({
+    bank: LIBRARY_BANK,
     examBlueprintId: blueprint.id,
     includeMockReserve: true,
     skillIds: targets.flatMap((target) => target.skills.map((skill) => skill.id)),

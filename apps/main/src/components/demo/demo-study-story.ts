@@ -1,7 +1,7 @@
 import "server-only";
-import { getAppLocale } from "@/i18n/locale";
 import { getLocaleExampleSet } from "@/lib/public/examples/locale-example-sets";
 import { type UnderstoodGoalView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getExtracted } from "next-intl/server";
 
 /** A file someone attaches, and the goal Zoonk read from it with it. */
@@ -86,6 +86,7 @@ export async function getUnderstoodStory(sample: SampleFile): Promise<DemoUnders
       draft: { displayName: title, kind: "learn", language, prompt: goal, title },
       examDates: [],
       instrumentChoices: [],
+      job: null,
       languageAim: null,
       regionChoices: [],
       scriptChoices: [],

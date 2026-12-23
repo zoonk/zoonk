@@ -1,5 +1,6 @@
 import { prisma } from "@zoonk/db";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
+import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import {
   studySessionBlockFixture,
   studySessionFixture,
@@ -17,7 +18,12 @@ import { takeTestOut } from "../_test-utils/test-out";
 async function setup() {
   freezeClock();
   vi.setSystemTime(new Date("2026-10-13T04:00:00Z"));
-  const fixture = await signedInCourseGoal();
+  const [fixture, library] = await Promise.all([signedInCourseGoal(), aiOrganizationFixture()]);
+
+  await prisma.course.update({
+    data: { organizationId: library.id },
+    where: { id: fixture.course.id },
+  });
 
   await prisma.goal.update({
     data: { timezone: "America/Sao_Paulo" },

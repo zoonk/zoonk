@@ -4,43 +4,47 @@
 /// such as its search fees. Null can mean the provider reported no usage or the model has no price.
 /// Rows outlive their learner and goal, so totals stay whole.
 model AiCall {
-  id               String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  task             String
-  model            String
-  requestedModel   String   @map("requested_model")
-  provider         String
+  id                  String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  task                String
+  model               String
+  requestedModel      String   @map("requested_model")
+  provider            String
   /// `flex` or `priority`; null for the standard tier.
-  serviceTier      String?  @map("service_tier") @db.VarChar(10)
+  serviceTier         String?  @map("service_tier") @db.VarChar(10)
   /// `byok` when our provider key paid for the call, `system` when the gateway's credits did.
-  credential       String?  @db.VarChar(10)
-  promptVersion    String   @map("prompt_version")
-  runId            String   @map("run_id")
-  traceId          String?  @map("trace_id")
-  userId           String?  @map("user_id") @db.Uuid
-  user             User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
-  goalId           String?  @map("goal_id") @db.Uuid
-  goal             Goal?    @relation(fields: [goalId], references: [id], onDelete: SetNull)
-  contentScope     String   @map("content_scope") @db.VarChar(10)
-  inputTokens      Int      @default(0) @map("input_tokens")
-  cacheReadTokens  Int      @default(0) @map("cache_read_tokens")
-  cacheWriteTokens Int      @default(0) @map("cache_write_tokens")
-  outputTokens     Int      @default(0) @map("output_tokens")
-  reasoningTokens  Int      @default(0) @map("reasoning_tokens")
-  audioSeconds     Float?   @map("audio_seconds")
-  characters       Int?
-  images           Int?
-  costUsd          Float?   @map("cost_usd")
-  gatewayCostUsd   Float?   @map("gateway_cost_usd")
-  latencyMs        Int      @map("latency_ms")
+  credential          String?  @db.VarChar(10)
+  promptVersion       String   @map("prompt_version")
+  runId               String   @map("run_id")
+  traceId             String?  @map("trace_id")
+  userId              String?  @map("user_id") @db.Uuid
+  user                User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  goalId              String?  @map("goal_id") @db.Uuid
+  goal                Goal?    @relation(fields: [goalId], references: [id], onDelete: SetNull)
+  contentScope        String   @map("content_scope") @db.VarChar(10)
+  /// The company that pays for the call, decided when its work was admitted and never worked out
+  /// later. A plain id. Null when Zoonk or the learner's plan pays.
+  payerOrganizationId String?  @map("payer_organization_id") @db.Uuid
+  inputTokens         Int      @default(0) @map("input_tokens")
+  cacheReadTokens     Int      @default(0) @map("cache_read_tokens")
+  cacheWriteTokens    Int      @default(0) @map("cache_write_tokens")
+  outputTokens        Int      @default(0) @map("output_tokens")
+  reasoningTokens     Int      @default(0) @map("reasoning_tokens")
+  audioSeconds        Float?   @map("audio_seconds")
+  characters          Int?
+  images              Int?
+  costUsd             Float?   @map("cost_usd")
+  gatewayCostUsd      Float?   @map("gateway_cost_usd")
+  latencyMs           Int      @map("latency_ms")
   /// Null while the call is pending (id matches runId) and on historical rows without an outcome.
   /// A failed run keeps any usage its provider reported.
-  failed           Boolean?
-  createdAt        DateTime @default(now()) @map("created_at")
+  failed              Boolean?
+  createdAt           DateTime @default(now()) @map("created_at")
 
   @@index([createdAt])
   @@index([task, createdAt])
   @@index([userId, createdAt])
   @@index([goalId])
   @@index([runId])
+  @@index([payerOrganizationId, createdAt], map: "ai_calls_payer_organization_id_created_at_idx", where: raw("payer_organization_id IS NOT NULL"))
   @@map("ai_calls")
 }

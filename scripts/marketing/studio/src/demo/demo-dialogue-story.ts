@@ -1,6 +1,6 @@
 import "server-only";
 import { getExampleTargetLanguage } from "@/components/demo/demo-certificate-story";
-import { getAppLocale } from "@/i18n/locale";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { type ReplyConversation } from "@zoonk/player/preview/preview-replies";
 import { getExtracted } from "next-intl/server";
 import { type DemoLessonStory } from "./demo-exam-lesson";

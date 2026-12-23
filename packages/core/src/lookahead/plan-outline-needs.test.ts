@@ -86,6 +86,7 @@ describe(listPlanOutlineNeeds, () => {
           language: "en",
           ownerId: user.id,
           targetLanguage: null,
+          teamId: null,
         },
       },
       {
@@ -100,6 +101,7 @@ describe(listPlanOutlineNeeds, () => {
           language: "pt",
           ownerId: null,
           targetLanguage: null,
+          teamId: null,
         },
       },
     ]);
@@ -286,6 +288,7 @@ describe(toPlanCourseScope, () => {
   const course = {
     id: "course",
     language: "en",
+    organizationId: null,
     targetLanguage: null,
     userId: null,
     visibility: "public" as const,

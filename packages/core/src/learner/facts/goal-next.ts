@@ -19,7 +19,7 @@ import { getStudyTimeZone } from "../_utils/goal-time-zone";
 import { readGoalPlan } from "../_utils/read-goal-plan";
 import { listToConfirm } from "../_utils/skill-claims";
 import { readClaimEvents } from "./claim-events";
-import { readOwnedGoal } from "./owned-goal";
+import { readAdmittedGoal } from "./owned-goal";
 import { readPracticeMistakes } from "./practice-mistakes";
 import { readPreparationInputs } from "./preparation-inputs";
 import { getRequestInstant } from "./request-instant";
@@ -41,7 +41,7 @@ export async function readStudyZone(userId: string, goalId: string, timeZone?: s
   "use cache: private";
 
   tagGoalDay(userId);
-  const [goal, now] = await Promise.all([readOwnedGoal(userId, goalId), getRequestInstant()]);
+  const [goal, now] = await Promise.all([readAdmittedGoal(userId, goalId), getRequestInstant()]);
   return getStudyTimeZone({ goal, now, timeZone });
 }
 
@@ -60,7 +60,7 @@ async function readGoalPathContext(userId: string, goalId: string, timeZone: str
   tagGoalDay(userId);
 
   const [saved, now, plan] = await Promise.all([
-    readOwnedGoal(userId, goalId),
+    readAdmittedGoal(userId, goalId),
     getRequestInstant(),
     readSavedPlan(userId, goalId),
   ]);
@@ -138,7 +138,7 @@ export async function readGoalMissionPicks(userId: string, goalId: string, timeZ
 
   tagGoalDay(userId);
 
-  const [goal, now] = await Promise.all([readOwnedGoal(userId, goalId), getRequestInstant()]);
+  const [goal, now] = await Promise.all([readAdmittedGoal(userId, goalId), getRequestInstant()]);
 
   if (!goal) {
     return [];

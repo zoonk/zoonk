@@ -5,6 +5,7 @@ import { type CourseLevel, prisma } from "@zoonk/db";
 import { toProvenanceData } from "../../library/_utils/library-rows";
 import { type CurriculumScope } from "../../library/curriculum/curriculum-scope";
 import { resolveScopeSkills } from "../../library/curriculum/resolve-lesson-skills";
+import { isPrivateScope, toCourseReaders } from "../../library/private-to";
 import { type AddedSkill } from "../plan-contract";
 import { type PlanContext } from "./plan-context";
 
@@ -42,7 +43,13 @@ function findAnchorSkillIds({ context, count }: { context: PlanContext; count: n
 async function loadTopicScope(goal: PlanContext["goal"]): Promise<CurriculumScope> {
   const course = goal.primaryCourseId
     ? await prisma.course.findUnique({
-        select: { language: true, targetLanguage: true },
+        select: {
+          language: true,
+          organizationId: true,
+          targetLanguage: true,
+          userId: true,
+          visibility: true,
+        },
         where: { id: goal.primaryCourseId },
       })
     : null;
@@ -52,6 +59,7 @@ async function loadTopicScope(goal: PlanContext["goal"]): Promise<CurriculumScop
     language: course?.language ?? goal.language,
     ownerId: null,
     targetLanguage: course?.targetLanguage ?? goal.targetLanguage,
+    teamId: course && toCourseReaders(course).teamId,
   };
 }
 
@@ -119,7 +127,11 @@ export async function toTopicSkills({
   const levels = await loadAnchorLevels(anchors);
 
   const skillIds = await resolveScopeSkills({
-    analytics: { contentScope: "shared", distinctId: context.goal.userId, goalId: context.goal.id },
+    analytics: {
+      contentScope: isPrivateScope(scope) ? "personal" : "shared",
+      distinctId: context.goal.userId,
+      goalId: context.goal.id,
+    },
     provenance: named.provenance,
     scope,
     skills: named.topics.map((topic, index) => ({

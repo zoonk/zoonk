@@ -74,10 +74,17 @@ struct LearnerGoal: Equatable, Identifiable, Sendable {
   var suggestedCountries: [CountryChoice] = []
   var audience: GoalAudience? = nil
   var rebuild = GoalRebuild.none
+  /// The company whose plan it is; nil for a goal of the learner's own.
+  var company: GoalCompany? = nil
 
   func opens(for courseID: String) -> Bool {
     status == .active && kind != .explain
       && (startCourseIDs?.contains(courseID) ?? (self.courseID == courseID))
+  }
+
+  /// The goal's name with whose plan it is, which its mark says only by sight.
+  var spokenName: String {
+    company.map { [displayName, $0.brand.name].joined(separator: ", ") } ?? displayName
   }
 
   enum Kind: String, Sendable {
@@ -93,6 +100,13 @@ struct LearnerGoal: Equatable, Identifiable, Sendable {
     case completed
     case paused
   }
+}
+
+struct GoalCompany: Equatable, Sendable {
+  let brand: Brand
+  /// When the company pays for this goal's lessons again: its month's limit stopped them, so until
+  /// then they're on the learner's own plan. Nil at any other time.
+  let lessonsBackAt: Date?
 }
 
 /// A goal typed with the learner's goals that their plan didn't start, kept so it starts without
@@ -322,7 +336,8 @@ func makeLearnerSummary(_ summary: Components.Schemas.LearnerSummary) -> Learner
         examplesCountry: CountryChoice(goal.examplesCountry),
         suggestedCountries: .init(suggested: goal.suggested),
         audience: GoalAudience(goal.audience),
-        rebuild: GoalRebuild(rawValue: goal.rebuild.rawValue) ?? .none)
+        rebuild: GoalRebuild(rawValue: goal.rebuild.rawValue) ?? .none,
+        company: goal.company.map { GoalCompany($0.value1) })
     },
     homeCountry: summary.homeCountry,
     identity: LearnerIdentity(
@@ -356,6 +371,17 @@ func makeLearnerSummary(_ summary: Components.Schemas.LearnerSummary) -> Learner
         id: goal.id, input: goal.input.value1, locked: goal.locked, displayName: goal.displayName,
         languageFlag: goal.languageFlag)
     })
+}
+
+extension GoalCompany {
+  fileprivate init(_ company: Components.Schemas.LearnerSummaryCompany) {
+    self.init(
+      brand: Brand(
+        id: company.slug, slug: company.slug, name: company.name, kind: .company,
+        logoURL: company.logo.flatMap(URL.init(string:)),
+        color: company.color.flatMap(BrandColor.init(hex:))),
+      lessonsBackAt: company.lessonsBackAt.map(dateFromEpochMilliseconds))
+  }
 }
 
 extension LearnerSummary {

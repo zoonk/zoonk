@@ -1,7 +1,8 @@
 import { getBrowserLocale } from "@/i18n/locale";
+import { CONNECT_PATH } from "@zoonk/auth/brand-access-contract";
 import { getRouterPayloadFallback } from "@zoonk/core/navigation/document-route";
 import { getSession } from "@zoonk/core/users/get-session";
-import { MAIN_URL } from "@zoonk/utils/url";
+import { API_URL, MAIN_URL } from "@zoonk/utils/url";
 import { type NextRequest } from "next/server";
 import {
   getLoginHref,
@@ -12,6 +13,10 @@ import {
 import { createOneTimeTokenUrl, isTrustedRedirect } from "./handoff";
 
 const MAIN_APP_LOGIN_URL = new URL("/login", MAIN_URL).toString();
+
+function isConnectPage(address: string): boolean {
+  return address.startsWith(`${new URL(CONNECT_PATH, API_URL).toString()}?`);
+}
 
 function redirectTo(location: string): Response {
   return new Response(null, {
@@ -51,6 +56,11 @@ export async function GET(request: NextRequest) {
 
   if (!redirectTarget) {
     return redirectTo(MAIN_APP_LOGIN_URL);
+  }
+
+  // It's on this host, where the person just signed in, so it needs no token to know them.
+  if (isConnectPage(redirectTarget)) {
+    return redirectTo(redirectTarget);
   }
 
   const handoff = await createOneTimeTokenUrl(redirectTarget);

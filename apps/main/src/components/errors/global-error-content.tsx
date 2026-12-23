@@ -1,5 +1,6 @@
 "use client";
 
+import { PageErrorMessage } from "@zoonk/learner-web/components/errors/page-error-message";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { readCookie } from "@zoonk/utils/cookies";
 import { isJsonObject } from "@zoonk/utils/json";
@@ -13,7 +14,6 @@ import {
 import { NextIntlClientProvider, useExtracted } from "next-intl";
 import NextError from "next/error";
 import { useEffect, useState } from "react";
-import { PageErrorMessage } from "./page-error-message";
 import "@/app/utilities.css";
 
 type Catalog = { locale: SupportedLocale; messages: Record<string, unknown> };

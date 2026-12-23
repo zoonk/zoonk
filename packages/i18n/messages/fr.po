@@ -11,11 +11,6 @@ msgctxt "-8iIYU"
 msgid "Reasoning: {arg1}"
 msgstr "Raisonnement : {arg1}"
 
-#. TalkBack's name for a Copy button. %1$s is the field it copies, such as "Credential ID".
-msgctxt "-FMcnp"
-msgid "Copy {arg1}"
-msgstr "Copier {arg1}"
-
 #. What the buddy wears: diamond glasses
 msgctxt "-FQPSA"
 msgid "Diamond glasses"
@@ -142,11 +137,6 @@ msgctxt "0pjBaX"
 msgid "{count, plural, one {Review: you can change # more answer.} other {Review: you can change # more answers.}}"
 msgstr "{count, plural, one {Vérification : tu peux encore modifier # réponse.} many {Vérification : tu peux encore modifier # réponses.} other {Vérification : tu peux encore modifier # réponses.}}"
 
-#. The blue belt's color, under it on the belt rack
-msgctxt "0pjvhn"
-msgid "Blue"
-msgstr "Bleue"
-
 #. On Today's row of free lessons, beside their cells: how many are left, as in "2 left".
 msgctxt "0sGlTF"
 msgid "{count, plural, one {{arg1} left} other {{arg1} left}}"
@@ -258,11 +248,6 @@ msgstr "{arg1} victoires"
 msgctxt "2xPnu0"
 msgid "A new badge!"
 msgstr "Un nouveau badge !"
-
-#. The goal field for VoiceOver
-msgctxt "2y6XA1"
-msgid "Your goal"
-msgstr "Ton objectif"
 
 #. What personalizing asks: the plan's questions and a language's level test
 #. A language goal's optional questions and its level test, as one fact in a line such as "2 questions and a short test · Optional".
@@ -640,6 +625,11 @@ msgstr "**{arg1}** sur **{arg2}** justes"
 msgctxt "8e8lRB"
 msgid "Baby"
 msgstr "Bébé"
+
+#. Read by screen readers on the spinner at the end of the list.
+msgctxt "8tBbDR"
+msgid "Loading more brands…"
+msgstr "Chargement d’autres marques…"
 
 #. Under an exam's days, in its last 30: how long until it
 msgctxt "8wq5UZ"
@@ -1092,11 +1082,6 @@ msgctxt "I2fLzl"
 msgid "from {arg1} ({arg2}) to {arg3} ({arg4})"
 msgstr "de {arg1} ({arg2}) à {arg3} ({arg4})"
 
-#. Leaves a course or chapter page whose content no longer exists.
-msgctxt "I3UdRI"
-msgid "Go back"
-msgstr "Retour"
-
 #. %1$s is a count of days, such as "12 days"; %2$s a count of mock exams, such as "3 mock exams".
 msgctxt "IDUCC0"
 msgid "{arg1} of study and {arg2} done."
@@ -1206,11 +1191,6 @@ msgctxt "Jjcds_"
 msgid "Manage in App Store"
 msgstr "Gérer dans l’App Store"
 
-#. Goes to the deck's previous map
-msgctxt "K3BPUm"
-msgid "Previous"
-msgstr "Précédent"
-
 #. Shown for a subject the learner's plan doesn't have
 msgctxt "K4yXmH"
 msgid "This subject isn’t in your plan"
@@ -1239,11 +1219,6 @@ msgstr "Développer"
 msgctxt "KIg-gU"
 msgid "{arg1} by {arg2}. {arg3}"
 msgstr "{arg1} par {arg2}. {arg3}"
-
-#. The black belt's color, under it on the belt rack
-msgctxt "KLVBUu"
-msgid "Black"
-msgstr "Noire"
 
 #. How much of the plan is done, its share drawn large, like "3% done"
 msgctxt "KYWfFz"
@@ -1591,6 +1566,7 @@ msgstr "Pistons {arg1}"
 #. Spoken for a goal's slot: the goal's name, then the language and country the learner chose, such as “Spanish (Argentina)”
 #. The chapters done, then the ones the learner already knew, on the line they fold under
 #. Read by TalkBack for a goal whose language has a chosen country: %1$s is the goal's title, %2$s the language as that country speaks it, such as "Spanish (Argentina)".
+#. Read by TalkBack for a goal started with a company, whose mark is beside it: %1$s is the goal's title, %2$s the company's name.
 #. TalkBack reads a row's state, then whether it's open: "Studied, Expanded".
 #. A genotype and the trait it shows, for TalkBack, like "Pp, Purple".
 #. TalkBack reads the certificate's picture: what it certifies, then the day it was earned, such as "Ana Souza completed Python, November 3, 2026".
@@ -2138,12 +2114,6 @@ msgctxt "Yvq_iZ"
 msgid "{count, plural, one {{arg1} lesson} other {{arg1} lessons}}"
 msgstr "{count, plural, one {{arg1} leçon} many {{arg1} leçons} other {{arg1} leçons}}"
 
-#. VoiceOver action on a step to order
-#. Moves a corner down
-msgctxt "Yx6LnQ"
-msgid "Move down"
-msgstr "Déplacer vers le bas"
-
 #. VoiceOver action moving a calendar's picked day a week earlier
 msgctxt "Z3bV8z"
 msgid "Previous week"
@@ -2547,6 +2517,11 @@ msgctxt "dUNs7Y"
 msgid "{count, plural, one {# question left} other {# questions left}}"
 msgstr "{count, plural, one {Encore # question} many {Encore # questions} other {Encore # questions}}"
 
+#. The list of brands didn't load
+msgctxt "dW0m_F"
+msgid "Brands didn’t load"
+msgstr "Les marques ne se sont pas chargées"
+
 msgctxt "dYzgUy"
 msgid "Mind map saved"
 msgstr "Carte mentale enregistrée"
@@ -2773,10 +2748,6 @@ msgctxt "hQgTIk"
 msgid "{count, plural, one {about {arg1} of {arg2} line · the end won’t be read} other {about {arg1} of {arg2} lines · the end won’t be read}}"
 msgstr "{count, plural, one {environ {arg1} lignes sur {arg2} · la fin ne sera pas lue} many {environ {arg1} lignes sur {arg2} · la fin ne sera pas lue} other {environ {arg1} lignes sur {arg2} · la fin ne sera pas lue}}"
 
-msgctxt "hRaKp6"
-msgid "Website"
-msgstr "Site web"
-
 #. The reader opened on a tab without maps that open
 msgctxt "h_Amyt"
 msgid "No mind maps to study here yet."
@@ -2916,13 +2887,6 @@ msgctxt "kUI1e2"
 msgid "{count, plural, one {{arg1} idea to take from this lesson} other {{arg1} ideas to take from this lesson}}"
 msgstr "{count, plural, one {{arg1} idée à retenir de cette leçon} many {{arg1} idées à retenir de cette leçon} other {{arg1} idées à retenir de cette leçon}}"
 
-#. VoiceOver action on a step to order
-#. Moves a corner up
-#. TalkBack actions that move a row of a list one place.
-msgctxt "kXXRv5"
-msgid "Move up"
-msgstr "Déplacer vers le haut"
-
 #. Title shown when restore finds no eligible App Store purchases
 msgctxt "kfjwBY"
 msgid "No purchases found"
@@ -2936,11 +2900,6 @@ msgstr "Agrandir"
 msgctxt "kj0qlC"
 msgid "Speaking practice calls, fewer than with Plus (exam speaking tasks come with Plus)"
 msgstr "Appels pour t’entraîner à l’expression orale, moins nombreux qu’avec Plus (les tâches d’expression orale des examens sont incluses avec Plus)"
-
-#. At the end of the “Through the website” row when the last renewal payment failed: opens the website to fix it.
-msgctxt "kqT3Qa"
-msgid "Update payment"
-msgstr "Mettre à jour le paiement"
 
 #. Estimated points on a written answer or part, the range in bold drawn large and the words small, like “54–61 of 100”.
 msgctxt "kycF45"
@@ -3004,11 +2963,6 @@ msgstr "{count, plural, one {Forme # groupe de même taille de chaque côté} ot
 msgctxt "mfc_vv"
 msgid "Nothing to skip"
 msgstr "Rien à passer"
-
-#. The orange belt's color, under it on the belt rack
-msgctxt "mkzroM"
-msgid "Orange"
-msgstr "Orange"
 
 #. The system asks for the camera with this reason.
 msgctxt "mvENMJ"
@@ -3236,10 +3190,6 @@ msgstr "Tu t’entraînes tous les {arg1} cours de ton plan, chaque brouillon é
 msgctxt "slmYqX"
 msgid "Take the Focus test"
 msgstr "Passer le Test de priorités"
-
-msgctxt "soOLl6"
-msgid "Confirm it’s you"
-msgstr "Confirme ton identité"
 
 #. Title shown when a subject failed to load
 msgctxt "svMqus"
@@ -3557,11 +3507,6 @@ msgstr "{count, plural, one {Il en reste {arg1} pour aujourd’hui} many {Il en 
 msgctxt "wtgx15"
 msgid "Ask {arg1}. {arg2} can explain this another way."
 msgstr "Demander à {arg1}. {arg2} peut te l’expliquer autrement."
-
-#. The green belt's color, under it on the belt rack
-msgctxt "wvaKiU"
-msgid "Green"
-msgstr "Verte"
 
 #. Two atoms and the bond between them, like "Carbon 1 and Oxygen 1: no bond."
 msgctxt "wwye0M"

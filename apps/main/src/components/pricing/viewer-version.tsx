@@ -1,6 +1,6 @@
 "use client";
 
-import { useLearnerSummary } from "@/lib/learner/use-learner-summary";
+import { useLearnerSummary } from "@zoonk/learner-web/lib/learner/use-learner-summary";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type ReactNode } from "react";
 import { type PlusViewerState } from "./plus-plan";

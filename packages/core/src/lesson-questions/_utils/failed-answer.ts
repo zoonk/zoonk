@@ -1,20 +1,24 @@
 import "server-only";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag } from "../../cache/tags";
+import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
+import { questionsOf } from "./questions-of";
 
 /** `givesBack` returns the tutor message the question was charged, in the same write. */
 export async function markClaimedLessonQuestionAnswerFailed({
   givesBack = false,
+  learner,
   questionId,
   revision,
-  userId,
 }: {
   givesBack?: boolean;
+  learner: LearnerScope;
   questionId: string;
   revision: number;
-  userId: string;
 }) {
+  const { userId } = learner;
+
   const updated = await writeLearnerChange({ userId }, async (tx) => {
     const failed = await tx.lessonQuestion.updateMany({
       data: { status: "failed" },
@@ -22,7 +26,7 @@ export async function markClaimedLessonQuestionAnswerFailed({
         generationRevision: revision,
         id: questionId,
         status: "running",
-        thread: { userId },
+        ...questionsOf(learner),
       },
     });
 

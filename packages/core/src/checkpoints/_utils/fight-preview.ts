@@ -1,5 +1,6 @@
 import "server-only";
 import { loadListeningSkillIds } from "../../exams/listening/listening-skills";
+import { loadQuestionBank } from "../../library/items/load-question-bank";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { loadPathFacts } from "../../stops/_utils/path-facts";
 import { planStopBlock } from "../../stops/_utils/stop-blocks";
@@ -30,6 +31,7 @@ export async function loadFightPreview({
   const { skillIds } = readBlockPayload(plan.block);
 
   const questions = await loadFightQuestions({
+    bank: await loadQuestionBank({ goal, graph: facts?.graph }),
     examBlueprintId: goal.examBlueprintId,
     listeningSkillIds: await loadListeningSkillIds(goal.id),
     skillIds,

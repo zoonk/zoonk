@@ -253,6 +253,18 @@ describe("planning the checks a diff needs", () => {
     );
   });
 
+  it("asks someone to look at a learner's screen, whichever package holds it", () => {
+    for (const path of [
+      "packages/learn/src/today/today-header.tsx",
+      "packages/learner-web/src/today/today-client.tsx",
+    ]) {
+      const asked = new Set(plan([file(path)]).questions.map((question) => question.id));
+
+      assert.ok(asked.has("learner-sees"), path);
+      assert.ok(asked.has("native-parity"), path);
+    }
+  });
+
   it("finds every page under an app's root layout", () => {
     const pages = [
       "apps/admin/src/app/(private)/users/page.tsx",

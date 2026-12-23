@@ -127,7 +127,7 @@ export function plansFromCourseOutline({
   courseFormat,
   courseId,
   examGraph,
-  instrument = null,
+  isWhole = false,
   outlineStatus,
 }: {
   chapterId: string | null;
@@ -135,15 +135,15 @@ export function plansFromCourseOutline({
   courseFormat: CourseFormat;
   courseId: string;
   examGraph: PlanGraph | null;
-  /** Its course is written whole, all of it for beginners. */
-  instrument?: string | null;
+  /** Nothing is missing from its outline (`isWholeCourse`), whatever levels it has. */
+  isWhole?: boolean;
   outlineStatus: GenerationStatus | null;
 }): boolean {
   if (chapterId) {
     return true;
   }
 
-  if (instrument) {
+  if (isWhole) {
     return chapters.length > 0 && isSettledOutline({ chapters, outlineStatus });
   }
 

@@ -49,11 +49,16 @@ async function hasSetupQuestionsLeft({ goal, userId }: { goal: Goal; userId: str
 async function loadTargetFacts({
   asksSetup,
   client,
+  current,
   goalId,
   stops,
   userId,
-}: Omit<ViewInput, "finished"> & { asksSetup: boolean; client: Client }): Promise<TargetFacts> {
-  const [user, goals, mistake, profileState, current] = await Promise.all([
+}: Omit<ViewInput, "finished"> & {
+  asksSetup: boolean;
+  client: Client;
+  current: Goal | null;
+}): Promise<TargetFacts> {
+  const [user, goals, mistake, profileState] = await Promise.all([
     client.user.findUnique({ select: { isAnonymous: true }, where: { id: userId } }),
     client.goal.findMany({
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
@@ -64,14 +69,13 @@ async function loadTargetFacts({
         planRevealedAt: true,
         primaryCourse: { select: { instrument: true } },
       },
-      where: { kind: { not: "explain" }, status: "active", userId },
+      where: { kind: { not: "explain" }, organizationId: null, status: "active", userId },
     }),
     client.mistake.findFirst({
       select: { id: true },
       where: { ...openVisibleMistakeWhere, userId },
     }),
     goalId ? loadProfileQuestionState({ client, userId }) : null,
-    goalId ? client.goal.findFirst({ where: { id: goalId, userId } }) : null,
   ]);
 
   const setupQuestionsLeft = Boolean(
@@ -114,16 +118,22 @@ function orderMissions(
 
 /**
  * Internal: `userId` comes from the session. The learner's onboarding missions as they stand, or
- * null without them and once they ended. Makes no write.
+ * null without them and once they ended. They teach Zoonk's own app across its goals, so someone on
+ * a company's plan has none. Makes no write.
  */
 export async function loadOnboardingMissionsView({
   client = prisma,
   finished = [],
   ...input
 }: ViewInput): Promise<OnboardingMissionsView | null> {
-  const record = await client.onboardingMissions.findUnique({ where: { userId: input.userId } });
+  const { goalId, userId } = input;
 
-  if (!record || (record.resolvedAt && finished.length === 0)) {
+  const [record, current] = await Promise.all([
+    client.onboardingMissions.findUnique({ where: { userId } }),
+    goalId ? client.goal.findFirst({ where: { id: goalId, userId } }) : null,
+  ]);
+
+  if (!record || current?.organizationId || (record.resolvedAt && finished.length === 0)) {
     return null;
   }
 
@@ -132,8 +142,8 @@ export async function loadOnboardingMissionsView({
   );
 
   const [missing, facts] = await Promise.all([
-    loadMissingSteps(client, input.userId),
-    loadTargetFacts({ ...input, asksSetup, client }),
+    loadMissingSteps(client, userId),
+    loadTargetFacts({ ...input, asksSetup, client, current }),
   ]);
 
   const missions = toMissionStates({ missing, record }).map((mission) => ({

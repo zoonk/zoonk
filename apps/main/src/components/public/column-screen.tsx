@@ -1,5 +1,5 @@
-import { Link } from "@/i18n/navigation";
 import { TaskBody } from "@zoonk/learn/_components/task-layout";
+import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { BackLink, PageTopBar } from "@zoonk/ui/components/page-top";
 import { cn } from "@zoonk/ui/lib/utils";
 import { BRAND_NAME } from "@zoonk/utils/brand";

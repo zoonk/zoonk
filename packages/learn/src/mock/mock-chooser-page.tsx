@@ -6,6 +6,7 @@ import { useExtracted } from "next-intl";
 import { type ReactNode } from "react";
 import { DETAIL_PRIMARY_CLASS } from "../_components/detail-page";
 import { EnterButton, EnterLink } from "../_components/enter-button";
+import { useGateTitle } from "../_components/gate-title";
 import { Page } from "../_components/page";
 import { GateWords, SubscribeMainAction } from "../_components/subscribe-gate";
 import { useLearnRoutes } from "../learn-context";
@@ -66,11 +67,12 @@ function useChooserNote({
   writing,
 }: ChooserBarProps): ReactNode {
   const t = useExtracted();
+  const gateTitle = useGateTitle();
 
   if (gated) {
     return (
       <div role="alert">
-        <GateWords title={t("Mock exams need a subscription")} />
+        <GateWords title={gateTitle(t("Mock exams need a subscription"))} />
       </div>
     );
   }

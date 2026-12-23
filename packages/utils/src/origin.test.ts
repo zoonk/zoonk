@@ -74,6 +74,13 @@ describe(getAllowedHosts, () => {
     vi.unstubAllEnvs();
   });
 
+  it("trusts our sites but never customer domains with credentials", () => {
+    expect(getAllowedHosts()).toContain("*.zoonk.app");
+    expect(isCorsAllowedOrigin("https://cedar.zoonk.app")).toBe(true);
+    expect(isCorsAllowedOrigin("https://learn.cedar.example")).toBe(false);
+    expect(isCorsAllowedOrigin("https://cedar.zoonk.app.example")).toBe(false);
+  });
+
   it.each(["preview", "production"])("excludes localhost:* in Vercel %s", (environment) => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("VERCEL_ENV", environment);

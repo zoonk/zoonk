@@ -4,17 +4,24 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
 import { inLearnerScript } from "../language/reading-script/_utils/learner-script";
 import { getLearnerTimeZone } from "../learner/_utils/goal-time-zone";
+import { type LearnerScope, toLearnerScope } from "../learner/_utils/learner-scope";
 import { loadLessonPlanSkillIds } from "../learner/_utils/lesson-plan-skills";
 import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
 import { type OnboardingMissionKey } from "../onboarding-missions/catalog";
 import { loadOnboardingMissionsView } from "../onboarding-missions/onboarding-missions-view";
+import { toSiteResult } from "../sessions/_utils/site-results";
 import { scoreLessonAnswers } from "../sessions/score-lesson-answers";
 import { countLessonTakesMovedPast } from "../spoken-takes/_utils/count-held-takes";
-import { getSession } from "../users/get-session";
+import { getLearnerSession } from "../users/get-session";
 import { findOptionalStepIds, loadCompletionSteps } from "./_utils/completion-steps";
 import { announceFinishedRun, finishLessonRun } from "./_utils/finish-lesson-run";
 import { isOwnExplanation } from "./_utils/lesson-rows";
-import { findLessonRun, getRunStudySessionId, toSittings } from "./_utils/lesson-runs";
+import {
+  findCountedGoals,
+  findLessonRun,
+  getRunStudySessionId,
+  toSittings,
+} from "./_utils/lesson-runs";
 import {
   type LessonProgress,
   type RunCompletion,
@@ -24,6 +31,7 @@ import { loadPlayedLesson } from "./_utils/load-played-lesson";
 import { findOwedPlanReveal } from "./_utils/owed-plan-reveal";
 import { fallbackSkillIds, loadLessonAttempts } from "./_utils/plan-skill-review";
 import { practiceAnswers } from "./_utils/practice-answers";
+import { sumBrainPower } from "./_utils/site-study";
 import { readDeferredStepIds } from "./_utils/unchecked-answers";
 import { type LibraryLessonCompletionInput } from "./completion-input-contract";
 import { type LibraryLessonCompletion } from "./contract";
@@ -60,6 +68,24 @@ async function readFinishedRun({
   };
 }
 
+/** On a company's site, the Brain Power in all is what was earned with that company. */
+async function toSiteCompletion(
+  learner: LearnerScope,
+  completion: Awaited<ReturnType<typeof withStudyBlock>>,
+): Promise<Awaited<ReturnType<typeof withStudyBlock>>> {
+  const goalIds = await findCountedGoals(prisma, learner);
+
+  if (!goalIds) {
+    return completion;
+  }
+
+  return {
+    ...toSiteResult(learner, completion),
+    studyBlock: completion.studyBlock && toSiteResult(learner, completion.studyBlock),
+    totalBrainPower: await sumBrainPower({ goalIds, userId: learner.userId }),
+  };
+}
+
 async function dismissOffer({ runId, userId }: { runId: string; userId: string }): Promise<void> {
   await prisma.$executeRaw`
       UPDATE learning_events
@@ -78,12 +104,14 @@ function readOffer(run: LearningEvent) {
 async function prepareCompletion({
   input,
   lessonId,
+  organizationId,
   receivedAt,
   run,
   userId,
 }: {
   input: LibraryLessonCompletionInput;
   lessonId: string;
+  organizationId?: string;
   receivedAt: Date;
   run: LearningEvent;
   userId: string;
@@ -113,6 +141,7 @@ async function prepareCompletion({
 
   const { lesson, sittings, skippedWritingStepIds, uncheckedStepIds } = await loadPlayedLesson({
     lessonId,
+    organizationId,
     run,
     skippedWritingStepIds: input.skippedWritingStepIds,
     unplayableStepIds: input.unplayableStepIds,
@@ -177,7 +206,7 @@ export async function completeLibraryLesson({
 }): Promise<LibraryLessonCompletionOutcome> {
   // Capture arrival before authentication can reorder it against spoken takes said meanwhile.
   const receivedAt = new Date();
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };
@@ -187,16 +216,17 @@ export async function completeLibraryLesson({
     return { status: "notFound" };
   }
 
-  const userId = session.user.id;
+  const learner = toLearnerScope(session);
+  const { organizationId, userId } = learner;
 
-  const run = await findLessonRun({ lessonId, runId: input.runId, userId });
+  const run = await findLessonRun({ lessonId, organizationId, runId: input.runId, userId });
 
   if (!run) {
     return { status: "notFound" };
   }
 
   const [ready, timeZone] = await Promise.all([
-    prepareCompletion({ input, lessonId, receivedAt, run, userId }),
+    prepareCompletion({ input, lessonId, organizationId, receivedAt, run, userId }),
     getLearnerTimeZone({ timeZone: input.timeZone, userId }),
   ]);
 
@@ -226,8 +256,10 @@ export async function completeLibraryLesson({
         userId,
       }));
 
+    const shown = await toSiteCompletion(learner, settled);
+
     return inLearnerScript(
-      { ...settled, ...(placementOffer && { placementOffer }), onboardingMissions, planReveal },
+      { ...shown, ...(placementOffer && { placementOffer }), onboardingMissions, planReveal },
       { fresh: true, language: lesson.targetLanguage, userId },
     );
   };

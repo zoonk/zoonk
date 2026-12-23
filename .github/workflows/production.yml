@@ -18,8 +18,10 @@ env:
   PNPM_CONFIG_RUNTIME: "false"
   VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
   VERCEL_PROJECT_ID_API: ${{ vars.VERCEL_PROJECT_ID_API }}
+  VERCEL_PROJECT_ID_SITES: ${{ vars.VERCEL_PROJECT_ID_SITES }}
   VERCEL_PROJECT_ID_MAIN: ${{ vars.VERCEL_PROJECT_ID_MAIN }}
   VERCEL_PROJECT_ID_ADMIN: ${{ vars.VERCEL_PROJECT_ID_ADMIN }}
+  VERCEL_PROJECT_ID_BRANDS: ${{ vars.VERCEL_PROJECT_ID_BRANDS }}
 
 jobs:
   release:
@@ -71,6 +73,8 @@ jobs:
       # can fail on something CI didn't check.
       - name: Require successful CI for the tagged commit
         run: pnpm deploy:require-ci
+      - name: Check every app has the settings it needs, before anything changes
+        run: pnpm deploy check-settings
       # CI checked the builds the stores had when it ran; one may have been submitted since.
       - name: Check that the apps in the stores can work with this release
         run: node scripts/deploy/store-contract.mts --against HEAD

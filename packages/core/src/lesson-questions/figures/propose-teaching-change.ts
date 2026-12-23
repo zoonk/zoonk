@@ -2,9 +2,9 @@ import "server-only";
 import { type ProposeTeachingChange } from "@zoonk/ai/tasks/tutor/goal-tutor-cards";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getLearningProfileCacheTag } from "../../cache/tags";
+import { getLearnerScope } from "../../learner/_utils/learner-scope";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
-import { getSession } from "../../users/get-session";
 import { findAnsweringQuestion } from "../_utils/answering-question";
 import { findQuotedSentence } from "../_utils/quoted-sentence";
 import { type TeachingChangeAnswerView } from "../teaching-change-contract";
@@ -25,15 +25,17 @@ export async function proposeTeachingChange({
   revision: number;
   teaching: Parameters<ProposeTeachingChange>[0];
 }): Promise<Proposal> {
-  const session = await getSession();
-  const userId = session?.user.id;
-  const answering = userId ? await findAnsweringQuestion({ questionId, revision, userId }) : null;
+  const learner = await getLearnerScope();
+
+  const answering = learner ? await findAnsweringQuestion({ learner, questionId, revision }) : null;
+
   const stepId = answering?.question.libraryStepId;
 
-  if (!answering || !userId || !stepId) {
+  if (!answering || !learner || !stepId) {
     return { status: "notPossible" };
   }
 
+  const { userId } = learner;
   const goalId = answering.goal.id;
 
   const text = findQuotedSentence({

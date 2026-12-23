@@ -1,16 +1,18 @@
 import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
+import { type LearnerScope, goalsOf } from "../../learner/_utils/learner-scope";
+import { questionsOf } from "./questions-of";
 import { findThreadSubject } from "./tutor-subject";
 
 /** Uses only the question's saved goal while this revision still answers an accessible thread; never follows a goal switch. */
 export async function findAnsweringQuestion({
+  learner,
   questionId,
   revision,
-  userId,
 }: {
+  learner: LearnerScope;
   questionId: string;
   revision: number;
-  userId: string;
 }) {
   const question = await prisma.lessonQuestion.findFirst({
     select: {
@@ -20,7 +22,12 @@ export async function findAnsweringQuestion({
       question: true,
       thread: true,
     },
-    where: { generationRevision: revision, id: questionId, status: "running", thread: { userId } },
+    where: {
+      generationRevision: revision,
+      id: questionId,
+      status: "running",
+      ...questionsOf(learner),
+    },
   });
 
   if (!question?.goalId) {
@@ -28,8 +35,8 @@ export async function findAnsweringQuestion({
   }
 
   const [access, goal] = await Promise.all([
-    findThreadSubject({ thread: question.thread, userId }),
-    prisma.goal.findFirst({ where: { id: question.goalId, userId } }),
+    findThreadSubject({ learner, thread: question.thread }),
+    prisma.goal.findFirst({ where: { id: question.goalId, ...goalsOf(learner) } }),
   ]);
 
   return access.status === "ready" && goal ? { goal, question, subject: access.subject } : null;

@@ -26,12 +26,12 @@ import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
 import { expectJudgedWith, judgeHears } from "../../_test-utils/pronunciation-judge";
 import { gradingTranscriptions } from "../../_test-utils/transcriptions";
 import { trackServerEvent } from "../../analytics/server";
+import { appliedFixFixture } from "../../content-fixes/_test-utils/applied-fix";
+import { toJson } from "../../content-fixes/_utils/resolved-change";
 import * as languageEvidence from "../../language/levels/record-language-evidence";
 import { lessonRunFixture } from "../../lesson-player/_test-utils/lesson-run-fixture";
 import { checkLessonStep } from "../../lesson-player/check-lesson-step";
 import { moveOnFromHeldTakes } from "../../spoken-takes/_test-utils/move-on";
-import { appliedFixFixture } from "../../staff/content-fixes/_test-utils/applied-fix";
-import { toJson } from "../../staff/content-fixes/_utils/resolved-change";
 import { gradeSpokenAnswer } from "./grade-spoken-answer";
 import { matchSpokenAnswer } from "./spoken-answer-match";
 

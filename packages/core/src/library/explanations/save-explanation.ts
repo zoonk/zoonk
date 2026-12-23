@@ -19,6 +19,8 @@ import { type ExplanationStep } from "./explanation-steps";
 
 const EXPLANATION_MINUTES = 4;
 
+type SavableExplanation = Pick<QuickExplanation, "description" | "goFurther" | "recap" | "title">;
+
 type ExplanationScope = { language: string; ownerId: string | null };
 
 export type SavedExplanation = { lessonId: string; status: "busy" | "reused" | "saved" };
@@ -52,7 +54,7 @@ async function publishSteps({
   steps,
   workflowRunId,
 }: {
-  explanation: QuickExplanation;
+  explanation: SavableExplanation;
   lessonId: string;
   provenance: LibraryProvenance;
   skillId: string;
@@ -101,13 +103,16 @@ async function publishSteps({
 /** Internal workflow bridge: the owner must come from the goal the public boundary authorized. */
 export async function saveExplanationLesson({
   explanation,
+  key,
   provenance,
   scope,
   skillId,
   steps,
   workflowRunId,
 }: {
-  explanation: QuickExplanation;
+  explanation: SavableExplanation;
+  /** Names a lesson that isn't its skill's one explanation, such as the practice that follows it. */
+  key?: string;
   provenance: LibraryProvenance;
   scope: ExplanationScope;
   skillId: string;
@@ -115,12 +120,14 @@ export async function saveExplanationLesson({
   workflowRunId: string;
 }): Promise<SavedExplanation> {
   const identityKey = scopeIdentityKey({
-    key: buildLessonIdentityKey({
-      courseId: null,
-      level: "overview",
-      skillIds: [skillId],
-      targetLanguage: null,
-    }),
+    key:
+      key ??
+      buildLessonIdentityKey({
+        courseId: null,
+        level: "overview",
+        skillIds: [skillId],
+        targetLanguage: null,
+      }),
     ownerId: scope.ownerId,
   });
 

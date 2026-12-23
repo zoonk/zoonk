@@ -1,20 +1,23 @@
 "use client";
 
-import { useKeepVisitorFrame } from "@/components/learner/learner-seed-provider";
-import {
-  CourseStartBlockedAction,
-  CourseStartFailureNote,
-} from "@/components/public/course-start-failure";
-import { isStartBlocked } from "@/components/public/course-start-remedy";
-import { useRouter } from "@/i18n/navigation";
-import { type PlanLinkStart } from "@/lib/goals/start-plan-link-goal";
-import { type GuestSession, ensureGuestSession } from "@/lib/guest/ensure-guest-session";
-import { LOCALE_FIELD, getGoalSetupHref } from "@/lib/public/public-hrefs";
-import { answerHere, openingAsGuest } from "@/lib/session/tap-answer";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { received, useLiveLimit } from "@zoonk/learn/_components/help-limit-notice";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { usePlayMissionDone } from "@zoonk/learn/missions/mission-done-context";
+import {
+  CourseStartBlockedAction,
+  CourseStartFailureNote,
+} from "@zoonk/learner-web/components/course-start/course-start-failure";
+import { isStartBlocked } from "@zoonk/learner-web/components/course-start/course-start-remedy";
+import { useKeepVisitorFrame } from "@zoonk/learner-web/components/learner/learner-seed-provider";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { LOCALE_FIELD, getGoalSetupHref } from "@zoonk/learner-web/lib/goals/goal-start-hrefs";
+import { type PlanLinkStart } from "@zoonk/learner-web/lib/goals/start-plan-link-goal";
+import {
+  type GuestSession,
+  ensureGuestSession,
+} from "@zoonk/learner-web/lib/guest/ensure-guest-session";
+import { answerHere, openingAsGuest } from "@zoonk/learner-web/lib/session/tap-answer";
 import { safeAsync } from "@zoonk/utils/error";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useExtracted } from "next-intl";

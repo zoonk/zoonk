@@ -37,7 +37,13 @@ describe("saving goal skills", () => {
     const run = await start(saveSkillsWorkflow, [
       {
         provenance: taskResult(null).provenance,
-        scope: { generalGoal: null, language: "en", ownerId: null, targetLanguage: null },
+        scope: {
+          generalGoal: null,
+          language: "en",
+          ownerId: null,
+          targetLanguage: null,
+          teamId: null,
+        },
         skills,
         workflowRunId: randomUUID(),
       },

@@ -29,7 +29,7 @@ import { type LessonCheckInput, lessonCheckWorkflow } from "./lesson-check-workf
 import { checkPublishedLessonStep, citePublishedLessonStep } from "./steps/lesson-check-steps";
 import type * as CheckSteps from "./steps/lesson-check-steps";
 
-vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
+vi.mock("@zoonk/core/users/get-session", () => import("@/_test-utils/account-session"));
 
 // A step fails for good only after the runtime's retries, which needs the runtime, so the test
 // fails the citing step itself.

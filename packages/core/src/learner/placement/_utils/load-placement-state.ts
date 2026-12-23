@@ -113,7 +113,8 @@ async function loadPlacementFacts({
         ownLevel,
         tx,
       }),
-    () => loadPlacementItems({ examBlueprintId: exam.examBlueprintId, skillIds, tx }),
+    () =>
+      loadPlacementItems({ bank: exam.bank, examBlueprintId: exam.examBlueprintId, skillIds, tx }),
   );
 
   const answeredItems = await loadSeenPlacementItems({
@@ -149,7 +150,13 @@ export async function loadPlacementWithSummary({
   if (attempt && !ignoreAttempt) {
     const attempts = await loadCourseAnswers(attempt.id, userId, tx);
 
-    return loadAttemptState({ attempt, attempts, trueFalseLabels: exam.trueFalseLabels, tx });
+    return loadAttemptState({
+      attempt,
+      attempts,
+      trueFalseLabels: exam.trueFalseLabels,
+      tx,
+      viewerId: userId,
+    });
   }
 
   if (!ignoreAttempt && exam.goalKind === "learn") {
@@ -254,7 +261,12 @@ async function loadLegacyPlacement({
   });
 
   const next = askable
-    ? await loadQuestion({ itemId: found.item?.id, sortsOptions: facts.sortsOptions, tx })
+    ? await loadQuestion({
+        itemId: found.item?.id,
+        sortsOptions: facts.sortsOptions,
+        tx,
+        viewerId: facts.exam.bank.viewerId,
+      })
     : null;
 
   const answered = countPlacementAnswers({ attempts, since: exam.goalCreatedAt });

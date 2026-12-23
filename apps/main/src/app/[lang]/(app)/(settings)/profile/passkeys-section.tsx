@@ -1,3 +1,4 @@
+import { getSession } from "@zoonk/core/users/get-session";
 import { getPasskeys } from "@zoonk/core/users/passkeys";
 import {
   PageSection,
@@ -11,9 +12,9 @@ import { PasskeyList } from "./passkey-list";
 const PASSKEYS_ID = "passkeys";
 
 export async function PasskeysSection() {
-  const [t, passkeys] = await Promise.all([getExtracted(), getPasskeys()]);
+  const [t, passkeys, session] = await Promise.all([getExtracted(), getPasskeys(), getSession()]);
 
-  if (!passkeys) {
+  if (!passkeys || !session) {
     return null;
   }
 
@@ -23,11 +24,9 @@ export async function PasskeysSection() {
         <PageSectionTitle id={PASSKEYS_ID}>{t("Passkeys")}</PageSectionTitle>
       </PageSectionHeader>
 
-      <PasskeyList passkeys={passkeys} />
+      <PasskeyList passkeys={passkeys} person={session.user} />
 
-      <PageSectionFooter>
-        {t("You approve content fixes in Admin with a passkey.")}
-      </PageSectionFooter>
+      <PageSectionFooter>{t("You approve changes with a passkey.")}</PageSectionFooter>
     </PageSection>
   );
 }

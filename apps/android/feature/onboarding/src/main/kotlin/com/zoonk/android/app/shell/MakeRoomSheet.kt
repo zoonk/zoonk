@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.brands.mark
 import com.zoonk.android.feature.subscription.SubscribeButton
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
@@ -152,12 +153,12 @@ private fun ActiveGoalRow(
     enabled: Boolean,
     onPause: () -> Unit,
 ) {
-    val spoken = goalSpokenName(goal.displayName, goal.targetLanguage, goal.targetRegion)
+    val spoken = goalSpokenName(goal.displayName, goal.targetLanguage, goal.targetRegion, goal.company?.mark)
     val pauseGoal = stringResource(R.string.goal_switcher_pause_goal, spoken)
 
     ListRow(
         headline = { Text(goal.displayName, Modifier.semantics { contentDescription = spoken }) },
-        leading = { GoalMark(goal.displayName, goal.languageFlag) },
+        leading = { GoalMark(goal.displayName, goal.languageFlag, goal.company?.mark) },
         trailing = {
             OutlinedButton(
                 onClick = onPause,

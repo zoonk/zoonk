@@ -130,6 +130,442 @@ msgctxt "marketing.JoN8Mn"
 msgid "Requires Zoonk Plus"
 msgstr "Zoonk Plus가 필요해요"
 
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.kdAhOr"
+msgid "Guests abroad see no free times"
+msgstr "해외 고객은 예약 가능한 시간이 없어요"
+
+#: src/demo/brand-dashboard.tsx
+#: src/demo/brand-frame.tsx
+msgctxt "brandDemo.3Ret8M"
+msgid "Problems"
+msgstr "문제"
+
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.ZugmWa"
+msgid "Book a room with the meeting"
+msgstr "회의와 함께 회의실 예약"
+
+#. Over problems a company's customers have that no lesson answers yet.
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.vzZDNU"
+msgid "Needs a lesson"
+msgstr "레슨이 필요한 문제"
+
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.OJ6_Uk"
+msgid "Share meetings across a team"
+msgstr "팀에서 회의 공유"
+
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.cKNjZP"
+msgid "Stop people booking at the last minute"
+msgstr "막판 예약 막기"
+
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.8MvcwB"
+msgid "Take payment before a call"
+msgstr "통화 전에 결제 받기"
+
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.NdjxQd"
+msgid "Send a reminder by text"
+msgstr "문자로 알림 보내기"
+
+#. Over problems a company's customers have that a lesson already answers.
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.jBT2Gq"
+msgid "Has a lesson"
+msgstr "레슨이 있는 문제"
+
+#: src/demo/brand-dashboard.tsx
+#: src/demo/brand-frame.tsx
+msgctxt "brandDemo.Tpy00S"
+msgid "People"
+msgstr "이용자"
+
+#. Downloads the list of people.
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.SVwJTM"
+msgid "Export"
+msgstr "내보내기"
+
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.2XDuH4"
+msgid "Everyone"
+msgstr "모두"
+
+#. People who follow a company to hear what's new.
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.cPIKU2"
+msgid "Following"
+msgstr "팔로우 중"
+
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.n7xPkB"
+msgid "{count, plural, one {# lesson} other {# lessons}}"
+msgstr "{count, plural, other {레슨 #개}}"
+
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.RyCW0g"
+msgid "{count, plural, one {# page} other {# pages}}"
+msgstr "{count, plural, other {#페이지}}"
+
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.2_2yg-"
+msgid "Add"
+msgstr "추가"
+
+#. A company's documents.
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo._6_sPX"
+msgid "Docs"
+msgstr "문서"
+
+#. A document's file name.
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.oN8x5T"
+msgid "Support playbook.pdf"
+msgstr "고객 지원 안내서.pdf"
+
+#. Only the company's team sees this document.
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.viXE32"
+msgid "Private"
+msgstr "비공개"
+
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.m826WB"
+msgid "New course"
+msgstr "새 코스"
+
+#. Finishes “People will be able to”, as an example of a course to ask for.
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.4zn3zb"
+msgid "schedule meetings across time zones…"
+msgstr "여러 시간대에 걸쳐 회의 일정을 잡기…"
+
+#. Starts the sentence a company finishes to ask for a course: “People will be able to schedule meetings across time zones”.
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.rWYmbM"
+msgid "People will be able to"
+msgstr "사람들이 할 수 있게 될 일"
+
+#. Starts writing a new course.
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.p1ih7d"
+msgid "Write it"
+msgstr "만들기"
+
+#. Over things a company's customers ask for, each finishing the sentence.
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.NHLtYW"
+msgid "People keep asking to"
+msgstr "고객이 계속 요청하는 일"
+
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.l1Znog"
+msgid "Let guests abroad book me"
+msgstr "해외 손님도 예약할 수 있게 하기"
+
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.Cv7xkS"
+msgid "Connect two calendars"
+msgstr "캘린더 두 개 연결하기"
+
+#: src/demo/brand-frame.tsx
+msgctxt "brandDemo.F8Dbf1"
+msgid "Your bike shop"
+msgstr "내 자전거 가게"
+
+#: src/demo/brand-frame.tsx
+msgctxt "brandDemo.XTQiEh"
+msgid "Your booking app"
+msgstr "내 예약 앱"
+
+#: src/demo/brand-frame.tsx
+msgctxt "brandDemo.lvutaP"
+msgid "Your company"
+msgstr "내 기업"
+
+#: src/demo/brand-frame.tsx
+msgctxt "brandDemo.crqK-_"
+msgid "Your roastery"
+msgstr "내 로스터리"
+
+#. A made-up company that makes robots.
+#: src/demo/brand-frame.tsx
+msgctxt "brandDemo.totIUj"
+msgid "Your robots"
+msgstr "내 로봇 기업"
+
+#: src/demo/brand-frame.tsx
+msgctxt "brandDemo.ejEGdx"
+msgid "Home"
+msgstr "홈"
+
+#: src/demo/brand-frame.tsx
+msgctxt "brandDemo.R85gsW"
+msgid "Courses"
+msgstr "코스"
+
+#: src/demo/brand-frame.tsx
+msgctxt "brandDemo.I5NMJ8"
+msgid "More"
+msgstr "더 보기"
+
+#: src/demo/brand-frame.tsx
+msgctxt "brandDemo.zWgbGg"
+msgid "Today"
+msgstr "오늘"
+
+#: src/demo/brand-frame.tsx
+#: src/demo/brand-plan.tsx
+msgctxt "brandDemo.fz0z4c"
+msgid "Plan"
+msgstr "계획"
+
+#: src/demo/brand-frame.tsx
+msgctxt "brandDemo.xmcVZ0"
+msgid "Search"
+msgstr "검색"
+
+#: src/demo/brand-frame.tsx
+msgctxt "brandDemo.UTU-oM"
+msgid "Build my plan"
+msgstr "내 계획 만들기"
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.a9Ylns"
+msgid "make iced coffee that isn’t watery…"
+msgstr "묽지 않은 아이스 커피 만들기…"
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.lnZvgd"
+msgid "I want to"
+msgstr "하고 싶은 것"
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.Lm22xE"
+msgid "What do you want your coffee to taste like?"
+msgstr "커피 맛은 어떤 걸 원하세요?"
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.E_LbZs"
+msgid "load a machine overnight…"
+msgstr "밤새 기계 작동시키기…"
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.cvr2V8"
+msgid "What do you want to automate?"
+msgstr "무엇을 자동화하고 싶으세요?"
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.9pb2fs"
+msgid "get paid before every call…"
+msgstr "통화할 때마다 미리 결제받기…"
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.xAcgfq"
+msgid "What do you want to schedule?"
+msgstr "무엇을 예약하고 싶으세요?"
+
+#. A photo's file name.
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.8EAUfV"
+msgid "my-chain.jpg"
+msgstr "my-chain.jpg"
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.141KTD"
+msgid "stop my chain slipping on hills"
+msgstr "언덕에서 체인이 헛돌지 않게 하기"
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.qYRSfL"
+msgid "What do you want to fix?"
+msgstr "무엇을 고치고 싶으세요?"
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.z0Gr_R"
+msgid "Here’s what we understood"
+msgstr "이렇게 이해했어요"
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.BUxbAO"
+msgid "Your goal"
+msgstr "목표"
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.PHD0uD"
+msgid "Stop the chain slipping on hills"
+msgstr "언덕에서 체인이 헛돌지 않게 하기"
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.ojy0Aw"
+msgid "Your photo"
+msgstr "내 사진"
+
+#. What was read from a photo of a bike's chain and gears.
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.yiXkqg"
+msgid "The middle ring looks worn"
+msgstr "가운데 체인링이 닳아 보여요"
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.aUDDkG"
+msgid "What will help"
+msgstr "도움이 되는 것"
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.3C8MCN"
+msgid "Chain checker"
+msgstr "체인 마모 측정기"
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.pS0WH9"
+msgid "See how worn it is"
+msgstr "얼마나 닳았는지 확인"
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.j5zNcZ"
+msgid "A new chain"
+msgstr "새 체인"
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.cXnq4H"
+msgid "Pick one that fits your gears"
+msgstr "기어에 맞는 체인 고르기"
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.BeYU44"
+msgid "Chain tool"
+msgstr "체인 공구"
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.ew4ad3"
+msgid "Swap it at home"
+msgstr "집에서 교체하기"
+
+#: src/demo/brand-pages.tsx
+#: src/demo/brand-plan.tsx
+msgctxt "brandDemo.TY987a"
+msgid "Developer Support Engineer"
+msgstr "개발자 지원 엔지니어"
+
+#. Where a job is done.
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.ujaB7H"
+msgid "Where"
+msgstr "근무 장소"
+
+#. A job done from home.
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.JJBzhX"
+msgid "Remote"
+msgstr "재택근무"
+
+#. The team a job is in.
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.wsUmh9"
+msgid "Team"
+msgstr "팀"
+
+#. A company's customer support team.
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.HqRNN8"
+msgid "Support"
+msgstr "고객 지원"
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.x6gKF7"
+msgid "What you’d do"
+msgstr "맡게 될 일"
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.ft0TQM"
+msgid "Answer app developers"
+msgstr "앱 개발자의 문의에 답변"
+
+#: src/demo/brand-pages.tsx
+#: src/demo/brand-plan.tsx
+msgctxt "brandDemo.HhGO2o"
+msgid "Find out why a purchase failed"
+msgstr "결제가 실패한 이유 확인"
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.jhePPC"
+msgid "Turn answers into docs"
+msgstr "답변을 문서로 정리"
+
+#: src/demo/brand-pieces.tsx
+msgctxt "brandDemo.RSYh_h"
+msgid "You, in Berlin"
+msgstr "베를린에 있는 나"
+
+#: src/demo/brand-pieces.tsx
+msgctxt "brandDemo.OT08i2"
+msgid "Your guest, in São Paulo"
+msgstr "상파울루에 있는 손님"
+
+#: src/demo/brand-pieces.tsx
+msgctxt "brandDemo.-ACR1E"
+msgid "Find hours that work in both cities"
+msgstr "두 도시에서 모두 가능한 시간 찾기"
+
+#: src/demo/brand-pieces.tsx
+msgctxt "brandDemo.-khQS7"
+msgid "How strong do you like it?"
+msgstr "커피는 얼마나 진한 게 좋으세요?"
+
+#. How strong a coffee is.
+#: src/demo/brand-pieces.tsx
+msgctxt "brandDemo.r0q_a1"
+msgid "Balanced"
+msgstr "적당한 진하기"
+
+#: src/demo/brand-pieces.tsx
+msgctxt "brandDemo.79UOw1"
+msgid "20 g coffee, 320 g water"
+msgstr "커피 20g, 물 320g"
+
+#: src/demo/brand-pieces.tsx
+msgctxt "brandDemo.M7KMFG"
+msgid "Move the robot until it reaches both boxes"
+msgstr "로봇을 움직여 두 상자에 모두 닿게 하세요"
+
+#: src/demo/brand-plan.tsx
+msgctxt "brandDemo.QU002v"
+msgid "How app subscriptions work"
+msgstr "앱 구독 방식"
+
+#: src/demo/brand-plan.tsx
+msgctxt "brandDemo.Iu96z2"
+msgid "What your product does"
+msgstr "제품의 기능"
+
+#: src/demo/brand-plan.tsx
+msgctxt "brandDemo.AVa5HE"
+msgid "Answer an upset developer"
+msgstr "화가 난 개발자에게 답변"
+
+#: src/demo/brand-plan.tsx
+msgctxt "brandDemo.TalwEL"
+msgid "Practice interview"
+msgstr "모의 면접"
+
+#. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for brands”, our service for companies.
+#: src/demo/brand-share-card.tsx
+msgctxt "brandDemo.sNPsH1"
+msgid "for brands"
+msgstr "기업용"
+
+#. The companies' site's headline: what a company does, then what it gets, a place where its customers learn. <em> marks the part on its own line.
+#: src/demo/brand-share-card.tsx
+msgctxt "brandDemo.lQDr1k"
+msgid "Type your website. <em>Get your academy.</em>"
+msgstr "웹사이트를 입력하세요. <em>아카데미를 만드세요.</em>"
+
 #. The city name London, where an example practice call is set.
 #: src/demo/demo-call-story.ts
 msgctxt "marketing.YekgnB"

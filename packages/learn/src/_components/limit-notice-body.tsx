@@ -3,7 +3,7 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { LockOpenIcon, TimerIcon } from "lucide-react";
 import { type ReactNode } from "react";
-import { subscribingLifts } from "./comes-back-words";
+import { useSubscribingLifts } from "./comes-back-words";
 import { CreateAccountLink } from "./create-account-link";
 import {
   type HelpLimit,
@@ -21,12 +21,15 @@ export function needsAccount(limit: NoticeLimit): boolean {
   );
 }
 
-export function hasWayOn(limit: NoticeLimit): boolean {
-  return needsAccount(limit) || subscribingLifts(limit);
+export function useHasWayOn(): (limit: NoticeLimit) => boolean {
+  const subscribingLifts = useSubscribingLifts();
+  return (limit) => needsAccount(limit) || subscribingLifts(limit);
 }
 
 /** `LimitMainAction` for a row that holds other actions too. */
 export function LimitMainLink({ limit }: { limit: NoticeLimit }) {
+  const subscribingLifts = useSubscribingLifts();
+
   if (needsAccount(limit)) {
     return <SignUpMainLink />;
   }
@@ -34,17 +37,19 @@ export function LimitMainLink({ limit }: { limit: NoticeLimit }) {
   return subscribingLifts(limit) ? <SubscribeMainLink /> : null;
 }
 
-function toWayOn({
+function useWayOn({
   actionSize,
   limit,
   linkComponent,
   routes,
 }: Omit<LimitNoticeProps, "className"> & { limit: NoticeLimit }): ReactNode {
+  const subscribingLifts = useSubscribingLifts();
+
   if (needsAccount(limit)) {
     return <CreateAccountLink href={routes.signUp} size={actionSize} />;
   }
 
-  return subscribingLifts(limit) ? (
+  return routes.upgrade && subscribingLifts(limit) ? (
     <SubscribeAction href={routes.upgrade} link={linkComponent} size={actionSize} />
   ) : null;
 }
@@ -66,7 +71,8 @@ export function LimitNoticeBody({
   words,
 }: LimitNoticeProps & { action?: ReactNode; limit: HelpLimit; words: LimitWords }) {
   const comesBack = useComesBackDay(limit);
-  const wayOn = words.opened ? null : toWayOn({ actionSize, limit, linkComponent, routes });
+  const offeredWay = useWayOn({ actionSize, limit, linkComponent, routes });
+  const wayOn = words.opened ? null : offeredWay;
   const drawn = Boolean(words.label && comesBack && !words.opened);
 
   return (

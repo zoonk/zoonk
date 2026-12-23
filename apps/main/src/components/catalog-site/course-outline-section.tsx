@@ -1,7 +1,7 @@
-import { Field, Headline } from "@/components/marketing/poster-field";
 import { type LibraryCourseRoute } from "@/data/catalog/resolve-catalog-route";
 import { getCoursePromise } from "@zoonk/core/courses/course-landing-page";
 import { FactSegments } from "@zoonk/learn/_components/task-meta";
+import { Field, Headline } from "@zoonk/ui/components/poster-field";
 import { getExtracted } from "next-intl/server";
 import { type CourseKind } from "./course-kind";
 import { COURSE_OUTLINE_ID, CourseOutline } from "./course-outline";

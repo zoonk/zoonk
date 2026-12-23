@@ -1,12 +1,12 @@
 "use client";
 
 import { MapMaker } from "@/components/tools/map-maker";
-import { useMindMapActions } from "@/lib/mind-maps/use-mind-map-actions";
 import { type EntitlementTier } from "@zoonk/core/entitlements/contract";
 import { type OwnMindMapView } from "@zoonk/core/mind-maps/own-map-contract";
 import { type MindMapsPage } from "@zoonk/learn/mind-maps/_utils/mind-maps-page";
 import { MindMapsScreen, readMindMapsPageTab } from "@zoonk/learn/mind-maps/mind-maps-screen";
 import { OwnMindMapsScreen } from "@zoonk/learn/mind-maps/own-mind-maps-list";
+import { useMindMapActions } from "@zoonk/learner-web/lib/mind-maps/use-mind-map-actions";
 import { useSearchParams } from "next/navigation";
 
 const HREFS = { back: "/plan", page: "/mind-maps", study: "/mind-maps/study" };

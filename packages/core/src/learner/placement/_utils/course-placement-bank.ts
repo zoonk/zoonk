@@ -2,6 +2,7 @@ import "server-only";
 import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
 import { readDatabaseFacts } from "../../../_utils/read-database-facts";
 import { loadListeningSkillIds } from "../../../exams/listening/listening-skills";
+import { loadQuestionBank } from "../../../library/items/load-question-bank";
 import { type GoalPlan, loadCoursePlacementPlan } from "../../_utils/goal-skill-graph";
 import { isLowGuessTap } from "../../_utils/placement-guess-rate";
 import { loadWritingSkillIds } from "../../writing-skills";
@@ -53,7 +54,7 @@ export async function readCourseProbes(
 }
 
 export async function readCourseBank(
-  goal: Pick<Goal, "details" | "examBlueprintId" | "id" | "userId">,
+  goal: Pick<Goal, "details" | "examBlueprintId" | "id" | "primaryCourseId" | "userId">,
   tx: TransactionClient = prisma,
 ) {
   const { ahead, eligible, ids, opening, plan, position, possible } = await readCourseProbes(
@@ -62,6 +63,7 @@ export async function readCourseBank(
   );
 
   const rows = await loadPlacementItems({
+    bank: await loadQuestionBank({ goal, tx }),
     examBlueprintId: goal.examBlueprintId,
     skillIds: ids,
     tx,

@@ -1,11 +1,13 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
+import { runUnderHold } from "@zoonk/ai/provenance/hold";
 import { safeAsync } from "@zoonk/utils/error";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag } from "../cache/tags";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { claimUsageRecordForViewer } from "./_utils/claim-usage-for-viewer";
 import { getEntitlementViewer } from "./_utils/entitlement-viewer";
+import { type ClaimSubject } from "./_utils/find-sponsor";
 import { type UsageDecision } from "./contract";
 
 type InteractiveKind = "assist" | "tutorMessage";
@@ -39,6 +41,7 @@ type MeteredRefusal = Exclude<UsageDecision, { status: "allowed" }>;
  */
 type MeteredInput<T> = {
   kind: InteractiveKind;
+  subject?: ClaimSubject;
   run: () => Promise<T>;
   hasResult?: (value: T) => boolean;
 };
@@ -56,6 +59,7 @@ export async function runMetered<T>({
   requestId,
   run,
   hasResult,
+  subject,
 }: MeteredInput<T> & { requestId?: string }): Promise<
   { status: "ready"; value: T } | MeteredRefusal | { status: "alreadyAsked" }
 > {
@@ -72,6 +76,7 @@ export async function runMetered<T>({
     generated: false,
     kind,
     now: new Date(),
+    subject,
     targetId,
     viewer,
   });
@@ -85,7 +90,7 @@ export async function runMetered<T>({
   }
 
   revalidateCacheTags([getAllowanceCacheTag(userId)]);
-  const outcome = await safeAsync(run);
+  const outcome = await safeAsync(() => runUnderHold(decision.holdId, run));
 
   if (outcome.error || (hasResult && !hasResult(outcome.data))) {
     await releaseAttempt({ kind, targetId, userId });

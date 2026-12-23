@@ -41,10 +41,14 @@ export function currentGoal<T extends Candidate>({
   );
 }
 
-export async function fallbackGoalId(db: TransactionClient, userId: string) {
+export async function fallbackGoalId(
+  db: TransactionClient,
+  userId: string,
+  organizationId?: string,
+) {
   const goals = await db.goal.findMany({
     select: { createdAt: true, id: true, kind: true, status: true, updatedAt: true },
-    where: { kind: { not: "explain" }, status: { not: "archived" }, userId },
+    where: { kind: { not: "explain" }, organizationId, status: { not: "archived" }, userId },
   });
 
   return currentGoal({ goals })?.id ?? null;

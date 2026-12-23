@@ -17,6 +17,7 @@ import { getNoviceVariants } from "../_utils/novice-rules";
 import { type PromptProduct, formatProduct } from "../_utils/product";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
+import { formatReadersKnow } from "../_utils/readers-know";
 import { getVerbForm } from "../_utils/verb-form";
 import { type CourseLevel } from "../curriculum/_utils/course-levels";
 import { type ConfirmedDataTable } from "../data-tables/confirmed-data-table";
@@ -110,6 +111,8 @@ type ActivityTemplateOption = { id: string; description: string; explore: boolea
 
 export type LessonSpecParams = {
   practitioner?: boolean;
+  /** What the people who take the lesson already have and can do, when it isn't nothing. */
+  readersKnow?: string;
   language: string;
   /** The country the course is set in; null is the language's own. */
   country: string | null;
@@ -129,6 +132,8 @@ export type LessonSpecParams = {
   chapterLessons?: ChapterLesson[];
   activityTemplates: ActivityTemplateOption[];
   material?: string;
+  /** The company whose own people the lesson is for; `material` is then what it wrote for them. */
+  team?: string;
   sources?: string;
   data?: readonly ConfirmedDataTable[];
   exams?: LessonExam[];
@@ -180,8 +185,10 @@ function selectSystemPrompt(params: LessonSpecParams): string {
       practitioner: Boolean(params.practitioner),
       private: Boolean(params.isPrivate || params.material),
       product: Boolean(params.product),
+      readersKnow: Boolean(params.readersKnow),
       shortAnswers: Boolean(params.shortAnswers),
       sources: Boolean(params.sources),
+      team: Boolean(params.team),
     },
   });
 
@@ -212,8 +219,8 @@ function buildUserPrompt(params: LessonSpecParams): string {
 ${formatLocalContext({ ...place, shared: !params.isPrivate && !params.material })}
     ${formatCast({ ...place, seed: `${params.courseTitle}:${params.lessonTitle}` })}
     LEVEL: ${params.level}
-    COURSE_TITLE: ${params.courseTitle}${params.product ? `\n    ${formatProduct(params.product)}` : ""}
-    CHAPTER_TITLE: ${params.chapterTitle}
+${formatReadersKnow(params.readersKnow)}    COURSE_TITLE: ${params.courseTitle}${params.product ? `\n    ${formatProduct(params.product)}` : ""}
+    ${params.team ? `TEAM: ${params.team}\n    ` : ""}CHAPTER_TITLE: ${params.chapterTitle}
 ${formatLessonLens(params.lens)}    LESSON_TITLE: ${params.lessonTitle}
     LESSON_DESCRIPTION: ${params.lessonDescription}
     LESSON_CAN_DO: ${params.lessonCanDo ?? "none"}

@@ -15,7 +15,96 @@ import { CheckIcon, ClockIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 
-export function Grant({ email }: { email: string }) {
+function StaysLoggedIn() {
+  const t = useExtracted("deviceLogin");
+
+  return (
+    <ListRow>
+      <ListRowLeading>
+        <ClockIcon aria-hidden="true" />
+      </ListRowLeading>
+      <ListRowBody>
+        <ListRowContent>
+          <ListRowTitle>
+            {t({
+              description:
+                "A row on the CLI login page: the CLI stays logged in on that computer until it goes unused for the time at the row's end.",
+              message: "Stays logged in",
+            })}
+          </ListRowTitle>
+        </ListRowContent>
+        <ListRowTrailing>
+          {t({
+            description:
+              "At the end of the Stays logged in row on the CLI login page: the login ends after this long without use.",
+            message: "{count, plural, one {# day unused} other {# days unused}}",
+            values: { count: 30 },
+          })}
+        </ListRowTrailing>
+      </ListRowBody>
+      <ListRowChevronSpace />
+    </ListRow>
+  );
+}
+
+/** What our command line gets for someone's companies: what their AI tools get. */
+export function CompaniesGrant() {
+  const t = useExtracted("deviceLogin");
+  const id = useId();
+  const allowed = <CheckIcon aria-hidden="true" />;
+
+  return (
+    <section aria-labelledby={id}>
+      <h2 className="sr-only" id={id}>
+        {t("If you approve")}
+      </h2>
+
+      <ListGroup>
+        <SheetRow
+          icon={allowed}
+          title={t({
+            description:
+              "A row on the CLI login page for companies: the CLI may read what the person's companies have on Zoonk. Shown with a check mark.",
+            message: "Read your companies’ data",
+          })}
+          trailing={t({
+            description:
+              "At the end of the Read your companies' data row on the CLI login page: the CLI reads it as the person approving.",
+            message: "as you",
+          })}
+        >
+          <p className="text-muted-foreground">
+            {t(
+              "The page, courses and numbers of every company you’re in, and the names and emails of people who agreed to share them.",
+            )}
+          </p>
+        </SheetRow>
+
+        <SheetRow
+          icon={allowed}
+          title={t({
+            description:
+              "A row on the CLI login page for companies: the CLI may suggest edits to what the companies have on Zoonk. Shown with a check mark.",
+            message: "Suggest edits",
+          })}
+          trailing={t({
+            description:
+              "At the end of the Suggest edits row on the CLI login page: nothing changes until someone on the company's team approves it.",
+            message: "your team approves",
+          })}
+        >
+          <p className="text-muted-foreground">
+            {t("Nothing changes until an admin approves it with a passkey.")}
+          </p>
+        </SheetRow>
+
+        <StaysLoggedIn />
+      </ListGroup>
+    </section>
+  );
+}
+
+export function StaffGrant({ email }: { email: string }) {
   const t = useExtracted("deviceLogin");
   const id = useId();
   const allowed = <CheckIcon aria-hidden="true" />;
@@ -87,31 +176,7 @@ export function Grant({ email }: { email: string }) {
           </p>
         </SheetRow>
 
-        <ListRow>
-          <ListRowLeading>
-            <ClockIcon aria-hidden="true" />
-          </ListRowLeading>
-          <ListRowBody>
-            <ListRowContent>
-              <ListRowTitle>
-                {t({
-                  description:
-                    "A row on the CLI login page: the CLI stays logged in on that computer until it goes unused for the time at the row's end.",
-                  message: "Stays logged in",
-                })}
-              </ListRowTitle>
-            </ListRowContent>
-            <ListRowTrailing>
-              {t({
-                description:
-                  "At the end of the Stays logged in row on the CLI login page: the login ends after this long without use.",
-                message: "{count, plural, one {# day unused} other {# days unused}}",
-                values: { count: 30 },
-              })}
-            </ListRowTrailing>
-          </ListRowBody>
-          <ListRowChevronSpace />
-        </ListRow>
+        <StaysLoggedIn />
       </ListGroup>
     </section>
   );

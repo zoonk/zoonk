@@ -1,9 +1,10 @@
 import "server-only";
-import { type CourseLevel, type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, prisma } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getCourseCacheTag } from "../../cache/tags";
-import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
+import { toProvenanceData } from "../_utils/library-rows";
 import { readLessonMap } from "../lessons/lesson-map";
+import { type ReleaseComparisonResult } from "./release-comparison";
 
 /** Enough of a long changelog to hold one release's notes. */
 const NOTES_WINDOW = 60_000;
@@ -162,24 +163,6 @@ export async function recordUncomparableRelease({
     where: { id: courseId },
   });
 }
-
-export type WhatsNew = {
-  level: Exclude<CourseLevel, "overview">;
-  offer: string;
-  skills: { description: string; name: string }[];
-  title: string;
-};
-
-export type ReleaseComparisonResult = {
-  /** The lessons the comparison read and found the release leaves as they are. */
-  keptLessonIds: string[];
-  /** The page the release notes came from, as compared. */
-  page: { contentHash: string; sourceId: string };
-  provenance: LibraryProvenance;
-  /** The release's name, for the notice's message when there's no offer. */
-  release: string;
-  whatsNew: WhatsNew | null;
-};
 
 /**
  * A course's lessons are planned for the release it teaches, so moving it keeps only the plans of

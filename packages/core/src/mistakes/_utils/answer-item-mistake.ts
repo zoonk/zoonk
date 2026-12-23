@@ -61,6 +61,7 @@ export async function answerItemMistake({
                     claimId: attemptId,
                     item,
                     practicedLanguage: null,
+                    subject: { goalId },
                     text: answer.text,
                     userId,
                   }),

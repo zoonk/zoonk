@@ -9,7 +9,7 @@ import { readStoredFile } from "../../files/read-stored-file";
 import { findMapRun } from "../map-run";
 import { type SavedMindMapImage, saveMindMapImage } from "./save-mind-map-image";
 
-export type MindMapAnalytics = Pick<AiGenerationContext, "distinctId" | "goalId"> & {
+export type MindMapAnalytics = Pick<AiGenerationContext, "distinctId" | "goalId" | "holdId"> & {
   runId: string;
 };
 

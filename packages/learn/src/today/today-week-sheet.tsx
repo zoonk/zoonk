@@ -74,7 +74,7 @@ export function TodayWeekSheet() {
   const { days } = useTodayScreen().today.week;
   const seconds = days.reduce((total, day) => total + day.seconds, 0);
   const begun = seconds > 0 || days.some((day) => day.studied);
-  const { retry, state } = useWeeklyRecap({ enabled: begun });
+  const { offered, retry, state } = useWeeklyRecap({ enabled: begun });
 
   return (
     <div className="flex flex-col gap-6">
@@ -84,15 +84,17 @@ export function TodayWeekSheet() {
             <BigQuantity>{formatDuration(toMinutes(seconds))}</BigQuantity>
             <WeekGain of="minutes" state={state} />
           </p>
-          <p className="flex flex-col gap-1">
-            <WeekQuestions onRetry={retry} state={state} />
-            <WeekGain of="questions" state={state} />
-          </p>
+          {offered && (
+            <p className="flex flex-col gap-1">
+              <WeekQuestions onRetry={retry} state={state} />
+              <WeekGain of="questions" state={state} />
+            </p>
+          )}
         </div>
       )}
 
       <WeekDayColumns />
-      {begun && <WeekAdded state={state} />}
+      {begun && offered && <WeekAdded state={state} />}
     </div>
   );
 }

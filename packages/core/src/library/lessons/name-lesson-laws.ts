@@ -10,6 +10,7 @@ import {
   hasPrivateSkills,
   toContentAnalytics,
 } from "../generation/content-analytics";
+import { type PrivateScope } from "../private-to";
 import { type LessonLawsPrompt, loadLessonLawsInput } from "./lesson-laws";
 
 async function nameSources({
@@ -19,7 +20,7 @@ async function nameSources({
   workflowRunId,
 }: {
   analytics?: ContentAnalytics;
-  scope: { ownerId: string | null };
+  scope: PrivateScope;
   prompt: LessonLawsPrompt;
   workflowRunId: string;
 }) {

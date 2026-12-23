@@ -67,7 +67,10 @@ describe("a scanned timetable", () => {
     const heading = "Расписание ЕГЭ 2026 года";
     const line = "4 июня (четверг) – физика";
     const passage = `${heading} … ${line}`;
-    vi.mocked(transcribeMaterial).mockResolvedValue(taskResult({ text: `${heading}\n${line}` }));
+
+    vi.mocked(transcribeMaterial).mockResolvedValue(
+      taskResult({ missingWriting: false, text: `${heading}\n${line}` }),
+    );
 
     vi.mocked(findExamDays).mockImplementation(async ({ readPage }) => {
       const page = await readPage(url.replace("https:", "http:"));

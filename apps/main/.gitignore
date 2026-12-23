@@ -12,6 +12,7 @@
 e2e/.auth/*.json
 
 /.next/
+/public/agents*/
 /out/
 
 /build

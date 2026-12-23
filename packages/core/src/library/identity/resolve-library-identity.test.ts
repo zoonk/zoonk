@@ -11,6 +11,7 @@ import {
   scopeIdentityKey,
 } from "@zoonk/utils/identity-key";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { LIBRARY_OWNER } from "../_utils/content-organization";
 import {
   getCandidateIds,
   mockDecision,
@@ -20,7 +21,7 @@ import {
 } from "./_test-utils/identity-mocks";
 import { resolveLibraryIdentities, resolveLibraryIdentity } from "./resolve-library-identity";
 
-const course = { id: randomUUID(), title: "Everyday math" };
+const course = { contentOwner: LIBRARY_OWNER, id: randomUUID(), title: "Everyday math" };
 
 function lessonRequest(overrides: { title: string; skills: { id: string; name: string }[] }) {
   return {
@@ -217,7 +218,7 @@ describe(resolveLibraryIdentity, () => {
 
     const result = await resolveLibraryIdentity({
       request: {
-        course: { id: randomUUID(), title: "Matemática" },
+        course: { contentOwner: LIBRARY_OWNER, id: randomUUID(), title: "Matemática" },
         description: "Funções do primeiro grau",
         kind: "chapter",
         language: "pt",
@@ -243,7 +244,14 @@ describe(resolveLibraryIdentity, () => {
     });
 
     const result = await resolveLibraryIdentity({
-      request: { description: "", kind: "skill", language: "en", name, targetLanguage: null },
+      request: {
+        description: "",
+        kind: "skill",
+        language: "en",
+        name,
+        targetLanguage: null,
+        teamId: null,
+      },
     });
 
     expect(result).toMatchObject({ id: survivor.id, kind: "existing", match: "exact" });
@@ -277,6 +285,7 @@ describe(resolveLibraryIdentity, () => {
         language: "en",
         name: `Interpret a chart ${uniqueWord()}`,
         targetLanguage: null,
+        teamId: null,
       },
     });
 
@@ -285,7 +294,14 @@ describe(resolveLibraryIdentity, () => {
 });
 
 function skillRequest(name: string) {
-  return { description: "", kind: "skill" as const, language: "en", name, targetLanguage: null };
+  return {
+    description: "",
+    kind: "skill" as const,
+    language: "en",
+    name,
+    targetLanguage: null,
+    teamId: null,
+  };
 }
 
 function searchedTitles(): string[][] {

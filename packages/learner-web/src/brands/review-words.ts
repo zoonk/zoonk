@@ -1,0 +1,164 @@
+import "server-only";
+import { wordTutorSuggestions } from "@zoonk/player/questions/tutor-suggestion-words";
+import { type ReviewWords } from "@zoonk/review/review-words";
+import { LOCALE_LABELS } from "@zoonk/utils/locale";
+import { getExtracted } from "next-intl/server";
+import { getAppLocale } from "../i18n/locale";
+
+/** What each changed text is, over it. */
+async function getPartWords(): Promise<ReviewWords["parts"]> {
+  const t = await getExtracted();
+
+  return {
+    applicantsKnow: t("What applicants already know"),
+    applyUrl: t("Apply link"),
+    audience: t("Who can open it"),
+    canDo: t({
+      description: "In a change to a course: what someone who finishes it is able to do.",
+      message: "What people learn to do",
+    }),
+    chapter: t("Chapter"),
+    color: t("Color"),
+    course: t({
+      description: "[lesson-course] A company's course of lessons.",
+      id: "lessonCourse",
+      message: "Course",
+    }),
+    customersKnow: t("What customers already know"),
+    description: t("Description"),
+    drawing: t({
+      description: "In a change to a lesson: what was asked for when its picture was drawn.",
+      message: "What the picture was asked to show",
+    }),
+    example: t("Example answer"),
+    explorer: t("Something to play with"),
+    highlight: t({
+      description: "In a change to a lesson: a sentence of a screen that's framed or underlined.",
+      message: "Highlighted",
+    }),
+    language: t({
+      description: "[language-label] The language something is in.",
+      message: "Language",
+    }),
+    lesson: t({
+      description: "In a change to a practice question: the lesson it practices.",
+      message: "Lesson",
+    }),
+    name: t({
+      description: "[item-name] The name of a company or something it has.",
+      id: "itemName",
+      message: "Name",
+    }),
+    origin: t({ description: "Where a document comes from, such as a website.", message: "From" }),
+    place: t({ description: "Where a job is, such as a city.", message: "Place" }),
+    problem: t({
+      description: "In a change that adds a course: what customers struggle with that it answers.",
+      message: "Answers",
+    }),
+    product: t("Product"),
+    question: t({
+      description:
+        "The question a company's page asks its visitors, such as “What do you want to do with Marlowick?”.",
+      message: "Your page’s question",
+    }),
+    source: t({
+      description: "In a change to a lesson: where what a screen says comes from.",
+      message: "Source",
+    }),
+    status: t({ description: "Whether a job is open or closed.", message: "Status" }),
+    suggestion: t({
+      description:
+        "In a change to a lesson: the button someone taps for this answer, such as “Explain it more simply”.",
+      message: "When someone taps",
+    }),
+    team: t({ description: "The team a job is in, such as Support.", message: "Team" }),
+    title: t("Title"),
+    topic: t("Topic"),
+    website: t("Website"),
+  };
+}
+
+/** What a company's team reads about its changes, on zoonk.com and in its dashboard alike. */
+export async function getReviewWords(): Promise<ReviewWords> {
+  const t = await getExtracted();
+  const suggestions = await wordTutorSuggestions(await getAppLocale());
+
+  return {
+    answers: {
+      added: t("Now a right answer"),
+      is: t("Right answer"),
+      removed: t("No longer a right answer"),
+    },
+    drawing: t("A picture for this is still being drawn."),
+    drawingFailed: t("A picture for this couldn’t be drawn, so this change can’t be published."),
+    forgotten: t("Deletes what Zoonk’s AI explained here for answers people typed."),
+    ideas: t("Ideas in this lesson"),
+    languages: LOCALE_LABELS,
+    lists: {
+      chapters: t("Chapters"),
+      languages: t({
+        description: "[language-list] The languages a company's page is in.",
+        id: "languageList",
+        message: "Languages",
+      }),
+      lessons: t("Lessons"),
+      products: t("Products"),
+    },
+    merges: { into: t("Counted together with"), out: t("No longer counted together with") },
+    mistakes: {
+      added: t("Now the step with the mistake"),
+      is: t("The step with the mistake"),
+      removed: t("No longer the step with the mistake"),
+    },
+    moved: t({ description: "Beside an item whose place in a list changes.", message: "Moved" }),
+    newChapter: t("New chapter"),
+    newMedia: {
+      made: { icon: t("New icon"), picture: t("New picture"), recording: t("New recording") },
+      needed: {
+        icon: t("New icon to make"),
+        picture: t("New picture to make"),
+        recording: t("New recording to make"),
+      },
+    },
+    parts: await getPartWords(),
+    pictures: { added: t("New picture"), removed: t("Removed picture") },
+    presence: {
+      archived: t("This will be deleted."),
+      created: t("This is new."),
+      removed: t("This will be removed."),
+      restored: t("This comes back."),
+    },
+    release: t({ description: "A new version of a company's product.", message: "New release" }),
+    replacesEdit: t("You edited this lesson. Your changes will be replaced."),
+    rewrites: t("Lessons to write again"),
+    screenCount: (count) =>
+      t({
+        description: "Beside a lesson's title: how many screens it has.",
+        message: "{count, plural, one {# screen} other {# screens}}",
+        values: { count },
+      }),
+    screens: { added: t("New"), changed: t("Changed"), removed: t("Removed") },
+    units: {
+      brandPage: t("Your page"),
+      item: t("Practice question"),
+      organization: t("Company details"),
+    },
+    unseen: t("Part of how this works also changes."),
+    values: {
+      audience: { public: t("Everyone"), team: t("Only your team") },
+      language: LOCALE_LABELS,
+      origin: { github: "GitHub", site: t("Website") },
+      status: {
+        closed: t("Closed"),
+        open: t({
+          description: "[job-status] A job that takes applications.",
+          id: "openJob",
+          message: "Open",
+        }),
+      },
+      suggestion: Object.fromEntries(suggestions.map(({ id, label }) => [id, label])),
+      topic: { culture: t("How you work"), product: t("Help with your products") },
+    },
+    words: t("Words in this lesson"),
+  };
+}

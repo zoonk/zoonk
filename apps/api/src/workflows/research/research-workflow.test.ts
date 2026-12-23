@@ -49,6 +49,7 @@ import { Response as PageResponse, fetch } from "undici";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createHook } from "workflow";
 import { getRun, start } from "workflow/api";
+import { linkGuestAccount } from "../../../../../packages/auth/src/guests/link-guest-account";
 import { saveAnswerInputs } from "../../../../../packages/core/src/view-models/onboarding/_utils/save-onboarding-answer";
 import { mockHookConflict } from "../../../mocks/workflow";
 import { followWithOutdatedSummary, readFollowerDetails } from "../_test-utils/focus-test-follower";
@@ -1726,6 +1727,33 @@ describe(researchWorkflow, () => {
     expect(result).toMatchObject({ status: "ready" });
     expect(kept).toStrictEqual(shared);
     expect(own).toMatchObject({ ownerId: goal.userId, visibility: "private" });
+  });
+
+  it("reads a guest's own notice when they make an account while it's read", async () => {
+    const { goal, user } = await examGoal();
+    const { extraction } = await replayTcdfResearch();
+    const account = await userFixture();
+    await prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } });
+
+    const upload = await sourceFixture({
+      extractedText: await readFixture("tcdf-2026-notice.txt"),
+      language: "pt",
+      mimeType: "text/plain",
+      visibility: "public",
+    });
+
+    vi.mocked(extractExamBlueprint).mockImplementation(async () => {
+      await linkGuestAccount({ account: { id: account.id }, guestUserId: user.id });
+      return { ...TASK_RESULT, data: extraction };
+    });
+
+    await expect(
+      researchWorkflow({ goalId: goal.id, sourceIds: [upload.id] }),
+    ).resolves.toMatchObject({ status: "ready" });
+
+    await expect(
+      prisma.examBlueprint.findFirstOrThrow({ where: { goals: { some: { id: goal.id } } } }),
+    ).resolves.toMatchObject({ ownerId: account.id });
   });
 
   it("never searches the web or shares a blueprint for a teacher's test", async () => {

@@ -21,13 +21,15 @@ export type { AppearanceBuddy } from "./buddy-settings";
 
 export type AppearanceView = {
   availableGlasses: BuddyGlasses[];
+  /** Whether their buddy and home country change here, which are only ever zoonk.com's. */
   canPersonalize: boolean;
   look: BuddyLook;
   buddy: ResolvedBuddy;
   /** Where the learner lives: where they signed in from until they change it; null when that wasn't known. */
   homeCountry: CountryName | null;
   homeCountrySuggested: readonly SuggestedCountry[];
-  soundsEnabled: boolean;
+  /** Null for a visitor, who has nowhere to keep it. */
+  soundsEnabled: boolean | null;
 };
 
 /** How Preferences saves. Each resolves to whether it was saved. */
@@ -69,10 +71,12 @@ function useAppearance({ actions, view }: { actions: AppearanceActions; view: Ap
 
 export function AppearanceScreen({
   actions,
+  languages,
   onLanguageChange,
   view,
 }: {
   actions: AppearanceActions;
+  languages?: readonly SupportedLocale[];
   onLanguageChange: (locale: SupportedLocale) => void;
   view: AppearanceView;
 }) {
@@ -83,7 +87,7 @@ export function AppearanceScreen({
     <div
       className={cn(
         "flex flex-col gap-7 @max-[40rem]/preferences:flex!",
-        view.canPersonalize && LIST_DETAIL_GRID_CLASS,
+        view.canPersonalize ? LIST_DETAIL_GRID_CLASS : "max-w-column",
       )}
       data-slot="appearance-screen"
     >
@@ -97,7 +101,7 @@ export function AppearanceScreen({
       )}
 
       <ListGroup className="xl:in-data-signed-in:col-start-1 xl:in-data-signed-in:row-start-1">
-        {view.canPersonalize && (
+        {appearance.soundsEnabled !== null && (
           <SwitchSettingRow
             checked={appearance.soundsEnabled}
             label={t("Sounds")}
@@ -105,7 +109,7 @@ export function AppearanceScreen({
             onCheckedChange={appearance.setSoundsEnabled}
           />
         )}
-        <LanguageSetting onChange={onLanguageChange} />
+        <LanguageSetting languages={languages} onChange={onLanguageChange} />
         {view.canPersonalize && (
           <HomeCountrySetting
             onChange={appearance.setHomeCountry}

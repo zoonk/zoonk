@@ -1,0 +1,85 @@
+/* ================= a tool's box as the bar ================= */
+.st .st-tool-form {
+  /* The box is a container in the app; here its parts answer the bar's width, as the form does. */
+  container-type: normal;
+  flex-wrap: wrap;
+
+  /* Beside a paperclip, a long language's label needs a second line. */
+  & .st-bar-label {
+    white-space: normal;
+    text-wrap: balance;
+  }
+
+  & .st-bar-controls {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* The paperclip: a square ringed by a hairline, as tall as the button beside it. */
+  & .st-bar-controls > :not(.st-bar-go) {
+    width: 60px;
+    height: 60px;
+    margin: 0;
+    border-radius: 12px;
+    color: var(--st-ink);
+    box-shadow: inset 0 0 0 1px var(--st-line);
+
+    & svg {
+      width: 24px;
+      height: 24px;
+      stroke-width: 1.75;
+    }
+  }
+
+  /* What the visitor attached takes the row under their words, so it never narrows them. */
+  & [data-slot="goal-material"] {
+    order: 1;
+    flex: none;
+    width: 100%;
+  }
+}
+
+/* In a tight row the words get the key hint's room. */
+@container (width <= 600px) {
+  .st .st-tool-form {
+    & .st-bar-go {
+      padding-inline: 20px;
+    }
+
+    & [data-slot="key-hint"] {
+      display: none;
+    }
+  }
+}
+
+@container (width <= 540px) {
+  .st .st-tool-form {
+    & .st-bar-controls > :not(.st-bar-go) {
+      width: 56px;
+      height: 56px;
+    }
+
+    & .st-bar-controls > .st-bar-go {
+      flex: 1;
+    }
+
+    & [data-slot="goal-material"] {
+      order: 0;
+      padding: 0 8px 4px;
+    }
+  }
+}
+
+/* What a tool says under its box: its note, a refusal, a file it can't read. */
+.st-tool-hero [data-slot="tool-note"] {
+  align-items: center;
+}
+
+/* Those are the app's own lines, so on a deep field they take its ink. */
+.st-field:is([data-tone="blue"], [data-tone="violet"]) [data-slot="tool-note"] {
+  --foreground: var(--st-ink);
+  --muted-foreground: var(--st-muted);
+  --destructive-text: var(--st-ink);
+}

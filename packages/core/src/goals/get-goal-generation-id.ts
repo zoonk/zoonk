@@ -1,7 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
-import { getSession } from "../users/get-session";
+import { getLearnerSession } from "../users/get-session";
 
 export type GoalGenerationIdResult =
   | { generationId: string | null; status: "ready" }
@@ -13,7 +13,7 @@ export async function getGoalGenerationId({
 }: {
   goalId: string;
 }): Promise<GoalGenerationIdResult> {
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };
@@ -25,7 +25,7 @@ export async function getGoalGenerationId({
 
   const goal = await prisma.goal.findFirst({
     select: { generationRunId: true },
-    where: { id: goalId, userId: session.user.id },
+    where: { id: goalId, organizationId: session.site?.organizationId, userId: session.user.id },
   });
 
   return goal ? { generationId: goal.generationRunId, status: "ready" } : { status: "notFound" };

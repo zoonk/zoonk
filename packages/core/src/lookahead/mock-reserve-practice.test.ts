@@ -6,6 +6,7 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { getItemAudienceFilter } from "../library/items/item-field";
+import { LIBRARY_BANK } from "../library/items/question-bank";
 import { pickExamFormatSkills } from "./exam-format-skills";
 
 const citation = { passage: "…", sourceId: "notice" };
@@ -60,7 +61,11 @@ describe("the mock reserve and exam-format practice", () => {
     const servable = await prisma.item.count({
       where: {
         skillId: skill.id,
-        ...getItemAudienceFilter({ examBlueprintId: blueprint.id, userId: user.id }),
+        ...getItemAudienceFilter({
+          bank: LIBRARY_BANK,
+          examBlueprintId: blueprint.id,
+          userId: user.id,
+        }),
       },
     });
 

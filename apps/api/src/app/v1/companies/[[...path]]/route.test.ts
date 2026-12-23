@@ -1,0 +1,94 @@
+import { prisma } from "@zoonk/db";
+import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { headers } from "next/headers";
+import { NextRequest } from "next/server";
+import { describe, expect, it, vi } from "vitest";
+import { connectedToolFixture } from "../../../../../../../packages/auth/src/_test-utils/brand-tools";
+import { GET, POST } from "./route";
+
+vi.mock("@better-auth/cimd/node", async () => {
+  const { fetchToolMetadata } =
+    await import("../../../../../../../packages/auth/src/_test-utils/brand-tools");
+
+  return { fetchClientMetadataResource: fetchToolMetadata };
+});
+
+async function send(address: string, { body, token }: { body?: unknown; token?: string } = {}) {
+  const url = new URL(`/v1/companies${address}`, "http://localhost:4000");
+
+  const request = new NextRequest(url, {
+    headers: token ? { authorization: `Bearer ${token}` } : {},
+    ...(body === undefined ? {} : { body: JSON.stringify(body), method: "POST" }),
+  });
+
+  vi.mocked(headers).mockResolvedValue(request.headers);
+  const path = url.pathname.split("/").slice(3).filter(Boolean);
+  const handler = body === undefined ? GET : POST;
+  const response = await handler(request, { params: Promise.resolve({ path }) });
+  return { body: await response.json(), status: response.status };
+}
+
+async function connected() {
+  const site = await brandSiteFixture();
+  const organizationId = site.organization.id;
+
+  await prisma.subscription.create({
+    data: { plan: "company", referenceId: organizationId, status: "active" },
+  });
+
+  const { accessToken: token } = await connectedToolFixture({ organizationId, user: site.owner });
+  return { site, slug: site.organization.slug, token };
+}
+
+describe("the companies API", () => {
+  it("reads numbers and choices from the address, and an id from the path", async () => {
+    const { site, slug, token } = await connected();
+
+    await expect(
+      send(`/${slug}/problems?days=7&answered=true&page=2`, { token }),
+    ).resolves.toStrictEqual({ body: { nextPage: null, problems: [] }, status: 200 });
+
+    await expect(
+      send(`/${slug}/courses/${site.answer.course.id}`, { token }),
+    ).resolves.toMatchObject({ body: { id: site.answer.course.id }, status: 200 });
+
+    await expect(send(`/${slug}/problems?days=many`, { token })).resolves.toMatchObject({
+      body: { error: { code: "INVALID" } },
+      status: 400,
+    });
+  });
+
+  it("stores a suggestion, and lists the companies the token works for", async () => {
+    const { site, slug, token } = await connected();
+    const change = { id: site.answer.course.id, model: "Course", set: { title: "Get paid" } };
+
+    await expect(
+      send(`/${slug}/changes`, { body: { fixes: [{ changes: [change] }] }, token }),
+    ).resolves.toMatchObject({ body: { published: false }, status: 200 });
+
+    await expect(send("", { token })).resolves.toMatchObject({
+      body: { companies: [{ slug, yourRole: "owner" }] },
+      status: 200,
+    });
+  });
+
+  it("refuses without a token, for another company and at an address nothing has", async () => {
+    const [{ slug, token }, other] = await Promise.all([connected(), brandSiteFixture()]);
+
+    const answers = await Promise.all([
+      send(`/${slug}/people`),
+      send(""),
+      send(`/${slug}/changes`, { body: {} }),
+    ]);
+
+    expect(answers.map(({ status }) => status)).toStrictEqual([401, 401, 401]);
+
+    await expect(send(`/${other.organization.slug}/people`, { token })).resolves.toMatchObject({
+      status: 404,
+    });
+
+    await expect(send(`/${slug}/approvals`, { body: {}, token })).resolves.toMatchObject({
+      status: 404,
+    });
+  });
+});

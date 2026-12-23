@@ -2,10 +2,10 @@ import { AdminNameCell } from "@/components/admin-name-cell";
 import { AdminSection, AdminSectionEmpty, AdminSectionMore } from "@/components/admin-section";
 import { type AdminTableColumn, AdminTableColumns } from "@/components/admin-table-columns";
 import { AdminTableRow } from "@/components/admin-table-row";
-import { BarList } from "@/components/bar-list";
 import { type AdminExam } from "@/data/exams/get-exam";
 import { formatCount } from "@/lib/format";
 import { parsePlanGraph } from "@zoonk/core/plans/path/plan-state";
+import { BarList } from "@zoonk/ui/components/bar-list";
 import { TableCell } from "@zoonk/ui/components/table";
 
 const SKILL_COLUMNS: AdminTableColumn[] = [

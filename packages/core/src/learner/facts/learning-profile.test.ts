@@ -80,7 +80,7 @@ describe("learning profile request facts", () => {
       });
 
       await expect(findActiveGoalId(user.id)).resolves.toBe(shown.id);
-      await expect(readActiveGoal(user.id)).resolves.toStrictEqual(shown);
+      await expect(readActiveGoal({ site: null, user })).resolves.toStrictEqual(shown);
 
       const list = await countDatabaseStatements(listCurrentUserGoalPaths);
 
@@ -110,7 +110,7 @@ describe("learning profile request facts", () => {
     mockSession(owner.id);
 
     await expect(getActiveGoalId()).resolves.toBeNull();
-    await expect(readActiveGoal(owner.id)).resolves.toBeNull();
+    await expect(readActiveGoal({ site: null, user: owner })).resolves.toBeNull();
     await expect(getActiveGoalSettings()).resolves.toBeNull();
     await expect(getTestGoal(selected.id)).resolves.toBeNull();
 

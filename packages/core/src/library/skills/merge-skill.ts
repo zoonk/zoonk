@@ -16,7 +16,7 @@ import {
 } from "../../cache/tags";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
 import { type StaffWriteHold } from "../../staff/staff-write-hold";
-import { getSecondTakeIdentityKey } from "../second-takes/second-take-identity";
+import { SECOND_TAKE_KEY_WHERE, getSecondTakeSkillId } from "../second-takes/second-take-identity";
 import { findSurvivingSkill } from "./_utils/find-surviving-skill";
 import { lockSkillMerge } from "./_utils/lock-skill-merge";
 
@@ -156,28 +156,49 @@ async function moveLinks(tx: TransactionClient, { duplicate, survivor }: SkillPa
   return lessonLinks.map((link) => link.lessonId);
 }
 
-function secondTakeKey(skill: Skill): string {
-  return getSecondTakeIdentityKey({
-    ownerId: skill.visibility === "private" ? skill.ownerId : null,
-    skillId: skill.id,
+type SecondTake = Pick<Lesson, "contentStatus" | "id" | "identityKey" | "setAsideAt">;
+
+const SECOND_TAKE_SELECT = {
+  contentStatus: true,
+  id: true,
+  identityKey: true,
+  setAsideAt: true,
+} as const;
+
+/** Each company has a second take of its own for a skill, so each pair moves apart. */
+async function moveSecondTakes(tx: TransactionClient, { duplicate, survivor }: SkillPair) {
+  const { language } = survivor;
+
+  const linked = await tx.lesson.findMany({
+    select: SECOND_TAKE_SELECT,
+    where: { AND: SECOND_TAKE_KEY_WHERE, language, skills: { some: { skillId: duplicate.id } } },
   });
-}
 
-async function moveSecondTake(tx: TransactionClient, { duplicate, survivor }: SkillPair) {
-  const from = secondTakeKey(duplicate);
-  const to = secondTakeKey(survivor);
+  const takes = linked
+    .filter(({ identityKey }) => getSecondTakeSkillId(identityKey) === duplicate.id)
+    .map((take) => ({ take, to: take.identityKey.replace(duplicate.id, survivor.id) }));
 
-  const lessons = await tx.lesson.findMany({
-    select: { contentStatus: true, id: true, identityKey: true, setAsideAt: true },
-    where: { identityKey: { in: [from, to] }, language: survivor.language },
-  });
-
-  const take = lessons.find(({ identityKey }) => identityKey === from);
-  const kept = lessons.find(({ identityKey }) => identityKey === to);
-
-  if (!take) {
+  if (takes.length === 0) {
     return;
   }
+
+  const kept = await tx.lesson.findMany({
+    select: SECOND_TAKE_SELECT,
+    where: { identityKey: { in: takes.map(({ to }) => to) }, language },
+  });
+
+  await Promise.all(
+    takes.map(({ take, to }) =>
+      moveSecondTake(tx, { kept: kept.find((row) => row.identityKey === to), take, to }),
+    ),
+  );
+}
+
+async function moveSecondTake(
+  tx: TransactionClient,
+  { kept, take, to }: { kept: SecondTake | undefined; take: SecondTake; to: string },
+) {
+  const from = take.identityKey;
 
   if (!kept) {
     await tx.lesson.update({ data: { identityKey: to }, where: { id: take.id } });
@@ -221,7 +242,7 @@ async function mergeInto(pair: SkillPair) {
       throw new Error("A skill was merged meanwhile; try the merge again.");
     }
 
-    await moveSecondTake(tx, pair);
+    await moveSecondTakes(tx, pair);
     const userIds = await moveLearnerSkills(tx, pair);
 
     await movePointers(tx, pair);

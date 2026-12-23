@@ -226,6 +226,9 @@
     },
     "Your lessons" : {
       "comment" : "Study place listing the lessons the learner finished or saved, to do them again"
+    },
+    "Brands" : {
+      "comment" : "Study place with the brands the learner follows, and more to follow"
     }
   },
   "version" : "1.0"

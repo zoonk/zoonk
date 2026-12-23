@@ -85,10 +85,12 @@ function answerStream(answer: string) {
 }
 
 /**
- * A tutor that answers on the device from prepared words, for a lesson nobody signed in to, such as
- * an example on a public page: no request leaves the page and nothing is saved.
+ * A tutor that answers on the device with words the host already has: no request leaves the page and
+ * nothing is saved.
  */
-export function getExampleTutorConnection(answers: ExampleTutorAnswers): LessonQuestionConnection {
+export function getPreparedTutorConnection(
+  answerTo: (asked: Pick<CreateLessonQuestionInput, "context" | "suggestion">) => string,
+): LessonQuestionConnection {
   const threadId = crypto.randomUUID();
   const asked: { answer: string; question: LessonQuestionResource }[] = [];
 
@@ -114,10 +116,7 @@ export function getExampleTutorConnection(answers: ExampleTutorAnswers): LessonQ
       updatedAt: createdAt,
     };
 
-    asked.push({
-      answer: input.suggestion ? answers.suggestions[input.suggestion] : answers.typed,
-      question,
-    });
+    asked.push({ answer: answerTo(input), question });
 
     return Response.json(
       { ...question, missionMoment: null, onboardingMissions: null },
@@ -176,4 +175,11 @@ export function getExampleTutorConnection(answers: ExampleTutorAnswers): LessonQ
     fetch: exampleFetch,
     getHeaders: () => Promise.resolve({}),
   };
+}
+
+/** For a lesson nobody signed in to, such as an example on a public page. */
+export function getExampleTutorConnection(answers: ExampleTutorAnswers): LessonQuestionConnection {
+  return getPreparedTutorConnection(({ suggestion }) =>
+    suggestion ? answers.suggestions[suggestion] : answers.typed,
+  );
 }

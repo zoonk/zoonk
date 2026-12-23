@@ -1,6 +1,6 @@
 import { type Goal, prisma } from "@zoonk/db";
-import "server-only";
 import { type PastCheckpoint, type SeededPast } from "@zoonk/db/prisma/seed";
+import "server-only";
 import { MS_PER_MINUTE, MS_PER_SECOND } from "@zoonk/utils/date";
 import { getDateInTimeZone, getHourInTimeZone } from "@zoonk/utils/time-zone";
 import { loadCheckpointCandidates } from "../checkpoints/_utils/checkpoint-candidates";
@@ -27,6 +27,7 @@ import { getItemMarking } from "../exams/scoring/mock-points";
 import { getPickOutcome } from "../exams/scoring/partial-credit";
 import { loadGoalPlan } from "../learner/_utils/goal-skill-graph";
 import { loadSkillHistory } from "../learner/_utils/skill-answer-history";
+import { loadQuestionBank } from "../library/items/load-question-bank";
 import { inferMistakeCause } from "../mistakes/mistake-cause";
 import { type MistakeSnapshot } from "../mistakes/mistake-snapshot";
 import { getStudyAnswerEvidence } from "../sessions/_utils/record-study-answer";
@@ -159,6 +160,7 @@ async function fillBoss({
   const skillIds = [...new Set(taught.flatMap(({ skillId }) => skillId ?? []))];
 
   const candidates = await loadCheckpointCandidates({
+    bank: await loadQuestionBank({ goal }),
     examBlueprintId: goal.examBlueprintId,
     skillIds,
     userId: goal.userId,

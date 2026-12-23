@@ -1,10 +1,12 @@
+import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
+import { brandFixture } from "@zoonk/testing/fixtures/products";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { cacheTag, revalidateTag } from "next/cache";
 import { describe, expect, it, vi } from "vitest";
-import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
+import { mockGuestSession, mockSession, mockSiteSession } from "../../_test-utils/mock-session";
 import { getGoalsCacheTag } from "../../cache/tags";
 import { getUnfinishedOnboardingDraft } from "./get-unfinished-onboarding-draft";
 import { startGoalUnderstanding } from "./start-goal-understanding";
@@ -57,6 +59,32 @@ describe(getUnfinishedOnboardingDraft, () => {
       draftId: draft.id,
       prompt: "learn Spanish",
     });
+  });
+
+  it("offers back what someone asked a company and never started, on that company's site alone", async () => {
+    const [user, brand] = await Promise.all([userFixture(), brandFixture()]);
+
+    const asked = await onboardingDraftFixture({
+      organizationId: brand.id,
+      prompt: "get paid sooner",
+      status: "understood",
+      understanding: {
+        fileLine: null,
+        isPersonal: false,
+        need: { summary: "Invoices are paid late.", title: "Get paid sooner" },
+        products: [{ line: "Reminds customers", productId: randomUUID() }],
+        status: "helps",
+      },
+      userId: user.id,
+    });
+
+    mockSiteSession({ organizationId: brand.id, userId: user.id });
+
+    await expect(getUnfinishedOnboardingDraft()).resolves.toMatchObject({ draftId: asked.id });
+
+    mockGuestSession(user.id);
+
+    await expect(getUnfinishedOnboardingDraft()).resolves.toBeNull();
   });
 
   it("leaves a card set aside for a newer goal, even an archived one or once signing up moves them", async () => {

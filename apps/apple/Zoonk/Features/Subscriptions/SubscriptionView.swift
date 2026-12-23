@@ -692,7 +692,10 @@ private struct PlanWords: View {
 
   private var title: Text {
     isYearly
-      ? Text("Yearly", tableName: "Subscriptions") : Text("Monthly", tableName: "Subscriptions")
+      ? Text("Yearly", tableName: "Subscriptions")
+      : Text(
+        "Monthly", tableName: "Subscriptions",
+        comment: "[billing-period] Paying every month, beside “Yearly”.")
   }
 
   private var price: some View {

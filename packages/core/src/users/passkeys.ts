@@ -8,16 +8,30 @@ import { getSession } from "./get-session";
 
 export type PasskeyView = { createdAt: Date | null; id: string; name: string | null };
 
-/**
- * The signed-in person's passkeys, oldest first. Null when their settings don't offer passkeys:
- * a passkey approves content fixes, so for now only staff manage them.
- */
+/** A passkey approves content changes, which staff make in Admin and a company's team on its site. */
+async function approvesChanges(user: { id: string; role?: string | null }): Promise<boolean> {
+  if (isStaffAccount(user)) {
+    return true;
+  }
+
+  const member = await prisma.member.findFirst({
+    select: { id: true },
+    where: {
+      organization: { brandSite: { claimedAt: { not: null }, removedAt: null } },
+      userId: user.id,
+    },
+  });
+
+  return member !== null;
+}
+
+/** The signed-in person's passkeys, oldest first. Null when they have nothing to approve with one. */
 export async function getPasskeys(): Promise<PasskeyView[] | null> {
   "use cache: private";
 
   const session = await getSession();
 
-  if (!session || !isStaffAccount(session.user)) {
+  if (!session || !(await approvesChanges(session.user))) {
     return null;
   }
 

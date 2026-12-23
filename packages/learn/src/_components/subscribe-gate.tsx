@@ -8,6 +8,7 @@ import { type ReactNode } from "react";
 import { useLearnRoutes } from "../learn-context";
 import { LearnLink } from "../learn-link";
 import { EnterLink } from "./enter-button";
+import { useGateTitle } from "./gate-title";
 import { TaskActions } from "./task-layout";
 
 type GateLink = (props: { children: ReactNode; className?: string; href: string }) => ReactNode;
@@ -79,6 +80,7 @@ export function SubscribeGate({
   action,
   children,
   className,
+  isLimit = false,
   provisional,
   title,
 }: {
@@ -86,11 +88,14 @@ export function SubscribeGate({
   action?: ReactNode;
   children?: ReactNode;
   className?: string;
+  /** The title says a limit was reached, which is as true where no subscription is sold. */
+  isLimit?: boolean;
   provisional?: boolean;
   /** None where the screen's own title already says what stopped. */
   title?: string;
 }) {
   const routes = useLearnRoutes();
+  const gateTitle = useGateTitle();
 
   return (
     <div
@@ -98,10 +103,14 @@ export function SubscribeGate({
       data-slot="subscribe-gate"
       role="status"
     >
-      <GateWords line={children} provisional={provisional} title={title} />
+      <GateWords
+        line={children}
+        provisional={provisional}
+        title={title && !isLimit ? gateTitle(title) : title}
+      />
 
-      <div className="flex flex-wrap gap-2">
-        <SubscribeAction href={routes.upgrade} link={LearnLink} />
+      <div className="flex flex-wrap gap-2 empty:hidden">
+        {routes.upgrade && <SubscribeAction href={routes.upgrade} link={LearnLink} />}
         {action}
       </div>
     </div>
@@ -117,12 +126,19 @@ export function SubscribeMainAction() {
   );
 }
 
-/** Subscribe as a bar's main action, for a row that holds other actions too. */
+/**
+ * Subscribe as a bar's main action, for a row that holds other actions too. A host that sells no
+ * subscription leads back to Today, so the bar still has a way on.
+ */
 export function SubscribeMainLink() {
   const t = useExtracted();
   const routes = useLearnRoutes();
 
-  return <EnterLink href={routes.upgrade}>{t("Subscribe")}</EnterLink>;
+  return routes.upgrade ? (
+    <EnterLink href={routes.upgrade}>{t("Subscribe")}</EnterLink>
+  ) : (
+    <EnterLink href={routes.today}>{t("Back")}</EnterLink>
+  );
 }
 
 /** The sign-up gate's one action, as a bar's main action. `href` comes back to where the guest was. */

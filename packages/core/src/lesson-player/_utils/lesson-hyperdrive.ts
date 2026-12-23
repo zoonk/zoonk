@@ -1,8 +1,10 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { scoreAnswers } from "../../sessions/brain-power";
 import { loadStudySessionAnswers } from "../../sessions/score-lesson-answers";
 import { type LibraryLessonRun } from "../contract";
+import { findFirstOpening } from "./site-study";
 
 type LessonQuestionRow = { id: string; itemId: string | null };
 
@@ -30,10 +32,12 @@ export async function findLessonStudySessionId({
 
 async function getKnownStepIds({
   before,
+  since,
   steps,
   userId,
 }: {
   before: Date;
+  since?: Date;
   steps: readonly LessonQuestionRow[];
   userId: string;
 }): Promise<string[]> {
@@ -43,7 +47,7 @@ async function getKnownStepIds({
     by: ["stepId", "itemId"],
     where: {
       OR: [{ stepId: { in: steps.map((step) => step.id) } }, { itemId: { in: itemIds } }],
-      answeredAt: { lt: before },
+      answeredAt: { gte: since, lt: before },
       isCorrect: true,
       userId,
     },
@@ -58,18 +62,23 @@ async function getKnownStepIds({
 
 /** Uses the streak and known screens from run start, so resumed answers replay against the same baseline. */
 export async function getRunHyperdrive({
+  learner,
+  lessonId,
   run,
   steps,
   studySessionId,
-  userId,
 }: {
+  learner: LearnerScope;
+  lessonId: string;
   run: { startedAt: Date };
   steps: readonly LessonQuestionRow[];
   studySessionId: string | null;
-  userId: string;
 }): Promise<LibraryLessonRun["hyperdrive"]> {
+  const { userId } = learner;
+  const since = await findFirstOpening({ ...learner, lessonId });
+
   const [knownStepIds, sessionAnswers] = await Promise.all([
-    getKnownStepIds({ before: run.startedAt, steps, userId }),
+    getKnownStepIds({ before: run.startedAt, since, steps, userId }),
     loadStudySessionAnswers({ studySessionId, userId }),
   ]);
 

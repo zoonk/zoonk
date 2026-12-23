@@ -15,5 +15,4 @@ export type OwnMindMapLinks = {
   publicUrl: (slug: string) => string;
   sharedUrl: (code: string) => string;
   signUp: string;
-  upgrade: string;
 };

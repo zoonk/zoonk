@@ -12,7 +12,7 @@ import { publishInstrumentCourse } from "../library/instruments/publish-instrume
 import { withOnboardingMissions } from "../onboarding-missions/with-onboarding-missions";
 import { fromIsoDate, toIsoDate } from "../plans/path/plan-date";
 import { getTargetDateBounds } from "../plans/target-date-bounds";
-import { getSession } from "../users/get-session";
+import { getLearnerSession } from "../users/get-session";
 import { loadCourseExam } from "./_utils/course-exam";
 import { getCourseGoalKind } from "./_utils/course-goal-kind";
 import { loadCourseOutline } from "./_utils/course-outline";
@@ -118,13 +118,17 @@ async function toExistingResult(goalId: string): Promise<CoursePathStartResult> 
 async function findCourseStart(
   courseId: string,
 ): Promise<{ goalId: string; inOnboarding: boolean; isActive: boolean } | null> {
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session || !isUuid(courseId)) {
     return null;
   }
 
-  const goals = await getCourseGoalIds(prisma, session.user.id);
+  const goals = await getCourseGoalIds(prisma, {
+    organizationId: session.site?.organizationId ?? null,
+    userId: session.user.id,
+  });
+
   const goalId = goals.get(courseId);
 
   if (!goalId) {
@@ -241,7 +245,7 @@ async function startCourse({
   courseId: string;
   input: CoursePathStartInput;
 }): Promise<CoursePathStartResult> {
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };

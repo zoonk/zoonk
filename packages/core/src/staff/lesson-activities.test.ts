@@ -2,8 +2,8 @@ import { randomUUID } from "node:crypto";
 import { STAFF_READ_SCOPE } from "@zoonk/auth/cli-login-contract";
 import { prisma } from "@zoonk/db";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { signInProposer } from "../content-fixes/_test-utils/content-fix-steps";
 import { readLessonActivitiesSource } from "../library/lessons/add-lesson-activities";
-import { signInProposer } from "./content-fixes/_test-utils/content-fix-steps";
 import {
   LESSONS_PER_DAY,
   readLessonActivitiesJob,

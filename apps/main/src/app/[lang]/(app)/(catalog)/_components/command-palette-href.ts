@@ -1,4 +1,4 @@
-import { getGoalStartHref } from "@/lib/public/public-hrefs";
+import { getGoalStartHref } from "@zoonk/learner-web/lib/goals/goal-start-hrefs";
 import { type PaletteItem } from "./command-palette-items";
 
 export function getPaletteItemHref(item: PaletteItem) {

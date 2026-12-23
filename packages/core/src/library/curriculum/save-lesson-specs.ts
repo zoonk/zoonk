@@ -3,9 +3,17 @@ import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { type CourseLevel, type TransactionClient, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { normalizeString } from "@zoonk/utils/string";
+import { getAnswerRoom } from "../../brands/problems/answer-chapter";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
 import { retitleLessonPlanItems } from "../../plans/_utils/retitle-lesson-plan-items";
+import {
+  CHAPTER_ORGANIZATION_SELECT,
+  COURSE_ORGANIZATION_SELECT,
+  type ContentOwner,
+  getContentOwner,
+  getCourseContentOwner,
+} from "../_utils/content-organization";
 import { type LibraryProvenance } from "../_utils/library-rows";
 import { getChapterCacheTags, getLessonOutlineCacheTags } from "../chapters/chapter-cache-tags";
 import { type IdentityCourse } from "../identity/_utils/identity-requests";
@@ -23,6 +31,7 @@ class SpecClaimLostError extends Error {
 
 type SplitContext = {
   analytics?: CurriculumAnalytics;
+  contentOwner: ContentOwner;
   course: IdentityCourse | null;
   homeChapterId: string | null;
   level: CourseLevel;
@@ -147,13 +156,28 @@ export async function planLessonSplits({
   scope,
   specs,
   workflowRunId,
-}: Omit<SplitContext, "course" | "level"> & { lessonId: string; specs: readonly LessonSpec[] }) {
-  const [first, ...splits] = specs;
+}: Omit<SplitContext, "contentOwner" | "course" | "level"> & {
+  lessonId: string;
+  specs: readonly LessonSpec[];
+}) {
+  const [first, ...asked] = specs;
 
   const lesson = await prisma.lesson.findUnique({
     select: {
-      homeChapter: { select: { homeCourse: { select: { id: true, title: true } } } },
+      homeChapter: {
+        select: {
+          ...CHAPTER_ORGANIZATION_SELECT,
+          _count: { select: { lessons: true } },
+          homeCourse: {
+            select: { ...COURSE_ORGANIZATION_SELECT, id: true, title: true, visibility: true },
+          },
+          identityKey: true,
+        },
+      },
       level: true,
+      organizationId: true,
+      ownerId: true,
+      visibility: true,
     },
     where: { id: lessonId },
   });
@@ -162,9 +186,20 @@ export async function planLessonSplits({
     return null;
   }
 
+  const { homeChapter } = lesson;
+  const course = homeChapter?.homeCourse;
+
+  const room =
+    homeChapter && getAnswerRoom({ chapter: homeChapter, lessonCount: homeChapter._count.lessons });
+
+  const splits = asked.slice(0, room ?? undefined);
+
   const context = {
     analytics,
-    course: lesson.homeChapter?.homeCourse ?? null,
+    contentOwner: getContentOwner(lesson),
+    course: course
+      ? { contentOwner: getCourseContentOwner(course), id: course.id, title: course.title }
+      : null,
     homeChapterId,
     level: lesson.level,
     provenance,

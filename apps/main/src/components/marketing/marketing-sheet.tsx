@@ -1,5 +1,6 @@
-import { Link } from "@/i18n/navigation";
 import { type MarketingSlug } from "@/lib/public/marketing-pages";
+import { Link } from "@zoonk/learner-web/i18n/navigation";
+import { SiteSheet } from "@zoonk/ui/components/site-sheet";
 import { ChevronRightIcon, MinusIcon, PlusIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
@@ -10,8 +11,7 @@ import {
   getMenuSolutions,
   getMenuTools,
 } from "./marketing-menu-data";
-import { ArtImage } from "./poster";
-import { SiteSheet } from "./site-sheet";
+import { ArtImage } from "./poster-art";
 
 function SheetHead({ children }: { children: ReactNode }) {
   return (
@@ -93,7 +93,7 @@ async function SheetFeatures({ current }: { current?: MarketingSlug }) {
 }
 
 /**
- * The phone's sheet: Solutions, Features, Courses and Pricing as big rows, one list open at a time, and
+ * The phone's sheet: Solutions, Features, Courses, Brands and Pricing as big rows, one list open at a time, and
  * the two ways in pinned at the foot for a visitor.
  */
 export async function MarketingSheet({
@@ -126,6 +126,12 @@ export async function MarketingSheet({
         <div className="st-acc">
           <Link className="st-acc-link" href="/courses">
             {t("Courses")}
+          </Link>
+        </div>
+
+        <div className="st-acc">
+          <Link className="st-acc-link" href="/brands">
+            {t("Brands")}
           </Link>
         </div>
 

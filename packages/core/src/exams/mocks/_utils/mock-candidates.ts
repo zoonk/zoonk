@@ -188,6 +188,7 @@ export async function loadMockCandidates({
                 NOT: { set: { is: { kind: "audio" } } },
                 examBlueprintId: goal.examBlueprintId,
                 mockOnly: true,
+                organizationId: null,
                 retiredAt: null,
                 skillId: { in: [...skillIds] },
               }),

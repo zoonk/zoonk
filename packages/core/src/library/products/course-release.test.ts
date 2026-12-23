@@ -25,11 +25,11 @@ import * as notices from "../sources/content-review-flags";
 import { recordSourceChangeNotice } from "../sources/source-change-notices";
 import { listCoursesBehind, loadCourseRelease } from "./course-release";
 import {
-  type ReleaseComparisonResult,
   advanceCourseRelease,
   loadReleaseComparison,
   recordUncomparableRelease,
 } from "./release-advance";
+import { type ReleaseComparisonResult } from "./release-comparison";
 import { saveWhatsNewSkills } from "./whats-new-chapter";
 
 const NOW = new Date("2026-11-06T12:00:00Z");
@@ -121,6 +121,7 @@ function comparison(
   attrs: Partial<ReleaseComparisonResult> = {},
 ): ReleaseComparisonResult {
   return {
+    changes: [],
     keptLessonIds: [],
     page: { contentHash: page.contentHash, sourceId: page.id },
     provenance: {
@@ -173,6 +174,7 @@ describe(loadCourseRelease, () => {
     await follow(course.id);
 
     await expect(loadCourseRelease({ courseId: course.id })).resolves.toStrictEqual({
+      asks: null,
       fromReleaseId: course.productReleaseId,
       pageSourceIds: [page.id],
       status: "behind",

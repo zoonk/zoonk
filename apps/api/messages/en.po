@@ -6,13 +6,107 @@ msgstr ""
 "X-Generator: next-intl\n"
 "X-Message-Key: msgctxt\n"
 
+#. When the code someone typed isn't the one we emailed. It can't be tried again, and the button under this sends a new one.
+#: src/app/auth/[locale]/claim/claim-code-form.tsx
+msgctxt "5ZwYlU"
+msgid "That code isn’t right."
+msgstr "That code isn’t right."
+
+#. When too many codes were emailed to people at one company, so no more go out for now.
+#: src/app/auth/[locale]/claim/claim-code-form.tsx
+msgctxt "GIgwya"
+msgid "We can’t send more codes for now. Go back and show it another way."
+msgstr "We can’t send more codes for now. Go back and show it another way."
+
+#: src/app/auth/[locale]/claim/claim-code-form.tsx
+#: src/app/auth/[locale]/otp/otp-form.tsx
+msgctxt "ChATeO"
+msgid "Change email"
+msgstr "Change email"
+
+#: src/app/auth/[locale]/claim/page.tsx
+#: src/app/auth/[locale]/otp/otp-screen.tsx
+msgctxt "zx7CKB"
+msgid "Check your email"
+msgstr "Check your email"
+
+#: src/app/auth/[locale]/connect/connect-form.tsx
+#: src/app/auth/[locale]/connect/page.tsx
+msgctxt "uk2aYJ"
+msgid "Which company?"
+msgstr "Which company?"
+
+#: src/app/auth/[locale]/connect/connect-form.tsx
+msgctxt "wdrFbL"
+msgid "{tool} can read your page, your courses and what customers ask, with the names and emails they share with you. It can suggest edits, and nothing changes until your team approves."
+msgstr "{tool} can read your page, your courses and what customers ask, with the names and emails they share with you. It can suggest edits, and nothing changes until your team approves."
+
+#: src/app/auth/[locale]/connect/connect-form.tsx
+msgctxt "-vVZ_G"
+msgid "Connect"
+msgstr "Connect"
+
+#: src/app/auth/[locale]/connect/connect-form.tsx
+msgctxt "47FYwb"
+msgid "Cancel"
+msgstr "Cancel"
+
+#: src/app/auth/[locale]/connect/page.tsx
+msgctxt "ecG_B5"
+msgid "Connect your AI tool"
+msgstr "Connect your AI tool"
+
+#: src/app/auth/[locale]/connect/page.tsx
+msgctxt "EXjBpj"
+msgid "Go back to your AI tool and connect again."
+msgstr "Go back to your AI tool and connect again."
+
+#: src/app/auth/[locale]/connect/page.tsx
+#: src/app/auth/[locale]/untrusted-origin/page.tsx
+msgctxt "-qGEan"
+msgid "That link didn’t work"
+msgstr "That link didn’t work"
+
+#: src/app/auth/[locale]/connect/page.tsx
+msgctxt "ZQo9mJ"
+msgid "You have no company page yet"
+msgstr "You have no company page yet"
+
+#: src/app/auth/[locale]/connect/page.tsx
+msgctxt "N5vmSf"
+msgid "Make one, or ask your company’s owner to invite you."
+msgstr "Make one, or ask your company’s owner to invite you."
+
+#: src/app/auth/[locale]/connect/page.tsx
+msgctxt "Oz0NAD"
+msgid "Connect to {company}?"
+msgstr "Connect to {company}?"
+
 #: src/app/auth/[locale]/layout.tsx
 msgctxt "dqGyqS"
 msgid "Log in to Zoonk"
 msgstr "Log in to Zoonk"
 
+#. Before someone signs up on a company's site, what the company gets to know. {company} is its name, like “Halden Bikes”.
+#: src/app/auth/[locale]/login/company/page.tsx
+msgctxt "Kotmk7"
+msgid "{company} gets your name, email, questions and progress, and can email you."
+msgstr "{company} gets your name, email, questions and progress, and can email you."
+
+#. Title of sign-up for someone who already has a plan and would lose it.
+#: src/app/auth/[locale]/login/company/page.tsx
+msgctxt "5K4tT1"
+msgid "Save your plan"
+msgstr "Save your plan"
+
+#: src/app/auth/[locale]/login/company/page.tsx
+#: src/app/auth/[locale]/login/login-screen.tsx
+msgctxt "tUBpHv"
+msgid "Log in or create an account"
+msgstr "Log in or create an account"
+
 #: src/app/auth/[locale]/login/email-login-form.tsx
-#: src/app/auth/[locale]/otp/otp-form.tsx
+#: src/components/code-entry-form.tsx
 msgctxt "vfGboh"
 msgid "Temporary emails don’t work. Use another."
 msgstr "Temporary emails don’t work. Use another."
@@ -29,7 +123,7 @@ msgid "Enter a valid email address."
 msgstr "Enter a valid email address."
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
-#: src/app/auth/[locale]/otp/otp-form.tsx
+#: src/components/code-entry-form.tsx
 msgctxt "b27sTL"
 msgid "Too many tries. Try again in a minute."
 msgstr "Too many tries. Try again in a minute."
@@ -46,16 +140,28 @@ msgid "you@example.com"
 msgstr "you@example.com"
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
-#: src/app/auth/[locale]/otp/otp-form.tsx
 #: src/app/auth/[locale]/setup/setup-form.tsx
+#: src/components/code-entry-form.tsx
 msgctxt "acrOoz"
 msgid "Continue"
 msgstr "Continue"
 
-#: src/app/auth/[locale]/login/login-screen.tsx
-msgctxt "tUBpHv"
-msgid "Log in or create an account"
-msgstr "Log in or create an account"
+#. Title when logging in broke on our side, after the person did their part.
+#: src/app/auth/[locale]/login/failed/page.tsx
+msgctxt "a5f73J"
+msgid "We couldn’t log you in"
+msgstr "We couldn’t log you in"
+
+#. Under “We couldn’t log you in”. What the person did before logging in, such as their plan, is still there.
+#: src/app/auth/[locale]/login/failed/page.tsx
+msgctxt "Br0wvT"
+msgid "Something went wrong on our side. Nothing you did is lost."
+msgstr "Something went wrong on our side. Nothing you did is lost."
+
+#: src/app/auth/[locale]/login/failed/try-again-link.tsx
+msgctxt "FazwRl"
+msgid "Try again"
+msgstr "Try again"
 
 #: src/app/auth/[locale]/login/login-screen.tsx
 msgctxt "B04QDm"
@@ -82,80 +188,10 @@ msgctxt "BmecBA"
 msgid "Continue with Apple"
 msgstr "Continue with Apple"
 
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "53BU5b"
-msgid "We couldn’t send a new code. Try again."
-msgstr "We couldn’t send a new code. Try again."
-
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "QNbzsf"
-msgid "Wait a minute, then ask for a new code."
-msgstr "Wait a minute, then ask for a new code."
-
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "eHPJeo"
-msgid "We emailed you again."
-msgstr "We emailed you again."
-
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "_8e0dn"
-msgid "Something went wrong. Try again in a moment."
-msgstr "Something went wrong. Try again in a moment."
-
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "ldhOgu"
-msgid "This code expired."
-msgstr "This code expired."
-
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "Ginhup"
-msgid "Too many wrong tries."
-msgstr "Too many wrong tries."
-
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "egXm40"
-msgid "That code isn’t right. Try again."
-msgstr "That code isn’t right. Try again."
-
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "5UeJRL"
-msgid "Code from the email"
-msgstr "Code from the email"
-
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "gdlGkp"
-msgid "Send a new code"
-msgstr "Send a new code"
-
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "qs4xBq"
-msgid "Send again"
-msgstr "Send again"
-
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "ChATeO"
-msgid "Change email"
-msgstr "Change email"
-
-#: src/app/auth/[locale]/otp/page.tsx
+#: src/app/auth/[locale]/otp/otp-screen.tsx
 msgctxt "xNDAQj"
 msgid "Enter the code we sent to <address>{email}</address>."
 msgstr "Enter the code we sent to <address>{email}</address>."
-
-#: src/app/auth/[locale]/otp/page.tsx
-msgctxt "zx7CKB"
-msgid "Check your email"
-msgstr "Check your email"
-
-#: src/app/auth/[locale]/setup/page.tsx
-msgctxt "CjpGzJ"
-msgid "Create your profile"
-msgstr "Create your profile"
-
-#: src/app/auth/[locale]/setup/page.tsx
-msgctxt "SmuYUd"
-msgid "What should we call you?"
-msgstr "What should we call you?"
 
 #: src/app/auth/[locale]/setup/setup-form.tsx
 msgctxt "3r-8pk"
@@ -173,15 +209,20 @@ msgctxt "D4cYHr"
 msgid "Use 150 characters or fewer."
 msgstr "Use 150 characters or fewer."
 
+#: src/app/auth/[locale]/setup/setup-screen.tsx
+msgctxt "SmuYUd"
+msgid "What should we call you?"
+msgstr "What should we call you?"
+
+#: src/app/auth/[locale]/setup/setup-screen.tsx
+msgctxt "CjpGzJ"
+msgid "Create your profile"
+msgstr "Create your profile"
+
 #: src/app/auth/[locale]/untrusted-origin/page.tsx
 msgctxt "__q7P3"
 msgid "Go to Zoonk and log in again."
 msgstr "Go to Zoonk and log in again."
-
-#: src/app/auth/[locale]/untrusted-origin/page.tsx
-msgctxt "-qGEan"
-msgid "That link didn’t work"
-msgstr "That link didn’t work"
 
 #: src/app/global-not-found.tsx
 msgctxt "QRccCM"
@@ -204,11 +245,121 @@ msgctxt "m-X1D0"
 msgid "Back to Zoonk"
 msgstr "Back to Zoonk"
 
+#. The link shows only the company's name, so keep {company} as a separate word, with no ending or particle attached.
+#: src/components/auth-frame.tsx
+msgctxt "tr8eOK"
+msgid "Back to {company}"
+msgstr "Back to {company}"
+
+#: src/components/code-entry-form.tsx
+msgctxt "53BU5b"
+msgid "We couldn’t send a new code. Try again."
+msgstr "We couldn’t send a new code. Try again."
+
+#: src/components/code-entry-form.tsx
+msgctxt "QNbzsf"
+msgid "Wait a minute, then ask for a new code."
+msgstr "Wait a minute, then ask for a new code."
+
+#: src/components/code-entry-form.tsx
+msgctxt "eHPJeo"
+msgid "We emailed you again."
+msgstr "We emailed you again."
+
+#: src/components/code-entry-form.tsx
+msgctxt "_8e0dn"
+msgid "Something went wrong. Try again in a moment."
+msgstr "Something went wrong. Try again in a moment."
+
+#: src/components/code-entry-form.tsx
+msgctxt "ldhOgu"
+msgid "This code expired."
+msgstr "This code expired."
+
+#: src/components/code-entry-form.tsx
+msgctxt "Ginhup"
+msgid "Too many wrong tries."
+msgstr "Too many wrong tries."
+
+#: src/components/code-entry-form.tsx
+msgctxt "egXm40"
+msgid "That code isn’t right. Try again."
+msgstr "That code isn’t right. Try again."
+
+#: src/components/code-entry-form.tsx
+msgctxt "5UeJRL"
+msgid "Code from the email"
+msgstr "Code from the email"
+
+#: src/components/code-entry-form.tsx
+msgctxt "gdlGkp"
+msgid "Send a new code"
+msgstr "Send a new code"
+
+#: src/components/code-entry-form.tsx
+msgctxt "qs4xBq"
+msgid "Send again"
+msgstr "Send again"
+
 #: src/components/open-zoonk-screen.tsx
 #: src/lib/reminders/reminder-copy.ts
 msgctxt "l22EVR"
 msgid "Open Zoonk"
 msgstr "Open Zoonk"
+
+#. Button in an email to a company's owners. Opens the company's bill.
+#: src/lib/brands/bill-notice-email.ts
+msgctxt "ib1gde"
+msgid "Open billing"
+msgstr "Open billing"
+
+#. Email to a company's owners. {limit} is the monthly limit they chose for the whole bill.
+#: src/lib/brands/bill-notice-email.ts
+msgctxt "LFYTFV"
+msgid "Your bill is at {total} of your {limit} limit."
+msgstr "Your bill is at {total} of your {limit} limit."
+
+#. Email subject. {company} is the company whose bill it is.
+#: src/lib/brands/bill-notice-email.ts
+msgctxt "S7Eedn"
+msgid "{company} is close to its monthly limit"
+msgstr "{company} is close to its monthly limit"
+
+#. Email to a company's owners. {limit} is the monthly limit they chose for the whole bill.
+#: src/lib/brands/bill-notice-email.ts
+msgctxt "FSuAaH"
+msgid "You set a {limit} limit. Until your next billing month, new lessons use each learner’s own Zoonk plan. Lessons already started keep going."
+msgstr "You set a {limit} limit. Until your next billing month, new lessons use each learner’s own Zoonk plan. Lessons already started keep going."
+
+#. Email subject. {company} is the company whose bill it is.
+#: src/lib/brands/bill-notice-email.ts
+msgctxt "Tk7jdB"
+msgid "{company} reached its monthly limit"
+msgstr "{company} reached its monthly limit"
+
+#. Email to a company's owners. {date} is a day, such as December 29.
+#: src/lib/brands/bill-notice-email.ts
+msgctxt "D1dCT5"
+msgid "Update your card by {date}. If you don’t, new lessons use each learner’s own Zoonk plan from then on."
+msgstr "Update your card by {date}. If you don’t, new lessons use each learner’s own Zoonk plan from then on."
+
+#. Email subject. {company} is the company whose bill it is.
+#: src/lib/brands/bill-notice-email.ts
+msgctxt "UdHF0I"
+msgid "{company}’s payment didn’t go through"
+msgstr "{company}’s payment didn’t go through"
+
+#. Email to a company's owners who set no monthly limit.
+#: src/lib/brands/bill-notice-email.ts
+msgctxt "AVWTD5"
+msgid "It’s at {total} so far. You can set a monthly limit in Billing."
+msgstr "It’s at {total} so far. You can set a monthly limit in Billing."
+
+#. Email subject. {company} is the company whose bill it is.
+#: src/lib/brands/bill-notice-email.ts
+msgctxt "h5X34C"
+msgid "{company}’s bill is much higher than last month"
+msgstr "{company}’s bill is much higher than last month"
 
 #. What a wrong answer to one question takes away, in a learner's exported mock exam file, like "−1 if wrong".
 #: src/lib/mock-export/export-score-words.ts

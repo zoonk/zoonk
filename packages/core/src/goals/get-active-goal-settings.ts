@@ -5,13 +5,13 @@ import { readActiveGoal, readLearningProfile } from "../learner/facts/learning-p
 import { readLessonGoalIds } from "../learner/facts/lesson-goal-ids";
 import { readReadingScripts } from "../learner/facts/reading-scripts";
 import { readRecentCountries } from "../learner/facts/recent-countries";
-import { getSession } from "../users/get-session";
+import { getLearnerSession } from "../users/get-session";
 import { loadGoalCountryViews } from "./_utils/goal-country-views";
 import { toGoalSettings } from "./_utils/goal-view";
 
 async function activeGoal() {
-  const session = await getSession();
-  return session ? readActiveGoal(session.user.id) : null;
+  const session = await getLearnerSession();
+  return session ? readActiveGoal(session) : null;
 }
 
 export async function getActiveGoalSettings() {

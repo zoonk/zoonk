@@ -1,19 +1,23 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
-import {
-  findActiveSubscription,
-  findActiveSubscriptionForUser,
-  hasActiveSubscription,
-} from "../../auth/subscription";
+import { findActiveSubscription, findActiveSubscriptionForUser } from "../../auth/subscription";
+import { readSponsor } from "../../learner/facts/sponsor";
 import { readActiveSubscription } from "../../learner/facts/subscription";
-import { getSession } from "../../users/get-session";
+import { getLearnerSession } from "../../users/get-session";
 import { type EntitlementTier } from "../contract";
 
-export type EntitlementViewer = { isGuest: boolean; tier: EntitlementTier; userId: string };
+export type EntitlementViewer = {
+  organizationId?: string;
+  isGuest: boolean;
+  /** The company paying for what this learner starts on its site, in display reads only. */
+  sponsorId?: string;
+  tier: EntitlementTier;
+  userId: string;
+};
 
 /** Uses a fresh subscription check; callers cannot select the viewer. */
 export async function getEntitlementViewer(): Promise<EntitlementViewer | null> {
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return null;
@@ -22,12 +26,22 @@ export async function getEntitlementViewer(): Promise<EntitlementViewer | null> 
   const userId = session.user.id;
 
   if (session.user.isAnonymous) {
-    return { isGuest: true, tier: "guest", userId };
+    return {
+      ...(session.site && { organizationId: session.site.organizationId }),
+      isGuest: true,
+      tier: "guest",
+      userId,
+    };
   }
 
-  const tier = (await hasActiveSubscription()) ? "plus" : "free";
+  const tier = (await findActiveSubscription(userId)) ? "plus" : "free";
 
-  return { isGuest: false, tier, userId };
+  return {
+    ...(session.site && { organizationId: session.site.organizationId }),
+    isGuest: false,
+    tier,
+    userId,
+  };
 }
 
 /** Internal fresh check for a learner ID from a session or the learner's own write. */
@@ -57,7 +71,7 @@ export async function getEntitlementViewerFor(
 
 /** Display reads only; writes and workflow starts must use the fresh getEntitlementViewer check. */
 export async function readEntitlementViewer(): Promise<EntitlementViewer | null> {
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return null;
@@ -66,10 +80,26 @@ export async function readEntitlementViewer(): Promise<EntitlementViewer | null>
   const userId = session.user.id;
 
   if (session.user.isAnonymous) {
-    return { isGuest: true, tier: "guest", userId };
+    return {
+      ...(session.site && { organizationId: session.site.organizationId }),
+      isGuest: true,
+      tier: "guest",
+      userId,
+    };
   }
 
-  const tier = (await readActiveSubscription(userId)) ? "plus" : "free";
+  const organizationId = session.site?.organizationId;
 
-  return { isGuest: false, tier, userId };
+  const [subscription, sponsor] = await Promise.all([
+    readActiveSubscription(userId),
+    organizationId ? readSponsor({ organizationId, userId }) : null,
+  ]);
+
+  return {
+    ...(organizationId && { organizationId }),
+    ...(sponsor && { sponsorId: sponsor.organizationId }),
+    isGuest: false,
+    tier: subscription || sponsor ? "plus" : "free",
+    userId,
+  };
 }

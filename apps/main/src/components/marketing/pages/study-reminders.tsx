@@ -1,9 +1,11 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
+import { Scene, back } from "@zoonk/ui/components/poster";
+import { em } from "@zoonk/ui/components/poster-field";
+import { SplitHero } from "@zoonk/ui/components/poster-hero";
 import { getExtracted } from "next-intl/server";
 import { type FeaturePageContent } from "../feature-page";
-import { Cast, Piece, Scene, back } from "../poster";
-import { em } from "../poster-field";
-import { HeroGoal, SplitHero } from "../poster-hero";
+import { HeroGoal } from "../hero-goal";
+import { Cast, Piece } from "../poster-art";
 import { Clock } from "./drawings";
 import { getFreeQuestion } from "./shared-questions";
 
@@ -89,7 +91,7 @@ export async function getStudyRemindersPage(): Promise<FeaturePageContent> {
       },
       {
         answer: t(
-          "By email for now. The iPhone and Android apps, coming soon, will bring notifications.",
+          "Yes, with the Zoonk app for iPhone. The Android app is coming soon. Without an app, reminders come by email.",
         ),
         id: "phone",
         question: t("Do you send notifications to my phone?"),

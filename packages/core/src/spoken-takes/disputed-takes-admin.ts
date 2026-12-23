@@ -1,7 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { getRequestInstant } from "../learner/facts/request-instant";
-import { getStaffSessionUser } from "../staff/content-fixes/_utils/staff-session";
+import { getStaffSessionUser } from "../staff/_utils/staff-session";
 import {
   auditDisputedTakeRead,
   findListenableTake,

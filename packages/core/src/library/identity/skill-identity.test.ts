@@ -18,6 +18,7 @@ function skillRequest({ name, ownerId }: { name: string; ownerId?: string }) {
     name,
     ownerId,
     targetLanguage: null,
+    teamId: null,
   };
 }
 

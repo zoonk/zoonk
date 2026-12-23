@@ -2,8 +2,34 @@ import { useExtracted } from "next-intl";
 
 const DATA_NOTE_CLASS = "text-muted-foreground mt-1 text-xs";
 
-export function DataNote({ source, url }: { source: string | null; url?: string | null }) {
+/** What a drawing's numbers are: an official table's, the learner's own file's, or made up. */
+export function DataNote({
+  fileId,
+  fileName,
+  source,
+  url,
+}: {
+  fileId?: string | null;
+  fileName?: string | null;
+  source: string | null;
+  url?: string | null;
+}) {
   const t = useExtracted();
+
+  if (fileId) {
+    return (
+      <p className={`${DATA_NOTE_CLASS} wrap-anywhere`} data-slot="data-note">
+        {fileName
+          ? t({
+              description:
+                "Under a chart of the person's own numbers. {file} is the name of the file they sent, like “sales.csv”.",
+              message: "From {file}",
+              values: { file: fileName },
+            })
+          : t("From your file")}
+      </p>
+    );
+  }
 
   if (!source || !url) {
     return (

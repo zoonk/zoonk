@@ -1,7 +1,7 @@
 import "server-only";
 import { type LanguageConversation, prisma } from "@zoonk/db";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
-import { getSession } from "../../users/get-session";
+import { getLearnerSession } from "../../users/get-session";
 import { readSavedScenario } from "./_utils/conversation-view";
 import { findFinishedMockParts } from "./_utils/finished-mock-parts";
 import { saidGoodbye } from "./_utils/goodbye-check";
@@ -70,14 +70,19 @@ export async function checkLanguageConversationObjectives({
   conversationId: string;
   input: LanguageConversationObjectiveCheckInput;
 }): Promise<CheckLanguageConversationObjectivesResult> {
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };
   }
 
   const userId = session.user.id;
-  const owned = await findOwnedConversation({ conversationId, userId });
+
+  const owned = await findOwnedConversation({
+    conversationId,
+    organizationId: session.site?.organizationId,
+    userId,
+  });
 
   if (!owned) {
     return { status: "notFound" };

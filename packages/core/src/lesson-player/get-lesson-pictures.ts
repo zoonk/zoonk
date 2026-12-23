@@ -3,7 +3,7 @@ import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { canViewLibraryRow } from "../library/_utils/library-visibility";
 import { safeParseStepContent } from "../library/steps/contract/step-contract";
-import { getSession } from "../users/get-session";
+import { getLearnerSession } from "../users/get-session";
 import { getOptionPictures, getStepImage } from "./_utils/screen-pictures";
 import { type LessonPicture } from "./playable-lesson";
 
@@ -20,9 +20,11 @@ export async function getLessonPictures({
   }
 
   const [session, lesson] = await Promise.all([
-    getSession(),
+    getLearnerSession(),
     prisma.lesson.findUnique({
       select: {
+        id: true,
+        organizationId: true,
         ownerId: true,
         steps: {
           include: { mediaAsset: true, optionPictures: { include: { mediaAsset: true } } },
@@ -39,7 +41,7 @@ export async function getLessonPictures({
     }),
   ]);
 
-  if (!session || !lesson || !(await canViewLibraryRow(lesson))) {
+  if (!session || !lesson || !(await canViewLibraryRow(lesson, "lesson"))) {
     return [];
   }
 

@@ -1,6 +1,11 @@
 import "server-only";
 import { type AiGeneration } from "@zoonk/ai/provenance/ai-generation-sink";
-import { type AiCallCreateManyInput, isPrismaForeignKeyError, prisma } from "@zoonk/db";
+import {
+  type AiCallCreateManyInput,
+  type TransactionClient,
+  isPrismaForeignKeyError,
+  prisma,
+} from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 
 export type AiCallRow = AiCallCreateManyInput;
@@ -48,19 +53,37 @@ export function toAiCallRow({
   };
 }
 
-async function findLinkedIds(rows: readonly AiCallRow[]) {
+async function findLinkedIds(rows: readonly AiCallRow[], db: TransactionClient) {
   const userIds = [...new Set(rows.flatMap((row) => (row.userId ? [row.userId] : [])))];
   const goalIds = [...new Set(rows.flatMap((row) => (row.goalId ? [row.goalId] : [])))];
 
   const [users, goals] = await Promise.all([
-    prisma.user.findMany({ select: { id: true }, where: { id: { in: userIds } } }),
-    prisma.goal.findMany({ select: { id: true, userId: true }, where: { id: { in: goalIds } } }),
+    db.user.findMany({ select: { id: true }, where: { id: { in: userIds } } }),
+    db.goal.findMany({ select: { id: true, userId: true }, where: { id: { in: goalIds } } }),
   ]);
 
   return {
     goalOwners: new Map(goals.map((goal) => [goal.id, goal.userId])),
     userIds: new Set(users.map((user) => user.id)),
   };
+}
+
+/** A learner or goal deleted while the call ran is left out, or the goal's present owner named. */
+export async function withLinkedIds(
+  rows: readonly AiCallRow[],
+  db: TransactionClient = prisma,
+): Promise<AiCallRow[]> {
+  const linked = await findLinkedIds(rows, db);
+
+  return rows.map((row) => {
+    const goalOwner = row.goalId ? linked.goalOwners.get(row.goalId) : undefined;
+
+    return {
+      ...row,
+      goalId: goalOwner ? row.goalId : null,
+      userId: row.userId && linked.userIds.has(row.userId) ? row.userId : (goalOwner ?? null),
+    };
+  });
 }
 
 /** The final batch replaces its unfinished rows atomically, even after the sweep marked one failed. */
@@ -88,18 +111,6 @@ export async function writeAiCalls(rows: readonly AiCallRow[]): Promise<void> {
       throw error;
     }
 
-    const linked = await findLinkedIds(rows);
-
-    await saveBatch(
-      rows.map((row) => {
-        const goalOwner = row.goalId ? linked.goalOwners.get(row.goalId) : undefined;
-
-        return {
-          ...row,
-          goalId: goalOwner ? row.goalId : null,
-          userId: row.userId && linked.userIds.has(row.userId) ? row.userId : (goalOwner ?? null),
-        };
-      }),
-    );
+    await saveBatch(await withLinkedIds(rows));
   }
 }

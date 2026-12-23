@@ -2,7 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { readBlockPayload } from "../../sessions/block-payload";
-import { getSession } from "../../users/get-session";
+import { getLearnerSession } from "../../users/get-session";
 import { readEssayContent } from "./_utils/essay-content";
 import { findPreviousGrade } from "./_utils/essay-drafts";
 import { getWritingAttemptId } from "./_utils/writing-attempt-id";
@@ -65,7 +65,7 @@ async function findRewriteBlock({
 }
 
 export async function getWritingAttempt(attemptId: string) {
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" } as const;
@@ -82,7 +82,16 @@ export async function getWritingAttempt(attemptId: string) {
           studySession: { select: { goalId: true } },
           studySessionId: true,
         },
-        where: { id: attemptId, userId },
+        where: {
+          id: attemptId,
+          userId,
+          ...(session.site && {
+            OR: [
+              { studySession: { goal: { organizationId: session.site.organizationId } } },
+              { mockExam: { goal: { organizationId: session.site.organizationId } } },
+            ],
+          }),
+        },
       })
     : null;
 

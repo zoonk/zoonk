@@ -1,7 +1,8 @@
-import { type ContentFixMediaNeed } from "@zoonk/core/staff/content-fixes/media-schema";
+import { type ContentFixMediaNeed } from "@zoonk/core/content-fixes/media-schema";
 import { discardUnshownFileStep } from "../_shared/media-check-steps";
 import { reportFromWorkflow } from "../_shared/workflow-report";
 import { voiceClip } from "../audio/voice-clip";
+import { holdFixMediaStep, settleHoldStep } from "../brands/steps/hold-steps";
 import {
   checkFixPictureStep,
   drawFixPictureStep,
@@ -18,10 +19,22 @@ import {
 
 type PictureNeed = Extract<ContentFixMediaNeed, { kind: "picture" }>;
 
-async function drawAndCheck({ findings, need }: { findings: string[]; need: PictureNeed }) {
-  const scene = await planFixPictureStep({ findings, need });
-  const drawn = await drawFixPictureStep({ findings, need, scene });
-  const review = await checkFixPictureStep({ drawn, need, scene });
+type Work = { fixId: string; holdId: string | null };
+
+async function drawAndCheck({
+  findings,
+  fixId,
+  holdId,
+  need,
+}: {
+  findings: string[];
+  fixId: string;
+  holdId: string | null;
+  need: PictureNeed;
+}) {
+  const scene = await planFixPictureStep({ findings, holdId, need });
+  const drawn = await drawFixPictureStep({ findings, fixId, holdId, need, scene });
+  const review = await checkFixPictureStep({ drawn, holdId, need, scene });
 
   if (!review.usable) {
     await discardUnshownFileStep({ url: drawn.file.url });
@@ -31,12 +44,12 @@ async function drawAndCheck({ findings, need }: { findings: string[]; need: Pict
 }
 
 /** Like a lesson's own picture, one its check rejects is drawn once more from what it found. */
-async function preparePicture(fixId: string, need: PictureNeed) {
-  const first = await drawAndCheck({ findings: [], need });
+async function preparePicture({ fixId, holdId }: Work, need: PictureNeed) {
+  const first = await drawAndCheck({ findings: [], fixId, holdId, need });
 
   const { drawn, review, scene } = first.review.usable
     ? first
-    : await drawAndCheck({ findings: first.review.problems, need });
+    : await drawAndCheck({ findings: first.review.problems, fixId, holdId, need });
 
   if (!review.usable) {
     await failFixMediaStep({ fixId, need, problems: review.problems });
@@ -47,14 +60,17 @@ async function preparePicture(fixId: string, need: PictureNeed) {
 }
 
 /** A clip no voice could read fails the fix's need, which staff see on the fix. */
-async function prepareClip(fixId: string, need: Extract<ContentFixMediaNeed, { kind: "clip" }>) {
+async function prepareClip(
+  { fixId, holdId }: Work,
+  need: Extract<ContentFixMediaNeed, { kind: "clip" }>,
+) {
   const clip = await prepareFixClipStep({ fixId, need });
 
   if (!clip) {
     return;
   }
 
-  const voiced = await voiceClip(clip);
+  const voiced = await voiceClip({ ...clip, ...(holdId && { analytics: { holdId } }) });
 
   if (voiced.status === "unvoiceable") {
     await failFixMediaStep({ fixId, need });
@@ -64,22 +80,24 @@ async function prepareClip(fixId: string, need: Extract<ContentFixMediaNeed, { k
   await saveFixClipStep({ candidate: voiced.candidate, fixId, need });
 }
 
-async function prepareItem({ fixId, need }: { fixId: string; need: ContentFixMediaNeed }) {
+async function prepareItem({ need, work }: { need: ContentFixMediaNeed; work: Work }) {
+  const { fixId, holdId } = work;
+
   try {
     switch (need.kind) {
       case "clip":
-        await prepareClip(fixId, need);
+        await prepareClip(work, need);
         return;
       case "picture":
-        await preparePicture(fixId, need);
+        await preparePicture(work, need);
         return;
       case "ideaIcon": {
-        const result = await produceFixIdeaIconStep({ fixId, media: need });
+        const result = await produceFixIdeaIconStep({ fixId, holdId, media: need });
         await recordFixMediaStep({ fixId, key: need.key, result });
         return;
       }
       case "marks": {
-        const result = await produceFixMarksStep(need);
+        const result = await produceFixMarksStep(need, holdId);
         await recordFixMediaStep({ fixId, key: need.key, result });
         return;
       }
@@ -94,10 +112,29 @@ async function prepareItem({ fixId, need }: { fixId: string; need: ContentFixMed
   }
 }
 
+/** The follow-up that starts this placed the hold already, so asking again only finds it. */
 export async function prepareContentFixMedia(fixId: string): Promise<void> {
-  const needs = await listPendingFixMediaStep(fixId);
+  const payer = await holdFixMediaStep(fixId);
+
+  if (payer.status === "waiting") {
+    return;
+  }
+
+  const { holdId } = payer;
+
+  try {
+    await prepareAll({ fixId, holdId });
+  } finally {
+    if (holdId) {
+      await settleHoldStep(holdId);
+    }
+  }
+}
+
+async function prepareAll(work: Work): Promise<void> {
+  const needs = await listPendingFixMediaStep(work.fixId);
   // oxlint-disable-next-line zoonk/no-silent-catch -- The first failure is rethrown below, once every item has ended.
-  const outcomes = await Promise.allSettled(needs.map((need) => prepareItem({ fixId, need })));
+  const outcomes = await Promise.allSettled(needs.map((need) => prepareItem({ need, work })));
   const failure = outcomes.find((outcome) => outcome.status === "rejected");
 
   if (failure) {

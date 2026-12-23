@@ -1,0 +1,196 @@
+package com.zoonk.android.feature.brands
+
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
+import androidx.lifecycle.viewmodel.compose.saveable
+import com.zoonk.android.R
+import com.zoonk.android.app.AppContainer
+import com.zoonk.android.data.Visit
+import com.zoonk.android.feature.onboarding.GoalError
+import com.zoonk.android.feature.onboarding.WriteOutcome
+import com.zoonk.android.feature.onboarding.goalErrorMessage
+import com.zoonk.android.feature.onboarding.startError
+import com.zoonk.android.feature.subscription.GateWords
+import com.zoonk.android.navigation.AppNavigator
+import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.navigation.AppTab
+import com.zoonk.android.ui.ActOn
+import com.zoonk.android.ui.VisitOf
+import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.scaffold.BarError
+import kotlinx.coroutines.launch
+
+/** What stopped a plan with a company. */
+sealed interface CompanyPlanStop {
+    /** The company closed the job meanwhile. */
+    data object Closed : CompanyPlanStop
+
+    /** The company doesn't pay for this, so it takes the learner's own subscription. */
+    data object Subscribe : CompanyPlanStop
+
+    data object Failed : CompanyPlanStop
+
+    data class Refused(
+        val error: GoalError,
+    ) : CompanyPlanStop
+}
+
+/**
+ * Starting a plan with a company, from what the learner brought to it or from one of its jobs: [request] asks for it, and
+ * a company that sees who learns with it has the learner agree first, once.
+ */
+@OptIn(SavedStateHandleSaveableApi::class)
+class CompanyPlanViewModel(
+    handle: SavedStateHandle,
+    private val request: suspend (agreed: Boolean) -> WriteOutcome<CompanyPlanStart>,
+) : ViewModel() {
+    /** The learner is asked to accept what the company sees. */
+    var asksConsent by handle.saveable(key = "asksConsent") { mutableStateOf(false) }
+        private set
+
+    val visit = Visit(onEnd = { asksConsent = false })
+
+    val started = visit.outcome<CompanyPlanStart>()
+
+    private val stopped = visit.outcome<CompanyPlanStop>()
+
+    val stop get() = stopped.value
+
+    var isStarting by mutableStateOf(false)
+        private set
+
+    fun start(agreed: Boolean = false) {
+        if (isStarting) return
+        isStarting = true
+        stopped.clear()
+        val visited = visit.number
+        viewModelScope.launch {
+            val outcome = request(agreed)
+            isStarting = false
+            when (outcome) {
+                is WriteOutcome.Done -> {
+                    settle(outcome.value, agreed, visited)
+                }
+
+                is WriteOutcome.Refused -> {
+                    stopped.send(visited, CompanyPlanStop.Refused(outcome.startError()))
+                }
+
+                WriteOutcome.Failed -> {
+                    stopped.send(visited, CompanyPlanStop.Failed)
+                }
+
+                WriteOutcome.Obsolete -> {}
+            }
+        }
+    }
+
+    fun dismissConsent() {
+        if (isStarting) return
+        asksConsent = false
+        stopped.clear()
+    }
+
+    private fun settle(
+        answer: CompanyPlanStart,
+        agreed: Boolean,
+        visited: Int,
+    ) {
+        if (visited != visit.number) return
+        when (answer) {
+            CompanyPlanStart.Started -> {
+                asksConsent = false
+                started.send(visited, answer)
+            }
+
+            CompanyPlanStart.ConsentNeeded -> {
+                // An answer that still asks after the learner agreed can't be accepted here.
+                if (agreed) stopped.send(visited, CompanyPlanStop.Failed) else asksConsent = true
+            }
+
+            CompanyPlanStart.JobClosed -> {
+                asksConsent = false
+                stopped.send(visited, CompanyPlanStop.Closed)
+            }
+
+            CompanyPlanStart.SubscriptionNeeded -> {
+                asksConsent = false
+                stopped.send(visited, CompanyPlanStop.Subscribe)
+            }
+        }
+    }
+}
+
+/** Holds [plan]'s visit on the screen that offers it: a started plan opens as Today, and the one question opens over the screen. */
+@Composable
+fun CompanyPlanVisit(
+    plan: CompanyPlanViewModel,
+    company: BrandMark,
+    app: AppContainer,
+    navigator: AppNavigator,
+) {
+    VisitOf(plan.visit)
+    ActOn(plan.started) { navigator.showRoot(AppTab.Today) }
+    if (plan.asksConsent) ContinueToBrandSheet(plan, company, app)
+}
+
+/** The bar's main action: [label] starts the plan, unless one thing has to come first. */
+@Composable
+fun CompanyPlanAction(
+    plan: CompanyPlanViewModel,
+    label: String,
+    navigate: (AppRoute) -> Unit,
+    modifier: Modifier,
+) {
+    val stop = plan.stop
+    when {
+        stop == CompanyPlanStop.Subscribe -> {
+            Button(onClick = { navigate(AppRoute.Subscription) }, modifier = modifier) {
+                Text(stringResource(R.string.subscription_subscribe))
+            }
+        }
+
+        stop is CompanyPlanStop.Refused && stop.error.needsAccount -> {
+            Button(onClick = { navigate(AppRoute.Login) }, modifier = modifier) {
+                Text(stringResource(R.string.onboarding_create_account))
+            }
+        }
+
+        else -> {
+            Button(onClick = { plan.start() }, modifier = modifier, busy = plan.isStarting && !plan.asksConsent) { Text(label) }
+        }
+    }
+}
+
+/** What the bar says over its actions; null when nothing stopped the plan, or the page says it. */
+@Composable
+fun companyPlanNote(stop: CompanyPlanStop?): (@Composable () -> Unit)? =
+    when (stop) {
+        CompanyPlanStop.Subscribe -> {
+            { GateWords(title = null, line = stringResource(R.string.brands_job_subscribe)) }
+        }
+
+        CompanyPlanStop.Failed -> {
+            { BarError(stringResource(R.string.brands_plan_failed)) }
+        }
+
+        is CompanyPlanStop.Refused -> {
+            {
+                val message = goalErrorMessage(stop.error)
+                if (stop.error.needsAccount || stop.error is GoalError.Limit) GateWords(title = null, line = message) else BarError(message)
+            }
+        }
+
+        CompanyPlanStop.Closed, null -> {
+            null
+        }
+    }

@@ -36,7 +36,7 @@ export const lessonReadinessSchema = z
       .nullable()
       .meta({
         description:
-          "Something ready to do instead of waiting: the plan's next written lesson, or due reviews. Null when the lesson is ready or nothing else is",
+          "Something ready to do instead of waiting: the plan's next written lesson, practice on what they just read, or due reviews. Null when the lesson is ready or nothing else is",
       }),
     generationId: generationIdSchema
       .nullable()

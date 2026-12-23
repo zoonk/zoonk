@@ -41,6 +41,7 @@ import shortcutKeys from "./rules/shortcut-keys.js";
 import staticFailureOperation from "./rules/static-failure-operation.js";
 import storyNotDialog from "./rules/story-not-dialog.js";
 import tailwindCanonicalClasses from "./rules/tailwind-canonical-classes.js";
+import uncheckedActionInput from "./rules/unchecked-action-input.js";
 import uniqueSiblingKeys from "./rules/unique-sibling-keys.js";
 import visibleMistakes from "./rules/visible-mistakes.js";
 
@@ -90,6 +91,7 @@ export default eslintCompatPlugin({
     "story-not-dialog": storyNotDialog,
     "padding-around-multiline-statements": paddingAroundMultilineStatements,
     "tailwind-canonical-classes": tailwindCanonicalClasses,
+    "unchecked-action-input": uncheckedActionInput,
     "unique-sibling-keys": uniqueSiblingKeys,
     "visible-mistakes": visibleMistakes,
   },

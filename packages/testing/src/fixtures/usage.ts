@@ -20,7 +20,9 @@ const FIRST_TEST_ONLY_YEAR = 2100;
 const FIRST_TEST_ONLY_DAY = new Date(Date.UTC(FIRST_TEST_ONLY_YEAR, 0, 1));
 
 export async function resetGuestSpend() {
-  await prisma.guestSpendDay.deleteMany({ where: { day: { lt: FIRST_TEST_ONLY_DAY } } });
+  const where = { day: { lt: FIRST_TEST_ONLY_DAY } };
+  await prisma.guestSpendDay.deleteMany({ where });
+  await prisma.brandGuestSharedDay.deleteMany({ where });
 }
 
 /**

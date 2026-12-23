@@ -1,6 +1,7 @@
 package com.zoonk.api
 
 import com.zoonk.api.apis.AccountApi
+import com.zoonk.api.apis.BrandsApi
 import com.zoonk.api.apis.CertificatesApi
 import com.zoonk.api.apis.ChaptersApi
 import com.zoonk.api.apis.CodeApi
@@ -80,6 +81,7 @@ class ApiServices(
             .build()
 
     val account: AccountApi by lazy { retrofit.create() }
+    val brands: BrandsApi by lazy { retrofit.create() }
     val certificates: CertificatesApi by lazy { retrofit.create() }
     val chapters: ChaptersApi by lazy { retrofit.create() }
     val code: CodeApi by lazy { retrofit.create() }

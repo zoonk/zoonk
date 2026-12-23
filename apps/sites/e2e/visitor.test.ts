@@ -1,0 +1,385 @@
+import { randomUUID } from "node:crypto";
+import { authorizeSite } from "@zoonk/auth/site-login";
+import { prisma } from "@zoonk/db";
+import { attachFile } from "@zoonk/e2e/attach-file";
+import { MS_PER_MINUTE } from "@zoonk/utils/date";
+import { createAccount } from "./site-account";
+import { expect, test } from "./test";
+import { subscribeCompany, visitedCompany } from "./visited-company";
+
+const RUN_TIMEOUT_MS = 30_000;
+
+test("a visitor's words become a plan on that company's site, and a refresh keeps the place", async ({
+  page,
+}) => {
+  const company = await visitedCompany({ name: "Halden Lamps" });
+  await page.goto(company.url);
+
+  await expect(page.getByRole("heading", { level: 1, name: company.question })).toBeVisible();
+
+  // The connection drops just as the reading is done: the answer still comes, with nothing to press.
+  await page.route("**/v1/brand-requests/*", (route) => route.abort(), { times: 1 });
+
+  await page.getByRole("textbox", { name: "I want to" }).fill("get paid sooner by my customers");
+  await page.getByRole("button", { name: "Build my plan" }).click();
+
+  // Their own words show while they're read.
+  await page.waitForURL("**/ask/*");
+
+  await expect(page.getByText("Get paid sooner by my customers").first()).toBeVisible();
+
+  await expect(page.getByRole("heading", { name: "Here’s what we understood" })).toBeVisible({
+    timeout: RUN_TIMEOUT_MS,
+  });
+
+  await expect(page.getByRole("main").getByText(company.product.name)).toBeVisible();
+
+  await page.reload();
+
+  await expect(page.getByText("Get paid sooner by my customers").first()).toBeVisible();
+
+  // They look around the company's page before deciding, which has nothing of theirs to open yet.
+  await page.getByRole("link", { name: company.name }).click();
+
+  await expect(page.getByRole("heading", { level: 1, name: company.question })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Today" })).toHaveCount(0);
+
+  await page.goBack();
+
+  await page.getByRole("button", { name: "Build my plan" }).click();
+  await page.waitForURL("**/today");
+
+  // The next day the company's address opens the plan.
+  await page.goto(company.url);
+  await page.waitForURL("**/today");
+});
+
+test("a problem the company can't solve says so, and changing it keeps the words", async ({
+  page,
+}) => {
+  const company = await visitedCompany({ name: "Fjord Lamps" });
+  const words = "do something beyond lamps";
+  await page.goto(company.url);
+  await page.getByRole("textbox", { name: "I want to" }).fill(words);
+  await page.getByRole("button", { name: "Build my plan" }).click();
+
+  await expect(page.getByRole("heading", { name: "This one goes beyond Fjord Lamps" })).toBeVisible(
+    { timeout: RUN_TIMEOUT_MS },
+  );
+
+  await expect(page.getByRole("link", { name: "Learn it on Zoonk" })).toHaveAttribute(
+    "href",
+    new RegExp(`/start\\?goal=${encodeURIComponent(words)}$`, "u"),
+  );
+
+  await page.getByRole("button", { name: "Change it" }).click();
+
+  await expect(page.getByRole("textbox", { name: "I want to" })).toHaveValue(words);
+});
+
+test("a guest goes from an unclaimed page's private link to a plan and its first lesson, with a file", async ({
+  page,
+}) => {
+  const company = await visitedCompany({ name: "Reed Lamps", site: { claimedAt: null } });
+  await page.goto(`${company.url}/open/${company.previewKey}`);
+
+  const table = "Hour,Visitors\n8 am,900\n9 am,12600\n10 am,8200\n";
+
+  await attachFile({
+    file: { buffer: Buffer.from(table), mimeType: "text/csv", name: "visitors.csv" },
+    organizationId: company.organizationId,
+    page,
+    text: table,
+  });
+
+  await expect(page.getByText("visitors.csv")).toBeVisible();
+
+  await page.getByRole("textbox").first().fill("keep my shop open on sale day");
+  await page.getByRole("button", { name: "Build my plan" }).click();
+
+  await expect(page.getByRole("heading", { name: "Here’s what we understood" })).toBeVisible({
+    timeout: RUN_TIMEOUT_MS,
+  });
+
+  // The link's key opens the page and stays in its cookie, out of what the page holds or links to.
+  expect(page.url()).not.toContain(company.previewKey);
+  expect(await page.content()).not.toContain(company.previewKey);
+
+  await page.getByRole("button", { name: "Build my plan" }).click();
+  await page.waitForURL("**/today");
+  await page.getByRole("button", { name: "Start" }).click({ timeout: RUN_TIMEOUT_MS });
+  await page.waitForURL("**/learn/**");
+
+  // The first lesson opens on their own numbers.
+  await expect(page.getByRole("figure", { name: "Your numbers" })).toContainText("12,600");
+});
+
+test("a page nobody has claimed exists only for whoever has its link", async ({
+  baseURL,
+  page,
+  request,
+}) => {
+  const company = await visitedCompany({ name: "Tide Lamps", site: { claimedAt: null } });
+  await page.goto(company.url);
+
+  await expect(page.getByRole("link", { name: "Make a page for your company" })).toBeVisible();
+  await expect(page.locator("body")).not.toContainText("Tide Lamps");
+
+  const files = await Promise.all(
+    ["/robots.txt", "/sitemap.xml", "/share-card"].map((path) =>
+      request.get(`${baseURL}${path}`, { headers: { host: company.host } }),
+    ),
+  );
+
+  expect(files.map((response) => response.status())).toStrictEqual(files.map(() => 404));
+
+  await page.goto(`${company.url}/open/${company.previewKey}`);
+
+  await expect(page.getByRole("heading", { level: 1, name: company.question })).toBeVisible();
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/u);
+
+  await page.getByRole("link", { name: "Make it yours" }).click();
+
+  await expect(page.getByRole("radio", { name: company.host })).toBeChecked();
+});
+
+test("someone with no account gets one code for their work address, and comes back to a page that takes one press", async ({
+  page,
+}) => {
+  const company = await visitedCompany({ name: "Moss Lamps", site: { claimedAt: null } });
+  const { organizationId } = company;
+  const domain = `${company.slug}.com`;
+
+  // Nobody runs an unclaimed page, whatever the fixture says.
+  await Promise.all([
+    prisma.organization.update({ data: { domain }, where: { id: organizationId } }),
+    prisma.member.deleteMany({ where: { organizationId } }),
+  ]);
+
+  const email = `claire@${domain}`;
+  await page.goto(`${company.url}/open/${company.previewKey}`);
+  await page.getByRole("link", { name: "Make it yours" }).click();
+  await page.getByRole("textbox", { name: "Your work email" }).fill("claire");
+
+  const asked = page.waitForRequest((request) => request.url().includes("/auth/en/claim?"));
+  await page.getByRole("button", { name: "Send me a code" }).click();
+  const login = await asked;
+  const { searchParams } = new URL(login.url());
+
+  // The browser's own error page has to be there first, or it interrupts the way back.
+  await expect(page).toHaveURL("chrome-error://chromewebdata/");
+
+  await expect(
+    prisma.verification.findUnique({ where: { id: searchParams.get("code") ?? "" } }),
+  ).resolves.toMatchObject({ identifier: `brand-claim-visitor:${organizationId}:${email}` });
+
+  // This suite has no zoonk.com, so the test enters the code there, then sends them back.
+  const { userId } = await createAccount({ email });
+  const session = await prisma.session.findFirstOrThrow({ where: { userId } });
+  const token = randomUUID();
+  const expiresAt = new Date(Date.now() + MS_PER_MINUTE);
+
+  await prisma.verification.createMany({
+    data: [
+      { expiresAt, identifier: `one-time-token:${token}`, value: session.token },
+      { expiresAt, identifier: `brand-claim-proven:${session.id}:${organizationId}`, value: email },
+    ],
+  });
+
+  const callback = new URL(searchParams.get("redirectTo") ?? "");
+  callback.searchParams.set("token", token);
+  await page.goto(callback.toString());
+
+  await expect(page.getByText(email)).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Your work email" })).toHaveCount(0);
+
+  // Coming back took nothing: the page is still nobody's.
+  await expect(prisma.brandSite.findUnique({ where: { organizationId } })).resolves.toMatchObject({
+    claimedAt: null,
+  });
+
+  await page.getByRole("button", { name: "Make it yours" }).click();
+
+  await expect
+    .poll(() => prisma.member.findMany({ select: { userId: true }, where: { organizationId } }))
+    .toStrictEqual([{ userId }]);
+});
+
+test("someone logged in with another address sees who the page goes to, and can use the proved one instead", async ({
+  page,
+  visitSite,
+}) => {
+  const company = await visitedCompany({ name: "Slate Lamps", site: { claimedAt: null } });
+  const { host, organizationId } = company;
+  const domain = `${company.slug}.com`;
+  const email = `claire@${domain}`;
+
+  const [{ cookies, userId }] = await Promise.all([
+    createAccount(),
+    prisma.organization.update({ data: { domain }, where: { id: organizationId } }),
+    prisma.member.deleteMany({ where: { organizationId } }),
+  ]);
+
+  const session = await prisma.session.findFirstOrThrow({
+    include: { user: true },
+    where: { userId },
+  });
+
+  await prisma.verification.create({
+    data: {
+      expiresAt: new Date(Date.now() + MS_PER_MINUTE),
+      identifier: `brand-claim-proven:${session.id}:${organizationId}`,
+      value: email,
+    },
+  });
+
+  await visitSite({ cookie: cookies, host });
+  await page.goto(`${company.url}/open/${company.previewKey}`);
+  await page.goto(`${company.url}/claim`);
+
+  await expect(page.getByText(email)).toBeVisible();
+  await expect(page.getByText("The page’s owner")).toBeVisible();
+  await expect(page.getByText(session.user.email)).toBeVisible();
+
+  const asked = page.waitForRequest((request) => request.url().includes("/auth/en/claim?"));
+  await page.getByRole("button", { name: "Use another account" }).click();
+  const login = await asked;
+  const id = new URL(login.url()).searchParams.get("code") ?? "";
+
+  // A new code to the proved address, and the other account is logged out with nothing taken.
+  await expect(prisma.verification.findUnique({ where: { id } })).resolves.toMatchObject({
+    identifier: `brand-claim-visitor:${organizationId}:${email}`,
+  });
+
+  await expect(prisma.session.count({ where: { userId } })).resolves.toBe(0);
+  await expect(prisma.member.count({ where: { organizationId } })).resolves.toBe(0);
+});
+
+test("a page being made keeps asking whether it's ready", async ({ page }) => {
+  const company = await visitedCompany({
+    name: "Fern Lamps",
+    site: { claimedAt: null, state: "reading" },
+  });
+
+  const answer = page.waitForResponse((response) => response.url().endsWith("/page-progress"));
+  await page.goto(`${company.url}/open/${company.previewKey}`);
+
+  await expect(page.getByRole("heading", { name: "Making your page" })).toBeVisible();
+
+  const response = await answer;
+
+  expect(response.status()).toBe(200);
+});
+
+test("a claimed page is found at the company's own address, in the languages it offers", async ({
+  baseURL,
+  page,
+  request,
+}) => {
+  const company = await visitedCompany({ name: "Oak Lamps", site: { languages: ["en", "pt"] } });
+  const hostname = `learn-${randomUUID()}.example`;
+
+  await Promise.all([
+    subscribeCompany(company.organizationId),
+    prisma.brandDomain.create({
+      data: {
+        challenge: randomUUID(),
+        hostname,
+        organizationId: company.organizationId,
+        verifiedAt: new Date(),
+      },
+    }),
+  ]);
+
+  await page.goto(company.url);
+
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    new RegExp(`^https://${hostname}/?$`, "u"),
+  );
+
+  await expect(page.locator('link[hreflang="pt"]')).toHaveAttribute(
+    "href",
+    `https://${hostname}/pt`,
+  );
+
+  await expect(page.locator('link[hreflang="fr"]')).toHaveCount(0);
+
+  const sitemap = await request.get(`${baseURL}/sitemap.xml`, { headers: { host: company.host } });
+
+  expect(await sitemap.text()).toContain(
+    `<loc>https://${hostname}/pt/products/${company.product.slug}</loc>`,
+  );
+
+  // A language it doesn't offer opens the same page in its main one.
+  await page.goto(`${company.url}/fr/products/${company.product.slug}`);
+  await page.waitForURL(`**/en/products/${company.product.slug}`);
+
+  await expect(page.getByRole("heading", { name: company.product.name })).toBeVisible();
+});
+
+test("a plan someone built before signing up is the paying company's, not one of their own", async ({
+  page,
+}) => {
+  const { name, organizationId } = await visitedCompany({ name: "Birch Lamps" });
+  const hostname = `learn-${randomUUID()}.example`;
+  const verifiedAt = new Date();
+
+  const [subscription, domain, { cookies, userId }] = await Promise.all([
+    subscribeCompany(organizationId),
+    prisma.brandDomain.create({
+      data: { challenge: randomUUID(), hostname, organizationId, verifiedAt },
+    }),
+    createAccount(),
+  ]);
+
+  await page.goto(`https://${hostname}`);
+  await page.getByRole("textbox", { name: "I want to" }).fill("get paid sooner by my customers");
+  await page.getByRole("button", { name: "Build my plan" }).click();
+  await page.waitForURL("**/ask/*");
+
+  await expect(page.getByRole("heading", { name: "Here’s what we understood" })).toBeVisible({
+    timeout: RUN_TIMEOUT_MS,
+  });
+
+  await page.getByRole("button", { name: "Build my plan" }).click();
+  await page.waitForURL("**/today");
+
+  // This suite has no zoonk.com, so the test signs up and agrees there, then sends them back.
+  const asked = page.waitForRequest((request) => request.url().includes("/api/site-login?"));
+  await page.evaluate(() => globalThis.location.assign("/login"));
+  const login = await asked;
+  const { searchParams } = new URL(login.url());
+
+  // The browser's own error page has to be there first, or it interrupts the way back.
+  await expect(page).toHaveURL("chrome-error://chromewebdata/");
+
+  await prisma.brandPerson.create({ data: { consentedAt: new Date(), organizationId, userId } });
+
+  const state = searchParams.get("state") ?? "";
+
+  const code = await authorizeSite({
+    challenge: searchParams.get("challenge") ?? "",
+    headers: new Headers({ cookie: cookies }),
+    site: {
+      domainId: domain.id,
+      hostname,
+      organizationId,
+      subscriptionId: subscription.id,
+      verifiedAt,
+    },
+    state,
+  });
+
+  const callback = new URLSearchParams({ code: code ?? "", state });
+  await page.goto(`https://${hostname}/auth/callback?${callback.toString()}`);
+  await page.waitForURL("**/today");
+
+  await expect(page.getByRole("link", { name }).first()).toBeVisible();
+
+  const goal = await prisma.goal.findFirstOrThrow({ where: { organizationId, userId } });
+
+  await expect(
+    prisma.usageRecord.findFirst({ where: { kind: "goal", targetId: goal.id, userId } }),
+  ).resolves.toMatchObject({ sponsorOrganizationId: organizationId });
+});

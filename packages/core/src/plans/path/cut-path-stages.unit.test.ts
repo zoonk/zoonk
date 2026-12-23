@@ -26,8 +26,9 @@ function cut(
   items: ChapterLesson[],
   saved: SavedStop[] = [],
   kind: Exclude<ChapterOrder["kind"], "exam"> = "learn",
+  oneStage = false,
 ) {
-  const path = cutPathStages({ items, order: { kind }, prerequisites: new Map(), saved });
+  const path = cutPathStages({ items, oneStage, order: { kind }, prerequisites: new Map(), saved });
   const lessons = path.blocks.flatMap((block) => block.items);
 
   expect(writtenKeys(lessons)).toStrictEqual(writtenKeys(items));
@@ -78,6 +79,44 @@ describe(cutPathStages, () => {
 
     expect(groups(cut(chapter("b", 16)))).toStrictEqual([4]);
     expect(groups(cut(chapter("b", 20)))).toStrictEqual([3, 2]);
+  });
+
+  it("keeps a company's plan in one stage with one fight, however late its lessons come", () => {
+    const answer = chapter("a", 11);
+    const opened = cut(answer.slice(0, 1), [], "learn", true);
+    const saved = save(opened, "a:0:0");
+    const path = cut(answer, saved, "learn", true);
+
+    expect(groups(path)).toStrictEqual([3]);
+    expect(path.blocks.map((block) => block.items.length)).toStrictEqual([4, 4, 3]);
+
+    expect(path.blocks.map((block) => block.closer?.kind)).toStrictEqual([
+      "practice",
+      "practice",
+      "boss",
+    ]);
+
+    expect(path.blocks[0]?.stage).toBe(opened.blocks[0]?.stage);
+  });
+
+  it("keeps the practice someone did in a company's plan where they did it", () => {
+    const answer = chapter("a", 7).map((item, index) =>
+      index < 4 ? { ...item, status: "done" as const } : item,
+    );
+
+    const saved = save(cut(answer, [], "learn", true)).map((stop) =>
+      stop.key === "practice:a:0:0" ? { ...stop, status: "done" as const } : stop,
+    );
+
+    const path = cut([...answer, ...chapter("b", 3)], saved, "learn", true);
+
+    expect(
+      path.blocks.map(({ closer, items }) => [items.length, closer?.kind, closer?.status]),
+    ).toStrictEqual([
+      [4, "practice", "done"],
+      [3, "practice", "todo"],
+      [3, "boss", "todo"],
+    ]);
   });
 
   it("does not bind the intervening rounds to a returning chapter", () => {

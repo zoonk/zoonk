@@ -4,13 +4,20 @@ import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { headers } from "next/headers";
 import { NextRequest } from "next/server";
 import { describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
-import { mockSession } from "../../../../../../../../packages/core/src/_test-utils/mock-session";
 import { POST as startGeneration } from "./route";
 
-vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
+const account = vi.hoisted(() => vi.fn());
+
+vi.mock("@zoonk/auth", () => ({ auth: { api: { getSession: account } } }));
+
+function mockSession(userId: string) {
+  vi.mocked(headers).mockResolvedValue(new Headers({ host: "api.zoonk.com" }));
+  account.mockResolvedValue({ user: { id: userId } });
+}
 
 function startRequest(goalId: string) {
   return startGeneration(

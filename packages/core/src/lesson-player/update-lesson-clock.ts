@@ -4,7 +4,7 @@ import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-c
 import { type FocusTiming, pauseTiming } from "../player/contracts/completion-duration";
 import { readBlockPayload } from "../sessions/block-payload";
 import { mergeLearningEventContentIds } from "../stats/record-learning-event";
-import { getSession } from "../users/get-session";
+import { getLearnerSession } from "../users/get-session";
 import { readRunTiming } from "./_utils/lesson-clock";
 import { findLessonRun, getRunStudySessionId } from "./_utils/lesson-runs";
 import { type LessonClockInput, lessonClockInputSchema } from "./lesson-clock-contract";
@@ -41,7 +41,7 @@ export async function updateLessonClock({
   input: LessonClockInput;
   lessonId: string;
 }): Promise<LessonClockOutcome> {
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };
@@ -55,7 +55,13 @@ export async function updateLessonClock({
 
   const input = parsed.data;
   const userId = session.user.id;
-  const run = await findLessonRun({ lessonId, runId: input.runId, userId });
+
+  const run = await findLessonRun({
+    lessonId,
+    organizationId: session.site?.organizationId,
+    runId: input.runId,
+    userId,
+  });
 
   if (!run) {
     return { status: "notFound" };

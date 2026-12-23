@@ -1,11 +1,11 @@
-import { Field, Headline, em } from "@/components/marketing/poster-field";
 import { type LibraryChapterRoute } from "@/data/catalog/resolve-catalog-route";
-import { getCourseHref } from "@/data/courses/course-href";
-import { Link } from "@/i18n/navigation";
 import { getChapterHref } from "@/lib/public/public-hrefs";
 import { getLevelLabels } from "@/lib/public/public-labels";
 import { getCoursePathExample } from "@zoonk/core/catalog/course-plan-example";
 import { FactSegments } from "@zoonk/learn/_components/task-meta";
+import { getCourseHref } from "@zoonk/learner-web/data/courses/course-href";
+import { Link } from "@zoonk/learner-web/i18n/navigation";
+import { Field, Headline, em } from "@zoonk/ui/components/poster-field";
 import { ChevronRightIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { COURSE_OUTLINE_ID } from "./course-outline";

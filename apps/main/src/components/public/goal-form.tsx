@@ -1,10 +1,6 @@
 "use client";
 
-import { Link, useRouter } from "@/i18n/navigation";
 import { fillField } from "@/lib/fill-field";
-import { useSendGoal } from "@/lib/goals/use-send-goal";
-import { GOAL_PARAM, getGoalStartHref } from "@/lib/public/public-hrefs";
-import { useResetWhenDone } from "@/lib/use-reset-when-done";
 import { MAX_GOAL_PROMPT_LENGTH } from "@zoonk/core/goals/goal-input-limits";
 import { carryPastedMaterial } from "@zoonk/learn/onboarding/entry/carried-material";
 import { takeEarlyPastes } from "@zoonk/learn/onboarding/entry/goal-box";
@@ -15,6 +11,10 @@ import {
   GoalFieldSubmit,
   GoalFieldText,
 } from "@zoonk/learn/onboarding/entry/goal-field";
+import { Link, useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { GOAL_PARAM, getGoalStartHref } from "@zoonk/learner-web/lib/goals/goal-start-hrefs";
+import { useSendGoal } from "@zoonk/learner-web/lib/goals/use-send-goal";
+import { useResetWhenDone } from "@zoonk/learner-web/lib/use-reset-when-done";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { useExtracted } from "next-intl";
 import { type ReactNode, useId, useRef, useTransition } from "react";

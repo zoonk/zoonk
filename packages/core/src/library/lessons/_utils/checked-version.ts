@@ -10,6 +10,7 @@ import { logWarning } from "@zoonk/utils/logger";
 import { recordPracticeLosses, writtenPracticeLosses } from "../../quality/lesson-quality-decision";
 import { type LessonWritingContext, runLessonQualityGate } from "../../quality/lesson-quality-gate";
 import { repairWrittenLesson } from "../../quality/lesson-repairs";
+import { withOwnNumbers } from "../../quality/own-numbers";
 import { type SourceVersion, toSourceVersions } from "../../sources/content-review-flags";
 import { formatMaterialPages } from "../../sources/material-pages";
 import { addQuestionBases } from "../../steps/question-bases";
@@ -109,7 +110,7 @@ export function toScreensToSave({
     return [
       {
         citation: citations[index] ?? null,
-        content: screen.content,
+        content: withOwnNumbers({ content: screen.content, pages: inputs.material }),
         kind: screen.kind,
         mathItem: screen.mathItem,
         provenance: withTableSources({ provenance, tables: screen.sources ?? [] }),

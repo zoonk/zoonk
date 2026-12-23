@@ -13,11 +13,13 @@ import { getDefaultLessonMinutes } from "../../library/lessons/lesson-minutes";
 /** Null when that chapter isn't outlined: a later one never stands in for the course's start. */
 export async function findChapterStart({
   client = prisma,
+  organizationId,
   skipFinished = false,
   userId,
   where,
 }: {
   client?: TransactionClient;
+  organizationId?: string | null;
   skipFinished?: boolean;
   userId: string | null;
   where: CourseChapterWhereInput;
@@ -71,6 +73,7 @@ export async function findChapterStart({
       ? await listFinishedLessonIds({
           client,
           lessonIds: lessons.map((lesson) => lesson.id),
+          organizationId,
           userId,
         })
       : new Set<string>();

@@ -4,7 +4,7 @@ import { PROGRAM_LANGUAGES } from "@zoonk/core/library/activities/programs/progr
 import {
   type HelpLimit,
   WaitOverStatus,
-  hasWayOn,
+  useHasWayOn,
 } from "@zoonk/learn/_components/help-limit-notice";
 import { CodeListing } from "@zoonk/learn/code/code-listing";
 import { useExtracted } from "next-intl";
@@ -14,7 +14,12 @@ import { LessonHelpLimitNotice } from "../../lesson/_components/help-limit-notic
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
 import { type ProgramRun } from "../_sandbox/run-program";
 import { useSandboxHints } from "../_sandbox/sandbox-hints";
-import { SandboxRunBar, useRunProblem, useRunStatus } from "../_sandbox/sandbox-run-bar";
+import {
+  SandboxRunBar,
+  SolutionButton,
+  useRunProblem,
+  useRunStatus,
+} from "../_sandbox/sandbox-run-bar";
 import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { CodeRunnerEditor } from "./code-runner-editor";
@@ -139,6 +144,11 @@ function ProgramControls({
   "isExploring" | "onRun" | "onReset" | "solution"
 > & { codeRun: ReturnType<typeof useCodeRun>; isChecked: boolean }) {
   const { limit, run, isRunning } = codeRun;
+  const hasWayOn = useHasWayOn();
+
+  if (codeRun.problem === "notHere" && !isChecked && !isExploring) {
+    return <SolutionButton onClick={codeRun.showSolution} />;
+  }
 
   return (
     <>

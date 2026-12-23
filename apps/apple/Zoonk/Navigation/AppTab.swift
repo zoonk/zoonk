@@ -12,12 +12,13 @@ enum AppTab: Hashable {
   case mockExam
   case speaking
   case mindMaps
+  case brands
   case statistics
   /// A statistics page of its own, from the sidebar's Statistics group.
   case stats(StatsSection)
 
   static let study: [AppTab] = [
-    .mistakes, .mindMaps, .mockExam, .exam, .speaking, .lessons,
+    .mistakes, .mindMaps, .mockExam, .exam, .speaking, .lessons, .brands,
   ]
 
   /// The tab bar opens the first page of the Statistics group.
@@ -52,6 +53,7 @@ enum AppTab: Hashable {
     case .mockExam: .mockChooser
     case .speaking: .speaking
     case .mindMaps: .mindMaps()
+    case .brands: .brands
     case .statistics: .statistics()
     case .stats(let section): .statistics(section: section)
     case .today, .plan, .buddy, .search: nil
@@ -93,6 +95,10 @@ enum AppTab: Hashable {
     case .mindMaps:
       LocalizedStringResource(
         "Mind maps", table: "Navigation", comment: "Study place with a mind map for each chapter")
+    case .brands:
+      LocalizedStringResource(
+        "Brands", table: "Navigation",
+        comment: "Study place with the brands the learner follows, and more to follow")
     case .mockExam:
       LocalizedStringResource(
         "Mock exam", table: "Navigation",
@@ -117,6 +123,7 @@ enum AppTab: Hashable {
     case .exam: "graduationcap"
     case .speaking: "mic"
     case .mindMaps: ActionIcon.mindMap.rawValue
+    case .brands: "storefront"
     case .mockExam: "timer"
     case .statistics: "chart.bar"
     case .stats(.level): "brain"

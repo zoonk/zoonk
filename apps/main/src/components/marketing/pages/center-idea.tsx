@@ -1,10 +1,9 @@
-import { Link } from "@/i18n/navigation";
 import { getFeatureHref } from "@/lib/public/marketing-pages";
-import { type Tone } from "@/lib/public/tones";
+import { Link } from "@zoonk/learner-web/i18n/navigation";
+import { Field, Headline, type Tone } from "@zoonk/ui/components/poster-field";
 import { ChevronRightIcon } from "lucide-react";
 import { type ReactNode } from "react";
 import { type Idea } from "../idea-section";
-import { Field, Headline } from "../poster-field";
 
 /** An idea with its words in the middle, over a `Scene` 1440 wide. */
 export function CenterIdea({

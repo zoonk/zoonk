@@ -18,13 +18,13 @@ import { describe, expect, it, vi } from "vitest";
 import { holdPlanLock, waitForBlockedStatement } from "../../_test-utils/learner-lock";
 import { settlePublishedDraft } from "../../_test-utils/settle-published-draft";
 import { writeLessonContent } from "../../_test-utils/write-lesson-content";
-import * as refresh from "../../plans/refresh-goal-path";
 import {
   approve,
   proposeFix,
   signInApprover,
   signInProposer,
-} from "../../staff/content-fixes/_test-utils/content-fix-steps";
+} from "../../content-fixes/_test-utils/content-fix-steps";
+import * as refresh from "../../plans/refresh-goal-path";
 import { completeLessonContent } from "../generation/lesson-generation-state";
 import { readLessonRepairBase } from "../lessons/_utils/lesson-repair-base";
 import { readLessonMap, readSavedLessonMap } from "../lessons/lesson-map";

@@ -3,9 +3,6 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { type ReactNode } from "react";
 import { PageStartMark } from "./page-start";
 
-/** The start row's short note steps aside for it: the reason matters more than the reassurance. */
-export const START_FAILURE_SLOT = "start-failure";
-
 const START_CONTROL_CLASS = "px-5";
 
 export function getStartControlClassName(className?: string) {

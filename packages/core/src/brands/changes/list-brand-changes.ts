@@ -1,0 +1,217 @@
+import "server-only";
+import { BRAND_READ_SCOPE } from "@zoonk/auth/brand-access-contract";
+import { type ContentFixStatus, type ContentFixUnit, type Sql, prisma, sql } from "@zoonk/db";
+import { isUuid } from "@zoonk/utils/uuid";
+import { withoutTeamOnly } from "../../content-fixes/_utils/team-only-batches";
+import { contentFixChangesSchema } from "../../content-fixes/contract";
+import {
+  type BrandActor,
+  type BrandRefusal,
+  DASHBOARD_CLIENT,
+  getBrandActor,
+} from "../_utils/brand-actor";
+import { getPersonName, toNamedPerson } from "../_utils/person-name";
+import { canGoBack } from "./_utils/can-undo";
+import {
+  type ChangeKind,
+  type ChangedSetting,
+  type ChangedWords,
+  readChangeKind,
+  readChangedSetting,
+  readChangedWords,
+} from "./_utils/changed-words";
+import { createdTitle } from "./_utils/created-title";
+import { loadReviewNames } from "./_utils/review-names";
+import { getBrandReviewUrl } from "./review-url";
+
+const PAGE_SIZE = 30;
+
+export type BrandChangeRow = {
+  at: Date;
+  /** Null for a change Zoonk's staff made to a wrong fact. */
+  batchId: string | null;
+  /** Some of it is live and can go back to what it was. */
+  canUndo: boolean;
+  /** Everything it changed, by name; null for the page or the company's own details. */
+  changed: { title: string | null; unit: ContentFixUnit }[];
+  decider: string | null;
+  /** The first text it changed; null for one that changes no words, such as an order. */
+  firstWords: ChangedWords | null;
+  id: string;
+  isYours: boolean;
+  /** What happened to the thing itself; null for one that only changes words. */
+  kind: ChangeKind | null;
+  proposer: { image: string | null; name: string } | null;
+  reason: string;
+  reviewUrl: string | null;
+  /** What it changed when that isn't a text, such as whether a job is open. */
+  setting: ChangedSetting | null;
+  statuses: ContentFixStatus[];
+  undone: boolean;
+  /** The tool that proposed it, such as Claude; null for a person's own edit. */
+  via: string | null;
+};
+
+const include = {
+  decider: { select: { email: true, name: true } },
+  proposer: { select: { email: true, image: true, name: true } },
+  revertedBy: { select: { id: true }, where: { status: "applied" as const } },
+};
+
+/** What staff changed in this company's content shows in its history too, as Zoonk's. */
+function toOwnUnitSql(organizationId: string): Sql {
+  const id = sql`${organizationId}::uuid`;
+
+  return sql`(fix.organization_id IS NULL AND fix.status = 'applied' AND (
+    fix.unit_id = ${id}
+    OR EXISTS (SELECT 1 FROM courses row WHERE row.id = fix.unit_id AND row.organization_id = ${id})
+    OR EXISTS (SELECT 1 FROM library_chapters row WHERE row.id = fix.unit_id AND row.organization_id = ${id})
+    OR EXISTS (SELECT 1 FROM library_lessons row WHERE row.id = fix.unit_id AND row.organization_id = ${id})
+    OR EXISTS (SELECT 1 FROM items row WHERE row.id = fix.unit_id AND row.organization_id = ${id})
+    OR EXISTS (SELECT 1 FROM products row WHERE row.id = fix.unit_id AND row.organization_id = ${id})
+    OR EXISTS (SELECT 1 FROM brand_pages row WHERE row.id = fix.unit_id AND row.organization_id = ${id})
+  ))`;
+}
+
+type Listing = { after?: string; show: "history" | "waiting" };
+
+/** One row per batch, by its newest fix, so a page never splits or repeats one. */
+function findNewest({ after, organizationId, show }: Listing & { organizationId: string }) {
+  const own = sql`fix.organization_id = ${organizationId}::uuid`;
+
+  const shown =
+    show === "waiting"
+      ? sql`${own} AND fix.status IN ('approved', 'proposed')`
+      : sql`(${own} AND fix.status NOT IN ('approved', 'proposed')) OR ${toOwnUnitSql(organizationId)}`;
+
+  const before = after && isUuid(after) ? sql`WHERE newest.id < ${after}::uuid` : sql``;
+
+  return prisma.$queryRaw<{ batchId: string; id: string }[]>(sql`
+    SELECT newest.batch_id::text AS "batchId", newest.id::text AS id FROM (
+      SELECT DISTINCT ON (fix.batch_id) fix.batch_id, fix.id FROM content_fixes fix
+      WHERE ${shown} ORDER BY fix.batch_id, fix.id DESC
+    ) newest ${before} ORDER BY newest.id DESC LIMIT ${PAGE_SIZE + 1}`);
+}
+
+/** A full page of what this person or tool may see: one left out makes room for the next. */
+async function findShown(
+  actor: BrandActor,
+  { after, show }: Listing,
+): Promise<{ batchId: string; id: string }[]> {
+  const found = await findNewest({ after, organizationId: actor.organizationId, show });
+  const shown = await withoutTeamOnly(found, actor);
+  const last = found.at(-1);
+
+  return found.length <= PAGE_SIZE || shown.length > PAGE_SIZE || !last
+    ? shown
+    : [...shown, ...(await findShown(actor, { after: last.id, show }))].slice(0, PAGE_SIZE + 1);
+}
+
+async function readVia(clientIds: readonly string[]): Promise<Map<string, string>> {
+  const clients = await prisma.oauthClient.findMany({
+    select: { clientId: true, name: true },
+    where: { clientId: { in: [...new Set(clientIds)] } },
+  });
+
+  return new Map(clients.flatMap(({ clientId, name }) => (name ? [[clientId, name]] : [])));
+}
+
+/**
+ * A company's changes, newest first: what waits for someone, or everything that happened. Its
+ * whole team reads them, a company that stopped paying included.
+ */
+export async function listBrandChanges({
+  after,
+  organizationId,
+  show,
+}: {
+  after?: string;
+  organizationId?: string;
+  show: "history" | "waiting";
+}): Promise<BrandRefusal | { changes: BrandChangeRow[]; next: string | null; status: "ready" }> {
+  const actor = await getBrandActor({
+    organizationId,
+    role: "member",
+    toolScope: BRAND_READ_SCOPE,
+  });
+
+  if (actor.status !== "ready") {
+    return actor;
+  }
+
+  const company = actor.organizationId;
+  const found = await findShown(actor, { after, show });
+  const firsts = found.slice(0, PAGE_SIZE);
+
+  const fixes = await prisma.contentFix.findMany({
+    include,
+    orderBy: { id: "asc" },
+    where: {
+      OR: [{ organizationId: company }, { id: { in: firsts.map((fix) => fix.id) } }],
+      batchId: { in: firsts.map((fix) => fix.batchId) },
+    },
+  });
+
+  const read = fixes.map((fix) => ({
+    ...fix,
+    changes: contentFixChangesSchema.parse(fix.changes),
+  }));
+
+  const [names, clients] = await Promise.all([
+    loadReviewNames({
+      changes: read.flatMap((fix) => fix.changes),
+      organizationId: company,
+      units: fixes,
+      viewer: actor,
+    }),
+    readVia(fixes.map((fix) => fix.proposerClientId)),
+  ]);
+
+  const changes = firsts.flatMap(({ batchId, id }) => {
+    const batch = read.filter((fix) => fix.batchId === batchId);
+    const [first] = batch;
+
+    if (!first) {
+      return [];
+    }
+
+    const isStaff = first.organizationId === null;
+    const stored = batch.flatMap((fix) => fix.changes);
+
+    return [
+      {
+        at: first.decidedAt ?? first.createdAt,
+        batchId: isStaff ? null : batchId,
+        canUndo:
+          !isStaff &&
+          canGoBack(stored) &&
+          batch.some((fix) => fix.status === "applied" && fix.revertedBy.length === 0),
+        changed: batch.map((fix) => ({
+          title: names.titles.get(fix.unitId) ?? createdTitle(fix.changes),
+          unit: fix.unit,
+        })),
+        decider: isStaff || !first.decider ? null : getPersonName(first.decider),
+        firstWords: readChangedWords(stored, names)[0] ?? null,
+        id,
+        isYours: first.proposerId === actor.userId,
+        kind: readChangeKind(stored, names),
+        proposer: isStaff || !first.proposer ? null : toNamedPerson(first.proposer),
+        reason: isStaff ? "" : first.reason,
+        reviewUrl: isStaff ? null : getBrandReviewUrl(batchId),
+        setting: readChangedSetting(stored, names),
+        statuses: [...new Set(batch.map((fix) => fix.status))],
+        undone: batch.every((fix) => fix.revertedBy.length > 0),
+        via:
+          first.proposerClientId === DASHBOARD_CLIENT || isStaff
+            ? null
+            : (clients.get(first.proposerClientId) ?? null),
+      },
+    ];
+  });
+
+  return {
+    changes,
+    next: found.length > PAGE_SIZE ? (firsts.at(-1)?.id ?? null) : null,
+    status: "ready",
+  };
+}

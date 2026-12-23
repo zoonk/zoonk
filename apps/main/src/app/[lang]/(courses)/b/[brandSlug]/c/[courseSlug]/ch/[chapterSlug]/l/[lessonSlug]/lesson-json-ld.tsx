@@ -1,6 +1,6 @@
-import { JsonLd } from "@/components/public/json-ld";
 import { breadcrumbJsonLd, lessonJsonLd } from "@/lib/public/structured-data";
 import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
+import { JsonLd } from "@zoonk/ui/components/json-ld";
 
 export function LessonJsonLd({
   breadcrumbs,

@@ -5,8 +5,8 @@ import {
   type StoredChange,
   contentFixChangesSchema,
   readContentFixEffects,
-} from "@zoonk/core/staff/content-fixes/contract";
-import { readContentFixMedia } from "@zoonk/core/staff/content-fixes/media-schema";
+} from "@zoonk/core/content-fixes/contract";
+import { readContentFixMedia } from "@zoonk/core/content-fixes/media-schema";
 import { prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -206,7 +206,11 @@ const fixInclude = {
 } as const;
 
 function findFixes(where: { batchId: string } | { id: string }) {
-  return prisma.contentFix.findMany({ include: fixInclude, orderBy: { id: "asc" }, where });
+  return prisma.contentFix.findMany({
+    include: fixInclude,
+    orderBy: { id: "asc" },
+    where: { ...where, organizationId: null },
+  });
 }
 
 type FixRow = Awaited<ReturnType<typeof findFixes>>[number];

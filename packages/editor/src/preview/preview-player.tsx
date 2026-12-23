@@ -1,0 +1,194 @@
+"use client";
+
+import {
+  type LessonPreview,
+  type PreviewAnswer,
+  type PreviewCheck,
+} from "@zoonk/core/brands/courses/lesson-preview";
+import { LearnLink } from "@zoonk/learn/learn-link";
+import { UntrackedLearnProvider } from "@zoonk/learn/learn-provider";
+import { StoryHostProvider } from "@zoonk/learn/session/story/story-host";
+import { goBackOnClick } from "@zoonk/learn/shell/app-history";
+import { SpeechPlayerProvider } from "@zoonk/learn/speech/speech-player-provider";
+import { LessonPlayerProvider } from "@zoonk/player/lesson/lesson-player-provider";
+import { LessonPlayerShell } from "@zoonk/player/lesson/lesson-player-shell";
+import {
+  type LessonPlayerAdapters,
+  type LessonTutorConfig,
+} from "@zoonk/player/lesson/lesson-player-types";
+import { checkedAdapters } from "@zoonk/player/preview/checked-adapters";
+import { PREVIEW_LEARNER_ID } from "@zoonk/player/preview/preview-lesson";
+import { VisitChoicesProvider } from "@zoonk/player/preview/visit-choices";
+import { getPreparedTutorConnection } from "@zoonk/player/questions/example-tutor";
+import { type LessonTutorWords } from "@zoonk/player/questions/tutor-suggestion-words";
+import { useExtracted } from "next-intl";
+import { useRouter } from "next/navigation";
+import { useMemo } from "react";
+
+export type CheckPreviewAnswer = (answer: PreviewAnswer) => Promise<PreviewCheck>;
+
+type PreviewProps = {
+  check: CheckPreviewAnswer;
+  exitHref: string;
+  preview: LessonPreview;
+  words: LessonTutorWords;
+};
+
+/** Goes back to the editor as they left it, instead of opening it again from its top. */
+function ReturnLink({ onClick, ...props }: React.ComponentProps<typeof LearnLink>) {
+  return (
+    <LearnLink
+      {...props}
+      onClick={(event) => {
+        onClick?.(event);
+        goBackOnClick(event);
+      }}
+    />
+  );
+}
+
+function usePreviewAdapters({
+  check,
+  lesson,
+}: {
+  check: CheckPreviewAnswer;
+  lesson: LessonPreview["lesson"];
+}): LessonPlayerAdapters {
+  return useMemo(() => {
+    const adapters = checkedAdapters({
+      askServer: async (input) => {
+        const checked = await check(input);
+
+        return checked.status === "checked"
+          ? { result: checked.result, status: "checked" }
+          : { status: "failed" };
+      },
+      lesson,
+    });
+
+    return {
+      ...adapters,
+      completeLesson: async (input) => {
+        const outcome = await adapters.completeLesson(input);
+
+        // Trying a lesson earns nothing, so its end doesn't say it did.
+        return outcome.status === "completed"
+          ? { ...outcome, completion: { ...outcome.completion, brainPower: 0 } }
+          : outcome;
+      },
+      explainAnswer: async ({ answer, stepId }) => {
+        const checked = await check({ answer: { kind: "typedAnswer", text: answer }, stepId });
+
+        return checked.status === "checked" && checked.explanation
+          ? { explanation: checked.explanation, status: "explained" }
+          : { status: "failed" };
+      },
+    };
+  }, [check, lesson]);
+}
+
+function usePreviewTutor({
+  exitHref,
+  preview: { readyAnswers },
+  words: { suggestions, walkThrough },
+}: PreviewProps): LessonTutorConfig {
+  const t = useExtracted();
+
+  const notHere = t(
+    "Learners can ask anything about this screen. This preview only has the answers already written for it.",
+  );
+
+  return useMemo(
+    () => ({
+      buddy: null,
+      canAsk: true,
+      connection: getPreparedTutorConnection(({ context, suggestion }) => {
+        const ready =
+          suggestion && context.kind === "step" ? readyAnswers[context.stepId] : undefined;
+
+        return (suggestion && ready?.[suggestion]) ?? notHere;
+      }),
+      navigation: { linkComponent: ReturnLink, loginHref: exitHref },
+      prompts: { walkThrough },
+      suggestions,
+    }),
+    [exitHref, notHere, readyAnswers, suggestions, walkThrough],
+  );
+}
+
+/** Marks nothing as seen: the story of a lesson nobody took. */
+function tellStory(story: React.ReactNode, soundsEnabled: boolean) {
+  return (
+    <StoryHostProvider
+      host={{
+        certificatePath: () => "",
+        markCertificateShown: () => null,
+        markMilestoneShown: () => null,
+        soundsEnabled,
+      }}
+    >
+      {story}
+    </StoryHostProvider>
+  );
+}
+
+function PreviewVisit(props: PreviewProps) {
+  const t = useExtracted();
+
+  const {
+    check,
+    exitHref,
+    preview: { lesson },
+  } = props;
+
+  const adapters = usePreviewAdapters({ check, lesson });
+  const tutor = usePreviewTutor(props);
+
+  const uncheckedReason = t(
+    "Learners’ answers get checked. This preview can’t check what someone writes or says.",
+  );
+
+  const slots = useMemo(
+    () => ({ completionProviders: tellStory, uncheckedReason }),
+    [uncheckedReason],
+  );
+
+  const routes = useMemo(
+    () => ({
+      exit: exitHref,
+      exitTo: null,
+      mistakes: exitHref,
+      nextLesson: null,
+      seePlan: () => exitHref,
+      signUp: exitHref,
+    }),
+    [exitHref],
+  );
+
+  return (
+    <UntrackedLearnProvider>
+      <VisitChoicesProvider>
+        <SpeechPlayerProvider voice={null}>
+          <LessonPlayerProvider
+            adapters={adapters}
+            lesson={lesson}
+            linkComponent={ReturnLink}
+            routes={routes}
+            slots={slots}
+            soundsEnabled
+            tutor={tutor}
+            viewer={{ learnerId: PREVIEW_LEARNER_ID }}
+          >
+            <LessonPlayerShell />
+          </LessonPlayerProvider>
+        </SpeechPlayerProvider>
+      </VisitChoicesProvider>
+    </UntrackedLearnProvider>
+  );
+}
+
+/** Each time it's opened, the lesson starts over as it's live now. */
+export function PreviewPlayer(props: PreviewProps) {
+  const { bfcacheId } = useRouter();
+  return <PreviewVisit key={bfcacheId} {...props} />;
+}

@@ -22,6 +22,7 @@ import { loadLearnerReleases } from "../../library/products/learner-releases";
 import { hasSyllabusNotice } from "../../view-models/syllabus/_utils/syllabus-input";
 import { loadNotice } from "../../view-models/syllabus/_utils/syllabus-notice";
 import { canChooseChapterLessons } from "../_utils/chapter-selection";
+import { hasPlanLink } from "../_utils/linked-plan";
 import { loadLessonRedoLessons } from "../_utils/load-lesson-redo-lessons";
 import { loadGraphPartAreas } from "../_utils/part-areas";
 import { getPlanAccess } from "../_utils/plan-access";
@@ -210,6 +211,7 @@ export async function buildPathView({
     noticeFacts,
     products,
     skipped,
+    shareable,
   ] = await Promise.all([
     getPlanAccess({ calls, goalKind: goal.kind }),
     readPathBases({ blueprint, context, now, projectedBases }),
@@ -226,6 +228,7 @@ export async function buildPathView({
     readNoticeFacts(context, goal.kind === "exam" ? blueprint : null),
     loadLearnerReleases({ goal, graph: context.state.graph }),
     loadSkippedEntries({ goal, graph, items, settings }),
+    hasPlanLink(goal),
   ]);
 
   const state = goal.status === "paused" || goal.status === "archived" ? "paused" : null;
@@ -265,6 +268,7 @@ export async function buildPathView({
       })),
     }),
     ready: items.length > 0 && (goal.planRevealedAt !== null || !context.plan.buildFailedAt),
+    shareable,
     skipped: {
       lessons: skipped.reduce((sum, { row }) => sum + row.lessons, 0),
       rows: skipped.map(({ row }) => row),

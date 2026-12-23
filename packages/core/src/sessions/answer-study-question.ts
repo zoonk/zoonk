@@ -8,6 +8,7 @@ import { listPassedOverToRelearn } from "../learner/_utils/skill-claims";
 import { gradeTypedItemAnswer } from "../learner/_utils/typed-grading";
 import { ITEM_IMAGE_INCLUDE } from "../library/items/item-image";
 import { ITEM_SET_INCLUDE } from "../library/items/item-sets";
+import { itemsReadableBy } from "../library/items/question-bank";
 import { applyDrillRules } from "../mistakes/drill-answer";
 import { lessonQuestionItem, withLessonReason } from "./_utils/lesson-question";
 import { isLeftBlank } from "./_utils/net-score";
@@ -123,6 +124,7 @@ async function gradeStudyAnswer({
   const verdict = await gradeTypedItemAnswer({
     item,
     practicedLanguage: session.goal?.targetLanguage ?? null,
+    subject: { goalId: session.goalId },
     text: answer.text,
     userId,
   });
@@ -139,10 +141,12 @@ async function loadStudyItem({
   block,
   input,
   payload,
+  userId,
 }: {
   block: StudySessionBlock;
   input: StudyAnswerInput;
   payload: BlockPayload;
+  userId: string;
 }) {
   const { itemId } = input;
 
@@ -162,7 +166,7 @@ async function loadStudyItem({
 
   const row = await prisma.item.findUnique({
     include: { ...ITEM_IMAGE_INCLUDE, ...ITEM_SET_INCLUDE },
-    where: { id: itemId },
+    where: { ...itemsReadableBy(userId), id: itemId },
   });
 
   const item = row ? parseSessionItem(row) : null;
@@ -208,7 +212,7 @@ export async function answerStudyQuestion({
   }
 
   const [item, previous] = await Promise.all([
-    loadStudyItem({ block, input, payload }),
+    loadStudyItem({ block, input, payload, userId }),
     prisma.attempt.findFirst({
       orderBy: [{ answeredAt: "desc" }, { id: "desc" }],
       where: {

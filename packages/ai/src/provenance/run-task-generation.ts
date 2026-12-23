@@ -5,6 +5,7 @@ import { zoonkDefaultProvider } from "../gateway";
 import { type AiGenerationContext } from "./ai-generation-event";
 import { captureAiGeneration, captureUnansweredCall } from "./ai-generation-sink";
 import { collectRunCalls } from "./billed-calls";
+import { getCurrentHold } from "./hold";
 import {
   type FinishedGeneration,
   type GenerationStep,
@@ -52,7 +53,8 @@ export function startModelRun({
 }: Pick<TaskGenerationInput, "analytics" | "task"> & { promptVersion: string }) {
   const runId = randomUUID();
   const startedAt = performance.now();
-  const event = { context: analytics, task };
+  const holdId = analytics?.holdId ?? getCurrentHold();
+  const event = { context: holdId ? { ...analytics, holdId } : analytics, task };
   const steps: GenerationStep[] = [];
   const attempt: { model?: string; started?: Promise<void> } = {};
 

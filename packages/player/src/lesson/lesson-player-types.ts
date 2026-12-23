@@ -242,7 +242,8 @@ export type LessonPlayerRoutes = {
   /** The goal's setup, ending on its plan's reveal. */
   seePlan: (goalId: string) => string;
   signUp: string;
-  upgrade: string;
+  /** Where a learner past a limit subscribes; left out where the host sells no subscription. */
+  upgrade?: string;
 };
 
 export type LessonPlayerCompletionState = {

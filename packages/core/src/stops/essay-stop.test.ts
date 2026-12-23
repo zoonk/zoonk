@@ -1,4 +1,3 @@
-import { writeWritingPrompt } from "@zoonk/ai/tasks/items/write-writing-prompt";
 import { prisma } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import {
@@ -19,10 +18,8 @@ import {
   settleItems,
 } from "./_test-utils/path-goal";
 import { readNext, skippedStop, startedStop } from "./_test-utils/play-stop";
+import { writePrompt } from "./_test-utils/writing-prompt";
 import { startStop } from "./start-stop";
-
-// Substitute the model boundary, while the prompt's write and its pick use the test database.
-vi.mock("@zoonk/ai/tasks/items/write-writing-prompt", () => ({ writeWritingPrompt: vi.fn() }));
 
 const FIRST_TASK = 15;
 const STUDIED = FIRST_TASK + 3;
@@ -38,53 +35,6 @@ const written = {
   questions: 1,
   tasks: [{ count: 1, description: "Explain a cause", key: "short", lines: 20, points: 70 }],
 };
-
-function writePrompt() {
-  vi.mocked(writeWritingPrompt).mockImplementationOnce(async ({ input }) => ({
-    data: {
-      aspects: [
-        {
-          criterionId: "answer",
-          description: "Explain one cause",
-          kind: "definitePoint",
-          points: null,
-          steps: null,
-        },
-      ],
-      assessedSkillIds: input.skills.map(({ id }) => id),
-      context: null,
-      criteria: [{ id: "answer", name: "Explain the cause", points: null }],
-      keyPoints: ["Explain one cause"],
-      lines: null,
-      question: "Explain what happened.",
-      sampleOutline: "State the cause, then explain it.",
-      title: "Explain what happened",
-    },
-    provenance: {
-      generatedAt: new Date().toISOString(),
-      latencyMs: 1,
-      model: "fixture",
-      promptVersion: "fixture",
-      provider: "fixture",
-      requestedModel: "fixture",
-      runId: "fixture",
-      usage: {},
-    },
-    systemPrompt: "",
-    usage: {
-      inputTokenDetails: {
-        cacheReadTokens: undefined,
-        cacheWriteTokens: undefined,
-        noCacheTokens: 0,
-      },
-      inputTokens: 0,
-      outputTokenDetails: { reasoningTokens: undefined, textTokens: 0 },
-      outputTokens: 0,
-      totalTokens: 0,
-    },
-    userPrompt: "",
-  }));
-}
 
 /**
  * An exam goal 18 lessons in, whose all-topic test came after the fifteenth: the place where a

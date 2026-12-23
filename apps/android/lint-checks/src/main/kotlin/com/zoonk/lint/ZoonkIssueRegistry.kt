@@ -22,6 +22,7 @@ class ZoonkIssueRegistry : IssueRegistry() {
             MaterialComponentDetector.LIST_ITEM,
             MaterialComponentDetector.CARD,
             MaterialWindowAdaptiveInfoDetector.ISSUE,
+            UnwatchedSavedStateDetector.ISSUE,
         )
     override val vendor: Vendor = Vendor(vendorName = "Zoonk", identifier = "com.zoonk.lint")
 }

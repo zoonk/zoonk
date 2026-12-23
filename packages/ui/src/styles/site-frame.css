@@ -114,6 +114,7 @@
 
 .st-login {
   @apply hit-area;
+  position: relative;
   display: inline-flex;
   align-items: center;
   min-height: 40px;
@@ -255,6 +256,19 @@
     color: color-mix(in oklch, var(--st-ink) 60%, var(--st-paper));
     font-weight: 400;
     text-wrap: balance;
+  }
+
+  & input {
+    width: 100%;
+    min-width: 0;
+    background: none;
+    outline: none;
+    text-overflow: ellipsis;
+
+    &::placeholder {
+      color: color-mix(in oklch, var(--st-ink) 60%, var(--st-paper));
+      opacity: 1;
+    }
   }
 
   /* As tall as a control where it's pressed, its words where they were: padding the margin takes back. */

@@ -1,6 +1,7 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { type EntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
+import { type ClaimSubject } from "../../entitlements/_utils/find-sponsor";
 import { claimUsageInWrite } from "../../entitlements/claim-usage";
 import { type UsageDecision } from "../../entitlements/contract";
 import { completeFromSharedAnswer } from "./answer-claim";
@@ -17,15 +18,17 @@ export type QuestionAdmission =
  */
 export async function admitQuestion({
   question,
+  subject,
   transaction,
   viewer,
 }: {
   question: Parameters<typeof completeFromSharedAnswer>[0]["question"] &
     LessonQuestionResourceSource;
+  subject: ClaimSubject;
   transaction: TransactionClient;
   viewer: EntitlementViewer;
 }): Promise<QuestionAdmission> {
-  const answered = await completeFromSharedAnswer({ question, transaction, userId: viewer.userId });
+  const answered = await completeFromSharedAnswer({ learner: viewer, question, transaction });
 
   if (answered) {
     return { question: answered, status: "admitted" };
@@ -33,6 +36,7 @@ export async function admitQuestion({
 
   const { decision } = await claimUsageInWrite({
     kind: "tutorMessage",
+    subject,
     targetId: question.id,
     transaction,
     tutorRevision: 1,

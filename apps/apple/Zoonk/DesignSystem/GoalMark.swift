@@ -1,16 +1,20 @@
 import SwiftUI
 
 /// Main's `GoalMark`: a language goal's flag, or a goal's first letter in a small neutral square,
-/// never a color per goal, since every hue already means something.
+/// never a color per goal, since every hue already means something. A goal started with a company
+/// wears that company's mark.
 struct GoalMark: View {
   let title: String
   /// The language's flag as an emoji; nil for a goal without one.
   var flag: String?
+  var company: Brand?
 
   @ScaledMetric(relativeTo: .subheadline) private var size = 18.0
 
   var body: some View {
-    if let flag {
+    if let company {
+      CompanyMark(company, size: 18)
+    } else if let flag {
       Text(verbatim: flag)
         .typeStyle(.body)
         .frame(width: size, height: size)

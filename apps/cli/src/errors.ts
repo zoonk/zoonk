@@ -1,3 +1,5 @@
+import { STAFF } from "./program.ts";
+
 export const EXIT_CODES = { failed: 1, notLoggedIn: 3, usage: 2 } as const;
 
 type ExitCode = (typeof EXIT_CODES)[keyof typeof EXIT_CODES];
@@ -12,8 +14,8 @@ export class CliError extends Error {
   }
 }
 
-export function usageError(message: string): CliError {
-  return new CliError(`${message}\nRun \`pnpm zoonk help\` for usage.`, EXIT_CODES.usage);
+export function usageError(message: string, command = STAFF.command): CliError {
+  return new CliError(`${message}\nRun \`${command} help\` for usage.`, EXIT_CODES.usage);
 }
 
 /** Node's parse errors add advice (about positional arguments, or `--x=-XYZ`) no command here needs. */

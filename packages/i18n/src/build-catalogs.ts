@@ -3,7 +3,21 @@ import { fileURLToPath } from "node:url";
 
 const catalogWorkspaces = {
   api: [".", "../../packages/player"],
-  main: [".", "../../packages/player", "../../packages/learn"],
+  main: [
+    ".",
+    "../../packages/player",
+    "../../packages/learn",
+    "../../packages/learner-web",
+    "../../packages/brand-prices",
+  ],
+  sites: [
+    ".",
+    "../../packages/editor",
+    "../../packages/player",
+    "../../packages/learn",
+    "../../packages/learner-web",
+    "../../packages/brand-prices",
+  ],
 };
 
 const SCRATCH_DIRECTORY = "./.e2e-catalogs";

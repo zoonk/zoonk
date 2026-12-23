@@ -6,11 +6,11 @@ import { type ReactNode } from "react";
 import {
   isRollingCap,
   receivedAtOf,
-  subscribingLifts,
   useComesBackLine,
   useLines,
   useMapLessonsWords,
   useOpeningDay,
+  useSubscribingLifts,
 } from "./comes-back-words";
 import { LimitNoticeBody, needsAccount } from "./limit-notice-body";
 import { type Allowance } from "./limit-row";
@@ -18,7 +18,7 @@ import { useLimitLabels } from "./limit-row-words";
 import { useSlowDownWords } from "./slow-down-words";
 import { GateWords, SignUpMainAction, SubscribeMainAction } from "./subscribe-gate";
 
-export { hasWayOn, LimitMainLink, needsAccount } from "./limit-notice-body";
+export { LimitMainLink, useHasWayOn, needsAccount } from "./limit-notice-body";
 export { slowDownEnd, timedSlowDown } from "./slow-down-words";
 
 /**
@@ -127,7 +127,7 @@ export type LimitNoticeProps = {
   linkComponent: LimitLink;
   /** What's limited, drawn, where a lock would say less (the paperclip for uploads). */
   mark?: ReactNode;
-  routes: { signUp: string; upgrade: string };
+  routes: { signUp: string; upgrade?: string };
 };
 
 /**
@@ -345,6 +345,8 @@ export function HelpLimitWords({ kind, limit }: { kind?: HelpKind; limit: HelpLi
 }
 
 export function LimitMainAction({ limit }: { limit: NoticeLimit }) {
+  const subscribingLifts = useSubscribingLifts();
+
   if (needsAccount(limit)) {
     return <SignUpMainAction />;
   }

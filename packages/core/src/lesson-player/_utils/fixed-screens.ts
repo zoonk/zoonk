@@ -1,5 +1,5 @@
 import { prisma } from "@zoonk/db";
-import { type FixedRow, findRowsFixedSince } from "../../staff/content-fixes/fixed-since";
+import { type FixedRow, findRowsFixedSince } from "../../content-fixes/fixed-since";
 import { type LessonStepCheckOutcome } from "../check-lesson-step";
 import { isAnswerableStep } from "../lesson-run";
 import "server-only";

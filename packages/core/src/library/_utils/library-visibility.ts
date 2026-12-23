@@ -1,36 +1,96 @@
 import "server-only";
-import { type LibraryVisibility } from "@zoonk/db";
-import { getSession } from "../../users/get-session";
+import { type LibraryVisibility, prisma } from "@zoonk/db";
+import { getLearnerScope } from "../../learner/_utils/learner-scope";
+import { type PrivateTo } from "../private-to";
+import { teamRowsVisibleTo } from "./content-organization";
+import { type ContentKind, findMadeHere } from "./made-here";
 
-type VisibleRow = { ownerId: string | null; visibility: LibraryVisibility };
+type VisibleRow = {
+  organizationId: string | null;
+  ownerId: string | null;
+  visibility: LibraryVisibility;
+};
 
-export function isVisibleTo({
-  row,
+type Viewer = {
+  id: string | null;
+  /** The companies whose team they're on. */
+  memberOf?: ReadonlySet<string>;
+};
+
+function isTeamRow(row: VisibleRow): boolean {
+  return row.visibility === "private" && row.ownerId === null && Boolean(row.organizationId);
+}
+
+/** Private content is its owner's or, with no owner, its organization's members'. */
+export function isVisibleTo({ row, viewer }: { row: VisibleRow; viewer: Viewer }): boolean {
+  if (row.visibility === "public") {
+    return true;
+  }
+
+  return isTeamRow(row)
+    ? Boolean(row.organizationId && viewer.memberOf?.has(row.organizationId))
+    : viewer.id !== null && row.ownerId === viewer.id;
+}
+
+/** Reads membership fresh, so leaving a team ends what its rows show at once. */
+export async function loadRowsViewer({
+  rows,
   viewerId,
 }: {
-  row: VisibleRow;
+  rows: readonly VisibleRow[];
   viewerId: string | null;
-}): boolean {
-  return row.visibility === "public" || (viewerId !== null && row.ownerId === viewerId);
+}): Promise<Viewer> {
+  const organizationIds = [
+    ...new Set(rows.filter((row) => isTeamRow(row)).flatMap((row) => row.organizationId ?? [])),
+  ];
+
+  if (!viewerId || organizationIds.length === 0) {
+    return { id: viewerId };
+  }
+
+  const members = await prisma.member.findMany({
+    select: { organizationId: true },
+    where: { organizationId: { in: organizationIds }, userId: viewerId },
+  });
+
+  return { id: viewerId, memberOf: new Set(members.map((member) => member.organizationId)) };
 }
 
-async function getViewerId(): Promise<string | null> {
-  const session = await getSession();
-  return session?.user.id ?? null;
-}
-
-export function libraryRowsVisibleTo(viewerId: string | null) {
+/** Rows only one learner can own, such as an exam read from their uploads. */
+export function ownedRowsVisibleTo(viewerId: string | null) {
   return viewerId
     ? { OR: [{ visibility: "public" as const }, { ownerId: viewerId }] }
     : { visibility: "public" as const };
 }
 
-export async function canViewLibraryRow(row: VisibleRow): Promise<boolean> {
-  if (row.visibility === "public") {
-    return true;
+export function libraryRowsVisibleTo(viewerId: string | null) {
+  return viewerId
+    ? {
+        OR: [
+          { visibility: "public" as const },
+          { ownerId: viewerId },
+          { ownerId: null, ...teamRowsVisibleTo(viewerId) },
+        ],
+      }
+    : { visibility: "public" as const };
+}
+
+/** The rows content written for these readers may be built from: everyone's and their own. */
+export function libraryRowsFor({ ownerId, teamId }: PrivateTo) {
+  const shared = { visibility: "public" as const };
+
+  if (ownerId) {
+    return { OR: [shared, { ownerId }] };
   }
 
-  return isVisibleTo({ row, viewerId: await getViewerId() });
+  return teamId ? { OR: [shared, { organizationId: teamId, ownerId: null }] } : shared;
+}
+
+type OpenedRow = VisibleRow & { id: string };
+
+export async function canViewLibraryRow(row: OpenedRow, kind: ContentKind): Promise<boolean> {
+  const [visible] = await filterVisibleLibraryRows([row], kind);
+  return visible !== undefined;
 }
 
 export function filterPublicLibraryRows<T extends VisibleRow>(rows: readonly T[]): Promise<T[]> {
@@ -38,13 +98,30 @@ export function filterPublicLibraryRows<T extends VisibleRow>(rows: readonly T[]
 }
 
 /** Apply after the shared cache: cached rows are not filtered for a particular viewer. */
-export async function filterVisibleLibraryRows<T extends VisibleRow>(
+export async function filterVisibleLibraryRows<T extends OpenedRow>(
   rows: readonly T[],
+  kind: ContentKind,
 ): Promise<T[]> {
   if (rows.every((row) => row.visibility === "public")) {
     return [...rows];
   }
 
-  const viewerId = await getViewerId();
-  return rows.filter((row) => isVisibleTo({ row, viewerId }));
+  const learner = await getLearnerScope();
+  const viewer = await loadRowsViewer({ rows, viewerId: learner?.userId ?? null });
+  const visible = rows.filter((row) => isVisibleTo({ row, viewer }));
+
+  if (!learner?.organizationId) {
+    return visible;
+  }
+
+  const { organizationId } = learner;
+  const isOwn = (row: T) => row.visibility === "private" && !row.organizationId;
+  const ids = visible.filter((row) => isOwn(row)).map((row) => row.id);
+  const madeHere = await findMadeHere({ ids, kind, learner });
+
+  return visible.filter((row) =>
+    isOwn(row)
+      ? madeHere.has(row.id)
+      : row.visibility === "public" || row.organizationId === organizationId,
+  );
 }

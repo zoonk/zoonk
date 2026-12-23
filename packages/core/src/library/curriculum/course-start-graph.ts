@@ -10,6 +10,7 @@ import { type CourseOutlineChapter, toCoursePlanGraph } from "../../goals/_utils
 import { getExamCourseSkills } from "../../goals/_utils/exam-course-skills";
 import { readCourseStart } from "../../goals/course-start-details";
 import { type PlanGraph } from "../../plans/path/plan-state";
+import { type CourseReaders, toCourseReaders } from "../private-to";
 import { type CurriculumScope } from "./curriculum-scope";
 import { type GoalSkillGraph } from "./save-goal-skills";
 
@@ -18,6 +19,7 @@ export type StartedCourse = {
   country: string | null;
   id: string;
   ownerId: string | null;
+  teamId: string | null;
   title: string;
 };
 
@@ -140,6 +142,7 @@ export function getStartedCourseScope({
     language: goal.language,
     ownerId: course.ownerId,
     targetLanguage: goal.targetLanguage,
+    teamId: course.teamId,
   };
 }
 
@@ -163,7 +166,7 @@ export function toStartedCourse({
   audience?: ContentAudience | null;
   country: string | null;
   kind: Goal["kind"];
-  course: Pick<Course, "audience" | "country" | "id" | "title" | "userId" | "visibility"> | null;
+  course: (Pick<Course, "audience" | "country" | "id" | "title"> & CourseReaders) | null;
   details: Record<string, unknown>;
 }): StartedCourse | null {
   if (
@@ -175,13 +178,11 @@ export function toStartedCourse({
     return null;
   }
 
-  const ownerId = course.visibility === "private" ? course.userId : null;
-
   return {
     audience: course.audience,
     country: course.country,
     id: course.id,
-    ownerId,
     title: course.title,
+    ...toCourseReaders(course),
   };
 }

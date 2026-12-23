@@ -1,6 +1,7 @@
 import { failAbandonedCalls } from "@zoonk/core/ai-calls/fail-abandoned-calls";
 import { purgeExpiredAuthRecords } from "@zoonk/core/auth/purge-expired-auth-records";
 import { purgeExpiredVerifications } from "@zoonk/core/auth/purge-expired-verifications";
+import { sweepHandovers } from "@zoonk/core/brands/pages/handovers";
 import { purgeEvaluationRuns } from "@zoonk/core/evaluation-runs/purge-evaluation-runs";
 import { deleteInactiveGuests } from "@zoonk/core/guests/delete-inactive-guests";
 import { checkLevelTestAnswers } from "@zoonk/core/language/level-test/check-level-test-answers";
@@ -23,6 +24,12 @@ import {
   countAbandonedSpokenTakes,
   deleteExpiredSpokenTakes,
 } from "@zoonk/core/spoken-takes/spoken-take-sweeps";
+
+export async function sweepHandoversStep(): Promise<number> {
+  "use step";
+
+  return sweepHandovers();
+}
 
 export async function listDueFreshnessTargetsStep(): Promise<FreshnessTarget[]> {
   "use step";

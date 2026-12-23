@@ -7,7 +7,7 @@ import { getSourceCacheTag } from "../../cache/tags";
 import { getRequestInstant } from "../../learner/facts/request-instant";
 import { parsePlanChangePayload } from "../../plans/_utils/plan-change-payload";
 import { NOTICE_SOURCE } from "../../plans/plan-change-contract";
-import { getSession } from "../../users/get-session";
+import { getLearnerSession } from "../../users/get-session";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
 import { loadLearnerExamCaptionReader } from "../exams/words/learner-exam";
 import { createSourceChangeNotice } from "./content-review-flags";
@@ -112,7 +112,7 @@ export async function listGoalChangeNotices({
 }): Promise<GoalChangeNoticesResult> {
   "use cache: private";
 
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };
@@ -128,7 +128,11 @@ export async function listGoalChangeNotices({
           language: true,
           plan: { select: { noticeWaitEndedAt: true } },
         },
-        where: { id: goalId, userId: session.user.id },
+        where: {
+          id: goalId,
+          organizationId: session.site?.organizationId,
+          userId: session.user.id,
+        },
       })
     : null;
 

@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.brands.mark
 import com.zoonk.android.feature.plan.PathStageBar
 import com.zoonk.android.feature.plan.PathStageView
 import com.zoonk.android.feature.plan.pathStageWords
@@ -48,6 +49,7 @@ import com.zoonk.android.ui.components.PageStage
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.StopsLine
 import com.zoonk.android.ui.theme.zoonkType
+import com.zoonk.api.models.LearnerSummaryCompany
 
 /**
  * What the page is about: the block to study, the wait for the next one, or the way on from a finished goal. A mock the
@@ -58,11 +60,16 @@ internal fun LazyListScope.todayNext(
     model: TodayModel,
     viewModel: TodayViewModel,
     actions: TodayActions,
+    company: LearnerSummaryCompany? = null,
 ) {
     val next = model.read.next
     val offer = (next as? GoalNextView.Finished)?.offer
 
     item(key = "heading", contentType = "heading") { TodayHeading(model, Modifier.pageItem()) }
+
+    company?.lessonsBackAt?.let { backAt ->
+        item(key = "company", contentType = "notice") { CompanyLessonsBack(company.mark, backAt, Modifier.pageItem().padding(top = 20.dp)) }
+    }
 
     next.datedMock?.let { mock ->
         item(key = "datedMock", contentType = "stops") {

@@ -16,6 +16,26 @@ import { goalCreateRequestSchema } from "./goals";
 const beltColorSchema = z.enum(BELT_COLORS_ORDER);
 const millisecondsSchema = z.int().meta({ description: "Milliseconds since the epoch" });
 
+const learnerSummaryCompanySchema = z
+  .object({
+    color: z
+      .string()
+      .nullable()
+      .meta({ description: "`#rrggbb`, behind its initials when it has no `logo`" }),
+    lessonsBackAt: millisecondsSchema
+      .nullable()
+      .meta({
+        description:
+          "When the company pays for this goal's lessons again, in milliseconds since the epoch. Null unless its month's limit is what stopped it; until then the goal's lessons are on the learner's own plan",
+      }),
+    logo: z.string().nullable(),
+    name: z.string(),
+    slug: z
+      .string()
+      .meta({ description: "Its name in its addresses, as `GET /brands/{brandSlug}` takes it" }),
+  })
+  .meta({ id: "LearnerSummaryCompany" });
+
 const learnerSummaryGoalSchema = z
   .object({
     ...goalCountryFieldsSchema.shape,
@@ -24,6 +44,12 @@ const learnerSummaryGoalSchema = z
       .meta({
         description:
           "Whom a learn goal's lessons are written for, and whether that's changing; null for other goals and for a subject that isn't a field someone works in, unless its lessons were written for one",
+      }),
+    company: learnerSummaryCompanySchema
+      .nullable()
+      .meta({
+        description:
+          "The company whose plan the goal is; null for a goal of the learner's own, and once the company's page is taken down",
       }),
     ...readerScriptFields,
     courseChapterId: uuidSchema()
@@ -166,7 +192,7 @@ const learnerSummarySchema = z
       }),
     nextChangeAt: millisecondsSchema.meta({
       description:
-        "When the summary changes without a write: the active goal's next local midnight, a midnight that changes a goal's days left, the UTC allowance reset, the end of a day carried over from the night before, the subscription's next change or the session's end",
+        "When the summary changes without a write: the active goal's next local midnight, a midnight that changes a goal's days left, the UTC allowance reset, the end of a day carried over from the night before, the subscription's next change, a goal's `company.lessonsBackAt` or the session's end",
     }),
     places: z
       .object({

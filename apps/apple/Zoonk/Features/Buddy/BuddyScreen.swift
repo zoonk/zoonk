@@ -637,7 +637,7 @@ private struct BuddyContent: View {
         status.buddy.picked
           ? Text(
             "Change \(name)", tableName: "Buddy",
-            comment: "Opens changing the buddy; the argument is its name")
+            comment: "[buddy] Opens changing the buddy; the argument is its name")
           : Text(
             "Choose your buddy", tableName: "Buddy",
             comment: "Opens choosing a buddy and its name")

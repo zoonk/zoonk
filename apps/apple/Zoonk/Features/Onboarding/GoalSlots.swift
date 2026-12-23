@@ -16,7 +16,10 @@ struct GoalSlots: View {
       columns: [GridItem(.adaptive(minimum: slot + 16), spacing: 12)], spacing: 16
     ) {
       ForEach(goals) { goal in
-        item(letter: goal.displayName, flag: goal.languageFlag.flatMap(flagEmoji), dashed: false) {
+        item(
+          letter: goal.displayName, flag: goal.languageFlag.flatMap(flagEmoji),
+          company: goal.company?.brand, dashed: false
+        ) {
           Text(goal.displayName)
             .foregroundStyle(.mutedForeground)
         }
@@ -36,7 +39,7 @@ struct GoalSlots: View {
   /// Main's `GoalCountryName`: a language goal's chosen country follows its name.
   private static func spokenName(_ goal: LearnerGoal) -> Text {
     guard let variety = goal.variety, variety.region != nil else {
-      return Text(goal.displayName)
+      return Text(verbatim: goal.spokenName)
     }
 
     return Text(
@@ -47,13 +50,16 @@ struct GoalSlots: View {
   }
 
   private func item(
-    letter: String?, flag: String?, dashed: Bool, @ViewBuilder name: () -> some View
+    letter: String?, flag: String?, company: Brand? = nil, dashed: Bool,
+    @ViewBuilder name: () -> some View
   ) -> some View {
     let shape = RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
 
     return VStack(spacing: 8) {
       Group {
-        if let flag {
+        if let company {
+          CompanyMark(company, size: 32)
+        } else if let flag {
           Text(verbatim: flag)
         } else if let letter {
           Text(verbatim: String(letter.trimmingCharacters(in: .whitespaces).prefix(1)).uppercased())

@@ -2,7 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { CURRENT_STEPS } from "../../../library/lessons/lesson-versions";
 import { safeParseStepContent } from "../../../library/steps/contract/step-contract";
-import { openVisibleMistakeWhere } from "../../../mistakes/_utils/visible-mistake";
+import { mistakesOf, openVisibleMistakeWhere } from "../../../mistakes/_utils/visible-mistake";
 import { readMistakeSnapshot } from "../../../mistakes/mistake-snapshot";
 import { type LanguageMistakeSkill, type LanguageUnitView } from "../language-view-contract";
 
@@ -67,11 +67,12 @@ export async function loadUnitWords(lessonIds: string[]): Promise<LanguageUnitVi
 
 /** Includes open mistakes across all contexts on the unit's screens or taught skills. */
 export async function loadUnitMistakes({
+  goal,
   lessonIds,
-  userId,
 }: {
+  /** The learner's goal in the language, or the learner alone without one. */
+  goal: { organizationId?: string | null; userId: string };
   lessonIds: string[];
-  userId: string;
 }): Promise<LanguageUnitView["mistakes"]> {
   const skills = await prisma.lessonSkill.findMany({
     distinct: ["skillId"],
@@ -91,8 +92,8 @@ export async function loadUnitMistakes({
             { skillId: { in: skills.map((skill) => skill.skillId) } },
           ],
         },
+        mistakesOf(goal),
       ],
-      userId,
     },
   });
 

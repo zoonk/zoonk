@@ -12,6 +12,7 @@ import {
   type AudienceOpening,
   type GoalOpeningSkill,
 } from "@zoonk/core/library/curriculum/opening-graph";
+import { isPrivateScope } from "@zoonk/core/library/private-to";
 import { deliverCourseContent } from "../_shared/course-content-notification";
 import { retryPlanConflicts } from "../_shared/plan-conflict-retry";
 import { startOnce } from "../_shared/run-token";
@@ -21,7 +22,6 @@ import {
   goalConnectionsWorkflow,
 } from "../plans/goal-connections-workflow";
 import { updateCoursesBehind } from "../products/product-releases";
-import { listGoalPreparationStep } from "../sessions/steps/session-preparation-steps";
 import { isBuiltBeforeResearch } from "./goal-content-inputs";
 import { type BuiltGraph } from "./goal-graph";
 import { startOutlines } from "./goal-outlines";
@@ -30,7 +30,7 @@ import { type GoalRunContext } from "./goal-run-context";
 import { setUpPlan } from "./plan-setup";
 import { type SavedCurriculum, openPrepared, prepareCurriculum } from "./prepared-curriculum";
 import { readSkillLevelsStep, saveExamSkillGraphStep } from "./steps/goal-curriculum-steps";
-import { readPlanFirstSkillStep } from "./steps/goal-lookahead-steps";
+import { listStandInSkillsStep, readPlanFirstSkillStep } from "./steps/goal-lookahead-steps";
 import { createGoalPlanStep, linkGoalCourseEditionStep } from "./steps/goal-plan-steps";
 import { goalProgressStep } from "./steps/goal-progress-step";
 
@@ -96,17 +96,14 @@ async function createPlanAndOutlines({
 
   await goalProgressStep({ entityId: goalId, status: "completed", step: "createPlan" });
 
-  const [firstSkillId, preparation, levels] = await Promise.all([
+  const [firstSkillId, standInSkillIds, levels] = await Promise.all([
     readPlanFirstSkillStep(goalId),
-    listGoalPreparationStep({ goalId, userId: inputs.goal.userId }),
+    listStandInSkillsStep(goalId),
     readSkillLevelsStep(Object.values(idsByKey)),
   ]);
 
   const near = keepNearCourseBands({
-    nearSkillIds: new Set([
-      ...preparation.standInSkillIds,
-      ...(firstSkillId ? [firstSkillId] : []),
-    ]),
+    nearSkillIds: new Set([...standInSkillIds, ...(firstSkillId ? [firstSkillId] : [])]),
     needs: groupGoalCourseBands({ graph, idsByKey, levels }),
   });
 
@@ -199,7 +196,7 @@ export async function buildCurriculum({
 
   // A narrow goal's sentences on why it needs each skill; a failed start leaves them to the sweep.
   if (buildsBoundedPath({ ...inputs.graphPrompt, hasMaterial: inputs.hasMaterial })) {
-    const generalGoal = scope.ownerId ? null : scope.generalGoal;
+    const generalGoal = isPrivateScope(scope) ? null : scope.generalGoal;
 
     // oxlint-disable-next-line zoonk/no-silent-catch -- The daily sweep writes the connections a failed start left owed.
     await Promise.allSettled([

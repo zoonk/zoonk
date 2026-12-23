@@ -4,12 +4,10 @@ import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type VariantProps } from "class-variance-authority";
 import { ChevronLeftIcon, ChevronRightIcon, MoreHorizontalIcon } from "lucide-react";
-import type * as React from "react";
 
 function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
   return (
     <nav
-      aria-label="pagination"
       className={cn("mx-auto flex w-full justify-center", className)}
       data-slot="pagination"
       {...props}
@@ -61,57 +59,120 @@ function PaginationLink({
   });
 }
 
-function PaginationPrevious({ className, ...props }: React.ComponentProps<typeof PaginationLink>) {
+/** What the controls say, in the reader's language. */
+export type PaginationWords = {
+  label: string;
+  more: string;
+  next: string;
+  nextPage: string;
+  previous: string;
+  previousPage: string;
+};
+
+type StepProps = { link: React.ReactElement | null; words: PaginationWords };
+
+const OFF_CLASS = "pointer-events-none opacity-50";
+
+function PaginationPrevious({ link, words }: StepProps) {
   return (
     <PaginationLink
-      aria-label="Go to previous page"
-      className={cn("pl-2!", className)}
+      aria-disabled={!link}
+      aria-label={words.previousPage}
+      className={cn("pl-2!", !link && OFF_CLASS)}
+      render={link ?? <span role="link" />}
       size="default"
-      {...props}
     >
-      <ChevronLeftIcon data-icon="inline-start" />
-      <span className="hidden sm:block">Previous</span>
+      <ChevronLeftIcon aria-hidden="true" data-icon="inline-start" />
+      <span className="hidden sm:block">{words.previous}</span>
     </PaginationLink>
   );
 }
 
-function PaginationNext({ className, ...props }: React.ComponentProps<typeof PaginationLink>) {
+function PaginationNext({ link, words }: StepProps) {
   return (
     <PaginationLink
-      aria-label="Go to next page"
-      className={cn("pr-2!", className)}
+      aria-disabled={!link}
+      aria-label={words.nextPage}
+      className={cn("pr-2!", !link && OFF_CLASS)}
+      render={link ?? <span role="link" />}
       size="default"
-      {...props}
     >
-      <span className="hidden sm:block">Next</span>
-      <ChevronRightIcon data-icon="inline-end" />
+      <span className="hidden sm:block">{words.next}</span>
+      <ChevronRightIcon aria-hidden="true" data-icon="inline-end" />
     </PaginationLink>
   );
 }
 
-function PaginationEllipsis({ className, ...props }: React.ComponentProps<"span">) {
+function PaginationEllipsis({ label }: { label: string }) {
   return (
     <span
-      aria-hidden
-      className={cn(
-        "flex size-9 items-center justify-center [&_svg:not([class*='size-'])]:size-4",
-        className,
-      )}
+      className="flex size-9 items-center justify-center [&_svg:not([class*='size-'])]:size-4"
       data-slot="pagination-ellipsis"
-      {...props}
     >
-      <MoreHorizontalIcon />
-      <span className="sr-only">More pages</span>
+      <MoreHorizontalIcon aria-hidden="true" />
+      <span className="sr-only">{label}</span>
     </span>
   );
 }
 
-export {
-  Pagination,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-};
+type PageSlot = { key: string; page: number | null };
+
+/** The first page, the last one and the current one's neighbors, with a gap where pages are left out. */
+function getPageSlots(current: number, pages: number): PageSlot[] {
+  const shown = Array.from({ length: pages }, (_, index) => index + 1).filter(
+    (page) => page === 1 || page === pages || Math.abs(page - current) <= 1,
+  );
+
+  return shown.flatMap((page, index) => {
+    const before = shown[index - 1];
+    const slot = { key: String(page), page };
+    const hasGap = before !== undefined && page - before > 1;
+    return hasGap ? [{ key: `before-${page}`, page: null }, slot] : [slot];
+  });
+}
+
+/** A long list's pages; nothing for a list of one. `renderLink` is the app's own link to a page. */
+export function PagePagination({
+  page,
+  pages,
+  renderLink,
+  words,
+}: {
+  page: number;
+  pages: number;
+  renderLink: (page: number) => React.ReactElement;
+  words: PaginationWords;
+}) {
+  if (pages <= 1) {
+    return null;
+  }
+
+  return (
+    <Pagination aria-label={words.label}>
+      <PaginationContent>
+        <PaginationItem>
+          <PaginationPrevious link={page > 1 ? renderLink(page - 1) : null} words={words} />
+        </PaginationItem>
+
+        {getPageSlots(page, pages).map((slot) => (
+          <PaginationItem key={slot.key}>
+            {slot.page === null ? (
+              <PaginationEllipsis label={words.more} />
+            ) : (
+              <PaginationLink
+                isActive={slot.page === page}
+                render={slot.page === page ? <span /> : renderLink(slot.page)}
+              >
+                {slot.page}
+              </PaginationLink>
+            )}
+          </PaginationItem>
+        ))}
+
+        <PaginationItem>
+          <PaginationNext link={page < pages ? renderLink(page + 1) : null} words={words} />
+        </PaginationItem>
+      </PaginationContent>
+    </Pagination>
+  );
+}

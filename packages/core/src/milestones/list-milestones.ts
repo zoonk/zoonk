@@ -3,9 +3,9 @@ import { BuddyGlasses, type Milestone, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { readEntitlementViewer } from "../entitlements/_utils/entitlement-viewer";
 import { markLearnerChanged } from "../learner/_utils/mark-learner-changed";
-import { readActiveGoal, readLearningProfile } from "../learner/facts/learning-profile";
+import { readAdmittedActiveGoal, readLearningProfile } from "../learner/facts/learning-profile";
 import { resolveProfileBuddy } from "../profile/default-buddy";
-import { getSession } from "../users/get-session";
+import { getLearnerSession } from "../users/get-session";
 import { countChallengeWins } from "./_utils/challenge-wins";
 import { loadCollectionOffers } from "./_utils/collection-offers";
 import { listAvailableGlasses } from "./_utils/owned-glasses";
@@ -39,7 +39,7 @@ export async function listCurrentUserMilestones(): Promise<MilestoneListResult> 
   const { tier, userId } = viewer;
 
   const [goal, profile, owned, counts, ceremony, wins] = await Promise.all([
-    readActiveGoal(userId),
+    readAdmittedActiveGoal(userId),
     readLearningProfile(userId),
     listAvailableGlasses(userId),
     loadMilestoneCounts(userId),
@@ -90,7 +90,7 @@ export type MilestoneShownResult =
 
 /** Replays preserve the first shown time. Do not invalidate from this Server Action: rerendering would dismiss the active ceremony. */
 export async function markMilestoneShown(milestoneId: string): Promise<MilestoneShownResult> {
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };

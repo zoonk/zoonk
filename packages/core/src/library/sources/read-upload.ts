@@ -1,6 +1,7 @@
 import "server-only";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
+import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { fetchDocument, toSourceUrl } from "./fetch-document";
 import { findGuestMaterialBound } from "./guest-material-bounds";
 import { type ParsedDocument, hashDocument, parseDocument } from "./parse-document";
@@ -120,7 +121,7 @@ async function readLinkedPage(url: string): Promise<ReadContent> {
   };
 }
 
-async function readUploadedFile(pathname: string): Promise<ReadContent> {
+export async function readUploadedFile(pathname: string): Promise<ReadContent> {
   const blob = await readUploadedBlob(pathname);
 
   if (!blob) {
@@ -163,12 +164,15 @@ async function readUploadedFile(pathname: string): Promise<ReadContent> {
 export function prepareUpload({
   guest,
   input,
-  userId,
+  learner: { organizationId, userId },
 }: {
   guest: boolean;
   input: UploadRead;
-  userId: string;
+  learner: LearnerScope;
 }) {
+  // A page or text sent on a company's site isn't a replay of one sent elsewhere.
+  const sentBy = organizationId ? `${userId}:${organizationId}` : userId;
+
   if (input.kind === "file") {
     return {
       key: input.pathname,
@@ -181,7 +185,7 @@ export function prepareUpload({
     const url = toSourceUrl(input.url);
 
     return url
-      ? { key: `${userId}:${url}`, read: () => readLinkedPage(url), status: "ready" as const }
+      ? { key: `${sentBy}:${url}`, read: () => readLinkedPage(url), status: "ready" as const }
       : { status: "unsupported" as const };
   }
 
@@ -195,5 +199,5 @@ export function prepareUpload({
 
   return bound
     ? { bound, status: "guestBounds" as const }
-    : { key: `${userId}:${pasted.content.hash}`, read: () => pasted, status: "ready" as const };
+    : { key: `${sentBy}:${pasted.content.hash}`, read: () => pasted, status: "ready" as const };
 }

@@ -1,11 +1,11 @@
 import { CourseContinueLink, CourseGoalSwitch } from "@/components/catalog/course-progress";
-import { Field, Headline } from "@/components/marketing/poster-field";
 import { PageStartDestination, PageStartMark } from "@/components/public/page-start";
 import { StartFreeNote } from "@/components/public/start-free-note";
-import { Link } from "@/i18n/navigation";
-import { getCourseStartHref } from "@/lib/public/public-hrefs";
 import { DEFAULT_BUDDY } from "@zoonk/core/profile/default-buddy";
+import { Link } from "@zoonk/learner-web/i18n/navigation";
+import { getCourseStartHref } from "@zoonk/learner-web/lib/goals/goal-start-hrefs";
 import { type BuddyExpression } from "@zoonk/ui/components/buddy";
+import { Field, Headline } from "@zoonk/ui/components/poster-field";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
 import { ClosingBuddy } from "./closing-buddy";

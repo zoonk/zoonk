@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
-import { type StoredChange } from "@zoonk/core/staff/content-fixes/contract";
-import { listContentValueChanges } from "@zoonk/core/staff/content-fixes/screen-content-rules";
+import { type StoredChange } from "@zoonk/core/content-fixes/contract";
+import { listContentValueChanges } from "@zoonk/core/content-fixes/screen-content-rules";
 import { isJsonObject } from "@zoonk/utils/json";
 
 export type StoredScreens = Extract<StoredChange, { op: "setScreens" }>;

@@ -1,5 +1,5 @@
 import "server-only";
-import { type OnboardingDraft, type TransactionClient, prisma } from "@zoonk/db";
+import { type OnboardingDraft, prisma } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag, getOnboardingDraftsCacheTag } from "../../cache/tags";
 import {
@@ -10,13 +10,18 @@ import { claimAssistInWrite } from "../../entitlements/claim-usage";
 import { type RefusedUsage, type UsageDecision } from "../../entitlements/contract";
 import { findGuestGoalLimit } from "../../entitlements/find-guest-goal-limit";
 import {
-  type GoalClarification,
   MAX_CLARIFICATION_ANSWER_LENGTH,
   readClarifications,
 } from "../../goals/goal-clarifications";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { findOwnSources } from "../../library/sources/own-sources";
-import { getSession } from "../../users/get-session";
+import { getLearnerSession } from "../../users/get-session";
+import {
+  type ReadingInput,
+  type SentMaterial,
+  findDraftBeingRead,
+  toDraftData,
+} from "./_utils/draft-input";
 import {
   completeDraft,
   findOwnedDraft,
@@ -41,17 +46,14 @@ type ReadingStart =
   | Exclude<UsageDecision, { status: "allowed" }>
   | { draft: OnboardingDraft; status: "cached" | "claimed" | "followed" };
 
-type ReadingInput = GoalUnderstandingInput & {
-  clarifications: GoalClarification[];
-  answeredAt?: Date;
-};
-
 async function readInput({
   input,
+  organizationId,
   userId,
 }: {
   input: GoalUnderstandingInput;
   userId: string;
+  organizationId?: string;
 }): Promise<ReadingInput | null> {
   const { answering } = input;
 
@@ -65,7 +67,7 @@ async function readInput({
     return null;
   }
 
-  const draft = await findOwnedDraft({ draftId: answering.draftId, userId });
+  const draft = await findOwnedDraft({ draftId: answering.draftId, organizationId, userId });
   const read = draft?.status === "understood";
 
   // An earlier answer may change while the question after it is still being read: that reading
@@ -103,20 +105,30 @@ async function readInput({
  */
 async function findAnsweredDraft({
   input,
+  organizationId,
   userId,
 }: {
   input: GoalUnderstandingInput;
   userId: string;
+  organizationId?: string;
 }): Promise<StartGoalUnderstandingResult | null> {
   const { answering } = input;
 
-  if (!answering || (await findOwnedDraft({ draftId: answering.draftId, userId }))) {
+  if (
+    !answering ||
+    (await findOwnedDraft({ draftId: answering.draftId, organizationId, userId }))
+  ) {
     return null;
   }
 
   const drafts = await prisma.onboardingDraft.findMany({
     orderBy: { createdAt: "desc" },
-    where: { language: input.language, prompt: input.goal, userId },
+    where: {
+      language: input.language,
+      organizationId: organizationId ?? null,
+      prompt: input.goal,
+      userId,
+    },
   });
 
   const answer = answering.answer.trim();
@@ -135,56 +147,6 @@ async function findAnsweredDraft({
   return { draft: view, status: draft.status === "understood" ? "understood" : "understanding" };
 }
 
-type SentMaterial = Pick<OnboardingDraft, "materialIntent" | "sourceIds">;
-
-function toDraftData({
-  input,
-  material,
-  userId,
-}: {
-  input: ReadingInput;
-  material: SentMaterial;
-  userId: string;
-}) {
-  return {
-    ...material,
-    clarifications: input.clarifications,
-    language: input.language,
-    prompt: input.goal,
-    timeZone: input.timeZone ?? "UTC",
-    userId,
-  };
-}
-
-function isSameMaterial(draft: SentMaterial, material: SentMaterial): boolean {
-  return (
-    draft.materialIntent === material.materialIntent &&
-    draft.sourceIds.join(",") === material.sourceIds.join(",")
-  );
-}
-
-async function findDraftBeingRead({
-  input,
-  material,
-  tx,
-  userId,
-}: {
-  input: ReadingInput;
-  material: SentMaterial;
-  tx: TransactionClient;
-  userId: string;
-}): Promise<OnboardingDraft | null> {
-  const drafts = await tx.onboardingDraft.findMany({
-    where: { language: input.language, status: "understanding", userId },
-  });
-
-  const words = readingKey({ clarifications: input.clarifications, prompt: input.goal });
-
-  return (
-    drafts.find((draft) => readingKey(draft) === words && isSameMaterial(draft, material)) ?? null
-  );
-}
-
 /**
  * The learner's lock makes finding the draft already reading these words and saving a new one a
  * single step, so two starts at once read the words once. Cached words need no new claim.
@@ -192,6 +154,7 @@ async function findDraftBeingRead({
 async function startReading({
   input,
   material,
+  organizationId,
   userId,
   viewer,
   cached,
@@ -200,6 +163,7 @@ async function startReading({
   input: ReadingInput;
   material: SentMaterial;
   userId: string;
+  organizationId?: string;
   viewer: EntitlementViewer | null;
 }): Promise<ReadingStart> {
   const started = await writeLearnerChange<ReadingStart>(
@@ -229,7 +193,7 @@ async function startReading({
         }
       }
 
-      const beingRead = await findDraftBeingRead({ input, material, tx, userId });
+      const beingRead = await findDraftBeingRead({ input, material, organizationId, tx, userId });
 
       if (beingRead) {
         const followed = { draft: beingRead, status: "followed" } as const;
@@ -244,7 +208,7 @@ async function startReading({
       }
 
       const draft = await tx.onboardingDraft.create({
-        data: toDraftData({ input, material, userId }),
+        data: toDraftData({ input, material, organizationId, userId }),
       });
 
       return { draft, status: usage ? "claimed" : "cached" };
@@ -275,16 +239,22 @@ async function startReading({
 export async function startGoalUnderstanding(
   request: GoalUnderstandingInput,
 ): Promise<StartGoalUnderstandingResult> {
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };
   }
 
-  const input = await readInput({ input: request, userId: session.user.id });
+  const organizationId = session.site?.organizationId;
+  const input = await readInput({ input: request, organizationId, userId: session.user.id });
 
   if (!input) {
-    const answered = await findAnsweredDraft({ input: request, userId: session.user.id });
+    const answered = await findAnsweredDraft({
+      input: request,
+      organizationId,
+      userId: session.user.id,
+    });
+
     return answered ?? { status: "conflict" };
   }
 
@@ -295,6 +265,7 @@ export async function startGoalUnderstanding(
   }
 
   const uploads = await findOwnSources({
+    organizationId,
     origin: "upload",
     sourceIds: input.sourceIds ?? [],
     userId: session.user.id,
@@ -333,6 +304,7 @@ export async function startGoalUnderstanding(
     cached: Boolean(cached),
     input,
     material,
+    organizationId,
     userId: session.user.id,
     viewer,
   });

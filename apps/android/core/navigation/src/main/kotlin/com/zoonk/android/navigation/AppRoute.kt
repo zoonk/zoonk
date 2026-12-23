@@ -151,6 +151,28 @@ sealed interface AppRoute : NavKey {
     @Serializable
     data object StatsPatterns : AppRoute
 
+    /** The brands the learner follows, and more to follow. */
+    @Serializable
+    data object Brands : AppRoute
+
+    @Serializable
+    data class Brand(
+        val slug: String,
+    ) : AppRoute
+
+    /** One of a company's jobs: apply, or a plan to get ready for it. */
+    @Serializable
+    data class Job(
+        val brandSlug: String,
+        val slug: String,
+    ) : AppRoute
+
+    /** What the learner brought to a company from its page, answered with what it makes. */
+    @Serializable
+    data class Ask(
+        val requestId: String,
+    ) : AppRoute
+
     @Serializable
     data class Catalog(
         val category: String? = null,
@@ -515,6 +537,7 @@ val AppRoute.presentation: Presentation
             AppRoute.MockChooser, is AppRoute.MindMaps, AppRoute.Mistakes, is AppRoute.Lessons,
             is AppRoute.Speaking, AppRoute.Collection,
             AppRoute.Certificates, is AppRoute.Certificate, is AppRoute.ClaimedCertificates,
+            AppRoute.Brands, is AppRoute.Brand, is AppRoute.Job,
             -> Presentation.Push
 
             AppRoute.Settings, AppRoute.Preferences, AppRoute.Reminders, AppRoute.Profile, AppRoute.AboutYou,
@@ -539,7 +562,7 @@ val AppRoute.presentation: Presentation
             is AppRoute.Checkpoint, is AppRoute.Essay, is AppRoute.WritingAnswer, is AppRoute.Mock, is AppRoute.MindMap,
             is AppRoute.MindMapStudy, is AppRoute.OwnMindMap, is AppRoute.PublicMindMap, is AppRoute.SharedMindMap,
             is AppRoute.Pronunciation, is AppRoute.Call, is AppRoute.Conversation, is AppRoute.Explain,
-            is AppRoute.PlanLink, AppRoute.Login, is AppRoute.MissionDone,
+            is AppRoute.PlanLink, AppRoute.Login, is AppRoute.MissionDone, is AppRoute.Ask,
             -> Presentation.Task
 
             is AppRoute.WebPage -> Presentation.Web
@@ -570,6 +593,7 @@ val AppRoute.requirement: Requirement
             is AppRoute.Checkpoint, is AppRoute.Essay, is AppRoute.WritingAnswer, is AppRoute.Mock, is AppRoute.Pronunciation,
             is AppRoute.Call, is AppRoute.Conversation, is AppRoute.Explain,
             AppRoute.Certificates, is AppRoute.Certificate, is AppRoute.ClaimedCertificates, is AppRoute.MissionDone,
+            is AppRoute.Ask,
             -> Requirement.Account
 
             else -> Requirement.None
@@ -587,7 +611,7 @@ val AppRoute.homeTab: AppTab
         when (this) {
             is AppRoute.Subject, is AppRoute.Chapter, is AppRoute.LanguageUnit,
             is AppRoute.Exam, AppRoute.MockChooser, is AppRoute.MindMaps, is AppRoute.OwnMindMap, is AppRoute.PublicMindMap,
-            is AppRoute.SharedMindMap,
+            is AppRoute.SharedMindMap, AppRoute.Brands, is AppRoute.Brand, is AppRoute.Job,
             -> AppTab.Plan
 
             is AppRoute.Buddy, AppRoute.Collection -> AppTab.Buddy

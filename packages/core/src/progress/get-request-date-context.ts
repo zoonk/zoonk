@@ -5,7 +5,7 @@ import { getGoalsCacheTag, getLearnerModelCacheTag, getUserProgressCacheTag } fr
 import { getStudyTimeZone } from "../learner/_utils/goal-time-zone";
 import { readActiveGoal } from "../learner/facts/learning-profile";
 import { getRequestInstant } from "../learner/facts/request-instant";
-import { getSession } from "../users/get-session";
+import { getLearnerSession } from "../users/get-session";
 
 type RequestProgressDateContext = { currentDate: Date; currentInstant: Date; timeZone: string };
 
@@ -14,7 +14,7 @@ export async function getRequestProgressDateContext(
 ): Promise<RequestProgressDateContext> {
   "use cache: private";
 
-  const [session, currentInstant] = await Promise.all([getSession(), getRequestInstant()]);
+  const [session, currentInstant] = await Promise.all([getLearnerSession(), getRequestInstant()]);
 
   if (session) {
     const userId = session.user.id;
@@ -26,7 +26,7 @@ export async function getRequestProgressDateContext(
     );
   }
 
-  const goal = session ? await readActiveGoal(session.user.id) : null;
+  const goal = session ? await readActiveGoal(session) : null;
   const timeZone = await getStudyTimeZone({ goal, now: currentInstant, timeZone: deviceZone });
 
   return {

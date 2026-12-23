@@ -141,6 +141,22 @@ export function buildImageReuseKey({
   return `image:${shape}${language ?? "any"}:${hashText(JSON.stringify([prompt, alt]))}`;
 }
 
+/**
+ * For content keyed by something companies share, such as a skill: each company, and its team's
+ * private content, has a row of its own. A key that names a course needs none.
+ */
+export function scopeCompanyKey({
+  key,
+  organizationId,
+  teamOnly,
+}: {
+  key: string;
+  organizationId: string | null;
+  teamOnly: boolean;
+}): string {
+  return organizationId ? `${teamOnly ? "team" : "company"}:${organizationId}:${key}` : key;
+}
+
 /** An exact match never crosses owners, and public search can exclude private keys. */
 export function scopeIdentityKey({
   key,

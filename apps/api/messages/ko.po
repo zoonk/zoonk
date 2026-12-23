@@ -6,13 +6,107 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
+#. When the code someone typed isn't the one we emailed. It can't be tried again, and the button under this sends a new one.
+#: src/app/auth/[locale]/claim/claim-code-form.tsx
+msgctxt "5ZwYlU"
+msgid "That code isn’t right."
+msgstr "코드가 올바르지 않아요."
+
+#. When too many codes were emailed to people at one company, so no more go out for now.
+#: src/app/auth/[locale]/claim/claim-code-form.tsx
+msgctxt "GIgwya"
+msgid "We can’t send more codes for now. Go back and show it another way."
+msgstr "지금은 코드를 더 보낼 수 없어요. 돌아가서 다른 방법으로 인증해 주세요."
+
+#: src/app/auth/[locale]/claim/claim-code-form.tsx
+#: src/app/auth/[locale]/otp/otp-form.tsx
+msgctxt "ChATeO"
+msgid "Change email"
+msgstr "이메일 변경"
+
+#: src/app/auth/[locale]/claim/page.tsx
+#: src/app/auth/[locale]/otp/otp-screen.tsx
+msgctxt "zx7CKB"
+msgid "Check your email"
+msgstr "이메일을 확인하세요"
+
+#: src/app/auth/[locale]/connect/connect-form.tsx
+#: src/app/auth/[locale]/connect/page.tsx
+msgctxt "uk2aYJ"
+msgid "Which company?"
+msgstr "어느 기업인가요?"
+
+#: src/app/auth/[locale]/connect/connect-form.tsx
+msgctxt "wdrFbL"
+msgid "{tool} can read your page, your courses and what customers ask, with the names and emails they share with you. It can suggest edits, and nothing changes until your team approves."
+msgstr "{tool}에서 페이지와 코스, 고객이 문의한 내용을 확인할 수 있어요. 고객이 알려 준 이름과 이메일도 볼 수 있어요. 수정 사항을 제안할 수 있지만, 팀에서 승인하기 전까지는 아무것도 바뀌지 않아요."
+
+#: src/app/auth/[locale]/connect/connect-form.tsx
+msgctxt "-vVZ_G"
+msgid "Connect"
+msgstr "연결"
+
+#: src/app/auth/[locale]/connect/connect-form.tsx
+msgctxt "47FYwb"
+msgid "Cancel"
+msgstr "취소"
+
+#: src/app/auth/[locale]/connect/page.tsx
+msgctxt "ecG_B5"
+msgid "Connect your AI tool"
+msgstr "AI 도구 연결"
+
+#: src/app/auth/[locale]/connect/page.tsx
+msgctxt "EXjBpj"
+msgid "Go back to your AI tool and connect again."
+msgstr "AI 도구로 돌아가 다시 연결해 주세요."
+
+#: src/app/auth/[locale]/connect/page.tsx
+#: src/app/auth/[locale]/untrusted-origin/page.tsx
+msgctxt "-qGEan"
+msgid "That link didn’t work"
+msgstr "링크를 열 수 없어요"
+
+#: src/app/auth/[locale]/connect/page.tsx
+msgctxt "ZQo9mJ"
+msgid "You have no company page yet"
+msgstr "아직 기업 페이지가 없어요"
+
+#: src/app/auth/[locale]/connect/page.tsx
+msgctxt "N5vmSf"
+msgid "Make one, or ask your company’s owner to invite you."
+msgstr "기업 페이지를 만들거나 기업 페이지 소유자에게 초대를 요청해 보세요."
+
+#: src/app/auth/[locale]/connect/page.tsx
+msgctxt "Oz0NAD"
+msgid "Connect to {company}?"
+msgstr "{company}에 연결할까요?"
+
 #: src/app/auth/[locale]/layout.tsx
 msgctxt "dqGyqS"
 msgid "Log in to Zoonk"
 msgstr "Zoonk 로그인"
 
+#. Before someone signs up on a company's site, what the company gets to know. {company} is its name, like “Halden Bikes”.
+#: src/app/auth/[locale]/login/company/page.tsx
+msgctxt "Kotmk7"
+msgid "{company} gets your name, email, questions and progress, and can email you."
+msgstr "{company}에서 내 이름과 이메일, 질문, 진도를 확인할 수 있고 이메일도 보낼 수 있어요."
+
+#. Title of sign-up for someone who already has a plan and would lose it.
+#: src/app/auth/[locale]/login/company/page.tsx
+msgctxt "5K4tT1"
+msgid "Save your plan"
+msgstr "계획 저장"
+
+#: src/app/auth/[locale]/login/company/page.tsx
+#: src/app/auth/[locale]/login/login-screen.tsx
+msgctxt "tUBpHv"
+msgid "Log in or create an account"
+msgstr "로그인 또는 계정 만들기"
+
 #: src/app/auth/[locale]/login/email-login-form.tsx
-#: src/app/auth/[locale]/otp/otp-form.tsx
+#: src/components/code-entry-form.tsx
 msgctxt "vfGboh"
 msgid "Temporary emails don’t work. Use another."
 msgstr "임시 이메일은 사용할 수 없어요. 다른 이메일을 사용해 주세요."
@@ -29,7 +123,7 @@ msgid "Enter a valid email address."
 msgstr "올바른 이메일 주소를 입력하세요."
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
-#: src/app/auth/[locale]/otp/otp-form.tsx
+#: src/components/code-entry-form.tsx
 msgctxt "b27sTL"
 msgid "Too many tries. Try again in a minute."
 msgstr "시도 횟수가 너무 많아요. 1분 후에 다시 시도해 보세요."
@@ -46,16 +140,28 @@ msgid "you@example.com"
 msgstr "honggildong@example.com"
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
-#: src/app/auth/[locale]/otp/otp-form.tsx
 #: src/app/auth/[locale]/setup/setup-form.tsx
+#: src/components/code-entry-form.tsx
 msgctxt "acrOoz"
 msgid "Continue"
 msgstr "계속하기"
 
-#: src/app/auth/[locale]/login/login-screen.tsx
-msgctxt "tUBpHv"
-msgid "Log in or create an account"
-msgstr "로그인 또는 계정 만들기"
+#. Title when logging in broke on our side, after the person did their part.
+#: src/app/auth/[locale]/login/failed/page.tsx
+msgctxt "a5f73J"
+msgid "We couldn’t log you in"
+msgstr "로그인하지 못했어요"
+
+#. Under “We couldn’t log you in”. What the person did before logging in, such as their plan, is still there.
+#: src/app/auth/[locale]/login/failed/page.tsx
+msgctxt "Br0wvT"
+msgid "Something went wrong on our side. Nothing you did is lost."
+msgstr "저희 쪽에서 문제가 생겼어요. 지금까지 하신 내용은 사라지지 않았어요."
+
+#: src/app/auth/[locale]/login/failed/try-again-link.tsx
+msgctxt "FazwRl"
+msgid "Try again"
+msgstr "다시 시도"
 
 #: src/app/auth/[locale]/login/login-screen.tsx
 msgctxt "B04QDm"
@@ -82,80 +188,10 @@ msgctxt "BmecBA"
 msgid "Continue with Apple"
 msgstr "Apple로 계속하기"
 
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "53BU5b"
-msgid "We couldn’t send a new code. Try again."
-msgstr "새 코드를 보내지 못했어요. 다시 시도해 보세요."
-
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "QNbzsf"
-msgid "Wait a minute, then ask for a new code."
-msgstr "1분 후에 새 코드를 요청해 보세요."
-
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "eHPJeo"
-msgid "We emailed you again."
-msgstr "이메일을 다시 보냈어요."
-
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "_8e0dn"
-msgid "Something went wrong. Try again in a moment."
-msgstr "문제가 생겼어요. 잠시 후 다시 시도해 보세요."
-
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "ldhOgu"
-msgid "This code expired."
-msgstr "인증 코드가 만료됐어요."
-
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "Ginhup"
-msgid "Too many wrong tries."
-msgstr "인증 코드를 잘못 입력한 횟수가 한도를 넘었어요."
-
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "egXm40"
-msgid "That code isn’t right. Try again."
-msgstr "코드가 맞지 않아요. 다시 시도해 보세요."
-
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "5UeJRL"
-msgid "Code from the email"
-msgstr "이메일로 받은 코드"
-
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "gdlGkp"
-msgid "Send a new code"
-msgstr "새 코드 보내기"
-
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "qs4xBq"
-msgid "Send again"
-msgstr "다시 보내기"
-
-#: src/app/auth/[locale]/otp/otp-form.tsx
-msgctxt "ChATeO"
-msgid "Change email"
-msgstr "이메일 변경"
-
-#: src/app/auth/[locale]/otp/page.tsx
+#: src/app/auth/[locale]/otp/otp-screen.tsx
 msgctxt "xNDAQj"
 msgid "Enter the code we sent to <address>{email}</address>."
 msgstr "<address>{email}</address>에 보낸 코드를 입력하세요."
-
-#: src/app/auth/[locale]/otp/page.tsx
-msgctxt "zx7CKB"
-msgid "Check your email"
-msgstr "이메일을 확인하세요"
-
-#: src/app/auth/[locale]/setup/page.tsx
-msgctxt "CjpGzJ"
-msgid "Create your profile"
-msgstr "프로필 만들기"
-
-#: src/app/auth/[locale]/setup/page.tsx
-msgctxt "SmuYUd"
-msgid "What should we call you?"
-msgstr "어떤 이름으로 불러 드릴까요?"
 
 #: src/app/auth/[locale]/setup/setup-form.tsx
 msgctxt "3r-8pk"
@@ -173,15 +209,20 @@ msgctxt "D4cYHr"
 msgid "Use 150 characters or fewer."
 msgstr "150자 이내로 입력해 주세요."
 
+#: src/app/auth/[locale]/setup/setup-screen.tsx
+msgctxt "SmuYUd"
+msgid "What should we call you?"
+msgstr "어떤 이름으로 불러 드릴까요?"
+
+#: src/app/auth/[locale]/setup/setup-screen.tsx
+msgctxt "CjpGzJ"
+msgid "Create your profile"
+msgstr "프로필 만들기"
+
 #: src/app/auth/[locale]/untrusted-origin/page.tsx
 msgctxt "__q7P3"
 msgid "Go to Zoonk and log in again."
 msgstr "Zoonk로 이동해 다시 로그인해 주세요."
-
-#: src/app/auth/[locale]/untrusted-origin/page.tsx
-msgctxt "-qGEan"
-msgid "That link didn’t work"
-msgstr "링크를 열 수 없어요"
 
 #: src/app/global-not-found.tsx
 msgctxt "QRccCM"
@@ -204,11 +245,121 @@ msgctxt "m-X1D0"
 msgid "Back to Zoonk"
 msgstr "Zoonk 페이지로 돌아가기"
 
+#. The link shows only the company's name, so keep {company} as a separate word, with no ending or particle attached.
+#: src/components/auth-frame.tsx
+msgctxt "tr8eOK"
+msgid "Back to {company}"
+msgstr "{company} 화면으로 돌아가기"
+
+#: src/components/code-entry-form.tsx
+msgctxt "53BU5b"
+msgid "We couldn’t send a new code. Try again."
+msgstr "새 코드를 보내지 못했어요. 다시 시도해 보세요."
+
+#: src/components/code-entry-form.tsx
+msgctxt "QNbzsf"
+msgid "Wait a minute, then ask for a new code."
+msgstr "1분 후에 새 코드를 요청해 보세요."
+
+#: src/components/code-entry-form.tsx
+msgctxt "eHPJeo"
+msgid "We emailed you again."
+msgstr "이메일을 다시 보냈어요."
+
+#: src/components/code-entry-form.tsx
+msgctxt "_8e0dn"
+msgid "Something went wrong. Try again in a moment."
+msgstr "문제가 생겼어요. 잠시 후 다시 시도해 보세요."
+
+#: src/components/code-entry-form.tsx
+msgctxt "ldhOgu"
+msgid "This code expired."
+msgstr "인증 코드가 만료됐어요."
+
+#: src/components/code-entry-form.tsx
+msgctxt "Ginhup"
+msgid "Too many wrong tries."
+msgstr "인증 코드를 잘못 입력한 횟수가 한도를 넘었어요."
+
+#: src/components/code-entry-form.tsx
+msgctxt "egXm40"
+msgid "That code isn’t right. Try again."
+msgstr "코드가 맞지 않아요. 다시 시도해 보세요."
+
+#: src/components/code-entry-form.tsx
+msgctxt "5UeJRL"
+msgid "Code from the email"
+msgstr "이메일로 받은 코드"
+
+#: src/components/code-entry-form.tsx
+msgctxt "gdlGkp"
+msgid "Send a new code"
+msgstr "새 코드 보내기"
+
+#: src/components/code-entry-form.tsx
+msgctxt "qs4xBq"
+msgid "Send again"
+msgstr "다시 보내기"
+
 #: src/components/open-zoonk-screen.tsx
 #: src/lib/reminders/reminder-copy.ts
 msgctxt "l22EVR"
 msgid "Open Zoonk"
 msgstr "Zoonk 열기"
+
+#. Button in an email to a company's owners. Opens the company's bill.
+#: src/lib/brands/bill-notice-email.ts
+msgctxt "ib1gde"
+msgid "Open billing"
+msgstr "청구 내역 열기"
+
+#. Email to a company's owners. {limit} is the monthly limit they chose for the whole bill.
+#: src/lib/brands/bill-notice-email.ts
+msgctxt "LFYTFV"
+msgid "Your bill is at {total} of your {limit} limit."
+msgstr "청구 금액은 {limit} 한도 중 {total}이에요."
+
+#. Email subject. {company} is the company whose bill it is.
+#: src/lib/brands/bill-notice-email.ts
+msgctxt "S7Eedn"
+msgid "{company} is close to its monthly limit"
+msgstr "{company}의 월간 한도에 가까워졌어요"
+
+#. Email to a company's owners. {limit} is the monthly limit they chose for the whole bill.
+#: src/lib/brands/bill-notice-email.ts
+msgctxt "FSuAaH"
+msgid "You set a {limit} limit. Until your next billing month, new lessons use each learner’s own Zoonk plan. Lessons already started keep going."
+msgstr "{limit} 한도를 설정했어요. 다음 청구 기간까지 새 레슨은 각 학습자의 Zoonk 요금제를 사용해요. 이미 시작한 레슨은 계속 진행돼요."
+
+#. Email subject. {company} is the company whose bill it is.
+#: src/lib/brands/bill-notice-email.ts
+msgctxt "Tk7jdB"
+msgid "{company} reached its monthly limit"
+msgstr "{company}의 월간 한도에 도달했어요"
+
+#. Email to a company's owners. {date} is a day, such as December 29.
+#: src/lib/brands/bill-notice-email.ts
+msgctxt "D1dCT5"
+msgid "Update your card by {date}. If you don’t, new lessons use each learner’s own Zoonk plan from then on."
+msgstr "{date}까지 결제 카드를 업데이트해 주세요. 업데이트하지 않으면 그 후 새 레슨은 각 학습자의 Zoonk 요금제를 사용해요."
+
+#. Email subject. {company} is the company whose bill it is.
+#: src/lib/brands/bill-notice-email.ts
+msgctxt "UdHF0I"
+msgid "{company}’s payment didn’t go through"
+msgstr "{company}의 결제가 처리되지 않았어요"
+
+#. Email to a company's owners who set no monthly limit.
+#: src/lib/brands/bill-notice-email.ts
+msgctxt "AVWTD5"
+msgid "It’s at {total} so far. You can set a monthly limit in Billing."
+msgstr "현재 사용액은 {total}이에요. 결제에서 월간 한도를 설정할 수 있어요."
+
+#. Email subject. {company} is the company whose bill it is.
+#: src/lib/brands/bill-notice-email.ts
+msgctxt "h5X34C"
+msgid "{company}’s bill is much higher than last month"
+msgstr "{company}의 청구액이 지난달보다 훨씬 높아요"
 
 #. What a wrong answer to one question takes away, in a learner's exported mock exam file, like "−1 if wrong".
 #: src/lib/mock-export/export-score-words.ts

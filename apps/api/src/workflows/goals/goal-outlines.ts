@@ -4,12 +4,12 @@ import { type ContentAnalytics } from "../_shared/content-analytics";
 import { startOnce } from "../_shared/run-token";
 import { courseOutlineWorkflow } from "../courses/course-outline-workflow";
 import { ensureGoalExamWordsStep } from "../research/steps/exam-words-steps";
-import { listGoalPreparationStep } from "../sessions/steps/session-preparation-steps";
 import { type GoalRunContext } from "./goal-run-context";
 import {
   endLessonsAskStep,
   listPlanOutlineNeedsStep,
   listSkillExtensionsStep,
+  listStandInSkillsStep,
   readPlanFirstSkillStep,
 } from "./steps/goal-lookahead-steps";
 
@@ -86,14 +86,12 @@ export async function outlinePlanAhead({
   context,
   forGuest,
   goalId,
-  userId,
 }: {
   context: GoalRunContext;
   forGuest: boolean;
   goalId: string;
-  userId: string;
 }) {
-  const { standInSkillIds } = await listGoalPreparationStep({ goalId, userId });
+  const standInSkillIds = await listStandInSkillsStep(goalId);
 
   if (standInSkillIds.length === 0) {
     return;

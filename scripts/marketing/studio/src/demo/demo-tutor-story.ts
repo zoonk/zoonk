@@ -1,5 +1,4 @@
 import "server-only";
-import { getAppLocale } from "@/i18n/locale";
 import { type LessonTutorSuggestion } from "@zoonk/core/lesson-questions/contract";
 import {
   type TeachingChangeView,
@@ -10,6 +9,7 @@ import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
 import { PROFILE_CONTENT } from "@zoonk/core/profile/questions/profile-options";
 import { type ProfileQuestionsView } from "@zoonk/core/profile/questions/profile-question-contract";
 import { PROFILE_QUESTIONS } from "@zoonk/core/profile/questions/profile-question-rules";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { type ExampleTutorAnswers } from "@zoonk/player/questions/example-tutor";
 import { wordTutorSuggestions } from "@zoonk/player/questions/tutor-suggestion-words";
 import { type SupportedLocale, getFormattingLocale } from "@zoonk/utils/locale";

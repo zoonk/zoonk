@@ -1,21 +1,23 @@
-import { JsonLd } from "@/components/public/json-ld";
 import { PublicPage } from "@/components/public/public-page";
 import { PublicViewTracker } from "@/components/public/public-view-tracker";
 import { SiteClosing } from "@/components/public/site-closing";
-import { getAppLocale } from "@/i18n/locale";
 import { getLocalizedAlternates, getLocalizedUrl } from "@/lib/metadata/localized-url";
 import { getPageShareCardImage } from "@/lib/metadata/share-card-image";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { FEATURE_SLUGS, getFeatureHref } from "@/lib/public/marketing-pages";
 import { itemListJsonLd } from "@/lib/public/structured-data";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { JsonLd } from "@zoonk/ui/components/json-ld";
+import { Scene } from "@zoonk/ui/components/poster";
+import { Field, em } from "@zoonk/ui/components/poster-field";
+import { CenterHero } from "@zoonk/ui/components/poster-hero";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
 import { LearnGroup, PlanGroup, PracticeGroup, ToolsGroup } from "./features-wall";
+import { HeroGoal } from "./hero-goal";
 import { getFeatureNames, getMarketingIndexTitles } from "./marketing-names";
-import { Cast, Scene } from "./poster";
-import { Field, em } from "./poster-field";
-import { CenterHero, HeroGoal } from "./poster-hero";
+import { Cast } from "./poster-art";
 import "@/components/public/public-features.css";
 import "@/components/public/public-site.css";
 

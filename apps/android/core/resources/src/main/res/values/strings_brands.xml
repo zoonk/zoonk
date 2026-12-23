@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="brands_search">Search brands</string>
+    <!-- Over the list of brands the person follows. -->
+    <string name="brands_following_title">Brands you follow</string>
+    <!-- Over the brands the person doesn't follow yet, under the ones they do. -->
+    <string name="brands_more_title">More to follow</string>
+    <!-- Over the list of brands when the person follows none yet. -->
+    <string name="brands_to_follow_title">Brands to follow</string>
+    <!-- Shown when no brand on the list matches what the person typed in its search. %1$s is what they typed. -->
+    <string name="brands_no_match">“%1$s” isn’t here yet.</string>
+    <!-- Read by screen readers on the spinner at the end of the list. -->
+    <string name="brands_loading_more">Loading more brands…</string>
+    <string name="brands_none">No brands here yet.</string>
+    <string name="brands_start_goal">Start a goal</string>
+    <!-- Under the name of a brand whose courses Zoonk wrote on its own. “Zoonk” is our name. -->
+    <string name="brands_made_by_zoonk">Made by Zoonk</string>
+    <!-- Read by screen readers for the dot beside a brand with something the person hasn't opened yet. -->
+    <string name="brands_new">New</string>
+
+    <!-- The button that follows a brand. -->
+    <string name="brands_follow">Follow</string>
+    <!-- On a button beside one brand, once the person follows it: the same words as “Following (brand)”, without the name. -->
+    <string name="brands_following">Following</string>
+    <!-- What screen readers say for the Follow button, naming the brand. -->
+    <string name="brands_follow_named">Follow %1$s</string>
+    <!-- What screen readers say for the Following button, naming the brand. -->
+    <string name="brands_following_named">Following %1$s</string>
+    <!-- Asked once, before someone first follows a company. %1$s is its name. -->
+    <string name="brands_follow_question">Follow %1$s?</string>
+    <!-- Asked once, before someone first follows a company: what the company will see about them. %1$s is its name. -->
+    <string name="brands_follow_agreement">%1$s sees your name and email.</string>
+    <string name="brands_cancel">Cancel</string>
+    <string name="brands_save_failed">That didn’t save. Try again.</string>
+
+    <!-- The question on a brand's page. %1$s is the brand or something it makes, like “Lumen One”. -->
+    <string name="brands_question">What do you want to do with %1$s?</string>
+    <!-- The gray example after “I want to” in the box on a brand's page. %1$s is something it makes, like “Lumen One”. -->
+    <string name="brands_example">get started with %1$s</string>
+    <!-- Under the box on the page of a brand that didn't make it. %1$s is the company's name, “Zoonk” is ours. -->
+    <string name="brands_not_made_by">Made by Zoonk, not by %1$s.</string>
+    <string name="brands_courses">Courses</string>
+    <string name="brands_jobs">Jobs</string>
+
+    <!-- Title while we look at the photo a person sent a company. -->
+    <string name="brands_reading_photo">Looking at your photo</string>
+    <!-- Title while we work out which of a company's products help with what a person wants. -->
+    <string name="brands_reading">Finding what will help</string>
+    <!-- Title when nothing a company makes helps with what a person wants. %1$s is its name, like “Halden Bikes”. -->
+    <string name="brands_beyond">This one goes beyond %1$s</string>
+    <!-- Title over the box when what a person wrote or sent doesn't say what they want to do. -->
+    <string name="brands_unclear">What do you want to be able to do?</string>
+    <string name="brands_unsafe">We can’t help with this one</string>
+    <string name="brands_unread">We couldn’t read this</string>
+    <!-- Title over the box that puts back what a person wrote to a company, for them to change it. -->
+    <string name="brands_change_title">What should we change?</string>
+    <!-- The name of a line with what a person wants to get done, on a company's page. -->
+    <string name="brands_your_goal">Your goal</string>
+    <!-- The name of a line saying what we saw in the photo a person sent. -->
+    <string name="brands_your_photo">Your photo</string>
+    <string name="brands_your_file">Your file</string>
+    <string name="brands_your_files">Your files</string>
+    <!-- The title over a company's products that help with what a person wants to get done. -->
+    <string name="brands_products">What will help</string>
+    <string name="brands_change">Change it</string>
+    <string name="brands_learn_on_zoonk">Learn it on Zoonk</string>
+    <string name="brands_plan_failed">We couldn’t start your plan. Try again.</string>
+
+    <!-- Asked once, before someone first learns with a company. %1$s is the company's name, %2$s the person's first name. -->
+    <string name="brands_continue_to">Continue to %1$s as %2$s</string>
+    <!-- The same question for an account with no name yet. %1$s is the company's name. -->
+    <string name="brands_continue_to_unnamed">Continue to %1$s</string>
+    <!-- Over the list of what a company sees about someone who learns with it. %1$s is its name. -->
+    <string name="brands_company_sees">What %1$s sees</string>
+    <!-- In the list of what a company sees about someone: what they asked for help with on its page. %1$s is its name. -->
+    <string name="brands_sees_asks">What you ask %1$s for</string>
+    <string name="brands_sees_progress">Your progress here</string>
+    <string name="brands_can_email">%1$s can email you.</string>
+    <!-- [policy-link] A link to what Zoonk’s privacy policy says about companies. -->
+    <string name="brands_privacy">Privacy</string>
+    <string name="brands_continue">Continue</string>
+
+    <!-- Over the place a job is in. -->
+    <string name="brands_job_where">Where</string>
+    <!-- Over the team of a company that a job is in, such as “Support”. -->
+    <string name="brands_job_team">Team</string>
+    <!-- Over the main things someone would do in a company's job. -->
+    <string name="brands_job_work">What you’d do</string>
+    <!-- In a company's job that no longer takes applications. -->
+    <string name="brands_job_closed">This job is closed.</string>
+    <!-- The button on a closed job that shows the company's other jobs. -->
+    <string name="brands_see_open_jobs">See open jobs</string>
+    <!-- Over the button that makes a plan to get ready for a company's job. %1$s is its name. The company sees nothing until they press it: keep the future. -->
+    <string name="brands_job_note">%1$s will see that you’re preparing.</string>
+    <!-- Over the button that makes a plan to get ready for a company's job, when the company pays for the lessons. %1$s is its name. The company sees nothing until they press it: keep the future. -->
+    <string name="brands_job_paid_note">%1$s pays for your lessons and will see that you’re preparing.</string>
+    <!-- [job] The button that opens a company's own page to apply for a job. -->
+    <string name="brands_job_apply">Apply</string>
+    <!-- The button on a company's job that makes a short plan to get ready for it. -->
+    <string name="brands_job_prepare">Prepare for it</string>
+    <!-- Under a company's job, when preparing for it takes the person's own subscription. Never name the plan: only the verb subscribe. -->
+    <string name="brands_job_subscribe">Subscribe to prepare for this job.</string>
+    <!-- Over the title of a job. -->
+    <string name="brands_job">Job</string>
+    <!-- Over the name of a company. -->
+    <string name="brands_company">Company</string>
+    <!-- Over the main things a company's job asks someone to do or know. -->
+    <string name="brands_job_asks">They ask for</string>
+
+    <!-- Title when a company paid for as many lessons as it wanted to this month. %1$s is its name and %2$s the day it pays for lessons again, like “January 1”. -->
+    <string name="brands_lessons_back">Lessons from %1$s are back on %2$s</string>
+</resources>

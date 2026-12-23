@@ -30,6 +30,153 @@ const LEXML_12813_RECORD_OPENING =
 const CONSTITUTION_ORIGINAL_OPENING =
   "- Ir ao conteúdo - Ir à navegação principal Página inicial - [Image: Ativar VLibras] - Acessibilidade - Fale Conosco - Congresso - Senado PT - English EN - Español ES Página inicial - Assuntos - Agropecuária - Cidades e transportes - Ciência, tecnologia e comunicações - Consumidor - Direitos humanos - Economia - Educação, cultura e esportes - Meio ambiente e energia - Política e administração pública - Relações exteriores - Saúde - Segurança - Trabalho, previdência e assistência - Institucional - Agenda - Serviços - Presidência - Biblioteca e publicações - Escola da Câmara - Papel e estrutura - História e arquivo - Visite - Deputados - Quem são - Lideranças e bancadas - Frentes e grupos parlamentares - Atividade Legislativa - Propostas legislativas - Plenário - Comissões - Sessões e reuniões - Estudos legislativos - Orçamento da União - Legislação - Entenda o processo legislativo - Participe - Comunicação - Agência Câmara de Notícias - Rádio Câmara - TV Câmara - Banco de Imagens - Assessoria de Imprensa - Comprove uma notícia - Transparência e prestação de contas - Transparência - Prestação de contas - Dados abertos - Acessibilidade - Fale Conosco PT - English EN - Español ES Pesquise no Portal da Câmara 1. Início 2. Atividade Legislativa 3. Legislação 4. Esta página Legislação Legislação Informatizada - CONSTI";
 
+const PROBLEM_CASES: LibraryIdentityDecisionTestCase[] = [
+  pairCase({
+    candidate: {
+      description: "On steep hills the chain skips teeth when the rider pushes hard.",
+      title: "Pedal uphill without skipping gears",
+    },
+    id: "en-problem-slips-reworded",
+    reuse: true,
+    subject: {
+      item: {
+        description: "The chain jumps under load on climbs.",
+        title: "Stop the chain slipping on hills",
+      },
+      kind: "problem",
+      language: "en",
+    },
+  }),
+  pairCase({
+    candidate: {
+      description: "The chain comes off the front ring on bumps and when shifting.",
+      title: "Stop the chain falling off",
+    },
+    id: "en-problem-slips-drops",
+    reuse: false,
+    subject: {
+      item: {
+        description: "The chain jumps under load on climbs.",
+        title: "Stop the chain slipping on hills",
+      },
+      kind: "problem",
+      language: "en",
+    },
+  }),
+  pairCase({
+    candidate: {
+      description: "Customers use the hour and then do not pay.",
+      title: "Get paid before the meeting",
+    },
+    id: "en-problem-remind-charge",
+    reuse: false,
+    subject: {
+      item: {
+        description: "Customers forget meetings they booked.",
+        title: "Get people to show up",
+      },
+      kind: "problem",
+      language: "en",
+    },
+  }),
+  pairCase({
+    candidate: {
+      description: "Busy times on Outlook are still offered.",
+      title: "Connect bookings to Outlook",
+    },
+    id: "en-problem-google-outlook",
+    reuse: false,
+    subject: {
+      item: {
+        description: "Busy times on Google Calendar are still offered.",
+        title: "Connect bookings to Google Calendar",
+      },
+      kind: "problem",
+      language: "en",
+    },
+  }),
+  pairCase({
+    candidate: {
+      description: "A lombar dói no fim de um dia inteiro sentado.",
+      title: "Passar o dia na cadeira sem travar a lombar",
+    },
+    id: "pt-problem-costas",
+    reuse: true,
+    subject: {
+      item: {
+        description: "As costas travam depois de horas no computador.",
+        title: "Trabalhar sentado sem dor nas costas",
+      },
+      kind: "problem",
+      language: "pt",
+    },
+  }),
+  pairCase({
+    candidate: {
+      description: "Várias pessoas do escritório sentem dor com as mesas novas.",
+      title: "Ajustar o escritório para a equipe",
+    },
+    id: "pt-problem-mesa-time",
+    reuse: false,
+    subject: {
+      item: {
+        description: "A pessoa trabalha em casa e não sabe a altura da cadeira e da tela.",
+        title: "Arrumar minha mesa de trabalho",
+      },
+      kind: "problem",
+      language: "pt",
+    },
+  }),
+  pairCase({
+    candidate: {
+      description: "Nobody knows how low an ingredient can get before buying more.",
+      title: "Know when to reorder",
+    },
+    id: "en-problem-order-reorder",
+    reuse: false,
+    subject: {
+      item: {
+        description: "The weekly order is a guess and often wrong.",
+        title: "Decide how much to order",
+      },
+      kind: "problem",
+      language: "en",
+    },
+  }),
+  pairCase({
+    candidate: {
+      description: "Get a clearer picture of what customers need",
+      title: "Get a clearer picture of what customers need",
+    },
+    id: "en-problem-wider-calls",
+    reuse: false,
+    subject: {
+      item: {
+        description: "After many customer calls, everyone on the team remembers them differently.",
+        title: "Keep customer call notes consistent",
+      },
+      kind: "problem",
+      language: "en",
+    },
+  }),
+  pairCase({
+    candidate: {
+      description: "The site goes down when a TV mention sends a crowd.",
+      title: "Survive a sudden rush of visitors",
+    },
+    id: "en-problem-traffic",
+    reuse: true,
+    subject: {
+      item: {
+        description: "Pages stop loading when many people arrive at once.",
+        title: "Keep the shop online during a sale",
+      },
+      kind: "problem",
+      language: "en",
+    },
+  }),
+];
+
 const PAIR_CASES: LibraryIdentityDecisionTestCase[] = [
   pairCase({
     candidate: {
@@ -964,11 +1111,13 @@ function findOtherCandidates(testCase: LibraryIdentityDecisionTestCase) {
     .slice(0, OTHER_CANDIDATES);
 }
 
-export const TEST_CASES: LibraryIdentityDecisionTestCase[] = PAIR_CASES.map((testCase, index) => {
-  const others = findOtherCandidates(testCase);
+export const TEST_CASES: LibraryIdentityDecisionTestCase[] = [...PAIR_CASES, ...PROBLEM_CASES].map(
+  (testCase, index) => {
+    const others = findOtherCandidates(testCase);
 
-  return {
-    ...testCase,
-    userInput: { ...testCase.userInput, others, position: index % (others.length + 1) },
-  };
-});
+    return {
+      ...testCase,
+      userInput: { ...testCase.userInput, others, position: index % (others.length + 1) },
+    };
+  },
+);

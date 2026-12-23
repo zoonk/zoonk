@@ -1,5 +1,5 @@
-import { getAppLocale } from "@/i18n/locale";
 import { type ScorePatternsData } from "@zoonk/core/progress/get-score-patterns";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { WEEKDAYS_FROM_MONDAY } from "@zoonk/utils/calendar-day";
 import { getExtracted, getFormatter } from "next-intl/server";
 import { getScoreWeekdayLabel, getScoreWeekdayShortLabel } from "./_utils/weekday";

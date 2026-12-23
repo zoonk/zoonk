@@ -21,6 +21,7 @@ export async function skillGraphTestWorkflow(
     language: inputs.goal.language,
     ownerId: privateGraph ? inputs.goal.userId : null,
     targetLanguage: null,
+    teamId: null,
   };
 
   const built = await buildGoalSkillGraph({ inputs, scope, workflowRunId: "graph-test" });

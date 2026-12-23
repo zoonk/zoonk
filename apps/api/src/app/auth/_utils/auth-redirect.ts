@@ -1,4 +1,6 @@
+import { getSafeAppRelativePath } from "@zoonk/core/auth/ott-redirect";
 import { type SupportedLocale } from "@zoonk/utils/locale";
+import { isCorsAllowedOrigin } from "@zoonk/utils/origin";
 
 export function readRedirectTo(value?: string | string[]): string | null {
   return typeof value === "string" && value.length > 0 ? value : null;
@@ -31,6 +33,11 @@ export function getLoginHref({ locale, redirectTo }: AuthPageTarget) {
   return withRedirectTo(`/auth/${locale}/login`, redirectTo);
 }
 
+/** Without a page's language in its path, a browser that's already signed in goes on without the form. */
+export function getResumedLoginHref({ locale, redirectTo }: AuthPageTarget) {
+  return `/auth/login?${new URLSearchParams({ locale, ...(redirectTo && { redirectTo }) }).toString()}` as const;
+}
+
 export function getOtpHref({ email, locale, redirectTo }: AuthPageTarget & { email: string }) {
   const params = new URLSearchParams({ email });
 
@@ -39,6 +46,20 @@ export function getOtpHref({ email, locale, redirectTo }: AuthPageTarget & { ema
   }
 
   return `/auth/${locale}/otp?${params.toString()}` as const;
+}
+
+/** The page a sign-in ends on, for whoever goes back to it before signing in. Null outside our apps. */
+export function getReturnPageUrl(redirectTo: string | null) {
+  if (!redirectTo || !URL.canParse(redirectTo)) {
+    return null;
+  }
+
+  const { host, origin, protocol, searchParams } = new URL(redirectTo);
+  const path = getSafeAppRelativePath(searchParams.get("next"));
+
+  return path && isCorsAllowedOrigin(origin)
+    ? (`${protocol.replace(":", "")}://${host}${path}` as const)
+    : null;
 }
 
 export function getUntrustedOriginHref(locale: SupportedLocale) {

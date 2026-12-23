@@ -2,7 +2,7 @@
   "sourceLanguage" : "en",
   "strings" : {
     "%@ at %@" : {
-      "comment" : "An exam day's date, then the time it starts",
+      "comment" : "[date-and-time] An exam day's date, then the time it starts",
       "localizations" : {
         "en" : {
           "stringUnit" : {

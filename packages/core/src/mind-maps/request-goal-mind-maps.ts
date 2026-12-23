@@ -126,6 +126,7 @@ async function admitAll({
       const ledger = await openUsageLedgerInWrite({
         claims: chapterIds.flatMap((chapterId) => chapterMapClaims({ chapterId, lessonIds: [] })),
         now,
+        subject: { goalId: launch.analytics.goalId },
         transaction,
         viewer,
       });

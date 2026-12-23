@@ -1,3 +1,4 @@
+import { proposeCourseRelease } from "@zoonk/core/brands/changes/propose-lesson-rewrites";
 import {
   type CourseContentWrite,
   collectCourseContentTags,
@@ -12,11 +13,11 @@ import {
   refreshReleasePages,
 } from "@zoonk/core/library/products/course-release";
 import {
-  type ReleaseComparisonResult,
   advanceCourseRelease,
   loadReleaseComparison,
   recordUncomparableRelease,
 } from "@zoonk/core/library/products/release-advance";
+import { type ReleaseComparisonResult } from "@zoonk/core/library/products/release-comparison";
 import {
   findWhatsNewChapter,
   saveWhatsNewChapter,
@@ -58,11 +59,16 @@ export async function recordUncomparableReleaseStep(
   await recordUncomparableRelease(input);
 }
 
+export async function proposeCourseReleaseStep(input: Parameters<typeof proposeCourseRelease>[0]) {
+  "use step";
+  return proposeCourseRelease(input);
+}
+
 /** Returns the flags of the lessons to rewrite, or null when the course moved meanwhile. */
 export async function advanceCourseReleaseStep(input: {
   comparison: ReleaseComparisonResult | null;
   courseId: string;
-  state: Behind;
+  state: { fromReleaseId: string | null; toReleaseId: string };
 }): Promise<CourseContentWrite<string[] | null>> {
   "use step";
 

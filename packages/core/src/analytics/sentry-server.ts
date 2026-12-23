@@ -6,7 +6,7 @@ import {
   postgresIntegration,
 } from "@sentry/nextjs";
 import { registerFailureReporter } from "@zoonk/utils/logger";
-import { getSentryPrivacyOptions, sendFailureReport } from "@zoonk/utils/sentry";
+import { getSentryPrivacyOptions, sendFailureReport, withSiteHost } from "@zoonk/utils/sentry";
 
 /**
  * Steps that take a millisecond or so on every request, such as Next's module lookups, a "use
@@ -29,9 +29,15 @@ const IGNORED_SPANS = [
  * statement, are left out too: a wait for a free connection then shows only as a slower span
  * around the statement, or as the error when the wait times out.
  */
-export function startSentryServer() {
+export function startSentryServer({ manySites = false }: { manySites?: boolean } = {}) {
+  const privacy = getSentryPrivacyOptions();
+
   init({
-    ...getSentryPrivacyOptions(),
+    ...privacy,
+    beforeSend: (event, hint) => {
+      const kept = privacy.beforeSend(event, hint);
+      return manySites ? withSiteHost(kept) : kept;
+    },
     dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
     ignoreSpans: IGNORED_SPANS,
     integrations: (defaults) => [

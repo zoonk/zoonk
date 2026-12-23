@@ -1,0 +1,594 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: next-intl\n"
+"X-Message-Key: msgctxt\n"
+
+#: src/app/[lang]/layout.tsx
+msgctxt "-l-zqQ"
+msgid "Zoonk for Brands"
+msgstr "Zoonk for Brands"
+
+#. The companies' site in search results: what it is and what a company gets.
+#: src/app/[lang]/page.tsx
+msgctxt "jji4HO"
+msgid "Type your company’s website and get a page where customers bring a problem and learn to solve it with your products. See it before you pay."
+msgstr "Type your company’s website and get a page where customers bring a problem and learn to solve it with your products. See it before you pay."
+
+#. The companies' site's title in search results and the browser tab.
+#: src/app/[lang]/page.tsx
+msgctxt "0Hw6ww"
+msgid "Zoonk for Brands: turn your website into an academy"
+msgstr "Zoonk for Brands: turn your website into an academy"
+
+#. The companies' site's headline: what a company does, then what it gets, a place where its customers learn. <em> marks the part on its own line.
+#: src/app/[lang]/page.tsx
+msgctxt "lQDr1k"
+msgid "Type your website. <em>Get your academy.</em>"
+msgstr "Type your website. <em>Get your academy.</em>"
+
+#. The companies' prices page in search results.
+#: src/app/[lang]/pricing/page.tsx
+msgctxt "0ewi2k"
+msgid "Your company’s learning page costs {month} a month, plus {lesson} for each lesson a person finishes and the AI your page uses. Set a monthly limit if you want one."
+msgstr "Your company’s learning page costs {month} a month, plus {lesson} for each lesson a person finishes and the AI your page uses. Set a monthly limit if you want one."
+
+#: src/app/[lang]/pricing/page.tsx
+#: src/components/site-header.tsx
+msgctxt "5Wwopw"
+msgid "Pricing"
+msgstr "Pricing"
+
+#. The page with what a company agrees to, in search results.
+#: src/app/[lang]/terms/page.tsx
+msgctxt "LAkajr"
+msgid "What your company agrees to when it has a page on Zoonk: people’s data, email, prices, and canceling."
+msgstr "What your company agrees to when it has a page on Zoonk: people’s data, email, prices, and canceling."
+
+#: src/app/[lang]/terms/page.tsx
+msgctxt "7k9Z3B"
+msgid "Terms for companies"
+msgstr "Terms for companies"
+
+#: src/app/global-not-found.tsx
+#: src/components/not-found-page.tsx
+msgctxt "QRccCM"
+msgid "Page not found"
+msgstr "Page not found"
+
+#. [price-estimate] An estimated amount on an example bill, such as “About $12”.
+#: src/components/bill-card.tsx
+msgctxt "bill.1eqIqz"
+msgid "About {price}"
+msgstr "About {price}"
+
+#. Over a slider on the prices page: how many lessons people finish in a month. {amount} is the same number, written the language's way.
+#: src/components/bill-card.tsx
+msgctxt "bill.XgyReP"
+msgid "{count, plural, one {{amount} finished lesson} other {{amount} finished lessons}}"
+msgstr "{count, plural, one {{amount} finished lesson} other {{amount} finished lessons}}"
+
+#. Names the slider that changes an example month's bill, for screen readers.
+#: src/components/bill-card.tsx
+msgctxt "bill.lYRR9O"
+msgid "Lessons finished in a month"
+msgstr "Lessons finished in a month"
+
+#. On an example bill: the company's page itself.
+#: src/components/bill-card.tsx
+msgctxt "bill.Tgo-3c"
+msgid "Your page"
+msgstr "Your page"
+
+#. On an example bill: lessons people finished this month.
+#: src/components/bill-card.tsx
+msgctxt "bill.KaZ7SU"
+msgid "Finished lessons"
+msgstr "Finished lessons"
+
+#. On an example bill: the AI that wrote the month's new lessons. “We” is Zoonk: a lesson the company's own AI writes has no such cost. {count} is always 20.
+#: src/components/bill-card.tsx
+msgctxt "bill.7_BAea"
+msgid "AI, for {count, plural, one {# lesson} other {# lessons}} we write"
+msgstr "AI, for {count, plural, one {# lesson} other {# lessons}} we write"
+
+#. On an example bill, beside the month's total.
+#: src/components/bill-card.tsx
+msgctxt "bill.YtUcA-"
+msgid "A month"
+msgstr "A month"
+
+#. In a drawn chat, a lesson an AI wrote for a made-up bike shop's customers.
+#: src/components/home-ai-idea.tsx
+msgctxt "H1tyrj"
+msgid "Fix a flat tire"
+msgstr "Fix a flat tire"
+
+#. In a drawn chat, a lesson an AI wrote for a made-up bike shop's customers.
+#: src/components/home-ai-idea.tsx
+msgctxt "qgt3WX"
+msgid "Set your saddle height"
+msgstr "Set your saddle height"
+
+#. In a drawn chat, a lesson an AI wrote for a made-up bike shop's customers.
+#: src/components/home-ai-idea.tsx
+msgctxt "zYf_L1"
+msgid "Clean and oil your chain"
+msgstr "Clean and oil your chain"
+
+#. In a drawn chat, a lesson an AI wrote for a made-up bike shop's customers.
+#: src/components/home-ai-idea.tsx
+msgctxt "B0-HcL"
+msgid "Adjust your brakes"
+msgstr "Adjust your brakes"
+
+#. In a drawn chat, what a company's founder types to their own AI, such as Claude. The company is a made-up bike shop.
+#: src/components/home-ai-idea.tsx
+msgctxt "uEaxqR"
+msgid "Turn our help center into a course for new customers."
+msgstr "Turn our help center into a course for new customers."
+
+#. In the drawn chat, the AI's answer. Under it is the list of lessons it wrote.
+#: src/components/home-ai-idea.tsx
+msgctxt "K_pjhM"
+msgid "Done. I read 38 pages and wrote 4 lessons:"
+msgstr "Done. I read 38 pages and wrote 4 lessons:"
+
+#. On the drawn chat's button, which publishes what the AI wrote.
+#: src/components/home-ai-idea.tsx
+msgctxt "WCaf5C"
+msgid "Approve"
+msgstr "Approve"
+
+#. In a second drawn chat, what the founder types to their AI later, so it updates a lesson.
+#: src/components/home-ai-idea.tsx
+msgctxt "Korj5M"
+msgid "Returns are now 60 days."
+msgstr "Returns are now 60 days."
+
+#. In the drawn chat, a lesson's line before the change, crossed out.
+#: src/components/home-ai-idea.tsx
+msgctxt "c-dPsG"
+msgid "Return any part within 30 days."
+msgstr "Return any part within 30 days."
+
+#. In the drawn chat, the same line after the change.
+#: src/components/home-ai-idea.tsx
+msgctxt "BkhEZi"
+msgid "Return any part within 60 days."
+msgstr "Return any part within 60 days."
+
+#. On the companies' site, to a founder with no time to write courses: the AI they already use can write them. “Ask” is asking it to do that, never asking it a question. <em> marks the part on its own line.
+#: src/components/home-ai-idea.tsx
+msgctxt "mJoFzW"
+msgid "No time to write? <em>Ask your AI.</em>"
+msgstr "No time to write? <em>Ask your AI.</em>"
+
+#. Under “No time to write? Ask your AI.”
+#: src/components/home-ai-idea.tsx
+msgctxt "KNvNLR"
+msgid "Claude, ChatGPT, Grok or Muse reads your help pages, manuals and tickets, writes the lessons and updates them. You approve."
+msgstr "Claude, ChatGPT, Grok or Muse reads your help pages, manuals and tickets, writes the lessons and updates them. You approve."
+
+#. After saying a company's own AI can write its lessons: a company that connects no AI gets everything written by us.
+#: src/components/home-ai-idea.tsx
+msgctxt "QJIVs9"
+msgid "Don’t use one? We write everything for you."
+msgstr "Don’t use one? We write everything for you."
+
+#. Leads to the guide on connecting a company's page to Claude, ChatGPT and others.
+#: src/components/home-ai-idea.tsx
+msgctxt "2wgLYl"
+msgid "How to connect your AI"
+msgstr "How to connect your AI"
+
+#. Over example pages for a robot maker, a coffee roaster, a booking app and a bike shop: any company can have one. <em> marks the part on its own line.
+#: src/components/home-examples.tsx
+msgctxt "F1lAnQ"
+msgid "Robots, coffee, <em>software.</em>"
+msgstr "Robots, coffee, <em>software.</em>"
+
+#. Names a row of example pages for screen readers.
+#: src/components/home-examples.tsx
+msgctxt "dndSSX"
+msgid "Example pages"
+msgstr "Example pages"
+
+#. What someone wants to do on a robot maker's page. <em> marks the part on its own line.
+#: src/components/home-examples.tsx
+msgctxt "tn6QZU"
+msgid "Automate <em>a night shift</em>"
+msgstr "Automate <em>a night shift</em>"
+
+#. What someone wants to do on a coffee roaster's page. <em> marks the part on its own line.
+#: src/components/home-examples.tsx
+msgctxt "cYtPsI"
+msgid "Brew <em>a better cup</em>"
+msgstr "Brew <em>a better cup</em>"
+
+#. What someone wants to do on a booking app's page: be booked by clients in other cities. <em> marks the part on its own line.
+#: src/components/home-examples.tsx
+msgctxt "zl47zo"
+msgid "Get booked <em>in any city</em>"
+msgstr "Get booked <em>in any city</em>"
+
+#. What someone wants to do on a bike shop's page. <em> marks the part on its own line.
+#: src/components/home-examples.tsx
+msgctxt "xUFpwA"
+msgid "Fix <em>a slipping chain</em>"
+msgstr "Fix <em>a slipping chain</em>"
+
+#. On the companies' site: a company's customers come to its page with a problem to solve. <em> marks the part on its own line.
+#: src/components/home-ideas.tsx
+msgctxt "6L9cMk"
+msgid "People bring <em>their problem.</em>"
+msgstr "People bring <em>their problem.</em>"
+
+#. Under “People bring their problem.”
+#: src/components/home-ideas.tsx
+msgctxt "-xNcgV"
+msgid "They type it or drop a file. Your page answers with a plan that uses your products."
+msgstr "They type it or drop a file. Your page answers with a plan that uses your products."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-ideas.tsx
+msgctxt "IzsKWF"
+msgid "A bike shop’s page asks what you want to fix, with a photo attached."
+msgstr "A bike shop’s page asks what you want to fix, with a photo attached."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-ideas.tsx
+msgctxt "tUwnK0"
+msgid "What the page understood, and three of the shop’s products that help."
+msgstr "What the page understood, and three of the shop’s products that help."
+
+#. On the companies' site: people learn on a company's page by trying things. <em> marks the part on its own line.
+#: src/components/home-ideas.tsx
+msgctxt "Nq_c2h"
+msgid "They learn it <em>by doing it.</em>"
+msgstr "They learn it <em>by doing it.</em>"
+
+#. Under “They learn it by doing it.”
+#: src/components/home-ideas.tsx
+msgctxt "b8N9Yd"
+msgid "Every page has something to move, built from what your company does."
+msgstr "Every page has something to move, built from what your company does."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-ideas.tsx
+msgctxt "kl-EvL"
+msgid "A booking app’s page, with hours to line up in two cities."
+msgstr "A booking app’s page, with hours to line up in two cities."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-ideas.tsx
+msgctxt "TV8uOb"
+msgid "A robot maker’s page, with a robot to move until it reaches both boxes."
+msgstr "A robot maker’s page, with a robot to move until it reaches both boxes."
+
+#. On the companies' site: a company adds its documents and we write lessons from them. <em> marks the part on its own line.
+#: src/components/home-ideas.tsx
+msgctxt "OFcoWt"
+msgid "Drop your docs. <em>We write the lessons.</em>"
+msgstr "Drop your docs. <em>We write the lessons.</em>"
+
+#. Under “Drop your docs. We write the lessons.”
+#: src/components/home-ideas.tsx
+msgctxt "vXL72q"
+msgid "A help center, a PDF, a folder on GitHub. Your page is good without them and better with them."
+msgstr "A help center, a PDF, a folder on GitHub. Your page is good without them and better with them."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-ideas.tsx
+msgctxt "w3-9Z2"
+msgid "A company’s documents."
+msgstr "A company’s documents."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-ideas.tsx
+msgctxt "9kzMPm"
+msgid "Asking for a new course, from what people keep asking for."
+msgstr "Asking for a new course, from what people keep asking for."
+
+#. On the companies' site: a company sees which problems its customers have most. <em> marks the part on its own line.
+#: src/components/home-ideas.tsx
+msgctxt "CR1MSP"
+msgid "See where <em>they get stuck.</em>"
+msgstr "See where <em>they get stuck.</em>"
+
+#. Under “See where they get stuck.”
+#: src/components/home-ideas.tsx
+msgctxt "1hGtTh"
+msgid "The questions people bring, counted. The ones no lesson answers yet come first."
+msgstr "The questions people bring, counted. The ones no lesson answers yet come first."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-ideas.tsx
+msgctxt "SUHjaz"
+msgid "Problems people have, with how many have each."
+msgstr "Problems people have, with how many have each."
+
+#. On the companies' site: a company sees the people learning on its page. <em> marks the part on its own line.
+#: src/components/home-ideas.tsx
+msgctxt "My6Lg4"
+msgid "Know who’s <em>learning.</em>"
+msgstr "Know who’s <em>learning.</em>"
+
+#. Under “Know who’s learning.”
+#: src/components/home-ideas.tsx
+msgctxt "Hl0YPd"
+msgid "Names and emails, what each person wants to do and how far they got."
+msgstr "Names and emails, what each person wants to do and how far they got."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-ideas.tsx
+msgctxt "4IedOr"
+msgid "The people learning, with their emails and the lessons they finished."
+msgstr "The people learning, with their emails and the lessons they finished."
+
+#. On the companies' site: people prepare for a company's job openings on its page, so they already know its product. <em> marks the part on its own line.
+#: src/components/home-ideas.tsx
+msgctxt "LseDF-"
+msgid "Hire people who <em>already know it.</em>"
+msgstr "Hire people who <em>already know it.</em>"
+
+#. Under “Hire people who already know it.”
+#: src/components/home-ideas.tsx
+msgctxt "s3T80E"
+msgid "Each opening comes with a plan to get ready for it, so people arrive knowing your product."
+msgstr "Each opening comes with a plan to get ready for it, so people arrive knowing your product."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-ideas.tsx
+msgctxt "i-9K7-"
+msgid "A job opening on a company’s page."
+msgstr "A job opening on a company’s page."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-ideas.tsx
+msgctxt "AaZazU"
+msgid "The plan to get ready for it, ending in a practice interview."
+msgstr "The plan to get ready for it, ending in a practice interview."
+
+#. Leads back to the site's first page.
+#: src/components/not-found-page.tsx
+msgctxt "ejEGdx"
+msgid "Home"
+msgstr "Home"
+
+#. Answers “Can I use my own AI?” on the companies' prices page. {lesson} is a price, such as $0.10.
+#: src/components/price-questions.tsx
+msgctxt "pcXdZT"
+msgid "Yes. Connect Claude, ChatGPT, Grok or Muse. It can write and change your lessons, update your page and tell you what people struggle with, and you approve every change. Lessons it writes cost nothing to write, and a finished one costs {lesson}, like any other. No AI tool? We write the lessons for you."
+msgstr "Yes. Connect Claude, ChatGPT, Grok or Muse. It can write and change your lessons, update your page and tell you what people struggle with, and you approve every change. Lessons it writes cost nothing to write, and a finished one costs {lesson}, like any other. No AI tool? We write the lessons for you."
+
+#. A company asking whether the AI it already uses, such as Claude, can write its lessons and run its page.
+#: src/components/price-questions.tsx
+msgctxt "QnVCQx"
+msgid "Can I use my own AI?"
+msgstr "Can I use my own AI?"
+
+#. Answers “What is AI usage?” on the companies' prices page.
+#: src/components/price-questions.tsx
+msgctxt "3Hlojw"
+msgid "The lessons we write for you, their pictures and answers to people’s questions. A lesson is written once and reused, and you can set a monthly limit for all of it."
+msgstr "The lessons we write for you, their pictures and answers to people’s questions. A lesson is written once and reused, and you can set a monthly limit for all of it."
+
+#. A company asking about the AI line on its bill.
+#: src/components/price-questions.tsx
+msgctxt "6lhmGG"
+msgid "What is AI usage?"
+msgstr "What is AI usage?"
+
+#. Answers “Can the bill surprise me?” on the companies' prices page.
+#: src/components/price-questions.tsx
+msgctxt "FtpDGD"
+msgid "Not if you set a monthly limit. When you reach it, nobody is stopped in the middle of a lesson, and new lessons use each person’s own Zoonk plan."
+msgstr "Not if you set a monthly limit. When you reach it, nobody is stopped in the middle of a lesson, and new lessons use each person’s own Zoonk plan."
+
+#. A company asking whether it can pay more than it expected.
+#: src/components/price-questions.tsx
+msgctxt "Zstk7m"
+msgid "Can the bill surprise me?"
+msgstr "Can the bill surprise me?"
+
+#. Answers “What if someone repeats a lesson?” on the companies' prices page.
+#: src/components/price-questions.tsx
+msgctxt "FZOI2y"
+msgid "You don’t pay again. Each lesson counts once per person, however many times they go back to it."
+msgstr "You don’t pay again. Each lesson counts once per person, however many times they go back to it."
+
+#. A company asking whether a lesson done twice is paid for twice.
+#: src/components/price-questions.tsx
+msgctxt "rqXL5P"
+msgid "What if someone repeats a lesson?"
+msgstr "What if someone repeats a lesson?"
+
+#. Answers “Can I use my own domain?” on the companies' prices page. Keep the addresses as they are, as made-up examples.
+#: src/components/price-questions.tsx
+msgctxt "0I-P47"
+msgid "Yes, one like learn.yourcompany.com, once you subscribe. Until then your page is at yourcompany.zoonk.app."
+msgstr "Yes, one like learn.yourcompany.com, once you subscribe. Until then your page is at yourcompany.zoonk.app."
+
+#. A company asking about using its own web address for its page.
+#: src/components/price-questions.tsx
+msgctxt "TlSf60"
+msgid "Can I use my own domain?"
+msgstr "Can I use my own domain?"
+
+#. Answers “What happens if I cancel?” on the companies' prices page.
+#: src/components/price-questions.tsx
+msgctxt "orqXhP"
+msgid "Your page stays up at its zoonk.app address, where people keep learning on their own Zoonk plan. You can keep using your lessons, and export them from your dashboard."
+msgstr "Your page stays up at its zoonk.app address, where people keep learning on their own Zoonk plan. You can keep using your lessons, and export them from your dashboard."
+
+#. A company asking what happens to its page after it stops paying.
+#: src/components/price-questions.tsx
+msgctxt "jNjtlE"
+msgid "What happens if I cancel?"
+msgstr "What happens if I cancel?"
+
+#. [faq-heading] The heading over a public page's frequently asked questions.
+#: src/components/price-questions.tsx
+msgctxt "publicQuestionsTitle"
+msgid "Questions"
+msgstr "Questions"
+
+#. On the prices card, what a company gets.
+#: src/components/prices.tsx
+msgctxt "HIaVfo"
+msgid "Your page, with your name and address"
+msgstr "Your page, with your name and address"
+
+#. On the prices card, what a company gets: no limit on learners.
+#: src/components/prices.tsx
+msgctxt "ZvWtes"
+msgid "As many people as you like"
+msgstr "As many people as you like"
+
+#. On the prices card, what a company gets.
+#: src/components/prices.tsx
+msgctxt "CmYMZp"
+msgid "Courses from your website and docs"
+msgstr "Courses from your website and docs"
+
+#. On the prices card, what a company gets to see about its learners.
+#: src/components/prices.tsx
+msgctxt "EUDvCF"
+msgid "Names, emails, questions and progress"
+msgstr "Names, emails, questions and progress"
+
+#. On the prices card, what a company gets: its own AI, such as Claude or ChatGPT, can write lessons and change its page.
+#: src/components/prices.tsx
+msgctxt "Bz3yKq"
+msgid "Lessons and changes from your own AI"
+msgstr "Lessons and changes from your own AI"
+
+#. On the prices card, what a company gets: its page in the languages it picks.
+#: src/components/prices.tsx
+msgctxt "YqQdf_"
+msgid "Any of {count} languages"
+msgstr "Any of {count} languages"
+
+#. The button that makes a company's learning page from its website. The page can be seen before paying.
+#: src/components/prices.tsx
+msgctxt "Em5YyP"
+msgid "Make my page"
+msgstr "Make my page"
+
+#. Over what a company pays: mostly when people finish lessons. <em> marks the part on its own line.
+#: src/components/prices.tsx
+msgctxt "JZ3Gq7"
+msgid "Pay as <em>they learn.</em>"
+msgstr "Pay as <em>they learn.</em>"
+
+#. The last question on the companies' site, over the box where a visitor types their website. <em> marks the part on its own line.
+#: src/components/site-closing.tsx
+msgctxt "AaOY8U"
+msgid "So, what’s <em>your website?</em>"
+msgstr "So, what’s <em>your website?</em>"
+
+#: src/components/site-footer.tsx
+msgctxt "k7JNE3"
+msgid "© {year} Zoonk"
+msgstr "© {year} Zoonk"
+
+#: src/components/site-footer.tsx
+msgctxt "Vge-RX"
+msgid "Footer"
+msgstr "Footer"
+
+#. In the site's menu and footer: leads to the guide on running a company's page from its own AI.
+#: src/components/site-footer.tsx
+#: src/components/site-header.tsx
+msgctxt "_6_sPX"
+msgid "Docs"
+msgstr "Docs"
+
+#. [policy-link] A public footer link to Zoonk’s privacy policy.
+#: src/components/site-footer.tsx
+msgctxt "cXBJ7U"
+msgid "Privacy"
+msgstr "Privacy"
+
+#: src/components/site-footer.tsx
+msgctxt "xkr-zo"
+msgid "Terms"
+msgstr "Terms"
+
+#. [language-label] Label for choosing the app language.
+#: src/components/site-footer.tsx
+msgctxt "y1Z3or"
+msgid "Language"
+msgstr "Language"
+
+#. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for brands”, our service for companies.
+#: src/components/site-header.tsx
+msgctxt "sNPsH1"
+msgid "for brands"
+msgstr "for brands"
+
+#. In the site's menu: leads to what a company's page does, step by step.
+#: src/components/site-header.tsx
+msgctxt "HK3ph8"
+msgid "How it works"
+msgstr "How it works"
+
+#: src/components/site-header.tsx
+msgctxt "tKMlOc"
+msgid "Menu"
+msgstr "Menu"
+
+#: src/components/site-header.tsx
+msgctxt "odXlk8"
+msgid "Log in"
+msgstr "Log in"
+
+#: src/components/site-header.tsx
+msgctxt "rbrahO"
+msgid "Close"
+msgstr "Close"
+
+#. Starts the sentence a visitor finishes in the box with their company's website: “Our website is yourcompany.com”.
+#: src/components/website-box.tsx
+msgctxt "websiteBox.Gu4Lyz"
+msgid "Our website is"
+msgstr "Our website is"
+
+#. An example website in an empty box. Keep it a made-up address.
+#: src/components/website-box.tsx
+msgctxt "websiteBox.aaFhEl"
+msgid "yourcompany.com"
+msgstr "yourcompany.com"
+
+#. The button that makes a company's learning page from its website. The page can be seen before paying.
+#: src/components/website-box.tsx
+msgctxt "websiteBox.Em5YyP"
+msgid "Make my page"
+msgstr "Make my page"
+
+#. Under the box when what was typed isn't a website's address. One short line.
+#: src/components/website-box.tsx
+msgctxt "websiteBox.S1S9xe"
+msgid "Type a website, such as yourcompany.com."
+msgstr "Type a website, such as yourcompany.com."
+
+#. Under the box when the page couldn't be made. One short line.
+#: src/components/website-box.tsx
+msgctxt "websiteBox.VgIr19"
+msgid "We couldn’t make your page. Try again."
+msgstr "We couldn’t make your page. Try again."
+
+#. Under the box where a visitor types their company's website.
+#: src/components/website-box.tsx
+msgctxt "websiteBox.bhlcDw"
+msgid "See your page before you pay."
+msgstr "See your page before you pay."
+
+#. Describes the picture a shared link to the companies' site shows.
+#: src/lib/page-metadata.ts
+msgctxt "aVpkQf"
+msgid "Type your website. Get your academy."
+msgstr "Type your website. Get your academy."

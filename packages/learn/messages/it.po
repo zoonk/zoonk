@@ -275,6 +275,17 @@ msgctxt "d82w2J"
 msgid "Create a free account"
 msgstr "Crea un account gratuito"
 
+#. Under a chart of the person's own numbers. {file} is the name of the file they sent, like “sales.csv”.
+#: src/_components/data-note.tsx
+msgctxt "AZEEHw"
+msgid "From {file}"
+msgstr "Da {file}"
+
+#: src/_components/data-note.tsx
+msgctxt "8kodoy"
+msgid "From your file"
+msgstr "Dal tuo file"
+
 #: src/_components/data-note.tsx
 msgctxt "9we_u3"
 msgid "Example numbers, not real data"
@@ -504,6 +515,12 @@ msgctxt "practiceButton"
 msgid "Practice"
 msgstr "Esercitati"
 
+#. The title of a notice in the place of something this site doesn't offer, such as a long call with a character.
+#: src/_components/gate-title.ts
+msgctxt "XZKATH"
+msgid "This isn’t available here"
+msgstr "Qui non è disponibile"
+
 #: src/_components/help-limit-notice.tsx
 #: src/speech/record-note.tsx
 #: src/writing/writing-rewrite.tsx
@@ -608,6 +625,7 @@ msgid "No more mind maps without an account"
 msgstr "Per altre mappe mentali serve un account"
 
 #: src/_components/help-limit-notice.tsx
+#: src/mind-maps/own-map-stops.tsx
 msgctxt "x2geV-"
 msgid "You’ve used your mind maps"
 msgstr "Hai esaurito le mappe mentali"
@@ -1154,6 +1172,7 @@ msgid "Skip"
 msgstr "Salta"
 
 #: src/_components/steps-bar.tsx
+#: src/_components/subscribe-gate.tsx
 #: src/_components/verdict-explain.tsx
 #: src/language/conversation/call-problem.tsx
 #: src/mistakes/practice-done.tsx
@@ -1814,6 +1833,7 @@ msgid "Hi! I’m {name}, your AI study buddy. Tell me what you want to learn, an
 msgstr "Ciao! Sono {name}, il tuo socio di studio con l’IA. Dimmi cosa vuoi imparare e creerò il tuo piano."
 
 #: src/buddies/buddy-goal-start.tsx
+#: src/company/problem-box.tsx
 #: src/conversation/tutor-feature-offers.tsx
 #: src/onboarding/entry/goal-entry-submit.tsx
 msgctxt "UTU-oM"
@@ -1982,6 +2002,7 @@ msgctxt "QRnLkX"
 msgid "Comes with your buddy"
 msgstr "Inclusi con il tuo socio"
 
+#. [buddy] Opens changing the buddy. {buddy} is its name.
 #: src/buddies/buddy-menu.tsx
 msgctxt "wjFAMp"
 msgid "Change {buddy}"
@@ -3056,6 +3077,45 @@ msgctxt "l0SEJ2"
 msgid "Fights won"
 msgstr "Sfide vinte"
 
+#: src/company/problem-box.tsx
+msgctxt "mibtMa"
+msgid "Add a file or link"
+msgstr "Aggiungi file o link"
+
+#. The name of a line saying what we saw in the photo a person sent.
+#: src/company/request-facts.tsx
+msgctxt "ojy0Aw"
+msgid "Your photo"
+msgstr "La tua foto"
+
+#: src/company/request-facts.tsx
+msgctxt "aLfvFu"
+msgid "Your files"
+msgstr "I tuoi file"
+
+#: src/company/request-facts.tsx
+msgctxt "_n9ikB"
+msgid "Your file"
+msgstr "Il tuo file"
+
+#. The name of a line with what a person wants to get done, on a company's page.
+#: src/company/request-facts.tsx
+msgctxt "BUxbAO"
+msgid "Your goal"
+msgstr "Il tuo obiettivo"
+
+#. The title over a company's products that help with what a person wants to get done.
+#: src/company/request-facts.tsx
+msgctxt "aUDDkG"
+msgid "What will help"
+msgstr "Cosa ti sarà utile"
+
+#: src/company/want-label.tsx
+#: src/onboarding/entry/goal-box.tsx
+msgctxt "lnZvgd"
+msgid "I want to"
+msgstr "Voglio"
+
 #: src/completed-lessons/completed-lessons-view.tsx
 #: src/focus-test/focus-test-subjects.tsx
 #: src/onboarding/steps/exam-choice-step.tsx
@@ -3268,6 +3328,7 @@ msgctxt "oFRZvB"
 msgid "{count, plural, one {Practiced every # lesson in your plan, each draft graded.} other {Practiced every # lessons in your plan, each draft graded.}}"
 msgstr "{count, plural, one {Esercitazione prevista ogni # lezione del tuo piano, con valutazione di ogni tema.} other {Esercitazione prevista ogni # lezioni del tuo piano, con valutazione di ogni tema.}}"
 
+#. [open-action] Opens what the row or card shows.
 #: src/conversation/tutor-feature-offers.tsx
 #: src/conversation/tutor-tool-offer.tsx
 #: src/language/exam-speaking/speaking-task-row.tsx
@@ -3468,6 +3529,7 @@ msgctxt "TuQ18m"
 msgid "Choose"
 msgstr "Scegli"
 
+#. [setting] Turns on what the tutor suggested.
 #: src/conversation/tutor-variety-offer.tsx
 msgctxt "EWw_tK"
 msgid "Apply"
@@ -3617,6 +3679,7 @@ msgctxt "viNhrP"
 msgid "{time} long"
 msgstr "Durata: {time}"
 
+#. [date-and-time] An exam day's date, then the time it starts.
 #: src/exam/exam-format-section.tsx
 msgctxt "QGnOZU"
 msgid "{date} at {time}"
@@ -4894,6 +4957,11 @@ msgid "Your exam"
 msgstr "Il tuo esame"
 
 #: src/journey/plan-sections.tsx
+msgctxt "jWfWEA"
+msgid "Brands"
+msgstr "Brand"
+
+#: src/journey/plan-sections.tsx
 #: src/mind-maps/not-made-yet.tsx
 #: src/syllabus/subject-chapters.tsx
 msgctxt "E7pYSQ"
@@ -5185,17 +5253,23 @@ msgctxt "r0q_a1"
 msgid "Balanced"
 msgstr "Equilibrato"
 
+#. Under "Conversation": a short live call with a character after each unit, and practice sentences the learner says aloud.
+#: src/language-aim/language-focus-words.ts
+msgctxt "P-v23D"
+msgid "More speaking: a short call after each unit and practice you say out loud"
+msgstr "Più pratica orale: una breve conversazione dopo ogni unità e frasi da dire ad alta voce"
+
 #. Under "Conversation", for a learner without a subscription: what the choice gives them, and that the calls need a subscription.
 #: src/language-aim/language-focus-words.ts
 msgctxt "mUFo4P"
 msgid "More speaking: practice you say out loud. A short call after each unit needs a subscription."
 msgstr "Più pratica orale: frasi da dire ad alta voce. Per fare una breve conversazione dopo ogni unità serve un abbonamento."
 
-#. Under "Conversation": a short live call with a character after each unit, and practice sentences the learner says aloud.
+#. Under "Conversation", where calls aren't offered: practice sentences the learner says aloud.
 #: src/language-aim/language-focus-words.ts
-msgctxt "P-v23D"
-msgid "More speaking: a short call after each unit and practice you say out loud"
-msgstr "Più pratica orale: una breve conversazione dopo ogni unità e frasi da dire ad alta voce"
+msgctxt "YOFVSx"
+msgid "More speaking: practice you say out loud"
+msgstr "Più esercitazione orale: frasi da dire ad alta voce"
 
 #. Titles the choice of what a language plan practices most: conversation, or every skill evenly.
 #: src/language-aim/language-focus-words.ts
@@ -5328,6 +5402,7 @@ msgctxt "1TOMnj"
 msgid "Listening"
 msgstr "Ascolto"
 
+#. [language-skill] One of the four language skills.
 #: src/language/_utils/use-skill-name.ts
 msgctxt "MOK_yK"
 msgid "Reading"
@@ -7545,6 +7620,7 @@ msgctxt "R85gsW"
 msgid "Courses"
 msgstr "Corsi"
 
+#. [language-subject] Languages to learn, as a subject.
 #: src/missions/onboarding-mission-name.ts
 msgctxt "GsBRWL"
 msgid "Languages"
@@ -9077,11 +9153,6 @@ msgctxt "YCuHYq"
 msgid "get ready for the SAT, speak Spanish…"
 msgstr "prepararmi alla Maturità, parlare inglese…"
 
-#: src/onboarding/entry/goal-box.tsx
-msgctxt "lnZvgd"
-msgid "I want to"
-msgstr "Voglio"
-
 #: src/onboarding/entry/goal-entry.tsx
 msgctxt "ng8fsM"
 msgid "Start a goal"
@@ -9313,6 +9384,11 @@ msgstr "Hai raggiunto il limite di nuovi obiettivi"
 msgctxt "goalErrors.1oUkSm"
 msgid "Pause one in your Plan, or subscribe to study more at once."
 msgstr "Metti in pausa un obiettivo nel tuo Piano o abbonati per seguirne di più insieme."
+
+#: src/onboarding/goal-errors.ts
+msgctxt "goalErrors.2ZtHmU"
+msgid "Pause one in your Plan to start another."
+msgstr "Metti in pausa un obiettivo nel tuo Piano per iniziarne un altro."
 
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.bfkD6F"
@@ -10022,6 +10098,7 @@ msgctxt "cHtZGK"
 msgid "Teach others"
 msgstr "Insegnare agli altri"
 
+#. [purpose] What the learner's goal is for, such as a new career.
 #: src/onboarding/understood/purpose-picker.tsx
 msgctxt "olByc0"
 msgid "For"
@@ -10182,6 +10259,7 @@ msgctxt "A3FR2N"
 msgid "You speak"
 msgstr "Parli"
 
+#. [degree] The degree an admission exam is for.
 #: src/onboarding/understood/use-understood-rows.ts
 msgctxt "onDfe_"
 msgid "Course"
@@ -12488,6 +12566,11 @@ msgctxt "goalSwitcher.OXDyuT"
 msgid "Your goals"
 msgstr "I tuoi obiettivi"
 
+#: src/shell/goal-switcher-trigger.tsx
+msgctxt "goalSwitcher.GuLJJS"
+msgid ", current goal. Switch goal"
+msgstr ", obiettivo attuale. Cambia obiettivo"
+
 #: src/shell/goal-switcher.tsx
 msgctxt "goalSwitcher.EQpfkS"
 msgid "Finished"
@@ -12505,6 +12588,11 @@ msgid "New goal"
 msgstr "Nuovo obiettivo"
 
 #: src/shell/goal-switcher.tsx
+msgctxt "goalSwitcher.s-Ncqj"
+msgid "Explore courses"
+msgstr "Esplora i corsi"
+
+#: src/shell/goal-switcher.tsx
 #: src/shell/make-room-sheet.tsx
 msgctxt "goalSwitcher.resWQr"
 msgid "We couldn’t start this goal. Try again."
@@ -12514,16 +12602,6 @@ msgstr "Non siamo riusciti a iniziare questo obiettivo. Riprova."
 msgctxt "goalSwitcher.eclXxO"
 msgid "Quick explanations"
 msgstr "Spiegazioni rapide"
-
-#: src/shell/goal-switcher.tsx
-msgctxt "goalSwitcher.GuLJJS"
-msgid ", current goal. Switch goal"
-msgstr ", obiettivo attuale. Cambia obiettivo"
-
-#: src/shell/goal-switcher.tsx
-msgctxt "goalSwitcher.s-Ncqj"
-msgid "Explore courses"
-msgstr "Esplora i corsi"
 
 #: src/shell/learn-navigation.tsx
 msgctxt "lgkU1s"

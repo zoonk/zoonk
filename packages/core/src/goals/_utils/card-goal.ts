@@ -64,7 +64,12 @@ type CardGoal =
  */
 export async function findCardGoal(
   tx: TransactionClient,
-  { card, draft, userId }: { card?: CardPlace; draft: GoalDraft; userId: string },
+  {
+    card,
+    draft,
+    organizationId,
+    userId,
+  }: { organizationId?: string | null; card?: CardPlace; draft: GoalDraft; userId: string },
 ): Promise<CardGoal> {
   if (!card) {
     return { draft, status: "new" };
@@ -83,7 +88,7 @@ export async function findCardGoal(
       prompt: true,
       sourceIds: true,
     },
-    where: { id: card.draftId, userId },
+    where: { id: card.draftId, organizationId, userId },
   });
 
   if (!saved) {

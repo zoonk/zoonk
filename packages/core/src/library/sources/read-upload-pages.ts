@@ -14,7 +14,14 @@ import { readUploadedBlob, stagePdf } from "./upload-blob";
 
 export async function findOwedUpload(sourceId: string) {
   const source = await prisma.source.findFirst({
-    select: { blobUrl: true, mimeType: true, ownerId: true, structure: true, updatedAt: true },
+    select: {
+      blobUrl: true,
+      mimeType: true,
+      organizationId: true,
+      ownerId: true,
+      structure: true,
+      updatedAt: true,
+    },
     where: { id: sourceId, kind: "upload", readState: "owed", visibility: "private" },
   });
 
@@ -28,6 +35,7 @@ export async function findOwedUpload(sourceId: string) {
     blobUrl: source.blobUrl,
     indices: structure?.visualPages ?? [],
     mimeType: source.mimeType,
+    organizationId: source.organizationId,
     ownerId: source.ownerId,
     updatedAt: source.updatedAt,
   };
@@ -67,9 +75,13 @@ export { withPageReadings } from "./_utils/page-readings";
 /** One page's words, kept on that page: a page break inside them would shift every later page. */
 async function transcribePage(
   params: Pick<Parameters<typeof transcribeMaterial>[0], "analytics" | "image">,
-): Promise<string> {
+): Promise<Omit<UploadPage, "index">> {
   const { data } = await transcribeMaterial(params);
-  return data.text.replaceAll("\u0000", "").replaceAll(PAGE_BREAK, "\n");
+
+  return {
+    missingWriting: data.missingWriting,
+    text: data.text.replaceAll("\u0000", "").replaceAll(PAGE_BREAK, "\n"),
+  };
 }
 
 /** A public PDF's scanned page read as the app reads it; null when the page can't be drawn. */
@@ -81,13 +93,23 @@ export async function readPublicPdfPage({
   index: number;
 }): Promise<string | null> {
   const image = await renderPdfPage({ bytes, index });
-  return image ? transcribePage({ analytics: { contentScope: "shared" }, image }) : null;
+
+  if (!image) {
+    return null;
+  }
+
+  const { text } = await transcribePage({ analytics: { contentScope: "shared" }, image });
+  return text;
 }
 
-export async function readUploadPage(input: PageInput): Promise<string | null> {
+/** `holdId` is the company's, for its own document. */
+export async function readUploadPage({
+  holdId,
+  ...input
+}: PageInput & { holdId?: string }): Promise<UploadPage | null> {
   const { upload } = input;
 
-  if (!("public" in upload) && !upload.ownerId) {
+  if (!("public" in upload) && !upload.ownerId && !upload.organizationId) {
     throw new Error("The uploaded material could not be opened");
   }
 
@@ -97,16 +119,19 @@ export async function readUploadPage(input: PageInput): Promise<string | null> {
     return null;
   }
 
-  return transcribePage({
+  const page = await transcribePage({
     analytics:
       "public" in upload
         ? { contentScope: "shared" }
-        : { contentScope: "personal", distinctId: upload.ownerId ?? undefined },
+        : { contentScope: "personal", distinctId: upload.ownerId ?? undefined, holdId },
     image,
   });
+
+  return { ...page, index: input.index };
 }
 
-export type UploadPage = PageReading;
+/** A learner's page still teaches what could be read of it; a company's document waits for the rest. */
+export type UploadPage = PageReading & { missingWriting?: boolean };
 
 /** False when nothing was saved: the source was read, removed or uploaded again meanwhile. */
 export async function saveUploadReading({

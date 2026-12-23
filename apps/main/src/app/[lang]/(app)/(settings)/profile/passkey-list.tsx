@@ -1,11 +1,13 @@
 "use client";
 
+import { refreshPasskeysAction } from "@/components/passkeys/refresh-passkeys-action";
 import {
   type PasskeyChangeFailure,
   addPasskey,
   deletePasskey,
   renamePasskey,
 } from "@zoonk/auth/passkeys/passkey-client";
+import { sendEmailCode } from "@zoonk/core/auth/hooks/use-email-code";
 import { type PasskeyView } from "@zoonk/core/users/passkeys";
 import {
   ListGroup,
@@ -29,12 +31,18 @@ import { safeAsync } from "@zoonk/utils/error";
 import { LEFT, currentVisit, untilNavigation } from "@zoonk/utils/page-visit";
 import { EllipsisIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import dynamic from "next/dynamic";
 import { useState, useTransition } from "react";
 import { SignInAgainDialog } from "../_components/sign-in-again-dialog";
 import { DeleteDialog, RenameDialog, usePasskeyName } from "./passkey-dialogs";
-import { refreshPasskeysAction } from "./refresh-passkeys-action";
 
-type PlainFailure = Exclude<PasskeyChangeFailure, "cancelled" | "signInAgain">;
+const loadFirstPasskeySheet = () => import("@/components/passkeys/first-passkey-sheet");
+
+const FirstPasskeySheet = dynamic(() =>
+  loadFirstPasskeySheet().then((mod) => mod.FirstPasskeySheet),
+);
+
+type PlainFailure = Exclude<PasskeyChangeFailure, "cancelled" | "codeNeeded" | "signInAgain">;
 
 function useFailureMessage(): (failure: PlainFailure) => string {
   const t = useExtracted();
@@ -114,11 +122,18 @@ function findAddPasskey() {
 }
 
 /** `passkeys` comes from the server again after every change, so the list keeps no copy of it. */
-export function PasskeyList({ passkeys }: { passkeys: PasskeyView[] }) {
+export function PasskeyList({
+  passkeys,
+  person,
+}: {
+  passkeys: PasskeyView[];
+  person: { email: string; image?: string | null; name: string };
+}) {
   const t = useExtracted();
   const [isPending, startTransition] = useTransition();
   const [asksLogin, setAsksLogin] = useState(false);
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
+  const [isFirst, setIsFirst] = useState(false);
   const failureMessage = useFailureMessage();
   const keepFocus = useKeepFocus(passkeys, findAddPasskey);
 
@@ -135,7 +150,7 @@ export function PasskeyList({ passkeys }: { passkeys: PasskeyView[] }) {
       return false;
     }
 
-    if (failure === "signInAgain") {
+    if (failure === "signInAgain" || failure === "codeNeeded") {
       setDialog(null);
       setAsksLogin(true);
     } else if (failure && failure !== "cancelled") {
@@ -156,9 +171,21 @@ export function PasskeyList({ passkeys }: { passkeys: PasskeyView[] }) {
     });
   };
 
+  /** The first one needs a code we email, then the sheet takes it from there. */
+  const startFirst = async (): Promise<PasskeyChangeFailure | null> => {
+    const [sent] = await Promise.all([sendEmailCode(person.email), loadFirstPasskeySheet()]);
+    setIsFirst(sent === "sent");
+    return sent === "sent" ? "cancelled" : "failed";
+  };
+
   const add = () =>
     change(async () => {
       const added = await addPasskey();
+
+      if (added.status === "codeNeeded") {
+        return startFirst();
+      }
+
       return added.status === "added" ? null : added.status;
     });
 
@@ -219,6 +246,8 @@ export function PasskeyList({ passkeys }: { passkeys: PasskeyView[] }) {
           {t("For your security, log in again, then add your passkey.")}
         </SignInAgainDialog>
       )}
+
+      {isFirst && <FirstPasskeySheet onClose={() => setIsFirst(false)} person={person} />}
 
       {dialog?.kind === "rename" && (
         <RenameDialog

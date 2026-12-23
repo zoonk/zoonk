@@ -1,9 +1,12 @@
 import { CatalogIndexPage } from "@/components/catalog-site/catalog-index";
-import { NotFoundPage, getNotFoundMetadata } from "@/components/errors/not-found-page";
 import { PublicNotFound } from "@/components/public/public-not-found";
 import { getCategoryMeta, getCategoryTitles } from "@/lib/categories/category";
 import { getLocalizedUrl } from "@/lib/metadata/localized-url";
 import { getPageShareCardImage } from "@/lib/metadata/share-card-image";
+import {
+  NotFoundPage,
+  getNotFoundMetadata,
+} from "@zoonk/learner-web/components/errors/not-found-page";
 import { COURSE_CATEGORIES, isValidCategory } from "@zoonk/utils/categories";
 import { type Metadata } from "next";
 

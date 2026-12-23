@@ -6,7 +6,7 @@ import {
   loadPracticeMistakes,
 } from "../../mistakes/mistake-practice-eligibility";
 import { readNotebookSkillIds } from "./notebook-skills";
-import { readOwnedGoal } from "./owned-goal";
+import { readAdmittedGoal } from "./owned-goal";
 
 /** GET-only fact after ownership authorization; writes call `loadPracticeMistakes` for fresh reads. */
 export async function readPracticeMistakes(
@@ -18,7 +18,7 @@ export async function readPracticeMistakes(
   cacheTag(getGoalsCacheTag(userId), getLearnerModelCacheTag(userId));
 
   const [goal, skillIds] = await Promise.all([
-    readOwnedGoal(userId, goalId),
+    readAdmittedGoal(userId, goalId),
     readNotebookSkillIds(userId, goalId),
   ]);
 
@@ -26,5 +26,5 @@ export async function readPracticeMistakes(
     return [];
   }
 
-  return loadPracticeMistakes({ skillIds, userId });
+  return loadPracticeMistakes({ goal, skillIds });
 }

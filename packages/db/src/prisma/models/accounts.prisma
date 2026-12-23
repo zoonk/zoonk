@@ -93,6 +93,11 @@ model User {
   passkeys              Passkey[]
   proposedContentFixes  ContentFix[]              @relation("ContentFixProposer")
   decidedContentFixes   ContentFix[]              @relation("ContentFixDecider")
+  brandPeople           BrandPerson[]
+  brandClaims           BrandClaimDispute[]       @relation("brandClaims")
+  settledBrandClaims    BrandClaimDispute[]       @relation("settledBrandClaims")
+  brandHandovers        BrandHandoverPerson[]
+  brandAgreements       BrandHandoverAgreement[]
 
   @@unique([email])
   @@unique([username])
@@ -191,13 +196,13 @@ model Verification {
 }
 
 model Organization {
-  id               String       @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  id               String               @id @default(dbgenerated("uuidv7()")) @db.Uuid
   name             String
   slug             String
   logo             String?
-  createdAt        DateTime     @default(now()) @map("created_at")
+  createdAt        DateTime             @default(now()) @map("created_at")
   metadata         String?
-  kind             String       @default("brand")
+  kind             String               @default("brand")
   /// The registrable domain of the official site research fetched (vercel.com), measured from the
   /// fetched address and never taken from model output. Only core writes it, never Better Auth.
   domain           String?
@@ -208,9 +213,29 @@ model Organization {
   invitations      Invitation[]
   courses          Course[]
   products         Product[]
-  stripeCustomerId String?      @map("stripe_customer_id")
+  stripeCustomerId String?              @map("stripe_customer_id")
   words            Word[]
   sentences        Sentence[]
+  chapters         Chapter[]
+  lessons          Lesson[]
+  skills           Skill[]
+  items            Item[]
+  sources          Source[]
+  mediaAssets      MediaAsset[]
+  goals            Goal[]
+  onboardingDrafts OnboardingDraft[]
+  brandSite        BrandSite?
+  brandDomain      BrandDomain?
+  brandClaims      BrandClaimDispute[]
+  brandHandovers   BrandHandover[]      @relation("handovers")
+  hiddenFrom       BrandHandover?       @relation("hiddenCompany")
+  brandPages       BrandPage[]
+  brandPeople      BrandPerson[]
+  brandProblems    BrandProblem[]
+  brandOpenings    BrandOpening[]
+  brandDocuments   BrandDocument[]
+  brandPeriods     BrandPeriod[]
+  brandGuestSpend  BrandGuestSpendDay[]
 
   @@unique([slug])
   @@unique([domain])
@@ -226,7 +251,7 @@ model Member {
   role           String       @default("member")
   createdAt      DateTime     @default(now()) @map("created_at")
 
-  @@index([organizationId])
+  @@unique([organizationId, userId], name: "organizationUser")
   @@index([userId])
   @@map("members")
 }
@@ -282,6 +307,7 @@ model Subscription {
   /// notification races during account deletion.
   userId                 String?              @map("user_id") @db.Uuid
   user                   User?                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  brandPeriods           BrandPeriod[]
 
   @@unique([provider, providerSubscriptionId])
   @@index([referenceId])

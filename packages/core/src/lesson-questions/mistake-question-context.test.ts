@@ -281,7 +281,7 @@ describe("Original notebook questions", () => {
       buildItemContextSnapshot({
         context: { answered: false, kind: "item", mistakeId: mistake.id },
         itemId: item.id,
-        userId: user.id,
+        learner: { userId: user.id },
       }),
     ).resolves.toMatchObject({
       question: { options: ["$30", "$40", "$60", "$80"], text: "Original question" },
@@ -305,7 +305,7 @@ describe("Original notebook questions", () => {
       buildItemContextSnapshot({
         context: { answered: true, kind: "item", mistakeId: mistake.id },
         itemId: item.id,
-        userId: user.id,
+        learner: { userId: user.id },
       }),
     ).resolves.toMatchObject({
       answer: { correctAnswer: "$40", isCorrect: false, learnerAnswer: "$30" },
@@ -359,7 +359,7 @@ describe("Original notebook questions", () => {
       buildItemContextSnapshot({
         context: { answered: true, kind: "item", mistakeId: mistake.id },
         itemId: item.id,
-        userId: user.id,
+        learner: { userId: user.id },
       }),
     ).resolves.toMatchObject({
       answer: { isCorrect: true, learnerAnswer: expect.stringContaining("80") },

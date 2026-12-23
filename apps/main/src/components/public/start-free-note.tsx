@@ -1,5 +1,5 @@
-import { getAppLocale } from "@/i18n/locale";
-import { Link } from "@/i18n/navigation";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { getSentenceSpace } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
 import { NoAccountStartNote } from "./no-account-note";

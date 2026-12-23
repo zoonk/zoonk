@@ -5,14 +5,14 @@ import { ShortcutKbd } from "@zoonk/ui/components/kbd";
 import { useEscapeClick } from "@zoonk/ui/hooks/use-keyboard";
 import { shortcutKeys } from "@zoonk/ui/lib/shortcuts";
 import Link from "next/link";
-import { type getLoginHref } from "../../_utils/auth-redirect";
+import { type getLoginHref, type getReturnPageUrl } from "../../_utils/auth-redirect";
 
 export function ChangeEmailLink({
   children,
   href,
 }: {
   children: React.ReactNode;
-  href: ReturnType<typeof getLoginHref>;
+  href: ReturnType<typeof getLoginHref> | NonNullable<ReturnType<typeof getReturnPageUrl>>;
 }) {
   const ref = useEscapeClick<HTMLAnchorElement>({ fromField: true });
 

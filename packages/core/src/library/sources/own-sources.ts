@@ -20,17 +20,49 @@ function toCurrentIds(
   );
 }
 
+/** The learner's sources that exist where they're asking: a company's site has only what it was given. */
+export function givenTo(organizationId?: string | null) {
+  return organizationId ? { organizationIds: { has: organizationId } } : {};
+}
+
+/**
+ * Internal: the learner gave these sources, already their own, to this company's page too. Its site
+ * then finds them, whichever site they were first sent to.
+ */
+export async function giveSources(
+  tx: TransactionClient,
+  {
+    organizationId,
+    sourceIds,
+    userId,
+  }: { organizationId: string; sourceIds: readonly string[]; userId: string },
+): Promise<number> {
+  const { count } = await tx.learnerSource.updateMany({
+    data: { organizationIds: { push: organizationId } },
+    where: {
+      NOT: { organizationIds: { has: organizationId } },
+      sourceId: { in: [...sourceIds] },
+      userId,
+    },
+  });
+
+  return count;
+}
+
 /**
  * Internal: `userId` must come from the session. An id names one of the learner's own sources, or
- * the shared copy their upload was merged into; another learner's merged upload names nothing.
+ * the shared copy their upload was merged into; another learner's merged upload names nothing. With
+ * a company, only what they gave that company's page.
  */
 export async function findOwnSources({
   db = prisma,
+  organizationId,
   origin,
   sourceIds,
   userId,
 }: {
   db?: TransactionClient;
+  organizationId?: string | null;
   origin?: LearnerSourceOrigin;
   sourceIds: readonly string[];
   userId: string;
@@ -58,6 +90,7 @@ export async function findOwnSources({
               { sourceId: { in: ids } },
               { source: { redirectedFrom: { some: { fromId: { in: ids }, userId } } } },
             ],
+            ...givenTo(organizationId),
             origin,
             userId,
           },

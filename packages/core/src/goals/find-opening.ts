@@ -36,7 +36,7 @@ export type OpeningGoal = Pick<
   | "targetLanguage"
   | "title"
   | "userId"
-> & { hasMaterial: boolean };
+> & { hasMaterial: boolean; organizationId?: string | null };
 
 export type GoalOpeningLesson = {
   lesson: { id: string; minutes: number; title: string };
@@ -169,8 +169,8 @@ async function findCourseStart({
   goal: OpeningGoal;
   skipFinished?: boolean;
 }) {
-  const { userId } = goal;
-  const from = { client, skipFinished, userId };
+  const { organizationId, userId } = goal;
+  const from = { client, organizationId, skipFinished, userId };
   const started = readCourseStart(details);
 
   if (started?.chapterId) {

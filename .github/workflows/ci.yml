@@ -59,6 +59,12 @@ jobs:
     uses: ./.github/workflows/e2e-api.yml
     secrets: inherit
 
+  brands-e2e:
+    needs: checks-needed
+    if: needs.checks-needed.outputs.required == 'true'
+    uses: ./.github/workflows/e2e-brands.yml
+    secrets: inherit
+
   vitest:
     needs: checks-needed
     if: needs.checks-needed.outputs.required == 'true'

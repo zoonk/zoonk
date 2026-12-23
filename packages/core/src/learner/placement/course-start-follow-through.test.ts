@@ -187,6 +187,7 @@ describe("course placement after completion", () => {
         completeLessonPlanItems(tx, {
           lessonId: planItems[index]!.lessonId!,
           now: new Date(),
+          runOrganizationId: null,
           userId: user.id,
         }),
       );
@@ -310,6 +311,7 @@ describe("course placement after completion", () => {
       completeLessonPlanItems(tx, {
         lessonId: planItems[0]!.lessonId!,
         now: new Date(),
+        runOrganizationId: null,
         userId: user.id,
       }),
     );

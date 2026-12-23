@@ -1,12 +1,13 @@
 import "server-only";
 import { AsyncLocalStorage } from "node:async_hooks";
+import { getApiDeploymentHeaders } from "@zoonk/utils/api-deployment";
 import { MAIN_URL } from "@zoonk/utils/url";
 import { revalidateTag } from "next/cache";
 import { after } from "next/server";
 import { COURSE_CACHE_SECRET_HEADER, isCourseContentTag } from "./course-content-tags";
 
 const NOTIFICATION_TIMEOUT_MS = 30_000;
-const NOTIFYING_APPS = new Set(["admin", "api"]);
+const NOTIFYING_APPS = new Set(["admin", "api", "main", "sites"]);
 const pendingTags = new AsyncLocalStorage<Set<string>>();
 
 export type CourseContentWrite<T> = { tags: string[]; value: T };
@@ -20,11 +21,7 @@ export async function collectCourseContentTags<T>(
   return { tags: [...tags], value };
 }
 
-/**
- * Call after the write commits: Main would keep content it re-read before then for days. Main's
- * notice goes out once the response is sent, so a slow or unreachable Main never delays or fails
- * the write; a lost notice lasts until the day-long read expires.
- */
+/** Invalidate locally after commit and notify the other apps after the response. */
 export function revalidateCourseContent(tags: readonly string[]): void {
   const unique = [...new Set(tags)];
 
@@ -32,7 +29,10 @@ export function revalidateCourseContent(tags: readonly string[]): void {
     revalidateTag(tag, { expire: 0 });
   });
 
-  if (!NOTIFYING_APPS.has(process.env.ZOONK_APP ?? "")) {
+  if (
+    !NOTIFYING_APPS.has(process.env.ZOONK_APP ?? "") ||
+    (process.env.ZOONK_APP === "main" && !process.env.SITES_APP_URL)
+  ) {
     return;
   }
 
@@ -53,21 +53,48 @@ export function revalidateCourseContent(tags: readonly string[]): void {
 }
 
 export async function notifyCourseContent(tags: readonly string[]): Promise<void> {
+  const current = process.env.ZOONK_APP;
+  const sitesUrl = process.env.SITES_APP_URL;
+  const ownAccess = await getApiDeploymentHeaders();
+
+  await Promise.all([
+    current !== "main" && notify({ access: mainAccess(), app: "Main", tags, url: MAIN_URL }),
+    // The Sites project trusts these apps' own deployments, so it needs no shared bypass.
+    current !== "sites" &&
+      sitesUrl &&
+      notify({ access: ownAccess, app: "Sites", tags, url: sitesUrl }),
+  ]);
+}
+
+function mainAccess(): Record<string, string> {
+  const bypass = process.env.MAIN_CACHE_BYPASS_SECRET;
+  return bypass ? { "x-vercel-protection-bypass": bypass } : {};
+}
+
+async function notify({
+  access,
+  app,
+  tags,
+  url,
+}: {
+  access: Record<string, string>;
+  app: string;
+  tags: readonly string[];
+  url: string;
+}) {
   const secret = process.env.APP_CACHE_SECRET;
 
   if (!secret) {
     throw new Error("APP_CACHE_SECRET is missing");
   }
 
-  const response = await fetch(new URL("/api/cache/tags", MAIN_URL), {
+  const response = await fetch(new URL("/api/cache/tags", url), {
     body: JSON.stringify({ tags }),
     cache: "no-store",
     headers: {
       [COURSE_CACHE_SECRET_HEADER]: secret,
       "content-type": "application/json",
-      ...(process.env.MAIN_CACHE_BYPASS_SECRET && {
-        "x-vercel-protection-bypass": process.env.MAIN_CACHE_BYPASS_SECRET,
-      }),
+      ...access,
     },
     method: "POST",
     redirect: "error",
@@ -77,6 +104,6 @@ export async function notifyCourseContent(tags: readonly string[]): Promise<void
   await response.body?.cancel();
 
   if (!response.ok) {
-    throw new Error(`Main cache notification returned ${response.status}`);
+    throw new Error(`${app} cache notification returned ${response.status}`);
   }
 }

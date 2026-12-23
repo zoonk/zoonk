@@ -7,7 +7,7 @@ export type LessonBlock<Item> = { items: Slice<Item>[]; saved?: Closer };
 
 export type CutPathStage<Item> = { id: number | null; blocks: LessonBlock<Item>[] };
 
-function savedBlocks(stops: readonly SavedStop[]) {
+export function savedBlocks(stops: readonly SavedStop[]) {
   const blocks: LessonBlock<ChapterLesson>[] = [];
   const open: ChapterLesson[] = [];
 
@@ -69,7 +69,13 @@ type Place = {
   block?: LessonBlock<ChapterLesson>;
 };
 
-function isReached({ started, status }: { started?: boolean; status: Closer["status"] }): boolean {
+export function isReached({
+  started,
+  status,
+}: {
+  started?: boolean;
+  status: Closer["status"];
+}): boolean {
   return Boolean(started) || status === "done" || status === "skipped";
 }
 

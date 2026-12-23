@@ -1,9 +1,12 @@
-import { NotFoundPage, getNotFoundMetadata } from "@/components/errors/not-found-page";
 import { PublicNotFound } from "@/components/public/public-not-found";
 import { getLessonStaticParams } from "@/data/catalog/catalog-static-params";
 import { resolveLessonRoute } from "@/data/catalog/resolve-catalog-route";
-import { permanentRedirect } from "@/i18n/navigation";
 import { getPublicLibraryLesson } from "@zoonk/core/library/lessons/get-public-library-lesson";
+import {
+  NotFoundPage,
+  getNotFoundMetadata,
+} from "@zoonk/learner-web/components/errors/not-found-page";
+import { permanentRedirect } from "@zoonk/learner-web/i18n/navigation";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { type Metadata } from "next";
 import { getLibraryLessonMetadata } from "./library-lesson-metadata";

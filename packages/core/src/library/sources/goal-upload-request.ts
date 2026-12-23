@@ -10,7 +10,7 @@ import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learne
 import { type OnboardingMissionsView } from "../../onboarding-missions/onboarding-missions-contract";
 import { loadOnboardingMissionsView } from "../../onboarding-missions/onboarding-missions-view";
 import { trackFinishedMissions } from "../../onboarding-missions/settle-onboarding-missions";
-import { getSession } from "../../users/get-session";
+import { getLearnerSession } from "../../users/get-session";
 import { type ResearchAccess, getResearchAccess } from "../exams/research-access";
 import { linkGoalSources } from "./link-goal-sources";
 import { getSourceReadStatus, sourceReadStatusFields } from "./source-read-status";
@@ -193,7 +193,7 @@ export async function answerGoalUploadRequest({
 }): Promise<ResearchStart> {
   const [access, session] = await Promise.all([
     getResearchAccess({ goalId, sourceIds }),
-    getSession(),
+    getLearnerSession(),
   ]);
 
   if (access.status !== "ready") {

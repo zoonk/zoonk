@@ -50,7 +50,17 @@
       "ignoreDependencies": ["@tailwindcss/turbopack"],
       "project": ["src/**/*.{ts,tsx}!", "e2e/**/*.ts", "!**/_test-utils/**!"]
     },
-    "apps/blog": { "project": ["src/**/*.{ts,tsx,mdx}!"] },
+    "apps/blog": { "entry": ["src/lib/markdown-site.ts!"], "project": ["src/**/*.{ts,tsx,mdx}!"] },
+    "apps/brands": {
+      "entry": [
+        ".eloqnt/config.ts",
+        "e2e/fake-api.mts",
+        "src/lib/markdown-site.ts!",
+        "src/plugin/write-plugin.mts!"
+      ],
+      "project": ["src/**/*.{ts,tsx,mts,mdx}!", "e2e/**/*.{ts,mts}"]
+    },
+    "apps/cli": { "entry": ["scripts/build.mts!", "src/company/main.ts!"] },
     "apps/evals": { "entry": ["scripts/*.{ts,mts}!"] },
     "apps/mailbox": { "project": ["src/**/*.{ts,tsx,css}!", "!src/server/**!"] },
     "apps/main": {
@@ -58,9 +68,15 @@
         ".eloqnt/config.ts",
         "e2e/prepare-data.ts",
         "src/app/*/privacy/*.mdx",
-        "src/app/*/terms/*.mdx"
+        "src/app/*/terms/*.mdx",
+        "src/lib/public/markdown-site.ts!"
       ],
       "project": ["src/**/*.{ts,tsx,mdx}!", "e2e/**/*.ts", "!**/_test-utils/**!"]
+    },
+    "apps/sites": {
+      "ignoreBinaries": ["openssl"],
+      "entry": [".eloqnt/config.ts"],
+      "project": ["src/**/*.{ts,tsx}!", "e2e/**/*.ts"]
     },
     "packages/i18n": {
       "entry": [
@@ -76,6 +92,7 @@
     "packages/auth": {
       "project": ["src/**/*.ts!", "!**/_test-utils/**!", "!src/{e2e,testing}.ts"]
     },
+    "packages/brand-prices": { "entry": [".eloqnt/config.ts"] },
     "packages/core": {
       "entry": [
         "scripts/build-sandbox-bases.ts!",
@@ -84,6 +101,7 @@
       ],
       "project": ["src/**/*.{ts,tsx}!", "scripts/base-maps/**/*.ts", "!**/_test-utils/**!"]
     },
+    "packages/editor": { "entry": [".eloqnt/config.ts"] },
     "packages/db": {
       "entry": [
         "prisma.config.ts!",
@@ -102,6 +120,14 @@
     "packages/learn": {
       "entry": [".eloqnt/config.ts"],
       "project": ["src/**/*.{ts,tsx}!", "!**/_test-utils/**!"]
+    },
+    "packages/learner-web": {
+      "entry": [".eloqnt/config.ts"],
+      "project": ["src/**/*.{ts,tsx}!", "!**/_test-utils/**!"]
+    },
+    "packages/page-markdown": {
+      "entry": ["src/after-build.mts!", "src/next-config.ts!"],
+      "includeEntryExports": false
     },
     "packages/player": {
       "entry": [".eloqnt/config.ts"],

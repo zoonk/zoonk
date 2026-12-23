@@ -7,7 +7,8 @@ import {
 } from "@zoonk/ai/tasks/curriculum/course-outline";
 import { UnusableOutputError } from "@zoonk/ai/unusable-output";
 import { toContentAnalytics } from "../generation/content-analytics";
-import { type WhatsNew } from "../products/release-advance";
+import { EVERYONE } from "../private-to";
+import { type WhatsNew } from "../products/release-comparison";
 import { loadWhatsNewOutline } from "../products/whats-new-chapter";
 import {
   type BandInput,
@@ -47,7 +48,7 @@ function outlineParams(request: BandDraft | ReleaseDraft): CourseOutlineParams {
   const { course, skills, whatsNew, workflowRunId } = request;
 
   return {
-    analytics: toContentAnalytics({ scope: { ownerId: null }, workflowRunId }),
+    analytics: toContentAnalytics({ scope: EVERYONE, workflowRunId }),
     country: course.country,
     courseTitle: course.courseTitle,
     language: course.language,

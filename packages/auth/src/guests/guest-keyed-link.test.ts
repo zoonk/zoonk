@@ -420,3 +420,73 @@ describe("guest lesson start accounting", () => {
     await expect(prisma.usageRecord.count({ where: { userId: guestId } })).resolves.toBe(0);
   });
 });
+
+describe("guest company linking", () => {
+  it("joins both sides' ties to a company, keeping what each agreed to and the goal the guest was on", async () => {
+    const [accountId, guestId, shared, onlyGuest] = await Promise.all([
+      createLearner({ isAnonymous: false }),
+      createLearner({ isAnonymous: true }),
+      prisma.organization.create({ data: { name: "Papertrail", slug: `test-${randomUUID()}` } }),
+      prisma.organization.create({ data: { name: "Harbor", slug: `test-${randomUUID()}` } }),
+    ]);
+
+    const goal = await prisma.goal.create({
+      data: {
+        displayName: "Late invoices",
+        kind: "learn",
+        language: "en",
+        organizationId: shared.id,
+        prompt: "My customers pay late",
+        subjectIsDiscipline: false,
+        title: "Late invoices",
+        userId: guestId,
+      },
+    });
+
+    await prisma.brandPerson.createMany({
+      data: [
+        { consentedAt: OLDER, organizationId: shared.id, userId: accountId },
+        { currentGoalId: goal.id, organizationId: shared.id, userId: guestId },
+        { followedAt: OLDER, newsSeenAt: OLDER, organizationId: onlyGuest.id, userId: guestId },
+      ],
+    });
+
+    await linkGuestAccount({ account: { id: accountId }, guestUserId: guestId });
+
+    const people = await prisma.brandPerson.findMany({
+      select: {
+        consentedAt: true,
+        currentGoalId: true,
+        followedAt: true,
+        newsSeenAt: true,
+        organizationId: true,
+      },
+      where: { userId: accountId },
+    });
+
+    expect(new Map(people.map((person) => [person.organizationId, person]))).toStrictEqual(
+      new Map([
+        [
+          shared.id,
+          {
+            consentedAt: OLDER,
+            currentGoalId: goal.id,
+            followedAt: null,
+            newsSeenAt: null,
+            organizationId: shared.id,
+          },
+        ],
+        [
+          onlyGuest.id,
+          {
+            consentedAt: null,
+            currentGoalId: null,
+            followedAt: OLDER,
+            newsSeenAt: OLDER,
+            organizationId: onlyGuest.id,
+          },
+        ],
+      ]),
+    );
+  });
+});

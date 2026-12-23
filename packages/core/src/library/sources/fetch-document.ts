@@ -20,6 +20,11 @@ export class PermanentDocumentError extends Error {
   override name = "PermanentDocumentError";
 }
 
+/** The status a server answered instead of the document. */
+export function readFailedStatus(error: Error): number | null {
+  return typeof error.cause === "number" ? error.cause : null;
+}
+
 export type FetchedDocument = {
   bytes: Uint8Array;
   /** The charset the response declares, which outranks one the page declares itself. */
@@ -76,10 +81,12 @@ async function requestPage({
 /** Validate each redirect so a public page cannot send a request to a private address. */
 async function fetchPublicUrl({
   redirects,
+  allowRedirect,
   signal,
   url,
 }: {
   redirects: number;
+  allowRedirect?: (target: URL) => boolean;
   signal: AbortSignal;
   url: string;
 }) {
@@ -100,10 +107,17 @@ async function fetchPublicUrl({
       throw new PermanentDocumentError(`Too many redirects fetching ${sourceUrl}`);
     }
 
+    const target = new URL(location, sourceUrl);
+
+    if (allowRedirect && !allowRedirect(target)) {
+      throw new PermanentDocumentError("Refused a redirect outside the verified website");
+    }
+
     return fetchPublicUrl({
+      allowRedirect,
       redirects: redirects + 1,
       signal,
-      url: new URL(location, sourceUrl).toString(),
+      url: target.toString(),
     });
   }
 
@@ -131,10 +145,23 @@ async function fetchSecureFirst({ signal, url }: { signal: AbortSignal; url: str
   return error ? fetchPublicUrl({ redirects: 0, signal, url }) : data;
 }
 
-/** Throws on failed HTTP status so the workflow step can retry. */
-export async function fetchDocument(url: string): Promise<FetchedDocument> {
-  const signal = AbortSignal.timeout(DOCUMENT_DEADLINE_MS);
-  const fetched = await fetchSecureFirst({ signal, url });
+/**
+ * Throws on failed HTTP status so the workflow step can retry. A read someone watches passes a
+ * shorter `deadlineMs`.
+ */
+export async function fetchDocument(
+  url: string,
+  {
+    deadlineMs = DOCUMENT_DEADLINE_MS,
+    maxBytes = MAX_SOURCE_UPLOAD_BYTES,
+    allowRedirect,
+  }: { deadlineMs?: number; maxBytes?: number; allowRedirect?: (target: URL) => boolean } = {},
+): Promise<FetchedDocument> {
+  const signal = AbortSignal.timeout(deadlineMs);
+
+  const fetched = allowRedirect
+    ? await fetchPublicUrl({ allowRedirect, redirects: 0, signal, url })
+    : await fetchSecureFirst({ signal, url });
 
   if (!fetched.response.ok) {
     await fetched.response.body?.cancel();
@@ -145,13 +172,13 @@ export async function fetchDocument(url: string): Promise<FetchedDocument> {
         ? PermanentDocumentError
         : Error;
 
-    throw new Failure(`Fetching ${fetched.url} failed with status ${status}`);
+    throw new Failure(`Fetching ${fetched.url} failed with status ${status}`, { cause: status });
   }
 
   const contentType = fetched.response.headers.get("content-type") ?? "";
 
   const bytes = await readDocumentBody({
-    maxBytes: MAX_SOURCE_UPLOAD_BYTES,
+    maxBytes,
     requestRemainder: (headers) => requestPage({ headers, signal, url: fetched.url }),
     response: fetched.response,
   });

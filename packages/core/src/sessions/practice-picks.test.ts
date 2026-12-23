@@ -7,6 +7,7 @@ import {
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { getPracticePicks } from "../library/exams/practice-picks";
+import { LIBRARY_BANK } from "../library/items/question-bank";
 import { loadPracticeItems } from "./_utils/load-practice";
 
 const NOW = new Date("2026-11-28T12:00:00Z");
@@ -35,6 +36,7 @@ function loadPractice({
   userId: string;
 }) {
   return loadPracticeItems({
+    bank: LIBRARY_BANK,
     difficultyBias: "standard",
     examBlueprintId: null,
     excludeItemIds: new Set(),

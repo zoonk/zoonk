@@ -1,5 +1,6 @@
 import { getAuthor } from "@/lib/authors";
 import { type Post, getPostNote } from "@/lib/posts";
+import { MarkdownLink } from "./markdown-link";
 import { BuddyPiece, CoverPiece, Headline, type Placed, Scene, ScreenPiece } from "./scene";
 import { SocialLink } from "./social-links";
 
@@ -58,6 +59,7 @@ export function PostOpening({ post }: { post: Post }) {
 
   return (
     <header className="st-field blog-opening not-prose" data-clip data-first data-tone={post.tone}>
+      <MarkdownLink path={`/${post.id}`} />
       <div className="st-wrap st-beside">
         <div className="st-words">
           <Headline as="h1" post={post} size="hero" />

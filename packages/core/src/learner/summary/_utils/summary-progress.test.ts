@@ -44,11 +44,13 @@ function appleSubscription({
 }
 
 function nextChange({
+  companyReturns = [],
   deadlineTimeZones = [],
   now = NOW,
   subscription = null,
   timeZone,
 }: {
+  companyReturns?: number[];
   deadlineTimeZones?: string[];
   now?: Date;
   subscription?: Subscription | null;
@@ -56,6 +58,7 @@ function nextChange({
 }): string {
   return new Date(
     getNextChangeAt({
+      companyReturns,
       deadlineTimeZones,
       localDate: getDateInTimeZone({ date: now, timeZone }),
       now,
@@ -80,6 +83,14 @@ describe(getNextChangeAt, () => {
 
     expect(nextChange({ subscription: appleSubscription({ periodEnd }), timeZone: "UTC" })).toBe(
       periodEnd.toISOString(),
+    );
+  });
+
+  it("reads again when a company pays for lessons again before either midnight", () => {
+    const back = NOW.getTime() + MS_PER_HOUR;
+
+    expect(nextChange({ companyReturns: [back], timeZone: "UTC" })).toBe(
+      new Date(back).toISOString(),
     );
   });
 

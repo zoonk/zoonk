@@ -10,7 +10,7 @@ type Setup = Awaited<ReturnType<typeof languageGoalFixture>>;
 
 async function finishLesson({ lessonId, userId }: { lessonId: string; userId: string }) {
   const { languageGoals } = await prisma.$transaction((tx) =>
-    completeLessonPlanItems(tx, { lessonId, now: new Date(), userId }),
+    completeLessonPlanItems(tx, { lessonId, now: new Date(), runOrganizationId: null, userId }),
   );
 
   scheduleLessonCanDos({ goals: languageGoals, lessonId, userId });

@@ -22,7 +22,9 @@ struct LessonChartView: View {
 
       plot
 
-      DataNote(source: chart.source, url: chart.sourceUrl.flatMap(URL.init(string:)))
+      DataNote(
+        source: chart.source, url: chart.sourceUrl.flatMap(URL.init(string:)),
+        fileId: chart.fileId, fileName: chart.fileName)
     }
     .onGeometryChange(for: Double.self) {
       $0.size.width

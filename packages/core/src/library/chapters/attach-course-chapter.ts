@@ -2,6 +2,12 @@ import "server-only";
 import { type CourseChapter, type CourseLevel, type TransactionClient, prisma } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getCourseCurriculumCacheTag } from "../../cache/tags";
+import {
+  CHAPTER_ORGANIZATION_SELECT,
+  COURSE_ORGANIZATION_SELECT,
+  getContentOrganizationId,
+  getCourseOrganizationId,
+} from "../_utils/content-organization";
 import { assertPlacementVisibility } from "../_utils/placement-visibility";
 
 /**
@@ -25,13 +31,23 @@ export async function attachChapterToCourse({
   skillIds?: readonly string[];
 }): Promise<CourseChapter & { kept: boolean }> {
   const [chapter, course] = await Promise.all([
-    prisma.chapter.findUniqueOrThrow({ where: { id: chapterId } }),
-    prisma.course.findUniqueOrThrow({ where: { id: courseId } }),
+    prisma.chapter.findUniqueOrThrow({
+      select: { ...CHAPTER_ORGANIZATION_SELECT, ownerId: true, visibility: true },
+      where: { id: chapterId },
+    }),
+    prisma.course.findUniqueOrThrow({
+      select: { ...COURSE_ORGANIZATION_SELECT, userId: true, visibility: true },
+      where: { id: courseId },
+    }),
   ]);
 
   assertPlacementVisibility({
-    child: chapter,
-    container: { ownerId: course.userId, visibility: course.visibility },
+    child: { ...chapter, organizationId: getContentOrganizationId(chapter) },
+    container: {
+      organizationId: getCourseOrganizationId(course),
+      ownerId: course.userId,
+      visibility: course.visibility,
+    },
   });
 
   const placement = await prisma.$transaction(async (tx) => {

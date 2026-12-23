@@ -19,6 +19,7 @@ import { describe, it } from "vitest";
  * data class or another parameter type, a constructor's parameters, or a class that is neither.
  */
 const REASONS: Record<string, string> = {
+  "core/data BrandRequestsStore.plan(write)": "Private: the store's own write.",
   "core/data DraftStore.follow(transition)":
     "SessionStore's own transition, run under the drafts' lock and awaited by it; no screen passes one.",
   "core/data DraftStore.launch(block)": "The store's own work on its scope, from other stores.",
@@ -59,6 +60,7 @@ const REASONS: Record<string, string> = {
   "feature/account RemindersViewModel.save(settle, write)":
     "Private: the view model's own write and its state reset after it.",
   "feature/account SignInViewModel.run(block)": "Private: the view model's own sign-in call.",
+  "feature/brands FollowViewModel.save(write)": "Private: the view model's own write.",
   "feature/exam MockRunnerViewModel.step(request)": "Private: the view model's own request.",
   "feature/onboarding FocusTestViewModel.save(action)": "Private: the view model's own save.",
   "feature/onboarding GoalSwitcherViewModel.pause(pause)":

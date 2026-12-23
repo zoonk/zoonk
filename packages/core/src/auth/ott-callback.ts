@@ -4,6 +4,7 @@ import { getAuthError } from "@zoonk/auth/errors";
 import { safeAsync } from "@zoonk/utils/error";
 import { LOCALE_COOKIE } from "@zoonk/utils/locale";
 import { getLocaleFromRequest } from "@zoonk/utils/locale-request";
+import { reportFailure } from "@zoonk/utils/logger";
 import { type NextRequest, after } from "next/server";
 import { trackLearnerEvents } from "../analytics/track-learner-event";
 import { getSafeAppRelativePath } from "./ott-redirect";
@@ -26,8 +27,8 @@ function getSafeNextPath(request: NextRequest): string | null {
   return getSafeAppRelativePath(request.nextUrl.searchParams.get("next"));
 }
 
-function getAuthErrorRedirect(request: NextRequest): string {
-  const params = new URLSearchParams({ error: "auth" });
+function getAuthErrorRedirect(request: NextRequest, error: "auth" | "failed"): string {
+  const params = new URLSearchParams({ error });
   const nextPath = getSafeNextPath(request);
 
   if (nextPath) {
@@ -38,8 +39,8 @@ function getAuthErrorRedirect(request: NextRequest): string {
 }
 
 /** Back to login with its notice: Zoonk's login waits for a press there, so a failing login can't loop. */
-function authFailure(request: NextRequest): Response {
-  return redirectTo(getAuthErrorRedirect(request));
+export function authFailure(request: NextRequest, error: "auth" | "failed" = "auth"): Response {
+  return redirectTo(getAuthErrorRedirect(request, error));
 }
 
 function isValidLoginState({
@@ -73,7 +74,9 @@ export async function verifyOneTimeTokenCallback(request: NextRequest): Promise<
       return authFailure(request);
     }
 
-    throw error;
+    // What a guest made is moved in one transaction, so it's still theirs for the next try.
+    reportFailure("Finishing a sign-in failed", { error });
+    return authFailure(request, "failed");
   }
 
   const headers = new Headers({ Location: getSafeNextPath(request) ?? AUTH_SUCCESS_REDIRECT });

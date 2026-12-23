@@ -3,7 +3,7 @@ import { prisma } from "@zoonk/db";
 import { studyGoalAt } from "../learner/_utils/goal-time-zone";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { reuseLessonsAsk } from "../lookahead/_utils/lessons-asked";
-import { getSession } from "../users/get-session";
+import { getLearnerSession } from "../users/get-session";
 import { loadGoalNext } from "./_utils/goal-agenda";
 import { type PrepareGoalNextInput, type PrepareGoalNextResult } from "./stop-action-contract";
 
@@ -40,7 +40,7 @@ export async function prepareGoalNext(input: PrepareGoalNextInput): Promise<Prep
 
   const [lessonsAskedAt, session] = await Promise.all([
     reuseLessonsAsk(prisma, { goalId: goal.id, now: new Date() }),
-    getSession(),
+    getLearnerSession(),
   ]);
 
   return lessonsAskedAt === null

@@ -20,6 +20,12 @@ import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { linkGuestAccount } from "../../../../auth/src/guests/link-guest-account";
+import {
+  companyLearner,
+  companyLesson,
+  payingCompany,
+  setAiPrice,
+} from "../../_test-utils/company-learner";
 import { mockAccountSession } from "../../_test-utils/mock-session";
 import { mistakeListInputSchema } from "../../mistakes/contract";
 import { listCurrentUserMistakes } from "../../mistakes/list-current-user-mistakes";
@@ -40,6 +46,11 @@ function signIn(user: User, { isAnonymous = false }: { isAnonymous?: boolean } =
   mockAccountSession({ expiresAt: SESSION_ENDS_AT, isAnonymous, signedInAt: SIGNED_IN_AT, user });
 }
 
+async function readGoalCompanies() {
+  const summary = await getLearnerSummary();
+  return new Map(summary?.goals.map(({ company, id }) => [id, company]));
+}
+
 async function learnerWithGoal(attrs: Partial<Parameters<typeof goalFixture>[0]> = {}) {
   const user = await userFixture();
   const goal = await goalFixture({ timezone: "UTC", userId: user.id, ...attrs });
@@ -56,6 +67,7 @@ describe(getLearnerSummary, () => {
 
   afterEach(() => {
     vi.useRealTimers();
+    vi.unstubAllEnvs();
   });
 
   it("opens the guest's lesson and mistakes after sign-up without a goal", async () => {
@@ -121,6 +133,64 @@ describe(getLearnerSummary, () => {
     await startedStop({ goalId: goal.id, stopKey });
 
     await expect(getLearnerSummary()).resolves.toMatchObject({ next: before?.next });
+  });
+
+  it("names the company a goal was started with, and when its lessons are back", async () => {
+    setAiPrice();
+
+    const [open, full] = await Promise.all([payingCompany(), payingCompany({ limit: 49.35 })]);
+    const lesson = await companyLesson({ organizationId: full.organizationId });
+
+    const { goal, user } = await companyLearner({
+      lessonIds: [lesson.id],
+      organizationId: full.organizationId,
+    });
+
+    const [own, other] = await Promise.all([
+      goalFixture({ timezone: "UTC", userId: user.id }),
+      goalFixture({ organizationId: open.organizationId, timezone: "UTC", userId: user.id }),
+      prisma.brandPerson.create({
+        data: { consentedAt: NOW, organizationId: open.organizationId, userId: user.id },
+      }),
+    ]);
+
+    signIn(user);
+
+    const { name, slug } = full.organization;
+    const backAt = full.subscription.periodEnd?.getTime();
+
+    await expect(readGoalCompanies()).resolves.toStrictEqual(
+      new Map([
+        [own.id, null],
+        [goal.id, { color: "#2f6f4f", lessonsBackAt: backAt, logo: null, name, slug }],
+        [other.id, expect.objectContaining({ lessonsBackAt: null, name: open.organization.name })],
+      ]),
+    );
+
+    // A job's plan the company doesn't pay for was never on its bill.
+    const opening = await prisma.brandOpening.create({
+      data: {
+        applyUrl: "https://halden.example/apply",
+        organizationId: full.organizationId,
+        slug: "mechanic",
+        title: "Mechanic",
+      },
+    });
+
+    await prisma.goal.update({ data: { brandOpeningId: opening.id }, where: { id: goal.id } });
+
+    const unpaid = await readGoalCompanies();
+
+    expect(unpaid.get(goal.id)).toMatchObject({ lessonsBackAt: null, name });
+
+    await prisma.brandSite.update({
+      data: { removedAt: NOW },
+      where: { organizationId: full.organizationId },
+    });
+
+    const removed = await readGoalCompanies();
+
+    expect(removed.get(goal.id)).toBeNull();
   });
 
   it("reads a guest's identity, tier and sound choice without writing", async () => {

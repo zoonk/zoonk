@@ -71,8 +71,8 @@ async function moveUsageRecords({ guestUserId, transaction, userId }: GuestLinkC
       WHERE user_id = ${guestUserId}::uuid
       RETURNING *
     )
-    INSERT INTO usage_records (id, user_id, kind, target_id, generated, cost_micros, guest_spend_micros, seconds, created_at, counted_at)
-    SELECT id, ${userId}::uuid, kind, target_id, generated, cost_micros, guest_spend_micros, seconds, created_at, counted_at
+    INSERT INTO usage_records (id, user_id, kind, target_id, generated, cost_micros, guest_spend_micros, seconds, created_at, counted_at, sponsor_organization_id)
+    SELECT id, ${userId}::uuid, kind, target_id, generated, cost_micros, guest_spend_micros, seconds, created_at, counted_at, sponsor_organization_id
     FROM guest_rows
     ORDER BY kind, target_id
     ON CONFLICT (user_id, kind, target_id) DO UPDATE
@@ -90,13 +90,15 @@ async function moveLearnerSources({ guestUserId, transaction, userId }: GuestLin
       WHERE user_id = ${guestUserId}::uuid
       RETURNING *
     )
-    INSERT INTO learner_sources (id, user_id, source_id, origin, created_at)
-    SELECT id, ${userId}::uuid, source_id, origin, created_at
+    INSERT INTO learner_sources (id, user_id, source_id, origin, organization_ids, created_at)
+    SELECT id, ${userId}::uuid, source_id, origin, organization_ids, created_at
     FROM guest_rows
     ORDER BY source_id
     ON CONFLICT (user_id, source_id) DO UPDATE
-    SET origin = EXCLUDED.origin
-    WHERE EXCLUDED.origin = 'upload' AND learner_sources.origin <> 'upload'
+    SET origin = CASE WHEN EXCLUDED.origin = 'upload' THEN EXCLUDED.origin ELSE learner_sources.origin END,
+      organization_ids = ARRAY(
+        SELECT DISTINCT unnest(learner_sources.organization_ids || EXCLUDED.organization_ids)
+      )
   `;
 }
 
@@ -250,6 +252,27 @@ async function moveLearnerLanguages({ guestUserId, transaction, userId }: GuestL
   `;
 }
 
+/** Both sides' ties to a company become one; the goal the guest was just on stays the current one there. */
+async function moveBrandPeople({ guestUserId, transaction, userId }: GuestLinkContext) {
+  await transaction.$executeRaw`
+    WITH guest_rows AS (
+      DELETE FROM brand_people
+      WHERE user_id = ${guestUserId}::uuid
+      RETURNING *
+    )
+    INSERT INTO brand_people (organization_id, user_id, consented_at, followed_at, news_seen_at, current_goal_id, created_at, updated_at)
+    SELECT organization_id, ${userId}::uuid, consented_at, followed_at, news_seen_at, current_goal_id, created_at, now()
+    FROM guest_rows
+    ORDER BY organization_id
+    ON CONFLICT (organization_id, user_id) DO UPDATE SET
+      consented_at = COALESCE(brand_people.consented_at, EXCLUDED.consented_at),
+      followed_at = COALESCE(brand_people.followed_at, EXCLUDED.followed_at),
+      news_seen_at = GREATEST(brand_people.news_seen_at, EXCLUDED.news_seen_at),
+      current_goal_id = COALESCE(EXCLUDED.current_goal_id, brand_people.current_goal_id),
+      updated_at = now()
+  `;
+}
+
 export async function moveKeyedRows(context: GuestLinkContext) {
   await moveLearnerSkills(context);
   await moveMilestones(context);
@@ -265,4 +288,5 @@ export async function moveKeyedRows(context: GuestLinkContext) {
   await moveLearnerMindMaps(context);
   await moveSavedLessons(context);
   await moveLearnerLanguages(context);
+  await moveBrandPeople(context);
 }

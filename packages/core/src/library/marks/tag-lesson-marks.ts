@@ -17,6 +17,7 @@ import {
   readSavedLessonMap,
 } from "../lessons/lesson-map";
 import { toPreparedVersion } from "../lessons/lesson-versions";
+import { type PrivateTo, toPrivateTo } from "../private-to";
 import {
   type SavedStepMarks,
   isTaggedScreen,
@@ -28,7 +29,11 @@ import {
 export type LessonIconRequest = { forIdea: boolean; need: IconNeed; usedFor: string };
 
 /** `contentScope` is the lesson's, so its icon calls keep a private lesson's data protections. */
-export type TaggedLesson = { contentScope: "personal" | "shared"; requests: LessonIconRequest[] };
+export type TaggedLesson = {
+  contentScope: "personal" | "shared";
+  readers: PrivateTo;
+  requests: LessonIconRequest[];
+};
 
 type TaggedStep = { id: string; marks: SavedStepMarks | null; screen: MarksScreen };
 
@@ -37,6 +42,7 @@ async function findLessonToTag(lessonId: string) {
     select: {
       id: true,
       language: true,
+      organizationId: true,
       ownerId: true,
       stagedSummary: true,
       steps: {
@@ -47,6 +53,7 @@ async function findLessonToTag(lessonId: string) {
       summary: true,
       targetLanguage: true,
       title: true,
+      visibility: true,
     },
     where: { id: lessonId },
   });
@@ -224,12 +231,13 @@ export async function tagLessonMarks({
     return null;
   }
 
-  const contentScope = lesson.ownerId ? "personal" : "shared";
+  const contentScope = lesson.visibility === "private" ? "personal" : "shared";
+  const readers = toPrivateTo(lesson);
   const steps = toTaggedSteps(lesson);
   const map = readSavedLessonMap(lesson.summary);
 
   if (steps.every((step) => step.marks)) {
-    return { contentScope, requests: collectRequests({ ideas: map?.ideas ?? [], steps }) };
+    return { contentScope, readers, requests: collectRequests({ ideas: map?.ideas ?? [], steps }) };
   }
 
   const { data } = await tagLesson({
@@ -252,6 +260,7 @@ export async function tagLessonMarks({
 
   return {
     contentScope,
+    readers,
     requests: collectRequests({ ideas: markedMap?.ideas ?? [], steps: tagged }),
   };
 }

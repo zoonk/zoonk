@@ -1,10 +1,13 @@
-import { openRenamedEntriesOnReturn } from "@/app/[lang]/(app)/(onboarding)/start/renamed-entries";
-import { getBrowserApiUrl } from "@/lib/browser-api-url";
-import { noteAppWritesSent } from "@/lib/http/app-write-ledger";
-import { noteRouterTransition } from "@/lib/http/refresh-stale-pages";
-import { noteStudyNavigation, trackUserActivation } from "@/lib/lessons/wait-for-user-activation";
 import { waitForSharedProperties } from "@zoonk/core/analytics/posthog-browser";
 import { startSentryAfterPageLoad } from "@zoonk/core/analytics/sentry-browser";
+import { getBrowserApiUrl } from "@zoonk/learner-web/lib/browser-api-url";
+import { noteAppWritesSent } from "@zoonk/learner-web/lib/http/app-write-ledger";
+import { noteRouterTransition } from "@zoonk/learner-web/lib/http/refresh-stale-pages";
+import {
+  noteStudyNavigation,
+  trackUserActivation,
+} from "@zoonk/learner-web/lib/lessons/wait-for-user-activation";
+import { openRenamedEntriesOnReturn } from "@zoonk/learner-web/onboarding/renamed-entries";
 import { noteNavigationStart } from "@zoonk/utils/page-visit";
 import { watchRelease } from "@zoonk/utils/release";
 import { initBotId } from "botid/client/core";

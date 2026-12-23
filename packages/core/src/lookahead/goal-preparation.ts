@@ -16,6 +16,9 @@ import {
 
 const BLOCKS_AHEAD = 2;
 
+/** The one being studied and the one after it. */
+const COMPANY_LESSONS = 2;
+
 export type GoalPreparation = SessionPreparation & { mockAhead: boolean };
 
 const isTodo = (item: PathItem) => item.status === "todo";
@@ -49,6 +52,34 @@ function isMockAhead({ block, facts }: { block: PathBlock<PathItem>; facts: Path
 }
 
 /**
+ * A company's plan is short and each lesson is paid for once, so only the lesson after the one being
+ * studied is written ahead, never one nobody may reach. A guest gets the one they're about to start.
+ */
+async function prepareCompanyPlan({
+  facts,
+  guest,
+}: {
+  facts: PathFacts;
+  guest: boolean;
+}): Promise<GoalPreparation> {
+  const left = facts.items.filter((item) => item.kind === "lesson" && isTodo(item));
+  const next = left.slice(0, COMPANY_LESSONS);
+  const states = await getLessonGenerationStates(next.flatMap((item) => item.lessonId ?? []));
+  const isWritten = states.get(next[0]?.lessonId ?? "")?.status === "ready";
+  const reached = isWritten || countStudied(facts.items) > 0 ? next : next.slice(0, 1);
+
+  const lessons = reached.filter((item) => !item.facts?.firstStop);
+  const planned = (guest ? lessons.slice(0, 1) : lessons).flatMap((item) => item.lessonId ?? []);
+
+  return {
+    ...NOTHING_TO_PREPARE,
+    lessonIds: guest ? planned : filterUnwritten({ lessonIds: planned, states }),
+    mockAhead: false,
+    plannedLessonIds: planned,
+  };
+}
+
+/**
  * What a goal needs written so that finishing a block rarely meets a wait: the current block's
  * lessons now, the first lesson of each of the next two blocks in the background, the topics to
  * outline for those blocks, and a mock's paper when one comes next. A guest gets the one lesson
@@ -73,6 +104,11 @@ export async function listGoalPreparation({
   }
 
   const guest = tier === "guest";
+
+  if (goal.organizationId) {
+    return prepareCompanyPlan({ facts, guest });
+  }
+
   const [current, ...following] = listBlocksLeft(facts);
   const ahead = guest ? [] : following.slice(0, BLOCKS_AHEAD);
   const open = current?.lessons.filter(isTodo) ?? [];

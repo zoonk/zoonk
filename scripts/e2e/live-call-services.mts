@@ -8,12 +8,16 @@ import { startLiveCallApi } from "./live-call-api.mts";
 import { startLiveCallTestProvider } from "./live-call-provider-bridge.mts";
 
 /**
- * `pnpm e2e:main`, in any checkout with its own E2E database. CI's `e2e:suite` passes `--prebuilt`:
- * its job migrated the database and restored both apps from turbo's cache first (`e2e-main.yml`).
+ * `pnpm e2e:main` and `pnpm e2e:sites`, in any checkout with its own E2E database. CI passes
+ * `--prebuilt`: its job migrated the database and built or restored both apps first.
  */
 const repository = resolve(import.meta.dirname, "../..");
 const prebuilt = process.argv.includes("--prebuilt");
-const playwrightArgs = process.argv.slice(2).filter((arg) => arg !== "--prebuilt");
+const app = process.argv.includes("--sites") ? "sites" : "main";
+
+const playwrightArgs = process.argv
+  .slice(2)
+  .filter((arg) => arg !== "--prebuilt" && arg !== "--sites");
 
 /** Unallocated port range below macOS's 49152 ephemeral range: 4,000 even/odd pairs. */
 const CHECKOUT_PORT_BASE = 41_000;
@@ -21,7 +25,7 @@ const CHECKOUT_PORT_PAIRS = 4000;
 const DETERMINISTIC_PAIR_ATTEMPTS = 16;
 
 if (process.env.CODEX_SANDBOX && process.env.CODEX_SANDBOX !== "none") {
-  throw new Error("Refusing Main E2E startup under the restricted sandbox.");
+  throw new Error("Refusing E2E startup under the restricted sandbox.");
 }
 
 const bridge = await startLiveCallTestProvider();
@@ -165,12 +169,12 @@ async function build(): Promise<boolean> {
       "turbo",
       "run",
       "build:e2e",
-      // Build one app at a time locally so Main and API don't double peak RAM and cores inside one queue slot.
+      // Build one app at a time locally so two apps don't double peak RAM and cores inside one queue slot.
       ...(process.env.CI ? [] : ["--concurrency=1"]),
       // The build bakes in this checkout's ports and E2E env, so no other machine can replay it.
       "--cache=local:rw",
       "--filter",
-      "main",
+      app,
       "--filter",
       "api",
       "--env-mode=loose",
@@ -194,7 +198,7 @@ async function runMain() {
     const api = await startLiveCallApi({ port: Number(new URL(urls.api).port), repository });
 
     try {
-      await run({ args: ["--filter", "main", "e2e", ...playwrightArgs] });
+      await run({ args: ["--filter", app, "e2e", ...playwrightArgs] });
     } finally {
       await api.close();
     }

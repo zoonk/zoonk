@@ -9,7 +9,9 @@ import { prisma } from "@zoonk/db";
 import { getHashedUuid } from "@zoonk/utils/hashed-uuid";
 import { type RefusedUsage } from "../../../entitlements/contract";
 import { runMetered } from "../../../entitlements/run-metered";
-import { getSession } from "../../../users/get-session";
+import { toLearnerScope } from "../../../learner/_utils/learner-scope";
+import { getLearnerSession } from "../../../users/get-session";
+import { opensHere } from "../../_utils/opens-here";
 import { stepsPlayableBy } from "../../lessons/lesson-versions";
 import { parseStepContent } from "../../steps/contract/step-contract";
 import { type ActivityStepContent } from "../activity-templates";
@@ -176,7 +178,7 @@ export async function hintActivityStep({
   input: ActivityHintInput;
   stepId: string;
 }): Promise<HintActivityStepResult> {
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };
@@ -200,7 +202,7 @@ export async function hintActivityStep({
     where: { id: stepId, kind: "activity", ...stepsPlayableBy(userId) },
   });
 
-  if (!step) {
+  if (!step || !(await opensHere(toLearnerScope(session), { id: step.lessonId, kind: "lesson" }))) {
     return { status: "notFound" };
   }
 
@@ -239,6 +241,7 @@ export async function hintActivityStep({
         taught,
         work: inputs.work,
       }),
+    subject: { lessonId: step.lessonId },
   });
 
   if (result.status !== "ready") {

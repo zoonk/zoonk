@@ -3,6 +3,7 @@ import { describeParseError, usageError } from "./errors.ts";
 import { exampleMindMapsCommand } from "./example-mind-maps.ts";
 import { fixTarget, readJsonObject, requireReason } from "./fix-arguments.ts";
 import { commandUsage } from "./help.ts";
+import { type ApiRequest } from "./http.ts";
 import { type LessonActivitiesCommand, lessonActivitiesCommand } from "./lesson-activities.ts";
 import { type Note, proposalNote, revertNote, withdrawalNote } from "./notes.ts";
 import { type OutputShape } from "./output.ts";
@@ -15,10 +16,6 @@ import {
 } from "./query-options.ts";
 import { languagePlanSizeRepair } from "./repair-commands.ts";
 import { sampleOpeningsCommand } from "./sample-openings.ts";
-
-export type ApiRequest =
-  | { method: "GET"; path: string }
-  | { body: Record<string, unknown>; method: "POST"; path: string };
 
 export type Command =
   | { name: "help" }

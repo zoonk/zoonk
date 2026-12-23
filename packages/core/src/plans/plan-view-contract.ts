@@ -92,6 +92,8 @@ export type PlanView = {
   placementTest?: z.infer<typeof planPlacementTestSchema> | null;
   planId: string;
   ready: boolean;
+  /** False for a plan with no link to share. Missing from an older API, whose every plan has one. */
+  shareable?: boolean;
   steering: {
     difficultyBias: DifficultyBias;
     lessonsStudied: number;

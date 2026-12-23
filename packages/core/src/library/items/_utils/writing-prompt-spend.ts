@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import {
   claimGuestSpend,
+  findGuestHome,
   fitsGuestSpend,
   readGuestSpentMicros,
 } from "../../../entitlements/_utils/guest-spend-budget";
@@ -20,7 +21,7 @@ export async function canFundWritingPrompts(userId: string, count: number): Prom
     (!user.isAnonymous ||
       fitsGuestSpend({
         costMicros: count * PROMPT_COST_MICROS,
-        spentMicros: await readGuestSpentMicros(new Date()),
+        spentMicros: await readGuestSpentMicros(new Date(), await findGuestHome(prisma, userId)),
       })),
   );
 }
@@ -61,6 +62,7 @@ function reserveWritingPromptSpend({
     const allowed = await claimGuestSpend({
       costMicros: count * PROMPT_COST_MICROS,
       now: new Date(),
+      organizationId: await findGuestHome(transaction, userId),
       transaction,
     });
 

@@ -6,8 +6,8 @@ import { getPnpmCommand, runForegroundCommand } from "../dev/process.mts";
 
 const app = process.argv[2];
 
-if (app !== "main" && app !== "api") {
-  throw new Error("Usage: node prepare-catalogs.mts <main|api>");
+if (app !== "main" && app !== "api" && app !== "sites") {
+  throw new Error("Usage: node prepare-catalogs.mts <main|api|sites>");
 }
 
 const pnpm = getPnpmCommand(process.env);

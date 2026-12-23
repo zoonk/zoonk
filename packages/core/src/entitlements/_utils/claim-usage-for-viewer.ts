@@ -5,6 +5,7 @@ import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learne
 import { type UsageDecision } from "../contract";
 import { claimUsageInTransaction } from "./claim-usage-in-transaction";
 import { type EntitlementViewer } from "./entitlement-viewer";
+import { type ClaimSubject } from "./find-sponsor";
 import { refreshLiveCallViewer } from "./live-call-viewer";
 import { reserveLiveCall } from "./reserve-live-call";
 import { lockUsageForViewer } from "./usage-lock";
@@ -16,6 +17,7 @@ type ClaimInput = {
   kind: UsageKind;
   now: Date;
   seconds?: number;
+  subject?: ClaimSubject;
   targetId: string;
   viewer: EntitlementViewer;
 };
@@ -34,6 +36,7 @@ export function claimUsageRecordForViewer({
   kind,
   now,
   seconds,
+  subject,
   targetId,
   viewer,
 }: ClaimInput): Promise<{ decision: UsageDecision; recorded: boolean }> {
@@ -46,6 +49,7 @@ export function claimUsageRecordForViewer({
       now,
       preparing,
       seconds,
+      subject,
       targetId,
       transaction,
       tutorRevision,

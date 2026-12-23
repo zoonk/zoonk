@@ -1,11 +1,11 @@
 import { type FeatureSlug, getFeatureHref } from "@/lib/public/marketing-pages";
 import { FEATURE_LOOKS } from "@/lib/public/tones";
+import { Field, Headline } from "@zoonk/ui/components/poster-field";
 import { PosterRail } from "@zoonk/ui/components/poster-rail";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
 import { getFeatureNames } from "./marketing-names";
-import { Cast, Piece, Poster } from "./poster";
-import { Field, Headline } from "./poster-field";
+import { Cast, Piece, Poster } from "./poster-art";
 import { MapPiece } from "./poster-map";
 
 /** What lies on each feature's poster: the product at work, 350 wide, under its two lines of words. */

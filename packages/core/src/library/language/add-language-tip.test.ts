@@ -11,8 +11,8 @@ import {
   signInApprover,
   signInProposer,
   skilledLanguageLesson,
-} from "../../staff/content-fixes/_test-utils/content-fix-steps";
-import { proposeContentFix } from "../../staff/content-fixes/propose-content-fix";
+} from "../../content-fixes/_test-utils/content-fix-steps";
+import { proposeContentFix } from "../../content-fixes/propose-content-fix";
 import { readLessonActivitiesJob } from "../../staff/lesson-activities";
 import { readLessonActivitiesProposal } from "../../staff/lesson-activity-proposals";
 import { advanceLessonActivity, finishLessonActivity } from "../../staff/lesson-activity-runs";

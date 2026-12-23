@@ -33,7 +33,13 @@ describe(waitForGraphInputs, () => {
       await expect(
         waitForGraphInputs({
           initial,
-          scope: { generalGoal: "Accounting", language: "en", ownerId: null, targetLanguage: null },
+          scope: {
+            generalGoal: "Accounting",
+            language: "en",
+            ownerId: null,
+            targetLanguage: null,
+            teamId: null,
+          },
         }),
       ).resolves.toStrictEqual(initial);
 
@@ -58,7 +64,13 @@ describe(waitForGraphInputs, () => {
 
     await waitForGraphInputs({
       initial,
-      scope: { generalGoal: "Accounting", language: "en", ownerId: null, targetLanguage: null },
+      scope: {
+        generalGoal: "Accounting",
+        language: "en",
+        ownerId: null,
+        targetLanguage: null,
+        teamId: null,
+      },
     });
 
     expect(sleep).toHaveBeenCalledTimes(9);

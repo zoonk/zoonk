@@ -1,8 +1,8 @@
-import { routing } from "@/i18n/routing";
 import {
   PAGE_SHARE_CARD_PATHS,
   createPageOpenGraphImage,
 } from "@/lib/metadata/page-opengraph-image";
+import { routing } from "@zoonk/learner-web/i18n/routing";
 import { DEFAULT_LOCALE, isValidLocale } from "@zoonk/utils/locale";
 
 /**

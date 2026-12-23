@@ -13,6 +13,7 @@ import {
   inLearnerScript,
 } from "../../language/reading-script/_utils/learner-script";
 import { getActivityDay } from "../../learner/_utils/activity-day";
+import { getLearnerScope } from "../../learner/_utils/learner-scope";
 import { getNextMidnight } from "../../learner/_utils/local-time";
 import { readGoalMissionPicks, readGoalNext, readStudyZone } from "../../learner/facts/goal-next";
 import { readLessonStates } from "../../learner/facts/lesson-states";
@@ -146,6 +147,7 @@ async function readAdmittedToday({
   timeZone?: string;
 }): Promise<GoalTodayResult> {
   const { userId } = owned;
+  const learner = await getLearnerScope();
   const { displayName, id, kind, title } = owned.goal;
   const [zone, now] = await Promise.all([readStudyZone(userId, id, timeZone), getRequestInstant()]);
   const goal = { ...owned.goal, timezone: zone };
@@ -154,7 +156,7 @@ async function readAdmittedToday({
   const [next, picks, week, progress, notices, firstBlockFinished] = await Promise.all([
     readGoalNext(userId, id, zone),
     readGoalMissionPicks(userId, id, zone),
-    readLearnerWeek(userId, toIsoDate(today)),
+    readLearnerWeek(userId, toIsoDate(today), learner?.organizationId),
     loadProgress({ now, owned, timeZone: zone, today }),
     loadNotices({ goal, today }),
     kind === "exam" ? hasFinishedBlock(userId, id) : true,

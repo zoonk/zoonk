@@ -9,7 +9,7 @@ import {
 import { readSavedLessonIds } from "../learner/facts/saved-lessons";
 import { getOwnedGoal } from "../learner/get-owned-goal";
 import { startableLessonWhere } from "../lesson-player/_utils/lesson-rows";
-import { getSession } from "../users/get-session";
+import { getLearnerSession } from "../users/get-session";
 import { loadSkillGroups } from "../view-models/syllabus/_utils/load-syllabus";
 import { groupCompletedLessons } from "./_utils/completed-lesson-groups";
 import { completedLessonRuns } from "./_utils/completed-lesson-runs";
@@ -38,7 +38,7 @@ export async function listCurrentUserCompletedLessons(
 ): Promise<CurrentUserCompletedLessons> {
   "use cache: private";
 
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };
@@ -61,6 +61,7 @@ export async function listCurrentUserCompletedLessons(
 
   const runs = completedLessonRuns({
     goalId: goal ? sql`${goal.id}::uuid` : null,
+    organizationId: session.site?.organizationId,
     userId: sql`${userId}::uuid`,
   });
 
@@ -98,7 +99,7 @@ export async function listCurrentUserCompletedLessons(
       LEFT JOIN library_chapters chapter ON chapter.id = latest.home_chapter_id
       ORDER BY latest.ended_at DESC, latest.lesson_id`,
     goal ? loadSkillGroups(goal) : null,
-    readSavedLessonIds(userId),
+    readSavedLessonIds(userId, session.site?.organizationId),
   ]);
 
   const { filter, keys } = goal

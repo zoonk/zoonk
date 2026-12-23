@@ -14,9 +14,13 @@ const membership = {
 
 /**
  * Each course opens the newest active goal that started from or follows any of its editions. An
- * exam does not follow its subject courses, nor a bounded question its wider public field.
+ * exam does not follow its subject courses, nor a bounded question its wider public field. A goal
+ * started with a company is apart from the learner's own, whatever course both follow.
  */
-export async function getCourseGoalIds(db: TransactionClient, userId: string) {
+export async function getCourseGoalIds(
+  db: TransactionClient,
+  { organizationId, userId }: { organizationId: string | null; userId: string },
+) {
   const goals = await db.goal.findMany({
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     select: {
@@ -30,6 +34,7 @@ export async function getCourseGoalIds(db: TransactionClient, userId: string) {
     where: {
       OR: [{ primaryCourseId: { not: null } }, { sourceCourseId: { not: null } }],
       kind: { not: "explain" },
+      organizationId,
       status: "active",
       userId,
     },

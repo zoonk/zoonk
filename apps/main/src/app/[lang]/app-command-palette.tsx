@@ -1,7 +1,10 @@
 "use client";
 
-import { getLearnerSummaryState, subscribeToLearnerSummary } from "@/lib/learner/learner-store";
-import { hasSessionHint } from "@/lib/learner/session-hint";
+import {
+  getLearnerSummaryState,
+  subscribeToLearnerSummary,
+} from "@zoonk/learner-web/lib/learner/learner-store";
+import { hasSessionHint } from "@zoonk/learner-web/lib/learner/session-hint";
 import { useShortcut } from "@zoonk/ui/hooks/use-keyboard";
 import {
   listenForCommandPaletteRequest,

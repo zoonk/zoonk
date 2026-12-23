@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "build": "next build",
+    "build": "next build && tsx ../../packages/page-markdown/src/after-build.mts src/lib/markdown-site.ts",
     "build:clear": "node ../../scripts/dev/build-output.mts .next",
     "dev": "node ../../scripts/dev/run-service.mts blog",
     "dev:app": "next dev",
@@ -15,6 +15,7 @@
   "dependencies": {
     "@next/third-parties": "catalog:",
     "@vercel/analytics": "catalog:",
+    "@zoonk/page-markdown": "workspace:*",
     "@zoonk/ui": "workspace:*",
     "@zoonk/utils": "workspace:*",
     "botid": "1.5.16",
@@ -33,6 +34,7 @@
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@zoonk/tsconfig": "workspace:*",
+    "tsx": "catalog:",
     "typescript": "catalog:"
   }
 }

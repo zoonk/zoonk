@@ -1,6 +1,6 @@
 import "server-only";
-import { getAppLocale } from "@/i18n/locale";
 import { sceneLabels, sceneView } from "@zoonk/core/library/activities/templates/scene";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import {
   activityContentFixtures,
   regionPractice,

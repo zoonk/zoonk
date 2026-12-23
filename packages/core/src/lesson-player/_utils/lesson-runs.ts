@@ -2,20 +2,17 @@ import "server-only";
 import {
   AnyNull,
   type Attempt,
-  DbNull,
   type LearningEvent,
   type TransactionClient,
   prisma,
+  sql,
 } from "@zoonk/db";
 import { getString } from "@zoonk/utils/json";
 import { LESSON_PROGRESS_WINDOW_MS, stepsOfVersion } from "../../library/lessons/lesson-versions";
 import { CAPSULE_LEDGER_KIND } from "../../milestones/award-milestones";
 import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
 
-/** Runs older than the counted lesson-time limit must restart rather than resume. */
-const RUN_RESUME_WINDOW_MS = 1_800_000;
-
-const LESSON_RUN_KINDS = ["lesson", "review"] as const satisfies LearningEvent["kind"][];
+export const LESSON_RUN_KINDS = ["lesson", "review"] as const satisfies LearningEvent["kind"][];
 
 /** Capsule reviews name their lesson but don't complete a lesson run. */
 export const NOT_A_CAPSULE = {
@@ -34,12 +31,14 @@ export function getRunStudySessionId(run: Pick<LearningEvent, "contentIds">): st
 /** Returns null for another learner's run or a run of another lesson. */
 export async function findLessonRun({
   client = prisma,
+  organizationId,
   lessonId,
   runId,
   userId,
 }: {
   lessonId: string;
   runId: string;
+  organizationId?: string;
   userId: string;
   client?: TransactionClient;
 }): Promise<LearningEvent | null> {
@@ -47,8 +46,46 @@ export async function findLessonRun({
     where: { id: runId, kind: { in: [...LESSON_RUN_KINDS] }, userId },
   });
 
-  return run && getRunLessonId(run) === lessonId ? run : null;
+  if (!run || getRunLessonId(run) !== lessonId) {
+    return null;
+  }
+
+  if (!organizationId) {
+    return run;
+  }
+
+  const goal =
+    run.goalId &&
+    (await client.goal.findFirst({
+      select: { id: true },
+      where: { id: run.goalId, organizationId, userId },
+    }));
+
+  return goal ? run : null;
 }
+
+/**
+ * On a company's site, only what was started with that company counts: the goals whose runs do.
+ * Undefined everywhere else, where every run does.
+ */
+export async function findCountedGoals(
+  client: Pick<TransactionClient, "goal">,
+  { organizationId, userId }: RunsOf,
+): Promise<string[] | undefined> {
+  if (!organizationId) {
+    return undefined;
+  }
+
+  const goals = await client.goal.findMany({
+    select: { id: true },
+    where: { organizationId, userId },
+  });
+
+  return goals.map((goal) => goal.id);
+}
+
+/** Whose runs, and on a company's site which company's. */
+export type RunsOf = { organizationId?: string | null; userId: string };
 
 /** Locks against completion; returns false once finished so late grades cannot record an answer. */
 export async function lockOpenRun(transaction: TransactionClient, runId: string): Promise<boolean> {
@@ -88,19 +125,16 @@ export async function hasAnswerSince(
 /** Internal: `userId` comes from the session. */
 export async function hasFinishedLesson({
   lessonId,
-  userId,
-}: {
-  lessonId: string;
-  userId: string;
-}): Promise<boolean> {
+  ...learner
+}: RunsOf & { lessonId: string }): Promise<boolean> {
+  const goalIds = await findCountedGoals(prisma, learner);
+
   const run = await prisma.learningEvent.findFirst({
     select: { id: true },
     where: {
+      ...lessonRunsWhere({ goalIds, lessonId, userId: learner.userId }),
       ...NOT_A_CAPSULE,
-      contentIds: { equals: lessonId, path: ["lessonId"] },
       endedAt: { not: null },
-      kind: { in: [...LESSON_RUN_KINDS] },
-      userId,
     },
   });
 
@@ -111,15 +145,15 @@ export async function hasFinishedLesson({
 export async function listFinishedLessonIds({
   client = prisma,
   lessonIds,
+  organizationId,
   userId,
-}: {
-  client?: TransactionClient;
-  lessonIds: readonly string[];
-  userId: string;
-}): Promise<Set<string>> {
+}: RunsOf & { client?: TransactionClient; lessonIds: readonly string[] }): Promise<Set<string>> {
   if (lessonIds.length === 0) {
     return new Set();
   }
+
+  const goalIds = await findCountedGoals(client, { organizationId, userId });
+  const counted = goalIds ? sql`AND run.goal_id = ANY(${goalIds}::uuid[])` : sql``;
 
   const rows = await client.$queryRaw<{ lessonId: string }[]>`
     SELECT lesson.id AS "lessonId" FROM unnest(${[...lessonIds]}::text[]) AS lesson(id)
@@ -129,6 +163,7 @@ export async function listFinishedLessonIds({
         AND run.content_ids @> jsonb_build_object('lessonId', lesson.id)
         AND run.kind::text = ANY(${[...LESSON_RUN_KINDS]}::text[])
         AND run.ended_at IS NOT NULL
+        ${counted}
         AND (run.lesson_kind IS NULL OR run.lesson_kind <> ${CAPSULE_LEDGER_KIND})
     )
   `;
@@ -137,51 +172,29 @@ export async function listFinishedLessonIds({
 }
 
 /** The learner's latest unfinished run of a lesson, however long ago it started. */
-export function findOpenLessonRun({ lessonId, userId }: { lessonId: string; userId: string }) {
+export async function findOpenLessonRun({ lessonId, ...learner }: RunsOf & { lessonId: string }) {
+  const goalIds = await findCountedGoals(prisma, learner);
+
   return prisma.learningEvent.findFirst({
     orderBy: { startedAt: "desc" },
     select: { startedAt: true },
-    where: {
-      contentIds: { equals: lessonId, path: ["lessonId"] },
-      endedAt: null,
-      kind: { in: [...LESSON_RUN_KINDS] },
-      userId,
-    },
-  });
-}
-
-function resumableSince(now: Date): Date {
-  return new Date(now.getTime() - RUN_RESUME_WINDOW_MS);
-}
-
-export function findResumableRun(
-  tx: TransactionClient,
-  {
-    askedRedoBlockId,
-    lessonId,
-    now,
-    userId,
-  }: { askedRedoBlockId: string | null; lessonId: string; now: Date; userId: string },
-) {
-  return tx.learningEvent.findFirst({
-    orderBy: { startedAt: "desc" },
-    where: {
-      AND: [
-        { contentIds: { equals: lessonId, path: ["lessonId"] } },
-        { contentIds: { equals: askedRedoBlockId ?? DbNull, path: ["askedRedoBlockId"] } },
-      ],
-      endedAt: null,
-      kind: { in: [...LESSON_RUN_KINDS] },
-      startedAt: { gte: resumableSince(now) },
-      userId,
-    },
+    where: { ...lessonRunsWhere({ goalIds, lessonId, userId: learner.userId }), endedAt: null },
   });
 }
 
 type ProgressRun = Pick<LearningEvent, "contentIds" | "id" | "place" | "startedAt">;
 
-export function lessonRunsWhere({ lessonId, userId }: { lessonId: string; userId: string }) {
+export function lessonRunsWhere({
+  goalIds,
+  lessonId,
+  userId,
+}: {
+  goalIds?: readonly string[];
+  lessonId: string;
+  userId: string;
+}) {
   return {
+    ...(goalIds && { goalId: { in: [...goalIds] } }),
     contentIds: { equals: lessonId, path: ["lessonId"] },
     kind: { in: [...LESSON_RUN_KINDS] },
     userId,
@@ -193,18 +206,15 @@ export async function findLastLessonFinish({
   before,
   client = prisma,
   lessonId,
-  userId,
-}: {
-  before?: Date;
-  client?: TransactionClient;
-  lessonId: string;
-  userId: string;
-}): Promise<Date | null> {
+  ...learner
+}: RunsOf & { before?: Date; client?: TransactionClient; lessonId: string }): Promise<Date | null> {
+  const goalIds = await findCountedGoals(client, learner);
+
   const finished = await client.learningEvent.findFirst({
     orderBy: { endedAt: "desc" },
     select: { endedAt: true },
     where: {
-      ...lessonRunsWhere({ lessonId, userId }),
+      ...lessonRunsWhere({ goalIds, lessonId, userId: learner.userId }),
       ...NOT_A_CAPSULE,
       endedAt: { not: null, ...(before && { lte: before }) },
     },
@@ -218,22 +228,23 @@ function progressStart(finished: Date | null, until: Date) {
   return finished && finished > windowStart ? finished : windowStart;
 }
 
-type LessonWindow = { lessonId: string; until: Date; userId: string };
+type LessonWindow = RunsOf & { lessonId: string; until: Date };
 
 /** The device can still owe a check for an open guest run after its progress expired. */
 export async function loadVisitRuns({
   finishedAt,
   lessonId,
   until,
-  userId,
+  ...learner
 }: LessonWindow & { finishedAt: Date | null }) {
+  const goalIds = await findCountedGoals(prisma, learner);
   const after = progressStart(finishedAt, until);
 
   const runs = await prisma.learningEvent.findMany({
     orderBy: { startedAt: "asc" },
     select: { contentIds: true, goalId: true, id: true, place: true, startedAt: true },
     where: {
-      ...lessonRunsWhere({ lessonId, userId }),
+      ...lessonRunsWhere({ goalIds, lessonId, userId: learner.userId }),
       AND: [NOT_A_CAPSULE],
       OR: [{ startedAt: { gte: after } }, { contentIds: { not: AnyNull, path: ["guestId"] } }],
       endedAt: null,
@@ -254,16 +265,20 @@ export async function loadProgressRuns({
   client = prisma,
   lessonId,
   until,
-  userId,
+  ...learner
 }: LessonWindow & { client?: TransactionClient }): Promise<ProgressRun[]> {
-  const finished = await findLastLessonFinish({ client, lessonId, userId });
+  const [finished, goalIds] = await Promise.all([
+    findLastLessonFinish({ ...learner, client, lessonId }),
+    findCountedGoals(client, learner),
+  ]);
+
   const after = progressStart(finished, until);
 
   return client.learningEvent.findMany({
     orderBy: { startedAt: "asc" },
     select: { contentIds: true, id: true, place: true, startedAt: true },
     where: {
-      ...lessonRunsWhere({ lessonId, userId }),
+      ...lessonRunsWhere({ goalIds, lessonId, userId: learner.userId }),
       ...NOT_A_CAPSULE,
       endedAt: null,
       startedAt: { gte: after, lte: until },
@@ -325,17 +340,17 @@ export function toSittings(runs: readonly ProgressRun[]) {
 
 export async function hasFinishedLessonBefore(
   tx: TransactionClient,
-  { lessonId, runId, userId }: { lessonId: string; runId: string; userId: string },
+  { lessonId, runId, ...learner }: RunsOf & { lessonId: string; runId: string },
 ): Promise<boolean> {
+  const goalIds = await findCountedGoals(tx, learner);
+
   const earlier = await tx.learningEvent.findFirst({
     select: { id: true },
     where: {
+      ...lessonRunsWhere({ goalIds, lessonId, userId: learner.userId }),
       ...NOT_A_CAPSULE,
-      contentIds: { equals: lessonId, path: ["lessonId"] },
       endedAt: { not: null },
       id: { not: runId },
-      kind: { in: [...LESSON_RUN_KINDS] },
-      userId,
     },
   });
 

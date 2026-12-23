@@ -1,5 +1,6 @@
 import { buildsBoundedPath } from "@zoonk/ai/tasks/curriculum/_utils/bounded-path";
 import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
+import { isPrivateScope } from "@zoonk/core/library/private-to";
 import { getWorkflowMetadata } from "workflow";
 import { startOnce } from "../_shared/run-token";
 import { type GoalRunContext } from "../goals/goal-run-context";
@@ -34,7 +35,7 @@ async function readGeneralGoal({
   }
 
   const scope = await decideGoalScopeStep({ ...context, inputs });
-  return scope.ownerId ? null : scope.generalGoal;
+  return isPrivateScope(scope) ? null : scope.generalGoal;
 }
 
 /**

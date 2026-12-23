@@ -2,7 +2,6 @@ import { type BrowserContext, type Page, request as apiRequest } from "@playwrig
 import { ONE_TIME_TOKEN_LOGIN_STATE_COOKIE } from "@zoonk/core/auth/ott-state";
 import { prisma } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
-import { getAiOrganization } from "@zoonk/e2e/fixtures/orgs";
 import { type E2EUser, createE2EUser, generateOneTimeToken } from "@zoonk/e2e/fixtures/users";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
@@ -57,16 +56,11 @@ test.describe("learner summary", () => {
   });
 
   test("reloads one learner's page when another signs in in another tab", async ({ browser }) => {
-    const [first, second, org] = await Promise.all([
-      createGoalLearner(),
-      createE2EUser(getBaseURL()),
-      getAiOrganization(),
-    ]);
-
+    const [first, second] = await Promise.all([createGoalLearner(), createE2EUser(getBaseURL())]);
     const secondName = await getUserName(second);
     const context = await browser.newContext({ storageState: first.user.storageState });
     // A static page in the app's frame, the same for every visitor.
-    const page = await openAs(context, `/b/${org.slug}`);
+    const page = await openAs(context, "/support");
 
     await expect(accountRow(page, first.name)).toBeVisible();
 

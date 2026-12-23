@@ -8,7 +8,7 @@ import {
 } from "../../learner/_utils/goal-skill-graph";
 import { readPracticeMistakeId } from "../../mistakes/_utils/practice-claim";
 import { hasSpokenAllowance } from "../../mistakes/_utils/spoken-allowance";
-import { openVisibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
+import { mistakesOf, openVisibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import { selectMistakesToPractice } from "../../mistakes/mistake-drills";
 import { getReplayMinutes } from "../../mistakes/mistake-practice-eligibility";
 import { type MistakeReplay, loadMistakeReplays } from "../../mistakes/mistake-replay";
@@ -154,13 +154,13 @@ async function loadAskableMistakes({
       orderBy: [{ missedAt: "asc" }, { id: "asc" }],
       where: {
         ...openVisibleMistakeWhere,
+        ...mistakesOf(goal),
         NOT: { attempt: { studySession: { goalId: { not: goal.id } } } },
         missedAt: {
           gte: goal.createdAt,
           lt: getStartOfLocalDay({ localDate: facts.today, timeZone: facts.timeZone }),
         },
         skillId: { in: inputs.skillIds },
-        userId: goal.userId,
       },
     }),
     client.studySessionBlock.findMany({

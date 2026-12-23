@@ -1,3 +1,4 @@
+import { PLUS_PLAN } from "@zoonk/utils/subscription";
 import {
   getRequestLocale,
   getTranslation,
@@ -27,6 +28,8 @@ export async function getCheckoutSessionParams({
     custom_text: {
       submit: { message: annual ? t.checkoutYearlyRenewal : t.checkoutMonthlyRenewal },
     },
-    subscription_data: { metadata: { locale: language } },
+    // These win over the metadata a client sends, so no learner's checkout can pass for a company's.
+    metadata: { kind: PLUS_PLAN.name },
+    subscription_data: { metadata: { kind: PLUS_PLAN.name, locale: language } },
   };
 }

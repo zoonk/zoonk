@@ -42,7 +42,7 @@ export async function findTaughtSkills({
     tools: true,
   } as const;
 
-  const visibility = { ownerId: true, visibility: true } as const;
+  const visibility = { organizationId: true, ownerId: true, visibility: true } as const;
 
   const [byLesson, byChapter] = await Promise.all([
     prisma.lessonSkill.findMany({
@@ -70,6 +70,7 @@ export async function findTaughtSkills({
     ]),
   );
 
+  // A team's rows are only ever placed in its own courses, so its courses' readers can read them.
   function counts(
     skillId: string,
     row: Parameters<typeof isVisibleTo>[0]["row"],
@@ -79,7 +80,11 @@ export async function findTaughtSkills({
       (withToolChapters || !needsTool(chapter.tools)) &&
       chapter.courses.some(({ courseId }) => {
         const home = byCourse.get(courseId);
-        return home?.ids.has(skillId) && isVisibleTo({ row, viewerId: home.ownerId });
+        const memberOf = new Set(row.organizationId ? [row.organizationId] : []);
+
+        return (
+          home?.ids.has(skillId) && isVisibleTo({ row, viewer: { id: home.ownerId, memberOf } })
+        );
       })
     );
   }

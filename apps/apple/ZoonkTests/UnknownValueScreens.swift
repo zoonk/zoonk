@@ -15,6 +15,11 @@ enum UnknownValueScreens {
   static var fields: Set<String> { Set(checks.keys) }
 
   private static let checks: [String: @MainActor (Any) -> Bool] = [
+    "BrandProfile.kind": brandOfNewKind,
+    "BrandRequest.files.kind": check(
+      BrandRequest.File.self, isNew: { !$0.isPhoto },
+      isLeftOut: { String(localized: $0.label) == "Your file" }),
+    "BrandSummary.kind": brandOfNewKind,
     "ChallengeWin.kind": check(
       ChallengeWin.self, isNew: { $0.kind == .unrecognized },
       isLeftOut: { win in
@@ -36,6 +41,8 @@ enum UnknownValueScreens {
         maps.chapters.count { $0.status == .unavailable } == 1
           && !maps.notMade.contains { $0.status == .unavailable }
       }),
+    "FollowableBrand.kind": brandOfNewKind,
+    "FollowedBrand.kind": brandOfNewKind,
     // An instrument of a new family is drawn as a note, and played rather than sung.
     "InstrumentChoice.family": { answer in
       let choices = check(
@@ -155,6 +162,23 @@ enum UnknownValueScreens {
           && picture(WrittenStandingLine(part: met)) != picture(WrittenStandingLine(part: none))
       }),
   ]
+
+  /// Its row and its page say what a company's do, and its mark keeps quiet letters: nobody is named
+  /// as who made it.
+  private static let brandOfNewKind = check(
+    Brand.self, isNew: { $0.kind == .unrecognized },
+    isLeftOut: { new in
+      let (company, zoonks) = (brand(new, kind: .company), brand(new, kind: .zoonk))
+      return new.rowLine == company.rowLine && new.rowLine != zoonks.rowLine
+        && new.madeByNote == nil && zoonks.madeByNote != nil
+        && drawsAlike(new, zoonks) { CompanyMark($0) }
+    })
+
+  private static func brand(_ brand: Brand, kind: Brand.Kind) -> Brand {
+    Brand(
+      id: brand.id, slug: brand.slug, name: brand.name, kind: kind, line: brand.line,
+      logoURL: brand.logoURL, color: brand.color, domain: brand.domain)
+  }
 
   /// The exam page's speaking tasks draw the same whatever the value.
   private static func speakingPaper<Value: Equatable>(

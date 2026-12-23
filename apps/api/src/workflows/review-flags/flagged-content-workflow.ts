@@ -1,6 +1,7 @@
 import { getWorkflowMetadata } from "workflow";
 import { startOnce, waitForRunToken } from "../_shared/run-token";
 import { settle } from "../_shared/workflow-report";
+import { holdLessonUpkeepStep, settleHoldStep } from "../brands/steps/hold-steps";
 import { getLessonContentHookToken } from "../lessons/lesson-content-result";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
 import { pullLessonStep } from "../review-flags/steps/pull-lesson-step";
@@ -17,6 +18,30 @@ export type FlaggedContentResult = {
   itemsRewritten: number;
   lessonsPulled: string[];
 };
+
+/** Who pays is settled before the lesson comes down, so one that has to wait stays up as it is. */
+async function pullPaidLesson(
+  lessonId: string,
+  runId: string,
+): Promise<{ lessonId: string; upkeepHoldId?: string }[]> {
+  const payer = await holdLessonUpkeepStep({ lessonId, runId });
+
+  if (payer.status === "waiting") {
+    return [];
+  }
+
+  const { holdId } = payer;
+
+  if (await pullLessonStep(lessonId)) {
+    return [{ lessonId, ...(holdId && { upkeepHoldId: holdId }) }];
+  }
+
+  if (holdId) {
+    await settleHoldStep(holdId);
+  }
+
+  return [];
+}
 
 export async function flaggedContentWorkflow({
   flagIds,
@@ -35,15 +60,16 @@ export async function flaggedContentWorkflow({
   const { drillGroups, itemRewrites, lessonIds } = await prepareFlaggedContentStep({ flagIds });
 
   const pulled = await Promise.all(
-    lessonIds.map(async (lessonId) => ((await pullLessonStep(lessonId)) ? [lessonId] : [])),
+    lessonIds.map((lessonId) => pullPaidLesson(lessonId, workflowRunId)),
   );
 
-  const lessonsPulled = pulled.flat();
+  const rewrites = pulled.flat();
+  const lessonsPulled = rewrites.map(({ lessonId }) => lessonId);
 
   const [, rewritten, items] = await Promise.all([
     Promise.all(
-      lessonsPulled.map((lessonId) =>
-        startOnce(lessonContentWorkflow, [{ lessonId }], getLessonContentHookToken(lessonId)),
+      rewrites.map((rewrite) =>
+        startOnce(lessonContentWorkflow, [rewrite], getLessonContentHookToken(rewrite.lessonId)),
       ),
     ),
     settle(

@@ -1,16 +1,18 @@
+import { type LibraryVisibility } from "@zoonk/db";
+
 export type ImageScope = "personal" | "shared" | null;
 
 /** A guest's own lesson draws no pictures; a shared one does, whoever's request wrote it. */
 export function getImageScope({
   owner,
-  ownerId,
+  visibility,
 }: {
   owner: { isAnonymous: boolean } | null;
-  ownerId: string | null;
+  visibility: LibraryVisibility;
 }): ImageScope {
   if (owner?.isAnonymous) {
     return null;
   }
 
-  return ownerId ? "personal" : "shared";
+  return visibility === "private" ? "personal" : "shared";
 }

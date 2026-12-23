@@ -1,3 +1,4 @@
+import { SOUND_FILES } from "./sound-files";
 import { SOUNDS, type Sound, type SoundHaptic, type SoundName } from "./sound-score";
 
 export { SOUNDS, type SoundName } from "./sound-score";
@@ -52,7 +53,7 @@ function load(name: SoundName): Promise<AudioBuffer | null> {
     return loading;
   }
 
-  const next = fetch(`/sounds/${name}.wav`)
+  const next = fetch(SOUND_FILES[name])
     .then((response) => {
       if (!response.ok) {
         throw new Error(`No sound at ${response.url}`);

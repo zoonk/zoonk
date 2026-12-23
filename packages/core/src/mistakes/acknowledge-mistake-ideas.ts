@@ -1,19 +1,19 @@
 import "server-only";
 import { type z } from "zod";
-import { getSession } from "../users/get-session";
+import { getLearnerScope } from "../learner/_utils/learner-scope";
 import { getPracticeAnswerScope } from "./_utils/practice-answer-scope";
 import { startPracticeRound } from "./_utils/start-practice-round";
 import { type mistakeIdeasInputSchema } from "./contract";
 
 export async function acknowledgeMistakeIdeas(input: z.infer<typeof mistakeIdeasInputSchema>) {
-  const session = await getSession();
+  const learner = await getLearnerScope();
 
-  if (!session) {
+  if (!learner) {
     return { status: "unauthorized" as const };
   }
 
-  const userId = session.user.id;
-  const scope = await getPracticeAnswerScope({ ...input, userId });
+  const { userId } = learner;
+  const scope = await getPracticeAnswerScope({ ...input, learner });
 
   if (!scope) {
     return { status: "notFound" as const };

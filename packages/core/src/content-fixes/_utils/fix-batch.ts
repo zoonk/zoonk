@@ -1,0 +1,279 @@
+import "server-only";
+import { randomUUID } from "node:crypto";
+import { type ContentFix, type TransactionClient, prisma } from "@zoonk/db";
+import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
+import { type ContentFixMedia, withoutMarks } from "../media-schema";
+import { type FixScope, ofScope } from "./fix-scope";
+import {
+  type ChangeResolver,
+  type PreparedFix,
+  inverseChanges,
+  targetsOf,
+} from "./prepare-content-fix";
+import { prepareContentFixes } from "./prepare-content-fixes";
+import { reviewBudgetProblem } from "./review-budget";
+import { withoutTeamOnly } from "./team-only-batches";
+
+/** `userId` is null for a change Zoonk itself found, such as a new release. */
+export type FixProposer = { clientId: string; userId: string | null };
+
+export type ProposedFix = {
+  changes: readonly ChangeResolver[];
+  feedbackId?: string | null;
+  reason: string;
+  revertsId?: string;
+};
+
+export type PreparedProposal = { fix: PreparedFix; proposal: ProposedFix };
+
+function label({ count, index }: { count: number; index: number }): string {
+  return count > 1 ? `fixes[${String(index)}]: ` : "";
+}
+
+function writtenKeys(fix: PreparedFix): Set<string> {
+  return new Set(
+    fix.changes.flatMap((change) =>
+      targetsOf(change).map(({ id, model, part }) => `${model} ${id} ${part}`),
+    ),
+  );
+}
+
+function sharedKey({
+  index,
+  written,
+}: {
+  index: number;
+  written: readonly Set<string>[];
+}): { earlier: number; key: string } | null {
+  const keys = [...(written[index] ?? [])];
+  const earlier = written.slice(0, index).findIndex((other) => keys.some((key) => other.has(key)));
+  const key = keys.find((candidate) => written[earlier]?.has(candidate));
+
+  return earlier === -1 || !key ? null : { earlier, key };
+}
+
+/** A later fix of the batch writing what an earlier one writes would always find it changed. */
+function overlapProblems(prepared: readonly PreparedFix[]): string[] {
+  const written = prepared.map((fix) => writtenKeys(fix));
+
+  return written.flatMap((_, index) => {
+    const shared = sharedKey({ index, written });
+
+    return shared
+      ? [
+          `fixes[${String(index)}]: fixes[${String(shared.earlier)}] also changes ${shared.key}; put both in one fix.`,
+        ]
+      : [];
+  });
+}
+
+async function feedbackProblems(proposals: readonly ProposedFix[]): Promise<string[]> {
+  const ids = [...new Set(proposals.flatMap((proposal) => proposal.feedbackId ?? []))];
+
+  const found =
+    ids.length > 0
+      ? await prisma.feedback.findMany({ select: { id: true }, where: { id: { in: ids } } })
+      : [];
+
+  const known = new Set(found.map((feedback) => feedback.id));
+
+  return proposals.flatMap((proposal, index) =>
+    proposal.feedbackId && !known.has(proposal.feedbackId)
+      ? [`${label({ count: proposals.length, index })}No Feedback with id ${proposal.feedbackId}.`]
+      : [],
+  );
+}
+
+/** The budget is for whoever reads someone else's proposal, so a person's own edit has none. */
+function budgetProblem(fix: PreparedFix, scope: FixScope): string | null {
+  return scope.kind === "company" && scope.byHand ? null : reviewBudgetProblem(fix);
+}
+
+/** Every fix of a batch is checked before any is stored, so a batch is proposed whole or not at all. */
+export async function prepareBatch(
+  proposals: readonly ProposedFix[],
+  scope: FixScope,
+): Promise<{ prepared: PreparedProposal[] } | { problems: string[] }> {
+  const results = await prepareContentFixes(
+    proposals.map((proposal) => proposal.changes),
+    scope,
+  );
+
+  const prepared = results.flatMap((result, index) => {
+    const proposal = proposals[index];
+    return result.ok && proposal ? [{ fix: result.fix, proposal }] : [];
+  });
+
+  const problems = [
+    ...results.flatMap((result, index) => {
+      const problem = result.ok ? budgetProblem(result.fix, scope) : result.problem;
+      return problem ? [`${label({ count: proposals.length, index })}${problem}`] : [];
+    }),
+    ...(prepared.length === proposals.length
+      ? overlapProblems(prepared.map((entry) => entry.fix))
+      : []),
+    ...(await feedbackProblems(proposals)),
+  ];
+
+  return problems.length > 0 ? { problems } : { prepared };
+}
+
+function toMedia(fix: PreparedFix, skipsMarks: boolean): ContentFixMedia {
+  return fix.media.map((need) => ({
+    need,
+    result: skipsMarks && need.kind === "marks" ? withoutMarks(need) : null,
+  }));
+}
+
+/**
+ * Stores a prepared batch for review and owes the media it needs. A company's edited screen gets no
+ * new example box, so a text edit never waits for a model or costs anything.
+ */
+export async function storeBatch<Refused = never>({
+  admit,
+  batch,
+  needsYes = false,
+  proposer,
+  requestKept = [],
+  requestKey,
+  scope,
+}: {
+  /** Runs first in the same transaction; anything it returns is answered instead of storing. */
+  admit?: (tx: TransactionClient) => Promise<Refused | null>;
+  batch: readonly PreparedProposal[];
+  /** The media waits for someone on the company's team to ask for it (`makeProposedMedia`). */
+  needsYes?: boolean;
+  proposer: FixProposer;
+  /** What of the request stays out, kept beside its key. */
+  requestKept?: readonly string[];
+  requestKey?: string;
+  scope: FixScope;
+}): Promise<Refused | { batchId: string; fixes: ContentFix[] }> {
+  const batchId = randomUUID();
+  const now = new Date();
+
+  return prisma.$transaction(async (tx) => {
+    const refused = await admit?.(tx);
+
+    if (refused) {
+      return refused;
+    }
+
+    const created = await tx.contentFix.createManyAndReturn({
+      data: batch.map(({ fix, proposal }, index) => {
+        const media = toMedia(fix, scope.kind === "company");
+        const isOwed = media.some(({ result }) => result === null);
+
+        return {
+          ...ofScope(scope),
+          batchId,
+          changes: fix.changes,
+          effects: fix.effects,
+          feedbackId: proposal.feedbackId,
+          media,
+          mediaOwedAt: isOwed ? now : null,
+          mediaUnconfirmed: isOwed && needsYes,
+          proposerClientId: proposer.clientId,
+          proposerId: proposer.userId,
+          reason: proposal.reason,
+          requestKept: index === 0 ? [...requestKept] : [],
+          requestKey: index === 0 ? requestKey : undefined,
+          revertsId: proposal.revertsId,
+          unit: fix.unit.kind,
+          unitId: fix.unit.id,
+        };
+      }),
+    });
+
+    if (proposer.userId) {
+      await oweFollowUps({
+        db: tx,
+        followUps: created.flatMap((fix) =>
+          fix.mediaOwedAt && !fix.mediaUnconfirmed
+            ? [{ input: { fixId: fix.id }, kind: "prepareContentFixMedia" as const }]
+            : [],
+        ),
+        userId: proposer.userId,
+      });
+    }
+
+    return { batchId, fixes: created };
+  });
+}
+
+type RevertTarget = { batchId?: string; fixId?: string };
+
+async function findApplied(input: RevertTarget, scope: FixScope) {
+  const found = await prisma.contentFix.findMany({
+    orderBy: { id: "asc" },
+    select: {
+      batchId: true,
+      changes: true,
+      decidedAt: true,
+      id: true,
+      media: true,
+      revertedBy: {
+        select: { id: true },
+        take: 1,
+        where: { status: { in: ["proposed", "approved", "applied"] } },
+      },
+      status: true,
+    },
+    where: {
+      ...ofScope(scope),
+      ...(input.fixId ? { id: input.fixId } : { batchId: input.batchId ?? "" }),
+    },
+  });
+
+  const fixes = scope.kind === "company" ? await withoutTeamOnly(found, scope) : found;
+  const name = input.fixId ? `fix ${input.fixId}` : `batch ${input.batchId ?? ""}`;
+  const applied = fixes.filter((fix) => fix.status === "applied");
+
+  const wanted = input.fixId ? applied : applied.filter((fix) => fix.revertedBy.length === 0);
+
+  if (fixes.length === 0) {
+    return { message: `No ${name}.`, status: "notFound" as const };
+  }
+
+  if (applied.length === 0) {
+    return {
+      message: input.fixId
+        ? `Fix ${input.fixId} isn't applied, so there's nothing to undo.`
+        : `No fix in ${name} is applied, so there's nothing to undo.`,
+      status: "invalid" as const,
+    };
+  }
+
+  if (wanted.length === 0) {
+    return {
+      message: `Every applied fix in ${name} is already undone or has an undo waiting for review.`,
+      status: "invalid" as const,
+    };
+  }
+
+  return { applied: wanted, status: "found" as const };
+}
+
+export type BuiltProposal =
+  | { message: string; status: "invalid" | "notFound" }
+  | { proposals: ProposedFix[] };
+
+/** What puts back everything an applied fix, or every applied fix of a batch, replaced, last first. */
+export async function buildRevert(
+  { reason, ...target }: RevertTarget & { reason: string },
+  scope: FixScope,
+): Promise<BuiltProposal> {
+  const found = await findApplied(target, scope);
+
+  return found.status === "found"
+    ? {
+        proposals: found.applied
+          .toReversed()
+          .map((original) => ({
+            changes: inverseChanges(original, scope),
+            reason,
+            revertsId: original.id,
+          })),
+      }
+    : found;
+}

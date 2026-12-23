@@ -11,8 +11,10 @@ beforeEach(() => {
   vi.stubEnv("VERCEL_TOKEN", "test-vercel-token");
   vi.stubEnv("VERCEL_ORG_ID", "test-team");
   vi.stubEnv("VERCEL_PROJECT_ID_API", "api-project");
+  vi.stubEnv("VERCEL_PROJECT_ID_SITES", "sites-project");
   vi.stubEnv("VERCEL_PROJECT_ID_MAIN", "main-project");
   vi.stubEnv("VERCEL_PROJECT_ID_ADMIN", "admin-project");
+  vi.stubEnv("VERCEL_PROJECT_ID_BRANDS", "brands-project");
   vi.stubEnv("DEPLOY_SHA", RELEASING);
 });
 
@@ -35,6 +37,14 @@ function serve(domains: Record<string, Served>): Record<string, unknown> {
       return Promise.resolve(Response.json({}));
     }
 
+    if (target === "sites-project") {
+      return Promise.resolve(
+        Response.json({
+          targets: { production: domains["sites.zoonk.app"] ? { id: "sites" } : null },
+        }),
+      );
+    }
+
     const served = domains[target];
 
     return Promise.resolve(
@@ -54,6 +64,7 @@ describe(prepareProductionMigration, () => {
     const boundaries = serve({
       "admin.zoonk.com": { createdAt: 1_795_463_143_570, sha: RUNNING },
       "api.zoonk.com": { createdAt: 1_795_463_143_192, sha: RUNNING },
+      "sites.zoonk.app": { createdAt: 4, sha: RUNNING },
       "www.zoonk.com": { createdAt: 1_795_463_143_346, sha: RUNNING },
     });
 
@@ -63,6 +74,7 @@ describe(prepareProductionMigration, () => {
       "admin-project": { skewProtectionBoundaryAt: 1_795_463_143_570 },
       "api-project": { skewProtectionBoundaryAt: 1_795_463_143_192 },
       "main-project": { skewProtectionBoundaryAt: 1_795_463_143_346 },
+      "sites-project": { skewProtectionBoundaryAt: 4 },
     });
   });
 

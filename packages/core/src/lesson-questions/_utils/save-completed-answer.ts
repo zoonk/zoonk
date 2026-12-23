@@ -1,7 +1,9 @@
 import { type LessonQuestionAnswerCompletion } from "@zoonk/ai/tasks/lessons/lesson-question";
 import "server-only";
 import { replaceEmDashes } from "@zoonk/utils/string";
+import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
+import { questionsOf } from "./questions-of";
 import { getSharedAnswerKey, saveSharedAnswer } from "./shared-answers";
 
 export type CompleteLessonQuestionAnswerInput = LessonQuestionAnswerCompletion & {
@@ -14,10 +16,10 @@ export type CompleteLessonQuestionAnswerInput = LessonQuestionAnswerCompletion &
 /** Only the claimed revision may save; the stored text must match what the learner saw streamed. */
 export function saveCompletedAnswer({
   input,
-  userId,
+  learner,
 }: {
   input: CompleteLessonQuestionAnswerInput;
-  userId: string;
+  learner: LearnerScope;
 }) {
   const { questionId, revision, shareAnswer, ...generated } = input;
   const completion = { ...generated, answer: replaceEmDashes(generated.answer) };
@@ -29,7 +31,7 @@ export function saveCompletedAnswer({
     runId: completion.runId,
   };
 
-  return writeLearnerChange({ userId }, async (transaction) => {
+  return writeLearnerChange({ userId: learner.userId }, async (transaction) => {
     const updated = await transaction.lessonQuestion.updateMany({
       data: {
         ...provenance,
@@ -42,7 +44,7 @@ export function saveCompletedAnswer({
         generationRevision: revision,
         id: questionId,
         status: "running",
-        thread: { userId },
+        ...questionsOf(learner),
       },
     });
 

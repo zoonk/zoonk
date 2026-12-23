@@ -5,6 +5,7 @@ import { type GoalPlan, loadGoalPlan } from "../../learner/_utils/goal-skill-gra
 import { loadSkillsToConfirm } from "../../learner/_utils/load-skill-claims";
 import { MINUTES_PER_REVIEW } from "../../learner/review-load";
 import { getGoalField } from "../../library/items/item-field";
+import { loadQuestionBank } from "../../library/items/load-question-bank";
 import { type BuiltPlaySet } from "../../playing/build-play-set";
 import { loadClaimCapsules } from "../../sessions/_utils/claim-capsules";
 import { getReviewHorizon, loadReviewCapsules } from "../../sessions/_utils/load-review-capsules";
@@ -32,14 +33,19 @@ type ReviewDay = Omit<Parameters<typeof loadQuestionFacts>[0], "facts"> & { fact
 /** What decides which of the goal's questions a Review may ask. */
 type ReviewAudience = Pick<
   Parameters<typeof loadReviewCapsules>[0],
-  "examBlueprintId" | "field" | "netScoring" | "picks" | "planLessons" | "userId"
+  "bank" | "examBlueprintId" | "field" | "netScoring" | "picks" | "planLessons" | "userId"
 > & { listeningSkillIds: ReadonlySet<string> };
 
 async function loadReviewAudience(day: ReviewDay): Promise<ReviewAudience> {
   const { goal, facts } = day;
-  const { structure, listeningSkillIds, picks } = await loadQuestionFacts(day);
+
+  const [{ structure, listeningSkillIds, picks }, bank] = await Promise.all([
+    loadQuestionFacts(day),
+    loadQuestionBank({ goal, graph: facts.graph }),
+  ]);
 
   return {
+    bank,
     examBlueprintId: goal.examBlueprintId,
     field: getGoalField(goal.details),
     listeningSkillIds,

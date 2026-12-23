@@ -227,6 +227,7 @@ export function placePathStages({
   lastStage = 0,
   lessons,
   oldPracticeOpen = false,
+  oneStage,
   openingKey,
   order,
   prerequisites,
@@ -239,6 +240,7 @@ export function placePathStages({
   lastStage?: number;
   lessons: readonly BuiltLesson[];
   oldPracticeOpen?: boolean;
+  oneStage?: boolean;
   openingKey?: string | null;
   order: ChapterOrder;
   prerequisites: ReadonlyMap<string, readonly string[]>;
@@ -253,6 +255,7 @@ export function placePathStages({
   const { blocks, maxStage } = cutPathStages({
     items: lessons.map((lesson) => toCutLesson(lesson)),
     maxStage: lastStage,
+    oneStage,
     openingKey,
     order,
     prerequisites,

@@ -1,8 +1,8 @@
 "use client";
 
-import { useRouter } from "@/i18n/navigation";
-import { noteAppWrite } from "@/lib/http/app-write-ledger";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { noteAppWrite } from "@zoonk/learner-web/lib/http/app-write-ledger";
 import { Button } from "@zoonk/ui/components/button";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";

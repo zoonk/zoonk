@@ -1,3 +1,4 @@
+import { getVercelOidcToken } from "@vercel/oidc";
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
@@ -36,6 +37,37 @@ describe("course cache notifications", () => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
     vi.useRealTimers();
+  });
+
+  it("reaches both protected caches in a preview, each its own way", async () => {
+    vi.mocked(getVercelOidcToken).mockResolvedValue("provider-token");
+    vi.stubEnv("VERCEL_ENV", "preview");
+    vi.stubEnv("ZOONK_APP", "api");
+    vi.stubEnv("APP_CACHE_SECRET", "test-secret");
+    vi.stubEnv("SITES_APP_URL", "https://sites.zoonk.app");
+    vi.stubEnv("MAIN_CACHE_BYPASS_SECRET", "main-only");
+    const send = vi.fn().mockResolvedValue(new Response(null));
+    vi.stubGlobal("fetch", send);
+
+    await notifyCourseContent(["site:abc"]);
+
+    expect(send).toHaveBeenCalledWith(
+      expect.any(URL),
+      expect.objectContaining({
+        headers: expect.objectContaining({ "x-vercel-protection-bypass": "main-only" }),
+      }),
+    );
+
+    expect(send).toHaveBeenCalledWith(
+      new URL("https://sites.zoonk.app/api/cache/tags"),
+      expect.objectContaining({
+        headers: {
+          "content-type": "application/json",
+          "x-app-cache-secret": "test-secret",
+          "x-vercel-trusted-oidc-idp-token": "provider-token",
+        },
+      }),
+    );
   });
 
   it("tells Main about a direct API outline write once the response is sent", async () => {

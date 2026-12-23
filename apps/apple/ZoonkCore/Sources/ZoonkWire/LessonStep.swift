@@ -475,6 +475,9 @@ public struct LessonChart: Codable, Hashable, Sendable {
   public let series: [Series]
   public let source: String?
   public let sourceUrl: String?
+  /// The learner's own file the numbers came from; its name comes only to them.
+  public var fileId: String?
+  public var fileName: String?
 }
 
 /// A thematic map: each region the lesson names, colored by its class. Ranges run low to high, each
@@ -515,6 +518,9 @@ public struct LessonMapVisual: Codable, Hashable, Sendable {
   public let classes: [MapClass]
   public let source: String?
   public let sourceUrl: String?
+  /// The learner's own file the numbers came from; its name comes only to them.
+  public var fileId: String?
+  public var fileName: String?
 
   public init(
     title: String, baseMapId: String, scale: Scale, unit: String?, classes: [MapClass],
@@ -561,6 +567,9 @@ public struct LessonPlot: Codable, Hashable, Sendable {
   public let references: [Reference]
   public let source: String?
   public let sourceUrl: String?
+  /// The learner's own file the numbers came from; its name comes only to them.
+  public var fileId: String?
+  public var fileName: String?
 }
 
 public struct LessonTimeline: Codable, Hashable, Sendable {

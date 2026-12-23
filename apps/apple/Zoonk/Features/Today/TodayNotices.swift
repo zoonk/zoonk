@@ -723,6 +723,34 @@ private struct TodayExamMomentDetails: View {
   }
 }
 
+/// Main's `CompanyLessonsNotice`: a company's month reached its limit, and the day its lessons are
+/// back.
+struct CompanyLessonsNotice: View {
+  let company: Brand
+  let backAt: Date
+
+  var body: some View {
+    MarkedRow(alignment: .center, stackedSpacing: 8) {
+      CompanyMark(company, size: 28)
+    } content: {
+      Text(
+        "Lessons from \(company.name) are back on \(PlanDate.moment(backAt, .sentence, year: .never))",
+        tableName: "Today",
+        comment:
+          "Title when a company paid for as many lessons as it wanted to this month. The first value is its name and the second the day it pays for lessons again, like “January 1”."
+      )
+      .typeStyle(.rowTitle)
+      .foregroundStyle(Color(.foreground))
+      .frame(maxWidth: .infinity, alignment: .leading)
+    } end: {
+      EmptyView()
+    }
+    .noticeCard()
+    .listRowSeparator(.hidden)
+    .listBlock()
+  }
+}
+
 private struct TodayExamMomentAction: View {
   let moment: ExamMoment
   let openExam: () -> Void

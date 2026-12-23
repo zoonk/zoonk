@@ -18,6 +18,7 @@ import {
   waitForBlockedStatement,
 } from "../_test-utils/learner-lock";
 import { mockSession } from "../_test-utils/mock-session";
+import { LIBRARY_OWNER } from "../library/_utils/content-organization";
 import { toTextSearch } from "../library/identity/_utils/text-search-sql";
 import { getChapterIdentitySearch } from "../library/identity/kinds/chapter-identity";
 import { planLibraryFixture } from "../plans/_test-utils/plan-library";
@@ -51,7 +52,7 @@ describe("country boundaries for reused chapters", () => {
 
     const offered = await getChapterIdentitySearch({
       country: "PT",
-      course: { id: pt.id, title: pt.title },
+      course: { contentOwner: LIBRARY_OWNER, id: pt.id, title: pt.title },
       description: "Budget",
       kind: "chapter",
       language: "pt",
@@ -84,7 +85,7 @@ describe("country boundaries for reused chapters", () => {
     }
 
     const offered = await getChapterIdentitySearch({
-      course: { id: br.id, title: br.title },
+      course: { contentOwner: LIBRARY_OWNER, id: br.id, title: br.title },
       description: "Tax",
       kind: "chapter",
       language: "pt",

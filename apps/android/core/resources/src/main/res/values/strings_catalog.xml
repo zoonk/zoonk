@@ -10,6 +10,7 @@
     <string name="catalog_subject_geography">Geography</string>
     <string name="catalog_subject_health">Health</string>
     <string name="catalog_subject_history">History</string>
+    <!-- [language-subject] Course category for languages. -->
     <string name="catalog_subject_languages">Languages</string>
     <string name="catalog_subject_law">Law</string>
     <string name="catalog_subject_math">Math</string>

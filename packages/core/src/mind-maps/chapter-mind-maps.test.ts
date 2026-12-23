@@ -16,15 +16,15 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { serveStoredFile, storeBlobUploads } from "../_test-utils/blob-uploads";
 import { mockSession } from "../_test-utils/mock-session";
-import { listFollowUps } from "../follow-ups/follow-up-rows";
-import { drawTestImage } from "../library/media/_test-utils/image-mocks";
 import {
   approve,
   proposeFix,
   revertFix,
   signInApprover,
   signInProposer,
-} from "../staff/content-fixes/_test-utils/content-fix-steps";
+} from "../content-fixes/_test-utils/content-fix-steps";
+import { listFollowUps } from "../follow-ups/follow-up-rows";
+import { drawTestImage } from "../library/media/_test-utils/image-mocks";
 import { signedInCourseGoal } from "../view-models/_test-utils/course-goal";
 import {
   checkChapterMindMapImage,

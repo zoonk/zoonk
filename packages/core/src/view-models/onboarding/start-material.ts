@@ -12,6 +12,7 @@ type SaveResult =
   | { material: StartMaterial; status: "saved" }
   | { status: "conflict" | "materialUnavailable" | "unauthorized" };
 
+/** zoonk.com's own start box: a company's site has its own box and never reads or fills this one. */
 export async function getStartMaterial(): Promise<StartMaterial | null> {
   const session = await getSession();
 
@@ -21,7 +22,13 @@ export async function getStartMaterial(): Promise<StartMaterial | null> {
 
   const userId = session.user.id;
   const profile = await readLearningProfile(userId);
-  const { sources } = await readDraftSources({ sourceIds: profile?.startSourceIds ?? [], userId });
+
+  const { sources } = await readDraftSources({
+    organizationId: null,
+    sourceIds: profile?.startSourceIds ?? [],
+    userId,
+  });
+
   return { revision: profile?.startRevision ?? null, sources };
 }
 
@@ -42,7 +49,7 @@ export async function saveStartMaterial(input: StartMaterialInput): Promise<Save
     }
 
     const { materialMissing, sources } = await readDraftSources(
-      { sourceIds: input.sourceIds, userId },
+      { organizationId: null, sourceIds: input.sourceIds, userId },
       tx,
     );
 

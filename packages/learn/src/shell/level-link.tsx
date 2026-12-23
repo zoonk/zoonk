@@ -46,12 +46,12 @@ export function LearnLevelLink({
   link: Link,
 }: {
   belt: string;
-  href: "/stats";
+  href: string;
   level: { color: BeltColor; level: number };
   link: ComponentType<{
     children: ReactNode;
     className: string;
-    href: "/stats";
+    href: string;
     prefetch: true;
     title: string;
   }>;

@@ -14,6 +14,7 @@ import { getLibraryLessonCacheTag, getMediaAssetCacheTag } from "../../cache/tag
 import { readStoredFile } from "../../files/read-stored-file";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
 import { lockItems } from "../items/lock-items";
+import { getPrivateReaderId, toPrivateTo } from "../private-to";
 import { drawImage, reviewImage } from "./_utils/draw-image";
 import { type ImageAnalytics } from "./_utils/draw-library-image";
 import { planSceneAgain } from "./_utils/plan-library-image";
@@ -40,10 +41,12 @@ async function findAsset(assetId: string) {
       height: true,
       id: true,
       language: true,
+      organizationId: true,
       ownerId: true,
       palette: true,
       scene: true,
       url: true,
+      visibility: true,
       width: true,
     },
     where: { id: assetId },
@@ -173,13 +176,17 @@ export async function redrawImageAsset({
     throw new Error(`The redraw of picture ${assetId} can't be used: ${drawn.flaw}`);
   }
 
-  const file = await uploadImageFile({ image: drawn.image, ownerId: asset.ownerId });
+  const readers = toPrivateTo(asset);
+  const file = await uploadImageFile({ image: drawn.image, readers });
 
   return {
     ...file,
     provenance: drawn.provenance,
     // The old key names the scene that was planned away, so its request draws its own picture.
-    reuseKey: scopeIdentityKey({ key: `image:replanned:${assetId}`, ownerId: asset.ownerId }),
+    reuseKey: scopeIdentityKey({
+      key: `image:replanned:${assetId}`,
+      ownerId: getPrivateReaderId(readers),
+    }),
     scene,
   };
 }
@@ -204,7 +211,7 @@ export async function replaceImageAsset({
     await tx.$queryRaw`SELECT id FROM media_assets WHERE id = ${assetId}::uuid FOR UPDATE`;
 
     const current = await tx.mediaAsset.findUnique({
-      select: { ownerId: true, url: true },
+      select: { url: true, visibility: true },
       where: { id: assetId },
     });
 
@@ -248,7 +255,7 @@ export async function replaceImageAsset({
 
   revalidateCourseContent([getMediaAssetCacheTag(assetId), ...lessonTags]);
 
-  if (replaced.ownerId && replaced.url !== redraw.url) {
+  if (replaced.visibility === "private" && replaced.url !== redraw.url) {
     await discardUnshownFile({ url: replaced.url });
   }
 }

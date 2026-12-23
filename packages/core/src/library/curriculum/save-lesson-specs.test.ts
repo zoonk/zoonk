@@ -31,7 +31,13 @@ const provenance = {
   runId: "run",
 };
 
-const scope = { generalGoal: null, language: "en", ownerId: null, targetLanguage: null };
+const scope = {
+  generalGoal: null,
+  language: "en",
+  ownerId: null,
+  targetLanguage: null,
+  teamId: null,
+};
 
 function splitPart(title: string): LessonSpec {
   const word = uniqueWord();

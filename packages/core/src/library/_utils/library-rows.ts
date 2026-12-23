@@ -1,6 +1,7 @@
 import "server-only";
 import { isPrismaUniqueConstraintError } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
+import { type ContentOwner } from "./content-organization";
 
 export type LibraryProvenance = {
   model: string;
@@ -18,8 +19,23 @@ export function toProvenanceData(provenance: LibraryProvenance) {
   };
 }
 
+/** For rows only a learner can own privately. Chapters and lessons use `toLibraryAccess`. */
 export function toLibraryVisibility(ownerId: string | null) {
   return { ownerId, visibility: ownerId ? ("private" as const) : ("public" as const) };
+}
+
+export function toLibraryAccess({
+  contentOwner: { organizationId, teamOnly },
+  ownerId,
+}: {
+  contentOwner: ContentOwner;
+  ownerId: string | null;
+}) {
+  return {
+    organizationId,
+    ownerId,
+    visibility: ownerId || teamOnly ? ("private" as const) : ("public" as const),
+  };
 }
 
 const CREATE_ATTEMPTS = 2;

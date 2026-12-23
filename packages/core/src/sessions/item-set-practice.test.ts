@@ -18,6 +18,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { pickItemInBlock } from "../_test-utils/shown-choice";
 import { loadListeningSkillIds } from "../exams/listening/listening-skills";
+import { LIBRARY_BANK } from "../library/items/question-bank";
 import { mistakeListInputSchema } from "../mistakes/contract";
 import { listCurrentUserMistakes } from "../mistakes/list-current-user-mistakes";
 import { blockPracticeFixture } from "./_test-utils/block-questions";
@@ -386,6 +387,7 @@ describe("question sets in practice", () => {
     ]);
 
     const practice = await loadPracticeItems({
+      bank: LIBRARY_BANK,
       difficultyBias: "standard",
       examBlueprintId: blueprint.id,
       excludeItemIds: new Set(),
@@ -429,6 +431,7 @@ describe("question sets in practice", () => {
     ]);
 
     const practice = await loadPracticeItems({
+      bank: LIBRARY_BANK,
       claims: { first: new Set([heardId]), last: new Set(), lastAsked: new Map() },
       difficultyBias: "standard",
       examBlueprintId: blueprint.id,

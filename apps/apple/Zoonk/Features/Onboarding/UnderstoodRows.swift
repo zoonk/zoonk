@@ -253,7 +253,8 @@ enum UnderstoodRows {
     return UnderstoodRow(
       id: "purpose",
       label: LocalizedStringResource(
-        "For", table: "Onboarding", comment: "Row with what a goal is for, such as Use it at work"),
+        "For", table: "Onboarding",
+        comment: "[purpose] Row with what a goal is for, such as Use it at work"),
       value: purpose?.label
         ?? String(
           localized: "Choose", table: "Onboarding",
@@ -493,7 +494,7 @@ enum UnderstoodRows {
         UnderstoodRow(
           id: "targetCourse",
           label: LocalizedStringResource(
-            "Course", table: "Onboarding", comment: "Row with the course an exam aims for"),
+            "Course", table: "Onboarding", comment: "[degree] Row with the course an exam aims for"),
           value: course,
           note: institution.map {
             String(

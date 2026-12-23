@@ -30,6 +30,7 @@ const sharedGoal = {
     language: "en",
     ownerId: null,
     targetLanguage: null,
+    teamId: null,
   },
   workflowRunId: "test-run",
 };

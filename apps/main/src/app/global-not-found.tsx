@@ -1,6 +1,10 @@
+import { MainLearnerSite } from "@/components/learn/main-learner-site";
 import { PublicNotFound } from "@/components/public/public-not-found";
 import { ClientMessagesProvider } from "@/i18n/client-messages-provider";
-import { LOCALE_HEADER, routing } from "@/i18n/routing";
+import { LearnerSummarySync } from "@zoonk/learner-web/components/learner/learner-summary-sync";
+import { SignedInHintScript } from "@zoonk/learner-web/components/learner/signed-in-hint-script";
+import { UsageNoticeScript } from "@zoonk/learner-web/components/usage-data/usage-notice-script";
+import { LOCALE_HEADER, routing } from "@zoonk/learner-web/i18n/routing";
 import { FONT_VARIABLES } from "@zoonk/ui/fonts";
 import { type Metadata } from "next";
 import { hasLocale } from "next-intl";
@@ -8,9 +12,6 @@ import { getExtracted } from "next-intl/server";
 import { headers } from "next/headers";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { LearnerSummarySync } from "./[lang]/learner-summary-sync";
-import { SignedInHintScript } from "./[lang]/signed-in-hint-script";
-import { UsageNoticeScript } from "./[lang]/usage-notice-script";
 import "./base.css";
 import "@/components/public/public-site.css";
 
@@ -29,7 +30,9 @@ async function LocalizedNotFound() {
   return (
     <ClientMessagesProvider scope="notFound">
       <div className="contents" lang={locale}>
-        <PublicNotFound />
+        <MainLearnerSite>
+          <PublicNotFound />
+        </MainLearnerSite>
       </div>
     </ClientMessagesProvider>
   );

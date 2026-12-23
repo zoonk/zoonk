@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { type TransactionClient, prisma } from "@zoonk/db";
+import { scopeCompanyKey } from "@zoonk/utils/identity-key";
 import { after } from "next/server";
 import { type FollowUp } from "./follow-up-contract";
 import { startFollowUps } from "./follow-up-starter";
@@ -8,6 +9,8 @@ import { startFollowUps } from "./follow-up-starter";
 // oxlint-disable-next-line complexity -- One case per follow-up kind, so TypeScript makes a new kind name its deduplication key.
 function getFollowUpKey(followUp: FollowUp): string {
   switch (followUp.kind) {
+    case "writeBrandCourse":
+      return followUp.input.courseId;
     case "drawTutorFigure":
       return followUp.input.figureIds[0];
     case "placeExamSkills":
@@ -32,8 +35,10 @@ function getFollowUpKey(followUp: FollowUp): string {
       return `${followUp.input.goalId}:${followUp.input.level}`;
     case "preparePlacementItems":
       return followUp.input.goalId;
-    case "writeSecondTake":
-      return followUp.input.skillId;
+    case "writeSecondTake": {
+      const { contentOwner, skillId } = followUp.input;
+      return contentOwner ? scopeCompanyKey({ ...contentOwner, key: skillId }) : skillId;
+    }
     case "writeLesson": {
       const { input } = followUp;
 
@@ -43,6 +48,8 @@ function getFollowUpKey(followUp: FollowUp): string {
 
       return "lessonId" in input ? input.lessonId : `quick:${input.quickSkillId}`;
     }
+    case "rewriteLessons":
+      return followUp.input.batchId;
     case "writeSentenceOrders":
       return followUp.input.lessonId;
     case "prepareContentFixMedia":
@@ -82,6 +89,10 @@ function getFollowUpKey(followUp: FollowUp): string {
     case "checkUploadVisibility":
     case "readUpload":
       return followUp.input.sourceId;
+    case "readJobsPage":
+      return followUp.input.organizationId;
+    case "readBrandDocument":
+      return followUp.input.documentId;
     case "endWebPlusBesideStore":
       return "webPlus";
     case "suggestProfileTools":

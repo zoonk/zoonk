@@ -1,7 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
-import { getSession } from "../../users/get-session";
+import { type LearnerScope, getLearnerScope, goalsOf } from "../../learner/_utils/learner-scope";
 import { findOwnSources } from "../sources/own-sources";
 
 const MAX_RESEARCH_SOURCES = 5;
@@ -14,15 +14,12 @@ export type ResearchAccess =
 /** Only the learner's own uploads, so a pick from the Library can't steer a shared blueprint. */
 async function findOwnUploadIds({
   sourceIds,
-  userId,
-}: {
-  sourceIds: string[];
-  userId: string;
-}): Promise<string[] | null> {
+  ...learner
+}: LearnerScope & { sourceIds: string[] }): Promise<string[] | null> {
   const uploads = await findOwnSources({
+    ...learner,
     origin: "upload",
     sourceIds: [...new Set(sourceIds)].slice(0, MAX_RESEARCH_SOURCES),
-    userId,
   });
 
   return uploads.unresolved.length === 0 ? uploads.resolved : null;
@@ -35,9 +32,9 @@ export async function getResearchAccess({
   goalId: string;
   sourceIds?: string[];
 }): Promise<ResearchAccess> {
-  const session = await getSession();
+  const learner = await getLearnerScope();
 
-  if (!session) {
+  if (!learner) {
     return { status: "unauthorized" };
   }
 
@@ -48,9 +45,9 @@ export async function getResearchAccess({
   const [goal, readableIds] = await Promise.all([
     prisma.goal.findFirst({
       select: { id: true, researchRunId: true },
-      where: { id: goalId, userId: session.user.id },
+      where: { ...goalsOf(learner), id: goalId },
     }),
-    findOwnUploadIds({ sourceIds, userId: session.user.id }),
+    findOwnUploadIds({ ...learner, sourceIds }),
   ]);
 
   if (!goal || !readableIds) {

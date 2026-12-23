@@ -13,6 +13,9 @@ export type ReleasesReading = Pick<ProductSourcesReading, "provenance" | "releas
   sourceId: string;
 };
 
+/** A company that runs its page still hears of its new releases, and decides on them itself. */
+const PAGE_NOT_REMOVED = { OR: [{ brandSite: null }, { brandSite: { removedAt: null } }] };
+
 /** The page's text with its hash, so every retry reads and records the same version. */
 export type UnreadReleasesPage = {
   brand: string;
@@ -64,7 +67,7 @@ export async function findUnreadReleasesPage(
       },
       unreadableReleasesHash: true,
     },
-    where: { id: productId },
+    where: { archivedAt: null, id: productId, organization: PAGE_NOT_REMOVED },
   });
 
   const source = product?.releasesSource;
@@ -134,7 +137,7 @@ export async function recordUnreadableReleasesPage({
 }: Pick<UnreadReleasesPage, "contentHash" | "productId">): Promise<void> {
   await prisma.product.updateMany({
     data: { unreadableReleasesHash: contentHash },
-    where: { id: productId },
+    where: { id: productId, organization: PAGE_NOT_REMOVED },
   });
 }
 
@@ -180,7 +183,7 @@ export async function findNewestReleaseSearch(
       releasesSource: { select: { language: true } },
       websiteSource: { select: { language: true } },
     },
-    where: { id: productId },
+    where: { id: productId, organization: PAGE_NOT_REMOVED },
   });
 
   const releases = product?.releases ?? [];
@@ -200,6 +203,6 @@ export async function findNewestReleaseSearch(
 export async function recordReleasePageSearched(releaseId: string): Promise<void> {
   await prisma.productRelease.updateMany({
     data: { pageSearchedAt: new Date() },
-    where: { id: releaseId },
+    where: { id: releaseId, product: { organization: PAGE_NOT_REMOVED } },
   });
 }

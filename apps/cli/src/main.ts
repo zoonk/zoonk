@@ -1,11 +1,12 @@
 import { isJsonObject } from "../../../packages/utils/src/json.ts";
 import { loginCommand, resolveApiOrigin } from "./api-origin.ts";
-import { type ApiRequest, WHOAMI_REQUEST, parseInvocation } from "./args.ts";
+import { WHOAMI_REQUEST, parseInvocation } from "./args.ts";
 import { credentialsPath } from "./credentials.ts";
 import { runDisputedTakes } from "./disputed-takes.ts";
 import { CliError, EXIT_CODES } from "./errors.ts";
 import { HELP } from "./help.ts";
 import {
+  type ApiRequest,
   BAD_REQUEST,
   FORBIDDEN,
   type HttpResult,
@@ -16,12 +17,13 @@ import { runLessonActivities } from "./lesson-activities.ts";
 import { logIn, logOut } from "./login.ts";
 import { type Note } from "./notes.ts";
 import { type OutputShape, shapeOutput } from "./output.ts";
+import { STAFF } from "./program.ts";
 import { runRepairPages } from "./repair-pages.ts";
 import { notLoggedIn, sendAuthorized } from "./session.ts";
 
 function apiError({ origin, result }: { origin: string; result: HttpResult }): CliError {
   if (result.status === UNAUTHORIZED) {
-    return notLoggedIn(origin);
+    return notLoggedIn({ origin, program: STAFF });
   }
 
   const error =
@@ -30,14 +32,14 @@ function apiError({ origin, result }: { origin: string; result: HttpResult }): C
   if (result.status === FORBIDDEN && error?.code === "SCOPE_REQUIRED") {
     return new CliError(
       `This login to ${origin} was approved before staff logins could do this. Log in again: ` +
-        `\`${loginCommand(origin)}\`.`,
+        `\`${loginCommand(origin, STAFF)}\`.`,
     );
   }
 
   if (result.status === FORBIDDEN && error?.code !== "NOT_PROPOSER") {
     return new CliError(
       `This login to ${origin} has no staff access. Log in with a Zoonk staff account: ` +
-        `\`${loginCommand(origin)}\`.`,
+        `\`${loginCommand(origin, STAFF)}\`.`,
     );
   }
 
@@ -62,7 +64,7 @@ async function sendJson({
   origin: string;
   request: ApiRequest;
 }): Promise<Record<string, unknown>> {
-  const result = await sendAuthorized({ file, origin, request });
+  const result = await sendAuthorized({ file, origin, program: STAFF, request });
 
   if (!result.ok) {
     throw apiError({ origin, result });
@@ -87,6 +89,7 @@ async function sendFile({
   const result = await sendAuthorized({
     file,
     origin,
+    program: STAFF,
     read: "bytes",
     request: { method: "GET", path },
   });
@@ -135,16 +138,16 @@ async function run(argv: string[]) {
     return;
   }
 
-  const origin = resolveApiOrigin(apiUrl ?? process.env.ZOONK_API_URL);
-  const file = credentialsPath(process.env);
+  const origin = resolveApiOrigin(apiUrl ?? process.env.ZOONK_API_URL, STAFF);
+  const file = credentialsPath(process.env, STAFF);
 
   if (command.name === "logout") {
-    await logOut({ file, origin });
+    await logOut({ file, origin, program: STAFF });
     return;
   }
 
   if (command.name === "login") {
-    await logIn({ file, origin });
+    await logIn({ file, origin, program: STAFF });
     await runRequest({ file, origin, request: WHOAMI_REQUEST });
     return;
   }

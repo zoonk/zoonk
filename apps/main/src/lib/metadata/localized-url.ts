@@ -1,4 +1,5 @@
-import { getPathname } from "@/i18n/navigation";
+import { getPathname } from "@zoonk/learner-web/i18n/navigation";
+import { getMarkdownAlternate } from "@zoonk/page-markdown/site";
 import {
   DEFAULT_LOCALE,
   SUPPORTED_LOCALES,
@@ -13,13 +14,17 @@ export function getLocalizedUrl({ href, language }: { href: string; language: st
   return new URL(pathname, SITE_URL).toString();
 }
 
+/** For a page about the product: its address, the same page in every language and its Markdown for AI agents. */
 export function getLocalizedAlternates({ href, language }: { href: string; language: string }) {
+  const canonical = getLocalizedUrl({ href, language });
+
   const languages = Object.fromEntries(
     SUPPORTED_LOCALES.map((locale) => [locale, getLocalizedUrl({ href, language: locale })]),
   );
 
   return {
-    canonical: getLocalizedUrl({ href, language }),
+    canonical,
     languages: { ...languages, "x-default": getLocalizedUrl({ href, language: DEFAULT_LOCALE }) },
+    types: getMarkdownAlternate(canonical),
   };
 }

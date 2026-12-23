@@ -4,10 +4,33 @@ import { getSessionCookieName } from "@zoonk/auth/cookies";
 import { codeLanguageCatalog } from "@zoonk/core/library/activities/programs/program-languages";
 import { CONTRACT_PATH, projectContract } from "../contract/project.mts";
 import { createOpenAPIDocument } from "../src/lib/openapi/create-document";
+import { createBrandOpenAPIDocument } from "./brand-tools/brand-openapi";
+import { createCliManifest } from "./brand-tools/cli-manifest";
+import { createToolsDoc } from "./brand-tools/tools-doc";
 
 const CODE_LANGUAGE_CATALOG_PATHS = [
   resolve(import.meta.dirname, "../../android/api/code-languages.json"),
   resolve(import.meta.dirname, "../../apple/ZoonkCore/Sources/ZoonkWire/code-languages.json"),
+];
+
+function toJson(value: unknown): string {
+  return `${JSON.stringify(value, null, 2)}\n`;
+}
+
+/** The companies' API and what's made from it: their docs publish the document, and their CLI reads its commands. */
+const BRAND_ARTIFACTS = [
+  {
+    create: () => toJson(createBrandOpenAPIDocument()),
+    path: resolve(import.meta.dirname, "../../brands/public/docs/openapi.json"),
+  },
+  {
+    create: () => toJson(createCliManifest()),
+    path: resolve(import.meta.dirname, "../../cli/src/brand-commands.json"),
+  },
+  {
+    create: createToolsDoc,
+    path: resolve(import.meta.dirname, "../../brands/public/docs/tools.md"),
+  },
 ];
 
 async function checkArtifact(path: string, expected: string) {
@@ -36,8 +59,13 @@ async function main() {
     ...CODE_LANGUAGE_CATALOG_PATHS.map((path) => ({ content: catalog, path })),
   ];
 
+  const brandArtifacts = BRAND_ARTIFACTS.map(({ create, path }) => ({ content: create(), path }));
+
   const save = process.argv.includes("--check") ? checkArtifact : writeFile;
-  await Promise.all(artifacts.map(({ content, path }) => save(path, content)));
+
+  await Promise.all(
+    [...artifacts, ...brandArtifacts].map(({ content, path }) => save(path, content)),
+  );
 }
 
 await main();

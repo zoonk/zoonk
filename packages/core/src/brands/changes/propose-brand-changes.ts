@@ -1,0 +1,112 @@
+import "server-only";
+import { BRAND_PROPOSE_SCOPE, BRAND_READ_SCOPE } from "@zoonk/auth/brand-access-contract";
+import {
+  type ContentFixView,
+  describePreparedFix,
+} from "../../content-fixes/_utils/content-fix-view";
+import { type BrandActor, type BrandRefusal, getBrandEditor } from "../_utils/brand-actor";
+import { logBrandChange } from "./_utils/log-change";
+import {
+  type SubmitRefusal,
+  prepareChanges,
+  readChanges,
+  readUndo,
+  submitChanges,
+} from "./_utils/submit-changes";
+import { getBrandReviewUrl } from "./review-url";
+
+type Refusal = BrandRefusal | SubmitRefusal | { status: "subscriptionNeeded" };
+
+type ProposeResult = Refusal | { batchId: string; reviewUrl: string; status: "proposed" };
+
+type CheckResult = Refusal | { fixes: CheckedFix[]; status: "checked" };
+
+type CheckedFix = Pick<ContentFixView, "changes" | "effects" | "reason" | "unit" | "unitId">;
+
+async function propose(
+  { action, organizationId }: { action: "propose" | "undo"; organizationId?: string },
+  read: (actor: BrandActor) => ReturnType<typeof readUndo> | ReturnType<typeof readChanges>,
+): Promise<ProposeResult> {
+  const actor = await getBrandEditor({
+    organizationId,
+    role: "member",
+    toolScope: BRAND_PROPOSE_SCOPE,
+  });
+
+  if (actor.status !== "ready") {
+    return actor;
+  }
+
+  const submission = await read(actor);
+
+  const result = "status" in submission ? submission : await submitChanges(actor, submission);
+
+  const batchId = result.status === "stored" ? result.batchId : null;
+  logBrandChange({ action, actor, batchId, outcome: result.status });
+
+  return result.status === "stored"
+    ? { batchId: result.batchId, reviewUrl: getBrandReviewUrl(result.batchId), status: "proposed" }
+    : result;
+}
+
+/**
+ * Stores changes for an admin to approve with a passkey. Nothing on the company's page or in its
+ * lessons changes until then.
+ */
+export function proposeBrandChanges({
+  input,
+  organizationId,
+}: {
+  input: unknown;
+  organizationId?: string;
+}): Promise<ProposeResult> {
+  return propose({ action: "propose", organizationId }, (actor) => readChanges(actor, input));
+}
+
+/** Proposes putting back what an applied change, or everything a batch applied, replaced. */
+export function proposeBrandUndo({
+  input,
+  organizationId,
+}: {
+  input: unknown;
+  organizationId?: string;
+}): Promise<ProposeResult> {
+  return propose({ action: "undo", organizationId }, (actor) => readUndo(actor, input));
+}
+
+/** What the changes would do, storing nothing. */
+export async function checkBrandChanges({
+  input,
+  organizationId,
+}: {
+  input: unknown;
+  organizationId?: string;
+}): Promise<CheckResult> {
+  const actor = await getBrandEditor({
+    organizationId,
+    role: "member",
+    toolScope: BRAND_READ_SCOPE,
+  });
+
+  if (actor.status !== "ready") {
+    return actor;
+  }
+
+  const submission = readChanges(actor, input);
+
+  if ("status" in submission) {
+    return submission;
+  }
+
+  const prepared = await prepareChanges(actor, submission);
+
+  return prepared.status === "ready"
+    ? {
+        fixes: prepared.fixes.map((entry) => {
+          const { changes, effects, reason, unit, unitId } = describePreparedFix(entry);
+          return { changes, effects, reason, unit, unitId };
+        }),
+        status: "checked",
+      }
+    : prepared;
+}

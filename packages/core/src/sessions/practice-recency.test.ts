@@ -5,6 +5,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { LIBRARY_BANK } from "../library/items/question-bank";
 import { blockPracticeFixture } from "./_test-utils/block-questions";
 import {
   SESSION_NOW,
@@ -77,6 +78,7 @@ describe("today's practice", () => {
     mockSession(user.id);
 
     const practice = await loadPracticeItems({
+      bank: LIBRARY_BANK,
       difficultyBias: "standard",
       examBlueprintId: null,
       excludeItemIds: new Set(),

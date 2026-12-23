@@ -15,15 +15,17 @@ type ReplyRow = NonNullable<Awaited<ReturnType<typeof findPlayableStepRow>>>;
  * reply each turn writes, so a later turn's thread reads as the learner saw it.
  */
 export async function loadSentReplies({
+  organizationId,
   row,
   until,
   userId,
 }: {
+  organizationId?: string;
   row: ReplyRow;
   until: Date;
   userId: string;
 }): Promise<ReadonlyMap<string, string>> {
-  const since = await loadProgressSince({ lessonId: row.lessonId, until, userId });
+  const since = await loadProgressSince({ lessonId: row.lessonId, organizationId, until, userId });
 
   const rights = await prisma.attempt.findMany({
     orderBy: { answeredAt: "asc" },

@@ -1,10 +1,11 @@
 import { HeroMap, MapMakerHero } from "@/components/tools/tool-heroes";
+import { Scene, back } from "@zoonk/ui/components/poster";
+import { em } from "@zoonk/ui/components/poster-field";
+import { CenterHero } from "@zoonk/ui/components/poster-hero";
 import { getExtracted } from "next-intl/server";
 import { type FeaturePageContent } from "../feature-page";
 import { getFeatureNames } from "../marketing-names";
-import { Cast, Piece, Prop, Scene, back } from "../poster";
-import { em } from "../poster-field";
-import { CenterHero } from "../poster-hero";
+import { Cast, Piece, Prop } from "../poster-art";
 
 export async function getMindMapsPage(): Promise<FeaturePageContent> {
   const [t, names] = await Promise.all([getExtracted("marketing"), getFeatureNames()]);

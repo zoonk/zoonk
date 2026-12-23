@@ -1,0 +1,594 @@
+msgid ""
+msgstr ""
+"Language: ko\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: next-intl\n"
+"X-Message-Key: msgctxt\n"
+
+#: src/app/[lang]/layout.tsx
+msgctxt "-l-zqQ"
+msgid "Zoonk for Brands"
+msgstr "기업용 Zoonk"
+
+#. The companies' site in search results: what it is and what a company gets.
+#: src/app/[lang]/page.tsx
+msgctxt "jji4HO"
+msgid "Type your company’s website and get a page where customers bring a problem and learn to solve it with your products. See it before you pay."
+msgstr "기업 웹사이트를 입력하면 고객이 문제를 가져와 제품으로 해결하는 방법을 배우는 페이지를 만들 수 있어요. 결제 전에 미리 확인해 보세요."
+
+#. The companies' site's title in search results and the browser tab.
+#: src/app/[lang]/page.tsx
+msgctxt "0Hw6ww"
+msgid "Zoonk for Brands: turn your website into an academy"
+msgstr "기업용 Zoonk: 웹사이트를 아카데미로 바꾸세요"
+
+#. The companies' site's headline: what a company does, then what it gets, a place where its customers learn. <em> marks the part on its own line.
+#: src/app/[lang]/page.tsx
+msgctxt "lQDr1k"
+msgid "Type your website. <em>Get your academy.</em>"
+msgstr "웹사이트를 입력하세요. <em>아카데미를 만드세요.</em>"
+
+#. The companies' prices page in search results.
+#: src/app/[lang]/pricing/page.tsx
+msgctxt "0ewi2k"
+msgid "Your company’s learning page costs {month} a month, plus {lesson} for each lesson a person finishes and the AI your page uses. Set a monthly limit if you want one."
+msgstr "기업 학습 페이지는 한 달에 {month}이고, 한 사람이 레슨을 완료할 때마다 {lesson}과 페이지에서 사용하는 AI 비용이 추가돼요. 원하면 월간 한도를 설정할 수 있어요."
+
+#: src/app/[lang]/pricing/page.tsx
+#: src/components/site-header.tsx
+msgctxt "5Wwopw"
+msgid "Pricing"
+msgstr "요금제"
+
+#. The page with what a company agrees to, in search results.
+#: src/app/[lang]/terms/page.tsx
+msgctxt "LAkajr"
+msgid "What your company agrees to when it has a page on Zoonk: people’s data, email, prices, and canceling."
+msgstr "Zoonk에 페이지를 만들 때 기업이 동의하는 내용: 개인정보, 이메일, 요금, 해지."
+
+#: src/app/[lang]/terms/page.tsx
+msgctxt "7k9Z3B"
+msgid "Terms for companies"
+msgstr "기업용 이용약관"
+
+#: src/app/global-not-found.tsx
+#: src/components/not-found-page.tsx
+msgctxt "QRccCM"
+msgid "Page not found"
+msgstr "페이지를 찾을 수 없어요"
+
+#. [price-estimate] An estimated amount on an example bill, such as “About $12”.
+#: src/components/bill-card.tsx
+msgctxt "bill.1eqIqz"
+msgid "About {price}"
+msgstr "약 {price}"
+
+#. Over a slider on the prices page: how many lessons people finish in a month. {amount} is the same number, written the language's way.
+#: src/components/bill-card.tsx
+msgctxt "bill.XgyReP"
+msgid "{count, plural, one {{amount} finished lesson} other {{amount} finished lessons}}"
+msgstr "{count, plural, =1 {완료한 레슨 {amount}개} other {완료한 레슨 {amount}개}}"
+
+#. Names the slider that changes an example month's bill, for screen readers.
+#: src/components/bill-card.tsx
+msgctxt "bill.lYRR9O"
+msgid "Lessons finished in a month"
+msgstr "한 달 동안 완료한 레슨"
+
+#. On an example bill: the company's page itself.
+#: src/components/bill-card.tsx
+msgctxt "bill.Tgo-3c"
+msgid "Your page"
+msgstr "페이지 요금"
+
+#. On an example bill: lessons people finished this month.
+#: src/components/bill-card.tsx
+msgctxt "bill.KaZ7SU"
+msgid "Finished lessons"
+msgstr "완료한 레슨"
+
+#. On an example bill: the AI that wrote the month's new lessons. “We” is Zoonk: a lesson the company's own AI writes has no such cost. {count} is always 20.
+#: src/components/bill-card.tsx
+msgctxt "bill.7_BAea"
+msgid "AI, for {count, plural, one {# lesson} other {# lessons}} we write"
+msgstr "AI 사용료, Zoonk가 작성한 레슨 {count, plural, other {#개}}"
+
+#. On an example bill, beside the month's total.
+#: src/components/bill-card.tsx
+msgctxt "bill.YtUcA-"
+msgid "A month"
+msgstr "한 달"
+
+#. In a drawn chat, a lesson an AI wrote for a made-up bike shop's customers.
+#: src/components/home-ai-idea.tsx
+msgctxt "H1tyrj"
+msgid "Fix a flat tire"
+msgstr "펑크 난 타이어 수리하기"
+
+#. In a drawn chat, a lesson an AI wrote for a made-up bike shop's customers.
+#: src/components/home-ai-idea.tsx
+msgctxt "qgt3WX"
+msgid "Set your saddle height"
+msgstr "안장 높이 조절하기"
+
+#. In a drawn chat, a lesson an AI wrote for a made-up bike shop's customers.
+#: src/components/home-ai-idea.tsx
+msgctxt "zYf_L1"
+msgid "Clean and oil your chain"
+msgstr "체인 청소하고 기름칠하기"
+
+#. In a drawn chat, a lesson an AI wrote for a made-up bike shop's customers.
+#: src/components/home-ai-idea.tsx
+msgctxt "B0-HcL"
+msgid "Adjust your brakes"
+msgstr "브레이크 조정하기"
+
+#. In a drawn chat, what a company's founder types to their own AI, such as Claude. The company is a made-up bike shop.
+#: src/components/home-ai-idea.tsx
+msgctxt "uEaxqR"
+msgid "Turn our help center into a course for new customers."
+msgstr "고객 지원 페이지를 신규 고객용 코스로 만들어 줘."
+
+#. In the drawn chat, the AI's answer. Under it is the list of lessons it wrote.
+#: src/components/home-ai-idea.tsx
+msgctxt "K_pjhM"
+msgid "Done. I read 38 pages and wrote 4 lessons:"
+msgstr "완료했어요. 페이지 38개를 읽고 레슨 4개를 만들었어요:"
+
+#. On the drawn chat's button, which publishes what the AI wrote.
+#: src/components/home-ai-idea.tsx
+msgctxt "WCaf5C"
+msgid "Approve"
+msgstr "승인"
+
+#. In a second drawn chat, what the founder types to their AI later, so it updates a lesson.
+#: src/components/home-ai-idea.tsx
+msgctxt "Korj5M"
+msgid "Returns are now 60 days."
+msgstr "이제 반품 기간은 60일이야."
+
+#. In the drawn chat, a lesson's line before the change, crossed out.
+#: src/components/home-ai-idea.tsx
+msgctxt "c-dPsG"
+msgid "Return any part within 30 days."
+msgstr "30일 안에 어떤 부품이든 반품할 수 있어요."
+
+#. In the drawn chat, the same line after the change.
+#: src/components/home-ai-idea.tsx
+msgctxt "BkhEZi"
+msgid "Return any part within 60 days."
+msgstr "60일 이내에는 어떤 부품이든 반품할 수 있어요."
+
+#. On the companies' site, to a founder with no time to write courses: the AI they already use can write them. “Ask” is asking it to do that, never asking it a question. <em> marks the part on its own line.
+#: src/components/home-ai-idea.tsx
+msgctxt "mJoFzW"
+msgid "No time to write? <em>Ask your AI.</em>"
+msgstr "글 쓸 시간이 없나요? <em>AI에게 맡겨 보세요.</em>"
+
+#. Under “No time to write? Ask your AI.”
+#: src/components/home-ai-idea.tsx
+msgctxt "KNvNLR"
+msgid "Claude, ChatGPT, Grok or Muse reads your help pages, manuals and tickets, writes the lessons and updates them. You approve."
+msgstr "Claude, ChatGPT, Grok 또는 Muse가 고객 지원 페이지와 매뉴얼, 문의 내역을 읽고 레슨을 만들고 업데이트해요. 변경 사항은 직접 승인하면 돼요."
+
+#. After saying a company's own AI can write its lessons: a company that connects no AI gets everything written by us.
+#: src/components/home-ai-idea.tsx
+msgctxt "QJIVs9"
+msgid "Don’t use one? We write everything for you."
+msgstr "AI를 사용하지 않으시나요? 모든 레슨은 저희가 만들어 드려요."
+
+#. Leads to the guide on connecting a company's page to Claude, ChatGPT and others.
+#: src/components/home-ai-idea.tsx
+msgctxt "2wgLYl"
+msgid "How to connect your AI"
+msgstr "AI 연결 방법"
+
+#. Over example pages for a robot maker, a coffee roaster, a booking app and a bike shop: any company can have one. <em> marks the part on its own line.
+#: src/components/home-examples.tsx
+msgctxt "F1lAnQ"
+msgid "Robots, coffee, <em>software.</em>"
+msgstr "로봇, 커피, <em>소프트웨어.</em>"
+
+#. Names a row of example pages for screen readers.
+#: src/components/home-examples.tsx
+msgctxt "dndSSX"
+msgid "Example pages"
+msgstr "예시 페이지"
+
+#. What someone wants to do on a robot maker's page. <em> marks the part on its own line.
+#: src/components/home-examples.tsx
+msgctxt "tn6QZU"
+msgid "Automate <em>a night shift</em>"
+msgstr "<em>야간 근무를</em> 자동화하기"
+
+#. What someone wants to do on a coffee roaster's page. <em> marks the part on its own line.
+#: src/components/home-examples.tsx
+msgctxt "cYtPsI"
+msgid "Brew <em>a better cup</em>"
+msgstr "<em>더 맛있는 커피</em> 내리기"
+
+#. What someone wants to do on a booking app's page: be booked by clients in other cities. <em> marks the part on its own line.
+#: src/components/home-examples.tsx
+msgctxt "zl47zo"
+msgid "Get booked <em>in any city</em>"
+msgstr "<em>어느 도시에서든</em> 예약받기"
+
+#. What someone wants to do on a bike shop's page. <em> marks the part on its own line.
+#: src/components/home-examples.tsx
+msgctxt "xUFpwA"
+msgid "Fix <em>a slipping chain</em>"
+msgstr "<em>헛도는 체인</em> 고치기"
+
+#. On the companies' site: a company's customers come to its page with a problem to solve. <em> marks the part on its own line.
+#: src/components/home-ideas.tsx
+msgctxt "6L9cMk"
+msgid "People bring <em>their problem.</em>"
+msgstr "사람들이 <em>문제를 가져와요.</em>"
+
+#. Under “People bring their problem.”
+#: src/components/home-ideas.tsx
+msgctxt "-xNcgV"
+msgid "They type it or drop a file. Your page answers with a plan that uses your products."
+msgstr "문제를 입력하거나 파일을 올리면, 페이지가 제품을 활용한 해결 계획을 알려 줘요."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-ideas.tsx
+msgctxt "IzsKWF"
+msgid "A bike shop’s page asks what you want to fix, with a photo attached."
+msgstr "자전거 가게 페이지에서 사진과 함께 어떤 문제를 고치고 싶은지 물어요."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-ideas.tsx
+msgctxt "tUwnK0"
+msgid "What the page understood, and three of the shop’s products that help."
+msgstr "페이지가 파악한 문제와 해결에 도움이 되는 가게의 제품 세 가지."
+
+#. On the companies' site: people learn on a company's page by trying things. <em> marks the part on its own line.
+#: src/components/home-ideas.tsx
+msgctxt "Nq_c2h"
+msgid "They learn it <em>by doing it.</em>"
+msgstr "직접 해 보며 <em>배워요.</em>"
+
+#. Under “They learn it by doing it.”
+#: src/components/home-ideas.tsx
+msgctxt "b8N9Yd"
+msgid "Every page has something to move, built from what your company does."
+msgstr "모든 페이지에는 기업이 하는 일을 바탕으로 만든, 직접 조작해 보는 활동이 있어요."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-ideas.tsx
+msgctxt "kl-EvL"
+msgid "A booking app’s page, with hours to line up in two cities."
+msgstr "두 도시의 시간을 맞춰 보는 예약 앱 페이지."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-ideas.tsx
+msgctxt "TV8uOb"
+msgid "A robot maker’s page, with a robot to move until it reaches both boxes."
+msgstr "로봇 제조사 페이지에서 로봇을 움직여 두 상자에 모두 도달하게 해요."
+
+#. On the companies' site: a company adds its documents and we write lessons from them. <em> marks the part on its own line.
+#: src/components/home-ideas.tsx
+msgctxt "OFcoWt"
+msgid "Drop your docs. <em>We write the lessons.</em>"
+msgstr "문서를 올리세요. <em>레슨은 저희가 만들어요.</em>"
+
+#. Under “Drop your docs. We write the lessons.”
+#: src/components/home-ideas.tsx
+msgctxt "vXL72q"
+msgid "A help center, a PDF, a folder on GitHub. Your page is good without them and better with them."
+msgstr "도움말 센터, PDF, GitHub 폴더를 추가해 보세요. 자료가 없어도 페이지를 쓸 수 있고, 있으면 더 좋아져요."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-ideas.tsx
+msgctxt "w3-9Z2"
+msgid "A company’s documents."
+msgstr "기업의 문서."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-ideas.tsx
+msgctxt "9kzMPm"
+msgid "Asking for a new course, from what people keep asking for."
+msgstr "사람들이 자주 묻는 내용을 바탕으로 새 코스 요청하기."
+
+#. On the companies' site: a company sees which problems its customers have most. <em> marks the part on its own line.
+#: src/components/home-ideas.tsx
+msgctxt "CR1MSP"
+msgid "See where <em>they get stuck.</em>"
+msgstr "어디서 <em>막히는지 확인하세요.</em>"
+
+#. Under “See where they get stuck.”
+#: src/components/home-ideas.tsx
+msgctxt "1hGtTh"
+msgid "The questions people bring, counted. The ones no lesson answers yet come first."
+msgstr "사람들이 가져온 질문을 세어 보여 줘요. 아직 답하는 레슨이 없는 질문부터 표시해요."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-ideas.tsx
+msgctxt "SUHjaz"
+msgid "Problems people have, with how many have each."
+msgstr "사람들이 겪는 문제와 문제별 인원수."
+
+#. On the companies' site: a company sees the people learning on its page. <em> marks the part on its own line.
+#: src/components/home-ideas.tsx
+msgctxt "My6Lg4"
+msgid "Know who’s <em>learning.</em>"
+msgstr "누가 <em>배우고 있는지 확인하세요.</em>"
+
+#. Under “Know who’s learning.”
+#: src/components/home-ideas.tsx
+msgctxt "Hl0YPd"
+msgid "Names and emails, what each person wants to do and how far they got."
+msgstr "이름과 이메일, 각자가 하려는 일과 학습 진도."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-ideas.tsx
+msgctxt "4IedOr"
+msgid "The people learning, with their emails and the lessons they finished."
+msgstr "학습 중인 사람, 이메일 주소, 완료한 레슨."
+
+#. On the companies' site: people prepare for a company's job openings on its page, so they already know its product. <em> marks the part on its own line.
+#: src/components/home-ideas.tsx
+msgctxt "LseDF-"
+msgid "Hire people who <em>already know it.</em>"
+msgstr "제품을 <em>이미 아는 사람을 채용하세요.</em>"
+
+#. Under “Hire people who already know it.”
+#: src/components/home-ideas.tsx
+msgctxt "s3T80E"
+msgid "Each opening comes with a plan to get ready for it, so people arrive knowing your product."
+msgstr "채용 공고마다 준비 계획이 함께 제공돼요. 지원자는 제품을 미리 익히고 면접에 올 수 있어요."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-ideas.tsx
+msgctxt "i-9K7-"
+msgid "A job opening on a company’s page."
+msgstr "기업 페이지의 채용 공고."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-ideas.tsx
+msgctxt "AaZazU"
+msgid "The plan to get ready for it, ending in a practice interview."
+msgstr "모의 면접으로 마무리되는 준비 계획."
+
+#. Leads back to the site's first page.
+#: src/components/not-found-page.tsx
+msgctxt "ejEGdx"
+msgid "Home"
+msgstr "홈"
+
+#. Answers “Can I use my own AI?” on the companies' prices page. {lesson} is a price, such as $0.10.
+#: src/components/price-questions.tsx
+msgctxt "pcXdZT"
+msgid "Yes. Connect Claude, ChatGPT, Grok or Muse. It can write and change your lessons, update your page and tell you what people struggle with, and you approve every change. Lessons it writes cost nothing to write, and a finished one costs {lesson}, like any other. No AI tool? We write the lessons for you."
+msgstr "네. Claude, ChatGPT, Grok 또는 Muse를 연결해 보세요. AI가 레슨을 만들고 수정하고, 페이지를 업데이트하고, 이용자들이 어려워하는 점을 알려 줄 수 있어요. 변경 사항은 모두 직접 승인하면 돼요. AI가 만드는 레슨은 제작 비용이 없고, 완료한 레슨은 다른 레슨과 마찬가지로 {lesson}의 비용이 들어요. AI 도구가 없으신가요? 저희가 레슨을 만들어 드려요."
+
+#. A company asking whether the AI it already uses, such as Claude, can write its lessons and run its page.
+#: src/components/price-questions.tsx
+msgctxt "QnVCQx"
+msgid "Can I use my own AI?"
+msgstr "내 AI를 사용할 수 있나요?"
+
+#. Answers “What is AI usage?” on the companies' prices page.
+#: src/components/price-questions.tsx
+msgctxt "3Hlojw"
+msgid "The lessons we write for you, their pictures and answers to people’s questions. A lesson is written once and reused, and you can set a monthly limit for all of it."
+msgstr "저희가 만들어 드리는 레슨과 레슨 이미지, 이용자 질문에 대한 답변에 드는 비용이에요. 레슨은 한 번만 만들면 계속 재사용할 수 있고, 전체 비용에 월간 한도를 설정할 수 있어요."
+
+#. A company asking about the AI line on its bill.
+#: src/components/price-questions.tsx
+msgctxt "6lhmGG"
+msgid "What is AI usage?"
+msgstr "AI 사용이란 무엇인가요?"
+
+#. Answers “Can the bill surprise me?” on the companies' prices page.
+#: src/components/price-questions.tsx
+msgctxt "FtpDGD"
+msgid "Not if you set a monthly limit. When you reach it, nobody is stopped in the middle of a lesson, and new lessons use each person’s own Zoonk plan."
+msgstr "월간 한도를 설정하면 예상치 못한 요금이 나오지 않아요. 한도에 도달해도 레슨 도중에 학습이 중단되지 않고, 새 레슨에는 각자 이용 중인 Zoonk 요금제가 적용돼요."
+
+#. A company asking whether it can pay more than it expected.
+#: src/components/price-questions.tsx
+msgctxt "Zstk7m"
+msgid "Can the bill surprise me?"
+msgstr "요금이 예상보다 많이 나올 수도 있나요?"
+
+#. Answers “What if someone repeats a lesson?” on the companies' prices page.
+#: src/components/price-questions.tsx
+msgctxt "FZOI2y"
+msgid "You don’t pay again. Each lesson counts once per person, however many times they go back to it."
+msgstr "다시 결제하지 않아요. 레슨은 한 사람이 몇 번 다시 학습하든 한 번만 계산돼요."
+
+#. A company asking whether a lesson done twice is paid for twice.
+#: src/components/price-questions.tsx
+msgctxt "rqXL5P"
+msgid "What if someone repeats a lesson?"
+msgstr "레슨을 반복하면 요금이 또 청구되나요?"
+
+#. Answers “Can I use my own domain?” on the companies' prices page. Keep the addresses as they are, as made-up examples.
+#: src/components/price-questions.tsx
+msgctxt "0I-P47"
+msgid "Yes, one like learn.yourcompany.com, once you subscribe. Until then your page is at yourcompany.zoonk.app."
+msgstr "구독하면 learn.yourcompany.com 같은 도메인을 사용할 수 있어요. 그전까지는 yourcompany.zoonk.app 주소에서 페이지를 이용할 수 있어요."
+
+#. A company asking about using its own web address for its page.
+#: src/components/price-questions.tsx
+msgctxt "TlSf60"
+msgid "Can I use my own domain?"
+msgstr "자체 도메인을 사용할 수 있나요?"
+
+#. Answers “What happens if I cancel?” on the companies' prices page.
+#: src/components/price-questions.tsx
+msgctxt "orqXhP"
+msgid "Your page stays up at its zoonk.app address, where people keep learning on their own Zoonk plan. You can keep using your lessons, and export them from your dashboard."
+msgstr "페이지는 zoonk.app 주소에 계속 유지되고, 사람들은 각자의 Zoonk 요금제로 계속 학습할 수 있어요. 레슨을 계속 이용하고 대시보드에서 내보낼 수도 있어요."
+
+#. A company asking what happens to its page after it stops paying.
+#: src/components/price-questions.tsx
+msgctxt "jNjtlE"
+msgid "What happens if I cancel?"
+msgstr "해지하면 어떻게 되나요?"
+
+#. [faq-heading] The heading over a public page's frequently asked questions.
+#: src/components/price-questions.tsx
+msgctxt "publicQuestionsTitle"
+msgid "Questions"
+msgstr "자주 묻는 질문"
+
+#. On the prices card, what a company gets.
+#: src/components/prices.tsx
+msgctxt "HIaVfo"
+msgid "Your page, with your name and address"
+msgstr "기업 이름과 웹 주소가 들어간 페이지"
+
+#. On the prices card, what a company gets: no limit on learners.
+#: src/components/prices.tsx
+msgctxt "ZvWtes"
+msgid "As many people as you like"
+msgstr "인원 제한 없음"
+
+#. On the prices card, what a company gets.
+#: src/components/prices.tsx
+msgctxt "CmYMZp"
+msgid "Courses from your website and docs"
+msgstr "웹사이트와 문서로 만드는 코스"
+
+#. On the prices card, what a company gets to see about its learners.
+#: src/components/prices.tsx
+msgctxt "EUDvCF"
+msgid "Names, emails, questions and progress"
+msgstr "이름, 이메일, 질문, 진도"
+
+#. On the prices card, what a company gets: its own AI, such as Claude or ChatGPT, can write lessons and change its page.
+#: src/components/prices.tsx
+msgctxt "Bz3yKq"
+msgid "Lessons and changes from your own AI"
+msgstr "내 AI로 만든 레슨과 변경 사항"
+
+#. On the prices card, what a company gets: its page in the languages it picks.
+#: src/components/prices.tsx
+msgctxt "YqQdf_"
+msgid "Any of {count} languages"
+msgstr "{count}개 언어 중 원하는 언어"
+
+#. The button that makes a company's learning page from its website. The page can be seen before paying.
+#: src/components/prices.tsx
+msgctxt "Em5YyP"
+msgid "Make my page"
+msgstr "내 페이지 만들기"
+
+#. Over what a company pays: mostly when people finish lessons. <em> marks the part on its own line.
+#: src/components/prices.tsx
+msgctxt "JZ3Gq7"
+msgid "Pay as <em>they learn.</em>"
+msgstr "배우는 만큼 <em>결제하세요.</em>"
+
+#. The last question on the companies' site, over the box where a visitor types their website. <em> marks the part on its own line.
+#: src/components/site-closing.tsx
+msgctxt "AaOY8U"
+msgid "So, what’s <em>your website?</em>"
+msgstr "그럼, <em>웹사이트 주소를 입력해 주세요.</em>"
+
+#: src/components/site-footer.tsx
+msgctxt "k7JNE3"
+msgid "© {year} Zoonk"
+msgstr "© {year} Zoonk"
+
+#: src/components/site-footer.tsx
+msgctxt "Vge-RX"
+msgid "Footer"
+msgstr "하단 메뉴"
+
+#. In the site's menu and footer: leads to the guide on running a company's page from its own AI.
+#: src/components/site-footer.tsx
+#: src/components/site-header.tsx
+msgctxt "_6_sPX"
+msgid "Docs"
+msgstr "문서"
+
+#. [policy-link] A public footer link to Zoonk’s privacy policy.
+#: src/components/site-footer.tsx
+msgctxt "cXBJ7U"
+msgid "Privacy"
+msgstr "개인정보 처리방침"
+
+#: src/components/site-footer.tsx
+msgctxt "xkr-zo"
+msgid "Terms"
+msgstr "이용약관"
+
+#. [language-label] Label for choosing the app language.
+#: src/components/site-footer.tsx
+msgctxt "y1Z3or"
+msgid "Language"
+msgstr "언어"
+
+#. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for brands”, our service for companies.
+#: src/components/site-header.tsx
+msgctxt "sNPsH1"
+msgid "for brands"
+msgstr "기업용"
+
+#. In the site's menu: leads to what a company's page does, step by step.
+#: src/components/site-header.tsx
+msgctxt "HK3ph8"
+msgid "How it works"
+msgstr "작동 방식"
+
+#: src/components/site-header.tsx
+msgctxt "tKMlOc"
+msgid "Menu"
+msgstr "메뉴"
+
+#: src/components/site-header.tsx
+msgctxt "odXlk8"
+msgid "Log in"
+msgstr "로그인"
+
+#: src/components/site-header.tsx
+msgctxt "rbrahO"
+msgid "Close"
+msgstr "닫기"
+
+#. Starts the sentence a visitor finishes in the box with their company's website: “Our website is yourcompany.com”.
+#: src/components/website-box.tsx
+msgctxt "websiteBox.Gu4Lyz"
+msgid "Our website is"
+msgstr "우리 웹사이트는"
+
+#. An example website in an empty box. Keep it a made-up address.
+#: src/components/website-box.tsx
+msgctxt "websiteBox.aaFhEl"
+msgid "yourcompany.com"
+msgstr "yourcompany.com"
+
+#. The button that makes a company's learning page from its website. The page can be seen before paying.
+#: src/components/website-box.tsx
+msgctxt "websiteBox.Em5YyP"
+msgid "Make my page"
+msgstr "내 페이지 만들기"
+
+#. Under the box when what was typed isn't a website's address. One short line.
+#: src/components/website-box.tsx
+msgctxt "websiteBox.S1S9xe"
+msgid "Type a website, such as yourcompany.com."
+msgstr "yourcompany.com 같은 웹사이트 주소를 입력해 주세요."
+
+#. Under the box when the page couldn't be made. One short line.
+#: src/components/website-box.tsx
+msgctxt "websiteBox.VgIr19"
+msgid "We couldn’t make your page. Try again."
+msgstr "페이지를 만들지 못했어요. 다시 시도해 보세요."
+
+#. Under the box where a visitor types their company's website.
+#: src/components/website-box.tsx
+msgctxt "websiteBox.bhlcDw"
+msgid "See your page before you pay."
+msgstr "결제 전에 페이지를 확인해 보세요."
+
+#. Describes the picture a shared link to the companies' site shows.
+#: src/lib/page-metadata.ts
+msgctxt "aVpkQf"
+msgid "Type your website. Get your academy."
+msgstr "웹사이트를 입력하세요. 아카데미를 만드세요."

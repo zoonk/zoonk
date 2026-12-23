@@ -6,6 +6,7 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.feature.account.accountEntries
+import com.zoonk.android.feature.brands.brandsEntries
 import com.zoonk.android.feature.buddy.buddyEntries
 import com.zoonk.android.feature.catalog.catalogEntries
 import com.zoonk.android.feature.certificates.certificatesEntries
@@ -95,5 +96,6 @@ fun appEntries(
         buddyEntries(app, navigator)
         collectionEntries(app, navigator)
         catalogEntries(app, navigator)
+        brandsEntries(app, navigator)
         statsEntries(app, navigator)
     }

@@ -1,6 +1,6 @@
 import "server-only";
 import { readRecentCountries } from "../../learner/facts/recent-countries";
-import { getSession } from "../../users/get-session";
+import { getLearnerSession } from "../../users/get-session";
 import { findOwnedDraft, loadDraftView } from "./_utils/onboarding-draft";
 import { toPathDraftView } from "./_utils/path-draft-view";
 import { type OnboardingDraftView } from "./onboarding-contract";
@@ -15,13 +15,17 @@ export async function getOnboardingDraft({
 }: {
   draftId: string;
 }): Promise<OnboardingDraftResult> {
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };
   }
 
-  const draft = await findOwnedDraft({ draftId, userId: session.user.id });
+  const draft = await findOwnedDraft({
+    draftId,
+    organizationId: session.site?.organizationId,
+    userId: session.user.id,
+  });
 
   if (!draft) {
     return { status: "notFound" };

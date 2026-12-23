@@ -741,7 +741,7 @@ struct OnboardingAPI: Sendable {
 
   /// What the uploads route reads.
   static let uploadTypes: [UTType] = [
-    .pdf, .plainText, .jpeg, .png, .webP,
+    .pdf, .plainText, .commaSeparatedText, .jpeg, .png, .webP,
     UTType("org.openxmlformats.wordprocessingml.document"),
     UTType("org.openxmlformats.presentationml.presentation"),
     UTType(filenameExtension: "md"),

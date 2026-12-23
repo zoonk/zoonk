@@ -4,6 +4,7 @@ import {
 } from "@zoonk/core/cache/revalidate-course-content";
 import { writeCourseDetails } from "@zoonk/core/library/courses/course-details";
 import { drawCourseIcon, saveCourseIcon } from "@zoonk/core/library/courses/course-icon";
+import { getCourseReaders } from "@zoonk/core/library/courses/course-readers";
 import {
   type ContentAnalytics,
   toContentAnalytics,
@@ -15,8 +16,8 @@ type CourseDetailsContext = {
   workflowRunId: string;
 };
 
-function toSharedAnalytics({ analytics, workflowRunId }: CourseDetailsContext) {
-  return toContentAnalytics({ analytics, scope: { ownerId: null }, workflowRunId });
+async function toCourseAnalytics({ analytics, courseId, workflowRunId }: CourseDetailsContext) {
+  return toContentAnalytics({ analytics, scope: await getCourseReaders(courseId), workflowRunId });
 }
 
 export async function writeCourseDetailsStep(
@@ -24,14 +25,20 @@ export async function writeCourseDetailsStep(
 ): Promise<CourseContentWrite<"skipped" | "written">> {
   "use step";
 
+  const analytics = await toCourseAnalytics(context);
+
   return collectCourseContentTags(() =>
-    writeCourseDetails({ analytics: toSharedAnalytics(context), courseId: context.courseId }),
+    writeCourseDetails({ analytics, courseId: context.courseId }),
   );
 }
 
 export async function drawCourseIconStep(context: CourseDetailsContext) {
   "use step";
-  return drawCourseIcon({ analytics: toSharedAnalytics(context), courseId: context.courseId });
+
+  return drawCourseIcon({
+    analytics: await toCourseAnalytics(context),
+    courseId: context.courseId,
+  });
 }
 
 export async function saveCourseIconStep(

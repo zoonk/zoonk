@@ -13,13 +13,10 @@ import {
   placeLessons,
   readShownLessons,
 } from "@/components/catalog-site/library-lessons";
-import { em } from "@/components/marketing/poster-field";
-import { JsonLd } from "@/components/public/json-ld";
 import { PublicPage } from "@/components/public/public-page";
 import { PublicViewTracker } from "@/components/public/public-view-tracker";
 import { StartFreeNote } from "@/components/public/start-free-note";
 import { type LibraryCourseRoute } from "@/data/catalog/resolve-catalog-route";
-import { getCourseHref } from "@/data/courses/course-href";
 import { getCategoryNames } from "@/lib/categories/category";
 import { getLocalizedUrl } from "@/lib/metadata/localized-url";
 import { getCourseUrl } from "@/lib/public/public-canonical";
@@ -32,6 +29,9 @@ import {
 } from "@zoonk/core/courses/course-landing-page";
 import { getSubject } from "@zoonk/learn/_components/subject-label";
 import { CourseReleaseLabel } from "@zoonk/learn/course/course-release-label";
+import { getCourseHref } from "@zoonk/learner-web/data/courses/course-href";
+import { JsonLd } from "@zoonk/ui/components/json-ld";
+import { em } from "@zoonk/ui/components/poster-field";
 import { type SupportedLocale, getContentLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
 import { EditionNotice } from "./edition-notice";

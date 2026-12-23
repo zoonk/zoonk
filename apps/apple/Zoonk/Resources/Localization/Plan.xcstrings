@@ -1723,7 +1723,7 @@
       "comment" : "Labels a subject's count of questions from a past exam. The exam's name and year go last, after the separator, with no article before them."
     },
     "Reading" : {
-      "comment" : "A language skill"
+      "comment" : "[language-skill] A language skill"
     },
     "Recommended" : {
       "comment" : "Marks the recommended prerequisite option"

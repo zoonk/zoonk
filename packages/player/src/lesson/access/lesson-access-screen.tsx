@@ -125,9 +125,11 @@ function SubscribeGateScreen({ limit, total }: { limit: ReachedLimit; total: num
       })}
     </EnterButton>
   ) : (
-    <EnterLink href={routes.upgrade} link={LinkComponent}>
-      {t("Subscribe")}
-    </EnterLink>
+    routes.upgrade && (
+      <EnterLink href={routes.upgrade} link={LinkComponent}>
+        {t("Subscribe")}
+      </EnterLink>
+    )
   );
 
   return (

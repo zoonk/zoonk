@@ -1,4 +1,4 @@
-import { type Course, type Prisma } from "./generated/prisma/client";
+import { type BrandSite, type Course, type Prisma } from "./generated/prisma/client";
 
 export function getPublishedCourseWhere(
   where: Prisma.CourseWhereInput = {},
@@ -19,12 +19,20 @@ export function getCourseRouteWhere({
   });
 }
 
+/** Courses for new people to find. A company's leave with its page; whoever has a plan keeps theirs. */
+export function getOpenCourseWhere(where: Prisma.CourseWhereInput = {}): Prisma.CourseWhereInput {
+  return getPublishedCourseWhere({
+    // Nested, so a condition added on top never replaces it.
+    AND: [where, { NOT: { organization: { brandSite: { removedAt: { not: null } } } } }],
+  });
+}
+
 /**
  * A shared course made for a guest's goal is published before its details, which wait for a learner
  * with an account, so listing also needs the details.
  */
 export function getListedCourseWhere(where: Prisma.CourseWhereInput = {}): Prisma.CourseWhereInput {
-  return getPublishedCourseWhere({
+  return getOpenCourseWhere({
     ...where,
     description: { not: null },
     organization: { kind: "brand" },
@@ -33,7 +41,14 @@ export function getListedCourseWhere(where: Prisma.CourseWhereInput = {}): Prism
 }
 
 export function isListedCourse(
-  course: Pick<Course, "description" | "isPublished" | "visibility">,
+  course: Pick<Course, "description" | "isPublished" | "visibility"> & {
+    organization: { brandSite: Pick<BrandSite, "removedAt"> | null } | null;
+  },
 ): boolean {
-  return course.isPublished && course.visibility === "public" && course.description !== null;
+  return (
+    course.isPublished &&
+    course.visibility === "public" &&
+    course.description !== null &&
+    !course.organization?.brandSite?.removedAt
+  );
 }

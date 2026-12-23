@@ -4,6 +4,7 @@ export const BUILD_ENV = { PNPM_CONFIG_RUNTIME: "false", ZOONK_TRIM_BUILD_CACHE:
 export const PROJECTS = [
   {
     app: "api",
+    database: true,
     get id() {
       return requiredEnv("VERCEL_PROJECT_ID_API");
     },
@@ -13,6 +14,7 @@ export const PROJECTS = [
   },
   {
     app: "main",
+    database: true,
     get id() {
       return requiredEnv("VERCEL_PROJECT_ID_MAIN");
     },
@@ -22,12 +24,33 @@ export const PROJECTS = [
   },
   {
     app: "admin",
+    database: true,
     get id() {
       return requiredEnv("VERCEL_PROJECT_ID_ADMIN");
     },
     name: "zoonk-admin",
     productionDomain: "admin.zoonk.com",
     stagingDomain: "admin.zoonk.dev",
+  },
+  {
+    app: "brands",
+    database: false,
+    get id() {
+      return requiredEnv("VERCEL_PROJECT_ID_BRANDS");
+    },
+    name: "zoonk-brands",
+    productionDomain: "brands.zoonk.com",
+    stagingDomain: "brands.zoonk.dev",
+  },
+  {
+    app: "sites",
+    database: true,
+    get id() {
+      return requiredEnv("VERCEL_PROJECT_ID_SITES");
+    },
+    name: "zoonk-sites",
+    productionDomain: "sites.zoonk.app",
+    stagingDomain: "sites.zoonk.dev",
   },
 ] as const;
 

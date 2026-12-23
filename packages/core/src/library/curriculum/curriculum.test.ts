@@ -48,7 +48,13 @@ const provenance = {
   runId: "run",
 };
 
-const scope = { generalGoal: "Learn physics", language: "en", ownerId: null, targetLanguage: null };
+const scope = {
+  generalGoal: "Learn physics",
+  language: "en",
+  ownerId: null,
+  targetLanguage: null,
+  teamId: null,
+};
 
 function outlineChapter(overrides: Partial<OutlineChapter> & { title: string }): OutlineChapter {
   return {

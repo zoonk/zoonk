@@ -5,7 +5,8 @@ import { Prisma, PrismaClient, UsageKind as StoredUsageKind } from "./generated/
 import { CONNECTION_TIMEOUT_MS, createDatabasePool } from "./pool";
 
 declare global {
-  var prisma: PrismaClient | undefined;
+  /** Not `prisma`: a file that forgot to import it would compile and fail when it runs. */
+  var zoonkPrismaClient: PrismaClient | undefined;
 }
 
 const pool = createDatabasePool(databaseUrl());
@@ -15,7 +16,7 @@ attachDatabasePool(pool);
 const adapter = new PrismaPg(pool);
 
 const prisma =
-  globalThis.prisma ??
+  globalThis.zoonkPrismaClient ??
   new PrismaClient({
     adapter,
     /** Prisma's 2s default gives up on a write while the pool would still get it a connection. */
@@ -23,20 +24,30 @@ const prisma =
   });
 
 if (process.env.NODE_ENV !== "production") {
-  globalThis.prisma = prisma;
+  globalThis.zoonkPrismaClient = prisma;
 }
 
 /** @public */
 export type {
-  Session,
   AnswerExplanation,
   Attempt,
+  BrandBillNoticeKind,
+  BrandChargeKind,
+  BrandClaimProof,
+  BrandDocument,
+  BrandDomain,
+  BrandHold,
+  BrandOpening,
+  BrandPage,
+  BrandPeriod,
+  BrandSite,
   Certificate,
   Chapter,
-  ContentFix,
   ChapterLesson,
   ChapterMindMap,
   ChapterSkill,
+  CodeRun,
+  ContentFix,
   Course,
   CourseCategory,
   CourseChapter,
@@ -47,14 +58,12 @@ export type {
   Feedback,
   FollowUp,
   GenerationStatus,
-  StaffJobItemStatus,
   Goal,
   GoalSource,
   InstrumentWaitlistEntry,
   Item,
   ItemSet,
   LanguageConversation,
-  LearnerSaying,
   LanguageLevelTest,
   LanguageSkillGraph,
   LanguageSkillLevel,
@@ -62,7 +71,7 @@ export type {
   LearnerMindMap,
   LearnerMindMapOrigin,
   LearnerMindMapStatus,
-  ProfileAnswer,
+  LearnerSaying,
   LearnerSkill,
   LearnerSource,
   LearningEvent,
@@ -76,8 +85,8 @@ export type {
   LiveCallConnection,
   MediaAsset,
   MemoryFact,
-  MindMap,
   Milestone,
+  MindMap,
   Mistake,
   MistakePracticeRound,
   MockExam,
@@ -89,7 +98,9 @@ export type {
   PlanItem,
   Product,
   ProductRelease,
+  ProfileAnswer,
   PronunciationReview,
+  Session,
   Skill,
   SkillPrerequisite,
   Source,
@@ -98,20 +109,20 @@ export type {
   SpokenTake,
   SpokenTakeLabel,
   SpokenTakeSurface,
+  StaffJobItemStatus,
   Step,
   StepExampleLine,
   StepOptionPicture,
+  StudyReminder,
   StudySession,
   StudySessionBlock,
-  StudyReminder,
   Subscription,
-  TestOut,
   TeachingChange,
+  TestOut,
   TutorFigure,
   TutorSharedAnswer,
-  User,
   UsageRecord,
-  CodeRun,
+  User,
   UserLearningProfile,
   UserProgress,
 } from "./generated/prisma/client";
@@ -159,8 +170,16 @@ export {
 
 export type { AiCallCreateManyInput } from "./generated/prisma/models/AiCall";
 export type { AttemptWhereInput } from "./generated/prisma/models/Attempt";
+export type {
+  BrandDocumentOrderByWithRelationInput,
+  BrandDocumentWhereInput,
+} from "./generated/prisma/models/BrandDocument";
+export type { BrandPersonWhereInput } from "./generated/prisma/models/BrandPerson";
+export type { GoalWhereInput } from "./generated/prisma/models/Goal";
+export type { OnboardingDraftWhereInput } from "./generated/prisma/models/OnboardingDraft";
 export type { ChapterMindMapWhereInput } from "./generated/prisma/models/ChapterMindMap";
 export type { ContentFixWhereInput } from "./generated/prisma/models/ContentFix";
+export type { ContentReviewFlagWhereInput } from "./generated/prisma/models/ContentReviewFlag";
 export type { CourseChapterWhereInput } from "./generated/prisma/models/CourseChapter";
 export type { CourseGetPayload } from "./generated/prisma/models/Course";
 export type {
@@ -172,10 +191,12 @@ export type {
   LessonQuestionWhereInput,
 } from "./generated/prisma/models/LessonQuestion";
 export type { LessonQuestionThreadGetPayload } from "./generated/prisma/models/LessonQuestionThread";
+export type { OrganizationWhereInput } from "./generated/prisma/models/Organization";
 export type { ProductWhereInput } from "./generated/prisma/models/Product";
-export type { SourceGetPayload } from "./generated/prisma/models/Source";
+export type { SourceGetPayload, SourceWhereInput } from "./generated/prisma/models/Source";
 export type { SpokenTakeWhereInput } from "./generated/prisma/models/SpokenTake";
 export type { StepWhereInput } from "./generated/prisma/models/Step";
+export type { SubscriptionWhereInput } from "./generated/prisma/models/Subscription";
 
 // Historical mock writing charges remain in the ledger and still count toward actual spend.
 const { mockQuestions: _retiredMockQuestions, ...USAGE_KINDS } = StoredUsageKind;
@@ -197,12 +218,14 @@ export type TransactionClient = Parameters<Parameters<typeof prisma.$transaction
 export {
   isPrismaForeignKeyError,
   isPrismaTransactionConflictError,
+  isPrismaTransactionTimeoutError,
   isPrismaUniqueConstraintError,
 } from "./prisma-errors";
 
 export {
   getCourseRouteWhere,
   getListedCourseWhere,
+  getOpenCourseWhere,
   getPublishedCourseWhere,
   isListedCourse,
 } from "./curriculum-filters";

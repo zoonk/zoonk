@@ -1,16 +1,23 @@
 import "server-only";
+import { cacheTag } from "next/cache";
+import { getUserProgressCacheTag } from "../cache/tags";
+import { getLearnerScope } from "../learner/_utils/learner-scope";
 import { readUserProgress } from "../learner/facts/user-progress";
-import { getProgressSession } from "./_utils/progress-cache";
 
-/** Uses the authenticated learner; null without a session or progress row. */
+/**
+ * Uses the authenticated learner; null without a session or progress row. Belts and Energy count
+ * everything someone learns, so a company's site has neither: they stay on zoonk.com.
+ */
 export async function getUserProgress() {
   "use cache: private";
 
-  const session = await getProgressSession();
+  const learner = await getLearnerScope();
 
-  if (!session) {
+  if (!learner || learner.organizationId) {
     return null;
   }
 
-  return readUserProgress(session.user.id);
+  cacheTag(getUserProgressCacheTag(learner.userId));
+
+  return readUserProgress(learner.userId);
 }

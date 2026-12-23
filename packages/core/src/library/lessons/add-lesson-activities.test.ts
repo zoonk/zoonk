@@ -19,7 +19,7 @@ import {
   proposeFix,
   signInApprover,
   signInProposer,
-} from "../../staff/content-fixes/_test-utils/content-fix-steps";
+} from "../../content-fixes/_test-utils/content-fix-steps";
 import { completeLessonContent } from "../generation/lesson-generation-state";
 import { temperatureSpec, writtenTemperatureLesson } from "../quality/_test-utils/written-lessons";
 import { createSourceChangeNotice } from "../sources/content-review-flags";

@@ -80,9 +80,12 @@ export function DeleteDialog({
         <AlertDialogHeader>
           <AlertDialogTitle>{t("Delete “{name}”?", { name })}</AlertDialogTitle>
           <AlertDialogDescription>
-            {t(
-              "It won’t approve content fixes anymore. You’ll confirm with one of your passkeys first.",
-            )}
+            {t({
+              description:
+                "Under “Delete “MacBook”?”, for a passkey. Any of the person's passkeys, that one too, confirms the deletion.",
+              message:
+                "You won’t be able to approve changes with it. To delete it, confirm with any of your passkeys.",
+            })}
           </AlertDialogDescription>
         </AlertDialogHeader>
 

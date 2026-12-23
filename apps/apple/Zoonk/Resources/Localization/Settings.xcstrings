@@ -172,7 +172,20 @@
     },
     "Zu" : {
       "comment" : "Name of the alien study buddy"
-    }
+    },
+    "%@ no longer sees you. You keep your plans on zoonk.com." : {
+      "comment" : "Asked before someone stops sharing their details with a company."
+    },
+    "Companies" : {
+      "comment" : "Privacy section with the companies the learner shares their details with"
+    },
+    "Stop sharing" : {
+      "comment" : "The button that stops a company from seeing the learner"
+    },
+    "Stop sharing with %@" : {
+      "comment" : "What screen readers say for Stop sharing, naming the company."
+    },
+    "Stop sharing with %@?" : {}
   },
   "version" : "1.0"
 }

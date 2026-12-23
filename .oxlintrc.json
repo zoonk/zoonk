@@ -59,7 +59,7 @@
             "name": "next-intl/server",
             "importNames": ["getLocale"],
             "allowTypeImports": true,
-            "message": "Use getAppLocale from @/i18n/locale for routing and content. next-intl's locale is for formatting."
+            "message": "Use getAppLocale from @zoonk/learner-web/i18n/locale for routing and content. next-intl's locale is for formatting."
           },
           {
             "name": "@sentry/nextjs",
@@ -214,12 +214,13 @@
     "zoonk/static-failure-operation": "error",
     "zoonk/padding-around-multiline-statements": "error",
     "zoonk/tailwind-canonical-classes": "error",
+    "zoonk/unchecked-action-input": "error",
     "zoonk/unique-sibling-keys": "error"
   },
   "overrides": [
     { "files": ["packages/ai/**/*.test.ts"], "rules": { "zoonk/no-prompt-wording": "error" } },
     {
-      "files": ["apps/main/src/**"],
+      "files": ["apps/main/src/**", "packages/learner-web/src/**"],
       "rules": {
         "eslint/no-restricted-imports": [
           "error",
@@ -248,7 +249,7 @@
                 "name": "next-intl/server",
                 "importNames": ["getLocale"],
                 "allowTypeImports": true,
-                "message": "Use getAppLocale from @/i18n/locale for routing and content. next-intl's locale is for formatting."
+                "message": "Use getAppLocale from @zoonk/learner-web/i18n/locale for routing and content. next-intl's locale is for formatting."
               },
               {
                 "name": "@sentry/nextjs",
@@ -258,7 +259,7 @@
               {
                 "name": "next/navigation",
                 "importNames": ["notFound"],
-                "message": "Draw a missing page with NotFoundPage and getNotFoundMetadata from @/components/errors/not-found-page. Main keeps no not-found.tsx under [lang], since Next ships it in every page under it, so a bare notFound() draws Next's unstyled 404."
+                "message": "Draw a missing page with NotFoundPage and getNotFoundMetadata from @zoonk/learner-web/components/errors/not-found-page. An app keeps no not-found.tsx under [lang], since Next ships it in every page under it, so a bare notFound() draws Next's unstyled 404."
               }
             ]
           }
@@ -287,7 +288,7 @@
                 "name": "next-intl/server",
                 "importNames": ["getLocale"],
                 "allowTypeImports": true,
-                "message": "Use getAppLocale from @/i18n/locale for routing and content. next-intl's locale is for formatting."
+                "message": "Use getAppLocale from @zoonk/learner-web/i18n/locale for routing and content. next-intl's locale is for formatting."
               },
               {
                 "name": "@sentry/nextjs",
@@ -301,7 +302,7 @@
               {
                 "name": "next/navigation",
                 "importNames": ["notFound"],
-                "message": "Draw a missing page with NotFoundPage and getNotFoundMetadata from @/components/errors/not-found-page. Main keeps no not-found.tsx under [lang], since Next ships it in every page under it, so a bare notFound() draws Next's unstyled 404."
+                "message": "Draw a missing page with NotFoundPage and getNotFoundMetadata from @zoonk/learner-web/components/errors/not-found-page. An app keeps no not-found.tsx under [lang], since Next ships it in every page under it, so a bare notFound() draws Next's unstyled 404."
               }
             ]
           }
@@ -312,7 +313,9 @@
       "files": [
         "apps/*/sentry.*.config.ts",
         "apps/*/src/i18n/locale.ts",
-        "apps/main/src/components/errors/not-found-page.tsx",
+        "apps/*/src/i18n/use-app-locale.ts",
+        "packages/learner-web/src/i18n/locale.ts",
+        "packages/learner-web/src/components/errors/not-found-page.tsx",
         "packages/core/src/analytics/sentry-browser-sdk.ts",
         "packages/core/src/analytics/sentry-server.ts",
         "packages/core/src/entitlements/_utils/guest-spend-budget.ts",
@@ -360,6 +363,8 @@
     },
     {
       "files": [
+        "apps/brands/src/components/home-*.tsx",
+        "apps/main/src/components/brands/**/*.tsx",
         "apps/main/src/components/catalog-site/**/*.tsx",
         "apps/main/src/components/marketing/**/*.tsx"
       ],
@@ -492,14 +497,26 @@
     },
     { "files": ["**/*.d.ts"], "rules": { "import/unambiguous": "off" } },
     {
-      "files": ["apps/main/**/*.tsx", "apps/api/**/*.tsx"],
+      "files": [
+        "apps/main/**/*.tsx",
+        "packages/editor/**/*.tsx",
+        "packages/learner-web/**/*.tsx",
+        "apps/api/**/*.tsx",
+        "apps/brands/**/*.tsx"
+      ],
       "rules": { "zoonk/no-hardcoded-aria-label": "error" }
     },
-    { "files": ["apps/main/src/**/*.tsx"], "rules": { "zoonk/one-start-note": "error" } },
+    {
+      "files": ["apps/main/src/**/*.tsx", "packages/learner-web/src/**/*.tsx"],
+      "rules": { "zoonk/one-start-note": "error" }
+    },
     {
       "files": [
         "apps/api/src/**",
+        "apps/brands/src/**",
         "apps/main/src/**",
+        "packages/editor/src/**",
+        "packages/learner-web/src/**",
         "packages/ai/src/**",
         "packages/auth/src/**",
         "packages/core/src/**",
@@ -511,7 +528,10 @@
     {
       "files": [
         "apps/api/src/**",
+        "apps/brands/src/**",
         "apps/main/src/**",
+        "packages/editor/src/**",
+        "packages/learner-web/src/**",
         "packages/ai/src/**",
         "packages/auth/src/**",
         "packages/core/src/**",
@@ -523,7 +543,14 @@
     { "files": ["apps/api/src/**"], "rules": { "zoonk/no-bare-hook-wait": "error" } },
     { "files": ["apps/api/src/workflows/**"], "rules": { "zoonk/no-workflow-ai-task": "error" } },
     {
-      "files": ["apps/api/src/**", "apps/main/src/**", "apps/playground/src/**"],
+      "files": [
+        "apps/api/src/**",
+        "apps/brands/src/**",
+        "apps/main/src/**",
+        "packages/editor/src/**",
+        "packages/learner-web/src/**",
+        "apps/playground/src/**"
+      ],
       "rules": { "zoonk/no-app-database": "error" }
     },
     {
@@ -546,6 +573,8 @@
         "apps/api/src/**",
         "apps/cli/src/**",
         "apps/main/src/**",
+        "packages/editor/src/**",
+        "packages/learner-web/src/**",
         "packages/core/src/**",
         "packages/learn/src/**"
       ],
@@ -556,7 +585,10 @@
     },
     {
       "files": [
+        "apps/brands/**",
         "apps/main/**",
+        "packages/editor/**",
+        "packages/learner-web/**",
         "apps/api/**",
         "packages/learn/**",
         "packages/player/**",
@@ -575,7 +607,10 @@
     },
     {
       "files": [
+        "apps/brands/src/**",
         "apps/main/src/**",
+        "packages/editor/src/**",
+        "packages/learner-web/src/**",
         "apps/admin/src/**",
         "packages/learn/src/**",
         "packages/player/src/**",
@@ -606,10 +641,10 @@
     },
     {
       "files": [
-        "apps/main/src/app/*/(app)/(onboarding)/**",
-        "apps/main/src/app/*/learn/**",
         "apps/main/src/app/*/plan-link/**",
-        "apps/main/src/components/public/course-start-*.tsx",
+        "packages/learner-web/src/components/course-start/**",
+        "packages/learner-web/src/lesson/**",
+        "packages/learner-web/src/onboarding/**",
         "packages/learn/src/focus-test/**",
         "packages/learn/src/language/level-test/**",
         "packages/learn/src/onboarding/**",
@@ -623,7 +658,13 @@
       "rules": { "zoonk/quiet-other-action": "off" }
     },
     {
-      "files": ["apps/main/src/**", "packages/learn/src/**", "packages/player/src/**"],
+      "files": [
+        "apps/main/src/**",
+        "packages/editor/src/**",
+        "packages/learner-web/src/**",
+        "packages/learn/src/**",
+        "packages/player/src/**"
+      ],
       "rules": { "zoonk/motion-reduced-form": "error", "zoonk/story-not-dialog": "error" }
     },
     {
@@ -633,6 +674,8 @@
     {
       "files": [
         "apps/main/src/**",
+        "packages/editor/src/**",
+        "packages/learner-web/src/**",
         "apps/playground/src/**",
         "packages/learn/src/**",
         "packages/player/src/**",

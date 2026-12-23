@@ -10,6 +10,7 @@ import {
   TEST_OUT_QUESTIONS_READY_STEP,
   type TestOutQuestionsStepName,
 } from "@zoonk/core/library/generation/generation-steps";
+import { EVERYONE } from "@zoonk/core/library/private-to";
 import { getWorkflowMetadata } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { storeKeyCheckedItemSet } from "../_shared/item-set-steps";
@@ -97,7 +98,7 @@ async function writeListening({
   }
 
   const { language, level, scriptLanguage, topic } = current;
-  const content = toContentAnalytics({ analytics, scope: { ownerId: null }, workflowRunId });
+  const content = toContentAnalytics({ analytics, scope: EVERYONE, workflowRunId });
 
   const setId =
     current.unvoicedSetId ??

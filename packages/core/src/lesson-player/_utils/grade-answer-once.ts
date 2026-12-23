@@ -1,5 +1,7 @@
 import "server-only";
+import { runUnderHold } from "@zoonk/ai/provenance/hold";
 import { z } from "zod";
+import { type ClaimSubject } from "../../entitlements/_utils/find-sponsor";
 import { claimModelGrade } from "../../learner/_utils/model-grading";
 import { runAnswerGrade } from "../../learner/_utils/run-answer-grade";
 import {
@@ -35,6 +37,7 @@ export async function gradeAnswerOnce({
   durationMs,
   grade,
   stepId,
+  subject,
   userId,
 }: {
   admission?: "assist" | "modelGrade" | "none";
@@ -43,6 +46,7 @@ export async function gradeAnswerOnce({
   durationMs: number;
   grade: (useModel: boolean) => Promise<LessonAnswerVerdict | null>;
   stepId: string;
+  subject: ClaimSubject;
   userId: string;
 }): Promise<{ grade: OnceGrade; status: "ready" } | { status: "invalid" | "retryable" }> {
   const graded = await runAnswerGrade<{ status: "invalid" }>({
@@ -58,11 +62,12 @@ export async function gradeAnswerOnce({
     attemptId,
     cacheWithoutModelClaim: admission === "assist",
     grade: async () => {
-      const useModel =
-        admission === "modelGrade" &&
-        (await claimModelGrade({ id: attemptId, question: { stepId }, userId }));
+      const claim =
+        admission === "modelGrade"
+          ? await claimModelGrade({ id: attemptId, question: { stepId }, subject, userId })
+          : null;
 
-      const verdict = await grade(useModel);
+      const verdict = await runUnderHold(claim?.holdId, () => grade(claim !== null));
 
       return verdict
         ? { result: { answer, durationMs, verdict } }

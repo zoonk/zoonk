@@ -69,6 +69,36 @@ const FIXTURES: Fixture[] = [
   },
   {
     bad: [
+      '"use server";',
+      "export async function rename(id: string) { return id; }",
+      "export async function pick({ id }: { id: Unchecked<string> }) { return id; }",
+      "export async function save(input: Partial<Unchecked<Input>>) { return input; }",
+      "export async function send(state: State, form: FormData) { return [state, form]; }",
+      'export async function page(cursor = "") { return cursor; }',
+      "export async function all(...ids: Unchecked<string>[]) { return ids; }",
+      "export const remove = async (id: string) => id;",
+      "export const wrapped = withSession(remove);",
+      'export { archive } from "./archive";',
+      'export * from "./archive";',
+    ],
+    good: [
+      '"use server";',
+      "export type Input = { id: string };",
+      'export type { Archived } from "./archive";',
+      "export async function rename(id: Unchecked<string>) { return id; }",
+      "export async function search(query: unknown, page: unknown = 0) { return [query, page]; }",
+      "export async function send(_state: State, form: FormData) { return form; }",
+      "export const remove = async (id: Unchecked<string>) => id;",
+      "export async function refresh() { return null; }",
+      "async function read(id: string) { return id; }",
+      "function toLabel({ id }: { id: string }) { return id; }",
+    ],
+    lines: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+    rule: "unchecked-action-input",
+    skipped: { "server/read.tsx": "export async function read(id: string) { return id; }" },
+  },
+  {
+    bad: [
       'import { prisma } from "@zoonk/db";',
       'import * as db from "@zoonk/db";',
       'export { prisma } from "@zoonk/db";',
@@ -215,10 +245,9 @@ const FIXTURES: Fixture[] = [
     ],
     rule: "one-start-note",
     skipped: {
-      "(onboarding)/start/course/[courseId]/page.tsx":
-        'export const A = t("Start free, no account needed.");',
       "components/public/start-free-note.tsx":
         'export const A = t("Start free, no account needed.");',
+      "onboarding/course-start-page.tsx": 'export const A = t("Start free, no account needed.");',
     },
   },
   {

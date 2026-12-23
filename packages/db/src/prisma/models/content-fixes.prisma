@@ -26,10 +26,15 @@ enum ContentFixUnit {
   product
   organization
   mindMap            @map("mind_map")
+  brandPage          @map("brand_page")
+  brandDocument      @map("brand_document")
+  brandOpening       @map("brand_opening")
+  brandProblem       @map("brand_problem")
 }
 
-/// A reviewed change to shared Library content. Staff propose it from the CLI, and a staff person
-/// approves it in Admin with a passkey; approving applies `changes` only while every field still
+/// A reviewed change to content. Staff propose changes to shared Library content from the CLI, and a
+/// staff person approves them in Admin with a passkey. A company's team changes its own content by
+/// hand, or approves with a passkey what its AI proposed. Approving applies `changes` only while every field still
 /// holds its `before`. Content ids are plain columns, so the record outlives what it changed. A
 /// passkey approves the selected fixes of one batch together; each then applies on its own.
 model ContentFix {
@@ -52,6 +57,15 @@ model ContentFix {
   proposerId        String?          @map("proposer_id") @db.Uuid
   proposer          User?            @relation("ContentFixProposer", fields: [proposerId], references: [id], onDelete: SetNull)
   proposerClientId  String           @map("proposer_client_id")
+  /// The company whose content it changes, for its team to review. Null for Zoonk's staff. A plain
+  /// id, since losing it would hand the company's fix to staff.
+  organizationId    String?          @map("organization_id") @db.Uuid
+  /// The key a company's request came with, held by one fix of its batch, so the same request sent
+  /// again finds that batch.
+  requestKey        String?          @map("request_key")
+  /// What someone else had changed first and stayed out of that request, by the names it sent, so an
+  /// answer that got lost says the same again.
+  requestKept       String[]         @default([]) @map("request_kept")
   deciderId         String?          @map("decider_id") @db.Uuid
   decider           User?            @relation("ContentFixDecider", fields: [deciderId], references: [id], onDelete: SetNull)
   /// When it applied, went stale, was rejected or was withdrawn; an approved fix waiting to apply
@@ -64,11 +78,16 @@ model ContentFix {
   approvalExpiresAt DateTime?        @map("approval_expires_at")
   /// Set until all proposal media is ready.
   mediaOwedAt       DateTime?        @map("voice_owed_at")
+  /// A company's AI tool asked for media the company would pay for, and nobody on its team has said
+  /// yes to making it. Nothing is made, held or billed until then.
+  mediaUnconfirmed  Boolean          @default(false) @map("media_unconfirmed")
   media             Json
   createdAt         DateTime         @default(now()) @map("created_at")
   updatedAt         DateTime         @default(now()) @updatedAt @map("updated_at")
 
+  @@unique([organizationId, requestKey], name: "organizationRequest")
   @@index([status, createdAt])
+  @@index([organizationId, status, createdAt], map: "content_fixes_organization_id_status_created_at_idx", where: raw("organization_id IS NOT NULL"))
   @@index([batchId])
   @@index([unit, unitId])
   @@index([feedbackId])

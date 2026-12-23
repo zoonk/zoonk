@@ -7,7 +7,7 @@ import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getUserProgressCacheTag } from "../../cache/tags";
 import { writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { toProvenanceData } from "../../library/_utils/library-rows";
-import { visibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
+import { mistakesOf, visibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import { readMistakeSnapshot } from "../../mistakes/mistake-snapshot";
 import { findLearnerLanguageGoal } from "../_utils/language-goal";
 import { MAX_RULE_QUESTIONS, type MistakePatternContent } from "./pattern-contract";
@@ -16,11 +16,12 @@ const MAX_MISTAKES = 20;
 const MISTAKES_PER_CHECK = 3;
 const RECENT_DAYS = 14;
 
-type LearnerLanguage = { language: string; userId: string };
+type LearnerLanguage = { language: string; organizationId?: string | null; userId: string };
 
 async function newMistakesWhere({
   db = prisma,
   language,
+  organizationId,
   userId,
 }: LearnerLanguage & { db?: TransactionClient }) {
   const latest = await db.mistakePattern.findFirst({
@@ -33,7 +34,11 @@ async function newMistakesWhere({
     Math.max(Date.now() - RECENT_DAYS * MS_PER_DAY, latest?.createdAt.getTime() ?? 0),
   );
 
-  return { createdAt: { gt: since }, step: { lesson: { targetLanguage: language } }, userId };
+  return {
+    createdAt: { gt: since },
+    ...mistakesOf({ organizationId, userId }),
+    step: { lesson: { targetLanguage: language } },
+  };
 }
 
 /** Every third new mistake owes a look for a pattern, decided by the answer that makes it. */
@@ -68,13 +73,18 @@ async function loadNewMistakes(input: LearnerLanguage) {
  * so asks that arrive before it run are one check. A model failure throws.
  */
 export async function checkMistakePattern({ language, userId }: LearnerLanguage): Promise<void> {
-  const { count, mistakes } = await loadNewMistakes({ language, userId });
+  const goal = await findLearnerLanguageGoal({ targetLanguage: language, userId });
+
+  const { count, mistakes } = await loadNewMistakes({
+    language,
+    organizationId: goal?.organizationId,
+    userId,
+  });
 
   if (count < MISTAKES_PER_CHECK) {
     return;
   }
 
-  const goal = await findLearnerLanguageGoal({ targetLanguage: language, userId });
   const snapshots = mistakes.map((mistake) => readMistakeSnapshot(mistake.snapshot));
 
   const { findMistakePattern } = await import("@zoonk/ai/tasks/language/mistake-pattern");

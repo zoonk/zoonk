@@ -64,6 +64,20 @@ describe("failed callback recovery", () => {
   });
 });
 
+describe("a sign-in that breaks on our side", () => {
+  it("goes back to login saying so, with the way on kept and no session given", async () => {
+    authMocks.verifyOneTimeToken.mockRejectedValueOnce(new Error("Transaction expired"));
+
+    const response = await verifyOneTimeTokenCallback(
+      callbackRequest(`/auth/callback?next=%2Ftoday&state=${STATE}&token=one-time`),
+    );
+
+    expect(response.status).toBe(302);
+    expect(response.headers.get("location")).toBe("/login?error=failed&next=%2Ftoday");
+    expect(response.headers.getSetCookie()).toHaveLength(1);
+  });
+});
+
 describe("signed-in callback", () => {
   it("reports the completed sign-in for the account after the response, from the app's browser", async () => {
     const settle = runDeferredWork();

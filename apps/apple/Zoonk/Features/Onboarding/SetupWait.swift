@@ -76,8 +76,7 @@ enum SetupWait: Equatable {
   static func lessonOneSeconds(_ kind: Components.Schemas.PathGoal.KindPayload) -> Double {
     switch kind {
     case .exam: 240
-    case .language: 60
-    case .learn, .explain, .unrecognized: 120
+    case .learn, .language, .explain, .unrecognized: 120
     }
   }
 }

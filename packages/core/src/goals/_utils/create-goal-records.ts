@@ -7,8 +7,6 @@ import { saveDraftReadingScript } from "../../language/reading-script/set-readin
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { findCountryExamId } from "../../library/exams/exam-country";
 import { type InstrumentId } from "../../library/instruments/play-contract";
-import { linkGoalSources } from "../../library/sources/link-goal-sources";
-import { findOwnSources } from "../../library/sources/own-sources";
 import { fromIsoDate } from "../../plans/path/plan-date";
 import { type CourseStart } from "../course-start-details";
 import { type GoalReading, resolveNewGoalReading } from "../goal-breadth";
@@ -19,14 +17,17 @@ import { oweGoalPreparation } from "../goal-preparation";
 import { NO_PLACEMENT } from "../instrument-level";
 import { findAutomatedTestPlanId } from "./automated-test-plan";
 import { type CardPlace, findCardGoal } from "./card-goal";
-import { getCourseGoalIds } from "./find-course-goal";
 import { getCountryDetails, resolveNewGoalCountry } from "./goal-content-country";
 import { defaultDisplayName } from "./goal-display-name";
 import { saveMetadataInTransaction } from "./goal-metadata";
 import { findActiveGoalId } from "./goal-view";
+import { linkMaterial } from "./link-material";
 import { newPathSettings } from "./new-plan-settings";
+import { findPayingCompany } from "./paying-company";
 import { resolveReadyOpening } from "./ready-opening";
+import { setActiveGoal } from "./set-active-goal";
 import { startStudyGoal } from "./start-study-goal";
+import { findStartedGoal, settleOpenedCard } from "./started-goal";
 
 export type CourseGoalOrigin = {
   audience?: Goal["audience"];
@@ -37,27 +38,39 @@ export type CourseGoalOrigin = {
   sourceCourseId?: string;
 };
 
-function toCardColumns({
+/** What the goal started from: a card, what someone asked a company, or the goal it replaces. */
+function toOriginColumns({
   card,
+  companyRequest,
   replacesGoal,
 }: {
   card?: CardPlace;
+  companyRequest?: CompanyRequest;
   replacesGoal?: Pick<Goal, "onboardingDraftId">;
 }) {
   return {
-    onboardingDraftId: card?.draftId ?? replacesGoal?.onboardingDraftId ?? null,
+    brandOpeningId: companyRequest?.openingId ?? null,
+    brandProblemId: companyRequest?.problemId ?? null,
+    onboardingDraftId:
+      card?.draftId ?? companyRequest?.draftId ?? replacesGoal?.onboardingDraftId ?? null,
     onboardingPlace: card?.place ?? null,
   };
 }
 
+/** A goal started from what a person asked on a company's page, or from one of its jobs. */
+type CompanyRequest = { draftId?: string; openingId?: string; problemId?: string | null };
+
 type GoalRecord = {
   card?: CardPlace;
+  companyRequest?: CompanyRequest;
   courseStart?: CourseGoalOrigin;
   draft: GoalDraft;
   examName?: string;
   id: string;
   input: Pick<GoalCreateInput, "timeZone">;
   keptReading?: GoalReading;
+  /** The company the goal starts with, from the site the request reached; null for the learner's own. */
+  organizationId?: string | null;
   /** The shared plan the goal copies. */
   sourcePlanId?: string;
   testedLanguage: string | null;
@@ -97,6 +110,7 @@ export async function insertGoalRecords(
   tx: TransactionClient,
   {
     card,
+    companyRequest,
     courseStart,
     draft,
     examName,
@@ -104,6 +118,7 @@ export async function insertGoalRecords(
     id,
     input,
     keptReading,
+    organizationId,
     planShown = false,
     replacesGoal,
     sourcePlanId,
@@ -115,7 +130,12 @@ export async function insertGoalRecords(
   const { audience, audienceChoice, id: replacesGoalId } = replacesGoal ?? {};
   const reading = { card, draft, tx, userId };
   const exam = await resolveNewGoalExamName({ ...reading, examName });
-  const country = await resolveNewGoalCountry({ ...reading, courseCountry: courseStart?.country });
+
+  const country = await resolveNewGoalCountry({
+    ...reading,
+    courseCountry: courseStart?.country,
+    organizationId,
+  });
 
   const { breadth, subjectIsDiscipline } = await resolveNewGoalReading({
     ...reading,
@@ -151,7 +171,7 @@ export async function insertGoalRecords(
 
   const opening = planShown
     ? null
-    : await resolveReadyOpening(tx, { ...start, hasMaterial, productId: null });
+    : await resolveReadyOpening(tx, { ...start, hasMaterial, organizationId, productId: null });
 
   await tx.goal.create({
     data: {
@@ -161,7 +181,8 @@ export async function insertGoalRecords(
       displayName: draft.displayName ?? defaultDisplayName({ ...draft, details: start.details }),
       examBlueprintId,
       id,
-      ...toCardColumns({ card, replacesGoal }),
+      organizationId,
+      ...toOriginColumns({ card, companyRequest, replacesGoal }),
       planRevealedAt: planShown ? new Date() : null,
       prompt: draft.prompt,
       replacesGoalId,
@@ -184,25 +205,27 @@ export async function insertGoalRecords(
 
 async function pauseGoal(
   tx: TransactionClient,
-  { goalId, userId }: { goalId: string; userId: string },
-): Promise<void> {
+  {
+    goalId,
+    organizationId,
+    userId,
+  }: { goalId: string; organizationId: string | null; userId: string },
+): Promise<boolean> {
   const goal = await tx.goal.findFirst({
-    where: { id: goalId, kind: { not: "explain" }, status: "active", userId },
+    where: {
+      id: goalId,
+      kind: { not: "explain" },
+      organizationId: organizationId ?? undefined,
+      status: "active",
+      userId,
+    },
   });
 
   if (goal) {
     await saveMetadataInTransaction(tx, { goal, input: { status: "paused" }, userId });
   }
-}
 
-/** What resolves is linked: material that no longer names one of the learner's uploads is left out. */
-async function linkMaterial(
-  tx: TransactionClient,
-  { goalId, sourceIds, userId }: { goalId: string; sourceIds: readonly string[]; userId: string },
-): Promise<void> {
-  const uploads = await findOwnSources({ db: tx, origin: "upload", sourceIds, userId });
-
-  await linkGoalSources(tx, { goalId, origin: "upload", sourceIds: uploads.resolved, userId });
+  return Boolean(goal);
 }
 
 type CreateGoalResult =
@@ -210,41 +233,16 @@ type CreateGoalResult =
   | { goalId: string; status: "existing" }
   | { status: "invalidReference" };
 
-/**
- * The learner's goal on the shared plan or course this one would start. `opens`: it becomes the
- * goal they study, as it does when they type an instrument they're already learning.
- */
-async function findStartedGoal(
-  tx: TransactionClient,
-  { card, courseStart, select, sourcePlanId, userId }: NewGoalRecord,
-): Promise<{ goalId: string; opens: boolean } | null> {
-  if (sourcePlanId) {
-    const copy = await tx.goal.findFirst({
-      select: { id: true },
-      where: { sourcePlanId, status: "active", userId },
-    });
-
-    if (copy) {
-      return { goalId: copy.id, opens: true };
-    }
-  }
-
-  const goals = courseStart ? await getCourseGoalIds(tx, userId) : null;
-  const goalId = courseStart && goals?.get(courseStart.courseId);
-  return goalId ? { goalId, opens: Boolean((card ?? sourcePlanId) && select) } : null;
-}
-
-/** A card that opened a goal older than itself has no goal of its own to say it was answered. */
-async function settleOpenedCard(
-  tx: TransactionClient,
-  { draftId }: CardPlace,
-  userId: string,
-): Promise<boolean> {
-  const { count } = await tx.onboardingDraft.deleteMany({
-    where: { goals: { none: {} }, id: draftId, userId },
-  });
-
-  return count > 0;
+async function openGoalLedger({
+  claims,
+  record,
+  transaction,
+}: Pick<Parameters<typeof openUsageLedgerInWrite>[0], "claims" | "transaction"> & {
+  record: NewGoalRecord;
+}) {
+  const organizationId = await findPayingCompany(transaction, record);
+  const viewer = { ...record.viewer, organizationId };
+  return openUsageLedgerInWrite({ claims, now: new Date(), transaction, viewer });
 }
 
 /**
@@ -255,7 +253,7 @@ async function settleOpenedCard(
  * started twice opens the copy the learner is already studying.
  */
 export async function createGoal(record: NewGoalRecord): Promise<CreateGoalResult> {
-  const { draft, id, input, sentSourceIds = [], userId, viewer } = record;
+  const { draft, id, input, organizationId = null, sentSourceIds = [], userId } = record;
   const isExplanation = draft.kind === "explain";
 
   const pauseGoalId = record.select && !isExplanation ? input.pauseGoalId : undefined;
@@ -270,27 +268,40 @@ export async function createGoal(record: NewGoalRecord): Promise<CreateGoalResul
 
         const opened =
           started.opens &&
-          (await setActiveGoal(transaction, { activeGoalId: started.goalId, userId }));
+          (await setActiveGoal(transaction, {
+            activeGoalId: started.goalId,
+            organizationId,
+            userId,
+          }));
 
         const settled = record.card && (await settleOpenedCard(transaction, record.card, userId));
         return opened || settled ? result : unchanged(result);
       }
 
-      const found = await findCardGoal(transaction, { card: record.card, draft, userId });
+      const found = await findCardGoal(transaction, {
+        card: record.card,
+        draft,
+        organizationId,
+        userId,
+      });
 
       if (found.status !== "new") {
         return unchanged(found);
       }
 
-      if (pauseGoalId) {
-        await pauseGoal(transaction, { goalId: pauseGoalId, userId });
+      if (
+        pauseGoalId &&
+        !(await pauseGoal(transaction, { goalId: pauseGoalId, organizationId, userId })) &&
+        organizationId
+      ) {
+        return unchanged({ status: "invalidReference" });
       }
 
       const claims = [
         { generated: isExplanation, kind: isExplanation ? "explanation" : "goal", targetId: id },
       ] as const;
 
-      const ledger = await openUsageLedgerInWrite({ claims, now: new Date(), transaction, viewer });
+      const ledger = await openGoalLedger({ claims, record, transaction });
       const { decision } = await claimBundleInWrite({ claims, ledger, transaction });
 
       if (decision.status !== "allowed") {
@@ -316,38 +327,19 @@ export async function createGoal(record: NewGoalRecord): Promise<CreateGoalResul
         sourcePlanId,
       });
 
-      await linkMaterial(transaction, { goalId: id, sourceIds, userId });
+      await linkMaterial(transaction, { goalId: id, organizationId, sourceIds, userId });
 
       await startStudyGoal(transaction, { goalId: id, input, kind: draft.kind, userId });
 
       if (record.select) {
         const activeGoalId = isExplanation
-          ? ((await findActiveGoalId(userId, undefined, transaction)) ?? id)
+          ? ((await findActiveGoalId(userId, undefined, transaction, organizationId)) ?? id)
           : id;
 
-        await setActiveGoal(transaction, { activeGoalId, userId });
+        await setActiveGoal(transaction, { activeGoalId, organizationId, userId });
       }
 
       return decision;
     },
   );
-}
-
-export async function setActiveGoal(
-  tx: TransactionClient,
-  { activeGoalId, userId }: { activeGoalId: string; userId: string },
-): Promise<boolean> {
-  const current = await tx.userLearningProfile.findUnique({ where: { userId } });
-
-  if (current?.activeGoalId === activeGoalId) {
-    return false;
-  }
-
-  await tx.userLearningProfile.upsert({
-    create: { activeGoalId, userId },
-    update: { activeGoalId },
-    where: { userId },
-  });
-
-  return true;
 }

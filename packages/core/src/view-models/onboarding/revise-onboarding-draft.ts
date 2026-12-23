@@ -5,7 +5,7 @@ import { getEntitlementViewer } from "../../entitlements/_utils/entitlement-view
 import { type UsageDecision } from "../../entitlements/contract";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { assertTargetDates } from "../../plans/target-date-range";
-import { getSession } from "../../users/get-session";
+import { getLearnerSession } from "../../users/get-session";
 import {
   findDraftGoalId,
   findOwnedDraft,
@@ -135,14 +135,19 @@ async function reviseDraft({
   draftId: string;
   edit: OnboardingDraftEdit;
 }): Promise<ReviseOnboardingDraftResult> {
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };
   }
 
   const userId = session.user.id;
-  const draft = await findOwnedDraft({ draftId, userId });
+
+  const draft = await findOwnedDraft({
+    draftId,
+    organizationId: session.site?.organizationId,
+    userId,
+  });
 
   return draft ? applyEdit({ draft, edit, userId }) : { status: "notFound" };
 }

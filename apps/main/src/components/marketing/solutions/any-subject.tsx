@@ -1,13 +1,15 @@
 import { getMorePlans } from "@/components/demo/demo-plans-story";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getFeatureHref } from "@/lib/public/marketing-pages";
+import { Say, Scene, back } from "@zoonk/ui/components/poster";
+import { em } from "@zoonk/ui/components/poster-field";
+import { CenterHero } from "@zoonk/ui/components/poster-hero";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { getExtracted } from "next-intl/server";
+import { HeroGoal } from "../hero-goal";
 import { getDrawingIdea } from "../pages/hands-on-ideas";
 import { getAiLessonsQuestion } from "../pages/shared-questions";
-import { Cast, Piece, Prop, Say, Scene, back } from "../poster";
-import { em } from "../poster-field";
-import { CenterHero, HeroGoal } from "../poster-hero";
+import { Cast, Piece, Prop } from "../poster-art";
 import { type SolutionContent } from "../solution-page";
 import { ToolBoxLink } from "../tool-box-link";
 

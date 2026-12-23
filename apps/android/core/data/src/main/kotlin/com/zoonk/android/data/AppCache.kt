@@ -177,8 +177,11 @@ class KeyedResources<K, T : Any> internal constructor(
     }
 
     /** Marks stale every kept read whose key [matches], as [Resource.invalidate] does, for a change to each of them. */
-    fun invalidate(matches: (K) -> Boolean) {
-        entries.filterKeys(matches).values.forEach { it.invalidate() }
+    fun invalidate(
+        rereadsWhileShown: Boolean = true,
+        matches: (K) -> Boolean,
+    ) {
+        entries.filterKeys(matches).values.forEach { it.invalidate(rereadsWhileShown) }
     }
 
     /** Changes every kept read whose key [matches] in place, as [Resource.update] does. */

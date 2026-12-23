@@ -313,7 +313,7 @@ describe("questioning a diff", () => {
       'await postAsLearner({ path: "/v1/goals" });',
     ]);
 
-    assert.deepEqual(names([action, client, helper]), ["API work started by Main 1"]);
+    assert.deepEqual(names([action, client, helper]), ["API work started by a learner's app 1"]);
   });
 
   it("reads a long malformed import without backtracking for seconds", () => {

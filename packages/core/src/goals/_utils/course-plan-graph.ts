@@ -21,18 +21,23 @@ function compareChapters(a: CourseOutlineChapter, b: CourseOutlineChapter): numb
   return LEVEL_ORDER.indexOf(a.level) - LEVEL_ORDER.indexOf(b.level) || a.position - b.position;
 }
 
-function sliceFromChapter({
+/** The course's part a plan covers: from its first chapter to its last, or to the course's end. */
+export type CoursePlanRange = { endChapterId?: string | null; startChapterId: string | null };
+
+function sliceChapters({
   chapters,
+  endChapterId = null,
   startChapterId,
-}: {
-  chapters: CourseOutlineChapter[];
-  startChapterId: string | null;
-}): CourseOutlineChapter[] {
+}: CoursePlanRange & { chapters: CourseOutlineChapter[] }): CourseOutlineChapter[] {
   const start = startChapterId
     ? chapters.findIndex((chapter) => chapter.chapterId === startChapterId)
     : 0;
 
-  return start === -1 ? [] : chapters.slice(start);
+  const last = endChapterId
+    ? chapters.findIndex((chapter) => chapter.chapterId === endChapterId)
+    : chapters.length - 1;
+
+  return start === -1 ? [] : chapters.slice(start, last + 1);
 }
 
 function findOwnTags(chapters: readonly CourseOutlineChapter[]): Set<string> {
@@ -74,13 +79,10 @@ function toChapterSkills({
 
 export function getCoursePlanOutline({
   chapters,
-  startChapterId,
-}: {
-  chapters: readonly CourseOutlineChapter[];
-  startChapterId: string | null;
-}) {
+  ...range
+}: CoursePlanRange & { chapters: readonly CourseOutlineChapter[] }) {
   const ordered = chapters.toSorted(compareChapters);
-  const planned = sliceFromChapter({ chapters: ordered, startChapterId });
+  const planned = sliceChapters({ chapters: ordered, ...range });
   const ownTags = findOwnTags(ordered);
   const lessonCounts = countSkillLessons(planned);
 
@@ -98,9 +100,10 @@ export function getCoursePlanOutline({
 export function toCoursePlanGraph({
   chapters,
   course,
+  endChapterId = null,
   examGraph = null,
   startChapterId,
-}: {
+}: CoursePlanRange & {
   chapters: readonly CourseOutlineChapter[];
   course: {
     audience?: string | null;
@@ -110,14 +113,13 @@ export function toCoursePlanGraph({
     title: string;
   };
   examGraph?: PlanGraph | null;
-  startChapterId: string | null;
 }): PlanGraph {
   const {
     chapters: planned,
     lessonCounts,
     levels,
     ownTags,
-  } = getCoursePlanOutline({ chapters, startChapterId });
+  } = getCoursePlanOutline({ chapters, endChapterId, startChapterId });
 
   const examSkills = new Map(examGraph?.skills.map((skill) => [skill.skillId, skill]));
   const skillAreas = new Map(examGraph?.skills.map((skill) => [skill.skillId, skill.area]));
@@ -158,6 +160,7 @@ export function toCoursePlanGraph({
   return {
     courseOutline: {
       courseId: course.id,
+      ...(endChapterId && { endChapterId }),
       ...(instrument && { instrument }),
       levels,
       startChapterId,

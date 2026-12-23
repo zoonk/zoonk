@@ -1,20 +1,21 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
-import { getSession } from "../users/get-session";
+import { getLearnerScope } from "../learner/_utils/learner-scope";
 import {
   lessonQuestionResourceQuery,
   markItemTurnAnswered,
   toLessonQuestionResource,
 } from "./_utils/question-resource";
+import { questionsOf } from "./_utils/questions-of";
 import { inTutorReaderScript } from "./_utils/tutor-reader";
 import { findThreadSubject } from "./_utils/tutor-subject";
 
 /** Requires ownership; omits the immutable AI snapshot. */
 export async function getLessonQuestion({ questionId }: { questionId: string }) {
-  const session = await getSession();
+  const learner = await getLearnerScope();
 
-  if (!session) {
+  if (!learner) {
     return { status: "unauthorized" as const };
   }
 
@@ -25,14 +26,14 @@ export async function getLessonQuestion({ questionId }: { questionId: string }) 
   const question = await prisma.lessonQuestion.findFirst({
     include: { ...lessonQuestionResourceQuery.include, thread: true },
     omit: lessonQuestionResourceQuery.omit,
-    where: { id: questionId, thread: { userId: session.user.id } },
+    where: { id: questionId, ...questionsOf(learner) },
   });
 
   if (!question) {
     return { status: "notFound" as const };
   }
 
-  const access = await findThreadSubject({ thread: question.thread, userId: session.user.id });
+  const access = await findThreadSubject({ learner, thread: question.thread });
 
   if (access.status !== "ready") {
     return access;
@@ -45,7 +46,7 @@ export async function getLessonQuestion({ questionId }: { questionId: string }) 
   return {
     question: await inTutorReaderScript(resource, {
       subject: access.subject,
-      userId: session.user.id,
+      userId: learner.userId,
     }),
     status: "ready" as const,
   };

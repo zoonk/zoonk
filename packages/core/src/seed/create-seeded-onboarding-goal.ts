@@ -1,7 +1,8 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { insertGoalRecords, setActiveGoal } from "../goals/_utils/create-goal-records";
+import { insertGoalRecords } from "../goals/_utils/create-goal-records";
 import { saveMetadataInTransaction } from "../goals/_utils/goal-metadata";
+import { setActiveGoal } from "../goals/_utils/set-active-goal";
 import { writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { PROFILE_QUESTIONS } from "../profile/questions/profile-question-rules";
 import { personaRunId } from "./persona-run-id";

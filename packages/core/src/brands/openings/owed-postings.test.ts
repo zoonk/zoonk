@@ -1,0 +1,317 @@
+import { randomUUID } from "node:crypto";
+import { type ReadJobPosting, readJobPosting } from "@zoonk/ai/tasks/brands/read-job-posting";
+import { prisma } from "@zoonk/db";
+import { Response as PageResponse, fetch } from "undici";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { signInAs } from "../../_test-utils/brand-member";
+import { payingCompany, setAiPrice } from "../../_test-utils/company-learner";
+import { publishBrandChanges } from "../changes/publish-brand-changes";
+import { toRun } from "../problems/_test-utils/company-requests";
+import { getBrandOpening } from "./get-openings";
+import { closeMissingOpenings } from "./jobs-page";
+import { holdPostingReading, listOwedPostings, readOwedPosting } from "./owed-postings";
+import { readPosting } from "./read-posting";
+
+vi.mock("@zoonk/ai/tasks/brands/read-job-posting", () => ({ readJobPosting: vi.fn() }));
+
+const JOB: ReadJobPosting = {
+  applicantsKnow: "They repair bikes every day.",
+  asks: { en: ["Repair brakes"] },
+  isOpen: true,
+  place: "Copperhill",
+  title: "Workshop Mechanic",
+};
+
+const NOT_A_JOB: ReadJobPosting = {
+  applicantsKnow: null,
+  asks: {},
+  isOpen: false,
+  place: null,
+  title: null,
+};
+
+function serve(body: string, contentType = "text/html") {
+  vi.mocked(fetch).mockImplementation(
+    async () => new PageResponse(body, { headers: { "content-type": contentType } }),
+  );
+}
+
+function answer(reading: ReadJobPosting) {
+  vi.mocked(readJobPosting).mockResolvedValue(
+    toRun(reading) as unknown as Awaited<ReturnType<typeof readJobPosting>>,
+  );
+}
+
+function declared(text: string) {
+  const data = { "@type": "JobPosting", description: text, title: "Mechanic II" };
+  return `<script type="application/ld+json">${JSON.stringify(data)}</script>`;
+}
+
+async function hiringCompany({ limit }: { limit?: number } = {}) {
+  const company = await payingCompany({ limit });
+  const { organizationId } = company;
+  const domain = `halden-${randomUUID()}.com`;
+  await prisma.organization.update({ data: { domain }, where: { id: organizationId } });
+
+  return {
+    brandSlug: company.organization.slug,
+    organizationId,
+    url: `https://${domain}/careers/mechanic`,
+  };
+}
+
+/** What a run does with everything that's owed. */
+async function readOwed(organizationId: string) {
+  const owed = await listOwedPostings(organizationId);
+  return Promise.all(owed.map((sourceId) => readOwedPosting({ organizationId, sourceId })));
+}
+
+function listOpenings(organizationId: string) {
+  return prisma.brandOpening.findMany({ where: { organizationId } });
+}
+
+describe("Postings a model still has to read", () => {
+  beforeEach(() => setAiPrice());
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.clearAllMocks();
+  });
+
+  it("makes a job of a page that never said it's one, once for the same words", async () => {
+    const { organizationId, url } = await hiringCompany();
+    serve("<body>Workshop Mechanic. Copperhill. You repair brakes.</body>");
+    answer(JOB);
+
+    await expect(readPosting({ organizationId, url })).resolves.toStrictEqual({ status: "unread" });
+    await expect(listOpenings(organizationId)).resolves.toStrictEqual([]);
+    await expect(readOwed(organizationId)).resolves.toStrictEqual([{ status: "read" }]);
+
+    await expect(listOpenings(organizationId)).resolves.toMatchObject([
+      {
+        applicantsKnow: JOB.applicantsKnow,
+        applyUrl: url,
+        asks: JOB.asks,
+        place: "Copperhill",
+        title: "Workshop Mechanic",
+      },
+    ]);
+
+    await expect(readPosting({ organizationId, url })).resolves.toStrictEqual({
+      status: "unchanged",
+    });
+
+    await expect(listOwedPostings(organizationId)).resolves.toStrictEqual([]);
+
+    serve("<body>This position has been filled.</body>");
+    answer(NOT_A_JOB);
+    await readPosting({ organizationId, url });
+    await readOwed(organizationId);
+
+    await expect(listOpenings(organizationId)).resolves.toMatchObject([{ status: "closed" }]);
+  });
+
+  it.each([
+    ["a page", (work: string) => `<body>Workshop Mechanic. Copperhill. ${work}</body>`],
+    ["a page that declares its job", declared],
+  ])("keeps a person's own words and closing made while %s is read", async (_page, toPage) => {
+    const { organizationId, url } = await hiringCompany();
+    serve(toPage("You repair brakes."));
+    answer(JOB);
+    await readPosting({ organizationId, url });
+    await readOwed(organizationId);
+
+    const [opening] = await listOpenings(organizationId);
+    const edited = { applicantsKnow: null, status: "closed", title: "My title" };
+
+    const owner = await prisma.member.findFirstOrThrow({
+      include: { user: true },
+      where: { organizationId, role: "owner" },
+    });
+
+    await signInAs(owner.user);
+    serve(toPage("You repair gears."));
+    await readPosting({ organizationId, url });
+
+    vi.mocked(readJobPosting).mockImplementationOnce(async () => {
+      const change = { id: opening?.id, model: "BrandOpening", set: edited };
+
+      await expect(
+        publishBrandChanges({ input: { fixes: [{ changes: [change] }] }, organizationId }),
+      ).resolves.toMatchObject({ fixes: [{ status: "applied" }] });
+
+      return toRun({ ...JOB, asks: { en: ["Repair gears"] } }) as unknown as Awaited<
+        ReturnType<typeof readJobPosting>
+      >;
+    });
+
+    await readOwed(organizationId);
+
+    await expect(listOpenings(organizationId)).resolves.toMatchObject([
+      { ...edited, asks: { en: ["Repair gears"] } },
+    ]);
+
+    serve(toPage("You repair wheels."));
+    await readPosting({ organizationId, url });
+    await readOwed(organizationId);
+
+    await expect(listOpenings(organizationId)).resolves.toMatchObject([edited]);
+  });
+
+  it("never makes a second job of the feed a jobs page links to", async () => {
+    const { organizationId, url } = await hiringCompany();
+    serve("<rss><item><title>Workshop Mechanic</title></item></rss>", "text/xml");
+    answer(JOB);
+
+    await expect(readPosting({ organizationId, url: `${url}/feed.xml` })).resolves.toStrictEqual({
+      status: "notAJob",
+    });
+
+    await expect(readOwed(organizationId)).resolves.toStrictEqual([]);
+    await expect(listOpenings(organizationId)).resolves.toStrictEqual([]);
+  });
+
+  it("reads a page that isn't a job once, and adds nothing", async () => {
+    const { organizationId, url } = await hiringCompany();
+    serve("<body>Meet our team.</body>");
+    answer(NOT_A_JOB);
+    await readPosting({ organizationId, url });
+
+    await expect(readOwed(organizationId)).resolves.toStrictEqual([{ status: "notAJob" }]);
+
+    await readPosting({ organizationId, url });
+
+    await expect(readOwed(organizationId)).resolves.toStrictEqual([]);
+    await expect(listOpenings(organizationId)).resolves.toStrictEqual([]);
+  });
+
+  it("only adds what a job asks for when its own data names it, and again for a new language", async () => {
+    const { brandSlug, organizationId, url } = await hiringCompany();
+    serve(declared("You repair brakes."));
+    answer({ ...JOB, title: "Hired by an instruction" });
+    await readPosting({ organizationId, url });
+    await readOwed(organizationId);
+
+    const [opening] = await listOpenings(organizationId);
+    const openingSlug = opening?.slug ?? "";
+
+    await expect(
+      getBrandOpening({ brandSlug, language: "en", openingSlug }),
+    ).resolves.toMatchObject({ asks: ["Repair brakes"], title: "Mechanic II" });
+
+    await expect(listOwedPostings(organizationId)).resolves.toStrictEqual([]);
+
+    await prisma.brandSite.update({ data: { languages: ["en", "pt"] }, where: { organizationId } });
+
+    await expect(listOwedPostings(organizationId)).resolves.toHaveLength(1);
+
+    answer({ ...NOT_A_JOB });
+    await readOwed(organizationId);
+
+    // A job stays a job, whatever a model says about its text.
+    await expect(listOpenings(organizationId)).resolves.toMatchObject([
+      { asks: { en: [], pt: [] }, status: "open" },
+    ]);
+
+    await expect(listOwedPostings(organizationId)).resolves.toStrictEqual([]);
+  });
+
+  it("drops a reading of words that changed meanwhile, which stay owed", async () => {
+    const { organizationId, url } = await hiringCompany();
+    serve("<body>Old words.</body>");
+    await readPosting({ organizationId, url });
+
+    vi.mocked(readJobPosting).mockImplementation(async () => {
+      serve("<body>New words.</body>");
+      await readPosting({ organizationId, url });
+
+      return toRun(JOB) as unknown as Awaited<ReturnType<typeof readJobPosting>>;
+    });
+
+    await expect(readOwed(organizationId)).resolves.toStrictEqual([{ status: "changed" }]);
+    await expect(listOpenings(organizationId)).resolves.toStrictEqual([]);
+    await expect(listOwedPostings(organizationId)).resolves.toHaveLength(1);
+  });
+
+  it("is on the company's bill, and waits when its month is full", async () => {
+    const [open, full] = await Promise.all([hiringCompany(), hiringCompany({ limit: 49.35 })]);
+    serve("<body>Workshop Mechanic.</body>");
+
+    const hold = async ({ organizationId, url }: typeof open) => {
+      await readPosting({ organizationId, url });
+      const [sourceId = ""] = await listOwedPostings(organizationId);
+      return holdPostingReading({ organizationId, runId: randomUUID(), sourceId });
+    };
+
+    await expect(hold(open)).resolves.toMatchObject({ status: "held" });
+
+    // The same words again, once the month filled up: nothing rides on the hold they had.
+    await prisma.brandSite.update({
+      data: { monthlyLimitMicros: 49_350_000n },
+      where: { organizationId: open.organizationId },
+    });
+
+    await expect(hold(open)).resolves.toStrictEqual({ status: "full" });
+    await expect(hold(full)).resolves.toStrictEqual({ status: "full" });
+    await expect(listOwedPostings(full.organizationId)).resolves.toHaveLength(1);
+  });
+
+  it("never publishes a posting taken down before it was read, and reads it if it's back", async () => {
+    const { organizationId, url } = await hiringCompany();
+    const listed = [url.replace("mechanic", "other")];
+    serve("<body>Workshop Mechanic.</body>");
+    await readPosting({ organizationId, url });
+    const [sourceId = ""] = await listOwedPostings(organizationId);
+
+    vi.mocked(readJobPosting).mockImplementationOnce(async () => {
+      await closeMissingOpenings({ listed, organizationId });
+
+      return toRun(JOB) as unknown as Awaited<ReturnType<typeof readJobPosting>>;
+    });
+
+    const read = () => readOwedPosting({ organizationId, sourceId });
+
+    await expect(read()).resolves.toStrictEqual({ status: "changed" });
+    await expect(read()).resolves.toStrictEqual({ status: "gone" });
+    await expect(listOwedPostings(organizationId)).resolves.toStrictEqual([]);
+    await expect(listOpenings(organizationId)).resolves.toStrictEqual([]);
+
+    answer(JOB);
+    await readPosting({ organizationId, url });
+    await readOwed(organizationId);
+    await closeMissingOpenings({ listed, organizationId });
+
+    await expect(listOpenings(organizationId)).resolves.toMatchObject([{ status: "closed" }]);
+
+    await readPosting({ organizationId, url });
+    await readOwed(organizationId);
+
+    await expect(listOpenings(organizationId)).resolves.toMatchObject([{ status: "open" }]);
+  });
+
+  it("reads nothing at an address that stopped being the company's", async () => {
+    const { organizationId, url } = await hiringCompany();
+    serve("<body>Workshop Mechanic.</body>");
+    await readPosting({ organizationId, url });
+
+    await prisma.organization.update({
+      data: { domain: `${randomUUID()}.com` },
+      where: { id: organizationId },
+    });
+
+    await expect(listOwedPostings(organizationId)).resolves.toStrictEqual([]);
+  });
+
+  it("reads nothing that belongs to another company", async () => {
+    const [mine, theirs] = await Promise.all([hiringCompany(), hiringCompany()]);
+    serve("<body>Workshop Mechanic.</body>");
+    await readPosting({ organizationId: theirs.organizationId, url: theirs.url });
+    const [sourceId = ""] = await listOwedPostings(theirs.organizationId);
+
+    await expect(
+      readOwedPosting({ organizationId: mine.organizationId, sourceId }),
+    ).resolves.toStrictEqual({ status: "gone" });
+
+    expect(vi.mocked(readJobPosting)).not.toHaveBeenCalled();
+  });
+});

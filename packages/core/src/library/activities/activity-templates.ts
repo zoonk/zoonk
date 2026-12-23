@@ -138,6 +138,8 @@ export type ExploreActivityContent = z.infer<typeof exploreActivitySchema>;
 
 export type ExploreTemplateId = ExploreActivityContent["template"];
 
+export type FormulaModelContent = Extract<ExploreActivityContent, { template: "formulaModel" }>;
+
 const exploreTemplateIds: ReadonlySet<string> = new Set(
   exploreActivitySchema.options.map((option) => option.shape.template.value),
 );

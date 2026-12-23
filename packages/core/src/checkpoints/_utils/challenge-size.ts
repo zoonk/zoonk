@@ -12,7 +12,7 @@ function getCheckpointSize(questions: number): ChallengeSize {
   return { minutes: getCheckpointMinutes(questions), questions };
 }
 
-async function loadCheckpointSize(block: ChallengeBlock): Promise<ChallengeSize> {
+async function loadCheckpointSize(block: ChallengeBlock, userId: string): Promise<ChallengeSize> {
   const { checkpointAnswers, itemIds } = readBlockPayload(block);
 
   return getCheckpointSize(
@@ -20,6 +20,7 @@ async function loadCheckpointSize(block: ChallengeBlock): Promise<ChallengeSize>
       ? await countAskableQuestions({
           answeredItemIds: checkpointAnswers.map((answer) => answer.itemId),
           itemIds,
+          userId,
         })
       : getPlannedQuestions(itemIds.length),
   );
@@ -29,17 +30,19 @@ export async function loadChallengeSize({
   block,
   callMinutes,
   preview,
+  userId,
 }: {
   block: ChallengeBlock | null;
   callMinutes: number | null;
   preview: FightPreview | null;
+  userId: string;
 }): Promise<ChallengeSize> {
   if (callMinutes !== null) {
     return { minutes: callMinutes, questions: 0 };
   }
 
   if (block) {
-    return loadCheckpointSize(block);
+    return loadCheckpointSize(block, userId);
   }
 
   return getCheckpointSize(getPlannedQuestions(preview?.itemIds.length ?? 0));

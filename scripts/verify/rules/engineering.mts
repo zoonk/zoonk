@@ -209,11 +209,12 @@ export const ENGINEERING_RULES: Rule[] = [
     role: "engineering",
   },
   {
-    files: /^apps\/main\/src\/(?!.*\.test\.)(?!.*_test-utils)/u,
+    files:
+      /^(?:apps\/(?:main|sites)|packages\/(?:editor|learner-web))\/src\/(?!.*\.test\.)(?!.*_test-utils)/u,
     line: /(?<!function\s)\bpostAsLearner\(/u,
-    name: "API work started by Main",
+    name: "API work started by a learner's app",
     question:
-      "Is this the whole operation forwarded to its API endpoint? Main never starts API work after its own core call; work a write owes is a core follow-up.",
+      "Is this the whole operation forwarded to its API endpoint? The app never starts API work after its own core call; work a write owes is a core follow-up.",
     role: "engineering",
   },
   {

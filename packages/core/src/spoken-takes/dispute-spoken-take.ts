@@ -8,9 +8,9 @@ import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getLearnerModelCacheTag, getUserProgressCacheTag } from "../cache/tags";
 import { pronunciationAnswerSchema } from "../language/pronunciation/_utils/record-pronunciation-answer";
 import { nextPronunciationDay } from "../language/pronunciation/pronunciation-rules";
+import { getLearnerScope } from "../learner/_utils/learner-scope";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { addUncheckedBlockMistakes } from "../mistakes/_utils/practice-block";
-import { getSession } from "../users/get-session";
 import { DISPUTED_REVIEW_GRADE } from "./_utils/held-takes";
 import { getRecordingOfferStart, keptRecordingsWhere } from "./_utils/kept-recordings";
 import {
@@ -83,9 +83,9 @@ export async function disputeSpokenTake({
 }: {
   takeId: string;
 }): Promise<DisputeSpokenTakeResult> {
-  const session = await getSession();
+  const learner = await getLearnerScope();
 
-  if (!session) {
+  if (!learner) {
     return { status: "unauthorized" };
   }
 
@@ -93,7 +93,7 @@ export async function disputeSpokenTake({
     return { status: "notFound" };
   }
 
-  const userId = session.user.id;
+  const { userId } = learner;
 
   const result = await writeLearnerChange<Disputed>({ userId }, async (tx) => {
     const take = await tx.spokenTake.findFirst({ where: { id: takeId, userId } });

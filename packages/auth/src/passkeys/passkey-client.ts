@@ -11,12 +11,14 @@ const client = createAuthClient({
 });
 
 /**
- * `signInAgain`: adding a passkey needs a session started in the last day. `notConfirmed`: an
+ * `codeNeeded`: an account's first passkey needs a sign-in with an emailed code in the last few
+ * minutes. `signInAgain`: adding one needs a session started in the last day. `notConfirmed`: an
  * existing passkey didn't confirm the change, which every change after the first passkey needs.
  */
 export type PasskeyChangeFailure =
   | "alreadyAdded"
   | "cancelled"
+  | "codeNeeded"
   | "failed"
   | "notConfirmed"
   | "signInAgain";
@@ -46,7 +48,7 @@ async function confirmChange(change: PasskeyChange) {
   }
 
   if (!started.data.options) {
-    return { prompts };
+    return { isFirst: true, prompts };
   }
 
   const assertion = await prompts.sign(started.data.options);
@@ -56,7 +58,16 @@ async function confirmChange(change: PasskeyChange) {
   }
 
   const confirmed = await client.passkeyChange.approval({ assertion, change });
-  return confirmed.data ? { prompts } : ({ failure: "notConfirmed" } as const);
+  return confirmed.data ? { isFirst: false, prompts } : ({ failure: "notConfirmed" } as const);
+}
+
+/**
+ * Whether this account's first passkey waits for a code we email. It doesn't right after signing in
+ * with one, which proved the same mailbox for this session.
+ */
+export async function needsCodeForPasskey(): Promise<boolean> {
+  const started = await client.passkeyChange.options({ action: "add" });
+  return started.data?.codeNeeded ?? true;
 }
 
 export async function addPasskey(): Promise<
@@ -71,7 +82,9 @@ export async function addPasskey(): Promise<
   const added = await result.prompts.register();
 
   if (!added.data) {
-    return { status: toFailure(added.error) };
+    const failure = toFailure(added.error);
+    const needsCode = result.isFirst && (failure === "notConfirmed" || failure === "signInAgain");
+    return { status: needsCode ? "codeNeeded" : failure };
   }
 
   const { createdAt, id, name } = added.data;

@@ -1,0 +1,1673 @@
+msgid ""
+msgstr ""
+"Language: ja\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @eloqnt/format-po\n"
+"X-Message-Key: msgctxt\n"
+
+#. Read by screen readers for the dot beside a brand with something the person hasn't opened yet.
+#: src/brands/brand-row.tsx
+#: src/brands/review-words.ts
+msgctxt "bW7B87"
+msgid "New"
+msgstr "新規"
+
+#: src/brands/follow-button.tsx
+msgctxt "DoRoGn"
+msgid "Follow {brand}?"
+msgstr "{brand}をフォローしますか？"
+
+#. Asked once, before someone first follows a company: what the company will see about them.
+#: src/brands/follow-button.tsx
+msgctxt "kzjD7o"
+msgid "{brand} sees your name and email."
+msgstr "{brand}には名前とメールアドレスが表示されます。"
+
+#: src/brands/follow-button.tsx
+#: src/brands/shared-companies-section.tsx
+msgctxt "47FYwb"
+msgid "Cancel"
+msgstr "キャンセル"
+
+#. The button that follows a brand.
+#: src/brands/follow-button.tsx
+#: src/brands/profile-follow.tsx
+msgctxt "ieGrWo"
+msgid "Follow"
+msgstr "フォローする"
+
+#: src/brands/follow-button.tsx
+msgctxt "8KW6U9"
+msgid "Following {brand}"
+msgstr "フォロー中：{brand}"
+
+#: src/brands/follow-button.tsx
+msgctxt "pzsUJc"
+msgid "Follow {brand}"
+msgstr "{brand}をフォロー"
+
+#. On a button beside one brand, once the person follows it: the same words as “Following (brand)”, without the name.
+#: src/brands/follow-button.tsx
+msgctxt "cPIKU2"
+msgid "Following"
+msgstr "フォロー中"
+
+#: src/brands/following-client.tsx
+msgctxt "UaRGHD"
+msgid "Made by Zoonk"
+msgstr "Zoonk制作"
+
+#. Shown when no brand on the list matches what the visitor typed in its search. {query} is what they typed.
+#: src/brands/following-client.tsx
+msgctxt "bKArji"
+msgid "“{query}” isn’t here yet."
+msgstr "「{query}」に一致するブランドはまだありません。"
+
+#: src/brands/following-client.tsx
+msgctxt "58U15N"
+msgid "No brands here yet."
+msgstr "ブランドはまだありません。"
+
+#: src/brands/following-client.tsx
+msgctxt "ng8fsM"
+msgid "Start a goal"
+msgstr "目標を始める"
+
+#: src/brands/following-client.tsx
+msgctxt "aPu-Gx"
+msgid "Search brands"
+msgstr "ブランドを検索"
+
+#. Over the list of brands the person follows.
+#: src/brands/following-client.tsx
+msgctxt "HvJkf6"
+msgid "Brands you follow"
+msgstr "フォロー中のブランド"
+
+#. Over the brands the person doesn't follow yet, under the ones they do.
+#: src/brands/following-client.tsx
+msgctxt "44oJPp"
+msgid "More to follow"
+msgstr "ほかにフォローできるブランド"
+
+#. Over the list of brands when the person follows none yet.
+#: src/brands/following-client.tsx
+msgctxt "v-bxqD"
+msgid "Brands to follow"
+msgstr "フォローするブランド"
+
+#: src/brands/following-page.tsx
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "jWfWEA"
+msgid "Brands"
+msgstr "ブランド"
+
+#: src/brands/following-page.tsx
+msgctxt "HArUHG"
+msgid "Follow the brands you use, and see what’s new to learn from them."
+msgstr "利用しているブランドをフォローして、新しく学べることをチェックしましょう。"
+
+#: src/brands/review-words.ts
+msgctxt "Jf6UtZ"
+msgid "What applicants already know"
+msgstr "応募者がすでに知っていること"
+
+#: src/brands/review-words.ts
+msgctxt "PxD4Pq"
+msgid "Apply link"
+msgstr "応募リンク"
+
+#: src/brands/review-words.ts
+msgctxt "BH_-Eb"
+msgid "Who can open it"
+msgstr "閲覧できる人"
+
+#. In a change to a course: what someone who finishes it is able to do.
+#: src/brands/review-words.ts
+msgctxt "Qqur-e"
+msgid "What people learn to do"
+msgstr "できるようになること"
+
+#: src/brands/review-words.ts
+#: src/plan/chapter-page.tsx
+msgctxt "dOgCSN"
+msgid "Chapter"
+msgstr "章"
+
+#: src/brands/review-words.ts
+msgctxt "uMhpKe"
+msgid "Color"
+msgstr "色"
+
+#. [lesson-course] A company's course of lessons.
+#: src/brands/review-words.ts
+msgctxt "lessonCourse"
+msgid "Course"
+msgstr "コース"
+
+#: src/brands/review-words.ts
+msgctxt "CxkobO"
+msgid "What customers already know"
+msgstr "お客さまがすでに知っていること"
+
+#: src/brands/review-words.ts
+msgctxt "Q8Qw5B"
+msgid "Description"
+msgstr "説明"
+
+#. In a change to a lesson: what was asked for when its picture was drawn.
+#: src/brands/review-words.ts
+msgctxt "DGAGhT"
+msgid "What the picture was asked to show"
+msgstr "画像に描くよう指定された内容"
+
+#: src/brands/review-words.ts
+msgctxt "j0Wbhq"
+msgid "Example answer"
+msgstr "回答例"
+
+#: src/brands/review-words.ts
+msgctxt "FOD1bb"
+msgid "Something to play with"
+msgstr "試せるもの"
+
+#. In a change to a lesson: a sentence of a screen that's framed or underlined.
+#: src/brands/review-words.ts
+msgctxt "Qa6Aho"
+msgid "Highlighted"
+msgstr "強調表示"
+
+#. [language-label] The language something is in.
+#: src/brands/review-words.ts
+msgctxt "y1Z3or"
+msgid "Language"
+msgstr "言語"
+
+#. In a change to a practice question: the lesson it practices.
+#: src/brands/review-words.ts
+msgctxt "PJivSX"
+msgid "Lesson"
+msgstr "レッスン"
+
+#. [item-name] The name of a company or something it has.
+#: src/brands/review-words.ts
+msgctxt "itemName"
+msgid "Name"
+msgstr "名前"
+
+#. Where a document comes from, such as a website.
+#: src/brands/review-words.ts
+msgctxt "dM-p3_"
+msgid "From"
+msgstr "出典"
+
+#. Where a job is, such as a city.
+#: src/brands/review-words.ts
+msgctxt "VfktxJ"
+msgid "Place"
+msgstr "勤務地"
+
+#. In a change that adds a course: what customers struggle with that it answers.
+#: src/brands/review-words.ts
+msgctxt "2mUitd"
+msgid "Answers"
+msgstr "回答"
+
+#: src/brands/review-words.ts
+msgctxt "x_ZVlU"
+msgid "Product"
+msgstr "製品"
+
+#. The question a company's page asks its visitors, such as “What do you want to do with Marlowick?”.
+#: src/brands/review-words.ts
+msgctxt "l2xfg6"
+msgid "Your page’s question"
+msgstr "ページの質問"
+
+#. In a change to a lesson: where what a screen says comes from.
+#: src/brands/review-words.ts
+msgctxt "aH4De2"
+msgid "Source"
+msgstr "出典"
+
+#. Whether a job is open or closed.
+#: src/brands/review-words.ts
+msgctxt "tzMNF3"
+msgid "Status"
+msgstr "募集状況"
+
+#. In a change to a lesson: the button someone taps for this answer, such as “Explain it more simply”.
+#: src/brands/review-words.ts
+msgctxt "8k0Ls3"
+msgid "When someone taps"
+msgstr "選択したとき"
+
+#. The team a job is in, such as Support.
+#. Over the team of a company that a job is in, such as “Support”.
+#: src/brands/review-words.ts
+#: src/company/job-client.tsx
+msgctxt "wsUmh9"
+msgid "Team"
+msgstr "チーム"
+
+#: src/brands/review-words.ts
+msgctxt "9a9-ww"
+msgid "Title"
+msgstr "タイトル"
+
+#: src/brands/review-words.ts
+msgctxt "UdtpV7"
+msgid "Topic"
+msgstr "トピック"
+
+#: src/brands/review-words.ts
+msgctxt "JkLHGw"
+msgid "Website"
+msgstr "ウェブサイト"
+
+#: src/brands/review-words.ts
+msgctxt "fa5n3n"
+msgid "Now a right answer"
+msgstr "正解になった"
+
+#: src/brands/review-words.ts
+msgctxt "_g2zOj"
+msgid "Right answer"
+msgstr "正解"
+
+#: src/brands/review-words.ts
+msgctxt "y1w0x6"
+msgid "No longer a right answer"
+msgstr "正解ではなくなった"
+
+#: src/brands/review-words.ts
+msgctxt "1wgeA2"
+msgid "A picture for this is still being drawn."
+msgstr "この画像を作成しています。"
+
+#: src/brands/review-words.ts
+msgctxt "EAQW_J"
+msgid "A picture for this couldn’t be drawn, so this change can’t be published."
+msgstr "画像を作成できなかったため、この変更は公開できません。"
+
+#: src/brands/review-words.ts
+msgctxt "yXshlr"
+msgid "Deletes what Zoonk’s AI explained here for answers people typed."
+msgstr "ここで入力された回答について、ZoonkのAIが説明した内容を削除します。"
+
+#: src/brands/review-words.ts
+msgctxt "x_Gquu"
+msgid "Ideas in this lesson"
+msgstr "このレッスンのポイント"
+
+#: src/brands/review-words.ts
+msgctxt "Do1Pfd"
+msgid "Chapters"
+msgstr "章"
+
+#. [language-list] The languages a company's page is in.
+#: src/brands/review-words.ts
+msgctxt "languageList"
+msgid "Languages"
+msgstr "言語"
+
+#: src/brands/review-words.ts
+msgctxt "iqLF8D"
+msgid "Lessons"
+msgstr "レッスン"
+
+#: src/brands/review-words.ts
+#: src/frame/company-links.tsx
+msgctxt "7NFfmz"
+msgid "Products"
+msgstr "製品"
+
+#: src/brands/review-words.ts
+msgctxt "ynVq6x"
+msgid "Counted together with"
+msgstr "まとめて数える課題"
+
+#: src/brands/review-words.ts
+msgctxt "Kfl71f"
+msgid "No longer counted together with"
+msgstr "まとめて数えなくなる課題"
+
+#: src/brands/review-words.ts
+msgctxt "ubzXOt"
+msgid "Now the step with the mistake"
+msgstr "間違いがあったステップになりました"
+
+#: src/brands/review-words.ts
+msgctxt "KJ6_eq"
+msgid "The step with the mistake"
+msgstr "間違いがあったステップ"
+
+#: src/brands/review-words.ts
+msgctxt "MBxwKN"
+msgid "No longer the step with the mistake"
+msgstr "間違いがあったステップではなくなりました"
+
+#. Beside an item whose place in a list changes.
+#: src/brands/review-words.ts
+msgctxt "tJD2B0"
+msgid "Moved"
+msgstr "移動しました"
+
+#: src/brands/review-words.ts
+msgctxt "5ljKSh"
+msgid "New chapter"
+msgstr "新しい章"
+
+#: src/brands/review-words.ts
+msgctxt "JAlQAO"
+msgid "New icon"
+msgstr "新しいアイコン"
+
+#: src/brands/review-words.ts
+msgctxt "xKOPRN"
+msgid "New picture"
+msgstr "新しい画像"
+
+#: src/brands/review-words.ts
+msgctxt "q1VJbt"
+msgid "New recording"
+msgstr "新しい録音"
+
+#: src/brands/review-words.ts
+msgctxt "oIKToP"
+msgid "New icon to make"
+msgstr "作成する新しいアイコン"
+
+#: src/brands/review-words.ts
+msgctxt "F-vPta"
+msgid "New picture to make"
+msgstr "作成する新しい画像"
+
+#: src/brands/review-words.ts
+msgctxt "l2Ozjx"
+msgid "New recording to make"
+msgstr "作成する新しい録音"
+
+#: src/brands/review-words.ts
+msgctxt "uJYdoS"
+msgid "Removed picture"
+msgstr "削除した画像"
+
+#: src/brands/review-words.ts
+msgctxt "Lr_6h_"
+msgid "This will be deleted."
+msgstr "削除されます。"
+
+#: src/brands/review-words.ts
+msgctxt "Y4r51z"
+msgid "This is new."
+msgstr "新しく追加されます。"
+
+#: src/brands/review-words.ts
+msgctxt "lVqoyY"
+msgid "This will be removed."
+msgstr "削除されます。"
+
+#: src/brands/review-words.ts
+msgctxt "1gXi-U"
+msgid "This comes back."
+msgstr "復元されます。"
+
+#. A new version of a company's product.
+#: src/brands/review-words.ts
+msgctxt "cto4CV"
+msgid "New release"
+msgstr "新バージョン"
+
+#: src/brands/review-words.ts
+msgctxt "TzyASJ"
+msgid "You edited this lesson. Your changes will be replaced."
+msgstr "このレッスンを編集しました。変更内容は置き換えられます。"
+
+#: src/brands/review-words.ts
+msgctxt "rVVNoq"
+msgid "Lessons to write again"
+msgstr "書き直すレッスン"
+
+#. Beside a lesson's title: how many screens it has.
+#: src/brands/review-words.ts
+msgctxt "ViWIZV"
+msgid "{count, plural, one {# screen} other {# screens}}"
+msgstr "{count, plural, other {#画面}}"
+
+#: src/brands/review-words.ts
+msgctxt "PLUzwy"
+msgid "Changed"
+msgstr "変更"
+
+#: src/brands/review-words.ts
+msgctxt "KGzfLt"
+msgid "Removed"
+msgstr "削除"
+
+#: src/brands/review-words.ts
+msgctxt "Tgo-3c"
+msgid "Your page"
+msgstr "ページ"
+
+#: src/brands/review-words.ts
+msgctxt "oh8Ngx"
+msgid "Practice question"
+msgstr "練習問題"
+
+#: src/brands/review-words.ts
+msgctxt "jeO0t5"
+msgid "Company details"
+msgstr "企業情報"
+
+#: src/brands/review-words.ts
+msgctxt "UqonIK"
+msgid "Part of how this works also changes."
+msgstr "仕組みの一部も変わります。"
+
+#: src/brands/review-words.ts
+msgctxt "2XDuH4"
+msgid "Everyone"
+msgstr "全員"
+
+#: src/brands/review-words.ts
+msgctxt "pgShkF"
+msgid "Only your team"
+msgstr "チームのみ"
+
+#: src/brands/review-words.ts
+msgctxt "Fv1ZSz"
+msgid "Closed"
+msgstr "募集終了"
+
+#. [job-status] A job that takes applications.
+#: src/brands/review-words.ts
+msgctxt "openJob"
+msgid "Open"
+msgstr "募集中"
+
+#: src/brands/review-words.ts
+msgctxt "WJxyk9"
+msgid "How you work"
+msgstr "働き方"
+
+#: src/brands/review-words.ts
+msgctxt "ohq57F"
+msgid "Help with your products"
+msgstr "製品についてのサポート"
+
+#: src/brands/review-words.ts
+msgctxt "FjohA5"
+msgid "Words in this lesson"
+msgstr "このレッスンの語彙"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "S5z22-"
+msgid "Update your course to {release}?"
+msgstr "コースを{release}に更新しますか？"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "C9MorO"
+msgid "{count, plural, one {Write this lesson again?} other {Write # lessons again?}}"
+msgstr "{count, plural, =1 {このレッスンを書き直しますか？} other {#レッスンを書き直しますか？}}"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "jBwbMK"
+msgid "{count, plural, one {Publish this change?} other {Publish these # changes?}}"
+msgstr "{count, plural, =1 {この変更を公開しますか？} other {これら#件の変更を公開しますか？}}"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "_svSI9"
+msgid "{count, plural, one {This needs a new picture} other {This needs # new pictures}}"
+msgstr "{count, plural, =1 {新しい画像が必要です} other {新しい画像が#枚必要です}}"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "lmYVX8"
+msgid "This needs new pictures or recordings"
+msgstr "新しい画像または録音が必要です"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "GhFAjd"
+msgid "{count, plural, one {This change was undone} other {These changes were undone}}"
+msgstr "{count, plural, =1 {この変更は取り消されました} other {これらの変更は取り消されました}}"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "00zzPb"
+msgid "{count, plural, one {Waiting for approval} other {# changes waiting for approval}}"
+msgstr "{count, plural, =1 {承認待ち} other {#件の変更が承認待ち}}"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "FXibMW"
+msgid "Drawing the pictures"
+msgstr "絵を描いています"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "Epw0CD"
+msgid "Approved. The new lessons are on their way"
+msgstr "承認されました。新しいレッスンを準備しています"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "OwH0bb"
+msgid "{count, plural, one {Change published} other {# changes published}}"
+msgstr "{count, plural, =1 {変更を公開しました} other {#件の変更を公開しました}}"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "GF6m_f"
+msgid "{count, plural, one {This change was taken back} other {These changes were taken back}}"
+msgstr "{count, plural, =1 {この変更は取り下げられました} other {これらの変更は取り下げられました}}"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "8UaGIX"
+msgid "{count, plural, one {This change was turned down} other {These changes were turned down}}"
+msgstr "{count, plural, =1 {この変更は却下されました} other {これらの変更は却下されました}}"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "b3tz2A"
+msgid "Not everything was published"
+msgstr "すべての変更を公開できませんでした"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "pI14ep"
+msgid "One of your team’s documents changed."
+msgstr "チームの資料が変更されました。"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "ryvaD4"
+msgid "Proposed by {name} via {tool}"
+msgstr "{name}さんが{tool}経由で提案"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "sxDEJ5"
+msgid "Proposed by {name}"
+msgstr "{name}さんが提案"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "2Nr7N0"
+msgid "Someone changed this in the meantime, so it wasn’t published. Ask for it again."
+msgstr "その間に誰かが変更したため、公開されませんでした。もう一度依頼してください。"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "w7tf2z"
+msgid "Published"
+msgstr "公開済み"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "O5oLKi"
+msgid "Turned down"
+msgstr "却下"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "J2RR_D"
+msgid "Taken back"
+msgstr "取り下げ"
+
+#. Beside a change whose new lessons or pictures go on the company's bill. “This” is that change's work.
+#: src/brands/reviewed-changes.tsx
+msgctxt "-njw1D"
+msgid "Your monthly limit is full, so this waits until you raise it or your next billing month starts."
+msgstr "月間上限に達しているため、この変更は上限を引き上げるか次の請求期間が始まるまで保留されます。"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "0VzMAX"
+msgid "About {price} of AI usage, on your company’s bill."
+msgstr "企業の請求に含まれるAIの利用は約{price}です。"
+
+#: src/brands/shared-companies-section.tsx
+msgctxt "Y5ADRe"
+msgid "Stop sharing with {brand}"
+msgstr "{brand}との共有を停止"
+
+#: src/brands/shared-companies-section.tsx
+msgctxt "WhiGBX"
+msgid "Stop sharing"
+msgstr "共有を停止"
+
+#: src/brands/shared-companies-section.tsx
+msgctxt "E11diQ"
+msgid "Stop sharing with {brand}?"
+msgstr "{brand}との共有を停止しますか？"
+
+#. Asked before someone stops sharing their details with a company they learn with or follow. Their plans with it stay in their Zoonk account.
+#: src/brands/shared-companies-section.tsx
+msgctxt "22tIvE"
+msgid "{brand} no longer sees you. You keep your plans on zoonk.com."
+msgstr "{brand}から自分の情報が見えなくなります。学習計画はzoonk.comのアカウントに残ります。"
+
+#. Over the companies the person shares their details with, in Settings, Privacy.
+#: src/brands/shared-companies-section.tsx
+msgctxt "3IInif"
+msgid "Companies"
+msgstr "企業"
+
+#: src/buddy/buddy-layout.tsx
+#: src/settings/appearance-page.tsx
+msgctxt "FRwDt3"
+msgid "Your buddy"
+msgstr "相棒"
+
+#: src/buddy/buddy-layout.tsx
+msgctxt "6YPtag"
+msgid "Your buddy answers your questions and adjusts your plan."
+msgstr "相棒が質問に答え、学習計画を調整します。"
+
+#: src/call/call-page.tsx
+#: src/conversation/conversation-page.tsx
+msgctxt "gegfoA"
+msgid "Conversation"
+msgstr "会話"
+
+#: src/challenge/challenge-page.tsx
+msgctxt "2yz8Wb"
+msgid "The Trickster"
+msgstr "トリックスター"
+
+#: src/checkpoint/checkpoint-page.tsx
+#: src/components/learn/not-found-words.tsx
+#: src/session/session-page.tsx
+#: src/today/today-goal-paused.tsx
+#: src/today/today-page.tsx
+msgctxt "zWgbGg"
+msgid "Today"
+msgstr "今日"
+
+#. Over the place a job is in.
+#: src/company/job-client.tsx
+msgctxt "ujaB7H"
+msgid "Where"
+msgstr "志望校"
+
+#. [job] The button that opens a company's own page to apply for a job.
+#: src/company/job-client.tsx
+msgctxt "applyForJob"
+msgid "Apply"
+msgstr "応募する"
+
+#. The button on a company's job that makes a short plan to get ready for it.
+#: src/company/job-client.tsx
+msgctxt "7L8f4X"
+msgid "Prepare for it"
+msgstr "この仕事に向けて準備する"
+
+#. Over the main things someone would do in a company's job.
+#: src/company/job-client.tsx
+msgctxt "x6gKF7"
+msgid "What you’d do"
+msgstr "仕事内容"
+
+#: src/company/job-plan.tsx
+#: src/company/request-client.tsx
+msgctxt "DLxv8Z"
+msgid "We couldn’t start your plan. Try again."
+msgstr "学習計画を開始できませんでした。もう一度お試しください。"
+
+#: src/company/job-plan.tsx
+#: src/components/course-start/course-start-failure.tsx
+msgctxt "gczcC5"
+msgid "Subscribe"
+msgstr "登録する"
+
+#: src/company/job-plan.tsx
+#: src/components/account/account-dropdown-item.tsx
+#: src/components/auth-gate.tsx
+#: src/components/course-start/course-start-failure.tsx
+#: src/settings/settings-account-button.tsx
+msgctxt "d82w2J"
+msgid "Create a free account"
+msgstr "無料アカウントを作成する"
+
+#. Under a company's job, when preparing for it takes the person's own subscription. Never name the plan: only the verb subscribe.
+#: src/company/job-plan.tsx
+msgctxt "WxKZm2"
+msgid "Subscribe to prepare for this job."
+msgstr "この仕事に向けて準備するには登録してください。"
+
+#. Over the button that makes a plan to get ready for a company's job, when the company pays for the lessons. {company} is its name.
+#: src/company/job-plan.tsx
+msgctxt "KJhwyu"
+msgid "{company} pays for your lessons and will see that you’re preparing."
+msgstr "{company}がレッスン料を負担し、準備していることを確認できます。"
+
+#. Over the button that makes a plan to get ready for a company's job. {company} is its name.
+#: src/company/job-plan.tsx
+msgctxt "t5-Gua"
+msgid "{company} will see that you’re preparing."
+msgstr "{company}は準備していることを確認できます。"
+
+#. In a company's job that no longer takes applications.
+#: src/company/job-plan.tsx
+msgctxt "FErtWN"
+msgid "This job is closed."
+msgstr "この求人は募集を終了しました。"
+
+#. The button on a closed job that shows the company's other jobs.
+#: src/company/job-plan.tsx
+msgctxt "Ee4XGh"
+msgid "See open jobs"
+msgstr "募集中の求人を見る"
+
+#. The button beside “Build my plan”, for a person to correct what we understood of what they want.
+#: src/company/job-understood.tsx
+#: src/company/request-actions.tsx
+msgctxt "An59dM"
+msgid "Fix something"
+msgstr "内容を修正する"
+
+#: src/company/job-understood.tsx
+#: src/company/request-actions.tsx
+#: src/components/auth-gate.tsx
+#: src/lesson/guest-plan-start.tsx
+#: src/plan/plan-goal-start.tsx
+msgctxt "UTU-oM"
+msgid "Build my plan"
+msgstr "学習計画を作る"
+
+#. Title over what we understood from what a person wrote or sent to a company: their goal, what we saw in their file and the products that help.
+#: src/company/job-understood.tsx
+#: src/company/request-client.tsx
+msgctxt "z0Gr_R"
+msgid "Here’s what we understood"
+msgstr "このように理解しました"
+
+#. Over the title of a job.
+#: src/company/job-understood.tsx
+msgctxt "MEvKnW"
+msgid "Job"
+msgstr "求人"
+
+#. Over the name of a company.
+#: src/company/job-understood.tsx
+msgctxt "9YazHG"
+msgid "Company"
+msgstr "企業"
+
+#. Over the main things a company's job asks someone to do or know.
+#: src/company/job-understood.tsx
+msgctxt "fmgx_f"
+msgid "They ask for"
+msgstr "求められること"
+
+#. Title when a company paid for as many lessons as it wanted to this month. {company} is its name and {date} the day it pays for lessons again, like “January 1”.
+#: src/company/lessons-back.tsx
+msgctxt "i5kB6Z"
+msgid "Lessons from {company} are back on {date}"
+msgstr "{company}のレッスンが{date}に再開します"
+
+#. When someone pressed one of the things a company suggests, and the company took it away meanwhile.
+#: src/company/problem-start.tsx
+msgctxt "L1B2he"
+msgid "This one isn’t here anymore. Pick another, or write your own."
+msgstr "これはもうありません。別のものを選ぶか、自分で入力してください。"
+
+#: src/company/problem-start.tsx
+msgctxt "ojy0Aw"
+msgid "Your photo"
+msgstr "写真"
+
+#: src/company/problem-start.tsx
+msgctxt "_n9ikB"
+msgid "Your file"
+msgstr "ファイル"
+
+#: src/company/request-actions.tsx
+msgctxt "-JBw-b"
+msgid "Change it"
+msgstr "変更する"
+
+#: src/company/request-actions.tsx
+msgctxt "ejW4yn"
+msgid "Learn it on Zoonk"
+msgstr "Zoonkで学ぶ"
+
+#: src/company/request-actions.tsx
+#: src/components/course-start/course-start-failure.tsx
+#: src/lesson/lesson-guest-gate.tsx
+#: src/lesson/lesson-wait-note.tsx
+msgctxt "FazwRl"
+msgid "Try again"
+msgstr "もう一度試す"
+
+#. Title when nothing a company makes helps with what a person wants. {company} is its name, like “Halden Bikes”.
+#: src/company/request-client.tsx
+msgctxt "9tnhuB"
+msgid "This one goes beyond {company}"
+msgstr "これは{company}の範囲を超えています"
+
+#. Title over the box when what a person wrote or sent doesn't say what they want to do.
+#: src/company/request-client.tsx
+msgctxt "MPTY0B"
+msgid "What do you want to be able to do?"
+msgstr "何ができるようになりたいですか？"
+
+#: src/company/request-client.tsx
+msgctxt "Szrsbi"
+msgid "We can’t help with this one"
+msgstr "こちらには対応できません"
+
+#: src/company/request-client.tsx
+msgctxt "L_vuR0"
+msgid "We couldn’t read this"
+msgstr "読み取れませんでした"
+
+#. Title while we look at the photo a person sent a company.
+#: src/company/request-client.tsx
+msgctxt "Y9WKrn"
+msgid "Looking at your photo"
+msgstr "写真を確認しています…"
+
+#. Title while we work out which of a company's products help with what a person wants.
+#: src/company/request-client.tsx
+msgctxt "mBf2KD"
+msgid "Finding what will help"
+msgstr "役立つものを探しています…"
+
+#. Title over the box that puts back what a person wrote to a company, for them to change it.
+#: src/company/request-client.tsx
+msgctxt "Ub1lE8"
+msgid "What should we change?"
+msgstr "どこを変更しますか？"
+
+#: src/components/account/account-dropdown-item.tsx
+#: src/components/auth-gate.tsx
+#: src/components/login-bar-link.tsx
+#: src/frame/learn-sidebar.tsx
+#: src/lesson/lesson-guest-gate.tsx
+#: src/settings/settings-account-button.tsx
+msgctxt "odXlk8"
+msgid "Log in"
+msgstr "ログイン"
+
+#: src/components/account/account-dropdown-item.tsx
+#: src/settings/settings-links.tsx
+msgctxt "PlBReU"
+msgid "Log out"
+msgstr "ログアウト"
+
+#: src/components/account/search-dropdown-item.tsx
+#: src/frame/learn-sidebar-links.tsx
+msgctxt "qpMObd"
+msgid "Search or ask…"
+msgstr "検索・質問…"
+
+#: src/components/account/user-avatar-menu.tsx
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "6b2CRH"
+msgid "User menu"
+msgstr "ユーザーメニュー"
+
+#: src/components/account/user-dropdown-menu.tsx
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "5Wwopw"
+msgid "Pricing"
+msgstr "料金"
+
+#: src/components/account/user-dropdown-menu.tsx
+#: src/settings/settings-links.tsx
+msgctxt "R_6nsx"
+msgid "Subscription"
+msgstr "サブスクリプション"
+
+#. The plan's name beside Subscription in a menu, shown only to subscribers: the plan they have.
+#: src/components/account/user-dropdown-menu.tsx
+#: src/settings/settings-links.tsx
+msgctxt "subscriberPlanName"
+msgid "Plus"
+msgstr "Plus"
+
+#: src/components/account/user-dropdown-menu.tsx
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "H3eDAS"
+msgid "Statistics"
+msgstr "統計"
+
+#: src/components/account/user-dropdown-menu.tsx
+msgctxt "lX2csU"
+msgid "Certificates"
+msgstr "証明書"
+
+#: src/components/account/user-dropdown-menu.tsx
+#: src/settings/settings-layout.tsx
+#: src/settings/settings-links.tsx
+#: src/settings/settings-page.tsx
+msgctxt "D3idYv"
+msgid "Settings"
+msgstr "設定"
+
+#. [support] The help area for contacting Zoonk.
+#: src/components/account/user-dropdown-menu.tsx
+#: src/settings/settings-links.tsx
+msgctxt "SENRqu"
+msgid "Help"
+msgstr "ヘルプ"
+
+#. Under the title, for a guest: what they had before keeps going once they create an account.
+#: src/components/auth-gate.tsx
+msgctxt "df7Wr-"
+msgid "Your plan and progress come with you."
+msgstr "学習計画と進捗はそのまま引き継がれます。"
+
+#: src/components/auth-gate.tsx
+msgctxt "xhBZ5m"
+msgid "Create an account to use this page"
+msgstr "このページを使うにはアカウントの作成が必要です"
+
+#. Under "You've been logged out". Their plan is still saved; logging in shows it again.
+#: src/components/auth-gate.tsx
+msgctxt "e3Tyso"
+msgid "Log in to get back to your plan."
+msgstr "ログインすると、学習計画に戻れます。"
+
+#. Title on a page that needs an account, once the learner is logged out of Zoonk. Not about a study session, which the app also calls a session.
+#: src/components/auth-gate.tsx
+msgctxt "_bnFyB"
+msgid "You’ve been logged out"
+msgstr "ログアウトしました"
+
+#: src/components/auth-gate.tsx
+msgctxt "acWSVG"
+msgid "Log in to continue"
+msgstr "ログインして続ける"
+
+#: src/components/course-start/course-start-failure.tsx
+#: src/lesson/see-plan-press.tsx
+msgctxt "nF8bKj"
+msgid "See plan"
+msgstr "学習計画を見る"
+
+#: src/components/course-start/course-start-failure.tsx
+msgctxt "ndvSzU"
+msgid "We couldn’t start this course."
+msgstr "このコースを開始できませんでした。"
+
+#: src/components/errors/not-found-page.tsx
+msgctxt "QRccCM"
+msgid "Page not found"
+msgstr "ページが見つかりません"
+
+#: src/components/errors/page-error-message.tsx
+msgctxt "shell.xUnZ3u"
+msgid "Check your connection and try again."
+msgstr "インターネット接続を確認して、もう一度試してください。"
+
+#: src/components/errors/page-error-message.tsx
+msgctxt "shell.moTYVb"
+msgid "This page didn’t load"
+msgstr "このページを読み込めませんでした"
+
+#: src/components/errors/page-error-message.tsx
+msgctxt "shell.FazwRl"
+msgid "Try again"
+msgstr "もう一度試す"
+
+#: src/components/learn/detail-skeleton.tsx
+msgctxt "iFsDVR"
+msgid "Loading"
+msgstr "読み込み中"
+
+#: src/components/learn/journey-page-bar.tsx
+#: src/plan/missing-subject.tsx
+#: src/plan/plan-no-goal.tsx
+#: src/plan/plan-page.tsx
+#: src/plan/plan-skeleton.tsx
+#: src/plan/subject-data.tsx
+#: src/plan/subject-page.tsx
+msgctxt "fz0z4c"
+msgid "Plan"
+msgstr "学習計画"
+
+#: src/components/learn/not-found-words.tsx
+msgctxt "EdX_cR"
+msgid "The link may be old or mistyped."
+msgstr "リンクが古いか、正しく入力されていない可能性があります。"
+
+#: src/components/learn/not-found-words.tsx
+msgctxt "mShMz9"
+msgid "Go to the home page"
+msgstr "ホームに戻る"
+
+#: src/components/learn/not-found-words.tsx
+msgctxt "d12dsY"
+msgid "This page isn’t here"
+msgstr "このページはありません"
+
+#: src/components/learn/upload-request-client.tsx
+msgctxt "Hv1OVQ"
+msgid "Your plan needs a document"
+msgstr "学習計画に資料が必要です"
+
+#: src/components/learn/upload-request-client.tsx
+msgctxt "CDfuUW"
+msgid "Thanks. We’re reading it now, and your plan will update in a few minutes."
+msgstr "ありがとうございます。資料の内容を確認しています。数分後に学習計画が更新されます。"
+
+#: src/components/learn/upload-request-client.tsx
+msgctxt "p4N05H"
+msgid "Upload"
+msgstr "アップロード"
+
+#: src/components/usage-data/usage-data-notice.tsx
+msgctxt "publicFrame.zNLs8L"
+msgid "Usage data"
+msgstr "利用状況データ"
+
+#: src/components/usage-data/usage-data-notice.tsx
+msgctxt "publicFrame.9LGL8u"
+msgid "Can we use cookies to see how you use Zoonk, so we can improve it? <link>Privacy</link>"
+msgstr "Zoonkの改善のため、クッキーを使って利用状況を調べてもよいですか？<link>プライバシー</link>"
+
+#: src/components/usage-data/usage-data-notice.tsx
+msgctxt "publicFrame.pvtgR2"
+msgid "Decline"
+msgstr "同意しない"
+
+#: src/components/usage-data/usage-data-notice.tsx
+msgctxt "publicFrame.sjzLbX"
+msgid "Accept"
+msgstr "同意する"
+
+#: src/essay/answer-page.tsx
+msgctxt "1nJY2_"
+msgid "Your answer"
+msgstr "答え"
+
+#: src/essay/essay-page.tsx
+msgctxt "Jo0iJd"
+msgid "Writing practice"
+msgstr "文章を書く練習"
+
+#: src/exam/exam-page.tsx
+#: src/frame/learn-sidebar-learner.tsx
+#: src/mock/mock-chooser-page.tsx
+msgctxt "9HjIgh"
+msgid "Your exam"
+msgstr "試験"
+
+#: src/exam/exam-page.tsx
+msgctxt "tBAsQc"
+msgid "Your exam’s areas, how ready you are for each, and its mock exams."
+msgstr "試験の各分野とその準備状況、模試を確認できます。"
+
+#: src/explain/explain-client.tsx
+msgctxt "UOYMne"
+msgid "Build a plan for {course}"
+msgstr "{course}の学習計画を立てる"
+
+#: src/explain/explain-client.tsx
+msgctxt "CJ4yhP"
+msgid "Build a plan for the whole subject"
+msgstr "科目全体の学習計画を立てる"
+
+#: src/explain/explain-client.tsx
+msgctxt "xuyfqZ"
+msgid "I want to understand {topic} in depth"
+msgstr "{topic}を深く理解したいです"
+
+#: src/frame/company-links.tsx
+msgctxt "9AcATF"
+msgid "Jobs"
+msgstr "採用情報"
+
+#: src/frame/company-links.tsx
+msgctxt "m_7Y4k"
+msgid "What’s new"
+msgstr "最新情報"
+
+#: src/frame/company-links.tsx
+msgctxt "hzSNj4"
+msgid "Dashboard"
+msgstr "ダッシュボード"
+
+#: src/frame/learn-frame.tsx
+msgctxt "ZKtRoA"
+msgid "Skip to content"
+msgstr "本文に移動する"
+
+#: src/frame/learn-no-goal.tsx
+#: src/plan/plan-no-goal.tsx
+msgctxt "gvxNIt"
+msgid "Tell us what you want to learn, and we’ll plan your lessons until you get there."
+msgstr "学びたいことを教えてください。目標にたどり着くまでのレッスンを計画します。"
+
+#: src/frame/learn-no-goal.tsx
+msgctxt "l5SUmq"
+msgid "Start with a goal"
+msgstr "目標を決めて始める"
+
+#. Under the dashed slot of the goal or course the learner tried to start, beside the goals that fill every slot.
+#: src/frame/learn-no-goal.tsx
+#: src/onboarding/course-start-screen.tsx
+#: src/today/today-goal-paused.tsx
+msgctxt "Q25Oon"
+msgid "New goal"
+msgstr "新しい目標"
+
+#: src/frame/learn-sidebar-learner.tsx
+#: src/mistakes/mistakes-page.tsx
+msgctxt "g3GlDw"
+msgid "Mistakes notebook"
+msgstr "間違いノート"
+
+#: src/frame/learn-sidebar-learner.tsx
+#: src/mind-maps/mind-map-study-page.tsx
+msgctxt "Z9Sg5E"
+msgid "Mind maps"
+msgstr "マインドマップ"
+
+#: src/frame/learn-sidebar-learner.tsx
+#: src/mock/mock-page.tsx
+msgctxt "6ppMud"
+msgid "Mock exam"
+msgstr "模試"
+
+#: src/frame/learn-sidebar-learner.tsx
+#: src/speaking/speaking-page.tsx
+msgctxt "ONqlu6"
+msgid "Speaking"
+msgstr "スピーキング"
+
+#: src/frame/learn-sidebar-learner.tsx
+#: src/your-lessons/lessons-page.tsx
+msgctxt "cSY-ZN"
+msgid "Your lessons"
+msgstr "レッスン一覧"
+
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "UTFsoN"
+msgid "Study"
+msgstr "学習"
+
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "tKMlOc"
+msgid "Menu"
+msgstr "メニュー"
+
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "R85gsW"
+msgid "Courses"
+msgstr "コース"
+
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "vj_mVz"
+msgid "{belt}, level {level}"
+msgstr "{belt}、レベル{level}"
+
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "bzSrZ6"
+msgid "Level {level}"
+msgstr "レベル{level}"
+
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "zF7Cth"
+msgid "Guest"
+msgstr "ゲスト"
+
+#: src/frame/learn-sidebar-links.tsx
+msgctxt "xmcVZ0"
+msgid "Search"
+msgstr "検索"
+
+#: src/frame/learn-sidebar-links.tsx
+msgctxt "G5YSJR"
+msgid "Send feedback"
+msgstr "フィードバックを送る"
+
+#: src/frame/learn-sidebar.tsx
+msgctxt "JZy6jo"
+msgid "Sidebar"
+msgstr "サイドバー"
+
+#: src/frame/learn-sidebar.tsx
+msgctxt "eOJ4QU"
+msgid "Collapse sidebar"
+msgstr "サイドバーを折りたたむ"
+
+#: src/frame/learn-sidebar.tsx
+msgctxt "1JgBls"
+msgid "Expand sidebar"
+msgstr "サイドバーを展開する"
+
+#: src/frame/stats-pages.ts
+msgctxt "y1Qr81"
+msgid "Level"
+msgstr "レベル"
+
+#: src/frame/stats-pages.ts
+msgctxt "cVpmV7"
+msgid "Energy"
+msgstr "エネルギー"
+
+#: src/frame/stats-pages.ts
+msgctxt "ZmlNQ3"
+msgid "Activity"
+msgstr "学習量"
+
+#. [accuracy-rate] The share of answers that were correct.
+#: src/frame/stats-pages.ts
+msgctxt "yQlMuI"
+msgid "Right answers"
+msgstr "正解率"
+
+#: src/frame/stats-pages.ts
+msgctxt "BCauSf"
+msgid "Patterns"
+msgstr "傾向"
+
+#: src/lesson/guest-lesson-player.tsx
+msgctxt "iRb1ZD"
+msgid "Learn something else"
+msgstr "ほかのことを学ぶ"
+
+#: src/lesson/guest-plan-start.tsx
+#: src/onboarding/course-start-screen.tsx
+msgctxt "1bImNc"
+msgid "Starting your plan…"
+msgstr "学習計画を準備しています…"
+
+#: src/lesson/lesson-guest-gate.tsx
+msgctxt "z5JvPm"
+msgid "We couldn’t open the lesson. Try again, or log in to keep going."
+msgstr "レッスンを開けませんでした。もう一度試すか、ログインして続けてください。"
+
+#: src/lesson/lesson-guest-gate.tsx
+msgctxt "ZGpU-B"
+msgid "Opening your lesson"
+msgstr "レッスンを開いています"
+
+#. Heading over a lesson or review the learner can start now, while or instead of the lesson that isn't ready.
+#: src/lesson/lesson-ready-alternative.tsx
+msgctxt "9VWjJv"
+msgid "Ready to start now"
+msgstr "今すぐ始められます"
+
+#: src/lesson/lesson-ready-alternative.tsx
+msgctxt "P0sSfc"
+msgid "{count, plural, one {Review # idea} other {Review # ideas}}"
+msgstr "{count, plural, other {ポイントを#個復習する}}"
+
+#: src/lesson/lesson-route-frame.tsx
+msgctxt "A6lEGi"
+msgid "About this lesson"
+msgstr "このレッスンについて"
+
+#: src/lesson/lesson-wait-note.tsx
+msgctxt "uaZ--2"
+msgid "Getting your lesson ready"
+msgstr "レッスンを準備しています"
+
+#: src/lesson/lesson-wait-note.tsx
+msgctxt "RV5w7O"
+msgid "This lesson isn’t ready yet"
+msgstr "このレッスンはまだ準備ができていません"
+
+#: src/lesson/lesson-wait-note.tsx
+msgctxt "4Wktrz"
+msgid "Your lesson is ready"
+msgstr "レッスンの準備ができました"
+
+#. [start-button] Button to start a lesson once it is ready.
+#. [start-button] Button that starts a learning activity.
+#: src/lesson/lesson-wait-note.tsx
+#: src/lesson/wait-lesson-player.tsx
+msgctxt "mOFG3K"
+msgid "Start"
+msgstr "始める"
+
+#: src/lesson/lesson-wait-note.tsx
+msgctxt "x0ieQd"
+msgid "We couldn’t get this lesson ready"
+msgstr "このレッスンを準備できませんでした"
+
+#: src/lesson/lesson-wait-note.tsx
+msgctxt "UjSkiv"
+msgid "Getting it ready takes a few minutes."
+msgstr "準備には数分かかります。"
+
+#: src/lesson/lesson-wait-note.tsx
+msgctxt "clDFQB"
+msgid "It keeps going if you leave."
+msgstr "この画面を離れても準備は続きます。"
+
+#: src/lesson/lesson-wait-note.tsx
+msgctxt "SSl2nr"
+msgid "Prepare"
+msgstr "準備する"
+
+#: src/lesson/lesson-waiting.tsx
+msgctxt "iCO2M8"
+msgid "Writing lesson 1"
+msgstr "レッスン1を作成しています…"
+
+#: src/lesson/wait-lesson-player.tsx
+#: src/onboarding/course-start-screen.tsx
+#: src/today/today-page.tsx
+#: src/today/today-setup.tsx
+#: src/today/unfinished-goal-link.tsx
+msgctxt "acrOoz"
+msgid "Continue"
+msgstr "続ける"
+
+#: src/lib/belt-label.ts
+msgctxt "_6Vlf7"
+msgid "{color, select, white {White belt} yellow {Yellow belt} orange {Orange belt} green {Green belt} blue {Blue belt} purple {Purple belt} brown {Brown belt} red {Red belt} gray {Gray belt} black {Black belt} other {Belt}}"
+msgstr "{color, select, white {白帯} yellow {黄帯} orange {オレンジ帯} green {緑帯} blue {青帯} purple {紫帯} brown {茶帯} red {赤帯} gray {グレー帯} black {黒帯} other {帯}}"
+
+#. A short notice after the learner skipped a lesson, beside an Undo button.
+#: src/lib/session/use-stop-taps.ts
+msgctxt "e25CXp"
+msgid "Lesson skipped"
+msgstr "レッスンをスキップしました"
+
+#: src/lib/session/use-stop-taps.ts
+msgctxt "JkS37H"
+msgid "Undo"
+msgstr "元に戻す"
+
+#. The learner opened a test to skip lessons, but their plan already skips all of them.
+#: src/lib/test-out/use-start-test-out.ts
+msgctxt "EptiEN"
+msgid "Nothing to skip: your plan already skips these lessons."
+msgstr "スキップできるレッスンはありません。学習計画では、これらのレッスンはすでにスキップされています。"
+
+#: src/mistakes/mistake-practice-page.tsx
+msgctxt "HGnX5e"
+msgid "Practice mistakes"
+msgstr "間違えたところの練習"
+
+#: src/mistakes/mistakes-page.tsx
+msgctxt "iY3_pj"
+msgid "The questions you got wrong, why, and practice until you get them right."
+msgstr "間違えた問題とその理由を振り返り、正解できるまで練習できます。"
+
+#: src/mock/mock-chooser-page.tsx
+msgctxt "zP4GPk"
+msgid "Mock exams"
+msgstr "模試"
+
+#: src/mock/mock-chooser-page.tsx
+msgctxt "OsH_hN"
+msgid "Mock exam, timed like the real one"
+msgstr "本番と同じ制限時間の模試"
+
+#: src/mock/mock-chooser-page.tsx
+msgctxt "g5EneG"
+msgid "Take a mock exam"
+msgstr "模試を受ける"
+
+#. [course-heading] Page title for starting the named course as a learning goal.
+#: src/onboarding/course-start-page.tsx
+msgctxt "6e3fLf"
+msgid "Start {course}"
+msgstr "「{course}」を始める"
+
+#: src/onboarding/course-start-page.tsx
+msgctxt "9m9h0p"
+msgid "Start a course"
+msgstr "コースを始める"
+
+#. Under the level question when a course's language isn't the app's. Both placeholders are language names, as they're written mid-sentence
+#: src/onboarding/course-start-page.tsx
+msgctxt "qHRoxo"
+msgid "This course is in {courseLanguage}. Your lessons will be in {language}."
+msgstr "このコースの言語は{courseLanguage}です。レッスンは{language}で行います。"
+
+#: src/onboarding/course-start-page.tsx
+msgctxt "npIkqE"
+msgid "Start free, no account needed."
+msgstr "アカウントなしで、無料で始められます。"
+
+#: src/onboarding/course-start-screen.tsx
+msgctxt "8Dn3GJ"
+msgid "{chapters, plural, one {# chapter} other {# chapters}} · {lessons, plural, one {# lesson} other {# lessons}}"
+msgstr "{chapters, plural, other {#章}} · {lessons, plural, other {#レッスン}}"
+
+#: src/onboarding/course-start-screen.tsx
+msgctxt "Cr5XrH"
+msgid "{count, plural, one {and # more chapter} other {and # more chapters}}"
+msgstr "{count, plural, other {ほかに#章}}"
+
+#: src/onboarding/course-start-screen.tsx
+msgctxt "vdOiSM"
+msgid "Your plan starts at this chapter and follows the course from there."
+msgstr "学習計画はこの章から始まり、そこからコースに沿って進みます。"
+
+#: src/onboarding/course-start-screen.tsx
+msgctxt "Vkso7b"
+msgid "Your plan follows this course."
+msgstr "学習計画はこのコースに沿って進みます。"
+
+#: src/onboarding/focus-test-page.tsx
+msgctxt "-3M8u-"
+msgid "Focus test"
+msgstr "重点診断"
+
+#: src/onboarding/focus-test-page.tsx
+msgctxt "ko7e4v"
+msgid "Quick questions that find where your study time should go"
+msgstr "いくつかの問題に答えるだけで、重点的に学ぶ分野がわかります"
+
+#: src/onboarding/level-test-page.tsx
+msgctxt "2n6ZiC"
+msgid "Language level test"
+msgstr "語学レベル診断テスト"
+
+#: src/onboarding/level-test-page.tsx
+msgctxt "Ye4GUJ"
+msgid "Find your level and skip what you know"
+msgstr "レベルを診断して、知っている内容をスキップ"
+
+#: src/onboarding/onboarding-steps-page.tsx
+msgctxt "ChuNUI"
+msgid "Your plan"
+msgstr "学習計画"
+
+#: src/onboarding/onboarding-steps-page.tsx
+msgctxt "5IXcDF"
+msgid "Your lessons in order, a few at a time."
+msgstr "レッスンを順番に、いくつかずつ。"
+
+#: src/onboarding/placement-test-page.tsx
+msgctxt "QZI9sA"
+msgid "Test what you know"
+msgstr "知っていることをテストする"
+
+#: src/onboarding/placement-test-page.tsx
+msgctxt "42QSqg"
+msgid "Skip lessons you already know"
+msgstr "すでに知っているレッスンをスキップ"
+
+#: src/onboarding/start-page.tsx
+msgctxt "1XuOI3"
+msgid "Write what you want to achieve in your own words. Zoonk asks only what’s missing and builds your plan. Start free, no account needed."
+msgstr "達成したいことを自分の言葉で書いてください。Zoonkは足りないことだけを尋ね、学習計画を作ります。無料で始められ、アカウントも必要ありません。"
+
+#: src/onboarding/start-page.tsx
+msgctxt "G4ZsrK"
+msgid "Start with your goal"
+msgstr "目標から始める"
+
+#: src/plan/chapter-page.tsx
+msgctxt "LzFnTo"
+msgid "A chapter of your plan, with its lessons and how far you are."
+msgstr "学習計画に含まれる章のレッスンと進み具合を確認できます。"
+
+#: src/plan/language-unit-page.tsx
+msgctxt "xkB-8Z"
+msgid "Unit"
+msgstr "ユニット"
+
+#: src/plan/language-unit-page.tsx
+msgctxt "9dC4eV"
+msgid "A unit of your language plan, with its lessons and how far you are."
+msgstr "語学の学習計画に含まれるユニットのレッスンと進み具合を確認できます。"
+
+#: src/plan/plan-no-goal.tsx
+#: src/plan/subject-page.tsx
+msgctxt "u5_tO9"
+msgid "What you’ll study until your goal, and what it covers."
+msgstr "目標に向けて学ぶことと、その範囲。"
+
+#: src/plan/plan-skeleton.tsx
+msgctxt "wRaHK-"
+msgid "Your plan at a glance"
+msgstr "学習計画の概要"
+
+#: src/pronunciation/pronunciation-page.tsx
+msgctxt "mSmk6Q"
+msgid "Say it again"
+msgstr "もう一度声に出して言う"
+
+#: src/settings/about-you-list.tsx
+#: src/settings/about-you-page.tsx
+#: src/settings/about-you-question-page.tsx
+#: src/settings/settings-layout.tsx
+#: src/settings/settings-links.tsx
+msgctxt "c2z6MR"
+msgid "About you"
+msgstr "自分について"
+
+#: src/settings/about-you-page.tsx
+msgctxt "40quiV"
+msgid "Your answers shape your examples and your buddy. Everything is optional."
+msgstr "回答は、学習で使う例や相棒に反映されます。回答はすべて任意です。"
+
+#. [app-settings] The Preferences page for configuring the buddy, sounds, and app language.
+#. [app-settings] A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”.
+#: src/settings/appearance-page.tsx
+#: src/settings/settings-links.tsx
+msgctxt "PCSt5T"
+msgid "Preferences"
+msgstr "環境設定"
+
+#: src/settings/privacy-page.tsx
+msgctxt "s8-igB"
+msgid "Your usage data, a copy of your data, and deleting your account."
+msgstr "利用状況のデータ、データのコピー、アカウントの削除について。"
+
+#. [privacy-settings] The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy.
+#: src/settings/privacy-page.tsx
+#: src/settings/settings-links.tsx
+msgctxt "settingsPrivacy"
+msgid "Privacy"
+msgstr "プライバシー"
+
+#: src/settings/reminders-page.tsx
+msgctxt "cwph5l"
+msgid "Choose when Zoonk reminds you to study, by email or push notification."
+msgstr "Zoonkからメールやプッシュ通知で学習のお知らせを受け取る時刻を設定できます。"
+
+#: src/settings/reminders-page.tsx
+#: src/settings/settings-links.tsx
+msgctxt "-vBFap"
+msgid "Reminders"
+msgstr "リマインダー"
+
+#: src/settings/settings-aside.tsx
+#: src/settings/settings-layout.tsx
+msgctxt "95pnlV"
+msgid "Your account"
+msgstr "アカウント"
+
+#: src/settings/settings-links.tsx
+msgctxt "itPgxd"
+msgid "Profile"
+msgstr "プロフィール"
+
+#. [setting] Study reminders are off: the value beside the Reminders row in Settings
+#: src/settings/settings-links.tsx
+msgctxt "remindersOff"
+msgid "Off"
+msgstr "オフ"
+
+#. Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 11”.
+#: src/settings/settings-links.tsx
+msgctxt "v9voib"
+msgid "{answered} of {total}"
+msgstr "{answered}/{total}"
+
+#: src/speaking/speaking-page.tsx
+msgctxt "M-d2lK"
+msgid "Calls in the language you’re learning, at your level."
+msgstr "学習中の言語で、レベルに合った会話練習ができます。"
+
+#. [step-kind] A test-out page's title in the browser.
+#: src/test-out/test-out-page.tsx
+msgctxt "stepKinds.xu6eM8"
+msgid "Test"
+msgstr "テスト"
+
+#: src/test-out/test-out-page.tsx
+msgctxt "KGN7UU"
+msgid "This chapter"
+msgstr "この章"
+
+#. [joined-parts] A language and a CEFR level, such as "Spanish B2": what a level's test covers.
+#: src/test-out/test-out-page.tsx
+msgctxt "ZP9lOu"
+msgid "{language} {level}"
+msgstr "{language} {level}"
+
+#: src/today/reminder-goal-notice.tsx
+msgctxt "GdIZ3t"
+msgid "Your study reminder was for {goal}."
+msgstr "「{goal}」の学習リマインダーでした。"
+
+#: src/today/reminder-goal-notice.tsx
+msgctxt "n1Whvj"
+msgid "Switch"
+msgstr "切り替える"
+
+#: src/today/reminder-goal-notice.tsx
+msgctxt "o1VjoE"
+msgid "We couldn’t switch goals. Try again."
+msgstr "目標を切り替えられませんでした。もう一度試してください。"
+
+#: src/today/today-goal-paused.tsx
+msgctxt "PcSnMu"
+msgid "You finished your {goal} goal."
+msgstr "目標「{goal}」を達成しました。"
+
+#. [status] Today's title while the learner's goal is paused.
+#: src/today/today-goal-paused.tsx
+msgctxt "C2iTEH"
+msgid "Paused"
+msgstr "一時停止中"
+
+#: src/today/today-page.tsx
+msgctxt "Iqgfb9"
+msgid "Quick explanation"
+msgstr "クイック解説"
+
+#: src/today/today-page.tsx
+msgctxt "NXFDdl"
+msgid "Your next lessons, reviews and practice for your goal."
+msgstr "目標に向けた次のレッスン、復習、練習。"
+
+#: src/today/today-setup.tsx
+msgctxt "TZTNNl"
+msgid "See your result"
+msgstr "結果を見る"
+
+#: src/today/today-setup.tsx
+msgctxt "1OPoDO"
+msgid "Your test result is ready"
+msgstr "テスト結果が出ました"
+
+#: src/today/today-setup.tsx
+msgctxt "G9nQHt"
+msgid "Continue your test"
+msgstr "テストを続ける"
+
+#: src/today/unfinished-goal-notice.tsx
+msgctxt "_pSoTA"
+msgid "A goal you started"
+msgstr "設定を始めた目標"
+
+#: src/today/unfinished-goal-notice.tsx
+msgctxt "NEmX0O"
+msgid "You didn’t finish setting this up."
+msgstr "この目標の設定がまだ終わっていません。"
+
+#: src/your-lessons/lessons-page.tsx
+msgctxt "6i9xFK"
+msgid "The lessons you finish and save, ready to do again anytime."
+msgstr "完了して保存したレッスンは、いつでももう一度学べます。"

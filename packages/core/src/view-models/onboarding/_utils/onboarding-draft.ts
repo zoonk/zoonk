@@ -34,19 +34,21 @@ import { type FoundExam } from "./exam-facts";
 import { getMaterialIntent } from "./material-intent";
 import { getLearnerToday, getUnderstoodAim, toUnderstandingView } from "./understanding-view";
 
-/** The learner's own draft; another learner's reads as missing. */
+/** The learner's own draft; another learner's, or at zoonk.com one from a company's site, is missing. */
 export async function findOwnedDraft({
+  organizationId = null,
   draftId,
   userId,
 }: {
   draftId: string;
+  organizationId?: string | null;
   userId: string;
 }): Promise<OnboardingDraft | null> {
   if (!isUuid(draftId)) {
     return null;
   }
 
-  return prisma.onboardingDraft.findFirst({ where: { id: draftId, userId } });
+  return prisma.onboardingDraft.findFirst({ where: { id: draftId, organizationId, userId } });
 }
 
 /** Excludes archived goals even when they retain details.onboardingId. */

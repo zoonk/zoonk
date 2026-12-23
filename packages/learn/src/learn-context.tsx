@@ -33,7 +33,13 @@ type LearnLinkComponent = (props: LearnLinkComponentProps) => ReactNode;
 /** Hosts register the shared properties once, so screens send only their own. */
 export type LearnAnalytics = { track: TrackEvent };
 
-type LearnRoutes = Record<LearnTab, LearnRoute> & { signUp: LearnRoute; upgrade: LearnRoute };
+type LearnRoutes = Record<LearnTab, LearnRoute> & {
+  signUp: LearnRoute;
+  /** Where a learner pauses any of their goals, when this host shows only some of them. */
+  allGoals?: string;
+  /** Where a learner past a limit subscribes. A host that sells nothing leaves it out, and no screen mentions subscribing. */
+  upgrade?: LearnRoute;
+};
 
 /** Keep the object stable (define it at module level) so consumers don't re-render needlessly. */
 export type LearnAdapters = {
@@ -51,7 +57,7 @@ export type LearnAdapters = {
 
 export const LearnAdaptersContext = createContext<LearnAdapters | null>(null);
 
-function useLearnAdapters(): LearnAdapters {
+export function useLearnAdapters(): LearnAdapters {
   const adapters = use(LearnAdaptersContext);
 
   if (!adapters) {
@@ -75,6 +81,12 @@ export function useLoadCountries(): LearnAdapters["loadCountries"] {
 
 export function useWriteNow(): LearnAdapters["writeNow"] {
   return useLearnAdapters().writeNow;
+}
+
+/** A goal can also be refused on a public page, outside the provider, where subscribing is always offered. */
+export function useOffersSubscription(): boolean {
+  const adapters = use(LearnAdaptersContext);
+  return !adapters || adapters.routes.upgrade !== undefined;
 }
 
 export function useLearnRoutes(): LearnRoutes {

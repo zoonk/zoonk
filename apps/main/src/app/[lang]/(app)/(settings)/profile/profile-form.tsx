@@ -1,6 +1,5 @@
 "use client";
 
-import { noteAppWrite } from "@/lib/http/app-write-ledger";
 import { isNameChangeTooLong } from "@zoonk/auth/name-rules";
 import { USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH } from "@zoonk/auth/username-rules";
 import {
@@ -9,6 +8,7 @@ import {
 } from "@zoonk/core/auth/hooks/use-username-availability";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
+import { noteAppWrite } from "@zoonk/learner-web/lib/http/app-write-ledger";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";

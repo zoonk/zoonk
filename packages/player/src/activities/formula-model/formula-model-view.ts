@@ -269,6 +269,7 @@ export function useModelReadouts({
     isPrimary: readout.output.id === charted.id,
     label: readout.output.label,
     note: changeNote(readout),
+    states: readout.output.states?.map((state) => state.label),
     value: formatOutput(readout.output, readout.value),
   }));
 }

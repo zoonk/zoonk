@@ -40,6 +40,7 @@ function toExamScope({
     language,
     ownerId: null,
     targetLanguage: null,
+    teamId: null,
   };
 }
 

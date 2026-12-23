@@ -13,18 +13,6 @@
   }
 }
 
-.blog-goal {
-  width: 100%;
-  background: none;
-  text-overflow: ellipsis;
-  outline: none;
-
-  &::placeholder {
-    color: color-mix(in oklch, var(--st-ink) 60%, var(--st-paper));
-    opacity: 1;
-  }
-}
-
 /* ================= the index ================= */
 .blog-index {
   padding-block: calc(72 * var(--u)) calc(200 * var(--u));

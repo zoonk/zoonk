@@ -84,8 +84,8 @@ class PrivacyViewModel(
 }
 
 /**
- * Main's Privacy page: sharing usage data for anyone with a profile, then, for an account, a copy of
- * its data and deleting it.
+ * Main's Privacy page: sharing usage data for anyone with a profile and the companies that see them, then, for an
+ * account, a copy of its data and deleting it.
  */
 @Composable
 fun PrivacyScreen(
@@ -141,6 +141,7 @@ fun PrivacyScreen(
                     LoadState.Idle, LoadState.Empty -> {}
                 }
 
+                SharedCompanies(app)
                 signedIn?.let { YourData(app, navigator, it) }
             }
         }

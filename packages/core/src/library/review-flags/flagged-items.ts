@@ -40,9 +40,11 @@ export type FlaggedItemRewrite =
 type FlaggedItem = {
   field: string | null;
   id: string;
+  organizationId: string | null;
   setId: string | null;
   skillId: string;
   sourceId: string | null;
+  teamOnly: boolean;
 };
 
 function readNoticeSource(items: readonly FlaggedItem[]): string | null {
@@ -138,7 +140,12 @@ async function toFieldRewrite({
     kind: "field",
     preparedAt,
     sourceId: readNoticeSource(items),
-    target: { field: first.field, skill, usedSituations: [] },
+    target: {
+      contentOwner: { organizationId: first.organizationId, teamOnly: first.teamOnly },
+      field: first.field,
+      skill,
+      usedSituations: [],
+    },
   };
 }
 
@@ -158,12 +165,14 @@ export async function listFlaggedItemRewrites({
   const where = { retiredAt: null, reviewFlags: { some: flags }, sourceCitation: null };
 
   const keys = await prisma.item.groupBy({
-    by: ["setId", "field", "skillId"],
+    by: ["setId", "field", "skillId", "organizationId", "teamOnly"],
     orderBy: [
       { _min: { createdAt: "asc" } },
       { setId: "asc" },
       { field: "asc" },
       { skillId: "asc" },
+      { organizationId: "asc" },
+      { teamOnly: "asc" },
     ],
     take: MAX_ITEM_REWRITES,
     where,
@@ -174,6 +183,7 @@ export async function listFlaggedItemRewrites({
     select: {
       field: true,
       id: true,
+      organizationId: true,
       reviewFlags: {
         orderBy: { createdAt: "desc" },
         select: { notice: { select: { sourceId: true } } },
@@ -185,8 +195,18 @@ export async function listFlaggedItemRewrites({
       },
       setId: true,
       skillId: true,
+      teamOnly: true,
     },
-    where: { ...where, OR: keys.map(({ field, setId, skillId }) => ({ field, setId, skillId })) },
+    where: {
+      ...where,
+      OR: keys.map(({ field, organizationId, setId, skillId, teamOnly }) => ({
+        field,
+        organizationId,
+        setId,
+        skillId,
+        teamOnly,
+      })),
+    },
   });
 
   const items: FlaggedItem[] = flagged.map(({ reviewFlags, ...item }) => ({
@@ -197,7 +217,9 @@ export async function listFlaggedItemRewrites({
   const groups = [
     ...Map.groupBy(
       items,
-      (item) => item.setId ?? JSON.stringify([item.field, item.skillId]),
+      (item) =>
+        item.setId ??
+        JSON.stringify([item.field, item.skillId, item.organizationId, item.teamOnly]),
     ).values(),
   ].slice(0, MAX_ITEM_REWRITES);
 

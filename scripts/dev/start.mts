@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, realpathSync } from "node:fs";
 import { join } from "node:path";
+import { getAuthSecret } from "../../packages/auth/src/auth-secret.ts";
 import { updateDevelopmentDatabase } from "../worktree/databases.mts";
 import { readsDatabase } from "../worktree/environment.mts";
 import {
@@ -64,6 +65,9 @@ async function runDevelopmentCommand({
     environment: {
       APP_CACHE_SECRET: randomUUID(),
       APP_FOLLOW_UP_SECRET: randomUUID(),
+      // One for every app, as in a deployment: company sites sign what they send the API with it.
+      BETTER_AUTH_SECRET: getAuthSecret(),
+      BRAND_PAGES_SECRET: randomUUID(),
       NEWSLETTER_SIGNUP_SECRET: randomUUID(),
       ...environment,
     },
@@ -125,6 +129,7 @@ async function startPortlessDevelopment(startedApps: string[]): Promise<CommandR
     MAILBOX_URL: getMailboxCaptureUrl(mailboxUrl),
     MAIN_APP_URL: mainUrl,
     NEXT_PUBLIC_API_URL: apiUrl,
+    SITES_APP_URL: getServiceUrl({ ...service, serviceName: "sites" }),
     // Vercel's name for a run on this machine (as in `vercel dev`), so production builds keep local sign-in and mail.
     VERCEL_ENV: "development",
     // Each service stops with this process however it ends; see `stop-with-launcher.mts`.

@@ -12,6 +12,15 @@
     <string name="settings_profile_needs_account">Create an account to have a profile. Your plan and progress come with you.</string>
     <string name="settings_save">Save</string>
     <string name="settings_saved">Saved.</string>
+    <!-- Over the companies the person shares their details with, in Settings, Privacy. -->
+    <string name="settings_companies">Companies</string>
+    <!-- The button that stops a company from seeing the person. -->
+    <string name="settings_stop_sharing">Stop sharing</string>
+    <!-- What screen readers say for Stop sharing, naming the company. -->
+    <string name="settings_stop_sharing_named">Stop sharing with %1$s</string>
+    <string name="settings_stop_sharing_question">Stop sharing with %1$s?</string>
+    <!-- Asked before someone stops sharing their details with a company they learn with or follow. Their plans with it stay in their Zoonk account. -->
+    <string name="settings_stop_sharing_description">%1$s no longer sees you. You keep your plans on zoonk.com.</string>
     <string name="settings_your_data">Your data</string>
     <string name="settings_download_data">A copy of your data</string>
     <string name="settings_download">Download</string>

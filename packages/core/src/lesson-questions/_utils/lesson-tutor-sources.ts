@@ -1,6 +1,7 @@
 import "server-only";
 import { type LessonScopeContext } from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import { loadLessonDocuments } from "../../library/lessons/_utils/lesson-sources";
+import { toPrivateTo } from "../../library/private-to";
 import { type QuestionLessonContext } from "./question-access";
 
 /**
@@ -13,7 +14,7 @@ const TUTOR_SOURCE_CHARACTERS = 10_000;
 export async function loadTutorSources(
   lesson: QuestionLessonContext,
 ): Promise<Pick<LessonScopeContext, "sources">> {
-  const { sources } = await loadLessonDocuments({
+  const { material, sources } = await loadLessonDocuments({
     chapterId: lesson.homeChapterId,
     courseId: lesson.homeChapter?.homeCourseId ?? null,
     lessonId: lesson.id,
@@ -22,7 +23,7 @@ export async function loadTutorSources(
 
   let room = TUTOR_SOURCE_CHARACTERS;
 
-  const picked = sources.flatMap(({ text, title }) => {
+  const picked = (toPrivateTo(lesson).teamId ? material : sources).flatMap(({ text, title }) => {
     if (text.length > room) {
       return [];
     }

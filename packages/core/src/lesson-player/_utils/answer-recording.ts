@@ -19,6 +19,7 @@ export async function findClosingAnswer({
   client = prisma,
   isCorrect,
   lessonId,
+  organizationId,
   stepId,
   until,
   userId,
@@ -27,11 +28,12 @@ export async function findClosingAnswer({
   client?: TransactionClient;
   isCorrect?: boolean;
   lessonId: string;
+  organizationId?: string;
   stepId: string;
   until: Date;
   userId: string;
 }): Promise<string | null> {
-  const runs = await loadProgressRuns({ client, lessonId, until, userId });
+  const runs = await loadProgressRuns({ client, lessonId, organizationId, until, userId });
   const completion = practiceAnswers(runs).find((item) => !item.retryOf && item.stepId === stepId);
 
   if (completion) {
@@ -87,16 +89,25 @@ export async function findRunAttempt(input: RunAttempt) {
   return { attemptId, saved: key ? await findSavedAttempt({ attemptId, userId }) : null };
 }
 
+type AnsweredScreen = {
+  lessonId: string;
+  organizationId?: string;
+  run: Pick<LearningEvent, "startedAt">;
+  stepId: string;
+  userId: string;
+};
+
 export async function finishPractice(
   client: TransactionClient,
-  {
-    lessonId,
-    run,
-    stepId,
-    userId,
-  }: { lessonId: string; run: Pick<LearningEvent, "startedAt">; stepId: string; userId: string },
+  { lessonId, organizationId, run, stepId, userId }: AnsweredScreen,
 ) {
-  const runs = await loadProgressRuns({ client, lessonId, until: run.startedAt, userId });
+  const runs = await loadProgressRuns({
+    client,
+    lessonId,
+    organizationId,
+    until: run.startedAt,
+    userId,
+  });
 
   const ids = runs.map(({ id }) => id);
 
@@ -111,21 +122,16 @@ export async function finishPractice(
 
 async function retryTarget(
   tx: TransactionClient,
-  {
-    lessonId,
-    run,
-    stepId,
-    userId,
-    round,
-  }: {
-    lessonId: string;
-    run: Pick<LearningEvent, "startedAt">;
-    stepId: string;
-    userId: string;
-    round: number;
-  },
+  { lessonId, organizationId, round, run, stepId, userId }: AnsweredScreen & { round: number },
 ) {
-  const runs = await loadProgressRuns({ client: tx, lessonId, until: run.startedAt, userId });
+  const runs = await loadProgressRuns({
+    client: tx,
+    lessonId,
+    organizationId,
+    until: run.startedAt,
+    userId,
+  });
+
   const since = runs[0]?.startedAt;
 
   if (!since) {
@@ -186,6 +192,7 @@ async function writePracticeAnswer(
 export async function savePracticeAnswer({
   reopened = false,
   lessonId,
+  organizationId,
   run,
   submission,
   retryRound,
@@ -195,6 +202,7 @@ export async function savePracticeAnswer({
   reopened?: boolean;
   retryRound?: number;
   lessonId: string;
+  organizationId?: string;
   run: Pick<LearningEvent, "id" | "startedAt">;
   submission: PracticeAnswer;
   userId: string;
@@ -208,7 +216,7 @@ export async function savePracticeAnswer({
       return unchanged("runEnded");
     }
 
-    const scope = { lessonId, stepId: submission.stepId, userId };
+    const scope = { lessonId, organizationId, stepId: submission.stepId, userId };
     let retryOf: string | undefined;
 
     const current = await tx.learningEvent.findUniqueOrThrow({

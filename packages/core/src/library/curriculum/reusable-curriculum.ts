@@ -12,6 +12,7 @@ import { joinOptionSkills } from "../../plans/path/option-skills";
 import { type PlanGraph, parsePlanGraph } from "../../plans/path/plan-state";
 import { toStoredGraph } from "../../plans/path/stored-graph";
 import { toLearnerBlueprint } from "../exams/words/learner-exam";
+import { isPrivateScope } from "../private-to";
 import { pinPlanGraphToCourse } from "./course-start-graph";
 import { type CurriculumScope } from "./curriculum-scope";
 import { toExamOutline } from "./exam-curriculum-outline";
@@ -154,7 +155,7 @@ function findReusableExam({
   const { startedCourse } = inputs;
   const key = findSharedExam({ inputs: { ...inputs, startedCourse: null }, scope });
 
-  return startedCourse?.ownerId ? null : key;
+  return startedCourse && isPrivateScope(startedCourse) ? null : key;
 }
 
 /** The same typed goal and shared answers share a language graph, whatever title the goal got. */
@@ -167,7 +168,7 @@ function findLanguageGraphKey({
 }): string | null {
   if (
     inputs.goal.kind !== "language" ||
-    scope.ownerId !== null ||
+    isPrivateScope(scope) ||
     inputs.hasMaterial ||
     inputs.startedCourse
   ) {

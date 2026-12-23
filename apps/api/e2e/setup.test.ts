@@ -1,9 +1,10 @@
 import { type Page } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
+import { getOTPForEmail } from "@zoonk/e2e/fixtures/login-codes";
 import { expectHydrated, holdScripts } from "@zoonk/e2e/hydration";
 import { translatePage } from "@zoonk/e2e/page-translation";
-import { cleanupVerifications, disconnectDb, getOTPForEmail } from "./helpers/db";
+import { cleanupVerifications, disconnectDb } from "./helpers/db";
 import { clickWithConnectionDown } from "./helpers/server-actions";
 import { E2E_MAIN_APP_URL } from "./main-app-url";
 

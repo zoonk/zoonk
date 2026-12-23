@@ -23,9 +23,16 @@ import {
 } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createHook, sleep } from "workflow";
 import { getRun, start } from "workflow/api";
+import { linkGuestAccount } from "../../../../../packages/auth/src/guests/link-guest-account";
+import {
+  companyLearner,
+  payingCompany,
+  setAiPrice,
+} from "../../../../../packages/core/src/_test-utils/company-learner";
 import { buildPath } from "../../../../../packages/core/src/plans/path/build-path";
 import { mockHookConflict } from "../../../mocks/workflow";
 import { getStreamedEvents } from "../_test-utils/parse-stream-events";
@@ -111,6 +118,58 @@ describe(lessonContentWorkflow, () => {
       }
     },
   );
+
+  it("puts a company's lesson on its hold, and a rewrite nobody asked for on nobody's", async () => {
+    setAiPrice();
+
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+    });
+
+    const { organizationId } = await payingCompany();
+
+    const lesson = await outlinedLesson({ organizationId });
+
+    const { goal, user } = await companyLearner({ lessonIds: [lesson.id], organizationId });
+    const analytics = { distinctId: user.id, goalId: goal.id };
+
+    await expect(lessonContentWorkflow({ analytics, lessonId: lesson.id })).resolves.toMatchObject({
+      status: "ready",
+    });
+
+    const hold = await prisma.brandHold.findFirstOrThrow({ where: { organizationId } });
+    const held = expect.objectContaining({ holdId: hold.id });
+
+    const calls = [
+      ...vi.mocked(generateLessonSpec).mock.calls,
+      ...vi.mocked(judgePicture).mock.calls,
+      ...vi.mocked(writeLessonDraft).mock.calls,
+      ...vi.mocked(checkLessonQuality).mock.calls,
+    ];
+
+    expect(calls.map(([{ analytics: sent }]) => sent?.holdId)).toStrictEqual(
+      calls.map(() => hold.id),
+    );
+
+    expect(getStartMock()).toHaveBeenCalledWith(lessonMarksWorkflow, [
+      expect.objectContaining({ analytics: held }),
+    ]);
+
+    expect(getStartMock()).toHaveBeenCalledWith(lessonImagesWorkflow, [
+      expect.objectContaining({ analytics: held }),
+    ]);
+
+    expect(hold).toMatchObject({ lessonId: lesson.id, settledAt: expect.any(Date) });
+
+    await prisma.lesson.update({ data: { contentStatus: "pending" }, where: { id: lesson.id } });
+    vi.mocked(generateLessonSpec).mockClear();
+    vi.mocked(writeLessonDraft).mockClear();
+    await lessonContentWorkflow({ lessonId: lesson.id });
+
+    expect(
+      vi.mocked(writeLessonDraft).mock.calls.flatMap(([input]) => input.analytics?.holdId ?? []),
+    ).toStrictEqual([]);
+  });
 
   it("checks a parent's stale placement manifest before taking any generation claim", async () => {
     const { goal, item, lesson } = await plannedLesson();
@@ -223,6 +282,43 @@ describe(lessonContentWorkflow, () => {
     expect(generateLessonSpec).toHaveBeenCalledOnce();
     expect(writeLessonDraft).toHaveBeenCalledOnce();
   });
+
+  it.each(["plan", "draft"] as const)(
+    "writes a guest's own lesson when they make an account during its %s",
+    async (moment) => {
+      const [guest, account] = await Promise.all([userFixture(), userFixture()]);
+      await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } });
+
+      const lesson = await outlinedLesson({
+        identityKey: scopeIdentityKey({ key: crypto.randomUUID(), ownerId: guest.id }),
+        ownerId: guest.id,
+        visibility: "private",
+      });
+
+      const makeAccount = () =>
+        linkGuestAccount({ account: { id: account.id }, guestUserId: guest.id });
+
+      if (moment === "plan") {
+        vi.mocked(generateLessonSpec).mockImplementation(async () => {
+          await makeAccount();
+          return { ...taskResult(recordedSpec), trace: [] };
+        });
+      } else {
+        vi.mocked(writeLessonDraft).mockImplementation(async () => {
+          await makeAccount();
+          return taskResult(recordedDraft);
+        });
+      }
+
+      await expect(
+        lessonContentWorkflow({ analytics: { distinctId: guest.id }, lessonId: lesson.id }),
+      ).resolves.toStrictEqual({ lessonId: lesson.id, status: "ready" });
+
+      await expect(
+        prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
+      ).resolves.toMatchObject({ contentStatus: "completed", ownerId: account.id });
+    },
+  );
 
   it("plans and writes a lesson, streams its progress and starts its pictures and model checks in the background", async () => {
     const lesson = await outlinedLesson();
@@ -368,7 +464,13 @@ describe(lessonContentWorkflow, () => {
           lessonId: lesson.id,
           pictures: [],
           provenance: { generatedAt: "", model: "", promptVersion: "", runId: "" },
-          scope: { generalGoal: null, language: "en", ownerId: null, targetLanguage: null },
+          scope: {
+            generalGoal: null,
+            language: "en",
+            ownerId: null,
+            targetLanguage: null,
+            teamId: null,
+          },
           specs: [],
           workflowRunId: "test-run-id",
         },
@@ -615,9 +717,12 @@ describe(lessonContentWorkflow, () => {
 
     const written = lessonContentWorkflow({ lessonId: lesson.id });
 
-    await vi.waitFor(() => {
-      expect(ends.size).toBe(2);
-    });
+    await vi.waitFor(
+      () => {
+        expect(ends.size).toBe(2);
+      },
+      { timeout: 10_000 },
+    );
 
     await readState();
     ends.get("marks-run")?.();

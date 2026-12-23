@@ -1,6 +1,12 @@
 import { chunk } from "@zoonk/utils/chunk";
 import { type ChapterLesson, type ChapterOrder, chapterKey } from "./chapter-turns";
-import { type CutPathStage, type LessonBlock, keepStages } from "./keep-stages";
+import {
+  type CutPathStage,
+  type LessonBlock,
+  isReached,
+  keepStages,
+  savedBlocks,
+} from "./keep-stages";
 import { type Slice, lessonBlocks, runsOf } from "./lesson-blocks";
 import { type Closer, type SavedStop, listOpeningChapters } from "./opening-chapters";
 import { orderStageChapters } from "./order-stage-chapters";
@@ -140,6 +146,8 @@ function findSavedCloser({
 
 type StageInput<Item> = {
   items: readonly Item[];
+  /** A company's short plan: one stage, with its fight once, at the end. */
+  oneStage?: boolean;
   /** The goal's lesson 1, which the learner may already be playing: it opens the path. */
   openingKey?: string | null;
   saved: readonly SavedStop[];
@@ -149,8 +157,44 @@ type StageInput<Item> = {
   studiedSkillIds?: ReadonlySet<string>;
 };
 
+/**
+ * Its lessons can come after someone started the first, so they join that stage instead of making
+ * one more with a fight of its own. Only a practice already begun keeps its place.
+ */
+function cutOneStage<Item extends ChapterLesson>({
+  id,
+  items,
+  saved,
+}: {
+  id: number | null;
+  items: readonly Slice<Item>[];
+  saved: readonly SavedStop[];
+}): CutPathStage<Item>[] {
+  const practices = new Map(
+    savedBlocks(saved).flatMap((block) =>
+      block.saved?.kind === "practice" && isReached(block.saved)
+        ? [[block.items.at(-1)?.key, block.saved] as const]
+        : [],
+    ),
+  );
+
+  const ends = items.flatMap((item, index) => (practices.has(item.key) ? [index + 1] : []));
+
+  const blocks = [...ends, items.length].flatMap((end, index) => {
+    const own = lessonBlocks(items.slice(ends[index - 1] ?? 0, end));
+
+    return own.map((lessons, place) => ({
+      items: lessons,
+      saved: place === own.length - 1 ? practices.get(lessons.at(-1)?.key) : undefined,
+    }));
+  });
+
+  return blocks.length > 0 ? [{ blocks, id }] : [];
+}
+
 function buildStages<Item extends ChapterLesson>({
   items,
+  oneStage = false,
   openingKey,
   order,
   prerequisites,
@@ -177,6 +221,10 @@ function buildStages<Item extends ChapterLesson>({
     ...orderStageChapters({ items: rest, opening, order, prerequisites, studiedSkillIds }),
   ];
 
+  if (oneStage) {
+    return cutOneStage({ id: [...fixed][0] ?? null, items: ordered, saved });
+  }
+
   const levels = (rows: readonly Item[]) => runsOf(rows, (item) => item.courseLevel);
 
   if (fixed.size === 0) {
@@ -202,6 +250,7 @@ function buildStages<Item extends ChapterLesson>({
 
 export function cutPathStages<Item extends ChapterLesson>({
   items,
+  oneStage,
   openingKey,
   saved,
   prerequisites,
@@ -218,7 +267,16 @@ export function cutPathStages<Item extends ChapterLesson>({
     return { blocks, maxStage: highest };
   }
 
-  const stages = buildStages({ items, openingKey, order, prerequisites, saved, studiedSkillIds });
+  const stages = buildStages({
+    items,
+    oneStage,
+    openingKey,
+    order,
+    prerequisites,
+    saved,
+    studiedSkillIds,
+  });
+
   const previous = new Map(saved.map((stop) => [stop.key, stop.stage]));
   const fights = listSavedFights(saved);
   const taken = new Set(stages.map((stage) => stage.id));

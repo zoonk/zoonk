@@ -54,6 +54,7 @@ class LetterMarkTest {
         val goal =
             LearnerSummaryGoal(
                 audience = null,
+                company = null,
                 courseChapterId = null,
                 courseId = null,
                 courseLevel = null,

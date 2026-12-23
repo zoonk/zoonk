@@ -1,6 +1,7 @@
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { type PrismaClient } from "../../generated/prisma/client";
 import { type SeedLanguage } from "./_utils/localize";
+import { writeSeedCompany } from "./company/write-company";
 import { buildPersonaOn } from "./learners/persona-day";
 import { writeLearners } from "./learners/seed-learners";
 import { type SeedPersonaName } from "./learners/seed-personas";
@@ -19,6 +20,7 @@ import { stockMarketCourse } from "./library/stock-market/stock-market-course";
 import { writeLibraryCourse } from "./library/write-course";
 import { writeCourseFollowers } from "./library/write-course-followers";
 
+export { writeSeedCompany } from "./company/write-company";
 export { type PastCheckpoint, type SeededPast } from "./learners/write-past-sessions";
 export { type SeededToday } from "./learners/write-session";
 
@@ -68,6 +70,7 @@ export async function writeSeedLibrary(prisma: PrismaClient): Promise<Date> {
  */
 export async function writeSeed(prisma: PrismaClient) {
   const now = await writeSeedLibrary(prisma);
+  await writeSeedCompany(prisma, { now });
   const learners = await writeLearners({ edition: getPlannedEnemEdition(now), now, prisma });
   return { learners, now };
 }

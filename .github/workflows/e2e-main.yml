@@ -64,14 +64,6 @@ jobs:
         with:
           database: zoonk_e2e
 
-      - name: Restore Main's build cache
-        id: main-cache
-        uses: ./.github/actions/last-build
-        with:
-          name: nextjs-e2e-main
-          path: apps/main/.next-e2e/cache
-          fingerprint: ${{ hashFiles('pnpm-lock.yaml', 'apps/main/**/*.ts', 'apps/main/**/*.tsx', '!apps/main/e2e/**/*.test.ts', '!apps/main/e2e/**/*.spec.ts', 'packages/**/*.ts', 'packages/**/*.tsx') }}
-
       # Node comes from the runner's tool cache: pnpm/setup would download it from nodejs.org,
       # whose slow downloads time jobs out.
       - name: Setup Node.js
@@ -90,17 +82,14 @@ jobs:
         uses: ./.github/actions/wait-for-postgres
 
       # Main's build prerenders the catalog from the database. Through turbo's cache, so unchanged
-      # inputs restore the last build; `main` forces a rebuild only when Main's Turbopack cache key
-      # missed, so pull requests start warm without rebuilding unchanged commits on `main`.
+      # inputs restore the last build. Main's Turbopack cache isn't restored: it saves less than its
+      # download costs, and on a branch that moves many files it makes compiling many times slower.
       - name: Build Main
-        id: build
-        env:
-          FORCE_FLAG: ${{ steps.main-cache.outputs.publish == 'true' && '--force' || '' }}
         run: |
           pnpm --filter @zoonk/db db:setup:e2e
           /usr/bin/time -v -o "$RUNNER_TEMP/build-time.txt" \
             pnpm turbo run build:e2e --filter main --env-mode=loose \
-              --log-order=stream --log-prefix=none $FORCE_FLAG
+              --log-order=stream --log-prefix=none
 
       - name: Report the build's time and memory
         run: pnpm perf:build-metrics --metrics "$RUNNER_TEMP/build-time.txt"
@@ -157,16 +146,6 @@ jobs:
             --head-commit "${HEAD_SHA:0:10}" --out "$directory/report.md" >> "$GITHUB_OUTPUT"
           cat "$directory/report.md" >> "$GITHUB_STEP_SUMMARY"
           { echo "report<<FIRST_LOAD_REPORT"; cat "$directory/report.md"; echo "FIRST_LOAD_REPORT"; } >> "$GITHUB_OUTPUT"
-
-      - name: Save Main's build cache
-        if: always() && steps.build.outcome == 'success' && steps.main-cache.outputs.publish == 'true'
-        uses: ./.github/actions/last-build
-        with:
-          save: "true"
-          retention-days: 7
-          path: apps/main/.next-e2e/cache
-          name: ${{ steps.main-cache.outputs.name }}
-          fingerprint: ${{ steps.main-cache.outputs.fingerprint }}
 
   build-api:
     needs: changes

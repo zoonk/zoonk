@@ -16,12 +16,12 @@ import { readReadingScripts } from "../../learner/facts/reading-scripts";
 import { readRecentCountries } from "../../learner/facts/recent-countries";
 import { readPlanReadiness } from "../../plans/_utils/plan-readiness";
 import { toIsoDate } from "../../plans/path/plan-date";
-import { type NoSitting } from "../../plans/plan-view-contract";
 import { findLearningProfileView } from "../../profile/_utils/learning-profile-view";
 import {
   getStateProfileSteps,
   toProfileQuestionsView,
 } from "../../profile/questions/_utils/profile-question-state";
+import { getDateProblem } from "./_utils/date-problem";
 import { readLevelTestMinutes } from "./_utils/level-test-minutes";
 import { findExamNotice } from "./_utils/onboarding-exam-notice";
 import { toOnboardingGoalView } from "./_utils/onboarding-goal-view";
@@ -50,26 +50,6 @@ export type OnboardingResult =
       status: "ready";
     }
   | { status: "notFound" | "unauthorized" };
-
-function getDateProblem({
-  goalDate,
-  noSitting,
-  today,
-}: {
-  goalDate: string | null;
-  noSitting: NoSitting | null;
-  today: string;
-}): OnboardingDateProblem | null {
-  if (goalDate === today) {
-    return { kind: "today" };
-  }
-
-  if (goalDate !== null && goalDate < today) {
-    return { kind: "passed" };
-  }
-
-  return noSitting ? { kind: "noSitting", ...noSitting } : null;
-}
 
 function chooseOnboardingSteps({
   bookedExam,
@@ -220,7 +200,7 @@ export async function readPathOnboarding({
       readRecentCountries,
       userId,
     }),
-    findActiveGoalId(userId),
+    findActiveGoalId(userId, undefined, prisma, goal.organizationId),
     findOnboardingGoalIds(goal),
     findExamNotice({ details, goal, goalDate, today }),
     readPlanReadiness({ goalId: goal.id, userId }),
@@ -230,7 +210,14 @@ export async function readPathOnboarding({
   ]);
 
   const [earlierGoals, [view]] = await Promise.all([
-    prisma.goal.count({ where: { id: { notIn: goalIds }, kind: { not: "explain" }, userId } }),
+    prisma.goal.count({
+      where: {
+        id: { notIn: goalIds },
+        kind: { not: "explain" },
+        organizationId: goal.organizationId ?? undefined,
+        userId,
+      },
+    }),
     loadGoalViews({
       activeGoalId,
       goals: [goal],

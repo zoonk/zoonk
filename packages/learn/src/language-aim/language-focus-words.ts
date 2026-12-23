@@ -2,9 +2,11 @@
 
 import { type LanguageFocus } from "@zoonk/utils/language-focus";
 import { useExtracted } from "next-intl";
+import { useOffersSubscription } from "../learn-context";
 
 export function useLanguageFocusWords() {
   const t = useExtracted();
+  const offered = useOffersSubscription();
 
   const names: Record<LanguageFocus, string> = {
     balanced: t({
@@ -20,8 +22,16 @@ export function useLanguageFocusWords() {
   };
 
   return {
-    conversationLine: ({ callsRequirePlus }: { callsRequirePlus: boolean }): string =>
-      callsRequirePlus
+    conversationLine: ({ callsRequirePlus }: { callsRequirePlus: boolean }): string => {
+      if (!callsRequirePlus) {
+        return t({
+          description:
+            'Under "Conversation": a short live call with a character after each unit, and practice sentences the learner says aloud.',
+          message: "More speaking: a short call after each unit and practice you say out loud",
+        });
+      }
+
+      return offered
         ? t({
             description:
               'Under "Conversation", for a learner without a subscription: what the choice gives them, and that the calls need a subscription.',
@@ -30,9 +40,10 @@ export function useLanguageFocusWords() {
           })
         : t({
             description:
-              'Under "Conversation": a short live call with a character after each unit, and practice sentences the learner says aloud.',
-            message: "More speaking: a short call after each unit and practice you say out loud",
-          }),
+              'Under "Conversation", where calls aren\'t offered: practice sentences the learner says aloud.',
+            message: "More speaking: practice you say out loud",
+          });
+    },
     name: (focus: LanguageFocus): string => names[focus],
     title: t({
       description:

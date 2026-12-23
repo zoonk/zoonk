@@ -2,7 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { readActiveGoal } from "../learner/facts/learning-profile";
-import { getSession } from "../users/get-session";
+import { getLearnerSession } from "../users/get-session";
 import { findGoalConnection } from "./goal-connections";
 import { loadGoalConnections } from "./load-goal-connections";
 
@@ -18,13 +18,13 @@ export async function getLessonGoalConnection({
 }): Promise<string | null> {
   "use cache: private";
 
-  const session = isUuid(lessonId) ? await getSession() : null;
+  const session = isUuid(lessonId) ? await getLearnerSession() : null;
 
   if (!session || session.user.isAnonymous) {
     return null;
   }
 
-  const goal = await readActiveGoal(session.user.id);
+  const goal = await readActiveGoal(session);
   const connections = await loadGoalConnections(goal);
 
   if (connections.size === 0) {

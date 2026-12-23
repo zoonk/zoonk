@@ -16,6 +16,7 @@ import { getSpeakingLevel } from "./_utils/conversation-goal";
 import { areLiveCallsAvailable } from "./_utils/live-call-providers";
 import { personalGoal } from "./_utils/practice-source";
 import { resolveCallPage } from "./_utils/resolve-call-page";
+import { scopeCall } from "./_utils/site-call";
 import { type CallPage, type CallPreparation } from "./call-page-contract";
 import { type PreparingCall } from "./call-writing-contract";
 
@@ -89,19 +90,25 @@ async function saveSituation({
   return result;
 }
 
-export async function prepareCall(input: CallPreparation): Promise<Preparation> {
+export async function prepareCall(source: CallPreparation): Promise<Preparation> {
   const viewer = await getEntitlementViewer();
 
   if (!viewer) {
     return { status: "unauthorized" };
   }
 
-  if (!areLiveCallsAvailable()) {
-    return { status: "callsPaused" };
+  const input = await scopeCall({
+    organizationId: viewer.organizationId,
+    source,
+    userId: viewer.userId,
+  });
+
+  if (!input || (input.kind === "personal" && !input.scenarioId)) {
+    return { status: "notFound" };
   }
 
-  if (input.kind === "personal" && !input.scenarioId) {
-    return { status: "notFound" };
+  if (!areLiveCallsAvailable()) {
+    return { status: "callsPaused" };
   }
 
   // New situations claim their budget in saveSituation. A retry can rejoin that work at the limit.

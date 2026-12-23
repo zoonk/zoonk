@@ -6,6 +6,7 @@ import {
   loadMistakeRules,
   loadRuleMistakes,
 } from "../../language/patterns/mistake-rules";
+import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { getUnservedMistakeIds, readBlockPayload } from "../../sessions/block-payload";
 import { QUESTION_CAP } from "../../sessions/question-cap";
 import { type MistakePracticeInput } from "../contract";
@@ -18,7 +19,7 @@ import { loadPracticeEntries } from "./practice-entries";
 import { roundSteps } from "./practice-round";
 import { resolvePracticeScope } from "./practice-scope";
 
-export async function resolveRunScope(input: MistakePracticeInput, userId: string) {
+export async function resolveRunScope(input: MistakePracticeInput, learner: LearnerScope) {
   const { blockId, goalId, mockId, skillId } = input;
 
   if ((blockId && mockId) || ((blockId || mockId) && skillId)) {
@@ -26,16 +27,16 @@ export async function resolveRunScope(input: MistakePracticeInput, userId: strin
   }
 
   if (blockId) {
-    const block = await findPracticeBlock({ blockId, userId });
+    const block = await findPracticeBlock({ blockId, learner });
     return block && { block, goal: block.session.goal, mockId: undefined, skillIds: null };
   }
 
   if (mockId) {
-    const mock = await findPracticeMock({ mockId, userId });
+    const mock = await findPracticeMock({ learner, mockId });
     return mock && { block: null, goal: mock.goal, mockId, skillIds: null };
   }
 
-  const scope = await resolvePracticeScope({ goalId });
+  const scope = await resolvePracticeScope({ goalId, learner });
   return scope && { ...scope, block: null, mockId: undefined };
 }
 
@@ -59,6 +60,7 @@ export async function loadRunMistakes({
   userId: string;
 }) {
   const { block, mockId } = scope;
+  const owner = scope.goal ?? { userId };
   const { skillId } = input;
 
   const answered = new Set(round ? roundSteps(round).map((step) => step.mistakeId) : []);
@@ -79,7 +81,7 @@ export async function loadRunMistakes({
         const replay = replays.get(mistake.id);
         return replay ? [{ ...mistake, replay }] : [];
       }),
-      rules: await loadMistakeRules({ mistakeIds: mistakes.map(({ id }) => id), userId }),
+      rules: await loadMistakeRules({ mistakeIds: mistakes.map(({ id }) => id), owner }),
     };
   }
 
@@ -87,13 +89,13 @@ export async function loadRunMistakes({
     includeAllFormats: input.includeAllFormats,
     mistakeIds: pending,
     mockId,
+    owner,
     skillIds,
-    userId,
   });
 
   const rules = await loadMistakeRules({
     mistakeIds: round?.mistakeIds ?? entries.map(({ id }) => id),
-    userId,
+    owner,
   });
 
   const next = pending

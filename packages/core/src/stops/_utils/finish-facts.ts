@@ -195,7 +195,13 @@ async function oweBlockEnd({ facts, goal, now, tx }: Ended & { now: Date }): Pro
     return;
   }
 
-  const secondTakes = await listSecondTakesOwed({ client: tx, facts, now, userId: goal.userId });
+  const secondTakes = await listSecondTakesOwed({
+    client: tx,
+    facts,
+    goal,
+    now,
+    userId: goal.userId,
+  });
 
   await oweFollowUps({ db: tx, followUps: secondTakes, userId: goal.userId });
 }

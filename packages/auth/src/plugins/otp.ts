@@ -1,7 +1,7 @@
 import { sendEmail } from "@zoonk/mailer";
 import { reportFailure } from "@zoonk/utils/logger";
 import { type EmailOTPOptions } from "better-auth/plugins";
-import { after } from "next/server";
+import { after } from "next/server.js";
 import { EMAIL_MONO_FONT, EMAIL_MUTED_COLOR, EMAIL_TEXT_STYLE } from "../email-style";
 import { getRequestTranslation } from "../translations/get-translations";
 

@@ -1,5 +1,4 @@
 import "server-only";
-import { getAppLocale } from "@/i18n/locale";
 import {
   type InstrumentLesson,
   buildInstrumentCourse,
@@ -7,6 +6,7 @@ import {
 import { playFieldsSchema } from "@zoonk/core/library/instruments/play-contract";
 import { scorePlay } from "@zoonk/core/library/instruments/score-play";
 import { parseStepContent } from "@zoonk/core/library/steps/contract/step-contract";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { type DemoLessonStory } from "./demo-exam-lesson";
 
 /** How many notes of the tune are already ticked, which leaves one with a finger on the neck. */

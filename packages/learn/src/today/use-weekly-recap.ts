@@ -14,8 +14,9 @@ const LOADING: WeeklyRecapState = { recap: null, status: "loading" };
 export function useWeeklyRecap({ enabled }: { enabled: boolean }) {
   const { readWeeklyRecap } = useTodayScreen().actions;
   const [state, setState] = useState<WeeklyRecapState>(LOADING);
-  const needed = enabled && state.status === "loading";
-  const read = useEffectEvent(() => readWeeklyRecap().catch(() => null));
+  const offered = readWeeklyRecap !== undefined;
+  const needed = enabled && offered && state.status === "loading";
+  const read = useEffectEvent(async () => readWeeklyRecap?.().catch(() => null) ?? null);
 
   useEffect(() => {
     if (!needed) {
@@ -35,5 +36,5 @@ export function useWeeklyRecap({ enabled }: { enabled: boolean }) {
     };
   }, [needed]);
 
-  return { retry: () => setState(LOADING), state };
+  return { offered, retry: () => setState(LOADING), state };
 }

@@ -8,6 +8,7 @@ import { CreateAccountLink } from "../_components/create-account-link";
 import { DetailContent } from "../_components/detail-page";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "../_components/page";
 import { GateWords, SubscribeGate } from "../_components/subscribe-gate";
+import { useOffersSubscription } from "../learn-context";
 import { LearnLink } from "../learn-link";
 import { toMindMapSrc } from "./_utils/mind-map-urls";
 import { type OwnMindMapLinks } from "./own-mind-map-actions";
@@ -96,6 +97,7 @@ export function NotDrawn({
   map: OwnMindMapView;
 }) {
   const t = useExtracted();
+  const offered = useOffersSubscription();
 
   return (
     <StopScreen title={t("We haven’t drawn this one yet")}>
@@ -112,11 +114,13 @@ export function NotDrawn({
         </div>
       ) : (
         <SubscribeGate>
-          {t({
-            description:
-              "Under “We haven't drawn this one yet”, when the learner has used their mind maps; the Subscribe button follows.",
-            message: "You’ve used your mind maps. Subscribe to make this one now.",
-          })}
+          {offered
+            ? t({
+                description:
+                  "Under “We haven't drawn this one yet”, when the learner has used their mind maps; the Subscribe button follows.",
+                message: "You’ve used your mind maps. Subscribe to make this one now.",
+              })
+            : t("You’ve used your mind maps")}
         </SubscribeGate>
       )}
 

@@ -9,3 +9,6 @@ export const EMAIL_TEXT_STYLE =
 export const EMAIL_MONO_FONT = "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace";
 
 export const EMAIL_MUTED_COLOR = "#71717a";
+
+export const EMAIL_BUTTON_STYLE =
+  "display:inline-block;padding:10px 16px;border-radius:10px;background:#18181b;color:#ffffff;font-weight:500;text-decoration:none";

@@ -6,17 +6,8 @@ import {
 } from "@zoonk/auth/cli-login-contract";
 import { prisma } from "@zoonk/db";
 import { headers } from "next/headers";
+import { readBearerToken } from "../auth/bearer-token";
 import { isStaffAccount } from "./staff-account";
-
-function readBearerToken(requestHeaders: Headers): string | null {
-  const [scheme, token, ...rest] = requestHeaders.get("authorization")?.trim().split(/\s+/u) ?? [];
-
-  if (scheme?.toLowerCase() !== "bearer" || !token || rest.length > 0) {
-    return null;
-  }
-
-  return token;
-}
 
 type StaffScope = typeof STAFF_PROPOSE_SCOPE | typeof STAFF_READ_SCOPE | typeof STAFF_REPAIR_SCOPE;
 

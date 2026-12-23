@@ -1,6 +1,6 @@
 import { isJsonObject } from "../../../packages/utils/src/json.ts";
-import { type ApiRequest } from "./args.ts";
 import { CliError } from "./errors.ts";
+import { type ApiRequest } from "./http.ts";
 
 const PATH = "/staff/disputed-takes";
 

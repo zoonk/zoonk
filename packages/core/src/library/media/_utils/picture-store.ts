@@ -3,8 +3,8 @@ import { isPrivateBlobStoreConfigured } from "@zoonk/utils/private-blob-store";
 
 let missingStoreLogged = false;
 
-export function canStorePicture(ownerId: string | null): boolean {
-  if (!ownerId || isPrivateBlobStoreConfigured()) {
+export function canStorePicture(readerId: string | null): boolean {
+  if (!readerId || isPrivateBlobStoreConfigured()) {
     return true;
   }
 

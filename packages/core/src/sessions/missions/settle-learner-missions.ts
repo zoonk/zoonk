@@ -3,7 +3,7 @@ import { prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getActivityDay } from "../../learner/_utils/activity-day";
 import { getStudyTimeZone } from "../../learner/_utils/goal-time-zone";
-import { openActivityDay } from "./open-activity-day";
+import { findSourceGoal, openActivityDay } from "./open-activity-day";
 import { type MissionCompletionSource, settleMissions } from "./settle-missions";
 
 /** Internal: a committed learner activity can finish its goal's offered missions, without ending its session. */
@@ -18,6 +18,9 @@ export async function settleLearnerMissions({
 }): Promise<void> {
   const now = new Date();
 
+  // An activity completes a mission only where it was done: in a company's goals or in Zoonk's own.
+  const done = source ? await findSourceGoal({ source, userId }) : null;
+
   if (source) {
     await openActivityDay({ now, source, timeZone, userId });
   }
@@ -31,6 +34,7 @@ export async function settleLearnerMissions({
       localDate: true,
     },
     where: {
+      ...(done && { goal: { organizationId: done.organizationId } }),
       localDate: {
         gte: new Date(day.getTime() - MS_PER_DAY),
         lte: new Date(day.getTime() + MS_PER_DAY),

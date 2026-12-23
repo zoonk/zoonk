@@ -1,6 +1,6 @@
 import { prisma } from "@zoonk/db";
-import "server-only";
 import { io } from "next/cache";
+import "server-only";
 import {
   getAnswerTargets,
   getCheckpointQuestionCount,
@@ -18,9 +18,10 @@ import { scorePlay } from "../library/instruments/score-play";
 import { isQuotedItem } from "../library/items/item-content";
 import { ITEM_IMAGE_INCLUDE } from "../library/items/item-image";
 import { ITEM_SET_INCLUDE, toItemSetView } from "../library/items/item-sets";
+import { itemsReadableBy } from "../library/items/question-bank";
 import { citedSourceSelect, toItemCitation } from "../library/sources/source-citation";
 import { loadDrillLessons, toDrillView } from "../mistakes/drill-lessons";
-import { getSession } from "../users/get-session";
+import { getLearnerSession } from "../users/get-session";
 import { readBlockItems } from "./_utils/block-items";
 import { loadExamStructure } from "./_utils/exam-structure";
 import { isLeftBlank } from "./_utils/net-score";
@@ -107,7 +108,7 @@ export async function getStudyBlock({
 
 /** The learner's own block, for a task's page addressed by the block alone. */
 export async function getOwnStudyBlock(blockId: string): Promise<StudyBlockResult> {
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };
@@ -207,7 +208,7 @@ export async function loadStudyBlock(owned: Extract<OwnedStudyBlock, { status: "
         ...ITEM_SET_INCLUDE,
         source: { select: citedSourceSelect },
       },
-      where: { id: { in: storedItemIds } },
+      where: { ...itemsReadableBy(owned.userId), id: { in: storedItemIds } },
     }),
     prisma.attempt.findMany({
       orderBy: [{ answeredAt: "asc" }, { id: "asc" }],

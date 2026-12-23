@@ -1,5 +1,3 @@
-import { AuthGatePage } from "@/components/auth-gate";
-import { getStudyTimeZone } from "@/lib/learner/learner-clock";
 import { getBuddyStatus } from "@zoonk/core/milestones/get-buddy-status";
 import { listCurrentUserMilestoneWins } from "@zoonk/core/milestones/list-milestone-wins";
 import { listCurrentUserMilestones } from "@zoonk/core/milestones/list-milestones";
@@ -7,6 +5,8 @@ import { getSession } from "@zoonk/core/users/get-session";
 import { toLearnBuddy } from "@zoonk/learn/buddies/buddy-status-view";
 import { CollectionBar } from "@zoonk/learn/collection/collection-screen";
 import { CollectionSkeleton } from "@zoonk/learn/collection/collection-skeleton";
+import { AuthGatePage } from "@zoonk/learner-web/components/auth-gate";
+import { getStudyTimeZone } from "@zoonk/learner-web/lib/learner/learner-clock";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";

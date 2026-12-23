@@ -88,6 +88,10 @@ async function deleteLocalUserDependencies({
     prisma.newsletterSubscriber.deleteMany({
       where: emailVerified ? { email: normalizeEmailAddress(email) } : { userId },
     }),
+    // An unproved address may be someone else's, whose invitation still stands.
+    ...(emailVerified
+      ? [prisma.invitation.deleteMany({ where: { email: normalizeEmailAddress(email) } })]
+      : []),
     prisma.verification.deleteMany({
       where: { identifier: { in: getEmailOTPIdentifiers(email) } },
     }),

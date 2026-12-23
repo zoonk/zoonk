@@ -404,7 +404,7 @@ describe("language level test", () => {
 
     // Vitest runs private caches as plain calls. This one keeps the goal from before the answer, as
     // `next dev` serves it to the next read.
-    const before = await ownedGoalFact.readOwnedGoal(user.id, goal.id);
+    const before = await ownedGoalFact.readOwnedGoal({ site: null, user }, goal.id);
     const cached = vi.spyOn(ownedGoalFact, "readOwnedGoal").mockResolvedValue(before);
 
     try {

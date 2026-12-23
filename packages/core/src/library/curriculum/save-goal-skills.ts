@@ -4,6 +4,7 @@ import { type generateSkillGraph } from "@zoonk/ai/tasks/curriculum/skill-graph"
 import { type CourseLevel, prisma } from "@zoonk/db";
 import { type LibraryProvenance } from "../_utils/library-rows";
 import { contentIdentityKey, getContentCountryScope } from "../content-country";
+import { isPrivateScope } from "../private-to";
 import { addSkillsPrerequisites } from "../skills/create-skill";
 import {
   type CurriculumAnalytics,
@@ -26,7 +27,7 @@ async function findReusedIds({
 }): Promise<Set<string>> {
   const libraryIds = skills.flatMap((skill) => skill.libraryId ?? []);
 
-  if (scope.ownerId || libraryIds.length === 0) {
+  if (isPrivateScope(scope) || libraryIds.length === 0) {
     return new Set();
   }
 

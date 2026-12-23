@@ -191,7 +191,9 @@ export function MindMapRowView({
           type="button"
         >
           {body}
-          <span className={cn(ACTION_CLASS, "self-center")}>{t("Open")}</span>
+          <span className={cn(ACTION_CLASS, "self-center")}>
+            {t({ description: "[open-action] Opens what the row or card shows.", message: "Open" })}
+          </span>
         </button>
       )}
 

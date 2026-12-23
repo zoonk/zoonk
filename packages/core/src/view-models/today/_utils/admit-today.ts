@@ -3,7 +3,7 @@ import { type OwnedGoal } from "../../../learner/_utils/owned-goal";
 import { readCurrentGoal } from "../../../learner/facts/learning-profile";
 import { readSavedPlan } from "../../../learner/facts/saved-plan";
 import { getOwnedGoal } from "../../../learner/get-owned-goal";
-import { getSession } from "../../../users/get-session";
+import { getLearnerSession } from "../../../users/get-session";
 import { isPlanRevealOwed } from "../../onboarding/onboarding-steps";
 
 /** Do not persist an empty day before the background plan has items. */
@@ -35,14 +35,14 @@ export async function admitToday(
   requestedGoalId?: string,
   { revealing = false }: { revealing?: boolean } = {},
 ): Promise<TodayAdmission> {
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };
   }
 
   const userId = session.user.id;
-  const current = requestedGoalId === undefined ? await readCurrentGoal(userId) : null;
+  const current = requestedGoalId === undefined ? await readCurrentGoal(session) : null;
 
   if (current?.status === "notFound") {
     return current;
@@ -66,7 +66,10 @@ export async function admitToday(
   }
 
   // A quick explanation alone is not a daily study plan.
-  if (owned.goal.kind === "explain" && !(await hasStudyGoal(userId))) {
+  if (
+    owned.goal.kind === "explain" &&
+    !(await hasStudyGoal(userId, session.site?.organizationId))
+  ) {
     return { status: "noGoal", userId };
   }
 

@@ -1,10 +1,12 @@
 import { type LessonQuestionPriorTurn } from "@zoonk/ai/tasks/lessons/lesson-question";
 import "server-only";
 import { type LessonQuestion, type TransactionClient } from "@zoonk/db";
+import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { blockingQuestionWhere } from "../answer-status";
 import { aboutCheckedAnswerWhere, findAboutCheckedAnswer } from "./about-checked-answer";
 import { getQuestionMistakeId, mistakeQuestionWhere } from "./mistake-scope";
 import { lessonQuestionResourceOmit } from "./question-resource";
+import { questionsOf } from "./questions-of";
 
 const MAX_PRIOR_TURNS = 12;
 
@@ -27,9 +29,11 @@ function sameStepWhere(question: { contextSnapshot: unknown; libraryStepId: stri
 
 /** Exclude earlier checked-answer turns while giving hints; restore them only after the question is checked again. */
 export async function getPriorTurns({
+  learner,
   question,
   transaction,
 }: {
+  learner: LearnerScope;
   question: {
     contextSnapshot: unknown;
     createdAt: Date;
@@ -56,6 +60,7 @@ export async function getPriorTurns({
       status: "completed",
       ...sameStepWhere(question),
       ...(aboutAnswer.has(question.id) ? {} : { NOT: aboutCheckedAnswerWhere }),
+      ...questionsOf(learner),
       threadId: question.threadId,
     },
   });

@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { pickItemInMock } from "../../_test-utils/shown-choice";
 import { getItemAudienceFilter } from "../../library/items/item-field";
+import { LIBRARY_BANK } from "../../library/items/question-bank";
 import { SESSION_NOW } from "../../sessions/_test-utils/session-goal";
 import { finishAndSettle, submitAndSettle } from "./_test-utils/settle-handed-in";
 import { endMockBreak } from "./end-mock-break";
@@ -282,7 +283,11 @@ describe("a mock with the notice's breaks, tools and penalty", () => {
         orderBy: { id: "asc" },
         select: { id: true },
         where: {
-          ...getItemAudienceFilter({ examBlueprintId: mock.examBlueprintId, userId }),
+          ...getItemAudienceFilter({
+            bank: LIBRARY_BANK,
+            examBlueprintId: mock.examBlueprintId,
+            userId,
+          }),
           id: { in: [first, chosen, alternative.id] },
         },
       });

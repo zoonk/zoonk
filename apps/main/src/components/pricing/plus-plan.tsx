@@ -1,8 +1,8 @@
 import { Variant, VariantSwitch, VariantSwitchOption } from "@/components/public/variant-switch";
-import { getAppLocale } from "@/i18n/locale";
-import { Link } from "@/i18n/navigation";
-import { getLoginPath } from "@/lib/auth/login-href";
 import { SURFACE_CLASS } from "@zoonk/learn/_components/surface";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { Link } from "@zoonk/learner-web/i18n/navigation";
+import { getLoginPath } from "@zoonk/learner-web/lib/auth/login-href";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
@@ -234,7 +234,10 @@ export async function PlusPlan({
               name={billingSwitch}
               value="monthly"
             >
-              {t("Monthly")}
+              {t({
+                description: "[billing-period] Paying every month, beside “Yearly”.",
+                message: "Monthly",
+              })}
             </VariantSwitchOption>
 
             <VariantSwitchOption

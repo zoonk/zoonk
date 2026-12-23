@@ -105,6 +105,7 @@ import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.Buddy
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.LearningProfile
+import com.zoonk.api.models.NamedOpening
 import com.zoonk.api.models.OnboardingFirstLesson
 import com.zoonk.api.models.PathGoalUnderstanding
 import com.zoonk.api.models.PathOnboardingDraft
@@ -130,6 +131,7 @@ fun StartGoalScreen(
         profile = app.learningProfile.profile,
         saveBuddy = { kind, name -> app.learningProfile.setBuddy(kind, Buddy.Glasses.ROUND, name) },
         heldGoals = summary.value?.goals?.held(),
+        job = { named, onChange -> JobUnderstood(named, app, navigator, onChange) },
     )
 }
 
@@ -146,6 +148,7 @@ fun StartGoalScreen(
     profile: Resource<LearningProfile>? = null,
     saveBuddy: suspend (Buddy.Kind, String?) -> Boolean = { _, _ -> false },
     heldGoals: List<LearnerSummaryGoal>? = null,
+    job: DrawJob? = null,
 ) {
     val analytics = LocalEventTracker.current
     val vm =
@@ -176,6 +179,7 @@ fun StartGoalScreen(
         }
     val actions =
         StartActions(
+            job = job,
             createAccount = { navigator.open(AppRoute.Login) },
             subscribe = { navigator.open(AppRoute.Subscription) },
             openPlan = { navigator.open(AppRoute.Plan()) },
@@ -352,7 +356,11 @@ fun StartGoalScreen(
     }
 }
 
+/** Draws the open job a goal names, with the way to put it aside. */
+internal typealias DrawJob = @Composable ColumnScope.(NamedOpening, onChange: () -> Unit) -> Unit
+
 internal class StartActions(
+    val job: DrawJob?,
     val createAccount: () -> Unit,
     val subscribe: () -> Unit,
     val openPlan: () -> Unit,
@@ -756,7 +764,15 @@ private fun ColumnScope.DraftContent(
             val input = understoodGoalsInput(understanding.value, room, draft.timeZone)
             val choice = draft.copy(activeGoalsLeft = room).offersChoice(understanding.value.goals) && !draft.materialUnread()
             val goal = understanding.value.goals.firstOrNull()
-            if (choice && !vm.editsCard && goal != null) {
+            // A goal that names a job a company lists here offers that job's own plan first, until the learner puts it aside.
+            var jobAside by rememberSaveable(draft.id.toString()) { mutableStateOf(false) }
+            val job =
+                understanding.value.goals
+                    .singleOrNull()
+                    ?.job
+            if (job != null && actions.job != null && !jobAside && !vm.editsCard && confirmed == null) {
+                actions.job.invoke(this, job) { jobAside = true }
+            } else if (choice && !jobAside && !vm.editsCard && goal != null) {
                 val shownError = vm.creationError?.takeUnless { it.lifted() }
                 val plusLimit =
                     listOfNotNull((shownError as? GoalError.Limit)?.reason, upFront.takeIf { it != GoalLimitReason.ActiveGoals })
@@ -794,7 +810,7 @@ private fun ColumnScope.DraftContent(
                     onCreateAccount = actions.createAccount,
                     onSubscribe = actions.subscribe,
                     onOpenPlan = actions.openPlan,
-                    onDone = { vm.editCard(false) }.takeIf { choice },
+                    onDone = { vm.editCard(false) }.takeIf { choice && !jobAside },
                 )
             }
         }

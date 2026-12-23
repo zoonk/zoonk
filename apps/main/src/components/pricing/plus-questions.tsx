@@ -1,14 +1,10 @@
 import { getFeatureNames } from "@/components/marketing/marketing-names";
 import { CheckItem } from "@/components/public/check-mark";
-import {
-  DISCLOSURE_ANSWER_CLASS,
-  DISCLOSURE_LINK_CLASS,
-  PublicDisclosure,
-  renderHelpLink,
-} from "@/components/public/public-disclosure";
+import { DISCLOSURE_LINK_CLASS, renderHelpLink } from "@/components/public/help-link";
 import { QuestionsHeading } from "@/components/public/questions-heading";
-import { LegalLink } from "@/i18n/navigation";
 import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
+import { LegalLink } from "@zoonk/learner-web/i18n/navigation";
+import { DISCLOSURE_ANSWER_CLASS, Disclosure } from "@zoonk/ui/components/disclosure";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
@@ -100,11 +96,11 @@ export async function PlusQuestionItems({
 
   return (
     <>
-      <PublicDisclosure open={firstOpen} summary={t("What’s free?")}>
+      <Disclosure open={firstOpen} summary={t("What’s free?")}>
         <FreePlanAnswer viewerState={viewerState} />
-      </PublicDisclosure>
+      </Disclosure>
 
-      <PublicDisclosure summary={t("Is Plus really unlimited?")}>
+      <Disclosure summary={t("Is Plus really unlimited?")}>
         <p className={DISCLOSURE_ANSWER_CLASS}>
           {t.rich(
             "For normal study, yes. Lessons, goals and {tutor} only have limits that stop bots and automated tools. {calls} has daily and monthly limits, higher than on Free. <link>Read our fair use policy</link>.",
@@ -115,9 +111,9 @@ export async function PlusQuestionItems({
             },
           )}
         </p>
-      </PublicDisclosure>
+      </Disclosure>
 
-      <PublicDisclosure summary={t("What happens if I cancel?")}>
+      <Disclosure summary={t("What happens if I cancel?")}>
         <p className={DISCLOSURE_ANSWER_CLASS}>
           {t({
             description:
@@ -126,16 +122,16 @@ export async function PlusQuestionItems({
               "You keep Plus until the end of the period you already paid for. Then you’re back to free, and your goals and progress stay with you.",
           })}
         </p>
-      </PublicDisclosure>
+      </Disclosure>
 
-      <PublicDisclosure summary={t("Can I get a refund?")}>
+      <Disclosure summary={t("Can I get a refund?")}>
         <p className={DISCLOSURE_ANSWER_CLASS}>
           {t.rich(
             "<link>Write to us</link> and we’ll look into it. Purchases in the App Store or Google Play follow Apple’s or Google’s refund rules.",
             { link: renderHelpLink },
           )}
         </p>
-      </PublicDisclosure>
+      </Disclosure>
     </>
   );
 }

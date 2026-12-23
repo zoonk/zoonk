@@ -257,7 +257,12 @@ export function ChartVisualView({
       {!sideways && <PlotKey entries={layout.labels.key} />}
       <ChartData visual={visual} />
 
-      <DataNote source={visual.source} url={visual.sourceUrl} />
+      <DataNote
+        fileId={visual.fileId}
+        fileName={visual.fileName}
+        source={visual.source}
+        url={visual.sourceUrl}
+      />
     </ChartFigure>
   );
 }

@@ -313,6 +313,7 @@ private fun learnerGroups(
                 SearchAction.Open(AppRoute.MindMaps()),
                 PlaceIcon.MindMaps.icon,
             ).takeIf { places?.mindMaps == true },
+            brandsItem(),
             SearchItem(
                 "stats",
                 stringResource(R.string.navigation_statistics),
@@ -378,6 +379,7 @@ private fun visitorPages(
         listOf(
             SearchItem("home", stringResource(R.string.search_home), SearchAction.ShowTab(AppTab.Today), R.drawable.ic_home),
             SearchItem("courses", stringResource(R.string.catalog_title), SearchAction.Open(AppRoute.Catalog()), R.drawable.ic_grid_view),
+            brandsItem(),
             SearchItem("start", stringResource(R.string.search_start_goal), SearchAction.Open(AppRoute.StartGoal()), R.drawable.ic_add),
         ) + (if (searching) settings else emptyList()) +
             listOf(
@@ -390,6 +392,10 @@ private fun visitorPages(
                 SearchItem("login", stringResource(R.string.search_log_in), SearchAction.Open(AppRoute.Login), R.drawable.ic_login),
             ),
     )
+
+@Composable
+private fun brandsItem() =
+    SearchItem("brands", stringResource(R.string.navigation_brands), SearchAction.Open(AppRoute.Brands), PlaceIcon.Brands.icon)
 
 @Composable
 private fun settingsItems(isLoggedIn: Boolean): List<SearchItem> {

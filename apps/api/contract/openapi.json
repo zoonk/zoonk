@@ -24849,6 +24849,1601 @@
         }
       }
     },
+    "/brands": {
+      "get": {
+        "description": "Companies that subscribe, then brands with a public course Zoonk wrote about their products, each group by name.",
+        "operationId": "listBrands",
+        "security": [],
+        "summary": "List brands",
+        "tags": [
+          "Brands"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "language",
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 10,
+              "description": "The person's app language",
+              "example": "en"
+            },
+            "required": true,
+            "description": "The person's app language"
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "description": "Pagination cursor",
+              "type": "string"
+            },
+            "description": "Pagination cursor"
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 50,
+              "description": "Results per page",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "description": "Results per page"
+          },
+          {
+            "in": "query",
+            "name": "query",
+            "schema": {
+              "description": "Words in a brand's name or one of its products' names",
+              "type": "string",
+              "maxLength": 200
+            },
+            "description": "Words in a brand's name or one of its products' names"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of brands",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/brands/{brandSlug}": {
+      "get": {
+        "description": "A brand's public profile. One whose page nobody has claimed is found only when Zoonk has a public course about its products in this language, and a page taken down never is.",
+        "operationId": "getBrand",
+        "security": [],
+        "summary": "Get a brand",
+        "tags": [
+          "Brands"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brandSlug",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The company's name in its address"
+            },
+            "required": true,
+            "description": "The company's name in its address"
+          },
+          {
+            "in": "query",
+            "name": "language",
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 10,
+              "description": "The person's app language",
+              "example": "en"
+            },
+            "required": true,
+            "description": "The person's app language"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The brand",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandProfile"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/brands/{brandSlug}/openings": {
+      "get": {
+        "description": "The jobs a company takes applications for now, by title.",
+        "operationId": "listBrandOpenings",
+        "security": [],
+        "summary": "List a company's jobs",
+        "tags": [
+          "Brands"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brandSlug",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The company's name in its address"
+            },
+            "required": true,
+            "description": "The company's name in its address"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The company's open jobs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandOpeningList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/brands/{brandSlug}/openings/{openingSlug}": {
+      "get": {
+        "description": "One of a company's jobs. A closed one is still found, since people may be preparing for it.",
+        "operationId": "getBrandOpening",
+        "security": [],
+        "summary": "Get a company's job",
+        "tags": [
+          "Brands"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brandSlug",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The company's name in its address"
+            },
+            "required": true,
+            "description": "The company's name in its address"
+          },
+          {
+            "in": "path",
+            "name": "openingSlug",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The job's name in its address"
+            },
+            "required": true,
+            "description": "The job's name in its address"
+          },
+          {
+            "in": "query",
+            "name": "language",
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 10,
+              "description": "The person's app language",
+              "example": "en"
+            },
+            "required": true,
+            "description": "The person's app language"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The job",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandOpening"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/brands/{brandSlug}/openings/{openingSlug}/goals": {
+      "post": {
+        "description": "Starts the plan that prepares the person for a job, or opens the one they have: up to 10 lessons, first on how the company works, then on what the job asks for, ending in a practice interview. It becomes their current goal. The company sees that they're preparing, never what they answer. It counts against the goal limits.",
+        "operationId": "createBrandOpeningGoal",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Prepare for a company's job",
+        "tags": [
+          "Brands"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brandSlug",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The company's name in its address"
+            },
+            "required": true,
+            "description": "The company's name in its address"
+          },
+          {
+            "in": "path",
+            "name": "openingSlug",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The job's name in its address"
+            },
+            "required": true,
+            "description": "The job's name in its address"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpeningPlanInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The plan already under way",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandPlan"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "The plan it started",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandPlan"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "`PLUS_REQUIRED`: the company doesn't pay for this (`isPaidByCompany`), so it takes the person's own Plus",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A guest is asked to create a free account, where their work moves: their own cap is used (`USAGE_LIMIT_REACHED` with `details.limit`), or the day's AI budget all guests share is spent (`SIGN_UP_REQUIRED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`CONSENT_NEEDED`: the person hasn't accepted what the company in `details.brandSlug` sees about them. Ask once, then send `agreed`; a company's own site sends them to /continue on zoonk.com instead. `OPENING_CLOSED`: the company closed the job. Nothing is started",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/brands": {
+      "get": {
+        "description": "The brands the person follows, newest news first, and the others they could.",
+        "operationId": "listFollowedBrands",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "List followed brands",
+        "tags": [
+          "Brands"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "language",
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 10,
+              "description": "The person's app language",
+              "example": "en"
+            },
+            "required": true,
+            "description": "The person's app language"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The person's brands",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowedBrandList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/brands/news": {
+      "get": {
+        "description": "One new thing from a followed brand, until it's opened or a week old.",
+        "operationId": "getFollowedBrandNews",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Get what's new from followed brands",
+        "tags": [
+          "Brands"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "language",
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 10,
+              "description": "The person's app language",
+              "example": "en"
+            },
+            "required": true,
+            "description": "The person's app language"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The newest news, or null",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowedBrandNews"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/brands/sharing": {
+      "get": {
+        "description": "Companies the person agreed to share their details with, on a company's site or by following it. A company that stopped paying is included, since it sees them again once it pays. Not available on a company's site.",
+        "operationId": "listSharedCompanies",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "List companies the person shares with",
+        "tags": [
+          "Brands"
+        ],
+        "responses": {
+          "200": {
+            "description": "The companies",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedCompanyList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/brands/{brandId}/follow": {
+      "delete": {
+        "description": "Stops following. A company that saw the person only as a follower no longer sees them.",
+        "operationId": "unfollowBrand",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Unfollow a brand",
+        "tags": [
+          "Brands"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brandId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Brand ID"
+            },
+            "required": true,
+            "description": "Brand ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Not followed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandFollow"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "description": "Whether the person follows this brand.",
+        "operationId": "getBrandFollow",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Get a brand follow",
+        "tags": [
+          "Brands"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brandId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Brand ID"
+            },
+            "required": true,
+            "description": "Brand ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The person's follow",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandFollowState"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "description": "Follows a brand. A company that subscribes sees the name and email of an account that follows it, so without `agreed` the first follow answers 409 and saves nothing. Guests share neither and never need it.",
+        "operationId": "followBrand",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Follow a brand",
+        "tags": [
+          "Brands"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brandId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Brand ID"
+            },
+            "required": true,
+            "description": "Brand ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FollowBrandInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Followed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandFollow"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`AGREEMENT_NEEDED`: send `agreed` once the person accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/brands/{brandId}/news-views": {
+      "post": {
+        "description": "Records that the person opened what's new from a brand they follow.",
+        "operationId": "createBrandNewsView",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Mark a brand's news as opened",
+        "tags": [
+          "Brands"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brandId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Brand ID"
+            },
+            "required": true,
+            "description": "Brand ID"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Recorded"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/brands/{brandId}/sharing": {
+      "delete": {
+        "description": "Takes back everything the person agreed to with this company: it stops seeing them at once, they stop following it, and they're logged out of its own address. Their plans stay. Safe to repeat. Not available on a company's site.",
+        "operationId": "stopSharingWithCompany",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Stop sharing with a company",
+        "tags": [
+          "Brands"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brandId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Brand ID"
+            },
+            "required": true,
+            "description": "Brand ID"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No longer shared"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/brand-requests/{requestId}": {
+      "get": {
+        "description": "What a person brought to a company's page, as it stands. Only they can read it, and on a company's own site only the requests made to that company exist.",
+        "operationId": "getBrandRequest",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Get a request to a company",
+        "tags": [
+          "Brands"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "requestId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "What a person brought to a company's page"
+            },
+            "required": true,
+            "description": "What a person brought to a company's page"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandRequest"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/brand-requests/{requestId}/generations": {
+      "post": {
+        "description": "Reads a request again after its reading failed, or starts a reading that never started. One still being read is followed instead (202 with its `generationId`), and one already understood needs none (200). Reading a failed one again is one of the person's small AI calls.",
+        "operationId": "createBrandRequestGeneration",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Read a request to a company again",
+        "tags": [
+          "Brands"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "requestId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "What a person brought to a company's page"
+            },
+            "required": true,
+            "description": "What a person brought to a company's page"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Already understood",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandRequest"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "A run is reading it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandRequest"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "A free learner reached today's AI budget (`USAGE_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A guest is asked to create a free account, where their work moves: their own cap is used (`USAGE_LIMIT_REACHED` with `details.limit`), or the day's AI budget all guests share is spent (`SIGN_UP_REQUIRED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`SLOW_DOWN`: try again after `Retry-After`; or a Plus learner reached today's AI budget (`USAGE_LIMIT_REACHED`), back tomorrow",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/brand-requests/{requestId}/goals": {
+      "post": {
+        "description": "Starts the plan of a request the company can help with: 4 to 10 lessons that use what it offers. When a file came with it, or its first lesson isn't written yet, the plan opens on a short lesson about the person's own case, which only they can see. The goal belongs to that company. Started on a company's own site it's current only there; started anywhere else it becomes the person's current goal. The same problem brought again opens the plan already under way there (200), with a new opening when it came with a file. Guests can call it. It counts against the goal limits.",
+        "operationId": "createBrandRequestGoal",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Start the plan of a request to a company",
+        "tags": [
+          "Brands"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "requestId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "What a person brought to a company's page"
+            },
+            "required": true,
+            "description": "What a person brought to a company's page"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BrandPlanInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The plan already under way",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandPlan"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "The plan it started",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandPlan"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A guest is asked to create a free account, where their work moves: their own cap is used (`USAGE_LIMIT_REACHED` with `details.limit`), or the day's AI budget all guests share is spent (`SIGN_UP_REQUIRED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`CONSENT_NEEDED`: an account hasn't accepted what the company in `details.brandSlug` sees about them. Ask once, then send `agreed`; a company's own site sends them to /continue on zoonk.com instead. Nothing is started",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request isn't one the company can help with, so it has no plan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/brands/{brandSlug}/requests": {
+      "post": {
+        "description": "Saves what a person brings to a company's page, words, files or a problem the page suggests, and starts reading it (202): stream GET /generations/{generationId}/events, then read the request again. A suggested problem is understood at once (201), with nothing charged. The same words and files sent again while they're being read answer with that request, read once. A page nobody has claimed answers only from its own site, opened with its private link; from anywhere else, once taken down, or for another company than the site's, it answers 404. Reading is one of the person's small AI calls. Guests can call it.",
+        "operationId": "createBrandRequest",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Bring a problem to a company",
+        "tags": [
+          "Brands"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brandSlug",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The company's name in its address"
+            },
+            "required": true,
+            "description": "The company's name in its address"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BrandRequestInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Understood at once",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandRequest"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Saved; a run is reading it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandRequest"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "A free learner reached today's AI budget (`USAGE_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A guest is asked to create a free account, where their work moves: their own cap is used (`USAGE_LIMIT_REACHED` with `details.limit`), or the day's AI budget all guests share is spent (`SIGN_UP_REQUIRED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`MATERIAL_UNAVAILABLE`: ids in `sourceIds` name none of the person's uploads, listed in `details.sourceIds`. Nothing is saved or charged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`SLOW_DOWN`: try again after `Retry-After`; or a Plus learner reached today's AI budget (`USAGE_LIMIT_REACHED`), back tomorrow",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/onboarding-missions": {
       "get": {
         "description": "The signed-in learner's onboarding missions (guests included), with where each open step leads for their current goal. Reading changes nothing.",
@@ -35139,6 +36734,93 @@
         ],
         "additionalProperties": false
       },
+      "OpeningPlanInput": {
+        "type": "object",
+        "properties": {
+          "agreed": {
+            "description": "The person accepted what the company sees about them, after `CONSENT_NEEDED` made the app ask. Kept for good. Ignored on a company's own site, which can't accept for them",
+            "type": "boolean"
+          },
+          "language": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 10,
+            "description": "The person's app language. One the company doesn't offer gets its main one"
+          },
+          "timeZone": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "language"
+        ],
+        "additionalProperties": false
+      },
+      "FollowBrandInput": {
+        "type": "object",
+        "properties": {
+          "agreed": {
+            "description": "The person accepted that the company sees their name and email",
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "BrandPlanInput": {
+        "type": "object",
+        "properties": {
+          "agreed": {
+            "description": "The person accepted what the company sees about them, after `CONSENT_NEEDED` made the app ask. Kept for good. Ignored on a company's own site, which can't accept for them",
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "BrandRequestInput": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10,
+            "description": "The person's app language. One the company doesn't offer gets its main one"
+          },
+          "problemId": {
+            "description": "A problem the page suggests, understood at once with nothing read",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "replacing": {
+            "description": "The person's earlier request this one corrects. It's removed unless a plan came from it",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "sourceIds": {
+            "description": "The person's own uploads, read with the words. Nobody else can open them",
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          "timeZone": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "words": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "language"
+        ]
+      },
       "OnboardingMissionSkipsInput": {
         "type": "object",
         "properties": {
@@ -41409,6 +43091,18 @@
                         "$ref": "#/components/schemas/VisualDrawnFrom"
                       }
                     ]
+                  },
+                  "fileId": {
+                    "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "fileName": {
+                    "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+                    "nullable": true,
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -41511,6 +43205,18 @@
                         "$ref": "#/components/schemas/VisualDrawnFrom"
                       }
                     ]
+                  },
+                  "fileId": {
+                    "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "fileName": {
+                    "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+                    "nullable": true,
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -41699,6 +43405,18 @@
                         "$ref": "#/components/schemas/VisualDrawnFrom"
                       }
                     ]
+                  },
+                  "fileId": {
+                    "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "fileName": {
+                    "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+                    "nullable": true,
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -41864,6 +43582,18 @@
                     "$ref": "#/components/schemas/VisualDrawnFrom"
                   }
                 ]
+              },
+              "fileId": {
+                "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+                "nullable": true,
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "fileName": {
+                "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+                "nullable": true,
+                "type": "string"
               }
             },
             "required": [
@@ -41966,6 +43696,18 @@
                     "$ref": "#/components/schemas/VisualDrawnFrom"
                   }
                 ]
+              },
+              "fileId": {
+                "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+                "nullable": true,
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "fileName": {
+                "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+                "nullable": true,
+                "type": "string"
               }
             },
             "required": [
@@ -42154,6 +43896,18 @@
                     "$ref": "#/components/schemas/VisualDrawnFrom"
                   }
                 ]
+              },
+              "fileId": {
+                "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+                "nullable": true,
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "fileName": {
+                "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+                "nullable": true,
+                "type": "string"
               }
             },
             "required": [
@@ -43654,7 +45408,7 @@
         "properties": {
           "alternative": {
             "nullable": true,
-            "description": "Something ready to do instead of waiting: the plan's next written lesson, or due reviews. Null when the lesson is ready or nothing else is",
+            "description": "Something ready to do instead of waiting: the plan's next written lesson, practice on what they just read, or due reviews. Null when the lesson is ready or nothing else is",
             "allOf": [
               {
                 "$ref": "#/components/schemas/ReadyAlternative"
@@ -54075,7 +55829,7 @@
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991,
-            "description": "When the summary changes without a write: the active goal's next local midnight, a midnight that changes a goal's days left, the UTC allowance reset, the end of a day carried over from the night before, the subscription's next change or the session's end"
+            "description": "When the summary changes without a write: the active goal's next local midnight, a midnight that changes a goal's days left, the UTC allowance reset, the end of a day carried over from the night before, the subscription's next change, a goal's `company.lessonsBackAt` or the session's end"
           },
           "places": {
             "type": "object",
@@ -54329,6 +56083,15 @@
               }
             ]
           },
+          "company": {
+            "nullable": true,
+            "description": "The company whose plan the goal is; null for a goal of the learner's own, and once the company's page is taken down",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LearnerSummaryCompany"
+              }
+            ]
+          },
           "readingScript": {
             "nullable": true,
             "description": "The script the learner reads the language in, which every text of the language they receive is written in; null for a language written one way",
@@ -54467,6 +56230,7 @@
           "languageCountry",
           "suggested",
           "audience",
+          "company",
           "readingScript",
           "scriptChoices",
           "courseChapterId",
@@ -54486,6 +56250,42 @@
           "targetLanguage",
           "targetRegion",
           "title"
+        ],
+        "additionalProperties": false
+      },
+      "LearnerSummaryCompany": {
+        "type": "object",
+        "properties": {
+          "color": {
+            "nullable": true,
+            "description": "`#rrggbb`, behind its initials when it has no `logo`",
+            "type": "string"
+          },
+          "lessonsBackAt": {
+            "nullable": true,
+            "description": "When the company pays for this goal's lessons again, in milliseconds since the epoch. Null unless its month's limit is what stopped it; until then the goal's lessons are on the learner's own plan",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "logo": {
+            "nullable": true,
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string",
+            "description": "Its name in its addresses, as `GET /brands/{brandSlug}` takes it"
+          }
+        },
+        "required": [
+          "color",
+          "lessonsBackAt",
+          "logo",
+          "name",
+          "slug"
         ],
         "additionalProperties": false
       },
@@ -66905,6 +68705,18 @@
                                 "$ref": "#/components/schemas/VisualDrawnFrom"
                               }
                             ]
+                          },
+                          "fileId": {
+                            "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+                            "nullable": true,
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "fileName": {
+                            "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+                            "nullable": true,
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -67007,6 +68819,18 @@
                                 "$ref": "#/components/schemas/VisualDrawnFrom"
                               }
                             ]
+                          },
+                          "fileId": {
+                            "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+                            "nullable": true,
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "fileName": {
+                            "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+                            "nullable": true,
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -67195,6 +69019,18 @@
                                 "$ref": "#/components/schemas/VisualDrawnFrom"
                               }
                             ]
+                          },
+                          "fileId": {
+                            "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+                            "nullable": true,
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "fileName": {
+                            "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+                            "nullable": true,
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -71621,6 +73457,18 @@
                                 "$ref": "#/components/schemas/VisualDrawnFrom"
                               }
                             ]
+                          },
+                          "fileId": {
+                            "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+                            "nullable": true,
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "fileName": {
+                            "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+                            "nullable": true,
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -71723,6 +73571,18 @@
                                 "$ref": "#/components/schemas/VisualDrawnFrom"
                               }
                             ]
+                          },
+                          "fileId": {
+                            "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+                            "nullable": true,
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "fileName": {
+                            "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+                            "nullable": true,
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -71911,6 +73771,18 @@
                                 "$ref": "#/components/schemas/VisualDrawnFrom"
                               }
                             ]
+                          },
+                          "fileId": {
+                            "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+                            "nullable": true,
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "fileName": {
+                            "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+                            "nullable": true,
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -72319,6 +74191,18 @@
                                     "$ref": "#/components/schemas/VisualDrawnFrom"
                                   }
                                 ]
+                              },
+                              "fileId": {
+                                "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+                                "nullable": true,
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "fileName": {
+                                "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+                                "nullable": true,
+                                "type": "string"
                               }
                             },
                             "required": [
@@ -72421,6 +74305,18 @@
                                     "$ref": "#/components/schemas/VisualDrawnFrom"
                                   }
                                 ]
+                              },
+                              "fileId": {
+                                "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+                                "nullable": true,
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "fileName": {
+                                "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+                                "nullable": true,
+                                "type": "string"
                               }
                             },
                             "required": [
@@ -72609,6 +74505,18 @@
                                     "$ref": "#/components/schemas/VisualDrawnFrom"
                                   }
                                 ]
+                              },
+                              "fileId": {
+                                "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+                                "nullable": true,
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "fileName": {
+                                "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+                                "nullable": true,
+                                "type": "string"
                               }
                             },
                             "required": [
@@ -72786,6 +74694,18 @@
                                     "$ref": "#/components/schemas/VisualDrawnFrom"
                                   }
                                 ]
+                              },
+                              "fileId": {
+                                "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+                                "nullable": true,
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "fileName": {
+                                "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+                                "nullable": true,
+                                "type": "string"
                               }
                             },
                             "required": [
@@ -72888,6 +74808,18 @@
                                     "$ref": "#/components/schemas/VisualDrawnFrom"
                                   }
                                 ]
+                              },
+                              "fileId": {
+                                "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+                                "nullable": true,
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "fileName": {
+                                "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+                                "nullable": true,
+                                "type": "string"
                               }
                             },
                             "required": [
@@ -73076,6 +75008,18 @@
                                     "$ref": "#/components/schemas/VisualDrawnFrom"
                                   }
                                 ]
+                              },
+                              "fileId": {
+                                "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+                                "nullable": true,
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "fileName": {
+                                "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+                                "nullable": true,
+                                "type": "string"
                               }
                             },
                             "required": [
@@ -73759,6 +75703,18 @@
                                 "$ref": "#/components/schemas/VisualDrawnFrom"
                               }
                             ]
+                          },
+                          "fileId": {
+                            "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+                            "nullable": true,
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "fileName": {
+                            "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+                            "nullable": true,
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -73861,6 +75817,18 @@
                                 "$ref": "#/components/schemas/VisualDrawnFrom"
                               }
                             ]
+                          },
+                          "fileId": {
+                            "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+                            "nullable": true,
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "fileName": {
+                            "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+                            "nullable": true,
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -74049,6 +76017,18 @@
                                 "$ref": "#/components/schemas/VisualDrawnFrom"
                               }
                             ]
+                          },
+                          "fileId": {
+                            "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+                            "nullable": true,
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "fileName": {
+                            "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+                            "nullable": true,
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -74393,6 +76373,18 @@
                                 "$ref": "#/components/schemas/VisualDrawnFrom"
                               }
                             ]
+                          },
+                          "fileId": {
+                            "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+                            "nullable": true,
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "fileName": {
+                            "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+                            "nullable": true,
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -74495,6 +76487,18 @@
                                 "$ref": "#/components/schemas/VisualDrawnFrom"
                               }
                             ]
+                          },
+                          "fileId": {
+                            "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+                            "nullable": true,
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "fileName": {
+                            "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+                            "nullable": true,
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -74683,6 +76687,18 @@
                                 "$ref": "#/components/schemas/VisualDrawnFrom"
                               }
                             ]
+                          },
+                          "fileId": {
+                            "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+                            "nullable": true,
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "fileName": {
+                            "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+                            "nullable": true,
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -91506,6 +93522,10 @@
             "type": "boolean",
             "description": "False while the planner is building the plan"
           },
+          "shareable": {
+            "description": "Whether the plan has a link anyone can open. False for a course only a company's team may open; missing means true",
+            "type": "boolean"
+          },
           "steering": {
             "type": "object",
             "properties": {
@@ -96064,6 +98084,18 @@
                         "$ref": "#/components/schemas/VisualDrawnFrom"
                       }
                     ]
+                  },
+                  "fileId": {
+                    "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "fileName": {
+                    "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+                    "nullable": true,
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -96166,6 +98198,18 @@
                         "$ref": "#/components/schemas/VisualDrawnFrom"
                       }
                     ]
+                  },
+                  "fileId": {
+                    "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "fileName": {
+                    "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+                    "nullable": true,
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -96354,6 +98398,18 @@
                         "$ref": "#/components/schemas/VisualDrawnFrom"
                       }
                     ]
+                  },
+                  "fileId": {
+                    "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "fileName": {
+                    "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+                    "nullable": true,
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -99990,6 +102046,16 @@
               "$ref": "#/components/schemas/InstrumentChoice"
             }
           },
+          "job": {
+            "default": null,
+            "description": "Learn goals only: the open job the words name (“support engineer at Acme”), when the company has a page here and its name is its proven website's. Its own plan starts with POST /brands/{brandSlug}/openings/{openingSlug}/goals, by the company's and the opening's slugs; POST /goals starts an ordinary one. Null otherwise",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NamedOpening"
+              }
+            ]
+          },
           "languageAim": {
             "default": null,
             "description": "Language goals only: the level the words aim for and the aims the card offers instead. Edit it with field targetScore set to one of the choices' aims; null for other goals",
@@ -100063,6 +102129,7 @@
           "draft",
           "examDates",
           "instrumentChoices",
+          "job",
           "languageAim",
           "regionChoices",
           "scriptChoices",
@@ -100123,6 +102190,107 @@
           "registrationClosed",
           "sitting",
           "source"
+        ],
+        "additionalProperties": false
+      },
+      "NamedOpening": {
+        "type": "object",
+        "properties": {
+          "company": {
+            "type": "object",
+            "properties": {
+              "color": {
+                "nullable": true,
+                "type": "string"
+              },
+              "domain": {
+                "type": "string",
+                "description": "The website the company proved is its own, unlike its name, which it writes itself"
+              },
+              "logo": {
+                "nullable": true,
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "slug": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "color",
+              "domain",
+              "logo",
+              "name",
+              "slug"
+            ],
+            "additionalProperties": false
+          },
+          "opening": {
+            "$ref": "#/components/schemas/BrandOpening"
+          }
+        },
+        "required": [
+          "company",
+          "opening"
+        ],
+        "additionalProperties": false
+      },
+      "BrandOpening": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "place": {
+            "nullable": true,
+            "description": "Where the job is, or where a remote one takes people from, as the company writes it",
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "team": {
+            "nullable": true,
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "description": "The job's title, as the company writes it"
+          },
+          "applyUrl": {
+            "type": "string",
+            "description": "The company's own page to apply on"
+          },
+          "asks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "What the posting asks for, in the language asked for, or empty until it's been read in it"
+          },
+          "isOpen": {
+            "type": "boolean",
+            "description": "False once the company closed it. Plans people started from it stay"
+          },
+          "isPaidByCompany": {
+            "type": "boolean",
+            "description": "The company pays for everyone who prepares for its jobs. Otherwise it takes the person's own Plus"
+          }
+        },
+        "required": [
+          "id",
+          "place",
+          "slug",
+          "team",
+          "title",
+          "applyUrl",
+          "asks",
+          "isOpen",
+          "isPaidByCompany"
         ],
         "additionalProperties": false
       },
@@ -101088,6 +103256,755 @@
         "required": [
           "revision",
           "sources"
+        ],
+        "additionalProperties": false
+      },
+      "BrandList": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BrandSummary"
+            }
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/Pagination"
+          }
+        },
+        "required": [
+          "data",
+          "pagination"
+        ],
+        "additionalProperties": false
+      },
+      "BrandSummary": {
+        "type": "object",
+        "properties": {
+          "color": {
+            "nullable": true,
+            "description": "The company's own color, as `#rrggbb`",
+            "type": "string"
+          },
+          "domain": {
+            "nullable": true,
+            "description": "The website the company proved is its own, such as `acme.com`, unlike its name, which it writes itself. Null for a `zoonk` brand.",
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/BrandKind"
+          },
+          "line": {
+            "nullable": true,
+            "description": "What the company offers, in the language asked for. Null for a `zoonk` brand.",
+            "type": "string"
+          },
+          "logo": {
+            "nullable": true,
+            "description": "Null for a `zoonk` brand",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "color",
+          "domain",
+          "id",
+          "kind",
+          "line",
+          "logo",
+          "name",
+          "slug"
+        ],
+        "additionalProperties": false
+      },
+      "BrandKind": {
+        "type": "string",
+        "enum": [
+          "company",
+          "zoonk"
+        ],
+        "description": "`company` when the brand runs its own page, `zoonk` when Zoonk wrote courses about its products and the brand has no part in them"
+      },
+      "BrandProfile": {
+        "type": "object",
+        "properties": {
+          "color": {
+            "nullable": true,
+            "description": "The company's own color, as `#rrggbb`",
+            "type": "string"
+          },
+          "domain": {
+            "nullable": true,
+            "description": "The website the company proved is its own, such as `acme.com`, unlike its name, which it writes itself. Null for a `zoonk` brand.",
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/BrandKind"
+          },
+          "line": {
+            "nullable": true,
+            "description": "What the company offers, in the language asked for. Null for a `zoonk` brand.",
+            "type": "string"
+          },
+          "logo": {
+            "nullable": true,
+            "description": "Null for a `zoonk` brand",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "courses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "slug",
+                "title"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Courses about its products in the language asked for, newest first"
+          },
+          "example": {
+            "nullable": true,
+            "description": "The rest of a sentence that starts with \"I want to\": something its customers get done",
+            "type": "string"
+          },
+          "problems": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "title"
+              ],
+              "additionalProperties": false
+            },
+            "description": "What the company's page suggests. Its `id` is the `problemId` POST /brands/{brandSlug}/requests takes"
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "question": {
+            "nullable": true,
+            "description": "The question the company's page opens with. Null for a `zoonk` brand, and when the page isn't in the language asked for",
+            "type": "string"
+          },
+          "url": {
+            "nullable": true,
+            "description": "The company's own page, or null for a `zoonk` brand",
+            "type": "string"
+          }
+        },
+        "required": [
+          "color",
+          "domain",
+          "id",
+          "kind",
+          "line",
+          "logo",
+          "name",
+          "slug",
+          "courses",
+          "example",
+          "problems",
+          "products",
+          "question",
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "BrandOpeningList": {
+        "type": "object",
+        "properties": {
+          "openings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BrandOpeningSummary"
+            }
+          }
+        },
+        "required": [
+          "openings"
+        ],
+        "additionalProperties": false
+      },
+      "BrandOpeningSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "place": {
+            "nullable": true,
+            "description": "Where the job is, or where a remote one takes people from, as the company writes it",
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "team": {
+            "nullable": true,
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "description": "The job's title, as the company writes it"
+          }
+        },
+        "required": [
+          "id",
+          "place",
+          "slug",
+          "team",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "BrandPlan": {
+        "type": "object",
+        "properties": {
+          "generationId": {
+            "nullable": true,
+            "description": "The run preparing the plan: stream GET /generations/{generationId}/events until `goalReady`. `firstLessonReady` carries the lesson the plan opens on. Null when its start failed: POST /goals/{goalId}/generations starts it",
+            "type": "string"
+          },
+          "goalId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "generationId",
+          "goalId"
+        ],
+        "additionalProperties": false
+      },
+      "FollowedBrandList": {
+        "type": "object",
+        "properties": {
+          "following": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FollowedBrand"
+            }
+          },
+          "more": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FollowableBrand"
+            },
+            "description": "Brands the person doesn't follow, companies that subscribe first"
+          }
+        },
+        "required": [
+          "following",
+          "more"
+        ],
+        "additionalProperties": false
+      },
+      "FollowedBrand": {
+        "type": "object",
+        "properties": {
+          "color": {
+            "nullable": true,
+            "description": "The company's own color, as `#rrggbb`",
+            "type": "string"
+          },
+          "domain": {
+            "nullable": true,
+            "description": "The website the company proved is its own, such as `acme.com`, unlike its name, which it writes itself. Null for a `zoonk` brand.",
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/BrandKind"
+          },
+          "line": {
+            "nullable": true,
+            "description": "What the company offers, in the language asked for. Null for a `zoonk` brand.",
+            "type": "string"
+          },
+          "logo": {
+            "nullable": true,
+            "description": "Null for a `zoonk` brand",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "isNew": {
+            "type": "boolean",
+            "description": "`news` came out after the person followed the brand, and they haven't opened it"
+          },
+          "news": {
+            "nullable": true,
+            "description": "The brand's newest course or release",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BrandNews"
+              }
+            ]
+          },
+          "productNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "What it makes, so a search on this list finds it by a product's name too"
+          }
+        },
+        "required": [
+          "color",
+          "domain",
+          "id",
+          "kind",
+          "line",
+          "logo",
+          "name",
+          "slug",
+          "isNew",
+          "news",
+          "productNames"
+        ],
+        "additionalProperties": false
+      },
+      "BrandNews": {
+        "type": "object",
+        "properties": {
+          "courseId": {
+            "nullable": true,
+            "description": "The course that teaches it, which its row opens, or null for a release no course teaches yet: the row then opens the brand",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "courseSlug": {
+            "nullable": true,
+            "description": "Its course's address, under the brand's `slug`",
+            "type": "string"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "courseId",
+          "courseSlug",
+          "publishedAt",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "FollowableBrand": {
+        "type": "object",
+        "properties": {
+          "color": {
+            "nullable": true,
+            "description": "The company's own color, as `#rrggbb`",
+            "type": "string"
+          },
+          "domain": {
+            "nullable": true,
+            "description": "The website the company proved is its own, such as `acme.com`, unlike its name, which it writes itself. Null for a `zoonk` brand.",
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/BrandKind"
+          },
+          "line": {
+            "nullable": true,
+            "description": "What the company offers, in the language asked for. Null for a `zoonk` brand.",
+            "type": "string"
+          },
+          "logo": {
+            "nullable": true,
+            "description": "Null for a `zoonk` brand",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "needsAgreement": {
+            "type": "boolean",
+            "description": "Following it shares the person's name and email with the company, which they haven't accepted yet. Following then needs `agreed`"
+          },
+          "productNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "What it makes, so a search on this list finds it by a product's name too"
+          }
+        },
+        "required": [
+          "color",
+          "domain",
+          "id",
+          "kind",
+          "line",
+          "logo",
+          "name",
+          "slug",
+          "needsAgreement",
+          "productNames"
+        ],
+        "additionalProperties": false
+      },
+      "FollowedBrandNews": {
+        "type": "object",
+        "properties": {
+          "brand": {
+            "nullable": true,
+            "description": "The followed brand with the newest thing of the last week they haven't opened",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FollowedBrand"
+              }
+            ]
+          }
+        },
+        "required": [
+          "brand"
+        ],
+        "additionalProperties": false
+      },
+      "SharedCompanyList": {
+        "type": "object",
+        "properties": {
+          "companies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SharedCompany"
+            },
+            "description": "By name"
+          }
+        },
+        "required": [
+          "companies"
+        ],
+        "additionalProperties": false
+      },
+      "SharedCompany": {
+        "type": "object",
+        "properties": {
+          "color": {
+            "nullable": true,
+            "description": "The company's own color, as `#rrggbb`",
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "logo": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "color",
+          "id",
+          "name",
+          "logo"
+        ],
+        "additionalProperties": false,
+        "description": "A company the person shares their details with"
+      },
+      "BrandFollow": {
+        "type": "object",
+        "properties": {
+          "following": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "following"
+        ],
+        "additionalProperties": false
+      },
+      "BrandFollowState": {
+        "type": "object",
+        "properties": {
+          "following": {
+            "type": "boolean"
+          },
+          "needsAgreement": {
+            "type": "boolean",
+            "description": "Following shares the person's name and email with the company, which they haven't accepted yet. Following then needs `agreed`"
+          }
+        },
+        "required": [
+          "following",
+          "needsAgreement"
+        ],
+        "additionalProperties": false
+      },
+      "BrandRequest": {
+        "type": "object",
+        "properties": {
+          "answer": {
+            "nullable": true,
+            "description": "The plan's name and its lessons' titles, in order. Null until they're named, and when there's nothing to plan",
+            "type": "object",
+            "properties": {
+              "lessons": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "lessons",
+              "title"
+            ],
+            "additionalProperties": false
+          },
+          "company": {
+            "type": "object",
+            "properties": {
+              "color": {
+                "nullable": true,
+                "type": "string"
+              },
+              "domain": {
+                "nullable": true,
+                "description": "The website the company proved is its own, such as `acme.com`, unlike its name, which it writes itself. Null while nobody has claimed its page.",
+                "type": "string"
+              },
+              "logo": {
+                "nullable": true,
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "slug": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "color",
+              "domain",
+              "logo",
+              "name",
+              "slug"
+            ],
+            "additionalProperties": false,
+            "description": "The company the request was brought to"
+          },
+          "fileLine": {
+            "nullable": true,
+            "description": "The one thing in the person's files that matters most for the need, with only numbers the files have. Null without one",
+            "type": "string"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "document",
+                    "photo",
+                    "table"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "kind"
+              ],
+              "additionalProperties": false
+            },
+            "description": "The files sent, in their order. Their ids go back in `sourceIds` with a corrected request"
+          },
+          "generationId": {
+            "nullable": true,
+            "description": "The run reading the request: stream GET /generations/{generationId}/events for `readGoal`, then `understandingReady`. Null for a suggested problem, which nothing reads, and until a run starts",
+            "type": "string"
+          },
+          "goalId": {
+            "nullable": true,
+            "description": "The plan this request started, or null before it has one",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "language": {
+            "type": "string",
+            "description": "The language it's answered in, always one the company offers"
+          },
+          "need": {
+            "nullable": true,
+            "description": "What the person wants to get done, in general words",
+            "type": "string"
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "imageUrl": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "line": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "imageUrl",
+                "line",
+                "name"
+              ],
+              "additionalProperties": false
+            },
+            "description": "What the company offers that helps, the most helpful first"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "beyond",
+              "failed",
+              "helps",
+              "reading",
+              "unclear",
+              "unsafe"
+            ],
+            "description": "`helps`: the company can help, and POST /brand-requests/{requestId}/goals starts the plan. `beyond`: nothing it offers helps. `unclear`: what's wanted can't be read from the words and files. `unsafe`: it isn't answered. `failed`: POST /brand-requests/{requestId}/generations reads it again"
+          },
+          "words": {
+            "type": "string",
+            "description": "What the person wrote, as they wrote it"
+          }
+        },
+        "required": [
+          "answer",
+          "company",
+          "fileLine",
+          "files",
+          "generationId",
+          "goalId",
+          "id",
+          "language",
+          "need",
+          "products",
+          "status",
+          "words"
         ],
         "additionalProperties": false
       },

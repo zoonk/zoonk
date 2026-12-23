@@ -1,5 +1,4 @@
 import "server-only";
-import { getCourseHref } from "@/data/courses/course-href";
 import { type CourseWithDetails, getCourse } from "@zoonk/core/courses/get-course-by-slug";
 import { getLibraryCourse } from "@zoonk/core/library/courses/get-library-course";
 import {
@@ -8,6 +7,7 @@ import {
 } from "@zoonk/core/library/routes/find-outline-route";
 import { decodeRouteParam } from "@zoonk/core/navigation/decode-route-param";
 import { isListedCourse } from "@zoonk/db";
+import { getCourseHref } from "@zoonk/learner-web/data/courses/course-href";
 
 export type LibraryOutline = NonNullable<Awaited<ReturnType<typeof getLibraryCourse>>>;
 type OutlineChapter = LibraryOutline["levels"][number]["chapters"][number];

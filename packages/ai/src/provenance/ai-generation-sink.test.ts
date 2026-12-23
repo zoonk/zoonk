@@ -53,4 +53,18 @@ describe(captureAiGeneration, () => {
     await expect(captureAiGeneration(generation)).resolves.toBeUndefined();
     expect(log).toHaveBeenCalledOnce();
   });
+
+  it("fails the caller when the record of a call a company pays for can't be saved", async () => {
+    stubProductionEnvironment();
+
+    registerAiGenerationSink("ai-calls", async () => {
+      throw new Error("The database is away");
+    });
+
+    await expect(captureAiGeneration(generation)).resolves.toBeUndefined();
+
+    await expect(
+      captureAiGeneration({ ...generation, context: { holdId: "hold-1" } }),
+    ).rejects.toThrow("The database is away");
+  });
 });

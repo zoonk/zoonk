@@ -14,6 +14,8 @@ import {
   mergePlannerLessons,
 } from "../../library/curriculum/chapter-taught-lessons";
 import { type LearnerExamBlueprint } from "../../library/exams/words/learner-exam";
+import { readQuestionBank } from "../../library/items/load-question-bank";
+import { type QuestionBank, getBankLessonFilter } from "../../library/items/question-bank";
 import { QUICK_LESSON_KEY_WHERE } from "../../library/quick-lessons/quick-lesson-identity";
 import { SECOND_TAKE_KEY_WHERE } from "../../library/second-takes/second-take-identity";
 import { type PlanGraph } from "../path/plan-state";
@@ -24,12 +26,14 @@ import { resolveMixedLessons } from "./mixed-chapter";
 import { type SkillCourses, getSkillCourses, pickSkillPlaces } from "./skill-courses";
 
 async function loadLessons({
+  bank,
   db,
   skillCourses,
   skillIds,
   userId,
   withToolChapters,
 }: {
+  bank: QuestionBank;
   db: TransactionClient;
   skillCourses: SkillCourses;
   skillIds: string[];
@@ -66,6 +70,7 @@ async function loadLessons({
       skillId: true,
     },
     where: {
+      AND: getBankLessonFilter(bank),
       lesson: {
         ...libraryRowsVisibleTo(userId),
         NOT: [
@@ -133,6 +138,7 @@ async function loadLessons({
 }
 
 export async function loadSkillLessons({
+  bank,
   blueprint,
   db = prisma,
   goal,
@@ -140,6 +146,7 @@ export async function loadSkillLessons({
   skillIds,
   userId,
 }: {
+  bank: QuestionBank;
   blueprint?: LearnerExamBlueprint | null;
   db?: TransactionClient;
   goal: Pick<Goal, "examBlueprintId" | "kind" | "language">;
@@ -150,8 +157,8 @@ export async function loadSkillLessons({
   const withToolChapters = await goalUsesTools(goal, blueprint, db);
 
   const [taught, chapterTaught] = await Promise.all([
-    loadLessons({ db, skillCourses, skillIds, userId, withToolChapters }),
-    loadChapterTaughtLessons({ db, skillCourses, skillIds, userId, withToolChapters }),
+    loadLessons({ bank, db, skillCourses, skillIds, userId, withToolChapters }),
+    loadChapterTaughtLessons({ bank, db, skillCourses, skillIds, userId, withToolChapters }),
   ]);
 
   return mergePlannerLessons({ chapterTaught, taught });
@@ -229,7 +236,22 @@ export async function loadGoalPlannerLessons({
     userId,
   });
 
-  const linked = await loadSkillLessons({ blueprint, db, goal, skillCourses, skillIds, userId });
+  const bank = await readQuestionBank({
+    graph,
+    primaryCourseId: goal.primaryCourseId,
+    tx: db,
+    viewerId: userId,
+  });
+
+  const linked = await loadSkillLessons({
+    bank,
+    blueprint,
+    db,
+    goal,
+    skillCourses,
+    skillIds,
+    userId,
+  });
 
   const lessons =
     goal.kind === "exam"
@@ -259,6 +281,7 @@ export async function loadGoalPlannerLessons({
 
   return withCourseLessonOrder({
     chapters,
+    endChapterId: source?.endChapterId,
     lessons,
     levels: source?.levels,
     startChapterId: source?.startChapterId ?? start?.chapterId ?? null,

@@ -110,6 +110,7 @@ function buildSystemPrompt(params: WriteLessonDraftParams): string {
       material: Boolean(params.material),
       noData: !params.data?.length,
       practitioner: Boolean(params.practitioner),
+      readersKnow: Boolean(params.readersKnow),
       shortAnswers: Boolean(params.shortAnswers),
       shortWriting: params.spec.screens.some(
         (screen) => screen.activityTemplate === SHORT_WRITING_TEMPLATE,
@@ -120,6 +121,7 @@ function buildSystemPrompt(params: WriteLessonDraftParams): string {
       spotAiMistake: params.spec.screens.some(
         (screen) => screen.activityTemplate === FIND_ERROR_TEMPLATE,
       ),
+      team: Boolean(params.team),
       usedSituations: Boolean(params.usedSituations?.length),
       writesTemplate: true,
     },

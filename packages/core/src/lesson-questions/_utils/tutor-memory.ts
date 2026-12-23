@@ -80,7 +80,7 @@ async function learnFromExchange({
     return [];
   }
 
-  const access = await findThreadSubject({ thread: question.thread, userId });
+  const access = await findThreadSubject({ learner: { userId }, thread: question.thread });
 
   if (access.status !== "ready") {
     return [];

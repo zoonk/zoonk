@@ -1,0 +1,2811 @@
+msgid ""
+msgstr ""
+"Language: ja\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @eloqnt/format-po\n"
+"X-Message-Key: msgctxt\n"
+
+#: src/app/[host]/[lang]/(app)/(company)/jobs/page.tsx
+#: src/app/[host]/[lang]/dashboard/jobs/[jobId]/edit/page.tsx
+#: src/app/[host]/[lang]/dashboard/jobs/[jobId]/page.tsx
+#: src/app/[host]/[lang]/dashboard/jobs/new/page.tsx
+#: src/app/[host]/[lang]/dashboard/jobs/page.tsx
+#: src/app/[host]/[lang]/dashboard/jobs/page/page.tsx
+#: src/components/company-home.tsx
+#: src/components/dashboard/dashboard-pages.ts
+msgctxt "9AcATF"
+msgid "Jobs"
+msgstr "採用情報"
+
+#: src/app/[host]/[lang]/(app)/(company)/news/page.tsx
+#: src/app/[host]/[lang]/(app)/(company)/products/[productSlug]/page.tsx
+#: src/components/company-home.tsx
+msgctxt "m_7Y4k"
+msgid "What’s new"
+msgstr "最新情報"
+
+#. Opens the newest thing a company released, from its list of what's new.
+#: src/app/[host]/[lang]/(app)/(company)/news/page.tsx
+msgctxt "dHYx3w"
+msgid "Try the newest"
+msgstr "最新の更新を見る"
+
+#: src/app/[host]/[lang]/(app)/(company)/products/[productSlug]/page.tsx
+#: src/app/[host]/[lang]/(app)/(company)/products/page.tsx
+#: src/components/company-home.tsx
+#: src/components/site-palette.tsx
+msgctxt "7NFfmz"
+msgid "Products"
+msgstr "製品"
+
+#: src/app/[host]/[lang]/(app)/(settings)/settings/privacy/stop-sharing-link.tsx
+msgctxt "Y5ADRe"
+msgid "Stop sharing with {brand}"
+msgstr "{brand}との共有を停止"
+
+#: src/app/[host]/[lang]/(preview)/dashboard/courses/[courseId]/[lessonId]/try/page.tsx
+msgctxt "TJo5E6"
+msgid "Preview"
+msgstr "プレビュー"
+
+#. Title of the page where someone takes over the page we made for their company.
+#: src/app/[host]/[lang]/claim/page.tsx
+#: src/components/claim-client.tsx
+msgctxt "GGuGR8"
+msgid "Make this page yours"
+msgstr "このページのオーナーになる"
+
+#: src/app/[host]/[lang]/dashboard/changes/[batchId]/page.tsx
+#: src/app/[host]/[lang]/dashboard/changes/page.tsx
+#: src/components/dashboard/settings/settings-list.tsx
+msgctxt "dgqhUM"
+msgid "Changes"
+msgstr "変更"
+
+#: src/app/[host]/[lang]/dashboard/changes/[batchId]/page.tsx
+msgctxt "l7LrIx"
+msgid "Your monthly limit is full. The pictures wait until it’s raised."
+msgstr "月間上限に達しました。上限が引き上げられるまで、画像は作成されません。"
+
+#: src/app/[host]/[lang]/dashboard/changes/[batchId]/page.tsx
+msgctxt "rEOGdz"
+msgid "You can approve it once its pictures are ready."
+msgstr "画像の準備ができたら承認できます。"
+
+#: src/app/[host]/[lang]/dashboard/changes/[batchId]/page.tsx
+#: src/app/[host]/[lang]/dashboard/docs/[documentId]/page.tsx
+#: src/app/[host]/[lang]/dashboard/docs/page.tsx
+#: src/app/[host]/[lang]/dashboard/jobs/page.tsx
+msgctxt "1A8Z_l"
+msgid "Check again"
+msgstr "もう一度確認する"
+
+#: src/app/[host]/[lang]/dashboard/changes/page.tsx
+msgctxt "xktYmj"
+msgid "Nothing has changed yet."
+msgstr "まだ変更はありません。"
+
+#: src/app/[host]/[lang]/dashboard/changes/page.tsx
+msgctxt "k7yKzP"
+msgid "Older changes"
+msgstr "過去の変更"
+
+#: src/app/[host]/[lang]/dashboard/changes/page.tsx
+#: src/app/[host]/[lang]/dashboard/settings/page.tsx
+#: src/components/dashboard/dashboard-pages.ts
+#: src/components/dashboard/settings/settings-page.tsx
+#: src/components/site-palette.tsx
+msgctxt "D3idYv"
+msgid "Settings"
+msgstr "設定"
+
+#: src/app/[host]/[lang]/dashboard/courses/[courseId]/[lessonId]/page.tsx
+#: src/app/[host]/[lang]/dashboard/courses/[courseId]/page.tsx
+#: src/app/[host]/[lang]/dashboard/courses/new/page.tsx
+#: src/app/[host]/[lang]/dashboard/courses/page.tsx
+#: src/components/dashboard/courses/course-screen.tsx
+#: src/components/dashboard/dashboard-pages.ts
+msgctxt "R85gsW"
+msgid "Courses"
+msgstr "コース"
+
+#: src/app/[host]/[lang]/dashboard/courses/[courseId]/[lessonId]/page.tsx
+msgctxt "-rk73f"
+msgid "Zoonk writes this lesson when the first person opens it, unless you write it here."
+msgstr "ここで作成しない場合、このレッスンは最初に開いた人がいるとZoonkが作成します。"
+
+#: src/app/[host]/[lang]/dashboard/courses/new/page.tsx
+#: src/app/[host]/[lang]/dashboard/courses/new/your-ai/page.tsx
+#: src/app/[host]/[lang]/dashboard/courses/page.tsx
+#: src/components/dashboard/courses/start-course.tsx
+msgctxt "m826WB"
+msgid "New course"
+msgstr "新しいコース"
+
+#. What a person pastes into their own AI, such as Claude, to have it write a course. {company} is the company and {address} its page, like acme.zoonk.app.
+#: src/app/[host]/[lang]/dashboard/courses/new/your-ai/page.tsx
+msgctxt "gmUrsm"
+msgid "Write a course for {company}’s Zoonk page, {address}. Look at what customers struggle with, our documents and the courses we already have, then suggest one and its lessons. Once I agree, write it and give me the link to approve it."
+msgstr "{company}のZoonkページ（{address}）向けのコースを作成してください。お客さまが困っていること、資料、すでにあるコースを確認し、コースとレッスンを提案してください。私が同意したら作成し、承認用のリンクを送ってください。"
+
+#. Title of the page with a request to paste into your own AI, such as Claude, so it writes a new course. “Ask” is asking it to do something, never asking it a question.
+#: src/app/[host]/[lang]/dashboard/courses/new/your-ai/page.tsx
+msgctxt "bvxNxZ"
+msgid "Ask your own AI"
+msgstr "自分のAIに依頼する"
+
+#: src/app/[host]/[lang]/dashboard/courses/page.tsx
+msgctxt "-oex-3"
+msgid "Courses people take show up here."
+msgstr "受講者がいるコースはここに表示されます。"
+
+#: src/app/[host]/[lang]/dashboard/courses/page.tsx
+msgctxt "CYxjGC"
+msgid "Pages of courses"
+msgstr "コースのページ"
+
+#: src/app/[host]/[lang]/dashboard/docs/[documentId]/page.tsx
+#: src/app/[host]/[lang]/dashboard/docs/new/page.tsx
+#: src/app/[host]/[lang]/dashboard/docs/page.tsx
+#: src/components/dashboard/dashboard-pages.ts
+msgctxt "vBlT6y"
+msgid "Documents"
+msgstr "資料"
+
+#: src/app/[host]/[lang]/dashboard/docs/[documentId]/page.tsx
+#: src/components/site-palette.tsx
+msgctxt "CxfKLC"
+msgid "Pages"
+msgstr "ページ"
+
+#: src/app/[host]/[lang]/dashboard/docs/new/page.tsx
+#: src/components/dashboard/docs/no-documents.tsx
+msgctxt "mmqGl4"
+msgid "Add a document"
+msgstr "資料を追加"
+
+#. Adds a document to a company's docs.
+#. Adds a job to a company's jobs.
+#: src/app/[host]/[lang]/dashboard/docs/page.tsx
+#: src/app/[host]/[lang]/dashboard/jobs/page.tsx
+msgctxt "2_2yg-"
+msgid "Add"
+msgstr "追加"
+
+#: src/app/[host]/[lang]/dashboard/jobs/[jobId]/edit/page.tsx
+msgctxt "i_wj7z"
+msgid "Edit job"
+msgstr "求人を編集"
+
+#: src/app/[host]/[lang]/dashboard/jobs/[jobId]/page.tsx
+msgctxt "wudLpU"
+msgid "{count, plural, one {# person is preparing} other {# people are preparing}}"
+msgstr "{count, plural, =1 {#人が準備中です} other {#人が準備中です}}"
+
+#: src/app/[host]/[lang]/dashboard/jobs/[jobId]/page.tsx
+#: src/app/[host]/[lang]/dashboard/people/[personId]/page.tsx
+#: src/app/[host]/[lang]/dashboard/people/page.tsx
+#: src/components/dashboard/dashboard-pages.ts
+#: src/components/dashboard/people-views.tsx
+msgctxt "Tpy00S"
+msgid "People"
+msgstr "利用者"
+
+#: src/app/[host]/[lang]/dashboard/jobs/new/page.tsx
+#: src/components/dashboard/jobs/no-jobs.tsx
+msgctxt "vXYeQn"
+msgid "Add a job"
+msgstr "求人を追加"
+
+#: src/app/[host]/[lang]/dashboard/jobs/page/page.tsx
+#: src/components/dashboard/jobs/jobs-options.tsx
+#: src/components/dashboard/jobs/jobs-page-form.tsx
+msgctxt "p5OoqC"
+msgid "Your jobs page"
+msgstr "求人ページ"
+
+#: src/app/[host]/[lang]/dashboard/layout.tsx
+#: src/components/dashboard/dashboard-navigation.tsx
+msgctxt "hzSNj4"
+msgid "Dashboard"
+msgstr "ダッシュボード"
+
+#: src/app/[host]/[lang]/dashboard/not-found.tsx
+#: src/app/[host]/[lang]/dashboard/page.tsx
+#: src/components/dashboard/dashboard-pages.ts
+msgctxt "ejEGdx"
+msgid "Home"
+msgstr "ホーム"
+
+#: src/app/[host]/[lang]/dashboard/people/[personId]/page.tsx
+#: src/components/dashboard/person-facts.tsx
+#: src/components/dashboard/settings/invite-form.tsx
+msgctxt "sy-pv5"
+msgid "Email"
+msgstr "メールアドレス"
+
+#: src/app/[host]/[lang]/dashboard/people/page.tsx
+msgctxt "2DxVM1"
+msgid "{count, plural, one {# more person hasn’t shared their name} other {# more people haven’t shared their names}}"
+msgstr "{count, plural, =1 {名前を教えていない人があと#人います} other {名前を教えていない人があと#人います}}"
+
+#: src/app/[host]/[lang]/dashboard/problems/[problemId]/page.tsx
+#: src/app/[host]/[lang]/dashboard/problems/page.tsx
+#: src/app/[host]/[lang]/dashboard/problems/tickets/page.tsx
+#: src/components/dashboard/dashboard-pages.ts
+msgctxt "3Ret8M"
+msgid "Problems"
+msgstr "課題"
+
+#: src/app/[host]/[lang]/dashboard/problems/page.tsx
+msgctxt "vzZDNU"
+msgid "Needs a lesson"
+msgstr "レッスンが必要"
+
+#: src/app/[host]/[lang]/dashboard/problems/page.tsx
+msgctxt "jBT2Gq"
+msgid "Has a lesson"
+msgstr "レッスンあり"
+
+#: src/app/[host]/[lang]/dashboard/problems/tickets/page.tsx
+msgctxt "EqVBHq"
+msgid "What do customers ask you?"
+msgstr "お客さまからどんな質問がありますか？"
+
+#. Where a company's page lives, such as acme.zoonk.app.
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+#: src/app/[host]/[lang]/dashboard/settings/domain/page.tsx
+#: src/components/dashboard/settings/settings-list.tsx
+msgctxt "e6Ph5-"
+msgid "Address"
+msgstr "アドレス"
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "hlKq2j"
+msgid "Open ChatGPT"
+msgstr "ChatGPTを開く"
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "9v7BZj"
+msgid "In Plugins, choose + and Add custom MCP server."
+msgstr "「Plugins」で「+」を選び、「Add custom MCP server」を選びます。"
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "mg6TYL"
+msgid "Name it Zoonk, paste the address and choose OAuth."
+msgstr "名前に「Zoonk」と入力し、アドレスを貼り付けて「OAuth」を選びます。"
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "8l7JAR"
+msgid "Choose “Create as a plugin”, then “I understand and want to continue”, and install it."
+msgstr "「プラグインとして作成」を選び、次に「理解したうえで続行します」を選んで、インストールします。"
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "XcIh2I"
+msgid "Log in to Zoonk and pick your company."
+msgstr "Zoonkにログインして、企業を選びます。"
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "vgEGms"
+msgid "Start a new chat, type @ and pick Zoonk."
+msgstr "新しいチャットを始めて、@を入力し、Zoonkを選びます。"
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "F5NB4h"
+msgid "Open Grok"
+msgstr "Grokを開く"
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "rNtXg7"
+msgid "Grok Build app"
+msgstr "Grok Buildアプリ"
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "Mh-2S_"
+msgid "Grok Build terminal"
+msgstr "Grok Buildターミナル"
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "QqyR09"
+msgid "In Connectors, choose New Connector, then Custom."
+msgstr "「Connectors」で「New Connector」を選び、次に「Custom」を選びます。"
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "au9EIi"
+msgid "Paste the address."
+msgstr "アドレスを貼り付けます。"
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "9WyylR"
+msgid "Command"
+msgstr "コマンド"
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "EYHdfw"
+msgid "Muse app"
+msgstr "Museアプリ"
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "nrbCO_"
+msgid "Run the command in your terminal. You need Muse Code."
+msgstr "ターミナルでコマンドを実行します。Muse Codeが必要です。"
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "Qx6003"
+msgid "Your browser opens. Log in to Zoonk and pick your company."
+msgstr "ブラウザが開きます。Zoonkにログインして、企業を選びます。"
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "eHqZPI"
+msgid "Antigravity app"
+msgstr "Antigravityアプリ"
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "yfYyvt"
+msgid "Run the command in your terminal."
+msgstr "ターミナルでコマンドを実行します。"
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "34C3gJ"
+msgid "Open Antigravity there, type /plugin, open zoonk and choose Sign in."
+msgstr "そこでAntigravityを開き、/pluginと入力してzoonkを開き、「ログイン」を選びます。"
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "OXTc_1"
+msgid "Command line guide"
+msgstr "コマンドラインガイド"
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "sqFK9S"
+msgid "Run the command in your terminal. You need Node.js 24 or later."
+msgstr "ターミナルでコマンドを実行します。Node.js 24以降が必要です。"
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+msgctxt "ZxDOzJ"
+msgid "Your browser opens. Check that it shows the same code, and approve."
+msgstr "ブラウザが開きます。同じコードが表示されていることを確認して、承認します。"
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+#: src/components/dashboard/settings/connected-tools.tsx
+#: src/components/dashboard/settings/tool-list.tsx
+msgctxt "xualGm"
+msgid "Command line"
+msgstr "コマンドライン"
+
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
+#: src/app/[host]/[lang]/dashboard/settings/ai-tools/page.tsx
+#: src/components/dashboard/settings/settings-list.tsx
+msgctxt "D8dVD8"
+msgid "Your AI tools"
+msgstr "AIツール"
+
+#: src/app/[host]/[lang]/dashboard/settings/billing/page.tsx
+msgctxt "ZSt_nO"
+msgid "Confirming your payment"
+msgstr "お支払いを確認しています"
+
+#: src/app/[host]/[lang]/dashboard/settings/billing/page.tsx
+msgctxt "omMgDC"
+msgid "Your customers learn for free"
+msgstr "お客さまは無料で学べます"
+
+#: src/app/[host]/[lang]/dashboard/settings/billing/page.tsx
+msgctxt "AoIa2C"
+msgid "Subscription canceled"
+msgstr "サブスクリプションを解約しました"
+
+#: src/app/[host]/[lang]/dashboard/settings/billing/page.tsx
+msgctxt "PBJjrp"
+msgid "If you subscribe again"
+msgstr "再登録した場合"
+
+#: src/app/[host]/[lang]/dashboard/settings/billing/page.tsx
+#: src/components/dashboard/settings/settings-list.tsx
+msgctxt "Tbo377"
+msgid "Billing"
+msgstr "請求"
+
+#: src/app/[host]/[lang]/dashboard/settings/billing/page.tsx
+msgctxt "kmJP0x"
+msgid "Your subscription ends on {date}. Then new lessons use each learner’s own Zoonk plan."
+msgstr "サブスクリプションは{date}に終了します。それ以降、新しいレッスンには各学習者のZoonkプランが使われます。"
+
+#. [language-list] The languages a company's page is in.
+#: src/app/[host]/[lang]/dashboard/settings/languages/page.tsx
+#: src/components/dashboard/settings/settings-list.tsx
+msgctxt "languageList"
+msgid "Languages"
+msgstr "言語"
+
+#. Opens the company's own public page.
+#: src/app/[host]/[lang]/dashboard/settings/page/page.tsx
+#: src/app/[host]/[lang]/dashboard/settings/page/piece/page.tsx
+#: src/components/dashboard/dashboard-pages.ts
+#: src/components/dashboard/settings/settings-list.tsx
+msgctxt "Tgo-3c"
+msgid "Your page"
+msgstr "ページ"
+
+#: src/app/[host]/[lang]/dashboard/settings/page/piece/page.tsx
+#: src/components/dashboard/your-page/page-form.tsx
+msgctxt "FOD1bb"
+msgid "Something to play with"
+msgstr "試せるもの"
+
+#. The people who manage a company's page.
+#: src/app/[host]/[lang]/dashboard/settings/team/page.tsx
+#: src/components/dashboard/settings/settings-list.tsx
+msgctxt "wsUmh9"
+msgid "Team"
+msgstr "チーム"
+
+#: src/app/[host]/[lang]/error.tsx
+msgctxt "moTYVb"
+msgid "This page didn’t load"
+msgstr "このページを読み込めませんでした"
+
+#: src/app/[host]/[lang]/error.tsx
+#: src/components/dashboard/courses/outline-state.tsx
+msgctxt "FazwRl"
+msgid "Try again"
+msgstr "もう一度試す"
+
+#. The line under a company's page in search results and link previews. {company} is its name, like “Halden Bikes”.
+#: src/app/[host]/[lang]/page.tsx
+msgctxt "eh54Fj"
+msgid "Say what you want to do and {company} gives you a short plan, with a first lesson you can start now."
+msgstr "やりたいことを伝えると、{company}が短い学習計画を作成します。最初のレッスンは今すぐ始められます。"
+
+#. Over what someone uses until a company pays for their lessons again: “Your own Zoonk plan”.
+#: src/app/[host]/[lang]/paused/page.tsx
+msgctxt "HTjojy"
+msgid "Until then"
+msgstr "それまで"
+
+#: src/app/[host]/[lang]/paused/page.tsx
+msgctxt "s79EOG"
+msgid "Your own Zoonk plan"
+msgstr "自分のZoonkプラン"
+
+#. Over how many lessons someone's own plan still has this month.
+#: src/app/[host]/[lang]/paused/page.tsx
+msgctxt "J3fNDZ"
+msgid "This month"
+msgstr "今月"
+
+#: src/app/[host]/[lang]/paused/page.tsx
+msgctxt "XoOjvk"
+msgid "{count, plural, =0 {No lessons left} one {# lesson left} other {# lessons left}}"
+msgstr "{count, plural, =0 {残りのレッスンはありません} other {残り#レッスン}}"
+
+#. On a page we made for a company from its website, which opens only from its private link.
+#: src/components/claim-banner.tsx
+msgctxt "LBBI_l"
+msgid "Only people with this link can see this page"
+msgstr "このページを見られるのは、このリンクを知っている人だけです"
+
+#. The button that starts taking over the page we made for your company.
+#: src/components/claim-banner.tsx
+#: src/components/claim-form.tsx
+msgctxt "RBKgNO"
+msgid "Make it yours"
+msgstr "自分のページにする"
+
+#. Title when a second person proves a company's page is theirs, and it already has people or content. We decide by hand.
+#: src/components/claim-client.tsx
+msgctxt "gnCB4t"
+msgid "Someone else already runs this page"
+msgstr "このページはすでに別の人が管理しています"
+
+#. Under “Someone else already runs this page”, after a second person proved that it's theirs.
+#: src/components/claim-client.tsx
+msgctxt "IG22au"
+msgid "We’re checking whose it is. We’ll email you."
+msgstr "ページの所有者を確認しています。メールでお知らせします。"
+
+#: src/components/claim-client.tsx
+msgctxt "zx7CKB"
+msgid "Check your email"
+msgstr "メールを確認してください"
+
+#: src/components/claim-client.tsx
+msgctxt "xNDAQj"
+msgid "Enter the code we sent to <address>{email}</address>."
+msgstr "<address>{email}</address>に送信したコードを入力してください。"
+
+#: src/components/claim-client.tsx
+msgctxt "ChATeO"
+msgid "Change email"
+msgstr "メールアドレスを変更する"
+
+#. Asks us to look on the person's website or domain now.
+#. Looks for the DNS records a company added.
+#: src/components/claim-client.tsx
+#: src/components/dashboard/settings/own-domain.tsx
+msgctxt "bXsKZ1"
+msgid "Check now"
+msgstr "今すぐ確認"
+
+#: src/components/claim-client.tsx
+msgctxt "cxIoLP"
+msgid "Use another way"
+msgstr "別の方法を使う"
+
+#: src/components/claim-code.tsx
+msgctxt "5UeJRL"
+msgid "Code from the email"
+msgstr "メールで届いたコード"
+
+#: src/components/claim-code.tsx
+#: src/components/claim-form.tsx
+msgctxt "acrOoz"
+msgid "Continue"
+msgstr "続ける"
+
+#. Over the three ways to show that a website is yours: a DNS record, a tag or a file.
+#: src/components/claim-form.tsx
+msgctxt "gVNObT"
+msgid "How to show it’s your website"
+msgstr "自社のウェブサイトであることを証明する方法"
+
+#: src/components/claim-form.tsx
+msgctxt "2WLaH7"
+msgid "Your page’s address"
+msgstr "ページのアドレス"
+
+#. Under the address a company's page will have, such as acme.zoonk.app. Opens an email to us.
+#: src/components/claim-form.tsx
+msgctxt "tEOsXk"
+msgid "Ask for another"
+msgstr "別のアドレスをリクエストする"
+
+#: src/components/claim-form.tsx
+msgctxt "7x025i"
+msgid "Your work email"
+msgstr "仕事用メールアドレス"
+
+#: src/components/claim-form.tsx
+msgctxt "gLcdCG"
+msgid "Send me a code"
+msgstr "コードを受け取る"
+
+#. Under the button that starts taking over a company's page. <terms> is a link to what the company agrees to.
+#: src/components/claim-form.tsx
+msgctxt "EKUpgp"
+msgid "By continuing, you agree to our <terms>terms for companies</terms>."
+msgstr "続けると、<terms>企業向け利用規約</terms>に同意したことになります。"
+
+#: src/components/claim-form.tsx
+msgctxt "vnsx4G"
+msgid "I don’t have that email"
+msgstr "そのメールアドレスを使えません"
+
+#: src/components/claim-form.tsx
+msgctxt "egcNcv"
+msgid "Use my work email"
+msgstr "仕事用メールアドレスを使う"
+
+#. Over the name and email of the account a company's page will belong to, before someone takes it over.
+#: src/components/claim-owner.tsx
+msgctxt "7BwMGW"
+msgid "The page’s owner"
+msgstr "ページのオーナー"
+
+#: src/components/claim-owner.tsx
+#: src/components/dashboard/use-another-account.tsx
+msgctxt "xULGyE"
+msgid "Use another account"
+msgstr "別のアカウントを使う"
+
+#: src/components/claim-proof.tsx
+#: src/components/dashboard/copy-button.tsx
+#: src/components/dashboard/courses/ask-your-ai.tsx
+msgctxt "p556q3"
+msgid "Copied"
+msgstr "コピーしました"
+
+#: src/components/claim-proof.tsx
+#: src/components/dashboard/courses/ask-your-ai.tsx
+msgctxt "4l6vz1"
+msgid "Copy"
+msgstr "コピー"
+
+#. Where a DNS TXT record goes: its name.
+#: src/components/claim-proof.tsx
+msgctxt "_JoN7T"
+msgid "TXT record name"
+msgstr "TXTレコード名"
+
+#. The address a file must be put at.
+#: src/components/claim-proof.tsx
+msgctxt "HCjwSu"
+msgid "Put a file at"
+msgstr "ファイルのアップロード先"
+
+#. The web page whose code a line goes in.
+#: src/components/claim-proof.tsx
+msgctxt "wFmAFC"
+msgid "Page"
+msgstr "ページ"
+
+#. What a DNS TXT record holds.
+#: src/components/claim-proof.tsx
+msgctxt "IK2ktL"
+msgid "TXT record value"
+msgstr "TXTレコード値"
+
+#. What a file must say, and nothing else.
+#: src/components/claim-proof.tsx
+msgctxt "VwKIQb"
+msgid "With this text"
+msgstr "このテキストを入力"
+
+#. The line of code that goes in a web page's head, the part before its body.
+#: src/components/claim-proof.tsx
+msgctxt "i0wGyQ"
+msgid "Code for the page’s head"
+msgstr "ページのheadに入れるコード"
+
+#. Another company already has this address, or one that looks the same.
+#: src/components/claim-words.ts
+msgctxt "YLPLDz"
+msgid "Someone else has this address. Try another."
+msgstr "このアドレスはほかの人が使っています。別のアドレスをお試しください。"
+
+#: src/components/claim-words.ts
+msgctxt "aw3guc"
+msgid "This address can’t be used. Try another."
+msgstr "このアドレスは使用できません。別のアドレスをお試しください。"
+
+#. When someone taking over a company's page asks for an address its website doesn't have, such as famous.zoonk.app for the website acme.com.
+#: src/components/claim-words.ts
+msgctxt "zBHSD3"
+msgid "This address doesn’t match {website}. Write to hello@zoonk.com to ask for it."
+msgstr "このアドレスは{website}と一致しません。使用を希望する場合はhello@zoonk.comまでご連絡ください。"
+
+#. When too many codes were emailed to people at a company today, so only its website can show whose it is.
+#: src/components/claim-words.ts
+msgctxt "cvyX0a"
+msgid "We’ve sent too many codes to {website} today. Show it’s your website in one of these ways."
+msgstr "今日は{website}にコードを送りすぎました。次のいずれかの方法で、自社のウェブサイトであることを証明してください。"
+
+#: src/components/claim-words.ts
+msgctxt "zc4far"
+msgid "Too many tries. Try again in a while."
+msgstr "試行回数が多すぎます。しばらくしてからもう一度お試しください。"
+
+#: src/components/claim-words.ts
+msgctxt "-6jRxa"
+msgid "That took too long. Start again."
+msgstr "時間がかかりすぎました。もう一度始めてください。"
+
+#. After someone says they've put our text on their website or domain, and we don't find it.
+#: src/components/claim-words.ts
+msgctxt "C-qYl4"
+msgid "We can’t see it yet. It can take a few minutes."
+msgstr "まだ確認できません。表示されるまで数分かかることがあります。"
+
+#. When someone types an address many people read, such as info@, to prove they're from a company.
+#: src/components/claim-words.ts
+msgctxt "U6OzjX"
+msgid "Use your own email at the company, or another way."
+msgstr "企業での自分のメールアドレスを使うか、別の方法をお試しください。"
+
+#. When a company's page is already run by someone, so an email isn't enough to take it over.
+#: src/components/claim-words.ts
+msgctxt "aUqwii"
+msgid "Someone already runs this page. Use your website to show the page is yours."
+msgstr "このページはすでに誰かが運営しています。ウェブサイトを使って、このページのオーナーであることを証明してください。"
+
+#. When the code someone typed isn't the one we emailed them.
+#: src/components/claim-words.ts
+msgctxt "60gbuH"
+msgid "That code didn’t work. Send a new one."
+msgstr "そのコードは使えませんでした。新しいコードを送信してください。"
+
+#: src/components/claim-words.ts
+#: src/components/keep-going-button.tsx
+msgctxt "_8e0dn"
+msgid "Something went wrong. Try again in a moment."
+msgstr "問題が発生しました。少し待ってからもう一度お試しください。"
+
+#: src/components/claim-words.ts
+msgctxt "JtiPvI"
+msgid "Add a DNS record"
+msgstr "DNSレコードを追加"
+
+#: src/components/claim-words.ts
+msgctxt "Zc9xq9"
+msgid "Upload a file"
+msgstr "ファイルをアップロード"
+
+#: src/components/claim-words.ts
+msgctxt "h3gBkU"
+msgid "Add a tag to your home page"
+msgstr "トップページにタグを追加"
+
+#: src/components/dashboard/asked-count.tsx
+msgctxt "11DUhG"
+msgid "about {count, plural, one {# person} other {# people}}"
+msgstr "約{count, plural, other {#人}}"
+
+#: src/components/dashboard/asked-count.tsx
+msgctxt "B3tW-p"
+msgid "{count, plural, =0 {# people} one {# person} other {# people}}"
+msgstr "{count, plural, =0 {#人} other {#人}}"
+
+#: src/components/dashboard/asked-count.tsx
+msgctxt "Cifwbm"
+msgid "about {count, plural, one {# ticket} other {# tickets}}"
+msgstr "約{count, plural, other {#件}}"
+
+#: src/components/dashboard/asked-count.tsx
+msgctxt "Zl8CGj"
+msgid "{count, plural, one {# ticket} other {# tickets}}"
+msgstr "{count, plural, other {#件}}"
+
+#: src/components/dashboard/asked-count.tsx
+msgctxt "RdBKUG"
+msgid "about {count, plural, one {# person or ticket} other {# people and tickets}}"
+msgstr "約{count, plural, other {#人・件}}"
+
+#: src/components/dashboard/asked-count.tsx
+msgctxt "fsRH-J"
+msgid "{count, plural, one {# person or ticket} other {# people and tickets}}"
+msgstr "{count, plural, other {#人・件}}"
+
+#: src/components/dashboard/billing/bill-alert.tsx
+#: src/components/dashboard/billing/payment-failed.tsx
+msgctxt "qV-TFm"
+msgid "Payment failed"
+msgstr "支払いに失敗しました"
+
+#: src/components/dashboard/billing/bill-alert.tsx
+#: src/components/dashboard/billing/limit-reached.tsx
+msgctxt "-Loj2j"
+msgid "Monthly limit reached"
+msgstr "月間上限に到達"
+
+#: src/components/dashboard/billing/billing-actions.tsx
+msgctxt "KiHDv6"
+msgid "Keep subscription"
+msgstr "サブスクリプションを継続する"
+
+#: src/components/dashboard/billing/billing-actions.tsx
+#: src/components/dashboard/subscribe-invite.tsx
+msgctxt "gczcC5"
+msgid "Subscribe"
+msgstr "登録する"
+
+#: src/components/dashboard/billing/billing-actions.tsx
+msgctxt "xsjIBY"
+msgid "Update payment"
+msgstr "支払い情報を更新する"
+
+#: src/components/dashboard/billing/billing-actions.tsx
+msgctxt "ghZCBZ"
+msgid "Card and invoices"
+msgstr "カードと請求書"
+
+#: src/components/dashboard/billing/billing-actions.tsx
+msgctxt "UWVETE"
+msgid "Cancel subscription"
+msgstr "サブスクリプションを解約"
+
+#: src/components/dashboard/billing/confirming-payment.tsx
+msgctxt "MRtFVt"
+msgid "You can leave this page."
+msgstr "このページを離れても大丈夫です。"
+
+#. An invoice that isn't paid yet.
+#: src/components/dashboard/billing/invoice-list.tsx
+msgctxt "g9pEhE"
+msgid "Due"
+msgstr "未払い"
+
+#. An invoice that was paid.
+#: src/components/dashboard/billing/invoice-list.tsx
+msgctxt "u_vOPu"
+msgid "Paid"
+msgstr "支払い済み"
+
+#. An invoice that was taken back.
+#: src/components/dashboard/billing/invoice-list.tsx
+msgctxt "jHfCjd"
+msgid "Void"
+msgstr "取り消し"
+
+#: src/components/dashboard/billing/invoice-list.tsx
+msgctxt "6dqYnF"
+msgid "Invoices"
+msgstr "請求書"
+
+#: src/components/dashboard/billing/limit-reached.tsx
+msgctxt "-lyJvI"
+msgid "Changes waiting for new pictures or audio"
+msgstr "画像や音声の更新待ちの変更"
+
+#: src/components/dashboard/billing/limit-reached.tsx
+msgctxt "JJj93y"
+msgid "Lessons waiting to be rewritten"
+msgstr "書き直し待ちのレッスン"
+
+#: src/components/dashboard/billing/limit-reached.tsx
+msgctxt "19aBhM"
+msgid "New lessons use each learner’s own Zoonk plan until you raise the limit or your next billing month starts."
+msgstr "上限を引き上げるか次の請求期間が始まるまで、新しいレッスンには各学習者のZoonkプランが使われます。"
+
+#: src/components/dashboard/billing/limit-setting.tsx
+msgctxt "1wzpjw"
+msgid "Monthly limit"
+msgstr "月間上限"
+
+#: src/components/dashboard/billing/limit-setting.tsx
+msgctxt "cqctCW"
+msgid "Monthly limit in US dollars"
+msgstr "月間上限（米ドル）"
+
+#: src/components/dashboard/billing/limit-setting.tsx
+msgctxt "rKpU8K"
+msgid "Your page alone is {price}"
+msgstr "ページだけで{price}です"
+
+#: src/components/dashboard/billing/limit-setting.tsx
+msgctxt "MajpY1"
+msgid "Leaves {price} for lessons"
+msgstr "レッスン用に{price}残ります"
+
+#: src/components/dashboard/billing/limit-setting.tsx
+msgctxt "96H0Q6"
+msgid "Raise limit"
+msgstr "上限を引き上げる"
+
+#: src/components/dashboard/billing/limit-setting.tsx
+msgctxt "TTlPGF"
+msgid "Save limit"
+msgstr "上限を保存する"
+
+#: src/components/dashboard/billing/month-bill.tsx
+msgctxt "qDAcaf"
+msgid "{count} × {price}"
+msgstr "{count} × {price}"
+
+#: src/components/dashboard/billing/month-bill.tsx
+msgctxt "t_sirM"
+msgid "{count, plural, =0 {# new lessons} one {# new lesson} other {# new lessons}}"
+msgstr "{count, plural, =0 {新規#レッスン} other {新規#レッスン}}"
+
+#: src/components/dashboard/billing/month-bill.tsx
+msgctxt "gVzoS7"
+msgid "since {date}"
+msgstr "{date}以降"
+
+#: src/components/dashboard/billing/month-bill.tsx
+msgctxt "pkoD_j"
+msgid "of {limit} since {date}"
+msgstr "上限{limit}（{date}以降）"
+
+#: src/components/dashboard/billing/payment-failed.tsx
+msgctxt "xj8tI1"
+msgid "From {date}, new lessons use each learner’s own Zoonk plan."
+msgstr "{date}以降、新しいレッスンには各学習者のZoonkプランが使われます。"
+
+#: src/components/dashboard/billing/public-address.tsx
+msgctxt "eVUCtr"
+msgid "Still open. Learners use their own Zoonk plan."
+msgstr "引き続き公開中です。学習者はそれぞれのZoonkプランを使います。"
+
+#: src/components/dashboard/changes/change-decision.tsx
+#: src/components/dashboard/courses/study-course-bar.tsx
+#: src/components/dashboard/courses/use-write-course.ts
+#: src/components/dashboard/jobs/jobs-options.tsx
+#: src/components/dashboard/settings/disconnect-tool.tsx
+#: src/components/dashboard/use-protected-action.ts
+msgctxt "IlMuZH"
+msgid "That didn’t work. Try again."
+msgstr "うまくいきませんでした。もう一度お試しください。"
+
+#. Agrees to publish a proposed change.
+#: src/components/dashboard/changes/change-decision.tsx
+msgctxt "WCaf5C"
+msgid "Approve"
+msgstr "承認する"
+
+#. Turns down a proposed change.
+#: src/components/dashboard/changes/change-decision.tsx
+msgctxt "VzIOKf"
+msgid "Reject"
+msgstr "却下する"
+
+#. Withdraws a change this person proposed.
+#: src/components/dashboard/changes/change-decision.tsx
+msgctxt "C-KnTM"
+msgid "Take back"
+msgstr "取り下げる"
+
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "jeO0t5"
+msgid "Company details"
+msgstr "企業情報"
+
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "0e1Fjj"
+msgid "{name} via {tool}"
+msgstr "{name}さん（{tool}経由）"
+
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "jJ5Eva"
+msgid "{thing} and {count, plural, one {# more} other {# more}}"
+msgstr "{thing}、ほか{count, plural, other {#件}}"
+
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "kjUNOW"
+msgid "Waiting for approval"
+msgstr "承認待ち"
+
+#. A change someone took back later.
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "Egy6OC"
+msgid "Undone"
+msgstr "取り消し済み"
+
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "J2RR_D"
+msgid "Taken back"
+msgstr "取り下げ"
+
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "O5oLKi"
+msgid "Turned down"
+msgstr "却下"
+
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "PGJpP6"
+msgid "Not published"
+msgstr "未公開"
+
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "jJ_VTG"
+msgid "Past changes"
+msgstr "変更履歴"
+
+#: src/components/dashboard/changes/waiting-row.tsx
+msgctxt "k4m7GM"
+msgid "Changes waiting"
+msgstr "承認待ちの変更"
+
+#: src/components/dashboard/copy-button.tsx
+msgctxt "Hkv-rQ"
+msgid "Copy {what}"
+msgstr "{what}をコピーする"
+
+#: src/components/dashboard/counted-people.tsx
+msgctxt "DZjxti"
+msgid "{people, plural, =0 {learners in the last 7 days} one {learner in the last 7 days} other {learners in the last 7 days}}"
+msgstr "{people, plural, =0 {過去7日間の学習者} other {過去7日間の学習者}}"
+
+#: src/components/dashboard/counted-people.tsx
+msgctxt "xAI1X7"
+msgid "What they need help with"
+msgstr "学習者が助けを必要としていること"
+
+#: src/components/dashboard/courses/add-part.tsx
+msgctxt "Q9xQT7"
+msgid "Chapter added"
+msgstr "章を追加しました"
+
+#: src/components/dashboard/courses/add-part.tsx
+msgctxt "h40kpu"
+msgid "Lesson added"
+msgstr "追加済みのレッスン"
+
+#. Has Zoonk's AI write a new lesson.
+#: src/components/dashboard/courses/add-part.tsx
+msgctxt "4YdIZn"
+msgid "Zoonk writes it"
+msgstr "Zoonkが作成する"
+
+#: src/components/dashboard/courses/add-part.tsx
+#: src/components/dashboard/courses/start-course.tsx
+msgctxt "owF24o"
+msgid "Write it yourself"
+msgstr "自分で作成する"
+
+#: src/components/dashboard/courses/add-part.tsx
+msgctxt "5ljKSh"
+msgid "New chapter"
+msgstr "新しい章"
+
+#: src/components/dashboard/courses/add-part.tsx
+msgctxt "n1W87b"
+msgid "New lesson"
+msgstr "新しいレッスン"
+
+#: src/components/dashboard/courses/add-part.tsx
+msgctxt "WNVxCo"
+msgid "Chapter name"
+msgstr "章名"
+
+#: src/components/dashboard/courses/add-part.tsx
+#: src/components/dashboard/courses/start-course.tsx
+msgctxt "zL7gvo"
+msgid "Its first lesson"
+msgstr "最初のレッスン"
+
+#: src/components/dashboard/courses/add-part.tsx
+msgctxt "pOTaDA"
+msgid "Lesson name"
+msgstr "レッスン名"
+
+#: src/components/dashboard/courses/add-part.tsx
+msgctxt "47BW_P"
+msgid "What the lesson covers"
+msgstr "レッスンの内容"
+
+#. Under “Connect a tool”: title over the words to paste into it once it's there.
+#: src/components/dashboard/courses/ask-your-ai.tsx
+msgctxt "Eqa_mD"
+msgid "Then paste this"
+msgstr "続いてこれを貼り付ける"
+
+#. What a copy button copies: a request to paste into an AI.
+#: src/components/dashboard/courses/ask-your-ai.tsx
+msgctxt "Wy1Cm4"
+msgid "the request"
+msgstr "リクエスト"
+
+#: src/components/dashboard/courses/chapter-map.tsx
+msgctxt "CH4Ec8"
+msgid "Point {number, number}"
+msgstr "ポイント{number, number}"
+
+#: src/components/dashboard/courses/chapter-map.tsx
+msgctxt "e1J0CC"
+msgid "Branch {number, number}"
+msgstr "分岐{number, number}"
+
+#. What one branch of a mind map is called.
+#. The heading of a small interactive piece.
+#: src/components/dashboard/courses/chapter-map.tsx
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "9a9-ww"
+msgid "Title"
+msgstr "タイトル"
+
+#. What people read about one branch of a mind map.
+#: src/components/dashboard/courses/chapter-map.tsx
+msgctxt "E9zfbI"
+msgid "What it says"
+msgstr "内容"
+
+#. Puts an edit live on a company's page.
+#: src/components/dashboard/courses/chapter-map.tsx
+#: src/components/dashboard/courses/edit-part.tsx
+#: src/components/dashboard/jobs/job-form.tsx
+#: src/components/dashboard/your-page/page-form.tsx
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "syEQFE"
+msgid "Publish"
+msgstr "公開する"
+
+#: src/components/dashboard/courses/chapter-map.tsx
+msgctxt "M_zOb-"
+msgid "Mind map deleted"
+msgstr "マインドマップを削除しました"
+
+#: src/components/dashboard/courses/chapter-map.tsx
+msgctxt "9FSVHV"
+msgid "Delete the mind map"
+msgstr "マインドマップを削除"
+
+#: src/components/dashboard/courses/chapter-map.tsx
+#: src/components/dashboard/courses/edit-part.tsx
+msgctxt "xrk6zg"
+msgid "Updated"
+msgstr "更新しました"
+
+#. A drawing of a chapter's main ideas and how they connect.
+#: src/components/dashboard/courses/chapter-map.tsx
+#: src/components/dashboard/courses/part-menu.tsx
+msgctxt "RIuQL5"
+msgid "Mind map"
+msgstr "マインドマップ"
+
+#: src/components/dashboard/courses/chapter-map.tsx
+msgctxt "nUBz_M"
+msgid "Once you change it, people read these words instead of the drawing."
+msgstr "変更すると、図の代わりにこの言葉が表示されます。"
+
+#: src/components/dashboard/courses/chapter-map.tsx
+msgctxt "-Mfxyg"
+msgid "Main idea"
+msgstr "中心となるポイント"
+
+#: src/components/dashboard/courses/chapter-map.tsx
+msgctxt "P--Ru7"
+msgid "Comparison"
+msgstr "比較"
+
+#: src/components/dashboard/courses/chapter-map.tsx
+msgctxt "Vd_D9W"
+msgid "What it compares"
+msgstr "何を比べるか"
+
+#: src/components/dashboard/courses/chapter-map.tsx
+msgctxt "T9hbaJ"
+msgid "Column {number, number}"
+msgstr "列 {number, number}"
+
+#. [item-name] The name of a company or something it has.
+#. [item-name] A DNS record's name.
+#. [item-name] A company's name.
+#: src/components/dashboard/courses/chapter-map.tsx
+#: src/components/dashboard/courses/edit-part.tsx
+#: src/components/dashboard/settings/record-card.tsx
+#: src/components/dashboard/your-page/page-form.tsx
+msgctxt "itemName"
+msgid "Name"
+msgstr "名前"
+
+#: src/components/dashboard/courses/chapter-map.tsx
+msgctxt "V_-_8v"
+msgid "In short"
+msgstr "要約"
+
+#: src/components/dashboard/courses/course-box.tsx
+msgctxt "eX75I9"
+msgid "Say it in one short line."
+msgstr "短く一行で入力してください。"
+
+#. The empty box's example on a company's New course page, after “People will be able to”. It fits any product.
+#: src/components/dashboard/courses/course-box.tsx
+msgctxt "wFUsNK"
+msgid "set it up in five minutes…"
+msgstr "5分で設定する…"
+
+#: src/components/dashboard/courses/course-box.tsx
+msgctxt "rWYmbM"
+msgid "People will be able to"
+msgstr "できるようになること"
+
+#: src/components/dashboard/courses/course-box.tsx
+#: src/components/dashboard/page-preview.tsx
+#: src/components/describe-page.tsx
+msgctxt "mibtMa"
+msgid "Add a file or link"
+msgstr "ファイルまたはリンクを追加"
+
+#. A switch: only the company's own people can open the new course.
+#: src/components/dashboard/courses/course-box.tsx
+#: src/components/dashboard/courses/start-course.tsx
+#: src/components/dashboard/docs/document-rows.tsx
+#: src/components/dashboard/docs/document-words.ts
+msgctxt "mwA0rH"
+msgid "Team only"
+msgstr "チーム限定"
+
+#. Starts writing a new course.
+#: src/components/dashboard/courses/course-box.tsx
+msgctxt "p1ih7d"
+msgid "Write it"
+msgstr "作成する"
+
+#: src/components/dashboard/courses/course-list.tsx
+#: src/components/dashboard/courses/course-screen.tsx
+msgctxt "k6pQyM"
+msgid "Your team only"
+msgstr "チーム限定"
+
+#: src/components/dashboard/courses/course-list.tsx
+msgctxt "wvpAzz"
+msgid "{count, plural, one {# person} other {# people}}"
+msgstr "{count, plural, other {#人}}"
+
+#: src/components/dashboard/courses/course-screen.tsx
+#: src/components/dashboard/courses/lesson-actions.tsx
+msgctxt "gipTS-"
+msgid "Change “{title}”"
+msgstr "「{title}」を変更"
+
+#: src/components/dashboard/courses/course-screen.tsx
+msgctxt "wnrcyP"
+msgid "Not written yet"
+msgstr "未作成"
+
+#: src/components/dashboard/courses/course-screen.tsx
+msgctxt "6yJaqM"
+msgid "Add a lesson"
+msgstr "レッスンを追加"
+
+#: src/components/dashboard/courses/course-screen.tsx
+msgctxt "RBCObb"
+msgid "Order of the lessons"
+msgstr "レッスンの順序"
+
+#: src/components/dashboard/courses/course-screen.tsx
+msgctxt "jrJnO0"
+msgid "Order of the chapters"
+msgstr "章の順序"
+
+#: src/components/dashboard/courses/course-screen.tsx
+msgctxt "5z0MGF"
+msgid "Add a chapter"
+msgstr "チャプターを追加"
+
+#: src/components/dashboard/courses/edit-part.tsx
+#: src/components/dashboard/courses/part-menu.tsx
+msgctxt "EvUIrw"
+msgid "Name and description"
+msgstr "名前と説明"
+
+#: src/components/dashboard/courses/edit-part.tsx
+msgctxt "PllRqz"
+msgid "What it covers"
+msgstr "扱う内容"
+
+#. Downloads a course's lessons as a file.
+#: src/components/dashboard/courses/export-lessons.tsx
+#: src/components/dashboard/export-people.tsx
+msgctxt "SVwJTM"
+msgid "Export"
+msgstr "エクスポート"
+
+#: src/components/dashboard/courses/lesson-actions.tsx
+#: src/components/dashboard/courses/use-course-edits.ts
+msgctxt "PNjWPP"
+msgid "Lesson deleted"
+msgstr "レッスンを削除しました"
+
+#: src/components/dashboard/courses/no-courses.tsx
+msgctxt "mvv91z"
+msgid "Who writes your first course?"
+msgstr "最初のコースは誰が作成しますか？"
+
+#. An answer to “Who writes your first course?”, beside “Zoonk”: the AI the company already uses, such as Claude.
+#: src/components/dashboard/courses/no-courses.tsx
+msgctxt "ioXsUm"
+msgid "Your own AI"
+msgstr "自社のAI"
+
+#. Saves the address of a company's own jobs page.
+#: src/components/dashboard/courses/order-drawer.tsx
+#: src/components/dashboard/jobs/jobs-page-form.tsx
+msgctxt "jvo0vs"
+msgid "Save"
+msgstr "保存"
+
+#: src/components/dashboard/courses/outline-state.tsx
+msgctxt "xCoWC6"
+msgid "Planning the lessons…"
+msgstr "レッスンを計画しています…"
+
+#: src/components/dashboard/courses/outline-state.tsx
+msgctxt "a6aZVO"
+msgid "We couldn’t plan these lessons."
+msgstr "レッスンを計画できませんでした。"
+
+#. On a company's New course page, under the box that has Zoonk write one. Opens what to ask their own AI, such as Claude.
+#: src/components/dashboard/courses/own-ai-row.tsx
+msgctxt "C7gsel"
+msgid "Have your own AI write it"
+msgstr "自社のAIに作成してもらう"
+
+#: src/components/dashboard/courses/part-menu.tsx
+msgctxt "EWFB2Q"
+msgid "Change the order"
+msgstr "順序を変更"
+
+#: src/components/dashboard/courses/part-menu.tsx
+msgctxt "K3r6DQ"
+msgid "Delete"
+msgstr "削除"
+
+#: src/components/dashboard/courses/people-ask-for.tsx
+msgctxt "H5wdcr"
+msgid "People keep asking about"
+msgstr "よく質問されること"
+
+#: src/components/dashboard/courses/start-course.tsx
+msgctxt "fxaAxF"
+msgid "Start writing"
+msgstr "作成を始める"
+
+#: src/components/dashboard/courses/start-course.tsx
+msgctxt "8m9aOg"
+msgid "Course added"
+msgstr "コースを追加しました"
+
+#: src/components/dashboard/courses/start-course.tsx
+msgctxt "iXdGT6"
+msgid "Course name"
+msgstr "コース名"
+
+#: src/components/dashboard/courses/start-course.tsx
+msgctxt "8xxme6"
+msgid "What people will be able to do"
+msgstr "学習者ができるようになること"
+
+#. An answer to “Who writes your first course?”, beside “Zoonk” and “Your own AI”: the person reading writes it by hand.
+#: src/components/dashboard/courses/start-course.tsx
+msgctxt "kJ5W29"
+msgid "You"
+msgstr "自分で作成"
+
+#. Starts learning a course, or goes on with it.
+#: src/components/dashboard/courses/study-course-bar.tsx
+msgctxt "UTFsoN"
+msgid "Study"
+msgstr "学習"
+
+#: src/components/dashboard/courses/use-course-edits.ts
+msgctxt "wwN3zd"
+msgid "Chapter deleted"
+msgstr "チャプターを削除しました"
+
+#: src/components/dashboard/courses/use-course-edits.ts
+msgctxt "RoCRpJ"
+msgid "Course deleted"
+msgstr "コースを削除しました"
+
+#: src/components/dashboard/courses/use-course-edits.ts
+msgctxt "rEW5-2"
+msgid "A course needs a lesson. Delete the course instead."
+msgstr "コースにはレッスンが必要です。代わりにコースを削除してください。"
+
+#: src/components/dashboard/courses/use-course-edits.ts
+msgctxt "3hIC51"
+msgid "New order saved"
+msgstr "新しい順序を保存しました"
+
+#: src/components/dashboard/courses/use-course-material.ts
+#: src/components/dashboard/docs/document-actions.tsx
+#: src/components/dashboard/docs/document-problem.tsx
+#: src/components/dashboard/docs/use-add-document.ts
+#: src/components/dashboard/jobs/jobs-page-form.tsx
+#: src/components/dashboard/jobs/jobs-page-settings.tsx
+msgctxt "qmok0Y"
+msgid "That didn’t go through. Try again."
+msgstr "うまくいきませんでした。もう一度お試しください。"
+
+#: src/components/dashboard/courses/use-write-course.ts
+msgctxt "W9ZMyB"
+msgid "Your monthly limit is full. Raise it to write a new course."
+msgstr "月間上限に達しました。上限を増やすと、新しいコースを作成できます。"
+
+#: src/components/dashboard/courses/waiting-dot.tsx
+msgctxt "wrUVr5"
+msgid "A change is waiting"
+msgstr "承認待ちの変更があります"
+
+#: src/components/dashboard/courses/write-course-button.tsx
+msgctxt "r-HwFl"
+msgid "Write a course"
+msgstr "コースを作成する"
+
+#: src/components/dashboard/dashboard-account.tsx
+msgctxt "xLEKAC"
+msgid "Your companies"
+msgstr "企業一覧"
+
+#: src/components/dashboard/dashboard-account.tsx
+msgctxt "PlBReU"
+msgid "Log out"
+msgstr "ログアウト"
+
+#: src/components/dashboard/dashboard-account.tsx
+msgctxt "fU-RHj"
+msgid "{name}, account"
+msgstr "{name}さんのアカウント"
+
+#: src/components/dashboard/dashboard-back.tsx
+msgctxt "KeiV4d"
+msgid "Back to {page}"
+msgstr "{page}に戻る"
+
+#: src/components/dashboard/dashboard-frame.tsx
+msgctxt "ZKtRoA"
+msgid "Skip to content"
+msgstr "本文に移動する"
+
+#: src/components/dashboard/dashboard-frame.tsx
+msgctxt "JZy6jo"
+msgid "Sidebar"
+msgstr "サイドバー"
+
+#: src/components/dashboard/dashboard-frame.tsx
+msgctxt "eOJ4QU"
+msgid "Collapse sidebar"
+msgstr "サイドバーを折りたたむ"
+
+#: src/components/dashboard/dashboard-frame.tsx
+msgctxt "1JgBls"
+msgid "Expand sidebar"
+msgstr "サイドバーを展開する"
+
+#: src/components/dashboard/dashboard-gate.tsx
+msgctxt "nhM4fA"
+msgid "Log in to manage {company}"
+msgstr "{company}を管理するにはログインしてください"
+
+#: src/components/dashboard/dashboard-gate.tsx
+msgctxt "amt8B8"
+msgid "Only the team of {company} can open this page"
+msgstr "このページを開けるのは{company}のチームメンバーのみです"
+
+#: src/components/dashboard/dashboard-gate.tsx
+msgctxt "xS9XSv"
+msgid "Ask an owner to invite you, or use the account they invited."
+msgstr "オーナーに招待を依頼するか、招待されたアカウントを使ってください。"
+
+#: src/components/dashboard/dashboard-gate.tsx
+#: src/components/site-menu.tsx
+msgctxt "odXlk8"
+msgid "Log in"
+msgstr "ログイン"
+
+#: src/components/dashboard/docs/add-document.tsx
+msgctxt "83zjfE"
+msgid "Choose something else"
+msgstr "別の項目を選ぶ"
+
+#: src/components/dashboard/docs/add-document.tsx
+msgctxt "WAonRs"
+msgid "{title} is already in your docs."
+msgstr "{title}はすでに資料に追加されています。"
+
+#: src/components/dashboard/docs/add-document.tsx
+msgctxt "BcPekr"
+msgid "Who is it for?"
+msgstr "誰のための資料ですか？"
+
+#: src/components/dashboard/docs/add-document.tsx
+msgctxt "fr30KR"
+msgid "Add document"
+msgstr "資料を追加する"
+
+#: src/components/dashboard/docs/document-actions.tsx
+#: src/components/dashboard/docs/use-readable-files.ts
+msgctxt "M-FLul"
+msgid "Use a PDF, Word, PowerPoint, text or image file up to 20 MB."
+msgstr "PDF、Word、PowerPoint、テキスト、画像のファイルをお使いください（20 MBまで）。"
+
+#. Puts a newer file in the place of this one.
+#: src/components/dashboard/docs/document-actions.tsx
+msgctxt "Hvp-_6"
+msgid "Replace"
+msgstr "置き換える"
+
+#. Reads a website's pages again now.
+#: src/components/dashboard/docs/document-actions.tsx
+#: src/components/dashboard/jobs/jobs-page-form.tsx
+msgctxt "2zjNsa"
+msgid "Read again"
+msgstr "もう一度読み込む"
+
+#. [company-content] Takes a document out of a company's docs.
+#. [company-content] Takes a company's logo off its page.
+#. [company-content] Takes a small piece off a company's page.
+#: src/components/dashboard/docs/document-actions.tsx
+#: src/components/dashboard/your-page/logo-field.tsx
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "removeCompanyContent"
+msgid "Remove"
+msgstr "削除"
+
+#: src/components/dashboard/docs/document-actions.tsx
+msgctxt "V8W-gN"
+msgid "Remove {title}?"
+msgstr "「{title}」を削除しますか？"
+
+#: src/components/dashboard/docs/document-actions.tsx
+msgctxt "2teyvl"
+msgid "{count, plural, =0 {New lessons won’t use it.} one {The lesson written from it stays. New ones won’t use it.} other {The # lessons written from it stay. New ones won’t use it.}}"
+msgstr "{count, plural, =0 {新しいレッスンには使われません。} =1 {この資料をもとに作成したレッスンは残ります。新しいレッスンには使われません。} other {この資料をもとに作成した#レッスンは残ります。新しいレッスンには使われません。}}"
+
+#: src/components/dashboard/docs/document-actions.tsx
+#: src/components/dashboard/jobs/jobs-page-settings.tsx
+#: src/components/dashboard/settings/team-list.tsx
+#: src/components/site-palette.tsx
+msgctxt "47FYwb"
+msgid "Cancel"
+msgstr "キャンセル"
+
+#. [audience] Whom a company's document is for, such as its customers.
+#: src/components/dashboard/docs/document-facts.tsx
+msgctxt "documentAudience"
+msgid "For"
+msgstr "対象"
+
+#: src/components/dashboard/docs/document-facts.tsx
+msgctxt "agOXPD"
+msgid "Size"
+msgstr "サイズ"
+
+#. [being-read] Our AI is reading the document or jobs page.
+#: src/components/dashboard/docs/document-facts.tsx
+#: src/components/dashboard/docs/document-rows.tsx
+#: src/components/dashboard/jobs/jobs-options.tsx
+msgctxt "beingRead"
+msgid "Reading"
+msgstr "読み取り中"
+
+#: src/components/dashboard/docs/document-facts.tsx
+msgctxt "ntekTH"
+msgid "Last read"
+msgstr "最終読み込み"
+
+#: src/components/dashboard/docs/document-facts.tsx
+#: src/components/site-palette.tsx
+msgctxt "iqLF8D"
+msgid "Lessons"
+msgstr "レッスン"
+
+#: src/components/dashboard/docs/document-problem.tsx
+msgctxt "rimCbJ"
+msgid "We couldn’t read the new file, so this one stays. Try again, or send a clearer copy."
+msgstr "新しいファイルを読み取れなかったため、こちらのファイルを残します。もう一度試すか、より鮮明なファイルを送信してください。"
+
+#: src/components/dashboard/docs/document-problem.tsx
+msgctxt "CBDjLj"
+msgid "We couldn’t read this file. Try again, or send a clearer copy."
+msgstr "このファイルを読み取れませんでした。もう一度試すか、より鮮明なファイルを送信してください。"
+
+#: src/components/dashboard/docs/document-problem.tsx
+msgctxt "mrua7L"
+msgid "We couldn’t read {count, number} pages of the new file, so this one stays. Send a clearer copy."
+msgstr "新しいファイルの{count, number}ページを読み取れなかったため、こちらのファイルを残します。より鮮明なファイルを送信してください。"
+
+#: src/components/dashboard/docs/document-problem.tsx
+msgctxt "TgfQf_"
+msgid "We couldn’t read {count, number} pages, so this file isn’t used yet. Send a clearer copy."
+msgstr "{count, number}ページを読み取れなかったため、このファイルはまだ使用されていません。より鮮明なファイルを送信してください。"
+
+#: src/components/dashboard/docs/document-problem.tsx
+msgctxt "8Sp6IK"
+msgid "{count, plural, one {We couldn’t read page {listed} of the new file, so this one stays. Send a clearer copy.} other {We couldn’t read pages {listed} of the new file, so this one stays. Send a clearer copy.}}"
+msgstr "{count, plural, other {新しいファイルの{listed}ページを読み取れなかったため、こちらのファイルを残します。より鮮明なファイルを送信してください。}}"
+
+#: src/components/dashboard/docs/document-problem.tsx
+msgctxt "0z5Gxo"
+msgid "{count, plural, one {We couldn’t read page {listed}, so this file isn’t used yet. Send a clearer copy.} other {We couldn’t read pages {listed}, so this file isn’t used yet. Send a clearer copy.}}"
+msgstr "{count, plural, other {{listed}ページを読み取れなかったため、このファイルはまだ使用されていません。より鮮明なファイルを送信してください。}}"
+
+#: src/components/dashboard/docs/document-problem.tsx
+msgctxt "KstsA6"
+msgid "Use the new file without them"
+msgstr "該当箇所を除いて新しいファイルを使用する"
+
+#: src/components/dashboard/docs/document-problem.tsx
+msgctxt "vHWUmO"
+msgid "Use it without them"
+msgstr "該当箇所を除いて使用する"
+
+#: src/components/dashboard/docs/document-problem.tsx
+msgctxt "yo-Mc2"
+msgid "{count, plural, one {Use the new file without page {listed}} other {Use the new file without pages {listed}}}"
+msgstr "{count, plural, other {{listed}ページを除いて新しいファイルを使用する}}"
+
+#: src/components/dashboard/docs/document-problem.tsx
+msgctxt "cyuG_H"
+msgid "{count, plural, one {Use it without page {listed}} other {Use it without pages {listed}}}"
+msgstr "{count, plural, other {{listed}ページを除いて使用する}}"
+
+#: src/components/dashboard/docs/document-problem.tsx
+msgctxt "G4LRW_"
+msgid "This site doesn’t let us read it. Add its pages as a file."
+msgstr "このサイトでは読み取れません。ページをファイルとして追加してください。"
+
+#: src/components/dashboard/docs/document-problem.tsx
+msgctxt "HPNf0z"
+msgid "The new file has no text we can read, so this one stays."
+msgstr "新しいファイルには読み取れるテキストがないため、こちらのファイルを残します。"
+
+#: src/components/dashboard/docs/document-problem.tsx
+msgctxt "go9ZgU"
+msgid "There’s no text here we can read."
+msgstr "ここには読み取れるテキストがありません。"
+
+#: src/components/dashboard/docs/document-problem.tsx
+msgctxt "p7o7jU"
+msgid "The new file didn’t arrive, so this one stays. Send it again."
+msgstr "新しいファイルが届かなかったため、こちらのファイルを残します。もう一度送信してください。"
+
+#: src/components/dashboard/docs/document-problem.tsx
+msgctxt "Td4K4O"
+msgid "We can’t open this. Check that it’s still there and public."
+msgstr "開けません。まだ存在していて、公開されていることを確認してください。"
+
+#: src/components/dashboard/docs/document-problem.tsx
+msgctxt "FAg7WP"
+msgid "This is too big to read whole. Add one of its folders."
+msgstr "大きすぎて全体を読み取れません。中のフォルダを1つ追加してください。"
+
+#: src/components/dashboard/docs/document-problem.tsx
+msgctxt "6qCuS7"
+msgid "We can’t read the new file, so this one stays. Send it as a PDF."
+msgstr "新しいファイルを読み取れなかったため、こちらのファイルを残します。PDFとして送信してください。"
+
+#: src/components/dashboard/docs/document-problem.tsx
+msgctxt "3Z6yBf"
+msgid "We can’t read this kind of file. Send it as a PDF."
+msgstr "この種類のファイルは読み取れません。PDFとして送信してください。"
+
+#: src/components/dashboard/docs/document-rows.tsx
+#: src/components/dashboard/jobs/jobs-options.tsx
+msgctxt "D0j8O-"
+msgid "Couldn’t be read"
+msgstr "読み取れませんでした"
+
+#: src/components/dashboard/docs/document-words.ts
+msgctxt "N7tWt9"
+msgid "Product help"
+msgstr "製品の使い方"
+
+#: src/components/dashboard/docs/document-words.ts
+msgctxt "K_L0CH"
+msgid "For customers"
+msgstr "お客さま向け"
+
+#: src/components/dashboard/docs/document-words.ts
+msgctxt "sH7hmi"
+msgid "How we work"
+msgstr "仕事の進め方"
+
+#: src/components/dashboard/docs/document-words.ts
+msgctxt "PWfntE"
+msgid "For applicants across all jobs"
+msgstr "すべての求人の応募者向け"
+
+#: src/components/dashboard/docs/document-words.ts
+msgctxt "GSrg4n"
+msgid "Private courses"
+msgstr "非公開コース"
+
+#: src/components/dashboard/docs/document-words.ts
+msgctxt "z6PWx3"
+msgid "{pages, number} of {found, number} pages"
+msgstr "全{found, number}ページ中{pages, number}ページ"
+
+#: src/components/dashboard/docs/document-words.ts
+msgctxt "RyCW0g"
+msgid "{count, plural, one {# page} other {# pages}}"
+msgstr "{count, plural, other {#ページ}}"
+
+#: src/components/dashboard/docs/no-documents.tsx
+msgctxt "XK8Qas"
+msgid "Lessons teach what your docs say"
+msgstr "レッスンでは資料の内容を教えます"
+
+#: src/components/dashboard/docs/no-documents.tsx
+msgctxt "AUrFhc"
+msgid "Add your help center, a file or a GitHub folder."
+msgstr "ヘルプセンター、ファイル、GitHubフォルダを追加します。"
+
+#: src/components/dashboard/docs/pick-material.tsx
+msgctxt "2x2eFq"
+msgid "Website, help center or GitHub folder"
+msgstr "ウェブサイト、ヘルプセンター、GitHubフォルダ"
+
+#. [navigation-action] Goes to the next step of adding a document.
+#. [navigation-action] Goes to a list's next page.
+#: src/components/dashboard/docs/pick-material.tsx
+#: src/components/dashboard/list-pages.tsx
+msgctxt "9-Ddtu"
+msgid "Next"
+msgstr "次へ"
+
+#: src/components/dashboard/docs/pick-material.tsx
+msgctxt "h_ftND"
+msgid "Choose a file"
+msgstr "ファイルを選ぶ"
+
+#: src/components/dashboard/docs/use-add-document.ts
+msgctxt "bkiDXi"
+msgid "We can’t open that address. Check it and try again."
+msgstr "そのアドレスを開けません。確認してもう一度お試しください。"
+
+#: src/components/dashboard/export-people.tsx
+msgctxt "5q3qC0"
+msgid "Download"
+msgstr "ダウンロード"
+
+#: src/components/dashboard/fresh-home.tsx
+msgctxt "Oa_XSP"
+msgid "address"
+msgstr "アドレス"
+
+#: src/components/dashboard/fresh-home.tsx
+msgctxt "HNr65B"
+msgid "Make it better"
+msgstr "さらに充実させる"
+
+#: src/components/dashboard/fresh-home.tsx
+msgctxt "Xm26Lc"
+msgid "Add your support tickets"
+msgstr "サポートチケットを追加する"
+
+#: src/components/dashboard/fresh-home.tsx
+msgctxt "J2vjEC"
+msgid "Choose your languages"
+msgstr "対応言語を選ぶ"
+
+#: src/components/dashboard/fresh-home.tsx
+#: src/components/dashboard/settings/own-domain.tsx
+msgctxt "490lok"
+msgid "Use your own address"
+msgstr "独自ドメインを使う"
+
+#: src/components/dashboard/jobs/job-actions.tsx
+msgctxt "71mwon"
+msgid "The job is closed"
+msgstr "募集を終了しました"
+
+#: src/components/dashboard/jobs/job-actions.tsx
+msgctxt "vkaDCT"
+msgid "The job is open again"
+msgstr "募集を再開しました"
+
+#: src/components/dashboard/jobs/job-actions.tsx
+msgctxt "vOMJuu"
+msgid "Close job"
+msgstr "募集を終了"
+
+#: src/components/dashboard/jobs/job-actions.tsx
+msgctxt "FMkGJo"
+msgid "Open again"
+msgstr "再開"
+
+#: src/components/dashboard/jobs/job-actions.tsx
+msgctxt "wEQDC6"
+msgid "Edit"
+msgstr "編集"
+
+#: src/components/dashboard/jobs/job-facts.tsx
+msgctxt "FU7UiP"
+msgid "Link to share"
+msgstr "共有リンク"
+
+#: src/components/dashboard/jobs/job-facts.tsx
+msgctxt "6-jz3N"
+msgid "Apply at"
+msgstr "応募先"
+
+#. A job that no longer takes applications.
+#: src/components/dashboard/jobs/job-facts.tsx
+#: src/components/dashboard/jobs/job-rows.tsx
+msgctxt "Fv1ZSz"
+msgid "Closed"
+msgstr "募集終了"
+
+#: src/components/dashboard/jobs/job-form.tsx
+msgctxt "ryqytZ"
+msgid "The job is updated"
+msgstr "求人を更新しました"
+
+#: src/components/dashboard/jobs/job-form.tsx
+msgctxt "N1El6x"
+msgid "The job is on your page"
+msgstr "求人をページに掲載しました"
+
+#. The name of a job, such as “Designer”.
+#: src/components/dashboard/jobs/job-form.tsx
+msgctxt "HsQ3BK"
+msgid "Job title"
+msgstr "求人タイトル"
+
+#: src/components/dashboard/jobs/job-form.tsx
+msgctxt "9Bc4py"
+msgid "Where people apply"
+msgstr "応募先"
+
+#. A field a person can leave empty: where a job is.
+#: src/components/dashboard/jobs/job-form.tsx
+msgctxt "hCs4Bp"
+msgid "Place (optional)"
+msgstr "勤務地（任意）"
+
+#. A field a person can leave empty: the team a job is in.
+#: src/components/dashboard/jobs/job-form.tsx
+msgctxt "tQVZ96"
+msgid "Team (optional)"
+msgstr "チーム（任意）"
+
+#: src/components/dashboard/jobs/job-form.tsx
+msgctxt "PJNEWi"
+msgid "Add job"
+msgstr "求人を追加"
+
+#. How many people are getting ready for a job.
+#: src/components/dashboard/jobs/job-rows.tsx
+msgctxt "jncShN"
+msgid "{count, plural, one {# preparing} other {# preparing}}"
+msgstr "{count, plural, other {#人が準備中}}"
+
+#. Under the switch “Pay for applicants’ lessons” when it's on: what the company pays. {ai} is an estimate that says so, such as “About $0.60”.
+#: src/components/dashboard/jobs/jobs-options.tsx
+msgctxt "8-vGvD"
+msgid "{lesson} for each finished lesson. {ai} for each new one."
+msgstr "完了したレッスンごとに{lesson}。新しいレッスンごとに{ai}。"
+
+#. The same line for someone who can turn the switch off but not on. {ai} is an estimate that says so, such as “About $0.60”.
+#: src/components/dashboard/jobs/jobs-options.tsx
+msgctxt "C7H3yQ"
+msgid "{lesson} for each finished lesson. {ai} for each new one. Only an owner can turn it back on."
+msgstr "完了したレッスンごとに{lesson}。新しいレッスンごとに{ai}。再びオンにできるのはオーナーだけです。"
+
+#: src/components/dashboard/jobs/jobs-options.tsx
+msgctxt "H2f0D7"
+msgid "Applicants need their own Zoonk subscription."
+msgstr "応募者には各自のZoonkサブスクリプションが必要です。"
+
+#: src/components/dashboard/jobs/jobs-options.tsx
+msgctxt "CJ7fgY"
+msgid "Applicants need their own Zoonk subscription. An owner can change this."
+msgstr "応募者には各自のZoonkサブスクリプションが必要です。オーナーはこの設定を変更できます。"
+
+#: src/components/dashboard/jobs/jobs-options.tsx
+msgctxt "Z7kx_h"
+msgid "Applicants pay for themselves"
+msgstr "応募者が自分で費用を負担する"
+
+#: src/components/dashboard/jobs/jobs-options.tsx
+msgctxt "rO8MVo"
+msgid "Pay for applicants’ lessons"
+msgstr "応募者のレッスン費用を負担する"
+
+#: src/components/dashboard/jobs/jobs-page-form.tsx
+msgctxt "Grvdwy"
+msgid "We found no open jobs on this page."
+msgstr "このページに募集中の求人は見つかりませんでした。"
+
+#: src/components/dashboard/jobs/jobs-page-form.tsx
+msgctxt "NJ4t7A"
+msgid "We couldn’t open this page."
+msgstr "このページを開けませんでした。"
+
+#: src/components/dashboard/jobs/jobs-page-form.tsx
+msgctxt "MArVoF"
+msgid "Use a page on {domain}, your own website."
+msgstr "自社サイト（{domain}）のページを使ってください。"
+
+#. Stops reading a company's jobs from its own jobs page.
+#: src/components/dashboard/jobs/jobs-page-settings.tsx
+msgctxt "rnKqEx"
+msgid "Stop reading it"
+msgstr "求人情報の読み取りを停止"
+
+#: src/components/dashboard/jobs/jobs-page-settings.tsx
+msgctxt "AVS9BE"
+msgid "Stop reading your jobs page?"
+msgstr "求人ページの読み取りを停止しますか？"
+
+#: src/components/dashboard/jobs/jobs-page-settings.tsx
+msgctxt "2bmzTT"
+msgid "The jobs that came from it close. The ones you added stay."
+msgstr "このページから取得した求人は募集終了になります。自分で追加した求人はそのままです。"
+
+#: src/components/dashboard/jobs/no-jobs.tsx
+msgctxt "yFe6xf"
+msgid "Help people prepare for your jobs"
+msgstr "求人への応募準備をサポートしましょう"
+
+#: src/components/dashboard/jobs/no-jobs.tsx
+msgctxt "nMOMEy"
+msgid "Add the page that lists them. Each one shows up here."
+msgstr "求人一覧ページを追加すると、求人がここに表示されます。"
+
+#: src/components/dashboard/jobs/no-jobs.tsx
+msgctxt "TJFyAm"
+msgid "Add one job yourself"
+msgstr "求人を自分で追加する"
+
+#: src/components/dashboard/list-pages.tsx
+msgctxt "shDN4n"
+msgid "More pages"
+msgstr "ほかのページ"
+
+#: src/components/dashboard/list-pages.tsx
+msgctxt "rBj9Ib"
+msgid "Next page"
+msgstr "次のページ"
+
+#. Goes to a list's previous page.
+#: src/components/dashboard/list-pages.tsx
+msgctxt "JJNc3c"
+msgid "Previous"
+msgstr "前へ"
+
+#: src/components/dashboard/list-pages.tsx
+msgctxt "k9hDFZ"
+msgid "Previous page"
+msgstr "前のページ"
+
+#: src/components/dashboard/merge/merge-problem.tsx
+msgctxt "tkoDC3"
+msgid "Which one is it the same as?"
+msgstr "どれと同じですか？"
+
+#: src/components/dashboard/merge/merge-problem.tsx
+msgctxt "aDVpgV"
+msgid "Search problems"
+msgstr "課題を検索"
+
+#: src/components/dashboard/merge/merge-problem.tsx
+msgctxt "VcxM-8"
+msgid "Search…"
+msgstr "検索…"
+
+#. Counts two problems that are the same as one.
+#: src/components/dashboard/merge/merge-problem.tsx
+msgctxt "NLSvjh"
+msgid "Merge"
+msgstr "統合する"
+
+#: src/components/dashboard/merge/merge-problem.tsx
+msgctxt "XBTGMM"
+msgid "Merged into “{title}”"
+msgstr "「{title}」に統合しました"
+
+#. Two problems no longer count as one.
+#: src/components/dashboard/merge/merged-problems.tsx
+msgctxt "-cif1G"
+msgid "Separated"
+msgstr "分離済み"
+
+#. Stops counting two problems as one.
+#: src/components/dashboard/merge/merged-problems.tsx
+msgctxt "hRpt8V"
+msgid "Separate"
+msgstr "分離する"
+
+#: src/components/dashboard/merge/merged-problems.tsx
+msgctxt "ynVq6x"
+msgid "Counted together with"
+msgstr "まとめて数える課題"
+
+#: src/components/dashboard/merge/merged-problems.tsx
+msgctxt "ZfsCPb"
+msgid "Also counts"
+msgstr "これも含む"
+
+#. [other-options] The tab for the dashboard pages a phone's tab bar has no room for.
+#: src/components/dashboard/more-tab.tsx
+msgctxt "I5NMJ8"
+msgid "More"
+msgstr "その他"
+
+#: src/components/dashboard/more-tab.tsx
+msgctxt "rbrahO"
+msgid "Close"
+msgstr "閉じる"
+
+#. After a large number, on a company's list of people: how many use its page without having shared their name. Their names show here once they do.
+#: src/components/dashboard/no-people.tsx
+msgctxt "f4IJfV"
+msgid "{count, plural, one {person on your page hasn’t shared their name yet} other {people on your page haven’t shared their names yet}}"
+msgstr "{count, plural, other {人がページで名前をまだ教えていません}}"
+
+#: src/components/dashboard/no-people.tsx
+msgctxt "oFY_5s"
+msgid "People show here once they sign up on your page"
+msgstr "ページに登録した人がここに表示されます"
+
+#: src/components/dashboard/nothing-asked.tsx
+msgctxt "4O9-DE"
+msgid "What people ask on your page shows here"
+msgstr "ページへの質問がここに表示されます"
+
+#: src/components/dashboard/nothing-asked.tsx
+msgctxt "iDRRtD"
+msgid "Start with the questions your support team already gets."
+msgstr "まずは、サポートチームに届いている質問から始めましょう。"
+
+#: src/components/dashboard/nothing-asked.tsx
+#: src/components/dashboard/tickets-link.tsx
+msgctxt "Ky0en1"
+msgid "Add tickets"
+msgstr "チケットを追加"
+
+#: src/components/dashboard/page-preview.tsx
+msgctxt "UTU-oM"
+msgid "Build my plan"
+msgstr "学習計画を作る"
+
+#: src/components/dashboard/people-list.tsx
+#: src/components/dashboard/person-learning.tsx
+msgctxt "4oqkt-"
+msgid "A personal plan"
+msgstr "個人の学習計画"
+
+#: src/components/dashboard/people-list.tsx
+#: src/components/starter-list.tsx
+msgctxt "n7xPkB"
+msgid "{count, plural, one {# lesson} other {# lessons}}"
+msgstr "{count, plural, other {#レッスン}}"
+
+#: src/components/dashboard/people-views.tsx
+msgctxt "2XDuH4"
+msgid "Everyone"
+msgstr "全員"
+
+#. The tab with the people who follow the company, beside “Everyone” and “Your team”. Not subscribers.
+#: src/components/dashboard/people-views.tsx
+msgctxt "pzTOmv"
+msgid "Followers"
+msgstr "フォロワー"
+
+#: src/components/dashboard/people-views.tsx
+msgctxt "M55cZV"
+msgid "Your team"
+msgstr "チーム"
+
+#: src/components/dashboard/people-views.tsx
+msgctxt "uNejtk"
+msgid "Preparing for a job"
+msgstr "応募準備中"
+
+#: src/components/dashboard/person-facts.tsx
+msgctxt "JCIgkj"
+msgid "Username"
+msgstr "ユーザー名"
+
+#. What a person asked a company for, in their own words.
+#: src/components/dashboard/person-facts.tsx
+msgctxt "zXv5ss"
+msgid "Asked"
+msgstr "希望内容"
+
+#: src/components/dashboard/person-facts.tsx
+msgctxt "4E_YOa"
+msgid "Lessons done"
+msgstr "完了したレッスン"
+
+#: src/components/dashboard/person-facts.tsx
+msgctxt "rjSUY7"
+msgid "Follows you since"
+msgstr "フォロー開始日"
+
+#: src/components/dashboard/person-facts.tsx
+msgctxt "-eH89J"
+msgid "Since"
+msgstr "登録日"
+
+#. On one person's page in a company's dashboard: over the courses and plans they started.
+#: src/components/dashboard/person-learning.tsx
+msgctxt "snTCe-"
+msgid "What they’re learning"
+msgstr "学習中の内容"
+
+#: src/components/dashboard/person-learning.tsx
+msgctxt "w8njG9"
+msgid "{done} of {total} lessons"
+msgstr "全{total}レッスン中{done}レッスン"
+
+#: src/components/dashboard/problem-course.tsx
+#: src/components/dashboard/settings/language-switches.tsx
+msgctxt "4essyn"
+msgid "Being written"
+msgstr "作成中"
+
+#: src/components/dashboard/problem-group.tsx
+msgctxt "oce4E5"
+msgid "Pages of “{title}”"
+msgstr "「{title}」のページ"
+
+#: src/components/dashboard/problem-on-page.tsx
+msgctxt "4ai2N9"
+msgid "It’s off your page"
+msgstr "ページから外しました"
+
+#: src/components/dashboard/problem-on-page.tsx
+msgctxt "gOpVNW"
+msgid "It’s on your page"
+msgstr "ページに掲載しました"
+
+#: src/components/dashboard/problem-on-page.tsx
+msgctxt "NqPvqd"
+msgid "Take off your page"
+msgstr "ページから外す"
+
+#: src/components/dashboard/problem-on-page.tsx
+msgctxt "F_VSqb"
+msgid "Show on your page"
+msgstr "ページに掲載"
+
+#: src/components/dashboard/problem-words.tsx
+msgctxt "JzQxyB"
+msgid "In their words"
+msgstr "本人の言葉"
+
+#: src/components/dashboard/settings/address-list.tsx
+msgctxt "5vRdzM"
+msgid "We can’t find its DNS records anymore"
+msgstr "DNSレコードを確認できなくなりました"
+
+#: src/components/dashboard/settings/address-list.tsx
+msgctxt "y46LUG"
+msgid "Being disconnected"
+msgstr "接続を解除しています"
+
+#: src/components/dashboard/settings/address-list.tsx
+msgctxt "uogIEz"
+msgid "Waiting for your DNS records"
+msgstr "DNSレコードを待っています"
+
+#: src/components/dashboard/settings/connected-tools.tsx
+msgctxt "ipTA5m"
+msgid "Last used today"
+msgstr "最終使用日：今日"
+
+#: src/components/dashboard/settings/connected-tools.tsx
+msgctxt "opiE3d"
+msgid "Last used {date}"
+msgstr "最終使用日：{date}"
+
+#. Title over the AI tools a company already uses.
+#: src/components/dashboard/settings/connected-tools.tsx
+msgctxt "IvjoDS"
+msgid "Connected"
+msgstr "接続済み"
+
+#: src/components/dashboard/settings/disconnect-tool.tsx
+msgctxt "JP1HeQ"
+msgid "Disconnect {name}"
+msgstr "{name}の接続を解除"
+
+#. Stops an AI tool from reaching a company's page.
+#. Stops using a company's own web address.
+#: src/components/dashboard/settings/disconnect-tool.tsx
+#: src/components/dashboard/settings/own-domain.tsx
+msgctxt "qj1uhz"
+msgid "Disconnect"
+msgstr "接続を解除"
+
+#: src/components/dashboard/settings/invite-form.tsx
+msgctxt "SMZ_xh"
+msgid "Invite someone"
+msgstr "メンバーを招待"
+
+#. Names the choice of what someone may do on a company's team: member, admin or owner. Not a job.
+#: src/components/dashboard/settings/invite-form.tsx
+msgctxt "1ZgrhW"
+msgid "Role"
+msgstr "役割"
+
+#: src/components/dashboard/settings/invite-form.tsx
+msgctxt "hYOE-U"
+msgid "Invite"
+msgstr "招待する"
+
+#. The language a company's page was made in.
+#: src/components/dashboard/settings/language-switches.tsx
+msgctxt "EFTSMc"
+msgid "Main"
+msgstr "主言語"
+
+#. Beside a language in a company's settings: how many people asked for help on its page in that language.
+#: src/components/dashboard/settings/language-switches.tsx
+msgctxt "TTXmkh"
+msgid "{people, plural, one {# person wrote in this language} other {# people wrote in this language}}"
+msgstr "{people, plural, other {#人がこの言語で書きました}}"
+
+#. Connects a company's own web address.
+#: src/components/dashboard/settings/own-domain.tsx
+msgctxt "-vVZ_G"
+msgid "Connect"
+msgstr "接続する"
+
+#: src/components/dashboard/settings/own-domain.tsx
+msgctxt "wQ6R2U"
+msgid "Another page already uses this address."
+msgstr "このアドレスはすでに別のページで使われています。"
+
+#: src/components/dashboard/settings/own-domain.tsx
+msgctxt "-oF-cm"
+msgid "We can’t see the records yet. They can take an hour to show."
+msgstr "レコードがまだ確認できません。表示されるまで1時間ほどかかることがあります。"
+
+#: src/components/dashboard/settings/own-domain.tsx
+msgctxt "_ia19C"
+msgid "Add this where you manage {domain}"
+msgstr "{domain}を管理している場所に追加"
+
+#: src/components/dashboard/settings/own-domain.tsx
+msgctxt "09S4d7"
+msgid "We couldn’t load the other records. Come back in a few minutes."
+msgstr "ほかのレコードを読み込めませんでした。数分後にもう一度お試しください。"
+
+#: src/components/dashboard/settings/own-domain.tsx
+msgctxt "SzUdRd"
+msgid "Disconnect {hostname}"
+msgstr "{hostname}の接続を解除"
+
+#. A DNS record's type, such as CNAME.
+#: src/components/dashboard/settings/record-card.tsx
+msgctxt "-U6ozc"
+msgid "Type"
+msgstr "種類"
+
+#. A DNS record's value.
+#: src/components/dashboard/settings/record-card.tsx
+msgctxt "GufXy5"
+msgid "Value"
+msgstr "値"
+
+#: src/components/dashboard/settings/role-words.ts
+msgctxt "RGaFUy"
+msgid "Also approves changes and exports people"
+msgstr "変更の承認、利用者の書き出しも"
+
+#. A role on a company's team.
+#: src/components/dashboard/settings/role-words.ts
+msgctxt "iHN12u"
+msgid "Admin"
+msgstr "管理者"
+
+#: src/components/dashboard/settings/role-words.ts
+msgctxt "j8PsWw"
+msgid "Reads everything and edits courses"
+msgstr "閲覧とコースの編集"
+
+#. A role on a company's team.
+#: src/components/dashboard/settings/role-words.ts
+msgctxt "7L86Z5"
+msgid "Member"
+msgstr "メンバー"
+
+#: src/components/dashboard/settings/role-words.ts
+msgctxt "qZo_Ah"
+msgid "Also handles billing, the address and the team"
+msgstr "請求とチームの管理、アドレスの変更も"
+
+#. A role on a company's team.
+#: src/components/dashboard/settings/role-words.ts
+msgctxt "zINlao"
+msgid "Owner"
+msgstr "オーナー"
+
+#: src/components/dashboard/settings/team-access.tsx
+msgctxt "fg1Emc"
+msgid "Let your tools see team-only courses and docs"
+msgstr "ツールにチーム限定のコースや資料を見せる"
+
+#. [team-member] Names the menu that changes a teammate's role or takes them off the team. {name} is a person.
+#: src/components/dashboard/settings/team-list.tsx
+msgctxt "36I5wj"
+msgid "Change {name}"
+msgstr "{name}さんを変更"
+
+#: src/components/dashboard/settings/team-list.tsx
+msgctxt "JLO-zI"
+msgid "Make {role}"
+msgstr "{role}に変更"
+
+#: src/components/dashboard/settings/team-list.tsx
+msgctxt "Ly4uhK"
+msgid "Remove from team"
+msgstr "チームから削除"
+
+#: src/components/dashboard/settings/team-list.tsx
+msgctxt "x-ICEY"
+msgid "Cancel the invitation to {email}"
+msgstr "{email}への招待を取り消す"
+
+#: src/components/dashboard/settings/team-list.tsx
+msgctxt "qJje_s"
+msgid "Invited"
+msgstr "招待済み"
+
+#: src/components/dashboard/settings/team-list.tsx
+msgctxt "OKhxcB"
+msgid "{name} (you)"
+msgstr "{name}（自分）"
+
+#. An example of what a company asks its own AI, such as Claude, about its Zoonk page.
+#: src/components/dashboard/settings/tool-example.tsx
+msgctxt "bDRylx"
+msgid "Add our new return policy to the course."
+msgstr "新しい返品ポリシーをコースに追加してください。"
+
+#. The AI's answer: the return policy it wrote waits for someone on the company's team.
+#: src/components/dashboard/settings/tool-example.tsx
+msgctxt "DmCI3E"
+msgid "Done. It goes on your page once your team approves it."
+msgstr "完了しました。チームの承認後にページに掲載されます。"
+
+#: src/components/dashboard/settings/tool-list.tsx
+msgctxt "sqZ1KN"
+msgid "Opens in a new tab"
+msgstr "新しいタブで開きます"
+
+#: src/components/dashboard/settings/tool-list.tsx
+msgctxt "xZC1Ms"
+msgid "Connect a tool"
+msgstr "ツールを接続"
+
+#: src/components/dashboard/subscribe-invite.tsx
+msgctxt "bDXVWK"
+msgid "Once an owner subscribes, you’ll see names and emails as new learners join."
+msgstr "オーナーがサブスクリプションに登録すると、新しい学習者が参加したときに名前とメールアドレスが表示されます。"
+
+#: src/components/dashboard/subscribe-invite.tsx
+msgctxt "-tJ7MI"
+msgid "Once an owner subscribes, you can change this."
+msgstr "オーナーがサブスクリプションに登録すると、変更できるようになります。"
+
+#: src/components/dashboard/subscribe-invite.tsx
+msgctxt "yEO1RQ"
+msgid "Subscribe to teach from your own docs."
+msgstr "自分の資料を使って教えるには、サブスクリプションに登録してください。"
+
+#: src/components/dashboard/subscribe-invite.tsx
+msgctxt "2RYSNF"
+msgid "Subscribe to use an address of your own."
+msgstr "独自ドメインを使うには、サブスクリプションに登録してください。"
+
+#: src/components/dashboard/subscribe-invite.tsx
+msgctxt "ihuepD"
+msgid "Subscribe to change your page and its courses."
+msgstr "ページやコースを変更するには、サブスクリプションに登録してください。"
+
+#: src/components/dashboard/subscribe-invite.tsx
+msgctxt "vJD_KI"
+msgid "Subscribe to help people prepare for your jobs."
+msgstr "求人に向けて準備する人をサポートするには、サブスクリプションに登録してください。"
+
+#: src/components/dashboard/subscribe-invite.tsx
+msgctxt "93YB2C"
+msgid "Subscribe to see names and emails as new learners join."
+msgstr "新しい学習者の名前とメールアドレスを見るには、サブスクリプションに登録してください。"
+
+#: src/components/dashboard/subscribe-invite.tsx
+msgctxt "b7N3rn"
+msgid "Subscribe to work on your page from your own AI."
+msgstr "自社のAIでページを編集するには、サブスクリプションに登録してください。"
+
+#: src/components/dashboard/ticket-import.tsx
+msgctxt "T4loxC"
+msgid "We couldn’t find the ticket subjects. Export them as a CSV with a “Subject” column."
+msgstr "チケットの件名が見つかりませんでした。「Subject」列を含むCSVとしてエクスポートしてください。"
+
+#: src/components/dashboard/ticket-import.tsx
+msgctxt "N4ZvTN"
+msgid "You already added tickets today. Add more tomorrow."
+msgstr "今日はすでにチケットを追加しました。続きは明日追加できます。"
+
+#: src/components/dashboard/ticket-import.tsx
+msgctxt "TRqlAs"
+msgid "We couldn’t read that file. Try again."
+msgstr "ファイルを読み取れませんでした。もう一度お試しください。"
+
+#: src/components/dashboard/ticket-import.tsx
+msgctxt "Nh7o2g"
+msgid "Reading your tickets…"
+msgstr "チケットを読み取っています…"
+
+#: src/components/dashboard/ticket-import.tsx
+msgctxt "XHl-4E"
+msgid "Drop last month’s support tickets"
+msgstr "先月のサポートチケットをドロップ"
+
+#: src/components/dashboard/ticket-import.tsx
+msgctxt "glhplV"
+msgid "Choose a CSV file"
+msgstr "CSVファイルを選ぶ"
+
+#: src/components/dashboard/ticket-import.tsx
+msgctxt "R1TOoP"
+msgid "We read only the subjects, and take out names."
+msgstr "件名だけを読み取り、名前は削除します。"
+
+#: src/components/dashboard/ticket-import.tsx
+msgctxt "NDcluY"
+msgid "Your customers keep asking this"
+msgstr "お客さまからよく寄せられる質問"
+
+#: src/components/dashboard/ticket-import.tsx
+msgctxt "mU7o3N"
+msgid "From {read} of your {total} tickets, picked evenly."
+msgstr "チケット{total}件のうち{read}件を均等に選択しました。"
+
+#: src/components/dashboard/ticket-import.tsx
+msgctxt "tewLvj"
+msgid "That file is over 4 MB. Export one month at a time."
+msgstr "ファイルが4MBを超えています。1か月分ずつエクスポートしてください。"
+
+#: src/components/dashboard/ticket-import.tsx
+msgctxt "8kTMGp"
+msgid "We didn’t find a question customers repeat in these tickets."
+msgstr "チケットの中に、お客さまから繰り返し寄せられる質問は見つかりませんでした。"
+
+#: src/components/dashboard/top-problem.tsx
+msgctxt "tkOdfW"
+msgid "View problem"
+msgstr "課題を見る"
+
+#: src/components/dashboard/use-another-account.tsx
+msgctxt "b1GSJE"
+msgid "Couldn’t log you out. Try again."
+msgstr "ログアウトできませんでした。もう一度お試しください。"
+
+#: src/components/dashboard/use-protected-action.ts
+msgctxt "Xo33TH"
+msgid "Only an owner or an admin can do this."
+msgstr "オーナーまたは管理者のみが実行できます。"
+
+#. Why someone can't be invited. One person, whose gender we don't know.
+#: src/components/dashboard/use-protected-action.ts
+msgctxt "1bAcQc"
+msgid "They’re already on the team."
+msgstr "すでにチームに参加しています。"
+
+#: src/components/dashboard/use-protected-action.ts
+msgctxt "8NTsDL"
+msgid "You’re already subscribed."
+msgstr "すでにサブスクリプションに登録しています。"
+
+#: src/components/dashboard/use-protected-action.ts
+msgctxt "tEYDk2"
+msgid "This changed since you opened the page. Reload it and try again."
+msgstr "ページを開いてから内容が変更されました。再読み込みして、もう一度お試しください。"
+
+#: src/components/dashboard/use-protected-action.ts
+msgctxt "aE6NgL"
+msgid "Your page is already in this language."
+msgstr "ページはすでにこの言語に対応しています。"
+
+#: src/components/dashboard/use-protected-action.ts
+msgctxt "Poq8aW"
+msgid "Make someone else an owner first."
+msgstr "先に別の人をオーナーにしてください。"
+
+#: src/components/dashboard/use-protected-action.ts
+msgctxt "e5Lw9y"
+msgid "Subscribing isn’t open yet. Try again soon."
+msgstr "サブスクリプションの登録はまだ始まっていません。しばらくしてからもう一度お試しください。"
+
+#: src/components/dashboard/weekly-finishers.tsx
+msgctxt "irFBKn"
+msgid "Last 7 days"
+msgstr "過去7日間"
+
+#: src/components/dashboard/weekly-finishers.tsx
+msgctxt "aSJ85-"
+msgid "Week of {day}"
+msgstr "{day}の週"
+
+#: src/components/dashboard/weekly-finishers.tsx
+msgctxt "2T2jTI"
+msgid "{people, plural, =0 {# people} one {# person} other {# people}}"
+msgstr "{people, plural, =0 {#人} other {#人}}"
+
+#: src/components/dashboard/weekly-finishers.tsx
+msgctxt "2cXbbP"
+msgid "{people, plural, =0 {people finished a lesson in the last 7 days} one {person finished a lesson in the last 7 days} other {people finished a lesson in the last 7 days}}"
+msgstr "{people, plural, =0 {過去7日間にレッスンを完了した人} =1 {過去7日間にレッスンを完了した人} other {過去7日間にレッスンを完了した人}}"
+
+#: src/components/dashboard/weekly-finishers.tsx
+msgctxt "smm-K1"
+msgid "People who finished a lesson, by week"
+msgstr "週ごとのレッスン完了者数"
+
+#. A color.
+#: src/components/dashboard/your-page/color-field.tsx
+msgctxt "XjGbuY"
+msgid "Black"
+msgstr "黒"
+
+#. A color.
+#: src/components/dashboard/your-page/color-field.tsx
+msgctxt "k2tJ9k"
+msgid "Blue"
+msgstr "青"
+
+#. A color.
+#: src/components/dashboard/your-page/color-field.tsx
+msgctxt "1W4okO"
+msgid "Green"
+msgstr "緑"
+
+#. A color.
+#: src/components/dashboard/your-page/color-field.tsx
+msgctxt "n3m1xt"
+msgid "Orange"
+msgstr "オレンジ"
+
+#. A color.
+#: src/components/dashboard/your-page/color-field.tsx
+msgctxt "KIm2E5"
+msgid "Pink"
+msgstr "ピンク"
+
+#: src/components/dashboard/your-page/color-field.tsx
+msgctxt "uMhpKe"
+msgid "Color"
+msgstr "色"
+
+#: src/components/dashboard/your-page/color-field.tsx
+msgctxt "iMM4hm"
+msgid "Another color"
+msgstr "別の色"
+
+#: src/components/dashboard/your-page/logo-field.tsx
+msgctxt "gnPmty"
+msgid "That picture is over 4 MB. Choose a smaller one."
+msgstr "この画像は4MBを超えています。サイズの小さい画像を選んでください。"
+
+#: src/components/dashboard/your-page/logo-field.tsx
+msgctxt "iWjB4g"
+msgid "That picture is too small to look sharp. Choose a larger one."
+msgstr "この画像は鮮明に表示するには小さすぎます。サイズの大きい画像を選んでください。"
+
+#: src/components/dashboard/your-page/logo-field.tsx
+msgctxt "G2pojt"
+msgid "We couldn’t open that picture. Try a PNG or JPEG."
+msgstr "この画像を開けませんでした。PNGまたはJPEGをお試しください。"
+
+#: src/components/dashboard/your-page/logo-field.tsx
+msgctxt "P3mLup"
+msgid "Change logo"
+msgstr "ロゴを変更"
+
+#: src/components/dashboard/your-page/logo-field.tsx
+msgctxt "pkHKHk"
+msgid "Add logo"
+msgstr "ロゴを追加"
+
+#: src/components/dashboard/your-page/page-form.tsx
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "133esS"
+msgid "Your page is updated"
+msgstr "ページを更新しました"
+
+#. The question a company's page asks its visitors, such as “What do you want to do with Marlowick?”.
+#: src/components/dashboard/your-page/page-form.tsx
+#: src/components/page-arriving.tsx
+msgctxt "l2xfg6"
+msgid "Your page’s question"
+msgstr "ページの質問"
+
+#: src/components/dashboard/your-page/page-form.tsx
+msgctxt "j0Wbhq"
+msgid "Example answer"
+msgstr "回答例"
+
+#. [language-label] Label for choosing which language of a company's page to edit.
+#. [language-label] Label for choosing the app language.
+#: src/components/dashboard/your-page/page-languages.tsx
+#: src/components/site-language.tsx
+msgctxt "y1Z3or"
+msgid "Language"
+msgstr "言語"
+
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "Uso--K"
+msgid "Leave out prices, percentages and other numbers. They read as a promise."
+msgstr "価格、割合などの数字は入れないでください。約束しているように見えてしまいます。"
+
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "RrvNmU"
+msgid "Fill in every line."
+msgstr "すべての行に入力してください。"
+
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "3-5uYj"
+msgid "Two lines say the same. Make each one different."
+msgstr "同じ内容の行が2つあります。それぞれ違う内容にしてください。"
+
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "6XbqSw"
+msgid "Make a bar grow or shrink more, so people see it change."
+msgstr "棒の伸び縮みを大きくして、変化がわかるようにしてください。"
+
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "7NYahF"
+msgid "Choice {number}"
+msgstr "選択肢 {number}"
+
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "prHElG"
+msgid "What it says then"
+msgstr "そのときの表示内容"
+
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "Sf6p8M"
+msgid "What people change"
+msgstr "利用者が変えるもの"
+
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "8y67LY"
+msgid "Small heading"
+msgstr "小見出し"
+
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "GUqHWA"
+msgid "Bar {number}"
+msgstr "棒 {number}"
+
+#. The one bar of a small drawing.
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "SHryPO"
+msgid "Bar"
+msgstr "棒"
+
+#. Example in the box where someone tells us in one sentence what their company does, after “We”.
+#: src/components/describe-page.tsx
+msgctxt "hZJZSj"
+msgid "fix bikes and rent them by the day…"
+msgstr "自転車を修理して、1日単位で貸し出す…"
+
+#. Starts the sentence someone writes about what their company does, as in “We fix bikes”.
+#: src/components/describe-page.tsx
+msgctxt "p02wWl"
+msgid "We"
+msgstr "私たちは"
+
+#: src/components/describe-page.tsx
+msgctxt "Em5YyP"
+msgid "Make my page"
+msgstr "ページを作成する"
+
+#: src/components/describe-page.tsx
+msgctxt "eugH83"
+msgid "We’ve made all the pages we can today. Try again tomorrow."
+msgstr "本日作成できるページ数の上限に達しました。明日もう一度お試しください。"
+
+#: src/components/describe-page.tsx
+msgctxt "VgIr19"
+msgid "We couldn’t make your page. Try again."
+msgstr "ページを作成できませんでした。もう一度お試しください。"
+
+#: src/components/keep-going-button.tsx
+msgctxt "JiaScE"
+msgid "Keep going"
+msgstr "続ける"
+
+#. On an address where no company has a page: opens the site where a company makes its own.
+#: src/components/no-company.tsx
+msgctxt "Luivr0"
+msgid "Make a page for your company"
+msgstr "企業のページを作成する"
+
+#: src/components/page-arriving.tsx
+msgctxt "exNObQ"
+msgid "Your first course"
+msgstr "最初のコース"
+
+#: src/components/page-arriving.tsx
+msgctxt "sGPi0j"
+msgid "Making your page"
+msgstr "ページを作成しています"
+
+#. The Zoonk logo at the foot of a company's page: Zoonk runs it.
+#: src/components/site-footer.tsx
+msgctxt "l3_6NX"
+msgid "Made with Zoonk"
+msgstr "Zoonkで作成"
+
+#. At the foot of a page we made for a company that hasn't claimed it. {company} is its name.
+#: src/components/site-footer.tsx
+msgctxt "iZAJSH"
+msgid "Made by Zoonk, not by {company}."
+msgstr "{company}ではなく、Zoonkが作成しました。"
+
+#: src/components/site-footer.tsx
+msgctxt "1wg50N"
+msgid "Remove this page"
+msgstr "このページを削除"
+
+#. [policy-link] A public footer link to Zoonk’s privacy policy.
+#: src/components/site-footer.tsx
+msgctxt "cXBJ7U"
+msgid "Privacy"
+msgstr "プライバシーポリシー"
+
+#: src/components/site-footer.tsx
+msgctxt "xkr-zo"
+msgid "Terms"
+msgstr "利用規約"
+
+#: src/components/site-menu.tsx
+#: src/components/site-palette.tsx
+msgctxt "zWgbGg"
+msgid "Today"
+msgstr "今日"
+
+#: src/components/site-menu.tsx
+msgctxt "tKMlOc"
+msgid "Menu"
+msgstr "メニュー"
+
+#: src/components/site-palette.tsx
+msgctxt "fz0z4c"
+msgid "Plan"
+msgstr "学習計画"
+
+#: src/components/site-palette.tsx
+msgctxt "g3GlDw"
+msgid "Mistakes notebook"
+msgstr "間違いノート"
+
+#: src/components/site-palette.tsx
+msgctxt "cSY-ZN"
+msgid "Your lessons"
+msgstr "レッスン一覧"
+
+#: src/components/site-palette.tsx
+msgctxt "60v8Pt"
+msgid "Search or ask"
+msgstr "検索・質問"
+
+#: src/components/site-palette.tsx
+msgctxt "z5av6z"
+msgid "Go to a page, run an action or ask a question."
+msgstr "ページを開いたり、操作を実行したり、質問したりできます。"
+
+#: src/components/site-palette.tsx
+msgctxt "qpMObd"
+msgid "Search or ask…"
+msgstr "検索・質問…"
+
+#: src/components/site-palette.tsx
+msgctxt "BSij1a"
+msgid "close"
+msgstr "閉じる"
+
+#: src/components/site-palette.tsx
+msgctxt "3ATcmQ"
+msgid "move"
+msgstr "移動"
+
+#: src/components/site-palette.tsx
+msgctxt "-9qP4Y"
+msgid "open"
+msgstr "開く"
+
+#. Title over the box where a company says what it does, because we couldn't read its website.
+#: src/components/unclaimed-state.tsx
+msgctxt "g8wvwI"
+msgid "What does {company} do?"
+msgstr "{company}はどんな企業ですか？"
+
+#. Title of a company's page that has nothing on it yet. {company} is its name.
+#: src/components/unclaimed-state.tsx
+msgctxt "CrJaZl"
+msgid "{company} is getting its page ready"
+msgstr "{company}のページを準備しています"
+
+#: src/components/unclaimed-state.tsx
+msgctxt "P4dsoJ"
+msgid "Try another website"
+msgstr "別のウェブサイトを試す"
+
+#: src/components/unclaimed-state.tsx
+msgctxt "P5sEE7"
+msgid "Show it’s your website"
+msgstr "自社のウェブサイトであることを証明する"
+
+#. Title when we couldn't read a company's website to make its page. {website} is like “acme.com”.
+#: src/components/unclaimed-state.tsx
+msgctxt "t3-uxb"
+msgid "We couldn’t read {website}"
+msgstr "{website}を読み取れませんでした"
+
+#. Under “We couldn’t read acme.com”: once someone shows the website is theirs, a sentence or a file is enough to make the page.
+#: src/components/unclaimed-state.tsx
+msgctxt "G07YTf"
+msgid "Once you’ve shown it’s your website, one sentence or a file is enough to make the page."
+msgstr "自社のウェブサイトであることを証明すれば、文章1つかファイル1つでページを作成できます。"
+
+#. Title for a website, such as a government's or a person's own, whose page we make only once whoever runs it says so. {website} is like “acme.com”.
+#: src/components/unclaimed-state.tsx
+msgctxt "NMpRRu"
+msgid "Only the owner of {website} can make its page"
+msgstr "{website}の所有者だけが、そのページを作成できます"
+
+#. Title when we don't make pages for this kind of website. {website} is like “acme.com”.
+#: src/components/unclaimed-state.tsx
+msgctxt "vClYib"
+msgid "We can’t make a page for {website}"
+msgstr "{website}のページは作成できません"

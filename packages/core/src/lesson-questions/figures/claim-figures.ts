@@ -9,7 +9,7 @@ import { lockUsageForViewer } from "../../entitlements/_utils/usage-lock";
 import { reserveLessonDrawings } from "../../entitlements/reserve-lesson-drawings";
 import { type FollowUp } from "../../follow-ups/follow-up-contract";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
-import { findResumableRun } from "../../lesson-player/_utils/lesson-runs";
+import { findResumableRun } from "../../lesson-player/_utils/resumable-run";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { findPlanFirstLessonId } from "../../plans/_utils/plan-first-lesson";
@@ -101,6 +101,7 @@ export async function oweLessonFigures({
   if (publishedLessonId && next && publishedLessonId !== next) {
     const run = await findResumableRun(tx, {
       askedRedoBlockId: null,
+      goalId,
       lessonId: next,
       now: new Date(),
       userId,

@@ -12,17 +12,18 @@ import systemPrompt from "./transcribe-material.prompt.md";
  * every sign, relation and invention check; Haiku read dense cursive better, at about half the cost
  * per page ($0.58/1k against $1.17/1k) and 2.5 s p50. Gemini 3.8 Flash was as accurate but took
  * 12 s p50 at $13/1k, so it only backs up both; Flash Lite kept struck-out words and changed
- * decimals.
+ * decimals. `missingWriting` was right on all 69 Haiku runs over 23 pages (23 Dec 2026).
  */
 const defaultModel = "anthropic/claude-haiku-5.5";
 const fallbackModels = ["openai/gpt-6-luna", "google/gemini-3.8-flash"] as const;
 
 const USER_PROMPT = "Write down this page.";
 
-// oxlint-disable-next-line eslint/sort-keys -- The model writes the page before it judges whether anything on it can be studied.
-const schema = z.object({ text: z.string(), readable: z.boolean() });
+// oxlint-disable-next-line eslint/sort-keys -- The model writes the page before it judges what it wrote.
+const schema = z.object({ text: z.string(), readable: z.boolean(), missingWriting: z.boolean() });
 
-export type MaterialTranscription = { text: string };
+/** `missingWriting`: the page has sentences, numbers or headings that nobody could read. */
+export type MaterialTranscription = { missingWriting: boolean; text: string };
 
 export type TranscribeMaterialParams = {
   /**
@@ -75,7 +76,10 @@ export async function transcribeMaterial({
   });
 
   return {
-    data: { text: toMaterialTranscript(result.output) } satisfies MaterialTranscription,
+    data: {
+      missingWriting: result.output.missingWriting,
+      text: toMaterialTranscript(result.output),
+    } satisfies MaterialTranscription,
     provenance,
     systemPrompt,
     usage: result.usage,

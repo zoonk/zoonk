@@ -1,10 +1,10 @@
+import { updateLessonsShowing } from "@zoonk/core/content-fixes/update-lessons-showing";
 import { gradeOwedMockEssay } from "@zoonk/core/exams/mocks/grade-mock-essays";
 import { checkMistakePattern } from "@zoonk/core/language/patterns/find-mistake-pattern";
 import { checkFactSensitivity } from "@zoonk/core/memory/check-fact-sensitivity";
 import { proposeOnboardingMemory } from "@zoonk/core/memory/memory-follow-ups";
 import { resolveMistakeCause } from "@zoonk/core/mistakes/resolve-mistake-cause";
 import { settleOwedSessionDay } from "@zoonk/core/sessions/settle-owed-session-day";
-import { updateLessonsShowing } from "@zoonk/core/staff/content-fixes/update-lessons-showing";
 import {
   askToCancelSecondStorePlus,
   endWebPlusBesideStore,

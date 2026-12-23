@@ -68,11 +68,24 @@ describe(keepAllowedMarkdownLinks, () => {
     "Write to someone@example.com",
     "[/today](javascript:alert(1))",
     "[a path the app never gave](/admin)",
+    "It starts with www.",
+    "> www.",
+    "- **ends with www.**",
+    String.raw`Not \*bold\*, then www\.example.com`,
   ])("leaves no link to anywhere else in %j", (markdown) => {
     const result = sanitize(markdown);
 
     expect(readLinks(result.markdown)).toStrictEqual([]);
     expect(result.kept).toStrictEqual([]);
+  });
+
+  it.each(["> - ", "_*", "*"])("saves an answer made of %j as plain text", (part) => {
+    const many = part.repeat(5000);
+    const { markdown, removed } = sanitize(`${many}a${many}[x](https://example.com)`);
+
+    // The parser would take seconds, or run out of stack.
+    expect(removed).toStrictEqual(["tangled"]);
+    expect(readLinks(markdown)).toStrictEqual([]);
   });
 
   it("turns images into their alt text and removes raw HTML", () => {

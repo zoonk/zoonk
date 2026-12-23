@@ -1,10 +1,13 @@
 import "server-only";
 import { DbNull, type Source, prisma } from "@zoonk/db";
+import { findAnsweringCompany, selectCompanyPages } from "../../../brands/problems/company-pages";
+import { toPrivateTo } from "../../private-to";
 import { listProductPageIds } from "../../products/product-pages";
 import { lessonGoalsFilter, loadLessonMaterialPages } from "../../sources/goal-material";
 import { toLawPages, toLinkedSourcePages } from "../../sources/law-pages";
 import { readLinkedPages } from "../../sources/linked-pages";
 import {
+  LESSON_MATERIAL_CHARACTERS,
   type MaterialPage,
   type MaterialSource,
   selectSourcePages,
@@ -87,6 +90,8 @@ async function findFactSources({
       extractedText: { not: null },
       kind: { not: "upload" },
       lessons: { none: { lessonId } },
+      // A company's pages come through its Docs, which leave out what it took out.
+      organizationId: null,
       // A withdrawn edition's steps still point at it; the lesson reads its successor through its link.
       replacedById: null,
       visibility: "public",
@@ -102,28 +107,56 @@ function toFactPages({ index, source }: { index: number; source: FactSource }): 
     : toSourcePages({ index, source });
 }
 
-async function loadLessonSourcePages({
-  chapterId,
-  courseId,
-  lessonId,
-  query,
+function countCharacters(pages: readonly MaterialPage[]): number {
+  return pages.reduce((total, page) => total + page.text.length, 0);
+}
+
+/** Pages picked apart from the others number their sources from 1, so theirs move past the rest. */
+function withOwnRefs({
+  after,
+  pages,
 }: {
+  after: number;
+  pages: readonly MaterialPage[];
+}): MaterialPage[] {
+  const sourceIds = [...new Set(pages.map((page) => page.sourceId))];
+
+  return pages.map((page) => ({
+    ...page,
+    ref: `S${after + sourceIds.indexOf(page.sourceId) + 1}:${page.ref.split(":")[1]}`,
+  }));
+}
+
+type LessonPlace = {
   chapterId: string | null;
   courseId: string | null;
   lessonId: string;
   query: string;
-}): Promise<MaterialPage[]> {
+};
+
+async function loadLessonSourcePages({
+  chapterId,
+  company,
+  courseId,
+  lessonId,
+  query,
+}: LessonPlace & { company: Awaited<ReturnType<typeof findAnsweringCompany>> }): Promise<
+  MaterialPage[]
+> {
   const productPageIds = courseId
     ? await listProductPageIds({ courses: { some: { id: courseId } } })
     : [];
 
-  const [laws, sources] = await Promise.all([
+  const [laws, sources, companyPages] = await Promise.all([
     findLinkedLaws(lessonId),
     findFactSources({
       goals: lessonGoalsFilter({ chapterId, courseId, lessonId }),
       lessonId,
       productPageIds,
     }),
+    company
+      ? selectCompanyPages({ ...company, maxCharacters: LESSON_SOURCE_CHARACTERS, query })
+      : [],
   ]);
 
   const lawPages = readLinkedPages({
@@ -140,21 +173,23 @@ async function loadLessonSourcePages({
     query,
   });
 
-  const pages = sources.flatMap((source, index) =>
-    toFactPages({ index: laws.length + index, source }),
-  );
+  const companySourceIds = new Set(companyPages.map((page) => page.sourceId));
+
+  const pages = sources
+    .filter((source) => !companySourceIds.has(source.id))
+    .flatMap((source, index) => toFactPages({ index: laws.length + index, source }));
 
   const productSourceIds = new Set(productPageIds);
 
   // A product's own pages are about its lessons whatever words they share, often in another language.
   const productPages = selectSourcePages({
-    maxCharacters: LESSON_SOURCE_CHARACTERS,
+    maxCharacters: LESSON_SOURCE_CHARACTERS - countCharacters(companyPages),
     minShared: 0,
     pages: pages.filter((page) => productSourceIds.has(page.sourceId)),
     query,
   });
 
-  const used = productPages.reduce((total, page) => total + page.text.length, 0);
+  const used = countCharacters([...companyPages, ...productPages]);
 
   const otherPages = selectSourcePages({
     maxCharacters: LESSON_SOURCE_CHARACTERS - used,
@@ -163,21 +198,48 @@ async function loadLessonSourcePages({
     query,
   });
 
-  return [...lawPages, ...productPages, ...otherPages];
+  return [
+    ...lawPages,
+    ...withOwnRefs({ after: laws.length + sources.length, pages: companyPages }),
+    ...productPages,
+    ...otherPages,
+  ];
 }
 
-/** Internal workflow bridge: the lesson must come from the workflow planning or writing it. */
-export async function loadLessonDocuments(input: {
-  chapterId: string | null;
-  courseId: string | null;
-  lessonId: string;
-  query: string;
-}): Promise<{ material: MaterialPage[]; sources: MaterialPage[] }> {
-  const material = await loadLessonMaterialPages({ lessonId: input.lessonId, query: input.query });
+/** The company whose own people a lesson is for. */
+export function getTeamName({
+  course,
+  lesson,
+}: {
+  course: { organization: { name: string } | null } | null | undefined;
+  lesson: Parameters<typeof toPrivateTo>[0];
+}): string | undefined {
+  return toPrivateTo(lesson).teamId ? course?.organization?.name : undefined;
+}
 
-  if (material.length > 0) {
-    return { material, sources: [] };
+/**
+ * What a lesson is built from (`material`) or checked against (`sources`), never both. A team's
+ * course teaches how its company works, so there the company's pages are the material.
+ *
+ * Internal workflow bridge: the lesson must come from the workflow planning or writing it.
+ */
+export async function loadLessonDocuments(
+  input: LessonPlace,
+): Promise<{ material: MaterialPage[]; sources: MaterialPage[] }> {
+  const { courseId, lessonId, query } = input;
+  const own = await loadLessonMaterialPages({ lessonId, query });
+
+  if (own.length > 0) {
+    return { material: own, sources: [] };
   }
 
-  return { material, sources: await loadLessonSourcePages(input) };
+  const company = courseId ? await findAnsweringCompany(courseId) : null;
+
+  const material = company?.uses.includes("team")
+    ? await selectCompanyPages({ ...company, maxCharacters: LESSON_MATERIAL_CHARACTERS, query })
+    : [];
+
+  return material.length > 0
+    ? { material, sources: [] }
+    : { material, sources: await loadLessonSourcePages({ ...input, company }) };
 }

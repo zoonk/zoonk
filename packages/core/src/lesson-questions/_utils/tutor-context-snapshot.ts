@@ -6,6 +6,7 @@ import {
   type TutorScreenContext,
 } from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import { prisma } from "@zoonk/db";
+import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { findLessonConnection } from "../../plans/load-goal-connections";
 import { type LessonQuestionContextInput, type LessonScopeContextInput } from "../contract";
 import { buildCallContextSnapshot } from "./call-context-snapshot";
@@ -60,12 +61,12 @@ function toScreenSnapshot(contextSnapshot: TutorScreenContext | null): ScreenSna
 
 async function buildScreenSnapshot({
   context,
+  learner,
   subject,
-  userId,
 }: {
   context: LessonQuestionContextInput;
+  learner: LearnerScope;
   subject: ScreenSubject;
-  userId: string;
 }): Promise<ScreenSnapshot> {
   if (subject.kind === "lesson") {
     if (!isLessonContext(context)) {
@@ -73,7 +74,7 @@ async function buildScreenSnapshot({
     }
 
     const [screen, sources] = await Promise.all([
-      buildLibraryQuestionContextSnapshot({ context, lesson: subject.lesson, userId }),
+      buildLibraryQuestionContextSnapshot({ context, learner, lesson: subject.lesson }),
       loadTutorSources(subject.lesson),
     ]);
 
@@ -91,7 +92,7 @@ async function buildScreenSnapshot({
       return toScreenSnapshot(buildCallContextSnapshot(subject));
     case "chapter":
       return toScreenSnapshot(
-        await buildChapterContextSnapshot({ chapterId: subject.chapterId, userId }),
+        await buildChapterContextSnapshot({ chapterId: subject.chapterId, learner }),
       );
     case "mock":
       return toScreenSnapshot(
@@ -105,7 +106,7 @@ async function buildScreenSnapshot({
     case "item":
       return context.kind === "item"
         ? toScreenSnapshot(
-            await buildItemContextSnapshot({ context, itemId: subject.item.id, userId }),
+            await buildItemContextSnapshot({ context, itemId: subject.item.id, learner }),
           )
         : INVALID_CONTEXT;
     default:
@@ -133,11 +134,11 @@ async function isOwnScreen(subject: ScreenSubject): Promise<boolean> {
     }
     case "item": {
       const item = await prisma.item.findUnique({
-        select: { skill: { select: { visibility: true } } },
+        select: { skill: { select: { visibility: true } }, teamOnly: true },
         where: { id: subject.item.id },
       });
 
-      return item?.skill.visibility === "private";
+      return item?.teamOnly === true || item?.skill.visibility === "private";
     }
     case "mock":
     case "subject":
@@ -148,13 +149,13 @@ async function isOwnScreen(subject: ScreenSubject): Promise<boolean> {
 }
 
 async function buildScreenGoalSnapshot({
+  learner,
   subject,
-  userId,
 }: {
+  learner: LearnerScope;
   subject: ScreenSubject;
-  userId: string;
 }): Promise<{ goalId: string; lessonConnection: string | null; plan: PlanScopeContext } | null> {
-  const goal = await findSubjectGoal({ subject, userId });
+  const goal = await findSubjectGoal({ learner, subject });
 
   if (!goal) {
     return null;
@@ -171,17 +172,17 @@ async function buildScreenGoalSnapshot({
 /** Returned goalId must be saved on the question; later answer tools may act on that goal only. */
 export async function buildTutorContextSnapshot({
   context,
+  learner,
   subject,
-  userId,
 }: {
   context: LessonQuestionContextInput;
+  learner: LearnerScope;
   subject: TutorSubject;
-  userId: string;
 }) {
   if (subject.kind === "plan") {
     const contextSnapshot =
       context.kind === "plan"
-        ? await buildPlanContextSnapshot(subject.goal, { conversation: true })
+        ? await buildPlanContextSnapshot(subject.goal, { conversation: learner })
         : null;
 
     return contextSnapshot
@@ -198,8 +199,8 @@ export async function buildTutorContextSnapshot({
   const screenSubject = await loadScreenSubject(subject);
 
   const [screen, goalPlan, ownScreen] = await Promise.all([
-    buildScreenSnapshot({ context, subject: screenSubject, userId }),
-    buildScreenGoalSnapshot({ subject: screenSubject, userId }),
+    buildScreenSnapshot({ context, learner, subject: screenSubject }),
+    buildScreenGoalSnapshot({ learner, subject: screenSubject }),
     isOwnScreen(screenSubject),
   ]);
 
@@ -221,7 +222,8 @@ export async function buildTutorContextSnapshot({
 
   const { contextSnapshot } = screen;
 
-  return needsGoalPlan(contextSnapshot)
+  // On a company's site a question belongs to one of its goals, or no read there could show it again.
+  return learner.organizationId || needsGoalPlan(contextSnapshot)
     ? INVALID_CONTEXT
     : { ...screen, contextSnapshot, goalId: null };
 }

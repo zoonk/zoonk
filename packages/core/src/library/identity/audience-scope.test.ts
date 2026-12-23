@@ -7,6 +7,7 @@ import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { buildSkillIdentityKey } from "@zoonk/utils/identity-key";
 import { normalizeString } from "@zoonk/utils/string";
 import { describe, expect, it } from "vitest";
+import { LIBRARY_OWNER } from "../_utils/content-organization";
 import { saveGoalSkills } from "../curriculum/_test-utils/save-goal-skills";
 import { getGraphCourseScope } from "../curriculum/curriculum-scope";
 import { findOrCreateGoalCourse } from "../curriculum/find-or-create-goal-course";
@@ -17,7 +18,7 @@ import { getCourseIdentitySearch } from "./kinds/course-identity";
 import { getLessonIdentitySearch } from "./kinds/lesson-identity";
 import { getSkillIdentitySearch } from "./kinds/skill-identity";
 
-const general = { language: "en", ownerId: null, targetLanguage: null };
+const general = { language: "en", ownerId: null, targetLanguage: null, teamId: null };
 const practitioner = { ...general, audience: "practitioner" as const };
 
 describe("audience-scoped reuse", () => {
@@ -46,7 +47,7 @@ describe("audience-scoped reuse", () => {
     ]);
 
     const chapterRequest = {
-      course,
+      course: { contentOwner: LIBRARY_OWNER, id: course.id, title: course.title },
       description: title,
       kind: "chapter" as const,
       level: "beginner" as const,
@@ -55,7 +56,7 @@ describe("audience-scoped reuse", () => {
     };
 
     const lessonRequest = {
-      course,
+      course: { contentOwner: LIBRARY_OWNER, id: course.id, title: course.title },
       description: title,
       kind: "lesson" as const,
       level: "beginner" as const,

@@ -3,8 +3,10 @@ import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag } from "../../cache/tags";
 import { releaseUploadInWrite } from "../../entitlements/upload-usage";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
+import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { linkGoalSources } from "./link-goal-sources";
+import { giveSources, givenTo } from "./own-sources";
 import { type SourceStructure } from "./source-contract";
 
 /** The learner's own copy that owed no reading becomes the file just sent, so its pictured pages are read from it. */
@@ -17,24 +19,29 @@ export type AdoptedUpload = {
 /** True when it owed the source's reading again. */
 export async function linkUpload({
   goalId,
+  learner: { organizationId, userId },
   sourceId,
   uploadId,
   usage,
-  userId,
   visualReading,
 }: {
   goalId: string | null;
+  learner: LearnerScope;
   sourceId: string;
   uploadId: string;
   usage?: { contentHash: string; recordId: string };
-  userId: string;
   visualReading?: { adopt?: AdoptedUpload };
 }): Promise<boolean> {
   const result = await writeLearnerChange({ userId }, async (tx) => {
     const previous =
       usage &&
       (await tx.learnerSource.findFirst({
-        where: { origin: "upload", source: { contentHash: usage.contentHash }, userId },
+        where: {
+          ...givenTo(organizationId),
+          origin: "upload",
+          source: { contentHash: usage.contentHash },
+          userId,
+        },
       }));
 
     const uploads = await tx.sourceUpload.createMany({
@@ -46,6 +53,10 @@ export async function linkUpload({
       data: { origin: "upload", sourceId, userId },
       skipDuplicates: true,
     });
+
+    const given = organizationId
+      ? await giveSources(tx, { organizationId, sourceIds: [sourceId], userId })
+      : 0;
 
     const uploaded =
       linked.count > 0
@@ -84,11 +95,11 @@ export async function linkUpload({
       });
     }
 
-    if (!usage && uploads.count + uploaded.count + attached === 0) {
+    if (!usage && uploads.count + uploaded.count + given + attached === 0) {
       return unchanged({ adopted: false, released: false });
     }
 
-    const released = reowed.count === 0 && (Boolean(previous) || uploaded.count === 0);
+    const released = reowed.count === 0 && (Boolean(previous) || uploaded.count + given === 0);
 
     if (usage) {
       if (released) {

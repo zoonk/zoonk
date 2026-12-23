@@ -11,5 +11,5 @@ export async function findGoalStartLimit(): Promise<AllowanceLimit | null> {
     return null;
   }
 
-  return findReachedUsageLimit({ kind: "goal", tier: viewer.tier, userId: viewer.userId });
+  return findReachedUsageLimit({ kind: "goal", ...viewer });
 }

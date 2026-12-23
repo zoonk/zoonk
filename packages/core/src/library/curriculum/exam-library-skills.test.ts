@@ -24,7 +24,13 @@ import { saveGoalSkills } from "./_test-utils/save-goal-skills";
 import { findExamLibrary } from "./exam-library-skills";
 import { type GoalSkillGraph, linkGoalSkillPrerequisites } from "./save-goal-skills";
 
-const scope = { generalGoal: "Concurso", language: "pt", ownerId: null, targetLanguage: null };
+const scope = {
+  generalGoal: "Concurso",
+  language: "pt",
+  ownerId: null,
+  targetLanguage: null,
+  teamId: null,
+};
 
 const provenance = { generatedAt: new Date(), model: "test", promptVersion: "test", runId: "test" };
 

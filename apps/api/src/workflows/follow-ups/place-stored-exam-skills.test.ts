@@ -19,7 +19,7 @@ import { taskResult } from "../_test-utils/recorded-outputs";
 import { startOwedExamWords } from "../sweeps/exam-wording-sweep-workflow";
 import { followUpsWorkflow } from "./follow-ups-workflow";
 
-vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
+vi.mock("@zoonk/core/users/get-session", () => import("@/_test-utils/account-session"));
 
 const EN: Record<string, string> = {
   Динамика: "Dynamics",

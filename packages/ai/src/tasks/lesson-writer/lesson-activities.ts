@@ -55,6 +55,7 @@ function buildSystemPrompt(params: WriteLessonActivitiesParams): string {
     variants: {
       ...getNoviceVariants(params),
       practitioner: Boolean(params.practitioner),
+      readersKnow: Boolean(params.readersKnow),
       shortWriting: params.indexes.some(
         (index) => params.spec.screens[index]?.activityTemplate === SHORT_WRITING_TEMPLATE,
       ),

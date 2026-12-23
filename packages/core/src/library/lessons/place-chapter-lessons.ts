@@ -1,6 +1,11 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
+import {
+  CHAPTER_ORGANIZATION_SELECT,
+  LESSON_ORGANIZATION_SELECT,
+  getContentOrganizationId,
+} from "../_utils/content-organization";
 import { assertPlacementVisibility } from "../_utils/placement-visibility";
 import { getChapterCacheTags } from "../chapters/chapter-cache-tags";
 import { type ChapterTool } from "../chapters/chapter-tools";
@@ -16,16 +21,23 @@ export async function placeChapterLessons({
 }): Promise<void> {
   const [chapter, lessons] = await Promise.all([
     prisma.chapter.findUniqueOrThrow({
-      select: { ownerId: true, visibility: true },
+      select: { ...CHAPTER_ORGANIZATION_SELECT, ownerId: true, visibility: true },
       where: { id: chapterId },
     }),
     prisma.lesson.findMany({
-      select: { ownerId: true, visibility: true },
+      select: { ...LESSON_ORGANIZATION_SELECT, ownerId: true, visibility: true },
       where: { id: { in: [...lessonIds] } },
     }),
   ]);
 
-  lessons.forEach((lesson) => assertPlacementVisibility({ child: lesson, container: chapter }));
+  const container = { ...chapter, organizationId: getContentOrganizationId(chapter) };
+
+  lessons.forEach((lesson) =>
+    assertPlacementVisibility({
+      child: { ...lesson, organizationId: getContentOrganizationId(lesson) },
+      container,
+    }),
+  );
 
   await prisma.$transaction(async (tx) => {
     await lockChapterLessons(tx, chapterId);

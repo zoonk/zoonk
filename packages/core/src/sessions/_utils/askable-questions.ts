@@ -2,6 +2,7 @@ import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { getCheckpointQuestionCount } from "../../checkpoints/_utils/checkpoint-answer-evidence";
 import { ITEM_IMAGE_INCLUDE, isStillAsked } from "../../library/items/item-image";
+import { itemsReadableBy } from "../../library/items/question-bank";
 import { parseSessionItem } from "./session-items";
 
 /** Includes previously answered ids; removed bank content cannot hold a block open forever. */
@@ -9,10 +10,12 @@ export async function countAskableQuestions({
   db = prisma,
   answeredItemIds = [],
   itemIds,
+  userId,
 }: {
   db?: TransactionClient;
   answeredItemIds?: Iterable<string>;
   itemIds: readonly string[];
+  userId: string;
 }): Promise<number> {
   const rows = await db.item.findMany({
     select: {
@@ -23,7 +26,7 @@ export async function countAskableQuestions({
       language: true,
       skillId: true,
     },
-    where: { id: { in: [...itemIds] } },
+    where: { ...itemsReadableBy(userId), id: { in: [...itemIds] } },
   });
 
   return getCheckpointQuestionCount({

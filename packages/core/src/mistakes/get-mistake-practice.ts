@@ -4,12 +4,12 @@ import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { io } from "next/cache";
 import { getRulesByMistake } from "../language/patterns/mistake-rules";
 import { inLearnerScript } from "../language/reading-script/_utils/learner-script";
+import { getLearnerScope } from "../learner/_utils/learner-scope";
 import { showStepOptions } from "../lesson-player/_utils/shown-step-options";
 import { type ActivityAnswer } from "../library/activities/activity-answer-schema";
 import { type TrueFalseLabels, getTrueFalseLabels } from "../library/exams/true-false-labels";
 import { type ItemSetView } from "../library/items/item-set-view";
 import { type SessionQuestion } from "../sessions/_utils/session-items";
-import { getSession } from "../users/get-session";
 import { readMistakeStructure } from "./_utils/mistake-scope";
 import { getMistakeLanguage, mistakeLearnerText } from "./_utils/mistake-script";
 import { practiceReturn } from "./_utils/practice-return";
@@ -65,14 +65,14 @@ export type MistakePracticeResult =
 export async function getMistakePractice(
   input: MistakePracticeInput,
 ): Promise<MistakePracticeResult> {
-  const session = await getSession();
+  const learner = await getLearnerScope();
 
-  if (!session) {
+  if (!learner) {
     return { status: "unauthorized" };
   }
 
-  const userId = session.user.id;
-  const scope = await resolveRunScope(input, userId);
+  const { userId } = learner;
+  const scope = await resolveRunScope(input, learner);
 
   if (!scope) {
     return { status: "notFound" };
@@ -114,7 +114,7 @@ export async function getMistakePractice(
   const place = round && roundPlace(round);
 
   const lessons = await findTeachingLessonIds({
-    skillIds: [...selected, ...(answered ?? [])].flatMap(({ skillId }) => skillId ?? []),
+    mistakes: [...selected, ...(answered ?? [])],
     userId,
   });
 
@@ -126,11 +126,7 @@ export async function getMistakePractice(
     const showing = getMistakeShowing(mistake, replay);
 
     const drill = toDrillView({
-      drill: {
-        kind,
-        lessonId:
-          kind === "reteach" && mistake.skillId ? (lessons.get(mistake.skillId) ?? null) : null,
-      },
+      drill: { kind, lessonId: kind === "reteach" ? (lessons.get(mistake.id) ?? null) : null },
       lessons: drillLessons,
     });
 
@@ -212,12 +208,12 @@ function getTaughtIds({
   lessons,
   round,
 }: {
-  answered: readonly Pick<Mistake, "cause" | "skillId">[];
+  answered: readonly Pick<Mistake, "cause" | "id">[];
   lessons: ReadonlyMap<string, string>;
   round: MistakePracticeRound | null;
 }): Set<string> {
-  const lessonIds = answered.flatMap(({ cause, skillId }) =>
-    skillId && getDrillKind(cause) === "reteach" ? (lessons.get(skillId) ?? []) : [],
+  const lessonIds = answered.flatMap(({ cause, id }) =>
+    getDrillKind(cause) === "reteach" ? (lessons.get(id) ?? []) : [],
   );
 
   return new Set([...(round?.seenLessonIds ?? []), ...lessonIds]);

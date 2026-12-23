@@ -60,15 +60,18 @@ function getLatest(dates: readonly (Date | null)[]): Date | null {
   );
 }
 
+/** The learner's own usage, or what `sponsorId` paid for them: neither counts against the other. */
 export async function loadUsageTotals({
   includeReservations = true,
   client,
   now,
+  sponsorId = null,
   userId,
 }: {
   includeReservations?: boolean;
   client: TransactionClient;
   now: Date;
+  sponsorId?: string | null;
   userId: string;
 }): Promise<UsageTotals> {
   const starts = getUsagePeriodStarts(now);
@@ -78,6 +81,7 @@ export async function loadUsageTotals({
       ? [{ expiresAt: null }, { expiresAt: { gt: now } }]
       : [{ expiresAt: null }],
     releasedAt: null,
+    sponsorOrganizationId: sponsorId,
     userId,
   };
 
@@ -88,21 +92,21 @@ export async function loadUsageTotals({
       by: ["kind", "generated"],
       where: active,
     }),
-    loadRollingUsage({ client, includeReservations, now, userId }),
+    loadRollingUsage({ client, includeReservations, now, sponsorId, userId }),
     client.usageRecord.groupBy({
       _count: { id: true },
       _sum: { seconds: true },
       by: ["kind"],
       where: { ...active, createdAt: { gte: starts.day } },
     }),
-    countActiveGoals({ db: client, userId }),
+    countActiveGoals({ db: client, sponsorId, userId }),
     client.liveCallConnection.findMany({
       orderBy: { createdAt: "desc" },
       where: { createdAt: { gt: starts.rolling30Days }, userId },
     }),
     client.usageRecord.aggregate({
       _sum: { costMicros: true },
-      where: { createdAt: { gte: starts.day }, userId },
+      where: { createdAt: { gte: starts.day }, sponsorOrganizationId: sponsorId, userId },
     }),
   ]);
 
@@ -165,14 +169,16 @@ export async function countUsage({
   client,
   kind,
   now,
+  sponsorId,
   userId,
 }: {
   client: TransactionClient;
   kind: UsageKind;
   now: Date;
+  sponsorId?: string | null;
   userId: string;
 }): Promise<UsageCounts> {
-  return getUsageCounts(await loadUsageTotals({ client, now, userId }), kind);
+  return getUsageCounts(await loadUsageTotals({ client, now, sponsorId, userId }), kind);
 }
 
 /** The totals once one more use is recorded now. */

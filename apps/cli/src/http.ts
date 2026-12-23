@@ -23,6 +23,10 @@ const UNSENT_CODES = new Set([
 /** `bytes` holds the answer as it came when the request asked for it, such as a recording. */
 export type HttpResult = { body: unknown; bytes?: Uint8Array; ok: boolean; status: number };
 
+export type ApiRequest =
+  | { method: "GET"; path: string }
+  | { body: Record<string, unknown>; method: "POST"; path: string };
+
 export function unexpectedResponse(result: HttpResult): CliError {
   return new CliError(`The server answered with an unexpected response (HTTP ${result.status}).`);
 }

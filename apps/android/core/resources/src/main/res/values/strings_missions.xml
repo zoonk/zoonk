@@ -45,6 +45,7 @@
     <!-- [mission] Onboarding mission's name: practice, review and the Trickster. -->
     <string name="missions_onboarding_practice">Practice</string>
     <string name="missions_onboarding_courses">Courses</string>
+    <!-- [language-subject] Onboarding mission: learning a language. -->
     <string name="missions_onboarding_languages">Languages</string>
     <string name="missions_onboarding_exams">Exams</string>
     <!-- The onboarding missions' steps, each something to do once. -->

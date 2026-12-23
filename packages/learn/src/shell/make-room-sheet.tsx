@@ -21,11 +21,12 @@ import {
 import { SheetHeader } from "../_components/sheet-header";
 import { useLearnRoutes } from "../learn-context";
 import { LearnLink } from "../learn-link";
-import { GoalCountryName, GoalMark } from "./goal-mark";
+import { type GoalCompany, GoalCompanyName, GoalCountryName, GoalMark } from "./goal-mark";
 import { type GoalRoom } from "./goal-room";
 import { type MakeRoom } from "./make-room";
 
 type PausableGoal = {
+  company: GoalCompany | null;
   displayName: string;
   id: string;
   languageFlag: string | null;
@@ -59,6 +60,7 @@ function PausableGoalRow({
         <ListRowTitle id={nameId}>
           {goal.displayName}
           <GoalCountryName goal={goal} />
+          <GoalCompanyName goal={goal} />
         </ListRowTitle>
       </ListRowContent>
 
@@ -149,26 +151,28 @@ export function MakeRoomSheet({
             </p>
           )}
 
-          <div className="flex flex-col gap-2">
-            <p className="text-muted-foreground text-sm">
-              {t({
-                description:
-                  "Above the Subscribe button, when the learner can't start another goal. Never name the subscription plan: only the verb subscribe.",
-                message: "Or subscribe to study more goals at once.",
-              })}
-            </p>
-            <LearnLink
-              className={buttonVariants({
-                className: "sm:self-start",
-                size: "lg",
-                variant: "outline",
-              })}
-              href={routes.upgrade}
-              onClick={() => room.setOpen(false)}
-            >
-              {t("Subscribe")}
-            </LearnLink>
-          </div>
+          {routes.upgrade && (
+            <div className="flex flex-col gap-2">
+              <p className="text-muted-foreground text-sm">
+                {t({
+                  description:
+                    "Above the Subscribe button, when the learner can't start another goal. Never name the subscription plan: only the verb subscribe.",
+                  message: "Or subscribe to study more goals at once.",
+                })}
+              </p>
+              <LearnLink
+                className={buttonVariants({
+                  className: "sm:self-start",
+                  size: "lg",
+                  variant: "outline",
+                })}
+                href={routes.upgrade}
+                onClick={() => room.setOpen(false)}
+              >
+                {t("Subscribe")}
+              </LearnLink>
+            </div>
+          )}
         </DrawerContent>
       </DrawerPopup>
     </Drawer>

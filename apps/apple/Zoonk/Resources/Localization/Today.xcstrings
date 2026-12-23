@@ -224,7 +224,7 @@
       "comment" : "A mission the result just completed"
     },
     "Languages" : {
-      "comment" : "Onboarding mission: learning a language"
+      "comment" : "[language-subject] Onboarding mission: learning a language"
     },
     "Lesson skipped" : {
       "comment" : "A short notice after the learner skipped a lesson, beside an Undo button."
@@ -558,7 +558,18 @@
     "Your teacher’s test isn’t published anywhere. Upload the slides, notes or list of topics so your plan follows your class." : {
       "comment" : "Why a class's material is asked for"
     },
-    "Skip the Trickster" : {}
+    "Skip the Trickster" : {},
+    "Lessons from %@ are back on %@" : {
+      "comment" : "Title when a company paid for as many lessons as it wanted to this month. The first value is its name and the second the day it pays for lessons again, like “January 1”.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Lessons from %1$@ are back on %2$@"
+          }
+        }
+      }
+    }
   },
   "version" : "1.0"
 }

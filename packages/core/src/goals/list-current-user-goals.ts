@@ -5,10 +5,10 @@ import {
   getLearningProfileCacheTag,
   getUserSubscriptionCacheTag,
 } from "../cache/tags";
-import { readLearnerGoals, readLearningProfile } from "../learner/facts/learning-profile";
+import { readLearnerGoals, readSelection } from "../learner/facts/learning-profile";
 import { readReadingScripts } from "../learner/facts/reading-scripts";
 import { readRecentCountries } from "../learner/facts/recent-countries";
-import { getSession } from "../users/get-session";
+import { getLearnerSession } from "../users/get-session";
 import { currentGoal } from "./_utils/current-goal";
 import { readGoalPathView } from "./_utils/goal-path-view";
 import { loadGoalViews } from "./_utils/goal-view";
@@ -19,7 +19,7 @@ type GoalList = { activeGoalId: string | null; goals: GoalView[] };
 export async function listCurrentUserGoalPaths(): Promise<GoalList | null> {
   "use cache: private";
 
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return null;
@@ -33,12 +33,9 @@ export async function listCurrentUserGoalPaths(): Promise<GoalList | null> {
     getUserSubscriptionCacheTag(userId),
   );
 
-  const [profile, goals] = await Promise.all([
-    readLearningProfile(userId),
-    readLearnerGoals(userId),
-  ]);
+  const [selection, goals] = await Promise.all([readSelection(session), readLearnerGoals(session)]);
 
-  const activeGoalId = currentGoal({ activeGoalId: profile?.activeGoalId, goals })?.id ?? null;
+  const activeGoalId = currentGoal({ activeGoalId: selection, goals })?.id ?? null;
 
   const ordered = goals
     .filter((goal) => goal.status !== "archived")

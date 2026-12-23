@@ -1,0 +1,1673 @@
+msgid ""
+msgstr ""
+"Language: ko\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @eloqnt/format-po\n"
+"X-Message-Key: msgctxt\n"
+
+#. Read by screen readers for the dot beside a brand with something the person hasn't opened yet.
+#: src/brands/brand-row.tsx
+#: src/brands/review-words.ts
+msgctxt "bW7B87"
+msgid "New"
+msgstr "신규"
+
+#: src/brands/follow-button.tsx
+msgctxt "DoRoGn"
+msgid "Follow {brand}?"
+msgstr "{brand}을(를) 팔로우할까요?"
+
+#. Asked once, before someone first follows a company: what the company will see about them.
+#: src/brands/follow-button.tsx
+msgctxt "kzjD7o"
+msgid "{brand} sees your name and email."
+msgstr "{brand}에서 이름과 이메일 주소를 확인할 수 있어요."
+
+#: src/brands/follow-button.tsx
+#: src/brands/shared-companies-section.tsx
+msgctxt "47FYwb"
+msgid "Cancel"
+msgstr "취소"
+
+#. The button that follows a brand.
+#: src/brands/follow-button.tsx
+#: src/brands/profile-follow.tsx
+msgctxt "ieGrWo"
+msgid "Follow"
+msgstr "팔로우"
+
+#: src/brands/follow-button.tsx
+msgctxt "8KW6U9"
+msgid "Following {brand}"
+msgstr "{brand} 팔로우 중"
+
+#: src/brands/follow-button.tsx
+msgctxt "pzsUJc"
+msgid "Follow {brand}"
+msgstr "{brand} 팔로우"
+
+#. On a button beside one brand, once the person follows it: the same words as “Following (brand)”, without the name.
+#: src/brands/follow-button.tsx
+msgctxt "cPIKU2"
+msgid "Following"
+msgstr "팔로우 중"
+
+#: src/brands/following-client.tsx
+msgctxt "UaRGHD"
+msgid "Made by Zoonk"
+msgstr "Zoonk 제작"
+
+#. Shown when no brand on the list matches what the visitor typed in its search. {query} is what they typed.
+#: src/brands/following-client.tsx
+msgctxt "bKArji"
+msgid "“{query}” isn’t here yet."
+msgstr "아직 “{query}”에 해당하는 브랜드가 없어요."
+
+#: src/brands/following-client.tsx
+msgctxt "58U15N"
+msgid "No brands here yet."
+msgstr "아직 브랜드가 없어요."
+
+#: src/brands/following-client.tsx
+msgctxt "ng8fsM"
+msgid "Start a goal"
+msgstr "목표 시작하기"
+
+#: src/brands/following-client.tsx
+msgctxt "aPu-Gx"
+msgid "Search brands"
+msgstr "브랜드 검색"
+
+#. Over the list of brands the person follows.
+#: src/brands/following-client.tsx
+msgctxt "HvJkf6"
+msgid "Brands you follow"
+msgstr "팔로우 중인 브랜드"
+
+#. Over the brands the person doesn't follow yet, under the ones they do.
+#: src/brands/following-client.tsx
+msgctxt "44oJPp"
+msgid "More to follow"
+msgstr "더 팔로우할 브랜드"
+
+#. Over the list of brands when the person follows none yet.
+#: src/brands/following-client.tsx
+msgctxt "v-bxqD"
+msgid "Brands to follow"
+msgstr "팔로우할 브랜드"
+
+#: src/brands/following-page.tsx
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "jWfWEA"
+msgid "Brands"
+msgstr "브랜드"
+
+#: src/brands/following-page.tsx
+msgctxt "HArUHG"
+msgid "Follow the brands you use, and see what’s new to learn from them."
+msgstr "이용하는 브랜드를 팔로우하고, 새로 배울 내용을 확인해 보세요."
+
+#: src/brands/review-words.ts
+msgctxt "Jf6UtZ"
+msgid "What applicants already know"
+msgstr "지원자가 이미 아는 것"
+
+#: src/brands/review-words.ts
+msgctxt "PxD4Pq"
+msgid "Apply link"
+msgstr "지원 링크"
+
+#: src/brands/review-words.ts
+msgctxt "BH_-Eb"
+msgid "Who can open it"
+msgstr "열 수 있는 사람"
+
+#. In a change to a course: what someone who finishes it is able to do.
+#: src/brands/review-words.ts
+msgctxt "Qqur-e"
+msgid "What people learn to do"
+msgstr "할 수 있게 되는 일"
+
+#: src/brands/review-words.ts
+#: src/plan/chapter-page.tsx
+msgctxt "dOgCSN"
+msgid "Chapter"
+msgstr "챕터"
+
+#: src/brands/review-words.ts
+msgctxt "uMhpKe"
+msgid "Color"
+msgstr "색상"
+
+#. [lesson-course] A company's course of lessons.
+#: src/brands/review-words.ts
+msgctxt "lessonCourse"
+msgid "Course"
+msgstr "코스"
+
+#: src/brands/review-words.ts
+msgctxt "CxkobO"
+msgid "What customers already know"
+msgstr "고객이 이미 아는 것"
+
+#: src/brands/review-words.ts
+msgctxt "Q8Qw5B"
+msgid "Description"
+msgstr "설명"
+
+#. In a change to a lesson: what was asked for when its picture was drawn.
+#: src/brands/review-words.ts
+msgctxt "DGAGhT"
+msgid "What the picture was asked to show"
+msgstr "이미지 요청 내용"
+
+#: src/brands/review-words.ts
+msgctxt "j0Wbhq"
+msgid "Example answer"
+msgstr "예시 답변"
+
+#: src/brands/review-words.ts
+msgctxt "FOD1bb"
+msgid "Something to play with"
+msgstr "직접 해 볼 수 있는 것"
+
+#. In a change to a lesson: a sentence of a screen that's framed or underlined.
+#: src/brands/review-words.ts
+msgctxt "Qa6Aho"
+msgid "Highlighted"
+msgstr "강조됨"
+
+#. [language-label] The language something is in.
+#: src/brands/review-words.ts
+msgctxt "y1Z3or"
+msgid "Language"
+msgstr "언어"
+
+#. In a change to a practice question: the lesson it practices.
+#: src/brands/review-words.ts
+msgctxt "PJivSX"
+msgid "Lesson"
+msgstr "레슨"
+
+#. [item-name] The name of a company or something it has.
+#: src/brands/review-words.ts
+msgctxt "itemName"
+msgid "Name"
+msgstr "이름"
+
+#. Where a document comes from, such as a website.
+#: src/brands/review-words.ts
+msgctxt "dM-p3_"
+msgid "From"
+msgstr "출처"
+
+#. Where a job is, such as a city.
+#: src/brands/review-words.ts
+msgctxt "VfktxJ"
+msgid "Place"
+msgstr "근무지"
+
+#. In a change that adds a course: what customers struggle with that it answers.
+#: src/brands/review-words.ts
+msgctxt "2mUitd"
+msgid "Answers"
+msgstr "답안"
+
+#: src/brands/review-words.ts
+msgctxt "x_ZVlU"
+msgid "Product"
+msgstr "제품"
+
+#. The question a company's page asks its visitors, such as “What do you want to do with Marlowick?”.
+#: src/brands/review-words.ts
+msgctxt "l2xfg6"
+msgid "Your page’s question"
+msgstr "페이지 질문"
+
+#. In a change to a lesson: where what a screen says comes from.
+#: src/brands/review-words.ts
+msgctxt "aH4De2"
+msgid "Source"
+msgstr "출처"
+
+#. Whether a job is open or closed.
+#: src/brands/review-words.ts
+msgctxt "tzMNF3"
+msgid "Status"
+msgstr "상태"
+
+#. In a change to a lesson: the button someone taps for this answer, such as “Explain it more simply”.
+#: src/brands/review-words.ts
+msgctxt "8k0Ls3"
+msgid "When someone taps"
+msgstr "선택하면"
+
+#. The team a job is in, such as Support.
+#. Over the team of a company that a job is in, such as “Support”.
+#: src/brands/review-words.ts
+#: src/company/job-client.tsx
+msgctxt "wsUmh9"
+msgid "Team"
+msgstr "팀"
+
+#: src/brands/review-words.ts
+msgctxt "9a9-ww"
+msgid "Title"
+msgstr "제목"
+
+#: src/brands/review-words.ts
+msgctxt "UdtpV7"
+msgid "Topic"
+msgstr "주제"
+
+#: src/brands/review-words.ts
+msgctxt "JkLHGw"
+msgid "Website"
+msgstr "웹사이트"
+
+#: src/brands/review-words.ts
+msgctxt "fa5n3n"
+msgid "Now a right answer"
+msgstr "이제 정답임"
+
+#: src/brands/review-words.ts
+msgctxt "_g2zOj"
+msgid "Right answer"
+msgstr "정답"
+
+#: src/brands/review-words.ts
+msgctxt "y1w0x6"
+msgid "No longer a right answer"
+msgstr "더 이상 정답이 아님"
+
+#: src/brands/review-words.ts
+msgctxt "1wgeA2"
+msgid "A picture for this is still being drawn."
+msgstr "이 이미지를 만들고 있어요."
+
+#: src/brands/review-words.ts
+msgctxt "EAQW_J"
+msgid "A picture for this couldn’t be drawn, so this change can’t be published."
+msgstr "이미지를 만들지 못해 변경 사항을 게시할 수 없어요."
+
+#: src/brands/review-words.ts
+msgctxt "yXshlr"
+msgid "Deletes what Zoonk’s AI explained here for answers people typed."
+msgstr "여기서 입력한 답변에 대해 Zoonk AI가 설명한 내용을 삭제해요."
+
+#: src/brands/review-words.ts
+msgctxt "x_Gquu"
+msgid "Ideas in this lesson"
+msgstr "이 레슨의 개념"
+
+#: src/brands/review-words.ts
+msgctxt "Do1Pfd"
+msgid "Chapters"
+msgstr "챕터"
+
+#. [language-list] The languages a company's page is in.
+#: src/brands/review-words.ts
+msgctxt "languageList"
+msgid "Languages"
+msgstr "언어"
+
+#: src/brands/review-words.ts
+msgctxt "iqLF8D"
+msgid "Lessons"
+msgstr "레슨"
+
+#: src/brands/review-words.ts
+#: src/frame/company-links.tsx
+msgctxt "7NFfmz"
+msgid "Products"
+msgstr "제품"
+
+#: src/brands/review-words.ts
+msgctxt "ynVq6x"
+msgid "Counted together with"
+msgstr "함께 집계되는 문제"
+
+#: src/brands/review-words.ts
+msgctxt "Kfl71f"
+msgid "No longer counted together with"
+msgstr "더 이상 함께 집계되지 않음"
+
+#: src/brands/review-words.ts
+msgctxt "ubzXOt"
+msgid "Now the step with the mistake"
+msgstr "현재 실수가 있는 단계"
+
+#: src/brands/review-words.ts
+msgctxt "KJ6_eq"
+msgid "The step with the mistake"
+msgstr "실수가 있는 단계"
+
+#: src/brands/review-words.ts
+msgctxt "MBxwKN"
+msgid "No longer the step with the mistake"
+msgstr "더 이상 실수가 있는 단계가 아님"
+
+#. Beside an item whose place in a list changes.
+#: src/brands/review-words.ts
+msgctxt "tJD2B0"
+msgid "Moved"
+msgstr "이동됨"
+
+#: src/brands/review-words.ts
+msgctxt "5ljKSh"
+msgid "New chapter"
+msgstr "새 챕터"
+
+#: src/brands/review-words.ts
+msgctxt "JAlQAO"
+msgid "New icon"
+msgstr "새 아이콘"
+
+#: src/brands/review-words.ts
+msgctxt "xKOPRN"
+msgid "New picture"
+msgstr "새 이미지"
+
+#: src/brands/review-words.ts
+msgctxt "q1VJbt"
+msgid "New recording"
+msgstr "새 녹음"
+
+#: src/brands/review-words.ts
+msgctxt "oIKToP"
+msgid "New icon to make"
+msgstr "만들 새 아이콘"
+
+#: src/brands/review-words.ts
+msgctxt "F-vPta"
+msgid "New picture to make"
+msgstr "만들 새 이미지"
+
+#: src/brands/review-words.ts
+msgctxt "l2Ozjx"
+msgid "New recording to make"
+msgstr "만들 새 녹음"
+
+#: src/brands/review-words.ts
+msgctxt "uJYdoS"
+msgid "Removed picture"
+msgstr "삭제된 이미지"
+
+#: src/brands/review-words.ts
+msgctxt "Lr_6h_"
+msgid "This will be deleted."
+msgstr "삭제됩니다."
+
+#: src/brands/review-words.ts
+msgctxt "Y4r51z"
+msgid "This is new."
+msgstr "새 항목이에요."
+
+#: src/brands/review-words.ts
+msgctxt "lVqoyY"
+msgid "This will be removed."
+msgstr "삭제돼요."
+
+#: src/brands/review-words.ts
+msgctxt "1gXi-U"
+msgid "This comes back."
+msgstr "복원돼요."
+
+#. A new version of a company's product.
+#: src/brands/review-words.ts
+msgctxt "cto4CV"
+msgid "New release"
+msgstr "새 버전"
+
+#: src/brands/review-words.ts
+msgctxt "TzyASJ"
+msgid "You edited this lesson. Your changes will be replaced."
+msgstr "이 레슨을 수정했어요. 변경 사항이 대체돼요."
+
+#: src/brands/review-words.ts
+msgctxt "rVVNoq"
+msgid "Lessons to write again"
+msgstr "다시 만들 레슨"
+
+#. Beside a lesson's title: how many screens it has.
+#: src/brands/review-words.ts
+msgctxt "ViWIZV"
+msgid "{count, plural, one {# screen} other {# screens}}"
+msgstr "{count, plural, other {화면 #개}}"
+
+#: src/brands/review-words.ts
+msgctxt "PLUzwy"
+msgid "Changed"
+msgstr "변경됨"
+
+#: src/brands/review-words.ts
+msgctxt "KGzfLt"
+msgid "Removed"
+msgstr "삭제됨"
+
+#: src/brands/review-words.ts
+msgctxt "Tgo-3c"
+msgid "Your page"
+msgstr "페이지 요금"
+
+#: src/brands/review-words.ts
+msgctxt "oh8Ngx"
+msgid "Practice question"
+msgstr "연습 문제"
+
+#: src/brands/review-words.ts
+msgctxt "jeO0t5"
+msgid "Company details"
+msgstr "기업 정보"
+
+#: src/brands/review-words.ts
+msgctxt "UqonIK"
+msgid "Part of how this works also changes."
+msgstr "작동 방식의 일부도 바뀌어요."
+
+#: src/brands/review-words.ts
+msgctxt "2XDuH4"
+msgid "Everyone"
+msgstr "모두"
+
+#: src/brands/review-words.ts
+msgctxt "pgShkF"
+msgid "Only your team"
+msgstr "내 팀만"
+
+#: src/brands/review-words.ts
+msgctxt "Fv1ZSz"
+msgid "Closed"
+msgstr "마감"
+
+#. [job-status] A job that takes applications.
+#: src/brands/review-words.ts
+msgctxt "openJob"
+msgid "Open"
+msgstr "채용 중"
+
+#: src/brands/review-words.ts
+msgctxt "WJxyk9"
+msgid "How you work"
+msgstr "일하는 방식"
+
+#: src/brands/review-words.ts
+msgctxt "ohq57F"
+msgid "Help with your products"
+msgstr "제품 관련 도움말"
+
+#: src/brands/review-words.ts
+msgctxt "FjohA5"
+msgid "Words in this lesson"
+msgstr "이 레슨의 어휘"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "S5z22-"
+msgid "Update your course to {release}?"
+msgstr "코스를 {release}(으)로 업데이트할까요?"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "C9MorO"
+msgid "{count, plural, one {Write this lesson again?} other {Write # lessons again?}}"
+msgstr "{count, plural, =1 {이 레슨을 다시 작성할까요?} other {레슨 #개를 다시 작성할까요?}}"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "jBwbMK"
+msgid "{count, plural, one {Publish this change?} other {Publish these # changes?}}"
+msgstr "{count, plural, =1 {이 변경 사항을 게시할까요?} other {변경 사항 #개를 게시할까요?}}"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "_svSI9"
+msgid "{count, plural, one {This needs a new picture} other {This needs # new pictures}}"
+msgstr "{count, plural, =1 {새 이미지가 필요해요} other {새 이미지 #개가 필요해요}}"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "lmYVX8"
+msgid "This needs new pictures or recordings"
+msgstr "새 이미지나 녹음이 필요해요"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "GhFAjd"
+msgid "{count, plural, one {This change was undone} other {These changes were undone}}"
+msgstr "{count, plural, =1 {이 변경 사항은 취소됐어요} other {변경 사항이 취소됐어요}}"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "00zzPb"
+msgid "{count, plural, one {Waiting for approval} other {# changes waiting for approval}}"
+msgstr "{count, plural, =1 {승인을 기다리는 중} other {변경 사항 #개 승인 대기 중}}"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "FXibMW"
+msgid "Drawing the pictures"
+msgstr "그림을 그리고 있어요"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "Epw0CD"
+msgid "Approved. The new lessons are on their way"
+msgstr "승인됐어요. 새 레슨이 곧 준비돼요"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "OwH0bb"
+msgid "{count, plural, one {Change published} other {# changes published}}"
+msgstr "{count, plural, =1 {변경 사항 게시됨} other {변경 사항 #개 게시됨}}"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "GF6m_f"
+msgid "{count, plural, one {This change was taken back} other {These changes were taken back}}"
+msgstr "{count, plural, =1 {이 변경 사항은 철회됐어요} other {변경 사항이 철회됐어요}}"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "8UaGIX"
+msgid "{count, plural, one {This change was turned down} other {These changes were turned down}}"
+msgstr "{count, plural, =1 {이 변경 사항은 거부됐어요} other {변경 사항이 거부됐어요}}"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "b3tz2A"
+msgid "Not everything was published"
+msgstr "모든 항목이 게시되지는 않았어요"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "pI14ep"
+msgid "One of your team’s documents changed."
+msgstr "팀 문서 중 하나가 변경됐어요."
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "ryvaD4"
+msgid "Proposed by {name} via {tool}"
+msgstr "{name}님이 {tool}(으)로 제안"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "sxDEJ5"
+msgid "Proposed by {name}"
+msgstr "{name}님이 제안"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "2Nr7N0"
+msgid "Someone changed this in the meantime, so it wasn’t published. Ask for it again."
+msgstr "그사이에 누군가가 내용을 변경해서 게시되지 않았어요. 다시 요청해 보세요."
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "w7tf2z"
+msgid "Published"
+msgstr "게시됨"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "O5oLKi"
+msgid "Turned down"
+msgstr "거부됨"
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "J2RR_D"
+msgid "Taken back"
+msgstr "철회됨"
+
+#. Beside a change whose new lessons or pictures go on the company's bill. “This” is that change's work.
+#: src/brands/reviewed-changes.tsx
+msgctxt "-njw1D"
+msgid "Your monthly limit is full, so this waits until you raise it or your next billing month starts."
+msgstr "월간 한도에 도달해 이 작업은 한도를 높이거나 다음 청구 기간이 시작될 때까지 대기해요."
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "0VzMAX"
+msgid "About {price} of AI usage, on your company’s bill."
+msgstr "기업 청구서에 AI 사용 약 {price}가 포함돼요."
+
+#: src/brands/shared-companies-section.tsx
+msgctxt "Y5ADRe"
+msgid "Stop sharing with {brand}"
+msgstr "{brand}와(과) 공유 중지"
+
+#: src/brands/shared-companies-section.tsx
+msgctxt "WhiGBX"
+msgid "Stop sharing"
+msgstr "공유 중지"
+
+#: src/brands/shared-companies-section.tsx
+msgctxt "E11diQ"
+msgid "Stop sharing with {brand}?"
+msgstr "{brand}와(과) 공유를 중지할까요?"
+
+#. Asked before someone stops sharing their details with a company they learn with or follow. Their plans with it stay in their Zoonk account.
+#: src/brands/shared-companies-section.tsx
+msgctxt "22tIvE"
+msgid "{brand} no longer sees you. You keep your plans on zoonk.com."
+msgstr "이제 {brand}에서 내 정보를 볼 수 없어요. 계획은 zoonk.com 계정에 그대로 남아 있어요."
+
+#. Over the companies the person shares their details with, in Settings, Privacy.
+#: src/brands/shared-companies-section.tsx
+msgctxt "3IInif"
+msgid "Companies"
+msgstr "기업"
+
+#: src/buddy/buddy-layout.tsx
+#: src/settings/appearance-page.tsx
+msgctxt "FRwDt3"
+msgid "Your buddy"
+msgstr "내 짝꿍"
+
+#: src/buddy/buddy-layout.tsx
+msgctxt "6YPtag"
+msgid "Your buddy answers your questions and adjusts your plan."
+msgstr "짝꿍이 질문에 답하고 계획을 조정해 줘요."
+
+#: src/call/call-page.tsx
+#: src/conversation/conversation-page.tsx
+msgctxt "gegfoA"
+msgid "Conversation"
+msgstr "대화"
+
+#: src/challenge/challenge-page.tsx
+msgctxt "2yz8Wb"
+msgid "The Trickster"
+msgstr "트릭스터"
+
+#: src/checkpoint/checkpoint-page.tsx
+#: src/components/learn/not-found-words.tsx
+#: src/session/session-page.tsx
+#: src/today/today-goal-paused.tsx
+#: src/today/today-page.tsx
+msgctxt "zWgbGg"
+msgid "Today"
+msgstr "오늘"
+
+#. Over the place a job is in.
+#: src/company/job-client.tsx
+msgctxt "ujaB7H"
+msgid "Where"
+msgstr "목표 학교"
+
+#. [job] The button that opens a company's own page to apply for a job.
+#: src/company/job-client.tsx
+msgctxt "applyForJob"
+msgid "Apply"
+msgstr "지원하기"
+
+#. The button on a company's job that makes a short plan to get ready for it.
+#: src/company/job-client.tsx
+msgctxt "7L8f4X"
+msgid "Prepare for it"
+msgstr "준비 계획 만들기"
+
+#. Over the main things someone would do in a company's job.
+#: src/company/job-client.tsx
+msgctxt "x6gKF7"
+msgid "What you’d do"
+msgstr "맡게 될 일"
+
+#: src/company/job-plan.tsx
+#: src/company/request-client.tsx
+msgctxt "DLxv8Z"
+msgid "We couldn’t start your plan. Try again."
+msgstr "계획을 시작하지 못했어요. 다시 시도해 보세요."
+
+#: src/company/job-plan.tsx
+#: src/components/course-start/course-start-failure.tsx
+msgctxt "gczcC5"
+msgid "Subscribe"
+msgstr "구독하기"
+
+#: src/company/job-plan.tsx
+#: src/components/account/account-dropdown-item.tsx
+#: src/components/auth-gate.tsx
+#: src/components/course-start/course-start-failure.tsx
+#: src/settings/settings-account-button.tsx
+msgctxt "d82w2J"
+msgid "Create a free account"
+msgstr "무료 계정 만들기"
+
+#. Under a company's job, when preparing for it takes the person's own subscription. Never name the plan: only the verb subscribe.
+#: src/company/job-plan.tsx
+msgctxt "WxKZm2"
+msgid "Subscribe to prepare for this job."
+msgstr "이 직무를 준비하려면 구독하세요."
+
+#. Over the button that makes a plan to get ready for a company's job, when the company pays for the lessons. {company} is its name.
+#: src/company/job-plan.tsx
+msgctxt "KJhwyu"
+msgid "{company} pays for your lessons and will see that you’re preparing."
+msgstr "레슨 비용은 {company}에서 내고, 준비 중인 것도 알게 돼요."
+
+#. Over the button that makes a plan to get ready for a company's job. {company} is its name.
+#: src/company/job-plan.tsx
+msgctxt "t5-Gua"
+msgid "{company} will see that you’re preparing."
+msgstr "준비 중인 걸 {company}에서 알게 돼요."
+
+#. In a company's job that no longer takes applications.
+#: src/company/job-plan.tsx
+msgctxt "FErtWN"
+msgid "This job is closed."
+msgstr "이 직무는 지원이 마감됐어요."
+
+#. The button on a closed job that shows the company's other jobs.
+#: src/company/job-plan.tsx
+msgctxt "Ee4XGh"
+msgid "See open jobs"
+msgstr "채용 중인 직무 보기"
+
+#. The button beside “Build my plan”, for a person to correct what we understood of what they want.
+#: src/company/job-understood.tsx
+#: src/company/request-actions.tsx
+msgctxt "An59dM"
+msgid "Fix something"
+msgstr "수정하기"
+
+#: src/company/job-understood.tsx
+#: src/company/request-actions.tsx
+#: src/components/auth-gate.tsx
+#: src/lesson/guest-plan-start.tsx
+#: src/plan/plan-goal-start.tsx
+msgctxt "UTU-oM"
+msgid "Build my plan"
+msgstr "내 계획 만들기"
+
+#. Title over what we understood from what a person wrote or sent to a company: their goal, what we saw in their file and the products that help.
+#: src/company/job-understood.tsx
+#: src/company/request-client.tsx
+msgctxt "z0Gr_R"
+msgid "Here’s what we understood"
+msgstr "이렇게 이해했어요"
+
+#. Over the title of a job.
+#: src/company/job-understood.tsx
+msgctxt "MEvKnW"
+msgid "Job"
+msgstr "직무"
+
+#. Over the name of a company.
+#: src/company/job-understood.tsx
+msgctxt "9YazHG"
+msgid "Company"
+msgstr "기업"
+
+#. Over the main things a company's job asks someone to do or know.
+#: src/company/job-understood.tsx
+msgctxt "fmgx_f"
+msgid "They ask for"
+msgstr "필요한 역량"
+
+#. Title when a company paid for as many lessons as it wanted to this month. {company} is its name and {date} the day it pays for lessons again, like “January 1”.
+#: src/company/lessons-back.tsx
+msgctxt "i5kB6Z"
+msgid "Lessons from {company} are back on {date}"
+msgstr "{company}에서 {date}부터 레슨을 다시 이용할 수 있어요"
+
+#. When someone pressed one of the things a company suggests, and the company took it away meanwhile.
+#: src/company/problem-start.tsx
+msgctxt "L1B2he"
+msgid "This one isn’t here anymore. Pick another, or write your own."
+msgstr "이 항목은 더 이상 없어요. 다른 항목을 선택하거나 직접 작성해 보세요."
+
+#: src/company/problem-start.tsx
+msgctxt "ojy0Aw"
+msgid "Your photo"
+msgstr "내 사진"
+
+#: src/company/problem-start.tsx
+msgctxt "_n9ikB"
+msgid "Your file"
+msgstr "내 파일"
+
+#: src/company/request-actions.tsx
+msgctxt "-JBw-b"
+msgid "Change it"
+msgstr "바꾸기"
+
+#: src/company/request-actions.tsx
+msgctxt "ejW4yn"
+msgid "Learn it on Zoonk"
+msgstr "Zoonk에서 배우기"
+
+#: src/company/request-actions.tsx
+#: src/components/course-start/course-start-failure.tsx
+#: src/lesson/lesson-guest-gate.tsx
+#: src/lesson/lesson-wait-note.tsx
+msgctxt "FazwRl"
+msgid "Try again"
+msgstr "다시 시도"
+
+#. Title when nothing a company makes helps with what a person wants. {company} is its name, like “Halden Bikes”.
+#: src/company/request-client.tsx
+msgctxt "9tnhuB"
+msgid "This one goes beyond {company}"
+msgstr "이 목표는 {company}의 범위를 벗어나요"
+
+#. Title over the box when what a person wrote or sent doesn't say what they want to do.
+#: src/company/request-client.tsx
+msgctxt "MPTY0B"
+msgid "What do you want to be able to do?"
+msgstr "무엇을 할 수 있게 되고 싶으세요?"
+
+#: src/company/request-client.tsx
+msgctxt "Szrsbi"
+msgid "We can’t help with this one"
+msgstr "이 부분은 도와드릴 수 없어요"
+
+#: src/company/request-client.tsx
+msgctxt "L_vuR0"
+msgid "We couldn’t read this"
+msgstr "내용을 읽지 못했어요"
+
+#. Title while we look at the photo a person sent a company.
+#: src/company/request-client.tsx
+msgctxt "Y9WKrn"
+msgid "Looking at your photo"
+msgstr "사진을 살펴보는 중"
+
+#. Title while we work out which of a company's products help with what a person wants.
+#: src/company/request-client.tsx
+msgctxt "mBf2KD"
+msgid "Finding what will help"
+msgstr "도움이 될 내용을 찾는 중"
+
+#. Title over the box that puts back what a person wrote to a company, for them to change it.
+#: src/company/request-client.tsx
+msgctxt "Ub1lE8"
+msgid "What should we change?"
+msgstr "무엇을 바꾸면 좋을까요?"
+
+#: src/components/account/account-dropdown-item.tsx
+#: src/components/auth-gate.tsx
+#: src/components/login-bar-link.tsx
+#: src/frame/learn-sidebar.tsx
+#: src/lesson/lesson-guest-gate.tsx
+#: src/settings/settings-account-button.tsx
+msgctxt "odXlk8"
+msgid "Log in"
+msgstr "로그인"
+
+#: src/components/account/account-dropdown-item.tsx
+#: src/settings/settings-links.tsx
+msgctxt "PlBReU"
+msgid "Log out"
+msgstr "로그아웃"
+
+#: src/components/account/search-dropdown-item.tsx
+#: src/frame/learn-sidebar-links.tsx
+msgctxt "qpMObd"
+msgid "Search or ask…"
+msgstr "검색하거나 물어보기…"
+
+#: src/components/account/user-avatar-menu.tsx
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "6b2CRH"
+msgid "User menu"
+msgstr "사용자 메뉴"
+
+#: src/components/account/user-dropdown-menu.tsx
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "5Wwopw"
+msgid "Pricing"
+msgstr "요금제"
+
+#: src/components/account/user-dropdown-menu.tsx
+#: src/settings/settings-links.tsx
+msgctxt "R_6nsx"
+msgid "Subscription"
+msgstr "구독"
+
+#. The plan's name beside Subscription in a menu, shown only to subscribers: the plan they have.
+#: src/components/account/user-dropdown-menu.tsx
+#: src/settings/settings-links.tsx
+msgctxt "subscriberPlanName"
+msgid "Plus"
+msgstr "Plus"
+
+#: src/components/account/user-dropdown-menu.tsx
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "H3eDAS"
+msgid "Statistics"
+msgstr "통계"
+
+#: src/components/account/user-dropdown-menu.tsx
+msgctxt "lX2csU"
+msgid "Certificates"
+msgstr "인증서"
+
+#: src/components/account/user-dropdown-menu.tsx
+#: src/settings/settings-layout.tsx
+#: src/settings/settings-links.tsx
+#: src/settings/settings-page.tsx
+msgctxt "D3idYv"
+msgid "Settings"
+msgstr "설정"
+
+#. [support] The help area for contacting Zoonk.
+#: src/components/account/user-dropdown-menu.tsx
+#: src/settings/settings-links.tsx
+msgctxt "SENRqu"
+msgid "Help"
+msgstr "도움 요청"
+
+#. Under the title, for a guest: what they had before keeps going once they create an account.
+#: src/components/auth-gate.tsx
+msgctxt "df7Wr-"
+msgid "Your plan and progress come with you."
+msgstr "계획과 진도는 그대로 유지돼요."
+
+#: src/components/auth-gate.tsx
+msgctxt "xhBZ5m"
+msgid "Create an account to use this page"
+msgstr "이 페이지를 이용하려면 계정을 만드세요"
+
+#. Under "You've been logged out". Their plan is still saved; logging in shows it again.
+#: src/components/auth-gate.tsx
+msgctxt "e3Tyso"
+msgid "Log in to get back to your plan."
+msgstr "로그인해서 계획을 이어가세요."
+
+#. Title on a page that needs an account, once the learner is logged out of Zoonk. Not about a study session, which the app also calls a session.
+#: src/components/auth-gate.tsx
+msgctxt "_bnFyB"
+msgid "You’ve been logged out"
+msgstr "로그아웃됐어요"
+
+#: src/components/auth-gate.tsx
+msgctxt "acWSVG"
+msgid "Log in to continue"
+msgstr "계속하려면 로그인하세요"
+
+#: src/components/course-start/course-start-failure.tsx
+#: src/lesson/see-plan-press.tsx
+msgctxt "nF8bKj"
+msgid "See plan"
+msgstr "계획 보기"
+
+#: src/components/course-start/course-start-failure.tsx
+msgctxt "ndvSzU"
+msgid "We couldn’t start this course."
+msgstr "이 코스를 시작하지 못했어요."
+
+#: src/components/errors/not-found-page.tsx
+msgctxt "QRccCM"
+msgid "Page not found"
+msgstr "페이지를 찾을 수 없어요"
+
+#: src/components/errors/page-error-message.tsx
+msgctxt "shell.xUnZ3u"
+msgid "Check your connection and try again."
+msgstr "인터넷 연결을 확인하고 다시 시도해 보세요."
+
+#: src/components/errors/page-error-message.tsx
+msgctxt "shell.moTYVb"
+msgid "This page didn’t load"
+msgstr "페이지를 불러오지 못했어요"
+
+#: src/components/errors/page-error-message.tsx
+msgctxt "shell.FazwRl"
+msgid "Try again"
+msgstr "다시 시도"
+
+#: src/components/learn/detail-skeleton.tsx
+msgctxt "iFsDVR"
+msgid "Loading"
+msgstr "불러오는 중"
+
+#: src/components/learn/journey-page-bar.tsx
+#: src/plan/missing-subject.tsx
+#: src/plan/plan-no-goal.tsx
+#: src/plan/plan-page.tsx
+#: src/plan/plan-skeleton.tsx
+#: src/plan/subject-data.tsx
+#: src/plan/subject-page.tsx
+msgctxt "fz0z4c"
+msgid "Plan"
+msgstr "계획"
+
+#: src/components/learn/not-found-words.tsx
+msgctxt "EdX_cR"
+msgid "The link may be old or mistyped."
+msgstr "오래된 링크이거나 주소가 잘못 입력되었을 수 있어요."
+
+#: src/components/learn/not-found-words.tsx
+msgctxt "mShMz9"
+msgid "Go to the home page"
+msgstr "홈으로 가기"
+
+#: src/components/learn/not-found-words.tsx
+msgctxt "d12dsY"
+msgid "This page isn’t here"
+msgstr "이 페이지를 찾을 수 없어요"
+
+#: src/components/learn/upload-request-client.tsx
+msgctxt "Hv1OVQ"
+msgid "Your plan needs a document"
+msgstr "계획에 문서가 필요해요"
+
+#: src/components/learn/upload-request-client.tsx
+msgctxt "CDfuUW"
+msgid "Thanks. We’re reading it now, and your plan will update in a few minutes."
+msgstr "고마워요. 지금 문서를 읽고 있어요. 몇 분 후에 계획이 업데이트돼요."
+
+#: src/components/learn/upload-request-client.tsx
+msgctxt "p4N05H"
+msgid "Upload"
+msgstr "업로드"
+
+#: src/components/usage-data/usage-data-notice.tsx
+msgctxt "publicFrame.zNLs8L"
+msgid "Usage data"
+msgstr "이용 데이터"
+
+#: src/components/usage-data/usage-data-notice.tsx
+msgctxt "publicFrame.9LGL8u"
+msgid "Can we use cookies to see how you use Zoonk, so we can improve it? <link>Privacy</link>"
+msgstr "Zoonk를 더 좋게 만들 수 있도록 쿠키로 이용 현황을 확인해도 될까요? <link>개인정보 보호</link>"
+
+#: src/components/usage-data/usage-data-notice.tsx
+msgctxt "publicFrame.pvtgR2"
+msgid "Decline"
+msgstr "거부"
+
+#: src/components/usage-data/usage-data-notice.tsx
+msgctxt "publicFrame.sjzLbX"
+msgid "Accept"
+msgstr "동의"
+
+#: src/essay/answer-page.tsx
+msgctxt "1nJY2_"
+msgid "Your answer"
+msgstr "내 답"
+
+#: src/essay/essay-page.tsx
+msgctxt "Jo0iJd"
+msgid "Writing practice"
+msgstr "쓰기 연습"
+
+#: src/exam/exam-page.tsx
+#: src/frame/learn-sidebar-learner.tsx
+#: src/mock/mock-chooser-page.tsx
+msgctxt "9HjIgh"
+msgid "Your exam"
+msgstr "내 시험"
+
+#: src/exam/exam-page.tsx
+msgctxt "tBAsQc"
+msgid "Your exam’s areas, how ready you are for each, and its mock exams."
+msgstr "시험 영역과 영역별 준비도, 모의고사를 확인할 수 있어요."
+
+#: src/explain/explain-client.tsx
+msgctxt "UOYMne"
+msgid "Build a plan for {course}"
+msgstr "{course} 학습 계획 세우기"
+
+#: src/explain/explain-client.tsx
+msgctxt "CJ4yhP"
+msgid "Build a plan for the whole subject"
+msgstr "과목 전체 학습 계획 세우기"
+
+#: src/explain/explain-client.tsx
+msgctxt "xuyfqZ"
+msgid "I want to understand {topic} in depth"
+msgstr "{topic}에 대해 깊이 이해하고 싶어요"
+
+#: src/frame/company-links.tsx
+msgctxt "9AcATF"
+msgid "Jobs"
+msgstr "채용"
+
+#: src/frame/company-links.tsx
+msgctxt "m_7Y4k"
+msgid "What’s new"
+msgstr "새 소식"
+
+#: src/frame/company-links.tsx
+msgctxt "hzSNj4"
+msgid "Dashboard"
+msgstr "대시보드"
+
+#: src/frame/learn-frame.tsx
+msgctxt "ZKtRoA"
+msgid "Skip to content"
+msgstr "본문으로 바로 가기"
+
+#: src/frame/learn-no-goal.tsx
+#: src/plan/plan-no-goal.tsx
+msgctxt "gvxNIt"
+msgid "Tell us what you want to learn, and we’ll plan your lessons until you get there."
+msgstr "배우고 싶은 것을 알려 주시면, 목표를 이룰 때까지 레슨 계획을 세워 드려요."
+
+#: src/frame/learn-no-goal.tsx
+msgctxt "l5SUmq"
+msgid "Start with a goal"
+msgstr "목표부터 정해 보세요"
+
+#. Under the dashed slot of the goal or course the learner tried to start, beside the goals that fill every slot.
+#: src/frame/learn-no-goal.tsx
+#: src/onboarding/course-start-screen.tsx
+#: src/today/today-goal-paused.tsx
+msgctxt "Q25Oon"
+msgid "New goal"
+msgstr "새 목표"
+
+#: src/frame/learn-sidebar-learner.tsx
+#: src/mistakes/mistakes-page.tsx
+msgctxt "g3GlDw"
+msgid "Mistakes notebook"
+msgstr "오답 노트"
+
+#: src/frame/learn-sidebar-learner.tsx
+#: src/mind-maps/mind-map-study-page.tsx
+msgctxt "Z9Sg5E"
+msgid "Mind maps"
+msgstr "마인드맵"
+
+#: src/frame/learn-sidebar-learner.tsx
+#: src/mock/mock-page.tsx
+msgctxt "6ppMud"
+msgid "Mock exam"
+msgstr "모의고사"
+
+#: src/frame/learn-sidebar-learner.tsx
+#: src/speaking/speaking-page.tsx
+msgctxt "ONqlu6"
+msgid "Speaking"
+msgstr "말하기"
+
+#: src/frame/learn-sidebar-learner.tsx
+#: src/your-lessons/lessons-page.tsx
+msgctxt "cSY-ZN"
+msgid "Your lessons"
+msgstr "내 레슨"
+
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "UTFsoN"
+msgid "Study"
+msgstr "학습"
+
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "tKMlOc"
+msgid "Menu"
+msgstr "메뉴"
+
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "R85gsW"
+msgid "Courses"
+msgstr "코스"
+
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "vj_mVz"
+msgid "{belt}, level {level}"
+msgstr "{belt}, 레벨 {level}"
+
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "bzSrZ6"
+msgid "Level {level}"
+msgstr "레벨 {level}"
+
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "zF7Cth"
+msgid "Guest"
+msgstr "게스트"
+
+#: src/frame/learn-sidebar-links.tsx
+msgctxt "xmcVZ0"
+msgid "Search"
+msgstr "검색"
+
+#: src/frame/learn-sidebar-links.tsx
+msgctxt "G5YSJR"
+msgid "Send feedback"
+msgstr "의견 보내기"
+
+#: src/frame/learn-sidebar.tsx
+msgctxt "JZy6jo"
+msgid "Sidebar"
+msgstr "사이드바"
+
+#: src/frame/learn-sidebar.tsx
+msgctxt "eOJ4QU"
+msgid "Collapse sidebar"
+msgstr "사이드바 접기"
+
+#: src/frame/learn-sidebar.tsx
+msgctxt "1JgBls"
+msgid "Expand sidebar"
+msgstr "사이드바 펼치기"
+
+#: src/frame/stats-pages.ts
+msgctxt "y1Qr81"
+msgid "Level"
+msgstr "레벨"
+
+#: src/frame/stats-pages.ts
+msgctxt "cVpmV7"
+msgid "Energy"
+msgstr "에너지"
+
+#: src/frame/stats-pages.ts
+msgctxt "ZmlNQ3"
+msgid "Activity"
+msgstr "활동"
+
+#. [accuracy-rate] The share of answers that were correct.
+#: src/frame/stats-pages.ts
+msgctxt "yQlMuI"
+msgid "Right answers"
+msgstr "정답"
+
+#: src/frame/stats-pages.ts
+msgctxt "BCauSf"
+msgid "Patterns"
+msgstr "학습 패턴"
+
+#: src/lesson/guest-lesson-player.tsx
+msgctxt "iRb1ZD"
+msgid "Learn something else"
+msgstr "다른 것 배우기"
+
+#: src/lesson/guest-plan-start.tsx
+#: src/onboarding/course-start-screen.tsx
+msgctxt "1bImNc"
+msgid "Starting your plan…"
+msgstr "계획을 준비하고 있어요…"
+
+#: src/lesson/lesson-guest-gate.tsx
+msgctxt "z5JvPm"
+msgid "We couldn’t open the lesson. Try again, or log in to keep going."
+msgstr "레슨을 열지 못했어요. 다시 시도해 보거나 로그인해서 계속해 보세요."
+
+#: src/lesson/lesson-guest-gate.tsx
+msgctxt "ZGpU-B"
+msgid "Opening your lesson"
+msgstr "레슨을 열고 있어요"
+
+#. Heading over a lesson or review the learner can start now, while or instead of the lesson that isn't ready.
+#: src/lesson/lesson-ready-alternative.tsx
+msgctxt "9VWjJv"
+msgid "Ready to start now"
+msgstr "지금 시작할 수 있어요"
+
+#: src/lesson/lesson-ready-alternative.tsx
+msgctxt "P0sSfc"
+msgid "{count, plural, one {Review # idea} other {Review # ideas}}"
+msgstr "{count, plural, other {개념 #개 복습하기}}"
+
+#: src/lesson/lesson-route-frame.tsx
+msgctxt "A6lEGi"
+msgid "About this lesson"
+msgstr "이 레슨에 대해"
+
+#: src/lesson/lesson-wait-note.tsx
+msgctxt "uaZ--2"
+msgid "Getting your lesson ready"
+msgstr "레슨을 준비하고 있어요"
+
+#: src/lesson/lesson-wait-note.tsx
+msgctxt "RV5w7O"
+msgid "This lesson isn’t ready yet"
+msgstr "이 레슨은 아직 준비되지 않았어요"
+
+#: src/lesson/lesson-wait-note.tsx
+msgctxt "4Wktrz"
+msgid "Your lesson is ready"
+msgstr "레슨이 준비됐어요"
+
+#. [start-button] Button to start a lesson once it is ready.
+#. [start-button] Button that starts a learning activity.
+#: src/lesson/lesson-wait-note.tsx
+#: src/lesson/wait-lesson-player.tsx
+msgctxt "mOFG3K"
+msgid "Start"
+msgstr "시작"
+
+#: src/lesson/lesson-wait-note.tsx
+msgctxt "x0ieQd"
+msgid "We couldn’t get this lesson ready"
+msgstr "이 레슨을 준비하지 못했어요"
+
+#: src/lesson/lesson-wait-note.tsx
+msgctxt "UjSkiv"
+msgid "Getting it ready takes a few minutes."
+msgstr "준비하는 데 몇 분 정도 걸려요."
+
+#: src/lesson/lesson-wait-note.tsx
+msgctxt "clDFQB"
+msgid "It keeps going if you leave."
+msgstr "화면을 나가도 계속 진행돼요."
+
+#: src/lesson/lesson-wait-note.tsx
+msgctxt "SSl2nr"
+msgid "Prepare"
+msgstr "준비하기"
+
+#: src/lesson/lesson-waiting.tsx
+msgctxt "iCO2M8"
+msgid "Writing lesson 1"
+msgstr "첫 레슨을 만들고 있어요"
+
+#: src/lesson/wait-lesson-player.tsx
+#: src/onboarding/course-start-screen.tsx
+#: src/today/today-page.tsx
+#: src/today/today-setup.tsx
+#: src/today/unfinished-goal-link.tsx
+msgctxt "acrOoz"
+msgid "Continue"
+msgstr "계속하기"
+
+#: src/lib/belt-label.ts
+msgctxt "_6Vlf7"
+msgid "{color, select, white {White belt} yellow {Yellow belt} orange {Orange belt} green {Green belt} blue {Blue belt} purple {Purple belt} brown {Brown belt} red {Red belt} gray {Gray belt} black {Black belt} other {Belt}}"
+msgstr "{color, select, white {흰띠} yellow {노란띠} orange {주황띠} green {초록띠} blue {파란띠} purple {보라띠} brown {갈색띠} red {빨간띠} gray {회색띠} black {검은띠} other {띠}}"
+
+#. A short notice after the learner skipped a lesson, beside an Undo button.
+#: src/lib/session/use-stop-taps.ts
+msgctxt "e25CXp"
+msgid "Lesson skipped"
+msgstr "레슨을 건너뛰었어요"
+
+#: src/lib/session/use-stop-taps.ts
+msgctxt "JkS37H"
+msgid "Undo"
+msgstr "실행 취소"
+
+#. The learner opened a test to skip lessons, but their plan already skips all of them.
+#: src/lib/test-out/use-start-test-out.ts
+msgctxt "EptiEN"
+msgid "Nothing to skip: your plan already skips these lessons."
+msgstr "건너뛸 레슨이 없어요. 계획에서 이 레슨은 이미 모두 건너뛰기로 되어 있어요."
+
+#: src/mistakes/mistake-practice-page.tsx
+msgctxt "HGnX5e"
+msgid "Practice mistakes"
+msgstr "틀린 문제 연습"
+
+#: src/mistakes/mistakes-page.tsx
+msgctxt "iY3_pj"
+msgid "The questions you got wrong, why, and practice until you get them right."
+msgstr "틀린 문제와 틀린 이유를 살펴보고 맞힐 때까지 연습할 수 있어요."
+
+#: src/mock/mock-chooser-page.tsx
+msgctxt "zP4GPk"
+msgid "Mock exams"
+msgstr "모의고사"
+
+#: src/mock/mock-chooser-page.tsx
+msgctxt "OsH_hN"
+msgid "Mock exam, timed like the real one"
+msgstr "실제 시험과 제한 시간이 같은 모의고사"
+
+#: src/mock/mock-chooser-page.tsx
+msgctxt "g5EneG"
+msgid "Take a mock exam"
+msgstr "모의고사 보기"
+
+#. [course-heading] Page title for starting the named course as a learning goal.
+#: src/onboarding/course-start-page.tsx
+msgctxt "6e3fLf"
+msgid "Start {course}"
+msgstr "{course} 시작하기"
+
+#: src/onboarding/course-start-page.tsx
+msgctxt "9m9h0p"
+msgid "Start a course"
+msgstr "코스 시작하기"
+
+#. Under the level question when a course's language isn't the app's. Both placeholders are language names, as they're written mid-sentence
+#: src/onboarding/course-start-page.tsx
+msgctxt "qHRoxo"
+msgid "This course is in {courseLanguage}. Your lessons will be in {language}."
+msgstr "이 코스는 {courseLanguage}로 진행돼요. 레슨은 {language}로 진행돼요."
+
+#: src/onboarding/course-start-page.tsx
+msgctxt "npIkqE"
+msgid "Start free, no account needed."
+msgstr "계정 없이 무료로 시작해 보세요."
+
+#: src/onboarding/course-start-screen.tsx
+msgctxt "8Dn3GJ"
+msgid "{chapters, plural, one {# chapter} other {# chapters}} · {lessons, plural, one {# lesson} other {# lessons}}"
+msgstr "{chapters, plural, other {챕터 #개}} · {lessons, plural, other {레슨 #개}}"
+
+#: src/onboarding/course-start-screen.tsx
+msgctxt "Cr5XrH"
+msgid "{count, plural, one {and # more chapter} other {and # more chapters}}"
+msgstr "{count, plural, other {외 챕터 #개}}"
+
+#: src/onboarding/course-start-screen.tsx
+msgctxt "vdOiSM"
+msgid "Your plan starts at this chapter and follows the course from there."
+msgstr "이 챕터부터 계획을 시작해 코스를 이어서 공부해요."
+
+#: src/onboarding/course-start-screen.tsx
+msgctxt "Vkso7b"
+msgid "Your plan follows this course."
+msgstr "이 코스에 맞춰 계획을 세워요."
+
+#: src/onboarding/focus-test-page.tsx
+msgctxt "-3M8u-"
+msgid "Focus test"
+msgstr "집중 진단"
+
+#: src/onboarding/focus-test-page.tsx
+msgctxt "ko7e4v"
+msgid "Quick questions that find where your study time should go"
+msgstr "짧은 문제로 어떤 부분에 학습 시간을 써야 할지 알아봐요"
+
+#: src/onboarding/level-test-page.tsx
+msgctxt "2n6ZiC"
+msgid "Language level test"
+msgstr "언어 레벨 테스트"
+
+#: src/onboarding/level-test-page.tsx
+msgctxt "Ye4GUJ"
+msgid "Find your level and skip what you know"
+msgstr "레벨을 확인하고 이미 아는 내용은 건너뛰기"
+
+#: src/onboarding/onboarding-steps-page.tsx
+msgctxt "ChuNUI"
+msgid "Your plan"
+msgstr "내 계획"
+
+#: src/onboarding/onboarding-steps-page.tsx
+msgctxt "5IXcDF"
+msgid "Your lessons in order, a few at a time."
+msgstr "레슨을 순서대로 몇 개씩 공부해요."
+
+#: src/onboarding/placement-test-page.tsx
+msgctxt "QZI9sA"
+msgid "Test what you know"
+msgstr "아는 내용 확인하기"
+
+#: src/onboarding/placement-test-page.tsx
+msgctxt "42QSqg"
+msgid "Skip lessons you already know"
+msgstr "이미 아는 레슨은 건너뛰기"
+
+#: src/onboarding/start-page.tsx
+msgctxt "1XuOI3"
+msgid "Write what you want to achieve in your own words. Zoonk asks only what’s missing and builds your plan. Start free, no account needed."
+msgstr "이루고 싶은 것을 편한 말로 적어 주세요. Zoonk가 빠진 내용만 물어보고 계획을 만들어요. 무료로 시작할 수 있고 계정도 필요 없어요."
+
+#: src/onboarding/start-page.tsx
+msgctxt "G4ZsrK"
+msgid "Start with your goal"
+msgstr "목표부터 시작하기"
+
+#: src/plan/chapter-page.tsx
+msgctxt "LzFnTo"
+msgid "A chapter of your plan, with its lessons and how far you are."
+msgstr "계획에 담긴 챕터의 레슨과 진도를 볼 수 있어요."
+
+#: src/plan/language-unit-page.tsx
+msgctxt "xkB-8Z"
+msgid "Unit"
+msgstr "단원"
+
+#: src/plan/language-unit-page.tsx
+msgctxt "9dC4eV"
+msgid "A unit of your language plan, with its lessons and how far you are."
+msgstr "언어 학습 계획에 담긴 단원의 레슨과 진도를 볼 수 있어요."
+
+#: src/plan/plan-no-goal.tsx
+#: src/plan/subject-page.tsx
+msgctxt "u5_tO9"
+msgid "What you’ll study until your goal, and what it covers."
+msgstr "목표를 이루기까지 공부할 내용과 목표에 포함된 내용을 확인해 보세요."
+
+#: src/plan/plan-skeleton.tsx
+msgctxt "wRaHK-"
+msgid "Your plan at a glance"
+msgstr "내 계획 한눈에 보기"
+
+#: src/pronunciation/pronunciation-page.tsx
+msgctxt "mSmk6Q"
+msgid "Say it again"
+msgstr "다시 소리 내어 말하기"
+
+#: src/settings/about-you-list.tsx
+#: src/settings/about-you-page.tsx
+#: src/settings/about-you-question-page.tsx
+#: src/settings/settings-layout.tsx
+#: src/settings/settings-links.tsx
+msgctxt "c2z6MR"
+msgid "About you"
+msgstr "내 정보"
+
+#: src/settings/about-you-page.tsx
+msgctxt "40quiV"
+msgid "Your answers shape your examples and your buddy. Everything is optional."
+msgstr "답변에 맞춰 예시와 짝꿍이 달라져요. 모든 항목은 선택 사항이에요."
+
+#. [app-settings] The Preferences page for configuring the buddy, sounds, and app language.
+#. [app-settings] A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”.
+#: src/settings/appearance-page.tsx
+#: src/settings/settings-links.tsx
+msgctxt "PCSt5T"
+msgid "Preferences"
+msgstr "환경설정"
+
+#: src/settings/privacy-page.tsx
+msgctxt "s8-igB"
+msgid "Your usage data, a copy of your data, and deleting your account."
+msgstr "이용 데이터, 내 데이터 사본, 계정 삭제."
+
+#. [privacy-settings] The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy.
+#: src/settings/privacy-page.tsx
+#: src/settings/settings-links.tsx
+msgctxt "settingsPrivacy"
+msgid "Privacy"
+msgstr "개인정보 보호"
+
+#: src/settings/reminders-page.tsx
+msgctxt "cwph5l"
+msgid "Choose when Zoonk reminds you to study, by email or push notification."
+msgstr "Zoonk에서 이메일이나 푸시 알림으로 학습 알림을 받을 시간을 선택하세요."
+
+#: src/settings/reminders-page.tsx
+#: src/settings/settings-links.tsx
+msgctxt "-vBFap"
+msgid "Reminders"
+msgstr "알림"
+
+#: src/settings/settings-aside.tsx
+#: src/settings/settings-layout.tsx
+msgctxt "95pnlV"
+msgid "Your account"
+msgstr "내 계정"
+
+#: src/settings/settings-links.tsx
+msgctxt "itPgxd"
+msgid "Profile"
+msgstr "프로필"
+
+#. [setting] Study reminders are off: the value beside the Reminders row in Settings
+#: src/settings/settings-links.tsx
+msgctxt "remindersOff"
+msgid "Off"
+msgstr "꺼짐"
+
+#. Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 11”.
+#: src/settings/settings-links.tsx
+msgctxt "v9voib"
+msgid "{answered} of {total}"
+msgstr "{answered}/{total}"
+
+#: src/speaking/speaking-page.tsx
+msgctxt "M-d2lK"
+msgid "Calls in the language you’re learning, at your level."
+msgstr "배우는 언어로 수준에 맞게 대화해요."
+
+#. [step-kind] A test-out page's title in the browser.
+#: src/test-out/test-out-page.tsx
+msgctxt "stepKinds.xu6eM8"
+msgid "Test"
+msgstr "테스트"
+
+#: src/test-out/test-out-page.tsx
+msgctxt "KGN7UU"
+msgid "This chapter"
+msgstr "이 챕터"
+
+#. [joined-parts] A language and a CEFR level, such as "Spanish B2": what a level's test covers.
+#: src/test-out/test-out-page.tsx
+msgctxt "ZP9lOu"
+msgid "{language} {level}"
+msgstr "{language} {level}"
+
+#: src/today/reminder-goal-notice.tsx
+msgctxt "GdIZ3t"
+msgid "Your study reminder was for {goal}."
+msgstr "학습 알림은 {goal} 목표에 대한 알림이었어요."
+
+#: src/today/reminder-goal-notice.tsx
+msgctxt "n1Whvj"
+msgid "Switch"
+msgstr "바꾸기"
+
+#: src/today/reminder-goal-notice.tsx
+msgctxt "o1VjoE"
+msgid "We couldn’t switch goals. Try again."
+msgstr "목표를 바꾸지 못했어요. 다시 시도해 보세요."
+
+#: src/today/today-goal-paused.tsx
+msgctxt "PcSnMu"
+msgid "You finished your {goal} goal."
+msgstr "{goal} 목표를 완료했어요."
+
+#. [status] Today's title while the learner's goal is paused.
+#: src/today/today-goal-paused.tsx
+msgctxt "C2iTEH"
+msgid "Paused"
+msgstr "일시 중지됨"
+
+#: src/today/today-page.tsx
+msgctxt "Iqgfb9"
+msgid "Quick explanation"
+msgstr "짧은 설명"
+
+#: src/today/today-page.tsx
+msgctxt "NXFDdl"
+msgid "Your next lessons, reviews and practice for your goal."
+msgstr "목표에 맞는 다음 레슨과 복습, 연습이에요."
+
+#: src/today/today-setup.tsx
+msgctxt "TZTNNl"
+msgid "See your result"
+msgstr "결과 보기"
+
+#: src/today/today-setup.tsx
+msgctxt "1OPoDO"
+msgid "Your test result is ready"
+msgstr "테스트 결과가 나왔어요"
+
+#: src/today/today-setup.tsx
+msgctxt "G9nQHt"
+msgid "Continue your test"
+msgstr "테스트 계속하기"
+
+#: src/today/unfinished-goal-notice.tsx
+msgctxt "_pSoTA"
+msgid "A goal you started"
+msgstr "시작한 목표"
+
+#: src/today/unfinished-goal-notice.tsx
+msgctxt "NEmX0O"
+msgid "You didn’t finish setting this up."
+msgstr "아직 목표 설정을 마치지 않았어요."
+
+#: src/your-lessons/lessons-page.tsx
+msgctxt "6i9xFK"
+msgid "The lessons you finish and save, ready to do again anytime."
+msgstr "완료하고 저장한 레슨은 언제든 다시 할 수 있어요."

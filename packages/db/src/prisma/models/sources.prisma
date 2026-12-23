@@ -13,53 +13,57 @@ enum SourceReadState {
 /// When `validUntil` passes, the source is fetched again and a model runs only if `contentHash`
 /// changed. Private uploads are deleted with their owner.
 model Source {
-  id                 String               @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  language           String               @db.VarChar(10)
-  identityKey        String               @map("identity_key")
+  id                 String                @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  language           String                @db.VarChar(10)
+  identityKey        String                @map("identity_key")
   kind               SourceKind
-  visibility         LibraryVisibility    @default(public)
-  ownerId            String?              @map("owner_id") @db.Uuid
-  owner              User?                @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  visibility         LibraryVisibility     @default(public)
+  ownerId            String?               @map("owner_id") @db.Uuid
+  owner              User?                 @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  /// The company whose own document it's a page of: only that company's content reads it, and only
+  /// its members when it's private.
+  organizationId     String?               @map("organization_id") @db.Uuid
+  organization       Organization?         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   url                String?
   title              String
   publisher          String?
-  mimeType           String?              @map("mime_type")
-  blobUrl            String?              @map("blob_url")
-  contentHash        String               @map("content_hash")
-  fetchedAt          DateTime             @map("fetched_at")
-  validUntil         DateTime?            @map("valid_until")
-  nextCheckAt        DateTime?            @map("next_check_at")
-  extractedText      String?              @map("extracted_text")
+  mimeType           String?               @map("mime_type")
+  blobUrl            String?               @map("blob_url")
+  contentHash        String                @map("content_hash")
+  fetchedAt          DateTime              @map("fetched_at")
+  validUntil         DateTime?             @map("valid_until")
+  nextCheckAt        DateTime?             @map("next_check_at")
+  extractedText      String?               @map("extracted_text")
   /// Stored from extractedText so status and material filters can skip the full transcript.
-  hasReadableText    Boolean              @default(dbgenerated()) @map("has_readable_text")
-  readState          SourceReadState?     @map("read_state")
+  hasReadableText    Boolean               @default(dbgenerated()) @map("has_readable_text")
+  readState          SourceReadState?      @map("read_state")
   structure          Json?
   /// Whether past questions may be quoted, with the terms that say so.
-  reusePolicy        Json?                @map("reuse_policy")
+  reusePolicy        Json?                 @map("reuse_policy")
   /// Lines a regulation or software page changed since `unnoticedFromHash` that no notice covers
   /// yet. The write that moves `contentHash` adds them and the notice for them clears them, so a
   /// failed notice run or research storing the page first can't lose a change.
-  unnoticedChanges   String?              @map("unnoticed_changes")
-  unnoticedFromHash  String?              @map("unnoticed_from_hash")
+  unnoticedChanges   String?               @map("unnoticed_changes")
+  unnoticedFromHash  String?               @map("unnoticed_from_hash")
   /// The latest move that added to `unnoticedChanges`: content written after it was written from the
   /// current text.
-  unnoticedChangedAt DateTime?            @map("unnoticed_changed_at")
+  unnoticedChangedAt DateTime?             @map("unnoticed_changed_at")
   /// Moves on with every save that adds to `unnoticedChanges` and every notice that clears them, so
   /// a notice clears, and a failed notice run counts against, only the change it read.
-  unnoticedRevision  Int                  @default(0) @map("unnoticed_revision")
+  unnoticedRevision  Int                   @default(0) @map("unnoticed_revision")
   /// The `SOURCE_READ_VERSION` that turned the page into `extractedText`. A text read the older way
   /// differs only in how it was read, so saving it read the new way tells learners nothing changed.
-  readVersion        Int                  @default(0) @map("read_version")
+  readVersion        Int                   @default(0) @map("read_version")
   /// Notice runs that failed after their retries since the page last changed; a change whose notice
   /// keeps failing isn't tried again until the page changes.
-  noticeFailures     Int                  @default(0) @map("notice_failures")
+  noticeFailures     Int                   @default(0) @map("notice_failures")
   /// The newer edition of the same document that replaced this one: lessons and practice sets
   /// built on it are flagged and rewritten from the successor, and it's no longer checked.
-  replacedById       String?              @map("replaced_by_id") @db.Uuid
-  replacedBy         Source?              @relation("SourceReplacement", fields: [replacedById], references: [id], onDelete: SetNull)
-  replaces           Source[]             @relation("SourceReplacement")
-  createdAt          DateTime             @default(now()) @map("created_at")
-  updatedAt          DateTime             @default(now()) @updatedAt @map("updated_at")
+  replacedById       String?               @map("replaced_by_id") @db.Uuid
+  replacedBy         Source?               @relation("SourceReplacement", fields: [replacedById], references: [id], onDelete: SetNull)
+  replaces           Source[]              @relation("SourceReplacement")
+  createdAt          DateTime              @default(now()) @map("created_at")
+  updatedAt          DateTime              @default(now()) @updatedAt @map("updated_at")
   examBlueprints     ExamBlueprint[]
   items              Item[]
   learnerSources     LearnerSource[]
@@ -69,13 +73,16 @@ model Source {
   steps              Step[]
   stepSources        StepSource[]
   lessons            LessonSource[]
+  chapters           ChapterSource[]
   lookups            SourceLookup[]
   dataTables         DataTable[]
   uploads            SourceUpload[]
   releases           ProductRelease[]
-  releasesOf         Product[]            @relation("ProductReleasesSource")
-  docsOf             Product[]            @relation("ProductDocsSource")
-  websiteOf          Product[]            @relation("ProductWebsiteSource")
+  releasesOf         Product[]             @relation("ProductReleasesSource")
+  docsOf             Product[]             @relation("ProductDocsSource")
+  websiteOf          Product[]             @relation("ProductWebsiteSource")
+  brandDocuments     BrandDocumentSource[]
+  brandOpenings      BrandOpening[]
 
   @@unique([language, identityKey], name: "languageIdentity")
   @@index([contentHash])
@@ -83,6 +90,7 @@ model Source {
   @@index([ownerId])
   @@index([unnoticedChangedAt])
   @@index([replacedById])
+  @@index([organizationId], map: "sources_organization_id_idx", where: raw("organization_id IS NOT NULL"))
   @@map("sources")
 }
 
@@ -301,13 +309,16 @@ enum LearnerSourceOrigin {
 /// Public uploads are stored once and shared, so this row is how a learner keeps their own material
 /// and how uploads are counted per day. The goals it serves are `GoalSource` rows.
 model LearnerSource {
-  id        String              @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  userId    String              @map("user_id") @db.Uuid
-  user      User                @relation(fields: [userId], references: [id], onDelete: Cascade)
-  sourceId  String              @map("source_id") @db.Uuid
-  source    Source              @relation(fields: [sourceId], references: [id], onDelete: Cascade)
-  origin    LearnerSourceOrigin
-  createdAt DateTime            @default(now()) @map("created_at")
+  id              String              @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId          String              @map("user_id") @db.Uuid
+  user            User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sourceId        String              @map("source_id") @db.Uuid
+  source          Source              @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  origin          LearnerSourceOrigin
+  /// The companies whose page the learner gave it to, as plain ids. A company's site finds only its
+  /// own; zoonk.com finds every source of theirs.
+  organizationIds String[]            @default([]) @map("organization_ids") @db.Uuid
+  createdAt       DateTime            @default(now()) @map("created_at")
 
   @@unique([userId, sourceId], name: "learnerSource")
   @@index([userId, createdAt])

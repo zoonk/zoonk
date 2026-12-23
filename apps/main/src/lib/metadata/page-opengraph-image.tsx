@@ -26,6 +26,7 @@ import { keepEm, splitMarkedTitle, splitPromise } from "./share-card-title";
 export const PAGE_SHARE_CARD_PATHS: readonly string[] = [
   ...MARKETING_PATHS,
   "/pricing",
+  "/brands",
   "/courses",
   ...COURSE_CATEGORIES.map((category) => `/courses/${category}`),
 ];
@@ -195,6 +196,24 @@ async function createCatalogCard(locale: string) {
   });
 }
 
+async function createBrandsCard(locale: string) {
+  const t = await getExtracted({ locale });
+
+  return createShareCardImage({
+    art: <ShareCardGroup name="brands" />,
+    language: locale,
+    title: splitMarkedTitle(
+      t.markup({
+        description:
+          "The headline of the page that lists brands: learn to use a thing from the company that makes it. <em> marks the part on its own line.",
+        message: "Learn it from <em>who makes it.</em>",
+        values: { em: keepEm },
+      }),
+    ),
+    tone: "peach",
+  });
+}
+
 async function createCategoryCard({
   category,
   locale,
@@ -244,6 +263,10 @@ export async function createPageOpenGraphImage({
 
   if (section === "pricing" && !slug) {
     return createPricingCard(locale);
+  }
+
+  if (section === "brands" && !slug) {
+    return createBrandsCard(locale);
   }
 
   if (section === "courses") {

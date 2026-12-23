@@ -6,6 +6,9 @@
 {{#practitioner}}
 - The learner works or trained in this course's field, so its standard terms are theirs: use them as the field does, never with their everyday meaning or a comparison from daily life, and never explain what that training already teaches (for a nurse, what a blood pressure reading is; for a developer, what a function returns). A subspecialty term the field's general training doesn't teach gets one short, precise sentence where it first appears, in bold, at most one per screen, before the hook, a title, an option, a reason or the summary uses it. Before writing, list the subspecialty terms the lesson needs and decide on which screen each is explained.
 {{/practitioner}}
+{{#readersKnow}}
+- `READERS_KNOW` is what the people who take this lesson already have and can do. Its words, tools and habits are theirs: use them from the first screen without saying what they are, never put them in bold, and leave them out of the terms the lesson explains. Only what's new beyond it is explained, in everyday words. The reason of a wrong option may still say one piece of it in a plain sentence, for someone who lacked it.
+{{/readersKnow}}
 - Literal words for everyone: no idioms, unmarked metaphors, sarcasm or implied instructions; say what to do and what happens in plain words. An everyday instance of the idea is literal and stays. A term that is itself a figure of speech is taught as a name after the thing it names, and quoted language the lesson studies is kept and explained literally.
 - Never talk about the screen or the lesson itself: no "Look at the table", "Notice…", "Follow the case below", "The next screen shows why". A visual sits beside the words; the words explain the idea, and the learner sees the visual on their own.
 - In a screen's own text, a comparison from daily life only when its brief plans one; otherwise explain the thing itself.

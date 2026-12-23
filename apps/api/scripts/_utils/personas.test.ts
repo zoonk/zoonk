@@ -14,7 +14,7 @@ import { mockSession } from "../../../../packages/core/src/_test-utils/mock-sess
 import { clonePersona, createPersona } from "./personas";
 import { countTestLeftovers, findTestLearners, removeTestLearner } from "./test-learners";
 
-vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
+vi.mock("@zoonk/core/users/get-session", () => import("@/_test-utils/account-session"));
 
 const NOVEMBER = 10;
 const SUNDAY = 0;

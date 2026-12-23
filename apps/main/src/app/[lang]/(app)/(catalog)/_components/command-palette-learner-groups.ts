@@ -1,13 +1,13 @@
 "use client";
 
-import { switchGoal } from "@/app/[lang]/(app)/(learn)/_components/switch-goal";
-import { useStatsPages } from "@/app/[lang]/(app)/(stats)/_components/stats-pages";
-import { getMenu } from "@/lib/menu";
 import { type LearnerSummary } from "@zoonk/core/learner/summary/learner-summary-contract";
 import { useStopTitle } from "@zoonk/learn/_components/stop-copy";
 import { useFormatDuration } from "@zoonk/learn/_utils/time-format";
 import { type LearnBuddy, useBuddyName } from "@zoonk/learn/buddies/use-buddy-name";
 import { useChallengeWinsLabel } from "@zoonk/learn/collection/use-challenge-wins-label";
+import { useStatsPages } from "@zoonk/learner-web/frame/stats-pages";
+import { switchGoal } from "@zoonk/learner-web/frame/switch-goal";
+import { getMenu } from "@zoonk/learner-web/lib/menu";
 import { useExtracted } from "next-intl";
 import {
   type PaletteGroup,
@@ -209,6 +209,7 @@ export function useLearnerPaletteGroups({
         label: t("Mind maps"),
         menu: getMenu("mindMaps"),
       }),
+    createNavigationPaletteItem({ id: "brands", label: t("Brands"), menu: getMenu("brands") }),
     createNavigationPaletteItem({ id: "stats", label: t("Statistics"), menu: getMenu("stats") }),
     ...statsPages,
     searching &&

@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Everyone shares usage data or not; only an account has data to download or delete.
 struct PrivacyView: View {
+  @Environment(BrandsStore.self) private var brands
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(SettingsStore.self) private var settings
   /// Says the switch's change didn't save, while the learner is on the page.
@@ -26,6 +27,8 @@ struct PrivacyView: View {
           description: Text(
             "Shows us how you use Zoonk, so we can improve it", tableName: "Settings"))
       }
+
+      SharedCompanies()
 
       if let deleteAccount {
         Section {
@@ -59,7 +62,7 @@ struct PrivacyView: View {
         comment: "[privacy-settings] Title of the Privacy page")
     )
     // The switch saves through the preferences it belongs to.
-    .loads(settings.preferences)
+    .loads(settings.preferences, brands.sharing)
     .onDisappear { saving.leave() }
   }
 

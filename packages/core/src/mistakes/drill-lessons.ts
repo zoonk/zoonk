@@ -1,33 +1,51 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { type MistakeRule } from "../language/patterns/pattern-contract";
+import {
+  LESSON_ORGANIZATION_SELECT,
+  getContentOrganizationId,
+} from "../library/_utils/content-organization";
 import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
 import { readLessonMapSentences } from "../library/lessons/lesson-map";
 import { SECOND_TAKE_KEY_WHERE } from "../library/second-takes/second-take-identity";
+import { getMistakeOwner, loadMistakeOwners } from "./_utils/mistake-owners";
 import { type DrillLesson, type DrillView, type MistakeDrill } from "./mistake-drills";
 import { type MistakeReplay } from "./mistake-replay";
 
-/** Returns only lessons visible to this learner. */
+/** The lesson that teaches each mistake's skill, by mistake; only ones visible to this learner. */
 export async function findTeachingLessonIds({
-  skillIds,
+  mistakes,
   userId,
 }: {
-  skillIds: readonly string[];
+  mistakes: readonly { id: string; skillId: string | null }[];
   userId: string;
 }): Promise<Map<string, string>> {
-  const rows = await prisma.lessonSkill.findMany({
-    orderBy: { createdAt: "asc" },
-    select: { lessonId: true, skillId: true },
-    where: {
-      lesson: { ...libraryRowsVisibleTo(userId), NOT: SECOND_TAKE_KEY_WHERE },
-      skillId: { in: [...skillIds] },
-    },
-  });
+  const skillIds = [...new Set(mistakes.flatMap(({ skillId }) => skillId ?? []))];
+
+  const [rows, owners] = await Promise.all([
+    prisma.lessonSkill.findMany({
+      orderBy: { createdAt: "asc" },
+      select: { lesson: { select: LESSON_ORGANIZATION_SELECT }, lessonId: true, skillId: true },
+      where: {
+        lesson: { ...libraryRowsVisibleTo(userId), NOT: SECOND_TAKE_KEY_WHERE },
+        skillId: { in: skillIds },
+      },
+    }),
+    loadMistakeOwners({ mistakeIds: mistakes.map(({ id }) => id), userId }),
+  ]);
 
   return new Map(
-    rows
-      .filter((row, index) => rows.findIndex((other) => other.skillId === row.skillId) === index)
-      .map((row) => [row.skillId, row.lessonId]),
+    mistakes.flatMap(({ id, skillId }) => {
+      const { organizationId } = getMistakeOwner(owners, id);
+
+      const row = rows.find(
+        (candidate) =>
+          candidate.skillId === skillId &&
+          getContentOrganizationId(candidate.lesson) === organizationId,
+      );
+
+      return row ? [[id, row.lessonId] as const] : [];
+    }),
   );
 }
 

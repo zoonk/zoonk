@@ -57,6 +57,11 @@ filter:
     - createAppleSession
     - createAppleSubscription
     - createAreaPractice
+    - createBrandNewsView
+    - createBrandOpeningGoal
+    - createBrandRequest
+    - createBrandRequestGeneration
+    - createBrandRequestGoal
     - createBuddyConversationQuestion
     - createChallengeGeneration
     - createChapterMindMapGeneration
@@ -121,7 +126,12 @@ filter:
     - finishLanguageLevelTest
     - finishMock
     - finishTestOut
+    - followBrand
     - getBaseMap
+    - getBrand
+    - getBrandFollow
+    - getBrandOpening
+    - getBrandRequest
     - getBuddyConversationQuestionThread
     - getCallPage
     - getCatalogLesson
@@ -153,6 +163,7 @@ filter:
     - getEssay
     - getExam
     - getExplanation
+    - getFollowedBrandNews
     - getFreePlan
     - getGeneration
     - getGoalChapter
@@ -205,6 +216,8 @@ filter:
     - getUsernameAvailability
     - getWritingAttempt
     - gradeMockEssays
+    - listBrandOpenings
+    - listBrands
     - listCalls
     - listCertificates
     - listBuddyConversations
@@ -219,6 +232,7 @@ filter:
     - listCurrentUserMilestoneWins
     - listCurrentUserMilestones
     - listCurrentUserMistakes
+    - listFollowedBrands
     - listGoalMindMaps
     - listGoals
     - listMocks
@@ -226,6 +240,7 @@ filter:
     - listPronunciationReviews
     - listReadyLessons
     - listSavedLessons
+    - listSharedCompanies
     - listUnitCalls
     - markCertificateShown
     - markPlanRevealed
@@ -267,9 +282,11 @@ filter:
     - startTestOut
     - startWriting
     - stopSharingMindMap
+    - stopSharingWithCompany
     - streamGenerationEvents
     - submitEssay
     - submitMockSection
+    - unfollowBrand
     - updateCurrentUser
     - updateCurrentUserLearningProfile
     - updateCurrentUserMemorySettings

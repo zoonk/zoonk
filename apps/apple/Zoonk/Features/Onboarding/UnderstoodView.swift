@@ -122,6 +122,8 @@ struct ReadDraftView: View {
   /// The learner opened what was read of the goal, over the overview. Material that couldn't be
   /// read opens it at once.
   @State private var editing: Bool?
+  /// The learner put aside the job their words name, for the goal as we understood it.
+  @State private var putsJobAside = false
   /// The buddy was chosen on this visit, so the overview follows it.
   @State private var pickedBuddy = false
   @State private var pressed: OverviewPress?
@@ -141,7 +143,9 @@ struct ReadDraftView: View {
     case .PathGoalUnderstandingUnknown: EmptyView()
     case .PathGoalUnderstandingGoals(let understood):
       Group {
-        if draft.offersChoice, !(editing ?? draft.hasUnreadMaterial),
+        if let named = understood.namedJob, !putsJobAside, editing != true {
+          JobUnderstood(named: named) { putsJobAside = true }
+        } else if draft.offersChoice, !putsJobAside, !(editing ?? draft.hasUnreadMaterial),
           let goal = understood.goals.first?.draft, let guide = draft.guide?.value1
         {
           BuddyFirst(
@@ -166,7 +170,7 @@ struct ReadDraftView: View {
           UnderstoodCard(
             visit: visit, draft: draft, understood: understood, isCreating: isWaiting,
             error: creation.error, onRewrite: onRewrite,
-            onDone: draft.offersChoice ? { editing = false } : nil
+            onDone: draft.offersChoice && !putsJobAside ? { editing = false } : nil
           ) {
             confirm(understood, press: nil)
           }
@@ -285,6 +289,13 @@ struct ReadDraftView: View {
     then: @escaping @MainActor (OnboardingStore.CreatedGoals) -> Void
   ) {
     creation.create(from: card, write, then: then)
+  }
+}
+
+extension Components.Schemas.PathGoalUnderstandingGoals {
+  /// The open job the words name, when they name nothing else.
+  fileprivate var namedJob: NamedJob? {
+    goals.count == 1 ? goals.first?.job.map { NamedJob($0.value1) } : nil
   }
 }
 

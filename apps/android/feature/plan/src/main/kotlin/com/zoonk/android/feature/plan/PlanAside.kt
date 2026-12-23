@@ -20,7 +20,7 @@ import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.PlanSteering
 
 /**
- * Main's "More": an exam's mock exams, the lessons done and saved and the mind maps, then the exam's page.
+ * Main's "More": an exam's mock exams, the lessons done and saved and the mind maps, then the exam's page and the brands.
  * The drawer lists them instead where it is shown.
  */
 @Composable
@@ -29,13 +29,14 @@ internal fun MoreSection(
     lessons: Boolean,
     mindMaps: Boolean,
     exam: Boolean,
+    brands: Boolean,
     modifier: Modifier = Modifier,
     tests: (@Composable () -> Unit)? = null,
 ) {
-    if (tests == null && !lessons && !mindMaps && !exam) return
+    if (tests == null && !lessons && !mindMaps && !exam && !brands) return
 
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (exam || lessons || mindMaps) SectionHeader(stringResource(R.string.plan_more))
+        if (exam || lessons || mindMaps || brands) SectionHeader(stringResource(R.string.plan_more))
         val rows =
             buildList<@Composable () -> Unit> {
                 tests?.let(::add)
@@ -50,6 +51,7 @@ internal fun MoreSection(
                 }
                 if (mindMaps) add { LinkRow(R.drawable.ic_lan, stringResource(R.string.plan_mind_maps)) { open(AppRoute.MindMaps()) } }
                 if (exam) add { LinkRow(R.drawable.ic_school, stringResource(R.string.navigation_exam)) { open(AppRoute.Exam()) } }
+                if (brands) add { LinkRow(R.drawable.ic_storefront, stringResource(R.string.navigation_brands)) { open(AppRoute.Brands) } }
             }
         Column(Modifier.bleed(LIST_ITEM_INSET)) {
             rows.forEachIndexed { index, row ->

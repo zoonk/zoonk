@@ -13,14 +13,14 @@ import {
   getGoalContentLanguage,
   inLearnerScript,
 } from "../language/reading-script/_utils/learner-script";
+import { getLearnerScope } from "../learner/_utils/learner-scope";
 import { getOwnedGoal } from "../learner/get-owned-goal";
 import { type TrueFalseLabels, getTrueFalseLabels } from "../library/exams/true-false-labels";
 import { QUESTION_CAP } from "../sessions/question-cap";
-import { getSession } from "../users/get-session";
 import { getScopeSkillIds, readMistakeStructure } from "./_utils/mistake-scope";
 import { getMistakeLanguage, mistakeLearnerText } from "./_utils/mistake-script";
 import { openPracticeRound, roundSteps } from "./_utils/practice-round";
-import { visibleMistakeWhere } from "./_utils/visible-mistake";
+import { mistakesOf, visibleMistakeWhere } from "./_utils/visible-mistake";
 import { type MistakeAvailability, type MistakeListInput } from "./contract";
 import { getPracticeTimeZone, loadMistakePracticeAvailability } from "./mistake-availability";
 import { type MistakeLesson, findMistakeLessons, getMistakeLessonPlace } from "./mistake-lessons";
@@ -58,7 +58,9 @@ export type CurrentUserMistakes =
   | { status: "notFound" }
   | { status: "unauthorized" };
 
-async function countMistakes(where: { skillId?: { in: string[] }; userId: string }) {
+async function countMistakes(
+  where: ReturnType<typeof mistakesOf> & { skillId?: { in: string[] } },
+) {
   const groups = await prisma.mistake.groupBy({
     _count: { id: true },
     by: ["cause", "status"],
@@ -87,13 +89,13 @@ export async function listCurrentUserMistakes(
 ): Promise<CurrentUserMistakes> {
   "use cache: private";
 
-  const session = await getSession();
+  const learner = await getLearnerScope();
 
-  if (!session) {
+  if (!learner) {
     return { status: "unauthorized" };
   }
 
-  const userId = session.user.id;
+  const { userId } = learner;
   cacheTag(getLearnerModelCacheTag(userId));
 
   const owned = input.goalId ? await getOwnedGoal(input.goalId) : null;
@@ -104,6 +106,10 @@ export async function listCurrentUserMistakes(
 
   const goal = owned?.status === "ready" ? owned.goal : null;
 
+  if (learner.organizationId && !goal) {
+    return { status: "notFound" };
+  }
+
   await io();
 
   const [skillIds, structure, readyIds, timeZone] = await Promise.all([
@@ -113,7 +119,11 @@ export async function listCurrentUserMistakes(
     getPracticeTimeZone({ goal, timeZone: input.timeZone, userId }),
   ]);
 
-  const scope = { userId, ...(skillIds ? { skillId: { in: skillIds } } : {}) };
+  const scope = {
+    ...mistakesOf(goal ?? learner),
+    ...(skillIds ? { skillId: { in: skillIds } } : {}),
+  };
+
   const filter = filterMistakes(input.status, readyIds);
 
   const [rows, round, counts] = await Promise.all([
@@ -147,7 +157,7 @@ export async function listCurrentUserMistakes(
 
   const [lessons, found] = await Promise.all([
     findMistakeLessons({ places: page.map((row) => getMistakeLessonPlace(row)), userId }),
-    loadMistakeRules({ mistakeIds: [...readyIds.union(pageIds)], userId }),
+    loadMistakeRules({ mistakeIds: [...readyIds.union(pageIds)], owner: goal ?? learner }),
   ]);
 
   const open = found.filter((rule) => rule.mistakeIds.some((id) => readyIds.has(id)));

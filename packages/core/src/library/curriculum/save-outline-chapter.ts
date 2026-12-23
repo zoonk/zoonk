@@ -2,6 +2,7 @@ import "server-only";
 import { type ServiceTier } from "@zoonk/ai/provider-options";
 import { type generateCourseOutline } from "@zoonk/ai/tasks/curriculum/course-outline";
 import { type CourseLevel, prisma } from "@zoonk/db";
+import { COURSE_ORGANIZATION_SELECT, getCourseContentOwner } from "../_utils/content-organization";
 import { type LibraryProvenance } from "../_utils/library-rows";
 import { attachChapterToCourse } from "../chapters/attach-course-chapter";
 import { parseChapterTools } from "../chapters/chapter-tools";
@@ -183,11 +184,15 @@ type ChapterInput = ChapterContext & { chapter: OutlineChapter; position: number
 
 export async function planOutlineChapter({ chapter, position, ...chapterContext }: ChapterInput) {
   const course = await prisma.course.findUniqueOrThrow({
-    select: { id: true, title: true },
+    select: { ...COURSE_ORGANIZATION_SELECT, id: true, title: true, visibility: true },
     where: { id: chapterContext.courseId },
   });
 
-  const context = { ...chapterContext, course };
+  const context = {
+    ...chapterContext,
+    course: { contentOwner: getCourseContentOwner(course), id: course.id, title: course.title },
+  };
+
   return { chapter, context, identity: chapterIdentity({ chapter, context }), position };
 }
 

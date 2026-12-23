@@ -57,6 +57,7 @@ export async function listGoalFieldItemTargetsStep(input: {
 
 export async function listLessonFieldItemTargetsStep(input: {
   field: string;
+  goalId: string;
   lessonIds: string[];
 }): Promise<FieldItemTarget[]> {
   "use step";
@@ -81,11 +82,12 @@ async function storeFieldItemsStep({
   items: KeyCheckedItem[];
   provenance: WrittenItems["provenance"];
 }): Promise<number> {
-  const { field, skill } = target;
+  const { contentOwner, field, skill } = target;
   const context = toContentAnalytics({ analytics, scope: skill, workflowRunId });
 
   const { count, unchecked } = await saveItems({
     analytics: context,
+    contentOwner,
     field,
     format: "multipleChoice",
     items,

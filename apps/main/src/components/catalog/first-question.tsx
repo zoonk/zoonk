@@ -1,12 +1,12 @@
 import { NoSessionNote } from "@/components/public/no-account-note";
-import { DISCLOSURE_ANSWER_CLASS } from "@/components/public/public-disclosure";
 import { StartLink, getSecondaryStartControlClassName } from "@/components/public/public-start";
-import { getAppLocale } from "@/i18n/locale";
-import { withOrigin } from "@/lib/public/public-hrefs";
 import { type PublicLibraryLesson } from "@zoonk/core/library/lessons/get-public-library-lesson";
 import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import { QuestionTitle } from "@zoonk/learn/_components/question-title";
 import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { withOrigin } from "@zoonk/learner-web/lib/lessons/lesson-origin";
+import { DISCLOSURE_ANSWER_CLASS } from "@zoonk/ui/components/disclosure";
 import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getSentenceSpace } from "@zoonk/utils/locale";

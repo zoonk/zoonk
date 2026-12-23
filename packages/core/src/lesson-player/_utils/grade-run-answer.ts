@@ -20,6 +20,7 @@ export async function gradeRunAnswer({
   completed,
   durationMs,
   isRecorded,
+  organizationId,
   row,
   run,
   savedIsCorrect,
@@ -31,6 +32,7 @@ export async function gradeRunAnswer({
   completed?: PracticeAnswer;
   durationMs: number;
   isRecorded: boolean;
+  organizationId?: string;
   row: NonNullable<Awaited<ReturnType<typeof findPlayableStepRow>>>;
   run: { id: string; startedAt: Date };
   savedIsCorrect?: boolean;
@@ -88,6 +90,7 @@ export async function gradeRunAnswer({
           durationMs,
           grade: withFeedback,
           stepId: step.id,
+          subject: { lessonId: row.lessonId },
           userId,
         });
       }
@@ -112,13 +115,14 @@ export async function gradeRunAnswer({
         lesson: row.lesson,
         sentReplies:
           useModel && unlistedReply
-            ? await loadSentReplies({ row, until: run.startedAt, userId })
+            ? await loadSentReplies({ organizationId, row, until: run.startedAt, userId })
             : undefined,
         step,
         useModel,
         userId,
       }),
     stepId: step.id,
+    subject: { lessonId: row.lessonId },
     userId,
   });
 

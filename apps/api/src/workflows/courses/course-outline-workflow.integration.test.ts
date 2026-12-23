@@ -30,7 +30,14 @@ vi.mock("@zoonk/ai/tasks/identity/library-search-terms", () => ({ generateSearch
 
 async function privateScope() {
   const owner = await userFixture();
-  return { generalGoal: null, language: "en", ownerId: owner.id, targetLanguage: null };
+
+  return {
+    generalGoal: null,
+    language: "en",
+    ownerId: owner.id,
+    targetLanguage: null,
+    teamId: null,
+  };
 }
 
 describe(courseOutlineWorkflow, () => {
@@ -65,7 +72,13 @@ describe(courseOutlineWorkflow, () => {
           },
         ],
         courseId: course.id,
-        scope: { generalGoal: null, language: "en", ownerId: null, targetLanguage: null },
+        scope: {
+          generalGoal: null,
+          language: "en",
+          ownerId: null,
+          targetLanguage: null,
+          teamId: null,
+        },
         waitedSkillId: skill.id,
       },
     ]);

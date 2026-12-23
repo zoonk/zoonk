@@ -3,6 +3,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { isUuid } from "@zoonk/utils/uuid";
 import { after } from "next/server";
 import { getLearnerTimeZone } from "../../learner/_utils/goal-time-zone";
+import { toLearnerScope } from "../../learner/_utils/learner-scope";
 import { type OnboardingMissionsView } from "../../onboarding-missions/onboarding-missions-contract";
 import {
   noteFinishedMissions,
@@ -11,7 +12,7 @@ import {
 import { type WeekBeat } from "../../sessions/_utils/week-beat";
 import { type MissionMomentView } from "../../sessions/completion-contract";
 import { type ProgressCelebration } from "../../sessions/progress-celebration";
-import { getSession } from "../../users/get-session";
+import { getLearnerSession } from "../../users/get-session";
 import { inLearnerScript } from "../reading-script/_utils/learner-script";
 import { trackCallCanDos } from "../units/can-do-events";
 import { type CallEnding } from "./_utils/call-ending";
@@ -106,14 +107,20 @@ async function runCompleteLanguageConversation({
   input: LanguageConversationCompletionInput;
   runs: ConversationReviewRuns;
 }): Promise<CompleteLanguageConversationResult> {
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };
   }
 
-  const userId = session.user.id;
-  const owned = await findOwnedConversation({ conversationId, userId });
+  const learner = toLearnerScope(session);
+  const { userId } = learner;
+
+  const owned = await findOwnedConversation({
+    conversationId,
+    organizationId: session.site?.organizationId,
+    userId,
+  });
 
   if (!owned || !isUuid(input.connectionId)) {
     return { status: "notFound" };
@@ -127,7 +134,7 @@ async function runCompleteLanguageConversation({
   };
 
   if (owned.row.status === "completed") {
-    return inLearnerScript(await finishConversationDay({ conversationId, input, userId }), reader);
+    return inLearnerScript(await finishConversationDay({ conversationId, input, learner }), reader);
   }
 
   const { spokenSeconds, turns } = readCallRun({ input, row: owned.row });
@@ -170,7 +177,7 @@ async function runCompleteLanguageConversation({
   }
 
   return inLearnerScript(
-    await finishConversationDay({ conversationId, input, progress: outcome.progress, userId }),
+    await finishConversationDay({ conversationId, input, learner, progress: outcome.progress }),
     reader,
   );
 }

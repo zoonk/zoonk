@@ -13,10 +13,12 @@ import {
 } from "@zoonk/ai/tasks/language/gpt-live/gpt-live-session";
 import { LIVE_CONVERSATION_MODELS } from "@zoonk/ai/tasks/language/live-conversation-models";
 import { prisma } from "@zoonk/db";
+import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
-import { mockSession } from "../../_test-utils/mock-session";
+import { mockSession, mockSiteSession } from "../../_test-utils/mock-session";
 import {
   getGeminiLiveCostMicros,
   getGptLiveCostMicros,
@@ -349,6 +351,25 @@ describe("a live call's fallback", () => {
     await expect(
       prisma.usageRecord.findMany({ where: { kind: "conversation", userId: user.id } }),
     ).resolves.toMatchObject([{ seconds: 0 }]);
+  });
+
+  it("answers on a company's site only for a call of a goal with that company", async () => {
+    const { conversation, offer, user } = await call();
+    const { organization } = await brandSiteFixture();
+    const organizationId = organization.id;
+    mockSiteSession({ organizationId, userId: user.id });
+
+    await expect(offer()).resolves.toStrictEqual({ status: "notFound" });
+    expect(createGeminiLiveSession).not.toHaveBeenCalled();
+
+    const goal = await goalFixture({ organizationId, userId: user.id });
+
+    await prisma.languageConversation.update({
+      data: { goalId: goal.id },
+      where: { id: conversation.id },
+    });
+
+    await expect(offer()).resolves.toMatchObject({ protocol: "gemini-live", status: "ready" });
   });
 
   it("pauses calls only without any model to take them", async () => {

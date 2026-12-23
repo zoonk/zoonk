@@ -1,5 +1,6 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
+import { type QuestionBank } from "../../../library/items/question-bank";
 import { type GoalSkillNode } from "../../_utils/goal-skill-graph";
 import { loadPlacementItems } from "../../placement/_utils/placement-bank-items";
 import { loadSeenPlacementItems } from "../../placement/_utils/placement-evidence";
@@ -62,17 +63,19 @@ export function getChapterTestOutSkills({
 
 /** Includes general and matching-exam questions, never another exam's. */
 export async function loadSkillItems({
+  bank,
   examBlueprintId,
   skillIds,
   tx,
   userId,
 }: {
+  bank: QuestionBank;
   examBlueprintId: string | null;
   skillIds: readonly string[];
   tx?: TransactionClient;
   userId: string;
 }) {
-  const items = await loadPlacementItems({ examBlueprintId, skillIds: [...skillIds], tx });
+  const items = await loadPlacementItems({ bank, examBlueprintId, skillIds: [...skillIds], tx });
 
   const seen = await loadSeenPlacementItems({ itemIds: items.map((item) => item.id), tx, userId });
 

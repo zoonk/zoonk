@@ -22,16 +22,17 @@ import { toIsoDate } from "../../plans/path/plan-date";
 import { countMissions } from "../../sessions/missions";
 import { toGoalMissions } from "../../sessions/missions/goal-missions";
 import { type GoalAgenda } from "../../stops/goal-next-contract";
-import { getSession } from "../../users/get-session";
+import { getLearnerSession } from "../../users/get-session";
 import { findWaitingGoals } from "../../view-models/onboarding/_utils/waiting-goals";
 import { getStudyTimeZone } from "../_utils/goal-time-zone";
 import { getAnswerTimeZone } from "../_utils/owned-goal";
 import { readGoalMissionPicks, readGoalStops } from "../facts/goal-next";
-import { readLearnerGoals, readLearningProfile } from "../facts/learning-profile";
+import { readLearnerGoals, readLearningProfile, readSelection } from "../facts/learning-profile";
 import { readReadingScripts } from "../facts/reading-scripts";
 import { readRecentCountries } from "../facts/recent-countries";
 import { getRequestInstant } from "../facts/request-instant";
-import { loadLearnerFacts } from "./_utils/load-learner-facts";
+import { loadGoalCompanies } from "./_utils/goal-companies";
+import { type LearnerFacts, loadLearnerFacts } from "./_utils/load-learner-facts";
 import { toSummaryGoals } from "./_utils/summary-goals";
 import { getPlaces } from "./_utils/summary-places";
 import { getNextChangeAt, getSummaryProgress } from "./_utils/summary-progress";
@@ -125,15 +126,17 @@ async function loadSummaryGoals({
   profile: Awaited<ReturnType<typeof readLearningProfile>>;
   userId: string;
 }) {
-  const [nextFacts, courseStarts, scripts, countries] = await Promise.all([
+  const [companies, nextFacts, courseStarts, scripts, countries] = await Promise.all([
+    loadGoalCompanies({ goals, now, userId }),
     loadPlanNextFacts({ userId }),
-    getCourseGoalIds(prisma, userId),
+    getCourseGoalIds(prisma, { organizationId: null, userId }),
     readReadingScripts(userId),
     loadGoalCountryViews({ goals, profile, readRecentCountries }),
   ]);
 
   const listed = await toSummaryGoals({
     activeGoalId,
+    companies,
     countries,
     courseStarts,
     nextFacts,
@@ -144,11 +147,27 @@ async function loadSummaryGoals({
   return { listed, nextFacts };
 }
 
+const NO_PROGRESS = { currentEnergy: null, lastActiveAt: null, totalBrainPower: null };
+
+/**
+ * On a company's site the summary is about that company: levels, Energy and certificates count
+ * everything someone learns, and whether they pay Zoonk is theirs to know.
+ */
+function toSiteFacts(facts: LearnerFacts): LearnerFacts {
+  return {
+    ...facts,
+    ...NO_PROGRESS,
+    hasCertificates: false,
+    hasCompletedLesson: facts.lessonGoalIds.length > 0,
+    lessonsCompleted: 0,
+  };
+}
+
 /** Returns null without a session; reads only saved state and never creates, settles, or re-plans a day. */
 export async function getLearnerSummary(deviceZone?: string): Promise<LearnerSummary | null> {
   "use cache: private";
 
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return null;
@@ -168,35 +187,49 @@ export async function getLearnerSummary(deviceZone?: string): Promise<LearnerSum
     getLearnerModelCacheTag(userId),
   );
 
-  const [user, now, profile, goals] = await Promise.all([
+  const [user, now, profile, goals, selection] = await Promise.all([
     prisma.user.findUnique({
       select: { analyticsDisabled: true, image: true, name: true, username: true },
       where: { id: userId },
     }),
     getRequestInstant(),
     readLearningProfile(userId),
-    readLearnerGoals(userId),
+    readLearnerGoals(session),
+    readSelection(session),
   ]);
 
   if (!user) {
     return null;
   }
 
-  const activeGoal = currentGoal({ activeGoalId: profile?.activeGoalId, goals });
+  const activeGoal = currentGoal({ activeGoalId: selection, goals });
   const activeGoalId = activeGoal ? activeGoal.id : null;
   const timeZone = await getStudyTimeZone({ goal: activeGoal, now, timeZone: deviceZone });
   const localDate = getDateInTimeZone({ date: now, timeZone });
 
-  const [subscription, facts, { listed, nextFacts }, day, mistakes] = await Promise.all([
-    isAnonymous ? null : getActiveSubscription(),
+  const [subscription, everywhere, { listed, nextFacts }, day, mistakes] = await Promise.all([
+    isAnonymous || session.site ? null : getActiveSubscription(),
     loadLearnerFacts(userId, toIsoDate(localDate)),
     loadSummaryGoals({ activeGoalId, goals, now, profile, userId }),
     loadSummaryDay({ goal: activeGoal, timeZone }),
     hasReadyMistakes({ goalId: activeGoal?.id, userId }),
   ]);
 
+  const ownGoalIds = new Set(goals.map((goal) => goal.id));
+
+  const facts = session.site
+    ? toSiteFacts({
+        ...everywhere,
+        lessonGoalIds: everywhere.lessonGoalIds.filter((id) => ownGoalIds.has(id)),
+      })
+    : everywhere;
+
   const tier = getTier({ isAnonymous, subscription });
-  const waitingGoals = await findWaitingGoals({ goals, tier, today: toIsoDate(localDate), userId });
+
+  const waitingGoals = session.site
+    ? []
+    : await findWaitingGoals({ goals, tier, today: toIsoDate(localDate), userId });
+
   const current = listed.find((goal) => goal.isActive) ?? null;
 
   return {
@@ -223,6 +256,7 @@ export async function getLearnerSummary(deviceZone?: string): Promise<LearnerSum
     missions: countMissions(day.missions),
     next: day.next,
     nextChangeAt: getNextChangeAt({
+      companyReturns: listed.flatMap(({ company }) => company?.lessonsBackAt ?? []),
       deadlineTimeZones: goals
         .filter((goal) => listed.some(({ daysLeft, id }) => id === goal.id && daysLeft !== null))
         .map((goal) => getAnswerTimeZone({ goal })),

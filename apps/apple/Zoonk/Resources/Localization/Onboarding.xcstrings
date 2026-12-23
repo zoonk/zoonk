@@ -307,7 +307,7 @@
       "comment" : "Row with the country a goal's lessons are about, such as Portugal"
     },
     "Course" : {
-      "comment" : "Row with the course an exam aims for"
+      "comment" : "[degree] Row with the course an exam aims for"
     },
     "Create a free account" : {
       "comment" : "Opens sign-up from under a visitor's material\nOpens sign-up; a guest's plan and progress come with them"
@@ -376,7 +376,7 @@
       "comment" : "Opens the typed words to change and read again"
     },
     "For" : {
-      "comment" : "Row with what a goal is for, such as Use it at work"
+      "comment" : "[purpose] Row with what a goal is for, such as Use it at work"
     },
     "For example: %@" : {
       "comment" : "An exam a language learner might want to pass"

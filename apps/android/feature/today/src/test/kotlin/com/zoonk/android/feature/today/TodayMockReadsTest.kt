@@ -101,6 +101,7 @@ class TodayMockReadsTest {
         val PAUSED_EXAM =
             LearnerSummaryGoal(
                 audience = null,
+                company = null,
                 courseChapterId = null,
                 courseId = null,
                 courseLevel = null,

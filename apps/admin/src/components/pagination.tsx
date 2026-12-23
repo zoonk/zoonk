@@ -1,83 +1,15 @@
 import { type AdminQueryParams, buildAdminHref } from "@/lib/admin-href";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "@zoonk/ui/components/pagination";
+import { PagePagination } from "@zoonk/ui/components/pagination";
 import Link from "next/link";
 
-function buildPageUrl({
-  basePath,
-  limit,
-  pageNumber,
-  queryParams,
-  search,
-}: {
-  basePath: string;
-  limit: number;
-  pageNumber: number;
-  queryParams?: AdminQueryParams;
-  search?: string;
-}): string {
-  return buildAdminHref({
-    params: { ...queryParams, limit: limit.toString(), page: pageNumber.toString(), search },
-    path: basePath,
-  });
-}
-
-function getVisiblePageNumbers(currentPage: number, totalPages: number): number[] {
-  return Array.from({ length: totalPages }, (_, index) => index + 1).filter(
-    (pageNumber) =>
-      pageNumber === 1 || pageNumber === totalPages || Math.abs(pageNumber - currentPage) <= 1,
-  );
-}
-
-type PageSlot = { key: string; pageNumber: number | null };
-
-function addEllipsesToPages(pageNumbers: number[]): PageSlot[] {
-  return pageNumbers.flatMap((pageNumber, index, allPages) => {
-    const previousPage = allPages[index - 1];
-    const hasGap = previousPage !== undefined && pageNumber - previousPage > 1;
-    const slot = { key: String(pageNumber), pageNumber };
-    return hasGap ? [{ key: `ellipsis-${pageNumber}`, pageNumber: null }, slot] : [slot];
-  });
-}
-
-function AdminPaginationPageLink({
-  basePath,
-  currentPage,
-  limit,
-  pageNumber,
-  queryParams,
-  search,
-}: {
-  basePath: string;
-  currentPage: number;
-  limit: number;
-  pageNumber: number;
-  queryParams?: AdminQueryParams;
-  search?: string;
-}) {
-  const isActive = pageNumber === currentPage;
-
-  const href = isActive
-    ? undefined
-    : buildPageUrl({ basePath, limit, pageNumber, queryParams, search });
-
-  return (
-    <PaginationLink
-      href={href ?? "#"}
-      isActive={isActive}
-      render={href ? <Link href={href} prefetch /> : undefined}
-    >
-      {pageNumber}
-    </PaginationLink>
-  );
-}
+const WORDS = {
+  label: "pagination",
+  more: "More pages",
+  next: "Next",
+  nextPage: "Go to next page",
+  previous: "Previous",
+  previousPage: "Go to previous page",
+};
 
 export function AdminPagination({
   basePath,
@@ -94,61 +26,25 @@ export function AdminPagination({
   search?: string;
   totalPages: number;
 }) {
-  if (totalPages <= 1) {
-    return null;
-  }
-
-  const isFirstPage = page <= 1;
-  const isLastPage = page >= totalPages;
-  const visiblePages = getVisiblePageNumbers(page, totalPages);
-  const pagesWithEllipses = addEllipsesToPages(visiblePages);
-
-  const previousHref = isFirstPage
-    ? undefined
-    : buildPageUrl({ basePath, limit, pageNumber: page - 1, queryParams, search });
-
-  const nextHref = isLastPage
-    ? undefined
-    : buildPageUrl({ basePath, limit, pageNumber: page + 1, queryParams, search });
-
   return (
-    <Pagination>
-      <PaginationContent>
-        <PaginationItem>
-          <PaginationPrevious
-            aria-disabled={isFirstPage}
-            className={isFirstPage ? "pointer-events-none opacity-50" : ""}
-            href={previousHref ?? "#"}
-            render={previousHref ? <Link href={previousHref} prefetch /> : undefined}
-          />
-        </PaginationItem>
-
-        {pagesWithEllipses.map(({ key, pageNumber }) => (
-          <PaginationItem key={key}>
-            {pageNumber === null ? (
-              <PaginationEllipsis />
-            ) : (
-              <AdminPaginationPageLink
-                basePath={basePath}
-                currentPage={page}
-                limit={limit}
-                pageNumber={pageNumber}
-                queryParams={queryParams}
-                search={search}
-              />
-            )}
-          </PaginationItem>
-        ))}
-
-        <PaginationItem>
-          <PaginationNext
-            aria-disabled={isLastPage}
-            className={isLastPage ? "pointer-events-none opacity-50" : ""}
-            href={nextHref ?? "#"}
-            render={nextHref ? <Link href={nextHref} prefetch /> : undefined}
-          />
-        </PaginationItem>
-      </PaginationContent>
-    </Pagination>
+    <PagePagination
+      page={page}
+      pages={totalPages}
+      renderLink={(pageNumber) => (
+        <Link
+          href={buildAdminHref({
+            params: {
+              ...queryParams,
+              limit: limit.toString(),
+              page: pageNumber.toString(),
+              search,
+            },
+            path: basePath,
+          })}
+          prefetch
+        />
+      )}
+      words={WORDS}
+    />
   );
 }

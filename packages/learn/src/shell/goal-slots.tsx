@@ -4,9 +4,10 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { createContext, use } from "react";
-import { GoalCountryName, GoalMark } from "./goal-mark";
+import { type GoalCompany, GoalCompanyName, GoalCountryName, GoalMark } from "./goal-mark";
 
 export type SlotGoal = {
+  company: GoalCompany | null;
   displayName: string;
   id: string;
   languageFlag: string | null;
@@ -87,10 +88,11 @@ export function GoalSlots({
             <>
               {goal.displayName}
               <GoalCountryName goal={goal} />
+              <GoalCompanyName goal={goal} />
             </>
           }
         >
-          <GoalMark className={SLOT_MARK_CLASS} goal={goal} />
+          <GoalMark className={goal.company ? "size-8" : SLOT_MARK_CLASS} goal={goal} />
         </GoalSlot>
       ))}
 

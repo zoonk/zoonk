@@ -1,13 +1,20 @@
 import { randomUUID } from "node:crypto";
 import { type TransactionClient, type UsageKind, type UsageRecord } from "@zoonk/db";
+import { findHold } from "../../brands/billing/holds";
 import { type UsageDecision } from "../contract";
 import { getEstimatedCostMicros } from "../limits";
+import { admitSponsor, getCompanyCostMicros, toUsageHold } from "./admit-sponsor";
 import { type EntitlementViewer } from "./entitlement-viewer";
 import { evaluateUsage } from "./evaluate-usage";
-import { claimGuestSpend } from "./guest-spend-budget";
+import { type ClaimSubject } from "./find-sponsor";
+import { claimGuestSpend, findGuestHome } from "./guest-spend-budget";
 import { countUsage } from "./usage-counts";
 
 type UsageClaim = { decision: UsageDecision; recorded: boolean; recordId?: string };
+
+function toAllowed(holdId?: string | null): UsageDecision {
+  return holdId ? { holdId, status: "allowed" } : { status: "allowed" };
+}
 
 async function findRefusedLessonReplay({
   decision,
@@ -34,15 +41,20 @@ async function findRefusedLessonReplay({
   return event?.startedAt ?? null;
 }
 
+/** A company that paid to write the lesson ahead still decides the start apart: its bill may be full. */
 async function reuseClaim({
   existing,
   preparing,
+  subject,
   transaction,
+  usageKind,
   viewer,
   now,
 }: {
+  usageKind: UsageKind;
   existing: UsageRecord;
   preparing: boolean;
+  subject?: ClaimSubject;
   transaction: TransactionClient;
   viewer: EntitlementViewer;
   now: Date;
@@ -50,11 +62,25 @@ async function reuseClaim({
   const { kind, targetId } = existing;
 
   if (kind !== "lessonStart" || preparing || existing.countedAt !== null) {
-    return { decision: { status: "allowed" }, recordId: existing.id, recorded: false };
+    const hold = existing.sponsorOrganizationId
+      ? await findHold({ db: transaction, ...toUsageHold({ kind: usageKind, targetId }) })
+      : null;
+
+    return { decision: toAllowed(hold?.id), recordId: existing.id, recorded: false };
   }
 
+  const sponsor = await admitSponsor({
+    generated: false,
+    kind,
+    now,
+    subject,
+    targetId,
+    transaction,
+    viewer,
+  });
+
   const decision =
-    viewer.tier === "free"
+    viewer.tier === "free" && !sponsor
       ? evaluateUsage({
           costMicros: 0,
           counts: await countUsage({ client: transaction, kind, now, userId: viewer.userId }),
@@ -77,7 +103,7 @@ async function reuseClaim({
   }
 
   await transaction.usageRecord.update({
-    data: { countedAt: replayedAt ?? now },
+    data: { countedAt: replayedAt ?? now, sponsorOrganizationId: sponsor?.organizationId ?? null },
     where: { id: existing.id },
   });
 
@@ -94,6 +120,58 @@ function retriesPaidMessage(existing: UsageRecord | null, revision?: number) {
   );
 }
 
+/** Guests on a company's site, or whose goal started there, spend that company's day. */
+async function findGuestSiteId({
+  transaction,
+  viewer,
+}: {
+  transaction: TransactionClient;
+  viewer: EntitlementViewer;
+}): Promise<string | null> {
+  if (!viewer.isGuest) {
+    return null;
+  }
+
+  return viewer.organizationId ?? findGuestHome(transaction, viewer.userId);
+}
+
+function estimateCost({
+  company,
+  generated,
+  kind,
+  seconds,
+}: {
+  company: boolean;
+  generated: boolean;
+  kind: UsageKind;
+  seconds?: number;
+}): number {
+  return company
+    ? getCompanyCostMicros({ generated, kind })
+    : getEstimatedCostMicros({ generated, kind, seconds });
+}
+
+/** Takes a guest's cost from the day guests share; an account's has its own allowance. */
+async function takesGuestSpend({
+  costMicros,
+  now,
+  siteId,
+  transaction,
+  viewer,
+}: {
+  costMicros: number;
+  now: Date;
+  siteId: string | null;
+  transaction: TransactionClient;
+  viewer: EntitlementViewer;
+}): Promise<boolean> {
+  return (
+    !viewer.isGuest ||
+    costMicros === 0 ||
+    claimGuestSpend({ costMicros, now, organizationId: siteId, transaction })
+  );
+}
+
 export async function claimUsageInTransaction({
   continuing = false,
   costMicros: reservedCost,
@@ -103,7 +181,9 @@ export async function claimUsageInTransaction({
   preparing = false,
   kind,
   now,
+  runCostMicros,
   seconds,
+  subject,
   targetId,
   transaction,
   viewer,
@@ -117,7 +197,11 @@ export async function claimUsageInTransaction({
   preparing?: boolean;
   kind: UsageKind;
   now: Date;
+  /** What a company that pays sets aside for the whole run this starts, when it's more than a call. */
+  runCostMicros?: number;
   seconds?: number;
+  /** The goal and lesson the use is for, so a company that sponsors them pays. */
+  subject?: ClaimSubject;
   targetId: string;
   transaction: TransactionClient;
   viewer: EntitlementViewer;
@@ -129,34 +213,48 @@ export async function claimUsageInTransaction({
   const retry = retriesPaidMessage(existing, tutorRevision);
 
   if (existing && !retry) {
-    return reuseClaim({ existing, now, preparing, transaction, viewer });
+    return reuseClaim({ existing, now, preparing, subject, transaction, usageKind: kind, viewer });
   }
 
-  const costMicros = reservedCost ?? getEstimatedCostMicros({ generated, kind, seconds });
+  const recordTarget = retry ? randomUUID() : targetId;
 
-  const decision: UsageDecision = continuing
-    ? { status: "allowed" }
-    : evaluateUsage({
-        costMicros,
-        counts: await countUsage({ client: transaction, kind, now, userId: viewer.userId }),
-        generated,
-        kind,
-        now,
-        preparing,
-        required: retry ? 0 : 1,
-        tier: viewer.tier,
-      });
+  const sponsor = await admitSponsor({
+    generated,
+    kind,
+    now,
+    preparing,
+    runCostMicros,
+    subject,
+    targetId: recordTarget,
+    transaction,
+    viewer,
+  });
+
+  const siteId = await findGuestSiteId({ transaction, viewer });
+
+  const costMicros =
+    reservedCost ??
+    estimateCost({ company: sponsor !== null || siteId !== null, generated, kind, seconds });
+
+  const decision: UsageDecision =
+    continuing || sponsor
+      ? toAllowed(sponsor?.holdId)
+      : evaluateUsage({
+          costMicros,
+          counts: await countUsage({ client: transaction, kind, now, userId: viewer.userId }),
+          generated,
+          kind,
+          now,
+          preparing,
+          required: Number(!retry),
+          tier: viewer.tier,
+        });
 
   if (decision.status !== "allowed") {
     return { decision, recorded: false };
   }
 
-  const guestSpendMicros = viewer.isGuest ? costMicros : 0;
-
-  if (
-    guestSpendMicros > 0 &&
-    !(await claimGuestSpend({ costMicros: guestSpendMicros, now, transaction }))
-  ) {
+  if (!(await takesGuestSpend({ costMicros, now, siteId, transaction, viewer }))) {
     return { decision: { status: "signUpRequired" }, recorded: false };
   }
 
@@ -167,12 +265,13 @@ export async function claimUsageInTransaction({
       createdAt: now,
       expiresAt,
       generated,
-      guestSpendMicros,
+      guestSpendMicros: viewer.isGuest ? costMicros : 0,
       kind,
       releasedAt: retry ? now : null,
       seconds: seconds ?? 0,
       signings: expiresAt ? 1 : null,
-      targetId: retry ? randomUUID() : targetId,
+      sponsorOrganizationId: sponsor?.organizationId,
+      targetId: recordTarget,
       tutorRevision,
       userId: viewer.userId,
     },

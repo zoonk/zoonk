@@ -1,14 +1,14 @@
 import "server-only";
 import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
 import { prisma } from "@zoonk/db";
+import { type PrivateTo, toPrivateTo } from "../private-to";
 import { type ImageAnalytics, type LibraryImageRequest } from "./_utils/draw-library-image";
 
 type ImageRequest = NonNullable<Extract<GeneratedItem, { image: unknown }>["image"]>;
 
-type ItemImageScope = {
+type ItemImageScope = PrivateTo & {
   category: string | null;
   context: string;
-  ownerId: string | null;
   textAllowed: boolean;
 };
 
@@ -49,8 +49,10 @@ export async function loadItemImageScope(skillId: string): Promise<ItemImageScop
         take: 1,
       },
       name: true,
+      organizationId: true,
       ownerId: true,
       targetLanguage: true,
+      visibility: true,
     },
     where: { id: skillId },
   });
@@ -61,8 +63,8 @@ export async function loadItemImageScope(skillId: string): Promise<ItemImageScop
   return {
     category: course?.categories[0]?.category ?? null,
     context: [course?.title, chapter?.title, skill.name].filter(Boolean).join(" › "),
-    ownerId: skill.ownerId,
     textAllowed: skill.targetLanguage === null,
+    ...toPrivateTo(skill),
   };
 }
 

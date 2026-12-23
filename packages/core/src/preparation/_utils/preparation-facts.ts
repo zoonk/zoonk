@@ -41,7 +41,10 @@ async function loadGoalTest({
   return { kind: "fullReviews", mocksOnly: false };
 }
 
-export type PreparationGoal = Pick<Goal, "details" | "examBlueprintId" | "kind" | "language">;
+export type PreparationGoal = Pick<
+  Goal,
+  "details" | "examBlueprintId" | "id" | "kind" | "language" | "primaryCourseId" | "userId"
+>;
 
 async function loadGoalWithTest({
   goal: providedGoal,
@@ -57,7 +60,15 @@ async function loadGoalWithTest({
   const goal =
     providedGoal ??
     (await prisma.goal.findUnique({
-      select: { details: true, examBlueprintId: true, kind: true, language: true },
+      select: {
+        details: true,
+        examBlueprintId: true,
+        id: true,
+        kind: true,
+        language: true,
+        primaryCourseId: true,
+        userId: true,
+      },
       where: { id: goalId },
     }));
 

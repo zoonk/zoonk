@@ -1,9 +1,9 @@
 "use client";
 
-import { SectionPageHeader } from "@/components/learn/section-page";
-import { useRouter } from "@/i18n/navigation";
 import { Page, PageSection, PageSectionTitle, PageSubtitle } from "@zoonk/learn/_components/page";
 import { usePoll } from "@zoonk/learn/_utils/use-poll";
+import { SectionPageHeader } from "@zoonk/learner-web/components/learn/section-page";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button } from "@zoonk/ui/components/button";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { useExtracted } from "next-intl";

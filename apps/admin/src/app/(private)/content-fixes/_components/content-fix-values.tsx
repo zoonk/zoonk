@@ -1,20 +1,20 @@
 import { AdminJson } from "@/components/admin-json";
 import { StateMark } from "@/components/state-mark";
 import { toWords } from "@/lib/format";
-import { type StoredChange } from "@zoonk/core/staff/content-fixes/contract";
+import { type StoredChange } from "@zoonk/core/content-fixes/contract";
 import {
   type ContentValueChange,
   listContentValueChanges,
-} from "@zoonk/core/staff/content-fixes/screen-content-rules";
-import { cn } from "@zoonk/ui/lib/utils";
+} from "@zoonk/core/content-fixes/screen-content-rules";
+import { ChangedSides, type ChangedValue } from "@zoonk/review/changed-sides";
+import { ADDED_MARK, REMOVED_MARK } from "@zoonk/review/marked-words";
 import { isJsonObject } from "@zoonk/utils/json";
-import { diffWordsWithSpace } from "diff";
 
 export type Side = "after" | "before";
 
-export const SIDES: Record<Side, { label: string; mark: string; own: "added" | "removed" }> = {
-  after: { label: "After", mark: "bg-success/20 rounded-xs", own: "added" },
-  before: { label: "Before", mark: "bg-destructive/20 rounded-xs line-through", own: "removed" },
+export const SIDES: Record<Side, { label: string; mark: string }> = {
+  after: { label: "After", mark: ADDED_MARK },
+  before: { label: "Before", mark: REMOVED_MARK },
 };
 
 export type Names = ReadonlyMap<string, string>;
@@ -29,78 +29,23 @@ function isTextOrMissing(value: unknown): boolean {
   return value === undefined || typeof value === "string";
 }
 
-/**
- * The spaces around a changed run stay outside its mark: a mark that starts with a space leaves a
- * lone highlighted sliver at a line's end when the line breaks there. A change of spaces alone
- * stays marked, or it wouldn't show.
- */
-function MarkedWords({ className, text }: { className: string; text: string }) {
-  const {
-    lead = "",
-    trail = "",
-    words = "",
-  } = /^(?<lead>\s*)(?<words>[\s\S]*?)(?<trail>\s*)$/u.exec(text)?.groups ?? {};
-
-  if (!words) {
-    return <mark className={className}>{text}</mark>;
-  }
-
-  return (
-    <>
-      {lead}
-      <mark className={className}>{words}</mark>
-      {trail}
-    </>
-  );
-}
-
-/** One side of a changed value, with the words only this side has marked. */
-function ValueSide({
-  after,
-  before,
+/** An id reads as its row's name, and text is compared word by word; anything else shows whole. */
+function toChangedValue({
+  isText,
   names,
-  side,
+  value,
 }: {
-  after: unknown;
-  before: unknown;
+  isText: boolean;
   names: Names;
-  side: Side;
-}) {
-  const { label, mark, own } = SIDES[side];
-  const other = own === "added" ? "removed" : "added";
-  const value = side === "before" ? before : after;
+  value: unknown;
+}): ChangedValue {
   const name = typeof value === "string" ? names.get(value) : undefined;
-  const isText = !name && isTextOrMissing(before) && isTextOrMissing(after);
 
-  const parts = isText
-    ? diffWordsWithSpace(toText(before ?? ""), toText(after ?? "")).filter((part) => !part[other])
-    : [{ [own]: true, value: toText(value) }];
-
-  return (
-    <div className="flex min-w-0 flex-col gap-1">
-      <span className="text-muted-foreground text-xs">{label}</span>
-      <p
-        className={cn(
-          "min-h-10 flex-1 rounded-lg border px-3 py-2 text-sm leading-6 wrap-break-word whitespace-pre-wrap",
-          !isText && !name && "font-mono text-xs",
-        )}
-      >
-        {value === undefined && <span className="text-muted-foreground">None</span>}
-        {name && typeof value === "string" ? (
-          <mark className={cn("text-foreground", mark)}>{name}</mark>
-        ) : (
-          parts.map((part, index) =>
-            part[own] ? (
-              // oxlint-disable-next-line react/no-array-index-key -- the parts never reorder
-              <MarkedWords className={cn("text-foreground", mark)} key={index} text={part.value} />
-            ) : (
-              part.value
-            ),
-          )
-        )}
-      </p>
-    </div>
-  );
+  return {
+    isCode: !isText && !name,
+    isWhole: !isText || Boolean(name),
+    text: value === undefined ? null : (name ?? toText(value)),
+  };
 }
 
 type ShownChange = ContentValueChange & { about: string | null };
@@ -130,6 +75,8 @@ export function ValueChange({
   label: string;
   names: Names;
 }) {
+  const isText = isTextOrMissing(before) && isTextOrMissing(after);
+
   return (
     <li className="flex flex-col gap-2 py-3">
       <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -142,10 +89,11 @@ export function ValueChange({
         )}
       </span>
 
-      <div className="grid gap-3 md:grid-cols-2">
-        <ValueSide after={after} before={before} names={names} side="before" />
-        <ValueSide after={after} before={before} names={names} side="after" />
-      </div>
+      <ChangedSides
+        after={toChangedValue({ isText, names, value: after })}
+        before={toChangedValue({ isText, names, value: before })}
+        words={{ after: SIDES.after.label, before: SIDES.before.label, none: "None" }}
+      />
     </li>
   );
 }

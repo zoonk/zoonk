@@ -9,6 +9,7 @@ import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profile
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { memoryFactFixture, milestoneFixture } from "@zoonk/testing/fixtures/memory";
+import { brandFixture } from "@zoonk/testing/fixtures/products";
 import { userProgressFixture } from "@zoonk/testing/fixtures/progress";
 import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
@@ -154,6 +155,32 @@ describe(exportCurrentUserData, () => {
     expect(data?.language.callScenarios[0]).not.toHaveProperty("runId");
     expect(data?.usage[0]).not.toHaveProperty("costMicros");
     expect(() => JSON.stringify(data)).not.toThrow();
+  });
+
+  it("names each company the learner has a tie to, with what they agreed to and when", async () => {
+    const [user, company] = await Promise.all([
+      userFixture(),
+      brandFixture({ name: "Harbor Kayaks" }),
+    ]);
+
+    const followedAt = new Date("2026-12-01T10:00:00.000Z");
+
+    await prisma.brandPerson.create({
+      data: { followAgreedAt: followedAt, followedAt, organizationId: company.id, userId: user.id },
+    });
+
+    mockSession(user.id);
+
+    await expect(exportCurrentUserData()).resolves.toMatchObject({
+      brands: [
+        {
+          consentedAt: null,
+          followAgreedAt: followedAt,
+          followedAt,
+          organization: { name: "Harbor Kayaks", slug: company.slug },
+        },
+      ],
+    });
   });
 
   it("never includes another learner's data", async () => {

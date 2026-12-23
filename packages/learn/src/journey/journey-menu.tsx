@@ -108,10 +108,12 @@ export function JourneyMenu({
 
         {(examHref || courseHref) && <DropdownMenuSeparator />}
 
-        <DropdownMenuItem onClick={() => void share()}>
-          <Share2Icon aria-hidden="true" />
-          {t("Share the plan")}
-        </DropdownMenuItem>
+        {plan.shareable !== false && (
+          <DropdownMenuItem onClick={() => void share()}>
+            <Share2Icon aria-hidden="true" />
+            {t("Share the plan")}
+          </DropdownMenuItem>
+        )}
 
         {tutor && <AskTutorItem tutor={tutor} />}
 

@@ -2,7 +2,7 @@ import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getGoalsCacheTag, getLearnerModelCacheTag } from "../../cache/tags";
-import { readOwnedGoal } from "../../learner/facts/owned-goal";
+import { readAdmittedGoal } from "../../learner/facts/owned-goal";
 import { getRequestInstant } from "../../learner/facts/request-instant";
 import { type SavedPlan, loadSavedPlan, readSavedPlan } from "../../learner/facts/saved-plan";
 import { type PlanContext, loadPlanContext } from "../_utils/plan-context";
@@ -48,7 +48,7 @@ async function readPathProjection(userId: string, goalId: string) {
   cacheTag(getGoalsCacheTag(userId), getLearnerModelCacheTag(userId));
 
   const [goal, now, saved] = await Promise.all([
-    readOwnedGoal(userId, goalId),
+    readAdmittedGoal(userId, goalId),
     getRequestInstant(),
     readSavedPlan(userId, goalId),
   ]);

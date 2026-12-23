@@ -13,7 +13,7 @@ const RAW_READERS = new Set([
 /** The columns that hold the documents' own words; the learner reader translates them. */
 const TEXT_COLUMNS = new Set(["edition", "name", "role", "structure", "topicFrequency"]);
 
-/** Work on the exam as written: research, freshness, staff fixes, tools, seeds and tests. */
+/** Work on the exam as written: research, freshness, staff, tools, seeds and tests. */
 const OFFICIAL_WORK =
   /(?:^|\/)(?:staff\/|workflows\/(?:research|freshness)\/|apps\/(?:admin|cli)\/|packages\/db\/.*\/seed\/|_test-utils\/|.*\.test\.[cm]?[jt]sx?$)/u;
 
@@ -22,6 +22,11 @@ const OFFICIAL_WORK =
  * fails. A file joins only for one of these reasons.
  */
 const OFFICIAL_FILES = [
+  // Staff's fixes to the exam as written.
+  "content-fixes/handlers/exam-facts.ts",
+  "content-fixes/handlers/exam-words.ts",
+  "content-fixes/handlers/item-set.ts",
+  "content-fixes/handlers/structure-graphs.ts",
   // Official work: research, identity, freshness, saving, and the reader and its words.
   "exams/cutoffs/target-cutoff-research.ts",
   "goals/course-weights-research.ts",

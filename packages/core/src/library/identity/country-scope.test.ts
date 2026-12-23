@@ -23,7 +23,7 @@ describe("country-scoped reuse", () => {
       title,
     });
 
-    const request = { language: "pt", ownerId: null, targetLanguage: null, title };
+    const request = { language: "pt", ownerId: null, targetLanguage: null, teamId: null, title };
 
     await expect(findCourseByTitle({ ...request, country: "PT" })).resolves.toBeNull();
 
@@ -45,7 +45,7 @@ describe("country-scoped reuse", () => {
 
     const lesson = await libraryLessonFixture({ language: "pt", level: "beginner", title: name });
     await lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id });
-    const base = { language: "pt", ownerId: null, targetLanguage: null };
+    const base = { language: "pt", ownerId: null, targetLanguage: null, teamId: null };
     const search = toTextSearch({ language: "pt", terms: [name] });
 
     if (!search) {
@@ -101,6 +101,7 @@ describe("country-scoped reuse", () => {
       language: "pt",
       ownerId: null,
       targetLanguage: null,
+      teamId: null,
     };
 
     const general = { countrySpecific: false, key: "statistics" };

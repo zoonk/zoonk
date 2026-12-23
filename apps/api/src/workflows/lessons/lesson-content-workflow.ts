@@ -11,6 +11,7 @@ import { deliverCourseContent } from "../_shared/course-content-notification";
 import { trackGenerationFailedStep } from "../_shared/generation-failed-step";
 import { repeatUntil } from "../_shared/repeat-until";
 import { claimRunToken } from "../_shared/run-token";
+import { payLesson } from "../brands/pay-lesson";
 import { lessonCheckWorkflow } from "../quality/lesson-check-workflow";
 import { waitForMaterialReading } from "../research/wait-for-material-reading";
 import { type LessonContentResult, getLessonContentHookToken } from "./lesson-content-result";
@@ -54,6 +55,8 @@ export type LessonContentInput = {
   remedial?: boolean;
   /** Set by a staff approval to write a set-aside lesson again: the run releases it first. */
   releaseSetAside?: boolean;
+  /** What a company set aside to have its own lesson written again. */
+  upkeepHoldId?: string;
   wait?: CallWait;
 };
 
@@ -265,17 +268,17 @@ async function planAndWrite({
 }
 
 export async function lessonContentWorkflow(
-  input: LessonContentInput,
+  asked: LessonContentInput,
 ): Promise<LessonContentResult> {
   "use workflow";
 
-  const { lessonId } = input;
+  const { lessonId } = asked;
 
   if (
     !(await admitLessonContentStep({
-      goalId: input.planGoalId,
+      goalId: asked.planGoalId,
       lessonId,
-      manifest: input.planManifest,
+      manifest: asked.planManifest,
     }))
   ) {
     return { lessonId, status: "missing" };
@@ -291,7 +294,7 @@ export async function lessonContentWorkflow(
 
   const claim = await claimLessonContentStep({
     lessonId,
-    releaseSetAside: input.releaseSetAside,
+    releaseSetAside: asked.releaseSetAside,
     workflowRunId,
   });
 
@@ -307,6 +310,17 @@ export async function lessonContentWorkflow(
     return waitForOwner(lessonId);
   }
 
+  return payLesson(asked, (input) => writeAndPublish({ input, workflowRunId }));
+}
+
+async function writeAndPublish({
+  input,
+  workflowRunId,
+}: {
+  input: LessonContentInput;
+  workflowRunId: string;
+}): Promise<LessonContentResult> {
+  const { lessonId } = input;
   const outcome = await planAndWrite({ input, workflowRunId });
 
   if (outcome.status !== "published") {

@@ -37,6 +37,7 @@ export async function recordCheck({
   receivedAt,
   row,
   run,
+  organizationId,
   skillId,
   step,
   timeZone,
@@ -44,6 +45,7 @@ export async function recordCheck({
   verdict,
 }: {
   attemptId: string;
+  organizationId?: string;
   input: LessonStepCheckInput;
   receivedAt: Date;
   row: PlayableStepRow;
@@ -99,6 +101,7 @@ export async function recordCheck({
         client: transaction,
         isCorrect: verdict.isCorrect,
         lessonId: row.lessonId,
+        organizationId,
         stepId: row.id,
         until: run.startedAt,
         userId,
@@ -119,7 +122,13 @@ export async function recordCheck({
     },
     withAnswer: async (transaction, attempt) => {
       if (step.kind === "activity" && step.content.practice) {
-        await finishPractice(transaction, { lessonId: row.lessonId, run, stepId: row.id, userId });
+        await finishPractice(transaction, {
+          lessonId: row.lessonId,
+          organizationId,
+          run,
+          stepId: row.id,
+          userId,
+        });
       }
 
       if (evidence) {
@@ -172,6 +181,7 @@ export async function recordCheck({
 export async function recordCompletion({
   answer,
   attemptId,
+  organizationId,
   retryRound,
   receivedAt,
   row,
@@ -182,7 +192,7 @@ export async function recordCompletion({
   withFirstAnswer,
 }: Pick<
   Parameters<typeof recordCheck>[0],
-  "attemptId" | "receivedAt" | "row" | "run" | "step" | "userId" | "verdict"
+  "attemptId" | "organizationId" | "receivedAt" | "row" | "run" | "step" | "userId" | "verdict"
 > &
   Pick<LessonStepCheckInput, "answer" | "retryRound"> &
   Pick<
@@ -191,6 +201,7 @@ export async function recordCompletion({
   >): Promise<LessonStepCheckOutcome> {
   const status = await savePracticeAnswer({
     lessonId: row.lessonId,
+    organizationId,
     reopened: Boolean(run.endedAt),
     retryRound,
     run,

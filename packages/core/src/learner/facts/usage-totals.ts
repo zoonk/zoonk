@@ -6,7 +6,10 @@ import { type UsageTotals, loadUsageTotals } from "../../entitlements/_utils/usa
 import { getRequestInstant } from "./request-instant";
 
 /** GET-only fact; a claim counts fresh under the learner's lock. */
-export async function readUsageTotals(userId: string): Promise<UsageTotals> {
+export async function readUsageTotals(
+  userId: string,
+  sponsorId?: string | null,
+): Promise<UsageTotals> {
   "use cache: private";
 
   cacheTag(getAllowanceCacheTag(userId));
@@ -15,6 +18,7 @@ export async function readUsageTotals(userId: string): Promise<UsageTotals> {
     client: prisma,
     includeReservations: false,
     now: await getRequestInstant(),
+    sponsorId,
     userId,
   });
 }

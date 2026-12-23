@@ -1,0 +1,368 @@
+import { randomUUID } from "node:crypto";
+import { type Page, type Route } from "@playwright/test";
+import { prisma } from "@zoonk/db";
+import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { siteAccount } from "./site-account";
+import { expect, test } from "./test";
+import { subscribeCompany } from "./visited-company";
+
+async function ownCompany() {
+  const [account, company] = await Promise.all([siteAccount(), brandSiteFixture()]);
+  const organizationId = company.organization.id;
+
+  await Promise.all([
+    subscribeCompany(organizationId),
+    prisma.member.create({ data: { organizationId, role: "owner", userId: account.userId } }),
+  ]);
+
+  return { ...company, cookie: account.cookies, host: `${company.organization.slug}.zoonk.app` };
+}
+
+/** Keeps what the page sends from here on waiting, until it's let go. */
+async function holdActions(page: Page, send: (route: Route) => Promise<void>) {
+  const gate = Promise.withResolvers<null>();
+
+  await page.route("**/dashboard/**", async (route) => {
+    if (route.request().method() === "POST") {
+      await gate.promise;
+      await send(route);
+    } else {
+      await route.continue();
+    }
+  });
+
+  return () => gate.resolve(null);
+}
+
+/**
+ * No model answers in these tests, so the server's own refusal arrives as the answer it would have
+ * been. It's sent to the test server by name: only the browser knows where a company's address is.
+ */
+async function answerWith({
+  baseURL,
+  route,
+  text,
+}: {
+  baseURL: string;
+  route: Route;
+  text: string;
+}) {
+  const sent = new URL(route.request().url());
+  const { pathname, search } = sent;
+
+  const response = await route.fetch({
+    headers: {
+      ...(await route.request().allHeaders()),
+      host: sent.host,
+      "x-forwarded-proto": "https",
+    },
+    url: `${baseURL}${pathname}${search}`,
+  });
+
+  const body = await response.text();
+
+  await route.fulfill({
+    body: body.replace(/\{"status":"\w+"\}/u, JSON.stringify({ status: "ready", text })),
+    response,
+  });
+}
+
+test("keeps what someone typed when a teammate changed it first, and takes no edit it wouldn't save", async ({
+  page,
+  visitSite,
+}) => {
+  const { cookie, host, page: words } = await ownCompany();
+  const origin = await visitSite({ cookie, host });
+  await page.goto(`${origin}/dashboard/settings/page`);
+
+  const question = page.getByRole("textbox", { name: "Your page’s question" });
+  const example = page.getByRole("textbox", { name: "Example answer" });
+  const publish = page.getByRole("button", { name: "Publish" });
+
+  await question.fill("Which bill is late?");
+  await example.fill("chase a late bill");
+
+  await prisma.brandPage.update({
+    data: { question: "Who owes you money?" },
+    where: { id: words.id },
+  });
+
+  const letGo = await holdActions(page, (route) => route.continue());
+  await publish.click();
+
+  await expect(question).toBeDisabled();
+  await expect(example).toBeDisabled();
+
+  letGo();
+
+  await expect(page.getByText("changed this to “Who owes you money?”")).toBeVisible();
+  await expect(question).toHaveValue("Which bill is late?");
+
+  await expect
+    .poll(() => prisma.brandPage.findUniqueOrThrow({ where: { id: words.id } }))
+    .toMatchObject({ example: "chase a late bill", question: "Who owes you money?" });
+
+  await publish.click();
+
+  await expect
+    .poll(() => prisma.brandPage.findUniqueOrThrow({ where: { id: words.id } }))
+    .toMatchObject({ question: "Which bill is late?" });
+});
+
+test("never puts a late AI answer over what someone typed meanwhile", async ({
+  baseURL,
+  page,
+  visitSite,
+}) => {
+  const { answer, cookie, host } = await ownCompany();
+  const origin = await visitSite({ cookie, host });
+
+  await page.goto(
+    `${origin}/dashboard/courses/${answer.course.id}/${answer.lessons[0]?.lesson.id}`,
+  );
+
+  await page.getByRole("button", { name: "Change this line" }).first().click();
+  const line = page.locator("[contenteditable]");
+  const request = page.getByRole("textbox", { name: "Say what to change" });
+
+  const letGo = await holdActions(page, (route) =>
+    answerWith({ baseURL: baseURL ?? "", route, text: "The old suggestion" }),
+  );
+
+  await request.fill("Make it shorter");
+  await request.press("Enter");
+  await line.click();
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.type("My better version");
+  letGo();
+
+  await expect(page.getByRole("button", { name: "Rewrite this line" })).toBeEnabled();
+  await expect(line).toHaveText("My better version");
+  await expect(request).toHaveValue("Make it shorter");
+
+  await request.press("Enter");
+
+  await expect(line).toHaveText("The old suggestion");
+});
+
+test.describe("in São Paulo at 23:00, when it's tomorrow in UTC", () => {
+  test.use({ timezoneId: "America/Sao_Paulo" });
+
+  test("dates what happened on the reader's own day, and says when it's undone", async ({
+    page,
+    visitSite,
+  }) => {
+    const { answer, cookie, host, organization, owner } = await ownCompany();
+    const organizationId = organization.id;
+    const lessonId = answer.lessons[0]?.lesson.id ?? "";
+    const at = new Date("2026-05-15T02:00:00Z");
+    const courseId = answer.course.id;
+
+    await Promise.all([
+      prisma.course.update({ data: { title: "After" }, where: { id: courseId } }),
+      prisma.contentFix.create({
+        data: {
+          batchId: randomUUID(),
+          changes: [
+            {
+              fields: [{ after: "After", before: "Before", field: "title" }],
+              id: courseId,
+              model: "Course",
+              op: "set",
+              roots: {},
+            },
+          ],
+          createdAt: at,
+          decidedAt: at,
+          effects: [],
+          media: [],
+          organizationId,
+          proposerClientId: "dashboard",
+          proposerId: owner.id,
+          reason: "",
+          status: "applied",
+          unit: "course",
+          unitId: courseId,
+        },
+      }),
+      prisma.contentFix.create({
+        data: {
+          batchId: randomUUID(),
+          changes: [
+            {
+              fields: [{ after: "New lesson name", before: "Old lesson name", field: "title" }],
+              id: lessonId,
+              model: "Lesson",
+              op: "set",
+              roots: {},
+            },
+          ],
+          createdAt: at,
+          decidedAt: at,
+          effects: [],
+          media: [],
+          organizationId,
+          proposerClientId: "dashboard",
+          proposerId: owner.id,
+          reason: "",
+          status: "applied",
+          unit: "lesson",
+          unitId: lessonId,
+        },
+      }),
+      prisma.brandPerson.create({
+        data: { consentedAt: at, createdAt: at, organizationId, userId: owner.id },
+      }),
+    ]);
+
+    const origin = await visitSite({ cookie, host });
+    await page.goto(`${origin}/dashboard`);
+
+    await page.goto(`${origin}/dashboard/courses/${courseId}/${lessonId}`);
+
+    await expect(page.getByText("May 14")).toBeVisible();
+
+    await page.goto(`${origin}/dashboard/people/${owner.id}`);
+
+    await expect(page.getByText("May 14, 2026")).toBeVisible();
+
+    await page.goto(`${origin}/dashboard/changes`);
+
+    await expect(page.getByText("May 14")).toHaveCount(2);
+    await expect(page.getByText("May 15")).toHaveCount(0);
+
+    const course = page.getByRole("link", { name: /After/u });
+
+    await expect(course).toBeVisible();
+
+    await page
+      .locator("[data-slot=list-row-with-action]")
+      .filter({ has: course })
+      .getByRole("button", { name: "Undo" })
+      .click();
+
+    await expect(page.locator("[data-slot=toast-title]")).toHaveText("Undone");
+  });
+});
+
+test("writes a question into a lesson, keeps it through a refresh and a colleague's edit, and undoes it", async ({
+  page,
+  visitSite,
+}) => {
+  const { answer, cookie, host } = await ownCompany();
+  const lessonId = answer.lessons[0]?.lesson.id ?? "";
+  const origin = await visitSite({ cookie, host });
+  const current = { lessonId, retiredAt: null };
+  const before = await prisma.step.findMany({ orderBy: { position: "asc" }, where: current });
+
+  await page.goto(`${origin}/dashboard/courses/${answer.course.id}/${lessonId}`);
+
+  const cards = page.getByRole("article");
+  const publish = page.getByRole("button", { name: "Publish" });
+  const add = page.getByRole("button", { exact: true, name: "Add a screen" });
+
+  await add.click();
+  await page.getByRole("button", { name: "Ask a question" }).click();
+  await page.keyboard.type("Who pays first?");
+
+  // Half a question never goes live.
+  await publish.click();
+
+  await expect(page.getByText("Fill this in.")).toBeVisible();
+
+  const card = cards.last();
+
+  for (const [name, text] of [
+    ["Answer", "The one with a day"],
+    ["Why it’s right", "It’s on a calendar."],
+    ["Answer", "The one without"],
+    ["Why it’s wrong", "It waits."],
+    ["Answer", "The biggest"],
+    ["Why it’s wrong", "Size says nothing."],
+  ] as const) {
+    // oxlint-disable-next-line no-await-in-loop -- Someone fills one line after the other.
+    await card.getByRole("button", { exact: true, name }).first().click();
+    // oxlint-disable-next-line no-await-in-loop -- As above.
+    await page.keyboard.type(text);
+  }
+
+  await card.getByRole("radio").nth(1).click();
+  await card.getByRole("button", { name: "Change the screen" }).click();
+  await page.getByRole("menuitem", { name: "Move up" }).click();
+  await page.reload();
+
+  await expect(cards).toHaveCount(before.length + 1);
+  await expect(page.getByText("Who pays first?").first()).toBeVisible();
+
+  const explanation = before.find((step) => step.kind === "explanation");
+
+  await prisma.step.update({
+    data: { content: { text: "A colleague’s newer words." } },
+    where: { id: explanation?.id },
+  });
+
+  await publish.click();
+
+  await expect(page.locator("[data-slot=toast-title]")).toHaveText("The lesson is updated");
+  await expect(page.getByRole("article", { name: "A colleague’s newer words." })).toBeVisible();
+
+  const after = await prisma.step.findMany({ orderBy: { position: "asc" }, where: current });
+
+  expect(after).toHaveLength(before.length + 1);
+
+  expect(after.at(-2)?.content).toMatchObject({
+    options: [{ isCorrect: false }, { isCorrect: true }, { isCorrect: false }],
+    question: "Who pays first?",
+  });
+
+  await page.locator("[data-slot=toast]").getByRole("button", { name: "Undo" }).click();
+
+  await expect(cards).toHaveCount(before.length);
+});
+
+test("tries the lesson without being a learner, and comes back to the edits left open", async ({
+  page,
+  visitSite,
+}) => {
+  const { answer, cookie, host } = await ownCompany();
+  const lessonId = answer.lessons[0]?.lesson.id ?? "";
+  const origin = await visitSite({ cookie, host });
+  const editor = `${origin}/dashboard/courses/${answer.course.id}/${lessonId}`;
+  await page.goto(editor);
+
+  await page.getByRole("button", { name: "Change this line" }).first().click();
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.type("Words nobody published");
+  await page.getByRole("link", { name: "Try it" }).click();
+
+  await expect(page.getByRole("alertdialog", { name: "Your edits aren’t live yet" })).toBeVisible();
+
+  await page.getByRole("link", { name: "Try it anyway" }).click();
+  const lesson = page.getByRole("main", { name: "Lesson content" });
+
+  await expect(lesson).toBeVisible();
+  await expect(lesson).not.toContainText("Words nobody published");
+
+  const forward = page.getByRole("button", { name: /^(?:See answer|Continue|Next step)/u });
+  const wrong = lesson.getByRole("radio", { name: "The electron's size" });
+
+  await lesson.getByRole("radio").first().click();
+
+  await expect(async () => {
+    await forward.click();
+
+    await expect(wrong).toBeVisible({ timeout: 500 });
+  }).toPass();
+
+  await wrong.click();
+  await page.getByRole("button", { name: "Check" }).click();
+
+  await expect(page.getByText("Not quite")).toBeVisible();
+  await expect(page.getByText("Saved", { exact: true })).toHaveCount(0);
+
+  await page.getByRole("link", { name: "Leave" }).click();
+
+  await expect(page).toHaveURL(editor);
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
+  await expect(page.getByText("Words nobody published").first()).toBeVisible();
+});

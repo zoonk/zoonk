@@ -2,6 +2,7 @@ import { type ReadingScript } from "@zoonk/utils/reading-script";
 import "server-only";
 import { z } from "zod";
 import { inReaderScript } from "../../language/reading-script/_utils/in-reader-script";
+import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { firstAssignments } from "../../library/activities/activity-answer-schema";
 import { type LessonStepAnswer, type LibraryLessonRun, lessonStepAnswerSchema } from "../contract";
 import { type PlayableLibraryLesson, type PlayableLibraryStep } from "../playable-lesson";
@@ -176,11 +177,15 @@ function practiceResult(
   };
 }
 
-async function restorePrivateActivities(
-  lesson: RestoringLesson | null,
-  userId: string,
-  answered: ReadonlySet<string>,
-) {
+async function restorePrivateActivities({
+  answered,
+  learner,
+  lesson,
+}: {
+  answered: ReadonlySet<string>;
+  learner: LearnerScope;
+  lesson: RestoringLesson | null;
+}) {
   if (!lesson) {
     return null;
   }
@@ -193,7 +198,7 @@ async function restorePrivateActivities(
     return lesson;
   }
 
-  const rows = await findPlayableStepRows({ stepIds, userId });
+  const rows = await findPlayableStepRows({ stepIds, userId: learner.userId });
   const source = rows[0]?.lesson;
 
   if (!source) {
@@ -202,10 +207,10 @@ async function restorePrivateActivities(
 
   const [steps, finish] = await Promise.all([
     loadPlayableSteps({ lesson: source, rows }),
-    findLastLessonFinish({ lessonId: source.id, userId }),
+    findLastLessonFinish({ ...learner, lessonId: source.id }),
   ]);
 
-  const seed = lessonSeed(userId, source.id, finish);
+  const seed = lessonSeed(learner.userId, source.id, finish);
 
   const assigned = new Map(
     steps.map((step) => [
@@ -225,21 +230,23 @@ async function restorePrivateActivities(
 export async function restoreRunAnswers({
   attempts,
   completions = [],
+  learner,
   lesson: shown,
   takes,
-  userId,
 }: {
   attempts: readonly (ProgressAttempt & { id?: string })[];
   completions?: ReturnType<typeof practiceAnswers>;
+  learner: LearnerScope;
   lesson: RestoringLesson | null;
   takes: readonly LessonTake[];
-  userId: string;
 }): Promise<LibraryLessonRun["answers"]> {
-  const lesson = await restorePrivateActivities(
-    shown,
-    userId,
-    new Set([...attempts, ...completions].map((answer) => answer.stepId)),
-  );
+  const { userId } = learner;
+
+  const lesson = await restorePrivateActivities({
+    answered: new Set([...attempts, ...completions].map((answer) => answer.stepId)),
+    learner,
+    lesson: shown,
+  });
 
   const retries = new Map(
     completions.filter((item) => item.retryOf).map((item) => [item.retryOf, item]),

@@ -1,7 +1,7 @@
 import "server-only";
-import { getAppLocale } from "@/i18n/locale";
 import { type CurrentUserMistakes } from "@zoonk/core/mistakes/list-current-user-mistakes";
 import { type StudyReminderView } from "@zoonk/core/reminders/study-reminder-contract";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getFormattingLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
 import { TOWN } from "./demo-exam-lesson";

@@ -1,5 +1,5 @@
 import "server-only";
-import { getAppLocale } from "@/i18n/locale";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getFormattingLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
 import { type DemoLessonStory, getExamLesson } from "./demo-exam-lesson";

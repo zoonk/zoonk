@@ -45,6 +45,7 @@ export type UnderstandingRunDraft = {
   id: string;
   language: string;
   materialIntent: MaterialIntent | null;
+  organizationId: string | null;
   prompt: string;
   /** Ids only: the material's text is read inside the step that sends it to the model. */
   sourceIds: string[];
@@ -72,6 +73,7 @@ export async function loadUnderstandingDraft(
       id: true,
       language: true,
       materialIntent: true,
+      organizationId: true,
       prompt: true,
       sourceIds: true,
       status: true,
@@ -195,6 +197,16 @@ export async function isUnsafeGoal(draft: UnderstandingRunDraft): Promise<boolea
   return isUnsafePrompt({ prompt: composeGoalWords(draft), userId: draft.userId });
 }
 
+/** The draft as it's saved: a guest who makes an account while it's read takes it along, and the guest is gone. */
+async function withCurrentLearner(draft: UnderstandingRunDraft): Promise<UnderstandingRunDraft> {
+  const { userId } = await prisma.onboardingDraft.findUniqueOrThrow({
+    select: { userId: true },
+    where: { id: draft.id },
+  });
+
+  return { ...draft, userId };
+}
+
 /** A declined unsafe intent overrides the understanding route; a reading of the words alone is kept for the learner's same words today. */
 export async function saveGoalReading({
   draft,
@@ -208,12 +220,14 @@ export async function saveGoalReading({
   const result: GoalUnderstanding = unsafe ? { route: "unsafe" } : words.result;
 
   if (!hasMaterial(draft)) {
+    const { userId } = await withCurrentLearner(draft);
+
     await saveUnderstanding({
       language: draft.language,
       normalizedPrompt: readingKey(draft),
       provenance: words.provenance,
       result,
-      userId: draft.userId,
+      userId,
     });
   }
 
@@ -234,7 +248,13 @@ export async function completeUnderstandingDraft({
   understanding: GoalUnderstanding;
   platform?: AnalyticsPlatform | null;
 }): Promise<UnderstoodLanguagePair[]> {
-  const completed = await completeDraft({ draft, exams, platform, understanding: result });
+  const completed = await completeDraft({
+    draft: await withCurrentLearner(draft),
+    exams,
+    platform,
+    understanding: result,
+  });
+
   const understanding = parseStoredUnderstanding(completed.understanding);
 
   if (understanding?.status !== "goals") {

@@ -4,19 +4,19 @@ import { type LanguageFocus } from "@zoonk/utils/language-focus";
 import { splitTargetLanguage } from "@zoonk/utils/language-regions";
 import { getScriptChoices } from "@zoonk/utils/reading-script";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
+import { findNamedOpening } from "../../../brands/openings/find-named-opening";
 import { loadTargetCutoff } from "../../../exams/cutoffs/load-target-cutoff";
 import { findMeantExamDay, getKeptMonthStart } from "../../../exams/kept-month";
 import { toContentCountryView } from "../../../goals/_utils/content-country-view";
 import { defaultDisplayName } from "../../../goals/_utils/goal-display-name";
 import { getGoalRegionChoices } from "../../../goals/_utils/goal-region";
 import { type GoalDraft } from "../../../goals/goal-contract";
-import { type InstrumentChoice } from "../../../goals/instrument-choice-contract";
-import { listInstrumentChoices, matchInstrument } from "../../../goals/match-instrument";
 import { toLanguageAimView } from "../../../language/aims/language-aims";
 import { canHaveLanguageFocus } from "../../../language/aims/language-focus";
 import { toIsoDate } from "../../../plans/path/plan-date";
 import { type GoalUnderstandingView, type UnderstoodGoalView } from "../onboarding-contract";
 import { type FoundExam, toExamFacts } from "./exam-facts";
+import { toInstrumentView } from "./instrument-view";
 
 export type UnderstandingContext = {
   homeCountry?: string | null;
@@ -123,6 +123,15 @@ function getDraftDate(goal: UnderstoodGoal, exam: ReturnType<typeof toExamFacts>
   return goal.kind === "exam" ? (goal.targetDate ?? exam?.targetDate ?? undefined) : undefined;
 }
 
+/** Someone who names a job and who it's with gets that job's own plan, when the company lists it. */
+async function findJob({ goal, language }: { goal: UnderstoodGoal; language: string }) {
+  const { institution, kind, targetPosition } = goal;
+
+  return kind === "learn" && institution && targetPosition
+    ? findNamedOpening({ companyName: institution, jobTitle: targetPosition, language })
+    : null;
+}
+
 async function toGoalView({
   context,
   found,
@@ -163,7 +172,10 @@ async function toGoalView({
     targetScore: goal.targetScore,
   });
 
-  const cutoff = await loadTargetCutoff({ details, examBlueprintId: exam?.blueprintId, language });
+  const [cutoff, job] = await Promise.all([
+    loadTargetCutoff({ details, examBlueprintId: exam?.blueprintId, language }),
+    findJob({ goal, language }),
+  ]);
 
   const { readingScript, regionChoices, scriptChoices, targetLanguage } = understoodLanguage({
     goal,
@@ -200,6 +212,7 @@ async function toGoalView({
     },
     examDates: exam?.dates ?? [],
     instrumentChoices: [],
+    job,
     languageAim: getUnderstoodAim({ details, kind: goal.kind, targetLanguage }),
     ...getCardLanguageFocus({ details, goal }),
     regionChoices,
@@ -244,59 +257,6 @@ async function toGoalsView({
   );
 
   return { goals, status: "goals" };
-}
-
-/** A goal like any other, started on the instrument's course: no exam, country or research. */
-function toInstrumentGoalView({
-  context: { goal, language, onboardingId },
-  instrument,
-}: {
-  context: UnderstandingContext;
-  instrument: InstrumentChoice;
-}): UnderstoodGoalView {
-  return {
-    contentCountry: null,
-    countryDependent: false,
-    cutoff: null,
-    draft: {
-      details: {
-        answered: [],
-        onboardingId,
-        playsInstrument: instrument.id,
-        subject: instrument.name,
-      },
-      displayName: instrument.name,
-      instrument: instrument.id,
-      kind: "learn",
-      language,
-      prompt: goal,
-      title: instrument.name,
-    },
-    examDates: [],
-    instrumentChoices: listInstrumentChoices(language),
-    languageAim: null,
-    regionChoices: [],
-    scriptChoices: [],
-    subjectIsDiscipline: false,
-  };
-}
-
-function toInstrumentView({
-  context,
-  named,
-}: {
-  context: UnderstandingContext;
-  named: string;
-}): GoalUnderstandingView {
-  const instrument = matchInstrument({ language: context.language, text: named });
-
-  return instrument
-    ? { goals: [toInstrumentGoalView({ context, instrument })], status: "goals" }
-    : {
-        instrument: named,
-        instrumentChoices: listInstrumentChoices(context.language),
-        status: "instrument",
-      };
 }
 
 /** `exams` is by goal: what the run found for that goal's named exam, or null; learner-supplied targets are kept. */

@@ -37,7 +37,7 @@ type OwedLesson = Extract<FollowUp, { kind: "writeLesson" | "writeSecondTake" }>
 
 async function findOwedLessonId(input: OwedLesson, userId: string) {
   if ("skillId" in input) {
-    return ensureSecondTake({ skillId: input.skillId, userId });
+    return ensureSecondTake({ contentOwner: input.contentOwner, skillId: input.skillId, userId });
   }
 
   if ("deepeningChangeId" in input) {

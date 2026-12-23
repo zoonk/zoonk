@@ -1,6 +1,6 @@
 import "server-only";
 import { getExampleTargetLanguage } from "@/components/demo/demo-certificate-story";
-import { getAppLocale } from "@/i18n/locale";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getExtracted } from "next-intl/server";
 import { type DemoCriterionCard } from "./demo-writing-story";
 

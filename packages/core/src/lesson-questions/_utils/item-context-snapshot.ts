@@ -1,9 +1,12 @@
 import "server-only";
 import { type ItemScopeContext } from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import { type Attempt, prisma } from "@zoonk/db";
+import { type LearnerScope } from "../../learner/_utils/learner-scope";
+import { itemsOwnedBy } from "../../library/_utils/content-organization";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { ITEM_SET_INCLUDE, toItemSetView } from "../../library/items/item-sets";
-import { visibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
+import { itemsReadableBy } from "../../library/items/question-bank";
+import { mistakesOf, visibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import {
   getAnsweredShowing,
   getMistakeShowing,
@@ -26,14 +29,17 @@ import { type LessonQuestionItemContext } from "../contract";
 async function findQuestionBlock({
   blockId,
   itemId,
-  userId,
+  learner: { organizationId, userId },
 }: {
   blockId: string;
   itemId: string;
-  userId: string;
+  learner: LearnerScope;
 }) {
   const block = await prisma.studySessionBlock.findFirst({
-    where: { id: blockId, session: { userId } },
+    where: {
+      id: blockId,
+      session: { ...(organizationId && { goal: { organizationId } }), userId },
+    },
   });
 
   if (!block) {
@@ -113,15 +119,17 @@ function describeAnswer({
 async function buildMistakeItemContext({
   context,
   itemId,
-  userId,
+  learner,
 }: {
   context: LessonQuestionItemContext;
   itemId: string;
-  userId: string;
+  learner: LearnerScope;
 }): Promise<ItemScopeContext | null> {
+  const { userId } = learner;
+
   const mistake = await prisma.mistake.findFirst({
     include: { skill: { select: { name: true } } },
-    where: { ...visibleMistakeWhere, id: context.mistakeId, userId },
+    where: { ...visibleMistakeWhere, ...mistakesOf(learner), id: context.mistakeId },
   });
 
   const replay = mistake ? await loadMistakeReplay({ mistake, userId }) : null;
@@ -157,20 +165,23 @@ async function buildMistakeItemContext({
 export async function buildItemContextSnapshot({
   context,
   itemId,
-  userId,
+  learner,
 }: {
   context: LessonQuestionItemContext;
   itemId: string;
-  userId: string;
+  learner: LearnerScope;
 }): Promise<ItemScopeContext | null> {
+  const { organizationId, userId } = learner;
+
   if (context.mistakeId) {
-    return buildMistakeItemContext({ context, itemId, userId });
+    return buildMistakeItemContext({ context, itemId, learner });
   }
 
   const [row, block] = await Promise.all([
     prisma.item.findFirst({
       include: { ...ITEM_SET_INCLUDE, skill: { select: { name: true } } },
       where: {
+        AND: [itemsReadableBy(userId), organizationId ? itemsOwnedBy(organizationId) : {}],
         id: itemId,
         skill: libraryRowsVisibleTo(userId),
         ...(context.blockId
@@ -185,7 +196,7 @@ export async function buildItemContextSnapshot({
             }),
       },
     }),
-    context.blockId ? findQuestionBlock({ blockId: context.blockId, itemId, userId }) : null,
+    context.blockId ? findQuestionBlock({ blockId: context.blockId, itemId, learner }) : null,
   ]);
 
   const item = row ? parseSessionItem(row) : null;

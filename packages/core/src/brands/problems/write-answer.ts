@@ -1,0 +1,197 @@
+import "server-only";
+import {
+  type AnswerBrandProblemParams,
+  answerBrandProblem,
+} from "@zoonk/ai/tasks/brands/answer-brand-problem";
+import { type BrandAnswer } from "@zoonk/ai/tasks/brands/brand-answer-rules";
+import { writeBrandCulture } from "@zoonk/ai/tasks/brands/write-brand-culture";
+import { writeOpeningPath } from "@zoonk/ai/tasks/brands/write-opening-path";
+import { writeTeamPath } from "@zoonk/ai/tasks/brands/write-team-path";
+import { prisma } from "@zoonk/db";
+import { type LibraryProvenance } from "../../library/_utils/library-rows";
+import { type CurriculumScope, getScopeModel } from "../../library/curriculum/curriculum-scope";
+import {
+  type ContentAnalytics,
+  toContentAnalytics,
+} from "../../library/generation/content-analytics";
+import { type Asked, readAsked } from "./_utils/asked";
+import { readAnswerCourse } from "./answer-course";
+import { type AnswerTarget } from "./brand-request-contract";
+import { loadAnswerPages, loadCulturePages, loadOpeningMaterial } from "./company-pages";
+import { loadCustomersKnow } from "./readers-know";
+
+/**
+ * The lessons on how the company works that a job's own come after, once they're named. A lesson or a
+ * whole course the company took out is never placed again.
+ */
+async function listCultureLessons({ asked }: { asked: Asked }) {
+  const { language, organizationId } = asked;
+  const culture = await readAnswerCourse({ id: organizationId, kind: "culture", language });
+
+  return culture?.status === "completed"
+    ? prisma.chapterLesson.findMany({
+        orderBy: { position: "asc" },
+        select: { lesson: { select: { title: true } }, lessonId: true },
+        where: { chapter: { homeCourse: { archivedAt: null } }, chapterId: culture.chapterId },
+      })
+    : [];
+}
+
+/** What's placed before the lessons written for this target, never copied. Nothing for any but a job. */
+export async function listPlacedLessons(target: AnswerTarget): Promise<string[]> {
+  const asked = target.kind === "opening" ? await readAsked(target) : null;
+  const lessons = asked ? await listCultureLessons({ asked }) : [];
+  return lessons.map((lesson) => lesson.lessonId);
+}
+
+/** The course on how the company works, which a job's course waits for. */
+export async function findCultureTarget(target: AnswerTarget): Promise<AnswerTarget | null> {
+  const asked = target.kind === "opening" ? await readAsked(target) : null;
+
+  if (!asked) {
+    return null;
+  }
+
+  const culture = { id: asked.organizationId, kind: "culture", language: asked.language } as const;
+  return (await readAsked(culture)) ? culture : null;
+}
+
+/**
+ * Everything the answer's writer reads: the need in general words and what the company publishes,
+ * never the words, name, file or numbers of whoever brought it.
+ */
+async function loadAnswerPrompt({
+  courseId,
+  target,
+}: {
+  courseId: string;
+  target: AnswerTarget;
+}): Promise<Pick<
+  AnswerBrandProblemParams,
+  "company" | "customersKnow" | "language" | "pages" | "problem" | "products"
+> | null> {
+  const asked = await readAsked(target);
+
+  if (!asked) {
+    return null;
+  }
+
+  const productIds = asked.products.map((product) => product.productId);
+
+  const [organization, customersKnow, products] = await Promise.all([
+    prisma.organization.findUniqueOrThrow({
+      select: { name: true },
+      where: { id: asked.organizationId },
+    }),
+    loadCustomersKnow(productIds),
+    prisma.product.findMany({
+      select: { id: true, name: true },
+      where: { archivedAt: null, id: { in: productIds } },
+    }),
+  ]);
+
+  const names = new Map(products.map(({ id, name }) => [id, name]));
+
+  const helping = asked.products.flatMap(({ line, productId }) => {
+    const name = names.get(productId);
+    return name ? [{ line, name }] : [];
+  });
+
+  return {
+    company: organization.name,
+    customersKnow,
+    language: asked.language,
+    pages: await loadAnswerPages({
+      courseId,
+      forTeam: asked.teamId !== null,
+      organizationId: asked.organizationId,
+      productIds,
+      query: [
+        asked.need.title,
+        asked.need.summary,
+        ...helping.map(({ line, name }) => `${name} ${line}`),
+      ].join(" "),
+    }),
+    problem: asked.need,
+    products: helping,
+  };
+}
+
+type AnswerScope = Pick<CurriculumScope, "ownerId" | "teamId">;
+
+export type WrittenAnswer = { answer: BrandAnswer; provenance: LibraryProvenance };
+
+/** Each kind has its own writer, and each reads only what the company published. */
+async function writeFor({
+  asked,
+  courseId,
+  options,
+  target,
+}: {
+  asked: Asked;
+  courseId: string;
+  options: Pick<AnswerBrandProblemParams, "analytics" | "language" | "model">;
+  target: AnswerTarget;
+}) {
+  if (target.kind === "culture") {
+    const pages = await loadCulturePages({ courseId, organizationId: asked.organizationId });
+    return writeBrandCulture({ ...options, company: asked.need.title, pages });
+  }
+
+  if (target.kind === "opening") {
+    const [material, culture] = await Promise.all([
+      loadOpeningMaterial({ courseId, openingId: target.id }),
+      listCultureLessons({ asked }),
+    ]);
+
+    return writeOpeningPath({
+      ...options,
+      ...material,
+      cultureLessons: culture.map(({ lesson }) => lesson.title),
+    });
+  }
+
+  const prompt = await loadAnswerPrompt({ courseId, target });
+
+  if (!prompt) {
+    return null;
+  }
+
+  return target.kind === "team"
+    ? writeTeamPath({
+        ...options,
+        company: prompt.company,
+        need: prompt.problem,
+        pages: prompt.pages,
+      })
+    : answerBrandProblem({ ...prompt, ...options });
+}
+
+export async function writeAnswer({
+  analytics,
+  courseId,
+  target,
+  workflowRunId,
+}: {
+  analytics?: ContentAnalytics;
+  courseId: string;
+  target: AnswerTarget;
+  workflowRunId: string;
+}): Promise<WrittenAnswer | null> {
+  const asked = await readAsked(target);
+
+  if (!asked) {
+    return null;
+  }
+
+  const scope: AnswerScope = { ownerId: asked.ownerId, teamId: asked.teamId };
+
+  const options = {
+    analytics: toContentAnalytics({ analytics, scope, workflowRunId }),
+    language: asked.language,
+    model: getScopeModel(scope),
+  };
+
+  const written = await writeFor({ asked, courseId, options, target });
+  return written && { answer: written.data, provenance: written.provenance };
+}

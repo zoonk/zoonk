@@ -5,10 +5,10 @@ import {
   getGoalContentLanguage,
   inLearnerScript,
 } from "../language/reading-script/_utils/learner-script";
+import { getLearnerScope } from "../learner/_utils/learner-scope";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { getPracticeTimeZone } from "../mistakes/mistake-availability";
 import { type ProgressChange } from "../stats/credit-activity";
-import { getSession } from "../users/get-session";
 import { completeBlockMoment } from "./_utils/block-completion";
 import { finishEmptyBlock } from "./_utils/finish-empty-block";
 import { finishMistakeBlock } from "./_utils/finish-mistake-block";
@@ -18,6 +18,7 @@ import { getNetScore } from "./_utils/net-score";
 import { readSettledQuestionBlock } from "./_utils/read-settled-question-block";
 import { parseSessionItem } from "./_utils/session-items";
 import { settleQuestionBlock } from "./_utils/settle-question-block";
+import { toSiteResult } from "./_utils/site-results";
 import { type StudySessionRow, findStudyBlockFor } from "./_utils/study-session-access";
 import { type BlockPayload, readBlockPayload } from "./block-payload";
 import { type StudyBlockCompletion } from "./completion-contract";
@@ -225,8 +226,12 @@ export async function finishStudyBlockFor({
   input,
   sessionId,
   userId,
-}: FinishStudyBlockInput & { userId: string }): Promise<FinishStudyBlockResult> {
-  const owned = await findStudyBlockFor({ blockId, sessionId, userId });
+  organizationId,
+}: FinishStudyBlockInput & {
+  userId: string;
+  organizationId?: string;
+}): Promise<FinishStudyBlockResult> {
+  const owned = await findStudyBlockFor({ blockId, organizationId, sessionId, userId });
 
   if (owned.status !== "ready") {
     return owned;
@@ -272,9 +277,15 @@ export async function finishStudyBlockFor({
 export async function finishStudyBlock(
   input: FinishStudyBlockInput,
 ): Promise<FinishStudyBlockResult> {
-  const session = await getSession();
+  const learner = await getLearnerScope();
 
-  return session
-    ? finishStudyBlockFor({ ...input, userId: session.user.id })
-    : { status: "unauthorized" };
+  if (!learner) {
+    return { status: "unauthorized" };
+  }
+
+  const result = await finishStudyBlockFor({ ...input, ...learner });
+
+  return result.status === "ready"
+    ? { ...result, completion: toSiteResult(learner, result.completion) }
+    : result;
 }

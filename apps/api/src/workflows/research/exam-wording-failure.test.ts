@@ -21,7 +21,7 @@ import { POST as postExamChoice } from "../../app/v1/goals/[goalId]/plan/exam-ch
 import { taskResult } from "../_test-utils/recorded-outputs";
 import { ensureExamWords } from "./exam-words";
 
-vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
+vi.mock("@zoonk/core/users/get-session", () => import("@/_test-utils/account-session"));
 
 describe("a refused exam wording", () => {
   it("reaches an owed exam after a full page of refused batches", async () => {

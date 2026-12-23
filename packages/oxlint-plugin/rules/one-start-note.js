@@ -4,7 +4,7 @@ const NOTE = "Start free, no account needed.";
 
 /** The piece, and a course's start, where a guest who can still start one reads it too. */
 const WRITERS =
-  /(?:^|\/)(?:components\/public\/start-free-note\.tsx|\(onboarding\)\/start\/course\/\[courseId\]\/page\.tsx)$/u;
+  /(?:^|\/)(?:components\/public\/start-free-note\.tsx|onboarding\/course-start-page\.tsx)$/u;
 
 export default defineRule({
   createOnce(context) {

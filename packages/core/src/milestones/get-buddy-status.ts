@@ -22,17 +22,17 @@ import { readPreparationInputs } from "../learner/facts/preparation-inputs";
 import { getRequestInstant } from "../learner/facts/request-instant";
 import { readActiveSubscription } from "../learner/facts/subscription";
 import { readUsageTotals } from "../learner/facts/usage-totals";
-import { readUserProgress } from "../learner/facts/user-progress";
 import { readPathItems } from "../plans/path/path-items";
 import { getStartOfWeek, toIsoDate } from "../plans/path/plan-date";
 import { type ResolvedBuddy, resolveProfileBuddy } from "../profile/default-buddy";
 import { projectPersistedEnergy } from "../progress/energy";
+import { getUserProgress } from "../progress/get-user-progress";
 import { isLearningDay } from "../progress/progress-metrics";
 import { hasUserLearningProgress } from "../progress/user-progress";
 import { type GoalMission } from "../sessions/missions/goal-mission-view";
 import { loadGoalMissions } from "../sessions/missions/goal-missions";
 import { loadGoalNext } from "../stops/_utils/goal-agenda";
-import { getSession } from "../users/get-session";
+import { getLearnerSession } from "../users/get-session";
 import { type BuddyDiet, loadBuddyDiet } from "./_utils/buddy-diet";
 import { countChallengeWins } from "./_utils/challenge-wins";
 import { listAvailableGlasses } from "./_utils/owned-glasses";
@@ -106,10 +106,36 @@ async function loadActiveGoalMissions({ goal, now }: { goal: Goal | null; now: D
     : [];
 }
 
+const NOTHING_COLLECTED = { diet: { fixes: 0, newIdeas: 0, reviews: 0 }, pairs: 0, wins: 0 };
+
+/** What the buddy was given and won, everywhere someone learns. */
+async function loadCollection({
+  timeZone,
+  userId,
+  weekStart,
+}: {
+  timeZone: string;
+  userId: string;
+  weekStart: Date;
+}) {
+  const [owned, wins, diet] = await Promise.all([
+    listAvailableGlasses(userId),
+    countChallengeWins(userId),
+    loadBuddyDiet({
+      from: getStartOfLocalDay({ localDate: weekStart, timeZone }),
+      to: getStartOfLocalDay({ localDate: new Date(weekStart.getTime() + MS_PER_WEEK), timeZone }),
+      userId,
+    }),
+  ]);
+
+  return { diet, pairs: owned.length, wins };
+}
+
+/** On a company's site, the buddy and the goal's day: what it earned elsewhere stays on zoonk.com. */
 export async function getBuddyStatus(input: BuddyStatusInput): Promise<BuddyStatusResult> {
   "use cache: private";
 
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };
@@ -119,7 +145,7 @@ export async function getBuddyStatus(input: BuddyStatusInput): Promise<BuddyStat
 
   const [now, saved, profile] = await Promise.all([
     getRequestInstant(),
-    readActiveGoal(userId),
+    readActiveGoal(session),
     readLearningProfile(userId),
   ]);
 
@@ -129,16 +155,12 @@ export async function getBuddyStatus(input: BuddyStatusInput): Promise<BuddyStat
   const today = getDateInTimeZone({ date: now, timeZone });
   const weekStart = getStartOfWeek(today);
 
-  const [userProgress, todayRow, owned, wins, thisWeek, goalMissions] = await Promise.all([
-    readUserProgress(userId),
-    prisma.dailyProgress.findUnique({ where: { userDate: { date: today, userId } } }),
-    listAvailableGlasses(userId),
-    countChallengeWins(userId),
-    loadBuddyDiet({
-      from: getStartOfLocalDay({ localDate: weekStart, timeZone }),
-      to: getStartOfLocalDay({ localDate: new Date(weekStart.getTime() + MS_PER_WEEK), timeZone }),
-      userId,
-    }),
+  const [userProgress, todayRow, collected, goalMissions] = await Promise.all([
+    getUserProgress(),
+    session.site
+      ? null
+      : prisma.dailyProgress.findUnique({ where: { userDate: { date: today, userId } } }),
+    session.site ? NOTHING_COLLECTED : loadCollection({ timeZone, userId, weekStart }),
     loadActiveGoalMissions({ goal, now }),
   ]);
 
@@ -152,7 +174,7 @@ export async function getBuddyStatus(input: BuddyStatusInput): Promise<BuddyStat
     buddy: {
       belt: { ...belt, totalBrainPower: progress.brainPower },
       buddy: resolveProfileBuddy(profile),
-      collection: { pairs: owned.length, wins },
+      collection: { pairs: collected.pairs, wins: collected.wins },
       energy: {
         current: energy,
         state: getBuddyEnergyState(energy, { studiedToday }),
@@ -166,7 +188,7 @@ export async function getBuddyStatus(input: BuddyStatusInput): Promise<BuddyStat
           }
         : null,
       stage: getBuddyStage(belt.color),
-      thisWeek,
+      thisWeek: collected.diet,
       today: goal ? { goalId: goal.id, localDate: toIsoDate(today), missions: goalMissions } : null,
     },
     status: "ready",

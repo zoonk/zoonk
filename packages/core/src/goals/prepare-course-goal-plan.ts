@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type AnalyticsPlatform } from "../analytics/shared-properties";
+import { isWholeCourse } from "../library/courses/whole-course";
 import { toExamOutline } from "../library/curriculum/exam-curriculum-outline";
 import { findExamSkillGraph } from "../library/curriculum/exam-skill-graph";
 import { prunePlanNoticeGraph } from "../library/curriculum/prune-plan-notice-graph";
@@ -55,7 +56,7 @@ export async function prepareCourseGoalPlan({
       courseFormat: course.format,
       courseId: course.id,
       examGraph,
-      instrument: course.instrument,
+      isWhole: isWholeCourse(course),
       outlineStatus: course.outlineStatus,
     })
   ) {
@@ -65,6 +66,7 @@ export async function prepareCourseGoalPlan({
   const graph = toCoursePlanGraph({
     chapters: outline,
     course,
+    endChapterId: start.endChapterId,
     examGraph,
     startChapterId: start.chapterId,
   });

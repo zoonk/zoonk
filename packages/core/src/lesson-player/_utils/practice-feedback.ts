@@ -10,10 +10,12 @@ export const FEEDBACK_TIMEOUT_MS = 12_000;
 export async function practiceFeedback<T>({
   kind,
   attemptId,
+  lessonId,
   request,
 }: {
   kind: "short-writing" | "sketch";
   attemptId: string;
+  lessonId: string;
   request: (signal: AbortSignal) => Promise<T | null>;
 }) {
   const { data, error } = await safeAsync(() =>
@@ -36,6 +38,7 @@ export async function practiceFeedback<T>({
 
         return outcome;
       },
+      subject: { lessonId },
     }),
   );
 

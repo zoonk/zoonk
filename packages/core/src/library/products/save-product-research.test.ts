@@ -75,6 +75,36 @@ async function research(attrs?: Partial<ProductResearch>): Promise<ProductResear
 }
 
 describe(saveProductResearch, () => {
+  it("leaves a claimed company's catalog and releases to its owners even when research began earlier", async () => {
+    const input = await research();
+    const { organization, product, releases } = await saveProductResearch(input);
+    const organizationId = organization.id;
+
+    await prisma.brandSite.create({
+      data: {
+        claimProof: "dns",
+        claimedAt: new Date(),
+        languages: ["en"],
+        organizationId,
+        previewKey: randomUUID(),
+        state: "ready",
+      },
+    });
+
+    await expect(
+      saveProductResearch({
+        ...input,
+        product: { ...input.product, aliases: ["Other"], description: "Changed" },
+      }),
+    ).resolves.toMatchObject({ newReleaseIds: [], product, releases });
+
+    await expect(
+      saveProductResearch({ ...input, product: { ...input.product, name: "Other" } }),
+    ).rejects.toThrow("manages its own products");
+
+    await expect(prisma.product.count({ where: { organizationId } })).resolves.toBe(1);
+  });
+
   it("stores the brand by its domain, the product under it, its releases and its pages", async () => {
     const input = await research();
     const saved = await saveProductResearch(input);

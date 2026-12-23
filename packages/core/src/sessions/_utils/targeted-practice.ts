@@ -10,6 +10,7 @@ import { writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { getPracticePicks } from "../../library/exams/practice-picks";
 import { practicesShortAnswers } from "../../library/exams/short-answers";
 import { getGoalField } from "../../library/items/item-field";
+import { loadQuestionBank } from "../../library/items/load-question-bank";
 import { getSkillAreaShares } from "../../plans/_utils/exam-subject-shares";
 import { parsePlanGraph, parsePlanSettings } from "../../plans/path/plan-state";
 import { appendBlock, ensureDayRecord, loadNewDayMissions } from "../../stops/_utils/day-record";
@@ -75,6 +76,7 @@ async function buildTargetedPractice({
   );
 
   const candidates = await loadPracticeItems({
+    bank: await loadQuestionBank({ goal: session.goal, graph, tx }),
     difficultyBias,
     examBlueprintId: session.goal?.examBlueprintId ?? null,
     excludeItemIds: used,

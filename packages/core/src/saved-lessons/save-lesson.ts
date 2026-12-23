@@ -1,14 +1,40 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type Goal, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getSavedLessonsCacheTag } from "../cache/tags";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { findStartableLesson } from "../lesson-player/_utils/lesson-rows";
+import { findCountedGoals } from "../lesson-player/_utils/lesson-runs";
 import { settleActivityOnboardingMissions } from "../onboarding-missions/activity-onboarding-missions";
 import { type OnboardingMissionsView } from "../onboarding-missions/onboarding-missions-contract";
 import { loadOnboardingMissionsView } from "../onboarding-missions/onboarding-missions-view";
 import { type SaveLessonInput } from "./contract";
+
+/** A lesson is saved once per person, so saving it with a company brings a save made elsewhere there. */
+async function saveOnce({
+  goal,
+  lesson,
+  userId,
+}: {
+  goal: Goal;
+  lesson: { id: string; title: string };
+  userId: string;
+}) {
+  const { count } = await prisma.savedLesson.createMany({
+    data: [{ goalId: goal.id, lessonId: lesson.id, title: lesson.title, userId }],
+    skipDuplicates: true,
+  });
+
+  const goalIds = await findCountedGoals(prisma, goal);
+
+  if (count === 0 && goalIds) {
+    await prisma.savedLesson.updateMany({
+      data: { goalId: goal.id },
+      where: { goalId: { notIn: goalIds }, lessonId: lesson.id, userId },
+    });
+  }
+}
 
 export type SaveLessonResult =
   | { onboardingMissions: OnboardingMissionsView | null; saved: boolean; status: "ready" }
@@ -32,7 +58,12 @@ export async function saveLesson({
   const { userId } = owned;
 
   if (!saved) {
-    await prisma.savedLesson.deleteMany({ where: { lessonId, userId } });
+    const goalIds = await findCountedGoals(prisma, owned.goal);
+
+    await prisma.savedLesson.deleteMany({
+      where: { goalId: goalIds && { in: goalIds }, lessonId, userId },
+    });
+
     revalidateCacheTags([getSavedLessonsCacheTag(userId)]);
 
     return {
@@ -48,10 +79,7 @@ export async function saveLesson({
     return { status: "notFound" };
   }
 
-  await prisma.savedLesson.createMany({
-    data: [{ goalId: owned.goal.id, lessonId, title: lesson.title, userId }],
-    skipDuplicates: true,
-  });
+  await saveOnce({ goal: owned.goal, lesson, userId });
 
   revalidateCacheTags([getSavedLessonsCacheTag(userId)]);
 

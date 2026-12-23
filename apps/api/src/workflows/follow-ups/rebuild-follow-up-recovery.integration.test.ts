@@ -18,7 +18,7 @@ import { dispatch, editLevel, goalRun, retry, savedGoal } from "./_test-utils/re
 
 /* oxlint-disable no-await-in-loop -- Tests wake each durable sleep before waiting for the next. */
 
-vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
+vi.mock("@zoonk/core/users/get-session", () => import("@/_test-utils/account-session"));
 vi.mock("@zoonk/core/analytics/request-platform", () => ({ getRequestPlatform: async () => null }));
 vi.mock("@zoonk/ai/tasks/identity/goal-specificity", () => ({ classifyGoalSpecificity: vi.fn() }));
 

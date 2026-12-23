@@ -44,7 +44,7 @@ export async function getLibraryChapter({ chapterId }: { chapterId: string }) {
 
   const chapter = await getCachedLibraryChapter(chapterId);
 
-  if (!chapter || !(await canViewLibraryRow(chapter))) {
+  if (!chapter || !(await canViewLibraryRow(chapter, "chapter"))) {
     return null;
   }
 
@@ -54,6 +54,7 @@ export async function getLibraryChapter({ chapterId }: { chapterId: string }) {
       estimatedMinutes: getDefaultLessonMinutes(lesson),
       position,
     })),
+    "lesson",
   );
 
   return { ...chapter, lessons };

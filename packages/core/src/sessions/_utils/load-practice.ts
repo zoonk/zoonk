@@ -8,6 +8,7 @@ import { loadLastAnswers, loadRightAnswers } from "../../learner/_utils/answer-p
 import { getSkillRetrievability } from "../../learner/fsrs-scheduler";
 import { getItemAudienceFilter } from "../../library/items/item-field";
 import { listItemSetsForSkills } from "../../library/items/item-sets";
+import { type QuestionBank } from "../../library/items/question-bank";
 import { openVisibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import { type AreaShare } from "../../plans/_utils/exam-subject-shares";
 import { type DifficultyBias } from "../../plans/path/plan-state";
@@ -110,6 +111,7 @@ function orderPracticeSkills({
  * questions and repeat only misses.
  */
 export async function loadPracticeItems({
+  bank: questionBank,
   claims = NO_PRACTICE_CLAIMS,
   difficultyBias,
   everySkill = false,
@@ -131,6 +133,7 @@ export async function loadPracticeItems({
   typed,
   userId,
 }: {
+  bank: QuestionBank;
   /** Include unconfirmed claims even when their lessons are absent from the plan. */
   claims?: PracticeClaims;
   difficultyBias: DifficultyBias;
@@ -198,11 +201,12 @@ export async function loadPracticeItems({
         where: {
           ...getPracticeItemFilter({ typed }),
           skillId: { in: candidates.filter((skillId) => !listeningSkillIds.has(skillId)) },
-          ...getItemAudienceFilter({ examBlueprintId, field, picks, userId }),
+          ...getItemAudienceFilter({ bank: questionBank, examBlueprintId, field, picks, userId }),
         },
       }),
     () =>
       listItemSetsForSkills({
+        bank: questionBank,
         examBlueprintId,
         practice: { picks },
         skillIds: candidates,

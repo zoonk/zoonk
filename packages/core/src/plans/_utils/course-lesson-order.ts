@@ -1,23 +1,25 @@
 import { type CourseLevel } from "@zoonk/db";
 import {
   type CourseOutlineChapter,
+  type CoursePlanRange,
   getCoursePlanOutline,
 } from "../../goals/_utils/course-plan-graph";
 import { type PlannerLesson } from "../path/plan-units";
 
 export function withCourseLessonOrder({
   chapters,
+  endChapterId,
   lessons,
   levels: savedLevels,
   startChapterId,
-}: {
+}: CoursePlanRange & {
   chapters: readonly CourseOutlineChapter[];
   lessons: readonly PlannerLesson[];
   levels?: readonly CourseLevel[];
-  startChapterId: string | null;
 }): PlannerLesson[] {
   const { chapters: planned, levels: currentLevels } = getCoursePlanOutline({
     chapters,
+    endChapterId,
     startChapterId,
   });
 

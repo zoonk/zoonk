@@ -11,6 +11,7 @@ import {
   toContentAnalytics,
 } from "@zoonk/core/library/generation/content-analytics";
 import { type KeyCheckedItem } from "@zoonk/core/library/items/check-item-keys";
+import { EVERYONE } from "@zoonk/core/library/private-to";
 
 type LawDrillsWrite = {
   analytics?: ContentAnalytics;
@@ -21,7 +22,7 @@ type LawDrillsWrite = {
 type WrittenDrills = Awaited<ReturnType<typeof draftStatuteDrills>>;
 
 function toDrillAnalytics({ analytics, workflowRunId }: LawDrillsWrite) {
-  return toContentAnalytics({ analytics, scope: { ownerId: null }, workflowRunId });
+  return toContentAnalytics({ analytics, scope: EVERYONE, workflowRunId });
 }
 
 export async function loadStatuteDrillTargetsStep(goalId: string): Promise<StatuteDrillTarget[]> {

@@ -7,6 +7,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.serialization.saved
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
+import androidx.lifecycle.viewmodel.compose.saveable
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.value
@@ -26,6 +28,7 @@ import kotlinx.coroutines.launch
  * A course's test, in onboarding and from the plan (main's `usePlacementTest`). Opening it only reads; starting it,
  * answering and closing it are POSTs from the learner's taps. A test that asks nothing more closes in the same save.
  */
+@OptIn(SavedStateHandleSaveableApi::class)
 internal class PlacementTestViewModel(
     private val goalId: String,
     private val store: OnboardingStore,
@@ -52,10 +55,10 @@ internal class PlacementTestViewModel(
     private var savedClosed by handle.saved { "" }
 
     /** The server accepted the learner's start in this visit. */
-    private var accepted by handle.saved { false }
+    private var accepted by handle.saveable { mutableStateOf(false) }
 
     /** The learner's last start came back before the course had questions: it opens once they're written. */
-    private var awaiting by handle.saved { false }
+    private var awaiting by handle.saveable { mutableStateOf(false) }
 
     /** What the test closed in this visit showed, kept after a reclaimed process too; [phase] shows it while the read agrees. */
     private var closed by mutableStateOf(

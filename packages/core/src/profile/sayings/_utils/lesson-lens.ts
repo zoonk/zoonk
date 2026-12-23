@@ -3,13 +3,16 @@ import { type TransactionClient, prisma } from "@zoonk/db";
 import { lessonGoalsFilter } from "../../../library/sources/goal-material";
 import { MAX_SAYINGS } from "../saying-contract";
 
+/** With a company (`organizationId`), only what they said in that goal: the rest was said to Zoonk. */
 export async function readLessonPreferences({
   client = prisma,
   goalId,
+  organizationId,
   userId,
 }: {
   client?: TransactionClient;
   goalId: string | null;
+  organizationId?: string | null;
   userId: string;
 }) {
   const sayings = await client.learnerSaying.findMany({
@@ -24,7 +27,11 @@ export async function readLessonPreferences({
       text: true,
     },
     take: MAX_SAYINGS,
-    where: { OR: [{ goalId: null }, ...(goalId ? [{ goalId }] : [])], removedAt: null, userId },
+    where: {
+      OR: [...(organizationId ? [] : [{ goalId: null }]), ...(goalId ? [{ goalId }] : [])],
+      removedAt: null,
+      userId,
+    },
   });
 
   return sayings
@@ -44,11 +51,16 @@ export async function loadLessonLens({
   }
 
   const goals = await prisma.goal.findMany({
-    select: { id: true },
+    select: { id: true, organizationId: true },
     take: 2,
     where: { ...lessonGoalsFilter(goalsOf), status: { not: "archived" }, userId: ownerId },
   });
 
-  const goalId = goals.length === 1 ? (goals[0]?.id ?? null) : null;
-  return readLessonPreferences({ goalId, userId: ownerId });
+  const [goal] = goals;
+
+  return readLessonPreferences({
+    goalId: goals.length === 1 && goal ? goal.id : null,
+    organizationId: goal?.organizationId,
+    userId: ownerId,
+  });
 }

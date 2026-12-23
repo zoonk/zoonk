@@ -22,6 +22,7 @@ function skillInput(identityKey: string) {
       runId: "r",
     },
     targetLanguage: null,
+    teamId: null,
   };
 }
 

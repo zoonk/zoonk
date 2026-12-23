@@ -29,6 +29,8 @@ model Course {
   isPinned              Boolean              @default(false) @map("is_pinned")
   format                CourseFormat         @default(core)
   isPublished           Boolean              @default(false) @map("is_published")
+  /// Its company took it out. It leaves every list at once, and the plans people started keep it.
+  archivedAt            DateTime?            @map("archived_at")
   language              String               @db.VarChar(10)
   slug                  String
   title                 String
@@ -67,6 +69,8 @@ model Course {
   languageSkillGraphs   LanguageSkillGraph[]
   goFurtherLessons      Lesson[]
   certificates          Certificate[]
+  brandProblems         BrandProblem[]
+  brandOpenings         BrandOpening[]
 
   @@unique([organizationId, slug], name: "orgSlug")
   @@unique([userId, slug], name: "userSlug")

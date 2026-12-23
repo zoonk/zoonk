@@ -28,18 +28,21 @@ function isSendable(item: StartAttachment): boolean {
  */
 export function useToolBox({
   attach,
+  defaultAttached = [],
   defaultValue,
   language,
   onFailed,
   onSend,
 }: {
   attach: GoalAttachActions;
+  /** Material already added, for changing what was sent before. */
+  defaultAttached?: StartAttachment[];
   defaultValue?: string;
   language: string;
   onFailed: () => void;
   onSend: (sent: { sourceIds: string[]; words: string }) => Promise<void>;
 }) {
-  const [attached, setAttached] = useState<StartAttachment[]>([]);
+  const [attached, setAttached] = useState<StartAttachment[]>(defaultAttached);
   const [added, setAdded] = useState<AttachedSource | null>(null);
   // The form resets to these as it sends, so words that don't go stay in the box.
   const [heldWords, setHeldWords] = useState<string | null>(null);

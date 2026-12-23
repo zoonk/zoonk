@@ -2,21 +2,21 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { inLearnerScript } from "../language/reading-script/_utils/learner-script";
 import "server-only";
 import { getLearnerTimeZone } from "../learner/_utils/goal-time-zone";
+import { getLearnerScope } from "../learner/_utils/learner-scope";
 import { countLessonTakesMovedPast } from "../spoken-takes/_utils/count-held-takes";
-import { getSession } from "../users/get-session";
 import { findClosingAnswer, findRunAttempt } from "./_utils/answer-recording";
+import { assignedStep } from "./_utils/assigned-step";
 import { checkPerformance } from "./_utils/check-performance";
 import { checkSaved, toCheckResult } from "./_utils/check-results";
 import { excuseFixedAnswer, loadStepToCheck } from "./_utils/fixed-screens";
 import { gradeRunAnswer } from "./_utils/grade-run-answer";
 import { findPlayableStepRow, getAnswerSkillId } from "./_utils/lesson-rows";
-import { findLastLessonFinish, findLessonRun } from "./_utils/lesson-runs";
+import { findLessonRun } from "./_utils/lesson-runs";
 import { type PracticeAnswer, practiceAnswers } from "./_utils/practice-answers";
 import { needsPrivateCheck } from "./_utils/private-check";
 import { recordCheck, recordCompletion } from "./_utils/record-lesson-check";
 import { recordsPlayedLesson } from "./_utils/record-played-lesson";
 import { resolveMeasuredOutput } from "./_utils/resolve-measured-output";
-import { assignScene, lessonSeed } from "./_utils/shown-step-options";
 import { getStepQuestion } from "./_utils/step-question";
 import { toStoredAnswer } from "./_utils/stored-answer";
 import { isDeferrablePractice, readDeferredStepIds } from "./_utils/unchecked-answers";
@@ -47,21 +47,24 @@ export async function checkLessonStep({
 }): Promise<LessonStepCheckOutcome> {
   // Capture arrival before authentication or grading can reorder concurrent answers.
   const receivedAt = new Date();
-  const session = await getSession();
+  const learner = await getLearnerScope();
 
-  if (!session) {
+  if (!learner) {
     return { status: "unauthorized" };
   }
 
-  const userId = session.user.id;
+  const { organizationId, userId } = learner;
   const row = isUuid(stepId) && (await findPlayableStepRow({ stepId, userId }));
-  const run = row && (await findLessonRun({ lessonId: row.lessonId, runId: input.runId, userId }));
+
+  const run =
+    row &&
+    (await findLessonRun({ lessonId: row.lessonId, organizationId, runId: input.runId, userId }));
 
   if (!row || !run) {
     return { status: "notFound" };
   }
 
-  const outcome = await checkRunStep({ input, receivedAt, row, run, userId });
+  const outcome = await checkRunStep({ input, organizationId, receivedAt, row, run, userId });
 
   // A typed answer's corrections quote the learner's words as they wrote them.
   return outcome.status === "checked"
@@ -79,6 +82,7 @@ export async function checkLessonStep({
 
 type Submission = {
   input: LessonStepCheckInput;
+  organizationId?: string;
   receivedAt: Date;
   row: PlayableStepRow;
   run: NonNullable<Awaited<ReturnType<typeof findLessonRun>>>;
@@ -136,7 +140,7 @@ function isUnscoredActivity(step: PlayableLibraryStep, isRecorded: boolean, chec
 }
 
 async function checkRunStep(submission: Submission): Promise<LessonStepCheckOutcome> {
-  const { input, receivedAt, row, run, userId } = submission;
+  const { input, organizationId, receivedAt, row, run, userId } = submission;
   const loaded = await loadSubmission(submission);
 
   if ("status" in loaded) {
@@ -158,6 +162,7 @@ async function checkRunStep(submission: Submission): Promise<LessonStepCheckOutc
     completed: loaded.completed,
     durationMs: input.durationMs,
     isRecorded,
+    organizationId,
     row,
     run,
     savedIsCorrect: saved?.isCorrect,
@@ -200,6 +205,7 @@ async function checkRunStep(submission: Submission): Promise<LessonStepCheckOutc
     return recordCompletion({
       answer: ready.answer,
       attemptId,
+      organizationId,
       receivedAt,
       retryRound,
       row,
@@ -218,6 +224,7 @@ async function checkRunStep(submission: Submission): Promise<LessonStepCheckOutc
   return recordCheck({
     attemptId,
     input: { ...input, answer: ready.answer, durationMs: ready.durationMs },
+    organizationId,
     receivedAt,
     row,
     run,
@@ -229,25 +236,6 @@ async function checkRunStep(submission: Submission): Promise<LessonStepCheckOutc
     timeZone: await getLearnerTimeZone({ timeZone: input.timeZone, userId }),
     userId,
     verdict,
-  });
-}
-
-async function assignedStep(
-  step: PlayableLibraryStep,
-  row: PlayableStepRow,
-  userId: string,
-  before: Date,
-) {
-  if (step.kind !== "activity" || step.content.template !== "scene") {
-    return step;
-  }
-
-  const finishedAt = await findLastLessonFinish({ before, lessonId: row.lessonId, userId });
-
-  return assignScene({
-    language: row.lesson.language,
-    seed: `${lessonSeed(userId, row.lessonId, finishedAt)}:${step.id}`,
-    step,
   });
 }
 
@@ -268,7 +256,7 @@ function invalidReplay(completed: PracticeAnswer, { input, row }: Submission, re
 }
 
 async function loadSubmission(submission: Submission) {
-  const { input, receivedAt, row, run, userId } = submission;
+  const { input, organizationId, receivedAt, row, run, userId } = submission;
   const stepId = row.id;
   const { attemptId, saved } = await findRunAttempt({ key: input.attemptId, run, stepId, userId });
 
@@ -298,7 +286,12 @@ async function loadSubmission(submission: Submission) {
     return loaded.outcome;
   }
 
-  const step = await assignedStep(loaded.step, row, userId, run.startedAt);
+  const step = await assignedStep({
+    before: run.startedAt,
+    learner: { organizationId, userId },
+    row,
+    step: loaded.step,
+  });
 
   if (reopened && !isDeferrablePractice(step)) {
     return { status: "runEnded" as const };
@@ -331,7 +324,7 @@ async function loadSubmission(submission: Submission) {
 }
 
 async function shouldRecord(
-  { input, row, run, userId }: Submission,
+  { input, organizationId, row, run, userId }: Submission,
   attemptId: string,
   saved: unknown,
   reopened: boolean,
@@ -350,6 +343,7 @@ async function shouldRecord(
     (await findClosingAnswer({
       attemptId,
       lessonId: row.lessonId,
+      organizationId,
       stepId: row.id,
       until: run.startedAt,
       userId,

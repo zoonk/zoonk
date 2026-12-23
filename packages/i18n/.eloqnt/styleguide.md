@@ -22,6 +22,8 @@ Zoonk helps anyone learn anything, especially first-time learners in small towns
 - In a mock exam, “Not sure” is the button a learner presses on an answer they doubt, and the mark it leaves on the answer sheet and in the review: use the button's word for that mark and for “answers you weren't sure of”.
 - “q” abbreviates “questions” only in English: write the word.
 - The English calls an exam's public notice “the official guide”: a message's `notice` form (`{document, select, notice {…} other {…}}`) and a string whose comment says the document is the exam's public notice name it with your glossary's word for “notice”; “official guide” is the other form's.
+- A person's “own Zoonk plan” is what their Zoonk account gives them, free or Plus, and pays for their lessons: use the word for a subscription plan, never the one for a study plan.
+- “Applicants” are people applying for a company's job. When a company pays for them, the company pays: never say they are charged.
 - English grammar topics keep the English names their learners use, such as “phrasal verbs”, “present perfect” and “past continuous”.
 - The six onboarding missions (First steps, Study tools, Practice, Courses, Languages, Exams) are named like sections, with nouns, never a verb, whatever the rule for naming a step or a daily mission.
 

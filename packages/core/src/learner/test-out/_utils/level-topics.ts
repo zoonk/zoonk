@@ -9,6 +9,7 @@ import {
 import { libraryRowsVisibleTo } from "../../../library/_utils/library-visibility";
 import { getItemAudienceFilter, getPublicMaterialFilters } from "../../../library/items/item-field";
 import { ITEM_SET_INCLUDE, toItemSetView } from "../../../library/items/item-sets";
+import { type QuestionBank } from "../../../library/items/question-bank";
 import { loadUndoneTestOuts } from "../../../plans/_utils/undone-test-outs";
 import { parsePlacementItem } from "../../placement/_utils/placement-items";
 import { pickTopicQuestions } from "./topic-questions";
@@ -162,10 +163,12 @@ const BANK_INCLUDE = ITEM_SET_INCLUDE;
 type BankRow = Awaited<ReturnType<typeof loadLevelBank>>[number];
 
 function loadLevelBank({
+  bank,
   skillIds,
   tx,
   userId,
 }: {
+  bank: QuestionBank;
   skillIds: readonly string[];
   tx: TransactionClient;
   userId: string;
@@ -175,7 +178,7 @@ function loadLevelBank({
     orderBy: { id: "asc" },
     where: {
       AND: [
-        ...getItemAudienceFilter({ inSets: true }).AND,
+        ...getItemAudienceFilter({ bank, inSets: true }).AND,
         ...getPublicMaterialFilters(),
         { OR: [{ setId: null }, { set: { AND: getPublicMaterialFilters() } }] },
         { OR: [{ sourceId: null }, { source: { is: libraryRowsVisibleTo(userId) } }] },
@@ -203,15 +206,17 @@ function isListeningReady(row: BankRow) {
  * ready, and `unvoicedSetId` names a written recording still without its audio.
  */
 export async function pickLevelQuestions({
+  bank: questionBank,
   skillIds,
   tx,
   userId,
 }: {
+  bank: QuestionBank;
   skillIds: readonly string[];
   tx: TransactionClient;
   userId: string;
 }) {
-  const bank = await loadLevelBank({ skillIds, tx, userId });
+  const bank = await loadLevelBank({ bank: questionBank, skillIds, tx, userId });
   const bySkill = Map.groupBy(bank, ({ skillId }) => skillId);
 
   const pick = (listening: boolean) =>

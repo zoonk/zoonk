@@ -4,6 +4,7 @@ import {
   type PlanChangeRequest,
 } from "@zoonk/ai/tasks/tutor/plan-change-requests";
 import { isUuid } from "@zoonk/utils/uuid";
+import { getLearnerScope } from "../learner/_utils/learner-scope";
 import { toProvenanceData } from "../library/_utils/library-rows";
 import { isPlanReady } from "../plans/_utils/apply-plan-change";
 import { type PlanChangeCaution, findChangeCautions } from "../plans/_utils/change-cautions";
@@ -17,7 +18,6 @@ import { isPathOperation } from "../plans/path/path-operations";
 import { type PlanOperationError } from "../plans/path/plan-operations";
 import { type PlanOperation } from "../plans/plan-contract";
 import { type PlanChangeView } from "../plans/plan-view-contract";
-import { getSession } from "../users/get-session";
 import { findAnsweringQuestion } from "./_utils/answering-question";
 import { type AnsweringQuestion, loadTutorDeepenInput } from "./_utils/tutor-deepen-input";
 
@@ -140,9 +140,9 @@ export async function proposeTutorPlanChange({
   requests: readonly PlanChangeRequest[];
   revision: number;
 }): Promise<TutorPlanChangeResult> {
-  const session = await getSession();
+  const learner = await getLearnerScope();
 
-  if (!session) {
+  if (!learner) {
     return { status: "unauthorized" };
   }
 
@@ -150,7 +150,7 @@ export async function proposeTutorPlanChange({
     return { status: "notFound" };
   }
 
-  const answering = await findAnsweringQuestion({ questionId, revision, userId: session.user.id });
+  const answering = await findAnsweringQuestion({ learner, questionId, revision });
 
   if (!answering) {
     return { status: "notFound" };

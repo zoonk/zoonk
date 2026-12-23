@@ -828,7 +828,7 @@ struct ExamFormatSection: View {
 
     return String(
       localized: "\(text) at \(time)", table: "Exam",
-      comment: "An exam day's date, then the time it starts")
+      comment: "[date-and-time] An exam day's date, then the time it starts")
   }
 
   /// How long the day lasts in words, so it never reads as the hour it starts, and its questions.

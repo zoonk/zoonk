@@ -111,7 +111,7 @@ export function EssayOffer({ href, offer }: { href: string; offer: Offer<"essay"
       title={offer.subject}
     >
       <OfferAction gate={null} href={href}>
-        {t("Open")}
+        {t({ description: "[open-action] Opens what the row or card shows.", message: "Open" })}
       </OfferAction>
     </OfferCard>
   );
@@ -130,7 +130,9 @@ export function MistakesOffer({ href }: { href: string }) {
       }
       title={t("Mistakes notebook")}
     >
-      <OfferLink href={href}>{t("Open")}</OfferLink>
+      <OfferLink href={href}>
+        {t({ description: "[open-action] Opens what the row or card shows.", message: "Open" })}
+      </OfferLink>
     </OfferCard>
   );
 }
@@ -193,7 +195,9 @@ export function PlaceOffer({
       tile={<OfferTile>{place.icon}</OfferTile>}
       title={place.title}
     >
-      <OfferLink href={href}>{t("Open")}</OfferLink>
+      <OfferLink href={href}>
+        {t({ description: "[open-action] Opens what the row or card shows.", message: "Open" })}
+      </OfferLink>
     </OfferCard>
   );
 }
@@ -201,6 +205,10 @@ export function PlaceOffer({
 export function PlusOffer({ offer }: { offer: Offer<"plus"> }) {
   const t = useExtracted();
   const routes = useLearnRoutes();
+
+  if (!routes.upgrade) {
+    return null;
+  }
 
   return (
     <OfferCard

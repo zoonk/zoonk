@@ -1,4 +1,4 @@
-import { getAppLocale } from "@/i18n/locale";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getDuelStory } from "../../demo/demo-duel-story";
 import { getMockReviewStory } from "../../demo/demo-practice-story";
 import { illustratedDuel, timed } from "../../store/store-mock";

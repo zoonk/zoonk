@@ -1,7 +1,17 @@
 import { type Kinds, type Shape, comparable, shapeOf } from "./messages.ts";
 
 /** The web's packages that hold translations, in the order a recommended fix prefers. */
-export const WEB_PACKAGES = ["main", "learn", "player", "api"] as const;
+export const WEB_PACKAGES = [
+  "main",
+  "brands",
+  "brand-prices",
+  "learner-web",
+  "learn",
+  "editor",
+  "player",
+  "sites",
+  "api",
+] as const;
 
 /** Every place a translation is stored: the web's packages, then the strings only the native apps show. */
 export const PACKAGES = [...WEB_PACKAGES, "native"] as const;

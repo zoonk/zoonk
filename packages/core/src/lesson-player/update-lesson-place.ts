@@ -6,9 +6,9 @@ import { getUserProgressCacheTag } from "../cache/tags";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { stepsOfVersion } from "../library/lessons/lesson-versions";
 import { safeParseStepContent } from "../library/steps/contract/step-contract";
-import { getSession } from "../users/get-session";
+import { getLearnerSession } from "../users/get-session";
 import { findSittingVersion } from "./_utils/lesson-rows";
-import { loadProgressRuns } from "./_utils/lesson-runs";
+import { findLessonRun, loadProgressRuns } from "./_utils/lesson-runs";
 import { practiceAnswers } from "./_utils/practice-answers";
 import { readPlaces } from "./_utils/saved-place";
 import { mergeLessonPlaces } from "./lesson-place";
@@ -83,7 +83,7 @@ export async function updateLessonPlace({
   input: LessonPlaceInput;
   lessonId: string;
 }): Promise<LessonPlaceOutcome> {
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };
@@ -99,7 +99,27 @@ export async function updateLessonPlace({
   const userId = session.user.id;
 
   const outcome = await writeLearnerChange<LessonPlaceOutcome>({ userId }, async (tx) => {
-    const runs = await loadProgressRuns({ client: tx, lessonId, until: new Date(), userId });
+    if (
+      session.site &&
+      !(await findLessonRun({
+        client: tx,
+        lessonId,
+        organizationId: session.site.organizationId,
+        runId,
+        userId,
+      }))
+    ) {
+      return unchanged({ status: "notFound" });
+    }
+
+    const runs = await loadProgressRuns({
+      client: tx,
+      lessonId,
+      organizationId: session.site?.organizationId,
+      until: new Date(),
+      userId,
+    });
+
     const run = runs.find((row) => row.id === runId);
 
     if (!run) {

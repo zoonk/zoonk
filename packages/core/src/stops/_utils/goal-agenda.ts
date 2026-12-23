@@ -206,7 +206,7 @@ async function loadReturningStop({
   goal,
   now,
 }: NextContext): Promise<GoalStop | null> {
-  const stop = await loadReturningLesson({ client, facts, now, userId: goal.userId });
+  const stop = await loadReturningLesson({ client, facts, goal, now, userId: goal.userId });
   return stop && toReturningStop({ client, facts, goal, now, stop });
 }
 

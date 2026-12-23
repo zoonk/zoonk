@@ -73,6 +73,7 @@ async function storeSkillItems({
   const { count, unchecked } = await saveItems({
     ...written,
     analytics,
+    contentOwner: skill.contentOwner,
     examBlueprintId: skill.exam?.blueprintId ?? null,
     language: skill.language,
     optionCount,

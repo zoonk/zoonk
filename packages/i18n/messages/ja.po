@@ -11,11 +11,6 @@ msgctxt "-8iIYU"
 msgid "Reasoning: {arg1}"
 msgstr "理由付け：{arg1}"
 
-#. TalkBack's name for a Copy button. %1$s is the field it copies, such as "Credential ID".
-msgctxt "-FMcnp"
-msgid "Copy {arg1}"
-msgstr "{arg1}をコピーする"
-
 #. What the buddy wears: diamond glasses
 msgctxt "-FQPSA"
 msgid "Diamond glasses"
@@ -142,11 +137,6 @@ msgctxt "0pjBaX"
 msgid "{count, plural, one {Review: you can change # more answer.} other {Review: you can change # more answers.}}"
 msgstr "{count, plural, other {見直し：あと#問の回答を変更できます。}}"
 
-#. The blue belt's color, under it on the belt rack
-msgctxt "0pjvhn"
-msgid "Blue"
-msgstr "青帯"
-
 #. On Today's row of free lessons, beside their cells: how many are left, as in "2 left".
 msgctxt "0sGlTF"
 msgid "{count, plural, one {{arg1} left} other {{arg1} left}}"
@@ -258,11 +248,6 @@ msgstr "{arg1}勝"
 msgctxt "2xPnu0"
 msgid "A new badge!"
 msgstr "新しいバッジ！"
-
-#. The goal field for VoiceOver
-msgctxt "2y6XA1"
-msgid "Your goal"
-msgstr "目標"
 
 #. What personalizing asks: the plan's questions and a language's level test
 #. A language goal's optional questions and its level test, as one fact in a line such as "2 questions and a short test · Optional".
@@ -640,6 +625,11 @@ msgstr "**{arg2}**問中**{arg1}**問正解"
 msgctxt "8e8lRB"
 msgid "Baby"
 msgstr "赤ちゃん"
+
+#. Read by screen readers on the spinner at the end of the list.
+msgctxt "8tBbDR"
+msgid "Loading more brands…"
+msgstr "ブランドをさらに読み込んでいます…"
 
 #. Under an exam's days, in its last 30: how long until it
 msgctxt "8wq5UZ"
@@ -1092,11 +1082,6 @@ msgctxt "I2fLzl"
 msgid "from {arg1} ({arg2}) to {arg3} ({arg4})"
 msgstr "{arg1}（{arg2}）から{arg3}（{arg4}）まで"
 
-#. Leaves a course or chapter page whose content no longer exists.
-msgctxt "I3UdRI"
-msgid "Go back"
-msgstr "戻る"
-
 #. %1$s is a count of days, such as "12 days"; %2$s a count of mock exams, such as "3 mock exams".
 msgctxt "IDUCC0"
 msgid "{arg1} of study and {arg2} done."
@@ -1206,11 +1191,6 @@ msgctxt "Jjcds_"
 msgid "Manage in App Store"
 msgstr "App Storeで管理する"
 
-#. Goes to the deck's previous map
-msgctxt "K3BPUm"
-msgid "Previous"
-msgstr "前へ"
-
 #. Shown for a subject the learner's plan doesn't have
 msgctxt "K4yXmH"
 msgid "This subject isn’t in your plan"
@@ -1239,11 +1219,6 @@ msgstr "展開する"
 msgctxt "KIg-gU"
 msgid "{arg1} by {arg2}. {arg3}"
 msgstr "{arg1}（{arg2}別）。{arg3}"
-
-#. The black belt's color, under it on the belt rack
-msgctxt "KLVBUu"
-msgid "Black"
-msgstr "黒帯"
 
 #. How much of the plan is done, its share drawn large, like "3% done"
 msgctxt "KYWfFz"
@@ -1591,6 +1566,7 @@ msgstr "ピストン{arg1}"
 #. Spoken for a goal's slot: the goal's name, then the language and country the learner chose, such as “Spanish (Argentina)”
 #. The chapters done, then the ones the learner already knew, on the line they fold under
 #. Read by TalkBack for a goal whose language has a chosen country: %1$s is the goal's title, %2$s the language as that country speaks it, such as "Spanish (Argentina)".
+#. Read by TalkBack for a goal started with a company, whose mark is beside it: %1$s is the goal's title, %2$s the company's name.
 #. TalkBack reads a row's state, then whether it's open: "Studied, Expanded".
 #. A genotype and the trait it shows, for TalkBack, like "Pp, Purple".
 #. TalkBack reads the certificate's picture: what it certifies, then the day it was earned, such as "Ana Souza completed Python, November 3, 2026".
@@ -2138,12 +2114,6 @@ msgctxt "Yvq_iZ"
 msgid "{count, plural, one {{arg1} lesson} other {{arg1} lessons}}"
 msgstr "{count, plural, other {{arg1}レッスン}}"
 
-#. VoiceOver action on a step to order
-#. Moves a corner down
-msgctxt "Yx6LnQ"
-msgid "Move down"
-msgstr "下に移動する"
-
 #. VoiceOver action moving a calendar's picked day a week earlier
 msgctxt "Z3bV8z"
 msgid "Previous week"
@@ -2547,6 +2517,11 @@ msgctxt "dUNs7Y"
 msgid "{count, plural, one {# question left} other {# questions left}}"
 msgstr "{count, plural, other {残り#問}}"
 
+#. The list of brands didn't load
+msgctxt "dW0m_F"
+msgid "Brands didn’t load"
+msgstr "ブランドを読み込めませんでした"
+
 msgctxt "dYzgUy"
 msgid "Mind map saved"
 msgstr "マインドマップを保存しました"
@@ -2773,10 +2748,6 @@ msgctxt "hQgTIk"
 msgid "{count, plural, one {about {arg1} of {arg2} line · the end won’t be read} other {about {arg1} of {arg2} lines · the end won’t be read}}"
 msgstr "{count, plural, other {約{arg1}行／{arg2}行 · 末尾は読まれません}}"
 
-msgctxt "hRaKp6"
-msgid "Website"
-msgstr "ウェブサイト"
-
 #. The reader opened on a tab without maps that open
 msgctxt "h_Amyt"
 msgid "No mind maps to study here yet."
@@ -2916,13 +2887,6 @@ msgctxt "kUI1e2"
 msgid "{count, plural, one {{arg1} idea to take from this lesson} other {{arg1} ideas to take from this lesson}}"
 msgstr "{count, plural, other {このレッスンで覚えておきたい{arg1}個のポイント}}"
 
-#. VoiceOver action on a step to order
-#. Moves a corner up
-#. TalkBack actions that move a row of a list one place.
-msgctxt "kXXRv5"
-msgid "Move up"
-msgstr "上に移動する"
-
 #. Title shown when restore finds no eligible App Store purchases
 msgctxt "kfjwBY"
 msgid "No purchases found"
@@ -2936,11 +2900,6 @@ msgstr "拡大する"
 msgctxt "kj0qlC"
 msgid "Speaking practice calls, fewer than with Plus (exam speaking tasks come with Plus)"
 msgstr "会話でのスピーキング練習はPlusより回数が少なくなります（試験のスピーキングタスクはPlusで利用できます）"
-
-#. At the end of the “Through the website” row when the last renewal payment failed: opens the website to fix it.
-msgctxt "kqT3Qa"
-msgid "Update payment"
-msgstr "支払い情報を更新する"
 
 #. Estimated points on a written answer or part, the range in bold drawn large and the words small, like “54–61 of 100”.
 msgctxt "kycF45"
@@ -3004,11 +2963,6 @@ msgstr "{count, plural, other {両側をそれぞれ#等分する}}"
 msgctxt "mfc_vv"
 msgid "Nothing to skip"
 msgstr "スキップできるレッスンはありません"
-
-#. The orange belt's color, under it on the belt rack
-msgctxt "mkzroM"
-msgid "Orange"
-msgstr "オレンジ帯"
 
 #. The system asks for the camera with this reason.
 msgctxt "mvENMJ"
@@ -3236,10 +3190,6 @@ msgstr "学習計画では{arg1}レッスンごとに練習し、下書きは毎
 msgctxt "slmYqX"
 msgid "Take the Focus test"
 msgstr "重点診断を受ける"
-
-msgctxt "soOLl6"
-msgid "Confirm it’s you"
-msgstr "本人確認"
 
 #. Title shown when a subject failed to load
 msgctxt "svMqus"
@@ -3557,11 +3507,6 @@ msgstr "{count, plural, other {今日の残り{arg1}}}"
 msgctxt "wtgx15"
 msgid "Ask {arg1}. {arg2} can explain this another way."
 msgstr "{arg1}に聞く。{arg2}が別の方法で説明してくれます。"
-
-#. The green belt's color, under it on the belt rack
-msgctxt "wvaKiU"
-msgid "Green"
-msgstr "緑帯"
 
 #. Two atoms and the bond between them, like "Carbon 1 and Oxygen 1: no bond."
 msgctxt "wwye0M"

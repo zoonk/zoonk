@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal } from "@zoonk/db";
+import { type Goal, prisma } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import {
@@ -124,7 +124,7 @@ export async function updatePathGoal({
   ]);
 
   const [view] = await loadGoalViews({
-    activeGoalId: await findActiveGoalId(userId),
+    activeGoalId: await findActiveGoalId(userId, undefined, prisma, goal.organizationId),
     goals: [saved.goal],
   });
 

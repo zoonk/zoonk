@@ -64,7 +64,11 @@ function useDayTitle() {
 
     const date =
       dated && startTime
-        ? t("{date} at {time}", { date: dated, time: formatTimeOfDay(startTime) })
+        ? t({
+            description: "[date-and-time] An exam day's date, then the time it starts.",
+            message: "{date} at {time}",
+            values: { date: dated, time: formatTimeOfDay(startTime) },
+          })
         : dated || t("Date to be confirmed");
 
     return numbered ? (

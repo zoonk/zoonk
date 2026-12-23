@@ -1,8 +1,8 @@
 "use client";
 
 import { rememberAccountDeleted } from "@/app/[lang]/account-deleted-toast";
-import { forgetDeletedSession } from "@/lib/forget-deleted-session";
 import { SettingRow } from "@zoonk/learn/_components/setting-rows";
+import { forgetDeletedSession } from "@zoonk/learner-web/lib/forget-deleted-session";
 import {
   AlertDialog,
   AlertDialogAction,

@@ -1,6 +1,6 @@
 import { LOCALE_COOKIE } from "@zoonk/utils/locale";
 import { getLocaleFromRequest } from "@zoonk/utils/locale-request";
-import { cookies, headers } from "next/headers";
+import { cookies, headers } from "next/headers.js";
 
 const translations = {
   de: () => import("./de.json").then((module) => module.default),
@@ -21,8 +21,14 @@ export function isTranslatedLocale(locale: string): locale is TranslatedLocale {
   return Object.hasOwn(translations, locale);
 }
 
-export function getTranslation(locale: string) {
-  return translations[isTranslatedLocale(locale) ? locale : "en"]();
+/** A string a language doesn't have yet reads in English. */
+export async function getTranslation(locale: string) {
+  const [english, localized] = await Promise.all([
+    translations.en(),
+    translations[isTranslatedLocale(locale) ? locale : "en"](),
+  ]);
+
+  return { ...english, ...localized };
 }
 
 export async function getRequestLocale(): Promise<string> {

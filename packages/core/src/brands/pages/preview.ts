@@ -1,0 +1,37 @@
+import "server-only";
+import { prisma } from "@zoonk/db";
+import { siteUrl } from "../sites/site-url";
+
+/** On a private link Admin opens for staff, so their look isn't taken for the company's. */
+export const STAFF_VIEW_PARAM = "staff";
+
+export async function checkBrandPreview({
+  slug,
+  previewKey,
+}: {
+  slug: string;
+  previewKey: string;
+}) {
+  return Boolean(
+    await prisma.brandSite.findUnique({
+      select: { id: true },
+      where: { claimedAt: null, organization: { slug }, previewKey, removedAt: null },
+    }),
+  );
+}
+
+/**
+ * Where a private link leads once its page has another address: the same link there, or the page
+ * itself after its company claimed it.
+ */
+export async function findPrivatePage(previewKey: string): Promise<string | null> {
+  const site = await prisma.brandSite.findUnique({
+    select: { claimedAt: true, organization: { select: { slug: true } } },
+    where: { previewKey, removedAt: null },
+  });
+
+  return (
+    site &&
+    siteUrl({ path: site.claimedAt ? "/" : `/open/${previewKey}`, slug: site.organization.slug })
+  );
+}

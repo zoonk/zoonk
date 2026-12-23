@@ -1,5 +1,9 @@
 import "server-only";
 import { type Course, type CourseLevel, type Lesson, prisma } from "@zoonk/db";
+import {
+  COURSE_ORGANIZATION_SELECT,
+  getCourseContentOwner,
+} from "../library/_utils/content-organization";
 import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
 import { type CurriculumScope } from "../library/curriculum/curriculum-scope";
 import { type GoalOpeningSkill, goalOpeningSkillSchema } from "../library/curriculum/opening-graph";
@@ -85,14 +89,30 @@ async function findSavedOpening(
   }
 
   const course = await prisma.course.findUnique({
-    select: { audience: true, country: true, userId: true, visibility: true },
+    select: {
+      ...COURSE_ORGANIZATION_SELECT,
+      audience: true,
+      country: true,
+      userId: true,
+      visibility: true,
+    },
     where: { id: skill.course.id },
   });
 
+  const contentOwner = course && getCourseContentOwner(course);
+
   // A started opening stays playable, but a build of other content plans without it.
   if (
-    !course ||
-    !isInRequestScope({ ownerId: scope.ownerId, row: { ...course, ownerId: course.userId } })
+    !contentOwner ||
+    !isInRequestScope({
+      contentOwner,
+      ownerId: scope.ownerId,
+      row: {
+        organizationId: contentOwner.organizationId,
+        ownerId: course.userId,
+        visibility: course.visibility,
+      },
+    })
   ) {
     return { lessonId: lesson.id, saved: null };
   }

@@ -1,5 +1,6 @@
 import { type LibraryIdentitySubject } from "@zoonk/ai/tasks/identity/library-identity-subject";
 import { type ContentAudience, type CourseLevel } from "@zoonk/db";
+import { type ContentOwner } from "../../_utils/content-organization";
 import { type TextSearch } from "./text-search-sql";
 
 type IdentityRequestBase = {
@@ -17,7 +18,7 @@ export type CourseIdentityRequest = IdentityRequestBase & {
   title: string;
 };
 
-export type IdentityCourse = { id: string; title: string };
+export type IdentityCourse = { contentOwner: ContentOwner; id: string; title: string };
 
 export type ChapterIdentityRequest = IdentityRequestBase & {
   kind: "chapter";
@@ -32,6 +33,8 @@ export type ChapterIdentityRequest = IdentityRequestBase & {
 export type LessonIdentityRequest = IdentityRequestBase & {
   kind: "lesson";
   course: IdentityCourse | null;
+  /** Whose a lesson with no course is, Zoonk's library's by default. Any other is its course's. */
+  contentOwner?: ContentOwner;
   level: CourseLevel;
   targetLanguage: string | null;
   title: string;
@@ -47,6 +50,8 @@ export type SkillIdentityRequest = IdentityRequestBase & {
   name: string;
   description: string;
   course?: string | null;
+  /** Set when only this company's team reads the skill. */
+  teamId: string | null;
 };
 
 export type SourceIdentityRequest = IdentityRequestBase & {
@@ -66,11 +71,22 @@ export type MindMapIdentityRequest = {
   title: string;
 };
 
+/** A need customers bring to one company, in general words: never one person's. */
+export type ProblemIdentityRequest = {
+  kind: "problem";
+  language: string;
+  organizationId: string;
+  ownerId?: null;
+  summary: string;
+  title: string;
+};
+
 export type LibraryIdentityRequest =
   | ChapterIdentityRequest
   | MindMapIdentityRequest
   | CourseIdentityRequest
   | LessonIdentityRequest
+  | ProblemIdentityRequest
   | SkillIdentityRequest
   | SourceIdentityRequest;
 

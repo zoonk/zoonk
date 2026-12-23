@@ -30,6 +30,15 @@ export function isPrismaForeignKeyError(error: unknown) {
   return hasErrorCode(error, { postgres: "23503", prisma: "P2003" });
 }
 
+/** A transaction that ran past its time limit, which wrote nothing. One that never started isn't it. */
+export function isPrismaTransactionTimeoutError(error: unknown): boolean {
+  return (
+    error instanceof Prisma.PrismaClientKnownRequestError &&
+    error.code === "P2028" &&
+    error.message.includes("expired transaction")
+  );
+}
+
 /** A transaction conflict rolls back every write and may be retried from its beginning. */
 export function isPrismaTransactionConflictError(error: unknown): boolean {
   return (

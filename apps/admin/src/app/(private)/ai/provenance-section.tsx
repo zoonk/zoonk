@@ -1,10 +1,10 @@
 import { AdminSection } from "@/components/admin-section";
 import { type AdminTableColumn, AdminTableColumns } from "@/components/admin-table-columns";
 import { AdminTableRow } from "@/components/admin-table-row";
-import { BarList } from "@/components/bar-list";
 import { listCodeLanguageDemand } from "@/data/ai/list-code-language-demand";
 import { listProvenanceCounts } from "@/data/ai/list-provenance-counts";
 import { formatCount } from "@/lib/format";
+import { BarList } from "@zoonk/ui/components/bar-list";
 import { TableCell } from "@zoonk/ui/components/table";
 import { provenanceTableLabels } from "./_utils/ai-labels";
 

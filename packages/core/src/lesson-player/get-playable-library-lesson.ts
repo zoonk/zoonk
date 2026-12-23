@@ -16,7 +16,8 @@ import {
 } from "../language/reading-script/_utils/learner-script";
 import { getReaderScriptView } from "../language/reading-script/_utils/reader-script";
 import { type ReaderScriptView } from "../language/reading-script/reading-script-contract";
-import { readActiveGoal } from "../learner/facts/learning-profile";
+import { toLearnerScope } from "../learner/_utils/learner-scope";
+import { readAdmittedActiveGoal } from "../learner/facts/learning-profile";
 import {
   readDeferredPractice,
   readLastLessonFinish,
@@ -26,10 +27,11 @@ import { readReadingScripts } from "../learner/facts/reading-scripts";
 import { appliedFigures } from "../lesson-questions/figures/applied-figures";
 import { canViewLibraryRow } from "../library/_utils/library-visibility";
 import { stepsOfVersion } from "../library/lessons/lesson-versions";
-import { getSession } from "../users/get-session";
+import { getLearnerSession } from "../users/get-session";
 import { withLessonMarks } from "./_utils/lesson-marks";
 import { playableStepInclude } from "./_utils/lesson-rows";
 import { loadPlayableSteps } from "./_utils/load-playable-steps";
+import { withOwnFileNames } from "./_utils/own-file-names";
 import { showLessonSteps } from "./_utils/shown-step-options";
 import { isDeferrablePractice } from "./_utils/unchecked-answers";
 import { type PlayableLibraryLesson } from "./playable-lesson";
@@ -47,7 +49,12 @@ type SharedPlayableLessonResult =
   | { lesson: PlayableLibraryLesson; status: "ready" };
 
 type LoadedPlayableLesson = {
-  access: { ownerId: string | null; visibility: LibraryVisibility };
+  access: {
+    id: string;
+    organizationId: string | null;
+    ownerId: string | null;
+    visibility: LibraryVisibility;
+  };
   result: SharedPlayableLessonResult;
   targetLanguage: string | null;
   version: number | null;
@@ -79,7 +86,12 @@ async function toLoadedPlayableLesson(
   lesson: PlayableLessonRow,
   replaced: boolean,
 ): Promise<LoadedPlayableLesson> {
-  const access = { ownerId: lesson.ownerId, visibility: lesson.visibility };
+  const access = {
+    id: lesson.id,
+    organizationId: lesson.organizationId,
+    ownerId: lesson.ownerId,
+    visibility: lesson.visibility,
+  };
 
   const outline = {
     description: lesson.description,
@@ -167,8 +179,11 @@ async function findLessonSave(lessonId: string, version: number | null): Promise
   return lesson ? `${lesson.updatedAt.getTime()}:${steps._max.updatedAt?.getTime() ?? 0}` : null;
 }
 
-/** Each app has separate caches, so fresh save keys must detect publication changes made elsewhere. */
-async function getLoadedPlayableLesson(
+/**
+ * Whoever asks, so a caller checks `access` itself. Each app has separate caches, so fresh save keys
+ * must detect publication changes made elsewhere.
+ */
+export async function getLoadedPlayableLesson(
   lessonId: string,
   version: number | null = null,
 ): Promise<LoadedPlayableLesson | null> {
@@ -182,12 +197,14 @@ async function getLoadedPlayableLesson(
  */
 async function readPlayedLesson({
   current,
+  organizationId,
   userId,
 }: {
+  organizationId?: string;
   current: { lesson: PlayableLibraryLesson; version: number | null };
   userId: string;
 }): Promise<PlayableLibraryLesson> {
-  const opened = await readOpenedLessonVersion(userId, current.lesson.id);
+  const opened = await readOpenedLessonVersion(userId, current.lesson.id, organizationId);
 
   if (opened === null || opened === current.version) {
     return current.lesson;
@@ -217,7 +234,7 @@ export async function getLibraryLessonOutline({
 
   const cached = await getLoadedPlayableLesson(lessonId.toLowerCase());
 
-  if (!cached || !(await canViewLibraryRow(cached.access))) {
+  if (!cached || !(await canViewLibraryRow(cached.access, "lesson"))) {
     return null;
   }
 
@@ -239,7 +256,7 @@ async function loadLessonSkippedActivities({
   }
 
   return loadSkippedActivities({
-    activeGoal: await readActiveGoal(userId),
+    activeGoal: await readAdmittedActiveGoal(userId),
     targetLanguage: lesson.targetLanguage,
     userId,
   });
@@ -259,10 +276,10 @@ export async function getPlayableLibraryLesson({
 
   const [cached, session] = await Promise.all([
     getLoadedPlayableLesson(lessonId.toLowerCase()),
-    getSession(),
+    getLearnerSession(),
   ]);
 
-  if (!cached || !(await canViewLibraryRow(cached.access))) {
+  if (!cached || !(await canViewLibraryRow(cached.access, "lesson"))) {
     return null;
   }
 
@@ -276,22 +293,27 @@ export async function getPlayableLibraryLesson({
     return { lesson: toOutline(cached.result.lesson), status: "sessionRequired" };
   }
 
-  const userId = session.user.id;
+  const learner = toLearnerScope(session);
+  const { organizationId, userId } = learner;
 
   cacheTag(getLearningProfileCacheTag(userId));
   const current = cached.result.lesson;
 
   const [lesson, skippedActivities, finishedAt, scripts] = await Promise.all([
-    readPlayedLesson({ current: { lesson: current, version: cached.version }, userId }),
+    readPlayedLesson({
+      current: { lesson: current, version: cached.version },
+      organizationId,
+      userId,
+    }),
     loadLessonSkippedActivities({ lesson: current, userId }),
-    readLastLessonFinish(userId, current.id),
+    readLastLessonFinish(userId, current.id, organizationId),
     readReadingScripts(userId),
   ]);
 
   const figures = await appliedFigures({
+    learner,
     lessonId,
     stepIds: lesson.steps.filter((step) => step.kind === "explanation").map((step) => step.id),
-    userId,
   });
 
   const steps = filterSkippedSteps({ activities: skippedActivities ?? [], steps: lesson.steps });
@@ -304,17 +326,20 @@ export async function getPlayableLibraryLesson({
 
   const deferredPractice =
     finishedAt && steps.some((step) => isDeferrablePractice(step))
-      ? await readDeferredPractice(userId, lesson.id)
+      ? await readDeferredPractice(userId, lesson.id, organizationId)
       : undefined;
 
   const shown = {
     ...(deferredPractice &&
       steps.some((step) => step.id === deferredPractice.stepId) && { deferredPractice }),
     ...lesson,
-    steps: showLessonSteps({
-      finishedAt,
-      lesson: { ...lesson, visibility: cached.access.visibility },
-      steps,
+    steps: await withOwnFileNames({
+      steps: showLessonSteps({
+        finishedAt,
+        lesson: { ...lesson, visibility: cached.access.visibility },
+        steps,
+        userId,
+      }),
       userId,
     }),
   };

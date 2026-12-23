@@ -1,27 +1,10 @@
 "use client";
 
-import { type Tone } from "@/lib/public/tones";
-import { useScrolled } from "@zoonk/ui/hooks/use-scrolled";
+import { SiteTop } from "@zoonk/ui/components/site-top";
+import { type ComponentProps } from "react";
 import { observeStartHeader } from "./page-start";
 
-/** Sticky: at rest it wears its page's first field (`tone`), and paper once the page has scrolled. */
-export function PublicTopBarSurface({
-  children,
-  tone = "paper",
-}: {
-  children: React.ReactNode;
-  tone?: Tone;
-}) {
-  const scrolled = useScrolled();
-
-  return (
-    <header
-      className="st-top"
-      data-scrolled={scrolled || undefined}
-      data-tone={tone}
-      ref={observeStartHeader}
-    >
-      {children}
-    </header>
-  );
+/** The public site's header, which tells the floating start button how much of the page it covers. */
+export function PublicTopBarSurface(props: Omit<ComponentProps<typeof SiteTop>, "ref">) {
+  return <SiteTop {...props} ref={observeStartHeader} />;
 }

@@ -8,8 +8,8 @@ import { readBody, readPathParams } from "@/lib/request-input";
 import {
   approveContentFixes,
   resumeContentFixes,
-} from "@zoonk/core/staff/content-fixes/decide-content-fix";
-import { rejectContentFixBatch } from "@zoonk/core/staff/content-fixes/reject-content-fix";
+} from "@zoonk/core/content-fixes/decide-content-fix";
+import { rejectContentFixBatch } from "@zoonk/core/content-fixes/reject-content-fix";
 import { NextResponse } from "next/server";
 import { type z } from "zod";
 

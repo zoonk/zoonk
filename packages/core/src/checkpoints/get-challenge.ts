@@ -135,6 +135,7 @@ export async function getChallenge({
       block: questionBlock,
       callMinutes: isCall ? (call?.minutes ?? 0) : null,
       preview,
+      userId,
     }),
     loadReward({ isCall, kind, userId }),
     countBlockRecordings(asked?.itemIds ?? []),

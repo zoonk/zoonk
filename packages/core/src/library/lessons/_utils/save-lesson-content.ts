@@ -24,6 +24,7 @@ import {
 import { unmetCodeLanguages } from "./code-language-demand";
 import { readLessonRepairBase } from "./lesson-repair-base";
 import { lockPreparedScreens } from "./prepare-screens";
+import { assertLessonSourcesReadable } from "./readable-sources";
 import { parseScreenQuestion, saveQuestionItems, toScreenQuestion } from "./screen-question-item";
 import { toStepData } from "./step-data";
 
@@ -53,6 +54,14 @@ async function writeScreens(
     staged = false,
   }: { language: string; lessonId: string; screens: LessonScreenToSave[]; staged?: boolean },
 ): Promise<number> {
+  await assertLessonSourcesReadable(tx, {
+    lessonId,
+    sourceIds: screens.flatMap(({ citation, provenance }) => [
+      ...(citation ? [citation.sourceId] : []),
+      ...provenance.sources.map((source) => source.sourceId),
+    ]),
+  });
+
   const questions = screens.map((screen) => ({
     provenance: screen.provenance,
     question:

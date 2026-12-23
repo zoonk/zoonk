@@ -4,6 +4,7 @@ import { after } from "next/server";
 import { z } from "zod";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
 import { type RecordedOutcome, type RefusedOutcome } from "../../learner/_utils/answer-once";
+import { toLearnerScope } from "../../learner/_utils/learner-scope";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { runAnswerGrade } from "../../learner/_utils/run-answer-grade";
 import { findClosingAnswer } from "../../lesson-player/_utils/answer-recording";
@@ -17,7 +18,8 @@ import {
   holdSpokenTake,
   namesGradedRecording,
 } from "../../spoken-takes/_utils/held-takes";
-import { getSession } from "../../users/get-session";
+import { getLearnerSession } from "../../users/get-session";
+import { opensHere } from "../_utils/opens-here";
 import { getLessonRecordingId, readCurrentLessonGrade } from "./_utils/cached-lesson-grade";
 import { type SpokenStep, findSpokenStep } from "./_utils/find-spoken-step";
 import {
@@ -108,7 +110,7 @@ export async function gradeSpokenAnswer({
   }
 
   const receivedAt = new Date();
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };
@@ -120,9 +122,10 @@ export async function gradeSpokenAnswer({
     return { status: "invalidAudio" };
   }
 
+  const learner = toLearnerScope(session);
   const step = await findSpokenStep({ stepId, userId });
 
-  if (!step) {
+  if (!step || !(await opensHere(learner, { id: step.lessonId, kind: "lesson" }))) {
     return { status: "notFound" };
   }
 

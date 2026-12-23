@@ -1,4 +1,5 @@
 import { usageError } from "./errors.ts";
+import { type Program } from "./program.ts";
 
 const DEFAULT_API_URL = "https://api.zoonk.com";
 
@@ -16,17 +17,17 @@ export function secureUrl(value: unknown): URL | null {
   return url.protocol === "https:" || isLocal ? url : null;
 }
 
-export function resolveApiOrigin(apiUrl: string | undefined): string {
+export function resolveApiOrigin(apiUrl: string | undefined, { command }: Program): string {
   const value = apiUrl || DEFAULT_API_URL;
   const url = secureUrl(value);
 
   if (!url) {
-    throw usageError(`"${value}" isn't an HTTPS or local API URL.`);
+    throw usageError(`"${value}" isn't an HTTPS or local API URL.`, command);
   }
 
   return url.origin;
 }
 
-export function loginCommand(origin: string): string {
-  return origin === DEFAULT_API_URL ? "pnpm zoonk login" : `pnpm zoonk login --api ${origin}`;
+export function loginCommand(origin: string, { command }: Program): string {
+  return origin === DEFAULT_API_URL ? `${command} login` : `${command} login --api ${origin}`;
 }

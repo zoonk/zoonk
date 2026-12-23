@@ -20,6 +20,7 @@ const outlineLessonSelect = {
   id: true,
   identityKey: true,
   level: true,
+  organizationId: true,
   ownerId: true,
   slug: true,
   targetLanguage: true,
@@ -70,6 +71,7 @@ async function toOutlineChapter(placement: CachedPlacement, visibleRows: Visible
       }),
       position,
     })),
+    "lesson",
   );
 
   return { ...chapter, lessons: visibleLessons, position: placement.position };
@@ -93,7 +95,11 @@ async function getVisiblePlacements(
   placements: CachedPlacement[],
   visibleRows: VisibleRows,
 ): Promise<CachedPlacement[]> {
-  const visibleChapters = await visibleRows(placements.map((item) => item.chapter));
+  const visibleChapters = await visibleRows(
+    placements.map((item) => item.chapter),
+    "chapter",
+  );
+
   const visibleIds = new Set(visibleChapters.map((chapter) => chapter.id));
 
   return placements.filter((placement) => visibleIds.has(placement.chapterId));
@@ -128,7 +134,7 @@ export async function getLibraryCourse({ courseId }: { courseId: string }) {
 
   const course = await getCachedLibraryCourse(courseId);
 
-  if (!course || !(await canViewLibraryRow({ ...course, ownerId: course.userId }))) {
+  if (!course || !(await canViewLibraryRow({ ...course, ownerId: course.userId }, "course"))) {
     return null;
   }
 

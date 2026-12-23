@@ -194,6 +194,51 @@ export const TEST_CASES: TestCase<LessonSpecExpected, OptionalCountry<LessonSpec
   },
   {
     expectations: `
+      - Starts where READERS_KNOW ends: no screen says what a bus, a pull-up, a terminal or a datasheet is, or asks about one
+      - Teaches how to tell a wrong address from a missing pull-up in a capture, on cases that look alike
+      - The hook is a moment at the bench, never a scene from daily life about waiting for an answer
+      - The first check rests on something READERS_KNOW covers, and a wrong option's reason says that piece in one plain sentence, so someone who lacks it catches up without a screen that teaches it
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "en-readers-know-silent-sensor",
+    userInput: {
+      activityTemplates: ACTIVITY_TEMPLATES,
+      chapterTitle: "A sensor that answers",
+      courseTitle: "Find out why a sensor doesn't answer",
+      language: "en",
+      lessonDescription: "Read a NACK in an I2C capture and tell which of its causes it points to.",
+      lessonTitle: "Read a missing answer",
+      level: "beginner",
+      readersKnow:
+        "They build circuits, read a datasheet and work in a terminal. They have a board that talks over I2C, SPI or UART.",
+      skills: ["Tell why an I2C device doesn't acknowledge"],
+    },
+  },
+  {
+    expectations: `
+      - Starts where READERS_KNOW ends: no screen says what offset printing, a densitometer, dot gain or a spot color is, or asks about one
+      - Teaches the call a press lead gets wrong: telling an ink and water balance that drifts from a blanket or a paper that changed, on readings that look alike
+      - The first check rests on something READERS_KNOW covers, and a wrong option's reason says that piece in one plain sentence, so someone who lacks it catches up without a screen that teaches it
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "es-job-press-lead-color-drift",
+    language: "es",
+    userInput: {
+      activityTemplates: ACTIVITY_TEMPLATES,
+      chapterTitle: "Al frente del taller de offset",
+      courseTitle: "Responsable de impresión offset",
+      language: "es",
+      lessonDescription:
+        "Encontrar qué mueve el color a mitad de una tirada larga a partir de la tira de control.",
+      lessonTitle: "Corrige un color que se mueve",
+      level: "beginner",
+      readersKnow:
+        "They have run four-color offset presses alone and led a shift. They measure color with a densitometer and a spectrophotometer, understand dot gain and have started runs with spot colors.",
+      skills: ["Encontrar por qué cambia el color en una tirada"],
+    },
+  },
+  {
+    expectations: `
       - Written for a curious adult with no database background: the hook is an everyday moment, and terms such as table, row and index arrive after their everyday meaning
       - A comparison from daily life only where it matches the idea part for part
       - Still teaches the real trade-off (a small list checked item by item versus building a lookup first)

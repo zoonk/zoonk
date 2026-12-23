@@ -45,6 +45,14 @@
 - Musical notes and chords: “C, D, E, F, G, A, H” with “Cis”, “Es”, “B” (B flat); a minor chord’s root is lowercase: “C-Dur”, “c-Moll”, “d-Moll”
 - “You've reached today's study time”: “Deine Lernzeit für heute ist aufgebraucht”, in every line that starts with it
 - “Keep Plus” (turns a stopped renewal back on): “Plus behalten”
+- “Zoonk for Brands” (our service for companies): “Zoonk für Unternehmen”; beside the logo, “for brands”: “für Unternehmen”
+- “claim” (a company's page, by proving the website is theirs): “übernehmen”; “take down” (a page): “entfernen”
+- “owner” / “admin” (of a company's page): “Inhaber” / “Admin”; name the page the first time (“Inhaber der Seite”), since “Inhaber” alone reads as the owner of the business
+- On a company's bill, “finished lesson”: “abgeschlossene Lektion”; “AI usage”: “KI-Nutzung”; “billing month”: “Abrechnungsmonat”
+- “approve” (a change someone suggested): “genehmigen”, never “bestätigen”, which is “confirm”; “monthly limit”: “Monatslimit”
+- New lessons “use each learner's own Zoonk plan”: “laufen über den eigenen Zoonk-Tarif jeder Person”, never “abgerechnet”, which reads as a charge
+- “team-only” (a course or document): “teaminterne Kurse und Dokumente”, never “Kurse nur für das Team” after “erlauben” or “zeigen”
+- “practice interview” (for a job): “Übungsgespräch”
 
 ## Feature names and states
 

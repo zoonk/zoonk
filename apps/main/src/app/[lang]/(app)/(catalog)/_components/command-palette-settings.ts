@@ -1,6 +1,6 @@
 "use client";
 
-import { getMenu } from "@/lib/menu";
+import { getMenu } from "@zoonk/learner-web/lib/menu";
 import { useExtracted } from "next-intl";
 import { createNavigationPaletteItem } from "./command-palette-items";
 

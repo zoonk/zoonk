@@ -49,7 +49,7 @@ describe("bounded catalog completion ledger", () => {
 
     mockSession(learner.id);
 
-    const lifetime = await listFinishedLessonIds(learner.id);
+    const lifetime = await listFinishedLessonIds({ userId: learner.id });
 
     expect(lifetime.size).toBe(1022);
 

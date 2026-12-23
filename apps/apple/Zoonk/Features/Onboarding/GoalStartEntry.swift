@@ -20,6 +20,8 @@ struct GoalStartEntry: View {
   /// The screen's, which leaves it as its visit ends; the box takes material only with it.
   var composer: MaterialComposer?
   var example: LocalizedStringResource?
+  /// One quiet line under the box, such as who made the page it's on.
+  var note: Text?
 
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
@@ -29,7 +31,7 @@ struct GoalStartEntry: View {
     GoalEntrySections(
       words: $goal.words, isSection: part != .box && keepsTitle, showsLessons: part == .whole,
       notesFreeStart: notesFreeStart, composer: part != .box ? composer : nil, example: example,
-      onSubmit: send)
+      note: note, onSubmit: send)
   }
 
   private func send(_ words: String) {
@@ -293,6 +295,7 @@ struct GoalEntrySections: View {
   /// first, so the goal goes with all of it.
   var composer: MaterialComposer?
   var example: LocalizedStringResource?
+  var note: Text?
   let onSubmit: (String) -> Void
 
   @Environment(AppRouter.self) private var router
@@ -340,6 +343,14 @@ struct GoalEntrySections: View {
         .foregroundStyle(.mutedForeground)
         .listRowSeparator(.hidden)
         .rowInsets(.top, 4)
+      }
+
+      if let note {
+        note
+          .typeStyle(.note)
+          .foregroundStyle(.mutedForeground)
+          .listRowSeparator(.hidden)
+          .rowInsets(.top, 4)
       }
 
       if showsLessons, composer?.items.isEmpty != false {

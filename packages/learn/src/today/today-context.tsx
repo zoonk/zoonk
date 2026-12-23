@@ -44,8 +44,11 @@ export type TodayActions = {
   prepare: () => Promise<boolean>;
   profileQuestionHref: (question: ProfileQuestion) => string;
   readLesson: (lessonId: string) => Promise<LessonReadiness | null>;
-  /** What the week adds up to so far; null when it couldn't be read. */
-  readWeeklyRecap: () => Promise<WeekSummary | null>;
+  /**
+   * What the week adds up to so far; null when it couldn't be read. A company's site leaves it out,
+   * since it counts everything the learner does on Zoonk.
+   */
+  readWeeklyRecap?: () => Promise<WeekSummary | null>;
   /** Reads Today again only when the plan changed since it was read. */
   refresh: () => unknown;
   reread: () => void;

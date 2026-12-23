@@ -1,9 +1,10 @@
+import { back } from "@zoonk/ui/components/poster";
+import { em } from "@zoonk/ui/components/poster-field";
+import { CenterHero } from "@zoonk/ui/components/poster-hero";
 import { getExtracted } from "next-intl/server";
 import { type FeaturePageContent } from "../feature-page";
+import { HeroGoal } from "../hero-goal";
 import { getFeatureNames } from "../marketing-names";
-import { back } from "../poster";
-import { em } from "../poster-field";
-import { CenterHero, HeroGoal } from "../poster-hero";
 import { getCallIdea, getInstrumentIdea, getSpeechIdea, getWritingIdea } from "./hands-on-ideas";
 import { InstrumentScene, OtherTools, SimulationsSection } from "./hands-on-tools";
 import { getFreeQuestion, getListeningQuestion } from "./shared-questions";

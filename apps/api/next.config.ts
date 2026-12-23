@@ -8,7 +8,7 @@ import { tailwindRules } from "@zoonk/ui/turbopack";
 import { appCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
 import { localNextBuildExperimental } from "@zoonk/utils/local-next-build";
 import { LOCALE_COOKIE, SUPPORTED_LOCALES } from "@zoonk/utils/locale";
-import { AUTH_LOGIN_EXPIRED_ERROR } from "@zoonk/utils/origin";
+import { type AuthLoginError } from "@zoonk/utils/origin";
 import { type NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 import { withWorkflow } from "workflow/next";
@@ -29,12 +29,11 @@ writeKitSources({ app: import.meta.dirname, everything: process.env.NODE_ENV ===
 
 const catalogs = getBuildCatalogs({ app: "api", e2e: isE2E });
 
-const AUTH_PAGE = "/auth/:page(login|otp|setup|untrusted-origin)";
+const AUTH_PAGE = "/auth/:page(connect|login|otp|setup|untrusted-origin)";
 const LOCALE = `(?<locale>${SUPPORTED_LOCALES.join("|")})`;
 const LOCALIZED_AUTH_PAGE = "/auth/:locale/:page";
 const LOCALE_QUERY = { key: "locale", type: "query", value: LOCALE } as const;
 const LOCALE_COOKIE_MATCH = { key: LOCALE_COOKIE, type: "cookie", value: LOCALE } as const;
-const EXPIRED_QUERY = { key: "error", type: "query", value: AUTH_LOGIN_EXPIRED_ERROR } as const;
 
 const OPEN_AUTH_PAGE = "/auth/open/:page";
 
@@ -64,12 +63,37 @@ const authPageRewrites = [LOCALE_QUERY, LOCALE_COOKIE_MATCH].map((has) => ({
   source: AUTH_PAGE,
 }));
 
-/** An expired sign-in has its own prerendered page, so the notice is there from the first paint. */
-const expiredLoginRewrites = [
-  { has: [LOCALE_QUERY, EXPIRED_QUERY], source: "/auth/login" },
-  { has: [LOCALE_COOKIE_MATCH, EXPIRED_QUERY], source: "/auth/login" },
-  { has: [EXPIRED_QUERY], source: `/auth/:locale(${SUPPORTED_LOCALES.join("|")})/login` },
-].map((rule) => ({ ...rule, destination: "/auth/:locale/login/expired" }));
+/** A login that starts over has its own page, so what happened is there from the first paint. */
+function toLoginErrorRewrites(error: AuthLoginError) {
+  const query = { key: "error", type: "query" as const, value: error };
+
+  return [
+    { has: [LOCALE_QUERY, query], source: "/auth/login" },
+    { has: [LOCALE_COOKIE_MATCH, query], source: "/auth/login" },
+    { has: [query], source: `/auth/:locale(${SUPPORTED_LOCALES.join("|")})/login` },
+  ].map((rule) => ({ ...rule, destination: `/auth/:locale/login/${error}` }));
+}
+
+/**
+ * What sign-in goes back to names a company's site, or zoonk.com's step that leads to one, so the
+ * company's own screen is there from the first paint.
+ */
+const COMPANY_QUERY = {
+  key: "redirectTo",
+  type: "query" as const,
+  value: String.raw`(?:https?://[a-z0-9-]+\.(?:zoonk\.app|localhost)[:/].*|.*api(?:/|%2[Ff])site-login.*)`,
+};
+
+const COMPANY_AUTH_PAGE = "/auth/:page(login|otp|setup)";
+
+const companyAuthRewrites = [
+  { has: [LOCALE_QUERY, COMPANY_QUERY], source: COMPANY_AUTH_PAGE },
+  { has: [LOCALE_COOKIE_MATCH, COMPANY_QUERY], source: COMPANY_AUTH_PAGE },
+  {
+    has: [COMPANY_QUERY],
+    source: `/auth/:locale(${SUPPORTED_LOCALES.join("|")})/:page(login|otp|setup)`,
+  },
+].map((rule) => ({ ...rule, destination: "/auth/:locale/:page/company" }));
 
 const REMEMBER_LOCALE = [
   { key: "Set-Cookie", value: `${LOCALE_COOKIE}=:locale; Path=/; SameSite=Lax` },
@@ -83,7 +107,7 @@ const authLocaleCookies = [
   { has: [LOCALE_QUERY], headers: REMEMBER_LOCALE, source: AUTH_PAGE },
   {
     headers: REMEMBER_LOCALE,
-    source: `/auth/:locale(${SUPPORTED_LOCALES.join("|")})/:page(login|otp|setup|untrusted-origin)`,
+    source: `/auth/:locale(${SUPPORTED_LOCALES.join("|")})/:page(claim|connect|login|otp|setup|untrusted-origin)`,
   },
 ];
 
@@ -153,7 +177,9 @@ const nextConfig: NextConfig = {
     afterFiles: [],
     beforeFiles: [
       ...signedInRewrites,
-      ...expiredLoginRewrites,
+      ...toLoginErrorRewrites("failed"),
+      ...companyAuthRewrites,
+      ...toLoginErrorRewrites("expired"),
       ...authPageRewrites,
       { destination: OPEN_AUTH_PAGE, source: AUTH_PAGE },
     ],

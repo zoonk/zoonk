@@ -51,12 +51,12 @@ function isResourceKind(value: string | null): value is MissingAudioResourceKind
 }
 
 export async function uploadMissingAudioAction(
-  previousState: UploadMissingAudioState,
+  _previousState: UploadMissingAudioState,
   formData: FormData,
 ): Promise<UploadMissingAudioState> {
   await assertAdmin();
 
-  const submissionId = previousState.submissionId + 1;
+  const submissionId = Date.now();
   const resourceId = parseFormField(formData, "resourceId");
   const resourceKind = parseFormField(formData, "resourceKind");
   const audioFile = formData.get("audio");

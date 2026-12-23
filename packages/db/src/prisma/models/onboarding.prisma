@@ -53,6 +53,9 @@ model OnboardingDraft {
   user           User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
   prompt         String
   language       String                @db.VarChar(10)
+  /// The app language someone read a company's page in, which `language` replaces when the company
+  /// doesn't offer it.
+  readerLanguage String?               @map("reader_language") @db.VarChar(10)
   timeZone       String                @map("time_zone")
   status         OnboardingDraftStatus @default(understanding)
   understanding  Json?
@@ -64,10 +67,21 @@ model OnboardingDraft {
   /// The questions the reading asked about the words and the learner's answers, in order:
   /// `{ question, choices, answer }`. `prompt` stays the learner's own words; models read both.
   clarifications Json                  @default("[]")
+  /// The company whose site the learner wrote it on.
+  organizationId String?               @map("organization_id") @db.Uuid
+  organization   Organization?         @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  brandProblemId String?               @map("brand_problem_id") @db.Uuid
+  brandProblem   BrandProblem?         @relation(fields: [brandProblemId], references: [id], onDelete: SetNull)
+  /// What the company set aside to read it, which every run on it carries. Null when the company
+  /// didn't admit it, so nobody asks again who pays.
+  brandHoldId    String?               @map("brand_hold_id") @db.Uuid
+  brandHold      BrandHold?            @relation(fields: [brandHoldId], references: [id], onDelete: SetNull)
   createdAt      DateTime              @default(now()) @map("created_at")
   updatedAt      DateTime              @default(now()) @updatedAt @map("updated_at")
   goals          Goal[]
 
   @@index([userId, updatedAt])
+  @@index([organizationId, createdAt], map: "onboarding_drafts_organization_id_created_at_idx", where: raw("organization_id IS NOT NULL"))
+  @@index([brandProblemId], map: "onboarding_drafts_brand_problem_id_idx", where: raw("brand_problem_id IS NOT NULL"))
   @@map("onboarding_drafts")
 }

@@ -37,6 +37,10 @@ enum AppLink: Equatable {
       query.first { $0.name == name }?.value.flatMap { $0.isEmpty ? nil : $0 }
     }
 
+    if path.count == 4, path[0] == "b", path[2] == "jobs" {
+      return .route(.job(slug: path[3], brandSlug: path[1]))
+    }
+
     let session = value("session")
 
     let paddedPath = path + Array(repeating: "", count: max(0, 3 - path.count))
@@ -49,6 +53,9 @@ enum AppLink: Equatable {
     case (1, "stats", _, _): return .route(.statistics())
     case (1, "courses", _, _): return .route(.catalog)
     case (1, "mind-maps", _, _): return .route(.mindMaps())
+    case (1, "brands", _, _), (1, "following", _, _): return .route(.brands)
+    case (2, "ask", let requestId, _): return .route(.ask(.request(id: requestId)))
+    case (2, "b", let slug, _): return .route(.brand(slug: slug))
     case (1, "exam", _, _): return .route(.exam(speaking: value("section") == "speaking"))
     case (1, "mistakes", _, _): return .route(.mistakes)
     case (1, "lessons", _, _): return .route(.lessons(saved: value("tab") == "saved"))

@@ -13,16 +13,20 @@ struct UnsupportedStepMessage: View {
   }
 }
 
-extension Text {
+extension LocalizedStringResource {
   /// True whether or not the store already has a version that can, so it stays as `UpdateOffer`
   /// comes in under it.
-  static var cantShowYet: Text {
-    Text(
-      "Your version of the app can’t show this yet", tableName: "DesignSystem",
+  static var cantShowYet: LocalizedStringResource {
+    LocalizedStringResource(
+      "Your version of the app can’t show this yet", table: "DesignSystem",
       comment:
         "Title in place of a page, a lesson screen, a practice or a drawing that was added to Zoonk after the installed version of the app came out. A button that updates the app can follow it."
     )
   }
+}
+
+extension Text {
+  static var cantShowYet: Text { Text(.cantShowYet) }
 }
 
 /// "Update" on every screen this build can't show, only once the App Store says it has a newer

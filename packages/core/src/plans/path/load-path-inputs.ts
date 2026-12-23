@@ -166,7 +166,7 @@ export async function loadPathInputs({
     known ?? loadExtraPlanGraph({ context, state, wording }),
     loadStartedItemIds(client, goal.id),
     hasOldPracticeOpen({ client, context }),
-    loadQuickBaseLessons(state.settings, { standIns: quickLessonStandIns }),
+    loadQuickBaseLessons({ goal, standIns: quickLessonStandIns, state }),
   ]);
 
   const details = getLanguageDetails({ goal, state }) ?? goal.details;

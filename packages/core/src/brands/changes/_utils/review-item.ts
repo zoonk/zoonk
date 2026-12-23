@@ -1,0 +1,90 @@
+import { type ReviewPicture } from "./review-names";
+import { type ReviewLine } from "./screen-lines";
+
+/** What a changed text is, for a screen to name in the reader's language. */
+export type ReviewPart =
+  | "applicantsKnow"
+  | "applyUrl"
+  | "audience"
+  | "canDo"
+  | "chapter"
+  | "color"
+  | "course"
+  | "customersKnow"
+  | "description"
+  | "drawing"
+  | "example"
+  | "explorer"
+  | "highlight"
+  | "language"
+  | "lesson"
+  | "name"
+  | "origin"
+  | "place"
+  | "problem"
+  | "product"
+  | "question"
+  | "source"
+  | "status"
+  | "suggestion"
+  | "team"
+  | "title"
+  | "topic"
+  | "website";
+
+/** What one lesson's screens say, with its map of ideas. */
+export type LessonItem = Extract<ReviewItem, { kind: "lesson" | "screen" }>;
+
+export type ReviewItem =
+  | { after: string | null; before: string | null; kind: "field"; part: ReviewPart | null }
+  | {
+      after: string[];
+      before: string[];
+      kind: "list";
+      of: "chapters" | "languages" | "lessons" | "products";
+    }
+  | {
+      change: "added" | "changed" | "removed";
+      /** What it has beside its own words, when that changes. */
+      facts: {
+        after: string | null;
+        before: string | null;
+        part: "drawing" | "highlight" | "source";
+      }[];
+      /** Something changes that no line or picture shows, such as how an activity works. */
+      hasUnseen: boolean;
+      kind: "screen";
+      lines: ReviewLine[];
+      picture: { after: ReviewPicture | null; before: ReviewPicture | null };
+      /** From 1, in the lesson as it will be, or as it was for a removed one. */
+      position: number;
+      /** Where it was, when it moves among the screens that stay. */
+      was: number | null;
+    }
+  /** The lesson's map of ideas, or the words and sentences it teaches. */
+  | { hasUnseen: boolean; kind: "lesson"; lines: ReviewLine[]; of: "answers" | "ideas" | "words" }
+  /** Two problems said in other words and counted as one; `into` is null when they part again. */
+  | { into: string | null; kind: "merge"; was: string | null }
+  | { change: "archived" | "created" | "removed" | "restored"; kind: "presence" }
+  /** What our AI explained for answers people typed goes, and nobody at the company reads their words. */
+  | { kind: "forgotten" }
+  /** Something changes that no other line shows, so nobody approves it without knowing. */
+  | { kind: "unseen" }
+  /** The course starts teaching a release, with the chapter it adds about what's new. */
+  | { chapter: { title: string; topics: string[] } | null; kind: "release"; name: string }
+  /** The whole lesson is written again; `why` is what changes for it. */
+  | { editedByCompany: boolean; kind: "rewrite"; why: string | null }
+  | {
+      description: string | null;
+      kind: "outline";
+      lessons: {
+        canDo: string | null;
+        description: string;
+        /** Empty when our AI writes it later, once the first person reaches it. */
+        items: LessonItem[];
+        /** How many screens `items` shows. */
+        screens: number;
+        title: string;
+      }[];
+      title: string | null;
+    };

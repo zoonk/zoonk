@@ -10,7 +10,7 @@ import {
   saveOutlineChapter,
 } from "../curriculum/save-outline-chapter";
 import { toNameKey } from "./product-keys";
-import { type WhatsNew } from "./release-advance";
+import { type WhatsNew } from "./release-comparison";
 import { whatsNewKey } from "./whats-new-key";
 
 function toWhatsNewKeys({
@@ -196,6 +196,7 @@ export async function saveWhatsNewChapter({
       language: course.language,
       ownerId: null,
       targetLanguage: null,
+      teamId: null,
     },
     workflowRunId,
   });

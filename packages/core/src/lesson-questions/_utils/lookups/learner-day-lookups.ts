@@ -3,6 +3,8 @@ import { type GoalTutorLookUpResult } from "@zoonk/ai/tasks/tutor/goal-tutor-loo
 import { type GoalTutorPage, type TutorLink } from "@zoonk/ai/tasks/tutor/goal-tutor-pages";
 import { prisma } from "@zoonk/db";
 import { getActivityDay } from "../../../learner/_utils/activity-day";
+import { findCountedGoals } from "../../../lesson-player/_utils/lesson-runs";
+import { sumBrainPower } from "../../../lesson-player/_utils/site-study";
 import { getWeeklyRecap } from "../../../milestones/get-weekly-recap";
 import { type WeekNumbers } from "../../../milestones/weekly-recap";
 import { toIsoDate } from "../../../plans/path/plan-date";
@@ -41,6 +43,28 @@ function getMissionTitle({ detail }: GoalMission): string | null {
   return detail?.title ?? detail?.chapterTitle ?? detail?.areaTitle ?? null;
 }
 
+/** With a company, only what was earned in the goals with it. */
+async function readBrainPower({ date, goal }: { date: Date; goal: Lookup["goal"] }) {
+  const { userId } = goal;
+  const goalIds = await findCountedGoals(prisma, goal);
+
+  if (goalIds) {
+    const [today, total] = await Promise.all([
+      sumBrainPower({ goalIds, localDate: date, userId }),
+      sumBrainPower({ goalIds, userId }),
+    ]);
+
+    return { today, total };
+  }
+
+  const [progress, day] = await Promise.all([
+    getUserProgress({ userId }),
+    prisma.dailyProgress.findUnique({ where: { userDate: { date, userId } } }),
+  ]);
+
+  return { today: day?.brainPowerEarned ?? 0, total: Number(progress?.totalBrainPower ?? 0) };
+}
+
 /** Reads only a saved day and never creates it. */
 export async function lookUpMissions({ goal, scope }: Lookup): Promise<GoalTutorLookUpResult> {
   const what = "missions";
@@ -48,10 +72,9 @@ export async function lookUpMissions({ goal, scope }: Lookup): Promise<GoalTutor
   const now = new Date();
   const date = getActivityDay({ finishedAt: now, goal });
 
-  const [next, progress, day] = await Promise.all([
+  const [next, brainPower] = await Promise.all([
     loadGoalNext({ goal, now }),
-    getUserProgress({ userId: goal.userId }),
-    prisma.dailyProgress.findUnique({ where: { userDate: { date, userId: goal.userId } } }),
+    readBrainPower({ date, goal }),
   ]);
 
   const missions = next ? await loadGoalMissions({ goal, next, now }) : [];
@@ -61,10 +84,7 @@ export async function lookUpMissions({ goal, scope }: Lookup): Promise<GoalTutor
   }
 
   return {
-    brainPower: {
-      today: day?.brainPowerEarned ?? 0,
-      total: Number(progress?.totalBrainPower ?? 0),
-    },
+    brainPower,
     date: toIsoDate(date),
     missions: missions
       .slice(0, MAX_MISSIONS)

@@ -3,18 +3,21 @@
 import { Badge } from "@zoonk/ui/components/badge";
 import { RadioGroup, RadioGroupItem, RadioGroupOption } from "@zoonk/ui/components/radio-group";
 import { cn } from "@zoonk/ui/lib/utils";
+import { type LucideIcon } from "lucide-react";
 import { CHOICE_ROW_CLASS } from "../onboarding/choice-list";
 import { CHOICE_GROUP_CLASS } from "../onboarding/choice-styles";
 import {
   ListRowBody,
   ListRowContent,
   ListRowDescription,
+  ListRowIcon,
   ListRowTitle,
   ListRowTrailing,
 } from "./list-group";
 
 export type RowChoice<Value extends string> = {
   description?: string;
+  icon?: LucideIcon;
   label: string;
   mark?: string;
   trailing?: React.ReactNode;
@@ -90,6 +93,11 @@ export function ChoiceRows<Value extends string>({
               stackOnPhone && "max-sm:gap-y-px max-sm:*:first:max-w-none max-sm:*:first:basis-full",
             )}
           >
+            {choice.icon && (
+              <ListRowIcon>
+                <choice.icon aria-hidden="true" />
+              </ListRowIcon>
+            )}
             <ListRowContent>
               <ChoiceTitle choice={choice} markRoom={markRoom} />
               {choice.description && <ListRowDescription>{choice.description}</ListRowDescription>}

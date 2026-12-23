@@ -2,9 +2,9 @@ import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getLearningProfileCacheTag } from "../cache/tags";
+import { getLearnerScope, goalsOf } from "../learner/_utils/learner-scope";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { changeSaying } from "../profile/sayings/_utils/saying-writes";
-import { getSession } from "../users/get-session";
 import { applyTeachingChange } from "./figures/apply-teaching-change";
 import { toTeachingChangeView, toTutorFigureView } from "./figures/teaching-change-view";
 import {
@@ -23,9 +23,9 @@ export async function decideTeachingChange({
   changeId: string;
   decision: TeachingChangeDecision;
 }): Promise<Outcome> {
-  const session = await getSession();
+  const learner = await getLearnerScope();
 
-  if (!session) {
+  if (!learner) {
     return { status: "unauthorized" };
   }
 
@@ -33,12 +33,12 @@ export async function decideTeachingChange({
     return { status: "notFound" };
   }
 
-  const userId = session.user.id;
+  const { userId } = learner;
 
   const result = await writeLearnerChange<Outcome>({ userId }, async (tx) => {
     const found = await tx.teachingChange.findFirst({
       include: { figure: true, question: { select: { libraryStepId: true } } },
-      where: { goal: { userId }, id: changeId, question: { thread: { userId } }, userId },
+      where: { goal: goalsOf(learner), id: changeId, question: { thread: { userId } }, userId },
     });
 
     const figure = toTutorFigureView(found?.figure ?? null);

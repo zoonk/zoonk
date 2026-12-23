@@ -19,6 +19,7 @@ import {
   getPlacementQuickFormat,
 } from "../learner/placement/placement-quick-format";
 import { getWritingSkillIds } from "../learner/writing-skills";
+import { type ContentOwner } from "../library/_utils/content-organization";
 import { fitsExamChoice, fitsExamOptions } from "../library/exams/exam-choice-format";
 import {
   type LearnerExamBlueprint,
@@ -30,6 +31,8 @@ import {
   ITEM_WRITING_SKILL_SELECT,
   type ItemWritingSkill,
 } from "../library/items/item-writing-skill";
+import { loadQuestionBank } from "../library/items/load-question-bank";
+import { type QuestionBank, getQuestionOwner } from "../library/items/question-bank";
 import { loadUsedSituations } from "../library/items/used-situations";
 import { loadSkillPrerequisites } from "../library/skills/skill-prerequisites";
 import { parsePlanGraph, parsePlanSettings } from "../plans/path/plan-state";
@@ -81,7 +84,11 @@ async function readPickedSkillIds({
 /** `tap` is a low-guess tap question (`isLowGuessTap`): match pairs, an order or a select-all. */
 export type PlacementItemFormat = PlacementQuickFormat | "tap";
 
-export type PlacementItemPick = PlacementItemSkill & { needsQuick: boolean; tapsNeeded: number };
+export type PlacementItemPick = PlacementItemSkill & {
+  contentOwner: ContentOwner;
+  needsQuick: boolean;
+  tapsNeeded: number;
+};
 
 export type PlacementItemPicks = {
   prioritySkillIds: string[];
@@ -112,6 +119,7 @@ type SkillRow = Omit<PlacementItemSkill, "exam" | "usedSituations"> & { items: S
 
 /** Questions incompatible with the goal's current format or option count do not satisfy coverage. */
 function toPick({
+  bank,
   coversQuick,
   coversTap,
   exam,
@@ -120,6 +128,7 @@ function toPick({
   writesQuick,
   writesTaps,
 }: {
+  bank: QuestionBank;
   coversQuick: (item: SkillItem) => boolean;
   coversTap: (item: SkillItem) => boolean;
   exam: PlacementItemExam | null;
@@ -141,6 +150,7 @@ function toPick({
 
   return {
     audience: row.audience,
+    contentOwner: getQuestionOwner(bank, row.id),
     country: row.country,
     description: row.description,
     exam,
@@ -152,6 +162,7 @@ function toPick({
     ownerId: row.ownerId,
     tapsNeeded,
     targetLanguage: row.targetLanguage,
+    visibility: row.visibility,
   };
 }
 
@@ -204,6 +215,7 @@ async function loadPlacementPicks({
       kind: true,
       language: true,
       plan: { select: { graph: true, settings: true } },
+      primaryCourseId: true,
       targetLanguage: true,
       userId: true,
     },
@@ -215,6 +227,7 @@ async function loadPlacementPicks({
 
   const course = goal?.kind === "learn" && forPlacement;
 
+  const bank = await loadQuestionBank({ goal, graph: parsePlanGraph(goal?.plan?.graph) });
   const probes = course && wantsPlacementQuestions(goal) ? await readCourseProbes(goal) : null;
 
   const picked =
@@ -222,7 +235,7 @@ async function loadPlacementPicks({
       ? probes.ids
       : await readPickedSkillIds({ forPlacement, goal, nonObjectiveSkillIds, skillIds });
 
-  return { course, goal, picked, probes };
+  return { bank, course, goal, picked, probes };
 }
 
 /** Workflow bridge: goalId must come from the authenticated boundary. formats narrows generation; exceptAnswered excludes seen questions from coverage. */
@@ -246,7 +259,7 @@ export async function pickPlacementItemSkills({
   quickNeeded?: number;
   skillIds?: string[];
 }): Promise<PlacementItemPicks> {
-  const { goal, course, picked, probes } = await loadPlacementPicks({
+  const { bank, goal, course, picked, probes } = await loadPlacementPicks({
     forPlacement,
     goalId,
     skillIds,
@@ -295,7 +308,7 @@ export async function pickPlacementItemSkills({
       items: {
         select: { content: true, examBlueprintId: true, format: true },
         where: {
-          ...getItemAudienceFilter({ examBlueprintId: blueprint?.id ?? null }),
+          ...getItemAudienceFilter({ bank, examBlueprintId: blueprint?.id ?? null }),
           ...getUnansweredFilter({ exceptAnswered, forPlacement, goal }),
         },
       },
@@ -303,7 +316,7 @@ export async function pickPlacementItemSkills({
     where: { id: { in: picked } },
   });
 
-  const rules = { coversQuick, coversTap, exam, writesQuick, writesTaps };
+  const rules = { bank, coversQuick, coversTap, exam, writesQuick, writesTaps };
 
   const picks = picked
     .map((id) => skills.find((row) => row.id === id))
@@ -311,6 +324,7 @@ export async function pickPlacementItemSkills({
     .filter((pick) => pick !== null);
 
   const usedSituations = await loadUsedSituations({
+    bank,
     examBlueprintId: blueprint?.id,
     includeMockReserve: true,
     skillIds: picks.map((pick) => pick.id),

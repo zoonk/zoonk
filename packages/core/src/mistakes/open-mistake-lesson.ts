@@ -8,13 +8,16 @@ import { headers } from "next/headers";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getLearnerModelCacheTag } from "../cache/tags";
 import { inLearnerScript } from "../language/reading-script/_utils/learner-script";
+import { getLearnerScope } from "../learner/_utils/learner-scope";
+import { type ContentOwner, LIBRARY_OWNER } from "../library/_utils/content-organization";
 import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
+import { companyBank } from "../library/items/question-bank";
 import { CURRENT_STEPS } from "../library/lessons/lesson-versions";
 import { ensureQuickLessons } from "../library/quick-lessons/quick-lessons";
 import { SECOND_TAKE_KEY_WHERE } from "../library/second-takes/second-take-identity";
 import { createSkill } from "../library/skills/create-skill";
-import { getSession } from "../users/get-session";
-import { visibleMistakeWhere } from "./_utils/visible-mistake";
+import { getMistakeOwner, loadMistakeOwners } from "./_utils/mistake-owners";
+import { mistakesOf, visibleMistakeWhere } from "./_utils/visible-mistake";
 import { type MistakeLesson, findMistakeLessons, getMistakeLessonPlace } from "./mistake-lessons";
 import { readMistakeReplay } from "./mistake-replay";
 import { type MistakeSnapshot, readMistakeSnapshot } from "./mistake-snapshot";
@@ -41,8 +44,15 @@ function topicName(question: string) {
   return `${prefix.replace(/\s+\S*$/u, "").trimEnd()}…`;
 }
 
-async function quickLesson(skillId: string): Promise<MistakeLesson | null> {
-  const lessons = await ensureQuickLessons({ skillIds: [skillId] });
+async function quickLesson(
+  skillId: string,
+  contentOwner: ContentOwner = LIBRARY_OWNER,
+): Promise<MistakeLesson | null> {
+  const lessons = await ensureQuickLessons({
+    bank: companyBank(contentOwner),
+    skillIds: [skillId],
+  });
+
   const lesson = lessons.get(skillId);
   return lesson ? { id: lesson.lessonId, title: lesson.title } : null;
 }
@@ -118,6 +128,7 @@ async function lessonFromSnapshot({
         replay?.kind === "lesson"
           ? replay.lesson.targetLanguage
           : (mistake.attempt?.targetLanguage ?? null),
+      teamId: null,
     },
     mistake.id,
   );
@@ -146,9 +157,9 @@ export async function openMistakeLesson(
 ): Promise<
   { status: "ready"; lesson: MistakeLesson } | { status: "notFound" } | { status: "unauthorized" }
 > {
-  const session = await getSession();
+  const learner = await getLearnerScope();
 
-  if (!session) {
+  if (!learner) {
     return { status: "unauthorized" };
   }
 
@@ -156,7 +167,7 @@ export async function openMistakeLesson(
     return { status: "notFound" };
   }
 
-  const userId = session.user.id;
+  const { userId } = learner;
 
   const mistake = await prisma.mistake.findFirst({
     select: {
@@ -170,7 +181,7 @@ export async function openMistakeLesson(
       snapshot: true,
       step: { select: { lessonId: true } },
     },
-    where: { ...visibleMistakeWhere, id: mistakeId, userId },
+    where: { ...visibleMistakeWhere, ...mistakesOf(learner), id: mistakeId },
   });
 
   if (!mistake) {
@@ -209,8 +220,11 @@ export async function openMistakeLesson(
       })
     : null;
 
+  const owners = await loadMistakeOwners({ mistakeIds: [mistake.id], userId });
+
   const lesson =
-    (skill && (await quickLesson(skill.id))) ?? (await lessonFromSnapshot({ mistake, userId }));
+    (skill && (await quickLesson(skill.id, getMistakeOwner(owners, mistake.id)))) ??
+    (await lessonFromSnapshot({ mistake, userId }));
 
   if (!lesson) {
     return { status: "notFound" };

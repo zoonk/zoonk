@@ -1,23 +1,23 @@
 import "server-only";
+import { getLearnerScope } from "../learner/_utils/learner-scope";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
-import { getSession } from "../users/get-session";
 import { getPracticeAnswerScope } from "./_utils/practice-answer-scope";
 import { practiceScopeKey, roundPlace, roundSteps } from "./_utils/practice-round";
 import { startPracticeRound } from "./_utils/start-practice-round";
 import { type MistakePlaceInput } from "./contract";
 
 export async function updateMistakePracticePlace(input: MistakePlaceInput) {
-  const session = await getSession();
+  const learner = await getLearnerScope();
 
-  if (!session) {
+  if (!learner) {
     return { status: "unauthorized" as const };
   }
 
-  const userId = session.user.id;
+  const { userId } = learner;
   const { draft, mistakeId, roundId } = input;
 
   if (draft) {
-    const scope = await getPracticeAnswerScope({ ...input, userId });
+    const scope = await getPracticeAnswerScope({ ...input, learner });
 
     if (
       !scope ||

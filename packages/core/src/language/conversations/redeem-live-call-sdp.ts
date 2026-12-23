@@ -72,12 +72,15 @@ async function prepareCreation({
   connectionId,
   conversationId,
   isGuest,
+  organizationId,
   providers,
   userId,
 }: {
   connectionId: string;
   conversationId: string;
   isGuest: boolean;
+  /** The company whose site the call starts on. */
+  organizationId?: string;
   providers: readonly LiveCallProvider[];
   userId: string;
 }): Promise<Prepared> {
@@ -89,7 +92,9 @@ async function prepareCreation({
       transaction.liveCallConnection.findFirst({
         where: { conversationId, id: connectionId, userId },
       }),
-      transaction.languageConversation.findFirst({ where: { id: conversationId, userId } }),
+      transaction.languageConversation.findFirst({
+        where: { id: conversationId, ...(organizationId && { goal: { organizationId } }), userId },
+      }),
       readCallNote({ conversationId, now, transaction, userId }),
     ]);
 
@@ -305,6 +310,7 @@ export async function redeemLiveCallSdp({
     connectionId,
     conversationId,
     isGuest: viewer.isGuest,
+    organizationId: viewer.organizationId,
     providers,
     userId: viewer.userId,
   });

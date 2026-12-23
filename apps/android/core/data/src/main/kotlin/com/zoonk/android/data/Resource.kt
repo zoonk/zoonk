@@ -92,8 +92,9 @@ class Resource<T : Any> internal constructor(
      * Marks it stale: refetched now if a screen shows it, otherwise on its next [load]. A read on its
      * way may predate the write, so it's dropped, and a call waiting for it waits for a new read. A
      * write can bring back what wasn't found (a moved challenge's Undo), so a not-found is dropped.
+     * Without [rereadsWhileShown], a screen showing it keeps what it shows until it's opened again.
      */
-    fun invalidate() {
+    fun invalidate(rereadsWhileShown: Boolean = true) {
         isInvalidated = true
         fresh.value = LoadState.Idle
         if (request == null && stored.value == LoadState.Idle) return
@@ -102,7 +103,7 @@ class Resource<T : Any> internal constructor(
             stored.value = LoadState.Idle
             revision++
         }
-        if (isShown && canRequest) scope.launch { run() }
+        if (rereadsWhileShown && isShown && canRequest) scope.launch { run() }
     }
 
     /** Doesn't count as fresh, unlike [replace]. */

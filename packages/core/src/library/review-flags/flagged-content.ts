@@ -1,11 +1,19 @@
 import "server-only";
-import { type ContentAudience, type ItemFormat, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type ContentAudience,
+  type ContentReviewFlagWhereInput,
+  type ItemFormat,
+  type TransactionClient,
+  prisma,
+} from "@zoonk/db";
+import { findFullCompanies } from "../../brands/billing/full-bills";
 import {
   type StatuteArticleText,
   isStatuteSource,
   splitStatuteArticles,
   toStatuteShortName,
 } from "../../exams/statutes/statute-articles";
+import { WRITTEN_BY_COMPANY } from "../lessons/company-written";
 import { type FlaggedItemRewrite, listFlaggedItemRewrites } from "./flagged-items";
 
 const MAX_FLAGGED_LESSONS = 10;
@@ -138,6 +146,33 @@ async function toDrillGroups({
   );
 }
 
+/**
+ * A company's lessons wait while its limit is full, and leave this run's places to the others. One it
+ * wrote itself is never written over unasked.
+ */
+async function listFlaggedLessons(openFlags: ContentReviewFlagWhereInput) {
+  const flagged = {
+    NOT: [{ organization: { hiddenFrom: { isNot: null } } }, WRITTEN_BY_COMPANY],
+    contentStatus: "completed" as const,
+    reviewFlags: { some: openFlags },
+  };
+
+  const owners = await prisma.lesson.findMany({
+    distinct: ["organizationId"],
+    select: { organizationId: true },
+    where: { ...flagged, organizationId: { not: null } },
+  });
+
+  const full = await findFullCompanies(owners.flatMap((owner) => owner.organizationId ?? []));
+
+  return prisma.lesson.findMany({
+    orderBy: { updatedAt: "asc" },
+    select: { id: true },
+    take: MAX_FLAGGED_LESSONS,
+    where: { ...flagged, OR: [{ organizationId: null }, { organizationId: { notIn: [...full] } }] },
+  });
+}
+
 /** Internal workflow bridge for the daily sweep and admin API. */
 export async function prepareFlaggedContent({
   flagIds,
@@ -154,12 +189,7 @@ export async function prepareFlaggedContent({
   };
 
   const [lessons, keys] = await Promise.all([
-    prisma.lesson.findMany({
-      orderBy: { updatedAt: "asc" },
-      select: { id: true },
-      take: MAX_FLAGGED_LESSONS,
-      where: { contentStatus: "completed", reviewFlags: { some: openFlags } },
-    }),
+    listFlaggedLessons(openFlags),
     prisma.item.groupBy({
       by: ["sourceId", "sourceCitation", "format"],
       orderBy: [
