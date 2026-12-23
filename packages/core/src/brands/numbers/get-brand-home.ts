@@ -8,9 +8,10 @@ import { type LearningWeek, countWeeklyFinishers } from "./_utils/weekly-learner
 export type { LearningWeek } from "./_utils/weekly-learners";
 
 /** What the company's team reads first: what to answer next, and how many people are learning. */
-export async function getBrandHome(
-  organizationId?: string,
-): Promise<
+export async function getBrandHome({
+  organizationId,
+  timeZone,
+}: { organizationId?: string; timeZone?: string } = {}): Promise<
   | BrandRefusal
   | {
       status: "ready";
@@ -31,7 +32,7 @@ export async function getBrandHome(
 
   const [topProblem, weeks] = await Promise.all([
     findTopProblem(reader.organizationId),
-    countWeeklyFinishers({ now, organizationId: reader.organizationId }),
+    countWeeklyFinishers({ now, organizationId: reader.organizationId, timeZone }),
   ]);
 
   return { status: "ready", subscribed: reader.subscribed, topProblem, weeks };

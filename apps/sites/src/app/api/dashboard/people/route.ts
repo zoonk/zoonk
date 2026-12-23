@@ -1,4 +1,6 @@
 import { type ExportedPerson, openPeopleFile } from "@zoonk/core/brands/people/export-people";
+import { getLearnerClock } from "@zoonk/learner-web/lib/learner/learner-clock";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 
 const HEADER = ["name", "email", "username", "learning", "lessons_finished", "follows", "since"];
 
@@ -17,7 +19,7 @@ function csvLine(fields: string[]): string {
   return `${fields.map((field) => csvField(field)).join(",")}\r\n`;
 }
 
-function personLine(person: ExportedPerson): string {
+function personLine(person: ExportedPerson, timeZone: string): string {
   return csvLine([
     person.name,
     person.email,
@@ -25,12 +27,14 @@ function personLine(person: ExportedPerson): string {
     person.learning ? (person.learning.title ?? "A personal plan") : "",
     String(person.lessons),
     person.follows ? "yes" : "no",
-    person.joinedAt.toISOString().slice(0, "2000-01-01".length),
+    getDateInTimeZone({ date: person.joinedAt, timeZone })
+      .toISOString()
+      .slice(0, "2000-01-01".length),
   ]);
 }
 
 /** Written as it's read, so a long list never sits whole in memory. */
-function csvFile(people: AsyncGenerator<ExportedPerson>) {
+function csvFile(people: AsyncGenerator<ExportedPerson>, timeZone: string) {
   const encoder = new TextEncoder();
 
   return new ReadableStream<Uint8Array>({
@@ -42,7 +46,7 @@ function csvFile(people: AsyncGenerator<ExportedPerson>) {
         return;
       }
 
-      controller.enqueue(encoder.encode(personLine(next.value)));
+      controller.enqueue(encoder.encode(personLine(next.value, timeZone)));
     },
     start(controller) {
       controller.enqueue(encoder.encode(csvLine(HEADER)));
@@ -59,7 +63,9 @@ export async function GET(request: Request) {
     return new Response(null, { status: 404 });
   }
 
-  return new Response(csvFile(opened.people), {
+  const { timeZone } = await getLearnerClock();
+
+  return new Response(csvFile(opened.people, timeZone), {
     headers: {
       "cache-control": "private, no-store",
       "content-disposition": `attachment; filename="${opened.slug}-people.csv"`,

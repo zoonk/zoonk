@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { type Page, type Route } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
@@ -142,4 +143,104 @@ test("never puts a late AI answer over what someone typed meanwhile", async ({
   await request.press("Enter");
 
   await expect(line).toHaveText("The old suggestion");
+});
+
+test.describe("in São Paulo at 23:00, when it's tomorrow in UTC", () => {
+  test.use({ timezoneId: "America/Sao_Paulo" });
+
+  test("dates what happened on the reader's own day, and says when it's undone", async ({
+    page,
+    visitSite,
+  }) => {
+    const { answer, cookie, host, organization, owner } = await ownCompany();
+    const organizationId = organization.id;
+    const lessonId = answer.lessons[0]?.lesson.id ?? "";
+    const at = new Date("2026-05-15T02:00:00Z");
+    const courseId = answer.course.id;
+
+    await Promise.all([
+      prisma.course.update({ data: { title: "After" }, where: { id: courseId } }),
+      prisma.contentFix.create({
+        data: {
+          batchId: randomUUID(),
+          changes: [
+            {
+              fields: [{ after: "After", before: "Before", field: "title" }],
+              id: courseId,
+              model: "Course",
+              op: "set",
+              roots: {},
+            },
+          ],
+          createdAt: at,
+          decidedAt: at,
+          effects: [],
+          media: [],
+          organizationId,
+          proposerClientId: "dashboard",
+          proposerId: owner.id,
+          reason: "",
+          status: "applied",
+          unit: "course",
+          unitId: courseId,
+        },
+      }),
+      prisma.contentFix.create({
+        data: {
+          batchId: randomUUID(),
+          changes: [
+            {
+              fields: [{ after: "New lesson name", before: "Old lesson name", field: "title" }],
+              id: lessonId,
+              model: "Lesson",
+              op: "set",
+              roots: {},
+            },
+          ],
+          createdAt: at,
+          decidedAt: at,
+          effects: [],
+          media: [],
+          organizationId,
+          proposerClientId: "dashboard",
+          proposerId: owner.id,
+          reason: "",
+          status: "applied",
+          unit: "lesson",
+          unitId: lessonId,
+        },
+      }),
+      prisma.brandPerson.create({
+        data: { consentedAt: at, createdAt: at, organizationId, userId: owner.id },
+      }),
+    ]);
+
+    const origin = await visitSite({ cookie, host });
+    await page.goto(`${origin}/dashboard`);
+
+    await page.goto(`${origin}/dashboard/courses/${courseId}/${lessonId}`);
+
+    await expect(page.getByText("May 14")).toBeVisible();
+
+    await page.goto(`${origin}/dashboard/people/${owner.id}`);
+
+    await expect(page.getByText("May 14, 2026")).toBeVisible();
+
+    await page.goto(`${origin}/dashboard/changes`);
+
+    await expect(page.getByText("May 14")).toHaveCount(2);
+    await expect(page.getByText("May 15")).toHaveCount(0);
+
+    const course = page.getByRole("link", { name: /After/u });
+
+    await expect(course).toBeVisible();
+
+    await page
+      .locator("[data-slot=list-row-with-action]")
+      .filter({ has: course })
+      .getByRole("button", { name: "Undo" })
+      .click();
+
+    await expect(page.locator("[data-slot=toast-title]")).toHaveText("Undone");
+  });
 });

@@ -42,7 +42,7 @@ export async function getReviewWords(): Promise<ReviewWords> {
       customersKnow: t("What customers already know"),
       description: t("Description"),
       example: t("Example answer"),
-      explorer: t("Activity on your page"),
+      explorer: t("Something to play with"),
       language: t("Language"),
       name: t("Name"),
       origin: t({

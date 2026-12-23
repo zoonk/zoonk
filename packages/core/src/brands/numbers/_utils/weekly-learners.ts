@@ -1,5 +1,6 @@
 import { prisma, sql } from "@zoonk/db";
-import { DAYS_PER_WEEK, MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
+import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { lessonEventsSeenBySql } from "../../_utils/team-only";
 
 const WEEKS = 8;
@@ -11,19 +12,20 @@ function toDay(date: Date): string {
   return date.toISOString().slice(0, "2000-01-01".length);
 }
 
-function getDayBefore(now: Date, days: number): string {
-  return toDay(new Date(toUTCMidnight(now).getTime() - days * MS_PER_DAY));
+/** `timeZone` is where the person reading is, so the last day is their today. */
+type Counting = { now: Date; organizationId: string; timeZone?: string };
+
+function getDayBefore({ now, timeZone = "UTC" }: Pick<Counting, "now" | "timeZone">, days: number) {
+  return toDay(new Date(getDateInTimeZone({ date: now, timeZone }).getTime() - days * MS_PER_DAY));
 }
 
-type Counting = { now: Date; organizationId: string };
-
 /** Only what people do with the company: a goal of theirs on zoonk.com is never counted. */
-function companyEvents({ now, organizationId, weeks }: Counting & { weeks: number }) {
+function companyEvents({ organizationId, weeks, ...clock }: Counting & { weeks: number }) {
   return sql`
     FROM goals goal
     JOIN learning_events event ON event.user_id = goal.user_id AND event.goal_id = goal.id
     WHERE goal.organization_id = ${organizationId}::uuid
-      AND event.local_date > ${getDayBefore(now, weeks * DAYS_PER_WEEK)}::date
+      AND event.local_date > ${getDayBefore(clock, weeks * DAYS_PER_WEEK)}::date
   `;
 }
 
@@ -32,15 +34,15 @@ function companyEvents({ now, organizationId, weeks }: Counting & { weeks: numbe
  * last. A lesson's day is its learner's own, which east of UTC can already be tomorrow.
  */
 export async function countWeeklyFinishers({
-  now,
   organizationId,
   seesTeam = true,
+  ...clock
 }: Counting & { seesTeam?: boolean }): Promise<LearningWeek[]> {
   const rows = await prisma.$queryRaw<{ people: number; weeksAgo: number }[]>`
     SELECT
-      greatest(0, ${getDayBefore(now, 0)}::date - event.local_date) / ${DAYS_PER_WEEK}::int AS "weeksAgo",
+      greatest(0, ${getDayBefore(clock, 0)}::date - event.local_date) / ${DAYS_PER_WEEK}::int AS "weeksAgo",
       count(DISTINCT event.user_id)::int AS people
-    ${companyEvents({ now, organizationId, weeks: WEEKS })}
+    ${companyEvents({ ...clock, organizationId, weeks: WEEKS })}
       AND event.kind = 'lesson'
       AND event.ended_at IS NOT NULL
       ${lessonEventsSeenBySql({ seesTeam })}
@@ -54,16 +56,16 @@ export async function countWeeklyFinishers({
 
     return {
       people: byAge.get(weeksAgo) ?? 0,
-      startsOn: getDayBefore(now, (weeksAgo + 1) * DAYS_PER_WEEK - 1),
+      startsOn: getDayBefore(clock, (weeksAgo + 1) * DAYS_PER_WEEK - 1),
     };
   });
 }
 
 /** Everyone who studied with the company in the last seven days, finished or not. */
-export async function countRecentLearners({ now, organizationId }: Counting): Promise<number> {
+export async function countRecentLearners(counting: Counting): Promise<number> {
   const [row] = await prisma.$queryRaw<{ people: number }[]>`
     SELECT count(DISTINCT event.user_id)::int AS people
-    ${companyEvents({ now, organizationId, weeks: 1 })}
+    ${companyEvents({ ...counting, weeks: 1 })}
   `;
 
   return row?.people ?? 0;

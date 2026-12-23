@@ -7,7 +7,7 @@ import { Button } from "@zoonk/ui/components/button";
 import { Input } from "@zoonk/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useProtectedAction } from "../use-protected-action";
 import { ROLES, useRoleWords } from "./role-words";
 
@@ -17,6 +17,7 @@ const EXAMPLE = "leo@example.com";
 export function InviteForm() {
   const t = useExtracted();
   const roles = useRoleWords();
+  const canId = useId();
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<BrandRole>("member");
   const { ask, pending } = useProtectedAction();
@@ -25,24 +26,24 @@ export function InviteForm() {
     <PageSection>
       <PageSectionTitle>{t("Invite someone")}</PageSectionTitle>
       <form
-        className="flex flex-col gap-2"
+        className="flex flex-col gap-3"
         onSubmit={(event) => {
           event.preventDefault();
           ask(() => requestProtectedAction({ input: { email, role }, kind: "inviteMember" }));
         }}
       >
-        <div className="flex flex-wrap gap-2">
-          <Input
-            aria-label={t("Email")}
-            autoComplete="off"
-            className="min-w-48 flex-1"
-            onChange={(event) => setEmail(event.target.value)}
-            placeholder={EXAMPLE}
-            required
-            type="email"
-            value={email}
-          />
+        <Input
+          aria-label={t("Email")}
+          autoComplete="off"
+          onChange={(event) => setEmail(event.target.value)}
+          placeholder={EXAMPLE}
+          required
+          type="email"
+          value={email}
+        />
+        <div className="flex items-center gap-3">
           <NativeSelect
+            aria-describedby={canId}
             aria-label={t("Role")}
             onChange={(event) =>
               setRole(ROLES.find((name) => name === event.target.value) ?? "member")
@@ -55,11 +56,13 @@ export function InviteForm() {
               </NativeSelectOption>
             ))}
           </NativeSelect>
+          <p className="text-muted-foreground min-w-0 flex-1 text-sm" id={canId}>
+            {roles[role].can}
+          </p>
           <Button busy={pending} disabled={!email} type="submit" variant="outline">
             {t("Invite")}
           </Button>
         </div>
-        <p className="text-muted-foreground text-sm">{roles[role].can}</p>
       </form>
     </PageSection>
   );

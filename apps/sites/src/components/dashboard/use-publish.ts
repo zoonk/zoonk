@@ -62,7 +62,11 @@ export function usePublish() {
             ? t("Someone changed it since, so it stays.")
             : toWords(answer?.status),
         );
+
+        return;
       }
+
+      showSuccessToast(t({ description: "A change someone took back later.", message: "Undone" }));
     });
   }
 

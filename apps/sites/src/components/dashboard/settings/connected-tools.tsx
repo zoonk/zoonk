@@ -1,3 +1,4 @@
+import { getViewerDay } from "@/lib/viewer-day";
 import { type BrandConnection } from "@zoonk/core/brands/connections/list-connections";
 import {
   ListGroup,
@@ -9,19 +10,19 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { AIToolIcon } from "@zoonk/ui/components/ai-tool-icon";
-import { getExtracted, getFormatter } from "next-intl/server";
+import { getExtracted } from "next-intl/server";
 import { DisconnectTool } from "./disconnect-tool";
 import { getConnectionKind } from "./tool-kinds";
 
 /** The tools that can reach the company now: which, whose, and since when they've been quiet. */
 export async function ConnectedTools({ connections }: { connections: BrandConnection[] }) {
-  const [t, format] = await Promise.all([getExtracted(), getFormatter()]);
-  const today = format.dateTime(new Date(), { dateStyle: "short" });
+  const [t, day] = await Promise.all([getExtracted(), getViewerDay()]);
+  const today = day(new Date(), { dateStyle: "short" });
 
   const toLastUse = (date: Date) =>
-    format.dateTime(date, { dateStyle: "short" }) === today
+    day(date, { dateStyle: "short" }) === today
       ? t("Last used today")
-      : t("Last used {date}", { date: format.dateTime(date, { day: "numeric", month: "short" }) });
+      : t("Last used {date}", { date: day(date, { day: "numeric", month: "short" }) });
 
   return (
     <PageSection>

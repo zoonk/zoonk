@@ -54,7 +54,7 @@ function MemberMenu({ member }: { member: Member }) {
       >
         <EllipsisIcon aria-hidden="true" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56">
+      <DropdownMenuContent align="end" className="w-72">
         {ROLES.filter((role) => role !== member.role).map((role) => (
           <DropdownMenuItem
             key={role}
@@ -64,7 +64,10 @@ function MemberMenu({ member }: { member: Member }) {
               )
             }
           >
-            {t("Make {role}", { role: roles[role].name })}
+            <span className="flex flex-col">
+              {t("Make {role}", { role: roles[role].name })}
+              <span className="text-muted-foreground text-xs">{roles[role].can}</span>
+            </span>
           </DropdownMenuItem>
         ))}
         <DropdownMenuSeparator />
