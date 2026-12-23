@@ -72,6 +72,7 @@
   "files": [
     { "path": "Configuration/Debug.xcconfig" },
     { "path": "Configuration/Release.xcconfig" },
+    { "path": "Configuration/Shared.xcconfig" },
     {
       "kind": "group",
       "name": "UI Test Resources",

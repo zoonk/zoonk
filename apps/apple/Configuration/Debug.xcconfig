@@ -1,3 +1,4 @@
+#include "Shared.xcconfig"
 PRODUCT_BUNDLE_IDENTIFIER = com.zoonk.dev
 INFOPLIST_FILE = Zoonk/Info-Debug.plist
 GOOGLE_IOS_CLIENT_ID = 435450998434-jr43cdf8s72g9mkpqe8smh8dclqaqtq2.apps.googleusercontent.com
