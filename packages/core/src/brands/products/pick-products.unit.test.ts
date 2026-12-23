@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { MAX_DESCRIBED_PRODUCTS, MAX_NAMED_PRODUCTS, pickProducts } from "./pick-products";
+import { pickProducts } from "./pick-products";
+
+const MOST_DESCRIBED = 40;
+const MOST_NAMED = 400;
 
 const KINDS = ["Lamp", "Mirror", "Curtain", "Rug", "Shelf", "Basket", "Vase", "Cushion"];
 const ROOMS = ["kitchen", "hallway", "bedroom", "office", "garden", "bathroom"];
@@ -25,7 +28,7 @@ function pick(words: string, product: { description?: string; line?: string; nam
 
 describe(pickProducts, () => {
   it("reads every product of a company with few, in the page's order", () => {
-    const few = catalog.slice(0, MAX_DESCRIBED_PRODUCTS);
+    const few = catalog.slice(0, MOST_DESCRIBED);
 
     expect(pickProducts({ products: few, words: "anything" })).toStrictEqual({
       described: few,
@@ -52,9 +55,9 @@ describe(pickProducts, () => {
     ],
   ])("finds the last of hundreds by %s, and reads no more than fit", (_, words, product) => {
     expect(pick(words, product)).toStrictEqual({
-      described: MAX_DESCRIBED_PRODUCTS,
+      described: MOST_DESCRIBED,
       found: true,
-      named: MAX_NAMED_PRODUCTS,
+      named: MOST_NAMED,
     });
   });
 

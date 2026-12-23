@@ -2,11 +2,11 @@ import { normalizeString } from "@zoonk/utils/string";
 import { type CompanyProduct } from "./list-company-products";
 
 /** Read with the line that says what each does. */
-export const MAX_DESCRIBED_PRODUCTS = 40;
+const MAX_DESCRIBED_PRODUCTS = 40;
 /** The page's first ones always are, so a need in words no product uses still meets what sells most. */
 const FIRST_PRODUCTS = 10;
 /** Read by name alone, which says "Tubeless kit" to someone with a flat tire though no word matches. */
-export const MAX_NAMED_PRODUCTS = 400;
+const MAX_NAMED_PRODUCTS = 400;
 
 const PIECE_LENGTH = 3;
 /** One character carries a whole word there, so three together rarely repeat. */
