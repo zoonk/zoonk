@@ -5,7 +5,7 @@ import { chapterLessonFixture, lessonSkillFixture } from "@zoonk/testing/fixture
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { workInSchool } from "../access/work-in-school";
-import { seededId } from "../seed/write-school";
+import { seededId } from "../seed/seeded-ids";
 import { loadGivenLesson, toLessonContent } from "../work/given-lesson";
 import { toJson } from "../work/to-json";
 

@@ -8,14 +8,8 @@ import { workInSchool } from "../access/work-in-school";
 import { toAskedQuestion } from "../work/asked-question";
 import { pinLesson } from "../work/give-lesson";
 import { toJson } from "../work/to-json";
-import {
-  type SeededAdult,
-  type SeededSchool,
-  seededClassId,
-  seededId,
-  seededPersonId,
-  seededSubjectId,
-} from "./write-school";
+import { seededClassId, seededId, seededPersonId, seededSubjectId } from "./seeded-ids";
+import { type SeededAdult, type SeededSchool } from "./write-school";
 
 /** A sixth grade's math class follows a course, and its teacher gave the first lesson. */
 export async function seedClassLesson({

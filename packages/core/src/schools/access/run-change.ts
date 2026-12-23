@@ -134,13 +134,57 @@ function toRefusal(error: unknown): Outcome {
   throw error;
 }
 
-type Asking = { capability: ChangeCapability; key?: string; reader: SchoolReader; sent: unknown };
+/**
+ * Whether this person may make this change now, with nothing made. For what has to happen before it and
+ * outside it, such as storing a file: the change itself checks again.
+ */
+export async function checkChange({
+  capability,
+  reader,
+  sent,
+}: {
+  capability: ChangeCapability;
+  reader: SchoolReader;
+  sent: unknown;
+}): Promise<Outcome> {
+  const prepared = capability.prepare(sent);
 
-export function runChange(input: Asking): Promise<Outcome> {
-  return runWithAiClosed(() => prepareAndSave(input));
+  if (prepared.status === "invalid") {
+    return prepared;
+  }
+
+  const needed = prepared.needsSecondStep;
+  const isPast = await isPastSecondStep({ capability, needed, reader });
+  const read = reader.schools.map(({ id }) => id);
+
+  const found = await openSchools({ read, writes: false }, ({ db }) =>
+    findAllowed({
+      asked: toAsked(capability),
+      db,
+      now: new Date(),
+      reader,
+      target: prepared.target,
+    }),
+  );
+
+  if (!found) {
+    return NOT_FOUND;
+  }
+
+  return isPast ? { data: null, status: "ready" } : { status: "secondStepNeeded" };
 }
 
-async function prepareAndSave({ capability, key, reader, sent }: Asking): Promise<Outcome> {
+async function makeChange({
+  capability,
+  key,
+  reader,
+  sent,
+}: {
+  capability: ChangeCapability;
+  key?: string;
+  reader: SchoolReader;
+  sent: unknown;
+}): Promise<Outcome> {
   const prepared = capability.prepare(sent);
 
   if (prepared.status === "invalid") {
@@ -165,4 +209,9 @@ async function prepareAndSave({ capability, key, reader, sent }: Asking): Promis
   }
 
   return outcome;
+}
+
+/** With every way to a model closed, unless the school's own gate opens it inside. */
+export function runChange(input: Parameters<typeof makeChange>[0]): Promise<Outcome> {
+  return runWithAiClosed(() => makeChange(input));
 }

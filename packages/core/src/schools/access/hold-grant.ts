@@ -6,6 +6,9 @@ import { type FoundTarget } from "./targets";
 /**
  * Whether the reason someone may do this still stands, kept as it is until the change is saved. So ending a
  * role waits for the write that began before it, and no write begins after it.
+ *
+ * One person's changes take turns here. Sharing the row instead would deadlock two of them that go on to
+ * change it, as a parent's own request on their child does.
  */
 export async function holdGrant({
   db,
@@ -21,7 +24,7 @@ export async function holdGrant({
   if (grant.audience === "staff") {
     const roles = await db.$queryRaw<unknown[]>`
       SELECT id FROM school_roles WHERE id = ${grant.from.roleId}::uuid
-        AND (ends_at IS NULL OR ends_at > (clock_timestamp() AT TIME ZONE 'UTC')) FOR SHARE`;
+        AND (ends_at IS NULL OR ends_at > (clock_timestamp() AT TIME ZONE 'UTC')) FOR NO KEY UPDATE`;
 
     return roles.length > 0;
   }
@@ -29,21 +32,21 @@ export async function holdGrant({
   if (grant.audience === "recipient") {
     const guardians = await db.$queryRaw<unknown[]>`
       SELECT id FROM guardians WHERE adult_id = ${grant.personId}::uuid AND child_id = ${target.personId}::uuid
-        AND (may_see OR gets_messages) FOR SHARE`;
+        AND (may_see OR gets_messages) FOR NO KEY UPDATE`;
 
     return target.personId === null || guardians.length > 0;
   }
 
   if (grant.audience === "family") {
     const guardians = await db.$queryRaw<unknown[]>`
-      SELECT id FROM guardians WHERE id = ${grant.from.guardianId}::uuid AND may_see FOR SHARE`;
+      SELECT id FROM guardians WHERE id = ${grant.from.guardianId}::uuid AND may_see FOR NO KEY UPDATE`;
 
     return guardians.length > 0;
   }
 
   const enrollments = await db.$queryRaw<unknown[]>`
     SELECT id FROM enrollments WHERE id = ANY (${grant.from.enrollmentIds}::uuid[])
-      AND (ends_on IS NULL OR ends_on >= ${day}::date) FOR SHARE`;
+      AND (ends_on IS NULL OR ends_on >= ${day}::date) FOR NO KEY UPDATE`;
 
   return enrollments.length > 0;
 }

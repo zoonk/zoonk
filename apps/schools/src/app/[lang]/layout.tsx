@@ -27,14 +27,16 @@ export const instant = {
         { name: "__Secure-better-auth.session_token", value: null },
         { name: "better-auth.session_token", value: null },
         { name: "tz", value: null },
+        // A child's or a family's own session, and the school someone had open last.
+        { name: "__Host-zoonk-school", value: null },
+        { name: "zoonk-current-school", value: null },
       ],
       headers: [
         ["host", "schools.zoonk.com"],
         ["x-vercel-ip-timezone", null],
-        // A student's session in the phone app. In a browser it's a cookie, read from the whole header.
-        ["x-zoonk-school-session", null],
         // Every session read looks for it, and only a company's site has it.
         ["x-zoonk-site", null],
+        ["x-zoonk-school-session", null],
       ],
       params: { assignmentId: "sample", lang: "en" },
       searchParams: {},

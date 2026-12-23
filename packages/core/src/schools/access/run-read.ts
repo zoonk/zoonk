@@ -168,6 +168,7 @@ async function runList({
   });
 }
 
+/** Nothing a school's code runs reaches a model, unless the school's own gate opens it inside. */
 export function runRead({
   capability,
   reader,

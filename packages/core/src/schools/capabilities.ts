@@ -7,7 +7,7 @@ import {
   leaveNetwork,
   removeSchoolFromNetwork,
 } from "./schools/join-network";
-import { changeSchoolLook, seeSchoolLook } from "./schools/school-look";
+import { changeSchoolCrest, changeSchoolLook, seeSchoolLook } from "./schools/school-look";
 import {
   answerGivenLesson,
   finishLesson,
@@ -26,6 +26,7 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   addSchoolToNetwork,
   answerGivenLesson,
   askToCorrectAlert,
+  changeSchoolCrest,
   changeSchoolLook,
   finishLesson,
   joinNetwork,
