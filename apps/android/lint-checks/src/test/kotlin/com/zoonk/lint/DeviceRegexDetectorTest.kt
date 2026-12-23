@@ -22,10 +22,11 @@ class DeviceRegexDetectorTest : LintDetectorTest() {
                 val leading = Regex("^${'$'}SPACE+\\P{IsHan}")
                 val raw = Regex(""${'"'}(?!\p{IsLatin})""${'"'})
                 val flag = Regex("(?U)\\w+")
+                val flags = Regex("(?iU:\\w+)")
                 """,
                 ).indented(),
             ).run()
-            .expectErrorCount(4)
+            .expectErrorCount(5)
     }
 
     fun testPatternsBothEnginesAcceptAreClean() {

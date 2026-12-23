@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.activities.listening
 
-import android.Manifest
 import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -8,6 +7,7 @@ import com.zoonk.android.feature.activities.music.MusicAudio
 import com.zoonk.android.feature.activities.music.MusicClock
 import com.zoonk.android.feature.activities.music.MusicInstrument
 import com.zoonk.android.feature.activities.music.MusicSound
+import com.zoonk.android.feature.audio.grantMicrophone
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
@@ -23,12 +23,7 @@ class InstrumentListeningDeviceTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
 
     @Before
-    fun grantMicrophone() {
-        InstrumentationRegistry.getInstrumentation().uiAutomation.grantRuntimePermission(
-            context.packageName,
-            Manifest.permission.RECORD_AUDIO,
-        )
-    }
+    fun allowMicrophone() = grantMicrophone()
 
     private fun microphoneThread() = Thread.getAllStackTraces().keys.firstOrNull { it.name == "InstrumentListening" }
 

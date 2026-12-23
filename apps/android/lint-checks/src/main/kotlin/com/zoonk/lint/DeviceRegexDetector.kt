@@ -39,8 +39,8 @@ class DeviceRegexDetector :
         }
 
     companion object {
-        /** `\p{Is…}`, negated or with its backslash escaped, and the `(?U)` flag. */
-        private val JVM_ONLY = Regex("""\\[pP]\{Is|\(\?U\)""")
+        /** `\p{Is…}`, negated or with its backslash escaped, and the `U` flag. */
+        private val JVM_ONLY = Regex("""\\[pP]\{Is|\(\?[a-z]*U""")
 
         val ISSUE: Issue =
             Issue.create(
