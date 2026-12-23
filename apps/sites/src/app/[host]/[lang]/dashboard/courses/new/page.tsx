@@ -1,4 +1,5 @@
 import { CourseBox } from "@/components/dashboard/courses/course-box";
+import { OwnAIRow } from "@/components/dashboard/courses/own-ai-row";
 import { PeopleAskFor } from "@/components/dashboard/courses/people-ask-for";
 import { DashboardChildPage } from "@/components/dashboard/dashboard-page";
 import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
@@ -20,7 +21,10 @@ async function NewCourse() {
   return (
     <>
       {subscribed ? (
-        <CourseBox />
+        <div className="flex flex-col gap-4">
+          <CourseBox />
+          <OwnAIRow />
+        </div>
       ) : (
         <SubscribeInvite isMain isOwner={person.role === "owner"} reason="edit" />
       )}

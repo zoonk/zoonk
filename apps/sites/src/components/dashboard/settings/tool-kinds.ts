@@ -7,3 +7,10 @@ export function getConnectionKind({
 }: Pick<BrandConnection, "address" | "kind">): AIToolKind | null {
   return kind === "cli" ? "commandLine" : findAIToolKind(address ? [address] : []);
 }
+
+/** The tools this person connected themselves; a teammate's works only for the teammate. */
+export function getOwnToolKinds(connections: readonly BrandConnection[], personId: string) {
+  return connections
+    .filter((connection) => connection.person.id === personId)
+    .map((connection) => getConnectionKind(connection));
+}
