@@ -1,0 +1,88 @@
+// What a customer agreed with our team and pays outside Stripe, for every product sold that way. The plan
+// itself is a `Subscription`, as one paid by card is.
+
+/// Which product they asked about. One company can have several, each with its own contract.
+enum ContractProduct {
+  schools
+}
+
+/// Whether it's running, over or still to start is read from its days.
+enum ContractState {
+  asked
+  agreed
+  declined
+}
+
+enum ContractPriceUnit {
+  /// One amount for everybody, from the first day to the last.
+  everyone
+  /// For each person, each month.
+  personMonth
+}
+
+/// From "talk to us" to over. Agreeing something new makes another one and shortens this, so the old one stays.
+model OrganizationContract {
+  id             String            @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  product        ContractProduct
+  state          ContractState     @default(asked)
+  /// Who signs. Null while someone we have no organization for only asked to talk.
+  organizationId String?           @map("organization_id") @db.Uuid
+  organization   Organization?     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  /// The signer's own organizations it covers, such as a network's schools. Empty means all of them.
+  coveredIds     String[]          @map("covered_ids") @db.Uuid
+  /// What they told us when they asked to talk.
+  askedFor       String?           @map("asked_for")
+  contactName    String?           @map("contact_name")
+  contactRole    String?           @map("contact_role")
+  contactEmail   String?           @map("contact_email")
+  contactPhone   String?           @map("contact_phone")
+  /// How many were agreed. A number to compare with, never a lock.
+  people         Int?
+  /// In the currency's smallest unit. Null for a trial.
+  price          BigInt?
+  priceUnit      ContractPriceUnit @default(everyone) @map("price_unit")
+  currency       String?           @db.VarChar(3)
+  startsOn       DateTime?         @map("starts_on") @db.Date
+  /// Its last day. The day before `startsOn` when it was replaced before it started.
+  endsOn         DateTime?         @map("ends_on") @db.Date
+  payHow         String?           @map("pay_how")
+  /// Null when it's paid at once.
+  payEveryMonths Int?              @map("pay_every_months") @db.SmallInt
+  orderNumber    String?           @map("order_number")
+  fileUrl        String?           @map("file_url")
+  fileName       String?           @map("file_name")
+  notes          String?
+  subscriptionId String?           @unique @map("subscription_id") @db.Uuid
+  subscription   Subscription?     @relation(fields: [subscriptionId], references: [id], onDelete: Restrict)
+  /// The staff accounts that gave it, and that ended it before its last day.
+  givenById      String?           @map("given_by_id") @db.Uuid
+  givenAt        DateTime?         @map("given_at")
+  endedById      String?           @map("ended_by_id") @db.Uuid
+  endedAt        DateTime?         @map("ended_at")
+  endedWhy       String?           @map("ended_why")
+  createdAt      DateTime          @default(now()) @map("created_at")
+  updatedAt      DateTime          @default(now()) @updatedAt @map("updated_at")
+  payments       ContractPayment[]
+
+  @@index([organizationId])
+  @@index([product, createdAt], map: "organization_contracts_asked_idx", where: raw("state = 'asked'"))
+  @@map("organization_contracts")
+}
+
+model ContractPayment {
+  id         String               @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  contractId String               @map("contract_id") @db.Uuid
+  contract   OrganizationContract @relation(fields: [contractId], references: [id], onDelete: Restrict)
+  dueOn      DateTime             @map("due_on") @db.Date
+  /// In the contract's currency, in its smallest unit. Null until what was used is counted.
+  amount     BigInt?
+  paidOn     DateTime?            @map("paid_on") @db.Date
+  /// The staff account that said it came.
+  saidById   String?              @map("said_by_id") @db.Uuid
+  createdAt  DateTime             @default(now()) @map("created_at")
+  updatedAt  DateTime             @default(now()) @updatedAt @map("updated_at")
+
+  @@unique([contractId, dueOn], name: "contractDue")
+  @@index([dueOn], map: "contract_payments_open_idx", where: raw("paid_on IS NULL"))
+  @@map("contract_payments")
+}

@@ -197,13 +197,13 @@ model Verification {
 }
 
 model Organization {
-  id               String               @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  id               String                 @id @default(dbgenerated("uuidv7()")) @db.Uuid
   name             String
   slug             String
   logo             String?
-  createdAt        DateTime             @default(now()) @map("created_at")
+  createdAt        DateTime               @default(now()) @map("created_at")
   metadata         String?
-  kind             String               @default("brand")
+  kind             String                 @default("brand")
   /// The registrable domain of the official site research fetched (vercel.com), measured from the
   /// fetched address and never taken from model output. Only core writes it, never Better Auth.
   domain           String?
@@ -214,7 +214,7 @@ model Organization {
   invitations      Invitation[]
   courses          Course[]
   products         Product[]
-  stripeCustomerId String?              @map("stripe_customer_id")
+  stripeCustomerId String?                @map("stripe_customer_id")
   words            Word[]
   sentences        Sentence[]
   chapters         Chapter[]
@@ -228,8 +228,8 @@ model Organization {
   brandSite        BrandSite?
   brandDomain      BrandDomain?
   brandClaims      BrandClaimDispute[]
-  brandHandovers   BrandHandover[]      @relation("handovers")
-  hiddenFrom       BrandHandover?       @relation("hiddenCompany")
+  brandHandovers   BrandHandover[]        @relation("handovers")
+  hiddenFrom       BrandHandover?         @relation("hiddenCompany")
   brandPages       BrandPage[]
   brandPeople      BrandPerson[]
   brandProblems    BrandProblem[]
@@ -238,6 +238,7 @@ model Organization {
   brandPeriods     BrandPeriod[]
   brandGuestSpend  BrandGuestSpendDay[]
   school           School?
+  contracts        OrganizationContract[]
 
   @@unique([slug])
   @@unique([domain])
@@ -276,41 +277,42 @@ model Invitation {
 }
 
 model Subscription {
-  id                     String               @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  id                     String                @id @default(dbgenerated("uuidv7()")) @db.Uuid
   plan                   String
-  provider               SubscriptionProvider @default(stripe)
-  referenceId            String               @map("reference_id") @db.Uuid
-  stripeCustomerId       String?              @map("stripe_customer_id")
-  stripeSubscriptionId   String?              @map("stripe_subscription_id")
-  status                 String?              @default("incomplete")
-  periodStart            DateTime?            @map("period_start")
-  periodEnd              DateTime?            @map("period_end")
-  trialStart             DateTime?            @map("trial_start")
-  trialEnd               DateTime?            @map("trial_end")
-  cancelAtPeriodEnd      Boolean?             @default(false) @map("cancel_at_period_end")
-  cancelAt               DateTime?            @map("cancel_at")
-  canceledAt             DateTime?            @map("canceled_at")
-  endedAt                DateTime?            @map("ended_at")
+  provider               SubscriptionProvider  @default(stripe)
+  referenceId            String                @map("reference_id") @db.Uuid
+  stripeCustomerId       String?               @map("stripe_customer_id")
+  stripeSubscriptionId   String?               @map("stripe_subscription_id")
+  status                 String?               @default("incomplete")
+  periodStart            DateTime?             @map("period_start")
+  periodEnd              DateTime?             @map("period_end")
+  trialStart             DateTime?             @map("trial_start")
+  trialEnd               DateTime?             @map("trial_end")
+  cancelAtPeriodEnd      Boolean?              @default(false) @map("cancel_at_period_end")
+  cancelAt               DateTime?             @map("cancel_at")
+  canceledAt             DateTime?             @map("canceled_at")
+  endedAt                DateTime?             @map("ended_at")
   seats                  Int?
-  billingInterval        String?              @map("billing_interval")
-  stripeScheduleId       String?              @map("stripe_schedule_id")
+  billingInterval        String?               @map("billing_interval")
+  stripeScheduleId       String?               @map("stripe_schedule_id")
   /// Apple's originalTransactionId or Google Play's purchase token, required by a database check:
   /// one Zoonk owner per subscription.
-  providerSubscriptionId String?              @map("provider_subscription_id")
-  providerTransactionId  String?              @map("provider_transaction_id")
-  providerProductId      String?              @map("provider_product_id")
-  providerEnvironment    String?              @map("provider_environment")
+  providerSubscriptionId String?               @map("provider_subscription_id")
+  providerTransactionId  String?               @map("provider_transaction_id")
+  providerProductId      String?               @map("provider_product_id")
+  providerEnvironment    String?               @map("provider_environment")
   /// Rejects delayed notifications and concurrent stale updates.
-  providerSignedAt       DateTime?            @map("provider_signed_at")
-  providerEventId        String?              @map("provider_event_id")
+  providerSignedAt       DateTime?             @map("provider_signed_at")
+  providerEventId        String?               @map("provider_event_id")
   /// Google Play refunds a purchase left unacknowledged for three days, so a pending one is checked again within hours. Null for other stores.
-  providerAcknowledged   Boolean?             @map("provider_acknowledged")
+  providerAcknowledged   Boolean?              @map("provider_acknowledged")
   /// Database checks keep it equal to `referenceId` for Apple and Google; its cascade closes
   /// notification races during account deletion.
-  userId                 String?              @map("user_id") @db.Uuid
-  user                   User?                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId                 String?               @map("user_id") @db.Uuid
+  user                   User?                 @relation(fields: [userId], references: [id], onDelete: Cascade)
   brandPeriods           BrandPeriod[]
   schoolContract         SchoolContract?
+  contract               OrganizationContract?
 
   @@unique([provider, providerSubscriptionId])
   @@index([referenceId])
