@@ -236,6 +236,20 @@ describe("a plan given by contract", () => {
     ).resolves.toStrictEqual({ contractId: first.id, status: "given" });
   });
 
+  it("never lets one place's plan stop the one its whole network has", async () => {
+    const family = await makeFamily(2);
+    const [place = ""] = family.placeIds;
+    await signAndGive({ family, sent: agreed() });
+
+    const network = await prisma.subscription.findFirstOrThrow({
+      where: { referenceId: family.headId },
+    });
+
+    await expect(
+      signAndGive({ family, organizationId: place, sent: agreed({ stops: [network.id] }) }),
+    ).resolves.toMatchObject({ status: "coversOthers" });
+  });
+
   it("lets two contracts of one signer run together when they cover different places", async () => {
     const family = await makeFamily(2);
     const [first = "", second = ""] = family.placeIds;
