@@ -118,7 +118,7 @@ export const euOfficeSafety: Requirement = {
         es: "Alguien de la empresa, o un servicio externo",
         fr: "Une personne de l’entreprise, ou un service extérieur",
         it: "Una persona dell’azienda, o un servizio esterno",
-        pl: "Ktoś z firmy albo zewnętrzna usługa",
+        pl: "Ktoś z firmy albo firma zewnętrzna",
         pt: "Alguém da empresa, ou um serviço externo",
       },
       words: {
