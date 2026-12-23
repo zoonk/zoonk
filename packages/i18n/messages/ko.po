@@ -2107,6 +2107,13 @@ msgctxt "Yt-2KP"
 msgid "{count, plural, one {# character left} other {# characters left}}"
 msgstr "{count, plural, other {남은 글자 수: #개}}"
 
+#. Part of the text the learner posts: how many lessons they studied. %1$s is the number.
+#. Ends the row "Then: Picking dividend payers": how many lessons it has.
+#. A calendar day's value for a day the learner studied without finishing a lesson.
+msgctxt "Yvq_iZ"
+msgid "{count, plural, one {{arg1} lesson} other {{arg1} lessons}}"
+msgstr "{count, plural, other {레슨 {arg1}개}}"
+
 #. VoiceOver action on a step to order
 #. Moves a corner down
 msgctxt "Yx6LnQ"
@@ -2950,6 +2957,12 @@ msgstr "레슨을 불러올 수 없어요"
 msgctxt "lq483T"
 msgid "Study reminder"
 msgstr "학습 알림"
+
+#. Under a company's job, before someone makes a plan to get ready for it. The value is its name.
+#. Under a company's job, before someone makes a plan to get ready for it. %1$s is its name.
+msgctxt "lw9dJQ"
+msgid "{arg1} can see that you’re preparing."
+msgstr "{arg1}에서 준비 중인 것을 확인할 수 있어요."
 
 msgctxt "m1MxQW"
 msgid "Lessons on the way"

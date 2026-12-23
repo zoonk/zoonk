@@ -12,8 +12,7 @@ export async function ToolExample() {
           {t({
             description:
               "An example of what a company asks its own AI, such as Claude, about its Zoonk page.",
-            message:
-              "Add our new return policy to the course. And what did customers struggle with this week?",
+            message: "Add our new return policy to the course.",
           })}
         </BubbleContent>
       </Bubble>
@@ -21,9 +20,8 @@ export async function ToolExample() {
         <BubbleContent>
           {t({
             description:
-              "The AI's answer: it lists what customers struggled with (not shown), and the return policy waits for someone on the company's team.",
-            message:
-              "Here’s what they got stuck on. The new policy goes on your page once your team approves it.",
+              "The AI's answer: the return policy it wrote waits for someone on the company's team.",
+            message: "Done. It goes on your page once your team approves it.",
           })}
         </BubbleContent>
       </Bubble>

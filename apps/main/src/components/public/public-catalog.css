@@ -1219,17 +1219,13 @@
     margin-top: calc(22 * var(--u));
   }
 
-  & i {
-    display: grid;
-    place-items: center;
-    width: calc(40 * var(--u));
-    height: calc(40 * var(--u));
+  & em {
+    padding: calc(11 * var(--u)) calc(16 * var(--u));
     border-radius: calc(12 * var(--u));
     background: var(--st-go);
-
-    & svg {
-      color: var(--st-go-ink);
-    }
+    font-style: normal;
+    font-weight: 500;
+    color: var(--st-go-ink);
   }
 }
 

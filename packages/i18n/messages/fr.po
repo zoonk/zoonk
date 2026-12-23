@@ -2107,6 +2107,13 @@ msgctxt "Yt-2KP"
 msgid "{count, plural, one {# character left} other {# characters left}}"
 msgstr "{count, plural, many {# caractères restants} one {# caractère restant} other {# caractères restants}}"
 
+#. Part of the text the learner posts: how many lessons they studied. %1$s is the number.
+#. Ends the row "Then: Picking dividend payers": how many lessons it has.
+#. A calendar day's value for a day the learner studied without finishing a lesson.
+msgctxt "Yvq_iZ"
+msgid "{count, plural, one {{arg1} lesson} other {{arg1} lessons}}"
+msgstr "{count, plural, one {{arg1} leçon} many {{arg1} leçons} other {{arg1} leçons}}"
+
 #. VoiceOver action on a step to order
 #. Moves a corner down
 msgctxt "Yx6LnQ"
@@ -2950,6 +2957,12 @@ msgstr "Leçon indisponible"
 msgctxt "lq483T"
 msgid "Study reminder"
 msgstr "Rappel d’étude"
+
+#. Under a company's job, before someone makes a plan to get ready for it. The value is its name.
+#. Under a company's job, before someone makes a plan to get ready for it. %1$s is its name.
+msgctxt "lw9dJQ"
+msgid "{arg1} can see that you’re preparing."
+msgstr "{arg1} peut voir que tu te prépares."
 
 msgctxt "m1MxQW"
 msgid "Lessons on the way"

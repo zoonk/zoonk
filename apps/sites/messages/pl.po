@@ -1599,15 +1599,17 @@ msgctxt "jncShN"
 msgid "{count, plural, one {# preparing} other {# preparing}}"
 msgstr "{count, plural, one {# osoba się przygotowuje} few {# osoby się przygotowują} many {# osób się przygotowuje} other {# osoby się przygotowuje}}"
 
+#. Under the switch “Pay for applicants’ lessons” when it's on: what the company pays. {ai} is an estimate that says so, such as “About $0.60”.
 #: src/components/dashboard/jobs/jobs-options.tsx
-msgctxt "ORxsRu"
-msgid "You pay for AI usage and finished lessons."
-msgstr "Płacisz za użycie AI i ukończone lekcje."
+msgctxt "8-vGvD"
+msgid "{lesson} for each finished lesson. {ai} for each new one."
+msgstr "{lesson} za każdą ukończoną lekcję. {ai} za każdą nową."
 
+#. The same line for someone who can turn the switch off but not on. {ai} is an estimate that says so, such as “About $0.60”.
 #: src/components/dashboard/jobs/jobs-options.tsx
-msgctxt "PZJpHV"
-msgid "You pay for AI usage and finished lessons. Only an owner can turn it back on."
-msgstr "Płacisz za użycie AI i ukończone lekcje. Tylko właściciel może ponownie to włączyć."
+msgctxt "C7H3yQ"
+msgid "{lesson} for each finished lesson. {ai} for each new one. Only an owner can turn it back on."
+msgstr "{lesson} za każdą ukończoną lekcję. {ai} za każdą nową. Tylko właściciel może ponownie włączyć tę opcję."
 
 #: src/components/dashboard/jobs/jobs-options.tsx
 msgctxt "H2f0D7"
@@ -1625,9 +1627,9 @@ msgid "Applicants pay for themselves"
 msgstr "Kandydaci płacą za siebie"
 
 #: src/components/dashboard/jobs/jobs-options.tsx
-msgctxt "R2j8wK"
-msgid "Your company pays for applicants"
-msgstr "Twoja firma płaci za kandydatów"
+msgctxt "rO8MVo"
+msgid "Pay for applicants’ lessons"
+msgstr "Płać za lekcje kandydatów do pracy"
 
 #: src/components/dashboard/jobs/jobs-page-form.tsx
 msgctxt "Grvdwy"
@@ -1816,15 +1818,16 @@ msgctxt "rbrahO"
 msgid "Close"
 msgstr "Zamknij"
 
+#. After a large number, on a company's list of people: how many use its page without having shared their name. Their names show here once they do.
+#: src/components/dashboard/no-people.tsx
+msgctxt "f4IJfV"
+msgid "{count, plural, one {person on your page hasn’t shared their name yet} other {people on your page haven’t shared their names yet}}"
+msgstr "{count, plural, one {osoba na twojej stronie nie podała jeszcze imienia} few {osoby na twojej stronie nie podały jeszcze imienia} many {osób na twojej stronie nie podało jeszcze imienia} other {osoby na twojej stronie nie podało jeszcze imienia}}"
+
 #: src/components/dashboard/no-people.tsx
 msgctxt "oFY_5s"
 msgid "People show here once they sign up on your page"
 msgstr "Osoby pojawiają się tutaj, gdy zarejestrują się na twojej stronie"
-
-#: src/components/dashboard/no-people.tsx
-msgctxt "ShVVYC"
-msgid "{count, plural, one {# person is trying it without sharing their name} other {# people are trying it without sharing their names}}"
-msgstr "{count, plural, one {# osoba korzysta ze strony bez udostępniania imienia} few {# osoby korzystają ze strony bez udostępniania imion} many {# osób korzysta ze strony bez udostępniania imion} other {# osoby korzysta ze strony bez udostępniania imion}}"
 
 #: src/components/dashboard/nothing-asked.tsx
 msgctxt "4O9-DE"
@@ -2147,15 +2150,15 @@ msgstr "{name} (ty)"
 
 #. An example of what a company asks its own AI, such as Claude, about its Zoonk page.
 #: src/components/dashboard/settings/tool-example.tsx
-msgctxt "-k0v4I"
-msgid "Add our new return policy to the course. And what did customers struggle with this week?"
-msgstr "Dodaj do kursu naszą nową politykę zwrotów. A z czym klienci mieli problem w tym tygodniu?"
+msgctxt "bDRylx"
+msgid "Add our new return policy to the course."
+msgstr "Dodaj do kursu nasze nowe zasady zwrotów."
 
-#. The AI's answer: it lists what customers struggled with (not shown), and the return policy waits for someone on the company's team.
+#. The AI's answer: the return policy it wrote waits for someone on the company's team.
 #: src/components/dashboard/settings/tool-example.tsx
-msgctxt "j8YcCd"
-msgid "Here’s what they got stuck on. The new policy goes on your page once your team approves it."
-msgstr "Oto, z czym mieli trudności klienci. Nowe zasady zwrotów pojawią się na stronie po zatwierdzeniu przez zespół."
+msgctxt "DmCI3E"
+msgid "Done. It goes on your page once your team approves it."
+msgstr "Gotowe. Pojawią się na twojej stronie, gdy twój zespół je zatwierdzi."
 
 #: src/components/dashboard/settings/tool-list.tsx
 msgctxt "sqZ1KN"

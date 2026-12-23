@@ -251,6 +251,12 @@ msgctxt "brandDemo.rWYmbM"
 msgid "People will be able to"
 msgstr "사람들이 할 수 있게 될 일"
 
+#. Starts writing a new course.
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.p1ih7d"
+msgid "Write it"
+msgstr "만들기"
+
 #. Over things a company's customers ask for, each finishing the sentence.
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.NHLtYW"
@@ -325,9 +331,9 @@ msgid "Search"
 msgstr "검색"
 
 #: src/demo/brand-frame.tsx
-msgctxt "brandDemo.mibtMa"
-msgid "Add a file or link"
-msgstr "파일 또는 링크 추가"
+msgctxt "brandDemo.UTU-oM"
+msgid "Build my plan"
+msgstr "내 계획 만들기"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.a9Ylns"

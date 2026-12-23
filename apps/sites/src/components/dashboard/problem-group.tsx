@@ -21,7 +21,7 @@ function ProblemRow({
   problem,
   waiting,
 }: {
-  most: number;
+  most: number | null;
   problem: ProblemSummary;
   waiting: boolean;
 }) {
@@ -33,13 +33,15 @@ function ProblemRow({
       <ListRowContent>
         <ListRowTitle lang={problem.language}>{problem.title}</ListRowTitle>
       </ListRowContent>
-      <Meter as="span" className="h-2 w-20 shrink-0 self-center bg-transparent sm:w-48 lg:w-80">
-        <MeterFill
-          as="span"
-          className={waiting ? "bg-success" : "bg-foreground/15"}
-          share={countAsks(problem) / most}
-        />
-      </Meter>
+      {most !== null && (
+        <Meter as="span" className="h-2 w-20 shrink-0 self-center bg-transparent sm:w-48 lg:w-80">
+          <MeterFill
+            as="span"
+            className={waiting ? "bg-success" : "bg-foreground/15"}
+            share={countAsks(problem) / most}
+          />
+        </Meter>
+      )}
       <ListRowTrailing className="min-w-8 justify-end">
         <span aria-hidden="true">{toNumber(countAsks(problem))}</span>
         <span className="sr-only">{asked}</span>
@@ -48,7 +50,7 @@ function ProblemRow({
   );
 }
 
-/** Problems of one kind with how often each came up, their bars on the scale `most` sets. */
+/** Problems of one kind with how often each came up, their bars on the scale `most` sets: null with nothing to compare. */
 export function ProblemGroup({
   list,
   most,
@@ -57,7 +59,7 @@ export function ProblemGroup({
   waiting = false,
 }: {
   list: ProblemList;
-  most: number;
+  most: number | null;
   title: string;
   toHref: (page: number) => string;
   waiting?: boolean;

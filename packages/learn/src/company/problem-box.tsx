@@ -1,7 +1,6 @@
 "use client";
 
-import { Button } from "@zoonk/ui/components/button";
-import { ArrowUpIcon, PaperclipIcon } from "lucide-react";
+import { PaperclipIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { EnterButton } from "../_components/enter-button";
 import { ComposerBox } from "../onboarding/entry/goal-box";
@@ -19,28 +18,17 @@ export const COMPANY_BOX_CLASSES = {
   say: "@xl:col-span-2 min-h-16 content-start sm:[&_:is(textarea,[data-slot=goal-example])]:text-xl",
 };
 
-/** A button with words where there's room, and an arrow on a phone. */
-export function CompanyBoxButton({ busy, label }: { busy: boolean; label: string }) {
+export function CompanyBoxButton({ busy, children }: { busy: boolean; children: React.ReactNode }) {
   return (
-    <>
-      <EnterButton
-        className="shrink-0 grow-0 basis-auto max-sm:hidden"
-        busy={busy}
-        enter="host"
-        size="lg"
-        type="submit"
-      >
-        {label}
-      </EnterButton>
-      <Button
-        aria-label={label}
-        busy={busy}
-        className="sm:hidden"
-        icon={<ArrowUpIcon aria-hidden="true" />}
-        size="icon-lg"
-        type="submit"
-      />
-    </>
+    <EnterButton
+      busy={busy}
+      className="shrink-0 grow-0 basis-auto"
+      enter="host"
+      size="lg"
+      type="submit"
+    >
+      {children}
+    </EnterButton>
   );
 }
 
@@ -80,12 +68,12 @@ export function ProblemBox({ box, example }: { box: ToolBoxState; example: strin
             size="lg"
           >
             <span className="text-muted-foreground flex items-center gap-1.5">
-              <PaperclipIcon aria-hidden="true" className="size-4 shrink-0" />
-              {t("Add a file or link")}
+              <PaperclipIcon aria-hidden="true" className="size-5 shrink-0 sm:size-4" />
+              <span className="max-sm:sr-only">{t("Add a file or link")}</span>
             </span>
           </Paperclip>
         )}
-        <CompanyBoxButton busy={box.sending} label={t("Build my plan")} />
+        <CompanyBoxButton busy={box.sending}>{t("Build my plan")}</CompanyBoxButton>
       </ComposerBox>
       <ToolNotices box={box} />
     </div>

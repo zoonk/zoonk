@@ -37,7 +37,9 @@ async function Problems({ searchParams }: Pick<Props, "searchParams">) {
     return <NothingAsked canManage={person.role !== "member"} />;
   }
 
-  const most = Math.max(...problems.map((problem) => countAsks(problem)));
+  const most =
+    problems.length > 1 ? Math.max(...problems.map((problem) => countAsks(problem))) : null;
+
   const pages = { answered: answered.page, waiting: waiting.page };
 
   return (

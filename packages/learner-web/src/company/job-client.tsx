@@ -6,7 +6,14 @@ import { buttonVariants } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { useLearnerSite } from "../components/learn/learner-site";
 import { CompanyHomeLink } from "./company-home-link";
-import { JobNote, JobWork, OpenJobsLink, PrepareAction, StopNote, useStartPlan } from "./job-plan";
+import {
+  ClosedJobNote,
+  JobNote,
+  JobWork,
+  OpenJobsLink,
+  PrepareAction,
+  useStartPlan,
+} from "./job-plan";
 
 function JobFacts({ job }: { job: BrandOpeningView }) {
   const t = useExtracted();
@@ -83,7 +90,15 @@ export function JobClient({
     <StepScreen
       actions={actions}
       mark={<CompanyHomeLink />}
-      note={stop && <StopNote stop={stop} />}
+      note={
+        isOpen && (
+          <JobNote
+            companyName={company?.name ?? ""}
+            isPaidByCompany={job.isPaidByCompany}
+            stop={stop}
+          />
+        )
+      }
       title={job.title}
     >
       <JobFacts job={job} />
@@ -94,7 +109,7 @@ export function JobClient({
           message: "What you’d do",
         })}
       />
-      <JobNote companyName={company?.name ?? ""} isOpen={isOpen} />
+      {!isOpen && <ClosedJobNote />}
     </StepScreen>
   );
 }

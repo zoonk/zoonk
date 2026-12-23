@@ -19,6 +19,7 @@ export function PlanPrices({
 
   return (
     <PriceRows
+      large
       rows={lines
         .map((line) => prices[line])
         .map(({ name, note, price }) => ({ amount: price, name, note }))}

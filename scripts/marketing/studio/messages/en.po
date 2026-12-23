@@ -251,6 +251,12 @@ msgctxt "brandDemo.rWYmbM"
 msgid "People will be able to"
 msgstr "People will be able to"
 
+#. Starts writing a new course.
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.p1ih7d"
+msgid "Write it"
+msgstr "Write it"
+
 #. Over things a company's customers ask for, each finishing the sentence.
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.NHLtYW"
@@ -325,9 +331,9 @@ msgid "Search"
 msgstr "Search"
 
 #: src/demo/brand-frame.tsx
-msgctxt "brandDemo.mibtMa"
-msgid "Add a file or link"
-msgstr "Add a file or link"
+msgctxt "brandDemo.UTU-oM"
+msgid "Build my plan"
+msgstr "Build my plan"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.a9Ylns"

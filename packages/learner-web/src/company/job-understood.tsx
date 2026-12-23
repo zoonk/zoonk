@@ -14,7 +14,14 @@ import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { useExtracted } from "next-intl";
 import { getPathname } from "../i18n/navigation";
 import { MENU_URLS } from "../lib/menu-urls";
-import { JobNote, JobWork, OpenJobsLink, PrepareAction, StopNote, useStartPlan } from "./job-plan";
+import {
+  ClosedJobNote,
+  JobNote,
+  JobWork,
+  OpenJobsLink,
+  PrepareAction,
+  useStartPlan,
+} from "./job-plan";
 
 /** A goal that names a job a company lists here: that job, with the plan everyone gets for it. */
 export function JobUnderstood({
@@ -33,7 +40,17 @@ export function JobUnderstood({
   return (
     <OnboardingColumn
       bar={
-        <OnboardingActions>
+        <OnboardingActions
+          note={
+            !closed && (
+              <JobNote
+                companyName={company.name}
+                isPaidByCompany={opening.isPaidByCompany}
+                stop={stop}
+              />
+            )
+          }
+        >
           <OnboardingSecondaryButton disabled={busy} onClick={onChange}>
             {t("Fix something")}
           </OnboardingSecondaryButton>
@@ -83,8 +100,7 @@ export function JobUnderstood({
           message: "They ask for",
         })}
       />
-      <JobNote companyName={company.name} isOpen={!closed} />
-      <StopNote stop={stop} />
+      {closed && <ClosedJobNote />}
     </OnboardingColumn>
   );
 }

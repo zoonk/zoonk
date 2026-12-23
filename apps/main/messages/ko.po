@@ -1740,9 +1740,9 @@ msgstr "카드 정보와 청구서를 열까요?"
 
 #. A company's owner agrees to pay for the lessons people take to get ready for its jobs.
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "V4okRF"
-msgid "Pay for the lessons of people who prepare for your jobs?"
-msgstr "채용 공고에 지원하려고 준비하는 사람들의 레슨 비용을 부담할까요?"
+msgctxt "D6GNlN"
+msgid "Pay for applicants’ lessons?"
+msgstr "지원자 레슨 비용을 부담할까요?"
 
 #. Under “Remove Ana from the team?”. One person, whose gender we don't know.
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
@@ -2537,6 +2537,7 @@ msgid "I want to"
 msgstr "하고 싶은 것"
 
 #: src/components/brands/company-box.tsx
+#: src/components/brands/company-scene.tsx
 #: src/components/public/goal-form.tsx
 msgctxt "publicGoal.UTU-oM"
 msgid "Build my plan"

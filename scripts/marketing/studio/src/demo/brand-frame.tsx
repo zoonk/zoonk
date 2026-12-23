@@ -3,10 +3,9 @@
 import { DemoLearnProvider } from "@/components/demo/demo-learn-provider";
 import { DEFAULT_BUDDY } from "@zoonk/core/profile/default-buddy";
 import { Buddy } from "@zoonk/ui/components/buddy";
-import { Button, buttonVariants } from "@zoonk/ui/components/button";
+import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import {
-  ArrowUpIcon,
   BookOpenIcon,
   EllipsisIcon,
   HomeIcon,
@@ -233,11 +232,14 @@ export function ProblemBox({
   example,
   label,
   photo,
+  submit,
   typed,
 }: {
   example?: string;
   label: string;
   photo?: string;
+  /** The button, where it isn't a visitor's "Build my plan". */
+  submit?: string;
   typed?: string;
 }) {
   const t = useExtracted("brandDemo");
@@ -258,13 +260,16 @@ export function ProblemBox({
         </span>
       )}
       <span className="flex items-center justify-between gap-2">
-        <Button className="text-muted-foreground -ml-2" size="bar" variant="ghost">
-          <PaperclipIcon aria-hidden="true" data-icon="inline-start" />
-          {t("Add a file or link")}
-        </Button>
-        <span className={buttonVariants({ size: "icon-bar" })}>
-          <ArrowUpIcon aria-hidden="true" />
+        <span
+          className={buttonVariants({
+            className: "text-muted-foreground -ml-2",
+            size: "icon-bar",
+            variant: "ghost",
+          })}
+        >
+          <PaperclipIcon aria-hidden="true" />
         </span>
+        <span className={buttonVariants({ size: "bar" })}>{submit ?? t("Build my plan")}</span>
       </span>
     </div>
   );

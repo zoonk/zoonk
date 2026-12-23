@@ -660,11 +660,17 @@ msgctxt "WxKZm2"
 msgid "Subscribe to prepare for this job."
 msgstr "Abbonati per prepararti per questo lavoro."
 
-#. Under a company's job, before someone makes a plan to get ready for it. {company} is its name.
+#. Over the button that makes a plan to get ready for a company's job, when the company pays for the lessons. {company} is its name.
 #: src/company/job-plan.tsx
-msgctxt "y0tMWD"
-msgid "{company} can see that you’re preparing."
-msgstr "{company} può vedere che ti stai preparando."
+msgctxt "KJhwyu"
+msgid "{company} pays for your lessons and will see that you’re preparing."
+msgstr "{company} paga le tue lezioni e vedrà che ti stai preparando."
+
+#. Over the button that makes a plan to get ready for a company's job. {company} is its name.
+#: src/company/job-plan.tsx
+msgctxt "t5-Gua"
+msgid "{company} will see that you’re preparing."
+msgstr "{company} vedrà che ti stai preparando."
 
 #. In a company's job that no longer takes applications.
 #: src/company/job-plan.tsx

@@ -1740,9 +1740,9 @@ msgstr "Otworzyć kartę i faktury?"
 
 #. A company's owner agrees to pay for the lessons people take to get ready for its jobs.
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "V4okRF"
-msgid "Pay for the lessons of people who prepare for your jobs?"
-msgstr "Czy opłacać lekcje osób przygotowujących się do pracy na stanowiskach w twojej firmie?"
+msgctxt "D6GNlN"
+msgid "Pay for applicants’ lessons?"
+msgstr "Opłacić lekcje kandydatów?"
 
 #. Under “Remove Ana from the team?”. One person, whose gender we don't know.
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
@@ -2537,6 +2537,7 @@ msgid "I want to"
 msgstr "Chcę"
 
 #: src/components/brands/company-box.tsx
+#: src/components/brands/company-scene.tsx
 #: src/components/public/goal-form.tsx
 msgctxt "publicGoal.UTU-oM"
 msgid "Build my plan"

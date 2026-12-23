@@ -18,10 +18,17 @@ export function BillCard() {
   const month = estimateBrandMonth({ finishedLessons: lessons, newLessons: NEW_LESSONS });
   const price = (cents: number) => formatPrice(cents, DEFAULT_CURRENCY, locale);
 
+  const about = (cents: number) =>
+    t({
+      description: "[price-estimate] An estimated amount on an example bill, such as “About $12”.",
+      message: "About {price}",
+      values: { price: price(cents) },
+    });
+
   const finished = t({
     description:
       "Over a slider on the prices page: how many lessons people finish in a month. {amount} is the same number, written the language's way.",
-    message: "{count, plural, one {{amount} lesson} other {{amount} lessons}}",
+    message: "{count, plural, one {{amount} finished lesson} other {{amount} finished lessons}}",
     values: {
       amount: new Intl.NumberFormat(getFormattingLocale(locale)).format(lessons),
       count: lessons,
@@ -75,14 +82,7 @@ export function BillCard() {
               values: { count: NEW_LESSONS },
             })}
           </dt>
-          <dd>
-            {t({
-              description:
-                "[price-estimate] An estimated amount on an example bill, such as “About $12”.",
-              message: "About {price}",
-              values: { price: price(month.ai) },
-            })}
-          </dd>
+          <dd>{about(month.ai)}</dd>
         </div>
         <div>
           <dt>
@@ -91,7 +91,7 @@ export function BillCard() {
               message: "A month",
             })}
           </dt>
-          <dd>{price(month.total)}</dd>
+          <dd>{about(month.total)}</dd>
         </div>
       </dl>
     </div>

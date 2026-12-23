@@ -131,8 +131,21 @@ export function PrepareAction({
   );
 }
 
-export function StopNote({ stop }: { stop: Stop | null }) {
+/** Over a job's actions: what starting means for the person, or what stopped it. */
+export function JobNote({
+  companyName,
+  isPaidByCompany,
+  stop,
+}: {
+  companyName: string;
+  isPaidByCompany: boolean;
+  stop: Stop | null;
+}) {
   const t = useExtracted();
+
+  if (stop?.kind === "error") {
+    return <GoalErrorMessage error={stop.error} />;
+  }
 
   if (stop?.kind === "subscribe") {
     return (
@@ -148,7 +161,23 @@ export function StopNote({ stop }: { stop: Stop | null }) {
     );
   }
 
-  return stop?.kind === "error" ? <GoalErrorMessage error={stop.error} /> : null;
+  return (
+    <p className="text-muted-foreground text-sm">
+      {isPaidByCompany
+        ? t({
+            description:
+              "Over the button that makes a plan to get ready for a company's job, when the company pays for the lessons. {company} is its name.",
+            message: "{company} pays for your lessons and will see that you’re preparing.",
+            values: { company: companyName },
+          })
+        : t({
+            description:
+              "Over the button that makes a plan to get ready for a company's job. {company} is its name.",
+            message: "{company} will see that you’re preparing.",
+            values: { company: companyName },
+          })}
+    </p>
+  );
 }
 
 /** What the job asks for, under the words that fit where it shows. */
@@ -171,23 +200,15 @@ export function JobWork({ asks, title }: { asks: readonly string[]; title: strin
   );
 }
 
-/** Said wherever a job is offered: who sees a plan for it, or that there's none to start anymore. */
-export function JobNote({ companyName, isOpen }: { companyName: string; isOpen: boolean }) {
+export function ClosedJobNote() {
   const t = useExtracted();
 
   return (
-    <p className="text-muted-foreground text-sm" role={isOpen ? undefined : "status"}>
-      {isOpen
-        ? t({
-            description:
-              "Under a company's job, before someone makes a plan to get ready for it. {company} is its name.",
-            message: "{company} can see that you’re preparing.",
-            values: { company: companyName },
-          })
-        : t({
-            description: "In a company's job that no longer takes applications.",
-            message: "This job is closed.",
-          })}
+    <p className="text-muted-foreground text-sm" role="status">
+      {t({
+        description: "In a company's job that no longer takes applications.",
+        message: "This job is closed.",
+      })}
     </p>
   );
 }

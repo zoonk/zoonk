@@ -76,7 +76,7 @@ export function CourseBox() {
             type="button"
             variant="ghost"
           >
-            {t("Add a file or link")}
+            <span className="max-sm:sr-only">{t("Add a file or link")}</span>
           </Button>
           <Toggle disabled={starting} onPressedChange={setTeamOnly} pressed={teamOnly}>
             <LockIcon aria-hidden="true" />
@@ -86,10 +86,9 @@ export function CourseBox() {
             })}
           </Toggle>
         </div>
-        <CompanyBoxButton
-          busy={starting}
-          label={t({ description: "Starts writing a new course.", message: "Write it" })}
-        />
+        <CompanyBoxButton busy={starting}>
+          {t({ description: "Starts writing a new course.", message: "Write it" })}
+        </CompanyBoxButton>
       </ComposerBox>
 
       {picking && (

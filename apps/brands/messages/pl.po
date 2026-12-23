@@ -58,11 +58,17 @@ msgctxt "QRccCM"
 msgid "Page not found"
 msgstr "Nie znaleziono strony"
 
+#. [price-estimate] An estimated amount on an example bill, such as “About $12”.
+#: src/components/bill-card.tsx
+msgctxt "bill.1eqIqz"
+msgid "About {price}"
+msgstr "Około {price}"
+
 #. Over a slider on the prices page: how many lessons people finish in a month. {amount} is the same number, written the language's way.
 #: src/components/bill-card.tsx
-msgctxt "bill.09rv1I"
-msgid "{count, plural, one {{amount} lesson} other {{amount} lessons}}"
-msgstr "{count, plural, one {{amount} lekcja} few {{amount} lekcje} many {{amount} lekcji} other {{amount} lekcji}}"
+msgctxt "bill.XgyReP"
+msgid "{count, plural, one {{amount} finished lesson} other {{amount} finished lessons}}"
+msgstr "{count, plural, one {{amount} ukończona lekcja} few {{amount} ukończone lekcje} many {{amount} ukończonych lekcji} other {{amount} ukończonej lekcji}}"
 
 #. Names the slider that changes an example month's bill, for screen readers.
 #: src/components/bill-card.tsx
@@ -87,12 +93,6 @@ msgstr "Ukończone lekcje"
 msgctxt "bill.DlAML4"
 msgid "AI, for {count, plural, one {# new lesson} other {# new lessons}}"
 msgstr "AI, za {count, plural, one {# nową lekcję} few {# nowe lekcje} many {# nowych lekcji} other {# nowej lekcji}}"
-
-#. [price-estimate] An estimated amount on an example bill, such as “About $12”.
-#: src/components/bill-card.tsx
-msgctxt "bill.1eqIqz"
-msgid "About {price}"
-msgstr "Około {price}"
 
 #. On an example bill, beside the month's total.
 #: src/components/bill-card.tsx

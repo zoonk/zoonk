@@ -124,7 +124,7 @@ async function getWordsByKind(): Promise<WordsByKind> {
       title: t({
         description:
           "A company's owner agrees to pay for the lessons people take to get ready for its jobs.",
-        message: "Pay for the lessons of people who prepare for your jobs?",
+        message: "Pay for applicants’ lessons?",
       }),
     }),
     removeMember: ({ email, name }) => ({

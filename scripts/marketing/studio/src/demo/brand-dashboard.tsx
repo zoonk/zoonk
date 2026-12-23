@@ -251,6 +251,7 @@ export function NewCoursePage() {
             "Starts the sentence a company finishes to ask for a course: “People will be able to schedule meetings across time zones”.",
           message: "People will be able to",
         })}
+        submit={t({ description: "Starts writing a new course.", message: "Write it" })}
       />
       <PageSection>
         <PageSectionTitle>

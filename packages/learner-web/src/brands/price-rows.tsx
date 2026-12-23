@@ -1,5 +1,16 @@
-/** What's paid for, an amount to a line, on one edge. `note` is the one quiet line under its name. */
-export function PriceRows({ rows }: { rows: { amount: string; name: string; note?: string }[] }) {
+import { cn } from "@zoonk/ui/lib/utils";
+
+/**
+ * What's paid for, an amount to a line, on one edge. `note` is the one quiet line under its name.
+ * `large` amounts are prices to decide on, where a bill's lines only add up to its total.
+ */
+export function PriceRows({
+  large = false,
+  rows,
+}: {
+  large?: boolean;
+  rows: { amount: string; name: string; note?: string }[];
+}) {
   return (
     <dl className="flex flex-col text-sm">
       {rows.map(({ amount, name, note }) => (
@@ -11,7 +22,11 @@ export function PriceRows({ rows }: { rows: { amount: string; name: string; note
             {name}
             {note && <span className="text-muted-foreground font-normal">{note}</span>}
           </dt>
-          <dd className="shrink-0 tabular-nums">{amount}</dd>
+          <dd
+            className={cn("shrink-0 tabular-nums", large && "text-xl font-semibold tracking-tight")}
+          >
+            {amount}
+          </dd>
         </div>
       ))}
     </dl>

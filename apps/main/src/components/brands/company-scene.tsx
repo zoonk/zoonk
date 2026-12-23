@@ -1,7 +1,7 @@
 import { type BrandProfile } from "@zoonk/core/brands/directory/contract";
 import { BrandMark } from "@zoonk/learner-web/brands/brand-mark";
 import { Scene, placeStyle } from "@zoonk/ui/components/poster";
-import { ArrowUpIcon, ChevronRightIcon, MenuIcon, PaperclipIcon } from "lucide-react";
+import { ChevronRightIcon, MenuIcon, PaperclipIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 
 const SHOWN_PROBLEMS = 5;
@@ -30,9 +30,7 @@ export async function CompanyScene({ brand, question }: { brand: BrandProfile; q
           </p>
           <span>
             <PaperclipIcon />
-            <i>
-              <ArrowUpIcon />
-            </i>
+            <em>{t("Build my plan")}</em>
           </span>
         </div>
         <ul>

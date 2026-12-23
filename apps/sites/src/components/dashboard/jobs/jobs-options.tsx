@@ -2,6 +2,7 @@
 
 import { stopPayingAction } from "@/lib/dashboard/job-actions";
 import { requestProtectedAction } from "@/lib/dashboard/settings-actions";
+import { useBrandPriceLines } from "@zoonk/brand-prices/price-lines";
 import { type CompanyJobs } from "@zoonk/core/brands/openings/list-company-jobs";
 import {
   ListGroup,
@@ -11,6 +12,7 @@ import {
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { SwitchSettingRow } from "@zoonk/learn/_components/setting-rows";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
@@ -54,12 +56,25 @@ function PayForApplicants({ isOwner, pays }: { isOwner: boolean; pays: boolean }
   const { ask, pending } = useProtectedAction();
   const [stopping, startTransition] = useTransition();
   const [shown, show] = useOptimistic(pays);
+  const { ai, lesson } = useBrandPriceLines(useAppLocale());
+  const prices = { ai: ai.price, lesson: lesson.price };
 
   function getDescription() {
     if (shown) {
       return isOwner
-        ? t("You pay for AI usage and finished lessons.")
-        : t("You pay for AI usage and finished lessons. Only an owner can turn it back on.");
+        ? t({
+            description:
+              "Under the switch “Pay for applicants’ lessons” when it's on: what the company pays. {ai} is an estimate that says so, such as “About $0.60”.",
+            message: "{lesson} for each finished lesson. {ai} for each new one.",
+            values: prices,
+          })
+        : t({
+            description:
+              "The same line for someone who can turn the switch off but not on. {ai} is an estimate that says so, such as “About $0.60”.",
+            message:
+              "{lesson} for each finished lesson. {ai} for each new one. Only an owner can turn it back on.",
+            values: prices,
+          });
     }
 
     return isOwner
@@ -85,7 +100,7 @@ function PayForApplicants({ isOwner, pays }: { isOwner: boolean; pays: boolean }
       checked={shown}
       description={getDescription()}
       disabled={pending || stopping || (!shown && !isOwner)}
-      label={t("Your company pays for applicants")}
+      label={t("Pay for applicants’ lessons")}
       onCheckedChange={(next) => {
         if (next) {
           ask(() => requestProtectedAction({ input: {}, kind: "payForApplicants" }));
@@ -107,7 +122,7 @@ export function JobsOptions({
   const t = useExtracted();
 
   return (
-    <ListGroup>
+    <ListGroup className="max-w-column">
       {domain && (
         <ListRowLink href="/dashboard/jobs/page">
           <ListRowContent>
