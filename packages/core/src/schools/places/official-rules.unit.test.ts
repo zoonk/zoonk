@@ -345,30 +345,46 @@ describe("the year the law asks for", () => {
 });
 
 describe("what a school may change", () => {
-  it("refuses a minimum under the law and takes a stricter one", () => {
-    const attendance = findPlace({ code: "BR" }).attendance;
+  const brazil = findPlace({ code: "BR" });
+  const texas = findPlace({ code: "US-TX" });
 
-    const ask = (share: number) =>
-      openYear({
-        changes: {
-          attendance: {
-            ...attendance,
-            minimums: attendance.minimums.map((minimum) => ({ ...minimum, share })),
-          },
-        },
-        code: "BR",
-        year: 2027,
-      });
+  function withMinimums(change: Partial<(typeof brazil.attendance.minimums)[number]>) {
+    const minimums = brazil.attendance.minimums.map((minimum) => ({ ...minimum, ...change }));
+    return { attendance: { ...brazil.attendance, minimums } };
+  }
 
-    const lower = ask(0.7);
+  function withCodes(change: Partial<(typeof brazil.attendance.codes)[number]>) {
+    const codes = brazil.attendance.codes.map((code) => ({ ...code, ...change }));
+    return { attendance: { ...brazil.attendance, codes } };
+  }
 
-    expect(lower.ok || lower.broken.find(({ grade }) => grade === "6")).toMatchObject({
-      asked: 0.7,
-      least: 0.75,
-      rule: "attendance",
-    });
+  function withPass(pass: number): SchoolChanges {
+    return {
+      scales: texas.scales.map((scale) => (scale.kind === "number" ? { ...scale, pass } : scale)),
+    };
+  }
 
-    expect(ask(0.8)).toMatchObject({ ok: true });
+  it.each<[string, string, SchoolChanges]>([
+    ["a lower minimum", "BR", withMinimums({ share: 0.7 })],
+    ["no minimum", "BR", { attendance: { ...brazil.attendance, minimums: [] } }],
+    ["a minimum that holds nobody", "BR", withMinimums({ decides: false, share: 0.8 })],
+    ["a plan the law doesn't offer", "BR", withMinimums({ planFrom: 0.5, share: 0.8 })],
+    ["a minimum counted another way", "BR", withMinimums({ over: "subject", share: 0.8 })],
+    ["absences the law counts, left out", "BR", withCodes({ leftOut: true })],
+    ["an absence that means present", "BR", withCodes({ meaning: "present" })],
+    ["marks that hold a child in grade 1", "BR", { passing: [{ by: "subject", kind: "marks" }] }],
+    ["fewer days", "BR", { minimums: [{ amount: 180, unit: "days" }] }],
+    ["a credit for less than 70", "US-TX", withPass(60)],
+  ])("can't go under the law: %s", (_, code, changes) => {
+    expect(openYear({ changes, code, year: 2027 }).ok).toBe(false);
+  });
+
+  it.each<[string, string, SchoolChanges]>([
+    ["a stricter minimum", "BR", withMinimums({ share: 0.8 })],
+    ["a higher pass mark", "US-TX", withPass(75)],
+    ["three terms", "BR", { terms: brazil.terms.slice(1) }],
+  ])("can ask for more, or choose what the law leaves open: %s", (_, code, changes) => {
+    expect(openYear({ changes, code, year: 2027 }).ok).toBe(true);
   });
 
   it("never lets AI past what the place allows, whatever the school calls the grade", () => {
@@ -389,6 +405,11 @@ describe("what a school may change", () => {
     ]);
 
     expect(limitAiHelp({ asked: "on", code: "BR", grade: renamed }).help).toBe("off");
+
+    expect(limitAiHelp({ asked: "on", code: "BR", grade: { ...renamed, key: "9" } }).help).toBe(
+      "off",
+    );
+
     expect(limitAiHelp({ asked: "off", code: "KE", grade: renamed }).help).toBe("off");
     expect(Object.keys(BRAZIL)).not.toContain("ai");
   });

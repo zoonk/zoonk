@@ -6,11 +6,12 @@ function findStage({ grade, stages }: { grade: string; stages: Stage[] }): Stage
 
 /**
  * The place's own grade for one a school may have added or renamed: the same key, or else the
- * closest one for children that age or younger, whose rules are at least as careful.
+ * closest one for children that age or younger, whose rules are at least as careful. A key alone
+ * proves nothing, since a school could give an older grade's key to its youngest children.
  */
 export function matchGrade({ grade, stages }: { grade: Grade; stages: Stage[] }): Grade | null {
   const grades = stages.flatMap((stage) => stage.grades);
-  const same = grades.find(({ key }) => key === grade.key);
+  const same = grades.find(({ age, key }) => key === grade.key && age <= grade.age);
   const younger = grades.filter(({ age }) => age <= grade.age);
   return same ?? younger.toSorted((a, b) => b.age - a.age)[0] ?? grades[0] ?? null;
 }

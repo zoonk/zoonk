@@ -115,6 +115,13 @@ export function getPassMark(scale: MarkedScale): number | null {
     : (scale.pass ?? null);
 }
 
+/** How far up the scale the pass mark sits, from the worst mark (0) to the best (1). */
+export function getPassShare(scale: MarkedScale): number | null {
+  const { best, worst } = getEnds(scale);
+  const pass = getPassMark(scale);
+  return pass === null ? null : (pass - worst) / (best - worst);
+}
+
 export function passes({ scale, value }: { scale: MarkedScale; value: number }): boolean {
   const pass = getPassMark(scale);
   return pass === null || isAtLeast({ scale, than: pass, value });

@@ -6,7 +6,7 @@ A country, or a region with rules of its own, is one file in [places/files](../.
 
 1. **Copy the closest file** and set `code` (ISO 3166, `MX` or `US-TX`) and `parent` (`default`, or the country of a region). Fill only what differs from the parent. `holidays` and `words` add to the parent's; any other field replaces it whole.
 2. **Read the law itself** for each rule and give it a `source`: the link, the article and the day you read it. A value without one is a starting point the school changes. Leave out a rule you can't find: empty means the school decides. A summary, a blog or a model's memory is never a source.
-3. **A rule with a source is a floor.** A school can ask for more attendance or more days, never fewer. `ai` is a ceiling, read from today's file on every use and never copied into a year.
+3. **A rule with a source is a floor.** A school can ask for more attendance, more days or a higher pass mark, never less, and `openYear` refuses the rest. `ai` is a ceiling, read from today's file on every use and never copied into a year.
 4. **`privacy` waits for the country's privacy law.** Until someone reads it and fills it, a school there keeps no student records.
 5. **`words` are whole labels, as they stand alone on a screen,** in each language the place needs. Never put one inside a sentence: "Close the {term}" is wrong in every language with genders. A phrase that needs the noun is a word of its own (`closeTerm`). Names of terms are whole too, with `{n}` for the number.
 6. **List the file** in [index.ts](../../packages/core/src/schools/places/files/index.ts).

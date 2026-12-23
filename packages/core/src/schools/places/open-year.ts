@@ -1,20 +1,11 @@
 import { addIsoDays, daysBetweenIsoDays } from "@zoonk/utils/calendar-day";
 import { findDates, getWeekday } from "./date-rules";
 import { type Place, findPlace } from "./find-place";
-import { type PlaceFile, type SchoolChanges, type Source } from "./place-schema";
-import { matchGrade, ruleFor, rulesFor } from "./rule-for";
+import { type BrokenRule, findBrokenRules, findCodeIssues } from "./lawful-changes";
+import { type PlaceFile, type SchoolChanges } from "./place-schema";
 import { type YearRules, yearRulesSchema } from "./year-schema";
 
 type Dates = { ends: string; starts: string };
-
-/** A rule of the place the school's own changes would go below. */
-type BrokenRule = {
-  asked: number | null;
-  grade: string;
-  least: number;
-  rule: "attendance" | "days" | "hours" | "minutes" | "sessions";
-  source: Source;
-};
 
 type OpenedYear =
   | { broken: BrokenRule[]; issues: string[]; ok: false }
@@ -123,55 +114,6 @@ function buildTerms({
   }));
 }
 
-/** Every grade of the school beside the place's own, which holds the law for it. */
-function pairGrades({ chosen, official }: { chosen: Place; official: Place }) {
-  return chosen.stages
-    .flatMap((stage) => stage.grades)
-    .map((grade) => ({
-      grade: grade.key,
-      lawGrade: matchGrade({ grade, stages: official.stages })?.key ?? grade.key,
-    }));
-}
-
-function findBrokenAttendance({ chosen, official }: { chosen: Place; official: Place }) {
-  return pairGrades({ chosen, official }).flatMap(({ grade, lawGrade }): BrokenRule[] => {
-    const asked = ruleFor({ grade, rules: chosen.attendance.minimums, stages: chosen.stages });
-
-    const law = ruleFor({
-      grade: lawGrade,
-      rules: official.attendance.minimums,
-      stages: official.stages,
-    });
-
-    return law?.source && law.share > (asked?.share ?? 0)
-      ? [
-          {
-            asked: asked?.share ?? null,
-            grade,
-            least: law.share,
-            rule: "attendance",
-            source: law.source,
-          },
-        ]
-      : [];
-  });
-}
-
-function findBrokenMinimums({ chosen, official }: { chosen: Place; official: Place }) {
-  return pairGrades({ chosen, official }).flatMap(({ grade, lawGrade }) => {
-    const own = rulesFor({ grade, rules: chosen.minimums, stages: chosen.stages });
-    const laws = rulesFor({ grade: lawGrade, rules: official.minimums, stages: official.stages });
-
-    return laws.flatMap((law): BrokenRule[] => {
-      const asked = own.find(({ unit }) => unit === law.unit)?.amount ?? null;
-
-      return law.source && law.amount > (asked ?? 0)
-        ? [{ asked, grade, least: law.amount, rule: law.unit, source: law.source }]
-        : [];
-    });
-  });
-}
-
 /**
  * A year's own copy of the rules, from the place and the school's changes, for the year that starts
  * in `year`. It never holds AI, privacy or help lines: those are read from today's place.
@@ -194,11 +136,9 @@ export function openYear({
   const chosen = findPlace({ changes, code, files });
   const official = findPlace({ code, files });
 
-  const broken = [
-    ...findBrokenAttendance({ chosen, official }),
-    ...findBrokenMinimums({ chosen, official }),
-  ];
+  const broken = findBrokenRules({ chosen, official });
 
+  const codeIssues = findCodeIssues({ chosen, official });
   const yearDates = getYearDates({ dates, place: chosen, year });
   const holidays = listHolidays({ ...yearDates, place: chosen });
 
@@ -222,8 +162,9 @@ export function openYear({
     words: chosen.terms[0]?.words ?? {},
   });
 
-  if (!parsed.success || broken.length > 0) {
-    return { broken, issues: parsed.error?.issues.map(({ message }) => message) ?? [], ok: false };
+  if (!parsed.success || broken.length > 0 || codeIssues.length > 0) {
+    const invalid = parsed.error?.issues.map(({ message }) => message) ?? [];
+    return { broken, issues: [...codeIssues, ...invalid], ok: false };
   }
 
   return { ok: true, rules: parsed.data };
