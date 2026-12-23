@@ -92,9 +92,10 @@ async function Subscribed({ month, plan }: Pick<Bill, "month" | "plan">) {
     <SettingsPage bar={endsAt && <SubscribeBar resumes />} className="gap-9" title={t("Billing")}>
       {endsAt && (
         <p className="text-sm">
-          {t("Your subscription ends on {date}. Then new lessons use each learner’s own Zoonk plan.", {
-            date: day(endsAt, { dateStyle: "medium" }),
-          })}
+          {t(
+            "Your subscription ends on {date}. Then new lessons use each learner’s own Zoonk plan.",
+            { date: day(endsAt, { dateStyle: "medium" }) },
+          )}
         </p>
       )}
       {month && (
