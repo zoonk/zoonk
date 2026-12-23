@@ -87,6 +87,19 @@ function isOfSchool(grant: Grant, schoolId: string): boolean {
     : grant.schoolId === schoolId;
 }
 
+/** A town's role reaches many schools, and a list only the ones it was asked for whose plan has this. */
+function cutToSchools(grant: Grant, schoolIds: readonly string[]): Grant {
+  return grant.audience === "staff" && grant.reach.kind === "school"
+    ? {
+        ...grant,
+        reach: {
+          kind: "school",
+          schoolIds: grant.reach.schoolIds.filter((id) => schoolIds.includes(id)),
+        },
+      }
+    : grant;
+}
+
 async function runList({
   capability,
   reader,
@@ -130,11 +143,15 @@ async function runList({
   return openSchools({ read, writes: isPrivate }, async ({ db, narrow }) => {
     const every = await listGrants({ caller: reader.caller, db, now, schools: reader.schools });
 
-    const grants = every.filter(
-      (grant) =>
-        givesArea({ asked, grant, schools: reader.schools }) &&
-        schools.some(({ id }) => isOfSchool(grant, id)),
-    );
+    const listed = schools.map(({ id }) => id);
+
+    const grants = every
+      .filter(
+        (grant) =>
+          givesArea({ asked, grant, schools: reader.schools }) &&
+          listed.some((id) => isOfSchool(grant, id)),
+      )
+      .map((grant) => cutToSchools(grant, listed));
 
     const [grant] = grants;
 
