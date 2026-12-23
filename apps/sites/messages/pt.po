@@ -314,8 +314,8 @@ msgid "Confirming your payment"
 msgstr ""
 
 #: src/app/[host]/[lang]/dashboard/settings/billing/page.tsx
-msgctxt "SQKc76"
-msgid "Make every lesson free"
+msgctxt "omMgDC"
+msgid "Your customers learn for free"
 msgstr ""
 
 #: src/app/[host]/[lang]/dashboard/settings/billing/page.tsx
@@ -685,6 +685,11 @@ msgstr "Falha no pagamento"
 #: src/components/dashboard/billing/limit-reached.tsx
 msgctxt "-Loj2j"
 msgid "Monthly limit reached"
+msgstr ""
+
+#: src/components/dashboard/billing/billing-actions.tsx
+msgctxt "KiHDv6"
+msgid "Keep subscription"
 msgstr ""
 
 #: src/components/dashboard/billing/billing-actions.tsx

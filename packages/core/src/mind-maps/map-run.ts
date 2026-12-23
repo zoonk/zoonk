@@ -3,7 +3,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { readRunProgress } from "../follow-ups/read-run-progress";
+import { askApi } from "../follow-ups/ask-api";
 
 export const mapRunSchema = z.object({
   id: uuidSchema(),
@@ -28,7 +28,7 @@ async function readFromApi(map: MapRun): Promise<string | null> {
   return z
     .string()
     .nullable()
-    .parse(await readRunProgress("mind-map-run", map));
+    .parse(await askApi({ input: map, path: "mind-map-run" }));
 }
 
 export function findMapRun(map: MapRun) {

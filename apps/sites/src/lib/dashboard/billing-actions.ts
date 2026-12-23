@@ -1,14 +1,14 @@
 "use server";
 
-import { settleCheckout } from "@zoonk/core/brands/billing/settle-checkout";
+import { confirmCheckout } from "@zoonk/core/brands/billing/confirm-checkout";
 import { refresh } from "next/cache";
 
-export async function settleCheckoutAction(): Promise<boolean> {
-  const settled = await settleCheckout();
+export async function confirmCheckoutAction(): Promise<boolean> {
+  const isConfirmed = await confirmCheckout();
 
-  if (settled) {
+  if (isConfirmed) {
     refresh();
   }
 
-  return settled;
+  return isConfirmed;
 }

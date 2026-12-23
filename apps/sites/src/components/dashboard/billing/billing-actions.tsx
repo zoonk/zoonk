@@ -24,7 +24,8 @@ function usePortal() {
   };
 }
 
-export function SubscribeBar() {
+/** `resumes` for a plan that was canceled and whose paid month still runs. */
+export function SubscribeBar({ resumes = false }: { resumes?: boolean }) {
   const t = useExtracted();
   const { ask, pending } = useProtectedAction();
 
@@ -35,7 +36,7 @@ export function SubscribeBar() {
           busy={pending}
           onClick={() => ask(() => requestProtectedAction({ input: {}, kind: "subscribeCompany" }))}
         >
-          {t("Subscribe")}
+          {resumes ? t("Keep subscription") : t("Subscribe")}
         </EnterButton>
       </BottomBarActions>
     </BottomBar>
