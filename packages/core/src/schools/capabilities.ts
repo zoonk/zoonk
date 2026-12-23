@@ -6,7 +6,7 @@ import {
   leaveNetwork,
   removeSchoolFromNetwork,
 } from "./schools/join-network";
-import { changeSchoolLook, seeSchoolLook } from "./schools/school-look";
+import { changeSchoolCrest, changeSchoolLook, seeSchoolLook } from "./schools/school-look";
 
 /**
  * Everything a person can see or change in a school. The permission test runs over it, so one that isn't
@@ -15,6 +15,7 @@ import { changeSchoolLook, seeSchoolLook } from "./schools/school-look";
 export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   addSchoolToNetwork,
   askToCorrectAlert,
+  changeSchoolCrest,
   changeSchoolLook,
   joinNetwork,
   leaveNetwork,

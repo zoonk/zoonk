@@ -3,15 +3,13 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { recordSecondStep } from "../access/second-step";
 import { workInSchool } from "../access/work-in-school";
 import {
-  type SeededAdult,
-  type SeededSchool,
   seededClassId,
   seededEnrollmentId,
   seededId,
   seededPersonId,
   seededSubjectId,
-  writeSchool,
-} from "../seed/write-school";
+} from "../seed/seeded-ids";
+import { type SeededAdult, type SeededSchool, writeSchool } from "../seed/write-school";
 import { SCHOOL_SESSION_HEADER } from "../sessions/school-session-token";
 import {
   type Account,

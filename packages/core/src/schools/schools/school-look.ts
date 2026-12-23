@@ -1,6 +1,6 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { defineSchoolChange, defineSchoolRead } from "../access/define-school-capability";
+import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
 
 const MAX_NAME = 120;
 
@@ -38,6 +38,35 @@ export const changeSchoolLook = defineSchoolChange({
 
     const after = await db.school.update({
       data: { color, name },
+      select: LOOK,
+      where: { id: school.id },
+    });
+
+    return { after, before, output: after };
+  },
+  target: ({ schoolId }) => ({ school: schoolId }),
+});
+
+/** Where a school's crest is stored, so a change can't name a picture that isn't the school's. */
+export function getCrestFolder(schoolId: string): string {
+  return `schools/${schoolId}/crest/`;
+}
+
+/** The picture itself is stored first, by `changeCrest`. */
+export const changeSchoolCrest = defineSchoolChange({
+  area: "settings",
+  input: z.strictObject({ crestUrl: lookSchema.shape.crestUrl, schoolId: uuidSchema() }),
+  name: "changeSchoolCrest",
+  output: lookSchema,
+  run: async ({ db, school }, { crestUrl }) => {
+    if (crestUrl && !new URL(crestUrl).pathname.startsWith(`/${getCrestFolder(school.id)}`)) {
+      return refuse("notOurs");
+    }
+
+    const before = await db.school.findUniqueOrThrow({ select: LOOK, where: { id: school.id } });
+
+    const after = await db.school.update({
+      data: { crestUrl },
       select: LOOK,
       where: { id: school.id },
     });
