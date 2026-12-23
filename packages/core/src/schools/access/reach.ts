@@ -1,4 +1,5 @@
 import "server-only";
+import { type SchoolArea } from "./areas";
 import { type Grant } from "./grants";
 import { type SchoolsDb } from "./in-schools";
 import { openOn } from "./school-day";
@@ -6,10 +7,14 @@ import { type SchoolFacts } from "./school-facts";
 
 /** Everything one person's grants add up to, for one area. */
 type Scope = {
+  area: SchoolArea;
   classIds: string[];
+  /** Students a member of the staff helps one by one. */
+  helpedIds: string[];
   now: Date;
   /** The students they may see one by one: their own children, themselves, or one they help. */
   personIds: string[];
+  recipients: Extract<Grant, { audience: "recipient" }>[];
   schoolIds: string[];
   schools: readonly SchoolFacts[];
   subjects: { classId: string; classSubjectId: string }[];
@@ -18,22 +23,28 @@ type Scope = {
 };
 
 function toScope({
+  area,
   grants,
   now,
   schools,
 }: {
+  area: SchoolArea;
   grants: readonly Grant[];
   now: Date;
   schools: readonly SchoolFacts[];
 }): Scope {
   const staff = grants.flatMap((grant) => (grant.audience === "staff" ? [grant.reach] : []));
 
+  const helpedIds = staff.flatMap((reach) => (reach.kind === "student" ? [reach.studentId] : []));
+
   return {
+    area,
     classIds: staff.flatMap((reach) => (reach.kind === "class" ? [reach.classId] : [])),
+    helpedIds,
     now,
-    own: grants.flatMap((grant) => (grant.audience === "staff" ? [] : grant.enrollments)),
+    own: grants.flatMap((grant) => ("enrollments" in grant ? grant.enrollments : [])),
     personIds: [
-      ...staff.flatMap((reach) => (reach.kind === "student" ? [reach.studentId] : [])),
+      ...helpedIds,
       ...grants.flatMap((grant) => {
         if (grant.audience === "family") {
           return [grant.childId];
@@ -42,6 +53,7 @@ function toScope({
         return grant.audience === "student" ? [grant.personId] : [];
       }),
     ],
+    recipients: grants.filter((grant) => grant.audience === "recipient"),
     schoolIds: staff.flatMap((reach) => (reach.kind === "school" ? reach.schoolIds : [])),
     schools,
     subjects: staff.flatMap((reach) =>
@@ -111,6 +123,33 @@ function ownClassIds({ own }: Scope): string[] {
   return own.map(({ classId }) => classId);
 }
 
+/** The deliveries a person got, and for the staff the ones about their students. Never another adult's. */
+function byMessage(scope: Scope): Where[] {
+  const [bySchool = {}, ...rest] = people({ ...scope, personIds: scope.helpedIds });
+
+  return [
+    bySchool,
+    ...rest.map((where) => ({ message: { about: where } })),
+    ...scope.recipients.map(({ childIds, onlyDeliveryId, personId }) => ({
+      message: { OR: [{ aboutId: null }, { aboutId: { in: childIds } }] },
+      personId,
+      ...(onlyDeliveryId && { id: onlyDeliveryId }),
+    })),
+  ];
+}
+
+const NOTE_AREAS: Partial<Record<SchoolArea, string>> = {
+  health: "health",
+  notes: "notes",
+  support: "support",
+};
+
+/** A note is read in its own area. Any other area shows only what everyone with the child must know. */
+function byNote(scope: Scope): Where[] {
+  const area = NOTE_AREAS[scope.area];
+  return byPerson(scope).map((where) => ({ AND: [where, area ? { area } : { isAlert: true }] }));
+}
+
 const same = (where: Where) => where;
 
 const FILTERS: Record<Listed, (scope: Scope) => Where[]> = {
@@ -135,7 +174,8 @@ const FILTERS: Record<Listed, (scope: Scope) => Where[]> = {
     { classSubject: { classId: { in: ownClassIds(scope) } } },
   ],
   classSubject: (scope) => [...byClass(scope), { classId: { in: ownClassIds(scope) } }],
-  concern: byPerson,
+  // Who asked for someone is read in its own area alone.
+  concern: (scope) => (scope.area === "care" ? byPerson(scope) : []),
   contact: byPerson,
   enrollment: (scope) => [...byClass(scope), { personId: { in: scope.personIds } }],
   guardian: (scope) => {
@@ -148,8 +188,8 @@ const FILTERS: Record<Listed, (scope: Scope) => Where[]> = {
   ],
   markColumn: (scope) => bySubject(scope, same),
   mastery: byPerson,
-  messageDelivery: byPerson,
-  personNote: byPerson,
+  messageDelivery: byMessage,
+  personNote: byNote,
   schoolClass: (scope) => [...byClass(scope, "id"), { id: { in: ownClassIds(scope) } }],
   schoolPerson: people,
   termResult: (scope) => [
@@ -210,17 +250,19 @@ function tableOf(db: SchoolsDb, name: string): object {
 export type SchoolReach = { [Table in Listed]: Pick<SchoolsDb[Table], ListMethod> };
 
 export function getReach({
+  area,
   db,
   grants,
   now,
   schools,
 }: {
+  area: SchoolArea;
   db: SchoolsDb;
   grants: readonly Grant[];
   now: Date;
   schools: readonly SchoolFacts[];
 }): SchoolReach {
-  const scope = toScope({ grants, now, schools });
+  const scope = toScope({ area, grants, now, schools });
 
   const tables = Object.entries(FILTERS).map(([table, filter]) => [
     table,

@@ -21,12 +21,16 @@ export function givesArea({
   grant: Grant;
   schools: readonly SchoolFacts[];
 }): boolean {
-  if (!audiences.includes(grant.audience)) {
-    return false;
+  if (grant.audience === "recipient") {
+    return area === "messages" && audiences.includes("family");
   }
 
   if (grant.audience !== "staff") {
-    return true;
+    return audiences.includes(grant.audience);
+  }
+
+  if (!audiences.includes("staff")) {
+    return false;
   }
 
   // The roles are those of the school that gave the role, a town's own included.
@@ -68,6 +72,19 @@ export function reaches({
   target: FoundTarget;
 }): boolean {
   const isAbout = (personId: string) => target.personId === personId;
+
+  if (grant.audience === "recipient") {
+    return (
+      target.recipientId === grant.personId &&
+      (grant.onlyDeliveryId === null || grant.onlyDeliveryId === target.id) &&
+      (target.personId === null || grant.childIds.includes(target.personId))
+    );
+  }
+
+  // Another adult's copy of a message about the same child is that adult's own.
+  if (grant.audience !== "staff" && target.recipientId !== null) {
+    return false;
+  }
 
   if (grant.audience !== "staff") {
     const own = grant.audience === "student" ? grant.personId : grant.childId;

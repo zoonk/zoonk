@@ -8,6 +8,7 @@ const NOT_LEARNING = new Set([
   "evaluation_runs",
   "invitations",
   "members",
+  "school_logins",
   "sessions",
   "subscriptions",
 ]);
@@ -15,7 +16,14 @@ const NOT_LEARNING = new Set([
 /** Anonymous stats name no learner, and a copy never carries the CLI logins of its source. */
 const NOT_LEARNING_PREFIXES = ["anonymous_", "oauth_"];
 
-type ForeignKey = { cascades: boolean; child: string; column: string; parent: string };
+type ForeignKey = {
+  cascades: boolean;
+  child: string;
+  column: string;
+  /** One column that points at an `id`. */
+  isById: boolean;
+  parent: string;
+};
 
 export type LearnerRow = JsonObject;
 
@@ -38,15 +46,14 @@ function isLearning(table: string): boolean {
   );
 }
 
-async function readForeignKeys(): Promise<ForeignKey[]> {
-  const keys = await prisma.$queryRaw<(ForeignKey & { columns: number; referenced: string })[]>(sql`
+function readForeignKeys(): Promise<ForeignKey[]> {
+  return prisma.$queryRaw<ForeignKey[]>(sql`
     SELECT
       child.relname AS child,
       parent.relname AS parent,
       child_column.attname AS "column",
-      parent_column.attname AS referenced,
-      key.confdeltype = 'c' AS cascades,
-      cardinality(key.conkey) AS columns
+      cardinality(key.conkey) = 1 AND parent_column.attname = 'id' AS "isById",
+      key.confdeltype = 'c' AS cascades
     FROM pg_constraint key
     JOIN pg_class child ON child.oid = key.conrelid
     JOIN pg_class parent ON parent.oid = key.confrelid
@@ -54,19 +61,17 @@ async function readForeignKeys(): Promise<ForeignKey[]> {
     JOIN pg_attribute parent_column ON parent_column.attrelid = key.confrelid AND parent_column.attnum = key.confkey[1]
     WHERE key.contype = 'f' AND key.connamespace = current_schema()::regnamespace
   `);
+}
 
-  // Copies remap ids, so every reference a copied table holds has to be one column pointing at an `id`.
-  const unsupported = keys.find(
-    (key) => isLearning(key.child) && (key.columns !== 1 || key.referenced !== "id"),
-  );
+/** Copies remap ids, so every reference a copied table holds has to be one column pointing at an `id`. */
+function checkCopies(keys: ForeignKey[], tables: ReadonlySet<string>): void {
+  const unsupported = keys.find((key) => tables.has(key.child) && !key.isById);
 
   if (unsupported) {
     throw new Error(
       `${unsupported.child} references ${unsupported.parent} by something other than its id; copying learners doesn't support that yet.`,
     );
   }
-
-  return keys.map(({ cascades, child, column, parent }) => ({ cascades, child, column, parent }));
 }
 
 async function readColumns(): Promise<Map<string, LearnerColumn[]>> {
@@ -202,7 +207,14 @@ async function readTables({
 /** Shared Library content has no owner, so it stays out and the learner's rows keep pointing at it. */
 export async function readLearner(userId: string): Promise<LearnerTable[]> {
   const [keys, columns] = await Promise.all([readForeignKeys(), readColumns()]);
-  const tables = orderParentsFirst(keys, listLearnerTables(keys, new Set([USERS_TABLE])));
+  const learning = listLearnerTables(keys, new Set([USERS_TABLE]));
+  checkCopies(keys, learning);
 
-  return readTables({ columns, ids: new Map(), keys, tables, userId });
+  return readTables({
+    columns,
+    ids: new Map(),
+    keys,
+    tables: orderParentsFirst(keys, learning),
+    userId,
+  });
 }

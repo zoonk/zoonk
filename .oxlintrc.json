@@ -582,10 +582,12 @@
         "packages/core/src/schools/access/second-step.ts",
         "packages/core/src/schools/access/shared-library.ts",
         "packages/core/src/schools/access/who.ts",
+        "packages/core/src/schools/due/school-due.ts",
         "packages/core/src/schools/official-schools/**",
-        "packages/core/src/schools/schools/ask-to-join.ts",
         "packages/core/src/schools/schools/open-school.ts",
         "packages/core/src/schools/seed/**",
+        "packages/core/src/schools/sessions/end-school-session.ts",
+        "packages/core/src/schools/sessions/move-family-session.ts",
         "packages/core/src/schools/sessions/read-school-session.ts",
         "*.test.ts",
         "**/_test-utils/**"
