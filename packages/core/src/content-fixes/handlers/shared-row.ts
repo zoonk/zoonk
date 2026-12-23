@@ -35,6 +35,8 @@ type Loaded = { row: Record<string, Json>; unit: FixUnit; problem?: string; root
 
 export function sharedRowHandler<Model extends string, Op extends string = "set">(spec: {
   audience?: FixAudience;
+  /** What a company's AI reads instead of `rules`. */
+  company?: { rules: string };
   model: Model;
   /** The ids the proposer chose inside `fields`, beside the row's own. */
   named?: (values: Record<string, Json>) => unknown;
@@ -141,6 +143,7 @@ export function sharedRowHandler<Model extends string, Op extends string = "set"
     op: operation,
     planRoots: (stored) => stored.roots,
     proposal: {
+      ...(spec.company && { company: spec.company }),
       fields: Object.keys(spec.fields),
       rules: spec.rules,
       schema: z

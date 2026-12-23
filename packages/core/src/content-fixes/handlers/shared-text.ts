@@ -46,6 +46,10 @@ async function skillProblem(
 
 export const skillSet = sharedRowHandler({
   audience: "everyone",
+  company: {
+    rules:
+      "What a lesson teaches, as review and progress name it: get_lesson lists it under topics. Only one that no lesson outside the company teaches. level stays.",
+  },
   fields: skillFields,
   load: async (db, id, scope) => {
     const row = await db.skill.findUnique({ where: { id } });

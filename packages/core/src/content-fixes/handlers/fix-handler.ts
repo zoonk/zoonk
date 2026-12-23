@@ -44,7 +44,7 @@ export type FixContext = {
 /** Who may propose an operation. A company reaches only its own rows with it. */
 export type FixAudience = "company" | "everyone" | "staff";
 
-type OperationGuide = { example: Json; rules: string };
+type OperationGuide = { example?: Json; rules: string };
 
 type FixHandlerSpec<Model extends string, Proposed, Stored extends { id: string }> = {
   /** Staff only unless a handler says otherwise. */

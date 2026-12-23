@@ -253,6 +253,9 @@ const contentStored = z.object({
 const SCREEN_RULES =
   "A current screen of a published lesson, of any kind; send the whole content. It keeps its fields, ids, option count and order (setOptions changes options), references and picture requests, and changes what learners read before answering or which answer is right, never both, except a language exercise's words (fillBlank, multipleChoice, matchColumns…), which may change together. A screen with a numeric practice question changes in the same fix as that Item, as the question draws it. A spoken screen's sentence fields and a word or sentence screen change with their Word or Sentence. An explanation or worked example whose text changes gets the example box and underline it lacks marked at proposal. Its saved answer explanations and shared tutor answers are deleted. A learner who started the lesson before the fix is never marked wrong for it.";
 
+const COMPANY_SCREEN_RULES =
+  "One screen's words; send its whole content, as get_lesson shows it. It keeps its kind, fields, ids, option count and order (setOptions changes options), and changes what people read before answering or which answer is right, never both. Its practice question changes with it. What our AI had answered about the old words is deleted; what the company wrote stays, so check it still fits. Someone who already started the lesson is never marked wrong for the change.";
+
 export const stepSet = defineFixHandler({
   apply: async (tx, stored, context) => {
     const content = contentOf(stored.fields);
@@ -273,6 +276,7 @@ export const stepSet = defineFixHandler({
   op: "set",
   planRoots: ({ checkItemId }) => ({ itemIds: checkItemId ? [checkItemId] : [] }),
   proposal: {
+    company: { rules: COMPANY_SCREEN_RULES },
     fields: ["content"],
     rules: SCREEN_RULES,
     schema: z.strictObject({ id: idSchema, model: z.literal("Step"), set: setFieldsSchema }),
