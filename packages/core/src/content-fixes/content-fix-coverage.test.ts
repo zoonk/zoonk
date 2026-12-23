@@ -22,15 +22,26 @@ const FIXED_THROUGH: Record<string, string> = {
 const ONE_LEARNERS = "One learner's own data or a snapshot of it, never shared content.";
 const SIGN_IN = "Sign-in, account or billing data.";
 const COMPANY_OWN = "A company's own page, which the company edits.";
-const SCHOOL_RECORDS = "A school's own records, which only its people and its rules change.";
 const BOOKKEEPING = "Generation, grading or operations bookkeeping learners never read.";
+const OFFICIAL_LIST = "A publisher's own list, loaded again when they change it.";
+const SCHOOL_OWN = "A school's own records, which no fix or staff command may reach.";
+
+const SCHOOL_LIBRARY: Record<string, string> = {
+  CurriculumFramework: OFFICIAL_LIST,
+  CurriculumItem: OFFICIAL_LIST,
+  CurriculumItemLesson:
+    "Whether a lesson teaches an official item, checked again when one changes.",
+  CurriculumItemSkill: "Which skills an official item needs, linked again when one changes.",
+  TeachingPlan: "A version never changes. A wrong one is written again.",
+};
 
 /**
  * What no content fix changes, each with why. `Model: part` names a refused part of a model that
  * is otherwise fixable.
  */
 const NOT_FIXED: Record<string, string> = {
-  ...Object.fromEntries(schoolModels.map(({ name }) => [name, SCHOOL_RECORDS])),
+  ...Object.fromEntries(schoolModels.map(({ name }) => [name, SCHOOL_OWN])),
+  ...SCHOOL_LIBRARY,
   AccessRecord: SIGN_IN,
   Account: SIGN_IN,
   AccountDeletion: SIGN_IN,
