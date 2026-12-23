@@ -2,14 +2,23 @@ import { SitePage } from "@/components/site-page";
 import { getAppLocale } from "@/i18n/locale";
 import { getPageMetadata } from "@/lib/page-metadata";
 import { LegalArticle } from "@zoonk/ui/components/legal-article";
-import { DEFAULT_LOCALE, type SupportedLocale } from "@zoonk/utils/locale";
+import { type SupportedLocale } from "@zoonk/utils/locale";
 import { type MDXModule } from "mdx/types";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import CompanyTerms from "./en.mdx";
 
-/** A language whose file isn't here yet reads the English one. */
-const TRANSLATIONS: Partial<Record<SupportedLocale, () => Promise<MDXModule>>> = {};
+const TRANSLATIONS: Record<SupportedLocale, () => Promise<MDXModule>> = {
+  de: async () => import("./de.mdx"),
+  en: async () => import("./en.mdx"),
+  es: async () => import("./es.mdx"),
+  fr: async () => import("./fr.mdx"),
+  it: async () => import("./it.mdx"),
+  ja: async () => import("./ja.mdx"),
+  ko: async () => import("./ko.mdx"),
+  pl: async () => import("./pl.mdx"),
+  pt: async () => import("./pt.mdx"),
+  tr: async () => import("./tr.mdx"),
+};
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
@@ -27,13 +36,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function TermsPage() {
   const locale = await getAppLocale();
-  const translation = await TRANSLATIONS[locale]?.();
-  const Terms = translation?.default ?? CompanyTerms;
+  const { default: CompanyTerms } = await TRANSLATIONS[locale]();
 
   return (
     <SitePage closing={false} tone="paper">
-      <LegalArticle lang={translation ? undefined : DEFAULT_LOCALE}>
-        <Terms />
+      <LegalArticle>
+        <CompanyTerms />
       </LegalArticle>
     </SitePage>
   );
