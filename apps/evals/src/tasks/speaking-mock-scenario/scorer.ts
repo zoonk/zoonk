@@ -8,7 +8,6 @@ import { checkScenario } from "../conversation-scenario/scorer";
 
 export type SpeakingMockOutput = Awaited<ReturnType<typeof generateSpeakingMockScenario>>["data"];
 
-/** How many lines the examiner has in each part. */
 const PART_LINES = { ielts: [4, 1, 3], toefl: [7, 4] };
 
 function opensWithFirstLine({ objectives, openingLine }: SpeakingMockOutput): boolean {

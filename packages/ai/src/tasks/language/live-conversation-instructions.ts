@@ -37,7 +37,6 @@ const LEVEL_RULES: Record<CefrLevel, string> = {
   C2: "The learner is at C2. Speak exactly as you would with a native speaker.",
 };
 
-/** An exam keeps its standard wording at every level. */
 const SPEAKING_MOCK_LEVEL_RULES =
   "Say the lines of your script exactly as written, at a natural pace, whatever the candidate's level.";
 

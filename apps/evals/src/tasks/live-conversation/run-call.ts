@@ -62,7 +62,6 @@ function addUnprompted(turns: CallTurn[], before: string): CallTurn[] {
   return before ? [...turns, { ...characterTurn(before), unprompted: true }] : turns;
 }
 
-/** A mutual goodbye ends any call, and an examiner's closing ends a mock. */
 async function isOver({ call }: CallContext, turns: CallTurn[]): Promise<boolean> {
   if (call.kind === "speakingMock") {
     const parts = call.parts.map(({ label, lines }) => ({ label, lines: [...lines] }));

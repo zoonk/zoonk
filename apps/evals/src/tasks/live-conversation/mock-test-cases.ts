@@ -123,7 +123,6 @@ function mockCase({
   };
 }
 
-/** Code marks each part right after its last answer, and never before. */
 export const MOCK_TEST_CASES: TestCase<unknown, LiveConversationInput>[] = [
   mockCase({
     call: TOEFL_CALL,
