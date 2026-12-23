@@ -2,8 +2,8 @@ import Foundation
 
 /// How long the learner waited for the character, for the call-ended event: from their microphone
 /// last hearing them to the character's next transcript arriving, a proxy for the wait they heard.
-/// The character's words after a cue the app sent during the turn answer the cue, not only the
-/// learner, so they're left out. A turn the character never answered (the learner spoke again after
+/// The character's words after a cue the app sent answer the cue, not only the learner, so they're
+/// left out. A turn the character never answered (the learner spoke again after
 /// a slow reply's wait, or the call ended) counts as unanswered.
 public struct LiveCallReplyGaps: Equatable {
   /// A gap longer than this is a slow reply.
@@ -15,6 +15,7 @@ public struct LiveCallReplyGaps: Equatable {
   public private(set) var unansweredTurns = 0
   /// The latest the microphone heard of the turn still waiting for its answer.
   private var voicedAt: Date?
+  /// An app cue went out the character hasn't answered yet: its next words answer the cue.
   private var cued = false
 
   public init() {}
@@ -48,15 +49,15 @@ public struct LiveCallReplyGaps: Equatable {
     voicedAt = now
   }
 
-  /// Covers the turn until the character answers, even if the learner pauses and goes on. A typed
-  /// reply included.
+  /// A typed reply included.
   public mutating func cueSent() {
-    if voicedAt != nil {
-      cued = true
-    }
+    cued = true
   }
 
+  /// Words said over the learner don't answer them, but they do answer a cue.
   public mutating func characterSpoke(at now: Date) {
+    defer { cued = false }
+
     guard let voicedAt, now.timeIntervalSince(voicedAt) >= Self.overlap else {
       return
     }
@@ -66,7 +67,6 @@ public struct LiveCallReplyGaps: Equatable {
     }
 
     self.voicedAt = nil
-    cued = false
   }
 
   /// A turn still waiting for its answer, cut off by the hang-up included.

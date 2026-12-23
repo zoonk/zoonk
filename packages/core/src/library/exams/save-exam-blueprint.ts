@@ -10,7 +10,6 @@ import {
   toLibraryVisibility,
   toProvenanceData,
 } from "../_utils/library-rows";
-import { lockPlanBlueprintWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { createSourceChangeNotice } from "../sources/content-review-flags";
 import { followSourceRedirects } from "../sources/own-sources";
 import {
@@ -28,6 +27,7 @@ import { isSameNotice } from "./stored-facts";
 import { readOverStored } from "./stored-reading";
 import { requireExamWording } from "./words/exam-publication";
 import { toExamText } from "./words/learner-exam";
+import { lockExamPlans } from "./words/lock-exam-language";
 import { renamePublishedSubjects } from "./words/rename-published-subjects";
 import { withoutImplausibleWrittenCounts } from "./written-grading";
 import { withWrittenTaskKeys } from "./written-tasks";
@@ -43,7 +43,6 @@ export type SaveExamBlueprintInput = {
   sourceId: string;
   provenance: LibraryProvenance;
   notice?: BlueprintNotice | null;
-  reread?: boolean;
   /** Addresses of the notice's required documents this reading couldn't download. */
   notDownloaded?: string[];
 };
@@ -139,8 +138,8 @@ async function updateBlueprint({
     stored: { board: current.board, read: readBlueprintContent(current) },
   });
 
-  const { blueprint, noticeId } = await writePlanInputs(async (tx) => {
-    await lockPlanBlueprintWrite(tx, current.id);
+  const { blueprint, noticeId } = await prisma.$transaction(async (tx) => {
+    await lockExamPlans(tx, { examBlueprintId: current.id });
 
     const locked = await tx.examBlueprint.findUnique({ where: { id: current.id } });
 
@@ -157,7 +156,6 @@ async function updateBlueprint({
         ...toContentColumns(written),
         board,
         sourceId: input.sourceId,
-        ...(input.reread && { noticeRereadSource: content.edition.sourceHash ?? input.sourceId }),
         ...(changes.length > 0 ? toProvenanceData(input.provenance) : {}),
       },
       where: { id: current.id },

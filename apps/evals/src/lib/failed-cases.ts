@@ -6,7 +6,7 @@ import { type EvalResult, type RegisteredTask } from "./types";
 
 const FULL_MARKS = 10;
 
-/** A judge's score is a reading, not a failure, so only what code decides counts here. */
+/** A paid judge's score is a reading, not a failure, so only what code decides counts here. */
 function failedItsChecks(result: EvalResult): boolean {
   const { classification, codeCheck, judge } = result;
 

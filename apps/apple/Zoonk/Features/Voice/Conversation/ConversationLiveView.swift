@@ -242,17 +242,15 @@ private struct CallTranscript: View {
   private var lines: some View {
     VStack(alignment: .leading, spacing: 12) {
       ForEach(Array(call.turns.enumerated()), id: \.offset) { _, turn in
-        let text = turn.text.trimmingCharacters(in: .whitespacesAndNewlines)
-
         if turn.speaker == .learner {
           LearnerBubble(
-            words: text,
+            words: turn.text,
             spokenLabel: Text(
-              "You: \(text)", tableName: "Voice", comment: "VoiceOver: the learner's words"))
+              "You: \(turn.text)", tableName: "Voice", comment: "VoiceOver: the learner's words"))
         } else {
-          Text(text)
+          Text(turn.text)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityLabel(Text(verbatim: "\(conversation.character.name): \(text)"))
+            .accessibilityLabel(Text(verbatim: "\(conversation.character.name): \(turn.text)"))
         }
       }
     }
@@ -454,9 +452,9 @@ private struct CallEndedStatus: View {
           announcePolitely([title, detail].compactMap(\.self).joinedSentences())
         }
       }
-      .announcesAlert(state == .closing || state == .failed ? title : nil)
+      .announcesAlert(state == .failed ? title : nil)
 
-      if state == .closing || state == .failed {
+      if state == .failed {
         Button(action: onRetry) {
           Text("Try again", tableName: "Voice", comment: "Retries saving a call")
             .frame(maxWidth: .infinity)
@@ -485,9 +483,6 @@ private struct CallEndedStatus: View {
 
   private var title: String {
     switch state {
-    case .closing:
-      String(
-        localized: "The call is still closing. Try again in a moment.", table: "Voice")
     case .failed:
       String(
         localized: "We couldn’t save the call.", table: "Voice")

@@ -151,7 +151,7 @@ async function resolvePracticeAnswer({
 
 type LessonMistakeAnswer = {
   input: Extract<MistakePracticeAnswerInput, { stepId: string }>;
-  mistake: Mistake;
+  mistake: Mistake & { ruleId?: string };
   replay: Extract<MistakeReplay, { kind: "lesson" }>;
   userId: string;
   attemptId: string;
@@ -266,7 +266,7 @@ async function answerStoredLessonMistake({
   const isCorrect = savedIsCorrect ?? drilled.isCorrect;
 
   const lessonResult = toCheckResult({
-    savedMistake: !unknown && !isCorrect,
+    savedMistake: mistake.ruleId !== undefined && !isCorrect,
     verdict: {
       ...verdict,
       checked: !unknown,

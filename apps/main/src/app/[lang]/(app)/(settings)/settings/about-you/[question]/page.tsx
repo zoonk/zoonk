@@ -1,6 +1,7 @@
 import { NotFoundPage } from "@/components/errors/not-found-page";
 import { PageNotFound } from "@/components/public/not-found-message";
 import { getAppLocale } from "@/i18n/locale";
+import { redirect } from "@/i18n/navigation";
 import { getProfileQuestions } from "@zoonk/core/profile/questions/get-profile-questions";
 import {
   PROFILE_QUESTIONS,
@@ -38,11 +39,12 @@ async function QuestionContent({ params }: Props) {
     );
   }
 
-  const view = await getProfileQuestions({ locale: await getAppLocale() });
+  const locale = await getAppLocale();
+  const view = await getProfileQuestions({ locale });
   const question = view?.questions.find((item) => item.id === id);
-  // With memory off, only how they learn can change: the rest would write memory.
-  if (view && (!question || (!view.memoryEnabled && isBiographyQuestion(id)))) {
-    return <PageNotFound />;
+  // Off, memory can't take the answer: the list says so and turns it on.
+  if (view && !view.memoryEnabled && isBiographyQuestion(id)) {
+    redirect({ href: "/settings/about-you", locale });
   }
 
   return (

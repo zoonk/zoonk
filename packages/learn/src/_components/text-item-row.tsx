@@ -11,7 +11,6 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { EllipsisIcon, PencilIcon, Trash2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { LearnLink } from "../learn-link";
 import { EditTextDialog } from "./edit-text-dialog";
 import { ListRowTitle } from "./list-group";
 
@@ -21,7 +20,6 @@ type EditSheet = Pick<
 >;
 
 export function TextItemRow({
-  editHref = null,
   leading,
   menuNote,
   muted = false,
@@ -31,8 +29,7 @@ export function TextItemRow({
   slot,
   text,
 }: {
-  editHref?: string | null;
-  leading?: React.ReactNode;
+  leading: React.ReactNode;
   menuNote?: React.ReactNode;
   muted?: boolean;
   onDelete: () => void;
@@ -46,19 +43,12 @@ export function TextItemRow({
   const [isEditing, setIsEditing] = useState(false);
 
   return (
-    <li className="flex items-center gap-3 py-2.75" data-slot={slot}>
-      {leading && (
-        <span className="text-muted-foreground flex shrink-0 items-center [&_svg]:size-4">
-          {leading}
-        </span>
-      )}
+    <li className="min-h-control flex items-center gap-3 py-(--row-pad)" data-slot={slot}>
+      <span className="text-muted-foreground flex shrink-0 items-center [&_svg]:size-4">
+        {leading}
+      </span>
 
-      <ListRowTitle
-        className={cn(
-          "text-reading min-w-0 flex-1 font-normal text-pretty",
-          muted && "text-muted-foreground",
-        )}
-      >
+      <ListRowTitle className={cn("min-w-0 flex-1 text-pretty", muted && "text-muted-foreground")}>
         {text}
       </ListRowTitle>
 
@@ -79,17 +69,10 @@ export function TextItemRow({
 
         <DropdownMenuContent align="end" className="w-56">
           {menuNote && <p className="text-muted-foreground px-3 py-2.5 text-xs">{menuNote}</p>}
-          {editHref ? (
-            <DropdownMenuItem render={<LearnLink href={editHref} />}>
-              <PencilIcon aria-hidden="true" />
-              {t("Edit")}
-            </DropdownMenuItem>
-          ) : (
-            <DropdownMenuItem aria-haspopup="dialog" onClick={() => setIsEditing(true)}>
-              <PencilIcon aria-hidden="true" />
-              {t("Edit")}
-            </DropdownMenuItem>
-          )}
+          <DropdownMenuItem aria-haspopup="dialog" onClick={() => setIsEditing(true)}>
+            <PencilIcon aria-hidden="true" />
+            {t("Edit")}
+          </DropdownMenuItem>
           <DropdownMenuItem onClick={onDelete} variant="destructive">
             <Trash2Icon aria-hidden="true" />
             {t("Delete")}

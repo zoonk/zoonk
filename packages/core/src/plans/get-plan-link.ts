@@ -31,7 +31,7 @@ async function readLink(planId: string) {
   ]);
 
   // The count, the time and the stages all describe the plan a newcomer gets from this graph.
-  const stages = cutLinkStages(graph.skills);
+  const stages = await cutLinkStages(graph);
   const lessons = stages.reduce((total, stage) => total + stage.lessons, 0);
 
   return {

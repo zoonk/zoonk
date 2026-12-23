@@ -9,12 +9,10 @@ extension PracticeHooks {
           router.open(.lesson(lessonId: lessonId))
         case .mistakePractice(let scope):
           router.open(.mistakePractice(scope))
-        case .pattern(let patternId):
-          router.open(.pattern(patternId: patternId))
         case .checkpoint(let blockId, let sessionId):
           router.open(.checkpoint(blockId: blockId, sessionId: sessionId))
-        case .challenge(let planItemId, let sessionId, let blockId):
-          router.open(.challenge(planItemId: planItemId, sessionId: sessionId, blockId: blockId))
+        case .challenge(let planItemId, let sessionId):
+          router.open(.challenge(planItemId: planItemId, sessionId: sessionId))
         case .mock(let blockId, let sessionId):
           router.open(.mock(blockId: blockId, sessionId: sessionId))
         case .plan:
@@ -58,7 +56,7 @@ extension TutorPlaces {
       case .account:
         router.present(.signIn)
       case .memory:
-        router.present(.account(.memory))
+        router.present(.account(.aboutYou))
       case .subscription:
         router.present(.subscription)
       case .sendGoal(let goal):
@@ -85,8 +83,6 @@ extension TutorPlaces {
         router.open(.statistics())
       case .energy:
         router.open(.statistics(section: .energy))
-      case .logbook:
-        router.open(.logbook)
       }
     }
   }

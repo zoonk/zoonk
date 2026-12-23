@@ -30,7 +30,7 @@ export type { TappedCallAudio } from "./use-call-microphone";
 
 type ConversationCompletion =
   | { conversation: CompletedLanguageConversation; status: "completed" }
-  | { status: "ended" | "failed" | "takenOver" };
+  | { status: "ended" | "failed" };
 
 export type ConversationActions = LiveCallActions & {
   complete: (
@@ -46,9 +46,9 @@ export type ConversationHrefs = {
   nextTask?: (task: string) => string;
 };
 
-type RunStart = "call" | "intro" | "takeover";
+type RunStart = "call" | "intro";
 
-type SaveState = "closing" | "ended" | "failed" | "saving" | "takenOver";
+type SaveState = "ended" | "failed" | "saving";
 
 const SAVE_FAILED = { status: "failed" } as const;
 
@@ -108,9 +108,8 @@ function LiveCallRun({
     setSaving("saving");
     const summary = await finish();
 
-    // Nothing is saved, reviewed or rewarded until the server confirmed the call closed.
     if (!summary) {
-      setSaving("closing");
+      setSaving("failed");
       return;
     }
 
@@ -135,11 +134,9 @@ function LiveCallRun({
 
   useFirstStart(startWith, start);
 
-  const onStart = (audio: CallAudio | null) =>
-    void start({ audio, takeover: startWith === "takeover" });
+  const onStart = (audio: CallAudio | null) => void start({ audio });
 
   const onRetry = () => restart("call");
-  const onTakeover = () => restart("takeover");
 
   const dropped = getDroppedCall(call);
 
@@ -147,24 +144,19 @@ function LiveCallRun({
     return (
       <DroppedCallScreen
         dropped={dropped}
-        kind={
-          conversation.planned || conversation.weeklyActivity === "conversation"
-            ? "checkpoint"
-            : conversation.kind
-        }
+        kind={conversation.planned ? "checkpoint" : conversation.kind}
         limit={call.limit}
         microphoneProblem={call.microphoneProblem}
         name={conversation.character.name}
         onEnd={end}
         onRetry={onRetry}
         onStart={onStart}
-        onTakeover={onTakeover}
         title={title}
       />
     );
   }
 
-  const problem = { exitHref: hrefs.exit, onRetry, onTakeover, title };
+  const problem = { exitHref: hrefs.exit, onRetry, title };
   const locked = conversation.locked || call.error === "plusRequired";
 
   if (locked || (call.phase === "idle" && (startWith === "intro" || call.microphoneProblem))) {
@@ -179,7 +171,7 @@ function LiveCallRun({
     );
   }
 
-  if (saving === "ended" || saving === "takenOver") {
+  if (saving === "ended") {
     return <CallProblem {...problem} error={saving} limit={null} />;
   }
 

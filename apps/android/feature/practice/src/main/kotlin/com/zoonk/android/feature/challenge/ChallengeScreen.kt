@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenuItem
@@ -27,16 +26,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -51,7 +46,6 @@ import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.TrackShown
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.feature.audio.SoundCue
-import com.zoonk.android.feature.catalog.toUuidOrNull
 import com.zoonk.android.feature.practice.RunLoadFailed
 import com.zoonk.android.feature.practice.RunLoading
 import com.zoonk.android.feature.session.StudyBlockSkipAction
@@ -71,18 +65,14 @@ import com.zoonk.android.ui.components.LimitNotice
 import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.ModalBottomSheet
-import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.limitLifted
 import com.zoonk.android.ui.components.taskColumn
-import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatMinutes
-import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.PageSpan
 import com.zoonk.android.ui.scaffold.TaskAside
@@ -150,11 +140,7 @@ fun ChallengeScreen(
                 RunLoading(navigator::closeTask)
                 return
             }
-            val skipId = route.blockId?.toUuidOrNull() ?: blockId
-            val skip =
-                skipId?.let { id ->
-                    studyBlockSkip(app, navigator) { it.blockId == id }
-                }
+            val skip = studyBlockSkip(app, navigator) { it.planItemId == challenge.planItemId }
             val view = LocalView.current
             val profile by app.learningProfile.profile.collectShown()
             val soundsOn = (profile as? LoadState.Loaded)?.value?.soundsEnabled ?: true
@@ -164,7 +150,7 @@ fun ChallengeScreen(
                 viewModel,
                 navigator,
                 route.sessionId,
-                blockSkip = skip ?: StudyBlockSkipAction(),
+                blockSkip = skip,
                 onTheme = { app.sounds.play(SoundCue.Theme, view, silent = !soundsOn) },
             )
         }
@@ -252,7 +238,7 @@ private fun WritingScreen(
                     onRetry = viewModel::retryWriting.takeIf { viewModel.canRestart },
                     modifier = Modifier.taskColumn(),
                 ) {
-                    StepTitle(stringResource(R.string.challenge_writing_title))
+                    StepTitle(stringResource(R.string.challenge_writing))
                 }
             }
         }
@@ -298,15 +284,12 @@ private fun IntroScreen(
             actions = { if (challenge.isDuel) DuelIntroMenu(blockSkip, aside) else TaskBlockMenu(blockSkip) },
             lonePage = true,
             bottomBar = { TaskActionBar { ChallengeFooter(challenge, ui, actions) } },
-            aside = beside?.let { TaskAside(title = it.title) { it.content(false) } },
+            aside = beside?.let { TaskAside(title = it.title) { it.content() } },
         ) { padding ->
             if (challenge.isDuel) {
                 DuelIntro(challenge, onTheme, Modifier.padding(padding))
             } else {
-                CenteredColumn(Modifier.padding(padding)) {
-                    Intro(challenge)
-                    if (!taskAsideBeside()) aside?.content?.invoke(true)
-                }
+                CenteredColumn(Modifier.padding(padding)) { CallIntro(challenge) }
             }
         }
     }
@@ -345,7 +328,7 @@ private fun DuelIntroMenu(
                     modifier = Modifier.semantics { heading() },
                     style = MaterialTheme.typography.titleLarge,
                 )
-                topics.content(false)
+                topics.content()
             }
         }
     }
@@ -354,108 +337,47 @@ private fun DuelIntroMenu(
 /** What sits beside the intro from a tablet up, and under it on a phone with its own title. */
 private class Aside(
     val title: String,
-    val content: @Composable (titled: Boolean) -> Unit,
+    val content: @Composable () -> Unit,
 )
 
 @Composable
 private fun asideFor(challenge: Challenge): Aside? {
     if (challenge.call != null) return null
     val title = topicsTitle(challenge) ?: return null
-    return Aside(title) { titled -> Topics(challenge, if (titled) title else null) }
+    return Aside(title) { Topics(challenge) }
 }
 
 @Composable
 private fun topicsTitle(challenge: Challenge): String? =
     when {
         challenge.topics.isEmpty() -> null
-        challenge.kind == Challenge.Kind.WEEKLY -> stringResource(R.string.challenge_topics_weekly)
         challenge.status == Challenge.Status.DONE -> stringResource(R.string.challenge_topics_asked)
         else -> stringResource(R.string.challenge_topics_will_ask)
     }
 
 @Composable
-private fun Intro(challenge: Challenge) {
-    val locale = currentLocale()
-    val prize = formatNumber(challenge.reward.brainPower.toDouble(), locale)
-    val questions =
-        challenge.questions
-            ?.takeIf { it > 0 }
-            ?.toInt()
-            ?.let { pluralStringResource(R.plurals.challenge_questions, it, it) }
-    val weekly = challenge.kind == Challenge.Kind.WEEKLY
-    val rematch = stringResource(R.string.session_block_rematch).takeIf { challenge.rematch }
-    val call = challenge.call
+private fun CallIntro(challenge: Challenge) {
+    val call = challenge.call ?: return
+    val done = challenge.status == Challenge.Status.DONE
 
-    when {
-        call != null && challenge.status == Challenge.Status.DONE -> {
-            IntroHeading(
-                title = call.title ?: challenge.title,
-                eyebrow = stringResource(R.string.conversation_weekly),
-            )
-        }
-
-        call != null -> {
-            IntroHeading(
-                title = call.title ?: stringResource(R.string.challenge_call_title),
-                eyebrow = if (weekly) stringResource(R.string.conversation_weekly) else rematch,
-                detail = stringResource(R.string.challenge_call_detail),
-            )
-            Facts(
-                listOf(stringResource(R.string.challenge_call_level, formatMinutes(call.minutes.toInt(), locale), call.level.value)),
-                prize,
-            )
-        }
-
-        else -> {
-            IntroHeading(
-                title = stringResource(R.string.checkpoint_weekly),
-                detail = stringResource(R.string.challenge_weekly_detail),
-            )
-            Facts(listOfNotNull(questions), prize)
-        }
-    }
-}
-
-@Composable
-private fun IntroHeading(
-    title: String,
-    eyebrow: String? = null,
-    whenText: String? = null,
-    detail: String? = null,
-) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        eyebrow?.let { Eyebrow(it) }
-        whenText?.let { Eyebrow(it) }
-        StepTitle(title)
-        detail?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge) }
+        Eyebrow(stringResource(R.string.conversation_weekly))
+        StepTitle(call.title ?: if (done) challenge.title else stringResource(R.string.challenge_call_title))
+        if (!done) {
+            Text(
+                stringResource(R.string.challenge_call_detail),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyLarge,
+            )
+        }
     }
-}
-
-/** Its size in a line, with the [prize] in Brain Power's color and its unit's short form, which TalkBack says in full. */
-@Composable
-private fun Facts(
-    facts: List<String>,
-    prize: String? = null,
-) {
-    if (facts.isEmpty() && prize == null) return
-    val brain = MaterialTheme.zoonk.brainText
-    val words = MaterialTheme.typography.bodySmall.toSpanStyle()
-    val amount = prize?.let { stringResource(R.string.missions_points, it) }
-    val unit = stringResource(R.string.missions_brain_power_short)
-    val spoken = (facts + listOfNotNull(prize?.let { stringResource(R.string.challenge_prize, it) })).factsLine()
-    Text(
-        buildAnnotatedString {
-            append(facts.factsLine())
-            amount?.let {
-                if (facts.isNotEmpty()) append(FACT_SEPARATOR)
-                withStyle(SpanStyle(color = brain)) { append(it) }
-                withStyle(words) { append(" $unit") }
-            }
-        },
-        modifier = Modifier.semantics { contentDescription = spoken },
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.zoonkType.data.withTabularFigures(),
-    )
+    if (!done) {
+        Text(
+            stringResource(R.string.challenge_call_level, formatMinutes(call.minutes.toInt(), currentLocale()), call.level.value),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.zoonkType.data.withTabularFigures(),
+        )
+    }
 }
 
 /** A topic group: its name and details, with its numbers at the end. */
@@ -485,10 +407,7 @@ private fun DetailDivider() {
 
 /** A subject's topics on one row, or a topic without a subject on its own. */
 @Composable
-private fun Topics(
-    challenge: Challenge,
-    title: String?,
-) {
+private fun Topics(challenge: Challenge) {
     val rows =
         challenge.topics
             .groupBy { it.subject }
@@ -497,7 +416,6 @@ private fun Topics(
                 if (subject == null) names.map { null to listOf(it) } else listOf(subject to names)
             }
     Column {
-        title?.let { SectionHeader(it) }
         DetailRows {
             rows.forEachIndexed { index, (subject, names) ->
                 if (index > 0) DetailDivider()

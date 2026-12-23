@@ -81,17 +81,16 @@
 - “Known before”: “もともと知っていた”; “Known” (progress legend): “知っていた”
 - “Preparation”: “準備状況”
 - “the Trickster”: “トリックスター”
+- “fight” (against the Trickster): “対戦”, not “戦い”; a count of wins: “3勝”
 - “Broken” / “Held” (shield): “壊れた” / “耐えた”
 - “Stage” (the plan’s numbered part, “Stage 2”): “フェーズ” (“フェーズ2”)
 - “Mock exam”, including speaking mocks: “模試”
-- “Logbook”: “学習記録”
 - “Fading” (needs review): “忘れかけ”
 - “Overview” (a course level): “概要”
 - “Beginner” / “Intermediate” / “Advanced” (course levels): “初級” / “中級” / “上級”
 - “Quick lesson”: “クイックレッスン”
 - “Focus test”: “重点診断”
 - “Quick explanation”: “クイック解説”
-- “Weekly summary”: “週間まとめ”
 - “Full review”: “総復習”; spaced review: “復習”
 - Belts: “白帯”, “黄帯”, “オレンジ帯”, “緑帯”, “青帯”, “紫帯”, “茶帯”, “赤帯”, “グレー帯”, “黒帯”
 

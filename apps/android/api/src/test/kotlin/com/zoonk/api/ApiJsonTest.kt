@@ -28,19 +28,17 @@ class ApiJsonTest {
     )
 
     @Test
-    fun aWeeklyConversationIntroDecodesAsAPracticeCallWithAPlanRole() {
+    fun aUnitCallsIntroDecodesAsAPracticeCall() {
         val intro =
             ApiJson.decodeFromString<LanguageConversationIntro>(
                 """
                 {"challenge":null,"character":{"name":"Linda","place":"Toronto","role":"Landlord"},
                 "exam":null,"examTask":null,"kind":"practice","level":"A2","minutes":2,
-                "situation":"Call about a flat","targetLanguage":"en","title":"Renting a flat",
-                "weeklyActivity":"conversation"}
+                "situation":"Call about a flat","targetLanguage":"en","title":"Renting a flat"}
                 """.trimIndent(),
             )
 
         assertEquals(LanguageConversationIntro.Kind.PRACTICE, intro.kind)
-        assertEquals("conversation", intro.weeklyActivity?.value)
     }
 
     @Test

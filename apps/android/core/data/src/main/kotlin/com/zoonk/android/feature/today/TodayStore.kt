@@ -19,7 +19,6 @@ import com.zoonk.api.ApiJson
 import com.zoonk.api.models.GoalMission
 import com.zoonk.api.models.LanguageToday
 import com.zoonk.api.models.LessonReadiness
-import com.zoonk.api.models.MemoryInsight
 import com.zoonk.api.models.MistakeListAvailability
 import com.zoonk.api.models.StudyWeek
 import com.zoonk.api.models.Today
@@ -106,12 +105,6 @@ interface TodayApi {
         session: AuthenticatedSession,
         goalId: UUID,
     )
-
-    /** Acknowledges a tip. */
-    suspend fun answerInsight(
-        session: AuthenticatedSession,
-        insightId: UUID,
-    ): MemoryInsight
 }
 
 class TodayStore(
@@ -194,11 +187,6 @@ class TodayStore(
             }
         }
 
-    suspend fun answerInsight(insight: MemoryInsight): MutationResult<MemoryInsight> =
-        cache.mutate(invalidating = setOf(DataDomain.Memory, DataDomain.Goals, DataDomain.UserSession)) {
-            api.answerInsight(it, insight.id)
-        }
-
     init {
         // A new day brings its missions and its Review without a write.
         scope.launch {
@@ -220,12 +208,11 @@ class TodayStore(
     }
 
     companion object {
-        /** What Today is built from: the goal and plan, the buddy's insights, progress, the open set and the tier. */
+        /** What Today is built from: the goal and plan, progress, the open set and the tier. */
         val DOMAINS =
             setOf(
                 DataDomain.Goals,
                 DataDomain.LearningProfile,
-                DataDomain.Memory,
                 DataDomain.UserProgress,
                 DataDomain.UserSession,
                 DataDomain.UserSubscription,

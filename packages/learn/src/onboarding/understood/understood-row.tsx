@@ -9,11 +9,9 @@ import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { ChangeSaveError } from "../../_components/save-error";
 import { useFormatIsoDate } from "../../_utils/iso-date";
-import { LanguageFocusPicker } from "../../language-aim/language-focus";
 import { UseDateButton } from "../../plan/notice-day";
-import { PurposePicker } from "./purpose-picker";
-import { AimRowPicker } from "./understood-aim-picker";
-import { CountryRowPicker } from "./understood-country-picker";
+import { InstrumentMark } from "../instrument-mark";
+import { RowOwnPicker } from "./row-own-picker";
 import { readEditLimit } from "./understood-edits";
 import { RowEditorField, useDateBounds } from "./understood-row-field";
 import { SourceLink } from "./understood-source-link";
@@ -22,7 +20,13 @@ import { type UnderstoodRow as Row } from "./use-understood-rows";
 type EditorType = NonNullable<Row["editable"]>["kind"];
 
 /** Rows whose own picker is their edit button. */
-const OWN_PICKER_KINDS = new Set<EditorType>(["aim", "contentCountry", "focus", "purpose"]);
+const OWN_PICKER_KINDS = new Set<EditorType>([
+  "aim",
+  "contentCountry",
+  "focus",
+  "instrument",
+  "purpose",
+]);
 
 /** One row edits at a time, and the bar's Save submits it. */
 export const ROW_EDIT_FORM_ID = "understood-row-edit";
@@ -192,6 +196,9 @@ function RowFact({ row }: { row: Row }) {
   return (
     <>
       <span className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+        {row.instrument && (
+          <InstrumentMark className="size-5 self-center" instrument={row.instrument.picked} />
+        )}
         <span className="text-reading font-medium">{row.value}</span>
         {row.badge && <span className="text-muted-foreground text-xs">{row.badge}</span>}
       </span>
@@ -227,31 +234,6 @@ export function UnderstoodFactItem({ children, row }: { children?: React.ReactNo
       {children}
     </li>
   );
-}
-
-function RowOwnPicker({ onSave, row }: { onSave: (value: string) => Promise<boolean>; row: Row }) {
-  const kind = row.editable?.kind;
-
-  if (kind === "purpose") {
-    return <PurposePicker value={row.purpose ?? null} onSave={onSave} label={row.label} />;
-  }
-
-  if (kind === "aim") {
-    return <AimRowPicker onSave={onSave} row={row} />;
-  }
-
-  if (kind === "contentCountry") {
-    return <CountryRowPicker onSave={onSave} row={row} />;
-  }
-
-  return kind === "focus" && row.focus ? (
-    <LanguageFocusPicker
-      callsRequirePlus={row.focus.callsRequirePlus}
-      label={row.label}
-      onPick={onSave}
-      value={row.focus.value}
-    />
-  ) : null;
 }
 
 export function UnderstoodRowItem({

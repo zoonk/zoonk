@@ -1,6 +1,8 @@
 import "server-only";
 import { type Attempt, type TransactionClient } from "@zoonk/db";
+import { getString } from "@zoonk/utils/json";
 import { type AnalyticsPlatform } from "../../analytics/shared-properties";
+import { keepMissedRuleQuestion } from "../../language/patterns/mistake-rules";
 import { recordAnswerOnce } from "../../learner/_utils/answer-once";
 import { type LearnerAnswer } from "../../learner/record-learner-answer";
 import { type MistakePracticeAnswerInput } from "../contract";
@@ -58,6 +60,14 @@ export function recordPracticeAnswer({
 
       return savedStep ? null : "closed";
     },
-    withAnswer,
+    withAnswer: async (transaction, attempt) => {
+      await withAnswer?.(transaction, attempt);
+      const ruleId = getString(attempt.answer, "practiceRuleId");
+
+      if (ruleId && !attempt.isCorrect) {
+        const { id: attemptId, userId } = attempt;
+        await keepMissedRuleQuestion(transaction, { attemptId, ruleId, userId });
+      }
+    },
   });
 }

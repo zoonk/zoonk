@@ -48,11 +48,7 @@ const documentSchema = z.object({
   url: z.string(),
 });
 
-const schema = z.object({
-  board: z.string().nullable(),
-  documents: z.array(documentSchema),
-  officialFound: z.boolean(),
-});
+const schema = z.object({ board: z.string().nullable(), documents: z.array(documentSchema) });
 
 const guidelineDocumentSchema = documentSchema.extend({ edition: z.string().nullable() });
 
@@ -204,13 +200,7 @@ export async function findOfficialSources({
   );
 
   return {
-    data: {
-      board: answer.board?.trim() || null,
-      documents,
-      officialFound:
-        answer.officialFound && documents.some((document) => document.kind === "official"),
-      searchCalls,
-    },
+    data: { board: answer.board?.trim() || null, documents, searchCalls },
     provenance,
     systemPrompt,
     usage,

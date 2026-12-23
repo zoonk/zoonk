@@ -25,6 +25,8 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.language.parseCefrScore
+import com.zoonk.android.feature.onboarding.levelTitle
+import com.zoonk.android.feature.onboarding.levelWords
 import com.zoonk.android.feature.onboarding.start.UnderstoodRows
 import com.zoonk.android.feature.onboarding.start.facts
 import com.zoonk.android.feature.onboarding.start.text
@@ -37,6 +39,7 @@ import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.ApiJson
+import com.zoonk.api.models.InstrumentChoice
 import com.zoonk.api.models.LanguageLevelTestPreparingResult
 import com.zoonk.api.models.PathGoal
 import kotlinx.datetime.toJavaLocalDate
@@ -56,7 +59,10 @@ internal data class PlanFact(
 )
 
 @Composable
-internal fun planFacts(goal: PathGoal): List<PlanFact> {
+internal fun planFacts(
+    goal: PathGoal,
+    instrument: InstrumentChoice?,
+): List<PlanFact> {
     val locale = currentLocale()
     val details = goal.details
     val dateLabel = stringResource(R.string.onboarding_row_exam_date)
@@ -86,7 +92,7 @@ internal fun planFacts(goal: PathGoal): List<PlanFact> {
             PlanFact(row.label, row.value, note = row.note)
         } +
         listOfNotNull(
-            levelFact(goal),
+            levelFact(goal, instrument),
             audienceFact(goal),
         )
 }
@@ -100,7 +106,15 @@ private fun audienceFact(goal: PathGoal): PlanFact? =
     }
 
 @Composable
-private fun levelFact(goal: PathGoal): PlanFact? {
+private fun levelFact(
+    goal: PathGoal,
+    instrument: InstrumentChoice?,
+): PlanFact? {
+    if (instrument != null) {
+        val level = instrument.levelWords(goal.details.text("level")) ?: return null
+        return PlanFact(stringResource(instrument.levelTitle), stringResource(level))
+    }
+
     if (goal.kind != PathGoal.Kind.LANGUAGE) {
         return setupLevel(goal.details)?.let { PlanFact(stringResource(R.string.onboarding_row_level), it) }
     }
@@ -139,8 +153,11 @@ private val OWN_LEVELS =
     )
 
 @Composable
-internal fun PlanSoFar(goal: PathGoal) {
-    val facts = planFacts(goal)
+internal fun PlanSoFar(
+    goal: PathGoal,
+    instrument: InstrumentChoice?,
+) {
+    val facts = planFacts(goal, instrument)
     val labelStyle = MaterialTheme.typography.bodySmall
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current

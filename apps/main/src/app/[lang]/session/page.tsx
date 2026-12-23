@@ -24,12 +24,12 @@ import {
 } from "@/lib/session/session-stop-param";
 import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
 import { getLessonWaitingState } from "@zoonk/core/lookahead/get-lesson-waiting-state";
+import { getLearningProfile } from "@zoonk/core/profile/get-learning-profile";
 import { getStudyBlock } from "@zoonk/core/sessions/get-study-block";
 import { getStudyBlockStory } from "@zoonk/core/sessions/get-study-block-story";
 import { getGoalNext } from "@zoonk/core/stops/get-goal-next";
 import { type GoalNext, type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { getSession } from "@zoonk/core/users/get-session";
-import { readMindMapPlace } from "@zoonk/learn/mind-maps/_utils/mind-map-urls";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { type StudyBlockDetail } from "@zoonk/learn/session/session-types";
 import { canStartStop, findSetStop, getNextStops, getUpNext } from "@zoonk/learn/session/set-stops";
@@ -40,7 +40,6 @@ import { Suspense } from "react";
 import { getAskedRunId, getNextStopLesson, getNotWritten } from "./next-stop-lesson";
 import { SessionBlockClient, SessionNextClient } from "./session-client";
 import { SESSION_EXIT_HREF } from "./session-exit";
-import { MapReviewView } from "./session-map-review";
 import { SessionSkeleton } from "./session-skeleton";
 
 type Props = PageProps<"/[lang]/session">;
@@ -172,43 +171,31 @@ async function BlockView({
   detail,
   goalId,
   next,
-  search,
   sessionId,
 }: {
   detail: StudyBlockDetail;
   goalId: string;
   next: GoalNext | null;
-  search: Search;
   sessionId: string;
 }) {
   const { block } = detail;
 
-  if (block.maps) {
-    return (
-      <SessionMain>
-        <MapReviewView
-          block={block}
-          goalId={goalId}
-          place={readMindMapPlace(search)}
-          sessionId={sessionId}
-        />
-      </SessionMain>
-    );
-  }
-
   const stop = next
     ? (getNextStops(next).find(({ blockId }) => blockId === block.id) ?? null)
     : null;
+
+  const [profile, tutor] = await Promise.all([getLearningProfile(), getQuestionTutorViewer()]);
 
   return (
     <SessionMain>
       <DrawnMath content={detail}>
         <SessionBlockClient
           detail={detail}
+          leftHanded={profile?.leftHanded ?? false}
           offer={stop?.canSkip ? { goalId, stop } : null}
           sessionId={sessionId}
           stop={stop}
-          tutor={await getQuestionTutorViewer()}
+          tutor={tutor}
         />
       </DrawnMath>
     </SessionMain>
@@ -218,10 +205,7 @@ async function BlockView({
 const QUESTION_KINDS = new Set<StudyBlockDetail["block"]["kind"]>(["practice", "review"]);
 
 function isPlayedHere({ block }: StudyBlockDetail): boolean {
-  return (
-    (block.status === "active" && QUESTION_KINDS.has(block.kind)) ||
-    (block.maps !== null && block.status === "completed")
-  );
+  return block.status === "active" && QUESTION_KINDS.has(block.kind);
 }
 
 async function SessionContent({ searchParams }: Pick<Props, "searchParams">) {
@@ -249,13 +233,7 @@ async function SessionContent({ searchParams }: Pick<Props, "searchParams">) {
 
   if (named && block?.status === "ready" && isPlayedHere(block.detail)) {
     return (
-      <BlockView
-        detail={block.detail}
-        goalId={goalId}
-        next={next}
-        search={search}
-        sessionId={named.sessionId}
-      />
+      <BlockView detail={block.detail} goalId={goalId} next={next} sessionId={named.sessionId} />
     );
   }
 

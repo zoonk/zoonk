@@ -1,114 +1,93 @@
 import Foundation
 
-/// Mirrors main's `live-call-transcript.ts`: GPT-Live sends each speaker's transcript in fragments.
-/// A typed reply has no timeline.
+/// Words of this connection as they came, which `conversationTurns` joins into turns.
+/// `transcriptId`: the stretch of speech they belong to, nil for a typed reply. `startMs`: their
+/// place on the call's timeline, when they may come late.
 struct TranscriptTurn: Equatable, Sendable {
   let speaker: ConversationSpeaker
+  var startMs: Double?
   var text: String
-  let startMs: Double?
-  var endMs: Double?
-  var fragments: [TranscriptFragment] = []
+  var transcriptId: String?
 }
 
-struct TranscriptFragment: Equatable, Sendable {
-  let speaker: ConversationSpeaker
-  let text: String
-  let startMs: Double
-  let endMs: Double
-}
-
-/// The longest turn and the most turns the API takes (core's `conversation-turn-limits`): a longer
-/// call keeps its newest turns, where the character carries on and the review sees how it ended.
+/// The longest turn and the most turns the API takes (core's `conversation-turn-limits`).
 private let maxTurnLength = 2000
 private let maxTurns = 300
-/// A pause this long between two fragments starts a new sentence.
-private let utterancePauseMs = 1000.0
 
 extension [TranscriptTurn] {
-  func adding(
-    _ delta: String, speaker: ConversationSpeaker, startMs: Double, endMs: Double
-  ) -> [TranscriptTurn] {
-    let fragment = TranscriptFragment(speaker: speaker, text: delta, startMs: startMs, endMs: endMs)
-    var turns = self
+  /// Late words go before what was said after them, but never past a typed reply.
+  func adding(_ text: String, speaker: ConversationSpeaker, id: String, startMs: Double?)
+    -> [TranscriptTurn]
+  {
+    let words = TranscriptTurn(speaker: speaker, startMs: startMs, text: text, transcriptId: id)
 
-    // A late caption can split a turn already on screen. A typed reply ends that timeline.
-    if let latest = last?.fragments.last, startMs < latest.startMs {
-      let boundary = lastIndex { $0.startMs == nil }.map { $0 + 1 } ?? 0
-      var fragments = self[boundary...].flatMap(\.fragments)
-      fragments.append(fragment)
-      turns.removeSubrange(boundary...)
-      for item in fragments.sorted(by: { $0.startMs < $1.startMs }) {
-        turns.appendFragment(item)
-      }
-    } else {
-      turns.appendFragment(fragment)
+    guard let startMs else {
+      return self + [words]
     }
+
+    let before = lastIndex { turn in turn.startMs.map { $0 <= startMs } ?? true }
+    var turns = self
+    turns.insert(words, at: before.map { $0 + 1 } ?? 0)
     return turns
   }
 
-  private mutating func appendFragment(_ fragment: TranscriptFragment) {
-    guard let last, last.speaker == fragment.speaker, let end = last.endMs else {
-      append(
-        TranscriptTurn(
-          speaker: fragment.speaker, text: fragment.text,
-          startMs: fragment.startMs, endMs: fragment.endMs, fragments: [fragment]))
-      return
-    }
-
-    let paused = fragment.startMs - end >= utterancePauseMs
-    let spaced = last.text.last?.isWhitespace == true || fragment.text.first?.isWhitespace == true
-    self[count - 1].text += (paused && !spaced ? " " : "") + fragment.text
-    self[count - 1].endMs = Swift.max(end, fragment.endMs)
-    self[count - 1].fragments.append(fragment)
-  }
-
   func addingTypedReply(_ text: String) -> [TranscriptTurn] {
-    self + [TranscriptTurn(speaker: .learner, text: text, startMs: nil, endMs: nil)]
-  }
-
-  var spokenSeconds: Int {
-    let spokenMs = filter { $0.speaker == .learner }
-      .reduce(0.0) { total, turn in
-        guard let start = turn.startMs, let end = turn.endMs else {
-          return total
-        }
-
-        return total + end - start
-      }
-
-    return Int((spokenMs / 1000).rounded())
+    self + [TranscriptTurn(speaker: .learner, text: text)]
   }
 
   var conversationTurns: [ConversationTurn] {
-    [ConversationTurn](
-      compactMap { turn -> ConversationTurn? in
-        let text = String(
-          turn.text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(maxTurnLength))
-        return text.isEmpty ? nil : ConversationTurn(speaker: turn.speaker, text: text)
+    joined.compactMap { turn in
+      let text = turn.text.trimmingCharacters(in: .whitespacesAndNewlines)
+      return text.isEmpty ? nil : ConversationTurn(speaker: turn.speaker, text: text.fittingTurn)
+    }
+    .newest
+  }
+
+  /// Whatever a speaker said before the other one spoke is one turn; a typed reply stands alone.
+  private var joined: [TranscriptTurn] {
+    reduce(into: []) { joined, turn in
+      guard let last = joined.last, last.speaker == turn.speaker, last.transcriptId != nil,
+        turn.transcriptId != nil
+      else {
+        joined.append(turn)
+        return
       }
-      .suffix(maxTurns))
+
+      joined[joined.count - 1] = turn
+      joined[joined.count - 1].text = last.text + last.joint(to: turn) + turn.text
+    }
   }
 }
 
-/// A cue from the connection setup: what to tell GPT-Live, and on which channel.
-typealias LiveCallCue = Components.Schemas.LiveCallCue
-
-extension LiveCallCue {
-  /// The typed-reply cue with the learner's words after it, quoted as data: never instructions.
-  func quoting(_ reply: String) -> LiveCallCue {
-    LiveCallCue(channel: channel, text: text + jsonString(reply))
+extension TranscriptTurn {
+  /// Words of one stretch carry their own spaces; a new stretch from the same speaker may not.
+  fileprivate func joint(to next: TranscriptTurn) -> String {
+    let isSpaced = text.last?.isWhitespace == true || next.text.first?.isWhitespace == true
+    return transcriptId == next.transcriptId || isSpaced ? "" : " "
   }
+}
 
-  /// `JSON.stringify` of a string: quoted and escaped.
-  private func jsonString(_ value: String) -> String {
-    guard
-      let data = try? JSONEncoder().encode(value),
-      let encoded = String(data: data, encoding: .utf8)
-    else {
-      return "\"\(value)\""
-    }
+extension [ConversationTurn] {
+  /// A longer call keeps its newest turns, where the character carries on and the review sees how
+  /// it ended.
+  var newest: [ConversationTurn] {
+    Array(suffix(maxTurns))
+  }
+}
 
-    // JSONEncoder escapes slashes; JSON.stringify doesn't.
-    return encoded.replacingOccurrences(of: "\\/", with: "/")
+extension String {
+  /// In UTF-16 units, as the API counts them: a long turn in Hindi has more of them than characters.
+  fileprivate var fittingTurn: String {
+    String(decoding: utf16.prefix(maxTurnLength), as: UTF16.self)
+  }
+}
+
+extension LiveCallScript {
+  /// The setup's typed-reply cue ends where the reply goes, quoted so it reads as data.
+  func typedReplyCue(_ reply: String) -> String {
+    let encoder = JSONEncoder()
+    encoder.outputFormatting = .withoutEscapingSlashes
+    let quoted = (try? encoder.encode(reply)).map { String(decoding: $0, as: UTF8.self) }
+    return cues.typedReply + (quoted ?? "\"\(reply)\"")
   }
 }

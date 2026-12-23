@@ -1,4 +1,3 @@
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type OptionalCountry, type Task } from "@/lib/types";
 import { TASK_WAITS } from "@zoonk/ai/task-waits";
 import {
@@ -34,12 +33,6 @@ export const exampleLinesTask: Task<
   id: "example-lines",
   name: "Example lines",
   priorities: {
-    comparison: {
-      criteria: { accuracy: "counts", fit: "counts", plainLanguage: "counts", writing: "counts" },
-      preference: "separates",
-      trade: COMPARISON_TRADES.private,
-      weights: { accuracy: 3 },
-    },
     distribution: "private",
     first: "cost",
     reads: "A learner reads an example line from their own life",

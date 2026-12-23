@@ -1,4 +1,7 @@
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
+import { mkdirSync } from "node:fs";
+import { homedir } from "node:os";
+import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { type AndroidToolchain, readCommand, tryReadCommand } from "./android-toolchain.mts";
 import { startConsolePortListener } from "./console-port-listener.mts";
@@ -17,6 +20,13 @@ const UNLOCK_GRACE_MS = 30_000;
 const COMMAND_TIMEOUT_MS = 10_000;
 const POLL_INTERVAL_MS = 2000;
 const MAX_STDERR_BYTES = 4096;
+
+/**
+ * Emulators find their shared network helper, `netsimd`, through `netsim.ini` in `TMPDIR`. macOS
+ * deletes temp files after three days while the helper keeps its lock, and every later boot then
+ * hangs until the emulator kills itself, so ours keep that file where nothing cleans up.
+ */
+const EMULATOR_TEMP_DIRECTORY = path.join(homedir(), ".cache", "zoonk", "emulators", "tmp");
 
 export function listInstalledAvds({
   emulatorPath,
@@ -104,6 +114,7 @@ export async function spawnEmulator({
   onSpawn?: (pid: number) => void;
   signal?: AbortSignal;
 }): Promise<{ emulatorProcess: ChildProcess; serial: string }> {
+  mkdirSync(EMULATOR_TEMP_DIRECTORY, { recursive: true });
   const listener = await startConsolePortListener();
 
   const args = emulatorLaunchArguments({
@@ -117,7 +128,7 @@ export async function spawnEmulator({
   const emulatorProcess = spawn(emulatorPath, args, {
     cwd: androidDirectory,
     detached,
-    env: environment,
+    env: { ...environment, TMPDIR: EMULATOR_TEMP_DIRECTORY },
     stdio: ["ignore", "ignore", "pipe"],
   });
 

@@ -29,6 +29,8 @@ typeOverrides:
     # A visual of a kind this build doesn't know draws nothing instead of failing the response.
     LessonVisual: ZoonkWire.LessonVisual
     PlayableLibraryStep: ZoonkWire.LessonStep
+    PlayedSet: ZoonkWire.PlayedSet
+    PlayScore: ZoonkWire.PlayScore
     TutorFigureContent: ZoonkWire.ActivityExploreContent
     StudyCheckpoint: "ZoonkWire.CheckpointResponse<Components.Schemas.StudyCheckpointMock, Components.Schemas.StudyCheckpointLesson>"
 filter:
@@ -38,7 +40,6 @@ filter:
     - addBackToPlan
     - answerCurrentUserProfileQuestion
     - answerLanguageLevelTest
-    - answerMemoryInsight
     - answerOnboardingQuestion
     - answerPronunciationReview
     - answerTestOut
@@ -51,7 +52,7 @@ filter:
     - completeGoalPlacement
     - completeLanguageConversation
     - completePronunciationRound
-    - connectLanguageConversation
+    - connectConversationCall
     - continueGoalAtNextLevel
     - createAppleSession
     - createAppleSubscription
@@ -114,9 +115,8 @@ filter:
     - deleteOwnMindMap
     - deleteSaying
     - dismissGoalUploadRequest
-    - dismissMistakePattern
     - disputeSpokenTake
-    - endLanguageConversationConnection
+    - endConversationCall
     - endMockBreak
     - exportCurrentUserData
     - finishLanguageLevelTest
@@ -133,7 +133,6 @@ filter:
     - getChapterQuestionThread
     - getCheckpoint
     - getCourse
-    - getCurrentMemoryInsight
     - getCurrentUser
     - getCurrentUserActivity
     - getCurrentUserAllowance
@@ -160,7 +159,6 @@ filter:
     - getGoalChapter
     - getGoalGeneration
     - getGoalMap
-    - getGoalMistakePattern
     - getGoalNext
     - getGoalPlacement
     - getGoalPlan
@@ -184,7 +182,6 @@ filter:
     - getLibraryLessonProgress
     - getLibraryLessonReadiness
     - getLibraryMindMap
-    - getMistakePattern
     - getMock
     - getMockQuestionThread
     - getMockWriting
@@ -209,8 +206,6 @@ filter:
     - getUsernameAvailability
     - getWritingAttempt
     - gradeMockEssays
-    - joinInstrumentWaitlist
-    - leaveInstrumentWaitlist
     - listCalls
     - listCertificates
     - listBuddyConversations
@@ -227,7 +222,6 @@ filter:
     - listCurrentUserMistakes
     - listGoalMindMaps
     - listGoals
-    - listInstrumentWaitlist
     - listMocks
     - listOwnMindMaps
     - listPronunciationReviews
@@ -241,12 +235,11 @@ filter:
     - saveLibraryMindMap
     - shareMindMap
     - shareSpokenTakeRecording
-    - practiceMistakePattern
     - prepareCall
     - prepareGoalNext
     - previewPlanChange
     - recordMockPlay
-    - redeemLanguageConversationSdp
+    - answerConversationCall
     - releaseConfirmedSetup
     - reportExamResult
     - requestCurrentUserStepExampleLine

@@ -45,6 +45,8 @@ data class Choice<T>(
     val label: String,
     val description: String? = null,
     val meta: String? = null,
+    /** Drawn before the words, such as an instrument. */
+    val mark: (@Composable () -> Unit)? = null,
 )
 
 /** Main's `OnboardingAnnouncer`: the setup reads this out above its steps, so the next step doesn't cut it off. */
@@ -98,6 +100,7 @@ fun <T> ChoiceList(
                     busy = busyValue != null && choice.value == busyValue,
                     meta = choice.meta?.let { { Text(it) } },
                     interactionSource = interaction,
+                    leading = choice.mark,
                     highlighted = selected,
                     highlightColor = MaterialTheme.zoonk.selectedTint,
                     modifier =

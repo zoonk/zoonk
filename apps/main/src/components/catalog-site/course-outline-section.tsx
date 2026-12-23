@@ -45,6 +45,7 @@ export async function CourseOutlineSection({
   const titles: Record<CourseKind, string> = {
     course: tMarketing("The whole course"),
     exam: tMarketing("What’s on the test"),
+    instrument: tMarketing("The whole course"),
     language: tMarketing("The whole course"),
     new: tMarketing("What it covers"),
   };

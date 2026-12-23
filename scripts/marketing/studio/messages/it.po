@@ -25,9 +25,9 @@ msgid "What we understood from your file"
 msgstr "Cosa abbiamo capito dal tuo file"
 
 #: src/app/[lang]/demo/[screen]/page.tsx
-msgctxt "dVx3yz"
-msgid "Memory"
-msgstr "Memoria"
+msgctxt "c2z6MR"
+msgid "About you"
+msgstr "Su di te"
 
 #. [headline] Store picture. Two short lines. Highlight the second with em.
 #: src/app/[lang]/demo/store/page.tsx

@@ -171,8 +171,6 @@ internal fun conversationTitle(conversation: LanguageConversation): String =
     callTitle(
         conversation.exam,
         conversation.examTask,
-        conversation.kind == LanguageConversation.Kind.CHECKPOINT,
-        conversation.challenge == LanguageConversation.Challenge.WEEKLY,
     )
 
 @Composable
@@ -180,23 +178,17 @@ internal fun conversationTitle(intro: LanguageConversationIntro): String =
     callTitle(
         intro.exam,
         intro.examTask,
-        intro.kind == LanguageConversationIntro.Kind.CHECKPOINT,
-        intro.challenge == LanguageConversationIntro.Challenge.WEEKLY,
     )
 
 @Composable
 private fun callTitle(
     exam: SpeakingMockExam?,
     examTask: ExamSpeakingTask?,
-    checkpoint: Boolean,
-    weekly: Boolean,
 ): String =
     when {
         exam == SpeakingMockExam.IELTS -> stringResource(R.string.conversation_ielts_mock)
         exam == SpeakingMockExam.TOEFL -> stringResource(R.string.conversation_toefl_mock)
         examTask != null -> examTask.title
-        weekly -> stringResource(R.string.conversation_weekly)
-        checkpoint -> stringResource(R.string.conversation_unit_challenge)
         else -> stringResource(R.string.conversation_practice_call)
     }
 

@@ -5,7 +5,7 @@ export type ReviewClaim =
   | { status: "owner"; test: boolean }
   | { runId: string; status: "joined" }
   | { status: "settled" }
-  | { status: "conversationEnded" | "notFound" | "takenOver" };
+  | { status: "conversationEnded" | "notFound" };
 
 export async function claimConversationReview({
   connectionId,
@@ -47,10 +47,6 @@ export async function claimConversationReview({
 
     if (latest?.id !== connectionId) {
       return unchanged({ status: "conversationEnded" as const });
-    }
-
-    if (latest.endReason === "takeover") {
-      return unchanged({ status: "takenOver" as const });
     }
 
     if (conversation.reviewRunId !== null && conversation.reviewRunId !== replaces) {

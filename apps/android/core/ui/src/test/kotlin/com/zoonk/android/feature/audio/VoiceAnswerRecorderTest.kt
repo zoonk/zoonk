@@ -254,7 +254,7 @@ internal fun Recorder(
         return
     }
     Column {
-        SpeakCue(model.recorder, model.checking)
+        SpeakCue(model)
         VoiceAnswerButton(model)
         VoiceAnswerLimit(model, navigator)
         recordNote(model)?.invoke()

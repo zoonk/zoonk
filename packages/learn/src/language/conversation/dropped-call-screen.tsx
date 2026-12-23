@@ -89,17 +89,14 @@ function DroppedCallActions({
   onEnd,
   onRetry,
   onStart,
-  onTakeover,
   retry,
 }: {
   onEnd: () => void;
   onRetry: () => void;
   onStart: (audio: CallAudio | null) => void;
-  onTakeover: () => void;
   retry: DroppedCall["retry"];
 }) {
   const t = useExtracted();
-  const copy = useRefusalCopy();
 
   if (!retry) {
     return (
@@ -112,7 +109,6 @@ function DroppedCallActions({
   const main = {
     callAgain: { label: t("Call again"), onClick: onRetry },
     microphone: { label: t("Type instead"), onClick: () => onStart(openTypedCallAudio()) },
-    takeover: { label: copy.takeover, onClick: onTakeover },
   }[retry];
 
   return (
@@ -154,7 +150,6 @@ export function DroppedCallScreen({
   onEnd: () => void;
   onRetry: () => void;
   onStart: (audio: CallAudio | null) => void;
-  onTakeover: () => void;
   title: string;
 }) {
   const reached = limit ?? REACHED;

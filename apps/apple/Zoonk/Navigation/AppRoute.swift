@@ -23,7 +23,6 @@ enum AppRoute: Hashable, Identifiable {
   case search
 
   case session
-  case logbook
   /// The buddy's glasses and Challenge wins, pushed over the buddy.
   case collection
   /// `fromCatalog`: started from a public catalog page (its Library page, or "Try a lesson" on a
@@ -38,7 +37,6 @@ enum AppRoute: Hashable, Identifiable {
     firstAnswer: String? = nil, tried: TriedLesson? = nil, goalId: String? = nil)
   case questionBlock(sessionId: String, blockId: String)
   case mistakePractice(MistakePracticeScope = .notebook)
-  case pattern(patternId: String)
   case testOut(TestOutOpening)
   /// `startsTest` opens on the first question, for a learner who already chose to start.
   case focusTest(goalId: String?, startsTest: Bool = false)
@@ -48,7 +46,7 @@ enum AppRoute: Hashable, Identifiable {
   /// A language course's level test, beside the next level's test-out; `testOutFirst` picks the
   /// test-out, as a lesson's "Test out of" offer does.
   case levelTest(goalId: String, testOutFirst: Bool = false)
-  case challenge(planItemId: String, sessionId: String? = nil, blockId: String? = nil)
+  case challenge(planItemId: String, sessionId: String? = nil)
   case checkpoint(blockId: String, sessionId: String? = nil)
   /// `start`: what opening it answered, from the tap that opened it.
   case essay(blockId: String, start: WritingStart? = nil)

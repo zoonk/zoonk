@@ -137,7 +137,7 @@ class CheckpointCallTest {
         assertTrue(harness.api.starts.isEmpty())
         assertEquals(listOf("run-1"), harness.runs.followed)
         compose.onNodeWithText(appString(R.string.conversation_call, "Lucía")).assertExists()
-        assertTrue("A prepared call waits for its own Start", harness.client.connects.isEmpty())
+        assertEquals("A prepared call waits for its own Start", 0, harness.client.connects)
     }
 
     @Test

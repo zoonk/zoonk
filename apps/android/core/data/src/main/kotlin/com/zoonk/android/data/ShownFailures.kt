@@ -10,9 +10,18 @@ enum class ShownFailure(
     ChangeNotSaved("a change that didn't save"),
     AnswersNotSent("answers that didn't go through"),
     ContentNotLoaded("content that didn't load"),
+    LessonNotOpened("a lesson that didn't open"),
     PreparationFailed("something being prepared that failed"),
     PreparationNotStarted("something being prepared that never started"),
     SignInFailed("a sign-in that didn't go through"),
+}
+
+/** The iOS app's names, so both apps' reports say which button failed the same way. */
+enum class SignInProvider(
+    val label: String,
+) {
+    Apple("Sign in with Apple"),
+    Google("Sign in with Google"),
 }
 
 /**
@@ -72,6 +81,13 @@ object ShownFailures {
             ),
         )
     }
+
+    /** For a sign-in that failed on the device or at the provider, before any request of ours. */
+    fun report(
+        failure: ShownFailure,
+        provider: SignInProvider,
+        cause: String,
+    ) = send(ShownFailureReport(failure.kind, screen, operation = provider.label, cause = cause))
 
     /** For a failure that isn't a request's, such as a run that stopped. */
     fun report(failure: ShownFailure) = send(ShownFailureReport(failure.kind, screen))

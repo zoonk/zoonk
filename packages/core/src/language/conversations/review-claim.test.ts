@@ -127,12 +127,7 @@ describe("a completed call's review", () => {
   beforeEach(async () => {
     vi.mocked(checkConversationObjectives)
       .mockClear()
-      .mockResolvedValue(
-        modelAnswer({
-          goodbye: false,
-          met: [{ label: "Is it available?", learnerWords: "It is available?" }],
-        }),
-      );
+      .mockResolvedValue(modelAnswer({ goodbye: false, met: ["Is it available?"] }));
 
     vi.mocked(writeConversationFeedback)
       .mockClear()
@@ -160,19 +155,6 @@ describe("a completed call's review", () => {
     await expect(
       prisma.liveCallConnection.findUniqueOrThrow({ where: { id: second.setup.connectionId } }),
     ).resolves.toMatchObject({ state: "reserved" });
-  });
-
-  it("[F5] refuses a completion of a call another call took over", async () => {
-    const call = await connectedCall();
-
-    await prisma.liveCallConnection.update({
-      data: { endReason: "takeover", state: "ended" },
-      where: { id: call.connectionId },
-    });
-
-    await expect(
-      claim({ ...call, userId: call.user.id })(`wrun_${randomUUID()}`),
-    ).resolves.toStrictEqual({ status: "takenOver" });
   });
 
   it("[F4] keeps the claim for the run that made it on replay, and has any other run join it", async () => {

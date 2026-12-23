@@ -131,17 +131,13 @@ struct MistakePracticeGrade: Equatable {
   var lessonResult: LessonStepResult? = nil
   var workedSteps: [String] = []
 
-  /// What ends the verdict's line: the entry is fixed, or waits for a right answer on another day.
+  /// What ends the verdict's line: the entry is fixed or waits for a right answer on another day, or
+  /// a new question's miss joined the notebook.
   var notebookMark: VerdictSave? {
     if !fixedMistakeIds.isEmpty && lessonResult?.isCorrect != false { return .fixed }
-    return requiresLaterDay ? .later : nil
+    if requiresLaterDay { return .later }
+    return lessonResult?.savedMistake == true ? .saved : nil
   }
-}
-
-struct NoticedPattern: Equatable, Sendable {
-  let id: String
-  let isTypos: Bool
-  let title: String
 }
 
 struct CheckpointLoad: Equatable {
@@ -221,12 +217,16 @@ struct PracticeAPI: Sendable {
     }
   }
 
-  func finishStudyBlock(token: String, sessionId: String, blockId: String) async throws
-    -> Components.Schemas.StudyBlockCompletion
-  {
-    try await clients.perform(token: token) { client in
+  /// `played` is what the device heard, for a block that plays a set.
+  func finishStudyBlock(
+    token: String, sessionId: String, blockId: String, played: PlayedSet? = nil
+  ) async throws -> Components.Schemas.StudyBlockCompletion {
+    let input = Components.Schemas.StudyBlockCompletionInput(
+      played: played.map { .init(value1: $0) }, timeZone: timeZone)
+
+    return try await clients.perform(token: token) { client in
       switch try await client.createStudyBlockCompletion(
-        path: .init(sessionId: sessionId, blockId: blockId), body: .json(.init(timeZone: timeZone)))
+        path: .init(sessionId: sessionId, blockId: blockId), body: .json(input))
       {
       case .ok(let response): return try response.body.json
       case .unauthorized: throw APIError.unauthorized
@@ -405,43 +405,6 @@ struct PracticeAPI: Sendable {
     }
   }
 
-  func pattern(token: String, patternId: String) async throws -> Components.Schemas.MistakePattern {
-    try await clients.perform(token: token) { client in
-      switch try await client.getMistakePattern(path: .init(patternId: patternId)) {
-      case .ok(let response): return try response.body.json
-      case .unauthorized: throw APIError.unauthorized
-      case .notFound, .unprocessableContent: throw APIError.notFound
-      default: throw APIError.unavailable
-      }
-    }
-  }
-
-  func practicePattern(token: String, patternId: String, answers: [String], requestId: String)
-    async throws
-    -> Components.Schemas.MistakePatternPracticeResult
-  {
-    try await clients.perform(token: token) { client in
-      switch try await client.practiceMistakePattern(
-        path: .init(patternId: patternId),
-        body: .json(.init(answers: answers, requestId: requestId, timeZone: timeZone)))
-      {
-      case .ok(let response): return try response.body.json
-      case .unauthorized: throw APIError.unauthorized
-      default: throw APIError.unavailable
-      }
-    }
-  }
-
-  func dismissPattern(token: String, patternId: String) async throws {
-    try await clients.perform(token: token) { client in
-      switch try await client.dismissMistakePattern(path: .init(patternId: patternId)) {
-      case .noContent: return
-      case .unauthorized: throw APIError.unauthorized
-      default: throw APIError.unavailable
-      }
-    }
-  }
-
   /// Opens the learner's test-out of `scope`, or goes on with their open one. For a chapter it
   /// counts as AI help, so it can be refused.
   func startTestOut(token: String, goalId: String, scope: TestOutScope) async throws
@@ -614,20 +577,6 @@ struct PracticeAPI: Sendable {
     guard let generationId else { return }
 
     try await clients.waitUntilWritten(id: generationId, token: token)
-  }
-
-  func notebookPattern(token: String, goalId: String) async throws -> NoticedPattern? {
-    try await clients.perform(token: token) { client in
-      switch try await client.getGoalMistakePattern(path: .init(goalId: goalId)) {
-      case .ok(let response):
-        return try response.body.json.pattern.map {
-          NoticedPattern(id: $0.id, isTypos: $0.kind == .typos, title: $0.title)
-        }
-      case .unauthorized: throw APIError.unauthorized
-      case .notFound: throw APIError.notFound
-      default: throw APIError.unavailable
-      }
-    }
   }
 
 }

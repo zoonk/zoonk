@@ -8,9 +8,7 @@ export function useRefusalCopy() {
 
   return {
     callInProgress: {
-      text: t(
-        "That call is open in another tab or on another device. Starting this one ends it without feedback.",
-      ),
+      text: t("It’s open in another tab or on another device. End it there first."),
       title: t("You’re in another call"),
     },
     callsPaused: {
@@ -22,10 +20,5 @@ export function useRefusalCopy() {
       title: t("Calls are paused"),
     },
     ended: { text: t("Start a new call to keep practicing."), title: t("This call has ended") },
-    takeover: t({
-      description: "Starts this call on this device and ends it in the other tab or device.",
-      id: "callTakeover",
-      message: "Start here",
-    }),
   };
 }

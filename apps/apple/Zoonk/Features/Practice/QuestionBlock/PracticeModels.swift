@@ -198,9 +198,21 @@ struct PracticeDrill: Hashable, Sendable, Decodable {
     case noGuessing, readCarefully, reteach, retry, spotTheTrap
   }
 
+  struct Contrast: Hashable, Sendable, Decodable {
+    let example: String
+    let label: String
+  }
+
+  /// A rule several of the learner's mistakes share, taught in place of the lesson's own ideas.
+  struct Rule: Hashable, Sendable, Decodable {
+    let contrast: [Contrast]
+    let id: String
+  }
+
   struct Lesson: Hashable, Sendable, Decodable {
     let id: String
     let ideas: [String]
+    var rule: Rule?
     let title: String
   }
 
@@ -347,12 +359,9 @@ struct PracticeCapsule: Hashable, Sendable, Decodable {
 struct PracticeBlockCheckpoint: Hashable, Sendable, Decodable {
   enum Kind: String, Decodable, Sendable { case boss, finalBoss, weekly }
 
-  let call: Bool
   let kind: Kind
-  let mock: Bool
   let passMark: Int
   let rematch: Bool
-  let weeklyActivity: String?
 }
 
 struct PracticeBlock: Hashable, Sendable, Decodable {
@@ -377,10 +386,8 @@ struct PracticeBlock: Hashable, Sendable, Decodable {
 extension PracticeBlock {
   /// Named as the stop that opened it, so Today's row and the questions read one name.
   var displayTitle: String {
-    if let checkpoint, !checkpoint.mock, !checkpoint.call {
-      return String(
-        localized: CheckpointCopy.questionTitle(
-          duel: checkpoint.kind != .weekly || checkpoint.weeklyActivity == "trickster"))
+    if let checkpoint, checkpoint.kind != .weekly {
+      return String(localized: CheckpointCopy.title)
     }
 
     if fullReview {
@@ -413,6 +420,8 @@ struct QuestionBlockDetail: Hashable, Sendable, Decodable {
   var block: PracticeBlock
   /// False in checkpoints: a duel without hints.
   var hints: Bool
+  /// The set an instrument course's block plays in place of questions.
+  var play: PlayScore?
   var questions: [PracticeQuestion]
   /// A sentence to say out loud in place of some of the questions, in a plan that leans toward
   /// conversation.

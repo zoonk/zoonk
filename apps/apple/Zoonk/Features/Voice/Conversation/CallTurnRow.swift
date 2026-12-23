@@ -136,7 +136,7 @@ struct CallTurnRow: View {
         "Take your time.", tableName: "Voice")
     }
 
-    if !call.hasLearnerSpoken {
+    if !call.signals.hasLearnerSpoken {
       return Text(
         "Answer \(name) out loud.", tableName: "Voice")
     }

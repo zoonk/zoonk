@@ -154,7 +154,7 @@ struct AccountDeletionView: View {
             isDisabled: session.isWorking,
             requestsProfile: false,
             onCredentials: prepareAppleDeletion,
-            onFailure: showEmailReauthentication)
+            onFailure: { _ in showEmailReauthentication() })
 
           Spacer()
         }

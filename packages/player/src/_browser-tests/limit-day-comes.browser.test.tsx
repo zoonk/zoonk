@@ -63,7 +63,6 @@ describe("a limit whose day has come", () => {
           onEnd={vi.fn()}
           onRetry={vi.fn()}
           onStart={vi.fn()}
-          onTakeover={vi.fn()}
           title="Practice call"
         />
       </LearnProvider>,

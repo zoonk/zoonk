@@ -10,16 +10,12 @@ import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitPeriod
 import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.components.received
-import com.zoonk.api.models.LanguageConversationConnectInput
 import com.zoonk.api.models.LanguageConversationObjectiveCheck
 import com.zoonk.api.models.LanguageConversationObjectiveCheckInput
 import com.zoonk.api.models.LanguageConversationSetup
 import com.zoonk.api.models.LanguageConversationTurn
-import com.zoonk.api.models.LiveCallEndResponse
 import com.zoonk.api.models.LiveCallSdpInput
-import com.zoonk.api.models.LiveCallSdpInputSessionConfig
-import com.zoonk.api.models.LiveCallSdpInputSessionConfigProviderOptions
-import com.zoonk.api.models.LiveCallSdpInputSessionConfigProviderOptionsZoonk
+import com.zoonk.api.models.LiveCallSdpResponse
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -30,21 +26,21 @@ import kotlin.coroutines.cancellation.CancellationException
 
 /** What a call asks the server. */
 interface LiveCallClient {
-    /** Reserves the call; [takeover] ends the learner's other open call first. */
-    suspend fun connect(takeover: Boolean): CallReservation
+    /** Reserves the call, refused while the learner is in another one. */
+    suspend fun connect(): CallReservation
 
     /**
-     * The server's SDP answer to [offer]; it creates the session with its own model, instructions and
-     * voice, and a session that continues the call carries on from [turns], the call so far.
+     * The server's answer to [offer], which says which model took the call; it creates the session with
+     * its own instructions and voice, and one that continues the call carries on from [turns], the call so far.
      */
     suspend fun redeem(
         connectionId: UUID,
         offer: String,
         turns: List<LanguageConversationTurn>,
-    ): String
+    ): LiveCallSdpResponse
 
-    /** Has the server hang up: whether it already had at the call's deadline, null if unconfirmed. */
-    suspend fun end(connectionId: UUID): Boolean?
+    /** Tells the server the learner left the call. Best effort: one it didn't hear about settles at the next call or its deadline. */
+    suspend fun end(connectionId: UUID)
 
     /** Detects a mutual goodbye and, in speaking mocks, checks the parts covered so far. */
     suspend fun checkObjectives(
@@ -137,7 +133,7 @@ sealed interface CallReservation {
 
 /**
  * The call's requests for [conversationId]. Each runs under the current session through the cache,
- * except hanging up, which is cleanup: it goes out under the learner who reserved the call, even if
+ * except ending it, which is cleanup: it goes out under the learner who reserved the call, even if
  * the session changed since, so the server stops the call's time.
  */
 class LiveConversationCalls(
@@ -147,7 +143,7 @@ class LiveConversationCalls(
 ) : LiveCallClient {
     private var owner: AuthenticatedSession? = null
 
-    override suspend fun connect(takeover: Boolean): CallReservation {
+    override suspend fun connect(): CallReservation {
         var reserved: LanguageConversationSetup? = null
         // The call holds the plan's call time from its reservation.
         val reservation =
@@ -156,9 +152,7 @@ class LiveConversationCalls(
                 explained = { CallReservation.refused(it.code, it.details) != CallReservation.Failed },
             ) { session ->
                 owner = session
-                perform {
-                    api.clients(session).language.connectLanguageConversation(conversationId, LanguageConversationConnectInput(takeover))
-                }.also { reserved = it }
+                perform { api.clients(session).language.connectConversationCall(conversationId) }.also { reserved = it }
             }
         return when (reservation) {
             is MutationResult.Done -> {
@@ -181,36 +175,24 @@ class LiveConversationCalls(
         connectionId: UUID,
         offer: String,
         turns: List<LanguageConversationTurn>,
-    ): String {
-        val soFar =
-            turns.takeIf { it.isNotEmpty() }?.let {
-                LiveCallSdpInputSessionConfig(
-                    LiveCallSdpInputSessionConfigProviderOptions(LiveCallSdpInputSessionConfigProviderOptionsZoonk(it)),
-                )
-            }
+    ): LiveCallSdpResponse {
+        val input = LiveCallSdpInput(sdp = offer, turns = turns.takeIf { it.isNotEmpty() })
         val answer =
             cache.request { session ->
-                perform {
-                    api
-                        .clients(
-                            session,
-                        ).language
-                        .redeemLanguageConversationSdp(conversationId, connectionId, LiveCallSdpInput(offer, soFar))
-                }
+                perform { api.clients(session).language.answerConversationCall(conversationId, connectionId, input) }
             }
-        return (answer as? MutationResult.Done)?.value?.sdp ?: throw IllegalStateException("The call's answer didn't come")
+        return (answer as? MutationResult.Done)?.value ?: throw IllegalStateException("The call's answer didn't come")
     }
 
-    override suspend fun end(connectionId: UUID): Boolean? {
-        val session = owner ?: return null
-        return try {
-            val ended = perform { api.clients(session).language.endLanguageConversationConnection(conversationId, connectionId) }
+    override suspend fun end(connectionId: UUID) {
+        val session = owner ?: return
+        try {
+            perform { api.clients(session).language.endConversationCall(conversationId, connectionId) }
             cache.invalidate(setOf(DataDomain.Allowance))
-            ended.endReason == LiveCallEndResponse.EndReason.DEADLINE
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            null
+            return
         }
     }
 

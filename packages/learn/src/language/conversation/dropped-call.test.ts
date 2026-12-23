@@ -9,7 +9,7 @@ describe(getDroppedCall, () => {
     ["dropped", { reason: null, retry: "callAgain" }],
     // Paused for everyone: calling again now can't work.
     ["callsPaused", { reason: "callsPaused", retry: null }],
-    ["callInProgress", { reason: "callInProgress", retry: "takeover" }],
+    ["callInProgress", { reason: "callInProgress", retry: "callAgain" }],
     ["limit", { reason: "limit", retry: null }],
   ] as const)("explains a reconnect of a dropped call that ended in %s", (error, shown) => {
     expect(getDroppedCall({ ...RECONNECT, error })).toStrictEqual(shown);

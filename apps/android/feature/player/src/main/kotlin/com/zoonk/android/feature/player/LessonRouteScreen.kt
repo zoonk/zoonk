@@ -60,6 +60,8 @@ import com.zoonk.android.feature.activities.code.LocalCodeRuns
 import com.zoonk.android.feature.activities.code.LocalCodeSandbox
 import com.zoonk.android.feature.activities.code.LocalExerciseHelp
 import com.zoonk.android.feature.activities.code.isRevealed
+import com.zoonk.android.feature.activities.play.LocalLeftHanded
+import com.zoonk.android.feature.activities.play.rememberLeftHanded
 import com.zoonk.android.feature.audio.rememberAnswerSounds
 import com.zoonk.android.feature.catalog.toUuidOrNull
 import com.zoonk.android.feature.feedback.FeedbackTarget
@@ -303,6 +305,7 @@ internal fun PlayingLesson(
     CompositionLocalProvider(
         LocalTutorResources provides resources,
         LocalLessonSpeech provides app.speech,
+        LocalLeftHanded provides rememberLeftHanded(app.learningProfile),
         LocalCodeSandbox provides app.codeSandbox,
         LocalCodeRuns provides app.codeRuns,
         // Main offers hints only in a lesson's own player, and never in its quick check.

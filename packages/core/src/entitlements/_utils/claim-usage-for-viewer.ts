@@ -1,4 +1,5 @@
 import { type UsageKind } from "@zoonk/db";
+import { type LiveCallProvider } from "../../language/conversations/_utils/live-call-provider";
 import { type LiveCallReservationResult } from "../../language/conversations/live-call-contract";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { type UsageDecision } from "../contract";
@@ -59,6 +60,7 @@ export function claimUsageRecordForViewer({
 export async function claimLiveCallUsageForViewer(input: {
   conversationId: string;
   now: Date;
+  provider: LiveCallProvider;
   viewer: EntitlementViewer;
 }): Promise<LiveCallReservationResult> {
   return writeLearnerChange<LiveCallReservationResult>(

@@ -1,13 +1,12 @@
 import "server-only";
 import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { type LessonMap } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
-import { DbNull, type StepKind, type TransactionClient } from "@zoonk/db";
+import { DbNull, type StepKind, type TransactionClient, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { revalidateCourseContent } from "../../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../../cache/tags";
 import { owePublishedLessonFigures } from "../../../lesson-questions/figures/claim-figures";
 import { type LibraryProvenance } from "../../_utils/library-rows";
-import { lockPlanSourceWrite, writePlanInputs } from "../../_utils/plan-input-write";
 import {
   type SourceRead,
   reconcileLessonReviewFlags,
@@ -109,7 +108,7 @@ async function publishVersion(
   lessonId: string,
   write: (tx: TransactionClient) => Promise<number | null>,
 ): Promise<number | null> {
-  const { data: version, error } = await safeAsync(() => writePlanInputs(write));
+  const { data: version, error } = await safeAsync(() => prisma.$transaction(write));
 
   if (error instanceof LessonPublicationLostError) {
     return null;
@@ -249,16 +248,6 @@ export async function publishStagedLessonVersion({
   const staged = { lessonId, retiredAt: null, staged: true, version };
 
   return publishVersion(lessonId, async (tx) => {
-    const questionSkills = await tx.step.findMany({
-      select: { skillId: true },
-      where: { ...staged, stagedItem: { not: DbNull } },
-    });
-
-    await lockPlanSourceWrite(tx, {
-      lessonIds: [lessonId],
-      skillIds: questionSkills.flatMap((step) => step.skillId ?? []),
-    });
-
     await lockCurrentLessonVersion(tx, lessonId);
 
     const lesson = await tx.lesson.findUniqueOrThrow({

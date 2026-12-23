@@ -70,8 +70,7 @@ model MemoryFact {
   @@map("memory_facts")
 }
 
-/// At most one a day. `kind` and `message` are null when the check found nothing worth saying, and
-/// `inputHash` lets the next check skip when nothing changed.
+/// Unused. Its rows still go with their learner's account.
 model MemoryInsight {
   id            String              @id @default(dbgenerated("uuidv7()")) @db.Uuid
   userId        String              @map("user_id") @db.Uuid
@@ -94,6 +93,7 @@ model MemoryInsight {
   @@unique([userId, localDate], name: "userLocalDate")
   @@index([goalId])
   @@map("memory_insights")
+  @@ignore
 }
 
 /// Each is celebrated once (`shownAt`).

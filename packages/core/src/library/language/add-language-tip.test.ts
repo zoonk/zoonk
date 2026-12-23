@@ -114,7 +114,6 @@ async function recordJob(state: Extract<LessonActivitiesDraftState, { stage: "do
       endedAt: new Date(),
       items: { create: { position: 0, targetId: state.lessonId } },
       key: `tip:${state.lessonId}`,
-      kind: "lessonActivities",
       proposerId: user.id,
     },
   });

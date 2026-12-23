@@ -85,6 +85,7 @@ export function toCourseResource(course: CourseResource) {
     generationStatus: course.outlineStatus ?? "pending",
     id: course.id,
     imageUrl: course.imageUrl && toApiImageUrl(course.imageUrl),
+    instrument: course.instrument,
     landingPage: parseCourseLandingPageContent(course.landingPage),
     language: course.language,
     languageFlag: toLanguageFlag(course.targetLanguage),

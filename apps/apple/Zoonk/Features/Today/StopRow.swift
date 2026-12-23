@@ -32,7 +32,7 @@ extension GoalStop {
     if kind == .mock { return MockLabels.questionCount(questions) }
     return String(
       localized: "\(questions) questions", table: "Session", locale: .appLanguage,
-      comment: "[practice-count] The number of practice or challenge questions outside an exam.")
+      comment: "[practice-count] The number of practice or fight questions outside an exam.")
   }
 
   /// The tile's one line, as main's `useStopLine`: how many questions, then what it's about.
@@ -77,7 +77,7 @@ extension GoalStop.Kind {
     case .trickster:
       String(
         localized: "The Trickster", table: "Today",
-        comment: "A stage's challenge, named by the character it's against")
+        comment: "A stage's fight, named by the character it's against")
     case .call, .essay, .lesson, .mistakes, .mock, .practice, .review, .test:
       learnKind.name
     }

@@ -11,8 +11,8 @@ import com.zoonk.android.data.SignInResult
 import com.zoonk.android.feature.onboarding.FakeOnboardingApi
 import com.zoonk.android.feature.onboarding.OnboardingApi
 import com.zoonk.android.feature.onboarding.OnboardingStore
+import com.zoonk.android.feature.onboarding.PlanLinkStarted
 import com.zoonk.android.feature.onboarding.course.CourseStartFailure
-import com.zoonk.api.models.GoalStart
 import com.zoonk.api.models.PlanLinkStartInput
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -30,7 +30,7 @@ import org.junit.runner.RunWith
 import java.util.UUID
 
 /**
- * A goal started from a shared plan opens the Plan, or says it failed, only on the visit that tapped
+ * A goal started from a shared plan opens, or says it failed, only on the visit that tapped
  * Start: a recreation lands it while no frame acts, and the next frame acts once; leaving ends the
  * visit before it lands, and nothing is owed on return.
  */
@@ -54,7 +54,7 @@ class PlanLinkViewModelTest {
                         session: AuthenticatedSession,
                         planId: String,
                         input: PlanLinkStartInput,
-                    ): GoalStart {
+                    ): PlanLinkStarted {
                         gate.await()
                         return fake.createFromPlanLink(session, planId, input)
                     }
@@ -69,7 +69,7 @@ class PlanLinkViewModelTest {
     }
 
     private fun TestScope.leaveWhileStarting(vm: PlanLinkViewModel) {
-        vm.start(PLAN_ID)
+        vm.start(PLAN_ID, "en")
         runCurrent()
         vm.visit.end()
         gate.complete(Unit)
@@ -77,7 +77,7 @@ class PlanLinkViewModelTest {
     }
 
     private fun TestScope.recreateWhileStarting(vm: PlanLinkViewModel) {
-        vm.start(PLAN_ID)
+        vm.start(PLAN_ID, "en")
         gate.complete(Unit)
         runCurrent()
     }
@@ -122,7 +122,7 @@ class PlanLinkViewModelTest {
         }
 
     @Test
-    fun aPlanStartedWhileTheLinkIsRecreatedOpensThePlanOnce() =
+    fun aPlanStartedWhileTheLinkIsRecreatedOpensOnce() =
         check { vm ->
             recreateWhileStarting(vm)
             var opens = 0

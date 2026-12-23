@@ -2,11 +2,7 @@ import { type Task } from "@/lib/types";
 import { type LanguageLessonTip } from "@zoonk/ai/tasks/language/language-lesson";
 import { generateLanguageLessonTip } from "@zoonk/ai/tasks/language/language-lesson-tip";
 import { PLAIN_LANGUAGE_CRITERION } from "../plain-language-criterion";
-import {
-  LANGUAGE_LESSON_TIP_CRITERIA,
-  checkLanguageLessonTip,
-  scoreLanguageLessonTip,
-} from "./scorer";
+import { LANGUAGE_LESSON_TIP_CRITERIA, checkLanguageLessonTip } from "./scorer";
 import { type LanguageLessonTipInput, TEST_CASES } from "./test-cases";
 
 export const languageLessonTipTask: Task<LanguageLessonTipInput, LanguageLessonTip> = {
@@ -25,6 +21,5 @@ export const languageLessonTipTask: Task<LanguageLessonTipInput, LanguageLessonT
       "The screen replaces the tip in a shared lesson, written once for a few hundred lessons",
     waits: "The batch adds tips in the background",
   },
-  score: scoreLanguageLessonTip,
   testCases: TEST_CASES,
 };

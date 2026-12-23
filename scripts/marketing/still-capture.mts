@@ -145,6 +145,7 @@ export async function openScreen({
   base,
   browser,
   locale,
+  moving = false,
   scale = SCALE,
   screen,
   size,
@@ -153,6 +154,7 @@ export async function openScreen({
   base: string;
   browser: Browser;
   locale: string;
+  moving?: boolean;
   scale?: number;
   screen: string;
   size: Size;
@@ -164,7 +166,7 @@ export async function openScreen({
     deviceScaleFactor: scale,
     hasTouch: true,
     isMobile: true,
-    reducedMotion: "reduce",
+    reducedMotion: moving ? "no-preference" : "reduce",
     viewport: { height: size.height ?? MAX_HEIGHT, width: size.width },
   });
 

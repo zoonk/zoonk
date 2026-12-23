@@ -9,8 +9,7 @@ const TUTOR_PAGE_PATHS = {
   energy: "/energy",
   exam: "/exam",
   level: "/level",
-  logbook: "/logbook",
-  memory: "/settings/memory",
+  memory: "/settings/about-you",
   mindMaps: "/mind-maps",
   mistakes: "/mistakes",
   mistakesPractice: "/mistakes/practice",
@@ -40,7 +39,9 @@ const SUBJECT_LINK = /^\/plan\/[^/?#\s]+$/u;
 
 const PAGE_PATHS = new Set<string>([
   ...Object.values(TUTOR_PAGE_PATHS),
-  "/buddy/earlier-questions", // Saved answers can still link to the redirect.
+  // Saved answers can still link to these redirects.
+  "/buddy/earlier-questions",
+  "/settings/memory",
 ]);
 
 function toTutorAppPath(link: TutorLink): string {

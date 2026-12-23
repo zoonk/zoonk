@@ -93,7 +93,9 @@ function toWeekNumbers(week: WeekNumbers) {
 
 export async function lookUpWeekly({ goal, scope }: Lookup): Promise<GoalTutorLookUpResult> {
   const what = "weekly";
-  const result = await getWeeklyRecap({ goalId: goal.id });
+  // The week its link opens, not the last finished one.
+  const weekStart = toIsoDate(getActivityDay({ finishedAt: new Date(), goal }));
+  const result = await getWeeklyRecap({ goalId: goal.id, weekStart });
 
   if (result.status !== "ready") {
     return { status: "notFound", what };
@@ -112,7 +114,7 @@ export async function lookUpWeekly({ goal, scope }: Lookup): Promise<GoalTutorLo
       skill: step.name,
     },
     lastWeek: toWeekNumbers(recap.lastWeek),
-    link: toPageLink({ page: "logbook", scope }),
+    link: toPageLink({ page: "today", scope }),
     next: recap.nextFocus?.title ?? null,
     stagesCompleted: recap.stagesCompleted,
     status: "found",

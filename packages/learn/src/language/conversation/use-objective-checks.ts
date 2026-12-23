@@ -6,23 +6,10 @@ import {
   type LanguageConversationView,
   type LanguageConversationObjectiveCheck as ObjectiveCheck,
 } from "@zoonk/core/language/conversations/conversation-contract";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { type LiveCallCue } from "./live-call-script";
-import {
-  NO_CHECK_TIMING,
-  REPLY_SETTLED_MS,
-  hearFragment,
-  isCheckDue,
-  readTranscript,
-} from "./objective-check-timing";
+import { useCallback, useMemo, useRef, useState } from "react";
 
 /** What a check found, for the transcript as it was at `snapshotAt`. */
-export type ObjectiveCheckResult = {
-  allMet?: boolean;
-  goodbye: boolean;
-  progress?: LiveCallCue | null;
-  snapshotAt: number;
-};
+export type ObjectiveCheckResult = { allMet?: boolean; goodbye: boolean; snapshotAt: number };
 
 type CheckObjectives = (turns: ConversationTurn[]) => Promise<ObjectiveCheck | null>;
 
@@ -43,16 +30,14 @@ function useObjectiveChecks({
 
   const met = useRef(metLabels);
   const running = useRef(false);
-  const timing = useRef(NO_CHECK_TIMING);
-  const settle = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const unread = useRef(false);
+  const waiting = useRef(false);
 
   const check = useCallback(async () => {
-    running.current = true;
     const snapshotAt = Date.now();
-    const turns = getTurns();
-    timing.current = readTranscript(timing.current);
-    const found = await checkObjectives(turns).catch(() => null);
-    running.current = false;
+    unread.current = false;
+    waiting.current = false;
+    const found = await checkObjectives(getTurns()).catch(() => null);
 
     if (found) {
       if (found.objectivesMet && found.objectivesMet.length > met.current.length) {
@@ -68,50 +53,29 @@ function useObjectiveChecks({
     }
   }, [checkObjectives, getTurns, onChecked]);
 
-  const clearSettle = useCallback(() => {
-    if (settle.current) {
-      clearTimeout(settle.current);
-      settle.current = null;
-    }
+  const onLearnerWords = useCallback(() => {
+    unread.current = true;
   }, []);
 
-  /** Each fragment waits for the transcript to settle again; a check still running holds the next. */
-  const hear = useCallback(
-    (fragment: Parameters<typeof hearFragment>[1]) => {
-      timing.current = hearFragment(timing.current, fragment);
-      clearSettle();
+  /** Checks an exchange once the character answered it; one check at a time, the latest last. */
+  const onTurnEnded = useCallback(async () => {
+    waiting.current = unread.current;
 
-      const settled = () => {
-        if (running.current) {
-          settle.current = setTimeout(settled, REPLY_SETTLED_MS);
-          return;
-        }
+    if (running.current) {
+      return;
+    }
 
-        settle.current = null;
+    running.current = true;
 
-        if (isCheckDue(timing.current)) {
-          void check();
-        }
-      };
+    while (waiting.current) {
+      // oxlint-disable-next-line no-await-in-loop -- Each check reads what the one before left unread.
+      await check();
+    }
 
-      settle.current = setTimeout(settled, REPLY_SETTLED_MS);
-    },
-    [check, clearSettle],
-  );
+    running.current = false;
+  }, [check]);
 
-  const onLearnerTurn = useCallback(
-    (startMs?: number) => hear({ speaker: "learner", startMs }),
-    [hear],
-  );
-
-  const onCharacterTurn = useCallback(
-    (startMs: number) => hear({ speaker: "character", startMs }),
-    [hear],
-  );
-
-  useEffect(() => clearSettle, [clearSettle]);
-
-  return { metLabels, onCharacterTurn, onLearnerTurn };
+  return { metLabels, onLearnerWords, onTurnEnded };
 }
 
 export function useCallObjectives({
@@ -134,11 +98,10 @@ export function useCallObjectives({
   const labels = useMemo(() => conversation.objectives?.map((item) => item.label), [conversation]);
 
   const onChecked = useCallback(
-    ({ goodbye, objectivesMet, progress, snapshotAt }: ObjectiveCheck & { snapshotAt: number }) =>
+    ({ goodbye, objectivesMet, snapshotAt }: ObjectiveCheck & { snapshotAt: number }) =>
       onResult({
         ...(labels && {
           allMet: labels.length > 0 && labels.every((label) => objectivesMet?.includes(label)),
-          progress,
         }),
         goodbye,
         snapshotAt,

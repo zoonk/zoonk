@@ -1,5 +1,4 @@
 import { LEARNER_INSTRUCTIONS } from "@/lib/comparisons/learner-instructions";
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task } from "@/lib/types";
 import {
   type ExplainSpokenAnswerParams,
@@ -18,18 +17,6 @@ export const explainSpokenAnswerTask: Task<ExplainSpokenAnswerParams, ExplainSpo
   id: "explain-spoken-answer",
   name: "Explain spoken answer",
   priorities: {
-    comparison: {
-      criteria: {
-        accuracy: "counts",
-        helpfulness: "counts",
-        learnerInstructions: "disqualifies",
-        plainLanguage: "counts",
-        style: "counts",
-      },
-      preference: "canBlock",
-      trade: COMPARISON_TRADES.core,
-      weights: { accuracy: 3 },
-    },
     distribution: "shared",
     first: "quality",
     reads: "A learner reads why their spoken answer was heard wrong",

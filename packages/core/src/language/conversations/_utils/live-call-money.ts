@@ -1,20 +1,20 @@
-import { LIVE_CALL_CREATE_TIMEOUT_MS } from "@zoonk/ai/tasks/language/live-call-creation";
 import { type LiveCallConnection } from "@zoonk/db";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
-import {
-  LIVE_CALL_CONNECT_WINDOW_SECONDS,
-  getLiveCallCostMicros,
-} from "../../../entitlements/limits";
+import { LIVE_CALL_CONNECT_WINDOW_SECONDS } from "../../../entitlements/limits";
+import { getLiveCallProvider } from "./live-call-providers";
+import { secondsBetween } from "./seconds-between";
 
-/** OpenAI sessions have been observed to expire after about two hours; allow for creation time too. */
-const LONGEST_BILLED_SECONDS = 2 * 60 * 60 + (2 * LIVE_CALL_CREATE_TIMEOUT_MS) / MS_PER_SECOND;
+/** Google drops any connection within an hour; allow for its goodbye. GPT-Live's calls are hung up well before. */
+const LONGEST_BILLED_SECONDS = 3720;
 
-function secondsBetween(from: Date, to: Date): number {
-  return Math.max(0, Math.ceil((to.getTime() - from.getTime()) / MS_PER_SECOND));
-}
-
-function billedSeconds(startedAt: Date, now: Date): number {
-  return Math.min(LONGEST_BILLED_SECONDS, secondsBetween(startedAt, now));
+function getCostSince({
+  liveModel,
+  now,
+  startedAt,
+}: Pick<LiveCallConnection, "liveModel"> & { now: Date; startedAt: Date }): number {
+  return getLiveCallProvider(liveModel).getCostMicros(
+    Math.min(LONGEST_BILLED_SECONDS, secondsBetween(startedAt, now)),
+  );
 }
 
 export function isWithinConnectWindow({
@@ -51,7 +51,7 @@ export function getCallExposureMicros({
 
   return Math.max(
     connection.costMicros,
-    getLiveCallCostMicros(billedSeconds(connection.startedAt, now)),
+    getCostSince({ liveModel: connection.liveModel, now, startedAt: connection.startedAt }),
   );
 }
 
@@ -62,48 +62,30 @@ export function getTalkEndsAt(
   return connection.createdAt.getTime() + connection.heldSeconds * MS_PER_SECOND;
 }
 
-/** The learner pays for the part of the live time inside the talk window, never the wrap-up after it. */
-function getTalkSeconds({
-  connection,
-  liveUntil,
-  startedAt,
-}: {
-  connection: LiveCallConnection;
-  liveUntil: Date;
-  startedAt: Date;
-}): number {
-  return secondsBetween(
-    startedAt,
-    new Date(Math.min(liveUntil.getTime(), getTalkEndsAt(connection))),
-  );
-}
-
+/**
+ * `startedAt` is when the provider's bill starts, and a call without a session cost its learner
+ * nothing. The learner pays for the part of the live time inside the talk window, never the wrap-up
+ * after it; the cost runs until the provider says it's over.
+ */
 export function getEndingCharge({
   connection,
   liveUntil,
   now,
 }: {
   connection: LiveCallConnection;
-  liveUntil?: Date;
+  liveUntil: Date;
   now: Date;
 }): { costMicros: number; learnerSeconds: number } {
   const { startedAt } = connection;
 
-  if (connection.state === "reserved" || !startedAt) {
+  if (!startedAt) {
     return { costMicros: 0, learnerSeconds: 0 };
   }
 
-  const clockMicros = getLiveCallCostMicros(billedSeconds(startedAt, now));
-
-  if (!connection.providerSessionId) {
-    return { costMicros: Math.max(connection.costMicros, clockMicros), learnerSeconds: 0 };
-  }
+  const talkUntil = new Date(Math.min(liveUntil.getTime(), getTalkEndsAt(connection)));
 
   return {
-    costMicros: clockMicros,
-    learnerSeconds:
-      connection.state === "live"
-        ? getTalkSeconds({ connection, liveUntil: liveUntil ?? now, startedAt })
-        : 0,
+    costMicros: getCostSince({ liveModel: connection.liveModel, now, startedAt }),
+    learnerSeconds: connection.providerSessionId ? secondsBetween(startedAt, talkUntil) : 0,
   };
 }

@@ -5,6 +5,7 @@ import {
   goalCreateInputSchema,
   goalDraftFields,
   goalUpdateInputSchema,
+  isInstrumentDraft,
   withoutDraftsCoreDetails,
 } from "./goal-contract";
 
@@ -19,6 +20,10 @@ export const pathGoalDraftSchema = goalDraftFields
   .refine((goal) => goal.kind !== "language" || goal.targetLanguage !== undefined, {
     error: "Language goals need a target language",
     path: ["targetLanguage"],
+  })
+  .refine((goal) => !goal.instrument || isInstrumentDraft(goal), {
+    error: "Only a learn goal without a course can name an instrument",
+    path: ["instrument"],
   })
   .refine((goal) => !goal.targetRegion || isDraftRegion(goal), {
     error: "A country must be one of a language goal's countries and agree with its tag",

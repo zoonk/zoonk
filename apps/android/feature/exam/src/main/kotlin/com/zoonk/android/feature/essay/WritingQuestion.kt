@@ -40,7 +40,6 @@ import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.bleed
-import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.scaffold.pageTitle
@@ -126,7 +125,7 @@ private fun CriteriaRow(writing: WritingPromptOutput) {
     }
 
     if (open) {
-        ModalBottomSheet(onDismissRequest = { open = false }, sheetState = rememberExpandedBottomSheetState()) {
+        ModalBottomSheet(onDismissRequest = { open = false }) {
             SheetColumn {
                 Text(
                     stringResource(R.string.essay_grading_criteria),

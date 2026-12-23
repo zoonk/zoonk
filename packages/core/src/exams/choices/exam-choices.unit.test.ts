@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { cacdStructure } from "../../library/exams/_test-utils/cacd-structure";
 import { type ExamStructure, examStructureSchema } from "../../library/exams/blueprint-contract";
 import { listWrittenTasks } from "../../library/exams/written-tasks";
 import { getWritingScope } from "../essays/_utils/writing-scope";
@@ -603,5 +604,60 @@ describe("an exam in phases with a language to pick", () => {
     });
 
     expect(secondPhase.mock?.sections.map((section) => section.day)).toStrictEqual([2, 3, 4, 5]);
+  });
+});
+
+function sitting(name: string, extra: object = {}) {
+  return { day: 1, kind: "objective", minutes: 60, name, questions: 30, ...extra };
+}
+
+function writes(structure: ExamStructure, examSubjects: string[]) {
+  return (
+    listWrittenTasks({
+      structure: toChosenStructure({ picks: { examChoices: [], examSubjects }, structure }),
+    }).length > 0
+  );
+}
+
+describe("the writing of a learner who prepares part of an exam", () => {
+  const essay = { citation, description: "Composition", kind: "essay", options: null };
+
+  const exam = (sections: object[], format: object = essay) =>
+    examStructureSchema.parse({
+      formats: [format],
+      mock: {
+        adaptive: false,
+        citations: [],
+        order: null,
+        scoring: { description: "", method: "raw" },
+        sections,
+        timeLimitMinutes: null,
+        totalQuestions: null,
+      },
+      rules: [],
+      subjects: [subject("Mathematics", 30), subject("English", 30)],
+    });
+
+  const papers = [sitting("Mathematics"), sitting("English")];
+  const english = { count: 1, description: "Composition", subjects: ["English"] };
+  const written = { kind: "written", questions: null, tasks: [english] };
+
+  it.each([
+    ["an essay stated only as a format", exam(papers, { ...essay, sections: ["English"] })],
+    ["a written paper of its own", exam([...papers, sitting("Writing", written)])],
+    [
+      "a paper both subjects share",
+      exam([...papers, sitting("Mathematics and English", { ...written })]),
+    ],
+  ])("follows the subject that writes: %s", (_shape, structure) => {
+    expect(writes(structure, ["English"])).toBe(true);
+    expect(writes(structure, ["Mathematics"])).toBe(false);
+  });
+
+  it("offers no essay when only a phase they don't prepare has one", () => {
+    const phased = examStructureSchema.parse({ ...cacdStructure(), formats: [essay] });
+
+    expect(writes(phased, ["Primeira Fase"])).toBe(false);
+    expect(writes(phased, ["Economia"])).toBe(true);
   });
 });

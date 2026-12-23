@@ -98,7 +98,7 @@ function RecordAnswer({ stepId }: { stepId: string }) {
 
   return (
     <>
-      <RecordCue recorder={recorder} />
+      <RecordCue prompt={micProblem ? null : undefined} recorder={recorder} />
 
       <div aria-live="polite" className="empty:hidden">
         {limit && <LessonHelpLimitNotice limit={limit} />}

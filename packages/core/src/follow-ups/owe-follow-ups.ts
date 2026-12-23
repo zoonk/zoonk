@@ -15,7 +15,7 @@ function getFollowUpKey(followUp: FollowUp): string {
     case "settleTestOutPlans":
       return followUp.input.testOutId;
     case "settleSessionDay":
-      return followUp.input.blockId ?? followUp.input.removalId ?? followUp.input.sessionId;
+      return followUp.input.blockId;
     case "judgeGoalAudience":
     case "prepareGoal":
     case "prepareMockSupply":
@@ -61,8 +61,6 @@ function getFollowUpKey(followUp: FollowUp): string {
       return followUp.input.mistakeId;
     case "findMistakePattern":
       return followUp.input.language;
-    case "checkDailyInsight":
-      return followUp.input.itemId ?? followUp.input.date;
     case "checkFactSensitivity": {
       const wording = createHash("sha1").update(followUp.input.statement).digest("hex");
       return `${followUp.input.factId}:${wording}`;

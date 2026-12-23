@@ -59,7 +59,7 @@ export function getPracticeAnswerKeys<Feedback>({
   showing = getMistakeShowing(mistake),
 }: {
   feedback: Feedback;
-  mistake: Pick<Mistake, "id" | "missedAt">;
+  mistake: Pick<Mistake, "id" | "missedAt"> & { ruleId?: string };
   run?: { blockId?: string };
   showing?: string;
 }) {
@@ -67,6 +67,7 @@ export function getPracticeAnswerKeys<Feedback>({
     ...(run?.blockId && { practiceBlockId: run.blockId }),
     practiceFeedback: feedback,
     practiceMistakeId: mistake.id,
+    ...(mistake.ruleId && { practiceRuleId: mistake.ruleId }),
     practiceShowing: showing,
   };
 }

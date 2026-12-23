@@ -5,6 +5,7 @@ import {
   getTalkEndsAt,
 } from "../../language/conversations/_utils/live-call-money";
 import { isPlusOnlyLiveCall } from "../../language/conversations/_utils/live-call-plus";
+import { type LiveCallProvider } from "../../language/conversations/_utils/live-call-provider";
 import { settleLiveCall } from "../../language/conversations/_utils/settle-live-call";
 import {
   type LiveCallRefusal,
@@ -21,11 +22,17 @@ import { getUsagePeriodStarts } from "./usage-periods";
 
 const SECONDS_PER_MINUTE = 60;
 
+/**
+ * A dropped call its provider still holds doesn't keep the learner from calling back, once and only while
+ * that call had time left: otherwise a tampered app could hold calls side by side past their end.
+ */
+const MAX_HELD_CALLS = 1;
+
 type RequestedCall = { reconnect: boolean; seconds: number };
 
 /**
  * A call that connected finishes, so a reconnect keeps what's left of its talk window, whatever the
- * allowance; a connection with no provider session started nothing. A connection made inside a
+ * allowance; a connection that never got its answer started nothing. A connection made inside a
  * window continues it, one made after opens a new one. Once the window is over, a checkpoint has
  * ended and other calls start over.
  */
@@ -40,7 +47,11 @@ async function requestCall({
 }): Promise<RequestedCall | null> {
   const connected = await transaction.liveCallConnection.findMany({
     orderBy: { createdAt: "asc" },
-    where: { conversationId: conversation.id, providerSessionId: { not: null } },
+    where: {
+      conversationId: conversation.id,
+      providerSessionId: { not: null },
+      startedAt: { not: null },
+    },
   });
 
   const windowEndsAt = connected.reduce<number | null>(
@@ -81,27 +92,34 @@ async function clearOpenConnection({
   });
 
   const reservations = open.filter((connection) => connection.state === "reserved");
-  const running = open.find((connection) => connection.state !== "reserved");
+  const running = open.filter((connection) => connection.state !== "reserved");
+  const elsewhere = running.find((connection) => connection.conversationId !== conversationId);
 
   await Promise.all(
     reservations.map((connection) =>
       settleLiveCall({
         connection,
-        ...getEndingCharge({ connection, now }),
-        endReason: connection.conversationId === conversationId ? "reconnect" : "takeover",
+        ...getEndingCharge({ connection, liveUntil: now, now }),
+        endReason: "reconnect",
         now,
         transaction,
       }),
     ),
   );
 
-  if (!running) {
-    return null;
+  if (elsewhere) {
+    return {
+      connectionId: elsewhere.id,
+      conversationId: elsewhere.conversationId,
+      status: "callInProgress",
+    };
   }
 
-  return running.state === "live" && running.conversationId !== conversationId
-    ? { connectionId: running.id, conversationId: running.conversationId, status: "callInProgress" }
-    : { status: "previousConnectionClosing" };
+  const overstayed = running.some((connection) => connection.deadlineAt <= now);
+
+  return overstayed || running.length > MAX_HELD_CALLS
+    ? { status: "previousConnectionClosing" }
+    : null;
 }
 
 async function newConnectionId(transaction: TransactionClient): Promise<string> {
@@ -118,11 +136,13 @@ async function newConnectionId(transaction: TransactionClient): Promise<string> 
 export async function reserveLiveCall({
   conversationId,
   now,
+  provider,
   transaction,
   viewer,
 }: {
   conversationId: string;
   now: Date;
+  provider: LiveCallProvider;
   transaction: TransactionClient;
   viewer: EntitlementViewer;
 }): Promise<LiveCallReservationResult> {
@@ -167,12 +187,13 @@ export async function reserveLiveCall({
     return { status: "conversationEnded" };
   }
 
-  return holdCallTime({ ...call, conversation, now, transaction, viewer });
+  return holdCallTime({ ...call, conversation, now, provider, transaction, viewer });
 }
 
 async function holdCallTime({
   conversation,
   now,
+  provider,
   reconnect,
   seconds,
   transaction,
@@ -180,13 +201,16 @@ async function holdCallTime({
 }: RequestedCall & {
   conversation: LanguageConversation;
   now: Date;
+  provider: LiveCallProvider;
   transaction: TransactionClient;
   viewer: EntitlementViewer;
 }): Promise<LiveCallReservationResult> {
   const id = await newConnectionId(transaction);
+  const costMicros = getLiveCallReservationMicros(seconds);
 
   const { decision } = await claimUsageInTransaction({
     continuing: reconnect,
+    costMicros,
     generated: false,
     kind: "conversation",
     now,
@@ -204,11 +228,12 @@ async function holdCallTime({
     data: {
       continuesCall: reconnect,
       conversationId: conversation.id,
-      costMicros: getLiveCallReservationMicros(seconds),
+      costMicros,
       createdAt: now,
       deadlineAt: new Date(now.getTime() + (seconds + LIVE_CALL_WRAP_UP_SECONDS) * MS_PER_SECOND),
       heldSeconds: seconds,
       id,
+      liveModel: provider.model,
       userId: viewer.userId,
     },
   });

@@ -8,6 +8,7 @@ import { listOwedLevelTestBankChecks } from "@zoonk/core/language/level-test/che
 import { listOwedLevelTestAudio } from "@zoonk/core/language/level-test/prepare-level-test-audio";
 import { type FreshnessTarget } from "@zoonk/core/library/exams/check-freshness";
 import { listDueFreshnessTargets } from "@zoonk/core/library/exams/freshness-checks";
+import { updateInstrumentCourses } from "@zoonk/core/library/instruments/publish-instrument-course";
 import { recalibrateItemDifficulties } from "@zoonk/core/library/items/recalibrate-item-difficulty";
 import { listOwedSentenceOrders } from "@zoonk/core/library/language/write-owed-sentence-orders";
 import { deleteRetiredSteps } from "@zoonk/core/library/lessons/lesson-versions";
@@ -124,6 +125,12 @@ export async function recalibrateItemDifficultiesStep(): Promise<number> {
 
   const { recalibrated } = await recalibrateItemDifficulties();
   return recalibrated;
+}
+
+export async function updateInstrumentCoursesStep(): Promise<number> {
+  "use step";
+
+  return updateInstrumentCourses();
 }
 
 export async function countOpenReviewFlagsStep(): Promise<number> {

@@ -1,5 +1,6 @@
 import AVFoundation
 import Accelerate
+import SwiftUI
 import XCTest
 
 @testable import Zoonk
@@ -243,9 +244,36 @@ final class MusicActivitiesTests: XCTestCase {
     XCTAssertNil(released)
   }
 
-  func testSynthesizesPianoAndGuitarAtTheirPitch() throws {
+  func testSynthesizesEachVoiceAtItsPitch() throws {
     XCTAssertEqual(try loudestPeriodFrequency(.piano, midi: 69), 440, accuracy: 4)
     XCTAssertEqual(try loudestPeriodFrequency(.guitar, midi: 57), 220, accuracy: 3)
+    XCTAssertEqual(try loudestPeriodFrequency(.held, midi: 57), 220, accuracy: 3)
+  }
+
+  func testAHeldNoteLastsAsLongAsItsWritten() throws {
+    let renderer = MusicRenderer(sampleRate: 48_000)
+    renderer.schedule([.init(heardAt: 0, voice: .held, midi: 60, duration: 1, click: .beat)])
+    let samples = try render(renderer, seconds: 1.4).map(abs)
+    let loudest = { (from: Double) in
+      samples[Int(from * 48_000)..<Int((from + 0.1) * 48_000)].max() ?? 0
+    }
+    XCTAssertEqual(loudest(0.85), loudest(0.2), accuracy: 0.03)
+    XCTAssertEqual(loudest(1.25), 0)
+  }
+
+  /// A viola's middle C is on the staff's middle line, where a treble staff has a B.
+  func testAStripWritesAnAltoStaffOnOneLine() throws {
+    let tune = ABCTune(notation: "X:1\nM:4/4\nL:1/8\nK:C clef=alto\nC2 C2 z4 | C8 |]")
+    let drawing = NotationDrawing(line: tune, barWidth: 200, space: 10)
+
+    XCTAssertEqual(drawing.centers.count, 4)
+    XCTAssertEqual(drawing.centers, drawing.centers.sorted())
+    XCTAssertGreaterThan(drawing.end, try XCTUnwrap(drawing.centers.last))
+
+    let whole = try XCTUnwrap(
+      drawing.items.first { $0.element == NotationElementID(bar: 1, index: 0) })
+    guard case .fill(let head) = whole.mark else { return XCTFail("The note has no head") }
+    XCTAssertEqual(head.boundingRect.midY, 20, accuracy: 1)
   }
 
   func testStopsEverySoundAndRestsSilent() throws {

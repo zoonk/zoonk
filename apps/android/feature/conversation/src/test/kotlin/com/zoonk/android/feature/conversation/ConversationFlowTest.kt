@@ -13,7 +13,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
 import com.zoonk.android.feature.livecall.CallReservation
-import com.zoonk.android.feature.livecall.LiveServerEvent
+import com.zoonk.android.feature.livecall.LiveCallEvent
 import com.zoonk.android.feature.livecall.characterSays
 import com.zoonk.android.feature.livecall.learnerSays
 import com.zoonk.android.feature.livecall.setup
@@ -62,19 +62,14 @@ class ConversationFlowTest {
         compose.onNodeWithText(appString(R.string.conversation_calling, "Lucía")).assertExists()
 
         transport.onEvent(characterSays("¡Hola! ¿Qué le pongo?"))
-        transport.onEvent(learnerSays("Un café, por favor.", 1000.0, 3000.0))
+        transport.onEvent(learnerSays("Un café, por favor."))
         seen(appString(R.string.conversation_character_said, "Lucía", "¡Hola! ¿Qué le pongo?"))
         seen(appString(R.string.conversation_you_said, "Un café, por favor."))
 
         compose.onNode(hasSetTextAction()).performTextInput("Con leche")
         compose.onNodeWithContentDescription(appString(R.string.conversation_send)).performClick()
         seen(appString(R.string.conversation_you_said, "Con leche"))
-        assertTrue(
-            transport.commentary
-                .last()
-                .content
-                .endsWith("\"Con leche\""),
-        )
+        assertTrue(transport.sent.last().endsWith("\"Con leche\""))
 
         compose.onNodeWithContentDescription(appString(R.string.conversation_help)).performClick()
         compose.onNodeWithText(appString(R.string.conversation_phrase)).assertExists()
@@ -83,7 +78,6 @@ class ConversationFlowTest {
         compose.waitForIdle()
 
         val saved = api.completions.single()
-        assertEquals(2L, saved.spokenSeconds)
         assertEquals("Europe/Madrid", saved.timeZone)
         assertEquals(listOf("¡Hola! ¿Qué le pongo?", "Un café, por favor.", "Con leche"), saved.turns.map { it.text })
 
@@ -95,7 +89,7 @@ class ConversationFlowTest {
         compose.onNodeWithText(appString(R.string.conversation_call_again)).performClick()
         assertEquals(1, closed)
         assertEquals(AppRoute.Call("practice", goal.toString(), chapter.toString(), after = harness.id.toString()), harness.opened.single())
-        assertEquals(1, client.connects.size)
+        assertEquals(1, client.connects)
     }
 
     @Test
@@ -113,7 +107,7 @@ class ConversationFlowTest {
     }
 
     @Test
-    fun aCallOpenElsewhereCanBeTakenOver() {
+    fun aCallOpenElsewhereCanBeTriedAgainOnceItEnded() {
         client.reservations =
             ArrayDeque(
                 listOf(
@@ -128,10 +122,10 @@ class ConversationFlowTest {
         compose.onNodeWithText(appString(R.string.conversation_call, "Lucía")).performClick()
 
         compose.onNodeWithText(appString(R.string.conversation_in_progress_title)).assertExists()
-        compose.onNodeWithText(appString(R.string.conversation_take_over)).performClick()
+        compose.onNodeWithText(appString(R.string.conversation_try_again)).performClick()
         compose.waitForIdle()
 
-        assertEquals(listOf(false, true), client.connects)
+        assertEquals(2, client.connects)
         compose.onNodeWithText(appString(R.string.conversation_calling, "Lucía")).assertExists()
     }
 
@@ -147,7 +141,7 @@ class ConversationFlowTest {
         show()
         goLive()
         transport.onEvent(characterSays("¡Hola! ¿Qué le pongo?"))
-        transport.onEvent(learnerSays("Un café, por favor.", 1000.0, 3000.0))
+        transport.onEvent(learnerSays("Un café, por favor."))
         compose.onNodeWithContentDescription(appString(R.string.conversation_help)).performClick()
         transport.onLost()
         compose.waitForIdle()
@@ -160,20 +154,19 @@ class ConversationFlowTest {
         val earlier = listOf("¡Hola! ¿Qué le pongo?", "Un café, por favor.")
         assertEquals(earlier, client.offeredTurns.last().map { it.text })
 
-        transport.onEvent(LiveServerEvent.Started)
+        transport.onEvent(LiveCallEvent.Connected)
         compose.waitForIdle()
         assertEquals(2, transports.size)
         assertEquals(earlier, client.offeredTurns.last().map { it.text })
         seen(appString(R.string.conversation_character_said, "Lucía", "¡Hola! ¿Qué le pongo?"))
 
-        transport.onEvent(learnerSays("Con leche", 0.0, 1000.0))
+        transport.onEvent(learnerSays("Con leche"))
         compose.onNodeWithContentDescription(appString(R.string.conversation_end)).performClick()
         compose.waitForIdle()
 
         val saved = api.completions.single()
         assertEquals(SECOND, saved.connectionId)
         assertEquals(earlier + "Con leche", saved.turns.map { it.text })
-        assertEquals(3L, saved.spokenSeconds)
     }
 
     /** End while a dropped call rings again ends the call, on what was said, as End does on a live call. */
@@ -183,7 +176,7 @@ class ConversationFlowTest {
             ArrayDeque(listOf(CallReservation.Ready(setup()), CallReservation.Ready(setup(continuesCall = true, connectionId = SECOND))))
         show()
         goLive()
-        transport.onEvent(learnerSays("Un café", 1000.0, 2000.0))
+        transport.onEvent(learnerSays("Un café"))
         transport.onLost()
         compose.waitForIdle()
         compose.onNodeWithText(appString(R.string.conversation_call_again)).performClick()
@@ -210,7 +203,7 @@ class ConversationFlowTest {
             ArrayDeque(listOf(CallReservation.Ready(setup()), CallReservation.Ready(setup(continuesCall = true, connectionId = SECOND))))
         show()
         goLive()
-        transport.onEvent(learnerSays("Un café", 1000.0, 2000.0))
+        transport.onEvent(learnerSays("Un café"))
         transport.onLost()
         compose.waitForIdle()
         compose.onNodeWithText(appString(R.string.conversation_call_again)).performClick()
@@ -231,7 +224,7 @@ class ConversationFlowTest {
     fun endingADroppedCallSavesWhatWasSaid() {
         show()
         goLive()
-        transport.onEvent(learnerSays("Un café", 1000.0, 2000.0))
+        transport.onEvent(learnerSays("Un café"))
         transport.onLost()
         compose.waitForIdle()
 

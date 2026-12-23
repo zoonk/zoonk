@@ -17,7 +17,9 @@ export async function getPlacementPreparation({
   plan: Plan | null;
   tx: TransactionClient;
 }): Promise<FollowUp[]> {
-  if (!plan || parsePlanGraph(plan.graph).skills.length === 0) {
+  const graph = parsePlanGraph(plan?.graph);
+
+  if (!plan || graph.skills.length === 0 || graph.courseOutline?.instrument) {
     return [];
   }
 

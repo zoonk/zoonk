@@ -97,7 +97,7 @@ internal fun TodayStatusRows(
             }
             HorizontalDivider()
         }
-        TodayWeekRow(model.read.week, Modifier.bleed(LIST_ITEM_INSET), aside.navigate, aside.sheets.week)
+        TodayWeekRow(model.read.week, aside.weeklyRecap, Modifier.bleed(LIST_ITEM_INSET), aside.navigate, aside.sheets.week)
     }
 }
 
@@ -144,7 +144,7 @@ private fun TodayStatusFull(
                 )
             }
         }
-        TodayWeekRow(model.read.week, Modifier, aside.navigate, aside.sheets.week, full = true)
+        TodayWeekRow(model.read.week, aside.weeklyRecap, Modifier, aside.navigate, aside.sheets.week, full = true)
     }
 }
 

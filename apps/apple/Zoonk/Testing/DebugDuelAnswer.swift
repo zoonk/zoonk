@@ -67,7 +67,7 @@
         return question
       }
       let json = #"""
-        {"blockId":"b","checklist":[],"kind":"weekly","weeklyActivity":"trickster","mock":false,
+        {"blockId":"b","checklist":[],"kind":"boss","mock":false,
          "passMark":3,"stage":null,"planItemId":null,"questions":[],
          "reinforcementLessons":0,"rematch":false,"result":null,"retry":null,
          "reward":{"badge":true,"brainPower":500,"glasses":null},

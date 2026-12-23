@@ -1,3 +1,5 @@
+import HTTPTypes
+import OpenAPIRuntime
 import SwiftUI
 import XCTest
 
@@ -157,4 +159,61 @@ final class SidebarPlaceTests: XCTestCase {
     NavigationPath(routes)
   }
 
+}
+
+private struct DeleExamTransport: ClientTransport {
+  static let goalId = "00000000-0000-4000-8000-0000000000d1"
+
+  let json: String
+
+  func send(
+    _ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String
+  ) async throws -> (HTTPResponse, HTTPBody?) {
+    guard operationID == "getExam" else { return (HTTPResponse(status: .noContent), nil) }
+
+    return (
+      HTTPResponse(status: .ok, headerFields: [.contentType: "application/json"]),
+      HTTPBody(json)
+    )
+  }
+
+  static let json = #"""
+    {
+      "map":null,
+      "progress":{"improved":[],"mocks":[{"finishedAt":"2026-12-07T00:29:10.476Z","number":1,"percent":70,"purpose":"planned","shape":null}],"needsWork":[],"subjects":[{"change":null,"name":"Comprensión de lectura","percents":[75],"colorKey":"general"},{"change":null,"name":"Comprensión auditiva","percents":[64],"colorKey":"health"}]},
+      "calibration":null,
+      "checklist":["documents","blackPen"],
+      "cutoff":null,
+      "dayBefore":"light",
+      "days":[{"date":"2027-05-21","label":null,"startTime":"09:00"}],
+      "daysEstimated":false,
+      "daysLeft":340,
+      "estimate":null,
+      "examDocument":"notice",
+      "examName":"DELE B1",
+      "format":[{"date":"2027-05-21","day":1,"minutes":220,"parts":[{"name":"Comprensión de lectura","questions":30,"written":false},{"name":"Comprensión auditiva","questions":25,"written":false},{"name":"Expresión e interacción escritas","questions":null,"written":true}]}],
+      "goalId":"00000000-0000-4000-8000-0000000000d1",
+      "mocks":[{"blockId":"d0790c31-d96e-8a01-823f-778161887c13","correct":38,"examQuestions":55,"finishedAt":"2026-12-07T00:29:10.476Z","measure":69,"number":1,"purpose":"planned","scoring":"raw","shape":null,"total":55}],
+      "mocksRequirePlus":false,
+      "namedMonth":false,
+      "nextMock":null,
+      "runningMocks":[],
+      "noSitting":null,
+      "noticeDay":null,
+      "passMarks":null,
+      "prepared":true,
+      "remainingPlannedMocks":2,
+      "result":null,
+      "scoring":{"method":"raw","note":null,"noticeScale":null,"rule":null,"scale":null,"stated":true,"wrongPenalty":0},
+      "sessionsDone":15,
+      "speaking":{"exam":"dele","language":"es","level":"B1","paper":"Expresión e interacción orales","source":"https://examenes.cervantes.es/es/dele/examenes/b1","title":"DELE B1","access":"open","minutes":{"min":15,"max":15},"prepMinutes":15,"prepTasks":["t1","t2"],"tasks":[{"activity":"presentTopic","key":"t1","minutes":{"min":2,"max":3},"mode":"monologue","name":"Presentación de un tema","options":2,"prepMinutes":15,"prepShared":{"minutes":15,"tasks":[1,2]},"role":"examiner","stimulus":"topic","criteria":[{"key":"coherence","name":"Coherencia"},{"key":"fluency","name":"Fluidez"}],"lastTry":{"atLevel":1,"nearLevel":1,"rated":3,"conversationId":"00000000-0000-4000-8000-0000000000c1"}},{"activity":"interviewOnTalk","key":"t2","minutes":{"min":3,"max":4},"mode":"interaction","name":"Conversación sobre la presentación","options":1,"prepMinutes":0,"prepShared":null,"role":"examiner","stimulus":"topic","criteria":[{"key":"interaction","name":"Interacción"}],"lastTry":null},{"activity":"describePhoto","key":"t3","minutes":{"min":2,"max":3},"mode":"monologue","name":"Descripción de una fotografía","options":2,"prepMinutes":0,"prepShared":null,"role":"examiner","stimulus":"photos","criteria":[{"key":"range","name":"Alcance"}],"lastTry":null},{"activity":"negotiate","key":"t4","minutes":{"min":2,"max":3},"mode":"rolePlay","name":"Diálogo en una situación simulada","options":1,"prepMinutes":0,"prepShared":null,"role":"examiner","stimulus":"topic","criteria":[{"key":"accuracy","name":"Corrección"}],"lastTry":null}]},
+      "speakingMock":null,
+      "speakingMockPaused":false,
+      "stage":"preparing",
+      "targetScore":null,
+      "timeZone":"Europe/Madrid",
+      "tools":[],
+      "writtenProjection":null
+    }
+    """#
 }

@@ -26,11 +26,11 @@ import kotlinx.serialization.builtins.serializer
 import java.util.UUID
 
 /** How the call's save is going once it ended. */
-enum class CallSave { Saving, Closing, Failed, Ended, TakenOver }
+enum class CallSave { Saving, Failed, Ended }
 
 /**
- * One call attempt at a time (main's `LiveCallRun`): starting again leaves the last one, which the
- * server hangs up, and continues what it said. Leaving the app ends the call on what was said.
+ * One call attempt at a time (main's `LiveCallRun`): starting again leaves the last one and
+ * continues what it said. Leaving the app ends the call on what was said.
  */
 class ConversationViewModel(
     private val conversationId: UUID,
@@ -77,7 +77,6 @@ class ConversationViewModel(
     fun start(
         conversation: LanguageConversation,
         microphone: Boolean,
-        takeover: Boolean = false,
     ) {
         val task = conversation.callTask ?: return
         val asked = visit.number
@@ -91,7 +90,7 @@ class ConversationViewModel(
             if (asked != visit.number || call !== left || left?.state?.value?.phase == LiveCallPhase.Ended) return@launch
             val next = newCall(task, left?.soFar ?: CallSoFar())
             call = next
-            next.start(microphone, takeover)
+            next.start(microphone)
             // A dropped call the learner then ends is saved too.
             next.state.first { it.phase == LiveCallPhase.Ended }
             if (call === next) scope.launch { save(next) }
@@ -137,12 +136,11 @@ class ConversationViewModel(
         scope.launch { save(current) }
     }
 
-    /** Nothing is saved, reviewed or rewarded until the server confirmed the call closed. */
     private suspend fun save(current: LiveCall) {
         save = CallSave.Saving
         val summary = current.finish()
         if (summary == null) {
-            save = CallSave.Closing
+            save = CallSave.Failed
             return
         }
         val input =
@@ -161,10 +159,6 @@ class ConversationViewModel(
 
                 CallCompletion.Ended -> {
                     CallSave.Ended
-                }
-
-                CallCompletion.TakenOver -> {
-                    CallSave.TakenOver
                 }
 
                 CallCompletion.Failed -> {

@@ -12,6 +12,8 @@ struct PlanStep: View {
   var firstLesson: GenerationWait.FirstLesson?
   /// Main's "Tailor my plan": the questions and tests this goal still has, before its first lesson.
   var offersTailor = false
+  /// The title of the page the reveal is part of, over it, as on Plan.
+  var pageTitle: LocalizedStringResource?
 
   @Environment(AppRouter.self) private var router
   @Environment(PlanStore.self) private var plans
@@ -40,7 +42,7 @@ struct PlanStep: View {
 
     Group {
       if let read, shows == .plan {
-        PlanReveal(view: view, plan: read, offersTailor: offersTailor)
+        PlanReveal(view: view, plan: read, offersTailor: offersTailor, pageTitle: pageTitle)
       } else if read == nil, case .failed = plan.state {
         GoalLoadFailure { await plan.refresh() }
       } else if read == nil || shows == nil {
@@ -324,6 +326,7 @@ private struct PlanReveal: View {
   let view: GoalOnboarding
   let plan: GoalPlan
   let offersTailor: Bool
+  let pageTitle: LocalizedStringResource?
 
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
@@ -350,6 +353,13 @@ private struct PlanReveal: View {
       }
     } content: { isBeside in
       ZoonkList {
+        if let pageTitle {
+          Section {
+            PageHeader(pageTitle)
+          }
+          .sectionSpacing(0)
+        }
+
         Section {
           VStack(alignment: .leading, spacing: 24) {
             // The plan is ready, so its next stop shows its own mark; a lesson still being written
@@ -365,7 +375,7 @@ private struct PlanReveal: View {
             }
 
             RevealHeading(
-              goalName: goal.displayName, preparing: preparing)
+              goalName: goal.displayName, preparing: preparing, isTitled: pageTitle != nil)
           }
         }
         .listRowSeparator(.hidden)
@@ -413,7 +423,7 @@ private struct PlanReveal: View {
     }
   }
 
-  /// Today keeps the start when the reveal is shown there; setup's reveal keeps its own.
+  /// Today and Plan keep the start when the reveal is shown there; setup's reveal keeps its own.
   private var start: VisitRequest<RevealStartFailure> {
     hostedStart ?? starting
   }

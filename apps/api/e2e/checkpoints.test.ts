@@ -406,7 +406,7 @@ test.describe("Checkpoints API", () => {
     expect(after).toMatchObject({ kind: "practice", locked: true });
 
     const [refused, callStart] = await Promise.all([
-      api.post(`/v1/language-conversations/${call.conversationId}/connections`),
+      api.post(`/v1/language-conversations/${call.conversationId}/calls`),
       api.post("/v1/language-conversations", {
         data: { blockId: started.blockId, kind: "checkpoint" },
       }),

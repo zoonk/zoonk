@@ -244,7 +244,6 @@ function resolveOffer({
     case "variety":
       return Promise.resolve(offerVariety({ country, goal }));
     case "stats":
-    case "logbook":
     case "memory":
       return Promise.resolve({ offer: { kind: tool }, status: "offered" });
     case "plus":

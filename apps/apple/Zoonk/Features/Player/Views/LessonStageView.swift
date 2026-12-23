@@ -854,7 +854,7 @@ private struct LessonNotice: View {
         Text(
           "Again", tableName: "Player",
           comment:
-            "Chip over a lesson question the learner missed earlier, now asked again at the lesson's end."
+            "[missed-question] Chip over a lesson question the learner missed earlier, now asked again at the lesson's end."
         ),
         systemImage: "arrow.counterclockwise")
     } else {

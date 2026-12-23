@@ -3,10 +3,6 @@
     <!-- Ends the row "Missions": how many of today's are done, as in "1 of 3". -->
     <string name="missions_done_of">%1$s of %2$s</string>
     <string name="missions_brain_power">Brain Power</string>
-    <!-- Brain Power's short form after an amount, as in “+50 BP”. Use the short form the style guide gives. -->
-    <string name="missions_brain_power_short">BP</string>
-    <!-- %1$s is a formatted number of Brain Power points: "+50". -->
-    <string name="missions_points">+%1$s</string>
 
     <!-- [mission] Instruction to review previously studied material. -->
     <string name="missions_review">Review</string>
@@ -32,7 +28,7 @@
     <string name="missions_open_review">Go to today’s review</string>
     <string name="missions_open_new_lesson">Go to today’s new lesson</string>
     <string name="missions_open_chapter">Go to the chapter’s next lesson</string>
-    <string name="missions_open_challenge">Go to the challenge</string>
+    <string name="missions_open_challenge">Go to the Trickster</string>
     <string name="missions_open_mock_chooser">Choose a mock exam</string>
     <string name="missions_open_mock">Go to today’s mock</string>
     <string name="missions_open_essay">Go to today’s essay</string>

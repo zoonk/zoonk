@@ -26,6 +26,8 @@ struct ActivityCanvasContext {
   /// The template's tolerance floor, which a numeric check also accepts.
   var minTolerance: ActivityCheck.Tolerance? = nil
   var codeLanguage: CodeLanguageDescriptor? = nil
+  /// Set only for `play`.
+  var score: PlayScore? = nil
 
   func fields<Fields: Decodable>(as type: Fields.Type = Fields.self) throws -> Fields {
     try (payload["fields"] ?? .null).decode(as: type)

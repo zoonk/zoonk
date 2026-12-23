@@ -7,9 +7,12 @@ import {
 } from "@zoonk/core/lesson-questions/teaching-change-contract";
 import { type MemoryView } from "@zoonk/core/memory/memory-contract";
 import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
+import { PROFILE_CONTENT } from "@zoonk/core/profile/questions/profile-options";
+import { type ProfileQuestionsView } from "@zoonk/core/profile/questions/profile-question-contract";
+import { PROFILE_QUESTIONS } from "@zoonk/core/profile/questions/profile-question-rules";
 import { type ExampleTutorAnswers } from "@zoonk/player/questions/example-tutor";
 import { wordTutorSuggestions } from "@zoonk/player/questions/tutor-suggestion-words";
-import { getFormattingLocale } from "@zoonk/utils/locale";
+import { type SupportedLocale, getFormattingLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
 import { type DemoTutorAnswers, TOWN } from "./demo-exam-lesson";
 import { getWayTurn } from "./demo-tutor-way";
@@ -210,8 +213,37 @@ export async function getLessonTutor(answers: DemoTutorAnswers): Promise<DemoLes
   };
 }
 
-/** What the buddy remembers about the same learner, as their memory page lists it. */
-export async function getMemoryStory(): Promise<MemoryView> {
+export type DemoAboutYou = { memory: MemoryView; view: ProfileQuestionsView };
+
+const PICKS: Partial<Record<ProfileQuestionsView["questions"][number]["id"], string>> = {
+  activities: "cook",
+  play: "boardGames",
+  read: "business",
+  tools: "excel",
+  watch: "documentaries",
+  work: "work",
+};
+
+function getAnswers(locale: SupportedLocale): ProfileQuestionsView {
+  return {
+    memoryEnabled: true,
+    questions: PROFILE_QUESTIONS.map((id) => {
+      const pick = PICKS[id];
+      const label = pick && PROFILE_CONTENT[locale].options[id][pick]?.label;
+
+      return {
+        id,
+        options: pick && label ? [{ description: null, id: pick, label }] : [],
+        saved: { picks: label ? [pick] : [], studies: [], text: "" },
+        status: label ? "answered" : null,
+        version: 1,
+      };
+    }),
+  };
+}
+
+/** What the buddy knows about the same learner, as their About you page lists it. */
+export async function getMemoryStory(): Promise<DemoAboutYou> {
   const t = await getExtracted("marketing");
   const at = new Date(ASKED_AT);
 
@@ -233,44 +265,47 @@ export async function getMemoryStory(): Promise<MemoryView> {
   });
 
   return {
-    enabled: true,
-    facts: [
-      fact(
-        "1",
-        "goals",
-        t({
-          description:
-            "Something the study buddy remembers about an example learner, on a public page.",
-          message: "Wants to study a little every evening after work",
-        }),
-      ),
-      fact(
-        "2",
-        "learning",
-        t({
-          description:
-            "Something the study buddy remembers about an example learner, on a public page.",
-          message: "Understands faster with a worked example first",
-        }),
-      ),
-      fact(
-        "3",
-        "learning",
-        t({
-          description:
-            "Something the study buddy remembers about an example learner, on a public page.",
-          message: "Mixes up percent change and percentage points",
-        }),
-      ),
-      fact(
-        "4",
-        "preferences",
-        t({
-          description:
-            "Something the study buddy remembers about an example learner, on a public page.",
-          message: "Likes examples about money and shopping",
-        }),
-      ),
-    ],
+    memory: {
+      enabled: true,
+      facts: [
+        fact(
+          "1",
+          "goals",
+          t({
+            description:
+              "Something the study buddy remembers about an example learner, on a public page.",
+            message: "Wants to study a little every evening after work",
+          }),
+        ),
+        fact(
+          "2",
+          "learning",
+          t({
+            description:
+              "Something the study buddy remembers about an example learner, on a public page.",
+            message: "Understands faster with a worked example first",
+          }),
+        ),
+        fact(
+          "3",
+          "learning",
+          t({
+            description:
+              "Something the study buddy remembers about an example learner, on a public page.",
+            message: "Mixes up percent change and percentage points",
+          }),
+        ),
+        fact(
+          "4",
+          "preferences",
+          t({
+            description:
+              "Something the study buddy remembers about an example learner, on a public page.",
+            message: "Likes examples about money and shopping",
+          }),
+        ),
+      ],
+    },
+    view: getAnswers(await getAppLocale()),
   };
 }

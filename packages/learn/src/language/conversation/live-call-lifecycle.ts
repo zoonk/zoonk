@@ -73,7 +73,7 @@ export function useCallProblem({
   setPhase,
 }: {
   phase: LiveCallPhase;
-  release: () => Promise<boolean>;
+  release: () => Promise<void>;
   setPhase: (phase: LiveCallPhase) => void;
 }) {
   const [problem, setProblem] = useState<{ error: LiveCallError; limit: CallLimit | null } | null>(
@@ -94,10 +94,7 @@ export function useCallProblem({
   return { error: shown?.error ?? null, fail, limit: shown?.limit ?? null };
 }
 
-/**
- * `release` resolves true once OpenAI confirmed the session is over; only then does the browser
- * drop its peer.
- */
+/** `release` hangs up: closing the connection is what lets the server settle the call. */
 export function useCallRelease({
   endConnection,
   report,
@@ -105,35 +102,26 @@ export function useCallRelease({
   setPhase,
   stopAudio,
 }: {
-  endConnection: () => Promise<boolean>;
+  endConnection: () => Promise<void>;
   report: CallReport;
   sessionRef: RefObject<LiveCallSession | null>;
   setPhase: (phase: LiveCallPhase) => void;
   stopAudio: () => void;
 }) {
-  const silence = useCallback(() => {
-    stopAudio();
-    sessionRef.current?.silence();
-  }, [sessionRef, stopAudio]);
-
   const release = useCallback(async () => {
-    silence();
-    const closed = await endConnection();
-
-    if (closed) {
-      sessionRef.current?.dispose();
-    }
-
-    return closed;
-  }, [endConnection, sessionRef, silence]);
+    stopAudio();
+    sessionRef.current?.close();
+    await endConnection();
+  }, [endConnection, sessionRef, stopAudio]);
 
   const endAs = useCallback(
     (reason: CallEndReason) => {
       report.send(reason);
-      silence();
+      stopAudio();
+      sessionRef.current?.close();
       setPhase("ended");
     },
-    [report, setPhase, silence],
+    [report, sessionRef, setPhase, stopAudio],
   );
 
   return { endAs, release };
@@ -171,7 +159,7 @@ export function useCallLifecycle({
   fail: (error: LiveCallError) => void;
   phase: LiveCallPhase;
   phaseRef: RefObject<LiveCallPhase>;
-  release: () => Promise<boolean>;
+  release: () => Promise<void>;
   report: CallReport;
 }) {
   useCallWakeLock(phase === "live");

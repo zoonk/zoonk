@@ -399,7 +399,7 @@ internal fun RunQuestion(
 
     if (drill != null && run.stage == DrillStage.Ideas) {
         val count = questions.count { it.mistakeId == question.mistakeId }
-        if (part.showsScreen) DrillIdeas(drill, count)
+        if (part.showsScreen) DrillIdeas(drill, count = count)
         return
     }
 

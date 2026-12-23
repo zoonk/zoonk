@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -48,6 +49,10 @@ import com.zoonk.android.data.value
 import com.zoonk.android.feature.onboarding.OnboardingLeft
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.left
+import com.zoonk.android.feature.onboarding.setup.RevealFrame
+import com.zoonk.android.feature.onboarding.setup.RevealViewModel
+import com.zoonk.android.feature.onboarding.setup.TabPlanReveal
+import com.zoonk.android.feature.onboarding.setup.rememberTabReveal
 import com.zoonk.android.feature.onboarding.start.GoalErrorAlert
 import com.zoonk.android.feature.onboarding.start.GoalSenderViewModel
 import com.zoonk.android.feature.onboarding.start.SentGoalOpens
@@ -58,6 +63,7 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
+import com.zoonk.android.ui.characters.look
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.GenerationWait
 import com.zoonk.android.ui.components.GoalBox
@@ -95,6 +101,8 @@ fun PlanScreen(
     ActOn(navigation.event) { if (navigation.isCurrent(it)) navigator.select(com.zoonk.android.navigation.AppTab.Today) }
     val summary by app.learnerSummary.summary.collectShown()
     val scope = rememberCoroutineScope()
+    // The summary says the plan was seen before Start opens its step, so Start leads on from here.
+    val reveal = rememberTabReveal(app, navigator)
 
     TabRootScaffold { padding ->
         val loaded = summary.value
@@ -115,7 +123,7 @@ fun PlanScreen(
             }
 
             else -> {
-                key(goal.id) { GoalPlan(goal, loaded, app, navigator, padding, focus.takeIf { otherGoal == null }) }
+                key(goal.id) { GoalPlan(goal, loaded, app, navigator, reveal, padding, focus.takeIf { otherGoal == null }) }
             }
         }
 
@@ -184,6 +192,7 @@ private fun GoalPlan(
     summary: LearnerSummary,
     app: AppContainer,
     navigator: AppNavigator,
+    reveal: RevealViewModel,
     padding: PaddingValues,
     focus: String?,
 ) {
@@ -199,8 +208,8 @@ private fun GoalPlan(
 
     when {
         // A plan is built while the questions are still answered, on a time the learner hasn't chosen yet.
-        goal.isSettingUp -> {
-            PlanSetupLeft(goal, app, navigator, padding)
+        goal.isSettingUp || reveal.keepsReveal -> {
+            PlanInSetup(goal, summary, app, navigator, reveal, padding)
         }
 
         read != null && read.plan.ready -> {
@@ -265,6 +274,57 @@ private fun ReadyPlan(
         )
     }
 }
+
+/** A goal still in setup: a ready plan's reveal, as Today shows it, else the way back to setup. */
+@Composable
+private fun PlanInSetup(
+    goal: LearnerSummaryGoal,
+    summary: LearnerSummary,
+    app: AppContainer,
+    navigator: AppNavigator,
+    reveal: RevealViewModel,
+    padding: PaddingValues,
+) {
+    val setup by app.onboarding.onboardings[goal.id.toString()].collectShown()
+    val onboarding = setup.value
+    val setupLeft: @Composable () -> Unit = { PlanSetupLeft(goal, app, navigator, padding) }
+    val revealed =
+        onboarding?.takeIf {
+            (it.left() == OnboardingLeft.Reveal || reveal.keepsReveal) &&
+                it.required.isEmpty() &&
+                goal.status == LearnerSummaryGoal.Status.ACTIVE
+        }
+
+    if (revealed == null) {
+        setupLeft()
+        return
+    }
+    TabPlanReveal(
+        app,
+        navigator,
+        reveal,
+        revealed.goal,
+        summary.buddy.look(),
+        frame = planRevealFrame(padding) { PlanTitleWithGoalMenu(goal, app, navigator) },
+        fallback = setupLeft,
+        onTailor = { navigator.open(AppRoute.GoalSetup(goal.id.toString(), tailor = true)) }.takeIf { revealed.canTailor },
+        titled = true,
+    )
+}
+
+/** The reveal under the Plan's own [title], what the plan holds in a pane beside it where the window has room. */
+internal fun planRevealFrame(
+    padding: PaddingValues,
+    title: @Composable () -> Unit,
+): RevealFrame =
+    { note, bar, aside, content ->
+        PageWithSupportingPane(supportingPane = aside, modifier = Modifier.padding(padding).consumeWindowInsets(padding)) { beside ->
+            PlanStateColumn(PaddingValues(), note = note, bar = bar) {
+                title()
+                Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) { content(beside) }
+            }
+        }
+    }
 
 enum class SetupLeft { Yes, No, Unknown }
 
@@ -363,7 +423,7 @@ private fun PlanSetupLeft(
     val testLeft = left == OnboardingLeft.Test || left == OnboardingLeft.Result
 
     if (!testLeft) {
-        PlanInSetup(goal, app, navigator, padding, paused, limited, isSaving, resume, selectGoal)
+        PlanWaitsForSetup(goal, app, navigator, padding, paused, limited, isSaving, resume, selectGoal)
         return
     }
     PlanStateColumn(padding) {
@@ -392,7 +452,7 @@ private fun PlanSetupLeft(
 
 /** Main's `JourneyInSetup`: the goal's name over the line its plan will fill, and the way back to setup. Never an error or a wait. */
 @Composable
-private fun PlanInSetup(
+private fun PlanWaitsForSetup(
     goal: LearnerSummaryGoal,
     app: AppContainer,
     navigator: AppNavigator,
@@ -434,14 +494,7 @@ private fun PlanInSetup(
             ) {
                 StopsLine(stops = COMING_STOPS, next = -1, label = null, goesOn = true, fromEdge = true)
             }
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(goal.displayName, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
-                Text(
-                    stringResource(R.string.plan_setup_lessons_later),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
+            Text(goal.displayName, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
             if (limited) {
                 val summary by app.learnerSummary.summary.collectShown()
                 Text(stringResource(R.string.plan_goal_limit_reached))
@@ -574,6 +627,7 @@ private fun PlanNoGoal(
 @Composable
 private fun PlanStateColumn(
     padding: PaddingValues,
+    note: (@Composable () -> Unit)? = null,
     bar: (@Composable ColumnScope.() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
@@ -590,7 +644,7 @@ private fun PlanStateColumn(
             ) {
                 content()
             }
-            if (bar != null) BottomBar(columnWidth = 672.dp, columnAtStart = true, content = bar)
+            if (bar != null) BottomBar(note = note, columnWidth = 672.dp, columnAtStart = true, content = bar)
         }
     }
 }

@@ -95,7 +95,7 @@ export async function getCertificatesPage(): Promise<FeaturePageContent> {
       },
       freeQuestion,
     ],
-    related: ["challenges", "study-plan", "skip-what-you-know", "short-lessons"],
+    related: ["trickster", "study-plan", "skip-what-you-know", "short-lessons"],
     statement: t.rich({
       description:
         "The Certificates page's problem, then what a certificate does. <back> marks the first sentence, drawn lighter.",

@@ -4,9 +4,6 @@ import { type LessonDraftKind } from "../../library/lessons/add-lesson-activitie
 import { MAX_BATCH_FIXES } from "../content-fixes/batches";
 import { readStaffJob } from "./staff-job";
 
-/** The staff job kind these lesson drafting jobs are. */
-export const LESSON_ACTIVITIES = "lessonActivities";
-
 export const TIP_JOB_PREFIX = "tip:";
 
 type Counts = Record<Exclude<StaffJobItemStatus, "clean" | "flagged">, number>;
@@ -30,7 +27,7 @@ export async function readJob(
   jobId: string,
   db?: TransactionClient,
 ): Promise<LessonActivitiesJob | null> {
-  const data = await readStaffJob(jobId, LESSON_ACTIVITIES, db);
+  const data = await readStaffJob(jobId, db);
 
   if (!data) {
     return null;

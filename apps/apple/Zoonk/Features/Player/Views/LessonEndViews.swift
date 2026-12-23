@@ -588,6 +588,7 @@ struct LessonUnavailableView: View {
     LimitClock(limit: refusal.limit) { now in
       LessonUnavailableBody(refusal: refusal, isNotice: isNotice, now: now, retry: retry)
     }
+    .reportsShownFailure(.lesson, when: refusal == .failed)
   }
 
   var said: String {
@@ -1282,7 +1283,8 @@ struct LessonGuestGateView: View {
             Text(outline.description)
             if starting.outcome == false {
               FailureLine(
-                message: LocalizedStringResource("We couldn’t open this lesson", table: "Player"))
+                message: LocalizedStringResource("We couldn’t open this lesson", table: "Player"),
+                reports: nil)
             }
           }
         } actions: {
@@ -1309,6 +1311,7 @@ struct LessonGuestGateView: View {
         }
       }
     }
+    .reportsShownFailure(.lesson, when: starting.outcome == false)
     .onDisappear { starting.leave() }
   }
 

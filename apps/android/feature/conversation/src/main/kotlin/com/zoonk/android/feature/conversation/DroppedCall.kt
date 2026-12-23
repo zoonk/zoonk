@@ -25,7 +25,7 @@ import com.zoonk.android.ui.components.limitLifted
 
 internal enum class DroppedReason { CallInProgress, CallsPaused, Ended, Limit, Microphone, PlusRequired }
 
-internal enum class DroppedRetry { CallAgain, Microphone, Takeover }
+internal enum class DroppedRetry { CallAgain, Microphone }
 
 /** Why the call can't go on (null keeps the plain "call dropped" title) and how to call again, when that can work. */
 internal data class DroppedCall(
@@ -46,7 +46,7 @@ internal fun droppedCall(
     if (phase != LiveCallPhase.Failed || !(continuing || failure == LiveCallFailure.Dropped)) return null
     if (micBlocked) return DroppedCall(DroppedReason.Microphone, DroppedRetry.Microphone)
     return when (failure) {
-        LiveCallFailure.CallInProgress -> DroppedCall(DroppedReason.CallInProgress, DroppedRetry.Takeover)
+        LiveCallFailure.CallInProgress -> DroppedCall(DroppedReason.CallInProgress, DroppedRetry.CallAgain)
 
         // Paused for everyone: calling again now can't work, so only ending the call is offered.
         LiveCallFailure.CallsPaused -> DroppedCall(DroppedReason.CallsPaused, retry = null)
@@ -64,7 +64,6 @@ internal fun droppedCall(
 internal class DroppedCallActions(
     val onEnd: () -> Unit,
     val onRetry: () -> Unit,
-    val onTakeover: () -> Unit,
     val onTypeInstead: () -> Unit,
     val onCreateAccount: () -> Unit,
     val onSubscribe: () -> Unit,
@@ -185,13 +184,6 @@ private fun DroppedActions(
             TaskActions { main ->
                 OutlinedButton(onClick = actions.onEnd) { Text(end) }
                 Button(onClick = actions.onRetry, modifier = main) { Text(stringResource(R.string.conversation_call_again)) }
-            }
-        }
-
-        DroppedRetry.Takeover -> {
-            TaskActions { main ->
-                OutlinedButton(onClick = actions.onEnd) { Text(end) }
-                Button(onClick = actions.onTakeover, modifier = main) { Text(stringResource(R.string.conversation_take_over)) }
             }
         }
 

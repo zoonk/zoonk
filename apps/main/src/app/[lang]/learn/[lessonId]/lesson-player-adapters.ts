@@ -1,4 +1,7 @@
-import { setSoundsEnabledAction } from "@/app/[lang]/(app)/(settings)/settings/appearance/actions";
+import {
+  setLeftHandedAction,
+  setSoundsEnabledAction,
+} from "@/app/[lang]/(app)/(settings)/settings/appearance/actions";
 import { requestCodeRun } from "@/lib/code-runs/code-run-request";
 import { postToApp } from "@/lib/http/post-to-app";
 import { setReadingScriptAction } from "@/lib/language/reading-script-action";
@@ -81,7 +84,7 @@ export function createAdapters({
     requestExampleLine,
     runCode: requestCodeRun,
     ...(goalId && { saveLesson: saveLessonIn(goalId) }),
-    ...(learnerId && { saveSounds: setSoundsEnabledAction }),
+    ...(learnerId && { saveLeftHanded: setLeftHandedAction, saveSounds: setSoundsEnabledAction }),
     ...(learnerId &&
       targetLanguage && {
         setReadingScript: (script) => setReadingScriptAction(targetLanguage, script),

@@ -63,6 +63,6 @@ export async function syncStepCheckQuestion(tx: TransactionClient, step: Step) {
 
   if (itemId !== previous.id) {
     await tx.step.update({ data: { itemId }, where: { id: step.id } });
-    await retireUnaskedQuestions(tx, { itemIds: [previous.id] }, { sourcesLocked: true });
+    await retireUnaskedQuestions(tx, { itemIds: [previous.id] });
   }
 }

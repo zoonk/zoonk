@@ -177,12 +177,12 @@ async function getCourseView(input: KindInput): Promise<KindView> {
     finePrint: level
       ? t({
           description: "The fine print on a course level's certificate.",
-          message: "Awarded for finishing every lesson and challenge of this level on Zoonk.",
+          message: "Awarded for finishing every lesson and quiz of this level on Zoonk.",
         })
       : t({
           description:
             "The fine print on a certificate for a learner's whole study plan in a course, which may cover only part of the course: the topics it lists.",
-          message: "Awarded for finishing every lesson and challenge of a study plan on Zoonk.",
+          message: "Awarded for finishing every lesson and quiz of a study plan on Zoonk.",
         }),
     graph: { kind: "route", label: level, stations: topics },
     meta,

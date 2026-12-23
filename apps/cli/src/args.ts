@@ -13,7 +13,7 @@ import {
   parseWhereOptions,
   parseWholeNumber,
 } from "./query-options.ts";
-import { goalRepair, languagePlanSizeRepair } from "./repair-commands.ts";
+import { languagePlanSizeRepair } from "./repair-commands.ts";
 import { sampleOpeningsCommand } from "./sample-openings.ts";
 
 export type ApiRequest =
@@ -33,7 +33,7 @@ type RequestCommand = Extract<Command, { name: "request" }>;
 
 export type Options = Omit<ReturnType<typeof parseCommandLine>["values"], "api" | "help">;
 
-export type CommandSpec = {
+type CommandSpec = {
   arguments: number | "any" | "at least one";
   build: (args: string[], options: Options) => Command;
   options: (keyof Options)[];
@@ -66,26 +66,6 @@ const COMMANDS = new Map<string, CommandSpec>([
       arguments: 1,
       build: ([examBlueprintId], { apply }) =>
         post("/staff/exam-reading-repair", { apply: apply === true, examBlueprintId }),
-      options: ["apply"],
-    },
-  ],
-  [
-    "staff repair-career-plans",
-    {
-      arguments: 0,
-      build: (_args, { apply }) => ({
-        apply: apply === true,
-        name: "repair",
-        path: "/staff/career-plans-repair",
-      }),
-      options: ["apply"],
-    },
-  ],
-  [
-    "staff repair-language-plan-bands",
-    {
-      arguments: "any",
-      build: goalRepair("staff repair-language-plan-bands", "/staff/language-plan-bands-repair"),
       options: ["apply"],
     },
   ],

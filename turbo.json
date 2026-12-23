@@ -53,12 +53,6 @@
     "cacheMaxSize": "10GB"
   },
   "tasks": {
-    "//#format": {},
-    "//#format:fix": { "cache": false },
-    "//#lint": { "dependsOn": ["@zoonk/db#db:generate"] },
-    "//#lint:fix": { "cache": false, "dependsOn": ["@zoonk/db#db:generate"] },
-    "//#quality": { "dependsOn": ["//#lint", "//#format"] },
-    "//#quality:fix": { "dependsOn": ["//#lint:fix", "//#format:fix"] },
     "build": {
       "dependsOn": ["build:clear", "db:generate", "i18n:extract", "^i18n:extract", "^build"],
       "env": ["DATABASE_*"],
@@ -132,7 +126,6 @@
     "start": { "cache": false, "dependsOn": ["build", "^start"], "persistent": true },
     "test": {
       "dependsOn": ["db:generate", "^db:setup:test", "transit"],
-      "env": ["ZOONK_TEST_NOW"],
       "inputs": ["$TURBO_DEFAULT$"]
     },
     "test:workflow": {

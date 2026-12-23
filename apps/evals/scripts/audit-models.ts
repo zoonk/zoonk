@@ -3,12 +3,11 @@ import path from "node:path";
 import { hashJson } from "@/lib/comparisons/identity";
 import { manifestSchema } from "@/lib/comparisons/schemas";
 import { directory, listComparisons, readOptional } from "@/lib/comparisons/storage";
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { getTaskResults, loadExistingScoredResults } from "@/lib/eval-runner";
 import { formatDollars, formatMeasuredSeconds } from "@/lib/format";
 import { meetsLatencyBudget } from "@/lib/latency";
 import { DEFAULT_REASONING, getModelById, onlyClassifies } from "@/lib/models";
-import { ROUNDING, isAtMostSlight, isNewerModel } from "@/lib/newer-model";
+import { isAtMostSlight, isNewerModel, missesSlightlyMore } from "@/lib/newer-model";
 import { type NamedModel, findNamedModels, readModelFiles } from "@/lib/newer-model-gaps";
 import { getAllOutputsForTask } from "@/lib/output-loader";
 import { pullSavedResults, taskResults } from "@/lib/saved-results";
@@ -237,12 +236,13 @@ async function readEvidence(task: RegisteredTask): Promise<Evidence> {
 
       /**
        * A free code check scores every output it sees, so an output whose only score is a stale
-       * code check ran before its case's expectations changed. Any other unscored output waits on
-       * a paid judge, which runs only when asked and decides nothing, so the output alone shows
-       * the model ran.
+       * code check ran before its case's expectations changed. Any other output without a current
+       * score shows by itself that the model ran.
        */
       const staleCodeChecks = new Set(
-        savedScores.flatMap((result) => (result.judge ? [] : [result.testCase.id])),
+        savedScores.flatMap((result) =>
+          !result.judge && (task.score || result.codeCheck) ? [result.testCase.id] : [],
+        ),
       );
 
       const runs = currentOutputs.filter(
@@ -346,14 +346,14 @@ function isAtMostSlightlyWorse({
   rival: ModelRuns;
   task: RegisteredTask;
 }): boolean {
-  const missesMore = (rightShare(rival.checked) - rightShare(model.checked)) * 100;
+  const missesMore = rightShare(rival.checked) - rightShare(model.checked);
   const cost = model.stats.costPer1000Runs ?? Infinity;
   const rivalCost = rival.stats.costPer1000Runs ?? 0;
   const wait = learnerP50(model.stats);
   const rivalWait = learnerP50(rival.stats);
 
   return (
-    missesMore <= COMPARISON_TRADES[task.priorities.distribution].majorIncreasePer100 + ROUNDING &&
+    missesSlightlyMore({ distribution: task.priorities.distribution, share: missesMore }) &&
     isAtMostSlight(cost - rivalCost, rivalCost) &&
     ((!task.latencyBudget && task.priorities.first !== "latency") ||
       wait === null ||
@@ -362,19 +362,12 @@ function isAtMostSlightlyWorse({
   );
 }
 
-/** A tie on quality goes to the faster model when it costs no more. */
-function isFasterForNoMore({ ours, theirs }: { ours: TaskStats; theirs: TaskStats }): boolean {
-  return (
-    (theirs.costPer1000Runs ?? Infinity) <= (ours.costPer1000Runs ?? 0) &&
-    (learnerP50(theirs) ?? Infinity) < (learnerP50(ours) ?? 0)
-  );
-}
-
 /**
- * What the task's comparison trade takes from a rival whose verdicts were checked by code. The
- * task's latency budget bounds the wait; within it, a slower rival that's more right still wins.
+ * Whether a rival is worth a look by the rule for choosing a model: the maker's newer model when
+ * it's at most slightly worse, and otherwise one that's more right, or as right and cheaper or
+ * faster. The task's latency budget bounds the wait.
  */
-function tradeTakes({
+function isWorthALook({
   ours,
   task,
   theirs,
@@ -400,37 +393,25 @@ function tradeTakes({
   }
 
   const accuracyGap = rightShare(theirs.checked) - rightShare(ours.checked);
-  const trade = COMPARISON_TRADES[task.priorities.distribution];
-
-  const costShareSaved =
-    1 - (theirs.stats.costPer1000Runs ?? Infinity) / (ours.stats.costPer1000Runs ?? 0);
+  const cost = ours.stats.costPer1000Runs ?? 0;
+  const rivalCost = theirs.stats.costPer1000Runs ?? Infinity;
 
   if (accuracyGap !== 0) {
-    const worthIt = task.priorities.first === "quality" || costShareSaved >= 0;
-    return accuracyGap > 0 && (worthIt || accuracyGap * 100 > trade.majorIncreasePer100);
-  }
-
-  if (isFasterForNoMore({ ours: ours.stats, theirs: theirs.stats })) {
-    return true;
-  }
-
-  if (task.priorities.first === "latency" && trade.saveSeconds !== null) {
     return (
-      (learnerP50(ours.stats) ?? 0) - (learnerP50(theirs.stats) ?? Infinity) >= trade.saveSeconds
+      accuracyGap > 0 &&
+      (task.priorities.first === "quality" ||
+        rivalCost <= cost ||
+        !missesSlightlyMore({ distribution: task.priorities.distribution, share: accuracyGap }))
     );
   }
 
-  return costShareSaved >= trade.saveCostShare;
+  const faster = (learnerP50(theirs.stats) ?? Infinity) < (learnerP50(ours.stats) ?? 0);
+  return !isAtMostSlight(cost - rivalCost, cost) || (faster && rivalCost <= cost);
 }
 
 /**
- * A code-checked rival of the same kind, run at least twice per case, that the trade takes: more
- * right than the default by more than the trade lets a cheaper model miss (any gain when quality
- * comes first or the rival costs no more), as right and faster for no more, or as right and saving
- * the trade's share of the cost, or its seconds when the learner waits, within the task's latency
- * budget. A newer rival is a lead when it's no more than slightly worse, and an older one only when
- * the default is more than slightly worse. Judge scores never decide, so other tasks get no such
- * lead.
+ * A rival of the same kind that code checked at least twice per case, so its misses can be counted
+ * against the default's. Tasks read by people have no such count, so they get no such lead.
  */
 function isLead({
   defaultModel,
@@ -446,7 +427,7 @@ function isLead({
     rival.kind === defaultModel.kind &&
     task.testCases.every((testCase) => (rival.runsPerCase.get(testCase.id) ?? 0) >= 2);
 
-  return comparable && tradeTakes({ ours: defaultModel, task, theirs: rival });
+  return comparable && isWorthALook({ ours: defaultModel, task, theirs: rival });
 }
 
 function auditChain({

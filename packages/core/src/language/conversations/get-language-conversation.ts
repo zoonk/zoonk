@@ -14,7 +14,6 @@ export type OwnedConversation = {
   checkpointKind: CheckpointKind;
   row: ConversationRow;
   settledBrainPower?: number;
-  weeklyActivity?: LanguageConversationView["weeklyActivity"];
 };
 
 export async function findOwnedConversation({
@@ -44,7 +43,6 @@ export async function findOwnedConversation({
     checkpointKind: checkpoint?.kind ?? "boss",
     row,
     settledBrainPower: studyBlock?.status === "completed" ? studyBlock.brainPower : undefined,
-    weeklyActivity: checkpoint?.weeklyActivity === "conversation" ? "conversation" : undefined,
   };
 }
 

@@ -21,8 +21,8 @@ function useMeaning(facts: CertificateFacts): string[] {
 
   return [
     facts.courseLevel
-      ? t("For finishing every lesson and challenge of this level.")
-      : t("For finishing every lesson and challenge of this plan."),
+      ? t("For finishing every lesson and quiz of this level.")
+      : t("For finishing every lesson and quiz of this plan."),
     `${t("A record of completion on Zoonk, not academic credit.")} ${nameNote}`,
   ];
 }

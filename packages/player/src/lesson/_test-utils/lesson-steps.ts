@@ -84,6 +84,32 @@ export function spokenAnswerStep(id: string): PlayableSpokenAnswerStep {
   };
 }
 
+/** A sentence to say aloud, or to hear and build when the learner can't talk. */
+export function heardInsteadStep(id: string): PlayableSpokenAnswerStep {
+  return {
+    ...spokenAnswerStep(id),
+    listening: {
+      ...fillBlankStep(id).exercise,
+      content: {},
+      kind: "listening",
+      sentence: {
+        audioUrl: "https://example.com/cloud.mp3",
+        distractors: [],
+        explanation: null,
+        id,
+        ordersPending: false,
+        otherSentenceOrders: [],
+        otherTranslationOrders: [],
+        readsItself: true,
+        romanization: null,
+        sentence: "The electron is a cloud",
+        translation: "The electron is a cloud",
+        translationDistractors: [],
+      },
+    },
+  };
+}
+
 export function numberAnswerStep(id: string): PlayableTeachingStep {
   return teachingStep("typedAnswer", id, {
     acceptedAnswers: ["20"],

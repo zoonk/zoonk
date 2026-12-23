@@ -7,6 +7,8 @@ import { findPublishedCourseEditions } from "../courses/list-published-course-ed
 import { getExamCalendarDay, getPlanExamDays } from "../exams/_utils/plan-exam-days";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
+import { instrumentIdSchema } from "../library/instruments/play-contract";
+import { publishInstrumentCourse } from "../library/instruments/publish-instrument-course";
 import { withOnboardingMissions } from "../onboarding-missions/with-onboarding-missions";
 import { fromIsoDate, toIsoDate } from "../plans/path/plan-date";
 import { getTargetDateBounds } from "../plans/target-date-bounds";
@@ -37,6 +39,7 @@ function findStartableCourse({ courseId, userId }: { courseId: string; userId: s
       familyId: true,
       format: true,
       id: true,
+      instrument: true,
       language: true,
       targetLanguage: true,
       title: true,
@@ -51,6 +54,21 @@ function findStartableCourse({ courseId, userId }: { courseId: string; userId: s
       id: courseId,
     },
   });
+}
+
+/** Code writes an instrument's course, so the learner's own language never waits for a model. */
+async function writeInstrumentEdition({
+  instrument: id,
+  language,
+  userId,
+}: {
+  instrument: string | null;
+  language: string;
+  userId: string;
+}) {
+  const instrument = instrumentIdSchema.safeParse(id).data;
+  const written = instrument && (await publishInstrumentCourse({ instrument, language }));
+  return written ? findStartableCourse({ courseId: written.courseId, userId }) : null;
 }
 
 async function resolveStart({
@@ -70,8 +88,19 @@ async function resolveStart({
 
   const editions = source.familyId ? await findPublishedCourseEditions(source.familyId) : [];
   const decision = resolveCourseStartLanguage({ course: { ...source, editions }, language });
+
+  if (decision.kind === "learnerLanguage" && source.instrument) {
+    const edition = await writeInstrumentEdition({
+      ...source,
+      language: decision.language,
+      userId,
+    });
+
+    return edition && { course: edition, decision: { edition, kind: "edition" as const } };
+  }
+
   const course = decision.kind === "edition" ? decision.edition : source;
-  return { course, decision };
+  return { course: { ...course, instrument: source.instrument }, decision };
 }
 
 async function toExistingResult(goalId: string): Promise<CoursePathStartResult> {
@@ -251,6 +280,7 @@ async function startCourse({
       country: course.country,
       courseId,
       details: courseStart,
+      instrument: instrumentIdSchema.safeParse(course.instrument).data,
       sourceCourseId: decision.kind === "learnerLanguage" ? courseId : undefined,
     },
   };

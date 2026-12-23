@@ -31,7 +31,6 @@ describe(summarizeReplyGaps, () => {
         { at: 16_000, type: "character" },
       ]),
     ).toStrictEqual({
-      delegations: 0,
       reply_gap_max_ms: 4000,
       reply_gap_median_ms: 2700,
       slow_replies: 1,

@@ -6,6 +6,45 @@ import { em } from "../poster-field";
 /** What a page tells about one tool: its headline, a line under it and the tool at work. */
 export type ToolIdea = Pick<Idea, "headline" | "lead" | "scene">;
 
+/** Under the drawing of the lesson on holding a guitar, over the words that explain it. */
+const HOLD_PICTURE_END = 315;
+
+/** The learner's own instrument, in front of the screen: how to hold it, then a tune the lesson hears. */
+export async function getInstrumentIdea(): Promise<ToolIdea> {
+  const t = await getExtracted("marketing");
+
+  return {
+    headline: t.rich({
+      description:
+        "On the Hands-on practice page, over a lesson that hears the learner's own guitar through the microphone. <em> marks the part on its own line.",
+      message: "Pick up your guitar. <em>The lesson hears you.</em>",
+      values: { em },
+    }),
+    lead: t(
+      "Play the note on the screen, and the next one comes up. It works with a piano, a violin, a trumpet or your voice too.",
+    ),
+    scene: (
+      <Scene height={990} phone={750}>
+        <Piece
+          alt={t(
+            "A tune in a guitar lesson: the notes already played are checked off, and the next one shows where your finger goes.",
+          )}
+          at={[195, 290, 380, 3]}
+          name="lessonGuitar"
+          phone={[80, 186, 290, 2]}
+        />
+        <Piece
+          at={[0, 40, 320, -6]}
+          cut={HOLD_PICTURE_END}
+          layer={3}
+          name="lessonGuitarHold"
+          phone={[8, 14, 210, -5]}
+        />
+      </Scene>
+    ),
+  };
+}
+
 export async function getSpeechIdea(): Promise<ToolIdea> {
   const t = await getExtracted("marketing");
 

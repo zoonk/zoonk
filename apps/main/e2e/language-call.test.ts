@@ -41,7 +41,7 @@ function createCall({
       kind: "practice",
       language: "pt",
       level: "A2",
-      liveModel: "openai/gpt-live-1.1",
+      liveModel: "google/gemini-live-1",
       minutes,
       scenario: RENTING_SCENARIO,
       targetLanguage: "en",
@@ -80,7 +80,7 @@ function createFinishedCall({
       kind: "practice",
       language: "pt",
       level: "A2",
-      liveModel: "openai/gpt-live-1.1",
+      liveModel: "google/gemini-live-1",
       minutes: 2,
       scenario: RENTING_SCENARIO,
       spoke: true,
@@ -193,6 +193,8 @@ function clipAudio(samples = CLIP_SAMPLES): Buffer {
   return Buffer.concat([header, Buffer.alloc(samples, 128)]);
 }
 
+const TURN_ENDS_MS = 2500;
+
 test.describe("Language calls", () => {
   test("a quiet learner is checked on, then the call says goodbye, hangs up and saves, and other pages still open by their link", async ({
     browser,
@@ -210,6 +212,8 @@ test.describe("Language calls", () => {
 
     await expect(transcript.getByText("Hi! Are you calling about the apartment?")).toBeVisible();
 
+    // A turn can end only once the character has been quiet for two seconds.
+    await page.clock.runFor(TURN_ENDS_MS);
     await page.clock.fastForward("00:30");
 
     await expect(transcript.getByText(CHARACTER_CHECK_IN)).toBeVisible();
@@ -292,7 +296,8 @@ test.describe("Language calls", () => {
     const call = await createCall({ chapterId: renting.id, goalId: goal.id, userId: user.id });
     const page = await openAs(browser, user);
 
-    const gateway = await answerLiveCalls(page, "silent");
+    await answerLiveCalls(page, "silent");
+    const answered = page.waitForResponse("**/live-session/**");
     await page.clock.install();
     await page.goto(`/conversation/${call.id}`);
     await page.getByRole("button", { name: "Call Linda" }).click();
@@ -304,8 +309,8 @@ test.describe("Language calls", () => {
 
     await expect(page.getByRole("log", { name: "Conversation" }).getByText("Hello?")).toBeVisible();
 
-    await gateway.asked;
-    await page.clock.fastForward("00:16");
+    await answered;
+    await page.clock.fastForward("00:26");
 
     await expect(
       page.getByRole("alert").filter({ hasText: "The call didn’t connect" }),

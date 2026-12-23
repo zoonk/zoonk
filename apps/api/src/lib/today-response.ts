@@ -18,8 +18,6 @@ export function serializePathToday(today: GoalTodayView) {
   return todayResponseSchema.parse({
     ...today,
     allowance: serializeAllowance(today.allowance),
-    insight: today.insight
-      ? { ...today.insight, createdAt: today.insight.createdAt.toISOString() }
-      : null,
+    insight: null,
   });
 }

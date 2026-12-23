@@ -15,7 +15,6 @@ export const GOAL_TUTOR_APP_TOOLS = [
   "contentCountry",
   "homeCountry",
   "stats",
-  "logbook",
   "memory",
   "plus",
 ] as const;
@@ -35,8 +34,6 @@ const APP_TOOL_USES: Record<GoalTutorAppTool, string> = {
     "the page of their exam's written test (an essay, such as the redação): when their plan practices it, each draft graded with the exam's criteria, and changing when. When they want to practise or improve their essay.",
   homeCountry:
     'saving where they live, which the app uses for their new goals and personal examples, never to change an existing plan. Give `country`, its two-letter code ("PT"). Offer it when they say where they live and it isn\'t `learnerHomeCountry`, or ask the app to remember it; never from their nationality, the language they write in, their time zone or their device.',
-  logbook:
-    "their week in review: what they did this week next to the last, their biggest step forward and what comes next. When they ask what they did or achieved this week.",
   memory:
     "what the app remembers about them, to see, correct or delete, and the switch that turns memory off. When they ask what you know or remember about them, or want something forgotten or corrected.",
   mistakes:

@@ -8,6 +8,7 @@ enum ShownFailure: String, Sendable {
   case preparationFailed = "something being prepared that failed"
   case preparationNotStarted = "something being prepared that never started"
   case page = "content that didn't load"
+  case lesson = "a lesson that didn't open"
   case signIn = "a sign-in that didn't go through"
 }
 
@@ -19,9 +20,8 @@ extension AccountFailure {
       .signIn
     case .emailCodeDelivery, .accountDeletion:
       .change
-    case .accountMismatch, .disposableEmail, .expiredCode, .invalidCode, .lockedCode, .invalidEmail,
-      .network, .rateLimited,
-      .usernameTaken, .validation:
+    case .accountMismatch, .appleAccountRequired, .disposableEmail, .expiredCode, .invalidCode,
+      .lockedCode, .invalidEmail, .network, .rateLimited, .usernameTaken, .validation:
       nil
     }
   }
@@ -40,12 +40,12 @@ enum FailureScreen: String, Sendable {
   case focusTest = "focus-test"
   case learn, lessons, level
   case levelTest = "level-test"
-  case login, logbook
+  case login
   /// Main's `/m/[code]` and `/map/[slug]`: a map shared by link, and a public map's page.
   case m, map
   case
     mindMaps = "mind-maps"
-  case mistakes, mock, pattern, patterns
+  case mistakes, mock, patterns
   case placementTest = "placement-test"
   case
     plan
@@ -154,10 +154,8 @@ extension AppRoute {
     case .catalog, .course: .catalog
     case .search: .search
     case .session, .questionBlock: .session
-    case .logbook: .logbook
     case .collection: .collection
     case .lesson: .learn
-    case .pattern: .pattern
     case .testOut: .testOut
     case .focusTest: .focusTest
     case .placementTest: .placementTest

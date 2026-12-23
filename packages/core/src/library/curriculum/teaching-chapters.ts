@@ -4,7 +4,6 @@ import { type CourseLevel, prisma } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getCourseCurriculumCacheTag } from "../../cache/tags";
 import { libraryRowsVisibleTo } from "../_utils/library-visibility";
-import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { needsTool } from "../chapters/chapter-tools";
 import { type CurriculumScope } from "./curriculum-scope";
 
@@ -122,18 +121,14 @@ export async function tagTeachingChapters({
     return;
   }
 
-  await writePlanInputs(async (tx) => {
-    await lockPlanSourceWrite(tx, {
-      chapterIds: tags.map((tag) => tag.chapterId),
-      skillIds: [...new Set(tags.flatMap((tag) => tag.skillIds))],
-    });
-
-    await tx.chapterSkill.createMany({
-      data: tags.flatMap(({ chapterId, skillIds }) =>
-        skillIds.map((skillId) => ({ chapterId, skillId })),
+  // One order for every writer: two courses tagging the same chapters would deadlock otherwise.
+  await prisma.chapterSkill.createMany({
+    data: tags
+      .flatMap(({ chapterId, skillIds }) => skillIds.map((skillId) => ({ chapterId, skillId })))
+      .toSorted((left, right) =>
+        `${left.skillId}${left.chapterId}`.localeCompare(`${right.skillId}${right.chapterId}`),
       ),
-      skipDuplicates: true,
-    });
+    skipDuplicates: true,
   });
 
   revalidateCourseContent([getCourseCurriculumCacheTag(courseId)]);

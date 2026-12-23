@@ -6,7 +6,6 @@ import {
   type DateFormat,
   type DateRole,
   getIsoDateOptions,
-  getIsoRangeOptions,
   isoDateToUtc,
 } from "@zoonk/utils/date-format";
 import { getDateInTimeZone, isValidTimeZone } from "@zoonk/utils/time-zone";
@@ -31,11 +30,6 @@ export function daysBetween(from: string, to: string): number {
   return Math.round((isoDateToUtc(to).getTime() - isoDateToUtc(from).getTime()) / MS_PER_DAY);
 }
 
-/** A day the server sends as UTC midnight, as its calendar day. */
-export function toIsoDay(date: Date): string {
-  return date.toISOString().slice(0, "YYYY-MM-DD".length);
-}
-
 type DateOptions = Omit<DateFormat, "role">;
 
 const REFERENCE_SUNDAY = Date.parse("2023-01-01T00:00:00Z");
@@ -52,24 +46,6 @@ export function useFormatIsoDate() {
 
   return (isoDate: string, role: DateRole = "row", options: DateOptions = {}): string =>
     format.dateTime(isoDateToUtc(isoDate), getIsoDateOptions({ ...options, isoDate, role, today }));
-}
-
-/**
- * A run of calendar days, such as a week: "Nov 9 – 15". Node's ICU puts thin spaces around the dash
- * and browsers plain ones, so the spaces are normalized to hydrate cleanly.
- */
-export function useFormatIsoRange() {
-  const format = useFormatter();
-  const today = useIsoToday();
-
-  return ({ end, start }: { end: string; start: string }): string =>
-    format
-      .dateTimeRange(
-        isoDateToUtc(start),
-        isoDateToUtc(end),
-        getIsoRangeOptions({ end, start, today }),
-      )
-      .replaceAll("\u2009", " ");
 }
 
 /** A weekday's name from its day or its number (Sunday is 0): "Tuesday", "Tue" or "T". */

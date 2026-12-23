@@ -211,6 +211,8 @@ export type LessonPlayerAdapters = {
   spokenTakes?: SpokenTakeRequests;
   /** Saves the lesson for later, or stops keeping it; without it, the player has no bookmark. */
   saveLesson?: SaveLesson;
+  /** Keeps which way around the learner holds instruments; without it, it holds for this lesson only. */
+  saveLeftHanded?: (leftHanded: boolean) => Promise<boolean>;
   /** Keeps the learner's Sounds preference; without it, the menu's switch holds for this lesson only. */
   saveSounds?: (enabled: boolean) => Promise<boolean>;
   /**

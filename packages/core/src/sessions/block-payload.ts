@@ -6,15 +6,14 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { writingBlockSchema, writingPacingSchema } from "../exams/essays/writing-contract";
 import { type PlayableSpokenAnswerStep } from "../lesson-player/playable-lesson";
+import { playFieldsSchema } from "../library/instruments/play-contract";
 import { brainPowerRewardSchema } from "../milestones/milestone-reward";
 import { MISTAKE_DRILL_KINDS } from "../mistakes/mistake-drills";
 import { type MistakeLessonReplay } from "../mistakes/mistake-replay";
 import { focusTimingSchema } from "../player/contracts/completion-duration";
 import { longTaskSchema, mockIdentitySchema, returningLessonSchema } from "./block-identity";
-import { WEEKLY_ACTIVITIES } from "./brain-power";
 import { CAPSULE_FORMATS, MAX_LIGHT_MATCH_PAIRS } from "./capsules";
 import { completionStorySchema } from "./completion-story-contract";
-import { studyMapRefSchema } from "./map-review-contract";
 import { missionSchema } from "./mission-contract";
 import { savedMissionKindsSchema } from "./missions/catalog";
 import { storyFactsSchema } from "./story-facts";
@@ -81,7 +80,6 @@ const checkpointSchema = z.object({
   rematch: z.boolean().default(false),
   timeLimitMinutes: z.number().int().nullable(),
   unitCall: unitCallBlockSchema.optional(),
-  weeklyActivity: z.enum(WEEKLY_ACTIVITIES).optional(),
   written: z.literal(true).optional(),
 });
 
@@ -137,7 +135,6 @@ const blockPayloadSchema = z.object({
   lessonQuestions: z.array(lessonQuestionSchema).optional(),
   lessonRedoId: z.string().optional(),
   longTask: longTaskSchema.optional(),
-  maps: z.array(studyMapRefSchema).nullable().default(null),
   /** The paid completion's evidence survives retries without rescoring its answers. */
   milestoneReward: z
     .object({ bossWon: z.boolean(), brainPower: brainPowerRewardSchema })
@@ -159,11 +156,12 @@ const blockPayloadSchema = z.object({
   netScored: z.boolean().default(false),
   /** Counts only the answers it recorded, as a fight does: it may ask again what its session already answered. */
   ownsAnswers: z.literal(true).optional(),
-  patternId: uuidSchema().nullable().default(null),
   planItemId: z.string().nullable().default(null),
   planItemKey: z.string().nullable().default(null),
   /** Retain the subject when re-planning removes the original plan item. */
   planSkillId: z.string().nullable().default(null),
+  /** An instrument course's practice, Review or stage end: one set in place of questions. Its attempts hold what was played. */
+  play: playFieldsSchema.optional(),
   /** Content's "Review" of the goal's fading and due skills, so a second tap finds it. */
   refresh: z.boolean().default(false),
   /** A short lesson before a boss rematch, on the skills the lost duel missed. */
@@ -236,17 +234,6 @@ export function isCallCheckpoint({
   }
 
   return checkpoint.kind === "weekly" ? checkpoint.call === true : goalKind === "language";
-}
-
-export function isMapReview(payload: Pick<BlockPayload, "maps">): boolean {
-  return payload.maps !== null;
-}
-
-export function isRemedialPractice({
-  mistakeIds,
-  patternId,
-}: Pick<BlockPayload, "mistakeIds" | "patternId">): boolean {
-  return mistakeIds.length > 0 || patternId !== null;
 }
 
 /** The block's mistakes a run still has to serve today. */

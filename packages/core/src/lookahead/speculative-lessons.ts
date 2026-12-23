@@ -8,14 +8,14 @@ import {
 
 export type { PlanGenerationManifest } from "./_utils/generation-manifest";
 
-/** Workflow bridge: authorize goalId first; includes content freshness as well as learner and plan writes. */
+/** Workflow bridge: authorize goalId first; changes with every plan or learner write that can move the opening. */
 export async function readPlanOpeningToken(goalId: string): Promise<string | null> {
   const plan = await prisma.plan.findUnique({
-    select: { inputVersion: true, sourceVersion: true, version: true },
+    select: { inputVersion: true, version: true },
     where: { goalId },
   });
 
-  return plan ? `${plan.version}:${plan.inputVersion}:${plan.sourceVersion}` : null;
+  return plan ? `${plan.version}:${plan.inputVersion}` : null;
 }
 
 /** The skill of the plan's first lesson still to do, the one a new learner waits on. */

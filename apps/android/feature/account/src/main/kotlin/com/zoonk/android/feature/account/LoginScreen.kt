@@ -175,8 +175,8 @@ fun Methods(
                 val url = signIn.startApple() ?: return@launch
                 try {
                     AuthTabIntent.Builder().build().launch(apple, url.toUri(), AppLink.APPLE_RETURN_HOST, AppLink.APPLE_RETURN_PATH)
-                } catch (_: ActivityNotFoundException) {
-                    signIn.failApple()
+                } catch (e: ActivityNotFoundException) {
+                    signIn.failApple(e.javaClass.simpleName)
                 }
             }
         }

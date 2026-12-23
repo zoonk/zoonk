@@ -6,10 +6,8 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.focustest.FocusTestStore
-import com.zoonk.android.feature.session.decodeFixture
 import com.zoonk.android.feature.session.todayRead
 import com.zoonk.android.feature.session.todayResponse
-import com.zoonk.api.models.MemoryInsight
 import com.zoonk.api.models.Today
 import com.zoonk.api.models.TodayFocusTest
 import kotlinx.coroutines.CompletableDeferred
@@ -97,13 +95,6 @@ class TodayVisitFailureTest {
         visit(leaveFirst, { dismissFocusTest(read, TodayFocusTest(minutes = 10)) }) { focusTestFailedOn }
     }
 
-    private fun insight(leaveFirst: Boolean) {
-        todayApi.insightGate = held
-        todayApi.insightFailure = failure
-        val insight = decodeFixture<MemoryInsight>("memory-insight", "id" to INSIGHT.toString(), "status" to "pending")
-        visit(leaveFirst, { noteInsight(insight) }) { insightAnswers[INSIGHT] }
-    }
-
     @Test
     fun aResumeThatFailsAfterTheLearnerLeftSaysNothingOnReturn() = resume(leaveFirst = true)
 
@@ -132,14 +123,7 @@ class TodayVisitFailureTest {
     @Test
     fun aFocusTestNotNowFailureShownBeforeTheLearnerLeftIsGoneOnReturn() = focusTest(leaveFirst = false)
 
-    @Test
-    fun anInsightAnswerThatFailsAfterTheLearnerLeftSaysNothingOnReturn() = insight(leaveFirst = true)
-
-    @Test
-    fun anInsightAnswerFailureShownBeforeTheLearnerLeftIsGoneOnReturn() = insight(leaveFirst = false)
-
     private companion object {
         val GOAL: UUID = UUID.fromString("5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d00")
-        val INSIGHT: UUID = UUID.fromString("5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d91")
     }
 }

@@ -2,6 +2,7 @@
 
 import { type TargetCutoff } from "@zoonk/core/exams/cutoffs/target-cutoff-contract";
 import { type GoalDraft } from "@zoonk/core/goals/goal-contract";
+import { type InstrumentChoice } from "@zoonk/core/goals/instrument-choice-contract";
 import {
   type LanguageAimChoice,
   type LanguageAimView,
@@ -19,13 +20,13 @@ import { type ReadingScript, type ScriptChoice } from "@zoonk/utils/reading-scri
 import { useExtracted } from "next-intl";
 import { useAppLocale } from "../../_utils/locale";
 import { type SuggestedCountry } from "../../country/country-choice";
-import { useAimWords } from "../../language-aim/use-aim-words";
 import { useReasonCopy } from "../../language-aim/use-reason-copy";
 import {
   findTaughtRegion,
   useVarietyName,
   useVarietyNote,
 } from "../../language-variety/use-variety-words";
+import { useInstrumentRow } from "./instrument-picker";
 import { usePurposeRow } from "./purpose-picker";
 import { isSaidInTitle } from "./said-in-title";
 import { useDateRow } from "./understood-date-row";
@@ -33,6 +34,7 @@ import { useContentCountryRow } from "./use-content-country-row";
 import { useCutoffRow } from "./use-cutoff-row";
 import { useFocusRow } from "./use-focus-row";
 import { useScriptRow } from "./use-script-row";
+import { useTargetRow } from "./use-target-row";
 
 export type EditableField =
   | { kind: "purpose"; key: "purpose" }
@@ -42,6 +44,7 @@ export type EditableField =
   | { kind: "script"; key: "readingScript" }
   | { kind: "date"; key: "targetDate" }
   | { kind: "focus"; key: "languageFocus" }
+  | { kind: "instrument"; key: "instrument" }
   | {
       kind: "text";
       key: "institution" | "reason" | "role" | "targetCourse" | "targetPosition" | "targetScore";
@@ -61,6 +64,8 @@ export type UnderstoodRow = {
   country?: { choices: readonly RegionChoice[]; language: string };
   /** For a `script` row, the language and the scripts it can be read in. */
   script?: { choices: readonly ScriptChoice[]; language: string };
+  /** For an `instrument` row, the one the goal plays and those it can change to. */
+  instrument?: { choices: readonly InstrumentChoice[]; picked: InstrumentChoice };
   editable?: EditableField;
   editDefault?: string;
   editLabel?: string;
@@ -151,40 +156,6 @@ export function useLanguageRows() {
   };
 }
 
-/** A language goal's aim changes by its choices, never as free text, which would stop sizing it. */
-function useTargetRow() {
-  const t = useExtracted();
-  const words = useAimWords();
-
-  return function toTargetRow({
-    languageAim,
-    target,
-  }: {
-    languageAim: LanguageAimView | null;
-    target: string | null;
-  }): UnderstoodRow | null {
-    if (languageAim?.aim) {
-      return {
-        aimChoices: languageAim.choices,
-        editable: { key: "targetScore", kind: "aim" },
-        id: "targetScore",
-        label: words.title(languageAim.targetLanguage),
-        note: words.label(languageAim.aim) ?? undefined,
-        value: languageAim.label ?? languageAim.aim,
-      };
-    }
-
-    return target && !languageAim
-      ? {
-          editable: { key: "targetScore", kind: "text" },
-          id: "targetScore",
-          label: t("Target score"),
-          value: target,
-        }
-      : null;
-  };
-}
-
 export function useDetailRows() {
   const t = useExtracted();
   const cutoffRow = useCutoffRow();
@@ -269,6 +240,7 @@ export function useUnderstoodRows(timeZone: string) {
   const contentCountryRow = useContentCountryRow();
   const focusRow = useFocusRow();
   const purposeRow = usePurposeRow();
+  const instrumentRow = useInstrumentRow();
 
   return ({
     breadth,
@@ -278,11 +250,15 @@ export function useUnderstoodRows(timeZone: string) {
     draft,
     examDates,
     focus = null,
+    instrumentChoices,
     languageAim,
     regionChoices,
     scriptChoices,
     suggested,
-  }: Pick<UnderstoodGoalView, "breadth" | "contentCountry" | "scriptChoices" | "suggested"> & {
+  }: Pick<
+    UnderstoodGoalView,
+    "breadth" | "contentCountry" | "instrumentChoices" | "scriptChoices" | "suggested"
+  > & {
     countryAsked?: boolean;
     cutoff: TargetCutoff | null;
     draft: GoalDraft;
@@ -302,7 +278,7 @@ export function useUnderstoodRows(timeZone: string) {
         : [];
 
     const rows: (UnderstoodRow | null | false)[] = [
-      {
+      instrumentRow({ draft, instrumentChoices }) ?? {
         editable: { key: "displayName", kind: "text" },
         id: "displayName",
         label: t("Goal"),

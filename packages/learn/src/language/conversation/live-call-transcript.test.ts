@@ -5,89 +5,79 @@ import {
 import { describe, expect, it } from "vitest";
 import {
   type TranscriptTurn,
-  addTranscriptFragment,
   addTypedReply,
-  getSpokenMs,
+  addWords,
   toConversationTurns,
 } from "./live-call-transcript";
 
-function buildCall(): TranscriptTurn[] {
-  return [
-    { delta: "Hi! Are you", endMs: 900, speaker: "character" as const, startMs: 0 },
-    { delta: " calling about the flat?", endMs: 2000, speaker: "character" as const, startMs: 900 },
-    { delta: "Yes, is it", endMs: 4000, speaker: "learner" as const, startMs: 3000 },
-    { delta: " still available?", endMs: 5500, speaker: "learner" as const, startMs: 4000 },
-    { delta: "It is.", endMs: 7000, speaker: "character" as const, startMs: 6000 },
-  ].reduce<TranscriptTurn[]>((turns, fragment) => addTranscriptFragment(turns, fragment), []);
-}
+const words = (
+  speaker: "character" | "learner",
+  startMs: number | null,
+  text: string,
+  id = "a",
+) => ({ id: `${speaker}-${id}`, speaker, startMs, text });
 
-describe(addTranscriptFragment, () => {
-  it("joins a speaker's fragments into one turn until the other speaker talks", () => {
-    expect(toConversationTurns(buildCall())).toStrictEqual([
+describe(addWords, () => {
+  it("joins what a speaker said until the other one talks", () => {
+    const said = [
+      words("character", 0, "Hi! Are you"),
+      words("character", 900, " calling about the flat?"),
+      words("learner", 3000, "Yes, is it"),
+      words("learner", 4000, " still available?"),
+      words("character", 6000, "It is."),
+    ].reduce<TranscriptTurn[]>((turns, next) => addWords(turns, next), []);
+
+    expect(toConversationTurns(said)).toStrictEqual([
       { speaker: "character", text: "Hi! Are you calling about the flat?" },
       { speaker: "learner", text: "Yes, is it still available?" },
       { speaker: "character", text: "It is." },
     ]);
   });
 
-  it("keeps a space between a speaker's words said after a pause", () => {
-    const turns = [
-      { delta: "It's still available.", endMs: 2000, speaker: "character" as const, startMs: 0 },
-      { delta: "Are you", endMs: 31_200, speaker: "character" as const, startMs: 31_000 },
-      { delta: " still there?", endMs: 31_600, speaker: "character" as const, startMs: 31_200 },
-      { delta: "$2,", endMs: 33_000, speaker: "character" as const, startMs: 32_800 },
-      { delta: "400", endMs: 33_200, speaker: "character" as const, startMs: 33_000 },
-    ].reduce<TranscriptTurn[]>((all, fragment) => addTranscriptFragment(all, fragment), []);
+  it("puts late words where they were said, even inside what a speaker already said", () => {
+    const said = [
+      words("learner", 0, "I"),
+      words("learner", 900, " Yes."),
+      words("character", 500, "Really?"),
+      words("learner", 100, " like it."),
+    ].reduce<TranscriptTurn[]>((turns, next) => addWords(turns, next), []);
 
-    expect(toConversationTurns(turns)).toStrictEqual([
-      { speaker: "character", text: "It's still available. Are you still there? $2,400" },
-    ]);
-  });
-
-  it("orders late fragments before grouping speech, even inside a previously joined turn", () => {
-    const turns = [
-      { delta: "I", endMs: 100, speaker: "learner" as const, startMs: 0 },
-      { delta: " Yes.", endMs: 1000, speaker: "learner" as const, startMs: 900 },
-      { delta: "Really?", endMs: 800, speaker: "character" as const, startMs: 500 },
-      { delta: " like it.", endMs: 400, speaker: "learner" as const, startMs: 100 },
-    ].reduce<TranscriptTurn[]>((all, fragment) => addTranscriptFragment(all, fragment), []);
-
-    expect(toConversationTurns(turns)).toStrictEqual([
+    expect(toConversationTurns(said)).toStrictEqual([
       { speaker: "learner", text: "I like it." },
       { speaker: "character", text: "Really?" },
       { speaker: "learner", text: "Yes." },
     ]);
-
-    expect(getSpokenMs(turns)).toBe(500);
   });
 
-  it("starts a new spoken turn after a typed reply", () => {
-    const typed = addTypedReply(buildCall(), "Can I see it on Saturday?");
+  it("parts two stretches of one speaker with a space, unless they bring their own", () => {
+    const said = [
+      words("character", null, "It's still available."),
+      words("character", null, "Are you there?", "b"),
+      words("character", null, " $2,", "c"),
+      words("character", null, "400", "c"),
+    ].reduce<TranscriptTurn[]>((turns, next) => addWords(turns, next), []);
 
-    const turns = addTranscriptFragment(typed, {
-      delta: "And the deposit?",
-      endMs: 12_000,
-      speaker: "learner",
-      startMs: 10_000,
-    });
-
-    expect(toConversationTurns(turns).slice(-2)).toStrictEqual([
-      { speaker: "learner", text: "Can I see it on Saturday?" },
-      { speaker: "learner", text: "And the deposit?" },
+    expect(toConversationTurns(said)).toStrictEqual([
+      { speaker: "character", text: "It's still available. Are you there? $2,400" },
     ]);
   });
-});
 
-describe(getSpokenMs, () => {
-  it("adds up the learner's spoken turns, not typed ones or the character's", () => {
-    const turns = addTranscriptFragment(addTypedReply(buildCall(), "Saturday?"), {
-      delta: "Thanks, bye!",
-      endMs: 14_600,
-      speaker: "learner",
-      startMs: 13_000,
-    });
+  it("keeps a typed reply apart from the words around it, and never puts late ones before it", () => {
+    const typed = addTypedReply(
+      [words("learner", 5000, "Hello?")].reduce<TranscriptTurn[]>(
+        (turns, next) => addWords(turns, next),
+        [],
+      ),
+      "Saturday?",
+    );
 
-    expect(getSpokenMs(turns)).toBe(4100);
+    const turns = addWords(typed, words("learner", 4000, "And the deposit?"));
+
+    expect(toConversationTurns(turns)).toStrictEqual([
+      { speaker: "learner", text: "Hello?" },
+      { speaker: "learner", text: "Saturday?" },
+      { speaker: "learner", text: "And the deposit?" },
+    ]);
   });
 });
 

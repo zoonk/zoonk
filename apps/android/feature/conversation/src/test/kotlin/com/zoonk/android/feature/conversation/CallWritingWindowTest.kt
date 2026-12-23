@@ -70,7 +70,7 @@ class CallWritingWindowTest {
         val harness = ConversationHarness()
         open { harness.Conversation() }
         harness.goLive(compose)
-        harness.transport.onEvent(learnerSays("Un café", 0.0, 1000.0))
+        harness.transport.onEvent(learnerSays("Un café"))
 
         recreate()
         assertEquals(0, harness.client.ended.size)
@@ -82,7 +82,7 @@ class CallWritingWindowTest {
         assertEquals(listOf(CONNECTION), harness.client.ended)
         activity.moveToState(Lifecycle.State.RESUMED)
         compose.waitForIdle()
-        assertEquals(1, harness.client.connects.size)
+        assertEquals(1, harness.client.connects)
         val saved = harness.api.completions.single()
         assertEquals(listOf("Un café"), saved.turns.map { it.text })
     }
@@ -106,7 +106,7 @@ class CallWritingWindowTest {
         if (stopped) activity.moveToState(Lifecycle.State.RESUMED)
         compose.waitForIdle()
         if (stopped) assertNull(model.opened)
-        assertEquals(if (stopped) 0 else 1, harness.client.connects.size)
+        assertEquals(if (stopped) 0 else 1, harness.client.connects)
     }
 
     private fun waitForIntro(

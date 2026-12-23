@@ -37,7 +37,6 @@ import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.SectionHeader
-import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
@@ -100,7 +99,7 @@ internal fun BuddyConversationsSheet(
             showMore = taps.showMore,
         )
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberExpandedBottomSheetState()) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
         LazyColumn(Modifier.navigationBarsPadding(), contentPadding = PaddingValues(start = LIST_EDGE, end = LIST_EDGE, bottom = 24.dp)) {
             item(key = "title", contentType = "title") {
                 Text(

@@ -53,7 +53,7 @@ function guidelineAddress(url: string): FoundSourceDocument {
 
 function findAndServe(documents: FoundSourceDocument[]) {
   vi.mocked(findOfficialSources).mockResolvedValue(
-    taskResult({ board: null, documents, officialFound: true, searchCalls: 1 }),
+    taskResult({ board: null, documents, searchCalls: 1 }),
   );
 
   vi.mocked(fetch).mockResolvedValue(

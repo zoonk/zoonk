@@ -83,13 +83,13 @@ internal fun CheckpointCallContent(
     val scope = rememberCoroutineScope()
     when (val state = load) {
         LoadState.Idle, LoadState.Loading -> {
-            TaskScaffold(onClose = exits::close, title = { CallTitle(stringResource(R.string.conversation_unit_challenge)) }) { padding ->
+            TaskScaffold(onClose = exits::close) { padding ->
                 PageLoading(Modifier.padding(padding))
             }
         }
 
         is LoadState.Failed -> {
-            TaskScaffold(onClose = exits::close, title = { CallTitle(stringResource(R.string.conversation_unit_challenge)) }) { padding ->
+            TaskScaffold(onClose = exits::close) { padding ->
                 LoadFailedMessage(onRetry = { scope.launch { model.checkpoint.refresh() } }, modifier = Modifier.padding(padding))
             }
         }
@@ -133,7 +133,7 @@ private fun CheckpointIntro(
     exits: ConversationExits,
     blockSkip: StudyBlockSkipAction,
 ) {
-    val launcher = rememberCallLauncher(model.permission, call.intro) { microphone, _ -> model.call(microphone, call.intro) }
+    val launcher = rememberCallLauncher(model.permission, call.intro) { microphone -> model.call(microphone, call.intro) }
     CallIntro(
         conversation = call.intro,
         actions = {

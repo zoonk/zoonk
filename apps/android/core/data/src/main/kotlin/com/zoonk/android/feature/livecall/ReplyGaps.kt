@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.livecall
 
 import com.zoonk.android.data.AnalyticsEvent
+import kotlin.math.roundToLong
 
 /** How a call ended, as the call-ended event names it. */
 enum class CallEnd(
@@ -28,43 +29,37 @@ enum class CallEnd(
 }
 
 /**
- * A proxy for how long the character took to answer: from the learner's microphone last hearing them
- * to the character's next words arriving. A gap after a cue the app sent is left out, since the cue
- * may have started that answer. Speaking again after a pause is the same turn, which keeps a cue sent
- * during it; the pause counts as unanswered when it outlasted a slow reply, as does a turn the call
- * ended on.
+ * A proxy for how long the character took to answer, as main's `live-call-report.ts`: from the
+ * learner's microphone last hearing them to the character's next words arriving. A pause shorter than
+ * a slow reply is the learner thinking, so it stays one turn.
  */
 class ReplyGaps {
     private var unansweredTurns = 0
-    private var delegations = 0
     private val gaps = mutableListOf<Long>()
-    private var lastVoiceAt: Long? = null
-    private var cueSinceVoice = false
+
+    /** When the microphone last heard the learner, until the character answers it. */
+    private var voicedAt: Long? = null
+
+    /** An app cue went out the character hasn't answered yet: its next words answer the cue. */
+    private var cued = false
 
     fun learnerSpoke(now: Long) {
-        val voiceAt = lastVoiceAt
-        if (voiceAt == null) {
-            cueSinceVoice = false
-        } else if (now - voiceAt > SLOW_REPLY_MS) {
-            unansweredTurns += 1
-        }
-        lastVoiceAt = now
+        if (voicedAt?.let { now - it > SLOW_REPLY_MS } == true) unansweredTurns += 1
+        voicedAt = now
     }
 
     fun cueSent() {
-        if (lastVoiceAt != null) cueSinceVoice = true
+        cued = true
     }
 
-    /** Words the character says over the learner, while the microphone still hears them, don't answer them. */
+    /** Words said over the learner don't answer them, but they do answer a cue. */
     fun characterSaid(now: Long) {
-        val voiceAt = lastVoiceAt ?: return
-        if (now - voiceAt < OVERLAP_MS) return
-        if (!cueSinceVoice) gaps += now - voiceAt
-        lastVoiceAt = null
-    }
-
-    fun delegated() {
-        delegations += 1
+        val gap = voicedAt?.let { now - it }
+        if (gap != null && gap >= OVERLAP_MS) {
+            if (!cued) gaps += gap
+            voicedAt = null
+        }
+        cued = false
     }
 
     /** [learnerTurns] come from the transcript, so a typed call counts its replies. */
@@ -76,25 +71,24 @@ class ReplyGaps {
         durationSeconds: Long,
     ): AnalyticsEvent.CallEnded {
         val sorted = gaps.sorted()
-        val median = sorted.takeIf { it.isNotEmpty() }?.let { (it[(it.size - 1) / 2] + it[it.size / 2]) / 2 }
+        val median = sorted.takeIf { it.isNotEmpty() }?.let { (it[(it.size - 1) / 2] + it[it.size / 2]) / 2.0 }
         return AnalyticsEvent.CallEnded(
             reason = end.value,
             conversationKind = kind,
             talkSeconds = talkSeconds,
             durationSeconds = durationSeconds,
             learnerTurns = learnerTurns,
-            unansweredTurns = unansweredTurns + if (lastVoiceAt != null) 1 else 0,
-            replyGapMedianMs = median,
+            unansweredTurns = unansweredTurns + if (voicedAt != null) 1 else 0,
+            replyGapMedianMs = median?.roundToLong(),
             replyGapMaxMs = sorted.lastOrNull(),
             slowReplies = gaps.count { it > SLOW_REPLY_MS },
-            delegations = delegations,
         )
     }
 
     private companion object {
         const val SLOW_REPLY_MS = 3000L
 
-        /** Two of the microphone's samples. */
+        /** Words that come sooner were said over the learner. */
         const val OVERLAP_MS = 400L
     }
 }

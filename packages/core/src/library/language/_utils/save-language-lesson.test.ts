@@ -1,10 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
-import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { languageLessonDraft } from "../_test-utils/language-lesson-draft";
 import { saveLanguageLesson } from "./save-language-lesson";
@@ -59,8 +57,7 @@ describe(saveLanguageLesson, () => {
   it("marks each plan reading the lesson's skill changed content once, and nothing on a replay", async () => {
     const workflowRunId = randomUUID();
 
-    const [user, skill, lesson] = await Promise.all([
-      userFixture(),
+    const [skill, lesson] = await Promise.all([
       skillFixture(),
       libraryLessonFixture({
         contentRunId: workflowRunId,
@@ -70,12 +67,7 @@ describe(saveLanguageLesson, () => {
       }),
     ]);
 
-    const [goal] = await Promise.all([
-      goalFixture({ userId: user.id }),
-      lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id }),
-    ]);
-
-    const plan = await planFixture({ goalId: goal.id, sourceSkillIds: [skill.id] });
+    await lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id });
 
     const input = {
       content: languageLessonDraft(),
@@ -102,9 +94,5 @@ describe(saveLanguageLesson, () => {
 
     await expect(saveLanguageLesson(input)).resolves.toBe(true);
     await expect(saveLanguageLesson(input)).resolves.toBe(false);
-
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      sourceVersion: plan.sourceVersion + 1,
-    });
   });
 });

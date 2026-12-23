@@ -1,6 +1,6 @@
 import { type StudySessionBlock } from "@zoonk/db";
 import { isOutsidePlanLesson } from "../block-identity";
-import { isMapReview, isRemedialPractice, readBlockPayload } from "../block-payload";
+import { readBlockPayload } from "../block-payload";
 import { type MissionPick } from "./catalog";
 
 function readPayload(block: Pick<StudySessionBlock, "payload"> & { id?: string }) {
@@ -38,9 +38,8 @@ export function getMissionBlocks<
 
     if (
       payload.extra ||
-      isMapReview(payload) ||
       isOutsidePlanLesson(payload) ||
-      isRemedialPractice(payload) ||
+      payload.mistakeIds.length > 0 ||
       (block.status === "skipped" && !payload.skippedAt)
     ) {
       return false;

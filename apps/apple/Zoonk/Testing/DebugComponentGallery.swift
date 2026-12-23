@@ -6,8 +6,7 @@
   /// accessibility sizes and right to left in a few screenshots. `=buttons`, `=lists` and the other
   /// section names open at that section; `=composer` opens the buddy's composer, ready to type
   /// in; `=today` a goal's set, its review, the missions and the week as Today lists them;
-  /// `=unitPlan` (`=unitPlanDone`) a unit whose plan leaves lessons out (one of them done);
-  /// `=plainResult` a set of questions with no duel, just finished.
+  /// `=unitPlan` (`=unitPlanDone`) a unit whose plan leaves lessons out (one of them done).
   struct DebugComponentGallery: ViewModifier {
     /// Also a launch argument (`-ZOONK_DEBUG_GALLERY lists`), which device tools can pass.
     private let section = debugLaunchValue("ZOONK_DEBUG_GALLERY")
@@ -22,8 +21,6 @@
               DebugLimits()
             } else if section == "rowStack" {
               DebugRowStack()
-            } else if section == "plainResult" {
-              DebugPlainCheckpointResult()
             } else if section == "duelHit" || section == "duelBlocked" {
               DebugDuelAnswer(hit: section == "duelHit")
             } else if section == "composer" {
@@ -732,7 +729,7 @@
         RecordCue(phase: .gettingReady)
         RecordCue(phase: .live)
         RecordCue(phase: .live, levels: voice)
-        RecordCue(phase: .checking)
+        RecordCue(phase: .hidden)
           .border(Color.border)
       }
       .padding(.vertical, 8)

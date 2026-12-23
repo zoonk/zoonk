@@ -1,6 +1,7 @@
 import "server-only";
 import { getCoursePathExample } from "../catalog/course-plan-example";
 import { getCourseQuickTestMinutes } from "../goals/course-quick-test";
+import { findInstrumentChoice } from "../goals/match-instrument";
 import { inSessionReadingScript } from "../language/reading-script/_utils/learner-script";
 import { listCourseLevels } from "../library/courses/course-levels";
 import { getLibraryCourse } from "../library/courses/get-library-course";
@@ -36,6 +37,7 @@ export async function getCourseDetail({ courseId }: { courseId: string }) {
       contentCountry,
       editions,
       examplePlan,
+      instrument: findInstrumentChoice({ id: course.instrument, language: course.language }),
       levels,
       quickTestMinutes: getCourseQuickTestMinutes(course),
       release: outline?.release,

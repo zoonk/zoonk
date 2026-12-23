@@ -1,4 +1,3 @@
-import { createLiveCallSession } from "@zoonk/ai/tasks/language/live-call-session";
 import { type LanguageConversation, prisma } from "@zoonk/db";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
@@ -22,6 +21,7 @@ import {
   anotherLiveConversation,
   liveCallFixture,
 } from "../language/conversations/_test-utils/live-call-fixture";
+import { startedLiveCalls } from "../language/conversations/_test-utils/started-live-calls";
 import { getLanguageConversation } from "../language/conversations/get-language-conversation";
 import { redeemLiveCallSdp } from "../language/conversations/redeem-live-call-sdp";
 import { startLanguageConversation } from "../language/conversations/start-language-conversation";
@@ -57,7 +57,7 @@ function findFact(userId: string, now = new Date()) {
 }
 
 function lastInstructions() {
-  return vi.mocked(createLiveCallSession).mock.lastCall?.[0].instructions;
+  return startedLiveCalls().at(-1)?.instructions;
 }
 
 describe(findFactForCall, () => {

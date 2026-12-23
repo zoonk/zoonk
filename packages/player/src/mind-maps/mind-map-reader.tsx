@@ -11,7 +11,6 @@ import {
   toSavedMapKey,
   useMindMapSaves,
 } from "@zoonk/learn/mind-maps/use-mind-map-saves";
-import { TaskStudyBlockSkipMenu } from "@zoonk/learn/session/study-block-skip-menu";
 import { TaskFrame, TaskMainButton, TaskMainLink } from "@zoonk/learn/shell/task-frame";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { useShortcut } from "@zoonk/ui/hooks/use-keyboard";
@@ -20,11 +19,7 @@ import { useRef, useState } from "react";
 import { useSwipeNavigation } from "../lesson/use-swipe-navigation";
 import { type MindMapDeckSource, useDeckTurns, useKeptPlace } from "./deck-place";
 import { type DeckSlide, type LessonMindMap, findLessonMap } from "./mind-map-deck";
-import {
-  type MapReviewFinish,
-  type MindMapReaderHrefs,
-  MindMapReaderMenu,
-} from "./mind-map-reader-menu";
+import { type MindMapReaderHrefs, MindMapReaderMenu } from "./mind-map-reader-menu";
 import {
   ChapterMapSlide,
   type ChapterMapView,
@@ -44,18 +39,10 @@ function getSlideTitle({ lesson, slide }: { lesson: LessonMindMap | null; slide:
   return lesson?.title ?? slide.chapterTitle;
 }
 
-function DeckDone({ exit, finish }: { exit: string; finish: MapReviewFinish | null }) {
+function DeckDone({ exit }: { exit: string }) {
   const t = useExtracted();
 
-  return finish ? (
-    <TaskMainButton busy={finish.busy} onClick={finish.run}>
-      {t({
-        description:
-          "[button] Finishes an interaction, dismisses a screen, or returns from a result.",
-        message: "Done",
-      })}
-    </TaskMainButton>
-  ) : (
+  return (
     <TaskMainLink href={exit} toApp>
       {t({
         description:
@@ -66,15 +53,7 @@ function DeckDone({ exit, finish }: { exit: string; finish: MapReviewFinish | nu
   );
 }
 
-function EmptyDeck({
-  exit,
-  finish,
-  footerNote,
-}: {
-  exit: string;
-  finish: MapReviewFinish | null;
-  footerNote?: React.ReactNode;
-}) {
+function EmptyDeck({ exit }: { exit: string }) {
   const t = useExtracted();
 
   return (
@@ -83,11 +62,9 @@ function EmptyDeck({
       exitToApp
       footer={
         <TaskActions>
-          <DeckDone exit={exit} finish={finish} />
+          <DeckDone exit={exit} />
         </TaskActions>
       }
-      footerNote={footerNote}
-      headerEnd={<TaskStudyBlockSkipMenu disabled={finish?.busy} />}
       headerTitle={<TaskHeaderTitle title={t("Mind maps")} />}
     >
       <p className="text-muted-foreground text-sm" data-slot="mind-map-reader-empty">
@@ -97,13 +74,9 @@ function EmptyDeck({
   );
 }
 
-const PERCENT = 100;
-
 function Reader({
   actions,
   deck,
-  finish = null,
-  footerNote,
   hrefs,
   lessons: loaded,
   saved,
@@ -116,12 +89,15 @@ function Reader({
   // Kept from map to map while the learner studies, so one who reads the text keeps reading it.
   const [mapView, setMapView] = useState<ChapterMapView>("map");
   const saves = useMindMapSaves({ save: actions.save });
-  const review = source.kind === "review";
 
-  const { chapters, count, index, isFirst, isLast, next, position, previous, restart, turn } =
-    useDeckTurns({ deck, load: actions.lessonMaps, loaded, review, start });
+  const { chapters, index, isFirst, isLast, next, previous, restart, turn } = useDeckTurns({
+    deck,
+    load: actions.lessonMaps,
+    loaded,
+    start,
+  });
 
-  const shown = (index === null ? undefined : deck[index]) ?? slide;
+  const shown = deck[index] ?? slide;
   const chapterLessons = shown.kind === "lesson" ? chapters.lessons[shown.chapterId] : undefined;
 
   const lesson =
@@ -152,10 +128,6 @@ function Reader({
   useShortcut("previous", () => previous() && undefined);
   useShortcut("save", () => (save ? save.onToggle() : false));
 
-  if (index === null) {
-    return <EmptyDeck exit={hrefs.exit} finish={finish} footerNote={footerNote} />;
-  }
-
   return (
     <TaskFrame
       exitHref={hrefs.exit}
@@ -166,7 +138,7 @@ function Reader({
           <QuestionBack disabled={isFirst} label={t("Previous map")} onClick={previous} />
 
           {isLast ? (
-            <DeckDone exit={hrefs.exit} finish={finish} />
+            <DeckDone exit={hrefs.exit} />
           ) : (
             <TaskMainButton onClick={next}>
               {t({
@@ -178,7 +150,6 @@ function Reader({
           )}
         </TaskActions>
       }
-      footerNote={footerNote}
       headerEnd={
         <>
           {save && (
@@ -197,7 +168,6 @@ function Reader({
             hrefs={hrefs}
             isFirst={isFirst}
             lessonId={lessonId}
-            onFinish={finish}
             onRestart={restart}
           />
         </>
@@ -207,17 +177,6 @@ function Reader({
           <TaskHeaderTitle title={title} />
           <StatusRegion className="sr-only">{title}</StatusRegion>
         </>
-      }
-      progress={
-        review
-          ? {
-              label: t("Map {current, number} of {total, number}", {
-                current: position + 1,
-                total: count,
-              }),
-              value: ((position + 1) / count) * PERCENT,
-            }
-          : undefined
       }
     >
       <div
@@ -253,8 +212,6 @@ type MindMapReaderProps = {
   actions: MindMapReaderActions;
   /** Frozen when the deck opens: what the server sends later doesn't reorder it under the learner. */
   deck: readonly DeckSlide[];
-  finish?: MapReviewFinish | null;
-  footerNote?: React.ReactNode;
   hrefs: MindMapReaderHrefs;
   /** The lesson maps the server already read, by chapter: those of the map the deck opens on. */
   lessons: ChapterLessons;
@@ -271,10 +228,6 @@ export function MindMapReader(props: MindMapReaderProps) {
   return slide ? (
     <Reader {...props} deck={deck} slide={slide} start={deck[start] ? start : 0} />
   ) : (
-    <EmptyDeck
-      exit={props.hrefs.exit}
-      finish={props.finish ?? null}
-      footerNote={props.footerNote}
-    />
+    <EmptyDeck exit={props.hrefs.exit} />
   );
 }

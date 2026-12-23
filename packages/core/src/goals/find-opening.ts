@@ -14,6 +14,7 @@ import { getLanguageName } from "@zoonk/utils/languages";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { normalizeString, toSlug } from "@zoonk/utils/string";
 import { loadCurrentLanguageLevel } from "../language/levels/current-language-level";
+import { getOwnLevel } from "../learner/placement/placement-contract";
 import { startableLessonWhere } from "../lesson-player/_utils/lesson-rows";
 import { getContentCountryScope } from "../library/content-country";
 import { getGoalStartLevel } from "../library/curriculum/goal-course-level";
@@ -21,6 +22,7 @@ import { type GoalOpeningSkill } from "../library/curriculum/opening-graph";
 import { findBandOpening, findChapterStart } from "./_utils/chapter-start";
 import { readCourseStart } from "./course-start-details";
 import { readBreadth } from "./goal-breadth";
+import { countKnownChapters } from "./instrument-level";
 
 export type OpeningGoal = Pick<
   Goal,
@@ -48,6 +50,7 @@ const OPENING_COURSE = {
   audience: true,
   country: true,
   id: true,
+  instrument: true,
   normalizedTitle: true,
   title: true,
 } as const;
@@ -106,6 +109,7 @@ async function findSubjectCourse(
       audience: goal.audience,
       country: getContentCountryScope({ country, language: goal.language }),
       format: { in: [...SUBJECT_FORMATS] },
+      instrument: null,
       language: goal.language,
       normalizedTitle: normalizeString(subject),
       organization: { slug: AI_ORG_SLUG },
@@ -174,6 +178,11 @@ async function findCourseStart({
       ...from,
       where: { chapterId: started.chapterId, courseId: course.id },
     });
+  }
+
+  if (started && course.instrument) {
+    const position = { gte: countKnownChapters(getOwnLevel({ goal })) };
+    return findChapterStart({ ...from, where: { courseId: course.id, position } });
   }
 
   const level = await readGoalStartBand({ client, details, goal });

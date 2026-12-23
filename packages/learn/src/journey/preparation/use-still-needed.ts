@@ -8,7 +8,7 @@ import { type Preparation } from "./use-preparation-parts";
 const MAX_SHOWN = 2;
 
 export type StillNeededItem = {
-  detail: string | null;
+  count: number | null;
   done: boolean;
   key: "memory" | "skills" | "test";
   kind: LearnKind;
@@ -19,7 +19,7 @@ function useSkillsItem(stillNeeded: PathProgressView["stillNeeded"]): StillNeede
   const t = useExtracted();
 
   return {
-    detail: null,
+    count: null,
     done: stillNeeded.left === 0,
     key: "skills",
     kind: "lesson",
@@ -35,13 +35,7 @@ function useMemoryItem(preparation: Preparation): StillNeededItem {
   const { fading } = preparation.skills;
 
   return {
-    detail:
-      fading === 0
-        ? null
-        : t(
-            "{count, plural, one {# topic, in your next reviews} other {# topics, in your next reviews}}",
-            { count: fading },
-          ),
+    count: fading,
     done: fading === 0,
     key: "memory",
     kind: "review",
@@ -49,16 +43,9 @@ function useMemoryItem(preparation: Preparation): StillNeededItem {
   };
 }
 
-function useTestItem({
-  forExam,
-  preparation,
-}: {
-  forExam: boolean;
-  preparation: Preparation;
-}): StillNeededItem {
+function useTestItem(preparation: Preparation): StillNeededItem {
   const t = useExtracted();
   const { mocks } = preparation.components;
-  const weekly = mocks.kind === "weeklyChallenges";
 
   const kinds = {
     fullReviews: "practice",
@@ -67,32 +54,26 @@ function useTestItem({
   } as const;
 
   return {
-    detail: forExam && !weekly ? t("Needed to go past 75% preparation") : null,
+    count: null,
     done: mocks.taken > 0,
     key: "test",
     kind: kinds[mocks.kind],
     label: {
       fullReviews: t("Review every topic once"),
       mockExams: t("Take your first mock exam"),
-      weeklyChallenges: t("Take on the Trickster"),
+      weeklyChallenges: t("Face the Trickster"),
     }[mocks.kind],
   };
 }
 
 export function useStillNeeded({
-  forExam,
   preparation,
   stillNeeded,
 }: {
-  forExam: boolean;
   preparation: Preparation;
   stillNeeded: PathProgressView["stillNeeded"];
 }): StillNeededItem[] {
-  const items = [
-    useSkillsItem(stillNeeded),
-    useMemoryItem(preparation),
-    useTestItem({ forExam, preparation }),
-  ];
+  const items = [useSkillsItem(stillNeeded), useMemoryItem(preparation), useTestItem(preparation)];
 
   return items.filter((item) => !item.done).slice(0, MAX_SHOWN);
 }

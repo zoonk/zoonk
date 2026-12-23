@@ -22,72 +22,57 @@ import com.zoonk.android.ui.components.limitLifted
 import com.zoonk.android.ui.components.limitWords
 import com.zoonk.android.ui.components.needsAccount
 
-/** Why a call stopped before its result: a failure, or a save the server refused. */
-sealed interface CallProblemKind {
-    data class Failed(
-        val failure: LiveCallFailure,
-        val limit: Limit.Reached?,
-    ) : CallProblemKind
-
-    data object TakenOver : CallProblemKind
-
-    data object SaveEnded : CallProblemKind
-}
-
 internal class CallProblemActions(
     val onClose: () -> Unit,
     val onRetry: () -> Unit,
-    val onTakeover: () -> Unit,
     val onCreateAccount: () -> Unit,
     val onSubscribe: () -> Unit,
 )
 
-/** Main's `CallProblem`: what happened, in the learner's words, with the one way on. */
+/** Main's `CallProblem`: what stopped a call before its result, in the learner's words, with the one way on. */
 @Composable
 internal fun CallProblem(
-    kind: CallProblemKind,
+    failure: LiveCallFailure,
+    limit: Limit.Reached?,
     title: String,
     actions: CallProblemActions,
 ) {
-    val failure = (kind as? CallProblemKind.Failed)?.failure
-    when {
-        failure == LiveCallFailure.Limit -> {
-            val limit = kind.limit ?: Limit.Reached(LimitTier.Plus, LimitPeriod.Day)
-            val lifted = limitLifted(limit)
+    when (failure) {
+        LiveCallFailure.Limit -> {
+            val reached = limit ?: Limit.Reached(LimitTier.Plus, LimitPeriod.Day)
+            val lifted = limitLifted(reached)
             val (label, onClick) =
                 when {
                     lifted -> R.string.conversation_start to actions.onRetry
-                    limit.needsAccount -> R.string.limit_create_account to actions.onCreateAccount
-                    limit.hasWayOn -> R.string.subscription_subscribe to actions.onSubscribe
+                    reached.needsAccount -> R.string.limit_create_account to actions.onCreateAccount
+                    reached.hasWayOn -> R.string.subscription_subscribe to actions.onSubscribe
                     else -> R.string.navigation_back to actions.onClose
                 }
             // One call site whatever the action, so the message keeps its held title room when the day comes.
             Problem(title, actions.onClose, actions = {
-                if (!lifted && limit.hasWayOn && !limit.needsAccount) TrackShown(AnalyticsEvent.SubscriptionGateShown)
+                if (!lifted && reached.hasWayOn && !reached.needsAccount) TrackShown(AnalyticsEvent.SubscriptionGateShown)
                 Button(onClick = onClick, modifier = Modifier.barAction()) { Text(stringResource(label)) }
-            }) { CallLimitMessage(limit, actions.onCreateAccount, actions.onSubscribe, inBar = true) }
+            }) { CallLimitMessage(reached, actions.onCreateAccount, actions.onSubscribe, inBar = true) }
         }
 
-        kind == CallProblemKind.TakenOver || kind == CallProblemKind.SaveEnded || failure == LiveCallFailure.Ended -> {
-            val text = if (kind == CallProblemKind.TakenOver) R.string.conversation_taken_over else R.string.conversation_ended
-            ProblemWithBack(
-                title,
-                actions.onClose,
-            ) { ProblemMessage(stringResource(R.string.conversation_ended_title), stringResource(text)) }
+        LiveCallFailure.Ended -> {
+            ProblemWithBack(title, actions.onClose) {
+                ProblemMessage(stringResource(R.string.conversation_ended_title), stringResource(R.string.conversation_ended))
+            }
         }
 
-        failure == LiveCallFailure.CallsPaused -> {
+        LiveCallFailure.CallsPaused -> {
             ProblemWithBack(title, actions.onClose) {
                 ProblemMessage(stringResource(R.string.conversation_paused_title), stringResource(R.string.conversation_paused))
             }
         }
 
-        failure == LiveCallFailure.CallInProgress -> {
+        LiveCallFailure.CallInProgress -> {
             Problem(title, actions.onClose, actions = {
                 Button(
-                    onClick = actions.onTakeover,
+                    onClick = actions.onRetry,
                     modifier = Modifier.barAction(),
-                ) { Text(stringResource(R.string.conversation_take_over)) }
+                ) { Text(stringResource(R.string.conversation_try_again)) }
             }) {
                 ProblemMessage(
                     stringResource(R.string.conversation_in_progress_title),
@@ -96,7 +81,7 @@ internal fun CallProblem(
             }
         }
 
-        else -> {
+        LiveCallFailure.Connect, LiveCallFailure.Dropped, LiveCallFailure.PlusRequired -> {
             Problem(title, actions.onClose, actions = {
                 Button(
                     onClick = actions.onRetry,

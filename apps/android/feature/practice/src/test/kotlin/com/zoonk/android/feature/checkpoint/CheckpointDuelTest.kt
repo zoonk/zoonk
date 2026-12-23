@@ -5,7 +5,6 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -13,10 +12,9 @@ import org.junit.Test
 class CheckpointDuelTest {
     @Test
     fun aBossIsWonAtItsPassMarkAndLostOnceMissesLeaveTooFew() {
-        assertEquals(DuelDecision.Won, duelDecision(duel = true, passMark = 2, answered = 2, correct = 2, questions = 3))
-        assertNull(duelDecision(duel = true, passMark = 2, answered = 1, correct = 0, questions = 3))
-        assertEquals(DuelDecision.Lost, duelDecision(duel = true, passMark = 2, answered = 2, correct = 0, questions = 3))
-        assertNull(duelDecision(duel = false, passMark = 2, answered = 3, correct = 0, questions = 3))
+        assertEquals(DuelDecision.Won, duelDecision(passMark = 2, answered = 2, correct = 2, questions = 3))
+        assertNull(duelDecision(passMark = 2, answered = 1, correct = 0, questions = 3))
+        assertEquals(DuelDecision.Lost, duelDecision(passMark = 2, answered = 2, correct = 0, questions = 3))
     }
 
     @Test
@@ -49,13 +47,6 @@ class CheckpointDuelTest {
 
         assertEquals(Q1, answered.current(read)?.itemId)
         assertEquals(Q2, answered.copy(feedback = null).current(read)?.itemId)
-    }
-
-    @Test
-    fun theWeeksTricksterIsADuelAndAnOlderWeeklySetIsNot() {
-        assertTrue(checkpoint(kind = "weekly", fields = arrayOf("weeklyActivity" to "trickster")).read().isDuel)
-        assertFalse(checkpoint(kind = "weekly").read().isDuel)
-        assertTrue(checkpoint(kind = "boss").read().isDuel)
     }
 
     @Test

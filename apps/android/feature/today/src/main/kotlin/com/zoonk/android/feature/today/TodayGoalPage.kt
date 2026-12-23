@@ -70,6 +70,7 @@ import com.zoonk.api.models.AllowanceItem
 import com.zoonk.api.models.LanguageToday
 import com.zoonk.api.models.LessonGenerationStatus
 import com.zoonk.api.models.Today
+import com.zoonk.api.models.WeeklyRecap
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -138,6 +139,7 @@ fun TodayGoalPage(
     practice: @Composable () -> Unit = {},
     language: LoadState<LanguageToday>? = null,
     onboarding: OnboardingStore? = null,
+    weeklyRecap: Resource<WeeklyRecap>? = null,
     loadLesson: suspend (String) -> Unit = {},
 ) {
     val poll =
@@ -171,8 +173,6 @@ fun TodayGoalPage(
     // A skip that ended the block tells its story; any other already shows what's next.
     ActOn(skips.skipped) { left -> left.story?.let(navigator::open) }
     TrackShown(AnalyticsEvent.TodayViewed)
-    // Here rather than in the notice, which a lazy list or a layout change can compose again within one visit.
-    viewModel.noticeEvent(read)?.let { TrackShown(it) }
     val scope = rememberCoroutineScope()
     var pulled by remember { mutableStateOf(false) }
     val list = rememberLazyListState()
@@ -260,6 +260,7 @@ fun TodayGoalPage(
                         restore = viewModel::restoreMission,
                         busy = switching || viewModel.changingMissions,
                     ),
+                weeklyRecap = weeklyRecap,
             )
 
         TodayOnboardingMissionsSheet(model, aside)

@@ -9,7 +9,8 @@
 /*
  * Objects are drawn on opaque white. On a light field the white multiplies away and the object lies
  * on the color, so nothing between it and the field may be a stacking context (a hover moves the
- * picture, never what holds it). A deep or a dark field keeps the white, as a tile.
+ * picture, never what holds it). A deep or a dark field keeps the white, as a tile. An instrument's
+ * drawing runs to its own edges, so it is always a card.
  */
 .st .st-art {
   display: block;
@@ -28,7 +29,7 @@
     filter: brightness(1.01);
   }
 
-  :is([data-tone="blue"], [data-tone="violet"]) &:not([data-flag]) {
+  :is([data-tone="blue"], [data-tone="violet"]) &:not([data-flag], [data-drawing]) {
     mix-blend-mode: normal;
     overflow: hidden;
     border-radius: 22%;
@@ -37,12 +38,25 @@
   }
 
   @media (prefers-color-scheme: dark) {
-    &:not([data-flag]) {
+    &:not([data-flag], [data-drawing]) {
       mix-blend-mode: normal;
       overflow: hidden;
       border-radius: 22%;
       background: #fff;
       box-shadow: 0 calc(16 * var(--u)) calc(44 * var(--u)) #00000080;
+    }
+  }
+
+  &[data-drawing] {
+    aspect-ratio: 3 / 2;
+    mix-blend-mode: normal;
+    overflow: hidden;
+    border-radius: 8% / 12%;
+    background: var(--st-surface);
+    box-shadow: var(--st-lift);
+
+    & img {
+      filter: none;
     }
   }
 
@@ -61,8 +75,8 @@
   }
 }
 
-/* A flag is shorter than an object: it lies in the middle of the object's place. */
-.st .st-figure.st-art[data-flag] {
+/* A flag or a drawing is shorter than an object: it lies in the middle of the object's place. */
+.st .st-figure.st-art:is([data-flag], [data-drawing]) {
   margin-top: calc(var(--w) / 8 * var(--u));
 }
 
@@ -390,6 +404,12 @@
     font-size: inherit;
     line-height: inherit;
   }
+}
+
+/* The app's screen is drawn on its own page color; here it lies on the card's. */
+.st-lesson [data-slot="play-picture"] {
+  --background: var(--st-surface);
+  --muted: var(--st-fill2);
 }
 
 /* ================= lessons side by side ================= */
@@ -898,6 +918,11 @@
       margin-bottom: calc(52 * var(--u));
       rotate: -5deg;
     }
+
+    &[data-drawing] {
+      margin-bottom: calc(40 * var(--u));
+      rotate: -3deg;
+    }
   }
 
   @media (hover: hover) {
@@ -935,6 +960,11 @@
       &[data-flag] {
         width: calc(118 * var(--u));
         margin-bottom: calc(34 * var(--u));
+      }
+
+      &[data-drawing] {
+        width: calc(132 * var(--u));
+        margin-bottom: calc(26 * var(--u));
       }
     }
   }

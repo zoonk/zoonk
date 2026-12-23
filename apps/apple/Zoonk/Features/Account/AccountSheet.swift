@@ -11,8 +11,6 @@ private enum AccountDestination: Hashable {
   case certificates
   case createAccount
   case deleteAccount(AccountDeletionDestination)
-  case howYouLearn
-  case memory
   case preferences
   case plus(AccountSubscription)
   case privacy
@@ -24,8 +22,6 @@ private enum AccountDestination: Hashable {
 enum AccountPage: Hashable {
   case aboutYou
   case certificates
-  case howYouLearn
-  case memory
   case preferences
   case profile
   case reminders
@@ -35,8 +31,8 @@ extension AccountDestination {
   /// A page with nothing to show until someone logs in.
   fileprivate var needsAccount: Bool {
     switch self {
-    case .aboutYou, .aboutYouQuestion, .certificate, .certificates, .howYouLearn, .memory, .plus,
-      .privacy, .profile, .reminders:
+    case .aboutYou, .aboutYouQuestion, .certificate, .certificates, .plus, .privacy,
+      .profile, .reminders:
       true
     case .createAccount, .deleteAccount, .preferences, .subscription:
       false
@@ -51,8 +47,6 @@ extension AccountDestination {
     switch page {
     case .aboutYou: self = .aboutYou
     case .certificates: self = .certificates
-    case .howYouLearn: self = .howYouLearn
-    case .memory: self = .memory
     case .preferences: self = .preferences
     case .profile: self = .profile
     case .reminders: self = .reminders
@@ -239,8 +233,6 @@ struct AccountSheet: View {
     case .aboutYou:
       AboutYouView {
         path.append(.aboutYouQuestion($0))
-      } openMemory: {
-        path.append(.memory)
       }
     case .aboutYouQuestion(let question):
       AboutYouQuestionView(question: question)
@@ -252,19 +244,11 @@ struct AccountSheet: View {
       }
     case .createAccount:
       LoginView()
-    case .howYouLearn:
-      HowYouLearnView()
     case .deleteAccount(let deletion):
       AccountDeletionView(
         email: deletion.email,
         hasAppleAccount: deletion.hasAppleAccount,
         subscription: deletion.subscription)
-    case .memory:
-      MemoryView {
-        path.append(.aboutYouQuestion($0))
-      } openAboutYou: {
-        path.append(.aboutYou)
-      }
     case .preferences:
       PreferencesView()
     case .privacy:
@@ -396,8 +380,7 @@ struct AccountSheet: View {
       }
     case .signedOut, .unavailable:
       switch path.last {
-      case .aboutYou, .aboutYouQuestion, .certificate, .certificates, .createAccount, .howYouLearn,
-        .memory,
+      case .aboutYou, .aboutYouQuestion, .certificate, .certificates, .createAccount,
         .plus, .preferences, .privacy, .profile, .reminders, .subscription:
         path.removeAll()
       case .deleteAccount, nil:
@@ -559,34 +542,8 @@ private struct SettingsHubView: View {
           ) {
             RowSymbol("person")
           } trailing: {
-            if let profile = settings.profileQuestions.value {
-              AboutYouValue(profile: profile)
-            }
-          }
-        }
-
-        AccountSectionLink(destination: .howYouLearn, sectionOpen: sectionOpen) {
-          ListRow(HowYouLearnView.title) {
-            RowSymbol("lightbulb")
-          } trailing: {
-            EmptyView()
-          }
-        }
-
-        AccountSectionLink(destination: .memory, sectionOpen: sectionOpen) {
-          ListRow(
-            LocalizedStringResource(
-              "Memory", table: "Account", comment: "Settings row for what Zoonk remembers")
-          ) {
-            RowSymbol("brain")
-          } trailing: {
-            if let count = settings.memory.value?.facts.count, count > 0 {
-              Text(count, format: .number.locale(.appLanguage))
-                .typeStyle(.data)
-                .accessibilityLabel(
-                  Text(
-                    "\(count) saved", tableName: "AboutYou",
-                    comment: "Settings row value: how many memories are saved"))
+            if let profile = settings.profileQuestions.value, let sayings = settings.sayings.value {
+              AboutYouValue(count: AboutYouCount(profile: profile, sayings: sayings))
             }
           }
         }
@@ -650,7 +607,7 @@ private struct SettingsHubView: View {
     }
     .loads(reminders.reminder, refreshable: false)
     .loads(settings.profileQuestions, refreshable: false)
-    .loads(settings.memory, refreshable: false)
+    .loads(settings.sayings, refreshable: false)
   }
 
   private func contactRow(
@@ -693,22 +650,15 @@ private struct RemindersValue: View {
 
 /// How many of the About you questions have an answer, such as "4 of 11".
 private struct AboutYouValue: View {
-  let profile: ProfileQuestions
+  let count: AboutYouCount
 
   var body: some View {
-    let listed = ProfileQuestion.aboutYouOrder.compactMap { question in
-      profile.questions.first { $0.id == question }
-    }
-    let answered = listed.count { $0.status == .answered }
-
-    if !listed.isEmpty {
-      Text(
-        "\(answered) of \(listed.count)", tableName: "Account",
-        comment:
-          "Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 11”."
-      )
-      .typeStyle(.data)
-    }
+    Text(
+      "\(count.answered) of \(count.total)", tableName: "Account",
+      comment:
+        "Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 11”."
+    )
+    .typeStyle(.data)
   }
 }
 

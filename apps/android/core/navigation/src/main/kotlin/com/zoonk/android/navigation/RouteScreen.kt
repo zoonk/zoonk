@@ -34,8 +34,8 @@ val AppRoute.screen: String
 
             is AppRoute.Speaking -> "speaking"
 
-            AppRoute.Settings, AppRoute.Preferences, AppRoute.Memory, AppRoute.PrivacySettings, AppRoute.Reminders,
-            AppRoute.AboutYou, AppRoute.HowYouLearn, is AppRoute.ProfileQuestionEdit,
+            AppRoute.Settings, AppRoute.Preferences, AppRoute.PrivacySettings, AppRoute.Reminders,
+            AppRoute.AboutYou, is AppRoute.ProfileQuestionEdit,
             -> "settings"
 
             AppRoute.Profile -> "profile"
@@ -66,11 +66,7 @@ val AppRoute.screen: String
 
             is AppRoute.Session, is AppRoute.QuestionBlock -> "session"
 
-            AppRoute.Logbook -> "logbook"
-
             is AppRoute.Lesson -> "learn"
-
-            is AppRoute.Pattern -> "pattern"
 
             is AppRoute.TestOut -> "test-out"
 

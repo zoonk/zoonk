@@ -145,7 +145,7 @@ export function OnboardingColumn({
 export function OnboardingTitle({ children, className, ...props }: React.ComponentProps<"h1">) {
   const host = useOnboardingHost();
 
-  if (host?.kind === "section" && !host.leads) {
+  if (host?.kind === "section" && (!host.leads || host.titled)) {
     return (
       <h2
         className={cn("text-xl leading-snug font-semibold outline-none", className)}

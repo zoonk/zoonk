@@ -64,6 +64,7 @@ import com.zoonk.android.ui.scaffold.barNoteViewport
 import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.scaffold.rememberBarNoteRoom
 import com.zoonk.api.models.FeedbackSubmissionContext
+import com.zoonk.api.models.GoalPreparation
 import com.zoonk.api.models.GoalProgress
 import com.zoonk.api.models.LanguageProgress
 import com.zoonk.api.models.LearnerSummaryGoal
@@ -71,6 +72,7 @@ import com.zoonk.api.models.PathChapter
 import com.zoonk.api.models.PathSyllabus
 import com.zoonk.api.models.Plan
 import com.zoonk.api.models.PlanChange
+import kotlin.math.min
 import kotlin.time.toJavaInstant
 
 class PlanLinks(
@@ -118,8 +120,6 @@ class PlanLinks(
     fun subscribe() = open(AppRoute.Subscription)
 
     fun exam() = open(AppRoute.Exam())
-
-    fun logbook() = open(AppRoute.Logbook)
 
     fun course(courseId: String) = open(AppRoute.CatalogCourse(courseId))
 
@@ -183,6 +183,7 @@ internal fun PlanPage(
                 app.plans.progress[page.goal.id]
                     .collectShown()
                     .value.value,
+                syllabus.value,
             )
         }
     val alphabet =
@@ -581,17 +582,27 @@ internal fun PlanEvents(
     ActOn(viewModel.outcomes.saveFailed) { snackbars.show(R.string.plan_save_failed) }
 }
 
+/** What the learner studied and what they already knew, each of the same whole. */
+internal data class StudyCounts(
+    val studied: Long,
+    val known: Long,
+    val total: Long,
+)
+
 internal sealed interface Standing {
+    /** [topics] is null until the exam's subjects load. */
     data class Preparation(
         val progress: GoalProgress,
+        val topics: StudyCounts?,
     ) : Standing
 
     data class Progress(
         val progress: GoalProgress,
-        val done: Long,
-        val known: Long,
-        val total: Long,
-    ) : Standing
+        val lessons: StudyCounts,
+    ) : Standing {
+        val done: Long get() = lessons.studied + lessons.known
+        val share: Double get() = if (lessons.total > 0) min(1.0, done.toDouble() / lessons.total) else 0.0
+    }
 
     data class Language(
         val progress: LanguageProgress,
@@ -601,12 +612,30 @@ internal sealed interface Standing {
 internal fun standingOf(
     page: PlanPageState,
     progress: GoalProgress?,
+    syllabus: PathSyllabus?,
 ): Standing? {
     val preparation = progress?.preparation ?: return null
     if (preparation.goalId != page.goal.id) return null
-    if (page.isExam) return Standing.Preparation(progress)
+    if (page.isExam) return Standing.Preparation(progress, syllabus?.let { topicCounts(it, preparation) })
     val lessons = page.plan.numbers
-    return Standing.Progress(progress, lessons.studied, lessons.known, lessons.total)
+    return Standing.Progress(progress, StudyCounts(lessons.studied, lessons.known, lessons.total))
+}
+
+/**
+ * Main's `getPlanTopics`: the topics the exam's Plan counts. A plan that doesn't say which lessons teach them counts
+ * the topics its preparation measured.
+ */
+private fun topicCounts(
+    syllabus: PathSyllabus,
+    preparation: GoalPreparation,
+): StudyCounts {
+    val coverage = preparation.components.coverage
+    if (!syllabus.topicsMapped || syllabus.topicCount == 0L) return StudyCounts(coverage.studiedSkills, known = 0, coverage.totalSkills)
+    return StudyCounts(
+        studied = syllabus.subjects.sumOf { it.topicsStudied ?: 0 },
+        known = syllabus.subjects.sumOf { it.topicsKnown ?: 0 },
+        total = syllabus.topicCount,
+    )
 }
 
 /** Main's `PlanExamOverBar`: Today's answers after the exam's date, and a failed save in the shared toast. */

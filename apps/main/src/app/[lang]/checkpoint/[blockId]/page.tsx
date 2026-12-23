@@ -25,7 +25,7 @@ type Props = PageProps<"/[lang]/checkpoint/[blockId]">;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { robots: { follow: false, index: false }, title: t("Challenge") };
+  return { robots: { follow: false, index: false }, title: t("Today") };
 }
 
 /** Kept for the learner's browser, so a link's prefetch draws a duel or another challenge; progress and plan writes expire it. */

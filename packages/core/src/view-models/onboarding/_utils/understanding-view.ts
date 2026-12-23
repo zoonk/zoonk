@@ -10,6 +10,8 @@ import { toContentCountryView } from "../../../goals/_utils/content-country-view
 import { defaultDisplayName } from "../../../goals/_utils/goal-display-name";
 import { getGoalRegionChoices } from "../../../goals/_utils/goal-region";
 import { type GoalDraft } from "../../../goals/goal-contract";
+import { type InstrumentChoice } from "../../../goals/instrument-choice-contract";
+import { listInstrumentChoices, matchInstrument } from "../../../goals/match-instrument";
 import { toLanguageAimView } from "../../../language/aims/language-aims";
 import { canHaveLanguageFocus } from "../../../language/aims/language-focus";
 import { toIsoDate } from "../../../plans/path/plan-date";
@@ -197,6 +199,7 @@ async function toGoalView({
       title: goal.title,
     },
     examDates: exam?.dates ?? [],
+    instrumentChoices: [],
     languageAim: getUnderstoodAim({ details, kind: goal.kind, targetLanguage }),
     ...getCardLanguageFocus({ details, goal }),
     regionChoices,
@@ -243,6 +246,59 @@ async function toGoalsView({
   return { goals, status: "goals" };
 }
 
+/** A goal like any other, started on the instrument's course: no exam, country or research. */
+function toInstrumentGoalView({
+  context: { goal, language, onboardingId },
+  instrument,
+}: {
+  context: UnderstandingContext;
+  instrument: InstrumentChoice;
+}): UnderstoodGoalView {
+  return {
+    contentCountry: null,
+    countryDependent: false,
+    cutoff: null,
+    draft: {
+      details: {
+        answered: [],
+        onboardingId,
+        playsInstrument: instrument.id,
+        subject: instrument.name,
+      },
+      displayName: instrument.name,
+      instrument: instrument.id,
+      kind: "learn",
+      language,
+      prompt: goal,
+      title: instrument.name,
+    },
+    examDates: [],
+    instrumentChoices: listInstrumentChoices(language),
+    languageAim: null,
+    regionChoices: [],
+    scriptChoices: [],
+    subjectIsDiscipline: false,
+  };
+}
+
+function toInstrumentView({
+  context,
+  named,
+}: {
+  context: UnderstandingContext;
+  named: string;
+}): GoalUnderstandingView {
+  const instrument = matchInstrument({ language: context.language, text: named });
+
+  return instrument
+    ? { goals: [toInstrumentGoalView({ context, instrument })], status: "goals" }
+    : {
+        instrument: named,
+        instrumentChoices: listInstrumentChoices(context.language),
+        status: "instrument",
+      };
+}
+
 /** `exams` is by goal: what the run found for that goal's named exam, or null; learner-supplied targets are kept. */
 export async function toUnderstandingView({
   context,
@@ -257,7 +313,7 @@ export async function toUnderstandingView({
     case "explain":
       return { question: understanding.question, status: "explain" };
     case "instrument":
-      return { instrument: understanding.instrument, status: "instrument" };
+      return toInstrumentView({ context, named: understanding.instrument });
     case "goals":
       return toGoalsView({ context, exams, understanding });
     case "unclear":

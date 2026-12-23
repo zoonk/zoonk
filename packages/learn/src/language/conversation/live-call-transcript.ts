@@ -3,111 +3,58 @@ import {
   MAX_CONVERSATION_TURNS,
   MAX_CONVERSATION_TURN_LENGTH,
 } from "@zoonk/core/language/conversations/conversation-turn-limits";
-
-export type TranscriptTurn = ConversationTurn & {
-  fragments?: TranscriptFragment[];
-  endMs: number | null;
-  startMs: number | null;
-};
-
-type TranscriptFragment = {
-  delta: string;
-  endMs: number;
-  speaker: ConversationTurn["speaker"];
-  startMs: number;
-};
-
-const UTTERANCE_PAUSE_MS = 1000;
+import { type LiveCallEvent } from "./live-call-wire";
 
 /**
- * Fragments carry their own spaces, so they're appended as received, except the first of words
- * said after a pause, which comes without one.
+ * Words as they came, which `toConversationTurns` joins into turns. `transcriptId`: the stretch of
+ * speech they belong to; null for a typed reply or an earlier connection's turn. `startMs`: their
+ * place on the call's timeline, when they may come late.
  */
-function fragmentsOf(turn: TranscriptTurn): TranscriptFragment[] {
-  if (turn.startMs === null || turn.endMs === null) {
-    return [];
-  }
+export type TranscriptTurn = ConversationTurn & {
+  startMs: number | null;
+  transcriptId: string | null;
+};
 
-  return (
-    turn.fragments ?? [
-      { delta: turn.text, endMs: turn.endMs, speaker: turn.speaker, startMs: turn.startMs },
-    ]
-  );
+/** Late words go before what was said after them, but never past a typed reply. */
+export function addWords(
+  turns: readonly TranscriptTurn[],
+  { id, speaker, startMs, text }: Omit<Extract<LiveCallEvent, { type: "words" }>, "type">,
+): TranscriptTurn[] {
+  const before =
+    startMs === null
+      ? turns.length
+      : turns.findLastIndex((turn) => turn.startMs === null || turn.startMs <= startMs) + 1;
+
+  return turns.toSpliced(before, 0, { speaker, startMs, text, transcriptId: id });
 }
 
-export function addTranscriptFragment(
-  turns: readonly TranscriptTurn[],
-  fragment: TranscriptFragment,
-): TranscriptTurn[] {
-  const last = turns.at(-1);
-
-  if (
-    !last ||
-    last.startMs === null ||
-    (last.fragments?.at(-1)?.startMs ?? last.startMs) <= fragment.startMs
-  ) {
-    return appendFragment(turns, fragment);
-  }
-
-  const boundary = turns.findLastIndex((turn) => turn.startMs === null) + 1;
-
-  return [...turns.slice(boundary).flatMap((turn) => fragmentsOf(turn)), fragment]
-    .toSorted((a, b) => a.startMs - b.startMs)
-    .reduce<TranscriptTurn[]>(
-      (result, item) => appendFragment(result, item),
-      turns.slice(0, boundary),
-    );
+/** Words of one stretch carry their own spaces; a new stretch from the same speaker may not. */
+function getJoint(last: TranscriptTurn, next: TranscriptTurn): string {
+  const spaced = /\s$/u.test(last.text) || /^\s/u.test(next.text);
+  return last.transcriptId === next.transcriptId || spaced ? "" : " ";
 }
 
-function appendFragment(
-  turns: readonly TranscriptTurn[],
-  fragment: TranscriptFragment,
-): TranscriptTurn[] {
-  const last = turns.at(-1);
+/** Whatever a speaker said before the other one spoke is one turn; a typed reply stands alone. */
+export function joinTurns(turns: readonly TranscriptTurn[]): TranscriptTurn[] {
+  return turns.reduce<TranscriptTurn[]>((joined, turn) => {
+    const last = joined.at(-1);
 
-  if (last?.speaker === fragment.speaker && last.startMs !== null) {
-    const paused = last.endMs !== null && fragment.startMs - last.endMs >= UTTERANCE_PAUSE_MS;
-    const spaced = /\s$/u.test(last.text) || /^\s/u.test(fragment.delta);
-    const text = `${last.text}${paused && !spaced ? " " : ""}${fragment.delta}`;
+    if (last?.speaker !== turn.speaker || !last.transcriptId || !turn.transcriptId) {
+      joined.push(turn);
+    } else {
+      joined.splice(-1, 1, { ...turn, text: `${last.text}${getJoint(last, turn)}${turn.text}` });
+    }
 
-    return [
-      ...turns.slice(0, -1),
-      {
-        ...last,
-        endMs: Math.max(last.endMs ?? 0, fragment.endMs),
-        fragments: [...fragmentsOf(last), fragment],
-        text,
-      },
-    ];
-  }
-
-  return [
-    ...turns,
-    {
-      endMs: fragment.endMs,
-      speaker: fragment.speaker,
-      startMs: fragment.startMs,
-      text: fragment.delta,
-    },
-  ];
+    return joined;
+  }, []);
 }
 
 export function addTypedReply(turns: readonly TranscriptTurn[], text: string): TranscriptTurn[] {
-  return [...turns, { endMs: null, speaker: "learner", startMs: null, text }];
-}
-
-export function getSpokenMs(turns: readonly TranscriptTurn[]): number {
-  return turns
-    .filter((turn) => turn.speaker === "learner")
-    .reduce(
-      (total, turn) =>
-        turn.startMs === null || turn.endMs === null ? total : total + turn.endMs - turn.startMs,
-      0,
-    );
+  return [...turns, { speaker: "learner", startMs: null, text, transcriptId: null }];
 }
 
 export function toConversationTurns(turns: readonly TranscriptTurn[]): ConversationTurn[] {
-  return turns
+  return joinTurns(turns)
     .map((turn) => ({
       speaker: turn.speaker,
       text: turn.text.trim().slice(0, MAX_CONVERSATION_TURN_LENGTH),

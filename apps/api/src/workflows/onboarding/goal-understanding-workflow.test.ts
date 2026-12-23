@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { type CourseIntent, classifyCourseIntent } from "@zoonk/ai/tasks/courses/course-intent";
 import { findExamDate } from "@zoonk/ai/tasks/goals/find-exam-date";
 import { type GoalUnderstanding, understandGoal } from "@zoonk/ai/tasks/goals/understand-goal";
+import { classifyUnsafePrompt } from "@zoonk/ai/tasks/identity/unsafe-prompt";
 import { decideExamIdentity } from "@zoonk/ai/tasks/research/exam-identity-decision";
 import { translateExamWords } from "@zoonk/ai/tasks/research/translate-exam-words";
 import { buildExamIdentityKey } from "@zoonk/core/library/exams/exam-identity";
@@ -32,11 +32,11 @@ const LEARN: GoalUnderstanding = {
 };
 
 function mockModels({
-  intent = "learn",
   understanding = LEARN,
-}: { intent?: CourseIntent; understanding?: GoalUnderstanding } = {}) {
+  unsafe = false,
+}: { unsafe?: boolean; understanding?: GoalUnderstanding } = {}) {
   vi.mocked(understandGoal).mockResolvedValue(taskResult(understanding, "openai/gpt-6-luna"));
-  vi.mocked(classifyCourseIntent).mockResolvedValue(taskResult({ intent }));
+  vi.mocked(classifyUnsafePrompt).mockResolvedValue({ unsafe } as never);
 }
 
 async function createDraft(
@@ -233,7 +233,7 @@ describe(goalUnderstandingWorkflow, () => {
     });
 
     expect(understandGoal).not.toHaveBeenCalled();
-    expect(classifyCourseIntent).not.toHaveBeenCalled();
+    expect(classifyUnsafePrompt).not.toHaveBeenCalled();
 
     expect(decideExamIdentity).toHaveBeenCalledWith(
       expect.objectContaining({ request: expect.objectContaining({ country: null }) }),
@@ -386,8 +386,8 @@ describe(goalUnderstandingWorkflow, () => {
     ).resolves.toMatchObject({ status: "understood" });
   });
 
-  it("declines what the unsafe-intent classifier declines, and keeps that for the same words", async () => {
-    mockModels({ intent: "unsafe" });
+  it("declines what the unsafe check declines, and keeps that for the same words", async () => {
+    mockModels({ unsafe: true });
     const draft = await createDraft();
 
     await goalUnderstandingWorkflow({ draftId: draft.id });
@@ -412,7 +412,7 @@ describe(goalUnderstandingWorkflow, () => {
 
   it("marks the draft failed and says so when the words can't be read", async () => {
     vi.mocked(understandGoal).mockRejectedValue(new Error("The model is down"));
-    vi.mocked(classifyCourseIntent).mockResolvedValue(taskResult({ intent: "learn" as const }));
+    vi.mocked(classifyUnsafePrompt).mockResolvedValue({ unsafe: false } as never);
 
     const draft = await createDraft();
 

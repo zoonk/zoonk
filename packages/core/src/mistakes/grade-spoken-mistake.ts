@@ -255,7 +255,7 @@ async function recordSpokenPractice({
   await saveDayBeforeActivity({ goalId: input.run?.goalId, timeZone, userId });
 
   const lessonResult = toCheckResult({
-    savedMistake: !drilled.isCorrect,
+    savedMistake: false,
     verdict: {
       answerText: grade.transcript,
       checked: true,

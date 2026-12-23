@@ -87,7 +87,7 @@ fun MissionMark(
 ) {
     when {
         done -> DoneMark()
-        kind == StudyMission.Kind.CHALLENGE || kind == StudyMission.Kind.WEEKLY_CHALLENGE -> Trickster(Modifier.size(rowMarkSize()))
+        kind == StudyMission.Kind.CHALLENGE -> Trickster(Modifier.size(rowMarkSize()))
         kind == StudyMission.Kind.ASK_BUDDY -> Buddy(buddy, Modifier.size(rowMarkSize()), crop = BuddyCrop.Face)
         else -> KindMark(kind.learnKind)
     }

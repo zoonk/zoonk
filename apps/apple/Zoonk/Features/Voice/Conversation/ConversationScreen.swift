@@ -295,10 +295,8 @@ struct CallLoadFailed: View {
 
 enum LiveCallSaveState: Equatable {
   case saving
-  case closing
   case failed
   case ended
-  case takenOver
 }
 
 struct ConversationTitle {
@@ -319,21 +317,7 @@ struct ConversationTitle {
       return Text(examTask.title)
     }
 
-    if conversation.weeklyActivity == .conversation || conversation.challenge == .weekly {
-      return Self.checkpoint(weekly: true)
-    }
-
-    if conversation.kind == .checkpoint {
-      return Self.checkpoint(weekly: false)
-    }
-
     return Text("Practice call", tableName: "Voice", comment: "A practice call's title")
-  }
-
-  static func checkpoint(weekly: Bool) -> Text {
-    weekly
-      ? Text("Conversation", tableName: "Voice", comment: "A practice call's title")
-      : Text("Unit challenge", tableName: "Voice")
   }
 }
 
@@ -402,11 +386,11 @@ private struct LiveCallRun: View {
     }
   }
 
-  private func connect(_ call: LiveCall, typing: Bool = false, takeover: Bool = false) {
+  private func connect(_ call: LiveCall, typing: Bool = false) {
     connecting?.cancel()
     connecting = Task {
       guard !Task.isCancelled, scenePhase == .active, !covered else { return }
-      if typing { await call.startTyping() } else { await call.start(takeover: takeover) }
+      if typing { await call.startTyping() } else { await call.start() }
     }
   }
 
@@ -437,7 +421,7 @@ private struct LiveCallRun: View {
 
   /// The call so far goes on, as calling someone back does; the server says when it's a new call. A
   /// dropped call's reconnect may still be reserving: the next run must name its connection.
-  private func restart(takeover: Bool = false, callNow: Bool = true) {
+  private func restart(callNow: Bool = true) {
     guard let previous = call else {
       return
     }
@@ -449,7 +433,7 @@ private struct LiveCallRun: View {
       call = nil
       makeCall(soFar: soFar)
 
-      if callNow, let call { connect(call, takeover: takeover) }
+      if callNow, let call { connect(call) }
     }
 
     guard previous.continuing else {
@@ -471,8 +455,8 @@ private struct LiveCallRun: View {
   /// Once the call is being saved, the transcript stays with the save's status.
   @ViewBuilder
   private func runView(_ call: LiveCall) -> some View {
-    if saving == .ended || saving == .takenOver {
-      CallProblemView(problem: .saveEnded(takenOver: saving == .takenOver)) { action in
+    if saving == .ended {
+      CallProblemView(problem: .saveEnded) { action in
         handle(action, call: call)
       }
     } else if saving != nil {
@@ -541,8 +525,6 @@ private struct LiveCallRun: View {
     switch action {
     case .retry:
       restart()
-    case .takeover:
-      restart(takeover: true)
     case .type:
       connect(call, typing: true)
     case .end:
@@ -552,7 +534,6 @@ private struct LiveCallRun: View {
     }
   }
 
-  /// Nothing is saved, reviewed or rewarded until the server confirmed the call closed.
   private func save() {
     guard let call else { return }
 
@@ -573,7 +554,7 @@ private struct LiveCallRun: View {
 
   private func complete(_ call: LiveCall) async {
     guard let completionInput = await call.finish() else {
-      saving = .closing
+      saving = .failed
       return
     }
 
@@ -590,8 +571,6 @@ private struct LiveCallRun: View {
       await onSaved(DayResult(completed))
     case .done(.ended):
       saving = .ended
-    case .done(.takenOver):
-      saving = .takenOver
     case .done(.failed), .failed:
       saving = .failed
     case .obsolete:

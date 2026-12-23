@@ -172,7 +172,7 @@ export function ConversationClient({
 
         return saved;
       },
-      connect: (input) => connectConversationAction({ conversationId: id, input, locale }),
+      connect: () => connectConversationAction({ conversationId: id, locale }),
       end: (connectionId) => endConversationConnectionAction(id, connectionId),
     }),
     [id, locale],

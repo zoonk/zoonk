@@ -20,8 +20,8 @@ export default defineConfig({
     env: {
       ...getTestRunEnvironment(),
       AI_GATEWAY_API_KEY: "",
+      GOOGLE_GENERATIVE_AI_API_KEY: "",
       NEXT_PUBLIC_APP_DOMAIN: "localhost:9002",
-      OPENAI_API_KEY: "",
     },
     environment: "node",
     globalSetup: ["../../packages/db/src/test-database.ts", "./workflow-test-bundle.ts"],

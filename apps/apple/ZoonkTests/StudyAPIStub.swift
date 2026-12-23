@@ -214,7 +214,7 @@ actor StudyAPIStub: StudyAPIClient {
 
   func markMilestoneShown(token: String, milestoneID: String) async throws {}
 
-  func getWeeklyRecap(token: String, goalID: String?) async throws -> WeeklyRecap {
+  func getWeeklyRecap(token: String, goalID: String, day: String) async throws -> WeeklyRecap {
     throw APIError.unavailable
   }
 

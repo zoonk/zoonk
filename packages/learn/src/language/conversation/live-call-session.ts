@@ -1,127 +1,214 @@
-import { Experimental_OpenAIRealtimeModelLive as OpenAIRealtimeModelLive } from "@ai-sdk/openai";
-import { type ConversationTurn } from "@zoonk/core/language/conversations/conversation-contract";
 import {
-  Experimental_AbstractRealtimeSession as AbstractRealtimeSession,
-  type Experimental_RealtimeServerEvent as RealtimeServerEvent,
-  type Experimental_RealtimeSessionOptions as RealtimeSessionOptions,
-  type Experimental_RealtimeState as RealtimeState,
-} from "ai";
+  type ConversationTurn,
+  liveCallSdpResponseSchema,
+} from "@zoonk/core/language/conversations/conversation-contract";
+import {
+  type LiveCallEvent,
+  type LiveCallWire,
+  type WireStep,
+  createLiveCallWire,
+} from "./live-call-wire";
 
-type Listener = () => void;
+/** A call takes two to seven seconds to connect, and one that falls back to another model longer. */
+const CONNECT_TIMEOUT_MS = 30_000;
 
-/** GPT-Live usually starts a session within a second or two. */
-const CONNECT_TIMEOUT_MS = 15_000;
+const TICK_MS = 250;
 
-/**
- * Only encodes and decodes the call's events: the offer goes to our own route, so the browser never
- * reaches OpenAI.
- */
-const LIVE_EVENTS = new OpenAIRealtimeModelLive("gpt-live-1.1", {
-  baseURL: "",
-  headers: () => ({}),
-  provider: "openai.live",
-});
+/** A disconnected peer gets this long to come back before the call counts as lost. */
+const DISCONNECT_GRACE_MS = 5000;
 
-export class LiveCallSession extends AbstractRealtimeSession {
-  private readonly listeners = new Set<Listener>();
-  private snapshot: RealtimeState;
-  private silenced = false;
+/** Gemini Live opens a channel of its own with this label; GPT-Live uses the one we opened. */
+const EVENTS_CHANNEL = "events";
 
-  constructor(options: RealtimeSessionOptions) {
-    super(options);
-    this.snapshot = { ...this.state };
+export type LiveCallSession = ReturnType<typeof createLiveCallSession>;
+
+function iceGathered(peer: RTCPeerConnection): Promise<void> {
+  return new Promise((resolve) => {
+    const check = () => {
+      if (peer.iceGatheringState === "complete") {
+        resolve();
+      }
+    };
+
+    peer.addEventListener("icegatheringstatechange", check);
+    check();
+  });
+}
+
+async function readAnswer(response: Response) {
+  if (!response.ok) {
+    throw new Error(`The call's offer was refused (${response.status}).`);
   }
 
-  protected setState<TKey extends keyof RealtimeState>(key: TKey, value: RealtimeState[TKey]) {
-    this.snapshot = { ...this.snapshot, [key]: value };
-
-    // The SDK plays the character's track whenever it arrives, even after the call was silenced
-    // (an answer still on its way when the learner ended or left): it's paused again at once.
-    if (this.silenced && key === "isPlaying" && value === true) {
-      this.stopPlayback();
-    }
-
-    for (const listener of this.listeners) {
-      listener();
-    }
-  }
-
-  silence() {
-    this.silenced = true;
-    this.stopAudioCapture();
-    this.stopPlayback();
-  }
-
-  subscribe = (listener: Listener): (() => void) => {
-    this.listeners.add(listener);
-    return () => this.listeners.delete(listener);
-  };
-
-  getSnapshot = (): RealtimeState => this.snapshot;
-
-  override dispose() {
-    this.listeners.clear();
-    super.dispose();
-  }
+  return liveCallSdpResponseSchema.parse(await response.json());
 }
 
 /**
- * The call is closed by our server, never from the browser. `turns`, the call so far, go with the
- * offer: the SDK posts its `sessionConfig` with it.
+ * One call over WebRTC, straight between this browser and the model our server picked; the offer goes
+ * to our own route, which holds the credentials and the character, and its answer says which model
+ * took it. Not the AI SDK's session: it hears only the data channel it opens, and Google sends the
+ * call's events on one of its own. `turns` is the call so far. `onLost` runs once, when the call
+ * can't connect or its connection goes.
  */
 export function createLiveCallSession({
   onEvent,
+  onLost,
   sessionUrl,
   turns,
 }: {
-  onEvent: (event: RealtimeServerEvent) => void;
+  onEvent: (event: LiveCallEvent) => void;
+  onLost: () => void;
   sessionUrl: string;
   turns: ConversationTurn[];
-}): LiveCallSession {
-  return new LiveCallSession({
-    api: { session: sessionUrl },
-    model: LIVE_EVENTS,
-    onEvent,
-    sessionConfig: { providerOptions: { zoonk: { turns } } },
-    startupTimeoutMs: CONNECT_TIMEOUT_MS,
-  });
-}
-
-/**
- * A hangup at the call's deadline closes the channel without `session.closed`, so a lost connection
- * asks our server how it ended. `onClosed` runs at once, so nothing ends the call meanwhile.
- */
-export function watchConnection({
-  endedByServer,
-  isOpen,
-  onClosed,
-  onEnded,
-  onLost,
-  session,
-}: {
-  endedByServer: () => Promise<boolean>;
-  isOpen: () => boolean;
-  onClosed: () => void;
-  onEnded: () => void;
-  onLost: () => void;
-  session: LiveCallSession;
 }) {
-  const lost = { asked: false };
+  const peer = new RTCPeerConnection();
+  // oxlint-disable-next-line zoonk/one-sound-player -- The character's own voice, as a live stream.
+  const audio = new Audio();
+  const starting = new AbortController();
+  const channel = { current: peer.createDataChannel(EVENTS_CHANNEL) };
+  const state: { closed: boolean; wire: LiveCallWire | null } = { closed: false, wire: null };
+  let grace: ReturnType<typeof setTimeout> | undefined;
+  let ringing: ReturnType<typeof setTimeout> | undefined;
+  let ticking: ReturnType<typeof setInterval> | undefined;
 
-  session.subscribe(() => {
-    const { session: live, status } = session.getSnapshot();
-    const closedUnconfirmed = status === "disconnected" && live?.finalization !== "confirmed";
+  /** Closing the peer ends the call: our server then settles it. */
+  const close = () => {
+    state.closed = true;
+    clearTimeout(grace);
+    clearTimeout(ringing);
+    clearInterval(ticking);
+    starting.abort();
+    audio.pause();
+    audio.srcObject = null;
+    peer.close();
+  };
 
-    if ((status !== "error" && !closedUnconfirmed) || !isOpen() || lost.asked) {
-      return;
+  const lose = () => {
+    if (!state.closed) {
+      close();
+      onLost();
+    }
+  };
+
+  /** False when the connection no longer takes it, as when it was just lost. */
+  const send = (message: string | undefined): boolean => {
+    if (message === undefined || channel.current.readyState !== "open") {
+      return false;
     }
 
-    lost.asked = true;
-    onClosed();
+    channel.current.send(message);
+    return true;
+  };
 
-    void endedByServer().then(
-      (ended) => (ended ? onEnded() : onLost()),
-      () => onLost(),
-    );
+  const run = ({ events, replies }: WireStep) => {
+    for (const reply of replies) {
+      send(reply);
+    }
+
+    for (const event of events) {
+      if (state.closed) {
+        return;
+      }
+
+      if (event.type === "connected") {
+        clearTimeout(ringing);
+      }
+
+      onEvent(event);
+    }
+  };
+
+  // The model speaks only once the app has its answer, so the wire is there before its first message.
+  const hear = ({ data }: MessageEvent<ArrayBuffer | string>) => {
+    if (state.wire) {
+      const message = typeof data === "string" ? data : new TextDecoder().decode(data);
+      run(state.wire.read(message, Date.now()));
+    }
+  };
+
+  const listen = (events: RTCDataChannel) => {
+    events.binaryType = "arraybuffer";
+    events.addEventListener("message", hear);
+
+    events.addEventListener("close", () => {
+      if (channel.current === events) {
+        lose();
+      }
+    });
+  };
+
+  listen(channel.current);
+
+  peer.addEventListener("datachannel", ({ channel: opened }) => {
+    if (opened.label === EVENTS_CHANNEL) {
+      channel.current = opened;
+      listen(opened);
+    }
   });
+
+  peer.addEventListener("track", ({ streams, track }) => {
+    if (!state.closed) {
+      audio.srcObject = streams[0] ?? new MediaStream([track]);
+      void audio.play().catch(() => null);
+    }
+  });
+
+  peer.addEventListener("connectionstatechange", () => {
+    clearTimeout(grace);
+
+    if (peer.connectionState === "failed") {
+      lose();
+    }
+
+    if (peer.connectionState === "disconnected") {
+      grace = setTimeout(lose, DISCONNECT_GRACE_MS);
+    }
+  });
+
+  const connect = async (stream: MediaStream) => {
+    ringing = setTimeout(lose, CONNECT_TIMEOUT_MS);
+
+    try {
+      for (const track of stream.getAudioTracks()) {
+        peer.addTrack(track, stream);
+      }
+
+      await peer.setLocalDescription();
+      await iceGathered(peer);
+
+      const response = await fetch(sessionUrl, {
+        body: JSON.stringify({ sdp: peer.localDescription?.sdp, turns }),
+        headers: { "Content-Type": "application/json" },
+        method: "POST",
+        signal: starting.signal,
+      });
+
+      const { protocol, sdp } = await readAnswer(response);
+
+      if (state.closed) {
+        return;
+      }
+
+      const wire = createLiveCallWire(protocol);
+      state.wire = wire;
+      ticking = setInterval(() => run(wire.tick(Date.now())), TICK_MS);
+      await peer.setRemoteDescription({ sdp, type: "answer" });
+    } catch {
+      lose();
+    }
+  };
+
+  return {
+    close,
+    connect,
+    instruct: (text: string): boolean => send(state.wire?.instruct(text)),
+    say: (text: string): boolean => send(state.wire?.say(text)),
+    setMuted: (muted: boolean) => {
+      for (const { track } of peer.getSenders()) {
+        if (track) {
+          track.enabled = !muted;
+        }
+      }
+    },
+  };
 }

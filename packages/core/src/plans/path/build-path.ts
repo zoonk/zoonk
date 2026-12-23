@@ -127,7 +127,9 @@ function getChapterOrder({
 }: Pick<BuildPathInput, "goal" | "graph"> & {
   skills: Extract<ChapterOrder, { kind: "exam" }>["skills"];
 }): ChapterOrder {
-  return goal.kind === "exam" ? { graph, kind: "exam", skills } : { kind: goal.kind };
+  return goal.kind === "exam"
+    ? { graph, kind: "exam", skills }
+    : { kind: goal.kind, plays: Boolean(graph.courseOutline?.instrument) };
 }
 
 function createRoundOf({
@@ -194,7 +196,9 @@ function buildTeaching(input: BuildPathInput, saved: readonly PathItem[]): Teach
     (item) => item.lessonId === input.startLessonId && item.status === "skipped",
   );
 
-  const startLessonId = leads ? input.startLessonId : null;
+  // An instrument's course keeps its order, wherever the learner's level starts them.
+  const keepsOrder = Boolean(input.graph.courseOutline?.instrument);
+  const startLessonId = leads && !keepsOrder ? input.startLessonId : null;
   const additions = saved.filter((item) => item.lessonId && included.has(item.lessonId));
   const chosenKeys = new Set(additions.map((item) => item.key));
   const held = (lessonId: string | null) => lessonId !== null && input.heldLessonIds?.has(lessonId);

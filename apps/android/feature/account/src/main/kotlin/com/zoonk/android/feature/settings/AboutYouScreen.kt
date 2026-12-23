@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.settings
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.fitInside
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -46,10 +46,17 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.collectShown
+import com.zoonk.android.data.value
+import com.zoonk.android.feature.memory.MemoryChanges
+import com.zoonk.android.feature.memory.MemoryFactRow
+import com.zoonk.android.feature.memory.MemoryStore
+import com.zoonk.android.feature.memory.MemorySwitch
+import com.zoonk.android.feature.memory.MemoryViewModel
 import com.zoonk.android.feature.missions.celebrate
 import com.zoonk.android.feature.profile.ProfileDraft
 import com.zoonk.android.feature.profile.ProfileQuestionBody
 import com.zoonk.android.feature.profile.ProfileQuestionsStore
+import com.zoonk.android.feature.profile.SayingsStore
 import com.zoonk.android.feature.profile.profileQuestionDescription
 import com.zoonk.android.feature.profile.profileQuestionTitle
 import com.zoonk.android.feature.profile.splitProfileFavorites
@@ -58,7 +65,6 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
@@ -67,21 +73,27 @@ import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.MeterPart
 import com.zoonk.android.ui.components.MeterParts
-import com.zoonk.android.ui.components.NOTICE_PADDING
 import com.zoonk.android.ui.components.NotFoundMessage
-import com.zoonk.android.ui.components.OutlinedCard
 import com.zoonk.android.ui.components.PageHeader
 import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.PageTitleRow
+import com.zoonk.android.ui.components.PlaceMark
 import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.components.TextItemRow
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.BottomBar
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.rememberBarScrollState
+import com.zoonk.api.models.LearnerSaying
+import com.zoonk.api.models.Memory
+import com.zoonk.api.models.MemoryCategory
+import com.zoonk.api.models.MemoryFact
+import com.zoonk.api.models.MemorySource
 import com.zoonk.api.models.OnboardingMissions
 import com.zoonk.api.models.ProfileQuestion
 import com.zoonk.api.models.ProfileQuestionView
@@ -89,23 +101,39 @@ import com.zoonk.api.models.ProfileQuestions
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
 
+/** What the learner told us and what Zoonk remembers, by topic (main's `AboutYouScreen`). */
 @Composable
 fun AboutYouScreen(
     app: AppContainer,
     navigator: AppNavigator,
-    store: ProfileQuestionsStore = app.profileQuestions,
+    questions: ProfileQuestionsStore = app.profileQuestions,
+    memory: MemoryStore = app.memory,
+    sayings: SayingsStore = app.sayings,
 ) {
-    val state by store.questions.collectShown()
+    val view by questions.questions.collectShown()
+    val remembered by memory.memory.collectShown()
+    val written by sayings.sayings.collectShown()
+    val notes = viewModel { MemoryViewModel(memory, createSavedStateHandle()) }
+    val lines = viewModel { SayingsViewModel(sayings, createSavedStateHandle()) }
+    val states = listOf(view, remembered, written)
+
     ProfilePage(navigator, stringResource(R.string.profile_questions_title)) {
-        PageHeader(
-            stringResource(R.string.profile_questions_title),
-            stringResource(R.string.profile_questions_description),
-            Modifier.padding(horizontal = LIST_ITEM_INSET),
-        )
-        when (val shown = state) {
-            is LoadState.Loaded -> AboutYouRows(shown.value, navigator)
-            is LoadState.Failed -> LoadFailedMessage(onRetry = { app.scope.launch { store.questions.refresh() } })
-            else -> PageLoading()
+        PageTitleRow(stringResource(R.string.profile_questions_title), Modifier.padding(horizontal = LIST_ITEM_INSET))
+        val shown = view.value
+        val kept = remembered.value
+        val mine = written.value
+        if (shown != null && kept != null && mine != null) {
+            AboutYouRows(shown, kept, mine.sayings, notes, lines, navigator)
+            MemoryChanges(app, notes, kept.facts)
+            SayingChanges(app, lines)
+        } else if (states.any { it is LoadState.Failed }) {
+            LoadFailedMessage(onRetry = {
+                app.scope.launch { questions.questions.refresh() }
+                app.scope.launch { memory.memory.refresh() }
+                app.scope.launch { sayings.sayings.refresh() }
+            })
+        } else {
+            PageLoading()
         }
     }
 }
@@ -113,24 +141,91 @@ fun AboutYouScreen(
 @Composable
 private fun AboutYouRows(
     view: ProfileQuestions,
+    memory: Memory,
+    sayings: List<LearnerSaying>,
+    notes: MemoryViewModel,
+    lines: SayingsViewModel,
     navigator: AppNavigator,
 ) {
-    AnsweredTally(view, Modifier.padding(horizontal = LIST_ITEM_INSET))
-    if (!view.memoryEnabled) {
-        OutlinedCard(Modifier.padding(horizontal = LIST_ITEM_INSET).fillMaxWidth()) { MemoryOffNotice(navigator) }
+    AnsweredTally(view, sayings, Modifier.padding(horizontal = LIST_ITEM_INSET))
+    val unasked = findAboutYouNotes(memory.facts, view)
+    AboutYouGroup.entries.forEach { group ->
+        val asked = group.questions.mapNotNull { id -> view.questions.find { it.id == id } }
+        val facts = unasked.filter { it.category in group.notes }
+        if (asked.isEmpty() && facts.isEmpty()) return@forEach
+
+        if (group == AboutYouGroup.Day) MemorySwitch(memory.enabled, notes::setEnabled)
+
+        val askedRows: List<@Composable () -> Unit> =
+            asked.map { question ->
+                {
+                    QuestionRow(question, editable = memory.enabled || question.id in EDITABLE_WITHOUT_MEMORY) {
+                        navigator.open(AppRoute.ProfileQuestionEdit(question.id.value))
+                    }
+                }
+            }
+        val factRows: List<@Composable () -> Unit> =
+            facts.map { fact ->
+                {
+                    key(fact.id) {
+                        MemoryFactRow(
+                            fact,
+                            isUsed = memory.enabled,
+                            onEdit = { notes.openEdit(fact.id) },
+                            onDelete = { notes.deleteFact(fact.id) },
+                        )
+                    }
+                }
+            }
+        Topic(
+            group,
+            if (group == AboutYouGroup.Learn) sayingRows(sayings, lines) + factRows + askedRows else askedRows + factRows,
+        )
     }
-    ABOUT_YOU_GROUPS.forEach { (title, ids) ->
-        val questions = ids.mapNotNull { id -> view.questions.find { it.id == id } }
-        Column {
-            SectionHeader(stringResource(title), Modifier.padding(horizontal = LIST_ITEM_INSET))
-            questions.forEachIndexed { index, question ->
-                if (index > 0) ListDivider()
-                QuestionRow(question, editable = view.memoryEnabled || question.id in EDITABLE_WITHOUT_MEMORY) {
-                    navigator.open(AppRoute.ProfileQuestionEdit(question.id.value))
+}
+
+@Composable
+private fun Topic(
+    group: AboutYouGroup,
+    rows: List<@Composable () -> Unit>,
+) {
+    Column {
+        SectionHeader(stringResource(group.title), Modifier.padding(horizontal = LIST_ITEM_INSET))
+        rows.forEachIndexed { index, row ->
+            if (index > 0) ListDivider()
+            row()
+        }
+    }
+}
+
+/** What helps the learner learn: the row that adds a sentence, then the sentences they wrote. */
+private fun sayingRows(
+    sayings: List<LearnerSaying>,
+    lines: SayingsViewModel,
+): List<@Composable () -> Unit> {
+    val add: @Composable () -> Unit = {
+        val canAdd = sayings.size < MAX_SAYINGS
+        QuestionLabelRow(
+            ProfileQuestion.LEARNING_SUPPORT,
+            quiet = sayings.isEmpty(),
+            onClick = if (canAdd) ({ lines.edit(SayingEdit(id = null, text = "")) }) else null,
+            trailing = if (canAdd && sayings.isEmpty()) ({ ListRowPlus() }) else null,
+        )
+    }
+    return listOf(add) +
+        sayings.map { saying ->
+            {
+                key(saying.id) {
+                    TextItemRow(
+                        saying.text,
+                        onEdit = { lines.edit(SayingEdit(saying.id.toString(), saying.text)) },
+                        onDelete = { lines.remove(saying.id) },
+                        enabled = !lines.saving,
+                        leading = { PlaceMark(R.drawable.ic_chat_bubble) },
+                    )
                 }
             }
         }
-    }
 }
 
 /** Main's `QuestionRow`: the question's mark and name, and what's saved at its end, or a plus while it's open. */
@@ -141,22 +236,12 @@ private fun QuestionRow(
     onClick: () -> Unit,
 ) {
     val summary = profileSummary(question)
-    val quiet = summary == null || !editable
-    val faint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = FAINT)
 
-    ListRow(
-        headline = {
-            Text(
-                profileRowTitle(question.id),
-                color = if (quiet) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-            )
-        },
-        enabled = editable,
-        onClick = onClick,
+    QuestionLabelRow(
+        question.id,
+        quiet = summary == null || !editable,
+        onClick = onClick.takeIf { editable },
         stateDescription = if (summary == null) stringResource(R.string.profile_questions_not_answered) else null,
-        leading = {
-            questionMark(question.id)?.let { MarkIcon(it, tint = if (quiet) faint else MaterialTheme.colorScheme.onSurface) }
-        },
         meta =
             summary?.let {
                 {
@@ -173,14 +258,43 @@ private fun QuestionRow(
     )
 }
 
+/** A question's mark and name, both [quiet] while it has no answer or can't change. */
+@Composable
+private fun QuestionLabelRow(
+    question: ProfileQuestion,
+    quiet: Boolean,
+    onClick: (() -> Unit)?,
+    stateDescription: String? = null,
+    meta: (@Composable () -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null,
+) {
+    val faint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = FAINT)
+
+    ListRow(
+        headline = {
+            Text(
+                profileRowTitle(question),
+                color = if (quiet) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+            )
+        },
+        onClick = onClick,
+        stateDescription = stateDescription,
+        leading = {
+            questionMark(question)?.let { MarkIcon(it, tint = if (quiet) faint else MaterialTheme.colorScheme.onSurface) }
+        },
+        meta = meta,
+        trailing = trailing,
+    )
+}
+
 /** Main's `AnsweredTally`: how many questions have an answer, as a number over one cell per question. */
 @Composable
 private fun AnsweredTally(
     view: ProfileQuestions,
+    sayings: List<LearnerSaying>,
     modifier: Modifier = Modifier,
 ) {
-    val (answered, total) = countAboutYouAnswers(view)
-    if (total == 0) return
+    val (answered, total) = countAboutYouAnswers(view, sayings)
     val shown = NumberFormat.getIntegerInstance(currentLocale())
     val ink = MaterialTheme.colorScheme.onSurface.copy(alpha = ANSWERED_ALPHA)
 
@@ -196,11 +310,26 @@ private fun AnsweredTally(
     }
 }
 
-/** How many of the listed questions have an answer, out of how many are listed (main's `countAboutYouAnswers`). */
-internal fun countAboutYouAnswers(view: ProfileQuestions): Pair<Int, Int> {
-    val listed = ABOUT_YOU_GROUPS.flatMap { it.second }.mapNotNull { id -> view.questions.find { it.id == id } }
-    return listed.count { it.status == ProfileQuestionView.Status.ANSWERED } to listed.size
+/** How many of the listed questions have an answer, what helps them learn included (main's `countAboutYouAnswers`). */
+internal fun countAboutYouAnswers(
+    view: ProfileQuestions,
+    sayings: List<LearnerSaying>,
+): Pair<Int, Int> {
+    val listed = AboutYouGroup.entries.flatMap { it.questions }.mapNotNull { id -> view.questions.find { it.id == id } }
+    val answered = listed.count { it.status == ProfileQuestionView.Status.ANSWERED } + if (sayings.isEmpty()) 0 else 1
+    return answered to listed.size + 1
 }
+
+/** The facts no question's row already shows: an answer is remembered too, and it's listed once (main's `findAboutYouNotes`). */
+internal fun findAboutYouNotes(
+    facts: List<MemoryFact>,
+    view: ProfileQuestions,
+): List<MemoryFact> =
+    facts.filter { fact ->
+        val source = fact.source?.takeIf { it.kind == MemorySource.Kind.PROFILE }
+        val saved = source?.let { view.questions.find { question -> question.id.value == it.id } }?.saved
+        saved == null || (saved.picks.isEmpty() && saved.studies.isEmpty() && saved.text.isEmpty())
+    }
 
 private fun questionMark(question: ProfileQuestion): Int? =
     when (question) {
@@ -213,7 +342,7 @@ private fun questionMark(question: ProfileQuestion): Int? =
         ProfileQuestion.PLAY -> R.drawable.ic_sports_esports
         ProfileQuestion.READ -> R.drawable.ic_menu_book
         ProfileQuestion.ACTIVITIES -> R.drawable.ic_celebration
-        ProfileQuestion.ADDRESS_FORM -> R.drawable.ic_chat_bubble
+        ProfileQuestion.ADDRESS_FORM -> R.drawable.ic_person
         ProfileQuestion.CONDITIONS -> R.drawable.ic_cardiology
         ProfileQuestion.LEARNING_SUPPORT -> R.drawable.ic_lightbulb
     }
@@ -222,17 +351,36 @@ private const val FAINT = 0.6f
 private const val ANSWERED_ALPHA = 0.6f
 private val SUMMARY_WIDTH = 180.dp
 
-private val YOUR_NEEDS = listOf(ProfileQuestion.ADDRESS_FORM, ProfileQuestion.CONDITIONS)
+private val EDITABLE_WITHOUT_MEMORY =
+    setOf(ProfileQuestion.ADDRESS_FORM, ProfileQuestion.CONDITIONS, ProfileQuestion.LEARNING_SUPPORT)
 
-private val EDITABLE_WITHOUT_MEMORY = YOUR_NEEDS + ProfileQuestion.LEARNING_SUPPORT
-
-private val ABOUT_YOU_GROUPS =
-    listOf(
-        R.string.profile_questions_your_day to listOf(ProfileQuestion.WORK, ProfileQuestion.STUDIES, ProfileQuestion.TOOLS),
-        R.string.profile_questions_for_fun to
-            listOf(ProfileQuestion.WATCH, ProfileQuestion.LISTEN, ProfileQuestion.PLAY, ProfileQuestion.READ, ProfileQuestion.ACTIVITIES),
-        R.string.profile_questions_how_learn to YOUR_NEEDS,
-    )
+/** The page's topics in its order: each one's questions, and the kinds of remembered [notes] listed with them. */
+private enum class AboutYouGroup(
+    @param:StringRes val title: Int,
+    val questions: List<ProfileQuestion>,
+    val notes: Set<MemoryCategory>,
+) {
+    Learn(
+        R.string.settings_how_you_learn,
+        listOf(ProfileQuestion.ADDRESS_FORM, ProfileQuestion.CONDITIONS),
+        setOf(MemoryCategory.PREFERENCES, MemoryCategory.LEARNING),
+    ),
+    Day(
+        R.string.profile_questions_your_day,
+        listOf(ProfileQuestion.WORK, ProfileQuestion.STUDIES, ProfileQuestion.TOOLS),
+        setOf(MemoryCategory.BACKGROUND, MemoryCategory.ROUTINE),
+    ),
+    Fun(
+        R.string.profile_questions_for_fun,
+        listOf(ProfileQuestion.WATCH, ProfileQuestion.LISTEN, ProfileQuestion.PLAY, ProfileQuestion.READ, ProfileQuestion.ACTIVITIES),
+        emptySet(),
+    ),
+    More(
+        R.string.profile_questions_more,
+        emptyList(),
+        setOf(MemoryCategory.GOALS, MemoryCategory.CONTEXT, MemoryCategory.UNKNOWN_DEFAULT_OPEN_API),
+    ),
+}
 
 @Composable
 private fun profileRowTitle(question: ProfileQuestion): String =
@@ -350,10 +498,10 @@ fun ProfileQuestionScreen(
                     profileQuestionDescription(question.id, inSettings = true),
                     Modifier.padding(horizontal = LIST_ITEM_INSET),
                 )
+                if (!canEdit) {
+                    MemorySwitch(enabled = false, onChange = { app.scope.launch { app.memory.setEnabled(it) } })
+                }
                 Column(Modifier.padding(horizontal = LIST_ITEM_INSET), verticalArrangement = Arrangement.spacedBy(24.dp)) {
-                    if (!canEdit) {
-                        MemoryOffNotice(navigator)
-                    }
                     key(editor.source) {
                         ProfileQuestionBody(
                             question,
@@ -378,21 +526,6 @@ fun ProfileQuestionScreen(
                 PageLoading()
             }
         }
-    }
-}
-
-@Composable
-private fun MemoryOffNotice(navigator: AppNavigator) {
-    Column(Modifier.padding(NOTICE_PADDING), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            stringResource(R.string.profile_questions_memory_off),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        TextButton(
-            onClick = { navigator.open(AppRoute.Memory) },
-            size = ButtonSize.Small,
-        ) { Text(stringResource(R.string.settings_memory)) }
     }
 }
 

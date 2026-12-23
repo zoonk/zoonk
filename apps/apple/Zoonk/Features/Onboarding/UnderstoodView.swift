@@ -149,7 +149,11 @@ struct ReadDraftView: View {
             onPicked: { buddyPicked(understood: understood, guide: guide) }
           ) {
             GoalOverview(
-              name: goal.displayName ?? goal.title, kind: GoalOverview.Kind(goal.kind.rawValue),
+              name: goal.displayName ?? goal.title,
+              instrument: understood.goals[0].instrumentChoices.first {
+                $0.id == goal.instrument?.value1
+              },
+              kind: GoalOverview.Kind(goal.kind.rawValue),
               guide: guide, busy: creation.isCreating ? pressed : nil, isDisabled: isWaiting,
               error: creation.error,
               onPress: { press in
@@ -190,9 +194,16 @@ struct ReadDraftView: View {
       }
     case .PathGoalUnderstandingInstrument(let instrument):
       InstrumentOutcome(
-        goal: draft.prompt, instrument: instrument.instrument, isStarting: isWaiting,
-        error: creation.error
-      ) {
+        goal: draft.prompt, instrument: instrument.instrument,
+        choices: instrument.instrumentChoices, isStarting: isWaiting, error: creation.error
+      ) { picked in
+        create {
+          try await onboarding.createInstrument(draft: draft, instrument: picked)
+        } then: { goals in
+          onCreated(goals.first, .setup(tailor: false))
+          router.celebrate(goals.missions)
+        }
+      } onStartMusicianship: {
         create {
           try await onboarding.createMusicianship(draft: draft, instrument: instrument.instrument)
         } then: { goals in
@@ -301,6 +312,7 @@ private struct UnderstoodCard: View {
   @State private var choosingFocus: VarietyChoice?
   @State private var choosingAim: VarietyChoice?
   @State private var choosingPurpose: VarietyChoice?
+  @State private var choosingInstrument: VarietyChoice?
   @State private var countryAsked: Set<Int> = []
   @State private var edit = RowEdit()
 
@@ -346,6 +358,8 @@ private struct UnderstoodCard: View {
                   choosingCountry = isEditing ? VarietyChoice(goal: index) : nil
                 } else if row.field == .languageFocus {
                   choosingFocus = isEditing ? VarietyChoice(goal: index) : nil
+                } else if row.field == .instrument {
+                  choosingInstrument = isEditing ? VarietyChoice(goal: index) : nil
                 } else if row.field == .purpose {
                   choosingPurpose = isEditing ? VarietyChoice(goal: index) : nil
                 } else if !row.aimChoices.isEmpty {
@@ -430,6 +444,15 @@ private struct UnderstoodCard: View {
           GoalPurpose.init(rawValue:))
       ) { picked in
         await save(field: .purpose, goal: choice.goal, value: picked.rawValue)
+      }
+      .zoonkSheet()
+    }
+    .sheet(item: $choosingInstrument) { choice in
+      InstrumentChoicesSheet(
+        choices: understood.goals[choice.goal].instrumentChoices,
+        current: rows(goal: choice.goal).first { $0.field == .instrument }?.instrument
+      ) { picked in
+        await save(field: .instrument, goal: choice.goal, value: picked.id.rawValue)
       }
       .zoonkSheet()
     }
@@ -878,6 +901,11 @@ private struct UnderstoodRowView: View {
           // Material that's all gone leaves only its note.
           if !row.value.isEmpty || !row.valueFacts.isEmpty {
             HStack(alignment: .firstTextBaseline) {
+              if let instrument = row.instrument {
+                InstrumentMark(instrument: instrument)
+                  .alignmentGuide(.firstTextBaseline) { $0[.bottom] - $0.height * 0.2 }
+              }
+
               Group {
                 if row.valueFacts.isEmpty { Text(row.value) } else { FactSegments(row.valueFacts) }
               }
@@ -1093,7 +1121,7 @@ struct OutcomeHeader: View {
 
   let systemImage: String
   let title: Text
-  let description: Text
+  var description: Text?
 
   var body: some View {
     Section {
@@ -1107,7 +1135,7 @@ struct OutcomeHeader: View {
         title
           .typeStyle(.pageTitle)
           .accessibilityAddTraits(.isHeader)
-        description
+        description?
           .foregroundStyle(.mutedForeground)
       }
     }
@@ -1154,18 +1182,27 @@ private struct ExplainOutcome: View {
   }
 }
 
-/// Playing an instrument needs someone to hear you play, so it's a waitlist for now.
+/// One we don't teach yet: the ones to start instead, and the basics of music.
 private struct InstrumentOutcome: View {
   let goal: String
   let instrument: String
+  let choices: [InstrumentChoice]
   let isStarting: Bool
   let error: GoalError?
+  let onPick: (InstrumentChoice) -> Void
   let onStartMusicianship: () -> Void
 
-  @Environment(OnboardingStore.self) private var onboarding
-  @State private var waitlist: WaitlistOutcome?
-  @State private var isJoining = false
-  @State private var joinFailed = false
+  private var needsAccount: Bool { error?.needsAccount == true }
+
+  /// What Start opens, right over it: the instruments above are the other choice.
+  private var basics: BarNote {
+    BarNote(
+      LocalizedStringResource(
+        "You can start with the basics of music today: reading notes, rhythm and training your ear.",
+        table: "Onboarding",
+        comment: "What a learner can start when we can’t teach their instrument yet"),
+      tone: .status, reports: nil)
+  }
 
   var body: some View {
     ZoonkList {
@@ -1173,81 +1210,32 @@ private struct InstrumentOutcome: View {
         .listRowSeparator(.hidden)
 
       OutcomeHeader(
-        systemImage: "guitars",
+        systemImage: "music.note",
         title: Text(
           "We can’t teach \(instrument) yet", tableName: "Onboarding",
           comment:
-            "Title when the learner wants to play an instrument; the argument is the instrument in the learner's words, without an article, like 'guitar'"
-        ),
-        description: Text(
-          "You can start with the basics of music today: reading notes, rhythm and training your ear.",
-          tableName: "Onboarding", comment: "Why playing an instrument is a waitlist for now"))
+            "Title when the learner wants to play an instrument; the argument is the instrument in the learner's words, without an article, like 'drums'"
+        ))
 
-      Section {
-        switch waitlist {
-        case .joined:
-          Text(Self.note(.joined))
-            .foregroundStyle(.successText)
-        case .signInRequired:
-          Text(Self.note(.signInRequired))
-          CreateAccountButton()
-        case nil:
-          if joinFailed {
-            FailureLine(
-              message: LocalizedStringResource(
-                "That didn’t save. Try again.", table: "Onboarding",
-                comment: "A change couldn't be saved"))
-          }
-        }
+      if !choices.isEmpty {
+        InstrumentPicks(choices: choices, pick: onPick)
+          .disabled(isStarting)
+          .listRowSeparator(.hidden)
       }
 
       if let error {
         GoalErrorSection(error: error)
       }
     }
-    .bottomBar {
-      if error?.needsAccount != true {
+    .bottomBar(note: needsAccount ? nil : basics) {
+      if !needsAccount {
         StepButtons(
-          canSkip: waitlist != .joined,
           continueLabel: Text(
             "Start", tableName: "Onboarding", comment: "[start-button] Starts a musicianship goal"),
-          skipLabel: Text(
-            "Join waitlist", tableName: "Onboarding",
-            comment: "Joins the waitlist for lessons that teach playing an instrument"),
-          skipIcon: .notify,
           onContinue: onStartMusicianship
-        ) {
-          Task { await join() }
-        }
-        .environment(\.isSavingAnswer, isStarting || isJoining)
+        )
+        .environment(\.isSavingAnswer, isStarting)
       }
-    }
-    .announcesStatus(waitlist.map(Self.note))
-  }
-
-  private static func note(_ outcome: WaitlistOutcome) -> String {
-    switch outcome {
-    case .joined:
-      String(
-        localized: "You’re on the list. We’ll let you know when lessons for playing are ready.",
-        table: "Onboarding", comment: "After joining the instrument waitlist")
-    case .signInRequired:
-      String(
-        localized: "Create an account so we can let you know.", table: "Onboarding",
-        comment: "A guest or visitor tried to join the waitlist")
-    }
-  }
-
-  private func join() async {
-    isJoining = true
-    joinFailed = false
-    defer { isJoining = false }
-
-    do {
-      waitlist = try await onboarding.joinInstrumentWaitlist(instrument: instrument)
-    } catch is CancellationError {
-    } catch {
-      joinFailed = true
     }
   }
 }

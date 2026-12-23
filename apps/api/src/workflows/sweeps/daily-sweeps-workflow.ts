@@ -56,6 +56,7 @@ import {
   purgeExpiredVerificationsStep,
   purgeMemoryFactsStep,
   recalibrateItemDifficultiesStep,
+  updateInstrumentCoursesStep,
 } from "./steps/sweep-steps";
 
 type SweepCounts = {
@@ -270,6 +271,7 @@ async function sweep(): Promise<SweepCounts> {
     followUps: startOldFollowUps(),
     goalConnections: writeOwedGoalConnections(),
     guests: deleteGuests(),
+    instrumentCourses: updateInstrumentCoursesStep(),
     items: recalibrateItemDifficultiesStep(),
     lessonClips: voiceOwedLessonClips(),
     levelTestAnswers: checkLevelTestAnswersStep(),

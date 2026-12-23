@@ -79,7 +79,7 @@ internal enum class CallLock(
 internal val LanguageConversation.lockReason get() =
     when {
         kind == LanguageConversation.Kind.CHECKPOINT -> CallLock.Challenge
-        planned == true || weeklyActivity == LanguageConversation.WeeklyActivity.CONVERSATION -> CallLock.Planned
+        planned == true -> CallLock.Planned
         kind == LanguageConversation.Kind.PRACTICE -> CallLock.Longer
         else -> CallLock.Exam
     }
@@ -180,7 +180,7 @@ private fun PracticeIntro(
     val call = page.call
     var minutes by rememberSaveable(page.previewId, call.minutes, call.plusMinutes) { mutableLongStateOf(call.defaultMinutes) }
     val launcher =
-        rememberCallLauncher(model.permission, intro, page.previewId) { microphone, _ ->
+        rememberCallLauncher(model.permission, intro, page.previewId) { microphone ->
             model.call(microphone, intro, minutes)
         }
     val limited = (model.refusal as? CallStart.Limited)?.limit ?: call.offeredLimit()

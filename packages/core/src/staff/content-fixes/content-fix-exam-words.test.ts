@@ -119,13 +119,13 @@ describe("fixing an exam's words", () => {
 
     const versions = () =>
       prisma.plan.findUniqueOrThrow({
-        select: { inputVersion: true, sourceVersion: true },
+        select: { inputVersion: true },
         where: { goalId: reader.id },
       });
 
     const nativeVersion = () =>
       prisma.plan.findUniqueOrThrow({
-        select: { sourceVersion: true },
+        select: { inputVersion: true },
         where: { goalId: native.id },
       });
 

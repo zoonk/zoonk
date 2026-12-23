@@ -12,6 +12,7 @@ import {
   type MindMapOutline as Outline,
 } from "@zoonk/core/mind-maps/mind-map-contract";
 import { libraryMindMapSaveSchema } from "@zoonk/core/mind-maps/own-map-contract";
+import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { MindMapOutline } from "@zoonk/learn/mind-maps/mind-map-outline";
 import { MindMapSaveButton } from "@zoonk/learn/mind-maps/mind-map-save-button";
 import {
@@ -94,6 +95,8 @@ function SaveMap({ save }: { save: MapSave }) {
   const [savedId, setSavedId] = useState<string | null>(null);
   const [known, setKnown] = useState(false);
   const [pending, setPending] = useState(false);
+  const removeFailed = useChangeSaveFailed(t("Couldn’t remove this map. Try again."));
+  const saveFailed = useChangeSaveFailed(t("Couldn’t save this map. Try again."));
 
   useEffect(() => {
     let current = true;
@@ -120,7 +123,7 @@ function SaveMap({ save }: { save: MapSave }) {
       if (removed) {
         setSavedId(null);
       } else {
-        showErrorToast(t("Couldn’t remove this map. Try again."));
+        removeFailed();
       }
 
       return;
@@ -130,7 +133,7 @@ function SaveMap({ save }: { save: MapSave }) {
     setPending(false);
 
     if (!id) {
-      showErrorToast(t("Couldn’t save this map. Try again."));
+      saveFailed();
       return;
     }
 

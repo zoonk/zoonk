@@ -108,16 +108,6 @@ const STEP_FACTS: [OnboardingStepKey, (userId: string) => Promise<unknown>][] = 
       }),
   ],
   ["mock", (userId) => learningEventFixture({ endedAt: new Date(), kind: "mock", userId })],
-  [
-    "mistakes",
-    (userId) =>
-      learningEventFixture({
-        endedAt: new Date(),
-        kind: "questions",
-        lessonKind: "patternDrill",
-        userId,
-      }),
-  ],
 ];
 
 describe("onboarding missions", () => {

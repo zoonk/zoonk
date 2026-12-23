@@ -33,11 +33,11 @@ struct GoogleAuthenticationClient: GooglePresentingAuthenticating {
   }
 
   func signIn(from anchor: GoogleAuthenticationAnchor) async throws -> String {
-    guard isAvailable else {
-      throw GoogleAuthenticationError.unavailable
-    }
-
     do {
+      guard isAvailable else {
+        throw GoogleAuthenticationError.unavailable
+      }
+
       let result = try await providerSignInResult(from: anchor)
 
       guard let identityToken = result.user.idToken?.tokenString else {
@@ -53,6 +53,7 @@ struct GoogleAuthenticationClient: GooglePresentingAuthenticating {
         throw GoogleAuthenticationError.canceled
       }
 
+      FailedRequests.shared.heard(.google, error)
       throw error
     }
   }

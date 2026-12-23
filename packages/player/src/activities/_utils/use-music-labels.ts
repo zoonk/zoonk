@@ -1,10 +1,11 @@
-"use client";
-
+import { type ChordQuality } from "@zoonk/core/library/activities/templates/_utils/music";
 import {
-  type ChordQuality,
   displayChordRoot,
+  displayChordSymbol,
   displayNoteName,
-} from "@zoonk/core/library/activities/templates/_utils/music";
+  displayStringName,
+  displaySungName,
+} from "@zoonk/core/library/activities/templates/_utils/note-names";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useExtracted } from "next-intl";
 
@@ -30,6 +31,12 @@ export function useNoteNames() {
   return { display, spoken };
 }
 
+/** What an open string is called, on the screen and read aloud. */
+export function useStringName() {
+  const locale = useAppLocale();
+  return (note: string): string => displayStringName(note, locale);
+}
+
 export function useChordName() {
   const t = useExtracted();
   const locale = useAppLocale();
@@ -49,4 +56,16 @@ export function useChordName() {
 
     return names[quality];
   };
+}
+
+export function useChordSymbol() {
+  const locale = useAppLocale();
+
+  return (root: string, quality: ChordQuality): string =>
+    displayChordSymbol({ locale, quality, root });
+}
+
+export function useSungName() {
+  const locale = useAppLocale();
+  return (note: string): string => displaySungName(note, locale);
 }

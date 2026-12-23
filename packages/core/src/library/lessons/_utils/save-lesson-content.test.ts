@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { DETECTOR_SCAN_PLOT } from "@zoonk/testing/fixtures/plot-visuals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -458,12 +457,9 @@ describe(saveLessonContent, () => {
     ).resolves.toMatchObject({ skillId: survivor.id });
   });
 
-  it("stores screens on the skill a merge moved the lesson to while the write waited for a plan", async () => {
+  it("stores screens on the skill a merge moved the lesson to while the write waited", async () => {
     const { lesson, skill: duplicate, workflowRunId } = await claimedLesson();
-    const [survivor, user] = await Promise.all([skillFixture(), userFixture()]);
-    const goal = await goalFixture({ userId: user.id });
-    const plan = await planFixture({ goalId: goal.id });
-    await planItemFixture({ lessonId: lesson.id, planId: plan.id });
+    const survivor = await skillFixture();
     const written = writtenTemperatureLesson().screens[3];
 
     const converted =
@@ -477,7 +473,7 @@ describe(saveLessonContent, () => {
     const released = Promise.withResolvers<null>();
 
     const merge = prisma.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT id FROM plans WHERE id = ${plan.id}::uuid FOR UPDATE`;
+      await tx.$queryRaw`SELECT id FROM skills WHERE id = ${duplicate.id}::uuid FOR UPDATE`;
       const [backend] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`;
       held.resolve(backend?.pid ?? 0);
       await released.promise;
@@ -498,7 +494,7 @@ describe(saveLessonContent, () => {
     });
 
     try {
-      await waitForBlockedStatement(pid, /FOR UPDATE OF plan/u);
+      await waitForBlockedStatement(pid, /FROM skills[\s\S]*FOR KEY SHARE/u);
     } finally {
       released.resolve(null);
       await merge;
@@ -535,14 +531,10 @@ describe(saveLessonContent, () => {
   it("rolls back publishing an answerable lesson without any linked skill", async () => {
     const workflowRunId = randomUUID();
 
-    const [lesson, user] = await Promise.all([
-      libraryLessonFixture({ contentRunId: workflowRunId, contentStatus: "running" }),
-      userFixture(),
-    ]);
-
-    const goal = await goalFixture({ userId: user.id });
-    const plan = await planFixture({ goalId: goal.id });
-    await planItemFixture({ lessonId: lesson.id, planId: plan.id });
+    const lesson = await libraryLessonFixture({
+      contentRunId: workflowRunId,
+      contentStatus: "running",
+    });
 
     await expect(
       saveLessonContent({
@@ -559,10 +551,6 @@ describe(saveLessonContent, () => {
     await expect(
       prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
     ).resolves.toMatchObject({ contentStatus: "running" });
-
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      sourceVersion: plan.sourceVersion,
-    });
   });
 
   it("keeps a staged version's numeric questions out of practice and checkpoints until it's published", async () => {

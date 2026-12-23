@@ -1,6 +1,7 @@
 import { conversationReviewRuns } from "@/lib/conversation-review-runs";
 import { writeConversationFeedback } from "@zoonk/ai/tasks/language/conversation-feedback";
 import { checkConversationObjectives } from "@zoonk/ai/tasks/language/conversation-objectives";
+import { GEMINI_LIVE_MODEL } from "@zoonk/ai/tasks/language/gemini-live/gemini-live-model";
 import { generateSpeakingMockScenario } from "@zoonk/ai/tasks/language/speaking-mock-scenario";
 import { scoreSpeaking } from "@zoonk/ai/tasks/language/speaking-score";
 import { extractMemoryFacts } from "@zoonk/ai/tasks/memory/memory-extraction";
@@ -16,10 +17,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
 import { conversationReviewWorkflow } from "./conversation-review-workflow";
 
-vi.mock("@zoonk/ai/tasks/language/live-call-session", () => ({
-  createLiveCallSession: vi.fn(),
-  hangUpLiveCallSession: vi.fn(),
-  isLiveCallAvailable: vi.fn(() => true),
+vi.mock("@zoonk/ai/tasks/language/gemini-live/gemini-live-session", () => ({
+  closeGeminiLiveSession: vi.fn(async () => "ended"),
+  createGeminiLiveSession: vi.fn(),
+  isGeminiLiveAvailable: vi.fn(() => true),
 }));
 
 vi.mock("@zoonk/ai/tasks/language/conversation-feedback", () => ({
@@ -117,6 +118,7 @@ async function liveCall() {
       costMicros: 122_500,
       deadlineAt: new Date(startedAt.getTime() + 120_000),
       heldSeconds: 120,
+      liveModel: GEMINI_LIVE_MODEL,
       providerSessionId: `live_${crypto.randomUUID()}`,
       startedAt,
       state: "live",
@@ -145,12 +147,7 @@ describe(conversationReviewWorkflow, () => {
 
     vi.mocked(checkConversationObjectives)
       .mockReset()
-      .mockResolvedValue(
-        modelAnswer({
-          goodbye: false,
-          met: [{ label: "Is it available?", learnerWords: "It is available?" }],
-        }),
-      );
+      .mockResolvedValue(modelAnswer({ goodbye: false, met: ["Is it available?"] }));
   });
 
   it("[3] retries a review that failed once and settles the call once", async () => {
@@ -310,6 +307,7 @@ describe(conversationReviewWorkflow, () => {
           costMicros: 122_500,
           deadlineAt: new Date(startedAt.getTime() + 120_000),
           heldSeconds: 120,
+          liveModel: GEMINI_LIVE_MODEL,
           providerSessionId: `live_${crypto.randomUUID()}`,
           startedAt,
           state: "live",

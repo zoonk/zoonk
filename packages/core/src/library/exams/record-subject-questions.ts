@@ -3,7 +3,6 @@ import { prisma } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getExamBlueprintCacheTag } from "../../cache/tags";
 import { formatExamName } from "../../exams/exam-name";
-import { lockPlanBlueprintWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { type ExamStructure, examEditionSchema, examStructureSchema } from "./blueprint-contract";
 import { needsPastQuestions } from "./subject-questions";
 import { requireExamWording } from "./words/exam-publication";
@@ -84,9 +83,7 @@ export async function recordSubjectQuestions({
     subjects: counted,
   };
 
-  await writePlanInputs(async (tx) => {
-    await lockPlanBlueprintWrite(tx, examBlueprintId);
-
+  await prisma.$transaction(async (tx) => {
     await tx.$executeRaw`
       UPDATE exam_blueprints
       SET structure = jsonb_set(structure, '{pastQuestions}', ${JSON.stringify(pastQuestions)}::jsonb),

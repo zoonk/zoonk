@@ -1,6 +1,5 @@
-import { type CodeCheckResult, scoreWithCodeChecks } from "@/lib/code-checked-score";
 import { isAboveBand } from "@/lib/course-levels";
-import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
+import { type CodeCheckResult, type TaskCodeChecks } from "@/lib/types";
 import { findLateOutcome } from "@zoonk/ai/tasks/curriculum/_utils/bounded-graph-checks";
 import {
   buildsBoundedPath,
@@ -658,7 +657,6 @@ function checkGraph({
         ...cases.failures.map((check) => check.criterion),
       ]),
     ],
-    judgedOutput: output,
     passed: checks.length + cases.total - failing.size - cases.failures.length,
     problems: [
       ...problems.map((problem) => problem.problem),
@@ -675,12 +673,4 @@ export const checkSkillGraphOutput: TaskCodeChecks = ({ output, testCase }) =>
     expected: testCase.expected as SkillGraphExpected | undefined,
     input: testCase.userInput as SkillGraphCase,
     output,
-  });
-
-export const scoreSkillGraph: TaskScorer = ({ criteria, output, testCase }) =>
-  scoreWithCodeChecks({
-    check: (value) => checkSkillGraphOutput({ output: value, testCase }),
-    criteria,
-    output,
-    testCase,
   });

@@ -1,3 +1,4 @@
+import { mistakeRuleSchema } from "@zoonk/core/language/patterns/pattern-contract";
 import { practiceDraftSchema } from "@zoonk/core/lesson-player/lesson-place-contract";
 import { activityAnswerSchema } from "@zoonk/core/library/activities/activity-answer-schema";
 import { trueFalseLabelsSchema } from "@zoonk/core/library/exams/true-false-labels";
@@ -97,6 +98,12 @@ export const mistakeListResponseSchema = z
     }),
     data: z.array(mistakeSchema),
     pagination: paginationSchema,
+    rules: z
+      .array(mistakeRuleSchema)
+      .meta({
+        description:
+          "What several of these mistakes have in common, newest first, with the mistakes under each. Mistake practice teaches a rule and asks new questions on it before them",
+      }),
     trueFalseLabels: trueFalseLabelsSchema.meta({
       description:
         "How true-or-false answers read: the goal's exam's with `goalId`, `trueFalse` without one",

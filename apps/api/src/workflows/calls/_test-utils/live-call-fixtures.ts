@@ -1,4 +1,4 @@
-import { LIVE_CONVERSATION_MODEL } from "@zoonk/ai/tasks/language/live-conversation-models";
+import { GEMINI_LIVE_MODEL } from "@zoonk/ai/tasks/language/gemini-live/gemini-live-model";
 import { auth } from "@zoonk/auth";
 import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
@@ -29,7 +29,7 @@ export async function authenticatedCallFixture() {
       kind: "practice",
       language: "pt",
       level: "A2",
-      liveModel: LIVE_CONVERSATION_MODEL,
+      liveModel: GEMINI_LIVE_MODEL,
       minutes: 1,
       scenario: RENTING_SCENARIO,
       targetLanguage: "en",

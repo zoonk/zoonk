@@ -34,7 +34,7 @@ async function CollectionContent() {
       <>
         <CollectionBar />
         <AuthGatePage
-          description={t("Glasses for your buddy and a medal for every challenge you win.")}
+          description={t("Glasses for your buddy and a medal each time you beat the Trickster.")}
           next="/collection"
           title={t("Collection")}
         />

@@ -4,6 +4,7 @@ import { boardModes } from "./board-modes";
 import { combinationGridModes } from "./combination-grid-modes";
 import { budget, receipt } from "./fill-table";
 import { patternTesterModes } from "./pattern-tester-modes";
+import { playModes } from "./play";
 import { repotting } from "./repotting";
 import { indicators, response, rods } from "./scene";
 
@@ -236,6 +237,7 @@ export const engineModeFixtures = {
     },
   },
   patternTester: patternTesterModes,
+  play: playModes,
   randomSimulation: {
     sampling: {
       check: reasonedChoice("Asking 4 times the people makes the margin of error…", [

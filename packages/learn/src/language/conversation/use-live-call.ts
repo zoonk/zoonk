@@ -5,7 +5,7 @@ import {
   type LanguageConversationObjectiveCheckInput,
   type LanguageConversationView,
 } from "@zoonk/core/language/conversations/conversation-contract";
-import { type RefObject, useCallback, useState } from "react";
+import { type RefObject, useCallback, useRef, useState } from "react";
 import { type CallLimit } from "../../_components/help-limit-notice";
 import { type MicrophoneProblem } from "../../speech/use-voice-recorder";
 import { type CallLength } from "./live-call-clock";
@@ -21,6 +21,7 @@ import { type ReplyGapEvent } from "./live-call-report";
 import { type LiveCallSession } from "./live-call-session";
 import { type CallSoFar } from "./live-call-so-far";
 import { type SpeechSample } from "./speech-activity";
+import { NO_SPOKEN_TIME, countHeardWords, hearSample } from "./spoken-time";
 import { type CallConnectionActions, useCallConnection } from "./use-call-connection";
 import { useCallFinish, useCallMute, useCallPhase, useTypedReplies } from "./use-call-controls";
 import { useCallEnding } from "./use-call-ending";
@@ -41,85 +42,78 @@ export type LiveCallActions = CallConnectionActions & {
 function useLearnerInput({
   dispatch,
   mutedRef,
-  onLearnerTurn,
+  onLearnerWords,
   record,
 }: {
   dispatch: (event: CallEndingEvent) => void;
   mutedRef: RefObject<boolean>;
-  onLearnerTurn: () => void;
+  onLearnerWords: () => void;
   record: (event: ReplyGapEvent) => void;
 }) {
-  const hear = useCallback(
-    ({ at, speaking, voiced }: SpeechSample) => {
-      const muted = mutedRef.current;
-      dispatch({ at, speaking: speaking && !muted, type: "speech" });
+  const spoken = useRef(NO_SPOKEN_TIME);
 
-      if (voiced && !muted) {
+  const hear = useCallback(
+    (sample: SpeechSample) => {
+      const { at } = sample;
+      const speaking = sample.speaking && !mutedRef.current;
+      const voiced = sample.voiced && !mutedRef.current;
+      spoken.current = hearSample(spoken.current, { at, speaking, voiced });
+      dispatch({ at, speaking, type: "speech" });
+
+      if (voiced) {
         record({ at, type: "voice" });
       }
     },
     [dispatch, mutedRef, record],
   );
 
+  const onWords = useCallback(() => {
+    spoken.current = countHeardWords(spoken.current);
+    onLearnerWords();
+  }, [onLearnerWords]);
+
   const onSent = useCallback(() => {
-    onLearnerTurn();
+    onLearnerWords();
     record({ type: "cue" });
     dispatch({ at: Date.now(), type: "sent" });
-  }, [dispatch, onLearnerTurn, record]);
+  }, [dispatch, onLearnerWords, record]);
 
   const onTyping = useCallback(() => dispatch({ at: Date.now(), type: "typing" }), [dispatch]);
+  const getSpokenMs = useCallback(() => spoken.current.spokenMs, []);
 
-  return { hear, onSent, onTyping };
+  /** What the microphone heard while the call rang wasn't said on it. */
+  const onLive = useCallback(() => {
+    spoken.current = NO_SPOKEN_TIME;
+  }, []);
+
+  return { getSpokenMs, hear, onLive, onSent, onTyping, onWords };
 }
 
 function useLiveCallEvents({
   begin,
-  endAtDeadline,
-  fail,
-  objectives,
+  onLive,
+  onTurnEnded,
   report,
   ...events
-}: {
-  begin: (session: LiveCallSession, length: CallLength) => void;
-  endAtDeadline: () => void;
-  fail: (error: LiveCallError) => void;
-  objectives: {
-    onCharacterTurn: (startMs: number) => void;
-    onLearnerTurn: (startMs?: number) => void;
-  };
-  report: CallReport;
-} & Pick<
+}: { onLive: () => void; onTurnEnded: () => Promise<void>; report: CallReport } & Omit<
   Parameters<typeof useCallEvents>[0],
-  | "dispatch"
-  | "phaseRef"
-  | "sendWaitingReplies"
-  | "sessionRef"
-  | "setPhase"
-  | "turnsRef"
-  | "updateTurns"
+  "onCharacterWords" | "onTurnEnded"
 >) {
-  const { onCharacterTurn, onLearnerTurn } = objectives;
-
   return useCallEvents({
     ...events,
     begin: useCallback(
       (created: LiveCallSession, length: CallLength) => {
         report.live();
+        onLive();
         begin(created, length);
       },
-      [begin, report],
+      [begin, onLive, report],
     ),
-    hangUp: endAtDeadline,
-    onCharacterTurn: useCallback(
-      ({ at, startMs }: { at: number; startMs: number }) => {
-        onCharacterTurn(startMs);
-        report.record({ at, type: "character" });
-      },
-      [onCharacterTurn, report],
+    onCharacterWords: useCallback(
+      (at: number) => report.record({ at, type: "character" }),
+      [report],
     ),
-    onClosedEarly: useCallback(() => fail("connect"), [fail]),
-    onDelegation: useCallback(() => report.record({ type: "delegation" }), [report]),
-    onLearnerTurn,
+    onTurnEnded: useCallback(() => void onTurnEnded(), [onTurnEnded]),
   });
 }
 
@@ -180,6 +174,7 @@ export function useLiveCall({
     onResult: ending.checked,
   });
 
+  const { metLabels } = objectives;
   const liveSession = phase === "live" ? session : null;
   const { muted, mutedRef, toggleMute } = useCallMute(liveSession);
   const problem = useCallProblem({ phase, release, setPhase });
@@ -197,7 +192,7 @@ export function useLiveCall({
   const input = useLearnerInput({
     dispatch: ending.dispatch,
     mutedRef,
-    onLearnerTurn: objectives.onLearnerTurn,
+    onLearnerWords: objectives.onLearnerWords,
     record: report.record,
   });
 
@@ -215,9 +210,10 @@ export function useLiveCall({
   const handleEvent = useLiveCallEvents({
     begin: ending.begin,
     dispatch: ending.dispatch,
-    endAtDeadline,
-    fail,
-    objectives,
+    hangUp: endAtDeadline,
+    onLearnerWords: input.onWords,
+    onLive: input.onLive,
+    onTurnEnded: objectives.onTurnEnded,
     phaseRef,
     report,
     sendWaitingReplies,
@@ -230,8 +226,6 @@ export function useLiveCall({
   const [microphoneProblem, setMicrophoneProblem] = useState<MicrophoneProblem | null>(null);
 
   const { cancelStart, start } = useConnectCall({
-    endAtDeadline,
-    endedByServer: connection.endedByServer,
     fail,
     handleEvent,
     hear: input.hear,
@@ -247,10 +241,14 @@ export function useLiveCall({
     tappedAudio,
   });
 
-  const { metLabels } = objectives;
   const live = ending.callLength !== null;
 
-  const getCallSoFar = useCallback(() => carry({ live, metLabels }), [carry, live, metLabels]);
+  const { getSpokenMs } = input;
+
+  const getCallSoFar = useCallback(
+    () => carry({ live, metLabels, spokenMs: getSpokenMs() }),
+    [carry, getSpokenMs, live, metLabels],
+  );
 
   const finish = useCallFinish({ getCallSoFar, release, settle: connection.settle });
 

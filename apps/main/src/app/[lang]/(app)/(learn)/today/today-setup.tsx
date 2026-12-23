@@ -1,70 +1,13 @@
-import { readRevealedPlan } from "@/lib/goals/revealed-plan";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
 import { getGoalSetupHref } from "@/lib/public/public-hrefs";
-import { readReadyLessons } from "@/lib/ready-lessons/read-ready-lessons";
-import { getGoalsCacheTag, getLearningProfileCacheTag } from "@zoonk/core/cache/tags";
-import { getSession } from "@zoonk/core/users/get-session";
-import { getPathOnboarding } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { Page } from "@zoonk/learn/_components/page";
 import { TitleBuddy, TodayPageHeader } from "@zoonk/learn/today/today-at-rest";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { getExtracted } from "next-intl/server";
-import { cacheTag } from "next/cache";
+import { loadGoalSetup } from "../_components/load-goal-setup";
 import { LazyTodayPreparingClient } from "./lazy-today-client";
-import { LazyTodayReveal } from "./lazy-today-reveal";
-
-/** Kept with the tab's prefetch, like Plan's stage; goal and profile writes expire it. */
-async function loadSetup(goalId: string) {
-  "use cache: private";
-
-  const session = await getSession();
-
-  if (!session) {
-    return null;
-  }
-
-  cacheTag(getGoalsCacheTag(session.user.id), getLearningProfileCacheTag(session.user.id));
-
-  const result = await getPathOnboarding({ goalId });
-
-  if (result.status !== "ready") {
-    return null;
-  }
-
-  const { onboarding } = result;
-
-  const {
-    canTailor,
-    firstLesson,
-    goal,
-    guide,
-    placement,
-    planReadiness,
-    planRevealed,
-    required,
-    steps,
-  } = onboarding;
-
-  const ready = planReadiness.ready && !planRevealed;
-
-  const [plan, readyLessons] = await Promise.all([
-    ready ? readRevealedPlan(goalId) : null,
-    readReadyLessons(goal.id),
-  ]);
-
-  return {
-    firstLesson,
-    goal,
-    guide,
-    plan,
-    questionsLeft: canTailor,
-    readyLessons,
-    required: required.length > 0,
-    test: steps[0] === "placement" && placement?.mode === "resume" ? placement : null,
-    userId: session.user.id,
-  };
-}
+import { TodayReveal } from "./today-reveal";
 
 /** Setup left halfway, such as a test or a required answer, leads back to it. */
 async function TodaySetupLeft({
@@ -95,7 +38,7 @@ async function TodaySetupLeft({
 }
 
 export async function TodaySetup({ banner, goalId }: { banner: React.ReactNode; goalId: string }) {
-  const [t, setup] = await Promise.all([getExtracted(), loadSetup(goalId)]);
+  const [t, setup] = await Promise.all([getExtracted(), loadGoalSetup(goalId)]);
 
   if (!setup) {
     return null;
@@ -128,7 +71,7 @@ export async function TodaySetup({ banner, goalId }: { banner: React.ReactNode; 
 
   if (plan) {
     return (
-      <LazyTodayReveal
+      <TodayReveal
         banner={banner}
         goal={{ displayName: goal.displayName, id: goal.id, kind: goal.kind }}
         guide={guide}

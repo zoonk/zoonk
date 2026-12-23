@@ -104,9 +104,6 @@ sealed interface AppRoute : NavKey {
     @Serializable
     data object Preferences : AppRoute
 
-    @Serializable
-    data object Memory : AppRoute
-
     /** Settings' Privacy page; [Privacy] is the policy on the web. */
     @Serializable
     data object PrivacySettings : AppRoute
@@ -116,9 +113,6 @@ sealed interface AppRoute : NavKey {
 
     @Serializable
     data object AboutYou : AppRoute
-
-    @Serializable
-    data object HowYouLearn : AppRoute
 
     /** [fromToday]: asked by Today's row, so it offers Skip and its answer leads back there. */
     @Serializable
@@ -197,8 +191,9 @@ sealed interface AppRoute : NavKey {
 
     /**
      * [tailor] asks every setup question still ahead, also once lesson 1 was started. [personalize] opens on the questions:
-     * the learner chose Personalize on the overview before the goal was made, so it isn't shown again. [reveal] shows the
-     * plan's reveal though the plan already counts as seen, as lesson 1's "See plan" leads.
+     * the learner chose Personalize on the overview before the goal was made, or started a shared plan, whose lessons they
+     * already saw, so the overview isn't shown. [reveal] shows the plan's reveal though the plan already counts as seen, as
+     * lesson 1's "See plan" leads.
      */
     @Serializable
     data class GoalSetup(
@@ -249,9 +244,6 @@ sealed interface AppRoute : NavKey {
         val blockId: String,
     ) : AppRoute
 
-    @Serializable
-    data object Logbook : AppRoute
-
     /**
      * `firstAnswer` is the option a visitor picked on the lesson's public page, checked as the first step.
      * `fromCatalog`: opened from a public catalog page, so a guest's lesson ends with "Build my plan"; opened
@@ -297,14 +289,6 @@ sealed interface AppRoute : NavKey {
         val sessionId: String? = null,
     ) : AppRoute
 
-    /** Opened from its row on Today, the drill names its day's [sessionId], whose next stop its end leads to. */
-    @Serializable
-    data class Pattern(
-        val patternId: String,
-        val sessionId: String? = null,
-        val blockId: String? = null,
-    ) : AppRoute
-
     /**
      * `/test-out/{testOutId}`: a test-out's sitting. An offer's tap opens it by what it covers instead, a [chapterId] or a
      * language [level], which starts it (or goes on with the open one of that scope).
@@ -341,7 +325,6 @@ sealed interface AppRoute : NavKey {
     data class Challenge(
         val planItemId: String,
         val sessionId: String? = null,
-        val blockId: String? = null,
     ) : AppRoute
 
     @Serializable
@@ -534,8 +517,7 @@ val AppRoute.presentation: Presentation
             AppRoute.Certificates, is AppRoute.Certificate, is AppRoute.ClaimedCertificates,
             -> Presentation.Push
 
-            AppRoute.Settings, AppRoute.Preferences, AppRoute.Memory, AppRoute.Reminders, AppRoute.Profile, AppRoute.AboutYou,
-            AppRoute.HowYouLearn,
+            AppRoute.Settings, AppRoute.Preferences, AppRoute.Reminders, AppRoute.Profile, AppRoute.AboutYou,
             is AppRoute.ProfileQuestionEdit, AppRoute.PrivacySettings,
             AppRoute.Subscription, AppRoute.Help, AppRoute.Licenses,
             -> Presentation.Section(AppSection.Settings)
@@ -551,8 +533,8 @@ val AppRoute.presentation: Presentation
             is AppRoute.StartGoal, is AppRoute.GoalSetup, is AppRoute.CourseStart,
             -> Presentation.Section(AppSection.Onboarding)
 
-            is AppRoute.Session, is AppRoute.QuestionBlock, AppRoute.Logbook, is AppRoute.Lesson,
-            is AppRoute.MistakePractice, is AppRoute.Pattern, is AppRoute.TestOut,
+            is AppRoute.Session, is AppRoute.QuestionBlock, is AppRoute.Lesson,
+            is AppRoute.MistakePractice, is AppRoute.TestOut,
             is AppRoute.FocusTest, is AppRoute.PlacementTest, is AppRoute.LevelTest, is AppRoute.Challenge,
             is AppRoute.Checkpoint, is AppRoute.Essay, is AppRoute.WritingAnswer, is AppRoute.Mock, is AppRoute.MindMap,
             is AppRoute.MindMapStudy, is AppRoute.OwnMindMap, is AppRoute.PublicMindMap, is AppRoute.SharedMindMap,
@@ -578,13 +560,13 @@ val AppRoute.requirement: Requirement
 
             // Main's Plan without a goal offers its own goal box; every learner can make mind maps of their own.
             is AppRoute.Plan, is AppRoute.MindMaps, is AppRoute.OwnMindMap,
-            is AppRoute.Buddy, AppRoute.Collection, AppRoute.Memory, AppRoute.PrivacySettings,
+            is AppRoute.Buddy, AppRoute.Collection, AppRoute.PrivacySettings,
             AppRoute.Reminders, AppRoute.Profile,
-            AppRoute.AboutYou, AppRoute.HowYouLearn, is AppRoute.ProfileQuestionEdit, AppRoute.Statistics,
+            AppRoute.AboutYou, is AppRoute.ProfileQuestionEdit, AppRoute.Statistics,
             AppRoute.StatsLevel, AppRoute.StatsEnergy, AppRoute.StatsActivity, AppRoute.StatsScore,
             AppRoute.StatsPatterns, is AppRoute.GoalSetup,
-            is AppRoute.Session, is AppRoute.QuestionBlock, AppRoute.Logbook,
-            AppRoute.Mistakes, is AppRoute.Lessons, is AppRoute.MistakePractice, is AppRoute.Pattern, is AppRoute.Challenge,
+            is AppRoute.Session, is AppRoute.QuestionBlock,
+            AppRoute.Mistakes, is AppRoute.Lessons, is AppRoute.MistakePractice, is AppRoute.Challenge,
             is AppRoute.Checkpoint, is AppRoute.Essay, is AppRoute.WritingAnswer, is AppRoute.Mock, is AppRoute.Pronunciation,
             is AppRoute.Call, is AppRoute.Conversation, is AppRoute.Explain,
             AppRoute.Certificates, is AppRoute.Certificate, is AppRoute.ClaimedCertificates, is AppRoute.MissionDone,

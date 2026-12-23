@@ -46,7 +46,7 @@ const CLOSING_STEP =
 
 /** The app's typed-reply cue: its text, then the reply quoted so it reads as data. */
 function toTypedReplyCue(cue: LiveCallCue, reply: string): LiveCallCue {
-  return { channel: cue.channel, text: `${cue.text}${JSON.stringify(reply)}` };
+  return `${cue}${JSON.stringify(reply)}`;
 }
 
 function characterTurn(text: string): CallTurn {

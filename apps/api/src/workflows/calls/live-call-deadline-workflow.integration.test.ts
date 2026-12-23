@@ -1,5 +1,6 @@
 import { waitForSleep } from "@workflow/vitest";
-import { hangUpLiveCallSession } from "@zoonk/ai/tasks/language/live-call-session";
+import { GEMINI_LIVE_MODEL } from "@zoonk/ai/tasks/language/gemini-live/gemini-live-model";
+import { closeGeminiLiveSession } from "@zoonk/ai/tasks/language/gemini-live/gemini-live-session";
 import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
@@ -7,10 +8,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getRun, start } from "workflow/api";
 import { liveCallDeadlineWorkflow } from "./live-call-deadline-workflow";
 
-vi.mock("@zoonk/ai/tasks/language/live-call-session", () => ({
-  createLiveCallSession: vi.fn(),
-  hangUpLiveCallSession: vi.fn(),
-  isLiveCallAvailable: vi.fn(() => true),
+vi.mock("@zoonk/ai/tasks/language/gemini-live/gemini-live-session", () => ({
+  closeGeminiLiveSession: vi.fn(),
+  connectGeminiLiveSession: vi.fn(),
+  createGeminiLiveSession: vi.fn(),
+  isGeminiLiveAvailable: vi.fn(() => true),
 }));
 
 const HELD_SECONDS = 60;
@@ -26,6 +28,7 @@ async function liveConnection() {
       costMicros: 72_500,
       deadlineAt: new Date(startedAt.getTime() + MS_PER_HOUR),
       heldSeconds: HELD_SECONDS,
+      liveModel: GEMINI_LIVE_MODEL,
       providerSessionId,
       startedAt,
       state: "live",
@@ -48,10 +51,10 @@ async function liveConnection() {
 
 describe(liveCallDeadlineWorkflow, () => {
   beforeEach(() => {
-    vi.mocked(hangUpLiveCallSession).mockReset();
+    vi.mocked(closeGeminiLiveSession).mockReset().mockResolvedValue("ended");
   });
 
-  it("[1] sleeps until the deadline, then hangs the call up and settles it", async () => {
+  it("[1] sleeps until the deadline, then settles the call", async () => {
     const connection = await liveConnection();
 
     const run = await start(liveCallDeadlineWorkflow, [
@@ -60,12 +63,12 @@ describe(liveCallDeadlineWorkflow, () => {
 
     const sleepId = await waitForSleep(run);
 
-    expect(hangUpLiveCallSession).not.toHaveBeenCalled();
+    expect(closeGeminiLiveSession).not.toHaveBeenCalled();
 
     await getRun(run.runId).wakeUp({ correlationIds: [sleepId] });
     await run.returnValue;
 
-    expect(hangUpLiveCallSession).toHaveBeenCalledExactlyOnceWith(connection.providerSessionId);
+    expect(closeGeminiLiveSession).toHaveBeenCalledExactlyOnceWith(connection.providerSessionId);
 
     await expect(
       prisma.liveCallConnection.findUniqueOrThrow({ where: { id: connection.id } }),
@@ -76,21 +79,27 @@ describe(liveCallDeadlineWorkflow, () => {
     ).resolves.toMatchObject({ seconds: expect.any(Number) });
   });
 
-  it("[1] ends a call whose hangup OpenAI didn't confirm without trying again", async () => {
+  it("[1] asks again about a call an app still holds, and settles it once that app is gone", async () => {
     const connection = await liveConnection();
-    vi.mocked(hangUpLiveCallSession).mockRejectedValueOnce(new Error("OpenAI is unavailable"));
+    vi.mocked(closeGeminiLiveSession).mockResolvedValueOnce("held");
 
     const run = await start(liveCallDeadlineWorkflow, [
       { connectionId: connection.id, deadlineAt: connection.deadlineAt },
     ]);
 
-    await getRun(run.runId).wakeUp({ correlationIds: [await waitForSleep(run)] });
-    await run.returnValue;
-
-    expect(hangUpLiveCallSession).toHaveBeenCalledOnce();
+    const deadline = await waitForSleep(run);
+    await getRun(run.runId).wakeUp({ correlationIds: [deadline] });
+    await vi.waitFor(() => expect(closeGeminiLiveSession).toHaveBeenCalledOnce());
 
     await expect(
       prisma.liveCallConnection.findUniqueOrThrow({ where: { id: connection.id } }),
-    ).resolves.toMatchObject({ endReason: "deadline", endUnconfirmed: true, state: "ended" });
+    ).resolves.toMatchObject({ state: "live" });
+
+    await getRun(run.runId).wakeUp({ correlationIds: [await waitForSleep(run)] });
+    await run.returnValue;
+
+    await expect(
+      prisma.liveCallConnection.findUniqueOrThrow({ where: { id: connection.id } }),
+    ).resolves.toMatchObject({ endReason: "deadline", state: "ended" });
   });
 });

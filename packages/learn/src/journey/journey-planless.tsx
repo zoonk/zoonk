@@ -13,7 +13,7 @@ import { GoalOnlyMenu } from "./journey-menu";
 import { PlanHeader } from "./plan-header";
 import { ResumeGoalBar } from "./resume-goal-bar";
 
-function PlanlessHeader({
+export function PlanlessHeader({
   goalStatus,
   goalTitle,
 }: {
@@ -67,14 +67,9 @@ function JourneyInSetup({
         <div aria-hidden="true" className="flex h-20 max-w-sm items-center">
           <StopsLine label="" onward stops={COMING_STOPS} />
         </div>
-        <div className="flex flex-col gap-1">
-          <h2 className="text-xl font-semibold tracking-tight text-balance" id={SETUP_TITLE_ID}>
-            {goalTitle}
-          </h2>
-          <p className="text-muted-foreground text-sm">
-            {t("Your lessons show here once your plan is ready.")}
-          </p>
-        </div>
+        <h2 className="text-xl font-semibold tracking-tight text-balance" id={SETUP_TITLE_ID}>
+          {goalTitle}
+        </h2>
       </PageSection>
 
       {goalStatus.status === "paused" ? (

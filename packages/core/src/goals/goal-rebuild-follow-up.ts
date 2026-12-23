@@ -107,11 +107,9 @@ async function oweRebuild({
 export async function oweGoalCurriculumRebuild({
   db,
   goal,
-  repair,
 }: {
   db: TransactionClient;
   goal: Pick<Goal, "id" | "userId">;
-  repair?: boolean;
 }): Promise<void> {
   const pending = await readGoalRebuildRequest({ db, goal });
 
@@ -120,7 +118,7 @@ export async function oweGoalCurriculumRebuild({
     db,
     goal,
     otherChanges: true,
-    repair: repair || pending?.repair,
+    repair: pending?.repair,
   });
 }
 

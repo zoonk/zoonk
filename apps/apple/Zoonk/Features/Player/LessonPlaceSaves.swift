@@ -1,4 +1,4 @@
-import Foundation
+import UIKit
 
 /// Each window replaces only its own pending place. An older reply can remove only the exact
 /// snapshot it sent, even if a second player has since opened the lesson.
@@ -10,6 +10,9 @@ final class LessonPlaceSaves {
     let input: Components.Schemas.LessonPlaceInput
   }
 
+  /// How long a place that can wait stays only on this device.
+  private static let wait = Duration.seconds(10)
+
   private let visit = UUID()
   private let key: String
   private let defaults: UserDefaults
@@ -18,6 +21,8 @@ final class LessonPlaceSaves {
   private let api: LessonPlayerAPI
   private let lessonId: String
   private(set) var sending: Task<Void, Never>?
+  private var later: Task<Void, Never>?
+  private var sentAt: ContinuousClock.Instant?
 
   init?(
     lessonId: String, identity: AuthenticatedSession, cache: AppCache, api: LessonPlayerAPI,
@@ -74,11 +79,22 @@ final class LessonPlaceSaves {
     return kept
   }
 
-  func keep(_ place: LessonPlace, runId: String) {
+  /// `waits`: more places follow in a row, so the server gets only the latest every few seconds.
+  func keep(_ place: LessonPlace, runId: String, waits: Bool = false) {
     guard cache.session.authenticatedSession == identity else { return }
     let next = Pending(visit: visit, date: .now, input: .init(place: place, runId: runId))
     pending = pending.filter { $0.visit != visit } + [next]
-    send()
+
+    if waits, let sentAt, sentAt.duration(to: .now) < Self.wait {
+      later =
+        later
+        ?? Task {
+          try? await Task.sleep(until: sentAt + Self.wait, clock: .continuous)
+          if !Task.isCancelled { send() }
+        }
+    } else {
+      send()
+    }
   }
 
   func finished(runId: String) {
@@ -86,12 +102,30 @@ final class LessonPlaceSaves {
   }
 
   func send() {
+    later?.cancel()
+    later = nil
     guard sending == nil, !pending.isEmpty else { return }
+    var background = UIBackgroundTaskIdentifier.invalid
+    func endBackground() {
+      guard background != .invalid else { return }
+      UIApplication.shared.endBackgroundTask(background)
+      background = .invalid
+    }
+    // Leaving the app is when the latest place matters most to the learner's other devices.
+    background = UIApplication.shared.beginBackgroundTask(
+      withName: "Save place", expirationHandler: endBackground)
     sending = Task {
-      defer { sending = nil }
+      defer {
+        sending = nil
+        endBackground()
+      }
       var tried: [Pending] = []
-      while let next = pending.first(where: { !tried.contains($0) }) {
+      // A place kept while another was on its way goes next, unless it waits its turn.
+      while let next = pending.first(where: {
+        !tried.contains($0) && !(later != nil && $0.visit == visit)
+      }) {
         tried.append(next)
+        sentAt = .now
         let result = await cache.mutate(invalidating: [.userProgress], wrote: { $0 }) { current in
           guard current == identity else { throw CancellationError() }
           return try await api.updatePlace(

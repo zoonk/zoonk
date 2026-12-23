@@ -99,7 +99,7 @@ struct LeadReadout: View {
     Group {
       if let range = text.range(of: lead) {
         Text(
-          "\(Text(verbatim: String(text[..<range.lowerBound])).font(unitFont).foregroundStyle(.mutedForeground))\(Text(verbatim: lead))\(Text(verbatim: String(text[range.upperBound...])).font(unitFont).foregroundStyle(.mutedForeground))"
+          "\(Text(verbatim: String(text[..<range.lowerBound])).font(unitFont).tracking(0).foregroundStyle(.mutedForeground))\(Text(verbatim: lead))\(Text(verbatim: String(text[range.upperBound...])).font(unitFont).tracking(0).foregroundStyle(.mutedForeground))"
         )
       } else {
         BigQuantity.text(text, unitFont: unitFont)

@@ -787,7 +787,7 @@ internal fun SpokenAnswerView(
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 TargetText(spoken)
                 if (mode == SpokenMode.Speak && (!locked || state.phase == LessonPhase.Checking)) {
-                    SpeakCue(voice.recorder, checking = voice.checking || state.phase == LessonPhase.Checking)
+                    SpeakCue(voice, checking = state.phase == LessonPhase.Checking)
                 }
             }
         }

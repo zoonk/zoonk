@@ -117,16 +117,16 @@ describe(releaseSetAsideLesson, () => {
 
     const marked = await prisma.plan.findUniqueOrThrow({ where: { id: dependent.id } });
 
-    expect(marked.sourceVersion).toBe(dependent.sourceVersion + 1);
+    expect(marked.inputVersion).toBe(dependent.inputVersion + 1);
 
     await expect(
       prisma.plan.findUniqueOrThrow({ where: { id: unrelated.id } }),
-    ).resolves.toMatchObject({ sourceVersion: unrelated.sourceVersion });
+    ).resolves.toMatchObject({ inputVersion: unrelated.inputVersion });
 
     await releaseSetAsideLesson(lesson.id);
 
     await expect(
       prisma.plan.findUniqueOrThrow({ where: { id: dependent.id } }),
-    ).resolves.toMatchObject({ sourceVersion: marked.sourceVersion });
+    ).resolves.toMatchObject({ inputVersion: marked.inputVersion });
   });
 });

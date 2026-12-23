@@ -5,7 +5,7 @@ import { type PressGuard } from "../_utils/use-press-guard";
 
 type OnboardingHost =
   | { backHref: string; barEnd: ReactNode; kind: "page" }
-  | { header: ReactNode; kind: "section"; leads: boolean; titleClassName?: string }
+  | { header: ReactNode; kind: "section"; leads: boolean; titleClassName?: string; titled: boolean }
   | { backHref: string; kind: "task" };
 
 const OnboardingHostContext = createContext<OnboardingHost | null>(null);
@@ -27,8 +27,9 @@ export function OnboardingPage({
 }
 
 /**
- * `leads` makes the screen the page's subject, as Today's plan reveal is: its title is the page's
- * and its actions pin to the bottom, as on a page of its own. `titleClassName` hides the section's
+ * `leads` makes the screen the page's subject, as the plan's reveal is on Today and Plan: its
+ * actions pin to the bottom, as on a page of its own, and its title is the page's unless the header
+ * holds one (`titled`). `titleClassName` hides the section's
  * title where the page's own menu already says it.
  */
 export function OnboardingEmbedded({
@@ -36,14 +37,16 @@ export function OnboardingEmbedded({
   header,
   leads = false,
   titleClassName,
+  titled = false,
 }: {
   children: ReactNode;
   header: ReactNode;
   leads?: boolean;
   titleClassName?: string;
+  titled?: boolean;
 }) {
   return (
-    <OnboardingHostContext value={{ header, kind: "section", leads, titleClassName }}>
+    <OnboardingHostContext value={{ header, kind: "section", leads, titleClassName, titled }}>
       {children}
     </OnboardingHostContext>
   );

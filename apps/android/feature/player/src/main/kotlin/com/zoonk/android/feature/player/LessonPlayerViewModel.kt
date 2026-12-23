@@ -364,6 +364,9 @@ class LessonPlayerViewModel(
     /** By screen: a server-graded answer sent with no verdict back yet, so Check sends it again under the same attempt. */
     private val unverdicted = HashMap<String, Pair<LessonAnswer, UUID>>()
 
+    /** The place this device kept, for a lesson opened from a link: a start brings its own. */
+    private var keptPlace: LessonPlace? = null
+
     fun open(lesson: PlayableLesson) {
         val session = sessions.current
 
@@ -410,7 +413,9 @@ class LessonPlayerViewModel(
         val reading = day.read(session, work)
         // Written content is usable while admission runs; server work still waits for its run.
         openedAt = now()
+        keptPlace = null
         showLesson(lesson)
+        if (!activated) work.launch { showKeptPlace() }
         readExampleLines()
         work.launch {
             reading.join()
@@ -419,12 +424,20 @@ class LessonPlayerViewModel(
         if (activated) startRun()
     }
 
+    private suspend fun showKeptPlace() {
+        keptPlace = owner?.let { store.places.latest(drafts, it, lessonId) } ?: return
+        val opened = lesson?.takeIf { !activated && !acted } ?: return
+        showLesson(opened)
+        leaveOutUnanswerable(opening = true)
+    }
+
     private fun showLesson(lesson: PlayableLesson) {
+        val place = lesson.place.withPendingPractice(keptPlace, lesson.playedSteps.map(LessonStep::id))
         this.lesson = lesson
         mutableState.value =
             LessonPlayerState
                 .initial(lesson.id, lesson.playedSteps, now = openedAt)
-                .resume(lesson.resume.map(LibraryLessonRunAnswer::toRunAnswer), openedAt, lesson.place)
+                .resume(lesson.resume.map(LibraryLessonRunAnswer::toRunAnswer), openedAt, place)
                 .withFirstAnswer(openedAt)
     }
 
@@ -605,17 +618,25 @@ class LessonPlayerViewModel(
             state?.let { reduce(it, action, now()).recordPlace(it, action) }
         }
         val after = mutableState.value ?: return
-        if (after.localPlace != before?.localPlace) savePlace(after)
+        if (after.localPlace != before?.localPlace) savePlace(after, waits = action is LessonAction.PracticeEdit && action.waits)
         heldTake?.let { held -> if (after.currentStep?.id != held.stepId || after.phase != LessonPhase.Feedback) heldTake = null }
         if (after.completion?.status == CompletionStatus.Saving && before?.completion?.status != CompletionStatus.Saving) saveCompletion()
         keepWork(after.original ?: after)
     }
 
-    private fun savePlace(state: LessonPlayerState) {
+    /** A set that stopped has no more edits coming, so the place that waits its turn goes now. */
+    fun sendPlace() {
+        owner?.takeIf { it == sessions.current }?.let { store.places.sendNow(drafts, it, lessonId) }
+    }
+
+    private fun savePlace(
+        state: LessonPlayerState,
+        waits: Boolean = false,
+    ) {
         val place = state.localPlace ?: return
         val session = owner?.takeIf { it == sessions.current } ?: return
         val runId = admittedRunId ?: return
-        store.places.save(drafts, session, lessonId, LessonPlaceInput(place = place, runId = runId))
+        store.places.save(drafts, session, lessonId, LessonPlaceInput(place = place, runId = runId), waits)
     }
 
     /**
@@ -1147,7 +1168,7 @@ class LessonPlayerViewModel(
                         runClock(outcome.run)
                         val runId = outcome.run.runId
                         admittedRunId = runId
-                        mutableState.value?.let(::savePlace)
+                        mutableState.value?.let { savePlace(it) }
                         val hasHeld = heldDeviceVerdicts.isNotEmpty()
                         heldDeviceVerdicts.forEach { held -> unsaved.getOrPut(held.stepId) { mutableListOf() } += held.inRun(runId) }
                         heldDeviceVerdicts.clear()
@@ -1182,8 +1203,9 @@ class LessonPlayerViewModel(
 
     /** Null when the session that opened the lesson isn't current anymore. */
     private suspend fun start(runId: String?): StartOutcome? {
+        val shows = if (runId == null) ShownFailure.LessonNotOpened else ShownFailure.ChangeNotSaved
         val result =
-            cache.request { session ->
+            cache.request(shows = shows) { session ->
                 if (session != owner) return@request null
                 try {
                     val result = store.api.start(session, lessonId, studySessionId, runId, startsForGoalId)

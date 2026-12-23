@@ -16,7 +16,6 @@ const SCENES: Readonly<Record<FeatureSlug, ReactNode>> = {
       <Cast at={[80, 440, 200, 0]} layer={4} name="zu-proud" phone={[80, 390, 190, 0]} />
     </>
   ),
-  challenges: <Cast at={[0, 190, 350, 3]} name="trickster-sly" phone={[10, 180, 330, 3]} />,
   "conversation-practice": <Piece at={[25, 205, 300]} name="call" phone={[25, 195, 300]} />,
   "hands-on-practice": <Piece at={[25, 210, 300, 3]} name="piano" phone={[25, 200, 300, 3]} />,
   "mind-maps": <MapPiece at={[-40, 215, 420, -4]} id="percent" phone={[-30, 205, 400, -4]} />,
@@ -44,6 +43,7 @@ const SCENES: Readonly<Record<FeatureSlug, ReactNode>> = {
       <Cast at={[80, 410, 200, -4]} layer={4} name="zu-sleepy" phone={[80, 380, 190, -4]} />
     </>
   ),
+  trickster: <Cast at={[0, 190, 350, 3]} name="trickster-sly" phone={[10, 180, 330, 3]} />,
   "writing-feedback": (
     <Piece at={[25, 215, 300, -2]} name="writingResult" phone={[25, 205, 300, -2]} />
   ),

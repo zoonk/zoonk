@@ -242,9 +242,11 @@ final class TodayStore {
   }
 
   func stop(blockID: String) -> (stop: GoalStop, request: StopPlace)? {
-    guard let view, let stop = view.next.stops.first(where: { $0.blockId == blockID }) else {
-      return nil
-    }
+    stop { $0.blockId == blockID }
+  }
+
+  func stop(where matches: (GoalStop) -> Bool) -> (stop: GoalStop, request: StopPlace)? {
+    guard let view, let stop = view.next.stops.first(where: matches) else { return nil }
 
     return (stop, StopPlace(stop, goalID: view.goal.id))
   }

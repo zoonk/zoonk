@@ -1,7 +1,7 @@
 import { type TransactionClient } from "@zoonk/db";
 import { escapeLike } from "@zoonk/db/utils";
+import { lockPlans } from "../../../learner/_utils/mark-learner-changed";
 import { lockSourceBlueprint } from "../../../plans/_utils/plan-source-publication";
-import { lockPlanInputWrite } from "../../_utils/plan-input-write";
 
 export function inLanguage(language: string) {
   return [
@@ -11,27 +11,27 @@ export function inLanguage(language: string) {
   ];
 }
 
-export function lockExamLanguagePlans(
+/** For a write that renames parts of the exam in its learners' plans. Plans lock before the exam. */
+export async function lockExamPlans(
   tx: TransactionClient,
-  examBlueprintId: string,
-  language: string | (() => Promise<readonly string[]>),
-  planId?: string,
-) {
-  return lockPlanInputWrite({
-    loadPlanIds: async () => {
-      const languages = typeof language === "string" ? [language] : await language();
-
-      const plans = await tx.plan.findMany({
-        select: { id: true },
-        where: {
-          goal: { OR: languages.flatMap((locale) => inLanguage(locale)), examBlueprintId },
-          id: planId,
-        },
-      });
-
-      return plans.map((plan) => plan.id);
+  {
+    examBlueprintId,
+    languages,
+    planId,
+  }: { examBlueprintId: string; languages?: readonly string[]; planId?: string },
+): Promise<void> {
+  const plans = await tx.plan.findMany({
+    select: { id: true },
+    where: {
+      goal: { OR: languages?.flatMap((locale) => inLanguage(locale)), examBlueprintId },
+      id: planId,
     },
-    lockSources: () => lockSourceBlueprint(tx, examBlueprintId),
-    tx,
   });
+
+  await lockPlans(
+    tx,
+    plans.map((plan) => plan.id),
+  );
+
+  await lockSourceBlueprint(tx, examBlueprintId);
 }

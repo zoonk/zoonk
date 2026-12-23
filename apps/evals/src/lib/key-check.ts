@@ -23,7 +23,7 @@ const solvedSchema = z.object({
 
 export type KeySolve = { locators: string[]; output: string; prompt: string };
 
-export function keyFlawsFor(locators: string[] | undefined) {
+function keyFlawsFor(locators: string[] | undefined) {
   return locators?.length
     ? z.array(keyFlawSchema.extend({ itemLocator: z.enum(locators) }))
     : z.array(keyFlawSchema).length(0);

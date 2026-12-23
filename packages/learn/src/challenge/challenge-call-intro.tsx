@@ -6,15 +6,11 @@ import { StepCard } from "../_components/step-card";
 import { TaskMeta } from "../_components/task-meta";
 import { useFormatDuration } from "../_utils/time-format";
 import { useChallengeScreen } from "./challenge-context";
-import { IntroHeading, useRematchEyebrow } from "./challenge-intro-parts";
+import { IntroHeading } from "./challenge-intro-parts";
 
 export function CallIntro({ call }: { call: ChallengeCall }) {
   const t = useExtracted();
   const formatDuration = useFormatDuration();
-  const { challenge } = useChallengeScreen();
-  const rematch = useRematchEyebrow();
-  const weekly = challenge.kind === "weekly";
-  const eyebrow = weekly ? t("Conversation") : rematch;
 
   return (
     <StepCard>
@@ -24,7 +20,7 @@ export function CallIntro({ call }: { call: ChallengeCall }) {
             'A call in the language the learner studies. "Get your point across" means make yourself understood.',
           message: "A live call where you get your point across. Speak or type.",
         })}
-        eyebrow={eyebrow}
+        eyebrow={t("Conversation")}
         title={call.title ?? t("The unit’s call")}
       />
 
@@ -32,7 +28,6 @@ export function CallIntro({ call }: { call: ChallengeCall }) {
         facts={[
           t("{time} · Level {level}", { level: call.level, time: formatDuration(call.minutes) }),
         ]}
-        reward={challenge.reward.brainPower}
       />
     </StepCard>
   );

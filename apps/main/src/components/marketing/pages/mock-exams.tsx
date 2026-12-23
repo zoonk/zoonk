@@ -119,7 +119,7 @@ export async function getMockExamsPage(): Promise<FeaturePageContent> {
       },
       freeQuestion,
     ],
-    related: ["writing-feedback", "conversation-practice", "mistake-review", "challenges"],
+    related: ["writing-feedback", "conversation-practice", "mistake-review", "trickster"],
     statement: t.rich({
       description:
         "The Mock exams page's problem, then what a mock exam is for. <back> marks the first part, drawn lighter.",

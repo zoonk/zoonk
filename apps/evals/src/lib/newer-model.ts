@@ -3,10 +3,13 @@ import { GATEWAY_PRICES } from "@zoonk/ai/pricing/call-cost";
 /** How far behind on cost, wait or reader preference still counts as only slightly worse. */
 const SLIGHT_SHARE = 0.1;
 
-/** Keeps a gap of exactly the limit within it, whatever the order the numbers were added in. */
-export const ROUNDING = 1e-9;
+/** How many more outputs in 100 may miss: a miss in shared content reaches every learner. */
+const SLIGHT_MISSES_PER_100 = { private: 5, shared: 3 } as const;
 
-function releasedOn(model: string): string | undefined {
+/** Keeps a gap of exactly the limit within it, whatever the order the numbers were added in. */
+const ROUNDING = 1e-9;
+
+export function releasedOn(model: string): string | undefined {
   const [id = model] = model.split(/[:@]/u);
   return GATEWAY_PRICES.released[id];
 }
@@ -34,4 +37,15 @@ export function isNewerModel(model: string, rival: string): boolean {
 /** `more` is what the newer model costs, waits or trails by beyond the older one's `base`. */
 export function isAtMostSlight(more: number, base: number): boolean {
   return more <= base * SLIGHT_SHARE + ROUNDING;
+}
+
+/** `share` is how much larger the newer model's share of missed outputs is. */
+export function missesSlightlyMore({
+  distribution,
+  share,
+}: {
+  distribution: keyof typeof SLIGHT_MISSES_PER_100;
+  share: number;
+}): boolean {
+  return share * 100 <= SLIGHT_MISSES_PER_100[distribution] + ROUNDING;
 }

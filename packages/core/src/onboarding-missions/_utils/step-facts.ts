@@ -79,11 +79,8 @@ export async function loadEarnedSteps(
           AND lesson_kind IS DISTINCT FROM 'pronunciationReview'
           AND lesson_kind IS DISTINCT FROM ${CAPSULE_LEDGER_KIND})
       ) AS "review",
-      (
-        EXISTS (SELECT 1 FROM mistake_practice_rounds WHERE user_id = ${userId}::uuid
-          AND ended_at IS NOT NULL AND jsonb_array_length(steps) > 0)
-        OR EXISTS (SELECT 1 FROM events WHERE lesson_kind = 'patternDrill')
-      ) AS "mistakes",
+      EXISTS (SELECT 1 FROM mistake_practice_rounds WHERE user_id = ${userId}::uuid
+        AND ended_at IS NOT NULL AND jsonb_array_length(steps) > 0) AS "mistakes",
       EXISTS (SELECT 1 FROM events WHERE kind = 'checkpoint'
         AND lesson_kind IN ('boss', 'finalBoss')) AS "challenge",
       EXISTS (SELECT 1 FROM study_goals WHERE kind = 'learn') AS "courseGoal",

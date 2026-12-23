@@ -1,388 +1,301 @@
 import Foundation
 
-/// When a call opens, checks on a quiet learner, says goodbye and hangs up: the rules main and
-/// Android run too, fed with what happened and when so they run on any clock.
-///
-/// GPT-Live has no end-of-turn or end-of-playback event, so the rules read the character's
-/// transcript fragments, the learner's microphone, transcripts and typing, and GPT-Live's
-/// acknowledgments of the cues. The hard stop (the server's deadline, past the talk time by the
-/// wrap-up) is the one ending that can cut a learner off: the others wait for the character's
-/// goodbye and a quiet moment after it.
+/// How a live call ends: main's `live-call-ending.ts`, with the same rules and test timelines on
+/// every platform. Google lets only the app end a call, and every text it's sent is answered aloud,
+/// so the app decides when the character says goodbye and when it hangs up. Times are milliseconds.
 struct LiveCallEnding {
   enum Reason: Equatable {
     /// The talk time ran out.
     case time
     /// Every goal was met.
     case done
-    /// The learner said goodbye and the character said it back.
+    /// The learner and the character already said goodbye, so no cue goes out.
     case goodbye
     /// The learner stayed quiet through a check-in.
     case quiet
   }
 
   enum Cue: Equatable {
-    case opening
-    case goodbye
-    case goodbyeDone
-    case checkIn
-    /// The latest objective check's note, which `LiveCall` holds.
-    case progress
+    case checkIn, goodbye
   }
 
-  enum Action: Equatable {
-    /// `whileLearnerSpeaks`: measured, a goodbye said aloud at once (commentary) made the character
-    /// talk over a learner who paused mid-answer; as quiet context (thinking) it waited for them.
-    case send(Cue, whileLearnerSpeaks: Bool = false)
+  enum Command: Equatable {
+    case send(Cue)
     /// Nil: the hard stop.
     case hangUp(Reason?)
   }
 
-  /// The setup's timings, in milliseconds.
+  enum Event: Equatable {
+    /// The character's turn: thinking, then speaking, until it finished what it had to say.
+    case turnStarted
+    case turnEnded
+    case characterSpoke
+    /// The learner's own words came back as a transcript: they spoke, a moment before.
+    case learnerHeard
+    /// A microphone sample, which already holds the hangover.
+    case speech(speaking: Bool)
+    case typing
+    case sent
+    /// A transcript check's answer for the transcript as it was at `snapshotAt`.
+    case checked(goodbye: Bool, allMet: Bool, snapshotAt: Int)
+    case tick
+  }
+
   typealias Timing = Components.Schemas.LiveCallTiming
 
-  /// The microphone counts as speaking this long after it last passed the speech threshold:
-  /// WebRTC's level is sampled, and short pauses between words stay one turn.
-  static let micHangover: TimeInterval = 1
+  /// `answered`: the learner spoke after it went out, so the character's next words may be for them.
+  private struct GoodbyeCue {
+    var answered = false
+    let sentAt: Int
+    let tries: Int
+  }
 
-  /// Measured over WebRTC: a cue's answer began 200 ms before its acknowledgment's `start_ms`.
-  /// Words from before the cue started earlier than this, since the cue waits for the character to
-  /// be quiet for `characterQuietMs`.
-  private static let goodbyeLeadMs = 500.0
+  private static let goodbyeTries = 2
 
-  private(set) var armed: Reason?
+  private(set) var reason: Reason?
+  private(set) var isCharacterSpeaking = false
+  private(set) var isLearnerSpeaking = false
+  private(set) var hasGreeted = false
+  private(set) var hasSpokenOutLoud = false
   private(set) var isGoodbyeSaid = false
 
   private let timing: Timing
-  private let liveAt: Date
-  private let talkEndsAt: Date
-  private let hardStopAt: Date
-  private var armedAt: Date?
-  private var lastCharacterAt: Date?
-  private var lastMicAt: Date?
-  /// The learner's own words came back as a transcript, about 1.5 s after they said them.
-  private var lastHeardAt: Date?
-  private var lastTypedAt: Date?
-  private var lastSentAt: Date?
-  private var openingAcknowledgedAt: Date?
-  private var openingRetried = false
-  private var cueSentAt: Date?
-  private var cueSends = 0
-  private var goodbyeFromMs: Double?
-  /// The latest start of the character's words heard after the goodbye cue, before its
-  /// acknowledgment came.
-  private var heardBeforeAcknowledgmentMs: Double?
-  /// The current quiet stretch starts here, when the last sound anyone made stopped: ahead of now
-  /// while someone is still making one.
-  private var silenceFrom: Date
-  private var checkedIn = false
-  private var isOver = false
-  private var isProgressDue = false
+  private let talkEndsAt: Int
+  private let hardStopAt: Int
+  private var activityAt: Int
+  private var armedAt: Int?
+  private var hasCheckedIn = false
+  private var hasEnded = false
+  private var goodbye: GoodbyeCue?
+  /// The character's turn is on: thinking or speaking.
+  private var isInTurn = true
+  private var learnerAt: Int?
+  private var quietFrom: Int
+  private var turnEndedAt: Int
+  private var typingAt: Int?
+  /// The last words either side said, heard or typed.
+  private var wordsAt: Int
 
-  init(timing: Timing, liveAt: Date, talkEndsAt: Date, hardStopAt: Date) {
+  /// The opening goes out as the call goes live, so the first turn is the character's.
+  init(timing: Timing, liveAt: Int, talkEndsAt: Int, hardStopAt: Int) {
     self.timing = timing
-    self.liveAt = liveAt
     self.talkEndsAt = talkEndsAt
     self.hardStopAt = hardStopAt
-    silenceFrom = liveAt
-  }
-
-  func isCharacterSpeaking(at now: Date) -> Bool {
-    isRecent(lastCharacterAt, at: now, within: seconds(timing.characterQuietMs))
-  }
-
-  /// The caller reports no microphone speech while muted.
-  func isLearnerSpeaking(at now: Date) -> Bool {
-    isRecent(lastMicAt, at: now, within: Self.micHangover)
+    activityAt = liveAt
+    quietFrom = liveAt
+    turnEndedAt = liveAt
+    wordsAt = liveAt
   }
 
   /// "Take your time." on screen: nobody has made a sound for a while.
-  func isQuietLong(at now: Date) -> Bool {
-    now.timeIntervalSince(silenceFrom) >= seconds(timing.quietHintMs)
+  func isQuietLong(at now: Int) -> Bool {
+    quietFor(at: now) >= timing.quietHintMs
   }
 
-  /// `startMs` places the fragment on the session's timeline, where acknowledgments are too.
-  mutating func characterSpoke(at now: Date, startMs: Double) {
-    lastCharacterAt = now
-
-    // The character's answer to its own check-in doesn't restart the stretch it checks in on.
-    if !checkedIn {
-      silenceFrom = max(silenceFrom, now.addingTimeInterval(seconds(timing.characterQuietMs)))
-    }
-
-    guard cueSentAt != nil else {
-      return
-    }
-
-    if let goodbyeFromMs {
-      isGoodbyeSaid = isGoodbyeSaid || startMs >= goodbyeFromMs - Self.goodbyeLeadMs
-    } else {
-      heardBeforeAcknowledgmentMs = max(heardBeforeAcknowledgmentMs ?? startMs, startMs)
-    }
+  /// A cue sent over anyone's words gets lost in the answer to them, so it waits for the floor.
+  func canSendCue(at now: Int) -> Bool {
+    let isTyping = typingAt.map { now - $0 < timing.characterQuietMs } ?? false
+    return !isInTurn && !isTyping && !hearsLearner(at: now)
   }
 
-  /// A microphone sample above the speech threshold.
-  mutating func learnerSpoke(at now: Date) {
-    lastMicAt = now
-    learnerActed(until: now.addingTimeInterval(Self.micHangover))
-  }
-
-  /// The learner's words came back as a transcript: they spoke, even when the microphone's level
-  /// missed a soft voice.
-  mutating func learnerHeard(at now: Date) {
-    lastHeardAt = now
-    learnerActed(until: now)
-  }
-
-  /// A key typed in the reply field.
-  mutating func learnerTyped(at now: Date) {
-    lastTypedAt = now
-    learnerActed(until: now)
-  }
-
-  /// A typed reply went out.
-  mutating func learnerSent(at now: Date) {
-    lastSentAt = now
-    lastTypedAt = nil
-    learnerActed(until: now)
-  }
-
-  mutating func openingAcknowledged(at now: Date) {
-    openingAcknowledgedAt = openingAcknowledgedAt ?? now
-  }
-
-  /// GPT-Live took a goodbye cue into its timeline at `startMs`: what the character says from
-  /// about there is the goodbye, and words heard just before the acknowledgment count too.
-  mutating func goodbyeAcknowledged(startMs: Double) {
-    guard cueSentAt != nil, goodbyeFromMs == nil else {
-      return
-    }
-
-    goodbyeFromMs = startMs
-
-    if let heardBeforeAcknowledgmentMs, heardBeforeAcknowledgmentMs >= startMs - Self.goodbyeLeadMs
-    {
-      isGoodbyeSaid = true
-    }
-  }
-
-  /// An objective check's answer for the transcript as it was at `snapshotAt`, with `hasNote` when
-  /// it brought a note for the character.
-  ///
-  /// A mutual goodbye leaves only the hang-up: an ending that already started keeps its reason and
-  /// skips its own goodbye, so the character doesn't say it twice, unless that cue already went
-  /// out. A goodbye the learner has talked past since the snapshot isn't the end.
-  mutating func checked(
-    at now: Date, snapshotAt: Date, goodbye: Bool, allGoalsMet: Bool, hasNote: Bool
-  ) {
-    if goodbye, !(lastLearnerAt.map { $0 > snapshotAt } ?? false) {
-      arm(.goodbye, at: now)
-
-      if cueSentAt == nil {
-        isGoodbyeSaid = true
-      }
-
-      return
-    }
-
-    guard armed == nil else {
-      return
-    }
-
-    if allGoalsMet {
-      arm(.done, at: now)
-    }
-
-    isProgressDue = isProgressDue || hasNote
-  }
-
-  /// What to do now. Call it after every event and on a steady tick.
-  mutating func advance(to now: Date) -> [Action] {
-    guard !isOver else {
+  mutating func step(_ event: Event, at now: Int) -> [Command] {
+    guard !hasEnded else {
       return []
     }
 
+    apply(event, at: now)
+
     if now >= hardStopAt {
-      isOver = true
+      hasEnded = true
       return [.hangUp(nil)]
     }
 
-    var actions: [Action] = []
-
-    // Before the opening retry: a call whose talk time is up doesn't greet again.
     if now >= talkEndsAt {
       arm(.time, at: now)
     }
 
-    if openingToRetry(at: now) {
-      actions.append(.send(.opening))
+    var commands: [Command] = []
+
+    if isCheckInDue(at: now) {
+      hasCheckedIn = true
+      commands.append(.send(.checkIn))
     }
 
-    if armed == nil {
-      let quiet = now.timeIntervalSince(silenceFrom)
-
-      if quiet >= seconds(timing.quietGoodbyeMs) {
-        arm(.quiet, at: now)
-      } else if !checkedIn, quiet >= seconds(timing.checkInMs) {
-        checkedIn = true
-        actions.append(.send(.checkIn))
-      }
+    if reason != nil, !isGoodbyeSaid, isGoodbyeDue(at: now) {
+      goodbye = GoodbyeCue(sentAt: now, tries: (goodbye?.tries ?? 0) + 1)
+      commands.append(.send(.goodbye))
     }
 
-    if let cue = goodbyeToSend(at: now) {
-      actions.append(.send(cue, whileLearnerSpeaks: isLearnerTalking(at: now)))
+    if isGoodbyeSaid, let reason, isGoodbyeOver(at: now) {
+      hasEnded = true
+      commands.append(.hangUp(reason))
     }
 
-    if sendsProgress(at: now) {
-      actions.append(.send(.progress))
-    }
-
-    if isGoodbyeSaid, isGoodbyeOver(at: now) {
-      isOver = true
-      actions.append(.hangUp(armed))
-    }
-
-    return actions
+    return commands
   }
 
-  @discardableResult
-  private mutating func arm(_ reason: Reason, at now: Date) -> Bool {
-    guard armed == nil else {
-      return false
+  private mutating func apply(_ event: Event, at now: Int) {
+    switch event {
+    case .turnStarted:
+      activityAt = now
+      isInTurn = true
+    case .characterSpoke:
+      activityAt = now
+      isCharacterSpeaking = true
+      hasGreeted = true
+      wordsAt = now
+    case .turnEnded:
+      endTurn(at: now)
+    case .speech(let speaking):
+      hearSpeech(speaking, at: now)
+    case .learnerHeard:
+      learnerActed(at: now)
+      goodbye?.answered = true
+      hasSpokenOutLoud = true
+      wordsAt = now
+    case .typing:
+      learnerActed(at: now)
+      typingAt = now
+      wordsAt = now
+    case .sent:
+      learnerActed(at: now)
+      goodbye?.answered = true
+      typingAt = nil
+      wordsAt = now
+    case .checked(let goodbye, let allMet, let snapshotAt):
+      check(goodbye: goodbye, allMet: allMet, snapshotAt: snapshotAt, at: now)
+    case .tick:
+      break
+    }
+  }
+
+  /// Only words or a sent reply answer the goodbye: sound or typing alone doesn't.
+  private mutating func learnerActed(at now: Int) {
+    activityAt = now
+    hasCheckedIn = false
+    learnerAt = now
+    quietFrom = max(quietFrom, now)
+  }
+
+  private mutating func hearSpeech(_ speaking: Bool, at now: Int) {
+    if speaking {
+      learnerActed(at: now)
+      hasSpokenOutLoud = true
+    } else if isLearnerSpeaking {
+      // The microphone's quiet starts as its hangover ends, the same moment on every platform.
+      quietFrom = max(quietFrom, now)
     }
 
-    armed = reason
+    isLearnerSpeaking = speaking
+  }
+
+  private mutating func endTurn(at now: Int) {
+    if let goodbye, isCharacterSpeaking,
+      !goodbye.answered || goodbye.tries == Self.goodbyeTries
+    {
+      isGoodbyeSaid = true
+    }
+
+    activityAt = now
+    isCharacterSpeaking = false
+    isInTurn = false
+    turnEndedAt = now
+
+    // The character's answer to its own check-in doesn't restart the stretch it checks in on.
+    if !hasCheckedIn {
+      quietFrom = now
+    }
+  }
+
+  private mutating func check(goodbye saidGoodbye: Bool, allMet: Bool, snapshotAt: Int, at now: Int)
+  {
+    if saidGoodbye, (learnerAt ?? snapshotAt) <= snapshotAt {
+      if reason == nil {
+        arm(.goodbye, at: now)
+      } else if goodbye == nil {
+        // The cue would make the character say it again.
+        isGoodbyeSaid = true
+      }
+    } else if allMet {
+      arm(.done, at: now)
+    }
+  }
+
+  private mutating func arm(_ next: Reason, at now: Int) {
+    guard reason == nil else {
+      return
+    }
+
+    reason = next
     armedAt = now
-    return true
+    isGoodbyeSaid = next == .goodbye
   }
 
-  /// What the learner does starts a new stretch, with its own check-in, once it stops.
-  private mutating func learnerActed(until stop: Date) {
-    silenceFrom = max(silenceFrom, stop)
-    checkedIn = false
-  }
-
-  /// The microphone hears them, or their words just came back as a transcript.
-  private func isLearnerTalking(at now: Date) -> Bool {
-    isLearnerSpeaking(at: now)
-      || isRecent(lastHeardAt, at: now, within: seconds(timing.characterQuietMs))
-  }
-
-  /// Measured: GPT-Live answers a note that reaches it in a silence aloud, talking into a learner
-  /// who is still thinking or typing, and waits for a learner who is speaking. So the note goes
-  /// once the learner talks or sends a typed reply, and a goodbye, which ends the call anyway,
-  /// drops it.
-  private mutating func sendsProgress(at now: Date) -> Bool {
-    guard isProgressDue else {
+  /// A silence too long for a check-in starts the ending instead.
+  private mutating func isCheckInDue(at now: Int) -> Bool {
+    guard reason == nil else {
       return false
     }
 
-    // A transcript of their words can arrive after the character already answered them.
-    let hasFloor =
-      isLearnerSpeaking(at: now)
-      || isRecent(lastSentAt, at: now, within: seconds(timing.characterQuietMs))
+    let quiet = quietFor(at: now)
 
-    guard cueSentAt != nil || hasFloor else {
+    if quiet >= timing.quietGoodbyeMs {
+      arm(.quiet, at: now)
       return false
     }
 
-    isProgressDue = false
-    return cueSentAt == nil
+    return quiet >= timing.checkInMs && !hasCheckedIn
   }
 
-  /// The opening goes out as the call goes live (`LiveCall` sends it). Measured: a slow session
-  /// can take 6.7 s to speak, so it's sent again only once GPT-Live acknowledged it and the
-  /// character still stayed silent.
-  private mutating func openingToRetry(at now: Date) -> Bool {
-    guard !openingRetried, armed == nil, lastCharacterAt == nil, let openingAcknowledgedAt,
-      now.timeIntervalSince(openingAcknowledgedAt) >= seconds(timing.openingRetryMs)
-    else {
+  /// Measured: a goodbye that met the learner's words was answered as part of them and never said,
+  /// so it goes once more, as does one nothing followed.
+  private func isGoodbyeDue(at now: Int) -> Bool {
+    guard canSendCue(at: now) else {
       return false
     }
 
-    openingRetried = true
-    return true
+    guard let goodbye else {
+      return hadLastWord(at: now)
+    }
+
+    let unanswered = now - max(goodbye.sentAt, activityAt) >= timing.goodbyeRetryMs
+    let swallowed = goodbye.answered && turnEndedAt > goodbye.sentAt
+    return goodbye.tries < Self.goodbyeTries && (unanswered || swallowed)
   }
 
-  /// Once the character is quiet and no reply is being typed: at once while the learner talks
-  /// (GPT-Live waits for them to finish), after the character answered a reply they typed, or
-  /// when they leave the floor a while. Sent again once when nothing at all followed it.
-  private mutating func goodbyeToSend(at now: Date) -> Cue? {
-    guard let armed, armed != .goodbye, !isGoodbyeSaid else {
-      return nil
-    }
-
-    let cue: Cue = armed == .done ? .goodbyeDone : .goodbye
-
-    guard let cueSentAt else {
-      guard isGoodbyeDue(at: now) else {
-        return nil
-      }
-
-      self.cueSentAt = now
-      cueSends = 1
-      return cue
-    }
-
-    guard cueSends == 1,
-      now.timeIntervalSince(max(cueSentAt, lastActivity)) >= seconds(timing.goodbyeRetryMs)
-    else {
-      return nil
-    }
-
-    cueSends = 2
-    return cue
-  }
-
-  private func isGoodbyeDue(at now: Date) -> Bool {
-    let characterQuiet = seconds(timing.characterQuietMs)
-    let answerWait = seconds(timing.answerWaitMs)
-
-    if isCharacterSpeaking(at: now) || isRecent(lastTypedAt, at: now, within: characterQuiet) {
-      return false
-    }
-
-    // Measured: a goodbye sent with a typed reply was answered as part of the reply and never
-    // said, so it waits for the character to answer the reply, whatever the microphone or a late
-    // transcript says meanwhile.
-    if let lastSentAt, let armedAt, lastSentAt >= armedAt {
-      return lastCharacterAt.map { $0 > lastSentAt } ?? false
-        || now.timeIntervalSince(lastSentAt) >= answerWait
-    }
-
-    if armed == .quiet || isLearnerTalking(at: now) {
+  /// The learner gets to answer the character's last words, and to be answered. The check of that
+  /// exchange gets a moment too: when both just said goodbye, the cue would make it twice.
+  private func hadLastWord(at now: Int) -> Bool {
+    if reason == .quiet || isOnlyNoise(at: now) {
       return true
     }
 
-    let characterStop = lastCharacterAt?.addingTimeInterval(characterQuiet) ?? liveAt
-    let floorSince = max(characterStop, lastLearnerAt ?? .distantPast)
-    return now.timeIntervalSince(floorSince) >= answerWait
+    let quiet = now - max(turnEndedAt, learnerAt ?? turnEndedAt)
+
+    if let armedAt, let learnerAt, learnerAt >= armedAt, turnEndedAt > learnerAt {
+      return quiet >= timing.goodbyeQuietMs
+    }
+
+    return quiet >= timing.answerWaitMs
   }
 
-  /// Measured: a noisy room keeps the microphone above the speech level, so after the goodbye its
-  /// sound holds the call only as long as a learner gets to answer unless it comes back as words.
-  private func isGoodbyeOver(at now: Date) -> Bool {
-    now.timeIntervalSince(lastActivity) >= seconds(timing.goodbyeQuietMs)
-      || now.timeIntervalSince(lastWordsAt) >= seconds(timing.answerWaitMs)
+  /// Words come back only once a sentence is over, so sound holds the call long enough for a long
+  /// answer to the goodbye, and a noisy room no longer than that.
+  private func isGoodbyeOver(at now: Int) -> Bool {
+    !isInTurn
+      && (now - activityAt >= timing.goodbyeQuietMs || now - wordsAt >= 2 * timing.answerWaitMs)
   }
 
-  private var lastLearnerAt: Date? {
-    [lastMicAt, lastHeardAt, lastTypedAt, lastSentAt].compactMap(\.self).max()
+  private func hearsLearner(at now: Int) -> Bool {
+    isLearnerSpeaking && !isOnlyNoise(at: now)
   }
 
-  private var lastWordsAt: Date {
-    [lastCharacterAt, lastHeardAt, lastTypedAt, lastSentAt].compactMap(\.self).max() ?? liveAt
+  /// A noisy room sounds like speech that never ends, so once the call is ending it can't hold it.
+  private func isOnlyNoise(at now: Int) -> Bool {
+    armedAt.map { now - max($0, wordsAt) >= 2 * timing.answerWaitMs } ?? false
   }
 
-  private var lastActivity: Date {
-    let micQuietAt = lastMicAt?.addingTimeInterval(Self.micHangover)
-    return [lastCharacterAt, lastLearnerAt, micQuietAt].compactMap(\.self).max() ?? liveAt
-  }
-
-  private func isRecent(_ date: Date?, at now: Date, within interval: TimeInterval) -> Bool {
-    date.map { now.timeIntervalSince($0) < interval } ?? false
-  }
-
-  private func seconds(_ milliseconds: Int) -> TimeInterval {
-    TimeInterval(milliseconds) / 1000
+  private func quietFor(at now: Int) -> Int {
+    isLearnerSpeaking || isInTurn ? 0 : now - quietFrom
   }
 }

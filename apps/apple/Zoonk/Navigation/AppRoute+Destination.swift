@@ -74,7 +74,7 @@ extension AppRoute {
         comment: "What speaking practice is, without a goal")
     case .collection:
       LocalizedStringResource(
-        "Glasses for your buddy and a medal for every challenge you win.", table: "Buddy",
+        "Glasses for your buddy and a medal each time you beat the Trickster.", table: "Buddy",
         comment: "What the collection page shows, under its title until someone logs in")
     default:
       nil
@@ -132,8 +132,6 @@ extension AppRoute {
         .catalogDestinations()
     case .session:
       SessionScreen()
-    case .logbook:
-      LogbookScreen()
     case .collection:
       CollectionScreen()
         .detailLayout()
@@ -148,8 +146,6 @@ extension AppRoute {
       QuestionBlockScreen(sessionId: sessionId, blockId: blockId)
     case .mistakePractice(let scope):
       MistakePracticeScreen(scope: scope)
-    case .pattern(let patternId):
-      PatternScreen(patternId: patternId)
     case .testOut(let opening):
       TestOutScreen(opening: opening)
     case .focusTest(let goalId, let startsTest):
@@ -158,8 +154,8 @@ extension AppRoute {
       PlacementTestScreen(goalId: goalId)
     case .levelTest(let goalId, let testOutFirst):
       LevelTestScreen(goalId: goalId, testOutFirst: testOutFirst)
-    case .challenge(let planItemId, let sessionId, let blockId):
-      ChallengeScreen(planItemId: planItemId, sessionId: sessionId, blockId: blockId)
+    case .challenge(let planItemId, let sessionId):
+      ChallengeScreen(planItemId: planItemId, sessionId: sessionId)
     case .checkpoint(let blockId, let sessionId):
       CheckpointScreen(blockId: blockId, sessionId: sessionId)
     case .essay(let blockId, let start):

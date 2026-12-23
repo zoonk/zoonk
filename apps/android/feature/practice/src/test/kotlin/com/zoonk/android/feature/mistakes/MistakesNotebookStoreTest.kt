@@ -8,7 +8,6 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.value
 import com.zoonk.api.ApiJson
-import com.zoonk.api.models.GoalMistakePattern
 import com.zoonk.api.models.MistakeList
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -41,7 +40,7 @@ class MistakesNotebookStoreTest {
     ): MistakeList =
         ApiJson.decodeFromString(
             MistakeList.serializer(),
-            """{"availability":{"resume":false,"ready":3},"counts":{"unavailable":0,"byCause":{"gap":3,"guess":0,"misread":0,"time":0,"trap":0,"unsorted":0},
+            """{"rules":[],"availability":{"resume":false,"ready":3},"counts":{"unavailable":0,"byCause":{"gap":3,"guess":0,"misread":0,"time":0,"trap":0,"unsorted":0},
             "fixed":0,"open":3},"data":[${ids.joinToString(",") { mistake(it) }}],
             "pagination":{"hasMore":${nextCursor != null},"nextCursor":${nextCursor?.let {
                 "\"$it\""
@@ -66,11 +65,6 @@ class MistakesNotebookStoreTest {
                     session: AuthenticatedSession,
                     mistakeId: UUID,
                 ): UUID = error("Unexpected lesson request")
-
-                override suspend fun pattern(
-                    session: AuthenticatedSession,
-                    goalId: UUID,
-                ): GoalMistakePattern = error("Not used")
             }
         return MistakesNotebookStore(api, AppCache(session, CoroutineScope(SupervisorJob() + dispatcher)), session) { "UTC" }
     }

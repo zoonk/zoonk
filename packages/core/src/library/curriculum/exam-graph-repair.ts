@@ -2,10 +2,10 @@ import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { findUncoveredTopics } from "@zoonk/ai/tasks/curriculum/exam-outline";
 import { type TransactionClient, prisma } from "@zoonk/db";
+import { lockSourceBlueprint } from "../../plans/_utils/plan-source-publication";
 import { joinOptionSkills } from "../../plans/path/option-skills";
 import { type PlanGraph, parsePlanGraph } from "../../plans/path/plan-state";
 import { toStoredGraph } from "../../plans/path/stored-graph";
-import { lockPlanBlueprintWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { toGoalCandidateExams } from "../exams/candidate-exams";
 import { MissingExamWordsError } from "../exams/words/exam-words";
 import {
@@ -96,8 +96,8 @@ export function saveReconciledExamGraph({
   structure,
 }: Pick<ExamGraphReconcile, "storedGraph" | "structure"> &
   GraphKey & { graph: PlanGraph }): Promise<boolean> {
-  return writePlanInputs(async (tx) => {
-    await lockPlanBlueprintWrite(tx, examBlueprintId);
+  return prisma.$transaction(async (tx) => {
+    await lockSourceBlueprint(tx, examBlueprintId);
 
     const [current, official] = await Promise.all([
       findExamSkillGraph({ examBlueprintId, language }, tx),
@@ -188,8 +188,8 @@ export async function prepareNoticeGraphRepair(key: GraphKey) {
     return toNoticeRepair({ graph, subjects });
   }
 
-  return writePlanInputs(async (tx) => {
-    await lockPlanBlueprintWrite(tx, examBlueprintId);
+  return prisma.$transaction(async (tx) => {
+    await lockSourceBlueprint(tx, examBlueprintId);
 
     const [current, currentSubjects] = await Promise.all([
       findExamSkillGraph(key, tx),

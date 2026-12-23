@@ -1,81 +1,48 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { answerTimeZoneSchema } from "../../learner/contract";
-import {
-  activityBrainPowerSchema,
-  activityMissionsShape,
-} from "../../sessions/completion-contract";
-import { progressCelebrationShape } from "../../sessions/progress-celebration";
 
-/** Code keeps a drill to this many questions, so all its answers can be sent back. */
-export const PATTERN_DRILL_SECONDS = 180;
+/** Practice holds ten questions at most, so a rule's new ones leave room for the mistakes that share it. */
+export const MAX_RULE_QUESTIONS = 5;
 
-export const MAX_DRILL_QUESTIONS = 10;
-const MAX_DRILL_ANSWER_LENGTH = 200;
+/** `asked` is set by the first answer: a miss goes on in the notebook as any mistake does. */
+const ruleQuestionSchema = z.object({
+  answer: z.string(),
+  asked: z.boolean().default(false),
+  feedback: z.string(),
+  id: uuidSchema(),
+  options: z.array(z.string()),
+  sentence: z.string(),
+  translation: z.string().default(""),
+});
+
+export type RuleQuestion = z.infer<typeof ruleQuestionSchema>;
+
+const ruleContrastSchema = z.array(z.object({ example: z.string(), label: z.string() }));
 
 export const mistakePatternContentSchema = z.object({
-  contrast: z.array(z.object({ example: z.string(), label: z.string() })),
-  drill: z.array(
-    z.object({
-      answer: z.string(),
-      feedback: z.string(),
-      options: z.array(z.string()),
-      sentence: z.string(),
-      translation: z
-        .string()
-        .default("")
-        .meta({
-          description:
-            "The sentence, answered, in the learner's language, shown under it so they know what it says. Empty when they learn the language they read the app in, and for drills written before it.",
-        }),
-    }),
-  ),
-  examples: z.array(
-    z.object({ answer: z.string(), correctAnswer: z.string(), format: z.string() }),
-  ),
+  contrast: ruleContrastSchema,
+  drill: z.array(ruleQuestionSchema),
   rule: z.string(),
 });
 
-export const mistakePatternViewSchema = mistakePatternContentSchema
-  .extend({
+export type MistakePatternContent = z.infer<typeof mistakePatternContentSchema>;
+
+export const mistakeRuleSchema = z
+  .object({
+    contrast: ruleContrastSchema.meta({ description: "The rule's forms side by side" }),
     id: uuidSchema(),
-    kind: z.enum(["pattern", "typos"]),
-    occurrences: z
-      .int()
-      .min(0)
-      .meta({ description: "How many of the recent mistakes it read show it" }),
-    practiced: z.boolean(),
+    mistakeIds: z
+      .array(uuidSchema())
+      .meta({
+        description: "The mistakes in this response that share it; none is under two rules",
+      }),
+    rule: z.string(),
     title: z.string(),
   })
-  .meta({ id: "MistakePattern" });
+  .meta({
+    description:
+      "What several language mistakes have in common: a rule the learner hasn't got yet, or that they were only typos",
+    id: "MistakeRule",
+  });
 
-export type MistakePatternView = z.infer<typeof mistakePatternViewSchema>;
-
-export const mistakePatternPracticeInputSchema = z
-  .object({
-    answers: z
-      .array(z.string().max(MAX_DRILL_ANSWER_LENGTH))
-      .max(MAX_DRILL_QUESTIONS)
-      .meta({ description: "The option chosen for each drill question, in order" }),
-    requestId: uuidSchema().meta({
-      description:
-        "The drill's own id, made when it starts. Sending the same pattern's drill again with it (a retry) returns what it already counted instead of counting it twice.",
-    }),
-    timeZone: answerTimeZoneSchema,
-  })
-  .strict()
-  .meta({ id: "MistakePatternPracticeInput" });
-
-export type MistakePatternPracticeInput = z.infer<typeof mistakePatternPracticeInputSchema>;
-
-export const mistakePatternPracticeResultSchema = z
-  .object({
-    ...progressCelebrationShape,
-    brainPower: activityBrainPowerSchema,
-    correct: z.int().min(0),
-    ...activityMissionsShape,
-    total: z.int().min(0),
-  })
-  .meta({ id: "MistakePatternPracticeResult" });
-
-export type MistakePatternPracticeResult = z.infer<typeof mistakePatternPracticeResultSchema>;
+export type MistakeRule = z.infer<typeof mistakeRuleSchema>;

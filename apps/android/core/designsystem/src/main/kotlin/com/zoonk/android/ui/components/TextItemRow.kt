@@ -32,7 +32,7 @@ fun TextItemRow(
     enabled: Boolean = true,
     muted: Boolean = false,
     menuNote: String? = null,
-    leading: (@Composable () -> Unit)? = null,
+    leading: @Composable () -> Unit,
 ) {
     var isMenuOpen by rememberSaveable { mutableStateOf(false) }
 

@@ -4,12 +4,13 @@ import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { getSubjectQuestions } from "../../library/exams/subject-questions";
 import { keepSectionKeys } from "../../library/exams/written-tasks";
 import { sumKnown } from "../_utils/sum-known";
-import { getWritingScope } from "../essays/_utils/writing-scope";
 import { findChosenOptions, isTakenWith, listChoiceGroups, listFirstPick } from "./choice-groups";
 import { examChoicePickSchema } from "./exam-choice-contract";
 import { scopeExamStructure, scopeSections } from "./exam-scope";
+import { scopeFormats, scopeSectionTasks } from "./scope-writing";
 
 type Subject = ExamStructure["subjects"][number];
+type Section = NonNullable<ExamStructure["mock"]>["sections"][number];
 
 export type ExamChoice = z.infer<typeof examChoicePickSchema>;
 
@@ -195,8 +196,18 @@ export function toChosenStructure({
 }): ExamStructure {
   const structure = scopeExamStructure({ examSubjects: picks.examSubjects, structure: whole });
 
+  const scopeSection = (section: Section) =>
+    scopeSectionTasks({ includePendingWriting, picks, section, whole }) ?? [];
+
   if (listChoiceGroups(whole, picks.examChoices).length === 0) {
-    return structure;
+    const mock = structure.mock && {
+      ...structure.mock,
+      sections: structure.mock.sections.flatMap((section) => scopeSection(section)),
+    };
+
+    return picks.examSubjects.length === 0
+      ? structure
+      : { ...structure, formats: scopeFormats({ mock, picks, whole }), mock };
   }
 
   const unchosen = listUnchosenOptions({ choices: picks.examChoices, structure, whole });
@@ -214,21 +225,7 @@ export function toChosenStructure({
       const selected = options.length === 1 ? options[0] : undefined;
       const paper = selected ? { ...keepSectionKeys(section), ownName: selected.name } : section;
 
-      if (!section.tasks?.length) {
-        return [paper];
-      }
-
-      const tasks = section.tasks.filter(({ description, subjects }) => {
-        const scope = getWritingScope({
-          picks,
-          structure: whole,
-          task: { description, paper: section.name, subjects: subjects ?? null },
-        });
-
-        return scope.available || (includePendingWriting && scope.missingChoices.length > 0);
-      });
-
-      return tasks.length > 0 ? [{ ...paper, tasks }] : [];
+      return scopeSection(paper);
     }),
   };
 
@@ -241,11 +238,7 @@ export function toChosenStructure({
         ? group
         : { ...group, ...(fewest !== undefined && { fewest }) },
     ),
-    formats:
-      structure.mock?.sections.some(({ kind }) => kind === "written") &&
-      !mock?.sections.some(({ kind }) => kind === "written")
-        ? structure.formats.filter(({ kind }) => kind !== "essay")
-        : structure.formats,
+    formats: scopeFormats({ mock, picks, whole }),
     mock,
     subjects: kept.map((subject) => {
       const parts = countChosenParts({ chosen, structure, subject });

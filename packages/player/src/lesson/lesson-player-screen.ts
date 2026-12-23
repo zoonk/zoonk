@@ -2,12 +2,13 @@ import { checksEachPair } from "@zoonk/learn/_components/match-board-state";
 import { type QuestionAction } from "@zoonk/learn/_components/question-actions";
 import { type TaskSegment } from "@zoonk/learn/_components/task-header";
 import { practiceReady } from "../activities/_utils/practice-controls";
+import { partSegments, readPlayWork } from "../activities/play/play-progress";
 import { showAttemptAt } from "./_utils/lesson-attempts";
 import { canGoBack } from "./_utils/lesson-back";
 import { isAtEnd } from "./_utils/lesson-end";
 import { continueStopsAt } from "./_utils/lesson-flow";
 import { getHyperdriveStreak } from "./_utils/lesson-hyperdrive";
-import { practicePlace } from "./_utils/lesson-place";
+import { exerciseDraft, practicePlace } from "./_utils/lesson-place";
 import {
   getExplanationsAfter,
   getQuickCheckQueue,
@@ -252,6 +253,23 @@ function getSegments(state: LessonPlayerState): TaskSegment[] {
   return endsOnMap(state) ? [...screens, getMapSegment(state)] : screens;
 }
 
+/** A practice's exercise is one segment, and a set played on an instrument one for each of its parts. */
+function exerciseSegments(
+  state: LessonPlayerState,
+  step: Extract<PlayableLibraryStep, { kind: "activity" }>,
+  segment: TaskSegment,
+): TaskSegment[] {
+  if (!step.score) {
+    return [segment];
+  }
+
+  const { parts } = step.score;
+
+  return segment === "current"
+    ? partSegments({ current: readPlayWork(exerciseDraft(state, step.id)?.work)?.part ?? 0, parts })
+    : parts.map(() => segment);
+}
+
 export function getHeaderSegments(
   state: LessonPlayerState,
   segments: TaskSegment[],
@@ -273,17 +291,19 @@ export function getHeaderSegments(
       return segment;
     }
 
+    const exercise = exerciseSegments(state, step, segment);
+
     if (segment === "ahead") {
-      return ["ahead", "ahead", "ahead"];
+      return ["ahead", ...exercise, "ahead"];
     }
 
     if (segment === "current") {
       return practicePlace(state, step)?.view === "bridge"
-        ? ["current", "ahead", "ahead"]
-        : ["done", "current", "ahead"];
+        ? ["current", ...exercise.map(() => "ahead" as const), "ahead"]
+        : ["done", ...exercise, "ahead"];
     }
 
-    return ["done", segment, index === state.position && !isAtEnd(state) ? "current" : "done"];
+    return ["done", ...exercise, index === state.position && !isAtEnd(state) ? "current" : "done"];
   });
 }
 

@@ -4,7 +4,6 @@ import UIKit
 /// What the learner chose on a call's problem screen or the dropped one.
 enum CallProblemAction {
   case retry
-  case takeover
   case type
   case end
   case back
@@ -14,8 +13,8 @@ enum CallProblemAction {
 struct CallProblemView: View {
   enum Problem: Equatable {
     case call(LiveCall.Failure, HelpLimit?)
-    /// Saving found the call already ended, or taken over by another call.
-    case saveEnded(takenOver: Bool)
+    /// Saving found the call already ended.
+    case saveEnded
   }
 
   let problem: Problem
@@ -59,9 +58,6 @@ struct CallProblemView: View {
 
   private func description(_ now: Date) -> Text? {
     switch problem {
-    case .saveEnded(takenOver: true):
-      Text(
-        "It ended when you started another call.", tableName: "Voice")
     case .saveEnded:
       CallRefusal.text(.ended, limit: nil)
     case .call(let failure, let limit):
@@ -74,13 +70,7 @@ struct CallProblemView: View {
   @ViewBuilder
   private func actions(_ now: Date) -> some View {
     switch problem {
-    case .call(.callInProgress, _):
-      Button {
-        onAction(.takeover)
-      } label: {
-        CallRefusal.takeover
-      }
-    case .call(.connect, _), .call(.plusRequired, _),
+    case .call(.callInProgress, _), .call(.connect, _), .call(.plusRequired, _),
       .call(.limit, _) where limit?.isOpen(at: now) == true:
       Button {
         onAction(.retry)
@@ -183,14 +173,6 @@ struct DroppedCallView: View {
       endButton
 
       callAgainButton
-    case .takeover:
-      endButton
-
-      CallMainButton {
-        onAction(.takeover)
-      } label: {
-        CallRefusal.takeover
-      }
     case .microphone:
       endButton
 
@@ -288,7 +270,7 @@ private enum CallRefusal {
       )
     case .callInProgress:
       Text(
-        "That call is open in another tab or on another device. Starting this one ends it without feedback.",
+        "It’s open in another tab or on another device. End it there first.",
         tableName: "Voice")
     case .limit:
       limit?.words(.callTime, now: now).line.map(Text.init)
@@ -306,13 +288,6 @@ private enum CallRefusal {
     case .connect, .dropped, .ended, .plusRequired: "phone.down"
     }
   }
-
-  static var takeover: Text {
-    Text(
-      "Start here", tableName: "Voice",
-      comment: "Starts this call on this device and ends it in the other tab or device.")
-  }
-
 }
 
 private struct CallMainButton<Title: View>: View {

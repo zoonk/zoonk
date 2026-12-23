@@ -1,5 +1,4 @@
 import "server-only";
-import { isLiveCallAvailable } from "@zoonk/ai/tasks/language/live-call-session";
 import { readEntitlementViewer } from "../../../entitlements/_utils/entitlement-viewer";
 import { evaluateUsage, getCallTimeLeft } from "../../../entitlements/_utils/evaluate-usage";
 import { getUsageCounts } from "../../../entitlements/_utils/usage-counts";
@@ -7,6 +6,7 @@ import { getEstimatedCostMicros } from "../../../entitlements/limits";
 import { getRequestInstant } from "../../../learner/facts/request-instant";
 import { readUsageTotals } from "../../../learner/facts/usage-totals";
 import { toPracticeCallLengths } from "./call-lengths";
+import { areLiveCallsAvailable } from "./live-call-providers";
 
 export async function readCallAvailability() {
   "use cache: private";
@@ -45,7 +45,7 @@ export async function readCallAvailability() {
   return {
     call: {
       ...toPracticeCallLengths({ availableAt: limit?.availableAt, left, tier }),
-      paused: !isLiveCallAvailable(),
+      paused: !areLiveCallsAvailable(),
     },
   };
 }

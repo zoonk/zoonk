@@ -9,9 +9,9 @@ import {
   HeartPulseIcon,
   LightbulbIcon,
   type LucideIcon,
-  MessageCircleIcon,
   PartyPopperIcon,
   TvIcon,
+  UserRoundIcon,
   WrenchIcon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -31,11 +31,17 @@ export function GroupTitle({ group }: { group: GroupId }) {
         description: "A group of questions about the learner's hobbies and interests.",
         message: "For fun",
       });
-    case "needs":
+    case "learn":
       return t({
         description:
-          "A group of questions about how lessons address the learner and the conditions they adapt to.",
-        message: "Your needs",
+          "A group with what helps the learner learn, how the app addresses them and the conditions lessons adapt to.",
+        message: "How you learn",
+      });
+    case "more":
+      return t({
+        description:
+          "The last group on the About you page: other notes Zoonk remembers about the learner, such as what they aim for or where they live.",
+        message: "More about you",
       });
     default:
       return group satisfies never;
@@ -102,7 +108,7 @@ export function QuestionName({ question }: { question: ProfileQuestion }) {
 
 export const QUESTION_ICONS = {
   activities: PartyPopperIcon,
-  addressForm: MessageCircleIcon,
+  addressForm: UserRoundIcon,
   conditions: HeartPulseIcon,
   learningSupport: LightbulbIcon,
   listen: HeadphonesIcon,

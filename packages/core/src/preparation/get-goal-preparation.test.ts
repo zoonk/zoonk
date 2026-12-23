@@ -569,53 +569,47 @@ describe(getPathGoalPreparation, () => {
     );
   });
 
-  it("uses Trickster fights and legacy quiz history to measure other goals", async () => {
+  it("measures a goal with no exam by its Trickster fights, each by its last try", async () => {
     const { goal, user } = await setup();
+    const planItemId = crypto.randomUUID();
+
+    const event = {
+      endedAt: daysAgo(1),
+      goalId: goal.id,
+      kind: "checkpoint" as const,
+      userId: user.id,
+    };
 
     await Promise.all([
       learningEventFixture({
-        correctAnswers: 4,
-        endedAt: daysAgo(1),
-        goalId: goal.id,
-        incorrectAnswers: 1,
-        kind: "checkpoint",
-        lessonKind: "weeklyTrickster",
-        userId: user.id,
+        ...event,
+        contentIds: { planItemId },
+        correctAnswers: 1,
+        endedAt: daysAgo(2),
+        incorrectAnswers: 6,
+        lessonKind: "boss",
       }),
       learningEventFixture({
+        ...event,
+        contentIds: { planItemId },
+        correctAnswers: 6,
+        incorrectAnswers: 4,
+        lessonKind: "boss",
+      }),
+      learningEventFixture({
+        ...event,
+        contentIds: { planItemId: crypto.randomUUID() },
+        correctAnswers: 10,
+        incorrectAnswers: 0,
+        lessonKind: "finalBoss",
+      }),
+      learningEventFixture({
+        ...event,
         correctAnswers: 0,
-        endedAt: daysAgo(1),
-        goalId: goal.id,
         incorrectAnswers: 4,
         kind: "conversation",
-        userId: user.id,
       }),
-      learningEventFixture({
-        correctAnswers: 8,
-        endedAt: daysAgo(2),
-        goalId: goal.id,
-        incorrectAnswers: 2,
-        kind: "checkpoint",
-        lessonKind: "weeklyChallenge",
-        userId: user.id,
-      }),
-      learningEventFixture({
-        correctAnswers: 1,
-        endedAt: daysAgo(1),
-        goalId: goal.id,
-        incorrectAnswers: 9,
-        kind: "checkpoint",
-        lessonKind: "boss",
-        userId: user.id,
-      }),
-      learningEventFixture({
-        correctAnswers: 0,
-        endedAt: daysAgo(1),
-        goalId: goal.id,
-        incorrectAnswers: 10,
-        kind: "mock",
-        userId: user.id,
-      }),
+      learningEventFixture({ ...event, correctAnswers: 0, incorrectAnswers: 10, kind: "mock" }),
     ]);
 
     const result = await getPathGoalPreparation(goal.id);
@@ -749,6 +743,11 @@ describe(getPathGoalPreparation, () => {
     const range = await estimate();
 
     expect(range).toMatchObject({ mocks: 3, scale: "percent" });
+
+    await expect(getPathGoalPreparation(goal.id)).resolves.toMatchObject({
+      preparation: { estimatesScore: true },
+    });
+
     expect(range?.high).toBeLessThan(100);
 
     await prisma.plan.update({
@@ -757,5 +756,9 @@ describe(getPathGoalPreparation, () => {
     });
 
     await expect(estimate()).resolves.toBeNull();
+
+    await expect(getPathGoalPreparation(goal.id)).resolves.toMatchObject({
+      preparation: { estimatesScore: false },
+    });
   });
 });

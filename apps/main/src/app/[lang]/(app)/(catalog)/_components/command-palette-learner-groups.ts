@@ -209,11 +209,6 @@ export function useLearnerPaletteGroups({
         label: t("Mind maps"),
         menu: getMenu("mindMaps"),
       }),
-    createNavigationPaletteItem({
-      id: "logbook",
-      label: t("Weekly summary"),
-      menu: getMenu("logbook"),
-    }),
     createNavigationPaletteItem({ id: "stats", label: t("Statistics"), menu: getMenu("stats") }),
     ...statsPages,
     searching &&

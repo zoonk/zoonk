@@ -7,26 +7,17 @@ const MAX_OPTIONS = 10;
 export type RawChoiceOptionsFinding = {
   /** Who ran the edition the options are from. */
   board: string | null;
-  edition: string | null;
   options: number | null;
-  sourceTitle: string | null;
   sourceUrl: string | null;
   status: "found" | "unknown";
 };
 
 export type ChoiceOptionsFinding =
-  | {
-      board: string | null;
-      edition: string | null;
-      options: number;
-      source: { title: string | null; url: string };
-      status: "found";
-    }
-  | { board: null; edition: null; options: null; source: null; status: "unknown" };
+  | { board: string | null; options: number; source: { url: string }; status: "found" }
+  | { board: null; options: null; source: null; status: "unknown" };
 
 const UNKNOWN: ChoiceOptionsFinding = {
   board: null,
-  edition: null,
   options: null,
   source: null,
   status: "unknown",
@@ -64,11 +55,5 @@ export function toChoiceOptionsFinding({
     return UNKNOWN;
   }
 
-  return {
-    board: countedBoard,
-    edition: raw.edition?.trim() || null,
-    options: raw.options,
-    source: { title: raw.sourceTitle?.trim() || null, url },
-    status: "found",
-  };
+  return { board: countedBoard, options: raw.options, source: { url }, status: "found" };
 }

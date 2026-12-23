@@ -263,10 +263,6 @@ export async function applyLessonScreens(
   const removed = screenItemIds(before).filter((id) => !screenItemIds(after).includes(id));
 
   if (removed.length > 0) {
-    await retireUnaskedQuestions(
-      tx,
-      { itemId: { in: removed }, lessonId },
-      { sourcesLocked: true },
-    );
+    await retireUnaskedQuestions(tx, { itemId: { in: removed }, lessonId });
   }
 }

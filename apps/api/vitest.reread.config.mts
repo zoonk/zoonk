@@ -22,7 +22,7 @@ function isAlias(value: unknown): value is Alias {
 
 const {
   AI_GATEWAY_API_KEY: _key,
-  OPENAI_API_KEY: _openai,
+  GOOGLE_GENERATIVE_AI_API_KEY: _google,
   ...env
 } = workflowConfig.test?.env ?? {};
 

@@ -7,7 +7,6 @@ final class PracticeStore {
   let api: PracticeAPI
   private let cache: AppCache
   private var mistakeLists: [String: Resource<Components.Schemas.MistakeList>] = [:]
-  private var patterns: [String: Resource<NoticedPattern>] = [:]
   @ObservationIgnored private let saves: LearnerSaves
 
   init(api: PracticeAPI, cache: AppCache) {
@@ -42,23 +41,6 @@ final class PracticeStore {
     await cache.mutate(invalidating: [.learnerModel]) { [api] session in
       try await api.openMistakeLesson(token: session.bearerToken, mistakeId: mistakeId)
     }
-  }
-
-  func pattern(goalId: String) -> Resource<NoticedPattern> {
-    if let pattern = patterns[goalId] {
-      return pattern
-    }
-
-    let api = api
-    let pattern: Resource<NoticedPattern> = cache.resource(
-      audience: .signedIn, domains: [.learnerModel, .learningProfile]
-    ) { session in
-      guard let session else { return nil }
-      return try await api.notebookPattern(token: session.bearerToken, goalId: goalId)
-    }
-
-    patterns[goalId] = pattern
-    return pattern
   }
 
   /// For a practice write made elsewhere, such as a challenge call's start.
@@ -135,13 +117,11 @@ enum PracticeWrite<Value: Sendable>: Sendable {
 }
 
 extension PracticeChange {
-  /// Mirrors what core revalidates for each practice write, and the day a pattern's practice
-  /// completes a block of.
+  /// Mirrors what core revalidates for each practice write.
   var domains: Set<DataDomain> {
     switch self {
     case .answered: [.learnerModel, .userProgress, .userSession]
     case .notebookChanged: [.learnerModel]
-    case .patternDone: [.learnerModel, .userProgress, .userSession]
     case .finished: [.goals, .learnerModel, .userProgress, .userSession]
     case .planChanged: [.goals, .learnerModel, .userSession]
     }

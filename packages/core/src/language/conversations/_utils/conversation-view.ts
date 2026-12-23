@@ -1,4 +1,5 @@
 import "server-only";
+import { SPEAKING_EXAM_REGIONS } from "@zoonk/ai/tasks/language/exam-speaking-exams";
 import {
   buildLiveConversationInstructions,
   getLiveConversationLanguageName,
@@ -167,14 +168,30 @@ function toResult({
   };
 }
 
-type LiveCall = { instructions: string; script: LiveCallScript };
+type LiveCall = {
+  instructions: string;
+  pace: "conversation" | "exam";
+  script: LiveCallScript;
+  /** Whose accent the character has: an exam\'s own, whatever the learner\'s country. */
+  targetRegion: string | null;
+};
+
+function getExam(role: NonNullable<ReturnType<typeof toLiveRole>>) {
+  if (role.kind === "examTask") {
+    return role.examTask.exam;
+  }
+
+  return role.kind === "speakingMock" ? role.exam : null;
+}
 
 /** Null when the conversation can't be called; otherwise builds its call, new or continued. */
 export function getLiveCallBuilder({
+  delegates = false,
   learnerNote,
   readingScript = null,
   row,
 }: {
+  delegates?: boolean;
   learnerNote?: string;
   readingScript?: ReadingScript | null;
   row: Pick<
@@ -195,6 +212,7 @@ export function getLiveCallBuilder({
 
   const params = {
     ...role,
+    delegates,
     learnerLanguage: row.language,
     learnerNote,
     level: row.level,
@@ -207,8 +225,11 @@ export function getLiveCallBuilder({
   const examiner =
     role.kind === "examTask" ? role.examTask.task.role === "examiner" : role.kind !== "unit";
 
+  const exam = getExam(role);
+
   return (continuesCall) => ({
     instructions: buildLiveConversationInstructions({ ...params, continuesCall }),
+    pace: examiner ? "exam" : "conversation",
     script: buildLiveCallScript({
       character: data.character,
       continuesCall,
@@ -217,6 +238,7 @@ export function getLiveCallBuilder({
       openingLine: data.openingLine,
       variety: hasLiveCallVariety(params),
     }),
+    targetRegion: exam ? SPEAKING_EXAM_REGIONS[exam] : row.targetRegion,
   });
 }
 
@@ -236,12 +258,10 @@ export function toConversationView({
   checkpointKind = "boss",
   row,
   settledBrainPower,
-  weeklyActivity,
 }: {
   checkpointKind?: CheckpointKind;
   row: ConversationRow;
   settledBrainPower?: number;
-  weeklyActivity?: LanguageConversationView["weeklyActivity"];
 }): LanguageConversationView | null {
   const data = readSavedScenario(row);
   const role = data ? toLiveRole(data) : null;
@@ -288,6 +308,5 @@ export function toConversationView({
     targetLanguage: row.targetLanguage,
     title: data.title,
     unit: row.chapter ? { chapterId: row.chapter.id, title: row.chapter.title } : null,
-    ...(weeklyActivity && { weeklyActivity }),
   };
 }

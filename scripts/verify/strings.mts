@@ -9,7 +9,8 @@ export type CatalogString = { line: number; note: string; sources: string[]; tex
 
 export const STYLE_GUIDE = "packages/i18n/.eloqnt/styleguide.en.md";
 
-export const WEB_CATALOG = /(?:^|\/)messages\/en\.po$/u;
+/** The native catalog repeats English the Apple and Android sources already hold. */
+export const WEB_CATALOG = /(?:^|\/)(?<!packages\/i18n\/)messages\/en\.po$/u;
 const ANDROID_CATALOG = /\/res\/values\/strings[^/]*\.xml$/u;
 
 const HEDGE = /\b(?:for now|so far|may|up to)\b/iu;

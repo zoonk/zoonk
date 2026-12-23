@@ -62,6 +62,7 @@ async function loadTargetFacts({
         kind: true,
         plan: { select: { _count: { select: { items: true } } } },
         planRevealedAt: true,
+        primaryCourse: { select: { instrument: true } },
       },
       where: { kind: { not: "explain" }, status: "active", userId },
     }),
@@ -85,6 +86,7 @@ async function loadTargetFacts({
     kind: goal.kind,
     planReady: (goal.plan?._count.items ?? 0) > 0,
     planRevealed: goal.planRevealedAt !== null,
+    playsInstrument: Boolean(goal.primaryCourse?.instrument),
   }));
 
   return {

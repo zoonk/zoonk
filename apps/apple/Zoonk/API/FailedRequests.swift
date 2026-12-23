@@ -4,7 +4,7 @@ import OpenAPIRuntime
 import Synchronization
 
 struct FailedRequest: Equatable, Sendable {
-  /// The contract's `operationId`.
+  /// The contract's `operationId`, or the sign-in provider that failed on the device.
   let operation: String
   var status: Int?
   var code: String?
@@ -76,6 +76,21 @@ final class FailedRequests: Sendable {
       defer { heard = [] }
       return heard.filter { instant - $0.at <= Self.window }.map(\.request)
     }
+  }
+}
+
+enum SignInProvider: String {
+  case apple = "Sign in with Apple"
+  case google = "Sign in with Google"
+}
+
+extension FailedRequests {
+  /// A provider's sign-in that failed before any request: its error's domain and code, never its
+  /// message, which can name the account.
+  func heard(_ provider: SignInProvider, _ error: any Error) {
+    let error = error as NSError
+    heard(
+      FailedRequest(operation: provider.rawValue, code: String(error.code), cause: error.domain))
   }
 }
 

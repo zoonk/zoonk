@@ -38,6 +38,7 @@ import com.zoonk.api.models.WrittenProjection
 @Composable
 internal fun WrittenProjectionScore(
     projection: WrittenProjection,
+    estimatesScore: Boolean,
     mocks: Int?,
     source: String?,
     writeNow: WriteNow?,
@@ -55,52 +56,55 @@ internal fun WrittenProjectionScore(
 
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             val objective = projection.objective
+            val showsObjective = estimatesScore || objective != null
             val scale =
                 when (projection.objectiveScale) {
                     WrittenProjection.ObjectiveScale.PERCENT -> EstimatedScore.Scale.PERCENT
                     WrittenProjection.ObjectiveScale.TOEFL -> EstimatedScore.Scale.TOEFL
                     else -> null
                 }
-            ScoreRow(
-                stringResource(R.string.plan_written_objective),
-                objective,
-                projection.objectiveMax,
-                primary = combined == null,
-                score =
-                    if (objective != null &&
-                        projection.objectiveMax == null
-                    ) {
-                        scoreRange(objective.low, objective.high, scale)
-                    } else {
-                        null
-                    },
-            ) {
-                if (objective != null) {
-                    when (projection.objectiveSource) {
-                        WrittenProjection.ObjectiveSource.SHORT -> {
-                            val evidence =
-                                if (mocks ==
-                                    null
-                                ) {
-                                    stringResource(R.string.plan_short_mocks)
-                                } else {
-                                    pluralStringResource(R.plurals.plan_short_mocks_count, mocks, mocks)
-                                }
-                            MetaLine(evidence)
-                        }
+            if (showsObjective) {
+                ScoreRow(
+                    stringResource(R.string.plan_written_objective),
+                    objective,
+                    projection.objectiveMax,
+                    primary = combined == null,
+                    score =
+                        if (objective != null &&
+                            projection.objectiveMax == null
+                        ) {
+                            scoreRange(objective.low, objective.high, scale)
+                        } else {
+                            null
+                        },
+                ) {
+                    if (objective != null) {
+                        when (projection.objectiveSource) {
+                            WrittenProjection.ObjectiveSource.SHORT -> {
+                                val evidence =
+                                    if (mocks ==
+                                        null
+                                    ) {
+                                        stringResource(R.string.plan_short_mocks)
+                                    } else {
+                                        pluralStringResource(R.plurals.plan_short_mocks_count, mocks, mocks)
+                                    }
+                                MetaLine(evidence)
+                            }
 
-                        WrittenProjection.ObjectiveSource.FULL -> {
-                            MetaLine(stringResource(R.string.plan_full_mocks))
-                        }
+                            WrittenProjection.ObjectiveSource.FULL -> {
+                                MetaLine(stringResource(R.string.plan_full_mocks))
+                            }
 
-                        else -> {
-                            source?.let { MetaLine(it) }
+                            else -> {
+                                source?.let { MetaLine(it) }
+                            }
                         }
                     }
                 }
             }
-            projection.parts.forEach { part ->
-                HorizontalDivider()
+            projection.parts.forEachIndexed { index, part ->
+                if (showsObjective || index > 0) HorizontalDivider()
                 ScoreRow(
                     part.name,
                     part.range,
@@ -124,9 +128,12 @@ internal fun WrittenProjectionScore(
             }
         }
 
+        // The first question not measured yet, so a part with one measured question asks for the other one.
+        val unmeasured = projection.parts.flatMap { it.tasks }.firstOrNull { it.range == null }
+
         // Writing is the way on while any part has no points yet, graded by level too, or sits below its minimum.
         if (projection.parts.any { it.range == null || it.standing == WrittenPartPoints.Standing.BELOW } && writeNow != null) {
-            Button(onClick = { writeNow.write(null) }, modifier = Modifier.fillMaxWidth(), busy = writeNow.busy) {
+            Button(onClick = { writeNow.write(unmeasured?.key) }, modifier = Modifier.fillMaxWidth(), busy = writeNow.busy) {
                 Text(stringResource(R.string.essay_write))
             }
         }

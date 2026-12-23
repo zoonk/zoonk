@@ -180,7 +180,7 @@ export function toReviewFields({
 }: {
   block: Pick<StopBlock, "id" | "sessionId"> | null;
   key: string;
-  questions: number;
+  questions: number | null;
   status: GoalStop["status"];
 }): GoalStop {
   return {

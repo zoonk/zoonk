@@ -11,11 +11,15 @@ extension Path {
     var current = CGPoint.zero
     var subpathStart = CGPoint.zero
     var command: Character = "M"
+    /// The last curve's second control point, which a smooth curve right after it mirrors.
+    var lastControl: CGPoint?
 
     while let next = scanner.nextCommand(after: command) {
       command = next
       let relative = command.isLowercase
       let origin = relative ? current : .zero
+      let mirrored = lastControl.map { CGPoint(x: 2 * current.x - $0.x, y: 2 * current.y - $0.y) }
+      lastControl = nil
 
       switch command.uppercased() {
       case "M":
@@ -47,6 +51,13 @@ extension Path {
           let point = scanner.point(from: origin)
         else { return }
         addCurve(to: point, control1: first, control2: second)
+        lastControl = second
+        current = point
+      case "S":
+        guard let second = scanner.point(from: origin), let point = scanner.point(from: origin)
+        else { return }
+        addCurve(to: point, control1: mirrored ?? current, control2: second)
+        lastControl = second
         current = point
       case "A":
         guard let radiusX = scanner.number(), let radiusY = scanner.number(),

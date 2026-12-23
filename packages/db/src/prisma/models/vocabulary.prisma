@@ -12,8 +12,7 @@ enum ClipReading {
   otherSounds
 }
 
-/// One recording's audit verdicts, each saved as soon as its check answers, so a rerun or a retry
-/// listens only for what's missing.
+/// Unused.
 model ClipAudit {
   unit           ContentFixUnit
   clipId         String              @map("clip_id") @db.Uuid
@@ -29,6 +28,7 @@ model ClipAudit {
 
   @@id([unit, clipId, audioUrl], name: "recording")
   @@map("clip_ending_audits")
+  @@ignore
 }
 
 /// A spelling with one reading. Existing words and context-free tiles keep the empty key.

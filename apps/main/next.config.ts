@@ -24,7 +24,10 @@ const e2eAliases: Record<string, string> = isE2E
   ? {
       "@zoonk/ai/tasks/language/assess-pronunciation":
         "../../packages/e2e/src/pronunciation-grader.ts",
-      "@zoonk/ai/tasks/language/live-call-session": "../../packages/e2e/src/live-call-provider.ts",
+      "@zoonk/ai/tasks/language/gemini-live/gemini-live-session":
+        "../../packages/e2e/src/live-call-providers.ts",
+      "@zoonk/ai/tasks/language/gpt-live/gpt-live-session":
+        "../../packages/e2e/src/live-call-providers.ts",
       "@zoonk/ai/tasks/language/transcribe-speech":
         "../../packages/e2e/src/pronunciation-grader.ts",
       "@zoonk/auth": "../../packages/auth/src/e2e.ts",
@@ -46,13 +49,25 @@ const oldStartRedirects = localePrefixes.flatMap((prefix) => [
   },
 ]);
 
-/** `/help` is the address people guess for `/support`; Your lessons took over the saved and completed lessons pages. */
+/** `/help` is the address people guess for `/support`; the others are pages another one took over. */
 const movedPageRedirects = localePrefixes.flatMap((prefix) => [
   { destination: `${prefix}/settings/appearance`, permanent: true, source: `${prefix}/language` },
   { destination: `${prefix}/today`, permanent: true, source: `${prefix}/my` },
   { destination: `${prefix}/support`, permanent: true, source: `${prefix}/help` },
+  ...["how-you-learn", "memory"].map((page) => ({
+    destination: `${prefix}/settings/about-you`,
+    permanent: true,
+    source: `${prefix}/settings/${page}`,
+  })),
   { destination: `${prefix}/buddy`, permanent: true, source: `${prefix}/buddy/earlier-questions` },
   { destination: `${prefix}/lessons`, permanent: true, source: `${prefix}/completed-lessons` },
+  { destination: `${prefix}/today`, permanent: true, source: `${prefix}/logbook` },
+  { destination: `${prefix}/mistakes`, permanent: true, source: `${prefix}/pattern/:pattern` },
+  {
+    destination: `${prefix}/features/trickster`,
+    permanent: true,
+    source: `${prefix}/features/challenges`,
+  },
   {
     destination: `${prefix}/lessons?tab=saved`,
     permanent: true,

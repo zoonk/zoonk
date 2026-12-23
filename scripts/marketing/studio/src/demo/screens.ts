@@ -13,6 +13,8 @@ const screens = [
   "lesson-customers",
   "lesson-dialogue",
   "lesson-done",
+  "lesson-guitar",
+  "lesson-guitar-hold",
   "lesson-light",
   "lesson-map",
   "lesson-piano",

@@ -9,7 +9,6 @@ export const TEST_TUTOR_LINKS: GoalTutorLinks = {
     energy: "/energy",
     exam: "/exam",
     level: "/level",
-    logbook: "/logbook",
     memory: "/memory",
     mindMaps: "/mindMaps",
     mistakes: "/mistakes",

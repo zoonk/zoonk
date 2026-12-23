@@ -46,7 +46,7 @@ export const uploadVisibilityTask: Task<
     field: "visibility",
     generatedLabel: "Generated visibility",
     getAcceptedValues: (expected) => (expected ? [expected.visibility] : []),
-    otherOutputFields: ["documentKind", "language", "publisher", "title"],
+    otherOutputFields: ["language", "publisher", "title"],
   }),
   testCases: TEST_CASES,
 };

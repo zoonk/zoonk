@@ -1,7 +1,7 @@
 import { DRAWN_FORMS } from "@zoonk/ai/tasks/tutor/figure-forms";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { exploreActivitySchema } from "../library/activities/explore-activity-schema";
+import { writtenExploreActivitySchema } from "../library/activities/explore-activity-schema";
 
 const cell = z.string().trim().min(1);
 export const tableFields = z
@@ -14,7 +14,7 @@ export const tableFields = z
 export const workedFields = z.object({ steps: z.array(cell).min(2) }).strict();
 export const figureContentSchema = z
   .union([
-    exploreActivitySchema.meta({ id: "TutorActivity" }),
+    writtenExploreActivitySchema.meta({ id: "TutorActivity" }),
     z.object({ fields: tableFields, template: z.literal("table") }).strict(),
     z.object({ fields: workedFields, template: z.literal("workedSteps") }).strict(),
   ])

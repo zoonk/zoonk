@@ -220,7 +220,7 @@ export const COLOR_GROUPS: readonly ColorGroup[] = [
       {
         meaning: "Testing what the learner knows: a mock exam or the Trickster's challenge.",
         name: "kind-mock",
-        use: "`KindMark` mock and challenge, each with its own icon; a mock's line, their part of a meter.",
+        use: "`KindMark` mock and fight, each with its own icon; a mock's line, their part of a meter.",
       },
       {
         meaning: "Making something yourself: a conversation or an essay.",

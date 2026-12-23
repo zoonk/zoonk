@@ -10,12 +10,12 @@ import {
   getLearnerModelCacheTag,
 } from "../../../cache/tags";
 import { type FollowUp } from "../../../follow-ups/follow-up-contract";
-import { writePlanInputs } from "../../_utils/plan-input-write";
+import { lockSourceBlueprint } from "../../../plans/_utils/plan-source-publication";
 import { readGraphCoverage } from "../../curriculum/check-graph-coverage";
 import { toExamOutline } from "../../curriculum/exam-curriculum-outline";
 import { hasUnplacedAreas } from "../../curriculum/settle-notice-areas";
 import { loadLearnerBlueprint } from "./learner-exam";
-import { inLanguage, lockExamLanguagePlans } from "./lock-exam-language";
+import { inLanguage, lockExamPlans } from "./lock-exam-language";
 import { renameSettingNames } from "./rename-stored-names";
 import {
   listSettledAreaNames,
@@ -123,13 +123,12 @@ export async function placeStoredExamSkills(target: Target, userId: string) {
     target.language,
   );
 
-  await writePlanInputs(async (tx) => {
-    await lockExamLanguagePlans(
-      tx,
-      target.examBlueprintId,
-      target.language,
-      target.target === "plan" ? target.id : undefined,
-    );
+  await prisma.$transaction(async (tx) => {
+    if (target.target === "plan") {
+      await lockExamPlans(tx, { examBlueprintId: target.examBlueprintId, planId: target.id });
+    } else {
+      await lockSourceBlueprint(tx, target.examBlueprintId);
+    }
 
     const current = await readPlacementTarget(tx, target, userId);
 

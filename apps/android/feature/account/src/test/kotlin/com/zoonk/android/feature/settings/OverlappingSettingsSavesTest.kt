@@ -217,6 +217,6 @@ class OverlappingSettingsSavesTest {
 
     private companion object {
         const val PROFILE =
-            """{"activeGoalId":null,"availableGlasses":["round"],"homeCountry":null,"homeCountryName":null,"suggested":[],"buddy":{"glasses":"round","kind":"zu","name":null,"picked":true},"shareUsageData":null,"soundsEnabled":true}"""
+            """{"activeGoalId":null,"availableGlasses":["round"],"homeCountry":null,"homeCountryName":null,"leftHanded":false,"suggested":[],"buddy":{"glasses":"round","kind":"zu","name":null,"picked":true},"shareUsageData":null,"soundsEnabled":true}"""
     }
 }

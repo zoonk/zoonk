@@ -113,6 +113,13 @@ struct StopsLine: View {
                     .offset(x: -width / 2)
                 }
 
+                if runsOn, index == stops.count - 1, index != next {
+                  Rectangle()
+                    .fill(.surface3)
+                    .frame(width: width / 2, height: 2)
+                    .offset(x: width / 4)
+                }
+
                 Group {
                   if index == next {
                     NextStopMark(kind: stop.kind, state: state, size: min(80, width))

@@ -1,9 +1,5 @@
 import { type BuddyGlasses } from "@zoonk/db";
-import {
-  BRAIN_POWER_BONUS,
-  type CheckpointKind,
-  type WeeklyActivity,
-} from "../sessions/brain-power";
+import { BRAIN_POWER_BONUS, type CheckpointKind } from "../sessions/brain-power";
 
 export type CheckpointReward = {
   badge: boolean;
@@ -36,20 +32,14 @@ function getFightGlasses({
 export function getCheckpointReward({
   owned,
   kind,
-  weeklyActivity,
   wins = 0,
 }: {
   owned: readonly BuddyGlasses[];
   kind: CheckpointKind;
-  weeklyActivity?: WeeklyActivity;
   wins?: number;
 }): CheckpointReward {
   if (kind === "weekly") {
-    return {
-      badge: weeklyActivity === "trickster",
-      brainPower: weeklyActivity === "conversation" ? 0 : BRAIN_POWER_BONUS.weeklyChallenge,
-      glasses: null,
-    };
+    return { badge: false, brainPower: BRAIN_POWER_BONUS.weeklyChallenge, glasses: null };
   }
 
   return {

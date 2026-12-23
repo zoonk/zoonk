@@ -17,6 +17,14 @@ export function noteRouterTransition(navigationType: RouterTransitionType): void
   traversing = navigationType === "traverse";
 }
 
+let renamedTo: string | null = null;
+
+/** Gives the task on screen its own address. It's still the same page, so it isn't read again. */
+export function renameShownTask(url: string): void {
+  renamedTo = new URL(url, globalThis.location.href).pathname;
+  globalThis.history.replaceState(null, "", url);
+}
+
 /**
  * Next.js restores a Back or Forward page at any age, so a frame page shown again reads again after
  * five minutes or another tab's write. A task screen on screen is never read again under the learner.
@@ -60,6 +68,12 @@ export function RefreshStalePages() {
     }
 
     shown.current = { inFrame, pathname };
+    const renamed = renamedTo === pathname;
+    renamedTo = null;
+
+    if (renamed) {
+      return;
+    }
 
     if (!left) {
       readAt.current = Date.now();

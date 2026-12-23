@@ -3,8 +3,6 @@ import HTTPTypes
 import OpenAPIRuntime
 
 struct APIRequestMiddleware: ClientMiddleware {
-  static let clientFeatures = HTTPField.Name("Zoonk-Client-Features")!
-
   let token: String?
 
   func intercept(
@@ -21,8 +19,6 @@ struct APIRequestMiddleware: ClientMiddleware {
     // the country from the region.
     let region = Locale.current.region.map { "-\($0.identifier)" } ?? ""
     request.headerFields[.acceptLanguage] = currentCourseCatalogLanguage() + region
-
-    request.headerFields[Self.clientFeatures] = "map-review"
 
     if let token {
       request.headerFields[.authorization] = "Bearer \(token)"

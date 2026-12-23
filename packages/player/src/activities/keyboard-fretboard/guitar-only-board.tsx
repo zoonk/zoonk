@@ -1,7 +1,10 @@
 "use client";
 
 import { MAX_ANSWER_ITEMS } from "@zoonk/core/library/activities/answer-limits";
-import { isKeyboardMelody } from "@zoonk/core/library/activities/templates/_utils/music";
+import {
+  isKeyboardMelody,
+  noteToMidi,
+} from "@zoonk/core/library/activities/templates/_utils/music";
 import { Button } from "@zoonk/ui/components/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -10,7 +13,7 @@ import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity
 import { ActivitySoundNote } from "../_components/activity-sound-button";
 import { FRETBOARD_SPAN, GuitarFretboard } from "../_components/guitar-fretboard";
 import { GUITAR_TUNING, type GuitarVoicing, stringNoteMidi } from "../_utils/guitar-voicing";
-import { midiToNote, noteToMidi } from "../_utils/music-notes";
+import { midiToNote } from "../_utils/music-notes";
 import { together } from "../_utils/sound-events";
 import { useFretboardLabels } from "../_utils/use-fretboard-labels";
 import { useInstrument } from "../_utils/use-instrument";

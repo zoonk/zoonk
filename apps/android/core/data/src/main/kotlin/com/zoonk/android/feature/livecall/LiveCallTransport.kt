@@ -1,31 +1,37 @@
 package com.zoonk.android.feature.livecall
 
-/** One call's peer. Its events, loss and voice arrive on the main thread. */
+import com.zoonk.api.models.LiveCallSdpResponse
+
+/** One call's peer. Its events, loss and microphone samples arrive on the main thread. */
 interface LiveCallTransport {
     suspend fun makeOffer(): String
 
-    suspend fun accept(answer: String)
+    /** The answer says which model took the call, and so which wire the call speaks. */
+    suspend fun accept(answer: LiveCallSdpResponse)
 
-    /** Whether the channel took it: one closing with a lost connection refuses it. */
-    fun send(command: LiveClientCommand): Boolean
+    /** Has the character say something now. False when the channel refused it, as one closing with a lost connection does. */
+    fun say(text: String): Boolean
 
-    /** Stops the learner's audio going out and the character's playing, for good. */
-    fun silence()
+    /** Gives an exam's timed instruction, refused as [say] is. */
+    fun instruct(text: String): Boolean
 
+    fun setMuted(muted: Boolean)
+
+    /** Closing the connection is what ends the call for the model: our server then settles it. */
     fun close()
 }
 
 /** What a call's peer reports. */
 class LiveCallSignals(
-    val onEvent: (LiveServerEvent) -> Unit,
-    /** The connection went away without GPT-Live saying the session closed. */
+    val onEvent: (LiveCallEvent) -> Unit,
+    /** The connection went away without the app closing it. */
     val onLost: () -> Unit,
-    /** The learner's microphone heard speech just now; it's reported again for as long as it does. */
-    val onVoice: () -> Unit,
+    /** A sample of the learner's microphone, and whether it heard a voice. */
+    val onSample: (voiced: Boolean) -> Unit,
 )
 
 fun interface LiveCallTransports {
-    /** Without [microphone], the call sends silence: a GPT-Live session only moves on while audio streams in. */
+    /** Without [microphone], the call sends silence, since a call always sends an audio track. */
     fun create(
         microphone: Boolean,
         signals: LiveCallSignals,

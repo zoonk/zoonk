@@ -1,7 +1,6 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { type TransactionClient } from "@zoonk/db";
-import { writePlanInputs } from "../../../library/_utils/plan-input-write";
+import { type TransactionClient, prisma } from "@zoonk/db";
 import { type StoredChange, contentFixChangesSchema } from "../contract";
 import { findStoredHandler } from "../handlers/registry";
 import {
@@ -106,7 +105,7 @@ export function applyApprovedFix({
   deciderId: string;
   fixId: string;
 }): Promise<Applied> {
-  return writePlanInputs(async (tx): Promise<Applied> => {
+  return prisma.$transaction(async (tx): Promise<Applied> => {
     const { count } = await tx.contentFix.updateMany({
       data: { decidedAt: new Date(), status: "applied" },
       where: { deciderId, id: fixId, status: "approved" },

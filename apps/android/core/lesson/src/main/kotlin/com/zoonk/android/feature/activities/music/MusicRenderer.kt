@@ -21,7 +21,7 @@ import kotlin.math.tanh
 internal class MusicRenderer(
     private val sampleRate: Double,
 ) {
-    enum class Voice { Piano, Guitar, Click }
+    enum class Voice { Piano, Guitar, Held, Click }
 
     class Event(
         /** Seconds on [MusicClock]. */
@@ -63,7 +63,7 @@ internal class MusicRenderer(
 
     private val voices = Array(VOICE_COUNT) { VoiceState() }
 
-    /** Per piano voice and partial: amplitude, its loss per frame, and the oscillator's phase as a rotating vector (re, im) with its turn per frame (cos, sin). */
+    /** Per piano or held voice and partial: amplitude, its loss per frame, and the oscillator's phase as a rotating vector (re, im) with its turn per frame (cos, sin). */
     private val partialState = DoubleArray(VOICE_COUNT * PARTIALS * 6)
     private val delayLines = FloatArray(VOICE_COUNT * DELAY_LENGTH)
     private val pending = arrayOfNulls<Event>(PENDING_CAPACITY)
@@ -191,6 +191,13 @@ internal class MusicRenderer(
                 startPiano(slot, voice.frequency)
             }
 
+            Voice.Held -> {
+                voice.gain = HELD_GAIN
+                voice.length = (min(event.duration, LONGEST_NOTE) * sampleRate).toInt()
+                voice.releaseFrames = (HELD_RELEASE * sampleRate).toInt()
+                startHeld(slot, voice.frequency)
+            }
+
             Voice.Guitar -> {
                 voice.gain = GUITAR_GAIN
                 voice.length = (min(event.duration, LONGEST_NOTE) * sampleRate).toInt()
@@ -213,22 +220,38 @@ internal class MusicRenderer(
         frequency: Double,
     ) {
         val ring = (2.4 * sqrt(261.6 / frequency)).coerceIn(0.5, 4.0)
-        val base = slot * PARTIALS * 6
 
         for (partial in 0 until PARTIALS) {
             val number = (partial + 1).toDouble()
-            val partialFrequency = frequency * number * sqrt(1 + 0.0004 * number * number)
-            val turn = 2 * PI * partialFrequency / sampleRate
-            val decay = (1 + 0.8 * partial) / ring
-            val state = base + partial * 6
-
-            partialState[state] = if (partialFrequency < sampleRate / 2) PIANO_PARTIALS[partial] else 0.0
-            partialState[state + 1] = exp(-decay / sampleRate)
-            partialState[state + 2] = 1.0
-            partialState[state + 3] = 0.0
-            partialState[state + 4] = cos(turn)
-            partialState[state + 5] = sin(turn)
+            val stretched = frequency * number * sqrt(1 + 0.0004 * number * number)
+            startPartial(slot, partial, stretched, PIANO_PARTIALS[partial], decay = (1 + 0.8 * partial) / ring)
         }
+    }
+
+    /** A held note: whole-number partials that don't fade, strong enough for a phone's speaker to carry a tuba's low notes. */
+    private fun startHeld(
+        slot: Int,
+        frequency: Double,
+    ) {
+        for (partial in 0 until PARTIALS) startPartial(slot, partial, frequency * (partial + 1), HELD_PARTIALS[partial], decay = 0.0)
+    }
+
+    private fun startPartial(
+        slot: Int,
+        partial: Int,
+        frequency: Double,
+        amplitude: Double,
+        decay: Double,
+    ) {
+        val turn = 2 * PI * frequency / sampleRate
+        val state = (slot * PARTIALS + partial) * 6
+
+        partialState[state] = if (frequency < sampleRate / 2) amplitude else 0.0
+        partialState[state + 1] = exp(-decay / sampleRate)
+        partialState[state + 2] = 1.0
+        partialState[state + 3] = 0.0
+        partialState[state + 4] = cos(turn)
+        partialState[state + 5] = sin(turn)
     }
 
     /** A plucked steel string (Karplus–Strong): a burst of noise circulating in a loop a period long, softened a little on every pass. */
@@ -280,7 +303,8 @@ internal class MusicRenderer(
         while (frame < frameCount && voice.isActive) {
             var sample =
                 when (voice.voice) {
-                    Voice.Piano -> pianoSample(voice, state)
+                    Voice.Piano -> partialsSample(voice, state, PIANO_ATTACK)
+                    Voice.Held -> partialsSample(voice, state, HELD_ATTACK)
                     Voice.Guitar -> stringSample(voice, line)
                     Voice.Click -> clickSample(voice)
                 }
@@ -300,9 +324,10 @@ internal class MusicRenderer(
         }
     }
 
-    private fun pianoSample(
+    private fun partialsSample(
         voice: VoiceState,
         state: Int,
+        attack: Double,
     ): Double {
         var sample = 0.0
 
@@ -318,7 +343,7 @@ internal class MusicRenderer(
 
         if (partialState[state] < 0.0005) voice.isActive = false
 
-        return sample * min(voice.age / (PIANO_ATTACK * sampleRate), 1.0)
+        return sample * min(voice.age / (attack * sampleRate), 1.0)
     }
 
     private fun stringSample(
@@ -395,6 +420,10 @@ internal class MusicRenderer(
         const val PIANO_GAIN = 0.22f
         const val PIANO_RELEASE = 0.3
         const val PIANO_ATTACK = 0.003
+        val HELD_PARTIALS = doubleArrayOf(1.0, 0.6, 0.4, 0.22, 0.12, 0.06)
+        const val HELD_GAIN = 0.16f
+        const val HELD_RELEASE = 0.12
+        const val HELD_ATTACK = 0.05
         const val GUITAR_GAIN = 0.5f
         const val GUITAR_RELEASE = 0.25
         const val STOP_SECONDS = 0.01

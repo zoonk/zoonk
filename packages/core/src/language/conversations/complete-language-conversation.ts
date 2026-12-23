@@ -39,15 +39,7 @@ export type CompleteLanguageConversationResult =
         status: "completed";
         week: WeekBeat | null;
       })
-  | {
-      status:
-        | "invalid"
-        | "notFound"
-        | "unauthorized"
-        | "conversationEnded"
-        | "retryable"
-        | "takenOver";
-    }
+  | { status: "invalid" | "notFound" | "unauthorized" | "conversationEnded" | "retryable" }
   /** `error` carries the failure it holds, for the route to report. */
   | { error: Error; status: "retryable" };
 

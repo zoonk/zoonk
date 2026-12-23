@@ -21,7 +21,7 @@ The flow from a goal typed to a first lesson and a plan: where a goal is typed, 
 
 ## Questions
 
-- The approved question screen, one reason per question in the buddy's voice (20px under the title), level first; no goal name over the title. Optional questions have Skip and the dashes; required ones have Back only: no dashes, no ⋯, no Skip, an exam's country included. A single choice that makes up the whole exam is the screen's question.
+- The question screen, one reason per question in the buddy's voice (20px under the title), level first; no goal name over the title. Optional ones have Skip and a dash for each one counted (none for one); required ones, an exam's country included, have Back only: no dashes, ⋯ or Skip. A single choice that makes up the whole exam is the screen's question.
 - **A language's level test** is Personalize's last offer, a screen of its own: "Already know some {language}?", the minutes large, "{language} level test · Up to N questions", Skip and Start test. Lesson 1 is never a card beside it.
 - **About you** comes after them behind its intro: its true count for the learner's language (`aboutYouQuestions`) drawn large, the topics left (work and studies, what you enjoy, what helps you learn), "Later, in Settings" and "Answer now". "Later" skips them for good from setup; Settings keeps them. Never for a language goal, never on Today.
 
@@ -36,12 +36,12 @@ The flow from a goal typed to a first lesson and a plan: where a goal is typed, 
 ## Its frame
 
 - Onboarding is a page of the frame for everyone, visitors included (`OnboardingPage`), with no tab bar and no tab marked. Each screen's question is the page's title, and its answer and next step read down one column.
-- **Its bar** is the page top (`OnboardingPageBar`): "‹ Back", the dashes in the middle while personalizing, and one "⋯" with "Finish later" and "Start over" (asks first). The first screen holds ✕ ("Leave").
+- **Its bar** is the page top (`OnboardingPageBar`): "‹ Back", the dashes while personalizing, and one "⋯" with "Finish later" and "Start over" (asks first). The first screen holds ✕ ("Leave").
 - **A test** (placement, a level test, the Focus test) is a task from its first question to its result (`OnboardingTask`), with the lesson player's top.
 - **The bottom bar** holds the main action and at most one quiet other action, drawn one way on every way into a goal: [the other action](other-action.md). Space between a title and the buddy's sentence is 20px on every screen that has both.
 
 ## Lesson 1's end and the plan
 
 - Lesson 1 ends as any lesson does, top-aligned: the title and the buddy's line at the top, the steps under them. With the questions put off (`planReveal.questionsLater`), Personalize is offered once, with how many questions are left, as the main action with "See plan" above it; otherwise "See plan" is the one action.
-- "See plan", on lesson 1's end and on the wait, counts "See your plan" done (`POST /goals/{goalId}/plan-reveal/views`), so a finished first mission plays its moment before the plan ([missions](missions.md#finishing-one)). A plan still being built opens on its wait, where See plan counts. The reveal (`PlanReveal`) then shows the plan's first lessons with Start (`reveal` in the address, since the plan already counts as seen), and "Tailor my plan" still offers the questions left.
+- "See plan", on lesson 1's end and on the wait, counts "See your plan" done (`POST /goals/{goalId}/plan-reveal/views`), so a finished first mission plays its moment before the plan ([missions](missions.md#finishing-one)). A plan still being built opens on its wait, where See plan counts. The reveal (`PlanReveal`) then shows the plan's first lessons with Start (`reveal` in the address, since the plan already counts as seen), and "Tailor my plan" still offers the questions left. Until seen, Today and Plan show it.
 - **A lesson tried from the start page** ends with the course it's part of, "Build my plan" and "Learn something else". **One tried in a wait** ends with the learner's own lesson under their goal's chip: ready, with "Start", or its strip, with "Continue".

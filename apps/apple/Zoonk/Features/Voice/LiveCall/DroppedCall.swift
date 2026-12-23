@@ -9,7 +9,7 @@ struct DroppedCall: Equatable {
   }
 
   enum Retry: Equatable {
-    case callAgain, microphone, takeover
+    case callAgain, microphone
   }
 
   let reason: Reason?
@@ -39,7 +39,7 @@ extension DroppedCall {
     case .connect, .dropped: self.init(reason: nil, retry: .callAgain)
     // Paused for everyone: calling again now can't work.
     case .callsPaused: self.init(reason: .callsPaused, retry: nil)
-    case .callInProgress: self.init(reason: .callInProgress, retry: .takeover)
+    case .callInProgress: self.init(reason: .callInProgress, retry: .callAgain)
     case .ended: self.init(reason: .ended, retry: nil)
     case .limit: self.init(reason: .limit, retry: nil)
     case .plusRequired: self.init(reason: .plusRequired, retry: nil)

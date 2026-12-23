@@ -32,7 +32,7 @@ import com.zoonk.android.feature.audio.VoiceFiles
 import com.zoonk.android.feature.livecall.FakeCallClient
 import com.zoonk.android.feature.livecall.FakeTransport
 import com.zoonk.android.feature.livecall.LiveCall
-import com.zoonk.android.feature.livecall.LiveServerEvent
+import com.zoonk.android.feature.livecall.LiveCallEvent
 import com.zoonk.android.feature.tutor.TutorScope
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.characters.Buddy
@@ -139,7 +139,7 @@ internal class ConversationHarness {
     fun goLive(compose: ComposeTestRule) {
         compose.onNodeWithText(appString(R.string.conversation_call, "Lucía")).performClick()
         compose.waitForIdle()
-        transport.onEvent(LiveServerEvent.Started)
+        transport.onEvent(LiveCallEvent.Connected)
         compose.waitForIdle()
     }
 }

@@ -16,7 +16,7 @@ export function CourseScene({
   subject,
 }: {
   cast: CastName;
-  course: { imageUrl: string | null; targetLanguage: string | null };
+  course: { imageUrl: string | null; instrument: string | null; targetLanguage: string | null };
   lesson: ShownLesson | null;
   subject: Subject;
 }) {
@@ -33,16 +33,21 @@ export function CourseScene({
     );
   }
 
+  // A playing screen is taller than a lesson's words, so the art stands above it instead of behind it.
+  const places = lesson.picture.play
+    ? ({
+        art: { at: [20, 40, 410, -5], phone: [20, 6, 236, -5] },
+        card: { at: [250, 80, 330, 4], phone: [142, 44, 226, 4] },
+      } as const)
+    : ({
+        art: { at: [90, 90, 450, 5], phone: [66, 14, 258, 5] },
+        card: { at: [210, 90, 390, 4], phone: [100, 60, 270, 4] },
+      } as const);
+
   return (
     <Scene height={860} phone={510}>
-      <CourseArtPiece
-        at={[90, 90, 450, 5]}
-        course={course}
-        layer={1}
-        phone={[66, 14, 258, 5]}
-        subject={subject}
-      />
-      <LessonCardLink at={[210, 90, 390, 4]} layer={3} lesson={lesson} phone={[100, 60, 270, 4]} />
+      <CourseArtPiece course={course} layer={1} subject={subject} {...places.art} />
+      <LessonCardLink layer={3} lesson={lesson} {...places.card} />
       <Cast at={[-10, 570, 230, -6]} layer={4} name={cast} phone={[-2, 342, 120, -6]} />
     </Scene>
   );

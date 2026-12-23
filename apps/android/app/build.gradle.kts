@@ -105,6 +105,8 @@ android {
             // `:app` has no `src/main/resources`, and debug APKs package `zoonk-local-api.properties` via `mergeDebugJavaResource`.
             test.classpath =
                 test.classpath.filter { !(it.name == "java_res.jar" && it.parentFile?.name == "compressDebugJavaRes") }
+            // `pnpm android:capture`'s folder: the screens to draw and the local API they load from.
+            providers.gradleProperty("zoonk.screens").orNull?.let { test.classpath += files(it) }
         }
     }
 
@@ -113,10 +115,7 @@ android {
         // Keeps libraries' translations to the app's languages, so our strings that replace theirs (close_sheet)
         // aren't outranked by a library's regional copy, such as Compose's pt-rBR "Fechar planilha".
         localeFilters +=
-            listOf("en") +
-            file("../core/resources/src/main/res").list().orEmpty().mapNotNull {
-                Regex("values-([a-z]{2,3})").matchEntire(it)?.groupValues?.get(1)
-            }
+            file("../../../packages/i18n/messages").list().orEmpty().map { it.removeSuffix(".po") }
     }
 }
 
@@ -255,4 +254,5 @@ dependencies {
     androidTestImplementation(libs.androidx.test.espresso.core)
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.webrtc)
 }

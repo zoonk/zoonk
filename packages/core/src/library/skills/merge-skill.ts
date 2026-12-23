@@ -7,7 +7,6 @@ import {
   type TransactionClient,
   prisma,
 } from "@zoonk/db";
-import { markLockedPlanInputsChanged } from "@zoonk/db/learner-writes";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import {
@@ -17,10 +16,9 @@ import {
 } from "../../cache/tags";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
 import { type StaffWriteHold } from "../../staff/staff-write-hold";
-import { writePlanInputs } from "../_utils/plan-input-write";
 import { getSecondTakeIdentityKey } from "../second-takes/second-take-identity";
 import { findSurvivingSkill } from "./_utils/find-surviving-skill";
-import { lockSkillPlanInputs } from "./_utils/skill-input-write";
+import { lockSkillMerge } from "./_utils/lock-skill-merge";
 
 export type SkillMergeResult =
   | { learners: number; status: "merged"; survivorId: string }
@@ -211,12 +209,8 @@ function isUsable(lesson: Pick<Lesson, "contentStatus" | "setAsideAt">): boolean
 }
 
 async function mergeInto(pair: SkillPair) {
-  return writePlanInputs(async (tx) => {
-    const planIds = await lockSkillPlanInputs({
-      masterySkillId: pair.duplicate.id,
-      skillIds: [pair.duplicate.id, pair.survivor.id],
-      tx,
-    });
+  return prisma.$transaction(async (tx) => {
+    await lockSkillMerge(tx, { duplicateId: pair.duplicate.id, survivorId: pair.survivor.id });
 
     const [duplicate, survivor] = await Promise.all([
       tx.skill.findUniqueOrThrow({ where: { id: pair.duplicate.id } }),
@@ -226,8 +220,6 @@ async function mergeInto(pair: SkillPair) {
     if (!canMerge({ duplicate, survivor }) || survivor.mergedIntoId !== null) {
       throw new Error("A skill was merged meanwhile; try the merge again.");
     }
-
-    await markLockedPlanInputsChanged(tx, { planIds });
 
     await moveSecondTake(tx, pair);
     const userIds = await moveLearnerSkills(tx, pair);

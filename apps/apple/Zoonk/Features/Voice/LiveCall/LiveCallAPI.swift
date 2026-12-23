@@ -72,7 +72,6 @@ enum CallReservation: Equatable, Sendable {
 enum CallCompletion: Equatable, Sendable {
   case completed(CompletedLanguageConversation)
   case ended
-  case takenOver
   case failed
 }
 
@@ -140,12 +139,10 @@ struct LiveCallAPI: Sendable {
     }
   }
 
-  func connect(conversationId: String, takeover: Bool, token: String) async throws
-    -> CallReservation
-  {
+  func connect(conversationId: String, token: String) async throws -> CallReservation {
     try await clients.perform(token: token) { client in
-      let output = try await client.connectLanguageConversation(
-        path: .init(conversationId: conversationId), body: .json(.init(takeover: takeover)))
+      let output = try await client.connectConversationCall(
+        path: .init(conversationId: conversationId))
 
       switch output {
       case .created(let response):
@@ -168,25 +165,23 @@ struct LiveCallAPI: Sendable {
     }
   }
 
-  /// Our server creates the session with its own model, instructions and voice.
+  /// Our server creates the session with the model it picks, its instructions and voice, and says
+  /// which one took the call.
   func redeemSdp(
     conversationId: String,
     connectionId: String,
     offer: String,
     turns: [ConversationTurn],
     token: String
-  ) async throws -> String {
+  ) async throws -> LiveCallAnswer {
     try await clients.perform(token: token) { client in
-      let output = try await client.redeemLanguageConversationSdp(
+      let output = try await client.answerConversationCall(
         path: .init(conversationId: conversationId, connectionId: connectionId),
-        body: .json(
-          .init(
-            sdp: offer,
-            sessionConfig: .init(providerOptions: .init(zoonk: .init(turns: turns))))))
+        body: .json(.init(sdp: offer, turns: turns)))
 
       switch output {
       case .created(let response):
-        return try response.body.json.sdp
+        return try response.body.json
       case .unauthorized:
         throw APIError.unauthorized
       case .code402, .conflict, .notFound, .unprocessableContent, .badRequest,
@@ -196,20 +191,19 @@ struct LiveCallAPI: Sendable {
     }
   }
 
-  /// True when the server already hung up at the call's deadline; nil while it couldn't confirm, so
-  /// asking again sends a new request.
-  func end(conversationId: String, connectionId: String, token: String) async throws -> Bool? {
+  /// Tells the server the learner left the call, which settles it.
+  func end(conversationId: String, connectionId: String, token: String) async throws {
     try await clients.perform(token: token) { client in
-      let output = try await client.endLanguageConversationConnection(
+      let output = try await client.endConversationCall(
         path: .init(conversationId: conversationId, connectionId: connectionId))
 
       switch output {
-      case .ok(let response):
-        return try response.body.json.endReason == .deadline
+      case .noContent:
+        return
       case .unauthorized:
         throw APIError.unauthorized
       default:
-        return nil
+        throw APIError.unavailable
       }
     }
   }
@@ -248,13 +242,7 @@ struct LiveCallAPI: Sendable {
       case .unauthorized:
         throw APIError.unauthorized
       case .conflict(let response):
-        let code = (try? response.body.json)?.error.code
-
-        if code == "CALL_TAKEN_OVER" {
-          return .takenOver
-        }
-
-        return code == "CONVERSATION_ENDED" ? .ended : .failed
+        return (try? response.body.json)?.error.code == "CONVERSATION_ENDED" ? .ended : .failed
       default:
         return .failed
       }
