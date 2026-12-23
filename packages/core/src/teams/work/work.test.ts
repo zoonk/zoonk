@@ -1,0 +1,442 @@
+import { randomUUID } from "node:crypto";
+import { type TeamsAssignment, prisma } from "@zoonk/db";
+import { beforeAll, describe, expect, it } from "vitest";
+import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
+import { finishWork, startWork } from "./finish-work";
+import { findReachedPeople, giveMissing } from "./give-missing";
+import { type WorkFacts } from "./work-facts";
+
+const NOW = new Date("2026-04-08T15:00:00.000Z");
+const TODAY = new Date("2026-04-08");
+const LESSONS = 2;
+
+async function makeTraining(
+  world: TeamsWorld,
+  {
+    hasLessons = true,
+    ...attrs
+  }: { hasLessons?: boolean; mark?: number; policyHash?: string; situationId?: string } = {},
+) {
+  const training = await world.db.teamsTraining.create({
+    data: { state: "ready", title: `How we work ${randomUUID()}`, ...attrs },
+  });
+
+  if (hasLessons) {
+    await world.db.teamsEdition.create({
+      data: { courseId: randomUUID(), language: "en", readyAt: NOW, trainingId: training.id },
+    });
+  }
+
+  return training;
+}
+
+async function give(
+  world: TeamsWorld,
+  { group, ...attrs }: Partial<TeamsAssignment> & { group?: "Support" | "Warehouse" },
+) {
+  const { signature: _, ...data } = { signature: null, ...attrs };
+
+  const assignment = await world.db.teamsAssignment.create({
+    data: { forEveryone: !group, kind: "training", ...data },
+  });
+
+  if (group) {
+    await world.db.teamsAssignmentTarget.create({
+      data: { assignmentId: assignment.id, groupId: world.groupId(group) },
+    });
+  }
+
+  return assignment;
+}
+
+function giveTo(world: TeamsWorld, personIds: readonly string[], now = NOW) {
+  return prisma.$transaction((tx) =>
+    giveMissing(tx, { now, organizationId: world.organizationId, personIds }),
+  );
+}
+
+async function giveToAll(world: TeamsWorld, assignmentId: string) {
+  return giveTo(world, await findReachedPeople(world.db, assignmentId));
+}
+
+function finish(world: TeamsWorld, workId: string, facts?: WorkFacts) {
+  return prisma.$transaction((tx) =>
+    finishWork(tx, { facts, now: NOW, organizationId: world.organizationId, workId }),
+  );
+}
+
+async function openWork(
+  world: TeamsWorld,
+  { persona, trainingId }: { persona: Persona; trainingId: string },
+) {
+  const work = await world.db.teamsWork.findFirstOrThrow({
+    where: { doneOn: null, personId: world.people[persona].id, trainingId },
+  });
+
+  return work.id;
+}
+
+/** Reads the whole course, as the lesson's own save does before it says it ended. */
+async function readLessons(
+  world: TeamsWorld,
+  { persona, trainingId, workId }: { persona: Persona; trainingId: string; workId: string },
+) {
+  await prisma.$transaction((tx) =>
+    startWork(tx, {
+      language: "en",
+      now: NOW,
+      organizationId: world.organizationId,
+      plannedMinutes: 15,
+      workId,
+    }),
+  );
+
+  await world.db.teamsOwnPart.createMany({
+    data: Array.from({ length: LESSONS }, (_, position) => ({
+      doneAt: NOW,
+      language: "en",
+      lessonId: randomUUID(),
+      lessonVersion: 1,
+      position,
+      seconds: 200,
+      textHash: `words-${position}`,
+      trainingId,
+      userId: world.people[persona].userId,
+      workId,
+    })),
+  });
+}
+
+describe("giving something", () => {
+  let world: TeamsWorld;
+
+  beforeAll(async () => {
+    world = await makeTeamsWorld();
+  });
+
+  it("twice in the same second makes one work for each person, by the sooner day", async () => {
+    const training = await makeTraining(world);
+
+    const [everyone, support] = await Promise.all([
+      give(world, { dueOn: new Date("2026-04-30"), trainingId: training.id }),
+      give(world, { dueOn: new Date("2026-04-20"), group: "Support", trainingId: training.id }),
+    ]);
+
+    await Promise.all([giveToAll(world, everyone.id), giveToAll(world, support.id)]);
+
+    const works = await world.db.teamsWork.findMany({ where: { trainingId: training.id } });
+    const nina = works.filter(({ personId }) => personId === world.people.nina.id);
+    const carla = works.filter(({ personId }) => personId === world.people.carla.id);
+
+    // Everybody who works there but whoever left and whoever waits for a yes.
+    expect(works).toHaveLength(10);
+    expect(nina).toMatchObject([{ assignmentId: support.id, dueOn: new Date("2026-04-20") }]);
+    expect(carla).toMatchObject([{ assignmentId: everyone.id, dueOn: new Date("2026-04-30") }]);
+  });
+
+  it("goes on by the other one when one stops, and leaves the list when nothing is left", async () => {
+    const training = await makeTraining(world);
+    const everyone = await give(world, { trainingId: training.id });
+
+    const support = await give(world, {
+      dueOn: new Date("2026-04-20"),
+      group: "Support",
+      trainingId: training.id,
+    });
+
+    await giveToAll(world, everyone.id);
+
+    const stop = async (id: string) => {
+      const reached = await findReachedPeople(world.db, id);
+      await world.db.teamsAssignment.updateMany({ data: { stoppedAt: NOW }, where: { id } });
+      await giveTo(world, reached);
+    };
+
+    const ninas = () =>
+      world.db.teamsWork.findMany({
+        where: { personId: world.people.nina.id, trainingId: training.id },
+      });
+
+    await expect(ninas()).resolves.toMatchObject([{ assignmentId: support.id }]);
+
+    await stop(support.id);
+
+    await expect(ninas()).resolves.toMatchObject([{ assignmentId: everyone.id, dueOn: null }]);
+
+    await stop(everyone.id);
+
+    await expect(ninas()).resolves.toStrictEqual([]);
+  });
+
+  it("waits for whoever is away, and skips whoever left or waits for a yes", async () => {
+    const training = await makeTraining(world);
+    const { former, marcus, waiting } = world.people;
+
+    await world.db.teamsPerson.updateMany({
+      data: { awayFrom: new Date("2026-04-01") },
+      where: { id: marcus.id },
+    });
+
+    await give(world, { trainingId: training.id });
+    const given = await giveTo(world, [former.id, marcus.id, waiting.id]);
+
+    expect(given).toStrictEqual([]);
+  });
+
+  it("never reaches a course that isn't ready", async () => {
+    const training = await makeTraining(world);
+
+    await world.db.teamsTraining.updateMany({
+      data: { state: "draft" },
+      where: { id: training.id },
+    });
+
+    await give(world, { trainingId: training.id });
+
+    const given = await giveTo(world, [world.people.nina.id]);
+
+    expect(given.filter(({ trainingId }) => trainingId === training.id)).toStrictEqual([]);
+  });
+});
+
+describe("finishing something", () => {
+  let world: TeamsWorld;
+
+  beforeAll(async () => {
+    world = await makeTeamsWorld();
+  });
+
+  async function givenTo(
+    persona: Persona,
+    attrs: Parameters<typeof makeTraining>[1] = {},
+    assigned: Partial<TeamsAssignment> = {},
+  ) {
+    const training = await makeTraining(world, attrs);
+    const assignment = await give(world, { ...assigned, trainingId: training.id });
+    await giveTo(world, [world.people[persona].id]);
+
+    return {
+      assignment,
+      persona,
+      training,
+      trainingId: training.id,
+      workId: await openWork(world, { persona, trainingId: training.id }),
+    };
+  }
+
+  it("by two devices at once is done once, with one proof that says it all", async () => {
+    const given = await givenTo("nina", {}, { everyMonths: 12 });
+    await readLessons(world, given);
+
+    await prisma.session.create({
+      data: {
+        expiresAt: new Date("2099-01-01"),
+        signedInWith: "google",
+        token: randomUUID(),
+        userId: world.people.nina.userId,
+      },
+    });
+
+    const answers = await Promise.all([finish(world, given.workId), finish(world, given.workId)]);
+    const proofs = await world.db.teamsProof.findMany({ where: { workId: given.workId } });
+
+    expect(proofs).toMatchObject([
+      {
+        cardId: null,
+        correctsId: null,
+        doneOn: TODAY,
+        keepUntil: null,
+        language: "en",
+        minimumMet: null,
+        personName: "Nina Park",
+        plannedMinutes: 15,
+        result: null,
+        signedInWith: "google",
+        source: "here",
+        startedOn: TODAY,
+        textHashes: ["words-0", "words-1"],
+        title: given.training.title,
+        trainingVersion: 1,
+        validUntil: new Date("2027-04-08"),
+        withoutPractice: false,
+      },
+    ]);
+
+    expect(answers).toStrictEqual([
+      { proofId: proofs[0]?.id, status: "done" },
+      { proofId: proofs[0]?.id, status: "done" },
+    ]);
+  });
+
+  it("waits for every part, whatever order they end in, and a test once passed stays passed", async () => {
+    const situation = await world.db.teamsSituation.create({
+      data: { channels: ["phone"], language: "en", page: {}, title: "The sofa arrived torn" },
+    });
+
+    const given = await givenTo("noah", {
+      mark: 80,
+      policyHash: await keepPolicy(),
+      situationId: situation.id,
+    });
+
+    await expect(finish(world, given.workId, { check: { passed: false } })).resolves.toStrictEqual({
+      status: "open",
+      waitsFor: ["practice", "lessons", "check", "signature"],
+    });
+
+    await finish(world, given.workId, { check: { passed: true } });
+    await finish(world, given.workId, { check: { passed: false }, practiced: true });
+    await readLessons(world, given);
+
+    await expect(finish(world, given.workId)).resolves.toStrictEqual({
+      status: "open",
+      waitsFor: ["signature"],
+    });
+
+    const signature = {
+      at: NOW.toISOString(),
+      how: "tap",
+      language: "en",
+      name: "Noah Fischer",
+    } as const;
+
+    // Words they were never shown aren't signed.
+    await expect(
+      finish(world, given.workId, { signature: { policy: { ...signature, textHash: "other" } } }),
+    ).resolves.toMatchObject({ waitsFor: ["signature"] });
+
+    await expect(
+      finish(world, given.workId, {
+        signature: { policy: { ...signature, textHash: given.training.policyHash ?? "" } },
+      }),
+    ).resolves.toMatchObject({ status: "done" });
+
+    await expect(
+      world.db.teamsWork.findFirst({ where: { id: given.workId } }),
+    ).resolves.toMatchObject({ doneOn: TODAY, practicedOn: TODAY, result: "passed" });
+  });
+
+  async function keepPolicy() {
+    const hash = `policy-${randomUUID()}`;
+
+    await world.db.teamsText.create({
+      data: { hash, kind: "policy", language: "en", words: "We don't tolerate it" },
+    });
+
+    return hash;
+  }
+
+  it("ends a course whose practice was turned off, and the proof says so", async () => {
+    const situation = await world.db.teamsSituation.create({
+      data: { channels: ["phone", "chat"], language: "en", page: {}, title: "A refund" },
+    });
+
+    const given = await givenTo("priya", { situationId: situation.id });
+    await readLessons(world, given);
+
+    await expect(finish(world, given.workId)).resolves.toMatchObject({ waitsFor: ["practice"] });
+
+    // With calls off, what was given by phone works by chat.
+    await world.db.teamsCompany.updateMany({ data: { callsOn: false }, where: {} });
+
+    await expect(finish(world, given.workId)).resolves.toMatchObject({ waitsFor: ["practice"] });
+
+    await world.db.teamsCompany.updateMany({ data: { chatsOn: false }, where: {} });
+
+    await expect(finish(world, given.workId)).resolves.toMatchObject({ status: "done" });
+
+    await world.db.teamsCompany.updateMany({ data: { callsOn: true, chatsOn: true }, where: {} });
+
+    await expect(
+      world.db.teamsProof.findFirst({ where: { workId: given.workId } }),
+    ).resolves.toMatchObject({ withoutPractice: true });
+  });
+
+  it("keeps the version they started, then gives them what changed since", async () => {
+    const given = await givenTo("leo");
+    await readLessons(world, given);
+
+    await world.db.teamsTraining.updateMany({
+      data: { version: 2 },
+      where: { id: given.trainingId },
+    });
+
+    const news = await give(world, {
+      kind: "news",
+      newsVersion: 2,
+      trainingId: given.trainingId,
+      words: "Refunds now take 45 days",
+    });
+
+    await giveToAll(world, news.id);
+
+    const newsOf = (persona: Persona) =>
+      world.db.teamsWork.findFirst({
+        where: { assignmentId: news.id, personId: world.people[persona].id },
+      });
+
+    await expect(newsOf("leo")).resolves.toBeNull();
+
+    await finish(world, given.workId);
+
+    await expect(
+      world.db.teamsProof.findFirst({ where: { workId: given.workId } }),
+    ).resolves.toMatchObject({ trainingVersion: 1 });
+
+    const told = await newsOf("leo");
+
+    // Whoever never took the old one gets the new course, and no news of it.
+    await expect(newsOf("nina")).resolves.toBeNull();
+
+    await expect(finish(world, told?.id ?? "", { ticked: true })).resolves.toMatchObject({
+      proofId: null,
+      status: "done",
+    });
+
+    await giveToAll(world, news.id);
+
+    await expect(
+      world.db.teamsWork.count({ where: { assignmentId: news.id, personId: world.people.leo.id } }),
+    ).resolves.toBe(1);
+  });
+
+  it("is a day in the room for what's only taught in person, and somebody's word for a task", async () => {
+    const taught = await givenTo("carla", { hasLessons: false });
+
+    await expect(finish(world, taught.workId)).resolves.toMatchObject({ waitsFor: ["inPerson"] });
+
+    await finish(world, taught.workId, {
+      taught: { at: "Albany", by: "Sam Okafor", on: new Date("2026-04-07") },
+    });
+
+    await expect(
+      world.db.teamsProof.findFirst({ where: { workId: taught.workId } }),
+    ).resolves.toMatchObject({ source: "inPerson", taughtAt: "Albany", taughtBy: "Sam Okafor" });
+
+    const task = await give(world, {
+      checkerId: world.people.elena.id,
+      kind: "task",
+      words: "Listen to three calls",
+    });
+
+    const [given] = await giveTo(world, [world.people.carla.id]);
+
+    expect(given?.assignmentId).toBe(task.id);
+
+    await expect(finish(world, given?.id ?? "", { ticked: true })).resolves.toMatchObject({
+      waitsFor: ["confirmation"],
+    });
+
+    await expect(
+      finish(world, given?.id ?? "", { confirmedById: world.people.elena.id }),
+    ).resolves.toStrictEqual({ proofId: null, status: "done" });
+  });
+
+  it("answers another company's work as if it weren't there", async () => {
+    const other = await makeTeamsWorld();
+
+    await expect(finish(other, world.refunds.workOf("nina"))).resolves.toStrictEqual({
+      status: "notFound",
+    });
+  });
+});

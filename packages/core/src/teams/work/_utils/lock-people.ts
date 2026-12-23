@@ -1,0 +1,25 @@
+import "server-only";
+import { type TransactionClient } from "@zoonk/db";
+
+/** Held while somebody's list is worked out, so two writes that give at once don't both add to it. */
+export async function lockPeople(
+  tx: TransactionClient,
+  { organizationId, personIds }: { organizationId: string; personIds: readonly string[] },
+): Promise<void> {
+  await tx.$queryRaw`
+    SELECT 1 FROM teams_people
+    WHERE organization_id = ${organizationId}::uuid AND id = ANY(${[...personIds]}::uuid[])
+    ORDER BY id FOR NO KEY UPDATE`;
+}
+
+/** Held while a work is finished, so two devices that end together finish it once. False when it isn't there. */
+export async function lockWork(
+  tx: TransactionClient,
+  { organizationId, workId }: { organizationId: string; workId: string },
+): Promise<boolean> {
+  const rows = await tx.$queryRaw<unknown[]>`
+    SELECT 1 FROM teams_works
+    WHERE organization_id = ${organizationId}::uuid AND id = ${workId}::uuid FOR NO KEY UPDATE`;
+
+  return rows.length > 0;
+}
