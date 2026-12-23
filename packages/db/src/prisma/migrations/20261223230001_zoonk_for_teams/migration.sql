@@ -76,7 +76,8 @@ ALTER TYPE "ContractProduct" ADD VALUE 'brands';
 ALTER TYPE "FollowUpKind" ADD VALUE 'teams';
 
 -- AlterTable
-ALTER TABLE "brand_charges" ADD COLUMN     "work" "BrandChargeWork";
+ALTER TABLE "brand_charges" ADD COLUMN     "work" "BrandChargeWork",
+ALTER COLUMN "amount_micros" SET DATA TYPE BIGINT;
 
 -- AlterTable
 ALTER TABLE "brand_holds" ADD COLUMN     "must_start" BOOLEAN NOT NULL DEFAULT false;
@@ -107,6 +108,24 @@ CREATE TABLE "exchange_rates" (
 
     CONSTRAINT "exchange_rates_pkey" PRIMARY KEY ("currency","day")
 );
+
+-- CreateTable
+CREATE TABLE "law_texts" (
+    "url" TEXT NOT NULL,
+    "words" TEXT,
+    "text_hash" TEXT,
+    "read_at" TIMESTAMP(3),
+    "failures" INTEGER NOT NULL DEFAULT 0,
+    "changed_words" TEXT,
+    "changed_at" TIMESTAMP(3),
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "law_texts_pkey" PRIMARY KEY ("url")
+);
+
+-- CreateIndex
+CREATE INDEX "law_texts_changed_idx" ON "law_texts"("changed_at") WHERE changed_at IS NOT NULL;
 
 -- CreateTable
 CREATE TABLE "teams_own_parts" (

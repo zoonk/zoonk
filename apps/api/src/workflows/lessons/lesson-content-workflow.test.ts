@@ -171,6 +171,33 @@ describe(lessonContentWorkflow, () => {
     ).toStrictEqual([]);
   });
 
+  it("carries the hold of whoever asked, and never looks for another payer", async () => {
+    setAiPrice();
+    const { organizationId } = await payingCompany();
+    const [paid, ours] = await Promise.all([outlinedLesson(), outlinedLesson()]);
+    const { goal, user } = await companyLearner({ lessonIds: [ours.id], organizationId });
+    const holdId = randomUUID();
+
+    await lessonContentWorkflow({ lessonId: paid.id, payer: { holdId } });
+
+    const written = vi
+      .mocked(writeLessonDraft)
+      .mock.calls.map(([input]) => input.analytics?.holdId);
+
+    expect(new Set(written)).toStrictEqual(new Set([holdId]));
+
+    vi.mocked(writeLessonDraft).mockClear();
+
+    await lessonContentWorkflow({
+      analytics: { distinctId: user.id, goalId: goal.id },
+      lessonId: ours.id,
+      payer: { holdId: null },
+    });
+
+    expect(vi.mocked(writeLessonDraft)).not.toHaveBeenCalledTimes(0);
+    await expect(prisma.brandHold.count({ where: { organizationId } })).resolves.toBe(0);
+  });
+
   it("checks a parent's stale placement manifest before taking any generation claim", async () => {
     const { goal, item, lesson } = await plannedLesson();
 

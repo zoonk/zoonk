@@ -1,6 +1,7 @@
 "use client";
 
-import { TEAM_PRICES, type TeamCurrency } from "@zoonk/company-prices/team-amounts";
+import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
+import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
@@ -12,7 +13,7 @@ import { useExtracted } from "next-intl";
 import { PageHead, Row, TeamPage, VICTOR } from "./team-frame";
 
 /** Where most readers of each language pay. */
-const BILL_CURRENCY: Partial<Record<SupportedLocale, TeamCurrency>> = {
+const BILL_CURRENCY: Partial<Record<SupportedLocale, BillCurrency>> = {
   de: "eur",
   es: "mxn",
   fr: "eur",

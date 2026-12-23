@@ -5,7 +5,8 @@ import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { siteUrl } from "../sites/site-url";
 import { toCents } from "./_utils/bill-amounts";
-import { PAYMENT_GRACE_DAYS, SUBSCRIPTION_CENTS } from "./_utils/company-plan";
+import { readBillTerms } from "./_utils/bill-terms";
+import { PAYMENT_GRACE_DAYS } from "./_utils/company-plan";
 
 export type OwedBillNotice = {
   billingUrl: string;
@@ -36,10 +37,10 @@ export async function claimBillNotices(
     return [];
   }
 
-  const [company, periods] = await Promise.all([
+  const [company, periods, { fixedMicros, limitMicros }] = await Promise.all([
     prisma.organization.findUniqueOrThrow({
       select: {
-        brandSite: { select: { languages: true, monthlyLimitMicros: true } },
+        brandSite: { select: { languages: true } },
         members: { select: { user: { select: { email: true } } }, where: { role: "owner" } },
         name: true,
         slug: true,
@@ -47,9 +48,8 @@ export async function claimBillNotices(
       where: { id: organizationId },
     }),
     prisma.brandPeriod.findMany({ where: { id: { in: claimed.map((row) => row.periodId) } } }),
+    readBillTerms(prisma, organizationId),
   ]);
-
-  const limit = company.brandSite?.monthlyLimitMicros ?? null;
 
   return claimed.flatMap(({ kind, periodId }) => {
     const period = periods.find(({ id }) => id === periodId);
@@ -60,14 +60,14 @@ export async function claimBillNotices(
             billingUrl: siteUrl({ path: DASHBOARD_PATHS.billing, slug: company.slug }),
             company: company.name,
             kind,
-            limitCents: limit === null ? null : toCents(limit),
+            limitCents: limitMicros === null ? null : toCents(limitMicros),
             locale: company.brandSite?.languages[0] ?? DEFAULT_LOCALE,
             owners: company.members.map(({ user }) => user.email),
             periodId,
             sponsorEndsAt: new Date(
               period.startsAt.getTime() + PAYMENT_GRACE_DAYS * MS_PER_DAY,
             ).toISOString(),
-            totalCents: SUBSCRIPTION_CENTS + toCents(period.settledMicros),
+            totalCents: toCents(fixedMicros) + toCents(period.settledMicros),
           },
         ]
       : [];

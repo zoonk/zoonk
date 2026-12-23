@@ -99,6 +99,14 @@ export const NR_6: OfficialText = {
   url: `${NRS}/nr-06-atualizada-2025-ii.pdf`,
 };
 
+export const NR_11: OfficialText = {
+  id: "nr-11",
+  name: "NR-11",
+  readOn: "2026-12-23",
+  title: "NR-11 - Transporte, movimentação, armazenagem e manuseio de materiais",
+  url: `${NRS}/nr-11-atualizada-2016.pdf`,
+};
+
 export const NR_12: OfficialText = {
   id: "nr-12",
   name: "NR-12",
@@ -121,6 +129,22 @@ export const NR_17_CALL_CENTER: OfficialText = {
   readOn: "2026-12-23",
   title: "NR-17 - Anexo II - Trabalho em teleatendimento/telemarketing",
   url: `${NRS}/nr-17-anexo-ii-teleatendimento-atualizado-2023.pdf`,
+};
+
+export const NR_18: OfficialText = {
+  id: "nr-18",
+  name: "NR-18",
+  readOn: "2026-12-23",
+  title: "NR-18 - Segurança e saúde no trabalho na indústria da construção",
+  url: `${NRS}/NR18atualizada2026I.pdf`,
+};
+
+export const NR_35: OfficialText = {
+  id: "nr-35",
+  name: "NR-35",
+  readOn: "2026-12-23",
+  title: "NR-35 - Trabalho em altura",
+  url: `${NRS}/nr-35-atualizada-2025-1.pdf`,
 };
 
 export const RDC_216: OfficialText = {

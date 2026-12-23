@@ -12,8 +12,11 @@ const NOT_LEARNING = new Set([
   "subscriptions",
 ]);
 
-/** Anonymous stats name no learner, and a copy never carries the CLI logins of its source. */
-const NOT_LEARNING_PREFIXES = ["anonymous_", "oauth_"];
+/**
+ * Anonymous stats name no learner, and a copy never carries the CLI logins of its source, nor what they do at a
+ * company whose list the copy isn't on.
+ */
+const NOT_LEARNING_PREFIXES = ["anonymous_", "oauth_", "practice_", "teams_"];
 
 type ForeignKey = { cascades: boolean; child: string; column: string; parent: string };
 

@@ -12,7 +12,7 @@ import { Prices } from "@/components/prices";
 import { SitePage } from "@/components/site-page";
 import { TeamBox } from "@/components/team-box";
 import { getPageMetadata } from "@/lib/page-metadata";
-import { type TeamCurrency } from "@zoonk/company-prices/team-amounts";
+import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { JsonLd } from "@zoonk/ui/components/json-ld";
 import { Scene } from "@zoonk/ui/components/poster";
 import { em } from "@zoonk/ui/components/poster-field";
@@ -101,7 +101,7 @@ function useNeeds(): string[] {
   ];
 }
 
-export function HomePage({ currency }: { currency: TeamCurrency }) {
+export function HomePage({ currency }: { currency: BillCurrency }) {
   const t = useExtracted();
 
   return (

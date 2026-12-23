@@ -1,3 +1,4 @@
+import { type LawPath } from "@/lib/laws";
 import { MENU_PATHS, type SitePath } from "@/lib/site-paths";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
@@ -9,7 +10,7 @@ import { useExtracted } from "next-intl";
 import { HomeLink } from "./home-link";
 import { TalkToUs } from "./talk-to-us";
 
-function PageLinks({ className, current }: { className: string; current?: SitePath }) {
+function PageLinks({ className, current }: { className: string; current?: LawPath | SitePath }) {
   const t = useExtracted();
 
   const names: Record<(typeof MENU_PATHS)[number], string> = {
@@ -20,6 +21,11 @@ function PageLinks({ className, current }: { className: string; current?: SitePa
       message: "Practice calls",
     }),
     "/pricing": t("Pricing"),
+    "/required": t({
+      description:
+        "In the site's menu and in search results: the training a law asks a company to give its people.",
+      message: "Mandatory training",
+    }),
     "/your-ai": t({
       description:
         "In the site's menu: leads to the page about asking for a course from the AI a company already uses, such as Claude or ChatGPT.",
@@ -39,7 +45,7 @@ function PageLinks({ className, current }: { className: string; current?: SitePa
   ));
 }
 
-export function SiteHeader({ current, tone }: { current?: SitePath; tone: Tone }) {
+export function SiteHeader({ current, tone }: { current?: LawPath | SitePath; tone: Tone }) {
   const t = useExtracted();
   const locale = useAppLocale();
   const menu = t("Menu");

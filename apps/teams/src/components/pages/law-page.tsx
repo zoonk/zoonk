@@ -1,0 +1,191 @@
+import { LawQuestions } from "@/components/laws/law-questions";
+import { Piece } from "@/components/pieces";
+import { SitePage } from "@/components/site-page";
+import {
+  type LawPlace,
+  getLawCurrency,
+  getLawLocales,
+  getLawPath,
+  getLawPlace,
+  readWords,
+} from "@/lib/laws";
+import { getPageMetadata } from "@/lib/page-metadata";
+import { type PieceName } from "@/lib/pieces";
+import { getStartHref } from "@/lib/start-path";
+import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
+import { hasLessons } from "@zoonk/core/requirements/requirements";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { Scene } from "@zoonk/ui/components/poster";
+import { em } from "@zoonk/ui/components/poster-field";
+import { SplitHero } from "@zoonk/ui/components/poster-hero";
+import { type Metadata } from "next";
+import { useExtracted } from "next-intl";
+import { getExtracted } from "next-intl/server";
+
+/** A company's list in the same place, with the laws it owes there. */
+const PLACE_PIECES: Record<LawPlace, PieceName> = {
+  BR: "requiredBrazil",
+  DE: "requiredEurope",
+  ES: "requiredEurope",
+  EU: "requiredEurope",
+  GB: "requiredKingdom",
+  US: "requiredStates",
+};
+
+const YEAR = 12;
+
+export async function getLawMetadata(card: LawCard): Promise<Metadata> {
+  const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
+  const name = readWords(card.name, locale);
+  const law = card.texts[0]?.name ?? "";
+
+  return getPageMetadata({
+    description: t({
+      description:
+        "A law's page in search results. {name} is a training, such as “Harassment at work”, and {law} a law or an official guide, such as “Lei 14.457”.",
+      message:
+        "{name}: who has to take it, how often, for how long and what to keep, from {law}. With a link to the official text.",
+      values: { law, name },
+    }),
+    href: getLawPath(card),
+    locales: getLawLocales(card),
+    title: t({
+      description:
+        "A law's page title in search results. {name} is a training, such as “Harassment at work”, and {law} a law or an official guide, such as “Lei 14.457”.",
+      message: "{name} training, {law}",
+      values: { law, name },
+    }),
+  });
+}
+
+function useLead(card: LawCard): string {
+  const t = useExtracted();
+
+  if (!hasLessons(card)) {
+    return t({
+      description:
+        "Under the name of a law whose training only a person can teach. It says what the page and our product do.",
+      message:
+        "What the law asks of your company, in plain words. A person has to teach it, and we keep who took it and when to do it again.",
+    });
+  }
+
+  return card.basis === "law"
+    ? t({
+        description: "Under the name of a law on training.",
+        message:
+          "What the law asks of your company, in plain words, and a course ready to give to your team.",
+      })
+    : t({
+        description:
+          "Under the name of a training that official guides speak of and no law orders for every company.",
+        message:
+          "No law orders it for every company. Here’s what the official texts say, in plain words, and a course ready to give to your team.",
+      });
+}
+
+/** Longer than this, it's a guide's or an agency's title, and nobody searches for it. */
+const LONGEST_LAW_NAME = 24;
+
+function LawTitle({ card }: { card: LawCard }) {
+  const t = useExtracted();
+  const locale = useAppLocale();
+  const law = card.texts[0]?.name ?? "";
+  const values = { em, law, name: readWords(card.name, locale) };
+  const { again } = card.when;
+
+  if (card.basis !== "law") {
+    return t.rich({
+      description:
+        "Over a page about a training that official guides speak of and no law orders for every company: “AI at work: what the guides say”. <em> marks the part on its own line.",
+      message: "{name}: <em>what the guides say</em>",
+      values,
+    });
+  }
+
+  if (law.length > LONGEST_LAW_NAME) {
+    return t.rich({
+      description:
+        "Over a page about a training a law asks for: “First aid: what the law asks”. <em> marks the part on its own line.",
+      message: "{name}: <em>what the law asks</em>",
+      values,
+    });
+  }
+
+  return again.length > 0 && again.every(({ months }) => months === YEAR)
+    ? t.rich({
+        description:
+          "A law's name over the training it asks for: “Lei 14.457 Harassment at work, every year”. <em> marks the part on its own line.",
+        message: "{law} <em>{name}, every year</em>",
+        values,
+      })
+    : t.rich({
+        description:
+          "A law's name over the training it asks for: “NR-6 Protective equipment”. <em> marks the part on its own line.",
+        message: "{law} <em>{name}</em>",
+        values,
+      });
+}
+
+/** One law on training, for whoever searches for it. Everything on it comes from its card. */
+export function LawPage({ card }: { card: LawCard }) {
+  const t = useExtracted();
+  const locale = useAppLocale();
+
+  return (
+    <SitePage
+      currency={getLawCurrency(card)}
+      locales={getLawLocales(card)}
+      path={getLawPath(card)}
+      tone="mint"
+    >
+      <SplitHero
+        clip
+        lead={useLead(card)}
+        scene={
+          <Scene height={760} phone={470}>
+            <Piece
+              alt={t({
+                description: "Describes a picture for people who can't see it.",
+                message: "The training a company has to give, and how many people took each.",
+              })}
+              at={[150, 50, 380, 4]}
+              eager
+              name={PLACE_PIECES[getLawPlace(card)]}
+              phone={[70, 20, 250, 4]}
+            />
+          </Scene>
+        }
+        title={<LawTitle card={card} />}
+        tone="mint"
+      >
+        <div className="teams-law-actions">
+          {hasLessons(card) && (
+            <a
+              className="st-button"
+              href={getStartHref({ locale, need: readWords(card.name, locale) })}
+            >
+              {t({
+                description: "Opens the course on this law, before any account.",
+                message: "See the course",
+              })}
+            </a>
+          )}
+          <a className="st-button teams-outline" href={card.texts[0]?.url}>
+            {card.basis === "law"
+              ? t({
+                  description: "Opens a law's official text, on the government's site.",
+                  message: "Read the law",
+                })
+              : t({
+                  description: "Opens an official text that isn't a law, on its author's site.",
+                  message: "Read the official text",
+                })}
+          </a>
+        </div>
+      </SplitHero>
+      <LawQuestions card={card} />
+    </SitePage>
+  );
+}

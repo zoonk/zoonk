@@ -242,7 +242,8 @@ export async function buildLibraryQuestionContextSnapshot({
   }
 
   const loaded = await loadPlayableSteps({ lesson: row, rows: row.steps });
-  const lessonRows = showLessonSteps({ finishedAt, lesson: row, steps: loaded, userId });
+  const seed = lessonSeed(userId, lesson.id, finishedAt);
+  const lessonRows = showLessonSteps({ lesson: row, seed, steps: loaded });
   const steps = getRequestedSteps({ context, steps: lessonRows });
 
   if (!steps) {
@@ -260,11 +261,7 @@ export async function buildLibraryQuestionContextSnapshot({
 
   const activeStep =
     full && recorded
-      ? assignScene({
-          language: row.language,
-          seed: `${lessonSeed(userId, lesson.id, finishedAt)}:${full.id}`,
-          step: full,
-        })
+      ? assignScene({ language: row.language, seed: `${seed}:${full.id}`, step: full })
       : shown;
 
   const answer =

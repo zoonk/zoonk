@@ -1,3 +1,5 @@
+import { type BillCurrency } from "./bill-currencies";
+
 /**
  * What a company pays for Zoonk for Teams in each currency, in cents: `person` for each one it adds,
  * each month, and about what each use of AI adds. A bill holds the real amount of the AI.
@@ -8,20 +10,13 @@ export const TEAM_PRICES = {
   gbp: { call: 16, chat: 2, lesson: 50, person: 400 },
   mxn: { call: 420, chat: 60, lesson: 1300, person: 7900 },
   usd: { call: 20, chat: 3, lesson: 60, person: 500 },
-} as const satisfies Record<string, { call: number; chat: number; lesson: number; person: number }>;
-
-export type TeamCurrency = keyof typeof TEAM_PRICES;
-
-export const TEAM_CURRENCIES = [
-  "usd",
-  "brl",
-  "eur",
-  "gbp",
-  "mxn",
-] as const satisfies readonly TeamCurrency[];
+} as const satisfies Record<
+  BillCurrency,
+  { call: number; chat: number; lesson: number; person: number }
+>;
 
 /** How the example month's AI, counted in US cents, reads in each currency. */
-const PER_DOLLAR: Record<TeamCurrency, number> = {
+const PER_DOLLAR: Record<BillCurrency, number> = {
   brl: 5.68,
   eur: 0.94,
   gbp: 0.78,
@@ -47,7 +42,7 @@ export function estimateTeamMonth({
   people,
   withCalls,
 }: {
-  currency: TeamCurrency;
+  currency: BillCurrency;
   people: number;
   withCalls: boolean;
 }) {

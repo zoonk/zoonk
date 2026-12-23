@@ -8,6 +8,7 @@ import {
 import { reviewPractice } from "@zoonk/ai/tasks/practice/review-practice";
 import { prisma } from "@zoonk/db";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { startPaying } from "../teams/_test-utils/paying-team";
 import { type TeamsWorld, makeTeamsWorld } from "../teams/_test-utils/teams-world";
 import { runOwn } from "./_utils/run-own";
 import { savePracticeAnswer } from "./answer-line";
@@ -62,14 +63,7 @@ describe("a practice", () => {
   beforeAll(async () => {
     world = await makeTeamsWorld();
 
-    await prisma.subscription.create({
-      data: {
-        plan: "teams",
-        provider: "stripe",
-        referenceId: world.organizationId,
-        status: "active",
-      },
-    });
+    await startPaying(world);
   });
 
   beforeEach(() => {
@@ -328,14 +322,7 @@ describe("a practice", () => {
 
       await expect(carla.start()).resolves.toStrictEqual({ reason: "noPlan", status: "refused" });
 
-      await prisma.subscription.create({
-        data: {
-          plan: "teams",
-          provider: "stripe",
-          referenceId: other.organizationId,
-          status: "active",
-        },
-      });
+      await startPaying(other);
 
       const runId = await carla.open();
 

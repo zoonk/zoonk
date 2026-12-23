@@ -130,7 +130,7 @@ async function readTeamCourse(id: string, db: TransactionClient): Promise<Asked 
     where: {
       archivedAt: null,
       id,
-      organization: { brandSite: { removedAt: null } },
+      organization: { OR: [{ kind: "teams" }, { brandSite: { removedAt: null } }] },
       userId: null,
       visibility: "private",
     },

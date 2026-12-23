@@ -1,5 +1,6 @@
 import { ItemFormat, StepKind } from "@zoonk/db/enums";
 import { databaseSchema } from "@zoonk/db/schema";
+import { TEAMS_COMPANY_MODELS, TEAMS_OWN_MODELS } from "@zoonk/db/teams-models";
 import { describe, expect, it } from "vitest";
 import { COMPANY_MODELS, FIXABLE_MODELS, FIX_HANDLERS } from "./handlers/registry";
 
@@ -22,12 +23,16 @@ const ONE_LEARNERS = "One learner's own data or a snapshot of it, never shared c
 const SIGN_IN = "Sign-in, account or billing data.";
 const COMPANY_OWN = "A company's own page, which the company edits.";
 const BOOKKEEPING = "Generation, grading or operations bookkeeping learners never read.";
+const TEAMS_OWN = "A company's own training and what one person did in it, which no fix may reach.";
 
 /**
  * What no content fix changes, each with why. `Model: part` names a refused part of a model that
  * is otherwise fixable.
  */
 const NOT_FIXED: Record<string, string> = {
+  ...Object.fromEntries(
+    [...TEAMS_COMPANY_MODELS, ...TEAMS_OWN_MODELS].map((name) => [name, TEAMS_OWN]),
+  ),
   AccessRecord: SIGN_IN,
   Account: SIGN_IN,
   AccountDeletion: SIGN_IN,
@@ -69,6 +74,7 @@ const NOT_FIXED: Record<string, string> = {
   DeviceCode: SIGN_IN,
   EvaluationRun: BOOKKEEPING,
   ExamResult: ONE_LEARNERS,
+  ExchangeRate: BOOKKEEPING,
   Feedback: ONE_LEARNERS,
   FollowUp: BOOKKEEPING,
   Goal: ONE_LEARNERS,
@@ -80,6 +86,7 @@ const NOT_FIXED: Record<string, string> = {
   "Item: a private skill's question": "Private content is one learner's.",
   LanguageConversation: ONE_LEARNERS,
   LanguageSkillLevel: ONE_LEARNERS,
+  LawText: "An official page a law's card cites, read again by code and settled by staff in Admin.",
   LearnerCallScenario: ONE_LEARNERS,
   LearnerCondition: ONE_LEARNERS,
   LearnerLanguage: ONE_LEARNERS,
@@ -93,6 +100,7 @@ const NOT_FIXED: Record<string, string> = {
   LessonActivityDraft: "A staff draft of a lesson fix; the fix it drafts is what's reviewed.",
   LessonDataTable: "Generation records which confirmed tables were available to a lesson.",
   LessonIcon: "Pixels lesson marks point at; marks are derived and a fix can't redraw.",
+  LessonPin: BOOKKEEPING,
   LessonQualityDecision: BOOKKEEPING,
   LessonQuestion: ONE_LEARNERS,
   LessonQuestionThread: ONE_LEARNERS,

@@ -1,0 +1,167 @@
+import { randomUUID } from "node:crypto";
+import { prisma } from "@zoonk/db";
+import { describe, expect, it } from "vitest";
+import { makeTeamsWorld } from "../_test-utils/teams-world";
+import { digestToken } from "../joining/tokens";
+import { oweMessage, oweMessages } from "./owe-message";
+import { listDueMessages, returnMessage, takeMessage } from "./send-messages";
+
+/** A Wednesday, 10:00 in New York. */
+const WORKING = new Date("2026-06-03T14:00:00Z");
+const NIGHT = new Date("2026-06-04T03:00:00Z");
+const MORNING = new Date("2026-06-04T13:00:00Z");
+
+async function readMessages(world: Awaited<ReturnType<typeof makeTeamsWorld>>) {
+  return world.db.teamsMessage.findMany({ orderBy: { notBefore: "asc" } });
+}
+
+describe("messages of a company", () => {
+  it("owes one of a kind and subject a day, however many times it's asked, and only to who works there", async () => {
+    const world = await makeTeamsWorld();
+    const { former, nina, waiting } = world.people;
+    const about = randomUUID();
+
+    await Promise.all(
+      [1, 2, 3].map(() =>
+        prisma.$transaction((tx) =>
+          oweMessages(tx, {
+            about,
+            kind: "approved",
+            notBefore: NIGHT,
+            personIds: [nina.id, former.id, waiting.id],
+          }),
+        ),
+      ),
+    );
+
+    const messages = await readMessages(world);
+
+    expect(messages.map(({ notBefore, personId }) => ({ notBefore, personId }))).toStrictEqual([
+      { notBefore: MORNING, personId: nina.id },
+    ]);
+  });
+
+  it("goes by the clock of whoever gets it, and waits until they're back", async () => {
+    const world = await makeTeamsWorld();
+    const { marcus, nina } = world.people;
+
+    await Promise.all([
+      world.db.teamsPerson.updateMany({
+        data: { timeZone: "America/Sao_Paulo" },
+        where: { id: nina.id },
+      }),
+      world.db.teamsPerson.updateMany({
+        data: { awayFrom: new Date("2026-06-01"), awayUntil: new Date("2026-06-07") },
+        where: { id: marcus.id },
+      }),
+    ]);
+
+    await prisma.$transaction((tx) =>
+      oweMessages(tx, {
+        about: "x",
+        kind: "approved",
+        notBefore: NIGHT,
+        personIds: [nina.id, marcus.id],
+      }),
+    );
+
+    const messages = await readMessages(world);
+
+    expect(messages.map(({ notBefore }) => notBefore)).toStrictEqual([
+      new Date("2026-06-04T12:00:00Z"),
+      new Date("2026-06-08T13:00:00Z"),
+    ]);
+  });
+
+  it("is taken once by runs that overlap, and comes back when the mail service refuses it", async () => {
+    const world = await makeTeamsWorld();
+    const { maya, nina } = world.people;
+
+    await prisma.$transaction((tx) =>
+      oweMessage(tx, { about: maya.id, kind: "approved", notBefore: WORKING, personId: nina.id }),
+    );
+
+    const [message] = await readMessages(world);
+    const id = message?.id ?? "";
+
+    await expect(listDueMessages(WORKING)).resolves.toContain(id);
+
+    const taken = await Promise.all([1, 2, 3].map(() => takeMessage({ id, now: WORKING })));
+
+    expect(taken.filter(Boolean)).toStrictEqual([
+      expect.objectContaining({
+        facts: { by: "Maya Torres" },
+        kind: "approved",
+        locale: "en",
+        to: "nina.park@finch.example",
+      }),
+    ]);
+
+    await returnMessage({ id, now: WORKING });
+
+    await expect(takeMessage({ id, now: MORNING })).resolves.toMatchObject({ id });
+  });
+
+  it("says nothing to somebody who left, outside their hours or once it isn't true anymore", async () => {
+    const world = await makeTeamsWorld();
+    const { maya, nina, noah } = world.people;
+
+    await prisma.$transaction(async (tx) => {
+      await oweMessage(tx, { about: "x", kind: "approved", notBefore: WORKING, personId: nina.id });
+      await oweMessage(tx, { about: "x", kind: "asked", notBefore: WORKING, personId: maya.id });
+      await oweMessage(tx, { about: "x", kind: "invite", notBefore: WORKING, personId: noah.id });
+    });
+
+    await world.db.teamsPerson.updateMany({
+      data: { leftOn: new Date("2026-06-02") },
+      where: { id: nina.id },
+    });
+
+    const messages = await readMessages(world);
+    const ofMaya = messages.find(({ personId }) => personId === maya.id)?.id ?? "";
+
+    await expect(takeMessage({ id: ofMaya, now: NIGHT })).resolves.toBeNull();
+
+    const taken = await Promise.all(messages.map(({ id }) => takeMessage({ id, now: MORNING })));
+
+    expect(taken.filter(Boolean)).toStrictEqual([
+      expect.objectContaining({ facts: { names: ["Grace Osei"] }, id: ofMaya }),
+    ]);
+
+    await expect(readMessages(world)).resolves.toHaveLength(1);
+  });
+
+  it("invites with a link only the email has, naming who to turn to and what comes first", async () => {
+    const world = await makeTeamsWorld();
+    const { marcus, maya, nina } = world.people;
+
+    await world.db.teamsPerson.updateMany({
+      data: { buddyId: nina.id, userId: null },
+      where: { id: marcus.id },
+    });
+
+    await prisma.$transaction((tx) =>
+      oweMessage(tx, { about: maya.id, kind: "invite", notBefore: WORKING, personId: marcus.id }),
+    );
+
+    const [message] = await readMessages(world);
+    const taken = await takeMessage({ id: message?.id ?? "", now: WORKING });
+
+    expect(taken?.facts).toStrictEqual({
+      buddy: "Nina Park",
+      first: "Refunds after 30 days",
+      from: "Maya Torres",
+      lead: "Leo Martins",
+      path: expect.stringMatching(/^\/i\/[\w-]{43}$/u),
+    });
+
+    const person = await world.db.teamsPerson.findFirst({ where: { id: marcus.id } });
+    const token = taken?.kind === "invite" ? taken.facts.path.slice("/i/".length) : "";
+
+    expect(person).toMatchObject({
+      inviteDigest: digestToken(token),
+      inviteEndsAt: new Date("2026-06-17T14:00:00Z"),
+      inviteUsedAt: null,
+    });
+  });
+});

@@ -1,5 +1,5 @@
 import { safeAsync } from "@zoonk/utils/error";
-import { requirements } from "../src/requirements/requirements";
+import { lawCards } from "../src/requirements/requirements";
 
 const REQUEST_TIMEOUT_MS = 60_000;
 
@@ -78,7 +78,7 @@ async function openPage(url: string) {
   return { answered: false, status: first?.error?.message ?? first?.status, url };
 }
 
-const urls = new Set(requirements.flatMap(({ texts }) => texts.map(({ url }) => url)));
+const urls = new Set(lawCards.flatMap(({ texts }) => texts.map(({ url }) => url)));
 const pages = await Promise.all([...urls].map((url) => openPage(url)));
 
 for (const { status, url } of pages) {

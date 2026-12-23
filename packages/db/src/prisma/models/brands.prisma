@@ -451,7 +451,8 @@ model BrandCharge {
   sourceKey      String           @map("source_key")
   periodId       String           @map("period_id") @db.Uuid
   period         BrandPeriod      @relation(fields: [periodId], references: [id], onDelete: Restrict)
-  amountMicros   Int              @map("amount_micros")
+  /// Of a dollar for AI and lessons, of the month's own currency for `people`.
+  amountMicros   BigInt           @map("amount_micros")
   lessonId       String?          @map("lesson_id") @db.Uuid
   occurredAt     DateTime         @map("occurred_at")
   createdAt      DateTime         @default(now()) @map("created_at")

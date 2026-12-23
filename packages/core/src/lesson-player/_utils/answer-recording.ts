@@ -6,12 +6,10 @@ import { getUserProgressCacheTag } from "../../cache/tags";
 import { findSavedAttempt, getAnswerAttemptId } from "../../learner/_utils/answer-once";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
+import { MAX_MISSES_PER_SCREEN, pickClosingAnswer } from "./closing-answer";
 import { loadProgressRuns, lockOpenRun } from "./lesson-runs";
 import { type PracticeAnswer, practiceAnswers } from "./practice-answers";
 import { readDeferredStepIds } from "./unchecked-answers";
-
-/** Misses on the first answer, a self-correction and the end-of-lesson retry; a right answer after them still counts. */
-const MAX_MISSES_PER_STEP_IN_PROGRESS_WINDOW = 3;
 
 /** Leave out `isCorrect` before grading: only a right answer closes the screen then. */
 export async function findClosingAnswer({
@@ -45,7 +43,7 @@ export async function findClosingAnswer({
   const answers = await client.attempt.findMany({
     orderBy: [{ isCorrect: "desc" }, { answeredAt: "desc" }, { id: "desc" }],
     select: { id: true, isCorrect: true },
-    take: MAX_MISSES_PER_STEP_IN_PROGRESS_WINDOW,
+    take: MAX_MISSES_PER_SCREEN,
     where: {
       ...NOT_MISTAKE_PRACTICE,
       answeredAt: { gte: since },
@@ -55,16 +53,7 @@ export async function findClosingAnswer({
     },
   });
 
-  const right = answers.find((answer) => answer.isCorrect);
-
-  if (right) {
-    return right.id;
-  }
-
-  const missedEnough =
-    isCorrect === false && answers.length >= MAX_MISSES_PER_STEP_IN_PROGRESS_WINDOW;
-
-  return missedEnough ? (answers[0]?.id ?? null) : null;
+  return pickClosingAnswer({ answers, isCorrect });
 }
 
 /** A guest's answers keep their ids once they sign up; an answer sent without a key is a new attempt. */

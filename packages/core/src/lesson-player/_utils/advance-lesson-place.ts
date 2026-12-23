@@ -1,0 +1,80 @@
+import { type Step } from "@zoonk/db";
+import { safeParseStepContent } from "../../library/steps/contract/step-contract";
+import { mergeLessonPlaces } from "../lesson-place";
+import { type LessonPlace } from "../lesson-place-contract";
+import { isAnswerableStep, isRetryStep } from "../lesson-run";
+
+type Screen = Pick<Step, "id" | "kind" | "content">;
+
+function fitsGuess(step: Screen | undefined, optionId: string | null) {
+  const hook = step?.kind === "hook" && safeParseStepContent("hook", step.content).data;
+
+  return (
+    hook &&
+    hook.variant === "guess" &&
+    (optionId === null || hook.options.some((option) => option.id === optionId))
+  );
+}
+
+function fitsExample(step: Screen | undefined, shown: number) {
+  const example =
+    step?.kind === "workedExample" && safeParseStepContent("workedExample", step.content).data;
+
+  return example && shown <= example.steps.length;
+}
+
+function fitsView(place: Pick<LessonPlace, "draft" | "view" | "round">, step: Screen | undefined) {
+  if (!step || (place.round === 1 && !isRetryStep(step))) {
+    return false;
+  }
+
+  if (place.draft && (place.view !== "exercise" || place.draft.answer?.kind === "revealed")) {
+    return false;
+  }
+
+  if (!place.view) {
+    return true;
+  }
+
+  const activity = step.kind === "activity" && safeParseStepContent("activity", step.content).data;
+
+  return Boolean(
+    activity && activity.practice && (place.round !== 1 || activity.check.kind !== "explore"),
+  );
+}
+
+function fitsLesson(place: LessonPlace, steps: Screen[]) {
+  const screens = new Map(steps.map((step) => [step.id, step]));
+
+  return (
+    fitsView(place, screens.get(place.stepId)) &&
+    (!place.retry ||
+      fitsView({ ...place.retry, view: "exercise" }, screens.get(place.retry.stepId))) &&
+    place.guesses.every((guess) => fitsGuess(screens.get(guess.stepId), guess.optionId)) &&
+    place.examples.every(({ stepId, shown }) => fitsExample(screens.get(stepId), shown)) &&
+    place.samples.every((id) => screens.get(id)?.kind === "typedAnswer") &&
+    place.missing.every(({ stepId }) =>
+      steps.some((step) => step.id === stepId && isAnswerableStep(step)),
+    )
+  );
+}
+
+/** Null when the place names a screen the lesson hasn't, or says nothing the saved ones don't. */
+export function advanceLessonPlace({
+  place,
+  places,
+  steps,
+}: {
+  place: LessonPlace;
+  places: readonly LessonPlace[];
+  steps: Screen[];
+}): LessonPlace | null {
+  if (!fitsLesson(place, steps)) {
+    return null;
+  }
+
+  const stepIds = steps.map((step) => step.id);
+  const previous = mergeLessonPlaces({ places, stepIds });
+  const next = mergeLessonPlaces({ places: previous ? [previous, place] : [place], stepIds });
+  return next && JSON.stringify(previous) !== JSON.stringify(next) ? next : null;
+}

@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./bill-currencies": "./src/bill-currencies.ts",
     "./brand-amounts": "./src/brand-amounts.ts",
     "./brand-price-lines": "./src/brand-price-lines.ts",
     "./estimated-price": "./src/estimated-price.ts",
