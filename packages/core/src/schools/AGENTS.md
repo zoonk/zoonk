@@ -17,10 +17,15 @@ One question judges every change here: can one school's child ever show up anywh
 - **A change returns `before` and `after`,** and the runner writes the history, the receipt and the cleared reads. `alsoChanges` names other areas whose pages show it. `refuse("reason")` saves nothing and tells the screen why.
 - **Never catch a duplicate.** A failed query ends the transaction, and it then refuses to commit. `createMany` with `skipDuplicates`, then read.
 - **Private areas** (care, custody, health, support) are opened with `openSchoolRecord`, from an action the person took. Every opening is in the history, so a page fetched ahead can't be one.
+- **What everyone with a child must know** (`PersonNote.isAlert`) is read with their name in `people`, by any of the staff who have them, with no second step ([health-notes.ts](people/health-notes.ts)). `reach.personNote` shows a note only in its own area, and alerts in the others.
 - **Sealed words** (`seal`, `unseal`) stay sealed in `before`, `after` and logs.
 - **`fromQueue`** lets a phone send a change late. After its person left, it waits for the office.
 
 **In a page,** export a function of its own with `"use cache: private"` and plain values, which calls `askSchool` ([get-school-look.ts](schools/get-school-look.ts)). It tags itself, and a change clears it. In an action, call `changeSchool`, with the device's own `key` when it may be sent twice.
+
+**Work for later** is owed in the change's own transaction with `oweSchoolWork`, found by `takeDueSchoolWork` and ended by `finishSchoolWork` ([school-due.ts](due/school-due.ts)). A new kind joins its type there.
+
+**A child's or a family's session** is made by `startStudentSession`, `startFamilySession` or `startLinkSession` once their key, code or link was checked, and is read with every request. Taking out the key, the contact or the enrollment ends it. To end the sessions of a key that's stopped, delete them in the same change: `db.schoolSession.deleteMany({ where: { keyId } })`. Nothing outside `schools` reads one, and a request that carries an adult's too is nobody's.
 
 **With no person behind it** (a workflow's step, a sweep), `workInSchool(schoolId, …)`.
 
