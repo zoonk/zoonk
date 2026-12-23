@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
@@ -8,6 +9,7 @@ import { mockAdminSession } from "../../_test-utils/mock-session";
 import { signInStaffWithPasskey, withApproval } from "../../_test-utils/staff-approval";
 import { askForContract } from "../../contracts/ask-for-contract";
 import { type ContractInput } from "../../contracts/contract-terms";
+import { inSchools } from "../access/in-schools";
 import { readSchoolFacts } from "../access/school-facts";
 import { workInSchool } from "../access/work-in-school";
 import { seededEnrollmentId, seededId, seededPersonId, writeSchool } from "../seed/write-school";
@@ -50,6 +52,14 @@ function accept(schoolId: string) {
       version: "2026-12",
     },
   });
+}
+
+function open(
+  input: { name?: string; officialSchoolIds: string[]; requestId?: string },
+  approval?: PasskeyAssertion,
+) {
+  const sent = { name: null, place: null, requestId: null, timeZone: TIME_ZONE, ...input };
+  return openSchoolCustomer({ approval, sent });
 }
 
 function plan(input: Partial<ContractInput> = {}): ContractInput {
@@ -125,13 +135,7 @@ describe("a school our team sells to", () => {
       { id: requestId, kind: null, needs: [{ kind: "asked" }] },
     ]);
 
-    const opened = await openSchoolCustomer({
-      name: town,
-      officialSchoolIds,
-      place: null,
-      requestId,
-      timeZone: TIME_ZONE,
-    });
+    const opened = await open({ name: town, officialSchoolIds, requestId });
 
     const networkId = "schoolId" in opened ? opened.schoolId : "";
 
@@ -143,13 +147,7 @@ describe("a school our team sells to", () => {
 
     const [late = ""] = await addOfficialSchools(`${town} 2`, 1);
 
-    const joined = await openSchoolCustomer({
-      name: null,
-      officialSchoolIds: [late],
-      place: null,
-      requestId: null,
-      timeZone: TIME_ZONE,
-    });
+    const joined = await open({ officialSchoolIds: [late] });
 
     await prisma.school.updateMany({
       data: { parentId: networkId },
@@ -168,20 +166,25 @@ describe("a school our team sells to", () => {
     const town = `Serra ${randomUUID().slice(0, 8)}`;
     const officialSchoolIds = await addOfficialSchools(town, 2);
     const [one = ""] = officialSchoolIds;
-    const about = { place: null, requestId: null, timeZone: TIME_ZONE };
 
-    const first = await openSchoolCustomer({ ...about, name: null, officialSchoolIds: [one] });
-    const again = await openSchoolCustomer({ ...about, name: null, officialSchoolIds: [one] });
+    const first = await open({ officialSchoolIds: [one] });
+    const again = await open({ officialSchoolIds: [one] });
 
     expect(again).toStrictEqual(first);
 
-    const network = { ...about, name: town, officialSchoolIds };
+    const network = { name: town, officialSchoolIds };
+    const join = () => withApproval(key, (approval) => open(network, approval));
 
-    await expect(openSchoolCustomer(network)).resolves.toMatchObject({ status: "opened" });
+    await expect(open(network)).resolves.toMatchObject({ status: "approvalNeeded" });
+    await expect(join()).resolves.toMatchObject({ status: "opened" });
 
-    await expect(openSchoolCustomer(network)).resolves.toMatchObject({
-      status: "inAnotherNetwork",
-    });
+    const schoolId = "schoolId" in first ? first.schoolId : "";
+
+    await expect(
+      inSchools({ read: [schoolId] }, (db) => db.schoolHistory.findMany()),
+    ).resolves.toMatchObject([{ actorName: "", capability: "joinNetwork" }]);
+
+    await expect(join()).resolves.toMatchObject({ status: "inAnotherNetwork" });
 
     await expect(prisma.school.count({ where: { name: town } })).resolves.toBe(1);
   });
@@ -289,7 +292,7 @@ describe("a school our team sells to", () => {
       Promise.all([
         listSchoolCustomers({ limit: 10, offset: 0, view: "all" }),
         getSchoolCustomer(randomUUID()),
-        openSchoolCustomer({}),
+        openSchoolCustomer({ sent: {} }),
       ]),
     ).resolves.toStrictEqual([
       { status: "forbidden" },
