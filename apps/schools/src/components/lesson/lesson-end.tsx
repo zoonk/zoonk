@@ -85,7 +85,11 @@ function EndActions({
   const router = useRouter();
   const saveFailed = useChangeSaveFailed();
   const [isOpening, startOpening] = useTransition();
-  const done = t({ description: "[button] Leaves a finished lesson for the Today page.", message: "Done" });
+
+  const done = t({
+    description: "[button] Leaves a finished lesson for the Today page.",
+    message: "Done",
+  });
 
   if (!next || !courseId) {
     return (

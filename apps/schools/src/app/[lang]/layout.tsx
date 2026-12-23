@@ -33,6 +33,9 @@ export const instant = {
       ],
       headers: [
         ["host", "schools.zoonk.com"],
+        // Better Auth reads these two with every session.
+        ["next-action", null],
+        ["rsc", null],
         ["x-vercel-ip-timezone", null],
         // Every session read looks for it, and only a company's site has it.
         ["x-zoonk-site", null],
