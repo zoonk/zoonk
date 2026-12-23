@@ -46,8 +46,8 @@
     "What do you want to do with %@?" : {
       "comment" : "The question on a brand's page. The value is the brand or something it makes, like “Lumen One”."
     },
-    "%@ can email you. Adults only." : {},
-    "%@ sees your name and email. Adults only." : {
+    "%@ can email you." : {},
+    "%@ sees your name and email." : {
       "comment" : "Asked once, before someone first follows a company: what the company will see about them."
     },
     "Build my plan" : {},

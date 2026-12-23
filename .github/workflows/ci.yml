@@ -65,6 +65,18 @@ jobs:
     uses: ./.github/workflows/e2e-brands.yml
     secrets: inherit
 
+  schools-e2e:
+    needs: checks-needed
+    if: needs.checks-needed.outputs.required == 'true'
+    uses: ./.github/workflows/e2e-schools.yml
+    secrets: inherit
+
+  sites-e2e:
+    needs: checks-needed
+    if: needs.checks-needed.outputs.required == 'true'
+    uses: ./.github/workflows/e2e-sites.yml
+    secrets: inherit
+
   vitest:
     needs: checks-needed
     if: needs.checks-needed.outputs.required == 'true'

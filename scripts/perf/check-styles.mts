@@ -9,6 +9,10 @@ import {
   writeSiteSheetSources as writeMainSheet,
 } from "../../apps/main/site-sheet.ts";
 import {
+  siteSheetList as schoolsList,
+  writeSiteSheetSources as writeSchoolsSheet,
+} from "../../apps/schools/site-sheet.ts";
+import {
   siteSheetList as sitesList,
   writeSiteSheetSources as writeSitesSheet,
 } from "../../apps/sites/site-sheet.ts";
@@ -74,6 +78,7 @@ function restoreAtExit(lists: string[]) {
 /** A page outside the learner's app blocks on its app's own small sheet and not on the whole utilities; both must agree. */
 const SCOPED_SHEETS = [
   { list: mainList, write: writeMainSheet },
+  { list: schoolsList, write: writeSchoolsSheet },
   { list: sitesList, write: writeSitesSheet },
 ];
 

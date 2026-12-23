@@ -74,7 +74,7 @@ struct ContinueToBrandSheet: View {
         SentenceWithAction(
           AttributedString(
             localized: LocalizedStringResource(
-              "\(company.name) can email you. Adults only.", table: "Brands")),
+              "\(company.name) can email you.", table: "Brands")),
           action: String(
             localized: LocalizedStringResource(
               "Privacy", table: "Brands",

@@ -75,6 +75,10 @@
       ],
       "project": ["src/**/*.{ts,tsx,mdx}!", "e2e/**/*.ts", "!**/_test-utils/**!"]
     },
+    "apps/schools": {
+      "entry": [".eloqnt/config.ts", "src/lib/markdown-site.ts!"],
+      "project": ["src/**/*.{ts,tsx}!", "e2e/**/*.ts"]
+    },
     "apps/sites": {
       "ignoreBinaries": ["openssl"],
       "entry": [".eloqnt/config.ts"],
@@ -134,6 +138,10 @@
     "packages/player": {
       "entry": [".eloqnt/config.ts"],
       "project": ["src/**/*.{ts,tsx,css}!", "!**/_test-utils/**!"]
+    },
+    "packages/print": {
+      "entry": ["scripts/samples.ts!"],
+      "project": ["src/**/*.{ts,tsx}!", "scripts/**/*.ts!", "!**/_test-utils/**!"]
     },
     "packages/ui": { "includeEntryExports": false },
     "packages/utils": { "project": ["src/**/*.ts!", "!**/_test-utils/**!"] }

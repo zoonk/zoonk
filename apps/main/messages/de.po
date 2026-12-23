@@ -1975,9 +1975,9 @@ msgid "What {brand} sees"
 msgstr "Was {brand} sieht"
 
 #: src/app/[lang]/continue/page.tsx
-msgctxt "AWJfgX"
-msgid "{brand} can email you. Adults only."
-msgstr "{brand} kann dir E-Mails schicken. Nur für Erwachsene."
+msgctxt "ifn4gd"
+msgid "{brand} can email you."
+msgstr "{brand} kann dir E-Mails schicken."
 
 #. [policy-link] A public footer link to Zoonk’s privacy policy.
 #: src/app/[lang]/continue/page.tsx
@@ -2415,18 +2415,6 @@ msgstr "Zurück zu Zoonk"
 msgctxt "N56hoG"
 msgid "Your browser didn’t open the Zoonk app. Close this page and sign in with Apple again in the app."
 msgstr "Dein Browser hat die Zoonk-App nicht geöffnet. Schließ diese Seite und melde dich in der App noch einmal mit Apple an."
-
-#. Signing the learner in failed.
-#: src/app/auth/callback/route.ts
-msgctxt "XYaSLa"
-msgid "We couldn’t sign you in."
-msgstr "Wir konnten dich nicht anmelden."
-
-#: src/app/auth/callback/route.ts
-#: src/components/tools/map-maker.tsx
-msgctxt "FazwRl"
-msgid "Try again"
-msgstr "Noch einmal versuchen"
 
 #: src/components/brands/brand-profile-page.tsx
 msgctxt "9AcATF"
@@ -7131,6 +7119,11 @@ msgstr "Meine Mindmap erstellen"
 msgctxt "mindMapMaker.9VxvTZ"
 msgid "The file this map came from isn’t in your library anymore. Add it again to make the map."
 msgstr "Die Datei, aus der diese Mindmap erstellt wurde, ist nicht mehr in deiner Bibliothek. Füge sie erneut hinzu, um die Mindmap zu erstellen."
+
+#: src/components/tools/map-maker.tsx
+msgctxt "FazwRl"
+msgid "Try again"
+msgstr "Noch einmal versuchen"
 
 #: src/components/tools/public-map-view.tsx
 msgctxt "mindMapMaker.lYgKI3"

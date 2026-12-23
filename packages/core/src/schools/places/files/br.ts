@@ -1,0 +1,385 @@
+import { type PlaceFile, type Source } from "../place-schema";
+import { numberedGrades } from "./numbered-grades";
+
+const READ_ON = "2026-12-23";
+const LDB = "https://www.planalto.gov.br/ccivil_03/leis/l9394.htm";
+const AI_RESOLUTION = "https://mecnormas.mec.gov.br/pesquisa/detalhar/15979";
+
+function ldb(at: string): Source {
+  return { at, readOn: READ_ON, url: LDB };
+}
+
+function aiResolution(at: string): Source {
+  return { at: `Resolução CNE/CP 1/2026, ${at}`, readOn: READ_ON, url: AI_RESOLUTION };
+}
+
+const CIVIL_HOLIDAYS = {
+  at: "art. 1º",
+  readOn: READ_ON,
+  url: "https://www.planalto.gov.br/ccivil_03/leis/l0662.htm",
+};
+
+const EARLY_CHILDHOOD = ["creche", "pre-escola"];
+const FUNDAMENTAL = ["anos-iniciais", "anos-finais"];
+const YEAR_NAME = { en: "Grade {n}", pt: "{n}º ano" };
+
+export const BRAZIL: PlaceFile = {
+  ai: [
+    { for: EARLY_CHILDHOOD, most: "off", source: aiResolution("art. 21, § 1º") },
+    { for: ["anos-iniciais"], most: "off", source: aiResolution("art. 22, § 2º") },
+    { for: ["anos-finais"], most: "with-teacher", source: aiResolution("art. 23") },
+    // No article sets a limit for this stage alone; § 3º never lets a teacher's oversight go.
+    { for: ["medio"], most: "with-teacher", source: aiResolution("art. 18, § 3º") },
+  ],
+  areas: [
+    { key: "languages", name: { en: "Languages", pt: "Linguagens" } },
+    { key: "math", name: { en: "Mathematics", pt: "Matemática" } },
+    { key: "nature", name: { en: "Natural sciences", pt: "Ciências da Natureza" } },
+    { key: "humanities", name: { en: "Humanities", pt: "Ciências Humanas" } },
+    { key: "religion", name: { en: "Religious education", pt: "Ensino Religioso" } },
+  ],
+  attendance: {
+    codes: [
+      { key: "falta", label: { en: "Away", pt: "Falta" }, meaning: "unexcused", short: "F" },
+      {
+        key: "falta-justificada",
+        label: { en: "Away, with a reason", pt: "Falta justificada" },
+        meaning: "excused",
+        short: "FJ",
+      },
+      {
+        key: "guarda-religiosa",
+        label: { en: "Religious day, made up", pt: "Guarda religiosa, com reposição" },
+        leftOut: true,
+        meaning: "excused",
+        short: "GR",
+        source: ldb("art. 7º-A, § 2º"),
+      },
+      { key: "atraso", label: { en: "Late", pt: "Atraso" }, meaning: "late", short: "A" },
+      {
+        key: "nao-esperado",
+        label: { en: "Not expected", pt: "Não era esperado" },
+        meaning: "not-expected",
+        short: "–",
+      },
+    ],
+    minimums: [
+      {
+        decides: false,
+        for: ["pre-escola"],
+        over: "year",
+        share: 0.6,
+        source: ldb("art. 31, I e IV"),
+      },
+      { for: [...FUNDAMENTAL, "medio"], over: "year", share: 0.75, source: ldb("art. 24, VI") },
+    ],
+    taken: [
+      { every: "day", for: [...EARLY_CHILDHOOD, "anos-iniciais"] },
+      { every: "lesson", for: ["anos-finais", "medio"] },
+    ],
+    warnAt: { share: 0.3, source: ldb("art. 12, VIII, a") },
+  },
+  code: "BR",
+  curricula: [
+    { framework: "computacao-2022", subjects: ["computing"] },
+    { framework: "bncc-2018" },
+  ],
+  help: [
+    {
+      allDay: true,
+      name: "CVV",
+      phone: "188",
+      source: { readOn: READ_ON, url: "https://cvv.org.br/" },
+    },
+    {
+      allDay: true,
+      name: "Disque 100",
+      phone: "100",
+      source: { readOn: READ_ON, url: "https://www.gov.br/mdh/pt-br/disque100" },
+    },
+  ],
+  holidays: [
+    {
+      key: "new-year",
+      name: { en: "New Year’s Day", pt: "Confraternização Universal" },
+      on: { day: 1, month: 1 },
+      source: CIVIL_HOLIDAYS,
+    },
+    {
+      key: "good-friday",
+      name: { en: "Good Friday", pt: "Paixão de Cristo" },
+      on: { daysAfterEaster: -2 },
+      source: {
+        at: "art. 2º",
+        readOn: READ_ON,
+        url: "https://www.planalto.gov.br/ccivil_03/leis/l9093.htm",
+      },
+    },
+    {
+      key: "tiradentes",
+      name: { pt: "Tiradentes" },
+      on: { day: 21, month: 4 },
+      source: CIVIL_HOLIDAYS,
+    },
+    {
+      key: "labor-day",
+      name: { en: "Labor Day", pt: "Dia do Trabalho" },
+      on: { day: 1, month: 5 },
+      source: CIVIL_HOLIDAYS,
+    },
+    {
+      key: "independence",
+      name: { en: "Independence Day", pt: "Independência do Brasil" },
+      on: { day: 7, month: 9 },
+      source: CIVIL_HOLIDAYS,
+    },
+    {
+      key: "aparecida",
+      name: { pt: "Nossa Senhora Aparecida" },
+      on: { day: 12, month: 10 },
+      source: {
+        at: "art. 1º",
+        readOn: READ_ON,
+        url: "https://www.planalto.gov.br/ccivil_03/leis/l6802.htm",
+      },
+    },
+    {
+      key: "all-souls",
+      name: { en: "All Souls’ Day", pt: "Finados" },
+      on: { day: 2, month: 11 },
+      source: CIVIL_HOLIDAYS,
+    },
+    {
+      key: "republic",
+      name: { en: "Republic Day", pt: "Proclamação da República" },
+      on: { day: 15, month: 11 },
+      source: CIVIL_HOLIDAYS,
+    },
+    {
+      key: "black-awareness",
+      name: {
+        en: "Zumbi and Black Awareness Day",
+        pt: "Dia Nacional de Zumbi e da Consciência Negra",
+      },
+      on: { day: 20, month: 11 },
+      source: {
+        at: "art. 1º",
+        readOn: READ_ON,
+        url: "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14759.htm",
+      },
+    },
+    {
+      key: "christmas",
+      name: { en: "Christmas", pt: "Natal" },
+      on: { day: 25, month: 12 },
+      source: CIVIL_HOLIDAYS,
+    },
+  ],
+  languages: ["pt"],
+  minimums: [
+    { amount: 200, for: EARLY_CHILDHOOD, source: ldb("art. 31, II"), unit: "days" },
+    { amount: 800, for: EARLY_CHILDHOOD, source: ldb("art. 31, II"), unit: "hours" },
+    { amount: 200, for: [...FUNDAMENTAL, "medio"], source: ldb("art. 24, I"), unit: "days" },
+    { amount: 800, for: FUNDAMENTAL, source: ldb("art. 24, I"), unit: "hours" },
+    { amount: 1000, for: ["medio"], source: ldb("art. 24, I"), unit: "hours" },
+  ],
+  parent: "default",
+  passing: [
+    { for: EARLY_CHILDHOOD, kind: "always", source: ldb("art. 31, I") },
+    {
+      for: ["1", "2"],
+      kind: "always",
+      source: {
+        at: "Resolução CNE/CEB 7/2010, art. 30, § 1º",
+        readOn: READ_ON,
+        url: "https://www.gov.br/mec/pt-br/cne/pdf/normas-classificadas-por-assunto/diretrizes-para-a-educacao-basica/rceb007_10.pdf",
+      },
+    },
+    {
+      by: "subject",
+      council: true,
+      kind: "marks",
+      recovery: { keep: "better", source: ldb("art. 24, V, e") },
+    },
+  ],
+  privacy: {
+    consentUnder: 12,
+    source: {
+      at: "Lei 13.709/2018, art. 14, § 1º; Lei 8.069/1990, art. 2º",
+      readOn: READ_ON,
+      url: "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm",
+    },
+  },
+  reportCard: {
+    every: "term",
+    shows: ["terms", "absences", "attendance", "pass-mark"],
+    source: ldb("art. 12, VII"),
+  },
+  rollOrder: "number",
+  scales: [
+    { for: EARLY_CHILDHOOD, key: "relatorio", kind: "comment", source: ldb("art. 31, I") },
+    { better: "higher", key: "0-10", kind: "number", max: 10, min: 0, pass: 6, step: 0.1 },
+  ],
+  stages: [
+    {
+      grades: [
+        { age: 0, key: "bebes", name: { en: "Babies", pt: "Bebês" }, short: "Bebês" },
+        {
+          age: 2,
+          key: "bem-pequenas",
+          name: { en: "Toddlers", pt: "Crianças bem pequenas" },
+          short: "Bem pequenas",
+        },
+      ],
+      key: "creche",
+      name: { en: "Nursery", pt: "Creche" },
+    },
+    {
+      grades: [
+        {
+          age: 4,
+          key: "pequenas",
+          name: { en: "Young children", pt: "Crianças pequenas" },
+          short: "Pequenas",
+        },
+      ],
+      key: "pre-escola",
+      name: { en: "Preschool", pt: "Pré-escola" },
+    },
+    {
+      grades: numberedGrades({ count: 5, firstAge: 6, name: YEAR_NAME }),
+      key: "anos-iniciais",
+      name: { en: "Primary", pt: "Ensino Fundamental, anos iniciais" },
+    },
+    {
+      grades: numberedGrades({ count: 4, firstAge: 11, firstNumber: 6, name: YEAR_NAME }),
+      key: "anos-finais",
+      name: { en: "Middle school", pt: "Ensino Fundamental, anos finais" },
+    },
+    {
+      grades: numberedGrades({
+        count: 3,
+        firstAge: 15,
+        keyPrefix: "EM",
+        name: { en: "High school, year {n}", pt: "{n}ª série" },
+      }),
+      key: "medio",
+      name: { en: "High school", pt: "Ensino Médio" },
+    },
+  ],
+  subjects: [
+    { for: EARLY_CHILDHOOD, key: "self-and-others", name: { pt: "O eu, o outro e o nós" } },
+    { for: EARLY_CHILDHOOD, key: "body", name: { pt: "Corpo, gestos e movimentos" } },
+    {
+      for: EARLY_CHILDHOOD,
+      key: "sounds-and-colors",
+      name: { pt: "Traços, sons, cores e formas" },
+    },
+    {
+      for: EARLY_CHILDHOOD,
+      key: "listening-and-speaking",
+      name: { pt: "Escuta, fala, pensamento e imaginação" },
+    },
+    {
+      for: EARLY_CHILDHOOD,
+      key: "space-and-time",
+      name: { pt: "Espaços, tempos, quantidades, relações e transformações" },
+    },
+    {
+      area: "languages",
+      for: [...FUNDAMENTAL, "medio"],
+      key: "portuguese",
+      name: { en: "Portuguese", pt: "Língua Portuguesa" },
+    },
+    {
+      area: "math",
+      for: [...FUNDAMENTAL, "medio"],
+      key: "math",
+      name: { en: "Mathematics", pt: "Matemática" },
+    },
+    { area: "nature", for: FUNDAMENTAL, key: "science", name: { en: "Science", pt: "Ciências" } },
+    {
+      area: "humanities",
+      for: [...FUNDAMENTAL, "medio"],
+      key: "history",
+      name: { en: "History", pt: "História" },
+    },
+    {
+      area: "humanities",
+      for: [...FUNDAMENTAL, "medio"],
+      key: "geography",
+      name: { en: "Geography", pt: "Geografia" },
+    },
+    {
+      area: "languages",
+      for: [...FUNDAMENTAL, "medio"],
+      key: "art",
+      name: { en: "Art", pt: "Arte" },
+    },
+    {
+      area: "languages",
+      for: [...FUNDAMENTAL, "medio"],
+      key: "physical-education",
+      name: { en: "Physical education", pt: "Educação Física" },
+    },
+    {
+      area: "languages",
+      for: ["anos-finais", "medio"],
+      key: "english",
+      name: { en: "English", pt: "Língua Inglesa" },
+    },
+    {
+      area: "religion",
+      for: FUNDAMENTAL,
+      key: "religion",
+      name: { en: "Religious education", pt: "Ensino Religioso" },
+    },
+    { area: "nature", for: ["medio"], key: "biology", name: { en: "Biology", pt: "Biologia" } },
+    { area: "nature", for: ["medio"], key: "physics", name: { en: "Physics", pt: "Física" } },
+    { area: "nature", for: ["medio"], key: "chemistry", name: { en: "Chemistry", pt: "Química" } },
+    {
+      area: "humanities",
+      for: ["medio"],
+      key: "sociology",
+      name: { en: "Sociology", pt: "Sociologia" },
+    },
+    {
+      area: "humanities",
+      for: ["medio"],
+      key: "philosophy",
+      name: { en: "Philosophy", pt: "Filosofia" },
+    },
+    { key: "computing", name: { en: "Computing", pt: "Computação" } },
+  ],
+  terms: [
+    {
+      count: 4,
+      key: "bimestre",
+      name: { en: "Term {n}", pt: "{n}º bimestre" },
+      words: {
+        pt: {
+          closeTerm: "Fechar o bimestre",
+          term: "Bimestre",
+          terms: { one: "{count} bimestre", other: "{count} bimestres" },
+          thisTerm: "Neste bimestre",
+        },
+      },
+    },
+    {
+      count: 3,
+      key: "trimestre",
+      name: { en: "Term {n}", pt: "{n}º trimestre" },
+      words: {
+        pt: {
+          closeTerm: "Fechar o trimestre",
+          term: "Trimestre",
+          terms: { one: "{count} trimestre", other: "{count} trimestres" },
+          thisTerm: "Neste trimestre",
+        },
+      },
+    },
+  ],
+  timeZone: "America/Sao_Paulo",
+  words: { pt: { passMark: "Média para passar" } },
+  year: { ends: { day: 17, month: 12 }, starts: { month: 2, nth: 1, weekday: 1 } },
+};

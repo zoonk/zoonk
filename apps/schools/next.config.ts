@@ -1,0 +1,41 @@
+import { withSentryConfig } from "@sentry/nextjs/config";
+import { createLearnerNextConfig } from "@zoonk/learner-web/next-config";
+import { getMarkdownHeaders, getMarkdownRewrites } from "@zoonk/page-markdown/next-config";
+import { appCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
+import { type NextConfig } from "next";
+import { writeSiteSheetSources } from "./site-sheet";
+import { MARKDOWN_SITE } from "./src/lib/markdown-site";
+
+writeSiteSheetSources({ everything: process.env.NODE_ENV === "development" });
+
+const learner = createLearnerNextConfig({ app: "schools", camera: true });
+
+const nextConfig: NextConfig = {
+  ...learner.nextConfig,
+  cacheLife: appCatalogCacheLife,
+  experimental: {
+    ...learner.nextConfig.experimental,
+    // The root layout sits under `[lang]`, so URLs no route matches need `app/global-not-found.tsx`.
+    globalNotFound: true,
+    instantInsights: { validationLevel: "experimental-error" },
+  },
+  headers: async () => [
+    ...(await learner.nextConfig.headers()),
+    ...getMarkdownHeaders(MARKDOWN_SITE),
+  ],
+  pageExtensions: ["ts", "tsx"],
+  rewrites: async () => ({
+    afterFiles: [],
+    beforeFiles: getMarkdownRewrites(MARKDOWN_SITE),
+    fallback: [],
+  }),
+};
+
+export default withSentryConfig(learner.withNextIntl(nextConfig), {
+  bundleSizeOptimizations: { excludeDebugStatements: true },
+  deterministicPrerenders: true,
+  org: "zoonk",
+  project: "zoonk-schools",
+  silent: true,
+  widenClientFileUpload: true,
+});
