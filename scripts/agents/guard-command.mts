@@ -47,6 +47,12 @@ const RULES = [
       "A name also matches the servers other agents run in their worktrees. Stop this checkout's own with `pnpm dev:stop`, or `kill <pid>` with the process id you recorded when you started it.",
   },
   {
+    pattern:
+      /(?:^|[\s;&|(/])(?<!\b(?:dev:render|render\.mts)\b[^;&|\n]*)[Bb]lender\s(?:[^;&|\n]*\s)?(?:-b|--background)(?=$|[\s;&|])/u,
+    reason:
+      "Renders take turns on the GPU, since two tasks rendering at once hang it: `pnpm dev:render blender --background …`. A script that starts Blender starts each one the same way.",
+  },
+  {
     pattern: /\bgh\s+pr\s+merge\b/u,
     reason: "The user reviews and merges every pull request. Mark it ready and hand it back.",
   },

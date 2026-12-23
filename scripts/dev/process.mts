@@ -21,6 +21,19 @@ export function getPnpmCommand(environment: NodeJS.ProcessEnv): ExecutableComman
   return { args: [], command: pnpmExecutable };
 }
 
+/**
+ * `pnpm -w <script>` runs from the root, so the command `script` was given goes back to the folder
+ * it was typed in. The variables that say so stay out of its environment: a step inside it that
+ * runs `script` again would take them for its own launch.
+ */
+export function getTypedLaunch(script: string): {
+  currentDirectory: string;
+  environment: NodeJS.ProcessEnv;
+} {
+  const { INIT_CWD: typedIn, npm_lifecycle_event: event, ...environment } = process.env;
+  return { currentDirectory: event === script && typedIn ? typedIn : process.cwd(), environment };
+}
+
 /** Every Node process started with this environment stops once any of `launcherPids` exits; see `stop-with-launcher.mts`. */
 export function getStopWithLauncherEnvironment({
   environment,
