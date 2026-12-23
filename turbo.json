@@ -21,6 +21,7 @@
       "MAILER_REMINDERS_API_KEY",
       "MAILBOX_URL",
       "MAIN_APP_URL",
+      "SCHOOLS_APP_URL",
       "SITES_APP_URL",
       "NEXT_PUBLIC_API_URL",
       "OPENAI_API_KEY",

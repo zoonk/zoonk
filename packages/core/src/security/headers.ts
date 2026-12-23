@@ -3,8 +3,7 @@ type ResponseHeader = { key: string; value: string };
 type RouteHeaders = { headers: ResponseHeader[]; source: string };
 
 /** Spoken answers and calls require same-origin microphone access. */
-const PUBLIC_APP_PERMISSIONS_POLICY = [
-  "camera=()",
+const PERMISSIONS = [
   "microphone=(self)",
   "geolocation=()",
   "payment=()",
@@ -15,21 +14,26 @@ const PUBLIC_APP_PERMISSIONS_POLICY = [
   "accelerometer=()",
   "gyroscope=()",
   "magnetometer=()",
-].join(", ");
+];
 
-const PUBLIC_APP_SECURITY_HEADERS = [
-  {
-    headers: [
-      { key: "Strict-Transport-Security", value: "max-age=63072000" },
-      { key: "X-Frame-Options", value: "DENY" },
-      { key: "X-Content-Type-Options", value: "nosniff" },
-      { key: "Permissions-Policy", value: PUBLIC_APP_PERMISSIONS_POLICY },
-    ],
-    source: "/:path*",
-  },
-] satisfies RouteHeaders[];
+/**
+ * `camera` is only for an app that reads paper with it.
+ * @public
+ */
+export async function getPublicAppSecurityHeaders({
+  camera = false,
+}: { camera?: boolean } = {}): Promise<RouteHeaders[]> {
+  const permissions = [camera ? "camera=(self)" : "camera=()", ...PERMISSIONS];
 
-/** @public */
-export async function getPublicAppSecurityHeaders() {
-  return PUBLIC_APP_SECURITY_HEADERS;
+  return [
+    {
+      headers: [
+        { key: "Strict-Transport-Security", value: "max-age=63072000" },
+        { key: "X-Frame-Options", value: "DENY" },
+        { key: "X-Content-Type-Options", value: "nosniff" },
+        { key: "Permissions-Policy", value: permissions.join(", ") },
+      ],
+      source: "/:path*",
+    },
+  ];
 }

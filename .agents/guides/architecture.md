@@ -8,7 +8,7 @@ Each package's code imports only the ones listed before it; the one exception is
 
 - `utils`: shared data and general helpers, including browser utilities (request lifetimes, cookies, downloads). Imports no other workspace.
 - `brand-prices`: what a company pays for its page and the words that say it, so its bill and every screen with a price say the same. Its catalog is loaded with the app's.
-- `page-markdown`: writes the Markdown an AI agent reads of each public page, and `llms.txt`, from the HTML `next build` wrote. Main, `brands` and `blog` each list their pages in a `markdown-site.ts`.
+- `page-markdown`: writes the Markdown an AI agent reads of each public page, and `llms.txt`, from the HTML `next build` wrote. Main, `brands`, `schools` and `blog` each list their pages in a `markdown-site.ts`.
 - `db`: the Prisma schema, migrations, generated client and seed ([db](../../packages/db/AGENTS.md)). Its client belongs to `core`, `auth`, `admin`, `evals` and tests; other apps import only its types and enums.
 - `ai`: every model call: tasks, prompts, model choice, gateway and pricing ([ai](../../packages/ai/AGENTS.md)). It knows nothing about learners or the database.
 - `mailer`: sends email, and catches it in a local inbox in development.
@@ -37,5 +37,6 @@ Apps deliver: routes, HTTP, pages, translations and metadata. They never import 
 - `cli`: `pnpm zoonk`, a client of the API with no dependencies, for staff and later for learners ([CLI](../../apps/cli/AGENTS.md)).
 - `evals`: command-line comparisons that pick each AI task's model and prompt ([evals](../../apps/evals/AGENTS.md)).
 - `playground`: the design system's gallery and screen previews ([playground](../../apps/playground/AGENTS.md)).
+- `schools`: where teachers, students, families and a school's staff work, with its static public site ([schools](../../apps/schools/AGENTS.md)).
 - `brands`: the site where companies get a page from their website, static and in every app language ([brands](../../apps/brands/AGENTS.md)).
 - `blog` and `mailbox`: the public blog, and the local inbox that shows development email.

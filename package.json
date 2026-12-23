@@ -37,6 +37,7 @@
     "e2e": "pnpm e2e:api && pnpm e2e:main",
     "e2e:api": "node scripts/dev/queue.mts --github e2e-api.yml && pnpm --filter @zoonk/db db:setup:e2e && turbo build:e2e --concurrency=1 --cache=local:rw --filter api && pnpm --filter api e2e",
     "e2e:main": "node scripts/dev/queue.mts --github e2e-main.yml node scripts/e2e/live-call-services.mts",
+    "e2e:schools": "node scripts/dev/queue.mts --github e2e-schools.yml && pnpm --filter @zoonk/db db:setup:e2e && turbo build:e2e --concurrency=1 --cache=local:rw --filter schools && pnpm --filter schools e2e",
     "e2e:sites": "node scripts/dev/queue.mts --github e2e-sites.yml node scripts/e2e/live-call-services.mts --sites",
     "evals": "pnpm --silent --filter evals commands",
     "evals:remove": "./apps/evals/scripts/remove-test-cases.sh",

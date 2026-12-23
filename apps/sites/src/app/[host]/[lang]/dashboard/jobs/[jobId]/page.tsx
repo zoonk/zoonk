@@ -1,4 +1,3 @@
-import { DashboardChildPage, PendingTitle } from "@/components/dashboard/dashboard-page";
 import { JobActions } from "@/components/dashboard/jobs/job-actions";
 import { JobFacts, JobSummary } from "@/components/dashboard/jobs/job-facts";
 import { ListPages } from "@/components/dashboard/list-pages";
@@ -9,6 +8,7 @@ import { readyOrMissing, toPageNumber } from "@/lib/dashboard-answer";
 import { getCompanyJob } from "@zoonk/core/brands/openings/get-company-job";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
@@ -26,7 +26,7 @@ async function Job({ params, searchParams }: Props) {
   const { job, page, pages, people, preparing, subscribed } = answer;
 
   return (
-    <DashboardChildPage
+    <PlaceChildPage
       actions={subscribed && <JobActions job={job} />}
       back={{ href: "/dashboard/jobs", label: t("Jobs") }}
       subtitle={(!job.isOpen || job.place || job.team) && <JobSummary job={job} />}
@@ -53,7 +53,7 @@ async function Job({ params, searchParams }: Props) {
           />
         </PageSection>
       )}
-    </DashboardChildPage>
+    </PlaceChildPage>
   );
 }
 
@@ -61,12 +61,9 @@ async function JobSkeleton() {
   const t = await getExtracted();
 
   return (
-    <DashboardChildPage
-      back={{ href: "/dashboard/jobs", label: t("Jobs") }}
-      title={<PendingTitle />}
-    >
+    <PlaceChildPage back={{ href: "/dashboard/jobs", label: t("Jobs") }} title={<PendingTitle />}>
       <RowsSkeleton />
-    </DashboardChildPage>
+    </PlaceChildPage>
   );
 }
 

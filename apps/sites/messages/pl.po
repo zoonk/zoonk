@@ -1388,41 +1388,6 @@ msgctxt "xLEKAC"
 msgid "Your companies"
 msgstr "Twoje firmy"
 
-#: src/components/dashboard/dashboard-account.tsx
-msgctxt "PlBReU"
-msgid "Log out"
-msgstr "Wyloguj się"
-
-#: src/components/dashboard/dashboard-account.tsx
-msgctxt "fU-RHj"
-msgid "{name}, account"
-msgstr "Konto: {name}"
-
-#: src/components/dashboard/dashboard-back.tsx
-msgctxt "KeiV4d"
-msgid "Back to {page}"
-msgstr "Wróć do: {page}"
-
-#: src/components/dashboard/dashboard-frame.tsx
-msgctxt "ZKtRoA"
-msgid "Skip to content"
-msgstr "Przejdź do treści"
-
-#: src/components/dashboard/dashboard-frame.tsx
-msgctxt "JZy6jo"
-msgid "Sidebar"
-msgstr "Panel boczny"
-
-#: src/components/dashboard/dashboard-frame.tsx
-msgctxt "eOJ4QU"
-msgid "Collapse sidebar"
-msgstr "Zwiń panel boczny"
-
-#: src/components/dashboard/dashboard-frame.tsx
-msgctxt "1JgBls"
-msgid "Expand sidebar"
-msgstr "Rozwiń panel boczny"
-
 #: src/components/dashboard/dashboard-gate.tsx
 msgctxt "nhM4fA"
 msgid "Log in to manage {company}"
@@ -1968,17 +1933,6 @@ msgstr "Liczone razem z"
 msgctxt "ZfsCPb"
 msgid "Also counts"
 msgstr "Uwzględnia też"
-
-#. [other-options] The tab for the dashboard pages a phone's tab bar has no room for.
-#: src/components/dashboard/more-tab.tsx
-msgctxt "I5NMJ8"
-msgid "More"
-msgstr "Więcej"
-
-#: src/components/dashboard/more-tab.tsx
-msgctxt "rbrahO"
-msgid "Close"
-msgstr "Zamknij"
 
 #. After a large number, on a company's list of people: how many use its page without having shared their name. Their names show here once they do.
 #: src/components/dashboard/no-people.tsx
@@ -2707,12 +2661,6 @@ msgstr "Prywatność"
 msgctxt "xkr-zo"
 msgid "Terms"
 msgstr "Regulamin"
-
-#. At the foot of a company's page: the page is only for adults.
-#: src/components/site-footer.tsx
-msgctxt "pbV587"
-msgid "Adults only"
-msgstr "Tylko dla dorosłych"
 
 #: src/components/site-menu.tsx
 #: src/components/site-palette.tsx
