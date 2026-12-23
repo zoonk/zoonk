@@ -122,14 +122,18 @@ const clauseSchema = z.strictObject({
   since: z.iso.date().optional(),
 });
 
-const lineSchema = clauseSchema.extend({ id: idSchema, words: wordsSchema });
+const lineSchema = clauseSchema.extend({
+  id: idSchema,
+  /** The least time a text sets for this line alone, inside the course's own minimum. */
+  minutes: z.int().positive().optional(),
+  words: wordsSchema,
+});
 
 const askSchema = z.discriminatedUnion("by", [
   lineSchema.extend({ by: z.enum(["company", "lesson"]) }),
   /** Somebody in the room, never a screen. */
   lineSchema.extend({
     by: z.literal("person"),
-    minutes: z.int().positive().optional(),
     /** Who may do it. */
     who: wordsSchema,
   }),
