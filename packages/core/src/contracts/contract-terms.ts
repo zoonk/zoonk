@@ -3,10 +3,11 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
 /** The plans each product sells. A plan's name says its product, so no two products share one. */
-export const CONTRACT_PLANS = { schools: ["school", "schoolAndLessons"] } as const satisfies Record<
-  ContractProduct,
-  readonly string[]
->;
+export const CONTRACT_PLANS = {
+  brands: ["company"],
+  schools: ["school", "schoolAndLessons"],
+  teams: ["teams"],
+} as const satisfies Record<ContractProduct, readonly string[]>;
 
 export type ContractPlan<Product extends ContractProduct = ContractProduct> =
   (typeof CONTRACT_PLANS)[Product][number];
