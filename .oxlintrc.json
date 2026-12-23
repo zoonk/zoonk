@@ -220,7 +220,7 @@
   "overrides": [
     { "files": ["packages/ai/**/*.test.ts"], "rules": { "zoonk/no-prompt-wording": "error" } },
     {
-      "files": ["apps/main/src/**", "packages/learner-web/src/**"],
+      "files": ["apps/main/src/**", "packages/dashboard/src/**", "packages/learner-web/src/**"],
       "rules": {
         "eslint/no-restricted-imports": [
           "error",
@@ -499,6 +499,7 @@
     {
       "files": [
         "apps/main/**/*.tsx",
+        "packages/dashboard/**/*.tsx",
         "packages/learner-web/**/*.tsx",
         "apps/api/**/*.tsx",
         "apps/brands/**/*.tsx"
@@ -514,6 +515,7 @@
         "apps/api/src/**",
         "apps/brands/src/**",
         "apps/main/src/**",
+        "packages/dashboard/src/**",
         "packages/learner-web/src/**",
         "packages/ai/src/**",
         "packages/auth/src/**",
@@ -528,6 +530,7 @@
         "apps/api/src/**",
         "apps/brands/src/**",
         "apps/main/src/**",
+        "packages/dashboard/src/**",
         "packages/learner-web/src/**",
         "packages/ai/src/**",
         "packages/auth/src/**",
@@ -544,6 +547,7 @@
         "apps/api/src/**",
         "apps/brands/src/**",
         "apps/main/src/**",
+        "packages/dashboard/src/**",
         "packages/learner-web/src/**",
         "apps/playground/src/**"
       ],
@@ -569,6 +573,7 @@
         "apps/api/src/**",
         "apps/cli/src/**",
         "apps/main/src/**",
+        "packages/dashboard/src/**",
         "packages/learner-web/src/**",
         "packages/core/src/**",
         "packages/learn/src/**"
@@ -582,6 +587,7 @@
       "files": [
         "apps/brands/**",
         "apps/main/**",
+        "packages/dashboard/**",
         "packages/learner-web/**",
         "apps/api/**",
         "packages/learn/**",
@@ -603,6 +609,7 @@
       "files": [
         "apps/brands/src/**",
         "apps/main/src/**",
+        "packages/dashboard/src/**",
         "packages/learner-web/src/**",
         "apps/admin/src/**",
         "packages/learn/src/**",
@@ -653,6 +660,7 @@
     {
       "files": [
         "apps/main/src/**",
+        "packages/dashboard/src/**",
         "packages/learner-web/src/**",
         "packages/learn/src/**",
         "packages/player/src/**"
@@ -666,6 +674,7 @@
     {
       "files": [
         "apps/main/src/**",
+        "packages/dashboard/src/**",
         "packages/learner-web/src/**",
         "apps/playground/src/**",
         "packages/learn/src/**",

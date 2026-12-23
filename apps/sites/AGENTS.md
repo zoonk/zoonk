@@ -31,7 +31,7 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 # Every company's site and dashboard
 
-One app serves all companies: `name.zoonk.app`, or a company's own domain. Learner screens come from `@zoonk/learner-web`, as in Main; the dashboard is only here.
+One app serves all companies: `name.zoonk.app`, or a company's own domain. Learner screens come from `@zoonk/learner-web`, as in Main, and the dashboard's courses and lesson editor from [`@zoonk/dashboard`](../../packages/dashboard/README.md); the rest of the dashboard is here.
 
 - **Whose site it is comes from the request's host, never from a path, a query or the browser** (`src/proxy.ts`). Learner routes share one built segment, so a tap opens as fast as on zoonk.com: read the company with `getCompanySite`, and never add its name to a route.
 - **The browser reaches the API through this app.** An operation missing from `src/lib/learner-api.ts` is refused. Add one once its core capability is scoped to the site's company, and `e2e/api-access.test.ts` tries it with another company's records.

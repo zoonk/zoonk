@@ -1,0 +1,25 @@
+{
+  "name": "@zoonk/dashboard",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./messages": "./src/messages.ts",
+    "./messages/*.po": "./messages/*.po"
+  },
+  "scripts": {
+    "i18n:extract": "eloqnt extract",
+    "i18n:lint": "eloqnt lint --strict",
+    "i18n": "translate-aligned --prepare i18n:extract",
+    "typecheck": "tsrs --noEmit"
+  },
+  "dependencies": {
+    "@zoonk/utils": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@zoonk/i18n": "workspace:*",
+    "@zoonk/tsconfig": "workspace:*",
+    "typescript": "catalog:"
+  }
+}

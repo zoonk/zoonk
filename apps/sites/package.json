@@ -23,6 +23,7 @@
     "@zoonk/auth": "workspace:*",
     "@zoonk/brand-prices": "workspace:*",
     "@zoonk/core": "workspace:*",
+    "@zoonk/dashboard": "workspace:*",
     "@zoonk/db": "workspace:*",
     "@zoonk/learn": "workspace:*",
     "@zoonk/learner-web": "workspace:*",

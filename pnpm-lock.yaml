@@ -1151,6 +1151,9 @@ importers:
       '@zoonk/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@zoonk/dashboard':
+        specifier: workspace:*
+        version: link:../../packages/dashboard
       '@zoonk/db':
         specifier: workspace:*
         version: link:../../packages/db
@@ -1579,6 +1582,28 @@ importers:
       world-atlas:
         specifier: 2.0.2
         version: 2.0.2
+
+  packages/dashboard:
+    dependencies:
+      '@zoonk/utils':
+        specifier: workspace:*
+        version: link:../utils
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.12
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@zoonk/i18n':
+        specifier: workspace:*
+        version: link:../i18n
+      '@zoonk/tsconfig':
+        specifier: workspace:*
+        version: link:../tsconfig
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
 
   packages/db:
     dependencies:
