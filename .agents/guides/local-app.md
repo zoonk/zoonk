@@ -16,6 +16,8 @@ Use an account from `packages/db/src/prisma/seed/users.ts`, such as `owner@zoonk
 
 The seed has one invented company, Marlowick, claimed and subscribed, with a page, a product, a problem its short course answers and a job. Open it at `http://marlowick.localhost:<port>`, with the port `sites` prints, and sign in as `company-owner@zoonk.test` or `company-member@zoonk.test`; the dashboard is at `/dashboard`. Its problem, plan and lessons open without AI.
 
+A link our apps make to a company's page, such as the one after "Make my page" or a claim, names the shared proxy's port and answers 404, since the proxy knows only our own apps' names. Put the port `sites` prints in its place.
+
 ## Databases
 
 - With PostgreSQL 18 running, `pnpm install` then `pnpm db:setup` prepare any checkout. In the primary checkout or a fresh clone, `db:setup` creates `zoonk`, `zoonk_test` and `zoonk_e2e` when they're missing (seeding new ones), applies migrations to all three and writes the seed's Library and company to an existing `zoonk` again when they or the seed changed. It connects as `postgres:postgres@localhost:5432` unless `packages/db/.env` names another local server. It never replaces a database it didn't create, and it rebuilds only one its own interrupted run left unfinished.
