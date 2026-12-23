@@ -2,11 +2,7 @@ import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { type CourseLevel, prisma } from "@zoonk/db";
 import { type SupportedLocale, getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
-import {
-  CHAPTER_ORGANIZATION_SELECT,
-  type ContentOwner,
-  getContentOwner,
-} from "../_utils/content-organization";
+import { type ContentOwner, getContentOwner } from "../_utils/content-organization";
 import { LIBRARY_BANK, type QuestionBank, getQuestionOwner } from "../items/question-bank";
 import { createLibraryLesson } from "../lessons/create-library-lesson";
 import { QUICK_LESSON_MINUTES, getQuickLessonIdentityKey } from "./quick-lesson-identity";
@@ -36,9 +32,9 @@ async function loadSkills(skillIds: readonly string[]) {
         select: {
           chapter: {
             select: {
-              ...CHAPTER_ORGANIZATION_SELECT,
               id: true,
               level: true,
+              organizationId: true,
               ownerId: true,
               visibility: true,
             },

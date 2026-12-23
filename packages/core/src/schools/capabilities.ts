@@ -1,4 +1,5 @@
 import { type SchoolCapability } from "./access/define-school-capability";
+import { seeAiHelp } from "./ai/see-ai-help";
 import {
   answerImport,
   fillImport,
@@ -33,6 +34,15 @@ import {
 import { acceptAgreement, seeAgreement } from "./schools/school-agreement";
 import { changeSchoolCrest, changeSchoolLook, seeSchoolLook } from "./schools/school-look";
 import { changeSchoolStart, openFirstYear, seeSchoolStart } from "./schools/school-start";
+import {
+  answerGivenLesson,
+  finishLesson,
+  keepLessonClock,
+  keepLessonPlace,
+  openNextLesson,
+  startLesson,
+} from "./work/play-lesson";
+import { seeGivenLesson, seeGivenWork, seeLessonWorks, seeNextLesson } from "./work/see-lesson";
 
 /**
  * Everything a person can see or change in a school. The permission test runs over it, so one that isn't
@@ -44,6 +54,7 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   addGuardian,
   addSchoolToNetwork,
   addStudent,
+  answerGivenLesson,
   answerImport,
   askToCorrectAlert,
   changeCustody,
@@ -52,30 +63,40 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   changeSchoolLook,
   changeSchoolStart,
   fillImport,
+  finishLesson,
   joinNetwork,
   joinPeople,
+  keepLessonClock,
+  keepLessonPlace,
   leaveNetwork,
   leaveSchool,
   listAlerts,
   listPeople,
   moveStudent,
   openFirstYear,
+  openNextLesson,
   removeGuardian,
   removeSchoolFromNetwork,
   saveHealthNote,
   saveImport,
   seeAgreement,
+  seeAiHelp,
   seeClassChoices,
   seeContacts,
   seeCustody,
   seeFirstDay,
+  seeGivenLesson,
+  seeGivenWork,
   seeImport,
   seeLastImport,
+  seeLessonWorks,
+  seeNextLesson,
   seePerson,
   seeSchoolLook,
   seeSchoolStart,
   splitPeople,
   startImport,
+  startLesson,
   stopContact,
   undoEnrollmentChange,
   undoImport,

@@ -63,66 +63,63 @@ async function searchedIds(request: Parameters<typeof resolveLibraryIdentity>[0]
 }
 
 describe("identity between companies and the library", () => {
-  it.each(["written", "written by the previous release"])(
-    "searches only the asking course's own company or library for a chapter and a lesson %s",
-    async (release) => {
-      const word = uniqueWord();
-      const title = `Late payments ${word}`;
-      const courses = await sameNamedCourses();
+  it("searches only the asking course's own company or library for a chapter and a lesson", async () => {
+    const word = uniqueWord();
+    const title = `Late payments ${word}`;
+    const courses = await sameNamedCourses();
 
-      const homes = await Promise.all(
-        courses.map(async (course) => {
-          const organizationId = release === "written" ? course.contentOwner.organizationId : null;
+    const homes = await Promise.all(
+      courses.map(async (course) => {
+        const { organizationId } = course.contentOwner;
 
-          const chapter = await libraryChapterFixture({
-            homeCourseId: course.id,
-            organizationId,
-            title,
-          });
-
-          const lesson = await libraryLessonFixture({
-            homeChapterId: chapter.id,
-            organizationId,
-            title,
-          });
-
-          // What a company took out of its courses isn't found, and a course never searches itself.
-          const other = await identityCourse(course.contentOwner.organizationId);
-
-          await Promise.all([
-            courseChapterFixture({ chapterId: chapter.id, courseId: other.id }),
-            chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position: 0 }),
-          ]);
-
-          return { chapterId: chapter.id, course, lessonId: lesson.id };
-        }),
-      );
-
-      const skill = await skillFixture();
-
-      for (const { chapterId, course, lessonId } of homes) {
-        // oxlint-disable-next-line no-await-in-loop -- The model mocks are shared, so each search runs on its own.
-        const lessons = await searchedIds({
-          ...base,
-          course,
-          kind: "lesson",
-          skills: [{ id: skill.id, name: skill.name }],
+        const chapter = await libraryChapterFixture({
+          homeCourseId: course.id,
+          organizationId,
           title,
         });
 
-        // oxlint-disable-next-line no-await-in-loop -- As above.
-        const chapters = await searchedIds({
-          ...base,
-          course,
-          kind: "chapter",
-          objectives: [],
+        const lesson = await libraryLessonFixture({
+          homeChapterId: chapter.id,
+          organizationId,
           title,
         });
 
-        expect({ chapters, lessons }).toStrictEqual({ chapters: [chapterId], lessons: [lessonId] });
-      }
-    },
-  );
+        // What a company took out of its courses isn't found, and a course never searches itself.
+        const other = await identityCourse(organizationId);
+
+        await Promise.all([
+          courseChapterFixture({ chapterId: chapter.id, courseId: other.id }),
+          chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position: 0 }),
+        ]);
+
+        return { chapterId: chapter.id, course, lessonId: lesson.id };
+      }),
+    );
+
+    const skill = await skillFixture();
+
+    for (const { chapterId, course, lessonId } of homes) {
+      // oxlint-disable-next-line no-await-in-loop -- The model mocks are shared, so each search runs on its own.
+      const lessons = await searchedIds({
+        ...base,
+        course,
+        kind: "lesson",
+        skills: [{ id: skill.id, name: skill.name }],
+        title,
+      });
+
+      // oxlint-disable-next-line no-await-in-loop -- As above.
+      const chapters = await searchedIds({
+        ...base,
+        course,
+        kind: "chapter",
+        objectives: [],
+        title,
+      });
+
+      expect({ chapters, lessons }).toStrictEqual({ chapters: [chapterId], lessons: [lessonId] });
+    }
+  });
 
   it("finds nothing a company took out, alone or with its course", async () => {
     const title = `Late payments ${uniqueWord()}`;

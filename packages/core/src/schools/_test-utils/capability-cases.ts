@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { AGREEMENT_VERSION } from "../schools/agreement-version";
+import { LESSON_CASES } from "./lesson-cases";
 import { type Persona, type SchoolWorld, type WorldPlace } from "./school-world";
 
 /** Who still reaches it when it's about a class or a child they have nothing to do with. */
@@ -87,6 +88,7 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
     ...onPerson,
     input: ({ personId }) => ({ ...custody, adult: { givenName: "Rosa" }, personId }),
   },
+  ...LESSON_CASES,
   addSchoolToNetwork: {
     can: ["principal"],
     canElsewhere: ["principal"],

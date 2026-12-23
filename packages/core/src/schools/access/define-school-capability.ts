@@ -69,6 +69,11 @@ type ChangeSpec<
     alsoChanges?: readonly SchoolArea[];
     /** A phone may send it late. After its person left, it's kept for the office instead of lost. */
     fromQueue?: boolean;
+    /**
+     * A student doing their own work, whose rows already say who and when. It writes no history, and only
+     * that student's reads are read again instead of the whole school's.
+     */
+    isOwnWork?: true;
     /** Beyond what the area asks, such as changing a closed mark. */
     needsSecondStep?: (input: z.output<Input>) => boolean;
     /** For what's harmless in a practice space and not in a school that keeps records. */
@@ -133,6 +138,7 @@ export type ChangeCapability<
   /** Never left out, so a capability that asks for it can't lose it on the way to the runner. */
   needsSecondStepIn: ((school: SchoolFacts) => boolean) | null;
   timeout: number | undefined;
+  isOwnWork: boolean;
   kind: "one";
   prepare: (
     sent: unknown,
@@ -234,6 +240,7 @@ export function defineSchoolChange<
     action: "change",
     alsoChanges: spec.alsoChanges ?? [],
     fromQueue: spec.fromQueue ?? false,
+    isOwnWork: spec.isOwnWork ?? false,
     kind: "one",
     needsSecondStepIn: spec.needsSecondStepIn ?? null,
     prepare: prepareWith(spec.input, (input) => ({
