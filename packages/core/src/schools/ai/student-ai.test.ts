@@ -114,6 +114,10 @@ describe("a model hearing about a student", () => {
     { name: "the school turned it off", set: () => setHelp("off") },
     { name: "the family said no", set: () => Promise.all([setHelp("on"), sayNo()]) },
     {
+      name: "the family took their yes back",
+      set: () => Promise.all([setHelp("on"), sayNo({ answer: true, withdrawnAt: new Date() })]),
+    },
+    {
       name: "it's only with the teacher, who has nothing open",
       set: () => setHelp("with-teacher"),
     },

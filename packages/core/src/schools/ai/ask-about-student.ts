@@ -1,6 +1,6 @@
 import "server-only";
 import { runWithAiOpen } from "@zoonk/ai/ai-lock";
-import { safeAsync } from "@zoonk/utils/error";
+import { safeAsync, withoutPayload } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { runSchoolCapability } from "../access/run-school-capability";
 import { seeAiHelp } from "./see-ai-help";
@@ -34,7 +34,7 @@ export async function askAboutStudent<Result>({
   );
 
   if (error) {
-    reportFailure("A model couldn't help with a student's work", { error });
+    reportFailure("A model couldn't help with a student's work", { error: withoutPayload(error) });
     return null;
   }
 

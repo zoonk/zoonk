@@ -272,6 +272,21 @@ describe("a lesson given to a student", () => {
     await expect(answerAs(schoolClass, { ...press, attemptId })).resolves.toStrictEqual(said);
   });
 
+  it("changes nothing they did once the year is closed", async () => {
+    const { lesson, schoolClass, stepOf } = await setUpLesson();
+    const given = await giveLesson(schoolClass, { lessonId: lesson.id });
+    const { work } = await startAs(schoolClass, given);
+    const press = { answer: RIGHT, stepId: stepOf("check").id, workId: work.id };
+
+    await asSchool(schoolClass.schoolId, (db) =>
+      db.schoolYear.updateMany({ data: { state: "closed" } }),
+    );
+
+    await expect(answerAs(schoolClass, press)).rejects.toThrow("yearClosed");
+    await expect(finishAs(schoolClass, given, { workId: work.id })).rejects.toThrow("yearClosed");
+    await expect(readWork(schoolClass, work.id)).resolves.toMatchObject({ answers: [], ...work });
+  });
+
   it("costs nothing to answer a screen that was corrected while they looked at it", async () => {
     const { lesson, schoolClass, stepOf } = await setUpLesson();
     const step = stepOf("check");

@@ -1,5 +1,6 @@
 import "server-only";
 import { type TransactionClient, type Work, type WorkAnswer } from "@zoonk/db";
+import { refuse } from "../access/define-school-capability";
 
 type WorkDb = Pick<TransactionClient, "$queryRaw" | "assignment" | "work" | "workAnswer">;
 
@@ -12,7 +13,8 @@ export type HeldWork = {
 
 /**
  * One student's try at a lesson, held until the transaction ends: two tabs, a double tap and an answer that
- * arrives with Finish take turns. Null for a work that isn't there or isn't a lesson's.
+ * arrives with Finish take turns. Null for a work that isn't there or isn't a lesson's. Refused once the
+ * year is closed: what it holds is the year's record.
  */
 export async function holdLessonWork(db: WorkDb, workId: string): Promise<HeldWork | null> {
   await db.$queryRaw`SELECT id FROM works WHERE id = ${workId}::uuid FOR UPDATE`;
@@ -22,10 +24,17 @@ export async function holdLessonWork(db: WorkDb, workId: string): Promise<HeldWo
     return null;
   }
 
-  const assignment = await db.assignment.findUnique({ where: { id: work.assignmentId } });
+  const assignment = await db.assignment.findUnique({
+    include: { classSubject: { include: { schoolClass: { include: { year: true } } } } },
+    where: { id: work.assignmentId },
+  });
 
   if (!assignment?.lessonId || assignment.lessonVersion === null) {
     return null;
+  }
+
+  if (assignment.classSubject.schoolClass.year.state !== "open") {
+    return refuse("yearClosed");
   }
 
   const answers = await db.workAnswer.findMany({

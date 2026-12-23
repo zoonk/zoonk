@@ -7,13 +7,13 @@ import { yearRulesSchema } from "../places/year-schema";
 /** `SchoolConsent.purpose` for a family's word on AI. */
 export const AI_CONSENT = "ai";
 
-/** A no stands until the family takes it back. Silence isn't one: the school answers for turning it on. */
+/** A no, until it's taken back, or a yes taken back. Silence is neither: the school answers for turning it on. */
 async function familySaidNo(db: SchoolsDb, personId: string): Promise<boolean> {
   const consent = await db.schoolConsent.findUnique({
     where: { personPurpose: { personId, purpose: AI_CONSENT } },
   });
 
-  return consent?.answer === false && consent.withdrawnAt === null;
+  return consent !== null && consent.answer === (consent.withdrawnAt !== null);
 }
 
 async function hasClassOpen({
