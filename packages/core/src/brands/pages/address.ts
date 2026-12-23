@@ -10,7 +10,9 @@ const SLUG_BASE_LIMIT = 45;
 /** What a startup puts around its own name to get a free domain: "getacme.com", "acmehq.com". */
 const DOMAIN_AFFIX = /^(?:get|try|use|join|the|with|meet)-?|-?(?:app|hq|inc)$/gu;
 const MIN_NAME_LENGTH = 3;
-const RESERVED = /(?:^|\.)(?:zoonk\.(?:com|app|dev)|vercel\.app)$/u;
+/** Zoonk is a company with a page like any other, and only its own website may carry its name. */
+const OWN_DOMAIN = "zoonk.com";
+const RESERVED = /(?:^|\.)(?:zoonk\.(?:app|dev)|vercel\.app)$/u;
 
 export function companyAddress(website: string) {
   const value = website.trim();
@@ -29,7 +31,7 @@ export function companyAddress(website: string) {
     !domain ||
     !(isIcann || isPrivate) ||
     RESERVED.test(hostname) ||
-    !siteAddress(hostname)
+    (domain !== OWN_DOMAIN && !siteAddress(hostname))
   ) {
     return null;
   }
@@ -42,7 +44,8 @@ export function customHostname(input: string) {
     return null;
   }
 
-  return companyAddress(input)?.hostname ?? null;
+  const address = companyAddress(input);
+  return address && address.domain !== OWN_DOMAIN ? address.hostname : null;
 }
 
 function skeleton(slug: string) {
@@ -81,11 +84,14 @@ function givesWayTo(slug: string) {
  */
 export async function checkName({
   tx,
+  domain,
   slug,
   organizationId,
   proven = false,
 }: {
   tx: TransactionClient;
+  /** The website the name is for. */
+  domain?: string;
   slug: string;
   organizationId?: string;
   proven?: boolean;
@@ -97,7 +103,7 @@ export async function checkName({
     !siteAddress(`${slug}.zoonk.app`)?.slug ||
     slug !== siteAddress(`${slug}.zoonk.app`)?.slug ||
     !siteAddress(`${key}.zoonk.app`)?.slug ||
-    key.includes("zoonk")
+    (key.includes("zoonk") && domain !== OWN_DOMAIN)
   ) {
     return "reserved";
   }
@@ -199,8 +205,13 @@ export async function listPageNames({
   const options = await Promise.all(
     [...new Set(names)].map(async (option) => ({
       isFree:
-        (await checkName({ organizationId, proven: true, slug: option, tx: prisma })) ===
-        "available",
+        (await checkName({
+          domain: company.domain,
+          organizationId,
+          proven: true,
+          slug: option,
+          tx: prisma,
+        })) === "available",
       option,
     })),
   );
@@ -215,7 +226,7 @@ export async function listPageNames({
 export async function reserveName({ domain, tx }: { domain: string; tx: TransactionClient }) {
   const whole = domain.replaceAll(".", "-");
 
-  if ((await checkName({ slug: whole, tx })) === "available") {
+  if ((await checkName({ domain, slug: whole, tx })) === "available") {
     return whole;
   }
 
