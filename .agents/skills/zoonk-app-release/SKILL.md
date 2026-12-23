@@ -21,7 +21,11 @@ The last submitted release is the newest `ios-v*` or `android-v*` tag (`git ls-r
 
 Install the store's own copy, never a local build: the iPhone app from TestFlight (an iPhone, or an Apple silicon Mac), the Android app from Play's internal testing (a phone, or an emulator with Google Play). Check that the version and build are the ones you picked. Install over the version learners have now, so you see what updating does to them.
 
-In each, with a test learner: open the app still signed in, play a lesson to its end, open Today and Plan, and try what this version changed. Then look for new crashes of that version in Sentry (`zoonk-ios`, `zoonk-android`). A build that fails isn't submitted: fix it on `main` and take the next release.
+In each, with a test learner: open the app still signed in, play a lesson to its end, open Today and Plan, and try what this version changed. Then look for new crashes of that version in Sentry (`zoonk-ios`, `zoonk-android`).
+
+A build can work on a new system and crash on an old one. So also play a language lesson and one from another subject to their end, answering every question, on the oldest system each app supports: iOS (`IPHONEOS_DEPLOYMENT_TARGET`) and Android (`MIN_SDK`). Without a phone that old, build the same tag for [a simulator](../../../apps/apple/setup.md) and [an emulator](../../../apps/android/setup.md) with that system.
+
+A build that fails isn't submitted: fix it on `main` and take the next release.
 
 ## 3. Write what's new
 

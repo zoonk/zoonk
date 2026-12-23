@@ -6,7 +6,7 @@ The toolchain, the commands, the API client, StoreKit testing, local sign-in, lo
 
 - macOS with Xcode 27 or newer
 - Xcode command-line tools selected with `xcode-select`
-- An installed iOS simulator for the full iPhone unit suite and UI tests
+- An installed iOS simulator for the full iPhone unit suite and UI tests (an older iOS: `xcodebuild -downloadPlatform iOS -buildVersion <version>`)
 
 ## Commands
 
