@@ -3,6 +3,8 @@ import { type ContentFixUnit, prisma } from "@zoonk/db";
 import { collectJsonStrings } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type StoredChange } from "../../../content-fixes/contract";
+import { type BrandActor } from "../../_utils/brand-actor";
+import { contentSeenBy } from "../../_utils/team-only";
 import { readScreenTexts } from "./screen-lines";
 
 export type ReviewPicture = { alt: string | null; url: string };
@@ -24,10 +26,12 @@ export async function loadReviewNames({
   changes,
   organizationId,
   units,
+  viewer,
 }: {
   changes: readonly StoredChange[];
   organizationId: string;
   units: readonly { unit: ContentFixUnit; unitId: string }[];
+  viewer: Pick<BrandActor, "seesTeam">;
 }): Promise<ReviewNames> {
   const ids = [
     ...new Set([
@@ -88,7 +92,11 @@ export async function loadReviewNames({
     }),
     prisma.lessonSkill.findMany({
       select: { lesson: { select: { title: true } }, skillId: true },
-      where: { lesson: { organizationId }, skillId: { in: ids } },
+      orderBy: { lessonId: "asc" },
+      where: {
+        lesson: { organizationId, ownerId: null, ...contentSeenBy(viewer) },
+        skillId: { in: ids },
+      },
     }),
   ]);
 

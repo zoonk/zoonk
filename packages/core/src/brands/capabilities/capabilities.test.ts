@@ -466,6 +466,30 @@ describe("what only the company's team sees", () => {
       );
     };
 
+    // It's told under a lesson that teaches the topic, and the team's own is about to be one.
+    await prisma.contentFix.create({
+      data: {
+        batchId: randomUUID(),
+        changes: [
+          {
+            fields: [{ after: "Seat height", before: "Saddle height", field: "name" }],
+            id: own.skillId,
+            model: "Skill",
+            op: "set",
+            roots: { skillIds: [own.skillId] },
+          },
+        ],
+        effects: [],
+        media: [],
+        organizationId: own.organizationId,
+        proposerClientId: "dashboard",
+        proposerId: own.owner.id,
+        reason: "Said as customers say it.",
+        unit: "skill",
+        unitId: own.skillId,
+      },
+    });
+
     const before = await read();
     const team = await teamScene(own);
     const hidden = await read();

@@ -67,6 +67,7 @@ async function readHistory({
     changes: parsed.flatMap(({ changes }) => changes),
     organizationId,
     units: fixes satisfies Pick<ContentFix, "unit" | "unitId">[],
+    viewer: { seesTeam: true },
   });
 
   return parsed.map(({ changes, fix }) => ({
