@@ -1,14 +1,12 @@
 "use client";
 
 import { type BrandOpeningView } from "@zoonk/core/brands/openings/contract";
-import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { Fact, FactList, StepScreen } from "@zoonk/learn/company/step-screen";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { useLearnerSite } from "../components/learn/learner-site";
-import { Link } from "../i18n/navigation";
 import { CompanyHomeLink } from "./company-home-link";
-import { JobPrivacy, JobWork, PrepareAction, StopNote, useStartPlan } from "./job-plan";
+import { JobNote, JobWork, OpenJobsLink, PrepareAction, StopNote, useStartPlan } from "./job-plan";
 
 function JobFacts({ job }: { job: BrandOpeningView }) {
   const t = useExtracted();
@@ -55,14 +53,7 @@ export function JobClient({
   const { busy, start, stop } = useStartPlan({ companySlug, jobSlug: job.slug });
   const isOpen = job.isOpen && stop?.kind !== "closed";
 
-  const otherJobs = !isOpen && jobsHref && (
-    <EnterLink className="grow lg:grow-0" href={jobsHref} link={Link} size="lg">
-      {t({
-        description: "The button on a closed job that shows the company's other jobs.",
-        message: "See open jobs",
-      })}
-    </EnterLink>
-  );
+  const hasOtherJobs = stop?.kind === "closed" ? stop.hasOpenJobs : true;
 
   const actions = isOpen ? (
     <>
@@ -84,7 +75,7 @@ export function JobClient({
       </PrepareAction>
     </>
   ) : (
-    otherJobs
+    jobsHref && hasOtherJobs && <OpenJobsLink href={jobsHref} />
   );
 
   return (
@@ -102,16 +93,7 @@ export function JobClient({
           message: "What you’d do",
         })}
       />
-      {isOpen ? (
-        <JobPrivacy companyName={company?.name ?? ""} />
-      ) : (
-        <p className="text-muted-foreground text-sm">
-          {t({
-            description: "In a company's job that no longer takes applications.",
-            message: "This job is closed.",
-          })}
-        </p>
-      )}
+      <JobNote companyName={company?.name ?? ""} isOpen={isOpen} />
     </StepScreen>
   );
 }

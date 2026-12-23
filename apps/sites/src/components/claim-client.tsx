@@ -8,11 +8,11 @@ import { StepScreen } from "@zoonk/learn/company/step-screen";
 import { CompanyHomeLink } from "@zoonk/learner-web/company/company-home-link";
 import { useSignUpHref } from "@zoonk/learner-web/components/learn/use-sign-up-href";
 import { Button } from "@zoonk/ui/components/button";
-import { InputOTP, InputOTPGroup, InputOTPSlot } from "@zoonk/ui/components/input-otp";
 import { useLeavePage } from "@zoonk/ui/hooks/use-leave-page";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
+import { CodeForm, breakAnywhere } from "./claim-code";
 import { ClaimForm } from "./claim-form";
 import { type Proof, ProofLines } from "./claim-proof";
 import { type Refusal, useMethodNames, useRefusalText } from "./claim-words";
@@ -22,67 +22,6 @@ type Step =
   | { kind: "disputed" }
   | { kind: "form" }
   | { kind: "proof"; proof: Proof };
-
-const CODE_LENGTH = 8;
-const CODE_PLACES = Array.from({ length: CODE_LENGTH }, (_, index) => index);
-
-function breakAnywhere(address: React.ReactNode) {
-  return <span className="wrap-anywhere">{address}</span>;
-}
-
-function CodeForm({
-  back,
-  busy,
-  error,
-  onCode,
-}: {
-  back: React.ReactNode;
-  busy: boolean;
-  error: React.ReactNode;
-  onCode: (code: string) => void;
-}) {
-  const t = useExtracted();
-  const [code, setCode] = useState("");
-
-  return (
-    <form
-      className="flex flex-col gap-4"
-      onSubmit={(event) => {
-        event.preventDefault();
-        onCode(code);
-      }}
-    >
-      <InputOTP
-        aria-label={t("Code from the email")}
-        autoFocus
-        inputMode="numeric"
-        maxLength={CODE_LENGTH}
-        onChange={setCode}
-        onComplete={onCode}
-        readOnly={busy}
-        value={code}
-      >
-        <InputOTPGroup>
-          {CODE_PLACES.map((index) => (
-            <InputOTPSlot index={index} key={index} />
-          ))}
-        </InputOTPGroup>
-      </InputOTP>
-      <EnterButton
-        busy={busy}
-        className="w-full"
-        disabled={code.length !== CODE_LENGTH}
-        enter="host"
-        size="lg"
-        type="submit"
-      >
-        {t("Continue")}
-      </EnterButton>
-      {error}
-      {back}
-    </form>
-  );
-}
 
 /** The way they had picked, when this page still takes it. */
 function getFirstMethod({
@@ -128,6 +67,14 @@ function useClaim({
     setStep({ kind: "form" });
   };
 
+  const stop = (reason: Refusal) => {
+    if (reason === "hasOwner" || reason === "mailLimited") {
+      setMethod("dns");
+    }
+
+    setRefusal(reason);
+  };
+
   const begin = () => {
     if (!hasAccount) {
       leave(login);
@@ -145,12 +92,11 @@ function useClaim({
         setStep({ kind: "proof", proof: data });
       } else if (data?.status === "yours") {
         leave(data.url);
+      } else if (data?.status === "refused") {
+        // Nothing was proved yet, so what's refused is the account: it logged out meanwhile.
+        leave(login);
       } else {
-        if (data?.status === "hasOwner" || data?.status === "mailLimited") {
-          setMethod("dns");
-        }
-
-        setRefusal(data?.status ?? "failed");
+        stop(data?.status ?? "failed");
       }
     });
   };
@@ -171,12 +117,18 @@ function useClaim({
         return;
       }
 
-      // A code works once, so what follows a wrong one is a new code.
-      if (method === "email" && data?.status === "refused") {
+      // A website is only ever found or not, so a refusal is the account's: it logged out meanwhile.
+      if (data?.status === "refused" && method !== "email") {
+        leave(login);
+        return;
+      }
+
+      // Only the website can be looked at again as it is; a code or a line is spent, or never works.
+      if (data && data.status !== "pending" && data.status !== "changed") {
         setStep({ kind: "form" });
       }
 
-      setRefusal(data?.status ?? "failed");
+      stop(data?.status ?? "failed");
     });
   };
 

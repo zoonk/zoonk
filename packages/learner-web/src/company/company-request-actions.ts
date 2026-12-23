@@ -6,6 +6,7 @@ import {
   brandRequestInputSchema,
   brandRequestViewSchema,
 } from "@zoonk/core/brands/problems/brand-request-contract";
+import { httpStatus } from "@zoonk/utils/http-status";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
 import { z } from "zod";
@@ -23,6 +24,7 @@ import {
 export type RequestOutcome =
   | { request: BrandRequestView; status: "sent" }
   | { sourceIds: string[]; status: "materialUnavailable" }
+  | { status: "gone" }
   | Refusal;
 
 function readMissingMaterial(body: unknown): string[] | null {
@@ -38,6 +40,11 @@ function toRequestOutcome(response: LearnerApiResponse): RequestOutcome {
   if (response.ok) {
     const request = brandRequestViewSchema.safeParse(response.json).data;
     return request ? { request, status: "sent" } : { status: "failed" };
+  }
+
+  // What it was sent to is gone: the page was taken down, or the suggestion they pressed was.
+  if (response.status === httpStatus.notFound) {
+    return { status: "gone" };
   }
 
   const sourceIds = readMissingMaterial(response.json);

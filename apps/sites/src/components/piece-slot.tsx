@@ -1,8 +1,7 @@
 "use client";
 
+import { usePageProgress } from "@/lib/use-page-progress";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
-import { useRouter } from "next/navigation";
-import { useEffect } from "react";
 
 const CHECK_MS = 3000;
 /** A piece not written by now isn't coming. */
@@ -15,28 +14,24 @@ const ARRIVES_WITHIN_MS = 90_000;
 export function PieceSlot({
   children,
   piece,
+  progress,
   writtenAt,
 }: {
   children: React.ReactNode;
   piece: React.ReactNode;
+  progress: string;
   /** When the page's words were written. */
   writtenAt: string | null;
 }) {
-  const router = useRouter();
   const openedWithout = useFirstValue(!piece);
-  const awaited = !piece && writtenAt !== null;
 
-  useEffect(() => {
-    const timer = setInterval(() => {
-      if (awaited && Date.now() - Date.parse(writtenAt) < ARRIVES_WITHIN_MS) {
-        router.refresh();
-      } else {
-        clearInterval(timer);
-      }
-    }, CHECK_MS);
-
-    return () => clearInterval(timer);
-  }, [awaited, router, writtenAt]);
+  usePageProgress({
+    active: !piece && writtenAt !== null,
+    intervalMs: CHECK_MS,
+    progress,
+    since: writtenAt ?? undefined,
+    timeoutMs: ARRIVES_WITHIN_MS,
+  });
 
   return openedWithout ? (
     <>

@@ -592,29 +592,31 @@ describe("a problem brought to a company", () => {
     await expect(ensureAnswerCourse({ id: problemId ?? "", kind: "problem" })).resolves.toBeNull();
   });
 
-  it("can't be brought to a page that's private or taken down", async () => {
-    const [hidden, removed, user] = await Promise.all([
+  it("reaches a page nobody claimed only from that page itself, and never one taken down", async () => {
+    const [hidden, other, removed, user] = await Promise.all([
+      brandSiteFixture({ site: { claimedAt: null } }),
       brandSiteFixture({ site: { claimedAt: null } }),
       brandSiteFixture({ site: { removedAt: new Date() } }),
       userFixture(),
     ]);
 
-    mockVisitor({ user });
     mockNeed();
-    const input = { language: "en", words: "Nobody pays me" };
 
-    const open = (brandSlug: string, previewKey?: string) =>
-      startBrandRequest({ brandSlug, input: { ...input, previewKey } }).then(
-        ({ status }) => status,
-      );
+    const send = async ({ from, to }: { from: typeof hidden | null; to: typeof hidden }) => {
+      mockVisitor({ organizationId: from?.organization.id, user });
 
-    await expect(open(hidden.organization.slug)).resolves.toBe("notFound");
+      const { status } = await startBrandRequest({
+        brandSlug: to.organization.slug,
+        input: { language: "en", words: "Nobody pays me" },
+      });
 
-    await expect(open(hidden.organization.slug, hidden.site.previewKey)).resolves.toBe("reading");
+      return status;
+    };
 
-    await expect(open(removed.organization.slug, removed.site.previewKey)).resolves.toBe(
-      "notFound",
-    );
+    await expect(send({ from: hidden, to: hidden })).resolves.toBe("reading");
+    await expect(send({ from: null, to: hidden })).resolves.toBe("notFound");
+    await expect(send({ from: other, to: hidden })).resolves.toBe("notFound");
+    await expect(send({ from: removed, to: removed })).resolves.toBe("notFound");
   });
 });
 

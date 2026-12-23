@@ -14,7 +14,7 @@ import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { useExtracted } from "next-intl";
 import { getPathname } from "../i18n/navigation";
 import { MENU_URLS } from "../lib/menu-urls";
-import { JobPrivacy, JobWork, PrepareAction, StopNote, useStartPlan } from "./job-plan";
+import { JobNote, JobWork, OpenJobsLink, PrepareAction, StopNote, useStartPlan } from "./job-plan";
 
 /** A goal that names a job a company lists here: that job, with the plan everyone gets for it. */
 export function JobUnderstood({
@@ -28,6 +28,7 @@ export function JobUnderstood({
   const locale = useAppLocale();
 
   const { busy, start, stop } = useStartPlan({ companySlug: company.slug, jobSlug: opening.slug });
+  const closed = stop?.kind === "closed" ? stop : null;
 
   return (
     <OnboardingColumn
@@ -36,14 +37,18 @@ export function JobUnderstood({
           <OnboardingSecondaryButton disabled={busy} onClick={onChange}>
             {t("Fix something")}
           </OnboardingSecondaryButton>
-          <PrepareAction
-            busy={busy}
-            onPrepare={start}
-            stop={stop}
-            upgradeHref={getPathname({ href: MENU_URLS.subscription, locale })}
-          >
-            {t("Build my plan")}
-          </PrepareAction>
+          {closed ? (
+            closed.hasOpenJobs && <OpenJobsLink href={`/b/${company.slug}#jobs`} />
+          ) : (
+            <PrepareAction
+              busy={busy}
+              onPrepare={start}
+              stop={stop}
+              upgradeHref={getPathname({ href: MENU_URLS.subscription, locale })}
+            >
+              {t("Build my plan")}
+            </PrepareAction>
+          )}
         </OnboardingActions>
       }
     >
@@ -78,7 +83,7 @@ export function JobUnderstood({
           message: "They ask for",
         })}
       />
-      <JobPrivacy companyName={company.name} />
+      <JobNote companyName={company.name} isOpen={!closed} />
       <StopNote stop={stop} />
     </OnboardingColumn>
   );

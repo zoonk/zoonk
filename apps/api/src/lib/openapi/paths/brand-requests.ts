@@ -82,7 +82,7 @@ export const brandRequestPaths = {
   "/brands/{brandSlug}/requests": {
     post: {
       description:
-        "Saves what a person brings to a company's page, words, files or a problem the page suggests, and starts reading it (202): stream GET /generations/{generationId}/events, then read the request again. A suggested problem is understood at once (201), with nothing charged. The same words and files sent again while they're being read answer with that request, read once. A page nobody has claimed needs its `previewKey`; one that was taken down, or of another company than the site's, answers 404. Reading is one of the person's small AI calls. Guests can call it.",
+        "Saves what a person brings to a company's page, words, files or a problem the page suggests, and starts reading it (202): stream GET /generations/{generationId}/events, then read the request again. A suggested problem is understood at once (201), with nothing charged. The same words and files sent again while they're being read answer with that request, read once. A page nobody has claimed answers only from its own site, opened with its private link; from anywhere else, once taken down, or for another company than the site's, it answers 404. Reading is one of the person's small AI calls. Guests can call it.",
       operationId: "createBrandRequest",
       requestBody: jsonBody(brandRequestInputSchema),
       requestParams: { path: brandPathParamsSchema },

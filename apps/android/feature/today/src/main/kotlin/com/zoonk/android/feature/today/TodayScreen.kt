@@ -51,6 +51,7 @@ import com.zoonk.android.data.TrackShown
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.account.VisitorWelcome
+import com.zoonk.android.feature.brands.route
 import com.zoonk.android.feature.mock.MockStore
 import com.zoonk.android.feature.onboarding.GoalError
 import com.zoonk.android.feature.onboarding.OnboardingLeft
@@ -312,7 +313,7 @@ private fun TodayRead(
                                 .value.value,
                         onOpenNews = { brand ->
                             scope.launch { app.brands.openNews(brand.id) }
-                            navigator.open(AppRoute.Brand(brand.slug))
+                            navigator.open(brand.route)
                         },
                     )
                 }

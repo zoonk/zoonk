@@ -1,5 +1,6 @@
 "use server";
 
+import { listBrandOpenings } from "@zoonk/core/brands/openings/get-openings";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { z } from "zod";
@@ -10,7 +11,10 @@ import { type PlanOutcome, readErrorDetails, readPlanOutcome } from "./plan-outc
 
 const UNAUTHORIZED = 401;
 
-export type JobPlanOutcome = PlanOutcome | { status: "closed" | "subscriptionNeeded" };
+export type JobPlanOutcome =
+  | PlanOutcome
+  | { hasOpenJobs: boolean; status: "closed" }
+  | { status: "subscriptionNeeded" };
 
 const prepareSchema = z.object({
   companySlug: z.string(),
@@ -44,7 +48,9 @@ export async function prepareForJobAction(
   const { code } = readErrorDetails(response.json);
 
   if (code === "OPENING_CLOSED") {
-    return { status: "closed" };
+    // The list may still hold the job that just closed.
+    const open = await listBrandOpenings(companySlug);
+    return { hasOpenJobs: Boolean(open?.some(({ slug }) => slug !== jobSlug)), status: "closed" };
   }
 
   if (code === "PLUS_REQUIRED") {

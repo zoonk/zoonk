@@ -74,13 +74,17 @@ import kotlinx.coroutines.launch
 import java.util.UUID
 import kotlin.time.Duration.Companion.milliseconds
 
-/** One brand on the page, whichever read it came from: [follow] is null for someone without a session, who only opens it. */
+/**
+ * One brand on the page, whichever read it came from. Someone without a session only opens it, so [follow] is null, and
+ * their list doesn't say what it makes.
+ */
 internal data class BrandRow(
     val id: UUID,
     val slug: String,
     val mark: BrandMark,
     val line: String?,
     val follow: Follow?,
+    val productNames: List<String> = emptyList(),
 )
 
 /** What the page lists: the brands the learner follows, then the rest. */
@@ -106,7 +110,7 @@ fun BrandsScreen(
     val query = rememberTextFieldState()
     val scope = rememberCoroutineScope()
     val read: Resource<*> = if (visitor) app.brands.list[BrandList(language)] else app.brands.followed[language]
-    val found = searchedBrands(app.brands, query, language)
+    val found = if (visitor) searchedBrands(app.brands, query, language) else FoundBrands()
     val state = if (visitor) publicRows(app.brands, language, found) else followedRows(app.brands, language)
     val refreshing by read.isRefreshing.collectAsStateWithLifecycle()
 
@@ -120,7 +124,7 @@ fun BrandsScreen(
         state = state,
         query = query,
         found = found,
-        rest = restOf(app.brands, if (query.text.isBlank()) BrandList(language).takeIf { visitor } else found.list),
+        rest = if (visitor) restOf(app.brands, if (query.text.isBlank()) BrandList(language) else found.list) else null,
         saving = follows.saving,
         isRefreshing = refreshing,
         onRefresh = { scope.launch { read.refresh() } },
@@ -128,7 +132,7 @@ fun BrandsScreen(
         onOpen = { slug -> navigator.open(AppRoute.Brand(slug)) },
         onOpenFollowed = { brand ->
             if (brand.isNew) app.scope.launch { app.brands.openNews(brand.id) }
-            navigator.open(AppRoute.Brand(brand.slug))
+            navigator.open(brand.route)
         },
         onStartGoal = { navigator.open(AppRoute.StartGoal()) },
         onBack = { navigator.back() },
@@ -166,7 +170,7 @@ private fun followedRows(
                 following = list.following,
                 more =
                     list.more.map { (brand, followed) ->
-                        BrandRow(brand.id, brand.slug, brand.mark, brand.line, Follow(followed, brand.needsAgreement))
+                        BrandRow(brand.id, brand.slug, brand.mark, brand.line, Follow(followed, brand.needsAgreement), brand.productNames)
                     },
             )
         }
@@ -182,7 +186,7 @@ private fun <T, R> LoadState<T>.map(transform: (T) -> R): LoadState<R> =
         LoadState.Empty -> LoadState.Empty
     }
 
-/** What the words in the field find, by a product's name too; [settled] once it's known for the words typed now. */
+/** What a visitor's words find, by a product's name too; [settled] once it's known for the words typed now. */
 internal data class FoundBrands(
     /** The search these came from; null with no words, and until the typing pauses. */
     val list: BrandList? = null,
@@ -313,9 +317,9 @@ private fun LazyListScope.brandRows(
 ) {
     val words = query.text.trim().toString()
     val foundIds = found.brands.mapTo(HashSet()) { it.id }
-    val isShown = { id: UUID, name: String -> words.isEmpty() || matchesName(words, name) || id in foundIds }
-    val following = rows.following.filter { isShown(it.id, it.name) }
-    val more = rows.more.filter { isShown(it.id, it.mark.name) }
+    val isShown = { name: String, products: List<String> -> words.isEmpty() || (products + name).any { matchesName(words, it) } }
+    val following = rows.following.filter { isShown(it.name, it.productNames) }
+    val more = rows.more.filter { isShown(it.mark.name, it.productNames) || it.id in foundIds }
 
     item(key = "search", contentType = "search") {
         SearchBrands(query, Modifier.padding(horizontal = pageMargin()).padding(top = 20.dp))

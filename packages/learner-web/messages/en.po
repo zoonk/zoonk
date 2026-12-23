@@ -595,12 +595,6 @@ msgctxt "ujaB7H"
 msgid "Where"
 msgstr "Where"
 
-#. The button on a closed job that shows the company's other jobs.
-#: src/company/job-client.tsx
-msgctxt "Ee4XGh"
-msgid "See open jobs"
-msgstr "See open jobs"
-
 #. The button that opens a company's own page to apply for a job.
 #: src/company/job-client.tsx
 msgctxt "EWw_tK"
@@ -618,12 +612,6 @@ msgstr "Prepare for it"
 msgctxt "x6gKF7"
 msgid "What you’d do"
 msgstr "What you’d do"
-
-#. In a company's job that no longer takes applications.
-#: src/company/job-client.tsx
-msgctxt "FErtWN"
-msgid "This job is closed."
-msgstr "This job is closed."
 
 #: src/company/job-plan.tsx
 #: src/company/request-client.tsx
@@ -657,6 +645,18 @@ msgstr "Subscribe to prepare for this job."
 msgctxt "y0tMWD"
 msgid "{company} can see that you’re preparing."
 msgstr "{company} can see that you’re preparing."
+
+#. In a company's job that no longer takes applications.
+#: src/company/job-plan.tsx
+msgctxt "FErtWN"
+msgid "This job is closed."
+msgstr "This job is closed."
+
+#. The button on a closed job that shows the company's other jobs.
+#: src/company/job-plan.tsx
+msgctxt "Ee4XGh"
+msgid "See open jobs"
+msgstr "See open jobs"
 
 #. The button beside “Build my plan”, for a person to correct what we understood of what they want.
 #: src/company/job-understood.tsx
@@ -704,6 +704,12 @@ msgstr "They ask for"
 msgctxt "i5kB6Z"
 msgid "Lessons from {company} are back on {date}"
 msgstr "Lessons from {company} are back on {date}"
+
+#. When someone pressed one of the things a company suggests, and the company took it away meanwhile.
+#: src/company/problem-start.tsx
+msgctxt "L1B2he"
+msgid "This one isn’t here anymore. Pick another, or write your own."
+msgstr "This one isn’t here anymore. Pick another, or write your own."
 
 #: src/company/problem-start.tsx
 msgctxt "ojy0Aw"

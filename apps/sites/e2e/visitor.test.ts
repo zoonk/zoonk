@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { authorizeSite } from "@zoonk/auth/site-login";
 import { prisma } from "@zoonk/db";
+import { attachFile } from "@zoonk/e2e/attach-file";
 import { createAccount } from "./site-account";
 import { expect, test } from "./test";
 import { subscribeCompany, visitedCompany } from "./visited-company";
@@ -14,6 +15,9 @@ test("a visitor's words become a plan on that company's site, and a refresh keep
   await page.goto(company.url);
 
   await expect(page.getByRole("heading", { level: 1, name: company.question })).toBeVisible();
+
+  // The connection drops just as the reading is done: the answer still comes, with nothing to press.
+  await page.route("**/v1/brand-requests/*", (route) => route.abort(), { times: 1 });
 
   await page.getByRole("textbox", { name: "I want to" }).fill("get paid sooner by my customers");
   await page.getByRole("button", { name: "Build my plan" }).click();
@@ -72,6 +76,43 @@ test("a problem the company can't solve says so, and changing it keeps the words
   await expect(page.getByRole("textbox", { name: "I want to" })).toHaveValue(words);
 });
 
+test("a guest goes from an unclaimed page's private link to a plan and its first lesson, with a file", async ({
+  page,
+}) => {
+  const company = await visitedCompany({ name: "Reed Lamps", site: { claimedAt: null } });
+  await page.goto(`${company.url}/open/${company.previewKey}`);
+
+  const table = "Hour,Visitors\n8 am,900\n9 am,12600\n10 am,8200\n";
+
+  await attachFile({
+    file: { buffer: Buffer.from(table), mimeType: "text/csv", name: "visitors.csv" },
+    organizationId: company.organizationId,
+    page,
+    text: table,
+  });
+
+  await expect(page.getByText("visitors.csv")).toBeVisible();
+
+  await page.getByRole("textbox").first().fill("keep my shop open on sale day");
+  await page.getByRole("button", { name: "Build my plan" }).click();
+
+  await expect(page.getByRole("heading", { name: "Here’s what we understood" })).toBeVisible({
+    timeout: RUN_TIMEOUT_MS,
+  });
+
+  // The link's key opens the page and stays in its cookie, out of what the page holds or links to.
+  expect(page.url()).not.toContain(company.previewKey);
+  expect(await page.content()).not.toContain(company.previewKey);
+
+  await page.getByRole("button", { name: "Build my plan" }).click();
+  await page.waitForURL("**/today");
+  await page.getByRole("button", { name: "Start" }).click({ timeout: RUN_TIMEOUT_MS });
+  await page.waitForURL("**/learn/**");
+
+  // The first lesson opens on their own numbers.
+  await expect(page.getByRole("figure", { name: "Your numbers" })).toContainText("12,600");
+});
+
 test("a page nobody has claimed exists only for whoever has its link", async ({
   baseURL,
   page,
@@ -99,6 +140,22 @@ test("a page nobody has claimed exists only for whoever has its link", async ({
   await page.getByRole("link", { name: "Make it yours" }).click();
 
   await expect(page.getByRole("radio", { name: company.host })).toBeChecked();
+});
+
+test("a page being made keeps asking whether it's ready", async ({ page }) => {
+  const company = await visitedCompany({
+    name: "Fern Lamps",
+    site: { claimedAt: null, state: "reading" },
+  });
+
+  const answer = page.waitForResponse((response) => response.url().endsWith("/page-progress"));
+  await page.goto(`${company.url}/open/${company.previewKey}`);
+
+  await expect(page.getByRole("heading", { name: "Making your page" })).toBeVisible();
+
+  const response = await answer;
+
+  expect(response.status()).toBe(200);
 });
 
 test("a claimed page is found at the company's own address, in the languages it offers", async ({

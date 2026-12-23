@@ -43,11 +43,6 @@ export const brandRequestInputSchema = z
       .meta({
         description: "The person's app language. One the company doesn't offer gets its main one",
       }),
-    previewKey: z
-      .string()
-      .max(MAX_KEY_LENGTH)
-      .optional()
-      .meta({ description: "The private link's key, which opens a page nobody has claimed" }),
     problemId: uuidSchema()
       .optional()
       .meta({ description: "A problem the page suggests, understood at once with nothing read" }),
