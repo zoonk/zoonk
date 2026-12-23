@@ -1,6 +1,6 @@
 const MANGLED = /[ÂÃÄÅ][\u0080-\u00BF€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ]/u;
-const FIRST_SPECIAL = 0x80;
-const LAST_SPECIAL = 0x9f;
+const FIRST_SPECIAL = 128;
+const LAST_SPECIAL = 159;
 
 /** Windows-1252's own characters, whose code points aren't their bytes. */
 const BYTES = new Map(

@@ -16,15 +16,23 @@ export type ListSheet = { name: string | null; rows: string[][] };
 /** `closed` is an old or locked Excel file: only Excel opens it, and copying from it works. */
 export type ReadList =
   | { sheets: ListSheet[]; status: "read" }
-  | { status: "closed" | "empty" | "photo" | "unknown" };
+  | { status: "big" | "closed" | "empty" | "photo" | "unknown" };
 
 const PDF_MARK = "%PDF";
 const OLD_OFFICE_MARK = "d0cf11e0";
 const MARK_BYTES = 4;
 const MAX_COLUMNS = 80;
+/** Four times the largest school we were asked to bring in one go. A few merged cells could claim more. */
+export const MAX_LIST_ROWS = 10_000;
+/** No name, class or address is longer, and what reads them slows down on text without end. */
+const MAX_CELL = 300;
 const SNIFFED_LINES = 40;
 
 const DELIMITERS = ["\t", ";", "|", ","] as const;
+
+function toCell(text: string): string {
+  return repairText(text.slice(0, MAX_CELL));
+}
 
 function readText(node: OfficeContentNode): string {
   const { children = [] } = node;
@@ -43,7 +51,7 @@ function readCell(node: OfficeContentNode): string {
     /^0{2,}$/u.test(numberFormat) &&
     typeof shownText === "string";
 
-  return repairText(isPadded ? shownText : text);
+  return toCell(isPadded ? shownText : text);
 }
 
 type Place = { across: number; down: number; left: number; top: number };
@@ -90,7 +98,7 @@ function toRows(table: OfficeContentNode): string[][] {
 
       const text = readCell(cell);
 
-      for (let row = top; row < top + down; row += 1) {
+      for (let row = top; row < Math.min(MAX_LIST_ROWS + 1, top + down); row += 1) {
         const filled = rows[row] ?? [];
         rows[row] = filled;
 
@@ -127,7 +135,7 @@ function toPageRows(nodes: readonly OfficeContentNode[]): string[][] {
 
     return listTables(node.children ?? []).length > 0
       ? toPageRows(node.children ?? [])
-      : [[repairText(readText(node))]];
+      : [[toCell(readText(node))]];
   });
 }
 
@@ -207,10 +215,16 @@ export function readListText(text: string): ReadList {
   const isOneLine = split.length === 1 && delimiter !== "\t";
   const rows = isOneLine ? only.map((cell) => [cell]) : split;
 
-  return finish([{ name: null, rows: rows.map((row) => row.map((cell) => repairText(cell))) }]);
+  return finish([
+    { name: null, rows: rows.map((row) => row.slice(0, MAX_COLUMNS).map((cell) => toCell(cell))) },
+  ]);
 }
 
 function finish(sheets: ListSheet[]): ReadList {
+  if (sheets.reduce((sum, { rows }) => sum + rows.length, 0) > MAX_LIST_ROWS) {
+    return { status: "big" };
+  }
+
   const filled = sheets.filter(({ rows }) => rows.some((row) => row.some(Boolean)));
   return filled.length > 0 ? { sheets: filled, status: "read" } : { status: "empty" };
 }

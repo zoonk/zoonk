@@ -87,6 +87,7 @@ function splitClassName({ grades, text }: { grades: GradeName[]; text: string })
     : { gradeKey: null, section: "" };
 }
 
+const LONGEST_NAME = 80;
 const SHOUTED = /\p{Lu}{3,}/gu;
 const ROMAN = /^[IVX]+$/u;
 
@@ -110,6 +111,10 @@ export function readClassName({
   grades: GradeName[];
   text: string;
 }): ListClassName | null {
+  if (text.length > LONGEST_NAME) {
+    return null;
+  }
+
   const { rest, shift } = takeShift(text.replace(CLASS_WORDS, ""));
   const letter = /^["“']?(?<letter>\p{L}|\d{1,2})["”']?$/u.exec(rest)?.groups?.letter;
   const byColumn = gradeText ? (readGrades({ grades, typed: gradeText }) ?? []) : [];

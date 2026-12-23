@@ -18,37 +18,50 @@ const NTH = /^(?<nth>[1-9])[ºª]?$/u;
 
 type Found = ReturnType<typeof HEADING_WORDS.get>;
 
-function readSpacedWords(words: string[]): Found[] {
-  const [first] = words;
+/** Longer than any heading, so it's a note somebody wrote. */
+const LONGEST_TEXT = 100;
+const LONGEST_JOINED = 8;
 
-  if (first === undefined) {
-    return [];
-  }
-
-  const length = Array.from(
-    { length: LONGEST_HEADING },
-    (_, index) => LONGEST_HEADING - index,
-  ).find((count) => count <= words.length && HEADING_WORDS.has(words.slice(0, count).join(" ")));
-
-  return [
-    length ? HEADING_WORDS.get(words.slice(0, length).join(" ")) : undefined,
-    ...readSpacedWords(words.slice(length ?? 1)),
-  ];
+function countDown(from: number): number[] {
+  return Array.from({ length: from }, (_, index) => from - index);
 }
 
-function readJoinedWords(text: string): Found[] {
-  if (!text) {
-    return [];
+const LENGTHS = countDown(LONGEST_HEADING);
+const LETTERS = countDown(LONGEST_JOINED);
+
+function readSpacedWords(words: string[]): Found[] {
+  const found: Found[] = [];
+  let at = 0;
+
+  while (at < words.length) {
+    const start = at;
+
+    const length = LENGTHS.find(
+      (count) =>
+        start + count <= words.length &&
+        HEADING_WORDS.has(words.slice(start, start + count).join(" ")),
+    );
+
+    found.push(length ? HEADING_WORDS.get(words.slice(at, at + length).join(" ")) : undefined);
+    at += length ?? 1;
   }
 
-  const length = Array.from({ length: text.length }, (_, index) => text.length - index).find(
-    (count) => HEADING_WORDS.has(text.slice(0, count)),
-  );
+  return found;
+}
 
-  return [
-    length ? HEADING_WORDS.get(text.slice(0, length)) : undefined,
-    ...readJoinedWords(text.slice(length ?? 1)),
-  ];
+/** Japanese and Korean headings put no space between their words. */
+function readJoinedWords(text: string): Found[] {
+  const found: Found[] = [];
+  let at = 0;
+
+  while (at < text.length) {
+    const start = at;
+    const length = LETTERS.find((count) => HEADING_WORDS.has(text.slice(start, start + count)));
+    found.push(length ? HEADING_WORDS.get(text.slice(at, at + length)) : undefined);
+    at += length ?? 1;
+  }
+
+  return found;
 }
 
 function toWords(heading: string): string[] {
@@ -82,6 +95,10 @@ function readWhose(people: HeadingPerson[]): HeadingPerson | null {
 
 /** Null when any word of it is one we don't know: "School name" isn't the student's name. */
 export function readHeading(heading: string): ListColumn | null {
+  if (heading.length > LONGEST_TEXT) {
+    return null;
+  }
+
   const words = toWords(heading);
   const number = words.map((word) => NTH.exec(word)?.groups?.nth).find(Boolean);
   const named = words.filter((word) => !NTH.test(word));

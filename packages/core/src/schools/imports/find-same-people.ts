@@ -19,6 +19,8 @@ const FEWEST_WORDS = 2;
 const SHORTEST_NICKNAME = 3;
 /** Two words are shared by many people in one school; three rarely are. */
 const RARE_NAME = 3;
+/** More than this many share it, and it says nothing: a day typed for everyone, or the school's own phone. */
+const MOST_ALIKE = 120;
 
 type Person = { fullName: string; person: Comparable; words: string[] };
 
@@ -132,13 +134,15 @@ function listPairs(people: Person[]): [Person, Person][] {
     ];
 
     for (const key of keys.filter(Boolean)) {
-      groups.set(String(key), [...(groups.get(String(key)) ?? []), entry]);
+      const group = groups.get(String(key)) ?? [];
+      group.push(entry);
+      groups.set(String(key), group);
     }
   }
 
   const pairs = new Map<string, [Person, Person]>();
 
-  for (const group of groups.values()) {
+  for (const group of [...groups.values()].filter(({ length }) => length <= MOST_ALIKE)) {
     for (const [index, first] of group.entries()) {
       for (const second of group.slice(index + 1)) {
         pairs.set(toDoubtId([first.person.id, second.person.id]), [first, second]);

@@ -336,3 +336,35 @@ describe("a big school", () => {
     expect(performance.now() - started).toBeLessThan(10_000);
   });
 });
+
+describe("a file made to do harm", () => {
+  it("stops at a few merged cells that claim a million rows", async () => {
+    const bytes = writeWorkbook([
+      {
+        merged: ["A1:C1048576"],
+        name: "Alunos",
+        rows: [
+          ["Nome", "Turma", "Mãe"],
+          ["Ana", "6A"],
+        ],
+      },
+    ]);
+
+    await expect(readList({ bytes, type: "" })).resolves.toStrictEqual({ status: "big" });
+  });
+
+  it.each([
+    ["a heading without end", `${"名前x".repeat(50_000)},Turma\nAna,6A`],
+    ["a class without end", `Nome,Turma\nAna,${"6 ".repeat(100_000)}!`],
+    ["an address without end", `Nome,Email\nAna,${"a@".repeat(100_000)}`],
+    [
+      "one name and one day for everyone",
+      `Nome,Nascimento\n${"Ana Lima,01/01/2015\n".repeat(9000)}`,
+    ],
+  ])("reads %s in seconds", (_, text) => {
+    const started = performance.now();
+    understand({ code: "BR", read: readListText(text) });
+
+    expect(performance.now() - started).toBeLessThan(5000);
+  });
+});
