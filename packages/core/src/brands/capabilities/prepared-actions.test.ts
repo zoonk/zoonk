@@ -124,6 +124,28 @@ describe("what a company's own AI prepares for its person to sign", () => {
     expect(startPages).toHaveBeenCalledExactlyOnceWith([{ language: "es", organizationId }]);
   });
 
+  it("tells the AI why a limit under the page's own price can't work", async () => {
+    const { organizationId, owner } = await companyWorld();
+
+    const ask = async (limitCents: number) => {
+      const { result } = await prepare({
+        company: organizationId,
+        input: { limitCents },
+        name: "prepare_monthly_limit",
+        user: owner,
+      });
+
+      return result;
+    };
+
+    await expect(ask(2000)).resolves.toMatchObject({
+      message: expect.stringContaining("4900 is the lowest"),
+      status: "invalid",
+    });
+
+    await expect(ask(4900)).resolves.toMatchObject({ status: "ok" });
+  });
+
   it("keeps the bill to an owner's tool, and says when a language is already there", async () => {
     const { organizationId } = await companyWorld();
     const { user: admin } = await brandMemberFixture({ organizationId, role: "admin" });

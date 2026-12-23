@@ -366,7 +366,7 @@
     "method": "POST",
     "options": [
       {
-        "about": "In US cents: 7500 is $75 a month. 0 takes the limit away",
+        "about": "In US cents: 7500 is $75 a month. The page alone is 4900 of it, so that's the lowest and leaves nothing for lessons. 0 takes the limit away",
         "name": "limitCents",
         "type": "integer"
       }

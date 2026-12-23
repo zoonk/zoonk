@@ -8,10 +8,8 @@ import { MICROS_PER_CENT, toCents } from "./_utils/bill-amounts";
 import { lockBill } from "./_utils/lock-bill";
 import { noteBill } from "./_utils/note-bill";
 import { openPeriod, readLimit } from "./_utils/period";
+import { MONTHLY_LIMIT_CENTS } from "./limit-contract";
 import { resumeCompanyWork } from "./resume-company-work";
-
-/** The column holds a 64-bit count of micros, so this is every amount it can store. */
-const MAX_LIMIT_CENTS = Number((2n ** 63n - 1n) / BigInt(MICROS_PER_CENT));
 
 /**
  * The most the whole monthly bill may reach, the subscription included; null takes the limit away.
@@ -19,7 +17,9 @@ const MAX_LIMIT_CENTS = Number((2n ** 63n - 1n) / BigInt(MICROS_PER_CENT));
  * about it again.
  */
 export const setMonthlyLimit = defineBrandAction({
-  input: z.strictObject({ limitCents: z.int().positive().max(MAX_LIMIT_CENTS).nullable() }),
+  input: z.strictObject({
+    limitCents: z.int().min(MONTHLY_LIMIT_CENTS.min).max(MONTHLY_LIMIT_CENTS.max).nullable(),
+  }),
   async read({ organizationId }, { limitCents }) {
     const current = await prisma.$transaction((tx) => readLimit(tx, organizationId));
 

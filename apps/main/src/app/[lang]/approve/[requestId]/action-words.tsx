@@ -44,6 +44,19 @@ async function getWordsByKind(): Promise<WordsByKind> {
 
   const price = (cents: number) => formatPrice(cents, "usd", locale);
 
+  // The page itself counts toward the limit, so lessons can use only what's beyond it.
+  const afterLimit = ({ monthCents, toCents }: { monthCents: number; toCents: number | null }) => {
+    if (toCents === null) {
+      return t("Your bill can then grow with every new learner.");
+    }
+
+    return toCents > monthCents
+      ? t("That leaves {price} for lessons. After that, new ones use each learner’s own plan.", {
+          price: price(toCents - monthCents),
+        })
+      : t("That’s your page alone, so new lessons use each learner’s own plan.");
+  };
+
   return {
     addPageLanguage: ({ isWritten, language }) => ({
       after: isWritten ? undefined : t("We write it from your website."),
@@ -107,10 +120,7 @@ async function getWordsByKind(): Promise<WordsByKind> {
       title: t("Remove {name} from the team?", { name }),
     }),
     setMonthlyLimit: ({ fromCents, prices, toCents }) => ({
-      after:
-        toCents === null
-          ? t("Your bill can then grow with every new learner.")
-          : t("At the limit, new lessons use each learner’s own plan."),
+      after: afterLimit({ monthCents: prices.month, toCents }),
       prices: { amounts: prices },
       subject: fromCents === null ? undefined : t("Now {price}", { price: price(fromCents) }),
       title:
