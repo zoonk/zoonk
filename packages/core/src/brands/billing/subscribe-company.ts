@@ -6,7 +6,7 @@ import { type Subscription, prisma } from "@zoonk/db";
 import { z } from "zod";
 import { type BrandActor } from "../_utils/brand-actor";
 import { type BrandActionResult, defineBrandAction } from "../approvals/define-brand-action";
-import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
+import { CHECKOUT_PARAM, DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { siteUrl } from "../sites/site-url";
 import { changeTeam } from "../team/lock-team";
 import { readAiPrice } from "./_utils/ai-price";
@@ -84,6 +84,8 @@ async function openCheckout(actor: BrandActor): Promise<BrandActionResult> {
 
   const session = await stripeClient.checkout.sessions.create(
     {
+      // Every price we show and every line we add is in dollars, so the plan is charged in them too.
+      adaptive_pricing: { enabled: false },
       cancel_url: billing,
       customer,
       customer_update: { address: "auto", name: "auto" },
@@ -91,7 +93,7 @@ async function openCheckout(actor: BrandActor): Promise<BrandActionResult> {
       metadata,
       mode: "subscription",
       subscription_data: { billing_mode: { type: "flexible" }, metadata },
-      success_url: billing,
+      success_url: siteUrl({ path: `${DASHBOARD_PATHS.billing}?${CHECKOUT_PARAM}=paid`, slug }),
       tax_id_collection: { enabled: true },
     },
     { idempotencyKey: `company-checkout-${customer}-${latest?.id ?? "first"}` },

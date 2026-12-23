@@ -13,12 +13,14 @@ import { PublicAddress } from "@/components/dashboard/billing/public-address";
 import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { SettingsPage } from "@/components/dashboard/settings/settings-page";
 import { readyOrMissing } from "@/lib/dashboard-answer";
+import { getViewerDay } from "@/lib/viewer-day";
+import { isCheckoutUnsaved } from "@zoonk/core/brands/billing/confirm-checkout";
 import { getCompanyBill } from "@zoonk/core/brands/billing/get-company-bill";
-import { isCheckoutUnsaved } from "@zoonk/core/brands/billing/settle-checkout";
+import { CHECKOUT_PARAM } from "@zoonk/core/brands/sites/dashboard-paths";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { PlanPrices } from "@zoonk/learner-web/brands/plan-prices";
-import { getExtracted, getFormatter } from "next-intl/server";
+import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
 type Bill = Extract<Awaited<ReturnType<typeof getCompanyBill>>, { status: "ready" }>;
@@ -37,7 +39,7 @@ async function NotSubscribed() {
   const t = await getExtracted();
 
   return (
-    <SettingsPage bar={<SubscribeBar />} title={t("Make every lesson free")}>
+    <SettingsPage bar={<SubscribeBar />} title={t("Your customers learn for free")}>
       <PlanPrices />
     </SettingsPage>
   );
@@ -83,15 +85,15 @@ async function PastDue({ month, sponsorEndsAt }: Pick<Bill, "month"> & { sponsor
 }
 
 async function Subscribed({ month, plan }: Pick<Bill, "month" | "plan">) {
-  const [t, format] = await Promise.all([getExtracted(), getFormatter()]);
+  const [t, day] = await Promise.all([getExtracted(), getViewerDay()]);
   const endsAt = plan.status === "canceling" ? new Date(plan.endsAt) : null;
 
   return (
-    <SettingsPage bar={endsAt && <SubscribeBar />} className="gap-9" title={t("Billing")}>
+    <SettingsPage bar={endsAt && <SubscribeBar resumes />} className="gap-9" title={t("Billing")}>
       {endsAt && (
         <p className="text-sm">
           {t("Your subscription ends on {date}. Then new lessons use each learner’s own plan.", {
-            date: format.dateTime(endsAt, { dateStyle: "medium" }),
+            date: day(endsAt, { dateStyle: "medium" }),
           })}
         </p>
       )}
@@ -119,11 +121,15 @@ async function Subscribed({ month, plan }: Pick<Bill, "month" | "plan">) {
   );
 }
 
-async function Billing() {
-  const { month, plan } = readyOrMissing(await getCompanyBill());
+type Props = Pick<PageProps<"/[host]/[lang]/dashboard/settings/billing">, "searchParams">;
 
-  // Someone who just paid is never asked to pay again.
-  if ((plan.status === "none" || plan.status === "canceled") && (await isCheckoutUnsaved())) {
+async function Billing({ searchParams }: Props) {
+  const [bill, search] = await Promise.all([getCompanyBill(), searchParams]);
+  const { month, plan } = readyOrMissing(bill);
+  const isUnpaid = plan.status === "none" || plan.status === "canceled";
+
+  // Someone who just paid is never asked to pay again, whether or not Stripe answers now.
+  if (isUnpaid && (CHECKOUT_PARAM in search || (await isCheckoutUnsaved()))) {
     return <Confirming />;
   }
 
@@ -152,10 +158,10 @@ async function BillingSkeleton() {
   );
 }
 
-export default function BillingPage() {
+export default function BillingPage({ searchParams }: Props) {
   return (
     <Suspense fallback={<BillingSkeleton />}>
-      <Billing />
+      <Billing searchParams={searchParams} />
     </Suspense>
   );
 }

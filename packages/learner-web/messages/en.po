@@ -253,9 +253,9 @@ msgid "Example answer"
 msgstr "Example answer"
 
 #: src/brands/review-words.ts
-msgctxt "hDxONL"
-msgid "Activity on your page"
-msgstr "Activity on your page"
+msgctxt "FOD1bb"
+msgid "Something to play with"
+msgstr "Something to play with"
 
 #: src/brands/review-words.ts
 msgctxt "y1Z3or"

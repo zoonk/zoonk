@@ -1,10 +1,10 @@
+import { getViewerDay } from "@/lib/viewer-day";
 import { type BrandPersonDetail } from "@zoonk/core/brands/people/get-brand-person";
-import { useExtracted, useFormatter } from "next-intl";
+import { getExtracted, getFormatter } from "next-intl/server";
 import { FactList } from "./fact-list";
 
-export function PersonFacts({ person }: { person: BrandPersonDetail }) {
-  const t = useExtracted();
-  const format = useFormatter();
+export async function PersonFacts({ person }: { person: BrandPersonDetail }) {
+  const [t, format, day] = await Promise.all([getExtracted(), getFormatter(), getViewerDay()]);
   const { email, followsOnly, joinedAt, lessons, username, wants } = person;
 
   const facts = [
@@ -20,7 +20,7 @@ export function PersonFacts({ person }: { person: BrandPersonDetail }) {
     lessons > 0 && { name: t("Lessons done"), value: format.number(lessons) },
     {
       name: followsOnly ? t("Follows you since") : t("Since"),
-      value: format.dateTime(new Date(joinedAt), { dateStyle: "medium" }),
+      value: day(joinedAt, { dateStyle: "medium" }),
     },
   ].filter((fact) => typeof fact === "object" && fact !== null);
 

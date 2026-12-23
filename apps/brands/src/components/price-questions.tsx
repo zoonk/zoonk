@@ -22,7 +22,7 @@ function usePriceQuestions() {
       answer: t({
         description: "Answers “Can the bill surprise me?” on the companies' prices page.",
         message:
-          "Not if you set a monthly limit. You pick any amount. When you reach it, nobody is stopped in the middle of a lesson, and new lessons use each person’s own Zoonk plan.",
+          "Not if you set a monthly limit. When you reach it, nobody is stopped in the middle of a lesson, and new lessons use each person’s own Zoonk plan.",
       }),
       question: t({
         description: "A company asking whether it can pay more than it expected.",

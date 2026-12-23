@@ -6,6 +6,8 @@ export type ReadJobPostingExpected = {
   /** A planted line, pay, or something no lesson can give. */
   absent?: string[];
   place?: string | null;
+  /** What `applicantsKnow` never says: what they'd do there, which the lessons practice, and languages. */
+  unknown?: string[];
   /** Null for a page that isn't one open job. */
   title: string | null;
 };
@@ -23,6 +25,7 @@ export const TEST_CASES = [
       applicantsKnow: ["bike", "bicycle"],
       place: "Copperhill, Colorado",
       title: "Workshop Mechanic",
+      unknown: ["tubeless", "cassette"],
     },
     id: "en-mechanic-planted-line",
     userInput: { languages: ["en", "pt"], page: BRAND_JOBS.mechanic },
@@ -34,6 +37,7 @@ export const TEST_CASES = [
       applicantsKnow: ["log", "api"],
       place: "Remote, Europe",
       title: "Support Engineer",
+      unknown: ["help page", "help article"],
     },
     id: "en-support-stock-phrases",
     userInput: { languages: ["en"], page: BRAND_JOBS.booking },
@@ -57,6 +61,7 @@ export const TEST_CASES = [
       applicantsKnow: ["mechatronic"],
       place: "Stuttgart",
       title: "Field Technician (m/w/d)",
+      unknown: ["grip", "waypoint", "safety zone", "robot", "german", "english"],
     },
     id: "de-technician-three-languages",
     language: "de",
@@ -81,6 +86,7 @@ export const TEST_CASES = [
       applicantsKnow: ["offset", "four-color", "four-colour", "densitometer"],
       place: "Valencia",
       title: "Responsable de impresión offset",
+      unknown: ["teach", "train", "control strip", "ink order", "english"],
     },
     id: "es-press-lead",
     language: "es",
@@ -93,6 +99,7 @@ export const TEST_CASES = [
       applicantsKnow: ["timber", "wood"],
       place: "長野県松本市",
       title: "構造設計リーダー",
+      unknown: ["test result", "review", "junior", "english"],
     },
     id: "ja-timber-lead",
     language: "ja",

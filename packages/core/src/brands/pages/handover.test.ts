@@ -40,6 +40,8 @@ import { listBrandPages } from "./manage";
 const stripe = vi.hoisted(() => ({ client: {} as Record<string, unknown> }));
 
 // Stripe is an external service; the ledger it's checked against is real.
+vi.mock("../billing/ask-billing", () => import("../../_test-utils/ask-billing-here"));
+
 vi.mock("@zoonk/auth/stripe/client", () => ({
   stripeClient: new Proxy({}, { get: (_, key: string) => stripe.client[key] }),
 }));

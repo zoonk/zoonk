@@ -5,7 +5,7 @@ import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_WEEK } from "@zoonk/utils/date";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   brandMemberFixture,
   openBrandAction,
@@ -14,6 +14,7 @@ import {
   signInWithPasskey,
 } from "../../_test-utils/brand-member";
 import { connectTool } from "../../_test-utils/brand-tool";
+import { freezeClock } from "../../_test-utils/frozen-clock";
 import { approveBrandAction } from "../approvals/brand-action-approval";
 import { getPerson, listPeople as listNamed } from "../capabilities/reads/people";
 import { runBrandCapability } from "../capabilities/run-capability";
@@ -165,7 +166,7 @@ describe("what a company reads about its learners", () => {
 
     await signInAs(company.owner);
 
-    const home = await getBrandHome(organizationId);
+    const home = await getBrandHome({ organizationId });
 
     expect(home).toMatchObject({
       status: "ready",
@@ -180,6 +181,22 @@ describe("what a company reads about its learners", () => {
       answered: { problems: [{ id: company.problem.id, people: 3, tickets: 0 }] },
       waiting: { problems: [{ id: waiting.id }] },
     });
+  });
+
+  it("ends the last week on the reader's own day, not on tomorrow in UTC", async () => {
+    freezeClock();
+    vi.setSystemTime("2026-12-23T02:00:00Z");
+    const company = await companyFixture();
+    const { organizationId } = company.site;
+    await signInAs(company.owner);
+
+    const startsOn = async (timeZone?: string) => {
+      const home = await getBrandHome({ organizationId, timeZone });
+      return "weeks" in home && home.weeks.at(-1)?.startsOn;
+    };
+
+    await expect(startsOn("America/Sao_Paulo")).resolves.toBe("2026-12-16");
+    await expect(startsOn("Asia/Tokyo")).resolves.toBe("2026-12-17");
   });
 
   it("names only people who agreed, and only to a company that pays", async () => {
@@ -360,7 +377,7 @@ describe("what a company reads about its learners", () => {
     const lists = JSON.stringify(
       await Promise.all([
         getBrandDashboard(inMine.organizationId),
-        getBrandHome(inMine.organizationId),
+        getBrandHome(inMine),
         listBrandProblems(inMine),
         getBrandLanguages(inMine.organizationId),
         listBrandPeople({ ...inMine, page: 2, view: "following" }),
@@ -374,7 +391,7 @@ describe("what a company reads about its learners", () => {
 
     const refused = await Promise.all([
       getBrandDashboard(inTheirs.organizationId),
-      getBrandHome(inTheirs.organizationId),
+      getBrandHome(inTheirs),
       listBrandProblems(inTheirs),
       getBrandLanguages(inTheirs.organizationId),
       listBrandPeople(inTheirs),

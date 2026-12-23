@@ -1,7 +1,7 @@
 import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { readRunProgress } from "../follow-ups/read-run-progress";
+import { askApi } from "../follow-ups/ask-api";
 
 export const outlineRunSchema = z.object({
   courseId: uuidSchema().nullable(),
@@ -27,5 +27,5 @@ export async function readOutlineRun(input: OutlineRun): Promise<boolean> {
     return globalThis.zoonkOutlineRunReader(input);
   }
 
-  return z.boolean().parse(await readRunProgress("outline-run", input));
+  return z.boolean().parse(await askApi({ input, path: "outline-run" }));
 }

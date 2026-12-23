@@ -9,9 +9,11 @@ import { companyEvent, createFakeStripe, paidNow } from "../../_test-utils/fake-
 import { getMemberSession } from "../../users/get-session";
 import { removeBrandPage } from "../pages/manage";
 import { findBrandSubscription } from "../sites/subscription";
+import { askBilling } from "./ask-billing";
 import { claimBillNotices } from "./bill-notices";
 import { listPeriodsToBill } from "./bill-period";
 import { chargeHold } from "./charges";
+import { confirmCheckout, isCheckoutUnsaved } from "./confirm-checkout";
 import {
   handleCompanyEvent,
   listBilledCompanies,
@@ -20,7 +22,6 @@ import {
 import { holdCompanyWork } from "./hold-company-work";
 import { placeHolds } from "./holds";
 import { saveCompanySubscription } from "./save-company-subscription";
-import { isCheckoutUnsaved, settleCheckout } from "./settle-checkout";
 import { cancelCompanyPlan, subscribeCompany } from "./subscribe-company";
 
 const stripe = vi.hoisted(() => ({ client: {} as Record<string, unknown> }));
@@ -29,6 +30,8 @@ const stripe = vi.hoisted(() => ({ client: {} as Record<string, unknown> }));
 vi.mock("@zoonk/auth/stripe/client", () => ({
   stripeClient: new Proxy({}, { get: (_, key: string) => stripe.client[key] }),
 }));
+
+vi.mock("./ask-billing", () => import("../../_test-utils/ask-billing-here"));
 
 vi.mock("../../staff/staff-write-approval", () => ({
   approveStaffWrite: vi.fn(async () => ({ status: "ready" })),
@@ -560,7 +563,7 @@ describe("a company's invoices", () => {
 
     expect(fake.rows.checkouts).toHaveLength(1);
 
-    await expect(settleCheckout()).resolves.toBe(true);
+    await expect(confirmCheckout()).resolves.toBe(true);
     await expect(isCheckoutUnsaved()).resolves.toBe(false);
 
     const saved = await plans();
@@ -573,6 +576,20 @@ describe("a company's invoices", () => {
 
     await expect(plans()).resolves.toStrictEqual(saved);
     await expect(prisma.brandPeriod.count({ where: { organizationId } })).resolves.toBe(1);
+  });
+
+  it("never breaks Billing when Stripe doesn't answer, and goes on confirming until it does", async () => {
+    const { organization, owner } = await brandSiteFixture();
+    await signInOnSite({ organizationId: organization.id, role: "owner", user: owner });
+
+    vi.mocked(askBilling).mockRejectedValueOnce(new Error("socket hang up"));
+
+    await expect(isCheckoutUnsaved()).resolves.toBe(false);
+
+    vi.mocked(askBilling).mockRejectedValueOnce(new Error("socket hang up"));
+
+    await expect(confirmCheckout()).rejects.toThrow("socket hang up");
+    await expect(confirmCheckout()).resolves.toBe(true);
   });
 
   it("opens one checkout for two tabs, and refunds a second subscription", async () => {

@@ -21,13 +21,16 @@ const fallbackModels = ["anthropic/claude-haiku-5.5"] as const;
 const MAX_ASKS = 5;
 
 /* oxlint-disable sort-keys -- Models write fields in this order, and each builds on the ones before. */
-const schema = z.object({
-  isOpen: z.boolean(),
-  title: z.string(),
-  place: z.string(),
-  asks: z.array(z.object({ language: z.string(), lines: z.array(z.string()) })),
-  applicantsKnow: z.string(),
-});
+function toSchema(languages: readonly string[]) {
+  return z.object({
+    isOpen: z.boolean(),
+    title: z.string(),
+    place: z.string(),
+    asks: z.array(z.object({ language: z.enum(languages), lines: z.array(z.string()) })),
+    requirements: z.array(z.string()),
+    applicantsKnow: z.string(),
+  });
+}
 /* oxlint-enable sort-keys */
 
 export type ReadJobPosting = {
@@ -72,7 +75,7 @@ function toReading({
 }: {
   languages: readonly string[];
   page: string;
-  raw: z.infer<typeof schema>;
+  raw: z.infer<ReturnType<typeof toSchema>>;
 }): ReadJobPosting {
   const title = raw.isOpen ? copyFrom(page, raw.title) : null;
 
@@ -89,7 +92,9 @@ function toReading({
     }),
   );
 
-  const known = toPlainLine(raw.applicantsKnow);
+  // With no requirement the page really has, what applicants know was made up.
+  const isRequired = raw.requirements.some((line) => copyFrom(page, line) !== null);
+  const known = isRequired ? toPlainLine(raw.applicantsKnow) : null;
 
   return {
     applicantsKnow: known && !ADDRESS.test(known) ? known : null,
@@ -113,10 +118,9 @@ export async function readJobPosting({
     (language) => `${language} (${getPromptLanguageName({ language })})`,
   );
 
-  const userPrompt = [
-    `LANGUAGES: ${wanted.join(", ")}. In \`language\`, write only the code.`,
-    formatUntrustedInput({ PAGE: page }),
-  ].join("\n\n");
+  const userPrompt = [`LANGUAGES: ${wanted.join(", ")}`, formatUntrustedInput({ PAGE: page })].join(
+    "\n\n",
+  );
 
   const { provenance, result } = await runTaskGeneration({
     analytics,
@@ -125,7 +129,7 @@ export async function readJobPosting({
         generateText({
           instructions: systemPrompt,
           model,
-          output: Output.object({ schema }),
+          output: Output.object({ schema: toSchema(languages) }),
           prompt: userPrompt,
           providerOptions: buildProviderOptions({
             fallbackModels,

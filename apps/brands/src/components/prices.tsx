@@ -30,7 +30,7 @@ function PriceCard() {
     }),
     t({
       description: "On the prices card, what a company gets to see about its learners.",
-      message: "Everyone’s name, email, questions and progress",
+      message: "Names, emails, questions and progress",
     }),
     t({
       description:

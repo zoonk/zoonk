@@ -4,6 +4,7 @@ import { type DocumentSummary } from "@zoonk/core/brands/documents/list-brand-do
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { useExtracted, useFormatter } from "next-intl";
 import { FactList } from "../fact-list";
+import { useViewerDay } from "../use-viewer-day";
 import { useDocumentUses, usePageCount } from "./document-words";
 
 export function DocumentFacts({
@@ -15,6 +16,7 @@ export function DocumentFacts({
 }) {
   const t = useExtracted();
   const format = useFormatter();
+  const day = useViewerDay();
   const use = useDocumentUses().find(({ value }) => value === document.use);
   const count = usePageCount(document);
 
@@ -31,7 +33,7 @@ export function DocumentFacts({
     },
     document.readAt && {
       name: t("Last read"),
-      value: format.dateTime(new Date(document.readAt), { dateStyle: "medium" }),
+      value: day(document.readAt, { dateStyle: "medium" }),
     },
     lessons > 0 && { name: t("Lessons"), value: format.number(lessons) },
   ].filter((fact) => typeof fact === "object" && fact !== null);

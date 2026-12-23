@@ -10,3 +10,6 @@ export const DASHBOARD_PATHS = {
   people: "/dashboard/people",
   team: "/dashboard/settings/team",
 } as const;
+
+/** On Billing's address when Stripe sends back whoever just paid. It's only a claim. */
+export const CHECKOUT_PARAM = "checkout";

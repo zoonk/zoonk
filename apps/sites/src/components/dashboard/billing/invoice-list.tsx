@@ -1,3 +1,4 @@
+import { getViewerDay } from "@/lib/viewer-day";
 import { type CompanyInvoice } from "@zoonk/core/brands/billing/bill-contract";
 import { listCompanyInvoices } from "@zoonk/core/brands/billing/get-company-bill";
 import {
@@ -13,12 +14,12 @@ import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { ExternalLinkIcon } from "lucide-react";
-import { useExtracted, useFormatter } from "next-intl";
+import { useExtracted } from "next-intl";
+import { getExtracted } from "next-intl/server";
 import { usePrice } from "./use-price";
 
-function InvoiceRow({ invoice }: { invoice: CompanyInvoice }) {
+function InvoiceRow({ day, invoice }: { day: string; invoice: CompanyInvoice }) {
   const t = useExtracted();
-  const format = useFormatter();
   const price = usePrice();
 
   const states = {
@@ -30,9 +31,7 @@ function InvoiceRow({ invoice }: { invoice: CompanyInvoice }) {
   const content = (
     <>
       <ListRowContent>
-        <ListRowTitle>
-          {format.dateTime(new Date(invoice.createdAt), { dateStyle: "medium" })}
-        </ListRowTitle>
+        <ListRowTitle>{day}</ListRowTitle>
         <ListRowDescription>{states[invoice.status]}</ListRowDescription>
       </ListRowContent>
       <ListRowTrailing className="font-sans">{price(invoice.amountCents)}</ListRowTrailing>
@@ -54,15 +53,19 @@ function InvoiceRow({ invoice }: { invoice: CompanyInvoice }) {
   );
 }
 
-function Invoices({ invoices }: { invoices: CompanyInvoice[] }) {
-  const t = useExtracted();
+async function Invoices({ invoices }: { invoices: CompanyInvoice[] }) {
+  const [t, day] = await Promise.all([getExtracted(), getViewerDay()]);
 
   return (
     <PageSection>
       <PageSectionTitle>{t("Invoices")}</PageSectionTitle>
       <ListGroup>
         {invoices.map((invoice) => (
-          <InvoiceRow invoice={invoice} key={invoice.id} />
+          <InvoiceRow
+            day={day(invoice.createdAt, { dateStyle: "medium" })}
+            invoice={invoice}
+            key={invoice.id}
+          />
         ))}
       </ListGroup>
     </PageSection>

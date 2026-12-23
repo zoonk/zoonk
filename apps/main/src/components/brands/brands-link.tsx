@@ -11,7 +11,7 @@ export async function BrandsSiteLink() {
       {t({
         description:
           "Opens Zoonk's site for companies that want a page where their customers learn. “Zoonk” is our name.",
-        message: "Zoonk for brands",
+        message: "Zoonk for Brands",
       })}
       <ChevronRightIcon aria-hidden="true" />
     </a>

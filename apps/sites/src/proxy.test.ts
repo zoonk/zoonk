@@ -139,8 +139,9 @@ function siteRoute(path: string) {
       learnerGroups.has(root) &&
       !path.includes("mind-map") &&
       !path.includes("certificates") &&
-      // The first apps in the stores call these; a site calls `calls`.
-      !path.includes("/connections")) ||
+      // Only the first apps in the stores call these.
+      !path.includes("/connections") &&
+      !path.includes("/mistake-pattern")) ||
     path.startsWith("library/lessons/") ||
     [
       "brands/[brandSlug]/requests",
