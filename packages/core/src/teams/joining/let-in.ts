@@ -52,68 +52,80 @@ const MOST_AT_ONCE = 5000;
 /** What an invitation is about, the same for everybody: each person gets the first one once. */
 const FIRST_INVITATION = "start";
 
+/** Who still has no way in: on a list with an email, no account there and no invitation. */
+const UNINVITED = {
+  approvedAt: { not: null },
+  company: { closedAt: null },
+  email: { not: null },
+  leftOn: null,
+  messages: { none: { kind: "invite" } },
+  userId: null,
+};
+
+/** Whoever starts soon, at the companies that can let them in when the day comes. */
+async function findStarting(now: Date) {
+  const { teamsPerson } = everyCompanyDb(prisma);
+
+  const where = {
+    ...UNINVITED,
+    firstDay: { gt: toUTCMidnight(now), lte: new Date(now.getTime() + AHEAD_DAYS * MS_PER_DAY) },
+    stays: { none: { toDay: null } },
+  };
+
+  const companies = await teamsPerson.findMany({
+    distinct: ["organizationId"],
+    select: { organizationId: true },
+    where,
+  });
+
+  const paid = await keepPaid(
+    companies.map(({ organizationId }) => organizationId),
+    now,
+  );
+
+  const people = await teamsPerson.findMany({
+    include: CLOCK,
+    orderBy: [{ firstDay: "asc" }, { id: "asc" }],
+    take: MOST_AT_ONCE,
+    where: { ...where, organizationId: { in: paid } },
+  });
+
+  return people.flatMap(({ firstDay, ...person }) =>
+    firstDay
+      ? [{ notBefore: getWorkingMomentBefore({ day: firstDay, ...readClock(person) }), person }]
+      : [],
+  );
+}
+
 /**
- * Owes their way in to everybody on a list who has an email, no account there yet and no invitation: at once to
- * whoever works there already, and the working morning before to whoever starts later. Nobody is written to before
- * the company can let them in.
+ * Owes their way in to everybody who has none: at once to whoever works there already, and the working morning
+ * before to whoever starts later. Nobody is written to before the company can let them in.
  */
 export async function oweFirstInvitations(now: Date): Promise<number> {
-  const people = await everyCompanyDb(prisma).teamsPerson.findMany({
-    include: { ...CLOCK, stays: { select: { id: true }, where: { toDay: null } } },
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    take: MOST_AT_ONCE,
-    where: {
-      OR: [
-        { stays: { some: { toDay: null } } },
-        {
-          firstDay: {
-            gt: toUTCMidnight(now),
-            lte: new Date(now.getTime() + AHEAD_DAYS * MS_PER_DAY),
-          },
-        },
-      ],
-      approvedAt: { not: null },
-      company: { closedAt: null },
-      email: { not: null },
-      leftOn: null,
-      messages: { none: { kind: "invite" } },
-      userId: null,
-    },
-  });
+  const [there, starting] = await Promise.all([
+    everyCompanyDb(prisma).teamsPerson.findMany({
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      take: MOST_AT_ONCE,
+      where: { ...UNINVITED, stays: { some: { toDay: null } } },
+    }),
+    findStarting(now),
+  ]);
 
-  const starting = [
-    ...new Set(
-      people.flatMap(({ organizationId, stays }) => (stays.length === 0 ? [organizationId] : [])),
-    ),
-  ];
+  const due = [...there.map((person) => ({ notBefore: now, person })), ...starting];
 
-  const paid = new Set(await keepPaid(starting, now));
-
-  const due = people.flatMap((person) => {
-    if (person.stays.length > 0) {
-      return [{ notBefore: now, person }];
-    }
-
-    const { firstDay, organizationId } = person;
-
-    return firstDay && paid.has(organizationId)
-      ? [{ notBefore: getWorkingMomentBefore({ day: firstDay, ...readClock(person) }), person }]
-      : [];
-  });
+  const together = Map.groupBy(
+    due,
+    ({ notBefore, person }) => `${person.organizationId}:${notBefore.getTime()}`,
+  );
 
   await Promise.all(
-    [
-      ...Map.groupBy(
-        due,
-        ({ notBefore, person }) => `${person.organizationId}:${notBefore.getTime()}`,
-      ).values(),
-    ].map((together) =>
+    [...together.values()].map((people) =>
       prisma.$transaction((tx) =>
         oweMessages(tx, {
           about: FIRST_INVITATION,
           kind: "invite",
-          notBefore: together[0]?.notBefore,
-          personIds: together.map(({ person }) => person.id),
+          notBefore: people[0]?.notBefore,
+          personIds: people.map(({ person }) => person.id),
         }),
       ),
     ),

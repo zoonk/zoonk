@@ -13,6 +13,8 @@ export type KnownPerson = {
   firstDay: string | null;
   fromList: boolean;
   id: string;
+  /** Nothing this list says changes them. */
+  isFixed: boolean;
   language: string | null;
   name: string;
   number: string | null;
@@ -224,6 +226,10 @@ function isNewer<Value>(listed: Value | null, saved: Value | null): listed is Va
 
 function findChange(person: PlannedPerson, known: KnownPerson): PersonChange {
   const { email, firstDay, language, name, number, place } = person;
+
+  if (known.isFixed) {
+    return { after: {}, id: known.id, name: known.name, teams: [] };
+  }
 
   // An email once signed in with is theirs, so a list only fills one that's missing.
   const after = {

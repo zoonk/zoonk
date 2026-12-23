@@ -247,4 +247,56 @@ describe("bringing people from a list", () => {
       ),
     ).resolves.toStrictEqual({ reason: "nobodyFound", status: "refused" });
   });
+
+  it("ends the way in sent to an email a list took back, and leaves an owner to an owner", async () => {
+    const world = await makeTeamsWorld();
+    await givePlan(world);
+    const company = world.address;
+    const { nina, victor } = world.people;
+
+    await world.db.teamsPerson.updateMany({
+      data: { email: null, userId: null },
+      where: { id: { in: [nina.id, victor.id] } },
+    });
+
+    const { listId } = await world.as("maya", async () => {
+      const read = await readAs(
+        world,
+        "Name,Email\nNina Park,mine@else.example\nVictor Hale,me@else.example",
+      );
+
+      expect(read.plan?.doubts.map(({ first }) => first.name)).toStrictEqual([
+        "Nina Park",
+        "Victor Hale",
+      ]);
+
+      const answers = Object.fromEntries((read.plan?.doubts ?? []).map(({ id }) => [id, true]));
+      await addPeopleFromList({ answers, company, left: [], listId: read.listId });
+      return read;
+    });
+
+    const readEmails = () =>
+      world.db.teamsPerson.findMany({
+        orderBy: { name: "asc" },
+        select: { email: true, inviteDigest: true, name: true },
+        where: { id: { in: [nina.id, victor.id] } },
+      });
+
+    await expect(readEmails()).resolves.toStrictEqual([
+      { email: "mine@else.example", inviteDigest: null, name: "Nina Park" },
+      { email: null, inviteDigest: null, name: "Victor Hale" },
+    ]);
+
+    await world.db.teamsPerson.updateMany({
+      data: { inviteDigest: listId },
+      where: { id: nina.id },
+    });
+
+    await world.as("maya", () => changeTeams(undoPeopleList, { company, input: { listId } }));
+
+    await expect(readEmails()).resolves.toMatchObject([
+      { email: null, inviteDigest: null },
+      { email: null },
+    ]);
+  });
 });

@@ -4,11 +4,12 @@ import { z } from "zod";
 import { type PeopleDb } from "../access/company-db";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
-import { endStay } from "../people/stays";
+import { endStays } from "../people/stays";
 import { findOpenList, readKnown, toDay } from "./_utils/known-people";
 import { MAX_ROWS, type Made, personFieldsSchema } from "./_utils/list-contract";
 import { addToTeams, moveTo } from "./_utils/list-teams";
 import { type ListPlan, planList } from "./list/plan-list";
+import { NO_INVITATION } from "./tokens";
 
 type Added = { id: string; person: ListPlan["added"][number] };
 
@@ -45,7 +46,11 @@ async function changePeople(db: PeopleDb, changed: ListPlan["changed"]): Promise
   await Promise.all(
     changed.map(({ after: { firstDay, ...after }, id }) =>
       db.teamsPerson.updateMany({
-        data: { ...after, ...(firstDay && { firstDay: new Date(firstDay) }) },
+        data: {
+          ...after,
+          ...("email" in after && NO_INVITATION),
+          ...(firstDay && { firstDay: new Date(firstDay) }),
+        },
         where: { id },
       }),
     ),
@@ -90,7 +95,7 @@ export const applyPeopleList = defineTeamsChange({
   }),
   reach: "people",
   run: async ({ actor, db, now, tx }, { answers, left, listId }) => {
-    const [open, known] = await Promise.all([findOpenList(db, listId), readKnown(db)]);
+    const [open, known] = await Promise.all([findOpenList(db, listId), readKnown(db, actor)]);
 
     if (!open) {
       return notThere();
@@ -120,15 +125,14 @@ export const applyPeopleList = defineTeamsChange({
 
     const missing = new Set(plan.missing.map(({ id }) => id));
 
-    const ended = await left
-      .filter((id) => missing.has(id))
-      .reduce<Promise<string[]>>(async (earlier, personId) => {
-        const before = await earlier;
+    const gone = await endStays(tx, {
+      now,
+      organizationId: actor.organizationId,
+      personIds: left.filter((id) => missing.has(id)),
+    });
 
-        const answer = await endStay(tx, { now, organizationId: actor.organizationId, personId });
-
-        return answer === "ended" ? [...before, personId] : before;
-      }, Promise.resolve([]));
+    // Whoever runs or owns it is never among the missing, so an owner always stays.
+    const ended = gone === "lastOwner" ? [] : gone;
 
     const made: Made = {
       added: added.map(({ id }) => id),

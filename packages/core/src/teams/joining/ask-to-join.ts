@@ -193,26 +193,28 @@ export async function joinWithLink({
   return joined;
 }
 
-/** Whether anybody who owns it can still open it. */
-async function hasOwner(tx: TransactionClient, organizationId: string): Promise<boolean> {
-  const owners = await systemDb(tx, organizationId).teamsPerson.findMany({
-    select: { userId: true },
-    where: { leftOn: null, role: "owns", userId: { not: null } },
-  });
+/**
+ * Whether the domain may say whose company it is: only once every account of whoever ran it is deleted, and never
+ * for somebody the company took out. An account that's stopped for a while still counts.
+ */
+async function isAbandoned(
+  tx: TransactionClient,
+  { organizationId, userId }: { organizationId: string; userId: string },
+): Promise<boolean> {
+  const { teamsPerson } = systemDb(tx, organizationId);
 
-  const accounts = await tx.user.count({
-    where: {
-      NOT: { banned: true },
-      id: { in: owners.flatMap(({ userId }) => (userId ? [userId] : [])) },
-    },
-  });
+  const [whoRuns, takenOut] = await Promise.all([
+    teamsPerson.count({
+      where: { leftOn: null, role: { in: ["runs", "owns"] }, userId: { not: null } },
+    }),
+    teamsPerson.count({ where: { leftOn: { not: null }, userId } }),
+  ]);
 
-  return accounts > 0;
+  return whoRuns === 0 && takenOut === 0;
 }
 
 /**
- * Asks to join the company somebody opened with their own email's domain. When its owner's account is gone, the
- * domain is what says whose it is, so whoever has it opens the company again as its owner.
+ * Asks to join the company somebody opened with their own email's domain. When nobody's left to run it, the domain is what says whose it is, so whoever has it opens the company again as its owner.
  */
 export async function joinByDomain({
   address,
@@ -246,7 +248,10 @@ export async function joinByDomain({
     const now = new Date();
     const asked = await join(tx, { account, locale, name, now, organizationId });
 
-    if (asked.status === "nameNeeded" || (await hasOwner(tx, organizationId))) {
+    if (
+      asked.status === "nameNeeded" ||
+      !(await isAbandoned(tx, { organizationId, userId: account.id }))
+    ) {
       return asked;
     }
 

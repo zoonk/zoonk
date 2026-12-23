@@ -55,8 +55,8 @@ export const readPeopleList = defineTeamsRead({
   needs: "runs",
   output: planSchema,
   reach: "people",
-  run: async ({ db }, { listId }) => {
-    const [open, known] = await Promise.all([findOpenList(db, listId), readKnown(db)]);
+  run: async ({ actor, db }, { listId }) => {
+    const [open, known] = await Promise.all([findOpenList(db, listId), readKnown(db, actor)]);
 
     if (!open) {
       return notThere();

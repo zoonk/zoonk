@@ -110,6 +110,7 @@ function known(attrs: Partial<KnownPerson> & Pick<KnownPerson, "id" | "name">): 
     email: null,
     firstDay: null,
     fromList: true,
+    isFixed: false,
     language: null,
     number: null,
     place: null,
@@ -204,5 +205,17 @@ describe("what a list would do", () => {
     });
 
     expect(plan.doubts.map(({ id }) => id)).toContain("daniel-1");
+  });
+
+  it("changes nothing of somebody only an owner may change", async () => {
+    const listed = await readList("Name,Email\nVictor Hale,mine@a.example");
+
+    const plan = planList({
+      answers: { "victor-0": true },
+      known: [known({ fromList: false, id: "victor", isFixed: true, name: "Victor Hale" })],
+      listed,
+    });
+
+    expect(plan).toMatchObject({ added: [], changed: [] });
   });
 });

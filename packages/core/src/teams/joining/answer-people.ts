@@ -3,7 +3,7 @@ import { z } from "zod";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { refuse } from "../access/teams-answer";
 import { oweMessages } from "../messages/owe-message";
-import { type OpenedStay, openStay } from "../people/stays";
+import { openStays } from "../people/stays";
 
 const MOST_AT_ONCE = 100;
 
@@ -60,15 +60,13 @@ export const approvePeople = defineTeamsChange({
       return refuse("answered");
     }
 
-    const { organizationId } = actor;
-
-    const opened = await approved.reduce<Promise<[string, OpenedStay][]>>(
-      async (earlier, { id: personId }) => [
-        ...(await earlier),
-        [personId, await openStay(tx, { now, organizationId, personId })],
-      ],
-      Promise.resolve([]),
-    );
+    const opened = [
+      ...(await openStays(tx, {
+        now,
+        organizationId: actor.organizationId,
+        personIds: approved.map(({ id }) => id),
+      })),
+    ];
 
     const inside = opened.flatMap(([id, answer]) => (answer === "opened" ? [id] : []));
 

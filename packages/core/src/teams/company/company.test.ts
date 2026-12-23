@@ -4,7 +4,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { provenUser, signedInAs } from "../_test-utils/sign-in";
 import { askTeams, changeTeams } from "../access/run-teams-capability";
-import { everyCompanyDb } from "../access/system-db";
+import { everyCompanyDb, systemDb } from "../access/system-db";
 import { joinByDomain } from "../joining/ask-to-join";
 import { changeCompanySettings, readCompanySettings } from "./change-company";
 import { getCompanyStart } from "./company-start";
@@ -121,33 +121,49 @@ describe("opening a company", () => {
     await expect(startAs(pretender.id)).resolves.toMatchObject({ opened: [], workDomain: null });
   });
 
-  it("opens again for whoever has its domain only once its owner's account is gone", async () => {
+  it("opens again for whoever has its domain only once nobody's left to run it", async () => {
     const domain = `${randomUUID()}.com`;
 
-    const [owner, colleague] = await Promise.all([
+    const [owner, colleague, former] = await Promise.all([
+      provenUser(atWork(domain)),
       provenUser(atWork(domain)),
       provenUser(atWork(domain)),
     ]);
 
     const opened = await signedInAs(owner.id, () => openCompany(finch()));
     const address = opened.status === "opened" ? opened.address : "";
+    const { teamsCompany, teamsPerson } = everyCompanyDb(prisma);
+    const { organizationId } = await teamsCompany.findFirstOrThrow({ where: { address } });
+    const db = systemDb(prisma, organizationId);
 
-    const ask = () =>
-      signedInAs(colleague.id, () => joinByDomain({ address, locale: "en", name: "Victor Hale" }));
-
-    await expect(ask()).resolves.toStrictEqual({ status: "waits" });
-
-    await prisma.user.update({ data: { banned: true }, where: { id: owner.id } });
-
-    await expect(ask()).resolves.toMatchObject({ status: "waits" });
-
-    const mine = await everyCompanyDb(prisma).teamsPerson.findMany({
-      select: { approvedAt: true, name: true, role: true },
-      where: { userId: colleague.id },
+    await db.teamsPerson.create({
+      data: { leftOn: new Date("2026-01-01"), name: "Paula Reyes", userId: former.id },
     });
 
-    expect(mine).toStrictEqual([
-      { approvedAt: expect.any(Date), name: "Victor Hale", role: "owns" },
+    const ask = (userId: string) =>
+      signedInAs(userId, () => joinByDomain({ address, locale: "en", name: "Victor Hale" }));
+
+    // An account stopped for a while is still its owner's.
+    await prisma.user.update({ data: { banned: true }, where: { id: owner.id } });
+
+    await expect(ask(colleague.id)).resolves.toStrictEqual({ status: "waits" });
+
+    // What deleting an account leaves behind.
+    await db.teamsPerson.updateMany({ data: { userId: null }, where: { userId: owner.id } });
+
+    await expect(ask(former.id)).resolves.toStrictEqual({ status: "waits" });
+
+    await ask(colleague.id);
+
+    const asked = await teamsPerson.findMany({
+      orderBy: { createdAt: "asc" },
+      select: { role: true, userId: true },
+      where: { leftOn: null, organizationId, userId: { not: null } },
+    });
+
+    expect(asked).toStrictEqual([
+      { role: "owns", userId: colleague.id },
+      { role: "learns", userId: former.id },
     ]);
   });
 

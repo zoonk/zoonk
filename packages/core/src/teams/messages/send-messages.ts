@@ -65,7 +65,7 @@ async function findAddress(
   return user?.email ?? null;
 }
 
-async function put(db: SystemDb, id: string, notBefore: Date): Promise<null> {
+async function postpone(db: SystemDb, id: string, notBefore: Date): Promise<null> {
   await db.teamsMessage.updateMany({ data: { notBefore }, where: { id, sentAt: null } });
   return null;
 }
@@ -147,7 +147,7 @@ export function takeMessage({ id, now }: { id: string; now: Date }): Promise<Tea
     const moment = getMessageMoment(person, now);
 
     if (!moment || moment > now) {
-      return put(db, id, moment ?? new Date(now.getTime() + MS_PER_DAY));
+      return postpone(db, id, moment ?? new Date(now.getTime() + MS_PER_DAY));
     }
 
     const { count } = await db.teamsMessage.updateMany({

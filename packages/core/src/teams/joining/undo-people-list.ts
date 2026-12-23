@@ -4,8 +4,9 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
-import { endStay, openStay } from "../people/stays";
+import { endStays, openStays } from "../people/stays";
 import { UNDO_DAYS, madeSchema } from "./_utils/list-contract";
+import { NO_INVITATION } from "./tokens";
 
 /** Puts everything back as it was before a list. Whoever it added leaves, and whoever never came in goes with it. */
 export const undoPeopleList = defineTeamsChange({
@@ -32,10 +33,17 @@ export const undoPeopleList = defineTeamsChange({
     const { added, changed, ended, groups, joined, left } = made.data;
     const { organizationId } = actor;
 
-    await added.reduce<Promise<unknown>>(async (earlier, personId) => {
-      await earlier;
-      return endStay(tx, { now, organizationId, personId });
-    }, Promise.resolve());
+    const owners = await db.teamsPerson.count({
+      where: { id: { in: added }, leftOn: null, role: "owns" },
+    });
+
+    if (owners > 0 && actor.role !== "owns") {
+      return refuse("ownersOnly");
+    }
+
+    if ((await endStays(tx, { now, organizationId, personIds: added })) === "lastOwner") {
+      return refuse("lastOwner");
+    }
 
     const kept = await db.teamsProof.findMany({
       select: { personId: true },
@@ -55,6 +63,7 @@ export const undoPeopleList = defineTeamsChange({
         db.teamsPerson.updateMany({
           data: {
             ...before,
+            ...("email" in before && NO_INVITATION),
             ...(firstDay !== undefined && { firstDay: firstDay ? new Date(firstDay) : null }),
           },
           where: { id },
@@ -77,10 +86,7 @@ export const undoPeopleList = defineTeamsChange({
       where: { id: { in: groups }, people: { none: {} }, targets: { none: {} } },
     });
 
-    await ended.reduce<Promise<unknown>>(async (earlier, personId) => {
-      await earlier;
-      return openStay(tx, { now, organizationId, personId });
-    }, Promise.resolve());
+    await openStays(tx, { now, organizationId, personIds: ended });
 
     await db.teamsImport.updateMany({
       data: { made: DbNull, rows: DbNull, undoneAt: now },
