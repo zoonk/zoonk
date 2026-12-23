@@ -7,8 +7,8 @@ import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getGoalsCacheTag } from "../cache/tags";
 import { getCutoffTarget } from "../exams/cutoffs/cutoff-target";
 import { formatExamName } from "../exams/exam-name";
+import { oweFollowUps } from "../follow-ups/owe-follow-ups";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
-import { replanWaitingGoal } from "../library/curriculum/replan-waiting-goals";
 import { readOfficialExamStructure } from "../library/exams/official-exam-structure";
 import { requireExamWording } from "../library/exams/words/exam-publication";
 import { readLearnerExamStructure, toLearnerBlueprint } from "../library/exams/words/learner-exam";
@@ -136,7 +136,7 @@ async function copyToGoal({
 
   const marker = { goalIds: [goalId], planInputs: true, userId: goal.userId };
 
-  const count = await writeLearnerChange(marker, async (tx) => {
+  const saved = await writeLearnerChange(marker, async (tx) => {
     const current = await tx.goal.findUnique({ where: { id: goalId } });
     const details = isJsonObject(current?.details) ? current.details : {};
 
@@ -146,7 +146,7 @@ async function copyToGoal({
       getCutoffTarget({ details, role: null })?.key !== lookup.key ||
       isLookedUp({ course: lookup.course, details, institution: lookup.institution })
     ) {
-      return unchanged(0);
+      return unchanged(false);
     }
 
     const updated = await tx.$executeRaw`
@@ -157,11 +157,20 @@ async function copyToGoal({
         AND details->'courseWeights' IS DISTINCT FROM ${JSON.stringify(courseWeights)}::jsonb
     `;
 
-    return updated > 0 ? updated : unchanged(0);
+    if (updated === 0) {
+      return unchanged(false);
+    }
+
+    await oweFollowUps({
+      db: tx,
+      followUps: [{ input: { goalId }, kind: "refreshPath" }],
+      userId: goal.userId,
+    });
+
+    return true;
   });
 
-  if (count > 0) {
-    await replanWaitingGoal(goalId);
+  if (saved) {
     revalidateCacheTags([getGoalsCacheTag(goal.userId)]);
   }
 }

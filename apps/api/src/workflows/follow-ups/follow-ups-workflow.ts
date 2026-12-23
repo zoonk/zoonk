@@ -10,6 +10,7 @@ import { startOnce } from "../_shared/run-token";
 import { startSpeechClipChecks } from "../audio/start-speech-clip-checks";
 import { callContentWorkflow } from "../calls/call-content-workflow";
 import { getPreparationToken } from "../courses/outline-tokens";
+import { replanWaitingGoalStep } from "../courses/steps/course-outline-steps";
 import { getGoalRebuildAsk } from "../goals/goal-rebuild-ask";
 import { startMockSupply } from "../goals/mock-questions-workflow";
 import { placementItemsWorkflow } from "../goals/placement-items-workflow";
@@ -138,7 +139,7 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
     case "settleTestOutPlans":
       return settleTestOutPlansStep({ ...followUp.input, userId });
     case "refreshPath":
-      return retryPlanConflicts(refreshPathStep, followUp.input);
+      return retryPlanConflicts(replanWaitingGoalStep, followUp.input.goalId);
     case "catchUpMockReplan":
       return retryPlanConflicts(catchUpMockReplanStep, { ...followUp.input, userId });
     case "settleMock":
