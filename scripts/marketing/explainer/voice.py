@@ -159,7 +159,8 @@ def cut_scene(job):
     def score(i, start, end):
         if (i, start, end) not in scored:
             heard = hear(model, piece(start, end))
-            scored[i, start, end] = likeness(lines[i], heard, lang), heard
+            # A number of the next line's, such as “2.”, hardly changes how alike they are.
+            scored[i, start, end] = likeness(lines[i], heard, lang) - 0.1 * len(misread(lines[i], heard, lang)), heard
         return scored[i, start, end]
 
     def spans():
