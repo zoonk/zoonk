@@ -8,6 +8,7 @@ import { listGrants } from "../access/grants";
 import { type SchoolsDb } from "../access/in-schools";
 import { workInSchool } from "../access/work-in-school";
 import { readDeliveryLink } from "./delivery-link";
+import { moveFamilySession } from "./move-family-session";
 import { digestToken, readSchoolSessionToken } from "./school-session-token";
 
 /** 30 days, on a device of their own. */
@@ -20,14 +21,7 @@ export type StartedSchoolSession =
   | { status: "adultSignedIn" }
   | { status: "notFound" };
 
-type NewSession = {
-  contactId?: string;
-  deliveryId?: string;
-  endsAt: Date;
-  keyId?: string;
-  kind: "family" | "student";
-  personId: string;
-};
+type FamilyProof = { contactId?: string; deliveryId?: string; personId: string };
 
 function getEndOfDay({ now, timeZone }: { now: Date; timeZone: string }): Date {
   const next = new Date(`${addIsoDays({ day: getIsoDay({ now, timeZone }), days: 1 })}T00:00:00Z`);
@@ -39,35 +33,66 @@ async function hasAdult(): Promise<boolean> {
   return session !== null && !session.user.isAnonymous;
 }
 
-/** A family's device adds each person it proves to what it has. A student's is one person, and new. */
-async function pickToken(kind: NewSession["kind"], db: SchoolsDb): Promise<string> {
-  const current = kind === "family" ? readSchoolSessionToken(await headers()) : null;
-
-  const students = current
-    ? await db.schoolSession.count({
-        where: { kind: "student", tokenDigest: digestToken(current) },
-      })
-    : 1;
-
-  return current && students === 0 ? current : randomBytes(TOKEN_BYTES).toString("base64url");
+function makeToken(): string {
+  return randomBytes(TOKEN_BYTES).toString("base64url");
 }
 
-async function save(db: SchoolsDb, session: NewSession): Promise<StartedSchoolSession> {
-  const token = await pickToken(session.kind, db);
-  const tokenDigest = digestToken(token);
-  const { deliveryId = null, personId } = session;
-
-  // A proven contact opens the rest, so a link opened later never takes that back.
-  const kept = deliveryId
-    ? await db.schoolSession.count({ where: { deliveryId: null, personId, tokenDigest } })
-    : 0;
-
-  if (kept === 0) {
-    await db.schoolSession.deleteMany({ where: { personId, tokenDigest } });
-    await db.schoolSession.createMany({ data: { ...session, tokenDigest } });
+/**
+ * Each proof gets a token of its own, and the device's earlier ones come along. A link never takes back what
+ * the same person already proved with a code.
+ */
+async function startFamily({
+  find,
+  schoolId,
+}: {
+  find: (db: SchoolsDb) => Promise<FamilyProof | null>;
+  schoolId: string;
+}): Promise<StartedSchoolSession> {
+  if (await hasAdult()) {
+    return { status: "adultSignedIn" };
   }
 
-  return { endsAt: session.endsAt, status: "ready", token };
+  const token = makeToken();
+  const earlier = readSchoolSessionToken(await headers());
+  const endsAt = new Date(Date.now() + OWN_DEVICE_MS);
+
+  const started = await workInSchool(schoolId, async ({ db }) => {
+    const found = await find(db);
+
+    if (!found) {
+      return false;
+    }
+
+    const same = {
+      kind: "family" as const,
+      personId: found.personId,
+      tokenDigest: earlier ? digestToken(earlier) : "",
+    };
+
+    const proven = await db.schoolSession.count({
+      where: { ...same, deliveryId: null, endsAt: { gt: new Date() } },
+    });
+
+    if (!found.deliveryId || proven === 0) {
+      await db.schoolSession.deleteMany({ where: same });
+
+      await db.schoolSession.createMany({
+        data: { ...found, endsAt, kind: "family", tokenDigest: digestToken(token) },
+      });
+    }
+
+    return true;
+  });
+
+  if (!started) {
+    return { status: "notFound" };
+  }
+
+  if (earlier) {
+    await moveFamilySession({ from: earlier, to: token });
+  }
+
+  return { endsAt, status: "ready", token };
 }
 
 /** For whoever checked the student's card, or their number and pictures. Nothing is checked again here. */
@@ -101,32 +126,33 @@ export async function startStudentSession({
       ? getEndOfDay({ now, timeZone: school.timeZone })
       : new Date(now.getTime() + OWN_DEVICE_MS);
 
-    return save(db, { endsAt, keyId, kind: "student", personId });
+    const token = makeToken();
+
+    await db.schoolSession.createMany({
+      data: { endsAt, keyId, kind: "student", personId, tokenDigest: digestToken(token) },
+    });
+
+    return { endsAt, status: "ready" as const, token };
   });
 
   return started ?? { status: "notFound" };
 }
 
 /** For whoever checked a code sent to that phone or address. */
-export async function startFamilySession({
+export function startFamilySession({
   contactId,
   schoolId,
 }: {
   contactId: string;
   schoolId: string;
 }): Promise<StartedSchoolSession> {
-  if (await hasAdult()) {
-    return { status: "adultSignedIn" };
-  }
-
-  const started = await workInSchool(schoolId, async ({ db }) => {
-    const contact = await db.contact.findUnique({ where: { id: contactId } });
-    const endsAt = new Date(Date.now() + OWN_DEVICE_MS);
-
-    return contact && save(db, { contactId, endsAt, kind: "family", personId: contact.personId });
+  return startFamily({
+    find: async (db) => {
+      const contact = await db.contact.findUnique({ where: { id: contactId } });
+      return contact && { contactId, personId: contact.personId };
+    },
+    schoolId,
   });
-
-  return started ?? { status: "notFound" };
 }
 
 /** A message's own link. It opens that message for its person and nothing else, wherever it's forwarded. */
@@ -137,20 +163,13 @@ export async function startLinkSession(link: string): Promise<StartedSchoolSessi
     return { status: "notFound" };
   }
 
-  if (await hasAdult()) {
-    return { status: "adultSignedIn" };
-  }
-
   const { deliveryId, schoolId } = opened;
 
-  const started = await workInSchool(schoolId, async ({ db }) => {
-    const delivery = await db.messageDelivery.findUnique({ where: { id: deliveryId } });
-    const endsAt = new Date(Date.now() + OWN_DEVICE_MS);
-
-    return (
-      delivery && save(db, { deliveryId, endsAt, kind: "family", personId: delivery.personId })
-    );
+  return startFamily({
+    find: async (db) => {
+      const delivery = await db.messageDelivery.findUnique({ where: { id: deliveryId } });
+      return delivery && { deliveryId, personId: delivery.personId };
+    },
+    schoolId,
   });
-
-  return started ?? { status: "notFound" };
 }
