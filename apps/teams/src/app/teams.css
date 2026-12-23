@@ -6,6 +6,14 @@
     margin-inline: auto;
   }
 
+  /* As wide as the box, so it never runs under the pictures on both sides. */
+  & .st-note {
+    @media (width >= 64rem) {
+      max-width: calc(780 * var(--u));
+      margin-inline: auto;
+    }
+  }
+
   /* “Train your team” keeps to one line on a phone. */
   & .st-headline:lang(en) {
     @media (width < 64rem) {

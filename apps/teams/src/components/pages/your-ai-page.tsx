@@ -125,7 +125,7 @@ export function YourAiPage({ currency }: { currency: TeamCurrency }) {
         title={t.rich({
           description:
             "On the page about using your own AI: a company asks for a course from Claude, ChatGPT or another assistant it already has. <em> marks the part on its own line.",
-          message: "Ask the AI <em>you already use.</em>",
+          message: "Ask the AI you <em>already use.</em>",
           values: { em },
         })}
         tone="blue"

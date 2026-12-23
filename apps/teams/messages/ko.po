@@ -860,8 +860,8 @@ msgstr ""
 
 #. On the page about using your own AI: a company asks for a course from Claude, ChatGPT or another assistant it already has. <em> marks the part on its own line.
 #: src/components/pages/your-ai-page.tsx
-msgctxt "gDATPE"
-msgid "Ask the AI <em>you already use.</em>"
+msgctxt "xvrQ09"
+msgid "Ask the AI you <em>already use.</em>"
 msgstr ""
 
 #. Under “Ask the AI you already use.” Keep the names of the AI tools.
