@@ -328,10 +328,10 @@ export const TEST_CASES = [
   toCase({
     among: 300,
     at: "robots",
-    id: "en-big-catalog-cage",
+    id: "en-big-catalog-robot-fence",
     outcome: "helps",
     products: ["P5"],
-    words: "do I need a cage",
+    words: "does our robot need a fence around it",
   }),
   toCase({
     among: 300,
