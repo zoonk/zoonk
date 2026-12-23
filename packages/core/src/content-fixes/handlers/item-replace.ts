@@ -170,6 +170,16 @@ async function resolveItemRestore(
   };
 }
 
+/** Asks `id` again instead of `retires`, without the answers the change that asked it wrote. */
+async function takeBack(
+  db: TransactionClient,
+  { answers, id, retires }: { answers?: ChangedAnswers; id: string; retires: string },
+  scope: FixScope,
+): Promise<Resolution<RestoreStored>> {
+  const reverted = await revertAnswers(db, { answers, itemId: retires });
+  return resolveItemRestore(db, { answers: reverted, id, retires }, scope);
+}
+
 function toNewAnswers(answers: ChangedAnswers = []): Answers {
   return answers.map(({ after, answer }) => ({ after, answer }));
 }
@@ -235,12 +245,8 @@ export const itemReplace = defineFixHandler({
     proposed: { id: string; replace: { answers?: Answers; content: Json }; replacementId?: string },
     scope,
   ) => resolveItemReplace(db, proposed, scope),
-  revert: async (db, { answers, id, replacementId: retires }, _context, scope) =>
-    resolveItemRestore(
-      db,
-      { answers: await revertAnswers(db, { answers, itemId: retires }), id, retires },
-      scope,
-    ),
+  revert: (db, { answers, id, replacementId: retires }, _context, scope) =>
+    takeBack(db, { answers, id, retires }, scope),
   stored: z.object({
     answers: changedAnswersSchema.optional(),
     fields: z.array(fieldChangeSchema).min(1),
@@ -276,12 +282,8 @@ export const itemRestore = defineFixHandler({
   planRoots: ({ id, retires }) => ({ itemIds: [id, retires] }),
   resolve: (db, proposed: { answers: Answers; id: string; retires: string }, scope) =>
     resolveItemRestore(db, proposed, scope),
-  revert: async (db, { answers, id: retires, retires: id }, _context, scope) =>
-    resolveItemRestore(
-      db,
-      { answers: await revertAnswers(db, { answers, itemId: retires }), id, retires },
-      scope,
-    ),
+  revert: (db, { answers, id: retires, retires: id }, _context, scope) =>
+    takeBack(db, { answers, id, retires }, scope),
   stored: z.object({
     answers: changedAnswersSchema.optional(),
     id: idSchema,
