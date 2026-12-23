@@ -72,6 +72,7 @@ async function findCompanyIds(
         OR EXISTS (SELECT 1 FROM library_steps step WHERE step.media_asset_id = row.id AND ${isSeenLesson(sql`step.lesson_id`)})
         OR EXISTS (SELECT 1 FROM library_step_option_pictures picture JOIN library_steps step ON step.id = picture.step_id
           WHERE picture.media_asset_id = row.id AND ${isSeenLesson(sql`step.lesson_id`)})))
+      OR EXISTS (SELECT 1 FROM skills row WHERE row.id = asked.id AND row.organization_id = ${organizationId}::uuid ${forEveryone})
       OR EXISTS (SELECT 1 FROM lesson_skills link WHERE link.skill_id = asked.id AND ${isSeenLesson(sql`link.lesson_id`)})
       OR EXISTS (SELECT 1 FROM lesson_words link WHERE link.word_id = asked.id AND ${isSeenLesson(sql`link.lesson_id`)})
       OR EXISTS (SELECT 1 FROM lesson_sentences link WHERE link.sentence_id = asked.id AND ${isSeenLesson(sql`link.lesson_id`)})

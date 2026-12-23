@@ -141,6 +141,17 @@ describe("rows a company reaches through a lesson", () => {
     },
   );
 
+  it("keeps a team's topic from a tool once no lesson teaches it", async () => {
+    const topic = await skillFixture({ organizationId, visibility: "private" });
+    const tool = { organizationId, seesTeam: false };
+
+    await expect(companyRowProblem(prisma, topic.id, tool)).resolves.not.toBeNull();
+
+    await expect(findTeamIds(prisma, topic.id, { organizationId })).resolves.toStrictEqual(
+      new Set([topic.id]),
+    );
+  });
+
   it("tells which of them only the team sees", async () => {
     const named = [Object.values(publicRows), Object.values(teamRows)];
 
