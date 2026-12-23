@@ -42,6 +42,9 @@ describe(companyLinkProblem, () => {
     '<a title="a"href=/prices>Our prices</a>',
     'x <y and <a href="/prices">Our prices</a>',
     '<b title="<a href=/prices>">Our prices</b>',
+    '<a href=/prices\u00A0y=">Our prices</a>',
+    '<a title=\u00A0"x href=/prices>Our prices</a>',
+    "<a href=\u00A0/prices>Our prices</a>",
     '<button formaction="/prices">Our prices</button>',
   ])("refuses %j", (text) => {
     expect(companyLinkProblem({ set: { text } })).not.toBeNull();

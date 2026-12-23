@@ -1,9 +1,10 @@
 /** What a browser follows or loads, written with anything but a web page's or a mailbox's address. */
 const ADDRESS =
-  /(?:(?:form)?action|background|data|(?:xlink:)?href|ping|poster|src(?:set)?)\s*=\s*(?:["']|(?=[^\s>"']))(?!mailto:|https?:\/\/[\p{L}\p{N}])/giu;
+  /(?:(?:form)?action|background|data|(?:xlink:)?href|ping|poster|src(?:set)?)[\t\n\f\r ]*=[\t\n\f\r ]*(?:["']|(?=[^\t\n\f\r >"']))(?!mailto:|https?:\/\/[\p{L}\p{N}])/giu;
 
 const TAG_START = /<[a-z]/iu;
-const SPACE = /\s/u;
+/** The only gaps in a tag: any other space, such as a no-break one, is part of a name or a value. */
+const SPACE = /[\t\n\f\r ]/u;
 
 /** Where a browser is in a tag, as the HTML standard's tokenizer names it. */
 type State =
