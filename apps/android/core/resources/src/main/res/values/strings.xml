@@ -55,8 +55,8 @@
     <string name="load_failed_title">This page didn’t load</string>
     <string name="load_failed_description">Check your connection and try again.</string>
     <string name="load_failed_try_again">Try again</string>
-    <!-- Sentence telling the learner what to do, as the title in place of a page the installed version of the app can't show. The button under it opens the app's store page. -->
-    <string name="load_failed_update">Update the app to see this</string>
+    <!-- Title in place of a page, a lesson screen, a practice or a drawing that was added to Zoonk after the installed version of the app came out. A button that updates the app can follow it. -->
+    <string name="cannot_show_yet">Your version of the app can’t show this yet</string>
     <!-- Opens the certificate the learner just earned. -->
     <string name="suggestion_view">View</string>
     <string name="suggestion_save_failed">That didn’t save. Try again.</string>

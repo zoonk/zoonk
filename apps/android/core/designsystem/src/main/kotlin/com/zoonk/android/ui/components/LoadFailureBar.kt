@@ -11,10 +11,8 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
-import com.zoonk.android.app.openStoreListing
 import com.zoonk.android.data.LocalPageReads
 
 /**
@@ -46,7 +44,7 @@ fun WithStatusAction(
             }
 
             action.updates.isNotEmpty() -> {
-                barButton(R.string.player_update_app, Modifier.loadFailed()) { action.updates.first()() }
+                { TaskActions { main -> UpdateButton(main.loadFailed(), isMain = true) } }
             }
 
             action.retries.isNotEmpty() -> {
@@ -102,20 +100,11 @@ fun LoadFailureRetry(
     inBar: Boolean = true,
 ) {
     if (LocalPageReads.current?.needUpdate == true) {
-        LoadFailureUpdate(inBar)
+        if (!inStatusAction({}, { updates }, allowed = inBar)) UpdateButton(Modifier.loadFailed())
         return
     }
     if (!inStatusAction(onRetry, { retries }, allowed = inBar)) {
         OutlinedButton(onClick = onRetry, modifier = Modifier.loadFailed()) { Text(stringResource(R.string.load_failed_try_again)) }
-    }
-}
-
-@Composable
-private fun LoadFailureUpdate(inBar: Boolean) {
-    val context = LocalContext.current
-    val update = { openStoreListing(context) }
-    if (!inStatusAction(update, { updates }, allowed = inBar)) {
-        OutlinedButton(onClick = update, modifier = Modifier.loadFailed()) { Text(stringResource(R.string.player_update_app)) }
     }
 }
 

@@ -20,7 +20,7 @@ final class UnknownValueTests: XCTestCase {
     case rowSkipped
     /// As if the optional detail weren't there.
     case leftOut
-    /// The lesson's screen says to update the app or go on without it.
+    /// The lesson's screen says this version can't show it, and the learner goes on without it.
     case screenSkipped
     /// The screen gets the value as one it doesn't know, and `UnknownValueScreens` saw it draw the
     /// rest without it.
@@ -31,7 +31,7 @@ final class UnknownValueTests: XCTestCase {
     case passedOn
     /// As one of the values it does know.
     case taken(as: String)
-    /// The page says to update the app.
+    /// The page says this version can't show it.
     case fails
     /// The app gets nothing here even with a value it knows, so this can't tell what a new one does.
     case unseen

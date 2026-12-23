@@ -114,6 +114,7 @@ import com.zoonk.android.feature.search.SearchHost
 import com.zoonk.android.feature.stats.LevelButton
 import com.zoonk.android.feature.story.LocalStoryHost
 import com.zoonk.android.feature.tutor.LocalTutorDrawing
+import com.zoonk.android.feature.update.LocalAppUpdates
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppSection
@@ -228,6 +229,7 @@ fun ZoonkApp(
         LocalUriHandler provides links,
         LocalTabRootBar provides rememberTabRootBar(app, navigator),
         LocalEventTracker provides app.analytics,
+        LocalAppUpdates provides app.updates,
         LocalCountryCatalog provides app.countries.catalog,
         LocalCodeLanguages provides app.codeLanguages,
         LocalStoryHost provides rememberStoryHost(app, navigator),

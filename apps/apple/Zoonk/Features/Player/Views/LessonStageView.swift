@@ -541,15 +541,6 @@ struct LessonActionBar: View {
           store.explaining == nil && (!state.canGoBack || recordInBar?.isChecking == true))
       }
 
-      if step?.kind == .unsupported {
-        UpdateAppButton { title, isBusy, open in
-          BusyButton(isBusy: isBusy, action: open) {
-            Text(title)
-          }
-          .buttonStyle(sizeClass == .compact ? .outline.tight : .outline)
-        }
-      }
-
       recordInBar?.resendButton
 
       if state.practiceView == .debrief {

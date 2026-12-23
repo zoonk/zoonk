@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import StoreKit
+import SwiftUI
 import Synchronization
 
 /// Whether this version has to be updated: the API no longer supports it and the App Store has a
@@ -26,13 +27,18 @@ final class AppUpdate {
     return kept.withLock { $0.isNeeded }
   }
 
+  /// What the App Store answered the last time it was asked: a newer version this device can install.
+  /// False until it answers, and offline.
+  private(set) var isOffered = false
+
   /// Answers arrive off the main actor, so what shows `isNeeded` hears of a change through this.
   private var changes = 0
   /// Every window: updating ends them all, so one with a lesson open holds the others back too.
   @ObservationIgnored private let windows = NSHashTable<AppRouter>.weakObjects()
   @ObservationIgnored private var asking: Task<Void, Never>?
-  /// The store is asked once each time the app opens.
+  /// An unsupported version asks the store once each time the app opens.
   @ObservationIgnored private var hasAskedStore = false
+  @ObservationIgnored private let version: String
   @ObservationIgnored private let findsUpdate: @Sendable (_ version: String) async -> Bool?
   @ObservationIgnored private nonisolated let store: UpdateDefaults
   private nonisolated let kept: Mutex<Kept>
@@ -45,6 +51,7 @@ final class AppUpdate {
     // What was kept for a version the learner has since updated says nothing about this one.
     let last = store.read().flatMap { $0.version == version ? $0 : nil } ?? Kept(version: version)
     self.store = store
+    self.version = version
     self.findsUpdate = findsUpdate
     kept = Mutex(last)
   }
@@ -66,22 +73,34 @@ final class AppUpdate {
     return isNeeded && !windows.allObjects.contains(where: \.hasOpenWork)
   }
 
+  /// Something was opened in a window while the update screen covered another one.
+  func workOpened() {
+    for window in windows.allObjects { window.showsUpdate = false }
+  }
+
+  /// Asked by the update screen's check and by each screen that offers the update (`UpdateOffer`).
+  func askStore() async {
+    let current = asking ?? Task { await hearStore() }
+    asking = current
+    await current.value
+  }
+
+  private func hearStore() async {
+    let found = await findsUpdate(version)
+    isOffered = found == true
+
+    // The store couldn't be reached: what it said before stays.
+    if let found { change { $0.isInStore = found } }
+
+    asking = nil
+    follow()
+  }
+
   private func follow() {
     changes += 1
-    let current = kept.withLock { $0 }
-
-    guard current.isRequired, !hasAskedStore, asking == nil else { return }
+    guard kept.withLock({ $0.isRequired }), !hasAskedStore else { return }
     hasAskedStore = true
-
-    asking = Task {
-      // The store couldn't be reached: what it said before stays.
-      if let found = await findsUpdate(current.version) {
-        change { $0.isInStore = found }
-      }
-
-      asking = nil
-      follow()
-    }
+    Task { await askStore() }
   }
 
   @discardableResult
@@ -98,6 +117,10 @@ final class AppUpdate {
 
 extension AppUpdate.Kept {
   var isNeeded: Bool { isRequired && isInStore }
+}
+
+extension EnvironmentValues {
+  @Entry var appUpdate = AppUpdate.shared
 }
 
 /// UserDefaults is thread-safe but isn't marked Sendable.

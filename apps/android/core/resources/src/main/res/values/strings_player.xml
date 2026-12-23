@@ -149,10 +149,8 @@ Marks the learner's answer as wrong. -->
     <!-- [completion-status] Indicates that a generation run has finished. -->
     <string name="player_generation_done">Done</string>
     <string name="player_drawing_picture">Drawing the picture…</string>
-    <!-- A lesson screen this version of the app can't show, because it was added after the installed version came out. -->
-    <string name="player_unsupported_title">This screen needs the latest Zoonk</string>
-    <!-- Under the title of a lesson screen the installed app can't show. "Continue" is the button that goes on to the next screen. -->
-    <string name="player_unsupported_description">Update the app to do it, or continue without it. It won’t count against you.</string>
+    <!-- Under the title of a lesson screen the installed app can't show: skipping it with Continue isn't a mistake. -->
+    <string name="player_unsupported_description">It won’t count against you.</string>
     <!-- Button that opens the app's store page to install the latest version. -->
     <string name="player_update_app">Update</string>
     <string name="player_start_failed_title">We couldn’t open this lesson</string>

@@ -3,6 +3,7 @@ package com.zoonk.android.app
 import android.content.Context
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -65,6 +66,13 @@ class UpdateGateTest {
         }
     }
 
+    /** The app is already open, so the window comes up without deciding again. */
+    private fun alreadyOpen() {
+        val window = { false }
+        app.updates.opened(isAtRest = window)
+        app.updates.closed(window)
+    }
+
     private fun comeBack() {
         compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
         app.updates.left()
@@ -114,7 +122,7 @@ class UpdateGateTest {
     @Test
     fun aLessonIsNeverCovered() {
         tooOld()
-        app.updates.opened(isAtRest = false)
+        alreadyOpen()
         compose.setContent { Window { Text("Lesson") } }
         compose.runOnUiThread { navigator.open(AppRoute.Lesson("lesson")) }
 
@@ -132,9 +140,40 @@ class UpdateGateTest {
     }
 
     @Test
+    fun aLessonInAnotherWindowIsNeverCovered() {
+        tooOld()
+        alreadyOpen()
+        lateinit var other: AppNavigator
+        compose.setContent {
+            Column {
+                Window { Text("Idle") }
+                navigator.let { idle ->
+                    Window { Text("Lesson") }
+                    other = navigator
+                    navigator = idle
+                }
+            }
+        }
+        compose.runOnUiThread { other.open(AppRoute.Lesson("lesson")) }
+
+        comeBack()
+        compose.onNodeWithText("Idle").assertIsDisplayed()
+        compose.onNodeWithText("Lesson").assertIsDisplayed()
+
+        compose.runOnUiThread { other.closeTask() }
+        comeBack()
+        compose.onNodeWithText("Idle").assertDoesNotExist()
+
+        // A link opened a lesson in the window under the screen.
+        compose.runOnUiThread { other.open(AppRoute.Lesson("lesson")) }
+        compose.waitForIdle()
+        compose.onNodeWithText("Lesson").assertIsDisplayed()
+    }
+
+    @Test
     fun aDialogTypedWordsAndAPhotoOnItsWayAreNeverCovered() {
         tooOld()
-        app.updates.opened(isAtRest = false)
+        alreadyOpen()
         var words by mutableIntStateOf(1)
         var dialog by mutableIntStateOf(0)
         compose.setContent {
@@ -165,7 +204,7 @@ class UpdateGateTest {
     @Test
     fun wordsStillOpenWhenAndroidReclaimedTheProcessAreNotCoveredBeforeTheyAreBack() {
         tooOld()
-        app.updates.opened(isAtRest = false)
+        alreadyOpen()
         var restoresLate = false
         val tester = StateRestorationTester(compose)
         tester.setContent { Window { if (!restoresLate) OutlinedTextField(rememberTextFieldState("half a question")) } }

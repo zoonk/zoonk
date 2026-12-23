@@ -71,8 +71,10 @@ internal fun FigureFrame(
     } else if (drawing != null) {
         key(figure.id) { LocalTutorDrawing.current(drawing, figure.id.toString()) }
     } else {
+        // A drawing that's ready and didn't read is one only a newer build can draw.
+        val isReady = figure.status == TutorFigure.Status.READY && figure.content != null
         Text(
-            stringResource(R.string.tutor_drawing_failed),
+            stringResource(if (isReady) R.string.cannot_show_yet else R.string.tutor_drawing_failed),
             Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             style = MaterialTheme.typography.bodyMedium,
         )
