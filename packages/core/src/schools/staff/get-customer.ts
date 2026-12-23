@@ -1,0 +1,205 @@
+import "server-only";
+import { type OrganizationContract, prisma } from "@zoonk/db";
+import { getIsoDay } from "@zoonk/utils/calendar-day";
+import { isUuid } from "@zoonk/utils/uuid";
+import { getContractStage, pickContract } from "../../contracts/contract-needs";
+import { getStaffSessionUser } from "../../staff/_utils/staff-session";
+import { sumStudents } from "./customer-row";
+import { readMonthlyUse } from "./monthly-use";
+
+const CONTRACT_FIELDS = {
+  payments: { orderBy: { dueOn: "asc" as const } },
+  subscription: { select: { plan: true } },
+} as const;
+
+type StoredContract = NonNullable<Awaited<ReturnType<typeof findRequest>>>;
+
+function findRequest(id: string) {
+  return prisma.organizationContract.findFirst({
+    include: CONTRACT_FIELDS,
+    where: { id, organizationId: null, product: "schools" },
+  });
+}
+
+/** Amounts leave as plain numbers, which hold any contract to the cent. */
+function toContract({ payments, price, subscription, ...contract }: StoredContract, today: string) {
+  return {
+    ...contract,
+    payments: payments.map(({ amount, ...payment }) => ({
+      ...payment,
+      amount: amount === null ? null : Number(amount),
+    })),
+    plan: subscription?.plan ?? null,
+    price: price === null ? null : Number(price),
+    stage: getContractStage({ ...contract, payments, price }, today),
+  };
+}
+
+export type CustomerContract = ReturnType<typeof toContract>;
+
+/** The names of our team in a customer's history. */
+async function readStaffNames(ids: readonly (string | null)[]): Promise<Record<string, string>> {
+  const users = await prisma.user.findMany({
+    select: { id: true, name: true },
+    where: { id: { in: ids.filter((id) => id !== null) } },
+  });
+
+  return Object.fromEntries(users.map(({ id, name }) => [id, name]));
+}
+
+function listStaffIds(contracts: readonly OrganizationContract[]): (string | null)[] {
+  return contracts.flatMap(({ endedById, givenById }) => [endedById, givenById]);
+}
+
+async function readSchool(id: string) {
+  const [school, contracts] = await Promise.all([
+    prisma.school.findUnique({
+      include: {
+        agreements: { orderBy: { createdAt: "desc" } },
+        officialSchool: true,
+        parent: { select: { confirmedAt: true, id: true, name: true } },
+        schools: {
+          include: { agreements: { orderBy: { createdAt: "desc" } }, officialSchool: true },
+          omit: { settings: true },
+          orderBy: [{ name: "asc" }, { id: "asc" }],
+        },
+      },
+      omit: { settings: true },
+      where: { id },
+    }),
+    prisma.organizationContract.findMany({
+      include: CONTRACT_FIELDS,
+      orderBy: [{ startsOn: "desc" }, { createdAt: "desc" }],
+      where: { organizationId: id, product: "schools" },
+    }),
+  ]);
+
+  return school && { contracts, school };
+}
+
+type StoredSchool = NonNullable<Awaited<ReturnType<typeof readSchool>>>["school"];
+
+/** Who says they answer for a school's records, waiting for us to call its official contact. */
+function toAgreements({ agreements, id, name, officialSchool }: StoredSchool["schools"][number]) {
+  return agreements.map((agreement) => ({
+    ...agreement,
+    official: officialSchool,
+    school: { id, name },
+  }));
+}
+
+/**
+ * One customer: what was agreed, what came in and who to call. Its schools are counts here. A student's
+ * records aren't reached from our side.
+ */
+export async function getSchoolCustomer(id: string) {
+  const staff = await getStaffSessionUser();
+
+  if (staff.status !== "ready") {
+    return staff;
+  }
+
+  const found = isUuid(id) ? await readSchool(id) : null;
+
+  if (!found) {
+    return { status: "notFound" as const };
+  }
+
+  const { contracts, school } = found;
+  const { officialSchool, parent, schools } = school;
+  const today = getIsoDay({ now: new Date(), timeZone: school.timeZone });
+  const inside = school.kind === "network" ? schools : [school];
+
+  const names = await readStaffNames([
+    ...listStaffIds(contracts),
+    ...contracts.flatMap(({ payments }) => payments.map(({ saidById }) => saidById)),
+    ...[school, ...schools].flatMap((one) => one.agreements.map(({ checkedById }) => checkedById)),
+  ]);
+
+  const shown = pickContract(contracts, today);
+
+  return {
+    agreements: [school, ...schools].flatMap((one) => toAgreements(one)),
+    contracts: contracts.map((contract) => toContract(contract, today)),
+    currentId: shown?.id ?? null,
+    names,
+    school: {
+      color: school.color,
+      confirmedAt: school.confirmedAt,
+      crestUrl: school.crestUrl,
+      id: school.id,
+      kind: school.kind,
+      name: school.name,
+      official: officialSchool,
+      parent,
+      place: school.place,
+    },
+    schools: schools.map(({ confirmedAt, id: schoolId, monthlyUse: use, name }) => ({
+      id: schoolId,
+      isConfirmed: Boolean(confirmedAt ?? school.confirmedAt),
+      name,
+      students: readMonthlyUse(use)[0]?.students ?? null,
+    })),
+    status: "ready" as const,
+    students: sumStudents(inside),
+    today,
+  };
+}
+
+export type SchoolCustomerDetail = Extract<
+  Awaited<ReturnType<typeof getSchoolCustomer>>,
+  { status: "ready" }
+>;
+
+/** Somebody who asked to talk before they had a school here. */
+export async function getContractRequest(id: string) {
+  const staff = await getStaffSessionUser();
+
+  if (staff.status !== "ready") {
+    return staff;
+  }
+
+  const request = isUuid(id) ? await findRequest(id) : null;
+
+  return request
+    ? {
+        request: toContract(request, request.createdAt.toISOString().slice(0, 10)),
+        status: "ready" as const,
+      }
+    : { status: "notFound" as const };
+}
+
+/** What each of a customer's schools did, month by month, and what our AI cost for it. */
+export async function getCustomerUse({ id, months }: { id: string; months: number }) {
+  const staff = await getStaffSessionUser();
+
+  if (staff.status !== "ready" || !isUuid(id)) {
+    return { status: "notFound" as const };
+  }
+
+  const schools = await prisma.school.findMany({
+    orderBy: [{ name: "asc" }, { id: "asc" }],
+    select: { id: true, monthlyUse: true, name: true },
+    where: { OR: [{ id, kind: { not: "network" } }, { parentId: id }] },
+  });
+
+  const now = new Date();
+  const since = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - months + 1, 1));
+
+  const costs = await prisma.$queryRaw<{ cost: number; month: string; schoolId: string }[]>`
+    SELECT payer_organization_id AS "schoolId", to_char(created_at, 'YYYY-MM') AS month,
+      coalesce(sum(cost_usd), 0)::float AS cost
+    FROM ai_calls
+    WHERE payer_organization_id = ANY (${schools.map((school) => school.id)}::uuid[])
+      AND created_at >= ${since}
+    GROUP BY 1, 2`;
+
+  return {
+    costs,
+    schools: schools.map(({ monthlyUse, ...school }) => ({
+      ...school,
+      months: readMonthlyUse(monthlyUse).slice(0, months),
+    })),
+    status: "ready" as const,
+  };
+}

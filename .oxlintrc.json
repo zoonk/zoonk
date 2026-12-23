@@ -587,6 +587,7 @@
         "packages/core/src/schools/sessions/end-school-session.ts",
         "packages/core/src/schools/sessions/move-family-session.ts",
         "packages/core/src/schools/sessions/read-school-session.ts",
+        "packages/core/src/schools/staff/**",
         "*.test.ts",
         "**/_test-utils/**"
       ],

@@ -112,13 +112,17 @@ describe("a school's plan", () => {
 
   it("works for 30 days after its last, is only read for 90 more, and then is gone", async () => {
     await endPlan(1);
+
     await expect(walk("homeroom")).resolves.toMatchObject({ changed: "ready", seen: "ready" });
 
     await endPlan(31);
+
     await expect(walk("homeroom")).resolves.toMatchObject({ changed: "planEnded", seen: "ready" });
+
     await expect(walk("student")).resolves.toMatchObject({ played: "planEnded" });
 
     await endPlan(121);
+
     await expect(walk("homeroom")).resolves.toMatchObject({
       changed: "notFound",
       seen: "notFound",

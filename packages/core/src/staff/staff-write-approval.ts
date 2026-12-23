@@ -30,6 +30,7 @@ export type StaffWrite = {
     | "setAnalyticsDisabled"
     | "setMissingAudio"
     | "settleBrandClaim"
+    | "settleSchoolAgreement"
     | "unbanUser"
     | "undoBrandHandover"
     | "unsubscribeNewsletter";

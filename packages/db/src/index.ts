@@ -222,6 +222,7 @@ export type {
 } from "./generated/prisma/models/BrandDocument";
 export type { BrandPersonWhereInput } from "./generated/prisma/models/BrandPerson";
 export type { GoalWhereInput } from "./generated/prisma/models/Goal";
+export type { SchoolCreateManyInput, SchoolWhereInput } from "./generated/prisma/models/School";
 export type { OnboardingDraftWhereInput } from "./generated/prisma/models/OnboardingDraft";
 export type { ChapterMindMapWhereInput } from "./generated/prisma/models/ChapterMindMap";
 export type { ContentFixWhereInput } from "./generated/prisma/models/ContentFix";
