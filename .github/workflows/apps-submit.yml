@@ -85,6 +85,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     environment: app-stores
+    # One submission per store at a time, so none edits the version another is sending. A run that waited here can be
+    # the older one by then, and fastlane refuses it.
+    concurrency:
+      group: ${{ github.workflow }}-ios
+      queue: max
     permissions:
       contents: read
     env: &release
@@ -113,6 +118,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: app-stores
+    concurrency:
+      group: ${{ github.workflow }}-android
+      queue: max
     permissions:
       contents: read
       # Signs in to Google Play without a stored key.

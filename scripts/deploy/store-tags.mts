@@ -158,8 +158,10 @@ async function createTag({
 
 /** Puts this release's builds under the contract check every pull request runs, in place of a submission nobody approved. */
 async function protect() {
+  const own = Number(requiredEnv("GITHUB_RUN_ID"));
   const runs = await readRuns();
-  const waiting = runs.filter((run) => run.status === "waiting");
+  // `waiting` is for the approval, and `pending` for another submission to leave the store.
+  const waiting = runs.filter((run) => run.id < own && ["pending", "waiting"].includes(run.status));
   await Promise.all(waiting.map((run) => cancelRun(run.id)));
   await deleteUnusedTags();
 

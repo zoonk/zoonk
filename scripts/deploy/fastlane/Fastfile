@@ -44,22 +44,39 @@ platform :ios do
     Spaceship::ConnectAPI::Build.all(app_id: app.id, version: version, build_number: build, platform: ios).first
   end
 
-  # Apple reviews one version at a time, so an older one still in review, or refused by it, gives way.
-  withdraw_older = lambda do |app|
-    older = app.get_in_progress_review_submissions(platform: ios).find(&:includes_app_store_version?)
-    next unless older
+  # Apple takes one version at a time, so an older one in review, or refused by it, gives way. So does a draft that a
+  # stopped run never sent, whichever version it's for: this submission then sets the build and the approved notes again.
+  make_room = lambda do |app|
+    in_review = app.get_in_progress_review_submissions(platform: ios).find(&:includes_app_store_version?)
+    draft = app.get_ready_review_submission(platform: ios)
 
-    UI.important("Taking the submission that was in review back, so #{version} can take its place.")
-    older.cancel_submission
+    # After reading what would be withdrawn, so a newer version that entered review meanwhile is never the one taken back.
+    newer = app.get_app_store_versions(filter: { platform: ios }).find do |candidate|
+      sent.include?(candidate.app_version_state) && Gem::Version.new(candidate.version_string) > Gem::Version.new(version)
+    end
+    UI.user_error!("#{newer.version_string} is newer than #{version} and already submitted.") if newer
 
-    in_review = lambda do
-      app.get_in_progress_review_submissions(platform: ios).any? { |submission| submission.id == older.id } ||
-        [store_versions::WAITING_FOR_REVIEW, store_versions::IN_REVIEW].include?(
-          app.get_latest_app_store_version(platform: ios).app_version_state
-        )
+    if in_review
+      UI.important("Taking the submission that was in review back, so #{version} can take its place.")
+      in_review.cancel_submission
     end
 
-    sleep(15) while in_review.call
+    if draft
+      items = Spaceship::ConnectAPI::ReviewSubmissionItem.all(review_submission_id: draft.id, includes: "appStoreVersion")
+      items.select(&:app_store_version).each do |item|
+        Spaceship::ConnectAPI.client.tunes_request_client.delete("v1/reviewSubmissionItems/#{item.id}")
+      end
+    end
+
+    locked = lambda do
+      app.get_in_progress_review_submissions(platform: ios).any? { |submission| submission.id == in_review&.id } ||
+        app.get_app_store_versions(filter: { platform: ios }).any? do |candidate|
+          [store_versions::WAITING_FOR_REVIEW, store_versions::IN_REVIEW, store_versions::READY_FOR_REVIEW]
+            .include?(candidate.app_version_state)
+        end
+    end
+
+    sleep(15) while locked.call
   end
 
   desc "Say whether App Store Connect already has this build"
@@ -82,31 +99,18 @@ platform :ios do
   desc "Send the build already in TestFlight to review, live for everyone once approved"
   lane :submit do
     app = find_app.call
-    versions = app.get_app_store_versions(filter: { platform: ios })
-    current = versions.find { |candidate| candidate.version_string == version }
+    current = app.get_app_store_versions(filter: { platform: ios }).find { |item| item.version_string == version }
 
     if current && sent.include?(current.app_version_state)
       UI.success("#{version} was already submitted (#{current.app_version_state}).")
       next
     end
 
-    newer = versions.find do |candidate|
-      sent.include?(candidate.app_version_state) && Gem::Version.new(candidate.version_string) > Gem::Version.new(version)
-    end
-    UI.user_error!("#{newer.version_string} is newer than #{version} and already submitted.") if newer
-
     tested = find_build.call(app)
     UI.user_error!("App Store Connect has no build #{version} (#{build}). Run apps-build.yml on its tag first.") unless tested
     UI.user_error!("Build #{version} (#{build}) isn't ready: #{tested.processing_state}.") unless tested.processing_state == "VALID"
 
-    # A run that stopped between adding the version to a review and sending it leaves it here.
-    if current&.app_version_state == store_versions::READY_FOR_REVIEW
-      app.get_ready_review_submission(platform: ios).submit_for_review
-      UI.success("Submitted #{version} (#{build}).")
-      next
-    end
-
-    withdraw_older.call(app)
+    make_room.call(app)
 
     upload_to_app_store(
       app_version: version,
