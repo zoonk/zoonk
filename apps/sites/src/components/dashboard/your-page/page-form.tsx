@@ -12,9 +12,10 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
 import { PagePreview } from "../page-preview";
 import { TextField } from "../text-field";
+import { TheirChange } from "../their-change";
+import { useDraft } from "../use-draft";
 import { usePublish } from "../use-publish";
 import { ColorField } from "./color-field";
 import { LogoField } from "./logo-field";
@@ -22,14 +23,8 @@ import { PageLanguages } from "./page-languages";
 
 type Words = { color: string | null; example: string; name: string; question: string };
 
-/** Only what differs from what's live, so nobody else's edit is written over. */
-function findEdits(words: Words, saved: Words): Partial<Words> {
-  return {
-    ...(words.color !== saved.color && { color: words.color }),
-    ...(words.example.trim() !== saved.example && { example: words.example.trim() }),
-    ...(words.name.trim() !== saved.name && { name: words.name.trim() }),
-    ...(words.question.trim() !== saved.question && { question: words.question.trim() }),
-  };
+function clean({ color, example, name, question }: Words): Words {
+  return { color, example: example.trim(), name: name.trim(), question: question.trim() };
 }
 
 /** The company's page in small beside what makes it, which changes it as the person types. */
@@ -45,20 +40,22 @@ export function PageForm({
 }) {
   const t = useExtracted();
   const { publish, publishing } = usePublish();
-  const [draft, setDraft] = useState<Partial<Words>>({});
 
-  const saved: Words = {
-    color: company.color,
-    example: page.example,
-    name: company.name,
-    question: page.question,
-  };
+  const { edit, isTheirs, keep, set, takeTheirs, was, words } = useDraft<Words>({
+    clean,
+    saved: {
+      color: company.color,
+      example: page.example,
+      name: company.name,
+      question: page.question,
+    },
+  });
 
-  const words = { ...saved, ...draft };
-  const edits = findEdits(words, saved);
-  const isChanged = Object.keys(edits).length > 0;
+  const isChanged = Object.keys(set).length > 0;
   const isComplete = [words.example, words.name, words.question].every((word) => word.trim());
-  const edit = (change: Partial<Words>) => setDraft((current) => ({ ...current, ...change }));
+
+  const toTheirs = (field: keyof Words, saved: string) =>
+    isTheirs(field) && { onTake: () => takeTheirs(field), words: saved };
 
   return (
     <div className="grid items-start gap-12 lg:grid-cols-[20rem_minmax(0,1fr)]">
@@ -67,46 +64,52 @@ export function PageForm({
         onSubmit={(event) => {
           event.preventDefault();
 
-          if (isChanged && isComplete) {
+          if (isChanged && isComplete && !publishing) {
             publish({
               message: t("Your page is updated"),
-              onPublished: () => setDraft({}),
-              save: () => publishPageAction({ ...edits, language: page.language }),
+              onPublished: keep,
+              save: () => publishPageAction({ language: page.language, set, was }),
             });
           }
         }}
       >
-        {canManage && (
-          <>
-            <LogoField color={words.color} logo={company.logo} name={words.name} />
-            {!company.logo && (
-              <ColorField onChange={(color) => edit({ color })} value={words.color} />
-            )}
-            <TextField
-              label={t({ description: "A company's name.", message: "Name" })}
-              maxLength={PAGE_LIMITS.label}
-              onChange={(name) => edit({ name })}
-              value={words.name}
-            />
-          </>
-        )}
-        <PageLanguages
-          current={page.language}
-          languages={languages}
-          path="/dashboard/settings/page"
-        />
-        <TextField
-          label={t("Your question")}
-          maxLength={PAGE_LIMITS.question}
-          onChange={(question) => edit({ question })}
-          value={words.question}
-        />
-        <TextField
-          label={t("Example answer")}
-          maxLength={PAGE_LIMITS.line}
-          onChange={(example) => edit({ example })}
-          value={words.example}
-        />
+        <fieldset className="contents" disabled={publishing}>
+          {canManage && (
+            <>
+              <LogoField color={words.color} logo={company.logo} name={words.name} />
+              {!company.logo && (
+                <ColorField onChange={(color) => edit({ color })} value={words.color} />
+              )}
+              {isTheirs("color") && <TheirChange onTake={() => takeTheirs("color")} />}
+              <TextField
+                label={t({ description: "A company's name.", message: "Name" })}
+                maxLength={PAGE_LIMITS.label}
+                onChange={(name) => edit({ name })}
+                theirs={toTheirs("name", company.name)}
+                value={words.name}
+              />
+            </>
+          )}
+          <PageLanguages
+            current={page.language}
+            languages={languages}
+            path="/dashboard/settings/page"
+          />
+          <TextField
+            label={t("Your question")}
+            maxLength={PAGE_LIMITS.question}
+            onChange={(question) => edit({ question })}
+            theirs={toTheirs("question", page.question)}
+            value={words.question}
+          />
+          <TextField
+            label={t("Example answer")}
+            maxLength={PAGE_LIMITS.line}
+            onChange={(example) => edit({ example })}
+            theirs={toTheirs("example", page.example)}
+            value={words.example}
+          />
+        </fieldset>
         {page.explorer && (
           <ListGroup>
             <ListRowLink href={`/dashboard/settings/page/piece?language=${page.language}`}>

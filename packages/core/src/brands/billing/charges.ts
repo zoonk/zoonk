@@ -1,10 +1,5 @@
 import "server-only";
-import {
-  type BrandChargeKind,
-  type BrandHold,
-  type LearningEvent,
-  type TransactionClient,
-} from "@zoonk/db";
+import { type BrandChargeKind, type BrandHold, type TransactionClient } from "@zoonk/db";
 import { reportFailure } from "@zoonk/utils/logger";
 import {
   FINISHED_LESSON_MICROS,
@@ -14,16 +9,16 @@ import {
 } from "./_utils/bill-amounts";
 import { lockBill } from "./_utils/lock-bill";
 import { noteBill } from "./_utils/note-bill";
-import { openPeriod, readLimit } from "./_utils/period";
-import { endHold } from "./holds";
+import { findNextPeriod, readLimit } from "./_utils/period";
+import { endHold, settleHoldInWrite } from "./holds";
 
-/** The hold's own bill, or the one open now when a renewal closed it while the work ran. */
+/** The hold's own bill, or the same plan's next one when a renewal closed it while the work ran. */
 async function findChargePeriod(
   tx: TransactionClient,
   { hold, now }: { hold: BrandHold; now: Date },
 ) {
-  const own = await tx.brandPeriod.findUniqueOrThrow({ where: { id: hold.periodId } });
-  return own.closedAt ? openPeriod(tx, { now, organizationId: hold.organizationId }) : own;
+  const period = await tx.brandPeriod.findUniqueOrThrow({ where: { id: hold.periodId } });
+  return period.closedAt ? findNextPeriod(tx, { now, period }) : period;
 }
 
 /** A company never pays past its limit: we absorb what admitted work goes over. */
@@ -55,8 +50,7 @@ type ChargeInput = {
 
 /**
  * Adds one line to the bill of the company whose hold admitted the work, in the write that records
- * the work. `sourceKey` makes a repeat add nothing. Work that outlived the company's last bill is
- * ours.
+ * the work. `sourceKey` makes a repeat add nothing. Work that outlived its plan's last bill is ours.
  */
 export async function chargeHold(
   tx: TransactionClient,
@@ -78,7 +72,6 @@ export async function chargeHold(
       tags: { "brand.hold": hold.id },
     });
 
-    await endHold(tx, { hold, now });
     return;
   }
 
@@ -130,36 +123,48 @@ export async function chargeHold(
 }
 
 /**
- * One lesson a person finished for the first time ever, when a company admitted their start. A
- * repeat, a review and a second take cost nothing. The line is keyed by the hold, so it names nobody,
- * and once a deleted account's hold names nobody either, a late retry finds nothing to charge.
+ * A person finished a lesson, which ends what a company set aside for their first finish of it. The
+ * company pays when that's what this was, in a run of its own: a repeat, a review, a second take or
+ * a finish in another plan gives the money back instead. The line is keyed by the hold, so it names
+ * nobody, and once a deleted account's hold names nobody either, a late retry finds nothing.
  */
-export async function chargeFinishedLesson(
+export async function settleFinishedLesson(
   tx: TransactionClient,
   {
     finishedAt,
-    isReview,
+    isFirstEver,
     lessonId,
-    run,
-  }: { finishedAt: Date; isReview: boolean; lessonId: string; run: Pick<LearningEvent, "userId"> },
+    organizationId,
+    userId,
+  }: {
+    finishedAt: Date;
+    isFirstEver: boolean;
+    lessonId: string;
+    /** The company whose plan the run was in. */
+    organizationId: string | null;
+    userId: string;
+  },
 ): Promise<void> {
-  if (isReview) {
+  const hold = await tx.brandHold.findUnique({
+    select: { id: true, organizationId: true },
+    where: { workKey: toWorkKey("finish", toFinishKey({ lessonId, userId })) },
+  });
+
+  if (!hold) {
     return;
   }
 
-  const hold = await tx.brandHold.findUnique({
-    select: { id: true },
-    where: { workKey: toWorkKey("finish", toFinishKey({ lessonId, userId: run.userId })) },
-  });
-
-  if (hold) {
-    await chargeHold(tx, {
-      holdId: hold.id,
-      kind: "lesson",
-      lessonId,
-      micros: FINISHED_LESSON_MICROS,
-      occurredAt: finishedAt,
-      sourceKey: hold.id,
-    });
+  if (!isFirstEver || hold.organizationId !== organizationId) {
+    await settleHoldInWrite(tx, hold.id);
+    return;
   }
+
+  await chargeHold(tx, {
+    holdId: hold.id,
+    kind: "lesson",
+    lessonId,
+    micros: FINISHED_LESSON_MICROS,
+    occurredAt: finishedAt,
+    sourceKey: hold.id,
+  });
 }

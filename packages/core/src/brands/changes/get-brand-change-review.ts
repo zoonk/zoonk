@@ -1,7 +1,7 @@
 import "server-only";
 import { BRAND_READ_SCOPE } from "@zoonk/auth/brand-access-contract";
 import { BRAND_PRICES } from "@zoonk/brand-prices/amounts";
-import { type ContentFixStatus, type ContentFixUnit, prisma } from "@zoonk/db";
+import { type ContentFix, type ContentFixStatus, type ContentFixUnit, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { withoutTeamOnly } from "../../content-fixes/_utils/team-only-batches";
 import { contentFixChangesSchema } from "../../content-fixes/contract";
@@ -15,11 +15,13 @@ import { siteUrl } from "../sites/site-url";
 import { holdsRole } from "../team/roles";
 import { canGoBack } from "./_utils/can-undo";
 import { createdTitle } from "./_utils/created-title";
+import { type NewMedia, listNewMedia } from "./_utils/new-media";
 import { type ReviewItem } from "./_utils/review-item";
 import { toReviewItems } from "./_utils/review-items";
 import { loadReviewNames } from "./_utils/review-names";
 import { digestReview } from "./decide-brand-changes";
 
+export type { NewMedia } from "./_utils/new-media";
 export type { ReviewItem, ReviewPart } from "./_utils/review-item";
 export type { ReviewPicture } from "./_utils/review-names";
 export type { ReviewLine } from "./_utils/screen-lines";
@@ -27,8 +29,13 @@ export type { ReviewLine } from "./_utils/screen-lines";
 export type ReviewedChange = {
   id: string;
   items: ReviewItem[];
-  /** `failed`: a picture couldn't be drawn, so it can't be approved as it is. */
-  media: "failed" | "ready" | "waiting";
+  /**
+   * `needed`: nobody said yes to making it yet. `failed`: a picture couldn't be drawn, so it can't be
+   * approved as it is.
+   */
+  media: "failed" | "needed" | "ready" | "waiting";
+  /** The pictures, recordings and icons it brings. */
+  newMedia: NewMedia[];
   status: ContentFixStatus;
   /** Null for the page itself and the company's own details. */
   title: string | null;
@@ -44,6 +51,8 @@ export type BrandChangeReview = {
   company: { color: string | null; logo: string | null; name: string };
   /** What writing its lessons again is expected to add to the bill; 0 when it writes none. */
   costCents: number;
+  /** What making the media nobody said yes to is expected to add to the bill; 0 when there's none. */
+  mediaCents: number;
   /** Changes whose pictures aren't drawn yet wait for room under the company's limit. */
   limitReached: boolean;
   /** This person approved some that a crash left unapplied. */
@@ -69,11 +78,29 @@ export type BrandChangeReview = {
   waitingIds: string[];
 };
 
+function priceUnconfirmed(fixes: readonly StoredFix[]): number {
+  return fixes
+    .filter((fix) => mediaState(fix) === "needed")
+    .flatMap(({ media }) => listNewMedia(media))
+    .filter(({ url }) => url === null)
+    .reduce(
+      (sum, { kind }) =>
+        sum + (kind === "picture" ? BRAND_PRICES.newPictureAi : BRAND_PRICES.newRecordingAi),
+      0,
+    );
+}
+
 /** The rewrites a company pays for, or would; one turned down or replaced costs nothing. */
 const WRITTEN_AGAIN: ReadonlySet<ContentFixStatus> = new Set(["applied", "approved", "proposed"]);
 
-function mediaState(media: unknown): ReviewedChange["media"] {
+type StoredFix = Pick<ContentFix, "media" | "mediaUnconfirmed" | "status">;
+
+function mediaState({ media, mediaUnconfirmed, status }: StoredFix): ReviewedChange["media"] {
   const results = new Set(readContentFixMedia(media).map(({ result }) => result));
+
+  if (mediaUnconfirmed && status === "proposed") {
+    return "needed";
+  }
 
   if (results.has("failed")) {
     return "failed";
@@ -170,7 +197,8 @@ export async function getBrandChangeReview({
     changes: parsed.map((fix) => ({
       id: fix.id,
       items: fix.changes.flatMap((change) => toReviewItems(change, names)),
-      media: mediaState(fix.media),
+      media: mediaState(fix),
+      newMedia: listNewMedia(fix.media),
       status: fix.status,
       title: names.titles.get(fix.unitId) ?? createdTitle(fix.changes),
       unit: fix.unit,
@@ -181,6 +209,7 @@ export async function getBrandChangeReview({
     hasPasskey: passkeys > 0,
     isYours: first.proposerId === actor.userId,
     limitReached: await isCompanyFull(organizationId),
+    mediaCents: priceUnconfirmed(fixes),
     organizationId,
     proposer: first.proposer && toNamedPerson(first.proposer),
     reason: first.reason,

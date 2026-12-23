@@ -162,6 +162,36 @@ msgid "New chapter"
 msgstr ""
 
 #: src/brands/review-words.ts
+msgctxt "JAlQAO"
+msgid "New icon"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "xKOPRN"
+msgid "New picture"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "q1VJbt"
+msgid "New recording"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "oIKToP"
+msgid "New icon to make"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "F-vPta"
+msgid "New picture to make"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "l2Ozjx"
+msgid "New recording to make"
+msgstr ""
+
+#: src/brands/review-words.ts
 msgctxt "y1w0x6"
 msgid "No longer a right answer"
 msgstr ""
@@ -289,11 +319,6 @@ msgid "Website"
 msgstr ""
 
 #: src/brands/review-words.ts
-msgctxt "xKOPRN"
-msgid "New picture"
-msgstr ""
-
-#: src/brands/review-words.ts
 msgctxt "uJYdoS"
 msgid "Removed picture"
 msgstr ""
@@ -417,6 +442,16 @@ msgstr ""
 #: src/brands/reviewed-changes.tsx
 msgctxt "jBwbMK"
 msgid "{count, plural, one {Publish this change?} other {Publish these # changes?}}"
+msgstr ""
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "_svSI9"
+msgid "{count, plural, one {This needs a new picture} other {This needs # new pictures}}"
+msgstr ""
+
+#: src/brands/reviewed-changes.tsx
+msgctxt "lmYVX8"
+msgid "This needs new pictures or recordings"
 msgstr ""
 
 #: src/brands/reviewed-changes.tsx

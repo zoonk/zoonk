@@ -88,6 +88,7 @@ export async function claimUsageInWrite({
   tutorRevision,
   costMicros,
   kind,
+  runCostMicros,
   subject,
   targetId,
   transaction,
@@ -96,6 +97,7 @@ export async function claimUsageInWrite({
   tutorRevision?: number;
   costMicros?: number;
   kind: UsageKind;
+  runCostMicros?: number;
   subject?: ClaimSubject;
   targetId: string;
   transaction: TransactionClient;
@@ -108,6 +110,7 @@ export async function claimUsageInWrite({
     generated: false,
     kind,
     now: new Date(),
+    runCostMicros,
     subject,
     targetId,
     transaction,
@@ -118,16 +121,19 @@ export async function claimUsageInWrite({
 
 /** Claims a small AI call inside the caller's learner write, as `claimUsageInWrite` does. */
 export async function claimAssistInWrite({
+  runCostMicros,
   subject,
   transaction,
   viewer,
 }: {
+  runCostMicros?: number;
   subject?: ClaimSubject;
   transaction: TransactionClient;
   viewer: EntitlementViewer;
 }): Promise<UsageDecision> {
   const { decision } = await claimUsageInWrite({
     kind: "assist",
+    runCostMicros,
     subject,
     targetId: randomUUID(),
     transaction,

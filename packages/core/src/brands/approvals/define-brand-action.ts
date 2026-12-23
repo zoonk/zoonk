@@ -7,6 +7,7 @@ export type BrandActionProblem =
   | "alreadyMember"
   | "alreadySubscribed"
   | "gone"
+  | "languageAdded"
   | "lastOwner"
   | "unavailable";
 

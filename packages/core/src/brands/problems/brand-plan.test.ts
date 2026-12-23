@@ -344,6 +344,46 @@ describe("a problem brought to a company", () => {
     });
   });
 
+  it("is read with a bounded part of a large catalog, and names the product that helps", async () => {
+    const [brand, user] = await Promise.all([company(), userFixture()]);
+    const { organizationId } = brand;
+
+    const added = await prisma.product.createManyAndReturn({
+      data: Array.from({ length: 200 }, (_, index) => ({
+        createdAt: new Date(Date.now() + index),
+        description: index === 199 ? "Turns receipts into a tax report." : "Prints a label.",
+        model: "test",
+        name: `Item ${index}`,
+        normalizedName: `item ${index}`,
+        organizationId,
+        promptVersion: "test",
+        runId: "test",
+        slug: `item-${index}`,
+        website: "https://example.com",
+      })),
+    });
+
+    const read = vi.mocked(understandBrandNeed);
+    mockNeed({ products: [{ key: "P40", line: "Makes the report for you" }] });
+    const words = "my receipts are a mess at tax time";
+    const reading = await readRequest(await ask({ ...brand, user, words }));
+    const { products } = read.mock.lastCall?.[0] ?? { products: [] };
+
+    expect(products).toHaveLength(201);
+    expect(products.filter((product) => product.line !== null)).toHaveLength(40);
+    expect(products[39]).toMatchObject({ key: "P40", name: "Item 199" });
+
+    expect(reading?.products).toStrictEqual([
+      { line: "Makes the report for you", productId: added.at(-1)?.id },
+    ]);
+
+    // One picked by its name alone shows what the company says of it.
+    mockNeed({ products: [{ key: "P201", line: "" }] });
+    const other = await readRequest(await ask({ ...brand, user, words }));
+
+    expect(other?.products).toMatchObject([{ line: "Prints a label." }]);
+  });
+
   it("gets one course however many people start its plan at once", async () => {
     const [brand, user] = await Promise.all([company(), userFixture()]);
     mockNeed();
@@ -552,29 +592,31 @@ describe("a problem brought to a company", () => {
     await expect(ensureAnswerCourse({ id: problemId ?? "", kind: "problem" })).resolves.toBeNull();
   });
 
-  it("can't be brought to a page that's private or taken down", async () => {
-    const [hidden, removed, user] = await Promise.all([
+  it("reaches a page nobody claimed only from that page itself, and never one taken down", async () => {
+    const [hidden, other, removed, user] = await Promise.all([
+      brandSiteFixture({ site: { claimedAt: null } }),
       brandSiteFixture({ site: { claimedAt: null } }),
       brandSiteFixture({ site: { removedAt: new Date() } }),
       userFixture(),
     ]);
 
-    mockVisitor({ user });
     mockNeed();
-    const input = { language: "en", words: "Nobody pays me" };
 
-    const open = (brandSlug: string, previewKey?: string) =>
-      startBrandRequest({ brandSlug, input: { ...input, previewKey } }).then(
-        ({ status }) => status,
-      );
+    const send = async ({ from, to }: { from: typeof hidden | null; to: typeof hidden }) => {
+      mockVisitor({ organizationId: from?.organization.id, user });
 
-    await expect(open(hidden.organization.slug)).resolves.toBe("notFound");
+      const { status } = await startBrandRequest({
+        brandSlug: to.organization.slug,
+        input: { language: "en", words: "Nobody pays me" },
+      });
 
-    await expect(open(hidden.organization.slug, hidden.site.previewKey)).resolves.toBe("reading");
+      return status;
+    };
 
-    await expect(open(removed.organization.slug, removed.site.previewKey)).resolves.toBe(
-      "notFound",
-    );
+    await expect(send({ from: hidden, to: hidden })).resolves.toBe("reading");
+    await expect(send({ from: null, to: hidden })).resolves.toBe("notFound");
+    await expect(send({ from: other, to: hidden })).resolves.toBe("notFound");
+    await expect(send({ from: removed, to: removed })).resolves.toBe("notFound");
   });
 });
 

@@ -126,7 +126,7 @@ class BrandsScreenshots {
                 compose
                     .onAllNodes(isRoot())
                     .onLast()
-                    .captureRender()
+                    .captureRender(showsFailure = screens[screen].first in LIST_FAILURES)
                     .asAndroidBitmap()
             writeRender(File(folder, "${screens[screen].first}-$name.png").apply { parentFile?.mkdirs() }, picture)
         }
@@ -138,6 +138,8 @@ class BrandsScreenshots {
             "brands-following" to { Brands(BrandRows(FOLLOWING, MORE.drop(1))) },
             "brands-visitor" to { Brands(BrandRows(more = MORE.map { it.copy(follow = null) })) },
             "brands-no-match" to { Brands(BrandRows(more = MORE), typed = "Kayaks") },
+            "brands-search-failed" to { Brands(BrandRows(more = MORE), typed = "Trail", rest = UNREAD) },
+            "brands-visitor-rest-failed" to { Brands(BrandRows(more = MORE.map { it.copy(follow = null) }), rest = UNREAD) },
             "follow-question" to { FollowAgreement(HALDEN.mark, busy = false, onAgree = {}, onDismiss = {}) },
             "profile" to { Page(HALDEN, JOBS) },
             "profile-photo" to { Page(HALDEN, JOBS, photo = true) },
@@ -159,7 +161,8 @@ class BrandsScreenshots {
     private fun Brands(
         rows: BrandRows,
         typed: String = "",
-    ) = BrandsPage(LoadState.Loaded(rows), rememberTextFieldState(typed), FoundBrands(), emptySet(), false, {}, {}, {}, {}, {}, {})
+        rest: RestOfList? = null,
+    ) = BrandsPage(LoadState.Loaded(rows), rememberTextFieldState(typed), FoundBrands(), rest, emptySet(), false, {}, {}, {}, {}, {}, {})
 
     @Composable
     private fun Page(
@@ -208,6 +211,9 @@ class BrandsScreenshots {
             OnboardingStore(FakeOnboardingApi(), AppCache(session, SCOPE), session) { SignInResult.SignedIn }
         }
 
+        val LIST_FAILURES = setOf("brands-search-failed", "brands-visitor-rest-failed")
+        val UNREAD = RestOfList(cursor = null, isLoading = false, failed = true) {}
+
         fun row(
             number: Int,
             name: String,
@@ -235,10 +241,10 @@ class BrandsScreenshots {
         val FOLLOWING: List<FollowedBrand> =
             ApiJson.decodeFromString(
                 """[{"color":"#0f766e","id":"${id(1)}","kind":"company","line":null,"logo":null,"name":"Halden Bikes","slug":"halden-bikes",
-                "isNew":true,"news":{"courseId":null,"courseSlug":null,"publishedAt":"2026-12-20T10:00:00.000Z","title":"Fit the new Trail rack"}},
+                "isNew":true,"news":{"courseId":null,"courseSlug":null,"publishedAt":"2026-12-20T10:00:00.000Z","title":"Fit the new Trail rack"},"productNames":["Trail rack"]},
                 {"color":null,"id":"${id(
                     6,
-                )}","kind":"zoonk","line":null,"logo":null,"name":"North Paper","slug":"north-paper","isNew":false,"news":null}]""",
+                )}","kind":"zoonk","line":null,"logo":null,"name":"North Paper","slug":"north-paper","isNew":false,"news":null,"productNames":[]}]""",
             )
 
         fun profile(

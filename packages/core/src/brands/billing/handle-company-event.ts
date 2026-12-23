@@ -1,11 +1,10 @@
 import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
-import { toDate } from "@zoonk/auth/stripe/stop-web-plus";
+import { refundLatestPayment, toDate } from "@zoonk/auth/stripe/stop-web-plus";
 import { prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
-import { MICROS_PER_CENT } from "./_utils/bill-amounts";
 import { COMPANY_PLAN } from "./_utils/company-plan";
 import { billPeriod, listPeriodsToBill } from "./bill-period";
 import { readCompanyId, saveCompanySubscription } from "./save-company-subscription";
@@ -26,30 +25,14 @@ async function findRenewalDraft(subscription: Stripe.Subscription): Promise<Stri
     : null;
 }
 
-/**
- * Brings one company subscription up to date from what Stripe says now: our copy of it, the bill of
- * its period, and every ended period that isn't on an invoice yet. Every event and the hourly run
- * call this, so a repeated, late or missed event ends in the same place.
- */
-export async function syncCompanySubscription(subscriptionId: string): Promise<void> {
-  const found = await saveCompanySubscription(subscriptionId);
+type CompanySubscription = { organizationId: string; subscription: Stripe.Subscription };
 
-  const saved =
-    found && (await endLostPlan(found)) ? await saveCompanySubscription(subscriptionId) : found;
-
-  if (!saved) {
-    return;
-  }
-
-  const { organizationId, subscription } = saved;
-  const customerId = getId(subscription.customer);
-
-  if (await endSecondSubscription(saved)) {
-    await saveCompanySubscription(subscriptionId);
-    return;
-  }
-
+async function billEndedPeriods({
+  organizationId,
+  subscription,
+}: CompanySubscription): Promise<void> {
   const [period, ...later] = await listPeriodsToBill(organizationId);
+  const customerId = getId(subscription.customer);
 
   if (!period || !customerId) {
     return;
@@ -61,6 +44,45 @@ export async function syncCompanySubscription(subscriptionId: string): Promise<v
   await Promise.all(later.map((next) => billPeriod({ customerId, draft, period: next })));
 }
 
+/**
+ * Brings one company subscription up to date from what Stripe says now: our copy of it, the bill of
+ * its period, and every ended period that isn't on an invoice yet. Every event and the hourly run
+ * call this, so a repeated, late or missed event ends in the same place.
+ *
+ * Whoever lost their page has no dashboard to cancel from, so their plan ends here at once. A
+ * checkout or a renewal paid after that bought nothing, so its money goes back, even when the
+ * payment only succeeds once the plan is over.
+ */
+export async function syncCompanySubscription(subscriptionId: string): Promise<void> {
+  const found = await saveCompanySubscription(subscriptionId);
+
+  if (!found) {
+    return;
+  }
+
+  const lostAt = await findLostAt(found.organizationId);
+
+  const saved =
+    lostAt && (await endPlan(found.subscription))
+      ? await saveCompanySubscription(subscriptionId)
+      : found;
+
+  if (!saved) {
+    return;
+  }
+
+  if (await endSecondSubscription(saved)) {
+    await saveCompanySubscription(subscriptionId);
+    return;
+  }
+
+  await billEndedPeriods(saved);
+
+  if (lostAt) {
+    await refundMonth({ paidAfter: lostAt, subscription: saved.subscription });
+  }
+}
+
 const LIVE_STATUSES = new Set<Stripe.Subscription.Status>([
   "active",
   "past_due",
@@ -68,33 +90,22 @@ const LIVE_STATUSES = new Set<Stripe.Subscription.Status>([
   "unpaid",
 ]);
 
-type CompanySubscription = { organizationId: string; subscription: Stripe.Subscription };
-
-/**
- * Whoever lost their page, because it was taken down or went to someone else, has no dashboard to
- * cancel from, so their plan ends at once. A checkout or a renewal paid after that bought nothing,
- * so its money goes back.
- */
-async function endLostPlan({
-  organizationId,
-  subscription,
-}: CompanySubscription): Promise<boolean> {
-  if (!LIVE_STATUSES.has(subscription.status)) {
-    return false;
-  }
-
+/** When the company lost its page, because it was taken down or went to someone else. */
+async function findLostAt(organizationId: string): Promise<Date | null> {
   const company = await prisma.organization.findUniqueOrThrow({
     select: { brandSite: { select: { removedAt: true } }, hiddenFrom: true },
     where: { id: organizationId },
   });
 
-  const lostAt = company.hiddenFrom?.createdAt ?? company.brandSite?.removedAt;
+  return company.hiddenFrom?.createdAt ?? company.brandSite?.removedAt ?? null;
+}
 
-  if (!lostAt) {
+/** False when it had ended already. */
+async function endPlan(subscription: Stripe.Subscription): Promise<boolean> {
+  if (!LIVE_STATUSES.has(subscription.status)) {
     return false;
   }
 
-  await refundLatest({ paidAfter: lostAt, reason: "requested_by_customer", subscription });
   await stripeClient.subscriptions.cancel(subscription.id, { prorate: false });
   return true;
 }
@@ -133,7 +144,7 @@ async function endSecondSubscription({
     return false;
   }
 
-  await refundLatest({ reason: "duplicate", subscription });
+  await refundMonth({ subscription });
   await stripeClient.subscriptions.cancel(subscription.id, { prorate: false });
 
   reportFailure("A company paid for its plan twice, so the second was refunded", {
@@ -143,14 +154,16 @@ async function endSecondSubscription({
   return true;
 }
 
-async function refundLatest({
+/**
+ * Gives back what the plan's latest month cost, once. Usage of the month before that shares its
+ * invoice was used, so it stays paid.
+ */
+async function refundMonth({
   paidAfter,
-  reason,
   subscription,
 }: {
-  /** Leaves an earlier invoice alone. */
+  /** Leaves alone what was paid before. */
   paidAfter?: Date;
-  reason: Stripe.RefundCreateParams.Reason;
   subscription: Stripe.Subscription;
 }): Promise<void> {
   const invoiceId = getId(subscription.latest_invoice);
@@ -159,19 +172,21 @@ async function refundLatest({
     ? await stripeClient.invoices.retrieve(invoiceId, { expand: ["payments"] })
     : null;
 
-  if (!invoice || (paidAfter && toDate(invoice.created) <= paidAfter)) {
+  const payment = invoice?.payments?.data.find(({ status }) => status === "paid");
+  const paidAt = payment?.status_transitions.paid_at;
+
+  if (!invoice || !payment || (paidAfter && (!paidAt || toDate(paidAt) <= paidAfter))) {
     return;
   }
 
-  const paid = invoice.payments?.data.find(({ status }) => status === "paid")?.payment;
-  const paymentIntentId = getId(paid?.payment_intent);
+  const usage = invoice.lines.data
+    .filter((line) => line.metadata.periodId)
+    .reduce((sum, line) => sum + line.amount, 0);
 
-  if (paymentIntentId) {
-    await stripeClient.refunds.create(
-      { payment_intent: paymentIntentId, reason },
-      { idempotencyKey: `company-refund-${subscription.id}` },
-    );
-  }
+  await refundLatestPayment({
+    owed: (payment.amount_paid ?? 0) - usage,
+    subscription: { ...subscription, latest_invoice: invoice },
+  });
 }
 
 function getSubscriptionId({ data: { object } }: Stripe.Event): string | null {
@@ -217,14 +232,7 @@ export async function listBilledCompanies(): Promise<string[]> {
         { brandSite: { isNot: null } },
         { id: { in: running.map((plan) => plan.referenceId) } },
         { hiddenFrom: { createdAt: { gt: new Date(Date.now() - LATE_CHECKOUT_MS) } } },
-        {
-          brandPeriods: {
-            some: {
-              charges: { some: { amountMicros: { gte: MICROS_PER_CENT } } },
-              stripeInvoiceId: null,
-            },
-          },
-        },
+        { brandPeriods: { some: { billedAt: null } } },
       ],
       stripeCustomerId: { not: null },
     },

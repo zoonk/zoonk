@@ -883,6 +883,7 @@ msgid "Confirming your payment…"
 msgstr "Confirming your payment…"
 
 #: src/app/[lang]/(app)/(settings)/subscription/stripe-checkout-confirming.tsx
+#: src/app/[lang]/approve/changes/[batchId]/page.tsx
 msgctxt "1A8Z_l"
 msgid "Check again"
 msgstr "Check again"
@@ -1541,6 +1542,7 @@ msgid "Wait a minute, then ask for a new code."
 msgstr "Wait a minute, then ask for a new code."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
+#: src/app/[lang]/approve/changes/[batchId]/make-media.tsx
 msgctxt "approve.IlMuZH"
 msgid "That didn’t work. Try again."
 msgstr "That didn’t work. Try again."
@@ -1554,6 +1556,11 @@ msgstr "Your role on the team can’t approve this."
 msgctxt "approve.LdWxnD"
 msgid "There’s nothing left to approve here."
 msgstr "There’s nothing left to approve here."
+
+#: src/app/[lang]/approve/_components/approval-flow.tsx
+msgctxt "approve.aE6NgL"
+msgid "Your page is already in this language."
+msgstr "Your page is already in this language."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.Poq8aW"
@@ -1619,6 +1626,31 @@ msgstr "Members edit content and suggest changes."
 msgctxt "0Sx8ME"
 msgid "Owners can do everything, including the team, billing and the domain."
 msgstr "Owners can do everything, including the team, billing and the domain."
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "OZL20I"
+msgid "Your bill can then grow with every new learner."
+msgstr "Your bill can then grow with every new learner."
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "4LKlHO"
+msgid "That leaves {price} for lessons. After that, new ones use each learner’s own plan."
+msgstr "That leaves {price} for lessons. After that, new ones use each learner’s own plan."
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "gy9qCQ"
+msgid "That’s your page alone, so new lessons use each learner’s own plan."
+msgstr "That’s your page alone, so new lessons use each learner’s own plan."
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "5dQiS1"
+msgid "We write it from your website."
+msgstr "We write it from your website."
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "Rj3inU"
+msgid "Add {language} to your page?"
+msgstr "Add {language} to your page?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "mKbxzs"
@@ -1706,11 +1738,6 @@ msgid "Open your card and invoices?"
 msgstr "Open your card and invoices?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "vlO52R"
-msgid "You pay {lesson} for each lesson they finish, plus AI usage: about {ai} for each new lesson."
-msgstr "You pay {lesson} for each lesson they finish, plus AI usage: about {ai} for each new lesson."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "__ceDe"
 msgid "Pay for people who prepare for your jobs?"
 msgstr "Pay for people who prepare for your jobs?"
@@ -1724,16 +1751,6 @@ msgstr "They lose access to your dashboard right away."
 msgctxt "dmrInH"
 msgid "Remove {name} from the team?"
 msgstr "Remove {name} from the team?"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "OZL20I"
-msgid "Your bill can then grow with every new learner."
-msgstr "Your bill can then grow with every new learner."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "77RP2r"
-msgid "At the limit, new lessons use each learner’s own plan."
-msgstr "At the limit, new lessons use each learner’s own plan."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "CH1oEo"
@@ -1771,25 +1788,20 @@ msgid "Keep team-only courses and docs away from your AI tools?"
 msgstr "Keep team-only courses and docs away from your AI tools?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "DRHK_M"
-msgid "{price} a month, as before."
-msgstr "{price} a month, as before."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "CLcjcZ"
 msgid "Keep your subscription?"
 msgstr "Keep your subscription?"
 
-#. Under “Subscribe for $49 a month?”, for a company's owner. <terms> is a link to what the company agrees to.
+#. Under “Start your subscription?”, for a company's owner. <terms> is a link to what the company agrees to.
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "sREtPZ"
 msgid "You’ll pay on the next page. By subscribing, you agree to our <terms>terms for companies</terms>."
 msgstr "You’ll pay on the next page. By subscribing, you agree to our <terms>terms for companies</terms>."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "WOnY7N"
-msgid "Subscribe for {price} a month?"
-msgstr "Subscribe for {price} a month?"
+msgctxt "l4MXc5"
+msgid "Start your subscription?"
+msgstr "Start your subscription?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "hxqhi6"
@@ -1805,6 +1817,11 @@ msgstr "You’re already subscribed"
 msgctxt "7LGiX8"
 msgid "There’s nothing left to approve here"
 msgstr "There’s nothing left to approve here"
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "3aHKZJ"
+msgid "Your page is already in this language"
+msgstr "Your page is already in this language"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "1RPO-z"
@@ -1836,10 +1853,30 @@ msgctxt "ForXNS"
 msgid "This is already on its way"
 msgstr "This is already on its way"
 
+#: src/app/[lang]/approve/[requestId]/page.tsx
+msgctxt "iMwFhC"
+msgid "Prepared by {tool}"
+msgstr "Prepared by {tool}"
+
+#: src/app/[lang]/approve/changes/[batchId]/make-media.tsx
+msgctxt "approve.-w2Z6_"
+msgid "{count, plural, one {Make the picture} other {Make the pictures}}"
+msgstr "{count, plural, one {Make the picture} other {Make the pictures}}"
+
+#: src/app/[lang]/approve/changes/[batchId]/make-media.tsx
+msgctxt "approve.hHunyp"
+msgid "Make them"
+msgstr "Make them"
+
 #: src/app/[lang]/approve/changes/[batchId]/page.tsx
 msgctxt "tGgNbz"
 msgid "Approve changes"
 msgstr "Approve changes"
+
+#: src/app/[lang]/approve/changes/[batchId]/page.tsx
+msgctxt "l7LrIx"
+msgid "Your monthly limit is full. The pictures wait until it’s raised."
+msgstr "Your monthly limit is full. The pictures wait until it’s raised."
 
 #: src/app/[lang]/approve/changes/[batchId]/page.tsx
 msgctxt "JXdbo8"
@@ -2477,6 +2514,11 @@ msgstr "Learn it from <em>who makes it.</em>"
 msgctxt "mk4aIR"
 msgid "Make something? <em>Teach people to use it.</em>"
 msgstr "Make something? <em>Teach people to use it.</em>"
+
+#: src/components/brands/company-box.tsx
+msgctxt "publicGoal.mibtMa"
+msgid "Add a file or link"
+msgstr "Add a file or link"
 
 #: src/components/brands/company-box.tsx
 #: src/components/brands/company-scene.tsx

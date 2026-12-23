@@ -41,9 +41,13 @@ const brandNewsSchema = z
     courseId: uuidSchema()
       .nullable()
       .meta({
-        description: "The course that teaches it, or null for a release no course teaches yet",
+        description:
+          "The course that teaches it, which its row opens, or null for a release no course teaches yet: the row then opens the brand",
       }),
-    courseSlug: z.string().nullable(),
+    courseSlug: z
+      .string()
+      .nullable()
+      .meta({ description: "Its course's address, under the brand's `slug`" }),
     publishedAt: z.iso.datetime(),
     title: z.string(),
   })
@@ -86,6 +90,12 @@ export const brandProfileSchema = brandSummarySchema
 
 export type BrandProfile = z.infer<typeof brandProfileSchema>;
 
+const productNamesSchema = z
+  .array(z.string())
+  .meta({
+    description: "What it makes, so a search on this list finds it by a product's name too",
+  });
+
 export const followedBrandSchema = brandSummarySchema
   .extend({
     isNew: z
@@ -95,6 +105,7 @@ export const followedBrandSchema = brandSummarySchema
           "`news` came out after the person followed the brand, and they haven't opened it",
       }),
     news: brandNewsSchema.nullable().meta({ description: "The brand's newest course or release" }),
+    productNames: productNamesSchema,
   })
   .meta({ id: "FollowedBrand" });
 
@@ -108,6 +119,7 @@ export const followableBrandSchema = brandSummarySchema
         description:
           "Following it shares the person's name and email with the company, which they haven't accepted yet. Following then needs `agreed`",
       }),
+    productNames: productNamesSchema,
   })
   .meta({ id: "FollowableBrand" });
 

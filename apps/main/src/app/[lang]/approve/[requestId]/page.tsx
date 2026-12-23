@@ -1,6 +1,7 @@
 import { AccountFrame } from "@/components/account/account-frame";
 import { getBrandActionRequest } from "@zoonk/core/brands/approvals/brand-action-approval";
 import { getSession } from "@zoonk/core/users/get-session";
+import { PlanPrices } from "@zoonk/learner-web/brands/plan-prices";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { loginHref } from "@zoonk/learner-web/lib/auth/login-href";
@@ -62,7 +63,7 @@ async function Request({ params }: Props) {
     );
   }
 
-  const { action, company, hasPasskey, returnTo, reviewed } = request;
+  const { action, company, hasPasskey, returnTo, reviewed, via } = request;
   const words = await getActionWords(action);
 
   return (
@@ -77,7 +78,13 @@ async function Request({ params }: Props) {
         <ApprovalHeading company={company} title={words.title}>
           {words.subject && <p className="font-medium wrap-anywhere">{words.subject}</p>}
           {words.after && <p>{words.after}</p>}
+          {via && (
+            <p className="text-muted-foreground text-sm">
+              {t("Prepared by {tool}", { tool: via })}
+            </p>
+          )}
         </ApprovalHeading>
+        {words.prices && <PlanPrices {...words.prices} />}
       </ActionDecision>
     </AccountFrame>
   );

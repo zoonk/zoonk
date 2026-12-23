@@ -72,6 +72,10 @@ model OnboardingDraft {
   organization   Organization?         @relation(fields: [organizationId], references: [id], onDelete: SetNull)
   brandProblemId String?               @map("brand_problem_id") @db.Uuid
   brandProblem   BrandProblem?         @relation(fields: [brandProblemId], references: [id], onDelete: SetNull)
+  /// What the company set aside to read it, which every run on it carries. Null when the company
+  /// didn't admit it, so nobody asks again who pays.
+  brandHoldId    String?               @map("brand_hold_id") @db.Uuid
+  brandHold      BrandHold?            @relation(fields: [brandHoldId], references: [id], onDelete: SetNull)
   createdAt      DateTime              @default(now()) @map("created_at")
   updatedAt      DateTime              @default(now()) @updatedAt @map("updated_at")
   goals          Goal[]

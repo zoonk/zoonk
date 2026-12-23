@@ -246,5 +246,5 @@ private val COMPANY = LearnerSummaryCompany("#0f766e", 1798761600000, null, "Hal
 private val NEWS: FollowedBrand =
     ApiJson.decodeFromString(
         """{"color":"#4f46e5","id":"00000000-0000-4000-8000-0000000000b2","kind":"company","line":null,"logo":null,"name":"Kite Calendar",
-        "slug":"kite-calendar","isNew":true,"news":{"courseId":null,"courseSlug":null,"publishedAt":"2026-12-20T10:00:00.000Z","title":"Share one booking page with your team"}}""",
+        "slug":"kite-calendar","isNew":true,"news":{"courseId":null,"courseSlug":null,"publishedAt":"2026-12-20T10:00:00.000Z","title":"Share one booking page with your team"},"productNames":[]}""",
     )

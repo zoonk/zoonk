@@ -1,4 +1,3 @@
-import { listBrands } from "@zoonk/core/brands/directory/list-brands";
 import { listFollowedBrands } from "@zoonk/core/brands/following/list-followed-brands";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { Page, PageTitle } from "@zoonk/learn/_components/page";
@@ -21,10 +20,7 @@ export async function getFollowingMetadata(): Promise<Metadata> {
 async function FollowingBody() {
   const [t, language] = await Promise.all([getExtracted(), getAppLocale()]);
 
-  const [followed, brands] = await Promise.all([
-    listFollowedBrands({ language }),
-    listBrands({ language }),
-  ]);
+  const followed = await listFollowedBrands({ language });
 
   if (followed.status !== "ready") {
     return (
@@ -42,11 +38,7 @@ async function FollowingBody() {
       <JourneyPageBar listed root title={t("Brands")} />
       <Page measure="column">
         <PageTitle>{t("Brands")}</PageTitle>
-        <FollowingClient
-          following={followed.following}
-          matches={Object.fromEntries(brands.map(({ id, match }) => [id, match]))}
-          more={followed.more}
-        />
+        <FollowingClient following={followed.following} more={followed.more} />
       </Page>
     </>
   );

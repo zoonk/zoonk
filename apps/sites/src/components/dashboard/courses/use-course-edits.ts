@@ -1,6 +1,6 @@
 "use client";
 
-import { publishChangeAction } from "@/lib/dashboard/change-actions";
+import { publishChangeAction, publishEditAction } from "@/lib/dashboard/change-actions";
 import { type BrandCourseDetail } from "@zoonk/core/brands/courses/get-brand-course";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { useExtracted } from "next-intl";
@@ -38,6 +38,10 @@ function inOrder<Row extends { id: string }>(rows: readonly Row[], ids: readonly
   return ids.flatMap((id) => rows.find((row) => row.id === id) ?? []);
 }
 
+function toPlaces(chapters: BrandCourseDetail["chapters"]) {
+  return chapters.map(({ area, id, level }) => ({ area, chapterId: id, level }));
+}
+
 /** What a course's team does to it: each edit is live at once, and can be undone. */
 export function useCourseEdits(saved: BrandCourseDetail) {
   const t = useExtracted();
@@ -45,12 +49,18 @@ export function useCourseEdits(saved: BrandCourseDetail) {
   const { publish } = usePublish();
   const [course, show] = useOptimistic(saved);
 
-  function rename(part: CoursePart) {
+  /** `was` is the title the person had in front of them. */
+  function rename({ was, ...part }: CoursePart & { was: string }) {
     publish({
       message: t("Renamed"),
       onStart: () => show(withTitle(course, part)),
       save: () =>
-        publishChangeAction({ id: part.id, model: part.model, set: { title: part.title } }),
+        publishEditAction({
+          id: part.id,
+          model: part.model,
+          set: { title: part.title },
+          was: { title: was },
+        }),
     });
   }
 
@@ -74,10 +84,11 @@ export function useCourseEdits(saved: BrandCourseDetail) {
       message: t("New order saved"),
       onStart: () => show({ ...course, chapters }),
       save: () =>
-        publishChangeAction({
+        publishEditAction({
           id: course.id,
           model: "Course",
-          setChapters: chapters.map(({ area, id, level }) => ({ area, chapterId: id, level })),
+          setChapters: toPlaces(chapters),
+          was: { setChapters: toPlaces(course.chapters) },
         }),
     });
   }
@@ -94,7 +105,18 @@ export function useCourseEdits(saved: BrandCourseDetail) {
               : chapter,
           ),
         }),
-      save: () => publishChangeAction({ id: chapterId, model: "Chapter", setLessons: ids }),
+      save: () =>
+        publishEditAction({
+          id: chapterId,
+          model: "Chapter",
+          setLessons: ids,
+          was: {
+            setLessons:
+              course.chapters
+                .find((chapter) => chapter.id === chapterId)
+                ?.lessons.map((lesson) => lesson.id) ?? [],
+          },
+        }),
     });
   }
 

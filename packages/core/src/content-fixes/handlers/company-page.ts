@@ -6,7 +6,7 @@ import { pageExplorerSchema } from "../../brands/pages/page-explorer-schema";
 import { PAGE_LIMITS } from "../../brands/pages/page-limits";
 import { type Json, toJson } from "../_utils/resolved-change";
 import { idSchema } from "./fix-handler";
-import { sharedRowHandler } from "./shared-row";
+import { changesField, sharedRowHandler } from "./shared-row";
 
 const MAX_PRODUCTS = 50;
 
@@ -29,31 +29,55 @@ const pageFields = {
   question: z.string().trim().min(1).max(PAGE_LIMITS.question),
 };
 
-async function pageProblem(
-  db: TransactionClient,
-  next: Record<string, Json>,
-): Promise<string | null> {
-  const { explorer, productLines } = z.object(pageFields).parse(next);
-  const built = explorer && buildExplorerActivity(explorer);
+function findArchived(db: TransactionClient, lines: z.infer<typeof productLinesSchema>) {
+  return db.product.findMany({
+    where: { archivedAt: { not: null }, id: { in: lines.map(({ productId }) => productId) } },
+  });
+}
 
-  if (built && !built.ok) {
-    return `explorer: ${built.problems.join(". ")}`;
+function explorerProblem(value: Json): string | null {
+  const explorer = pageFields.explorer.parse(value);
+  const built = explorer && buildExplorerActivity(explorer);
+  return built && !built.ok ? `explorer: ${built.problems.join(". ")}` : null;
+}
+
+/** An archived product's line stays, out of sight, for when it's restored. No new one is added. */
+async function productLinesProblem(
+  db: TransactionClient,
+  { next, row }: { next: Json; row: Json },
+): Promise<string | null> {
+  const kept = new Set(productLinesSchema.parse(row).map(({ productId }) => productId));
+  const archived = await findArchived(db, productLinesSchema.parse(next));
+  const added = archived.find((product) => !kept.has(product.id));
+
+  return added ? `productLines: ${added.name} is archived. Restore it, or leave it out.` : null;
+}
+
+/** A list written without an archived product, which no page shows, still keeps its line. */
+async function keepArchivedLines(
+  row: Record<string, Json>,
+  values: Record<string, Json>,
+  db: TransactionClient,
+): Promise<Record<string, Json>> {
+  if (values.productLines === undefined) {
+    return values;
   }
 
-  const archived = await db.product.findFirst({
-    where: {
-      archivedAt: { not: null },
-      id: { in: productLines.map(({ productId }) => productId) },
-    },
-  });
+  const lines = productLinesSchema.parse(values.productLines);
+  const stored = productLinesSchema.parse(row.productLines);
+  const archived = await findArchived(db, stored);
+  const ids = new Set(archived.map((product) => product.id));
 
-  return archived
-    ? `productLines: ${archived.name} is archived. Restore it, or leave it out.`
-    : null;
+  const hidden = stored.filter(
+    ({ productId }) => ids.has(productId) && !lines.some((entry) => entry.productId === productId),
+  );
+
+  return { ...values, productLines: [...lines, ...hidden] };
 }
 
 export const brandPageSet = sharedRowHandler({
   audience: "everyone",
+  complete: keepArchivedLines,
   fields: pageFields,
   load: async (db, id) => {
     const page = await db.brandPage.findUnique({ where: { id } });
@@ -75,7 +99,14 @@ export const brandPageSet = sharedRowHandler({
   rules:
     "One language's words on the company's page: the question it asks, the words that finish the box's “I want to”, the thing to play with, and each product's one line in the page's order. Send a whole field.",
   table: sql`brand_pages`,
-  validate: (_row, next, { db }) => pageProblem(db, next),
+  validate: async (row, next, { db }) =>
+    (changesField({ next, row }, "explorer") ? explorerProblem(next.explorer ?? null) : null) ??
+    (changesField({ next, row }, "productLines")
+      ? await productLinesProblem(db, {
+          next: next.productLines ?? [],
+          row: row.productLines ?? [],
+        })
+      : null),
   write: (tx, id, values, { now }) => {
     const { explorer, ...data } = z.object(pageFields).partial().parse(values);
 
@@ -122,6 +153,10 @@ export const brandSiteSet = sharedRowHandler({
   rules: "The company's color and the languages its page is in.",
   table: sql`brand_sites`,
   validate: async (row, next, { db, id }) => {
+    if (!changesField({ next, row }, "languages")) {
+      return null;
+    }
+
     const languages = siteFields.languages.parse(next.languages);
     const [main] = z.array(z.string()).parse(row.languages);
 
@@ -137,7 +172,7 @@ export const brandSiteSet = sharedRowHandler({
     const missing = languages.find((code) => !written.some((page) => page.language === code));
 
     return missing
-      ? `The page isn't written in ${missing} yet. Add the language in the dashboard first.`
+      ? `The page isn't written in ${missing} yet. Ask for it with prepare_page_language, or add it in the dashboard.`
       : null;
   },
   write: (tx, id, values) =>

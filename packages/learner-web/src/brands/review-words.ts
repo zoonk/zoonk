@@ -21,6 +21,14 @@ export async function getReviewWords(): Promise<ReviewWords> {
     merges: { into: t("Counted together with"), out: t("No longer counted together with") },
     moved: t({ description: "Beside an item whose place in a list changes.", message: "Moved" }),
     newChapter: t("New chapter"),
+    newMedia: {
+      made: { icon: t("New icon"), picture: t("New picture"), recording: t("New recording") },
+      needed: {
+        icon: t("New icon to make"),
+        picture: t("New picture to make"),
+        recording: t("New recording to make"),
+      },
+    },
     noLongerRight: t("No longer a right answer"),
     nowRight: t("Now a right answer"),
     parts: {

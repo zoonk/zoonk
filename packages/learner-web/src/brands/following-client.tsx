@@ -1,5 +1,6 @@
 "use client";
 
+import { getBrandWords } from "@zoonk/core/brands/directory/brand-words";
 import { type FollowableBrand, type FollowedBrand } from "@zoonk/core/brands/directory/contract";
 import {
   ListGroup,
@@ -72,19 +73,19 @@ function NoBrand({ query }: { query: string }) {
  */
 export function FollowingClient({
   following,
-  matches,
   more,
 }: {
   following: readonly FollowedBrand[];
-  /** The words a search finds each brand by, its products' names included. */
-  matches: Readonly<Record<string, string>>;
   more: readonly FollowableBrand[];
 }) {
   const t = useExtracted();
   const [typed, setTyped] = useState("");
   const query = useDeferredValue(typed).trim();
   const words = normalizeString(query);
-  const isShown = ({ id }: { id: string }) => !words || (matches[id] ?? "").includes(words);
+
+  const isShown = (brand: FollowableBrand | FollowedBrand) =>
+    !words || getBrandWords(brand).includes(words);
+
   const shownFollowing = following.filter((brand) => isShown(brand));
   const shownMore = more.filter((brand) => isShown(brand));
   const isEmpty = following.length + more.length === 0;

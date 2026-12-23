@@ -1,6 +1,6 @@
 "use client";
 
-import { publishChangeAction } from "@/lib/dashboard/change-actions";
+import { publishEditAction } from "@/lib/dashboard/change-actions";
 import { type MergeTarget } from "@zoonk/core/brands/problems/list-merge-targets";
 import {
   ListGroup,
@@ -117,10 +117,11 @@ export function MergeProblem({
               message: t("Merged into “{title}”", { title: target.title }),
               onPublished: () => router.push(`/dashboard/problems/${target.id}`),
               save: () =>
-                publishChangeAction({
+                publishEditAction({
                   id: problemId,
                   model: "BrandProblem",
                   set: { mergedIntoId: target.id },
+                  was: { mergedIntoId: null },
                 }),
             });
           }}

@@ -5,6 +5,7 @@ import { TOOL_WORDS_PARAM } from "@/lib/public/public-hrefs";
 import { MAX_GOAL_PROMPT_LENGTH } from "@zoonk/core/goals/goal-input-limits";
 import { type ToolBoxClassNames } from "@zoonk/learn/tools/tool-box";
 import { type ReactNode, useEffect, useRef } from "react";
+import "./tool-bar.css";
 
 /** The tool box's parts in the public site's bar look: the goal box's own bar, with the tool's words. */
 export const TOOL_BAR_CLASS_NAMES: ToolBoxClassNames = {

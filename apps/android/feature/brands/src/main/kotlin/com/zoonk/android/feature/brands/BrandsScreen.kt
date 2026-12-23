@@ -54,6 +54,7 @@ import com.zoonk.android.ui.components.CompanyMark
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
+import com.zoonk.android.ui.components.LoadMoreFooter
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.PageLoading
@@ -66,19 +67,24 @@ import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.centeredColumn
 import com.zoonk.android.ui.scaffold.pageListMargin
 import com.zoonk.android.ui.scaffold.pageMargin
+import com.zoonk.api.models.BrandSummary
 import com.zoonk.api.models.FollowedBrand
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.UUID
 import kotlin.time.Duration.Companion.milliseconds
 
-/** One brand on the page, whichever read it came from: [follow] is null for someone without a session, who only opens it. */
+/**
+ * One brand on the page, whichever read it came from. Someone without a session only opens it, so [follow] is null, and
+ * their list doesn't say what it makes.
+ */
 internal data class BrandRow(
     val id: UUID,
     val slug: String,
     val mark: BrandMark,
     val line: String?,
     val follow: Follow?,
+    val productNames: List<String> = emptyList(),
 )
 
 /** What the page lists: the brands the learner follows, then the rest. */
@@ -103,8 +109,9 @@ fun BrandsScreen(
     val follows = viewModel { FollowViewModel(app.brands, createSavedStateHandle()) }
     val query = rememberTextFieldState()
     val scope = rememberCoroutineScope()
-    val read: Resource<*> = if (visitor) app.brands.list[language] else app.brands.followed[language]
-    val state = if (visitor) publicRows(app.brands, language) else followedRows(app.brands, language)
+    val read: Resource<*> = if (visitor) app.brands.list[BrandList(language)] else app.brands.followed[language]
+    val found = if (visitor) searchedBrands(app.brands, query, language) else FoundBrands()
+    val state = if (visitor) publicRows(app.brands, language, found) else followedRows(app.brands, language)
     val refreshing by read.isRefreshing.collectAsStateWithLifecycle()
 
     FollowVisit(follows, app.snackbars) { id ->
@@ -116,7 +123,8 @@ fun BrandsScreen(
     BrandsPage(
         state = state,
         query = query,
-        found = searchedBrands(app.brands, query, language),
+        found = found,
+        rest = if (visitor) restOf(app.brands, if (query.text.isBlank()) BrandList(language) else found.list) else null,
         saving = follows.saving,
         isRefreshing = refreshing,
         onRefresh = { scope.launch { read.refresh() } },
@@ -124,7 +132,7 @@ fun BrandsScreen(
         onOpen = { slug -> navigator.open(AppRoute.Brand(slug)) },
         onOpenFollowed = { brand ->
             if (brand.isNew) app.scope.launch { app.brands.openNews(brand.id) }
-            navigator.open(AppRoute.Brand(brand.slug))
+            navigator.open(brand.route)
         },
         onStartGoal = { navigator.open(AppRoute.StartGoal()) },
         onBack = { navigator.back() },
@@ -136,11 +144,16 @@ fun BrandsScreen(
 private fun publicRows(
     brands: BrandsStore,
     language: String,
+    found: FoundBrands,
 ): LoadState<BrandRows> {
-    val state by brands.list[language].collectShown()
+    val state by brands.list[BrandList(language)].collectShown()
     val shown = state
-    return remember(shown) {
-        shown.map { list -> BrandRows(more = list.map { BrandRow(it.id, it.slug, it.mark, it.line, follow = null) }) }
+    return remember(shown, found.brands) {
+        shown.map { page ->
+            // A search can find a brand the list hasn't reached yet.
+            val all = (page.brands + found.brands).distinctBy { it.id }
+            BrandRows(more = all.map { BrandRow(it.id, it.slug, it.mark, it.line, follow = null) })
+        }
     }
 }
 
@@ -157,7 +170,7 @@ private fun followedRows(
                 following = list.following,
                 more =
                     list.more.map { (brand, followed) ->
-                        BrandRow(brand.id, brand.slug, brand.mark, brand.line, Follow(followed, brand.needsAgreement))
+                        BrandRow(brand.id, brand.slug, brand.mark, brand.line, Follow(followed, brand.needsAgreement), brand.productNames)
                     },
             )
         }
@@ -173,11 +186,49 @@ private fun <T, R> LoadState<T>.map(transform: (T) -> R): LoadState<R> =
         LoadState.Empty -> LoadState.Empty
     }
 
-/** What the words in the field find by a product's name; [settled] once it's known for the words typed now. */
+/** What a visitor's words find, by a product's name too; [settled] once it's known for the words typed now. */
 internal data class FoundBrands(
-    val ids: Set<UUID> = emptySet(),
+    /** The search these came from; null with no words, and until the typing pauses. */
+    val list: BrandList? = null,
+    val brands: List<BrandSummary> = emptyList(),
     val settled: Boolean = true,
 )
+
+/** The part of a list still to read: it loads as the list's end shows, and a read that failed waits for the learner to try again. */
+internal class RestOfList(
+    /** Where it starts; null when nothing of the list could be read. */
+    val cursor: String?,
+    val isLoading: Boolean,
+    val failed: Boolean,
+    val load: () -> Unit,
+)
+
+/** Null when all of [list] is here, or its first read is on its way. */
+@Composable
+private fun restOf(
+    brands: BrandsStore,
+    list: BrandList?,
+): RestOfList? {
+    val scope = rememberCoroutineScope()
+    var isLoading by remember(list) { mutableStateOf(false) }
+    var failed by remember(list) { mutableStateOf(false) }
+    if (list == null) return null
+    val state by brands.list[list].collectShown()
+    if (state is LoadState.Failed) {
+        return RestOfList(cursor = null, isLoading = false, failed = true) { scope.launch { brands.list[list].refresh() } }
+    }
+    val cursor = state.value?.nextCursor ?: return null
+    return RestOfList(cursor, isLoading, failed) {
+        if (!isLoading) {
+            isLoading = true
+            failed = false
+            scope.launch {
+                failed = !brands.more(list)
+                isLoading = false
+            }
+        }
+    }
+}
 
 /** Names match as they're typed; what a product's name finds comes from the API once the typing pauses. */
 @Composable
@@ -194,8 +245,9 @@ private fun searchedBrands(
     }
     if (words.isEmpty()) return FoundBrands()
     if (searched != words) return FoundBrands(settled = false)
-    val found by brands.search[BrandSearch(searched, language)].collectShown()
-    return FoundBrands(found.value.orEmpty(), settled = found != LoadState.Idle && found != LoadState.Loading)
+    val list = BrandList(language, words)
+    val found by brands.list[list].collectShown()
+    return FoundBrands(list, found.value?.brands.orEmpty(), settled = found is LoadState.Loaded || found == LoadState.Empty)
 }
 
 @Composable
@@ -203,6 +255,7 @@ internal fun BrandsPage(
     state: LoadState<BrandRows>,
     query: TextFieldState,
     found: FoundBrands,
+    rest: RestOfList?,
     saving: Set<UUID>,
     isRefreshing: Boolean,
     onRefresh: () -> Unit,
@@ -241,7 +294,7 @@ internal fun BrandsPage(
                             if (rows == null) {
                                 item(key = "none") { NoBrands(stringResource(R.string.brands_none), onStartGoal) }
                             } else {
-                                brandRows(rows, query, found, saving, onFollow, onOpen, onOpenFollowed, onStartGoal)
+                                brandRows(rows, query, found, rest, saving, onFollow, onOpen, onOpenFollowed, onStartGoal)
                             }
                         }
                     }
@@ -255,6 +308,7 @@ private fun LazyListScope.brandRows(
     rows: BrandRows,
     query: TextFieldState,
     found: FoundBrands,
+    rest: RestOfList?,
     saving: Set<UUID>,
     onFollow: (BrandRow) -> Unit,
     onOpen: (String) -> Unit,
@@ -262,9 +316,10 @@ private fun LazyListScope.brandRows(
     onStartGoal: () -> Unit,
 ) {
     val words = query.text.trim().toString()
-    val isShown = { id: UUID, name: String -> words.isEmpty() || matchesName(words, name) || id in found.ids }
-    val following = rows.following.filter { isShown(it.id, it.name) }
-    val more = rows.more.filter { isShown(it.id, it.mark.name) }
+    val foundIds = found.brands.mapTo(HashSet()) { it.id }
+    val isShown = { name: String, products: List<String> -> words.isEmpty() || (products + name).any { matchesName(words, it) } }
+    val following = rows.following.filter { isShown(it.name, it.productNames) }
+    val more = rows.more.filter { isShown(it.mark.name, it.productNames) || it.id in foundIds }
 
     item(key = "search", contentType = "search") {
         SearchBrands(query, Modifier.padding(horizontal = pageMargin()).padding(top = 20.dp))
@@ -298,7 +353,18 @@ private fun LazyListScope.brandRows(
         }
     }
 
-    if (following.isEmpty() && more.isEmpty()) {
+    if (rest != null) {
+        item(key = "rest") {
+            LaunchedEffect(rest.cursor) { if (!rest.isLoading && !rest.failed) rest.load() }
+            LoadMoreFooter(
+                isLoading = rest.isLoading,
+                failed = rest.failed,
+                loadingLabel = stringResource(R.string.brands_loading_more),
+                failedText = stringResource(R.string.country_load_failed),
+                onRetry = rest.load,
+            )
+        }
+    } else if (following.isEmpty() && more.isEmpty()) {
         item(key = "no-match") {
             if (found.settled) {
                 NoBrands(stringResource(R.string.brands_no_match, words), onStartGoal)

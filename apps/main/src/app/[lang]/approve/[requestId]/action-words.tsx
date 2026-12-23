@@ -1,9 +1,12 @@
+import { type BrandAmounts } from "@zoonk/brand-prices/amounts";
 import { type BrandActionReview } from "@zoonk/core/brands/approvals/brand-actions";
 import { type BrandActionProblem } from "@zoonk/core/brands/approvals/define-brand-action";
 import { type BrandRole } from "@zoonk/core/brands/team/roles";
+import { type PriceLineName } from "@zoonk/learner-web/brands/plan-prices";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { formatPrice } from "@zoonk/utils/currency";
 import { formatIsoDate } from "@zoonk/utils/date-format";
+import { getLanguageNameInSentence } from "@zoonk/utils/languages";
 import { getCompanyTermsUrl } from "@zoonk/utils/url";
 import { getExtracted } from "next-intl/server";
 
@@ -14,6 +17,8 @@ type Words = {
   subject?: string;
   /** What follows from it, when the question doesn't say it all. */
   after?: React.ReactNode;
+  /** What it costs, in the lines every screen with a price uses. */
+  prices?: { amounts: BrandAmounts; lines?: readonly PriceLineName[] };
   title: string;
 };
 
@@ -39,7 +44,26 @@ async function getWordsByKind(): Promise<WordsByKind> {
 
   const price = (cents: number) => formatPrice(cents, "usd", locale);
 
+  // The page itself counts toward the limit, so lessons can use only what's beyond it.
+  const afterLimit = ({ monthCents, toCents }: { monthCents: number; toCents: number | null }) => {
+    if (toCents === null) {
+      return t("Your bill can then grow with every new learner.");
+    }
+
+    return toCents > monthCents
+      ? t("That leaves {price} for lessons. After that, new ones use each learner’s own plan.", {
+          price: price(toCents - monthCents),
+        })
+      : t("That’s your page alone, so new lessons use each learner’s own plan.");
+  };
+
   return {
+    addPageLanguage: ({ isWritten, language }) => ({
+      after: isWritten ? undefined : t("We write it from your website."),
+      title: t("Add {language} to your page?", {
+        language: getLanguageNameInSentence({ targetLanguage: language, userLanguage: locale }),
+      }),
+    }),
     cancelCompanyPlan: ({ endsAt }) => ({
       after: t("You keep it until {date}. After that, new lessons use each learner’s own plan.", {
         date: formatIsoDate({
@@ -86,11 +110,8 @@ async function getWordsByKind(): Promise<WordsByKind> {
       }[role],
     }),
     openBillingPortal: () => ({ title: t("Open your card and invoices?") }),
-    payForApplicants: ({ finishedLessonCents, newLessonAiCents }) => ({
-      after: t(
-        "You pay {lesson} for each lesson they finish, plus AI usage: about {ai} for each new lesson.",
-        { ai: price(newLessonAiCents), lesson: price(finishedLessonCents) },
-      ),
+    payForApplicants: ({ prices }) => ({
+      prices: { amounts: prices, lines: ["lesson", "ai"] },
       title: t("Pay for people who prepare for your jobs?"),
     }),
     removeMember: ({ email, name }) => ({
@@ -98,11 +119,9 @@ async function getWordsByKind(): Promise<WordsByKind> {
       subject: email,
       title: t("Remove {name} from the team?", { name }),
     }),
-    setMonthlyLimit: ({ fromCents, toCents }) => ({
-      after:
-        toCents === null
-          ? t("Your bill can then grow with every new learner.")
-          : t("At the limit, new lessons use each learner’s own plan."),
+    setMonthlyLimit: ({ fromCents, prices, toCents }) => ({
+      after: afterLimit({ monthCents: prices.month, toCents }),
+      prices: { amounts: prices },
       subject: fromCents === null ? undefined : t("Now {price}", { price: price(fromCents) }),
       title:
         toCents === null
@@ -119,16 +138,13 @@ async function getWordsByKind(): Promise<WordsByKind> {
             after: t("It applies to every tool right away."),
             title: t("Keep team-only courses and docs away from your AI tools?"),
           },
-    subscribeCompany: ({ monthlyCents, resumes }) =>
+    subscribeCompany: ({ prices, resumes }) =>
       resumes
-        ? {
-            after: t("{price} a month, as before.", { price: price(monthlyCents) }),
-            title: t("Keep your subscription?"),
-          }
+        ? { prices: { amounts: prices }, title: t("Keep your subscription?") }
         : {
             after: t.rich({
               description:
-                "Under “Subscribe for $49 a month?”, for a company's owner. <terms> is a link to what the company agrees to.",
+                "Under “Start your subscription?”, for a company's owner. <terms> is a link to what the company agrees to.",
               message:
                 "You’ll pay on the next page. By subscribing, you agree to our <terms>terms for companies</terms>.",
               values: {
@@ -144,7 +160,8 @@ async function getWordsByKind(): Promise<WordsByKind> {
                 ),
               },
             }),
-            title: t("Subscribe for {price} a month?", { price: price(monthlyCents) }),
+            prices: { amounts: prices },
+            title: t("Start your subscription?"),
           },
   };
 }
@@ -163,6 +180,7 @@ export async function getProblemWords(problem: BrandActionProblem): Promise<stri
     alreadyMember: t("They’re already on the team"),
     alreadySubscribed: t("You’re already subscribed"),
     gone: t("There’s nothing left to approve here"),
+    languageAdded: t("Your page is already in this language"),
     lastOwner: t("Make someone else an owner first"),
     unavailable: t("Subscribing isn’t open yet"),
   };

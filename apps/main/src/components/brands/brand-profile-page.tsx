@@ -17,8 +17,8 @@ import { SplitHero } from "@zoonk/ui/components/poster-hero";
 import { ChevronRightIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { BrandsSiteLink } from "./brands-link";
-import { CompanyBox } from "./company-box";
 import { CompanyScene } from "./company-scene";
+import { CompanyBox } from "./lazy-company-box";
 import "@/components/public/public-site.css";
 import "@/components/public/public-catalog.css";
 
@@ -205,9 +205,12 @@ async function CompanyHero({ brand }: { brand: BrandProfile }) {
             values: { product: brand.name },
           })
         }
-      >
-        <StartFreeNote />
-      </CompanyBox>
+        note={
+          <p className="st-note">
+            <StartFreeNote />
+          </p>
+        }
+      />
     </SplitHero>
   );
 }

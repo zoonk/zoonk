@@ -2,7 +2,7 @@
   {
     "arguments": [],
     "command": "show",
-    "description": "The company this connection works for: its page's address, languages, color, plan and the changes waiting for approval. Start here. Approving, paying, inviting people, the domain and exporting people are done by a person at the addresses in `links`; no tool does them.",
+    "description": "The company this connection works for: its page's address, languages, color, plan and the changes waiting for approval. Start here. Approving, subscribing, canceling, inviting people, the domain and exporting people are done by a person at the addresses in `links`; no tool does them.",
     "file": false,
     "method": "GET",
     "options": [],
@@ -253,7 +253,7 @@
   {
     "arguments": [],
     "command": "changes options",
-    "description": "Everything that can be changed, by model: each operation's rules, fields and an example. A lesson's screen is a Step, and its practice question an Item. Read the models you need before check_changes or propose_changes.",
+    "description": "Everything that can be changed, by model: each operation's rules, fields and an example. A lesson's screen is a Step, and its practice question an Item. Read the models you need before check_changes or propose_changes. In your company's lessons, new pictures, recordings and icons are made only once an admin asks for them, and a changed screen keeps the example box that still fits: `remark` isn't available.",
     "file": false,
     "method": "GET",
     "options": [
@@ -279,7 +279,7 @@
   {
     "arguments": [],
     "command": "changes propose",
-    "description": "Suggests changes to the company's page, products, courses, chapters, lessons, screens, documents or job openings. Nothing changes until an admin approves them with a passkey at approveAt: always give the person that link. Put everything one request needs in one call, and send a requestKey so a retry never suggests it twice.",
+    "description": "Suggests changes to the company's page, products, courses, chapters, lessons, screens, documents or job openings. Nothing changes until an admin approves them with a passkey at approveAt: always give the person that link. A new picture or recording is made only once an admin asks for it there, since it's on the company's bill. Put everything one request needs in one call, and send a requestKey so a retry never suggests it twice.",
     "file": true,
     "method": "POST",
     "options": [],
@@ -357,5 +357,59 @@
     "options": [],
     "path": "/changes/{batchId}/withdraw",
     "summary": "Take back suggestions nobody approved yet"
+  },
+  {
+    "arguments": [],
+    "command": "limit",
+    "description": "Prepares a new limit for the company's whole monthly bill, the subscription included. Nothing changes until the owner this connection belongs to approves it with a passkey at approveAt: always give them that link.",
+    "file": false,
+    "method": "POST",
+    "options": [
+      {
+        "about": "In US cents: 7500 is $75 a month. The page alone is 4900 of it, so that's the lowest and leaves nothing for lessons. 0 takes the limit away",
+        "name": "limitCents",
+        "type": "integer"
+      }
+    ],
+    "path": "/monthly-limit",
+    "summary": "Prepare a monthly limit for your bill, for an owner to approve"
+  },
+  {
+    "arguments": [],
+    "command": "openings pay",
+    "description": "Prepares paying for everyone who prepares for the company's jobs. It spends the company's money, so nothing changes until the owner this connection belongs to approves it with a passkey at approveAt: always give them that link. get_company says whether it's on; an admin turns it off in the dashboard, under Jobs.",
+    "file": false,
+    "method": "POST",
+    "options": [],
+    "path": "/openings/pay",
+    "summary": "Prepare paying for people who prepare for your jobs, for an owner to approve"
+  },
+  {
+    "arguments": [],
+    "command": "page language",
+    "description": "Prepares the company's page in one more language, which Zoonk writes from its website. Nothing changes until the person this connection belongs to approves it with a passkey at approveAt: always give them that link.",
+    "file": false,
+    "method": "POST",
+    "options": [
+      {
+        "about": "Such as es for Spanish",
+        "choices": [
+          "en",
+          "es",
+          "pt",
+          "fr",
+          "de",
+          "it",
+          "ja",
+          "ko",
+          "tr",
+          "pl"
+        ],
+        "name": "language",
+        "type": "string"
+      }
+    ],
+    "path": "/page/languages",
+    "summary": "Prepare your page in one more language, for an admin to approve"
   }
 ]

@@ -35,6 +35,14 @@ export function useSendProblem({
   const language = useAppLocale();
   const router = useRouter();
   const startError = useStartError();
+  const t = useExtracted();
+
+  const goneText = t({
+    description:
+      "When someone pressed one of the things a company suggests, and the company took it away meanwhile.",
+    message: "This one isn’t here anymore. Pick another, or write your own.",
+  });
+
   const [error, setError] = useState<GoalError | null>(null);
 
   const show = (outcome: RequestOutcome): boolean => {
@@ -46,6 +54,10 @@ export function useSendProblem({
 
     if (outcome.status === "materialUnavailable") {
       onMissing?.(outcome.sourceIds);
+    } else if (outcome.status === "gone") {
+      // Read again, the page shows what it still has, or that it's not here anymore.
+      router.refresh();
+      setError({ message: goneText, needsAccount: false });
     } else {
       setError(startError(outcome));
     }
@@ -82,18 +94,18 @@ function useSentMaterial(sent: BrandRequestView | undefined): StartAttachment[] 
   }));
 }
 
-/** The company's box, wired to its site. `sent` puts back an earlier request, to change it. */
-export function ProblemStart({
+/**
+ * A company's box, however a page draws it. A send that doesn't go keeps the words and the files.
+ * `sent` puts back an earlier request, to change it.
+ */
+export function useProblemBox({
   companySlug,
-  example,
   sent,
 }: {
   companySlug: string;
-  example: string;
   sent?: BrandRequestView;
 }) {
   const language = useAppLocale();
-  const signUpHref = useSignUpHref();
   const defaultAttached = useSentMaterial(sent);
 
   const problem = useSendProblem({
@@ -113,10 +125,26 @@ export function ProblemStart({
     },
   });
 
+  return { box, error: problem.error };
+}
+
+/** The company's box, wired to its site. */
+export function ProblemStart({
+  companySlug,
+  example,
+  sent,
+}: {
+  companySlug: string;
+  example: string;
+  sent?: BrandRequestView;
+}) {
+  const signUpHref = useSignUpHref();
+  const { box, error } = useProblemBox({ companySlug, sent });
+
   return (
     <div className="flex flex-col gap-4">
       <ProblemBox box={box} example={example} />
-      <GoalErrorAlert error={problem.error} signUpHref={signUpHref} />
+      <GoalErrorAlert error={error} signUpHref={signUpHref} />
     </div>
   );
 }

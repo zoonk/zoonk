@@ -15,16 +15,23 @@ import { isCompanyFull } from "../billing/full-bills";
 import { holdsRole } from "../team/roles";
 import { logBrandChange } from "./_utils/log-change";
 import {
-  type Submission,
+  type EditedField,
+  type SeenField,
   type SubmitRefusal,
   companyScope,
+  findChangedSince,
   needsAdmin,
   readChanges,
   readUndo,
   submitChanges,
 } from "./_utils/submit-changes";
 
-type Refusal = BrandRefusal | SubmitRefusal | { status: "subscriptionNeeded" };
+type Refusal =
+  | BrandRefusal
+  | SubmitRefusal
+  | { status: "subscriptionNeeded" }
+  /** Someone changed these since the person saw them, so nothing was written. */
+  | { fields: EditedField[]; status: "changed" };
 
 type PublishResult =
   | Refusal
@@ -81,8 +88,12 @@ async function publishOwn(actor: BrandActor, batchId: string): Promise<PublishRe
 }
 
 async function publish(
-  { action, organizationId }: { action: "publish" | "undo"; organizationId?: string },
-  read: (actor: BrandActor) => Promise<SubmitRefusal | Submission> | SubmitRefusal | Submission,
+  {
+    action,
+    organizationId,
+    seen = [],
+  }: { action: "publish" | "undo"; organizationId?: string; seen?: readonly SeenField[] },
+  read: (actor: BrandActor) => ReturnType<typeof readUndo> | ReturnType<typeof readChanges>,
 ): Promise<PublishResult> {
   const actor = await getPublisher(organizationId);
 
@@ -91,7 +102,15 @@ async function publish(
   }
 
   const submission = await read(actor);
-  const stored = "status" in submission ? submission : await submitChanges(actor, submission);
+
+  const stored =
+    "status" in submission
+      ? submission
+      : await submitChanges(actor, submission, (fixes) => {
+          const fields = findChangedSince(fixes, seen);
+          return fields.length > 0 ? { fields, status: "changed" as const } : null;
+        });
+
   const result = stored.status === "stored" ? await publishOwn(actor, stored.batchId) : stored;
 
   logBrandChange({
@@ -111,11 +130,14 @@ async function publish(
 export function publishBrandChanges({
   input,
   organizationId,
+  seen,
 }: {
   input: unknown;
   organizationId?: string;
+  /** What the person saw in the fields they changed, so nothing newer is written over. */
+  seen?: readonly SeenField[];
 }): Promise<PublishResult> {
-  return publish({ action: "publish", organizationId }, (actor) => readChanges(actor, input));
+  return publish({ action: "publish", organizationId, seen }, (actor) => readChanges(actor, input));
 }
 
 /** Puts back what a change replaced, as a new change. One made since stays, and the undo ends stale. */

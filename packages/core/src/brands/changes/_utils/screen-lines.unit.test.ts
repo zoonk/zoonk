@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { changesLine, readScreen } from "./screen-lines";
+import { changesLine, readScreen, readScreenTexts } from "./screen-lines";
 
 describe(readScreen, () => {
   it("shows an approver when only which answer is right changes", () => {
@@ -18,6 +18,19 @@ describe(readScreen, () => {
     });
 
     expect(lines.map((line) => changesLine(line))).toStrictEqual([false, true]);
+  });
+
+  it("never takes how to draw a picture for words a learner reads", () => {
+    const image = { alt: "A finished garden", prompt: "A garden at dusk, flat colors" };
+    const content = { image, text: "Send it the same day." };
+
+    expect(readScreenTexts(content).map(({ text }) => text)).toStrictEqual([
+      "Send it the same day.",
+    ]);
+
+    const { lines } = readScreen({ after: content, before: { text: "Send it soon." } });
+
+    expect(lines.map(({ after }) => after)).toStrictEqual([content.text, image.alt]);
   });
 
   it("says when something no line tells changes, even beside a line that does", () => {

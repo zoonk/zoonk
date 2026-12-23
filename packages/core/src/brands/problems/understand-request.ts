@@ -7,8 +7,9 @@ import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learne
 import { toProvenanceData } from "../../library/_utils/library-rows";
 import { type ProblemIdentityRequest } from "../../library/identity/_utils/identity-requests";
 import { getProblemIdentityKey } from "../../library/identity/kinds/problem-identity";
+import { listCompanyProducts } from "../products/list-company-products";
+import { pickProducts } from "../products/pick-products";
 import { OFFERED_PRODUCT } from "./_utils/answered-problem";
-import { loadCompanyProducts } from "./_utils/company-products";
 import { findAnsweringProblemId } from "./_utils/merged-problems";
 import { hasPersonalDetails } from "./_utils/personal-details";
 import { loadRequestFiles } from "./_utils/request-files";
@@ -21,7 +22,7 @@ const PROBLEM_LOCK_NAMESPACE = 51_886;
 
 export type RequestDraft = Pick<
   OnboardingDraft,
-  "id" | "language" | "sourceIds" | "status" | "userId"
+  "brandHoldId" | "id" | "language" | "sourceIds" | "status" | "userId"
 >;
 
 /** Internal workflow bridge: the request must have been admitted by its own person's start. */
@@ -38,10 +39,20 @@ export async function recordRequestRun({
   });
 
   return prisma.onboardingDraft.findFirst({
-    select: { id: true, language: true, sourceIds: true, status: true, userId: true },
+    select: {
+      brandHoldId: true,
+      id: true,
+      language: true,
+      sourceIds: true,
+      status: true,
+      userId: true,
+    },
     where: { id: draftId, organizationId: { not: null } },
   });
 }
+
+/** A long file says what it's about at its start, and more of it would match every product. */
+const MAX_MATCHED_CHARACTERS = 2000;
 
 /** What fits a prompt, the needs most people have first; the search finds any other. */
 const MAX_KNOWN_PROBLEMS = 150;
@@ -97,11 +108,18 @@ export async function readRequest(draftId: string): Promise<RequestReading | nul
 
   const { language, organizationId, prompt, userId } = draft;
 
-  const [products, files, problems] = await Promise.all([
-    loadCompanyProducts({ language, organizationId }),
+  const [offered, files, problems] = await Promise.all([
+    listCompanyProducts({ language, organizationId }),
     loadRequestFiles(draft),
     listKnownProblems({ language, organizationId }),
   ]);
+
+  const { described, named } = pickProducts({
+    products: offered,
+    words: [prompt, files?.text.slice(0, MAX_MATCHED_CHARACTERS) ?? ""].join("\n"),
+  });
+
+  const products = [...described, ...named];
 
   const { data, provenance } = await understandBrandNeed({
     analytics: { contentScope: "personal", distinctId: userId },
@@ -109,7 +127,11 @@ export async function readRequest(draftId: string): Promise<RequestReading | nul
     file: files?.text ?? null,
     language,
     problems: problems.map(({ title }, index) => ({ key: `N${index + 1}`, title })),
-    products: products.map(({ line, name }, index) => ({ key: `P${index + 1}`, line, name })),
+    products: products.map(({ description, line, name }, index) => ({
+      key: `P${index + 1}`,
+      line: index < described.length ? (line ?? description) : null,
+      name,
+    })),
     words: prompt,
   });
 
@@ -117,13 +139,19 @@ export async function readRequest(draftId: string): Promise<RequestReading | nul
 
   const helping = data.products.flatMap(({ key, line }) => {
     const product = products[Number(key.slice(1)) - 1];
-    return product ? [{ line, productId: product.id }] : [];
+    // One read by its name alone is shown in the company's own words.
+    return product
+      ? [{ line: line || (product.line ?? product.description), productId: product.id }]
+      : [];
   });
 
   const companyText = await loadAnswerPages({ organizationId, productIds: [], query: title });
 
   const carriesDetails = hasPersonalDetails({
-    companyText: [companyText, ...products.map(({ line, name }) => `${name} ${line}`)].join("\n"),
+    companyText: [
+      companyText,
+      ...offered.map(({ description, line, name }) => `${name} ${line ?? description}`),
+    ].join("\n"),
     names: [draft.user.name],
     personText: [
       prompt,

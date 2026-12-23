@@ -7,8 +7,12 @@ public final class BrandsStore {
   /// Public content changes rarely; pull to refresh fetches it sooner.
   private static let publicMaxAge = Duration.seconds(60 * 60)
 
-  /// Every brand, for someone without a session.
-  @ObservationIgnored public let list: Resource<[Brand]>
+  public private(set) var isLoadingMore = false
+  /// The page of `list` that didn't load.
+  private var failedCursor: String?
+
+  /// The brands anyone can open, for someone without a session. `loadMore()` adds the next page.
+  @ObservationIgnored public let list: Resource<BrandListPage>
   @ObservationIgnored public let followed: Resource<FollowedBrands>
   /// The one new thing Today shows from a followed brand; empty without one.
   @ObservationIgnored public let news: Resource<FollowedBrand>
@@ -24,7 +28,7 @@ public final class BrandsStore {
   @ObservationIgnored private var jobLists: [String: Resource<[BrandJobSummary]>] = [:]
   @ObservationIgnored private var jobs: [JobKey: Resource<BrandJob>] = [:]
   @ObservationIgnored private var profiles: [String: Resource<BrandProfile>] = [:]
-  @ObservationIgnored private var searches: [String: Resource<Set<Brand.ID>>] = [:]
+  @ObservationIgnored private var searches: [String: Resource<[Brand]>] = [:]
 
   private struct JobKey: Hashable {
     let brandSlug: String
@@ -37,8 +41,10 @@ public final class BrandsStore {
     self.language = language
     saves = LearnerSaves(cache: cache)
 
-    list = cache.resource(audience: .everyone, maxAge: Self.publicMaxAge, isEmpty: \.isEmpty) { _ in
-      try await api.list(language: language, query: nil)
+    list = cache.resource(
+      audience: .everyone, maxAge: Self.publicMaxAge, isEmpty: \.brands.isEmpty
+    ) { _ in
+      try await api.list(language: language, query: nil, cursor: nil)
     }
 
     followed = cache.resource(
@@ -58,6 +64,37 @@ public final class BrandsStore {
     ) { session in
       guard let session else { return nil }
       return try await api.sharing(token: session.bearerToken)
+    }
+  }
+
+  public var loadMoreFailed: Bool {
+    failedCursor != nil && failedCursor == list.value?.nextCursor
+  }
+
+  /// A later page that fails leaves the ones already shown.
+  public func loadMore() async {
+    guard !isLoadingMore, let cursor = list.value?.nextCursor else { return }
+
+    let revision = list.revision
+    isLoadingMore = true
+    failedCursor = nil
+    defer { isLoadingMore = false }
+
+    do {
+      let next = try await api.list(language: language, query: nil, cursor: cursor)
+
+      guard list.revision == revision else { return }
+
+      list.update { current in
+        var shown = Set(current.brands.map(\.id))
+        return BrandListPage(
+          brands: current.brands + next.brands.filter { shown.insert($0.id).inserted },
+          nextCursor: next.nextCursor)
+      }
+    } catch {
+      guard list.revision == revision, !(apiError(from: error) is CancellationError) else { return }
+
+      failedCursor = cursor
     }
   }
 
@@ -105,21 +142,22 @@ public final class BrandsStore {
 
   /// The brand as a list already showed it, so its page opens on its name and mark.
   public func known(slug: String) -> Brand? {
-    let listed = (followed.value?.brands ?? []) + (list.value ?? [])
+    let listed = (followed.value?.brands ?? []) + (list.value?.brands ?? [])
     return profile(slug: slug).value?.brand ?? listed.first { $0.slug == slug }
       ?? news.value.map(\.brand).flatMap { $0.slug == slug ? $0 : nil }
   }
 
-  /// The brands `words` finds by a product's name too, which the lists don't carry.
-  public func search(_ words: String) -> Resource<Set<Brand.ID>> {
+  /// The brands `words` finds for someone without a session: `list` carries no product names, and
+  /// may not have loaded them all.
+  public func search(_ words: String) -> Resource<[Brand]> {
     if let resource = searches[words] {
       return resource
     }
 
-    let resource: Resource<Set<Brand.ID>> = cache.resource(
+    let resource: Resource<[Brand]> = cache.resource(
       audience: .everyone, maxAge: Self.publicMaxAge
     ) { [api, language] _ in
-      Set(try await api.list(language: language, query: words).map(\.id))
+      try await api.list(language: language, query: words, cursor: nil).brands
     }
     searches[words] = resource
     return resource

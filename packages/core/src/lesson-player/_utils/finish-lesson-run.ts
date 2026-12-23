@@ -1,7 +1,7 @@
 import "server-only";
 import { type LearningEvent, type TransactionClient } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
-import { chargeFinishedLesson } from "../../brands/billing/charges";
+import { settleFinishedLesson } from "../../brands/billing/charges";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import {
   getGoalsCacheTag,
@@ -68,6 +68,17 @@ async function settleLessonStops(
   }
 
   return finishes[0] ?? null;
+}
+
+/**
+ * For a run already known to be the first in its own scope: on a company's run that counts the
+ * company's finishes alone, and the company pays only for the first anywhere.
+ */
+async function isFirstAnywhere(
+  tx: TransactionClient,
+  { organizationId, ...run }: Parameters<typeof hasFinishedLessonBefore>[1],
+): Promise<boolean> {
+  return !organizationId || !(await hasFinishedLessonBefore(tx, run));
 }
 
 type FinishLessonRunInput = {
@@ -225,11 +236,12 @@ export async function finishLessonRun({
     // A finished block settles its onboarding steps with the block; a lesson outside one, here.
     const onboarding = blockDone ? null : await settleOnboardingMissions(tx, { userId });
 
-    await chargeFinishedLesson(tx, {
+    const finished = { lessonId, organizationId: runOrganizationId, runId: run.id, userId };
+
+    await settleFinishedLesson(tx, {
+      ...finished,
       finishedAt: completedAt,
-      isReview,
-      lessonId,
-      run: currentRun,
+      isFirstEver: !isReview && (await isFirstAnywhere(tx, finished)),
     });
 
     return {

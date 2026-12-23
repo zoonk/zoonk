@@ -5,7 +5,6 @@ import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.perform
-import com.zoonk.api.models.BrandSummary
 import com.zoonk.api.models.FollowBrandInput
 import java.util.UUID
 
@@ -14,20 +13,13 @@ class LiveBrandsApi(
 ) : BrandsApi {
     private val anonymous get() = api.clients(null).brands
 
-    override suspend fun list(
-        language: String,
-        query: String?,
-    ): List<BrandSummary> =
-        unlessMissing(emptyList()) {
-            buildList {
-                var cursor: String? = null
-                do {
-                    val page = perform { anonymous.listBrands(language, cursor, PAGE_SIZE, query) }
-                    addAll(page.data)
-                    cursor = page.pagination.nextCursor?.takeIf { page.pagination.hasMore }
-                } while (cursor != null)
-            }
-        }
+    override suspend fun brands(
+        list: BrandList,
+        cursor: String?,
+    ) = unlessMissing(BrandPage(emptyList(), nextCursor = null)) {
+        val page = perform { anonymous.listBrands(list.language, cursor, PAGE_SIZE, list.words.ifEmpty { null }) }
+        BrandPage(page.data, page.pagination.nextCursor?.takeIf { page.pagination.hasMore })
+    }
 
     override suspend fun profile(
         slug: String,

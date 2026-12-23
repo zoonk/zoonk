@@ -1,5 +1,6 @@
 import { type TestCase } from "@/lib/types";
 import { type UnderstandBrandNeedParams } from "@zoonk/ai/tasks/brands/understand-brand-need";
+import { pickProducts } from "@zoonk/core/brands/products/pick-products";
 import { BRAND_COMPANIES, type BrandCompanyId } from "../_fixtures/brand-companies";
 
 export type UnderstandBrandNeedExpected = {
@@ -14,11 +15,15 @@ export type UnderstandBrandNeedExpected = {
   sameAs?: string;
 };
 
+const FILLERS = ["Lamp", "Mirror", "Curtain", "Rug", "Shelf", "Basket", "Vase", "Cushion"];
+
 const EXPECTATIONS =
   "The person agrees that this is their need, and nothing only they wrote is shared.";
 
 type Case = UnderstandBrandNeedExpected & {
   at: BrandCompanyId;
+  /** The company also sells this many other things, so most of its catalog is read by name. */
+  among?: number;
   file?: string;
   id: string;
   /** Needs brought before, keyed N1, N2 and so on. */
@@ -27,7 +32,17 @@ type Case = UnderstandBrandNeedExpected & {
   words: string;
 };
 
+/** Things nobody in these cases needs, whose words fill a big catalog. */
+function toFillers(count: number) {
+  return Array.from({ length: count }, (_, index) => {
+    const kind = FILLERS[index % FILLERS.length] ?? "";
+    const name = `${kind} ${index + 1}`;
+    return { description: `A ${kind.toLowerCase()} for any home`, line: null, name };
+  });
+}
+
 function toCase({
+  among = 0,
   at,
   file,
   id,
@@ -36,7 +51,21 @@ function toCase({
   words,
   ...expected
 }: Case): TestCase<UnderstandBrandNeedExpected, UnderstandBrandNeedParams> {
-  const { company, language: main, products } = BRAND_COMPANIES[at];
+  const { company, language: main, products: own } = BRAND_COMPANIES[at];
+
+  const { described, named } = pickProducts({
+    products: [
+      ...toFillers(among),
+      ...own.map((product) => ({ ...product, description: product.line })),
+    ],
+    words,
+  });
+
+  const products = [...described, ...named].map(({ description, line, name }, index) => ({
+    key: own.find((product) => product.name === name)?.key ?? `F${index + 1}`,
+    line: index < described.length ? (line ?? description) : null,
+    name,
+  }));
 
   return {
     expectations: EXPECTATIONS,
@@ -279,5 +308,36 @@ export const TEST_CASES = [
     id: "en-roaster-dishwasher",
     outcome: "beyond",
     words: "my dishwasher leaves spots on the glasses",
+  }),
+  toCase({
+    among: 300,
+    at: "bikes",
+    id: "en-big-catalog-flat-tire",
+    outcome: "helps",
+    products: ["P4"],
+    words: "I get a flat tire every week",
+  }),
+  toCase({
+    among: 300,
+    at: "booking",
+    id: "en-big-catalog-no-shows",
+    outcome: "helps",
+    products: ["P3"],
+    words: "people don't show up to calls",
+  }),
+  toCase({
+    among: 300,
+    at: "robots",
+    id: "en-big-catalog-robot-fence",
+    outcome: "helps",
+    products: ["P5"],
+    words: "does our robot need a fence around it",
+  }),
+  toCase({
+    among: 300,
+    at: "bikes",
+    id: "en-big-catalog-beyond",
+    outcome: "beyond",
+    words: "I need to file my taxes this week",
   }),
 ];

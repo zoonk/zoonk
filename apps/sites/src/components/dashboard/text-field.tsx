@@ -4,6 +4,7 @@ import { Input } from "@zoonk/ui/components/input";
 import { Label } from "@zoonk/ui/components/label";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { useId } from "react";
+import { TheirChange } from "./their-change";
 
 /** One thing a company's team writes: a line of its page, or a job's address. */
 export function TextField({
@@ -13,6 +14,7 @@ export function TextField({
   maxLength,
   onChange,
   placeholder,
+  theirs,
   value,
 }: {
   isAddress?: boolean;
@@ -21,6 +23,8 @@ export function TextField({
   maxLength: number;
   onChange: (value: string) => void;
   placeholder?: string;
+  /** What someone else wrote here meanwhile. */
+  theirs?: React.ComponentProps<typeof TheirChange> | false;
   value: string;
 }) {
   const id = useId();
@@ -40,6 +44,7 @@ export function TextField({
     <div className="flex flex-col gap-2">
       <Label htmlFor={id}>{label}</Label>
       {isLong ? <Textarea {...field} /> : <Input {...field} />}
+      {theirs && <TheirChange {...theirs} />}
     </div>
   );
 }

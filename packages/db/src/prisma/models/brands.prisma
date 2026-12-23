@@ -344,25 +344,28 @@ model BrandDocumentSource {
 /// `reservedMicros` holds what admitted work may still cost, and `settledMicros` what finished work
 /// cost. A company with a bill can't be deleted.
 model BrandPeriod {
-  id                  String            @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  organizationId      String            @map("organization_id") @db.Uuid
-  organization        Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  startsAt            DateTime          @map("starts_at")
-  endsAt              DateTime          @map("ends_at")
-  reservedMicros      BigInt            @default(0) @map("reserved_micros")
-  settledMicros       BigInt            @default(0) @map("settled_micros")
-  stripeInvoiceId     String?           @map("stripe_invoice_id")
-  aiInvoiceItemId     String?           @map("ai_invoice_item_id")
-  lessonInvoiceItemId String?           @map("lesson_invoice_item_id")
-  closedAt            DateTime?         @map("closed_at")
-  createdAt           DateTime          @default(now()) @map("created_at")
-  updatedAt           DateTime          @default(now()) @updatedAt @map("updated_at")
-  charges             BrandCharge[]
-  holds               BrandHold[]
-  notices             BrandBillNotice[]
+  id             String            @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String            @map("organization_id") @db.Uuid
+  organization   Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  /// The plan it's a month of. Work a plan admitted is never on another plan's bill.
+  subscriptionId String            @map("subscription_id") @db.Uuid
+  subscription   Subscription      @relation(fields: [subscriptionId], references: [id], onDelete: Restrict)
+  startsAt       DateTime          @map("starts_at")
+  endsAt         DateTime          @map("ends_at")
+  reservedMicros BigInt            @default(0) @map("reserved_micros")
+  settledMicros  BigInt            @default(0) @map("settled_micros")
+  /// When nothing more could be added to it.
+  closedAt       DateTime?         @map("closed_at")
+  /// When its invoice matched it and was sent, or it turned out to owe nothing.
+  billedAt       DateTime?         @map("billed_at")
+  createdAt      DateTime          @default(now()) @map("created_at")
+  updatedAt      DateTime          @default(now()) @updatedAt @map("updated_at")
+  charges        BrandCharge[]
+  holds          BrandHold[]
+  notices        BrandBillNotice[]
 
-  @@unique([organizationId, startsAt], name: "organizationStart")
-  @@index([closedAt, endsAt])
+  @@unique([subscriptionId, startsAt], name: "subscriptionStart")
+  @@index([organizationId, startsAt])
   @@map("brand_periods")
 }
 
@@ -391,21 +394,22 @@ model BrandBillNotice {
 /// plain ids, so the bill outlives them. Deleting an account clears the person and goal, and the
 /// person inside `workKey`.
 model BrandHold {
-  id             String      @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  id             String            @id @default(dbgenerated("uuidv7()")) @db.Uuid
   /// Names the piece of work, so a retry finds its hold instead of holding twice.
-  workKey        String      @unique @map("work_key")
-  organizationId String      @map("organization_id") @db.Uuid
-  periodId       String      @map("period_id") @db.Uuid
-  period         BrandPeriod @relation(fields: [periodId], references: [id], onDelete: Restrict)
-  userId         String?     @map("user_id") @db.Uuid
-  goalId         String?     @map("goal_id") @db.Uuid
-  lessonId       String?     @map("lesson_id") @db.Uuid
-  heldMicros     Int         @map("held_micros")
+  workKey        String            @unique @map("work_key")
+  organizationId String            @map("organization_id") @db.Uuid
+  periodId       String            @map("period_id") @db.Uuid
+  period         BrandPeriod       @relation(fields: [periodId], references: [id], onDelete: Restrict)
+  userId         String?           @map("user_id") @db.Uuid
+  goalId         String?           @map("goal_id") @db.Uuid
+  lessonId       String?           @map("lesson_id") @db.Uuid
+  heldMicros     Int               @map("held_micros")
   /// What its calls and finish cost so far; null until the first.
-  settledMicros  Int?        @map("settled_micros")
+  settledMicros  Int?              @map("settled_micros")
   /// When the work ended and gave back what it didn't use. A late call still adds to the bill.
-  settledAt      DateTime?   @map("settled_at")
-  createdAt      DateTime    @default(now()) @map("created_at")
+  settledAt      DateTime?         @map("settled_at")
+  createdAt      DateTime          @default(now()) @map("created_at")
+  drafts         OnboardingDraft[]
 
   @@index([periodId, settledAt])
   @@index([settledAt, createdAt])

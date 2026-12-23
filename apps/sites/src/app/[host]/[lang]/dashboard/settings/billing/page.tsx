@@ -9,7 +9,6 @@ import { LimitReached } from "@/components/dashboard/billing/limit-reached";
 import { LimitSetting } from "@/components/dashboard/billing/limit-setting";
 import { MonthLines, MonthTotal } from "@/components/dashboard/billing/month-bill";
 import { PaymentFailed } from "@/components/dashboard/billing/payment-failed";
-import { PlanPrices } from "@/components/dashboard/billing/plan-prices";
 import { PublicAddress } from "@/components/dashboard/billing/public-address";
 import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { SettingsPage } from "@/components/dashboard/settings/settings-page";
@@ -18,6 +17,7 @@ import { getCompanyBill } from "@zoonk/core/brands/billing/get-company-bill";
 import { isCheckoutUnsaved } from "@zoonk/core/brands/billing/settle-checkout";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { PlanPrices } from "@zoonk/learner-web/brands/plan-prices";
 import { getExtracted, getFormatter } from "next-intl/server";
 import { Suspense } from "react";
 

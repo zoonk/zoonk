@@ -36,11 +36,15 @@ function useProblemWords() {
 /** Says in a few words how the line should change. What comes back is only a draft. */
 export function AskForChange({
   line,
-  onRewritten,
+  onAsk,
   place,
 }: {
   line: string;
-  onRewritten: (text: string) => void;
+  /**
+   * Called when they ask. What it returns puts the answer in the line, or answers false when the
+   * line was written again meanwhile, so what they typed stays.
+   */
+  onAsk: () => (text: string) => boolean;
   place: LinePlace;
 }) {
   const t = useExtracted();
@@ -50,14 +54,16 @@ export function AskForChange({
   const [asking, startTransition] = useTransition();
 
   function ask() {
+    const rewrite = onAsk();
     setProblem(null);
 
     startTransition(async () => {
       const { data } = await safeAsync(() => suggestLineAction({ ...place, line, request }));
 
       if (data?.status === "ready") {
-        setRequest("");
-        onRewritten(data.text);
+        if (rewrite(data.text)) {
+          setRequest("");
+        }
       } else {
         setProblem(toWords(data?.status));
       }

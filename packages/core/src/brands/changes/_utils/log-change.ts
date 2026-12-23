@@ -8,7 +8,15 @@ export function logBrandChange({
   batchId,
   outcome,
 }: {
-  action: "approve" | "propose" | "publish" | "reject" | "resume" | "undo" | "withdraw";
+  action:
+    | "approve"
+    | "makeMedia"
+    | "propose"
+    | "publish"
+    | "reject"
+    | "resume"
+    | "undo"
+    | "withdraw";
   actor: BrandActor;
   batchId: string | null;
   outcome: string;

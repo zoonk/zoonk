@@ -1,6 +1,6 @@
 "use client";
 
-import { publishChangeAction } from "@/lib/dashboard/change-actions";
+import { publishEditAction } from "@/lib/dashboard/change-actions";
 import { type BrandProblemDetail } from "@zoonk/core/brands/problems/get-brand-problem";
 import {
   ListGroup,
@@ -13,7 +13,7 @@ import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { usePublish } from "../use-publish";
 
-function SeparateProblem({ problemId }: { problemId: string }) {
+function SeparateProblem({ from, problemId }: { from: string; problemId: string }) {
   const t = useExtracted();
   const { publish, publishing } = usePublish();
 
@@ -25,10 +25,11 @@ function SeparateProblem({ problemId }: { problemId: string }) {
         publish({
           message: t({ description: "Two problems no longer count as one.", message: "Separated" }),
           save: () =>
-            publishChangeAction({
+            publishEditAction({
               id: problemId,
               model: "BrandProblem",
               set: { mergedIntoId: null },
+              was: { mergedIntoId: from },
             }),
         })
       }
@@ -42,11 +43,14 @@ function SeparateProblem({ problemId }: { problemId: string }) {
 
 function ProblemRow({
   canEdit,
+  from,
   linkTo,
   separates,
   title,
 }: {
   canEdit: boolean;
+  /** The problem it leaves. */
+  from: string;
   linkTo: string;
   /** The problem that leaves. */
   separates: string;
@@ -54,7 +58,7 @@ function ProblemRow({
 }) {
   return (
     <ListRowLinkWithAction
-      action={canEdit && <SeparateProblem problemId={separates} />}
+      action={canEdit && <SeparateProblem from={from} problemId={separates} />}
       href={`/dashboard/problems/${linkTo}`}
     >
       <ListRowContent>
@@ -82,6 +86,7 @@ export function MergedProblems({
           <ListGroup>
             <ProblemRow
               canEdit={canEdit}
+              from={mergedInto.id}
               linkTo={mergedInto.id}
               separates={id}
               title={mergedInto.title}
@@ -96,6 +101,7 @@ export function MergedProblems({
             {merged.map((part) => (
               <ProblemRow
                 canEdit={canEdit}
+                from={id}
                 key={part.id}
                 linkTo={part.id}
                 separates={part.id}

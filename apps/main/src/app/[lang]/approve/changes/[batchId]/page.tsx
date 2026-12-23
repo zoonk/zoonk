@@ -6,10 +6,13 @@ import {
   ReviewReason,
   ReviewedChanges,
   getReviewTitle,
+  isMakingMedia,
+  listNeeded,
 } from "@zoonk/learner-web/brands/reviewed-changes";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { loginHref } from "@zoonk/learner-web/lib/auth/login-href";
+import { RefreshUntilReady } from "@zoonk/learner-web/lib/http/refresh-until-ready";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
 import { type Metadata } from "next";
@@ -18,6 +21,7 @@ import { Suspense } from "react";
 import { ApprovalHeading, ApprovalSkeleton } from "../../_components/approval-heading";
 import { MissingApproval } from "../../_components/missing-approval";
 import { ChangeDecision } from "./change-decision";
+import { MakeMedia } from "./make-media";
 
 type Props = PageProps<"/[lang]/approve/changes/[batchId]">;
 
@@ -41,7 +45,10 @@ async function Review({ params }: Props) {
 
   const [t, title] = await Promise.all([getExtracted(), getReviewTitle(review)]);
 
-  const { canApprove, company, finishing, hasPasskey } = review;
+  const { canApprove, company, finishing, hasPasskey, limitReached } = review;
+  const canDecide = canApprove && (review.waitingIds.length > 0 || finishing);
+  const needs = listNeeded(review);
+  const isMaking = isMakingMedia(review);
 
   const content = (
     <>
@@ -50,12 +57,24 @@ async function Review({ params }: Props) {
         <ReviewReason {...review} />
       </ApprovalHeading>
       <ReviewedChanges {...review} />
+      {canApprove && needs.length > 0 && (
+        <MakeMedia
+          count={needs.length}
+          isMain={!canDecide}
+          onlyPictures={needs.every(({ kind }) => kind === "picture")}
+          target={{ batchId, organizationId: review.organizationId }}
+        />
+      )}
+      {isMaking && limitReached && (
+        <p>{t("Your monthly limit is full. The pictures wait until it’s raised.")}</p>
+      )}
+      {isMaking && !limitReached && <RefreshUntilReady again={t("Check again")} />}
     </>
   );
 
   return (
     <AccountFrame className="max-w-134" person={session.user}>
-      {canApprove && (review.waitingIds.length > 0 || finishing) ? (
+      {canDecide ? (
         <ChangeDecision
           cancelHref={review.returnTo}
           hasPasskey={hasPasskey}

@@ -5,6 +5,7 @@ import {
   type GoalLimit,
   type StartUnderstandingOutcome,
 } from "@zoonk/learn/onboarding/onboarding-actions";
+import { httpStatus } from "@zoonk/utils/http-status";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { updateTag } from "next/cache";
 import { type LearnerApiResponse } from "../lib/api/learner-api";
@@ -21,7 +22,8 @@ export type PlanOutcome =
   | ({ status: "limitReached" } & GoalLimit)
   | { status: "failed" }
   | { companySlug: string; status: "consentNeeded" }
-  | { goalId: string; status: "started" };
+  | { goalId: string; status: "started" }
+  | { status: "gone" };
 
 /** What the API's error says beside its code. */
 export function readErrorDetails(body: unknown) {
@@ -61,6 +63,10 @@ export async function readPlanOutcome(response: LearnerApiResponse): Promise<Pla
 
     const goalId = getString(response.json, "goalId");
     return goalId ? { goalId, status: "started" } : { status: "failed" };
+  }
+
+  if (response.status === httpStatus.notFound) {
+    return { status: "gone" };
   }
 
   const { code, details } = readErrorDetails(response.json);

@@ -26823,7 +26823,7 @@
     },
     "/brands/{brandSlug}/requests": {
       "post": {
-        "description": "Saves what a person brings to a company's page, words, files or a problem the page suggests, and starts reading it (202): stream GET /generations/{generationId}/events, then read the request again. A suggested problem is understood at once (201), with nothing charged. The same words and files sent again while they're being read answer with that request, read once. A page nobody has claimed needs its `previewKey`; one that was taken down, or of another company than the site's, answers 404. Reading is one of the person's small AI calls. Guests can call it.",
+        "description": "Saves what a person brings to a company's page, words, files or a problem the page suggests, and starts reading it (202): stream GET /generations/{generationId}/events, then read the request again. A suggested problem is understood at once (201), with nothing charged. The same words and files sent again while they're being read answer with that request, read once. A page nobody has claimed answers only from its own site, opened with its private link; from anywhere else, once taken down, or for another company than the site's, it answers 404. Reading is one of the person's small AI calls. Guests can call it.",
         "operationId": "createBrandRequest",
         "security": [
           {
@@ -33509,11 +33509,6 @@
             "minLength": 1,
             "maxLength": 10,
             "description": "The person's app language. One the company doesn't offer gets its main one"
-          },
-          "previewKey": {
-            "description": "The private link's key, which opens a page nobody has claimed",
-            "type": "string",
-            "maxLength": 200
           },
           "problemId": {
             "description": "A problem the page suggests, understood at once with nothing read",
@@ -68257,6 +68252,13 @@
                 "$ref": "#/components/schemas/BrandNews"
               }
             ]
+          },
+          "productNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "What it makes, so a search on this list finds it by a product's name too"
           }
         },
         "required": [
@@ -68269,7 +68271,8 @@
           "name",
           "slug",
           "isNew",
-          "news"
+          "news",
+          "productNames"
         ]
       },
       "BrandNews": {
@@ -68277,13 +68280,14 @@
         "properties": {
           "courseId": {
             "nullable": true,
-            "description": "The course that teaches it, or null for a release no course teaches yet",
+            "description": "The course that teaches it, which its row opens, or null for a release no course teaches yet: the row then opens the brand",
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "courseSlug": {
             "nullable": true,
+            "description": "Its course's address, under the brand's `slug`",
             "type": "string"
           },
           "publishedAt": {
@@ -68342,6 +68346,13 @@
           "needsAgreement": {
             "type": "boolean",
             "description": "Following it shares the person's name and email with the company, which they haven't accepted yet. Following then needs `agreed`"
+          },
+          "productNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "What it makes, so a search on this list finds it by a product's name too"
           }
         },
         "required": [
@@ -68353,7 +68364,8 @@
           "logo",
           "name",
           "slug",
-          "needsAgreement"
+          "needsAgreement",
+          "productNames"
         ]
       },
       "FollowedBrandNews": {

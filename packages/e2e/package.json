@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./attach-file": "./src/attach-file.ts",
     "./base.config": "./src/base.config.ts",
     "./e2e-data": "./src/e2e-data.ts",
     "./fixtures": "./src/fixtures.ts",

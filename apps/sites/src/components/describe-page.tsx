@@ -27,18 +27,18 @@ export function DescribePage() {
       setFailure(null);
       const { status } = await describePageAction(sent);
 
-      if (status === "limited") {
-        setFailure("limited");
-        return;
+      if (status === "accepted") {
+        router.refresh();
+      } else {
+        setFailure(status === "limited" ? "limited" : "failed");
       }
-
-      router.refresh();
     },
   });
 
   return (
     <div className="flex flex-col gap-4">
       <ComposerBox
+        defaultValue={box.defaultValue}
         example={t({
           description:
             "Example in the box where someone tells us in one sentence what their company does, after “We”.",

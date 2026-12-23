@@ -121,24 +121,25 @@ function toMedia(fix: PreparedFix, skipsMarks: boolean): ContentFixMedia {
 }
 
 /**
- * Stores a prepared batch for review and owes the media it needs. `skipsMarks` leaves an edited
- * screen without a new example box, so a person's own edit never waits for a model.
+ * Stores a prepared batch for review and owes the media it needs. A company's edited screen gets no
+ * new example box, so a text edit never waits for a model or costs anything.
  */
 export async function storeBatch<Refused = never>({
   admit,
   batch,
+  needsYes = false,
   proposer,
   requestKey,
   scope,
-  skipsMarks = false,
 }: {
   /** Runs first in the same transaction; anything it returns is answered instead of storing. */
   admit?: (tx: TransactionClient) => Promise<Refused | null>;
   batch: readonly PreparedProposal[];
+  /** The media waits for someone on the company's team to ask for it (`makeProposedMedia`). */
+  needsYes?: boolean;
   proposer: FixProposer;
   requestKey?: string;
   scope: FixScope;
-  skipsMarks?: boolean;
 }): Promise<Refused | { batchId: string; fixes: ContentFix[] }> {
   const batchId = randomUUID();
   const now = new Date();
@@ -152,7 +153,8 @@ export async function storeBatch<Refused = never>({
 
     const created = await tx.contentFix.createManyAndReturn({
       data: batch.map(({ fix, proposal }, index) => {
-        const media = toMedia(fix, skipsMarks);
+        const media = toMedia(fix, scope.kind === "company");
+        const isOwed = media.some(({ result }) => result === null);
 
         return {
           ...ofScope(scope),
@@ -161,7 +163,8 @@ export async function storeBatch<Refused = never>({
           effects: fix.effects,
           feedbackId: proposal.feedbackId,
           media,
-          mediaOwedAt: media.some(({ result }) => result === null) ? now : null,
+          mediaOwedAt: isOwed ? now : null,
+          mediaUnconfirmed: isOwed && needsYes,
           proposerClientId: proposer.clientId,
           proposerId: proposer.userId,
           reason: proposal.reason,
@@ -177,7 +180,7 @@ export async function storeBatch<Refused = never>({
       await oweFollowUps({
         db: tx,
         followUps: created.flatMap((fix) =>
-          fix.mediaOwedAt
+          fix.mediaOwedAt && !fix.mediaUnconfirmed
             ? [{ input: { fixId: fix.id }, kind: "prepareContentFixMedia" as const }]
             : [],
         ),

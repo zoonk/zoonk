@@ -1,13 +1,16 @@
+import { setTimeout as sleep } from "node:timers/promises";
 import { prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
-import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
+import { asAnotherRequest } from "@zoonk/testing/one-connection-per-transaction";
+import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getBillPeriod, setAiPrice } from "../../_test-utils/company-learner";
-import { companyEvent, createFakeStripe } from "../../_test-utils/fake-stripe";
+import { companyEvent, createFakeStripe, paidNow } from "../../_test-utils/fake-stripe";
 import { getMemberSession } from "../../users/get-session";
 import { removeBrandPage } from "../pages/manage";
 import { findBrandSubscription } from "../sites/subscription";
 import { claimBillNotices } from "./bill-notices";
+import { listPeriodsToBill } from "./bill-period";
 import { chargeHold } from "./charges";
 import {
   handleCompanyEvent,
@@ -16,6 +19,7 @@ import {
 } from "./handle-company-event";
 import { holdCompanyWork } from "./hold-company-work";
 import { placeHolds } from "./holds";
+import { saveCompanySubscription } from "./save-company-subscription";
 import { isCheckoutUnsaved, settleCheckout } from "./settle-checkout";
 import { cancelCompanyPlan, subscribeCompany } from "./subscribe-company";
 
@@ -153,7 +157,10 @@ describe("a company's invoices", () => {
     stripe.client = fake.client;
   });
 
-  afterEach(() => vi.unstubAllEnvs());
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+  });
 
   it("adds a month's usage to the renewal once, however often and in whatever order we hear", async () => {
     const { organizationId, subscriptionId } = await subscribedCompany();
@@ -196,6 +203,7 @@ describe("a company's invoices", () => {
 
     expect(hold.periodId).toBe(next.id);
     expect(next).toMatchObject({ closedAt: null, settledMicros: 10_000n });
+    await expect(listPeriodsToBill(organizationId)).resolves.toStrictEqual([]);
   });
 
   it("finishes a renewal that stopped after Stripe took one line", async () => {
@@ -229,6 +237,73 @@ describe("a company's invoices", () => {
     expect(linesOf(renewal.id)).toStrictEqual([BOTH_LINES[0]]);
     expect(own).toMatchObject([{ status: "open" }]);
     expect(linesOf(own[0]!.id)).toStrictEqual([BOTH_LINES[1]]);
+  });
+
+  it("never puts what a plan that ended left running on the company's next plan", async () => {
+    const { customer, organizationId, subscriptionId } = await subscribedCompany();
+    await use({ key: "first", micros: 389_999, organizationId });
+
+    const late = await prisma.brandHold.findFirstOrThrow({
+      where: { organizationId, settledAt: null },
+    });
+
+    await fake.client.subscriptions.cancel(subscriptionId);
+    await reconcileCompanyBill(organizationId);
+
+    vi.useFakeTimers({ now: Date.now() + MS_PER_HOUR, toFake: ["Date"] });
+    const next = fake.addSubscription({ customer, organizationId, startsAt: new Date() });
+    await handleCompanyEvent(companyEvent("checkout.session", next.id));
+
+    await prisma.$transaction((tx) =>
+      chargeHold(tx, {
+        holdId: late.id,
+        kind: "ai",
+        micros: 30_000,
+        occurredAt: new Date(),
+        sourceKey: "late",
+      }),
+    );
+
+    await expect(getBillPeriod(organizationId)).resolves.toMatchObject({
+      closedAt: null,
+      reservedMicros: 0n,
+      settledMicros: 0n,
+    });
+
+    await expect(
+      prisma.brandHold.count({ where: { organizationId, settledAt: null } }),
+    ).resolves.toBe(0);
+  });
+
+  it("finishes the last invoice after Stripe took it and its answer got lost", async () => {
+    const { organizationId, subscriptionId } = await subscribedCompany();
+    await use({ key: "first", micros: 389_999, organizationId });
+    await fake.client.subscriptions.cancel(subscriptionId);
+
+    const { create } = fake.client.invoices;
+
+    fake.client.invoices.create = async (input, options) => {
+      await create(input, options);
+      throw new Error("socket hang up");
+    };
+
+    await expect(reconcileCompanyBill(organizationId)).rejects.toThrow("socket hang up");
+
+    fake.client.invoices.create = create;
+    const own = () => fake.rows.invoices.filter((invoice) => invoice.metadata.periodId);
+
+    // Until its lines are there, Stripe can't collect it.
+    expect(own()).toMatchObject([{ auto_advance: false, status: "draft" }]);
+
+    // Someone closes it by hand meanwhile.
+    fake.set("invoices", own()[0]!.id, { status: "void" });
+    await reconcileCompanyBill(organizationId);
+    fake.forgetKeys();
+    await reconcileCompanyBill(organizationId);
+
+    expect(own()).toMatchObject([{ status: "void" }, { auto_advance: true, status: "open" }]);
+    expect(linesOf(own()[1]!.id)).toStrictEqual(BOTH_LINES);
+    expect(fake.rows.items).toHaveLength(2);
   });
 
   it("sends one last invoice when the plan ends", async () => {
@@ -318,6 +393,53 @@ describe("a company's invoices", () => {
 
     await expect(findPlan(late.id)).resolves.toMatchObject({ status: "canceled" });
     expect(fake.rows.refunds).toHaveLength(1);
+  });
+
+  it("gives back a renewal paid after the page was taken down, and keeps what was used", async () => {
+    const { organizationId, subscriptionId } = await subscribedCompany(DAYS_IN_MONTH);
+    await use({ key: "first", micros: 389_999, organizationId });
+
+    const renewal = fake.renew(subscriptionId);
+    fake.set("invoices", renewal.id, { payments: { data: [] } });
+    const event = companyEvent("invoice", subscriptionId);
+    await handleCompanyEvent(event);
+
+    expect(linesOf(renewal.id)).toStrictEqual(BOTH_LINES);
+
+    fake.set("invoices", renewal.id, { status: "open" });
+    await removeBrandPage({ organizationId });
+
+    await expect(findPlan(subscriptionId)).resolves.toMatchObject({ status: "canceled" });
+    expect(fake.rows.refunds).toHaveLength(0);
+
+    // The bank says yes only now: a month at $49, with 48 cents used before.
+    fake.set("invoices", renewal.id, { payments: { data: [paidNow(4948)] }, status: "paid" });
+    await handleCompanyEvent(event);
+    fake.forgetKeys();
+    await handleCompanyEvent(event);
+    await reconcileCompanyBill(organizationId);
+
+    expect(fake.rows.refunds).toMatchObject([{ amount: 4900 }]);
+  });
+
+  it("keeps a cancellation when an older look at Stripe is saved after it", async () => {
+    const { subscriptionId } = await subscribedCompany();
+    const { retrieve } = fake.client.subscriptions;
+    const newer: Promise<unknown>[] = [];
+
+    fake.client.subscriptions.retrieve = async (id) => {
+      const older = await retrieve(id);
+      fake.client.subscriptions.retrieve = retrieve;
+      fake.set("subscriptions", id, { cancel_at_period_end: true });
+      newer.push(asAnotherRequest(() => saveCompanySubscription(id)));
+      await Promise.race([newer[0], sleep(200)]);
+      return older;
+    };
+
+    await saveCompanySubscription(subscriptionId);
+    await Promise.all(newer);
+
+    await expect(findPlan(subscriptionId)).resolves.toMatchObject({ cancelAtPeriodEnd: true });
   });
 
   it("keeps paying for a week after a failed renewal, and tells the owners once", async () => {

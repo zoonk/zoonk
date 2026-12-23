@@ -75,6 +75,8 @@ type SponsoredClaim = {
   kind: UsageKind;
   now: Date;
   preparing?: boolean;
+  /** What a run the claim starts is expected to cost, when that's more than a single call. */
+  runCostMicros?: number;
   subject?: ClaimSubject;
   targetId: string;
   transaction: TransactionClient;
@@ -112,6 +114,7 @@ export function listHoldAsks({
   generated,
   kind,
   preparing = false,
+  runCostMicros,
   sponsor,
   targetId,
   userId,
@@ -119,10 +122,16 @@ export function listHoldAsks({
   generated: boolean;
   kind: UsageKind;
   preparing?: boolean;
+  runCostMicros?: number;
   sponsor: Pick<Sponsor, "billsFinish">;
   targetId: string;
   userId: string;
 }): HoldAsk[] {
+  if (runCostMicros !== undefined) {
+    const micros = Math.ceil(runCostMicros * (readAiPrice() ?? 0));
+    return [{ id: `${kind}:${targetId}`, micros, work: "system" }];
+  }
+
   const micros = getAiMicros({ generated, kind });
 
   return [
@@ -170,7 +179,15 @@ export async function admitSponsor(claim: SponsoredClaim): Promise<AdmittedSpons
     return null;
   }
 
-  const asks = listHoldAsks({ generated, kind, preparing, sponsor, targetId, userId });
+  const asks = listHoldAsks({
+    generated,
+    kind,
+    preparing,
+    runCostMicros: claim.runCostMicros,
+    sponsor,
+    targetId,
+    userId,
+  });
 
   const held = await placeHolds(transaction, {
     asks,

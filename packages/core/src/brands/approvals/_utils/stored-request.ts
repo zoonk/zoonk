@@ -20,6 +20,8 @@ const requestSchema = z.object({
       (kind) => typeof kind === "string" && Object.hasOwn(BRAND_ACTIONS, kind),
     ),
   }),
+  /** The tool that prepared it; absent for a person's own press. */
+  clientId: z.string().optional(),
   organizationId: z.string(),
   returnTo: z.string().optional(),
   status: z.enum(["waiting", "running", "done"]),

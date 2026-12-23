@@ -1,5 +1,5 @@
 import "server-only";
-import { BRAND_PRICES } from "@zoonk/brand-prices/amounts";
+import { getBrandAmounts } from "@zoonk/brand-prices/amounts";
 import { prisma } from "@zoonk/db";
 import { z } from "zod";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
@@ -19,14 +19,7 @@ async function savePaying(organizationId: string, paysJobPrep: boolean): Promise
  */
 export const payForApplicants = defineBrandAction({
   input: z.strictObject({}),
-  read: () =>
-    Promise.resolve({
-      details: {
-        finishedLessonCents: BRAND_PRICES.finishedLesson,
-        newLessonAiCents: BRAND_PRICES.newLessonAi,
-      },
-      status: "ready" as const,
-    }),
+  read: () => Promise.resolve({ details: { prices: getBrandAmounts() }, status: "ready" as const }),
   returnPath: DASHBOARD_PATHS.jobs,
   role: "owner",
   async run({ organizationId }) {
