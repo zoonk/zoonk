@@ -10,4 +10,4 @@ One file in `cards/<country>/` holds everything we know about one law or rule on
 - A line is `lesson` only when a screen may teach it. What needs somebody in the room is `person`, with who may do it.
 - When a real law doesn't fit, change the format and every card in the same change.
 - Texts that several cards of a country share live in its `texts.ts`.
-- `pnpm --filter @zoonk/core requirements:links` opens every official address. Run it after adding or changing one.
+- `pnpm --filter @zoonk/core requirements:links` opens every official address. Run it after adding or changing one, and open by hand those that ask for a browser.

@@ -3,21 +3,41 @@ import { requirements } from "../src/requirements/requirements";
 
 const REQUEST_TIMEOUT_MS = 60_000;
 
-/** Several governments refuse a client that doesn't look like a browser. */
-const BROWSER =
-  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36";
+/** Several governments refuse a client that doesn't look like a browser, and others one that claims to be. */
+const USER_AGENTS = [
+  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36",
+  "curl/8.7.1",
+];
 
-async function openPage(url: string) {
+/** What a site answers when it wants a person: the page may be there, and a script can't tell. */
+const WANTS_A_PERSON: ReadonlySet<number | undefined> = new Set([202, 403]);
+
+async function requestPage(url: string, userAgent: string) {
   const { data: response, error } = await safeAsync(() =>
     fetch(url, {
-      headers: { "user-agent": BROWSER },
+      headers: { "user-agent": userAgent },
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     }),
   );
 
   await response?.body?.cancel();
 
-  return { answered: response?.ok === true, status: error?.message ?? response?.status, url };
+  return { error, status: response?.status };
+}
+
+async function openPage(url: string) {
+  const answers = await Promise.all(USER_AGENTS.map((userAgent) => requestPage(url, userAgent)));
+
+  if (answers.some(({ status }) => status === 200)) {
+    return { answered: true, status: "200", url };
+  }
+
+  if (answers.some(({ status }) => WANTS_A_PERSON.has(status))) {
+    return { answered: true, status: "open it in a browser", url };
+  }
+
+  const [first] = answers;
+  return { answered: false, status: first?.error?.message ?? first?.status, url };
 }
 
 const urls = new Set(requirements.flatMap(({ texts }) => texts.map(({ url }) => url)));
