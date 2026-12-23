@@ -1,12 +1,32 @@
 import { CompanyRootPage } from "@/components/app/company-page";
 import { EmptyPlace } from "@/components/app/empty-place";
+import { DueDay } from "@/components/practice/due-day";
+import { GoalMark } from "@/components/practice/practice-parts";
+import { getCompanyPath } from "@/lib/company-paths";
 import { getMyPlace } from "@/lib/my-company";
-import { MessagesSquareIcon } from "lucide-react";
+import { getMyPractices, getMyShown, getShownToMe } from "@/lib/my-practice";
+import {
+  ListGroup,
+  ListRowContent,
+  ListRowDescription,
+  ListRowIcon,
+  ListRowLeading,
+  ListRowLink,
+  ListRowTitle,
+  ListRowTrailing,
+} from "@zoonk/learn/_components/list-group";
+import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
+import { RowChevron } from "@zoonk/ui/components/row-chevron";
+import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { getIsoDay } from "@zoonk/utils/calendar-day";
+import { MessageCircleIcon, MessagesSquareIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/practice">;
+type Found = Extract<Awaited<ReturnType<typeof getMyPractices>>, { status: "ready" }>["data"];
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
@@ -19,9 +39,167 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-async function Practice({ params }: Pick<Props, "params">) {
-  const [t] = await Promise.all([getExtracted(), getMyPlace({ params, place: "practice" })]);
-  return <EmptyPlace icon={MessagesSquareIcon} title={t("Nothing to practice yet")} />;
+async function Given({ company, given }: { company: string; given: Found["given"] }) {
+  const t = await getExtracted();
+  const givers = Map.groupBy(given, ({ givenBy }) => givenBy);
+
+  return [...givers].map(([giver, practices]) => (
+    <PageSection key={giver ?? ""}>
+      <PageSectionTitle>
+        {giver ? t("From {name}", { name: giver }) : t("For you")}
+      </PageSectionTitle>
+      <ListGroup>
+        {practices.map(({ dueOn, person, situationId, title, workId }) => (
+          <ListRowLink
+            end={
+              <ListRowTrailing>
+                {dueOn && <DueDay isoDate={getIsoDay({ now: dueOn, timeZone: "UTC" })} />}
+                <RowChevron />
+              </ListRowTrailing>
+            }
+            href={getCompanyPath(company, `/practice/${situationId}?work=${workId}`)}
+            key={workId}
+          >
+            <ListRowLeading>
+              <PersonAvatar person={person} />
+            </ListRowLeading>
+            <ListRowContent>
+              <ListRowTitle>{title}</ListRowTitle>
+              <ListRowDescription>{person.name}</ListRowDescription>
+            </ListRowContent>
+          </ListRowLink>
+        ))}
+      </ListGroup>
+    </PageSection>
+  ));
+}
+
+type ShownRow = { answered: boolean; href: string; id: string; name: string; title: string };
+
+async function ShownRows({ rows, title }: { rows: ShownRow[]; title: string }) {
+  const t = await getExtracted();
+
+  return (
+    rows.length > 0 && (
+      <PageSection>
+        <PageSectionTitle>{title}</PageSectionTitle>
+        <ListGroup>
+          {rows.map((row) => (
+            <ListRowLink
+              end={
+                <ListRowTrailing>
+                  {row.answered && t("Answered")}
+                  <RowChevron />
+                </ListRowTrailing>
+              }
+              href={row.href}
+              key={row.id}
+            >
+              <ListRowLeading>
+                <PersonAvatar person={row} />
+              </ListRowLeading>
+              <ListRowContent>
+                <ListRowTitle>{row.title}</ListRowTitle>
+                <ListRowDescription>{row.name}</ListRowDescription>
+              </ListRowContent>
+            </ListRowLink>
+          ))}
+        </ListGroup>
+      </PageSection>
+    )
+  );
+}
+
+/** What this person is showing, and what others chose to show them. */
+async function Shown({ company }: { company: string }) {
+  const [t, mine, toMe] = await Promise.all([
+    getExtracted(),
+    getMyShown(company),
+    getShownToMe(company),
+  ]);
+
+  const shownToMe = toMe.status === "ready" ? toMe.data.shown : [];
+  const shownByMe = mine.status === "ready" ? mine.data.shown : [];
+
+  return (
+    <>
+      <ShownRows
+        rows={shownToMe.map(({ by, id, isAnswered, title }) => ({
+          answered: isAnswered,
+          href: getCompanyPath(company, `/practice/to-me/${id}`),
+          id,
+          name: by,
+          title,
+        }))}
+        title={t("Shown to you")}
+      />
+      <ShownRows
+        rows={shownByMe.map(({ answer, id, to, words }) => ({
+          answered: answer !== null,
+          href: getCompanyPath(company, `/practice/shown/${id}`),
+          id,
+          name: to,
+          title: words.title,
+        }))}
+        title={t("You’re showing")}
+      />
+    </>
+  );
+}
+
+async function Practices({ params }: Pick<Props, "params">) {
+  const [t, company] = await Promise.all([
+    getExtracted(),
+    getMyPlace({ params, place: "practice" }),
+  ]);
+
+  const found = await getMyPractices(company.address);
+  const { given, open } = found.status === "ready" ? found.data : { given: [], open: [] };
+
+  return (
+    <>
+      {given.length === 0 && open.length === 0 && (
+        <EmptyPlace icon={MessagesSquareIcon} title={t("Nothing to practice yet")} />
+      )}
+      <Given company={company.address} given={given} />
+      {open.length > 0 && (
+        <PageSection>
+          <PageSectionTitle>{t("Whenever you like")}</PageSectionTitle>
+          <ListGroup>
+            {open.map(({ id, isDone, title }) => (
+              <ListRowLink
+                end={
+                  <ListRowTrailing>
+                    <GoalMark isDone={isDone} label={isDone ? t("Practiced") : t("Not yet")} />
+                  </ListRowTrailing>
+                }
+                href={getCompanyPath(company.address, `/practice/${id}`)}
+                key={id}
+              >
+                <ListRowIcon>
+                  <MessageCircleIcon />
+                </ListRowIcon>
+                <ListRowContent>
+                  <ListRowTitle>{title}</ListRowTitle>
+                </ListRowContent>
+              </ListRowLink>
+            ))}
+          </ListGroup>
+        </PageSection>
+      )}
+      <Shown company={company.address} />
+    </>
+  );
+}
+
+function PracticesSkeleton() {
+  return (
+    <div className="flex flex-col gap-5">
+      {["w-2/5", "w-3/5", "w-1/2"].map((width) => (
+        <Skeleton className={`h-5 ${width}`} key={width} />
+      ))}
+    </div>
+  );
 }
 
 export default async function PracticePage({ params }: Props) {
@@ -34,8 +212,8 @@ export default async function PracticePage({ params }: Props) {
         message: "Practice",
       })}
     >
-      <Suspense fallback={null}>
-        <Practice params={params} />
+      <Suspense fallback={<PracticesSkeleton />}>
+        <Practices params={params} />
       </Suspense>
     </CompanyRootPage>
   );
