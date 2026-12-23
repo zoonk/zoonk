@@ -15,6 +15,7 @@ import {
   writeSchool,
 } from "../seed/write-school";
 import { SCHOOL_SESSION_HEADER, digestToken } from "../sessions/school-session-token";
+import { type GivenPlace, giveSchoolLesson, writeSchoolCourse } from "./seeded-lesson";
 
 const FAR = new Date("2099-01-01");
 
@@ -81,6 +82,7 @@ export type WorldPlace = {
   classId: string;
   classSubjectId: string;
   enrollmentId: string;
+  given: GivenPlace;
   personId: string;
   schoolId: string;
 };
@@ -93,7 +95,7 @@ function toPlace({
   className: string;
   key: string;
   student: readonly [string, string];
-}): WorldPlace {
+}): Omit<WorldPlace, "given"> {
   return {
     classId: seededClassId(key, className),
     classSubjectId: seededSubjectId(key, { name: className, subject: "math" }),
@@ -253,23 +255,38 @@ export async function makeSchoolWorld() {
     staff: [{ ...STAFF.principal, email: accounts.practicePrincipal.email }],
   });
 
-  const placeOf = (key: string) => toPlace({ className: "6A", key, student: AVA });
-  const home = placeOf(keys.home);
+  const course = await writeSchoolCourse();
+
+  const giveIn = async (place: ReturnType<typeof toPlace>): Promise<WorldPlace> => ({
+    ...place,
+    given: await giveSchoolLesson(place, course),
+  });
+
+  const placeOf = (key: string) => giveIn(toPlace({ className: "6A", key, student: AVA }));
+
+  const [home, homeElsewhere, practice, sibling, stranger] = await Promise.all([
+    placeOf(keys.home),
+    giveIn(toPlace({ className: "7B", key: keys.home, student: NOAH })),
+    placeOf(keys.practice),
+    placeOf(keys.sibling),
+    placeOf(keys.stranger),
+  ]);
 
   return {
     accounts,
+    course,
     home,
     /** Another class and another child of the same school. */
-    homeElsewhere: toPlace({ className: "7B", key: keys.home, student: NOAH }),
-    practice: placeOf(keys.practice),
-    sibling: placeOf(keys.sibling),
+    homeElsewhere,
+    practice,
+    sibling,
     /** Signs in as one of the first school's people. */
     signIn: (persona: Persona) =>
       persona === "student"
         ? signInWithSchoolSession({ personId: home.personId, schoolId: home.schoolId })
         : signInToSchool(accounts[persona]),
     staffId: (persona: keyof typeof STAFF) => seededPersonId(keys.home, STAFF[persona].name),
-    stranger: placeOf(keys.stranger),
+    stranger,
     townId: seededId(keys.town, "school"),
   };
 }

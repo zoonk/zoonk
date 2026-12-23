@@ -45,15 +45,15 @@ function toFinished({
 /** Finishing twice says the same thing twice and changes nothing. */
 export async function finishGivenLesson({
   db,
-  lessonId,
+  given,
   now,
   screens,
   skippedWritingStepIds,
   workId,
 }: {
   db: WorkDb;
-  /** The lesson `screens` were read from. */
-  lessonId: string;
+  /** The lesson and version `screens` were read from. */
+  given: { lessonId: string; version: number };
   now: Date;
   screens: GivenScreens;
   skippedWritingStepIds?: string[];
@@ -61,7 +61,7 @@ export async function finishGivenLesson({
 }): Promise<FinishLessonOutcome> {
   const held = await holdLessonWork(db, workId);
 
-  if (held?.assignment.lessonId !== lessonId) {
+  if (held?.assignment.lessonId !== given.lessonId || held.assignment.version !== given.version) {
     return { status: "notFound" };
   }
 

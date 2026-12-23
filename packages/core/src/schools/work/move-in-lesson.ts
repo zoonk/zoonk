@@ -3,7 +3,7 @@ import { advanceLessonPlace } from "../../lesson-player/_utils/advance-lesson-pl
 import { moveClock } from "../../lesson-player/_utils/move-clock";
 import { type LessonClockInput } from "../../lesson-player/lesson-clock-contract";
 import { type LessonPlace } from "../../lesson-player/lesson-place-contract";
-import { type GivenScreens } from "./given-lesson";
+import { type loadGivenRows } from "./given-lesson";
 import { holdLessonWork } from "./hold-work";
 import { toJson } from "./to-json";
 import { readWorkPlace, toSavedPlace } from "./work-place";
@@ -15,21 +15,21 @@ type MoveOutcome = { status: "ignored" | "notFound" | "updated" };
 /** Keeps the furthest screen, what they've revealed and what they've written but not sent. */
 export async function saveLessonPlace({
   db,
-  lessonId,
+  given,
   place,
-  screens,
+  steps,
   workId,
 }: {
   db: WorkDb;
-  /** The lesson `screens` were read from. */
-  lessonId: string;
+  /** The lesson and version `steps` were read from. */
+  given: { lessonId: string; version: number };
   place: LessonPlace;
-  screens: GivenScreens;
+  steps: Awaited<ReturnType<typeof loadGivenRows>>;
   workId: string;
 }): Promise<MoveOutcome> {
   const held = await holdLessonWork(db, workId);
 
-  if (held?.assignment.lessonId !== lessonId) {
+  if (held?.assignment.lessonId !== given.lessonId || held.assignment.version !== given.version) {
     return { status: "notFound" };
   }
 
@@ -37,11 +37,7 @@ export async function saveLessonPlace({
 
   const next =
     held.work.state === "started"
-      ? advanceLessonPlace({
-          place,
-          places: sitting.place ? [sitting.place] : [],
-          steps: screens.rows,
-        })
+      ? advanceLessonPlace({ place, places: sitting.place ? [sitting.place] : [], steps })
       : null;
 
   if (!next) {

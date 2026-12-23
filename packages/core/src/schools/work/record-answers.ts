@@ -158,7 +158,7 @@ export async function recordAnswers({
   return recorded;
 }
 
-/** A teacher's word on an answer, first or changed. What the student knows is worked out again. */
+/** A word on an answer, first or changed. What the student knows is worked out again. */
 export async function decideAnswer({
   answerId,
   db,
@@ -169,7 +169,8 @@ export async function decideAnswer({
 }: Pick<Parameters<typeof recordAnswers>[0], "db" | "timeZone"> &
   Pick<WorkAnswer, "points" | "verdict"> & {
     answerId: string;
-    markedById: string;
+    /** The teacher's. Null when the gate let a model read it. */
+    markedById: string | null;
   }): Promise<WorkAnswer> {
   const answer = await db.workAnswer.update({
     data: { markedById, points, verdict },

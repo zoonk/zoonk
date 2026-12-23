@@ -1,3 +1,4 @@
+import { LESSON_CASES } from "./lesson-cases";
 import { type Persona, type WorldPlace } from "./school-world";
 
 /** Who still reaches it when it's about a class or a child they have nothing to do with. */
@@ -13,6 +14,7 @@ const SETTINGS_READERS = ["finance", "office", "principal", "townOffice"] as con
 
 /** One for each capability. Without one, the permission test fails. */
 export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
+  ...LESSON_CASES,
   changeSchoolLook: {
     can: ["principal"],
     canElsewhere: ["principal"],

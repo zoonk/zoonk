@@ -127,9 +127,7 @@ export async function finishAs(
   given: Given,
   { now = new Date(), workId }: { now?: Date; workId: string },
 ) {
-  const { lesson, screens } = await loadGiven(given);
+  const { screens } = await loadGiven(given);
 
-  return asSchool(schoolId, (db) =>
-    finishGivenLesson({ db, lessonId: lesson.id, now, screens, workId }),
-  );
+  return asSchool(schoolId, (db) => finishGivenLesson({ db, given, now, screens, workId }));
 }

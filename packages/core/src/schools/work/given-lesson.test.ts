@@ -386,9 +386,9 @@ describe("a lesson given to a student", () => {
       asSchool(schoolClass.schoolId, (db) =>
         saveLessonPlace({
           db,
-          lessonId: lesson.id,
+          given,
           place: lessonPlace(stepId),
-          screens,
+          steps: screens.rows,
           workId: work.id,
         }),
       );

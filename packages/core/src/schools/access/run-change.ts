@@ -1,4 +1,5 @@
 import "server-only";
+import { runWithAiClosed } from "@zoonk/ai/ai-lock";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { writeSchoolHistory } from "../history/write-history";
 import { type ChangeCapability, SchoolRefusalError } from "./define-school-capability";
@@ -10,7 +11,7 @@ import { type SchoolReader } from "./reader";
 import { claimReceipt, fillReceipt } from "./receipts";
 import { NOT_FOUND, type Outcome } from "./school-answer";
 import { getSchoolDay } from "./school-day";
-import { getSchoolTag } from "./school-tags";
+import { getOwnWorkTag, getSchoolTag } from "./school-tags";
 
 const PRACTICE_POLICY = 'row-level security policy "school_records';
 
@@ -87,17 +88,19 @@ async function saveChange({
   const changed = await run(given);
   const data = capability.output.parse(changed.output);
 
-  await writeSchoolHistory({
-    db,
-    entry: {
-      ...asked,
-      actor: { ...given.actor, name },
-      after: changed.after,
-      before: changed.before,
-      capability: capability.name,
-      target,
-    },
-  });
+  if (!capability.isOwnWork) {
+    await writeSchoolHistory({
+      db,
+      entry: {
+        ...asked,
+        actor: { ...given.actor, name },
+        after: changed.after,
+        before: changed.before,
+        capability: capability.name,
+        target,
+      },
+    });
+  }
 
   if (receipt) {
     await fillReceipt({ db, output: data, ...receipt });
@@ -105,9 +108,11 @@ async function saveChange({
 
   return {
     outcome: { data, status: "ready" },
-    tags: [capability.area, ...capability.alsoChanges].map((area) =>
-      getSchoolTag({ area, schoolId: school.id }),
-    ),
+    tags: capability.isOwnWork
+      ? [getOwnWorkTag(grant.personId)]
+      : [capability.area, ...capability.alsoChanges].map((area) =>
+          getSchoolTag({ area, schoolId: school.id }),
+        ),
   };
 }
 
@@ -123,17 +128,13 @@ function toRefusal(error: unknown): Outcome {
   throw error;
 }
 
-export async function runChange({
-  capability,
-  key,
-  reader,
-  sent,
-}: {
-  capability: ChangeCapability;
-  key?: string;
-  reader: SchoolReader;
-  sent: unknown;
-}): Promise<Outcome> {
+type Asking = { capability: ChangeCapability; key?: string; reader: SchoolReader; sent: unknown };
+
+export function runChange(input: Asking): Promise<Outcome> {
+  return runWithAiClosed(() => prepareAndSave(input));
+}
+
+async function prepareAndSave({ capability, key, reader, sent }: Asking): Promise<Outcome> {
   const prepared = capability.prepare(sent);
 
   if (prepared.status === "invalid") {

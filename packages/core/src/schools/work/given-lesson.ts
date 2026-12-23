@@ -43,6 +43,12 @@ export function toLessonContent(lesson: PlayableLibraryLesson): AssignmentConten
   return { questions: lesson.steps.flatMap((step) => toAskedQuestion(step) ?? []) };
 }
 
+/** The version's screens as they're saved, which a place in the lesson is checked against. */
+export async function loadGivenRows({ lessonId, version }: { lessonId: string; version: number }) {
+  const given = await findCompletionLesson({ lessonId, userId: null, version });
+  return given?.steps ?? [];
+}
+
 /** What deciding that a lesson is finished needs, read before the school's transaction opens. */
 export async function loadGivenScreens({
   lesson,

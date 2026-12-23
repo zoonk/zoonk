@@ -1,4 +1,5 @@
 import "server-only";
+import { runWithAiClosed } from "@zoonk/ai/ai-lock";
 import { writeSchoolHistory } from "../history/write-history";
 import { isPrivateArea } from "./areas";
 import { givesArea } from "./covers";
@@ -172,7 +173,9 @@ export function runRead({
   reader: SchoolReader;
   sent: unknown;
 }): Promise<Outcome> {
-  return capability.kind === "list"
-    ? runList({ capability, reader, sent })
-    : runSee({ capability, reader, sent });
+  return runWithAiClosed(() =>
+    capability.kind === "list"
+      ? runList({ capability, reader, sent })
+      : runSee({ capability, reader, sent }),
+  );
 }

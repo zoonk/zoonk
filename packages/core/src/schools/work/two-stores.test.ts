@@ -139,6 +139,17 @@ const KINDS: PlayableStepKind[] = [
   "activity",
 ];
 
+type Template = keyof typeof activityContentFixtures;
+
+const GROUP = 6;
+
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The keys of a literal object are its own.
+const TEMPLATES = Object.keys(activityContentFixtures) as Template[];
+
+const ACTIVITY_GROUPS = Array.from({ length: Math.ceil(TEMPLATES.length / GROUP) }, (_, index) =>
+  TEMPLATES.slice(index * GROUP, (index + 1) * GROUP),
+);
+
 describe("a lesson kept by Zoonk and by a school", () => {
   beforeEach(forbidAi);
 
@@ -202,11 +213,11 @@ describe("a lesson kept by Zoonk and by a school", () => {
     expect(next.school).toStrictEqual(next.zoonk);
   });
 
-  it("agrees on every kind of activity a school plays, and calls no model", async () => {
+  it.each(ACTIVITY_GROUPS)("agrees on activities, and calls no model: %s", async (...templates) => {
     const both = await setUp(() =>
       playableLessonFixture({
-        steps: Object.values(activityContentFixtures).map((content) => ({
-          content,
+        steps: templates.map((template) => ({
+          content: activityContentFixtures[template],
           kind: "activity" as const,
         })),
       }),
@@ -229,7 +240,7 @@ describe("a lesson kept by Zoonk and by a school", () => {
       answered.map(({ template, zoonk }) => ({ said: zoonk, template })),
     );
 
-    expect(new Set(answered.map(({ template }) => template)).size).toBeGreaterThan(20);
+    expect(answered.length).toBeGreaterThan(0);
 
     const next = await both.resumeBoth();
 

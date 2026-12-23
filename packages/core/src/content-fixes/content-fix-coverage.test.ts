@@ -1,5 +1,6 @@
 import { ItemFormat, StepKind } from "@zoonk/db/enums";
 import { databaseSchema } from "@zoonk/db/schema";
+import { schoolModels } from "@zoonk/db/school-models";
 import { describe, expect, it } from "vitest";
 import { COMPANY_MODELS, FIXABLE_MODELS, FIX_HANDLERS } from "./handlers/registry";
 
@@ -21,6 +22,7 @@ const FIXED_THROUGH: Record<string, string> = {
 const ONE_LEARNERS = "One learner's own data or a snapshot of it, never shared content.";
 const SIGN_IN = "Sign-in, account or billing data.";
 const COMPANY_OWN = "A company's own page, which the company edits.";
+const SCHOOL_RECORDS = "A school's own records, which only its people and its rules change.";
 const BOOKKEEPING = "Generation, grading or operations bookkeeping learners never read.";
 
 /**
@@ -28,6 +30,7 @@ const BOOKKEEPING = "Generation, grading or operations bookkeeping learners neve
  * is otherwise fixable.
  */
 const NOT_FIXED: Record<string, string> = {
+  ...Object.fromEntries(schoolModels.map(({ name }) => [name, SCHOOL_RECORDS])),
   AccessRecord: SIGN_IN,
   Account: SIGN_IN,
   AccountDeletion: SIGN_IN,

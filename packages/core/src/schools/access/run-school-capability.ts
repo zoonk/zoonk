@@ -13,7 +13,7 @@ import { getSchoolReader, readSchoolReader } from "./reader";
 import { runChange } from "./run-change";
 import { runRead } from "./run-read";
 import { type Outcome, type SchoolAnswer } from "./school-answer";
-import { getSchoolTag } from "./school-tags";
+import { getOwnWorkTag, getSchoolTag } from "./school-tags";
 
 function typed<Output extends z.ZodType>(
   _capability: { output: Output },
@@ -52,6 +52,10 @@ export async function askSchool<
   reader.schools.forEach(({ id }) => {
     cacheTag(getSchoolTag({ area: capability.area, schoolId: id }));
   });
+
+  if (reader.caller.kind === "student") {
+    cacheTag(...reader.caller.places.map(({ personId }) => getOwnWorkTag(personId)));
+  }
 
   return typed(capability, await runRead({ capability, reader, sent }));
 }
