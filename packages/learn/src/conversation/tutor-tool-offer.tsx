@@ -41,7 +41,6 @@ export type TutorToolActions = {
     chooseFocus: (goalId: string) => string;
     chooseMock: string;
     course: (course: { brandSlug: string; slug: string }) => string;
-    logbook: string;
     memory: string;
     mistakes: string;
     pronunciation: string;
@@ -211,9 +210,10 @@ export function TutorToolOfferCard({
     case "pronunciation":
       return <PronunciationOffer href={hrefs.pronunciation} offer={offer} />;
     case "stats":
-    case "logbook":
     case "memory":
       return <PlaceOffer href={hrefs[offer.kind]} kind={offer.kind} />;
+    case "logbook":
+      return null;
     case "plus":
       return <PlusOffer offer={offer} />;
     case "variety":

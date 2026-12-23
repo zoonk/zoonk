@@ -1,4 +1,5 @@
 import { CourseLevel } from "@zoonk/db/enums";
+import { instrumentIdSchema } from "../../library/instruments/play-contract";
 import { type PlanGraph, type PlanGraphSkill } from "../../plans/path/plan-state";
 import { getChapterAreaFromEvidence } from "./chapter-area-evidence";
 
@@ -104,7 +105,13 @@ export function toCoursePlanGraph({
   startChapterId,
 }: CoursePlanRange & {
   chapters: readonly CourseOutlineChapter[];
-  course: { audience?: string | null; id: string; language: string; title: string };
+  course: {
+    audience?: string | null;
+    id: string;
+    instrument?: string | null;
+    language: string;
+    title: string;
+  };
   examGraph?: PlanGraph | null;
 }): PlanGraph {
   const {
@@ -148,10 +155,13 @@ export function toCoursePlanGraph({
     ),
   );
 
+  const instrument = instrumentIdSchema.safeParse(course.instrument).data;
+
   return {
     courseOutline: {
       courseId: course.id,
       ...(endChapterId && { endChapterId }),
+      ...(instrument && { instrument }),
       levels,
       startChapterId,
     },

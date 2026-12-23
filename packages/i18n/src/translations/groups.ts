@@ -1,7 +1,7 @@
 import { type Kinds, type Shape, comparable, shapeOf } from "./messages.ts";
 
-/** Every package with translation catalogs, in the order a recommended fix prefers. */
-export const PACKAGES = [
+/** The web's packages that hold translations, in the order a recommended fix prefers. */
+export const WEB_PACKAGES = [
   "main",
   "brands",
   "brand-prices",
@@ -10,22 +10,15 @@ export const PACKAGES = [
   "player",
   "sites",
   "api",
-  "apple",
-  "android",
 ] as const;
+
+/** Every place a translation is stored: the web's packages, then the strings only the native apps show. */
+export const PACKAGES = [...WEB_PACKAGES, "native"] as const;
 
 export type PackageName = (typeof PACKAGES)[number];
 
-const WEB_PACKAGES = new Set<PackageName>([
-  "main",
-  "sites",
-  "brands",
-  "brand-prices",
-  "learner-web",
-  "learn",
-  "player",
-  "api",
-]);
+/** The apps whose English is read where their developers write it and whose translations a build generates. */
+export type NativePlatform = "android" | "apple";
 
 type CatalogMessage = {
   id: string;
@@ -33,12 +26,10 @@ type CatalogMessage = {
   comment: string;
   translations: Partial<Record<string, string>>;
   kinds?: Kinds;
-  /** Locales where someone asked Eloqnt to translate it again. */
-  retranslate?: readonly string[];
 };
 
 export type Catalog = {
-  packageName: PackageName;
+  packageName: PackageName | NativePlatform;
   name: string;
   locales: readonly string[];
   messages: CatalogMessage[];
@@ -74,7 +65,6 @@ function sensesOf(comment: string) {
 function plainShape(english: string): Shape {
   return {
     counts: [],
-    exact: new Set(),
     key: `${RAW}${english.trim()}`,
     names: [],
     numbers: new Set(),
@@ -85,8 +75,12 @@ function plainShape(english: string): Shape {
   };
 }
 
-export function isWeb(occurrence: Occurrence) {
-  return WEB_PACKAGES.has(occurrence.catalog.packageName);
+export function isWeb({ catalog }: Occurrence) {
+  return WEB_PACKAGES.some((name) => name === catalog.packageName);
+}
+
+export function isStored({ catalog }: Occurrence) {
+  return PACKAGES.some((name) => name === catalog.packageName);
 }
 
 export function occurrencesOf<CatalogType extends Catalog>(catalogs: CatalogType[]) {
@@ -109,13 +103,15 @@ function senseOf(occurrence: Occurrence) {
   return occurrence.senses[0] ?? "";
 }
 
+/** What makes two copies one string: the English and its sense, on every platform. */
+export function identityOf(occurrence: Occurrence) {
+  return `${occurrence.shape.key}\u{0}${senseOf(occurrence)}`;
+}
+
 export function groupsOf<CatalogType extends Catalog>(catalogs: CatalogType[]) {
   const occurrences = occurrencesOf(catalogs);
 
-  const byIdentity = Map.groupBy(
-    occurrences,
-    (occurrence) => `${occurrence.shape.key}\u{0}${senseOf(occurrence)}`,
-  );
+  const byIdentity = Map.groupBy(occurrences, (occurrence) => identityOf(occurrence));
 
   return [...byIdentity.values()].map((members): Group<CatalogType> => ({
     english: members[0]?.message.english ?? "",
@@ -129,27 +125,18 @@ export function hasTranslation(occurrence: Occurrence, locale: string) {
 }
 
 /** What a learner reads in `locale`, comparable across copies of one string. */
-export function wordingOf({
-  occurrence,
-  locale,
-  keepAddedExact = false,
-}: {
-  occurrence: Occurrence;
-  locale: string;
-  keepAddedExact?: boolean;
-}) {
+export function wordingOf({ occurrence, locale }: { occurrence: Occurrence; locale: string }) {
   const translation = occurrence.message.translations[locale] ?? "";
 
   return (
-    comparable({ keepAddedExact, locale, shape: occurrence.shape, translation }) ??
-    `${RAW}${translation.trim()}`
+    comparable({ locale, shape: occurrence.shape, translation }) ?? `${RAW}${translation.trim()}`
   );
 }
 
 export function addressOf(occurrence: Occurrence) {
   const { packageName, name } = occurrence.catalog;
 
-  return packageName === "apple" || packageName === "android"
-    ? `${packageName}/${name}/${occurrence.message.id}`
-    : `${packageName}/${occurrence.message.id}`;
+  return isStored(occurrence)
+    ? `${packageName}/${occurrence.message.id}`
+    : `${packageName}/${name}/${occurrence.message.id}`;
 }

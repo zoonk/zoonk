@@ -126,7 +126,6 @@ async function saveTwice({
     content: second,
     identity: examIdentity,
     provenance: { ...PROVENANCE, runId: "run-2" },
-    reread: true,
     sourceId,
   });
 
@@ -241,7 +240,6 @@ describe("a reading saved over a stored one", () => {
         content,
         identity: examIdentity,
         provenance: PROVENANCE,
-        reread: true,
         sourceId: notice.id,
       });
 

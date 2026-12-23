@@ -13,7 +13,7 @@ import {
   digest,
   identifier,
   manifestSchema,
-  replaySchema,
+  rerunChecksSchema,
   verificationAttemptSchema,
 } from "./schemas";
 import { compactSnapshot, expandSnapshot } from "./snapshot";
@@ -213,13 +213,17 @@ export async function loadComparison(taskId: string, id: string): Promise<Compar
     records(path.join(dir, "checks"), checkSchema),
     records(path.join(dir, "verifications"), verificationAttemptSchema),
     records(path.join(dir, "adjudications"), adjudicationSchema),
-    readOptional(path.join(dir, "decision.json"), z.object({ replay: replaySchema.optional() })),
+    readOptional(
+      path.join(dir, "decision.json"),
+      z.object({ replay: z.object({ checks: rerunChecksSchema }).optional() }),
+    ),
   ]);
 
-  const replay = decision?.replay;
-
   const replayedChecks = new Map(
-    replay?.checks?.map((check) => [`${caseRunKey(check)}:${check.side}`, check.blockingProblems]),
+    decision?.replay?.checks?.map((check) => [
+      `${caseRunKey(check)}:${check.side}`,
+      check.blockingProblems,
+    ]),
   );
 
   return {
@@ -234,9 +238,8 @@ export async function loadComparison(taskId: string, id: string): Promise<Compar
         taskId,
       });
     }),
-    manifest: replay ? { ...manifest, priorities: replay.priorities } : manifest,
+    manifest,
     outputs,
-    replay,
     verifications,
   };
 }

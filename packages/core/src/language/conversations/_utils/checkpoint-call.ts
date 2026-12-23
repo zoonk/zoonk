@@ -105,8 +105,7 @@ async function createCheckpointConversation({
     const conversation = await createConversation({
       chapterId: unit.chapterId,
       goal,
-      kind:
-        details?.unitCall || details?.weeklyActivity === "conversation" ? "practice" : "checkpoint",
+      kind: details?.unitCall ? "practice" : "checkpoint",
       language: goal.language,
       level,
       markChanged: true,

@@ -4,7 +4,6 @@ import { type Source, prisma, sql } from "@zoonk/db";
 import { formatExamName } from "../../exams/exam-name";
 import { parsePlanGraph } from "../../plans/path/plan-state";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
-import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { getExamChoiceFormat } from "../exams/exam-choice-format";
 import { readLearnerExamContent, toLearnerBlueprint } from "../exams/words/learner-exam";
 import { getKnownReusePolicy } from "../sources/reuse-policy";
@@ -172,7 +171,7 @@ export async function savePastQuestions({
     .filter((entry) => entry.problems.length > 0)
     .map(({ problems, question }) => ({ number: question.number, problems }));
 
-  const created = await writePlanInputs(async (tx) => {
+  const created = await prisma.$transaction(async (tx) => {
     const key = `${target.examBlueprintId}:${target.paper.id}`;
 
     await tx.$queryRaw(
@@ -186,11 +185,6 @@ export async function savePastQuestions({
     if (imported > 0 || passing.length === 0) {
       return 0;
     }
-
-    await lockPlanSourceWrite(tx, {
-      blueprintIds: [target.examBlueprintId],
-      skillIds: [...new Set(passing.map(({ skillId }) => skillId))],
-    });
 
     const { count } = await tx.item.createMany({
       data: passing.map(({ question, skillId }) => ({

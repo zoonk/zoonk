@@ -16,6 +16,12 @@ export const learningProfileSchema = z
     buddy: learningBuddySchema,
     homeCountry: countryCodeSchema.nullable(),
     homeCountryName: z.string().nullable(),
+    leftHanded: z
+      .boolean()
+      .meta({
+        description:
+          "The learner holds instruments the other way around, so drawings of a neck are mirrored; false by default",
+      }),
     shareUsageData: z
       .boolean()
       .nullable()

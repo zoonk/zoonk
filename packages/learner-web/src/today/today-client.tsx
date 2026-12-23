@@ -16,6 +16,7 @@ import { TodayChangeNotice } from "@zoonk/learn/today/today-change-notice";
 import { type TodayHostNotices, TodayScreen } from "@zoonk/learn/today/today-screen";
 import { currentVisit } from "@zoonk/utils/page-visit";
 import { useCallback, useState } from "react";
+import { useLearnerSite } from "../components/learn/learner-site";
 import { UploadRequestClient } from "../components/learn/upload-request-client";
 import { useFrameLearner } from "../components/learner/learner-seed-provider";
 import { getCourseHref } from "../data/courses/course-href";
@@ -31,7 +32,7 @@ import { getMenu } from "../lib/menu";
 import { MOCK_ENTRY_HREFS } from "../lib/mocks/mock-entry-hrefs";
 import { getTodayQuestionHref } from "../lib/profile/today-question";
 import { readLessonReadiness } from "../lib/session/read-lesson-readiness";
-import { answerMemoryInsightAction } from "../lib/session/study-session-actions";
+import { readWeeklyRecap } from "../lib/session/read-weekly-recap";
 import { answerHere, openingHere } from "../lib/session/tap-answer";
 import { useAcceptNextLevel } from "../lib/session/use-accept-next-level";
 import { useMissionLinks } from "../lib/session/use-mission-links";
@@ -187,6 +188,7 @@ export function TodayClient({
   const { goal, userId } = today;
   const goalId = goal.id;
 
+  const { company } = useLearnerSite();
   const learner = useFrameLearner();
   const places = learner.status === "ready" ? learner.summary.places : null;
   const taps = useStopTaps({ goalId, learner: userId, onNext });
@@ -228,7 +230,6 @@ export function TodayClient({
         actions={{
           ...focusTestActions,
           acceptNextLevel,
-          answerInsight: answerMemoryInsightAction,
           archiveGoal: async () => {
             const here = currentVisit();
             const outcome = await setGoalStatusAction(goalId, "archived");
@@ -240,6 +241,7 @@ export function TodayClient({
             return outcome === "saved";
           },
           chooseExamOption: (input) => hear(chooseExamOptionAction(goalId, input)),
+          collectionHref: getMenu("collection").url,
           courseHref: getCourseHref,
           examHref: "/exam",
           keepStudying: async () => {
@@ -263,13 +265,15 @@ export function TodayClient({
           prepare: taps.prepare,
           profileQuestionHref: getTodayQuestionHref,
           readLesson: readLessonReadiness,
+          readWeeklyRecap: company
+            ? undefined
+            : () => readWeeklyRecap({ goalId, weekStart: today.week.today }),
           refresh: refreshOnPlanChange,
           reread: refresh,
           retryRebuild: () => retryGoalRebuildAction(goalId),
           skip: taps.skip,
           undoExamChoice: (changeId) =>
             decidePlanChangeAction(goalId, { changeId, status: "undone" }),
-          weekSummaryHref: getMenu("logbook").url,
         }}
         banner={
           <>

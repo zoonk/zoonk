@@ -1,5 +1,5 @@
 import { readEvalAudio } from "@/lib/audio-files";
-import { assertJudging } from "@/lib/judge";
+import { assertPaidScoring } from "@/lib/paid-scoring";
 import { createFixedScore } from "@/lib/score";
 import { type TaskScorer, type TokenUsage, toTokenUsage } from "@/lib/types";
 import { checkClipEnding } from "@zoonk/ai/tasks/audio/check-clip-ending";
@@ -102,7 +102,7 @@ async function compareReadings(
 }
 
 export const scoreLanguageAudio: TaskScorer = async ({ output, testCase }) => {
-  assertJudging();
+  assertPaidScoring();
   const input = testCase.userInput as LanguageAudioInput;
   const { audioPath } = JSON.parse(output) as LanguageAudioOutput;
   const audio = await readEvalAudio(audioPath);

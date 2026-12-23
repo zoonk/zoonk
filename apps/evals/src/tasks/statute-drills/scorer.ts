@@ -1,5 +1,4 @@
-import { scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
+import { type TaskCodeChecks } from "@/lib/types";
 import {
   STATUTE_DRILL_OPTION_COUNT,
   type StatuteDrill,
@@ -71,12 +70,12 @@ export const checkStatuteDrillsOutput: TaskCodeChecks = ({ output, testCase }) =
 
   return {
     blockingProblems: passing.length === 0 ? ["No statute drill passed the save checks."] : [],
-    judgedOutput: JSON.stringify(
+    keyFlawLocators: passing.map((entry) => entry.itemLocator),
+    keySolveOutput: JSON.stringify(
       { drills: passing.map(({ drill, itemLocator }) => ({ ...drill, itemLocator })) },
       null,
       2,
     ),
-    keyFlawLocators: passing.map((entry) => entry.itemLocator),
     passed: passing.length === 0 ? 0 : passing.length + SET_CHECKS - setProblems.length,
     problems: [
       ...all.flatMap((entry) =>
@@ -87,11 +86,3 @@ export const checkStatuteDrillsOutput: TaskCodeChecks = ({ output, testCase }) =
     total: all.length + SET_CHECKS,
   };
 };
-
-export const scoreStatuteDrills: TaskScorer = ({ criteria, output, testCase }) =>
-  scoreWithCodeChecks({
-    check: (value) => checkStatuteDrillsOutput({ output: value, testCase }),
-    criteria,
-    output,
-    testCase,
-  });

@@ -51,14 +51,10 @@ function words(command: string | undefined, prefix: string): string[] {
 }
 
 describe("planning the checks a diff needs", () => {
-  it("asks only for the docs checks on a docs-only change", () => {
+  it("asks only for the static checks on a docs-only change", () => {
     const result = plan([file(".agents/skills/verify/SKILL.md")]);
 
-    assert.deepEqual(commands(result), {
-      "agent-rules": "pnpm agent-rules:check",
-      "diff-check": "git diff --check",
-      format: "pnpm exec oxfmt .agents/skills/verify/SKILL.md",
-    });
+    assert.deepEqual(commands(result), { check: "pnpm check" });
 
     assert.deepEqual(result.questions, []);
   });
@@ -72,9 +68,6 @@ describe("planning the checks a diff needs", () => {
       tracked: [...PAGES, test, "scripts/verify/it's.test.mts"],
     });
 
-    assert.deepEqual(words(commands(result).format, "pnpm exec oxfmt "), [route, script]);
-    assert.deepEqual(words(commands(result).lint, "pnpm lint "), [route, script]);
-
     assert.deepEqual(words(commands(result)["test:main"], "pnpm --filter main test "), [
       "src/app/[lang]/(app)/(learn)/plan/journey-client.test.tsx",
     ]);
@@ -82,19 +75,14 @@ describe("planning the checks a diff needs", () => {
     assert.deepEqual(words(commands(result)["test:scripts"], "pnpm exec vitest run "), [
       "scripts/verify/it's.test.mts",
     ]);
-
-    assert.equal(commands(result).lint, `pnpm lint '${route}' 'scripts/verify/it'\\''s.mts'`);
   });
 
-  it("runs the test beside a changed core file on the test database, and typechecks its importers", () => {
+  it("runs the test beside a changed core file on the test database", () => {
     const result = plan([file("packages/core/src/goals/read-goal.ts")]);
     const test = result.checks.find((check) => check.id === "test:@zoonk/core");
 
     assert.equal(test?.command, "pnpm --filter @zoonk/core test src/goals/read-goal.test.ts");
     assert.match(test?.needs.join("; ") ?? "", /test database/u);
-    assert.equal(commands(result).typecheck, "pnpm turbo typecheck --filter=...@zoonk/core");
-    assert.equal(commands(result).lint, "pnpm lint packages/core/src/goals/read-goal.ts");
-    assert.equal(commands(result).audit, undefined);
 
     assert.deepEqual(
       result.questions.map((question) => question.id),
@@ -298,10 +286,9 @@ describe("planning the checks a diff needs", () => {
     assert.equal(pagesOf("apps/main/src/lib/dates.ts", PAGES), null);
   });
 
-  it("asks for a migration with a schema change, and generates the client", () => {
+  it("asks for a migration with a schema change", () => {
     const result = plan([file("packages/db/src/prisma/models/goals.prisma", ["  focus String"])]);
 
-    assert.equal(commands(result)["db-generate"], "pnpm db:generate");
     assert.ok(result.questions.some((question) => question.id === "migration"));
   });
 
@@ -311,42 +298,12 @@ describe("planning the checks a diff needs", () => {
     const result = plan([], { deleted: [route], workspaces: [...WORKSPACES, api] });
 
     assert.deepEqual(
-      ["openapi", "android:check", "apple:check", "knip", "typecheck", "verify-diff"].map((id) =>
-        Boolean(commands(result)[id]),
-      ),
-      [true, true, true, true, true, true],
+      ["android:check", "apple:check", "verify-diff"].map((id) => Boolean(commands(result)[id])),
+      [true, true, true],
     );
 
     assert.ok(result.checks.every((check) => !check.command.includes(route)));
-    assert.equal(commands(result).format, undefined);
-    assert.equal(commands(result).lint, undefined);
     assert.equal(commands(result)["test:api"], undefined);
-  });
-
-  it("checks dependencies, the lockfile and a Next.js upgrade", () => {
-    const result = plan([
-      file("pnpm-workspace.yaml", ["  next: 16.5.0"]),
-      file("pnpm-lock.yaml", ["  next@16.5.0:"]),
-    ]);
-
-    assert.deepEqual(
-      ["knip", "audit", "agent-rules-sync"].map((id) => commands(result)[id]),
-      ["pnpm knip", "pnpm audit --audit-level high", "pnpm agent-rules:sync"],
-    );
-  });
-
-  it("runs knip when a file stops importing a module, which can leave that module unused", () => {
-    assert.deepEqual(
-      [
-        'import { OpenPageHere } from "@zoonk/ui/components/open-page-here";',
-        '} from "@zoonk/ui/components/open-page-here";',
-        "  const a = 1;",
-      ].map(
-        (line) =>
-          commands(plan([{ ...file("packages/player/src/log.tsx", []), removed: [line] }])).knip,
-      ),
-      ["pnpm knip", "pnpm knip", undefined],
-    );
   });
 
   it("builds a changed app by its package name, and only apps that have a build", () => {
@@ -396,9 +353,6 @@ describe("planning the checks a diff needs", () => {
   it("translates a workspace whose code adds a string", () => {
     const result = plan([file("apps/main/src/components/x.tsx", ['  const label = t("Start");'])]);
 
-    assert.equal(
-      commands(result)["i18n:main"],
-      "pnpm --filter main i18n && pnpm --filter main i18n:lint",
-    );
+    assert.equal(commands(result)["i18n:main"], "pnpm --filter main i18n");
   });
 });

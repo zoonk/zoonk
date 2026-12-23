@@ -44,7 +44,7 @@ fun SemanticsNodeInteraction.captureRender(
     anchors: Map<String, SemanticsMatcher> = emptyMap(),
     showsFailure: Boolean = false,
 ): ImageBitmap {
-    if (LayoutCapture.rendering) RenderWatchdog.rendered()
+    if (LayoutCapture.enabled) RenderWatchdog.rendered()
     val view = (fetchSemanticsNode().root as ViewRootForTest).view
     val committed = view.commitRenderFrame { fetchSemanticsNode() }
     val dialog = if (committed) view.dialogWindow()?.dialogWindowPicture(this) else null
@@ -53,14 +53,17 @@ fun SemanticsNodeInteraction.captureRender(
 }
 
 /** The entire screen, including a sheet or popup drawn in another Compose root. */
-fun SemanticsNodeInteractionsProvider.captureScreenRender(showsFailure: Boolean = false): ImageBitmap {
-    if (LayoutCapture.rendering) RenderWatchdog.rendered()
+fun SemanticsNodeInteractionsProvider.captureScreenRender(
+    scenario: String? = null,
+    showsFailure: Boolean = false,
+): ImageBitmap {
+    if (LayoutCapture.enabled) RenderWatchdog.rendered()
     val roots = onAllNodes(isRoot())
     val nodes = roots.fetchSemanticsNodes()
     if (!showsFailure) checkLoaded(nodes)
     val drawn = nodes.withIndex().filter { !it.value.boundsInWindow.isEmpty }
-    if (drawn.size == 1) return roots[drawn.single().index].captureRender(showsFailure = true)
-    if (drawn.isEmpty()) return onRoot().captureRender(showsFailure = true)
+    if (drawn.size == 1) return roots[drawn.single().index].captureRender(scenario, showsFailure = true)
+    if (drawn.isEmpty()) return onRoot().captureRender(scenario, showsFailure = true)
 
     val views = drawn.map { (it.value.root as ViewRootForTest).view }
     val dialogs =
@@ -71,7 +74,7 @@ fun SemanticsNodeInteractionsProvider.captureScreenRender(showsFailure: Boolean 
     val background = views.first()
     val node = roots[drawn.first().index]
     val image = node.captureMisplacedDialogs(background, dialogs) ?: onRoot().captureToImage()
-    return image.withLayout(node, background, null, emptyMap())
+    return image.withLayout(node, background, scenario, emptyMap())
 }
 
 /** Robolectric draws floating dialogs at their decor views' reported origin of (0, 0). */

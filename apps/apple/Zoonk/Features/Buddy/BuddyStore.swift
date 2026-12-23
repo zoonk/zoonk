@@ -279,15 +279,6 @@ final class BuddyStore {
       }
     }
   }
-
-  /// Saves even when the screen that asked goes away first, which then gets `.obsolete`.
-  func answer(_ insight: MemoryInsight) async -> MutationResult<MemoryInsight?> {
-    await saves.save { [api, cache] in
-      await cache.mutate(invalidating: [.goals, .learnerModel, .memory, .userSession]) { identity in
-        try await api.answer(insightId: insight.id, token: identity.bearerToken)
-      }
-    }
-  }
 }
 
 enum NextPageLoad: Equatable {

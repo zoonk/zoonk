@@ -31,7 +31,7 @@ export const FEATURE_GROUPS = [
       "mock-exams",
       "conversation-practice",
       "writing-feedback",
-      "challenges",
+      "trickster",
       "certificates",
     ],
   },

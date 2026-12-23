@@ -1,15 +1,5 @@
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 
-const SOLFEGE: Partial<Record<string, string[]>> = {
-  es: ["Do", "Re", "Mi", "Fa", "Sol", "La", "Si"],
-  fr: ["Do", "Ré", "Mi", "Fa", "Sol", "La", "Si"],
-  it: ["Do", "Re", "Mi", "Fa", "Sol", "La", "Si"],
-  ja: ["ド", "レ", "ミ", "ファ", "ソ", "ラ", "シ"],
-  ko: ["도", "레", "미", "파", "솔", "라", "시"],
-  pt: ["Dó", "Ré", "Mi", "Fá", "Sol", "Lá", "Si"],
-  tr: ["Do", "Re", "Mi", "Fa", "Sol", "La", "Si"],
-};
-
 const PITCH_CLASSES = 12;
 
 /** Allow audio-device latency without excusing performances shifted onto the wrong beats. */
@@ -22,6 +12,29 @@ export const MIN_DEVICE_DELAY_MS = -100;
 export const MAX_DEVICE_DELAY_MS = 500;
 
 const CHROMATIC_LETTERS = "C_D_EF_G_A_B";
+const LETTERS = "CDEFGAB";
+const LETTERS_PER_THIRD = 2;
+const DEFAULT_OCTAVE = 4;
+
+/** MIDI counts octaves from -1. */
+const MIDI_OCTAVE_OFFSET = 1;
+
+const ACCIDENTALS: Record<number, string> = { 0: "", 1: "#", 11: "b" };
+
+export const CHORD_ROOTS = [
+  "C",
+  "Db",
+  "D",
+  "Eb",
+  "E",
+  "F",
+  "F#",
+  "G",
+  "Ab",
+  "A",
+  "Bb",
+  "B",
+] as const;
 
 export const CHORD_QUALITIES = [
   "augmented",
@@ -72,6 +85,72 @@ export function chordIntervals(quality: ChordQuality): readonly IntervalName[] {
   return CHORD_INTERVALS[quality];
 }
 
+/** Notes without an octave use `octave`. */
+export function noteToMidi(note: string, octave = DEFAULT_OCTAVE): number | null {
+  const pitch = pitchClass(note);
+  const written = /\d$/u.exec(note)?.[0];
+
+  if (pitch === null) {
+    return null;
+  }
+
+  const noteOctave = written === undefined ? octave : Number(written);
+  const letterPitch = pitchClass(note.charAt(0)) ?? 0;
+  const accidental = { "#": 1, b: -1 }[note.charAt(1)] ?? 0;
+
+  return (noteOctave + MIDI_OCTAVE_OFFSET) * PITCH_CLASSES + letterPitch + accidental;
+}
+
+function wrap(value: number, by: number): number {
+  return ((value % by) + by) % by;
+}
+
+export function pitchClassName(pitch: number): string {
+  return CHORD_ROOTS[wrap(pitch, PITCH_CLASSES)] ?? "C";
+}
+
+/** The pitch written on `letter` (0 for C up to 6 for B), or by its plain name when that would take a double sharp or flat. */
+export function spellOnLetter(pitch: number, letter: number): string {
+  const name = LETTERS.charAt(wrap(letter, LETTERS.length));
+  const accidental = ACCIDENTALS[wrap(pitch - (pitchClass(name) ?? 0), PITCH_CLASSES)];
+
+  return accidental === undefined ? pitchClassName(pitch) : `${name}${accidental}`;
+}
+
+function spellAbove({
+  distance,
+  letterSteps,
+  root,
+}: {
+  distance: number;
+  letterSteps: number;
+  root: string;
+}): string {
+  return spellOnLetter(
+    (pitchClass(root) ?? 0) + distance,
+    LETTERS.indexOf(root.charAt(0)) + letterSteps,
+  );
+}
+
+function rootName(note: string): string {
+  return note.replace(/\d$/u, "");
+}
+
+export function spellChord(root: string, quality: ChordQuality): string[] {
+  const name = rootName(root);
+
+  return [
+    name,
+    ...chordIntervals(quality).map((interval, index) =>
+      spellAbove({
+        distance: semitones(interval),
+        letterSteps: (index + 1) * LETTERS_PER_THIRD,
+        root: name,
+      }),
+    ),
+  ];
+}
+
 export function pitchClass(note: string): number | null {
   if (!NOTE_PATTERN.test(note)) {
     return null;
@@ -81,71 +160,6 @@ export function pitchClass(note: string): number | null {
   const accidental = { "#": 1, b: -1 }[note.charAt(1)] ?? 0;
 
   return (base + accidental + PITCH_CLASSES) % PITCH_CLASSES;
-}
-
-/** "Cis", "Es" and "As", with H for B and B for B flat: notes are words in German and Polish, never a letter with a sign. */
-function germanNoteName(letter: string, accidental: string): string {
-  if (letter === "B" && accidental === "b") {
-    return "B";
-  }
-
-  const stem = letter === "B" ? "H" : letter;
-  const flat = /[AE]/u.test(stem) ? "s" : "es";
-  const ending = { "#": "is", b: flat }[accidental] ?? "";
-
-  return `${stem}${ending}`;
-}
-
-const NAMES_NOTES_IN_WORDS = new Set(["de", "pl"]);
-
-/** Notes are ド and 도 on the keys, but a chord or a guitar string goes by its letter. */
-const NAMES_CHORDS_BY_LETTER = new Set(["ja", "ko"]);
-
-function nameNote({
-  locale,
-  note,
-  syllables,
-}: {
-  locale: string;
-  note: string;
-  syllables?: readonly string[];
-}): string {
-  const letter = note.charAt(0);
-  const accidental = /^[#b]/u.exec(note.slice(1))?.[0] ?? "";
-
-  if (NAMES_NOTES_IN_WORDS.has(locale.slice(0, 2))) {
-    return germanNoteName(letter, accidental);
-  }
-
-  const sign = { "#": "♯", b: "♭" }[accidental] ?? "";
-  return `${syllables?.["CDEFGAB".indexOf(letter)] ?? letter}${sign}`;
-}
-
-export function displayNoteName(note: string, locale: string): string {
-  return nameNote({ locale, note, syllables: SOLFEGE[locale.slice(0, 2)] });
-}
-
-/** The name an open guitar string goes by. */
-export function displayStringName(note: string, locale: string): string {
-  return NAMES_CHORDS_BY_LETTER.has(locale.slice(0, 2))
-    ? nameNote({ locale, note })
-    : displayNoteName(note, locale);
-}
-
-/** The root as a chord's name writes it: German and Polish put a minor chord's in lowercase ("c-Moll"). */
-export function displayChordRoot({
-  locale,
-  quality,
-  root,
-}: {
-  locale: string;
-  quality: ChordQuality;
-  root: string;
-}): string {
-  const name = displayStringName(root, locale);
-  const isMinor = quality === "minor" || quality === "minor7";
-
-  return isMinor && NAMES_NOTES_IN_WORDS.has(locale.slice(0, 2)) ? name.toLowerCase() : name;
 }
 
 export function sortedUnique(values: readonly number[]): number[] {

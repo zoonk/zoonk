@@ -2,6 +2,7 @@ import { definitionNamesWord } from "@zoonk/ai/tasks/language/language-lesson-ru
 import { type Source, type Step, type StepKind } from "@zoonk/db";
 import { getActivityAnswerRules } from "../../library/activities/activity-answers";
 import { getExploreExpected } from "../../library/activities/activity-expected";
+import { scorePlay } from "../../library/instruments/score-play";
 import { safeParseStepContent } from "../../library/steps/contract/step-contract";
 import { type LessonLanguages } from "../../player/contracts/build-word-bank-options";
 import { type ExerciseKind, isExerciseKind } from "../../player/contracts/exercise-content";
@@ -103,20 +104,33 @@ function buildTeachingStep<TKind extends TeachingStepKind>(
 function buildActivityStep(row: PlayableStepRow): PlayableActivityStep | null {
   const step = buildTeachingStep("activity", row);
 
-  return step && { ...step, ...getActivityAnswerRules(step.content) };
+  if (step?.content.template !== "play") {
+    return step && { ...step, ...getActivityAnswerRules(step.content) };
+  }
+
+  const score = scorePlay(step.content.fields);
+
+  if (!score) {
+    reportUnplayableStep({ defect: "invalidContent", row });
+    return null;
+  }
+
+  return { ...step, ...getActivityAnswerRules(step.content), score };
 }
 
-/** The explore's solved end state follows the explanation's content, a learner's own version included. */
-function withExploreExpected(step: PlayableTeachingStepOf<"explanation">): PlayableExplanationStep {
+/** What the explore draws beside its fields follows the explanation's content, a learner's own version included. */
+function withExploreDetails(step: PlayableTeachingStepOf<"explanation">): PlayableExplanationStep {
   const { explore } = step.content;
   const exploreExpected = explore ? getExploreExpected(explore) : null;
 
-  return { ...step, exploreExpected: exploreExpected ?? undefined };
+  const score = explore?.template === "play" ? scorePlay(explore.fields) : null;
+
+  return { ...step, exploreExpected: exploreExpected ?? undefined, ...(score && { score }) };
 }
 
 function buildExplanationStep(row: PlayableStepRow): PlayableExplanationStep | null {
   const step = buildTeachingStep("explanation", row);
-  return step && withExploreExpected(step);
+  return step && withExploreDetails(step);
 }
 
 function buildSpokenAnswerStep({

@@ -1,5 +1,6 @@
 import { isJsonObject } from "@zoonk/utils/json";
 import { type z } from "zod";
+import { verifyPlay } from "../instruments/verify-play";
 import {
   type ActivityStepContent,
   type ActivityTemplate,
@@ -10,9 +11,8 @@ import {
   isExploreTemplate,
 } from "./activity-templates";
 import { type ActivityIssue } from "./define-activity-template";
-import { exploreActivitySchema } from "./explore-activity-schema";
+import { writtenExploreActivitySchema } from "./explore-activity-schema";
 import { sampleExpression } from "./expression/sample-expression";
-import { runnerLanguageProblem } from "./runner-languages";
 import { issue } from "./templates/_utils/template-helpers";
 import { checkIssues } from "./validate-check";
 
@@ -69,33 +69,28 @@ function dataIssues(
 function fieldIssues(
   template: ActivityTemplate,
   content: ActivityStepContent | ExploreActivityContent,
-  before?: unknown,
 ): ActivityIssue[] {
-  const problem = runnerLanguageProblem({ before, content });
-
   return [
-    ...(problem ? [issue("inconsistentFields", "fields.language", problem)] : []),
     ...dataIssues(template, content),
     ...formulaIssues(template, content.fields),
     ...template.verifyFields(content.fields),
     ...template.verifyCheck(content),
+    // Here instead of its template, which every lesson screen loads: the instruments stay on the server.
+    ...(content.template === "play" ? verifyPlay(content.fields) : []),
   ];
 }
 
-function ruleIssues(content: ActivityStepContent, before?: unknown): ActivityIssue[] {
+function ruleIssues(content: ActivityStepContent): ActivityIssue[] {
   const template = getActivityTemplate(content.template);
 
   if (!template) {
     return [issue("unknownTemplate", "template", `Unknown template "${content.template}"`)];
   }
 
-  return [...fieldIssues(template, content, before), ...checkIssues(template, content)];
+  return [...fieldIssues(template, content), ...checkIssues(template, content)];
 }
 
-export function validateActivity(
-  input: unknown,
-  { before }: { before?: unknown } = {},
-): ActivityValidationResult {
+export function validateActivity(input: unknown): ActivityValidationResult {
   if (!isJsonObject(input)) {
     return { issues: [issue("invalidSchema", "", "An activity must be an object")], ok: false };
   }
@@ -128,7 +123,7 @@ export function validateActivity(
     return { issues: parsed.error.issues.map((zodIssue) => toIssue(zodIssue)), ok: false };
   }
 
-  const issues = ruleIssues(parsed.data, before);
+  const issues = ruleIssues(parsed.data);
 
   if (issues.length > 0) {
     return { issues, ok: false };
@@ -138,7 +133,7 @@ export function validateActivity(
 }
 
 type ExploreValidationResult =
-  | { content: ExploreActivityContent; ok: true }
+  | { content: z.infer<typeof writtenExploreActivitySchema>; ok: true }
   | { issues: ActivityIssue[]; ok: false };
 
 function solvedStateIssues(template: ActivityTemplate, fields: unknown): ActivityIssue[] {
@@ -170,7 +165,7 @@ export function validateExploreActivity(input: unknown): ExploreValidationResult
     };
   }
 
-  const parsed = exploreActivitySchema.safeParse(input);
+  const parsed = writtenExploreActivitySchema.safeParse(input);
 
   if (!parsed.success) {
     return { issues: parsed.error.issues.map((zodIssue) => toIssue(zodIssue)), ok: false };

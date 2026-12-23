@@ -34,6 +34,7 @@ import {
   type GoalView,
 } from "./goal-contract";
 import { type PathGoalCreateInput, pathGoalCreateInputSchema } from "./goal-path-contract";
+import { readDraftInstrument, startOnInstrumentCourse } from "./instrument-goal";
 import { readGoalOpening } from "./read-goal-opening";
 
 type CreateOrigin = {
@@ -190,6 +191,20 @@ export async function createPathGoals(requested: PathGoalCreateInput, origin: Cr
   return saved;
 }
 
+type StartedDraft = { courseStart?: CourseGoalOrigin; draft: GoalDraft };
+
+/** Before the learner's lock is taken: writing an instrument's course can take a moment. */
+async function startInstrumentDrafts(goals: readonly GoalDraft[]): Promise<StartedDraft[] | null> {
+  const started = await Promise.all(
+    goals.map(async (draft) => {
+      const instrument = readDraftInstrument(draft);
+      return instrument ? startOnInstrumentCourse({ ...draft, instrument }) : { draft };
+    }),
+  );
+
+  return started.every((goal) => goal !== null) ? started : null;
+}
+
 async function saveGoals({
   input,
   origin: { courseStart, keptReading, sourcePlanId },
@@ -205,12 +220,19 @@ async function saveGoals({
     return { status: "invalidReference" };
   }
 
-  const testedLanguages = await loadTestedLanguages(input.goals);
+  const [testedLanguages, drafts] = await Promise.all([
+    loadTestedLanguages(input.goals),
+    startInstrumentDrafts(input.goals),
+  ]);
+
+  if (!drafts) {
+    return { status: "invalidReference" };
+  }
 
   /** One at a time, so each claim counts the goals created before it. */
   const { finished, result: results } = await trackFinishedMissions(() =>
-    input.goals.reduce<Promise<CreatedGoals>>(
-      async (previous, draft, index) => {
+    drafts.reduce<Promise<CreatedGoals>>(
+      async (previous, { courseStart: instrumentStart, draft }, index) => {
         const state = await previous;
 
         if (state.existingId || state.invalid) {
@@ -221,7 +243,7 @@ async function saveGoals({
 
         const decision = await createGoal({
           card: readCardPlace({ draft, index }),
-          courseStart,
+          courseStart: courseStart ?? instrumentStart,
           draft,
           id,
           input,
@@ -286,14 +308,12 @@ async function saveGoals({
     return { refused: results.refused, status: "refused" };
   }
 
-  if (results.created.length > 0) {
-    revalidateCacheTags([
-      getAllowanceCacheTag(userId),
-      getGoalsCacheTag(userId),
-      getLearningProfileCacheTag(userId),
-      ...(input.pauseGoalId ? [getLearnerModelCacheTag(userId)] : []),
-    ]);
-  }
+  revalidateCacheTags([
+    getAllowanceCacheTag(userId),
+    getGoalsCacheTag(userId),
+    getLearningProfileCacheTag(userId),
+    ...(input.pauseGoalId ? [getLearnerModelCacheTag(userId)] : []),
+  ]);
 
   const activeGoalId = await findActiveGoalId(userId, undefined, prisma, viewer.organizationId);
 

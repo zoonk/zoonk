@@ -11,7 +11,6 @@ import { type FeatureSlug } from "@/lib/public/marketing-pages";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { Field } from "@zoonk/ui/components/poster-field";
 import { CenterHero } from "@zoonk/ui/components/poster-hero";
-import { BILLING_CURRENCIES, DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
@@ -43,20 +42,13 @@ export async function getPricingPageMetadata(): Promise<Metadata> {
   };
 }
 
-function readCurrency(currency: string): string {
-  return BILLING_CURRENCIES.includes(currency) ? currency : DEFAULT_CURRENCY;
-}
-
-/**
- * Static: its HTML is a visitor's, and the browser's learner summary shows another reader theirs.
- * Each currency is a static route that the proxy serves (`static-value-routes.test.ts`).
- */
+/** Static: its HTML is a visitor's, and the browser's learner summary shows another reader theirs. */
 export async function PricingPage({ currency }: { currency: string }) {
   const [t, goals, headline, { monthlyPrice, yearlyPrice }] = await Promise.all([
     getExtracted("marketing"),
     getExampleGoals(),
     getAppLocale().then(getPricingHeadline),
-    getPlusPrices(readCurrency(currency)),
+    getPlusPrices(currency),
   ]);
 
   return (

@@ -86,15 +86,14 @@
 - “Known before”: “이미 알던 것”; “Known” (progress legend): “아는 것”
 - “Preparation”: “준비도”
 - “the Trickster”: “트릭스터”
+- “fight” (against the Trickster): “대결”, not “전투”
 - “Broken” / “Held” (shield): “깨짐” / “버팀”
 - “Mock exam”, including speaking mocks: “모의고사”
-- “Logbook”: “학습 일지”
 - “Fading” (needs review): “잊혀 가는 중”
 - “Overview” (a course level): “개요”
 - “Beginner” / “Intermediate” / “Advanced” (course levels): “초급” / “중급” / “고급”
 - “Quick lesson”: “짧은 레슨”
 - “Focus test”: “집중 진단”
-- “Weekly summary”: “주간 요약”
 - “Full review”: “총복습”; spaced review: “복습”
 - Belts: “흰띠”, “노란띠”, “주황띠”, “초록띠”, “파란띠”, “보라띠”, “갈색띠”, “빨간띠”, “회색띠”, “검은띠”
 

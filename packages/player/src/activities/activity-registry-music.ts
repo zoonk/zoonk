@@ -4,9 +4,10 @@ import {
   defineActivityRenderer,
 } from "./_utils/define-activity-renderer";
 import { notationEngine } from "./notation-player/notation-engine";
+import { playScreen } from "./play/load-play-screen";
 
 export const musicRenderers: ActivityRendererMap<
-  "keyboardFretboard" | "notationPlayer" | "rhythmTapper"
+  "keyboardFretboard" | "notationPlayer" | "play" | "rhythmTapper"
 > = {
   keyboardFretboard: defineActivityRenderer({
     badge: ({ fields }) => (fields.byEar ? "earTraining" : null),
@@ -37,6 +38,18 @@ export const musicRenderers: ActivityRendererMap<
       return module.NotationPlayerActivity;
     },
     template: "notationPlayer",
+  }),
+  play: defineActivityRenderer({
+    load: async () => {
+      const [module] = await Promise.all([
+        import("./play/play-explore"),
+        playScreen.load(),
+        notationEngine.load(),
+      ]);
+
+      return module.PlayExplore;
+    },
+    template: "play",
   }),
   rhythmTapper: defineActivityRenderer({
     badge: "tapAlong",

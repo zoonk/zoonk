@@ -584,10 +584,18 @@ msgid "Conversation"
 msgstr "Conversation"
 
 #: src/challenge/challenge-page.tsx
+msgctxt "2yz8Wb"
+msgid "The Trickster"
+msgstr "The Trickster"
+
 #: src/checkpoint/checkpoint-page.tsx
-msgctxt "9MidH4"
-msgid "Challenge"
-msgstr "Challenge"
+#: src/components/learn/not-found-words.tsx
+#: src/session/session-page.tsx
+#: src/today/today-goal-paused.tsx
+#: src/today/today-page.tsx
+msgctxt "zWgbGg"
+msgid "Today"
+msgstr "Today"
 
 #. Over the place a job is in.
 #: src/company/job-client.tsx
@@ -941,14 +949,6 @@ msgstr "Go to the home page"
 msgctxt "d12dsY"
 msgid "This page isn’t here"
 msgstr "This page isn’t here"
-
-#: src/components/learn/not-found-words.tsx
-#: src/session/session-page.tsx
-#: src/today/today-goal-paused.tsx
-#: src/today/today-page.tsx
-msgctxt "zWgbGg"
-msgid "Today"
-msgstr "Today"
 
 #: src/components/learn/upload-request-client.tsx
 msgctxt "Hv1OVQ"
@@ -1351,11 +1351,6 @@ msgid "Your plan starts at this chapter and follows the course from there."
 msgstr "Your plan starts at this chapter and follows the course from there."
 
 #: src/onboarding/course-start-screen.tsx
-msgctxt "8s-b4U"
-msgid "How much do you already know?"
-msgstr "How much do you already know?"
-
-#: src/onboarding/course-start-screen.tsx
 msgctxt "Vkso7b"
 msgid "Your plan follows this course."
 msgstr "Your plan follows this course."
@@ -1410,11 +1405,6 @@ msgctxt "G4ZsrK"
 msgid "Start with your goal"
 msgstr "Start with your goal"
 
-#: src/pattern/pattern-page.tsx
-msgctxt "KS_o38"
-msgid "Mistake pattern"
-msgstr "Mistake pattern"
-
 #: src/plan/chapter-page.tsx
 msgctxt "LzFnTo"
 msgid "A chapter of your plan, with its lessons and how far you are."
@@ -1447,11 +1437,6 @@ msgid "Say it again"
 msgstr "Say it again"
 
 #: src/settings/about-you-list.tsx
-msgctxt "T4HBHi"
-msgid "Your answers shape your examples and your buddy."
-msgstr "Your answers shape your examples and your buddy."
-
-#: src/settings/about-you-list.tsx
 #: src/settings/about-you-page.tsx
 #: src/settings/about-you-question-page.tsx
 #: src/settings/settings-layout.tsx
@@ -1472,24 +1457,6 @@ msgstr "Your answers shape your examples and your buddy. Everything is optional.
 msgctxt "PCSt5T"
 msgid "Preferences"
 msgstr "Preferences"
-
-#. A page inside Settings with the learner's own sentences about how they learn.
-#: src/settings/how-you-learn-page.tsx
-#: src/settings/settings-links.tsx
-msgctxt "MtgfzO"
-msgid "How you learn"
-msgstr "How you learn"
-
-#: src/settings/memory-page.tsx
-msgctxt "LCU3Qs"
-msgid "See, correct or delete what Zoonk remembers about you."
-msgstr "See, correct or delete what Zoonk remembers about you."
-
-#: src/settings/memory-page.tsx
-#: src/settings/settings-links.tsx
-msgctxt "dVx3yz"
-msgid "Memory"
-msgstr "Memory"
 
 #: src/settings/privacy-page.tsx
 msgctxt "s8-igB"
@@ -1531,16 +1498,11 @@ msgctxt "remindersOff"
 msgid "Off"
 msgstr "Off"
 
-#. Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 10”.
+#. Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 11”.
 #: src/settings/settings-links.tsx
 msgctxt "v9voib"
 msgid "{answered} of {total}"
 msgstr "{answered} of {total}"
-
-#: src/settings/settings-links.tsx
-msgctxt "hH9Oht"
-msgid "{count, plural, one {# saved} other {# saved}}"
-msgstr "{count, plural, one {# saved} other {# saved}}"
 
 #: src/speaking/speaking-page.tsx
 msgctxt "M-d2lK"

@@ -2,15 +2,12 @@ import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
-import { goalFixture } from "@zoonk/testing/fixtures/goals";
-import { memoryFactFixture, memoryInsightFixture } from "@zoonk/testing/fixtures/memory";
+import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import {
-  currentMemoryInsightResponseSchema,
   memoryChangeReversalSchema,
   memoryFactDeletionSchema,
   memoryFactResponseSchema,
-  memoryInsightResultSchema,
   memoryResponseSchema,
   memorySettingsResponseSchema,
 } from "../src/lib/openapi/schemas/memory";
@@ -40,8 +37,6 @@ test.describe("Memory API", () => {
       api.post("/v1/me/memory/change-reversals", {
         data: { changes: [{ factId: id, previousFactId: null }] },
       }),
-      api.get("/v1/me/memory/insights/current"),
-      api.patch(`/v1/me/memory/insights/${id}`, { data: { status: "accepted" } }),
     ]);
 
     expect(responses.map((response) => response.status())).toStrictEqual(responses.map(() => 401));
@@ -182,56 +177,6 @@ test.describe("Memory API", () => {
     });
 
     expect(memory).toMatchObject({ enabled: true, facts: [{ id: fact.id }] });
-
-    await api.dispose();
-  });
-
-  test("shows the current insight and records an answer once", async () => {
-    const [{ api, userId }, owner] = await Promise.all([
-      createBearerLearner({ baseURL, prefix: "memory-insight" }),
-      userFixture(),
-    ]);
-
-    const goal = await goalFixture({ userId });
-
-    const [insight, theirs] = await Promise.all([
-      memoryInsightFixture({ goalId: goal.id, userId }),
-      memoryInsightFixture({ userId: owner.id }),
-    ]);
-
-    const current = await readBody({
-      response: await api.get(`/v1/me/memory/insights/current?goalId=${goal.id}`),
-      schema: currentMemoryInsightResponseSchema,
-    });
-
-    expect(current.insight).toMatchObject({ id: insight.id, kind: "tip", status: "pending" });
-
-    const answered = await readBody({
-      response: await api.patch(`/v1/me/memory/insights/${insight.id}`, {
-        data: { status: "accepted" },
-      }),
-      schema: memoryInsightResultSchema,
-    });
-
-    expect(answered.insight.status).toBe("accepted");
-
-    const [twice, hidden, invalid, noneLeft] = await Promise.all([
-      api.patch(`/v1/me/memory/insights/${insight.id}`, { data: { status: "dismissed" } }),
-      api.patch(`/v1/me/memory/insights/${theirs.id}`, { data: { status: "accepted" } }),
-      api.patch(`/v1/me/memory/insights/${insight.id}`, { data: { status: "maybe" } }),
-      api.get(`/v1/me/memory/insights/current?goalId=${goal.id}`),
-    ]);
-
-    expect(twice.status()).toBe(409);
-
-    await expect(twice.json()).resolves.toMatchObject({
-      error: { code: "MEMORY_INSIGHT_ALREADY_ANSWERED" },
-    });
-
-    expect(hidden.status()).toBe(404);
-    expect(invalid.status()).toBe(400);
-
-    await expect(noneLeft.json()).resolves.toStrictEqual({ insight: null });
 
     await api.dispose();
   });

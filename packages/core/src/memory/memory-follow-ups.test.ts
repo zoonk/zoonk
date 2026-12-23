@@ -2,205 +2,25 @@ import {
   type ExtractedMemoryFact,
   extractMemoryFacts,
 } from "@zoonk/ai/tasks/memory/memory-extraction";
-import { generateMemoryInsight } from "@zoonk/ai/tasks/memory/memory-insight";
-import { type MemoryInsightOutput } from "@zoonk/ai/tasks/memory/memory-insight-rules";
 import { reconcileMemoryFact } from "@zoonk/ai/tasks/memory/memory-reconcile";
 import { type LanguageConversationKind, prisma } from "@zoonk/db";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
-import { attemptFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
-import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
-import { runSessionFollowUps } from "./_test-utils/session-follow-ups";
-import { claimDailyInsight } from "./insights/daily-insight";
 import { proposeCallMemory, rememberMemoryCandidate } from "./memory-follow-ups";
 import { updateMemoryFact } from "./update-memory-fact";
 
 const PROVENANCE = {
   generatedAt: "2026-09-26T12:00:00.000Z",
   model: "openai/gpt-6-luna",
-  promptVersion: "memory-insight-test",
-  runId: "run-insight-test",
+  promptVersion: "memory-extraction-test",
+  runId: "run-extraction-test",
 };
-
-function mockInsight(output: Partial<MemoryInsightOutput>) {
-  vi.mocked(generateMemoryInsight).mockResolvedValue({
-    data: {
-      kind: "tip",
-      message: "You miss the last questions more often. Try a short break before them.",
-      ...output,
-    },
-    provenance: PROVENANCE,
-  } as Awaited<ReturnType<typeof generateMemoryInsight>>);
-}
-
-async function learnerWithAnswers({
-  answersPerDay,
-  days,
-}: {
-  answersPerDay: number;
-  days: number;
-}) {
-  const [user, skill] = await Promise.all([userFixture(), skillFixture({ name: "Percentages" })]);
-
-  const goal = await goalFixture({ language: "en", title: "ENEM 2026", userId: user.id });
-
-  const plan = await planFixture({ goalId: goal.id });
-  await planItemFixture({ planId: plan.id, skillId: skill.id });
-
-  // Noon UTC keeps every answer of a day on that day, whenever the test runs.
-  const todayNoon = new Date().setUTCHours(12, 0, 0, 0);
-
-  const answers = Array.from({ length: days * answersPerDay }, (_, index) => {
-    const day = Math.floor(index / answersPerDay);
-    const answeredAt = new Date(todayNoon - day * MS_PER_DAY - index * 1000);
-
-    return attemptFixture({
-      answeredAt,
-      isCorrect: index % 2 === 0,
-      skillId: skill.id,
-      userId: user.id,
-    });
-  });
-
-  await Promise.all([
-    ...answers,
-    mistakeFixture({ cause: "gap", skillId: skill.id, userId: user.id }),
-  ]);
-
-  return { goal, skill, user };
-}
-
-function endSessionFor({ goalId, userId }: { goalId: string; userId: string }) {
-  return runSessionFollowUps({ goalId, userId });
-}
-
-function findInsights(userId: string) {
-  return prisma.memoryInsight.findMany({ where: { userId } });
-}
-
-describe("memory after a session", () => {
-  beforeEach(() => {
-    mockInsight({});
-  });
-
-  it("proposes one insight a day from the week's numbers and keeps them out of memory", async () => {
-    const { goal, user } = await learnerWithAnswers({ answersPerDay: 7, days: 2 });
-
-    await endSessionFor({ goalId: goal.id, userId: user.id });
-
-    await expect(findInsights(user.id)).resolves.toMatchObject([
-      {
-        goalId: goal.id,
-        kind: "tip",
-        model: "openai/gpt-6-luna",
-        promptVersion: "memory-insight-test",
-        status: "pending",
-      },
-    ]);
-
-    expect(generateMemoryInsight).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({
-        goal: "ENEM 2026",
-        language: "en",
-        signals: expect.stringContaining("Answers in the last 7 days: 14 on 2 days, 50% right."),
-      }),
-    );
-
-    expect(extractMemoryFacts).not.toHaveBeenCalled();
-    await expect(prisma.memoryFact.count({ where: { userId: user.id } })).resolves.toBe(0);
-
-    vi.mocked(generateMemoryInsight).mockClear();
-
-    await endSessionFor({ goalId: goal.id, userId: user.id });
-
-    expect(generateMemoryInsight).not.toHaveBeenCalled();
-    await expect(findInsights(user.id)).resolves.toHaveLength(1);
-  });
-
-  it("runs no model on too little activity", async () => {
-    const { goal, user } = await learnerWithAnswers({ answersPerDay: 12, days: 1 });
-
-    await endSessionFor({ goalId: goal.id, userId: user.id });
-
-    expect(generateMemoryInsight).not.toHaveBeenCalled();
-  });
-
-  it("skips the call when nothing changed since the last check", async () => {
-    const { goal, user } = await learnerWithAnswers({ answersPerDay: 7, days: 2 });
-
-    await endSessionFor({ goalId: goal.id, userId: user.id });
-
-    await prisma.memoryInsight.updateMany({
-      data: { localDate: new Date(Date.now() - 3 * MS_PER_DAY) },
-      where: { userId: user.id },
-    });
-
-    await endSessionFor({ goalId: goal.id, userId: user.id });
-
-    expect(generateMemoryInsight).toHaveBeenCalledOnce();
-  });
-
-  it("keeps the day's check without an insight when the coach has nothing valid to say", async () => {
-    const { goal, user } = await learnerWithAnswers({ answersPerDay: 7, days: 2 });
-    mockInsight({ message: "   " });
-
-    await endSessionFor({ goalId: goal.id, userId: user.id });
-
-    await expect(findInsights(user.id)).resolves.toMatchObject([{ kind: null, message: null }]);
-  });
-
-  it("throws a failed coach call and keeps the day's claim, which its retry resumes with its goal", async () => {
-    const { goal, user } = await learnerWithAnswers({ answersPerDay: 7, days: 2 });
-    const other = await goalFixture({ language: "en", userId: user.id });
-    vi.mocked(generateMemoryInsight).mockRejectedValueOnce(new Error("Gateway down"));
-
-    await expect(endSessionFor({ goalId: goal.id, userId: user.id })).rejects.toThrow(
-      "Gateway down",
-    );
-
-    const [claimed] = await findInsights(user.id);
-
-    expect(claimed).toMatchObject({ generatedAt: null, goalId: goal.id, message: null });
-
-    const date = claimed?.localDate.toISOString().slice(0, 10) ?? "";
-    const day = { endedAt: new Date().toISOString(), timeZone: "UTC", userId: user.id };
-
-    await expect(claimDailyInsight({ ...day, date, goalId: other.id })).resolves.toStrictEqual({
-      goalId: goal.id,
-      id: claimed?.id,
-    });
-
-    await endSessionFor({ goalId: other.id, userId: user.id });
-
-    await expect(findInsights(user.id)).resolves.toMatchObject([
-      { goalId: goal.id, kind: "tip", model: "openai/gpt-6-luna" },
-    ]);
-  });
-
-  it("does nothing while memory is off or for another learner's goal", async () => {
-    const [{ goal, user }, stranger] = await Promise.all([
-      learnerWithAnswers({ answersPerDay: 7, days: 2 }),
-      userFixture(),
-    ]);
-
-    await endSessionFor({ goalId: goal.id, userId: stranger.id });
-    await learningProfileFixture({ memoryEnabled: false, userId: user.id });
-    await endSessionFor({ goalId: goal.id, userId: user.id });
-
-    expect(generateMemoryInsight).not.toHaveBeenCalled();
-
-    await expect(
-      prisma.memoryInsight.count({ where: { userId: { in: [user.id, stranger.id] } } }),
-    ).resolves.toBe(0);
-  });
-});
 
 const CALL_TURNS = [
   { speaker: "character" as const, text: "Hi! Are you calling about the apartment?" },

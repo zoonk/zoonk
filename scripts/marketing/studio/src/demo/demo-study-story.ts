@@ -91,6 +91,7 @@ export async function getNotebookStory(): Promise<DemoNotebookStory> {
         }),
       ),
     ],
+    rules: [],
     status: "ready",
     trueFalseLabels: "trueFalse",
   };

@@ -144,9 +144,6 @@
         <item quantity="one">Say %d word again</item>
         <item quantity="other">Say %d words again</item>
     </plurals>
-    <string name="tutor_offer_logbook">Logbook</string>
-    <string name="tutor_offer_logbook_description">What you did this week next to the last, and what comes next.</string>
-    <string name="tutor_offer_memory">Memory</string>
     <string name="tutor_offer_memory_description">See, correct or delete what your buddy remembers about you.</string>
     <string name="tutor_offer_stats">Statistics</string>
     <string name="tutor_offer_stats_description">Energy, belt, right answers and when you study best.</string>

@@ -27,11 +27,28 @@ val inlineVisuals =
         "PlayableLibraryStepWorkedExample_content_visual" to "WorkedExampleStepVisual",
     )
 
+val projectedContract = "build/contract/openapi.json"
+
+// The shared contract with the hints this generator needs, which `apps/api/contract/project.mts` adds. Relative paths, so
+// every checkout shares the cached result.
+val projectContract =
+    tasks.register<Exec>("projectContract") {
+        val contract = isolated.rootProject.projectDirectory.dir("../api/contract")
+
+        inputs
+            .files(contract.asFileTree.matching { include("*.mts", "openapi.json") })
+            .withPropertyName("contract")
+            .withPathSensitivity(PathSensitivity.RELATIVE)
+        outputs.file(projectedContract)
+        outputs.cacheIf { true }
+        commandLine("node", "../../api/contract/project.mts", "android", projectedContract)
+    }
+
 val openApiGenerate =
     tasks.register<GenerateTask>("openApiGenerate") {
         generatorName = "kotlin"
         library = "jvm-retrofit2"
-        inputSpec = layout.projectDirectory.file("openapi.json")
+        inputSpec = layout.file(projectContract.map { it.outputs.files.singleFile })
         outputDir = layout.buildDirectory.dir("generated/openapi")
         templateDir = layout.projectDirectory.dir("templates")
         packageName = "com.zoonk.api"
@@ -107,7 +124,7 @@ val openApiGenerate =
         generateModelTests = false
     }
 
-// `pnpm openapi:generate` writes the code language catalog next to the contract; the app ships it so code colors offline.
+// `pnpm openapi:generate` writes the code language catalog; the app ships it so code colors offline.
 val bundleCatalogs =
     tasks.register<Sync>("bundleCatalogs") {
         from(layout.projectDirectory.file("code-languages.json")) { into("com/zoonk/api") }
@@ -115,6 +132,7 @@ val bundleCatalogs =
             into("com/zoonk/api")
             rename { "map-regions.json" }
         }
+        from(isolated.rootProject.projectDirectory.file("../../packages/player/src/listening/note-weights.json")) { into("com/zoonk/api") }
         into(layout.buildDirectory.dir("generated/catalogs"))
     }
 
@@ -126,12 +144,12 @@ sourceSets.main {
 val rootDir = isolated.rootProject.projectDirectory
 val goalNextFixtures = rootDir.file("../../packages/core/fixtures/goal-next.json").asFile
 val completionStories = rootDir.file("../../packages/core/fixtures/completion-stories.json").asFile
-val contract = layout.projectDirectory.file("openapi.json").asFile
 
 tasks.withType<Test>().configureEach {
     fixturePath("zoonk.goalNextFixtures", goalNextFixtures)
     fixturePath("zoonk.completionStories", completionStories)
-    fixturePath("zoonk.contract", contract)
+    dependsOn(projectContract)
+    fixturePath("zoonk.contract", file(projectedContract))
 }
 
 dependencies {

@@ -40,7 +40,8 @@ data class MusicSound(
     }
 }
 
-enum class MusicInstrument { Piano, Guitar }
+/** [Held] is one plain tone for whatever is bowed, blown or sung: it lasts as long as it's asked to. */
+enum class MusicInstrument { Piano, Guitar, Held }
 
 /** main's clicks: [Accent] for a bar's first beat, [Beat] for the rest, [Hit] for a rhythm's notes. */
 enum class MusicClick { Accent, Beat, Hit }
@@ -100,7 +101,12 @@ class MusicAudio(
     ) {
         val soonest = soonestHeardTime() ?: return
         val first = from ?: (soonest + SCHEDULE_AHEAD)
-        val voice = if (instrument == MusicInstrument.Piano) MusicRenderer.Voice.Piano else MusicRenderer.Voice.Guitar
+        val voice =
+            when (instrument) {
+                MusicInstrument.Piano -> MusicRenderer.Voice.Piano
+                MusicInstrument.Guitar -> MusicRenderer.Voice.Guitar
+                MusicInstrument.Held -> MusicRenderer.Voice.Held
+            }
 
         output?.schedule(sounds.map { MusicRenderer.Event(first + it.at, voice, it.midi, it.duration ?: duration) })
     }

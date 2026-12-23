@@ -9,7 +9,7 @@ struct FoldRow<Label: View>: View {
   var body: some View {
     DisclosureGroup(isExpanded: $isUnfolded) {
     } label: {
-      label
+      label.multilineTextAlignment(.leading)
     }
   }
 }

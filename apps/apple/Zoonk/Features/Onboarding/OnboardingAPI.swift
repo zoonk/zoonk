@@ -296,12 +296,6 @@ struct OnboardingLimit: Decodable, Equatable, Sendable {
   var isGoalLimit: Bool { ["activeGoals", "goal"].contains(resource) }
 }
 
-enum WaitlistOutcome: Equatable {
-  case joined
-  /// A visitor or guest: an account is how they're told when lessons are ready.
-  case signInRequired
-}
-
 struct OnboardingAPI: Sendable {
   let clients: APIClientFactory
   /// Starting a goal from a course or a shared plan is a step, which can finish its mission.
@@ -622,22 +616,6 @@ struct OnboardingAPI: Sendable {
     }
   }
 
-  func joinInstrumentWaitlist(instrument: String, token: String?) async throws -> WaitlistOutcome {
-    let output = try await clients.perform(token: token) { client in
-      try await client.joinInstrumentWaitlist(
-        body: .json(.init(instrument: instrument, language: Self.language)))
-    }
-
-    switch output {
-    case .ok:
-      return .joined
-    case .unauthorized, .forbidden:
-      return .signInRequired
-    default:
-      throw APIError.unavailable
-    }
-  }
-
   func placement(goalID: String, token: String) async throws -> GoalPlacement {
     let output = try await clients.perform(token: token) { client in
       try await client.getGoalPlacement(path: .init(goalId: goalID))
@@ -947,7 +925,10 @@ struct OnboardingAPI: Sendable {
     let output = try await clients.perform(token: token) { client in
       try await client.createGoalFromPlanLink(
         path: .init(planId: id),
-        body: .json(.init(value1: .init(timeZone: TimeZone.current.identifier, title: title))))
+        body: .json(
+          .init(
+            value1: .init(
+              timeZone: TimeZone.current.identifier, language: Self.language, title: title))))
     }
 
     switch output {

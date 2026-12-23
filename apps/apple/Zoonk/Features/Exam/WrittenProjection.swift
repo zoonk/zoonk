@@ -64,6 +64,11 @@ struct WrittenProjection: Hashable, Decodable, Sendable {
   var needsWriting: Bool {
     parts.contains { $0.range == nil || $0.standing == .below }
   }
+
+  /// The first question not measured yet, which "Write" opens (main's `getProjectionWriteTask`).
+  var unmeasuredTaskKey: String? {
+    parts.lazy.flatMap(\.tasks).first { $0.range == nil }?.key
+  }
 }
 
 /// The exam's projected score: the objective test and each written part on its own scale, a total
@@ -134,7 +139,7 @@ struct WrittenProjectionSections: View {
       }
     } footer: {
       if projection.needsWriting {
-        WriteNowAction(goalId: goalId)
+        WriteNowAction(goalId: goalId, taskKey: projection.unmeasuredTaskKey)
           .padding(.top, 12)
       }
     }
@@ -367,12 +372,13 @@ struct WriteNowButton: View {
 /// The score sheet's "Write", with its failure under it.
 private struct WriteNowAction: View {
   let goalId: String
+  let taskKey: String?
   @State private var failed = false
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
       // As wide as the rows above it, as main's sheet draws it.
-      WriteNowButton(goalId: goalId, failed: $failed)
+      WriteNowButton(goalId: goalId, taskKey: taskKey, failed: $failed)
         .controlSize(.large)
         .buttonSizing(.flexible)
 

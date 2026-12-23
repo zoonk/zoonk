@@ -8,6 +8,7 @@ import {
   type ReaderScriptView,
   readingScriptSchema,
 } from "../language/reading-script/reading-script-contract";
+import { instrumentIdSchema } from "../library/instruments/play-contract";
 import { isDraftReadingScript, isDraftRegion, withTargetRegion } from "./_utils/draft-language";
 import { type GoalAudience } from "./audience-contract";
 import { type GoalCountryFields, type GoalRebuild, countryCodeSchema } from "./country-contract";
@@ -114,6 +115,12 @@ export const goalDraftFields = z
     details: detailsSchema.optional(),
     displayName: z.string().trim().min(1).optional(),
     examBlueprintId: uuidSchema().optional(),
+    instrument: instrumentIdSchema
+      .optional()
+      .meta({
+        description:
+          "A learn goal to play this instrument, or to sing: creating it follows the instrument's own course, in `language`. Refused for other kinds and with `primaryCourseId`",
+      }),
     kind: z.enum(GoalKind),
     language: languageSchema.meta({ description: "The language the learner studies in" }),
     primaryCourseId: uuidSchema().optional(),
@@ -152,6 +159,14 @@ export const goalDraftFields = z
   })
   .strict();
 
+/** The instrument decides the goal's course, so a request can't name another. */
+export function isInstrumentDraft({
+  kind,
+  primaryCourseId,
+}: Pick<z.infer<typeof goalDraftFields>, "kind" | "primaryCourseId">): boolean {
+  return kind === "learn" && primaryCourseId === undefined;
+}
+
 export const goalDraftSchema = goalDraftFields
   .refine((goal) => goal.kind === "exam" || goal.targetDate === undefined, {
     error: "Only exam goals have an exam date",
@@ -160,6 +175,10 @@ export const goalDraftSchema = goalDraftFields
   .refine((goal) => goal.kind !== "language" || goal.targetLanguage !== undefined, {
     error: "Language goals need a target language",
     path: ["targetLanguage"],
+  })
+  .refine((goal) => !goal.instrument || isInstrumentDraft(goal), {
+    error: "Only a learn goal without a course can name an instrument",
+    path: ["instrument"],
   })
   .refine((goal) => !goal.targetRegion || isDraftRegion(goal), {
     error: "A country must be one of a language goal's countries and agree with its tag",

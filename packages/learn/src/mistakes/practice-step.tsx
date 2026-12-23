@@ -174,7 +174,11 @@ function getVerdictEnd({ feedback }: Graded): React.ReactNode {
     return <VerdictBarSave save="fixed" />;
   }
 
-  return feedback.requiresLaterDay ? <VerdictBarSave save="later" /> : null;
+  if (feedback.requiresLaterDay) {
+    return <VerdictBarSave save="later" />;
+  }
+
+  return feedback.lessonResult?.savedMistake ? <VerdictBarSave save="saved" /> : null;
 }
 
 function ExplainBar({ ask, run }: { ask: React.ReactNode; run: Run }) {

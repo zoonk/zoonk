@@ -130,7 +130,7 @@ export async function getMistakeReviewPage(): Promise<FeaturePageContent> {
       },
       freeQuestion,
     ],
-    related: ["spaced-review", "personal-tutor", "mock-exams", "challenges"],
+    related: ["spaced-review", "personal-tutor", "mock-exams", "trickster"],
     statement: t.rich({
       description:
         "The Mistake review page's problem, then what we do. <back> marks the first sentence, drawn lighter.",

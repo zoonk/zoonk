@@ -65,8 +65,8 @@ fun drillLine(drill: Drill): String? =
 @Composable
 fun DrillIdeas(
     drill: Drill,
-    count: Int,
     modifier: Modifier = Modifier,
+    count: Int = 0,
 ) {
     val lesson = drill.lesson ?: return
     val idea = lesson.ideas.singleOrNull()
@@ -82,6 +82,7 @@ fun DrillIdeas(
         } else {
             LessonSummaryIdeas(lesson.ideas)
         }
+        lesson.rule?.let { RuleContrast(it.contrast) }
     }
 }
 
@@ -188,7 +189,13 @@ fun DrillAnswerNotes(
     val lesson = drill?.lesson
     if (lesson != null && drill.isIdeaFirst) {
         Text(lesson.title, modifier = Modifier.semantics { heading() }, style = MaterialTheme.typography.titleSmall)
-        LessonSummaryIdeas(lesson.ideas)
+        val rule = lesson.rule
+        if (rule == null) {
+            LessonSummaryIdeas(lesson.ideas)
+        } else {
+            lesson.ideas.forEach { ItemText(it, style = MaterialTheme.typography.bodyMedium) }
+            RuleContrast(rule.contrast)
+        }
     }
 }
 

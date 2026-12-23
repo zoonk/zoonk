@@ -12,8 +12,16 @@ const startSchema = z.object({
   onboardingMissions: sentOnboardingMissionsSchema,
 });
 
-type PlanLinkStart =
-  | { goalId: string; onboardingMissions: OnboardingMissionsView | null; status: "started" }
+const CREATED = 201;
+
+export type PlanLinkStart =
+  | {
+      goalId: string;
+      /** False for the goal the learner already has from this plan. */
+      isNew: boolean;
+      onboardingMissions: OnboardingMissionsView | null;
+      status: "started";
+    }
   | ({ status: "limitReached" } & GoalLimit)
   | { status: "failed" };
 
@@ -42,5 +50,10 @@ export async function startPlanLinkGoal({
 
   const { goal, onboardingMissions } = started;
 
-  return { goalId: goal.id, onboardingMissions, status: "started" };
+  return {
+    goalId: goal.id,
+    isNew: response.status === CREATED,
+    onboardingMissions,
+    status: "started",
+  };
 }

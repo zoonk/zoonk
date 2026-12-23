@@ -31,7 +31,7 @@ const KINDS: readonly { kind: LearnKind; label: string }[] = [
   { kind: "practice", label: "Practice" },
   { kind: "mistakes", label: "Mistakes" },
   { kind: "mock", label: "Mock exam" },
-  { kind: "challenge", label: "Challenge" },
+  { kind: "challenge", label: "The Trickster" },
   { kind: "conversation", label: "Conversation" },
   { kind: "essay", label: "Essay" },
   { kind: "mindMap", label: "Mind map" },

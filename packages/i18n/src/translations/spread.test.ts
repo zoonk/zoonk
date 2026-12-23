@@ -25,11 +25,11 @@ describe(spreadFrom, () => {
   it("copies one copy's wording to every copy that reads differently, in its own argument names", () => {
     const [group] = groupsOf([
       catalog("player", [{ english: "{count} left", translations: { pt: "Faltam {count}" } }]),
-      catalog("android", [
-        { english: "{arg1} left", kinds: { arg1: "s" }, translations: { pt: "Restam {arg1}" } },
-        { english: "{arg1} left", kinds: { arg1: "s" }, translations: { pt: "Faltam {arg1}" } },
+      catalog("learn", [
+        { english: "{minutes} left", translations: { pt: "Restam {minutes}" } },
+        { english: "{lives} left", translations: { pt: "Faltam {lives}" } },
       ]),
-      catalog("apple", [{ english: "{arg1} left" }]),
+      catalog("native", [{ english: "{arg1} left" }]),
     ]);
 
     const from = group!.occurrences[0]!;
@@ -42,8 +42,8 @@ describe(spreadFrom, () => {
         translation,
       ]),
     ).toStrictEqual([
-      ["android/android/android-0", "pt", "Faltam {arg1}"],
-      ["apple/apple/apple-0", "pt", "Faltam {arg1}"],
+      ["learn/learn-0", "pt", "Faltam {minutes}"],
+      ["native/native-0", "pt", "Faltam {arg1}"],
     ]);
   });
 
@@ -61,21 +61,19 @@ describe(spreadFrom, () => {
   it("leaves a web copy with tags around words to its own translation when only a native copy has one", () => {
     const [group] = groupsOf([
       catalog("learn", [{ english: "<number>+{points}</number> <words>Brain Power</words>" }]),
-      catalog("android", [
-        {
-          english: "+{arg1} Brain Power",
-          kinds: { arg1: "d" },
-          translations: { pt: "+{arg1} de Poder Cerebral" },
-        },
+      catalog("native", [
+        { english: "+{arg1} Brain Power", translations: { pt: "+{arg1} de Poder Cerebral" } },
       ]),
     ]);
 
     expect(fillsOf(group!)).toStrictEqual([]);
 
     const native = group!.occurrences.find(
-      (occurrence) => occurrence.catalog.packageName === "android",
+      (occurrence) => occurrence.catalog.packageName === "native",
     )!;
 
-    expect(() => spreadFrom({ from: native, group: group!, locales: ["pt"] })).toThrow(/web copy/u);
+    expect(() => spreadFrom({ from: native, group: group!, locales: ["pt"] })).toThrow(
+      /tags around words/u,
+    );
   });
 });

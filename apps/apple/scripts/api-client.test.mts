@@ -14,30 +14,41 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { openExclusiveLock } from "../../../scripts/dev/exclusive-lock.mts";
+import { projectContract } from "../../api/contract/project.mts";
 import { API_CLIENT_READY_FILE } from "./api-client-tool.mts";
 import { ensureApiClient, syncCachedApiClient } from "./api-client.mts";
 
-function createCheckoutFixture(root: string) {
+function createCheckoutFixture(checkout: string) {
+  const root = path.join(checkout, "apps", "apple");
+  const contractDirectory = path.join(checkout, "apps", "api", "contract");
   const sourcesDirectory = path.join(root, "ZoonkAPI", "Sources", "ZoonkAPI");
   const generatedDirectory = path.join(root, "ZoonkAPI", "Generated");
   const generatorDirectory = path.join(root, "ZoonkAPIGenerator");
   const generatorSources = path.join(generatorDirectory, "Sources", "GenerateSplitSources");
 
+  mkdirSync(contractDirectory, { recursive: true });
   mkdirSync(sourcesDirectory, { recursive: true });
   mkdirSync(generatedDirectory, { recursive: true });
   mkdirSync(generatorSources, { recursive: true });
 
-  const documentPath = path.join(sourcesDirectory, "openapi.json");
+  const contractPath = path.join(contractDirectory, "openapi.json");
   const configPath = path.join(sourcesDirectory, "openapi-generator-config.yaml");
   const stampPath = path.join(root, "ZoonkAPI", ".generated-hash");
 
-  writeFileSync(documentPath, '{"openapi":"3.0.3","paths":{"/v1/health":{}}}\n');
+  writeFileSync(contractPath, '{"openapi":"3.0.3","paths":{"/v1/health":{}}}\n');
   writeFileSync(configPath, "generate:\n  - types\n  - client\n");
   writeFileSync(path.join(generatorDirectory, "Package.swift"), "// manifest\n");
   writeFileSync(path.join(generatorDirectory, "Package.resolved"), '{"version":3}\n');
   writeFileSync(path.join(generatorSources, "GenerateSplitSources.swift"), "// splitter\n");
 
-  return { configPath, documentPath, generatedDirectory, generatorDirectory, stampPath };
+  return {
+    appleRoot: root,
+    configPath,
+    contractPath,
+    generatedDirectory,
+    generatorDirectory,
+    stampPath,
+  };
 }
 
 describe("cached Apple API client generation", () => {
@@ -131,7 +142,7 @@ describe("cached Apple API client generation", () => {
       const unchangedPath = path.join(checkout.generatedDirectory, "Client.swift");
       utimesSync(unchangedPath, oldTime, oldTime);
 
-      writeFileSync(checkout.documentPath, '{"openapi":"3.0.3","paths":{"/v1/new":{}}}\n');
+      writeFileSync(checkout.contractPath, '{"openapi":"3.0.3","paths":{"/v1/new":{}}}\n');
 
       ensureApiClient({
         ...checkout,
@@ -165,14 +176,14 @@ describe("cached Apple API client generation", () => {
       const checkout = createCheckoutFixture(path.join(base, "wt"));
       const contractC = '{"openapi":"3.0.3","paths":{"/v1/c":{}}}\n';
       const contractD = '{"openapi":"3.0.3","paths":{"/v1/d":{}}}\n';
-      writeFileSync(checkout.documentPath, contractC);
+      writeFileSync(checkout.contractPath, contractC);
 
       const first = ensureApiClient({
         ...checkout,
         cacheBaseDirectory,
         environment: {},
         generate: ({ documentPath: snapshotPath, outputDirectory }) => {
-          writeFileSync(checkout.documentPath, contractD);
+          writeFileSync(checkout.contractPath, contractD);
           mkdirSync(outputDirectory, { recursive: true });
           writeFileSync(path.join(outputDirectory, "Client.swift"), readFileSync(snapshotPath));
         },
@@ -180,10 +191,10 @@ describe("cached Apple API client generation", () => {
       });
 
       expect(readFileSync(path.join(checkout.generatedDirectory, "Client.swift"), "utf8")).toBe(
-        contractC,
+        projectContract(contractC, "apple"),
       );
 
-      writeFileSync(checkout.documentPath, contractC);
+      writeFileSync(checkout.contractPath, contractC);
 
       const second = ensureApiClient({
         ...checkout,
@@ -199,7 +210,7 @@ describe("cached Apple API client generation", () => {
       expect(second.inputHash).toBe(first.inputHash);
 
       expect(readFileSync(path.join(checkout.generatedDirectory, "Client.swift"), "utf8")).toBe(
-        contractC,
+        projectContract(contractC, "apple"),
       );
     } finally {
       rmSync(base, { force: true, recursive: true });
@@ -211,14 +222,12 @@ describe("cached Apple API client generation", () => {
 
     try {
       const cacheBaseDirectory = path.join(base, "cache");
-      const firstRoot = path.join(base, "wt-1");
-      const secondRoot = path.join(base, "wt-2");
-      const firstCheckout = createCheckoutFixture(firstRoot);
-      createCheckoutFixture(secondRoot);
+      const firstCheckout = createCheckoutFixture(path.join(base, "wt-1"));
+      const { appleRoot } = createCheckoutFixture(path.join(base, "wt-2"));
 
-      expect(
-        syncCachedApiClient({ appleRoot: secondRoot, cacheBaseDirectory, xcodeBuild: "27B52" }),
-      ).toBe(false);
+      expect(syncCachedApiClient({ appleRoot, cacheBaseDirectory, xcodeBuild: "27B52" })).toBe(
+        false,
+      );
 
       ensureApiClient({
         ...firstCheckout,
@@ -231,12 +240,12 @@ describe("cached Apple API client generation", () => {
         xcodeBuild: "27B52",
       });
 
-      expect(
-        syncCachedApiClient({ appleRoot: secondRoot, cacheBaseDirectory, xcodeBuild: "27B52" }),
-      ).toBe(true);
+      expect(syncCachedApiClient({ appleRoot, cacheBaseDirectory, xcodeBuild: "27B52" })).toBe(
+        true,
+      );
 
       expect(
-        readFileSync(path.join(secondRoot, "ZoonkAPI", "Generated", "Client.swift"), "utf8"),
+        readFileSync(path.join(appleRoot, "ZoonkAPI", "Generated", "Client.swift"), "utf8"),
       ).toBe("// cached\n");
     } finally {
       rmSync(base, { force: true, recursive: true });
@@ -251,10 +260,8 @@ describe("cached Apple API client generation", () => {
 
       try {
         const cacheBaseDirectory = path.join(base, "cache");
-        const firstRoot = path.join(base, "wt-1");
-        const secondRoot = path.join(base, "wt-2");
-        const firstCheckout = createCheckoutFixture(firstRoot);
-        createCheckoutFixture(secondRoot);
+        const firstCheckout = createCheckoutFixture(path.join(base, "wt-1"));
+        const { appleRoot } = createCheckoutFixture(path.join(base, "wt-2"));
 
         const built = ensureApiClient({
           ...firstCheckout,
@@ -272,9 +279,9 @@ describe("cached Apple API client generation", () => {
         });
 
         try {
-          expect(
-            syncCachedApiClient({ appleRoot: secondRoot, cacheBaseDirectory, xcodeBuild: "27B52" }),
-          ).toBe(false);
+          expect(syncCachedApiClient({ appleRoot, cacheBaseDirectory, xcodeBuild: "27B52" })).toBe(
+            false,
+          );
         } finally {
           closeSync(lock);
         }

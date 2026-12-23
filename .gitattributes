@@ -9,25 +9,24 @@ packages/db/src/prisma/migrations/migration_lock.toml linguist-generated=true
 apps/evals/eval-results/** filter=lfs diff=lfs merge=lfs -text linguist-generated=true
 apps/evals/eval-results/**/*.md !filter !diff !merge !text !linguist-generated
 
+# The public site's product pictures. Each redesign replaces most of them, so Git keeps pointers.
+apps/main/public/marketing/stills/** filter=lfs diff=lfs merge=lfs -text
+
 # Web catalogs extracted by next-intl and translated by Eloqnt.
 apps/*/messages/*.po linguist-generated=true
 packages/*/messages/*.po linguist-generated=true
 
-# Apple catalogs extracted by Xcode and translated by Eloqnt.
+# Apple catalogs, English only, extracted by Xcode.
 apps/apple/Zoonk/Resources/Localization/*.xcstrings linguist-generated=true
 
 # Android baseline and startup profiles recorded on a device (apps/android/setup.md, Startup profiles).
 apps/android/app/src/release/generated/baselineProfiles/*.txt linguist-generated=true
 
-# Apple API contract exported by pnpm openapi:generate.
-apps/apple/ZoonkAPI/Sources/ZoonkAPI/openapi.json linguist-generated=true
+# API contract exported by pnpm openapi:generate, which both native clients are generated from.
+apps/api/contract/openapi.json linguist-generated=true
 
 # Xcode's generated workspace metadata. The project and shared schemes are source configuration.
 apps/apple/Zoonk.xcodeproj/project.xcworkspace/contents.xcworkspacedata linguist-generated=true
-
-# Android catalogs translated by Eloqnt; values/strings.xml is the authored English source.
-# Match language codes without hiding configuration overrides such as values-night or values-land.
-apps/android/core/resources/src/main/res/values-[a-z][a-z]/strings.xml linguist-generated=true
 
 # Gradle wrapper code. Keep wrapper properties and JVM criteria visible as build configuration.
 apps/android/gradlew linguist-generated=true

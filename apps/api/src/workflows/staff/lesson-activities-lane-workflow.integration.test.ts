@@ -25,7 +25,6 @@ describe(lessonActivitiesLaneWorkflow, () => {
         data: {
           items: { create: lessons.map((lesson, position) => ({ position, targetId: lesson.id })) },
           key: randomUUID(),
-          kind: "lessonActivities",
           proposerId: proposer.id,
         },
       });

@@ -79,13 +79,7 @@ async function privateUpload(
 function classifyAs(visibility: "public" | "private") {
   vi.mocked(classifyUploadVisibility).mockResolvedValue({
     ...TASK_RESULT,
-    data: {
-      documentKind: visibility === "public" ? "examNotice" : "classMaterial",
-      language: "pt",
-      publisher: "Cebraspe",
-      title: NOTICE_TITLE,
-      visibility,
-    },
+    data: { language: "pt", publisher: "Cebraspe", title: NOTICE_TITLE, visibility },
   });
 }
 
@@ -93,7 +87,7 @@ describe(sourceVisibilityWorkflow, () => {
   beforeEach(() => {
     vi.mocked(findOfficialSources).mockResolvedValue({
       ...TASK_RESULT,
-      data: { board: null, documents: [officialDocument({})], officialFound: true, searchCalls: 1 },
+      data: { board: null, documents: [officialDocument({})], searchCalls: 1 },
     });
   });
 
@@ -153,7 +147,6 @@ describe(sourceVisibilityWorkflow, () => {
           officialDocument({ url: missingUrl }),
           officialDocument({}),
         ],
-        officialFound: true,
         searchCalls: 1,
       },
     });
@@ -205,7 +198,6 @@ describe(sourceVisibilityWorkflow, () => {
             url: "https://blog.example.com/edital-tcdf-2026.pdf",
           },
         ],
-        officialFound: false,
         searchCalls: 1,
       },
     });

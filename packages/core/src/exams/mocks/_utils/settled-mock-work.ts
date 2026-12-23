@@ -59,10 +59,6 @@ export function trackMockCompletion({ mock, result }: { mock: MockSitting; resul
     trackLearnerEvents({
       events: [
         {
-          name: "Big Challenge Finished",
-          properties: { correct: result.correct, questions: result.total },
-        },
-        {
           name: "Mock Exam Completed",
           properties: {
             correct: result.correct,

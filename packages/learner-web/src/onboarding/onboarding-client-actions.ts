@@ -30,7 +30,6 @@ import {
   createOnboardingGoalsAction,
   finishPlacementAction,
   getPlanAction,
-  joinWaitlistAction,
   releaseSetupAction,
   startOverAction,
 } from "./onboarding-actions";
@@ -92,7 +91,6 @@ export const WEB_ONBOARDING_ACTIONS: OnboardingActions = {
     (await finishPlacementAction({ ...input, timeZone: getLocalTimeZone() })) !== null,
   focusTest: getFocusTestActions,
   getPlan: getPlanAction,
-  joinWaitlist: joinWaitlistAction,
   languagePlanTest: getLanguagePlanTestActions,
   markPlanRevealed: (goalId) => {
     keepRevealOpen(goalId);

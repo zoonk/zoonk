@@ -35,6 +35,7 @@ import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.TrackShown
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.missions.celebrate
 import com.zoonk.android.feature.onboarding.GoalError
 import com.zoonk.android.feature.onboarding.GoalLimitReason
 import com.zoonk.android.feature.onboarding.OnboardingStore
@@ -59,6 +60,7 @@ import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
 import com.zoonk.android.ui.scaffold.pageMargin
@@ -126,7 +128,15 @@ internal fun PlanLinkScreen(
 ) {
     val vm = viewModel { PlanLinkViewModel(store) }
     VisitOf(vm.visit)
-    ActOn(vm.started) { navigator.showRoot(AppTab.Plan) }
+    ActOn(vm.started) { goal ->
+        if (goal.isNew) {
+            navigator.open(AppRoute.GoalSetup(goal.goalId, personalize = true))
+        } else {
+            navigator.showRoot(AppTab.Plan)
+        }
+        navigator.celebrate(goal.missions)
+    }
+    val language = currentLocale().language
     val resource = store.planLinks[route.planId]
     val state by resource.collectShown()
     val link = (state as? LoadState.Loaded)?.value
@@ -157,18 +167,10 @@ internal fun PlanLinkScreen(
                     } else {
                         Button(busy = vm.isStarting, modifier = Modifier.fillMaxWidth(), onClick = {
                             // A plan on a private course has no name to start from, so the learner types their own goal.
-                            if (signedIn && shared.outline.subject != null) {
-                                vm.start(route.planId)
+                            if (shared.outline.subject != null) {
+                                vm.start(route.planId, language)
                             } else {
-                                navigator.open(
-                                    AppRoute.StartGoal(
-                                        goal =
-                                            shared.outline.subject
-                                                ?.title
-                                                .orEmpty(),
-                                        planId = route.planId,
-                                    ),
-                                )
+                                navigator.open(AppRoute.StartGoal(planId = route.planId))
                             }
                         }) { Text(stringResource(R.string.planlink_start)) }
                     }
@@ -229,10 +231,8 @@ internal fun PlanLinkScreen(
                                     }
                                 }
                             }
-                        } else if (signedIn) {
-                            StartForm(limit, failed = vm.failure == CourseStartFailure.Failed)
                         } else {
-                            Note(stringResource(R.string.planlink_signed_out))
+                            StartForm(limit, failed = vm.failure == CourseStartFailure.Failed, signedIn = signedIn)
                         }
                         if (!beside) Phases(shown.value.outline)
                     }
@@ -285,6 +285,7 @@ private fun Heading(
 private fun StartForm(
     limit: GoalLimitReason?,
     failed: Boolean,
+    signedIn: Boolean,
 ) {
     Column(Modifier.widthIn(max = FORM_WIDTH), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (failed) {
@@ -298,7 +299,7 @@ private fun StartForm(
         if (limit != null) {
             Note(goalLimitMessage(limit), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         } else {
-            Note(stringResource(R.string.planlink_make_it_yours))
+            Note(stringResource(if (signedIn) R.string.planlink_make_it_yours else R.string.planlink_signed_out))
         }
     }
 }

@@ -28,7 +28,6 @@ import { conversationObjectivesTask } from "./conversation-objectives/task";
 import { conversationScenarioTask } from "./conversation-scenario/task";
 import { courseDetailsTask } from "./course-details/task";
 import { courseIconTask } from "./course-icon/task";
-import { courseIntentTask } from "./course-intent/task";
 import { courseOutlineTask } from "./course-outline/task";
 import { coverageCheckTask } from "./coverage-check/task";
 import { drawFigureTask } from "./draw-figure/task";
@@ -98,7 +97,6 @@ import { matchBrandProblemsTask } from "./match-brand-problems/task";
 import { memberCoverageTask } from "./member-coverage/task";
 import { memoryExtractionTask } from "./memory-extraction/task";
 import { memoryGateTask } from "./memory-gate/task";
-import { memoryInsightTask } from "./memory-insight/task";
 import { memoryReconcileTask } from "./memory-reconcile/task";
 import { memoryRelevanceTask } from "./memory-relevance/task";
 import { mindMapCheckTask } from "./mind-map-check/task";
@@ -141,6 +139,7 @@ import { transcribeSpeechTask } from "./transcribe-speech/task";
 import { translateExamWordsTask } from "./translate-exam-words/task";
 import { understandBrandNeedTask } from "./understand-brand-need/task";
 import { understandGoalTask } from "./understand-goal/task";
+import { unsafePromptTask } from "./unsafe-prompt/task";
 import { uploadVisibilityTask } from "./upload-visibility/task";
 import { wordIpaTask } from "./word-ipa/task";
 import { workFieldTask } from "./work-field/task";
@@ -160,7 +159,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
     name: "Goals and plans",
     tasks: [
       understandGoalTask,
-      courseIntentTask,
+      unsafePromptTask,
       brandPageKindTask,
       understandBrandNeedTask,
       matchBrandProblemsTask,
@@ -311,7 +310,6 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       memoryGateTask,
       memoryReconcileTask,
       memoryRelevanceTask,
-      memoryInsightTask,
       suggestProfileToolsTask,
       backgroundPlacementTask,
       practitionerAudienceTask,

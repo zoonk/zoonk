@@ -109,7 +109,7 @@ struct ProfileUpdateTransport: ClientTransport {
             "availableGlasses": ["round"],
             "buddy": { "glasses": "round", "kind": "zu", "name": null, "picked": false },
             "homeCountry": null,
-            "homeCountryName": null,
+            "homeCountryName": null, "leftHanded": false,
             "shareUsageData": null,
             "soundsEnabled": true,
             "suggested": []

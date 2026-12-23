@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="profile_questions_title">About you</string>
-    <string name="profile_questions_description">Your answers shape your examples and your buddy.</string>
     <string name="profile_questions_skip_all">Skip all</string>
     <string name="profile_questions_skip_all_label">Skip the rest of the questions about you</string>
     <string name="profile_questions_never_ask">Don’t ask me these again</string>
@@ -45,7 +44,8 @@
     <string name="profile_questions_address_title">How should we address you?</string>
     <string name="profile_questions_your_day">Your day</string>
     <string name="profile_questions_for_fun">For fun</string>
-    <string name="profile_questions_how_learn">Your needs</string>
+    <!-- The last group on the About you page: other notes Zoonk remembers about the learner, such as what they aim for or where they live. -->
+    <string name="profile_questions_more">More about you</string>
     <string name="profile_questions_row_work">What you do now</string>
     <string name="profile_questions_row_tools">Apps and tools</string>
     <string name="profile_questions_row_studies">What you’ve studied</string>
@@ -75,9 +75,8 @@
         <item quantity="one">%1$d saved</item>
         <item quantity="other">%1$d saved</item>
     </plurals>
-    <string name="profile_questions_memory_off">Memory is off, so Zoonk isn’t using your day or what you do for fun. Turn it on in Memory to change them.</string>
     <string name="profile_questions_you_told_us">You told us</string>
-    <!-- About you's readout: how many of its questions the learner answered, such as “4 of 10 answered”; the words after the number show smaller. %1$s is the answered count, %2$s the total. -->
+    <!-- About you's readout: how many of its questions the learner answered, such as “4 of 11 answered”; the words after the number show smaller. %1$s is the answered count, %2$s the total. -->
     <plurals name="profile_questions_answered_of">
         <item quantity="one">%1$s of %2$s answered</item>
         <item quantity="other">%1$s of %2$s answered</item>

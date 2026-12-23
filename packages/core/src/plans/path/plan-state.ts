@@ -5,6 +5,7 @@ import { reportFailure } from "@zoonk/utils/logger";
 import { z } from "zod";
 import { examChoicePickSchema } from "../../exams/choices/exam-choice-contract";
 import { LANGUAGE_ACTIVITY_TYPES } from "../../language/activities/language-activities";
+import { instrumentIdSchema } from "../../library/instruments/play-contract";
 import { planDeepeningSchema } from "./deepening-settings";
 
 /** How much practice closes a block: none, every second block, every block, or every block at ten questions. */
@@ -79,6 +80,8 @@ export const planGraphSchema = z.object({
       courseId: z.string(),
       /** The plan ends with this chapter; absent when it runs to the course's end. */
       endChapterId: z.string().optional(),
+      /** The instrument its lessons play: the plan practices with sets instead of questions. */
+      instrument: instrumentIdSchema.optional(),
       levels: z.array(z.enum(CourseLevel)),
       startChapterId: z.string().nullable(),
     })

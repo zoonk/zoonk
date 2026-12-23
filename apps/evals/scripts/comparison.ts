@@ -5,27 +5,15 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { importAdjudication } from "@/lib/comparisons/adjudications";
 import { type RunView, caseRuns, ownerReads } from "@/lib/comparisons/case-evidence";
-import { decide } from "@/lib/comparisons/decision";
-import { decisionSchema } from "@/lib/comparisons/decision-schema";
-import { canAdjudicate } from "@/lib/comparisons/evidence";
+import { acceptedReads, canAdjudicate, caseVotes } from "@/lib/comparisons/evidence";
 import { hash as hashOutput } from "@/lib/comparisons/identity";
-import {
-  DIRECTION_LABELS,
-  OUTCOME_LABELS,
-  familyLabel,
-  variantName,
-} from "@/lib/comparisons/labels";
+import { DIRECTION_LABELS, familyLabel, variantName } from "@/lib/comparisons/labels";
 import { importVerdicts } from "@/lib/comparisons/packets";
-import { formatDecision, readerVotes } from "@/lib/comparisons/report";
+import { formatReport, readerVotes, summaryLine } from "@/lib/comparisons/report";
 import { type Comparison, type SealedPacket, identifier } from "@/lib/comparisons/schemas";
-import {
-  directory,
-  listComparisons,
-  loadComparison,
-  readBlob,
-  writeRecord,
-} from "@/lib/comparisons/storage";
-import { comparisonTitle, outcomeText } from "@/lib/comparisons/titles";
+import { directory, listComparisons, loadComparison, readBlob } from "@/lib/comparisons/storage";
+import { summarize } from "@/lib/comparisons/summary";
+import { comparisonTitle } from "@/lib/comparisons/titles";
 import { parsePastedResult, toOwnerResponse } from "@/lib/read-page/owner-result";
 import { buildReadPages } from "@/lib/read-page/page";
 import { pullSavedResults } from "@/lib/saved-results";
@@ -36,8 +24,8 @@ const usage = `Usage: pnpm --filter evals eval:comparison <command> --task <task
 Reads a sealed comparison and records the owner's part of it. Nothing here calls a model.
 eval:compare runs a comparison; this shows what it found.
 
-  list     Every comparison of the task, with its outcome (names models: never show it to the owner before a reveal)
-  report   The decision as it stands now, saved to decision.json
+  list     Every comparison of the task, with what it found (names models: never show it to the owner before a reveal)
+  report   The table to decide from, as the evidence stands now
   case     One case's runs: output files, failed checks, each reader's verdict and problems, and whether they held
              --case <id> [--run <number>]
   page     Write the blind-read page(s) for the cases the owner hasn't read
@@ -45,7 +33,7 @@ eval:compare runs a comparison; this shows what it found.
              --out <dir>   Where to write (default: a new folder in the system temp folder)
   import   Record the result the owner pasted back
              --result <file|->   The pasted text, from a file or stdin
-  reveal   Print who wrote A and B in each case the owner read, the readers' votes and the outcome
+  reveal   Print who wrote A and B in each case the owner read, the readers' votes and the table
              Waits until no case is unread; --now reveals anyway
   rule     Record the owner's ruling, names shown, on a case the readers left unresolved
              --case <id> --direction incumbent|challenger|tie --reason "<why>"
@@ -74,20 +62,6 @@ function print(line = "") {
   process.stdout.write(`${line}\n`);
 }
 
-async function saveDecision(taskId: string, id: string) {
-  const comparison = await loadComparison(taskId, id);
-  const decision = decide(comparison);
-
-  await writeRecord(
-    path.join(directory(taskId, id), "decision.json"),
-    decisionSchema,
-    decision,
-    true,
-  );
-
-  return { comparison, decision };
-}
-
 async function pictures(dir: string, packets: SealedPacket[]) {
   const hashes = new Set(
     packets.flatMap((packet) =>
@@ -112,8 +86,8 @@ async function pictures(dir: string, packets: SealedPacket[]) {
 /** Unread cases, the ones the readers left unresolved first, limited to `--case` when given. */
 function unreadPackets(comparison: Comparison): SealedPacket[] {
   const unresolved = new Set(
-    decide(comparison)
-      .cases.filter((entry) => entry.result === "unresolved")
+    caseVotes(comparison, acceptedReads(comparison))
+      .filter((entry) => entry.result === "unresolved")
       .map((entry) => entry.caseId),
   );
 
@@ -245,11 +219,10 @@ async function importResult(taskId: string, id: string) {
   );
 
   const recorded = saved.filter(Boolean).length;
-  const { comparison: updated, decision } = await saveDecision(taskId, id);
+  const updated = await loadComparison(taskId, id);
   const left = ownerReads(updated).filter((entry) => !entry.read).length;
 
   print(`Recorded ${recorded} case${recorded === 1 ? "" : "s"}. ${left} left unread.`);
-  print(`Outcome now: ${OUTCOME_LABELS[decision.outcome]}. ${decision.reason}`);
 }
 
 function sideName(comparison: Comparison, packet: SealedPacket, label: "A" | "B") {
@@ -282,7 +255,7 @@ function ownerChoice({
 }
 
 async function reveal(taskId: string, id: string) {
-  const { comparison, decision } = await saveDecision(taskId, id);
+  const comparison = await loadComparison(taskId, id);
   const owner = ownerReads(comparison);
   const unread = owner.filter((entry) => !entry.read).length;
 
@@ -295,7 +268,8 @@ async function reveal(taskId: string, id: string) {
   }
 
   const reads = new Map(owner.filter((entry) => entry.read).map((entry) => [entry.caseId, entry]));
-  const revealed = decision.cases.filter((item) => item.adjudication || reads.has(item.caseId));
+  const summary = summarize(comparison);
+  const revealed = summary.cases.filter((item) => item.adjudication || reads.has(item.caseId));
 
   for (const item of revealed) {
     const entry = reads.get(item.caseId);
@@ -333,7 +307,7 @@ async function reveal(taskId: string, id: string) {
   }
 
   print();
-  print(`Outcome: ${OUTCOME_LABELS[decision.outcome]}. ${decision.reason}`);
+  process.stdout.write(formatReport(summary, comparison));
 }
 
 async function rule(taskId: string, id: string) {
@@ -351,8 +325,7 @@ async function rule(taskId: string, id: string) {
     taskId,
   });
 
-  const { decision } = await saveDecision(taskId, id);
-  print(`Ruling recorded. Outcome now: ${OUTCOME_LABELS[decision.outcome]}. ${decision.reason}`);
+  print("Ruling recorded.");
 }
 
 async function list(taskId: string) {
@@ -361,8 +334,7 @@ async function list(taskId: string) {
   const rows = await Promise.all(
     ids.map(async (id) => {
       const comparison = await loadComparison(taskId, id);
-      const decision = decide(comparison);
-      return `${comparison.manifest.date.slice(0, 10)}  ${id}  ${comparisonTitle(comparison.manifest)}: ${outcomeText(comparison, decision)}`;
+      return `${comparison.manifest.date.slice(0, 10)}  ${id}  ${comparisonTitle(comparison.manifest)}: ${summaryLine(summarize(comparison), comparison)}`;
     }),
   );
 
@@ -370,8 +342,8 @@ async function list(taskId: string) {
 }
 
 async function report(taskId: string, id: string) {
-  const { comparison, decision } = await saveDecision(taskId, id);
-  process.stdout.write(formatDecision(decision, comparison));
+  const comparison = await loadComparison(taskId, id);
+  process.stdout.write(formatReport(summarize(comparison), comparison));
 }
 
 function outputLine(taskId: string, id: string, output: unknown, slot: { hash: string } | null) {

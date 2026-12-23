@@ -119,7 +119,7 @@ test.describe("Buddy tab", () => {
 
       await expect(confirmation.getByRole("link", { name: "What Otto remembers" })).toHaveAttribute(
         "href",
-        /settings\/memory$/u,
+        /settings\/about-you$/u,
       );
 
       await confirmation.getByRole("button", { name: "Cancel" }).click();

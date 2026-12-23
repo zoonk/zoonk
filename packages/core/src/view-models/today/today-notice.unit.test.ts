@@ -5,7 +5,6 @@ const empty = {
   exam: null,
   examChoice: null,
   focusTest: null,
-  insight: null,
   practice: false,
   rebuild: null,
   sourceChange: null,

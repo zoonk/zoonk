@@ -1,138 +1,59 @@
-import { randomUUID } from "node:crypto";
-import { type Goal, prisma } from "@zoonk/db";
-import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { prisma } from "@zoonk/db";
+import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  chapterSkillFixture,
+  libraryChapterFixture,
+} from "@zoonk/testing/fixtures/library-chapters";
+import {
+  chapterLessonFixture,
+  lessonSkillFixture,
+  libraryLessonFixture,
+} from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
-import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
-import {
-  generatedMultipleChoice,
-  generatedProvenance,
-} from "../library/items/_test-utils/generated-items";
-import { createItems } from "../library/items/create-items";
+import { resolvePlanInputDependents } from "./_utils/plan-input-dependencies";
 
-async function makePlan({
-  goal = {},
-  skillIds = [],
-  sourceSkillIds = skillIds,
-  userId,
-}: {
-  goal?: Partial<Pick<Goal, "examBlueprintId">>;
-  skillIds?: string[];
-  sourceSkillIds?: string[];
-  userId: string;
-}) {
-  const savedGoal = await goalFixture({ ...goal, userId });
-
-  return planFixture({
-    goalId: savedGoal.id,
-    graph: { skills: skillIds.map((skillId) => ({ skillId })) },
-    sourceSkillIds,
-  });
+async function learnerPlan(sourceSkillIds: string[] = []) {
+  const user = await userFixture();
+  const goal = await goalFixture({ userId: user.id });
+  return planFixture({ goalId: goal.id, sourceSkillIds });
 }
 
-async function contentScope() {
-  const [skill, unrelatedSkill, first, second, untouched, exam] = await Promise.all([
-    skillFixture(),
-    skillFixture(),
-    userFixture(),
-    userFixture(),
-    userFixture(),
-    examBlueprintFixture(),
-  ]);
+describe(resolvePlanInputDependents, () => {
+  it("finds the plans that read a lesson through its items, its skills, a merged skill or its chapter's tag", async () => {
+    const [chapter, lesson, taught, tag, unrelated] = await Promise.all([
+      libraryChapterFixture(),
+      libraryLessonFixture(),
+      skillFixture(),
+      skillFixture(),
+      skillFixture(),
+    ]);
 
-  const alias = await skillFixture({ mergedIntoId: skill.id });
+    const alias = await skillFixture({ mergedIntoId: taught.id });
 
-  const affected = await Promise.all([
-    makePlan({ skillIds: [unrelatedSkill.id], sourceSkillIds: [skill.id], userId: first.id }),
-    makePlan({ skillIds: [skill.id], userId: first.id }),
-    makePlan({ skillIds: [alias.id], userId: second.id }),
-    makePlan({ goal: { examBlueprintId: exam.id }, userId: second.id }),
-  ]);
+    await Promise.all([
+      chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id }),
+      lessonSkillFixture({ lessonId: lesson.id, skillId: taught.id }),
+      chapterSkillFixture({ chapterId: chapter.id, skillId: tag.id }),
+    ]);
 
-  const unaffected = await makePlan({ skillIds: [unrelatedSkill.id], userId: untouched.id });
+    const [onItem, onSkill, onAlias, onTag] = await Promise.all([
+      learnerPlan(),
+      learnerPlan([taught.id]),
+      learnerPlan([alias.id]),
+      learnerPlan([tag.id]),
+      learnerPlan([unrelated.id]),
+    ]);
 
-  return {
-    affected,
-    input: {
-      examBlueprintId: exam.id,
-      format: "multipleChoice" as const,
-      items: [generatedMultipleChoice(), generatedMultipleChoice()],
-      language: "en",
-      provenance: generatedProvenance(),
-      skillId: skill.id,
-    },
-    plans: [...affected, unaffected],
-    unaffected,
-    users: [first, second, untouched],
-  };
-}
-
-async function readVersions(scope: Awaited<ReturnType<typeof contentScope>>) {
-  const plans = await prisma.plan.findMany({
-    orderBy: { id: "asc" },
-    where: { id: { in: scope.plans.map(({ id }) => id) } },
-  });
-
-  return {
-    plans: plans.map(({ id, inputVersion, sourceVersion, version }) => ({
-      id,
-      inputVersion,
-      sourceVersion,
-      version,
-    })),
-  };
-}
-
-describe("question-bank plan invalidation", () => {
-  it("invalidates every dependent plan and each owner once", async () => {
-    const scope = await contentScope();
-    const before = await readVersions(scope);
-    const result = await createItems(scope.input);
-
-    expect(result.rejected).toStrictEqual([]);
-    expect(result.created).toHaveLength(2);
-
-    const after = await readVersions(scope);
-    const affectedIds = new Set(scope.affected.map(({ id }) => id));
-
-    expect(after).toStrictEqual({
-      plans: before.plans.map((plan) => ({
-        ...plan,
-        sourceVersion: plan.sourceVersion + Number(affectedIds.has(plan.id)),
-      })),
-    });
-  });
-
-  it("does not invalidate again when a workflow retries its already-stored batch", async () => {
-    const scope = await contentScope();
-    const first = await createItems(scope.input);
-    const before = await readVersions(scope);
-    const retry = await createItems(scope.input);
-
-    expect(retry.created.map(({ id }) => id).toSorted()).toStrictEqual(
-      first.created.map(({ id }) => id).toSorted(),
-    );
-
-    await expect(readVersions(scope)).resolves.toStrictEqual(before);
+    await planItemFixture({ lessonId: lesson.id, planId: onItem.id });
 
     await expect(
-      prisma.item.count({ where: { runId: scope.input.provenance.runId } }),
-    ).resolves.toBe(2);
-  });
-
-  it("rolls back plan versions when the real item insert fails", async () => {
-    const scope = await contentScope();
-    const before = await readVersions(scope);
+      resolvePlanInputDependents(prisma, { lessonIds: [lesson.id] }),
+    ).resolves.toStrictEqual([onItem.id, onSkill.id, onTag.id].toSorted());
 
     await expect(
-      createItems({ ...scope.input, source: { contentHash: "hash", sourceId: randomUUID() } }),
-    ).rejects.toMatchObject({ code: "P2003" });
-
-    await expect(readVersions(scope)).resolves.toStrictEqual(before);
-
-    await expect(
-      prisma.item.count({ where: { runId: scope.input.provenance.runId } }),
-    ).resolves.toBe(0);
+      resolvePlanInputDependents(prisma, { skillIds: [taught.id] }),
+    ).resolves.toStrictEqual([onSkill.id, onAlias.id].toSorted());
   });
 });

@@ -46,7 +46,8 @@ struct PlanFact: Identifiable, Equatable {
 
   /// `today` is the goal's today, `YYYY-MM-DD`.
   static func all(
-    of goal: Components.Schemas.PathGoal, today: String, locale: Locale = .current
+    of goal: Components.Schemas.PathGoal, played: PlayedLevel = .notPlayed, today: String,
+    locale: Locale = .current
   ) -> [PlanFact] {
     let details = try? PracticeJSON.recode(goal.details, as: Details.self)
     let understood = (try? UnderstoodFacts(goal)).map {
@@ -66,7 +67,7 @@ struct PlanFact: Identifiable, Equatable {
         PlanFact(id: $0.id, label: $0.label, value: $0.value, note: $0.note)
       }
       + [
-        level(details, of: goal), audience(of: goal),
+        level(details, of: goal, played: played), audience(of: goal),
       ].compactMap {
         $0
       }
@@ -117,8 +118,9 @@ struct PlanFact: Identifiable, Equatable {
           comment: "An exam date that isn't out yet"))
   }
 
-  private static func level(_ details: Details?, of goal: Components.Schemas.PathGoal) -> PlanFact?
-  {
+  private static func level(
+    _ details: Details?, of goal: Components.Schemas.PathGoal, played: PlayedLevel
+  ) -> PlanFact? {
     guard let details else {
       return nil
     }
@@ -144,21 +146,22 @@ struct PlanFact: Identifiable, Equatable {
       {
         tested
       } else if let own, details.answered.contains("level") {
-        String(localized: own.label)
+        String(localized: played.label(own))
       } else if let note, !note.isEmpty {
         note
       } else {
-        own.map { String(localized: $0.label) }
+        own.map { String(localized: played.label($0)) }
       }
 
     return value.map {
       PlanFact(
         id: "level",
-        label: LocalizedStringResource(
-          "What you know", table: "Onboarding",
-          comment:
-            "Row with what the learner said they already know about their goal's subject, such as \"I know a few things\"."
-        ),
+        label: played == .notPlayed
+          ? LocalizedStringResource(
+            "What you know", table: "Onboarding",
+            comment:
+              "Row with what the learner said they already know about their goal's subject, such as \"I know a few things\"."
+          ) : played.question,
         value: $0)
     }
   }

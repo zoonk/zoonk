@@ -54,6 +54,7 @@ type LessonPlayerClientProps = {
   goalId?: string | null;
   guestRuns?: LessonPlayerProviderProps["viewer"]["guestRuns"];
   learnerId: string | null;
+  leftHanded?: boolean;
   lesson: LessonPlayerLessonInput;
   optionalStepIds?: LessonPlayerProviderProps["optionalStepIds"];
   outline?: boolean;
@@ -88,6 +89,7 @@ function LessonPlayerVisit({
   guestRuns,
   firstAnswer,
   learnerId,
+  leftHanded,
   lesson,
   optionalStepIds,
   outline = false,
@@ -199,6 +201,7 @@ function LessonPlayerVisit({
       adapters={adapters}
       firstAnswer={firstAnswer}
       goalId={lessonGoalId}
+      leftHanded={leftHanded}
       lesson={lesson}
       linkComponent={LearningLink}
       optionalStepIds={optionalStepIds}

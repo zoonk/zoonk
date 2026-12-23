@@ -1,12 +1,11 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { prisma } from "@zoonk/db";
-import { markLockedPlanInputsChanged } from "@zoonk/db/learner-writes";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
+import { markReadingPlansChanged } from "../../learner/_utils/mark-learner-changed";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
 import { type StaffWriteHold } from "../../staff/staff-write-hold";
-import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { ALPHABET_IDENTITY_PREFIX } from "../language/alphabet/alphabet-identity";
 
 export type SetAsideRedraftApproval =
@@ -60,9 +59,9 @@ export async function approveSetAsideRedraft({
  * set aside is left as it is, so a step run again changes nothing.
  */
 export async function releaseSetAsideLesson(lessonId: string): Promise<void> {
-  const released = await writePlanInputs(async (tx) => {
+  const released = await prisma.$transaction(async (tx) => {
     const current = await tx.lesson.findFirst({
-      select: { skills: { select: { skillId: true } } },
+      select: { id: true },
       where: setAsideShared(lessonId),
     });
 
@@ -70,12 +69,7 @@ export async function releaseSetAsideLesson(lessonId: string): Promise<void> {
       return false;
     }
 
-    const planIds = await lockPlanSourceWrite(tx, {
-      lessonIds: [lessonId],
-      skillIds: current.skills.map(({ skillId }) => skillId),
-    });
-
-    await markLockedPlanInputsChanged(tx, { planIds });
+    await markReadingPlansChanged(tx, { lessonIds: [lessonId] });
 
     const { count } = await tx.lesson.updateMany({
       data: { contentRunId: null, contentStatus: "pending", heldBackDrafts: [], setAsideAt: null },

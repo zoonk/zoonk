@@ -6,8 +6,8 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getExamBlueprintCacheTag } from "../../cache/tags";
 import { formatExamName } from "../../exams/exam-name";
+import { lockSourceBlueprint } from "../../plans/_utils/plan-source-publication";
 import { isBookedExam } from "../../view-models/onboarding/onboarding-steps";
-import { lockPlanBlueprintWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { type ExamDate, type ExamEdition, examEditionSchema } from "./blueprint-contract";
 import {
   type StatedExamDays,
@@ -316,8 +316,8 @@ export async function recordExamDays({
 
   const text = official?.text ?? null;
 
-  const change = await writePlanInputs(async (tx) => {
-    await lockPlanBlueprintWrite(tx, examBlueprintId);
+  const change = await prisma.$transaction(async (tx) => {
+    await lockSourceBlueprint(tx, examBlueprintId);
     const blueprint = await tx.examBlueprint.findUnique({ where: { id: examBlueprintId } });
 
     if (!blueprint) {

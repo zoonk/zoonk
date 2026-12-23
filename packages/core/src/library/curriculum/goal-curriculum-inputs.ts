@@ -86,6 +86,8 @@ export type GoalCurriculumInputs = {
   usesTools: boolean;
   unansweredQuestions: OnboardingQuestion[];
   isGuest: boolean;
+  /** Its course is an instrument's, which code wrote whole: nothing is left to write for its plan. */
+  isInstrumentPlan: boolean;
   knownSubjects: string[];
   ownMaterialTest: boolean;
   /** Research decided whether the goal is about a product, linked or not; the graph waits for it. */
@@ -322,6 +324,7 @@ export async function loadGoalCurriculumInputs(
     hasMaterial: material.length > 0,
     hasPlanGraph: planGraph.skills.length > 0,
     isGuest: goal.user.isAnonymous,
+    isInstrumentPlan: planGraph.courseOutline?.instrument !== undefined,
     knownSubjects: getKnownSubjects(goal),
     ownMaterialTest: isOwnMaterialTest(examBlueprint),
     planCourses,

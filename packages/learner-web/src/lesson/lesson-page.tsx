@@ -252,6 +252,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
           played={{
             firstAnswer,
             learnerId: session?.user.id ?? null,
+            leftHanded: profile?.leftHanded ?? false,
             lesson: result.lesson,
             optionalStepIds,
             place,

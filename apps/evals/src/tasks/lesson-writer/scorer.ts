@@ -1,6 +1,5 @@
 import { answerKeyEvidence } from "@/lib/answer-key-evidence";
-import { scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
+import { type TaskCodeChecks } from "@/lib/types";
 import { type WriteLessonDraftParams } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 import { type WrittenLesson } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { checkWrittenLesson } from "@zoonk/core/library/quality/lesson-code-checks";
@@ -97,7 +96,6 @@ export const checkLessonWriterOutput: TaskCodeChecks<LessonWriterExpected> = asy
   const total = input.spec.screens.length + 1;
 
   return {
-    judgedOutput: output,
     ...answerKeyEvidence((label) => ({
       ...lesson,
       screens: lesson.screens.map((screen, index) => {
@@ -135,15 +133,3 @@ export const checkLessonWriterOutput: TaskCodeChecks<LessonWriterExpected> = asy
     total,
   };
 };
-
-export const scoreLessonWriter: TaskScorer<LessonWriterExpected> = ({
-  criteria,
-  output,
-  testCase,
-}) =>
-  scoreWithCodeChecks({
-    check: (value) => checkLessonWriterOutput({ output: value, testCase }),
-    criteria,
-    output,
-    testCase,
-  });

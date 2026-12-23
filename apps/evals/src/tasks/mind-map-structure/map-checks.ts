@@ -285,7 +285,7 @@ export function checkMindMap({
 }: {
   chapter: MindMapChapter;
   structure: MindMapStructure;
-}): Omit<CodeCheckResult, "judgedOutput"> {
+}): CodeCheckResult {
   const labels = listLabels(structure);
 
   const checks = [

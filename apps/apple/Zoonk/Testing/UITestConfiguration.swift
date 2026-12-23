@@ -243,10 +243,6 @@
     func save(_ buddy: BuddyChoice, token: String) async throws {}
 
     func wear(_ glasses: BuddyGlasses, token: String) async throws {}
-
-    func answer(insightId: String, token: String) async throws -> MemoryInsight? {
-      nil
-    }
   }
 
   private struct UITestTutorAPI: TutorAPIClient {

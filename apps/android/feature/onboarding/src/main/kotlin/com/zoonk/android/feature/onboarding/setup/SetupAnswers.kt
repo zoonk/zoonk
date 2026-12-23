@@ -26,6 +26,8 @@ internal data class SetupFlow(
     /** The server's last word: it still lists the steps whose answers are on their way. */
     val steps: List<PathOnboardingStep> = emptyList(),
     val queue: AnswerQueue = AnswerQueue(),
+    /** Answered on an earlier visit: Back returns to them, and no count the learner is told now has them. */
+    val before: List<PathOnboardingStep> = emptyList(),
 )
 
 /** An answer on its way to the server; [skipsProfile] for Skip all, which answers every question about the learner. */

@@ -24,7 +24,6 @@ import {
   formatAverageScore,
   formatCodeChecks,
   formatFailureCounts,
-  formatKeyFlaws,
 } from "@/lib/eval-summary";
 import { LATENCY_SAMPLE, routeEvalCalls } from "@/lib/eval-tier";
 import { failedCaseIds } from "@/lib/failed-cases";
@@ -35,13 +34,6 @@ import {
   formatMeasuredSeconds,
   formatPercent,
 } from "@/lib/format";
-import {
-  type JudgeMode,
-  forgetUsedAnswers,
-  loadBatchAnswers,
-  setJudgeMode,
-  settleJudgeBatches,
-} from "@/lib/judge";
 import { isNearLatencyBudget, meetsLatencyBudget } from "@/lib/latency";
 import {
   type ModelConfig,
@@ -55,6 +47,7 @@ import {
   getAllOutputsForTask,
   removeModelOutputRuns,
 } from "@/lib/output-loader";
+import { setPaidScoring } from "@/lib/paid-scoring";
 import { forecastTask, forecastTotal, formatForecast } from "@/lib/run-forecast";
 import { pullSavedResults, taskResults } from "@/lib/saved-results";
 import { calculateScore, hasValidScore } from "@/lib/score-calculation";
@@ -98,32 +91,6 @@ type ReportRow = {
 
 function fail(message: string): never {
   throw new Error(message);
-}
-
-function parseJudging({
-  fresh,
-  saved,
-  score,
-  "score-now": scoreNow,
-}: {
-  fresh: boolean;
-  saved: boolean;
-  score: boolean;
-  "score-now": boolean;
-}): JudgeMode {
-  if (saved && (fresh || score || scoreNow)) {
-    fail("--saved reads results without calling any model: drop --fresh, --score and --score-now.");
-  }
-
-  if (score && scoreNow) {
-    fail("Pass --score (a batch at half price) or --score-now (live, full price), not both.");
-  }
-
-  if (score) {
-    return "batch";
-  }
-
-  return scoreNow ? "live" : "off";
 }
 
 function parseLimitUsd(value: string | undefined): number {
@@ -171,7 +138,6 @@ function parseCliArgs() {
       runs: { type: "string" },
       saved: { default: false, type: "boolean" },
       score: { default: false, type: "boolean" },
-      "score-now": { default: false, type: "boolean" },
       task: { multiple: true, type: "string" },
     },
   });
@@ -193,17 +159,16 @@ function parseCliArgs() {
     );
   }
 
-  const judging = parseJudging(values);
+  if (values.saved && (values.fresh || values.latency || values.score)) {
+    fail("--saved reads results without calling any model: drop --fresh, --latency and --score.");
+  }
+
   const limitUsd = parseLimitUsd(values["limit-usd"]);
 
   if (!values.saved) {
     modelIds
       .map((modelId) => getModelById(modelId))
       .forEach((model) => model && assertTakesNewRuns(model));
-  }
-
-  if (values.latency && values.saved) {
-    fail("--latency runs a sample at the production tier: drop --saved.");
   }
 
   const runs =
@@ -218,12 +183,12 @@ function parseCliArgs() {
     confirm: values.confirm,
     failed: values.failed,
     fresh: values.fresh || (values.failed && !values.saved),
-    judging,
     languages: values.language ?? [],
     latency: values.latency,
     limit: sampleLimit(values),
     limitUsd,
     modelIds,
+    paidScoring: values.score,
     runs,
     saved: values.saved,
     tasks,
@@ -319,61 +284,30 @@ async function generate({
   return getCallsCost({ calls, prices });
 }
 
-/**
- * Scores every model's new outputs and returns what each model's scoring paid live. A batch judge
- * needs two passes: the first asks for the judgments, the second reads them once the batch has
- * answered. The batch is paid once for the whole task, so it's reported on its own line.
- */
+/** Scores every model's new outputs and returns what each model's scoring paid. */
 async function scoreTask({
-  judging,
   modelIds,
   prices,
   runIds,
   task,
 }: {
-  judging: JudgeMode;
   modelIds: string[];
   prices: GatewayPrices;
   runIds: Set<string>;
   task: RegisteredTask;
 }): Promise<Map<string, number>> {
   const spent = new Map<string, number>();
+  let waiting = 0;
 
-  const pass = () =>
-    modelIds.reduce(async (previous, modelId) => {
-      const waiting = await previous;
-      const { calls, result } = await meterWork(() => scoreOutputs(task, modelId, runIds));
-      spent.set(modelId, (spent.get(modelId) ?? 0) + getCallsCost({ calls, prices }));
-      return waiting + result.waiting;
-    }, Promise.resolve(0));
-
-  if (judging === "batch") {
-    await loadBatchAnswers(task.id);
-  }
-
-  let waiting = await pass();
-
-  if (waiting > 0 && judging === "batch") {
-    const { calls, result: answered } = await meterWork(() => settleJudgeBatches(task.id));
-
-    process.stdout.write(
-      `${task.id}: the judge's batch cost ${formatDollars(getCallsCost({ calls, prices }))}.\n`,
-    );
-
-    if (answered > 0) {
-      waiting = await pass();
-    }
-  }
-
-  if (judging === "batch") {
-    await forgetUsedAnswers(task.id);
-  }
+  await runInOrder(modelIds, async (modelId) => {
+    const { calls, result } = await meterWork(() => scoreOutputs(task, modelId, runIds));
+    spent.set(modelId, getCallsCost({ calls, prices }));
+    waiting += result.waiting;
+  });
 
   if (waiting > 0) {
     process.stdout.write(
-      judging === "off"
-        ? `${task.id}: ${plural(waiting, "output")} left unscored. The judge runs only when asked: --score sends it as a batch at half price, --score-now calls it live.\n`
-        : `${task.id}: ${plural(waiting, "output")} still have no score. Run the same command again to send them to the judge again.\n`,
+      `${task.id}: ${plural(waiting, "output")} left unscored. This task's scorer calls a model, which runs only with --score.\n`,
     );
   }
 
@@ -498,7 +432,6 @@ function formatRow({
     formatAverageScore(row.summary),
     accuracy,
     formatChecks({ row, taskId }),
-    formatKeyFlaws(row.summary),
     formatDollars(row.stats.costPer1000Runs),
     formatMeasuredSeconds(row.stats.latency, "p50"),
     formatMeasuredSeconds(row.stats.latency, "p95"),
@@ -526,7 +459,6 @@ function formatReport({ rows, task }: { rows: ReportRow[]; task: RegisteredTask 
           task.evaluationLabel ? `${task.evaluationLabel} accuracy` : "Accuracy",
           task.id === "goal-specificity" ? "Goal split checks" : "Code checks",
         ]),
-    "Judge-flagged key flaws",
     "Estimated cost / 1k runs",
     "p50",
     "p95",
@@ -538,7 +470,7 @@ function formatReport({ rows, task }: { rows: ReportRow[]; task: RegisteredTask 
     "Per label (correct/total)",
     ...REQUIRED_LANGUAGES.map((language) => language.toUpperCase()),
     "Spent",
-    "Per-case judge notes",
+    "Per-case notes",
   ];
 
   return [
@@ -559,7 +491,6 @@ type TaskPlan = { modelIds: string[]; runIds: Set<string>; task: RegisteredTask 
 
 async function runTask({
   fresh,
-  judging,
   latency,
   plan: { modelIds, runIds, task },
   prices,
@@ -567,7 +498,6 @@ async function runTask({
   saved,
 }: {
   fresh: boolean;
-  judging: JudgeMode;
   latency: boolean;
   plan: TaskPlan;
   prices: GatewayPrices;
@@ -587,7 +517,7 @@ async function runTask({
     });
   }
 
-  const scoringSpent = saved ? null : await scoreTask({ judging, modelIds, prices, runIds, task });
+  const scoringSpent = saved ? null : await scoreTask({ modelIds, prices, runIds, task });
 
   const models: ModelRun[] = await Promise.all(
     modelIds.map(async (modelId) => ({
@@ -716,11 +646,11 @@ async function checkForecast({
     plans.map(async (plan) => ({
       forecasts: await forecastTask({
         fresh: args.fresh,
-        judging: args.judging,
         latency: args.latency,
         models: plan.modelIds.map(
           (modelId) => getModelById(modelId) ?? fail(`Unknown model: ${modelId}`),
         ),
+        paidScoring: args.paidScoring,
         prices,
         runIds: plan.runIds,
         runs: args.runs,
@@ -732,15 +662,9 @@ async function checkForecast({
 
   const total = forecastTotal(forecasts.flatMap((item) => item.forecasts));
 
-  const judge = {
-    batch: "judge in a batch, half price",
-    live: "judge live, full price",
-    off: "no judge",
-  }[args.judging];
-
   process.stdout.write(
     [
-      `\nForecast (${judge}, ${args.latency ? "a latency sample at the production tier" : "flex, standard for a call with a deadline"}):`,
+      `\nForecast (${args.paidScoring ? "with" : "without"} paid scoring, ${args.latency ? "a latency sample at the production tier" : "flex, standard for a call with a deadline"}):`,
       ...forecasts.map((item) => formatForecast(item.taskId, item.forecasts)),
       `Total: ${total.unknown ? "at least " : ""}${formatDollars(total.usd)} (limit ${formatDollars(args.limitUsd)}).`,
       "",
@@ -751,7 +675,7 @@ async function checkForecast({
 }
 
 async function runEvals(args: ReturnType<typeof parseCliArgs>) {
-  const { caseIds, fresh, judging, latency, runs, saved } = args;
+  const { caseIds, fresh, latency, paidScoring, runs, saved } = args;
   const prices = GATEWAY_PRICES;
   const plans = await planTasks(args);
 
@@ -760,15 +684,12 @@ async function runEvals(args: ReturnType<typeof parseCliArgs>) {
     await checkForecast({ args, plans, prices });
   }
 
-  setJudgeMode(judging);
+  setPaidScoring(paidScoring);
 
   const reports = await plans.reduce<Promise<{ rows: ReportRow[]; task: RegisteredTask }[]>>(
     async (previous, plan) => [
       ...(await previous),
-      {
-        rows: await runTask({ fresh, judging, latency, plan, prices, runs, saved }),
-        task: plan.task,
-      },
+      { rows: await runTask({ fresh, latency, plan, prices, runs, saved }), task: plan.task },
     ],
     Promise.resolve([]),
   );
@@ -816,16 +737,13 @@ function caseNote(result: EvalResult): string {
           `code checks: ${codeCheck.passed}/${codeCheck.total} parts passed. ${codeCheck.problems.join(" ")}`,
         ]
       : []),
-    ...(result.problems ?? []).map(
-      (problem) => `${problem.severity} (${problem.criterion}): ${problem.problem}`,
-    ),
     ...(result.steps ?? []).map((step) => `${step.kind}: ${step.conclusion}`),
   ];
 
   return [`- ${result.testCase.id} · ${score}`, ...notes.map((note) => `  - ${note}`)].join("\n");
 }
 
-/** With `--saved --case`, each sampled case's score and the judge's notes, per model. */
+/** With `--saved --case`, each sampled case's score and notes, per model. */
 function formatCaseNotes(rows: ReportRow[]): string {
   return rows
     .map((row) =>

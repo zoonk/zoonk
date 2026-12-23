@@ -151,12 +151,12 @@
         <item quantity="other">Based on %d reviews of every topic</item>
     </plurals>
     <string name="plan_score_percent">%1$s%%</string>
-    <string name="plan_score_percent_range">%1$s%% to %2$s%%</string>
     <string name="plan_score_band">Band %1$s</string>
-    <string name="plan_score_band_range">Band %1$s to %2$s</string>
-    <string name="plan_score_range">%1$s to %2$s</string>
-    <string name="plan_lessons">Lessons</string>
+    <string name="plan_score_range">%1$s–%2$s</string>
+    <string name="plan_lessons_studied">Lessons studied</string>
+    <string name="plan_lessons_known">Lessons you already knew</string>
     <string name="plan_topics_studied">Topics studied</string>
+    <string name="plan_topics_known">Topics you already knew</string>
     <!-- A count against a total in the preparation sheet's rows, such as "24 of 142". -->
     <string name="plan_done_of_total">%1$s of %2$s</string>
     <!-- [accuracy-rate] Labels the ratio of correct answers to answered questions on the plan's preparation breakdown. -->
@@ -164,16 +164,6 @@
     <string name="plan_remembered">Remembered</string>
     <string name="plan_weekly_challenges">Trickster fights</string>
     <string name="plan_reviews_of_every_topic">Reviews of every topic</string>
-    <!-- [plan-test-count] Labels the count of weekly challenges taken on the plan. -->
-    <plurals name="plan_tests_taken">
-        <item quantity="one">%d taken</item>
-        <item quantity="other">%d taken</item>
-    </plurals>
-    <!-- [mock-exam-count] Labels the count of mock exams taken on the plan. -->
-    <plurals name="plan_mocks_taken">
-        <item quantity="one">%d taken</item>
-        <item quantity="other">%d taken</item>
-    </plurals>
     <!-- [review-count] How many reviews of every topic the learner has done, beside the label "Reviews of every topic". The count is of reviews. -->
     <plurals name="plan_reviews_done">
         <item quantity="one">%d done</item>
@@ -190,15 +180,9 @@
     <string name="plan_next_topics_count_most">Study the topics that count most</string>
     <string name="plan_next_keep_going">Keep going with your lessons</string>
     <string name="plan_next_review_forgetting">Review what you’re starting to forget</string>
-    <plurals name="plan_next_topics_in_reviews">
-        <item quantity="one">%d topic, in your next reviews</item>
-        <item quantity="other">%d topics, in your next reviews</item>
-    </plurals>
-    <!-- Under a next step toward an exam, such as "Take your first mock exam". %1$s is a share, such as "75%". -->
-    <string name="plan_next_past_share">Needed to go past %1$s preparation</string>
     <string name="plan_next_review_every_topic">Review every topic once</string>
     <string name="plan_still_first_mock">Take your first mock exam</string>
-    <string name="plan_still_trickster">Take on the Trickster</string>
+    <string name="plan_still_trickster">Face the Trickster</string>
 
     <string name="plan_change_changed">Your plan changed.</string>
     <string name="plan_change_own_level_first">For your new level, these come first: %1$s.</string>

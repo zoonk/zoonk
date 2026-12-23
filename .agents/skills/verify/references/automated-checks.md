@@ -4,7 +4,7 @@ Step 2 of [verify](../SKILL.md): the change's checks, the owner of each shared r
 
 ## Run the change's checks
 
-Format and lint the touched files (lint after format), typecheck their packages and run the affected tests, with the containing suites when the reach is broad: [checks for a change](../../../guides/checks.md) has the table. Before a PR, run them for the whole branch on the final tree.
+`pnpm check`, then the affected tests, with the containing suites when the reach is broad ([checks for a change](../../../guides/checks.md)). Before a PR, run them for the whole branch on the final tree.
 
 ## Find the owner of a shared rule
 
@@ -17,12 +17,12 @@ Before introducing or changing a constant, predicate, formula, schema, helper, c
 
 ## Answer the diff audit
 
-Run `pnpm verify:diff` (`--base <ref>` for a branch; for copy, run the app's `i18n` first). It lists what a principal engineer, a security researcher and a designer would question in the change, each with its question. It also lists the copies it suspects (a definition, a block, a class list or a sentence that reads like one elsewhere) and the new strings that run long, hedge, or use a word learners never see.
+Run `pnpm verify:diff` (`--base <ref>` for a branch; for copy, run `pnpm i18n:extract` first). It lists what a principal engineer, a security researcher and a designer would question in the change, each with its question. It also lists the copies it suspects (a definition, a block, a class list or a sentence that reads like one elsewhere) and the new strings that run long, hedge, or use a word learners never see.
 
 - Answer every item in your report, by fixing the code or saying why it's right.
 - Its duplication and copy items are leads, never proof and never blocking. It can't find a rule restated in other words or a piece drawn from other classes: the search above does.
-- Credentials, env files, focused tests and a vulnerable dependency the change adds block.
-- `pnpm verify:catalog` fails a debt, a miss or a shortfall in any catalog, and a paying word other than "Subscribe", a plan's name outside pricing and the subscription page, and a "none" option beside Skip in the web's catalogs, listing Apple's and Android's ([checks on the source](pages.md#checks-on-the-source)).
+- Credentials, env files, focused tests, a vulnerable dependency the change adds and, with `--base`, tests past half the change's source block. When those tests are all owed, a `Test-Weight: <why>` trailer on a commit says so once.
+- `pnpm check` runs `pnpm verify:catalog`, which fails a debt, a miss or a shortfall in any catalog, and a paying word other than "Subscribe", a plan's name outside pricing and the subscription page, and a "none" option beside Skip in the web's catalogs, listing Apple's and Android's ([checks on the source](pages.md#checks-on-the-source)).
 
 ## What the audit's leads are
 

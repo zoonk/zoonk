@@ -5,11 +5,7 @@ import {
   suggestProfileTools,
 } from "@zoonk/ai/tasks/profile/suggest-profile-tools";
 import { SUGGEST_PROFILE_TOOLS_CRITERIA } from "./criteria";
-import {
-  type SuggestProfileToolsExpected,
-  checkSuggestProfileTools,
-  scoreSuggestProfileTools,
-} from "./scorer";
+import { type SuggestProfileToolsExpected, checkSuggestProfileTools } from "./scorer";
 import { TEST_CASES } from "./test-cases";
 
 export const suggestProfileToolsTask: Task<
@@ -31,6 +27,5 @@ export const suggestProfileToolsTask: Task<
     reason: "Suggestions should fit the job and cost little for each learner",
     waits: "The suggestions are prepared alongside profile setup",
   },
-  score: scoreSuggestProfileTools,
   testCases: TEST_CASES,
 };

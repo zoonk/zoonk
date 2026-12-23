@@ -15,7 +15,6 @@ import {
 import { getCompletionEnergyContext } from "../../stats/completion-energy";
 import { readBlockPayload } from "../block-payload";
 import { type StudyBlockStartInput } from "../contract";
-import { oweBlockCompletion } from "../settle-owed-session-day";
 import { type StartStudyBlockResult } from "../start-study-block";
 import { lockStudyBlockClocks, pausedBlockTiming } from "./block-timing";
 import { startBlockClock } from "./start-block-clock";
@@ -162,7 +161,6 @@ export async function startBlockInTransaction({
   input,
   mockSetup,
   owe,
-  reviewMaps,
   session,
   timeZone,
   tx,
@@ -174,7 +172,6 @@ export async function startBlockInTransaction({
   mockSetup?: AnytimeMockSetup;
   /** What writes the work a mock's start owes; the seed records it without a request to run it after. */
   owe?: OweFollowUps;
-  reviewMaps?: Parameters<typeof startBlockClock>[0]["reviewMaps"];
   session: StudySessionRow;
   timeZone: string;
   tx: TransactionClient;
@@ -201,7 +198,6 @@ export async function startBlockInTransaction({
 
   // Everything it asked was reviewed elsewhere: it ends here, and its stop moves on.
   if (current.status === "skipped") {
-    await oweBlockCompletion(tx, { block: current, rewardMissions: false, timeZone, userId });
     return { status: "blockFinished" as const };
   }
 
@@ -256,15 +252,7 @@ export async function startBlockInTransaction({
     throw new StudyBlockStartUnchangedError({ status: "questionsNeeded" });
   }
 
-  const started = await startBlockClock({
-    block: current,
-    lockedIds,
-    now,
-    reviewMaps,
-    session: locked,
-    timeZone,
-    tx,
-  });
+  const started = await startBlockClock({ block: current, lockedIds, now, tx });
 
   return { ...started, lessonClaimed };
 }

@@ -13,7 +13,6 @@ import com.zoonk.android.data.value
 import com.zoonk.android.feature.maps.BaseMaps
 import com.zoonk.android.feature.maps.prepareFor
 import com.zoonk.api.apis.MistakesApi.StatusListCurrentUserMistakes
-import com.zoonk.api.models.GoalMistakePattern
 import com.zoonk.api.models.MistakeList
 import java.util.UUID
 
@@ -42,11 +41,6 @@ interface NotebookApi {
         cursor: String?,
         timeZone: String,
     ): MistakeList
-
-    suspend fun pattern(
-        session: AuthenticatedSession,
-        goalId: UUID,
-    ): GoalMistakePattern
 }
 
 class LiveNotebookApi(
@@ -73,11 +67,6 @@ class LiveNotebookApi(
         )
     }.let { maps.prepareFor(it) }
 
-    override suspend fun pattern(
-        session: AuthenticatedSession,
-        goalId: UUID,
-    ) = perform { api.clients(session).language.getGoalMistakePattern(goalId) }
-
     private companion object {
         /** Main's page size: as many as the list allows, so a skill's mistakes are rarely split across pages. */
         const val PAGE_SIZE = 50L
@@ -93,11 +82,6 @@ class MistakesNotebookStore(
     val notebooks =
         cache.keyed<NotebookKey, MistakeList>(Audience.SignedIn, DOMAINS) { session, key ->
             session?.let { api.page(it, key, cursor = null, timeZone()) }
-        }
-
-    val patterns =
-        cache.keyed<UUID, GoalMistakePattern>(Audience.SignedIn, DOMAINS) { session, goalId ->
-            session?.let { api.pattern(it, goalId) }
         }
 
     suspend fun openLesson(mistakeId: UUID) =
@@ -127,7 +111,15 @@ class MistakesNotebookStore(
         if (sessions.current == session && notebook.revision == revision) {
             notebook.update { shown ->
                 val seen = shown.`data`.mapTo(HashSet()) { it.id }
-                shown.copy(`data` = shown.`data` + next.`data`.filterNot { it.id in seen }, pagination = next.pagination)
+                shown.copy(
+                    `data` = shown.`data` + next.`data`.filterNot { it.id in seen },
+                    pagination = next.pagination,
+                    // A rule whose mistakes span two pages is one group.
+                    rules =
+                        (shown.rules + next.rules).groupBy { it.id }.values.map { same ->
+                            same.first().copy(mistakeIds = same.flatMap { it.mistakeIds }.distinct())
+                        },
+                )
             }
         }
         return true

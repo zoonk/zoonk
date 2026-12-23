@@ -36,7 +36,14 @@ export async function companyWorld() {
 
   const [document, opening, otherProblem, extra, bankItem, asset, steps] = await Promise.all([
     prisma.brandDocument.create({
-      data: { organizationId, origin: "site", title: "Help center", url: "https://help.example" },
+      data: {
+        organizationId,
+        origin: "site",
+        // Read already, so it isn't one of the few the daily sweep lists.
+        state: "ready",
+        title: "Help center",
+        url: "https://help.example",
+      },
     }),
     prisma.brandOpening.create({
       data: {

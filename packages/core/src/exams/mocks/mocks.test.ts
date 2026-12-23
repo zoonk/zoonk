@@ -164,7 +164,7 @@ describe("mock exams", () => {
     const sent = vi
       .mocked(trackServerEvent)
       .mock.calls.map(([event]) => event)
-      .filter((event) => event.name === "Big Challenge Finished");
+      .filter((event) => event.name === "Mock Exam Completed");
 
     expect(sent).toHaveLength(1);
     expect(sent[0]).toMatchObject({ properties: { correct: 6, questions: 9 } });

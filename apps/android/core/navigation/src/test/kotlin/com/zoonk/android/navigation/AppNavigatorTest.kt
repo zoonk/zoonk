@@ -102,7 +102,7 @@ class AppNavigatorTest {
         navigator.open(AppRoute.Chapter("chapter-1"))
         navigator.open(AppRoute.Settings)
         navigator.open(AppRoute.Profile)
-        navigator.open(AppRoute.Memory)
+        navigator.open(AppRoute.AboutYou)
 
         navigator.back()
         assertEquals(AppRoute.Profile, navigator.currentRoute)

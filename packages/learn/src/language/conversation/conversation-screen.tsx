@@ -144,11 +144,7 @@ function LiveCallRun({
     return (
       <DroppedCallScreen
         dropped={dropped}
-        kind={
-          conversation.planned || conversation.weeklyActivity === "conversation"
-            ? "checkpoint"
-            : conversation.kind
-        }
+        kind={conversation.planned ? "checkpoint" : conversation.kind}
         limit={call.limit}
         microphoneProblem={call.microphoneProblem}
         name={conversation.character.name}

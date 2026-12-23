@@ -99,14 +99,12 @@ extension LanguageStanding.Level {
 }
 
 struct LanguageLevelSheet: View {
-  @Environment(\.dismiss) private var dismiss
-
   let standing: LanguageStanding
   let assessment: PlacementTestResult?
   var testRow: PlanTestRow? = nil
 
   var body: some View {
-    ZoonkList {
+    DetailsSheet(title: Text("Your progress", tableName: "Plan")) {
       if standing.level == nil, assessment == nil, let testRow {
         Section { testRow }
       }
@@ -175,9 +173,6 @@ struct LanguageLevelSheet: View {
           pinsAction: false)
       }
     }
-    .navigationTitle(Text("Your progress", tableName: "Plan"))
-    .toolbarTitleDisplayMode(.inline)
-    .sheetClose { dismiss() }
   }
 
   @ViewBuilder private var abilities: some View {

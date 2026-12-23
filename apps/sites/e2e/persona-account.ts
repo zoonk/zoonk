@@ -100,7 +100,6 @@ export async function listGoalIds(goalId: string): Promise<Record<string, string
   const { userId, ...goal } = await prisma.goal.findUniqueOrThrow({
     select: {
       languageConversations: { select: { id: true } },
-      mistakePatterns: { select: { id: true } },
       mockExams: { select: { id: true } },
       plan: {
         select: {
@@ -144,7 +143,6 @@ export async function listGoalIds(goalId: string): Promise<Record<string, string
     conversationId: toIds(goal.languageConversations),
     goalId: [goalId],
     mistakeId: toIds(mistakes),
-    patternId: toIds(goal.mistakePatterns),
     planId: goal.plan ? [goal.plan.id] : [],
     planItemId: toIds(goal.plan?.items ?? []),
     questionId: toIds(goal.tutorQuestions),

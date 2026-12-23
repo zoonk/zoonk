@@ -65,17 +65,16 @@
 - “Known before”: “Lo sapevi già”; “Known” (progress legend): “Già noto”
 - “Preparation”: “Preparazione”
 - “the Trickster”: “il Briccone”
+- “fight” (against the Trickster): “sfida”, not “scontro”; “Fights won”: “Sfide vinte”
 - “Broken” / “Held” (shield): “Rotto” / “Ha retto”
 - “Stage” (the plan’s numbered part, “Stage 2”): “fase” (“Fase 2”)
 - “Beat” a stage of the plan, as in a game: “superare” (“Supera 5 fasi”), never “completare”: a stage can end without being beaten
 - “Mock exam”, including speaking mocks: “Simulazione”; standalone title: “Simulazione d’esame”
-- “Logbook”: “Diario di bordo”
 - “Fading” (needs review): “Da ripassare”
 - “Overview” (a course level): “Panoramica”
 - “Beginner” / “Intermediate” / “Advanced” (course levels): “Principiante” / “Intermedio” / “Avanzato”
 - “Quick lesson”: “Lezione veloce”
 - “Focus test”: “Test delle priorità”
-- “Weekly summary”: “Riepilogo settimanale”
 - “Full review”: “Ripasso generale”
 - Belts: “cintura”; “Purple belt”: “Cintura viola”, not “porpora”
 

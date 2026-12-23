@@ -200,9 +200,7 @@ enum CallLock {
   init(_ conversation: LanguageConversation) {
     if conversation.speakingTask != nil || conversation.kind == .speakingMock {
       self = .exam
-    } else if conversation.planned == true || conversation.kind == .checkpoint
-      || conversation.weeklyActivity == .conversation
-    {
+    } else if conversation.planned == true || conversation.kind == .checkpoint {
       self = .planned
     } else {
       self = .longer

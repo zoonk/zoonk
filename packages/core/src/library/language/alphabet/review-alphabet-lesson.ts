@@ -11,7 +11,6 @@ import { safeAsync } from "@zoonk/utils/error";
 import { revalidateCourseContent } from "../../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../../cache/tags";
 import { type LibraryProvenance } from "../../_utils/library-rows";
-import { lockPlanSourceWrite, writePlanInputs } from "../../_utils/plan-input-write";
 import { readLessonRepairBase } from "../../lessons/_utils/lesson-repair-base";
 import { CURRENT_STEPS, lockCurrentLessonVersion } from "../../lessons/lesson-versions";
 import { BACKGROUND_TIER } from "../../quality/_utils/published-versions";
@@ -258,9 +257,7 @@ export async function publishAlphabetFix({
   });
 
   const { data: version, error } = await safeAsync(() =>
-    writePlanInputs(async (tx) => {
-      await lockPlanSourceWrite(tx, { lessonIds: [lessonId] });
-
+    prisma.$transaction(async (tx) => {
       if (
         (await lockCurrentLessonVersion(tx, lessonId)) !== replaces ||
         (await readLessonRepairBase({ lessonId, version: replaces }, tx)) !== repairBase

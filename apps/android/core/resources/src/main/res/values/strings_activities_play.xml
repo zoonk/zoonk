@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activities_play_no_microphone">No microphone</string>
+    <string name="activities_play_left_handed">Left-handed</string>
+    <string name="activities_play_tune">Tune</string>
+    <string name="activities_play_tune_each">Tune each string</string>
+    <!-- The title while a string sounds too low: turn its peg to make it tighter. -->
+    <string name="activities_play_tighten_string">Tighten the string</string>
+    <!-- The title while a string sounds too high: turn its peg to make it looser. -->
+    <string name="activities_play_loosen_string">Loosen the string</string>
+    <string name="activities_play_tune_string">Tune the %1$s string</string>
+    <!-- Said by a screen reader: the string sounds too low, so tighten it. -->
+    <string name="activities_play_tune_string_higher">Tune the %1$s string higher</string>
+    <!-- Said by a screen reader: the string sounds too high, so loosen it. -->
+    <string name="activities_play_tune_string_lower">Tune the %1$s string lower</string>
+    <string name="activities_play_skip">Skip</string>
+    <string name="activities_play_pause">Pause</string>
+    <!-- [playing] Said when a set played on an instrument stops for a while. -->
+    <string name="activities_play_paused">Paused</string>
+    <string name="activities_play_continue">Continue</string>
+    <!-- [start-button] Button that starts a learning activity. -->
+    <string name="activities_play_start">Start</string>
+    <!-- [replay] Button that plays the finished set once more. -->
+    <string name="activities_play_again">Again</string>
+    <string name="activities_play_microphone_off">Microphone is off</string>
+    <string name="activities_play_hum">Hum a note that feels easy</string>
+    <string name="activities_play_hear">Hear it</string>
+    <string name="activities_play_listens_here">Zoonk listens on this device. Nothing is recorded.</string>
+    <string name="activities_play_keep_in_sight">Keep the screen where you can see it</string>
+    <string name="activities_play_played">What you played</string>
+    <string name="activities_play_played_along">You played along</string>
+    <string name="activities_play_sung">What you sang</string>
+    <string name="activities_play_sung_along">You sang along</string>
+    <string name="activities_play_heard">%1$s of %2$s heard</string>
+    <string name="activities_play_left_hand">Left hand</string>
+    <string name="activities_play_right_hand">Right hand</string>
+    <string name="activities_play_string_open">String %1$s, open</string>
+    <string name="activities_play_string_fret">String %1$s, fret %2$s, finger %3$s</string>
+    <string name="activities_play_string_finger">String %1$s, finger %2$s</string>
+    <string name="activities_play_key_left">%1$s, left hand, finger %2$s</string>
+    <string name="activities_play_key_right">%1$s, right hand, finger %2$s</string>
+    <!-- Said by a screen reader: a clarinet note played with every hole open. -->
+    <string name="activities_play_no_fingers">No fingers</string>
+    <string name="activities_play_no_valves">No valves</string>
+    <plurals name="activities_play_valves">
+        <item quantity="one">Valve %1$s</item>
+        <item quantity="other">Valves %1$s</item>
+    </plurals>
+    <string name="activities_play_slide">Slide position %1$s</string>
+    <string name="activities_play_half_hole">Left index finger over half the hole</string>
+    <string name="activities_play_left_thumb">Left thumb</string>
+    <string name="activities_play_left_index">Left index finger</string>
+    <string name="activities_play_left_middle">Left middle finger</string>
+    <string name="activities_play_left_ring">Left ring finger</string>
+    <string name="activities_play_left_little">Left little finger</string>
+    <string name="activities_play_right_thumb">Right thumb</string>
+    <string name="activities_play_right_index">Right index finger</string>
+    <string name="activities_play_right_middle">Right middle finger</string>
+    <string name="activities_play_right_ring">Right ring finger</string>
+    <string name="activities_play_right_little">Right little finger</string>
+</resources>

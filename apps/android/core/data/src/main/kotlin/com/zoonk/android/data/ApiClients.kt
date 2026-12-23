@@ -90,7 +90,6 @@ private val ClientHeaders =
             chain
                 .request()
                 .newBuilder()
-                .header("Zoonk-Client-Features", "map-review")
                 .header("Accept-Language", listOf(shown.language, shown.country).filter(String::isNotEmpty).joinToString("-"))
                 .build(),
         )

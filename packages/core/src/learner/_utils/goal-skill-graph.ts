@@ -40,7 +40,12 @@ export type GoalSkillNode = PlacementSkill & {
 
 export type GoalPlanItem = Pick<PlanItem, "chapterId" | "id" | "status"> & { skillIds: string[] };
 
-export type GoalPlan = { items: GoalPlanItem[]; skills: GoalSkillNode[] };
+export type GoalPlan = {
+  items: GoalPlanItem[];
+  /** Its lessons are played on an instrument, which no written question can test. */
+  playsInstrument?: boolean;
+  skills: GoalSkillNode[];
+};
 
 export async function loadAreaTitles({
   entries,
@@ -130,6 +135,7 @@ async function loadPlan(input: PlanRead): Promise<GoalPlan> {
       skillIds: unique((itemEntries.get(item.id) ?? []).map((entry) => entry.skillId)),
       status: item.status,
     })),
+    playsInstrument: graph.courseOutline?.instrument !== undefined,
     skills: entries.map((entry, order) => ({
       areaId: entry.areaId,
       areaTitle: titles.get(entry.areaId) ?? "",

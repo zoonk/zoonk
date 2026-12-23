@@ -1,5 +1,5 @@
 import { translateExamWords } from "@zoonk/ai/tasks/research/translate-exam-words";
-import { recordChoiceOptions } from "@zoonk/core/library/exams/record-choice-options";
+import { recordSubjectQuestions } from "@zoonk/core/library/exams/record-subject-questions";
 import {
   ensureGoalExamWords,
   listOwedExamWords,
@@ -93,12 +93,13 @@ describe(publishWithExamWords, () => {
 
     const publish = () =>
       checkedExamPublication(() =>
-        recordChoiceOptions({
+        recordSubjectQuestions({
           board: null,
           edition: "Основной период",
           examBlueprintId: exam.id,
-          options: 4,
+          questions: [8],
           source: null,
+          subjects: ["Алгебра"],
         }),
       );
 
@@ -125,7 +126,7 @@ describe(publishWithExamWords, () => {
       });
 
       expect(stored.words).toMatchObject([{ language: "en" }]);
-      expect(stored.structure).not.toHaveProperty("pastOptions");
+      expect(stored.structure).not.toHaveProperty("pastQuestions");
     } finally {
       release.resolve(null);
     }
@@ -133,7 +134,7 @@ describe(publishWithExamWords, () => {
     await Promise.all([first, joined, lookup]);
 
     await expect(loadLearnerBlueprint({ ...key, wording: "store" })).resolves.toMatchObject({
-      structure: { pastOptions: { edition: "Main sitting" } },
+      structure: { pastQuestions: { edition: "Main sitting" } },
     });
 
     expect(batches).toHaveLength(2);
@@ -222,13 +223,14 @@ describe(publishWithExamWords, () => {
     await publishWithExamWords(
       (deferred) =>
         checkedExamPublication(() =>
-          recordChoiceOptions({
+          recordSubjectQuestions({
             board: null,
             deferred,
             edition: "Новая дата",
             examBlueprintId: exam.id,
-            options: 4,
+            questions: [8],
             source: null,
+            subjects: ["Алгебра"],
           }),
         ),
       { contentScope: "shared" },
@@ -237,7 +239,7 @@ describe(publishWithExamWords, () => {
 
     await expect(
       loadLearnerBlueprint({ examBlueprintId: exam.id, language: "en", wording: "store" }),
-    ).resolves.toMatchObject({ structure: { pastOptions: { edition: "New date" } } });
+    ).resolves.toMatchObject({ structure: { pastQuestions: { edition: "New date" } } });
 
     await expect(listOwedExamWords(null)).resolves.not.toContainEqual({
       examBlueprintId: exam.id,
@@ -282,13 +284,14 @@ describe(publishWithExamWords, () => {
     await publishWithExamWords(
       (deferred) =>
         checkedExamPublication(() =>
-          recordChoiceOptions({
+          recordSubjectQuestions({
             board: null,
             deferred,
             edition: "Основной период",
             examBlueprintId: exam.id,
-            options: 4,
+            questions: [8],
             source: null,
+            subjects: ["Алгебра"],
           }),
         ),
       { contentScope: "shared" },

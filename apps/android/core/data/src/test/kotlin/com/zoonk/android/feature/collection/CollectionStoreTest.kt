@@ -165,7 +165,7 @@ class CollectionStoreTest {
             ApiJson.decodeFromString(
                 """{"nextCursor":${next?.let {
                     "\"$it\""
-                } ?: "null"},"wins":[{"id":"$id","earnedAt":"2026-12-06T18:00:00Z","kind":"weeklyTrickster","title":null}]}""",
+                } ?: "null"},"wins":[{"id":"$id","earnedAt":"2026-12-06T18:00:00Z","kind":"boss","title":null}]}""",
             )
     }
 

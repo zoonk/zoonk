@@ -39,9 +39,6 @@ jobs:
           ref: ${{ inputs.ref || github.sha }}
           fetch-depth: 2
 
-      - name: Check saved eval results are Git LFS files
-        run: git lfs fsck --pointers HEAD
-
       # Node comes from the runner's tool cache: pnpm/setup would download it from nodejs.org,
       # whose slow downloads time jobs out.
       - name: Setup Node.js
@@ -56,48 +53,8 @@ jobs:
           cache: true
           save-cache: ${{ github.ref == 'refs/heads/main' }}
 
-      # The OpenAPI schemas import Prisma enums, so the client must exist first.
-      - name: Generate Prisma client
-        run: pnpm db:generate
-
-      - name: Check the generated OpenAPI artifact, and that the apps in the stores can read it
-        run: pnpm openapi:check
-
-      - name: Check the agent rules Next.js and Turborepo write
-        run: pnpm agent-rules:check
-
-      - name: Check for i18n errors
-        run: pnpm i18n:lint
-
-      - name: Check the web catalogs match their source
-        run: |
-          pnpm i18n:extract
-          git diff --exit-code -- '*.po' || {
-            echo "::error::The .po catalogs don't match the source. Run pnpm i18n:extract and commit the catalogs."
-            exit 1
-          }
-
-      - name: Check catalog wording gates
-        run: pnpm verify:catalog
-
-      - name: Check eval language coverage
-        run: pnpm --filter evals eval:languages
-
-      - name: Run formatter
-        run: pnpm turbo format
-
-      - name: Run linter and type check
-        run: pnpm turbo lint
-
-      # Lint skips the files Next.js generates, where a page's or a route handler's wrong export shows.
-      - name: Check the apps' generated route types
-        run: pnpm turbo typecheck --filter='./apps/*'
-
-      - name: Run knip
-        run: pnpm knip
-
-      - name: Check app stylesheet sources and sizes
-        run: pnpm perf:styles
+      - name: Run every static check
+        run: pnpm check
 
       - name: Check release posts announce only what production has
         if: github.event_name == 'pull_request'

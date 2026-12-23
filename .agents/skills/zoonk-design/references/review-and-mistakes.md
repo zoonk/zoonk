@@ -1,6 +1,6 @@
 # The day's Review and a stage's Mistakes
 
-Two stops Today offers beside the path's blocks, which the Plan doesn't show. Core decides when each comes and what it asks; a screen only shows it. The path they sit beside is in [plan and progress](plan-and-progress.md#the-path-stages-and-challenges).
+Two stops Today offers beside the path's blocks, which the Plan doesn't show. Core decides when each comes and what it asks; a screen only shows it. The path they sit beside is in [plan and progress](plan-and-progress.md#the-path-and-its-stages).
 
 - **The day's Review** (core's `daily-review.ts`) is offered once per goal and learner-local day, after that day's first finished lesson and never before the goal's first. If a limit holds today's lesson, Review can go first. It draws the plan's claims no answer has confirmed yet, then the most-forgotten due skills, ten questions at most with every group whole. What doesn't fit waits, and skipping it leaves nothing owed. It never asks the goal's mistakes: those come back in a stage's Mistakes.
 - **A stage's Mistakes** (core's `stage-mistakes.ts`) are offered once per numbered stage, at its start: while no item of the stage is done or started, never before the goal's first finished lesson and never beside a mock, an essay or a test. A learner fixes what they missed before the stage's new lessons. It asks the goal's own open mistakes from earlier local days whose question can still be shown, oldest first with one per topic first, ten at most, chosen when it starts, so Today shows no count before then.

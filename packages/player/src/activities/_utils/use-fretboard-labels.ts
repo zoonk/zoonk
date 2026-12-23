@@ -1,20 +1,18 @@
 "use client";
 
-import { displayStringName } from "@zoonk/core/library/activities/templates/_utils/music";
-import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useExtracted } from "next-intl";
 import { GUITAR_TUNING } from "./guitar-voicing";
-import { useNoteNames } from "./use-music-labels";
+import { useNoteNames, useStringName } from "./use-music-labels";
 
 const OPEN_STRING_NAMES = ["E", "A", "D", "G", "B", "E"] as const;
 
 /** `spell` names a pitch the way the board writes it, so a fret says the note its mark shows. */
 export function useFretboardLabels(spell: (pitch: number) => string) {
   const t = useExtracted();
-  const locale = useAppLocale();
   const { display, spoken } = useNoteNames();
+  const stringName = useStringName();
 
-  const stringNames = OPEN_STRING_NAMES.map((name) => displayStringName(name, locale));
+  const stringNames = OPEN_STRING_NAMES.map((name) => stringName(name));
 
   function stringLabel(stringIndex: number): string {
     if (stringIndex === 0) {

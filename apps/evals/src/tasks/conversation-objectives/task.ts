@@ -38,7 +38,7 @@ const scoreConversationObjectives: TaskScorer<ConversationObjectivesExpected> = 
   const expected = testCase.expected?.met ?? [];
   const expectedGoodbye = testCase.expected?.goodbye ?? false;
   const { goodbye, met } = JSON.parse(output) as CheckConversationObjectivesSchema;
-  const labels = [...new Set(met.map((objective) => objective.label))];
+  const labels = [...new Set(met)];
   const wrong = labels.filter((label) => !expected.includes(label));
   const missed = expected.filter((label) => !labels.includes(label));
 

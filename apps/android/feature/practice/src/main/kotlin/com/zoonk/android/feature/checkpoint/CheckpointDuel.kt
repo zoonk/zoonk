@@ -17,9 +17,6 @@ data class CheckpointRead(
 ) {
     val words: TrueFalseWords get() = checkpoint.trueFalseLabels.recode<TrueFalseLabels, TrueFalseWords>()
 
-    /** A stage's fight or the week's: the Trickster's (main's `isTricksterDuel`). An older weekly question set has no duel. */
-    val isDuel: Boolean
-        get() = checkpoint.kind != Checkpoint.Kind.WEEKLY || checkpoint.weeklyActivity == Checkpoint.WeeklyActivity.TRICKSTER
     val passMark: Int get() = checkpoint.passMark.toInt()
 }
 
@@ -29,13 +26,12 @@ enum class DuelDecision { Won, Lost }
 
 /** A duel is over once it's won or can't be won anymore; a set of questions with no duel asks every one. */
 fun duelDecision(
-    duel: Boolean,
     passMark: Int,
     answered: Int,
     correct: Int,
     questions: Int,
 ): DuelDecision? {
-    if (!duel || passMark <= 0) return null
+    if (passMark <= 0) return null
     if (correct >= passMark) return DuelDecision.Won
     val missed = answered - correct
     return if (missed > 0 && questions - missed < passMark) DuelDecision.Lost else null
@@ -122,7 +118,7 @@ fun DuelState.score(read: CheckpointRead): DuelScore {
         verdicts.size,
         correct,
         questions,
-        duelDecision(read.isDuel, read.passMark, verdicts.size, correct, questions),
+        duelDecision(read.passMark, verdicts.size, correct, questions),
     )
 }
 

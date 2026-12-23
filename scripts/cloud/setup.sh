@@ -179,7 +179,7 @@ install_ffmpeg() {
   as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq ffmpeg
 }
 
-# Saved eval results are Git LFS files, which eval commands pull before reading them.
+# The public site's pictures and saved eval results are Git LFS files. Eval commands pull theirs.
 install_git_lfs() {
   if ! command -v git-lfs > /dev/null; then
     as_root apt-get update -qq
@@ -187,6 +187,7 @@ install_git_lfs() {
   fi
 
   git -C "$REPOSITORY" lfs install --local
+  git -C "$REPOSITORY" lfs pull
 }
 
 install_browser_and_tools() {

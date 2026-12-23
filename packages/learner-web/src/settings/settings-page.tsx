@@ -1,5 +1,5 @@
-import { getCurrentUserMemory } from "@zoonk/core/memory/get-current-user-memory";
 import { getProfileQuestions } from "@zoonk/core/profile/questions/get-profile-questions";
+import { getHowYouLearn } from "@zoonk/core/profile/sayings/get-how-you-learn";
 import { getStudyReminder } from "@zoonk/core/reminders/get-study-reminder";
 import { getLearnerSession } from "@zoonk/core/users/get-session";
 import { Page, PageHeader, PageHeaderContent, PageTitle } from "@zoonk/learn/_components/page";
@@ -36,17 +36,16 @@ async function AccountRow() {
 }
 
 async function getHubValues(): Promise<SettingsHubValues> {
-  const [reminder, questions, memory, buddy] = await Promise.all([
+  const [reminder, view, mine, buddy] = await Promise.all([
     getStudyReminder(),
     getAppLocale().then((locale) => getProfileQuestions({ locale })),
-    getCurrentUserMemory(),
+    getHowYouLearn(),
     getLearnerBuddy(),
   ]);
 
   return {
-    aboutYou: questions && countAboutYouAnswers(questions),
+    aboutYou: view && mine && countAboutYouAnswers({ sayings: mine.sayings, view }),
     buddy,
-    memory: memory?.facts.length ?? null,
     reminders: reminder && { on: reminder.email.on || reminder.push.on, time: reminder.time },
   };
 }

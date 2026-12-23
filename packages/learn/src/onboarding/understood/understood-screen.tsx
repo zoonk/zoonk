@@ -71,6 +71,7 @@ function GoalCard({
     draft: goal.draft,
     examDates: goal.examDates,
     focus: goal.languageFocus ? { callsRequirePlus, value: goal.languageFocus } : null,
+    instrumentChoices: goal.instrumentChoices,
     languageAim: goal.languageAim,
     regionChoices: goal.regionChoices,
     scriptChoices: goal.scriptChoices,

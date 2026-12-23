@@ -1,19 +1,17 @@
 "use client";
 
-import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
-import { BellIcon, GuitarIcon, HandHeartIcon, LightbulbIcon } from "lucide-react";
+import { type InstrumentChoice } from "@zoonk/core/goals/instrument-choice-contract";
+import { Button } from "@zoonk/ui/components/button";
+import { HandHeartIcon, LightbulbIcon, MusicIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { ChangeSaveError } from "../../_components/save-error";
-import { useSentenceSpace } from "../../_utils/locale";
 import { type GoalError } from "../goal-errors";
-import { type WaitlistOutcome } from "../onboarding-actions";
+import { InstrumentMark } from "../instrument-mark";
 import {
   OnboardingActions,
   OnboardingColumn,
   OnboardingDescription,
   OnboardingHeading,
   OnboardingPrimaryButton,
-  OnboardingSecondaryButton,
   OnboardingTitle,
 } from "../onboarding-frame";
 import { GoalActions, GoalErrorMessage } from "./goal-error";
@@ -99,74 +97,73 @@ export function DeclinedGoal({ goal, onRetry }: { goal: string; onRetry: () => v
   );
 }
 
-function WaitlistNote({
-  outcome,
-  signUpHref,
+/** Enough to find a neighbor of what they asked for; any other is one they can type. */
+const OFFERED_INSTRUMENTS = 8;
+
+function InstrumentPicks({
+  choices,
+  disabled,
+  onPick,
 }: {
-  outcome: WaitlistOutcome | null;
-  signUpHref: string;
+  choices: readonly InstrumentChoice[];
+  disabled: boolean;
+  onPick: (instrument: InstrumentChoice) => void;
 }) {
   const t = useExtracted();
-  const space = useSentenceSpace();
 
-  if (outcome === "joined") {
-    return (
-      <p className="text-success-text text-sm font-medium" role="status">
-        {t("You’re on the list. We’ll let you know when lessons for playing are ready.")}
-      </p>
-    );
-  }
-
-  if (outcome === "signInRequired") {
-    return (
-      <p className="text-muted-foreground text-sm" role="status">
-        {t("Create an account so we can let you know.")}
-        {space}
-        <PendingLink className="text-foreground soft-link font-medium" href={signUpHref}>
-          {t("Create a free account")}
-        </PendingLink>
-      </p>
-    );
-  }
-
-  return outcome === "failed" ? <ChangeSaveError /> : null;
+  return (
+    <div aria-label={t("Instruments")} className="flex flex-wrap gap-2" role="group">
+      {choices.slice(0, OFFERED_INSTRUMENTS).map((choice) => (
+        <Button
+          disabled={disabled}
+          focusableWhenDisabled
+          key={choice.id}
+          onClick={() => onPick(choice)}
+          variant="outline"
+        >
+          <InstrumentMark className="size-5" instrument={choice} />
+          {choice.name}
+        </Button>
+      ))}
+    </div>
+  );
 }
 
 export function InstrumentGoal({
   error,
   goal,
   instrument,
-  isJoining,
+  instrumentChoices,
   isStarting,
-  onJoinWaitlist,
+  onPick,
   onStartMusicianship,
   signUpHref,
-  waitlist,
 }: {
   error: GoalError | null;
   goal: string;
   instrument: string;
-  isJoining: boolean;
+  instrumentChoices: readonly InstrumentChoice[];
   isStarting: boolean;
-  onJoinWaitlist: () => void;
+  onPick: (instrument: InstrumentChoice) => void;
   onStartMusicianship: () => void;
   signUpHref: string;
-  waitlist: WaitlistOutcome | null;
 }) {
   const t = useExtracted();
 
   return (
     <OnboardingColumn
       bar={
-        <GoalActions error={error} signUpHref={signUpHref}>
-          <OnboardingSecondaryButton
-            busy={isJoining}
-            disabled={waitlist === "joined"}
-            icon={<BellIcon aria-hidden="true" />}
-            onClick={onJoinWaitlist}
-          >
-            {t("Join waitlist")}
-          </OnboardingSecondaryButton>
+        <GoalActions
+          error={error}
+          note={
+            <p className="text-muted-foreground lg:text-end">
+              {t(
+                "You can start with the basics of music today: reading notes, rhythm and training your ear.",
+              )}
+            </p>
+          }
+          signUpHref={signUpHref}
+        >
           <OnboardingPrimaryButton busy={isStarting} onClick={onStartMusicianship}>
             {t({
               description: "[start-button] Button that starts a learning activity.",
@@ -179,26 +176,22 @@ export function InstrumentGoal({
       <TypedGoal goal={goal} />
 
       <span aria-hidden="true" className={OUTCOME_ICON_CLASS}>
-        <GuitarIcon />
+        <MusicIcon />
       </span>
 
       <OnboardingHeading>
         <OnboardingTitle>
           {t({
             description:
-              '{instrument} names what the learner wants to play, or singing, like "guitar".',
+              '{instrument} names the instrument the learner wants to play, like "drums".',
             message: "We can’t teach {instrument} yet",
             values: { instrument },
           })}
         </OnboardingTitle>
-        <OnboardingDescription>
-          {t(
-            "You can start with the basics of music today: reading notes, rhythm and training your ear.",
-          )}
-        </OnboardingDescription>
       </OnboardingHeading>
 
-      <WaitlistNote outcome={waitlist} signUpHref={signUpHref} />
+      <InstrumentPicks choices={instrumentChoices} disabled={isStarting} onPick={onPick} />
+
       <GoalErrorMessage error={error} />
     </OnboardingColumn>
   );

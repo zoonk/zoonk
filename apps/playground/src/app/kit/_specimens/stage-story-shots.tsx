@@ -10,7 +10,7 @@ import {
 import { DuelShowdown, type DuelShowdownFacts } from "@zoonk/learn/checkpoints/duel-showdown";
 import { ArrowUpIcon, BrainIcon } from "lucide-react";
 import { BUDDY } from "../../design/moments/celebration-specimens";
-import { DUEL_SIZES } from "./duel-fixtures";
+import { STAGE_FIGHT } from "./duel-fixtures";
 import { readBeat } from "./next-fixtures";
 import { type StageShot } from "./stage-screen";
 import { Buddy } from "./stage-shot-parts";
@@ -19,12 +19,12 @@ const WEEK = readBeat("first-lesson-of-the-day", "week");
 const DUEL_ANSWER_POINTS = 36;
 
 const DUEL_WON: DuelShowdownFacts = {
-  answered: DUEL_SIZES.stage.questions,
+  answered: STAGE_FIGHT.questions,
   badge: true,
-  brainPower: DUEL_SIZES.stage.brainPower + DUEL_ANSWER_POINTS,
+  brainPower: STAGE_FIGHT.brainPower + DUEL_ANSWER_POINTS,
   correct: 6,
   outcome: "won",
-  passMark: DUEL_SIZES.stage.passMark,
+  passMark: STAGE_FIGHT.passMark,
   rematch: null,
 };
 

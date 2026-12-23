@@ -1,5 +1,4 @@
-import { scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
+import { type TaskCodeChecks } from "@/lib/types";
 import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
 import {
   type PlacementItemsParams,
@@ -163,7 +162,8 @@ export const checkPlacementItems: TaskCodeChecks = ({ output, testCase }) => {
     blockingProblems: saveChecks.every((problems) => problems.length > 0)
       ? ["No placement item passed the save checks.", ...saveChecks.flat()]
       : [],
-    judgedOutput: JSON.stringify(
+    keyFlawLocators: roles.flatMap((role) => role.passing.map((item) => item.itemLocator)),
+    keySolveOutput: JSON.stringify(
       {
         skills: perSkill.map(({ name, roles: [quick, taps] }) => ({
           quick: quick?.passing ?? [],
@@ -174,17 +174,8 @@ export const checkPlacementItems: TaskCodeChecks = ({ output, testCase }) => {
       null,
       2,
     ),
-    keyFlawLocators: roles.flatMap((role) => role.passing.map((item) => item.itemLocator)),
     passed: roles.reduce((total, role) => total + Math.min(role.passing.length, role.wanted), 0),
     problems: roles.flatMap((role) => role.problems),
     total: roles.reduce((total, role) => total + role.wanted, 0),
   };
 };
-
-export const scorePlacementItems: TaskScorer = ({ criteria, output, testCase }) =>
-  scoreWithCodeChecks({
-    check: (value) => checkPlacementItems({ output: value, testCase }),
-    criteria,
-    output,
-    testCase,
-  });

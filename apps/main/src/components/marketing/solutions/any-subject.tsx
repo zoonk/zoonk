@@ -20,7 +20,7 @@ async function getAnySubjectQuestions(): Promise<SolutionContent["questions"]> {
   return [
     {
       answer: t(
-        "Try music, physics, history, public speaking or a subject of your own. You can play a chord in one lesson and run an experiment in another.",
+        "Try music, physics, history, public speaking or a subject of your own. You can play your own guitar in one lesson and run an experiment in another.",
       ),
       id: "what",
       question: t("What can I learn?"),
@@ -127,7 +127,7 @@ export async function getAnySubjectSolution(): Promise<SolutionContent> {
       values: { em },
     }),
     description: t(
-      "Tell Zoonk what you’re curious about. You get a course from scratch in lessons of a few minutes, with mind maps and challenges along the way. Start free.",
+      "Tell Zoonk what you’re curious about. You get a course from scratch in lessons of a few minutes, with mind maps and a rival to beat along the way. Start free.",
     ),
     example: goals["learn-anything"],
     hero: <AnySubjectHero />,
@@ -218,18 +218,18 @@ export async function getAnySubjectSolution(): Promise<SolutionContent> {
         tone: "mint",
       },
       {
-        feature: "challenges",
+        feature: "trickster",
         headline: t.rich({
           description:
-            "On the Any subject page, over a challenge against a rival. <em> marks the part on its own line.",
+            "On the Any subject page, over a question from the Trickster. <em> marks the part on its own line.",
           message: "A rival to beat <em>along the way.</em>",
           values: { em },
         }),
-        lead: t("Every ten lessons or so, a rival challenges you on what you’ve learned."),
+        lead: t("Every ten lessons or so, a rival asks about what you’ve learned."),
         scene: (
           <Scene height={820} phone={560}>
             <Piece
-              alt={t("A challenge question against the Trickster.")}
+              alt={t("A question from the Trickster.")}
               at={[10, 110, 420, -3]}
               name="duel"
               phone={[14, 30, 310, -3]}

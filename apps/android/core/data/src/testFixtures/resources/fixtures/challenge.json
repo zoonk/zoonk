@@ -13,9 +13,9 @@
   "reinforcementLessons": 0,
   "rematch": false,
   "result": null,
-  "reward": { "badge": true, "brainPower": 500, "glasses": null, "phaseComplete": true },
+  "reward": { "badge": true, "brainPower": 500, "glasses": null },
   "status": "ready",
-  "title": "Phase 2 challenge",
+  "title": "Stage 2",
   "topics": [
     { "name": "Cell respiration", "subject": "Biology" },
     { "name": "Photosynthesis", "subject": "Biology" },

@@ -11,7 +11,7 @@ A check is a lead, and a guard against a fault coming back. A pass says what was
 
 ## 1. Size it to the change
 
-Run `pnpm verify:diff --plan` (with `--base <base branch>` for the whole branch). It reads the changed paths and prints the checks to run before each commit and before the PR is marked ready, each with what it needs running (a database, `pnpm start`, a device) and what to report, then the questions a path can't answer. Answer each question: a yes adds the steps it names. A one-line copy fix and a new route don't need the same pass; a typecheck alone verifies neither.
+Run `pnpm verify:diff --plan` (with `--base <base branch>` for the whole branch). It reads the changed paths and prints the tests, pages and devices to run before each commit and before the PR is marked ready, each with what it needs running (a database, `pnpm start`, a device) and what to report, then the questions a path can't answer. Answer each question: a yes adds the steps it names. A one-line copy fix and a new route don't need the same pass; a typecheck alone verifies neither.
 
 What a path can't size:
 
@@ -20,7 +20,7 @@ What a path can't size:
 
 ## 2. Run the automated checks
 
-Format, lint, typecheck and the affected tests for the change ([checks for a change](../../guides/checks.md)), then find the owner of every shared rule you touched and answer each item `pnpm verify:diff` lists: [automated checks](references/automated-checks.md).
+`pnpm check` and the affected tests for the change ([checks for a change](../../guides/checks.md)), then find the owner of every shared rule you touched and answer each item `pnpm verify:diff` lists: [automated checks](references/automated-checks.md).
 
 ## 3. Try the changed path end to end
 

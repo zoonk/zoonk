@@ -1,6 +1,7 @@
 "use client";
 
 import { type GoalPathView } from "@zoonk/core/goals/goal-contract";
+import { type InstrumentChoice } from "@zoonk/core/goals/instrument-choice-contract";
 import { type OnboardingGuide } from "@zoonk/core/view-models/onboarding/onboarding-guide-contract";
 import { ClockIcon, MapIcon, PlayIcon, SlidersHorizontalIcon, TargetIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -10,6 +11,7 @@ import { useFormatDuration } from "../_utils/time-format";
 import { useBuddyName } from "../buddies/use-buddy-name";
 import { BuddySays, useOnboardingBuddy } from "./buddy-says";
 import { type GuideStepRow, GuideSteps } from "./guide-steps";
+import { InstrumentMark } from "./instrument-mark";
 import {
   OnboardingActions,
   OnboardingColumn,
@@ -116,6 +118,7 @@ export function GoalOverview({
   bar,
   children,
   guide,
+  instrument = null,
   kind,
   onPress,
   pressed,
@@ -127,6 +130,8 @@ export function GoalOverview({
   /** Said under the steps, such as why the goal couldn't start. */
   children?: React.ReactNode;
   guide: OnboardingGuide;
+  /** What the goal plays, drawn above its name. */
+  instrument?: InstrumentChoice | null;
   kind: GoalPathView["kind"];
   onPress: (press: GoalOverviewPress) => void;
   /** The press on its way, while it's saved. */
@@ -180,6 +185,7 @@ export function GoalOverview({
       }
     >
       <OnboardingHeading>
+        {instrument && <InstrumentMark className="size-8" instrument={instrument} />}
         <OnboardingTitle>{title}</OnboardingTitle>
         {guide.firstGoal && <BuddySays>{sentence}</BuddySays>}
       </OnboardingHeading>

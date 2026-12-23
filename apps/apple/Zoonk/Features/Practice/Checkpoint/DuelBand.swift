@@ -108,6 +108,6 @@ extension DuelCopy {
   static func rightOf(_ correct: Int, total: Int) -> LocalizedStringResource {
     LocalizedStringResource(
       "\(correct) of \(total) right", table: "Practice",
-      comment: "How a won challenge went, as in “8 of 10 right”.")
+      comment: "How a won fight went, as in “8 of 10 right”.")
   }
 }

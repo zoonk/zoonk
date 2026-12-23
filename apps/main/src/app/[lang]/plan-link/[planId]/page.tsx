@@ -150,8 +150,7 @@ async function PlanLinkBody({ params }: Props) {
   );
 
   // A plan on a private course has no name to start from, so the learner types their own goal.
-  const startsHere = session !== null && outline.subject !== null;
-  const startHref = getPlanLinkStartHref({ goal: outline.subject?.title ?? "", planId });
+  const startsHere = outline.subject !== null;
   const title = outline.subject?.title ?? t("A study plan");
 
   return (
@@ -202,7 +201,10 @@ async function PlanLinkBody({ params }: Props) {
           {startsHere && !heldGoals && (
             <div className="mt-7 flex max-w-sm flex-col gap-3 sm:mt-9">
               <LearnScope>
-                <StartPlanForm action={startPlanAction.bind(null, planId)} note={makeItYours} />
+                <StartPlanForm
+                  action={startPlanAction.bind(null, planId)}
+                  note={session ? makeItYours : undefined}
+                />
               </LearnScope>
             </div>
           )}
@@ -210,7 +212,7 @@ async function PlanLinkBody({ params }: Props) {
           {!startsHere && !heldGoals && (
             <StartBlock>
               <PlanLinkStartBar>
-                <Link className={getStartControlClassName()} href={startHref}>
+                <Link className={getStartControlClassName()} href={getPlanLinkStartHref(planId)}>
                   {t({
                     description:
                       "Button under a study plan someone else shared: the reader gets a plan of their own for the same goal.",

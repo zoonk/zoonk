@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.plan
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -11,6 +12,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -27,17 +29,18 @@ import com.zoonk.android.feature.language.SkillLevelsCard
 import com.zoonk.android.feature.speaking.SpeakingMockCard
 import com.zoonk.android.feature.speaking.SpeakingPracticeRow
 import com.zoonk.android.ui.components.DetailRow
+import com.zoonk.android.ui.components.KindDot
 import com.zoonk.android.ui.components.KindMark
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.Meter
+import com.zoonk.android.ui.components.MeterTick
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.QuietDisclosure
 import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
-import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.formatPercent
@@ -49,7 +52,6 @@ import com.zoonk.api.models.GoalPreparation
 import com.zoonk.api.models.GoalProgressStillNeeded
 import com.zoonk.api.models.LanguageLevelTestResultResultRangesValue
 import com.zoonk.api.models.PreparationComponentsMocks
-import kotlin.math.min
 
 @Composable
 internal fun standingTitle(standing: Standing) =
@@ -118,23 +120,16 @@ internal fun PreparationDetails(
     standing: Standing,
     links: PlanLinks,
 ) {
-    val (progress, lessons) =
+    val progress =
         when (standing) {
-            is Standing.Preparation -> standing.progress to null
-            is Standing.Progress -> standing.progress to standing
+            is Standing.Preparation -> standing.progress
+            is Standing.Progress -> standing.progress
             is Standing.Language -> return
         }
     val preparation = progress.preparation ?: return
     val forExam = standing is Standing.Preparation
     val locale = currentLocale()
-    val share =
-        if (lessons == null) {
-            preparation.value
-        } else if (lessons.total > 0) {
-            min(1.0, lessons.done.toDouble() / lessons.total)
-        } else {
-            0.0
-        }
+    val share = if (standing is Standing.Progress) standing.share else preparation.value
     val projection = preparation.writtenProjection
     val scoreFirst =
         forExam &&
@@ -143,14 +138,20 @@ internal fun PreparationDetails(
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (forExam) PreparationLabel(stringResource(R.string.plan_study_progress))
         Readout(
-            if (lessons == null) formatPercent(share, locale) else formatProgressShare(share, locale),
+            if (forExam) formatPercent(share, locale) else formatProgressShare(share, locale),
             style = if (scoreFirst) MaterialTheme.typography.titleLarge else MaterialTheme.typography.displayMedium,
         )
-        Meter(share.toFloat())
+        val mocks = preparation.components.mocks
+        Box {
+            Meter(share.toFloat())
+            if (forExam && mocks.kind != PreparationComponentsMocks.Kind.WEEKLY_CHALLENGES && mocks.taken == 0L) {
+                MeterTick(TEST_THRESHOLD.toFloat(), Modifier.matchParentSize())
+            }
+        }
     }
     if (forExam && !scoreFirst) EstimatedScoreBlock(preparation, links.writeNow)
-    PreparationParts(preparation, if (forExam) null else lessons)
-    NextSteps(preparation, progress.stillNeeded, forExam, links)
+    PreparationParts(standing, preparation)
+    NextSteps(preparation, progress.stillNeeded, links)
     QuietDisclosure(stringResource(R.string.plan_how_calculated)) {
         MetaLine(measureNote(preparation, forExam))
     }
@@ -176,8 +177,8 @@ private fun EstimatedScoreBlock(
     if (score == null) {
         val waits = preparation.estimatesScore != false && mocks.kind == PreparationComponentsMocks.Kind.MOCK_EXAMS
         if (waits && mocks.taken > 0) {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                KindMark(LearnKind.Mock)
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                KindDot(LearnKind.Mock)
                 MetaLine(stringResource(R.string.plan_estimate_waits))
             }
         }
@@ -223,38 +224,41 @@ internal fun scoreRange(
     scale: EstimatedScore.Scale?,
 ): String {
     val locale = currentLocale()
-    val single = start == end
     // Whole-number scales read as their score reports print them: "1170", never "1,170".
     val grouping = scale == EstimatedScore.Scale.PERCENT || scale == EstimatedScore.Scale.TOEFL
     val low = formatNumber(start, locale, grouping = grouping)
     val high = formatNumber(end, locale, grouping = grouping)
     return when (scale) {
         EstimatedScore.Scale.PERCENT -> {
-            if (single) stringResource(R.string.plan_score_percent, low) else stringResource(R.string.plan_score_percent_range, low, high)
+            joined(stringResource(R.string.plan_score_percent, low), stringResource(R.string.plan_score_percent, high))
         }
 
         EstimatedScore.Scale.TOEFL -> {
-            if (single) stringResource(R.string.plan_score_band, low) else stringResource(R.string.plan_score_band_range, low, high)
+            stringResource(R.string.plan_score_band, joined(low, high))
         }
 
         else -> {
-            if (single) low else stringResource(R.string.plan_score_range, low, high)
+            joined(low, high)
         }
     }
 }
 
+@Composable
+private fun joined(
+    low: String,
+    high: String,
+): String = if (low == high) low else stringResource(R.string.plan_score_range, low, high)
+
 /** A part with nothing to show yet has no row. */
 @Composable
 private fun PreparationParts(
+    standing: Standing,
     preparation: GoalPreparation,
-    lessons: Standing.Progress?,
 ) {
     val locale = currentLocale()
-    val coverage = preparation.components.coverage
     val mastery = preparation.components.mastery
     val retention = preparation.components.retention
     val mocks = preparation.components.mocks
-    val taken = mocks.taken.toInt()
 
     @Composable
     fun count(
@@ -262,44 +266,53 @@ private fun PreparationParts(
         total: Long,
     ) = stringResource(R.string.plan_done_of_total, formatNumber(done.toDouble(), locale), formatNumber(total.toDouble(), locale))
 
-    Column {
-        if (lessons != null) {
-            DetailRow(stringResource(R.string.plan_lessons), count(lessons.done, lessons.total), mono = true)
-        } else {
-            DetailRow(stringResource(R.string.plan_topics_studied), count(coverage.studiedSkills, coverage.totalSkills), mono = true)
-        }
-        if (mastery.value != null) {
-            DetailRow(stringResource(R.string.plan_right_answers), count(mastery.correct, mastery.answered), mono = true)
-        }
-        retention.value?.let { DetailRow(stringResource(R.string.plan_remembered), formatPercent(it, locale), mono = true) }
-        if (taken > 0) {
-            when (mocks.kind) {
-                PreparationComponentsMocks.Kind.UNKNOWN_DEFAULT_OPEN_API -> {}
-
-                PreparationComponentsMocks.Kind.FULL_REVIEWS -> {
-                    DetailRow(
-                        stringResource(R.string.plan_reviews_of_every_topic),
-                        pluralStringResource(R.plurals.plan_reviews_done, taken, taken),
-                        mono = true,
-                    )
+    val parts =
+        buildList {
+            when (standing) {
+                is Standing.Preparation -> {
+                    standing.topics?.let { topics ->
+                        add(stringResource(R.string.plan_topics_studied) to count(topics.studied, topics.total))
+                        if (topics.known > 0) add(stringResource(R.string.plan_topics_known) to count(topics.known, topics.total))
+                    }
                 }
 
-                PreparationComponentsMocks.Kind.MOCK_EXAMS -> {
-                    DetailRow(
-                        stringResource(R.string.plan_mock_exams),
-                        pluralStringResource(R.plurals.plan_mocks_taken, taken, taken),
-                        mono = true,
-                    )
+                is Standing.Progress -> {
+                    val lessons = standing.lessons
+                    add(stringResource(R.string.plan_lessons_studied) to count(lessons.studied, lessons.total))
+                    if (lessons.known > 0) add(stringResource(R.string.plan_lessons_known) to count(lessons.known, lessons.total))
                 }
 
-                PreparationComponentsMocks.Kind.WEEKLY_CHALLENGES -> {
-                    DetailRow(
-                        stringResource(R.string.plan_weekly_challenges),
-                        pluralStringResource(R.plurals.plan_tests_taken, taken, taken),
-                        mono = true,
-                    )
-                }
+                is Standing.Language -> {}
             }
+            if (mastery.value != null) add(stringResource(R.string.plan_right_answers) to count(mastery.correct, mastery.answered))
+            retention.value?.let { add(stringResource(R.string.plan_remembered) to formatPercent(it, locale)) }
+            if (mocks.taken > 0) testsTaken(mocks)?.let(::add)
+        }
+
+    Column {
+        parts.forEachIndexed { index, (label, value) -> DetailRow(label, value, mono = true, divided = index > 0) }
+    }
+}
+
+@Composable
+private fun testsTaken(mocks: PreparationComponentsMocks): Pair<String, String>? {
+    val taken = formatNumber(mocks.taken.toDouble(), currentLocale())
+    return when (mocks.kind) {
+        PreparationComponentsMocks.Kind.UNKNOWN_DEFAULT_OPEN_API -> {
+            null
+        }
+
+        PreparationComponentsMocks.Kind.FULL_REVIEWS -> {
+            stringResource(R.string.plan_reviews_of_every_topic) to
+                pluralStringResource(R.plurals.plan_reviews_done, mocks.taken.toInt(), mocks.taken.toInt())
+        }
+
+        PreparationComponentsMocks.Kind.MOCK_EXAMS -> {
+            stringResource(R.string.plan_mock_exams) to taken
+        }
+
+        PreparationComponentsMocks.Kind.WEEKLY_CHALLENGES -> {
+            stringResource(R.string.plan_weekly_challenges) to taken
         }
     }
 }
@@ -326,9 +339,8 @@ private fun measureNote(
 }
 
 private data class NextStep(
-    val kind: LearnKind,
     val label: String,
-    val detail: String?,
+    val count: Int? = null,
     val opensExam: Boolean = false,
 )
 
@@ -337,14 +349,13 @@ private data class NextStep(
 private fun NextSteps(
     preparation: GoalPreparation,
     stillNeeded: GoalProgressStillNeeded,
-    forExam: Boolean,
     links: PlanLinks,
 ) {
+    val locale = currentLocale()
     val mocks = preparation.components.mocks
     val fading = preparation.skills.fading.toInt()
     val skills =
         NextStep(
-            LearnKind.Lesson,
             stringResource(
                 if (stillNeeded.rule == GoalProgressStillNeeded.Rule.EXAM_WEIGHTED) {
                     R.string.plan_next_topics_count_most
@@ -352,20 +363,12 @@ private fun NextSteps(
                     R.string.plan_next_keep_going
                 },
             ),
-            detail = null,
         ).takeIf { stillNeeded.left > 0 }
     val memory =
         NextStep(
-            LearnKind.Review,
             stringResource(R.string.plan_next_review_forgetting),
-            pluralStringResource(R.plurals.plan_next_topics_in_reviews, fading, fading),
+            count = fading,
         ).takeIf { fading > 0 }
-    val testDetail =
-        if (forExam && mocks.kind != PreparationComponentsMocks.Kind.WEEKLY_CHALLENGES) {
-            stringResource(R.string.plan_next_past_share, formatPercent(TEST_THRESHOLD, currentLocale()))
-        } else {
-            null
-        }
     val test =
         when (mocks.kind) {
             PreparationComponentsMocks.Kind.UNKNOWN_DEFAULT_OPEN_API -> {
@@ -373,29 +376,33 @@ private fun NextSteps(
             }
 
             PreparationComponentsMocks.Kind.FULL_REVIEWS -> {
-                NextStep(LearnKind.Practice, stringResource(R.string.plan_next_review_every_topic), testDetail)
+                NextStep(stringResource(R.string.plan_next_review_every_topic))
             }
 
             PreparationComponentsMocks.Kind.MOCK_EXAMS -> {
-                NextStep(LearnKind.Mock, stringResource(R.string.plan_still_first_mock), testDetail, opensExam = true)
+                NextStep(stringResource(R.string.plan_still_first_mock), opensExam = true)
             }
 
             PreparationComponentsMocks.Kind.WEEKLY_CHALLENGES -> {
-                NextStep(LearnKind.Challenge, stringResource(R.string.plan_still_trickster), testDetail)
+                NextStep(stringResource(R.string.plan_still_trickster))
             }
         }.takeIf { mocks.taken == 0L }
     val steps = listOfNotNull(skills, memory, test).take(MAX_STEPS_SHOWN)
     if (steps.isEmpty()) return
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionHeader(stringResource(R.string.plan_next))
+        PreparationLabel(stringResource(R.string.plan_next), isHeading = true)
         Column(Modifier.bleed(LIST_ITEM_INSET)) {
             steps.forEach { step ->
+                val opensExam = step.opensExam && links.hasExam
                 ListRow(
                     headline = { Text(step.label) },
-                    onClick = if (step.opensExam && links.hasExam) links::exam else null,
-                    leading = { KindMark(step.kind) },
-                    supporting = listRowDescription(step.detail),
+                    onClick = if (opensExam) links::exam else null,
+                    leading = if (opensExam) ({ KindMark(LearnKind.Mock) }) else null,
+                    meta =
+                        step.count?.let { count ->
+                            { Text(formatNumber(count.toDouble(), locale), color = MaterialTheme.colorScheme.onSurface) }
+                        },
                 )
             }
         }
@@ -408,10 +415,17 @@ private const val MAX_STEPS_SHOWN = 2
 private const val TEST_THRESHOLD = 0.75
 
 @Composable
-internal fun PreparationLabel(label: String) {
+internal fun PreparationLabel(
+    label: String,
+    isHeading: Boolean = false,
+) {
     Text(
         text = label.uppercase(currentLocale()),
-        modifier = Modifier.clearAndSetSemantics { text = AnnotatedString(label) },
+        modifier =
+            Modifier.clearAndSetSemantics {
+                text = AnnotatedString(label)
+                if (isHeading) heading()
+            },
         style = MaterialTheme.zoonkType.label,
         color = MaterialTheme.zoonk.faint,
     )

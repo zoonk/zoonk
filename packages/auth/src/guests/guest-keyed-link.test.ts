@@ -13,14 +13,11 @@ import { linkGuestAccount } from "./link-guest-account";
 
 const OLDER = new Date("2026-09-01T00:00:00Z");
 
-const insightDays = { seeded: 0 };
-
 const TABLES = [
   "learner_skills",
   "milestones",
   "usage_records",
   "learner_sources",
-  "memory_insights",
   "goal_understandings",
   "pronunciation_reviews",
   "step_example_lines",
@@ -99,18 +96,6 @@ async function seedSharedRows({ table, userIds }: { table: KeyedTable; userIds: 
         userIds.map((userId) =>
           prisma.learnerSource.create({
             data: { createdAt: OLDER, origin: "research", sourceId: source.id, userId },
-          }),
-        ),
-      );
-    }
-    case "memory_insights": {
-      insightDays.seeded += 1;
-      const localDate = new Date(Date.UTC(2026, 0, insightDays.seeded));
-
-      return Promise.all(
-        userIds.map((userId) =>
-          prisma.memoryInsight.create({
-            data: { createdAt: OLDER, inputHash: key, localDate, userId },
           }),
         ),
       );
@@ -251,8 +236,6 @@ function readRows({ table, userId }: { table: KeyedTable; userId: string }) {
       return prisma.usageRecord.findMany({ where });
     case "learner_sources":
       return prisma.learnerSource.findMany({ where });
-    case "memory_insights":
-      return prisma.memoryInsight.findMany({ where });
     case "goal_understandings":
       return prisma.goalUnderstanding.findMany({ where });
     case "pronunciation_reviews":

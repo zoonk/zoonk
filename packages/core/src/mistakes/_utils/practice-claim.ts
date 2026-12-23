@@ -2,6 +2,7 @@ import "server-only";
 import { type StudySessionBlock, type TransactionClient } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
+import { askRuleQuestion } from "../../language/patterns/mistake-rules";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { openVisibleMistakeWhere } from "./visible-mistake";
 
@@ -56,7 +57,7 @@ export function canAnswerBlockMistake({
   );
 }
 
-/** An intervening fix closes the entry to new submissions, even when grading began earlier. */
+/** An intervening fix, or an earlier answer to a rule's question, closes the entry to new submissions, even when grading began earlier. */
 export function refuseClosedMistake({
   mistakeId,
   run,
@@ -82,6 +83,8 @@ export function refuseClosedMistake({
       where: { ...openVisibleMistakeWhere, id: mistakeId, userId },
     });
 
-    return open ? null : "closed";
+    return open || (await askRuleQuestion(transaction, { questionId: mistakeId, userId }))
+      ? null
+      : "closed";
   };
 }

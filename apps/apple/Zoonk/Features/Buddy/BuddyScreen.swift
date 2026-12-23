@@ -667,18 +667,6 @@ private struct BuddyContent: View {
         Image(systemName: "brain")
       }
     }
-
-    Divider()
-
-    Button {
-      places.open(.logbook)
-    } label: {
-      Label {
-        Text("Weekly summary", tableName: "Buddy", comment: "Opens the week's logbook")
-      } icon: {
-        Image(systemName: "calendar")
-      }
-    }
   }
 }
 
@@ -736,8 +724,10 @@ private struct CollectionDoor: View {
       MedalTier(wins: collection.wins) == nil
       ? nil
       : String(
-        localized: "\(collection.wins) challenge wins", table: "Buddy",
-        comment: "How many challenges the learner has won, read out on the collection's button.")
+        localized: "\(collection.wins) fights won", table: "Buddy",
+        comment:
+          "How many fights against the Trickster the learner has won, read out on the collection's button."
+      )
 
     return Text(verbatim: [pairs, wins].compactMap(\.self).joined(separator: ", "))
   }

@@ -143,26 +143,11 @@ final class BuddyStoreTests: XCTestCase {
       BuddyOpening.next(request: .new(ask: "Why?"), isOpen: false, list: .waiting),
       .new(ask: "Why?"))
   }
-
-  func testExpiredSessionOnAnInsightAnswerIsObsolete() async {
-    let session = SessionStore.preview(account: .buddyTestAccount)
-    let api = BuddyAPIStub()
-    api.answerFailure = APIError.unauthorized
-    let store = BuddyStore(api: api, cache: AppCache(session: session))
-
-    let result = await store.answer(.fixture)
-
-    guard case .obsolete = result else {
-      return XCTFail("Expected an obsolete result, got \(result)")
-    }
-    XCTAssertNil(session.authenticatedSession)
-  }
 }
 
 private final class BuddyAPIStub: BuddyAPIClient, @unchecked Sendable {
   var shownStatus = BuddyStatus.fixture
   var saveFailure: Error?
-  var answerFailure: Error?
   /// Each cursor's page; the first page's key is "".
   var pages: [String: BuddyConversations] = [:]
 
@@ -199,14 +184,6 @@ private final class BuddyAPIStub: BuddyAPIClient, @unchecked Sendable {
       throw saveFailure
     }
   }
-
-  func answer(insightId: String, token: String) async throws -> MemoryInsight? {
-    if let answerFailure {
-      throw answerFailure
-    }
-
-    return nil
-  }
 }
 
 extension BuddyStatus {
@@ -227,12 +204,6 @@ extension BuddyConversation {
   fileprivate static func fixture(_ id: String) -> BuddyConversation {
     BuddyConversation(id: id, lastAskedAt: .now, title: "Question \(id)")
   }
-}
-
-extension MemoryInsight {
-  fileprivate static let fixture = MemoryInsight(
-    createdAt: .now, goalId: nil, id: "insight", kind: .tip, message: "Review before bed.",
-    status: .pending)
 }
 
 extension CurrentAccount {

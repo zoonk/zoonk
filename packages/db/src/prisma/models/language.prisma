@@ -215,21 +215,26 @@ model LanguageLevelTest {
   @@map("language_level_tests")
 }
 
-/// `mistakeIds` are plain ids of the notebook entries it read, so a pattern outlives them.
+/// `mistakeIds` are plain ids of the notebook entries that show it, so a pattern outlives them; a
+/// missed question of its own joins them.
 model MistakePattern {
   id            String             @id @default(dbgenerated("uuidv7()")) @db.Uuid
   userId        String             @map("user_id") @db.Uuid
   user          User               @relation(fields: [userId], references: [id], onDelete: Cascade)
-  goalId        String?            @map("goal_id") @db.Uuid
-  goal          Goal?              @relation(fields: [goalId], references: [id], onDelete: SetNull)
+  /// Unused.
+  goalId        String?            @map("goal_id") @ignore @db.Uuid
   /// The language learned.
   language      String             @db.VarChar(10)
   kind          MistakePatternKind
   title         String
+  /// Its `examples` are unused. Dropping the columns below removes them too, and gives an id to each
+  /// question of a rule the release before this one wrote, which stays hidden until then.
   content       Json
   mistakeIds    String[]           @default([]) @map("mistake_ids")
-  practicedAt   DateTime?          @map("practiced_at")
-  dismissedAt   DateTime?          @map("dismissed_at")
+  /// Unused.
+  practicedAt   DateTime?          @map("practiced_at") @ignore
+  /// Unused.
+  dismissedAt   DateTime?          @map("dismissed_at") @ignore
   model         String
   promptVersion String             @map("prompt_version")
   runId         String             @map("run_id")
@@ -237,7 +242,6 @@ model MistakePattern {
   createdAt     DateTime           @default(now()) @map("created_at")
 
   @@index([userId, language, createdAt])
-  @@index([goalId])
   @@map("mistake_patterns")
 }
 

@@ -4,7 +4,7 @@ import { after } from "next/server";
 import { trackLearnerEvents } from "../analytics/track-learner-event";
 import {
   CHECKPOINT_LEDGER_KINDS,
-  WEEKLY_TRICKSTER_LEDGER_KIND,
+  FIGHT_LEDGER_KINDS,
 } from "../checkpoints/_utils/checkpoint-results";
 import { getPassMark, hasPassedCheckpoint } from "../checkpoints/checkpoint-rules";
 import { markLearnerChanged } from "../learner/_utils/mark-learner-changed";
@@ -38,12 +38,6 @@ export function trackAwardedMilestones(userId: string, milestones: readonly Mile
 }
 
 type StageCounts = Pick<MilestoneCounts, "finalStages" | "stages">;
-
-const FIGHT_LEDGER_KINDS = [
-  CHECKPOINT_LEDGER_KINDS.boss,
-  CHECKPOINT_LEDGER_KINDS.finalBoss,
-  WEEKLY_TRICKSTER_LEDGER_KIND,
-];
 
 async function countFightsWon(userId: string, db: TransactionClient): Promise<StageCounts> {
   const fights = await db.learningEvent.findMany({

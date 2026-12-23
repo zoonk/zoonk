@@ -44,15 +44,14 @@ describe(recordChoiceOptions, () => {
 
     await recordChoiceOptions({
       board: "Inep",
-      edition: "Enem 2025",
       examBlueprintId: blueprint.id,
       options: 5,
-      source: { title: "Provas e gabaritos", url: "https://www.gov.br/inep/provas" },
+      source: { url: "https://www.gov.br/inep/provas" },
     });
 
     const stored = await readStructure(blueprint.id);
 
-    expect(stored.pastOptions).toMatchObject({ edition: "Enem 2025", options: 5 });
+    expect(stored.pastOptions).toMatchObject({ options: 5 });
     expect(getExamChoiceFormat(stored)).toMatchObject({ kind: "multipleChoice", options: 5 });
     await expect(findChoiceOptionsLookup({ examBlueprintId: blueprint.id })).resolves.toBeNull();
   });
@@ -79,15 +78,14 @@ describe(recordChoiceOptions, () => {
 
     await recordChoiceOptions({
       board: null,
-      edition: "ignored",
       examBlueprintId: blueprint.id,
       now: checkedAt,
       options: null,
-      source: { title: null, url: "https://example.com/ignored" },
+      source: { url: "https://example.com/ignored" },
     });
 
     await expect(readStructure(blueprint.id)).resolves.toMatchObject({
-      pastOptions: { edition: null, options: null, source: null },
+      pastOptions: { options: null, source: null },
     });
 
     const lookUp = (days: number) =>
@@ -107,10 +105,9 @@ describe(recordChoiceOptions, () => {
     await Promise.all([
       recordChoiceOptions({
         board: "Inep",
-        edition: "Enem 2025",
         examBlueprintId: blueprint.id,
         options: 5,
-        source: { title: null, url: "https://www.gov.br/inep/provas" },
+        source: { url: "https://www.gov.br/inep/provas" },
       }),
       recordSubjectQuestions({
         board: "Inep",

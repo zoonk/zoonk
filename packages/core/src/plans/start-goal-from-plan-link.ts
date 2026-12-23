@@ -1,8 +1,11 @@
 import { prisma } from "@zoonk/db";
+import { getContentLocale } from "@zoonk/utils/locale";
 import "server-only";
 import { findActiveGoalId, loadGoalViews } from "../goals/_utils/goal-view";
 import { type GoalRefusal, createPathGoals } from "../goals/create-goals";
 import { type GoalDraft, type GoalPathView, type GoalView } from "../goals/goal-contract";
+import { findInstrumentChoice } from "../goals/match-instrument";
+import { instrumentIdSchema } from "../library/instruments/play-contract";
 import { withOnboardingMissions } from "../onboarding-missions/with-onboarding-missions";
 import { getSession } from "../users/get-session";
 import { getLinkSubject, type loadLinkedPlan } from "./_utils/linked-plan";
@@ -41,17 +44,24 @@ function createLinkedGoal({
   source: NonNullable<Awaited<ReturnType<typeof loadLinkedPlan>>>;
   title: string;
 }) {
+  const { primaryCourse } = source.goal;
+  const course = primaryCourse?.visibility === "public" ? primaryCourse : null;
+  const instrument = instrumentIdSchema.safeParse(course?.instrument).data;
+  const ownLanguage = instrument && input.language ? getContentLocale(input.language) : null;
+  const language = ownLanguage ?? source.goal.language;
+  const instrumentName = findInstrumentChoice({ id: instrument ?? null, language })?.name;
+  const goalTitle = input.title ?? instrumentName ?? title;
+
   const draft: GoalDraft = {
     examBlueprintId:
       source.goal.examBlueprint?.visibility === "public" ? source.goal.examBlueprint.id : undefined,
     kind: source.goal.kind,
-    language: source.goal.language,
-    primaryCourseId:
-      source.goal.primaryCourse?.visibility === "public" ? source.goal.primaryCourse.id : undefined,
-    prompt: title,
+    language,
+    ...(instrument ? { instrument } : { primaryCourseId: course?.id }),
+    prompt: goalTitle,
     targetDate: input.targetDate,
     targetLanguage: source.goal.targetLanguage ?? undefined,
-    title,
+    title: goalTitle,
   };
 
   const origin = {

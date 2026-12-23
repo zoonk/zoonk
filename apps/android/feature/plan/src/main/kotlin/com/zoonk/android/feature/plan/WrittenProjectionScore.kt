@@ -128,9 +128,12 @@ internal fun WrittenProjectionScore(
             }
         }
 
+        // The first question not measured yet, so a part with one measured question asks for the other one.
+        val unmeasured = projection.parts.flatMap { it.tasks }.firstOrNull { it.range == null }
+
         // Writing is the way on while any part has no points yet, graded by level too, or sits below its minimum.
         if (projection.parts.any { it.range == null || it.standing == WrittenPartPoints.Standing.BELOW } && writeNow != null) {
-            Button(onClick = { writeNow.write(null) }, modifier = Modifier.fillMaxWidth(), busy = writeNow.busy) {
+            Button(onClick = { writeNow.write(unmeasured?.key) }, modifier = Modifier.fillMaxWidth(), busy = writeNow.busy) {
                 Text(stringResource(R.string.essay_write))
             }
         }

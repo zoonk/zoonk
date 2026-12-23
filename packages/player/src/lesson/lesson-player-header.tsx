@@ -21,6 +21,7 @@ import {
 } from "@zoonk/ui/components/popover";
 import { CloudOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { getTuneTitle } from "../activities/play/play-tune";
 import { useTutorBuddy } from "../questions/tutor-buddy";
 import { useCompletionProps } from "./completion/use-completion-props";
 import { useLessonPlayer, useLessonPlayerConfig } from "./lesson-player-context";
@@ -140,8 +141,9 @@ function LessonProgress() {
 /** `saves` is null where the lesson can't be saved. */
 export function LessonPlayerHeader({ saves }: { saves: LessonSaves | null }) {
   const { lesson, slots } = useLessonPlayerConfig();
-  const { state } = useLessonPlayer();
+  const { screen, state } = useLessonPlayer();
   const end = useCompletionProps();
+  const tune = getTuneTitle({ screen, state });
 
   const endShowsTitle = Boolean(
     slots.completionTitled && end && end.completion.status !== "failed",
@@ -168,7 +170,7 @@ export function LessonPlayerHeader({ saves }: { saves: LessonSaves | null }) {
           </TaskHeaderSide>
 
           <TaskHeaderMiddle>
-            <TaskHeaderTitle spoken={endShowsTitle} title={lesson.title} />
+            <TaskHeaderTitle spoken={endShowsTitle} title={tune ?? lesson.title} />
           </TaskHeaderMiddle>
 
           <TaskHeaderSide align="end">

@@ -1,5 +1,4 @@
-import { scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
+import { type TaskCodeChecks } from "@/lib/types";
 import { type ConfirmedDataTable } from "@zoonk/ai/tasks/data-tables/confirmed-data-table";
 import {
   type GeneratedItem,
@@ -73,8 +72,8 @@ export const checkGeneratedItems: TaskCodeChecks<GenerateItemsExpected> = ({
 
     return {
       blockingProblems: problems,
-      judgedOutput: output,
       keyFlawLocators: [],
+      keySolveOutput: output,
       passed: Number(emptyExpected),
       problems,
       total: 1,
@@ -106,26 +105,14 @@ export const checkGeneratedItems: TaskCodeChecks<GenerateItemsExpected> = ({
 
   return {
     blockingProblems: blockedItems(items, input),
-    judgedOutput: JSON.stringify(
+    keyFlawLocators: passing.map((entry) => entry.itemLocator),
+    keySolveOutput: JSON.stringify(
       { items: passing.map(({ item, itemLocator }) => ({ ...item, itemLocator })) },
       null,
       2,
     ),
-    keyFlawLocators: passing.map((entry) => entry.itemLocator),
     passed: passing.length,
     problems: checked.flatMap((entry) => entry.problems),
     total: items.length,
   };
 };
-
-export const scoreGeneratedItems: TaskScorer<GenerateItemsExpected> = ({
-  criteria,
-  output,
-  testCase,
-}) =>
-  scoreWithCodeChecks({
-    check: (value) => checkGeneratedItems({ output: value, testCase }),
-    criteria,
-    output,
-    testCase,
-  });

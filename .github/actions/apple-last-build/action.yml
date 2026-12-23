@@ -50,11 +50,23 @@ runs:
       with:
         node-version-file: package.json
 
-    - name: Identify the Xcode toolchain and Apple source tree
+    - name: Setup pnpm
+      uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+      with:
+        node-version-file: false
+
+    # The build adds the app's translations with these.
+    - name: Install the translation generator
+      shell: bash
+      env:
+        PNPM_CONFIG_RUNTIME: "false"
+      run: pnpm install --frozen-lockfile --prod --ignore-scripts --filter @zoonk/i18n
+
+    - name: Identify the Xcode toolchain and the build's sources
       id: xcode
       shell: bash
       run: |
-        git rev-parse HEAD:apps/apple | awk '{ print "tree=" $1 }' >> "$GITHUB_OUTPUT"
+        git rev-parse HEAD:apps/apple HEAD:apps/api/contract HEAD:packages/i18n HEAD:{apps/main,apps/api,packages/learn,packages/player}/messages HEAD:packages/utils/src/locale.ts | shasum -a 256 | awk '{ print "tree=" $1 }' >> "$GITHUB_OUTPUT"
         xcodebuild -version | shasum -a 256 | awk '{ print "version=" $1 }' >> "$GITHUB_OUTPUT"
 
     # github.com sometimes answers a shared macOS runner's anonymous clones with 401, which fails a
@@ -83,7 +95,7 @@ runs:
       with:
         workflow: apple.yml
         path: ~/.cache/zoonk/api-client
-        name: ${{ runner.os }}-${{ runner.arch }}-apple-api-client-${{ steps.xcode.outputs.version }}-${{ hashFiles('apps/apple/ZoonkAPIGenerator/**', 'apps/apple/ZoonkAPI/Sources/ZoonkAPI/openapi.json', 'apps/apple/ZoonkAPI/Sources/ZoonkAPI/openapi-generator-config.yaml') }}
+        name: ${{ runner.os }}-${{ runner.arch }}-apple-api-client-${{ steps.xcode.outputs.version }}-${{ hashFiles('apps/apple/ZoonkAPIGenerator/**', 'apps/api/contract/**', 'apps/apple/ZoonkAPI/Sources/ZoonkAPI/openapi-generator-config.yaml') }}
 
     - name: Restore OpenAPI generator binaries
       id: api-client-tool
@@ -101,7 +113,8 @@ runs:
       with:
         workflow: apple.yml
         path: apps/apple/DerivedData/Make
-        name: ${{ runner.os }}-${{ runner.arch }}-apple-${{ inputs.build }}-build-${{ steps.xcode.outputs.version }}-${{ hashFiles('apps/apple/Zoonk.xcodeproj/**/Package.resolved') }}
+        # A build on top of another can leave out a new data file (swiftlang/swift-build#2119), so new data builds clean.
+        name: ${{ runner.os }}-${{ runner.arch }}-apple-${{ inputs.build }}-build-${{ steps.xcode.outputs.version }}-${{ hashFiles('apps/apple/Zoonk.xcodeproj/**/Package.resolved', 'apps/apple/ZoonkCore/Package.swift', 'apps/apple/ZoonkCore/Sources/**/*.json') }}
         fingerprint: ${{ steps.xcode.outputs.tree }}
 
     - name: Make the checkout match the restored build

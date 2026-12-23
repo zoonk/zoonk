@@ -92,7 +92,6 @@ import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.enterHint
 import com.zoonk.android.ui.components.pickIndex
-import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
 import com.zoonk.android.ui.components.screenKeys
 import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.format.currentLocale
@@ -289,7 +288,6 @@ internal fun MockRunnerView(
         ModalBottomSheet(
             onDismissRequest = { sheetOpen = false },
             modifier = Modifier.heightIn(max = window * SHEET_SHARE),
-            sheetState = rememberExpandedBottomSheetState(),
         ) {
             Column(Modifier.navigationBarsPadding()) {
                 Column(

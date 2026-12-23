@@ -6,6 +6,8 @@ import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
 
+export const ensureStatic = "navigation";
+
 export async function generateMetadata(): Promise<Metadata> {
   const language = await lang();
   const [t, title] = await Promise.all([getExtracted(), getCatalogTitle(language)]);

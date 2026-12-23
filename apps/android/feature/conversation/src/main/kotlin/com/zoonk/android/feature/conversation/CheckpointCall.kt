@@ -83,13 +83,13 @@ internal fun CheckpointCallContent(
     val scope = rememberCoroutineScope()
     when (val state = load) {
         LoadState.Idle, LoadState.Loading -> {
-            TaskScaffold(onClose = exits::close, title = { CallTitle(stringResource(R.string.conversation_unit_challenge)) }) { padding ->
+            TaskScaffold(onClose = exits::close) { padding ->
                 PageLoading(Modifier.padding(padding))
             }
         }
 
         is LoadState.Failed -> {
-            TaskScaffold(onClose = exits::close, title = { CallTitle(stringResource(R.string.conversation_unit_challenge)) }) { padding ->
+            TaskScaffold(onClose = exits::close) { padding ->
                 LoadFailedMessage(onRetry = { scope.launch { model.checkpoint.refresh() } }, modifier = Modifier.padding(padding))
             }
         }

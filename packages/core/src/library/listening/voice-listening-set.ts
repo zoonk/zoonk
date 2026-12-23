@@ -8,7 +8,6 @@ import {
 import { type ItemSet, prisma } from "@zoonk/db";
 import { uploadAudio } from "../../audio/upload-audio";
 import { createOrFindByIdentity, toProvenanceData } from "../_utils/library-rows";
-import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { getListeningAudioKey } from "./listening-audio-key";
 import { readListeningPart } from "./listening-audio-part";
 import { type ListeningContent, listeningContentSchema } from "./listening-content";
@@ -20,19 +19,7 @@ function findRecording(reuseKey: string) {
 }
 
 async function attachRecording(set: ItemSet, mediaAssetId: string) {
-  await writePlanInputs(async (tx) => {
-    const questions = await tx.item.findMany({
-      select: { examBlueprintId: true, skillId: true },
-      where: { setId: set.id },
-    });
-
-    await lockPlanSourceWrite(tx, {
-      blueprintIds: [
-        ...new Set([set, ...questions].flatMap(({ examBlueprintId }) => examBlueprintId ?? [])),
-      ],
-      skillIds: [...new Set(questions.map(({ skillId }) => skillId))],
-    });
-
+  await prisma.$transaction(async (tx) => {
     const updated = await tx.itemSet.updateMany({
       data: { mediaAssetId },
       where: { id: set.id, mediaAssetId: null, updatedAt: set.updatedAt },

@@ -218,7 +218,7 @@ struct MistakePracticeScreen: View {
     let drill = step.entry.drill
 
     if state.phase == .idea, let lesson = drill.lesson {
-      DrillIdeaView(drill: drill, lesson: lesson)
+      DrillIdeaView(lesson: lesson, count: step.entry.questions.count)
     } else {
       if step.isFirstOfEntry && !drill.isIdeaFirst {
         DrillNoteView(drill: drill)

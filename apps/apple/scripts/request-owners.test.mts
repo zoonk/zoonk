@@ -19,6 +19,10 @@ const OWNERS: Record<string, string> = {
     "The profile, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
   "Features/Activities/Music/RhythmTapperActivity.swift: calibration":
     "Audio calibration on the device, not a request.",
+  "Features/Activities/Play/PlayBlock.swift: finishing, set":
+    "A block's set holds its split inside the stage; closing it ends the microphone, the sound and the finish still out.",
+  "Features/Activities/Play/PlayPractice.swift: set":
+    "A lesson's set holds its split inside the stage; leaving it ends the microphone and the sound.",
   "Features/Brands/AskScreen.swift: composer, work":
     "What someone brought to a company, a task with no split; its notice is a sheet over it.",
   "Features/Brands/BrandScreen.swift: composer":
@@ -137,12 +141,10 @@ const OWNERS: Record<string, string> = {
     "The story owns its screens' choices (glasses, the reminder, the next level) above the beat's layout.",
   "Features/Session/UpNextScreen.swift: moving, starting, undoSkip":
     "Up next owns its actions and a skip's Undo above the split NextStopWait draws.",
+  "Features/Settings/AboutYouView.swift: changes, removal":
+    "About you, a page of the account sheet's stack, which owns deletions above the rows that disappear.",
   "Features/Settings/AboutYouView.swift: saving":
     "An About you question, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
-  "Features/Settings/HowYouLearnView.swift: removal":
-    "The settings page owns deletions above the rows that disappear as each sentence is removed.",
-  "Features/Settings/MemoryView.swift: changes":
-    "Memory, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
   "Features/Settings/PreferencesView.swift: buddySave, homeSave, soundsSave":
     "Preferences, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
   "Features/Settings/PrivacyView.swift: saving":
@@ -151,7 +153,7 @@ const OWNERS: Record<string, string> = {
     "Privacy's companies, on the same page; the store finishes a stop.",
   "Features/Today/StudySkipOptions.swift: action":
     "A task's toolbar, above its panes or holding no split; the store finishes a submitted skip.",
-  "Features/Today/TodayGoalView.swift: examChoice, examOver, focusTestDismissal, insightAnswer, rebuildRetry, tapTask, undoSkip, uploadDismissal":
+  "Features/Today/TodayGoalView.swift: examChoice, examOver, focusTestDismissal, rebuildRetry, tapTask, undoSkip, uploadDismissal":
     "An active goal's Today, which holds its PaneBeside: the notices and their requests sit in its panes.",
   "Features/Today/TodayGoalView.swift: uploadComposer":
     "The same page, whose files on their way keep going under a lesson opened from it.",

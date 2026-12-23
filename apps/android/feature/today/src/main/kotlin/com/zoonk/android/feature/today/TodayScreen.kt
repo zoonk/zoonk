@@ -294,6 +294,7 @@ private fun TodayRead(
                             )
                         },
                         snackbars = app.snackbars,
+                        weeklyRecap = app.recap.weeklyRecap[read.today.goal.id to read.week.today],
                         loadLesson = { id ->
                             val lesson = app.lessonPlayer.lesson(id)
                             if (lesson.state.value.value is LessonLoad.NotGenerated) lesson.refresh() else lesson.load()

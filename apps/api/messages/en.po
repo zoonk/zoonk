@@ -880,11 +880,6 @@ msgid "Below you can save where you live for new goals and your examples."
 msgstr "Below you can save where you live for new goals and your examples."
 
 #: src/lib/tutor-confirmation.ts
-msgctxt "zPC6bz"
-msgid "Below is your week in review."
-msgstr "Below is your week in review."
-
-#: src/lib/tutor-confirmation.ts
 msgctxt "CinPvg"
 msgid "Below you can see and change what I remember about you."
 msgstr "Below you can see and change what I remember about you."

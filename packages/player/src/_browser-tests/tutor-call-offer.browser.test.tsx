@@ -43,7 +43,6 @@ function renderOffer(offer: CallOffer) {
       chooseFocus: () => "/focus",
       chooseMock: "/mock",
       course: () => "/course",
-      logbook: "/logbook",
       memory: "/memory",
       mistakes: "/mistakes",
       pronunciation: "/pronunciation",

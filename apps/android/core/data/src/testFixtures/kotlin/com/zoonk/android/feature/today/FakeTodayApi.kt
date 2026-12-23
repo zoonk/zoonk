@@ -3,10 +3,8 @@ package com.zoonk.android.feature.today
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AuthenticatedSession
-import com.zoonk.android.feature.session.decodeFixture
 import com.zoonk.api.models.LanguageToday
 import com.zoonk.api.models.LessonReadiness
-import com.zoonk.api.models.MemoryInsight
 import com.zoonk.api.models.MistakeListAvailability
 import com.zoonk.api.models.Today
 import kotlinx.coroutines.CompletableDeferred
@@ -71,21 +69,5 @@ class FakeTodayApi(
     ) {
         resumeGate?.await()
         resumeFailure?.let { throw it }
-    }
-
-    /** What an insight answer comes back as; the answered insight when null. */
-    var insightAnswer: MemoryInsight? = null
-
-    /** What an insight answer throws once [insightGate] opens. */
-    var insightFailure: ApiException? = null
-    var insightGate: CompletableDeferred<Unit>? = null
-
-    override suspend fun answerInsight(
-        session: AuthenticatedSession,
-        insightId: UUID,
-    ): MemoryInsight {
-        insightGate?.await()
-        insightFailure?.let { throw it }
-        return insightAnswer ?: decodeFixture("memory-insight", "id" to insightId.toString(), "status" to "accepted")
     }
 }

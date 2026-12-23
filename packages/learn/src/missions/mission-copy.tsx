@@ -52,11 +52,6 @@ export function useMissionName(buddy: Pick<LearnBuddy, "kind" | "name"> | null) 
         return chapter(detail);
       case "challenge":
         return challenge(detail);
-      case "weeklyChallenge":
-        return t({
-          description: "[label] Name of the mission to beat the Trickster.",
-          message: "Beat the Trickster",
-        });
       case "mock":
         return t("Take the mock exam");
       case "essay":
@@ -108,8 +103,7 @@ function useOpensLabel(buddy: LearnBuddy | null) {
       case "finishChapter":
         return t(", go to the chapter’s next lesson");
       case "challenge":
-      case "weeklyChallenge":
-        return t(", go to the challenge");
+        return t(", go to the Trickster");
       case "mock":
         return mock(opens);
       case "essay":

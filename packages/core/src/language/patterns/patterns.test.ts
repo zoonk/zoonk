@@ -3,24 +3,12 @@ import { prisma } from "@zoonk/db";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { attemptFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
-import {
-  studySessionBlockFixture,
-  studySessionFixture,
-} from "@zoonk/testing/fixtures/study-sessions";
-import { userFixture } from "@zoonk/testing/fixtures/users";
-import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { describe, expect, it, vi } from "vitest";
 import { listOwed } from "../../_test-utils/follow-ups";
-import { mockSession } from "../../_test-utils/mock-session";
 import { recordLearnerAnswer } from "../../learner/_test-utils/record-answer";
 import { readMistakeSnapshot } from "../../mistakes/mistake-snapshot";
-import { getStudyBlockStory } from "../../sessions/get-study-block-story";
-import { settleOwedSessionDay } from "../../sessions/settle-owed-session-day";
 import { writeLanguageStepEvidence } from "../levels/record-language-evidence";
-import { dismissMistakePattern } from "./dismiss-mistake-pattern";
 import { checkMistakePattern } from "./find-mistake-pattern";
-import { getMistakePattern } from "./get-mistake-pattern";
-import { practiceMistakePattern } from "./practice-mistake-pattern";
 
 const DRILL = [
   {
@@ -106,35 +94,6 @@ function mockPatternFound(
   });
 }
 
-function createDrillPattern({
-  drill = DRILL,
-  goalId,
-  userId,
-}: {
-  drill?: Omit<(typeof DRILL)[number], "translation">[];
-  goalId: string;
-  userId: string;
-}) {
-  return prisma.mistakePattern.create({
-    data: {
-      content: {
-        contrast: PATTERN_OUTPUT.contrast,
-        drill,
-        examples: [],
-        rule: PATTERN_OUTPUT.rule,
-      },
-      goalId,
-      kind: "pattern",
-      language: "en",
-      model: "test",
-      promptVersion: "test",
-      runId: "test",
-      title: "since e for",
-      userId,
-    },
-  });
-}
-
 describe(writeLanguageStepEvidence, () => {
   it.each([
     [3, "wrong", [{ input: { language: "en" }, key: "en", kind: "findMistakePattern" }]],
@@ -168,7 +127,7 @@ describe(writeLanguageStepEvidence, () => {
 
 describe("mistake patterns", () => {
   it("checks every third new mistake and saves the pattern it finds", async () => {
-    const { goal, user } = await languageMistakes(3);
+    const { user } = await languageMistakes(3);
 
     mockPatternFound();
 
@@ -176,12 +135,7 @@ describe("mistake patterns", () => {
 
     const saved = await prisma.mistakePattern.findFirstOrThrow({ where: { userId: user.id } });
 
-    expect(saved).toMatchObject({
-      goalId: goal.id,
-      kind: "pattern",
-      language: "en",
-      title: "since e for",
-    });
+    expect(saved).toMatchObject({ kind: "pattern", language: "en", title: "since e for" });
 
     expect(saved.mistakeIds).toHaveLength(2);
 
@@ -253,7 +207,7 @@ describe("mistake patterns", () => {
     },
   );
 
-  it("keeps a drill to the questions its answers can be sent back for", async () => {
+  it("keeps a rule to five new questions, each with an id to be answered by", async () => {
     const { user } = await languageMistakes(3);
     const drill = Array.from({ length: 12 }, (_, index) => DRILL[index % DRILL.length]!);
     mockPatternFound({ ...PATTERN_OUTPUT, drill });
@@ -262,7 +216,11 @@ describe("mistake patterns", () => {
 
     const saved = await prisma.mistakePattern.findFirstOrThrow({ where: { userId: user.id } });
 
-    expect(saved.content).toMatchObject({ drill: drill.slice(0, 10) });
+    expect(saved.content).toMatchObject({
+      drill: drill
+        .slice(0, 5)
+        .map((question) => ({ ...question, asked: false, id: expect.any(String) })),
+    });
   });
 
   it("waits for a few new mistakes before checking", async () => {
@@ -274,7 +232,7 @@ describe("mistake patterns", () => {
   });
 
   it("checks 21 eligible mistakes using only the newest 20 and saves their pattern", async () => {
-    const { goal, mistakes, user } = await languageMistakes(21);
+    const { mistakes, user } = await languageMistakes(21);
     mockPatternFound();
 
     await checkMistakePattern({ language: "en", userId: user.id });
@@ -292,7 +250,6 @@ describe("mistake patterns", () => {
     const saved = await prisma.mistakePattern.findFirstOrThrow({ where: { userId: user.id } });
 
     expect(saved).toMatchObject({
-      goalId: goal.id,
       kind: "pattern",
       mistakeIds: [mistakes[20]?.id, mistakes[18]?.id],
       title: PATTERN_OUTPUT.title,
@@ -310,163 +267,5 @@ describe("mistake patterns", () => {
     );
 
     await expect(prisma.mistakePattern.count({ where: { userId: user.id } })).resolves.toBe(1);
-  });
-
-  it("drills a pattern once for full Brain Power and marks it practiced", async () => {
-    const { goal, user } = await languageGoalFixture();
-    mockSession(user.id);
-
-    const pattern = await createDrillPattern({ goalId: goal.id, userId: user.id });
-
-    await expect(getMistakePattern(pattern.id)).resolves.toMatchObject({
-      pattern: { drill: DRILL, practiced: false, title: "since e for" },
-      status: "ready",
-    });
-
-    const session = await studySessionFixture({
-      goalId: goal.id,
-      localDate: getDateInTimeZone({ date: new Date(), timeZone: "America/Sao_Paulo" }),
-      userId: user.id,
-    });
-
-    const block = await studySessionBlockFixture({
-      kind: "practice",
-      payload: { patternId: pattern.id },
-      sessionId: session.id,
-    });
-
-    const requestId = crypto.randomUUID();
-
-    const invalid = await practiceMistakePattern({
-      input: { answers: ["since"], requestId, timeZone: "America/Sao_Paulo" },
-      patternId: pattern.id,
-    });
-
-    expect(invalid).toStrictEqual({ status: "invalid" });
-
-    const result = await practiceMistakePattern({
-      input: { answers: ["since", "since"], requestId, timeZone: "America/Sao_Paulo" },
-      patternId: pattern.id,
-    });
-
-    if (result.status !== "ready") {
-      throw new Error(`Expected the drill's result, got ${result.status}`);
-    }
-
-    expect(result.result).toMatchObject({ correct: 1, total: 2 });
-    expect(result.result.brainPower).toBeGreaterThan(0);
-
-    const completed = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
-
-    expect(completed).toMatchObject({ completedAt: expect.any(Date), status: "completed" });
-
-    await settleOwedSessionDay({
-      blockId: block.id,
-      sessionId: session.id,
-      timeZone: "America/Sao_Paulo",
-      userId: user.id,
-    });
-
-    await expect(
-      getStudyBlockStory({
-        blockId: block.id,
-        sessionId: session.id,
-        timeZone: "America/Sao_Paulo",
-      }),
-    ).resolves.toMatchObject({
-      status: "ready",
-      story: {
-        beats: expect.arrayContaining([
-          expect.objectContaining({
-            brainPower: result.result.brainPower,
-            correct: result.result.correct,
-            kind: "done",
-            total: result.result.total,
-          }),
-          expect.objectContaining({ kind: "week" }),
-        ]),
-        completionId: block.id,
-      },
-    });
-
-    await practiceMistakePattern({
-      input: { answers: ["since", "since"], requestId, timeZone: "America/Sao_Paulo" },
-      patternId: pattern.id,
-    });
-
-    await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
-    ).resolves.toMatchObject({ completedAt: completed.completedAt, status: "completed" });
-
-    await expect(getMistakePattern(pattern.id)).resolves.toMatchObject({
-      pattern: { practiced: true },
-    });
-  });
-
-  it("reads a drill saved before translations with none", async () => {
-    const { goal, user } = await languageGoalFixture();
-    mockSession(user.id);
-
-    const drill = DRILL.map(({ translation: _translation, ...question }) => question);
-    const pattern = await createDrillPattern({ drill, goalId: goal.id, userId: user.id });
-
-    await expect(getMistakePattern(pattern.id)).resolves.toMatchObject({
-      pattern: { drill: drill.map((question) => ({ ...question, translation: "" })) },
-      status: "ready",
-    });
-  });
-
-  it("dismisses a typos note, once and only for its learner", async () => {
-    const { goal, user } = await languageGoalFixture();
-    mockSession(user.id);
-
-    const note = await prisma.mistakePattern.create({
-      data: {
-        content: { contrast: [], drill: [], examples: [], rule: "Só erros de digitação." },
-        goalId: goal.id,
-        kind: "typos",
-        language: "en",
-        model: "test",
-        promptVersion: "test",
-        runId: "test",
-        title: "Só erros de digitação",
-        userId: user.id,
-      },
-    });
-
-    await expect(dismissMistakePattern(note.id)).resolves.toStrictEqual({ status: "dismissed" });
-    await expect(dismissMistakePattern(note.id)).resolves.toStrictEqual({ status: "dismissed" });
-
-    const saved = await prisma.mistakePattern.findUniqueOrThrow({ where: { id: note.id } });
-
-    expect(saved.dismissedAt).not.toBeNull();
-
-    const stranger = await userFixture();
-    mockSession(stranger.id);
-
-    await expect(dismissMistakePattern(note.id)).resolves.toStrictEqual({ status: "notFound" });
-  });
-
-  it("keeps another learner's pattern hidden", async () => {
-    const { goal, user } = await languageGoalFixture();
-
-    const pattern = await prisma.mistakePattern.create({
-      data: {
-        content: { contrast: [], drill: [], examples: [], rule: "" },
-        goalId: goal.id,
-        kind: "typos",
-        language: "en",
-        model: "test",
-        promptVersion: "test",
-        runId: "test",
-        title: "Só erros de digitação",
-        userId: user.id,
-      },
-    });
-
-    const stranger = await userFixture();
-    mockSession(stranger.id);
-
-    await expect(getMistakePattern(pattern.id)).resolves.toStrictEqual({ status: "notFound" });
   });
 });

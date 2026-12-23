@@ -1,5 +1,3 @@
-import { scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task, type TaskCodeChecks } from "@/lib/types";
 import {
   type BrandAnswer,
@@ -46,24 +44,11 @@ export const writeBrandCultureTask: Task<WriteBrandCultureParams, BrandAnswer, B
     latencyBudget: { p50: 8, p95: 14 },
     name: "Teach how a company works",
     priorities: {
-      comparison: {
-        criteria: { plainLanguage: "counts", practicesTheWay: "counts", trueToPages: "counts" },
-        preference: "canBlock",
-        trade: COMPARISON_TRADES.shared,
-        weights: { trueToPages: 3 },
-      },
       distribution: "shared",
       first: "quality",
       reads: "Everyone who prepares for any of the company's jobs, and the company",
       reason: "Written once for each company, and it speaks for how they work",
       waits: "The first person who prepares for a job there",
     },
-    score: ({ criteria, output, testCase }) =>
-      scoreWithCodeChecks({
-        check: (value) => checkCulture({ output: value, testCase }),
-        criteria,
-        output,
-        testCase,
-      }),
     testCases: TEST_CASES,
   };

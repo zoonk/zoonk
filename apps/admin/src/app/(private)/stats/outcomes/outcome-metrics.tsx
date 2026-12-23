@@ -107,7 +107,7 @@ async function MockExamAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod }) {
   return (
     <AdminAnalysisTrend
       comparison={{ comparisonLabel, current: score, previous: getScore(previousRows) }}
-      description={`Average score of ${finished.toLocaleString()} mock exams (an exam goal's weekly Big Challenge) finished in the selected period.`}
+      description={`Average score of ${finished.toLocaleString()} mock exams finished in the selected period.`}
       value={formatPercent(score)}
     >
       <AdminMetricTrendChart
@@ -158,7 +158,7 @@ async function CheckpointAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod })
         current: passed,
         previous: sumRows({ rows: previousRows, value: (row) => row.passed }),
       }}
-      description={`${passed.toLocaleString()} of ${finished.toLocaleString()} checkpoints (bosses and non-exam weekly challenges) reached the pass mark of seven in ten (${passRate}).`}
+      description={`${passed.toLocaleString()} of ${finished.toLocaleString()} Trickster fights reached the pass mark of seven in ten (${passRate}).`}
       value={passed.toLocaleString()}
     >
       <AdminMetricTrendChart

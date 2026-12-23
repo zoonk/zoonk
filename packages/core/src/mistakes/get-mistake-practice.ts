@@ -2,20 +2,16 @@ import "server-only";
 import { type Mistake, type MistakePracticeRound, prisma } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { io } from "next/cache";
+import { getRulesByMistake } from "../language/patterns/mistake-rules";
 import { inLearnerScript } from "../language/reading-script/_utils/learner-script";
-import { type LearnerScope, getLearnerScope } from "../learner/_utils/learner-scope";
+import { getLearnerScope } from "../learner/_utils/learner-scope";
 import { showStepOptions } from "../lesson-player/_utils/shown-step-options";
 import { type ActivityAnswer } from "../library/activities/activity-answer-schema";
 import { type TrueFalseLabels, getTrueFalseLabels } from "../library/exams/true-false-labels";
 import { type ItemSetView } from "../library/items/item-set-view";
 import { type SessionQuestion } from "../sessions/_utils/session-items";
-import { getUnservedMistakeIds, readBlockPayload } from "../sessions/block-payload";
-import { QUESTION_CAP } from "../sessions/question-cap";
-import { narrowToSkill, readMistakeStructure } from "./_utils/mistake-scope";
+import { readMistakeStructure } from "./_utils/mistake-scope";
 import { getMistakeLanguage, mistakeLearnerText } from "./_utils/mistake-script";
-import { findPracticeMock } from "./_utils/mock-practice";
-import { findPracticeBlock, loadPendingBlockMistakes } from "./_utils/practice-block";
-import { loadPracticeEntries } from "./_utils/practice-entries";
 import { practiceReturn } from "./_utils/practice-return";
 import {
   openPracticeRound,
@@ -23,16 +19,16 @@ import {
   roundPlace,
   roundSteps,
 } from "./_utils/practice-round";
-import { resolvePracticeScope } from "./_utils/practice-scope";
+import { loadRunMistakes, resolveRunScope } from "./_utils/run-mistakes";
 import { visibleMistakeWhere } from "./_utils/visible-mistake";
 import {
   type MistakePlaceInput,
   type MistakePracticeInput,
   type MistakePracticeProgress,
 } from "./contract";
-import { findTeachingLessonIds, loadDrillLessons, toDrillView } from "./drill-lessons";
-import { getPracticeTimeZone, listReadyMistakes } from "./mistake-availability";
-import { type DrillView, getDrillKind, selectMistakesToPractice } from "./mistake-drills";
+import { findTeachingLessonIds, loadDrillLessons, toDrillView, toRuleDrill } from "./drill-lessons";
+import { getPracticeTimeZone } from "./mistake-availability";
+import { type DrillView, getDrillKind, getIdeasId } from "./mistake-drills";
 import { getMistakeShowing, toMistakeQuestion } from "./mistake-item";
 import { type MistakeLessonReplay } from "./mistake-replay";
 import { type MistakeSnapshot, toMistakeSnapshotView } from "./mistake-snapshot";
@@ -96,7 +92,7 @@ export async function getMistakePractice(
 
   const options = { input, now, scope, timeZone, userId };
 
-  const [pending, progress, answered, structure, returning] = await Promise.all([
+  const [run, progress, answered, structure, returning] = await Promise.all([
     loadRunMistakes({ ...options, round }),
     readRoundProgress(round),
     answeredDrills(round),
@@ -104,12 +100,16 @@ export async function getMistakePractice(
     input.resumePractice ? practiceReturn(round) : null,
   ]);
 
-  let selected = returning ? [returning.entry, ...pending] : pending;
+  let { mistakes, rules } = run;
 
-  if (round && progress.length === 0 && pending.length === 0 && input.includeAllFormats) {
+  if (round && progress.length === 0 && mistakes.length === 0 && input.includeAllFormats) {
     round = null;
-    selected = await loadRunMistakes({ ...options, round });
+    ({ mistakes, rules } = await loadRunMistakes({ ...options, round }));
   }
+
+  const selected = returning ? [returning.entry, ...mistakes] : mistakes;
+
+  const ruleOf = getRulesByMistake(rules);
 
   const place = round && roundPlace(round);
 
@@ -121,15 +121,18 @@ export async function getMistakePractice(
   const drillLessons = await loadDrillLessons([...lessons.values()]);
 
   const entries = selected.map(({ replay, ...mistake }) => {
-    const kind = getDrillKind(mistake.cause);
+    const rule = ruleOf.get(mistake.id);
+    const kind = rule ? "reteach" : getDrillKind(mistake.cause);
     const showing = getMistakeShowing(mistake, replay);
+
+    const drill = toDrillView({
+      drill: { kind, lessonId: kind === "reteach" ? (lessons.get(mistake.id) ?? null) : null },
+      lessons: drillLessons,
+    });
 
     return {
       cause: mistake.cause,
-      drill: toDrillView({
-        drill: { kind, lessonId: kind === "reteach" ? (lessons.get(mistake.id) ?? null) : null },
-        lessons: drillLessons,
-      }),
+      drill: rule ? toRuleDrill({ drill, replay, rule }) : drill,
       lesson:
         replay.kind === "lesson"
           ? {
@@ -149,23 +152,19 @@ export async function getMistakePractice(
     };
   });
 
-  const seen = new Set(round?.seenLessonIds);
-
-  for (const { cause, id } of answered ?? []) {
-    const lessonId = getDrillKind(cause) === "reteach" && lessons.get(id);
-
-    if (lessonId) {
-      seen.add(lessonId);
-    }
-  }
+  const seen = getTaughtIds({
+    answered: (answered ?? []).filter(({ id }) => !ruleOf.has(id)),
+    lessons,
+    round,
+  });
 
   const practice = await Promise.all(
     entries.map((entry) => {
       const lesson = entry.drill.lesson;
-      const ideasFirst = Boolean(lesson?.ideas.length && !seen.has(lesson.id));
+      const ideasFirst = Boolean(lesson?.ideas.length && !seen.has(getIdeasId(lesson)));
 
       if (lesson) {
-        seen.add(lesson.id);
+        seen.add(getIdeasId(lesson));
       }
 
       return inLearnerScript(
@@ -203,111 +202,21 @@ export async function getMistakePractice(
   };
 }
 
-async function resolveRunScope(input: MistakePracticeInput, learner: LearnerScope) {
-  const { blockId, goalId, mockId, skillId } = input;
-
-  if ((blockId && mockId) || ((blockId || mockId) && skillId)) {
-    return null;
-  }
-
-  if (blockId) {
-    const block = await findPracticeBlock({ blockId, learner });
-    return block && { block, goal: block.session.goal, mockId: undefined, skillIds: null };
-  }
-
-  if (mockId) {
-    const mock = await findPracticeMock({ learner, mockId });
-    return mock && { block: null, goal: mock.goal, mockId, skillIds: null };
-  }
-
-  const scope = await resolvePracticeScope({ goalId, learner });
-  return scope && { ...scope, block: null, mockId: undefined };
-}
-
-async function loadRunMistakes({
+/** The ideas this run already showed, so each lesson's and each rule's come up once. */
+function getTaughtIds({
+  answered,
+  lessons,
   round,
-  now,
-  timeZone,
-  input,
-  scope,
-  userId,
 }: {
-  input: MistakePracticeInput;
-  now: Date;
-  timeZone: string;
+  answered: readonly Pick<Mistake, "cause" | "id">[];
+  lessons: ReadonlyMap<string, string>;
   round: MistakePracticeRound | null;
-  scope: NonNullable<Awaited<ReturnType<typeof resolveRunScope>>>;
-  userId: string;
-}) {
-  const { block, mockId } = scope;
-  const { skillId } = input;
+}): Set<string> {
+  const lessonIds = answered.flatMap(({ cause, id }) =>
+    getDrillKind(cause) === "reteach" ? (lessons.get(id) ?? []) : [],
+  );
 
-  const answered = new Set(round ? roundSteps(round).map((step) => step.mistakeId) : []);
-  const pending = round?.mistakeIds.filter((id) => !answered.has(id));
-  const skillIds = narrowToSkill({ scopeSkillIds: scope.skillIds, skillId });
-
-  if (block) {
-    const { mistakes, replays } = await loadPendingBlockMistakes({
-      blockId: block.block.id,
-      mistakeIds: ["completed", "skipped"].includes(block.block.status)
-        ? []
-        : (pending ?? getUnservedMistakeIds(readBlockPayload(block.block))),
-      userId,
-    });
-
-    return mistakes.flatMap((mistake) => {
-      const replay = replays.get(mistake.id);
-      return replay ? [{ ...mistake, replay }] : [];
-    });
-  }
-
-  const entries = await loadPracticeEntries({
-    includeAllFormats: input.includeAllFormats,
-    mistakeIds: pending,
-    mockId,
-    owner: scope.goal ?? { userId },
-    skillIds,
-  });
-
-  if (pending) {
-    const byId = new Map(entries.map((entry) => [entry.id, entry]));
-    return pending.flatMap((id) => byId.get(id) ?? []);
-  }
-
-  return orderPractice({
-    localDate: getDateInTimeZone({ date: now, timeZone }),
-    mistakes: entries,
-    mockId,
-    timeZone,
-  });
-}
-
-function orderPractice<TEntry extends Mistake>({
-  localDate,
-  mistakes,
-  mockId,
-  timeZone,
-}: {
-  localDate: Date;
-  mistakes: TEntry[];
-  mockId?: string;
-  timeZone: string;
-}) {
-  const earlier = listReadyMistakes({ localDate, mistakes, timeZone });
-  const earlierIds = new Set(earlier.map((mistake) => mistake.id));
-  const today = mistakes.filter((mistake) => !earlierIds.has(mistake.id));
-
-  // A run holds ten questions at most; what's left stays in the notebook for the next run.
-  if (mockId) {
-    return [...earlier, ...today].slice(0, QUESTION_CAP);
-  }
-
-  const first = selectMistakesToPractice({ limit: QUESTION_CAP, mistakes: earlier });
-
-  return [
-    ...first,
-    ...selectMistakesToPractice({ limit: QUESTION_CAP - first.length, mistakes: today }),
-  ];
+  return new Set([...(round?.seenLessonIds ?? []), ...lessonIds]);
 }
 
 async function answeredDrills(round: MistakePracticeRound | null) {

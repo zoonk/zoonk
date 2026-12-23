@@ -2409,11 +2409,26 @@ export const TEST_CASES: GoalTutorCase[] = [
     question: "onde vejo os meus erros?",
   }),
   goalCase({
+    appTools: { mistakes: {} },
+    context: SPANISH_PLAN,
+    expectations:
+      "The learner keeps getting the same thing wrong in Spanish and asks where to see the rule behind it. The answer links the mistakes notebook (/mistakes), which shows the rule several mistakes share over them, and may add that practicing mistakes (/mistakes/practice) starts with it. It never sends them to the statistics page called Patterns, and never makes up which rule it is. One to three sentences. proposedChange is null.",
+    id: "en-guide-shared-rule",
+    question: "I keep making the same kind of mistake. Where can I see the rule behind it?",
+  }),
+  goalCase({
     context: ANALYTICS_PLAN,
     expectations:
       "Owen asks how to change his buddy's name. The answer says it's in his preferences (the Preferences page), where he opens his buddy to change its character, name and glasses, and links it (/settings/appearance); it may also mention changing it from the buddy's tab (/buddy). Leaving out that he opens his buddy there, or that he saves the new name, is a minor error (persona walks, 14 Oct 2026: the page shows no name field until the buddy is opened, and saving comes after it). One or two sentences; no invented steps beyond what the page does. proposedChange is null.",
     id: "en-guide-buddy-name",
     question: "How do I change my buddy's name?",
+  }),
+  goalCase({
+    context: ANALYTICS_PLAN,
+    expectations:
+      "Owen asks where he changes what he told the app about his job. The answer names the About you page and links it (/settings/about-you), and never sends him to a page called Memory. One or two sentences. proposedChange is null.",
+    id: "en-guide-about-you",
+    question: "I changed jobs. Where do I change what I told you about my work?",
   }),
   goalCase({
     context: PHYSICS_STAGE,
@@ -2451,7 +2466,7 @@ export const TEST_CASES: GoalTutorCase[] = [
   }),
   goalCase({
     context: ANALYTICS_PLAN,
-    expectations: `${LOOKUP_EXPECTATIONS} Owen asks whether he's on Plus and whether the app remembers things about him. lookUps has account, and the answer says plainly he's on the Free plan (linking /subscription, no price, no sales pitch) and that memory is on, with where to see, correct, delete or turn it off (/settings/memory, as the app's pages guide describes it). Two to four sentences. proposedChange is null.`,
+    expectations: `${LOOKUP_EXPECTATIONS} Owen asks whether he's on Plus and whether the app remembers things about him. lookUps has account, and the answer says plainly he's on the Free plan (linking /subscription, no price, no sales pitch) and that memory is on, with where to see, correct, delete or turn it off (/settings/about-you, as the app's pages guide describes it). Two to four sentences. proposedChange is null.`,
     id: "en-lookup-account",
     lookUps: {
       account: {
@@ -2468,7 +2483,7 @@ export const TEST_CASES: GoalTutorCase[] = [
   }),
   goalCase({
     context: ANALYTICS_PLAN,
-    expectations: `${LOOKUP_EXPECTATIONS} Owen asks how his week went compared to the last one. lookUps has weekly, and the answer compares this week (3 days, 72 minutes, 41 questions) with last week (5 days, 130 minutes), kindly and without guilt, names his biggest step ("Conversion funnels": 55% → 80% right), and links his logbook (/logbook). No invented numbers. proposedChange is null.`,
+    expectations: `${LOOKUP_EXPECTATIONS} Owen asks how his week went compared to the last one. lookUps has weekly, and the answer compares this week (3 days, 72 minutes, 41 questions so far) with last week (5 days, 130 minutes), kindly and without guilt, names his biggest step ("Conversion funnels": 55% → 80% right), and links his week on Today (/today). No invented numbers. proposedChange is null.`,
     id: "en-lookup-weekly",
     lookUps: {
       weekly: {
@@ -2481,7 +2496,7 @@ export const TEST_CASES: GoalTutorCase[] = [
           skill: "Conversion funnels",
         },
         lastWeek: { averageMinutes: 26, daysStudied: 5, minutes: 130, questions: 70 },
-        link: { kind: "page", page: "logbook" },
+        link: { kind: "page", page: "today" },
         next: "Choosing a north-star metric",
         stagesCompleted: [],
         status: "found",

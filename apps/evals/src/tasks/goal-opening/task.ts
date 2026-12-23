@@ -1,7 +1,5 @@
-import { scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { isAboveBand } from "@/lib/course-levels";
-import { type Task, type TaskCodeChecks, type TaskScorer } from "@/lib/types";
+import { type Task, type TaskCodeChecks } from "@/lib/types";
 import {
   type GoalOpeningParams,
   generateGoalOpening,
@@ -64,20 +62,11 @@ const checkOpening: TaskCodeChecks<GoalOpeningExpected> = ({ output, testCase })
       ...(above || offGoal.length > 0 ? ["firstSkill"] : []),
       ...(offGoal.length > 0 ? ["firstChapter"] : []),
     ],
-    judgedOutput: output,
     passed: (above ? 0 : 1) + (firstLessons && offGoal.length === 0 ? 1 : 0),
     problems,
     total: firstLessons ? 2 : 1,
   };
 };
-
-const scoreOpening: TaskScorer<GoalOpeningExpected> = ({ criteria, output, testCase }) =>
-  scoreWithCodeChecks({
-    check: (value) => checkOpening({ output: value, testCase }),
-    criteria,
-    output,
-    testCase,
-  });
 
 export const goalOpeningTask: Task<GoalOpeningParams, GoalOpeningOutput, GoalOpeningExpected> = {
   codeChecks: checkOpening,
@@ -107,11 +96,6 @@ export const goalOpeningTask: Task<GoalOpeningParams, GoalOpeningOutput, GoalOpe
   id: "goal-opening",
   name: "Goal opening",
   priorities: {
-    comparison: {
-      criteria: { course: "counts", firstChapter: "counts", firstSkill: "counts" },
-      preference: "separates",
-      trade: COMPARISON_TRADES.shared,
-    },
     distribution: "shared",
     first: "latency",
     reads: "A learner starts their first lesson from the opening it picks",
@@ -119,6 +103,5 @@ export const goalOpeningTask: Task<GoalOpeningParams, GoalOpeningOutput, GoalOpe
       "Every call before the first lesson is one the learner waits on; shared when the goal's general form is",
     waits: "A learner waits in the request",
   },
-  score: scoreOpening,
   testCases: TEST_CASES,
 };

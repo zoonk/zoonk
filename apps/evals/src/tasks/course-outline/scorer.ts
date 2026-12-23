@@ -1,5 +1,4 @@
-import { type CodeCheckResult, scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
+import { type CodeCheckResult, type TaskCodeChecks } from "@/lib/types";
 import { findMixedAreaChapters } from "@zoonk/ai/tasks/curriculum/_utils/outline-areas";
 import { type CourseOutlineParams } from "@zoonk/ai/tasks/curriculum/course-outline";
 import { selectOutlineChapters } from "@zoonk/core/library/curriculum/select-outline-chapters";
@@ -172,7 +171,6 @@ function checkOutline({
     return {
       blockingProblems: [problem],
       criteria: ["coverage"],
-      judgedOutput: output,
       passed: 0,
       problems: [problem],
       total,
@@ -201,7 +199,6 @@ function checkOutline({
       ...(checked.hasToolProblems || !found ? ["levelFit"] : []),
       ...(checked.hasAreaProblems || leavesSkillsOut || dropped > 0 ? ["coverage"] : []),
     ],
-    judgedOutput: output,
     passed:
       checked.passed + Number(Boolean(pattern) && found) + Number(coversSkills && !leavesSkillsOut),
     problems,
@@ -225,15 +222,3 @@ export const checkCourseOutlineOutput: TaskCodeChecks<CourseOutlineExpected> = (
 
   return checkOutline({ expected: testCase.expected, output, params });
 };
-
-export const scoreCourseOutline: TaskScorer<CourseOutlineExpected> = ({
-  criteria,
-  output,
-  testCase,
-}) =>
-  scoreWithCodeChecks({
-    check: (value) => checkCourseOutlineOutput({ output: value, testCase }),
-    criteria,
-    output,
-    testCase,
-  });

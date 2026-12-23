@@ -1,0 +1,2682 @@
+{
+  "answers": {
+    "byEar": {
+      "answer": {
+        "kind": "played",
+        "listened": true,
+        "parts": [
+          {
+            "key": "three-notes/down",
+            "marks": [
+              "heard",
+              "heard",
+              "heard",
+              "heard",
+              "heard",
+              "heard"
+            ],
+            "tempo": 60
+          },
+          {
+            "key": "em/alone",
+            "marks": [
+              "heard",
+              "heard"
+            ],
+            "tempo": 60
+          },
+          {
+            "key": "em-d/change",
+            "marks": [
+              "heard",
+              "heard",
+              "heard",
+              "helped",
+              "helped",
+              "heard",
+              "heard",
+              "heard"
+            ],
+            "tempo": 60
+          }
+        ]
+      },
+      "kind": "activity"
+    },
+    "playAlong": {
+      "answer": {
+        "kind": "played",
+        "listened": false,
+        "parts": [
+          {
+            "key": "three-notes/down",
+            "marks": [
+              "along",
+              "along",
+              "along",
+              "along",
+              "along",
+              "along"
+            ],
+            "tempo": 60
+          },
+          {
+            "key": "em/alone",
+            "marks": [
+              "along",
+              "along"
+            ],
+            "tempo": 60
+          },
+          {
+            "key": "em-d/change",
+            "marks": [
+              "along",
+              "along",
+              "along",
+              "along",
+              "along",
+              "along",
+              "along",
+              "along"
+            ],
+            "tempo": 60
+          }
+        ]
+      },
+      "kind": "activity"
+    },
+    "switched": {
+      "answer": {
+        "kind": "played",
+        "listened": true,
+        "parts": [
+          {
+            "key": "three-notes/down",
+            "marks": [
+              "heard",
+              "heard",
+              "heard",
+              "heard",
+              "heard",
+              "heard"
+            ],
+            "tempo": 60
+          },
+          {
+            "key": "em/alone",
+            "marks": [
+              "helped",
+              "helped"
+            ],
+            "tempo": 60
+          },
+          {
+            "key": "em-d/change",
+            "marks": [
+              "helped",
+              "helped",
+              "along",
+              "along",
+              "along",
+              "along",
+              "along",
+              "along"
+            ],
+            "tempo": 60
+          }
+        ]
+      },
+      "kind": "activity"
+    }
+  },
+  "explanation": {
+    "citation": null,
+    "id": "019b0000-0000-7000-8000-000000000001",
+    "image": null,
+    "imagePending": false,
+    "marks": null,
+    "position": 0,
+    "skillId": null,
+    "content": {
+      "explore": {
+        "fields": {
+          "instrument": "flute",
+          "parts": [
+            {
+              "beatsPerBar": 4,
+              "key": "three-notes/down",
+              "pace": "free",
+              "tempo": 60,
+              "times": 1,
+              "steps": [
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "note",
+                    "note": "B4"
+                  }
+                },
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "note",
+                    "note": "A4"
+                  }
+                },
+                {
+                  "beats": 2,
+                  "sound": {
+                    "kind": "note",
+                    "note": "G4"
+                  }
+                }
+              ],
+              "tonality": "G",
+              "view": "blocks"
+            },
+            {
+              "beatsPerBar": 4,
+              "key": "low-notes/f",
+              "pace": "free",
+              "tempo": 60,
+              "times": 1,
+              "steps": [
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "note",
+                    "note": "G4"
+                  }
+                },
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "note",
+                    "note": "F#4"
+                  }
+                },
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "note",
+                    "note": "E4"
+                  }
+                },
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "rest"
+                  }
+                }
+              ],
+              "tonality": "G",
+              "view": "notation"
+            }
+          ]
+        },
+        "template": "play"
+      },
+      "text": "Rest your fingers here."
+    },
+    "kind": "explanation",
+    "score": {
+      "instrument": {
+        "drawing": {
+          "holes": [
+            {
+              "finger": "thumb",
+              "hand": "left",
+              "id": "thumb",
+              "shape": "key",
+              "x": -1.2,
+              "y": 0.5
+            },
+            {
+              "finger": "index",
+              "hand": "left",
+              "id": "left1",
+              "shape": "hole",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "finger": "middle",
+              "hand": "left",
+              "id": "left2",
+              "shape": "hole",
+              "x": 0,
+              "y": 1.2
+            },
+            {
+              "finger": "ring",
+              "hand": "left",
+              "id": "left3",
+              "shape": "hole",
+              "x": 0,
+              "y": 2.4
+            },
+            {
+              "finger": "index",
+              "hand": "right",
+              "id": "right1",
+              "shape": "hole",
+              "x": 0,
+              "y": 4.2
+            },
+            {
+              "finger": "middle",
+              "hand": "right",
+              "id": "right2",
+              "shape": "hole",
+              "x": 0,
+              "y": 5.4
+            },
+            {
+              "finger": "ring",
+              "hand": "right",
+              "id": "right3",
+              "shape": "hole",
+              "x": 0,
+              "y": 6.6
+            },
+            {
+              "finger": "little",
+              "hand": "right",
+              "id": "e-flat",
+              "shape": "key",
+              "x": 0,
+              "y": 7.8
+            }
+          ],
+          "kind": "holes"
+        },
+        "id": "flute",
+        "program": 73
+      },
+      "limits": {
+        "anyOctave": true,
+        "earlyMs": 200,
+        "help": {
+          "hintAfterTries": 3,
+          "passAfterTries": 6,
+          "pauseAfterMs": 120000,
+          "playAfterMs": 8000,
+          "switchAfterPassed": 2
+        },
+        "inTuneCents": 8
+      },
+      "parts": [
+        {
+          "beatsPerBar": 4,
+          "key": "three-notes/down",
+          "pace": "free",
+          "tempo": 60,
+          "times": 1,
+          "steps": [
+            {
+              "beats": 1,
+              "kind": "note",
+              "midi": 71,
+              "position": {
+                "closed": [
+                  "thumb",
+                  "left1",
+                  "e-flat"
+                ],
+                "kind": "holes"
+              },
+              "written": "B4"
+            },
+            {
+              "beats": 1,
+              "kind": "note",
+              "midi": 69,
+              "position": {
+                "closed": [
+                  "thumb",
+                  "left1",
+                  "left2",
+                  "e-flat"
+                ],
+                "kind": "holes"
+              },
+              "written": "A4"
+            },
+            {
+              "beats": 2,
+              "kind": "note",
+              "midi": 67,
+              "position": {
+                "closed": [
+                  "thumb",
+                  "left1",
+                  "left2",
+                  "left3",
+                  "e-flat"
+                ],
+                "kind": "holes"
+              },
+              "written": "G4"
+            }
+          ],
+          "view": "blocks",
+          "abc": null,
+          "tonicMidi": 67
+        },
+        {
+          "beatsPerBar": 4,
+          "key": "low-notes/f",
+          "pace": "free",
+          "tempo": 60,
+          "times": 1,
+          "steps": [
+            {
+              "beats": 1,
+              "kind": "note",
+              "midi": 67,
+              "position": {
+                "closed": [
+                  "thumb",
+                  "left1",
+                  "left2",
+                  "left3",
+                  "e-flat"
+                ],
+                "kind": "holes"
+              },
+              "written": "G4"
+            },
+            {
+              "beats": 1,
+              "kind": "note",
+              "midi": 66,
+              "position": {
+                "closed": [
+                  "thumb",
+                  "left1",
+                  "left2",
+                  "left3",
+                  "right3",
+                  "e-flat"
+                ],
+                "kind": "holes"
+              },
+              "written": "F#4"
+            },
+            {
+              "beats": 1,
+              "kind": "note",
+              "midi": 64,
+              "position": {
+                "closed": [
+                  "thumb",
+                  "left1",
+                  "left2",
+                  "left3",
+                  "right1",
+                  "right2",
+                  "e-flat"
+                ],
+                "kind": "holes"
+              },
+              "written": "E4"
+            },
+            {
+              "beats": 1,
+              "kind": "rest"
+            }
+          ],
+          "view": "staff",
+          "abc": "X:1\nM:4/4\nL:1/8\nK:G\nG2 F2 E2 z2 |]",
+          "tonicMidi": 67
+        }
+      ]
+    },
+    "baseMap": null,
+    "picture": null
+  },
+  "steps": {
+    "guitar": {
+      "citation": null,
+      "id": "019b0000-0000-7000-8000-000000000001",
+      "image": null,
+      "imagePending": false,
+      "marks": null,
+      "position": 0,
+      "skillId": null,
+      "content": {
+        "check": {
+          "explanation": "Slow and steady gets there first.",
+          "kind": "explore"
+        },
+        "fields": {
+          "instrument": "guitar",
+          "parts": [
+            {
+              "beatsPerBar": 4,
+              "key": "three-notes/down",
+              "pace": "free",
+              "tempo": 60,
+              "times": 2,
+              "steps": [
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "note",
+                    "note": "B4"
+                  }
+                },
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "note",
+                    "note": "A4"
+                  }
+                },
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "note",
+                    "note": "G4"
+                  }
+                }
+              ],
+              "tonality": "G",
+              "view": "blocks"
+            },
+            {
+              "beatsPerBar": 4,
+              "key": "em/alone",
+              "pace": "free",
+              "tempo": 60,
+              "times": 2,
+              "steps": [
+                {
+                  "beats": 4,
+                  "sound": {
+                    "kind": "chord",
+                    "quality": "minor",
+                    "root": "E"
+                  }
+                }
+              ],
+              "tonality": "Em",
+              "view": "blocks"
+            },
+            {
+              "beatsPerBar": 4,
+              "key": "em-d/change",
+              "pace": "free",
+              "tempo": 60,
+              "times": 4,
+              "steps": [
+                {
+                  "beats": 4,
+                  "sound": {
+                    "kind": "chord",
+                    "quality": "minor",
+                    "root": "E"
+                  }
+                },
+                {
+                  "beats": 4,
+                  "sound": {
+                    "kind": "chord",
+                    "quality": "major",
+                    "root": "D"
+                  }
+                }
+              ],
+              "tonality": "D",
+              "view": "blocks"
+            }
+          ]
+        },
+        "practice": {
+          "bridge": {
+            "text": "Take your time. Zoonk waits until it hears you.",
+            "title": "Put the phone where you can see it"
+          },
+          "hints": []
+        },
+        "prompt": "Play what you see.",
+        "template": "play"
+      },
+      "kind": "activity",
+      "minTolerance": null,
+      "offersSolution": false,
+      "roundedAnswer": null,
+      "score": {
+        "instrument": {
+          "drawing": {
+            "kind": "frets",
+            "strings": [
+              {
+                "midi": 40,
+                "written": "E3"
+              },
+              {
+                "midi": 45,
+                "written": "A3"
+              },
+              {
+                "midi": 50,
+                "written": "D4"
+              },
+              {
+                "midi": 55,
+                "written": "G4"
+              },
+              {
+                "midi": 59,
+                "written": "B4"
+              },
+              {
+                "midi": 64,
+                "written": "E5"
+              }
+            ]
+          },
+          "id": "guitar",
+          "program": 24
+        },
+        "limits": {
+          "anyOctave": true,
+          "earlyMs": 200,
+          "help": {
+            "hintAfterTries": 3,
+            "passAfterTries": 6,
+            "pauseAfterMs": 120000,
+            "playAfterMs": 8000,
+            "switchAfterPassed": 2
+          },
+          "inTuneCents": 8
+        },
+        "parts": [
+          {
+            "beatsPerBar": 4,
+            "key": "three-notes/down",
+            "pace": "free",
+            "tempo": 60,
+            "times": 2,
+            "steps": [
+              {
+                "beats": 1,
+                "kind": "note",
+                "midi": 59,
+                "position": {
+                  "kind": "frets",
+                  "strings": [
+                    null,
+                    null,
+                    null,
+                    null,
+                    {
+                      "fret": 0,
+                      "finger": null,
+                      "midi": 59
+                    },
+                    null
+                  ]
+                },
+                "written": "B4"
+              },
+              {
+                "beats": 1,
+                "kind": "note",
+                "midi": 57,
+                "position": {
+                  "kind": "frets",
+                  "strings": [
+                    null,
+                    null,
+                    null,
+                    {
+                      "fret": 2,
+                      "finger": 2,
+                      "midi": 57
+                    },
+                    null,
+                    null
+                  ]
+                },
+                "written": "A4"
+              },
+              {
+                "beats": 1,
+                "kind": "note",
+                "midi": 55,
+                "position": {
+                  "kind": "frets",
+                  "strings": [
+                    null,
+                    null,
+                    null,
+                    {
+                      "fret": 0,
+                      "finger": null,
+                      "midi": 55
+                    },
+                    null,
+                    null
+                  ]
+                },
+                "written": "G4"
+              }
+            ],
+            "view": "blocks",
+            "abc": null,
+            "tonicMidi": 55
+          },
+          {
+            "beatsPerBar": 4,
+            "key": "em/alone",
+            "pace": "free",
+            "tempo": 60,
+            "times": 2,
+            "steps": [
+              {
+                "beats": 4,
+                "kind": "chord",
+                "midis": [
+                  40,
+                  47,
+                  52,
+                  55,
+                  59,
+                  64
+                ],
+                "pitchClasses": [
+                  4,
+                  7,
+                  11
+                ],
+                "position": {
+                  "kind": "frets",
+                  "strings": [
+                    {
+                      "finger": null,
+                      "fret": 0,
+                      "midi": 40
+                    },
+                    {
+                      "finger": 1,
+                      "fret": 2,
+                      "midi": 47
+                    },
+                    {
+                      "finger": 2,
+                      "fret": 2,
+                      "midi": 52
+                    },
+                    {
+                      "finger": null,
+                      "fret": 0,
+                      "midi": 55
+                    },
+                    {
+                      "finger": null,
+                      "fret": 0,
+                      "midi": 59
+                    },
+                    {
+                      "finger": null,
+                      "fret": 0,
+                      "midi": 64
+                    }
+                  ]
+                },
+                "quality": "minor",
+                "root": "E",
+                "written": [
+                  "E3",
+                  "B3",
+                  "E4",
+                  "G4",
+                  "B4",
+                  "E5"
+                ]
+              }
+            ],
+            "view": "blocks",
+            "abc": null,
+            "tonicMidi": 52
+          },
+          {
+            "beatsPerBar": 4,
+            "key": "em-d/change",
+            "pace": "free",
+            "tempo": 60,
+            "times": 4,
+            "steps": [
+              {
+                "beats": 4,
+                "kind": "chord",
+                "midis": [
+                  40,
+                  47,
+                  52,
+                  55,
+                  59,
+                  64
+                ],
+                "pitchClasses": [
+                  4,
+                  7,
+                  11
+                ],
+                "position": {
+                  "kind": "frets",
+                  "strings": [
+                    {
+                      "finger": null,
+                      "fret": 0,
+                      "midi": 40
+                    },
+                    {
+                      "finger": 1,
+                      "fret": 2,
+                      "midi": 47
+                    },
+                    {
+                      "finger": 2,
+                      "fret": 2,
+                      "midi": 52
+                    },
+                    {
+                      "finger": null,
+                      "fret": 0,
+                      "midi": 55
+                    },
+                    {
+                      "finger": null,
+                      "fret": 0,
+                      "midi": 59
+                    },
+                    {
+                      "finger": null,
+                      "fret": 0,
+                      "midi": 64
+                    }
+                  ]
+                },
+                "quality": "minor",
+                "root": "E",
+                "written": [
+                  "E3",
+                  "B3",
+                  "E4",
+                  "G4",
+                  "B4",
+                  "E5"
+                ]
+              },
+              {
+                "beats": 4,
+                "kind": "chord",
+                "midis": [
+                  50,
+                  57,
+                  62,
+                  66
+                ],
+                "pitchClasses": [
+                  2,
+                  6,
+                  9
+                ],
+                "position": {
+                  "kind": "frets",
+                  "strings": [
+                    null,
+                    null,
+                    {
+                      "finger": null,
+                      "fret": 0,
+                      "midi": 50
+                    },
+                    {
+                      "finger": 1,
+                      "fret": 2,
+                      "midi": 57
+                    },
+                    {
+                      "finger": 3,
+                      "fret": 3,
+                      "midi": 62
+                    },
+                    {
+                      "finger": 2,
+                      "fret": 2,
+                      "midi": 66
+                    }
+                  ]
+                },
+                "quality": "major",
+                "root": "D",
+                "written": [
+                  "D4",
+                  "A4",
+                  "D5",
+                  "F#5"
+                ]
+              }
+            ],
+            "view": "blocks",
+            "abc": null,
+            "tonicMidi": 50
+          }
+        ]
+      },
+      "baseMap": null,
+      "picture": null
+    },
+    "flute": {
+      "citation": null,
+      "id": "019b0000-0000-7000-8000-000000000001",
+      "image": null,
+      "imagePending": false,
+      "marks": null,
+      "position": 0,
+      "skillId": null,
+      "content": {
+        "check": {
+          "explanation": "Slow and steady gets there first.",
+          "kind": "explore"
+        },
+        "fields": {
+          "instrument": "flute",
+          "parts": [
+            {
+              "beatsPerBar": 4,
+              "key": "three-notes/down",
+              "pace": "free",
+              "tempo": 60,
+              "times": 1,
+              "steps": [
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "note",
+                    "note": "B4"
+                  }
+                },
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "note",
+                    "note": "A4"
+                  }
+                },
+                {
+                  "beats": 2,
+                  "sound": {
+                    "kind": "note",
+                    "note": "G4"
+                  }
+                }
+              ],
+              "tonality": "G",
+              "view": "blocks"
+            },
+            {
+              "beatsPerBar": 4,
+              "key": "low-notes/f",
+              "pace": "free",
+              "tempo": 60,
+              "times": 1,
+              "steps": [
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "note",
+                    "note": "G4"
+                  }
+                },
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "note",
+                    "note": "F#4"
+                  }
+                },
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "note",
+                    "note": "E4"
+                  }
+                },
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "rest"
+                  }
+                }
+              ],
+              "tonality": "G",
+              "view": "notation"
+            }
+          ]
+        },
+        "practice": {
+          "bridge": {
+            "text": "Take your time. Zoonk waits until it hears you.",
+            "title": "Put the phone where you can see it"
+          },
+          "hints": []
+        },
+        "prompt": "Play what you see.",
+        "template": "play"
+      },
+      "kind": "activity",
+      "minTolerance": null,
+      "offersSolution": false,
+      "roundedAnswer": null,
+      "score": {
+        "instrument": {
+          "drawing": {
+            "holes": [
+              {
+                "finger": "thumb",
+                "hand": "left",
+                "id": "thumb",
+                "shape": "key",
+                "x": -1.2,
+                "y": 0.5
+              },
+              {
+                "finger": "index",
+                "hand": "left",
+                "id": "left1",
+                "shape": "hole",
+                "x": 0,
+                "y": 0
+              },
+              {
+                "finger": "middle",
+                "hand": "left",
+                "id": "left2",
+                "shape": "hole",
+                "x": 0,
+                "y": 1.2
+              },
+              {
+                "finger": "ring",
+                "hand": "left",
+                "id": "left3",
+                "shape": "hole",
+                "x": 0,
+                "y": 2.4
+              },
+              {
+                "finger": "index",
+                "hand": "right",
+                "id": "right1",
+                "shape": "hole",
+                "x": 0,
+                "y": 4.2
+              },
+              {
+                "finger": "middle",
+                "hand": "right",
+                "id": "right2",
+                "shape": "hole",
+                "x": 0,
+                "y": 5.4
+              },
+              {
+                "finger": "ring",
+                "hand": "right",
+                "id": "right3",
+                "shape": "hole",
+                "x": 0,
+                "y": 6.6
+              },
+              {
+                "finger": "little",
+                "hand": "right",
+                "id": "e-flat",
+                "shape": "key",
+                "x": 0,
+                "y": 7.8
+              }
+            ],
+            "kind": "holes"
+          },
+          "id": "flute",
+          "program": 73
+        },
+        "limits": {
+          "anyOctave": true,
+          "earlyMs": 200,
+          "help": {
+            "hintAfterTries": 3,
+            "passAfterTries": 6,
+            "pauseAfterMs": 120000,
+            "playAfterMs": 8000,
+            "switchAfterPassed": 2
+          },
+          "inTuneCents": 8
+        },
+        "parts": [
+          {
+            "beatsPerBar": 4,
+            "key": "three-notes/down",
+            "pace": "free",
+            "tempo": 60,
+            "times": 1,
+            "steps": [
+              {
+                "beats": 1,
+                "kind": "note",
+                "midi": 71,
+                "position": {
+                  "closed": [
+                    "thumb",
+                    "left1",
+                    "e-flat"
+                  ],
+                  "kind": "holes"
+                },
+                "written": "B4"
+              },
+              {
+                "beats": 1,
+                "kind": "note",
+                "midi": 69,
+                "position": {
+                  "closed": [
+                    "thumb",
+                    "left1",
+                    "left2",
+                    "e-flat"
+                  ],
+                  "kind": "holes"
+                },
+                "written": "A4"
+              },
+              {
+                "beats": 2,
+                "kind": "note",
+                "midi": 67,
+                "position": {
+                  "closed": [
+                    "thumb",
+                    "left1",
+                    "left2",
+                    "left3",
+                    "e-flat"
+                  ],
+                  "kind": "holes"
+                },
+                "written": "G4"
+              }
+            ],
+            "view": "blocks",
+            "abc": null,
+            "tonicMidi": 67
+          },
+          {
+            "beatsPerBar": 4,
+            "key": "low-notes/f",
+            "pace": "free",
+            "tempo": 60,
+            "times": 1,
+            "steps": [
+              {
+                "beats": 1,
+                "kind": "note",
+                "midi": 67,
+                "position": {
+                  "closed": [
+                    "thumb",
+                    "left1",
+                    "left2",
+                    "left3",
+                    "e-flat"
+                  ],
+                  "kind": "holes"
+                },
+                "written": "G4"
+              },
+              {
+                "beats": 1,
+                "kind": "note",
+                "midi": 66,
+                "position": {
+                  "closed": [
+                    "thumb",
+                    "left1",
+                    "left2",
+                    "left3",
+                    "right3",
+                    "e-flat"
+                  ],
+                  "kind": "holes"
+                },
+                "written": "F#4"
+              },
+              {
+                "beats": 1,
+                "kind": "note",
+                "midi": 64,
+                "position": {
+                  "closed": [
+                    "thumb",
+                    "left1",
+                    "left2",
+                    "left3",
+                    "right1",
+                    "right2",
+                    "e-flat"
+                  ],
+                  "kind": "holes"
+                },
+                "written": "E4"
+              },
+              {
+                "beats": 1,
+                "kind": "rest"
+              }
+            ],
+            "view": "staff",
+            "abc": "X:1\nM:4/4\nL:1/8\nK:G\nG2 F2 E2 z2 |]",
+            "tonicMidi": 67
+          }
+        ]
+      },
+      "baseMap": null,
+      "picture": null
+    },
+    "onTheBeat": {
+      "citation": null,
+      "id": "019b0000-0000-7000-8000-000000000001",
+      "image": null,
+      "imagePending": false,
+      "marks": null,
+      "position": 0,
+      "skillId": null,
+      "content": {
+        "check": {
+          "explanation": "Slow and steady gets there first.",
+          "kind": "explore"
+        },
+        "fields": {
+          "instrument": "guitar",
+          "parts": [
+            {
+              "beatsPerBar": 4,
+              "key": "ode-to-joy/tune",
+              "pace": "beat",
+              "tempo": 80,
+              "times": 1,
+              "title": "Ode to Joy",
+              "steps": [
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "note",
+                    "note": "B4"
+                  }
+                },
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "note",
+                    "note": "B4"
+                  }
+                },
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "note",
+                    "note": "C5"
+                  }
+                },
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "note",
+                    "note": "D5"
+                  }
+                },
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "note",
+                    "note": "D5"
+                  }
+                },
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "note",
+                    "note": "C5"
+                  }
+                },
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "note",
+                    "note": "B4"
+                  }
+                },
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "note",
+                    "note": "A4"
+                  }
+                },
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "note",
+                    "note": "G4"
+                  }
+                },
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "note",
+                    "note": "G4"
+                  }
+                },
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "note",
+                    "note": "A4"
+                  }
+                },
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "note",
+                    "note": "B4"
+                  }
+                },
+                {
+                  "beats": 1.5,
+                  "sound": {
+                    "kind": "note",
+                    "note": "B4"
+                  }
+                },
+                {
+                  "beats": 0.5,
+                  "sound": {
+                    "kind": "note",
+                    "note": "A4"
+                  }
+                },
+                {
+                  "beats": 2,
+                  "sound": {
+                    "kind": "note",
+                    "note": "A4"
+                  }
+                }
+              ],
+              "tonality": "G",
+              "view": "notation"
+            }
+          ]
+        },
+        "practice": {
+          "bridge": {
+            "text": "Take your time. Zoonk waits until it hears you.",
+            "title": "Put the phone where you can see it"
+          },
+          "hints": []
+        },
+        "prompt": "Play what you see.",
+        "template": "play"
+      },
+      "kind": "activity",
+      "minTolerance": null,
+      "offersSolution": false,
+      "roundedAnswer": null,
+      "score": {
+        "instrument": {
+          "drawing": {
+            "kind": "frets",
+            "strings": [
+              {
+                "midi": 40,
+                "written": "E3"
+              },
+              {
+                "midi": 45,
+                "written": "A3"
+              },
+              {
+                "midi": 50,
+                "written": "D4"
+              },
+              {
+                "midi": 55,
+                "written": "G4"
+              },
+              {
+                "midi": 59,
+                "written": "B4"
+              },
+              {
+                "midi": 64,
+                "written": "E5"
+              }
+            ]
+          },
+          "id": "guitar",
+          "program": 24
+        },
+        "limits": {
+          "anyOctave": true,
+          "earlyMs": 200,
+          "help": {
+            "hintAfterTries": 3,
+            "passAfterTries": 6,
+            "pauseAfterMs": 120000,
+            "playAfterMs": 8000,
+            "switchAfterPassed": 2
+          },
+          "inTuneCents": 8
+        },
+        "parts": [
+          {
+            "beatsPerBar": 4,
+            "key": "ode-to-joy/tune",
+            "pace": "beat",
+            "tempo": 80,
+            "times": 1,
+            "title": "Ode to Joy",
+            "steps": [
+              {
+                "beats": 1,
+                "kind": "note",
+                "midi": 59,
+                "position": {
+                  "kind": "frets",
+                  "strings": [
+                    null,
+                    null,
+                    null,
+                    null,
+                    {
+                      "fret": 0,
+                      "finger": null,
+                      "midi": 59
+                    },
+                    null
+                  ]
+                },
+                "written": "B4"
+              },
+              {
+                "beats": 1,
+                "kind": "note",
+                "midi": 59,
+                "position": {
+                  "kind": "frets",
+                  "strings": [
+                    null,
+                    null,
+                    null,
+                    null,
+                    {
+                      "fret": 0,
+                      "finger": null,
+                      "midi": 59
+                    },
+                    null
+                  ]
+                },
+                "written": "B4"
+              },
+              {
+                "beats": 1,
+                "kind": "note",
+                "midi": 60,
+                "position": {
+                  "kind": "frets",
+                  "strings": [
+                    null,
+                    null,
+                    null,
+                    null,
+                    {
+                      "fret": 1,
+                      "finger": 1,
+                      "midi": 60
+                    },
+                    null
+                  ]
+                },
+                "written": "C5"
+              },
+              {
+                "beats": 1,
+                "kind": "note",
+                "midi": 62,
+                "position": {
+                  "kind": "frets",
+                  "strings": [
+                    null,
+                    null,
+                    null,
+                    null,
+                    {
+                      "fret": 3,
+                      "finger": 3,
+                      "midi": 62
+                    },
+                    null
+                  ]
+                },
+                "written": "D5"
+              },
+              {
+                "beats": 1,
+                "kind": "note",
+                "midi": 62,
+                "position": {
+                  "kind": "frets",
+                  "strings": [
+                    null,
+                    null,
+                    null,
+                    null,
+                    {
+                      "fret": 3,
+                      "finger": 3,
+                      "midi": 62
+                    },
+                    null
+                  ]
+                },
+                "written": "D5"
+              },
+              {
+                "beats": 1,
+                "kind": "note",
+                "midi": 60,
+                "position": {
+                  "kind": "frets",
+                  "strings": [
+                    null,
+                    null,
+                    null,
+                    null,
+                    {
+                      "fret": 1,
+                      "finger": 1,
+                      "midi": 60
+                    },
+                    null
+                  ]
+                },
+                "written": "C5"
+              },
+              {
+                "beats": 1,
+                "kind": "note",
+                "midi": 59,
+                "position": {
+                  "kind": "frets",
+                  "strings": [
+                    null,
+                    null,
+                    null,
+                    null,
+                    {
+                      "fret": 0,
+                      "finger": null,
+                      "midi": 59
+                    },
+                    null
+                  ]
+                },
+                "written": "B4"
+              },
+              {
+                "beats": 1,
+                "kind": "note",
+                "midi": 57,
+                "position": {
+                  "kind": "frets",
+                  "strings": [
+                    null,
+                    null,
+                    null,
+                    {
+                      "fret": 2,
+                      "finger": 2,
+                      "midi": 57
+                    },
+                    null,
+                    null
+                  ]
+                },
+                "written": "A4"
+              },
+              {
+                "beats": 1,
+                "kind": "note",
+                "midi": 55,
+                "position": {
+                  "kind": "frets",
+                  "strings": [
+                    null,
+                    null,
+                    null,
+                    {
+                      "fret": 0,
+                      "finger": null,
+                      "midi": 55
+                    },
+                    null,
+                    null
+                  ]
+                },
+                "written": "G4"
+              },
+              {
+                "beats": 1,
+                "kind": "note",
+                "midi": 55,
+                "position": {
+                  "kind": "frets",
+                  "strings": [
+                    null,
+                    null,
+                    null,
+                    {
+                      "fret": 0,
+                      "finger": null,
+                      "midi": 55
+                    },
+                    null,
+                    null
+                  ]
+                },
+                "written": "G4"
+              },
+              {
+                "beats": 1,
+                "kind": "note",
+                "midi": 57,
+                "position": {
+                  "kind": "frets",
+                  "strings": [
+                    null,
+                    null,
+                    null,
+                    {
+                      "fret": 2,
+                      "finger": 2,
+                      "midi": 57
+                    },
+                    null,
+                    null
+                  ]
+                },
+                "written": "A4"
+              },
+              {
+                "beats": 1,
+                "kind": "note",
+                "midi": 59,
+                "position": {
+                  "kind": "frets",
+                  "strings": [
+                    null,
+                    null,
+                    null,
+                    null,
+                    {
+                      "fret": 0,
+                      "finger": null,
+                      "midi": 59
+                    },
+                    null
+                  ]
+                },
+                "written": "B4"
+              },
+              {
+                "beats": 1.5,
+                "kind": "note",
+                "midi": 59,
+                "position": {
+                  "kind": "frets",
+                  "strings": [
+                    null,
+                    null,
+                    null,
+                    null,
+                    {
+                      "fret": 0,
+                      "finger": null,
+                      "midi": 59
+                    },
+                    null
+                  ]
+                },
+                "written": "B4"
+              },
+              {
+                "beats": 0.5,
+                "kind": "note",
+                "midi": 57,
+                "position": {
+                  "kind": "frets",
+                  "strings": [
+                    null,
+                    null,
+                    null,
+                    {
+                      "fret": 2,
+                      "finger": 2,
+                      "midi": 57
+                    },
+                    null,
+                    null
+                  ]
+                },
+                "written": "A4"
+              },
+              {
+                "beats": 2,
+                "kind": "note",
+                "midi": 57,
+                "position": {
+                  "kind": "frets",
+                  "strings": [
+                    null,
+                    null,
+                    null,
+                    {
+                      "fret": 2,
+                      "finger": 2,
+                      "midi": 57
+                    },
+                    null,
+                    null
+                  ]
+                },
+                "written": "A4"
+              }
+            ],
+            "view": "tab",
+            "abc": "X:1\nM:4/4\nL:1/8\nK:G\nB2 B2 c2 d2 | d2 c2 B2 A2 | G2 G2 A2 B2 | B3A A4 |]",
+            "tonicMidi": 55
+          }
+        ]
+      },
+      "baseMap": null,
+      "picture": null
+    },
+    "piano": {
+      "citation": null,
+      "id": "019b0000-0000-7000-8000-000000000001",
+      "image": null,
+      "imagePending": false,
+      "marks": null,
+      "position": 0,
+      "skillId": null,
+      "content": {
+        "check": {
+          "explanation": "Slow and steady gets there first.",
+          "kind": "explore"
+        },
+        "fields": {
+          "instrument": "piano",
+          "parts": [
+            {
+              "beatsPerBar": 4,
+              "key": "three-notes/down",
+              "pace": "free",
+              "tempo": 60,
+              "times": 1,
+              "steps": [
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "note",
+                    "note": "E4"
+                  }
+                },
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "note",
+                    "note": "D4"
+                  }
+                },
+                {
+                  "beats": 2,
+                  "sound": {
+                    "kind": "note",
+                    "note": "C4"
+                  }
+                }
+              ],
+              "tonality": "C",
+              "view": "blocks"
+            },
+            {
+              "beatsPerBar": 4,
+              "key": "left-hand/change",
+              "pace": "free",
+              "tempo": 60,
+              "times": 1,
+              "steps": [
+                {
+                  "beats": 4,
+                  "sound": {
+                    "kind": "chord",
+                    "quality": "major",
+                    "root": "C"
+                  }
+                },
+                {
+                  "beats": 4,
+                  "sound": {
+                    "kind": "chord",
+                    "quality": "dominant7",
+                    "root": "G"
+                  }
+                }
+              ],
+              "tonality": "C",
+              "view": "blocks"
+            }
+          ]
+        },
+        "practice": {
+          "bridge": {
+            "text": "Take your time. Zoonk waits until it hears you.",
+            "title": "Put the phone where you can see it"
+          },
+          "hints": []
+        },
+        "prompt": "Play what you see.",
+        "template": "play"
+      },
+      "kind": "activity",
+      "minTolerance": null,
+      "offersSolution": false,
+      "roundedAnswer": null,
+      "score": {
+        "instrument": {
+          "drawing": {
+            "highest": 95,
+            "kind": "keys",
+            "lowest": 36
+          },
+          "id": "piano",
+          "program": 0
+        },
+        "limits": {
+          "anyOctave": true,
+          "earlyMs": 200,
+          "help": {
+            "hintAfterTries": 3,
+            "passAfterTries": 6,
+            "pauseAfterMs": 120000,
+            "playAfterMs": 8000,
+            "switchAfterPassed": 2
+          },
+          "inTuneCents": 8
+        },
+        "parts": [
+          {
+            "beatsPerBar": 4,
+            "key": "three-notes/down",
+            "pace": "free",
+            "tempo": 60,
+            "times": 1,
+            "steps": [
+              {
+                "beats": 1,
+                "kind": "note",
+                "midi": 64,
+                "position": {
+                  "keys": [
+                    {
+                      "finger": 3,
+                      "hand": "right",
+                      "midi": 64
+                    }
+                  ],
+                  "kind": "keys"
+                },
+                "written": "E4"
+              },
+              {
+                "beats": 1,
+                "kind": "note",
+                "midi": 62,
+                "position": {
+                  "keys": [
+                    {
+                      "finger": 2,
+                      "hand": "right",
+                      "midi": 62
+                    }
+                  ],
+                  "kind": "keys"
+                },
+                "written": "D4"
+              },
+              {
+                "beats": 2,
+                "kind": "note",
+                "midi": 60,
+                "position": {
+                  "keys": [
+                    {
+                      "finger": 1,
+                      "hand": "right",
+                      "midi": 60
+                    }
+                  ],
+                  "kind": "keys"
+                },
+                "written": "C4"
+              }
+            ],
+            "view": "blocks",
+            "abc": null,
+            "tonicMidi": 60
+          },
+          {
+            "beatsPerBar": 4,
+            "key": "left-hand/change",
+            "pace": "free",
+            "tempo": 60,
+            "times": 1,
+            "steps": [
+              {
+                "beats": 4,
+                "kind": "chord",
+                "midis": [
+                  48,
+                  52,
+                  55
+                ],
+                "pitchClasses": [
+                  0,
+                  4,
+                  7
+                ],
+                "position": {
+                  "keys": [
+                    {
+                      "finger": 5,
+                      "hand": "left",
+                      "midi": 48
+                    },
+                    {
+                      "finger": 3,
+                      "hand": "left",
+                      "midi": 52
+                    },
+                    {
+                      "finger": 1,
+                      "hand": "left",
+                      "midi": 55
+                    }
+                  ],
+                  "kind": "keys"
+                },
+                "quality": "major",
+                "root": "C",
+                "written": [
+                  "C3",
+                  "E3",
+                  "G3"
+                ]
+              },
+              {
+                "beats": 4,
+                "kind": "chord",
+                "midis": [
+                  47,
+                  53,
+                  55
+                ],
+                "pitchClasses": [
+                  5,
+                  7,
+                  11
+                ],
+                "position": {
+                  "keys": [
+                    {
+                      "finger": 5,
+                      "hand": "left",
+                      "midi": 47
+                    },
+                    {
+                      "finger": 2,
+                      "hand": "left",
+                      "midi": 53
+                    },
+                    {
+                      "finger": 1,
+                      "hand": "left",
+                      "midi": 55
+                    }
+                  ],
+                  "kind": "keys"
+                },
+                "quality": "dominant7",
+                "root": "G",
+                "written": [
+                  "B2",
+                  "F3",
+                  "G3"
+                ]
+              }
+            ],
+            "view": "blocks",
+            "abc": null,
+            "tonicMidi": 60
+          }
+        ]
+      },
+      "baseMap": null,
+      "picture": null
+    },
+    "trombone": {
+      "citation": null,
+      "id": "019b0000-0000-7000-8000-000000000001",
+      "image": null,
+      "imagePending": false,
+      "marks": null,
+      "position": 0,
+      "skillId": null,
+      "content": {
+        "check": {
+          "explanation": "Slow and steady gets there first.",
+          "kind": "explore"
+        },
+        "fields": {
+          "instrument": "trombone",
+          "parts": [
+            {
+              "beatsPerBar": 4,
+              "key": "three-notes/up",
+              "pace": "beat",
+              "tempo": 60,
+              "times": 1,
+              "steps": [
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "note",
+                    "note": "Bb2"
+                  }
+                },
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "note",
+                    "note": "C3"
+                  }
+                },
+                {
+                  "beats": 2,
+                  "sound": {
+                    "kind": "note",
+                    "note": "D3"
+                  }
+                }
+              ],
+              "tonality": "Bb",
+              "view": "notation"
+            }
+          ]
+        },
+        "practice": {
+          "bridge": {
+            "text": "Take your time. Zoonk waits until it hears you.",
+            "title": "Put the phone where you can see it"
+          },
+          "hints": []
+        },
+        "prompt": "Play what you see.",
+        "template": "play"
+      },
+      "kind": "activity",
+      "minTolerance": null,
+      "offersSolution": false,
+      "roundedAnswer": null,
+      "score": {
+        "instrument": {
+          "drawing": {
+            "kind": "slide",
+            "positions": 7
+          },
+          "id": "trombone",
+          "program": 57
+        },
+        "limits": {
+          "anyOctave": true,
+          "earlyMs": 200,
+          "help": {
+            "hintAfterTries": 3,
+            "passAfterTries": 6,
+            "pauseAfterMs": 120000,
+            "playAfterMs": 8000,
+            "switchAfterPassed": 2
+          },
+          "inTuneCents": 8
+        },
+        "parts": [
+          {
+            "beatsPerBar": 4,
+            "key": "three-notes/up",
+            "pace": "beat",
+            "tempo": 60,
+            "times": 1,
+            "steps": [
+              {
+                "beats": 1,
+                "kind": "note",
+                "midi": 46,
+                "position": {
+                  "kind": "slide",
+                  "partial": 2,
+                  "position": 1
+                },
+                "written": "Bb2"
+              },
+              {
+                "beats": 1,
+                "kind": "note",
+                "midi": 48,
+                "position": {
+                  "kind": "slide",
+                  "partial": 3,
+                  "position": 6
+                },
+                "written": "C3"
+              },
+              {
+                "beats": 2,
+                "kind": "note",
+                "midi": 50,
+                "position": {
+                  "kind": "slide",
+                  "partial": 3,
+                  "position": 4
+                },
+                "written": "D3"
+              }
+            ],
+            "view": "staff",
+            "abc": "X:1\nM:4/4\nL:1/8\nK:Bb clef=bass\nB,,2 C,2 D,4 |]",
+            "tonicMidi": 46
+          }
+        ]
+      },
+      "baseMap": null,
+      "picture": null
+    },
+    "trumpet": {
+      "citation": null,
+      "id": "019b0000-0000-7000-8000-000000000001",
+      "image": null,
+      "imagePending": false,
+      "marks": null,
+      "position": 0,
+      "skillId": null,
+      "content": {
+        "check": {
+          "explanation": "Slow and steady gets there first.",
+          "kind": "explore"
+        },
+        "fields": {
+          "instrument": "trumpet",
+          "parts": [
+            {
+              "beatsPerBar": 4,
+              "key": "three-notes/up",
+              "pace": "free",
+              "tempo": 60,
+              "times": 1,
+              "steps": [
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "note",
+                    "note": "C4"
+                  }
+                },
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "note",
+                    "note": "D4"
+                  }
+                },
+                {
+                  "beats": 2,
+                  "sound": {
+                    "kind": "note",
+                    "note": "E4"
+                  }
+                }
+              ],
+              "tonality": "C",
+              "view": "notation"
+            }
+          ]
+        },
+        "practice": {
+          "bridge": {
+            "text": "Take your time. Zoonk waits until it hears you.",
+            "title": "Put the phone where you can see it"
+          },
+          "hints": []
+        },
+        "prompt": "Play what you see.",
+        "template": "play"
+      },
+      "kind": "activity",
+      "minTolerance": null,
+      "offersSolution": false,
+      "roundedAnswer": null,
+      "score": {
+        "instrument": {
+          "drawing": {
+            "kind": "valves",
+            "valves": 3
+          },
+          "id": "trumpet",
+          "program": 56
+        },
+        "limits": {
+          "anyOctave": true,
+          "earlyMs": 200,
+          "help": {
+            "hintAfterTries": 3,
+            "passAfterTries": 6,
+            "pauseAfterMs": 120000,
+            "playAfterMs": 8000,
+            "switchAfterPassed": 2
+          },
+          "inTuneCents": 8
+        },
+        "parts": [
+          {
+            "beatsPerBar": 4,
+            "key": "three-notes/up",
+            "pace": "free",
+            "tempo": 60,
+            "times": 1,
+            "steps": [
+              {
+                "beats": 1,
+                "kind": "note",
+                "midi": 58,
+                "position": {
+                  "kind": "valves",
+                  "partial": 2,
+                  "pressed": []
+                },
+                "written": "C4"
+              },
+              {
+                "beats": 1,
+                "kind": "note",
+                "midi": 60,
+                "position": {
+                  "kind": "valves",
+                  "partial": 3,
+                  "pressed": [
+                    1,
+                    3
+                  ]
+                },
+                "written": "D4"
+              },
+              {
+                "beats": 2,
+                "kind": "note",
+                "midi": 62,
+                "position": {
+                  "kind": "valves",
+                  "partial": 3,
+                  "pressed": [
+                    1,
+                    2
+                  ]
+                },
+                "written": "E4"
+              }
+            ],
+            "view": "staff",
+            "abc": "X:1\nM:4/4\nL:1/8\nK:C\nC2 D2 E4 |]",
+            "tonicMidi": 58
+          }
+        ]
+      },
+      "baseMap": null,
+      "picture": null
+    },
+    "violin": {
+      "citation": null,
+      "id": "019b0000-0000-7000-8000-000000000001",
+      "image": null,
+      "imagePending": false,
+      "marks": null,
+      "position": 0,
+      "skillId": null,
+      "content": {
+        "check": {
+          "explanation": "Slow and steady gets there first.",
+          "kind": "explore"
+        },
+        "fields": {
+          "instrument": "violin",
+          "parts": [
+            {
+              "beatsPerBar": 4,
+              "key": "saints/start",
+              "pace": "free",
+              "pickup": 3,
+              "tempo": 60,
+              "times": 1,
+              "title": "When the Saints Go Marching In",
+              "steps": [
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "note",
+                    "note": "D4"
+                  }
+                },
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "note",
+                    "note": "F#4"
+                  }
+                },
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "note",
+                    "note": "G4"
+                  }
+                },
+                {
+                  "beats": 4,
+                  "sound": {
+                    "kind": "note",
+                    "note": "A4"
+                  }
+                },
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "rest"
+                  }
+                },
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "note",
+                    "note": "D4"
+                  }
+                },
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "note",
+                    "note": "F#4"
+                  }
+                },
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "note",
+                    "note": "G4"
+                  }
+                },
+                {
+                  "beats": 4,
+                  "sound": {
+                    "kind": "note",
+                    "note": "A4"
+                  }
+                }
+              ],
+              "tonality": "D",
+              "view": "notation"
+            }
+          ]
+        },
+        "practice": {
+          "bridge": {
+            "text": "Take your time. Zoonk waits until it hears you.",
+            "title": "Put the phone where you can see it"
+          },
+          "hints": []
+        },
+        "prompt": "Play what you see.",
+        "template": "play"
+      },
+      "kind": "activity",
+      "minTolerance": null,
+      "offersSolution": false,
+      "roundedAnswer": null,
+      "score": {
+        "instrument": {
+          "drawing": {
+            "kind": "string",
+            "strings": [
+              {
+                "midi": 55,
+                "written": "G3"
+              },
+              {
+                "midi": 62,
+                "written": "D4"
+              },
+              {
+                "midi": 69,
+                "written": "A4"
+              },
+              {
+                "midi": 76,
+                "written": "E5"
+              }
+            ]
+          },
+          "id": "violin",
+          "program": 40
+        },
+        "limits": {
+          "anyOctave": true,
+          "earlyMs": 200,
+          "help": {
+            "hintAfterTries": 3,
+            "passAfterTries": 6,
+            "pauseAfterMs": 120000,
+            "playAfterMs": 8000,
+            "switchAfterPassed": 2
+          },
+          "inTuneCents": 8
+        },
+        "parts": [
+          {
+            "beatsPerBar": 4,
+            "key": "saints/start",
+            "pace": "free",
+            "pickup": 3,
+            "tempo": 60,
+            "times": 1,
+            "title": "When the Saints Go Marching In",
+            "steps": [
+              {
+                "beats": 1,
+                "kind": "note",
+                "midi": 62,
+                "position": {
+                  "fret": 0,
+                  "string": 1,
+                  "finger": null,
+                  "midi": 62,
+                  "kind": "string"
+                },
+                "written": "D4"
+              },
+              {
+                "beats": 1,
+                "kind": "note",
+                "midi": 66,
+                "position": {
+                  "fret": 4,
+                  "string": 1,
+                  "finger": 2,
+                  "midi": 66,
+                  "kind": "string"
+                },
+                "written": "F#4"
+              },
+              {
+                "beats": 1,
+                "kind": "note",
+                "midi": 67,
+                "position": {
+                  "fret": 5,
+                  "string": 1,
+                  "finger": 3,
+                  "midi": 67,
+                  "kind": "string"
+                },
+                "written": "G4"
+              },
+              {
+                "beats": 4,
+                "kind": "note",
+                "midi": 69,
+                "position": {
+                  "fret": 0,
+                  "string": 2,
+                  "finger": null,
+                  "midi": 69,
+                  "kind": "string"
+                },
+                "written": "A4"
+              },
+              {
+                "beats": 1,
+                "kind": "rest"
+              },
+              {
+                "beats": 1,
+                "kind": "note",
+                "midi": 62,
+                "position": {
+                  "fret": 0,
+                  "string": 1,
+                  "finger": null,
+                  "midi": 62,
+                  "kind": "string"
+                },
+                "written": "D4"
+              },
+              {
+                "beats": 1,
+                "kind": "note",
+                "midi": 66,
+                "position": {
+                  "fret": 4,
+                  "string": 1,
+                  "finger": 2,
+                  "midi": 66,
+                  "kind": "string"
+                },
+                "written": "F#4"
+              },
+              {
+                "beats": 1,
+                "kind": "note",
+                "midi": 67,
+                "position": {
+                  "fret": 5,
+                  "string": 1,
+                  "finger": 3,
+                  "midi": 67,
+                  "kind": "string"
+                },
+                "written": "G4"
+              },
+              {
+                "beats": 4,
+                "kind": "note",
+                "midi": 69,
+                "position": {
+                  "fret": 0,
+                  "string": 2,
+                  "finger": null,
+                  "midi": 69,
+                  "kind": "string"
+                },
+                "written": "A4"
+              }
+            ],
+            "view": "staff",
+            "abc": "X:1\nM:4/4\nL:1/8\nK:D\nD2 F2 G2 | A8 | z2 D2 F2 G2 | A8 |]",
+            "tonicMidi": 62
+          }
+        ]
+      },
+      "baseMap": null,
+      "picture": null
+    },
+    "voice": {
+      "citation": null,
+      "id": "019b0000-0000-7000-8000-000000000001",
+      "image": null,
+      "imagePending": false,
+      "marks": null,
+      "position": 0,
+      "skillId": null,
+      "content": {
+        "check": {
+          "explanation": "Slow and steady gets there first.",
+          "kind": "explore"
+        },
+        "fields": {
+          "instrument": "voice",
+          "parts": [
+            {
+              "beatsPerBar": 4,
+              "key": "three-notes/down",
+              "pace": "free",
+              "tempo": 60,
+              "times": 1,
+              "steps": [
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "note",
+                    "note": "E4"
+                  }
+                },
+                {
+                  "beats": 1,
+                  "sound": {
+                    "kind": "note",
+                    "note": "D4"
+                  }
+                },
+                {
+                  "beats": 2,
+                  "sound": {
+                    "kind": "note",
+                    "note": "C4"
+                  }
+                }
+              ],
+              "tonality": "C",
+              "view": "blocks"
+            }
+          ]
+        },
+        "practice": {
+          "bridge": {
+            "text": "Take your time. Zoonk waits until it hears you.",
+            "title": "Put the phone where you can see it"
+          },
+          "hints": []
+        },
+        "prompt": "Play what you see.",
+        "template": "play"
+      },
+      "kind": "activity",
+      "minTolerance": null,
+      "offersSolution": false,
+      "roundedAnswer": null,
+      "score": {
+        "instrument": {
+          "drawing": {
+            "kind": "height"
+          },
+          "id": "voice",
+          "program": 52
+        },
+        "limits": {
+          "anyOctave": true,
+          "earlyMs": 200,
+          "help": {
+            "hintAfterTries": 3,
+            "passAfterTries": 6,
+            "pauseAfterMs": 120000,
+            "playAfterMs": 8000,
+            "switchAfterPassed": 2
+          },
+          "inTuneCents": 8
+        },
+        "parts": [
+          {
+            "beatsPerBar": 4,
+            "key": "three-notes/down",
+            "pace": "free",
+            "tempo": 60,
+            "times": 1,
+            "steps": [
+              {
+                "beats": 1,
+                "kind": "note",
+                "midi": 64,
+                "position": {
+                  "degree": 3,
+                  "kind": "height",
+                  "semitones": 4
+                },
+                "written": "E4"
+              },
+              {
+                "beats": 1,
+                "kind": "note",
+                "midi": 62,
+                "position": {
+                  "degree": 2,
+                  "kind": "height",
+                  "semitones": 2
+                },
+                "written": "D4"
+              },
+              {
+                "beats": 2,
+                "kind": "note",
+                "midi": 60,
+                "position": {
+                  "degree": 1,
+                  "kind": "height",
+                  "semitones": 0
+                },
+                "written": "C4"
+              }
+            ],
+            "view": "blocks",
+            "abc": null,
+            "tonicMidi": 60
+          }
+        ]
+      },
+      "baseMap": null,
+      "picture": null
+    }
+  }
+}

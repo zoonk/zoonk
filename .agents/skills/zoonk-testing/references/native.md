@@ -21,7 +21,9 @@ A screen test in the Apple or Android app breaks whenever the screen's copy or l
 - Framework behavior, static catalogs, config or analytics event names.
 - A second test of what another already guards; keep the cheaper.
 
-A wording, layout or styling fix is checked on the device and in on-demand renders, without a permanent test. Android's renders (`*Screenshots` and `*Shots` classes) are a review tool, never goldens or CI tests: the build runs them only with `-Pzoonk.shots=<folder>`.
+A wording, layout or styling fix is checked on the device and in on-demand renders, without a permanent test. A picture of a screen is a command ([Android](../../verify/references/android-renders.md#picture-a-screen), [Apple](../../verify/references/apple-layout-capture.md)), never a committed class or a golden.
+
+The lesson player's rules are written once, in the web's `lesson-player-reducer.test.ts`. Its tests save the lessons they play to `lesson-scenarios-native-fixtures.json`, and `LessonScenarioTests` and `LessonScenarioTest` replay them on each app's engine, screen by screen. A changed or new rule gets its test there (`-u` writes the file), never a copy in an app; an action only one app has keeps its test in that app.
 
 ## Writing an Apple test
 

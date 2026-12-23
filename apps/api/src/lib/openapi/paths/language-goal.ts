@@ -6,11 +6,6 @@ import {
   startLanguageLevelTestInputSchema,
 } from "@zoonk/core/language/level-test/level-test-contract";
 import {
-  mistakePatternPracticeInputSchema,
-  mistakePatternPracticeResultSchema,
-  mistakePatternViewSchema,
-} from "@zoonk/core/language/patterns/pattern-contract";
-import {
   languageProgressViewSchema,
   languageTodayViewSchema,
   languageUnitViewSchema,
@@ -22,7 +17,6 @@ import {
   languageLevelTestResultSchema,
   languageUnitPathParamsSchema,
   languageUnitQuerySchema,
-  mistakePatternPathParamsSchema,
 } from "../schemas/language";
 import { goalPathParamsSchema } from "../schemas/paths";
 import {
@@ -166,7 +160,7 @@ export const languageGoalPaths = {
   "/goals/{goalId}/mistake-pattern": {
     get: {
       description:
-        "The pattern the mistakes notebook offers beside a goal's mistakes: a language goal's pattern noticed in recent mistakes, not practiced or dismissed yet, or null for any other goal.",
+        "Always null, kept for apps built from v2.13.0: `GET /v1/me/mistakes` names the rules several mistakes share (`rules`), and mistake practice asks their questions.",
       operationId: "getGoalMistakePattern",
       requestParams: { path: goalPathParamsSchema },
       responses: {
@@ -198,40 +192,6 @@ export const languageGoalPaths = {
       requestParams: { path: languageUnitPathParamsSchema, query: languageUnitQuerySchema },
       responses: { "200": jsonResponse(languageUnitViewSchema, "The unit"), ...readErrors },
       summary: "Get a language unit",
-    },
-  },
-  "/mistake-patterns/{patternId}": {
-    get: {
-      description:
-        "A pattern noticed in the learner's recent language mistakes: the rule, the mistakes that show it and a three-minute drill, or the note that they were only typos.",
-      operationId: "getMistakePattern",
-      requestParams: { path: mistakePatternPathParamsSchema },
-      responses: { "200": jsonResponse(mistakePatternViewSchema, "The pattern"), ...readErrors },
-      summary: "Get a mistake pattern",
-    },
-  },
-  "/mistake-patterns/{patternId}/dismissals": {
-    post: {
-      description:
-        "Stops offering a pattern without practicing it: a rule pattern on Today and its unit, or the note on the unit and in the mistakes notebook that recent mistakes were only typos (Today never offers that note). Dismissing it again changes nothing.",
-      operationId: "dismissMistakePattern",
-      requestParams: { path: mistakePatternPathParamsSchema },
-      responses: { "204": { description: "Dismissed" }, ...readErrors },
-      summary: "Dismiss a mistake pattern",
-    },
-  },
-  "/mistake-patterns/{patternId}/practices": {
-    post: {
-      description:
-        "Finishes the pattern's drill with the option chosen for each question: pays Brain Power like any practice and counts toward today.",
-      operationId: "practiceMistakePattern",
-      requestBody: jsonBody(mistakePatternPracticeInputSchema),
-      requestParams: { path: mistakePatternPathParamsSchema },
-      responses: {
-        "200": jsonResponse(mistakePatternPracticeResultSchema, "The drill's result"),
-        ...readErrors,
-      },
-      summary: "Practice a mistake pattern",
     },
   },
 };

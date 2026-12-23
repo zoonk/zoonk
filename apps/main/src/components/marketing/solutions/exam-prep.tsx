@@ -123,7 +123,7 @@ export async function getExamPrepSolution(): Promise<SolutionContent> {
   ]);
 
   return {
-    also: ["personal-tutor", "conversation-practice", "spaced-review", "challenges"],
+    also: ["personal-tutor", "conversation-practice", "spaced-review", "trickster"],
     closing: t.rich({
       description:
         "The Exam prep page's last question, over the box where a visitor types their goal. <em> marks the part on its own line.",

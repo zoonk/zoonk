@@ -1,6 +1,6 @@
 "use client";
 
-import { type ChallengeView } from "@zoonk/core/checkpoints/challenge-contract";
+import { type ChallengeCall, type ChallengeView } from "@zoonk/core/checkpoints/challenge-contract";
 import { GenerationTimelineTitle } from "@zoonk/ui/components/generation-timeline";
 import { useExtracted } from "next-intl";
 import { type GenerationRun } from "../generation/generation-run";
@@ -23,7 +23,7 @@ import {
   useChallengeFooterEmpty,
   useChallengeFooterNote,
 } from "./challenge-footer";
-import { ChallengeIntro, useChallengeIntroAside, useIsDuelIntro } from "./challenge-intro";
+import { ChallengeIntro } from "./challenge-intro";
 import { DuelIntro, DuelIntroMenu, useDuelIntroAside } from "./duel-intro";
 import { useChallengeStart } from "./use-challenge-start";
 
@@ -46,27 +46,25 @@ function ChallengeWritingScreen({ run }: { run: GenerationRun }) {
       headerEnd={<TaskStudyBlockSkipMenu />}
     >
       <GenerationWait retryInBar kind="challengeQuestions" run={run}>
-        <GenerationTimelineTitle>{t("Getting your challenge ready")}</GenerationTimelineTitle>
+        <GenerationTimelineTitle>{t("Getting the Trickster ready")}</GenerationTimelineTitle>
       </GenerationWait>
     </TaskFrame>
   );
 }
 
-function QuestionsIntroScreen() {
+function CallIntroScreen({ call }: { call: ChallengeCall }) {
   const { hrefs } = useChallengeScreen();
-  const aside = useChallengeIntroAside();
   const note = useChallengeFooterNote();
   const empty = useChallengeFooterEmpty() && !note;
 
   return (
     <TaskFrame
-      aside={aside}
       exitHref={hrefs.exit}
       footer={empty ? null : <ChallengeFooter />}
       footerNote={note}
       headerEnd={<TaskStudyBlockSkipMenu />}
     >
-      <ChallengeIntro />
+      <ChallengeIntro call={call} />
     </TaskFrame>
   );
 }
@@ -92,8 +90,8 @@ function DuelIntroScreen({ soundsEnabled }: { soundsEnabled: boolean }) {
 }
 
 function ChallengeIntroScreen({ soundsEnabled }: { soundsEnabled: boolean }) {
-  const isDuel = useIsDuelIntro();
-  return isDuel ? <DuelIntroScreen soundsEnabled={soundsEnabled} /> : <QuestionsIntroScreen />;
+  const { call } = useChallengeScreen().challenge;
+  return call ? <CallIntroScreen call={call} /> : <DuelIntroScreen soundsEnabled={soundsEnabled} />;
 }
 
 export function ChallengeScreen({

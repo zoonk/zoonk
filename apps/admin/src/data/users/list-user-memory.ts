@@ -1,25 +1,13 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
-import { prisma } from "@zoonk/db";
+import { type MemoryFact, prisma } from "@zoonk/db";
 
-const RECENT_INSIGHTS = 10;
+export type UserMemoryFact = Omit<MemoryFact, "sourceRef">;
 
-export const listUserMemory = cacheAdminData(async (userId: string) => {
-  const [facts, insights] = await Promise.all([
-    prisma.memoryFact.findMany({
-      omit: { sourceRef: true },
-      orderBy: [{ status: "asc" }, { createdAt: "desc" }],
-      where: { userId },
-    }),
-    prisma.memoryInsight.findMany({
-      omit: { payload: true },
-      orderBy: { localDate: "desc" },
-      take: RECENT_INSIGHTS,
-      where: { userId },
-    }),
-  ]);
-
-  return { facts, insights };
-});
-
-export type UserMemory = Awaited<ReturnType<typeof listUserMemory>>;
+export const listUserMemoryFacts = cacheAdminData((userId: string): Promise<UserMemoryFact[]> =>
+  prisma.memoryFact.findMany({
+    omit: { sourceRef: true },
+    orderBy: [{ status: "asc" }, { createdAt: "desc" }],
+    where: { userId },
+  }),
+);

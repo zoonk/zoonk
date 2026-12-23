@@ -12,7 +12,8 @@ const WAITING: ReadonlySet<string> = new Set(["goals", "helps", "unclear"]);
 
 /**
  * The learner's newest draft still waiting for an answer, offered back only while no goal is newer
- * than it or came from it: a newer goal supersedes an abandoned draft, even after archival.
+ * than it or came from it: a newer goal supersedes an abandoned draft, even after archival. A
+ * draft's age is when its words were sent: signing up moves its row, which touches `updated_at`.
  */
 export async function findResumeDraft(
   userId: string,
@@ -28,7 +29,7 @@ export async function findResumeDraft(
       AND NOT EXISTS (
         SELECT 1 FROM goals g
         WHERE g.user_id = d.user_id AND g.organization_id IS NOT DISTINCT FROM d.organization_id
-          AND (g.created_at >= d.updated_at OR g.details->>'onboardingId' = d.id::text)
+          AND (g.created_at >= d.created_at OR g.details->>'onboardingId' = d.id::text)
       )
     ORDER BY d.created_at DESC
     LIMIT ${RECENT_DRAFTS}`;

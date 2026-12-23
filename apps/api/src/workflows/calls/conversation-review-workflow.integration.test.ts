@@ -147,12 +147,7 @@ describe(conversationReviewWorkflow, () => {
 
     vi.mocked(checkConversationObjectives)
       .mockReset()
-      .mockResolvedValue(
-        modelAnswer({
-          goodbye: false,
-          met: [{ label: "Is it available?", learnerWords: "It is available?" }],
-        }),
-      );
+      .mockResolvedValue(modelAnswer({ goodbye: false, met: ["Is it available?"] }));
   });
 
   it("[3] retries a review that failed once and settles the call once", async () => {

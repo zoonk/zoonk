@@ -15,8 +15,8 @@ import com.zoonk.android.feature.practice.UndoState
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.QuestionFormat
+import com.zoonk.api.models.CompletedLanguageConversationReached
 import com.zoonk.api.models.Generation
-import com.zoonk.api.models.MistakePatternPracticeResultReached
 import com.zoonk.api.models.PathPlanChangeDecisionInput
 import com.zoonk.api.models.StartTestOut200Response
 import com.zoonk.api.models.TestOut
@@ -131,7 +131,7 @@ class TestOutViewModelTest {
                     key: TestOutKey,
                 ): TestOut {
                     finishes++
-                    val reached = MistakePatternPracticeResultReached(energy = null, level = null)
+                    val reached = CompletedLanguageConversationReached(energy = null, level = null)
                     return sitting(
                         answered = answers.size.toLong(),
                         result = passed,

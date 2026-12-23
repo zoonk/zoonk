@@ -30,8 +30,9 @@ final class StudySessionStore {
     return resource
   }
 
-  func weeklyRecap(goalID: String?) -> Resource<WeeklyRecap> {
-    let key = goalID ?? ""
+  /// The week that holds `day`, with the goal's finished stages.
+  func weeklyRecap(goalID: String, day: String) -> Resource<WeeklyRecap> {
+    let key = "\(goalID) \(day)"
 
     if let resource = recaps[key] {
       return resource
@@ -44,7 +45,7 @@ final class StudySessionStore {
         return nil
       }
 
-      return try await api.getWeeklyRecap(token: session.bearerToken, goalID: goalID)
+      return try await api.getWeeklyRecap(token: session.bearerToken, goalID: goalID, day: day)
     }
 
     recaps[key] = resource

@@ -52,7 +52,7 @@ function useDoneTitle({
     case "produce":
       return t("Writing complete");
     case "checkpoint":
-      return t("Challenge complete");
+      return t("You beat the Trickster!");
     default:
       return taskKind satisfies never;
   }

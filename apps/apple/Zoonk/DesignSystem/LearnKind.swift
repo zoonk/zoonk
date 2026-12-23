@@ -44,7 +44,7 @@ enum LearnKind {
       String(localized: "Mistakes", table: "Session", comment: "A kind of study step")
     case .mock: String(localized: "Mock exam", table: "Session", comment: "A kind of study step")
     case .challenge:
-      String(localized: "Challenge", table: "Session", comment: "A kind of study step")
+      String(localized: "The Trickster", table: "Session", comment: "A kind of study step")
     case .essay: String(localized: "Writing", table: "Session", comment: "A kind of study step")
     case .conversation:
       String(localized: "Call", table: "Session", comment: "A kind of study step")

@@ -4,7 +4,7 @@ import { changedExamNames } from "../../library/exams/words/changed-exam-names";
 import { changedWordingProblems } from "../../library/exams/words/exam-word-problems";
 import { toExamWords } from "../../library/exams/words/exam-words";
 import { toExamText } from "../../library/exams/words/learner-exam";
-import { lockExamLanguagePlans } from "../../library/exams/words/lock-exam-language";
+import { lockExamPlans } from "../../library/exams/words/lock-exam-language";
 import { renameExamNames } from "../../library/exams/words/rename-exam-names";
 import { PRIVATE_CONTENT, toJson } from "../_utils/resolved-change";
 import { sharedRowHandler } from "./shared-row";
@@ -75,7 +75,7 @@ export const examWordsSet = sharedRowHandler({
   },
 });
 
-export function lockExamWordCorrections(
+export async function lockExamWordCorrections(
   tx: TransactionClient,
   examBlueprintId: string,
   changes: readonly {
@@ -83,27 +83,27 @@ export function lockExamWordCorrections(
     fields: readonly { field: string; before: unknown; after: unknown }[];
   }[],
 ) {
-  return lockExamLanguagePlans(tx, examBlueprintId, async () => {
-    const rows = await tx.examBlueprintWords.findMany({
-      include: { examBlueprint: true },
-      where: { examBlueprintId, id: { in: changes.map((change) => change.id) } },
-    });
-
-    const byId = new Map(rows.map((row) => [row.id, row]));
-
-    return changes.flatMap((change) => {
-      const row = byId.get(change.id);
-      const field = change.fields.find((item) => item.field === "words");
-
-      return row &&
-        field &&
-        changedExamNames(
-          toExamText(row.examBlueprint),
-          toExamWords(field.before),
-          toExamWords(field.after),
-        ).plans
-        ? [row.language]
-        : [];
-    });
+  const rows = await tx.examBlueprintWords.findMany({
+    include: { examBlueprint: true },
+    where: { examBlueprintId, id: { in: changes.map((change) => change.id) } },
   });
+
+  const byId = new Map(rows.map((row) => [row.id, row]));
+
+  const languages = changes.flatMap((change) => {
+    const row = byId.get(change.id);
+    const field = change.fields.find((item) => item.field === "words");
+
+    return row &&
+      field &&
+      changedExamNames(
+        toExamText(row.examBlueprint),
+        toExamWords(field.before),
+        toExamWords(field.after),
+      ).plans
+      ? [row.language]
+      : [];
+  });
+
+  await lockExamPlans(tx, { examBlueprintId, languages });
 }

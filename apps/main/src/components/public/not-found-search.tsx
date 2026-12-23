@@ -2,7 +2,6 @@
 
 import { getNotFoundSearchWord } from "@/lib/not-found-search-word";
 import { usePathname } from "@zoonk/learner-web/i18n/navigation";
-import { useBrowserValue } from "@zoonk/ui/hooks/use-browser-value";
 import { searchInCommandPalette } from "@zoonk/ui/lib/command-palette-event";
 import { cn } from "@zoonk/ui/lib/utils";
 import { SearchIcon } from "lucide-react";
@@ -30,12 +29,6 @@ function SearchField({ word }: { word: string }) {
       </span>
     </button>
   );
-}
-
-/** The catalog can be rewritten to a shared 404 URL. Only the browser knows what was typed. */
-export function CatalogNotFoundSearch() {
-  const word = useBrowserValue(browserSearchWord, () => "");
-  return <SearchField word={word} />;
 }
 
 function PathSearchField() {

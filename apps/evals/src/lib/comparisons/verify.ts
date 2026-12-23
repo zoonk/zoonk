@@ -1,7 +1,6 @@
 import path from "node:path";
 import { containsExcerpt, matchingControls } from "./controls";
-import { decisiveClaims } from "./decision";
-import { verifiedClaims } from "./evidence";
+import { type VerifiedClaim, verifiedClaims } from "./evidence";
 import { hash } from "./identity";
 import { imageContent, readPacket } from "./readers";
 import {
@@ -13,8 +12,6 @@ import {
   verificationSchema,
 } from "./schemas";
 import { directory, readOptional, writeRecord } from "./storage";
-
-type Claim = ReturnType<typeof decisiveClaims>[number];
 
 function verificationControls(bank: Manifest["controls"]["pairs"][number], id: string) {
   const cleanFirst = Number.parseInt(id.at(-1) ?? "0", 16) % 2 === 0;
@@ -60,10 +57,10 @@ function quotesMatch(reason: string, sources: unknown[]) {
 
 async function verifyBatch(
   comparison: Comparison,
-  claims: Claim[],
+  claims: VerifiedClaim[],
   reader: Reader,
   attempt: string,
-  related: Claim[] = [],
+  related: VerifiedClaim[] = [],
 ) {
   const first = claims[0];
 
@@ -105,7 +102,7 @@ async function verifyBatch(
   const { expected, pair: control } = verificationControls(bank, id);
   const real = first.pair;
 
-  const claimId = (claim: Claim) => hash(id + claim.id).slice(0, 16);
+  const claimId = (claim: VerifiedClaim) => hash(id + claim.id).slice(0, 16);
 
   const stored = claims.map((claim) => ({
     caseId: claim.caseId,
@@ -200,14 +197,15 @@ async function verifyBatch(
   });
 }
 
-export async function verifyClaims(
-  comparison: Comparison,
-  attempt: string,
-  attempted: Set<string>,
-) {
+/** A reader's major problem counts only once another family confirms it. */
+export async function verifyClaims(comparison: Comparison, attempt: string) {
+  const attempted = new Set<string>();
+
   for (;;) {
-    const deciding = decisiveClaims(comparison);
-    const pending = deciding.filter((claim) => !attempted.has(claim.id));
+    const pending = verifiedClaims(comparison).filter(
+      (claim) => claim.finding === "unsure" && !attempted.has(claim.id),
+    );
+
     const first = pending[0];
 
     if (!first) {

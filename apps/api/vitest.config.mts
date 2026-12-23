@@ -8,7 +8,11 @@ import {
 } from "../../packages/db/src/test-environment.ts";
 
 /** Tests of code that never reaches the database run without one, so they start in a second. */
-const UNIT_TESTS = ["src/**/*.unit.test.ts", "scripts/**/*.unit.test.ts"];
+const UNIT_TESTS = [
+  "contract/**/*.unit.test.ts",
+  "src/**/*.unit.test.ts",
+  "scripts/**/*.unit.test.ts",
+];
 
 /** Vitest runs a project's global setup only when the run selects one of its files. */
 const AI_PROVIDER = "../../packages/ai/setup-test-provider.ts";

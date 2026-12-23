@@ -22,7 +22,6 @@ const WORDS_COPIED_IN = [
   "lesson_questions",
   "library_lessons",
   "memory_facts",
-  "memory_insights",
   "mistake_practice_rounds",
   "mistakes",
   "model_grades",

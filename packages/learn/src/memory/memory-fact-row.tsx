@@ -2,29 +2,10 @@
 
 import { type MemoryFactView } from "@zoonk/core/memory/memory-contract";
 import { MAX_MEMORY_STATEMENT_LENGTH } from "@zoonk/core/memory/memory-limits";
-import { isProfileQuestion } from "@zoonk/core/profile/questions/profile-question-rules";
 import { EyeIcon, MessageCircleIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { TextItemRow } from "../_components/text-item-row";
-import { aboutYouQuestionHref } from "../profile-questions/about-you-screen";
-import { MemoryFactSource } from "./memory-labels";
-
-/** A fact from About you is changed there, where its answer lives; with memory off only the list opens. */
-function getAboutYouHref({
-  fact,
-  memoryEnabled,
-}: {
-  fact: MemoryFactView;
-  memoryEnabled: boolean;
-}): string | null {
-  const question = fact.source?.kind === "profile" ? fact.source.id : null;
-
-  if (!question || !isProfileQuestion(question)) {
-    return null;
-  }
-
-  return memoryEnabled ? aboutYouQuestionHref(question) : "/settings/about-you";
-}
+import { MemoryFactSource } from "./memory-fact-source";
 
 export function MemoryFactRow({
   fact,
@@ -42,7 +23,6 @@ export function MemoryFactRow({
 
   return (
     <TextItemRow
-      editHref={getAboutYouHref({ fact, memoryEnabled })}
       leading={
         fact.origin === "noticed" ? (
           <EyeIcon aria-hidden="true" />

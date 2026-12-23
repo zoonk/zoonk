@@ -13,6 +13,7 @@ import { type ExamWords, localizeExam } from "./exam-words";
 import { inLanguage } from "./lock-exam-language";
 import { renameLearnerRecords } from "./rename-learner-records";
 import { renameListeningTask, renameMockNames, renamePlanChangeNames } from "./rename-named-values";
+import { renameOpenUndo } from "./rename-open-undo";
 import {
   type ExamRenames,
   examRenames,
@@ -127,10 +128,10 @@ async function renamePlans(
       );
 
       if (!isDeepStrictEqual(graph, plan.graph) || !isDeepStrictEqual(settings, plan.settings)) {
-        // A new version retires the Undo of the change before, whose snapshot keeps the old names.
+        // It refuses a save prepared with the old names. A new `version` would also retire the open Undo.
         await tx.plan.update({
           data: {
-            version: { increment: 1 },
+            inputVersion: { increment: 1 },
             ...(!isDeepStrictEqual(graph, plan.graph) && { graph: storedJson.parse(graph) }),
             ...(!isDeepStrictEqual(settings, plan.settings) && {
               settings: storedJson.parse(settings),
@@ -139,6 +140,8 @@ async function renamePlans(
           where: { id: plan.id },
         });
       }
+
+      await renameOpenUndo(tx, plan.id, [names, { areas: settled, topics: new Map() }]);
     }),
   );
 

@@ -18,7 +18,31 @@ final class SettingsStoreTests: XCTestCase {
     XCTAssertFalse(saved)
   }
 
-  /// An answer whose facts were deleted in Memory opens empty; Save waits for a change.
+  /// A remembered fact is on its question's row or in the list, never on neither.
+  func testAboutYouListsEveryFactNoQuestionShows() {
+    func question(_ id: ProfileQuestion, _ text: String) -> ProfileQuestionView {
+      ProfileQuestionView(
+        id: id, options: [], saved: .init(picks: [], studies: [], text: text), status: .answered,
+        version: 1)
+    }
+
+    func fact(_ statement: String, _ question: ProfileQuestion?) -> MemoryFact {
+      MemoryFact(
+        id: statement, statement: statement, category: .background, source: .told,
+        createdAt: .distantPast, profileQuestion: question)
+    }
+
+    let profile = ProfileQuestions(
+      memoryEnabled: true, questions: [question(.work, "Nurse"), question(.play, "")])
+    let notes = profile.notes(in: [
+      fact("shown on its row", .work), fact("reworded, so its row is empty", .play),
+      fact("from a chat", nil),
+    ])
+
+    XCTAssertEqual(notes.map(\.statement), ["reworded, so its row is empty", "from a chat"])
+  }
+
+  /// An answer whose facts the buddy forgot opens empty; Save waits for a change.
   func testAboutYouSaveWaitsForAChange() {
     let emptied = ProfileQuestionView(
       id: .tools, options: [], saved: .init(picks: [], studies: [], text: ""),

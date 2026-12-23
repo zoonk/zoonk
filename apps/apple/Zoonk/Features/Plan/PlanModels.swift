@@ -724,6 +724,16 @@ struct GoalSyllabus: Decodable, Equatable, Sendable {
     goal.kind != "language" && (kind == "notice" || subjects.count > 1)
   }
 
+  /// Main's `getPlanTopics`: the topics an exam's Plan counts, in its subjects' footer and on each
+  /// subject's page. Nil when the plan doesn't say which lessons teach them.
+  var studyCounts: StudyCounts? {
+    guard topicsMapped, topicCount > 0 else { return nil }
+
+    return StudyCounts(
+      unit: .topics, studied: subjects.reduce(0) { $0 + ($1.topicsStudied ?? 0) },
+      known: subjects.reduce(0) { $0 + ($1.topicsKnown ?? 0) }, total: topicCount)
+  }
+
   struct SubjectGroup: Identifiable {
     /// The exam's optional study, after the subjects it tests.
     let extra: Bool
@@ -885,28 +895,54 @@ extension Array where Element == SyllabusSubject.Chapter {
   var doneChapters: [Element] { filter { $0.state == .done } }
 }
 
+/// What the learner studied and what they already knew, each of the same whole.
+struct StudyCounts: Equatable, Sendable {
+  enum Unit { case lessons, topics }
+
+  let unit: Unit
+  let studied: Int
+  let known: Int
+  let total: Int
+}
+
 struct GoalStanding: Decodable, Equatable, Sendable {
   struct Preparation: Decodable, Equatable, Sendable {
-    struct Area: Decodable, Equatable, Identifiable, Sendable {
-      let areaId: String
-      let preparation: Double
-      let title: String
-
-      var id: String { areaId }
-    }
-
     /// The practice tests preparation counts: `fullReviews` for a learner without mock exams,
     /// whose day calls them "Review".
     struct Parts: Decodable, Equatable, Sendable {
-      struct Mocks: Decodable, Equatable, Sendable {
-        let kind: String
-        let taken: Int?
+      struct Coverage: Decodable, Equatable, Sendable {
+        let studiedSkills: Int
+        let totalSkills: Int
       }
 
+      struct Mastery: Decodable, Equatable, Sendable {
+        let answered: Int
+        let correct: Int
+        let value: Double?
+      }
+
+      struct Mocks: Decodable, Equatable, Sendable {
+        let kind: String
+        let taken: Int
+
+        /// An exam's first mock exam, or first review of every topic, is still to come.
+        var holdsBackPreparation: Bool { kind != "weeklyChallenges" && taken == 0 }
+      }
+
+      struct Retention: Decodable, Equatable, Sendable {
+        let value: Double?
+      }
+
+      let coverage: Coverage
+      let mastery: Mastery
       let mocks: Mocks
+      let retention: Retention
     }
 
-    let areas: [Area]
+    struct Skills: Decodable, Equatable, Sendable {
+      let fading: Int
+    }
+
     struct Estimate: Decodable, Equatable, Sendable {
       let mocks: Int
       let low: Double
@@ -918,11 +954,23 @@ struct GoalStanding: Decodable, Equatable, Sendable {
     let estimatedScore: Estimate?
     /// `false` when the goal prepares only part of its exam, so no mock brings an estimate.
     var estimatesScore: Bool? = nil
+    let skills: Skills
     let writtenProjection: WrittenProjection?
     let value: Double
+
+    /// An estimated score, once there is one, comes before the study progress.
+    var leadsWithScore: Bool {
+      estimatedScore != nil || writtenProjection?.objective != nil
+        || writtenProjection?.parts.contains { $0.range != nil } == true
+    }
+  }
+
+  struct StillNeeded: Decodable, Equatable, Sendable {
+    let left: Int
   }
 
   let preparation: Preparation?
+  let stillNeeded: StillNeeded
 }
 
 /// Read and shown in UTC, so the day never moves with the device's zone. Every day shown in words
@@ -1016,18 +1064,6 @@ enum PlanDate {
   /// Main's "long" date: "May 5", with the year when it isn't this year's.
   static func longDay(_ isoDate: String, today: String) -> String {
     format(isoDate, .sentence, today: today)
-  }
-
-  /// "Nov 3 – 9", with the year when either end isn't in this year.
-  static func range(from start: String, to end: String, today: String) -> String {
-    guard let first = date(start), let last = date(end), first <= last else {
-      return start
-    }
-
-    let style = Date.IntervalFormatStyle(locale: .appLanguage, timeZone: .gmt)
-      .month(.abbreviated).day()
-    let anotherYear = inAnotherYear(start, today: today) || inAnotherYear(end, today: today)
-    return (first..<last).formatted(anotherYear ? style.year() : style)
   }
 
   /// The learner's own calendar day, for a screen whose response carries no `today`.

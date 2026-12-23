@@ -65,10 +65,7 @@ export async function runObjectiveCheck({
       turns,
     });
 
-    return {
-      goodbye: data.goodbye,
-      met: [...new Set(data.met.map((objective) => objective.label))],
-    };
+    return { goodbye: data.goodbye, met: [...new Set(data.met)] };
   } catch (error) {
     logWarning("Checking a live call failed", withoutPayload(toError(error)));
     return NOTHING_FOUND;

@@ -74,7 +74,7 @@ msgstr ""
 #: src/app/[host]/[lang]/dashboard/jobs/page.tsx
 msgctxt "1A8Z_l"
 msgid "Check again"
-msgstr ""
+msgstr "다시 확인하기"
 
 #: src/app/[host]/[lang]/dashboard/changes/page.tsx
 msgctxt "xktYmj"
@@ -107,7 +107,7 @@ msgstr ""
 #: src/components/dashboard/dashboard-pages.ts
 msgctxt "R85gsW"
 msgid "Courses"
-msgstr ""
+msgstr "코스"
 
 #: src/app/[host]/[lang]/dashboard/courses/new/page.tsx
 #: src/app/[host]/[lang]/dashboard/courses/page.tsx
@@ -151,7 +151,7 @@ msgstr ""
 #: src/app/[host]/[lang]/dashboard/jobs/page.tsx
 msgctxt "2_2yg-"
 msgid "Add"
-msgstr ""
+msgstr "추가"
 
 #: src/app/[host]/[lang]/dashboard/jobs/[jobId]/edit/page.tsx
 msgctxt "i_wj7z"
@@ -196,7 +196,7 @@ msgstr ""
 #: src/components/dashboard/settings/invite-form.tsx
 msgctxt "sy-pv5"
 msgid "Email"
-msgstr ""
+msgstr "이메일"
 
 #: src/app/[host]/[lang]/dashboard/people/page.tsx
 msgctxt "2DxVM1"
@@ -343,7 +343,7 @@ msgstr ""
 #: src/components/dashboard/settings/settings-list.tsx
 msgctxt "GsBRWL"
 msgid "Languages"
-msgstr ""
+msgstr "언어"
 
 #: src/app/[host]/[lang]/dashboard/settings/page.tsx
 #: src/components/dashboard/dashboard-pages.ts
@@ -351,7 +351,7 @@ msgstr ""
 #: src/components/site-palette.tsx
 msgctxt "D3idYv"
 msgid "Settings"
-msgstr ""
+msgstr "설정"
 
 #. Opens the company's own public page.
 #: src/app/[host]/[lang]/dashboard/settings/page/page.tsx
@@ -441,17 +441,17 @@ msgstr ""
 #: src/components/claim-client.tsx
 msgctxt "zx7CKB"
 msgid "Check your email"
-msgstr ""
+msgstr "이메일을 확인하세요"
 
 #: src/components/claim-client.tsx
 msgctxt "xNDAQj"
 msgid "Enter the code we sent to <address>{email}</address>."
-msgstr ""
+msgstr "<address>{email}</address>에 보낸 코드를 입력하세요."
 
 #: src/components/claim-client.tsx
 msgctxt "ChATeO"
 msgid "Change email"
-msgstr ""
+msgstr "이메일 변경"
 
 #. Asks us to look on the person's website or domain now.
 #. Looks for the DNS records a company added.
@@ -469,13 +469,13 @@ msgstr ""
 #: src/components/claim-code.tsx
 msgctxt "5UeJRL"
 msgid "Code from the email"
-msgstr ""
+msgstr "이메일로 받은 코드"
 
 #: src/components/claim-code.tsx
 #: src/components/claim-form.tsx
 msgctxt "acrOoz"
 msgid "Continue"
-msgstr ""
+msgstr "계속하기"
 
 #. Over the three ways to show that a website is yours: a DNS record, a tag or a file.
 #: src/components/claim-form.tsx
@@ -524,12 +524,12 @@ msgstr ""
 #: src/components/dashboard/copy-button.tsx
 msgctxt "p556q3"
 msgid "Copied"
-msgstr ""
+msgstr "복사됨"
 
 #: src/components/claim-proof.tsx
 msgctxt "4l6vz1"
 msgid "Copy"
-msgstr ""
+msgstr "복사"
 
 #. Where a DNS TXT record goes: its name.
 #: src/components/claim-proof.tsx
@@ -628,7 +628,7 @@ msgstr ""
 #: src/components/keep-going-button.tsx
 msgctxt "_8e0dn"
 msgid "Something went wrong. Try again in a moment."
-msgstr ""
+msgstr "문제가 생겼어요. 잠시 후 다시 시도해 보세요."
 
 #: src/components/claim-words.ts
 msgctxt "JtiPvI"
@@ -679,7 +679,7 @@ msgstr ""
 #: src/components/dashboard/billing/payment-failed.tsx
 msgctxt "qV-TFm"
 msgid "Payment failed"
-msgstr ""
+msgstr "결제 실패"
 
 #: src/components/dashboard/billing/bill-alert.tsx
 #: src/components/dashboard/billing/limit-reached.tsx
@@ -691,12 +691,12 @@ msgstr ""
 #: src/components/dashboard/subscribe-invite.tsx
 msgctxt "gczcC5"
 msgid "Subscribe"
-msgstr ""
+msgstr "구독하기"
 
 #: src/components/dashboard/billing/billing-actions.tsx
 msgctxt "xsjIBY"
 msgid "Update payment"
-msgstr ""
+msgstr "결제 정보 업데이트"
 
 #: src/components/dashboard/billing/billing-actions.tsx
 msgctxt "ghZCBZ"
@@ -826,7 +826,7 @@ msgstr ""
 #: src/components/dashboard/changes/change-decision.tsx
 msgctxt "WCaf5C"
 msgid "Approve"
-msgstr ""
+msgstr "승인"
 
 #. Turns down a proposed change.
 #: src/components/dashboard/changes/change-decision.tsx
@@ -941,13 +941,13 @@ msgstr ""
 #: src/components/dashboard/lesson-editor/lesson-history.tsx
 msgctxt "djJp6c"
 msgid "History"
-msgstr ""
+msgstr "역사"
 
 #: src/components/dashboard/changes/undo-change.tsx
 #: src/components/dashboard/use-publish.ts
 msgctxt "JkS37H"
 msgid "Undo"
-msgstr ""
+msgstr "실행 취소"
 
 #: src/components/dashboard/changes/waiting-row.tsx
 msgctxt "k4m7GM"
@@ -1048,21 +1048,21 @@ msgstr ""
 #: src/components/dashboard/courses/part-menu.tsx
 msgctxt "iXNbPf"
 msgid "Rename"
-msgstr ""
+msgstr "이름 바꾸기"
 
 #. Downloads a course's lessons as a file.
 #: src/components/dashboard/courses/export-lessons.tsx
 #: src/components/dashboard/export-people.tsx
 msgctxt "SVwJTM"
 msgid "Export"
-msgstr ""
+msgstr "내보내기"
 
 #. Saves the address of a company's own jobs page.
 #: src/components/dashboard/courses/order-drawer.tsx
 #: src/components/dashboard/jobs/jobs-page-form.tsx
 msgctxt "jvo0vs"
 msgid "Save"
-msgstr ""
+msgstr "저장"
 
 #: src/components/dashboard/courses/outline-state.tsx
 msgctxt "xCoWC6"
@@ -1083,7 +1083,7 @@ msgstr ""
 #: src/components/dashboard/courses/part-menu.tsx
 msgctxt "hrgo-E"
 msgid "Archive"
-msgstr ""
+msgstr "보관"
 
 #: src/components/dashboard/courses/people-ask-for.tsx
 msgctxt "H5wdcr"
@@ -1094,7 +1094,7 @@ msgstr ""
 #: src/components/dashboard/courses/study-course-bar.tsx
 msgctxt "UTFsoN"
 msgid "Study"
-msgstr ""
+msgstr "학습"
 
 #: src/components/dashboard/courses/use-course-edits.ts
 msgctxt "Yg0L8-"
@@ -1139,7 +1139,7 @@ msgstr ""
 #: src/components/dashboard/dashboard-account.tsx
 msgctxt "PlBReU"
 msgid "Log out"
-msgstr ""
+msgstr "로그아웃"
 
 #: src/components/dashboard/dashboard-account.tsx
 msgctxt "fU-RHj"
@@ -1149,27 +1149,27 @@ msgstr ""
 #: src/components/dashboard/dashboard-back.tsx
 msgctxt "KeiV4d"
 msgid "Back to {page}"
-msgstr ""
+msgstr "{page} 화면으로 돌아가기"
 
 #: src/components/dashboard/dashboard-frame.tsx
 msgctxt "ZKtRoA"
 msgid "Skip to content"
-msgstr ""
+msgstr "본문으로 바로 가기"
 
 #: src/components/dashboard/dashboard-frame.tsx
 msgctxt "JZy6jo"
 msgid "Sidebar"
-msgstr ""
+msgstr "사이드바"
 
 #: src/components/dashboard/dashboard-frame.tsx
 msgctxt "eOJ4QU"
 msgid "Collapse sidebar"
-msgstr ""
+msgstr "사이드바 접기"
 
 #: src/components/dashboard/dashboard-frame.tsx
 msgctxt "1JgBls"
 msgid "Expand sidebar"
-msgstr ""
+msgstr "사이드바 펼치기"
 
 #: src/components/dashboard/dashboard-gate.tsx
 msgctxt "nhM4fA"
@@ -1190,7 +1190,7 @@ msgstr ""
 #: src/components/site-menu.tsx
 msgctxt "odXlk8"
 msgid "Log in"
-msgstr ""
+msgstr "로그인"
 
 #: src/components/dashboard/docs/add-document.tsx
 msgctxt "83zjfE"
@@ -1239,7 +1239,7 @@ msgstr ""
 #: src/components/dashboard/your-page/piece-form.tsx
 msgctxt "G_yZLu"
 msgid "Remove"
-msgstr ""
+msgstr "삭제"
 
 #: src/components/dashboard/docs/document-actions.tsx
 msgctxt "V8W-gN"
@@ -1257,12 +1257,12 @@ msgstr ""
 #: src/components/site-palette.tsx
 msgctxt "47FYwb"
 msgid "Cancel"
-msgstr ""
+msgstr "취소"
 
 #: src/components/dashboard/docs/document-facts.tsx
 msgctxt "olByc0"
 msgid "For"
-msgstr ""
+msgstr "목적"
 
 #: src/components/dashboard/docs/document-facts.tsx
 msgctxt "BACCkG"
@@ -1274,7 +1274,7 @@ msgstr ""
 #: src/components/dashboard/jobs/jobs-options.tsx
 msgctxt "MOK_yK"
 msgid "Reading"
-msgstr ""
+msgstr "읽기"
 
 #: src/components/dashboard/docs/document-facts.tsx
 msgctxt "ntekTH"
@@ -1285,7 +1285,7 @@ msgstr ""
 #: src/components/site-palette.tsx
 msgctxt "iqLF8D"
 msgid "Lessons"
-msgstr ""
+msgstr "레슨"
 
 #: src/components/dashboard/docs/document-problem.tsx
 msgctxt "rimCbJ"
@@ -1438,7 +1438,7 @@ msgstr ""
 #: src/components/dashboard/list-pages.tsx
 msgctxt "9-Ddtu"
 msgid "Next"
-msgstr ""
+msgstr "다음"
 
 #: src/components/dashboard/docs/pick-material.tsx
 msgctxt "h_ftND"
@@ -1453,7 +1453,7 @@ msgstr ""
 #: src/components/dashboard/export-people.tsx
 msgctxt "5q3qC0"
 msgid "Download"
-msgstr ""
+msgstr "다운로드"
 
 #: src/components/dashboard/fresh-home.tsx
 msgctxt "Oa_XSP"
@@ -1504,7 +1504,7 @@ msgstr ""
 #: src/components/dashboard/jobs/job-actions.tsx
 msgctxt "wEQDC6"
 msgid "Edit"
-msgstr ""
+msgstr "수정"
 
 #: src/components/dashboard/jobs/job-facts.tsx
 msgctxt "FU7UiP"
@@ -1717,7 +1717,7 @@ msgstr ""
 #: src/components/dashboard/lesson-editor/screen-card.tsx
 msgctxt "_g2zOj"
 msgid "Right answer"
-msgstr ""
+msgstr "정답"
 
 #: src/components/dashboard/list-pages.tsx
 msgctxt "shDN4n"
@@ -1733,7 +1733,7 @@ msgstr ""
 #: src/components/dashboard/list-pages.tsx
 msgctxt "JJNc3c"
 msgid "Previous"
-msgstr ""
+msgstr "이전"
 
 #: src/components/dashboard/list-pages.tsx
 msgctxt "k9hDFZ"
@@ -1785,12 +1785,12 @@ msgstr ""
 #: src/components/dashboard/more-tab.tsx
 msgctxt "I5NMJ8"
 msgid "More"
-msgstr ""
+msgstr "더 보기"
 
 #: src/components/dashboard/more-tab.tsx
 msgctxt "rbrahO"
 msgid "Close"
-msgstr ""
+msgstr "닫기"
 
 #: src/components/dashboard/no-people.tsx
 msgctxt "oFY_5s"
@@ -1821,7 +1821,7 @@ msgstr ""
 #: src/components/dashboard/page-preview.tsx
 msgctxt "UTU-oM"
 msgid "Build my plan"
-msgstr ""
+msgstr "내 계획 만들기"
 
 #: src/components/dashboard/people-list.tsx
 #: src/components/dashboard/person-learning.tsx
@@ -1833,7 +1833,7 @@ msgstr ""
 #: src/components/starter-list.tsx
 msgctxt "n7xPkB"
 msgid "{count, plural, one {# lesson} other {# lessons}}"
-msgstr ""
+msgstr "{count, plural, other {레슨 #개}}"
 
 #: src/components/dashboard/people-views.tsx
 msgctxt "2XDuH4"
@@ -1858,7 +1858,7 @@ msgstr ""
 #: src/components/dashboard/person-facts.tsx
 msgctxt "JCIgkj"
 msgid "Username"
-msgstr ""
+msgstr "사용자 이름"
 
 #. What a person asked a company for, in their own words.
 #: src/components/dashboard/person-facts.tsx
@@ -1884,7 +1884,7 @@ msgstr ""
 #: src/components/dashboard/person-learning.tsx
 msgctxt "BkpBqH"
 msgid "Learning"
-msgstr ""
+msgstr "학습 중"
 
 #: src/components/dashboard/person-learning.tsx
 msgctxt "w8njG9"
@@ -2040,7 +2040,7 @@ msgstr ""
 #: src/components/dashboard/your-page/page-form.tsx
 msgctxt "HAlOn1"
 msgid "Name"
-msgstr ""
+msgstr "이름"
 
 #. A DNS record's value.
 #: src/components/dashboard/settings/record-card.tsx
@@ -2355,25 +2355,25 @@ msgstr ""
 #: src/components/dashboard/your-page/color-field.tsx
 msgctxt "XjGbuY"
 msgid "Black"
-msgstr ""
+msgstr "검은띠"
 
 #. A color.
 #: src/components/dashboard/your-page/color-field.tsx
 msgctxt "k2tJ9k"
 msgid "Blue"
-msgstr ""
+msgstr "파란띠"
 
 #. A color.
 #: src/components/dashboard/your-page/color-field.tsx
 msgctxt "1W4okO"
 msgid "Green"
-msgstr ""
+msgstr "초록띠"
 
 #. A color.
 #: src/components/dashboard/your-page/color-field.tsx
 msgctxt "n3m1xt"
 msgid "Orange"
-msgstr ""
+msgstr "주황띠"
 
 #. A color.
 #: src/components/dashboard/your-page/color-field.tsx
@@ -2426,7 +2426,7 @@ msgstr ""
 #: src/components/page-arriving.tsx
 msgctxt "LIVM_k"
 msgid "Your question"
-msgstr ""
+msgstr "내 질문"
 
 #: src/components/dashboard/your-page/page-form.tsx
 msgctxt "j0Wbhq"
@@ -2437,7 +2437,7 @@ msgstr ""
 #: src/components/site-language.tsx
 msgctxt "y1Z3or"
 msgid "Language"
-msgstr ""
+msgstr "언어"
 
 #: src/components/dashboard/your-page/piece-form.tsx
 msgctxt "Uso--K"
@@ -2520,7 +2520,7 @@ msgstr ""
 #: src/components/keep-going-button.tsx
 msgctxt "JiaScE"
 msgid "Keep going"
-msgstr ""
+msgstr "계속하기"
 
 #. On an address where no company has a page: opens the site where a company makes its own.
 #: src/components/no-company.tsx
@@ -2558,12 +2558,12 @@ msgstr ""
 #: src/components/site-footer.tsx
 msgctxt "cXBJ7U"
 msgid "Privacy"
-msgstr ""
+msgstr "개인정보 처리방침"
 
 #: src/components/site-footer.tsx
 msgctxt "xkr-zo"
 msgid "Terms"
-msgstr ""
+msgstr "이용약관"
 
 #. At the foot of a company's page: the page is only for adults.
 #: src/components/site-footer.tsx
@@ -2575,57 +2575,57 @@ msgstr ""
 #: src/components/site-palette.tsx
 msgctxt "zWgbGg"
 msgid "Today"
-msgstr ""
+msgstr "오늘"
 
 #: src/components/site-menu.tsx
 msgctxt "tKMlOc"
 msgid "Menu"
-msgstr ""
+msgstr "메뉴"
 
 #: src/components/site-palette.tsx
 msgctxt "fz0z4c"
 msgid "Plan"
-msgstr ""
+msgstr "계획"
 
 #: src/components/site-palette.tsx
 msgctxt "g3GlDw"
 msgid "Mistakes notebook"
-msgstr ""
+msgstr "오답 노트"
 
 #: src/components/site-palette.tsx
 msgctxt "cSY-ZN"
 msgid "Your lessons"
-msgstr ""
+msgstr "내 레슨"
 
 #: src/components/site-palette.tsx
 msgctxt "60v8Pt"
 msgid "Search or ask"
-msgstr ""
+msgstr "검색 또는 질문"
 
 #: src/components/site-palette.tsx
 msgctxt "z5av6z"
 msgid "Go to a page, run an action or ask a question."
-msgstr ""
+msgstr "페이지로 이동하거나 기능을 실행하거나 질문해 보세요."
 
 #: src/components/site-palette.tsx
 msgctxt "qpMObd"
 msgid "Search or ask…"
-msgstr ""
+msgstr "검색하거나 물어보기…"
 
 #: src/components/site-palette.tsx
 msgctxt "BSij1a"
 msgid "close"
-msgstr ""
+msgstr "닫기"
 
 #: src/components/site-palette.tsx
 msgctxt "3ATcmQ"
 msgid "move"
-msgstr ""
+msgstr "이동"
 
 #: src/components/site-palette.tsx
 msgctxt "-9qP4Y"
 msgid "open"
-msgstr ""
+msgstr "열기"
 
 #. Title over the box where a company says what it does, because we couldn't read its website.
 #: src/components/unclaimed-state.tsx
