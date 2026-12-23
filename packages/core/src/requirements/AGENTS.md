@@ -11,3 +11,5 @@ One file in `cards/<country>/` holds everything we know about one law or rule on
 - When a real law doesn't fit, change the format and every card in the same change.
 - Texts that several cards of a country share live in its `texts.ts`.
 - `pnpm --filter @zoonk/core requirements:links` opens every official address. Run it after adding or changing one.
+- A card for the whole European Union says what the Union's text asks. Where a country asks for more, that's a line, a date or an `orderedFor` with the country in `for`, from the country's own text.
+- EUR-Lex refuses scripts. Read an act at `https://publications.europa.eu/resource/celex/<CELEX number>`, and link EUR-Lex's consolidated version when the act has been amended.

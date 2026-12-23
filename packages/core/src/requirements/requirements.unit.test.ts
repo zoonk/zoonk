@@ -4,10 +4,34 @@ import { type RequirementFacts, appliesTo } from "./applies-to";
 import { requirementSchema } from "./requirement-contract";
 import { findRequirement, requirements } from "./requirements";
 
-const OFFICIAL_HOSTS: Readonly<Record<string, readonly string[]>> = { BR: ["gov.br"] };
+/** DGUV is the body of Germany's statutory accident insurers, whose safety rules bind companies. */
+const EUROPEAN_HOSTS = [
+  "agence-francaise-anticorruption.gouv.fr",
+  "boe.es",
+  "dguv.de",
+  "diariodarepublica.pt",
+  "europa.eu",
+  "gesetze-im-internet.de",
+  "gov.pl",
+  "normattiva.it",
+];
 
-const LEGAL_PROMISE =
-  /\bcomplian|\bcompl(?:y|ies)\b|\b(?:meets?|satisf(?:y|ies)|fulfils?) the (?:law|rule)|em conformidade|\b(?:cumpre|atende)m? (?:a|à|às) (?:lei|norma)|dentro da lei/iu;
+const OFFICIAL_HOSTS: Readonly<Record<string, readonly string[]>> = {
+  BR: ["gov.br"],
+  DE: EUROPEAN_HOSTS,
+  ES: EUROPEAN_HOSTS,
+  EU: EUROPEAN_HOSTS,
+};
+
+const LEGAL_PROMISES = [
+  /\bcomplian|\bcompl(?:y|ies)\b|\b(?:meets?|satisf(?:y|ies)|fulfils?) the (?:law|rule)/iu,
+  /em conformidade|\b(?:cumpre|atende)m? (?:a|à|às) (?:lei|norma)|dentro da lei/iu,
+  /\bcumpl\w* (?:con )?(?:la|las) (?:ley|leyes|normas?|normativa)|en regla/iu,
+  /gesetzeskonform|rechtskonform|rechtssicher|erfüll\w* (?:das|die) (?:Gesetz|Vorgaben|Vorschrift)/iu,
+  /\bconformes?(?!\p{L})|en conformité|en règle/iu,
+  /\ba norma\b|in regola|rispett\w* la (?:legge|norma)/iu,
+  /zgodn\p{L}* z (?:prawem|przepisami|ustaw)/iu,
+];
 
 type Words = Partial<Record<string, string>> & { en: string };
 
@@ -85,7 +109,11 @@ describe("requirement cards", () => {
   });
 
   it.each(requirements)("$id never promises that the law is met", (card) => {
-    expect(collectJsonStrings(card).filter((text) => LEGAL_PROMISE.test(text))).toStrictEqual([]);
+    const promises = collectJsonStrings(card).filter((text) =>
+      LEGAL_PROMISES.some((promise) => promise.test(text)),
+    );
+
+    expect(promises).toStrictEqual([]);
   });
 });
 
@@ -100,6 +128,39 @@ describe(appliesTo, () => {
     ["a CIPA in another country", { company: ["hasCipa"], place: { country: "PT" } }, false],
   ])("reaches %s: Brazil’s harassment training", (_, facts, reached) => {
     const card = findRequirement("br-harassment");
+
+    expect(card && appliesTo(card, facts)).toBe(reached);
+  });
+
+  it.each<[string, string, RequirementFacts, boolean]>([
+    ["everybody in Poland: AI at work", "eu-ai-at-work", { place: { country: "PL" } }, true],
+    ["nobody in Brazil: AI at work", "eu-ai-at-work", { place: { country: "BR" } }, false],
+    [
+      "51 people in Spain: LGBTI equality",
+      "es-lgbti-equality",
+      { people: { company: 51 }, place: { country: "ES" } },
+      true,
+    ],
+    [
+      "50 people in Spain: LGBTI equality",
+      "es-lgbti-equality",
+      { people: { company: 50 }, place: { country: "ES" } },
+      false,
+    ],
+    [
+      "directors under NIS2: cybersecurity",
+      "eu-cyber-directors",
+      { company: ["inNis2Scope"], place: { country: "DE" }, roles: ["director"] },
+      true,
+    ],
+    [
+      "a recruiter under NIS2: cybersecurity for directors",
+      "eu-cyber-directors",
+      { company: ["inNis2Scope"], place: { country: "DE" }, roles: ["recruiter"] },
+      false,
+    ],
+  ])("settles %s", (_, id, facts, reached) => {
+    const card = findRequirement(id);
 
     expect(card && appliesTo(card, facts)).toBe(reached);
   });
