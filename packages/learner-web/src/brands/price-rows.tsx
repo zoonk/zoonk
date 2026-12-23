@@ -1,8 +1,9 @@
 import { cn } from "@zoonk/ui/lib/utils";
 
 /**
- * What's paid for, an amount to a line, on one edge. `note` is the one quiet line under its name.
- * `large` amounts are prices to decide on, where a bill's lines only add up to its total.
+ * What's paid for, an amount to a line, on one edge. `note` is the one line under its name.
+ * `large` amounts are prices to decide on, so what each one counts is as dark as its name; a bill's
+ * lines only add up to its total.
  */
 export function PriceRows({
   large = false,
@@ -20,7 +21,9 @@ export function PriceRows({
         >
           <dt className="flex min-w-0 flex-col gap-0.5 font-medium">
             {name}
-            {note && <span className="text-muted-foreground font-normal">{note}</span>}
+            {note && (
+              <span className={cn("font-normal", !large && "text-muted-foreground")}>{note}</span>
+            )}
           </dt>
           <dd
             className={cn("shrink-0 tabular-nums", large && "text-xl font-semibold tracking-tight")}
