@@ -49346,6 +49346,13 @@
             "nullable": true,
             "description": "A typed answer that was right apart from a typo: the right spelling. A typo isn't a mistake.",
             "type": "string"
+          },
+          "waitsForTeacher": {
+            "description": "A school's teacher reads this answer",
+            "type": "boolean",
+            "enum": [
+              true
+            ]
           }
         },
         "required": [
@@ -82837,6 +82844,13 @@
             "nullable": true,
             "description": "A typed answer that was right apart from a typo: the right spelling. A typo isn't a mistake.",
             "type": "string"
+          },
+          "waitsForTeacher": {
+            "description": "A school's teacher reads this answer",
+            "type": "boolean",
+            "enum": [
+              true
+            ]
           },
           "answerText": {
             "nullable": true,

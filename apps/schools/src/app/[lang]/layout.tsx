@@ -26,18 +26,21 @@ export const instant = {
       cookies: [
         { name: "__Secure-better-auth.session_token", value: null },
         { name: "better-auth.session_token", value: null },
+        { name: "tz", value: null },
         // A child's or a family's own session, and the school someone had open last.
         { name: "__Host-zoonk-school", value: null },
         { name: "zoonk-current-school", value: null },
       ],
       headers: [
         ["host", "schools.zoonk.com"],
+        ["x-vercel-ip-timezone", null],
         // Every session read looks for it, and only a company's site has it.
         ["x-zoonk-site", null],
         ["x-zoonk-school-session", null],
       ],
       // Next.js reads this without running the file, so each id is written out.
       params: {
+        assignmentId: "sample",
         classId: "00000000-0000-7000-8000-000000000000",
         enrollmentId: "00000000-0000-7000-8000-000000000000",
         lang: "en",

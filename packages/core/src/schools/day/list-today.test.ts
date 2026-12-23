@@ -4,12 +4,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { signInToSchool } from "../_test-utils/sign-in";
 import { runSchoolCapability } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
-import {
-  type SeededAdult,
-  type SeededSchool,
-  seededSubjectId,
-  writeSchool,
-} from "../seed/write-school";
+import { seededSubjectId } from "../seed/seeded-ids";
+import { type SeededAdult, type SeededSchool, writeSchool } from "../seed/write-school";
 import { type Today, listToday } from "./list-today";
 
 const MONDAY = 1;

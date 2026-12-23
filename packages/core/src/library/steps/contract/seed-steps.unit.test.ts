@@ -5,6 +5,7 @@ import { censoLiteracyTable } from "../../../../../db/src/prisma/seed/library/en
 import { englishCourse } from "../../../../../db/src/prisma/seed/library/english/english-course";
 import { kanbanCourse } from "../../../../../db/src/prisma/seed/library/kanban-course";
 import { physicsCourse } from "../../../../../db/src/prisma/seed/library/physics/physics-course";
+import { ratiosCourse } from "../../../../../db/src/prisma/seed/library/ratios-course";
 import { serbianCourse } from "../../../../../db/src/prisma/seed/library/serbian/serbian-course";
 import { stockMarketCourse } from "../../../../../db/src/prisma/seed/library/stock-market/stock-market-course";
 import { checkDrawnActivityData } from "../../activities/activity-data";
@@ -15,6 +16,7 @@ const courses = [
   englishCourse,
   kanbanCourse,
   physicsCourse,
+  ratiosCourse,
   serbianCourse,
   stockMarketCourse,
 ];

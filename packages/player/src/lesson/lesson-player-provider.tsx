@@ -10,9 +10,8 @@ import { useSavedSwitch } from "../_utils/use-saved-switch";
 import { useDeferredPractice } from "../activities/speak/use-practice";
 import { type PlayerLinkComponent } from "../player-context";
 import { showAttemptInView } from "./_utils/lesson-attempts";
-import { skipSteps } from "./_utils/lesson-flow";
-import { revealGuess } from "./_utils/lesson-results";
-import { addHeldAnswers, resumeLesson } from "./_utils/lesson-resume";
+import { addHeldAnswers } from "./_utils/lesson-resume";
+import { createStartingState } from "./_utils/starting-state";
 import {
   LessonPlayerConfigContext,
   LessonPlayerRuntimeContext,
@@ -21,15 +20,12 @@ import {
 import { lessonPlayerReducer } from "./lesson-player-reducer";
 import { getLessonScreen } from "./lesson-player-screen";
 import { LessonPlayerServices } from "./lesson-player-services";
-import { type LessonPlayerState, createInitialState } from "./lesson-player-state";
 import {
   type LessonPlayerAdapters,
   type LessonPlayerAnswer,
   type LessonPlayerLessonInput,
   type LessonPlayerRoutes,
   type LessonRunAnswers,
-  type PlayableLibraryLesson,
-  type PlayableLibraryStep,
 } from "./lesson-player-types";
 import { type LessonTutorConfig } from "./tutor/lesson-tutor-context";
 import { useAbandonTracking } from "./use-abandon-tracking";
@@ -40,91 +36,6 @@ import { usePageLifecycle } from "./use-page-lifecycle";
 import { usePracticeReplay } from "./use-practice-replay";
 import { usePreloadActivityCanvases } from "./use-preload-activity-canvases";
 import { CANT_WRITE_TODAY, KeptChoicesContext, isChosenToday } from "./use-today-choice";
-
-function getOptionIds(step: PlayableLibraryStep): string[] {
-  if (step.kind === "check") {
-    return step.content.options.map((option) => option.id);
-  }
-
-  if (step.kind === "hook" && step.content.variant === "guess") {
-    return step.content.options.map((option) => option.id);
-  }
-
-  return [];
-}
-
-function toFirstAnswer({
-  first,
-  firstAnswer,
-}: {
-  first: PlayableLibraryStep;
-  firstAnswer: LessonPlayerAnswer | string;
-}): LessonPlayerAnswer | null {
-  if (typeof firstAnswer !== "string") {
-    return firstAnswer;
-  }
-
-  if (!getOptionIds(first).includes(firstAnswer)) {
-    return null;
-  }
-
-  return first.kind === "hook"
-    ? { kind: "hook", optionId: firstAnswer }
-    : { kind: "check", optionId: firstAnswer };
-}
-
-function createStartingState({
-  firstAnswer,
-  lesson,
-  optionalStepIds,
-  place,
-  resume,
-}: {
-  firstAnswer: LessonPlayerAnswer | string | null;
-  lesson: PlayableLibraryLesson;
-  optionalStepIds: readonly string[];
-  place?: LessonPlace;
-  resume: LessonRunAnswers;
-}): LessonPlayerState {
-  const first = lesson.steps[0];
-  const answer = first && firstAnswer ? toFirstAnswer({ first, firstAnswer }) : null;
-
-  const state = skipSteps(
-    createInitialState({ ...lesson, hasMap: lesson.summary !== null }),
-    optionalStepIds,
-  );
-
-  if (!first || !answer || place) {
-    return resumeLesson(state, resume, place);
-  }
-
-  if (resume.some(({ stepId }) => stepId in state.steps)) {
-    return resumeLesson(state, resume);
-  }
-
-  const answering =
-    first.kind === "activity" && first.content.practice
-      ? lessonPlayerReducer(state, { type: "practiceStarted" })
-      : state;
-
-  const selected = lessonPlayerReducer(answering, {
-    answer,
-    stepId: first.id,
-    type: "selectAnswer",
-  });
-
-  const result =
-    answer.kind === "hook" ? revealGuess({ optionId: answer.optionId, step: first }) : null;
-
-  return result
-    ? lessonPlayerReducer(selected, {
-        counts: false,
-        result,
-        stepId: first.id,
-        type: "checkResolved",
-      })
-    : selected;
-}
 
 export type LessonPlayerProviderProps = {
   adapters: LessonPlayerAdapters;
@@ -142,6 +53,7 @@ export type LessonPlayerProviderProps = {
   resume?: LessonRunAnswers;
   saved?: boolean;
   routes: LessonPlayerRoutes;
+  showsStreak?: boolean;
   slots?: LessonPlayerSlots;
   soundsEnabled?: boolean;
   track?: TrackEvent;
@@ -173,6 +85,7 @@ export function LessonPlayerProvider({
   resume = NO_ANSWERS,
   saved = false,
   routes,
+  showsStreak,
   slots = NO_SLOTS,
   soundsEnabled = false,
   takeNavigationStart,
@@ -285,6 +198,7 @@ export function LessonPlayerProvider({
       saved,
       savingSounds: sounds.isSaving,
       setSoundsEnabled: sounds.change,
+      showsStreak,
       slots,
       soundsEnabled: sounds.isOn,
       track,
@@ -300,6 +214,7 @@ export function LessonPlayerProvider({
       practiceTakes,
       saved,
       routes,
+      showsStreak,
       slots,
       sounds.change,
       sounds.isOn,
