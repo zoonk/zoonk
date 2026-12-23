@@ -18,8 +18,9 @@ export type SchoolCaller =
 
 function toCaller(rows: SchoolSessionRow[]): SchoolCaller | null {
   const [first] = rows;
+  const isMixed = rows.some(({ kind }) => kind !== first?.kind);
 
-  return first
+  return first && !isMixed
     ? {
         kind: first.kind,
         places: rows.map(({ deliveryId, personId, schoolId }) => ({
