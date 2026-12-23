@@ -12,7 +12,7 @@ function HomeLink() {
   const t = useExtracted();
 
   return (
-    <Link className="brands-home" href="/">
+    <Link className="st-home" href="/">
       <span className="st-logo">
         <SiteLogo />
       </span>

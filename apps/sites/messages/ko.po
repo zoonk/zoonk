@@ -1388,41 +1388,6 @@ msgctxt "xLEKAC"
 msgid "Your companies"
 msgstr "내 기업"
 
-#: src/components/dashboard/dashboard-account.tsx
-msgctxt "PlBReU"
-msgid "Log out"
-msgstr "로그아웃"
-
-#: src/components/dashboard/dashboard-account.tsx
-msgctxt "fU-RHj"
-msgid "{name}, account"
-msgstr "{name}님 계정"
-
-#: src/components/dashboard/dashboard-back.tsx
-msgctxt "KeiV4d"
-msgid "Back to {page}"
-msgstr "{page} 화면으로 돌아가기"
-
-#: src/components/dashboard/dashboard-frame.tsx
-msgctxt "ZKtRoA"
-msgid "Skip to content"
-msgstr "본문으로 바로 가기"
-
-#: src/components/dashboard/dashboard-frame.tsx
-msgctxt "JZy6jo"
-msgid "Sidebar"
-msgstr "사이드바"
-
-#: src/components/dashboard/dashboard-frame.tsx
-msgctxt "eOJ4QU"
-msgid "Collapse sidebar"
-msgstr "사이드바 접기"
-
-#: src/components/dashboard/dashboard-frame.tsx
-msgctxt "1JgBls"
-msgid "Expand sidebar"
-msgstr "사이드바 펼치기"
-
 #: src/components/dashboard/dashboard-gate.tsx
 msgctxt "nhM4fA"
 msgid "Log in to manage {company}"
@@ -1968,17 +1933,6 @@ msgstr "함께 집계되는 문제"
 msgctxt "ZfsCPb"
 msgid "Also counts"
 msgstr "함께 집계하는 문제"
-
-#. [other-options] The tab for the dashboard pages a phone's tab bar has no room for.
-#: src/components/dashboard/more-tab.tsx
-msgctxt "I5NMJ8"
-msgid "More"
-msgstr "더 보기"
-
-#: src/components/dashboard/more-tab.tsx
-msgctxt "rbrahO"
-msgid "Close"
-msgstr "닫기"
 
 #. After a large number, on a company's list of people: how many use its page without having shared their name. Their names show here once they do.
 #: src/components/dashboard/no-people.tsx
@@ -2707,12 +2661,6 @@ msgstr "개인정보 처리방침"
 msgctxt "xkr-zo"
 msgid "Terms"
 msgstr "이용약관"
-
-#. At the foot of a company's page: the page is only for adults.
-#: src/components/site-footer.tsx
-msgctxt "pbV587"
-msgid "Adults only"
-msgstr "성인 전용"
 
 #: src/components/site-menu.tsx
 #: src/components/site-palette.tsx

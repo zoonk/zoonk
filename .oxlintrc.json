@@ -365,6 +365,7 @@
       "files": [
         "apps/brands/src/components/home-*.tsx",
         "apps/main/src/components/brands/**/*.tsx",
+        "apps/schools/src/components/site/**/*.tsx",
         "apps/main/src/components/catalog-site/**/*.tsx",
         "apps/main/src/components/marketing/**/*.tsx"
       ],
@@ -506,7 +507,9 @@
         "packages/editor/**/*.tsx",
         "packages/learner-web/**/*.tsx",
         "apps/api/**/*.tsx",
-        "apps/brands/**/*.tsx"
+        "apps/brands/**/*.tsx",
+        "apps/schools/**/*.tsx",
+        "apps/sites/**/*.tsx"
       ],
       "rules": { "zoonk/no-hardcoded-aria-label": "error" }
     },
@@ -519,6 +522,8 @@
         "apps/api/src/**",
         "apps/brands/src/**",
         "apps/main/src/**",
+        "apps/schools/src/**",
+        "apps/sites/src/**",
         "packages/editor/src/**",
         "packages/learner-web/src/**",
         "packages/ai/src/**",
@@ -534,6 +539,8 @@
         "apps/api/src/**",
         "apps/brands/src/**",
         "apps/main/src/**",
+        "apps/schools/src/**",
+        "apps/sites/src/**",
         "packages/editor/src/**",
         "packages/learner-web/src/**",
         "packages/ai/src/**",
@@ -551,6 +558,8 @@
         "apps/api/src/**",
         "apps/brands/src/**",
         "apps/main/src/**",
+        "apps/schools/src/**",
+        "apps/sites/src/**",
         "packages/editor/src/**",
         "packages/learner-web/src/**",
         "apps/playground/src/**"
@@ -577,6 +586,8 @@
         "apps/api/src/**",
         "apps/cli/src/**",
         "apps/main/src/**",
+        "apps/schools/src/**",
+        "apps/sites/src/**",
         "packages/editor/src/**",
         "packages/learner-web/src/**",
         "packages/core/src/**",
@@ -591,6 +602,8 @@
       "files": [
         "apps/brands/**",
         "apps/main/**",
+        "apps/schools/**",
+        "apps/sites/**",
         "packages/editor/**",
         "packages/learner-web/**",
         "apps/api/**",
@@ -613,6 +626,7 @@
       "files": [
         "apps/brands/src/**",
         "apps/main/src/**",
+        "apps/schools/src/**",
         "packages/editor/src/**",
         "packages/learner-web/src/**",
         "apps/admin/src/**",
@@ -664,6 +678,8 @@
     {
       "files": [
         "apps/main/src/**",
+        "apps/schools/src/**",
+        "apps/sites/src/**",
         "packages/editor/src/**",
         "packages/learner-web/src/**",
         "packages/learn/src/**",
@@ -678,6 +694,8 @@
     {
       "files": [
         "apps/main/src/**",
+        "apps/schools/src/**",
+        "apps/sites/src/**",
         "packages/editor/src/**",
         "packages/learner-web/src/**",
         "apps/playground/src/**",

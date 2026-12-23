@@ -1155,6 +1155,97 @@ importers:
         specifier: 'catalog:'
         version: 7.1.2
 
+  apps/schools:
+    dependencies:
+      '@vercel/analytics':
+        specifier: 'catalog:'
+        version: 2.0.1(next@16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+      '@zoonk/auth':
+        specifier: workspace:*
+        version: link:../../packages/auth
+      '@zoonk/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@zoonk/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@zoonk/learn':
+        specifier: workspace:*
+        version: link:../../packages/learn
+      '@zoonk/learner-web':
+        specifier: workspace:*
+        version: link:../../packages/learner-web
+      '@zoonk/page-markdown':
+        specifier: workspace:*
+        version: link:../../packages/page-markdown
+      '@zoonk/player':
+        specifier: workspace:*
+        version: link:../../packages/player
+      '@zoonk/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      '@zoonk/utils':
+        specifier: workspace:*
+        version: link:../../packages/utils
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.94.0(@types/react@19.3.4)(react@19.3.1)
+      next:
+        specifier: 'catalog:'
+        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      next-intl:
+        specifier: 'catalog:'
+        version: 4.17.4(@swc/helpers@0.5.24)(@types/react@19.3.4)(next@16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+      server-only:
+        specifier: 'catalog:'
+        version: 0.0.1
+      translation-resilience:
+        specifier: 'catalog:'
+        version: 0.5.0
+    devDependencies:
+      '@sentry/nextjs':
+        specifier: 'catalog:'
+        version: 11.28.0(next@16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(webpack@5.114.1(@swc/core@1.16.30(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12)))
+      '@tailwindcss/turbopack':
+        specifier: 'catalog:'
+        version: 4.3.5
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.12
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+      '@zoonk/e2e':
+        specifier: workspace:*
+        version: link:../../packages/e2e
+      '@zoonk/i18n':
+        specifier: workspace:*
+        version: link:../../packages/i18n
+      '@zoonk/tsconfig':
+        specifier: workspace:*
+        version: link:../../packages/tsconfig
+      raw-loader:
+        specifier: 'catalog:'
+        version: 4.0.2(webpack@5.114.1(@swc/core@1.16.30(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12)))
+      tsx:
+        specifier: 'catalog:'
+        version: 4.23.16
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0(@napi-rs/canvas@1.2.1)(@noble/hashes@2.5.1))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
+
   apps/sites:
     dependencies:
       '@zoonk/auth':

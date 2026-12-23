@@ -61,22 +61,24 @@ function planSubjectsRewrite(routeBase: string) {
   };
 }
 
-type LearnerApp = Parameters<typeof getBuildCatalogs>[0]["app"] & ("main" | "sites");
+type LearnerApp = Parameters<typeof getBuildCatalogs>[0]["app"] & ("main" | "schools" | "sites");
 
 /**
  * What a Next.js app needs to serve the learner's screens, for it to extend with what's its own.
  * `apiOnOwnOrigin` sends the browser's API calls to the app's own `/v1`, for one that serves domains
- * the API doesn't take requests from. `routeBase` is what its routes start with before the language, such as `/:host`.
+ * the API doesn't take requests from. `camera` lets the app's own pages ask for it. `routeBase` is what its routes start with before the language, such as `/:host`.
  *
  * @public
  */
 export function createLearnerNextConfig({
   apiOnOwnOrigin = false,
   app,
+  camera = false,
   routeBase = "",
 }: {
   apiOnOwnOrigin?: boolean;
   app: LearnerApp;
+  camera?: boolean;
   routeBase?: string;
 }) {
   const catalogs = getBuildCatalogs({ app, e2e: isE2E });
@@ -98,7 +100,7 @@ export function createLearnerNextConfig({
       typedEnv: true,
       ...localNextBuildExperimental(),
     },
-    headers: getPublicAppSecurityHeaders,
+    headers: () => getPublicAppSecurityHeaders({ camera }),
     images: {
       minimumCacheTTL: 60 * 60 * 24 * CACHE_IMAGE_DAYS,
       remotePatterns: PUBLIC_IMAGE_HOSTS.map((host) => new URL(`https://${host}/**`)),

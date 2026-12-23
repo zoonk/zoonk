@@ -57,7 +57,7 @@ function FollowAgreement({
             {t({
               description:
                 "Asked once, before someone first follows a company: what the company will see about them.",
-              message: "{brand} sees your name and email. Adults only.",
+              message: "{brand} sees your name and email.",
               values: { brand: brand.name },
             })}
           </AlertDialogDescription>

@@ -23,6 +23,13 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
+const PRODUCTION_DOMAINS: Record<string, string> = {
+  "admin-project": "admin.zoonk.com",
+  "api-project": "api.zoonk.com",
+  "main-project": "www.zoonk.com",
+  "sites-project": "sites.zoonk.app",
+};
+
 function serve(domains: Record<string, Served>): Record<string, unknown> {
   const boundaries: Record<string, unknown> = {};
 
@@ -37,11 +44,11 @@ function serve(domains: Record<string, Served>): Record<string, unknown> {
       return Promise.resolve(Response.json({}));
     }
 
-    if (target === "sites-project") {
+    if (url.pathname.startsWith("/v9/projects/")) {
+      const domain = PRODUCTION_DOMAINS[target] ?? "";
+
       return Promise.resolve(
-        Response.json({
-          targets: { production: domains["sites.zoonk.app"] ? { id: "sites" } : null },
-        }),
+        Response.json({ targets: { production: domains[domain] ? { id: target } : null } }),
       );
     }
 
@@ -87,6 +94,17 @@ describe(prepareProductionMigration, () => {
 
     await expect(prepareProductionMigration()).rejects.toThrow(/main v2\.3\.8-sha/u);
     expect(boundaries).toStrictEqual({});
+  });
+
+  it("leaves out an app before its first release, which has no open tab", async () => {
+    const boundaries = serve({
+      "api.zoonk.com": { createdAt: 2, sha: RUNNING },
+      "www.zoonk.com": { createdAt: 1, sha: RUNNING },
+    });
+
+    await prepareProductionMigration();
+
+    expect(Object.keys(boundaries).toSorted()).toStrictEqual(["api-project", "main-project"]);
   });
 
   it("lets a release run again after only some of its apps went live", async () => {
