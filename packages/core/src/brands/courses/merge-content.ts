@@ -27,11 +27,27 @@ export function isSameContent(left: JsonObject, right: JsonObject): boolean {
   return isSame(left, right);
 }
 
-/** Which rows a list has: another set of them, or another right answer, is one change to the list. */
-function shapeOf(list: readonly Value[]): string {
+type Row = JsonObject & { id: string };
+
+/** The rows of a list by id, or null when any lacks one, so only its place tells it apart. */
+function rowsById(list: readonly Value[]): Map<string, Row> | null {
+  const rows = list.filter(
+    (entry): entry is Row => isJsonObject(entry) && typeof entry.id === "string",
+  );
+
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  return byId.size === list.length ? byId : null;
+}
+
+const MARKS = ["isCorrect", "isStrong"];
+
+/** Which rows someone picks to be right. Another one is a change of the list, not of two rows. */
+function marksOf(list: readonly Value[]): string {
   return JSON.stringify(
-    list.map((entry) =>
-      isJsonObject(entry) ? [entry.id ?? null, entry.isCorrect ?? null, entry.isStrong ?? null] : 0,
+    list.flatMap((entry, index) =>
+      isJsonObject(entry) && MARKS.some((mark) => entry[mark] === true)
+        ? [entry.id ?? index]
+        : [],
     ),
   );
 }
@@ -74,30 +90,129 @@ function mergeValue({ mine, path, theirs, was }: Sides): Merged<Value> {
     };
   }
 
-  if (
-    Array.isArray(mine) &&
-    Array.isArray(theirs) &&
-    Array.isArray(was) &&
-    shapeOf(theirs) === shapeOf(was) &&
-    mine.length === was.length
-  ) {
-    const entries = mergeEntries({
-      keys: mine.map((_, index) => String(index)),
-      path,
-      read: (key) => ({
-        mine: mine[Number(key)],
-        theirs: theirs[Number(key)],
-        was: was[Number(key)],
-      }),
-    });
-
-    return {
-      conflicts: entries.flatMap(([, merged]) => merged.conflicts),
-      content: entries.flatMap(([, { content }]) => (content === undefined ? [] : [content])),
-    };
+  if (Array.isArray(mine) && Array.isArray(theirs) && Array.isArray(was)) {
+    return mergeLists({ mine, path, theirs, was });
   }
 
   return { conflicts: [path], content: mine };
+}
+
+type Lists = Record<"mine" | "theirs" | "was", Value[]> & { path: string[] };
+
+function join(rows: readonly Merged<Value>[]): Merged<Value> {
+  return {
+    conflicts: rows.flatMap(({ conflicts }) => conflicts),
+    content: rows.flatMap(({ content }) => (content === undefined ? [] : [content])),
+  };
+}
+
+function mergeLists(lists: Lists): Merged<Value> {
+  const { mine, path, theirs, was } = lists;
+  const [base, my, their] = [was, mine, theirs].map((list) => rowsById(list));
+  const marks = [was, mine, theirs].map((list) => marksOf(list));
+
+  // Joined row by row, two people picking another right answer would leave two right ones.
+  if (marks[0] !== marks[1] && marks[0] !== marks[2] && marks[1] !== marks[2]) {
+    return { conflicts: [path], content: mine };
+  }
+
+  return base && my && their ? mergeRows({ base, my, path, their }) : mergePlaces(lists);
+}
+
+/** Each row stays itself wherever someone moved it, and one person's rows are the list. */
+function mergeRows({
+  base,
+  my,
+  path,
+  their,
+}: Record<"base" | "my" | "their", ReadonlyMap<string, Row>> & {
+  path: string[];
+}): Merged<Value> {
+  const [was, is, now] = [base, my, their].map((rows) => [...rows.keys()].join("\n"));
+  const [lead, other] = is === was ? [their, my] : [my, their];
+
+  const isBothMoved = is !== was && now !== was && is !== now;
+
+  // Someone else wrote in a row that's gone from the list.
+  const isLost = [...base].some(([id, row]) => !lead.has(id) && !isSame(other.get(id), row));
+
+  if (isBothMoved || (isLost && is !== now)) {
+    return { conflicts: [path], content: [...my.values()] };
+  }
+
+  return join(
+    [...lead].map(([id, row], index) =>
+      base.has(id) || is === now
+        ? mergeValue({
+            mine: my.get(id),
+            path: [...path, String(index)],
+            theirs: their.get(id),
+            was: base.get(id),
+          })
+        : { conflicts: [], content: row },
+    ),
+  );
+}
+
+/** Where the texts of `left` aren't those of `right`. */
+function listDifferences(left: Value, right: Value, path: string[]): string[][] {
+  if (isSame(left, right)) {
+    return [];
+  }
+
+  return isJsonObject(left) && isJsonObject(right)
+    ? [...new Set([...Object.keys(left), ...Object.keys(right)])].flatMap((key) =>
+        listDifferences(left[key], right[key], [...path, key]),
+      )
+    : [path];
+}
+
+/**
+ * A row without an id that both changed can be another row by now, one of them deleted or moved, so
+ * nothing of theirs goes into mine.
+ */
+function mergePlaces({ mine, path, theirs, was }: Lists): Merged<Value> {
+  if (mine.length !== was.length || theirs.length !== was.length) {
+    return { conflicts: [path], content: mine };
+  }
+
+  return join(
+    mine.map((row, index) => {
+      const [now, before] = [theirs[index], was[index]];
+
+      if (isSame(row, before) || isSame(row, now)) {
+        return { conflicts: [], content: now };
+      }
+
+      return {
+        conflicts: listDifferences(now, before, [...path, String(index)]),
+        content: row,
+      };
+    }),
+  );
+}
+
+function listIds(value: Value): string[] {
+  if (Array.isArray(value)) {
+    return value.flatMap((entry) => listIds(entry));
+  }
+
+  return isJsonObject(value)
+    ? Object.entries(value).flatMap(([key, entry]) =>
+        key === "id" && typeof entry === "string" ? [entry] : listIds(entry),
+      )
+    : [];
+}
+
+/** Where `value` names one of `gone`, such as the step with the mistake once it was deleted. */
+function findNamed(value: Value, gone: ReadonlySet<string>, path: string[]): string[][] {
+  if (typeof value === "string") {
+    return gone.has(value) ? [path] : [];
+  }
+
+  return typeof value === "object" && value !== null
+    ? Object.entries(value).flatMap(([key, entry]) => findNamed(entry, gone, [...path, key]))
+    : [];
 }
 
 /**
@@ -114,5 +229,13 @@ export function mergeContent({
   was: JsonObject;
 }): Merged {
   const { conflicts, content } = mergeValue({ mine, path: [], theirs, was });
-  return { conflicts, content: isJsonObject(content) ? content : mine };
+
+  if (!isJsonObject(content)) {
+    return { conflicts, content: mine };
+  }
+
+  const isMixed = !isSame(content, mine) && !isSame(content, theirs);
+  const left = new Set(listIds(content));
+  const gone = new Set(listIds(was).filter((id) => !left.has(id)));
+  return { conflicts: [...conflicts, ...(isMixed ? findNamed(content, gone, []) : [])], content };
 }
