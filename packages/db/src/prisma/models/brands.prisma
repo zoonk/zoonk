@@ -354,6 +354,13 @@ model BrandPeriod {
   endsAt         DateTime          @map("ends_at")
   reservedMicros BigInt            @default(0) @map("reserved_micros")
   settledMicros  BigInt            @default(0) @map("settled_micros")
+  /// What it's billed in, and what a dollar was in it the day the month opened, so every page and the invoice
+  /// turn AI's dollars into the same number. Null: dollars.
+  currency       String?           @db.VarChar(3)
+  usdRate        Decimal?          @map("usd_rate") @db.Decimal(18, 8)
+  /// The price of a person that month, in its currency's cents: copied as it opens from what was agreed at
+  /// checkout or in the contract. Null where people aren't what's paid for.
+  personCents    Int?              @map("person_cents")
   /// When nothing more could be added to it.
   closedAt       DateTime?         @map("closed_at")
   /// When its invoice matched it and was sent, or it turned out to owe nothing.
@@ -408,6 +415,8 @@ model BrandHold {
   settledMicros  Int?              @map("settled_micros")
   /// When the work ended and gave back what it didn't use. A late call still adds to the bill.
   settledAt      DateTime?         @map("settled_at")
+  /// What a law or a date asks for: admitted on a full limit, and billed above it.
+  mustStart      Boolean           @default(false) @map("must_start")
   createdAt      DateTime          @default(now()) @map("created_at")
   drafts         OnboardingDraft[]
 
@@ -420,25 +429,48 @@ model BrandHold {
 enum BrandChargeKind {
   ai
   lesson
+  /// A month's people, by the day. Never inside the limit on AI.
+  people
+}
+
+/// What AI was for, on the bill of a company that trains its people.
+enum BrandChargeWork {
+  newLesson @map("new_lesson")
+  practice
+  help
 }
 
 /// One line of a company's bill, never changed once written, so it never says whose work it was.
 /// `sourceKey` is the AI call's run, or the hold of a first finish.
 model BrandCharge {
-  id             String          @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  organizationId String          @map("organization_id") @db.Uuid
+  id             String           @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String           @map("organization_id") @db.Uuid
   kind           BrandChargeKind
-  sourceKey      String          @map("source_key")
-  periodId       String          @map("period_id") @db.Uuid
-  period         BrandPeriod     @relation(fields: [periodId], references: [id], onDelete: Restrict)
-  amountMicros   Int             @map("amount_micros")
-  lessonId       String?         @map("lesson_id") @db.Uuid
-  occurredAt     DateTime        @map("occurred_at")
-  createdAt      DateTime        @default(now()) @map("created_at")
+  /// Null for a public page's company, whose bill doesn't say.
+  work           BrandChargeWork?
+  sourceKey      String           @map("source_key")
+  periodId       String           @map("period_id") @db.Uuid
+  period         BrandPeriod      @relation(fields: [periodId], references: [id], onDelete: Restrict)
+  amountMicros   Int              @map("amount_micros")
+  lessonId       String?          @map("lesson_id") @db.Uuid
+  occurredAt     DateTime         @map("occurred_at")
+  createdAt      DateTime         @default(now()) @map("created_at")
 
   @@unique([organizationId, kind, sourceKey], name: "organizationKindSource")
   @@index([periodId, kind])
   @@map("brand_charges")
+}
+
+/// What a dollar was that day, from a central bank's public file. A month copies the newest when it opens.
+model ExchangeRate {
+  currency  String   @db.VarChar(3)
+  day       DateTime @db.Date
+  /// How much of `currency` one dollar was.
+  rate      Decimal  @db.Decimal(18, 8)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@id([currency, day], name: "currencyDay")
+  @@map("exchange_rates")
 }
 
 /// What guests' AI on one company's site cost Zoonk that day.

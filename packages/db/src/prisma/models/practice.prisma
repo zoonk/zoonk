@@ -1,0 +1,164 @@
+// What a person did inside something a company gave, and everything they practiced. It's theirs: these hang from
+// the account, go with it, and carry the company as a plain id, so a stay that ended closes them and two
+// companies never mix. No relation leads from here to a company's table.
+
+enum PracticeChannel {
+  phone
+  chat
+  /// Two people, two phones. No words are kept.
+  colleague
+}
+
+enum PracticeEnding {
+  /// The other person left, because of how it went or because they were done.
+  theyLeft   @map("they_left")
+  /// The person ended it.
+  personLeft @map("person_left")
+  /// Somebody said they were in danger, so it stopped and showed where to get help. Nobody is told.
+  danger
+  /// Nobody came back to it.
+  dropped
+}
+
+/// Where somebody is in one lesson of something given, or of a course they opened by themselves.
+model TeamsOwnPart {
+  id             String           @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String           @map("organization_id") @db.Uuid
+  userId         String           @map("user_id") @db.Uuid
+  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// A plain id. Null when nobody gave it: the company isn't told.
+  workId         String?          @map("work_id") @db.Uuid
+  trainingId     String           @map("training_id") @db.Uuid
+  /// What they read it in, fixed at the start.
+  language       String           @db.VarChar(10)
+  position       Int              @db.SmallInt
+  /// A plain id, and the version they started, which stays playable while it's pinned.
+  lessonId       String           @map("lesson_id") @db.Uuid
+  lessonVersion  Int              @map("lesson_version")
+  /// The last lesson of a course with a mark.
+  isCheck        Boolean          @default(false) @map("is_check")
+  /// It isn't needed to finish, such as a lesson about what a practice showed.
+  isOptional     Boolean          @default(false) @map("is_optional")
+  /// The furthest screen, what they revealed there and what they wrote and haven't sent, so any device opens on
+  /// it: core's `LessonPlace`. Null before the second screen.
+  place          Json?
+  /// Counted by our server between two signs of life, for a law that fixes the time.
+  seconds        Int              @default(0)
+  lastSeenAt     DateTime?        @map("last_seen_at")
+  /// Of a check. The company never sees it.
+  tries          Int              @default(0) @db.SmallInt
+  doneAt         DateTime?        @map("done_at")
+  /// The exact words they were shown, for the proof.
+  textHash       String?          @map("text_hash")
+  /// Whether the course helped, on its last part. The company sees a step for five people or more.
+  helped         Boolean?
+  createdAt      DateTime         @default(now()) @map("created_at")
+  updatedAt      DateTime         @default(now()) @updatedAt @map("updated_at")
+  answers        TeamsOwnAnswer[]
+
+  @@unique([userId, workId, position], map: "teams_own_parts_work_key", where: raw("work_id IS NOT NULL"))
+  @@unique([userId, organizationId, trainingId, position], map: "teams_own_parts_alone_key", where: raw("work_id IS NULL"))
+  @@index([organizationId])
+  @@index([workId])
+  @@index([lessonId, lessonVersion])
+  @@map("teams_own_parts")
+}
+
+/// One answer in a lesson something given or opened alone.
+model TeamsOwnAnswer {
+  /// Made by the device, so sending it twice saves it once.
+  id             String       @id @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  userId         String       @map("user_id") @db.Uuid
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  partId         String       @map("part_id") @db.Uuid
+  part           TeamsOwnPart @relation(fields: [partId], references: [id], onDelete: Cascade)
+  /// The screen it answers. A plain id.
+  stepId         String       @map("step_id") @db.Uuid
+  answer         Json
+  /// From 0 to 1. Null when nothing could mark it, so it counts as answered.
+  score          Float?
+  /// Which try of a check it belongs to, from 1.
+  try            Int          @default(1) @db.SmallInt
+  /// It came back in Today on a later day, after they missed it.
+  isReturn       Boolean      @default(false) @map("is_return")
+  createdAt      DateTime     @default(now()) @map("created_at")
+
+  @@index([partId, stepId])
+  @@index([userId, organizationId, createdAt])
+  @@index([organizationId])
+  @@map("teams_own_answers")
+}
+
+/// One practice. A visitor's carries the id of Zoonk's own company.
+model PracticeRun {
+  id             String          @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String          @map("organization_id") @db.Uuid
+  userId         String          @map("user_id") @db.Uuid
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// A plain id. Null for one of their own, which nobody at the company can tell exists.
+  situationId    String?         @map("situation_id") @db.Uuid
+  /// A plain id: what it was given with. Null when they picked it.
+  workId         String?         @map("work_id") @db.Uuid
+  /// The money set aside for it. Null with a colleague, or while it's free.
+  holdId         String?         @map("hold_id") @db.Uuid
+  channel        PracticeChannel
+  /// The page about the other person as it was, with this time's secret and limit.
+  page           Json
+  /// Where it is now, as core's rules moved it. The model never decides it.
+  mood           Int             @default(0) @db.SmallInt
+  endedAt        DateTime?       @map("ended_at")
+  ending         PracticeEnding?
+  /// The marks with their own words, the moment it turned and the one thing to try.
+  result         Json?
+  /// The one it goes back into, and the line it goes on from.
+  copiedFromId   String?         @map("copied_from_id") @db.Uuid
+  copiedFrom     PracticeRun?    @relation("Copies", fields: [copiedFromId], references: [id], onDelete: SetNull)
+  copiedFromLine Int?            @map("copied_from_line")
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @default(now()) @updatedAt @map("updated_at")
+  copies         PracticeRun[]   @relation("Copies")
+  lines          PracticeLine[]
+
+  @@index([userId, organizationId, createdAt])
+  @@index([organizationId])
+  @@index([workId])
+  @@index([situationId])
+  @@index([copiedFromId])
+  @@index([createdAt], map: "practice_runs_open_idx", where: raw("ended_at IS NULL"))
+  @@map("practice_runs")
+}
+
+enum PracticeSide {
+  person
+  other
+}
+
+/// One line of a practice. It goes after 30 days.
+model PracticeLine {
+  id             String       @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  userId         String       @map("user_id") @db.Uuid
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  runId          String       @map("run_id") @db.Uuid
+  run            PracticeRun  @relation(fields: [runId], references: [id], onDelete: Cascade)
+  position       Int          @db.SmallInt
+  /// Made by the device, so a line sent twice is heard once. Null for the other side's.
+  requestId      String?      @map("request_id") @db.Uuid
+  side           PracticeSide
+  words          String
+  /// After it, so a practice can go on from any line.
+  mood           Int          @db.SmallInt
+  /// What the person did in it, such as asked, offered or promised, each with the words that show it.
+  marks          Json?
+  /// "I didn't say that": it counts for nothing.
+  isDropped      Boolean      @default(false) @map("is_dropped")
+  createdAt      DateTime     @default(now()) @map("created_at")
+
+  @@unique([runId, position], name: "runPosition")
+  @@unique([runId, requestId], name: "runRequest")
+  @@index([userId, organizationId])
+  @@index([organizationId])
+  @@index([createdAt])
+  @@map("practice_lines")
+}
