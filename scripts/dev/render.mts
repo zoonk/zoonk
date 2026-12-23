@@ -133,7 +133,7 @@ async function runRender(): Promise<void> {
     process.stderr.write("Waiting for a turn: other renders are on the GPU.\n");
   }
 
-  await line.wait((ahead) => canRender({ ahead, task }));
+  await line.waitSeconds((ahead) => canRender({ ahead, task }));
   const watch = process.platform === "darwin" ? stopOnGpuError() : undefined;
 
   try {

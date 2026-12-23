@@ -16,6 +16,7 @@ test.each([
   "git -c user.name=a commit --amend",
   "git --no-pager -C apps/main add .",
   "git commit -m 'fix' --amend",
+  "git commit -m \"don't\" --amend -m 'two words'",
   "git commit --no-verify -m 'fix'",
   "gh pr merge 42 --squash",
   "git push --force origin main",

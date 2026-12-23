@@ -76,8 +76,7 @@ export function joinLine({ directory, label }: { directory: string; label?: stri
       rmSync(path, { force: true });
     },
     ticket,
-    /** Waits until `canStart` accepts the tickets ahead, and returns the seconds that took. */
-    async wait(canStart: (ahead: string[]) => boolean): Promise<number> {
+    async waitSeconds(canStart: (ahead: string[]) => boolean): Promise<number> {
       const started = performance.now();
 
       const isTurn = () => {

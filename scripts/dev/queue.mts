@@ -188,7 +188,7 @@ export async function waitForTurn({
     process.stderr.write(`Waiting for a turn: ${ahead} jobs ahead, ${queueSlots} run at once.\n`);
   }
 
-  state.waited = await line.wait((tickets) => tickets.length < queueSlots);
+  state.waited = await line.waitSeconds((tickets) => tickets.length < queueSlots);
   state.grantedAt = performance.now();
 
   return {

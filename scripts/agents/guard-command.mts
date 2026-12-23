@@ -82,12 +82,13 @@ function unquoteWords(command: string): string {
 }
 
 function decidesDeployment(command: string): boolean {
-  const joined = unquoteWords(command.replaceAll("\\\n", " "));
+  const typed = command.replaceAll("\\\n", " ");
 
-  if (!API_TOOL.test(withoutQuotedText(joined))) {
+  if (!API_TOOL.test(withoutQuotedText(typed))) {
     return false;
   }
 
+  const joined = unquoteWords(typed);
   const calls = (joined.match(API_CALL) ?? []).map((call) => call.replaceAll(/['"]/gu, ""));
 
   // A GraphQL query can reach the call from a variable, a pipe or a heredoc.
@@ -106,15 +107,21 @@ const OUTSIDE_TASK = /(?:^|[\s;&|(])ZOONK_FIND_OUTSIDE_TASK=1\s/u;
 const IN_TASK_FIND =
   "This checkout holds a task's commits, so check the find against the task first. A find that shares the task's cause, fix or the scope the user asked for, or that its outcome needs (more of the same problem, an eval to build, a comparison to run, drift), is part of the task: do it in this PR, and ask in the handoff for any step that waits on the user, such as a blind read. A bigger job, a fix of its own or a wait on the owner doesn't make it a separate issue (AGENTS.md, Scope and completion). A find outside the task goes to its own thread, which fixes it or files it; to file one from here (a screen-coverage finding, or one the user asked you to file), run `ZOONK_FIND_OUTSIDE_TASK=1 gh issue create …`.";
 
-/** Quoted strings and heredoc bodies are data, such as a commit message that names a flag. */
+/**
+ * Quoted strings and heredoc bodies are data, such as a commit message that names a flag. A quoted
+ * plain word is code: the shell runs `"git"` as `git`.
+ */
 function withoutQuotedText(command: string): string {
   return command
     .replaceAll(/<<-?\s*['"]?(?<tag>\w+)['"]?\n[^]*?\n\s*\k<tag>(?=\n|$)/gu, "")
-    .replaceAll(/'[^']*'|"(?:\\.|[^"\\])*"/gu, '""');
+    .replaceAll(/'[^']*'|"(?:\\.|[^"\\])*"/gu, (quoted) => {
+      const text = quoted.slice(1, -1);
+      return /^[^'"\\\s;&|]+$/u.test(text) ? text : '""';
+    });
 }
 
 export function blockedReason(command: string): string | null {
-  const code = withoutQuotedText(unquoteWords(command.replaceAll("\\\n", " ")));
+  const code = withoutQuotedText(command.replaceAll("\\\n", " "));
 
   return (
     RULES.find(({ pattern }) => pattern.test(code))?.reason ??
@@ -131,7 +138,7 @@ export function issueReason(
   { command, repo = "", tool }: { command: string; repo?: string; tool: string },
   holdsTask: () => boolean,
 ): string | null {
-  const code = withoutQuotedText(unquoteWords(command));
+  const code = withoutQuotedText(command);
 
   const files = tool.endsWith("create_issue")
     ? repo === "" || repo.endsWith("zoonk/zoonk")
