@@ -293,15 +293,22 @@ describe(generateLanguageAudio, () => {
     );
   });
 
-  it("fails a look-alike word every model read the English way, to voice it again later", async () => {
+  it("plays the clip the fewest listens heard the English way when every clip was vetoed", async () => {
     writeWordIpaMock.mockResolvedValue(wordIpa({ englishIpa: "neɪm", ipa: "ˈnaːmə" }));
-    checkWordPronunciationMock.mockResolvedValue(heardAs("unclear"));
+
+    checkWordPronunciationMock
+      .mockResolvedValueOnce(heardAs("english"))
+      .mockResolvedValueOnce(heardAs("unclear"))
+      .mockResolvedValueOnce(heardAs("native"))
+      .mockResolvedValueOnce(heardAs("english"))
+      .mockResolvedValue(heardAs("english"));
 
     const result = await generateLanguageAudio({ language: "de", text: "Name" });
 
-    expect(result.data).toBeNull();
-    expect(result.error?.message).toContain("didn't read the word with its language's sounds");
-    expect(result.error?.message).not.toContain("Name");
+    expect(result.error).toBeNull();
+    expect(requestedModels()).toStrictEqual([FLASH, FLASH, FLASH]);
+    expect(result.data?.provenance).toBe(captured()[1]?.provenance);
+    expect(logged()).toContain("didn't read the word with its language's sounds");
     expect(logged()).not.toMatch(/Name|naːmə/u);
   });
 

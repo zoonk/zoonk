@@ -6,7 +6,13 @@ import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { type TaskProvenance } from "../../provenance/task-provenance";
 import { type ClipAddition, hearClipEnding } from "./hear-clip-ending";
 import { hearClipReading } from "./hear-clip-reading";
-import { PRONUNCIATION_LISTENS, isClipAddition, judgeClip } from "./judge-clip";
+import {
+  type ClipHearing,
+  PRONUNCIATION_LISTENS,
+  isClipAddition,
+  judgeClip,
+  pickFallbackClip,
+} from "./judge-clip";
 import { type ClipVoicingPlan, planClipVoicing } from "./plan-clip-voicing";
 import { type SpeechModelName } from "./speech-models";
 import {
@@ -29,9 +35,11 @@ function addedReason({ added, model }: { added: ClipAddition; model: string }): 
   return `${model} added ${added} to the clip`;
 }
 
+type Unkept = ClipHearing & { clip: VoicedClip; reason: string };
+
 type Outcome =
   | { clip: VoicedClip; status: "kept" }
-  | { added: ClipAddition; clip: VoicedClip; status: "added" }
+  | (Unkept & { status: "unkept" })
   | { reason: string; status: "failed" };
 
 async function voiceAndHear({
@@ -84,42 +92,46 @@ async function voiceAndHear({
 
   const verdict = judgeClip({ ending, readings });
 
-  if (verdict === "veto") {
-    return { reason: vetoReason(model), status: "failed" };
+  if (verdict === "keep") {
+    return { clip: voicing.clip, status: "kept" };
   }
 
-  if (verdict === "added" && isClipAddition(ending)) {
-    return { added: ending, clip: voicing.clip, status: "added" };
-  }
+  const reason =
+    verdict === "added" && isClipAddition(ending)
+      ? addedReason({ added: ending, model })
+      : vetoReason(model);
 
-  return { clip: voicing.clip, status: "kept" };
+  return { clip: voicing.clip, ending, readings, reason, status: "unkept" };
 }
 
 /**
- * Walks the models in order. When every model adds to its clip, the first such clip is kept, so a
- * checker's false alarm never leaves a word silent. When none voices it, the error names each
- * model's failure, since the last one alone reads like that model's fault.
+ * Walks the models in order. When no clip passes its checks, the best one is kept
+ * ({@link pickFallbackClip}), so a checker's false alarm never leaves a word silent. When none
+ * voices it, the error names each model's failure, since the last one alone reads like that model's
+ * fault.
  */
 async function voiceWithFallback({
   failures = [],
-  firstAdded,
   models,
+  unkept = [],
   ...input
 }: Omit<Parameters<typeof voiceAndHear>[0], "model"> & {
   failures?: readonly string[];
-  firstAdded?: Extract<Outcome, { status: "added" }>;
   models: readonly SpeechModelName[];
+  unkept?: readonly Unkept[];
 }): Promise<VoicedClip> {
   const [model, ...remainingModels] = models;
 
   if (!model) {
-    if (firstAdded) {
+    const fallback = pickFallbackClip(unkept);
+
+    if (fallback) {
       logWarning(
-        "Every speech model added to its clip; keeping the first:",
-        addedReason({ added: firstAdded.added, model: firstAdded.clip.provenance.model }),
+        "No speech model's clip passed its checks; keeping the best:",
+        failures.join("; "),
       );
 
-      return firstAdded.clip;
+      return fallback;
     }
 
     throw new Error(`Every speech model failed: ${failures.join("; ") || "none to try"}`);
@@ -133,12 +145,9 @@ async function voiceWithFallback({
 
   return voiceWithFallback({
     ...input,
-    failures: [
-      ...failures,
-      `${model}: ${outcome.status === "added" ? addedReason({ added: outcome.added, model }) : outcome.reason}`,
-    ],
-    firstAdded: firstAdded ?? (outcome.status === "added" ? outcome : undefined),
+    failures: [...failures, `${model}: ${outcome.reason}`],
     models: remainingModels,
+    unkept: outcome.status === "unkept" ? [...unkept, outcome] : unkept,
   });
 }
 

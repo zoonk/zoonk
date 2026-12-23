@@ -1,5 +1,9 @@
-import { type ClipEnding } from "@zoonk/ai/tasks/audio/hear-clip-ending";
-import { PRONUNCIATION_LISTENS, judgeClip } from "@zoonk/ai/tasks/audio/judge-clip";
+import {
+  type ClipHearing,
+  PRONUNCIATION_LISTENS,
+  judgeClip,
+  pickFallbackClip,
+} from "@zoonk/ai/tasks/audio/judge-clip";
 import { type WordReading } from "@zoonk/ai/tasks/audio/language-audio-prompt";
 import {
   type ClipAnalytics,
@@ -32,12 +36,12 @@ export type VoiceClipInput = {
 };
 
 /**
- * `added`: every voicing said more than its text, and this one, the first, still beats no clip.
+ * `passed`: false when no clip passed its checks and this one still beats none.
  * `unvoiceable`: every voice answered and every clip was unusable, so another run would pay for
  * the same; callers record it.
  */
 export type VoiceClipResult =
-  | { candidate: ClipCandidate; ending: "added" | "clean" | "unchecked"; status: "voiced" }
+  | { candidate: ClipCandidate; passed: boolean; status: "voiced" }
   | { status: "unvoiceable" };
 
 async function keepOnly(voiced: readonly ClipCandidate[], kept: ClipCandidate | null) {
@@ -48,11 +52,7 @@ async function keepOnly(voiced: readonly ClipCandidate[], kept: ClipCandidate | 
   }
 }
 
-type Heard = {
-  candidate: ClipCandidate;
-  ending: ClipEnding;
-  verdict: ReturnType<typeof judgeClip>;
-};
+type Heard = ClipHearing & { clip: ClipCandidate; verdict: ReturnType<typeof judgeClip> };
 
 type Plan = Awaited<ReturnType<typeof planClipStep>>;
 
@@ -66,10 +66,13 @@ type Clip = {
 
 type Context = Pick<VoiceClipInput, "strictEnding" | "usage"> & { clip: Clip; plan: Plan };
 
-/** `voiced` is every clip stored so far, shared so a failure can still delete them. */
+/**
+ * `voiced` is every clip stored so far, shared so a failure can still delete them. `unkept` holds
+ * the clips that may still beat none.
+ */
 type Walk = {
-  firstAdded: ClipCandidate | null;
-  kept: Heard | null;
+  kept: ClipCandidate | null;
+  unkept: readonly Heard[];
   unreachable: boolean;
   voiced: ClipCandidate[];
 };
@@ -92,7 +95,7 @@ async function hear(
     ),
   ]);
 
-  return { candidate, ending, verdict: judgeClip({ ending, readings }) };
+  return { clip: candidate, ending, readings, verdict: judgeClip({ ending, readings }) };
 }
 
 /** Each model voices only after the one before it failed: the next model is the retry. */
@@ -124,24 +127,30 @@ async function walkModels(
   walk.voiced.push(voicing.candidate);
   const heard = await hear(context, voicing.candidate);
 
+  if (heard.verdict === "keep") {
+    return { ...walk, kept: heard.clip };
+  }
+
+  // A homograph's clip that said the other meaning says another word, not the word with an accent.
+  const beatsNone = heard.verdict === "added" || !clip.reading;
+
   return walkModels(context, rest, {
     ...walk,
-    firstAdded: walk.firstAdded ?? (heard.verdict === "added" ? heard.candidate : null),
-    kept: heard.verdict === "keep" ? heard : null,
+    unkept: beatsNone ? [...walk.unkept, heard] : walk.unkept,
   });
 }
 
 /**
- * A clip whose only fault is saying more than its text still beats none, unless the caller already
- * has a clip and needs a clean one: then a voice that couldn't be reached may still give it one, so
- * the caller tries again later instead of settling.
+ * A clip that failed its checks still beats none, unless the caller already has a clip and needs a
+ * clean one: then a voice that couldn't be reached may still give it one, so the caller tries again
+ * later instead of settling.
  */
 function keptClip(walk: Walk, strictEnding: boolean): ClipCandidate | null {
   if (walk.kept) {
-    return walk.kept.candidate;
+    return walk.kept;
   }
 
-  return strictEnding && walk.unreachable ? null : walk.firstAdded;
+  return strictEnding && walk.unreachable ? null : pickFallbackClip(walk.unkept);
 }
 
 /** Deletes every clip but the one returned. */
@@ -149,13 +158,8 @@ async function settle(walk: Walk, strictEnding: boolean): Promise<VoiceClipResul
   const kept = keptClip(walk, strictEnding);
   await keepOnly(walk.voiced, kept);
 
-  if (walk.kept) {
-    const { candidate, ending } = walk.kept;
-    return { candidate, ending: ending === "unchecked" ? "unchecked" : "clean", status: "voiced" };
-  }
-
   if (kept) {
-    return { candidate: kept, ending: "added", status: "voiced" };
+    return { candidate: kept, passed: kept === walk.kept, status: "voiced" };
   }
 
   if (walk.unreachable) {
@@ -199,7 +203,7 @@ export async function voiceClip({
 
   const context = { clip, plan, strictEnding, usage };
   const voiced: ClipCandidate[] = [];
-  const start = { firstAdded: null, kept: null, unreachable: false, voiced };
+  const start = { kept: null, unkept: [], unreachable: false, voiced };
 
   const walk = await walkModels(context, plan.models.slice(0, maxVoicings), start).catch(
     async (error: unknown) => {
