@@ -27,7 +27,9 @@ describe("work a school owes", () => {
     });
 
     const taken = await Promise.all(
-      Array.from({ length: 4 }, () => takeDueSchoolWork({ limit: 4, now: NOW })),
+      Array.from({ length: 4 }, () =>
+        takeDueSchoolWork({ kind: "tellAbsence", limit: 4, now: NOW }),
+      ),
     );
 
     const ids = taken.flat().map(({ rowId }) => rowId);
@@ -40,7 +42,7 @@ describe("work a school owes", () => {
       finishSchoolWork(db, { kind: "tellAbsence", rowId: rows[0] ?? "" }),
     );
 
-    const again = await takeDueSchoolWork({ limit: 10, now: LATER });
+    const again = await takeDueSchoolWork({ kind: "tellAbsence", limit: 10, now: LATER });
 
     expect(new Set(again.map(({ rowId }) => rowId))).toStrictEqual(new Set(rows.slice(1)));
   });
@@ -55,7 +57,7 @@ describe("work a school owes", () => {
       }),
     ).rejects.toThrow("The roll wasn't saved");
 
-    const taken = await takeDueSchoolWork({ limit: 10, now: NOW });
+    const taken = await takeDueSchoolWork({ kind: "tellAbsence", limit: 10, now: NOW });
 
     expect(taken.map((work) => work.rowId)).not.toContain(rowId);
   });

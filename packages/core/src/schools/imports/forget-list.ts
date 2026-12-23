@@ -2,7 +2,7 @@ import "server-only";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type SchoolsDb } from "../access/in-schools";
 import { workInSchool } from "../access/work-in-school";
-import { finishSchoolWork, oweSchoolWork } from "../due/school-due";
+import { finishSchoolWork, oweSchoolWork, takeDueSchoolWork } from "../due/school-due";
 import { UNDO_DAYS } from "./see-import";
 
 function addUndoDays(from: Date): Date {
@@ -15,7 +15,7 @@ export function oweForgetting(db: SchoolsDb, { importId, now }: { importId: stri
 }
 
 /** The people it brought stay. The list itself, with everyone's names in it, goes for good. */
-export async function forgetList({
+async function forgetList({
   importId,
   now,
   schoolId,
@@ -38,4 +38,18 @@ export async function forgetList({
 
     await db.schoolImport.deleteMany({ where: { id: importId } });
   });
+}
+
+const BATCH = 100;
+
+/** One batch of the lists nobody can undo anymore, in every school, and whether there are more. */
+export async function forgetDueLists({ now = new Date() }: { now?: Date } = {}): Promise<boolean> {
+  const due = await takeDueSchoolWork({ kind: "forgetList", limit: BATCH, now });
+
+  for (const { rowId, schoolId } of due) {
+    // oxlint-disable-next-line no-await-in-loop -- Each school's rows open in a transaction of their own.
+    await forgetList({ importId: rowId, now, schoolId });
+  }
+
+  return due.length === BATCH;
 }

@@ -12,7 +12,7 @@ import { workInSchool } from "../access/work-in-school";
 import { findPlace } from "../places/find-place";
 import { openSchool } from "../schools/open-school";
 import { BRAZIL, UNITED_STATES } from "./_test-utils/ugly-files";
-import { forgetList } from "./forget-list";
+import { forgetDueLists } from "./forget-list";
 import {
   answerImport,
   fillImport,
@@ -479,6 +479,16 @@ describe("a list, later", () => {
     const importId = await bring(schoolId, "Name,Class\nAva Lind,3A");
     await changeSchool(saveImport, { importId, schoolId });
 
+    // Everybody else's lists here are due in the real month, so this one's month is long gone.
+    const saved = new Date("2001-03-01T12:00:00Z");
+    const after = (days: number) => new Date(saved.getTime() + days * MS_PER_DAY);
+
+    await workInSchool(schoolId, async ({ db }) => {
+      await db.schoolImport.update({ data: { savedAt: saved }, where: { id: importId } });
+      // It was started two days before somebody saved it.
+      await db.schoolDue.updateMany({ data: { dueAt: after(28) }, where: { rowId: importId } });
+    });
+
     const count = () =>
       workInSchool(schoolId, async ({ db }) => ({
         due: await db.schoolDue.count({ where: { kind: "forgetList", rowId: importId } }),
@@ -486,11 +496,11 @@ describe("a list, later", () => {
         students: await db.enrollment.count(),
       }));
 
-    await forgetList({ importId, now: new Date(Date.now() + 29 * MS_PER_DAY), schoolId });
+    await forgetDueLists({ now: after(29) });
 
     await expect(count()).resolves.toStrictEqual({ due: 1, lists: 1, students: 1 });
 
-    await forgetList({ importId, now: new Date(Date.now() + 31 * MS_PER_DAY), schoolId });
+    await forgetDueLists({ now: after(31) });
 
     await expect(count()).resolves.toStrictEqual({ due: 0, lists: 0, students: 1 });
   });

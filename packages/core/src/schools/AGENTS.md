@@ -23,7 +23,7 @@ One question judges every change here: can one school's child ever show up anywh
 
 **In a page,** export a function of its own with `"use cache: private"` and plain values, which calls `askSchool` ([get-school-look.ts](schools/get-school-look.ts)). It tags itself, and a change clears it. In an action, call `changeSchool`, with the device's own `key` when it may be sent twice.
 
-**Work for later** is owed in the change's own transaction with `oweSchoolWork`, found by `takeDueSchoolWork` and ended by `finishSchoolWork` ([school-due.ts](due/school-due.ts)). A new kind joins its type there.
+**Work for later** is owed in the change's own transaction with `oweSchoolWork`, found by `takeDueSchoolWork` and ended by `finishSchoolWork` ([school-due.ts](due/school-due.ts)). A new kind joins its type there with the sweep that takes it, or it stays owed for good.
 
 **A child's or a family's session** is made by `startStudentSession`, `startFamilySession` or `startLinkSession` once their key, code or link was checked, and is read with every request. Taking out the key, the contact or the enrollment ends it. To end the sessions of a key that's stopped, delete them in the same change: `db.schoolSession.deleteMany({ where: { keyId } })`. Nothing outside `schools` reads one, and a request that carries an adult's too is nobody's.
 

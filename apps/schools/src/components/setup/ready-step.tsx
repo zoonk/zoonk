@@ -42,7 +42,14 @@ export function ReadyStep({
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
-  const town = chosen.from === "alone" ? null : chosen.town;
+  const country = new Intl.DisplayNames(locale, { type: "region" });
+
+  const where =
+    chosen.from === "list"
+      ? chosen.town
+      : [chosen.from === "typed" && chosen.town, country.of(chosen.place)]
+          .filter(Boolean)
+          .join(", ");
 
   const login = getLoginPath({
     locale,
@@ -56,7 +63,9 @@ export function ReadyStep({
           <BottomBarActions>
             {signedIn ? (
               <EnterButton busy={opening} onClick={() => onOpen(chosen)}>
-                {t({ description: "Starts a school's own space.", message: "Open my school" })}
+                {chosen.from === "alone"
+                  ? t("Continue")
+                  : t({ description: "Starts a school's own space.", message: "Open my school" })}
               </EnterButton>
             ) : (
               <EnterLink href={login} link={LoginAnchor}>
@@ -68,10 +77,10 @@ export function ReadyStep({
       }
       title={chosen.name}
     >
-      {town && (
+      {where && (
         <p className="text-muted-foreground flex items-center gap-2 text-sm">
           <MapPinIcon aria-hidden="true" className="size-4 shrink-0" />
-          {town}
+          {where}
         </p>
       )}
     </StepPage>
