@@ -1,7 +1,8 @@
 import { DashboardChildPage, PendingTitle } from "@/components/dashboard/dashboard-page";
 import { DocumentActions } from "@/components/dashboard/docs/document-actions";
-import { DocumentFacts, DocumentProblem } from "@/components/dashboard/docs/document-facts";
+import { DocumentFacts } from "@/components/dashboard/docs/document-facts";
 import { DocumentPages } from "@/components/dashboard/docs/document-pages";
+import { DocumentProblem } from "@/components/dashboard/docs/document-problem";
 import { ListPages } from "@/components/dashboard/list-pages";
 import { ReadingRefresh } from "@/components/dashboard/reading-refresh";
 import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
@@ -32,7 +33,7 @@ async function Document({ params, searchParams }: Props) {
       }
     >
       {document.problem && !document.reading && (
-        <DocumentProblem document={document} problem={document.problem} />
+        <DocumentProblem canEdit={subscribed} document={document} problem={document.problem} />
       )}
       <DocumentFacts document={document} lessons={lessons} />
       {document.origin !== "upload" && rows.length > 0 && <DocumentPages rows={rows} />}

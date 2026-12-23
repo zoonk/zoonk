@@ -3,6 +3,8 @@ import {
   type DocumentToRead,
   type ReadingOutcome,
 } from "@zoonk/core/brands/documents/document-reading";
+import { type UploadPage } from "@zoonk/core/library/sources/read-upload-pages";
+import { hasWords } from "@zoonk/core/library/sources/source-read-status";
 import { getWorkflowMetadata } from "workflow";
 import { waitForRunToken } from "../../_shared/run-token";
 import { reportFromWorkflow } from "../../_shared/workflow-report";
@@ -19,19 +21,27 @@ import {
   startDocumentReadingStep,
 } from "./steps";
 
-export type DocumentReadingInput = { documentId: string };
+export type DocumentReadingInput = { documentId: string; skipUnread?: boolean };
 
 export type DocumentReadingResult = { status: ReadingOutcome["status"] | "stopped" };
 
 const FILE_READ: ReadingOutcome = { found: 1, gone: [], status: "read" };
 const UNREADABLE: ReadingOutcome = { problem: "empty", status: "failed" };
-const PAGES_UNREAD: ReadingOutcome = { problem: "pagesUnread", status: "failed" };
+const UNREAD_FILE: ReadingOutcome = { problem: "pagesUnread", status: "failed" };
 const NOT_FOUND: ReadingOutcome = { problem: "notFound", status: "failed" };
 
+type ScanReading = {
+  pages: UploadPage[];
+  /** Page numbers as a PDF reader counts them. */
+  unreadPages: number[];
+};
+
 /** The words of a scan's pages, which the company pays to have read. Null while its limit is full. */
-async function readScan(file: DocumentFile) {
-  if (file.scan.indices.length === 0) {
-    return { failure: null, pages: [] };
+async function readScan(file: DocumentFile): Promise<ScanReading | null> {
+  const { indices } = file.scan;
+
+  if (indices.length === 0) {
+    return { pages: [], unreadPages: [] };
   }
 
   const work = await holdScanStep(file);
@@ -43,7 +53,19 @@ async function readScan(file: DocumentFile) {
   const holdId = work.status === "held" ? work.holdId : undefined;
 
   try {
-    return sortPages(await readPages(file.scan, holdId));
+    const { failure, pages } = sortPages(await readPages(file.scan, holdId));
+
+    if (failure) {
+      await reportFromWorkflow("Reading a company's file failed", failure);
+    }
+
+    const whole = pages.filter((page) => !page.missingWriting);
+    const wholeIndexes = new Set(whole.map((page) => page.index));
+
+    return {
+      pages: whole.map(({ index, text }) => ({ index, text })),
+      unreadPages: indices.filter((index) => !wholeIndexes.has(index)).map((index) => index + 1),
+    };
   } finally {
     if (holdId) {
       await settleHoldStep(holdId);
@@ -51,8 +73,8 @@ async function readScan(file: DocumentFile) {
   }
 }
 
-/** Nothing of a file is kept until every page is read, so a policy never goes missing from lessons
- * because its page was blurry. */
+/** Nothing of a file is kept until every page is read or its company goes on without the rest, so a
+ * policy never goes missing from lessons unnoticed because its page was blurry. */
 async function readFile({
   document,
   documentId,
@@ -64,18 +86,26 @@ async function readFile({
   }
 
   const { file } = opened;
-  const scan = await readScan(file);
+
+  const scan = document.pagesRead
+    ? { pages: document.pagesRead, unreadPages: [] }
+    : await readScan(file);
 
   if (!scan) {
     return { status: "waiting" };
   }
 
-  if (scan.failure) {
-    await reportFromWorkflow("Reading a company's file failed", scan.failure);
-    return PAGES_UNREAD;
+  const { pages, unreadPages } = scan;
+
+  if (unreadPages.length > 0) {
+    const hasOtherWords = [file.text, ...pages.map((page) => page.text)].some((text) =>
+      hasWords(text),
+    );
+
+    return hasOtherWords ? { pagesRead: pages, status: "partlyRead", unreadPages } : UNREAD_FILE;
   }
 
-  const hasText = await saveDocumentFileStep({ documentId, file, readings: scan.pages });
+  const hasText = await saveDocumentFileStep({ documentId, file, readings: pages });
 
   return hasText ? FILE_READ : UNREADABLE;
 }
@@ -97,7 +127,7 @@ async function finishReading({
 }: Parameters<typeof finishDocumentReadingStep>[0] & { document: DocumentToRead }): Promise<void> {
   await finishDocumentReadingStep({ documentId, outcome, runId });
 
-  if (outcome.status === "failed" && document.origin === "upload" && document.url) {
+  if (outcome.status !== "read" && document.origin === "upload" && document.url) {
     await discardUnreadFileStep({ documentId, pathname: document.url });
   }
 }
@@ -113,7 +143,7 @@ function waitForDocument(documentId: string): Promise<boolean> {
  */
 export async function brandDocumentCheckWorkflow({
   documentId,
-}: DocumentReadingInput): Promise<void> {
+}: Pick<DocumentReadingInput, "documentId">): Promise<void> {
   "use workflow";
 
   const { workflowRunId } = getWorkflowMetadata();
@@ -130,12 +160,13 @@ export async function brandDocumentCheckWorkflow({
  */
 export async function brandDocumentWorkflow({
   documentId,
+  skipUnread,
 }: DocumentReadingInput): Promise<DocumentReadingResult> {
   "use workflow";
 
   const { workflowRunId: runId } = getWorkflowMetadata();
   await waitForDocument(documentId);
-  const document = await startDocumentReadingStep({ documentId, runId });
+  const document = await startDocumentReadingStep({ documentId, runId, skipUnread });
 
   if (!document) {
     return { status: "stopped" };
@@ -151,7 +182,7 @@ export async function brandDocumentWorkflow({
 
     return { status: outcome.status };
   } catch (error) {
-    const outcome = document.origin === "upload" ? PAGES_UNREAD : NOT_FOUND;
+    const outcome = document.origin === "upload" ? UNREAD_FILE : NOT_FOUND;
     await finishReading({ document, documentId, outcome, runId });
 
     throw error;

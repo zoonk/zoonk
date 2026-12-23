@@ -1,13 +1,19 @@
+import { del } from "@vercel/blob";
 import { prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { getSourceUploadPathname } from "@zoonk/utils/user-blobs";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { keepPrivateBlobsInMemory } from "../../_test-utils/blob-uploads";
 import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
 import { subscribe } from "../../_test-utils/company-world";
 import { publishBrandChanges, undoBrandChanges } from "../changes/publish-brand-changes";
 import { addDocumentAddress, addDocumentFile } from "./add-brand-document";
-import { getBrandDocument, listBrandDocuments, readDocumentAgain } from "./list-brand-documents";
+import {
+  getBrandDocument,
+  listBrandDocuments,
+  readDocumentAgain,
+  skipUnreadPages,
+} from "./list-brand-documents";
 
 async function company({ isSubscribed = true }: { isSubscribed?: boolean } = {}) {
   const world = await brandSiteFixture();
@@ -93,6 +99,62 @@ describe(addDocumentFile, () => {
     const documentId = added.status === "added" ? added.documentId : "";
 
     await expect(readingsOwedTo(user.id)).resolves.toStrictEqual([{ input: { documentId } }]);
+  });
+
+  it("deletes a waiting file that a newer one takes the place of, never the one in use", async () => {
+    const { organizationId } = await company();
+    const [inUse, waiting, newest] = [1, 2, 3].map(() => toPathname(organizationId));
+
+    const document = await prisma.brandDocument.create({
+      data: { organizationId, origin: "upload", state: "ready", title: "a.pdf", url: inUse },
+    });
+
+    for (const pathname of [waiting, newest]) {
+      // oxlint-disable-next-line no-await-in-loop -- The second file is sent after the first.
+      await addDocumentFile({
+        input: { documentId: document.id, fileName: "b.pdf", pathname, use: "product" },
+        organizationId,
+      });
+    }
+
+    expect(vi.mocked(del).mock.calls.map(([pathname]) => pathname)).toStrictEqual([waiting]);
+
+    await expect(
+      prisma.brandDocument.findUnique({ where: { id: document.id } }),
+    ).resolves.toMatchObject({ replacementUrl: newest, url: inUse });
+  });
+
+  it("goes on without unread pages only when its own team says so, once", async () => {
+    const { organizationId, user } = await company();
+    const other = await company();
+
+    const { id: documentId } = await prisma.brandDocument.create({
+      data: {
+        organizationId: other.organizationId,
+        origin: "upload",
+        pagesRead: [],
+        problem: "pagesUnread",
+        state: "failed",
+        title: "a.pdf",
+        unreadPages: [12],
+      },
+    });
+
+    await signInAs(user);
+
+    await expect(skipUnreadPages({ documentId, organizationId })).resolves.toStrictEqual({
+      status: "notFound",
+    });
+
+    await signInAs(other.user);
+    const ask = { documentId, organizationId: other.organizationId };
+
+    await expect(skipUnreadPages(ask)).resolves.toStrictEqual({ status: "started" });
+    await expect(skipUnreadPages(ask)).resolves.toStrictEqual({ status: "notFound" });
+
+    await expect(readingsOwedTo(other.user.id)).resolves.toStrictEqual([
+      { input: { documentId, skipUnread: true } },
+    ]);
   });
 
   it("replaces only a file of its own", async () => {
