@@ -39,7 +39,7 @@ const TEACHING: RoleAccess = {
 };
 
 /** What every school starts with. A school changes any of them, and adds its own, in its settings. */
-export const READY_ROLES = {
+const READY_ROLES = {
   coordinator: {
     ...TEACHING,
     care: "change",

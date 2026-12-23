@@ -56,7 +56,7 @@ type SeeSpec<
   };
 
 /** What was there, what's there now, and what the caller gets. The history is written from the first two. */
-export type Changed<Output> = { after: SchoolFields; before: SchoolFields | null; output: Output };
+type Changed<Output> = { after: SchoolFields; before: SchoolFields | null; output: Output };
 
 type ChangeSpec<
   Area extends SchoolArea,

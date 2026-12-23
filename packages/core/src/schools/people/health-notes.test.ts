@@ -92,4 +92,18 @@ describe("what everyone with a child must know", () => {
 
     await expect(readAlerts("mother")).resolves.toMatchObject({ data: [{ words: WORDS }] });
   });
+
+  it("takes two of one parent's changes at the same moment, from two devices", async () => {
+    const { personId } = world.home;
+
+    const answers = await Promise.all(
+      (["mother", "motherByPhone", "mother", "motherByPhone"] as const).map((persona, index) =>
+        world.as(persona, () =>
+          changeSchool(askToCorrectAlert, { personId, words: `Sesame ${index}` }),
+        ),
+      ),
+    );
+
+    expect(answers.map(({ status }) => status)).toStrictEqual(["ready", "ready", "ready", "ready"]);
+  });
 });
