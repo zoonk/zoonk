@@ -1,6 +1,6 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
-import { LESSON_ORGANIZATION_SELECT, getContentOwner } from "../../_utils/content-organization";
+import { getContentOwner } from "../../_utils/content-organization";
 
 /** A lesson that read private material is only for whoever may read that material. */
 export async function assertLessonSourcesReadable(
@@ -21,7 +21,7 @@ export async function assertLessonSourcesReadable(
   }
 
   const lesson = await tx.lesson.findUniqueOrThrow({
-    select: { ...LESSON_ORGANIZATION_SELECT, ownerId: true, visibility: true },
+    select: { organizationId: true, ownerId: true, visibility: true },
     where: { id: lessonId },
   });
 
