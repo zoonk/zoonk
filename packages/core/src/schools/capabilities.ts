@@ -7,7 +7,21 @@ import {
   undoImport,
 } from "./imports/import-capabilities";
 import { seeImport } from "./imports/see-import";
+import { addStudent, changePerson } from "./people/change-person";
+import { leaveSchool, moveStudent, undoEnrollmentChange } from "./people/enrollments";
+import {
+  addContact,
+  addGuardian,
+  changeCustody,
+  removeGuardian,
+  seeContacts,
+  seeCustody,
+  stopContact,
+} from "./people/family";
 import { askToCorrectAlert, listAlerts, saveHealthNote } from "./people/health-notes";
+import { joinPeople, splitPeople } from "./people/join-people";
+import { listPeople } from "./people/list-people";
+import { seePerson } from "./people/see-person";
 import {
   addSchoolToNetwork,
   joinNetwork,
@@ -24,24 +38,40 @@ import { changeSchoolStart, openFirstYear, seeSchoolStart } from "./schools/scho
  */
 export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   acceptAgreement,
+  addContact,
+  addGuardian,
   addSchoolToNetwork,
+  addStudent,
   answerImport,
   askToCorrectAlert,
+  changeCustody,
+  changePerson,
   changeSchoolCrest,
   changeSchoolLook,
   changeSchoolStart,
   fillImport,
   joinNetwork,
+  joinPeople,
   leaveNetwork,
+  leaveSchool,
   listAlerts,
+  listPeople,
+  moveStudent,
   openFirstYear,
+  removeGuardian,
   removeSchoolFromNetwork,
   saveHealthNote,
   saveImport,
   seeAgreement,
+  seeContacts,
+  seeCustody,
   seeImport,
+  seePerson,
   seeSchoolLook,
   seeSchoolStart,
+  splitPeople,
   startImport,
+  stopContact,
+  undoEnrollmentChange,
   undoImport,
 ];

@@ -7,8 +7,9 @@ import { inSchools } from "../access/in-schools";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { findOfficialSchools } from "../official-schools/find-official-schools";
 import { toSchoolSearch } from "../official-schools/official-school";
+import { AGREEMENT_VERSION } from "./agreement-version";
 import { openSchool } from "./open-school";
-import { AGREEMENT_VERSION, acceptAgreement, seeAgreement } from "./school-agreement";
+import { acceptAgreement, seeAgreement } from "./school-agreement";
 import { changeSchoolStart, openFirstYear, seeSchoolStart } from "./school-start";
 
 async function listSchool({

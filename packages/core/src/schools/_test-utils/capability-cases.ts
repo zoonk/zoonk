@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
-import { AGREEMENT_VERSION } from "../schools/school-agreement";
+import { AGREEMENT_VERSION } from "../schools/agreement-version";
 import { type Persona, type SchoolWorld, type WorldPlace } from "./school-world";
 
 /** Who still reaches it when it's about a class or a child they have nothing to do with. */
@@ -33,6 +33,29 @@ const WITH_CHILDREN = [
 const HEALTH_WRITERS = ["office", "principal"] as const;
 const PEOPLE_WRITERS = ["office", "principal"] as const;
 
+const PEOPLE_READERS = [
+  "coordinator",
+  "counselor",
+  "helper",
+  "homeroom",
+  "mathTeacher",
+  "office",
+  "principal",
+  "substitute",
+  "townOffice",
+] as const;
+
+const SCHOOL_WIDE = ["coordinator", "counselor", "office", "principal"] as const;
+
+/** Changes to one person's record, by whoever keeps the school's. */
+const onPerson = {
+  can: PEOPLE_WRITERS,
+  canElsewhere: PEOPLE_WRITERS,
+  input: ({ personId }: WorldPlace) => ({ personId }),
+};
+
+const custody = { getsMessages: true, mayPickUp: false, maySee: true, relation: "mother" };
+
 /** A list on its way in, for whoever may bring people. What isn't there is only said to them. */
 const onImport = {
   can: PEOPLE_WRITERS,
@@ -59,10 +82,25 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
       version: AGREEMENT_VERSION,
     }),
   },
+  addContact: { ...onPerson, input: ({ personId }) => ({ address: "home@example.com", personId }) },
+  addGuardian: {
+    ...onPerson,
+    input: ({ personId }) => ({ ...custody, adult: { givenName: "Rosa" }, personId }),
+  },
   addSchoolToNetwork: {
     can: ["principal"],
     canElsewhere: ["principal"],
     input: ({ schoolId }, { stranger }) => ({ networkId: schoolId, schoolId: stranger.schoolId }),
+  },
+  addStudent: {
+    can: PEOPLE_WRITERS,
+    canElsewhere: PEOPLE_WRITERS,
+    input: ({ classId, schoolId }) => ({
+      classId,
+      facts: { givenName: "Jun" },
+      schoolId,
+      startsOn: "2026-09-16",
+    }),
   },
   answerImport: {
     ...onImport,
@@ -72,6 +110,14 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
     can: ["mother", "motherByPhone"],
     canElsewhere: [],
     input: ({ personId }) => ({ personId, words: "It's sesame, not peanuts" }),
+  },
+  changeCustody: {
+    ...onPerson,
+    input: ({ personId }) => ({ ...custody, adultId: randomUUID(), personId }),
+  },
+  changePerson: {
+    ...onPerson,
+    input: ({ personId }) => ({ facts: { givenName: "Ava" }, personId }),
   },
   changeSchoolCrest: {
     can: ["principal"],
@@ -103,22 +149,38 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: ["principal"],
     input: ({ schoolId }, { townId }) => ({ networkId: townId, schoolId }),
   },
+  joinPeople: { ...onPerson, input: ({ personId }) => ({ otherId: randomUUID(), personId }) },
   leaveNetwork: {
     can: ["principal"],
     canElsewhere: ["principal"],
     input: ({ schoolId }) => ({ schoolId }),
     undo: rejoin,
   },
+  leaveSchool: {
+    ...onPerson,
+    // Before they came, so nobody's leaving changes who the next person finds.
+    input: ({ personId }) => ({ lastDay: "2001-01-01", personId }),
+  },
   listAlerts: {
     can: WITH_CHILDREN,
     canElsewhere: WITH_CHILDREN,
     input: ({ schoolId }) => ({ schoolId }),
+  },
+  listPeople: {
+    can: PEOPLE_READERS,
+    canElsewhere: PEOPLE_READERS,
+    input: ({ schoolId }) => ({ kind: "students", schoolId }),
+  },
+  moveStudent: {
+    ...onPerson,
+    input: ({ classId, personId }) => ({ classId, from: "2026-10-05", personId }),
   },
   openFirstYear: {
     can: ["principal"],
     canElsewhere: ["principal"],
     input: ({ schoolId }) => ({ schoolId }),
   },
+  removeGuardian: { ...onPerson, input: ({ personId }) => ({ adultId: randomUUID(), personId }) },
   removeSchoolFromNetwork: {
     can: ["principal"],
     canElsewhere: ["principal"],
@@ -140,7 +202,18 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: SETTINGS_READERS,
     input: ({ schoolId }) => ({ schoolId }),
   },
+  seeContacts: {
+    can: [...SCHOOL_WIDE, "helper", "homeroom", "mathTeacher"],
+    canElsewhere: SCHOOL_WIDE,
+    input: ({ personId }) => ({ personId }),
+  },
+  seeCustody: onPerson,
   seeImport: onImport,
+  seePerson: {
+    can: PEOPLE_READERS,
+    canElsewhere: [...SCHOOL_WIDE, "townOffice"],
+    input: ({ personId }) => ({ personId }),
+  },
   seeSchoolLook: {
     can: SETTINGS_READERS,
     canElsewhere: SETTINGS_READERS,
@@ -151,6 +224,9 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: SETTINGS_READERS,
     input: ({ schoolId }) => ({ schoolId }),
   },
+  splitPeople: { ...onPerson, input: ({ personId }) => ({ otherId: randomUUID(), personId }) },
   startImport: { ...onImport, input: ({ schoolId }) => ({ fileName: "people.xlsx", schoolId }) },
+  stopContact: { ...onPerson, input: ({ personId }) => ({ contactId: randomUUID(), personId }) },
+  undoEnrollmentChange: onPerson,
   undoImport: onImport,
 };

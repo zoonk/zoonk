@@ -3,9 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
-
-/** Changes with its words, so everyone who signed the old ones is asked again. */
-export const AGREEMENT_VERSION = "2026-12-23";
+import { AGREEMENT_VERSION } from "./agreement-version";
 
 const MAX_TEXT = 80;
 const onSchool = z.strictObject({ schoolId: uuidSchema() });

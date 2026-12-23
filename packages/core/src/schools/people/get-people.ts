@@ -1,0 +1,28 @@
+import "server-only";
+import { askSchool } from "../access/run-school-capability";
+import { seeContacts } from "./family";
+import { listPeople } from "./list-people";
+import { seePerson } from "./see-person";
+
+export async function getPeople(input: {
+  kind: "families" | "staff" | "students";
+  query: string;
+  schoolId: string;
+  skip: number;
+}) {
+  "use cache: private";
+
+  return askSchool(listPeople, input);
+}
+
+export async function getPerson({ personId }: { personId: string }) {
+  "use cache: private";
+
+  return askSchool(seePerson, { personId });
+}
+
+export async function getContacts({ personId }: { personId: string }) {
+  "use cache: private";
+
+  return askSchool(seeContacts, { personId });
+}

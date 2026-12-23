@@ -584,6 +584,7 @@
         "packages/core/src/schools/access/who.ts",
         "packages/core/src/schools/due/school-due.ts",
         "packages/core/src/schools/official-schools/**",
+        "packages/core/src/schools/schools/ask-to-join.ts",
         "packages/core/src/schools/schools/open-school.ts",
         "packages/core/src/schools/schools/delete-school.ts",
         "packages/core/src/schools/seed/**",
