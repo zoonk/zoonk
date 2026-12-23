@@ -1,0 +1,104 @@
+import { randomUUID } from "node:crypto";
+import { prisma } from "@zoonk/db";
+import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { teamMessagesWorkflow } from "./team-messages-workflow";
+
+type Values = Record<string, number | string>;
+type Extracted = string | { message: string; values?: Values };
+
+// The extractor turns `t("…")` into catalog lookups only in a Next build; tests format the English.
+vi.mock("next-intl/server", async () => {
+  const { createTranslator } = await import("next-intl");
+
+  return {
+    getExtracted: async () => (input: Extracted) => {
+      const { message, values } = typeof input === "string" ? { message: input } : input;
+      return createTranslator({ locale: "en", messages: { message } })("message", values);
+    },
+  };
+});
+
+/** A Wednesday, 10:00 in New York. */
+const WORKING = new Date("2026-06-03T14:00:00Z");
+
+async function inviteNoah() {
+  const { id: organizationId } = await organizationFixture({
+    kind: "teams",
+    name: "Finch Home",
+    slug: `teams-${randomUUID()}`,
+  });
+
+  await prisma.teamsCompany.create({
+    data: {
+      address: `finch-${randomUUID()}`,
+      country: "US",
+      languages: ["en"],
+      organizationId,
+      timeZone: "America/New_York",
+    },
+  });
+
+  const [maya, noah] = await prisma.teamsPerson.createManyAndReturn({
+    data: ["Maya Torres", "Noah Fischer"].map((name) => ({
+      approvedAt: WORKING,
+      email: `${name.split(" ")[0]?.toLowerCase()}-${randomUUID()}@finchhome.com`,
+      name,
+      organizationId,
+    })),
+  });
+
+  return prisma.teamsMessage.create({
+    data: {
+      about: maya?.id ?? "",
+      day: new Date("2026-06-03"),
+      kind: "invite",
+      notBefore: WORKING,
+      organizationId,
+      personId: noah?.id ?? "",
+    },
+  });
+}
+
+describe(teamMessagesWorkflow, () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(WORKING);
+    vi.stubEnv("MAILER_API_KEY", "zeptomail-key");
+    vi.stubEnv("TEAMS_APP_URL", "https://teams.zoonk.com");
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+  });
+
+  it("sends an invitation once, and tries again later what the mail service refused", async () => {
+    const { id } = await inviteNoah();
+    const mail = vi.spyOn(globalThis, "fetch");
+
+    mail.mockResolvedValueOnce(new Response("busy", { status: 429 }));
+
+    await expect(teamMessagesWorkflow({ ids: [id] })).resolves.toStrictEqual({ sent: 0 });
+
+    mail.mockImplementation(async () => Response.json({ ok: true }));
+    vi.setSystemTime(new Date("2026-06-03T14:20:00Z"));
+
+    const runs = await Promise.all([
+      teamMessagesWorkflow({ ids: [id] }),
+      teamMessagesWorkflow({ ids: [id] }),
+    ]);
+
+    expect(runs.reduce((total, { sent }) => total + sent, 0)).toBe(1);
+
+    const body = mail.mock.calls.at(-1)?.[1]?.body;
+
+    expect(JSON.parse(typeof body === "string" ? body : "")).toMatchObject({
+      subject: "Welcome to Finch Home",
+      textbody: expect.stringMatching(
+        /^Welcome, Noah\n\nIf you have a question, ask Maya Torres\.\n\nOpen it: https:\/\/teams\.zoonk\.com\/i\/[\w-]{43}\n\nFrom Maya Torres, for Noah Fischer\./u,
+      ),
+    });
+  });
+});
