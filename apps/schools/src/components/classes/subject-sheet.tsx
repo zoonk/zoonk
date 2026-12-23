@@ -1,12 +1,7 @@
 "use client";
 
 import { FormSheet } from "@/components/app/form-sheet";
-import {
-  removeSubjectAction,
-  setClassCurriculumAction,
-  setHoursAction,
-  setSubjectTeacherAction,
-} from "@/lib/class-actions";
+import { removeSubjectAction, saveSubjectAction } from "@/lib/class-actions";
 import { useChange } from "@/lib/use-change";
 import { getUsualMinutes, readHours, writeHours } from "@zoonk/core/schools/classes/class-hours";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
@@ -112,36 +107,23 @@ export function SubjectSheet({
 
   const isTaught = subject.teacher !== null;
 
-  /** Only what changed is sent, one after the other, and the sheet closes on the last. */
-  async function save() {
-    const changedGrades = subject.grades.filter(({ curriculum, grade, isOwn }) => {
-      const before = isOwn ? (curriculum ?? "") : THE_YEARS;
-      return follows[grade] !== before;
+  function save() {
+    const hasNewHours = JSON.stringify(read.meets) !== JSON.stringify(subject.meets);
+    const hasNewTeacher = teacher !== (subject.teacher?.id ?? NOBODY);
+    const classSubjectId = subject.id;
+
+    const followed = subject.grades
+      .filter(({ curriculum, grade, isOwn }) => {
+        const before = isOwn ? (curriculum ?? "") : THE_YEARS;
+        return follows[grade] !== before;
+      })
+      .map(({ grade }) => ({ classSubjectId, curriculum: follows[grade] || null, grade }));
+
+    return saveSubjectAction({
+      curricula: followed,
+      hours: hasNewHours ? { classSubjectId, meets: read.meets } : undefined,
+      teacher: hasNewTeacher ? { classSubjectId, personId: teacher || null } : undefined,
     });
-
-    const sends = [
-      teacher !== (subject.teacher?.id ?? NOBODY) &&
-        (() => setSubjectTeacherAction({ classSubjectId: subject.id, personId: teacher || null })),
-      JSON.stringify(read.meets) !== JSON.stringify(subject.meets) &&
-        (() => setHoursAction({ classSubjectId: subject.id, meets: read.meets })),
-      ...changedGrades.map(
-        ({ grade }) =>
-          () =>
-            setClassCurriculumAction({
-              classSubjectId: subject.id,
-              curriculum: follows[grade] || null,
-              grade,
-            }),
-      ),
-    ].filter((send) => send !== false);
-
-    return sends.reduce<Promise<{ data?: object; reason?: string; status: string }>>(
-      async (earlier, send) => {
-        const answer = await earlier;
-        return answer.status === "ready" ? send() : answer;
-      },
-      Promise.resolve({ data: {}, status: "ready" }),
-    );
   }
 
   return (

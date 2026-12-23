@@ -1,6 +1,6 @@
 "use server";
 
-import { runChange } from "@/lib/run-change";
+import { type ChangeAnswer, runChange } from "@/lib/run-change";
 import {
   addClassSubject,
   addStudentsToClass,
@@ -13,7 +13,7 @@ import {
 import { makeClass } from "@zoonk/core/schools/classes/make-class";
 import { setClassTeacher, setSubjectTeacher } from "@zoonk/core/schools/classes/teachers";
 import { type Unchecked } from "@zoonk/utils/unchecked";
-import { type z } from "zod";
+import { z } from "zod";
 
 export async function makeClassAction(sent: Unchecked<z.input<typeof makeClass.input>>) {
   return runChange(makeClass, sent);
@@ -39,24 +39,43 @@ export async function removeSubjectAction(classSubjectId: Unchecked<string>) {
   return runChange(removeClassSubject, { classSubjectId });
 }
 
-export async function setHoursAction(sent: Unchecked<z.input<typeof setSubjectHours.input>>) {
-  return runChange(setSubjectHours, sent);
-}
-
 export async function setClassTeacherAction(
   sent: Unchecked<z.input<typeof setClassTeacher.input>>,
 ) {
   return runChange(setClassTeacher, sent);
 }
 
-export async function setSubjectTeacherAction(
-  sent: Unchecked<z.input<typeof setSubjectTeacher.input>>,
-) {
-  return runChange(setSubjectTeacher, sent);
-}
+const MOST_GRADES = 30;
 
-export async function setClassCurriculumAction(
-  sent: Unchecked<z.input<typeof setClassCurriculum.input>>,
-) {
-  return runChange(setClassCurriculum, sent);
+const subjectSchema = z.strictObject({
+  curricula: z.array(setClassCurriculum.input).max(MOST_GRADES),
+  hours: setSubjectHours.input.optional(),
+  teacher: setSubjectTeacher.input.optional(),
+});
+
+/** What one sheet changed about a subject, in one request. It stops at the first that's refused. */
+export async function saveSubjectAction(
+  sent: Unchecked<z.input<typeof subjectSchema>>,
+): Promise<ChangeAnswer<object>> {
+  const parsed = subjectSchema.safeParse(sent);
+
+  if (!parsed.success) {
+    return { message: parsed.error.message, status: "invalid" };
+  }
+
+  const { curricula, hours, teacher } = parsed.data;
+
+  const changes: (() => Promise<ChangeAnswer<object>>)[] = [
+    ...(teacher ? [() => runChange(setSubjectTeacher, teacher)] : []),
+    ...(hours ? [() => runChange(setSubjectHours, hours)] : []),
+    ...curricula.map((curriculum) => () => runChange(setClassCurriculum, curriculum)),
+  ];
+
+  return changes.reduce<Promise<ChangeAnswer<object>>>(
+    async (earlier, change) => {
+      const answer = await earlier;
+      return answer.status === "ready" ? change() : answer;
+    },
+    Promise.resolve({ data: {}, status: "ready" }),
+  );
 }
