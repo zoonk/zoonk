@@ -450,12 +450,12 @@ describe("live calls", () => {
     });
   });
 
-  it("[1] opens no talk window for a start v2.13.0's server wrote before OpenAI refused it", async () => {
+  it("[1] opens no talk window for a call v2.13.0's server recorded as started before it failed", async () => {
     const { conversation, user } = await learner();
 
     await liveCallHistoryFixture({
       conversationId: conversation.id,
-      endReason: "refused",
+      endReason: "failed",
       heldSeconds: TWO_MINUTES,
       startedAt: new Date(),
       userId: user.id,

@@ -73,6 +73,7 @@ async function setUp() {
         contrast: RULE.contrast,
         drill: SENTENCES.map((sentence) => ({
           answer: "since",
+          asked: false,
           feedback: "Marca o começo.",
           id: randomUUID(),
           options: ["since", "for"],
@@ -284,6 +285,7 @@ describe("practicing mistakes that share a rule", () => {
           ...RULE,
           drill: Array.from({ length: 10 }, (_, index) => ({
             answer: "since",
+            asked: false,
             feedback: "Marca o começo.",
             id: randomUUID(),
             options: ["since", "for"],

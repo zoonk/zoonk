@@ -221,20 +221,12 @@ model MistakePattern {
   id            String             @id @default(dbgenerated("uuidv7()")) @db.Uuid
   userId        String             @map("user_id") @db.Uuid
   user          User               @relation(fields: [userId], references: [id], onDelete: Cascade)
-  /// Unused.
-  goalId        String?            @map("goal_id") @ignore @db.Uuid
   /// The language learned.
   language      String             @db.VarChar(10)
   kind          MistakePatternKind
   title         String
-  /// Its `examples` are unused. Dropping the columns below removes them too, and gives an id to each
-  /// question of a rule the release before this one wrote, which stays hidden until then.
   content       Json
   mistakeIds    String[]           @default([]) @map("mistake_ids")
-  /// Unused.
-  practicedAt   DateTime?          @map("practiced_at") @ignore
-  /// Unused.
-  dismissedAt   DateTime?          @map("dismissed_at") @ignore
   model         String
   promptVersion String             @map("prompt_version")
   runId         String             @map("run_id")
