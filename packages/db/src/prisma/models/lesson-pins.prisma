@@ -1,0 +1,13 @@
+/// A lesson's version somebody still plays outside Zoonk's own learners, such as a class. The nightly sweep
+/// keeps its screens until then. The lesson is a plain id.
+model LessonPin {
+  lessonId  String   @map("lesson_id") @db.Uuid
+  version   Int
+  until     DateTime
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@id([lessonId, version], name: "lessonVersion")
+  @@index([until])
+  @@map("lesson_pins")
+}
