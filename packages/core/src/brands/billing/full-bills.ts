@@ -2,11 +2,10 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { findSubscribedBrands } from "../sites/subscription";
 import { readAiPrice } from "./_utils/ai-price";
-import { NEW_LESSON_MICROS } from "./_utils/bill-amounts";
 import { listBillTerms } from "./_utils/bill-terms";
 import { getRoom } from "./_utils/period";
 
-const UNUSED = { reservedMicros: 0n, settledMicros: 0n };
+const UNUSED = { reservedMicros: 0n, settledMicros: 0n, usdRate: null };
 
 /**
  * Which of these companies pay and have no room for a new lesson, so nothing they start or cause
@@ -31,7 +30,7 @@ export async function findFullCompanies(organizationIds: readonly string[]): Pro
 
   const full = [...terms].filter(([organizationId, own]) => {
     const room = getRoom({ period: running.get(organizationId) ?? UNUSED, terms: own });
-    return subscribed.has(organizationId) && room !== null && room < NEW_LESSON_MICROS;
+    return subscribed.has(organizationId) && room !== null && room < own.startMicros;
   });
 
   return new Set(full.map(([organizationId]) => organizationId));

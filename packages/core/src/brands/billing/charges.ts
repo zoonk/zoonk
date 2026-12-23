@@ -1,5 +1,10 @@
 import "server-only";
-import { type BrandChargeKind, type BrandHold, type TransactionClient } from "@zoonk/db";
+import {
+  type BrandChargeKind,
+  type BrandChargeWork,
+  type BrandHold,
+  type TransactionClient,
+} from "@zoonk/db";
 import { reportFailure } from "@zoonk/utils/logger";
 import { FINISHED_LESSON_MICROS, toFinishKey, toWorkKey } from "./_utils/bill-amounts";
 import { type BillTerms, readBillTerms } from "./_utils/bill-terms";
@@ -17,22 +22,35 @@ async function findChargePeriod(
   return period.closedAt ? findNextPeriod(tx, { now, period }) : period;
 }
 
-/** A company never pays past its limit: we absorb what admitted work goes over. */
+/** A company with a public page never pays past its limit: we absorb what admitted work goes over. */
 function capToLimit({
   micros,
   settled,
-  terms: { fixedMicros, limitMicros },
+  terms: { fixedMicros, limitMicros, product },
 }: {
   micros: number;
   settled: bigint;
   terms: BillTerms;
 }): number {
-  if (limitMicros === null) {
+  if (limitMicros === null || product === "teams") {
     return micros;
   }
 
   const left = limitMicros - fixedMicros - settled;
   return left <= 0n ? 0 : Math.min(micros, Number(left));
+}
+
+/** Null on the bill of a public page's company, which doesn't say. */
+function toWork({ product }: BillTerms, { workKey }: BrandHold): BrandChargeWork | null {
+  if (product === "brands") {
+    return null;
+  }
+
+  if (workKey.startsWith(toWorkKey("practice", ""))) {
+    return "practice";
+  }
+
+  return workKey.startsWith(toWorkKey("call", "")) ? "help" : "newLesson";
 }
 
 type ChargeInput = {
@@ -84,6 +102,7 @@ export async function chargeHold(
         organizationId,
         periodId: period.id,
         sourceKey,
+        work: toWork(terms, hold),
       },
     ],
     skipDuplicates: true,

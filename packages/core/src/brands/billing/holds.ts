@@ -72,6 +72,8 @@ type HoldInput = {
   asks: readonly HoldAsk[];
   goalId?: string | null;
   lessonId?: string | null;
+  /** A law or a date asks for it, so it starts on a full limit and is billed above it. */
+  mustStart?: boolean;
   now: Date;
   organizationId: string;
   /** The least the bill must have room for, when that's more than the work itself. */
@@ -132,6 +134,7 @@ export async function placeHolds(
     asks,
     goalId,
     lessonId,
+    mustStart = false,
     now,
     organizationId,
     roomMicros = 0,
@@ -176,7 +179,7 @@ export async function placeHolds(
 
   const isFull = !fits({ micros: needed, period, terms });
 
-  if (isFull && !started) {
+  if (isFull && !started && !mustStart) {
     await noteBill(tx, { period, terms });
     return { status: "full" };
   }
@@ -186,6 +189,7 @@ export async function placeHolds(
       goalId,
       heldMicros: isFull ? 0 : ask.micros,
       lessonId,
+      mustStart,
       organizationId,
       periodId: period.id,
       userId,
