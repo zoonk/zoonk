@@ -19,6 +19,17 @@ const PRACTICE_POLICY = 'row-level security policy "school_records';
 type Prepared = Extract<ReturnType<ChangeCapability["prepare"]>, { status: "ready" }>;
 type SavedChange = { outcome: Outcome; tags: string[] };
 
+/** A lesson a student opened before the plan ended is still theirs to finish. */
+function isUnderway({
+  capability,
+  prepared,
+}: {
+  capability: ChangeCapability;
+  prepared: Prepared;
+}): boolean {
+  return capability.isOwnWork && "work" in prepared.target;
+}
+
 /** What came of the same change the first time its device sent it. Null for the first. */
 async function answerEarlier(claim: Parameters<typeof claimReceipt>[0]): Promise<Outcome | null> {
   const earlier = await claimReceipt(claim);
@@ -85,7 +96,7 @@ async function saveChange({
     return { outcome: NOT_FOUND, tags: [] };
   }
 
-  if (checkPlan(school.plan, asked) === "readOnly") {
+  if (!isUnderway({ capability, prepared }) && checkPlan(school.plan, asked) === "readOnly") {
     return { outcome: { reason: "planEnded", status: "refused" }, tags: [] };
   }
 

@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -10,6 +11,7 @@ import {
   defineSchoolRead,
 } from "../access/define-school-capability";
 import { askSchool, changeSchool } from "../access/run-school-capability";
+import { answerGivenLesson, startLesson } from "../work/play-lesson";
 
 const ofClass = z.strictObject({ classId: uuidSchema() });
 const done = z.object({});
@@ -120,6 +122,25 @@ describe("a school's plan", () => {
     await expect(walk("homeroom")).resolves.toMatchObject({ changed: "planEnded", seen: "ready" });
 
     await expect(walk("student")).resolves.toMatchObject({ played: "planEnded" });
+
+    const { assignmentId, lessonId, stepId, workId } = world.home.given;
+
+    // The lesson the student already opened goes on to its end, and no other one starts.
+    await world.as("student", async () => {
+      await expect(
+        changeSchool(answerGivenLesson, {
+          answer: { kind: "check", optionId: "likely" },
+          attemptId: randomUUID(),
+          durationMs: 4000,
+          stepId,
+          workId,
+        }),
+      ).resolves.toMatchObject({ data: { outcome: { status: "checked" } }, status: "ready" });
+
+      await expect(
+        changeSchool(startLesson, { assignmentId, lessonId, version: 1 }),
+      ).resolves.toStrictEqual({ reason: "planEnded", status: "refused" });
+    });
 
     await endPlan(121);
 
