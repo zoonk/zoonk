@@ -16,6 +16,7 @@ export type ReadHours = {
 const DEFAULT_MINUTES = 50;
 const MINUTES_IN_AN_HOUR = 60;
 const MINUTES_IN_A_DAY = 1440;
+const HALF_A_DAY = 720;
 const SCHOOL_WEEK: readonly number[] = Array.from({ length: 5 }, (_, index) => index + 1);
 
 function toClock(minutes: number): string {
@@ -27,6 +28,11 @@ type Group = { days: number[]; slots: number[]; times: { ends: number | null; st
 
 function emptyGroup(): Group {
   return { days: [], slots: [], times: [] };
+}
+
+/** "7:00–7:50 PM" says PM once for both ends, and no class lasts half a day. */
+function toRange({ ends, starts }: { ends: number; starts: number }) {
+  return { ends, starts: ends - starts > HALF_A_DAY ? starts + HALF_A_DAY : starts };
 }
 
 /** Days and then the times they share: "Mon and Wed at 9, Fri at 10" is two groups. */
@@ -42,7 +48,13 @@ function groupTokens(tokens: readonly HourToken[]): Group[] {
       return isRange && open?.ends === null
         ? [
             ...before,
-            { ...last, times: [...last.times.slice(0, -1), { ...open, ends: token.minutes }] },
+            {
+              ...last,
+              times: [
+                ...last.times.slice(0, -1),
+                toRange({ ends: token.minutes, starts: open.starts }),
+              ],
+            },
           ]
         : [...before, { ...last, times: [...last.times, { ends: null, starts: token.minutes }] }];
     }
@@ -165,7 +177,21 @@ function writeDay({
   return cycle.weeks > 1 ? `${name} ${toLetter(Math.ceil(day / DAYS_PER_WEEK))}` : name;
 }
 
-/** Hours back as they're typed, so what a person edits is what `readHours` reads: "Mon, Wed 9:00 AM–9:50 AM". */
+/** "9:00–9:50 AM", with what both ends share said once. */
+function writeRange({
+  ends,
+  language,
+  starts,
+}: {
+  ends: string;
+  language: string;
+  starts: string;
+}): string {
+  const [from, to] = [starts, ends].map((time) => writeTime({ language, time }));
+  return `${from}–${to}`.replace(/\s(?<half>[AP]M)–(?<to>\S+)\s\k<half>$/u, "–$<to> $<half>");
+}
+
+/** Hours back as they're typed, so what a person edits is what `readHours` reads: "Mon, Wed 9:00–9:50 AM". */
 export function writeHours({
   cycle,
   language,
@@ -183,9 +209,7 @@ export function writeHours({
       const days = group.map(({ day }) => writeDay({ cycle, day, language }));
 
       return first
-        ? [
-            `${days.join(", ")} ${writeTime({ language, time: first.starts })}–${writeTime({ language, time: first.ends })}`,
-          ]
+        ? [`${days.join(", ")} ${writeRange({ ends: first.ends, language, starts: first.starts })}`]
         : [];
     })
     .join("; ");

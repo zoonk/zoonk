@@ -1,8 +1,13 @@
-import { getIsoDay } from "@zoonk/utils/calendar-day";
+import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
+
+/** How long a year that's over and not closed keeps its students: its last marks, and the holidays. */
+const DAYS_TO_FINISH = 90;
+
+const toDate = (day: string) => new Date(`${day}T00:00:00Z`);
 
 /** Today by the school's own clock, as a date column holds it. */
 export function getSchoolDay({ now, timeZone }: { now: Date; timeZone: string }): Date {
-  return new Date(`${getIsoDay({ now, timeZone })}T00:00:00Z`);
+  return toDate(getIsoDay({ now, timeZone }));
 }
 
 /** Why an enrollment ended when it's only the year that did, so nobody left. */
@@ -14,9 +19,9 @@ export function inClassOn(day: Date) {
 }
 
 /**
- * Enrollments open on a day, in the schools given with it. Their last day still counts, a year that's over
- * keeps its students until it's closed, and one that's open has them before its first day. Holidays don't
- * put anyone out of the school.
+ * Enrollments open on a day, in the schools given with it. Their last day still counts. Holidays put nobody
+ * out: a year that's over keeps its students until it's closed or there was time to finish it, and one
+ * that's open has them before its first day.
  */
 export function openOn({
   now,
@@ -27,12 +32,21 @@ export function openOn({
 }) {
   return {
     OR: schools.map(({ id, timeZone }) => {
-      const day = getSchoolDay({ now, timeZone });
+      const today = getIsoDay({ now, timeZone });
+      const day = toDate(today);
 
       return {
         OR: [
           { OR: [{ endsOn: null }, { endsOn: { gte: day } }], startsOn: { lte: day } },
-          { schoolClass: { year: { state: "open" as const } }, whyEnded: YEAR_ENDED },
+          {
+            schoolClass: {
+              year: {
+                endsOn: { gte: toDate(addIsoDays({ day: today, days: -DAYS_TO_FINISH })) },
+                state: "open" as const,
+              },
+            },
+            whyEnded: YEAR_ENDED,
+          },
           {
             endsOn: null,
             schoolClass: { year: { startsOn: { gt: day }, state: "open" as const } },

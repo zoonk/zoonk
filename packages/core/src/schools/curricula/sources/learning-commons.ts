@@ -128,13 +128,28 @@ function cleanText(text: string | undefined): string | null {
   );
 }
 
+const ONE_GRADE = /^(?:Grade (?<number>\d{1,2})|Kindergarten)$/u;
+
+/**
+ * Oregon's mathematics gives every statement of a school the whole school's grades, under a heading that
+ * says which one it's for. Anywhere else a heading like it and what's under it already agree.
+ */
+function readHeadingGrade({ properties }: ItemNode): string | null {
+  const found = ONE_GRADE.exec(properties.description ?? "");
+  const grade = found && (found.groups?.number ?? "K");
+  return grade && properties.gradeLevel.includes(grade) ? grade : null;
+}
+
 function toItem({
+  grade,
   node,
   order,
   parent,
   place,
   subject,
 }: {
+  /** The one its heading names. */
+  grade: string | null;
   node: ItemNode;
   order: number;
   parent: string | null;
@@ -150,7 +165,7 @@ function toItem({
 
   return {
     code: codes[0] ?? null,
-    grades: properties.gradeLevel,
+    grades: grade ? [grade] : properties.gradeLevel,
     id,
     kind: properties.statementType ?? "Standard",
     order,
@@ -170,7 +185,15 @@ function listItems({ framework, graph }: { framework: FrameworkNode; graph: Grap
   const subject = SUBJECTS[framework.properties.academicSubject];
   const items = new Map<string, CurriculumItem>();
 
-  const visit = ({ id, parent }: { id: string; parent: string | null }) => {
+  const visit = ({
+    grade: above,
+    id,
+    parent,
+  }: {
+    grade: string | null;
+    id: string;
+    parent: string | null;
+  }) => {
     const children = (graph.children.get(id) ?? [])
       .map((child) => graph.items.get(child))
       .filter((node) => node !== undefined)
@@ -178,13 +201,15 @@ function listItems({ framework, graph }: { framework: FrameworkNode; graph: Grap
 
     for (const node of children) {
       if (!items.has(node.identifier)) {
-        items.set(node.identifier, toItem({ node, order: items.size, parent, place, subject }));
-        visit({ id: node.identifier, parent: node.identifier });
+        const grade = readHeadingGrade(node) ?? above;
+        const item = toItem({ grade, node, order: items.size, parent, place, subject });
+        items.set(node.identifier, item);
+        visit({ grade, id: node.identifier, parent: node.identifier });
       }
     }
   };
 
-  visit({ id: framework.identifier, parent: null });
+  visit({ grade: null, id: framework.identifier, parent: null });
   return [...items.values()];
 }
 
