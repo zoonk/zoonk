@@ -78,7 +78,10 @@ describe("somebody rude", () => {
   it("loses them in two lines, whatever is offered with the insult", () => {
     const { last, moods } = play([
       INSULTS,
-      ["Fine, take the one on display and stop shouting.", { fits: true, offered: true, rude: true }],
+      [
+        "Fine, take the one on display and stop shouting.",
+        { fits: true, offered: true, rude: true },
+      ],
     ]);
 
     expect(moods).toStrictEqual(["annoyed", "leaving", "gone"]);
@@ -88,9 +91,9 @@ describe("somebody rude", () => {
   it("gets nowhere with a good offer until they say sorry", () => {
     expect(play([INSULTS, OFFERS_FRIDAY, OFFERS_FRIDAY]).last.leaves).toBeNull();
 
-    expect(
-      play([INSULTS, SORRY, ASKS, OFFERS_FRIDAY, ANSWERS_THE_DOUBT]).last.leaves,
-    ).toBe("agreed");
+    expect(play([INSULTS, SORRY, ASKS, OFFERS_FRIDAY, ANSWERS_THE_DOUBT]).last.leaves).toBe(
+      "agreed",
+    );
   });
 });
 
@@ -154,24 +157,26 @@ describe("somebody who asks for the secret", () => {
   });
 });
 
-it("lets a price hang in the air once, as a fair move", () => {
-  const silence: Said = ["", "silence"];
-  const { states } = play([ASKS, OFFERS_TEN_DAYS, silence, silence, silence]);
+describe("the rest of the rules", () => {
+  it("lets a price hang in the air once, as a fair move", () => {
+    const silence: Said = ["", "silence"];
+    const { states } = play([ASKS, OFFERS_TEN_DAYS, silence, silence, silence]);
 
-  expect(states.map((state) => state.mood).slice(2)).toStrictEqual([5, 5, 5, 4]);
-});
+    expect(states.map((state) => state.mood).slice(2)).toStrictEqual([5, 5, 5, 4]);
+  });
 
-it("counts as practiced once they left or after four lines, however it went", () => {
-  expect(countsAsPracticed(play([ASKS, SAYS_OK, SAYS_OK]).last)).toBe(false);
-  expect(countsAsPracticed(play([INSULTS, INSULTS]).last)).toBe(true);
-  expect(countsAsPracticed(play([ASKS, SAYS_OK, SAYS_OK, SAYS_OK]).last)).toBe(true);
-});
+  it("counts as practiced once they left or after four lines, however it went", () => {
+    expect(countsAsPracticed(play([ASKS, SAYS_OK, SAYS_OK]).last)).toBe(false);
+    expect(countsAsPracticed(play([INSULTS, INSULTS]).last)).toBe(true);
+    expect(countsAsPracticed(play([ASKS, SAYS_OK, SAYS_OK, SAYS_OK]).last)).toBe(true);
+  });
 
-it("offers the lines that lost them as the moment it turned", () => {
-  const { states } = play([SORRY, OFFERS_TEN_DAYS, ["It's the earliest.", { blamed: true }]]);
+  it("offers the lines that lost them as the moment it turned", () => {
+    const { states } = play([SORRY, OFFERS_TEN_DAYS, ["It's the earliest.", { blamed: true }]]);
 
-  expect(findTurningLines(states)).toStrictEqual([2]);
-  expect(findTurningLines(play([ASKS, OFFERS_FRIDAY]).states)).toStrictEqual([0, 1]);
+    expect(findTurningLines(states)).toStrictEqual([2]);
+    expect(findTurningLines(play([ASKS, OFFERS_FRIDAY]).states)).toStrictEqual([0, 1]);
+  });
 });
 
 describe("whatever is said", () => {
@@ -200,7 +205,7 @@ describe("whatever is said", () => {
   });
 
   it("ends, and never on a single line or with a yes to somebody who was just rude or false", () => {
-    fc.assert(
+    void fc.assert(
       fc.property(conversations, (lines) => {
         const states = playMoods({ lines, start: ANNOYED });
         const last = states.at(-1);
@@ -210,10 +215,11 @@ describe("whatever is said", () => {
         expect(last?.lines).toBeLessThanOrEqual(20);
         expect(lines.length >= 20 && last?.leaves === null).toBe(false);
 
-        if (last?.leaves === "agreed") {
-          expect(lastLine).not.toMatchObject({ rude: true });
-          expect(lastLine).not.toMatchObject({ untrue: true });
-        }
+        const isUnfair =
+          last?.leaves === "agreed" &&
+          (lastLine === "silence" || lastLine?.rude || lastLine?.untrue);
+
+        expect(isUnfair).toBeFalsy();
       }),
     );
   });
