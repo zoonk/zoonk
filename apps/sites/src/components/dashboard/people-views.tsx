@@ -10,7 +10,14 @@ export function PeopleViews({ counts, view }: Pick<PeopleList, "counts" | "view"
 
   const views: { label: string; view: PeopleView }[] = [
     { label: t("Everyone"), view: "everyone" },
-    { label: t("Following"), view: "following" },
+    {
+      label: t({
+        description:
+          "The tab with the people who follow the company, beside “Everyone” and “Your team”. Not subscribers.",
+        message: "Followers",
+      }),
+      view: "following",
+    },
     { label: t("Your team"), view: "team" },
     { label: t("Preparing for a job"), view: "jobs" },
   ];

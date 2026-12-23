@@ -82,7 +82,11 @@ export function PageForm({
               )}
               {isTheirs("color") && <TheirChange onTake={() => takeTheirs("color")} />}
               <TextField
-                label={t({ description: "A company's name.", message: "Name" })}
+                label={t({
+                  description: "[item-name] A company's name.",
+                  id: "itemName",
+                  message: "Name",
+                })}
                 maxLength={PAGE_LIMITS.label}
                 onChange={(name) => edit({ name })}
                 theirs={toTheirs("name", company.name)}
@@ -96,7 +100,11 @@ export function PageForm({
             path="/dashboard/settings/page"
           />
           <TextField
-            label={t("Your question")}
+            label={t({
+              description:
+                "The question a company's page asks its visitors, such as “What do you want to do with Marlowick?”.",
+              message: "Your page’s question",
+            })}
             maxLength={PAGE_LIMITS.question}
             onChange={(question) => edit({ question })}
             theirs={toTheirs("question", page.question)}

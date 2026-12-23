@@ -2,7 +2,7 @@
 <resources>
     <string name="brands_search">Search brands</string>
     <!-- Over the list of brands the person follows. -->
-    <string name="brands_following_title">Following</string>
+    <string name="brands_following_title">Brands you follow</string>
     <!-- Over the brands the person doesn't follow yet, under the ones they do. -->
     <string name="brands_more_title">More to follow</string>
     <!-- Over the list of brands when the person follows none yet. -->
@@ -20,7 +20,7 @@
 
     <!-- The button that follows a brand. -->
     <string name="brands_follow">Follow</string>
-    <!-- On a button beside a brand the person already follows. -->
+    <!-- On a button beside one brand, once the person follows it: the same words as “Following (brand)”, without the name. -->
     <string name="brands_following">Following</string>
     <!-- What screen readers say for the Follow button, naming the brand. -->
     <string name="brands_follow_named">Follow %1$s</string>
@@ -76,6 +76,7 @@
     <string name="brands_sees_asks">What you ask %1$s for</string>
     <string name="brands_sees_progress">Your progress here</string>
     <string name="brands_can_email">%1$s can email you. Adults only.</string>
+    <!-- [policy-link] A link to what Zoonk’s privacy policy says about companies. -->
     <string name="brands_privacy">Privacy</string>
     <string name="brands_continue">Continue</string>
 

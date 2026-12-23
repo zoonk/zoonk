@@ -19,7 +19,13 @@ export function PersonLearningList({ learning }: { learning: PersonLearning[] })
 
   return (
     <PageSection>
-      <PageSectionTitle>{t("Learning")}</PageSectionTitle>
+      <PageSectionTitle>
+        {t({
+          description:
+            "On one person's page in a company's dashboard: over the courses and plans they started.",
+          message: "What they’re learning",
+        })}
+      </PageSectionTitle>
       <ListGroup>
         {learning.map(({ done, id, title, total }) => (
           <ListRow key={id}>

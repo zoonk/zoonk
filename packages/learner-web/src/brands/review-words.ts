@@ -43,15 +43,26 @@ export async function getReviewWords(): Promise<ReviewWords> {
       description: t("Description"),
       example: t("Example answer"),
       explorer: t("Something to play with"),
-      language: t("Language"),
-      name: t("Name"),
+      language: t({
+        description: "[language-label] The language something is in.",
+        message: "Language",
+      }),
+      name: t({
+        description: "[item-name] The name of a company or something it has.",
+        id: "itemName",
+        message: "Name",
+      }),
       origin: t({
         description: "Where a document comes from, such as a website.",
         message: "From",
       }),
       place: t({ description: "Where a job is, such as a city.", message: "Place" }),
       product: t("Product"),
-      question: t("Question"),
+      question: t({
+        description:
+          "The question a company's page asks its visitors, such as “What do you want to do with Marlowick?”.",
+        message: "Your page’s question",
+      }),
       status: t({ description: "Whether a job is open or closed.", message: "Status" }),
       team: t({ description: "The team a job is in, such as Support.", message: "Team" }),
       title: t("Title"),

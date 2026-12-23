@@ -75,7 +75,7 @@ test("keeps what someone typed when a teammate changed it first, and takes no ed
   const origin = await visitSite({ cookie, host });
   await page.goto(`${origin}/dashboard/settings/page`);
 
-  const question = page.getByRole("textbox", { name: "Your question" });
+  const question = page.getByRole("textbox", { name: "Your page’s question" });
   const example = page.getByRole("textbox", { name: "Example answer" });
   const publish = page.getByRole("button", { name: "Publish" });
 

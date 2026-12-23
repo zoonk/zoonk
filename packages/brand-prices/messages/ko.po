@@ -18,7 +18,7 @@ msgctxt "brandPrices.NxatHr"
 msgid "For each new lesson. You pay once, everyone reuses it."
 msgstr "새 레슨마다 한 번만 결제하고, 모두가 함께 사용해요."
 
-#. An estimated price, such as About $0.60.
+#. [price-estimate] An estimated price, such as About $0.60.
 #: src/price-lines.ts
 msgctxt "brandPrices.1eqIqz"
 msgid "About {price}"

@@ -24,7 +24,10 @@ export async function ListPages({
       words={{
         label,
         more: t("More pages"),
-        next: t({ description: "Goes to a list's next page.", message: "Next" }),
+        next: t({
+          description: "[navigation-action] Goes to a list's next page.",
+          message: "Next",
+        }),
         nextPage: t("Next page"),
         previous: t({ description: "Goes to a list's previous page.", message: "Previous" }),
         previousPage: t("Previous page"),

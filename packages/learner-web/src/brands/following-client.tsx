@@ -114,7 +114,7 @@ export function FollowingClient({
           <PageSectionTitle id={FOLLOWING_TITLE_ID}>
             {t({
               description: "Over the list of brands the person follows.",
-              message: "Following",
+              message: "Brands you follow",
             })}
           </PageSectionTitle>
           <ListGroup>

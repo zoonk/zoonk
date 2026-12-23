@@ -1876,6 +1876,7 @@ msgctxt "l7LrIx"
 msgid "Your monthly limit is full. The pictures wait until it’s raised."
 msgstr "Dein Monatslimit ist erreicht. Die Bilder warten, bis es erhöht wird."
 
+#. [button] Finishes an interaction, dismisses a screen, or returns from a result.
 #: src/app/[lang]/approve/changes/[batchId]/page.tsx
 msgctxt "JXdbo8"
 msgid "Done"

@@ -114,7 +114,11 @@ function RemoveDocument({ document, lessons }: { document: DocumentSummary; less
   return (
     <>
       <Button onClick={() => setOpen(true)} size="bar" variant="outline">
-        {t({ description: "Takes a document out of a company's docs.", message: "Remove" })}
+        {t({
+          description: "[company-content] Takes a document out of a company's docs.",
+          id: "removeCompanyContent",
+          message: "Remove",
+        })}
       </Button>
       <AlertDialog onOpenChange={setOpen} open={open}>
         <AlertDialogContent>
@@ -130,7 +134,11 @@ function RemoveDocument({ document, lessons }: { document: DocumentSummary; less
           <AlertDialogFooter>
             <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
             <AlertDialogAction busy={pending} enter="off" onClick={remove} variant="destructive">
-              {t({ description: "Takes a document out of a company's docs.", message: "Remove" })}
+              {t({
+                description: "[company-content] Takes a document out of a company's docs.",
+                id: "removeCompanyContent",
+                message: "Remove",
+              })}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

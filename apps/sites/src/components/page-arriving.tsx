@@ -67,7 +67,14 @@ export function PageArriving({
 
   const steps: { label: string; state: StepState }[] = [
     { label: website, state: siteRead ? "done" : "now" },
-    { label: t("Your question"), state: siteRead ? "now" : "todo" },
+    {
+      label: t({
+        description:
+          "The question a company's page asks its visitors, such as “What do you want to do with Marlowick?”.",
+        message: "Your page’s question",
+      }),
+      state: siteRead ? "now" : "todo",
+    },
     { label: t("Your first course"), state: "todo" },
   ];
 

@@ -151,7 +151,8 @@ export function FollowButton({
       >
         {following
           ? t({
-              description: "On a button beside a brand the person already follows.",
+              description:
+                "On a button beside one brand, once the person follows it: the same words as “Following (brand)”, without the name.",
               message: "Following",
             })
           : t({ description: "The button that follows a brand.", message: "Follow" })}
