@@ -1,4 +1,5 @@
 import { createOpenAI } from "@ai-sdk/openai";
+import { withAiLock } from "./_utils/ai-exit";
 import { blockTestProviderFetch } from "./_utils/block-test-provider-fetch";
 import { isTestEnvironment } from "./_utils/is-test-environment";
 import { blockAiSpendFetch, isAiSpendDisabled } from "./_utils/no-ai-spend";
@@ -17,5 +18,5 @@ function providerFetch() {
 /** Only for what AI Gateway can't serve: evals' GPT-Live calls and batches. */
 export const directOpenAI = createOpenAI({
   apiKey: isTest || noAiSpend ? "disabled" : undefined,
-  fetch: providerFetch(),
+  fetch: withAiLock("openai", providerFetch()),
 });
