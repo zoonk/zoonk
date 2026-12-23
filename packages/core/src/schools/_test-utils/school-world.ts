@@ -37,7 +37,15 @@ const CLASSES = [
 ] as const satisfies SeededSchool["classes"];
 
 const AVA = CLASSES[0].students[0];
+const BEN = CLASSES[0].students[1];
 const NOAH = CLASSES[1].students[0];
+
+/** Something for every child, so nobody's answer is empty and one that holds somebody else's is noticed. */
+export const LIFE_FOR_EVERY_CHILD = [
+  { alert: { kind: "asthma", name: AVA, words: "Inhaler" }, className: "6A", subject: "science" },
+  { alert: { kind: "asthma", name: BEN, words: "Inhaler" }, className: "6A", subject: "math" },
+  { alert: { kind: "asthma", name: NOAH, words: "Inhaler" }, className: "7B", subject: "math" },
+] as const satisfies SeededSchool["life"];
 
 const STAFF = {
   coordinator: { name: ["Cora", "Bell"], role: "coordinator" },
@@ -112,6 +120,10 @@ function toPlace({
   };
 }
 
+function toOther(key: string, name: readonly [string, string]) {
+  return { ids: [seededPersonId(key, name), seededEnrollmentId(key, name)], name };
+}
+
 function isWithoutAccount(persona: Persona): persona is WithoutAccount {
   return persona === "linkHolder" || persona === "motherByPhone" || persona === "student";
 }
@@ -131,7 +143,7 @@ async function addAccounts<Key extends string>(
  * Two schools of one town, a stranger's school and a practice space, with one person of every kind at the
  * first. `teacherAndParent` teaches 6A's math there and is a parent at the stranger's.
  */
-export async function makeSchoolWorld() {
+export async function makeSchoolWorld({ life }: Pick<SeededSchool, "life"> = {}) {
   const run = randomUUID();
 
   const keys = {
@@ -179,6 +191,7 @@ export async function makeSchoolWorld() {
         email: persona === "mother" ? accounts.mother.email : accounts.father.email,
       })),
       key: keys.home,
+      life,
       name: "Riverside Middle School",
       parentKey: keys.town,
       staff: [
@@ -280,6 +293,8 @@ export async function makeSchoolWorld() {
     home,
     /** Another class and another child of the same school. */
     homeElsewhere: toPlace({ className: "7B", key: keys.home, student: NOAH }),
+    /** The first school's children besides the one everything is about. */
+    others: { classmate: toOther(keys.home, BEN), elsewhere: toOther(keys.home, NOAH) },
     practice: placeOf(keys.practice),
     sibling: placeOf(keys.sibling),
     /** Signs in as one of the first school's people. */
