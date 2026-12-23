@@ -7,7 +7,7 @@ import { FONT_VARIABLES } from "@zoonk/ui/fonts";
 import { BRANDS_URL } from "@zoonk/utils/url";
 import { type Metadata, type Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
-import { getMessages } from "next-intl/server";
+import { getExtracted, getMessages } from "next-intl/server";
 import "../globals.css";
 
 const CLIENT_NAMESPACES = ["bill", "websiteBox"] as const;
@@ -18,10 +18,12 @@ export function generateStaticParams() {
   return routing.locales.map((lang) => ({ lang }));
 }
 
-export const metadata: Metadata = {
-  metadataBase: new URL(BRANDS_URL),
-  title: { default: "Zoonk for Brands", template: "%s | Zoonk for Brands" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getExtracted();
+  const name = t("Zoonk for Brands");
+
+  return { metadataBase: new URL(BRANDS_URL), title: { default: name, template: `%s | ${name}` } };
+}
 
 /** The on-screen keyboard shrinks the page instead of covering the box someone is typing in. */
 export const viewport: Viewport = { interactiveWidget: "resizes-content" };

@@ -6,6 +6,11 @@ msgstr ""
 "X-Generator: next-intl\n"
 "X-Message-Key: msgctxt\n"
 
+#: src/app/[lang]/layout.tsx
+msgctxt "-l-zqQ"
+msgid "Zoonk for Brands"
+msgstr "기업용 Zoonk"
+
 #. The companies' site in search results: what it is and what a company gets.
 #: src/app/[lang]/page.tsx
 msgctxt "jji4HO"
