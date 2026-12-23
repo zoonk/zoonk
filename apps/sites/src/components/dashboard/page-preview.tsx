@@ -2,7 +2,7 @@ import { WantLabel } from "@zoonk/learn/company/want-label";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { cn } from "@zoonk/ui/lib/utils";
-import { PaperclipIcon } from "lucide-react";
+import { ArrowUpIcon, PaperclipIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
 /** The company's page in small, as a visitor first sees it. It's a picture: nothing in it can be pressed. */
@@ -47,7 +47,12 @@ export function PagePreview({
             <PaperclipIcon className="size-4 shrink-0" />
             <span className="truncate">{t("Add a file or link")}</span>
           </span>
-          <span className={cn(buttonVariants(), "shrink-0")}>{t("Build my plan")}</span>
+          <span className={cn(buttonVariants(), "shrink-0 max-sm:hidden")}>
+            {t("Build my plan")}
+          </span>
+          <span className={cn(buttonVariants({ size: "icon" }), "shrink-0 sm:hidden")}>
+            <ArrowUpIcon />
+          </span>
         </span>
       </span>
     </div>
