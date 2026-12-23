@@ -3,8 +3,9 @@ import { type LanguageConversationView } from "@zoonk/core/language/conversation
 import { ConversationLive } from "@zoonk/learn/language/conversation/conversation-live";
 import { MockScreen } from "@zoonk/learn/mock/mock-screen";
 import { type SupportedLocale } from "@zoonk/utils/locale";
-import { type ComponentProps, useMemo } from "react";
+import { useMemo } from "react";
 import { type DemoReviewStory } from "../../../../demo/demo-practice-story";
+import { toStillCall } from "../../../../demo/still-call";
 import { timed } from "../../../../store/store-mock";
 
 const ignore = () => null;
@@ -29,45 +30,9 @@ export function LiveExample({ conversation }: { conversation: LanguageConversati
     },
   ];
 
-  const call: ComponentProps<typeof ConversationLive>["call"] = {
-    continuing: false,
-    elapsedSeconds: 74,
-    end: ignore,
-    error: null,
-    finish: empty,
-    getCallSoFar: () => ({
-      connectionId: null,
-      cuesSent: 0,
-      spokenMs: 74_000,
-      turns: turns.map((turn) => ({ ...turn, startMs: null, transcriptId: null })),
-    }),
-    leave: ignore,
-    limit: null,
-    micBlocked: false,
-    microphoneProblem: null,
-    muted: false,
-    onTyping: ignore,
-    phase: "live",
-    reconnecting: false,
-    sendText: ignore,
-    settle: empty,
-    start: () => Promise.resolve(),
-    toggleMute: ignore,
-    turn: {
-      characterSpeaking: false,
-      greeted: true,
-      learnerSpeaking: false,
-      quietHint: false,
-      reason: null,
-      saidGoodbye: false,
-      spokeOutLoud: true,
-    },
-    turns,
-  };
-
   return (
     <ConversationLive
-      call={call}
+      call={toStillCall({ elapsedSeconds: 74, turns })}
       conversation={conversation}
       grading={false}
       metLabels={[]}

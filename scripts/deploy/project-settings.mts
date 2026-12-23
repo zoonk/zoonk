@@ -12,7 +12,7 @@ type Target = "production" | "staging";
  */
 const SETTINGS: { apps: readonly App[]; names: readonly string[]; onlyProduction?: boolean }[] = [
   {
-    apps: ["admin", "api", "main", "sites"],
+    apps: ["admin", "api", "main", "sites", "teams"],
     names: [
       "APP_CACHE_SECRET",
       "APP_FOLLOW_UP_SECRET",
@@ -40,7 +40,7 @@ const SETTINGS: { apps: readonly App[]; names: readonly string[]; onlyProduction
     onlyProduction: true,
   },
   {
-    apps: ["api", "brands", "main", "sites"],
+    apps: ["api", "brands", "main", "sites", "teams"],
     names: ["NEXT_PUBLIC_SENTRY_DSN", "SENTRY_AUTH_TOKEN"],
     onlyProduction: true,
   },

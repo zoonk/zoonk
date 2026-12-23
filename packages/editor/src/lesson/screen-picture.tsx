@@ -1,7 +1,7 @@
 "use client";
 
-import { BRAND_PRICES } from "@zoonk/brand-prices/amounts";
-import { useEstimatedPrice } from "@zoonk/brand-prices/price-lines";
+import { BRAND_PRICES } from "@zoonk/company-prices/brand-amounts";
+import { useEstimatedPrice } from "@zoonk/company-prices/estimated-price";
 import {
   IMAGE_CONTENT_TYPES,
   MAX_SOURCE_UPLOAD_BYTES,
