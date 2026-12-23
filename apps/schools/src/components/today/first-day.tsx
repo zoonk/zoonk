@@ -76,7 +76,9 @@ export async function FirstDay({ facts, schoolId }: { facts: FirstDayFacts; scho
     },
   ].filter((job) => job !== false);
 
-  const [first, ...later] = jobs;
+  const canWait = facts.isSolo && facts.hasYear && facts.students > 0;
+  const first = canWait ? undefined : jobs[0];
+  const later = canWait ? jobs : jobs.slice(1);
 
   return (
     <div className="flex flex-col gap-10">

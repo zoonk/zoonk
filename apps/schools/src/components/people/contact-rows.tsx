@@ -109,7 +109,7 @@ export function ContactRows({
     <div className="flex flex-col items-start gap-2">
       {contacts.length > 0 && (
         <ListGroup className="w-full">
-          {contacts.map(({ address, channel, id, isStopped, language }) => {
+          {contacts.map(({ channel, id, isStopped, language, shown }) => {
             const Icon = ICONS[channel];
 
             return (
@@ -121,7 +121,7 @@ export function ContactRows({
                   <ListRowTitle
                     className={isStopped ? "text-muted-foreground line-through" : undefined}
                   >
-                    {address}
+                    {shown}
                   </ListRowTitle>
                 </ListRowContent>
                 {language && !isStopped && (
@@ -131,10 +131,11 @@ export function ContactRows({
                   <Button
                     aria-label={
                       isStopped
-                        ? t("Use {address} again", { address })
-                        : t("Stop using {address}", { address })
+                        ? t("Use {address} again", { address: shown })
+                        : t("Stop using {address}", { address: shown })
                     }
                     disabled={isChanging}
+                    edge="end"
                     onClick={() =>
                       change(() =>
                         stopContactAction({ contactId: id, isStopped: !isStopped, personId }),
@@ -161,6 +162,7 @@ export function ContactRows({
       )}
       {canChange && (
         <Button
+          edge="start"
           icon={<PlusIcon aria-hidden="true" />}
           onClick={() => setIsOpen(true)}
           size="sm"

@@ -15,6 +15,19 @@ export function toPhoneCountry(place: string): CountryCode | undefined {
   return isSupportedCountry(country) ? country : undefined;
 }
 
+/** A phone as people there write it, and one from another country with its code. An email stays as it is. */
+export function showAddress({ address, place }: { address: string; place: string }): string {
+  const phone = parsePhoneNumberFromString(address);
+
+  if (!phone) {
+    return address;
+  }
+
+  return phone.country === toPhoneCountry(place)
+    ? phone.formatNational()
+    : phone.formatInternational();
+}
+
 /** Only a whole word is an address: part of "o'brien@…" would be somebody else's. */
 export function readEmails(text: string): ListContact[] {
   const found = text

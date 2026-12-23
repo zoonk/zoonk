@@ -144,7 +144,9 @@ export function BringPeople({
         ) : (
           <>
             <UploadIcon aria-hidden="true" className="size-6" />
-            <span className="text-lead font-medium">{t("Drop any list")}</span>
+            <span className="text-lead font-medium pointer-coarse:hidden">
+              {t("Drop any list")}
+            </span>
             <span aria-hidden="true" className="text-muted-foreground flex items-center gap-4">
               <FileSpreadsheetIcon className="size-5" />
               <FileTextIcon className="size-5" />

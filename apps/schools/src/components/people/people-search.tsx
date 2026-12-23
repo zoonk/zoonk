@@ -40,7 +40,7 @@ export function PeopleSearch({ kind, query }: { kind: PeopleKind; query: string 
             });
           }, PAUSE_MS);
         }}
-        placeholder={t("Name, family or number")}
+        placeholder={t("Name or number")}
         type="search"
         value={typed}
       />

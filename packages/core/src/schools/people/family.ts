@@ -1,7 +1,7 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
-import { readEmails, readPhones } from "../imports/read-contacts";
+import { readEmails, readPhones, showAddress } from "../imports/read-contacts";
 import { toShownName } from "./list-people";
 import { toNameFields } from "./person-fields";
 import { listPersonIds } from "./person-ids";
@@ -20,6 +20,8 @@ const contactSchema = z.object({
   id: z.string(),
   isStopped: z.boolean(),
   language: z.string().nullable(),
+  /** The address as people write it: "(503) 555-0123". */
+  shown: z.string(),
 });
 
 const CONTACTS = {
@@ -27,11 +29,16 @@ const CONTACTS = {
   select: { address: true, channel: true, id: true, language: true, stoppedAt: true },
 } as const;
 
-function toContact({
-  stoppedAt,
-  ...contact
-}: Omit<z.output<typeof contactSchema>, "isStopped"> & { stoppedAt: Date | null }) {
-  return { ...contact, isStopped: stoppedAt !== null };
+type ContactRow = Omit<z.output<typeof contactSchema>, "isStopped" | "shown"> & {
+  stoppedAt: Date | null;
+};
+
+function toContact({ stoppedAt, ...contact }: ContactRow, place: string) {
+  return {
+    ...contact,
+    isStopped: stoppedAt !== null,
+    shown: showAddress({ address: contact.address, place }),
+  };
 }
 
 /** How to reach someone: a student's adults, or an adult's own phones. What each may do is `seeCustody`. */
@@ -50,7 +57,7 @@ export const seeContacts = defineSchoolRead({
     ),
     own: z.array(contactSchema),
   }),
-  run: async ({ db }, { personId }) => {
+  run: async ({ db, school }, { personId }) => {
     const ids = await listPersonIds(db, personId);
 
     const guardians = await db.guardian.findMany({
@@ -64,12 +71,12 @@ export const seeContacts = defineSchoolRead({
 
     return {
       adults: adults.map(({ adult, relation: said }) => ({
-        contacts: adult.contacts.map((contact) => toContact(contact)),
+        contacts: adult.contacts.map((contact) => toContact(contact, school.place)),
         id: adult.id,
         name: toShownName(adult),
         relation: said,
       })),
-      own: own.map((contact) => toContact(contact)),
+      own: own.map((contact) => toContact(contact, school.place)),
     };
   },
   target,

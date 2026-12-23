@@ -111,7 +111,7 @@ async function People({ searchParams }: Pick<Props, "searchParams">) {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center gap-2">
-        <div className="min-w-0 flex-1 basis-60 sm:max-w-sm">
+        <div className="min-w-0 flex-1 basis-48 sm:max-w-sm">
           <PeopleSearch key={kind} kind={kind} query={query} />
         </div>
         {canChange && (

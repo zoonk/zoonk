@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { findPlace } from "../places/find-place";
 import { listGradeNames } from "../places/read-grades";
 import { readClassName } from "./read-class-name";
-import { readEmails, readPhones } from "./read-contacts";
+import { readEmails, readPhones, showAddress } from "./read-contacts";
 import { findDayOrder, getUsualDayOrder, readBirthDate } from "./read-dates";
 import { readPersonName } from "./read-person-name";
 import { hasLostLetter, repairText } from "./repair-text";
@@ -157,5 +157,16 @@ describe("text Excel broke", () => {
     expect(repairText("SÃO JOÃO")).toBe("SÃO JOÃO");
     expect(hasLostLetter("Jo?o")).toBe(true);
     expect(hasLostLetter("Ana?")).toBe(false);
+  });
+});
+
+describe(showAddress, () => {
+  it.each([
+    ["+15035550123", "US-OR", "(503) 555-0123"],
+    ["+5511987654321", "BR-SP", "(11) 98765-4321"],
+    ["+5511987654321", "US", "+55 11 98765 4321"],
+    ["ana@example.com", "US", "ana@example.com"],
+  ])("writes %s in %s as people there do", (address, place, shown) => {
+    expect(showAddress({ address, place })).toBe(shown);
   });
 });

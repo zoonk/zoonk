@@ -91,6 +91,7 @@ function CustodyRows({
       <Button
         className="self-start"
         disabled={isChanging}
+        edge="start"
         onClick={() =>
           change(
             () => removeGuardianAction({ adultId, personId }),
@@ -239,7 +240,7 @@ export function PersonFamily({
                 <ListRowContent className="py-2.5">
                   <ListRowTitle>{name}</ListRowTitle>
                   <ListRowDescription>
-                    {[toRelation(relation), first?.address].filter(Boolean).join(" · ")}
+                    {[toRelation(relation), first?.shown].filter(Boolean).join(" · ")}
                   </ListRowDescription>
                 </ListRowContent>
               </ListRowLink>

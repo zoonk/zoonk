@@ -78,7 +78,7 @@ function FindTwin({
         aria-label={t("Search by name, family or number")}
         autoComplete="off"
         onChange={(event) => setQuery(event.target.value)}
-        placeholder={t("Name, family or number")}
+        placeholder={t("Name or number")}
         type="search"
         value={query}
       />

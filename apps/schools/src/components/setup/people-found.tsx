@@ -100,16 +100,22 @@ export function PeopleFound({
   function answer(id: string, answers: Partial<ListAnswers>) {
     setAnswered((before) => new Set([...before, id]));
 
+    const forget = () => setAnswered((before) => new Set([...before].filter((one) => one !== id)));
+
     startAnswering(async () => {
       const { data } = await safeAsync(() => answerImportAction({ importId, schoolId }, answers));
 
-      if (data?.status === "ready") {
-        router.refresh();
-      } else {
+      if (data?.status !== "ready") {
+        forget();
         onFailed();
+        return;
       }
 
-      setAnswered((before) => new Set([...before].filter((one) => one !== id)));
+      // Together with the page that no longer asks, so the question never flashes back.
+      startAnswering(() => {
+        router.refresh();
+        forget();
+      });
     });
   }
 
