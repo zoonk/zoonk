@@ -7,7 +7,7 @@ import { z } from "zod";
  */
 const payerSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("company"), organizationId: uuidSchema() }),
-  z.object({ kind: z.literal("free"), organizationId: uuidSchema() }),
+  z.object({ kind: z.literal("free"), organizationId: uuidSchema(), trainingId: uuidSchema() }),
   z.object({ kind: z.literal("zoonk") }),
 ]);
 

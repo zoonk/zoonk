@@ -2,10 +2,11 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { type TransactionClient } from "@zoonk/db";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
+import { lessonsOwnedBy } from "../../library/_utils/content-organization";
 import { getLessonGenerationStates } from "../../library/generation/lesson-generation-state";
 import { hasLivePlan } from "../has-live-plan";
 import { type TeamsJob, type WritingPayer } from "../jobs";
-import { claimFreeCourse } from "./claim-free-course";
+import { claimFreeCourse, findFreeCourseId } from "./claim-free-course";
 import { type NotHeld, holdCourse, holdLessons } from "./hold-writing";
 
 type Asked = {
@@ -24,23 +25,60 @@ function owe(tx: TransactionClient, { input, userId }: { input: TeamsJob; userId
 /** A company with a plan pays. Without one somebody is alone, and their one free course is what's left. */
 export async function findPayer(
   tx: TransactionClient,
-  { now, organizationId }: { now?: Date; organizationId: string },
+  { now, organizationId, trainingId }: { now?: Date; organizationId: string; trainingId: string },
 ): Promise<WritingPayer> {
-  const kind = (await hasLivePlan(organizationId, { db: tx, now })) ? "company" : "free";
-  return { kind, organizationId };
+  return (await hasLivePlan(organizationId, { db: tx, now }))
+    ? { kind: "company", organizationId }
+    : { kind: "free", organizationId, trainingId };
+}
+
+/** A company pays for its own lessons and Zoonk's, and a free course for the ones in it. */
+async function areTheirs(
+  tx: TransactionClient,
+  {
+    freeCourseId,
+    lessons,
+    payer,
+  }: { freeCourseId: string | null; lessons: readonly string[]; payer: WritingPayer },
+): Promise<boolean> {
+  if (payer.kind === "zoonk") {
+    return true;
+  }
+
+  const lessonIds = [...new Set(lessons)];
+
+  const found = await tx.lesson.count({
+    where: {
+      id: { in: lessonIds },
+      ownerId: null,
+      ...(freeCourseId
+        ? { homeChapter: { homeCourseId: freeCourseId }, organizationId: payer.organizationId }
+        : { OR: [{ organizationId: payer.organizationId }, lessonsOwnedBy(null)] }),
+    },
+  });
+
+  return found === lessonIds.length;
 }
 
 /**
  * Has lessons written, in the write that asks for them. Its payer is the caller's to name: it's never worked
  * out from who owns a lesson or who opens it. Every lesson is held for or none is, and one that's written or
- * being written is left out.
- *
- * The caller has checked that this payer may have them written: that they're its own, or Zoonk's.
+ * being written is left out. `notFound` is a lesson this payer has nothing to do with.
  */
 export async function requestWriting(
   tx: TransactionClient,
   { lessons, now = new Date(), payer, userId }: Asked & { lessons: readonly string[] },
-): Promise<WritingRefusal | { lessonIds: string[]; status: "owed" }> {
+): Promise<WritingRefusal | { lessonIds: string[]; status: "owed" } | { status: "notFound" }> {
+  const freeCourseId = payer.kind === "free" ? await findFreeCourseId(tx, payer) : null;
+
+  if (payer.kind === "free" && !freeCourseId) {
+    return { status: "freeUsed" };
+  }
+
+  if (!(await areTheirs(tx, { freeCourseId, lessons, payer }))) {
+    return { status: "notFound" };
+  }
+
   const states = await getLessonGenerationStates(lessons, tx);
 
   const lessonIds = [...states].flatMap(([id, state]) =>
@@ -70,7 +108,7 @@ export async function requestCourseWriting(
   tx: TransactionClient,
   { courseId, now = new Date(), payer, userId }: Asked & { courseId: string },
 ): Promise<WritingRefusal | { status: "owed" }> {
-  if (payer.kind === "free" && !(await claimFreeCourse(tx, { ...payer, userId }))) {
+  if (payer.kind === "free" && !(await claimFreeCourse(tx, { ...payer, courseId, userId }))) {
     return { status: "freeUsed" };
   }
 
