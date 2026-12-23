@@ -23,20 +23,25 @@ import { type z } from "zod";
 const COOKIE_DAYS = 400;
 const INVALID = { status: "invalid" } as const;
 
+/** The app's own pages show this school from here on. */
+async function goToSchool(schoolId: string): Promise<void> {
+  const jar = await cookies();
+
+  jar.set(CURRENT_SCHOOL_COOKIE, schoolId, {
+    httpOnly: true,
+    maxAge: (COOKIE_DAYS * MS_PER_DAY) / 1000,
+    path: "/",
+    sameSite: "lax",
+    secure: true,
+  });
+}
+
 export async function openSchoolAction(input: Unchecked<OpenSchoolInput>) {
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- `openSchool` checks every field itself.
   const answer = await openSchool(input as OpenSchoolInput);
 
   if (answer.status === "opened") {
-    const jar = await cookies();
-
-    jar.set(CURRENT_SCHOOL_COOKIE, answer.schoolId, {
-      httpOnly: true,
-      maxAge: (COOKIE_DAYS * MS_PER_DAY) / 1000,
-      path: "/",
-      sameSite: "lax",
-      secure: true,
-    });
+    await goToSchool(answer.schoolId);
   }
 
   return answer;
@@ -99,7 +104,18 @@ export async function answerImportAction(
 
 export async function saveImportAction(about: Unchecked<About>) {
   const parsed = saveImport.input.safeParse(about);
-  return parsed.success ? changeSchool(saveImport, parsed.data) : INVALID;
+
+  if (!parsed.success) {
+    return INVALID;
+  }
+
+  const answer = await changeSchool(saveImport, parsed.data);
+
+  if (answer.status === "ready") {
+    await goToSchool(parsed.data.schoolId);
+  }
+
+  return answer;
 }
 
 export async function undoImportAction(about: Unchecked<About>) {

@@ -114,17 +114,9 @@ async function People({ searchParams }: Pick<Props, "searchParams">) {
         <div className="min-w-0 flex-1 basis-48 sm:max-w-sm">
           <PeopleSearch key={kind} kind={kind} query={query} />
         </div>
-        {canChange && (
-          <Suspense fallback={null}>
-            <Add school={current.school} />
-          </Suspense>
-        )}
+        {canChange && <Add school={current.school} />}
       </div>
-      {canChange && (
-        <Suspense fallback={null}>
-          <Undo schoolId={schoolId} />
-        </Suspense>
-      )}
+      {canChange && <Undo schoolId={schoolId} />}
       <PageTabs label={t("People")}>
         {tabs.map(({ count, id, label }) => (
           <PageTab
