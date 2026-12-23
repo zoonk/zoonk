@@ -1,13 +1,19 @@
 import { type FoundLessonSource, linkLessonSources } from "@zoonk/core/library/lessons/lesson-laws";
-import { loadClassLessons, loadClassSources } from "@zoonk/core/schools/content/class-inputs";
-import { loadLessonProofs } from "@zoonk/core/schools/content/lesson-proofs";
-import { planUnit } from "@zoonk/core/schools/content/plan-unit";
-import { planUnitSkills, saveSchoolUnit } from "@zoonk/core/schools/content/save-school-unit";
+import {
+  loadClassLessons,
+  loadClassSources,
+} from "@zoonk/core/library/official-units/class-inputs";
+import { loadLessonProofs } from "@zoonk/core/library/official-units/lesson-proofs";
+import { planUnit } from "@zoonk/core/library/official-units/plan-unit";
+import {
+  planUnitSkills,
+  saveSchoolUnit,
+} from "@zoonk/core/library/official-units/save-school-unit";
 import {
   type PlannedUnit,
   type SchoolUnitInput,
   type UnitLesson,
-} from "@zoonk/core/schools/content/school-unit-contract";
+} from "@zoonk/core/library/official-units/school-unit-contract";
 
 export async function planUnitStep(input: SchoolUnitInput) {
   "use step";

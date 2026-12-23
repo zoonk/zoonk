@@ -1,9 +1,9 @@
 import "server-only";
 import { type ClassLesson } from "@zoonk/ai/tasks/schools/format-school-class";
 import { prisma } from "@zoonk/db";
-import { loadChapterLessons } from "../../library/lessons/_utils/chapter-lessons";
-import { loadLessonDocuments } from "../../library/lessons/_utils/lesson-sources";
-import { formatMaterialPages } from "../../library/sources/material-pages";
+import { loadChapterLessons } from "../lessons/_utils/chapter-lessons";
+import { loadLessonDocuments } from "../lessons/_utils/lesson-sources";
+import { formatMaterialPages } from "../sources/material-pages";
 import { type PlanSource } from "./school-unit-contract";
 
 /** What the class's writer knows of the unit's lessons that are ready, in teaching order. */

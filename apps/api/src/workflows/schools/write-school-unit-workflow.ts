@@ -5,8 +5,8 @@ import {
   type TaughtProof,
   type TeachingPlan,
   type UnitLesson,
-} from "@zoonk/core/schools/content/school-unit-contract";
-import { findMissingItems, toTaughtParts } from "@zoonk/core/schools/content/unit-parts";
+} from "@zoonk/core/library/official-units/school-unit-contract";
+import { findMissingItems, toTaughtParts } from "@zoonk/core/library/official-units/unit-parts";
 import { start } from "workflow/api";
 import { resolveIdentities } from "../_shared/library-identity";
 import { joinRun } from "../_shared/run-token";

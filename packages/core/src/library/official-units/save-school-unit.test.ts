@@ -1,7 +1,7 @@
 import { prisma } from "@zoonk/db";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { describe, expect, it } from "vitest";
-import { uniqueWord } from "../../library/identity/_test-utils/identity-mocks";
+import { uniqueWord } from "../identity/_test-utils/identity-mocks";
 import { planUnitSkills, saveSchoolUnit } from "./save-school-unit";
 import {
   type PlannedUnit,

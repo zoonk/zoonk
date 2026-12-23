@@ -1,6 +1,6 @@
 import "server-only";
 import { planSchoolUnit } from "@zoonk/ai/tasks/schools/plan-school-unit";
-import { isRefusedPublisher } from "../../library/sources/reuse-policy";
+import { isRefusedPublisher } from "../sources/reuse-policy";
 import { type PlannedUnit, type SchoolUnitInput } from "./school-unit-contract";
 
 /** Internal workflow bridge: one model call, and a second when code finds something left out. */

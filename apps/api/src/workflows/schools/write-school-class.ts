@@ -1,11 +1,11 @@
-import { type ClassInput } from "@zoonk/core/schools/content/class-context";
-import { type DraftedClass, isPlanFinding } from "@zoonk/core/schools/content/class-draft";
+import { type ClassInput } from "@zoonk/core/library/official-units/class-context";
+import { type DraftedClass, isPlanFinding } from "@zoonk/core/library/official-units/class-draft";
 import {
   type PlanFinding,
   type TaughtProof,
   type TeachingPlan,
-} from "@zoonk/core/schools/content/school-unit-contract";
-import { swapWords } from "@zoonk/core/schools/content/swap-words";
+} from "@zoonk/core/library/official-units/school-unit-contract";
+import { swapWords } from "@zoonk/core/library/official-units/swap-words";
 import { repeatUntil } from "../_shared/repeat-until";
 import {
   checkClassStep,

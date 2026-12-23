@@ -5,15 +5,15 @@ import { lockCourseHome } from "@zoonk/db/course-home";
 import { buildLessonIdentityKey } from "@zoonk/utils/identity-key";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { normalizeString } from "@zoonk/utils/string";
-import { getAvailableCourseSlug } from "../../library/_utils/available-course-slug";
-import { type LibraryProvenance, toProvenanceData } from "../../library/_utils/library-rows";
-import { attachChapterToCourse } from "../../library/chapters/attach-course-chapter";
-import { createLibraryChapter } from "../../library/chapters/create-library-chapter";
-import { getContentCountryScope } from "../../library/content-country";
-import { planScopeSkills, storeScopeSkills } from "../../library/curriculum/resolve-lesson-skills";
-import { type LibraryIdentityResolution } from "../../library/identity/resolve-library-identity";
-import { createHomeChapterLessons } from "../../library/lessons/create-library-lesson";
-import { placeChapterLessons } from "../../library/lessons/place-chapter-lessons";
+import { getAvailableCourseSlug } from "../_utils/available-course-slug";
+import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
+import { attachChapterToCourse } from "../chapters/attach-course-chapter";
+import { createLibraryChapter } from "../chapters/create-library-chapter";
+import { getContentCountryScope } from "../content-country";
+import { planScopeSkills, storeScopeSkills } from "../curriculum/resolve-lesson-skills";
+import { type LibraryIdentityResolution } from "../identity/resolve-library-identity";
+import { createHomeChapterLessons } from "../lessons/create-library-lesson";
+import { placeChapterLessons } from "../lessons/place-chapter-lessons";
 import {
   type ItemSkills,
   type PlannedUnit,

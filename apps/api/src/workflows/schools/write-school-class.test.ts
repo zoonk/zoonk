@@ -1,23 +1,23 @@
-import { type ClassInput } from "@zoonk/core/schools/content/class-context";
+import { type ClassInput } from "@zoonk/core/library/official-units/class-context";
 import {
   checkClass,
   readClassAsStudent,
   readClassAsTeacher,
   solveCheck,
-} from "@zoonk/core/schools/content/judge-class";
-import { type PlanFinding } from "@zoonk/core/schools/content/school-unit-contract";
-import { writePlan, writeQuestions } from "@zoonk/core/schools/content/write-class";
+} from "@zoonk/core/library/official-units/judge-class";
+import { type PlanFinding } from "@zoonk/core/library/official-units/school-unit-contract";
+import { writePlan, writeQuestions } from "@zoonk/core/library/official-units/write-class";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { writeSchoolClass } from "./write-school-class";
 
-vi.mock("@zoonk/core/schools/content/judge-class", () => ({
+vi.mock("@zoonk/core/library/official-units/judge-class", () => ({
   checkClass: vi.fn(),
   readClassAsStudent: vi.fn(),
   readClassAsTeacher: vi.fn(),
   solveCheck: vi.fn(),
 }));
 
-vi.mock("@zoonk/core/schools/content/write-class", () => ({
+vi.mock("@zoonk/core/library/official-units/write-class", () => ({
   writePlan: vi.fn(),
   writeQuestions: vi.fn(),
 }));

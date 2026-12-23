@@ -1,6 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { parseStoredLessonSpec } from "../../library/lessons/_utils/stored-lesson-spec";
+import { parseStoredLessonSpec } from "../lessons/_utils/stored-lesson-spec";
 import { type TaughtProof } from "./school-unit-contract";
 
 /** What the review a published lesson passed said about each piece of the curriculum it owes. */

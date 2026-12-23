@@ -9,8 +9,8 @@ import {
   findQuestionsProblems,
 } from "@zoonk/ai/tasks/schools/school-class-checks";
 import { type CheckQuestion } from "@zoonk/ai/tasks/schools/school-class-schema";
-import { findKeyMismatch } from "../../library/items/key-mismatch";
-import { findCopiedRuns } from "../../library/sources/copied-words";
+import { findKeyMismatch } from "../items/key-mismatch";
+import { findCopiedRuns } from "../sources/copied-words";
 import { type ClassInput, toClassContext } from "./class-context";
 import { type DraftedClass } from "./class-draft";
 import { describeSetup, listClassTexts, listStudentPieces } from "./class-texts";

@@ -3,8 +3,8 @@ import {
   readClassAsStudent,
   readClassAsTeacher,
   solveCheck,
-} from "@zoonk/core/schools/content/judge-class";
-import { writePlan, writeQuestions } from "@zoonk/core/schools/content/write-class";
+} from "@zoonk/core/library/official-units/judge-class";
+import { writePlan, writeQuestions } from "@zoonk/core/library/official-units/write-class";
 
 export async function writePlanStep(input: Parameters<typeof writePlan>[0]) {
   "use step";

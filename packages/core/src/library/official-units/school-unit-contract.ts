@@ -7,7 +7,7 @@ import { type ClassQuestions, type SchoolClass } from "@zoonk/ai/tasks/schools/s
 import { type SchoolUnit } from "@zoonk/ai/tasks/schools/school-unit-schema";
 import { type ContentStage } from "@zoonk/db";
 import { type CourseCategory } from "@zoonk/utils/categories";
-import { type ContentAnalytics } from "../../library/generation/content-analytics";
+import { type ContentAnalytics } from "../generation/content-analytics";
 
 /** The official items one unit answers, as the curriculum publishes them. */
 export type SchoolUnitInput = {

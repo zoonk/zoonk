@@ -6,7 +6,7 @@ import { type AiGeneration } from "@zoonk/ai/provenance/ai-generation-sink";
 import { type checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import { type readAsStudent } from "@zoonk/ai/tasks/schools/read-as-student";
 import { type reviewSchoolClass } from "@zoonk/ai/tasks/schools/review-school-class";
-import { type SchoolUnitInput } from "@zoonk/core/schools/content/school-unit-contract";
+import { type SchoolUnitInput } from "@zoonk/core/library/official-units/school-unit-contract";
 import { prisma } from "@zoonk/db";
 import { expect, test, vi } from "vitest";
 import { start } from "workflow/api";
