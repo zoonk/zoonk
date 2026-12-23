@@ -16,6 +16,8 @@ REPO = Path(__file__).resolve().parents[3]
 GEIST = REPO / "apps/apple/Zoonk/Resources/Fonts"
 # Variable fonts by the name `outline` takes. A style adds its own.
 FACES = {"sans": GEIST / "Geist[wght].ttf", "mono": GEIST / "GeistMono[wght].ttf"}
+# Settings of a font besides its weight, such as {"display": {"opsz": 14}}.
+AXES = {}
 COLORS = {"black": "#121212", "white": "#FFFFFF"}
 SMOOTH = skia.SamplingOptions(skia.FilterMode.kLinear, skia.MipmapMode.kLinear)
 SHRINK = skia.SamplingOptions(skia.CubicResampler.Mitchell())
@@ -188,6 +190,11 @@ def hush(at, seconds, level=0.0):
     cue("hush", at, f"{at:.2f}", seconds=seconds, level=level)
 
 
+def listening():
+    """If only the cues matter now, so a slow picture can be skipped."""
+    return _heard is not None
+
+
 def listen(run):
     global _heard
     _heard = []
@@ -199,7 +206,7 @@ def listen(run):
 @functools.lru_cache(20)
 def _font(weight, face):
     font = hb.Font(hb.Face(hb.Blob.from_file_path(str(FACES[face]))))
-    font.set_variations({"wght": weight})
+    font.set_variations({"wght": weight, **AXES.get(face, {})})
     return font
 
 

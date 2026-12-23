@@ -81,7 +81,6 @@ def finish(canvas):
 
 def ground(canvas, name):
     """What every scene draws first."""
-    cue("change", 0, "change")
     canvas.drawRect(skia.Rect.MakeWH(WIDTH, HEIGHT), paint(name))
 
 

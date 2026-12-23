@@ -1,3 +1,4 @@
+moderngl==5.13.0
 numpy==2.5.5
 scipy==1.18.1
 sherpa-onnx==2.0.4

@@ -205,6 +205,34 @@ def pop(pitch=1.0):
     return _swept(320 * pitch + 900 * pitch * np.minimum(1, t / 0.05)) * np.exp(-t / 0.03)
 
 
+def bubble():
+    """A small round pop, for words that land."""
+    t = clock(0.12)
+    tone = np.sin(2 * np.pi * (240 * t + 500 * t * t)) * np.exp(-t / 0.022)
+    return tone + 0.35 * band(hiss(0.12), 1200, 5000) * np.exp(-t / 0.004)
+
+
+def saw():
+    t = clock(0.42)
+    teeth = 0.35 + 0.65 * np.abs(np.sin(np.pi * 31 * t))
+    return band(hiss(0.42), 1300, 5200) * np.sin(np.pi * t / 0.42) ** 0.6 * teeth
+
+
+def blade():
+    """One clean cut through the air."""
+    t = clock(0.34)
+    edge = band(hiss(0.34), 2600, 9500) * np.exp(-(((t - 0.09) / 0.07) ** 2))
+    return 0.8 * (edge + band(hiss(0.34), 500, 1600) * np.exp(-(((t - 0.17) / 0.09) ** 2)))
+
+
+def wind(seconds):
+    t = clock(seconds)
+    gusts = low(hiss(seconds), 0.8, 1)
+    gusts /= np.abs(gusts).max() + 1e-9
+    edges = np.minimum(1, np.minimum(t / 0.25, (seconds - t) / 0.35 + 1e-4))
+    return band(hiss(seconds), 260, 1500) * (0.7 + 0.5 * gusts) * edges
+
+
 def whoop():
     t = clock(0.4)
     swell = np.sin(np.pi * t / 0.4)

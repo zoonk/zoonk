@@ -1,6 +1,6 @@
 # Making an explainer
 
-A video is a folder that [`scripts/marketing/explainer/`](../../../../scripts/marketing/explainer/) turns into finished files. Skia draws the frames, so there's no browser. Three minutes take about ten minutes on a laptop.
+A video is a folder that [`scripts/marketing/explainer/`](../../../../scripts/marketing/explainer/) turns into finished files. Skia draws the frames, so there's no browser. Three minutes take about ten minutes on a laptop. A style in 3D takes longer without a graphics card.
 
 ## Set up once
 
@@ -12,7 +12,7 @@ python3 -m venv ~/.cache/zoonk-explainer/venv
 mkdir -p ~/.cache/zoonk-explainer && curl -L https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-small.tar.bz2 | tar xj -C ~/.cache/zoonk-explainer
 ```
 
-The last line is the speech model (640 MB) that finds each line in a recording and checks the finished video. On Linux, Skia also needs `libegl1` and `libgl1`. Pictures of the app come from the site: `pnpm site-pictures:pull`.
+The last line is the speech model (640 MB) that finds each line in a recording and checks the finished video. On Linux, the drawing also needs `libegl1`, `libgl1` and `libgl1-mesa-dri`. Pictures of the app come from the site: `pnpm site-pictures:pull`.
 
 ## The folder
 
@@ -48,7 +48,7 @@ Run every command from the repository's root, with that environment's Python:
 
 A scene is `scene(canvas, t, at)`. It draws the whole frame for the moment `t`, in seconds from its start, so any frame can be drawn alone. `at("a1")` is when a line starts, `at("a1", 0.5)` is halfway through it, and `at.end("a1")` is its end. Tie every move to a line, never to a number of seconds: a new recording then moves the picture with it.
 
-- `draw.py` has what every style shares (`text`, `slap_words`, `pose`, `counted`, `credit`), and `paper.py` has `Placed`, for paper that lands and leaves, and `Screen`, for the app's real screens. The rest is in the style's own file.
+- `draw.py` has what every style shares (`text`, `slap_words`, `pose`, `counted`, `credit`), and `paper.py` has `Placed`, for paper that lands and leaves, and `Screen`, for the app's real screens. `solid.py` draws in 3D. The rest is in the style's own file.
 - Sounds come from the picture. A move that a style draws already marks its cue, and `cue("ding", at("c1"))` adds one. `hush(at("c1"), 0.5)` stops the music for a result that should land in silence.
 - Something moves in every second, and a scene opens with its style's own transition, over the last frame of the scene before.
 - What only one video needs, such as an animal or a building, stays in its `scenes.py`.

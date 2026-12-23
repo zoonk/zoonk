@@ -33,6 +33,8 @@ def _cues(video):
         for heard in draw.listen(lambda: [run(canvas, i / SAMPLES, at) for i in range(int(length * SAMPLES))]):
             if 0 <= heard.at < length:
                 found[name, heard.kind, round(heard.at, 3), heard.name] = (video.starts[name] + heard.at, heard)
+    if hasattr(video.style, "change") and "change" in video.sounds:
+        found |= {(name, "change"): (video.starts[name], draw.Cue("change", 0, name)) for name in video.names[1:]}
     return sorted(found.values(), key=lambda pair: pair[0])
 
 

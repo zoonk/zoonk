@@ -1,0 +1,38 @@
+{
+  "lang": "en-US",
+  "style": "cutaway",
+  "voice": {
+    "model": "google/gemini-3.8-flash-tts",
+    "name": "Charon",
+    "instructions": "American narrator in his thirties, native American English, neutral accent. Talks like someone who just took a thing apart and can't wait to show what was inside: lively, curious, a little mischievous, quick, about 185 words per minute, with vivid emphasis on the surprises and very short pauses between sentences. Never dragging, never an announcer or documentary voice. Zoonk is said \"zoonk\", like zoo plus nk."
+  },
+  "music": {
+    "model": "elevenlabs/music-v2.5",
+    "bpm": 118,
+    "seconds": 100,
+    "prompt": "Instrumental, exactly 118 BPM, 4/4. Playful science-lab groove: plucked synth, rubbery bass, crisp dry drums with woodblocks and finger snaps, short curious marimba phrases that come back as a hook. Leaves room for a narrator. Steady energy from the first beat to the last. No vocals, no fade."
+  },
+  "leads": { "cut": 0.25 },
+  "lines": [
+    { "id": "a1", "scene": "cut", "say": "This is an egg. Let's cut it in half.", "pause": 0.4 },
+    {
+      "id": "a2",
+      "scene": "cut",
+      "say": "Shell, white, yolk, and a small pocket of air.",
+      "pause": 0.4
+    },
+    {
+      "id": "b1",
+      "scene": "leak",
+      "say": "The shell has thousands of tiny holes. Every day, a little water gets out, and air takes its place.",
+      "pause": 0.4
+    },
+    {
+      "id": "c1",
+      "scene": "float",
+      "say": "So which one floats: the fresh egg, or the old one?",
+      "pause": 1.8
+    },
+    { "id": "c2", "scene": "float", "say": "The old one. It has more air inside.", "pause": 1.5 }
+  ]
+}
