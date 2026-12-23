@@ -25,17 +25,17 @@ Staging is on request, for trying `main` before a release: a push to `main` does
 
 Provider tokens live in GitHub repository secrets. Non-secret resource identifiers and deployment selectors live in repository variables. The workflows read these values:
 
-| Setting                                                                                                                                                       | Storage            | Purpose                                                           |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | ----------------------------------------------------------------- |
-| `VERCEL_TOKEN`                                                                                                                                                | Secret             | Access to the six Vercel projects.                                |
-| `VERCEL_ORG_ID`                                                                                                                                               | Variable           | Team owning those projects.                                       |
-| `VERCEL_PROJECT_ID_API`, `VERCEL_PROJECT_ID_MAIN`, `VERCEL_PROJECT_ID_ADMIN`, `VERCEL_PROJECT_ID_SITES`, `VERCEL_PROJECT_ID_BRANDS`, `VERCEL_PROJECT_ID_BLOG` | Variables          | App-to-project mapping.                                           |
-| `NEON_API_KEY`                                                                                                                                                | Secret             | Neon branch management and connection strings.                    |
-| `NEON_PROJECT_ID`                                                                                                                                             | Variable           | Neon project selected by the GitHub integration.                  |
-| `NEON_PRODUCTION_BRANCH`                                                                                                                                      | Optional variable  | Production branch name or ID; defaults to `production`.           |
-| `NEON_STAGING_BRANCH`                                                                                                                                         | Optional variable  | Staging branch name or ID; defaults to `staging`.                 |
-| `NEON_DATABASE`, `NEON_ROLE`                                                                                                                                  | Optional variables | Explicit selection when a branch has multiple databases or roles. |
-| `TURBO_TOKEN`, `TURBO_TEAM`                                                                                                                                   | Secret, variable   | Turborepo remote cache for CI.                                    |
+| Setting                                                                                                                                                                                    | Storage            | Purpose                                                           |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------ | ----------------------------------------------------------------- |
+| `VERCEL_TOKEN`                                                                                                                                                                             | Secret             | Access to the six Vercel projects.                                |
+| `VERCEL_ORG_ID`                                                                                                                                                                            | Variable           | Team owning those projects.                                       |
+| `VERCEL_PROJECT_ID_API`, `VERCEL_PROJECT_ID_MAIN`, `VERCEL_PROJECT_ID_ADMIN`, `VERCEL_PROJECT_ID_SITES`, `VERCEL_PROJECT_ID_SCHOOLS`, `VERCEL_PROJECT_ID_BRANDS`, `VERCEL_PROJECT_ID_BLOG` | Variables          | App-to-project mapping.                                           |
+| `NEON_API_KEY`                                                                                                                                                                             | Secret             | Neon branch management and connection strings.                    |
+| `NEON_PROJECT_ID`                                                                                                                                                                          | Variable           | Neon project selected by the GitHub integration.                  |
+| `NEON_PRODUCTION_BRANCH`                                                                                                                                                                   | Optional variable  | Production branch name or ID; defaults to `production`.           |
+| `NEON_STAGING_BRANCH`                                                                                                                                                                      | Optional variable  | Staging branch name or ID; defaults to `staging`.                 |
+| `NEON_DATABASE`, `NEON_ROLE`                                                                                                                                                               | Optional variables | Explicit selection when a branch has multiple databases or roles. |
+| `TURBO_TOKEN`, `TURBO_TEAM`                                                                                                                                                                | Secret, variable   | Turborepo remote cache for CI.                                    |
 
 The workflow resolves the two existing Neon branches and refuses to proceed if either is missing or both resolve to the same branch. The pinned Neon CLI retrieves pooled and direct connection strings and automatically selects a database/role when the branch has only one of each. Ambiguous selection fails instead of choosing arbitrarily. Connection strings are masked and kept within the deployment job.
 
@@ -45,23 +45,24 @@ Set the repository variable `VERCEL_PROJECT_ID_SITES` to the ID of `zoonk-sites`
 
 Each Vercel project has a custom environment named `staging` and its own domain:
 
-| App    | Staging            | Production         |
-| ------ | ------------------ | ------------------ |
-| API    | `api.zoonk.dev`    | `api.zoonk.com`    |
-| Main   | `main.zoonk.dev`   | `www.zoonk.com`    |
-| Admin  | `admin.zoonk.dev`  | `admin.zoonk.com`  |
-| Sites  | `sites.zoonk.dev`  | `sites.zoonk.app`  |
-| Brands | `brands.zoonk.dev` | `brands.zoonk.com` |
+| App     | Staging             | Production          |
+| ------- | ------------------- | ------------------- |
+| API     | `api.zoonk.dev`     | `api.zoonk.com`     |
+| Main    | `main.zoonk.dev`    | `www.zoonk.com`     |
+| Admin   | `admin.zoonk.dev`   | `admin.zoonk.com`   |
+| Sites   | `sites.zoonk.dev`   | `sites.zoonk.app`   |
+| Schools | `schools.zoonk.dev` | `schools.zoonk.com` |
+| Brands  | `brands.zoonk.dev`  | `brands.zoonk.com`  |
 
 Before a release or a staging run migrates or builds anything, `pnpm deploy check-settings` reads the names of every project's settings and its domain, and stops with what each one lacks (`scripts/deploy/project-settings.mts`). The apps go live together, so one missing setting would otherwise stop them all halfway. Add a setting there when new code can't run without it.
 
-API, Main, Sites and Brands report server errors to their own Sentry project (`zoonk-api`, `zoonk`, `zoonk-sites`, `zoonk-brands`). Create the project before giving the app `SENTRY_AUTH_TOKEN`: with it, the build uploads source maps there. An error on a company's site carries its address as the tag `site.host`.
+API, Main, Sites, Schools and Brands report server errors to their own Sentry project (`zoonk-api`, `zoonk`, `zoonk-sites`, `zoonk-schools`, `zoonk-brands`). Create the project before giving the app `SENTRY_AUTH_TOKEN`: with it, the build uploads source maps there. An error on a company's site carries its address as the tag `site.host`.
 
-App settings and service credentials are scoped to the deployment environment. The four database-connected apps (API, Main, Admin and Sites) share their non-production authentication secret and database; production uses its separate credentials. App/API URLs are supplied explicitly for staging and production.
+App settings and service credentials are scoped to the deployment environment. The five database-connected apps (API, Main, Admin, Sites and Schools) share their non-production authentication secret and database; production uses its separate credentials. App/API URLs are supplied explicitly for staging and production.
 
 ### Protected API requests
 
-Preview and staging use Vercel Standard Protection and Trusted Sources rules allowing main/admin/sites to call the API in the same environment, and the API, main and admin to call sites, whose cache they expire. Server requests attach their short-lived OIDC token in `x-vercel-trusted-oidc-idp-token`. Zoonk's own user authentication and authorization still apply.
+Preview and staging use Vercel Standard Protection and Trusted Sources rules allowing main/admin/sites/schools to call the API in the same environment, and the API, main and admin to call sites and schools, whose caches they expire. Server requests attach their short-lived OIDC token in `x-vercel-trusted-oidc-idp-token`. Zoonk's own user authentication and authorization still apply.
 
 Main's browser API calls use its same-origin `/v1` proxy when Vercel's built-in `NEXT_PUBLIC_VERCEL_ENV` is `preview`. Custom environments, including staging, also report `preview`; `NEXT_PUBLIC_VERCEL_TARGET_ENV` identifies their custom name. Vercel supplies these variables automatically with system environment variables exposed. The proxy preserves paths, queries, bodies, streams, and application bearer headers while adding platform authentication on the server. It removes ambient browser cookies and rejects unsafe requests from other origins. `/v1/auth` is excluded; central login and provider callbacks remain on the API host.
 

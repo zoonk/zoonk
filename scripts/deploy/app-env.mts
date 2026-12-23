@@ -58,6 +58,7 @@ export type AppUrls = {
   adminAppUrl: string;
   apiUrl: string;
   mainAppUrl: string;
+  schoolsAppUrl: string;
   sitesAppUrl: string;
 };
 
@@ -86,7 +87,7 @@ export function getAppEnv({
   access,
   project,
   target,
-  urls: { adminAppUrl, apiUrl, mainAppUrl, sitesAppUrl },
+  urls: { adminAppUrl, apiUrl, mainAppUrl, schoolsAppUrl, sitesAppUrl },
 }: {
   access: PreviewAccess | null;
   project: Project;
@@ -121,6 +122,7 @@ export function getAppEnv({
     ...(target === "preview" && project.app === "api" && process.env.PREVIEW_BLOG === "true"
       ? { NEWSLETTER_SIGNUP_SECRET: requiredEnv("NEWSLETTER_SIGNUP_SECRET") }
       : {}),
+    SCHOOLS_APP_URL: schoolsAppUrl,
     SITES_APP_URL: sitesAppUrl,
     ...cacheEnvironment(access?.cache ?? null, project.app),
   };
