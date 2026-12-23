@@ -15,15 +15,19 @@ import {
 } from "@zoonk/ui/components/alert-dialog";
 import { useExtracted } from "next-intl";
 import { type ComponentProps, useState } from "react";
+import { SettingsMenuItem } from "./settings-link";
 
-type Props = Pick<ComponentProps<typeof PlaceSideAccount>, "person"> & { at: "bar" | "side" };
+type Props = Pick<ComponentProps<typeof PlaceSideAccount>, "person"> & {
+  at: "bar" | "side";
+  hasSettings: boolean;
+};
 
 async function leave() {
   await forgetPerson();
   await logout();
 }
 
-export function AccountMenu({ at, person }: Props) {
+export function AccountMenu({ at, hasSettings, person }: Props) {
   const t = useExtracted();
   const Account = at === "bar" ? PlaceBarAccount : PlaceSideAccount;
   const [unsent, setUnsent] = useState<string[]>([]);
@@ -40,7 +44,9 @@ export function AccountMenu({ at, person }: Props) {
 
   return (
     <>
-      <Account onLogout={() => void sendThenLeave()} person={person} />
+      <Account onLogout={() => void sendThenLeave()} person={person}>
+        {hasSettings && <SettingsMenuItem />}
+      </Account>
       <AlertDialog onOpenChange={(open) => !open && setUnsent([])} open={unsent.length > 0}>
         <AlertDialogContent>
           <AlertDialogHeader>

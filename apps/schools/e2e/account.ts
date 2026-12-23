@@ -30,5 +30,5 @@ export async function signInNewPerson({
   });
 
   await context.addCookies(cookies);
-  return response.user.id;
+  return { email, id: response.user.id };
 }

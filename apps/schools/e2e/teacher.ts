@@ -37,7 +37,7 @@ export async function signInTeacher({
   context: BrowserContext;
   students?: number;
 }) {
-  const [userId, schoolClass] = await Promise.all([
+  const [{ id: userId }, schoolClass] = await Promise.all([
     signInNewPerson({ baseURL, context, name: "Grace Lin" }),
     schoolClassFixture({ students }),
   ]);

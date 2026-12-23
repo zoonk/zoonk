@@ -3,15 +3,13 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { recordSecondStep } from "../access/second-step";
 import { workInSchool } from "../access/work-in-school";
 import {
-  type SeededAdult,
-  type SeededSchool,
   seededClassId,
   seededEnrollmentId,
   seededId,
   seededPersonId,
   seededSubjectId,
-  writeSchool,
-} from "../seed/write-school";
+} from "../seed/seeded-ids";
+import { type SeededAdult, type SeededSchool, writeSchool } from "../seed/write-school";
 import { SCHOOL_SESSION_HEADER } from "../sessions/school-session-token";
 import {
   type Account,
@@ -39,7 +37,15 @@ const CLASSES = [
 ] as const satisfies SeededSchool["classes"];
 
 const AVA = CLASSES[0].students[0];
+const BEN = CLASSES[0].students[1];
 const NOAH = CLASSES[1].students[0];
+
+/** Something for every child, so nobody's answer is empty and one that holds somebody else's is noticed. */
+export const LIFE_FOR_EVERY_CHILD = [
+  { alert: { kind: "asthma", name: AVA, words: "Inhaler" }, className: "6A", subject: "science" },
+  { alert: { kind: "asthma", name: BEN, words: "Inhaler" }, className: "6A", subject: "math" },
+  { alert: { kind: "asthma", name: NOAH, words: "Inhaler" }, className: "7B", subject: "math" },
+] as const satisfies SeededSchool["life"];
 
 const STAFF = {
   coordinator: { name: ["Cora", "Bell"], role: "coordinator" },
@@ -114,6 +120,10 @@ function toPlace({
   };
 }
 
+function toOther(key: string, name: readonly [string, string]) {
+  return { ids: [seededPersonId(key, name), seededEnrollmentId(key, name)], name };
+}
+
 function isWithoutAccount(persona: Persona): persona is WithoutAccount {
   return persona === "linkHolder" || persona === "motherByPhone" || persona === "student";
 }
@@ -133,7 +143,7 @@ async function addAccounts<Key extends string>(
  * Two schools of one town, a stranger's school and a practice space, with one person of every kind at the
  * first. `teacherAndParent` teaches 6A's math there and is a parent at the stranger's.
  */
-export async function makeSchoolWorld() {
+export async function makeSchoolWorld({ life }: Pick<SeededSchool, "life"> = {}) {
   const run = randomUUID();
 
   const keys = {
@@ -171,63 +181,64 @@ export async function makeSchoolWorld() {
     ],
   });
 
-  await writeSchool({
-    ...shared,
-    confirmed: true,
-    families: Object.entries(FAMILIES).map(([persona, family]) => ({
-      ...family,
-      email: persona === "mother" ? accounts.mother.email : accounts.father.email,
-    })),
-    key: keys.home,
-    name: "Riverside Middle School",
-    parentKey: keys.town,
-    staff: [
-      ...Object.entries(STAFF).map(([persona, adult]) => ({
-        ...adult,
-        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The keys of `STAFF` are its people.
-        email: accounts[persona as keyof typeof STAFF].email,
+  // The town is there, so the schools that name it can come together.
+  await Promise.all([
+    writeSchool({
+      ...shared,
+      confirmed: true,
+      families: Object.entries(FAMILIES).map(([persona, family]) => ({
+        ...family,
+        email: persona === "mother" ? accounts.mother.email : accounts.father.email,
       })),
-      {
-        email: accounts.teacherAndParent.email,
-        name: ["Theo", "Park"],
-        place: { inClass: "6A", subject: "math" },
-        role: "teacher",
-      },
-    ],
-  });
-
-  await writeSchool({
-    ...shared,
-    confirmed: true,
-    key: keys.sibling,
-    name: "Hilltop Middle School",
-    parentKey: keys.town,
-    staff: [...withoutEmail, STAFF.principal],
-  });
-
-  await writeSchool({
-    ...shared,
-    confirmed: true,
-    families: [
-      {
-        children: [{ maySee: true, name: AVA }],
-        email: accounts.teacherAndParent.email,
-        name: ["Theo", "Park"],
-        relation: "father",
-      },
-    ],
-    key: keys.stranger,
-    name: "Harbor Academy",
-    staff: [{ ...STAFF.principal, email: accounts.strangerPrincipal.email }, STAFF.counselor],
-  });
-
-  await writeSchool({
-    ...shared,
-    confirmed: false,
-    key: keys.practice,
-    name: "Someone's practice space",
-    staff: [{ ...STAFF.principal, email: accounts.practicePrincipal.email }],
-  });
+      key: keys.home,
+      life,
+      name: "Riverside Middle School",
+      parentKey: keys.town,
+      staff: [
+        ...Object.entries(STAFF).map(([persona, adult]) => ({
+          ...adult,
+          // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The keys of `STAFF` are its people.
+          email: accounts[persona as keyof typeof STAFF].email,
+        })),
+        {
+          email: accounts.teacherAndParent.email,
+          name: ["Theo", "Park"],
+          place: { inClass: "6A", subject: "math" },
+          role: "teacher",
+        },
+      ],
+    }),
+    writeSchool({
+      ...shared,
+      confirmed: true,
+      key: keys.sibling,
+      name: "Hilltop Middle School",
+      parentKey: keys.town,
+      staff: [...withoutEmail, STAFF.principal],
+    }),
+    writeSchool({
+      ...shared,
+      confirmed: true,
+      families: [
+        {
+          children: [{ maySee: true, name: AVA }],
+          email: accounts.teacherAndParent.email,
+          name: ["Theo", "Park"],
+          relation: "father",
+        },
+      ],
+      key: keys.stranger,
+      name: "Harbor Academy",
+      staff: [{ ...STAFF.principal, email: accounts.strangerPrincipal.email }, STAFF.counselor],
+    }),
+    writeSchool({
+      ...shared,
+      confirmed: false,
+      key: keys.practice,
+      name: "Someone's practice space",
+      staff: [{ ...STAFF.principal, email: accounts.practicePrincipal.email }],
+    }),
+  ]);
 
   const placeOf = (key: string) => toPlace({ className: "6A", key, student: AVA });
   const home = placeOf(keys.home);
@@ -281,6 +292,8 @@ export async function makeSchoolWorld() {
     home,
     /** Another class and another child of the same school. */
     homeElsewhere: toPlace({ className: "7B", key: keys.home, student: NOAH }),
+    /** The first school's children besides the one everything is about. */
+    others: { classmate: toOther(keys.home, BEN), elsewhere: toOther(keys.home, NOAH) },
     practice: placeOf(keys.practice),
     sibling: placeOf(keys.sibling),
     /** Signs in as one of the first school's people. */

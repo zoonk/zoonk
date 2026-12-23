@@ -11,7 +11,7 @@ const roleSchema = z.strictObject({
 });
 
 /** What a school decided for itself. What's missing is the place's, or off. */
-export const schoolSettingsSchema = z.strictObject({
+const schoolSettingsSchema = z.strictObject({
   ai: z
     .record(z.string(), z.enum(AI_HELP))
     .default({})

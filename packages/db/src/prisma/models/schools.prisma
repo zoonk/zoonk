@@ -28,7 +28,7 @@ model OfficialSchool {
   /// ISO 3166, a country or a region.
   place      String   @db.VarChar(6)
   town       String?
-  stages     String[]
+  stages     String[] @default([])
   isPublic   Boolean? @map("is_public")
   email      String?
   phone      String?
@@ -316,7 +316,7 @@ model SchoolPerson {
   calledName           String?           @map("called_name")
   searchName           String            @map("search_name")
   birthDate            DateTime?         @map("birth_date") @db.Date
-  languages            String[]
+  languages            String[]          @default([])
   photoUrl             String?           @map("photo_url")
   /// Sealed.
   officialNumbers      String?           @map("official_numbers")
@@ -561,7 +561,7 @@ model SchoolClass {
   yearId      String           @map("year_id") @db.Uuid
   year        SchoolYear       @relation(fields: [schoolId, yearId], references: [schoolId, id], onDelete: Restrict)
   name        String
-  gradeKeys   String[]         @map("grade_keys")
+  gradeKeys   String[]         @default([]) @map("grade_keys")
   shift       String?
   /// What it has: a projector, tablets, one phone, only a board.
   room        Json             @default("{}")
@@ -671,7 +671,7 @@ model ClassSession {
   planId         String?           @map("plan_id") @db.Uuid
   /// The school's own copy, once someone edits it.
   ownPlan        Json?             @map("own_plan")
-  taughtItemIds  String[]          @map("taught_item_ids") @db.Uuid
+  taughtItemIds  String[]          @default([]) @map("taught_item_ids") @db.Uuid
   note           String?
   /// What the coordinator said about the plan.
   review         Json?
@@ -715,7 +715,7 @@ model Assignment {
   /// Null for the class's next lesson, which the first student to open it makes.
   givenById      String?        @map("given_by_id") @db.Uuid
   /// Whom it's for. Empty means the whole class.
-  enrollmentIds  String[]       @map("enrollment_ids") @db.Uuid
+  enrollmentIds  String[]       @default([]) @map("enrollment_ids") @db.Uuid
   opensAt        DateTime?      @map("opens_at")
   dueAt          DateTime?      @map("due_at")
   /// The clock, the tries, the versions.
@@ -758,7 +758,7 @@ model Work {
   seconds      Int          @default(0)
   /// Which version of the questions they got.
   variant      String?      @db.VarChar(1)
-  fileUrls     String[]     @map("file_urls")
+  fileUrls     String[]     @default([]) @map("file_urls")
   /// Sealed.
   words        String?
   /// Sealed.
@@ -879,7 +879,7 @@ model AttendanceRoll {
   classSubjectId String?          @map("class_subject_id") @db.Uuid
   classSubject   ClassSubject?    @relation(fields: [schoolId, classId, classSubjectId], references: [schoolId, classId, id], onDelete: Restrict)
   /// The enrollments that were due that day.
-  expected       String[]         @db.Uuid
+  expected       String[]         @default([]) @db.Uuid
   /// Goes up with each change, so a phone that was offline knows it's behind.
   revision       Int              @default(1)
   takenById      String?          @map("taken_by_id") @db.Uuid
@@ -1024,7 +1024,7 @@ model TermResult {
   decided        Json?
   why            String?
   /// The names of who decided together.
-  present        String[]
+  present        String[]      @default([])
   commentDraft   String?       @map("comment_draft")
   comment        String?
   closedAt       DateTime?     @map("closed_at")
@@ -1264,7 +1264,7 @@ model CurriculumItem {
   /// The publisher's own id, which stays the same when the item is updated.
   publisherId String                 @map("publisher_id")
   code        String?
-  otherCodes  String[]               @map("other_codes")
+  otherCodes  String[]               @default([]) @map("other_codes")
   text        String
   /// Ours, so it can always be shown.
   shortTitle  String?                @map("short_title")
@@ -1274,8 +1274,8 @@ model CurriculumItem {
   parent      CurriculumItem?        @relation("parent", fields: [schoolId, parentId], references: [schoolId, id], onDelete: NoAction)
   children    CurriculumItem[]       @relation("parent")
   position    Int
-  gradeKeys   String[]               @map("grade_keys")
-  subjectKeys String[]               @map("subject_keys")
+  gradeKeys   String[]               @default([]) @map("grade_keys")
+  subjectKeys String[]               @default([]) @map("subject_keys")
   /// False for the headings items sit under.
   isTeachable Boolean                @map("is_teachable")
   /// The publisher's id of what took its place.
@@ -1321,7 +1321,7 @@ model CurriculumItemLesson {
   /// A plain id.
   lessonId  String         @map("lesson_id") @db.Uuid
   /// Which parts of the item it teaches. Empty means all of it.
-  parts     String[]
+  parts     String[]       @default([])
   checkedBy String?        @map("checked_by")
   checkedAt DateTime?      @map("checked_at")
   createdAt DateTime       @default(now()) @map("created_at")
@@ -1337,7 +1337,7 @@ model CurriculumItemLesson {
 model TeachingPlan {
   id            String        @id @default(dbgenerated("uuidv7()")) @db.Uuid
   schoolId      String        @default(dbgenerated("(current_setting('app.school_id'::text))::uuid")) @map("school_id") @db.Uuid
-  itemIds       String[]      @map("item_ids") @db.Uuid
+  itemIds       String[]      @default([]) @map("item_ids") @db.Uuid
   /// The items' ids in order, as one text.
   itemsKey      String        @map("items_key")
   /// Null for the ages today's lessons are for.
