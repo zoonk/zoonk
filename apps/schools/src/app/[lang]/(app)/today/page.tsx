@@ -1,7 +1,9 @@
 import { SchoolRootPage } from "@/components/app/school-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
+import { TeacherDay } from "@/components/today/teacher-day";
 import { NEW_SCHOOL_PATH } from "@/lib/new-school-path";
-import { getSignedInPerson } from "@/lib/signed-in-person";
+import { getToday } from "@zoonk/core/schools/day/get-day";
+import { getMySchools } from "@zoonk/core/schools/schools/my-schools";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import {
@@ -23,11 +25,21 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function Today() {
-  const [t, person] = await Promise.all([getExtracted(), getSignedInPerson()]);
+  const [answer, mine] = await Promise.all([getToday(), getMySchools()]);
 
-  if (!person) {
+  if (answer.status !== "ready" || !mine) {
     return <SignInGate next="/today" />;
   }
+
+  if (mine.schools.length === 0) {
+    return <NoSchool />;
+  }
+
+  return <TeacherDay today={answer.data} />;
+}
+
+async function NoSchool() {
+  const t = await getExtracted();
 
   return (
     <Empty>
@@ -53,10 +65,13 @@ async function Today() {
 
 function TodaySkeleton() {
   return (
-    <div aria-hidden="true" className="flex flex-col gap-4">
-      <Skeleton className="size-6 rounded-md" />
-      <Skeleton className="h-4 w-48 rounded-sm" />
-      <Skeleton className="h-9 w-32 rounded-lg" />
+    <div aria-hidden="true" className="flex flex-col gap-10">
+      <Skeleton className="h-56 rounded-2xl sm:h-40" />
+      <div className="flex flex-col gap-4">
+        <Skeleton className="h-4 w-16 rounded-sm" />
+        <Skeleton className="h-4 w-56 rounded-sm" />
+        <Skeleton className="h-4 w-48 rounded-sm" />
+      </div>
     </div>
   );
 }

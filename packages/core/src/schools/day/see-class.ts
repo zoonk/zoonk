@@ -3,6 +3,7 @@ import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
 import { listExpectedStudents } from "../attendance/expected-students";
+import { listNoteKinds } from "../notes/note-kinds";
 import { localizedSchema } from "../places/place-schema";
 import { yearRulesSchema } from "../places/year-schema";
 import { readAlerts } from "./read-alerts";
@@ -18,8 +19,12 @@ const classSchema = z.object({
   id: z.string(),
   languages: z.array(z.string()),
   /** What this person may also do here, so the page offers only that. */
-  may: z.object({ seeAttendance: z.boolean(), writeNotes: z.boolean() }),
+  may: z.object({ seeAttendance: z.boolean(), seeLearning: z.boolean() }),
   name: z.string(),
+  /** What a quick note can say here. Empty for someone who writes none. */
+  noteKinds: z.array(
+    z.object({ isSerious: z.boolean(), key: z.string(), name: z.string().nullable() }),
+  ),
   schoolId: z.string(),
   students: z.array(
     z.object({
@@ -32,7 +37,15 @@ const classSchema = z.object({
     }),
   ),
   /** The subjects this person teaches here, or all of them. */
-  subjects: z.array(z.object({ id: z.string(), key: z.string(), name: localizedSchema })),
+  subjects: z.array(
+    z.object({
+      /** Whether the class was given any work in it, so there may be something to see. */
+      hasWork: z.boolean(),
+      id: z.string(),
+      key: z.string(),
+      name: localizedSchema,
+    }),
+  ),
   yearIsClosed: z.boolean(),
 });
 export type SeenClass = z.output<typeof classSchema>;
@@ -45,7 +58,13 @@ export const seeClass = defineSchoolRead({
   output: classSchema,
   run: async ({ actor, db, may, now, school }, { classId }) => {
     const row = await db.schoolClass.findUniqueOrThrow({
-      include: { subjects: { orderBy: { id: "asc" } }, year: true },
+      include: {
+        subjects: {
+          include: { assignments: { select: { id: true }, take: 1 } },
+          orderBy: { id: "asc" },
+        },
+        year: true,
+      },
       where: { id: classId },
     });
 
@@ -67,11 +86,9 @@ export const seeClass = defineSchoolRead({
     return {
       id: classId,
       languages,
-      may: {
-        seeAttendance: may("see", "attendance"),
-        writeNotes: !isClosed && may("change", "notes"),
-      },
+      may: { seeAttendance: may("see", "attendance"), seeLearning: may("see", "learning") },
       name: row.name,
+      noteKinds: !isClosed && may("change", "notes") ? listNoteKinds(school.settings) : [],
       schoolId: school.id,
       students: students.map((student) => ({
         ...student,
@@ -79,7 +96,8 @@ export const seeClass = defineSchoolRead({
       })),
       subjects: row.subjects
         .filter(({ id }) => isTheirs(id))
-        .map(({ id, subjectKey }) => ({
+        .map(({ assignments, id, subjectKey }) => ({
+          hasWork: assignments.length > 0,
           id,
           key: subjectKey,
           name: names.get(subjectKey) ?? { en: subjectKey },

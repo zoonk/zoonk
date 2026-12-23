@@ -13,12 +13,13 @@ const meetingSchema = z.object({
   classSubjectId: z.string().nullable(),
   day: z.iso.date(),
   ends: z.string().nullable(),
-  endsAt: z.date().nullable(),
+  /** The real moment, which two schools' clocks may write differently. */
+  endsAt: z.iso.datetime().nullable(),
   languages: z.array(z.string()),
   schoolId: z.string(),
   sessionSlot: z.int(),
   starts: z.string().nullable(),
-  startsAt: z.date().nullable(),
+  startsAt: z.iso.datetime().nullable(),
   subjectKey: z.string().nullable(),
   subjectName: localizedSchema.nullable(),
 });
@@ -38,7 +39,7 @@ const todayMeetingSchema = meetingSchema.extend({
 export type TodayMeeting = z.output<typeof todayMeetingSchema>;
 
 export const todaySchema = z.object({
-  asOf: z.date(),
+  asOf: z.iso.datetime(),
   /** False for someone who teaches no class. */
   hasClasses: z.boolean(),
   meetings: z.array(todayMeetingSchema),
@@ -110,7 +111,7 @@ export const listToday = defineSchoolList({
     const taughtSchools = new Set(taught.map(({ school }) => school.id));
 
     return {
-      asOf: now,
+      asOf: now.toISOString(),
       hasClasses: taught.length > 0,
       meetings: meetings.map(({ rollSlot, ...meeting }) => {
         const roll = rolls.find(

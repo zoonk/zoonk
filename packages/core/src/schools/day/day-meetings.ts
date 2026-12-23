@@ -9,6 +9,8 @@ import { type TaughtSubject } from "./taught-subjects";
 /** How far ahead the next class is looked for: past a week off, not past a summer. */
 const DAYS_AHEAD = 14;
 const NOON = "12:00";
+/** After every real moment. */
+const LAST = "9999";
 
 type DayMeeting = {
   classId: string;
@@ -17,7 +19,7 @@ type DayMeeting = {
   classSubjectId: string | null;
   day: string;
   ends: string | null;
-  endsAt: Date | null;
+  endsAt: string | null;
   languages: string[];
   /** Null for someone who doesn't take attendance here. */
   rollSlot: number | null;
@@ -25,7 +27,7 @@ type DayMeeting = {
   /** Which of its subject's classes of the day it is, from 1. */
   sessionSlot: number;
   starts: string | null;
-  startsAt: Date | null;
+  startsAt: string | null;
   subjectKey: string | null;
   subjectName: Localized | null;
 };
@@ -92,14 +94,18 @@ export function makeDayMeetings(taught: readonly TaughtSubject[]) {
             day,
             ends,
             endsAt:
-              ends === null ? null : toInstant({ day, time: ends, timeZone: school.timeZone }),
+              ends === null
+                ? null
+                : toInstant({ day, time: ends, timeZone: school.timeZone }).toISOString(),
             languages: rules.languages,
             rollSlot: getRollSlot({ starts, taught: one }),
             schoolId: school.id,
             sessionSlot: order + 1,
             starts,
             startsAt:
-              starts === null ? null : toInstant({ day, time: starts, timeZone: school.timeZone }),
+              starts === null
+                ? null
+                : toInstant({ day, time: starts, timeZone: school.timeZone }).toISOString(),
             subjectKey: subject.subjectKey,
             subjectName: name,
           }),
@@ -107,8 +113,7 @@ export function makeDayMeetings(taught: readonly TaughtSubject[]) {
       }),
     ).toSorted(
       (a, b) =>
-        (a.startsAt?.getTime() ?? Number.MAX_SAFE_INTEGER) -
-          (b.startsAt?.getTime() ?? Number.MAX_SAFE_INTEGER) ||
+        (a.startsAt ?? LAST).localeCompare(b.startsAt ?? LAST) ||
         a.className.localeCompare(b.className, undefined, { numeric: true }),
     );
 

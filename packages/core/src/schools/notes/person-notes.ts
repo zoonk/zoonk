@@ -39,8 +39,8 @@ export const seeNotes = defineSchoolRead({
   audiences: ["staff", "family"],
   input: ofPerson,
   name: "seeNotes",
-  output: z.object({ kinds: z.array(kindSchema), notes: z.array(noteSchema) }),
-  run: async ({ actor, db, may, school }, { personId }) => {
+  output: z.object({ kinds: z.array(kindSchema), notes: z.array(noteSchema), today: z.iso.date() }),
+  run: async ({ actor, db, may, now, school }, { personId }) => {
     const isStaff = actor.audience === "staff";
 
     const notes = await db.personNote.findMany({
@@ -68,6 +68,7 @@ export const seeNotes = defineSchoolRead({
         words: words && unseal(words),
         writtenBy: (writtenById && nameOf.get(writtenById)) ?? null,
       })),
+      today: toDay(getSchoolDay({ now, timeZone: school.timeZone })),
     };
   },
   target: ({ personId }) => ({ person: personId }),

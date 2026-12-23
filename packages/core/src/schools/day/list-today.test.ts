@@ -108,9 +108,7 @@ describe("a teacher's day", () => {
     await signInToSchool(marina);
     const { meetings, next } = await readToday();
 
-    expect(
-      meetings.map(({ className, startsAt }) => [className, startsAt?.toISOString()]),
-    ).toStrictEqual([
+    expect(meetings.map(({ className, startsAt }) => [className, startsAt])).toStrictEqual([
       ["East early", "2026-09-08T12:00:00.000Z"],
       ["West", "2026-09-08T13:30:00.000Z"],
       ["East late", "2026-09-08T14:00:00.000Z"],
