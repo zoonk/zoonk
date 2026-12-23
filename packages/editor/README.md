@@ -20,6 +20,6 @@ An app that already shows `@zoonk/learn`'s screens (`LearnProvider`, the toaster
 
 ## How it works
 
-One draft holds everything someone wrote (`draft-schema.ts`). This device keeps it, and Publish sends it whole to core's `publishLesson`, which merges it with what a colleague changed meanwhile.
+One draft holds everything someone wrote (`draft-schema.ts`). This device keeps it, and Publish sends it whole to core's `publishLesson`, which merges it with what a colleague changed meanwhile. Both sides merge with the same functions of core (`mergeContent`, `mergeOrder`, `isAsSeen`), so the page shows what publishing does.
 
 A kind of screen says which of its fields are lines, answers or rows in its layout (`screen-layout.ts`, `activity-layout.ts`, `practice-layout.ts`), so a new kind needs a layout and no new component.
