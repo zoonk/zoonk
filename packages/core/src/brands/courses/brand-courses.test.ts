@@ -1,15 +1,20 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
 import { companyWorld } from "../../_test-utils/company-world";
-import { undoBrandChanges } from "../changes/publish-brand-changes";
+import { publishBrandChanges, undoBrandChanges } from "../changes/publish-brand-changes";
 import { exportCourse } from "./export-course";
 import { getBrandCourse } from "./get-brand-course";
 import { getBrandLesson } from "./get-brand-lesson";
 import { listBrandCourses } from "./list-brand-courses";
 import { publishLessonEdits } from "./publish-lesson-edits";
+
+vi.mock("../changes/publish-brand-changes", async (load) => {
+  const real = await load<typeof import("../changes/publish-brand-changes")>();
+  return { ...real, publishBrandChanges: vi.fn(real.publishBrandChanges) };
+});
 
 async function readLesson(world: { lessonId: string; organizationId: string }) {
   const answer = await getBrandLesson(world);
@@ -73,6 +78,29 @@ describe("a company's courses as its team edits them", () => {
     expect(undone.history).toContainEqual(
       expect.objectContaining({ id: edited.history[0]?.id, undone: true }),
     );
+  });
+
+  it("keeps a colleague's line saved while an older one is on its way", async () => {
+    const world = await companyWorld();
+    await signInAs(world.owner);
+    const { lessonId, organizationId } = world;
+    const { path, screenId, text: was } = await findFirstLine(world);
+
+    const save = (text: string) =>
+      publishLessonEdits({
+        input: { edits: [{ path, screenId, text, was }], lessonId },
+        organizationId,
+      });
+
+    const publish = vi.mocked(publishBrandChanges).getMockImplementation();
+
+    vi.mocked(publishBrandChanges).mockImplementationOnce(async (change) => {
+      await expect(save("The colleague's line.")).resolves.toMatchObject({ status: "published" });
+      return publish?.(change) ?? { message: "No publisher", status: "invalid" };
+    });
+
+    await expect(save("The older line.")).resolves.toStrictEqual({ status: "changed" });
+    await expect(findFirstLine(world)).resolves.toMatchObject({ text: "The colleague's line." });
   });
 
   it("exports a course with its questions and right answers, to its own team alone", async () => {

@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { toJson } from "../../content-fixes/_utils/resolved-change";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { getBrandEditor } from "../_utils/brand-actor";
 import { readScreenTexts } from "../changes/_utils/screen-lines";
@@ -99,6 +100,8 @@ export async function publishLessonEdits({
       ],
     },
     organizationId,
+    // The lines above were checked against this, so nothing saved since is written over.
+    seen: screens.map(({ content, id }) => ({ field: "content", id, value: toJson(content) })),
   });
 
   return toPublishAnswer(result);
