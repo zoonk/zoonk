@@ -260,7 +260,7 @@ export const getLesson = defineCapability({
     return lesson
       ? {
           data: {
-            ...(await readLessonPractice({ lessonId, organizationId: actor.organizationId })),
+            ...(await readLessonPractice(actor, lessonId)),
             canDo: lesson.canDo,
             description: lesson.description,
             id: lesson.id,

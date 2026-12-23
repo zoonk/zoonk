@@ -9,6 +9,7 @@ import {
   type Resolution,
   refuse,
 } from "../_utils/resolved-change";
+import { QUESTION_READERS, questionPartProblem } from "./bank-item";
 import { defineFixHandler, fieldChangeSchema, idSchema } from "./fix-handler";
 import { RUNNING_MAP } from "./mind-map";
 
@@ -224,7 +225,7 @@ export const explanationRemoval = removalHandlers({
   drop: (tx, id) => tx.answerExplanation.delete({ where: { id } }),
   load: async (db, id, scope) => {
     const found = await db.answerExplanation.findUnique({
-      include: { step: ON_SCREEN },
+      include: { item: QUESTION_READERS, step: ON_SCREEN },
       where: { id },
     });
 
@@ -232,10 +233,13 @@ export const explanationRemoval = removalHandlers({
       return null;
     }
 
-    const { step, ...row } = found;
+    const { item, step, ...row } = found;
 
     return {
-      problem: step ? screenPartProblem(step, scope) : undefined,
+      problem:
+        (step && screenPartProblem(step, scope)) ??
+        (item && questionPartProblem(scope, item)) ??
+        undefined,
       row: toRow(row),
       unit: step ? { id: step.lessonId, kind: "lesson" } : { id: row.itemId ?? "", kind: "item" },
     };

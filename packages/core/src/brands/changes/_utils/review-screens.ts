@@ -6,6 +6,8 @@ import { type LessonItem, type ReviewItem } from "./review-item";
 import { type ReviewNames } from "./review-names";
 import { changesLine, readScreen, readScreenTexts } from "./screen-lines";
 
+type ScreenItem = Extract<ReviewItem, { kind: "screen" }>;
+
 export function screenItem({
   after,
   before,
@@ -20,13 +22,14 @@ export function screenItem({
   pictures: { after: string | null; before: string | null };
   position: number;
   was?: number | null;
-}): Extract<ReviewItem, { kind: "screen" }> {
+}): ScreenItem {
   const pictureOf = (id: string | null) => (id ? (names.pictures.get(id) ?? null) : null);
   const kept = before === null ? "added" : "changed";
   const { hasUnseen, lines } = readScreen({ after, before });
 
   return {
     change: after === null ? "removed" : kept,
+    facts: [],
     hasUnseen,
     kind: "screen",
     lines,
@@ -39,18 +42,43 @@ export function screenItem({
 type ScreensChange = Extract<StoredChange, { op: "setScreens" }>;
 type SnapshotScreen = ScreensChange["after"]["screens"][number];
 
-/** Which of the lesson's ideas a screen is about, which its own words and the map already tell. */
-function namesIdeaOnly(marks: unknown): boolean {
+/** What a screen shows that no line, picture or fact tells: its options' pictures and its icon. */
+function extrasOf({ marks, optionPictures }: SnapshotScreen) {
+  return { iconId: readSavedStepMarks(marks)?.iconId ?? null, optionPictures };
+}
+
+const NO_EXTRAS = { iconId: null, optionPictures: [] };
+
+function readHighlights({ marks }: SnapshotScreen): (string | null)[] {
   const saved = readSavedStepMarks(marks);
-  return saved !== null && !saved.example && !saved.iconId && !saved.underline;
+  return [saved?.example ?? null, saved?.underline ?? null];
 }
 
-/** What a screen shows beside its words and picture: its source, its options' pictures and its marks. */
-function extrasOf({ marks, optionPictures, sourceId, sourcePage }: SnapshotScreen) {
-  return { marks: namesIdeaOnly(marks) ? null : marks, optionPictures, sourceId, sourcePage };
+function readSource({ sourceId, sourcePage }: SnapshotScreen, names: ReviewNames): string | null {
+  const title = sourceId && (names.titles.get(sourceId) ?? sourceId);
+  return title && sourcePage ? `${title}, ${String(sourcePage)}` : title;
 }
 
-const NO_EXTRAS = { marks: null, optionPictures: [], sourceId: null, sourcePage: null };
+function listFacts(
+  { after, before }: { after: SnapshotScreen; before: SnapshotScreen | null },
+  names: ReviewNames,
+): ScreenItem["facts"] {
+  const old = before ? readHighlights(before) : [];
+
+  const highlights = readHighlights(after).map((quote, index) => ({
+    after: quote,
+    before: old[index] ?? null,
+    part: "highlight" as const,
+  }));
+
+  const source = {
+    after: readSource(after, names),
+    before: before && readSource(before, names),
+    part: "source" as const,
+  };
+
+  return [...highlights, source].filter((fact) => fact.after !== fact.before);
+}
 
 /** Each kept screen's old position, when its place among the kept ones isn't the one it had. */
 function findMoved(kept: readonly SnapshotScreen[]): Map<string, number> {
@@ -147,11 +175,13 @@ export function lessonScreenItems(change: ScreensChange, names: ReviewNames): Le
 
     const extras = from ? extrasOf(from) : NO_EXTRAS;
     const changesExtras = !isDeepStrictEqual(extras, extrasOf(screen));
+    const facts = listFacts({ after: screen, before: from }, names);
 
     const stays =
       from !== null &&
       item.was === null &&
       !changesExtras &&
+      facts.length === 0 &&
       from.mediaAssetId === screen.mediaAssetId &&
       isDeepStrictEqual(from.content, screen.content);
 
@@ -160,6 +190,7 @@ export function lessonScreenItems(change: ScreensChange, names: ReviewNames): Le
       : [
           {
             ...item,
+            facts,
             hasUnseen: item.hasUnseen || changesExtras,
             picture: { ...item.picture, after: drawn.get(index) ?? item.picture.after },
           },

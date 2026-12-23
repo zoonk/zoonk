@@ -6,7 +6,7 @@ import {
 import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon, EyeOffIcon } from "lucide-react";
 import { ChangedText } from "./changed-text";
-import { Note } from "./labeled";
+import { Labeled, Note } from "./labeled";
 import { type ReviewWords } from "./review-words";
 
 type Screen = Extract<ReviewItem, { kind: "screen" }>;
@@ -118,7 +118,7 @@ export function ScreenChange({
   item: Screen;
   words: ReviewWords;
 }) {
-  const { hasUnseen, lines, picture } = item;
+  const { facts, hasUnseen, lines, picture } = item;
   const note = isNewLesson ? null : getScreenNote(item, words);
 
   return (
@@ -139,6 +139,13 @@ export function ScreenChange({
         </div>
       ))}
       <PictureChange picture={picture} words={words} />
+      {facts.map(({ after, before, part }) => (
+        <Labeled key={`${part}${after ?? before ?? ""}`} label={words.parts[part]}>
+          <p className="wrap-anywhere">
+            <ChangedText after={after} before={isNewLesson ? after : before} />
+          </p>
+        </Labeled>
+      ))}
       {hasUnseen && <Note icon={EyeOffIcon}>{words.unseen}</Note>}
     </div>
   );

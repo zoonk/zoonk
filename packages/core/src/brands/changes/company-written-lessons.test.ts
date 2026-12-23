@@ -334,6 +334,35 @@ describe("lessons a company's own AI writes", () => {
     await expect(readScreens(lesson.id)).resolves.toHaveLength(5);
   });
 
+  it("keep what the company wrote beside a screen when its words change", async () => {
+    const theirs = await payingBrand();
+    await approve(theirs, await suggest(theirs, course([{ ...OUTLINE, ...screens }])));
+    const lesson = await findLesson(theirs);
+    const steps = await readScreens(lesson.id);
+    const screen = steps.find(({ kind }) => kind === "explanation");
+    const answer = "Raise it until your leg is straight.";
+    const create = { answer, stepId: screen?.id, suggestion: "simpler" };
+    await approve(theirs, await suggest(theirs, { create, model: "TutorSharedAnswer" }));
+
+    const set = { content: { text: "Her saddle is too low.", title: "A low saddle hurts" } };
+    await approve(theirs, await suggest(theirs, { id: screen?.id, model: "Step", set }));
+
+    const list = steps.map(({ id }) => ({
+      id,
+      ...(id === screen?.id && { content: { text: "It's too low.", title: "Low" } }),
+    }));
+
+    const setScreens = { screens: list, version: 1 };
+    await approve(theirs, await suggest(theirs, { id: lesson.id, model: "Lesson", setScreens }));
+
+    await expect(
+      prisma.tutorSharedAnswer.findMany({
+        select: { answer: true },
+        where: { step: { ...CURRENT_STEPS, lessonId: lesson.id } },
+      }),
+    ).resolves.toStrictEqual([{ answer }]);
+  });
+
   it("are refused, naming the lesson, the screen and the fix, when nobody could learn from them", async () => {
     const theirs = await payingBrand();
     const [hook, explanation, worked, check] = screens.screens;

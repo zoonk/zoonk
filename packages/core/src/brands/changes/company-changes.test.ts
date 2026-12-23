@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
+import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { collectJsonStrings, isJsonObject } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
 import { describe, expect, it } from "vitest";
@@ -225,6 +226,20 @@ describe(proposeBrandChanges, () => {
     await expect(
       prisma.contentFix.count({ where: { organizationId: world.organizationId } }),
     ).resolves.toBe(0);
+  });
+
+  it("never renames a topic that Zoonk's own lessons teach too", async () => {
+    const world = await companyWorld();
+    await signInAs(world.owner);
+    const lesson = await libraryLessonFixture();
+    await lessonSkillFixture({ lessonId: lesson.id, skillId: world.skillId });
+
+    const published = await publishBrandChanges({
+      input: toInput(companyChange("Skill set", world)),
+      organizationId: world.organizationId,
+    });
+
+    expect(published).toMatchObject({ status: "invalid" });
   });
 
   it("keeps a product on the company's own domain, so research never takes it for another's", async () => {

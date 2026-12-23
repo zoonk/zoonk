@@ -47,6 +47,7 @@ export async function loadReviewNames({
     steps,
     pictures,
     items,
+    sources,
   ] = await Promise.all([
     prisma.course.findMany({ select: { id: true, title: true }, where: own }),
     prisma.chapter.findMany({ select: { id: true, title: true }, where: own }),
@@ -61,6 +62,10 @@ export async function loadReviewNames({
     }),
     prisma.mediaAsset.findMany({ select: { alt: true, id: true, url: true }, where }),
     prisma.item.findMany({ select: { content: true, id: true }, where: own }),
+    prisma.source.findMany({
+      select: { id: true, title: true },
+      where: { ...where, ownerId: null },
+    }),
   ]);
 
   const stepPictures = steps.flatMap((step) => step.mediaAssetId ?? []);
@@ -78,9 +83,15 @@ export async function loadReviewNames({
     questions: new Map(items.map(({ content, id }) => [id, content])),
     screens: new Map(steps.map(({ id, ...step }) => [id, step])),
     titles: new Map([
-      ...[...courses, ...chapters, ...lessons, ...documents, ...openings, ...problems].map(
-        (row): [string, string] => [row.id, row.title],
-      ),
+      ...[
+        ...courses,
+        ...chapters,
+        ...lessons,
+        ...documents,
+        ...openings,
+        ...problems,
+        ...sources,
+      ].map((row): [string, string] => [row.id, row.title]),
       ...products.map((row): [string, string] => [row.id, row.name]),
     ]),
   };

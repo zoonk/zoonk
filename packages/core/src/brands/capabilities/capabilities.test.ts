@@ -4,6 +4,8 @@ import { type ContentFixUnit, prisma } from "@zoonk/db";
 import { companyCourseFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
+import { lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
+import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { collectJsonStrings, isJsonObject } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -325,6 +327,10 @@ describe("every capability", () => {
 const TEAM_WORDS = "Our margins";
 
 /** What only the company's team sees: a course a customer's account also studies, a doc and changes. */
+function contentOf({ content }: { content: unknown }) {
+  return isJsonObject(content) ? content : {};
+}
+
 async function teamScene(own: Scene, proposerId = own.owner.id) {
   const { customer, organizationId } = own;
 
@@ -362,6 +368,21 @@ async function teamScene(own: Scene, proposerId = own.owner.id) {
     prisma.course.update({ data: kept, where: { id: course.id } }),
     prisma.chapter.update({ data: kept, where: { id: chapter.id } }),
     prisma.lesson.update({ data: kept, where: { id: lesson.id } }),
+  ]);
+
+  // The team's own question and lesson on a topic that a public lesson teaches too.
+  await Promise.all([
+    itemFixture({
+      content: { ...contentOf(own.bankItem), question: TEAM_WORDS },
+      organizationId,
+      skillId: own.skillId,
+      teamOnly: true,
+    }),
+    prisma.lesson.update({
+      data: { identityKey: `${lesson.identityKey}:retake:${own.skillId}` },
+      where: { id: lesson.id },
+    }),
+    lessonSkillFixture({ lessonId: lesson.id, skillId: own.skillId }),
   ]);
 
   await learningEventFixture({
@@ -458,6 +479,7 @@ describe("what only the company's team sees", () => {
       shown.filter(({ result }) => pathsTo(result, TEAM_WORDS).length > 0).map(({ name }) => name),
     ).toStrictEqual([
       "list_courses",
+      "get_lesson",
       "list_documents",
       "list_people",
       "get_person",

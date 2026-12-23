@@ -57,6 +57,10 @@ export async function getReviewWords(): Promise<ReviewWords> {
       description: t("Description"),
       example: t("Example answer"),
       explorer: t("Something to play with"),
+      highlight: t({
+        description: "In a change to a lesson: a sentence of a screen that's framed or underlined.",
+        message: "Highlighted",
+      }),
       language: t({
         description: "[language-label] The language something is in.",
         message: "Language",
@@ -81,6 +85,10 @@ export async function getReviewWords(): Promise<ReviewWords> {
         description:
           "The question a company's page asks its visitors, such as “What do you want to do with Marlowick?”.",
         message: "Your page’s question",
+      }),
+      source: t({
+        description: "In a change to a lesson: where what a screen says comes from.",
+        message: "Source",
       }),
       status: t({ description: "Whether a job is open or closed.", message: "Status" }),
       suggestion: t({

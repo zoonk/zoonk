@@ -5,6 +5,8 @@ import { z } from "zod";
 import { CURRENT_STEPS } from "../../../library/lessons/lesson-versions";
 import { readSavedStepMarks } from "../../../library/marks/step-marks";
 import { SECOND_TAKE_KEY_WHERE } from "../../../library/second-takes/second-take-identity";
+import { type BrandActor } from "../../_utils/brand-actor";
+import { contentSeenBy } from "../../_utils/team-only";
 
 const explanationSchema = z.object({
   answer: z.string().meta({ description: "The wrong answer it's for" }),
@@ -110,13 +112,9 @@ export const lessonPracticeFields = {
 const MAX_QUESTIONS = 50;
 
 /** What a lesson brings beyond its screens: its questions, its topics and its other versions. */
-export async function readLessonPractice({
-  lessonId,
-  organizationId,
-}: {
-  lessonId: string;
-  organizationId: string;
-}) {
+export async function readLessonPractice(actor: BrandActor, lessonId: string) {
+  const { organizationId, seesTeam } = actor;
+
   const topics = await prisma.lessonSkill.findMany({
     orderBy: [{ createdAt: "asc" }, { skillId: "asc" }],
     select: { skill: { select: { description: true, id: true, name: true } } },
@@ -133,16 +131,23 @@ export async function readLessonPractice({
       },
       orderBy: { id: "asc" },
       take: MAX_QUESTIONS,
-      where: { organizationId, retiredAt: null, skillId },
+      where: {
+        organizationId,
+        retiredAt: null,
+        skill: { ownerId: null },
+        skillId,
+        ...(!seesTeam && { teamOnly: false }),
+      },
     }),
     prisma.lesson.findMany({
       orderBy: { id: "asc" },
       select: { id: true, title: true },
       where: {
-        AND: SECOND_TAKE_KEY_WHERE,
+        AND: [SECOND_TAKE_KEY_WHERE, contentSeenBy(actor)],
         contentStatus: "completed",
         id: { not: lessonId },
         organizationId,
+        ownerId: null,
         setAsideAt: null,
         skills: { some: { skillId } },
       },

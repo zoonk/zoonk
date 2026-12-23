@@ -264,6 +264,12 @@ msgctxt "FOD1bb"
 msgid "Something to play with"
 msgstr "직접 해 볼 수 있는 것"
 
+#. In a change to a lesson: a sentence of a screen that's framed or underlined.
+#: src/brands/review-words.ts
+msgctxt "Qa6Aho"
+msgid "Highlighted"
+msgstr ""
+
 #. [language-label] The language something is in.
 #: src/brands/review-words.ts
 msgctxt "y1Z3or"
@@ -305,11 +311,23 @@ msgctxt "l2xfg6"
 msgid "Your page’s question"
 msgstr "페이지 질문"
 
+#. In a change to a lesson: where what a screen says comes from.
+#: src/brands/review-words.ts
+msgctxt "aH4De2"
+msgid "Source"
+msgstr ""
+
 #. Whether a job is open or closed.
 #: src/brands/review-words.ts
 msgctxt "tzMNF3"
 msgid "Status"
 msgstr "상태"
+
+#. In a change to a lesson: the button someone taps for this answer, such as “Explain it more simply”.
+#: src/brands/review-words.ts
+msgctxt "8k0Ls3"
+msgid "When someone taps"
+msgstr ""
 
 #. The team a job is in, such as Support.
 #. Over the team of a company that a job is in, such as “Support”.

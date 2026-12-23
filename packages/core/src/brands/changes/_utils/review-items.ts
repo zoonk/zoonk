@@ -20,6 +20,7 @@ const PARTS: ReadonlySet<string> = new Set<ReviewPart>([
   "description",
   "example",
   "explorer",
+  "highlight",
   "language",
   "name",
   "origin",
@@ -27,6 +28,7 @@ const PARTS: ReadonlySet<string> = new Set<ReviewPart>([
   "problem",
   "product",
   "question",
+  "source",
   "status",
   "suggestion",
   "team",
@@ -120,6 +122,7 @@ function pictureItem(
 
   return {
     change: "changed",
+    facts: [],
     hasUnseen: false,
     kind: "screen",
     lines: [],

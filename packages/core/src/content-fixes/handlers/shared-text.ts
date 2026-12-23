@@ -2,6 +2,7 @@ import { CourseLevel, type TransactionClient, sql } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
 import { conversationScenarioSchema } from "../../language/conversations/conversation-contract";
+import { chaptersOwnedBy, lessonsOwnedBy } from "../../library/_utils/content-organization";
 import { type FixScope, isPrivateTo } from "../_utils/fix-scope";
 import { PRIVATE_CONTENT, toJson } from "../_utils/resolved-change";
 import { changesField, sharedRowHandler } from "./shared-row";
@@ -25,11 +26,22 @@ async function skillProblem(
     return undefined;
   }
 
-  const elsewhere = await db.lessonSkill.count({
-    where: { NOT: { lesson: { organizationId: scope.organizationId } }, skillId: id },
-  });
+  // Counted by whose they are, since Zoonk's own rows have no organization to compare.
+  const { organizationId } = scope;
 
-  return elsewhere > 0 ? "Other people's lessons teach this too, so its name stays." : undefined;
+  const [lessons, ownLessons, chapters, ownChapters] = await Promise.all([
+    db.lessonSkill.count({ where: { skillId: id } }),
+    db.lessonSkill.count({
+      where: { lesson: { ...lessonsOwnedBy(organizationId), ownerId: null }, skillId: id },
+    }),
+    db.chapterSkill.count({ where: { skillId: id } }),
+    db.chapterSkill.count({
+      where: { chapter: { ...chaptersOwnedBy(organizationId), ownerId: null }, skillId: id },
+    }),
+  ]);
+
+  const isShared = lessons !== ownLessons || chapters !== ownChapters;
+  return isShared ? "Other people's lessons teach this too, so its name stays." : undefined;
 }
 
 export const skillSet = sharedRowHandler({

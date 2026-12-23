@@ -14,7 +14,9 @@ import {
   describeContentIssues,
   safeParseStepContent,
 } from "../../library/steps/contract/step-contract";
-import { type FixScope } from "../_utils/fix-scope";
+import { type FixScope, isPrivateTo } from "../_utils/fix-scope";
+import { PRIVATE_CONTENT } from "../_utils/resolved-change";
+import { QUESTION_READERS, questionPartProblem } from "./bank-item";
 import { createHandler } from "./company-create";
 import { buddyAnswerRemoval, explanationRemoval, screenPartProblem } from "./company-removals";
 import { idSchema } from "./fix-handler";
@@ -97,13 +99,22 @@ export const explanationCreate = createHandler({
   prepare: async (db, { fields, scope }) => {
     const { answer, itemId, stepId } = fields;
     const screen = stepId ? await loadScreen(db, stepId, scope) : null;
-    const item = itemId ? await db.item.findUniqueOrThrow({ where: { id: itemId } }) : null;
+
+    const item = itemId
+      ? await db.item.findUniqueOrThrow({
+          select: { ...QUESTION_READERS.select, language: true },
+          where: { id: itemId },
+        })
+      : null;
+
+    const problem = screen?.problem ?? (item ? questionPartProblem(scope, item) : undefined);
+
+    if (problem) {
+      return { problem };
+    }
+
     const language = screen?.step.lesson.language ?? item?.language ?? "";
     const normalizedAnswer = normalizeTypedAnswer(answer);
-
-    if (screen?.problem || item?.retiredAt) {
-      return { problem: screen?.problem ?? "Practice no longer asks that question." };
-    }
 
     const taken = await db.answerExplanation.count({
       where: { itemId, language, normalizedAnswer, stepId },
@@ -163,11 +174,15 @@ export const questionCreate = createHandler({
   model: "Item",
   named: ({ lessonId }) => lessonId,
   planRoots: ({ skillId }) => ({ skillIds: [skillId] }),
-  prepare: async (db, { fields }) => {
+  prepare: async (db, { fields, scope }) => {
     const lesson = await db.lesson.findUniqueOrThrow({
       include: { skills: { orderBy: [{ createdAt: "asc" }, { skillId: "asc" }] } },
       where: { id: fields.lessonId },
     });
+
+    if (isPrivateTo(scope, lesson)) {
+      return { problem: PRIVATE_CONTENT };
+    }
 
     const content = fillAddedContent({ content: fields.content, kind: "check" });
     const parsed = safeParseStepContent("check", content);
