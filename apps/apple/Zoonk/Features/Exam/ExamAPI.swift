@@ -346,8 +346,8 @@ struct ExamAPI {
       switch try await client.adaptPlanFromMock(path: .init(blockId: blockId), body: .json(body)) {
       case .ok(let response):
         let result: MockPlanOfferResponse = try PracticeJSON.recode(try response.body.json)
-        return result.status == "applied"
-          ? .applied(lessonsSkipped: result.lessonsSkipped ?? 0) : .unchanged
+        return result.status == "unchanged"
+          ? .unchanged : .applied(lessonsSkipped: result.lessonsSkipped ?? 0)
       case .unauthorized: throw APIError.unauthorized
       default: throw APIError.unavailable
       }

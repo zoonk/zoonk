@@ -765,6 +765,16 @@ struct OnboardingAPI: Sendable {
       throw OnboardingError.unsupported
     }
 
+    let presigned = try await presign(pathname: pathname, sketch: sketch, token: token)
+
+    try await BlobUpload.put(
+      file: file, pathname: pathname, delegationToken: presigned.delegationToken,
+      signature: presigned.signature, params: presigned.params.additionalProperties)
+  }
+
+  func presign(pathname: String, sketch: Components.Schemas.SketchUpload?, token: String)
+    async throws -> Components.Schemas.UploadToken.PresignedUrlPayloadPayload
+  {
     let request = try PracticeJSON.recode(
       BlobPresignRequest(payload: .init(pathname: pathname, sketch: sketch)),
       as: Components.Schemas.UploadTokenRequest.self)
@@ -774,10 +784,9 @@ struct OnboardingAPI: Sendable {
       try await client.createUploadToken(body: .json(request))
     }
 
-    let presigned: Components.Schemas.UploadToken.PresignedUrlPayloadPayload
     switch output {
     case .ok(let response):
-      presigned = try response.body.json.presignedUrlPayload
+      return try response.body.json.presignedUrlPayload
     case .code402(let response):
       throw Self.error(try response.body.json)
     case .forbidden(let response):
@@ -789,10 +798,6 @@ struct OnboardingAPI: Sendable {
     default:
       throw APIError.unavailable
     }
-
-    try await BlobUpload.put(
-      file: file, pathname: pathname, delegationToken: presigned.delegationToken,
-      signature: presigned.signature, params: presigned.params.additionalProperties)
   }
 
   /// Where reading an attached source stands.

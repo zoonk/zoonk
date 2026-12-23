@@ -659,25 +659,30 @@ final class OnboardingStore {
   private func create(
     _ input: Components.Schemas.PathGoalCreateInput, alsoInvalidating domains: Set<DataDomain> = []
   ) async throws -> CreatedGoals {
-    let response = try await cache.onboardingWrite(
-      invalidating: domains.union([.goals, .learningProfile])
-    ) {
-      [api] identity in
-      try await api.createGoals(input, token: identity.bearerToken)
-    }
-
-    guard let goalID = response.goals.first?.id else {
-      throw OnboardingError.failed(.unavailable)
-    }
-
-    return CreatedGoals(
-      first: goalID, ids: response.goals.map(\.id), firstLesson: response.firstLesson?.value1,
-      missions: response.onboardingMissions.flatMap { OnboardingMissions($0.value1) })
+    try CreatedGoals(
+      await cache.onboardingWrite(
+        invalidating: domains.union([.goals, .learningProfile])
+      ) {
+        [api] identity in
+        try await api.createGoals(input, token: identity.bearerToken)
+      })
   }
 
   private static func goalDraft(_ json: [String: Any]) throws -> Components.Schemas.PathGoalDraft {
     try JSONDecoder().decode(
       Components.Schemas.PathGoalDraft.self, from: JSONSerialization.data(withJSONObject: json))
+  }
+}
+
+extension OnboardingStore.CreatedGoals {
+  init(_ response: Components.Schemas.GoalCreateResponse) throws {
+    guard let first = response.goals.first?.id else {
+      throw OnboardingError.failed(.unavailable)
+    }
+
+    self.init(
+      first: first, ids: response.goals.map(\.id), firstLesson: response.firstLesson?.value1,
+      missions: response.onboardingMissions.flatMap { OnboardingMissions($0.value1) })
   }
 }
 

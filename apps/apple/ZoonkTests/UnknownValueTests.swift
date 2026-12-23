@@ -95,20 +95,9 @@ final class UnknownValueTests: XCTestCase {
     }
 
     XCTAssertEqual(
-      fields(of: contract.operations).subtracting(fields(of: contractReaders.keys)).sorted(),
-      Self.neverRead,
+      fields(of: contract.operations).subtracting(fields(of: contractReaders.keys)).sorted(), [],
       "The app calls operations that send these. Add one that reads each to contractReaders.")
   }
-
-  /// Sent by operations nobody has put in the sweep yet. Take one out as it joins; add none.
-  private static let neverRead = [
-    "AllowanceLimit.period", "AllowanceLimit.tier", "ContentWriting.status", "Generation.kind",
-    "Generation.status", "GoalCreateResponse.generations.kind", "GoalGeneration.kind",
-    "LearnerReadingScript.readingScript", "LessonClockResult.status", "LessonPlaceResult.status",
-    "MockEssayGrades.status", "MockPlanOfferResult.status", "OwnLevelChange.direction",
-    "OwnLevelChange.level", "SpokenTakeRecording.status", "UploadToken.type",
-    "continueGoalAtNextLevel.generations.kind",
-  ]
 
   /// The learner's own data: a value or a field this version doesn't know stays in their file.
   func testTheDataExportKeepsWhatTheAPISent() async throws {

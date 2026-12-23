@@ -37,6 +37,13 @@ let contractReaders: [String: ContractReader] = [
   "skipOnboardingMissions": {
     try await OnboardingMissionsAPI(clients: $0).skip(["goal"], token: "t") as Any
   },
+  "setCurrentUserReadingScript": {
+    try await LearnerSummaryAPI(clients: $0).setReadingScript(
+      token: "t", language: "sr", script: .latn)
+  },
+  "updateOwnLevel": {
+    try await LearnerSummaryAPI(clients: $0).setAudience(token: "t", goalID: "1", audience: "none")
+  },
   // Buddy
   "getCurrentUserBuddy": { try await BuddyAPI(clients: $0).status(timeZone: "UTC", token: "t") },
   "listCurrentUserMilestones": { try await BuddyAPI(clients: $0).collection(token: "t") },
@@ -113,6 +120,9 @@ let contractReaders: [String: ContractReader] = [
   "decideTeachingChange": {
     try await TutorAPI(clients: $0).decideTeachingChange(id: "1", status: .applied, token: "t")
   },
+  "continueGoalAtNextLevel": {
+    try await PlanAPI(clients: $0).continueAtNextLevel(token: "t", goalId: "1")
+  },
   "getGoalChapter": {
     try await GoalContentAPI(clients: $0).chapter(token: "t", goalId: "1", chapterId: "1")
   },
@@ -123,6 +133,17 @@ let contractReaders: [String: ContractReader] = [
     try await GoalContentAPI(clients: $0).practice(token: "t", goalId: "1", areaId: "1")
   },
   // Starting a goal
+  "createGoals": {
+    try OnboardingStore.CreatedGoals(
+      await OnboardingAPI(clients: $0).createGoals(.init(goals: []), token: "t"))
+  },
+  "createGoalGeneration": {
+    try await OnboardingAPI(clients: $0).writeGoal(goalID: "1", token: "t")
+  },
+  "getGeneration": { try await $0.generationStatus(id: "1", token: "t") },
+  "createUploadToken": {
+    try await OnboardingAPI(clients: $0).presign(pathname: "1", sketch: nil, token: "t")
+  },
   "getOnboarding": { try await OnboardingAPI(clients: $0).onboarding(goalID: "1", token: "t") },
   "getOnboardingResume": { try await OnboardingAPI(clients: $0).resume(token: "t") },
   "getStartMaterial": { try await OnboardingAPI(clients: $0).startMaterial(token: "t") },
@@ -162,6 +183,18 @@ let contractReaders: [String: ContractReader] = [
   },
   "createLibraryLessonGeneration": {
     try await LessonPlayerAPI(clients: $0).writeLesson(id: "1", token: "t")
+  },
+  "updateLibraryLessonClock": {
+    try await LessonPlayerAPI(clients: $0).updateClock(
+      id: "1", input: .init(clockId: "1", runId: "1", sequence: 1, state: .running), token: "t")
+  },
+  "updateLibraryLessonPlace": {
+    let place = try JSONDecoder().decode(
+      LessonPlace.self,
+      from: Data(
+        #"{"atMap":false,"examples":[],"guesses":[],"missing":[],"samples":[],"stepId":"1"}"#.utf8))
+    return try await LessonPlayerAPI(clients: $0).updatePlace(
+      id: "1", input: .init(place: place, runId: "1"), token: "t")
   },
   "createStepCheck": {
     try await LessonPlayerAPI(clients: $0).checkStep(
@@ -233,6 +266,10 @@ let contractReaders: [String: ContractReader] = [
     try await ExamAPI(clients: $0).startMock(token: "t", goalId: "1", shape: MockShape(kind: .full))
   },
   "finishMock": { try await ExamAPI(clients: $0).finish(token: "t", blockId: "1") as Any },
+  "gradeMockEssays": { try await ExamAPI(clients: $0).gradeEssays(token: "t", blockId: "1") },
+  "adaptPlanFromMock": {
+    try await ExamAPI(clients: $0).skipKnownLessons(token: "t", blockId: "1")
+  },
   "getEssay": { try await ExamAPI(clients: $0).essay(token: "t", blockId: "1") as Any },
   "getWritingAttempt": {
     try await ExamAPI(clients: $0).writingAttempt(token: "t", attemptId: "1") as Any
@@ -262,6 +299,14 @@ let contractReaders: [String: ContractReader] = [
   },
   "disputeSpokenTake": {
     try await VoiceAPI(clients: $0).disputeSpokenTake(takeId: "1", token: "t")
+  },
+  "shareSpokenTakeRecording": {
+    try await VoiceAPI(clients: $0).shareSpokenTakeRecording(
+      takeId: "1", audio: Data(), token: "t")
+  },
+  "startLanguageConversation": {
+    try await LiveCallAPI(clients: $0).start(
+      .LanguageConversationStartInputCheckpoint(.init(blockId: "1", kind: .checkpoint)), token: "t")
   },
   "getCallPage": {
     try await LiveCallAPI(clients: $0).page(.checkpoint(blockId: "1"), token: "t")
