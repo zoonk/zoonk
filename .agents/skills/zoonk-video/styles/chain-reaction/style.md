@@ -39,7 +39,7 @@ Blender comes with its own Python. `join.py`, `cues.py` and `sound.py` need one 
 
 ```sh
 film=$PWD/scripts/marketing/film work=<folder outside the repo>
-machine() { blender --background --factory-startup --python $film/chain-reaction/build.py -- --assets $work/assets "$@"; }
+machine() { pnpm dev:render blender --background --factory-startup --python $film/chain-reaction/build.py -- --assets $work/assets "$@"; }
 
 # 1. The phones' screens, with the studio running, then the whole run in grey: two minutes. Settle time and framing here.
 node $film/films/chain-reaction/screens.mts http://localhost:5199 $work/assets
