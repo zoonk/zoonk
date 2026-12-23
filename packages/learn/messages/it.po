@@ -3079,7 +3079,7 @@ msgstr "Sfide vinte"
 #: src/company/problem-box.tsx
 msgctxt "mibtMa"
 msgid "Add a file or link"
-msgstr "Aggiungi un file o un link"
+msgstr "Aggiungi file o link"
 
 #. The name of a line saying what we saw in the photo a person sent.
 #: src/company/request-facts.tsx
@@ -9377,7 +9377,7 @@ msgstr "Metti in pausa un obiettivo nel tuo Piano o abbonati per seguirne di pi√
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.2ZtHmU"
 msgid "Pause one in your Plan to start another."
-msgstr "Metti in pausa un piano per iniziarne un altro"
+msgstr "Metti in pausa un obiettivo nel tuo Piano per iniziarne un altro."
 
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.bfkD6F"

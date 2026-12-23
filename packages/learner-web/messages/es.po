@@ -208,12 +208,12 @@ msgstr "Ahora es una respuesta correcta"
 #: src/brands/review-words.ts
 msgctxt "Jf6UtZ"
 msgid "What applicants already know"
-msgstr "Lo que ya saben quienes solicitan el puesto"
+msgstr "Lo que ya saben los candidatos"
 
 #: src/brands/review-words.ts
 msgctxt "PxD4Pq"
 msgid "Apply link"
-msgstr "Enlace para solicitar el puesto"
+msgstr "Enlace para postularse"
 
 #: src/brands/review-words.ts
 msgctxt "BH_-Eb"
@@ -223,7 +223,7 @@ msgstr "Quién puede abrirlo"
 #: src/brands/review-words.ts
 msgctxt "JwVBr3"
 msgid "What people can do after it"
-msgstr "Qué pueden hacer las personas después"
+msgstr "Lo que sabrán hacer las personas"
 
 #: src/brands/review-words.ts
 #: src/plan/chapter-page.tsx
@@ -348,7 +348,7 @@ msgstr "Se eliminará."
 #: src/brands/review-words.ts
 msgctxt "1gXi-U"
 msgid "This comes back."
-msgstr "Volverá."
+msgstr "Se restaurará."
 
 #. A new version of a company's product.
 #: src/brands/review-words.ts
@@ -404,7 +404,7 @@ msgstr "También cambia parte de cómo funciona."
 #: src/brands/review-words.ts
 msgctxt "2XDuH4"
 msgid "Everyone"
-msgstr "Todas las personas"
+msgstr "Todos"
 
 #: src/brands/review-words.ts
 msgctxt "pgShkF"
@@ -414,7 +414,7 @@ msgstr "Solo tu equipo"
 #: src/brands/review-words.ts
 msgctxt "Fv1ZSz"
 msgid "Closed"
-msgstr "Cerrado"
+msgstr "Cerrada"
 
 #: src/brands/review-words.ts
 msgctxt "JfG49w"
@@ -424,7 +424,7 @@ msgstr "Abrir"
 #: src/brands/review-words.ts
 msgctxt "WJxyk9"
 msgid "How you work"
-msgstr "Cómo trabajas"
+msgstr "Cómo trabajan"
 
 #: src/brands/review-words.ts
 msgctxt "ohq57F"
@@ -539,7 +539,7 @@ msgstr "Retirado"
 #: src/brands/reviewed-changes.tsx
 msgctxt "0VzMAX"
 msgid "About {price} of AI usage, on your company’s bill."
-msgstr "Aproximadamente {price} de uso de IA, con cargo a la cuenta de tu empresa."
+msgstr "Aproximadamente {price} de uso de IA, en la factura de tu empresa."
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "NLI2h5"
@@ -620,7 +620,7 @@ msgstr "Aplicar"
 #: src/company/job-client.tsx
 msgctxt "7L8f4X"
 msgid "Prepare for it"
-msgstr "Prepararte para este trabajo"
+msgstr "Prepararte para este empleo"
 
 #. Over the main things someone would do in a company's job.
 #: src/company/job-client.tsx
@@ -653,7 +653,7 @@ msgstr "Crear una cuenta gratis"
 #: src/company/job-plan.tsx
 msgctxt "WxKZm2"
 msgid "Subscribe to prepare for this job."
-msgstr "Suscríbete para prepararte para este trabajo."
+msgstr "Suscríbete para prepararte para este empleo."
 
 #. Under a company's job, before someone makes a plan to get ready for it. {company} is its name.
 #: src/company/job-plan.tsx
@@ -665,13 +665,13 @@ msgstr "{company} puede ver que te estás preparando."
 #: src/company/job-plan.tsx
 msgctxt "FErtWN"
 msgid "This job is closed."
-msgstr "Este puesto ya está cerrado."
+msgstr "Esta vacante está cerrada."
 
 #. The button on a closed job that shows the company's other jobs.
 #: src/company/job-plan.tsx
 msgctxt "Ee4XGh"
 msgid "See open jobs"
-msgstr "Ver puestos disponibles"
+msgstr "Ver vacantes abiertas"
 
 #. The button beside “Build my plan”, for a person to correct what we understood of what they want.
 #: src/company/job-understood.tsx
@@ -1101,7 +1101,7 @@ msgstr "Tus lecciones"
 #: src/frame/learn-sidebar-learner.tsx
 msgctxt "UTFsoN"
 msgid "Study"
-msgstr "Estudio"
+msgstr "Estudiar"
 
 #: src/frame/learn-sidebar-learner.tsx
 msgctxt "tKMlOc"

@@ -29,7 +29,7 @@ msgstr "Novidades"
 #: src/app/[host]/[lang]/(app)/(company)/news/page.tsx
 msgctxt "dHYx3w"
 msgid "Try the newest"
-msgstr "Confira a novidade mais recente"
+msgstr "Experimentar o mais novo"
 
 #: src/app/[host]/[lang]/(app)/(company)/products/[productSlug]/page.tsx
 #: src/app/[host]/[lang]/(app)/(company)/products/page.tsx
@@ -56,7 +56,7 @@ msgstr "Assuma esta página"
 #: src/components/dashboard/settings/settings-list.tsx
 msgctxt "dgqhUM"
 msgid "Changes"
-msgstr "Alterações"
+msgstr "Mudanças"
 
 #: src/app/[host]/[lang]/dashboard/changes/[batchId]/page.tsx
 msgctxt "l7LrIx"
@@ -84,7 +84,7 @@ msgstr "Nada mudou ainda."
 #: src/app/[host]/[lang]/dashboard/changes/page.tsx
 msgctxt "k7yKzP"
 msgid "Older changes"
-msgstr "Alterações anteriores"
+msgstr "Mudanças anteriores"
 
 #: src/app/[host]/[lang]/dashboard/changes/page.tsx
 #: src/app/[host]/[lang]/dashboard/settings/page.tsx
@@ -209,7 +209,7 @@ msgstr "E-mail"
 #: src/app/[host]/[lang]/dashboard/people/page.tsx
 msgctxt "2DxVM1"
 msgid "{count, plural, one {# more person hasn’t shared their name} other {# more people haven’t shared their names}}"
-msgstr "{count, plural, one {# pessoa a mais ainda não compartilhou o nome} other {# pessoas a mais ainda não compartilharam os nomes}}"
+msgstr "{count, plural, one {Mais # pessoa não compartilhou o nome} other {Mais # pessoas não compartilharam o nome}}"
 
 #: src/app/[host]/[lang]/dashboard/problems/[problemId]/page.tsx
 #: src/app/[host]/[lang]/dashboard/problems/page.tsx
@@ -345,7 +345,7 @@ msgstr "Cobrança"
 #: src/app/[host]/[lang]/dashboard/settings/billing/page.tsx
 msgctxt "kmJP0x"
 msgid "Your subscription ends on {date}. Then new lessons use each learner’s own Zoonk plan."
-msgstr "Sua assinatura termina em {date}. Depois, as novas aulas usam o plano de assinatura do Zoonk de cada aluno."
+msgstr "Sua assinatura termina em {date}. Depois, as aulas novas usam o próprio plano do Zoonk de cada pessoa."
 
 #: src/app/[host]/[lang]/dashboard/settings/languages/page.tsx
 #: src/components/dashboard/settings/settings-list.tsx
@@ -401,7 +401,7 @@ msgstr "Até lá"
 #: src/app/[host]/[lang]/paused/page.tsx
 msgctxt "s79EOG"
 msgid "Your own Zoonk plan"
-msgstr "Seu próprio plano de estudos do Zoonk"
+msgstr "Seu próprio plano do Zoonk"
 
 #. Over how many lessons someone's own plan still has this month.
 #: src/app/[host]/[lang]/paused/page.tsx
@@ -493,7 +493,7 @@ msgstr "Endereço da sua página"
 #: src/components/claim-form.tsx
 msgctxt "tEOsXk"
 msgid "Ask for another"
-msgstr "Peça outro"
+msgstr "Pedir outro"
 
 #: src/components/claim-form.tsx
 msgctxt "7x025i"
@@ -578,7 +578,7 @@ msgstr "Com este texto"
 #: src/components/claim-proof.tsx
 msgctxt "YjylCy"
 msgid "Line for its head"
-msgstr "Código para o cabeçalho"
+msgstr "Linha para o head"
 
 #. Another company already has this address, or one that looks the same.
 #: src/components/claim-words.ts
@@ -601,7 +601,7 @@ msgstr "Este endereço não corresponde a {website}. Escreva para contato@zoonk.
 #: src/components/claim-words.ts
 msgctxt "GNaJ4y"
 msgid "We’ve sent too many codes to {website} today. Show it’s yours one of these ways."
-msgstr "Enviamos códigos demais para {website} hoje. Mostre que o endereço é seu de uma destas formas."
+msgstr "Enviamos códigos demais para {website} hoje. Mostre que o site é seu de uma destas formas."
 
 #: src/components/claim-words.ts
 msgctxt "zc4far"
@@ -666,7 +666,7 @@ msgstr "cerca de {count, plural, one {# pessoa} other {# pessoas}}"
 #: src/components/dashboard/asked-count.tsx
 msgctxt "B3tW-p"
 msgid "{count, plural, =0 {# people} one {# person} other {# people}}"
-msgstr "{count, plural, =0 {# pessoa} one {# pessoa} other {# pessoas}}"
+msgstr "{count, plural, =0 {# pessoas} one {# pessoa} other {# pessoas}}"
 
 #: src/components/dashboard/asked-count.tsx
 msgctxt "Cifwbm"
@@ -757,7 +757,7 @@ msgstr "Faturas"
 #: src/components/dashboard/billing/limit-reached.tsx
 msgctxt "-lyJvI"
 msgid "Changes waiting for new pictures or audio"
-msgstr "Alterações aguardando novas imagens ou áudio"
+msgstr "Mudanças aguardando novas imagens ou áudio"
 
 #: src/components/dashboard/billing/limit-reached.tsx
 msgctxt "JJj93y"
@@ -767,7 +767,7 @@ msgstr "Aulas aguardando reescrita"
 #: src/components/dashboard/billing/limit-reached.tsx
 msgctxt "6KjcAN"
 msgid "New lessons use each learner’s own Zoonk plan until you raise it or a new month starts."
-msgstr "As novas aulas usam o plano de assinatura do Zoonk de cada aluno até você aumentar o limite ou começar um novo mês."
+msgstr "As aulas novas usam o próprio plano do Zoonk de cada pessoa até você aumentar o limite ou começar um novo mês."
 
 #: src/components/dashboard/billing/limit-setting.tsx
 msgctxt "1wzpjw"
@@ -807,7 +807,7 @@ msgstr "{count} × {price}"
 #: src/components/dashboard/billing/month-bill.tsx
 msgctxt "t_sirM"
 msgid "{count, plural, =0 {# new lessons} one {# new lesson} other {# new lessons}}"
-msgstr "{count, plural, =0 {# aula nova} one {# aula nova} other {# aulas novas}}"
+msgstr "{count, plural, =0 {# aulas novas} one {# aula nova} other {# aulas novas}}"
 
 #: src/components/dashboard/billing/month-bill.tsx
 msgctxt "gVzoS7"
@@ -822,12 +822,12 @@ msgstr "de {limit} desde {date}"
 #: src/components/dashboard/billing/payment-failed.tsx
 msgctxt "xj8tI1"
 msgid "From {date}, new lessons use each learner’s own Zoonk plan."
-msgstr "A partir de {date}, as novas aulas usam o plano de assinatura do Zoonk de cada aluno."
+msgstr "A partir de {date}, as aulas novas usam o próprio plano do Zoonk de cada pessoa."
 
 #: src/components/dashboard/billing/public-address.tsx
 msgctxt "eVUCtr"
 msgid "Still open. Learners use their own Zoonk plan."
-msgstr "Ainda está aberta. Os alunos usam o próprio plano de assinatura do Zoonk."
+msgstr "Ainda está aberta. Cada pessoa usa o próprio plano do Zoonk."
 
 #: src/components/dashboard/changes/change-decision.tsx
 #: src/components/dashboard/courses/study-course-bar.tsx
@@ -873,19 +873,19 @@ msgstr "{name} via {tool}"
 #: src/components/dashboard/courses/use-course-edits.ts
 msgctxt "0HT-Ib"
 msgid "Archived"
-msgstr "Arquivada"
+msgstr "Arquivado"
 
 #. Something new was made.
 #: src/components/dashboard/changes/change-list.tsx
 msgctxt "rIAJlE"
 msgid "Added"
-msgstr "Adicionada"
+msgstr "Adicionado"
 
 #. Two problems count as one now.
 #: src/components/dashboard/changes/change-list.tsx
 msgctxt "9O0Gdr"
 msgid "Merged"
-msgstr "Mesclados"
+msgstr "Unidos"
 
 #: src/components/dashboard/changes/change-list.tsx
 msgctxt "0OqCZG"
@@ -908,7 +908,7 @@ msgstr "Removido"
 #: src/components/dashboard/changes/change-list.tsx
 msgctxt "1PgX-Y"
 msgid "Brought back"
-msgstr "Restaurada"
+msgstr "Restaurado"
 
 #. A lesson that is written again.
 #: src/components/dashboard/changes/change-list.tsx
@@ -949,7 +949,7 @@ msgstr "Retirado"
 #: src/components/dashboard/changes/change-list.tsx
 msgctxt "O5oLKi"
 msgid "Turned down"
-msgstr "Rejeitado"
+msgstr "Recusado"
 
 #: src/components/dashboard/changes/change-list.tsx
 msgctxt "PGJpP6"
@@ -960,7 +960,7 @@ msgstr "Não publicado"
 #: src/components/dashboard/lesson-editor/lesson-history.tsx
 msgctxt "jJ_VTG"
 msgid "Past changes"
-msgstr "Alterações anteriores"
+msgstr "Mudanças anteriores"
 
 #: src/components/dashboard/changes/undo-change.tsx
 #: src/components/dashboard/use-publish.ts
@@ -971,7 +971,7 @@ msgstr "Desfazer"
 #: src/components/dashboard/changes/waiting-row.tsx
 msgctxt "k4m7GM"
 msgid "Changes waiting"
-msgstr "Alterações pendentes"
+msgstr "Mudanças pendentes"
 
 #: src/components/dashboard/copy-button.tsx
 msgctxt "Hkv-rQ"
@@ -1009,7 +1009,7 @@ msgstr "As pessoas poderão"
 #: src/components/describe-page.tsx
 msgctxt "mibtMa"
 msgid "Add a file or link"
-msgstr "Adicionar arquivo ou link"
+msgstr "Arquivo ou link"
 
 #. A switch: only the company's own people can open the new course.
 #: src/components/dashboard/courses/course-box.tsx
@@ -1017,7 +1017,7 @@ msgstr "Adicionar arquivo ou link"
 #: src/components/dashboard/docs/document-words.ts
 msgctxt "mwA0rH"
 msgid "Team only"
-msgstr "Só para a equipe"
+msgstr "Só a equipe"
 
 #. Starts writing a new course.
 #: src/components/dashboard/courses/course-box.tsx
@@ -1029,12 +1029,12 @@ msgstr "Criar"
 #: src/components/dashboard/courses/course-screen.tsx
 msgctxt "k6pQyM"
 msgid "Your team only"
-msgstr "Só para sua equipe"
+msgstr "Só sua equipe"
 
 #: src/components/dashboard/courses/course-list.tsx
 msgctxt "wvpAzz"
 msgid "{count, plural, one {# person} other {# people}}"
-msgstr "{count, plural, one {# pessoa} other {# pessoas}}"
+msgstr "{count, plural, =0 {# pessoas} one {# pessoa} other {# pessoas}}"
 
 #: src/components/dashboard/courses/course-screen.tsx
 msgctxt "gipTS-"
@@ -1113,7 +1113,7 @@ msgstr "O que as pessoas sempre perguntam"
 #: src/components/dashboard/courses/study-course-bar.tsx
 msgctxt "UTFsoN"
 msgid "Study"
-msgstr "Estudo"
+msgstr "Estudar"
 
 #: src/components/dashboard/courses/use-course-edits.ts
 msgctxt "Yg0L8-"
@@ -1143,7 +1143,7 @@ msgstr "Você atingiu seu limite mensal. Aumente-o para criar um curso novo."
 #: src/components/dashboard/courses/waiting-dot.tsx
 msgctxt "wrUVr5"
 msgid "A change is waiting"
-msgstr "Há uma alteração pendente"
+msgstr "Há uma mudança pendente"
 
 #: src/components/dashboard/courses/write-course-button.tsx
 msgctxt "r-HwFl"
@@ -1384,7 +1384,7 @@ msgstr "Não conseguimos abrir isto. Confira se ainda está disponível e públi
 #: src/components/dashboard/docs/document-problem.tsx
 msgctxt "FAg7WP"
 msgid "This is too big to read whole. Add one of its folders."
-msgstr "Este arquivo é grande demais para ser lido inteiro. Adicione uma das pastas dele."
+msgstr "Isto é grande demais para ler inteiro. Adicione uma das pastas."
 
 #: src/components/dashboard/docs/document-problem.tsx
 msgctxt "6qCuS7"
@@ -1541,7 +1541,7 @@ msgstr "Candidatar-se em"
 #: src/components/dashboard/jobs/job-rows.tsx
 msgctxt "Fv1ZSz"
 msgid "Closed"
-msgstr "Fechado"
+msgstr "Fechada"
 
 #: src/components/dashboard/jobs/job-form.tsx
 msgctxt "ryqytZ"
@@ -1655,7 +1655,7 @@ msgstr "Parar de ler sua página de vagas?"
 #: src/components/dashboard/jobs/jobs-page-settings.tsx
 msgctxt "2bmzTT"
 msgid "The jobs that came from it close. The ones you added stay."
-msgstr "As vagas que vieram dessa página serão encerradas. As que você adicionou continuam abertas."
+msgstr "As vagas que vieram dessa página serão fechadas. As que você adicionou continuam abertas."
 
 #: src/components/dashboard/jobs/no-jobs.tsx
 msgctxt "yFe6xf"
@@ -1670,7 +1670,7 @@ msgstr "Adicione a página com a lista de vagas. Cada vaga aparece aqui."
 #: src/components/dashboard/jobs/no-jobs.tsx
 msgctxt "TJFyAm"
 msgid "Add one job yourself"
-msgstr "Adicione uma vaga manualmente"
+msgstr "Adicionar uma vaga manualmente"
 
 #: src/components/dashboard/lesson-editor/ask-for-change.tsx
 msgctxt "-vvKbq"
@@ -1680,7 +1680,7 @@ msgstr "Isso não tem a ver com esta linha. Diga como ela deve ficar."
 #: src/components/dashboard/lesson-editor/ask-for-change.tsx
 msgctxt "0lIumK"
 msgid "Your monthly limit is full. You can still type the change yourself."
-msgstr "Seu limite mensal acabou. Você ainda pode escrever a alteração."
+msgstr "Seu limite mensal foi atingido. Você ainda pode escrever a mudança."
 
 #: src/components/dashboard/lesson-editor/ask-for-change.tsx
 msgctxt "rzYQ6t"
@@ -1763,7 +1763,7 @@ msgstr "Página anterior"
 #: src/components/dashboard/merge/merge-problem.tsx
 msgctxt "tkoDC3"
 msgid "Which one is it the same as?"
-msgstr "Com qual é igual?"
+msgstr "É igual a qual problema?"
 
 #: src/components/dashboard/merge/merge-problem.tsx
 msgctxt "aDVpgV"
@@ -1800,7 +1800,7 @@ msgstr "Contado junto com"
 #: src/components/dashboard/merge/merged-problems.tsx
 msgctxt "ZfsCPb"
 msgid "Also counts"
-msgstr "Também conta como"
+msgstr "Também conta"
 
 #. [other-options] The tab for the dashboard pages a phone's tab bar has no room for.
 #: src/components/dashboard/more-tab.tsx
@@ -1859,7 +1859,7 @@ msgstr "{count, plural, one {# aula} other {# aulas}}"
 #: src/components/dashboard/people-views.tsx
 msgctxt "2XDuH4"
 msgid "Everyone"
-msgstr "Todas as pessoas"
+msgstr "Todo mundo"
 
 #. The tab with the people who follow the company, beside “Everyone” and “Your team”. Not subscribers.
 #: src/components/dashboard/people-views.tsx
@@ -1875,7 +1875,7 @@ msgstr "Sua equipe"
 #: src/components/dashboard/people-views.tsx
 msgctxt "uNejtk"
 msgid "Preparing for a job"
-msgstr "Se preparando para um emprego"
+msgstr "Se preparando para uma vaga"
 
 #: src/components/dashboard/person-facts.tsx
 msgctxt "JCIgkj"
@@ -1886,7 +1886,7 @@ msgstr "Nome de usuário"
 #: src/components/dashboard/person-facts.tsx
 msgctxt "zXv5ss"
 msgid "Asked"
-msgstr "Solicitou"
+msgstr "Pediu"
 
 #: src/components/dashboard/person-facts.tsx
 msgctxt "4E_YOa"
@@ -1948,7 +1948,7 @@ msgstr "Mostrar na sua página"
 #: src/components/dashboard/problem-words.tsx
 msgctxt "JzQxyB"
 msgid "In their words"
-msgstr "Com as palavras da pessoa"
+msgstr "Nas palavras das pessoas"
 
 #: src/components/dashboard/settings/address-list.tsx
 msgctxt "QU5Of-"
@@ -2003,7 +2003,7 @@ msgstr "Convidar alguém"
 #: src/components/dashboard/settings/invite-form.tsx
 msgctxt "1ZgrhW"
 msgid "Role"
-msgstr "Cargo"
+msgstr "Função"
 
 #: src/components/dashboard/settings/invite-form.tsx
 msgctxt "hYOE-U"
@@ -2019,7 +2019,7 @@ msgstr "Principal"
 #: src/components/dashboard/settings/language-switches.tsx
 msgctxt "gtLGul"
 msgid "{people, plural, one {# person asked in it} other {# people asked in it}}"
-msgstr "{people, plural, one {# pessoa pediu esse idioma} other {# pessoas pediram esse idioma}}"
+msgstr "{people, plural, one {# pessoa perguntou neste idioma} other {# pessoas perguntaram neste idioma}}"
 
 #. Connects a company's own web address.
 #: src/components/dashboard/settings/own-domain.tsx
@@ -2097,7 +2097,7 @@ msgstr "Membro"
 #: src/components/dashboard/settings/role-words.ts
 msgctxt "qZo_Ah"
 msgid "Also handles billing, the address and the team"
-msgstr "Também cuida do faturamento, do endereço e da equipe"
+msgstr "Também cuida da cobrança, do endereço e da equipe"
 
 #. A role on a company's team.
 #: src/components/dashboard/settings/role-words.ts
@@ -2155,7 +2155,7 @@ msgstr "Aqui está o que deixou as pessoas com dúvidas. A nova política será 
 #: src/components/dashboard/settings/tool-list.tsx
 msgctxt "sqZ1KN"
 msgid "Opens in a new tab"
-msgstr "Abre em uma nova guia"
+msgstr "Abre em uma nova aba"
 
 #: src/components/dashboard/settings/tool-list.tsx
 msgctxt "xZC1Ms"
@@ -2165,12 +2165,12 @@ msgstr "Conectar uma ferramenta"
 #: src/components/dashboard/subscribe-invite.tsx
 msgctxt "bDXVWK"
 msgid "Once an owner subscribes, you’ll see names and emails as new learners join."
-msgstr "Quando alguém com perfil de proprietário assinar, você verá nomes e e-mails de quem começar a aprender."
+msgstr "Quando um proprietário assinar, você verá nomes e e-mails de quem começar a aprender."
 
 #: src/components/dashboard/subscribe-invite.tsx
 msgctxt "-tJ7MI"
 msgid "Once an owner subscribes, you can change this."
-msgstr "Quando alguém com perfil de proprietário assinar, você poderá mudar isso."
+msgstr "Quando um proprietário assinar, você poderá mudar isso."
 
 #: src/components/dashboard/subscribe-invite.tsx
 msgctxt "yEO1RQ"
@@ -2191,12 +2191,12 @@ msgstr "Assine para mudar sua página e os cursos dela."
 #: src/components/dashboard/subscribe-invite.tsx
 msgctxt "vJD_KI"
 msgid "Subscribe to help people prepare for your jobs."
-msgstr "Assine para ajudar as pessoas a se preparar para os seus empregos."
+msgstr "Assine para ajudar as pessoas a se preparar para suas vagas."
 
 #: src/components/dashboard/subscribe-invite.tsx
 msgctxt "93YB2C"
 msgid "Subscribe to see names and emails as new learners join."
-msgstr "Assine para ver nomes e e-mails de quem está começando a aprender."
+msgstr "Assine para ver nomes e e-mails de quem começar a aprender."
 
 #: src/components/dashboard/subscribe-invite.tsx
 msgctxt "b7N3rn"
@@ -2222,17 +2222,17 @@ msgstr "Outra pessoa também mudou isto."
 #: src/components/dashboard/their-change.tsx
 msgctxt "UXz3wv"
 msgid "Use theirs"
-msgstr "Usar o que a outra pessoa escreveu"
+msgstr "Usar a outra versão"
 
 #: src/components/dashboard/ticket-import.tsx
 msgctxt "T4loxC"
 msgid "We couldn’t find the ticket subjects. Export them as a CSV with a “Subject” column."
-msgstr "Não encontramos os assuntos dos tickets. Exporte-os como CSV com uma coluna “Subject”."
+msgstr "Não encontramos os assuntos dos chamados. Exporte-os como CSV com uma coluna “Subject”."
 
 #: src/components/dashboard/ticket-import.tsx
 msgctxt "N4ZvTN"
 msgid "You already added tickets today. Add more tomorrow."
-msgstr "Você já adicionou tickets hoje. Adicione mais amanhã."
+msgstr "Você já adicionou chamados hoje. Adicione mais amanhã."
 
 #: src/components/dashboard/ticket-import.tsx
 msgctxt "TRqlAs"
@@ -2242,17 +2242,17 @@ msgstr "Não conseguimos ler esse arquivo. Tente de novo."
 #: src/components/dashboard/ticket-import.tsx
 msgctxt "Nh7o2g"
 msgid "Reading your tickets…"
-msgstr "Lendo seus tickets…"
+msgstr "Lendo seus chamados…"
 
 #: src/components/dashboard/ticket-import.tsx
 msgctxt "XHl-4E"
 msgid "Drop last month’s support tickets"
-msgstr "Solte aqui os tickets de suporte do mês passado"
+msgstr "Solte aqui os chamados de suporte do mês passado"
 
 #: src/components/dashboard/ticket-import.tsx
 msgctxt "glhplV"
 msgid "Choose a CSV file"
-msgstr "Escolha um arquivo CSV"
+msgstr "Escolher um arquivo CSV"
 
 #: src/components/dashboard/ticket-import.tsx
 msgctxt "R1TOoP"
@@ -2267,7 +2267,7 @@ msgstr "Seus clientes não param de perguntar isto"
 #: src/components/dashboard/ticket-import.tsx
 msgctxt "mU7o3N"
 msgid "From {read} of your {total} tickets, picked evenly."
-msgstr "Selecionamos {read} dos seus {total} tickets de forma equilibrada."
+msgstr "De {read} dos seus {total} chamados, escolhidos de forma equilibrada."
 
 #: src/components/dashboard/ticket-import.tsx
 msgctxt "tewLvj"
@@ -2277,7 +2277,7 @@ msgstr "Esse arquivo tem mais de 4 MB. Exporte um mês por vez."
 #: src/components/dashboard/ticket-import.tsx
 msgctxt "8kTMGp"
 msgid "We didn’t find a question customers repeat in these tickets."
-msgstr "Não encontramos nesses tickets uma pergunta que os clientes fazem com frequência."
+msgstr "Não encontramos nesses chamados uma pergunta que os clientes fazem com frequência."
 
 #: src/components/dashboard/top-problem.tsx
 msgctxt "tkOdfW"
@@ -2343,7 +2343,7 @@ msgstr "Isto precisa de novas imagens ou áudio. Será publicado quando estivere
 #: src/components/dashboard/use-publish.ts
 msgctxt "wdDqLU"
 msgid "Someone changed it since, so it stays."
-msgstr "Outra pessoa mudou isto desde então, então vai continuar assim."
+msgstr "Outra pessoa mudou isto depois, por isso fica como está."
 
 #: src/components/dashboard/weekly-finishers.tsx
 msgctxt "irFBKn"
@@ -2358,23 +2358,23 @@ msgstr "Semana de {day}"
 #: src/components/dashboard/weekly-finishers.tsx
 msgctxt "2T2jTI"
 msgid "{people, plural, =0 {# people} one {# person} other {# people}}"
-msgstr "{people, plural, =0 {# pessoa} one {# pessoa} other {# pessoas}}"
+msgstr "{people, plural, =0 {# pessoas} one {# pessoa} other {# pessoas}}"
 
 #: src/components/dashboard/weekly-finishers.tsx
 msgctxt "2cXbbP"
 msgid "{people, plural, =0 {people finished a lesson in the last 7 days} one {person finished a lesson in the last 7 days} other {people finished a lesson in the last 7 days}}"
-msgstr "{people, plural, =0 {Ninguém concluiu uma aula nos últimos 7 dias} one {Uma pessoa concluiu uma aula nos últimos 7 dias} other {Pessoas concluíram uma aula nos últimos 7 dias}}"
+msgstr "{people, plural, =0 {pessoas concluíram uma aula nos últimos 7 dias} one {pessoa concluiu uma aula nos últimos 7 dias} other {pessoas concluíram uma aula nos últimos 7 dias}}"
 
 #: src/components/dashboard/weekly-finishers.tsx
 msgctxt "smm-K1"
 msgid "People who finished a lesson, by week"
-msgstr "Pessoas que concluíram uma aula por semana"
+msgstr "Pessoas que concluíram uma aula, por semana"
 
 #. A color.
 #: src/components/dashboard/your-page/color-field.tsx
 msgctxt "XjGbuY"
 msgid "Black"
-msgstr "Preta"
+msgstr "Preto"
 
 #. A color.
 #: src/components/dashboard/your-page/color-field.tsx
@@ -2499,7 +2499,7 @@ msgstr "O que as pessoas mudam"
 #: src/components/dashboard/your-page/piece-form.tsx
 msgctxt "8y67LY"
 msgid "Small heading"
-msgstr "Título curto"
+msgstr "Subtítulo"
 
 #: src/components/dashboard/your-page/piece-form.tsx
 msgctxt "GUqHWA"
@@ -2570,7 +2570,7 @@ msgstr "Feito com o Zoonk"
 #: src/components/site-footer.tsx
 msgctxt "iZAJSH"
 msgid "Made by Zoonk, not by {company}."
-msgstr "Criado pelo Zoonk, não pela {company}."
+msgstr "Criada pelo Zoonk, não pela {company}."
 
 #: src/components/site-footer.tsx
 msgctxt "1wg50N"
@@ -2670,7 +2670,7 @@ msgstr "Tentar outro site"
 #: src/components/unclaimed-state.tsx
 msgctxt "-1SkLj"
 msgid "Show it’s yours"
-msgstr "Prove que a página é sua"
+msgstr "Provar que o site é seu"
 
 #. Title when we couldn't read a company's website to make its page. {website} is like “acme.com”.
 #: src/components/unclaimed-state.tsx

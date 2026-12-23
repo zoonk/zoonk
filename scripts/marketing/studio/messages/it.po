@@ -150,7 +150,7 @@ msgstr "Prenotare una sala per la riunione"
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.vzZDNU"
 msgid "Needs a lesson"
-msgstr "Serve una lezione"
+msgstr "Richiede una lezione"
 
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.OJ6_Uk"
@@ -176,7 +176,7 @@ msgstr "Inviare un promemoria via SMS"
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.jBT2Gq"
 msgid "Has a lesson"
-msgstr "C’è una lezione"
+msgstr "Ha una lezione"
 
 #: src/demo/brand-dashboard.tsx
 #: src/demo/brand-frame.tsx
@@ -193,7 +193,7 @@ msgstr "Esporta"
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.2XDuH4"
 msgid "Everyone"
-msgstr "Tutte"
+msgstr "Tutti"
 
 #. People who follow a company to hear what's new.
 #: src/demo/brand-dashboard.tsx
@@ -243,7 +243,7 @@ msgstr "Nuovo corso"
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.Smgdyb"
 msgid "book guests in other time zones…"
-msgstr "prenotare ospiti in altri fusi orari…"
+msgstr "fissare orari con ospiti in altri fusi orari…"
 
 #. Starts the sentence a company finishes to ask for a course: “People will be able to book guests in other time zones”.
 #: src/demo/brand-dashboard.tsx
@@ -327,7 +327,7 @@ msgstr "Cerca"
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.mibtMa"
 msgid "Add a file or link"
-msgstr "Aggiungi un file o un link"
+msgstr "Aggiungi file o link"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.a9Ylns"
@@ -347,7 +347,7 @@ msgstr "Che sapore vuoi che abbia il tuo caffè?"
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.E_LbZs"
 msgid "load a machine overnight…"
-msgstr "far funzionare una macchina di notte…"
+msgstr "caricare una macchina di notte…"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.cvr2V8"
@@ -362,7 +362,7 @@ msgstr "ricevere il pagamento prima di ogni chiamata…"
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.xAcgfq"
 msgid "What do you want to schedule?"
-msgstr "Che cosa vuoi programmare?"
+msgstr "Che cosa vuoi pianificare?"
 
 #. A photo's file name.
 #: src/demo/brand-pages.tsx
@@ -409,7 +409,7 @@ msgstr "La corona centrale sembra usurata"
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.aUDDkG"
 msgid "What will help"
-msgstr "Cosa può aiutarti"
+msgstr "Cosa ti sarà utile"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.3C8MCN"
@@ -429,7 +429,7 @@ msgstr "Una catena nuova"
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.cXnq4H"
 msgid "Pick one that fits your gears"
-msgstr "Scegline una adatta ai tuoi ingranaggi"
+msgstr "Scegline una adatta al tuo cambio"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.BeYU44"
@@ -558,7 +558,7 @@ msgstr "per le aziende"
 #: src/demo/brand-share-card.tsx
 msgctxt "brandDemo.lQDr1k"
 msgid "Type your website. <em>Get your academy.</em>"
-msgstr "Inserisci il sito web. <em>Crea la tua accademia.</em>"
+msgstr "Inserisci il tuo sito. <em>Crea la tua accademia.</em>"
 
 #. The city name London, where an example practice call is set.
 #: src/demo/demo-call-story.ts

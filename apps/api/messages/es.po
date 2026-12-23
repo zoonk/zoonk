@@ -329,7 +329,7 @@ msgstr "{company} está cerca de su límite mensual"
 #: src/lib/brands/bill-notice-email.ts
 msgctxt "7izYwE"
 msgid "You set a {limit} limit. Until next month, new lessons use each learner’s own Zoonk plan. Lessons already started keep going."
-msgstr "Estableciste un límite de {limit}. Hasta el próximo mes, las nuevas lecciones usarán el plan de Zoonk de cada estudiante. Las lecciones que ya comenzaron seguirán."
+msgstr "Estableciste un límite de {limit}. Hasta el próximo mes, las lecciones nuevas usan el propio plan de Zoonk de cada persona. Las lecciones que ya comenzaron siguen."
 
 #. Email subject. {company} is the company whose bill it is.
 #: src/lib/brands/bill-notice-email.ts
@@ -341,7 +341,7 @@ msgstr "{company} alcanzó su límite mensual"
 #: src/lib/brands/bill-notice-email.ts
 msgctxt "CfxHry"
 msgid "Update your card by {date}. After that, new lessons will use each learner’s own Zoonk plan."
-msgstr "Actualiza tu tarjeta a más tardar el {date}. Después, las nuevas lecciones usarán el plan de Zoonk de cada estudiante."
+msgstr "Actualiza tu tarjeta a más tardar el {date}. Después, las lecciones nuevas usarán el propio plan de Zoonk de cada persona."
 
 #. Email subject. {company} is the company whose bill it is.
 #: src/lib/brands/bill-notice-email.ts

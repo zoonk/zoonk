@@ -34,7 +34,7 @@ msgstr "Controlla la tua email"
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "uk2aYJ"
 msgid "Which company?"
-msgstr "Di quale azienda?"
+msgstr "Quale azienda?"
 
 #: src/app/auth/[locale]/connect/connect-form.tsx
 msgctxt "wdrFbL"
@@ -44,7 +44,7 @@ msgstr "{tool} può leggere la tua pagina, i tuoi corsi e le domande dei clienti
 #: src/app/auth/[locale]/connect/connect-form.tsx
 msgctxt "-vVZ_G"
 msgid "Connect"
-msgstr "Connetti"
+msgstr "Collega"
 
 #: src/app/auth/[locale]/connect/connect-form.tsx
 msgctxt "47FYwb"
@@ -54,12 +54,12 @@ msgstr "Annulla"
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "ecG_B5"
 msgid "Connect your AI tool"
-msgstr "Connetti il tuo strumento di IA"
+msgstr "Collega il tuo strumento di IA"
 
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "EXjBpj"
 msgid "Go back to your AI tool and connect again."
-msgstr "Torna al tuo strumento di IA e connettilo di nuovo."
+msgstr "Torna al tuo strumento di IA e collegalo di nuovo."
 
 #: src/app/auth/[locale]/connect/page.tsx
 #: src/app/auth/[locale]/untrusted-origin/page.tsx
@@ -80,7 +80,7 @@ msgstr "Creane una oppure chiedi al proprietario della tua azienda di invitarti.
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "Oz0NAD"
 msgid "Connect to {company}?"
-msgstr "Connetterti a {company}?"
+msgstr "Vuoi collegarlo a {company}?"
 
 #: src/app/auth/[locale]/layout.tsx
 msgctxt "dqGyqS"
@@ -329,7 +329,7 @@ msgstr "{company} è vicina al limite mensile"
 #: src/lib/brands/bill-notice-email.ts
 msgctxt "7izYwE"
 msgid "You set a {limit} limit. Until next month, new lessons use each learner’s own Zoonk plan. Lessons already started keep going."
-msgstr "Hai impostato un limite di {limit}. Fino al mese prossimo, le nuove lezioni useranno la formula Zoonk personale di ogni studente. Le lezioni già iniziate proseguono."
+msgstr "Hai impostato un limite di {limit}. Fino al mese prossimo, le nuove lezioni usano la formula Zoonk di ciascuna persona. Le lezioni già iniziate proseguono."
 
 #. Email subject. {company} is the company whose bill it is.
 #: src/lib/brands/bill-notice-email.ts
@@ -341,7 +341,7 @@ msgstr "{company} ha raggiunto il limite mensile"
 #: src/lib/brands/bill-notice-email.ts
 msgctxt "CfxHry"
 msgid "Update your card by {date}. After that, new lessons will use each learner’s own Zoonk plan."
-msgstr "Aggiorna la carta entro il {date}. Dopo quella data, le nuove lezioni useranno la formula Zoonk personale di ogni studente."
+msgstr "Aggiorna la carta entro il {date}. Dopo, le nuove lezioni useranno la formula Zoonk di ciascuna persona."
 
 #. Email subject. {company} is the company whose bill it is.
 #: src/lib/brands/bill-notice-email.ts

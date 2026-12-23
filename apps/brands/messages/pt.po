@@ -28,7 +28,7 @@ msgstr "Digite seu site. <em>Crie sua escola.</em>"
 #: src/app/[lang]/pricing/page.tsx
 msgctxt "0ewi2k"
 msgid "Your company’s learning page costs {month} a month, plus {lesson} for each lesson a person finishes and the AI your page uses. Set a monthly limit if you want one."
-msgstr "A página de aprendizado da sua empresa custa {month} por mês, mais {lesson} por aula concluída por uma pessoa e pela IA usada na página. Se quiser, defina um limite mensal."
+msgstr "A página de aprendizado da sua empresa custa {month} por mês, mais {lesson} por aula que uma pessoa conclui, mais a IA que sua página usa. Se quiser, defina um limite mensal."
 
 #: src/app/[lang]/pricing/page.tsx
 #: src/components/site-header.tsx
@@ -93,7 +93,7 @@ msgstr "cerca de {price}"
 #: src/components/bill-card.tsx
 msgctxt "bill.YtUcA-"
 msgid "A month"
-msgstr "Um mês"
+msgstr "Por mês"
 
 #. In a drawn chat, what a company's founder types to their own AI, such as Claude. The company is a made-up bike shop.
 #: src/components/home-ai-idea.tsx
@@ -183,7 +183,7 @@ msgstr "Receba reservas <em>em qualquer cidade</em>"
 #: src/components/home-examples.tsx
 msgctxt "xUFpwA"
 msgid "Fix <em>a slipping chain</em>"
-msgstr "Conserte <em>uma corrente escapando</em>"
+msgstr "Conserte <em>uma corrente pulando</em>"
 
 #. On the companies' site: a company's customers come to its page with a problem to solve. <em> marks the part on its own line.
 #: src/components/home-ideas.tsx
@@ -315,7 +315,7 @@ msgstr "Uma vaga na página de uma empresa."
 #: src/components/home-ideas.tsx
 msgctxt "AaZazU"
 msgid "The plan to get ready for it, ending in a practice interview."
-msgstr "O plano de preparo, que termina com uma entrevista de prática."
+msgstr "O plano de preparo, que termina com uma entrevista de treino."
 
 #. Leads back to the site's first page.
 #: src/components/not-found-page.tsx
@@ -339,7 +339,7 @@ msgstr "O que é uso de IA?"
 #: src/components/price-questions.tsx
 msgctxt "FtpDGD"
 msgid "Not if you set a monthly limit. When you reach it, nobody is stopped in the middle of a lesson, and new lessons use each person’s own Zoonk plan."
-msgstr "Não, se você definir um limite mensal. Quando ele for atingido, ninguém vai parar no meio de uma aula, e as novas aulas vão usar o plano do Zoonk de cada pessoa."
+msgstr "Não, se você definir um limite mensal. Quando ele for atingido, ninguém vai parar no meio de uma aula, e as aulas novas vão usar o próprio plano do Zoonk de cada pessoa."
 
 #. A company asking whether it can pay more than it expected.
 #: src/components/price-questions.tsx

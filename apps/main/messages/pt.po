@@ -497,7 +497,7 @@ msgstr "Excluir “{name}”?"
 #: src/app/[lang]/(app)/(settings)/profile/passkey-dialogs.tsx
 msgctxt "bWmozc"
 msgid "It won’t approve changes anymore. You’ll confirm with one of your passkeys first."
-msgstr "Ela não vai mais aprovar alterações. Primeiro, você vai confirmar com uma das suas chaves de acesso."
+msgstr "Ela não vai mais aprovar mudanças. Primeiro, você vai confirmar com uma das suas chaves de acesso."
 
 #: src/app/[lang]/(app)/(settings)/profile/passkey-dialogs.tsx
 msgctxt "-G_yv9"
@@ -573,7 +573,7 @@ msgstr "Chaves de acesso"
 #: src/app/[lang]/(app)/(settings)/profile/passkeys-section.tsx
 msgctxt "eevwRT"
 msgid "You approve changes with a passkey."
-msgstr "Você aprova alterações com uma chave de acesso."
+msgstr "Você aprova mudanças com uma chave de acesso."
 
 #: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
 msgctxt "1SvspN"
@@ -1548,7 +1548,7 @@ msgstr "Não deu certo. Tente de novo."
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.OmsHbt"
 msgid "Your role on the team can’t approve this."
-msgstr "Seu cargo na equipe não permite aprovar isso."
+msgstr "Sua função na equipe não permite aprovar isso."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.LdWxnD"
@@ -1573,7 +1573,7 @@ msgstr "Sua chave de acesso não confirmou, então nada mudou. Tente de novo."
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.eRn1za"
 msgid "Your company needs a subscription to publish changes."
-msgstr "Sua empresa precisa de uma assinatura para publicar alterações."
+msgstr "Sua empresa precisa de uma assinatura para publicar mudanças."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.huTMd3"
@@ -1613,12 +1613,12 @@ msgstr "Ir para a página inicial"
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "5HkIPP"
 msgid "Admins edit content, approve changes and download the list of people."
-msgstr "Administradores editam conteúdo, aprovam alterações e baixam a lista de pessoas."
+msgstr "Administradores editam conteúdo, aprovam mudanças e baixam a lista de pessoas."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "OqDP9t"
 msgid "Members edit content and suggest changes."
-msgstr "Membros editam conteúdo e sugerem alterações."
+msgstr "Membros editam conteúdo e sugerem mudanças."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "0Sx8ME"
@@ -1628,17 +1628,17 @@ msgstr "Proprietários podem fazer tudo, incluindo gerenciar a equipe, a cobran�
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "OZL20I"
 msgid "Your bill can then grow with every new learner."
-msgstr "A cobrança pode aumentar a cada novo aluno."
+msgstr "Sua fatura pode aumentar a cada nova pessoa."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "v7Vi4R"
 msgid "That leaves {price} for lessons. After that, new ones use each learner’s own Zoonk plan."
-msgstr "Restam {price} para as aulas. Depois disso, as novas aulas usam o plano de assinatura do Zoonk de cada estudante."
+msgstr "Restam {price} para as aulas. Depois disso, as novas usam o próprio plano do Zoonk de cada pessoa."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "igvnjT"
 msgid "That’s your page alone, so new lessons use each learner’s own Zoonk plan."
-msgstr "Como essa página é só sua, as novas aulas usam o plano de assinatura do Zoonk de cada estudante."
+msgstr "Esse valor só cobre sua página, então as aulas novas usam o próprio plano do Zoonk de cada pessoa."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "5dQiS1"
@@ -1653,7 +1653,7 @@ msgstr "Adicionar {language} à sua página?"
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "t9avXI"
 msgid "You keep it until {date}. After that, new lessons use each learner’s own Zoonk plan."
-msgstr "Você mantém o plano até {date}. Depois disso, as novas aulas usam o plano de assinatura do Zoonk de cada estudante."
+msgstr "Você mantém a assinatura até {date}. Depois disso, as aulas novas usam o próprio plano do Zoonk de cada pessoa."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "KiHDv6"
@@ -1708,7 +1708,7 @@ msgstr "Você pode baixar o arquivo durante uma hora."
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "wvpAzz"
 msgid "{count, plural, one {# person} other {# people}}"
-msgstr "{count, plural, one {# pessoa} other {# pessoas}}"
+msgstr "{count, plural, =0 {# pessoas} one {# pessoa} other {# pessoas}}"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "sSu6hm"
@@ -1733,7 +1733,7 @@ msgstr "Convidar um proprietário?"
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "fDk6x6"
 msgid "Open your card and invoices?"
-msgstr "Abrir seus cartões e faturas?"
+msgstr "Abrir seu cartão e suas faturas?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "__ceDe"
@@ -1763,12 +1763,12 @@ msgstr "Remover seu limite mensal?"
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "zyBzQI"
 msgid "Limit your bill to {price} a month?"
-msgstr "Limitar sua cobrança a {price} por mês?"
+msgstr "Limitar sua fatura a {price} por mês?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "WAgf3P"
 msgid "Everything in them can then reach the companies that make those tools."
-msgstr "Tudo o que estiver nelas poderá chegar às empresas que criaram essas ferramentas."
+msgstr "Tudo o que estiver neles poderá chegar às empresas que fazem essas ferramentas."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "gYn2xN"
@@ -1869,7 +1869,7 @@ msgstr "Criar"
 #: src/app/[lang]/approve/changes/[batchId]/page.tsx
 msgctxt "tGgNbz"
 msgid "Approve changes"
-msgstr "Aprovar alterações"
+msgstr "Aprovar mudanças"
 
 #: src/app/[lang]/approve/changes/[batchId]/page.tsx
 msgctxt "l7LrIx"
@@ -1885,7 +1885,7 @@ msgstr "Concluir"
 #: src/app/[lang]/b/[brandSlug]/jobs/[openingSlug]/page.tsx
 msgctxt "s1e4Tz"
 msgid "Get ready for this job at {brand} with a short plan of lessons and a practice interview."
-msgstr "Se prepare para essa vaga na {brand} com um plano curto de aulas e uma entrevista prática."
+msgstr "Se prepare para essa vaga na {brand} com um plano curto de aulas e uma entrevista de treino."
 
 #. A search result's title for a company's job. {job} is its title.
 #: src/app/[lang]/b/[brandSlug]/jobs/[openingSlug]/page.tsx
@@ -2447,7 +2447,7 @@ msgstr "O que você quer fazer <em>com {product}?</em>"
 #: src/components/brands/brand-profile-page.tsx
 msgctxt "W6aCkZ"
 msgid "Made by Zoonk, not by {brand}."
-msgstr "Criado pelo Zoonk, não pela {brand}."
+msgstr "Criada pelo Zoonk, não pela {brand}."
 
 #. The question on a company's page when it has none in this language. {brand} is its name.
 #: src/components/brands/brand-profile-page.tsx
@@ -2517,7 +2517,7 @@ msgstr "Cria algo? <em>Ensine a usar.</em>"
 #: src/components/brands/company-box.tsx
 msgctxt "publicGoal.mibtMa"
 msgid "Add a file or link"
-msgstr "Adicionar arquivo ou link"
+msgstr "Arquivo ou link"
 
 #: src/components/brands/company-box.tsx
 #: src/components/brands/company-scene.tsx

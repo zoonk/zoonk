@@ -116,7 +116,7 @@ msgstr "Uma imagem ainda está sendo criada."
 #: src/brands/review-words.ts
 msgctxt "7PzPay"
 msgid "A picture for this couldn’t be drawn, so it can’t be published."
-msgstr "Não foi possível criar uma imagem para isso, então ela não pode ser publicada."
+msgstr "Não foi possível criar uma imagem para isso, então a mudança não pode ser publicada."
 
 #: src/brands/review-words.ts
 msgctxt "x_Gquu"
@@ -208,7 +208,7 @@ msgstr "Agora é uma resposta certa"
 #: src/brands/review-words.ts
 msgctxt "Jf6UtZ"
 msgid "What applicants already know"
-msgstr "O que as pessoas candidatas já sabem"
+msgstr "O que os candidatos já sabem"
 
 #: src/brands/review-words.ts
 msgctxt "PxD4Pq"
@@ -223,7 +223,7 @@ msgstr "Quem pode abrir"
 #: src/brands/review-words.ts
 msgctxt "JwVBr3"
 msgid "What people can do after it"
-msgstr "O que as pessoas podem fazer depois"
+msgstr "O que as pessoas vão saber fazer"
 
 #: src/brands/review-words.ts
 #: src/plan/chapter-page.tsx
@@ -277,7 +277,7 @@ msgstr "Nome"
 #: src/brands/review-words.ts
 msgctxt "dM-p3_"
 msgid "From"
-msgstr "De"
+msgstr "Fonte"
 
 #. Where a job is, such as a city.
 #: src/brands/review-words.ts
@@ -348,7 +348,7 @@ msgstr "Isso será removido."
 #: src/brands/review-words.ts
 msgctxt "1gXi-U"
 msgid "This comes back."
-msgstr "Isso volta."
+msgstr "Isso será restaurado."
 
 #. A new version of a company's product.
 #: src/brands/review-words.ts
@@ -359,7 +359,7 @@ msgstr "Novo lançamento"
 #: src/brands/review-words.ts
 msgctxt "TzyASJ"
 msgid "You edited this lesson. Your changes will be replaced."
-msgstr "Você editou esta aula. Suas alterações serão substituídas."
+msgstr "Você editou esta aula. Suas mudanças serão substituídas."
 
 #: src/brands/review-words.ts
 msgctxt "rVVNoq"
@@ -404,7 +404,7 @@ msgstr "Parte de como isso funciona também muda."
 #: src/brands/review-words.ts
 msgctxt "2XDuH4"
 msgid "Everyone"
-msgstr "Todas as pessoas"
+msgstr "Todo mundo"
 
 #: src/brands/review-words.ts
 msgctxt "pgShkF"
@@ -414,7 +414,7 @@ msgstr "Só sua equipe"
 #: src/brands/review-words.ts
 msgctxt "Fv1ZSz"
 msgid "Closed"
-msgstr "Fechado"
+msgstr "Fechada"
 
 #: src/brands/review-words.ts
 msgctxt "JfG49w"
@@ -424,7 +424,7 @@ msgstr "Abrir"
 #: src/brands/review-words.ts
 msgctxt "WJxyk9"
 msgid "How you work"
-msgstr "Como você trabalha"
+msgstr "Como vocês trabalham"
 
 #: src/brands/review-words.ts
 msgctxt "ohq57F"
@@ -444,7 +444,7 @@ msgstr "Atualizar seu curso para {release}?"
 #: src/brands/reviewed-changes.tsx
 msgctxt "C9MorO"
 msgid "{count, plural, one {Write this lesson again?} other {Write # lessons again?}}"
-msgstr "{count, plural, =0 {Escrever 0 aulas de novo?} one {Escrever esta aula de novo?} other {Escrever # aulas de novo?}}"
+msgstr "{count, plural, =0 {Criar 0 aulas de novo?} one {Criar esta aula de novo?} other {Criar # aulas de novo?}}"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "jBwbMK"
@@ -494,7 +494,7 @@ msgstr "{count, plural, one {Esta mudança foi retirada} other {Estas mudanças 
 #: src/brands/reviewed-changes.tsx
 msgctxt "8UaGIX"
 msgid "{count, plural, one {This change was turned down} other {These changes were turned down}}"
-msgstr "{count, plural, one {Esta mudança foi rejeitada} other {Estas mudanças foram rejeitadas}}"
+msgstr "{count, plural, one {Esta mudança foi recusada} other {Estas mudanças foram recusadas}}"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "b3tz2A"
@@ -509,7 +509,7 @@ msgstr "Um documento da sua equipe mudou."
 #: src/brands/reviewed-changes.tsx
 msgctxt "ryvaD4"
 msgid "Proposed by {name} via {tool}"
-msgstr "Proposto por {name} usando {tool}"
+msgstr "Proposto por {name} via {tool}"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "sxDEJ5"
@@ -529,7 +529,7 @@ msgstr "Publicado"
 #: src/brands/reviewed-changes.tsx
 msgctxt "O5oLKi"
 msgid "Turned down"
-msgstr "Rejeitado"
+msgstr "Recusado"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "J2RR_D"
@@ -539,12 +539,12 @@ msgstr "Retirado"
 #: src/brands/reviewed-changes.tsx
 msgctxt "0VzMAX"
 msgid "About {price} of AI usage, on your company’s bill."
-msgstr "Cerca de {price} em uso de IA na conta da sua empresa."
+msgstr "Cerca de {price} em uso de IA, na fatura da sua empresa."
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "NLI2h5"
 msgid "Your monthly limit is full, so they wait until there’s room."
-msgstr "O limite mensal da sua empresa foi atingido, então eles vão esperar até haver espaço."
+msgstr "Seu limite mensal foi atingido, então elas esperam até haver espaço."
 
 #: src/brands/shared-companies-section.tsx
 msgctxt "Y5ADRe"
@@ -665,7 +665,7 @@ msgstr "{company} pode ver que você está se preparando."
 #: src/company/job-plan.tsx
 msgctxt "FErtWN"
 msgid "This job is closed."
-msgstr "Esta vaga foi encerrada."
+msgstr "Esta vaga está fechada."
 
 #. The button on a closed job that shows the company's other jobs.
 #: src/company/job-plan.tsx
@@ -758,7 +758,7 @@ msgstr "Tentar de novo"
 #: src/company/request-client.tsx
 msgctxt "9tnhuB"
 msgid "This one goes beyond {company}"
-msgstr "Esta opção vai além de {company}"
+msgstr "Isso vai além do que {company} oferece"
 
 #. Title over the box when what a person wrote or sent doesn't say what they want to do.
 #: src/company/request-client.tsx
@@ -1101,7 +1101,7 @@ msgstr "Suas aulas"
 #: src/frame/learn-sidebar-learner.tsx
 msgctxt "UTFsoN"
 msgid "Study"
-msgstr "Estudo"
+msgstr "Estudar"
 
 #: src/frame/learn-sidebar-learner.tsx
 msgctxt "tKMlOc"

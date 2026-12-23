@@ -3079,7 +3079,7 @@ msgstr "Combates ganados"
 #: src/company/problem-box.tsx
 msgctxt "mibtMa"
 msgid "Add a file or link"
-msgstr "Agregar un archivo o enlace"
+msgstr "Archivo o enlace"
 
 #. The name of a line saying what we saw in the photo a person sent.
 #: src/company/request-facts.tsx

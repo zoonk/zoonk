@@ -28,7 +28,7 @@ msgstr "Inserisci il tuo sito. <em>Crea la tua accademia.</em>"
 #: src/app/[lang]/pricing/page.tsx
 msgctxt "0ewi2k"
 msgid "Your company’s learning page costs {month} a month, plus {lesson} for each lesson a person finishes and the AI your page uses. Set a monthly limit if you want one."
-msgstr "La pagina formativa della tua azienda costa {month} al mese, più {lesson} per ogni lezione completata da una persona e per l’IA usata dalla pagina. Se vuoi, imposta un limite mensile."
+msgstr "La pagina formativa della tua azienda costa {month} al mese, più {lesson} per ogni lezione completata da una persona, più l’IA che usa la tua pagina. Se vuoi, imposta un limite mensile."
 
 #: src/app/[lang]/pricing/page.tsx
 #: src/components/site-header.tsx
@@ -93,7 +93,7 @@ msgstr "circa {price}"
 #: src/components/bill-card.tsx
 msgctxt "bill.YtUcA-"
 msgid "A month"
-msgstr "Un mese"
+msgstr "Al mese"
 
 #. In a drawn chat, what a company's founder types to their own AI, such as Claude. The company is a made-up bike shop.
 #: src/components/home-ai-idea.tsx
@@ -117,13 +117,13 @@ msgstr "La proposta è pronta da leggere:"
 #: src/components/home-ai-idea.tsx
 msgctxt "c-dPsG"
 msgid "Return any part within 30 days."
-msgstr "Puoi restituire qualsiasi parte entro 30 giorni."
+msgstr "Puoi restituire qualsiasi pezzo entro 30 giorni."
 
 #. In the drawn chat, the same line after the change.
 #: src/components/home-ai-idea.tsx
 msgctxt "Lbf9F3"
 msgid "Return any part within 60 days, with the receipt."
-msgstr "Puoi restituire qualsiasi parte entro 60 giorni, con lo scontrino."
+msgstr "Puoi restituire qualsiasi pezzo entro 60 giorni, con lo scontrino."
 
 #. On the drawn chat's button, which publishes the change.
 #: src/components/home-ai-idea.tsx
@@ -231,7 +231,7 @@ msgstr "La pagina di un’app di prenotazione, con orari da coordinare in due ci
 #: src/components/home-ideas.tsx
 msgctxt "TV8uOb"
 msgid "A robot maker’s page, with a robot to move until it reaches both boxes."
-msgstr "La pagina di un produttore di robot, con un robot da spostare fino a raggiungere entrambe le caselle."
+msgstr "La pagina di un produttore di robot, con un robot da spostare fino a raggiungere entrambe le scatole."
 
 #. On the companies' site: a company adds its documents and we write lessons from them. <em> marks the part on its own line.
 #: src/components/home-ideas.tsx
@@ -321,25 +321,25 @@ msgstr "Il piano per prepararsi, con un colloquio di prova finale."
 #: src/components/not-found-page.tsx
 msgctxt "ejEGdx"
 msgid "Home"
-msgstr "Pagina iniziale"
+msgstr "Home"
 
 #. Answers “What is AI usage?” on the companies' prices page.
 #: src/components/price-questions.tsx
 msgctxt "DLiJzk"
 msgid "Writing your lessons and answering people’s questions. A lesson is written once and reused, and you can set a monthly limit for all of it."
-msgstr "Prepariamo le lezioni e rispondiamo alle domande. Ogni lezione si prepara una sola volta e si può riutilizzare. Puoi impostare un limite mensile per tutto."
+msgstr "La preparazione delle tue lezioni e le risposte alle domande delle persone. Ogni lezione si prepara una sola volta e si riutilizza, e puoi impostare un limite mensile per tutto."
 
 #. A company asking about the AI line on its bill.
 #: src/components/price-questions.tsx
 msgctxt "6lhmGG"
 msgid "What is AI usage?"
-msgstr "A cosa serve l’IA?"
+msgstr "Che cos’è l’uso dell’IA?"
 
 #. Answers “Can the bill surprise me?” on the companies' prices page.
 #: src/components/price-questions.tsx
 msgctxt "FtpDGD"
 msgid "Not if you set a monthly limit. When you reach it, nobody is stopped in the middle of a lesson, and new lessons use each person’s own Zoonk plan."
-msgstr "No, se imposti un limite mensile. Quando lo raggiungi, nessuno viene interrotto a metà lezione e le nuove lezioni usano il piano Zoonk personale di ciascuno."
+msgstr "No, se imposti un limite mensile. Quando lo raggiungi, nessuno viene interrotto a metà lezione e le nuove lezioni usano la formula Zoonk di ciascuna persona."
 
 #. A company asking whether it can pay more than it expected.
 #: src/components/price-questions.tsx
@@ -375,7 +375,7 @@ msgstr "Posso usare il mio dominio?"
 #: src/components/price-questions.tsx
 msgctxt "orqXhP"
 msgid "Your page stays up at its zoonk.app address, where people keep learning on their own Zoonk plan. You can keep using your lessons, and export them from your dashboard."
-msgstr "La tua pagina resta online al suo indirizzo zoonk.app, dove le persone possono continuare a imparare con il proprio piano Zoonk. Puoi continuare a usare le tue lezioni ed esportarle dal pannello di controllo."
+msgstr "La tua pagina resta online al suo indirizzo zoonk.app, dove le persone possono continuare a imparare con la propria formula Zoonk. Puoi continuare a usare le tue lezioni ed esportarle dalla tua dashboard."
 
 #. A company asking what happens to its page after it stops paying.
 #: src/components/price-questions.tsx

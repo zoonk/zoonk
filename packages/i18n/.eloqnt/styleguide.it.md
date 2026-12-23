@@ -52,6 +52,9 @@
 - “Zoonk for Brands” (our service for companies): “Zoonk per le aziende”; beside the logo, “for brands”: “per le aziende”
 - “claim” (a company's page, by proving the website is theirs): “rivendicare”; “take down” (a page): “rimuovere”
 - “owner” / “admin” (of a company's page): “proprietario” / “amministratore”
+- “jobs” (a company's openings): “offerte di lavoro”; one opening: “offerta”; who applies: “candidato”
+- A person's “own Zoonk plan”, beside a company's: “la formula Zoonk di ciascuna persona”, never “piano”
+- “connect” / “disconnect” (an AI tool or a domain): “collegare” / “scollegare”; a DNS “record”: “record”, never “dati”; “support ticket”: “ticket”
 - On a company's bill, “finished lesson”: “lezione completata”; “AI usage”: “uso dell’IA”; “billing month”: “mese di fatturazione”
 
 ## Feature names and states
