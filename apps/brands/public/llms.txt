@@ -6,9 +6,10 @@
 
 - [Run your page from your own AI](https://brands.zoonk.com/docs/index.md): what it is and how to connect
 - [Connect Claude](https://brands.zoonk.com/docs/claude.md): Claude and Claude Code
-- [Connect ChatGPT](https://brands.zoonk.com/docs/chatgpt.md)
-- [Connect Grok](https://brands.zoonk.com/docs/grok.md): Grok and Grok in the terminal
-- [Connect Cursor](https://brands.zoonk.com/docs/cursor.md)
+- [Connect ChatGPT](https://brands.zoonk.com/docs/chatgpt.md): ChatGPT and Codex
+- [Connect Grok](https://brands.zoonk.com/docs/grok.md): Grok, and Grok Build on the desktop and in the terminal
+- [Connect Muse](https://brands.zoonk.com/docs/muse.md): Muse Code and the Muse app
+- [Connect Antigravity](https://brands.zoonk.com/docs/antigravity.md): the terminal and the app
 - [Command line](https://brands.zoonk.com/docs/command-line.md): `npx zoonk`
 - [What you can ask](https://brands.zoonk.com/docs/asking.md): examples, and what stays with a person
 - [How approval works](https://brands.zoonk.com/docs/approving.md): what a tool can reach, and customers' own text
@@ -19,6 +20,7 @@
 ## Skill
 
 - [zoonk-brands](https://brands.zoonk.com/.well-known/agent-skills/zoonk-brands/SKILL.md): the order to work in
+- [Plugin](https://github.com/zoonk/plugin): the skill and our address, for Claude Code, Codex, Grok Build and Antigravity
 
 ## Pages
 

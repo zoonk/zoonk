@@ -402,10 +402,11 @@
   & pre {
     flex: 1;
     min-width: 0;
-    overflow-x: auto;
     font-family: var(--font-mono);
     font-size: 14px;
     line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 }
 

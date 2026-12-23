@@ -8,7 +8,7 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { AIToolIcon, type AIToolKind } from "@zoonk/ui/components/ai-tool-icon";
-import { getClaudeInstallUrl, getCursorInstallUrl } from "@zoonk/utils/company-ai-tools";
+import { getClaudeInstallUrl } from "@zoonk/utils/company-ai-tools";
 import { ExternalLinkIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { Fragment } from "react";
@@ -43,13 +43,9 @@ function OutsideTool({ href, kind, name }: Tool) {
   );
 }
 
-function toOutside(tool: Tool) {
-  return { kind: tool.kind, row: <OutsideTool {...tool} /> };
-}
-
 /**
- * Claude and Cursor open with everything filled in; the others need a step or two. One this person
- * already connected isn't offered again.
+ * Claude opens with everything filled in; the others need a step or two. One this person already
+ * connected isn't offered again.
  */
 export function ToolList({
   connected,
@@ -72,9 +68,13 @@ export function ToolList({
 
   const offered = [
     steps("chatgpt", "chatgpt", "ChatGPT"),
-    toOutside({ href: getClaudeInstallUrl(mcpUrl), kind: "claude", name: "Claude" }),
+    {
+      kind: "claude" as const,
+      row: <OutsideTool href={getClaudeInstallUrl(mcpUrl)} kind="claude" name="Claude" />,
+    },
     steps("grok", "grok", "Grok"),
-    toOutside({ href: getCursorInstallUrl(mcpUrl), kind: "cursor", name: "Cursor" }),
+    steps("muse", "muse", "Muse"),
+    steps("antigravity", "antigravity", "Antigravity"),
     steps("command-line", "commandLine", t("Command line")),
   ].filter(({ kind }) => !connected.includes(kind));
 

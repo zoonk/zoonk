@@ -52,8 +52,8 @@
     },
     "apps/blog": { "project": ["src/**/*.{ts,tsx,mdx}!"] },
     "apps/brands": {
-      "entry": [".eloqnt/config.ts", "e2e/fake-api.mts"],
-      "project": ["src/**/*.{ts,tsx,mdx}!", "e2e/**/*.{ts,mts}"]
+      "entry": [".eloqnt/config.ts", "e2e/fake-api.mts", "src/plugin/write-plugin.mts!"],
+      "project": ["src/**/*.{ts,tsx,mts,mdx}!", "e2e/**/*.{ts,mts}"]
     },
     "apps/cli": { "entry": ["scripts/build.mts!", "src/company/main.ts!"] },
     "apps/evals": { "entry": ["scripts/*.{ts,mts}!"] },
