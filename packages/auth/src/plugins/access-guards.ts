@@ -1,13 +1,14 @@
 import { prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type BetterAuthPlugin } from "better-auth";
-import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { ACCESS_ERROR_CODES } from "../access-contract";
 import { isAccountDeletionCleanupReady } from "../account-deletion";
 import { getActiveSubscriptionQuery } from "../active-subscription";
 import { findRequestGuest } from "../guests/guest-request";
 import { linkGuestAccount } from "../guests/link-guest-account";
 import { profileUpdateSchema } from "../profile-update";
+import { requireWebSession } from "../request-guards/web-session";
 
 /**
  * Staff authority (admin role, not banned) is provisioned outside browser sessions, and a staff
@@ -26,11 +27,7 @@ const guardStaffAuthority = createAuthMiddleware(async () => {
 
 /** One Plus per learner: the answer names where the learner's Plus is managed. */
 const guardPlusPurchase = createAuthMiddleware(async (context) => {
-  const session = await getSessionFromCtx(context);
-
-  if (!session) {
-    return;
-  }
+  const session = await requireWebSession(context);
 
   if (session.user.isAnonymous) {
     throw new APIError("FORBIDDEN", {

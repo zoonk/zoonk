@@ -155,6 +155,27 @@ describe("access guards", () => {
     expect(stripeMocks.create).not.toHaveBeenCalled();
   });
 
+  it("starts a checkout only for a web page's own session", async () => {
+    const [guest, learner] = await Promise.all([
+      guestAuth.api.signInAnonymous(),
+      signUpLearner({ email: createTestEmail() }),
+    ]);
+
+    const authorization = `Bearer ${guest.token}`;
+    const cookie = learner.headers.get("cookie") ?? "";
+
+    await Promise.all(
+      [new Headers({ authorization }), new Headers({ authorization, cookie }), new Headers()].map(
+        (headers) =>
+          expect(
+            guestAuth.api.upgradeSubscription({ body: UPGRADE_BODY, headers }),
+          ).rejects.toMatchObject({ body: { code: "UNAUTHORIZED" }, statusCode: 401 }),
+      ),
+    );
+
+    expect(stripeMocks.create).not.toHaveBeenCalled();
+  });
+
   it("keeps a brand's address: its slug and kind don't change and it isn't deleted", async () => {
     const { headers, organization } = await signInAsBrandOwner();
     const organizationId = organization.id;

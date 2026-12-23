@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { betterAuth } from "better-auth/minimal";
-import { oneTimeToken } from "better-auth/plugins";
+import { bearer, oneTimeToken } from "better-auth/plugins";
 import { accessGuardsPlugin } from "../../plugins/access-guards";
 import { guestPlugin } from "../../plugins/guest";
 import { baseAuthConfig, baseAuthPlugins } from "../../server";
@@ -22,6 +22,7 @@ export const guestAuth = betterAuth({
   plugins: [
     ...baseAuthPlugins,
     oneTimeToken({ storeToken: "plain" }),
+    bearer(),
     stripePlugin(),
     guestPlugin(),
     accessGuardsPlugin(),

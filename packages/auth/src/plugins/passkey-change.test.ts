@@ -36,7 +36,7 @@ type Change = { action: "add" } | { action: "delete"; passkeyId: string };
 async function signUp(existingEmail?: string) {
   const cookies = new Map<string, string>();
 
-  async function request(path: string, body?: unknown) {
+  async function request(path: string, body?: unknown, headers?: Record<string, string>) {
     const response = await auth.handler(
       new Request(`${ORIGIN}${BETTER_AUTH_BASE_PATH}${path}`, {
         body: body ? JSON.stringify(body) : undefined,
@@ -44,6 +44,7 @@ async function signUp(existingEmail?: string) {
           "content-type": "application/json",
           cookie: [...cookies].map(([name, value]) => `${name}=${value}`).join("; "),
           origin: ORIGIN,
+          ...headers,
         },
         method: body ? "POST" : "GET",
       }),
@@ -65,7 +66,7 @@ async function signUp(existingEmail?: string) {
     ? await request("/sign-in/email", { email, password })
     : await request("/sign-up/email", { email, name: "Staff", password });
 
-  const { user } = body as { user: { id: string } };
+  const { token, user } = body as { token: string; user: { id: string } };
 
   async function register(key: RestoreKeyAuthenticator) {
     const options = await request("/passkey/generate-register-options");
@@ -95,7 +96,7 @@ async function signUp(existingEmail?: string) {
     return prisma.passkey.findMany({ orderBy: { createdAt: "asc" }, where: { userId: user.id } });
   }
 
-  return { confirm, email, passkeys, register, request, userId: user.id };
+  return { confirm, email, passkeys, register, request, token, userId: user.id };
 }
 
 describe("passkey changes", () => {
@@ -185,6 +186,51 @@ describe("passkey changes", () => {
     ).resolves.toMatchObject({ body: { code: "PASSKEY_CONFIRMATION_REQUIRED" }, status: 403 });
 
     await expect(browser.passkeys()).resolves.toHaveLength(1);
+  });
+
+  it("changes passkeys only for a web page's own session", async () => {
+    const [browser, stranger] = await Promise.all([signUp(), signUp()]);
+    await browser.register(makeRestoreKey());
+    const [passkey] = await browser.passkeys();
+    const authorization = `Bearer ${browser.token}`;
+    const refused = { body: { code: "UNAUTHORIZED" }, status: 401 };
+
+    const change = (headers: Record<string, string>) =>
+      Promise.all([
+        stranger.request("/passkey/generate-register-options", undefined, headers),
+        stranger.request("/passkey/delete-passkey", { id: passkey?.id }, headers),
+      ]);
+
+    await expect(change({ authorization })).resolves.toMatchObject([refused, refused]);
+    await expect(change({ authorization, cookie: "" })).resolves.toMatchObject([refused, refused]);
+    await expect(browser.passkeys()).resolves.toStrictEqual([passkey]);
+  });
+
+  it("finishes a confirmed registration only for the web page's own session", async () => {
+    const browser = await signUp();
+    const first = makeRestoreKey();
+    await browser.register(first);
+    await browser.confirm({ action: "add" }, first);
+    const started = await browser.request("/passkey/generate-register-options");
+    const { challenge } = started.body as { challenge: string };
+
+    const finish = {
+      response: signRegistration({ challenge, key: makeRestoreKey(), origin: ORIGIN }),
+    };
+
+    await expect(
+      browser.request("/passkey/verify-registration", finish, {
+        authorization: `Bearer ${browser.token}`,
+      }),
+    ).resolves.toMatchObject({ body: { code: "UNAUTHORIZED" }, status: 401 });
+
+    await expect(browser.passkeys()).resolves.toHaveLength(1);
+
+    await expect(browser.request("/passkey/verify-registration", finish)).resolves.toMatchObject({
+      status: 200,
+    });
+
+    await expect(browser.passkeys()).resolves.toHaveLength(2);
   });
 
   it("deletes only the passkey a confirmation names", async () => {
