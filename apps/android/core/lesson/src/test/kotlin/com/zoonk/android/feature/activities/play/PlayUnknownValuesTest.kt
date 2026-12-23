@@ -5,10 +5,15 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
+import com.zoonk.android.data.FUTURE_VALUE
 import com.zoonk.android.data.unknownValue
+import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.StepContent
+import com.zoonk.android.feature.player.model.toLessonAnswer
 import com.zoonk.android.ui.testing.ShownWords
 import com.zoonk.android.ui.testing.appString
+import com.zoonk.api.ApiJson
+import com.zoonk.api.models.LessonStepAnswerOutput
 import com.zoonk.api.models.PlayDrawing
 import com.zoonk.api.models.PlayDrawingHoles
 import com.zoonk.api.models.PlayInstrument
@@ -21,6 +26,7 @@ import com.zoonk.api.models.PlayScorePart
 import com.zoonk.api.models.PlayScoreStep
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -112,6 +118,18 @@ class PlayUnknownValuesTest {
         assertTrue(saysAHand(words(piano)))
         assertFalse(saysAHand(new))
         assertEquals(words(piano).drop(1), new.drop(1))
+    }
+
+    @Test
+    fun aSavedSetWithAMarkThisBuildCannotReadIsNotShownAsAnother() {
+        fun saved(mark: String): LessonStepAnswerOutput =
+            ApiJson.decodeFromString(
+                """{"kind":"activity","answer":{"kind":"played","listened":true,
+                    "parts":[{"key":"em-d/change","marks":["heard","$mark"],"tempo":60}]}}""",
+            )
+
+        assertTrue(saved("missed").toLessonAnswer() is LessonAnswer.Activity)
+        assertNull(saved(FUTURE_VALUE).toLessonAnswer())
     }
 
     private fun note(value: PlayScoreNote) = PlayScoreStep.PlayScoreNoteValue(value)
