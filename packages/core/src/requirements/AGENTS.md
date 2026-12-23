@@ -1,0 +1,13 @@
+# What the law asks
+
+One file in `cards/<country>/` holds everything we know about one law or rule on training. The course, its dates, its proof, its certificate and its public page all read it, so a fact is fixed once.
+
+- Open the official page and read it before writing or changing a line, and set `readOn` to that day. A law firm's summary, a search result and a model's memory are leads, never a source.
+- Check the authority's own index for the current version first: a superseded PDF keeps answering at its old address.
+- The words are ours and short. Never copy a law's sentence. Say what's asked, in words a new employee knows, in the place's languages and in English.
+- Never say or hint that a course makes a company meet the law.
+- Leave out what the text doesn't settle, and tell whoever asked for the card which sentence leaves it open. An empty list means the text says nothing, and its `words` say so.
+- A line is `lesson` only when a screen may teach it. What needs somebody in the room is `person`, with who may do it.
+- When a real law doesn't fit, change the format and every card in the same change.
+- Texts that several cards of a country share live in its `texts.ts`.
+- `pnpm --filter @zoonk/core requirements:links` opens every official address. Run it after adding or changing one.

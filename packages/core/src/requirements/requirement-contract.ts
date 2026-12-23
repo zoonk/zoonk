@@ -1,0 +1,251 @@
+import { isCountryCode } from "@zoonk/utils/countries";
+import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
+import { z } from "zod";
+
+const SUBJECTS = [
+  "aiAtWork",
+  "aiOversight",
+  "callCenter",
+  "cardPayments",
+  "checkout",
+  "corruption",
+  "customerData",
+  "cyberDirectors",
+  "deskWork",
+  "equalTreatment",
+  "fire",
+  "food",
+  "fraud",
+  "harassment",
+  "healthPrivacy",
+  "machines",
+  "phishing",
+  "preventiveHealth",
+  "protectiveEquipment",
+  "safetyBasics",
+  "safetyCommittee",
+  "sexualViolence",
+  "shopViolence",
+  "workViolence",
+] as const;
+
+/** Facts about the whole company that its place, size and kind of work don't settle. */
+const COMPANY_FACTS = ["hasCipa"] as const;
+
+const KINDS_OF_WORK = ["callCenter", "foodService", "selfServiceStore"] as const;
+
+const ROLES = [
+  "callCenterManager",
+  "callCenterOperator",
+  "checkoutOperator",
+  "cipaMember",
+  "equipmentWearer",
+  "foodHandler",
+  "foodLead",
+  "injectionMoldingOperator",
+  "machineOperator",
+  "manager",
+  "nr5Representative",
+] as const;
+
+const PROOF_FIELDS = [
+  "accessLog",
+  "attendanceList",
+  "content",
+  "date",
+  "hours",
+  "instructorResume",
+  "instructors",
+  "personName",
+  "personSignature",
+  "place",
+  "reusedTraining",
+  "technicalLeadSignature",
+  "testResult",
+] as const;
+
+const NEEDS = [
+  "aiTools",
+  "contacts",
+  "dataOfficer",
+  "emergencyPlan",
+  "equipment",
+  "machines",
+  "policy",
+  "questionsContact",
+  "reportingChannel",
+  "risks",
+  "technicalLead",
+  "workplaces",
+] as const;
+
+const MIN_LESSONS = 4;
+const MAX_LESSONS = 8;
+
+const localeSchema = z.enum(SUPPORTED_LOCALES);
+const idSchema = z.string().regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u);
+const textSchema = z.string().trim().min(1);
+
+/** English, and each language of the card. */
+const wordsSchema = z.partialRecord(localeSchema, textSchema).and(z.object({ en: textSchema }));
+
+/** `EU` is every member state; a region is the code after the country's in ISO 3166-2. */
+const placeSchema = z.strictObject({
+  city: textSchema.optional(),
+  country: z.string().refine((code) => code === "EU" || isCountryCode(code)),
+  region: textSchema.optional(),
+});
+
+const rangeSchema = z.strictObject({
+  max: z.int().positive().optional(),
+  min: z.int().positive().optional(),
+});
+
+/** Every key has to hold; within a list, one is enough. */
+const conditionSchema = z.strictObject({
+  company: z.enum(COMPANY_FACTS).optional(),
+  people: rangeSchema.extend({ at: z.enum(["company", "region", "workplace"]) }).optional(),
+  places: z.array(placeSchema).min(1).optional(),
+  /** Brazil's NR-4 grade of the workplace's main activity, from 1 to 4. */
+  riskGrade: rangeSchema.optional(),
+  roles: z.array(z.enum(ROLES)).min(1).optional(),
+  work: z.array(z.enum(KINDS_OF_WORK)).min(1).optional(),
+});
+
+const sourceSchema = z.strictObject({ article: textSchema, text: idSchema });
+
+const clauseSchema = z.strictObject({
+  /** Only for these companies and people; left out, for everybody the card is for. */
+  for: conditionSchema.optional(),
+  from: z.array(sourceSchema).min(1),
+  /** The day it starts to apply, while that's ahead of the day the text was read. */
+  since: z.iso.date().optional(),
+});
+
+const lineSchema = clauseSchema.extend({ id: idSchema, words: wordsSchema });
+
+const askSchema = z.discriminatedUnion("by", [
+  lineSchema.extend({ by: z.enum(["company", "lesson"]) }),
+  /** Somebody in the room, never a screen. */
+  lineSchema.extend({
+    by: z.literal("person"),
+    minutes: z.int().positive().optional(),
+    /** Who may do it. */
+    who: wordsSchema,
+  }),
+]);
+
+const officialTextSchema = z.strictObject({
+  id: idSchema,
+  /** What people call it: "Lei 14.457". */
+  name: textSchema,
+  readOn: z.iso.date(),
+  title: textSchema,
+  url: z.url({ protocol: /^https$/u }),
+});
+
+const checkSchema = clauseSchema.extend({
+  mark: z.number().positive().max(1).nullable(),
+  words: wordsSchema,
+});
+
+const lessonSchema = z.strictObject({ covers: z.array(idSchema).min(1), title: wordsSchema });
+const languagesSchema = z.array(z.enum(["personsOwn", ...SUPPORTED_LOCALES])).min(1);
+const proofFieldsSchema = z.array(z.enum(PROOF_FIELDS)).min(1);
+
+/** `companySets`: the text asks for it and leaves the number to the company. */
+const amountSchema = z.union([z.int().positive(), z.literal("companySets")]);
+
+const timeSchema = z.strictObject({
+  /** The longest that applies to a person wins. */
+  minimum: z.array(
+    clauseSchema.extend({
+      minutes: amountSchema,
+      mostPerDay: z.int().positive().optional(),
+      round: z.enum(["again", "first"]).optional(),
+    }),
+  ),
+  words: wordsSchema,
+});
+
+const againSchema = clauseSchema.extend({
+  months: amountSchema,
+  /** Month and day a fixed twelve-month window opens for everybody. */
+  windowOpens: z
+    .string()
+    .regex(/^\d{2}-\d{2}$/u)
+    .optional(),
+});
+
+const firstSchema = clauseSchema.extend({
+  countedFrom: z.enum(["firstDay", "newRole"]),
+  /** 0 is before starting. */
+  days: z.int().nonnegative(),
+});
+
+const whenSchema = z.strictObject({
+  again: z.array(againSchema),
+  first: z.array(firstSchema),
+  /** What makes somebody do it again before the date. */
+  onChange: z.array(clauseSchema.extend({ words: wordsSchema })),
+  words: wordsSchema,
+});
+
+const keepSchema = clauseSchema.extend({
+  after: z.enum(["expiry", "training"]),
+  /** Left out, the whole record. */
+  fields: proofFieldsSchema.optional(),
+  years: z.int().positive(),
+});
+
+const proofSchema = z.strictObject({
+  keep: z.array(keepSchema),
+  shows: z.array(clauseSchema.extend({ fields: proofFieldsSchema })),
+  words: wordsSchema,
+});
+
+const whoSchema = z.strictObject({
+  /** One is enough. Everybody in the place when there's none. */
+  conditions: z.array(conditionSchema),
+  from: z.array(sourceSchema).min(1),
+  /** Who takes it, in a few words. */
+  people: wordsSchema,
+  words: wordsSchema,
+});
+
+export const requirementSchema = z.strictObject({
+  asks: z.array(askSchema).min(1),
+  /**
+   * `law`: a law tells the company to train or inform its people. `defense`: no law orders it, and
+   * having done it counts for the company when a court or an authority judges. `goodPractice`: neither.
+   */
+  basis: z.enum(["defense", "goodPractice", "law"]),
+  /** A test the text asks for. `mark` is the least share of right answers it sets, from 0 to 1. */
+  check: z.array(checkSchema),
+  id: idSchema,
+  /** The place's own languages, which every text a person reads has beside English. */
+  languages: z.array(localeSchema).min(1),
+  /** Covering a company's line teaches it, and the company still does it. */
+  lessons: z.array(lessonSchema).min(MIN_LESSONS).max(MAX_LESSONS),
+  name: wordsSchema,
+  /** What the company tells us before the course can be given. */
+  needs: z.array(z.strictObject({ id: z.enum(NEEDS), words: wordsSchema })),
+  /** Days people must hear about a change to the course or the policy before it applies. */
+  notice: z.array(clauseSchema.extend({ days: z.int().positive() })),
+  /** The languages the training has to be offered in. */
+  offeredIn: z.array(clauseSchema.extend({ languages: languagesSchema })),
+  /** Whether it can be taught on a screen, and what can't. Nothing in `from` when no text says. */
+  online: z.strictObject({ from: z.array(sourceSchema), words: wordsSchema }),
+  places: z.array(placeSchema).min(1),
+  proof: proofSchema,
+  subject: z.enum(SUBJECTS),
+  /** The first is the one the card is known by. */
+  texts: z.array(officialTextSchema).min(1),
+  time: timeSchema,
+  when: whenSchema,
+  who: whoSchema,
+});
+
+export type Requirement = z.infer<typeof requirementSchema>;
+export type RequirementCondition = z.infer<typeof conditionSchema>;
+export type RequirementPlace = z.infer<typeof placeSchema>;
