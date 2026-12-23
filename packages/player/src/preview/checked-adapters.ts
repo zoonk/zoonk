@@ -49,21 +49,30 @@ export function checkedAdapters({
 
   return {
     ...local,
-    checkStep: (input) => {
+    checkStep: async (input) => {
       const { answer, practiceAction, stepId } = input;
       const step = lesson.steps.find((item) => item.id === stepId);
 
       if (practiceAction) {
-        return Promise.resolve({ result: checkSpoken(practiceAction), status: "checked" });
+        return { result: checkSpoken(practiceAction), status: "checked" };
       }
 
       const graded = step && gradeStepAnswer({ answer, language: lesson.language, step });
 
-      return step &&
+      if (
+        step &&
         (needsPrivateCheck(step) ||
           isServerGradedAnswer({ answer, isCorrect: graded?.isCorrect, step }))
-        ? askServer({ answer, stepId })
-        : local.checkStep(input);
+      ) {
+        return askServer({ answer, stepId });
+      }
+
+      const checked = await local.checkStep(input);
+
+      // Nobody's notebook gets the miss, so the verdict doesn't say it's saved.
+      return checked.status === "checked"
+        ? { ...checked, result: { ...checked.result, savedMistake: false } }
+        : checked;
     },
     gradeSpokenAnswer: ({ attemptId }) =>
       Promise.resolve({

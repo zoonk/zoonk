@@ -343,6 +343,19 @@ test("tries the lesson without being a learner, and comes back to the edits left
   await expect(lesson).toBeVisible();
   await expect(lesson).not.toContainText("Words nobody published");
 
+  const forward = page.getByRole("button", { name: /^(?:See answer|Continue)/u });
+
+  await lesson.getByRole("radio").first().click();
+  await forward.click();
+  await forward.click();
+  await forward.click();
+  await forward.click();
+  await lesson.getByRole("radio", { name: "The electron's size" }).click();
+  await page.getByRole("button", { name: "Check" }).click();
+
+  await expect(page.getByText("Not quite")).toBeVisible();
+  await expect(page.getByText("Saved", { exact: true })).toHaveCount(0);
+
   await page.getByRole("link", { name: "Leave" }).click();
 
   await expect(page).toHaveURL(editor);
