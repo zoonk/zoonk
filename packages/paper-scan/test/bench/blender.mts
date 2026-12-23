@@ -21,9 +21,12 @@ export function runBlender({ plan, script }: { plan: string; script: string }) {
       { stdio: ["ignore", "pipe", "pipe"] },
     );
 
+    const end = () => blender.kill("SIGKILL");
+    process.once("exit", end);
+
     // Blender says when each picture is saved. A lost GPU job leaves it waiting for good.
     const stop = () => {
-      blender.kill("SIGKILL");
+      end();
       reject(new Error(`Blender stopped drawing. Run it again for what's missing in ${plan}.`));
     };
 
@@ -39,6 +42,7 @@ export function runBlender({ plan, script }: { plan: string; script: string }) {
 
     blender.on("exit", (code) => {
       clearTimeout(stall);
+      process.off("exit", end);
 
       if (code === 0) {
         resolve();
