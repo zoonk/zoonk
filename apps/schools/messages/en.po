@@ -167,9 +167,9 @@ msgstr "Bring any list. <em>We’ll read it.</em>"
 #. Under “Bring any list. We’ll read it.”
 #: src/app/[lang]/(site)/features/principals/page.tsx
 #: src/components/site/home-school-ideas.tsx
-msgctxt "XLfjOx"
-msgid "A spreadsheet, a PDF, a photo of a class list. We ask only about the doubts, and you can undo it."
-msgstr "A spreadsheet, a PDF, a photo of a class list. We ask only about the doubts, and you can undo it."
+msgctxt "xrHXJx"
+msgid "A spreadsheet, a PDF, or names you paste. We ask only about the doubts, and you can undo it."
+msgstr "A spreadsheet, a PDF, or names you paste. We ask only about the doubts, and you can undo it."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/principals/page.tsx
@@ -1088,7 +1088,7 @@ msgctxt "prices.vONi-O"
 msgid "Country"
 msgstr "Country"
 
-#. The button on the plan for one teacher alone.
+#. [start-button] On the plan for one teacher alone: opens it.
 #: src/components/site/price-board.tsx
 msgctxt "prices.mOFG3K"
 msgid "Start"

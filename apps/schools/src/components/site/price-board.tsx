@@ -248,7 +248,10 @@ export function PriceBoard({
       </div>
       <div className="schools-plans">
         <PlanCard
-          go={t({ description: "The button on the plan for one teacher alone.", message: "Start" })}
+          go={t({
+            description: "[start-button] On the plan for one teacher alone: opens it.",
+            message: "Start",
+          })}
           href={href}
           lines={[
             t("Lessons and plans for your curriculum"),
