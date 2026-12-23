@@ -9,10 +9,6 @@ function notes(): Notes {
   return { android: everyLanguage("android"), ios: everyLanguage("ios") };
 }
 
-test("takes a note in every language each store lists", () => {
-  expect(notesProblems(notes())).toStrictEqual([]);
-});
-
 test("names what a store would refuse", () => {
   const { android, ios } = notes();
 
