@@ -261,7 +261,10 @@ describe("a student's and a family's session", () => {
     const contactId = await addContact(father?.adultId ?? "", stranger.schoolId);
     const second = await startFamilySession({ contactId, schoolId: stranger.schoolId });
 
-    expect(second).toMatchObject({ status: "ready", token });
+    // Whoever knew the first token, planted or stolen, learns nothing of what's proven after it.
+    await expect(askSchool(listChildren, {})).resolves.toStrictEqual({ status: "signedOut" });
+
+    expect(carry(second)).not.toBe(token);
 
     const both = await askSchool(listChildren, {});
 
@@ -270,7 +273,7 @@ describe("a student's and a family's session", () => {
     );
 
     // Opening a link afterwards never takes back what the phone proved.
-    await startLinkSession(makeDeliveryLink({ deliveryId, schoolId: home.schoolId }));
+    carry(await startLinkSession(makeDeliveryLink({ deliveryId, schoolId: home.schoolId })));
 
     await expect(askSchool(listChildren, {})).resolves.toMatchObject({ data: { length: 2 } });
 
@@ -283,6 +286,23 @@ describe("a student's and a family's session", () => {
       data: [{ id: home.personId }],
       status: "ready",
     });
+  });
+
+  it("never adds a family to a child's token", async () => {
+    const { home } = world;
+    const { started } = await startStudent();
+    const child = carry(started);
+    const link = makeDeliveryLink({ deliveryId: world.deliveryId, schoolId: home.schoolId });
+    const family = await startLinkSession(link);
+
+    expect(family).toMatchObject({ status: "ready" });
+
+    await expect(
+      prisma.schoolSession.findMany({
+        select: { kind: true },
+        where: { tokenDigest: digestToken(child) },
+      }),
+    ).resolves.toStrictEqual([{ kind: "student" }]);
   });
 
   it("past its end opens nothing, and is swept", async () => {
