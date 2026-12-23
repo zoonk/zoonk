@@ -1,15 +1,15 @@
 import { randomUUID } from "node:crypto";
 import { authenticatedCallFixture } from "@/workflows/calls/_test-utils/live-call-fixtures";
-import { GEMINI_LIVE_MODEL } from "@zoonk/ai/tasks/language/gemini-live/gemini-live-model";
+import { GEMINI_LIVE_MODEL } from "@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-model";
 import {
   closeGeminiLiveSession,
   createGeminiLiveSession,
-} from "@zoonk/ai/tasks/language/gemini-live/gemini-live-session";
+} from "@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-session";
 import {
   createGptLiveSession,
   hangUpGptLiveSession,
   recordGptLiveUsage,
-} from "@zoonk/ai/tasks/language/gpt-live/gpt-live-session";
+} from "@zoonk/ai/tasks/live-calls/gpt-live/gpt-live-session";
 import { prisma } from "@zoonk/db";
 import { LIVE_CALL_SDP_OFFER } from "@zoonk/testing/fixtures/language";
 import { NextRequest } from "next/server";
@@ -19,7 +19,7 @@ import { POST as end } from "./[connectionId]/end/route";
 import { POST as redeem } from "./[connectionId]/sdp/route";
 import { POST as reserve } from "./route";
 
-vi.mock("@zoonk/ai/tasks/language/gpt-live/gpt-live-session", () => ({
+vi.mock("@zoonk/ai/tasks/live-calls/gpt-live/gpt-live-session", () => ({
   createGptLiveSession: vi.fn(),
   hangUpGptLiveSession: vi.fn(),
   isGptLiveAvailable: vi.fn(() => true),
@@ -27,7 +27,7 @@ vi.mock("@zoonk/ai/tasks/language/gpt-live/gpt-live-session", () => ({
   recordGptLiveUsage: vi.fn(),
 }));
 
-vi.mock("@zoonk/ai/tasks/language/gemini-live/gemini-live-session", () => ({
+vi.mock("@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-session", () => ({
   closeGeminiLiveSession: vi.fn(),
   connectGeminiLiveSession: vi.fn(),
   createGeminiLiveSession: vi.fn(),

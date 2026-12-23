@@ -4,20 +4,23 @@ import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag } from "../../cache/tags";
-import { claimLiveCallUsageForViewer } from "../../entitlements/_utils/claim-usage-for-viewer";
 import { getEntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
+import { claimLiveCall } from "../../live-calls/_utils/claim-live-call";
+import { endPreviousLiveCall } from "../../live-calls/_utils/end-previous-live-call";
+import { getTalkEndsAt } from "../../live-calls/_utils/live-call-money";
+import { type LiveCallProvider } from "../../live-calls/_utils/live-call-provider";
+import { LIVE_CALL_PROVIDERS } from "../../live-calls/_utils/live-call-providers";
+import { endLiveCall } from "../../live-calls/end-live-call";
+import {
+  type LiveCallDeadlineScheduler,
+  type LiveCallRefusal,
+} from "../../live-calls/live-call-contract";
 import { type StartStudyBlockResult, startStudyBlock } from "../../sessions/start-study-block";
 import { inLearnerScript } from "../reading-script/_utils/learner-script";
 import { getLiveCallBuilder } from "./_utils/conversation-view";
-import { endPreviousLiveCall } from "./_utils/end-previous-live-call";
-import { getTalkEndsAt } from "./_utils/live-call-money";
 import { isPlusOnlyLiveCall } from "./_utils/live-call-plus";
-import { type LiveCallProvider } from "./_utils/live-call-provider";
-import { LIVE_CALL_PROVIDERS } from "./_utils/live-call-providers";
 import { type LanguageConversationSetup } from "./conversation-contract";
-import { endLiveCall } from "./end-live-call";
 import { findOwnedConversation } from "./get-language-conversation";
-import { type LiveCallDeadlineScheduler, type LiveCallRefusal } from "./live-call-contract";
 
 function getCallTimes(
   connection: Pick<LiveCallConnection, "createdAt" | "deadlineAt" | "heldSeconds">,
@@ -142,12 +145,7 @@ export async function connectLanguageConversation({
     return previous;
   }
 
-  const result = await claimLiveCallUsageForViewer({
-    conversationId,
-    now: new Date(),
-    provider,
-    viewer,
-  });
+  const result = await claimLiveCall({ conversationId, now: new Date(), provider, viewer });
 
   if (result.status !== "reserved") {
     return result;

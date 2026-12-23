@@ -1,7 +1,7 @@
 import { z } from "zod";
+import { conversationTurnsSchema } from "../../../live-calls/conversation-turn-contract";
+import { liveCallScriptSchema } from "../../../live-calls/live-call-script-contract";
 import { languageConversationSetupSchema, liveCallSdpInputSchema } from "../conversation-contract";
-import { conversationTurnsSchema } from "../conversation-turn-contract";
-import { liveCallScriptSchema } from "../live-call-script-contract";
 
 /** What the first store apps (v2.13.0) read and send, kept as it was: they can't be changed. */
 

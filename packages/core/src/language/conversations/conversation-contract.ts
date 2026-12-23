@@ -3,6 +3,10 @@ import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { answerTimeZoneSchema } from "../../learner/contract";
+import { isWebRtcAudioOffer } from "../../live-calls/_utils/webrtc-offer";
+import { conversationTurnsSchema } from "../../live-calls/conversation-turn-contract";
+import { MAX_SPOKEN_SECONDS } from "../../live-calls/conversation-turn-limits";
+import { liveCallScriptSchema } from "../../live-calls/live-call-script-contract";
 import {
   activityBrainPowerSchema,
   activityMissionsShape,
@@ -15,11 +19,7 @@ import {
   examTaskViewSchema,
 } from "../exam-speaking/speaking-contract";
 import { callEndingSchema } from "./_utils/call-ending";
-import { isWebRtcAudioOffer } from "./_utils/webrtc-offer";
 import { callFeedbackSchema, speakingMockFeedbackSchema } from "./call-feedback-contract";
-import { conversationTurnsSchema } from "./conversation-turn-contract";
-import { MAX_SPOKEN_SECONDS } from "./conversation-turn-limits";
-import { liveCallScriptSchema } from "./live-call-script-contract";
 
 const MAX_SDP_LENGTH = 100_000;
 const MAX_PRACTICE_MINUTES = 5;

@@ -1,15 +1,18 @@
 import "server-only";
-import { GPT_LIVE_MODEL, getGptLiveVoice } from "@zoonk/ai/tasks/language/gpt-live/gpt-live-model";
+import {
+  GPT_LIVE_MODEL,
+  getGptLiveVoice,
+} from "@zoonk/ai/tasks/live-calls/gpt-live/gpt-live-model";
 import {
   createGptLiveSession,
   hangUpGptLiveSession,
   isGptLiveAvailable,
   isGptLiveSessionOn,
   recordGptLiveUsage,
-} from "@zoonk/ai/tasks/language/gpt-live/gpt-live-session";
+} from "@zoonk/ai/tasks/live-calls/gpt-live/gpt-live-session";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
-import { getGptLiveCostMicros } from "../../../entitlements/limits";
+import { getGptLiveCostMicros } from "../live-call-limits";
 import { type LiveCallClosing, type LiveCallProvider } from "./live-call-provider";
 import { secondsBetween } from "./seconds-between";
 

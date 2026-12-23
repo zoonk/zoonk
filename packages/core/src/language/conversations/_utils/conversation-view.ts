@@ -10,6 +10,7 @@ import { isCefrLevel } from "@zoonk/utils/cefr";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type ReadingScript } from "@zoonk/utils/reading-script";
 import { isUuid } from "@zoonk/utils/uuid";
+import { type LiveCallScript } from "../../../live-calls/live-call-script-contract";
 import { type CheckpointKind } from "../../../sessions/brain-power";
 import { type ExamTaskSnapshot, type ExamTaskView } from "../../exam-speaking/speaking-contract";
 import { getSpeakingFormat, getSpeakingTask } from "../../exam-speaking/speaking-formats";
@@ -28,7 +29,6 @@ import {
   speakingMockScenarioSchema,
 } from "../conversation-contract";
 import { getConversationBrainPower } from "../conversation-rules";
-import { type LiveCallScript } from "../live-call-script-contract";
 import { type MockPart } from "./finished-mock-parts";
 import { buildLiveCallScript } from "./live-call-script";
 

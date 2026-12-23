@@ -1,5 +1,5 @@
 import "server-only";
-import { type LiveCallScript } from "../live-call-script-contract";
+import { type LiveCallScript } from "../../../live-calls/live-call-script-contract";
 
 const TIMING: LiveCallScript["timing"] = {
   answerWaitMs: 8000,

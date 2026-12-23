@@ -1,6 +1,6 @@
 import { type LiveCallConnection } from "@zoonk/db";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
-import { LIVE_CALL_CONNECT_WINDOW_SECONDS } from "../../../entitlements/limits";
+import { LIVE_CALL_CONNECT_WINDOW_SECONDS } from "../live-call-limits";
 import { getLiveCallProvider } from "./live-call-providers";
 import { secondsBetween } from "./seconds-between";
 

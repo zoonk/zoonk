@@ -4,18 +4,24 @@ import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { getStoredScript } from "@zoonk/utils/reading-script";
 import { getEntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
-import { refreshLiveCallViewer } from "../../entitlements/_utils/live-call-viewer";
 import { lockUsageForViewer } from "../../entitlements/_utils/usage-lock";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
+import { isWithinConnectWindow } from "../../live-calls/_utils/live-call-money";
+import {
+  type LiveCallProvider,
+  type StartingLiveCall,
+} from "../../live-calls/_utils/live-call-provider";
+import {
+  LIVE_CALL_PROVIDERS,
+  getLiveCallProvider,
+} from "../../live-calls/_utils/live-call-providers";
+import { refreshLiveCallViewer } from "../../live-calls/_utils/live-call-viewer";
+import { endLiveCall } from "../../live-calls/end-live-call";
 import { readCallNote } from "../../memory/call-fact";
 import { getReaderScript, loadReadingScripts } from "../reading-script/_utils/reader-script";
 import { getLiveCallBuilder } from "./_utils/conversation-view";
-import { isWithinConnectWindow } from "./_utils/live-call-money";
 import { isPlusOnlyLiveCall } from "./_utils/live-call-plus";
-import { type LiveCallProvider, type StartingLiveCall } from "./_utils/live-call-provider";
-import { LIVE_CALL_PROVIDERS, getLiveCallProvider } from "./_utils/live-call-providers";
 import { type LiveCallProtocol, type LiveCallSdpInput } from "./conversation-contract";
-import { endLiveCall } from "./end-live-call";
 
 export type RedeemLiveCallSdpResult =
   | { protocol: LiveCallProtocol; sdp: string; sessionId: string; status: "ready" }

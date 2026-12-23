@@ -1,6 +1,6 @@
 import { type TransactionClient } from "@zoonk/db";
 import { findActiveSubscriptionForUser } from "../../auth/subscription";
-import { type EntitlementViewer } from "./entitlement-viewer";
+import { type EntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
 
 /** A close can take seconds: tier authorization is read again inside the reservation fence. */
 export async function refreshLiveCallViewer({

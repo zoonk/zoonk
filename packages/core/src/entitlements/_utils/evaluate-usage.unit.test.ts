@@ -1,13 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { SANDBOX_LANGUAGE_IDS } from "../../library/activities/programs/program-languages";
 import { sandboxCostMicros } from "../../library/activities/programs/sandbox-languages";
+import { getGeminiLiveCostMicros, getGptLiveCostMicros } from "../../live-calls/live-call-limits";
 import {
   USAGE_WINDOW_MS,
   getCallMonthlyBudgetMicros,
   getDailySpendBudgetMicros,
   getEstimatedCostMicros,
-  getGeminiLiveCostMicros,
-  getGptLiveCostMicros,
   getUsageRule,
 } from "../limits";
 import { evaluateUsage, getCallTimeLeft } from "./evaluate-usage";

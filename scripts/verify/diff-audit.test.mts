@@ -278,7 +278,7 @@ describe("questioning a diff", () => {
     const lines = [
       'import { generateConversationScenario } from "@zoonk/ai/tasks/language/conversation-scenario";',
       'import { type ExamCard, writeExamCard } from "@zoonk/ai/tasks/language/exam-speaking-card";',
-      '} from "@zoonk/ai/tasks/language/gemini-live/gemini-live-session";',
+      '} from "@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-session";',
       'import { type ExamCard } from "@zoonk/ai/tasks/language/exam-speaking-card";',
       'import type { ExamCard } from "@zoonk/ai/tasks/language/exam-speaking-card";',
       'import { lessonVisualSchema, type LessonVisual } from "@zoonk/ai/tasks/visuals/visual-schema";',

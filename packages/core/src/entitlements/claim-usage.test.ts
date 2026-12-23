@@ -6,12 +6,9 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { getLiveCallReservationMicros } from "../live-calls/live-call-limits";
 import { claimUsage } from "./claim-usage";
-import {
-  getDailySpendBudgetMicros,
-  getEstimatedCostMicros,
-  getLiveCallReservationMicros,
-} from "./limits";
+import { getDailySpendBudgetMicros, getEstimatedCostMicros } from "./limits";
 
 const NOW = new Date("2026-09-15T12:00:00Z");
 const EARLIER_THIS_MONTH = new Date("2026-09-03T09:00:00Z");

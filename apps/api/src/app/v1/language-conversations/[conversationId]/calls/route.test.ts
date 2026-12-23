@@ -7,13 +7,13 @@ import {
   connectGeminiLiveSession,
   createGeminiLiveSession,
   isGeminiLiveAvailable,
-} from "@zoonk/ai/tasks/language/gemini-live/gemini-live-session";
-import { LIVE_CALL_WRAP_UP_SECONDS } from "@zoonk/core/entitlements/limits";
+} from "@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-session";
 import {
   languageConversationObjectiveCheckSchema,
   languageConversationSetupSchema,
   liveCallSdpResponseSchema,
 } from "@zoonk/core/language/conversations/conversation-contract";
+import { LIVE_CALL_WRAP_UP_SECONDS } from "@zoonk/core/live-calls/live-call-limits";
 import { prisma } from "@zoonk/db";
 import { LIVE_CALL_SDP_OFFER } from "@zoonk/testing/fixtures/language";
 import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
@@ -27,7 +27,7 @@ import { POST as reserve } from "./route";
 
 vi.mock("@zoonk/ai/tasks/language/call-goodbye", () => ({ checkCallGoodbye: vi.fn() }));
 
-vi.mock("@zoonk/ai/tasks/language/gemini-live/gemini-live-session", () => ({
+vi.mock("@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-session", () => ({
   closeGeminiLiveSession: vi.fn(),
   connectGeminiLiveSession: vi.fn(),
   createGeminiLiveSession: vi.fn(),

@@ -2,15 +2,15 @@ import "server-only";
 import {
   GEMINI_LIVE_MODEL,
   getGeminiLiveVoice,
-} from "@zoonk/ai/tasks/language/gemini-live/gemini-live-model";
+} from "@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-model";
 import {
   closeGeminiLiveSession,
   connectGeminiLiveSession,
   createGeminiLiveSession,
   isGeminiLiveAvailable,
-} from "@zoonk/ai/tasks/language/gemini-live/gemini-live-session";
-import { recordGeminiLiveUsage } from "@zoonk/ai/tasks/language/gemini-live/gemini-live-usage";
-import { getGeminiLiveCostMicros } from "../../../entitlements/limits";
+} from "@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-session";
+import { recordGeminiLiveUsage } from "@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-usage";
+import { getGeminiLiveCostMicros } from "../live-call-limits";
 import { type LiveCallProvider } from "./live-call-provider";
 
 export const geminiLive: LiveCallProvider = {

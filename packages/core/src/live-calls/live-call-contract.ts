@@ -1,5 +1,5 @@
 import { type LiveCallConnection } from "@zoonk/db";
-import { type UsageDecision } from "../../entitlements/contract";
+import { type UsageDecision } from "../entitlements/contract";
 
 export type LiveCallRefusal =
   | Exclude<UsageDecision, { status: "allowed" }>

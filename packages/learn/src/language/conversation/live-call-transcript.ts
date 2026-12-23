@@ -2,7 +2,7 @@ import { type ConversationTurn } from "@zoonk/core/language/conversations/conver
 import {
   MAX_CONVERSATION_TURNS,
   MAX_CONVERSATION_TURN_LENGTH,
-} from "@zoonk/core/language/conversations/conversation-turn-limits";
+} from "@zoonk/core/live-calls/conversation-turn-limits";
 import { type LiveCallEvent } from "./live-call-wire";
 
 /**

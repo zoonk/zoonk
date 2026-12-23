@@ -2,7 +2,7 @@ import {
   type LanguageConversationCompletionInput,
   type LanguageConversationView,
 } from "@zoonk/core/language/conversations/conversation-contract";
-import { MAX_SPOKEN_SECONDS } from "@zoonk/core/language/conversations/conversation-turn-limits";
+import { MAX_SPOKEN_SECONDS } from "@zoonk/core/live-calls/conversation-turn-limits";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { type TranscriptTurn, joinTurns, toConversationTurns } from "./live-call-transcript";
 

@@ -2,8 +2,8 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
+import { endLiveCall } from "../../live-calls/end-live-call";
 import { getLearnerSession } from "../../users/get-session";
-import { endLiveCall } from "./end-live-call";
 
 export type EndLanguageConversationConnectionResult =
   | { status: "ended" }

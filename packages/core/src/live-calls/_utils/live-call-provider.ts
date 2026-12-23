@@ -1,4 +1,7 @@
-import { type ConversationTurn, type LiveCallProtocol } from "../conversation-contract";
+import {
+  type ConversationTurn,
+  type LiveCallProtocol,
+} from "../../language/conversations/conversation-contract";
 
 export type LiveCallClosing = "alreadyEnded" | "ended" | "held" | "hungUp";
 

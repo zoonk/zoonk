@@ -1,10 +1,10 @@
 import "server-only";
-import { GEMINI_LIVE_MODEL } from "@zoonk/ai/tasks/language/gemini-live/gemini-live-model";
-import { GPT_LIVE_MODEL } from "@zoonk/ai/tasks/language/gpt-live/gpt-live-model";
+import { GEMINI_LIVE_MODEL } from "@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-model";
+import { GPT_LIVE_MODEL } from "@zoonk/ai/tasks/live-calls/gpt-live/gpt-live-model";
 import {
   LIVE_CONVERSATION_MODELS,
   type LiveConversationModel,
-} from "@zoonk/ai/tasks/language/live-conversation-models";
+} from "@zoonk/ai/tasks/live-calls/live-conversation-models";
 import { type LiveCallConnection } from "@zoonk/db";
 import { geminiLive } from "./gemini-live-provider";
 import { gptLive } from "./gpt-live-provider";

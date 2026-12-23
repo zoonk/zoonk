@@ -3,15 +3,15 @@ import {
   connectGeminiLiveSession,
   createGeminiLiveSession,
   isGeminiLiveAvailable,
-} from "@zoonk/ai/tasks/language/gemini-live/gemini-live-session";
+} from "@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-session";
 import {
   createGptLiveSession,
   hangUpGptLiveSession,
   isGptLiveAvailable,
   isGptLiveSessionOn,
   recordGptLiveUsage,
-} from "@zoonk/ai/tasks/language/gpt-live/gpt-live-session";
-import { LIVE_CONVERSATION_MODELS } from "@zoonk/ai/tasks/language/live-conversation-models";
+} from "@zoonk/ai/tasks/live-calls/gpt-live/gpt-live-session";
+import { LIVE_CONVERSATION_MODELS } from "@zoonk/ai/tasks/live-calls/live-conversation-models";
 import { prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
@@ -19,18 +19,18 @@ import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { mockSession, mockSiteSession } from "../../_test-utils/mock-session";
+import { geminiLive } from "../../live-calls/_utils/gemini-live-provider";
+import { gptLive } from "../../live-calls/_utils/gpt-live-provider";
+import { type LiveCallProvider } from "../../live-calls/_utils/live-call-provider";
+import { LIVE_CALL_PROVIDERS } from "../../live-calls/_utils/live-call-providers";
+import { endLiveCall } from "../../live-calls/end-live-call";
 import {
   getGeminiLiveCostMicros,
   getGptLiveCostMicros,
   getLiveCallReservationMicros,
-} from "../../entitlements/limits";
+} from "../../live-calls/live-call-limits";
 import { anotherLiveConversation, liveCallFixture } from "./_test-utils/live-call-fixture";
-import { geminiLive } from "./_utils/gemini-live-provider";
-import { gptLive } from "./_utils/gpt-live-provider";
-import { type LiveCallProvider } from "./_utils/live-call-provider";
-import { LIVE_CALL_PROVIDERS } from "./_utils/live-call-providers";
 import { connectLanguageConversation } from "./connect-language-conversation";
-import { endLiveCall } from "./end-live-call";
 import { redeemLiveCallSdp } from "./redeem-live-call-sdp";
 
 const GEMINI = "google/gemini-live-1";

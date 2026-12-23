@@ -1,7 +1,7 @@
 import "server-only";
 import { type AiGenerationContext } from "../../../provenance/ai-generation-event";
 import { captureAiGeneration } from "../../../provenance/ai-generation-sink";
-import { LIVE_CONVERSATION_PROMPT_VERSION } from "../live-conversation-instructions";
+import { LIVE_CONVERSATION_PROMPT_VERSION } from "../../language/live-conversation-instructions";
 import { GEMINI_LIVE_MODEL } from "./gemini-live-model";
 
 const MICROS_PER_USD = 1_000_000;

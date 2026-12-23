@@ -1,16 +1,16 @@
 import { setTimeout as delay } from "node:timers/promises";
 import { checkCallGoodbye } from "@zoonk/ai/tasks/language/call-goodbye";
-import { GEMINI_LIVE_MODEL } from "@zoonk/ai/tasks/language/gemini-live/gemini-live-model";
+import { GEMINI_LIVE_MODEL } from "@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-model";
 import {
   closeGeminiLiveSession,
   connectGeminiLiveSession,
   createGeminiLiveSession,
   isGeminiLiveAvailable,
-} from "@zoonk/ai/tasks/language/gemini-live/gemini-live-session";
+} from "@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-session";
 import {
   createGptLiveSession,
   isGptLiveAvailable,
-} from "@zoonk/ai/tasks/language/gpt-live/gpt-live-session";
+} from "@zoonk/ai/tasks/live-calls/gpt-live/gpt-live-session";
 import { prisma } from "@zoonk/db";
 import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
@@ -19,13 +19,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { mockSession } from "../../_test-utils/mock-session";
 import { lockUsageForViewer } from "../../entitlements/_utils/usage-lock";
+import { getCallMonthlyBudgetMicros, getDailySpendBudgetMicros } from "../../entitlements/limits";
+import { endLiveCall } from "../../live-calls/end-live-call";
 import {
   LIVE_CALL_WRAP_UP_SECONDS,
-  getCallMonthlyBudgetMicros,
-  getDailySpendBudgetMicros,
   getGeminiLiveCostMicros,
   getLiveCallReservationMicros,
-} from "../../entitlements/limits";
+} from "../../live-calls/live-call-limits";
 import {
   anotherLiveConversation,
   liveCallFixture,
@@ -35,7 +35,6 @@ import { checkLanguageConversationObjectives } from "./check-language-conversati
 import { connectLanguageConversation } from "./connect-language-conversation";
 import { type ConversationTurn, type LanguageConversationSetup } from "./conversation-contract";
 import { endLanguageConversationConnection } from "./end-language-conversation-connection";
-import { endLiveCall } from "./end-live-call";
 import { connectGptLiveCall, redeemGptLiveSdp } from "./gpt-live/gpt-live-calls";
 import { redeemLiveCallSdp } from "./redeem-live-call-sdp";
 import { startLanguageConversation } from "./start-language-conversation";
