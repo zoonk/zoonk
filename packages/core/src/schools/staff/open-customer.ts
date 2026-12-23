@@ -9,8 +9,8 @@ import { z } from "zod";
 import { type StaffSessionRefusal, getStaffSessionUser } from "../../staff/_utils/staff-session";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
 import { type StaffWriteHold } from "../../staff/staff-write-hold";
+import { setUpNewSchool } from "../access/in-schools";
 import { toSchoolTarget } from "../access/targets";
-import { workInSchool } from "../access/work-in-school";
 import { writeSchoolHistory } from "../history/write-history";
 
 const MAX_NAME = 120;
@@ -85,9 +85,15 @@ async function createSchools(tx: TransactionClient, schools: NewSchool[]): Promi
   return rows.map(({ id }) => id);
 }
 
-type OpenedListed =
-  | Exclude<OpenCustomerResult, { status: "opened" }>
-  | { joinedIds: string[]; schoolId: string; status: "opened" };
+/** Of the schools opened from one official line, the confirmed one, or else the oldest. */
+const FIRST_OPENED = {
+  orderBy: [
+    { confirmedAt: { nulls: "last" as const, sort: "asc" as const } },
+    { createdAt: "asc" as const },
+  ],
+  select: { id: true, name: true, parentId: true },
+  take: 1,
+};
 
 /** Each line with the school someone already opened from it, the confirmed one first. */
 async function lockListed(tx: TransactionClient, ids: readonly string[]) {
@@ -95,15 +101,23 @@ async function lockListed(tx: TransactionClient, ids: readonly string[]) {
   await tx.$queryRaw`SELECT 1 FROM official_schools WHERE id = ANY (${ids}::uuid[]) ORDER BY id FOR UPDATE`;
 
   return tx.officialSchool.findMany({
-    include: {
-      schools: {
-        orderBy: [{ confirmedAt: { nulls: "last", sort: "asc" } }, { createdAt: "asc" }],
-        select: { id: true, name: true, parentId: true },
-        take: 1,
-      },
-    },
+    include: { schools: FIRST_OPENED },
     where: { id: { in: [...ids] } },
   });
+}
+
+/** The schools already here that a new network would take in: of each official one, the one we'd use. */
+async function findJoining(officialSchoolIds: readonly string[]): Promise<string[]> {
+  if (officialSchoolIds.length < 2) {
+    return [];
+  }
+
+  const lines = await prisma.officialSchool.findMany({
+    select: { schools: FIRST_OPENED },
+    where: { id: { in: [...officialSchoolIds] } },
+  });
+
+  return lines.flatMap(({ schools }) => schools.map(({ id }) => id)).toSorted();
 }
 
 async function openTyped(
@@ -119,8 +133,12 @@ async function openTyped(
 
 async function openListed(
   tx: TransactionClient,
-  { input: { name, officialSchoolIds, timeZone }, mayJoin }: { input: Input; mayJoin: boolean },
-): Promise<OpenedListed> {
+  {
+    input: { name, officialSchoolIds, timeZone },
+    joining,
+    staffId,
+  }: { input: Input; joining: readonly string[]; staffId: string },
+): Promise<OpenCustomerResult> {
   const lines = await lockListed(tx, officialSchoolIds);
   const [first] = lines;
 
@@ -136,7 +154,10 @@ async function openListed(
     return { names: taken.map((school) => school.name), status: "inAnotherNetwork" };
   }
 
-  if (isNetwork && already.length > 0 && !mayJoin) {
+  const joinedIds = isNetwork ? already.map(({ id }) => id).toSorted() : [];
+
+  // Somebody opened one of them since the passkey, which signed the ones it named.
+  if (joinedIds.join(",") !== joining.join(",")) {
     return { status: "changed" };
   }
 
@@ -165,34 +186,47 @@ async function openListed(
   if (networkId) {
     await tx.school.updateMany({
       data: { parentId: networkId },
-      where: { id: { in: already.map(({ id }) => id) }, parentId: null },
+      where: { id: { in: joinedIds }, parentId: null },
     });
+
+    for (const id of joinedIds) {
+      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+      await writeJoined({ id, networkId, staffId, tx });
+    }
   }
 
   const schoolId = networkId ?? already[0]?.id ?? created[0];
-  const joinedIds = networkId ? already.map(({ id }) => id) : [];
-  return schoolId ? { joinedIds, schoolId, status: "opened" } : { status: "invalid" };
+  return schoolId ? { schoolId, status: "opened" } : { status: "invalid" };
 }
 
-/** A network's office can read its schools, so each one that was here already sees that we put it there. */
-async function tellJoined({ joinedIds, networkId }: { joinedIds: string[]; networkId: string }) {
-  await Promise.all(
-    joinedIds.map((id) =>
-      workInSchool(id, ({ db }) =>
-        writeSchoolHistory({
-          db,
-          entry: {
-            action: "change",
-            actor: null,
-            after: { networkId, schoolId: id },
-            area: "roles",
-            before: null,
-            capability: "joinNetwork",
-            target: toSchoolTarget(id),
-          },
-        }),
-      ),
-    ),
+/**
+ * A network's office can read its schools, so each one that was here already keeps in its history that we put
+ * it there. Saved with the change, or neither is.
+ */
+async function writeJoined({
+  id,
+  networkId,
+  staffId,
+  tx,
+}: {
+  id: string;
+  networkId: string;
+  staffId: string;
+  tx: TransactionClient;
+}): Promise<void> {
+  await setUpNewSchool({ id, tx }, (db) =>
+    writeSchoolHistory({
+      db,
+      entry: {
+        action: "change",
+        actor: null,
+        after: { networkId, schoolId: id, staffId },
+        area: "roles",
+        before: null,
+        capability: "joinNetwork",
+        target: toSchoolTarget(id),
+      },
+    }),
   );
 }
 
@@ -225,14 +259,16 @@ export async function openSchoolCustomer({
   const input = parsed.data;
   const { officialSchoolIds, requestId } = input;
 
-  const mayJoin =
-    officialSchoolIds.length > 1 &&
-    (await prisma.school.count({ where: { officialSchoolId: { in: officialSchoolIds } } })) > 0;
+  const joining = await findJoining(officialSchoolIds);
 
-  if (mayJoin) {
+  if (joining.length > 0) {
     const gate = await approveStaffWrite({
       approval,
-      write: { input: JSON.stringify(input), kind: "openSchoolCustomer" },
+      write: {
+        input: JSON.stringify(input),
+        joining: JSON.stringify(joining),
+        kind: "openSchoolCustomer",
+      },
     });
 
     if (gate.status !== "ready") {
@@ -240,11 +276,11 @@ export async function openSchoolCustomer({
     }
   }
 
-  const result = await prisma.$transaction(async (tx): Promise<OpenedListed> => {
+  return prisma.$transaction(async (tx): Promise<OpenCustomerResult> => {
     const opened =
       officialSchoolIds.length > 0
-        ? await openListed(tx, { input, mayJoin })
-        : { joinedIds: [], schoolId: await openTyped(tx, input), status: "opened" as const };
+        ? await openListed(tx, { input, joining, staffId: staff.userId })
+        : { schoolId: await openTyped(tx, input), status: "opened" as const };
 
     if (requestId && opened.status === "opened") {
       await tx.organizationContract.updateMany({
@@ -255,12 +291,4 @@ export async function openSchoolCustomer({
 
     return opened;
   });
-
-  if (result.status !== "opened") {
-    return result;
-  }
-
-  const { joinedIds, schoolId } = result;
-  await tellJoined({ joinedIds, networkId: schoolId });
-  return { schoolId, status: "opened" };
 }

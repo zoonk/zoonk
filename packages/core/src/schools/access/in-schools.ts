@@ -101,3 +101,23 @@ export function openSchools<T>(
 export function inSchools<T>(reach: Reach, run: (db: SchoolsDb) => Promise<T>): Promise<T> {
   return openTransaction({ reach, writes: Boolean(reach.change) }, run);
 }
+
+/**
+ * The first rows of a school made in this same transaction, which has nobody to check yet. It's a practice
+ * space, whatever is written. The ordinary connection's rights come back after.
+ */
+export async function setUpNewSchool(
+  { id, tx }: { id: string; tx: TransactionClient },
+  run: (db: SchoolsDb) => Promise<void>,
+): Promise<void> {
+  await tx.$executeRaw`
+    SELECT set_config('app.school_ids', ${[id]}::uuid[]::text, true),
+      set_config('app.school_id', ${id}, true), set_config('app.keeps_records', 'off', true),
+      set_config('role', 'zoonk_schools', true)`;
+
+  await run(tx);
+
+  await tx.$executeRaw`
+    SELECT set_config('role', 'none', true), set_config('app.school_id', '', true),
+      set_config('app.school_ids', '{}', true)`;
+}
