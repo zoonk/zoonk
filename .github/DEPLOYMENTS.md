@@ -62,7 +62,7 @@ App settings and service credentials are scoped to the deployment environment. T
 
 ### Protected API requests
 
-Preview and staging use Vercel Standard Protection and Trusted Sources rules allowing main/admin/sites/teams to call the API in the same environment, and the API, main and admin to call sites, whose cache they expire. Server requests attach their short-lived OIDC token in `x-vercel-trusted-oidc-idp-token`. Zoonk's own user authentication and authorization still apply.
+Preview and staging use Vercel Standard Protection and Trusted Sources rules allowing main/admin/sites/teams to call the API in the same environment, and the API, main and admin to call sites and teams, whose caches they expire. Server requests attach their short-lived OIDC token in `x-vercel-trusted-oidc-idp-token`. Zoonk's own user authentication and authorization still apply.
 
 Main's browser API calls use its same-origin `/v1` proxy when Vercel's built-in `NEXT_PUBLIC_VERCEL_ENV` is `preview`. Custom environments, including staging, also report `preview`; `NEXT_PUBLIC_VERCEL_TARGET_ENV` identifies their custom name. Vercel supplies these variables automatically with system environment variables exposed. The proxy preserves paths, queries, bodies, streams, and application bearer headers while adding platform authentication on the server. It removes ambient browser cookies and rejects unsafe requests from other origins. `/v1/auth` is excluded; central login and provider callbacks remain on the API host.
 

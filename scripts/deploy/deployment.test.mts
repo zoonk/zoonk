@@ -423,6 +423,7 @@ describe("preview course cache access", () => {
     expect(sites).toMatchObject({
       NEXT_PUBLIC_APP_DOMAIN: "",
       SITES_APP_URL: "https://zoonk-sites-pr-42-zoonk.vercel.app",
+      TEAMS_APP_URL: "https://zoonk-teams-pr-42-zoonk.vercel.app",
     });
 
     expect(admin).not.toHaveProperty("NEWSLETTER_SIGNUP_SECRET");
