@@ -16,6 +16,11 @@ const FORBIDDEN = 403;
 /** What a site answers when it wants a person: the page may be there, and a script can't tell. */
 const WANTS_A_PERSON: ReadonlySet<number | undefined> = new Set([ACCEPTED, FORBIDDEN]);
 
+function getSite(url: string) {
+  return new URL(url).hostname.replace(/^www\./u, "");
+}
+
+/** A site that sends scripts elsewhere, such as to a captcha, hasn't shown the page. */
 async function requestPage(url: string, userAgent: string) {
   const { data: response, error } = await safeAsync(() =>
     fetch(url, {
@@ -26,7 +31,9 @@ async function requestPage(url: string, userAgent: string) {
 
   await response?.body?.cancel();
 
-  return { error, status: response?.status };
+  const isAnotherSite = response?.redirected === true && getSite(response.url) !== getSite(url);
+
+  return { error, status: isAnotherSite ? FORBIDDEN : response?.status };
 }
 
 async function openPage(url: string) {
