@@ -14,6 +14,7 @@ import { missedAnswer, rightAnswer, shownPreviewStep } from "./preview-answers";
 import { type PreviewState } from "./preview-catalog";
 import { PREVIEW_LEARNER_ID, localAdapters } from "./preview-lesson";
 import { PreviewLink } from "./preview-link";
+import { VisitChoicesProvider } from "./visit-choices";
 
 const ROUTES = {
   exit: "/",
@@ -139,19 +140,21 @@ export function PlayerPreview({
   const visible = { ...lesson, steps: lesson.steps.map(shownPreviewStep) };
 
   return (
-    <SpeechPlayerProvider voice={null}>
-      <LessonPlayerProvider
-        adapters={adapters}
-        firstAnswer={firstAnswer}
-        key={`${lesson.id}:${state}`}
-        lesson={visible}
-        linkComponent={PreviewLink}
-        routes={ROUTES}
-        viewer={{ learnerId: PREVIEW_LEARNER_ID }}
-      >
-        <PreviewAction action="check" enabled={checks && first.kind !== "hook"} />
-        <LessonPlayerShell />
-      </LessonPlayerProvider>
-    </SpeechPlayerProvider>
+    <VisitChoicesProvider>
+      <SpeechPlayerProvider voice={null}>
+        <LessonPlayerProvider
+          adapters={adapters}
+          firstAnswer={firstAnswer}
+          key={`${lesson.id}:${state}`}
+          lesson={visible}
+          linkComponent={PreviewLink}
+          routes={ROUTES}
+          viewer={{ learnerId: PREVIEW_LEARNER_ID }}
+        >
+          <PreviewAction action="check" enabled={checks && first.kind !== "hook"} />
+          <LessonPlayerShell />
+        </LessonPlayerProvider>
+      </SpeechPlayerProvider>
+    </VisitChoicesProvider>
   );
 }

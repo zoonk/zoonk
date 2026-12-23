@@ -5,7 +5,7 @@ import { usePreloadBaseMaps } from "@zoonk/learn/maps/base-map-store";
 import { usePreloadMath } from "@zoonk/learn/rich-text/use-preload-math";
 import { type Recording } from "@zoonk/learn/speech/use-voice-recorder";
 import { type ScriptChoice } from "@zoonk/utils/reading-script";
-import { useEffectEvent, useLayoutEffect, useMemo, useReducer, useState } from "react";
+import { use, useEffectEvent, useLayoutEffect, useMemo, useReducer, useState } from "react";
 import { useSavedSwitch } from "../_utils/use-saved-switch";
 import { useDeferredPractice } from "../activities/speak/use-practice";
 import { type PlayerLinkComponent } from "../player-context";
@@ -39,7 +39,7 @@ import { useLessonPlayerActions } from "./use-lesson-player-actions";
 import { usePageLifecycle } from "./use-page-lifecycle";
 import { usePracticeReplay } from "./use-practice-replay";
 import { usePreloadActivityCanvases } from "./use-preload-activity-canvases";
-import { CANT_WRITE_TODAY, isChosenToday } from "./use-today-choice";
+import { CANT_WRITE_TODAY, KeptChoicesContext, isChosenToday } from "./use-today-choice";
 
 function getOptionIds(step: PlayableLibraryStep): string[] {
   if (step.kind === "check") {
@@ -236,8 +236,10 @@ export function LessonPlayerProvider({
 
   usePageLifecycle({ onBack: recoverPlaces });
 
+  const kept = use(KeptChoicesContext);
+
   const onOpen = useEffectEvent(() => {
-    if (isChosenToday(CANT_WRITE_TODAY)) {
+    if (isChosenToday(CANT_WRITE_TODAY, kept)) {
       dispatch({ opening: true, type: "skipWriting" });
     }
 
