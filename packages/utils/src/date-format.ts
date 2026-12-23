@@ -127,6 +127,9 @@ export function formatIsoDate({
   return getDateFormatter(locale, getIsoDateOptions(date)).format(isoDateToUtc(date.isoDate));
 }
 
+/** Around a range's dash, Node writes a thin space and browsers may not, which breaks hydration. */
+const THIN_SPACE = "\u2009";
+
 export function formatIsoDateRange({
   locale,
   ...range
@@ -137,10 +140,9 @@ export function formatIsoDateRange({
   today: string;
   year?: "always";
 }): string {
-  return getDateFormatter(locale, getIsoRangeOptions(range)).formatRange(
-    isoDateToUtc(range.start),
-    isoDateToUtc(range.end),
-  );
+  return getDateFormatter(locale, getIsoRangeOptions(range))
+    .formatRange(isoDateToUtc(range.start), isoDateToUtc(range.end))
+    .replaceAll(THIN_SPACE, " ");
 }
 
 /** The same date in its parts, for a screen that sets one of them apart (a big month, a small year). */

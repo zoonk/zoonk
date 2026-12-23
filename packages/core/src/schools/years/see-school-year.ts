@@ -1,10 +1,13 @@
 import "server-only";
+import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
 import { buildCalendar } from "../places/calendar";
+import { matchTermChoice } from "../places/open-year";
 import { type Localized, cycleSchema, localizedSchema } from "../places/place-schema";
+import { countTerms, getWords } from "../places/place-words";
 import { ruleFor } from "../places/rule-for";
 import { type YearRules, schoolDaySchema } from "../places/year-schema";
 import { findSchoolPlace } from "../schools/school-place";
@@ -38,6 +41,8 @@ export const listSchoolYears = defineSchoolRead({
 const countSchema = z.object({
   daysToMakeUp: z.number(),
   have: z.number(),
+  /** The place's law asks for it, and not the school itself. */
+  isLaw: z.boolean(),
   need: z.number(),
   unit: z.enum(["days", "hours", "minutes", "sessions"]),
 });
@@ -66,7 +71,10 @@ function toCalendar({ grade, rules }: { grade: string; rules: YearRules }): Stag
 
   return {
     classDays: days.filter(({ kind }) => kind === "class" || kind === "make-up").length,
-    counts: countSchoolYear({ grade, rules }),
+    counts: countSchoolYear({ grade, rules }).map(({ source, ...count }) => ({
+      ...count,
+      isLaw: source !== null,
+    })),
     days,
     minutesADay: ruleFor({ grade, rules: rules.dayLength, stages: rules.stages })?.minutes ?? null,
   };
@@ -105,7 +113,11 @@ function listCalendars(rules: YearRules): z.infer<typeof calendarSchema>[] {
 /** A year at a glance, with what the law asks counted for each stage. */
 export const seeSchoolYear = defineSchoolRead({
   area: "classes",
-  input: z.strictObject({ yearId: uuidSchema() }),
+  input: z.strictObject({
+    /** For the place's own words, such as "2 semesters". */
+    language: z.string().min(2).default(DEFAULT_LOCALE),
+    yearId: uuidSchema(),
+  }),
   name: "seeSchoolYear",
   output: z.object({
     calendars: z.array(calendarSchema),
@@ -115,6 +127,8 @@ export const seeSchoolYear = defineSchoolRead({
     languages: z.array(z.string()),
     name: z.string(),
     ownDays: z.array(schoolDaySchema),
+    /** The ways this place splits a year, and the one this year uses. */
+    splits: z.array(z.object({ isUsed: z.boolean(), key: z.string(), name: z.string() })),
     stages: z.array(z.object({ key: z.string(), name: localizedSchema })),
     starts: z.string(),
     state: stateSchema,
@@ -124,9 +138,10 @@ export const seeSchoolYear = defineSchoolRead({
     /** Holidays whose date this place hasn't announced yet. */
     undated: z.array(z.object({ key: z.string(), name: localizedSchema })),
   }),
-  run: async ({ db, school, target }) => {
+  run: async ({ db, school, target }, { language }) => {
     const { id, name, rules, state } = await readYear(db, target.id);
     const place = findSchoolPlace(school);
+    const used = matchTermChoice({ place, rules });
 
     return {
       calendars: listCalendars(rules),
@@ -136,6 +151,15 @@ export const seeSchoolYear = defineSchoolRead({
       languages: rules.languages,
       name,
       ownDays: rules.days.toSorted((a, b) => a.date.localeCompare(b.date)),
+      splits: place.terms.map((choice) => ({
+        isUsed: choice.key === used?.key,
+        key: choice.key,
+        name: countTerms({
+          count: choice.count,
+          language,
+          words: getWords({ language, place: { terms: [choice], words: place.words } }),
+        }),
+      })),
       stages: rules.stages,
       starts: rules.starts,
       state,

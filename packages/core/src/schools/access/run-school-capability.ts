@@ -56,6 +56,22 @@ export async function askSchool<
   return typed(capability, await runRead({ capability, reader, sent }));
 }
 
+/** The same read for an action, which asks once and keeps nothing: what a change would do, before it's made. */
+export async function askSchoolNow<
+  Area extends Exclude<SchoolArea, PrivateArea>,
+  Input extends z.ZodObject,
+  Output extends z.ZodType,
+>(
+  capability: Readable<Area, Input, Output>,
+  sent: z.input<Input>,
+): Promise<SchoolAnswer<z.output<Output>>> {
+  const reader = await readSchoolReader();
+
+  return reader
+    ? typed(capability, await runRead({ capability, reader, sent }))
+    : { status: "signedOut" };
+}
+
 /**
  * Opens what few may read: health, support, custody, who asked for someone. Every opening is in the
  * history, so it's called from an action the person took, never from a page that may be fetched ahead.

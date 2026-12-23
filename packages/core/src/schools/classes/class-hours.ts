@@ -1,8 +1,9 @@
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
+import { formatTimeOfDay } from "@zoonk/utils/date-format";
 import { type z } from "zod";
 import { type classMeetsSchema } from "../day/class-meets";
 import { type Cycle } from "../places/place-schema";
-import { type HourToken, readHourTokens } from "./hour-tokens";
+import { type HourToken, nameWeekday, readHourTokens, toLetter } from "./hour-tokens";
 
 type ClassMeets = z.output<typeof classMeetsSchema>;
 
@@ -138,4 +139,61 @@ export function getUsualMinutes(meets: ClassMeets): number {
   });
 
   return ends - starts;
+}
+
+const isEnglish = (language: string) => language.split("-", 1)[0] === "en";
+
+/** English says 1:30 PM. Everywhere else a day's hours are written up to 24, which every reader knows. */
+function writeTime({ language, time }: { language: string; time: string }): string {
+  return isEnglish(language) ? formatTimeOfDay({ locale: language, time }) : time;
+}
+
+function writeDay({
+  cycle,
+  day,
+  language,
+}: {
+  cycle: Cycle;
+  day: number;
+  language: string;
+}): string {
+  if (cycle.by === "classDay") {
+    return toLetter(day);
+  }
+
+  const name = nameWeekday({ day: ((day - 1) % DAYS_PER_WEEK) + 1, language });
+  return cycle.weeks > 1 ? `${name} ${toLetter(Math.ceil(day / DAYS_PER_WEEK))}` : name;
+}
+
+/** Hours back as they're typed, so what a person edits is what `readHours` reads: "Mon, Wed 9:00 AM–9:50 AM". */
+export function writeHours({
+  cycle,
+  language,
+  meets,
+}: {
+  cycle: Cycle;
+  language: string;
+  meets: ClassMeets;
+}): string {
+  const alike = Map.groupBy(meets, ({ ends, starts }) => `${starts} ${ends}`);
+
+  return [...alike.values()]
+    .flatMap((group) => {
+      const [first] = group;
+      const days = group.map(({ day }) => writeDay({ cycle, day, language }));
+
+      return first
+        ? [
+            `${days.join(", ")} ${writeTime({ language, time: first.starts })}–${writeTime({ language, time: first.ends })}`,
+          ]
+        : [];
+    })
+    .join("; ");
+}
+
+/** Whether two subjects meet at one time on some day of the cycle. */
+export function overlap(a: ClassMeets, b: ClassMeets): boolean {
+  return a.some((one) =>
+    b.some((two) => one.day === two.day && one.starts < two.ends && two.starts < one.ends),
+  );
 }

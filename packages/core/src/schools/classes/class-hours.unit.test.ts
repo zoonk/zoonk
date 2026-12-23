@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type Cycle } from "../places/place-schema";
-import { readHours } from "./class-hours";
+import { readHours, writeHours } from "./class-hours";
 
 const WEEKLY: Cycle = { by: "week", weeks: 1 };
 const TWO_WEEKS: Cycle = { by: "week", weeks: 2 };
@@ -64,6 +64,31 @@ describe("hours typed the way a school says them", () => {
       "8 11:00-11:50",
     ]);
   });
+
+  it.each(["en", "pt", "es", "fr", "de", "it", "pl", "tr", "ja", "ko"])(
+    "%s: reads back what it writes",
+    (language) => {
+      const nine = { ends: "09:50", starts: "09:00" };
+      const late = { ends: "14:20", starts: "13:30" };
+
+      const cycles = [
+        [WEEKLY, [1, 3, 5]],
+        [TWO_WEEKS, [1, 9, 12]],
+        [AB, [1, 2]],
+      ] as const;
+
+      for (const [cycle, days] of cycles) {
+        const meets = days.map((day, index) => ({ day, ...(index === 0 ? nine : late) }));
+        const text = writeHours({ cycle, language, meets });
+
+        expect({ text, ...readHours({ cycle, language, text }) }).toStrictEqual({
+          meets,
+          text,
+          unread: [],
+        });
+      }
+    },
+  );
 
   it("says what it couldn't read instead of guessing", () => {
     expect(show("en", "Mon at 9, after lunch Tue")).toStrictEqual([

@@ -11,6 +11,7 @@ import {
 import { listClasses } from "./classes/list-classes";
 import { makeClass } from "./classes/make-class";
 import { seeClassSetup } from "./classes/see-class-setup";
+import { seeNewClass } from "./classes/see-new-class";
 import { listTeachers, setClassTeacher, setSubjectTeacher } from "./classes/teachers";
 import { listCourseGrades } from "./courses/course-shelf";
 import {
@@ -39,7 +40,12 @@ import { changeGrading, previewGrading, seeGrading } from "./settings/grading";
 import { addSchoolDays, removeSchoolDays, setHolidayDate } from "./years/change-days";
 import { setDayLength, setSchoolCycle, setYearDates, splitYear } from "./years/change-year";
 import { makeNextYear, seeNextYear } from "./years/next-year";
-import { closeSchoolYear, dropDraftYear, openSchoolYear } from "./years/open-and-close";
+import {
+  closeSchoolYear,
+  dropDraftYear,
+  openSchoolYear,
+  startSchoolYear,
+} from "./years/open-and-close";
 import { listSchoolYears, seeSchoolYear } from "./years/see-school-year";
 
 /**
@@ -69,6 +75,7 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   listClasses,
   makeClass,
   seeClassSetup,
+  seeNewClass,
   listTeachers,
   setClassTeacher,
   setSubjectTeacher,
@@ -99,6 +106,7 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   closeSchoolYear,
   dropDraftYear,
   openSchoolYear,
+  startSchoolYear,
   listSchoolYears,
   seeSchoolYear,
 ];

@@ -4,6 +4,7 @@ import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
+import { makeFirstYear } from "./first-year";
 import { type SavedYear, holdYear } from "./saved-year";
 
 const input = z.strictObject({ yearId: uuidSchema() });
@@ -13,6 +14,20 @@ const EVERY_AREA = ["attendance", "marks", "people", "results", "teaching"] as c
 async function setState(db: SchoolsDb, { id, state }: Pick<SavedYear, "id" | "state">) {
   await db.schoolYear.update({ data: { state }, where: { id } });
 }
+
+/** The first year of a school that has none, by its place's own rules. */
+export const startSchoolYear = defineSchoolChange({
+  alsoChanges: EVERY_AREA,
+  area: "classes",
+  input: z.strictObject({ schoolId: uuidSchema() }),
+  name: "startSchoolYear",
+  output: z.object({ yearId: z.string() }),
+  run: async ({ db, now, school }) => {
+    const yearId = await makeFirstYear({ db, now, school });
+    return { after: { yearId }, before: null, output: { yearId } };
+  },
+  target: ({ schoolId }) => ({ school: schoolId }),
+});
 
 /** Turns the draft into the year everyone works in. */
 export const openSchoolYear = defineSchoolChange({

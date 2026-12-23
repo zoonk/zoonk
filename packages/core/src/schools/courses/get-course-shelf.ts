@@ -1,14 +1,29 @@
 import "server-only";
 import { DEFAULT_LOCALE, getContentLocale } from "@zoonk/utils/locale";
 import {
+  type OtherCourse,
   listOfficialCourses,
   listOtherCourses,
   readsWholeCatalog,
 } from "../../courses/school-courses";
 import { askSchool } from "../access/run-school-capability";
+import { type SchoolAnswer } from "../access/school-answer";
 import { toCourseSubject } from "../classes/class-shape";
 import { getSharedCurricula } from "../curricula/shared-curricula";
+import { type Localized } from "../places/place-schema";
 import { type ShelfClass, listCourseGrades } from "./course-shelf";
+
+type Named = { key: string; name: Localized };
+
+type Shelf = {
+  classes: { id: string; name: string }[];
+  /** Null for someone with no classes yet. */
+  grade: string | null;
+  grades: Named[];
+  languages: string[];
+  official: (Named & { classes: HasCourse[]; courseId: string | null; items: number })[];
+  others: (OtherCourse & { classes: HasCourse[] })[];
+};
 
 type HasCourse = { classId: string; has: boolean };
 
@@ -33,7 +48,13 @@ function listHas({
 }
 
 /** The courses that fit one grade: the ones its official curriculum asks for, then Zoonk's own. */
-export async function getCourseShelf({ grade, schoolId }: { grade?: string; schoolId: string }) {
+export async function getCourseShelf({
+  grade,
+  schoolId,
+}: {
+  grade?: string;
+  schoolId: string;
+}): Promise<SchoolAnswer<Shelf>> {
   "use cache: private";
 
   const answer = await askSchool(listCourseGrades, { schoolId });

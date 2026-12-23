@@ -161,6 +161,7 @@ const YEAR_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   seeCurricula: everywhere(SETTINGS_READERS, ({ yearId }) => ({ yearId })),
   seeGrading: everywhere(SETTINGS_READERS, ({ yearId }) => ({ yearId })),
+  seeNewClass: everywhere(SCHOOL_READERS, ({ schoolId }) => ({ schoolId })),
   seeNextYear: everywhere(SCHOOL_READERS, ({ yearId }) => ({ yearId })),
   seeSchoolTools: everywhere(SETTINGS_READERS, ({ schoolId }) => ({ schoolId })),
   seeSchoolYear: everywhere(SCHOOL_READERS, ({ yearId }) => ({ yearId })),
@@ -208,6 +209,7 @@ const YEAR_CASES: Partial<Record<string, CapabilityCase>> = {
     };
   }),
   splitYear: everywhere(CLASS_KEEPERS, ({ yearId }) => ({ into: "quarter", yearId })),
+  startSchoolYear: everywhere(CLASS_KEEPERS, ({ schoolId }) => ({ schoolId })),
   switchSchoolTool: everywhere(PRINCIPAL, ({ schoolId }) => ({
     on: true,
     schoolId,

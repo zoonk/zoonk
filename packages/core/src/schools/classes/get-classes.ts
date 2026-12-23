@@ -9,6 +9,7 @@ import {
 import { getSubjectCourse } from "./class-shape";
 import { type ListedSubject, listClasses } from "./list-classes";
 import { seeClassSetup } from "./see-class-setup";
+import { seeNewClass } from "./see-new-class";
 import { listTeachers } from "./teachers";
 
 /** How many items a subject has in the grades of its class, from what each grade follows. */
@@ -102,4 +103,10 @@ export async function getTeachers({ schoolId }: { schoolId: string }) {
   "use cache: private";
 
   return askSchool(listTeachers, { schoolId });
+}
+
+export async function getNewClass({ schoolId }: { schoolId: string }) {
+  "use cache: private";
+
+  return askSchool(seeNewClass, { schoolId });
 }

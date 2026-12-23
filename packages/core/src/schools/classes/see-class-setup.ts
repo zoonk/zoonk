@@ -3,17 +3,24 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
+import { curriculumCountSchema } from "../curricula/curriculum-count";
+import { listFrameworks } from "../curricula/shared-curricula";
 import { classMeetsSchema } from "../day/class-meets";
 import { findCurriculum } from "../places/curricula-for";
 import { cycleSchema, localizedSchema } from "../places/place-schema";
 import { readYear } from "../years/saved-year";
+import { overlap } from "./class-hours";
 import { roomSchema, shiftSchema, subjectGradesSchema } from "./class-shape";
 import { listSubjectKeys, takesTypedNames } from "./make-class";
 import { openRole, teacherSchema } from "./teachers";
 
+type Meets = z.output<typeof classMeetsSchema>;
+
 const named = z.object({ key: z.string(), name: localizedSchema });
 
 const setupSubjectSchema = z.object({
+  /** Another class its teacher has at one of its hours. */
+  clash: z.object({ className: z.string() }).nullable(),
   /** Null in a grade that follows no official curriculum. */
   grades: z.array(
     z.object({
@@ -42,10 +49,18 @@ export const seeClassSetup = defineSchoolRead({
     gradeKeys: z.array(z.string()),
     grades: z.array(named),
     id: z.string(),
+    /** A teacher alone has no other teachers to pick from. */
+    isAlone: z.boolean(),
     languages: z.array(z.string()),
     name: z.string(),
     /** The school's own curricula. */
-    own: z.array(z.object({ name: z.string(), publisherId: z.string() })),
+    own: z.array(
+      z.object({
+        counts: z.array(curriculumCountSchema),
+        name: z.string(),
+        publisherId: z.string(),
+      }),
+    ),
     /** Its school's place, whose official curricula it could follow. */
     place: z.string(),
     room: roomSchema,
@@ -91,6 +106,36 @@ export const seeClassSetup = defineSchoolRead({
       where: { id: target.id },
     });
 
+    const teachers = new Set(
+      [...row.roles, ...row.subjects.flatMap(({ roles }) => roles)].map(({ person }) => person.id),
+    );
+
+    const elsewhere = await db.classSubject.findMany({
+      select: {
+        meets: true,
+        roles: { select: { personId: true }, where: teacher.where },
+        schoolClass: {
+          select: { name: true, roles: { select: { personId: true }, where: teacher.where } },
+        },
+      },
+      where: { classId: { not: row.id }, schoolClass: { yearId: row.yearId } },
+    });
+
+    const findClash = ({ meets, teacherId }: { meets: Meets; teacherId: string | undefined }) => {
+      const other = elsewhere.find(
+        (one) =>
+          teacherId !== undefined &&
+          teachers.has(teacherId) &&
+          // Who has the whole class has every subject that names nobody else.
+          (one.roles.length > 0 ? one.roles : one.schoolClass.roles).some(
+            ({ personId }) => personId === teacherId,
+          ) &&
+          overlap(meets, classMeetsSchema.parse(one.meets)),
+      );
+
+      return other ? { className: other.schoolClass.name } : null;
+    };
+
     const { rules, ...year } = await readYear(db, row.yearId);
     const today = day.toISOString().slice(0, 10);
     const order = rules.subjects.map(({ key }) => key);
@@ -103,13 +148,10 @@ export const seeClassSetup = defineSchoolRead({
       gradeKeys: row.gradeKeys,
       grades: rules.stages.flatMap(({ grades }) => grades),
       id: row.id,
+      isAlone: school.kind === "solo",
       languages: rules.languages,
       name: row.name,
-      own: await db.curriculumFramework.findMany({
-        orderBy: { name: "asc" },
-        select: { name: true, publisherId: true },
-        where: { schoolId: school.id },
-      }),
+      own: await listFrameworks(db, { schoolId: school.id }),
       place: school.place,
       room: roomSchema.parse(row.room),
       schoolId: school.id,
@@ -119,8 +161,10 @@ export const seeClassSetup = defineSchoolRead({
         .toSorted((a, b) => order.indexOf(a.subjectKey) - order.indexOf(b.subjectKey))
         .map(({ grades, id, meets, roles, subjectKey }) => {
           const own = subjectGradesSchema.parse(grades);
+          const times = classMeetsSchema.parse(meets);
 
           return {
+            clash: findClash({ meets: times, teacherId: (roles[0] ?? row.roles[0])?.person.id }),
             grades: row.gradeKeys.map((grade) => {
               const set = own.find((one) => one.grade === grade);
 
@@ -135,7 +179,7 @@ export const seeClassSetup = defineSchoolRead({
             }),
             id,
             key: subjectKey,
-            meets: classMeetsSchema.parse(meets),
+            meets: times,
             teacher: roles[0]?.person ?? null,
           };
         }),

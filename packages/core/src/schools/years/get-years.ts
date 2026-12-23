@@ -9,10 +9,10 @@ export async function getSchoolYears({ schoolId }: { schoolId: string }) {
   return askSchool(listSchoolYears, { schoolId });
 }
 
-export async function getSchoolYear({ yearId }: { yearId: string }) {
+export async function getSchoolYear({ language, yearId }: { language: string; yearId: string }) {
   "use cache: private";
 
-  return askSchool(seeSchoolYear, { yearId });
+  return askSchool(seeSchoolYear, { language, yearId });
 }
 
 export async function getNextYear({ yearId }: { yearId: string }) {

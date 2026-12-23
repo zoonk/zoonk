@@ -5,6 +5,7 @@ import { type ReadyRole } from "../access/roles";
 import { workInSchool } from "../access/work-in-school";
 import { openYear } from "../places/open-year";
 import { type SchoolChanges } from "../places/place-schema";
+import { followPlaceCurricula } from "../years/place-curricula";
 import { nameYear } from "../years/saved-year";
 import {
   type SeededClass,
@@ -191,7 +192,7 @@ export async function writeSchool(seeded: SeededSchool): Promise<string> {
           endsOn: new Date(rules.ends),
           id: yearId,
           name: nameYear(rules),
-          rules,
+          rules: await followPlaceCurricula(db, rules),
           startsOn: new Date(rules.starts),
           state: "open",
         },

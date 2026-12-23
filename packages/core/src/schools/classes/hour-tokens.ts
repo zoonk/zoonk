@@ -58,6 +58,18 @@ const WORD = /^(?:\p{L}|\p{M}|-(?=\p{L}))+\.?|^./u;
 const TIME =
   /^(?<hour>\d{1,2})(?:(?:[:.h時시]\s?(?<minute>\d{2})?(?:分|분|min)?)|(?=\s*[ap]\.?\s?m)|(?!\d))(?:\s*(?<half>[ap])\.?\s?m\b\.?)?/iu;
 
+/** "A" for 1, as schools name the days or weeks that take turns. */
+export function toLetter(place: number): string {
+  return String.fromCodePoint(FIRST_LETTER + place - 1).toUpperCase();
+}
+
+/** A weekday from Monday, 1, in its short form. */
+export function nameWeekday({ day, language }: { day: number; language: string }): string {
+  return new Intl.DateTimeFormat(language, { timeZone: "UTC", weekday: "short" }).format(
+    A_MONDAY + (day - 1) * MS_PER_DAY,
+  );
+}
+
 function nameDays(language: string): Map<string, number> {
   const names = [language, "en"].flatMap((locale) =>
     (["long", "short"] as const).flatMap((weekday) => {

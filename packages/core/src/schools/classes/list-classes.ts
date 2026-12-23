@@ -116,7 +116,8 @@ export const listClasses = defineSchoolList({
       return nothing;
     }
 
-    const mine = { some: { ...openRole(now), personId: { in: [...personIds] } } };
+    const mine = { ...openRole(now), personId: { in: [...personIds] } };
+    const isMe = (personId: string) => personIds.includes(personId);
 
     const rows = await reach.schoolClass.findMany({
       orderBy: { name: "asc" },
@@ -136,12 +137,12 @@ export const listClasses = defineSchoolList({
         gradeKeys: true,
         id: true,
         name: true,
-        roles: { select: { id: true }, where: { ...mine.some, reach: "schoolClass" } },
+        roles: { select: { id: true }, where: { ...mine, reach: "schoolClass" } },
         subjects: {
           select: {
             grades: true,
             id: true,
-            roles: { select: { id: true }, where: mine.some },
+            roles: { select: { personId: true }, where: openRole(now) },
             subjectKey: true,
           },
         },
@@ -174,7 +175,10 @@ export const listClasses = defineSchoolList({
           }),
           id: subject.id,
           // A class's own teacher has every subject that names nobody else.
-          isMine: school.kind === "solo" || subject.roles.length > 0 || roles.length > 0,
+          isMine:
+            school.kind === "solo" ||
+            subject.roles.some(({ personId }) => isMe(personId)) ||
+            (roles.length > 0 && subject.roles.length === 0),
           key: subject.subjectKey,
         };
       }),

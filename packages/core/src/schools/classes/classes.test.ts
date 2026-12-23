@@ -2,9 +2,9 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { signInToSchool } from "../_test-utils/sign-in";
-import { getMyAccess } from "../access/my-access";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { giveCourseToClass, giveCourseToGrade, takeCourseFromGrade } from "../courses/give-course";
+import { getMyAreas } from "../schools/my-schools";
 import { switchSchoolTool } from "../settings/change-tools";
 import { changeClass, removeClassSubject } from "./change-class";
 import { listClasses } from "./list-classes";
@@ -214,19 +214,17 @@ describe("classes", () => {
     const school = await makeOneSchool({ classes: CLASSES });
     const { schoolId } = school;
 
-    await expect(getMyAccess({ schoolId })).resolves.toMatchObject({
-      attendance: { can: "change", everywhere: true },
-    });
+    await expect(getMyAreas({ schoolId })).resolves.toMatchObject({ attendance: "change" });
 
     await changeSchool(switchSchoolTool, { on: false, schoolId, tool: "attendance" });
-    const access = await getMyAccess({ schoolId });
+    const areas = await getMyAreas({ schoolId });
 
-    expect(access.attendance).toBeUndefined();
-    expect(access.marks).toStrictEqual({ can: "change", everywhere: true });
+    expect(areas.attendance).toBeUndefined();
+    expect(areas.marks).toBe("change");
 
     await changeSchool(switchSchoolTool, { on: true, schoolId, tool: "attendance" });
 
-    await expect(getMyAccess({ schoolId })).resolves.toHaveProperty("attendance");
+    await expect(getMyAreas({ schoolId })).resolves.toHaveProperty("attendance");
   });
 
   it("takes out a subject nobody teaches, and never one with a teacher", async () => {

@@ -39,7 +39,11 @@ export const POST = withApiErrorBoundary("/staff/curricula", async (request: Req
       return NextResponse.json({
         runId: await startOnce(loadCurriculaWorkflow, [target], getCurriculaToken(target)),
       });
-    default:
+    case "forbidden":
+    case "missingScope":
+    case "unauthorized":
       return loginRefusal(result.status);
+    default:
+      return result satisfies never;
   }
 });

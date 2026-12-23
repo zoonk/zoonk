@@ -9,7 +9,7 @@ import { localizedSchema } from "../places/place-schema";
 import { type YearRules } from "../places/year-schema";
 import { findSchoolPlace } from "../schools/school-place";
 import { copyClasses, inAtTheEnd } from "./copy-classes";
-import { findNextClass } from "./move-up";
+import { findNextClass, listNextClasses } from "./move-up";
 import { followPlaceCurricula } from "./place-curricula";
 import { holdYear, nameYear, readYear } from "./saved-year";
 
@@ -61,6 +61,8 @@ const studentSchema = z.object({
 });
 
 const groupSchema = z.object({
+  /** The classes it can go to. */
+  choices: z.array(z.string()),
   classId: z.string(),
   className: z.string(),
   gradeKey: z.string(),
@@ -113,7 +115,10 @@ export const seeNextYear = defineSchoolRead({
       [...Map.groupBy(from.enrollments, ({ gradeKey }) => gradeKey)].map(([gradeKey, students]) => {
         const next = findNextClass({ classes, from, grade: gradeKey, stages: year.rules.stages });
 
+        const choices = listNextClasses({ classes, grade: gradeKey, stages: year.rules.stages });
+
         return {
+          choices: choices.map(({ id }) => id),
           classId: from.id,
           className: from.name,
           gradeKey,

@@ -24,6 +24,20 @@ function getLetter(name: string): string {
     .trim();
 }
 
+/** The classes that have the next grade, for whoever has to say which. */
+export function listNextClasses({
+  classes,
+  grade,
+  stages,
+}: {
+  classes: readonly ClassToMove[];
+  grade: string;
+  stages: Stage[];
+}): ClassToMove[] {
+  const next = getNextGrade({ grade, stages });
+  return next === null ? [] : classes.filter(({ gradeKeys }) => gradeKeys.includes(next));
+}
+
 /**
  * The class a group goes to next year: the one with its letter in the next grade, the same one where grades
  * sit together, or the only one there is. "unclear" is the office's to say, and null is the school's last
@@ -41,7 +55,7 @@ export function findNextClass({
   stages: Stage[];
 }): { classId: string; gradeKey: string } | "unclear" | null {
   const next = getNextGrade({ grade, stages });
-  const choices = next === null ? [] : classes.filter(({ gradeKeys }) => gradeKeys.includes(next));
+  const choices = listNextClasses({ classes, grade, stages });
   const [only] = choices;
 
   if (next === null || !only) {
