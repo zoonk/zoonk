@@ -9,6 +9,7 @@ import { type LessonStepCheckResult } from "../../lesson-player/contract";
 import { type SchoolsDb } from "../access/in-schools";
 import { workInSchool } from "../access/work-in-school";
 import { loadScreen } from "../work/answer-lesson";
+import { holdWork } from "../work/hold-work";
 import { readLessonAnswer } from "../work/lesson-answers";
 import { decideAnswer } from "../work/record-answers";
 import { readSavedAnswer } from "../work/saved-answer";
@@ -36,7 +37,7 @@ async function claimHelp({
   workId,
 }: Question & { help: Help; schoolId: string }): Promise<WorkAnswer | null> {
   return workInSchool(schoolId, async ({ db }) => {
-    await db.$queryRaw`SELECT id FROM works WHERE id = ${workId}::uuid FOR UPDATE`;
+    await holdWork(db, workId);
 
     const answer = await db.workAnswer.findFirst({
       orderBy: { round: "desc" },
@@ -91,7 +92,7 @@ export function readWaitingAnswer({
       }
 
       const isKept = await workInSchool(schoolId, async ({ db, school }) => {
-        await db.$queryRaw`SELECT id FROM works WHERE id = ${workId}::uuid FOR UPDATE`;
+        await holdWork(db, workId);
         const current = await db.workAnswer.findUnique({ where: { id: row.id } });
 
         // The teacher got to it first, and their word stands.
@@ -155,6 +156,7 @@ export async function explainGivenAnswer({ stepId, workId }: Question): Promise<
       });
 
       await workInSchool(schoolId, async ({ db }) => {
+        await holdWork(db, workId);
         const current = await db.workAnswer.findUniqueOrThrow({ where: { id: row.id } });
         await patchAnswer(db, { answer: current, patch: { explanation: data.explanation } });
       });

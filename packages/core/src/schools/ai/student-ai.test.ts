@@ -12,7 +12,7 @@ import { workInSchool } from "../access/work-in-school";
 import { type AiHelp } from "../places/place-schema";
 import { startLesson } from "../work/play-lesson";
 import { checkStudentAnswer, finishStudentLesson, getStudentLesson } from "../work/student-lesson";
-import { explainGivenAnswer } from "./help-with-answer";
+import { explainGivenAnswer, readWaitingAnswer } from "./help-with-answer";
 import { AI_CONSENT } from "./may-use-ai";
 
 vi.mock("@zoonk/ai/tasks/grading/grade-typed-answer", { spy: true });
@@ -58,6 +58,10 @@ function sayNo(change: { answer?: boolean; withdrawnAt?: Date | null } = {}) {
       where: { personPurpose: { personId, purpose: AI_CONSENT } },
     }),
   );
+}
+
+function setYear(state: "closed" | "open") {
+  return inSchool(({ db }) => db.schoolYear.updateMany({ data: { state } }));
 }
 
 function openClass(openUntil: Date | null) {
@@ -172,6 +176,21 @@ describe("a model hearing about a student", () => {
     await answer(said, { kind: "typedAnswer", text: WORDS });
 
     expect(exits).toStrictEqual([]);
+  });
+
+  it("stops with the year, for an answer already waiting too", async () => {
+    await setHelp("on");
+    const { typedId, workId } = await openLesson();
+    const said = { stepId: typedId, workId };
+    await setHelp("off");
+    await answer(said, { kind: "typedAnswer", text: WORDS });
+    await setHelp("on");
+    await setYear("closed");
+
+    await expect(readWaitingAnswer(said)).resolves.toBeNull();
+    expect(exits).toStrictEqual([]);
+
+    await setYear("open");
   });
 
   it("answers at once when a model may read it, and sends no name", async () => {

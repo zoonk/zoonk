@@ -34,7 +34,7 @@ async function hasClassOpen({
 
 /**
  * Whether a model may hear about this student right now. Decided from what's saved and from today's law,
- * never from what a caller says: off unless the school turned it on for the grade, never past what the
+ * never from what a caller says: off unless the school turned it on for the grade and its year is open, never past what the
  * place allows, not at all once the family said no, and for "with the teacher" only while one has the class
  * open.
  */
@@ -50,7 +50,7 @@ export async function mayUseAi({
   school: SchoolFacts;
 }): Promise<boolean> {
   const enrollment = await db.enrollment.findUnique({
-    include: { schoolClass: { include: { year: { select: { rules: true } } } } },
+    include: { schoolClass: { include: { year: { select: { rules: true, state: true } } } } },
     where: { id: enrollmentId },
   });
 
@@ -60,7 +60,13 @@ export async function mayUseAi({
     return false;
   }
 
-  const { stages } = yearRulesSchema.parse(enrollment.schoolClass.year.rules);
+  const { rules, state } = enrollment.schoolClass.year;
+
+  if (state !== "open") {
+    return false;
+  }
+
+  const { stages } = yearRulesSchema.parse(rules);
 
   const grade = stages
     .flatMap((stage) => stage.grades)

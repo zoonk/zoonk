@@ -12,11 +12,10 @@ export type HeldWork = {
 };
 
 /**
- * One student's try at a lesson, held until the transaction ends: two tabs, a double tap and an answer that
- * arrives with Finish take turns. Null for a work that isn't there or isn't a lesson's. Refused once the
- * year is closed: what it holds is the year's record.
+ * One student's work, held until the transaction ends: two tabs, a double tap and an answer that arrives
+ * with Finish take turns. Refused once the year is closed: what it holds is the year's record.
  */
-export async function holdLessonWork(db: WorkDb, workId: string): Promise<HeldWork | null> {
+export async function holdWork(db: Omit<WorkDb, "workAnswer">, workId: string) {
   await db.$queryRaw`SELECT id FROM works WHERE id = ${workId}::uuid FOR UPDATE`;
   const work = await db.work.findUnique({ where: { id: workId } });
 
@@ -24,17 +23,31 @@ export async function holdLessonWork(db: WorkDb, workId: string): Promise<HeldWo
     return null;
   }
 
-  const assignment = await db.assignment.findUnique({
+  const assignment = await db.assignment.findUniqueOrThrow({
     include: { classSubject: { include: { schoolClass: { include: { year: true } } } } },
     where: { id: work.assignmentId },
   });
 
-  if (!assignment?.lessonId || assignment.lessonVersion === null) {
+  if (assignment.classSubject.schoolClass.year.state !== "open") {
+    return refuse("yearClosed");
+  }
+
+  return { assignment, work };
+}
+
+/** The same for a try at a lesson, with its answers. Null for a work that isn't there or isn't a lesson's. */
+export async function holdLessonWork(db: WorkDb, workId: string): Promise<HeldWork | null> {
+  const held = await holdWork(db, workId);
+
+  if (!held) {
     return null;
   }
 
-  if (assignment.classSubject.schoolClass.year.state !== "open") {
-    return refuse("yearClosed");
+  const { assignment, work } = held;
+  const { id, lessonId, lessonVersion: version } = assignment;
+
+  if (!lessonId || version === null) {
+    return null;
   }
 
   const answers = await db.workAnswer.findMany({
@@ -44,11 +57,7 @@ export async function holdLessonWork(db: WorkDb, workId: string): Promise<HeldWo
 
   return {
     answers,
-    assignment: {
-      id: assignment.id,
-      lessonId: assignment.lessonId,
-      version: assignment.lessonVersion,
-    },
+    assignment: { id, lessonId, version },
     work,
   };
 }
