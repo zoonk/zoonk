@@ -4,6 +4,7 @@ import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { writeSecondTakeInputSchema } from "../library/second-takes/second-take-follow-up";
+import { teamsJobSchema } from "../teams/jobs";
 
 export const FOLLOW_UP_SECRET_HEADER = "x-zoonk-follow-up-secret";
 
@@ -204,6 +205,7 @@ export const followUpSchema = z.discriminatedUnion("kind", [
     input: z.object({ documentId: uuidSchema(), skipUnread: z.boolean().optional() }),
     kind: z.literal("readBrandDocument"),
   }),
+  z.object({ input: teamsJobSchema, kind: z.literal("teams") }),
   z.object({ input: z.object({}), kind: z.literal("endWebPlusBesideStore") }),
   z.object({
     input: z.object({

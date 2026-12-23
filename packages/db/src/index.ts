@@ -125,6 +125,7 @@ export type {
   TeachingChange,
   TeamsAssignment,
   TeamsCompany,
+  TeamsEdition,
   TeamsHistory,
   TeamsNote,
   TeamsOwnPart,
