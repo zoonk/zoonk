@@ -87,7 +87,7 @@ msgstr "IA, para {count, plural, one {# lección nueva} other {# lecciones nueva
 #: src/components/bill-card.tsx
 msgctxt "bill.ELdynw"
 msgid "about {price}"
-msgstr "cerca de {price}"
+msgstr "aproximadamente {price}"
 
 #. On an example bill, beside the month's total.
 #: src/components/bill-card.tsx
