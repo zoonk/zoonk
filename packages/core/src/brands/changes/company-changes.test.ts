@@ -180,6 +180,46 @@ describe("what an approver reads", () => {
       expect(reviews.filter((review) => !review.includes(MARK))).toStrictEqual([]);
     },
   );
+
+  it("tells an approver which lesson a question practices, and which question an answer explains", async () => {
+    const { bankItem, lessonId, organizationId, owner } = await companyWorld();
+    const { title } = await prisma.lesson.findUniqueOrThrow({ where: { id: lessonId } });
+    await signInAs(owner);
+
+    const options = ["Yes", "No"].map((text, index) => ({
+      isCorrect: index === 0,
+      reason: `Why ${text}`,
+      text,
+    }));
+
+    const { batchId } = {
+      batchId: "",
+      ...(await proposeBrandChanges({
+        input: toInput(
+          { create: { content: { options, question: "Does it close?" }, lessonId }, model: "Item" },
+          {
+            create: { answer: "never", explanation: "They pay.", itemId: bankItem.id },
+            model: "AnswerExplanation",
+          },
+        ),
+        organizationId,
+      })),
+    };
+
+    const review = await getBrandChangeReview({ batchId });
+    const items = "changes" in review ? review.changes.map((change) => change.items) : [];
+    const lesson = { after: title, before: title, kind: "field", part: "lesson" };
+    const { question } = bankItem.content as { question: string };
+
+    expect(items[0]).toContainEqual(lesson);
+
+    expect(items[1]).toContainEqual({
+      after: question,
+      before: question,
+      kind: "field",
+      part: null,
+    });
+  });
 });
 
 const UNSAFE_ADDRESSES = ["javascript", "JaVaScRiPt", "java\tscript", "data", "vbscript"].map(
