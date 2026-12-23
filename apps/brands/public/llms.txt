@@ -11,6 +11,7 @@
 - [Connect Cursor](https://brands.zoonk.com/docs/cursor.md)
 - [Command line](https://brands.zoonk.com/docs/command-line.md): `npx zoonk`
 - [What you can ask](https://brands.zoonk.com/docs/asking.md): examples, and what stays with a person
+- [Let your AI write the lessons](https://brands.zoonk.com/docs/writing-lessons.md): what to say, what you read first and what it costs
 - [How approval works](https://brands.zoonk.com/docs/approving.md): what a tool can reach, and customers' own text
 - [Everything a tool can do](https://brands.zoonk.com/docs/tools.md): each MCP tool, command and API address
 - [API](https://brands.zoonk.com/docs/api.md): sign-in, scopes and errors

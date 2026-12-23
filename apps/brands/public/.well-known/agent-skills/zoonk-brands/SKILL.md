@@ -29,15 +29,23 @@ Use the MCP server at `https://api.zoonk.com/mcp`. Without MCP, use the command 
 
 A new picture or recording is made only after an admin asks for it at `approveAt`, since it's on the company's bill. When `get_changes` says `waitsForMedia`, tell the person that comes first.
 
+## Write lessons
+
+Write them yourself, screens included: writing then costs the company nothing, and the first customer starts at once.
+
+1. Read the material the person gives you. Use only facts from it.
+2. `describe_changes` with `guide: "lesson"`, once. It has the kinds of screen, the rules and a whole example.
+3. A new course is one `Course.create` with every lesson's `screens`. `Chapter.create` and `Lesson.create` take them too. For a lesson that's there with `written: false`, send `Lesson.setScreens` with `version: 0`.
+4. `check_changes` with all of it, and fix what it names, then `propose_changes`.
+5. Tell the person how many lessons there are, and that they read each one at `approveAt` before anyone else does.
+
+A lesson sent with only a title and a description is written by Zoonk's AI when the first person opens it, on the company's bill. Do that only when the person asks for an outline.
+
 ## Prepare something about the page or the bill
 
 - "Set our limit to $75" is `prepare_monthly_limit`, "pay for applicants" is `prepare_pay_for_applicants`, and "write our page in Spanish" is `prepare_page_language`.
 - Each answers an `approveAt` link that only this person can open, until `expiresAt`. Give it to them and say nothing changed yet.
 - The bill takes an owner. If you're refused, say an owner has to ask.
-
-## Good to know
-
-A new lesson needs only a title, what it covers and what someone can do after it. Zoonk writes its screens when the first person opens it.
 
 ## Rules
 

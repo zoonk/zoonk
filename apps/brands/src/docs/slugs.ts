@@ -7,6 +7,7 @@ export const DOC_SLUGS = [
   "cursor",
   "command-line",
   "asking",
+  "writing-lessons",
   "approving",
   "tools",
   "api",

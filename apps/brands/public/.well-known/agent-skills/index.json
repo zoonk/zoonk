@@ -3,7 +3,7 @@
   "skills": [
     {
       "description": "Read and suggest changes to a company's Zoonk learning page. Use when someone asks what their customers struggle with, how many people are learning, or to add, change or remove a course, lesson, product, document, job opening or text on their Zoonk page (zoonk.app or their own domain).",
-      "digest": "sha256:2a979cda628ac74b176b312e64ea2a901d0b46b7fcc9a2fd07f24a2cbfc6f256",
+      "digest": "sha256:481776ed2a69418fe3d5a2c3df3e551c3eb398bb452025b4f5c661592b63dcd3",
       "name": "zoonk-brands",
       "type": "skill-md",
       "url": "/.well-known/agent-skills/zoonk-brands/SKILL.md"
