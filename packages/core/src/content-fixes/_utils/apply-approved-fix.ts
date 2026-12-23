@@ -49,6 +49,7 @@ async function prepareAgain(
     reverts,
     scope,
     stored,
+    unitId,
   }: {
     askedAt: Date;
     fixId: string;
@@ -56,11 +57,12 @@ async function prepareAgain(
     reverts: { decidedAt: Date | null } | null;
     scope: FixScope;
     stored: StoredChange[];
+    unitId: string;
   },
 ): Promise<Prepared> {
   if (
     reverts?.decidedAt &&
-    (await changedSince(tx, { askedAt, fixId, since: reverts.decidedAt, stored }))
+    (await changedSince(tx, { askedAt, fixId, scope, since: reverts.decidedAt, stored, unitId }))
   ) {
     return { staleReason: STALE_CONTENT };
   }
@@ -157,6 +159,7 @@ export function applyApprovedFix({
       reverts: fix.reverts,
       scope,
       stored: changes,
+      unitId: unit.id,
     });
 
     if ("staleReason" in prepared) {
