@@ -14,14 +14,15 @@ function usePriceQuestions() {
     {
       answer: t({
         description:
-          "Answers “Can my own AI write the lessons?” on the companies' prices page. {lesson} is a price, such as $0.10.",
+          "Answers “Can I use my own AI?” on the companies' prices page. {lesson} is a price, such as $0.10.",
         message:
-          "Yes. Connect Claude, ChatGPT, Grok or Muse, ask for a course and approve it. Those lessons cost nothing to write, and a finished one costs {lesson}, like any other. AI usage is then only the questions people ask while learning and any pictures you ask us to draw. No AI tool? We write the lessons for you.",
+          "Yes. Connect Claude, ChatGPT, Grok or Muse. It can write and change your lessons, update your page and tell you what people struggle with, and you approve every change. Lessons it writes cost nothing to write, and a finished one costs {lesson}, like any other. No AI tool? We write the lessons for you.",
         values: { lesson: formatPrice(BRAND_PRICES.finishedLesson, DEFAULT_CURRENCY, locale) },
       }),
       question: t({
-        description: "A company asking whether the AI it already uses can write its lessons.",
-        message: "Can my own AI write the lessons?",
+        description:
+          "A company asking whether the AI it already uses, such as Claude, can write its lessons and run its page.",
+        message: "Can I use my own AI?",
       }),
     },
     {
