@@ -4,10 +4,11 @@ import { prisma } from "@zoonk/db";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { isUuid } from "@zoonk/utils/uuid";
 import { z } from "zod";
+import { keepUploadedBlob } from "../library/sources/upload-blob";
 import { type StaffSessionRefusal, getStaffSessionUser } from "../staff/_utils/staff-session";
 import { approveStaffWrite } from "../staff/staff-write-approval";
 import { type StaffWriteHold } from "../staff/staff-write-hold";
-import { contractFactsSchema } from "./contract-terms";
+import { contractFactsSchema, contractFileSchema } from "./contract-terms";
 import { shortenContract, toDay } from "./shorten-contract";
 
 type Changed = StaffSessionRefusal | { status: "done" | "invalid" | "notFound" };
@@ -90,6 +91,10 @@ export async function changeContractFacts({
     return { status: "invalid" };
   }
 
+  if (parsed.data.fileUrl) {
+    await keepUploadedBlob(parsed.data.fileUrl);
+  }
+
   const { count } = await prisma.organizationContract.updateMany({
     data: parsed.data,
     where: { id: contractId },
@@ -124,6 +129,36 @@ export async function recordContractPayment({
 
   const exists = await prisma.contractPayment.count({ where: { id: paymentId } });
   return { status: exists === 1 ? "done" : "notFound" };
+}
+
+/** The invoice for one payment, which the customer can take. */
+export async function attachContractInvoice({
+  paymentId,
+  sent,
+}: {
+  paymentId: string;
+  sent: unknown;
+}): Promise<Changed> {
+  const staff = await getStaffSessionUser();
+
+  if (staff.status !== "ready") {
+    return staff;
+  }
+
+  const parsed = contractFileSchema.safeParse(sent);
+
+  if (!parsed.success || !parsed.data.fileUrl || !isUuid(paymentId)) {
+    return { status: "invalid" };
+  }
+
+  await keepUploadedBlob(parsed.data.fileUrl);
+
+  const { count } = await prisma.contractPayment.updateMany({
+    data: parsed.data,
+    where: { id: paymentId },
+  });
+
+  return { status: count === 1 ? "done" : "notFound" };
 }
 
 /** They asked to talk and it won't happen. Asking again makes a new request. */

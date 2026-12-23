@@ -1,4 +1,5 @@
 import { type ContractProduct } from "@zoonk/db";
+import { isFileInFolder } from "@zoonk/utils/user-blobs";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
@@ -34,14 +35,24 @@ const MAX_YEARS = 10;
 
 const text = (max: number) => z.string().trim().min(1).max(max).nullable();
 
+export const CONTRACT_FOLDER = "contracts/";
+
+export const contractFileSchema = z.strictObject({
+  fileName: text(MAX_NAME),
+  fileUrl: z
+    .string()
+    .refine((pathname) => isFileInFolder({ folder: CONTRACT_FOLDER, pathname }))
+    .nullable()
+    .describe("Where it is in our private storage"),
+});
+
 /** What can be added or corrected any day, since it changes no plan. */
 export const contractFactsSchema = z.strictObject({
   contactEmail: z.email().nullable(),
   contactName: text(MAX_NAME),
   contactPhone: text(MAX_NAME),
   contactRole: text(MAX_NAME),
-  fileName: text(MAX_NAME),
-  fileUrl: z.url().nullable(),
+  ...contractFileSchema.shape,
   notes: text(MAX_NOTES),
   orderNumber: text(MAX_NAME),
 });

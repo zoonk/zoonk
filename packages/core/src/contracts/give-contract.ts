@@ -3,6 +3,7 @@ import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-con
 import { type ContractProduct, type TransactionClient, prisma } from "@zoonk/db";
 import { addIsoDays } from "@zoonk/utils/calendar-day";
 import { z } from "zod";
+import { keepUploadedBlob } from "../library/sources/upload-blob";
 import { type StaffSessionRefusal, getStaffSessionUser } from "../staff/_utils/staff-session";
 import { approveStaffWrite } from "../staff/staff-write-approval";
 import { type StaffWriteHold } from "../staff/staff-write-hold";
@@ -236,6 +237,10 @@ export async function giveContract({
 
   if (gate.status !== "ready") {
     return gate;
+  }
+
+  if (input.facts.fileUrl) {
+    await keepUploadedBlob(input.facts.fileUrl);
   }
 
   return prisma.$transaction(async (tx) => {
