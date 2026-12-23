@@ -1,0 +1,338 @@
+import { describe, expect, it } from "vitest";
+import { findPlace } from "../places/find-place";
+import { BRAZIL, ENGLAND, MEXICO, TURKEY, UNITED_STATES } from "./_test-utils/ugly-files";
+import { writeWorkbook } from "./_test-utils/write-workbook";
+import { type ListAnswers, NO_ANSWERS } from "./list-contract";
+import { type ReadList, readList, readListText } from "./read-list";
+import { understandList } from "./understand-list";
+
+const today = "2026-12-23";
+
+function understand({
+  answers = {},
+  code,
+  read,
+  ...rest
+}: { answers?: Partial<ListAnswers>; code: string; read: ReadList } & Partial<
+  Pick<Parameters<typeof understandList>[0], "existing">
+>) {
+  if (read.status !== "read") {
+    throw new Error(`The list is ${read.status}`);
+  }
+
+  return understandList({
+    ...rest,
+    answers: { ...NO_ANSWERS, ...answers },
+    place: findPlace({ code }),
+    sheets: read.sheets,
+    today,
+  });
+}
+
+type Understood = ReturnType<typeof understand>;
+
+function toFullName({ familyName, givenName }: { familyName: string | null; givenName: string }) {
+  return [givenName, familyName].filter(Boolean).join(" ");
+}
+
+function showStudents({ adults, students }: Understood) {
+  return students.map(({ adults: own, birthDate, classKeys, ...student }) => [
+    toFullName(student),
+    birthDate,
+    classKeys.join(" and "),
+    own.map(({ adultId, relation }) => {
+      const adult = adults.find(({ id }) => id === adultId);
+      const phones = adult?.contacts.map(({ address }) => address) ?? [];
+      return [relation, adult && toFullName(adult), ...phones].join(" ");
+    }),
+  ]);
+}
+
+function showDoubts({ doubts }: Understood) {
+  return {
+    classes: doubts.classes.map(({ name, students }) => [name, students]),
+    rows: doubts.rows.map(({ problem, row, value }) => [row, problem, value]),
+    samePerson: doubts.samePerson.map(({ id }) => id),
+  };
+}
+
+describe("lists as school systems export them", () => {
+  it("reads one from the United States", async () => {
+    const list = understand({ code: "US-OR", read: await readList(UNITED_STATES) });
+    const priya = "mother Priya Singh +15035550123";
+
+    expect(showStudents(list)).toStrictEqual([
+      ["Maya Singh", "2018-04-09", "3 a", [priya]],
+      ["Maya J. Singh", null, "3 a", [priya]],
+      ["Arjun Singh", "2015-11-30", "6 a", [priya]],
+      [
+        "Leonard Vance",
+        "2013-02-17",
+        "8 b",
+        ["father Tom Vance +15035550147 +15035550148", "guardian Renée Vance"],
+      ],
+      ["Chidi Okafor", "2021-07-02", "k-1", []],
+    ]);
+
+    expect(list.students.find(({ calledName }) => calledName)?.calledName).toBe("Leo");
+    expect(list.left).toBe(1);
+    expect(list.leftOut).toStrictEqual(["Bus Route"]);
+
+    expect(showDoubts(list)).toStrictEqual({
+      classes: [],
+      rows: [[10, "birthDate", "13/45/2015"]],
+      samePerson: ["0.5|0.6"],
+    });
+  });
+
+  it("reads one from Brazil, with a class on each sheet and the staff on another", async () => {
+    const list = understand({ code: "BR", read: await readList(BRAZIL) });
+    const joana = "mother Joana dos Santos +5571998123456 +557133214567";
+
+    expect(showStudents(list)).toStrictEqual([
+      ["Maria Eduarda dos Santos Albuquerque", "2015-03-09", "6 a", [joana]],
+      ["José Conceição de Lima", "2014-11-25", "6 a", ["mother Rosa de Lima +5571997654321"]],
+      ["Eduarda Lima", "2015-02-02", "6 a", ["mother Ana Lima"]],
+      ["João dos Santos Albuquerque", "2021-05-14", "girassol", [joana]],
+    ]);
+
+    expect(list.students[0]?.numbers).toStrictEqual([
+      { label: "Cód. INEP", value: "000012345678" },
+    ]);
+
+    expect(
+      list.staff.map((person) => [
+        toFullName(person),
+        person.role ?? person.roleText,
+        person.subjects,
+        person.classKeys,
+      ]),
+    ).toStrictEqual([
+      ["Marina Alves", "teacher", ["Matemática", "Ciências"], ["6 a", "girassol"]],
+      ["Rita Nunes", "office", [], []],
+      ["Caio Prado", "Merendeiro", [], []],
+    ]);
+
+    expect(list.classes).toStrictEqual([
+      { gradeKeys: ["6"], key: "6 a", name: "6º Ano A", shift: "morning" },
+      { gradeKeys: [], key: "girassol", name: "Girassol", shift: "afternoon" },
+    ]);
+
+    expect(list.leftOut).toStrictEqual(["Religião"]);
+
+    expect(showDoubts(list)).toStrictEqual({
+      classes: [["Girassol", 1]],
+      rows: [[6, "letter", "Lu?s Carvalho"]],
+      samePerson: [],
+    });
+  });
+
+  it("reads one from Mexico, a web page named .xls with a heading on two lines", async () => {
+    const list = understand({ code: "MX", read: await readList(MEXICO) });
+
+    expect(showStudents(list)).toStrictEqual([
+      [
+        "Ana María López Ramírez",
+        "2019-03-09",
+        "2 b",
+        ["guardian Luis López Peña +525512345678 +525587654321"],
+      ],
+      ["José de la Cruz Hernández", "2019-04-12", "2 b", ["guardian María Hernández Soto"]],
+    ]);
+
+    expect(showDoubts(list).rows).toStrictEqual([[7, "name", "PÉREZ"]]);
+  });
+
+  it("reads one from England, a printed report with the heading on each page", async () => {
+    const list = understand({ code: "GB", read: await readList(ENGLAND) });
+
+    expect(showStudents(list)).toStrictEqual([
+      ["Amelia Bailey", "2017-09-03", "4 oak", []],
+      ["Tomos Hughes", "2017-12-21", "4 oak", []],
+      ["Persephone Montgomery-Featherstonehaugh", "2018-06-05", "4 oak", []],
+      ["Yusuf Khan", "2018-06-06", "4 oak", []],
+      ["Yusuf Khan", "2016-07-06", "5 elm", []],
+      ["Isla Wright", "2016-11-12", "5 elm", []],
+    ]);
+
+    expect(showDoubts(list)).toStrictEqual({ classes: [], rows: [], samePerson: [] });
+  });
+
+  it("reads one from a country nobody prepared", async () => {
+    const list = understand({ code: "TR", read: await readList(TURKEY) });
+    const murat = "guardian Murat Çelik +905327654321";
+
+    expect(showStudents(list)).toStrictEqual([
+      ["İpek Işık", "2016-03-09", "5 a", ["guardian Ayşe Işık +905321234567"]],
+      ["Deniz Çelik", "2015-12-01", "5 a", [murat]],
+      ["Can Çelik", "2013-12-01", "7 b", [murat]],
+    ]);
+
+    expect(showDoubts(list)).toStrictEqual({ classes: [], rows: [], samePerson: [] });
+  });
+});
+
+describe("what a person says about the doubts", () => {
+  it("joins two lines, fixes a third and leaves a fourth", async () => {
+    const list = understand({
+      answers: {
+        rows: { "0.10": { birthDate: "2015-04-13" }, "0.9": { skip: true } },
+        samePerson: { "0.5|0.6": true },
+      },
+      code: "US-OR",
+      read: await readList(UNITED_STATES),
+    });
+
+    expect(list.students.map((student) => [toFullName(student), student.birthDate])).toStrictEqual([
+      ["Maya J. Singh", "2018-04-09"],
+      ["Arjun Singh", "2015-11-30"],
+      ["Leonard Vance", "2013-02-17"],
+      ["Ella Novak", "2015-04-13"],
+    ]);
+
+    expect(list.unreadPhones).toStrictEqual(["555-0199"]);
+  });
+
+  it("gives a class its grade, and a name its letter", async () => {
+    const list = understand({
+      answers: { classes: { girassol: ["pre-4"] }, rows: { "1.6": { name: "Luís Carvalho" } } },
+      code: "BR",
+      read: await readList(BRAZIL),
+    });
+
+    expect(showDoubts(list)).toStrictEqual({ classes: [], rows: [], samePerson: [] });
+    expect(list.students.map((student) => toFullName(student))).toContain("Luís Carvalho");
+  });
+});
+
+describe("people the school has already", () => {
+  const known = {
+    birthDate: "2018-04-09",
+    classKeys: ["3 a"],
+    contacts: [],
+    familyName: "Singh",
+    givenName: "Maya",
+    id: "known",
+    numbers: [],
+  };
+
+  it("finds them by name and birth date, and asks when only the name is the same", async () => {
+    const read = await readList(UNITED_STATES);
+
+    const same = understand({ code: "US-OR", existing: { staff: [], students: [known] }, read });
+
+    expect(same.students[0]).toMatchObject({ birthDate: "2018-04-09", id: "known" });
+
+    const unsure = understand({
+      code: "US-OR",
+      existing: { staff: [], students: [{ ...known, birthDate: null }] },
+      read,
+    });
+
+    expect(unsure.students.map(({ id }) => id)).not.toContain("known");
+    expect(unsure.doubts.samePerson.some(({ people }) => people.includes("known"))).toBe(true);
+  });
+
+  it("never joins two people on a name alone", () => {
+    const list = understand({
+      code: "US",
+      read: readListText("Name,Class\nAva Brooks,3A\nAva Brooks,8B\nBen Ito,3A\nBen Ito,3A"),
+    });
+
+    expect(list.students).toHaveLength(4);
+    expect(list.doubts.samePerson).toStrictEqual([{ id: "0.4|0.5", people: ["0.4", "0.5"] }]);
+  });
+
+  it("asks once about a teacher written for each class", () => {
+    const list = understand({
+      code: "US",
+      read: readListText(
+        "Teacher,Subject,Class\nGrace Lin,Math,6A\nGrace Lin,Math,6B\nGrace Lin,Math,7A",
+      ),
+    });
+
+    expect(list.doubts.samePerson).toStrictEqual([
+      { id: "0.2|0.3|0.4", people: ["0.2", "0.3", "0.4"] },
+    ]);
+  });
+});
+
+describe("a list someone pastes", () => {
+  it.each([
+    ["Ana\nBruno\nCarla"],
+    ["Ana, Bruno, Carla"],
+    ["1. Ana\n2. Bruno\n3. Carla"],
+    ["Students\nAna\nBruno\nCarla"],
+    ["1\tAna\n2\tBruno\n3\tCarla"],
+  ])("reads first names from %j", (text) => {
+    const list = understand({ code: "BR", read: readListText(text) });
+
+    expect(list.students.map((student) => toFullName(student))).toStrictEqual([
+      "Ana",
+      "Bruno",
+      "Carla",
+    ]);
+  });
+
+  it("keeps the comma inside a name, and reads columns nobody named", () => {
+    const names = understand({ code: "US", read: readListText("LIMA, Ana\nREED, Paul") });
+
+    expect(names.students.map((student) => toFullName(student))).toStrictEqual([
+      "Ana Lima",
+      "Paul Reed",
+    ]);
+
+    const columns = understand({
+      code: "US",
+      read: readListText("Ana Lima\t6A\t3/9/2015\nPaul Reed\t6B\t12/25/2015"),
+    });
+
+    expect(showStudents(columns)).toStrictEqual([
+      ["Ana Lima", "2015-03-09", "6 a", []],
+      ["Paul Reed", "2015-12-25", "6 b", []],
+    ]);
+  });
+});
+
+describe("files that aren't a list we can read", () => {
+  it.each([
+    ["a photo", Buffer.from("ffd8ffe000104a464946", "hex"), "photo"],
+    ["an old Excel file", Buffer.from("d0cf11e0a1b11ae1", "hex"), "closed"],
+    ["nothing", Buffer.from(" \n "), "empty"],
+    ["something else", Buffer.from("00010203", "hex"), "unknown"],
+  ])("says so for %s", async (_, bytes, status) => {
+    await expect(readList({ bytes, type: "" })).resolves.toStrictEqual({ status });
+  });
+});
+
+describe("a big school", () => {
+  it("reads 2,000 students in a few seconds", async () => {
+    const [given, family] = ["Ana Bruno Carla Davi Elisa", "Alves Braga Costa Dias Esteves"].map(
+      (names) => names.split(" "),
+    );
+
+    const bytes = writeWorkbook([
+      {
+        name: "Alunos",
+        rows: [
+          ["Nome", "Turma", "Nascimento", "Matrícula", "Nome da mãe", "Telefone da mãe"],
+          ...Array.from({ length: 2000 }, (_, index) => [
+            `${given?.[index % 5]} ${family?.[Math.floor(index / 5) % 5]} ${family?.[Math.floor(index / 25) % 5]}`,
+            `${(index % 9) + 1}º ${"ABCDEFGH"[Math.floor(index / 9) % 8]}`,
+            `${String((index % 28) + 1).padStart(2, "0")}/0${(index % 9) + 1}/201${index % 8}`,
+            `M${index}`,
+            `Mãe ${given?.[index % 5]} ${family?.[index % 4]}`,
+            `71 9${String(80_000_000 + Math.floor(index / 2))}`,
+          ]),
+        ],
+      },
+    ]);
+
+    const started = performance.now();
+    const list = understand({ code: "BR", read: await readList({ bytes, type: "" }) });
+
+    expect(list.students).toHaveLength(2000);
+    expect(list.classes).toHaveLength(72);
+    expect(performance.now() - started).toBeLessThan(10_000);
+  });
+});

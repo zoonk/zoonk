@@ -1,0 +1,46 @@
+import {
+  type CountryCode,
+  isSupportedCountry,
+  parsePhoneNumberFromString,
+} from "libphonenumber-js/max";
+import { type ListContact } from "./list-contract";
+
+const EMAIL = /[^\s<>,;:()"']+@[^\s<>,;:()"']+\.[^\s<>,;:()"'.]+/gu;
+const APART = /\s*(?:[/;,|\n]|\bou\b|\bor\b|\bo\b|\be\b|\by\b|\band\b|\bund\b|\bet\b)\s*/iu;
+const FEWEST_DIGITS = 6;
+
+export function toPhoneCountry(place: string): CountryCode | undefined {
+  const country = place.slice(0, 2);
+  return isSupportedCountry(country) ? country : undefined;
+}
+
+export function readEmails(text: string): ListContact[] {
+  const found = text.toLowerCase().match(EMAIL) ?? [];
+  return [...new Set(found)].map((address) => ({ address, channel: "email" }));
+}
+
+/** "55 1234 5678 / 55 8765 4321" is two. `unread` keeps those no phone here could have. */
+export function readPhones({ place, text }: { place: string; text: string }): {
+  contacts: ListContact[];
+  unread: string[];
+} {
+  const country = toPhoneCountry(place);
+
+  const read = text
+    .split(APART)
+    .filter((part) => (part.match(/\d/gu)?.length ?? 0) >= FEWEST_DIGITS)
+    .map((part) => ({ part, phone: parsePhoneNumberFromString(part, country) }));
+
+  const contacts = read.flatMap(({ phone }): ListContact[] => {
+    if (!phone?.isValid()) {
+      return [];
+    }
+
+    return [{ address: phone.number, channel: phone.getType() === "FIXED_LINE" ? "call" : "text" }];
+  });
+
+  return {
+    contacts: [...new Map(contacts.map((contact) => [contact.address, contact])).values()],
+    unread: read.filter(({ phone }) => !phone?.isValid()).map(({ part }) => part),
+  };
+}

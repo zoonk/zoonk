@@ -1,0 +1,275 @@
+import "server-only";
+import { safeAsync } from "@zoonk/utils/error";
+import { isJsonObject } from "@zoonk/utils/json";
+import { CsvError } from "csv-parse";
+import { parse } from "csv-parse/sync";
+import { type OfficeContentNode } from "officeparser";
+import { isZipArchive } from "../../library/sources/_utils/archive-members";
+import { decodePage } from "../../library/sources/decode-page";
+import { OFFICE_LIMITS } from "../../library/sources/parse-document";
+import { readPdfRows } from "./pdf-rows";
+import { readHeading } from "./read-heading";
+import { repairText } from "./repair-text";
+
+export type ListSheet = { name: string | null; rows: string[][] };
+
+/** `closed` is an old or locked Excel file: only Excel opens it, and copying from it works. */
+export type ReadList =
+  | { sheets: ListSheet[]; status: "read" }
+  | { status: "closed" | "empty" | "photo" | "unknown" };
+
+const PDF_MARK = "%PDF";
+const OLD_OFFICE_MARK = "d0cf11e0";
+const MARK_BYTES = 4;
+const MAX_COLUMNS = 80;
+const SNIFFED_LINES = 40;
+
+const DELIMITERS = ["\t", ";", "|", ","] as const;
+
+function readText(node: OfficeContentNode): string {
+  const { children = [] } = node;
+  const mark = children.some(({ type }) => type === "paragraph") ? "\n" : "";
+  return node.text ?? children.map((child) => readText(child)).join(mark);
+}
+
+function readCell(node: OfficeContentNode): string {
+  const { numberFormat, shownText, valueType } = isJsonObject(node.metadata) ? node.metadata : {};
+  const text = readText(node);
+
+  // Excel keeps "00045" as 45 with a format, and a date's own text is already year, month, day.
+  const isPadded =
+    valueType === "number" &&
+    typeof numberFormat === "string" &&
+    /^0{2,}$/u.test(numberFormat) &&
+    typeof shownText === "string";
+
+  return repairText(isPadded ? shownText : text);
+}
+
+type Place = { across: number; down: number; left: number; top: number };
+
+/** A spreadsheet says where each cell is. A web page's cell takes the first place left free. */
+function placeCell({
+  cell,
+  row,
+  top,
+}: {
+  cell: OfficeContentNode;
+  row: string[];
+  top: number;
+}): Place {
+  const metadata = isJsonObject(cell.metadata) ? cell.metadata : {};
+
+  const read = (key: string, usual: number) =>
+    typeof metadata[key] === "number" ? metadata[key] : usual;
+
+  const free = Array.from({ length: row.length + 1 }, (_, index) => index).find(
+    (index) => row[index] === undefined,
+  );
+
+  return {
+    across: read("colSpan", 1),
+    down: read("rowSpan", 1),
+    left: read("col", free ?? 0),
+    top: read("row", top),
+  };
+}
+
+/** Every place a merged cell covers gets its text, so a class merged down thirty rows is on each. */
+function toRows(table: OfficeContentNode): string[][] {
+  const lines = (table.children ?? []).filter(({ type }) => type === "row");
+  const rows: string[][] = [];
+
+  for (const [index, line] of lines.entries()) {
+    for (const cell of line.children ?? []) {
+      const { across, down, left, top } = placeCell({
+        cell,
+        row: (rows[index] ??= []),
+        top: index,
+      });
+
+      const text = readCell(cell);
+
+      for (let row = top; row < top + down; row += 1) {
+        const filled = rows[row] ?? [];
+        rows[row] = filled;
+
+        for (let column = left; column < Math.min(MAX_COLUMNS, left + across); column += 1) {
+          filled[column] = text;
+        }
+      }
+    }
+  }
+
+  return Array.from(rows, (row) => Array.from(row ?? [], (cell) => cell ?? ""));
+}
+
+function listTables(nodes: readonly OfficeContentNode[]): OfficeContentNode[] {
+  return nodes.flatMap((node) =>
+    node.type === "sheet" || node.type === "table" ? [node] : listTables(node.children ?? []),
+  );
+}
+
+function toSheet(table: OfficeContentNode): ListSheet[] {
+  const { hidden, sheetName } = isJsonObject(table.metadata) ? table.metadata : {};
+
+  return hidden
+    ? []
+    : [{ name: typeof sheetName === "string" ? sheetName : null, rows: toRows(table) }];
+}
+
+/** Text around the tables is kept in its place, since the class is often written above its list. */
+function toPageRows(nodes: readonly OfficeContentNode[]): string[][] {
+  return nodes.flatMap((node) => {
+    if (node.type === "table") {
+      return toRows(node);
+    }
+
+    return listTables(node.children ?? []).length > 0
+      ? toPageRows(node.children ?? [])
+      : [[repairText(readText(node))]];
+  });
+}
+
+async function readOffice(bytes: Uint8Array): Promise<ListSheet[]> {
+  const { parseOffice } = await import("officeparser");
+
+  const { content, type } = await parseOffice(Buffer.from(bytes), {
+    ...OFFICE_LIMITS,
+    extractAttachments: false,
+    ignoreComments: true,
+  });
+
+  if (type === "pdf") {
+    return content.map((page) => ({
+      name: null,
+      rows: listTables([page]).length > 0 ? toPageRows([page]) : readPdfRows([page]),
+    }));
+  }
+
+  return content.some((node) => node.type === "sheet")
+    ? listTables(content).flatMap((table) => toSheet(table))
+    : [{ name: null, rows: toPageRows(content) }];
+}
+
+function hasHeading(line: string): boolean {
+  return line.split(",").filter((cell) => readHeading(cell)).length >= 2;
+}
+
+/** "SILVA, Ana" on each line is one name with a comma in it, not two columns. */
+function findDelimiter(lines: string[]): string | null {
+  const sniffed = lines.slice(0, SNIFFED_LINES);
+
+  const count = (mark: string) =>
+    sniffed.reduce((sum, line) => sum + line.split(mark).length - 1, 0);
+
+  const [best] = DELIMITERS.map((mark) => ({ count: count(mark), mark })).toSorted(
+    (first, second) => second.count - first.count,
+  );
+
+  if (!best || best.count === 0) {
+    return null;
+  }
+
+  const isInsideNames =
+    best.mark === "," &&
+    sniffed.every((line) => line.split(",").length <= 2) &&
+    !sniffed.some((line) => hasHeading(line));
+
+  return isInsideNames && lines.length > 1 ? null : best.mark;
+}
+
+function splitRows(text: string, delimiter: string): string[][] {
+  try {
+    return parse(text, {
+      delimiter,
+      relax_column_count: true,
+      relax_quotes: true,
+      skip_empty_lines: true,
+    });
+  } catch (error) {
+    if (!(error instanceof CsvError)) {
+      throw error;
+    }
+
+    return text.split(/\r?\n/u).map((line) => line.split(delimiter));
+  }
+}
+
+/** A file of values, or what someone pasted from anywhere. */
+export function readListText(text: string): ReadList {
+  const lines = text.split(/\r?\n/u).filter((line) => line.trim());
+  const delimiter = findDelimiter(lines);
+  const split = delimiter ? splitRows(text, delimiter) : lines.map((line) => [line]);
+  const [only = []] = split;
+
+  // Names typed one after the other: "Ana, Bruno, Carla".
+  const isOneLine = split.length === 1 && delimiter !== "\t";
+  const rows = isOneLine ? only.map((cell) => [cell]) : split;
+
+  return finish([{ name: null, rows: rows.map((row) => row.map((cell) => repairText(cell))) }]);
+}
+
+function finish(sheets: ListSheet[]): ReadList {
+  const filled = sheets.filter(({ rows }) => rows.some((row) => row.some(Boolean)));
+  return filled.length > 0 ? { sheets: filled, status: "read" } : { status: "empty" };
+}
+
+function isPhoto({ bytes, type }: { bytes: Uint8Array; type: string }): boolean {
+  const head = Buffer.from(bytes.subarray(0, 12)).toString("latin1");
+
+  return (
+    type.startsWith("image/") ||
+    head.startsWith("ÿØÿ") ||
+    head.startsWith("\u0089PNG") ||
+    head.startsWith("GIF8") ||
+    head.startsWith("RIFF") ||
+    /^.{4}ftyp(?:heic|heix|mif1|avif)/su.test(head)
+  );
+}
+
+/** The rows of any list a school has, as they are. Nothing here decides what they mean. */
+export async function readList(file: { bytes: Uint8Array; type: string }): Promise<ReadList> {
+  const mark = Buffer.from(file.bytes.subarray(0, MARK_BYTES));
+  const isPdf = mark.toString("latin1") === PDF_MARK;
+
+  if (isPhoto(file)) {
+    return { status: "photo" };
+  }
+
+  if (mark.toString("hex") === OLD_OFFICE_MARK) {
+    return { status: "closed" };
+  }
+
+  if (isPdf || isZipArchive(file.bytes)) {
+    const { data, error } = await safeAsync(() => readOffice(file.bytes));
+
+    if (error) {
+      return { status: "unknown" };
+    }
+
+    const read = finish(data);
+    return isPdf && read.status === "empty" ? { status: "photo" } : read;
+  }
+
+  const text = decodePage({ bytes: file.bytes, isHtml: false });
+
+  if (text.includes("\u0000")) {
+    return { status: "unknown" };
+  }
+
+  // Many school systems save a web page's table and name it .xls.
+  if (/^\s*(?:<!doctype html|<html|<table|<meta|<style)/iu.test(text)) {
+    const { data, error } = await safeAsync(() => readHtml(file.bytes));
+    return error ? { status: "unknown" } : finish(data);
+  }
+
+  return readListText(text);
+}
+
+async function readHtml(bytes: Uint8Array): Promise<ListSheet[]> {
+  const { parseOffice } = await import("officeparser");
+  const page = Buffer.from(decodePage({ bytes, isHtml: true }));
+  const { content } = await parseOffice(page, { ...OFFICE_LIMITS, fileType: "html" });
+  return [{ name: null, rows: toPageRows(content) }];
+}
