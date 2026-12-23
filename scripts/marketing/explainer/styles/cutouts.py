@@ -22,7 +22,7 @@ from draw import (
     text,
     text_width,
 )
-from paper import cut, load_picture, picture, torn, torn_paths
+from paper import cut, load_picture, picture, screen_path, torn, torn_paths
 from sounds import marker, paper_turn, pencil_scratch
 
 COLORS.update(
@@ -44,7 +44,6 @@ SOUNDS = {
 finish = paper_grain
 PUSH = 1
 
-SCREENS = REPO / "apps/main/public/marketing/stills"
 PHOTOS = REPO / "scripts/marketing/film/cutouts/photos"
 OFF = 60
 
@@ -56,15 +55,7 @@ def photo(canvas, name, width, lift=10):
 
 def app_screen(canvas, name, lang, width, height, lift=16):
     """One of the site's pictures of the app on a white card, from (0, 0), cropped at `height`."""
-    code = lang.split("-")[0]
-    path = next(
-        (path for path in sorted((SCREENS / name).glob("*light-*.webp")) if path.name[:3] in (f"{code}-", "lig")), None
-    )
-    if path is None:
-        raise RuntimeError(f"The site has no picture named {name} in {lang}.")
-    if path.read_bytes().startswith(b"version https://git-lfs"):
-        raise RuntimeError("The site's pictures aren't here yet. Get them with `pnpm site-pictures:pull`.")
-    image = load_picture(str(path), width)
+    image = load_picture(screen_path(name, lang), width)
     full = image.height() * width / image.width()
     shown = min(full, height)
     card = polygon([(-14, -14), (width + 14, -14), (width + 14, shown + 14), (-14, shown + 14)])

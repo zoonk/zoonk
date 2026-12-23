@@ -7,7 +7,7 @@ A new playlist needs a look no other playlist has. The style goes into this repo
    - its colors, added to `COLORS`
    - `SOUNDS`: what each cue plays, as clips with a delay, a level in dB and a side. A cue that isn't there plays the shared sound in `sounds.py`, where a new sound goes too
    - `finish(canvas)`: what covers every frame, such as paper grain
-   - `leave(canvas, gone, last_frame)`, when the last scene moves away over the new one. Without it, the new scene opens over the last one's frame
+   - `leave(canvas, gone, last_frame)`, when the last scene moves away over the new one. Without it, the new scene opens over the last one's frame. `OPENING` changes how long that lasts
    - `PUSH`, when the frame should move a little with every line
    - the transition that opens a scene, a headline, a countdown for a guess, and its pieces, each a function that draws for any moment
 3. **Keep one video out of it.** Text on screen comes from the scene, since the style serves every language. A piece that only one video needs stays with that video.

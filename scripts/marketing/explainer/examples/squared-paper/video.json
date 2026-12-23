@@ -1,0 +1,65 @@
+{
+  "lang": "en-US",
+  "style": "squared-paper",
+  "voice": {
+    "model": "google/gemini-3.8-flash-tts",
+    "name": "Charon",
+    "instructions": "American narrator in his thirties, native American English, neutral accent. Talks like a YouTuber working something out with a friend, with a bit of dry humor: lively, curious, quick, about 185 words per minute, with vivid emphasis on the numbers and very short pauses between sentences. Never dragging, never an announcer voice. Zoonk is said \"zoonk\", like zoo plus nk."
+  },
+  "music": {
+    "model": "elevenlabs/music-v2.5",
+    "bpm": 120,
+    "seconds": 100,
+    "prompt": "Instrumental, exactly 120 BPM, 4/4. Bright, bouncy pop funk: a plucky synth lead, round bass, tight drums and finger snaps. Leaves room for a narrator. Steady energy from the first beat to the last. No vocals, no fade."
+  },
+  "lines": [
+    {
+      "id": "a1",
+      "scene": "guess",
+      "say": "A hundred-dollar jacket is half off. Then you get another twenty percent off.",
+      "caption": "A $100 jacket is 50% off. Then you get another 20% off.",
+      "pause": 0.25
+    },
+    {
+      "id": "a2",
+      "scene": "guess",
+      "say": "Is that seventy percent off?",
+      "caption": "Is that 70% off?",
+      "pause": 1.8
+    },
+    {
+      "id": "b1",
+      "scene": "squares",
+      "say": "Here are the hundred dollars. Half of them go.",
+      "caption": "Here are the $100. Half of them go.",
+      "pause": 0.3
+    },
+    {
+      "id": "b2",
+      "scene": "squares",
+      "say": "The twenty percent comes off the fifty that's left, so it's only ten more.",
+      "caption": "The 20% comes off the $50 that’s left, so it’s only $10 more.",
+      "pause": 0.3
+    },
+    {
+      "id": "b3",
+      "scene": "squares",
+      "say": "You pay forty.",
+      "caption": "You pay $40.",
+      "pause": 0.4
+    },
+    {
+      "id": "c1",
+      "scene": "practice",
+      "say": "Now one that goes up. What does the shirt cost?",
+      "pause": 1.6
+    },
+    {
+      "id": "c2",
+      "scene": "practice",
+      "say": "Forty-four. Ten percent of forty is four.",
+      "caption": "44. 10% of 40 is 4.",
+      "pause": 1.5
+    }
+  ]
+}

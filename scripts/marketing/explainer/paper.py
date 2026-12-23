@@ -5,7 +5,9 @@ import math
 
 import skia
 
-from draw import SHRINK, SMOOTH, cue, noise, paint, polygon, pose, seed, shadow
+from draw import REPO, SHRINK, SMOOTH, cue, noise, paint, polygon, pose, seed, shadow
+
+SCREENS = REPO / "apps/main/public/marketing/stills"
 
 SLIDE = [1, 0.46, 0.14, -0.05, 0.018, 0]
 SLAP = [1.7, 1.24, 1, 0.955, 1.012, 1]
@@ -126,6 +128,18 @@ def load_picture(path, width):
     image = skia.Image.open(path)
     height = round(image.height() * width / image.width())
     return image.resize(round(width), height, SHRINK) if width < image.width() else image
+
+
+@functools.lru_cache(60)
+def screen_path(name, lang):
+    """The site's picture of an app screen, in the video's language."""
+    code = lang.split("-")[0]
+    found = [path for path in sorted((SCREENS / name).glob("*light-*.webp")) if path.name[:3] in (f"{code}-", "lig")]
+    if not found:
+        raise RuntimeError(f"The site has no picture named {name} in {lang}.")
+    if found[0].read_bytes().startswith(b"version https://git-lfs"):
+        raise RuntimeError("The site's pictures aren't here yet. Get them with `pnpm site-pictures:pull`.")
+    return str(found[0])
 
 
 @functools.lru_cache(60)

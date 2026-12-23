@@ -11,12 +11,13 @@ An explainer teaches one useful thing in two to four minutes, with a narrator, a
 
 Every playlist has a style of its own, so a viewer knows it from one frame. A new video keeps its playlist's style. **A new playlist gets a new style,** never one another playlist uses: follow [adding a style](references/styles.md), which puts it in this repository with the video that first uses it.
 
-| Style                                        | What it is                                                                       | Fits                                                | Board                                  |
-| -------------------------------------------- | -------------------------------------------------------------------------------- | --------------------------------------------------- | -------------------------------------- |
-| [Cutouts](styles/cutouts/style.md)           | Torn paper, old photos and handwriting on a table.                               | How people learn, experiments, comparisons.         | [board](styles/cutouts/board.jpg)      |
-| [Receipt](styles/receipt/style.md)           | A receipt that keeps printing, with a register's display, stamps and label tape. | Money, prices, anything that adds up.               | [board](styles/receipt/board.jpg)      |
-| [Building kit](styles/building-kit/style.md) | 3D parts put together on the pages of a manual.                                  | How a machine, a program or a process works.        | [board](styles/building-kit/board.jpg) |
-| [Exam sheet](styles/exam-sheet/style.md)     | An exam on a desk, answered with a pen, a highlighter and an eraser.             | Exam tips, grammar, anything with one right answer. | [board](styles/exam-sheet/board.jpg)   |
+| Style                                          | What it is                                                                       | Fits                                                | Board                                   |
+| ---------------------------------------------- | -------------------------------------------------------------------------------- | --------------------------------------------------- | --------------------------------------- |
+| [Cutouts](styles/cutouts/style.md)             | Torn paper, old photos and handwriting on a table.                               | How people learn, experiments, comparisons.         | [board](styles/cutouts/board.jpg)       |
+| [Receipt](styles/receipt/style.md)             | A receipt that keeps printing, with a register's display, stamps and label tape. | Money, prices, anything that adds up.               | [board](styles/receipt/board.jpg)       |
+| [Building kit](styles/building-kit/style.md)   | 3D parts put together on the pages of a manual.                                  | How a machine, a program or a process works.        | [board](styles/building-kit/board.jpg)  |
+| [Exam sheet](styles/exam-sheet/style.md)       | An exam on a desk, answered with a pen, a highlighter and an eraser.             | Exam tips, grammar, anything with one right answer. | [board](styles/exam-sheet/board.jpg)    |
+| [Squared paper](styles/squared-paper/style.md) | A notebook page painted square by square, with real app screens on top.          | How to use Zoonk, and numbers you can count.        | [board](styles/squared-paper/board.jpg) |
 
 **The first video of a playlist is how the user judges its style.** Make it in one language, and wait for their yes before its other language or the playlist's next video.
 

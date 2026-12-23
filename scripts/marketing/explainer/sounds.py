@@ -143,6 +143,19 @@ def clock_tick(tick=True):
     return ring * np.exp(-t / 0.009) + 0.4 * band(hiss(0.09), 1500, 6000) * np.exp(-t / 0.004)
 
 
+def plip(pitch=520):
+    """A small square popping up."""
+    t = clock(0.05)
+    tone = np.sin(2 * np.pi * pitch * t)
+    return (tone + 0.35 * np.sign(tone)) * np.exp(-t / 0.012) + 0.3 * band(hiss(0.05), 1500, 5000) * np.exp(-t / 0.004)
+
+
+def mouse_click():
+    down = band(hiss(0.012), 1500, 7000) * 1.2
+    up = band(hiss(0.012), 1000, 5000) * 0.8
+    return np.concatenate([down, np.zeros(int(0.035 * RATE)), up])
+
+
 def rubber_stamp():
     t = clock(0.3)
     thud = 1.1 * np.sin(2 * np.pi * (62 + 70 * np.exp(-t * 45)) * t) * np.exp(-t / 0.06)

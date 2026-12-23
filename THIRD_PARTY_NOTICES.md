@@ -12,6 +12,6 @@ The Google mark uses the standard-color geometry published for Sign in with Goog
 
 The Apple and Android apps bundle the variable Geist and Geist Mono fonts from Geist 1.9.0, copyright 2024 The Geist Project Authors and licensed under the SIL Open Font License 1.1: the Apple app the upright and italic fonts, with the license beside them in `apps/apple/Zoonk/Resources/Fonts/OFL.txt`, and the Android app the upright ones, with the license on its open source licenses screen (`apps/android/app/aboutlibraries/licenses/geist-ofl.json`). Source: https://github.com/vercel/geist-font
 
-## Caveat and Source Serif 4
+## Caveat, Silkscreen and Source Serif 4
 
-The narrated explainers' exam sheet style draws with the variable Caveat, copyright 2014 The Caveat Project Authors, and Source Serif 4, copyright 2014 The Source Serif 4 Project Authors. Both are unmodified copies from Google Fonts, licensed under the SIL Open Font License 1.1, with their licenses beside them in `scripts/marketing/explainer/fonts/`. Source: https://github.com/google/fonts
+The narrated explainers' exam sheet style draws with the variable Caveat, copyright 2014 The Caveat Project Authors, and Source Serif 4, copyright 2014 The Source Serif 4 Project Authors. Their squared paper style draws with Silkscreen, copyright 2001 The Silkscreen Project Authors. All three are unmodified copies from Google Fonts, licensed under the SIL Open Font License 1.1, with their licenses beside them in `scripts/marketing/explainer/fonts/`. Source: https://github.com/google/fonts

@@ -24,6 +24,7 @@ PACE = 17.5
 LEAD = 0.14
 # A pause this short is the narrator's own breath once it's recorded, kept within these bounds.
 BREATH, SHORTEST, LONGEST = 0.35, 0.12, 0.45
+# How long the last scene stays while a new one opens. A style can set its own.
 OPENING = 0.24
 
 
@@ -112,6 +113,11 @@ class Video:
     def _on_beat(self, seconds):
         return math.ceil(seconds / self.half_beat - 1e-6) * self.half_beat
 
+    def _push(self, canvas, name, moment):
+        if amount := getattr(self.style, "PUSH", 0):
+            lines = [self.said[line["id"]][0] for line in self.lines if line["scene"] == name]
+            draw.push_in(canvas, moment, lines, self.ends[name], name, amount)
+
     def draw(self, canvas, moment):
         moment = min(moment, self.length - 1e-3)
         index, name = next(
@@ -120,22 +126,24 @@ class Video:
         run, at = self.scenes[name]
         t = moment - self.starts[name]
         leave = getattr(self.style, "leave", None)
-        opening = t < OPENING and index > 0
+        length = getattr(self.style, "OPENING", OPENING)
+        opening = t < length and index > 0
 
         def last_frame():
             before = self.names[index - 1]
             draw_before, at_before = self.scenes[before]
+            canvas.save()
+            self._push(canvas, before, self.ends[before] - 1e-3)
             draw_before(canvas, self.ends[before] - self.starts[before] - 1e-3, at_before)
+            canvas.restore()
 
         canvas.save()
         if opening and not leave:
             last_frame()
-        if push := getattr(self.style, "PUSH", 0):
-            lines = [self.said[line["id"]][0] for line in self.lines if line["scene"] == name]
-            draw.push_in(canvas, moment, lines, self.ends[name], name, push)
+        self._push(canvas, name, moment)
         run(canvas, t, at)
         canvas.restore()
         if opening and leave:
-            leave(canvas, t / OPENING, last_frame)
+            leave(canvas, t / length, last_frame)
         self.style.finish(canvas)
         draw.watermark(canvas)
