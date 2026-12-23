@@ -17,10 +17,7 @@ const servedDeploymentSchema = z.object({
 export async function prepareProductionMigration(): Promise<void> {
   const projects = await Promise.all(
     PROJECTS.filter(({ database }) => database).map(async (project) => {
-      if (project.app !== "sites") {
-        return project;
-      }
-      // Until the first release there is no production deployment and no open tab to protect.
+      // A new app has no production deployment until its first release, and no open tab to protect.
       const { targets } = z
         .object({ targets: z.object({ production: z.object({ id: z.string() }).nullish() }) })
         .parse(await vercel({ path: `/v9/projects/${project.id}` }));
