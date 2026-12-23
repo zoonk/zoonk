@@ -5,17 +5,17 @@ description: Use when sending the Zoonk iPhone and Android apps to the App Store
 
 # App releases
 
-The web and API go out several times a day, the apps about once a week. Every stable release ([zoonk-release](../zoonk-release/SKILL.md)) also builds both apps with its version and puts them in TestFlight and Play's internal testing ([apps-build.yml](../../../.github/workflows/apps-build.yml)). You pick one, test both builds and write what's new. Then [apps-submit.yml](../../../.github/workflows/apps-submit.yml) sends those exact builds to review once the owner approves, and each goes live for everyone when its store approves it. Nothing is built again and the store listings aren't touched.
+The web and API go out several times a day, the apps about once a week. You pick a stable release ([zoonk-release](../zoonk-release/SKILL.md)) and build both apps from it, which puts them in TestFlight and Play's internal testing ([apps-build.yml](../../../.github/workflows/apps-build.yml)). Then you test both builds and write what's new. Then [apps-submit.yml](../../../.github/workflows/apps-submit.yml) sends those exact builds to review once the owner approves, and each goes live for everyone when its store approves it. Nothing is built again and the store listings aren't touched.
 
 The approval is the owner's click. Never approve, refuse or work around it, whoever's login you use: the command guard blocks the calls it knows, and the rule covers the rest.
 
 A release's numbers come from its tag: `v2.14.0` is version 2.14.0, build 2014000, in both stores. A build that turns out bad is never rebuilt under the same version: publish a new release.
 
-## 1. Pick the release
+## 1. Pick the release and build it
 
-Take the newest stable release whose build passed for both apps (`gh run list --workflow apps-build.yml`). A failed job is investigated from its log; `gh workflow run apps-build.yml --ref <tag>` builds a release again, and passes at once for a store that already has the build. While Google is reviewing a version, the run passes with a warning and no Android build, because any upload, even for testers, would cancel that review. Run it again once the review ends. Until then, that release is the iPhone app's alone: skip Android in the steps below.
+Take the newest stable release whose Production Release run passed. The last release each store got is its newest `ios-v*` or `android-v*` tag (`git ls-remote origin 'refs/tags/ios-v*' 'refs/tags/android-v*'`). Submit only the apps with a change learners get since then, under `apps/apple` or `apps/android`. When neither has one, tell the owner and stop.
 
-The last release each store got is its newest `ios-v*` or `android-v*` tag (`git ls-remote origin 'refs/tags/ios-v*' 'refs/tags/android-v*'`). Submit only the apps with a change learners get since then, under `apps/apple` or `apps/android`. When neither has one, tell the owner and stop.
+Build it with `gh workflow run apps-build.yml --ref <tag>`. No release builds the apps by itself, and the iPhone app takes over half an hour. A failed job is investigated from its log. Running it again passes at once for a store that already has the build. While Google is reviewing a version, the run passes with a warning and no Android build, because any upload, even for testers, would cancel that review. Run it again once the review ends. Until then, that release is the iPhone app's alone: skip Android in the steps below.
 
 ## 2. Test both builds
 
@@ -51,7 +51,7 @@ Once approved, confirm each store's job passed. The stores are independent: `gh 
 
 ## An urgent fix
 
-Publish a [hotfix release](../../../.github/DEPLOYMENTS.md#releases-and-hotfixes), test the fix and one lesson in both builds, and submit as above. It takes the place of an older version still in review. For Android, that review ends as soon as the fix is uploaded, so ask the owner first, then build it with `gh workflow run apps-build.yml --ref <tag> -f replace-review=true`. Apple's faster review is a form in the owner's account ([request one](https://developer.apple.com/contact/app-store/?topic=expedite)): give them the text.
+Publish a [hotfix release](../../../.github/DEPLOYMENTS.md#releases-and-hotfixes), build it, test the fix and one lesson in both builds, and submit as above. It takes the place of an older version still in review. For Android, that review ends as soon as the fix is uploaded, so ask the owner first, then build it with `gh workflow run apps-build.yml --ref <tag> -f replace-review=true`. Apple's faster review is a form in the owner's account ([request one](https://developer.apple.com/contact/app-store/?topic=expedite)): give them the text.
 
 ## When a store refuses a build
 
