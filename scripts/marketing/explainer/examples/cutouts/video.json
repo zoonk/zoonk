@@ -1,0 +1,45 @@
+{
+  "lang": "en-US",
+  "style": "cutouts",
+  "voice": {
+    "model": "google/gemini-3.8-flash-tts",
+    "name": "Charon",
+    "instructions": "American narrator in his thirties, native American English, neutral accent. Talks like a YouTuber telling a friend something surprising, with a bit of dry humor: lively, curious, quick, about 185 words per minute, with vivid emphasis and very short pauses between sentences. Never dragging, never an announcer voice. Zoonk is said \"zoonk\", like zoo plus nk."
+  },
+  "music": {
+    "model": "elevenlabs/music-v2.5",
+    "bpm": 116,
+    "seconds": 100,
+    "prompt": "Instrumental, exactly 116 BPM, 4/4. Playful funk with a dry 1970s drum break, plucked bass, muted guitar and hand claps. Leaves room for a narrator. Steady energy from the first beat to the last. No vocals, no fade."
+  },
+  "lines": [
+    {
+      "id": "a1",
+      "scene": "guess",
+      "say": "How many Earths fit between here and the Moon?",
+      "pause": 0.2
+    },
+    {
+      "id": "a2",
+      "scene": "guess",
+      "say": "Three, ten, or thirty? Take a guess.",
+      "caption": "3, 10 or 30? Take a guess.",
+      "pause": 1.8
+    },
+    { "id": "b1", "scene": "answer", "say": "Thirty.", "caption": "30.", "pause": 0.3 },
+    {
+      "id": "b2",
+      "scene": "answer",
+      "say": "The Moon is about three hundred eighty-four thousand kilometers away.",
+      "caption": "The Moon is about 384,000 kilometers away.",
+      "pause": 0.3
+    },
+    {
+      "id": "c1",
+      "scene": "why",
+      "say": "Most drawings put them side by side, because the real picture is almost all empty.",
+      "pause": 0.3
+    },
+    { "id": "c2", "scene": "why", "say": "So draw it yourself, once, to scale.", "pause": 1.5 }
+  ]
+}

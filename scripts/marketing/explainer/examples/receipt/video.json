@@ -1,0 +1,39 @@
+{
+  "lang": "en-US",
+  "style": "receipt",
+  "voice": {
+    "model": "google/gemini-3.8-flash-tts",
+    "name": "Charon",
+    "instructions": "American narrator in his thirties, native American English, neutral accent. Talks like a YouTuber explaining money to a friend, with a bit of dry humor: lively, curious, quick, about 185 words per minute, with vivid emphasis and very short pauses between sentences. Never dragging, never an announcer voice. Zoonk is said \"zoonk\", like zoo plus nk."
+  },
+  "music": {
+    "model": "elevenlabs/music-v2.5",
+    "bpm": 120,
+    "seconds": 100,
+    "prompt": "Instrumental, exactly 120 BPM, 4/4. Light funk with a cash-register groove: slap bass, clavinet, tight drums and small bells. Leaves room for a narrator. Steady energy from the first beat to the last. No vocals, no fade."
+  },
+  "lines": [
+    {
+      "id": "a1",
+      "scene": "coffee",
+      "say": "One coffee. Five dollars.",
+      "caption": "One coffee. $5.",
+      "pause": 0.2
+    },
+    { "id": "a2", "scene": "coffee", "say": "Now buy it every day for a year.", "pause": 0.3 },
+    { "id": "b1", "scene": "guess", "say": "How much is that?", "pause": 1.8 },
+    {
+      "id": "c1",
+      "scene": "year",
+      "say": "Three hundred sixty-five coffees. One thousand eight hundred twenty-five dollars.",
+      "caption": "365 coffees. $1,825.",
+      "pause": 0.3
+    },
+    {
+      "id": "c2",
+      "scene": "year",
+      "say": "Worth it? Maybe. But now you know the price.",
+      "pause": 1.5
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+# Making an explainer
+
+A video is a folder that [`scripts/marketing/explainer/`](../../../../scripts/marketing/explainer/) turns into finished files. Skia draws the frames, so there's no browser. Three minutes take about ten minutes on a laptop.
+
+## Set up once
+
+FFmpeg with `rubberband`, Python 3.12 or newer, and an environment outside the repository:
+
+```sh
+python3 -m venv ~/.cache/zoonk-explainer/venv
+source ~/.cache/zoonk-explainer/venv/bin/activate
+pip install -r scripts/marketing/explainer/requirements.txt
+mkdir -p ~/.cache/zoonk-explainer && curl -L https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-small.tar.bz2 | tar xj -C ~/.cache/zoonk-explainer
+```
+
+The last line is the speech model (640 MB) that finds each line in a recording and checks the finished video. On Linux, Skia also needs `libegl1` and `libgl1`. Pictures of the app come from the site: `pnpm site-pictures:pull`.
+
+## The folder
+
+Copy the example in the video's style, from `scripts/marketing/explainer/examples/`, to a folder outside the repository. Every command takes that folder.
+
+| File         | What it is                                                                                  |
+| ------------ | ------------------------------------------------------------------------------------------- |
+| `video.json` | the language, the style, the direction for the voice and the music, and the script in lines |
+| `scenes.py`  | what each scene draws, in `SCENES`, and `thumbnail`                                         |
+| `audio/`     | the recordings: one per scene, and `music`                                                  |
+| `work/`      | what the commands make on the way, safe to delete                                           |
+| `out/`       | `video.mp4`, `captions.srt` and `thumbnail.png`                                             |
+
+## Steps
+
+Run the commands from the repository's root, as `python scripts/marketing/explainer <command> <folder>`.
+
+1. **Write the script** in `video.json`. Each line has an `id`, its `scene` and what the narrator says in `say`, with numbers in words. `caption` is how it's written when that differs ("$1,825"). `pause` is the silence after it, in seconds.
+   - Open on the problem, in the first sentence. Ask for a guess before the answer, and give it 1.6 seconds or more: from 1.5 the pause ticks like a clock and the music steps back.
+   - Explain one idea per scene. Near the end, ask two or three questions to answer from memory, then say how Zoonk helps in one or two lines, true to the product.
+   - Leave the last five seconds or more with room for YouTube's next video.
+2. **Draw the scenes,** before paying for a recording. Without one, the lines are timed from their length. Look at them all, then at one that moves:
+
+   ```sh
+   python scripts/marketing/explainer stills <folder>
+   python scripts/marketing/explainer render <folder> --draft --scenes intro
+   ```
+
+3. **Record** the voice and the music ([below](#record)).
+4. **Finish** with `all`, which cuts the voice, mixes, writes the captions, draws the video and the thumbnail, and checks the result. `voice`, `mix`, `captions`, `render`, `thumbnail` and `check` run one step again.
+5. **Look and check.** Read what `voice` and `check` flagged, open frames from every scene, and compare the captions with the script.
+
+## Draw a scene
+
+A scene is `scene(canvas, t, at)`. It draws the whole frame for the moment `t`, in seconds from its start, so any frame can be drawn alone. `at("a1")` is when a line starts, `at("a1", 0.5)` is halfway through it, and `at.end("a1")` is its end. Tie every move to a line, never to a number of seconds: a new recording then moves the picture with it.
+
+- `draw.py` has what every style shares (`text`, `slap_words`, `pose`, `counted`, `credit`), and `paper.py` has `Placed`, for paper that lands and leaves. The rest is in the style's own file.
+- Sounds come from the picture. A move that a style draws already marks its cue, and `cue("ding", at("c1"))` adds one. `hush(at("c1"), 0.5)` stops the music for a result that should land in silence.
+- Something moves in every second, and a scene opens with its style's own transition, over the last frame of the scene before.
+- What only one video needs, such as an animal or a building, stays in its `scenes.py`.
+
+## Record
+
+`pnpm --filter studio explainer:audio <folder>`, with the folder's full path, records what's missing through AI Gateway, signed in with the Vercel login. It costs about 30 cents a video, nearly all of it music, so ask first when the user hasn't approved the spend. To record a scene again, name it: `explainer:audio <folder> intro,quiz`.
+
+- **Voice:** `google/gemini-3.8-flash-tts`, voice `Charon`. The examples have the direction for English. For Portuguese:
+
+  > Narrador brasileiro de uns 30 anos, português do Brasil nativo, sotaque neutro de São Paulo. Fala como um youtuber explicando algo a um amigo: animado, curioso, direto, com um pouco de humor, rápido, cerca de 190 palavras por minuto, com ênfase viva nos números e pausas bem curtas entre as frases. Nunca arrastado, nunca com voz de locutor. Zoonk se fala "zunk".
+
+  Add how to say any word it could get wrong. Without the pace and "native", it comes out slow, or with a foreign accent.
+- **Music:** `elevenlabs/music-v2.5`, 100 seconds, with an exact tempo and `bpm` set to the same number. The mix loops it on its bars, and every scene starts on a half beat. Another language of the same video reuses its track: copy `music.mp3`.
+- **Keep `audio/`.** The same words never come out the same twice.
+- Check the [current catalog](https://ai-gateway.vercel.sh/v1/models) before changing a model.
+
+## Another language
+
+Copy the folder, keep `audio/music.mp3`, delete the other recordings and rewrite the script for its viewers. The scenes keep their line ids, so only the words and the facts on screen change.
+
+## Deliver
+
+`out/` for each language, 1080p at 30 frames a second with captions inside and beside it, and the video's folder with its `audio/` next to them, so anyone can change it later.

@@ -76,6 +76,7 @@ When you're:
 - **Changing copy a person reads, or translating it:** [Translations](.agents/guides/translations.md); a new language: [adding a language](.agents/guides/adding-a-language.md)
 - **Writing a social post, or making its images or demo clip:** [zoonk-social-post](.agents/skills/zoonk-social-post/SKILL.md)
 - **Making a launch film, a promo video or a numbers card:** [zoonk-video](.agents/skills/zoonk-video/SKILL.md)
+- **Making a narrated explainer for a YouTube playlist, or a playlist's style:** [zoonk-explainer](.agents/skills/zoonk-explainer/SKILL.md)
 - **Sending the apps to the stores, or retiring old app versions:** [zoonk-app-release](.agents/skills/zoonk-app-release/SKILL.md)
 - **Changing the App Store or Google Play listing:** [zoonk-store-listing](.agents/skills/zoonk-store-listing/SKILL.md)
 - **Querying with Prisma:** [Prisma queries](.agents/guides/prisma.md)

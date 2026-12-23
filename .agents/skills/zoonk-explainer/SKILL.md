@@ -1,0 +1,34 @@
+---
+name: zoonk-explainer
+description: Use when asked for a narrated explainer or lesson video, such as one for a YouTube playlist, another language of one, a fix to one, or a new playlist's style.
+---
+
+# Zoonk explainers
+
+An explainer teaches one useful thing in two to four minutes, with a narrator, and leaves the viewer able to do it. A film that sells the app has no narrator and lives in [zoonk-video](../zoonk-video/SKILL.md).
+
+## One style per playlist
+
+Every playlist has a style of its own, so a viewer knows it from one frame. A new video keeps its playlist's style. **A new playlist gets a new style,** never one another playlist uses: follow [adding a style](references/styles.md), which puts it in this repository with the video that first uses it.
+
+| Style                                        | What it is                                                                       | Fits                                         | Board                                  |
+| -------------------------------------------- | -------------------------------------------------------------------------------- | -------------------------------------------- | -------------------------------------- |
+| [Cutouts](styles/cutouts/style.md)           | Torn paper, old photos and handwriting on a table.                               | How people learn, experiments, comparisons.  | [board](styles/cutouts/board.jpg)      |
+| [Receipt](styles/receipt/style.md)           | A receipt that keeps printing, with a register's display, stamps and label tape. | Money, prices, anything that adds up.        | [board](styles/receipt/board.jpg)      |
+| [Building kit](styles/building-kit/style.md) | 3D parts put together on the pages of a manual.                                  | How a machine, a program or a process works. | [board](styles/building-kit/board.jpg) |
+
+**The first video of a playlist is how the user judges its style.** Make it in one language, and wait for their yes before its other language or the playlist's next video.
+
+## Make one
+
+Follow [making an explainer](references/making.md), from the script to the finished files.
+
+## Rules
+
+- **Two languages, each written for its viewers.** US English and Brazilian Portuguese have their own examples, laws, prices and jokes. A video about a credit card uses the country's own rates and rules.
+- **Every fact is checked at its source,** and a number that a viewer could doubt shows its source on screen, with `credit`.
+- **The voice is a real model's, never a free or system one.** Those sound foreign or flat in Portuguese, and the voice is the first thing viewers notice. [Making an explainer](references/making.md#record) has the voice and its direction.
+- **Every frame carries zoonk.com.** The renderer draws it, so keep the bottom right corner clear.
+- **This repository is public.** It holds the styles, the tools and small examples. A video's own folder (its script, scenes and recordings) goes beside the finished video, where the user asked, and never in a commit here.
+- **Nothing is posted.** Hand the files over, and the user uploads them.
+- **Say how it was checked.** You can't hear it, so report what the speech model and the meters found.
