@@ -6,6 +6,7 @@ import {
   writeSeed,
   writeSeedPersonaCopy,
 } from "@zoonk/db/prisma/seed";
+import { seedSchools } from "../schools/seed/seed-schools";
 import { buildSeededPast } from "./build-seeded-past";
 import { buildSeededToday } from "./build-seeded-today";
 import { createSeededOnboardingGoal } from "./create-seeded-onboarding-goal";
@@ -120,6 +121,7 @@ export async function seedPath() {
     Promise.resolve(),
   );
 
+  await seedSchools();
   return { learners };
 }
 

@@ -1308,8 +1308,8 @@ model CurriculumItemLesson {
   item      CurriculumItem @relation(fields: [schoolId, itemId], references: [schoolId, id], onDelete: Cascade)
   /// A plain id.
   lessonId  String         @map("lesson_id") @db.Uuid
-  /// Which part of the item it teaches. Null for all of it.
-  part      String?
+  /// Which parts of the item it teaches. Empty means all of it.
+  parts     String[]
   checkedBy String?        @map("checked_by")
   checkedAt DateTime?      @map("checked_at")
   createdAt DateTime       @default(now()) @map("created_at")

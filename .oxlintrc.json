@@ -571,6 +571,24 @@
       "files": ["*.test.ts", "*.test.tsx", "**/_test-utils/**", "apps/main/src/data/sitemaps/**"],
       "rules": { "zoonk/no-app-database": "off" }
     },
+    {
+      "files": ["apps/*/src/**", "packages/auth/src/**", "packages/core/src/**"],
+      "rules": { "zoonk/no-plain-school-tables": "error" }
+    },
+    {
+      "files": [
+        "packages/core/src/schools/access/in-schools.ts",
+        "packages/core/src/schools/access/school-facts.ts",
+        "packages/core/src/schools/access/second-step.ts",
+        "packages/core/src/schools/access/shared-library.ts",
+        "packages/core/src/schools/access/who.ts",
+        "packages/core/src/schools/seed/**",
+        "packages/core/src/schools/sessions/read-school-session.ts",
+        "*.test.ts",
+        "**/_test-utils/**"
+      ],
+      "rules": { "zoonk/no-plain-school-tables": "off" }
+    },
     { "files": ["packages/core/src/**"], "rules": { "zoonk/visible-mistakes": "error" } },
     {
       "files": ["*.test.ts", "*.test.tsx", "*.test.mts", "**/_test-utils/**"],
