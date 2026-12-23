@@ -140,12 +140,12 @@ export const brCorruption: Requirement = {
     from: [
       decree("art. 23, V, art. 56 e art. 57, II e III"),
       law("art. 7º, VIII"),
-      { article: "art. 6º, XXII, e art. 25, § 4º", text: LEI_14133.id },
+      { article: "art. 6º, XXII, art. 25, § 4º, e art. 182", text: LEI_14133.id },
     ],
     people: { en: "Everybody, directors included", pt: "Todo mundo, a diretoria também" },
     words: {
-      en: "This decree orders no company to give it. When one is punished for corruption, a program like this, already in use, can lower the fine, and regular training is one of the things that’s judged. Whoever wins a public contract above R$200 million has to have a program.",
-      pt: "Este decreto não obriga nenhuma empresa. Quando uma é punida por corrupção, um programa assim, já em uso, pode diminuir a multa, e o treinamento periódico é um dos pontos avaliados. Quem ganha um contrato público acima de R$ 200 milhões precisa ter um programa.",
+      en: "This decree orders no company to give it. When one is punished for corruption, a program like this, already in use, can lower the fine, and regular training is one of the things that’s judged. Whoever wins one of the largest public contracts has to have a program.",
+      pt: "Este decreto não obriga nenhuma empresa. Quando uma é punida por corrupção, um programa assim, já em uso, pode diminuir a multa, e o treinamento periódico é um dos pontos avaliados. Quem ganha um contrato público de grande vulto, os de maior valor, precisa ter um programa.",
     },
   },
 };
