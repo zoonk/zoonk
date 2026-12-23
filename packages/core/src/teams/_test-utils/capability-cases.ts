@@ -55,6 +55,7 @@ export const OWN_CASES: Partial<Record<string, OwnCase>> = {
   dropPracticeLine: aboutRun(() => ({ position: 1 })),
   endPractice: aboutRun(),
   goBackInPractice: aboutRun(() => ({ position: 1 })),
+  listMyPractices: { input: () => ({}), isAboutTheirs: false },
   readPracticeForModel: aboutRun(),
   savePracticeAnswer: aboutRun(() => ({ requestId: SAID_ID, words: "Saturday." })),
   savePracticeReview: aboutRun(() => ({
@@ -67,6 +68,10 @@ export const OWN_CASES: Partial<Record<string, OwnCase>> = {
     isAboutTheirs: true,
   },
   seePractice: aboutRun(),
+  seeSituation: {
+    input: ({ practice }) => ({ situationId: practice.situationId }),
+    isAboutTheirs: false,
+  },
   settlePracticeLine: aboutRun(() => ({ danger: null, heard: null, requestId: SAID_ID })),
   startPractice: {
     input: ({ practice }) => ({

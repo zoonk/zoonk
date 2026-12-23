@@ -2,7 +2,7 @@ import { PRACTICE_DANGERS } from "@zoonk/ai/tasks/practice/practice-marks";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineOwnRead } from "../teams/access/define-teams-capability";
-import { countsAsPracticed } from "./mood";
+import { getPracticeHelp } from "./danger/get-practice-help";
 import {
   type OpenRun,
   countedLines,
@@ -36,7 +36,7 @@ export function readEnd({ lines, page, result, run }: OpenRun): PracticeEnd | nu
   const how = run.ending === "theyLeft" ? (result.leaves ?? "fedUp") : run.ending;
 
   return {
-    counts: run.ending === "theyLeft" || run.channel === "colleague" || countsAsPracticed(state),
+    counts: result.counts,
     danger: result.danger,
     goals: page.scene.goals.map((goal, index) => {
       const { brokenAt = null, metAt = null } = state.goals[index] ?? {};
@@ -62,6 +62,15 @@ export const seePractice = defineOwnRead({
     channel: z.enum(["phone", "chat", "colleague"]),
     end: endSchema.nullable(),
     goals: z.array(z.string()),
+    /** Where to get help in the company's country, once danger was said. */
+    help: z
+      .object({
+        emergency: z.string().nullable(),
+        lines: z.array(
+          z.object({ call: z.string().nullable(), name: z.string(), url: z.string() }),
+        ),
+      })
+      .nullable(),
     isHard: z.boolean(),
     language: z.string(),
     lines: z.array(
@@ -81,7 +90,8 @@ export const seePractice = defineOwnRead({
     title: z.string(),
   }),
   run: async ({ db }, { runId }) => {
-    const open = await readRun(db, runId);
+    const [open, company] = await Promise.all([readRun(db, runId), db.teamsCompany.findFirst()]);
+    const { danger } = open.result;
     const { isHard, language, scene } = open.page;
     const { goals, offer, person, story, title } = scene;
 
@@ -89,6 +99,7 @@ export const seePractice = defineOwnRead({
       channel: open.run.channel,
       end: readEnd(open),
       goals,
+      help: danger ? getPracticeHelp({ country: company?.country ?? null, danger }) : null,
       isHard,
       language,
       lines: open.lines,
@@ -100,3 +111,5 @@ export const seePractice = defineOwnRead({
     };
   },
 });
+
+export type SeenPractice = z.output<typeof seePractice.output>;

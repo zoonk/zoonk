@@ -3,6 +3,7 @@ import { claimPracticeLine } from "../practice/claim-line";
 import { dropPracticeLine } from "../practice/drop-line";
 import { endPractice } from "../practice/end-practice";
 import { goBackInPractice } from "../practice/go-back";
+import { listMyPractices, seeSituation } from "../practice/list-practices";
 import { claimPracticeReview, savePracticeReview } from "../practice/review-run";
 import { seePractice } from "../practice/see-practice";
 import { readPracticeForModel } from "../practice/see-run";
@@ -34,12 +35,14 @@ export const OWN_CAPABILITIES: readonly OwnCapability[] = [
   dropPracticeLine,
   endPractice,
   goBackInPractice,
+  listMyPractices,
   readPracticeForModel,
   savePracticeAnswer,
   savePracticeReview,
   seeMyPlace,
   seeMyWork,
   seePractice,
+  seeSituation,
   settlePracticeLine,
   startPractice,
 ];

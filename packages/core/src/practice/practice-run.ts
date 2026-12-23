@@ -30,6 +30,8 @@ const reviewSchema = z.object({
 });
 
 export const runResultSchema = z.object({
+  /** Whether it counts as practiced, however it went. */
+  counts: z.boolean().default(false),
   danger: z.enum(PRACTICE_DANGERS).nullable().default(null),
   leaves: z.enum(["agreed", "fedUp", "outOfTime"]).nullable().default(null),
   review: reviewSchema.nullable().default(null),

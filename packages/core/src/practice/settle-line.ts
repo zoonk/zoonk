@@ -65,7 +65,7 @@ export const settlePracticeLine = defineOwnChange({
         ...(leaves && {
           endedAt: now,
           ending: "theyLeft",
-          result: runResultSchema.parse({ ...open.result, leaves }),
+          result: runResultSchema.parse({ ...open.result, counts: true, leaves }),
         }),
       },
       where: { endedAt: null, id: runId },
