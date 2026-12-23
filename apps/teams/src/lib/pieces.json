@@ -144,12 +144,12 @@
       "en": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/library/en-dark-7112ab86.webp",
+          "src": "/marketing/stills/library/en-dark-a6d9f27d.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/library/en-light-c667f570.webp",
+          "src": "/marketing/stills/library/en-light-26cb732a.webp",
           "width": 1080
         }
       }
@@ -234,6 +234,62 @@
         "light": {
           "height": 2340,
           "src": "/marketing/stills/required/en-light-6f4a6ce5.webp",
+          "width": 1080
+        }
+      }
+    },
+    "requiredBrazil": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredBrazil/en-dark-d154bf74.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredBrazil/en-light-4f324fd3.webp",
+          "width": 1080
+        }
+      }
+    },
+    "requiredEurope": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredEurope/en-dark-220ccc9c.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredEurope/en-light-d6c24ce2.webp",
+          "width": 1080
+        }
+      }
+    },
+    "requiredKingdom": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredKingdom/en-dark-fc37091c.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredKingdom/en-light-8b75d8c0.webp",
+          "width": 1080
+        }
+      }
+    },
+    "requiredStates": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredStates/en-dark-50bd3cf6.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredStates/en-light-f86415d8.webp",
           "width": 1080
         }
       }

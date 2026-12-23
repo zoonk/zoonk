@@ -11,7 +11,7 @@ import { deliverCourseContent } from "../_shared/course-content-notification";
 import { trackGenerationFailedStep } from "../_shared/generation-failed-step";
 import { repeatUntil } from "../_shared/repeat-until";
 import { claimRunToken } from "../_shared/run-token";
-import { payLesson } from "../brands/pay-lesson";
+import { type LessonPayer, payLesson } from "../brands/pay-lesson";
 import { lessonCheckWorkflow } from "../quality/lesson-check-workflow";
 import { waitForMaterialReading } from "../research/wait-for-material-reading";
 import { type LessonContentResult, getLessonContentHookToken } from "./lesson-content-result";
@@ -55,8 +55,8 @@ export type LessonContentInput = {
   remedial?: boolean;
   /** Set by a staff approval to write a set-aside lesson again: the run releases it first. */
   releaseSetAside?: boolean;
-  /** What a company set aside to have its own lesson written again. */
-  upkeepHoldId?: string;
+  /** Named by whoever asked, so nobody works it out from a goal. */
+  payer?: LessonPayer;
   wait?: CallWait;
 };
 

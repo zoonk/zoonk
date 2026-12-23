@@ -8,16 +8,20 @@ const SUBJECTS = [
   "callCenter",
   "cardPayments",
   "checkout",
+  "construction",
   "corruption",
   "customerData",
   "cyberDirectors",
   "deskWork",
   "equalTreatment",
   "fire",
+  "firstAid",
   "food",
+  "forklifts",
   "fraud",
   "harassment",
   "healthPrivacy",
+  "heights",
   "lgbtiEquality",
   "machines",
   "phishing",
@@ -31,7 +35,7 @@ const SUBJECTS = [
 ] as const;
 
 /** Facts about the whole company that its place, size and kind of work don't settle. */
-const COMPANY_FACTS = [
+export const COMPANY_FACTS = [
   /** Under California's consumer privacy law. */
   "coveredByCcpa",
   /** Works with health records on behalf of a health care company. */
@@ -46,6 +50,8 @@ const COMPANY_FACTS = [
   "isFirstCipa",
   /** Two of three: over £36 million in sales, £18 million in assets or 250 employees. */
   "largeUkOrganization",
+  /** Its own look at first aid says it needs trained people, not only somebody in charge. */
+  "needsFirstAiders",
   "openToPublic",
   "takesCards",
   "usesHiringAi",
@@ -53,9 +59,12 @@ const COMPANY_FACTS = [
 
 export const KINDS_OF_WORK = [
   "callCenter",
+  "construction",
   "consumerFinance",
   "foodService",
+  "forklifts",
   "healthCare",
+  "heights",
   "machines",
   "office",
   "protectiveEquipment",
@@ -70,10 +79,14 @@ const ROLES = [
   "callCenterOperator",
   "checkoutOperator",
   "cipaMember",
+  "constructionWorker",
   "director",
   "equipmentWearer",
+  "firstAider",
   "foodHandler",
   "foodLead",
+  "forkliftDriver",
+  "heightWorker",
   "kitchenCleaner",
   "machineMaintainer",
   "machineOperator",
@@ -174,14 +187,16 @@ const lineSchema = clauseSchema.extend({
   words: wordsSchema,
 });
 
+/** Somebody in the room, never a screen. */
+const personLineSchema = lineSchema.extend({
+  by: z.literal("person"),
+  /** Who may do it. */
+  who: wordsSchema,
+});
+
 const askSchema = z.discriminatedUnion("by", [
   lineSchema.extend({ by: z.enum(["company", "lesson"]) }),
-  /** Somebody in the room, never a screen. */
-  lineSchema.extend({
-    by: z.literal("person"),
-    /** Who may do it. */
-    who: wordsSchema,
-  }),
+  personLineSchema,
 ]);
 
 const officialTextSchema = z.strictObject({
@@ -300,7 +315,30 @@ export const requirementSchema = z.strictObject({
   who: whoSchema,
 });
 
-export type KindOfWork = (typeof KINDS_OF_WORK)[number];
+/**
+ * A law whose training only a person can give. We have no course for it: the company records who taught it,
+ * when and where, and we keep its dates.
+ */
+export const inPersonRequirementSchema = requirementSchema
+  .omit({ lessons: true })
+  .extend({
+    asks: z
+      .array(
+        z.discriminatedUnion("by", [
+          personLineSchema,
+          lineSchema.extend({ by: z.literal("company") }),
+        ]),
+      )
+      .min(1),
+  });
+
+/** One whose lessons are ours. */
 export type Requirement = z.infer<typeof requirementSchema>;
+export type InPersonRequirement = z.infer<typeof inPersonRequirementSchema>;
+export type LawCard = InPersonRequirement | Requirement;
+export type CompanyFact = (typeof COMPANY_FACTS)[number];
+export type KindOfWork = (typeof KINDS_OF_WORK)[number];
+export type RequirementRole = (typeof ROLES)[number];
+export type ProofField = (typeof PROOF_FIELDS)[number];
 export type RequirementCondition = z.infer<typeof conditionSchema>;
 export type RequirementPlace = z.infer<typeof placeSchema>;

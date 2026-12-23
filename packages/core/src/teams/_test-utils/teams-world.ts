@@ -1,12 +1,18 @@
 import { randomUUID } from "node:crypto";
+import { NO_MARKS } from "@zoonk/ai/tasks/practice/practice-marks";
 import { type TeamsPerson, prisma } from "@zoonk/db";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { sofaArrivedTorn } from "../../practice/ready/sofa-arrived-torn";
+import { pickScene } from "../../practice/scene";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { signedInAs } from "./sign-in";
 
 const FIRST_DAY = new Date("2026-03-02");
 const LAST_DAY = new Date("2026-11-30");
+
+/** The request of the one line each of Support said in their chat. */
+export const SAID_ID = "019b4d5e-7a10-7c3e-9f00-0000000000a1";
 
 type Role = TeamsPerson["role"];
 type GroupName = "Support" | "Warehouse";
@@ -181,6 +187,46 @@ export async function makeTeamsWorld() {
     },
   });
 
+  const situation = await db.teamsSituation.create({
+    data: {
+      channels: ["phone", "chat"],
+      isOpen: true,
+      language: "en",
+      page: sofaArrivedTorn.page,
+      state: "ready",
+      title: sofaArrivedTorn.page.title,
+    },
+  });
+
+  const practiced = ["leo", "marcus", "nina", "noah", "priya", "writer"] as const;
+  const scene = pickScene({ page: sofaArrivedTorn.page, timesBefore: 0 });
+
+  const runs = await db.practiceRun.createManyAndReturn({
+    data: practiced.map((persona) => ({
+      channel: "chat" as const,
+      mood: 3,
+      page: { isHard: false, language: "en", scene },
+      situationId: situation.id,
+      userId: people[persona].userId,
+    })),
+  });
+
+  await db.practiceLine.createMany({
+    data: runs.flatMap(({ id: runId, userId }) => [
+      { mood: 3, position: 0, runId, side: "other" as const, userId, words: scene.opening },
+      {
+        marks: { ...NO_MARKS, asked: true, goalsMet: [0] },
+        mood: 4,
+        position: 1,
+        requestId: SAID_ID,
+        runId,
+        side: "person" as const,
+        userId,
+        words: "When do you need it by?",
+      },
+    ]),
+  });
+
   return {
     ...company,
     /** A list that was already added, and can be undone. */
@@ -190,6 +236,12 @@ export async function makeTeamsWorld() {
     groupId,
     lifting,
     people,
+    /** A situation open to everybody, and for each of Support a chat where they said one line. */
+    practice: {
+      runOf: (persona: Persona) =>
+        runs.find(({ userId }) => userId === people[persona].userId)?.id ?? "",
+      situationId: situation.id,
+    },
     refunds,
   };
 }

@@ -1,6 +1,7 @@
 import { getWorkflowMetadata } from "workflow";
 import { startOnce, waitForRunToken } from "../_shared/run-token";
 import { settle } from "../_shared/workflow-report";
+import { type LessonPayer } from "../brands/pay-lesson";
 import { holdLessonUpkeepStep, settleHoldStep } from "../brands/steps/hold-steps";
 import { getLessonContentHookToken } from "../lessons/lesson-content-result";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
@@ -23,7 +24,7 @@ export type FlaggedContentResult = {
 async function pullPaidLesson(
   lessonId: string,
   runId: string,
-): Promise<{ lessonId: string; upkeepHoldId?: string }[]> {
+): Promise<{ lessonId: string; payer: LessonPayer }[]> {
   const payer = await holdLessonUpkeepStep({ lessonId, runId });
 
   if (payer.status === "waiting") {
@@ -33,7 +34,7 @@ async function pullPaidLesson(
   const { holdId } = payer;
 
   if (await pullLessonStep(lessonId)) {
-    return [{ lessonId, ...(holdId && { upkeepHoldId: holdId }) }];
+    return [{ lessonId, payer: { holdId } }];
   }
 
   if (holdId) {

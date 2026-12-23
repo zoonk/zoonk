@@ -217,3 +217,27 @@ export const AI_PLAYBOOK: OfficialText = {
   title: "Artificial Intelligence Playbook for the UK Government",
   url: "https://www.gov.uk/government/publications/ai-playbook-for-the-uk-government/artificial-intelligence-playbook-for-the-uk-government-html",
 };
+
+export const HSE_LIFT_TRUCKS: OfficialText = {
+  id: "hse-lift-trucks",
+  name: "HSE on lift-truck training",
+  readOn: "2026-12-23",
+  title: "Lift-truck training: Advice for employers (INDG462)",
+  url: "https://www.hse.gov.uk/pubns/indg462.pdf",
+};
+
+export const HSE_FIRST_AID: OfficialText = {
+  id: "hse-first-aid",
+  name: "HSE on first aid at work",
+  readOn: "2026-12-23",
+  title: "First aid at work: Guidance on Regulations (L74)",
+  url: "https://www.hse.gov.uk/pubns/priced/l74.pdf",
+};
+
+export const HSE_FIRST_AID_PROVIDERS: OfficialText = {
+  id: "hse-first-aid-providers",
+  name: "HSE on choosing a first aid school",
+  readOn: "2026-12-23",
+  title: "Selecting a first-aid training provider: A guide for employers (GEIS3)",
+  url: "https://www.hse.gov.uk/pubns/geis3.pdf",
+};

@@ -99,7 +99,8 @@ function readProvider(context: GenericEndpointContext): string | null {
   return context.path === "/sign-in/social" ? getString(context.body, "provider") : null;
 }
 
-function getSignInMethod(context: GenericEndpointContext | null): SignInMethod | null {
+/** Null when the session came from another one, as a handoff between our addresses does. */
+export function getSignInMethod(context: GenericEndpointContext | null): SignInMethod | null {
   if (!context) {
     return null;
   }

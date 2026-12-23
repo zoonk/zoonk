@@ -95,6 +95,8 @@ enum TeamsNoteKind {
   /// "This isn't how we do it."
   wrong
   question
+  /// What somebody said about a course when it ended.
+  feedback
 }
 
 enum TeamsProposalKind {
@@ -180,6 +182,8 @@ model TeamsCompany {
   /// before the work, so neither a company nor an account gets a second.
   freeCourseById    String?                 @unique @map("free_course_by_id") @db.Uuid
   freePracticeById  String?                 @unique @map("free_practice_by_id") @db.Uuid
+  /// The training its free course went to, so writing one of its lessons again isn't a second one. A plain id.
+  freeTrainingId    String?                 @map("free_training_id") @db.Uuid
   /// The domain of its emails, once somebody proved theirs. Whoever has it next is offered this company.
   emailDomain       String?                 @map("email_domain")
   /// When its owner closed it. Everything can still be read, and nothing new starts.
@@ -453,6 +457,9 @@ model TeamsTraining {
   policyHash       String?           @map("policy_hash")
   policy           TeamsText?        @relation(fields: [organizationId, policyHash], references: [organizationId, hash], onDelete: NoAction)
   policyDocumentId String?           @map("policy_document_id") @db.Uuid
+  /// What was asked for: the sentence as typed, and at most two questions with their choices, the answer and who
+  /// gave it, or the note that took it to somebody. An open one stops approving, as an open point does.
+  brief            Json?
   /// Two people answer questions about it, so nobody has to ask the one it's about.
   answererId       String?           @map("answerer_id") @db.Uuid
   answerer         TeamsPerson?      @relation("Answerer", fields: [organizationId, answererId], references: [organizationId, id], onDelete: NoAction)
@@ -522,6 +529,8 @@ model TeamsPoint {
   key            String
   /// Exactly as the page or the card says it.
   words          String
+  /// What the page said before it changed, until somebody says yes to the new words.
+  earlierWords   String?         @map("earlier_words")
   /// The document's page, by its `Source`, and the number printed for people. Null for a law's.
   sourceId       String?         @map("source_id") @db.Uuid
   page           Int?

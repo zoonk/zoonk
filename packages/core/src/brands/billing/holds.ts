@@ -2,9 +2,10 @@ import "server-only";
 import { type BrandHold, type BrandPeriod, type TransactionClient, prisma } from "@zoonk/db";
 import { getUsagePeriodStarts } from "../../entitlements/_utils/usage-periods";
 import { HOLD_LIFE_MS, type HoldWork, PERSON_DAY_STARTS, toWorkKey } from "./_utils/bill-amounts";
+import { type BillTerms, readBillTerms } from "./_utils/bill-terms";
 import { lockBill } from "./_utils/lock-bill";
 import { noteBill } from "./_utils/note-bill";
-import { getRoom, openPeriod, readLimit } from "./_utils/period";
+import { getRoom, openPeriod } from "./_utils/period";
 
 export type HoldAsk = { id: string; micros: number; work: HoldWork };
 
@@ -55,15 +56,15 @@ export async function releaseStaleHolds(
 }
 
 function fits({
-  limit,
   micros,
   period,
+  terms,
 }: {
-  limit: bigint | null;
   micros: number;
   period: BrandPeriod;
+  terms: BillTerms;
 }): boolean {
-  const room = getRoom({ limit, period });
+  const room = getRoom({ period, terms });
   return room === null || room >= BigInt(micros);
 }
 
@@ -159,7 +160,7 @@ export async function placeHolds(
   }
 
   const opened = await openPeriod(tx, { now, organizationId });
-  const limit = await readLimit(tx, organizationId);
+  const terms = await readBillTerms(tx, organizationId);
 
   if (!opened) {
     return { status: "unpaid" };
@@ -169,14 +170,14 @@ export async function placeHolds(
 
   const needed = Math.max(micros, roomMicros);
 
-  const period = fits({ limit, micros: needed, period: opened })
+  const period = fits({ micros: needed, period: opened, terms })
     ? opened
     : await releaseStaleHolds(tx, { now, period: opened });
 
-  const isFull = !fits({ limit, micros: needed, period });
+  const isFull = !fits({ micros: needed, period, terms });
 
   if (isFull && !started) {
-    await noteBill(tx, { limit, period });
+    await noteBill(tx, { period, terms });
     return { status: "full" };
   }
 
@@ -197,7 +198,7 @@ export async function placeHolds(
     where: { id: period.id },
   });
 
-  await noteBill(tx, { limit, period: reserved });
+  await noteBill(tx, { period: reserved, terms });
 
   const all = new Map([...idByKey, ...created.map((hold) => [hold.workKey, hold.id] as const)]);
   return { ids: keys.flatMap((key) => all.get(key) ?? []), status: "held" };

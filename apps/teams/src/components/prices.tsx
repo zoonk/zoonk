@@ -1,6 +1,7 @@
 import { getStartHref } from "@/lib/start-path";
+import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { useEstimatedPrice } from "@zoonk/company-prices/estimated-price";
-import { TEAM_PRICES, type TeamCurrency } from "@zoonk/company-prices/team-amounts";
+import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Field, Headline, em } from "@zoonk/ui/components/poster-field";
 import { formatPrice } from "@zoonk/utils/currency";
@@ -11,7 +12,7 @@ import { MonthCard } from "./month-card";
 /** “$5” or “4,50 €”: a longer one, such as “MX$79”, leaves no room for the words beside it. */
 const SHORT_PRICE = 4;
 
-function PriceCard({ currency }: { currency: TeamCurrency }) {
+function PriceCard({ currency }: { currency: BillCurrency }) {
   const t = useExtracted();
   const locale = useAppLocale();
   const about = useEstimatedPrice(locale, currency);
@@ -144,7 +145,7 @@ function Included() {
 }
 
 /** What a team costs, beside a month's bill to try. `first` is the prices page's own first screen. */
-export function Prices({ currency, first = false }: { currency: TeamCurrency; first?: boolean }) {
+export function Prices({ currency, first = false }: { currency: BillCurrency; first?: boolean }) {
   const t = useExtracted();
   const locale = useAppLocale();
 

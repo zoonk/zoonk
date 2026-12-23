@@ -83,6 +83,7 @@ export function TeamScreen({ children }: { children: ReactNode }) {
 export function TeamPage({
   action,
   children,
+  company = FINCH_HOME,
   current,
   own = false,
   person,
@@ -90,6 +91,7 @@ export function TeamPage({
   /** The page's main action, pinned under it. */
   action?: ReactNode;
   children: ReactNode;
+  company?: { color: string; name: string };
   current: PlaceId;
   /** The person's own space, where no company is. */
   own?: boolean;
@@ -105,10 +107,10 @@ export function TeamPage({
           {own ? (
             <Face className="size-7 text-[10px]" name={person.name} />
           ) : (
-            <CompanyMark className="size-7" {...FINCH_HOME} />
+            <CompanyMark className="size-7" {...company} />
           )}
           <span className="truncate text-sm font-semibold">
-            {own ? t("Your own Zoonk") : FINCH_HOME.name}
+            {own ? t("Your own Zoonk") : company.name}
           </span>
           <ChevronDownIcon aria-hidden="true" className="text-muted-foreground size-4 shrink-0" />
         </span>

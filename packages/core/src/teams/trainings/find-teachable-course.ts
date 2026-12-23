@@ -1,0 +1,103 @@
+import "server-only";
+import { type TransactionClient } from "@zoonk/db";
+import { AI_ORG_SLUG } from "@zoonk/utils/org";
+import { ZOONK_TEAMS_SLUG } from "../zoonk-company";
+
+type CourseAsk = {
+  /** The chapters picked from it. Empty: all of them. */
+  chapterIds?: readonly string[];
+  courseId: string;
+  organizationId: string;
+};
+
+export type TeachableLesson = {
+  /** Its screens are written. */
+  isWritten: boolean;
+  /** In minutes, the same for everybody. */
+  minutes: number;
+  id: string;
+  title: string;
+};
+
+export type TeachableCourse = {
+  id: string;
+  isOwn: boolean;
+  language: string;
+  /** Of the picked chapters, in the order they're taken. */
+  lessons: TeachableLesson[];
+  title: string;
+};
+
+/**
+ * A course a company may give: its own, one of ours for every company, or one of Zoonk's library. Never
+ * another company's, a person's, or one that teaches a language. Null for any other id, or when a chapter
+ * isn't one of its own. A course id is a claim wherever it comes from, so this is asked when a training names
+ * one and again whenever a lesson opens.
+ */
+export async function findTeachableCourse(
+  db: TransactionClient,
+  { chapterIds = [], courseId, organizationId }: CourseAsk,
+): Promise<TeachableCourse | null> {
+  const course = await db.course.findFirst({
+    include: {
+      courseChapters: {
+        include: {
+          chapter: {
+            select: {
+              lessons: {
+                orderBy: { position: "asc" },
+                select: {
+                  lesson: {
+                    select: { contentStatus: true, estimatedMinutes: true, id: true, title: true },
+                  },
+                },
+              },
+            },
+          },
+        },
+        orderBy: [{ level: "asc" }, { position: "asc" }],
+      },
+    },
+    where: {
+      OR: [
+        { organizationId },
+        { organization: { slug: ZOONK_TEAMS_SLUG } },
+        { isPublished: true, organization: { slug: AI_ORG_SLUG }, visibility: "public" },
+      ],
+      archivedAt: null,
+      id: courseId,
+      targetLanguage: null,
+      userId: null,
+    },
+  });
+
+  if (!course) {
+    return null;
+  }
+
+  const byId = new Map(course.courseChapters.map((placed) => [placed.chapterId, placed]));
+
+  const picked =
+    chapterIds.length > 0 ? chapterIds.map((id) => byId.get(id)) : course.courseChapters;
+
+  if (picked.includes(undefined)) {
+    return null;
+  }
+
+  return {
+    id: course.id,
+    isOwn: course.organizationId === organizationId,
+    language: course.language,
+    lessons: picked.flatMap((placed) =>
+      (placed?.chapter.lessons ?? []).map(
+        ({ lesson: { contentStatus, estimatedMinutes, id, title } }) => ({
+          id,
+          isWritten: contentStatus === "completed",
+          minutes: estimatedMinutes,
+          title,
+        }),
+      ),
+    ),
+    title: course.title,
+  };
+}

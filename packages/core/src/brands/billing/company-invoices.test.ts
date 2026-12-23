@@ -318,6 +318,8 @@ describe("a company's invoices", () => {
     await expect(bound?.run(actor)).resolves.toStrictEqual({ status: "done" });
     expect(fake.rows.items).toHaveLength(0);
 
+    // A checkout leaves the card on the plan alone, so Stripe charges no other invoice without it.
+    fake.set("subscriptions", subscriptionId, { default_payment_method: "pm_checkout" });
     await fake.client.subscriptions.cancel(subscriptionId);
     const ended = companyEvent("subscription", subscriptionId);
     await Promise.all([handleCompanyEvent(ended), handleCompanyEvent(ended)]);
@@ -326,7 +328,7 @@ describe("a company's invoices", () => {
 
     const own = fake.rows.invoices.filter((invoice) => invoice.metadata.periodId);
 
-    expect(own).toMatchObject([{ status: "open" }]);
+    expect(own).toMatchObject([{ default_payment_method: "pm_checkout", status: "open" }]);
     expect(linesOf(own[0]!.id)).toStrictEqual(BOTH_LINES);
   });
 
