@@ -44,7 +44,7 @@ CREATE TYPE "TeamsProofSource" AS ENUM ('here', 'in_person', 'elsewhere', 'befor
 CREATE TYPE "TeamsTextKind" AS ENUM ('lesson', 'policy', 'notice', 'card');
 
 -- CreateEnum
-CREATE TYPE "TeamsNoteKind" AS ENUM ('wrong', 'question');
+CREATE TYPE "TeamsNoteKind" AS ENUM ('wrong', 'question', 'feedback');
 
 -- CreateEnum
 CREATE TYPE "TeamsProposalKind" AS ENUM ('give', 'situation', 'path', 'reminder');
@@ -83,6 +83,7 @@ ALTER TABLE "brand_holds" ADD COLUMN     "must_start" BOOLEAN NOT NULL DEFAULT f
 
 -- AlterTable
 ALTER TABLE "brand_periods" ADD COLUMN     "currency" VARCHAR(3),
+ADD COLUMN     "person_cents" INTEGER,
 ADD COLUMN     "usd_rate" DECIMAL(18,8);
 
 -- AlterTable
@@ -120,7 +121,7 @@ CREATE TABLE "teams_own_parts" (
     "lesson_version" INTEGER NOT NULL,
     "is_check" BOOLEAN NOT NULL DEFAULT false,
     "is_optional" BOOLEAN NOT NULL DEFAULT false,
-    "place" SMALLINT NOT NULL DEFAULT 0,
+    "place" JSONB,
     "seconds" INTEGER NOT NULL DEFAULT 0,
     "last_seen_at" TIMESTAMP(3),
     "tries" SMALLINT NOT NULL DEFAULT 0,
@@ -216,6 +217,7 @@ CREATE TABLE "teams_companies" (
     "ai_sees_names" BOOLEAN NOT NULL DEFAULT false,
     "free_course_by_id" UUID,
     "free_practice_by_id" UUID,
+    "free_training_id" UUID,
     "email_domain" TEXT,
     "closed_at" TIMESTAMP(3),
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -346,6 +348,7 @@ CREATE TABLE "teams_trainings" (
     "company_facts" JSONB,
     "policy_hash" TEXT,
     "policy_document_id" UUID,
+    "brief" JSONB,
     "answerer_id" UUID,
     "other_answerer_id" UUID,
     "keeper_id" UUID,
@@ -381,6 +384,7 @@ CREATE TABLE "teams_points" (
     "training_id" UUID NOT NULL,
     "key" TEXT NOT NULL,
     "words" TEXT NOT NULL,
+    "earlier_words" TEXT,
     "source_id" UUID,
     "page" INTEGER,
     "text_hash" TEXT NOT NULL,
