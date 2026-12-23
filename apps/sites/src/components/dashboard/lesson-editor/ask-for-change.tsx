@@ -2,7 +2,7 @@
 
 import { suggestLineAction } from "@/lib/dashboard/line-actions";
 import { MAX_LINE_REQUEST } from "@zoonk/core/brands/courses/line-limits";
-import { type suggestLine } from "@zoonk/core/brands/courses/suggest-line";
+import { type LineAsk, type suggestLine } from "@zoonk/core/brands/courses/suggest-line";
 import {
   InputGroup,
   InputGroupAddon,
@@ -14,8 +14,8 @@ import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 
-/** Which line it is: its lesson, its screen and its place there. */
-export type LinePlace = { lessonId: string; path: string[]; screenId: string };
+/** What a rewrite reads besides the line: its lesson, what the line is and what's around it. */
+export type LinePlace = Pick<LineAsk, "lessonId" | "role" | "screen">;
 
 type Answer = Awaited<ReturnType<typeof suggestLine>>;
 

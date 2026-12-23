@@ -11,10 +11,8 @@ import {
   undoBrandChanges,
 } from "@zoonk/core/brands/changes/publish-brand-changes";
 import { type SeenEdit, publishEdits } from "@zoonk/core/brands/changes/publish-edits";
-import {
-  type LessonEdits,
-  publishLessonEdits,
-} from "@zoonk/core/brands/courses/publish-lesson-edits";
+import { type LessonDraft } from "@zoonk/core/brands/courses/lesson-draft-contract";
+import { publishLesson } from "@zoonk/core/brands/courses/publish-lesson";
 import { publishBrandPage } from "@zoonk/core/brands/pages/publish-brand-page";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -49,8 +47,8 @@ export async function publishChangeAction(
   return refreshWhenNew(toPublishAnswer(result));
 }
 
-export async function publishLessonAction(input: Unchecked<LessonEdits>) {
-  return refreshWhenNew(await publishLessonEdits({ input }));
+export async function publishLessonAction(input: Unchecked<LessonDraft>) {
+  return refreshWhenNew(await publishLesson({ input }));
 }
 
 export async function publishPageAction(

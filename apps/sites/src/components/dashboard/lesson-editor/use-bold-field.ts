@@ -1,6 +1,6 @@
 "use client";
 
-import { MAX_LINE_TEXT } from "@zoonk/core/brands/courses/line-limits";
+import { MAX_SCREEN_TEXT } from "@zoonk/core/content-fixes/handlers/lesson-screens/limits";
 import { fromBoldParts, isRangeBold, toBoldParts, toggleBold } from "@zoonk/utils/bold-parts";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { drawParts, readParts, readSelection, select } from "./bold-dom";
@@ -20,6 +20,8 @@ export function useBoldField({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const drawn = useRef<string | null>(null);
+  /** A line that was longer when it was opened may stay that long. */
+  const longest = useRef(Math.max(MAX_SCREEN_TEXT, value.length));
   const [isBold, setIsBold] = useState(false);
 
   // Only for text that came from outside the field: drawing over someone's typing loses their place.
@@ -51,7 +53,7 @@ export function useBoldField({
   function save(field: HTMLElement) {
     const text = fromBoldParts(readParts(field));
 
-    if (text.length > MAX_LINE_TEXT) {
+    if (text.length > longest.current) {
       drawParts(field, toBoldParts(value));
       select(field, AT_END);
       return;

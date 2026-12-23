@@ -3,24 +3,11 @@
 import { publishChangeAction, publishEditAction } from "@/lib/dashboard/change-actions";
 import { type BrandCourseDetail } from "@zoonk/core/brands/courses/get-brand-course";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { showErrorToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
 import { useOptimistic } from "react";
 import { usePublish } from "../use-publish";
-
-/** A course, or one of its chapters or lessons. */
-export type CoursePart = { id: string; model: "Chapter" | "Course" | "Lesson"; title: string };
-
-function withTitle(course: BrandCourseDetail, { id, title }: CoursePart): BrandCourseDetail {
-  return {
-    ...course,
-    chapters: course.chapters.map((chapter) => ({
-      ...chapter,
-      lessons: chapter.lessons.map((lesson) => (lesson.id === id ? { ...lesson, title } : lesson)),
-      title: chapter.id === id ? title : chapter.title,
-    })),
-    title: course.id === id ? title : course.title,
-  };
-}
+import { type CoursePart } from "./edit-part";
 
 function without(course: BrandCourseDetail, id: string): BrandCourseDetail {
   return {
@@ -49,24 +36,15 @@ export function useCourseEdits(saved: BrandCourseDetail) {
   const { publish } = usePublish();
   const [course, show] = useOptimistic(saved);
 
-  /** `was` is the title the person had in front of them. */
-  function rename({ was, ...part }: CoursePart & { was: string }) {
-    publish({
-      message: t("Renamed"),
-      onStart: () => show(withTitle(course, part)),
-      save: () =>
-        publishEditAction({
-          id: part.id,
-          model: part.model,
-          set: { title: part.title },
-          was: { title: was },
-        }),
-    });
-  }
+  const deleted = {
+    Chapter: t("Chapter deleted"),
+    Course: t("Course deleted"),
+    Lesson: t("Lesson deleted"),
+  };
 
-  function archive({ id, model }: Pick<CoursePart, "id" | "model">) {
+  function remove({ id, model }: Pick<CoursePart, "id" | "model">) {
     publish({
-      message: t("Archived"),
+      message: deleted[model],
       onPublished: () => {
         if (model === "Course") {
           router.push("/dashboard/courses");
@@ -75,6 +53,25 @@ export function useCourseEdits(saved: BrandCourseDetail) {
       onStart: () => show(without(course, id)),
       save: () => publishChangeAction({ archive: true, id, model }),
     });
+  }
+
+  /** A chapter goes with its last lesson, and a course keeps at least one. */
+  function removeLesson({ chapterId, id }: { chapterId: string; id: string }) {
+    const chapter = course.chapters.find((row) => row.id === chapterId);
+
+    if (chapter && chapter.lessons.length > 1) {
+      remove({ id, model: "Lesson" });
+    } else {
+      removeChapter(chapterId);
+    }
+  }
+
+  function removeChapter(id: string) {
+    if (course.chapters.length > 1) {
+      remove({ id, model: "Chapter" });
+    } else {
+      showErrorToast(t("A course needs a lesson. Delete the course instead."));
+    }
   }
 
   function orderChapters(ids: string[]) {
@@ -120,5 +117,5 @@ export function useCourseEdits(saved: BrandCourseDetail) {
     });
   }
 
-  return { archive, course, orderChapters, orderLessons, rename };
+  return { course, orderChapters, orderLessons, remove, removeChapter, removeLesson };
 }

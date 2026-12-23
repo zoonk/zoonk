@@ -1,5 +1,6 @@
 import { CourseBox } from "@/components/dashboard/courses/course-box";
 import { PeopleAskFor } from "@/components/dashboard/courses/people-ask-for";
+import { StartCourse } from "@/components/dashboard/courses/start-course";
 import { DashboardChildPage } from "@/components/dashboard/dashboard-page";
 import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
@@ -20,7 +21,10 @@ async function NewCourse() {
   return (
     <>
       {subscribed ? (
-        <CourseBox />
+        <div className="flex flex-col gap-4">
+          <CourseBox />
+          <StartCourse />
+        </div>
       ) : (
         <SubscribeInvite isMain isOwner={person.role === "owner"} reason="edit" />
       )}

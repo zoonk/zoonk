@@ -1,4 +1,5 @@
 import "server-only";
+import { type LessonVisual, lessonVisualSchema } from "@zoonk/ai/tasks/visuals/visual-schema";
 import { type GenerationStatus, type ItemFormat, type StepKind, prisma } from "@zoonk/db";
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { OWN_FILES_WEB_PATH, toOwnFileUrl } from "@zoonk/utils/user-blobs";
@@ -24,7 +25,7 @@ import { readEarlierIds } from "./_utils/screen-lineage";
 const HISTORY_READ = 40;
 const HISTORY_SHOWN = 20;
 
-export type LessonPicture = { alt: string; id: string; url: string };
+type LessonPicture = { alt: string; id: string; url: string };
 
 /** What someone gets back on a screen, written once and then reused for everyone. */
 export type SavedAnswer = {
@@ -45,6 +46,8 @@ export type LessonScreen = {
   picture: LessonPicture | null;
   savedAnswers: SavedAnswer[];
   source: string | null;
+  /** The chart, map or timeline it draws, which only our AI makes. */
+  visual: LessonVisual | null;
 };
 
 export type LessonIdea = { label: string; text: string };
@@ -74,6 +77,8 @@ export type BrandLessonDetail = {
   description: string;
   history: LessonChange[];
   id: string;
+  /** Its chapter has no other lesson, so one goes with the other. */
+  isOnlyOne: boolean;
   /** What the lesson teaches, in the order its map shows them. */
   ideas: LessonIdea[];
   /** What it's written in, which isn't always what its team reads the dashboard in. */
@@ -164,6 +169,11 @@ function toWebFile(url: string): string {
   return toOwnFileUrl({ baseUrl: OWN_FILES_WEB_PATH, url });
 }
 
+function readVisual(content: unknown): LessonVisual | null {
+  const visual = lessonVisualSchema.safeParse(toContent(content).visual);
+  return visual.success ? visual.data : null;
+}
+
 function toContent(content: unknown): JsonObject {
   return isJsonObject(content) ? content : {};
 }
@@ -187,6 +197,7 @@ export async function getBrandLesson({
   const lesson = isUuid(lessonId)
     ? await prisma.lesson.findFirst({
         include: {
+          chapters: { select: { chapter: { select: { _count: { select: { lessons: true } } } } } },
           homeChapter: {
             select: { homeCourse: { select: { archivedAt: true, id: true, title: true } } },
           },
@@ -241,6 +252,7 @@ export async function getBrandLesson({
         label,
         text,
       })),
+      isOnlyOne: lesson.chapters.some(({ chapter }) => chapter._count.lessons === 1),
       language: lesson.language,
       questions: questions.map(({ content, format, id, mediaAsset }) => ({
         content: toContent(content),
@@ -277,6 +289,7 @@ export async function getBrandLesson({
           })),
         ],
         source: step.source?.title ?? null,
+        visual: readVisual(step.content),
       })),
       title: lesson.title,
       writing: lesson.contentStatus,

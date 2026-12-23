@@ -60,6 +60,7 @@
     "./_components/question-option": "./src/_components/question-option.tsx",
     "./_components/question-pages": "./src/_components/question-pages.tsx",
     "./_components/question-title": "./src/_components/question-title.tsx",
+    "./_components/quiet-disclosure": "./src/_components/quiet-disclosure.tsx",
     "./_components/returning-row": "./src/_components/returning-row.tsx",
     "./_components/reveal-when-shown": "./src/_components/reveal-when-shown.tsx",
     "./_components/rich-table": "./src/_components/rich-table.tsx",

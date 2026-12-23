@@ -270,6 +270,11 @@ msgctxt "y1Z3or"
 msgid "Language"
 msgstr "Idioma"
 
+#: src/brands/review-words.ts
+msgctxt "PJivSX"
+msgid "Lesson"
+msgstr ""
+
 #. [item-name] The name of a company or something it has.
 #: src/brands/review-words.ts
 msgctxt "itemName"

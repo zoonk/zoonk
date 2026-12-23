@@ -96,11 +96,6 @@ msgid "Settings"
 msgstr "設定"
 
 #: src/app/[host]/[lang]/dashboard/courses/[courseId]/[lessonId]/page.tsx
-msgctxt "YrB0ys"
-msgid "Try it"
-msgstr "試してみる"
-
-#: src/app/[host]/[lang]/dashboard/courses/[courseId]/[lessonId]/page.tsx
 #: src/app/[host]/[lang]/dashboard/courses/[courseId]/page.tsx
 #: src/app/[host]/[lang]/dashboard/courses/new/page.tsx
 #: src/app/[host]/[lang]/dashboard/courses/page.tsx
@@ -110,8 +105,14 @@ msgctxt "R85gsW"
 msgid "Courses"
 msgstr "コース"
 
+#: src/app/[host]/[lang]/dashboard/courses/[courseId]/[lessonId]/page.tsx
+msgctxt "-rk73f"
+msgid "Zoonk writes this lesson when the first person opens it, unless you write it here."
+msgstr ""
+
 #: src/app/[host]/[lang]/dashboard/courses/new/page.tsx
 #: src/app/[host]/[lang]/dashboard/courses/page.tsx
+#: src/components/dashboard/courses/start-course.tsx
 msgctxt "m826WB"
 msgid "New course"
 msgstr "新しいコース"
@@ -869,61 +870,6 @@ msgctxt "0e1Fjj"
 msgid "{name} via {tool}"
 msgstr "{name}さん（{tool}経由）"
 
-#. Taken away from learners.
-#: src/components/dashboard/changes/change-list.tsx
-#: src/components/dashboard/courses/use-course-edits.ts
-msgctxt "0HT-Ib"
-msgid "Archived"
-msgstr "アーカイブ済み"
-
-#. Something new was made.
-#: src/components/dashboard/changes/change-list.tsx
-msgctxt "rIAJlE"
-msgid "Added"
-msgstr "追加"
-
-#. Two problems count as one now.
-#: src/components/dashboard/changes/change-list.tsx
-msgctxt "9O0Gdr"
-msgid "Merged"
-msgstr "統合済み"
-
-#: src/components/dashboard/changes/change-list.tsx
-msgctxt "0OqCZG"
-msgid "New order"
-msgstr "新しい順序"
-
-#. A new version of a company's product.
-#: src/components/dashboard/changes/change-list.tsx
-msgctxt "cto4CV"
-msgid "New release"
-msgstr "新バージョン"
-
-#. Taken out of something.
-#: src/components/dashboard/changes/change-list.tsx
-msgctxt "KGzfLt"
-msgid "Removed"
-msgstr "削除"
-
-#. Brought back after it was archived.
-#: src/components/dashboard/changes/change-list.tsx
-msgctxt "1PgX-Y"
-msgid "Brought back"
-msgstr "復元"
-
-#. A lesson that is written again.
-#: src/components/dashboard/changes/change-list.tsx
-msgctxt "AxgRz5"
-msgid "New version"
-msgstr "新しいバージョン"
-
-#. Two problems no longer count as one.
-#: src/components/dashboard/changes/change-list.tsx
-#: src/components/dashboard/merge/merged-problems.tsx
-msgctxt "-cif1G"
-msgid "Separated"
-msgstr "分離済み"
-
 #: src/components/dashboard/changes/change-list.tsx
 msgctxt "jJ5Eva"
 msgid "{thing} and {count, plural, one {# more} other {# more}}"
@@ -964,10 +910,71 @@ msgid "Past changes"
 msgstr "変更履歴"
 
 #: src/components/dashboard/changes/undo-change.tsx
+#: src/components/dashboard/lesson-editor/use-lesson-parts.ts
 #: src/components/dashboard/use-publish.ts
 msgctxt "JkS37H"
 msgid "Undo"
 msgstr "元に戻す"
+
+#. Taken away from learners.
+#: src/components/dashboard/changes/use-change-kind-words.ts
+msgctxt "KQvWvD"
+msgid "Deleted"
+msgstr ""
+
+#. Something new was made.
+#: src/components/dashboard/changes/use-change-kind-words.ts
+msgctxt "rIAJlE"
+msgid "Added"
+msgstr "追加"
+
+#. Two problems count as one now.
+#: src/components/dashboard/changes/use-change-kind-words.ts
+msgctxt "9O0Gdr"
+msgid "Merged"
+msgstr "統合済み"
+
+#: src/components/dashboard/changes/use-change-kind-words.ts
+msgctxt "0OqCZG"
+msgid "New order"
+msgstr "新しい順序"
+
+#. A screen got another picture, or lost its own.
+#: src/components/dashboard/changes/use-change-kind-words.ts
+msgctxt "wvoA3H"
+msgid "Picture"
+msgstr ""
+
+#. A new version of a company's product.
+#: src/components/dashboard/changes/use-change-kind-words.ts
+msgctxt "cto4CV"
+msgid "New release"
+msgstr "新バージョン"
+
+#. Taken out of something.
+#: src/components/dashboard/changes/use-change-kind-words.ts
+msgctxt "KGzfLt"
+msgid "Removed"
+msgstr "削除"
+
+#. Brought back after it was deleted.
+#: src/components/dashboard/changes/use-change-kind-words.ts
+msgctxt "1PgX-Y"
+msgid "Brought back"
+msgstr "復元"
+
+#. A lesson that is written again.
+#: src/components/dashboard/changes/use-change-kind-words.ts
+msgctxt "AxgRz5"
+msgid "New version"
+msgstr "新しいバージョン"
+
+#. Two problems no longer count as one.
+#: src/components/dashboard/changes/use-change-kind-words.ts
+#: src/components/dashboard/merge/merged-problems.tsx
+msgctxt "-cif1G"
+msgid "Separated"
+msgstr "分離済み"
 
 #: src/components/dashboard/changes/waiting-row.tsx
 msgctxt "k4m7GM"
@@ -988,6 +995,59 @@ msgstr "{people, plural, =0 {過去7日間の学習者} other {過去7日間の�
 msgctxt "xAI1X7"
 msgid "What they need help with"
 msgstr "学習者が助けを必要としていること"
+
+#: src/components/dashboard/courses/add-part.tsx
+msgctxt "Q9xQT7"
+msgid "Chapter added"
+msgstr ""
+
+#: src/components/dashboard/courses/add-part.tsx
+msgctxt "h40kpu"
+msgid "Lesson added"
+msgstr ""
+
+#. Has Zoonk's AI write a new lesson.
+#: src/components/dashboard/courses/add-part.tsx
+msgctxt "4YdIZn"
+msgid "Zoonk writes it"
+msgstr ""
+
+#: src/components/dashboard/courses/add-part.tsx
+#: src/components/dashboard/courses/start-course.tsx
+msgctxt "owF24o"
+msgid "Write it yourself"
+msgstr ""
+
+#: src/components/dashboard/courses/add-part.tsx
+msgctxt "5ljKSh"
+msgid "New chapter"
+msgstr ""
+
+#: src/components/dashboard/courses/add-part.tsx
+msgctxt "n1W87b"
+msgid "New lesson"
+msgstr ""
+
+#: src/components/dashboard/courses/add-part.tsx
+msgctxt "WNVxCo"
+msgid "Chapter name"
+msgstr ""
+
+#: src/components/dashboard/courses/add-part.tsx
+#: src/components/dashboard/courses/start-course.tsx
+msgctxt "zL7gvo"
+msgid "Its first lesson"
+msgstr ""
+
+#: src/components/dashboard/courses/add-part.tsx
+msgctxt "pOTaDA"
+msgid "Lesson name"
+msgstr ""
+
+#: src/components/dashboard/courses/add-part.tsx
+msgctxt "47BW_P"
+msgid "What the lesson covers"
+msgstr ""
 
 #: src/components/dashboard/courses/course-box.tsx
 msgctxt "eX75I9"
@@ -1014,6 +1074,7 @@ msgstr "ファイルまたはリンクを追加"
 
 #. A switch: only the company's own people can open the new course.
 #: src/components/dashboard/courses/course-box.tsx
+#: src/components/dashboard/courses/start-course.tsx
 #: src/components/dashboard/docs/document-rows.tsx
 #: src/components/dashboard/docs/document-words.ts
 msgctxt "mwA0rH"
@@ -1038,6 +1099,7 @@ msgid "{count, plural, one {# person} other {# people}}"
 msgstr "{count, plural, other {#人}}"
 
 #: src/components/dashboard/courses/course-screen.tsx
+#: src/components/dashboard/lesson-editor/lesson-actions.tsx
 msgctxt "gipTS-"
 msgid "Change “{title}”"
 msgstr "「{title}」を変更"
@@ -1046,6 +1108,11 @@ msgstr "「{title}」を変更"
 msgctxt "wnrcyP"
 msgid "Not written yet"
 msgstr "未作成"
+
+#: src/components/dashboard/courses/course-screen.tsx
+msgctxt "6yJaqM"
+msgid "Add a lesson"
+msgstr ""
 
 #: src/components/dashboard/courses/course-screen.tsx
 msgctxt "jrJnO0"
@@ -1057,18 +1124,46 @@ msgctxt "RBCObb"
 msgid "Order of the lessons"
 msgstr "レッスンの順序"
 
-#. The heading of a small interactive piece.
 #: src/components/dashboard/courses/course-screen.tsx
-#: src/components/dashboard/your-page/piece-form.tsx
-msgctxt "9a9-ww"
-msgid "Title"
-msgstr "タイトル"
+msgctxt "5z0MGF"
+msgid "Add a chapter"
+msgstr ""
 
-#: src/components/dashboard/courses/course-screen.tsx
+#. Puts an edit live on a company's page.
+#: src/components/dashboard/courses/edit-part.tsx
+#: src/components/dashboard/jobs/job-form.tsx
+#: src/components/dashboard/lesson-editor/lesson-editor.tsx
+#: src/components/dashboard/your-page/page-form.tsx
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "syEQFE"
+msgid "Publish"
+msgstr "公開する"
+
+#: src/components/dashboard/courses/edit-part.tsx
+msgctxt "xrk6zg"
+msgid "Updated"
+msgstr ""
+
+#: src/components/dashboard/courses/edit-part.tsx
 #: src/components/dashboard/courses/part-menu.tsx
-msgctxt "iXNbPf"
-msgid "Rename"
-msgstr "名前を変更する"
+msgctxt "EvUIrw"
+msgid "Name and description"
+msgstr ""
+
+#. [item-name] The name of a company or something it has.
+#. [item-name] A DNS record's name.
+#. [item-name] A company's name.
+#: src/components/dashboard/courses/edit-part.tsx
+#: src/components/dashboard/settings/record-card.tsx
+#: src/components/dashboard/your-page/page-form.tsx
+msgctxt "itemName"
+msgid "Name"
+msgstr "名前"
+
+#: src/components/dashboard/courses/edit-part.tsx
+msgctxt "PllRqz"
+msgid "What it covers"
+msgstr ""
 
 #. Downloads a course's lessons as a file.
 #: src/components/dashboard/courses/export-lessons.tsx
@@ -1099,16 +1194,38 @@ msgctxt "EWFB2Q"
 msgid "Change the order"
 msgstr "順序を変更"
 
-#. Takes a course or lesson away from learners.
+#. [delete-part] Takes an answer, a step or a screen out of a lesson.
 #: src/components/dashboard/courses/part-menu.tsx
-msgctxt "hrgo-E"
-msgid "Archive"
-msgstr "アーカイブする"
+#: src/components/dashboard/lesson-editor/editable-line.tsx
+#: src/components/dashboard/lesson-editor/screen-menu.tsx
+msgctxt "deletePart"
+msgid "Delete"
+msgstr ""
 
 #: src/components/dashboard/courses/people-ask-for.tsx
 msgctxt "H5wdcr"
 msgid "People keep asking about"
 msgstr "よく質問されること"
+
+#: src/components/dashboard/courses/start-course.tsx
+msgctxt "fxaAxF"
+msgid "Start writing"
+msgstr ""
+
+#: src/components/dashboard/courses/start-course.tsx
+msgctxt "8m9aOg"
+msgid "Course added"
+msgstr ""
+
+#: src/components/dashboard/courses/start-course.tsx
+msgctxt "iXdGT6"
+msgid "Course name"
+msgstr ""
+
+#: src/components/dashboard/courses/start-course.tsx
+msgctxt "8xxme6"
+msgid "What people will be able to do"
+msgstr ""
 
 #. Starts learning a course, or goes on with it.
 #: src/components/dashboard/courses/study-course-bar.tsx
@@ -1117,9 +1234,25 @@ msgid "Study"
 msgstr "学習"
 
 #: src/components/dashboard/courses/use-course-edits.ts
-msgctxt "Yg0L8-"
-msgid "Renamed"
-msgstr "名前を変更しました"
+msgctxt "wwN3zd"
+msgid "Chapter deleted"
+msgstr ""
+
+#: src/components/dashboard/courses/use-course-edits.ts
+msgctxt "RoCRpJ"
+msgid "Course deleted"
+msgstr ""
+
+#: src/components/dashboard/courses/use-course-edits.ts
+#: src/components/dashboard/lesson-editor/lesson-actions.tsx
+msgctxt "PNjWPP"
+msgid "Lesson deleted"
+msgstr ""
+
+#: src/components/dashboard/courses/use-course-edits.ts
+msgctxt "rEW5-2"
+msgid "A course needs a lesson. Delete the course instead."
+msgstr ""
 
 #: src/components/dashboard/courses/use-course-edits.ts
 msgctxt "3hIC51"
@@ -1273,6 +1406,7 @@ msgstr "{count, plural, =0 {新しいレッスンには使われません。} =1
 
 #: src/components/dashboard/docs/document-actions.tsx
 #: src/components/dashboard/jobs/jobs-page-settings.tsx
+#: src/components/dashboard/lesson-editor/screen-picture.tsx
 #: src/components/dashboard/settings/team-list.tsx
 #: src/components/site-palette.tsx
 msgctxt "47FYwb"
@@ -1579,15 +1713,6 @@ msgctxt "tQVZ96"
 msgid "Team (optional)"
 msgstr "チーム（任意）"
 
-#. Puts an edit live on a company's page.
-#: src/components/dashboard/jobs/job-form.tsx
-#: src/components/dashboard/lesson-editor/lesson-editor.tsx
-#: src/components/dashboard/your-page/page-form.tsx
-#: src/components/dashboard/your-page/piece-form.tsx
-msgctxt "syEQFE"
-msgid "Publish"
-msgstr "公開する"
-
 #: src/components/dashboard/jobs/job-form.tsx
 msgctxt "PJNEWi"
 msgid "Add job"
@@ -1677,6 +1802,63 @@ msgctxt "TJFyAm"
 msgid "Add one job yourself"
 msgstr "求人を自分で追加する"
 
+#: src/components/dashboard/lesson-editor/add-screen.tsx
+msgctxt "ZBrwOC"
+msgid "Show an example"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/add-screen.tsx
+msgctxt "If0eKe"
+msgid "Explain something"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/add-screen.tsx
+msgctxt "m5adJy"
+msgid "Let them guess"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/add-screen.tsx
+msgctxt "SQ_uG1"
+msgid "Match pairs"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/add-screen.tsx
+msgctxt "h0FQVu"
+msgid "Put steps in order"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/add-screen.tsx
+msgctxt "iPfRms"
+msgid "Ask a question"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/add-screen.tsx
+msgctxt "5xgqZu"
+msgid "Sum it up"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/add-screen.tsx
+msgctxt "9yzaMX"
+msgid "Sort into groups"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/add-screen.tsx
+msgctxt "3JvT-D"
+msgid "Add a screen"
+msgstr ""
+
+#. Closes what's open.
+#: src/components/dashboard/lesson-editor/add-screen.tsx
+#: src/components/dashboard/more-tab.tsx
+msgctxt "rbrahO"
+msgid "Close"
+msgstr "閉じる"
+
+#: src/components/dashboard/lesson-editor/add-screen.tsx
+msgctxt "KtgcGt"
+msgid "Add a screen here"
+msgstr ""
+
 #: src/components/dashboard/lesson-editor/ask-for-change.tsx
 msgctxt "-vvKbq"
 msgid "That isn’t about this line. Say how it should read."
@@ -1702,10 +1884,49 @@ msgctxt "8_DW2b"
 msgid "Rewrite this line"
 msgstr "この行を書き換える"
 
+#: src/components/dashboard/lesson-editor/being-written.tsx
+msgctxt "6GFiAs"
+msgid "Writing this lesson…"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/content-blocks.tsx
+msgctxt "_g2zOj"
+msgid "Right answer"
+msgstr "正解"
+
+#: src/components/dashboard/lesson-editor/content-blocks.tsx
+msgctxt "KJ6_eq"
+msgid "The step with the mistake"
+msgstr ""
+
+#. An answer to a true or false question.
+#: src/components/dashboard/lesson-editor/content-blocks.tsx
+msgctxt "KKkUks"
+msgid "True"
+msgstr ""
+
+#. An answer to a true or false question.
+#: src/components/dashboard/lesson-editor/content-blocks.tsx
+msgctxt "rxqs5U"
+msgid "False"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/content-blocks.tsx
+msgctxt "qmYj4X"
+msgid "Tap the circle beside the right answer."
+msgstr ""
+
 #: src/components/dashboard/lesson-editor/editable-line.tsx
-msgctxt "b5rrDz"
-msgid "New text"
-msgstr "新しいテキスト"
+#: src/components/dashboard/lesson-editor/screen-menu.tsx
+msgctxt "wmFdws"
+msgid "Move up"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/editable-line.tsx
+#: src/components/dashboard/lesson-editor/screen-menu.tsx
+msgctxt "H_r5m6"
+msgid "Move down"
+msgstr ""
 
 #. Makes the selected words bold.
 #: src/components/dashboard/lesson-editor/editable-line.tsx
@@ -1718,10 +1939,31 @@ msgctxt "q2mtTy"
 msgid "Change this line"
 msgstr "この行を変更"
 
+#: src/components/dashboard/lesson-editor/editable-line.tsx
+#: src/components/dashboard/lesson-editor/screen-picture.tsx
+msgctxt "jbl2uP"
+msgid "Fill this in."
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/lesson-actions.tsx
+msgctxt "YrB0ys"
+msgid "Try it"
+msgstr "試してみる"
+
 #: src/components/dashboard/lesson-editor/lesson-editor.tsx
 msgctxt "iwp2S0"
 msgid "Screens"
 msgstr "画面"
+
+#: src/components/dashboard/lesson-editor/lesson-editor.tsx
+msgctxt "xxTFGn"
+msgid "New screen"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/lesson-editor.tsx
+msgctxt "XPKvU_"
+msgid "The lesson is updated"
+msgstr "レッスンを更新しました"
 
 #: src/components/dashboard/lesson-editor/lesson-editor.tsx
 msgctxt "hO0-pA"
@@ -1734,15 +1976,350 @@ msgctxt "nmpevl"
 msgid "Discard"
 msgstr "破棄"
 
-#: src/components/dashboard/lesson-editor/lesson-editor.tsx
-msgctxt "XPKvU_"
-msgid "The lesson is updated"
-msgstr "レッスンを更新しました"
+#: src/components/dashboard/lesson-editor/lesson-ideas.tsx
+msgctxt "zb_zTd"
+msgid "Its short name, for the start of the lesson"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/practice-questions.tsx
+msgctxt "CKpQbN"
+msgid "New question"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/practice-questions.tsx
+msgctxt "Gta773"
+msgid "Delete this question"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/practice-questions.tsx
+msgctxt "ZsT0Tx"
+msgid "Practice questions"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/practice-questions.tsx
+msgctxt "PmnsLm"
+msgid "Add a question"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/saved-answers.tsx
+msgctxt "8h1QkO"
+msgid "When someone answers “{answer}”"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/saved-answers.tsx
+msgctxt "4Pm2_I"
+msgid "When someone taps “Explain in more detail”"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/saved-answers.tsx
+msgctxt "o9s1Lr"
+msgid "When someone taps “Give me another example”"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/saved-answers.tsx
+msgctxt "oHBF5N"
+msgid "When someone taps “Explain it more simply”"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/saved-answers.tsx
+msgctxt "HgA6Wz"
+msgid "{count, plural, one {# saved answer} other {# saved answers}}"
+msgstr ""
 
 #: src/components/dashboard/lesson-editor/screen-card.tsx
-msgctxt "_g2zOj"
-msgid "Right answer"
-msgstr "正解"
+msgctxt "4rTn6X"
+msgid "Someone else deleted this screen. It comes back if you publish."
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/screen-list.tsx
+msgctxt "HxDd7_"
+msgid "Add a question or something to do, so people learn by trying."
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/screen-menu.tsx
+msgctxt "4ItSuj"
+msgid "Change the screen “{name}”"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/screen-menu.tsx
+msgctxt "mw9jVA"
+msgid "Add a title"
+msgstr ""
+
+#. Adds what happens before a question is asked.
+#: src/components/dashboard/lesson-editor/screen-menu.tsx
+msgctxt "sLqKfo"
+msgid "Set the scene"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/screen-menu.tsx
+msgctxt "Do_8Pd"
+msgid "Change the picture"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/screen-menu.tsx
+msgctxt "x7-IxE"
+msgid "Add a picture"
+msgstr ""
+
+#. Takes a chart or a map off a screen.
+#: src/components/dashboard/lesson-editor/screen-menu.tsx
+msgctxt "cRE6zh"
+msgid "Take the drawing off"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/screen-picture.tsx
+msgctxt "zjJZYt"
+msgid "What should it show?"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/screen-picture.tsx
+msgctxt "dHVHTn"
+msgid "What it shows, for people who can’t see it"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/screen-picture.tsx
+msgctxt "aPdRm4"
+msgid "That picture is over 20 MB. Choose a smaller one."
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/screen-picture.tsx
+#: src/components/dashboard/your-page/logo-field.tsx
+msgctxt "iWjB4g"
+msgid "That picture is too small to look sharp. Choose a larger one."
+msgstr "この画像は鮮明に表示するには小さすぎます。サイズの大きい画像を選んでください。"
+
+#: src/components/dashboard/lesson-editor/screen-picture.tsx
+#: src/components/dashboard/your-page/logo-field.tsx
+msgctxt "G2pojt"
+msgid "We couldn’t open that picture. Try a PNG or JPEG."
+msgstr "この画像を開けませんでした。PNGまたはJPEGをお試しください。"
+
+#: src/components/dashboard/lesson-editor/screen-picture.tsx
+msgctxt "dK4cF6"
+msgid "We draw it when you publish."
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/screen-picture.tsx
+msgctxt "Fm7IyX"
+msgid "Change this picture"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/screen-picture.tsx
+msgctxt "aGApp_"
+msgid "Use another picture"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/screen-picture.tsx
+msgctxt "viYHy1"
+msgid "Use my picture"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/screen-picture.tsx
+msgctxt "uUETXc"
+msgid "Draw one for me"
+msgstr ""
+
+#. Takes a picture off a screen.
+#: src/components/dashboard/lesson-editor/screen-picture.tsx
+msgctxt "4r0NB1"
+msgid "Take it off"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/use-hint-words.ts
+msgctxt "ZG7PJx"
+msgid "Another way to say it that counts as right"
+msgstr ""
+
+#. [lesson-answer] Where someone types one of a question's answers.
+#: src/components/dashboard/lesson-editor/use-hint-words.ts
+msgctxt "answerHint"
+msgid "Answer"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/use-hint-words.ts
+msgctxt "2RR7jG"
+msgid "What people read"
+msgstr ""
+
+#. What a card people match or sort says.
+#: src/components/dashboard/lesson-editor/use-hint-words.ts
+msgctxt "hmnIY5"
+msgid "Card"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/use-hint-words.ts
+msgctxt "2d30Tb"
+msgid "Why it goes there"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/use-hint-words.ts
+msgctxt "npLkK3"
+msgid "The situation, before the question (optional)"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/use-hint-words.ts
+msgctxt "WJgdEY"
+msgid "How it should be"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/use-hint-words.ts
+msgctxt "rX3s1R"
+msgid "What a good answer does"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/use-hint-words.ts
+msgctxt "7oGP2X"
+msgid "Why that step is wrong"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/use-hint-words.ts
+msgctxt "g6WsmK"
+msgid "An example from everyday life"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/use-hint-words.ts
+msgctxt "GT9c5P"
+msgid "Say it in a few short sentences"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/use-hint-words.ts
+msgctxt "2LCg6d"
+msgid "A hint that helps without giving the answer"
+msgstr ""
+
+#. The name of a group people sort cards into.
+#: src/components/dashboard/lesson-editor/use-hint-words.ts
+msgctxt "HpoDwk"
+msgid "Group"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/use-hint-words.ts
+msgctxt "q2OG3p"
+msgid "What belongs in it"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/use-hint-words.ts
+msgctxt "_7bwAo"
+msgid "What a good answer mentions"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/use-hint-words.ts
+msgctxt "k_3S19"
+msgid "A good answer"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/use-hint-words.ts
+msgctxt "yDKYDz"
+msgid "What happens, or what someone wants to do"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/use-hint-words.ts
+msgctxt "TB_XSk"
+msgid "What people do here"
+msgstr ""
+
+#. [lesson-question] Where someone types the question a screen asks.
+#: src/components/dashboard/lesson-editor/use-hint-words.ts
+msgctxt "questionHint"
+msgid "Question"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/use-hint-words.ts
+msgctxt "nZdoJz"
+msgid "Why it’s right"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/use-hint-words.ts
+msgctxt "2W9YJN"
+msgid "How it ends"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/use-hint-words.ts
+msgctxt "RX_f02"
+msgid "What people read once they answer"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/use-hint-words.ts
+msgctxt "Fpdy8E"
+msgid "Something that’s true or false"
+msgstr ""
+
+#. One step of an example or of a process.
+#: src/components/dashboard/lesson-editor/use-hint-words.ts
+msgctxt "jXd_F7"
+msgid "Step"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/use-hint-words.ts
+msgctxt "0qeRvF"
+msgid "Why it comes after the step before"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/use-hint-words.ts
+msgctxt "5eZQtm"
+msgid "What to remember"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/use-hint-words.ts
+msgctxt "AhpJAi"
+msgid "Title (optional)"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/use-hint-words.ts
+msgctxt "4mT4Vr"
+msgid "Why it’s wrong"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/use-hint-words.ts
+msgctxt "16uCVf"
+msgid "Add another right wording"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/use-hint-words.ts
+msgctxt "zemhXT"
+msgid "Add an answer"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/use-hint-words.ts
+msgctxt "oLpiKz"
+msgid "Add a card"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/use-hint-words.ts
+msgctxt "cako1Z"
+msgid "Add a group"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/use-hint-words.ts
+msgctxt "y6UP5K"
+msgid "Add a hint"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/use-hint-words.ts
+msgctxt "JVsiOv"
+msgid "Add a point"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/use-hint-words.ts
+msgctxt "M7yWj3"
+msgid "Add a pair"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/use-hint-words.ts
+msgctxt "nj4dGB"
+msgid "Add a step"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/use-hint-words.ts
+msgctxt "jOi0XB"
+msgid "Add an idea"
+msgstr ""
+
+#: src/components/dashboard/lesson-editor/use-lesson-parts.ts
+msgctxt "Xx-jCt"
+msgid "Screen deleted"
+msgstr ""
 
 #: src/components/dashboard/list-pages.tsx
 msgctxt "shDN4n"
@@ -1812,11 +2389,6 @@ msgstr "これも含む"
 msgctxt "I5NMJ8"
 msgid "More"
 msgstr "その他"
-
-#: src/components/dashboard/more-tab.tsx
-msgctxt "rbrahO"
-msgid "Close"
-msgstr "閉じる"
 
 #. After a large number, on a company's list of people: how many use its page without having shared their name. Their names show here once they do.
 #: src/components/dashboard/no-people.tsx
@@ -2064,14 +2636,6 @@ msgstr "{hostname}の接続を解除"
 msgctxt "-U6ozc"
 msgid "Type"
 msgstr "種類"
-
-#. [item-name] A DNS record's name.
-#. [item-name] A company's name.
-#: src/components/dashboard/settings/record-card.tsx
-#: src/components/dashboard/your-page/page-form.tsx
-msgctxt "itemName"
-msgid "Name"
-msgstr "名前"
 
 #. A DNS record's value.
 #: src/components/dashboard/settings/record-card.tsx
@@ -2425,16 +2989,6 @@ msgid "That picture is over 4 MB. Choose a smaller one."
 msgstr "この画像は4MBを超えています。サイズの小さい画像を選んでください。"
 
 #: src/components/dashboard/your-page/logo-field.tsx
-msgctxt "iWjB4g"
-msgid "That picture is too small to look sharp. Choose a larger one."
-msgstr "この画像は鮮明に表示するには小さすぎます。サイズの大きい画像を選んでください。"
-
-#: src/components/dashboard/your-page/logo-field.tsx
-msgctxt "G2pojt"
-msgid "We couldn’t open that picture. Try a PNG or JPEG."
-msgstr "この画像を開けませんでした。PNGまたはJPEGをお試しください。"
-
-#: src/components/dashboard/your-page/logo-field.tsx
 msgctxt "P3mLup"
 msgid "Change logo"
 msgstr "ロゴを変更"
@@ -2499,6 +3053,12 @@ msgstr "選択肢 {number}"
 msgctxt "prHElG"
 msgid "What it says then"
 msgstr "そのときの表示内容"
+
+#. The heading of a small interactive piece.
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "9a9-ww"
+msgid "Title"
+msgstr "タイトル"
 
 #: src/components/dashboard/your-page/piece-form.tsx
 msgctxt "Sf6p8M"

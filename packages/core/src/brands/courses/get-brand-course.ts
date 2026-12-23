@@ -5,6 +5,8 @@ import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
 
 type OutlineLesson = {
+  /** What people read about it before they start. */
+  description: string;
   /** A change someone proposed to it waits for an admin. */
   hasWaiting: boolean;
   id: string;
@@ -16,6 +18,7 @@ type OutlineLesson = {
 type OutlineChapter = {
   /** Its place's area and level, which moving chapters keeps. */
   area: string | null;
+  description: string;
   id: string;
   lessons: OutlineLesson[];
   level: CourseLevel;
@@ -24,6 +27,7 @@ type OutlineChapter = {
 
 export type BrandCourseDetail = {
   chapters: OutlineChapter[];
+  description: string;
   id: string;
   /** Whether its lessons are named; `failed` can be asked for again when a problem asked for it. */
   outline: "failed" | "ready" | "writing";
@@ -66,7 +70,11 @@ export async function getBrandCourse({
               chapter: {
                 include: {
                   lessons: {
-                    include: { lesson: { select: { contentStatus: true, id: true, title: true } } },
+                    include: {
+                      lesson: {
+                        select: { contentStatus: true, description: true, id: true, title: true },
+                      },
+                    },
                     orderBy: { position: "asc" },
                   },
                 },
@@ -104,8 +112,10 @@ export async function getBrandCourse({
     course: {
       chapters: course.courseChapters.map(({ area, chapter, level }) => ({
         area,
+        description: chapter.description,
         id: chapter.id,
         lessons: chapter.lessons.map(({ lesson }) => ({
+          description: lesson.description,
           hasWaiting: waiting.has(lesson.id),
           id: lesson.id,
           isWritten: lesson.contentStatus === "completed",
@@ -114,6 +124,7 @@ export async function getBrandCourse({
         level,
         title: chapter.title,
       })),
+      description: course.description ?? "",
       id: course.id,
       outline: toOutline(course.outlineStatus),
       problemId: course.brandProblems[0]?.id ?? null,

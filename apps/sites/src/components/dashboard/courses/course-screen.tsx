@@ -1,87 +1,176 @@
 "use client";
 
 import { type BrandCourseDetail } from "@zoonk/core/brands/courses/get-brand-course";
-import { EditTextDialog } from "@zoonk/learn/_components/edit-text-dialog";
 import {
   ListGroup,
-  ListRow,
   ListRowContent,
   ListRowLinkWithAction,
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { Button } from "@zoonk/ui/components/button";
+import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { DashboardChildPage } from "../dashboard-page";
+import { AddPart, type PartPlace } from "./add-part";
+import { type CoursePart, EditPart } from "./edit-part";
 import { ExportLessons } from "./export-lessons";
 import { OrderDrawer } from "./order-drawer";
 import { OutlineState } from "./outline-state";
 import { PartMenu } from "./part-menu";
 import { StudyCourseBar } from "./study-course-bar";
-import { type CoursePart, useCourseEdits } from "./use-course-edits";
+import { useCourseEdits } from "./use-course-edits";
 import { WaitingDot } from "./waiting-dot";
-
-const MAX_TITLE = 120;
 
 type Chapter = BrandCourseDetail["chapters"][number];
 
-type Editing = (CoursePart & { kind: "rename" }) | { chapterId: string | null; kind: "order" };
+/** What's open over the course. */
+type Editing =
+  | { chapterId: string | null; kind: "order" }
+  | { kind: "add"; place: PartPlace }
+  | { kind: "edit"; part: Pick<CoursePart, "id" | "model"> };
+
+function findPart(course: BrandCourseDetail, { id, model }: Pick<CoursePart, "id" | "model">) {
+  const rows = {
+    Chapter: course.chapters,
+    Course: [course],
+    Lesson: course.chapters.flatMap((chapter) => chapter.lessons),
+  }[model];
+
+  const row = rows.find((part) => part.id === id);
+  return row && { description: row.description, id, model, title: row.title };
+}
 
 function LessonRows({
   canEdit,
   chapter,
   courseId,
-  onArchive,
-  onRename,
+  onDelete,
+  onEdit,
 }: {
   canEdit: boolean;
   chapter: Chapter;
   courseId: string;
-  onArchive: (id: string) => void;
-  onRename: (lesson: { id: string; title: string }) => void;
+  onDelete: (id: string) => void;
+  onEdit: (id: string) => void;
 }) {
   const t = useExtracted();
 
   return (
     <ListGroup>
-      {chapter.lessons.map((lesson) => {
-        const menu = canEdit && (
-          <PartMenu
-            label={t("Change “{title}”", { title: lesson.title })}
-            onArchive={() => onArchive(lesson.id)}
-            onRename={() => onRename(lesson)}
-          />
-        );
-
-        const title = (
+      {chapter.lessons.map(({ hasWaiting, id, isWritten, title }) => (
+        <ListRowLinkWithAction
+          action={
+            canEdit && (
+              <PartMenu
+                label={t("Change “{title}”", { title })}
+                onDelete={() => onDelete(id)}
+                onEdit={() => onEdit(id)}
+              />
+            )
+          }
+          href={`/dashboard/courses/${courseId}/${id}`}
+          key={id}
+        >
           <ListRowContent>
             <ListRowTitle>
-              {lesson.title}
-              {lesson.hasWaiting && <WaitingDot />}
+              {title}
+              {hasWaiting && <WaitingDot />}
             </ListRowTitle>
           </ListRowContent>
-        );
-
-        return lesson.isWritten ? (
-          <ListRowLinkWithAction
-            action={menu}
-            href={`/dashboard/courses/${courseId}/${lesson.id}`}
-            key={lesson.id}
-          >
-            {title}
-          </ListRowLinkWithAction>
-        ) : (
-          <div className="flex items-center gap-1" data-slot="list-row-with-action" key={lesson.id}>
-            <ListRow className="min-w-0 flex-1">
-              {title}
-              <ListRowTrailing className="font-sans">{t("Not written yet")}</ListRowTrailing>
-            </ListRow>
-            {menu}
-          </div>
-        );
-      })}
+          {!isWritten && (
+            <ListRowTrailing className="font-sans">{t("Not written yet")}</ListRowTrailing>
+          )}
+        </ListRowLinkWithAction>
+      ))}
     </ListGroup>
+  );
+}
+
+function ChapterSection({
+  canEdit,
+  chapter,
+  courseId,
+  edits: { removeChapter, removeLesson },
+  onOpen,
+}: {
+  canEdit: boolean;
+  chapter: Chapter;
+  courseId: string;
+  edits: Pick<ReturnType<typeof useCourseEdits>, "removeChapter" | "removeLesson">;
+  onOpen: (editing: Editing) => void;
+}) {
+  const t = useExtracted();
+  const { id, lessons, title } = chapter;
+
+  return (
+    <PageSection>
+      <div className="flex items-center justify-between gap-3">
+        <PageSectionTitle>{title}</PageSectionTitle>
+        {canEdit && (
+          <PartMenu
+            label={t("Change “{title}”", { title })}
+            onDelete={() => removeChapter(id)}
+            onEdit={() => onOpen({ kind: "edit", part: { id, model: "Chapter" } })}
+            onOrder={
+              lessons.length > 1 ? () => onOpen({ chapterId: id, kind: "order" }) : undefined
+            }
+          />
+        )}
+      </div>
+      <LessonRows
+        canEdit={canEdit}
+        chapter={chapter}
+        courseId={courseId}
+        onDelete={(lessonId) => removeLesson({ chapterId: id, id: lessonId })}
+        onEdit={(lessonId) => onOpen({ kind: "edit", part: { id: lessonId, model: "Lesson" } })}
+      />
+      {canEdit && (
+        <Button
+          className="text-muted-foreground self-start"
+          edge="start"
+          icon={<PlusIcon aria-hidden="true" />}
+          onClick={() => onOpen({ kind: "add", place: { chapterId: id, kind: "lesson" } })}
+          variant="ghost"
+        >
+          {t("Add a lesson")}
+        </Button>
+      )}
+    </PageSection>
+  );
+}
+
+function CourseActions({
+  canEdit,
+  course: { chapters, id, title },
+  onDelete,
+  onOpen,
+}: {
+  canEdit: boolean;
+  course: BrandCourseDetail;
+  onDelete: () => void;
+  onOpen: (editing: Editing) => void;
+}) {
+  const t = useExtracted();
+
+  return (
+    <>
+      {chapters.some((chapter) => chapter.lessons.some((lesson) => lesson.isWritten)) && (
+        <ExportLessons courseId={id} />
+      )}
+      {canEdit && (
+        <PartMenu
+          label={t("Change “{title}”", { title })}
+          onDelete={onDelete}
+          onEdit={() => onOpen({ kind: "edit", part: { id, model: "Course" } })}
+          onOrder={
+            chapters.length > 1 ? () => onOpen({ chapterId: null, kind: "order" }) : undefined
+          }
+        />
+      )}
+    </>
   );
 }
 
@@ -97,10 +186,12 @@ export function CourseScreen({
   saved: BrandCourseDetail;
 }) {
   const t = useExtracted();
-  const { archive, course, orderChapters, orderLessons, rename } = useCourseEdits(saved);
+  const edits = useCourseEdits(saved);
+  const { course, orderChapters, orderLessons, remove } = edits;
   const [editing, setEditing] = useState<Editing | null>(null);
   const close = () => setEditing(null);
   const { chapters, id, title } = course;
+  const part = editing?.kind === "edit" ? findPart(course, editing.part) : undefined;
 
   const ordered =
     editing?.kind === "order" &&
@@ -115,23 +206,12 @@ export function CourseScreen({
   return (
     <DashboardChildPage
       actions={
-        <>
-          {chapters.some((chapter) => chapter.lessons.some((lesson) => lesson.isWritten)) && (
-            <ExportLessons courseId={id} />
-          )}
-          {canEdit && (
-            <PartMenu
-              label={t("Change “{title}”", { title })}
-              onArchive={() => archive({ id, model: "Course" })}
-              onOrder={
-                chapters.length > 1
-                  ? () => setEditing({ chapterId: null, kind: "order" })
-                  : undefined
-              }
-              onRename={() => setEditing({ id, kind: "rename", model: "Course", title })}
-            />
-          )}
-        </>
+        <CourseActions
+          canEdit={canEdit}
+          course={course}
+          onDelete={() => remove({ id, model: "Course" })}
+          onOpen={setEditing}
+        />
       }
       back={{ href: "/dashboard/courses", label: t("Courses") }}
       className="gap-10"
@@ -149,53 +229,28 @@ export function CourseScreen({
       />
       {course.outline === "ready" &&
         chapters.map((chapter) => (
-          <PageSection key={chapter.id}>
-            <div className="flex items-center justify-between gap-3">
-              <PageSectionTitle>{chapter.title}</PageSectionTitle>
-              {canEdit && (
-                <PartMenu
-                  label={t("Change “{title}”", { title: chapter.title })}
-                  onArchive={() => archive({ id: chapter.id, model: "Chapter" })}
-                  onOrder={
-                    chapter.lessons.length > 1
-                      ? () => setEditing({ chapterId: chapter.id, kind: "order" })
-                      : undefined
-                  }
-                  onRename={() =>
-                    setEditing({
-                      id: chapter.id,
-                      kind: "rename",
-                      model: "Chapter",
-                      title: chapter.title,
-                    })
-                  }
-                />
-              )}
-            </div>
-            <LessonRows
-              canEdit={canEdit}
-              chapter={chapter}
-              courseId={id}
-              onArchive={(lessonId) => archive({ id: lessonId, model: "Lesson" })}
-              onRename={(lesson) =>
-                setEditing({ id: lesson.id, kind: "rename", model: "Lesson", title: lesson.title })
-              }
-            />
-          </PageSection>
+          <ChapterSection
+            canEdit={canEdit}
+            chapter={chapter}
+            courseId={id}
+            edits={edits}
+            key={chapter.id}
+            onOpen={setEditing}
+          />
         ))}
-      {editing?.kind === "rename" && (
-        <EditTextDialog
-          label={t("Title")}
-          maxLength={MAX_TITLE}
-          onClose={close}
-          onSave={async (text) => {
-            rename({ id: editing.id, model: editing.model, title: text, was: editing.title });
-            return true;
-          }}
-          title={t("Rename")}
-          value={editing.title}
-        />
+      {canEdit && course.outline === "ready" && (
+        <Button
+          className="self-start"
+          icon={<PlusIcon aria-hidden="true" />}
+          onClick={() => setEditing({ kind: "add", place: { kind: "chapter" } })}
+          size="lg"
+          variant="outline"
+        >
+          {t("Add a chapter")}
+        </Button>
       )}
+      {editing?.kind === "add" && <AddPart courseId={id} onClose={close} place={editing.place} />}
+      {part && <EditPart onClose={close} part={part} />}
       {ordered && (
         <OrderDrawer
           items={ordered.items.map((item) => ({ id: item.id, label: item.title }))}

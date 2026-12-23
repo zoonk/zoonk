@@ -71,6 +71,11 @@ function showErrorToast(title: ReactNode, action?: ToastActionOptions) {
   return showToast({ action, title, type: "error" });
 }
 
+/** Takes a message away once its action would no longer do what it says. */
+function closeToast(id: string) {
+  toast.close(id);
+}
+
 function ToastProvider({ ...props }: ToastPrimitive.Provider.Props) {
   return <ToastPrimitive.Provider {...props} />;
 }
@@ -242,4 +247,4 @@ function Toaster(props: Omit<ToastPrimitive.Provider.Props, "children" | "toastM
   );
 }
 
-export { Toaster, showErrorToast, showSuccessToast };
+export { Toaster, closeToast, showErrorToast, showSuccessToast };

@@ -16,6 +16,7 @@ import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { useExtracted } from "next-intl";
 import { UndoChange } from "../changes/undo-change";
+import { useChangeKindWords } from "../changes/use-change-kind-words";
 import { useViewerDay } from "../use-viewer-day";
 
 const STAFF = { image: null, name: "Zoonk" };
@@ -24,24 +25,27 @@ const STAFF = { image: null, name: "Zoonk" };
 export function LessonHistory({ canUndo, history }: { canUndo: boolean; history: LessonChange[] }) {
   const t = useExtracted();
   const day = useViewerDay();
-  const shown = history.filter((change) => change.lines.length > 0);
+  const kinds = useChangeKindWords();
+  const shown = history.filter((change) => change.lines.length > 0 || change.kind);
 
   return shown.length > 0 ? (
     <PageSection>
       <PageSectionTitle>{t("Past changes")}</PageSectionTitle>
       <ListGroup>
-        {shown.map(({ at, id, lines, proposer, undone }) => {
+        {shown.map(({ at, id, kind, lines, proposer, undone }) => {
           const person = proposer ?? STAFF;
           const date = day(at, { day: "numeric", month: "short" });
           const [first] = lines;
 
           return (
-            <ListRow key={id}>
+            <ListRow key={at + person.name}>
               <ListRowLeading>
                 <PersonAvatar person={person} size="default" />
               </ListRowLeading>
               <ListRowContent>
-                <ListRowTitle>{first && <ChangedText {...first} isBrief />}</ListRowTitle>
+                <ListRowTitle>
+                  {first ? <ChangedText {...first} isBrief /> : kind && kinds[kind]}
+                </ListRowTitle>
                 <ListRowDescription>{[person.name, date].join(FACT_SEPARATOR)}</ListRowDescription>
               </ListRowContent>
               {undone && (
@@ -51,7 +55,7 @@ export function LessonHistory({ canUndo, history }: { canUndo: boolean; history:
               )}
               {canUndo && !undone && (
                 <span className="self-center">
-                  <UndoChange target={{ fixId: id }} />
+                  <UndoChange target={id} />
                 </span>
               )}
             </ListRow>

@@ -83,7 +83,7 @@ export async function getReviewWords(): Promise<ReviewWords> {
     },
     pictures: { added: t("New picture"), removed: t("Removed picture") },
     presence: {
-      archived: t("This will be archived."),
+      archived: t("This will be deleted."),
       created: t("This is new."),
       removed: t("This will be removed."),
       restored: t("This comes back."),

@@ -1,58 +1,148 @@
 "use client";
 
-import { type EditableText } from "@zoonk/core/brands/courses/get-brand-lesson";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { withoutBold } from "@zoonk/utils/bold-parts";
-import { BoldIcon } from "lucide-react";
+import { ArrowDownIcon, ArrowUpIcon, BoldIcon, Trash2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useId, useState } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import { TheirChange } from "../their-change";
 import { AskForChange, type LinePlace } from "./ask-for-change";
+import { type Line } from "./layout";
 import { LessonWords } from "./lesson-words";
 import { useBoldField } from "./use-bold-field";
-import { type LineDraft } from "./use-line-drafts";
+
+/** What can be done with the row a line starts, such as an answer or a step. */
+export type RowTools = { onDelete?: () => void; onDown?: () => void; onUp?: () => void };
+
+type Ask = { onAsk: React.ComponentProps<typeof AskForChange>["onAsk"]; place: LinePlace };
 
 type LineProps = {
-  line: EditableText;
-  onAsk: React.ComponentProps<typeof AskForChange>["onAsk"];
+  /** Has our AI write the line again; not for one that's still empty. */
+  ask?: Ask;
+  hint: string;
+  line: Pick<Line, "role" | "text">;
   onChange: (text: string) => void;
-  place: LinePlace;
-  /** The line as it stands, this person's own changes included. */
-  shown: string;
+  tools?: RowTools;
 };
 
+function RowActions({ onDelete, onDown, onUp }: RowTools) {
+  const t = useExtracted();
+
+  return (
+    <>
+      {(onUp ?? onDown) && (
+        <>
+          <Button
+            aria-label={t("Move up")}
+            disabled={!onUp}
+            focusableWhenDisabled
+            onClick={onUp}
+            size="icon-lg"
+            variant="outline"
+          >
+            <ArrowUpIcon aria-hidden="true" />
+          </Button>
+          <Button
+            aria-label={t("Move down")}
+            disabled={!onDown}
+            focusableWhenDisabled
+            onClick={onDown}
+            size="icon-lg"
+            variant="outline"
+          >
+            <ArrowDownIcon aria-hidden="true" />
+          </Button>
+        </>
+      )}
+      {onDelete && (
+        <Button aria-label={t("Delete")} onClick={onDelete} size="icon-lg" variant="outline">
+          <Trash2Icon aria-hidden="true" />
+        </Button>
+      )}
+    </>
+  );
+}
+
+/**
+ * Closing a line takes its tools away and moves what's under it. A press that closes it on its way
+ * down would then land beside what it was meant for, so the line stays open until it's let go.
+ */
+function useLeaveAfterPress(onLeave: () => void): () => void {
+  const isPressed = useRef(false);
+  const isLeaving = useRef(false);
+  const leave = useEffectEvent(onLeave);
+
+  useEffect(() => {
+    const press = () => {
+      isPressed.current = true;
+    };
+
+    const release = () => {
+      isPressed.current = false;
+
+      if (isLeaving.current) {
+        // After the click this press ends in.
+        setTimeout(() => leave(), 0);
+      }
+    };
+
+    document.addEventListener("mousedown", press, true);
+    document.addEventListener("mouseup", release, true);
+
+    return () => {
+      document.removeEventListener("mousedown", press, true);
+      document.removeEventListener("mouseup", release, true);
+    };
+  }, []);
+
+  return () => {
+    isLeaving.current = isPressed.current;
+
+    if (!isPressed.current) {
+      onLeave();
+    }
+  };
+}
+
 function OpenLine({
-  line,
-  onAsk,
+  ask,
+  hint,
+  line: { role, text },
   onChange,
   onClose,
-  place,
-  shown,
+  tools,
 }: LineProps & { onClose: () => void }) {
   const t = useExtracted();
-  const { isBold, ref, save, toggle } = useBoldField({ onChange, value: shown });
+  const before = useRef(text);
+  const leave = useLeaveAfterPress(onClose);
+  const { isBold, ref, save, toggle } = useBoldField({ onChange, value: text });
   // A title is drawn heavy already, so bold inside it wouldn't show.
-  const canBold = line.role !== "title";
+  const canBold = role !== "title";
 
   return (
     <div
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-4 pb-2"
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) {
-          onClose();
+          leave();
         }
       }}
     >
       <div
-        aria-label={t("New text")}
+        aria-label={hint}
         aria-multiline="true"
-        className="min-h-control ring-ring bg-background -mx-2 -my-2 rounded-lg px-2 py-2 text-pretty whitespace-pre-wrap ring-2 outline-none"
+        className={cn(
+          "min-h-control ring-ring bg-background -mx-2 -my-2 rounded-lg px-2 py-2 text-pretty whitespace-pre-wrap ring-2 outline-none",
+          text === "" &&
+            "before:text-muted-foreground before:pointer-events-none before:float-left before:h-0 before:content-[attr(data-hint)]",
+        )}
         contentEditable="plaintext-only"
+        data-hint={hint}
         onInput={(event) => save(event.currentTarget)}
         onKeyDown={(event) => {
           if (event.key === "Escape") {
-            onChange(line.text);
+            onChange(before.current);
             onClose();
           } else if (canBold && (event.metaKey || event.ctrlKey) && event.key === "b") {
             event.preventDefault();
@@ -63,22 +153,27 @@ function OpenLine({
         role="textbox"
         tabIndex={0}
       />
-      <div className="flex items-start gap-2">
+      <div className="flex flex-wrap items-start gap-2">
         {canBold && (
           <Button
             aria-label={t({ description: "Makes the selected words bold.", message: "Bold" })}
             aria-pressed={isBold}
-            className="size-control aria-pressed:bg-muted shrink-0"
+            className="aria-pressed:bg-muted"
             onClick={toggle}
             // Keeps what's selected in the line.
             onMouseDown={(event) => event.preventDefault()}
-            size="icon"
+            size="icon-lg"
             variant="outline"
           >
             <BoldIcon aria-hidden="true" />
           </Button>
         )}
-        <AskForChange line={shown} onAsk={onAsk} place={place} />
+        {tools && <RowActions {...tools} />}
+        {ask && text.trim() !== "" && (
+          <div className="min-w-0 flex-1 basis-52">
+            <AskForChange line={text} onAsk={ask.onAsk} place={ask.place} />
+          </div>
+        )}
       </div>
     </div>
   );
@@ -86,53 +181,69 @@ function OpenLine({
 
 /**
  * A line reads as it does in the lesson until someone picks it. Then it's typed over in place, or
- * they say what to change and get it back rewritten, to read and type over like their own.
+ * they say what to change and get it back rewritten, to read and type over like their own. An empty
+ * one says what goes there.
  */
 export function EditableLine({
-  draft,
+  id,
+  isChanged,
+  isMissing,
   language,
-  line,
+  theirs,
   ...edit
-}: Omit<LineProps, "shown"> & { draft: LineDraft | undefined; language: string }) {
+}: LineProps & {
+  id?: string;
+  isChanged: boolean;
+  /** It kept the lesson from being published. */
+  isMissing: boolean;
+  language: string;
+  /** What someone else wrote here meanwhile. */
+  theirs?: string;
+}) {
   const t = useExtracted();
-  const id = useId();
+  const wordsId = useId();
   const [open, setOpen] = useState(false);
-  const shown = draft?.text ?? line.text;
-  const isTheirs = draft && draft.started !== line.text && shown.trim() !== line.text;
-
-  const theirs = isTheirs && (
-    <div className="mt-4">
-      <TheirChange onTake={() => edit.onChange(line.text)} words={withoutBold(line.text)} />
-    </div>
-  );
-
-  if (open) {
-    return (
-      <>
-        <OpenLine {...edit} line={line} onClose={() => setOpen(false)} shown={shown} />
-        {theirs}
-      </>
-    );
-  }
+  const { hint, line, onChange } = edit;
+  const isEmpty = line.text.trim() === "";
 
   return (
-    <>
-      <div className="relative">
-        <button
-          aria-describedby={id}
-          aria-label={t("Change this line")}
-          className={cn(
-            "min-h-control hover:bg-muted focus-visible:ring-ring/50 absolute -inset-2 cursor-text rounded-lg outline-none focus-visible:ring-[3px]",
-            shown !== line.text && "bg-selected-tint hover:bg-selected-tint",
-          )}
-          onClick={() => setOpen(true)}
-          type="button"
-        />
-        <div className="pointer-events-none relative" id={id}>
-          <LessonWords language={language} role={line.role} text={shown.trim() || line.text} />
+    <div data-line="" data-missing={isMissing || undefined} id={id}>
+      {open ? (
+        <OpenLine {...edit} onClose={() => setOpen(false)} />
+      ) : (
+        <div className="relative">
+          <button
+            aria-describedby={isEmpty ? undefined : wordsId}
+            aria-label={isEmpty ? hint : t("Change this line")}
+            className={cn(
+              "min-h-control focus-visible:ring-ring/50 absolute -inset-2 cursor-text rounded-lg outline-none focus-visible:ring-[3px]",
+              // The fill stops short of the press area, so two lines close together don't overlap.
+              "hover:before:bg-muted before:absolute before:inset-x-0 before:inset-y-1 before:rounded-md",
+              isChanged && !isEmpty && "before:bg-selected-tint hover:before:bg-selected-tint",
+              isMissing && "ring-destructive ring-1",
+            )}
+            onClick={() => setOpen(true)}
+            type="button"
+          />
+          <div className="pointer-events-none relative" id={wordsId}>
+            {isEmpty ? (
+              <span className="text-muted-foreground font-normal">{hint}</span>
+            ) : (
+              <LessonWords as={line.role} language={language} text={line.text} />
+            )}
+          </div>
         </div>
-      </div>
-      {theirs}
-    </>
+      )}
+      {isMissing && (
+        <p className="text-destructive-text mt-3 text-sm" role="alert">
+          {t("Fill this in.")}
+        </p>
+      )}
+      {theirs !== undefined && (
+        <div className="mt-4">
+          <TheirChange onTake={() => onChange(theirs)} words={withoutBold(theirs)} />
+        </div>
+      )}
+    </div>
   );
 }

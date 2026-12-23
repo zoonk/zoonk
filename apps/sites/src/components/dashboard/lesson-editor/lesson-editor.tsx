@@ -5,29 +5,40 @@ import { type BrandLessonDetail } from "@zoonk/core/brands/courses/get-brand-les
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
+import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
+import { cn } from "@zoonk/ui/lib/utils";
 import { withoutBold } from "@zoonk/utils/bold-parts";
 import { useExtracted } from "next-intl";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { usePublish } from "../use-publish";
+import { type LessonMissing, findLessonMissing } from "./draft-checks";
+import { type DraftIdea, type LessonDraft, NO_DRAFT } from "./draft-schema";
+import { type ScreenView, viewIdeas, viewQuestions, viewScreens } from "./draft-views";
+import { listLines } from "./layout";
 import { LessonHistory } from "./lesson-history";
-import { ScreenCard } from "./screen-card";
-import { NO_DRAFT, useLineDrafts } from "./use-line-drafts";
+import { PracticeQuestions } from "./practice-questions";
+import { readScreenBlocks } from "./screen-layout";
+import { ScreenList } from "./screen-list";
+import { toSentLesson } from "./to-sent-lesson";
+import { readKeptDraft, useLessonDraft } from "./use-lesson-draft";
+import { useAskFor, useQuestionParts } from "./use-lesson-parts";
 
-function ScreenLinks({ screens }: Pick<BrandLessonDetail, "screens">) {
+function ScreenLinks({ keys, names }: { keys: readonly string[]; names: readonly string[] }) {
   const t = useExtracted();
 
   return (
     <nav aria-label={t("Screens")} className="sticky top-20 hidden lg:block">
       <ol className="flex flex-col">
-        {screens.map((screen, index) => (
-          <li key={screen.id}>
+        {keys.map((key, index) => (
+          <li key={key}>
             <a
               className="hover:bg-muted focus-visible:ring-ring/50 flex gap-3 rounded-lg px-2.5 py-2 text-sm outline-none focus-visible:ring-[3px]"
-              href={`#${screen.id}`}
+              href={`#${key}`}
             >
               <span className="text-muted-foreground w-4 shrink-0 font-mono text-xs leading-5 tabular-nums">
                 {index + 1}
               </span>
-              <span className="truncate">{withoutBold(screen.texts[0]?.text ?? "")}</span>
+              <span className="truncate">{names[index]}</span>
             </a>
           </li>
         ))}
@@ -36,63 +47,162 @@ function ScreenLinks({ screens }: Pick<BrandLessonDetail, "screens">) {
   );
 }
 
-/**
- * A lesson as learners read it, whole on one page. Picking a line types over it, and publishing
- * puts every change live together.
- */
-export function LessonEditor({ canEdit, lesson }: { canEdit: boolean; lesson: BrandLessonDetail }) {
+/** Shows what keeps the lesson from going live, and puts the keyboard there. */
+function useShowMissing(missing: LessonMissing | null) {
+  const lesson = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const place = missing && lesson.current?.querySelector("[data-missing]");
+    place?.scrollIntoView({ block: "center" });
+    place?.querySelector<HTMLElement>("button, textarea")?.focus({ preventScroll: true });
+  }, [missing]);
+
+  return lesson;
+}
+
+function useScreenName() {
+  const t = useExtracted();
+
+  return ({ content, kind }: ScreenView, ideas: readonly DraftIdea[]): string => {
+    const lines = listLines(readScreenBlocks({ content, kind }));
+    const first = lines.find((line) => line.text.trim() !== "")?.text;
+
+    const idea =
+      kind === "summary" ? ideas.find(({ text }) => text.trim() !== "")?.text : undefined;
+
+    return withoutBold(first ?? idea ?? "") || t("New screen");
+  };
+}
+
+function useLessonPublish({
+  lesson,
+  written,
+}: {
+  lesson: BrandLessonDetail;
+  written: ReturnType<typeof useLessonDraft>;
+}) {
   const t = useExtracted();
   const { preparing, publish, publishing } = usePublish();
-  const screens = lesson.screens.filter((screen) => screen.texts.length > 0 || screen.picture);
-  const { countAll, discard, drafts, edits, settle, waitFor, write } = useLineDrafts(screens);
+  const [missing, setMissing] = useState<LessonMissing | null>(null);
+  const { draft, settle, startPublish } = written;
+  const left = missing && findLessonMissing(draft, lesson);
+
+  return {
+    missing: left,
+    preparing,
+    publish: () => {
+      const lacks = findLessonMissing(draft, lesson);
+      setMissing(lacks);
+
+      if (!lacks) {
+        const requestKey = crypto.randomUUID();
+        startPublish();
+
+        publish({
+          message: t("The lesson is updated"),
+          onPublished: settle,
+          save: () => publishLessonAction(toSentLesson({ draft, lesson, requestKey })),
+        });
+      }
+    },
+    publishing,
+  };
+}
+
+function Editor({
+  canEdit: mayEdit,
+  lesson,
+  started,
+}: {
+  canEdit: boolean;
+  lesson: BrandLessonDetail;
+  started: LessonDraft;
+}) {
+  const t = useExtracted();
+  const written = useLessonDraft({ lesson, started });
+  const { discard, draft, isChanged } = written;
+  const { missing, preparing, publish, publishing } = useLessonPublish({ lesson, written });
+  const place = useShowMissing(missing);
+  const questions = useQuestionParts(written);
+  const askFor = useAskFor({ lesson, written });
+  const toName = useScreenName();
+  const canEdit = mayEdit && !publishing;
+  const views = viewScreens({ draft, screens: lesson.screens });
+  const { list } = viewIdeas({ draft, ideas: lesson.ideas });
+  const names = views.map((view) => toName(view, list));
 
   return (
     <>
-      <div className="grid items-start gap-8 lg:grid-cols-[13rem_minmax(0,38rem)]">
-        <ScreenLinks screens={screens} />
-        <div className="flex min-w-0 flex-col gap-5">
-          {screens.map((screen) => (
-            <ScreenCard
-              canEdit={canEdit && !publishing}
-              draft={drafts[screen.id] ?? NO_DRAFT}
-              key={screen.id}
+      <div
+        className={cn(
+          "grid items-start gap-8",
+          views.length > 0
+            ? "lg:grid-cols-[13rem_minmax(0,38rem)]"
+            : "lg:grid-cols-[minmax(0,38rem)]",
+        )}
+        ref={place}
+      >
+        {views.length > 0 && <ScreenLinks keys={views.map(({ key }) => key)} names={names} />}
+        <div className="flex min-w-0 flex-col gap-12">
+          <ScreenList
+            canEdit={canEdit}
+            lesson={lesson}
+            missing={missing}
+            names={names}
+            views={views}
+            written={written}
+          />
+          {views.length > 0 && (
+            <PracticeQuestions
+              askFor={askFor.question}
+              canEdit={canEdit}
               language={lesson.language}
-              lessonId={lesson.id}
-              onAsk={(line) => waitFor(screen.id, line)}
-              onChange={(line, text) => write(screen.id, line, text)}
-              screen={screen}
+              missing={missing}
+              onAdd={questions.add}
+              onDelete={questions.remove}
+              onEdit={questions.edit}
+              views={viewQuestions({ draft, questions: lesson.questions })}
             />
-          ))}
+          )}
           <LessonHistory canUndo={canEdit} history={lesson.history} />
         </div>
       </div>
-      {canEdit && (
+      {mayEdit && (
         <BottomBar note={preparing && t("Making the new pictures and audio. It takes a minute.")}>
           <BottomBarActions>
-            {edits.length > 0 && !publishing && (
+            {isChanged && !publishing && (
               <Button onClick={discard} size="xl" variant="outline">
                 {t({ description: "Throws away edits that aren't live yet.", message: "Discard" })}
               </Button>
             )}
-            <EnterButton
-              busy={publishing}
-              disabled={edits.length === 0}
-              onClick={() => {
-                // An answer still on its way was asked for a text that's now being published.
-                countAll();
-
-                publish({
-                  message: t("The lesson is updated"),
-                  onPublished: () => settle(edits),
-                  save: () => publishLessonAction({ edits, lessonId: lesson.id }),
-                });
-              }}
-            >
+            <EnterButton busy={publishing} disabled={!isChanged} onClick={publish}>
               {t({ description: "Puts an edit live on a company's page.", message: "Publish" })}
             </EnterButton>
           </BottomBarActions>
         </BottomBar>
       )}
     </>
+  );
+}
+
+/**
+ * A lesson as learners read it, whole on one page. Picking a part changes it in place, and
+ * publishing puts every change live together. What this device kept from before opens with it.
+ */
+export function LessonEditor({ canEdit, lesson }: { canEdit: boolean; lesson: BrandLessonDetail }) {
+  const isMounted = useIsMounted();
+
+  const kept = useMemo(
+    () => (isMounted && canEdit ? readKeptDraft(lesson.id) : null),
+    [canEdit, isMounted, lesson.id],
+  );
+
+  return (
+    <Editor
+      canEdit={canEdit}
+      key={kept ? "kept" : "new"}
+      lesson={lesson}
+      started={kept ?? NO_DRAFT}
+    />
   );
 }

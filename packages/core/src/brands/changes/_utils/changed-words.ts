@@ -60,6 +60,7 @@ export type ChangeKind =
   | "created"
   | "merged"
   | "order"
+  | "picture"
   | "release"
   | "removed"
   | "restored"
@@ -92,5 +93,19 @@ export function readChangeKind(
     return "rewrite";
   }
 
-  return items.some((item) => item.kind === "list" && item.of !== "languages") ? "order" : null;
+  if (
+    items.some(
+      (item) =>
+        (item.kind === "list" && item.of !== "languages") ||
+        (item.kind === "screen" && item.was !== null),
+    )
+  ) {
+    return "order";
+  }
+
+  return items.some(
+    (item) => item.kind === "screen" && item.picture.after?.url !== item.picture.before?.url,
+  )
+    ? "picture"
+    : null;
 }
