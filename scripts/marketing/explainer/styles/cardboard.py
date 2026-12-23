@@ -342,7 +342,7 @@ class Model(Stage):
             self.words.append((self._written(name, int(width * 200), int(height * 200), draw), at, width, height, lift))
 
     def _written(self, name, width, height, draw):
-        kept = self.drawer.kept.setdefault("written", {})
+        kept = self.drawer.kept.setdefault("model words", {})
         if name not in kept:
             pixels = np.zeros((height, width, 4), np.uint8)
             surface = skia.Surface(pixels, colorType=skia.kRGBA_8888_ColorType)
@@ -365,19 +365,19 @@ class Model(Stage):
 
     def backdrop(self, drawer):
         kept = drawer.kept
-        if "mat" not in kept:
+        if "model mat" not in kept:
             square = [[[a * 40, 0, b * 40] for b in (-1, 1)] for a in (-1, 1)]
-            kept["mat"] = drawer.load(Mesh().surface(square, "mat", MAT))
+            kept["model mat"] = drawer.load(Mesh().surface(square, "mat", MAT))
             page = np.array([[x, y, 0] for x, y in ((0, 0), (1, 0), (1, 1), (0, 0), (1, 1), (0, 1))], float)
             # The light carries which part of the drawing each corner shows.
-            kept["page"] = drawer.load(Mesh().triangles(page, (0, 0, 1), page * (1, -1, 0) + (0, 1, 0), WRITTEN))
+            kept["model page"] = drawer.load(Mesh().triangles(page, (0, 0, 1), page * (1, -1, 0) + (0, 1, 0), WRITTEN))
         drawer.set(glow=self.glow, ink=1)
-        drawer.show(kept["mat"], np.eye(4))
+        drawer.show(kept["model mat"], np.eye(4))
 
     def finish(self, drawer):
         for ink, at, width, height, lift in self.words:
             ink.use(1)
-            drawer.show(drawer.kept["page"], flat(at @ move(0, 0, lift) @ scale(width, height, 1)), alpha=1.0)
+            drawer.show(drawer.kept["model page"], flat(at @ move(0, 0, lift) @ scale(width, height, 1)), alpha=1.0)
 
 
 # Words
@@ -605,7 +605,7 @@ def notebook(model, at, title, lines, width=3.0, height=2.5):
     ring = [(0.07 * math.cos(a), 0.07 * math.sin(a), 0) for a in np.linspace(0, 6.28, 14)]
     for i in range(6):
         hole = move(-0.01, 0.25 + i * (height - 0.5) / 5, 0.04) @ turn("x", 90) @ turn("y", 20)
-        model.add("ring", lambda: Mesh().thread(ring, 0.014, "#A9A297", GLOSSY, 6), at @ hole)
+        model.add("notebook ring", lambda: Mesh().thread(ring, 0.014, "#A9A297", GLOSSY, 6), at @ hole)
 
 
 def calendar(model, at, month, name="red"):
@@ -619,7 +619,7 @@ def calendar(model, at, month, name="red"):
 
     model.card(f"calendar {month} {name}", at @ move(-0.65, 0), 1.3, 1.1, draw)
     foot = [(-0.5, 0), (0.5, 0), (0.4, 0.5), (-0.4, 0.5)]
-    model.add("foot", lambda: Board().sheet(foot, "dark"), at @ move(0, 0, -0.12) @ turn("x", -12))
+    model.add("calendar foot", lambda: Board().sheet(foot, "dark"), at @ move(0, 0, -0.12) @ turn("x", -12))
 
 
 # The shop: how wide, high and deep it is, and how high the drawer under it is.
@@ -675,7 +675,7 @@ def _tray():
 
 def till(model, at, line):
     """The drawer where the money goes, alone or in a shop. `line` is what its handle says."""
-    model.add("tray", _tray, at)
+    model.add("shop tray", _tray, at)
     handle = lambda canvas: words(canvas, 80, 43, line, fit(line, 44, 140), "cream", "center")
     model.write(f"till {line}", at @ move(-0.40, 0.16, 0.08), 0.80, 0.26, handle, 0.056)
 
@@ -693,8 +693,8 @@ def shop(model, line, drawer, at=None, out=0.0, front=True, door=0.0, name="gree
         return
     face = at @ move(0, UNDER, 0.06)
     model.add("shop front", _shop_front, face)
-    model.add("awning", _awning, face)
-    model.add("door", _door, face @ move(-0.40, 0.44, -0.03) @ turn("y", -door))
+    model.add("shop awning", _awning, face)
+    model.add("shop door", _door, face @ move(-0.40, 0.44, -0.03) @ turn("y", -door))
     sign = at @ move(-1.75, UNDER + HIGH - 0.16, 0.20)
     model.add(f"sign {name}", lambda: Board().sheet(round_corners(0, 0, 3.5, 0.72, 0.08), name), sign)
     painted = lambda canvas: words(canvas, 350, 104, line, fit(line, 96, 640), "cream", "center")
