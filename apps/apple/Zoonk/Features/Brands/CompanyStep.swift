@@ -71,7 +71,7 @@ struct FactRow: View {
 extension GoalError {
   /// What a company's bar says. An account the person doesn't have yet is their next step, which the
   /// button beside it takes, so it isn't drawn as a failure.
-  var companyNote: BarNote {
+  @MainActor var companyNote: BarNote {
     BarNote(
       message, tone: needsAccount ? .status : .failure, reports: isFailure ? .change : nil)
   }

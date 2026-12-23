@@ -952,6 +952,12 @@ msgctxt "F5lSeB"
 msgid "Choose a call"
 msgstr "Choose a call"
 
+#. Over the button that makes a plan to get ready for a company's job. The value is its name. The company sees nothing until they press it: keep the future.
+#. Over the button that makes a plan to get ready for a company's job. %1$s is its name. The company sees nothing until they press it: keep the future.
+msgctxt "F7sAF8"
+msgid "{arg1} will see that you’re preparing."
+msgstr "{arg1} will see that you’re preparing."
+
 #. What the plan shows, under its title until it can open
 msgctxt "FFbfwY"
 msgid "What you’ll study to reach your goal, and what it covers."
@@ -2780,6 +2786,12 @@ msgstr "Young"
 msgctxt "hly6uN"
 msgid "Edit lines {arg1}"
 msgstr "Edit lines {arg1}"
+
+#. Over the button that makes a plan to get ready for a company's job, when the company pays for the lessons. The value is its name. The company sees nothing until they press it: keep the future.
+#. Over the button that makes a plan to get ready for a company's job, when the company pays for the lessons. %1$s is its name. The company sees nothing until they press it: keep the future.
+msgctxt "hunYf2"
+msgid "{arg1} pays for your lessons and will see that you’re preparing."
+msgstr "{arg1} pays for your lessons and will see that you’re preparing."
 
 #. Title shown when StoreKit cannot verify a purchase
 msgctxt "i040n-"

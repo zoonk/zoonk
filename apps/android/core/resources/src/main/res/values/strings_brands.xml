@@ -90,8 +90,10 @@
     <string name="brands_job_closed">This job is closed.</string>
     <!-- The button on a closed job that shows the company's other jobs. -->
     <string name="brands_see_open_jobs">See open jobs</string>
-    <!-- Under a company's job, before someone makes a plan to get ready for it. %1$s is its name. -->
-    <string name="brands_job_privacy">%1$s can see that you’re preparing.</string>
+    <!-- Over the button that makes a plan to get ready for a company's job. %1$s is its name. The company sees nothing until they press it: keep the future. -->
+    <string name="brands_job_note">%1$s will see that you’re preparing.</string>
+    <!-- Over the button that makes a plan to get ready for a company's job, when the company pays for the lessons. %1$s is its name. The company sees nothing until they press it: keep the future. -->
+    <string name="brands_job_paid_note">%1$s pays for your lessons and will see that you’re preparing.</string>
     <!-- [job] The button that opens a company's own page to apply for a job. -->
     <string name="brands_job_apply">Apply</string>
     <!-- The button on a company's job that makes a short plan to get ready for it. -->

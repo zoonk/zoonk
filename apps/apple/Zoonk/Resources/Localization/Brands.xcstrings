@@ -104,8 +104,11 @@
       "comment" : "The name of a line saying what we saw in the photo a person sent."
     },
     "Your progress here" : {},
-    "%@ can see that you’re preparing." : {
-      "comment" : "Under a company's job, before someone makes a plan to get ready for it. The value is its name."
+    "%@ pays for your lessons and will see that you’re preparing." : {
+      "comment" : "Over the button that makes a plan to get ready for a company's job, when the company pays for the lessons. The value is its name. The company sees nothing until they press it: keep the future."
+    },
+    "%@ will see that you’re preparing." : {
+      "comment" : "Over the button that makes a plan to get ready for a company's job. The value is its name. The company sees nothing until they press it: keep the future."
     },
     "Apply" : {
       "comment" : "[job] The button that opens a company's own page to apply for a job."
@@ -122,6 +125,9 @@
     },
     "Privacy" : {
       "comment" : "[policy-link] A link to what Zoonk’s privacy policy says about companies."
+    },
+    "See open jobs" : {
+      "comment" : "The button on a closed job that shows the company's other jobs."
     },
     "Subscribe to prepare for this job." : {
       "comment" : "Under a company's job, when preparing for it takes the person's own subscription. Never name the plan: only the verb subscribe."

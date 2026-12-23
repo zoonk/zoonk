@@ -16,6 +16,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.feature.brands.BrandJob
+import com.zoonk.android.feature.brands.ClosedJobNote
 import com.zoonk.android.feature.brands.CompanyPlanAction
 import com.zoonk.android.feature.brands.CompanyPlanStop
 import com.zoonk.android.feature.brands.CompanyPlanViewModel
@@ -23,9 +24,10 @@ import com.zoonk.android.feature.brands.CompanyPlanVisit
 import com.zoonk.android.feature.brands.Fact
 import com.zoonk.android.feature.brands.FactList
 import com.zoonk.android.feature.brands.JobAsks
-import com.zoonk.android.feature.brands.JobNote
-import com.zoonk.android.feature.brands.companyPlanNote
+import com.zoonk.android.feature.brands.OpenJobsButton
+import com.zoonk.android.feature.brands.jobPlanNote
 import com.zoonk.android.feature.brands.mark
+import com.zoonk.android.feature.brands.otherJobs
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.CompanyMark
@@ -52,18 +54,20 @@ internal fun ColumnScope.JobUnderstood(
             CompanyPlanViewModel(createSavedStateHandle()) { agreed -> app.brandRequests.prepare(job, agreed, language) }
         }
     CompanyPlanVisit(plan, named.company.mark, app, navigator)
-    JobUnderstood(named, plan, navigator::open, onChange)
+    val isOpen = named.opening.isOpen && plan.stop != CompanyPlanStop.Closed
+    JobUnderstood(named, isOpen, plan, navigator::open, onChange, onOtherJobs = otherJobs(job, isOpen, app, navigator))
 }
 
 @Composable
 internal fun ColumnScope.JobUnderstood(
     named: NamedOpening,
+    isOpen: Boolean,
     plan: CompanyPlanViewModel,
     navigate: (AppRoute) -> Unit,
     onChange: () -> Unit,
+    onOtherJobs: (() -> Unit)?,
 ) {
     val opening = named.opening
-    val isOpen = opening.isOpen && plan.stop != CompanyPlanStop.Closed
 
     OnboardingHeading(stringResource(R.string.onboarding_understood_title))
     FactList(
@@ -73,12 +77,16 @@ internal fun ColumnScope.JobUnderstood(
         ),
     )
     JobAsks(stringResource(R.string.brands_job_asks), opening.asks)
-    JobNote(named.company.name, isOpen)
+    if (!isOpen) ClosedJobNote()
 
-    OnboardingActions(note = companyPlanNote(plan.stop.takeIf { !plan.asksConsent })) {
+    OnboardingActions(note = if (isOpen) jobPlanNote(plan, named.company.name, opening.isPaidByCompany) else null) {
         TaskActions { main ->
             QuietAction(onClick = onChange, enabled = !plan.isStarting) { Text(stringResource(R.string.onboarding_fix_something)) }
-            if (isOpen) CompanyPlanAction(plan, stringResource(R.string.goal_box_submit), navigate, main)
+            if (isOpen) {
+                CompanyPlanAction(plan, stringResource(R.string.goal_box_submit), navigate, main)
+            } else if (onOtherJobs != null) {
+                OpenJobsButton(onOtherJobs, main)
+            }
         }
     }
 }
