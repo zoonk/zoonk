@@ -1,70 +1,52 @@
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
+import {
+  isKeyedByPart,
+  isPartId,
+  isPartReference,
+} from "../../../library/activities/part-references";
 
 type Json = JsonObject[string] | undefined;
 
-/** Fields that name another part of the same screen by its id. */
-const REFERENCES: ReadonlySet<string> = new Set([
-  "add",
-  "cell",
-  "chip",
-  "errorStepId",
-  "fact",
-  "from",
-  "groupId",
-  "line",
-  "output",
-  "row",
-  "subtract",
-  "to",
-  "y",
-]);
-
-/** A region of our maps to find, whose id is the map's own. */
-const MAP_TARGET = "target";
-
-function listIds(value: Json): string[] {
-  if (Array.isArray(value)) {
-    return value.flatMap((entry) => listIds(entry));
+function listIds(value: Json, path: readonly string[] = []): string[] {
+  if (typeof value === "string") {
+    return isPartId(path) ? [value] : [];
   }
 
-  return isJsonObject(value)
-    ? Object.entries(value).flatMap(([key, entry]) => {
-        if (key === "id") {
-          return typeof entry === "string" ? [entry] : [];
-        }
-
-        return key === MAP_TARGET ? [] : listIds(entry);
-      })
+  return typeof value === "object" && value !== null
+    ? Object.entries(value).flatMap(([key, entry]) => listIds(entry, [...path, key]))
     : [];
 }
 
 function rename({
-  key,
   names,
+  path = [],
   value,
 }: {
-  key: string;
   names: ReadonlyMap<string, string>;
+  path?: readonly string[];
   value: Json;
 }): Json {
   if (typeof value === "string") {
-    return key === "id" || REFERENCES.has(key) ? (names.get(value) ?? value) : value;
+    return isPartId(path) || isPartReference(path) ? (names.get(value) ?? value) : value;
   }
 
   if (Array.isArray(value)) {
-    return value.map((entry) => rename({ key, names, value: entry }) ?? null);
+    return value.map(
+      (entry, index) => rename({ names, path: [...path, String(index)], value: entry }) ?? null,
+    );
   }
 
-  if (!isJsonObject(value) || key === MAP_TARGET) {
+  if (!isJsonObject(value)) {
     return value;
   }
 
+  const isKeyed = isKeyedByPart(path);
+
   return Object.fromEntries(
-    Object.entries(value).map(([field, entry]) => [
-      // A table's cells are kept by the id of their column.
-      key === "cells" ? (names.get(field) ?? field) : field,
-      rename({ key: field, names, value: entry }) ?? null,
+    Object.entries(value).map(([key, entry]) => [
+      isKeyed ? (names.get(key) ?? key) : key,
+      rename({ names, path: [...path, key], value: entry }) ?? null,
     ]),
   );
 }
@@ -108,6 +90,6 @@ export function nameOwnIds({
   ).filter((name) => !kept.has(name) && !chosen.has(name));
 
   const names = new Map(news.map((id, index) => [id, free[index] ?? id]));
-  const named = rename({ key: "", names, value: content });
+  const named = rename({ names, value: content });
   return isJsonObject(named) ? named : content;
 }
