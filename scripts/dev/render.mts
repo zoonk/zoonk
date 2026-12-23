@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 import { createInterface } from "node:readline";
+import { setTimeout as sleep } from "node:timers/promises";
 import { isJsonObject } from "../../packages/utils/src/json.ts";
 import { readProcesses } from "./load-machine.mts";
 import { applyCommandExit, getTypedLaunch, runForegroundCommand } from "./process.mts";
@@ -13,6 +14,7 @@ import { joinLine } from "./ticket-line.mts";
 const RENDERS_AT_ONCE = 3;
 
 const GPU_ERROR = "IOGPUCommandBufferCallbackError";
+const ERROR_ARRIVES_MS = 1000;
 
 /** One checkout is one task. A render started outside a checkout names its own. */
 function getTask(): string {
@@ -68,13 +70,18 @@ function stopOnGpuError() {
     { stdio: ["ignore", "pipe", "ignore"] },
   );
 
-  const state = { failed: false };
+  const state: { failed: boolean; renderer?: number } = { failed: false };
 
   createInterface({ input: log.stdout }).on("line", (line) => {
     const error = readGpuError(line);
-    const processes = error && !state.failed ? listDescendants(process.pid) : [];
 
-    if (!error || !processes.includes(error.pid)) {
+    if (!error || state.failed) {
+      return;
+    }
+
+    const processes = listDescendants(process.pid);
+
+    if (error.pid !== state.renderer && !processes.includes(error.pid)) {
       return;
     }
 
@@ -89,7 +96,19 @@ function stopOnGpuError() {
     }
   });
 
-  return { state, stop: () => log.kill() };
+  return {
+    /** A renderer can save its wrong picture and exit before its error arrives. */
+    async failed(): Promise<boolean> {
+      await sleep(ERROR_ARRIVES_MS);
+      return state.failed;
+    },
+    follow(pid: number): void {
+      state.renderer = pid;
+    },
+    stop(): void {
+      log.kill();
+    },
+  };
 }
 
 async function runRender(): Promise<void> {
@@ -117,15 +136,20 @@ async function runRender(): Promise<void> {
   await line.wait((ahead) => canRender({ ahead, task }));
   const watch = process.platform === "darwin" ? stopOnGpuError() : undefined;
 
-  const result = await runForegroundCommand({
-    args,
-    command,
-    currentDirectory,
-    environment: { ...environment, ZOONK_RENDER_TICKET: line.ticket },
-  });
+  try {
+    const result = await runForegroundCommand({
+      args,
+      command,
+      currentDirectory,
+      environment: { ...environment, ZOONK_RENDER_TICKET: line.ticket },
+      onStart: (pid) => watch?.follow(pid),
+    });
 
-  watch?.stop();
-  applyCommandExit(watch?.state.failed ? { code: 1, signal: null } : result);
+    line.leave();
+    applyCommandExit((await watch?.failed()) ? { code: 1, signal: null } : result);
+  } finally {
+    watch?.stop();
+  }
 }
 
 if (import.meta.main) {

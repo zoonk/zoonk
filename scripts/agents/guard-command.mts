@@ -114,7 +114,7 @@ function withoutQuotedText(command: string): string {
 }
 
 export function blockedReason(command: string): string | null {
-  const code = withoutQuotedText(command);
+  const code = withoutQuotedText(unquoteWords(command.replaceAll("\\\n", " ")));
 
   return (
     RULES.find(({ pattern }) => pattern.test(code))?.reason ??

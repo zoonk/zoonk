@@ -55,16 +55,22 @@ export function runForegroundCommand({
   command,
   currentDirectory,
   environment,
+  onStart,
   stdio = "inherit",
 }: {
   args: string[];
   command: string;
   currentDirectory: string;
   environment: NodeJS.ProcessEnv;
+  onStart?: (pid: number) => void;
   stdio?: StdioOptions;
 }): Promise<CommandResult> {
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, { cwd: currentDirectory, env: environment, stdio });
+
+    if (child.pid !== undefined) {
+      onStart?.(child.pid);
+    }
 
     function forwardSignal(signal: NodeJS.Signals): void {
       if (child.exitCode === null && !child.killed) {
