@@ -1,6 +1,6 @@
 import { type LessonStepAnswer } from "../contract";
 import { getPlayableLibraryLesson } from "../get-playable-library-lesson";
-import { type PlayableActivityStep } from "../playable-lesson";
+import { type PlayableActivityStep, type PlayableLibraryStep } from "../playable-lesson";
 
 /** The rod that moves on the screen as the learner sees it, and the answer that marks it. */
 export async function readRodAnswer({ lessonId, stepId }: { lessonId: string; stepId: string }) {
@@ -9,6 +9,10 @@ export async function readRodAnswer({ lessonId, stepId }: { lessonId: string; st
   const shown =
     loaded?.status === "ready" ? loaded.lesson.steps.find((step) => step.id === stepId) : undefined;
 
+  return toRodAnswer(shown);
+}
+
+export function toRodAnswer(shown: PlayableLibraryStep | undefined) {
   if (shown?.kind !== "activity" || shown.content.template !== "scene") {
     throw new Error("Expected assigned scene");
   }

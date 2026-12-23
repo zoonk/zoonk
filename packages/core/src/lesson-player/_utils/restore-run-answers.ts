@@ -59,11 +59,9 @@ function readRecording({
 async function regrade({
   attempt,
   lesson,
-  userId,
 }: {
   attempt: ProgressAttempt;
   lesson: RestoringLesson | null;
-  userId: string;
 }): Promise<RegradedAnswer> {
   const step = lesson?.steps.find((item) => item.id === attempt.stepId);
   const recording = readRecording({ saved: attempt.answer, step });
@@ -90,7 +88,6 @@ async function regrade({
     savedIsCorrect: attempt.isCorrect,
     step,
     useModel: false,
-    userId,
   });
 
   if (!verdict) {
@@ -110,13 +107,11 @@ async function regrade({
 async function restoreRunAnswer({
   attempt,
   lesson,
-  userId,
 }: {
   attempt: ProgressAttempt;
   lesson: RestoringLesson | null;
-  userId: string;
 }): Promise<LibraryLessonRun["answers"][number]> {
-  const { answer, fromCode, verdict } = await regrade({ attempt, lesson, userId });
+  const { answer, fromCode, verdict } = await regrade({ attempt, lesson });
   const saved = toSavedVerdict({ fromCode, saved: attempt, verdict });
 
   return {
@@ -226,28 +221,19 @@ async function restorePrivateActivities({
  * Rebuilds each answer's result from what was saved, by code alone: no model call and no writes.
  * Saved tile text is stored in the language's stored script, so it's read in the lesson's script
  * before it's graded against the lesson's steps. Held and disputed takes join them, oldest first.
+ * `lesson` holds the screens as they're graded, private ones included.
  */
-export async function restoreRunAnswers({
+export async function restoreAnswers({
   attempts,
   completions = [],
-  learner,
-  lesson: shown,
-  takes,
+  lesson,
+  takes = [],
 }: {
   attempts: readonly (ProgressAttempt & { id?: string })[];
   completions?: ReturnType<typeof practiceAnswers>;
-  learner: LearnerScope;
   lesson: RestoringLesson | null;
-  takes: readonly LessonTake[];
+  takes?: readonly LessonTake[];
 }): Promise<LibraryLessonRun["answers"]> {
-  const { userId } = learner;
-
-  const lesson = await restorePrivateActivities({
-    answered: new Set([...attempts, ...completions].map((answer) => answer.stepId)),
-    learner,
-    lesson: shown,
-  });
-
   const retries = new Map(
     completions.filter((item) => item.retryOf).map((item) => [item.retryOf, item]),
   );
@@ -270,7 +256,7 @@ export async function restoreRunAnswers({
       script: lesson.readingScript,
     });
 
-    const verdict = await gradeLessonAnswer({ answer, lesson, step, useModel: false, userId });
+    const verdict = await gradeLessonAnswer({ answer, lesson, step, useModel: false });
 
     return verdict && { ...original, answer, counted, result: practiceResult(verdict, retry) };
   }
@@ -287,7 +273,7 @@ export async function restoreRunAnswers({
               stepId: attempt.stepId,
             },
             true,
-          )) ?? restoreRunAnswer({ attempt, lesson, userId }),
+          )) ?? restoreRunAnswer({ attempt, lesson }),
       ),
     ),
     Promise.all(
@@ -306,13 +292,7 @@ export async function restoreRunAnswers({
             return null;
           }
 
-          const verdict = await gradeLessonAnswer({
-            answer,
-            lesson,
-            step,
-            useModel: false,
-            userId,
-          });
+          const verdict = await gradeLessonAnswer({ answer, lesson, step, useModel: false });
 
           if (!verdict || verdict.checked) {
             return null;
@@ -334,4 +314,17 @@ export async function restoreRunAnswers({
     ...unscored.filter((item) => item !== null),
     ...takes.map((take) => restoreLessonTake(take)),
   ].toSorted((a, b) => a.answeredAt.localeCompare(b.answeredAt));
+}
+
+export async function restoreRunAnswers({
+  learner,
+  lesson,
+  ...saved
+}: Parameters<typeof restoreAnswers>[0] & { learner: LearnerScope }) {
+  const answered = [...saved.attempts, ...(saved.completions ?? [])].map((answer) => answer.stepId);
+
+  return restoreAnswers({
+    ...saved,
+    lesson: await restorePrivateActivities({ answered: new Set(answered), learner, lesson }),
+  });
 }
