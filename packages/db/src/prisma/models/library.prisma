@@ -62,9 +62,7 @@ model Chapter {
   /// its members only.
   ownerId               String?                @map("owner_id") @db.Uuid
   owner                 User?                  @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  /// The company whose course it was written for: only its courses use it. Null for Zoonk's library,
-  /// and for a company's row the previous release wrote, which core's `getContentOrganizationId`
-  /// reads from its home. Fill those and drop that fallback once released.
+  /// The company whose course it was written for: only its courses use it. Null for Zoonk's library.
   organizationId        String?                @map("organization_id") @db.Uuid
   organization          Organization?          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   outlineStatus         GenerationStatus       @default(pending) @map("outline_status")
@@ -161,9 +159,7 @@ model Lesson {
   /// its members only.
   ownerId                String?                 @map("owner_id") @db.Uuid
   owner                  User?                   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  /// The company whose course it was written for: only its courses use it. Null for Zoonk's library,
-  /// and for a company's row the previous release wrote, which core's `getContentOrganizationId`
-  /// reads from its home. Fill those and drop that fallback once released.
+  /// The company whose course it was written for: only its courses use it. Null for Zoonk's library.
   organizationId         String?                 @map("organization_id") @db.Uuid
   organization           Organization?           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   spec                   Json?

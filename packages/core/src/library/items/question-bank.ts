@@ -1,9 +1,6 @@
 import {
   type ContentOwner,
   LIBRARY_OWNER,
-  chaptersOwnedBy,
-  itemsOwnedBy,
-  lessonsOwnedBy,
   teamRowsVisibleTo,
 } from "../_utils/content-organization";
 
@@ -72,15 +69,20 @@ export function itemsReadableBy(viewerId: string | null) {
 }
 
 export function getBankFilter(bank: QuestionBank) {
-  return { AND: [bySkillOwner(bank, itemsOwnedBy), itemsReadableBy(bank.viewerId)] };
+  return {
+    AND: [
+      bySkillOwner(bank, (organizationId) => ({ organizationId })),
+      itemsReadableBy(bank.viewerId),
+    ],
+  };
 }
 
 /** `ChapterSkill` rows whose chapter teaches its skill for the bank's goal. */
 export function getBankChapterFilter(bank: QuestionBank) {
-  return bySkillOwner(bank, (organizationId) => ({ chapter: chaptersOwnedBy(organizationId) }));
+  return bySkillOwner(bank, (organizationId) => ({ chapter: { organizationId } }));
 }
 
 /** `LessonSkill` rows whose lesson teaches its skill for the bank's goal. */
 export function getBankLessonFilter(bank: QuestionBank) {
-  return bySkillOwner(bank, (organizationId) => ({ lesson: lessonsOwnedBy(organizationId) }));
+  return bySkillOwner(bank, (organizationId) => ({ lesson: { organizationId } }));
 }
