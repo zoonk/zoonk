@@ -4,7 +4,7 @@ import { configDefaults, defineConfig } from "vitest/config";
 import {
   DATABASE_TEST_TIMEOUT_MS,
   DATABASE_TEST_WORKERS,
-  getTestRunEnvironment,
+  getAppRunEnvironment,
 } from "../../packages/db/src/test-environment.ts";
 
 /** Tests of code that never reaches the database run without one, so they start in a second. */
@@ -67,7 +67,7 @@ export default defineConfig({
   test: {
     env: {
       AI_GATEWAY_API_KEY: "",
-      ...getTestRunEnvironment(),
+      ...getAppRunEnvironment(),
       NEXT_PUBLIC_APP_DOMAIN: "localhost:9002",
     },
     environment: "node",

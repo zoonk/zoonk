@@ -142,6 +142,7 @@ model ChapterSkill {
 
 model Lesson {
   id                     String                  @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  stage                  ContentStage?
   language               String                  @db.VarChar(10)
   targetLanguage         String?                 @map("target_language") @db.VarChar(10)
   /// Claimed by one generation workflow at a time.
