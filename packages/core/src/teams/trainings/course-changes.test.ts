@@ -4,8 +4,8 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { approveBrandChanges } from "../../brands/changes/decide-brand-changes";
 import { publishBrandChanges } from "../../brands/changes/publish-brand-changes";
+import { startPaying } from "../_test-utils/paying-team";
 import { signedInAs } from "../_test-utils/sign-in";
-import { subscribe } from "../_test-utils/teams-plan";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 
 function toCourse(attrs: Record<string, unknown> = {}) {
@@ -46,7 +46,7 @@ async function readTraining({ db }: TeamsWorld, title = "Refunds after 30 days")
 
 async function payingWorld() {
   const world = await makeTeamsWorld();
-  await subscribe(world.organizationId);
+  await startPaying(world);
   return world;
 }
 
