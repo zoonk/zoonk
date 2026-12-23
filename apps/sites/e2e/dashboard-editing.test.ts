@@ -343,14 +343,18 @@ test("tries the lesson without being a learner, and comes back to the edits left
   await expect(lesson).toBeVisible();
   await expect(lesson).not.toContainText("Words nobody published");
 
-  const forward = page.getByRole("button", { name: /^(?:See answer|Continue)/u });
+  const forward = page.getByRole("button", { name: /^(?:See answer|Continue|Next step)/u });
+  const wrong = lesson.getByRole("radio", { name: "The electron's size" });
 
   await lesson.getByRole("radio").first().click();
-  await forward.click();
-  await forward.click();
-  await forward.click();
-  await forward.click();
-  await lesson.getByRole("radio", { name: "The electron's size" }).click();
+
+  await expect(async () => {
+    await forward.click();
+
+    await expect(wrong).toBeVisible({ timeout: 500 });
+  }).toPass();
+
+  await wrong.click();
   await page.getByRole("button", { name: "Check" }).click();
 
   await expect(page.getByText("Not quite")).toBeVisible();
