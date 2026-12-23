@@ -13,6 +13,9 @@ https://api.zoonk.com/mcp
 
 ## Try it
 
-> How many people learned on our page this week, and what are they stuck on?
+These are examples of what you can say to ChatGPT:
+
+> - How many people learned on our page this week?
+> - What are customers stuck on?
 
 Next: [what you can ask](/docs/asking).
