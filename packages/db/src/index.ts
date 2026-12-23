@@ -110,7 +110,6 @@ export type {
   SpokenTakeLabel,
   SpokenTakeSurface,
   StaffJobItemStatus,
-  StaffJobKind,
   Step,
   StepExampleLine,
   StepOptionPicture,

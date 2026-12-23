@@ -97,7 +97,6 @@ const NO_TEAM_WORDS: Record<string, readonly string[]> = {
     "lesson_questions.tool_offer",
     "media_assets.scene",
     "memory_facts.profile_answer",
-    "memory_insights.payload",
     "onboarding_drafts.clarifications",
     "onboarding_drafts.understanding",
     "sources.structure",
