@@ -5,7 +5,7 @@ description: Use when the user asks to publish a Zoonk production release or a h
 
 # Releases
 
-Publishing a stable GitHub release deploys production: the release workflow checks that the tagged commit passed CI, migrates the production database once and deploys the API, Main and Admin ([releases and hotfixes](../../../.github/DEPLOYMENTS.md#releases-and-hotfixes)). It also builds the apps for testers; learners get them through [zoonk-app-release](../zoonk-app-release/SKILL.md). The user's request to create a release approves publishing it. When they ask to review the notes first, create the release as a draft (`--draft`) and hand back its link; publishing the draft starts the deployment.
+Publishing a stable GitHub release deploys production: the release workflow checks that the tagged commit passed CI, migrates the production database once and deploys the API, Main and Admin ([releases and hotfixes](../../../.github/DEPLOYMENTS.md#releases-and-hotfixes)). The apps aren't part of it: they're built and sent through [zoonk-app-release](../zoonk-app-release/SKILL.md). The user's request to create a release approves publishing it. When they ask to review the notes first, create the release as a draft (`--draft`) and hand back its link; publishing the draft starts the deployment.
 
 ## 1. Pick the commit and the version
 

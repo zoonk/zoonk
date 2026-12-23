@@ -8,7 +8,7 @@ Both allow deployments from tags matching `v*` only.
 
 | Environment   | Protection                                                                                                                                                                              |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `app-testing` | No reviewer, since every stable release builds.                                                                                                                                         |
+| `app-testing` | No reviewer, since a build reaches only testers.                                                                                                                                        |
 | `app-stores`  | The owner is the required reviewer. "Prevent self-review" stays off, since agents dispatch with the owner's login. "Allow administrators to bypass configured protection rules" is off. |
 
 | Secret                              | Environment                 | Value                                                                                               |

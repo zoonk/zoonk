@@ -134,7 +134,7 @@ Release builds send crashes, hangs and errors to the `zoonk-ios` project in Sent
 
 ## Store builds
 
-[apps-build.yml](../../.github/workflows/apps-build.yml) archives the app for each stable release, uploads its debug symbols to Sentry, so crash reports show our code instead of memory addresses, and puts it in TestFlight. [zoonk-app-release](../../.agents/skills/zoonk-app-release/SKILL.md) sends one to everyone. It runs `make archive ipa` with the release's version and build number and the store profile's UUID. `make archive CONFIGURATION=Release VERSION=2.14.0 BUILD=2014000` makes the same archive unsigned, to check that it builds.
+[apps-build.yml](../../.github/workflows/apps-build.yml) archives a release's app, uploads its debug symbols to Sentry, so crash reports show our code instead of memory addresses, and puts it in TestFlight. [zoonk-app-release](../../.agents/skills/zoonk-app-release/SKILL.md) sends one to everyone. It runs `make archive ipa` with the release's version and build number and the store profile's UUID. `make archive CONFIGURATION=Release VERSION=2.14.0 BUILD=2014000` makes the same archive unsigned, to check that it builds.
 
 ## Asking for an update
 

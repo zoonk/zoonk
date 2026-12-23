@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026/zoonk-2-14",
+    "date": "2026-12-23",
+    "title": "Zoonk 2.14: play your instrument, and the lesson hears you",
+    "authorId": "will",
+    "tone": "peach",
+    "poster": ["Play your instrument,", "and the lesson hears you"],
+    "buddy": "happy",
+    "screens": [
+      { "name": "guitar-heard", "from": 130, "to": 600 },
+      { "name": "piano-chord", "from": 150, "to": 560 }
+    ]
+  },
+  {
     "id": "2026/zoonk-2-13",
     "date": "2026-12-22",
     "title": "Zoonk 2.13: try it yourself, right in the lesson",
