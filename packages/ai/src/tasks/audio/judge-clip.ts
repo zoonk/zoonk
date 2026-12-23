@@ -10,7 +10,6 @@ export function isClipAddition(ending: ClipEnding): ending is ClipAddition {
   return ending === "sound" || ending === "speech";
 }
 
-/** What a clip's checks heard. */
 export type ClipHearing = { ending: ClipEnding; readings: readonly ClipReading[] };
 
 /**
