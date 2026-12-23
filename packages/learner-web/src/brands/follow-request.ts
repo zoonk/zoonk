@@ -1,26 +1,10 @@
 "use client";
 
-import { safeAsync } from "@zoonk/utils/error";
-import { z } from "zod";
-import { getFromBrowser, sendFromBrowser } from "../lib/api/browser-api";
+import { sendFromBrowser } from "../lib/api/browser-api";
 
 const CONFLICT = 409;
 
 type FollowOutcome = "agreementNeeded" | "failed" | "saved";
-
-const followSchema = z.object({ following: z.boolean(), needsAgreement: z.boolean() });
-
-/** Null when it couldn't be read; a press then finds out by itself. */
-export async function readFollow(brandId: string): Promise<z.infer<typeof followSchema> | null> {
-  const response = await getFromBrowser(`/v1/me/brands/${brandId}/follow`);
-
-  if (!response?.ok) {
-    return null;
-  }
-
-  const { data } = await safeAsync<unknown>(() => response.json());
-  return followSchema.safeParse(data).data ?? null;
-}
 
 /** `agreed` once the person accepted that the company sees their name and email. */
 export async function sendFollow({

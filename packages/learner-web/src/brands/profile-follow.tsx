@@ -9,7 +9,7 @@ import { useEffect, useState } from "react";
 import { CurrentPageLoginLink } from "../components/current-page-login-link";
 import { useLearnerSummary } from "../lib/learner/use-learner-summary";
 import { FollowButton } from "./follow-button";
-import { readFollow } from "./follow-request";
+import { readFollow } from "./read-follow";
 
 type Follow = Awaited<ReturnType<typeof readFollow>>;
 
