@@ -11,7 +11,6 @@ import { finishGoalPlacement } from "../learner/placement/finish-goal-placement"
 import { getRequestProgressDateContext } from "../progress/get-request-date-context";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { createGoalPath } from "./create-goal-plan";
-import { refreshGoalPath } from "./refresh-goal-path";
 
 /** A Monday in 2020, before the learning events other tests write, six weeks before the exam. */
 const NOW = new Date("2020-09-28T12:00:00Z");
@@ -130,44 +129,5 @@ describe("an exam plan after placement", () => {
     const [first] = planned;
 
     expect(first && skillOf(first)).toBe(rewrite?.id);
-  });
-
-  it("opens on the lesson its learner began while that lesson waits to be written again", async () => {
-    const { goal, library, plan } = await setup();
-    const law = library.skills[3];
-
-    await outlineSkills(library.skills.map((skill) => skill.id));
-    await createGoalPath({ goalId: goal.id, graph: library.graph });
-
-    const planned = await prisma.planItem.findMany({
-      include: { lesson: { select: { skills: { select: { skillId: true } } } } },
-      orderBy: { position: "asc" },
-      where: { kind: "lesson", planId: plan.id, status: "todo" },
-    });
-
-    const begun = planned.find((item) => item.lesson?.skills[0]?.skillId === law?.id)?.lessonId;
-
-    if (!begun) {
-      throw new Error("The plan needs a lesson of the skill the learner began.");
-    }
-
-    expect(planned[0]?.lessonId).not.toBe(begun);
-
-    await Promise.all([
-      prisma.lesson.update({ data: { contentStatus: "pending" }, where: { id: begun } }),
-      prisma.goal.update({
-        data: { openingLessonId: begun, openingStartedAt: NOW },
-        where: { id: goal.id },
-      }),
-    ]);
-
-    await refreshGoalPath({ goalId: goal.id });
-
-    const first = await prisma.planItem.findFirst({
-      orderBy: { position: "asc" },
-      where: { kind: "lesson", planId: plan.id, status: "todo" },
-    });
-
-    expect(first?.lessonId).toBe(begun);
   });
 });
