@@ -77,8 +77,8 @@ export function BillCard() {
           <dt>
             {t({
               description:
-                "On an example bill: the AI that wrote the month's new lessons. {count} is always 20.",
-              message: "AI, for {count, plural, one {# new lesson} other {# new lessons}}",
+                "On an example bill: the AI that wrote the month's new lessons. “We” is Zoonk: a lesson the company's own AI writes has no such cost. {count} is always 20.",
+              message: "AI, for {count, plural, one {# lesson} other {# lessons}} we write",
               values: { count: NEW_LESSONS },
             })}
           </dt>

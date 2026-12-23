@@ -1,17 +1,34 @@
+import { useAppLocale } from "@/i18n/use-app-locale";
+import { BRAND_PRICES } from "@zoonk/brand-prices/amounts";
 import { Disclosure } from "@zoonk/ui/components/disclosure";
 import { JsonLd, faqJsonLd } from "@zoonk/ui/components/json-ld";
 import { SiteQuestions } from "@zoonk/ui/components/site-questions";
+import { DEFAULT_CURRENCY, formatPrice } from "@zoonk/utils/currency";
 import { useExtracted } from "next-intl";
 
 function usePriceQuestions() {
   const t = useExtracted();
+  const locale = useAppLocale();
 
   return [
     {
       answer: t({
+        description:
+          "Answers “Can my own AI write the lessons?” on the companies' prices page. {lesson} is a price, such as $0.10.",
+        message:
+          "Yes. Connect Claude, ChatGPT, Grok or Muse, ask for a course and approve it. Those lessons cost nothing to write, and a finished one costs {lesson}, like any other. AI usage is then only the questions people ask while learning and any pictures you ask us to draw. No AI tool? We write the lessons for you.",
+        values: { lesson: formatPrice(BRAND_PRICES.finishedLesson, DEFAULT_CURRENCY, locale) },
+      }),
+      question: t({
+        description: "A company asking whether the AI it already uses can write its lessons.",
+        message: "Can my own AI write the lessons?",
+      }),
+    },
+    {
+      answer: t({
         description: "Answers “What is AI usage?” on the companies' prices page.",
         message:
-          "Writing your lessons and answering people’s questions. A lesson is written once and reused, and you can set a monthly limit for all of it.",
+          "The lessons we write for you, their pictures and answers to people’s questions. A lesson is written once and reused, and you can set a monthly limit for all of it.",
       }),
       question: t({
         description: "A company asking about the AI line on its bill.",

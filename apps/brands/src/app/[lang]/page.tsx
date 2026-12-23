@@ -70,12 +70,12 @@ export default async function HomePage() {
       </CenterHero>
       <div className="scroll-mt-10" id={HOW_ID}>
         <ProblemIdea />
-        <DoingIdea />
+        <AIIdea />
         <DocsIdea />
+        <DoingIdea />
         <StuckIdea />
         <PeopleIdea />
         <HiringIdea />
-        <AIIdea />
       </div>
       <HomeExamples />
       <Prices />
