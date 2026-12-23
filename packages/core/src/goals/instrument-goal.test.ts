@@ -1,13 +1,16 @@
 import { prisma } from "@zoonk/db";
 import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { searchCourses } from "../courses/search-courses";
 import {
   publishInstrumentCourse,
   updateInstrumentCourses,
 } from "../library/instruments/publish-instrument-course";
+import { setUpPlanInSteps } from "../plans/_test-utils/set-up-plan";
+import { PlanConflictError } from "../plans/plan-conflict";
+import * as refresh from "../plans/refresh-goal-path";
 import { answerPathOnboardingQuestion } from "../view-models/onboarding/answer-onboarding-question";
 import { getPathOnboarding } from "../view-models/onboarding/get-onboarding";
 import { getUnfinishedOnboardingDraft } from "../view-models/onboarding/get-unfinished-onboarding-draft";
@@ -17,6 +20,7 @@ import {
   startInstrumentGoal,
 } from "./_test-utils/instrument-goal";
 import { createPathGoals } from "./create-goals";
+import { prepareCourseGoalPlan } from "./prepare-course-goal-plan";
 import { startCoursePath } from "./start-course-goal";
 
 async function countKnown(goalId: string) {
@@ -104,6 +108,31 @@ describe("a goal to play an instrument", () => {
     await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
       openingLessonId: firstLesson?.id,
     });
+  });
+
+  it("still starts later for a learner who plays already when other writes keep beating the new plan's placement", async () => {
+    const user = await userFixture();
+    mockSession(user.id);
+
+    await createPathGoals({ goals: [instrumentDraft("guitar")], timeZone: "UTC" });
+    const { id: goalId } = await prisma.goal.findFirstOrThrow({ where: { userId: user.id } });
+    await answerLevel(goalId, "intermediate");
+
+    const busy = vi
+      .spyOn(refresh, "refreshGoalPath")
+      .mockRejectedValueOnce(new PlanConflictError());
+
+    await expect(prepareCourseGoalPlan({ goalId })).rejects.toThrow(PlanConflictError);
+
+    busy.mockRestore();
+
+    await prepareCourseGoalPlan({ goalId });
+    await setUpPlanInSteps(goalId);
+
+    const songs = await countKnown(goalId);
+
+    expect(songs.known).toBeGreaterThan(0);
+    expect(songs.known).toBe(songs.leading);
   });
 
   it("opens the goal a learner already has when they type the instrument again", async () => {
