@@ -61,22 +61,30 @@ describe("Raising the oldest build", () => {
   it.each([
     ["a past date", { ...raised, since: "2026-12-01" }],
     ["no build to keep protecting", { oldest: "2.13.0", since: "2026-12-22" }],
-    ["an earlier date for the same build", { ...ios, since: "2026-11-01" }],
   ])("fails with %s, which would drop builds at once", (_name, changed) => {
     expect(problems({ ...main, ios: changed })).toHaveLength(1);
   });
 
-  it("keeps the builds a raise still under way protects", () => {
-    const under = { before: "2.9.0", oldest: "2.10.1", since: "2026-12-15" };
+  it.each([
+    ["is raised again", { before: "2.9.0", oldest: "2.13.0", since: "2026-12-22" }, 0],
+    ["is raised again from there", { before: "2.10.1", oldest: "2.13.0", since: "2026-12-22" }, 1],
+    ["comes back down in part", { before: "2.9.0", oldest: "2.10.0", since: "2026-12-15" }, 0],
+    ["comes back down without them", { oldest: "2.10.0", since: "2026-12-22" }, 1],
+    [
+      "comes back down with fewer days",
+      { before: "2.9.0", oldest: "2.10.0", since: "2026-12-10" },
+      1,
+    ],
+    ["comes back down whole", ios, 0],
+  ])("keeps the builds already leaving when oldest %s", (_name, changed, count) => {
+    const leaving = { before: "2.9.0", oldest: "2.10.1", since: "2026-12-15" };
 
-    const check = (before: string) =>
+    expect(
       raiseProblems({
-        main: { ...main, ios: under },
-        storeBuilds: { ...main, ios: { before, oldest: "2.13.0", since: "2026-12-22" } },
+        main: { ...main, ios: leaving },
+        storeBuilds: { ...main, ios: changed },
         today: "2026-12-22",
-      });
-
-    expect(check("2.9.0")).toStrictEqual([]);
-    expect(check("2.10.1")).toHaveLength(1);
+      }),
+    ).toHaveLength(count);
   });
 });

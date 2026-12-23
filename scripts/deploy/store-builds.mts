@@ -90,7 +90,7 @@ export function supportedBuilds({
   });
 }
 
-/** Why this change to a platform's support would drop builds too soon. */
+/** Why this change to a platform's support would drop builds sooner than `main` does. */
 export function raiseProblems({
   main,
   storeBuilds,
@@ -103,20 +103,23 @@ export function raiseProblems({
   return STORES.flatMap((platform) => {
     const support = storeBuilds[platform];
     const kept = main[platform];
+    const oldest = toVersion(support.oldest);
+    const from = protectedFrom(kept, today);
 
-    if (
-      JSON.stringify(support) === JSON.stringify(kept) ||
-      compareVersions(toVersion(support.oldest), toVersion(kept.oldest)) < 0
-    ) {
-      return [];
-    }
+    // Builds this change starts retiring get all their days from today; the ones already leaving keep what's left.
+    const isRaise = compareVersions(oldest, toVersion(kept.oldest)) > 0;
+    const since = isRaise ? today : kept.since;
+    const later = daysBetween(since, support.since);
 
-    const before = protectedFrom(kept, today);
+    const keepsAll =
+      compareVersions(oldest, toVersion(from)) <= 0 ||
+      (compareVersions(toVersion(protectedFrom(support, today)), toVersion(from)) <= 0 &&
+        (isRaise ? Math.abs(later) <= 1 : later >= 0));
 
-    return support.before === before && Math.abs(daysBetween(support.since, today)) <= 1
+    return keepsAll
       ? []
       : [
-          `error: apps/store-builds.json changes what "${platform}" supports, so it needs "before": "${before}" and "since": "${today}". Builds below ${support.oldest} stay protected for ${LEAVING_DAYS} days from then, while production starts asking them to update.`,
+          `error: apps/store-builds.json changes what "${platform}" supports, so it needs "before": "${from}" and "since": "${since}". Builds below ${support.oldest} stay protected for ${LEAVING_DAYS} days from then, while production starts asking them to update.`,
         ];
   });
 }
