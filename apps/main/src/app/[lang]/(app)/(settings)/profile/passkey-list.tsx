@@ -1,6 +1,5 @@
 "use client";
 
-import { FirstPasskeySheet } from "@/components/passkeys/first-passkey-sheet";
 import { refreshPasskeysAction } from "@/components/passkeys/refresh-passkeys-action";
 import {
   type PasskeyChangeFailure,
@@ -32,9 +31,16 @@ import { safeAsync } from "@zoonk/utils/error";
 import { LEFT, currentVisit, untilNavigation } from "@zoonk/utils/page-visit";
 import { EllipsisIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import dynamic from "next/dynamic";
 import { useState, useTransition } from "react";
 import { SignInAgainDialog } from "../_components/sign-in-again-dialog";
 import { DeleteDialog, RenameDialog, usePasskeyName } from "./passkey-dialogs";
+
+const loadFirstPasskeySheet = () => import("@/components/passkeys/first-passkey-sheet");
+
+const FirstPasskeySheet = dynamic(() =>
+  loadFirstPasskeySheet().then((mod) => mod.FirstPasskeySheet),
+);
 
 type PlainFailure = Exclude<PasskeyChangeFailure, "cancelled" | "codeNeeded" | "signInAgain">;
 
@@ -167,7 +173,7 @@ export function PasskeyList({
 
   /** The first one needs a code we email, then the sheet takes it from there. */
   const startFirst = async (): Promise<PasskeyChangeFailure | null> => {
-    const sent = await sendEmailCode(person.email);
+    const [sent] = await Promise.all([sendEmailCode(person.email), loadFirstPasskeySheet()]);
     setIsFirst(sent === "sent");
     return sent === "sent" ? "cancelled" : "failed";
   };
