@@ -1,0 +1,4 @@
+// SwiftUI can build a view's rows on its background renderer while something animates. Swift 6 makes
+// main-actor closures check for the main thread when they run, so it stopped the app there. This
+// drops those checks, a system callback's included. The compiler still enforces isolation.
+OTHER_SWIFT_FLAGS = $(inherited) -Xfrontend -disable-dynamic-actor-isolation
