@@ -1,14 +1,12 @@
 import "server-only";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { assertLiveCallBudget } from "../../../local-spend/live-call-budget";
-import { computeCallCostUsd } from "../../../pricing/call-cost";
-import { type AiGenerationContext } from "../../../provenance/ai-generation-event";
 import { captureAiGeneration } from "../../../provenance/ai-generation-sink";
 import { type LiveCallTurn } from "../_utils/live-call-turn";
-import { LIVE_CONVERSATION_PROMPT_VERSION } from "../live-conversation-instructions";
 import { type GptLiveAnswer, callGptLive } from "./gpt-live-api";
 import { GPT_LIVE_MODEL } from "./gpt-live-model";
 import { getGptLiveStartupInput } from "./gpt-live-startup-input";
+import { describeGptLiveUsage } from "./gpt-live-usage";
 
 export { isGptLiveAvailable } from "./gpt-live-availability";
 
@@ -131,33 +129,8 @@ export async function isGptLiveSessionOn(sessionId: string): Promise<boolean> {
   return !answer.isOver;
 }
 
-/** GPT-Live bills the session per second, silence included, and at least 15 seconds. */
-const LEAST_BILLED_SECONDS = 15;
-
-export async function recordGptLiveUsage({
-  analytics,
-  runId,
-  seconds,
-}: {
-  analytics?: AiGenerationContext;
-  runId: string;
-  seconds: number;
-}): Promise<void> {
-  const usage = { audioSeconds: Math.max(LEAST_BILLED_SECONDS, seconds) };
-
-  await captureAiGeneration({
-    context: analytics,
-    provenance: {
-      costUsd: computeCallCostUsd({ model: GPT_LIVE_MODEL, usage }),
-      generatedAt: new Date().toISOString(),
-      latencyMs: 0,
-      model: GPT_LIVE_MODEL,
-      promptVersion: LIVE_CONVERSATION_PROMPT_VERSION,
-      provider: "openai",
-      requestedModel: GPT_LIVE_MODEL,
-      runId,
-      usage,
-    },
-    task: "live-conversation",
-  });
+export async function recordGptLiveUsage(
+  usage: Parameters<typeof describeGptLiveUsage>[0],
+): Promise<void> {
+  await captureAiGeneration(describeGptLiveUsage(usage));
 }

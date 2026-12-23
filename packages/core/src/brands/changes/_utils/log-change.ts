@@ -1,5 +1,5 @@
 import { logInfo } from "@zoonk/utils/logger";
-import { type BrandActor } from "../../_utils/brand-actor";
+import { type CompanyCaller } from "../../../companies/company-caller";
 
 /** One line per change: who, for which company, which batch and what happened, never the content. */
 export function logBrandChange({
@@ -17,7 +17,7 @@ export function logBrandChange({
     | "resume"
     | "undo"
     | "withdraw";
-  actor: BrandActor;
+  actor: CompanyCaller;
   batchId: string | null;
   outcome: string;
 }) {

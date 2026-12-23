@@ -1,10 +1,11 @@
 import "server-only";
 import { BRAND_PROPOSE_SCOPE, BRAND_READ_SCOPE } from "@zoonk/auth/brand-access-contract";
+import { type CompanyAuthor, getCompanyEditor } from "../../companies/get-company-editor";
 import {
   type ContentFixView,
   describePreparedFix,
 } from "../../content-fixes/_utils/content-fix-view";
-import { type BrandActor, type BrandRefusal, getBrandEditor } from "../_utils/brand-actor";
+import { type BrandRefusal } from "../_utils/brand-actor";
 import { logBrandChange } from "./_utils/log-change";
 import {
   type SubmitRefusal,
@@ -25,9 +26,10 @@ type CheckedFix = Pick<ContentFixView, "changes" | "effects" | "reason" | "unit"
 
 async function propose(
   { action, organizationId }: { action: "propose" | "undo"; organizationId?: string },
-  read: (actor: BrandActor) => ReturnType<typeof readUndo> | ReturnType<typeof readChanges>,
+  read: (actor: CompanyAuthor) => ReturnType<typeof readUndo> | ReturnType<typeof readChanges>,
 ): Promise<ProposeResult> {
-  const actor = await getBrandEditor({
+  const actor = await getCompanyEditor({
+    needsPlan: true,
     organizationId,
     role: "member",
     toolScope: BRAND_PROPOSE_SCOPE,
@@ -82,7 +84,8 @@ export async function checkBrandChanges({
   input: unknown;
   organizationId?: string;
 }): Promise<CheckResult> {
-  const actor = await getBrandEditor({
+  const actor = await getCompanyEditor({
+    needsPlan: true,
     organizationId,
     role: "member",
     toolScope: BRAND_READ_SCOPE,

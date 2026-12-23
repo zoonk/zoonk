@@ -1,9 +1,10 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
+import { getCompanyEditor } from "../../companies/get-company-editor";
 import { ofScope } from "../../content-fixes/_utils/fix-scope";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
-import { type BrandRefusal, getBrandEditor } from "../_utils/brand-actor";
+import { type BrandRefusal } from "../_utils/brand-actor";
 import { logBrandChange } from "./_utils/log-change";
 import { companyScope } from "./_utils/submit-changes";
 
@@ -19,7 +20,7 @@ export async function makeProposedMedia({
   batchId: string;
   organizationId: string;
 }): Promise<BrandRefusal | { status: "started" | "subscriptionNeeded" }> {
-  const actor = await getBrandEditor({ organizationId, role: "admin" });
+  const actor = await getCompanyEditor({ needsPlan: true, organizationId, role: "admin" });
 
   if (actor.status !== "ready") {
     return actor;

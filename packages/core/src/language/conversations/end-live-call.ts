@@ -2,6 +2,7 @@ import "server-only";
 import { type LiveCallConnection, type LiveCallEndReason, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
+import { saveCallInWrite } from "../../ai-calls/save-call";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag } from "../../cache/tags";
 import { lockUsageForViewer } from "../../entitlements/_utils/usage-lock";
@@ -10,6 +11,8 @@ import { type LiveCallClosing, type LiveCallProvider } from "./_utils/live-call-
 import { getLiveCallProvider } from "./_utils/live-call-providers";
 import { secondsBetween } from "./_utils/seconds-between";
 import { settleLiveCall } from "./_utils/settle-live-call";
+
+type OpenCall = { connection: LiveCallConnection; provider: LiveCallProvider };
 
 /** `held`: an app is still connected, and only that app can end the call. */
 export type EndLiveCallResult = { status: "ended" | "held" | "notFound" };
@@ -38,15 +41,15 @@ function getLiveUntil({
   return lastActiveAt ?? (backAtOnce ? now : (startedAt ?? now));
 }
 
+/** What the call cost is saved in the write that ends it, so a failed save leaves the call to end again. */
 async function settle({
   closing,
   connection,
+  provider,
   reason,
-}: {
-  closing: LiveCallClosing | null;
-  connection: LiveCallConnection;
-  reason: LiveCallEndReason;
-}): Promise<{ costMicros: number; seconds: number } | "moved" | null> {
+}: OpenCall & { closing: LiveCallClosing | null; reason: LiveCallEndReason }): Promise<
+  "moved" | "settled"
+> {
   return prisma.$transaction(async (transaction) => {
     await lockUsageForViewer({ transaction, userId: connection.userId ?? connection.id });
 
@@ -74,13 +77,23 @@ async function settle({
       transaction,
     });
 
-    return settled && current.startedAt
-      ? { costMicros: charge.costMicros, seconds: secondsBetween(current.startedAt, now) }
-      : null;
+    if (settled && current.startedAt) {
+      await saveCallInWrite(
+        transaction,
+        provider.describeUsage({
+          analytics: current.userId
+            ? { contentScope: "personal", distinctId: current.userId }
+            : undefined,
+          costMicros: charge.costMicros,
+          runId: current.id,
+          seconds: secondsBetween(current.startedAt, now),
+        }),
+      );
+    }
+
+    return "settled";
   });
 }
-
-type OpenCall = { connection: LiveCallConnection; provider: LiveCallProvider };
 
 /** Someone is about to be on a call that's starting; one whose app vanished cuts nobody off. */
 async function wouldCutOff({ connection, provider: { isOn } }: OpenCall): Promise<boolean> {
@@ -167,7 +180,7 @@ export async function endLiveCall({
     return { status: "held" };
   }
 
-  const settled = await settle({ closing, connection, reason });
+  const settled = await settle({ ...call, closing, reason });
 
   // A provider was given the call meanwhile, so what was said before, or never asked, no longer holds.
   if (settled === "moved") {
@@ -176,16 +189,6 @@ export async function endLiveCall({
 
   if (unanswered) {
     await closeUnanswered(call);
-  }
-
-  if (settled) {
-    await provider.recordUsage({
-      analytics: connection.userId
-        ? { contentScope: "personal", distinctId: connection.userId }
-        : undefined,
-      ...settled,
-      runId: connection.id,
-    });
   }
 
   if (connection.userId) {

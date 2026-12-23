@@ -3,7 +3,7 @@ import { prisma } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { isActive, readTool } from "../_utils/brand-actor";
+import { isActive, readTool } from "../../companies/company-caller";
 import { brandRoleSchema, readBrandRole } from "../team/roles";
 
 /** @lintignore Knip's production run doesn't see the script that writes the companies' API document from this. */

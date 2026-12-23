@@ -1,6 +1,6 @@
 import { prisma } from "@zoonk/db";
+import { DASHBOARD_CLIENT } from "../../../companies/company-caller";
 import { contentFixChangesSchema } from "../../../content-fixes/contract";
-import { DASHBOARD_CLIENT } from "../../_utils/brand-actor";
 import { toNamedPerson } from "../../_utils/person-name";
 import {
   type ChangeKind,
