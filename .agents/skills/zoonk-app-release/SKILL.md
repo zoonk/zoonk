@@ -9,7 +9,7 @@ The web and API go out several times a day, the apps about once a week. Every st
 
 The approval is the owner's click. Never approve, refuse or work around it, whoever's login you use: the command guard blocks the calls it knows, and the rule covers the rest.
 
-A release's numbers come from its tag: `v2.14.0` is version 2.14.0, build 2014000, in both stores. A build that turns out bad is never rebuilt under the same version: publish a patch release.
+A release's numbers come from its tag: `v2.14.0` is version 2.14.0, build 2014000, in both stores. A build that turns out bad is never rebuilt under the same version: publish a new release.
 
 ## 1. Pick the release
 
@@ -57,7 +57,7 @@ Publish a [hotfix release](../../../.github/DEPLOYMENTS.md#releases-and-hotfixes
 
 Read the store's message before changing anything.
 
-- **The app is at fault:** fix it on `main`, publish a patch release and submit that.
+- **The app is at fault:** fix it on `main`, publish a new release and submit that.
 - **App Store, anything else** (a question, the listing, a missing answer): fix it in App Store Connect and submit the same tag again. It sends the same build.
 - **Google Play, anything else:** fix it and send it again from the Play Console. Submitting the tag again does nothing, since production already holds that build.
 
