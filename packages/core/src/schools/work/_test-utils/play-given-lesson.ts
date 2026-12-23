@@ -12,7 +12,7 @@ type SchoolClass = Awaited<ReturnType<typeof schoolClassFixture>>;
 type Given = { assignmentId: string; lessonId: string; version: number };
 
 export const SCHOOL_ZONE = "America/Los_Angeles";
-export const YEAR_END = new Date("2027-06-12T00:00:00.000Z");
+const YEAR_END = new Date("2027-06-12T00:00:00.000Z");
 
 export async function loadGiven({ lessonId, version }: Pick<Given, "lessonId" | "version">) {
   const lesson = await loadGivenLesson({ lessonId, version });

@@ -21,7 +21,7 @@ export type GivenPlace = {
 
 type Place = { classId: string; classSubjectId: string; enrollmentId: string; schoolId: string };
 
-export function toGivenIds({ classSubjectId, enrollmentId }: Place) {
+function toGivenIds({ classSubjectId, enrollmentId }: Place) {
   return {
     assignmentId: seededId(classSubjectId, "assignment"),
     workId: seededId(enrollmentId, "work"),

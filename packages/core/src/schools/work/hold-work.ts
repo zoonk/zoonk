@@ -55,11 +55,7 @@ export async function holdLessonWork(db: WorkDb, workId: string): Promise<HeldWo
     where: { workId },
   });
 
-  return {
-    answers,
-    assignment: { id, lessonId, version },
-    work,
-  };
+  return { answers, assignment: { id, lessonId, version }, work };
 }
 
 /** Names one try, so a scene and the order of choices are this work's own and stay put until it ends. */

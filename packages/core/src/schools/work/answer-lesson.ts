@@ -36,7 +36,7 @@ import { readWorkPlace, toSavedPlace } from "./work-place";
 
 type RecorderDb = Parameters<typeof recordAnswers>[0]["db"] & Parameters<typeof holdLessonWork>[0];
 
-export type LessonAnswerInput = Pick<
+type LessonAnswerInput = Pick<
   LessonStepCheckInput,
   "answer" | "durationMs" | "retryRound" | "usedHelp"
 > & { attemptId: string };

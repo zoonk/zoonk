@@ -81,4 +81,4 @@ export function showQuestion({
   };
 }
 
-export type ShownQuestion = ReturnType<typeof showQuestion>;
+type ShownQuestion = ReturnType<typeof showQuestion>;

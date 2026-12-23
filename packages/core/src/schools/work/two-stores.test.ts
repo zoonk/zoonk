@@ -143,7 +143,6 @@ type Template = keyof typeof activityContentFixtures;
 
 const GROUP = 6;
 
-// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The keys of a literal object are its own.
 const TEMPLATES = Object.keys(activityContentFixtures) as Template[];
 
 const ACTIVITY_GROUPS = Array.from({ length: Math.ceil(TEMPLATES.length / GROUP) }, (_, index) =>
