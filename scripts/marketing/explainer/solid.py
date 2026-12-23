@@ -83,6 +83,16 @@ class Mesh:
     def __init__(self):
         self.parts = []
 
+    def join(self, other, place=None):
+        """Adds another shape, put in its place."""
+        place = np.eye(4) if place is None else place
+        for part in other.parts:
+            part = part.copy()
+            part[:, :3] = part[:, :3] @ place[:3, :3].T + place[:3, 3]
+            part[:, 3:6] = part[:, 3:6] @ np.linalg.inv(place[:3, :3])
+            self.parts.append(part)
+        return self
+
     def triangles(self, points, normals, name, kind=PLAIN):
         """Three points each. `name` is a color, or the light of every point."""
         points = np.asarray(points, float).reshape(-1, 3)
@@ -218,19 +228,22 @@ class Mesh:
 VERTEX = """#version 330
 in vec3 point; in vec3 normal; in vec3 light; in float kind;
 uniform mat4 view, place, sunlight;
-out vec3 at, facing, shade; out vec4 lit; flat out float how;
+out vec3 at, facing, shade, spot, side; out vec4 lit; flat out float how;
 void main() {
   vec4 world = place * vec4(point, 1.);
   at = world.xyz;
   facing = mat3(transpose(inverse(place))) * normal;
   shade = light;
+  spot = point;
+  side = normal;
   how = kind;
   lit = sunlight * world;
   gl_Position = view * world;
 }"""
 
-FRAGMENT = """#version 330
-in vec3 at, facing, shade; in vec4 lit; flat in float how;
+# What every look needs: `at` in the world, `spot` on the shape itself, and how much sun gets there.
+SUNLIGHT = """#version 330
+in vec3 at, facing, shade, spot, side; in vec4 lit; flat in float how;
 out vec4 color;
 uniform vec3 eye, sun, background;
 uniform sampler2DShadow shadows;
@@ -253,7 +266,12 @@ float sunny(float bias, float spread) {
 }
 
 vec4 seen(vec3 light, float a) { return vec4(pow(clamp(light, 0., 1.), vec3(1. / 2.2)), a); }
+"""
 
+# Smooth shapes in a studio. A style with another material writes its own `main`.
+STUDIO = (
+    SUNLIGHT
+    + """
 void main() {
   if (ground > 0) {
     vec2 u = gl_FragCoord.xy / size;
@@ -282,6 +300,7 @@ void main() {
   light += vec3(.75, .85, 1.) * pow(1. - max(dot(n, v), 0.), 3.5) * (glossy ? .35 : .13);
   color = seen(light / (1. + max(max(light.r, max(light.g, light.b)) - .92, 0.)), alpha);
 }"""
+)
 
 CAST = """#version 330
 in vec3 point;
@@ -292,10 +311,10 @@ void main() { gl_Position = sunlight * place * vec4(point, 1.); }"""
 class _Drawer:
     """What stays on the graphics card between frames. Without a card, Mesa draws the same in software."""
 
-    def __init__(self):
+    def __init__(self, look):
         where = {"backend": "egl"} if sys.platform == "linux" else {}
         self.context = moderngl.create_standalone_context(**where)
-        self.color = self.context.program(VERTEX, FRAGMENT)
+        self.color = self.context.program(VERTEX, look)
         self.cast = self.context.program(CAST, "#version 330\nvoid main() {}")
         self.shadows = self.context.depth_texture((SHADOWS, SHADOWS))
         self.shadows.compare_func = "<="
@@ -316,6 +335,20 @@ class _Drawer:
         seen = self.context.vertex_array(self.color, [(points, "3f 3f 3f 1f", "point", "normal", "light", "kind")])
         return seen, self.context.vertex_array(self.cast, [(points, "3f 28x", "point")]), points
 
+    def set(self, **values):
+        """What the look asks for. The names it doesn't use are skipped."""
+        for name, value in values.items():
+            if name not in self.color:
+                continue
+            if isinstance(value, bytes):
+                self.color[name].write(value)
+            else:
+                self.color[name].value = value
+
+    def show(self, shape, place, **values):
+        self.set(place=place if isinstance(place, bytes) else flat(place), **values)
+        shape[0].render()
+
     def frame(self, size):
         """Where a picture of this size is drawn, with soft edges, and where it's read from."""
         if size not in self.frames:
@@ -328,11 +361,11 @@ class _Drawer:
 
 
 @functools.cache
-def _drawer():
-    return _Drawer()
+def _drawer(look):
+    return _Drawer(look)
 
 
-def _bytes(matrix):
+def flat(matrix):
     return np.asarray(matrix, "f4").T.tobytes()
 
 
@@ -343,6 +376,8 @@ class Stage:
     one color with no horizon, and only shadows show where the `floor` is. None takes the floor away, for the sky.
     Shadows reach as far as `reach` around `center`.
     """
+
+    look = STUDIO
 
     def __init__(
         self,
@@ -366,35 +401,52 @@ class Stage:
         self.sunlight = _flat_lens(reach) @ _look(center + self.sun * 18, center, up)
         self.shapes, self.passing = [], []
 
+    @property
+    def drawer(self):
+        return _drawer(self.look)
+
     def add(self, name, build, place=None, alpha=1.0, casts=True):
         """A shape that never changes. `build` makes its mesh once, and it's kept under `name`."""
         if listening():
             return
-        kept = _drawer().kept
+        kept = self.drawer.kept
         if name not in kept:
-            kept[name] = _drawer().load(build())
+            kept[name] = self.drawer.load(build())
         self._put(kept[name], place, alpha, casts)
 
     def once(self, mesh, place=None, alpha=1.0, casts=True):
         """A shape made for this frame only, such as a thread that grows."""
-        shape = None if listening() else _drawer().load(mesh)
+        shape = None if listening() else self.drawer.load(mesh)
         if shape:
             self._put(shape, place, alpha, casts)
             self.passing.append(shape)
 
     def _put(self, shape, place, alpha, casts):
-        self.shapes.append((shape, _bytes(np.eye(4) if place is None else place), alpha, casts))
+        self.shapes.append((shape, flat(np.eye(4) if place is None else place), alpha, casts))
 
     def on_screen(self, point):
         """Where a point of the picture is in the frame."""
         x, y, _, depth = self.view @ np.append(np.asarray(point, float), 1)
         return (x / depth * 0.5 + 0.5) * WIDTH, (0.5 - y / depth * 0.5) * HEIGHT
 
+    def backdrop(self, drawer):
+        """What's behind and under the shapes."""
+        drawer.context.disable(moderngl.DEPTH_TEST)
+        drawer.show(drawer.wall, np.eye(4), ground=1, view=flat(np.eye(4)))
+        drawer.set(view=flat(self.view))
+        if self.floor is not None:
+            drawer.show(drawer.floor, move(0, self.floor), ground=2)
+        drawer.set(ground=0)
+        drawer.context.enable(moderngl.DEPTH_TEST)
+
+    def finish(self, drawer):
+        """What goes on last, over the shapes."""
+
     def draw(self):
         if listening():
             return
-        drawer = _drawer()
-        context, color, cast = drawer.context, drawer.color, drawer.cast
+        drawer = self.drawer
+        context, cast = drawer.context, drawer.cast
         zoom = min(1, abs(self.canvas.getTotalMatrix().getScaleX()) or 1)
         size = max(16, round(WIDTH * zoom)), max(9, round(HEIGHT * zoom))
         soft, plain = drawer.frame(size)
@@ -403,7 +455,7 @@ class Stage:
         context.disable(moderngl.CULL_FACE | moderngl.BLEND)
         drawer.sunlit.use()
         drawer.sunlit.clear(depth=1.0)
-        cast["sunlight"].write(_bytes(self.sunlight))
+        cast["sunlight"].write(flat(self.sunlight))
         for (_, shadow, _), place, _, casts in self.shapes:
             if casts:
                 cast["place"].write(place)
@@ -412,37 +464,22 @@ class Stage:
         soft.use()
         soft.clear(0, 0, 0, 1, depth=1.0)
         drawer.shadows.use(0)
-        color["shadows"].value = 0
-        color["sunlight"].write(_bytes(self.sunlight))
-        color["eye"].value, color["sun"].value = tuple(self.eye), tuple(self.sun)
-        color["background"].value, color["size"].value = linear(self.background), size
-        color["softness"].value = self.softness
-
-        context.disable(moderngl.DEPTH_TEST)
-        color["ground"].value = 1
-        color["view"].write(_bytes(np.eye(4)))
-        color["place"].write(_bytes(np.eye(4)))
-        drawer.wall[0].render()
-        color["view"].write(_bytes(self.view))
-        if self.floor is not None:
-            color["ground"].value = 2
-            color["place"].write(_bytes(move(0, self.floor)))
-            drawer.floor[0].render()
-
-        color["ground"].value = 0
-        context.enable(moderngl.DEPTH_TEST)
+        drawer.set(shadows=0, sunlight=flat(self.sunlight), view=flat(self.view), size=size, softness=self.softness)
+        drawer.set(eye=tuple(self.eye), sun=tuple(self.sun), background=linear(self.background), alpha=1.0)
+        self.backdrop(drawer)
         context.blend_func = (
             *(moderngl.SRC_ALPHA, moderngl.ONE_MINUS_SRC_ALPHA),
             *(moderngl.ONE, moderngl.ONE),
         )
         # What's see-through goes last, over everything behind it.
-        for (seen, _, _), place, alpha, _ in sorted(self.shapes, key=lambda shape: shape[2] < 1):
+        for shape, place, alpha, _ in sorted(self.shapes, key=lambda each: each[2] < 1):
             if alpha < 1:
                 context.enable(moderngl.BLEND)
                 soft.depth_mask = False
-            color["place"].write(place)
-            color["alpha"].value = float(alpha)
-            seen.render()
+            drawer.show(shape, place, alpha=float(alpha))
+        context.enable(moderngl.BLEND)
+        soft.depth_mask = False
+        self.finish(drawer)
         soft.depth_mask = True
 
         context.copy_framebuffer(plain, soft)

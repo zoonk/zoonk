@@ -1,7 +1,8 @@
 /* oxlint-disable no-await-in-loop -- Each worker makes one recording at a time. */
 /**
- * Records a video's voices and music from its `video.json`: one clip for each scene, one more for
- * anyone else who speaks in it, named `scene-speaker`, then one track.
+ * Records a video's voices from its `video.json`: one clip for each scene, one more for anyone else
+ * who speaks in it, named `scene-speaker`. A playlist's videos share one track, so `music` is
+ * recorded only when it's named.
  *
  *   pnpm --filter studio explainer:audio <video folder> [clip,clip,music]
  *
@@ -97,7 +98,9 @@ const said = existsSync(saidPath)
 const isMissing = (name: string) =>
   filesOf(name).length === 0 || (name in said && said[name] !== saying(name));
 
-const jobs = known.filter((name) => (only ? only.includes(name) : isMissing(name)));
+const jobs = only
+  ? known.filter((name) => only.includes(name))
+  : [...recordings.keys()].filter((name) => isMissing(name));
 const { generateSpeech } = gateway();
 
 function request(name: string) {
@@ -148,6 +151,12 @@ await Promise.all(
 
 if (Object.keys(said).length > 0) {
   await writeFile(saidPath, `${JSON.stringify(said, null, 2)}\n`);
+}
+
+if (!only && filesOf(MUSIC).length === 0) {
+  process.stdout.write(
+    "No music yet. Copy the playlist's track to audio/, or add `music` to record its first one.\n",
+  );
 }
 
 if (failed.length > 0) {

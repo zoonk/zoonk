@@ -123,7 +123,7 @@ def _bed(video, size):
     """The track, brought to the exact tempo and looped on a whole number of bars."""
     source = next(iter(sorted(video.audio.glob("music.*"))), None)
     if source is None:
-        sys.exit(f"No music in {video.audio}. Make it with explainer:audio.")
+        sys.exit(f"No music in {video.audio}. Copy the playlist's track there.")
     bpm = video.spec["music"]["bpm"]
     decode = ["ffmpeg", "-v", "error", "-i", str(source), "-ac", "2", "-ar", str(RATE)]
 

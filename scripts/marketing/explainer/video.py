@@ -15,6 +15,8 @@ import runpy
 import sys
 from pathlib import Path
 
+import skia
+
 import draw
 import sounds
 
@@ -73,6 +75,7 @@ class Video:
         self.thumbnail = drawn.get("thumbnail")
         if missing := [name for name in self.names if name not in drawn["SCENES"]]:
             sys.exit(f"SCENES in scenes.py has nothing for {', '.join(missing)}")
+        self._shown = None, None
         self.scenes = {name: (drawn["SCENES"][name], Moments(self, name)) for name in self.names}
 
     def _time(self, recorded):
@@ -141,6 +144,16 @@ class Video:
             (i, name) for i, name in enumerate(self.names) if self.starts[name] - 1e-9 <= moment < self.ends[name]
         )
         t = moment - self.starts[name]
+        steps = getattr(self.style, "STEPS", 0)
+        if steps:
+            # In stop motion, the frames between two poses show the same picture.
+            t = math.floor(t * steps + 1e-4) / steps
+            moment = self.starts[name] + t
+            shown = name, t, canvas.getTotalMatrix().getScaleX()
+            if shown == self._shown[0]:
+                canvas.drawImageRect(self._shown[1], skia.Rect.MakeWH(draw.WIDTH, draw.HEIGHT), draw.SMOOTH)
+                draw.watermark(canvas)
+                return
         length = getattr(self.style, "OPENING", OPENING)
         change = getattr(self.style, "change", None)
 
@@ -161,4 +174,6 @@ class Video:
             last_frame()
             new_frame()
         self.style.finish(canvas)
+        if steps:
+            self._shown = shown, canvas.getSurface().makeImageSnapshot()
         draw.watermark(canvas)

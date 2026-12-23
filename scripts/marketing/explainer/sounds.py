@@ -233,6 +233,41 @@ def wind(seconds):
     return band(hiss(seconds), 260, 1500) * (0.7 + 0.5 * gusts) * edges
 
 
+def tag_tap():
+    """A small card laid on another."""
+    t = clock(0.1)
+    knock = 0.7 * np.sin(2 * np.pi * (210 + 120 * np.exp(-t * 70)) * t) * np.exp(-t / 0.02)
+    return band(hiss(0.1), 700, 4200) * np.exp(-t / 0.014) + knock
+
+
+def bank_note():
+    t = clock(0.16)
+    return (band(_crackle(t, 0.03) * 0.8, 1500, 8500) + 0.4 * band(hiss(0.16), 2200, 8000)) * np.sin(
+        np.pi * t / 0.16
+    ) ** 0.6
+
+
+def cardboard(pitch=1.0):
+    """A box or a sheet of board put down on a table."""
+    t = clock(0.26)
+    thump = np.sin(2 * np.pi * (118 * pitch + 70 * np.exp(-t * 50)) * t) * np.exp(-t / 0.045)
+    knock = 0.6 * low(hiss(0.26), 1900 * pitch) * np.exp(-t / 0.02)
+    return thump + knock + 0.15 * band(hiss(0.26), 1500, 5000) * np.exp(-t / 0.05)
+
+
+def drawer():
+    """A drawer that slides open and hits its stop."""
+    t = clock(0.32)
+    roll = 2.4 * low(hiss(0.32), 420) * np.sin(np.pi * np.minimum(1, t / 0.3))
+    roll += 0.3 * band(hiss(0.32), 500, 1500) * np.abs(np.sin(55 * t))
+    out = np.zeros(int(0.65 * RATE))
+    out[: len(t)] = roll
+    for delay, clip in ((0.1, 0.7 * paper_slap(0.7)), (0.4, paper_slap(0.6))):
+        start = int(delay * RATE)
+        out[start : start + len(clip)] += clip[: len(out) - start]
+    return out
+
+
 def whoop():
     t = clock(0.4)
     swell = np.sin(np.pi * t / 0.4)
