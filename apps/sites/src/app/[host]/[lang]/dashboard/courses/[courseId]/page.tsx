@@ -1,10 +1,10 @@
 import { CourseScreen } from "@/components/dashboard/courses/course-screen";
-import { DashboardChildPage, PendingTitle } from "@/components/dashboard/dashboard-page";
 import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
 import { readyOrMissing } from "@/lib/dashboard-answer";
 import { getBrandCourse } from "@zoonk/core/brands/courses/get-brand-course";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
+import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
@@ -29,14 +29,14 @@ async function CourseSkeleton() {
   const t = await getExtracted();
 
   return (
-    <DashboardChildPage
+    <PlaceChildPage
       back={{ href: "/dashboard/courses", label: t("Courses") }}
       className="gap-10"
       measure="column"
       title={<PendingTitle />}
     >
       <RowsSkeleton />
-    </DashboardChildPage>
+    </PlaceChildPage>
   );
 }
 
