@@ -111,12 +111,15 @@ function isArgs(value: unknown): value is Args {
 
 const NAME_COLUMNS = new Set(["id", "name"]);
 
-/** Whoever keeps a course, gave it or answers about it may be anybody, so they're a name and no more. */
+/**
+ * One row somebody may not reach, such as whoever keeps a course, another team, or the list a person came in
+ * with: a name and no more, since a condition can't be put on it.
+ */
 function asName(asked: unknown): unknown {
   const columns = isArgs(asked) && isArgs(asked.select) ? Object.keys(asked.select) : [];
 
   if (columns.length === 0 || columns.some((column) => !NAME_COLUMNS.has(column))) {
-    throw new TypeError("Outside their reach, ask for a person's `id` and `name` alone.");
+    throw new TypeError("Outside their reach, ask for an `id` and a `name` alone.");
   }
 
   return asked;
@@ -138,7 +141,7 @@ function cutRelation({
 
   const cut = cutFor(model, scope);
 
-  if (cut && model === "TeamsPerson" && !isList && !isAbout) {
+  if (cut && !isList && !isAbout) {
     return asName(asked);
   }
 

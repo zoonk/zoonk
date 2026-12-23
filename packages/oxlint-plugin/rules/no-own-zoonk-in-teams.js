@@ -24,8 +24,8 @@ const OWN_FOLDERS = [
 
 const OWN_MODULE = new RegExp(`^(?:@zoonk/core|(?:\\.\\./)+)/?(?:${OWN_FOLDERS})/`, "u");
 
-/** The instant of the request, which says nothing about anybody. */
-const NOBODYS = "/learner/facts/request-instant";
+/** In those folders, and about nobody: the instant of the request, and a code drawn at random. */
+const NOBODYS = ["/certificates/_utils/certificate-code", "/learner/facts/request-instant"];
 
 const CLIENTS = new Set(["db", "prisma", "transaction", "tx"]);
 
@@ -75,7 +75,11 @@ function isTypeOnly(node) {
 }
 
 function isOwnModule(source) {
-  return typeof source === "string" && OWN_MODULE.test(source) && !source.endsWith(NOBODYS);
+  return (
+    typeof source === "string" &&
+    OWN_MODULE.test(source) &&
+    !NOBODYS.some((end) => source.endsWith(end))
+  );
 }
 
 export default defineRule({

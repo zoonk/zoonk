@@ -242,7 +242,8 @@ model TeamsPerson {
   role           TeamsRole               @default(learns)
   /// Days in a first month count from it, and the invitation arrives the day before.
   firstDay       DateTime?               @map("first_day") @db.Date
-  /// Away, with nothing due and no message, from this day until the other. Null `awayUntil`: until they're back.
+  /// Away, with nothing due and no message, from the first of these days until the other, when they're back.
+  /// Null `awayUntil`: nobody knows yet.
   awayFrom       DateTime?               @map("away_from") @db.Date
   awayUntil      DateTime?               @map("away_until") @db.Date
   /// When somebody said yes to them. Null: they asked to join and nobody answered.
@@ -686,7 +687,7 @@ model TeamsWork {
   plannedMinutes  Int?            @map("planned_minutes")
   /// The day they practiced what the course opens with, or the situation given. How it went isn't here.
   practicedOn     DateTime?       @map("practiced_on") @db.Date
-  /// How they signed the policy, with its words' hash: a tap, a typed name, a finger, or on paper with the photo.
+  /// How they signed: the policy, with its words' hash, and the sheet a law wants signed by hand, with its photo.
   signature       Json?
   /// The part taught in person: the day, the place, and who taught it, by name.
   taughtOn        DateTime?       @map("taught_on") @db.Date

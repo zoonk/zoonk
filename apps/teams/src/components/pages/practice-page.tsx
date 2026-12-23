@@ -9,7 +9,7 @@ import {
 import { SitePage } from "@/components/site-page";
 import { getPageMetadata } from "@/lib/page-metadata";
 import { getStartHref } from "@/lib/start-path";
-import { type TeamCurrency } from "@zoonk/company-prices/team-amounts";
+import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Scene } from "@zoonk/ui/components/poster";
 import { em } from "@zoonk/ui/components/poster-field";
@@ -37,7 +37,7 @@ export async function getPracticeMetadata(): Promise<Metadata> {
 }
 
 /** Practice, for whoever has to pick up the phone. */
-export function PracticePage({ currency }: { currency: TeamCurrency }) {
+export function PracticePage({ currency }: { currency: BillCurrency }) {
   const t = useExtracted();
   const locale = useAppLocale();
 

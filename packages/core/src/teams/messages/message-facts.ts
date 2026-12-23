@@ -1,0 +1,112 @@
+import "server-only";
+import { type TeamsPerson } from "@zoonk/db";
+import { type TeamsRow } from "@zoonk/db/teams-models";
+import { MS_PER_DAY } from "@zoonk/utils/date";
+import { type SystemDb } from "../access/system-db";
+import { digestToken, newToken } from "../joining/tokens";
+
+/**
+ * What each kind of message says, read when it leaves. A new kind is a line here, how it's read below, and its
+ * words in the API (`apps/api/src/lib/teams/message-words.ts`): none of the three compiles without the others.
+ * Never anything the company doesn't see of somebody, unless it goes to that person alone.
+ */
+export type TeamsMessageFacts = {
+  /** Somebody said yes to them. */
+  approved: { by: string | null };
+  /** To whoever runs it: people wait for a yes. */
+  asked: { names: string[] };
+  /** Their way in, which signs one person in once. */
+  invite: {
+    buddy: string | null;
+    /** What's waiting for them first. */
+    first: string | null;
+    from: string | null;
+    lead: string | null;
+    path: string;
+  };
+};
+
+export type TeamsMessageKind = keyof TeamsMessageFacts;
+
+export type MessageGiven = {
+  db: SystemDb;
+  message: TeamsRow<"TeamsMessage">;
+  now: Date;
+  person: TeamsPerson;
+};
+
+type Readers = {
+  /** Null when there's nothing to say anymore, and the message goes. */
+  [Kind in TeamsMessageKind]: (given: MessageGiven) => Promise<TeamsMessageFacts[Kind] | null>;
+};
+
+const INVITE_DAYS = 14;
+
+async function readName(db: SystemDb, id: string | null): Promise<string | null> {
+  const person = id ? await db.teamsPerson.findFirst({ where: { id, leftOn: null } }) : null;
+  return person?.name ?? null;
+}
+
+async function readLead(db: SystemDb, personId: string): Promise<string | null> {
+  const lead = await db.teamsGroupPerson.findFirst({
+    include: { person: { select: { name: true } } },
+    orderBy: [{ joinedOn: "asc" }, { personId: "asc" }],
+    where: {
+      group: { people: { some: { personId } } },
+      leads: true,
+      person: { leftOn: null },
+      personId: { not: personId },
+    },
+  });
+
+  return lead?.person.name ?? null;
+}
+
+async function readFirstWork(db: SystemDb, personId: string): Promise<string | null> {
+  const work = await db.teamsWork.findFirst({
+    include: { training: { select: { title: true } } },
+    orderBy: [{ dueOn: { nulls: "last", sort: "asc" } }, { createdAt: "asc" }],
+    where: { doneOn: null, personId, training: { isNot: null } },
+  });
+
+  return work?.training?.title ?? null;
+}
+
+export const MESSAGE_READERS: Readers = {
+  approved: async ({ db, message }) => ({ by: await readName(db, message.about) }),
+
+  asked: async ({ db }) => {
+    const waiting = await db.teamsPerson.findMany({
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      where: { approvedAt: null, leftOn: null },
+    });
+
+    return waiting.length > 0 ? { names: waiting.map(({ name }) => name) } : null;
+  },
+
+  invite: async ({ db, message, now, person }) => {
+    if (person.userId) {
+      return null;
+    }
+
+    const token = newToken();
+
+    await db.teamsPerson.updateMany({
+      data: {
+        inviteDigest: digestToken(token),
+        inviteEndsAt: new Date(now.getTime() + INVITE_DAYS * MS_PER_DAY),
+        inviteUsedAt: null,
+      },
+      where: { id: person.id },
+    });
+
+    const [buddy, first, from, lead] = await Promise.all([
+      readName(db, person.buddyId),
+      readFirstWork(db, person.id),
+      readName(db, message.about),
+      readLead(db, person.id),
+    ]);
+
+    return { buddy, first, from, lead, path: `/i/${token}` };
+  },
+};

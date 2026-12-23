@@ -2,7 +2,7 @@ import { Piece } from "@/components/pieces";
 import { SitePage } from "@/components/site-page";
 import { getPageMetadata } from "@/lib/page-metadata";
 import { getStartHref } from "@/lib/start-path";
-import { type TeamCurrency } from "@zoonk/company-prices/team-amounts";
+import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { IdeaField } from "@zoonk/ui/components/idea-field";
 import { Scene } from "@zoonk/ui/components/poster";
@@ -100,7 +100,7 @@ function ApproveIdea() {
 }
 
 /** For whoever already works inside an AI tool. */
-export function YourAiPage({ currency }: { currency: TeamCurrency }) {
+export function YourAiPage({ currency }: { currency: BillCurrency }) {
   const t = useExtracted();
 
   return (

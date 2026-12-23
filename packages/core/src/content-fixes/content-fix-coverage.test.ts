@@ -23,12 +23,16 @@ const ONE_LEARNERS = "One learner's own data or a snapshot of it, never shared c
 const SIGN_IN = "Sign-in, account or billing data.";
 const COMPANY_OWN = "A company's own page, which the company edits.";
 const BOOKKEEPING = "Generation, grading or operations bookkeeping learners never read.";
+const TEAMS_OWN = "A company's own training and what one person did in it, which no fix may reach.";
 
 /**
  * What no content fix changes, each with why. `Model: part` names a refused part of a model that
  * is otherwise fixable.
  */
 const NOT_FIXED: Record<string, string> = {
+  ...Object.fromEntries(
+    [...TEAMS_COMPANY_MODELS, ...TEAMS_OWN_MODELS].map((name) => [name, TEAMS_OWN]),
+  ),
   AccessRecord: SIGN_IN,
   Account: SIGN_IN,
   AccountDeletion: SIGN_IN,
@@ -70,6 +74,7 @@ const NOT_FIXED: Record<string, string> = {
   DeviceCode: SIGN_IN,
   EvaluationRun: BOOKKEEPING,
   ExamResult: ONE_LEARNERS,
+  ExchangeRate: BOOKKEEPING,
   Feedback: ONE_LEARNERS,
   FollowUp: BOOKKEEPING,
   Goal: ONE_LEARNERS,
@@ -81,6 +86,7 @@ const NOT_FIXED: Record<string, string> = {
   "Item: a private skill's question": "Private content is one learner's.",
   LanguageConversation: ONE_LEARNERS,
   LanguageSkillLevel: ONE_LEARNERS,
+  LawText: "An official page a law's card cites, read again by code and settled by staff in Admin.",
   LearnerCallScenario: ONE_LEARNERS,
   LearnerCondition: ONE_LEARNERS,
   LearnerLanguage: ONE_LEARNERS,

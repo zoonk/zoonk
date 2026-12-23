@@ -1,11 +1,11 @@
-import { type TeamCurrency } from "@zoonk/company-prices/team-amounts";
+import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { Field, Headline, em } from "@zoonk/ui/components/poster-field";
 import { useExtracted } from "next-intl";
 import { TeamBox } from "./team-box";
 
 const TITLE_ID = "closing-title";
 
-export function SiteClosing({ currency }: { currency: TeamCurrency }) {
+export function SiteClosing({ currency }: { currency: BillCurrency }) {
   const t = useExtracted();
 
   return (
