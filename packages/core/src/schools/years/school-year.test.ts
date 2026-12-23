@@ -252,6 +252,13 @@ describe("a school's year", () => {
       ],
       staff: [
         { name: ["Grace", "Lin"], place: { inClass: "7A", subject: "math" }, role: "teacher" },
+        {
+          // A substitute's last day is this year's, and next year isn't theirs.
+          endedAt: new Date("2026-11-01"),
+          name: ["Sam", "Weiss"],
+          place: { inClass: "7A", subject: "math" },
+          role: "substitute",
+        },
       ],
     });
 

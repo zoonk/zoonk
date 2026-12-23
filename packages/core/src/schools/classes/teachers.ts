@@ -1,8 +1,15 @@
 import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
+import {
+  type SchoolActor,
+  defineSchoolChange,
+  defineSchoolRead,
+  refuse,
+} from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
+import { getRoleAccess } from "../access/roles";
+import { type SchoolFacts } from "../access/school-facts";
 
 export const teacherSchema = z.object({
   familyName: z.string().nullable(),
@@ -34,6 +41,16 @@ export const listTeachers = defineSchoolRead({
   target: ({ schoolId }) => ({ school: schoolId }),
 });
 
+type Given = { actor: SchoolActor; db: SchoolsDb; now: Date; school: SchoolFacts };
+
+function mayMark({ actor, school }: Pick<Given, "actor" | "school">): boolean {
+  const changes = Object.fromEntries(
+    Object.entries(school.settings.roles).map(([role, { access }]) => [role, access]),
+  );
+
+  return getRoleAccess({ changes, role: actor.role }).marks === "change";
+}
+
 type Place =
   | { classId: string; reach: "schoolClass" }
   | { classSubjectId: string; reach: "classSubject" };
@@ -43,16 +60,18 @@ type Place =
  * stays, so what they did there is still theirs in the record.
  */
 async function handOver({
+  actor,
   db,
   now,
   personId,
   place,
-}: {
-  db: SchoolsDb;
-  now: Date;
-  personId: string | null;
-  place: Place;
-}) {
+  school,
+}: Pick<Given, "actor" | "db" | "now" | "school"> & { personId: string | null; place: Place }) {
+  // Whoever keeps the classes gives them to others. Marking one's own takes someone who already may mark.
+  if (personId === actor.personId && !mayMark({ actor, school })) {
+    return refuse("notYourself");
+  }
+
   if (personId) {
     const works = await db.schoolRole.findFirst({
       select: { id: true },
@@ -99,8 +118,8 @@ export const setClassTeacher = defineSchoolChange({
   input: z.strictObject({ classId: uuidSchema(), personId }),
   name: "setClassTeacher",
   output: z.object({}),
-  run: ({ db, now }, { classId, personId: next }) =>
-    handOver({ db, now, personId: next, place: { classId, reach: "schoolClass" } }),
+  run: ({ actor, db, now, school }, { classId, personId: next }) =>
+    handOver({ actor, db, now, personId: next, place: { classId, reach: "schoolClass" }, school }),
   target: ({ classId }) => ({ class: classId }),
 });
 
@@ -110,7 +129,14 @@ export const setSubjectTeacher = defineSchoolChange({
   input: z.strictObject({ classSubjectId: uuidSchema(), personId }),
   name: "setSubjectTeacher",
   output: z.object({}),
-  run: ({ db, now }, { classSubjectId, personId: next }) =>
-    handOver({ db, now, personId: next, place: { classSubjectId, reach: "classSubject" } }),
+  run: ({ actor, db, now, school }, { classSubjectId, personId: next }) =>
+    handOver({
+      actor,
+      db,
+      now,
+      personId: next,
+      place: { classSubjectId, reach: "classSubject" },
+      school,
+    }),
   target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
 });

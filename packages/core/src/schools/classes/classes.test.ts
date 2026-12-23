@@ -156,6 +156,60 @@ describe("classes", () => {
     ).resolves.toStrictEqual({ reason: "notFound", status: "refused" });
   });
 
+  it("lets a subject's teacher change that subject's course and no other's", async () => {
+    const theo = await userFixture();
+
+    const school = await makeOneSchool({
+      classes: CLASSES,
+      staff: [
+        {
+          email: theo.email,
+          name: THEO,
+          place: { inClass: "6A", subject: "math" },
+          role: "teacher",
+        },
+      ],
+    });
+
+    await signInToSchool(theo);
+
+    const give = (subject: string) =>
+      changeSchool(giveCourseToClass, {
+        classId: school.classId("6A"),
+        courseId: null,
+        grade: "6",
+        subject,
+      });
+
+    await expect(give("math")).resolves.toMatchObject({ status: "ready" });
+    await expect(give("art")).resolves.toStrictEqual({ reason: "notFound", status: "refused" });
+  });
+
+  it("doesn't let the office give itself a class to mark", async () => {
+    const olga = await userFixture();
+
+    const school = await makeOneSchool({
+      classes: CLASSES,
+      staff: [
+        { email: olga.email, name: ["Olga", "Rossi"], role: "office" },
+        { name: GRACE, place: { inClass: "7B" }, role: "teacher" },
+      ],
+    });
+
+    await signInToSchool(olga);
+    const classSubjectId = school.subjectId("6A", "math");
+
+    const assign = (name: readonly [string, string]) =>
+      changeSchool(setSubjectTeacher, { classSubjectId, personId: school.personId(name) });
+
+    await expect(assign(["Olga", "Rossi"])).resolves.toStrictEqual({
+      reason: "notYourself",
+      status: "refused",
+    });
+
+    await expect(assign(GRACE)).resolves.toMatchObject({ status: "ready" });
+  });
+
   it("takes a tool out of everyone's pages and leaves its records", async () => {
     const school = await makeOneSchool({ classes: CLASSES });
     const { schoolId } = school;

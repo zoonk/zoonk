@@ -1,68 +1,26 @@
 import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { readSchoolCourse, readsWholeCatalog } from "../../courses/school-courses";
-import { defineSchoolChange, refuse } from "../access/define-school-capability";
+import { readSchoolCourse } from "../../courses/school-courses";
+import { type SchoolActor, defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
-import { type SubjectGrades, subjectGradesSchema, toCourseSubject } from "../classes/class-shape";
-import { listSubjectKeys } from "../classes/make-class";
+import { type SubjectGrades, subjectGradesSchema } from "../classes/class-shape";
+import { openRole } from "../classes/teachers";
 import { oweSchoolWork } from "../due/school-due";
-import { type YearRules } from "../places/year-schema";
 import { pickCurrentYear } from "../years/current-year";
 import { readYear } from "../years/saved-year";
-
-type SchoolCourse = Awaited<ReturnType<typeof readSchoolCourse>>;
-
-/**
- * What's given: a subject of the place, with its course once somebody wrote it, or one of Zoonk's own
- * courses, which is a subject of its own.
- */
-const courseSchema = z.strictObject({
-  courseId: uuidSchema().nullable(),
-  grade: z.string(),
-  /** Null for a course of Zoonk's own. */
-  subject: z.string().nullable(),
-});
-
-type Given = z.output<typeof courseSchema>;
+import {
+  type GivenCourse,
+  type SchoolCourse,
+  fitsGrade,
+  givenCourseSchema,
+  toGivenSubject,
+} from "./given-course";
 
 function loadCourse({ courseId }: { courseId: string | null }): Promise<SchoolCourse> {
   return courseId ? readSchoolCourse(courseId) : Promise.resolve(null);
-}
-
-/** Whether this course is for this grade: it was written for it, or its readers are old enough for ours. */
-function fits({
-  course,
-  given: { courseId, grade, subject },
-  rules,
-}: {
-  course: SchoolCourse;
-  given: Given;
-  rules: YearRules;
-}): boolean {
-  if (subject !== null) {
-    const isWritten = course?.gradeKey === grade && course.subjectKey === subject;
-
-    return (
-      listSubjectKeys({ gradeKeys: [grade], rules }).includes(subject) && (!courseId || isWritten)
-    );
-  }
-
-  const age = rules.stages.flatMap(({ grades }) => grades).find(({ key }) => key === grade)?.age;
-
-  return (
-    age !== undefined &&
-    readsWholeCatalog(age) &&
-    course !== null &&
-    course.isPublished &&
-    course.curriculumId === null
-  );
-}
-
-function toSubjectKey({ courseId, subject }: Given): string {
-  return subject ?? toCourseSubject(courseId ?? "");
 }
 
 /** What one grade of a subject holds, with everything else it had. */
@@ -88,10 +46,10 @@ async function giveToClasses({
 }: {
   classIds: string[];
   db: SchoolsDb;
-  given: Given;
+  given: GivenCourse;
   now: Date;
 }): Promise<void> {
-  const subjectKey = toSubjectKey(given);
+  const subjectKey = toGivenSubject(given);
 
   await db.classSubject.createMany({
     data: classIds.map((classId) => ({ classId, subjectKey })),
@@ -131,7 +89,7 @@ async function takeFromClasses({
 }: {
   classIds: string[];
   db: SchoolsDb;
-  given: Given;
+  given: GivenCourse;
 }): Promise<void> {
   const subjects = await db.classSubject.findMany({
     select: {
@@ -141,7 +99,7 @@ async function takeFromClasses({
       grades: true,
       id: true,
     },
-    where: { classId: { in: classIds }, subjectKey: toSubjectKey(given) },
+    where: { classId: { in: classIds }, subjectKey: toGivenSubject(given) },
   });
 
   await db.schoolDue.deleteMany({
@@ -196,12 +154,57 @@ async function findGradeClasses({
   return { classIds: classes.map(({ id }) => id), yearId: year.id };
 }
 
-function toHistory({ courseId, grade, subject }: Given, title: string | undefined) {
+function toHistory({ courseId, grade, subject }: GivenCourse, title: string | undefined) {
   return { course: title ?? null, courseId, grade, subject };
 }
 
-const toGrade = courseSchema.extend({ schoolId: uuidSchema() });
-const toClass = courseSchema.extend({ classId: uuidSchema() });
+/**
+ * Who teaches one subject of a class decides that subject's course and no other's. A course of Zoonk's own
+ * that the class doesn't have yet is nobody's, so any of its teachers may bring it.
+ */
+async function holdOwnSubject({
+  actor,
+  classId,
+  db,
+  given,
+  now,
+}: {
+  actor: SchoolActor;
+  classId: string;
+  db: SchoolsDb;
+  given: GivenCourse;
+  now: Date;
+}): Promise<void> {
+  const subject = await db.classSubject.findUnique({
+    select: { id: true },
+    where: { classSubject: { classId, subjectKey: toGivenSubject(given) } },
+  });
+
+  const isNew = given.subject === null && !subject;
+
+  const role = await db.schoolRole.findFirst({
+    select: { id: true },
+    where: {
+      ...openRole(now),
+      AND: {
+        OR: [
+          { reach: { in: ["network", "school"] } },
+          { classId, reach: "schoolClass" },
+          ...(subject ? [{ classSubjectId: subject.id }] : []),
+        ],
+      },
+      personId: actor.personId,
+      role: actor.role,
+    },
+  });
+
+  if (!role && !isNew) {
+    refuse("notFound");
+  }
+}
+
+const toGrade = givenCourseSchema.extend({ schoolId: uuidSchema() });
+const toClass = givenCourseSchema.extend({ classId: uuidSchema() });
 
 /** Gives a course to every class of a grade. One nobody wrote yet is owed from now on. */
 export const giveCourseToGrade = defineSchoolChange({
@@ -215,7 +218,7 @@ export const giveCourseToGrade = defineSchoolChange({
     const { classIds, yearId } = await findGradeClasses({ db, grade: given.grade, now, school });
     const { rules } = await readYear(db, yearId);
 
-    if (classIds.length === 0 || !fits({ course: loaded, given, rules })) {
+    if (classIds.length === 0 || !fitsGrade({ course: loaded, given, rules })) {
       return refuse("notFound");
     }
 
@@ -261,10 +264,11 @@ export const giveCourseToClass = defineSchoolChange({
 
     const { rules } = await readYear(db, yearId);
 
-    if (!gradeKeys.includes(given.grade) || !fits({ course: loaded, given, rules })) {
+    if (!gradeKeys.includes(given.grade) || !fitsGrade({ course: loaded, given, rules })) {
       return refuse("notFound");
     }
 
+    await holdOwnSubject({ actor, classId, db, given, now });
     await giveToClasses({ classIds: [classId], db, given, now });
 
     // A course of Zoonk's own is a new subject, so whoever teaches one subject here teaches this one too.
@@ -286,7 +290,7 @@ async function teachOwnCourse({
 }: {
   classId: string;
   db: SchoolsDb;
-  given: Given;
+  given: GivenCourse;
   now: Date;
   personId: string;
 }) {
@@ -297,7 +301,7 @@ async function teachOwnCourse({
 
   const { id } = await db.classSubject.findFirstOrThrow({
     select: { id: true },
-    where: { classId, subjectKey: toSubjectKey(given) },
+    where: { classId, subjectKey: toGivenSubject(given) },
   });
 
   if (teaches) {
@@ -321,7 +325,8 @@ export const takeCourseFromClass = defineSchoolChange({
   load: loadCourse,
   name: "takeCourseFromClass",
   output: z.object({}),
-  run: async ({ db, loaded }, { classId, ...given }) => {
+  run: async ({ actor, db, loaded, now }, { classId, ...given }) => {
+    await holdOwnSubject({ actor, classId, db, given, now });
     await takeFromClasses({ classIds: [classId], db, given });
     return { after: { course: null }, before: toHistory(given, loaded?.title), output: {} };
   },

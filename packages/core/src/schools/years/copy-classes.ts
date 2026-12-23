@@ -3,7 +3,6 @@ import { refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { roomSchema, subjectGradesSchema } from "../classes/class-shape";
 import { getRollComparison } from "../classes/roll-order";
-import { openRole } from "../classes/teachers";
 import { type Place } from "../places/find-place";
 import { type YearRules } from "../places/year-schema";
 import { getNextGrade } from "./move-up";
@@ -21,8 +20,12 @@ export function inAtTheEnd({ rules }: Pick<SavedYear, "rules">) {
   };
 }
 
+/** A substitute's role has a last day, so it stays in the year it was given for. */
 function readClasses({ db, from, now }: { db: SchoolsDb; from: SavedYear; now: Date }) {
-  const roles = { select: { personId: true, role: true }, where: openRole(now) };
+  const roles = {
+    select: { personId: true, role: true },
+    where: { endsAt: null, startsAt: { lte: now } },
+  };
 
   return db.schoolClass.findMany({
     select: {
