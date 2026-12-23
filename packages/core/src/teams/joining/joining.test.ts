@@ -1,0 +1,299 @@
+import { randomUUID } from "node:crypto";
+import { type TeamsPerson, prisma } from "@zoonk/db";
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { describe, expect, it, vi } from "vitest";
+import { provenUser, signedInAs } from "../_test-utils/sign-in";
+import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
+import { changeTeams } from "../access/run-teams-capability";
+import { getMyCompanies } from "../company/my-companies";
+import { approvePeople, declinePeople } from "./answer-people";
+import { joinWithLink, readJoinLink } from "./ask-to-join";
+import { acceptInvitation, readInvitation } from "./invitation";
+import { makeJoinLink } from "./join-links";
+import { digestToken, newToken } from "./tokens";
+
+vi.mock("@zoonk/auth/proven-email-session", () => ({
+  signInProvenEmail: async ({ email }: { email: string }) => {
+    const user = await provenUser({ email });
+
+    const { id } = await prisma.session.create({
+      data: { expiresAt: new Date("2099-01-01"), token: randomUUID(), userId: user.id },
+    });
+
+    return id;
+  },
+}));
+
+async function givePlan(world: TeamsWorld) {
+  await prisma.subscription.create({
+    data: {
+      periodStart: new Date("2026-01-01"),
+      plan: "teams",
+      provider: "zoonk",
+      referenceId: world.organizationId,
+      status: "active",
+    },
+  });
+}
+
+async function makeLink(world: TeamsWorld, maxPeople = 20) {
+  const made = await world.as("maya", () =>
+    changeTeams(makeJoinLink, {
+      company: world.address,
+      input: { groupId: world.groupId("Support"), maxPeople },
+    }),
+  );
+
+  if (made.status !== "ready") {
+    throw new Error(`No link: ${made.status}`);
+  }
+
+  return made.data.path.slice("/j/".length);
+}
+
+const NAMES = ["Ana", "Bea", "Caio", "Dan", "Eva", "Fay", "Gil", "Hal", "Ida", "Jon"];
+
+describe("a link in a group chat", () => {
+  it("brings ten people in the same second, who all wait for one yes", async () => {
+    const world = await makeTeamsWorld();
+    await givePlan(world);
+    const token = await makeLink(world);
+    const users = await Promise.all(NAMES.map((name) => userFixture({ name })));
+
+    const joined = await Promise.all(
+      users.map(({ id, name }) =>
+        signedInAs(id, () => joinWithLink({ locale: "en", name, token })),
+      ),
+    );
+
+    expect(new Set(joined.map(({ status }) => status))).toStrictEqual(new Set(["waits"]));
+
+    const waiting = await world.db.teamsPerson.findMany({
+      where: { approvedAt: null, linkId: { not: null } },
+    });
+
+    expect(waiting.map(({ email, name }) => ({ email, name }))).toStrictEqual(
+      expect.arrayContaining(NAMES.map((name) => ({ email: null, name }))),
+    );
+
+    const messages = await world.db.teamsMessage.findMany({ where: { kind: "asked" } });
+    const { leo, maya, victor } = world.people;
+
+    expect(messages.map(({ personId }) => personId).toSorted()).toStrictEqual(
+      [leo.id, maya.id, victor.id].toSorted(),
+    );
+
+    const answer = await world.as("leo", () =>
+      changeTeams(approvePeople, {
+        company: world.address,
+        input: { personIds: waiting.map(({ id }) => id) },
+      }),
+    );
+
+    expect(answer).toStrictEqual({ data: { in: 10, needsPlan: 0 }, status: "ready" });
+
+    const mine = await signedInAs(users[0]?.id ?? "", () => getMyCompanies());
+
+    expect(mine?.companies.map(({ address }) => address)).toStrictEqual([world.address]);
+  });
+
+  it("tells a stranger the company's name and nothing else, and nobody gets in without a yes", async () => {
+    const world = await makeTeamsWorld();
+    const token = await makeLink(world);
+    const stranger = await userFixture();
+
+    await expect(readJoinLink(token)).resolves.toStrictEqual({ company: "Finch Home" });
+    await expect(readJoinLink(newToken())).resolves.toBeNull();
+
+    await signedInAs(stranger.id, async () => {
+      await expect(joinWithLink({ locale: "en", name: " ", token })).resolves.toStrictEqual({
+        status: "nameNeeded",
+      });
+
+      await expect(joinWithLink({ locale: "en", name: "Sam", token })).resolves.toStrictEqual({
+        status: "waits",
+      });
+
+      await expect(joinWithLink({ locale: "en", name: "Sam", token })).resolves.toStrictEqual({
+        status: "waits",
+      });
+
+      await expect(getMyCompanies()).resolves.toMatchObject({ companies: [] });
+    });
+
+    const asked = await world.db.teamsPerson.findMany({ where: { userId: stranger.id } });
+
+    expect(asked).toHaveLength(1);
+
+    await world.as("maya", () =>
+      changeTeams(declinePeople, {
+        company: world.address,
+        input: { personIds: asked.map(({ id }) => id) },
+      }),
+    );
+
+    await expect(world.db.teamsPerson.count({ where: { userId: stranger.id } })).resolves.toBe(0);
+  });
+
+  it("stops at as many people as whoever made it said, at its day and when it's stopped", async () => {
+    const world = await makeTeamsWorld();
+    const token = await makeLink(world, 2);
+    const users = await Promise.all(["Ana", "Bea", "Caio"].map((name) => userFixture({ name })));
+
+    const joined = await Promise.all(
+      users.map(({ id, name }) =>
+        signedInAs(id, () => joinWithLink({ locale: "en", name, token })),
+      ),
+    );
+
+    expect(joined.filter(({ status }) => status === "ended")).toHaveLength(1);
+
+    await world.db.teamsLink.updateMany({
+      data: { endsAt: new Date("2026-01-01") },
+      where: { digest: digestToken(token) },
+    });
+
+    await expect(readJoinLink(token)).resolves.toBeNull();
+  });
+
+  it("lets in at once somebody the company had already put on its list", async () => {
+    const world = await makeTeamsWorld();
+    await givePlan(world);
+    const token = await makeLink(world);
+    const email = `noah-${randomUUID()}@finch.example`;
+
+    await world.db.teamsPerson.create({
+      data: { approvedAt: new Date(), email, name: "Noah Fischer" },
+    });
+
+    const [noah, pretender] = await Promise.all([provenUser({ email }), userFixture()]);
+
+    await expect(
+      signedInAs(noah.id, () => joinWithLink({ locale: "en", name: "Noah", token })),
+    ).resolves.toStrictEqual({ address: world.address, status: "in" });
+
+    await expect(
+      signedInAs(pretender.id, () => joinWithLink({ locale: "en", name: "Noah Fischer", token })),
+    ).resolves.toStrictEqual({ status: "waits" });
+  });
+
+  it("lets whoever leads a team answer for that team alone", async () => {
+    const world = await makeTeamsWorld();
+
+    const answer = await world.as("elena", () =>
+      changeTeams(approvePeople, {
+        company: world.address,
+        input: { personIds: [world.people.waiting.id] },
+      }),
+    );
+
+    expect(answer).toStrictEqual({ reason: "answered", status: "refused" });
+
+    await expect(
+      world.as("elena", () =>
+        changeTeams(makeJoinLink, {
+          company: world.address,
+          input: { groupId: world.groupId("Support"), maxPeople: 5 },
+        }),
+      ),
+    ).resolves.toStrictEqual({ status: "notFound" });
+  });
+});
+
+async function invite(world: TeamsWorld, attrs: Partial<TeamsPerson> = {}) {
+  const token = newToken();
+
+  const person = await world.db.teamsPerson.create({
+    data: {
+      approvedAt: new Date(),
+      email: `noah-${randomUUID()}@finch.example`,
+      inviteDigest: digestToken(token),
+      inviteEndsAt: new Date("2099-01-01"),
+      name: "Noah Fischer",
+      ...attrs,
+    },
+  });
+
+  return { person, token };
+}
+
+describe("an invitation", () => {
+  it("survives a mail scanner that opens it, signs one person in by a press, and works once", async () => {
+    const world = await makeTeamsWorld();
+    await givePlan(world);
+    const { person, token } = await invite(world);
+
+    const opened = await signedInAs(null, () =>
+      Promise.all([readInvitation(token), readInvitation(token)]),
+    );
+
+    expect(opened[1]).toStrictEqual({
+      company: { color: null, logo: null, name: "Finch Home" },
+      name: "Noah Fischer",
+      status: "ready",
+    });
+
+    await expect(signedInAs(null, () => acceptInvitation(token))).resolves.toStrictEqual({
+      address: world.address,
+      status: "in",
+    });
+
+    await expect(signedInAs(null, () => readInvitation(token))).resolves.toStrictEqual({
+      status: "ended",
+    });
+
+    const forwarded = await userFixture();
+
+    await expect(signedInAs(forwarded.id, () => acceptInvitation(token))).resolves.toStrictEqual({
+      status: "ended",
+    });
+
+    const user = await prisma.user.findFirst({ where: { email: person.email ?? "" } });
+
+    expect(user).toMatchObject({ name: "Noah Fischer" });
+  });
+
+  it("never opens an account its email already has, only its own sign-in does", async () => {
+    const world = await makeTeamsWorld();
+    await givePlan(world);
+    const { person, token } = await invite(world);
+    const noah = await provenUser({ email: person.email ?? "" });
+
+    await expect(signedInAs(null, () => acceptInvitation(token))).resolves.toStrictEqual({
+      status: "signIn",
+    });
+
+    await expect(signedInAs(noah.id, () => acceptInvitation(token))).resolves.toStrictEqual({
+      address: world.address,
+      status: "in",
+    });
+  });
+
+  it("answers late ones, ones taken back and invented ones the same", async () => {
+    const world = await makeTeamsWorld();
+
+    const late = await invite(world, { inviteEndsAt: new Date("2026-01-01") });
+    const gone = await invite(world, { leftOn: new Date("2026-01-01") });
+
+    const answers = await signedInAs(null, () =>
+      Promise.all([late.token, gone.token, newToken()].map((token) => acceptInvitation(token))),
+    );
+
+    expect(answers).toStrictEqual([{ status: "ended" }, { status: "ended" }, { status: "ended" }]);
+  });
+
+  it("waits for the first day of somebody who starts later", async () => {
+    const world = await makeTeamsWorld();
+    await givePlan(world);
+    const { token } = await invite(world, { firstDay: new Date("2099-01-04") });
+    const noah = await userFixture();
+
+    await expect(signedInAs(noah.id, () => acceptInvitation(token))).resolves.toStrictEqual({
+      status: "waits",
+    });
+
+    await expect(signedInAs(noah.id, () => getMyCompanies())).resolves.toMatchObject({
+      companies: [],
+    });
+  });
+});

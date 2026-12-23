@@ -2,7 +2,9 @@ import "server-only";
 import { type TeamsPerson } from "@zoonk/db";
 import { type TeamsRow } from "@zoonk/db/teams-models";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { type PeopleDb } from "../access/company-db";
 import { type SystemDb } from "../access/system-db";
+import { type TeamsNeed } from "../access/teams-actor";
 import { digestToken, newToken } from "../joining/tokens";
 
 /**
@@ -28,16 +30,28 @@ export type TeamsMessageFacts = {
 
 export type TeamsMessageKind = keyof TeamsMessageFacts;
 
-export type MessageGiven = {
-  db: SystemDb;
-  message: TeamsRow<"TeamsMessage">;
-  now: Date;
-  person: TeamsPerson;
+type Given<Db> = { db: Db; message: TeamsRow<"TeamsMessage">; now: Date; person: TeamsPerson };
+
+/** It's about whoever gets it, and nobody else hears it. */
+type AboutThemselves<Facts> = {
+  read: (given: Given<SystemDb>) => Promise<Facts | null>;
+  to: "themselves";
+};
+
+/**
+ * It's about the company or somebody else in it, so it leaves only while they still hold that role. `db` is cut to
+ * whoever they reach on the day it leaves, as their pages are.
+ */
+type AboutOthers<Facts> = {
+  read: (given: Given<PeopleDb>) => Promise<Facts | null>;
+  to: Extract<TeamsNeed, "leads" | "owns" | "runs">;
 };
 
 type Readers = {
-  /** Null when there's nothing to say anymore, and the message goes. */
-  [Kind in TeamsMessageKind]: (given: MessageGiven) => Promise<TeamsMessageFacts[Kind] | null>;
+  /** `read` answers null when there's nothing to say anymore, and the message goes. */
+  [Kind in TeamsMessageKind]:
+    | AboutOthers<TeamsMessageFacts[Kind]>
+    | AboutThemselves<TeamsMessageFacts[Kind]>;
 };
 
 const INVITE_DAYS = 14;
@@ -73,40 +87,54 @@ async function readFirstWork(db: SystemDb, personId: string): Promise<string | n
 }
 
 export const MESSAGE_READERS: Readers = {
-  approved: async ({ db, message }) => ({ by: await readName(db, message.about) }),
-
-  asked: async ({ db }) => {
-    const waiting = await db.teamsPerson.findMany({
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      where: { approvedAt: null, leftOn: null },
-    });
-
-    return waiting.length > 0 ? { names: waiting.map(({ name }) => name) } : null;
+  approved: {
+    read: async ({ db, message }) => ({ by: await readName(db, message.about) }),
+    to: "themselves",
   },
 
-  invite: async ({ db, message, now, person }) => {
-    if (person.userId) {
-      return null;
-    }
+  asked: {
+    read: async ({ db }) => {
+      const waiting = await db.teamsPerson.findMany({
+        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+        where: { approvedAt: null, leftOn: null },
+      });
 
-    const token = newToken();
+      return waiting.length > 0 ? { names: waiting.map(({ name }) => name) } : null;
+    },
+    to: "leads",
+  },
 
-    await db.teamsPerson.updateMany({
-      data: {
-        inviteDigest: digestToken(token),
-        inviteEndsAt: new Date(now.getTime() + INVITE_DAYS * MS_PER_DAY),
-        inviteUsedAt: null,
-      },
-      where: { id: person.id },
-    });
+  invite: {
+    read: async ({ db, message, now, person }) => {
+      if (person.userId) {
+        return null;
+      }
 
-    const [buddy, first, from, lead] = await Promise.all([
-      readName(db, person.buddyId),
-      readFirstWork(db, person.id),
-      readName(db, message.about),
-      readLead(db, person.id),
-    ]);
+      const token = newToken();
 
-    return { buddy, first, from, lead, path: `/i/${token}` };
+      // Taken out or signed in since it was read, nobody gets a way in.
+      const { count } = await db.teamsPerson.updateMany({
+        data: {
+          inviteDigest: digestToken(token),
+          inviteEndsAt: new Date(now.getTime() + INVITE_DAYS * MS_PER_DAY),
+          inviteUsedAt: null,
+        },
+        where: { approvedAt: { not: null }, id: person.id, leftOn: null, userId: null },
+      });
+
+      if (count === 0) {
+        return null;
+      }
+
+      const [buddy, first, from, lead] = await Promise.all([
+        readName(db, person.buddyId),
+        readFirstWork(db, person.id),
+        readName(db, message.about),
+        readLead(db, person.id),
+      ]);
+
+      return { buddy, first, from, lead, path: `/i/${token}` };
+    },
+    to: "themselves",
   },
 };

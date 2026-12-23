@@ -8,6 +8,7 @@ import { handOver } from "./_utils/hand-over";
 import { lockCompany } from "./_utils/lock-company";
 
 type OnePerson = { now: Date; organizationId: string; personId: string };
+type ManyPeople = { now: Date; organizationId: string; personIds: readonly string[] };
 
 /**
  * `needsPlan`: they're the second and no plan is live, so they wait and the page asks for one. `notYet`: nobody
@@ -90,20 +91,38 @@ async function letIn(
 }
 
 /**
- * The one function that lets somebody in: whoever joined, whoever was said yes to and whoever is back after
- * leaving. Under the company's lock, so two people joining at once can't both be its first. It gives them what
- * reaches them.
+ * The one function that lets people in: whoever joined, whoever was said yes to and whoever is back after leaving.
+ * Under the company's lock, so two people joining at once can't both be its first. It gives them what reaches them.
  */
-export async function openStay(tx: TransactionClient, person: OnePerson): Promise<OpenedStay> {
-  const { now, organizationId, personId } = person;
+export async function openStays(
+  tx: TransactionClient,
+  { now, organizationId, personIds }: ManyPeople,
+): Promise<Map<string, OpenedStay>> {
   await lockCompany(tx, organizationId);
-  const answer = await letIn(tx, person);
 
-  if (answer === "opened") {
-    await giveMissing(tx, { now, organizationId, personIds: [personId] });
+  const answers = await personIds.reduce<Promise<[string, OpenedStay][]>>(
+    async (earlier, personId) => [
+      ...(await earlier),
+      [personId, await letIn(tx, { now, organizationId, personId })],
+    ],
+    Promise.resolve([]),
+  );
+
+  const opened = answers.flatMap(([id, answer]) => (answer === "opened" ? [id] : []));
+
+  if (opened.length > 0) {
+    await giveMissing(tx, { now, organizationId, personIds: opened });
   }
 
-  return answer;
+  return new Map(answers);
+}
+
+export async function openStay(
+  tx: TransactionClient,
+  { personId, ...rest }: OnePerson,
+): Promise<OpenedStay> {
+  const answers = await openStays(tx, { ...rest, personIds: [personId] });
+  return answers.get(personId) ?? "notFound";
 }
 
 /** How many people wait at most to be let in by one write. */
@@ -131,56 +150,50 @@ export async function openWaitingStays(
     },
   });
 
-  const opened = await waiting.reduce<Promise<string[]>>(async (earlier, { id: personId }) => {
-    const before = await earlier;
-    const answer = await letIn(tx, { now, organizationId, personId });
-    return answer === "opened" ? [...before, personId] : before;
-  }, Promise.resolve([]));
+  const answers = await openStays(tx, {
+    now,
+    organizationId,
+    personIds: waiting.map(({ id }) => id),
+  });
 
-  await giveMissing(tx, { now, organizationId, personIds: opened });
-  return opened.length;
+  return [...answers.values()].filter((answer) => answer === "opened").length;
 }
 
 export type EndedStay = "ended" | "lastOwner" | "notFound";
 
-/**
- * The one function that ends a stay, however somebody leaves: by hand, by a list, by a list undone. The next
- * request of theirs is refused. What they started and finished stays on the company's record, and what they
- * never opened leaves it. `day` is their last, today unless somebody said another that passed.
- */
-export async function endStay(
-  tx: TransactionClient,
-  { day, now, organizationId, personId }: OnePerson & { day?: Date },
-): Promise<EndedStay> {
-  await lockCompany(tx, organizationId);
+/** Only somebody with something to hand over needs it handed over, and few people of a long list have. */
+async function findWhoHolds(db: SystemDb, personIds: readonly string[]): Promise<string[]> {
+  const ids = { in: [...personIds] };
 
-  const db = systemDb(tx, organizationId);
-
-  const person = await db.teamsPerson.findFirst({
-    include: { stays: { where: { toDay: null } } },
-    where: { id: personId, leftOn: null },
+  const holders = await db.teamsPerson.findMany({
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    select: { id: true },
+    where: {
+      OR: [
+        { answersFor: { some: {} } },
+        { alsoAnswersFor: { some: {} } },
+        { buddyOf: { some: {} } },
+        { checks: { some: {} } },
+        { groups: { some: { leads: true } } },
+        { keeps: { some: {} } },
+        { linksMade: { some: { stoppedAt: null } } },
+        { notesToAnswer: { some: { answeredAt: null } } },
+      ],
+      id: ids,
+    },
   });
 
-  if (!person) {
-    return "notFound";
-  }
+  return holders.map(({ id }) => id);
+}
 
-  const otherOwners = await db.teamsPerson.count({
-    where: { id: { not: personId }, leftOn: null, role: "owns", stays: { some: { toDay: null } } },
-  });
-
-  if (person.role === "owns" && otherOwners === 0) {
-    return "lastOwner";
-  }
-
-  const [stay] = person.stays;
-  const today = toUTCMidnight(now);
-  const asked = day && day < today ? toUTCMidnight(day) : today;
-  const lastDay = stay && asked < stay.fromDay ? stay.fromDay : asked;
-
-  await db.teamsStay.updateMany({ data: { toDay: lastDay }, where: { personId, toDay: null } });
-
-  await handOver(db, { now, personId });
+/** Their last day can't come before their first, as when somebody's taken out the day they came. */
+async function closeStays(
+  db: SystemDb,
+  { lastDay, personIds }: { lastDay: Date; personIds: readonly string[] },
+): Promise<void> {
+  const mine = { personId: { in: [...personIds] }, toDay: null };
+  const later = await db.teamsStay.findMany({ where: { ...mine, fromDay: { gt: lastDay } } });
+  const byDay = Map.groupBy(later, ({ fromDay }) => fromDay.getTime());
 
   await db.teamsPerson.updateMany({
     data: {
@@ -190,9 +203,83 @@ export async function endStay(
       leftOn: lastDay,
       role: "learns",
     },
-    where: { id: personId },
+    where: { id: { in: [...personIds] } },
   });
 
-  await db.teamsWork.deleteMany({ where: { doneOn: null, personId, startedOn: null } });
-  return "ended";
+  await Promise.all(
+    [...byDay.values()].map(async (stays) => {
+      const day = stays[0]?.fromDay ?? lastDay;
+      const ids = stays.map(({ personId }) => personId);
+
+      await db.teamsStay.updateMany({
+        data: { toDay: day },
+        where: { ...mine, personId: { in: ids } },
+      });
+
+      await db.teamsPerson.updateMany({ data: { leftOn: day }, where: { id: { in: ids } } });
+    }),
+  );
+
+  await db.teamsStay.updateMany({ data: { toDay: lastDay }, where: mine });
+}
+
+/**
+ * The one function that ends stays, however people leave: by hand, by a list, by a list undone. Their next request
+ * is refused. What they started and finished stays on the company's record, and what they never opened leaves it.
+ * `day` is their last, today unless somebody said another that passed. Nobody leaves when no owner would be left.
+ * It answers who left.
+ */
+export async function endStays(
+  tx: TransactionClient,
+  { day, now, organizationId, personIds }: ManyPeople & { day?: Date },
+): Promise<"lastOwner" | string[]> {
+  await lockCompany(tx, organizationId);
+
+  const db = systemDb(tx, organizationId);
+
+  const people = await db.teamsPerson.findMany({
+    select: { id: true, role: true },
+    where: { id: { in: [...personIds] }, leftOn: null },
+  });
+
+  const ids = people.map(({ id }) => id);
+
+  const otherOwners = await db.teamsPerson.count({
+    where: { id: { notIn: ids }, leftOn: null, role: "owns", stays: { some: { toDay: null } } },
+  });
+
+  if (people.some(({ role }) => role === "owns") && otherOwners === 0) {
+    return "lastOwner";
+  }
+
+  const today = toUTCMidnight(now);
+  const lastDay = day && day < today ? toUTCMidnight(day) : today;
+  const holders = await findWhoHolds(db, ids);
+
+  // Closed first, so nothing is handed to somebody leaving in the same write.
+  await closeStays(db, { lastDay, personIds: ids });
+
+  await holders.reduce<Promise<unknown>>(async (earlier, personId) => {
+    await earlier;
+    return handOver(db, { now, personId });
+  }, Promise.resolve());
+
+  await db.teamsWork.deleteMany({
+    where: { doneOn: null, personId: { in: ids }, startedOn: null },
+  });
+
+  return ids;
+}
+
+export async function endStay(
+  tx: TransactionClient,
+  { personId, ...rest }: OnePerson & { day?: Date },
+): Promise<EndedStay> {
+  const ended = await endStays(tx, { ...rest, personIds: [personId] });
+
+  if (ended === "lastOwner") {
+    return ended;
+  }
+
+  return ended.length > 0 ? "ended" : "notFound";
 }

@@ -1,6 +1,5 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
-import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { everyCompanyDb, systemDb } from "../access/system-db";
 import { type TeamsMessageKind } from "./message-facts";
@@ -40,7 +39,7 @@ export function getMessageMoment(person: Clock, after: Date): Date | null {
   const day = getDateInTimeZone({ date: moment, timeZone });
   const { awayFrom, awayUntil } = person;
 
-  if (!awayFrom || day < awayFrom || (awayUntil && day > awayUntil)) {
+  if (!awayFrom || day < awayFrom || (awayUntil && day >= awayUntil)) {
     return moment;
   }
 
@@ -48,10 +47,8 @@ export function getMessageMoment(person: Clock, after: Date): Date | null {
     return null;
   }
 
-  const back = new Date(awayUntil.getTime() + MS_PER_DAY);
-
   return getWorkingMoment({
-    after: getStartOfLocalDay({ localDate: back, timeZone }),
+    after: getStartOfLocalDay({ localDate: awayUntil, timeZone }),
     hours,
     timeZone,
   });
