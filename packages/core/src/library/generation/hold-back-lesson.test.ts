@@ -116,10 +116,7 @@ describe(holdBackLessonDraft, () => {
       setAside: false,
     });
 
-    await expect(readPlan()).resolves.toMatchObject({
-      inputVersion: plan.inputVersion,
-      sourceVersion: plan.sourceVersion + 1,
-    });
+    await expect(readPlan()).resolves.toMatchObject({ inputVersion: plan.inputVersion });
   });
 
   it("names the lesson a plan moves on without in the change it records", async () => {

@@ -9,11 +9,12 @@ import { languageConversationStartInputSchema } from "@zoonk/core/language/conve
 import { getLanguageConversation } from "@zoonk/core/language/conversations/get-language-conversation";
 import { startLanguageConversation } from "@zoonk/core/language/conversations/start-language-conversation";
 import { getString } from "@zoonk/utils/json";
+import { type Unchecked } from "@zoonk/utils/unchecked";
 import { readConnectionRefusal } from "../conversation/connection-refusal";
 import { postAsLearner } from "../lib/api/learner-api";
 import { logRefusedInput } from "../lib/refused-input";
 
-export async function prepareCallAction(body: CallPreparation) {
+export async function prepareCallAction(body: Unchecked<CallPreparation>) {
   const input = callPreparationSchema.safeParse(body);
 
   if (!input.success) {

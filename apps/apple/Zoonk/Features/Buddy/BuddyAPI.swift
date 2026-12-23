@@ -1,7 +1,6 @@
 import Foundation
 
 typealias BuddyStatus = Components.Schemas.BuddyStatus
-typealias MemoryInsight = Components.Schemas.MemoryInsight
 /// A page of a goal's Buddy conversations, the latest asked in first.
 typealias BuddyConversations = Components.Schemas.BuddyConversations
 typealias BuddyConversation = Components.Schemas.BuddyConversations.ConversationsPayloadPayload
@@ -36,8 +35,6 @@ protocol BuddyAPIClient: Sendable {
   func wins(cursor: String?, token: String) async throws -> ChallengeWinsPage
   func save(_ buddy: BuddyChoice, token: String) async throws
   func wear(_ glasses: BuddyGlasses, token: String) async throws
-  /// Acknowledges a tip; the insight as the answer left it, nil when it was answered elsewhere.
-  func answer(insightId: String, token: String) async throws -> MemoryInsight?
 }
 
 struct BuddyAPI: BuddyAPIClient {
@@ -140,29 +137,6 @@ struct BuddyAPI: BuddyAPIClient {
       case .notFound:
         throw APIError.notFound
       case .badRequest, .unprocessableContent, .internalServerError, .undocumented:
-        throw APIError.unavailable
-      }
-    }
-  }
-
-  func answer(insightId: String, token: String) async throws -> MemoryInsight? {
-    let body = Components.Schemas.MemoryInsightAnswer(status: .accepted)
-
-    return try await clients.perform(token: token) { client in
-      let output = try await client.answerMemoryInsight(
-        path: .init(insightId: insightId), body: .json(body))
-
-      switch output {
-      case .ok(let response):
-        return try response.body.json.insight
-      case .conflict:
-        // An insight answered elsewhere is answered: Today reads it again either way.
-        return nil
-      case .unauthorized:
-        throw APIError.unauthorized
-      case .notFound:
-        throw APIError.notFound
-      case .badRequest, .internalServerError, .undocumented:
         throw APIError.unavailable
       }
     }

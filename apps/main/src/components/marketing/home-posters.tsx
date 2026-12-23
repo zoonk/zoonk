@@ -199,14 +199,14 @@ export async function PracticeSection() {
           </Poster>
           <Poster
             height={860}
-            href={getFeatureHref("challenges")}
+            href={getFeatureHref("trickster")}
             note={t("A rival to beat every few lessons")}
             room={[235, 180]}
             size="section"
             span={6}
             title={t.rich({
               description:
-                "[poster] A card that opens the Challenges page; the Trickster is the rival a learner beats. <em> marks the part on its own line.",
+                "[poster] A card that opens the Trickster page; the Trickster is the rival a learner beats. <em> marks the part on its own line.",
               message: "Beat the <em>Trickster</em>",
               values: { em },
             })}

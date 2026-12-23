@@ -31,14 +31,6 @@ export function meterAttempt<T>(current: Attempt, work: () => Promise<T>): Promi
   return attempt.run(current, () => meterBilledCalls(generation.billed, work));
 }
 
-export function recordScoringCall(call: ModelCall) {
-  const current = attempt.getStore();
-
-  if (current && !current.generation) {
-    current.calls.push(call);
-  }
-}
-
 function recordAudioCost({ costUsd, model }: { costUsd?: number; model: string }) {
   recordCalls([
     { costUsd: costUsd ?? null, modelId: model, usage: { inputTokens: 0, outputTokens: 0 } },

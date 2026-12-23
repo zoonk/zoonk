@@ -1,11 +1,16 @@
 import { IdeaSection } from "@/components/marketing/idea-section";
 import { getFeatureNames } from "@/components/marketing/marketing-names";
 import { Cast, Prop } from "@/components/marketing/poster-art";
+import { findFirstTunePlay } from "@zoonk/core/library/instruments/lesson-play";
+import { instrumentIdSchema } from "@zoonk/core/library/instruments/play-contract";
 import { Scene } from "@zoonk/ui/components/poster";
 import { Field, Headline, em } from "@zoonk/ui/components/poster-field";
 import { getExtracted } from "next-intl/server";
 import { type CourseKind } from "./course-kind";
 import { type CourseTone } from "./course-tone";
+import { PlayingCard } from "./lesson-card";
+
+const NOTES_HEARD = 3;
 
 /** What an exam's course has beyond its lessons: the timed mock. */
 async function ExamMock() {
@@ -67,6 +72,47 @@ async function LanguageTalk() {
   );
 }
 
+/** What an instrument's course has beyond its lessons' words: it hears what's played. */
+async function InstrumentListening({ instrument }: { instrument: string | null }) {
+  const [t, names] = await Promise.all([getExtracted("marketing"), getFeatureNames()]);
+  const { data: id } = instrumentIdSchema.safeParse(instrument);
+  const play = id && findFirstTunePlay(id);
+
+  return (
+    <IdeaSection
+      flip={false}
+      idea={{
+        headline: t.rich({
+          description:
+            "On the page of a course that teaches an instrument or singing, over how its lessons hear what the learner plays. <em> marks the part on its own line.",
+          message: "The lessons <em>hear you.</em>",
+          values: { em },
+        }),
+        id: "listening",
+        lead:
+          id === "voice"
+            ? t("Sing the note on the screen, and the next one comes up.")
+            : t("Play the note on your own instrument, and the next one comes up."),
+        link: { name: names["hands-on-practice"].name, slug: "hands-on-practice" },
+        scene: (
+          <Scene height={680} phone={340}>
+            {play && (
+              <PlayingCard
+                at={[10, 80, 400, -3]}
+                heard={NOTES_HEARD}
+                phone={[20, 0, 240, -3]}
+                play={play}
+              />
+            )}
+            <Cast at={[418, 430, 220, 7]} layer={3} name="zu-cheer" phone={[262, 212, 118, 7]} />
+          </Scene>
+        ),
+        tone: "sky",
+      }}
+    />
+  );
+}
+
 /** A course whose lessons don't exist yet: what happens after the press, one poster a step. */
 async function NewCourseSteps() {
   const t = await getExtracted("marketing");
@@ -108,10 +154,17 @@ async function NewCourseSteps() {
 }
 
 /** The one thing this kind of course has that others don't, on a field of its own. */
-export function CourseKindSection({ kind }: { kind: CourseKind }) {
+export function CourseKindSection({
+  instrument,
+  kind,
+}: {
+  instrument: string | null;
+  kind: CourseKind;
+}) {
   const sections = {
     course: null,
     exam: <ExamMock />,
+    instrument: <InstrumentListening instrument={instrument} />,
     language: <LanguageTalk />,
     new: <NewCourseSteps />,
   } satisfies Record<CourseKind, React.ReactNode>;

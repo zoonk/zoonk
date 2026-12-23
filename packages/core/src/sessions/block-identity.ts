@@ -4,7 +4,6 @@ import { z } from "zod";
 
 type BlockScreenWork = Pick<StudySessionBlock, "kind" | "lessonId"> & {
   mistakesPractice?: boolean;
-  patternId?: string | null;
   reinforcement: boolean;
   returning: string | null;
 };
@@ -51,7 +50,6 @@ export const blockScreenSchema = z.enum([
   "challenge",
   "essay",
   "mistakesPractice",
-  "pattern",
   "unknown",
 ]);
 
@@ -59,15 +57,11 @@ export type BlockScreen = z.infer<typeof blockScreenSchema>;
 
 /** Unknown readiness must go through the learner's action before navigating to a player. */
 function getScreen(
-  block: Pick<BlockScreenWork, "kind" | "lessonId" | "mistakesPractice" | "patternId">,
+  block: Pick<BlockScreenWork, "kind" | "lessonId" | "mistakesPractice">,
   { lessonReady }: { lessonReady: boolean | null },
 ): BlockScreen {
   if (block.mistakesPractice) {
     return "mistakesPractice";
-  }
-
-  if (block.patternId) {
-    return "pattern";
   }
 
   if (block.kind === "learn") {
@@ -91,7 +85,7 @@ function getScreen(
  * whose lesson the plan hasn't picked yet.
  */
 export function getBlockScreen(
-  block: Pick<BlockScreenWork, "kind" | "lessonId" | "mistakesPractice" | "patternId">,
+  block: Pick<BlockScreenWork, "kind" | "lessonId" | "mistakesPractice">,
   lessonStates?: ReadonlyMap<string, { status: string }>,
 ): BlockScreen {
   const state = block.lessonId ? lessonStates?.get(block.lessonId) : undefined;

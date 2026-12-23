@@ -6,6 +6,7 @@ import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { toCountryChoice } from "../../goals/_utils/content-country-view";
 import { findActiveGoalId, loadGoalViews } from "../../goals/_utils/goal-view";
 import { type GoalView } from "../../goals/goal-contract";
+import { findInstrumentChoice } from "../../goals/match-instrument";
 import { readGoalOpening } from "../../goals/read-goal-opening";
 import { LANGUAGE_REASON_VIEWS, toLanguageAimView } from "../../language/aims/language-aims";
 import { type OwnedGoal, findOwnedGoal, getAnswerTimeZone } from "../../learner/_utils/owned-goal";
@@ -15,12 +16,12 @@ import { readReadingScripts } from "../../learner/facts/reading-scripts";
 import { readRecentCountries } from "../../learner/facts/recent-countries";
 import { readPlanReadiness } from "../../plans/_utils/plan-readiness";
 import { toIsoDate } from "../../plans/path/plan-date";
-import { type NoSitting } from "../../plans/plan-view-contract";
 import { findLearningProfileView } from "../../profile/_utils/learning-profile-view";
 import {
   getStateProfileSteps,
   toProfileQuestionsView,
 } from "../../profile/questions/_utils/profile-question-state";
+import { getDateProblem } from "./_utils/date-problem";
 import { readLevelTestMinutes } from "./_utils/level-test-minutes";
 import { findExamNotice } from "./_utils/onboarding-exam-notice";
 import { toOnboardingGoalView } from "./_utils/onboarding-goal-view";
@@ -50,32 +51,13 @@ export type OnboardingResult =
     }
   | { status: "notFound" | "unauthorized" };
 
-function getDateProblem({
-  goalDate,
-  noSitting,
-  today,
-}: {
-  goalDate: string | null;
-  noSitting: NoSitting | null;
-  today: string;
-}): OnboardingDateProblem | null {
-  if (goalDate === today) {
-    return { kind: "today" };
-  }
-
-  if (goalDate !== null && goalDate < today) {
-    return { kind: "passed" };
-  }
-
-  return noSitting ? { kind: "noSitting", ...noSitting } : null;
-}
-
 function chooseOnboardingSteps({
   bookedExam,
   dateProblem,
   details,
   earlierGoals,
   goal,
+  instrument,
   notice,
   profile,
   profileState,
@@ -86,6 +68,7 @@ function chooseOnboardingSteps({
   details: Record<string, unknown>;
   earlierGoals: number;
   goal: Pick<Goal, "details" | "kind" | "language" | "planRevealedAt" | "replacesGoalId">;
+  instrument: OnboardingView["instrument"];
   notice: Awaited<ReturnType<typeof findExamNotice>>;
   profile: Awaited<ReturnType<typeof findLearningProfileView>>;
   profileState: Awaited<ReturnType<typeof readProfileQuestionState>>;
@@ -104,7 +87,8 @@ function chooseOnboardingSteps({
       targetDate: view.examDate,
     },
     profile: { hasBuddy: profile.buddy.picked, hasEarlierGoals: earlierGoals > 0 },
-    profileSteps: getStateProfileSteps({ goal, state: profileState }),
+    // Who the learner is changes none of an instrument's lessons, which are the same for everyone.
+    profileSteps: instrument ? [] : getStateProfileSteps({ goal, state: profileState }),
   };
 
   const publicDate =
@@ -153,6 +137,23 @@ function readPickedCountry({
     : null;
 }
 
+async function readGoalInstrument({
+  kind,
+  language,
+  primaryCourseId,
+}: Pick<Goal, "kind" | "language" | "primaryCourseId">): Promise<OnboardingView["instrument"]> {
+  if (kind !== "learn" || !primaryCourseId) {
+    return null;
+  }
+
+  const course = await prisma.course.findUnique({
+    select: { instrument: true },
+    where: { id: primaryCourseId },
+  });
+
+  return findInstrumentChoice({ id: course?.instrument ?? null, language });
+}
+
 type OnboardingOptions = {
   includeCurrentTest?: boolean;
   locale?: SupportedLocale;
@@ -192,6 +193,7 @@ export async function readPathOnboarding({
     planReadiness,
     { firstLesson, started },
     profileState,
+    instrument,
   ] = await Promise.all([
     findLearningProfileView({
       knownProfile: readLearningProfile(userId),
@@ -204,6 +206,7 @@ export async function readPathOnboarding({
     readPlanReadiness({ goalId: goal.id, userId }),
     readGoalOpening(goal),
     readProfileQuestionState(userId),
+    readGoalInstrument(goal),
   ]);
 
   const [earlierGoals, [view]] = await Promise.all([
@@ -236,6 +239,7 @@ export async function readPathOnboarding({
     details,
     earlierGoals,
     goal,
+    instrument,
     notice,
     profile,
     profileState,
@@ -291,6 +295,7 @@ export async function readPathOnboarding({
         required,
         testMinutes: readLevelTestMinutes({ goal, steps: plannedSteps }),
       }),
+      instrument,
       languageAim:
         goal.kind === "language"
           ? {

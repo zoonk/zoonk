@@ -52,6 +52,8 @@ import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.feature.onboarding.CheckList
 import com.zoonk.android.feature.onboarding.Choice
 import com.zoonk.android.feature.onboarding.ChoiceList
+import com.zoonk.android.feature.onboarding.levelTitle
+import com.zoonk.android.feature.onboarding.levelWords
 import com.zoonk.android.feature.plan.ExamOptionChecks
 import com.zoonk.android.feature.plan.ExamPickLimit
 import com.zoonk.android.feature.plan.UnavailableChoice
@@ -78,6 +80,7 @@ import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.api.models.BuddyInput
 import com.zoonk.api.models.ExamChoice
 import com.zoonk.api.models.ExamChoicePick
+import com.zoonk.api.models.InstrumentChoice
 import com.zoonk.api.models.PathOnboardingAnswerInput
 import com.zoonk.api.models.PathOnboardingAnswerInputBuddy
 import com.zoonk.api.models.PathOnboardingAnswerInputExamChoice
@@ -221,6 +224,7 @@ internal fun ColumnScope.LevelStep(
     testMinutes: Int,
     pending: Boolean,
     onAnswer: (PathOnboardingAnswerInput) -> Unit,
+    instrument: InstrumentChoice? = null,
 ) {
     var level by remember { mutableStateOf(initial) }
     val answer = { picked: LevelChoice ->
@@ -236,7 +240,7 @@ internal fun ColumnScope.LevelStep(
         )
     }
     StepForm(
-        title = stringResource(R.string.onboarding_level_title),
+        title = stringResource(instrument.levelTitle),
         why = stringResource(R.string.onboarding_why_level),
         subject = subject,
         canContinue = level != null,
@@ -250,7 +254,7 @@ internal fun ColumnScope.LevelStep(
             )
         },
     ) {
-        LevelChoiceList(level, testMinutes, onChange = { level = it }, readOnly = pending)
+        LevelChoiceList(level, testMinutes, onChange = { level = it }, readOnly = pending, instrument = instrument)
     }
 }
 
@@ -261,7 +265,20 @@ internal fun LevelChoiceList(
     testMinutes: Int,
     onChange: (LevelChoice) -> Unit,
     readOnly: Boolean = false,
+    /** What the learner will play, whose three answers take the place of what they know. */
+    instrument: InstrumentChoice? = null,
 ) {
+    val label = stringResource(R.string.onboarding_level_label)
+
+    if (instrument != null) {
+        val played =
+            PLAYED_LEVELS.mapNotNull { level ->
+                instrument.levelWords(level.value)?.let { Choice<LevelChoice>(LevelChoice.Own(level), stringResource(it)) }
+            }
+        ChoiceList(played, value, label, onChange = onChange, readOnly = readOnly)
+        return
+    }
+
     val choices: List<Choice<LevelChoice>> =
         listOf(
             Choice<LevelChoice>(
@@ -290,8 +307,15 @@ internal fun LevelChoiceList(
                 stringResource(R.string.onboarding_level_test_description, formatMinutes(testMinutes, currentLocale())),
             ),
         )
-    ChoiceList(choices, value, stringResource(R.string.onboarding_level_label), onChange = onChange, readOnly = readOnly)
+    ChoiceList(choices, value, label, onChange = onChange, readOnly = readOnly)
 }
+
+private val PLAYED_LEVELS =
+    listOf(
+        PathOnboardingAnswerInputLevel.Level.NONE,
+        PathOnboardingAnswerInputLevel.Level.BASIC,
+        PathOnboardingAnswerInputLevel.Level.INTERMEDIATE,
+    )
 
 @Composable
 internal fun ColumnScope.SubjectsLevelStep(

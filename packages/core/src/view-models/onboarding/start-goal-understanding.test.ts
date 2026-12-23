@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { classifyCourseIntent } from "@zoonk/ai/tasks/courses/course-intent";
 import { findExamDate } from "@zoonk/ai/tasks/goals/find-exam-date";
 import { understandGoal as runUnderstandGoal } from "@zoonk/ai/tasks/goals/understand-goal";
+import { classifyUnsafePrompt } from "@zoonk/ai/tasks/identity/unsafe-prompt";
 import { prisma } from "@zoonk/db";
 import { goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understandings";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
@@ -578,7 +578,7 @@ describe(startGoalUnderstanding, () => {
     });
 
     expect(runUnderstandGoal).not.toHaveBeenCalled();
-    expect(classifyCourseIntent).not.toHaveBeenCalled();
+    expect(classifyUnsafePrompt).not.toHaveBeenCalled();
     await expect(countAssists(user.id)).resolves.toBe(1);
 
     expect(result).toStrictEqual({

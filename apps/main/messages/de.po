@@ -18,7 +18,6 @@ msgstr "Startseite"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/components/catalog/catalog-not-found.tsx
 #: src/lib/categories/category.ts
 msgctxt "s-Ncqj"
 msgid "Explore courses"
@@ -250,12 +249,6 @@ msgid "Brands"
 msgstr ""
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/logbook/page.tsx
-msgctxt "ca-yU-"
-msgid "Weekly summary"
-msgstr "Wochenrückblick"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
 #: src/app/[lang]/(app)/(stats)/layout.tsx
 #: src/app/[lang]/(app)/(stats)/stats/page.tsx
 msgctxt "H3eDAS"
@@ -295,14 +288,19 @@ msgid "Profile"
 msgstr "Profil"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
-msgctxt "c2z6MR"
-msgid "About you"
-msgstr "Über dich"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
 msgctxt "dVx3yz"
 msgid "Memory"
 msgstr "Gedächtnis"
+
+#: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
+msgctxt "MtgfzO"
+msgid "How you learn"
+msgstr "Wie du lernst"
+
+#: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
+msgctxt "c2z6MR"
+msgid "About you"
+msgstr "Über dich"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
 #: src/app/[lang]/(app)/(settings)/subscription/current-plan.tsx
@@ -386,9 +384,9 @@ msgid "open"
 msgstr "öffnen"
 
 #: src/app/[lang]/(app)/(learn)/collection/page.tsx
-msgctxt "7Cr6_0"
-msgid "Glasses for your buddy and a medal for every challenge you win."
-msgstr "Brillen für deinen Buddy und eine Medaille für jede Herausforderung, die du gewinnst."
+msgctxt "uK806n"
+msgid "Glasses for your buddy and a medal each time you beat the Trickster."
+msgstr "Brillen für deinen Buddy und jedes Mal eine Medaille, wenn du den Trickser besiegst."
 
 #. Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title, a question, quoted whole: “I want to learn about “How small is an atom?””.
 #: src/app/[lang]/(app)/(learn)/mind-maps/[id]/own-mind-map-client.tsx
@@ -1539,7 +1537,7 @@ msgstr ""
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.QNbzsf"
 msgid "Wait a minute, then ask for a new code."
-msgstr ""
+msgstr "Warte eine Minute und forder dann einen neuen Code an."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 #: src/app/[lang]/approve/changes/[batchId]/make-media.tsx
@@ -1595,7 +1593,7 @@ msgstr ""
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.47FYwb"
 msgid "Cancel"
-msgstr ""
+msgstr "Abbrechen"
 
 #: src/app/[lang]/approve/_components/missing-approval.tsx
 msgctxt "aQUUqQ"
@@ -1610,7 +1608,7 @@ msgstr ""
 #: src/app/[lang]/approve/_components/missing-approval.tsx
 msgctxt "mShMz9"
 msgid "Go to the home page"
-msgstr ""
+msgstr "Zur Startseite"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "5HkIPP"
@@ -1836,12 +1834,12 @@ msgstr ""
 #: src/app/[lang]/approve/[requestId]/page.tsx
 msgctxt "xeS9wb"
 msgid "Confirm it’s you"
-msgstr ""
+msgstr "Bestätige deine Identität"
 
 #: src/app/[lang]/approve/[requestId]/page.tsx
 msgctxt "orvpWh"
 msgid "Go back"
-msgstr ""
+msgstr "Zurück"
 
 #: src/app/[lang]/approve/[requestId]/page.tsx
 msgctxt "NAicOb"
@@ -1881,7 +1879,7 @@ msgstr ""
 #: src/app/[lang]/approve/changes/[batchId]/page.tsx
 msgctxt "JXdbo8"
 msgid "Done"
-msgstr ""
+msgstr "Fertig"
 
 #: src/app/[lang]/b/[brandSlug]/jobs/[openingSlug]/page.tsx
 msgctxt "s1e4Tz"
@@ -1982,7 +1980,7 @@ msgstr "Datenschutz"
 #: src/app/[lang]/continue/page.tsx
 msgctxt "acrOoz"
 msgid "Continue"
-msgstr ""
+msgstr "Weiter"
 
 #: src/app/[lang]/device/cli-login-form.tsx
 msgctxt "deviceLogin.v_s6ET"
@@ -2758,6 +2756,11 @@ msgid "Can I practice speaking first?"
 msgstr "Kann ich vorher das Sprechen üben?"
 
 #: src/components/catalog-site/course-questions.tsx
+msgctxt "marketing.xnCP6m"
+msgid "No. Say how much you already know, and your plan starts there."
+msgstr "Nein. Sag, wie viel du schon kannst, und dein Lernplan fängt dort an."
+
+#: src/components/catalog-site/course-questions.tsx
 #: src/components/public/start-free-note.tsx
 msgctxt "iES0bT"
 msgid "See prices"
@@ -2782,6 +2785,22 @@ msgstr "Mach eine Probeprüfung unter Zeitvorgabe. Sieh, wie du in jedem Fach ab
 msgctxt "marketing.aDevoA"
 msgid "Say it out loud <em>before you need it.</em>"
 msgstr "Sprich es laut aus, <em>bevor du es brauchst.</em>"
+
+#. On the page of a course that teaches an instrument or singing, over how its lessons hear what the learner plays. <em> marks the part on its own line.
+#: src/components/catalog-site/course-scenes.tsx
+msgctxt "marketing.l4_M18"
+msgid "The lessons <em>hear you.</em>"
+msgstr "Die Lektionen <em>hören dir zu.</em>"
+
+#: src/components/catalog-site/course-scenes.tsx
+msgctxt "marketing.t-5RaP"
+msgid "Sing the note on the screen, and the next one comes up."
+msgstr "Sing den Ton, den du siehst, dann kommt der nächste."
+
+#: src/components/catalog-site/course-scenes.tsx
+msgctxt "marketing.CdpHKV"
+msgid "Play the note on your own instrument, and the next one comes up."
+msgstr "Spiel den Ton auf deinem eigenen Instrument, dann kommt der nächste."
 
 #: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.Ldg8sV"
@@ -3467,9 +3486,9 @@ msgstr "Ein laufendes Übungsgespräch: beide Seiten des bisherigen Gesprächs."
 
 #: src/components/marketing/features-wall.tsx
 #: src/components/marketing/solutions/any-subject.tsx
-msgctxt "marketing.zbgelI"
-msgid "A challenge question against the Trickster."
-msgstr "Eine Frage der Herausforderung gegen den Trickser."
+msgctxt "marketing.HSywbA"
+msgid "A question from the Trickster."
+msgstr "Eine Frage vom Trickser."
 
 #: src/components/marketing/features-wall.tsx
 #: src/components/marketing/pages/writing-feedback.tsx
@@ -3597,7 +3616,7 @@ msgctxt "marketing.XE5Dxa"
 msgid "A rival to beat every few lessons"
 msgstr "Alle paar Lektionen ein Rivale zum Besiegen"
 
-#. [poster] A card that opens the Challenges page; the Trickster is the rival a learner beats. <em> marks the part on its own line.
+#. [poster] A card that opens the Trickster page; the Trickster is the rival a learner beats. <em> marks the part on its own line.
 #: src/components/marketing/home-posters.tsx
 msgctxt "marketing.8T2ElB"
 msgid "Beat the <em>Trickster</em>"
@@ -3640,11 +3659,6 @@ msgstr "Berufswechsel: Was muss ich lernen?"
 msgctxt "marketing.L3HTxE"
 msgid "Certificates for each course and level you finish."
 msgstr "Zertifikate für jeden abgeschlossenen Kurs und jedes abgeschlossene Niveau."
-
-#: src/components/marketing/marketing-heroes.ts
-msgctxt "marketing.4pLdTQ"
-msgid "Challenges along the way, against a rival."
-msgstr "Herausforderungen unterwegs gegen einen Gegner."
 
 #: src/components/marketing/marketing-heroes.ts
 msgctxt "marketing.ALkj8m"
@@ -3733,6 +3747,11 @@ msgstr "Ein Lernplan mit ein paar Lektionen auf einmal."
 msgctxt "marketing.d7vuv2"
 msgid "Study reminders at the time you pick."
 msgstr "Lernerinnerungen zur gewünschten Uhrzeit."
+
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.m-1Sbl"
+msgid "A rival that asks about what you just learned."
+msgstr "Ein Rivale, der Fragen zu dem stellt, was du gerade gelernt hast."
 
 #: src/components/marketing/marketing-heroes.ts
 msgctxt "marketing.w2y-pJ"
@@ -3873,17 +3892,6 @@ msgid "Certificates"
 msgstr "Zertifikate"
 
 #: src/components/marketing/marketing-names.ts
-msgctxt "marketing.evO1AY"
-msgid "A rival to beat along the way"
-msgstr "Ein Gegner, den du unterwegs besiegen kannst"
-
-#. A page about the Trickster, a rival the learner fights at the end of each stage of a plan.
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.___zLu"
-msgid "Challenges"
-msgstr "Herausforderungen"
-
-#: src/components/marketing/marketing-names.ts
 msgctxt "marketing.ubnQUt"
 msgid "Real situations, out loud"
 msgstr "Echte Situationen, laut gesprochen"
@@ -4003,6 +4011,17 @@ msgid "Study reminders"
 msgstr "Lernerinnerungen"
 
 #: src/components/marketing/marketing-names.ts
+msgctxt "marketing.evO1AY"
+msgid "A rival to beat along the way"
+msgstr "Ein Gegner, den du unterwegs besiegen kannst"
+
+#. A page about the Trickster, a rival the learner fights at the end of each stage of a plan.
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.2yz8Wb"
+msgid "The Trickster"
+msgstr "Der Trickser"
+
+#: src/components/marketing/marketing-names.ts
 msgctxt "marketing.tSjqg4"
 msgid "Your essay scored by the exam’s own criteria"
 msgstr "Dein Aufsatz, bewertet nach den Kriterien der Prüfung"
@@ -4034,7 +4053,7 @@ msgctxt "marketing.fz0z4c"
 msgid "Plan"
 msgstr "Plan"
 
-#. [noun] A group of features in the menu: practicing for the real thing (mock exams, speaking, essays, challenges).
+#. [noun] A group of features in the menu: practicing for the real thing (mock exams, speaking, essays, the Trickster).
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.featureGroupPractice"
 msgid "Practice"
@@ -4159,113 +4178,6 @@ msgctxt "marketing.Quq4lj"
 msgid "Certificates for each course and level you finish | Zoonk"
 msgstr "Zertifikate für jeden abgeschlossenen Kurs und jedes Niveau | Zoonk"
 
-#. On the Challenges page, over a row of lessons that ends at the Trickster, the rival. <em> marks the part on its own line.
-#: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing._wEpZ_"
-msgid "A few short lessons. <em>Then the duel.</em>"
-msgstr "Ein paar kurze Lektionen. <em>Dann das Duell.</em>"
-
-#. The goal box's example on the Challenges page, after “I want to”: the plan its pictures come from, about light.
-#: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.bOcY88"
-msgid "understand how light works"
-msgstr "verstehen, wie Licht funktioniert"
-
-#. The Challenges page's last line, over the goal box: a playful invitation to face the rival. <em> marks the part on its own line.
-#: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.n_3sDU"
-msgid "Ready <em>to play?</em>"
-msgstr "Bereit <em>zum Spielen?</em>"
-
-#: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.Adi709"
-msgid "Every Zoonk plan has challenges along the way: questions against the Trickster on the lessons you just finished. Start free."
-msgstr "In jedem Zoonk-Plan warten Herausforderungen auf dich: Fragen gegen den Trickser zu den Lektionen, die du gerade abgeschlossen hast. Starte kostenlos."
-
-#: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.C6tEQJ"
-msgid "After a few lessons it turns up and asks about what you just learned."
-msgstr "Nach ein paar Lektionen taucht er auf und stellt dir Fragen zu dem, was du gerade gelernt hast."
-
-#. The Challenges page's headline; the Trickster is the rival a learner beats. <em> marks the part on its own line.
-#: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.sgw0LQ"
-msgid "Beat the <em>Trickster.</em>"
-msgstr "Besieg <em>den Trickser.</em>"
-
-#. On the Challenges page: the rival hides behind a shield that right answers break. <em> marks the part on its own line.
-#: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.cnS_IG"
-msgid "Get it right, <em>crack the shield.</em>"
-msgstr "Richtig antworten und <em>den Schild knacken.</em>"
-
-#: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.OZpUJo"
-msgid "Each right answer breaks a piece of it. A miss shows you what to look at again."
-msgstr "Jede richtige Antwort zerbricht ein Stück davon. Bei einer falschen Antwort siehst du, was du noch einmal anschauen solltest."
-
-#: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.IMMca7"
-msgid "A challenge against the Trickster: what the double-slit experiment shows about light, with three answers."
-msgstr "Eine Herausforderung gegen den Trickser: Was das Doppelspaltexperiment über Licht zeigt, mit drei Antwortmöglichkeiten."
-
-#. On the Challenges page: beating the rival completes that stage of the plan. <em> marks the part on its own line.
-#: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.isuHbn"
-msgid "Win, and the <em>stage is yours.</em>"
-msgstr "Gewinnst du, gehört dir <em>die Phase.</em>"
-
-#: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.WxksY-"
-msgid "Lose, and nothing is locked. Your plan goes on, and you can try again whenever you like."
-msgstr "Verlierst du, bleibt alles offen. Dein Plan geht weiter, und du kannst es jederzeit noch einmal versuchen."
-
-#: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.uPQqgF"
-msgid "The challenge won: a stage of the plan complete, with its lessons and the Brain Power it earned."
-msgstr "Die gewonnene Herausforderung: eine abgeschlossene Phase mit ihren Lektionen und der verdienten Brain Power."
-
-#: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.BT7wPC"
-msgid "At the end of each stage of your plan, after the lessons it asks about."
-msgstr "Am Ende jeder Phase deines Plans, nach den Lektionen, zu denen er Fragen stellt."
-
-#: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.71QuWk"
-msgid "When is there a challenge?"
-msgstr "Wann bekomme ich eine Herausforderung?"
-
-#: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.5hABAd"
-msgid "Your plan goes on, and nothing is locked. Take the challenge again whenever you like."
-msgstr "Dein Plan geht weiter, und nichts ist gesperrt. Stell dich der Herausforderung noch einmal, wann immer du möchtest."
-
-#: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.Rvb4YK"
-msgid "What if I lose?"
-msgstr "Was, wenn ich verliere?"
-
-#: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.eMlM9m"
-msgid "Someone who’d like you to lose. You’ll meet them in your first challenge."
-msgstr "Jemand, der möchte, dass du verlierst. Du triffst ihn bei deiner ersten Herausforderung."
-
-#: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.dZ-ksf"
-msgid "Who is the rival?"
-msgstr "Wer ist mein Gegner?"
-
-#. The Challenges page's problem, then what a challenge does. <back> marks the first sentence, drawn lighter.
-#: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.O5SX8B"
-msgid "<back>Reading it once feels like knowing it.</back> A rival finds out if you do."
-msgstr "<back>Einmal lesen fühlt sich an, als hättest du es verstanden.</back> Im Duell zeigt sich, ob das stimmt."
-
-#: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.tlAnam"
-msgid "Challenges: find out if you learned it | Zoonk"
-msgstr "Herausforderungen: Finde heraus, ob du es gelernt hast | Zoonk"
-
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.3NQ7JK"
 msgid "Talk out loud with a character in the situations you’ll be in, and get feedback on what you said. Start free."
@@ -4354,6 +4266,22 @@ msgstr "<back>In einem echten Gespräch musst du manchmal kurz überlegen.</back
 msgctxt "marketing.dDDp0-"
 msgid "Conversation practice out loud, before the real one | Zoonk"
 msgstr "Gespräche laut üben, bevor es ernst wird | Zoonk"
+
+#. On the Hands-on practice page, over a lesson that hears the learner's own guitar through the microphone. <em> marks the part on its own line.
+#: src/components/marketing/pages/hands-on-ideas.tsx
+msgctxt "marketing.iXVXA8"
+msgid "Pick up your guitar. <em>The lesson hears you.</em>"
+msgstr "Nimm deine Gitarre. <em>Die Lektion hört zu.</em>"
+
+#: src/components/marketing/pages/hands-on-ideas.tsx
+msgctxt "marketing.1iV6BZ"
+msgid "Play the note on the screen, and the next one comes up. It works with a piano, a violin, a trumpet or your voice too."
+msgstr "Spiel den Ton, den du siehst, dann kommt der nächste. Das geht auch mit Klavier, Geige, Trompete oder deiner Stimme."
+
+#: src/components/marketing/pages/hands-on-ideas.tsx
+msgctxt "marketing.2F6gp1"
+msgid "A tune in a guitar lesson: the notes already played are checked off, and the next one shows where your finger goes."
+msgstr "Ein Lied in einer Gitarrenlektion: Die gespielten Töne sind abgehakt, und beim nächsten siehst du, wohin dein Finger kommt."
 
 #. Over a lesson where the learner records a short speech and gets feedback on it. <em> marks the part on its own line.
 #: src/components/marketing/pages/hands-on-ideas.tsx
@@ -4451,9 +4379,9 @@ msgid "practice public speaking"
 msgstr "frei sprechen üben"
 
 #: src/components/marketing/pages/hands-on-practice.tsx
-msgctxt "marketing.WbYviH"
-msgid "Play the piano, practice public speaking, write a story, run an experiment or have a conversation. Every tool is part of your Zoonk lessons. Start free."
-msgstr "Spiel Klavier, übe freies Sprechen, schreib eine Geschichte, mach ein Experiment oder führ ein Gespräch. Jedes Werkzeug ist Teil deiner Zoonk-Lektionen. Starte kostenlos."
+msgctxt "marketing.BDzQtj"
+msgid "Play your own guitar or piano and the lesson listens. Practice public speaking, write a story, run an experiment or have a conversation. Start free."
+msgstr "Spiel auf deiner eigenen Gitarre oder deinem Klavier, und die Lektion hört zu. Übe freies Sprechen, schreib eine Geschichte, mach ein Experiment oder führ ein Gespräch. Starte kostenlos."
 
 #. Under the Hands-on practice page's headline “Try it yourself”, over a piano the visitor can play.
 #: src/components/marketing/pages/hands-on-practice.tsx
@@ -4493,11 +4421,21 @@ msgctxt "marketing.NjHH3o"
 msgid "Which tools will I use?"
 msgstr "Welche Werkzeuge werde ich nutzen?"
 
+#: src/components/marketing/pages/hands-on-practice.tsx
+msgctxt "marketing.33kUsr"
+msgid "Guitar, bass, ukulele, mandolin, piano, accordion, violin, viola, cello, double bass, flute, piccolo, clarinet, oboe, bassoon, sax, trumpet, trombone, French horn and tuba. You can learn to sing, too."
+msgstr "Gitarre, E-Bass, Ukulele, Mandoline, Klavier, Akkordeon, Geige, Bratsche, Cello, Kontrabass, Querflöte, Piccoloflöte, Klarinette, Oboe, Fagott, Saxofon, Trompete, Posaune, Waldhorn und Tuba. Auch Singen kannst du lernen."
+
+#: src/components/marketing/pages/hands-on-practice.tsx
+msgctxt "marketing.Upq1zR"
+msgid "Which instruments can I learn?"
+msgstr "Welche Instrumente kann ich lernen?"
+
 #. The Hands-on practice page's problem, then what lessons do. <back> marks the first sentence, drawn lighter.
 #: src/components/marketing/pages/hands-on-practice.tsx
-msgctxt "marketing.nvlNe5"
-msgid "<back>You don’t learn the piano by reading about it.</back> So your lesson hands you one."
-msgstr "<back>Klavierspielen lernst du nicht, indem du darüber liest.</back> Deshalb bekommst du in deiner Lektion ein Klavier."
+msgctxt "marketing.QzuMVs"
+msgid "<back>You don’t learn the piano by reading about it.</back> So in your lessons, you play."
+msgstr "<back>Klavierspielen lernst du nicht, indem du darüber liest.</back> Deshalb spielst du in deinen Lektionen selbst."
 
 #: src/components/marketing/pages/hands-on-practice.tsx
 msgctxt "marketing.T4DJCn"
@@ -4984,9 +4922,9 @@ msgid "See what it remembers about you, change any of it, or turn memory off."
 msgstr "Sieh dir an, was sich der Tutor über dich merkt, ändere Einträge oder schalte das Gedächtnis aus."
 
 #: src/components/marketing/pages/personal-tutor.tsx
-msgctxt "marketing.zYAqmw"
-msgid "What the tutor remembers about a learner: their goals, how they learn best and what they like, with memory switched on."
-msgstr "Was der Tutor über einen Lernenden weiß: Ziele, wie das Lernen am besten klappt und was gefällt. Das Gedächtnis ist eingeschaltet."
+msgctxt "marketing.H8UXnk"
+msgid "What the tutor remembers about a learner: a worked example first helps, what they mix up and the examples they like."
+msgstr "Was sich der Tutor über Lernende merkt: dass ihnen zuerst ein vorgerechnetes Beispiel hilft, was sie durcheinanderbringen und welche Beispiele sie mögen."
 
 #. On the Personal tutor page: the learner asks for a drawing or a table, and later lessons use them too. <em> marks the part on its own line.
 #: src/components/marketing/pages/personal-tutor.tsx
@@ -5046,9 +4984,9 @@ msgid "Yes. Ask during a lesson, or open “{setting}” in settings and write w
 msgstr "Ja. Frag während einer Lektion oder öffne „{setting}“ in den Einstellungen und schreib, was dir hilft, zum Beispiel „Nutze Beispiele aus der Astronomie.“ Du kannst die Angabe bearbeiten oder entfernen."
 
 #: src/components/marketing/pages/personal-tutor.tsx
-msgctxt "marketing.MtgfzO"
-msgid "How you learn"
-msgstr "Wie du lernst"
+msgctxt "marketing.c2z6MR"
+msgid "About you"
+msgstr "Über dich"
 
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.DPuGQm"
@@ -5085,6 +5023,16 @@ msgstr "Lektionen werden mit den neuesten KI-Modellen erstellt und automatisch g
 msgctxt "marketing.RcBICI"
 msgid "Can I trust lessons made by AI?"
 msgstr "Kann ich Lektionen vertrauen, die eine KI erstellt hat?"
+
+#: src/components/marketing/pages/shared-questions.ts
+msgctxt "marketing.JEprto"
+msgid "It listens on your device while you play and shows what it heard. Nothing is recorded."
+msgstr "Zoonk hört auf deinem Gerät zu, während du spielst, und zeigt, was zu hören war. Nichts wird aufgenommen."
+
+#: src/components/marketing/pages/shared-questions.ts
+msgctxt "marketing.9KJT-e"
+msgid "How does it know what I’m playing?"
+msgstr "Woher weiß Zoonk, was ich spiele?"
 
 #: src/components/marketing/pages/shared-questions.ts
 msgctxt "marketing.lRYtB0"
@@ -5402,9 +5350,9 @@ msgid "Your plan comes in short stages of about ten lessons, so the end of the n
 msgstr "Dein Plan besteht aus kurzen Phasen mit jeweils etwa zehn Lektionen, sodass das Ende der nächsten Phase nicht weit ist. Nichts ist gesperrt, und eine übersprungene Lektion wartet am Ende darauf, wieder hinzugefügt zu werden."
 
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "marketing.u1xsoU"
-msgid "A plan in numbered stages: the first done, the second open on its topics and the challenge that ends it, the next ones ahead, and the lessons it skipped."
-msgstr "Ein Plan mit nummerierten Phasen: Die erste ist abgeschlossen, die zweite zeigt ihre Themen und die Herausforderung am Ende, die nächsten Phasen folgen, dazu die übersprungenen Lektionen."
+msgctxt "marketing.Nx9Zcl"
+msgid "A plan in numbered stages: the first done, the second open on its topics and the Trickster that ends it, the next ones ahead, and the lessons it skipped."
+msgstr "Ein Plan mit nummerierten Phasen: Die erste ist abgeschlossen, die zweite mit ihren Themen und dem Trickser, der sie abschließt, ist offen. Die nächsten stehen noch bevor, und die übersprungenen Lektionen sind markiert."
 
 #. On the Study plan page: a test skips the lessons the learner knows. <em> marks the part on its own line.
 #: src/components/marketing/pages/study-plan.tsx
@@ -5523,6 +5471,114 @@ msgstr "<back>Der Tag ist voll, und das Lernen gerät aus dem Blick.</back> Eine
 msgctxt "marketing.aUW6BE"
 msgid "Study reminders: an email at the time you pick | Zoonk"
 msgstr "Lernerinnerungen: eine E-Mail zur gewünschten Uhrzeit | Zoonk"
+
+#. On the Trickster page, over a row of lessons that ends at the Trickster, the rival. <em> marks the part on its own line.
+#: src/components/marketing/pages/trickster.tsx
+msgctxt "marketing._wEpZ_"
+msgid "A few short lessons. <em>Then the duel.</em>"
+msgstr "Ein paar kurze Lektionen. <em>Dann das Duell.</em>"
+
+#. The goal box's example on the Trickster page, after “I want to”: the plan its pictures come from, about light.
+#: src/components/marketing/pages/trickster.tsx
+msgctxt "marketing.bOcY88"
+msgid "understand how light works"
+msgstr "verstehen, wie Licht funktioniert"
+
+#. The Trickster page's last line, over the goal box: a playful invitation to face the rival. <em> marks the part on its own line.
+#: src/components/marketing/pages/trickster.tsx
+msgctxt "marketing.n_3sDU"
+msgid "Ready <em>to play?</em>"
+msgstr "Bereit <em>zum Spielen?</em>"
+
+#: src/components/marketing/pages/trickster.tsx
+msgctxt "marketing.AkRbOe"
+msgid "At the end of each stage of your plan, the Trickster asks about the lessons you just finished. Start free."
+msgstr "Am Ende jeder Phase deines Plans fragt der Trickser dich zu den Lektionen, die du gerade abgeschlossen hast. Starte kostenlos."
+
+#: src/components/marketing/pages/trickster.tsx
+msgctxt "marketing.C6tEQJ"
+msgid "After a few lessons it turns up and asks about what you just learned."
+msgstr "Nach ein paar Lektionen taucht er auf und stellt dir Fragen zu dem, was du gerade gelernt hast."
+
+#. The Trickster page's headline; the Trickster is the rival a learner beats. <em> marks the part on its own line.
+#: src/components/marketing/pages/trickster.tsx
+msgctxt "marketing.sgw0LQ"
+msgid "Beat the <em>Trickster.</em>"
+msgstr "Besieg <em>den Trickser.</em>"
+
+#. On the Trickster page: the rival hides behind a shield that right answers break. <em> marks the part on its own line.
+#: src/components/marketing/pages/trickster.tsx
+msgctxt "marketing.cnS_IG"
+msgid "Get it right, <em>crack the shield.</em>"
+msgstr "Richtig antworten und <em>den Schild knacken.</em>"
+
+#: src/components/marketing/pages/trickster.tsx
+msgctxt "marketing.OZpUJo"
+msgid "Each right answer breaks a piece of it. A miss shows you what to look at again."
+msgstr "Jede richtige Antwort zerbricht ein Stück davon. Bei einer falschen Antwort siehst du, was du noch einmal anschauen solltest."
+
+#: src/components/marketing/pages/trickster.tsx
+msgctxt "marketing.Q4nkTL"
+msgid "A question from the Trickster: what the double-slit experiment shows about light, with three answers."
+msgstr "Eine Frage vom Trickser: Was das Doppelspaltexperiment über Licht zeigt, mit drei Antwortmöglichkeiten."
+
+#. On the Trickster page: beating the rival completes that stage of the plan. <em> marks the part on its own line.
+#: src/components/marketing/pages/trickster.tsx
+msgctxt "marketing.isuHbn"
+msgid "Win, and the <em>stage is yours.</em>"
+msgstr "Gewinnst du, gehört dir <em>die Phase.</em>"
+
+#: src/components/marketing/pages/trickster.tsx
+msgctxt "marketing.WxksY-"
+msgid "Lose, and nothing is locked. Your plan goes on, and you can try again whenever you like."
+msgstr "Verlierst du, bleibt alles offen. Dein Plan geht weiter, und du kannst es jederzeit noch einmal versuchen."
+
+#: src/components/marketing/pages/trickster.tsx
+msgctxt "marketing.6inAjt"
+msgid "The Trickster beaten: a stage of the plan complete, with its lessons and the Brain Power it earned."
+msgstr "Der Trickser ist besiegt: Eine Phase des Plans ist abgeschlossen, mit ihren Lektionen und der verdienten Brain Power."
+
+#: src/components/marketing/pages/trickster.tsx
+msgctxt "marketing.BT7wPC"
+msgid "At the end of each stage of your plan, after the lessons it asks about."
+msgstr "Am Ende jeder Phase deines Plans, nach den Lektionen, zu denen er Fragen stellt."
+
+#: src/components/marketing/pages/trickster.tsx
+msgctxt "marketing.H6ZloW"
+msgid "When does the Trickster turn up?"
+msgstr "Wann begegnet mir der Trickser?"
+
+#: src/components/marketing/pages/trickster.tsx
+msgctxt "marketing.hL-ZOK"
+msgid "Your plan goes on, and nothing is locked. Try again whenever you like."
+msgstr "Dein Plan geht weiter, und nichts ist gesperrt. Versuch es jederzeit noch einmal."
+
+#: src/components/marketing/pages/trickster.tsx
+msgctxt "marketing.Rvb4YK"
+msgid "What if I lose?"
+msgstr "Was, wenn ich verliere?"
+
+#. The answer to “Who is the Trickster?”, a character: refer to them as the language does by that name.
+#: src/components/marketing/pages/trickster.tsx
+msgctxt "marketing.Aai-oZ"
+msgid "Someone who’d like you to lose. You’ll meet them at the end of your first stage."
+msgstr "Jemand, der möchte, dass du verlierst. Du begegnest dem Trickser am Ende deiner ersten Phase."
+
+#: src/components/marketing/pages/trickster.tsx
+msgctxt "marketing.zvN8N0"
+msgid "Who is the Trickster?"
+msgstr "Wer ist der Trickser?"
+
+#. The Trickster page's problem, then what the Trickster does. <back> marks the first sentence, drawn lighter.
+#: src/components/marketing/pages/trickster.tsx
+msgctxt "marketing.O5SX8B"
+msgid "<back>Reading it once feels like knowing it.</back> A rival finds out if you do."
+msgstr "<back>Einmal lesen fühlt sich an, als hättest du es verstanden.</back> Im Duell zeigt sich, ob das stimmt."
+
+#: src/components/marketing/pages/trickster.tsx
+msgctxt "marketing.nfS3Ud"
+msgid "The Trickster: find out if you learned it | Zoonk"
+msgstr "Der Trickser: Finde heraus, ob du es gelernt hast | Zoonk"
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.Yl93i8"
@@ -5802,9 +5858,9 @@ msgid "So, what’s <em>yours?</em>"
 msgstr "Und was ist <em>dein Ziel?</em>"
 
 #: src/components/marketing/solutions/any-subject.tsx
-msgctxt "marketing.nOWBrh"
-msgid "Try music, physics, history, public speaking or a subject of your own. You can play a chord in one lesson and run an experiment in another."
-msgstr "Probiere Musik, Physik, Geschichte, freies Sprechen oder ein Fach deiner Wahl aus. In einer Lektion kannst du einen Akkord spielen und in einer anderen ein Experiment durchführen."
+msgctxt "marketing.RrXV8n"
+msgid "Try music, physics, history, public speaking or a subject of your own. You can play your own guitar in one lesson and run an experiment in another."
+msgstr "Probiere Musik, Physik, Geschichte, freies Sprechen oder ein Fach deiner Wahl aus. In einer Lektion kannst du auf deiner eigenen Gitarre spielen und in einer anderen ein Experiment durchführen."
 
 #: src/components/marketing/solutions/any-subject.tsx
 #: src/components/marketing/solutions/grow-your-business.tsx
@@ -5836,9 +5892,9 @@ msgid "What do you <em>wonder about?</em>"
 msgstr "Was möchtest du <em>herausfinden?</em>"
 
 #: src/components/marketing/solutions/any-subject.tsx
-msgctxt "marketing.nOuw5v"
-msgid "Tell Zoonk what you’re curious about. You get a course from scratch in lessons of a few minutes, with mind maps and challenges along the way. Start free."
-msgstr "Erzähl Zoonk, wofür du dich interessierst. Du bekommst einen ganz neuen Kurs mit kurzen Lektionen, Mindmaps und Herausforderungen. Kostenlos starten."
+msgctxt "marketing.gB5OPr"
+msgid "Tell Zoonk what you’re curious about. You get a course from scratch in lessons of a few minutes, with mind maps and a rival to beat along the way. Start free."
+msgstr "Erzähl Zoonk, wofür du dich interessierst. Du bekommst einen von Grund auf erstellten Kurs mit Lektionen von wenigen Minuten, Mindmaps und einem Rivalen, den du unterwegs besiegen kannst. Starte kostenlos."
 
 #. The Ask a question box's button.
 #: src/components/marketing/solutions/any-subject.tsx
@@ -5895,16 +5951,16 @@ msgctxt "marketing.ltbFIx"
 msgid "The personal tutor giving another example of light acting like a wave."
 msgstr "Der persönliche Tutor zeigt ein weiteres Beispiel dafür, wie sich Licht wie eine Welle verhält."
 
-#. On the Any subject page, over a challenge against a rival. <em> marks the part on its own line.
+#. On the Any subject page, over a question from the Trickster. <em> marks the part on its own line.
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.afojoC"
 msgid "A rival to beat <em>along the way.</em>"
 msgstr "Ein Gegner, den du <em>unterwegs besiegst.</em>"
 
 #: src/components/marketing/solutions/any-subject.tsx
-msgctxt "marketing.a9mNqS"
-msgid "Every ten lessons or so, a rival challenges you on what you’ve learned."
-msgstr "Etwa alle zehn Lektionen fordert dich ein Rivale zu dem heraus, was du gelernt hast."
+msgctxt "marketing.HlAozU"
+msgid "Every ten lessons or so, a rival asks about what you’ve learned."
+msgstr "Etwa alle zehn Lektionen stellt ein Rivale Fragen zu dem, was du gelernt hast."
 
 #. The Any subject page's problem, then what Zoonk does about it. <back> marks the first part, drawn lighter.
 #: src/components/marketing/solutions/any-subject.tsx
@@ -6488,12 +6544,12 @@ msgstr ""
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.QNbzsf"
 msgid "Wait a minute, then ask for a new code."
-msgstr ""
+msgstr "Warte eine Minute und forder dann einen neuen Code an."
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.eHPJeo"
 msgid "We emailed you again."
-msgstr ""
+msgstr "Wir haben dir noch einmal eine E-Mail geschickt."
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.IlMuZH"
@@ -6503,27 +6559,27 @@ msgstr ""
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.ldhOgu"
 msgid "This code expired."
-msgstr ""
+msgstr "Dieser Code ist abgelaufen."
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.b27sTL"
 msgid "Too many tries. Try again in a minute."
-msgstr ""
+msgstr "Zu viele Versuche. Versuch es in einer Minute noch einmal."
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.Ginhup"
 msgid "Too many wrong tries."
-msgstr ""
+msgstr "Zu viele Fehlversuche."
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.egXm40"
 msgid "That code isn’t right. Try again."
-msgstr ""
+msgstr "Der Code stimmt nicht. Versuch es noch einmal."
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.zx7CKB"
 msgid "Check your email"
-msgstr ""
+msgstr "Schau in dein E-Mail-Postfach"
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.kMLWBg"
@@ -6533,12 +6589,12 @@ msgstr ""
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.5UeJRL"
 msgid "Code from the email"
-msgstr ""
+msgstr "Code aus der E-Mail"
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.gdlGkp"
 msgid "Send a new code"
-msgstr ""
+msgstr "Neuen Code senden"
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.q5Xl0M"
@@ -6548,12 +6604,12 @@ msgstr ""
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.qs4xBq"
 msgid "Send again"
-msgstr ""
+msgstr "Noch einmal senden"
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.47FYwb"
 msgid "Cancel"
-msgstr ""
+msgstr "Abbrechen"
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.S3Jskc"
@@ -7280,15 +7336,15 @@ msgstr "Behandelte Themen"
 
 #. The fine print on a course level's certificate.
 #: src/lib/certificates/certificate-view.ts
-msgctxt "anftNZ"
-msgid "Awarded for finishing every lesson and challenge of this level on Zoonk."
-msgstr "Verliehen für den Abschluss aller Lektionen und Herausforderungen dieses Levels auf Zoonk."
+msgctxt "vBwrDf"
+msgid "Awarded for finishing every lesson and quiz of this level on Zoonk."
+msgstr "Verliehen für den Abschluss jeder Lektion und jedes Quiz dieses Levels auf Zoonk."
 
 #. The fine print on a certificate for a learner's whole study plan in a course, which may cover only part of the course: the topics it lists.
 #: src/lib/certificates/certificate-view.ts
-msgctxt "Sadn8K"
-msgid "Awarded for finishing every lesson and challenge of a study plan on Zoonk."
-msgstr "Verliehen für den Abschluss aller Lektionen und Herausforderungen eines Plans auf Zoonk."
+msgctxt "0PhPb4"
+msgid "Awarded for finishing every lesson and quiz of a study plan on Zoonk."
+msgstr "Verliehen für den Abschluss jeder Lektion und jedes Quiz eines Lernplans auf Zoonk."
 
 #: src/lib/public/public-labels.ts
 msgctxt "3Rx6Qo"

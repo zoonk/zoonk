@@ -51,7 +51,7 @@ model User {
   profileAnswers        ProfileAnswer[]
   learnerConditions     LearnerCondition[]
   memoryFacts           MemoryFact[]
-  memoryInsights        MemoryInsight[]
+  memoryInsights        MemoryInsight[]           @ignore
   evaluationRuns        EvaluationRun[]
   aiCalls               AiCall[]
   pronunciationReviews  PronunciationReview[]

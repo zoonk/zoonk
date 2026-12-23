@@ -4,7 +4,7 @@ import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtur
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
-import { memoryFactFixture, memoryInsightFixture } from "@zoonk/testing/fixtures/memory";
+import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import {
@@ -37,6 +37,7 @@ export async function teamCourse() {
       organizationId,
       origin: "upload",
       sources: { create: { sourceId: source.id } },
+      state: "ready",
       title: "Workshop playbook.pdf",
       url: FILE,
     },
@@ -177,7 +178,6 @@ export async function studied({
       data: { source: "buddy", sourceRef: question.id, text: SECRET, userId },
     }),
     memoryFactFixture({ sourceRef: { id: question.id, kind: "chat" }, statement: SECRET, userId }),
-    memoryInsightFixture({ goalId, message: SECRET, userId }),
     planItemFixture({ lessonId: deeper.id, planId: plan.id, titleSnapshot: SECRET }),
     studySessionBlockFixture({ ...block, lessonId, position: 0 }),
     studySessionBlockFixture({ ...block, position: 1 }),

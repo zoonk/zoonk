@@ -29,7 +29,6 @@ struct TodayView: Decodable, Equatable, Sendable {
     case exam
     case examChoice
     case focusTest
-    case insight
     case practice
     case rebuild
     case sourceChange
@@ -86,8 +85,6 @@ struct TodayView: Decodable, Equatable, Sendable {
   /// The Focus test's first sitting, while Today suggests it.
   let focusTest: FocusTestSummary.Size?
   let goal: Goal
-  /// At most one, until it's answered.
-  let insight: MemoryInsight?
   /// Whether each lesson of the set is written, by the lesson's id.
   let lessonStatus: [String: LessonStatus]
   /// The day's missions in this goal; none while the learner's onboarding missions last.

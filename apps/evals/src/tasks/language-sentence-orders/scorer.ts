@@ -1,6 +1,5 @@
 import { answerKeyEvidence } from "@/lib/answer-key-evidence";
-import { type CodeCheckResult, scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
+import { type CodeCheckResult, type TaskCodeChecks } from "@/lib/types";
 import {
   type SentenceOrders,
   keepSentenceOrders,
@@ -80,7 +79,7 @@ function checkSide({
   languages: Languages;
   sentence: Sentence;
   side: Side;
-}): Omit<CodeCheckResult, "judgedOutput"> & { criteria: string[] } {
+}): CodeCheckResult & { criteria: string[] } {
   const toKey = (order: string) => toOrderKey(keepOne({ languages, order, sentence, side }) ?? "");
 
   const keptKeys = new Set(kept.map((order) => toOrderKey(order)));
@@ -116,12 +115,7 @@ function checkOrders({
   const parsed = parseOutput(output);
 
   if (!parsed) {
-    return {
-      judgedOutput: output,
-      passed: 0,
-      problems: ["The output isn't a list of orders."],
-      total: 1,
-    };
+    return { passed: 0, problems: ["The output isn't a list of orders."], total: 1 };
   }
 
   const sameLanguage = isSameLanguage(input);
@@ -147,7 +141,6 @@ function checkOrders({
 
   return {
     criteria: checks.flatMap((check) => check.criteria),
-    judgedOutput: JSON.stringify({ sentences: judged }),
     ...answerKeyEvidence((label) => ({
       sentences: judged.flatMap((sentence, index) =>
         sides.flatMap(({ side }) =>
@@ -180,16 +173,4 @@ export const checkLanguageSentenceOrders: TaskCodeChecks<SentenceOrdersExpected>
     expected: testCase.expected ?? { sentences: [] },
     input: testCase.userInput as SentenceOrdersInput,
     output,
-  });
-
-export const scoreLanguageSentenceOrders: TaskScorer<SentenceOrdersExpected> = ({
-  criteria,
-  output,
-  testCase,
-}) =>
-  scoreWithCodeChecks({
-    check: (value) => checkLanguageSentenceOrders({ output: value, testCase }),
-    criteria,
-    output,
-    testCase,
   });

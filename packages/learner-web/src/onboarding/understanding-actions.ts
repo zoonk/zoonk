@@ -12,6 +12,7 @@ import { revisePathOnboardingDraft } from "@zoonk/core/view-models/onboarding/re
 import { type StartUnderstandingOutcome } from "@zoonk/learn/onboarding/onboarding-actions";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
+import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
 import { z } from "zod";
 import { postAsLearner } from "../lib/api/learner-api";
@@ -113,7 +114,9 @@ export async function startUnderstandingAction(input: unknown): Promise<StartUnd
   return startRun({ body: parsed.data, path: "/v1/goal-understandings" });
 }
 
-export async function getUnderstandingAction(draftId: string): Promise<OnboardingDraftView | null> {
+export async function getUnderstandingAction(
+  draftId: Unchecked<string>,
+): Promise<OnboardingDraftView | null> {
   if (!isUuid(draftId)) {
     return null;
   }
@@ -129,7 +132,7 @@ export async function getUnderstandingAction(draftId: string): Promise<Onboardin
 }
 
 export async function retryUnderstandingAction(
-  draftId: string,
+  draftId: Unchecked<string>,
 ): Promise<StartUnderstandingOutcome> {
   const draft = await getUnderstandingAction(draftId);
 
@@ -150,7 +153,7 @@ export async function retryUnderstandingAction(
 }
 
 export async function reviseUnderstandingAction(
-  draftId: string,
+  draftId: Unchecked<string>,
   edit: unknown,
 ): Promise<OnboardingDraftView | null> {
   const parsed = pathOnboardingDraftEditSchema.safeParse(edit);

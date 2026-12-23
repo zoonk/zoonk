@@ -14,11 +14,15 @@ import {
   unauthorizedResponse,
 } from "../schemas/responses";
 
+/**
+ * Only the iPhone and Android store builds up to v2.13.0 call these operations: the web and newer
+ * apps have no waitlist. The operations, `instrument-waitlist` in core, its table and its section of
+ * the account export go together, once those builds are no longer in use.
+ */
 export const instrumentWaitlistPaths = {
   "/me/instrument-waitlist": {
     get: {
-      description:
-        "The instruments the learner is waiting to learn to play, oldest first. Lessons that teach playing need to hear the learner play, so until they exist onboarding offers musicianship as a learn goal and this waitlist.",
+      description: "The instruments the learner is waiting to learn to play, oldest first.",
       operationId: "listInstrumentWaitlist",
       responses: {
         "200": jsonResponse(instrumentWaitlistResponseSchema, "The learner's waitlist"),

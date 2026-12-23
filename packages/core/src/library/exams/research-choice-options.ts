@@ -22,11 +22,5 @@ export async function researchChoiceOptions({
     today: new Date().toISOString().slice(0, "YYYY-MM-DD".length),
   });
 
-  return {
-    board: data.board,
-    edition: data.edition,
-    examBlueprintId,
-    options: data.options,
-    source: data.source,
-  };
+  return { board: data.board, examBlueprintId, options: data.options, source: data.source };
 }

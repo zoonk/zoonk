@@ -1,15 +1,14 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
-import { markLockedPlanInputsChanged } from "@zoonk/db/learner-writes";
 import { safeAsync } from "@zoonk/utils/error";
 import { inWaves } from "@zoonk/utils/waves";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getGoalsCacheTag, getLibraryLessonCacheTag } from "../../cache/tags";
 import { releaseUnplayedLessons } from "../../entitlements/_utils/release-unplayed-lessons";
+import { markReadingPlansChanged } from "../../learner/_utils/mark-learner-changed";
 import { toPlanChangePayload } from "../../plans/_utils/plan-change-payload";
 import { PLAN_REFRESHES_AT_ONCE } from "../../plans/plan-refresh-waves";
 import { refreshGoalPath } from "../../plans/refresh-goal-path";
-import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { type HeldBackDraft, getLessonDraftLimit, parseHeldBackDrafts } from "./held-back-drafts";
 
 class LessonClaimLostError extends Error {
@@ -117,7 +116,7 @@ export async function holdBackLessonDraft({
   const holdKey = `${lessonId}:${workflowRunId}`;
 
   const { data: heldBack, error } = await safeAsync(() =>
-    writePlanInputs(async (tx) => {
+    prisma.$transaction(async (tx) => {
       const lesson = await tx.lesson.findFirst({
         select: { contentStatus: true, heldBackDrafts: true, ownerId: true, setAsideAt: true },
         where: { contentRunId: workflowRunId, id: lessonId },
@@ -143,10 +142,8 @@ export async function holdBackLessonDraft({
 
       const setAside = drafts.length >= getLessonDraftLimit(lesson.ownerId);
 
-      const dependentPlanIds = await lockPlanSourceWrite(tx, { lessonIds: [lessonId] });
-
       if (setAside) {
-        await markLockedPlanInputsChanged(tx, { planIds: dependentPlanIds });
+        await markReadingPlansChanged(tx, { lessonIds: [lessonId] });
       }
 
       const planIds = setAside ? await moveOnWithoutLesson(tx, lessonId, holdKey) : [];

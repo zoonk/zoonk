@@ -1,19 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="challenge_writing">Writing your challenge</string>
+    <string name="challenge_writing">Getting the Trickster ready</string>
     <string name="challenge_writing_practice">Writing your practice</string>
     <string name="challenge_writing_test">Writing your test</string>
     <string name="challenge_writing_questions">Writing questions on what you studied</string>
-    <string name="challenge_writing_title">Getting your challenge ready</string>
 
     <!-- [label] Title of a Trickster duel. -->
     <string name="challenge_beat_trickster">Beat the Trickster</string>
-    <string name="challenge_weekly_detail">Questions on what you studied.</string>
-    <!-- [practice-count] The number of practice or challenge questions outside an exam. -->
-    <plurals name="challenge_questions">
-        <item quantity="one">%d question</item>
-        <item quantity="other">%d questions</item>
-    </plurals>
     <!-- Under a duel's meter of shield plates and miss rings, before it starts: how many right answers win against the Trickster. The first part of challenge_win_line. -->
     <plurals name="challenge_win_line_right">
         <item quantity="one">%d right to win</item>
@@ -31,7 +24,6 @@
     <!-- %1$s is the Brain Power the challenge gives, like 30. -->
     <string name="challenge_prize">+%1$s Brain Power</string>
 
-    <string name="challenge_topics_weekly">Topics</string>
     <!-- Opens a finished Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it. -->
     <string name="challenge_topics_asked">What it asked</string>
     <!-- Opens a Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it. -->

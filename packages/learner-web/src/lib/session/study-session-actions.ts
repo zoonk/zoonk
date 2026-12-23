@@ -1,11 +1,6 @@
 "use server";
 
-import { respondToMemoryInsight } from "@zoonk/core/memory/insights/respond-to-memory-insight";
-import {
-  type MemoryInsightAnswerInput,
-  type MemoryInsightView,
-  memoryInsightAnswerSchema,
-} from "@zoonk/core/memory/memory-contract";
+import { playedSetSchema } from "@zoonk/core/library/instruments/play-contract";
 import { type StudyBlockOpening } from "@zoonk/core/sessions/block-opening-contract";
 import { serializeStudyBlockCompletion } from "@zoonk/core/sessions/completion-contract";
 import { finishStudyBlock } from "@zoonk/core/sessions/finish-study-block";
@@ -13,6 +8,7 @@ import { type StudyFinishOutcome } from "@zoonk/learn/session/session-types";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { isValidTimeZone } from "@zoonk/utils/time-zone";
+import { type Unchecked } from "@zoonk/utils/unchecked";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { logRefusedInput } from "../refused-input";
@@ -27,16 +23,17 @@ const blockInputSchema = z.object({
 
 const blockStopInputSchema = blockInputSchema.omit({ sessionId: true });
 
-type BlockInput = z.infer<typeof blockInputSchema>;
+const finishInputSchema = blockInputSchema.extend({ played: playedSetSchema.optional() });
+
+type FinishInput = z.infer<typeof finishInputSchema>;
 
 /**
  * Opens the stop that holds a block a buddy answer links, as a tap on that stop does. Null once no
  * stop of the open goal holds it, or when it didn't start.
  */
-export async function openBlockStopAction(input: {
-  blockId: string;
-  timeZone: string;
-}): Promise<StudyBlockOpening | null> {
+export async function openBlockStopAction(
+  input: Unchecked<{ blockId: string; timeZone: string }>,
+): Promise<StudyBlockOpening | null> {
   const parsed = blockStopInputSchema.safeParse(input);
 
   if (!parsed.success) {
@@ -64,18 +61,20 @@ export async function openBlockStopAction(input: {
   return started?.status === "started" ? started.opening : null;
 }
 
-export async function finishStudyBlockAction(input: BlockInput): Promise<StudyFinishOutcome> {
-  const parsed = blockInputSchema.safeParse(input);
+export async function finishStudyBlockAction(
+  input: Unchecked<FinishInput>,
+): Promise<StudyFinishOutcome> {
+  const parsed = finishInputSchema.safeParse(input);
 
   if (!parsed.success) {
     await logRefusedInput("finishStudyBlockAction", parsed.error);
     return { status: "failed" };
   }
 
-  const { blockId, sessionId, timeZone } = parsed.data;
+  const { blockId, played, sessionId, timeZone } = parsed.data;
 
   const { data: result, error } = await safeAsync(() =>
-    finishStudyBlock({ blockId, input: { timeZone }, sessionId, showsMapReview: true }),
+    finishStudyBlock({ blockId, input: { played, timeZone }, sessionId }),
   );
 
   if (error) {
@@ -88,31 +87,4 @@ export async function finishStudyBlockAction(input: BlockInput): Promise<StudyFi
   }
 
   return { moment: serializeStudyBlockCompletion(result.completion), status: "finished" };
-}
-
-const insightAnswerSchema = memoryInsightAnswerSchema.extend({ insightId: uuidSchema() });
-
-export async function answerMemoryInsightAction(
-  input: MemoryInsightAnswerInput & { insightId: string },
-): Promise<MemoryInsightView | null> {
-  const parsed = insightAnswerSchema.safeParse(input);
-
-  if (!parsed.success) {
-    await logRefusedInput("answerMemoryInsightAction", parsed.error);
-    return null;
-  }
-
-  const { data: result, error } = await safeAsync(() =>
-    respondToMemoryInsight({
-      input: { status: parsed.data.status },
-      insightId: parsed.data.insightId,
-    }),
-  );
-
-  if (error) {
-    reportFailure("Failed to answer a memory insight", { error, key: "answerMemoryInsightAction" });
-    return null;
-  }
-
-  return result.status === "updated" ? result.insight : null;
 }

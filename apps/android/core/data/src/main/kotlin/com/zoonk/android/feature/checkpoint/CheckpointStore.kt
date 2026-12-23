@@ -18,7 +18,7 @@ import com.zoonk.api.models.QuestionAnswer
 import com.zoonk.api.models.StudyAnswerFeedback
 import com.zoonk.api.models.StudyAnswerInput
 import com.zoonk.api.models.StudyBlockCompletion
-import com.zoonk.api.models.StudySessionTimeZone
+import com.zoonk.api.models.StudyBlockCompletionInput
 import java.util.UUID
 
 interface CheckpointApi {
@@ -63,7 +63,7 @@ class LiveCheckpointApi(
         api
             .streamingClients(session)
             .studySessions
-            .createStudyBlockCompletion(checkpoint.sessionId, checkpoint.blockId, StudySessionTimeZone(timeZone))
+            .createStudyBlockCompletion(checkpoint.sessionId, checkpoint.blockId, StudyBlockCompletionInput(timeZone = timeZone))
     }
 }
 

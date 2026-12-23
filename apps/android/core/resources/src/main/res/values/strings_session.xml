@@ -7,10 +7,6 @@
     <!-- A language plan's live call with the Trickster. -->
     <string name="session_block_call">Call</string>
     <string name="session_block_mock_exam">Mock exam</string>
-    <!-- The name of a study step: the week's live voice call in the language being learned. -->
-    <string name="session_block_conversation">Conversation</string>
-    <!-- The first week's warm-up: only placement's questions, which check rather than review. -->
-    <string name="session_block_what_you_know">What you already know</string>
     <string name="session_block_new_lesson">New lesson</string>
     <string name="session_block_practice_mistakes">Practice mistakes</string>
     <!-- [noun] A block of the day's practice questions, when it's the day's only one -->
@@ -21,8 +17,6 @@
         <item quantity="one">Fix %d mistake</item>
         <item quantity="other">Fix %d mistakes</item>
     </plurals>
-    <!-- A study step that drills one rule the learner keeps getting wrong, titled like the day's other practice steps ("Practice: Fractions"). {pattern} names the rule, like "Adjective endings after der". -->
-    <string name="session_block_practice_pattern">Practice: %1$s</string>
     <!-- [practice-count] The number of practice or challenge questions outside an exam. -->
     <plurals name="session_block_questions">
         <item quantity="one">%d question</item>

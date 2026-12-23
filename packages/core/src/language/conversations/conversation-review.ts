@@ -181,7 +181,6 @@ export async function writeConversationCallReview({
 const UNDERSTOOD_FOR_UNIT = 2;
 
 async function trackCall({
-  answers,
   corrections,
   understood,
   owned,
@@ -189,7 +188,6 @@ async function trackCall({
   userId,
   won,
 }: {
-  answers: number;
   corrections: number;
   understood: number;
   owned: OwnedConversation;
@@ -208,13 +206,15 @@ async function trackCall({
     },
   };
 
-  const challenge: AnalyticsEvent =
-    owned.checkpointKind === "weekly"
-      ? { name: "Big Challenge Finished", properties: { correct: understood, questions: answers } }
-      : { name: "Boss Finished", properties: { boss: "language", passed: won } };
+  const boss: AnalyticsEvent = {
+    name: "Boss Finished",
+    properties: { boss: "language", passed: won },
+  };
+
+  const endsUnit = owned.row.kind === "checkpoint" && owned.checkpointKind !== "weekly";
 
   await trackLearnerEvents({
-    events: owned.row.kind === "checkpoint" ? [finished, challenge] : [finished],
+    events: endsUnit ? [finished, boss] : [finished],
     goalId: owned.row.goalId,
     locale: owned.row.language,
     userId,
@@ -295,7 +295,6 @@ export async function settleConversationReview({
   }
 
   await trackCall({
-    answers,
     corrections: feedback?.feedback.kind === "call" ? feedback.feedback.corrections.length : 0,
     owned,
     spokenSeconds,

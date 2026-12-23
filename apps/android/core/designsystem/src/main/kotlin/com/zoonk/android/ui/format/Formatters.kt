@@ -2,13 +2,11 @@ package com.zoonk.android.ui.format
 
 import android.icu.math.BigDecimal
 import android.icu.text.DateFormat
-import android.icu.text.DateIntervalFormat
 import android.icu.text.DecimalFormatSymbols
 import android.icu.text.ListFormatter
 import android.icu.text.LocaleDisplayNames
 import android.icu.text.MeasureFormat
 import android.icu.text.NumberFormat
-import android.icu.util.DateInterval
 import android.icu.util.Measure
 import android.icu.util.MeasureUnit
 import android.icu.util.TimeZone
@@ -283,20 +281,6 @@ fun formatMonthName(
     date: LocalDate,
     locale: Locale,
 ): String = formatUtc(Date(date.toEpochDay() * MILLIS_PER_DAY), "LLL", locale)
-
-/** "Nov 9 – 15", or "Dec 28, 2026 – Jan 3, 2027" once either end is in another year than [today]. */
-fun formatDayRange(
-    start: LocalDate,
-    end: LocalDate,
-    locale: Locale,
-    today: LocalDate = LocalDate.now(),
-): String {
-    val skeleton = if (isInAnotherYear(start, today) || isInAnotherYear(end, today)) "yMMMd" else "MMMd"
-    return DateIntervalFormat
-        .getInstance(skeleton, ULocale.forLocale(locale))
-        .apply { timeZone = TimeZone.GMT_ZONE }
-        .format(DateInterval(start.toEpochDay() * MILLIS_PER_DAY, end.toEpochDay() * MILLIS_PER_DAY))
-}
 
 /** Main's `useFormatMomentDay`: the day a moment happened, in the device's time zone ("Nov 8", "Nov 8, 2025"). */
 fun formatMomentDay(

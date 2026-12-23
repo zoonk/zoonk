@@ -546,10 +546,10 @@ private struct CertificateMeaning: View {
     let issued =
       facts.courseLevel == nil
       ? String(
-        localized: "For finishing every lesson and challenge of this plan.",
+        localized: "For finishing every lesson and quiz of this plan.",
         table: "Certificates")
       : String(
-        localized: "For finishing every lesson and challenge of this level.",
+        localized: "For finishing every lesson and quiz of this level.",
         table: "Certificates")
 
     return [

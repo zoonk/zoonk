@@ -87,38 +87,26 @@ function findStaleAgentRules(): string[] {
 }
 
 if (process.argv.includes("--check")) {
-  const problems = committedSourceProblems(ROOT);
-
-  if (problems.length > 0) {
-    throw new Error(`Committed source checks failed:\n${problems.join("\n")}`);
-  }
-
-  const instructionProblems = [...instructionFileProblems(ROOT), ...instructionNameProblems(ROOT)];
-
-  if (instructionProblems.length > 0) {
-    throw new Error(`Instruction file checks failed:\n${instructionProblems.join("\n")}`);
-  }
-
-  const skillProblems = thirdPartySkillProblems(ROOT);
-
-  if (skillProblems.length > 0) {
-    throw new Error(`Third-party skill checks failed:\n${skillProblems.join("\n")}`);
-  }
-
   const withoutFeedback = appsWithoutAgentFeedback();
-
-  if (withoutFeedback.length > 0) {
-    throw new Error(
-      `Set experimental.agentFeedback: true in next.config.ts for ${withoutFeedback.join(", ")}. Every Next.js app keeps the Next.js feedback block in its AGENTS.md, and next dev removes it from an app that doesn't enable it.`,
-    );
-  }
-
   const stale = findStaleAgentRules();
 
-  if (stale.length > 0) {
-    throw new Error(
-      `Agent rules are stale in ${stale.join(", ")}. Run pnpm agent-rules:sync and commit them.`,
-    );
+  const problems = [
+    ...committedSourceProblems(ROOT),
+    ...instructionFileProblems(ROOT),
+    ...instructionNameProblems(ROOT),
+    ...thirdPartySkillProblems(ROOT),
+    ...withoutFeedback.map(
+      (app) =>
+        `Set experimental.agentFeedback: true in next.config.ts for ${app}. Every Next.js app keeps the Next.js feedback block in its AGENTS.md, and next dev removes it from an app that doesn't enable it.`,
+    ),
+    ...stale.map(
+      (path) => `Agent rules are stale in ${path}. Run pnpm agent-rules:sync and commit them.`,
+    ),
+  ];
+
+  if (problems.length > 0) {
+    process.stderr.write(`${problems.join("\n")}\n`);
+    process.exitCode = 1;
   }
 } else {
   syncAgentRules();

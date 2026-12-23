@@ -3,7 +3,10 @@ import { studyBlockPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams, readQueryParams } from "@/lib/request-input";
 import { studySessionError } from "@/lib/study-session-errors";
 import { serializeStudyBlockCompletion } from "@zoonk/core/sessions/completion-contract";
-import { studySessionTimeZoneInputSchema } from "@zoonk/core/sessions/contract";
+import {
+  studyBlockCompletionInputSchema,
+  studySessionTimeZoneInputSchema,
+} from "@zoonk/core/sessions/contract";
 import { finishStudyBlock } from "@zoonk/core/sessions/finish-study-block";
 import { getStudyBlockStory } from "@zoonk/core/sessions/get-study-block-story";
 import { type NextRequest, NextResponse } from "next/server";
@@ -13,11 +16,11 @@ async function createCompletion(
   context: RouteContext<"/v1/study-sessions/[sessionId]/blocks/[blockId]/completions">,
 ) {
   const [body, path] = await Promise.all([
-    readBody(request, studySessionTimeZoneInputSchema),
+    readBody(request, studyBlockCompletionInputSchema),
     readPathParams(context, studyBlockPathParamsSchema),
   ]);
 
-  const result = await finishStudyBlock({ ...path, input: body, showsMapReview: true });
+  const result = await finishStudyBlock({ ...path, input: body });
 
   if (result.status !== "ready") {
     return studySessionError(result);

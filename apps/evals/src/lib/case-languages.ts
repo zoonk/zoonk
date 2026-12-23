@@ -2,7 +2,7 @@ import { getBaseLanguage } from "@zoonk/utils/languages";
 import { summarizeClassification } from "./classification-metrics";
 import { formatPercent } from "./format";
 import { average } from "./math";
-import { calculateScore, comparableScores, hasValidScore } from "./score-calculation";
+import { calculateScore, hasValidScore } from "./score-calculation";
 import { getBaseTestCaseId } from "./test-case-runs";
 import { type EvalResult, type TestCase } from "./types";
 
@@ -64,9 +64,11 @@ export function summarizeByLanguage({
 }): LanguageSummary[] {
   const casesById = new Map(testCases.map((testCase) => [testCase.id, testCase]));
 
-  const labels = results.filter((result) => result.classification?.labelOnly);
+  const counted = results.filter(
+    (result) => hasValidScore(result) || result.classification?.labelOnly,
+  );
 
-  const groups = Map.groupBy([...comparableScores(results), ...labels], (result) => {
+  const groups = Map.groupBy(counted, (result) => {
     const testCase = casesById.get(getBaseTestCaseId(result.testCase.id)) ?? result.testCase;
     return getTestCaseLanguage(testCase) ?? UNKNOWN_LANGUAGE;
   });

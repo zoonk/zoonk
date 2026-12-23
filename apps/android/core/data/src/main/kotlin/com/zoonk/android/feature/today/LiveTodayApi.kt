@@ -7,8 +7,6 @@ import com.zoonk.api.apis.MistakesApi
 import com.zoonk.api.models.LanguageToday
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.LessonReadiness
-import com.zoonk.api.models.MemoryInsight
-import com.zoonk.api.models.MemoryInsightAnswer
 import com.zoonk.api.models.PlanWatch
 import com.zoonk.api.models.Today
 import kotlinx.serialization.json.buildJsonObject
@@ -52,18 +50,6 @@ class LiveTodayApi(
     ) {
         perform { api.clients(session).goals.updateGoal(goalId, buildJsonObject { put("status", LearnerSummaryGoal.Status.ACTIVE.value) }) }
     }
-
-    override suspend fun answerInsight(
-        session: AuthenticatedSession,
-        insightId: UUID,
-    ): MemoryInsight =
-        perform {
-            api
-                .clients(
-                    session,
-                ).memory
-                .answerMemoryInsight(insightId, MemoryInsightAnswer(status = MemoryInsightAnswer.Status.ACCEPTED))
-        }.insight
 
     override suspend fun todayChanged(
         session: AuthenticatedSession,

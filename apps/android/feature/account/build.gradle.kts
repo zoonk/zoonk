@@ -7,6 +7,8 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:tutor"))
+
     implementation(libs.androidx.browser)
     implementation(libs.androidx.compose.material3.adaptive)
     implementation(libs.androidx.compose.material3.adaptive.navigation.suite)

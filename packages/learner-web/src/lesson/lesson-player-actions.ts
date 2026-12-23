@@ -8,6 +8,8 @@ import { type LessonPicture } from "@zoonk/core/lesson-player/playable-lesson";
 import { type LessonCompletionOutcome } from "@zoonk/player/lesson/lesson-player-types";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
+import { type Unchecked } from "@zoonk/utils/unchecked";
+import { isUuid } from "@zoonk/utils/uuid";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getAppLocale } from "../i18n/locale";
@@ -15,30 +17,34 @@ import { redirect } from "../i18n/navigation";
 import { STUDY_SESSION_PARAM } from "../lib/lessons/lesson-player-params";
 import { logRefusedInput } from "../lib/refused-input";
 
-const idSchema = uuidSchema();
+const completionSchema = libraryLessonCompletionInputSchema.extend({
+  lessonId: uuidSchema(),
+  supportsTimelineDates: z.literal(true).optional(),
+});
+
 const stepIdsSchema = z.array(uuidSchema()).optional();
 
-export async function completeLibraryLessonAction({
-  lessonId,
-  supportsTimelineDates,
-  ...rawInput
-}: {
-  dismissPlacementOffer?: boolean;
-  lessonId: string;
-  runId: string;
-  skippedWritingStepIds?: string[];
-  supportsTimelineDates?: true;
-  timeZone: string;
-}): Promise<LessonCompletionOutcome> {
-  const input = libraryLessonCompletionInputSchema.safeParse(rawInput);
+export async function completeLibraryLessonAction(
+  input: Unchecked<{
+    dismissPlacementOffer?: boolean;
+    lessonId: string;
+    runId: string;
+    skippedWritingStepIds?: string[];
+    supportsTimelineDates?: true;
+    timeZone: string;
+  }>,
+): Promise<LessonCompletionOutcome> {
+  const parsed = completionSchema.safeParse(input);
 
-  if (!input.success) {
-    await logRefusedInput("completeLibraryLessonAction", input.error);
+  if (!parsed.success) {
+    await logRefusedInput("completeLibraryLessonAction", parsed.error);
     return { status: "failed" };
   }
 
+  const { lessonId, supportsTimelineDates, ...completion } = parsed.data;
+
   const { data: outcome, error } = await safeAsync(() =>
-    completeLibraryLesson({ input: input.data, lessonId }),
+    completeLibraryLesson({ input: completion, lessonId }),
   );
 
   if (error) {
@@ -67,7 +73,11 @@ export async function completeLibraryLessonAction({
 }
 
 /** Read fresh: the API's workflow draws the pictures, and this app's cached lesson doesn't have them yet. */
-export async function getLessonFiguresAction(lessonId: string) {
+export async function getLessonFiguresAction(lessonId: Unchecked<string>) {
+  if (!isUuid(lessonId)) {
+    return null;
+  }
+
   const result = await getPlayableLibraryLesson({ lessonId });
 
   if (result?.status !== "ready") {
@@ -79,12 +89,12 @@ export async function getLessonFiguresAction(lessonId: string) {
 }
 
 export async function getLessonPicturesAction(
-  lessonId: string,
+  lessonId: Unchecked<string>,
   stepIds?: unknown,
 ): Promise<LessonPicture[]> {
   const steps = stepIdsSchema.safeParse(stepIds);
 
-  if (!idSchema.safeParse(lessonId).success || !steps.success) {
+  if (!isUuid(lessonId) || !steps.success) {
     await logRefusedInput("getLessonPicturesAction", steps.error);
     return [];
   }

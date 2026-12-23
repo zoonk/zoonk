@@ -17,7 +17,9 @@ import {
 import {
   type LevelChoice,
   LevelChoiceList,
+  type PlayedInstrument,
   toLevelAnswer,
+  useLevelTitle,
 } from "@zoonk/learn/onboarding/steps/level-choices";
 import { GoalSlots } from "@zoonk/learn/shell/goal-slots";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
@@ -41,7 +43,7 @@ import { startCourseFormAction } from "./course-start-actions";
 
 type StartTarget = {
   chapter: { id: string; title: string } | null;
-  course: { id: string; quickTestMinutes: number; title: string };
+  course: { id: string; instrument: PlayedInstrument; quickTestMinutes: number; title: string };
   languageNote: string | null;
 };
 
@@ -98,6 +100,7 @@ function StartHeading({
   languageNote,
 }: StartTarget & { asksLevel: boolean; gate: LimitWords | null }) {
   const t = useExtracted();
+  const levelTitle = useLevelTitle(course.instrument);
 
   if (gate) {
     return (
@@ -131,7 +134,7 @@ function StartHeading({
     return (
       <OnboardingHeading>
         <OnboardingSubject>{course.title}</OnboardingSubject>
-        <OnboardingTitle>{t("How much do you already know?")}</OnboardingTitle>
+        <OnboardingTitle>{levelTitle}</OnboardingTitle>
         {languageNote && <OnboardingDescription>{languageNote}</OnboardingDescription>}
       </OnboardingHeading>
     );
@@ -275,7 +278,12 @@ function CourseLevelStart({
       level={level}
       note={note}
     >
-      <LevelChoiceList onChange={setLevel} testMinutes={course.quickTestMinutes} value={level} />
+      <LevelChoiceList
+        instrument={course.instrument}
+        onChange={setLevel}
+        testMinutes={course.quickTestMinutes}
+        value={level}
+      />
     </CourseStartForm>
   );
 }

@@ -320,24 +320,6 @@ private struct SuggestionLineLabelStyle: LabelStyle {
   }
 }
 
-/// Main's `SuggestionRow`: a suggestion as one row of a page's list, its mark, its words and the
-/// `action` that answers it there, as a tip's "Got it".
-struct SuggestionRow<Action: View>: View {
-  let mark: SuggestionMark.Kind
-  let title: Text
-  @ViewBuilder let action: Action
-
-  var body: some View {
-    ListRow(title) {
-      SuggestionMark(kind: mark)
-    } trailing: {
-      action
-        .buttonStyle(.outline)
-        .controlSize(.small)
-    }
-  }
-}
-
 /// Main's `SuggestionOpen`: "View", which opens the whole suggestion in its `SuggestionSheet`. The
 /// screen presents that from above its panes: a resize or a fold draws the line again, and a sheet
 /// the line presented closes with it.

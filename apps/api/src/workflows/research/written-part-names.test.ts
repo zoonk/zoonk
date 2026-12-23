@@ -1,6 +1,6 @@
 import { translateExamWords } from "@zoonk/ai/tasks/research/translate-exam-words";
 import { UnusableOutputError } from "@zoonk/ai/unusable-output";
-import { recordChoiceOptions } from "@zoonk/core/library/exams/record-choice-options";
+import { recordSubjectQuestions } from "@zoonk/core/library/exams/record-subject-questions";
 import {
   ensureGoalExamWords,
   listOwedExamWords,
@@ -230,13 +230,14 @@ describe("the sweep names written parts that share their paper's name", () => {
     await publishWithExamWords(
       (deferred) =>
         checkedExamPublication(() =>
-          recordChoiceOptions({
+          recordSubjectQuestions({
             board: null,
             deferred,
             edition: "2027",
             examBlueprintId,
-            options: 4,
+            questions: [8],
             source: null,
+            subjects: ["Алгебра"],
           }),
         ),
       { contentScope: "shared" },
@@ -246,7 +247,7 @@ describe("the sweep names written parts that share their paper's name", () => {
     expect(translateExamWords).toHaveBeenCalledOnce();
 
     await expect(loadLearnerBlueprint({ ...key, wording: "store" })).resolves.toMatchObject({
-      structure: { pastOptions: { edition: "2027" } },
+      structure: { pastQuestions: { edition: "2027" } },
     });
   });
 });

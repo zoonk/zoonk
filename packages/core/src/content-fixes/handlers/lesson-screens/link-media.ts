@@ -1,5 +1,4 @@
 import { type TransactionClient } from "@zoonk/db";
-import { PlanInputWriteConflictError } from "../../../library/_utils/plan-input-write";
 import { toAudioData } from "../../../library/language/_utils/audio-data";
 import { readSavedLessonMap } from "../../../library/lessons/lesson-map";
 import { linkScreenMarks } from "../../_utils/screen-marks";
@@ -229,7 +228,7 @@ export async function linkVocabularyMedia(
       const { count } = await (link.target === "word" ? saveWord() : saveSentence());
 
       if (count !== 1) {
-        throw new PlanInputWriteConflictError("The shared vocabulary changed during approval.");
+        throw new Error("The shared vocabulary changed during approval.");
       }
     }),
   );

@@ -1,8 +1,9 @@
-import { type Decision, type Direction } from "./decision-schema";
+import { caseRunKey } from "./identity";
 import { type Comparison, type Reader } from "./schemas";
 
 export const sides = ["incumbent", "challenger"] as const;
 type Side = (typeof sides)[number];
+export type Direction = Side | "split" | "tie" | "unresolved";
 export const opposite = (value: Side) => (value === "incumbent" ? "challenger" : "incumbent");
 function voteFor(preference: "A" | "B" | "tie" | undefined, first: Side) {
   if (!preference || preference === "tie") {
@@ -51,9 +52,15 @@ export function acceptedReads(comparison: Comparison) {
 type Read = ReturnType<typeof acceptedReads>[number];
 
 type Preference = NonNullable<Read["vote"]>;
-type PreferenceBreakdown = Pick<Decision["preferences"][number], "families" | "lean" | "total">;
+type PreferenceCounts = Record<Preference, number>;
 
-function preferenceCounts(votes: Preference[]) {
+type PreferenceBreakdown = {
+  families: (PreferenceCounts & { family: string })[];
+  lean: Side | null;
+  total: PreferenceCounts;
+};
+
+function preferenceCounts(votes: Preference[]): PreferenceCounts {
   const groups = Map.groupBy(votes, (vote) => vote);
 
   return {
@@ -179,7 +186,7 @@ function summarizeVotes(votes: Direction[]): Direction {
   return directions[0] ?? "tie";
 }
 
-export function settle(votes: Direction[]): Direction {
+function settle(votes: Direction[]): Direction {
   if (votes.includes("split")) {
     return "unresolved";
   }
@@ -223,7 +230,7 @@ export function caseVotes(comparison: Comparison, reads: ReturnType<typeof accep
       }
     }
 
-    const { owner: legacyOwner, ...families } = votes;
+    const { owner: earlierOwner, ...families } = votes;
 
     const blindOwner = reads.find(
       (record) =>
@@ -254,8 +261,8 @@ export function caseVotes(comparison: Comparison, reads: ReturnType<typeof accep
       ...(adjudication && { adjudication }),
       caseId,
       language,
-      legacyOwner: legacyOwner ?? null,
-      owner: blindOwner?.vote ?? legacyOwner ?? null,
+      missingReaders: missingReaderFamilies(manifest, families),
+      owner: blindOwner?.vote ?? earlierOwner ?? null,
       result,
       votes: families,
     };
@@ -272,12 +279,7 @@ function latestRuling(
     : undefined;
 }
 
-export function needsBlindOwnerRead(
-  manifest: Comparison["manifest"],
-  item: Pick<Decision["cases"][number], "owner">,
-) {
-  return manifest.priorities.distribution === "shared" && !item.owner;
-}
+export type CaseVotes = ReturnType<typeof caseVotes>[number];
 
 function requiredReaderFamilies(manifest: Comparison["manifest"]) {
   return [
@@ -289,16 +291,13 @@ function requiredReaderFamilies(manifest: Comparison["manifest"]) {
   ];
 }
 
-export function missingReaderFamilies(
-  manifest: Comparison["manifest"],
-  votes: Record<string, Direction>,
-) {
+function missingReaderFamilies(manifest: Comparison["manifest"], votes: Record<string, Direction>) {
   return requiredReaderFamilies(manifest).filter((family) => !Object.hasOwn(votes, family));
 }
 
 export function canAdjudicate(
   manifest: Comparison["manifest"],
-  item: Pick<Decision["cases"][number], "votes">,
+  item: { votes: Record<string, Direction> },
 ) {
   return (
     settle(Object.values(item.votes)) === "unresolved" &&
@@ -419,4 +418,29 @@ export function verifiedClaims(comparison: Comparison) {
       results,
     };
   });
+}
+
+export type VerifiedClaim = ReturnType<typeof verifiedClaims>[number];
+
+/** Keyed tasks need an independent solve of every answer key on both sides. */
+export function uncheckedAnswerKeys({ manifest, checks }: Comparison) {
+  if (!manifest.requiresAnswerKeyCheck) {
+    return [];
+  }
+
+  const checked = new Set(
+    checks
+      .filter(
+        (check) =>
+          check.name === "answer keys" &&
+          (check.total > 0 || (check.total === 0 && check.passed === 0)),
+      )
+      .map((check) => `${caseRunKey(check)}:${check.side}`),
+  );
+
+  return manifest.runsCompared.flatMap(({ caseId, run, ...slots }) =>
+    sides
+      .filter((side) => slots[side] && !checked.has(`${caseRunKey({ caseId, run })}:${side}`))
+      .map((side) => ({ caseId, run, side })),
+  );
 }

@@ -63,19 +63,6 @@ export function readMindMapPlace(
   return { chapterId, lessonId: lessonId && isUuid(lessonId) ? lessonId : null };
 }
 
-export function withMindMapPlace({ address, place }: { address: URL; place: MindMapPlace }): URL {
-  const next = new URL(address);
-  next.searchParams.set("at", place.chapterId);
-
-  if (place.lessonId) {
-    next.searchParams.set("lesson", place.lessonId);
-  } else {
-    next.searchParams.delete("lesson");
-  }
-
-  return next;
-}
-
 export function buildStudyHref({
   place,
   study,

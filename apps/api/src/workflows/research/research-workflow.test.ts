@@ -214,7 +214,6 @@ function findNothingOfficial() {
           url: `https://blog.example.com/${randomUUID()}`,
         },
       ],
-      officialFound: false,
       searchCalls: 2,
     },
   });
@@ -261,7 +260,7 @@ describe(researchWorkflow, () => {
 
     vi.mocked(findChoiceOptions).mockResolvedValue({
       ...TASK_RESULT,
-      data: { board: null, edition: null, options: null, source: null, status: "unknown" },
+      data: { board: null, options: null, source: null, status: "unknown" },
     });
 
     vi.mocked(findTopicFrequency).mockResolvedValue({ ...TASK_RESULT, data: { subjects: [] } });
@@ -901,7 +900,6 @@ describe(researchWorkflow, () => {
       data: {
         board: "Cebraspe",
         documents: unreadable.length > 0 ? [blockedCopy, readableCopy] : initialDocuments,
-        officialFound: true,
         searchCalls: 2,
       },
     }));
@@ -1298,9 +1296,8 @@ describe(researchWorkflow, () => {
       ...TASK_RESULT,
       data: {
         board: "Cebraspe",
-        edition: "2025",
         options: 5,
-        source: { title: "Provas anteriores", url: "https://example.com/provas" },
+        source: { url: "https://example.com/provas" },
         status: "found",
       },
     });
@@ -1388,7 +1385,6 @@ describe(researchWorkflow, () => {
       data: {
         board: "Cebraspe",
         documents: unreadable.length > 0 ? [] : [...official, secondary],
-        officialFound: true,
         searchCalls: 1,
       },
     }));
@@ -2112,7 +2108,6 @@ describe("research for goals that aren't exams", () => {
       data: {
         board: null,
         documents: [syllabusDocument(word, "MIT"), syllabusDocument(word, "Stanford")],
-        officialFound: true,
         searchCalls: 2,
       },
     });
@@ -2157,12 +2152,7 @@ describe("research for goals that aren't exams", () => {
 
     vi.mocked(findOfficialSources).mockResolvedValue({
       ...TASK_RESULT,
-      data: {
-        board: null,
-        documents: [syllabusDocument(word, "MIT")],
-        officialFound: true,
-        searchCalls: 1,
-      },
+      data: { board: null, documents: [syllabusDocument(word, "MIT")], searchCalls: 1 },
     });
 
     await researchWorkflow({ goalId: goal.id });

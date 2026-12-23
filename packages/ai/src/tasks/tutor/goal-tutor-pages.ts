@@ -10,7 +10,6 @@ export const GOAL_TUTOR_PAGES = [
   "mistakesPractice",
   "mockChooser",
   "exam",
-  "logbook",
   "stats",
   "energy",
   "level",
@@ -39,7 +38,6 @@ export type GoalTutorPage = (typeof GOAL_TUTOR_PAGES)[number];
 const SELECTED_GOAL_PAGES = new Set<GoalTutorPage>([
   "buddy",
   "exam",
-  "logbook",
   "mindMaps",
   "mistakes",
   "mistakesPractice",
@@ -66,14 +64,12 @@ const PAGE_USES: Record<GoalTutorPage, string> = {
   energy: "their Energy now and over the past 12 months. For questions about their Energy.",
   exam: "about their exam, for an exam goal: its days, what's on it, how it's scored, their mocks so far and their results. For what their exam is like.",
   level: "their belt, level and Brain Power. For questions about their level, belt or Brain Power.",
-  logbook:
-    "their week in review: what they did this week next to the last, their biggest step forward and what comes next. For what they did this week.",
   memory:
-    "what the app remembers about them, to see, correct or delete, and the switch that turns memory off.",
+    "the About you page: what they told the app about themselves, what helps them learn and what the app remembers, to see, change or delete, and the switch that turns memory off.",
   mindMaps:
     "the mind maps of the chapters they finished, by subject, each opening full screen. For reviewing a chapter at a glance.",
   mistakes:
-    "their mistakes notebook: every question they got wrong, why, and what's fixed. For going over their mistakes.",
+    "their mistakes notebook: every question they got wrong, why, what's fixed and, for a language goal, the rule several mistakes share. For going over their mistakes or seeing the rule behind them.",
   mistakesPractice:
     "practice that brings back the questions they got wrong, to fix them. For practising their mistakes now.",
   mockChooser:
@@ -87,7 +83,7 @@ const PAGE_USES: Record<GoalTutorPage, string> = {
   score:
     "how many of their answers are right and the weekly trend over the past 90 days. For how accurate they are.",
   settings:
-    "their settings in one list: their account, preferences (buddy, sounds, language), memory, subscription and help.",
+    "their settings in one list: their account, preferences (buddy, sounds, language), About you, subscription and help.",
   speaking:
     "for a language goal, speaking practice in an exam's format at the level they aim for: its tasks, one at a time, and their last results. For practising speaking in an exam's format.",
   startGoal: "starting a new goal: another subject, skill, language or exam.",
@@ -98,7 +94,7 @@ const PAGE_USES: Record<GoalTutorPage, string> = {
   support:
     "help: ask a question, report a problem or share an idea; the team answers by email. For a problem with the app.",
   today:
-    "what's next: the current block's stops in order, the day's review and their missions. For what to do now.",
+    "what's next: the current block's stops in order, the day's review, their missions and their week, which opens what it added up to. For what to do now or what they did this week.",
 };
 
 /** Each host turns it into its own link; core never knows the routes. */

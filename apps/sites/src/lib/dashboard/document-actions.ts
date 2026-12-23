@@ -6,13 +6,22 @@ import {
   addDocumentFile,
   createDocumentUpload,
 } from "@zoonk/core/brands/documents/add-brand-document";
-import { readDocumentAgain } from "@zoonk/core/brands/documents/list-brand-documents";
+import {
+  readDocumentAgain,
+  skipUnreadPages,
+} from "@zoonk/core/brands/documents/list-brand-documents";
+import { type Unchecked } from "@zoonk/utils/unchecked";
+import { isUuid } from "@zoonk/utils/uuid";
 import { refresh } from "next/cache";
 
 const MAX_FILE_NAME = 200;
 
 /** The company comes from the page's own address, never from the browser. */
-export async function createDocumentUploadAction(fileName: string) {
+export async function createDocumentUploadAction(fileName: Unchecked<string>) {
+  if (typeof fileName !== "string") {
+    return null;
+  }
+
   const result = await createDocumentUpload({ fileName: fileName.slice(0, MAX_FILE_NAME) });
   return result.status === "ready" ? result.upload : null;
 }
@@ -25,14 +34,28 @@ export async function addDocumentAddressAction(input: unknown) {
   return addDocumentAddress({ input });
 }
 
-export async function readDocumentAgainAction(documentId: string) {
+export async function readDocumentAgainAction(documentId: Unchecked<string>) {
+  if (!isUuid(documentId)) {
+    return { status: "notFound" as const };
+  }
+
   const { status } = await readDocumentAgain({ documentId });
   refresh();
   return { status };
 }
 
+export async function skipUnreadPagesAction(documentId: Unchecked<string>) {
+  if (!isUuid(documentId)) {
+    return { status: "notFound" as const };
+  }
+
+  const { status } = await skipUnreadPages({ documentId });
+  refresh();
+  return { status };
+}
+
 /** `removed` only once nothing new can be written from it. */
-export async function removeDocumentAction(id: string) {
+export async function removeDocumentAction(id: Unchecked<string>) {
   const result = await publishBrandChanges({
     input: { fixes: [{ changes: [{ archive: true, id, model: "BrandDocument" }] }] },
   });

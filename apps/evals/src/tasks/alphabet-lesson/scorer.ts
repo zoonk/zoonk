@@ -1,5 +1,4 @@
-import { type CodeCheckResult, scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
+import { type CodeCheckResult, type TaskCodeChecks } from "@/lib/types";
 import {
   type AlphabetLessonContent,
   type GenerateAlphabetLessonParams,
@@ -24,7 +23,6 @@ function checkLesson({
       ? []
       : ["The lesson did not contain any usable alphabet symbols."],
     criteria: ["accuracy"],
-    judgedOutput: output,
     ...alphabetAnswerKeys({ lesson, steps }),
     passed: checks.filter((check) => check.passed).length,
     problems: checks.flatMap((check) => (check.passed ? [] : [check.problem])),
@@ -37,11 +35,3 @@ export const checkAlphabetLessonOutput: TaskCodeChecks = ({ output, testCase }) 
 
   return checkLesson({ output, targetLanguage });
 };
-
-export const scoreAlphabetLesson: TaskScorer = ({ criteria, output, testCase }) =>
-  scoreWithCodeChecks({
-    check: (value) => checkAlphabetLessonOutput({ output: value, testCase }),
-    criteria,
-    output,
-    testCase,
-  });

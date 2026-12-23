@@ -95,14 +95,6 @@ const unitMistakeSchema = z.object({
   skill: z.enum(LANGUAGE_MISTAKE_SKILLS),
 });
 
-export const noticedPatternSchema = z.object({
-  id: uuidSchema(),
-  kind: z.enum(["pattern", "typos"]),
-  title: z.string(),
-});
-
-export type NoticedPattern = z.infer<typeof noticedPatternSchema>;
-
 const duePronunciationSchema = z.object({
   count: z.int().min(1),
   words: z.array(z.string()).meta({ description: "The first few" }),
@@ -197,12 +189,7 @@ export const languageUnitViewSchema = z
       )
       .meta({ description: "In teaching order" }),
     mistakes: z.array(unitMistakeSchema).meta({ description: "Open mistakes, newest first" }),
-    pattern: noticedPatternSchema
-      .nullable()
-      .meta({
-        description:
-          "A pattern noticed in this unit's mistakes in the last week, not practiced or dismissed yet",
-      }),
+    pattern: z.null().describe("Always null: apps built from v2.13.0 read it."),
     pronunciation: duePronunciationSchema
       .nullable()
       .meta({ description: "Mispronounced words in the language due to be said again today" }),

@@ -1,4 +1,3 @@
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task } from "@/lib/types";
 import {
   type ImageInputSafetyRewriteParams,
@@ -30,12 +29,6 @@ export const imageInputSafetyRewriteTask: Task<
   id: "image-input-safety-rewrite",
   name: "Image input safety rewrite",
   priorities: {
-    comparison: {
-      criteria: { safe: "disqualifies", stillTeaches: "counts" },
-      preference: "separates",
-      trade: COMPARISON_TRADES.shared,
-      weights: { stillTeaches: 3 },
-    },
     distribution: "shared",
     first: "cost",
     reads: "An image model reads the rewritten prompt on a retry",

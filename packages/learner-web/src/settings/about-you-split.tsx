@@ -1,6 +1,8 @@
 "use client";
 
+import { type MemoryView } from "@zoonk/core/memory/memory-contract";
 import { type ProfileQuestionsView } from "@zoonk/core/profile/questions/profile-question-contract";
+import { type SayingView } from "@zoonk/core/profile/sayings/saying-contract";
 import {
   LIST_DETAIL_GRID_CLASS,
   SIDE_DETAIL_PANE_CLASS,
@@ -11,6 +13,23 @@ import { AboutYouScreen } from "@zoonk/learn/profile-questions/about-you-screen"
 import { cn } from "@zoonk/ui/lib/utils";
 import { useSelectedLayoutSegment } from "next/navigation";
 import { createContext, use, useCallback, useLayoutEffect, useRef } from "react";
+import {
+  deleteMemoryFactAction,
+  setMemoryEnabledAction,
+  undoMemoryChangesAction,
+  updateMemoryFactAction,
+} from "./memory-actions";
+import { addSayingAction, editSayingAction, removeSayingAction } from "./saying-actions";
+
+const ACTIONS: React.ComponentProps<typeof AboutYouScreen>["actions"] = {
+  addSaying: addSayingAction,
+  deleteFact: deleteMemoryFactAction,
+  editSaying: editSayingAction,
+  removeSaying: removeSayingAction,
+  setEnabled: setMemoryEnabledAction,
+  undo: undoMemoryChangesAction,
+  updateFact: updateMemoryFactAction,
+};
 
 /** Tells the tab which question its detail shows now, and hears back whether it replaced another. */
 const ShowQuestionContext = createContext<(question: string | null) => boolean>(() => false);
@@ -77,14 +96,26 @@ export function AboutYouSplit({
 /** The list, with the question open beside it marked as the current one. */
 export function AboutYouCurrentScreen({
   fallback,
+  memory,
+  sayings,
   view,
 }: {
   /** The question a wide screen opens before a pick. */
   fallback: string | null;
+  memory: MemoryView;
+  sayings: SayingView[];
   view: ProfileQuestionsView;
 }) {
   const picked = useSelectedLayoutSegment();
   const beside = useSideColumn();
 
-  return <AboutYouScreen current={picked ?? (beside ? fallback : null)} view={view} />;
+  return (
+    <AboutYouScreen
+      actions={ACTIONS}
+      current={picked ?? (beside ? fallback : null)}
+      memory={memory}
+      sayings={sayings}
+      view={view}
+    />
+  );
 }

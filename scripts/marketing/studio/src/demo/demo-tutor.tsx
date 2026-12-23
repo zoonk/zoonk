@@ -1,14 +1,13 @@
 "use client";
 
-import { type MemoryView } from "@zoonk/core/memory/memory-contract";
 import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
 import { getTutorCards } from "@zoonk/learn/conversation/tutor-cards";
 import { useTutorConversationContent } from "@zoonk/learn/conversation/tutor-conversation-content";
-import { type MemoryActions, MemoryScreen } from "@zoonk/learn/memory/memory-screen";
+import { AboutYouScreen } from "@zoonk/learn/profile-questions/about-you-screen";
 import { PreviewLink } from "@zoonk/player/preview/preview-link";
 import { TutorConversation } from "@zoonk/player/questions/tutor-conversation";
 import { useMemo } from "react";
-import { type DemoTutorStory } from "./demo-tutor-story";
+import { type DemoAboutYou, type DemoTutorStory } from "./demo-tutor-story";
 
 export const DEMO_BUDDY: LearnBuddy = {
   beltColor: "white",
@@ -36,7 +35,6 @@ const CARD_ACTIONS: Parameters<typeof getTutorCards>[0] = {
       chooseFocus: () => "#",
       chooseMock: "#",
       course: () => "#",
-      logbook: "#",
       memory: "#",
       mistakes: "#",
       pronunciation: "#",
@@ -112,18 +110,23 @@ export function DemoTutor({ tutor }: { tutor: DemoTutorStory }) {
   );
 }
 
-const MEMORY_ACTIONS: MemoryActions = {
+const refuse = () => Promise.resolve(false);
+
+const ABOUT_YOU_ACTIONS: React.ComponentProps<typeof AboutYouScreen>["actions"] = {
+  addSaying: refuse,
   deleteFact: nothing,
-  setEnabled: () => Promise.resolve(false),
+  editSaying: refuse,
+  removeSaying: refuse,
+  setEnabled: refuse,
   undo: () => Promise.resolve("failed"),
-  updateFact: () => Promise.resolve(false),
+  updateFact: refuse,
 };
 
-/** What the buddy remembers, as the learner's memory page lists it. */
-export function DemoMemory({ memory }: { memory: MemoryView }) {
+/** What the buddy knows about a learner, as their About you page lists it. */
+export function DemoMemory({ aboutYou }: { aboutYou: DemoAboutYou }) {
   return (
     <div className="pt-2 pb-8">
-      <MemoryScreen actions={MEMORY_ACTIONS} memory={memory} />
+      <AboutYouScreen {...aboutYou} actions={ABOUT_YOU_ACTIONS} sayings={[]} />
     </div>
   );
 }

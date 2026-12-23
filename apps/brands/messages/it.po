@@ -34,7 +34,7 @@ msgstr ""
 #: src/components/site-header.tsx
 msgctxt "5Wwopw"
 msgid "Pricing"
-msgstr ""
+msgstr "Prezzi"
 
 #. The page with what a company agrees to, in search results.
 #: src/app/[lang]/terms/page.tsx
@@ -51,7 +51,7 @@ msgstr ""
 #: src/components/not-found-page.tsx
 msgctxt "QRccCM"
 msgid "Page not found"
-msgstr ""
+msgstr "Pagina non trovata"
 
 #. Over a slider on the prices page: how many lessons people finish in a month. {amount} is the same number, written the language's way.
 #: src/components/bill-card.tsx
@@ -129,7 +129,7 @@ msgstr ""
 #: src/components/home-ai-idea.tsx
 msgctxt "WCaf5C"
 msgid "Approve"
-msgstr ""
+msgstr "Approva"
 
 #. On the companies' site: a company runs its page by asking its own AI, such as Claude or ChatGPT, and approves what it suggests. <em> marks the part on its own line.
 #: src/components/home-ai-idea.tsx
@@ -381,13 +381,13 @@ msgstr ""
 #: src/components/price-questions.tsx
 msgctxt "jNjtlE"
 msgid "What happens if I cancel?"
-msgstr ""
+msgstr "Cosa succede se disdico l’abbonamento?"
 
 #. [faq-heading] The heading over a public page's frequently asked questions.
 #: src/components/price-questions.tsx
 msgctxt "publicQuestionsTitle"
 msgid "Questions"
-msgstr ""
+msgstr "Domande frequenti"
 
 #. On the prices card, what a company gets.
 #: src/components/prices.tsx
@@ -446,12 +446,12 @@ msgstr ""
 #: src/components/site-footer.tsx
 msgctxt "k7JNE3"
 msgid "© {year} Zoonk"
-msgstr ""
+msgstr "© {year} Zoonk"
 
 #: src/components/site-footer.tsx
 msgctxt "Vge-RX"
 msgid "Footer"
-msgstr ""
+msgstr "Piè di pagina"
 
 #. A footer link to the guide on running a company's page from its own AI.
 #: src/components/site-footer.tsx
@@ -463,18 +463,18 @@ msgstr ""
 #: src/components/site-footer.tsx
 msgctxt "cXBJ7U"
 msgid "Privacy"
-msgstr ""
+msgstr "Privacy"
 
 #: src/components/site-footer.tsx
 msgctxt "xkr-zo"
 msgid "Terms"
-msgstr ""
+msgstr "Termini"
 
 #. [language-label] Label for choosing the app language.
 #: src/components/site-footer.tsx
 msgctxt "y1Z3or"
 msgid "Language"
-msgstr ""
+msgstr "Lingua"
 
 #. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for brands”, our service for companies.
 #: src/components/site-header.tsx
@@ -491,17 +491,17 @@ msgstr ""
 #: src/components/site-header.tsx
 msgctxt "tKMlOc"
 msgid "Menu"
-msgstr ""
+msgstr "Menu"
 
 #: src/components/site-header.tsx
 msgctxt "odXlk8"
 msgid "Log in"
-msgstr ""
+msgstr "Accedi"
 
 #: src/components/site-header.tsx
 msgctxt "rbrahO"
 msgid "Close"
-msgstr ""
+msgstr "Chiudi"
 
 #. Starts the sentence a visitor finishes in the box with their company's website: “Our website is yourcompany.com”.
 #: src/components/website-box.tsx

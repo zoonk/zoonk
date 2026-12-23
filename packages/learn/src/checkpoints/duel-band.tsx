@@ -3,17 +3,11 @@
 import { type DuelDecision } from "@zoonk/core/checkpoints/checkpoint-contract";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { useExtracted } from "next-intl";
-import {
-  VerdictBar,
-  VerdictBarHeader,
-  VerdictBarStreak,
-  VerdictBarVerdict,
-  VerdictBarWord,
-} from "../_components/verdict-bar";
+import { VerdictBar, VerdictBarStreak, VerdictBarWord } from "../_components/verdict-bar";
 import { useDuelDecisionLabel } from "./checkpoint-labels";
 import { getAnswerBeat, getShieldCracks } from "./duel-ending";
 import { TricksterArt } from "./trickster-art";
-import { useDuelCount, useIsDuel } from "./use-duel-count";
+import { useDuelCount } from "./use-duel-count";
 
 const STREAK_FROM = 2;
 
@@ -57,7 +51,7 @@ function DuelCount({ isCorrect }: { isCorrect: boolean }) {
  * A duel's answer is a beat of the fight: no "Correct" or "Not quite", and never the right answer,
  * which waits for the end. On a computer he reacts in the side panel, so the band is its words.
  */
-function BattleBand({ isCorrect }: { isCorrect: boolean }) {
+export function DuelBand({ isCorrect }: { isCorrect: boolean }) {
   const t = useExtracted();
   const { broken, decision, plates, streak } = useDuelCount();
 
@@ -98,22 +92,6 @@ function BattleBand({ isCorrect }: { isCorrect: boolean }) {
           <DuelCount isCorrect={isCorrect} />
         </div>
       </div>
-    </VerdictBar>
-  );
-}
-
-export function DuelBand({ isCorrect }: { isCorrect: boolean }) {
-  const isDuel = useIsDuel();
-
-  if (isDuel) {
-    return <BattleBand isCorrect={isCorrect} />;
-  }
-
-  return (
-    <VerdictBar tone={isCorrect ? "right" : "wrong"}>
-      <VerdictBarHeader>
-        <VerdictBarVerdict verdict={isCorrect ? "correct" : "incorrect"} />
-      </VerdictBarHeader>
     </VerdictBar>
   );
 }

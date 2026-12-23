@@ -214,7 +214,6 @@ private fun LessonPlayerState.offerSelfCorrection(
         checkFailed = false,
         firstVerdicts = firstVerdicts + (stepId to false),
         missedTry = result,
-        notice = null,
         phase = LessonPhase.Playing,
     )
 
@@ -274,7 +273,6 @@ fun LessonPlayerState.resolveCheck(
         firstVerdicts = if (isFirst) firstVerdicts + (stepId to result.isCorrect) else firstVerdicts,
         missedTry = null,
         misses = missesAfter(counts, result.isCorrect, step),
-        notice = notice.takeUnless { stepId in recovery },
         phase = LessonPhase.Feedback,
         queue = if (willRetry) queue + stepId else queue,
         quickCheck = if (isMiss) quickCheck?.copy(missed = true) else quickCheck,

@@ -210,11 +210,6 @@ export function useLearnerPaletteGroups({
         menu: getMenu("mindMaps"),
       }),
     createNavigationPaletteItem({ id: "brands", label: t("Brands"), menu: getMenu("brands") }),
-    createNavigationPaletteItem({
-      id: "logbook",
-      label: t("Weekly summary"),
-      menu: getMenu("logbook"),
-    }),
     createNavigationPaletteItem({ id: "stats", label: t("Statistics"), menu: getMenu("stats") }),
     ...statsPages,
     searching &&

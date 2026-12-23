@@ -13,4 +13,4 @@ if [ -z "$node_bin" ]; then
 fi
 
 cd "$script_dir/../../.."
-"$node_bin" scripts/deploy/served-contract.mts apps/apple/ZoonkAPI/Sources/ZoonkAPI/openapi.json
+"$node_bin" scripts/deploy/served-contract.mts apps/api/contract/openapi.json

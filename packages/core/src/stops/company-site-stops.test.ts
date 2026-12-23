@@ -298,7 +298,6 @@ async function readScreen(opening: StudyBlockOpening) {
         timeZone: PATH_ZONE,
       });
     case "changed":
-    case "pattern":
     case "today":
     case "unwrittenLesson":
       throw new Error(`Expected the stop's screen, got ${opening.kind}`);

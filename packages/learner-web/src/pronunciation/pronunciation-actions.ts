@@ -4,15 +4,17 @@ import { finishPronunciationRound } from "@zoonk/core/language/pronunciation/fin
 import { pronunciationRoundInputSchema } from "@zoonk/core/language/pronunciation/pronunciation-contract";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
+import { type Unchecked } from "@zoonk/utils/unchecked";
+import { isUuid } from "@zoonk/utils/uuid";
 import { logRefusedInput } from "../lib/refused-input";
 
 export async function finishPronunciationRoundAction(
-  roundId: string,
-  input: { goalId: string; timeZone: string },
+  roundId: Unchecked<string>,
+  input: Unchecked<{ goalId: string; timeZone: string }>,
 ) {
   const parsed = pronunciationRoundInputSchema.safeParse(input);
 
-  if (!parsed.success) {
+  if (!parsed.success || !isUuid(roundId)) {
     await logRefusedInput("finishPronunciationRoundAction", parsed.error);
     return null;
   }

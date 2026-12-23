@@ -10,10 +10,20 @@ function choiceValue(choice: unknown): unknown {
   return typeof choice === "object" && choice !== null && "id" in choice ? choice.id : choice;
 }
 
-function stepChoices({ content }: SeedStep): unknown[] {
-  return [content.options, content.answers, content.distractors]
-    .flatMap((choices) => (isList(choices) ? choices : []))
+/** A sentence to put in order or to say offers its own words. */
+function sentenceWords({ content, sentence }: SeedStep): string[] {
+  const said = typeof content.targetText === "string" ? content.targetText : sentence;
+  return said?.toLowerCase().match(/[\p{L}']+/gu) ?? [];
+}
+
+function stepChoices(step: SeedStep): unknown[] {
+  const { answers, distractors, options } = step.content;
+
+  const choices = [options, answers, distractors]
+    .flatMap((list) => (isList(list) ? list : []))
     .map((choice) => choiceValue(choice));
+
+  return [...choices, ...sentenceWords(step)];
 }
 
 /**

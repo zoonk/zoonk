@@ -1,5 +1,4 @@
-import { scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
+import { type TaskCodeChecks } from "@/lib/types";
 import {
   type ExtractPastQuestionsParams,
   type PastQuestion,
@@ -33,12 +32,12 @@ export const checkQuestions: TaskCodeChecks = ({ output, testCase }) => {
 
   return {
     blockingProblems: passing.length === 0 ? ["No past question passed the import checks."] : [],
-    judgedOutput: JSON.stringify(
+    keyFlawLocators: passing.map((entry) => entry.itemLocator),
+    keySolveOutput: JSON.stringify(
       { questions: passing.map(({ question, itemLocator }) => ({ ...question, itemLocator })) },
       null,
       2,
     ),
-    keyFlawLocators: passing.map((entry) => entry.itemLocator),
     passed: passing.length,
     problems:
       questions.length === 0
@@ -47,11 +46,3 @@ export const checkQuestions: TaskCodeChecks = ({ output, testCase }) => {
     total: Math.max(questions.length, 1),
   };
 };
-
-export const scorePastQuestions: TaskScorer = ({ criteria, output, testCase }) =>
-  scoreWithCodeChecks({
-    check: (value) => checkQuestions({ output: value, testCase }),
-    criteria,
-    output,
-    testCase,
-  });

@@ -89,14 +89,6 @@ export async function getFeatureNames(locale?: string): Promise<Record<FeatureSl
 
   return {
     certificates: { line: t("One for each course or level you finish"), name: t("Certificates") },
-    challenges: {
-      line: t("A rival to beat along the way"),
-      name: t({
-        description:
-          "A page about the Trickster, a rival the learner fights at the end of each stage of a plan.",
-        message: "Challenges",
-      }),
-    },
     "conversation-practice": {
       line: t("Real situations, out loud"),
       name: t("Conversation practice"),
@@ -150,6 +142,14 @@ export async function getFeatureNames(locale?: string): Promise<Record<FeatureSl
     },
     "study-plan": { line: t("The next few lessons, always ready"), name: t("Study plan") },
     "study-reminders": { line: t("An email at the time you pick"), name: t("Study reminders") },
+    trickster: {
+      line: t("A rival to beat along the way"),
+      name: t({
+        description:
+          "A page about the Trickster, a rival the learner fights at the end of each stage of a plan.",
+        message: "The Trickster",
+      }),
+    },
     "writing-feedback": {
       line: t("Your essay scored by the exam’s own criteria"),
       name: t("Writing feedback"),
@@ -177,7 +177,7 @@ export async function getFeatureGroupNames(): Promise<Record<FeatureGroupId, str
     }),
     practice: t({
       description:
-        "[noun] A group of features in the menu: practicing for the real thing (mock exams, speaking, essays, challenges).",
+        "[noun] A group of features in the menu: practicing for the real thing (mock exams, speaking, essays, the Trickster).",
       id: "featureGroupPractice",
       message: "Practice",
     }),

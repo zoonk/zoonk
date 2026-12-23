@@ -92,7 +92,7 @@ internal fun TutorOffer(
     goalError: GoalError? = null,
 ) {
     when (offer) {
-        is TutorToolOffer.TutorToolOfferUnknownValue -> {
+        is TutorToolOffer.TutorToolOfferLogbookValue, is TutorToolOffer.TutorToolOfferUnknownValue -> {
             return
         }
 
@@ -156,23 +156,12 @@ internal fun TutorOffer(
             )
         }
 
-        is TutorToolOffer.TutorToolOfferLogbookValue -> {
-            PlaceOffer(
-                R.string.tutor_offer_logbook,
-                R.string.tutor_offer_logbook_description,
-                R.drawable.ic_event_note,
-                AppRoute.Logbook,
-                routes,
-                modifier,
-            )
-        }
-
         is TutorToolOffer.TutorToolOfferMemoryValue -> {
             PlaceOffer(
-                R.string.tutor_offer_memory,
+                R.string.profile_questions_title,
                 R.string.tutor_offer_memory_description,
                 R.drawable.ic_psychology,
-                AppRoute.Memory,
+                AppRoute.AboutYou,
                 routes,
                 modifier,
             )

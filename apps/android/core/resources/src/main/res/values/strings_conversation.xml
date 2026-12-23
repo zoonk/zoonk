@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="conversation_practice_call">Practice call</string>
-    <string name="conversation_unit_challenge">Unit challenge</string>
     <string name="conversation_ielts_mock">IELTS speaking mock</string>
     <string name="conversation_toefl_mock">TOEFL speaking mock</string>
     <string name="conversation_intro_meta">%1$s · Level %2$s</string>

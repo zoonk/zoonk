@@ -56,7 +56,6 @@ import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.iconButtonEdge
 import com.zoonk.android.ui.components.limitLifted
-import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
 import com.zoonk.android.ui.scaffold.CloseButton
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.SkillOutline
@@ -260,7 +259,6 @@ internal fun FarTopicSheet(
     ModalBottomSheet(
         onDismissRequest = topics::close,
         modifier = Modifier.semantics { paneTitle = open.topic.title },
-        sheetState = rememberExpandedBottomSheetState(),
     ) {
         BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = SHEET_MARGIN)) {
             val height = minOf(maxHeight * 0.8f, 320.dp * LocalDensity.current.fontScale)

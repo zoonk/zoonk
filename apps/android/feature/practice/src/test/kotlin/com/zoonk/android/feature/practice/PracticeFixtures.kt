@@ -1,10 +1,7 @@
 package com.zoonk.android.feature.practice
 
 import android.content.Context
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
-import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.ANA
 import com.zoonk.android.data.AppCache
@@ -24,8 +21,6 @@ import com.zoonk.android.feature.practice.block.QuestionBlockViewModel
 import com.zoonk.android.feature.session.fixture
 import com.zoonk.android.feature.tutor.TutorThread
 import com.zoonk.android.feature.tutor.TutorThreadKey
-import com.zoonk.android.ui.testing.appString
-import com.zoonk.android.ui.testing.hasAppText
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.LessonStepCheckResult
 import com.zoonk.api.models.SayItListeningInput
@@ -33,6 +28,7 @@ import com.zoonk.api.models.SpokenAnswerGrade
 import com.zoonk.api.models.StudyAnswerFeedback
 import com.zoonk.api.models.StudyAnswerInput
 import com.zoonk.api.models.StudyBlockCompletion
+import com.zoonk.api.models.StudyBlockCompletionInput
 import com.zoonk.api.models.StudyBlockDetail
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -60,8 +56,6 @@ internal fun ComposeContentTestRule.signedInApp(
     threads.forEach { app.tutor.threads[it].replace(TutorThread.Empty) }
     return app
 }
-
-internal const val IDEAS_LESSON = "cb4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b"
 
 internal val PASSAGE =
     JsonObject(
@@ -121,7 +115,15 @@ internal fun practiceViewModel(
     cache: AppCache,
     detail: StudyBlockDetail,
     feedback: (StudyAnswerInput) -> StudyAnswerFeedback = { studyFeedback(isCorrect = true) },
-): QuestionBlockViewModel {
+): QuestionBlockViewModel = QuestionBlockViewModel(practiceKey, practiceStore(cache, detail, feedback), noChoices(), FakeSession(null))
+
+internal val practiceKey = BlockKey(UUID.fromString(PRACTICE_SESSION), UUID.fromString(PRACTICE_BLOCK))
+
+internal fun practiceStore(
+    cache: AppCache,
+    detail: StudyBlockDetail,
+    feedback: (StudyAnswerInput) -> StudyAnswerFeedback = { studyFeedback(isCorrect = true) },
+): QuestionBlockStore {
     val api =
         object : QuestionBlockApi {
             override suspend fun block(
@@ -138,7 +140,7 @@ internal fun practiceViewModel(
             override suspend fun finish(
                 session: AuthenticatedSession,
                 key: BlockKey,
-                timeZone: String,
+                input: StudyBlockCompletionInput,
             ): StudyBlockCompletion = error("Not used")
 
             override suspend fun speakSayIt(
@@ -156,17 +158,7 @@ internal fun practiceViewModel(
                 input: SayItListeningInput,
             ): LessonStepCheckResult = error("Not used")
         }
-    return QuestionBlockViewModel(
-        BlockKey(
-            UUID.fromString(PRACTICE_SESSION),
-            UUID.fromString(PRACTICE_BLOCK),
-        ),
-        QuestionBlockStore(api, cache) {
-            "UTC"
-        },
-        noChoices(),
-        FakeSession(null),
-    )
+    return QuestionBlockStore(api, cache) { "UTC" }
 }
 
 /** Loads the block and starts its run, as the screen does once its questions show. */
@@ -175,14 +167,3 @@ internal fun QuestionBlockViewModel.started() =
         begin((block.state.value as LoadState.Loaded).value)
         requireNotNull(read.value)
     }
-
-/** The button that asks Zu about what's shown, whichever thing it names ("Ask Zu about this screen"). */
-fun asksZu(): SemanticsMatcher =
-    listOf(
-        R.string.tutor_ask,
-        R.string.tutor_ask_answer,
-        R.string.tutor_ask_question,
-        R.string.tutor_ask_screen,
-    ).map { hasAppText(it, appString(R.string.buddy_name_zu)) }
-        .reduce(SemanticsMatcher::or)
-        .and(SemanticsMatcher.keyIsDefined(SemanticsProperties.ContentDescription))

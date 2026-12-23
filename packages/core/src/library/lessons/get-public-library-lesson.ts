@@ -58,6 +58,7 @@ export async function getPublicLibraryLesson({ lessonId }: { lessonId: string })
     description: lesson.description,
     firstScreen,
     id: lesson.id,
+    identityKey: lesson.identityKey,
     language: lesson.language,
     slug: lesson.slug,
     summary: readLessonMap(lesson.summary),

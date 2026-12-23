@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -112,6 +112,7 @@ describe(prepareDatabases, () => {
 
   it("keeps a database the primary checkout's setup didn't create", async () => {
     const primary = realpathSync(mkdtempSync(join(tmpdir(), "zoonk-databases-")));
+    mkdirSync(join(primary, ".git"));
     folders.push(primary);
     const urls = databaseUrls(primary);
     await createUnmarkedCopy(urls.test);

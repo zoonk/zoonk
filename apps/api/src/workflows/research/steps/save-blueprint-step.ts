@@ -75,7 +75,6 @@ export async function saveBlueprintStep({
       notDownloaded,
       notice,
       provenance: reading.provenance,
-      reread,
       sourceId,
     });
 

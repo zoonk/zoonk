@@ -11,7 +11,7 @@ import { type DocumentUse, toDocumentUse } from "./contract";
 
 export type DocumentSummary = Pick<
   BrandDocument,
-  "id" | "origin" | "pagesFound" | "problem" | "title" | "url"
+  "id" | "origin" | "pagesFound" | "problem" | "title" | "unreadPages" | "url"
 > & {
   /** Pages read so far, or a file's own. Null while there are none. */
   pages: number | null;
@@ -35,6 +35,8 @@ function toSummary(row: DocumentRow): DocumentSummary {
   const file = row.origin === "upload" ? row.sources[0]?.source : null;
   const filePages = sourceStructureSchema.safeParse(file?.structure).data?.pages;
 
+  const reading = row.state === "owed" || row.state === "reading";
+
   return {
     id: row.id,
     origin: row.origin,
@@ -42,8 +44,10 @@ function toSummary(row: DocumentRow): DocumentSummary {
     pagesFound: row.pagesFound,
     problem: row.state === "failed" ? row.problem : null,
     readAt: row.readAt?.toISOString() ?? null,
-    reading: row.state === "owed" || row.state === "reading",
-    title: row.replacementTitle ?? row.title,
+    reading,
+    // One that couldn't be read whole leaves the document as it was.
+    title: (reading && row.replacementTitle) || row.title,
+    unreadPages: row.unreadPages,
     url: row.origin === "upload" ? null : row.url,
     use: toDocumentUse(row),
   };
@@ -214,4 +218,48 @@ export async function readDocumentAgain({
     : 0;
 
   return started > 0 ? { status: "started" } : { status: "notFound" };
+}
+
+/** Uses a file without the pages that couldn't be read, which a person decides knowing which they are. */
+export async function skipUnreadPages({
+  documentId,
+  organizationId: asked,
+}: {
+  documentId: string;
+  organizationId?: string;
+}): Promise<BrandRefusal | { status: "subscriptionNeeded" } | { status: "started" }> {
+  const actor = await getBrandEditor({ organizationId: asked, role: "member" });
+
+  if (actor.status !== "ready") {
+    return actor;
+  }
+
+  const { organizationId, userId } = actor;
+
+  const isStarted =
+    isUuid(documentId) &&
+    (await prisma.$transaction(async (tx) => {
+      const { count } = await tx.brandDocument.updateMany({
+        data: { state: "owed" },
+        where: {
+          archivedAt: null,
+          id: documentId,
+          organizationId,
+          state: "failed",
+          unreadPages: { isEmpty: false },
+        },
+      });
+
+      if (count > 0) {
+        await oweFollowUps({
+          db: tx,
+          followUps: [{ input: { documentId, skipUnread: true }, kind: "readBrandDocument" }],
+          userId,
+        });
+      }
+
+      return count > 0;
+    }));
+
+  return { status: isStarted ? "started" : "notFound" };
 }

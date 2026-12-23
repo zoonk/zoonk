@@ -65,10 +65,7 @@ export const followUpSchema = z.discriminatedUnion("kind", [
   z.object({
     input: z.object({
       /** The block whose finish owes it. */
-      blockId: uuidSchema().optional(),
-      /** Unique to a write that skipped or removed blocks, when no block finished. */
-      removalId: uuidSchema().optional(),
-      rewardMissions: z.boolean().optional(),
+      blockId: uuidSchema(),
       sessionId: uuidSchema(),
       source: z.object({ id: z.string(), kind: z.string() }).optional(),
       timeZone: z.string(),
@@ -155,17 +152,6 @@ export const followUpSchema = z.discriminatedUnion("kind", [
     kind: z.literal("suggestProfileTools"),
   }),
   z.object({
-    input: z.object({
-      date: z.iso.date(),
-      endedAt: z.iso.datetime(),
-      goalId: uuidSchema(),
-      /** The stop that ended a block and owed the check; absent on one a day's end owed. */
-      itemId: uuidSchema().optional(),
-      timeZone: z.string(),
-    }),
-    kind: z.literal("checkDailyInsight"),
-  }),
-  z.object({
     input: z.object({ factId: uuidSchema(), statement: z.string() }),
     kind: z.literal("checkFactSensitivity"),
   }),
@@ -215,7 +201,10 @@ export const followUpSchema = z.discriminatedUnion("kind", [
   }),
   z.object({ input: z.object({ sourceId: uuidSchema() }), kind: z.literal("readUpload") }),
   z.object({ input: researchUploadAnswerSchema, kind: z.literal("answerResearchUpload") }),
-  z.object({ input: z.object({ documentId: uuidSchema() }), kind: z.literal("readBrandDocument") }),
+  z.object({
+    input: z.object({ documentId: uuidSchema(), skipUnread: z.boolean().optional() }),
+    kind: z.literal("readBrandDocument"),
+  }),
   z.object({ input: z.object({}), kind: z.literal("endWebPlusBesideStore") }),
   z.object({
     input: z.object({

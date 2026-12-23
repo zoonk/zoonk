@@ -5,13 +5,15 @@
  *
  * `part` keeps only the elements it names, `through` keeps the screen down to that element, and
  * `cut` ends it at its last whole line above that height. `height` is a screen taller than a phone's,
- * for a chat that scrolls on one.
+ * for a chat that scrolls on one, or one short enough to bring its bar up. `moving` keeps the
+ * screen's motion on, for one whose motion shows what it's doing, such as listening.
  *
  * @lintignore Knip's production run doesn't see the capture script that reads this.
  */
 export type ScreenPieceSpec = {
   cut?: number;
   height?: number;
+  moving?: boolean;
   part?: string;
   screen: string;
   through?: string;
@@ -19,7 +21,7 @@ export type ScreenPieceSpec = {
 
 const CERTIFICATE = "[data-slot=certificate-drawing]";
 const LESSON_STAGE = "[data-slot=lesson-stage]";
-/** A result (a lesson finished, a challenge won): its picture, title and numbers, without the bar. */
+/** A result (a lesson finished, a fight won): its picture, title and numbers, without the bar. */
 const RESULT = "[data-slot=stage-object] > *, [data-slot=stage-title], [data-slot=stage-readouts]";
 /** A result or a list whose button sits at the screen's foot ends with its last line above it. */
 const ABOVE_BUTTON = 640;
@@ -44,6 +46,8 @@ export const SCREEN_PIECES = {
   lessonChart: stage("lesson-chart"),
   lessonCustomers: stage("lesson-customers"),
   lessonDialogue: stage("lesson-dialogue"),
+  lessonGuitar: { height: 640, moving: true, screen: "lesson-guitar" },
+  lessonGuitarHold: stage("lesson-guitar-hold"),
   lessonLight: stage("lesson-light"),
   lessonMap: stage("lesson-map"),
   lessonMistake: stage("mistake"),
@@ -57,7 +61,7 @@ export const SCREEN_PIECES = {
   lessonWorked: stage("lesson-worked"),
   level: { cut: ABOVE_BUTTON, screen: "level-result" },
   mapLibrary: { cut: ABOVE_BUTTON, screen: "mind-maps-page" },
-  memory: { screen: "tutor-memory" },
+  memory: { screen: "tutor-memory", through: "[data-slot=page-section]" },
   mockResult: { screen: "mock-result" },
   mockReview: { screen: "mock-review" },
   notebook: { screen: "notebook", through: "[data-slot=mistake-entry]" },

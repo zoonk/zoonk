@@ -11,7 +11,7 @@ msgstr ""
 #: src/brands/review-words.ts
 msgctxt "bW7B87"
 msgid "New"
-msgstr ""
+msgstr "新規"
 
 #: src/brands/follow-button.tsx
 msgctxt "DoRoGn"
@@ -28,7 +28,7 @@ msgstr ""
 #: src/brands/shared-companies-section.tsx
 msgctxt "47FYwb"
 msgid "Cancel"
-msgstr ""
+msgstr "キャンセル"
 
 #. The button that follows a brand.
 #: src/brands/follow-button.tsx
@@ -74,7 +74,7 @@ msgstr ""
 #: src/brands/following-client.tsx
 msgctxt "ng8fsM"
 msgid "Start a goal"
-msgstr ""
+msgstr "目標を始める"
 
 #: src/brands/following-client.tsx
 msgctxt "aPu-Gx"
@@ -122,17 +122,17 @@ msgstr ""
 #: src/brands/review-words.ts
 msgctxt "Do1Pfd"
 msgid "Chapters"
-msgstr ""
+msgstr "章"
 
 #: src/brands/review-words.ts
 msgctxt "GsBRWL"
 msgid "Languages"
-msgstr ""
+msgstr "語学"
 
 #: src/brands/review-words.ts
 msgctxt "iqLF8D"
 msgid "Lessons"
-msgstr ""
+msgstr "レッスン"
 
 #: src/brands/review-words.ts
 #: src/frame/company-links.tsx
@@ -235,7 +235,7 @@ msgstr ""
 #: src/brands/review-words.ts
 msgctxt "onDfe_"
 msgid "Course"
-msgstr ""
+msgstr "コース"
 
 #: src/brands/review-words.ts
 msgctxt "CxkobO"
@@ -260,12 +260,12 @@ msgstr ""
 #: src/brands/review-words.ts
 msgctxt "y1Z3or"
 msgid "Language"
-msgstr ""
+msgstr "言語"
 
 #: src/brands/review-words.ts
 msgctxt "HAlOn1"
 msgid "Name"
-msgstr ""
+msgstr "名前"
 
 #. Where a document comes from, such as a website.
 #: src/brands/review-words.ts
@@ -287,7 +287,7 @@ msgstr ""
 #: src/brands/review-words.ts
 msgctxt "kgOBET"
 msgid "Question"
-msgstr ""
+msgstr "問題"
 
 #. Whether a job is open or closed.
 #: src/brands/review-words.ts
@@ -311,12 +311,12 @@ msgstr ""
 #: src/brands/review-words.ts
 msgctxt "UdtpV7"
 msgid "Topic"
-msgstr ""
+msgstr "トピック"
 
 #: src/brands/review-words.ts
 msgctxt "JkLHGw"
 msgid "Website"
-msgstr ""
+msgstr "ウェブサイト"
 
 #: src/brands/review-words.ts
 msgctxt "uJYdoS"
@@ -362,7 +362,7 @@ msgstr ""
 #: src/brands/review-words.ts
 msgctxt "_g2zOj"
 msgid "Right answer"
-msgstr ""
+msgstr "正解"
 
 #: src/brands/review-words.ts
 msgctxt "PLUzwy"
@@ -412,7 +412,7 @@ msgstr ""
 #: src/brands/review-words.ts
 msgctxt "JfG49w"
 msgid "Open"
-msgstr ""
+msgstr "開く"
 
 #: src/brands/review-words.ts
 msgctxt "WJxyk9"
@@ -467,7 +467,7 @@ msgstr ""
 #: src/brands/reviewed-changes.tsx
 msgctxt "FXibMW"
 msgid "Drawing the pictures"
-msgstr ""
+msgstr "絵を描いています"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "Epw0CD"
@@ -547,7 +547,7 @@ msgstr ""
 #: src/brands/shared-companies-section.tsx
 msgctxt "WhiGBX"
 msgid "Stop sharing"
-msgstr ""
+msgstr "共有を停止"
 
 #: src/brands/shared-companies-section.tsx
 msgctxt "E11diQ"
@@ -584,10 +584,18 @@ msgid "Conversation"
 msgstr "会話"
 
 #: src/challenge/challenge-page.tsx
+msgctxt "2yz8Wb"
+msgid "The Trickster"
+msgstr "トリックスター"
+
 #: src/checkpoint/checkpoint-page.tsx
-msgctxt "9MidH4"
-msgid "Challenge"
-msgstr "チャレンジ"
+#: src/components/learn/not-found-words.tsx
+#: src/session/session-page.tsx
+#: src/today/today-goal-paused.tsx
+#: src/today/today-page.tsx
+msgctxt "zWgbGg"
+msgid "Today"
+msgstr "今日"
 
 #. Over the place a job is in.
 #: src/company/job-client.tsx
@@ -595,17 +603,11 @@ msgctxt "ujaB7H"
 msgid "Where"
 msgstr ""
 
-#. The button on a closed job that shows the company's other jobs.
-#: src/company/job-client.tsx
-msgctxt "Ee4XGh"
-msgid "See open jobs"
-msgstr ""
-
 #. The button that opens a company's own page to apply for a job.
 #: src/company/job-client.tsx
 msgctxt "EWw_tK"
 msgid "Apply"
-msgstr ""
+msgstr "適用する"
 
 #. The button on a company's job that makes a short plan to get ready for it.
 #: src/company/job-client.tsx
@@ -617,12 +619,6 @@ msgstr ""
 #: src/company/job-client.tsx
 msgctxt "x6gKF7"
 msgid "What you’d do"
-msgstr ""
-
-#. In a company's job that no longer takes applications.
-#: src/company/job-client.tsx
-msgctxt "FErtWN"
-msgid "This job is closed."
 msgstr ""
 
 #: src/company/job-plan.tsx
@@ -658,12 +654,24 @@ msgctxt "y0tMWD"
 msgid "{company} can see that you’re preparing."
 msgstr ""
 
+#. In a company's job that no longer takes applications.
+#: src/company/job-plan.tsx
+msgctxt "FErtWN"
+msgid "This job is closed."
+msgstr ""
+
+#. The button on a closed job that shows the company's other jobs.
+#: src/company/job-plan.tsx
+msgctxt "Ee4XGh"
+msgid "See open jobs"
+msgstr ""
+
 #. The button beside “Build my plan”, for a person to correct what we understood of what they want.
 #: src/company/job-understood.tsx
 #: src/company/request-actions.tsx
 msgctxt "An59dM"
 msgid "Fix something"
-msgstr ""
+msgstr "内容を修正する"
 
 #: src/company/job-understood.tsx
 #: src/company/request-actions.tsx
@@ -679,7 +687,7 @@ msgstr "学習計画を作る"
 #: src/company/request-client.tsx
 msgctxt "z0Gr_R"
 msgid "Here’s what we understood"
-msgstr ""
+msgstr "このように理解しました"
 
 #. Over the title of a job.
 #: src/company/job-understood.tsx
@@ -703,6 +711,12 @@ msgstr ""
 #: src/company/lessons-back.tsx
 msgctxt "i5kB6Z"
 msgid "Lessons from {company} are back on {date}"
+msgstr ""
+
+#. When someone pressed one of the things a company suggests, and the company took it away meanwhile.
+#: src/company/problem-start.tsx
+msgctxt "L1B2he"
+msgid "This one isn’t here anymore. Pick another, or write your own."
 msgstr ""
 
 #: src/company/problem-start.tsx
@@ -935,14 +949,6 @@ msgstr "ホームに戻る"
 msgctxt "d12dsY"
 msgid "This page isn’t here"
 msgstr "このページはありません"
-
-#: src/components/learn/not-found-words.tsx
-#: src/session/session-page.tsx
-#: src/today/today-goal-paused.tsx
-#: src/today/today-page.tsx
-msgctxt "zWgbGg"
-msgid "Today"
-msgstr "今日"
 
 #: src/components/learn/upload-request-client.tsx
 msgctxt "Hv1OVQ"
@@ -1345,11 +1351,6 @@ msgid "Your plan starts at this chapter and follows the course from there."
 msgstr "学習計画はこの章から始まり、そこからコースに沿って進みます。"
 
 #: src/onboarding/course-start-screen.tsx
-msgctxt "8s-b4U"
-msgid "How much do you already know?"
-msgstr "どのくらい知っていますか？"
-
-#: src/onboarding/course-start-screen.tsx
 msgctxt "Vkso7b"
 msgid "Your plan follows this course."
 msgstr "学習計画はこのコースに沿って進みます。"
@@ -1404,11 +1405,6 @@ msgctxt "G4ZsrK"
 msgid "Start with your goal"
 msgstr "目標から始める"
 
-#: src/pattern/pattern-page.tsx
-msgctxt "KS_o38"
-msgid "Mistake pattern"
-msgstr "ミスの傾向"
-
 #: src/plan/chapter-page.tsx
 msgctxt "LzFnTo"
 msgid "A chapter of your plan, with its lessons and how far you are."
@@ -1441,11 +1437,6 @@ msgid "Say it again"
 msgstr "もう一度声に出して言う"
 
 #: src/settings/about-you-list.tsx
-msgctxt "T4HBHi"
-msgid "Your answers shape your examples and your buddy."
-msgstr "回答内容によって、例や相棒が変わります。"
-
-#: src/settings/about-you-list.tsx
 #: src/settings/about-you-page.tsx
 #: src/settings/about-you-question-page.tsx
 #: src/settings/settings-layout.tsx
@@ -1466,24 +1457,6 @@ msgstr "回答は、学習で使う例や相棒に反映されます。回答は
 msgctxt "PCSt5T"
 msgid "Preferences"
 msgstr "環境設定"
-
-#. A page inside Settings with the learner's own sentences about how they learn.
-#: src/settings/how-you-learn-page.tsx
-#: src/settings/settings-links.tsx
-msgctxt "MtgfzO"
-msgid "How you learn"
-msgstr "学び方"
-
-#: src/settings/memory-page.tsx
-msgctxt "LCU3Qs"
-msgid "See, correct or delete what Zoonk remembers about you."
-msgstr "Zoonkが覚えている情報を確認、修正、削除できます。"
-
-#: src/settings/memory-page.tsx
-#: src/settings/settings-links.tsx
-msgctxt "dVx3yz"
-msgid "Memory"
-msgstr "メモリ"
 
 #: src/settings/privacy-page.tsx
 msgctxt "s8-igB"
@@ -1525,16 +1498,11 @@ msgctxt "remindersOff"
 msgid "Off"
 msgstr "オフ"
 
-#. Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 10”.
+#. Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 11”.
 #: src/settings/settings-links.tsx
 msgctxt "v9voib"
 msgid "{answered} of {total}"
 msgstr "{answered}/{total}"
-
-#: src/settings/settings-links.tsx
-msgctxt "hH9Oht"
-msgid "{count, plural, one {# saved} other {# saved}}"
-msgstr "{count, plural, other {#件保存済み}}"
 
 #: src/speaking/speaking-page.tsx
 msgctxt "M-d2lK"

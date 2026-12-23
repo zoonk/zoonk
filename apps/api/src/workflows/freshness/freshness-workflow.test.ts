@@ -403,16 +403,11 @@ describe(freshnessWorkflow, () => {
     vi.mocked(findOfficialSources)
       .mockResolvedValueOnce({
         ...TASK,
-        data: { board: null, documents: [document], officialFound: true, searchCalls: 1 },
+        data: { board: null, documents: [document], searchCalls: 1 },
       })
       .mockResolvedValueOnce({
         ...TASK,
-        data: {
-          board: null,
-          documents: [{ ...document, url: mirrorUrl }],
-          officialFound: true,
-          searchCalls: 1,
-        },
+        data: { board: null, documents: [{ ...document, url: mirrorUrl }], searchCalls: 1 },
       });
 
     vi.mocked(fetch).mockImplementation(async (input) =>
@@ -597,11 +592,6 @@ describe(freshnessWorkflow, () => {
 
     expect(generateSourceChangeNotice).not.toHaveBeenCalled();
 
-    const saved = await prisma.examBlueprint.findUniqueOrThrow({ where: { id: blueprint.id } });
-    const edition = examEditionSchema.parse(saved.edition);
-
-    expect(saved.noticeRereadSource).toBe(edition.sourceHash ?? saved.sourceId);
-    expect(saved.noticeRereadSource).toBeTruthy();
     await expect(readFollowerDetails(goal.id)).resolves.toMatchObject(RECOUNTED);
   });
 
@@ -784,7 +774,6 @@ describe(freshnessWorkflow, () => {
             url: nextUrl,
           },
         ],
-        officialFound: true,
         searchCalls: 1,
       },
     });
@@ -893,7 +882,6 @@ describe(freshnessWorkflow, () => {
             url: source.url ?? "",
           },
         ],
-        officialFound: true,
         searchCalls: 1,
       },
     });

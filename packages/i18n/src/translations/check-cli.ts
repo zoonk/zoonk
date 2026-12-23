@@ -1,4 +1,9 @@
 #!/usr/bin/env node
+import { readFile } from "node:fs/promises";
+import { untranslatedResources } from "../native/android-catalogs.ts";
+import { readNativeEnglish } from "../native/english.ts";
+import { generateTranslations } from "../native/generate.ts";
+import { nativeCatalogFiles } from "../native/native-catalog.ts";
 import { readCatalogs } from "./catalogs.ts";
 import { type Notice, type Problem, checkCatalogs } from "./check.ts";
 import { addressOf } from "./groups.ts";
@@ -39,12 +44,6 @@ function describe(problem: Problem) {
     return describeWordings(problem);
   }
 
-  if (problem.kind === "branch") {
-    const { copy, locale, expected } = problem;
-    const actual = copy.native.message.translations[locale] ?? "";
-    return `"${copy.native.message.english}" · ${locale}\n  ${addressOf(copy.native)} reads ${JSON.stringify(actual)}, but the web plural it stands for (${addressOf(copy.web)}) reads ${JSON.stringify(expected)} at ${copy.count}.\n      copy the web's: pnpm i18n:align --from "${addressOf(copy.web)}" --locale ${locale}\n      or, if the app's reads better, change that branch in the web catalog first, then run the same command.`;
-  }
-
   if (problem.kind === "spacing") {
     return `${problem.address} · ${problem.locale} needs a nonbreaking space. Run pnpm --filter @zoonk/i18n i18n:spacing`;
   }
@@ -61,8 +60,55 @@ function describeNotice(notice: Notice) {
   return `"${notice.english}" has senses ${notice.senses.map((sense) => `[${sense}]`).join(", ")} that read the same in every language. Keep them only if the places mean different things.`;
 }
 
+/** The native catalog holds what the apps' English and the web's catalogs say it does. */
+async function staleNativeFiles() {
+  const catalogs = await readCatalogs();
+  const files = await nativeCatalogFiles({ before: catalogs, now: catalogs });
+
+  const checked = await Promise.all(
+    files.map(async ({ content, path }) => {
+      const current = await readFile(path, "utf8").catch(() => "");
+      return current === content ? [] : [path];
+    }),
+  );
+
+  return checked.flat();
+}
+
+/** What an app would show in English in another language. */
+async function untranslated() {
+  const generated = await Promise.all([
+    generateTranslations("apple"),
+    generateTranslations("android"),
+  ]);
+
+  return generated.flatMap(({ missing }) => missing);
+}
+
+function fail(message: string) {
+  process.stderr.write(`${message}\n`);
+  process.exitCode = 1;
+}
+
+const [stale, missing] = await Promise.all([staleNativeFiles(), untranslated()]);
+const resources = untranslatedResources();
+
+if (stale.length > 0) {
+  fail(`The native catalog is out of date. Run pnpm i18n:extract:\n${stale.join("\n")}`);
+}
+
+if (missing.length > 0) {
+  fail(`These show in English. Run pnpm --filter @zoonk/i18n i18n:\n${missing.join("\n")}`);
+}
+
+if (resources.length > 0) {
+  fail(
+    `These Android files hold copy the build doesn't translate. Move it to core/resources/src/main/res/values/strings*.xml:\n${resources.join("\n")}`,
+  );
+}
+
 const [catalogs, englishProblems, polishProblems] = await Promise.all([
-  readCatalogs(),
+  Promise.all([readCatalogs(), readNativeEnglish()]).then((read) => read.flat()),
   checkStaticCopy("en"),
   checkStaticCopy("pl"),
 ]);

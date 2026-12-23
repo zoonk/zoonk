@@ -12,7 +12,7 @@ import {
   readClarifications,
 } from "../../goals/goal-clarifications";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
-import { isUnsafePrompt } from "../../library/identity/course-intent";
+import { isUnsafePrompt } from "../../library/identity/unsafe-prompt";
 import { loadDraftMaterial } from "./_utils/draft-material";
 import { type ExamLookup, type FoundExam, listExamLookups } from "./_utils/exam-facts";
 import { completeDraft, parseStoredUnderstanding } from "./_utils/onboarding-draft";

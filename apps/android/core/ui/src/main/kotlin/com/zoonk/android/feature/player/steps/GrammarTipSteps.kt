@@ -15,8 +15,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
-import com.zoonk.android.feature.pattern.ChangedLine
-import com.zoonk.android.feature.pattern.changedWords
+import com.zoonk.android.feature.language.ChangedLine
+import com.zoonk.android.feature.language.changedWords
 import com.zoonk.android.feature.player.model.GrammarTipStep
 import com.zoonk.android.ui.components.NumberedRows
 import com.zoonk.android.ui.richtext.RichInlineText

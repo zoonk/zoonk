@@ -56,7 +56,6 @@ const NOT_FIXED: Record<string, string> = {
   "Chapter: merging": "Structure fixes rearrange existing rows only.",
   ChapterSource:
     "Which pages a company's answer was written from, picked again when it's written again.",
-  ClipAudit: BOOKKEEPING,
   CodeLanguageDemand: BOOKKEEPING,
   CodeRun: ONE_LEARNERS,
   ContentFix: "The fixes themselves; revert proposes an inverse fix.",
@@ -100,7 +99,6 @@ const NOT_FIXED: Record<string, string> = {
   "MediaAsset: pixels": "A fix stores no image; a wrong screen picture is detached.",
   Member: SIGN_IN,
   MemoryFact: ONE_LEARNERS,
-  MemoryInsight: ONE_LEARNERS,
   Milestone: ONE_LEARNERS,
   "MindMap: a private map": "Private content is one learner's.",
   Mistake: ONE_LEARNERS,

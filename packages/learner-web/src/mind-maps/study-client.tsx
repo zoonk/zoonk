@@ -37,7 +37,7 @@ function StudyVisit({ deck, goalId, lessons, saved, start, view }: StudyProps) {
       }}
       lessons={lessons}
       saved={saved}
-      source={{ goalId, kind: "library", view }}
+      source={{ goalId, view }}
       start={start}
     />
   );

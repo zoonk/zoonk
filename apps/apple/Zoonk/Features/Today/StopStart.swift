@@ -52,7 +52,7 @@ struct StudyBlockPlace: Hashable, Sendable {
 enum StudyDestination: Hashable, Sendable {
   case blockStory(StudyBlockPlace)
   /// The Trickster's intro, before his fight's first question.
-  case challenge(planItemID: String, sessionID: String, blockID: String)
+  case challenge(planItemID: String, sessionID: String)
   case checkpoint(blockID: String, sessionID: String)
   case essay(blockID: String, start: WritingStart?)
   case examChoice
@@ -77,9 +77,7 @@ extension StudyDestination {
     case .StudyBlockOpeningEssay(let essay):
       self = .essay(blockID: essay.blockId, start: nil)
     case .StudyBlockOpeningChallenge(let challenge):
-      self = .challenge(
-        planItemID: challenge.planItemId, sessionID: challenge.sessionId,
-        blockID: challenge.blockId)
+      self = .challenge(planItemID: challenge.planItemId, sessionID: challenge.sessionId)
     case .StudyBlockOpeningCheckpoint(let checkpoint):
       self = .checkpoint(blockID: checkpoint.blockId, sessionID: checkpoint.sessionId)
     case .StudyBlockOpeningMock(let mock):
@@ -89,7 +87,7 @@ extension StudyDestination {
         session.blockId.map { .questionBlock(blockID: $0, sessionID: session.sessionId) } ?? .today
     case .StudyBlockOpeningMistakesPractice(let practice):
       self = .mistakesPractice(blockID: practice.blockId)
-    case .StudyBlockOpeningChanged, .StudyBlockOpeningPattern, .StudyBlockOpeningToday,
+    case .StudyBlockOpeningChanged, .StudyBlockOpeningToday,
       .StudyBlockOpeningUnknown, .StudyBlockOpeningUnwrittenLesson:
       self = .today
     }

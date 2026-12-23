@@ -120,7 +120,7 @@ function useCompleteTitle(unclaimed: PlanCertificates["unclaimed"]): string {
   if (unclaimed.length === 1 && only?.courseLevel) {
     return t({
       description:
-        "A Plan suggestion's title once every lesson and challenge of a course level is done, such as “Beginner complete”, before the plan's end",
+        "A Plan suggestion's title once every lesson and Trickster fight of a course level is done, such as “Beginner complete”, before the plan's end",
       message: "{level} complete",
       values: { level: levelName(only.courseLevel) },
     });
@@ -128,7 +128,7 @@ function useCompleteTitle(unclaimed: PlanCertificates["unclaimed"]): string {
 
   return t({
     description:
-      "A Plan suggestion's title once every lesson and challenge of the course is done, while the exam's practice tests are still ahead",
+      "A Plan suggestion's title once every lesson and Trickster fight of the course is done, while the exam's practice tests are still ahead",
     message: "Course complete",
   });
 }

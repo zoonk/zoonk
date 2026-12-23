@@ -12,8 +12,11 @@ import {
   selectorsOf,
   walk,
 } from "./elements.ts";
-import { MAIN_OF_ONE, type Shape } from "./messages.ts";
+import { type Shape } from "./messages.ts";
 import { withTagsOf } from "./tags.ts";
+
+/** The number a plural's `one` exists for. */
+const MAIN_OF_ONE = "=1";
 
 function nameEdit({
   message,
@@ -114,7 +117,7 @@ function withoutExact({
 
   const edits: Edit[] = [];
 
-  /** Mirrors `wordingForOne` in messages.ts: what the category 1 falls in shows once `=1` is gone. */
+  /** What the category 1 falls in shows once `=1` is gone. */
   function keepOne(plural: PluralElement) {
     const exactOne = plural.options[MAIN_OF_ONE];
     const other = plural.options.other?.location;

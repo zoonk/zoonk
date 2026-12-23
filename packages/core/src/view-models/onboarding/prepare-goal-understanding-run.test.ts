@@ -120,11 +120,11 @@ describe(prepareGoalUnderstandingRun, () => {
   it("needs no run when the same words were understood today, or the draft already is", async () => {
     const user = await userFixture();
     mockSession(user.id);
-    const prompt = `play the violin ${randomUUID()}`;
+    const prompt = `play the bagpipes ${randomUUID()}`;
 
     await goalUnderstandingFixture({
       goal: prompt,
-      result: { instrument: "violin", route: "instrument" },
+      result: { instrument: "bagpipes", route: "instrument" },
       userId: user.id,
     });
 
@@ -140,7 +140,7 @@ describe(prepareGoalUnderstandingRun, () => {
 
     expect(fromCache.status === "understood" && fromCache.draft).toMatchObject({
       status: "understood",
-      understanding: { instrument: "violin", status: "instrument" },
+      understanding: { instrument: "bagpipes", status: "instrument" },
     });
 
     expect(alreadyUnderstood.status).toBe("understood");

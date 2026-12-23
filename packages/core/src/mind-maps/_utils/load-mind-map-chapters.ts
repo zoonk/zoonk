@@ -1,6 +1,7 @@
 import "server-only";
 import { type GenerationStatus, type Goal, prisma, sql } from "@zoonk/db";
 import { chapterLessonStats } from "./chapter-lesson-stats";
+import { drawableChapter } from "./drawable-chapter";
 import { resolveChapterRun } from "./drawing-run";
 import { type MindMapRow } from "./mind-map-view";
 import { mindMapScopeChapters } from "./scope-chapters";
@@ -28,7 +29,7 @@ type MindMapChapterRow = {
 };
 
 export type MindMapChapterFacts = {
-  /** Outside a language, with a lesson written or still to write. */
+  /** Outside a language or an instrument, with a lesson written or still to write. */
   canHaveMap: boolean;
   claimed: boolean;
   chapterId: string;
@@ -78,7 +79,7 @@ function readChapterRows({
         pc.chapter_id AS "chapterId",
         pc.position AS "position",
         c.title,
-        g.kind <> 'language' AND c.target_language IS NULL
+        ${drawableChapter}
           AND (stats.written OR stats.to_write > 0) AS "canHaveMap",
         EXISTS (
           SELECT 1 FROM usage_records u

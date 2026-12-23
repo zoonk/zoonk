@@ -38,6 +38,7 @@ function getProfileData(input: LearningProfileUpdateInput) {
     ...(input.homeCountry !== undefined && { homeCountry: input.homeCountry }),
     ...(input.activeGoalId !== undefined && { activeGoalId: input.activeGoalId }),
     ...(input.soundsEnabled !== undefined && { soundsEnabled: input.soundsEnabled }),
+    ...(input.leftHanded !== undefined && { leftHanded: input.leftHanded }),
     ...(input.shareUsageData !== undefined && { shareUsageData: input.shareUsageData }),
     ...getBuddyData(input.buddy),
     ...(input.buddyGlasses !== undefined && { buddyGlasses: input.buddyGlasses }),
@@ -53,6 +54,7 @@ const UNSAVED_PROFILE = {
   buddyKind: null,
   buddyName: null,
   homeCountry: null,
+  leftHanded: false,
   shareUsageData: null,
   soundsEnabled: true,
 } satisfies { [Field in keyof ProfileData]-?: ProfileData[Field] | null };

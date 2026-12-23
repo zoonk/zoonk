@@ -1,6 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { type CodeCheckResult, scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
+import { type CodeCheckResult, type TaskCodeChecks } from "@/lib/types";
 import { checkLearnerQuotes } from "@zoonk/ai/tasks/language/_utils/learner-quotes";
 import {
   type ConversationTurn,
@@ -68,7 +67,6 @@ function checkFeedback({
 
   return {
     criteria: [...new Set(failed.map((check) => check.criterion))],
-    judgedOutput: output,
     passed: checks.length - failed.length,
     problems: failed.map((check) => check.problem),
     total: checks.length,
@@ -89,12 +87,4 @@ export const checkConversationFeedbackOutput: TaskCodeChecks = ({ output, testCa
     planted: testCase.expected as string[],
     repeated: testCase.id === "en-a2-repeat",
     turns: getTurns(testCase.userInput),
-  });
-
-export const scoreConversationFeedback: TaskScorer = ({ criteria, output, testCase }) =>
-  scoreWithCodeChecks({
-    check: (value) => checkConversationFeedbackOutput({ output: value, testCase }),
-    criteria,
-    output,
-    testCase,
   });

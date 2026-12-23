@@ -6,6 +6,7 @@ import { type UsageDecision } from "../../entitlements/contract";
 import { saveDraftReadingScript } from "../../language/reading-script/set-reading-script";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { findCountryExamId } from "../../library/exams/exam-country";
+import { type InstrumentId } from "../../library/instruments/play-contract";
 import { fromIsoDate } from "../../plans/path/plan-date";
 import { type CourseStart } from "../course-start-details";
 import { type GoalReading, resolveNewGoalReading } from "../goal-breadth";
@@ -13,9 +14,9 @@ import { type GoalCreateInput, type GoalDraft, withoutCoreDetails } from "../goa
 import { getNewTargetLanguage, resolveNewGoalExamName } from "../goal-exam-name";
 import { resolveNewGoalLanguageFocus } from "../goal-language-focus";
 import { oweGoalPreparation } from "../goal-preparation";
+import { NO_PLACEMENT } from "../instrument-level";
 import { findAutomatedTestPlanId } from "./automated-test-plan";
 import { type CardPlace, findCardGoal } from "./card-goal";
-import { getCourseGoalIds } from "./find-course-goal";
 import { getCountryDetails, resolveNewGoalCountry } from "./goal-content-country";
 import { defaultDisplayName } from "./goal-display-name";
 import { saveMetadataInTransaction } from "./goal-metadata";
@@ -26,12 +27,14 @@ import { findPayingCompany } from "./paying-company";
 import { resolveReadyOpening } from "./ready-opening";
 import { setActiveGoal } from "./set-active-goal";
 import { startStudyGoal } from "./start-study-goal";
+import { findStartedGoal, settleOpenedCard } from "./started-goal";
 
 export type CourseGoalOrigin = {
   audience?: Goal["audience"];
   country: string | null;
   details: CourseStart;
   courseId: string;
+  instrument?: InstrumentId;
   sourceCourseId?: string;
 };
 
@@ -96,6 +99,12 @@ export async function insertGoalWithPlan(tx: TransactionClient, goal: GoalInsert
   await oweGoalPreparation(tx, { goalId: goal.id, userId: goal.userId });
 }
 
+function toCourseStartDetails(courseStart: CourseGoalOrigin | undefined) {
+  return (
+    courseStart && { courseStart: courseStart.details, ...(courseStart.instrument && NO_PLACEMENT) }
+  );
+}
+
 /** Owes no preparation, for a seeded goal, which is written as already prepared. */
 export async function insertGoalRecords(
   tx: TransactionClient,
@@ -150,7 +159,7 @@ export async function insertGoalRecords(
       ...(breadth && { breadth }),
       ...exam,
       ...(await resolveNewGoalLanguageFocus(reading)),
-      ...(courseStart && { courseStart: courseStart.details }),
+      ...toCourseStartDetails(courseStart),
     },
     kind: draft.kind,
     language: draft.language,
@@ -252,32 +261,21 @@ export async function createGoal(record: NewGoalRecord): Promise<CreateGoalResul
   return writeLearnerChange<CreateGoalResult>(
     { ...(pauseGoalId && { goalIds: [pauseGoalId], planInputs: true }), userId },
     async (transaction) => {
-      if (record.sourcePlanId) {
-        const copy = await transaction.goal.findFirst({
-          select: { id: true },
-          where: { organizationId, sourcePlanId: record.sourcePlanId, status: "active", userId },
-        });
+      const started = await findStartedGoal(transaction, record);
 
-        if (copy) {
-          const result = { goalId: copy.id, status: "existing" } as const;
+      if (started) {
+        const result = { goalId: started.goalId, status: "existing" } as const;
 
-          const opened = await setActiveGoal(transaction, {
-            activeGoalId: copy.id,
+        const opened =
+          started.opens &&
+          (await setActiveGoal(transaction, {
+            activeGoalId: started.goalId,
             organizationId,
             userId,
-          });
+          }));
 
-          return opened ? result : unchanged(result);
-        }
-      }
-
-      if (record.courseStart) {
-        const goals = await getCourseGoalIds(transaction, { organizationId, userId });
-        const existing = goals.get(record.courseStart.courseId);
-
-        if (existing) {
-          return unchanged({ goalId: existing, status: "existing" });
-        }
+        const settled = record.card && (await settleOpenedCard(transaction, record.card, userId));
+        return opened || settled ? result : unchanged(result);
       }
 
       const found = await findCardGoal(transaction, {

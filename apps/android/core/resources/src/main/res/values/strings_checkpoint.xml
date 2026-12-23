@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="checkpoint_trickster">The Trickster</string>
-    <string name="checkpoint_weekly">Challenge</string>
     <string name="checkpoint_every_answered">Every question is answered.</string>
     <string name="checkpoint_shield">The Trickster’s shield</string>
     <!-- The shield's plates broken so far (%1$d), out of all of them (%2$d). -->
@@ -20,12 +19,10 @@
         <item quantity="other">%d right to win</item>
     </plurals>
     <string name="checkpoint_winning">Winning</string>
-    <string name="checkpoint_finishing">Finishing</string>
-    <!-- %1$s is the Brain Power the challenge gives, like 30. -->
+    <!-- %1$s is the Brain Power the fight gives, like 30. -->
     <string name="checkpoint_prize">+%1$s</string>
     <string name="checkpoint_removed_title">The questions were removed</string>
-    <string name="checkpoint_removed_detail">You hadn’t answered any yet, so this challenge isn’t scored. Nothing is lost.</string>
-    <string name="checkpoint_weekly_done">Challenge done</string>
+    <string name="checkpoint_removed_detail">You hadn’t answered any yet, so this one isn’t scored. Nothing is lost.</string>
     <string name="checkpoint_beat">You beat the Trickster!</string>
     <!-- Title after a quiz duel the learner didn't win against a character called the Trickster. -->
     <string name="checkpoint_trickster_won">The Trickster won this one</string>

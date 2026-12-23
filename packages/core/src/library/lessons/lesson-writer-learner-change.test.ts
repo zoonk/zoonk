@@ -117,13 +117,13 @@ function write({
   return stageLessonVersion({ ...input, replaces: stale ? 0 : 1 });
 }
 
-async function sourceVersion(planId: string) {
+async function inputVersion(planId: string) {
   const plan = await prisma.plan.findUniqueOrThrow({ where: { id: planId } });
-  return plan.sourceVersion;
+  return plan.inputVersion;
 }
 
 async function unchanged(context: Awaited<ReturnType<typeof fixture>>) {
-  await expect(sourceVersion(context.plan.id)).resolves.toBe(0);
+  await expect(inputVersion(context.plan.id)).resolves.toBe(0);
 
   await expect(
     prisma.lesson.findUniqueOrThrow({ where: { id: context.lesson.id } }),
@@ -144,7 +144,7 @@ async function unchanged(context: Awaited<ReturnType<typeof fixture>>) {
 
 describe("lesson writer plan marks", () => {
   it.each(WRITERS)(
-    "%s marks each dependent plan and owner once, including guests",
+    "%s changes the plans reading the lesson, guests' included, only when it takes the lesson away",
     async (writer) => {
       const context = await fixture(writer);
       const [guest, outsider] = await Promise.all([userFixture(), userFixture()]);
@@ -157,18 +157,14 @@ describe("lesson writer plan marks", () => {
       ]);
 
       await expect(write({ ...context, writer })).resolves.not.toBeNull();
-      await expect(sourceVersion(context.plan.id)).resolves.toBe(1);
-      await expect(sourceVersion(second.plan.id)).resolves.toBe(1);
-      await expect(sourceVersion(guestPlan.plan.id)).resolves.toBe(1);
-      await expect(sourceVersion(unrelated.plan.id)).resolves.toBe(0);
 
-      await Promise.all(
-        [context.plan, second.plan, guestPlan.plan].map((plan) =>
-          expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-            inputVersion: plan.inputVersion + Number(writer === "holdback"),
-          }),
+      const marks = writer === "holdback" ? 1 : 0;
+
+      await expect(
+        Promise.all(
+          [context, second, guestPlan, unrelated].map(({ plan }) => inputVersion(plan.id)),
         ),
-      );
+      ).resolves.toStrictEqual([marks, marks, marks, 0]);
 
       await expect(
         prisma.planItem.findUnique({ where: { id: context.item.id } }),
@@ -212,7 +208,7 @@ describe("lesson writer plan marks", () => {
     await unchanged(context);
   });
 
-  it.each(WRITERS)("%s takes plan locks first and rolls back a lost race", async (writer) => {
+  it.each(WRITERS)("%s changes nothing when it loses a race for the lesson", async (writer) => {
     const context = await fixture(writer);
     const locked = Promise.withResolvers<number>();
     const resume = Promise.withResolvers<null>();
@@ -238,7 +234,10 @@ describe("lesson writer plan marks", () => {
     const attempt = write({ ...context, writer });
 
     try {
-      await waitForBlockedStatement(pid, /FROM plans AS plan[\s\S]*FOR UPDATE/u);
+      await waitForBlockedStatement(
+        pid,
+        writer === "holdback" ? /FROM plans AS plan[\s\S]*FOR UPDATE/u : /FROM library_lessons/u,
+      );
     } finally {
       resume.resolve(null);
       const outcomes = await Promise.allSettled([first, attempt]);
@@ -252,10 +251,7 @@ describe("lesson writer plan marks", () => {
 
     await expect(
       prisma.plan.findUniqueOrThrow({ where: { id: context.plan.id } }),
-    ).resolves.toMatchObject({
-      inputVersion: context.plan.inputVersion + 1,
-      sourceVersion: context.plan.sourceVersion,
-    });
+    ).resolves.toMatchObject({ inputVersion: context.plan.inputVersion + 1 });
 
     await expect(prisma.step.count({ where: { lessonId: context.lesson.id } })).resolves.toBe(1);
 

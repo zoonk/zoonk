@@ -1,5 +1,5 @@
 import { memoryCategorySchema, memorySourceSchema } from "@zoonk/core/memory/memory-contract";
-import { MemoryFactStatus, MemoryInsightKind, MemoryInsightStatus, MemoryOrigin } from "@zoonk/db";
+import { MemoryFactStatus, MemoryOrigin } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
@@ -64,6 +64,17 @@ export const memoryChangeReversalSchema = z
   })
   .meta({ id: "MemoryChangeReversal" });
 
+export const memoryInsightSchema = z
+  .object({
+    createdAt: z.iso.datetime(),
+    goalId: uuidSchema().nullable(),
+    id: uuidSchema(),
+    kind: z.enum(["tip"]),
+    message: z.string(),
+    status: z.enum(["pending", "accepted", "dismissed"]),
+  })
+  .meta({ id: "MemoryInsight" });
+
 export const memoryExportSchema = z
   .object({
     enabled: z.boolean(),
@@ -82,33 +93,7 @@ export const memoryExportSchema = z
           .meta({ description: "The fact that replaced this one" }),
       }),
     ),
-    insights: z.array(
-      z.object({
-        createdAt: z.iso.datetime(),
-        id: uuidSchema(),
-        kind: z.enum(MemoryInsightKind),
-        message: z.string(),
-        status: z.enum(MemoryInsightStatus),
-      }),
-    ),
+    // Always empty: apps built from v2.13.0 read it.
+    insights: z.array(memoryInsightSchema.omit({ goalId: true })),
   })
   .meta({ id: "MemoryExport" });
-
-export const memoryInsightSchema = z
-  .object({
-    createdAt: z.iso.datetime(),
-    goalId: uuidSchema().nullable(),
-    id: uuidSchema(),
-    kind: z.enum(["tip"]).meta({ description: "A study tip" }),
-    message: z.string().meta({ description: "One or two sentences in the learner's language" }),
-    status: z.enum(MemoryInsightStatus),
-  })
-  .meta({ id: "MemoryInsight" });
-
-export const currentMemoryInsightResponseSchema = z
-  .object({ insight: memoryInsightSchema.nullable() })
-  .meta({ id: "CurrentMemoryInsight" });
-
-export const memoryInsightResultSchema = z
-  .object({ insight: memoryInsightSchema })
-  .meta({ id: "MemoryInsightResult" });

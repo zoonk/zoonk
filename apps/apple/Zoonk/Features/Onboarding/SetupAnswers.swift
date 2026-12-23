@@ -70,6 +70,12 @@ struct SetupAnswers: Equatable, Sendable {
     steps.filter { !Self.isCovered($0, by: queue.answers) }
   }
 
+  /// The steps behind the learner that they answered this visit: what an earlier one settled isn't in
+  /// the count this visit told them.
+  var answeredThisVisit: [Step] {
+    history.filter { queue.given[$0] != nil }
+  }
+
   /// A gate waits while any answer before it is on its way, except while a refusal holds them:
   /// the refused question shows, since nothing goes out until it's answered again.
   var waitsForAnswers: Bool {

@@ -127,6 +127,7 @@ export function plansFromCourseOutline({
   courseFormat,
   courseId,
   examGraph,
+  instrument = null,
   outlineStatus,
 }: {
   chapterId: string | null;
@@ -134,10 +135,16 @@ export function plansFromCourseOutline({
   courseFormat: CourseFormat;
   courseId: string;
   examGraph: PlanGraph | null;
+  /** Its course is written whole, all of it for beginners. */
+  instrument?: string | null;
   outlineStatus: GenerationStatus | null;
 }): boolean {
   if (chapterId) {
     return true;
+  }
+
+  if (instrument) {
+    return chapters.length > 0 && isSettledOutline({ chapters, outlineStatus });
   }
 
   return examGraph

@@ -14,8 +14,9 @@ import {
   getSourceCacheTag,
   siteTag,
 } from "../../cache/tags";
-import { lockPlanBlueprintWrite, lockPlanSourceWrite } from "../../library/_utils/plan-input-write";
+import { markReadingPlansChanged } from "../../learner/_utils/mark-learner-changed";
 import { getChapterCacheTags } from "../../library/chapters/chapter-cache-tags";
+import { lockSourceBlueprint } from "../../plans/_utils/plan-source-publication";
 import { type StoredChange } from "../contract";
 import { lockExamWordCorrections } from "../handlers/exam-words";
 import { type FixContext } from "../handlers/fix-handler";
@@ -100,59 +101,38 @@ export async function lockFixRows(
   }
 }
 
+const TAKES_LESSONS_AWAY = new Set(["archive", "restore"]);
+
+/**
+ * An exam's wordings and shared graphs change with its learners' plans, and a company's archived
+ * lesson leaves the plans reading it, so those lock before the fix's own rows.
+ */
 export async function lockFixPlans(
   tx: TransactionClient,
   changes: readonly StoredChange[],
 ): Promise<void> {
-  const roots = changes.map((change) => findStoredHandler(change).planRoots(change));
-  const courseIds = [...new Set(roots.flatMap((root) => root.courseIds ?? []))];
-  const itemIds = [...new Set(roots.flatMap((root) => root.itemIds ?? []))];
-  const chapterIds = [...new Set(roots.flatMap((root) => root.chapterIds ?? []))];
-  const lessonIds = [...new Set(roots.flatMap((root) => root.lessonIds ?? []))];
+  const [blueprintId] = changes.flatMap(
+    (change) => findStoredHandler(change).planRoots(change).blueprintIds ?? [],
+  );
 
-  const skillIds = roots.flatMap((root) => root.skillIds ?? []);
-  const blueprintIds = roots.flatMap((root) => root.blueprintIds ?? []);
+  const archived = changes
+    .filter(({ op }) => TAKES_LESSONS_AWAY.has(op))
+    .map((change) => findStoredHandler(change).planRoots(change));
 
-  if (
-    courseIds.length === 0 &&
-    itemIds.length === 0 &&
-    chapterIds.length === 0 &&
-    lessonIds.length === 0 &&
-    skillIds.length === 0 &&
-    blueprintIds.length === 0
-  ) {
-    return;
+  if (archived.length > 0) {
+    await markReadingPlansChanged(tx, {
+      lessonIds: archived.flatMap(({ lessonIds = [] }) => lessonIds),
+      skillIds: archived.flatMap(({ skillIds = [] }) => skillIds),
+    });
   }
-
-  const items =
-    itemIds.length > 0
-      ? await tx.item.findMany({
-          select: { examBlueprintId: true, skillId: true },
-          where: { id: { in: itemIds } },
-        })
-      : [];
-
-  const [blueprintId] = blueprintIds;
 
   if (blueprintId && changes.every((change) => change.model === "ExamBlueprintWords")) {
     await lockExamWordCorrections(tx, blueprintId, changes);
-    return;
   }
 
   if (blueprintId && changes.every((change) => change.model === "ExamSkillGraph")) {
-    await lockPlanBlueprintWrite(tx, blueprintId);
-    return;
+    await lockSourceBlueprint(tx, blueprintId);
   }
-
-  await lockPlanSourceWrite(tx, {
-    blueprintIds: [
-      ...new Set([...blueprintIds, ...items.flatMap((item) => item.examBlueprintId ?? [])]),
-    ],
-    chapterIds,
-    courseIds,
-    lessonIds,
-    skillIds: [...new Set([...skillIds, ...items.map((item) => item.skillId)])],
-  });
 }
 
 /**

@@ -152,7 +152,7 @@ describe("concurrent prerequisite writes with new endpoints", () => {
       try {
         await waitForBlockedStatement(
           pid,
-          /(?:skill_prerequisites|FROM skills[\s\S]*FOR UPDATE)/u,
+          /(?:skill_prerequisites|FROM skills[\s\S]*FOR NO KEY UPDATE)/u,
           2,
         );
       } finally {

@@ -6,7 +6,6 @@ import { getExamBlueprintCacheTag } from "../../cache/tags";
 import { formatExamName } from "../../exams/exam-name";
 import { lockSourceBlueprint } from "../../plans/_utils/plan-source-publication";
 import { type ExamStructure, examStructureSchema } from "./blueprint-contract";
-import { requireExamWording } from "./words/exam-publication";
 
 const RETRY_AFTER_DAYS = 30;
 
@@ -48,26 +47,21 @@ export async function findChoiceOptionsLookup({
 
 /** Internal workflow bridge: the blueprint must come from the research run that requested the lookup. */
 export async function recordChoiceOptions({
-  deferred,
   board,
-  edition,
   examBlueprintId,
   now = new Date(),
   options,
   source,
 }: {
-  deferred?: string[];
   board: string | null;
-  edition: string | null;
   examBlueprintId: string;
   now?: Date;
   options: number | null;
-  source: { title: string | null; url: string } | null;
+  source: { url: string } | null;
 }): Promise<void> {
   const pastOptions: NonNullable<ExamStructure["pastOptions"]> = {
     board: options === null ? null : board,
     checkedAt: now.toISOString(),
-    edition: options === null ? null : edition,
     options,
     source: options === null ? null : source,
   };
@@ -81,8 +75,6 @@ export async function recordChoiceOptions({
       updated_at = ${now}
     WHERE id = ${examBlueprintId}::uuid
   `;
-
-    await requireExamWording(tx, examBlueprintId, { deferred, published: true });
   });
 
   revalidateCourseContent([getExamBlueprintCacheTag(examBlueprintId)]);

@@ -19,7 +19,6 @@ import { TaskStudyBlockSkipMenu } from "../session/study-block-skip-menu";
 import { useCheckpointScreen } from "./checkpoint-context";
 import { NoVerdictStep } from "./checkpoint-empty";
 import { CheckpointFrame, useCheckpointError } from "./checkpoint-frame";
-import { useChallengeName } from "./checkpoint-labels";
 import { CheckpointOptions } from "./checkpoint-options";
 import { useDuelAside } from "./duel-aside";
 import { DuelBand, DuelDecisionLine } from "./duel-band";
@@ -27,7 +26,7 @@ import { getAnswerBeat, getShieldCracks } from "./duel-ending";
 import { loadDuelShowdown } from "./load-duel-showdown";
 import { TricksterArt } from "./trickster-art";
 import { TricksterShield } from "./trickster-shield";
-import { useDuelCount, useDuelQuestions, useIsDuel } from "./use-duel-count";
+import { useDuelCount, useDuelQuestions } from "./use-duel-count";
 
 const PERCENT = 100;
 
@@ -192,25 +191,19 @@ function DuelBar() {
 /** A pick answers with `select`; a check with the duel's hit or block, or a plain right or miss. */
 function useDuelFeel(): AnswerFeel {
   const { duel, soundsEnabled } = useCheckpointScreen();
-  const isDuel = useIsDuel();
   const { feedback } = duel.state;
   const silent = !soundsEnabled;
 
   useEffect(() => {
-    preloadSounds(
-      isDuel
-        ? ["select", "crack", "knock", "shatter", "encore"]
-        : ["select", "right", "miss", "done"],
-    );
+    preloadSounds(["select", "crack", "knock", "shatter", "encore"]);
+    void loadDuelShowdown().catch(() => null);
+  }, []);
 
-    if (isDuel) {
-      void loadDuelShowdown().catch(() => null);
-    }
-  }, [isDuel]);
-
-  const plain = feedback?.isCorrect ? "right" : "miss";
-  const beat = feedback && isDuel ? getAnswerBeat(feedback.isCorrect).sound : plain;
-  useCheckSound({ check: feedback, silent, sound: beat });
+  useCheckSound({
+    check: feedback,
+    silent,
+    sound: getAnswerBeat(feedback?.isCorrect ?? false).sound,
+  });
 
   return useMemo(
     () => ({ arrives: true, onPick: () => playSound("select", { silent }) }),
@@ -220,10 +213,9 @@ function useDuelFeel(): AnswerFeel {
 
 function DuelOver() {
   const t = useExtracted();
-  const isDuel = useIsDuel();
   const { broken, decision, plates } = useDuelCount();
 
-  if (!isDuel || !decision) {
+  if (!decision) {
     return (
       <p className="text-foreground text-reading leading-6" role="status">
         {t("Every question is answered.")}
@@ -245,12 +237,9 @@ function DuelOver() {
 
 export function CheckpointDuelView() {
   const t = useExtracted();
-  const { checkpoint } = useCheckpointScreen();
   const { position, question, score, segments, total } = useDuelQuestions();
   const { beat, broken, chances, decision, misses, plates } = useDuelCount();
   const aside = useDuelAside();
-  const name = useChallengeName(checkpoint);
-  const isDuel = useIsDuel();
   const empty = total === 0;
   const current = Math.min(position + 1, total);
   const label = t("Question {current, number} of {total, number}", { current, total });
@@ -277,16 +266,14 @@ export function CheckpointDuelView() {
     </>
   );
 
-  const progress = isDuel ? { bar: shieldThenQuestions } : { label, segments, value };
-
   return (
     <AnswerFeelContext value={feel}>
       <CheckpointFrame
         aside={empty ? null : aside}
         bar={<DuelBar />}
         headerEnd={<TaskStudyBlockSkipMenu canSkip={score.answered === 0} />}
-        headerTitle={<TaskHeaderTitle spoken={isDuel} title={name} />}
-        progress={empty ? undefined : progress}
+        headerTitle={<TaskHeaderTitle spoken title={t("The Trickster")} />}
+        progress={empty ? undefined : { bar: shieldThenQuestions }}
       >
         {question && <DuelRecording question={question} />}
         {question && <QuestionCard key={question.itemId} question={question} />}

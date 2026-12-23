@@ -225,7 +225,6 @@ function pastLookups(name: Namer): Rewrites<ExamStructure> {
   });
 
   return {
-    pastOptions: (past) => rewrite(past, { edition: caption, source }),
     pastQuestions: (past) => ({
       ...rewrite(past, { edition: caption, source }),
       subjects: past.subjects.map((counted) => ({ ...counted, name: subject(counted.name) })),

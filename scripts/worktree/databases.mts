@@ -155,23 +155,19 @@ export async function requireDevelopmentDatabase(worktree: string): Promise<URL 
   return url;
 }
 
-/** Each database is managed on its own server; `source` names the primary checkout's database for cleanup. */
 export function markDatabase({
   database,
   ready,
-  source,
   worktree,
 }: {
   database: CheckoutDatabase;
   ready: boolean;
-  source: URL;
   worktree: string;
 }): Promise<string> {
   const metadata = JSON.stringify({
     observedAt: Date.now(),
     owner: "zoonk-worktree-v1",
     ready,
-    source: source.pathname,
     worktree,
   });
 
@@ -190,12 +186,10 @@ export function markDatabase({
 async function prepareDatabase({
   database,
   isolated,
-  source,
   worktree,
 }: {
   database: CheckoutDatabase;
   isolated: boolean;
-  source: URL;
   worktree: string;
 }): Promise<CheckoutDatabase> {
   const name = databaseName(database);
@@ -212,7 +206,7 @@ async function prepareDatabase({
 
   if (state === "true") {
     // A fresh mark keeps a cleanup that found this worktree missing from dropping its copies.
-    await markDatabase({ database, ready: true, source, worktree });
+    await markDatabase({ database, ready: true, worktree });
     return database;
   }
 
@@ -226,7 +220,7 @@ async function prepareDatabase({
   }
 
   await query({ source: database.url, sql: `CREATE DATABASE "${name}" TEMPLATE template0` });
-  await markDatabase({ database, ready: false, source, worktree });
+  await markDatabase({ database, ready: false, worktree });
   return { ...database, fresh: true, markReady: true, seed: true };
 }
 
@@ -301,7 +295,6 @@ export async function prepareDatabases({
       prepareDatabase({
         database: { fresh: false, markReady: false, mode, seed: false, url: urls[mode] },
         isolated,
-        source,
         worktree,
       }),
     ),

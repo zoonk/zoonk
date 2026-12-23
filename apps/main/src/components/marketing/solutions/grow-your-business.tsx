@@ -112,7 +112,7 @@ export async function getGrowYourBusinessSolution(): Promise<SolutionContent> {
   ]);
 
   return {
-    also: ["mistake-review", "spaced-review", "study-reminders", "challenges"],
+    also: ["mistake-review", "spaced-review", "study-reminders", "trickster"],
     closing: t.rich({
       description:
         "The Grow your business page's last question, over the box where a visitor types their goal. <em> marks the part on its own line.",

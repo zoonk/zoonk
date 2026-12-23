@@ -6,7 +6,6 @@ import { lang } from "next/root-params";
 import { type FeaturePageContent } from "./feature-page";
 import { getMarketingHeroes } from "./marketing-heroes";
 import { getCertificatesPage } from "./pages/certificates";
-import { getChallengesPage } from "./pages/challenges";
 import { getConversationPracticePage } from "./pages/conversation-practice";
 import { getHandsOnPracticePage } from "./pages/hands-on-practice";
 import { getMindMapsPage } from "./pages/mind-maps";
@@ -18,12 +17,12 @@ import { getSkipWhatYouKnowPage } from "./pages/skip-what-you-know";
 import { getSpacedReviewPage } from "./pages/spaced-review";
 import { getStudyPlanPage } from "./pages/study-plan";
 import { getStudyRemindersPage } from "./pages/study-reminders";
+import { getTricksterPage } from "./pages/trickster";
 import { getWritingFeedbackPage } from "./pages/writing-feedback";
 import { getYourOwnMaterialPage } from "./pages/your-own-material";
 
 export const FEATURE_CONTENT: Readonly<Record<FeatureSlug, () => Promise<FeaturePageContent>>> = {
   certificates: getCertificatesPage,
-  challenges: getChallengesPage,
   "conversation-practice": getConversationPracticePage,
   "hands-on-practice": getHandsOnPracticePage,
   "mind-maps": getMindMapsPage,
@@ -35,6 +34,7 @@ export const FEATURE_CONTENT: Readonly<Record<FeatureSlug, () => Promise<Feature
   "spaced-review": getSpacedReviewPage,
   "study-plan": getStudyPlanPage,
   "study-reminders": getStudyRemindersPage,
+  trickster: getTricksterPage,
   "writing-feedback": getWritingFeedbackPage,
   "your-own-material": getYourOwnMaterialPage,
 };

@@ -74,7 +74,7 @@ msgstr ""
 #: src/app/[host]/[lang]/dashboard/jobs/page.tsx
 msgctxt "1A8Z_l"
 msgid "Check again"
-msgstr ""
+msgstr "Sprawdź ponownie"
 
 #: src/app/[host]/[lang]/dashboard/changes/page.tsx
 msgctxt "xktYmj"
@@ -107,7 +107,7 @@ msgstr ""
 #: src/components/dashboard/dashboard-pages.ts
 msgctxt "R85gsW"
 msgid "Courses"
-msgstr ""
+msgstr "Kursy"
 
 #: src/app/[host]/[lang]/dashboard/courses/new/page.tsx
 #: src/app/[host]/[lang]/dashboard/courses/page.tsx
@@ -151,7 +151,7 @@ msgstr ""
 #: src/app/[host]/[lang]/dashboard/jobs/page.tsx
 msgctxt "2_2yg-"
 msgid "Add"
-msgstr ""
+msgstr "Dodaj"
 
 #: src/app/[host]/[lang]/dashboard/jobs/[jobId]/edit/page.tsx
 msgctxt "i_wj7z"
@@ -196,7 +196,7 @@ msgstr ""
 #: src/components/dashboard/settings/invite-form.tsx
 msgctxt "sy-pv5"
 msgid "Email"
-msgstr ""
+msgstr "E-mail"
 
 #: src/app/[host]/[lang]/dashboard/people/page.tsx
 msgctxt "2DxVM1"
@@ -343,7 +343,7 @@ msgstr ""
 #: src/components/dashboard/settings/settings-list.tsx
 msgctxt "GsBRWL"
 msgid "Languages"
-msgstr ""
+msgstr "Języki"
 
 #: src/app/[host]/[lang]/dashboard/settings/page.tsx
 #: src/components/dashboard/dashboard-pages.ts
@@ -351,7 +351,7 @@ msgstr ""
 #: src/components/site-palette.tsx
 msgctxt "D3idYv"
 msgid "Settings"
-msgstr ""
+msgstr "Ustawienia"
 
 #. Opens the company's own public page.
 #: src/app/[host]/[lang]/dashboard/settings/page/page.tsx
@@ -378,13 +378,13 @@ msgstr ""
 #: src/app/[host]/[lang]/error.tsx
 msgctxt "moTYVb"
 msgid "This page didn’t load"
-msgstr ""
+msgstr "Nie udało się wczytać tej strony"
 
 #: src/app/[host]/[lang]/error.tsx
 #: src/components/dashboard/courses/outline-state.tsx
 msgctxt "FazwRl"
 msgid "Try again"
-msgstr ""
+msgstr "Spróbuj ponownie"
 
 #. The line under a company's page in search results and link previews. {company} is its name, like “Halden Bikes”.
 #: src/app/[host]/[lang]/page.tsx
@@ -441,17 +441,17 @@ msgstr ""
 #: src/components/claim-client.tsx
 msgctxt "zx7CKB"
 msgid "Check your email"
-msgstr ""
+msgstr "Sprawdź pocztę"
 
 #: src/components/claim-client.tsx
 msgctxt "xNDAQj"
 msgid "Enter the code we sent to <address>{email}</address>."
-msgstr ""
+msgstr "Wpisz kod, który wysłaliśmy na adres <address>{email}</address>."
 
 #: src/components/claim-client.tsx
 msgctxt "ChATeO"
 msgid "Change email"
-msgstr ""
+msgstr "Zmień adres e-mail"
 
 #. Asks us to look on the person's website or domain now.
 #. Looks for the DNS records a company added.
@@ -524,12 +524,12 @@ msgstr ""
 #: src/components/dashboard/copy-button.tsx
 msgctxt "p556q3"
 msgid "Copied"
-msgstr ""
+msgstr "Skopiowano"
 
 #: src/components/claim-proof.tsx
 msgctxt "4l6vz1"
 msgid "Copy"
-msgstr ""
+msgstr "Kopiuj"
 
 #. Where a DNS TXT record goes: its name.
 #: src/components/claim-proof.tsx
@@ -628,7 +628,7 @@ msgstr ""
 #: src/components/keep-going-button.tsx
 msgctxt "_8e0dn"
 msgid "Something went wrong. Try again in a moment."
-msgstr ""
+msgstr "Coś poszło nie tak. Spróbuj ponownie za chwilę."
 
 #: src/components/claim-words.ts
 msgctxt "JtiPvI"
@@ -679,7 +679,7 @@ msgstr ""
 #: src/components/dashboard/billing/payment-failed.tsx
 msgctxt "qV-TFm"
 msgid "Payment failed"
-msgstr ""
+msgstr "Płatność się nie powiodła"
 
 #: src/components/dashboard/billing/bill-alert.tsx
 #: src/components/dashboard/billing/limit-reached.tsx
@@ -691,12 +691,12 @@ msgstr ""
 #: src/components/dashboard/subscribe-invite.tsx
 msgctxt "gczcC5"
 msgid "Subscribe"
-msgstr ""
+msgstr "Subskrybuj"
 
 #: src/components/dashboard/billing/billing-actions.tsx
 msgctxt "xsjIBY"
 msgid "Update payment"
-msgstr ""
+msgstr "Zaktualizuj płatność"
 
 #: src/components/dashboard/billing/billing-actions.tsx
 msgctxt "ghZCBZ"
@@ -826,7 +826,7 @@ msgstr ""
 #: src/components/dashboard/changes/change-decision.tsx
 msgctxt "WCaf5C"
 msgid "Approve"
-msgstr ""
+msgstr "Zatwierdź"
 
 #. Turns down a proposed change.
 #: src/components/dashboard/changes/change-decision.tsx
@@ -941,13 +941,13 @@ msgstr ""
 #: src/components/dashboard/lesson-editor/lesson-history.tsx
 msgctxt "djJp6c"
 msgid "History"
-msgstr ""
+msgstr "Historia"
 
 #: src/components/dashboard/changes/undo-change.tsx
 #: src/components/dashboard/use-publish.ts
 msgctxt "JkS37H"
 msgid "Undo"
-msgstr ""
+msgstr "Cofnij"
 
 #: src/components/dashboard/changes/waiting-row.tsx
 msgctxt "k4m7GM"
@@ -1048,21 +1048,21 @@ msgstr ""
 #: src/components/dashboard/courses/part-menu.tsx
 msgctxt "iXNbPf"
 msgid "Rename"
-msgstr ""
+msgstr "Zmień nazwę"
 
 #. Downloads a course's lessons as a file.
 #: src/components/dashboard/courses/export-lessons.tsx
 #: src/components/dashboard/export-people.tsx
 msgctxt "SVwJTM"
 msgid "Export"
-msgstr ""
+msgstr "Eksportuj"
 
 #. Saves the address of a company's own jobs page.
 #: src/components/dashboard/courses/order-drawer.tsx
 #: src/components/dashboard/jobs/jobs-page-form.tsx
 msgctxt "jvo0vs"
 msgid "Save"
-msgstr ""
+msgstr "Zapisz"
 
 #: src/components/dashboard/courses/outline-state.tsx
 msgctxt "xCoWC6"
@@ -1083,7 +1083,7 @@ msgstr ""
 #: src/components/dashboard/courses/part-menu.tsx
 msgctxt "hrgo-E"
 msgid "Archive"
-msgstr ""
+msgstr "Zarchiwizuj"
 
 #: src/components/dashboard/courses/people-ask-for.tsx
 msgctxt "H5wdcr"
@@ -1094,7 +1094,7 @@ msgstr ""
 #: src/components/dashboard/courses/study-course-bar.tsx
 msgctxt "UTFsoN"
 msgid "Study"
-msgstr ""
+msgstr "Nauka"
 
 #: src/components/dashboard/courses/use-course-edits.ts
 msgctxt "Yg0L8-"
@@ -1108,6 +1108,7 @@ msgstr ""
 
 #: src/components/dashboard/courses/use-course-material.ts
 #: src/components/dashboard/docs/document-actions.tsx
+#: src/components/dashboard/docs/document-problem.tsx
 #: src/components/dashboard/docs/use-add-document.ts
 #: src/components/dashboard/jobs/jobs-page-form.tsx
 #: src/components/dashboard/jobs/jobs-page-settings.tsx
@@ -1138,7 +1139,7 @@ msgstr ""
 #: src/components/dashboard/dashboard-account.tsx
 msgctxt "PlBReU"
 msgid "Log out"
-msgstr ""
+msgstr "Wyloguj się"
 
 #: src/components/dashboard/dashboard-account.tsx
 msgctxt "fU-RHj"
@@ -1148,27 +1149,27 @@ msgstr ""
 #: src/components/dashboard/dashboard-back.tsx
 msgctxt "KeiV4d"
 msgid "Back to {page}"
-msgstr ""
+msgstr "Wróć do: {page}"
 
 #: src/components/dashboard/dashboard-frame.tsx
 msgctxt "ZKtRoA"
 msgid "Skip to content"
-msgstr ""
+msgstr "Przejdź do treści"
 
 #: src/components/dashboard/dashboard-frame.tsx
 msgctxt "JZy6jo"
 msgid "Sidebar"
-msgstr ""
+msgstr "Panel boczny"
 
 #: src/components/dashboard/dashboard-frame.tsx
 msgctxt "eOJ4QU"
 msgid "Collapse sidebar"
-msgstr ""
+msgstr "Zwiń panel boczny"
 
 #: src/components/dashboard/dashboard-frame.tsx
 msgctxt "1JgBls"
 msgid "Expand sidebar"
-msgstr ""
+msgstr "Rozwiń panel boczny"
 
 #: src/components/dashboard/dashboard-gate.tsx
 msgctxt "nhM4fA"
@@ -1189,7 +1190,7 @@ msgstr ""
 #: src/components/site-menu.tsx
 msgctxt "odXlk8"
 msgid "Log in"
-msgstr ""
+msgstr "Zaloguj się"
 
 #: src/components/dashboard/docs/add-document.tsx
 msgctxt "83zjfE"
@@ -1238,7 +1239,7 @@ msgstr ""
 #: src/components/dashboard/your-page/piece-form.tsx
 msgctxt "G_yZLu"
 msgid "Remove"
-msgstr ""
+msgstr "Usuń"
 
 #: src/components/dashboard/docs/document-actions.tsx
 msgctxt "V8W-gN"
@@ -1256,62 +1257,12 @@ msgstr ""
 #: src/components/site-palette.tsx
 msgctxt "47FYwb"
 msgid "Cancel"
-msgstr ""
-
-#: src/components/dashboard/docs/document-facts.tsx
-msgctxt "G4LRW_"
-msgid "This site doesn’t let us read it. Add its pages as a file."
-msgstr ""
-
-#: src/components/dashboard/docs/document-facts.tsx
-msgctxt "go9ZgU"
-msgid "There’s no text here we can read."
-msgstr ""
-
-#: src/components/dashboard/docs/document-facts.tsx
-msgctxt "Td4K4O"
-msgid "We can’t open this. Check that it’s still there and public."
-msgstr ""
-
-#: src/components/dashboard/docs/document-facts.tsx
-msgctxt "za1LID"
-msgid "We couldn’t read every page. Send a clearer copy."
-msgstr ""
-
-#: src/components/dashboard/docs/document-facts.tsx
-msgctxt "FAg7WP"
-msgid "This is too big to read whole. Add one of its folders."
-msgstr ""
-
-#: src/components/dashboard/docs/document-facts.tsx
-msgctxt "3Z6yBf"
-msgid "We can’t read this kind of file. Send it as a PDF."
-msgstr ""
-
-#: src/components/dashboard/docs/document-facts.tsx
-msgctxt "HPNf0z"
-msgid "The new file has no text we can read, so this one stays."
-msgstr ""
-
-#: src/components/dashboard/docs/document-facts.tsx
-msgctxt "p7o7jU"
-msgid "The new file didn’t arrive, so this one stays. Send it again."
-msgstr ""
-
-#: src/components/dashboard/docs/document-facts.tsx
-msgctxt "jsiR03"
-msgid "We couldn’t read every page of the new file, so this one stays. Send a clearer copy."
-msgstr ""
-
-#: src/components/dashboard/docs/document-facts.tsx
-msgctxt "6qCuS7"
-msgid "We can’t read the new file, so this one stays. Send it as a PDF."
-msgstr ""
+msgstr "Anuluj"
 
 #: src/components/dashboard/docs/document-facts.tsx
 msgctxt "olByc0"
 msgid "For"
-msgstr ""
+msgstr "Dla"
 
 #: src/components/dashboard/docs/document-facts.tsx
 msgctxt "BACCkG"
@@ -1323,7 +1274,7 @@ msgstr ""
 #: src/components/dashboard/jobs/jobs-options.tsx
 msgctxt "MOK_yK"
 msgid "Reading"
-msgstr ""
+msgstr "Czytanie"
 
 #: src/components/dashboard/docs/document-facts.tsx
 msgctxt "ntekTH"
@@ -1334,6 +1285,96 @@ msgstr ""
 #: src/components/site-palette.tsx
 msgctxt "iqLF8D"
 msgid "Lessons"
+msgstr "Lekcje"
+
+#: src/components/dashboard/docs/document-problem.tsx
+msgctxt "rimCbJ"
+msgid "We couldn’t read the new file, so this one stays. Try again, or send a clearer copy."
+msgstr ""
+
+#: src/components/dashboard/docs/document-problem.tsx
+msgctxt "CBDjLj"
+msgid "We couldn’t read this file. Try again, or send a clearer copy."
+msgstr ""
+
+#: src/components/dashboard/docs/document-problem.tsx
+msgctxt "mrua7L"
+msgid "We couldn’t read {count, number} pages of the new file, so this one stays. Send a clearer copy."
+msgstr ""
+
+#: src/components/dashboard/docs/document-problem.tsx
+msgctxt "TgfQf_"
+msgid "We couldn’t read {count, number} pages, so this file isn’t used yet. Send a clearer copy."
+msgstr ""
+
+#: src/components/dashboard/docs/document-problem.tsx
+msgctxt "8Sp6IK"
+msgid "{count, plural, one {We couldn’t read page {listed} of the new file, so this one stays. Send a clearer copy.} other {We couldn’t read pages {listed} of the new file, so this one stays. Send a clearer copy.}}"
+msgstr ""
+
+#: src/components/dashboard/docs/document-problem.tsx
+msgctxt "0z5Gxo"
+msgid "{count, plural, one {We couldn’t read page {listed}, so this file isn’t used yet. Send a clearer copy.} other {We couldn’t read pages {listed}, so this file isn’t used yet. Send a clearer copy.}}"
+msgstr ""
+
+#: src/components/dashboard/docs/document-problem.tsx
+msgctxt "KstsA6"
+msgid "Use the new file without them"
+msgstr ""
+
+#: src/components/dashboard/docs/document-problem.tsx
+msgctxt "vHWUmO"
+msgid "Use it without them"
+msgstr ""
+
+#: src/components/dashboard/docs/document-problem.tsx
+msgctxt "yo-Mc2"
+msgid "{count, plural, one {Use the new file without page {listed}} other {Use the new file without pages {listed}}}"
+msgstr ""
+
+#: src/components/dashboard/docs/document-problem.tsx
+msgctxt "cyuG_H"
+msgid "{count, plural, one {Use it without page {listed}} other {Use it without pages {listed}}}"
+msgstr ""
+
+#: src/components/dashboard/docs/document-problem.tsx
+msgctxt "G4LRW_"
+msgid "This site doesn’t let us read it. Add its pages as a file."
+msgstr ""
+
+#: src/components/dashboard/docs/document-problem.tsx
+msgctxt "HPNf0z"
+msgid "The new file has no text we can read, so this one stays."
+msgstr ""
+
+#: src/components/dashboard/docs/document-problem.tsx
+msgctxt "go9ZgU"
+msgid "There’s no text here we can read."
+msgstr ""
+
+#: src/components/dashboard/docs/document-problem.tsx
+msgctxt "p7o7jU"
+msgid "The new file didn’t arrive, so this one stays. Send it again."
+msgstr ""
+
+#: src/components/dashboard/docs/document-problem.tsx
+msgctxt "Td4K4O"
+msgid "We can’t open this. Check that it’s still there and public."
+msgstr ""
+
+#: src/components/dashboard/docs/document-problem.tsx
+msgctxt "FAg7WP"
+msgid "This is too big to read whole. Add one of its folders."
+msgstr ""
+
+#: src/components/dashboard/docs/document-problem.tsx
+msgctxt "6qCuS7"
+msgid "We can’t read the new file, so this one stays. Send it as a PDF."
+msgstr ""
+
+#: src/components/dashboard/docs/document-problem.tsx
+msgctxt "3Z6yBf"
+msgid "We can’t read this kind of file. Send it as a PDF."
 msgstr ""
 
 #: src/components/dashboard/docs/document-rows.tsx
@@ -1397,7 +1438,7 @@ msgstr ""
 #: src/components/dashboard/list-pages.tsx
 msgctxt "9-Ddtu"
 msgid "Next"
-msgstr ""
+msgstr "Dalej"
 
 #: src/components/dashboard/docs/pick-material.tsx
 msgctxt "h_ftND"
@@ -1412,7 +1453,7 @@ msgstr ""
 #: src/components/dashboard/export-people.tsx
 msgctxt "5q3qC0"
 msgid "Download"
-msgstr ""
+msgstr "Pobierz"
 
 #: src/components/dashboard/fresh-home.tsx
 msgctxt "Oa_XSP"
@@ -1463,7 +1504,7 @@ msgstr ""
 #: src/components/dashboard/jobs/job-actions.tsx
 msgctxt "wEQDC6"
 msgid "Edit"
-msgstr ""
+msgstr "Edytuj"
 
 #: src/components/dashboard/jobs/job-facts.tsx
 msgctxt "FU7UiP"
@@ -1676,7 +1717,7 @@ msgstr ""
 #: src/components/dashboard/lesson-editor/screen-card.tsx
 msgctxt "_g2zOj"
 msgid "Right answer"
-msgstr ""
+msgstr "Prawidłowa odpowiedź"
 
 #: src/components/dashboard/list-pages.tsx
 msgctxt "shDN4n"
@@ -1692,7 +1733,7 @@ msgstr ""
 #: src/components/dashboard/list-pages.tsx
 msgctxt "JJNc3c"
 msgid "Previous"
-msgstr ""
+msgstr "Poprzednia"
 
 #: src/components/dashboard/list-pages.tsx
 msgctxt "k9hDFZ"
@@ -1744,12 +1785,12 @@ msgstr ""
 #: src/components/dashboard/more-tab.tsx
 msgctxt "I5NMJ8"
 msgid "More"
-msgstr ""
+msgstr "Więcej"
 
 #: src/components/dashboard/more-tab.tsx
 msgctxt "rbrahO"
 msgid "Close"
-msgstr ""
+msgstr "Zamknij"
 
 #: src/components/dashboard/no-people.tsx
 msgctxt "oFY_5s"
@@ -1780,7 +1821,7 @@ msgstr ""
 #: src/components/dashboard/page-preview.tsx
 msgctxt "UTU-oM"
 msgid "Build my plan"
-msgstr ""
+msgstr "Ułóż mi plan"
 
 #: src/components/dashboard/people-list.tsx
 #: src/components/dashboard/person-learning.tsx
@@ -1792,7 +1833,7 @@ msgstr ""
 #: src/components/starter-list.tsx
 msgctxt "n7xPkB"
 msgid "{count, plural, one {# lesson} other {# lessons}}"
-msgstr ""
+msgstr "{count, plural, one {# lekcja} few {# lekcje} other {# lekcji}}"
 
 #: src/components/dashboard/people-views.tsx
 msgctxt "2XDuH4"
@@ -1817,7 +1858,7 @@ msgstr ""
 #: src/components/dashboard/person-facts.tsx
 msgctxt "JCIgkj"
 msgid "Username"
-msgstr ""
+msgstr "Nazwa użytkownika"
 
 #. What a person asked a company for, in their own words.
 #: src/components/dashboard/person-facts.tsx
@@ -1843,7 +1884,7 @@ msgstr ""
 #: src/components/dashboard/person-learning.tsx
 msgctxt "BkpBqH"
 msgid "Learning"
-msgstr ""
+msgstr "W trakcie nauki"
 
 #: src/components/dashboard/person-learning.tsx
 msgctxt "w8njG9"
@@ -1999,7 +2040,7 @@ msgstr ""
 #: src/components/dashboard/your-page/page-form.tsx
 msgctxt "HAlOn1"
 msgid "Name"
-msgstr ""
+msgstr "Imię"
 
 #. A DNS record's value.
 #: src/components/dashboard/settings/record-card.tsx
@@ -2314,25 +2355,25 @@ msgstr ""
 #: src/components/dashboard/your-page/color-field.tsx
 msgctxt "XjGbuY"
 msgid "Black"
-msgstr ""
+msgstr "Czarny"
 
 #. A color.
 #: src/components/dashboard/your-page/color-field.tsx
 msgctxt "k2tJ9k"
 msgid "Blue"
-msgstr ""
+msgstr "Niebieski"
 
 #. A color.
 #: src/components/dashboard/your-page/color-field.tsx
 msgctxt "1W4okO"
 msgid "Green"
-msgstr ""
+msgstr "Zielony"
 
 #. A color.
 #: src/components/dashboard/your-page/color-field.tsx
 msgctxt "n3m1xt"
 msgid "Orange"
-msgstr ""
+msgstr "Pomarańczowy"
 
 #. A color.
 #: src/components/dashboard/your-page/color-field.tsx
@@ -2385,7 +2426,7 @@ msgstr ""
 #: src/components/page-arriving.tsx
 msgctxt "LIVM_k"
 msgid "Your question"
-msgstr ""
+msgstr "Twoje pytanie"
 
 #: src/components/dashboard/your-page/page-form.tsx
 msgctxt "j0Wbhq"
@@ -2396,7 +2437,7 @@ msgstr ""
 #: src/components/site-language.tsx
 msgctxt "y1Z3or"
 msgid "Language"
-msgstr ""
+msgstr "Język"
 
 #: src/components/dashboard/your-page/piece-form.tsx
 msgctxt "Uso--K"
@@ -2479,7 +2520,7 @@ msgstr ""
 #: src/components/keep-going-button.tsx
 msgctxt "JiaScE"
 msgid "Keep going"
-msgstr ""
+msgstr "Kontynuuj"
 
 #. On an address where no company has a page: opens the site where a company makes its own.
 #: src/components/no-company.tsx
@@ -2517,12 +2558,12 @@ msgstr ""
 #: src/components/site-footer.tsx
 msgctxt "cXBJ7U"
 msgid "Privacy"
-msgstr ""
+msgstr "Prywatność"
 
 #: src/components/site-footer.tsx
 msgctxt "xkr-zo"
 msgid "Terms"
-msgstr ""
+msgstr "Regulamin"
 
 #. At the foot of a company's page: the page is only for adults.
 #: src/components/site-footer.tsx
@@ -2534,22 +2575,22 @@ msgstr ""
 #: src/components/site-palette.tsx
 msgctxt "zWgbGg"
 msgid "Today"
-msgstr ""
+msgstr "Dziś"
 
 #: src/components/site-menu.tsx
 msgctxt "tKMlOc"
 msgid "Menu"
-msgstr ""
+msgstr "Menu"
 
 #: src/components/site-palette.tsx
 msgctxt "fz0z4c"
 msgid "Plan"
-msgstr ""
+msgstr "Plan"
 
 #: src/components/site-palette.tsx
 msgctxt "g3GlDw"
 msgid "Mistakes notebook"
-msgstr ""
+msgstr "Zeszyt błędów"
 
 #: src/components/site-palette.tsx
 msgctxt "cSY-ZN"
@@ -2559,32 +2600,32 @@ msgstr ""
 #: src/components/site-palette.tsx
 msgctxt "60v8Pt"
 msgid "Search or ask"
-msgstr ""
+msgstr "Szukaj lub zapytaj"
 
 #: src/components/site-palette.tsx
 msgctxt "z5av6z"
 msgid "Go to a page, run an action or ask a question."
-msgstr ""
+msgstr "Przejdź do strony, wykonaj działanie lub zadaj pytanie."
 
 #: src/components/site-palette.tsx
 msgctxt "qpMObd"
 msgid "Search or ask…"
-msgstr ""
+msgstr "Szukaj lub zapytaj…"
 
 #: src/components/site-palette.tsx
 msgctxt "BSij1a"
 msgid "close"
-msgstr ""
+msgstr "zamknij"
 
 #: src/components/site-palette.tsx
 msgctxt "3ATcmQ"
 msgid "move"
-msgstr ""
+msgstr "poruszaj się"
 
 #: src/components/site-palette.tsx
 msgctxt "-9qP4Y"
 msgid "open"
-msgstr ""
+msgstr "otwórz"
 
 #. Title over the box where a company says what it does, because we couldn't read its website.
 #: src/components/unclaimed-state.tsx

@@ -27,11 +27,9 @@ internal fun glassesAction(
     }
 
     return when (glasses) {
-        BuddyGlasses.Star -> stringResource(R.string.collection_do_star)
-        BuddyGlasses.Aviator -> stringResource(R.string.collection_do_aviator)
+        BuddyGlasses.Star, BuddyGlasses.Aviator, BuddyGlasses.Monocle -> stringResource(R.string.collection_do_aviator)
         BuddyGlasses.CatEye -> stringResource(R.string.collection_do_cat_eye)
         BuddyGlasses.Retro -> stringResource(R.string.collection_do_retro)
-        BuddyGlasses.Monocle -> stringResource(R.string.collection_do_monocle)
         BuddyGlasses.Diamond -> stringResource(R.string.collection_do_diamond, buddyName)
         BuddyGlasses.Heart -> stringResource(R.string.collection_do_heart)
         BuddyGlasses.Shutter -> stringResource(R.string.collection_do_shutter)
@@ -65,9 +63,8 @@ internal fun pairProgress(pair: CollectionGlasses): PairProgress? {
 @Composable
 internal fun winKindName(kind: ChallengeWin.Kind?): String =
     when (kind) {
-        ChallengeWin.Kind.WEEKLY_TRICKSTER -> stringResource(R.string.collection_kind_trickster)
         ChallengeWin.Kind.FINAL_BOSS -> stringResource(R.string.collection_kind_final_boss)
-        ChallengeWin.Kind.BOSS, ChallengeWin.Kind.UNKNOWN_DEFAULT_OPEN_API, null -> stringResource(R.string.collection_kind_boss)
+        ChallengeWin.Kind.BOSS, ChallengeWin.Kind.UNKNOWN_DEFAULT_OPEN_API, null -> stringResource(R.string.collection_kind_trickster)
     }
 
 /** Where a pair's feature opens, as main's collection links it: a page, or a stop of the goal's set. */

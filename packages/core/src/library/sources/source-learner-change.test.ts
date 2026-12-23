@@ -97,10 +97,7 @@ describe("source writes", () => {
 
       await expect(
         prisma.plan.findUniqueOrThrow({ where: { id: plan.id } }),
-      ).resolves.toMatchObject({
-        inputVersion: plan.inputVersion,
-        sourceVersion: plan.sourceVersion,
-      });
+      ).resolves.toMatchObject({ inputVersion: plan.inputVersion });
 
       const material = [{ id: link.sourceId, text: "Physics notes on motion" }];
 

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  type BlockOutcome,
   EMPTY_OUTCOME,
   type ScoredAnswer,
   estimateBrainPower,
@@ -81,27 +80,12 @@ describe(getOutcomeBonus, () => {
     ).toBe(10 + 15 + 25 + 20);
   });
 
-  const fights = [
-    { checkpoint: { kind: "weekly", weeklyActivity: "trickster" }, prize: 300 },
-  ] satisfies {
-    checkpoint: Omit<NonNullable<BlockOutcome["checkpoint"]>, "passed">;
-    prize: number;
-  }[];
+  it.each(["boss", "finalBoss"] as const)("pays the prize only on winning a %s fight", (kind) => {
+    expect(getOutcomeBonus({ ...EMPTY_OUTCOME, checkpoint: { kind, passed: true } })).toBe(400);
+    expect(getOutcomeBonus({ ...EMPTY_OUTCOME, checkpoint: { kind, passed: false } })).toBe(0);
+  });
 
-  it.each(fights)(
-    "pays $prize only on winning a $checkpoint.kind fight",
-    ({ checkpoint, prize }) => {
-      expect(
-        getOutcomeBonus({ ...EMPTY_OUTCOME, checkpoint: { ...checkpoint, passed: true } }),
-      ).toBe(prize);
-
-      expect(
-        getOutcomeBonus({ ...EMPTY_OUTCOME, checkpoint: { ...checkpoint, passed: false } }),
-      ).toBe(0);
-    },
-  );
-
-  it("keeps the legacy weekly completion bonus", () => {
+  it("pays a mock for finishing it, whatever its score", () => {
     expect(
       getOutcomeBonus({ ...EMPTY_OUTCOME, checkpoint: { kind: "weekly", passed: false } }),
     ).toBe(300);

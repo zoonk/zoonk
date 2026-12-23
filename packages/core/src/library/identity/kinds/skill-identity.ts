@@ -3,6 +3,7 @@ import { type LibraryIdentityCandidate } from "@zoonk/ai/tasks/identity/library-
 import { prisma, sql } from "@zoonk/db";
 import { buildSkillIdentityKey, scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { contentIdentityKey, getContentCountryScope } from "../../content-country";
+import { INSTRUMENT_IDENTITY_PREFIX } from "../../instruments/contract";
 import { getPrivateReaderId, toPrivateTo } from "../../private-to";
 import { findSurvivingSkill } from "../../skills/_utils/find-surviving-skill";
 import { listChaptersCourses } from "../_utils/candidate-courses";
@@ -58,6 +59,7 @@ async function findSkillCandidateIds({
       AND s.country IS NOT DISTINCT FROM ${getContentCountryScope(request)}
       AND s.target_language IS NOT DISTINCT FROM ${request.targetLanguage}
       AND s.merged_into_id IS NULL
+      AND NOT starts_with(s.identity_key, ${INSTRUMENT_IDENTITY_PREFIX})
       AND s.visibility = 'public'`,
     search,
   });

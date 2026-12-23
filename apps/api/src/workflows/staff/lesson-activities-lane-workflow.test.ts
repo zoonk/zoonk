@@ -20,7 +20,6 @@ async function jobFixture(lessonIds: string[]) {
       endedAt: new Date(),
       items: { create: lessonIds.map((targetId, position) => ({ position, targetId })) },
       key: randomUUID(),
-      kind: "lessonActivities",
       proposerId: proposer.id,
     },
   });

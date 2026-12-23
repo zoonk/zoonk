@@ -9,11 +9,9 @@ import com.zoonk.android.feature.player.model.CheckStepContent
 import com.zoonk.android.feature.player.model.ExplanationStepContent
 import com.zoonk.android.feature.player.model.GuessHook
 import com.zoonk.android.feature.player.model.GuessOption
-import com.zoonk.android.feature.player.model.LanguageExercise
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.SpokenAnswerStepContent
 import com.zoonk.android.feature.player.model.StepContent
-import com.zoonk.android.feature.player.model.StepKind
 import com.zoonk.android.feature.player.model.StepResult
 import com.zoonk.android.feature.player.model.StepVisual
 import com.zoonk.android.feature.player.model.SummaryStepContent
@@ -123,21 +121,6 @@ fun typedAnswerStep(
     ),
 )
 
-fun numberAnswerStep(id: String) =
-    LessonStep(
-        id,
-        null,
-        StepContent.TypedAnswer(
-            TypedAnswerStepContent(
-                basis = null,
-                keyPoints = listOf("Finds 20"),
-                question = "What is 25% of 80?",
-                sampleAnswer = "20",
-                acceptedAnswers = listOf("20"),
-            ),
-        ),
-    )
-
 /** A spoken screen; [heardInstead] gives it the listening exercise a learner who can't talk does instead. */
 fun spokenStep(
     id: String,
@@ -170,24 +153,6 @@ fun lessonMapStep() =
 
 fun summaryStep(id: String) =
     LessonStep(id, null, StepContent.Summary(SummaryStepContent(listOf(PlayableLibraryStepSummaryContentIdeasInner("One idea.")))))
-
-fun fillBlankStep(id: String) =
-    LessonStep(
-        id,
-        null,
-        StepContent.Language(
-            StepKind.FillBlank,
-            ApiJson.decodeFromString(
-                LanguageExercise.serializer(),
-                """
-                {"content":{"answers":["pay"],"distractors":["rent"],"feedback":"You pay rent.","question":"Fill in the blank","template":"I [BLANK] rent."},
-                 "fillBlankOptions":[],"id":"00000000-0000-4000-8000-000000000001","kind":"fillBlank","matchColumnsRightItems":[],"position":0,"readingPromptWords":[],"sentence":null,
-                 "sentenceWordOptions":[],"translationOptions":[],"vocabularyOptions":[],"word":null,"wordBankOptions":[]}
-                """.trimIndent(),
-            ),
-            null,
-        ),
-    )
 
 fun stepResult(
     isCorrect: Boolean,

@@ -1,5 +1,3 @@
-import { scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task, type TaskCodeChecks } from "@/lib/types";
 import {
   type QuickChart,
@@ -71,24 +69,11 @@ export const brandFirstStopTask: Task<QuickExplanationParams, FirstStop, BrandFi
   latencyBudget: { p50: 15, p95: 23 },
   name: "Open a plan on someone's own case",
   priorities: {
-    comparison: {
-      criteria: { aboutThem: "counts", accurate: "counts", plainLanguage: "counts" },
-      preference: "separates",
-      trade: COMPARISON_TRADES.private,
-      weights: { accurate: 3 },
-    },
     distribution: "private",
     first: "quality",
     reads: "One person, on the first screen of their plan",
     reason: "It's what shows someone that the plan is about them; one call for each plan",
     waits: "They wait on it after starting their plan",
   },
-  score: ({ criteria, output, testCase }) =>
-    scoreWithCodeChecks({
-      check: (value) => checkFirstStop({ output: value, testCase }),
-      criteria,
-      output,
-      testCase,
-    }),
   testCases: TEST_CASES,
 };

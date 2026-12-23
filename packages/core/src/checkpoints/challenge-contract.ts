@@ -1,5 +1,5 @@
 import { type CefrLevel } from "@zoonk/utils/cefr";
-import { type CheckpointKind, type WeeklyActivity } from "../sessions/brain-power";
+import { type CheckpointKind } from "../sessions/brain-power";
 import { type CheckpointReward } from "./checkpoint-reward";
 
 export const CHALLENGE_STATUSES = ["done", "plusRequired", "ready", "started"] as const;
@@ -40,7 +40,6 @@ export type ChallengeView = {
   result: { correct: number; passed: boolean; total: number } | null;
   reward: CheckpointReward;
   stage: number | null;
-  weeklyActivity?: WeeklyActivity;
   status: ChallengeStatus;
   title: string;
   /** Plan-ordered topics; empty for language calls. */

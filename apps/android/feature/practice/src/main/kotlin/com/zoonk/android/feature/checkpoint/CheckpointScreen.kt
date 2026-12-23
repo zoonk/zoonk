@@ -3,7 +3,6 @@ package com.zoonk.android.feature.checkpoint
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -108,20 +107,14 @@ import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.FeedbackTone
 import com.zoonk.android.ui.components.ModalBottomSheet
-import com.zoonk.android.ui.components.MomentReadouts
-import com.zoonk.android.ui.components.MomentScore
 import com.zoonk.android.ui.components.MoreButton
-import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.StepBackButton
 import com.zoonk.android.ui.components.StepDots
-import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.android.ui.components.TaskSegments
-import com.zoonk.android.ui.components.VerdictBar
-import com.zoonk.android.ui.components.VerdictHeader
 import com.zoonk.android.ui.components.focusOnShow
 import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.format.currentLocale
@@ -130,7 +123,6 @@ import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.ResultPages
 import com.zoonk.android.ui.scaffold.ResultScreen
 import com.zoonk.android.ui.scaffold.TaskScaffold
-import com.zoonk.android.ui.scaffold.supportingPaneBeside
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.Checkpoint
 import com.zoonk.api.models.CheckpointReviewAnswer
@@ -206,7 +198,7 @@ private fun CheckpointRead(
                     (checkpoint.status == Checkpoint.Status.SKIPPED && checkpoint.endedWithoutQuestions != true)
             val elsewhere =
                 when {
-                    intro -> checkpoint.planItemId?.let { AppRoute.Challenge(it.toString(), route.sessionId, route.blockId) }
+                    intro -> checkpoint.planItemId?.let { AppRoute.Challenge(it.toString(), route.sessionId) }
                     checkpoint.mock -> AppRoute.Mock(route.blockId, route.sessionId)
                     else -> null
                 }
@@ -253,15 +245,6 @@ private fun CheckpointRead(
 }
 
 @Composable
-private fun eyebrow(checkpoint: Checkpoint): String =
-    checkpointName(checkpoint.kind != Checkpoint.Kind.WEEKLY || checkpoint.weeklyActivity == Checkpoint.WeeklyActivity.TRICKSTER)
-
-/** A challenge's name, as its intro and its duel say it (main's `useChallengeName`): [trickster] is main's `isTricksterDuel`. */
-@Composable
-internal fun checkpointName(trickster: Boolean): String =
-    stringResource(if (trickster) R.string.checkpoint_trickster else R.string.checkpoint_weekly)
-
-@Composable
 internal fun DuelPlayWithMenu(
     duel: Duel,
     viewModel: CheckpointViewModel,
@@ -302,9 +285,9 @@ internal fun DuelPlay(
 
     // A duel shows a recording's set with its question and never a passage beside it.
     RunFrame(
-        title = stringResource(if (read.isDuel) R.string.checkpoint_trickster else R.string.checkpoint_weekly),
-        spokenTitle = read.isDuel,
-        duel = read.isDuel,
+        title = stringResource(R.string.checkpoint_trickster),
+        spokenTitle = true,
+        duel = true,
         hasPassage = !question?.context.isNullOrBlank(),
         question = null,
         place = read.questions.indexOf(question),
@@ -315,7 +298,7 @@ internal fun DuelPlay(
         progress = { wide ->
             if (!empty) {
                 RunHeader {
-                    if (read.isDuel && !wide) {
+                    if (!wide) {
                         val position = question?.let { score.answered - (if (feedback != null) 1 else 0) + 1 } ?: score.answered
                         val progress = stringResource(R.string.practice_progress, position.coerceIn(1, score.questions), score.questions)
                         DuelHeader(count, progress, score.answered, score.questions)
@@ -334,7 +317,7 @@ internal fun DuelPlay(
                     arrives,
                     it.isCorrect,
                 ) {
-                    if (read.isDuel) DuelBand(it.isCorrect, count, arrives) else PlainBand(it.isCorrect)
+                    DuelBand(it.isCorrect, count, arrives)
                 }
             },
     ) { part, _, asideShown ->
@@ -346,11 +329,11 @@ internal fun DuelPlay(
             !part.showsScreen -> {}
 
             empty -> {
-                QuestionsRemoved(eyebrow(read.checkpoint))
+                QuestionsRemoved(stringResource(R.string.checkpoint_trickster))
             }
 
             else -> {
-                if (score.decision != null || score.answered > 0) DuelOver(read.isDuel, count, asideShown)
+                if (score.decision != null || score.answered > 0) DuelOver(count, asideShown)
             }
         }
     }
@@ -382,13 +365,6 @@ private fun QuestionCard(
         onSubmit = viewModel::confirm,
         part = part,
     )
-}
-
-/** A set of questions with no duel says only right or wrong; why waits for the end. */
-@Composable
-private fun PlainBand(isCorrect: Boolean) {
-    val verdict = verdict(isCorrect)
-    VerdictBar(verdict.tone) { VerdictHeader(verdict.label) }
 }
 
 @Composable
@@ -480,51 +456,47 @@ private fun DuelAside(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(
-            stringResource(if (read.isDuel) R.string.checkpoint_trickster else R.string.checkpoint_weekly),
+            stringResource(R.string.checkpoint_trickster),
             modifier = Modifier.semantics { heading() },
             style = MaterialTheme.typography.titleMedium,
         )
-        if (read.isDuel) {
-            Text(
-                pluralStringResource(R.plurals.checkpoint_right_to_win, read.passMark, read.passMark),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
+        Text(
+            pluralStringResource(R.plurals.checkpoint_right_to_win, read.passMark, read.passMark),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodySmall,
+        )
     }
-    if (read.isDuel) {
-        if (count.decision != null) {
-            DecidedTrickster(count, Modifier.size(160.dp))
-        } else {
-            TricksterArt(Modifier.size(160.dp), cracks = shieldCracks(count.broken, count.plates), state = trickster)
-        }
-        ShieldPlates(count.broken, count.plates, Modifier.fillMaxWidth(), MeterSize.Band, count.beat)
-        ShieldRings(count.chances, count.misses, size = MeterSize.Band, beat = count.beat)
-        val toGo = count.plates - count.broken
-        val left = score.questions - score.answered
-        val facts =
-            when (count.decision) {
-                DuelDecision.Won -> {
-                    listOf(stringResource(R.string.checkpoint_you_won))
-                }
-
-                DuelDecision.Lost -> {
-                    listOf(stringResource(R.string.checkpoint_he_won))
-                }
-
-                null -> {
-                    listOf(
-                        pluralStringResource(R.plurals.checkpoint_more_to_win, toGo, toGo),
-                        if (left == 0) {
-                            stringResource(R.string.checkpoint_no_questions_left)
-                        } else {
-                            pluralStringResource(R.plurals.checkpoint_questions_left, left, left)
-                        },
-                    )
-                }
+    if (count.decision != null) {
+        DecidedTrickster(count, Modifier.size(160.dp))
+    } else {
+        TricksterArt(Modifier.size(160.dp), cracks = shieldCracks(count.broken, count.plates), state = trickster)
+    }
+    ShieldPlates(count.broken, count.plates, Modifier.fillMaxWidth(), MeterSize.Band, count.beat)
+    ShieldRings(count.chances, count.misses, size = MeterSize.Band, beat = count.beat)
+    val toGo = count.plates - count.broken
+    val left = score.questions - score.answered
+    val facts =
+        when (count.decision) {
+            DuelDecision.Won -> {
+                listOf(stringResource(R.string.checkpoint_you_won))
             }
-        Text(facts.factsLine(), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-    }
+
+            DuelDecision.Lost -> {
+                listOf(stringResource(R.string.checkpoint_he_won))
+            }
+
+            null -> {
+                listOf(
+                    pluralStringResource(R.plurals.checkpoint_more_to_win, toGo, toGo),
+                    if (left == 0) {
+                        stringResource(R.string.checkpoint_no_questions_left)
+                    } else {
+                        pluralStringResource(R.plurals.checkpoint_questions_left, left, left)
+                    },
+                )
+            }
+        }
+    Text(facts.factsLine(), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
     if (count.decision != DuelDecision.Lost) Prize(read)
 }
 
@@ -545,7 +517,7 @@ private fun Prize(read: CheckpointRead) {
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
-            stringResource(if (read.isDuel) R.string.checkpoint_winning else R.string.checkpoint_finishing),
+            stringResource(R.string.checkpoint_winning),
             modifier = Modifier.weight(1f),
             style = MaterialTheme.typography.bodyMedium,
         )
@@ -575,10 +547,10 @@ internal fun DuelResult(
     navigator: AppNavigator,
 ) {
     val outcome = duel.outcome()
-    if (duel.read.isDuel && outcome != null) {
+    if (outcome != null) {
         DuelEndStory(duel, outcome, viewModel, app, navigator)
     } else {
-        PlainResult(duel, viewModel, app, navigator)
+        NoVerdict(duel, viewModel, navigator)
     }
 }
 
@@ -671,11 +643,11 @@ private fun Duel.endBeats(outcome: Outcome): List<StoryBeat> {
     return listOf(showdown) + told.filterNot { it is StoryBeat.Done }
 }
 
+/** Every question was removed before the first answer, so the fight ends with no verdict. */
 @Composable
-private fun PlainResult(
+private fun NoVerdict(
     duel: Duel,
     viewModel: CheckpointViewModel,
-    app: AppContainer,
     navigator: AppNavigator,
 ) {
     val completion = duel.state.completion
@@ -691,75 +663,42 @@ private fun PlainResult(
         next = next,
         onDone = goOn,
         openingSound = SoundCue.Done,
-        opening = { page -> PlainResultPage(duel, viewModel, app, page, goOn) },
+        opening = { page -> NoVerdictPage(viewModel, page, goOn) },
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PlainResultPage(
-    duel: Duel,
+private fun NoVerdictPage(
     viewModel: CheckpointViewModel,
-    app: AppContainer,
     page: StoryOpening,
     onDone: () -> Unit,
 ) {
     ResultScreen {
-        val outcome = duel.outcome()
-        val answers = duel.reviewAnswers
-        var reviewing by rememberSaveable { mutableStateOf(false) }
-
-        BoxWithConstraints {
-            // As main's, the answers sit under the outcome where an aside would show, and in a sheet on a phone.
-            val docked = outcome != null && answers.isNotEmpty() && supportingPaneBeside(maxWidth, panesTouch = true)
-
-            TaskScaffold(
-                onClose = viewModel::close,
-                title = { if (page.after > 0) StepDots(page.after + 1, 0) },
-                note = page.doneNote,
-                bottomBar = {
-                    TaskActionBar {
-                        TaskActions(back = { StepBackButton(onClick = {}, enabled = false) }) { width ->
-                            if (answers.isNotEmpty() && !docked) {
-                                OutlinedButton(onClick = { reviewing = true }) { Text(stringResource(R.string.checkpoint_answers_button)) }
-                            }
-                            Button(
-                                onClick = { page.next?.invoke(1) ?: onDone() },
-                                modifier = width,
-                                busy = page.doneBusy,
-                            ) {
-                                Text(stringResource(R.string.practice_continue))
-                            }
+        TaskScaffold(
+            onClose = viewModel::close,
+            title = { if (page.after > 0) StepDots(page.after + 1, 0) },
+            note = page.doneNote,
+            bottomBar = {
+                TaskActionBar {
+                    TaskActions(back = { StepBackButton(onClick = {}, enabled = false) }) { width ->
+                        Button(
+                            onClick = { page.next?.invoke(1) ?: onDone() },
+                            modifier = width,
+                            busy = page.doneBusy,
+                        ) {
+                            Text(stringResource(R.string.practice_continue))
                         }
-                    }
-                },
-            ) { padding ->
-                ResultPages(
-                    modifier = Modifier.padding(padding),
-                    withMoment = false,
-                    columnModifier = Modifier.taskColumn(),
-                    done = {
-                        if (outcome == null) {
-                            QuestionsRemoved(eyebrow = null)
-                        } else {
-                            StepTitle(text = stringResource(R.string.checkpoint_weekly_done))
-                            MomentReadouts(
-                                brainPower = earnedBrainPower(duel, won = true),
-                                score = MomentScore(outcome.total, outcome.correct),
-                            )
-                        }
-                    },
-                    next = { if (docked) Review(duel, answers, app) },
-                )
-            }
-
-            if (reviewing && !docked) {
-                ModalBottomSheet(onDismissRequest = { reviewing = false }) {
-                    Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 32.dp)) {
-                        Review(duel, answers, app, titleStyle = MaterialTheme.typography.titleLarge)
                     }
                 }
-            }
+            },
+        ) { padding ->
+            ResultPages(
+                modifier = Modifier.padding(padding),
+                withMoment = false,
+                columnModifier = Modifier.taskColumn(),
+                done = { QuestionsRemoved(eyebrow = null) },
+                next = {},
+            )
         }
     }
 }

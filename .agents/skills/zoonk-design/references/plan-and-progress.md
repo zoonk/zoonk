@@ -1,6 +1,6 @@
 # Plan and progress
 
-What a goal's number measures, what each plan state is called, what an exam's date does, how the path is served and when a challenge comes. Core decides each one and a screen only shows it, so read this before changing a screen that shows a goal's number, its state, an exam's date or a challenge. The pages that show them are the [Plan and Today](app-pages.md#tab-root-and-section-hub) and [a subject's page](app-pages.md#detail-page); how they draw it is [on screen](#on-screen), below.
+What a goal's number measures, what each plan state is called, what an exam's date does, how the path is served and when the Trickster comes. Core decides each one and a screen only shows it, so read this before changing a screen that shows a goal's number, its state, an exam's date or the Trickster's fight. The pages that show them are the [Plan and Today](app-pages.md#tab-root-and-section-hub) and [a subject's page](app-pages.md#detail-page); how they draw it is [on screen](#on-screen), below.
 
 ## One measure per goal
 
@@ -11,7 +11,7 @@ A percentage beside a goal or one of its subjects always means the goal's measur
 - A language goal labels the **lesson level** and **goal** separately. Its sheet keeps practice estimates and the last test range separate from lesson progress. A test fills levels below the range and outlines every possible level.
 - The Plan's numbers, its subjects, a subject's page and a task's story all use the goal's measure, with the same names, bars and shares.
 
-## The path, stages and challenges
+## The path and its stages
 
 - **A plan changes only when the learner changes it, takes a test or their exam's official facts change.** Their own edits and what they ask the buddy for; placement, the Focus test, a test-out, a level test and a mock's result; the exam's notice, syllabus or date. The app never proposes or applies a change because it noticed something in how they study.
 - **A plan has no dates.** Its only named states are "Finished" and "Paused" (`PlanPathView.state`). The goal's measure and the path show where the learner stands. No pace, days ahead or behind, finish estimate, "Needs adjusting" or "Date passed".

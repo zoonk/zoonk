@@ -2,7 +2,6 @@
 <resources>
     <string name="buddy_page_change">Change %1$s</string>
     <string name="buddy_page_choose">Choose your buddy</string>
-    <string name="buddy_page_weekly_summary">Weekly summary</string>
     <string name="buddy_page_past_conversations">Past conversations</string>
 
     <!-- The buddy says it's an AI where every conversation opens (EU AI Act art. 50). -->

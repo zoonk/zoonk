@@ -3,7 +3,16 @@ import { type Mistake, type MistakeCause, prisma } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { cacheTag, io } from "next/cache";
 import { getLearnerModelCacheTag } from "../cache/tags";
-import { inLearnerScript } from "../language/reading-script/_utils/learner-script";
+import {
+  findNextRule,
+  loadMistakeRules,
+  toMistakeRuleView,
+} from "../language/patterns/mistake-rules";
+import { type MistakeRule } from "../language/patterns/pattern-contract";
+import {
+  getGoalContentLanguage,
+  inLearnerScript,
+} from "../language/reading-script/_utils/learner-script";
 import { getLearnerScope } from "../learner/_utils/learner-scope";
 import { getOwnedGoal } from "../learner/get-owned-goal";
 import { type TrueFalseLabels, getTrueFalseLabels } from "../library/exams/true-false-labels";
@@ -41,6 +50,8 @@ export type CurrentUserMistakes =
       counts: MistakeCounts;
       hasMore: boolean;
       mistakes: MistakeEntry[];
+      /** What several of these mistakes have in common, newest first. */
+      rules: MistakeRule[];
       status: "ready";
       trueFalseLabels: TrueFalseLabels;
     }
@@ -142,13 +153,23 @@ export async function listCurrentUserMistakes(
 
   const page = rows.slice(0, input.limit);
 
-  const lessons = await findMistakeLessons({
-    places: page.map((row) => getMistakeLessonPlace(row)),
-    userId,
+  const pageIds = new Set(page.map((row) => row.id));
+
+  const [lessons, found] = await Promise.all([
+    findMistakeLessons({ places: page.map((row) => getMistakeLessonPlace(row)), userId }),
+    loadMistakeRules({ mistakeIds: [...readyIds.union(pageIds)], owner: goal ?? learner }),
+  ]);
+
+  const open = found.filter((rule) => rule.mistakeIds.some((id) => readyIds.has(id)));
+  const newQuestions = findNextRule(open)?.unasked.length ?? 0;
+
+  const rules = found.flatMap((rule) => {
+    const mistakeIds = rule.mistakeIds.filter((id) => pageIds.has(id));
+    return mistakeIds.length > 0 ? [toMistakeRuleView({ ...rule, mistakeIds })] : [];
   });
 
   return {
-    availability: { ready: Math.min(readyIds.size, QUESTION_CAP), resume },
+    availability: { ready: Math.min(readyIds.size, QUESTION_CAP - newQuestions), resume },
     counts: { ...counts, open: readyIds.size, unavailable },
     hasMore: rows.length > input.limit,
     mistakes: await Promise.all(
@@ -174,6 +195,11 @@ export async function listCurrentUserMistakes(
         ),
       ),
     ),
+    rules: await inLearnerScript(rules, {
+      language: getGoalContentLanguage(goal),
+      learnerText: mistakeLearnerText,
+      userId,
+    }),
     status: "ready",
     trueFalseLabels: getTrueFalseLabels(structure),
   };

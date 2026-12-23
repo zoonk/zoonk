@@ -3,7 +3,7 @@ import { type ComponentProps, type ReactNode } from "react";
 
 /**
  * A color field, each with one job: `blue` for goals, plans and exams, `mint` for talking (the tutor,
- * languages), `violet` for a challenge and for work, `peach` for exploring (maps, courses), `sky` for
+ * languages), `violet` for a fight and for work, `peach` for exploring (maps, courses), `sky` for
  * doing (lessons, review), and `paper` between them.
  */
 export type Tone = "blue" | "mint" | "paper" | "peach" | "sky" | "violet";

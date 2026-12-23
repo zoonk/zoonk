@@ -4,8 +4,9 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
+import { projectContract } from "../../apps/api/contract/project.mts";
 
-const CONTRACT = "apps/android/api/openapi.json";
+const CONTRACT = "apps/api/contract/openapi.json";
 const BUILDS = "apps/store-builds.json";
 const OUTPUT_LIMIT_MB = 256;
 const OUTPUT_LIMIT = OUTPUT_LIMIT_MB * 1024 * 1024;
@@ -279,6 +280,11 @@ function operation({ operation: method, path }: ContractChange) {
   return `${method} ${path}`;
 }
 
+/** The shared contract as Android's client reads it, which is what v2.13.0 kept in a file of its own. */
+function asClientReads(contract: string, text: string) {
+  return contract === CONTRACT ? projectContract(text, "android") : text;
+}
+
 function problems(builds: StoreBuilds, current: string) {
   const { contract, handled, release } = builds;
   fetchRelease(release);
@@ -287,7 +293,9 @@ function problems(builds: StoreBuilds, current: string) {
     git("grep", "-h", "", release, "--", ...apps(builds).flatMap((app) => SOURCES[app])),
   );
 
-  const open = contractChanges({ current, released: git("show", `${release}:${contract}`) })
+  const released = asClientReads(contract, git("show", `${release}:${contract}`));
+
+  const open = contractChanges({ current, released })
     .filter((change) => calls(words, change))
     .map((change) => ({
       // Common words can spell the address of an operation no app calls, so someone looks.
@@ -345,7 +353,7 @@ function report(builds: StoreBuilds, current: string): string {
 
 if (import.meta.main) {
   const [contract = CONTRACT] = process.argv.slice(2);
-  const current = readFileSync(resolve(ROOT, contract), "utf8");
+  const current = asClientReads(contract, readFileSync(resolve(ROOT, contract), "utf8"));
   const releases = buildsSchema.parse(JSON.parse(readFileSync(join(ROOT, BUILDS), "utf8")));
   const errors = releases.map((builds) => report(builds, current)).join("");
 

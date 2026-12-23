@@ -1,11 +1,10 @@
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type OptionalCountry, type Task } from "@/lib/types";
 import {
   type WriteLessonDraftParams,
   writeLessonDraft,
 } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 import { LESSON_WRITER_CRITERIA } from "./criteria";
-import { checkLessonWriterOutput, scoreLessonWriter } from "./scorer";
+import { checkLessonWriterOutput } from "./scorer";
 import { type LessonWriterExpected, TEST_CASES } from "./test-cases";
 
 type LessonWriterOutput = Awaited<ReturnType<typeof writeLessonDraft>>["data"];
@@ -25,18 +24,6 @@ export const lessonWriterTask: Task<
   id: "lesson-writer",
   name: "Lesson writer",
   priorities: {
-    comparison: {
-      criteria: {
-        accuracy: "counts",
-        checks: "counts",
-        clarity: "counts",
-        fitAndApplication: "counts",
-        teacher: "counts",
-      },
-      preference: "canBlock",
-      trade: COMPARISON_TRADES.core,
-      weights: { accuracy: 3 },
-    },
     distribution: "shared",
     first: "quality",
     reads: "A learner reads the lesson",
@@ -45,6 +32,5 @@ export const lessonWriterTask: Task<
     waits: "A learner waits when the lesson is opened live; otherwise prepared ahead",
   },
   requiresAnswerKeyCheck: true,
-  score: scoreLessonWriter,
   testCases: TEST_CASES,
 };

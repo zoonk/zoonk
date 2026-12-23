@@ -14,6 +14,7 @@ enum UnderstoodField: String, Equatable, Sendable {
   case readingScript
   case contentCountry
   case languageFocus
+  case instrument
 
   enum Editor {
     case text
@@ -47,9 +48,13 @@ struct UnderstoodRow: Identifiable, Equatable {
   /// A language goal's focus, edited by picking one of the two, and whether its calls need a
   /// subscription.
   var focus: UnderstoodFocus?
+  /// The instrument the goal plays, edited by picking another.
+  var instrument: InstrumentChoice?
 
   /// Edited by picking from a list, which its button opens.
-  var picksFromList: Bool { !aimChoices.isEmpty || focus != nil || field == .purpose }
+  var picksFromList: Bool {
+    !aimChoices.isEmpty || focus != nil || field == .purpose || field == .instrument
+  }
 }
 
 struct UnderstoodFocus: Equatable {
@@ -134,12 +139,22 @@ enum UnderstoodRows {
       return []
     }
 
+    // The goal is its instrument, so that row stands in for the goal's name.
+    let instrument = goal.draft.instrument.flatMap { id in
+      goal.instrumentChoices.first { $0.id == id.value1 }
+    }
+
     var rows = [
-      UnderstoodRow(
-        id: "displayName",
-        label: LocalizedStringResource(
-          "Goal", table: "Onboarding", comment: "Row naming an understood goal"),
-        value: facts.displayName, field: .displayName, editValue: facts.displayName)
+      instrument.map {
+        UnderstoodRow(
+          id: "instrument", label: InstrumentWords.instrument, value: $0.name, field: .instrument,
+          editValue: $0.id.rawValue, instrument: $0)
+      }
+        ?? UnderstoodRow(
+          id: "displayName",
+          label: LocalizedStringResource(
+            "Goal", table: "Onboarding", comment: "Row naming an understood goal"),
+          value: facts.displayName, field: .displayName, editValue: facts.displayName)
     ]
 
     if facts.kind == "exam", let subjects = facts.details?.examSubjects,

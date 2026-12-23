@@ -17,7 +17,7 @@ export const mistakeAvailabilitySchema = z.object({
     .min(0)
     .meta({
       description:
-        "How many open mistakes with practice material the next practice round asks: all of them, up to a round's ten questions",
+        "How many open mistakes with practice material the next practice round asks: all of them, up to a round's ten questions, less the new questions it asks first on a rule they share",
     }),
   resume: z.boolean().meta({ description: "An unfinished practice round exists in this scope" }),
 });

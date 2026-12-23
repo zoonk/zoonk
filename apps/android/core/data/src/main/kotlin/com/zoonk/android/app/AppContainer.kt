@@ -130,8 +130,6 @@ import com.zoonk.android.feature.newsletter.NewsletterStore
 import com.zoonk.android.feature.onboarding.FileHeldTexts
 import com.zoonk.android.feature.onboarding.LiveOnboardingApi
 import com.zoonk.android.feature.onboarding.OnboardingStore
-import com.zoonk.android.feature.pattern.LivePatternApi
-import com.zoonk.android.feature.pattern.PatternStore
 import com.zoonk.android.feature.plan.LivePlanApi
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.player.LessonPlayerStore
@@ -359,8 +357,10 @@ class AppContainer private constructor(
     val goalStops = GoalStopStore(LiveGoalStopApi(api), cache, today, timeZone)
     val recap =
         RecapStore(
-            api = { session, goalId, timeZone ->
-                perform { api.clients(session).milestones.getCurrentUserWeeklyRecap(goalId = goalId, timeZone = timeZone) }
+            api = { session, goalId, day, timeZone ->
+                perform {
+                    api.clients(session).milestones.getCurrentUserWeeklyRecap(goalId = goalId, timeZone = timeZone, weekStart = day)
+                }
             },
             cache = cache,
             timeZone = timeZone,
@@ -412,7 +412,6 @@ class AppContainer private constructor(
     val mistakesNotebook = MistakesNotebookStore(LiveNotebookApi(api, baseMaps), cache, sessions, timeZone)
     val completedLessons = CompletedLessonsStore(LiveCompletedLessonsApi(api), cache, sessions)
     val savedLessons = SavedLessonsStore(LiveSavedLessonsApi(api, missionMoments), cache, completedLessons)
-    val patterns = PatternStore(LivePatternApi(api), cache, timeZone)
     val checkpoints = CheckpointStore(LiveCheckpointApi(api, baseMaps), cache, timeZone)
     val challenges = ChallengeStore(LiveChallengeApi(api), cache, timeZone)
     val testOuts = TestOutStore(LiveTestOutApi(api, baseMaps), cache, timeZone)

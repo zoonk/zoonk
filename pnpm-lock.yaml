@@ -511,21 +511,12 @@ importers:
 
   apps/android:
     devDependencies:
-      '@eloqnt/cli':
-        specifier: 'catalog:'
-        version: 0.9.1(@swc/helpers@0.5.24)(ai@7.1.15(zod@4.6.7))
-      '@eloqnt/format-android-xml':
-        specifier: 'catalog:'
-        version: 0.0.11
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
       '@zoonk/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@zoonk/i18n':
-        specifier: workspace:*
-        version: link:../../packages/i18n
       '@zoonk/player':
         specifier: workspace:*
         version: link:../../packages/player
@@ -535,18 +526,9 @@ importers:
       '@zoonk/tsconfig':
         specifier: workspace:*
         version: link:../../packages/tsconfig
-      '@zoonk/utils':
-        specifier: workspace:*
-        version: link:../../packages/utils
       esbuild:
         specifier: 0.28.2
         version: 0.28.2
-      fast-xml-builder:
-        specifier: 1.3.2
-        version: 1.3.2
-      fast-xml-parser:
-        specifier: 5.12.1
-        version: 5.12.1
       tsx:
         specifier: 'catalog:'
         version: 4.23.16
@@ -701,27 +683,12 @@ importers:
 
   apps/apple:
     devDependencies:
-      '@eloqnt/cli':
-        specifier: 'catalog:'
-        version: 0.9.1(@swc/helpers@0.5.24)(ai@7.1.15(zod@4.6.7))
-      '@eloqnt/format-apple-xcstrings':
-        specifier: 'catalog:'
-        version: 0.0.10
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
-      '@zoonk/i18n':
-        specifier: workspace:*
-        version: link:../../packages/i18n
-      '@zoonk/player':
-        specifier: workspace:*
-        version: link:../../packages/player
       '@zoonk/tsconfig':
         specifier: workspace:*
         version: link:../../packages/tsconfig
-      tsx:
-        specifier: 'catalog:'
-        version: 4.23.16
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
@@ -1689,6 +1656,12 @@ importers:
       '@eloqnt/cli':
         specifier: 'catalog:'
         version: 0.9.1(@swc/helpers@0.5.24)(ai@7.1.15(zod@4.6.7))
+      '@eloqnt/format-android-xml':
+        specifier: 'catalog:'
+        version: 0.0.11
+      '@eloqnt/format-apple-xcstrings':
+        specifier: 'catalog:'
+        version: 0.0.10
       '@eloqnt/format-po':
         specifier: 0.1.3
         version: 0.1.3
@@ -1704,6 +1677,12 @@ importers:
       ai-sdk-provider-codex-cli:
         specifier: 2.4.0
         version: 2.4.0(zod@4.6.7)
+      fast-xml-builder:
+        specifier: 1.3.2
+        version: 1.3.2
+      fast-xml-parser:
+        specifier: 5.12.1
+        version: 5.12.1
       zod:
         specifier: 'catalog:'
         version: 4.6.7

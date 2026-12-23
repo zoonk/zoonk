@@ -86,7 +86,6 @@ export const checkGoalConnections: TaskCodeChecks = ({ output, testCase }): Code
 
   return {
     criteria: [...new Set(problems.map((item) => item.criterion))],
-    judgedOutput: output,
     passed: found.filter((items) => items.length === 0).length,
     problems: problems.map((item) => item.problem),
     total: input.skills.length,

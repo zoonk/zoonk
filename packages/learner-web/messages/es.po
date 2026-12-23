@@ -11,7 +11,7 @@ msgstr ""
 #: src/brands/review-words.ts
 msgctxt "bW7B87"
 msgid "New"
-msgstr ""
+msgstr "Nuevo"
 
 #: src/brands/follow-button.tsx
 msgctxt "DoRoGn"
@@ -28,7 +28,7 @@ msgstr ""
 #: src/brands/shared-companies-section.tsx
 msgctxt "47FYwb"
 msgid "Cancel"
-msgstr ""
+msgstr "Cancelar"
 
 #. The button that follows a brand.
 #: src/brands/follow-button.tsx
@@ -74,7 +74,7 @@ msgstr ""
 #: src/brands/following-client.tsx
 msgctxt "ng8fsM"
 msgid "Start a goal"
-msgstr ""
+msgstr "Crear un objetivo"
 
 #: src/brands/following-client.tsx
 msgctxt "aPu-Gx"
@@ -122,17 +122,17 @@ msgstr ""
 #: src/brands/review-words.ts
 msgctxt "Do1Pfd"
 msgid "Chapters"
-msgstr ""
+msgstr "Capítulos"
 
 #: src/brands/review-words.ts
 msgctxt "GsBRWL"
 msgid "Languages"
-msgstr ""
+msgstr "Idiomas"
 
 #: src/brands/review-words.ts
 msgctxt "iqLF8D"
 msgid "Lessons"
-msgstr ""
+msgstr "Lecciones"
 
 #: src/brands/review-words.ts
 #: src/frame/company-links.tsx
@@ -235,7 +235,7 @@ msgstr ""
 #: src/brands/review-words.ts
 msgctxt "onDfe_"
 msgid "Course"
-msgstr ""
+msgstr "Carrera"
 
 #: src/brands/review-words.ts
 msgctxt "CxkobO"
@@ -260,12 +260,12 @@ msgstr ""
 #: src/brands/review-words.ts
 msgctxt "y1Z3or"
 msgid "Language"
-msgstr ""
+msgstr "Idioma"
 
 #: src/brands/review-words.ts
 msgctxt "HAlOn1"
 msgid "Name"
-msgstr ""
+msgstr "Nombre"
 
 #. Where a document comes from, such as a website.
 #: src/brands/review-words.ts
@@ -287,7 +287,7 @@ msgstr ""
 #: src/brands/review-words.ts
 msgctxt "kgOBET"
 msgid "Question"
-msgstr ""
+msgstr "Pregunta"
 
 #. Whether a job is open or closed.
 #: src/brands/review-words.ts
@@ -311,12 +311,12 @@ msgstr ""
 #: src/brands/review-words.ts
 msgctxt "UdtpV7"
 msgid "Topic"
-msgstr ""
+msgstr "Tema"
 
 #: src/brands/review-words.ts
 msgctxt "JkLHGw"
 msgid "Website"
-msgstr ""
+msgstr "Sitio web"
 
 #: src/brands/review-words.ts
 msgctxt "uJYdoS"
@@ -362,7 +362,7 @@ msgstr ""
 #: src/brands/review-words.ts
 msgctxt "_g2zOj"
 msgid "Right answer"
-msgstr ""
+msgstr "Respuesta correcta"
 
 #: src/brands/review-words.ts
 msgctxt "PLUzwy"
@@ -412,7 +412,7 @@ msgstr ""
 #: src/brands/review-words.ts
 msgctxt "JfG49w"
 msgid "Open"
-msgstr ""
+msgstr "Abrir"
 
 #: src/brands/review-words.ts
 msgctxt "WJxyk9"
@@ -467,7 +467,7 @@ msgstr ""
 #: src/brands/reviewed-changes.tsx
 msgctxt "FXibMW"
 msgid "Drawing the pictures"
-msgstr ""
+msgstr "Dibujando las imágenes"
 
 #: src/brands/reviewed-changes.tsx
 msgctxt "Epw0CD"
@@ -547,7 +547,7 @@ msgstr ""
 #: src/brands/shared-companies-section.tsx
 msgctxt "WhiGBX"
 msgid "Stop sharing"
-msgstr ""
+msgstr "Dejar de compartir"
 
 #: src/brands/shared-companies-section.tsx
 msgctxt "E11diQ"
@@ -584,10 +584,18 @@ msgid "Conversation"
 msgstr "Conversación"
 
 #: src/challenge/challenge-page.tsx
+msgctxt "2yz8Wb"
+msgid "The Trickster"
+msgstr "El Tramposo"
+
 #: src/checkpoint/checkpoint-page.tsx
-msgctxt "9MidH4"
-msgid "Challenge"
-msgstr "Desafío"
+#: src/components/learn/not-found-words.tsx
+#: src/session/session-page.tsx
+#: src/today/today-goal-paused.tsx
+#: src/today/today-page.tsx
+msgctxt "zWgbGg"
+msgid "Today"
+msgstr "Hoy"
 
 #. Over the place a job is in.
 #: src/company/job-client.tsx
@@ -595,17 +603,11 @@ msgctxt "ujaB7H"
 msgid "Where"
 msgstr ""
 
-#. The button on a closed job that shows the company's other jobs.
-#: src/company/job-client.tsx
-msgctxt "Ee4XGh"
-msgid "See open jobs"
-msgstr ""
-
 #. The button that opens a company's own page to apply for a job.
 #: src/company/job-client.tsx
 msgctxt "EWw_tK"
 msgid "Apply"
-msgstr ""
+msgstr "Aplicar"
 
 #. The button on a company's job that makes a short plan to get ready for it.
 #: src/company/job-client.tsx
@@ -617,12 +619,6 @@ msgstr ""
 #: src/company/job-client.tsx
 msgctxt "x6gKF7"
 msgid "What you’d do"
-msgstr ""
-
-#. In a company's job that no longer takes applications.
-#: src/company/job-client.tsx
-msgctxt "FErtWN"
-msgid "This job is closed."
 msgstr ""
 
 #: src/company/job-plan.tsx
@@ -658,12 +654,24 @@ msgctxt "y0tMWD"
 msgid "{company} can see that you’re preparing."
 msgstr ""
 
+#. In a company's job that no longer takes applications.
+#: src/company/job-plan.tsx
+msgctxt "FErtWN"
+msgid "This job is closed."
+msgstr ""
+
+#. The button on a closed job that shows the company's other jobs.
+#: src/company/job-plan.tsx
+msgctxt "Ee4XGh"
+msgid "See open jobs"
+msgstr ""
+
 #. The button beside “Build my plan”, for a person to correct what we understood of what they want.
 #: src/company/job-understood.tsx
 #: src/company/request-actions.tsx
 msgctxt "An59dM"
 msgid "Fix something"
-msgstr ""
+msgstr "Corregir algo"
 
 #: src/company/job-understood.tsx
 #: src/company/request-actions.tsx
@@ -679,7 +687,7 @@ msgstr "Crear mi plan"
 #: src/company/request-client.tsx
 msgctxt "z0Gr_R"
 msgid "Here’s what we understood"
-msgstr ""
+msgstr "Esto es lo que entendimos"
 
 #. Over the title of a job.
 #: src/company/job-understood.tsx
@@ -703,6 +711,12 @@ msgstr ""
 #: src/company/lessons-back.tsx
 msgctxt "i5kB6Z"
 msgid "Lessons from {company} are back on {date}"
+msgstr ""
+
+#. When someone pressed one of the things a company suggests, and the company took it away meanwhile.
+#: src/company/problem-start.tsx
+msgctxt "L1B2he"
+msgid "This one isn’t here anymore. Pick another, or write your own."
 msgstr ""
 
 #: src/company/problem-start.tsx
@@ -935,14 +949,6 @@ msgstr "Ir a la página de inicio"
 msgctxt "d12dsY"
 msgid "This page isn’t here"
 msgstr "Esta página no existe"
-
-#: src/components/learn/not-found-words.tsx
-#: src/session/session-page.tsx
-#: src/today/today-goal-paused.tsx
-#: src/today/today-page.tsx
-msgctxt "zWgbGg"
-msgid "Today"
-msgstr "Hoy"
 
 #: src/components/learn/upload-request-client.tsx
 msgctxt "Hv1OVQ"
@@ -1345,11 +1351,6 @@ msgid "Your plan starts at this chapter and follows the course from there."
 msgstr "Tu plan empieza en este capítulo y sigue el curso a partir de ahí."
 
 #: src/onboarding/course-start-screen.tsx
-msgctxt "8s-b4U"
-msgid "How much do you already know?"
-msgstr "¿Cuánto sabes ya?"
-
-#: src/onboarding/course-start-screen.tsx
 msgctxt "Vkso7b"
 msgid "Your plan follows this course."
 msgstr "Tu plan sigue este curso."
@@ -1404,11 +1405,6 @@ msgctxt "G4ZsrK"
 msgid "Start with your goal"
 msgstr "Empieza con tu objetivo"
 
-#: src/pattern/pattern-page.tsx
-msgctxt "KS_o38"
-msgid "Mistake pattern"
-msgstr "Error recurrente"
-
 #: src/plan/chapter-page.tsx
 msgctxt "LzFnTo"
 msgid "A chapter of your plan, with its lessons and how far you are."
@@ -1441,11 +1437,6 @@ msgid "Say it again"
 msgstr "Dilo otra vez"
 
 #: src/settings/about-you-list.tsx
-msgctxt "T4HBHi"
-msgid "Your answers shape your examples and your buddy."
-msgstr "Tus respuestas determinan tus ejemplos y tu compa."
-
-#: src/settings/about-you-list.tsx
 #: src/settings/about-you-page.tsx
 #: src/settings/about-you-question-page.tsx
 #: src/settings/settings-layout.tsx
@@ -1466,24 +1457,6 @@ msgstr "Tus respuestas nos ayudan a personalizar los ejemplos y tu compa. Todo e
 msgctxt "PCSt5T"
 msgid "Preferences"
 msgstr "Preferencias"
-
-#. A page inside Settings with the learner's own sentences about how they learn.
-#: src/settings/how-you-learn-page.tsx
-#: src/settings/settings-links.tsx
-msgctxt "MtgfzO"
-msgid "How you learn"
-msgstr "Cómo aprendes"
-
-#: src/settings/memory-page.tsx
-msgctxt "LCU3Qs"
-msgid "See, correct or delete what Zoonk remembers about you."
-msgstr "Consulta, corrige o elimina lo que Zoonk recuerda sobre ti."
-
-#: src/settings/memory-page.tsx
-#: src/settings/settings-links.tsx
-msgctxt "dVx3yz"
-msgid "Memory"
-msgstr "Memoria"
 
 #: src/settings/privacy-page.tsx
 msgctxt "s8-igB"
@@ -1525,16 +1498,11 @@ msgctxt "remindersOff"
 msgid "Off"
 msgstr "Desactivado"
 
-#. Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 10”.
+#. Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 11”.
 #: src/settings/settings-links.tsx
 msgctxt "v9voib"
 msgid "{answered} of {total}"
 msgstr "{answered} de {total}"
-
-#: src/settings/settings-links.tsx
-msgctxt "hH9Oht"
-msgid "{count, plural, one {# saved} other {# saved}}"
-msgstr "{count, plural, one {# guardada} other {# guardadas}}"
 
 #: src/speaking/speaking-page.tsx
 msgctxt "M-d2lK"

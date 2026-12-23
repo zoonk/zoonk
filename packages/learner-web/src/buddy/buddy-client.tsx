@@ -28,15 +28,13 @@ import { useBuddyConversations } from "./use-buddy-conversations";
 const HREFS: BuddyHrefs = {
   collection: "/collection",
   energy: "/energy",
-  logbook: "/logbook",
-  memory: "/settings/memory",
+  memory: "/settings/about-you",
 };
 
 /** The buddy belongs to the whole account, so from a company's site its own pages are on zoonk.com. */
 const ACCOUNT_HREFS: BuddyHrefs = {
   collection: `${SITE_URL}${HREFS.collection}`,
   energy: `${SITE_URL}${HREFS.energy}`,
-  logbook: `${SITE_URL}${HREFS.logbook}`,
   memory: `${SITE_URL}${HREFS.memory}`,
 };
 

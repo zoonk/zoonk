@@ -102,7 +102,7 @@ async function writeConversations(scope: LanguageScope) {
   );
 }
 
-async function writePattern({ goalId, language, learner, now, prisma, userId }: LanguageScope) {
+async function writePattern({ language, learner, now, prisma, userId }: LanguageScope) {
   const pattern = learner.languageHistory?.pattern;
 
   if (!pattern) {
@@ -114,11 +114,9 @@ async function writePattern({ goalId, language, learner, now, prisma, userId }: 
   const data = {
     content: pattern.content,
     createdAt: daysFrom(now, pattern.day),
-    goalId,
     kind: "pattern" as const,
     language,
     mistakeIds: pattern.mistakes.map((key) => seedId(`learner:${learner.key}:mistake:${key}`)),
-    practicedAt: null,
     title: pattern.title,
     userId,
     ...SEED_PROVENANCE,

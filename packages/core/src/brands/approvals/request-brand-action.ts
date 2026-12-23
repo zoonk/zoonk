@@ -3,14 +3,15 @@ import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { MAIN_URL } from "@zoonk/utils/url";
+import { type z } from "zod";
 import {
   type BrandActor,
   type BrandRefusal,
   DASHBOARD_CLIENT,
   getBrandActor,
 } from "../_utils/brand-actor";
-import { bindBrandAction, requestIdentifier } from "./_utils/stored-request";
-import { BRAND_ACTIONS, type BrandActionInput } from "./brand-actions";
+import { bindBrandAction, brandActionSchema, requestIdentifier } from "./_utils/stored-request";
+import { BRAND_ACTIONS } from "./brand-actions";
 import { type BrandActionRefusal } from "./define-brand-action";
 
 /** Long enough to set up a first passkey on the way. */
@@ -29,7 +30,7 @@ type StoredAction =
  */
 export async function storeBrandAction(
   actor: BrandActor,
-  action: BrandActionInput,
+  action: z.infer<typeof brandActionSchema>,
 ): Promise<StoredAction> {
   const bound = bindBrandAction(action);
 
@@ -78,10 +79,17 @@ export async function requestBrandAction({
   action,
   organizationId,
 }: {
-  action: BrandActionInput;
+  action: unknown;
   /** Needed only away from the company's own site, whose address already names it. */
   organizationId?: string;
 }): Promise<BrandRefusal | StoredAction> {
-  const actor = await getBrandActor({ organizationId, role: BRAND_ACTIONS[action.kind].role });
-  return actor.status === "ready" ? storeBrandAction(actor, action) : actor;
+  const parsed = brandActionSchema.safeParse(action);
+
+  if (!parsed.success) {
+    return { status: "invalid" };
+  }
+
+  const { role } = BRAND_ACTIONS[parsed.data.kind];
+  const actor = await getBrandActor({ organizationId, role });
+  return actor.status === "ready" ? storeBrandAction(actor, parsed.data) : actor;
 }

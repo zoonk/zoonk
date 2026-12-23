@@ -1,9 +1,12 @@
 "use server";
 
 import { listBrandOpenings } from "@zoonk/core/brands/openings/get-openings";
-import { isValidLocale } from "@zoonk/utils/locale";
+import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
+import { type Unchecked } from "@zoonk/utils/unchecked";
+import { z } from "zod";
 import { postAsLearner } from "../lib/api/learner-api";
 import { isBotGuest } from "../lib/bot/is-bot-guest";
+import { logRefusedInput } from "../lib/refused-input";
 import { type PlanOutcome, readErrorDetails, readPlanOutcome } from "./plan-outcome";
 
 const UNAUTHORIZED = 401;
@@ -13,25 +16,29 @@ export type JobPlanOutcome =
   | { hasOpenJobs: boolean; status: "closed" }
   | { status: "subscriptionNeeded" };
 
+const prepareSchema = z.object({
+  companySlug: z.string(),
+  jobSlug: z.string(),
+  language: z.enum(SUPPORTED_LOCALES),
+  timeZone: z.string(),
+});
+
 /** Starts the plan that prepares someone for a company's job, which writes lessons for it. */
-export async function prepareForJobAction({
-  companySlug,
-  jobSlug,
-  language,
-  timeZone,
-}: {
-  companySlug: string;
-  jobSlug: string;
-  language: string;
-  timeZone: string;
-}): Promise<JobPlanOutcome> {
-  if (!isValidLocale(language)) {
+export async function prepareForJobAction(
+  input: Unchecked<{ companySlug: string; jobSlug: string; language: string; timeZone: string }>,
+): Promise<JobPlanOutcome> {
+  const parsed = prepareSchema.safeParse(input);
+
+  if (!parsed.success) {
+    await logRefusedInput("prepareForJobAction", parsed.error);
     return { status: "failed" };
   }
 
   if (await isBotGuest()) {
     return { reason: "signUpRequired", status: "limitReached" };
   }
+
+  const { companySlug, jobSlug, language, timeZone } = parsed.data;
 
   const response = await postAsLearner({
     body: { language, timeZone },

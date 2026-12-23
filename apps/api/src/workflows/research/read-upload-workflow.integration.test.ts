@@ -54,7 +54,7 @@ function failSecondPage(meanwhile: () => Promise<unknown> = async () => null) {
     }
 
     await meanwhile();
-    return taskResult({ text: "Page one" });
+    return taskResult({ missingWriting: false, text: "Page one" });
   });
 }
 
@@ -79,7 +79,7 @@ describe("reading an upload", () => {
         lastStarted.resolve(null);
       }
 
-      return taskResult({ text: String(image.data) });
+      return taskResult({ missingWriting: false, text: String(image.data) });
     });
 
     await readUpload(upload.id);
@@ -110,6 +110,20 @@ describe("reading an upload", () => {
         tags: { "upload.failure": "pageUnreadable", "workflow.run_id": expect.any(String) },
       },
     ]);
+  });
+
+  it("keeps what could be read of a photo with an unreadable corner", async () => {
+    const upload = await owedUpload([0]);
+
+    vi.mocked(transcribeMaterial).mockResolvedValue(
+      taskResult({ missingWriting: true, text: "Page one" }),
+    );
+
+    await readUpload(upload.id);
+
+    await expect(
+      prisma.source.findUniqueOrThrow({ where: { id: upload.id } }),
+    ).resolves.toMatchObject({ extractedText: "Page one", readState: "read" });
   });
 
   it("stays quiet when the learner uploaded it again while it was read", async () => {

@@ -1,21 +1,17 @@
 import {
   memoryFactUpdateSchema,
-  memoryInsightAnswerSchema,
-  memoryInsightQuerySchema,
   memorySettingsUpdateSchema,
   memoryUndoInputSchema,
 } from "@zoonk/core/memory/memory-contract";
 import { memoryErrorCodes } from "../../memory-error-codes";
 import {
-  currentMemoryInsightResponseSchema,
   memoryChangeReversalSchema,
   memoryFactDeletionSchema,
   memoryFactResponseSchema,
-  memoryInsightResultSchema,
   memoryResponseSchema,
   memorySettingsResponseSchema,
 } from "../schemas/memory";
-import { memoryFactPathParamsSchema, memoryInsightPathParamsSchema } from "../schemas/paths";
+import { memoryFactPathParamsSchema } from "../schemas/paths";
 import {
   authenticatedErrors,
   authenticatedResourceErrors,
@@ -91,35 +87,6 @@ export const memoryPaths = {
         ...authenticatedResourceErrors,
       },
       summary: "Correct a memory fact",
-    },
-  },
-  "/me/memory/insights/current": {
-    get: {
-      description:
-        "The study tip from the learner's recent answers that Today shows after a session, until the learner answers it. At most one a day; null when there is none.",
-      operationId: "getCurrentMemoryInsight",
-      requestParams: { query: memoryInsightQuerySchema },
-      responses: {
-        "200": jsonResponse(currentMemoryInsightResponseSchema, "The current insight, or null"),
-        ...authenticatedErrors,
-      },
-      summary: "Get the current memory insight",
-    },
-  },
-  "/me/memory/insights/{insightId}": {
-    patch: {
-      description: "Accepts or dismisses an insight.",
-      operationId: "answerMemoryInsight",
-      requestBody: jsonBody(memoryInsightAnswerSchema),
-      requestParams: { path: memoryInsightPathParamsSchema },
-      responses: {
-        "200": jsonResponse(memoryInsightResultSchema, "The answered insight"),
-        ...authenticatedResourceErrors,
-        "409": errorResponse(
-          `The insight was already answered. Error code: ${memoryErrorCodes.insightAlreadyAnswered}.`,
-        ),
-      },
-      summary: "Answer a memory insight",
     },
   },
 };

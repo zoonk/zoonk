@@ -7,8 +7,6 @@ import { type GoalAudienceChoice } from "@zoonk/db/enums";
 import { getWorkflowMetadata } from "workflow";
 import { trackGenerationFailedStep } from "../_shared/generation-failed-step";
 import { closeStepStream } from "../_shared/stream-status";
-import { settle } from "../_shared/workflow-report";
-import { writeGoalFirstStop } from "../brands/problems/first-stop-workflow";
 import { waitForGoalAnswer } from "../brands/problems/start-answer";
 import { findHoldStep } from "../brands/steps/hold-steps";
 import { updateCoursesBehind } from "../products/product-releases";
@@ -16,6 +14,7 @@ import { ensureGoalExamWordsStep } from "../research/steps/exam-words-steps";
 import { waitForMaterialReading } from "../research/wait-for-material-reading";
 import { prepareAhead, startPairLevelTest } from "./goal-ahead";
 import { isBuiltBeforeResearch, waitForContentCountry } from "./goal-content-inputs";
+import { type FirstStop, openWithFirstStop } from "./goal-first-stop";
 import { type LikelyLessons, followPlanStart } from "./goal-lookahead";
 import { outlinePlanAhead } from "./goal-outlines";
 import { preparePlanPlacement } from "./goal-placement-items";
@@ -104,30 +103,17 @@ async function reconcileRestartedResearch({
   await reconcileStoredPlan({ context, curriculum, inputs, researchId, scope });
 }
 
-/**
- * `opened` settles once the plan opens on what it will open on: the stop written for this person,
- * or its first lesson when it has none or none could be written.
- */
-function openWithFirstStop({
-  context,
-  inputs,
-}: {
-  context: GoalRunContext;
-  inputs: GoalCurriculumInputs;
-}): { finished: Promise<unknown>; opened: Promise<unknown> } {
-  if (!inputs.fromCompany) {
-    return { finished: Promise.resolve(), opened: Promise.resolve() };
-  }
+/** Every lesson is ready, and no question places the learner, so the plan only settles its setup. */
+async function finishInstrumentPlan(goalId: string): Promise<GoalContentResult> {
+  await setUpPlan({ goalId, tasks: await listPlanSetupTasksStep(goalId) });
 
-  const opened = settle("firstStop", [writeGoalFirstStop({ ...context, goalId: inputs.goal.id })]);
+  await goalProgressStep(
+    { entityId: goalId, status: "completed", step: GOAL_READY_STEP },
+    { last: true },
+  );
 
-  return {
-    finished: opened.then(([stop]) => (stop.status === "fulfilled" ? stop.value?.() : undefined)),
-    opened,
-  };
+  return { goalId, speculativeLessonIds: [], status: "ready" };
 }
-
-type FirstStop = ReturnType<typeof openWithFirstStop>;
 
 async function prepareExistingPlan({
   context,
@@ -337,6 +323,10 @@ export async function goalContentWorkflow(input: GoalContentInput): Promise<Goal
   }
 
   const { context, firstStop, initial } = loaded;
+
+  if (initial.isInstrumentPlan) {
+    return finishInstrumentPlan(goalId);
+  }
 
   if (initial.hasPlanGraph && !input.rebuild) {
     return prepareExistingPlan({

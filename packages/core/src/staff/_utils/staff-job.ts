@@ -1,18 +1,16 @@
 import "server-only";
-import { type StaffJobKind, type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, prisma } from "@zoonk/db";
 
 export async function listStaffJobLanes({
   jobId,
-  kind,
   maxLanes,
 }: {
   jobId: string;
-  kind: StaffJobKind;
   maxLanes: number;
 }): Promise<number[]> {
   const job = await prisma.staffJob.findUnique({
     select: { _count: { select: { items: true } }, endedAt: true },
-    where: { id: jobId, kind },
+    where: { id: jobId },
   });
 
   if (!job || job.endedAt) {
@@ -67,12 +65,10 @@ type Admission =
 
 export function admitStaffJob({
   key,
-  kind,
   proposerId,
   reserve,
 }: {
   key: string;
-  kind: StaffJobKind;
   proposerId: string;
   reserve: (db: TransactionClient, jobId: string) => Promise<string | null>;
 }) {
@@ -81,7 +77,7 @@ export function admitStaffJob({
 
     const running = await db.staffJob.findFirst({
       select: { id: true, key: true, proposerId: true },
-      where: { endedAt: null, kind },
+      where: { endedAt: null },
     });
 
     if (running) {
@@ -89,7 +85,7 @@ export function admitStaffJob({
       return { jobId: running.id, status: same ? "joined" : "busy" };
     }
 
-    const job = await db.staffJob.create({ data: { key, kind, proposerId }, select: { id: true } });
+    const job = await db.staffJob.create({ data: { key, proposerId }, select: { id: true } });
     const limit = await reserve(db, job.id);
 
     if (limit) {
@@ -101,14 +97,10 @@ export function admitStaffJob({
   });
 }
 
-export async function readStaffJob(
-  jobId: string,
-  kind: StaffJobKind,
-  db: TransactionClient = prisma,
-) {
+export async function readStaffJob(jobId: string, db: TransactionClient = prisma) {
   const job = await db.staffJob.findUnique({
     select: { createdAt: true, endedAt: true, id: true, key: true },
-    where: { id: jobId, kind },
+    where: { id: jobId },
   });
 
   if (!job) {

@@ -306,7 +306,7 @@ class LessonPlayerStore(
     val api: LessonPlayerApi,
     cache: AppCache,
 ) {
-    val places = LessonPlaceSaves(api, cache)
+    val places = LessonPlaceSaves(api, cache, onLate = { lesson(it).invalidate() })
 
     // A language lesson leaves out what the learner's goals for that language skip, read from their active
     // goal's plan, so it follows their goals and active goal.

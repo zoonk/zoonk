@@ -17,6 +17,7 @@ export default defineConfig({
     include: [
       "apps/apple/scripts/*.test.mts",
       "scripts/agents/*.test.mts",
+      "scripts/check/*.test.mts",
       "scripts/deploy/*.test.mts",
       "scripts/dev/*.test.mts",
       "scripts/e2e/*.test.mts",

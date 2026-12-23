@@ -16,6 +16,7 @@ import { canHaveLanguageFocus } from "../../../language/aims/language-focus";
 import { toIsoDate } from "../../../plans/path/plan-date";
 import { type GoalUnderstandingView, type UnderstoodGoalView } from "../onboarding-contract";
 import { type FoundExam, toExamFacts } from "./exam-facts";
+import { toInstrumentView } from "./instrument-view";
 
 export type UnderstandingContext = {
   homeCountry?: string | null;
@@ -210,6 +211,7 @@ async function toGoalView({
       title: goal.title,
     },
     examDates: exam?.dates ?? [],
+    instrumentChoices: [],
     job,
     languageAim: getUnderstoodAim({ details, kind: goal.kind, targetLanguage }),
     ...getCardLanguageFocus({ details, goal }),
@@ -271,7 +273,7 @@ export async function toUnderstandingView({
     case "explain":
       return { question: understanding.question, status: "explain" };
     case "instrument":
-      return { instrument: understanding.instrument, status: "instrument" };
+      return toInstrumentView({ context, named: understanding.instrument });
     case "goals":
       return toGoalsView({ context, exams, understanding });
     case "unclear":

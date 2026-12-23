@@ -15,14 +15,19 @@ const MIN_SCORE = 6;
 const SCORE_RANGE = 4;
 
 const scoreTranscription: TaskScorer<TranscribeMaterialExpected> = ({ output, testCase }) => {
-  const { text } = JSON.parse(output) as MaterialTranscription;
-  const check = checkTranscription({ expected: testCase.expected ?? {}, text });
+  const { missingWriting, text } = JSON.parse(output) as Partial<MaterialTranscription> & {
+    text: string;
+  };
+
+  const check = checkTranscription({ expected: testCase.expected ?? {}, missingWriting, text });
 
   const parts = testCase.expected?.empty
     ? [Number(check.emptyWhenNothing)]
     : [check.recall, Number(check.signsAndRelations), Number(check.noInvention)];
 
-  const share = parts.reduce((sum, part) => sum + part, 0) / parts.length;
+  const told = missingWriting === undefined ? [] : [Number(check.toldMissingWriting)];
+  const all = [...parts, ...told];
+  const share = all.reduce((sum, part) => sum + part, 0) / all.length;
 
   return createFixedScore({
     conclusion: check.problems.join(" ") || "Every check passed.",

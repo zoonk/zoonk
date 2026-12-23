@@ -12,6 +12,7 @@ import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.languageName
 import com.zoonk.android.ui.format.varietyName
 import com.zoonk.api.models.GoalContentCountry
+import com.zoonk.api.models.InstrumentChoice
 import com.zoonk.api.models.LanguageAim
 import com.zoonk.api.models.OnboardingDraftSource
 import com.zoonk.api.models.OnboardingExamDate
@@ -33,13 +34,14 @@ import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 
-enum class EditorKind { Text, Date, Region, Script, Country, Focus, Purpose }
+enum class EditorKind { Text, Instrument, Date, Region, Script, Country, Focus, Purpose }
 
 enum class EditableField(
     val key: String,
     val kind: EditorKind,
 ) {
     DisplayName("displayName", EditorKind.Text),
+    Instrument("instrument", EditorKind.Instrument),
     Purpose("purpose", EditorKind.Purpose),
     TargetDate("targetDate", EditorKind.Date),
     Institution("institution", EditorKind.Text),
@@ -100,6 +102,10 @@ fun PathGoal.facts() =
         isLearn = kind == PathGoal.Kind.LEARN,
     )
 
+/** What a goal to play an instrument, or to sing, plays. */
+internal val PathUnderstoodGoal.instrument: InstrumentChoice?
+    get() = instrumentChoices.firstOrNull { it.id == draft.instrument }
+
 private fun List<RegionChoice>.taughtRegion() = firstOrNull { it.taught }?.code
 
 data class UnderstoodRow(
@@ -118,6 +124,8 @@ data class UnderstoodRow(
     val suggestedDate: LocalDate? = null,
     val choiceDates: List<LocalDate> = emptyList(),
     val scriptChoices: List<ScriptChoice> = emptyList(),
+    /** For the instrument row, the one the goal plays. */
+    val instrument: InstrumentChoice? = null,
 )
 
 class UnderstoodRows(
@@ -148,7 +156,7 @@ class UnderstoodRows(
         val levelNote = draft.details.text("levelNote")
 
         return listOfNotNull(
-            nameRow(goal).copy(editable = EditableField.DisplayName),
+            instrumentRow(goal) ?: nameRow(goal).copy(editable = EditableField.DisplayName),
             subjectsRow(draft),
             dateRow(draft, goal.examDates),
             countryRow(goal),
@@ -166,6 +174,19 @@ class UnderstoodRows(
                 },
             )
     }
+
+    /** The goal is its instrument, so this row stands in for the goal's name. */
+    private fun instrumentRow(goal: PathUnderstoodGoal): UnderstoodRow? =
+        goal.instrument?.let {
+            UnderstoodRow(
+                id = "instrument",
+                label = text(R.string.onboarding_row_instrument),
+                value = it.name,
+                editable = EditableField.Instrument,
+                editDefault = it.id.value,
+                instrument = it,
+            )
+        }
 
     private fun subjectsRow(draft: PathGoalDraftOutput): UnderstoodRow? {
         if (draft.kind != PathGoalDraftOutput.Kind.EXAM) return null

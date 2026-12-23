@@ -11,7 +11,6 @@ import {
   getLearnerModelCacheTag,
 } from "../../../cache/tags";
 import { formatExamName } from "../../../exams/exam-name";
-import { writePlanInputs } from "../../_utils/plan-input-write";
 import { readTestedLanguage } from "../blueprint-language";
 import { type ExamWord, type ExamWordKind } from "./exam-text";
 import { finishFailedExamWording, withExamWordingClaim } from "./exam-wording-claim";
@@ -122,7 +121,7 @@ async function wordClaimedExam(request: WordingRequest, latest: WordingState, ow
 
   const added = withSharedWordings({ known: words, missing, written: generated?.data.words ?? {} });
 
-  await writePlanInputs(async (tx) => {
+  await prisma.$transaction(async (tx) => {
     await saveExamWords(tx, { exam, examBlueprintId, language, words: added });
 
     const current = await loadMissing({ examBlueprintId, language }, tx);

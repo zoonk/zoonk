@@ -33,7 +33,7 @@ fun MediaPending(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val color = MaterialTheme.colorScheme.surfaceContainerHigh
-    val alpha = pulse()
+    val alpha = pulseAlpha()
 
     Column(
         modifier =
@@ -54,14 +54,14 @@ fun Skeleton(
     shape: Shape = RoundedCornerShape(ZoonkRadius.xl),
 ) {
     val color = MaterialTheme.colorScheme.surfaceContainerHigh
-    val alpha = pulse()
+    val alpha = pulseAlpha()
 
     Box(modifier.clip(shape).drawBehind { drawRect(color, alpha = alpha.value) })
 }
 
 /** Tailwind's `animate-pulse`, which main's skeletons use; still at its end when the animator duration scale is 0. */
 @Composable
-private fun pulse(): State<Float> =
+fun pulseAlpha(): State<Float> =
     rememberInfiniteTransition(label = "pending").animateFloat(
         initialValue = 1f,
         targetValue = PULSE_LOW_ALPHA,

@@ -5,12 +5,13 @@ import {
   type LanguageLevelTestView,
   levelTestAnswerInputSchema,
 } from "@zoonk/core/language/level-test/level-test-contract";
+import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
 import { postAsLearner } from "../lib/api/learner-api";
 import { logRefusedInput } from "../lib/refused-input";
 
 /** Only from the learner's tap to begin or try again, never from showing the test. */
-export async function startLevelTestBankAction(goalId: string): Promise<boolean> {
+export async function startLevelTestBankAction(goalId: Unchecked<string>): Promise<boolean> {
   if (!isUuid(goalId)) {
     return false;
   }
@@ -23,12 +24,12 @@ export async function startLevelTestBankAction(goalId: string): Promise<boolean>
 }
 
 export async function answerLevelTestAction(
-  goalId: string,
+  goalId: Unchecked<string>,
   input: unknown,
 ): Promise<LanguageLevelTestView | null> {
   const parsed = levelTestAnswerInputSchema.safeParse(input);
 
-  if (!parsed.success) {
+  if (!parsed.success || !isUuid(goalId)) {
     await logRefusedInput("answerLevelTestAction", parsed.error);
     return null;
   }

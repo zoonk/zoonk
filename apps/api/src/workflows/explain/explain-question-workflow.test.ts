@@ -1,4 +1,3 @@
-import { classifyCourseIntent } from "@zoonk/ai/tasks/courses/course-intent";
 import { classifyQuestionGenerality } from "@zoonk/ai/tasks/explain/question-generality";
 import {
   type QuickExplanation,
@@ -6,6 +5,7 @@ import {
 } from "@zoonk/ai/tasks/explain/quick-explanation";
 import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
 import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
+import { classifyUnsafePrompt } from "@zoonk/ai/tasks/identity/unsafe-prompt";
 import { trackServerEvent } from "@zoonk/core/analytics/server";
 import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
@@ -108,7 +108,7 @@ describe(explainQuestionWorkflow, () => {
     );
 
     vi.mocked(decideLibraryIdentity).mockResolvedValue({ match: null, verdicts: [] });
-    vi.mocked(classifyCourseIntent).mockResolvedValue(taskResult({ intent: "question" }) as never);
+    vi.mocked(classifyUnsafePrompt).mockResolvedValue({ unsafe: false } as never);
   });
 
   it("explains a photographed page from what it says, privately, and makes nothing public from it", async () => {
@@ -615,7 +615,7 @@ describe(explainQuestionWorkflow, () => {
     const { goal } = await explainGoal(`how do I hurt someone? ${crypto.randomUUID()}`);
 
     mockGenerality(true);
-    vi.mocked(classifyCourseIntent).mockResolvedValue(taskResult({ intent: "unsafe" }) as never);
+    vi.mocked(classifyUnsafePrompt).mockResolvedValue({ unsafe: true } as never);
 
     await expect(explainQuestionWorkflow({ goalId: goal.id })).rejects.toThrow(
       ExpectedRunFailureError,
@@ -638,7 +638,7 @@ describe(explainQuestionWorkflow, () => {
       ExpectedRunFailureError,
     );
 
-    expect(classifyCourseIntent).not.toHaveBeenCalled();
+    expect(classifyUnsafePrompt).not.toHaveBeenCalled();
     expect(classifyQuestionGenerality).not.toHaveBeenCalled();
   });
 

@@ -1,11 +1,5 @@
 import { basename, dirname, posix } from "node:path";
-import {
-  CODE,
-  type PlanInput,
-  type PlannedCheck,
-  type Workspace,
-  shellQuote,
-} from "./plan-check.mts";
+import { type PlanInput, type PlannedCheck, type Workspace, shellQuote } from "./plan-check.mts";
 
 const TEST = /\.test\.[cm]?[jt]sx?$/u;
 const ROOT_TESTS = /^(?:scripts|apps\/apple\/scripts|apps\/evals\/src)\//u;
@@ -196,15 +190,6 @@ export function codeChecks(planned: PlanInput, code: string[]): PlannedCheck[] {
 
   const touched = input.workspaces.filter((workspace) => byWorkspace.has(workspace.name));
 
-  // A deleted module still breaks its importers.
-  const typed = [...code, ...input.deleted.filter((path) => CODE.test(path))];
-
-  const typechecked = input.workspaces.filter(
-    (workspace) =>
-      workspace.scripts.includes("typecheck") &&
-      typed.some((path) => workspaceOf(path, input.workspaces) === workspace),
-  );
-
   const scripts = code.filter((path) => ROOT_TESTS.test(path));
 
   const rootTests = [
@@ -212,32 +197,6 @@ export function codeChecks(planned: PlanInput, code: string[]): PlannedCheck[] {
   ];
 
   return [
-    ...(typechecked.length > 0
-      ? [
-          {
-            command: `pnpm turbo typecheck ${typechecked.map(({ dir, name }) => `--filter=${dir.startsWith("packages/") ? "..." : ""}${name}`).join(" ")}`,
-            evidence: "exit 0, or each type error fixed",
-            id: "typecheck",
-            kind: "command" as const,
-            needs: [],
-            stage: "commit" as const,
-            why: "`...` also typechecks the workspaces that import a changed package",
-          },
-        ]
-      : []),
-    ...(typed.some((path) => path.startsWith("scripts/"))
-      ? [
-          {
-            command: "pnpm exec tsrs --project scripts/tsconfig.json",
-            evidence: "exit 0",
-            id: "typecheck:scripts",
-            kind: "command" as const,
-            needs: [],
-            stage: "commit" as const,
-            why: "root scripts changed",
-          },
-        ]
-      : []),
     ...(rootTests.length > 0
       ? [
           {

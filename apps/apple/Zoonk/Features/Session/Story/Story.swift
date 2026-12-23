@@ -264,7 +264,7 @@ struct Story: View {
         PracticeMainButton(
           title: LocalizedStringResource(
             "Rematch", table: "Today",
-            comment: "A second go at the Trickster, the character a stage's challenge is against")
+            comment: "A second go at the Trickster, the character a stage's fight is against")
         ) {
           router.open(.challenge(planItemId: rematch))
         }

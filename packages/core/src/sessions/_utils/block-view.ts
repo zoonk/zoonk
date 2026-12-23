@@ -53,8 +53,10 @@ function getEstimateOutcome(block: BlockViewInput): { outcome: BlockOutcome; que
 
   const checkpoint = payload.checkpoint ? { ...payload.checkpoint, passed: true } : null;
 
+  const played = payload.play?.parts.length ?? 0;
+
   return {
-    outcome: { ...EMPTY_OUTCOME, capsulesOpened: payload.capsules.length, checkpoint },
+    outcome: { ...EMPTY_OUTCOME, capsulesOpened: payload.capsules.length + played, checkpoint },
     questions,
   };
 }
@@ -244,13 +246,13 @@ export function toBlockView({
     kind: block.kind,
     lesson: null,
     lessonId: block.lessonId,
-    maps: payload.maps,
+    maps: null,
     mistakesOnly:
       block.kind === "practice" && payload.drills.length > 0 && payload.itemIds.length === 0,
     netScored: payload.netScored,
     oftenTested: teaches && payload.skillIds.some((skillId) => oftenTestedSkillIds.has(skillId)),
     opensInPlayer: false,
-    patternId: payload.patternId,
+    patternId: null,
     planItemId: payload.planItemId,
     planItemKey: payload.planItemKey,
     position: block.position,
@@ -258,11 +260,7 @@ export function toBlockView({
     refresh: payload.refresh,
     reinforcement: payload.reinforcement,
     returning: payload.returning,
-    screen: getBlockScreen({
-      ...block,
-      mistakesPractice: payload.mistakeIds.length > 0,
-      patternId: payload.patternId,
-    }),
+    screen: getBlockScreen({ ...block, mistakesPractice: payload.mistakeIds.length > 0 }),
     status: block.status,
     subject,
     title: payload.title,

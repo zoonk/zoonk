@@ -1,4 +1,3 @@
-import { type BranchCopy, branchCopiesOf, branchTranslation, readsLikeBranch } from "./branches.ts";
 import { hasStraightApostrophe } from "./english-copy.ts";
 import {
   type Catalog,
@@ -22,16 +21,17 @@ export type Problem =
   | { kind: "wordings"; group: Group; locale: string; wordings: Wording[] }
   | { kind: "unmarked"; english: string; senses: string[]; unmarked: Occurrence[] }
   | { kind: "two-senses"; address: string; senses: string[] }
-  | { kind: "spacing"; address: string; locale: string; translation: string }
-  | { kind: "branch"; copy: BranchCopy; locale: string; expected: string };
+  | { kind: "spacing"; address: string; locale: string; translation: string };
 
 /** Senses of one English that read alike everywhere. Not a failure: a split can be right before its words differ. */
 export type Notice = { english: string; senses: string[] };
 
+const ORDER = [...PACKAGES, "apple", "android"] as const;
+
 /** The first copy in package order, so a recommended fix is the same wherever the check runs. */
 function byPackageOrder(first: Occurrence, second: Occurrence) {
   return (
-    PACKAGES.indexOf(first.catalog.packageName) - PACKAGES.indexOf(second.catalog.packageName) ||
+    ORDER.indexOf(first.catalog.packageName) - ORDER.indexOf(second.catalog.packageName) ||
     addressOf(first).localeCompare(addressOf(second))
   );
 }
@@ -39,17 +39,13 @@ function byPackageOrder(first: Occurrence, second: Occurrence) {
 function distinctWordings({
   occurrences,
   locale,
-  keepAddedExact,
 }: {
   occurrences: Occurrence[];
   locale: string;
-  keepAddedExact: boolean;
 }): Wording[] {
   const translated = occurrences.filter((occurrence) => hasTranslation(occurrence, locale));
 
-  const byText = Map.groupBy(translated, (occurrence) =>
-    wordingOf({ keepAddedExact, locale, occurrence }),
-  );
+  const byText = Map.groupBy(translated, (occurrence) => wordingOf({ locale, occurrence }));
 
   return [...byText.values()]
     .flatMap((members) => {
@@ -63,29 +59,11 @@ function distinctWordings({
     }));
 }
 
-/**
- * Apple and Android can't store a plural branch a translator added, such as French `=1`, so copies across platforms
- * are compared on the locale's plural categories, and web copies, which can, are also compared with those branches.
- */
-function groupWordings({ group, locale }: { group: Group; locale: string }) {
-  const all = distinctWordings({ keepAddedExact: false, locale, occurrences: group.occurrences });
-
-  if (all.length > 1) {
-    return all;
-  }
-
-  return distinctWordings({
-    keepAddedExact: true,
-    locale,
-    occurrences: group.occurrences.filter((occurrence) => isWeb(occurrence)),
-  });
-}
-
 function wordingProblems(group: Group): Problem[] {
   const locales = group.occurrences[0]?.catalog.locales ?? [];
 
   return locales.flatMap((locale): Problem[] => {
-    const wordings = groupWordings({ group, locale });
+    const wordings = distinctWordings({ locale, occurrences: group.occurrences });
     return wordings.length > 1 ? [{ group, kind: "wordings", locale, wordings }] : [];
   });
 }
@@ -110,7 +88,7 @@ function runtimeKey(occurrence: Occurrence) {
   return isWeb(occurrence) ? `web/${occurrence.message.id}` : addressOf(occurrence);
 }
 
-/** Main shows one wording per id and Apple one per key, so one of them can't serve two senses. */
+/** The web shows one wording per id and Apple one per key, so one of them can't serve two senses. */
 function twoSenseProblems(occurrences: Occurrence[]): Problem[] {
   const byKey = Map.groupBy(occurrences, (occurrence) => runtimeKey(occurrence));
 
@@ -142,21 +120,6 @@ function notices(groups: Group[]): Notice[] {
     return senses.length > 1 && readAlike
       ? [{ english: senses[0]?.english ?? "", senses: senses.map((group) => group.sense) }]
       : [];
-  });
-}
-
-/** A native string shown for one branch of a web plural reads as that branch does in each locale. */
-function branchProblems(occurrences: Occurrence[]): Problem[] {
-  return branchCopiesOf(occurrences).flatMap((copy) => {
-    const locales = copy.native.catalog.locales;
-
-    return locales.flatMap((locale): Problem[] => {
-      const expected = branchTranslation({ copy, locale });
-
-      return expected === undefined || readsLikeBranch({ copy, locale })
-        ? []
-        : [{ copy, expected, kind: "branch", locale }];
-    });
   });
 }
 
@@ -202,7 +165,6 @@ export function checkCatalogs(catalogs: Catalog[]) {
       ...twoSenseProblems(occurrences),
       ...unmarkedProblems(occurrences),
       ...groups.flatMap((group) => wordingProblems(group)),
-      ...branchProblems(occurrences),
       ...occurrences.flatMap((copy) =>
         spacingChanges(copy).map((change): Problem => ({
           ...change,

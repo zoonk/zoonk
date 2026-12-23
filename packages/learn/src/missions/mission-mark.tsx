@@ -22,7 +22,6 @@ const MISSION_MARKS = {
   review: "review",
   somethingNew: "lesson",
   weakSpot: "practice",
-  weeklyChallenge: "challenge",
 } as const satisfies Readonly<Record<MissionKind, LearnKind | "buddy" | "trickster">>;
 
 const MARK_SIZES = { character: "size-4", done: "size-3.5" } as const;

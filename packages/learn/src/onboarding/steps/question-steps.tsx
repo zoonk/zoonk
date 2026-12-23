@@ -3,7 +3,13 @@
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type OnboardingAnswer } from "../onboarding-actions";
-import { type LevelChoice, LevelChoiceList, toLevelAnswer } from "./level-choices";
+import {
+  type LevelChoice,
+  LevelChoiceList,
+  type PlayedInstrument,
+  toLevelAnswer,
+  useLevelTitle,
+} from "./level-choices";
 import { StepForm } from "./step-form";
 import { TextField } from "./text-field";
 
@@ -11,11 +17,17 @@ type StepProps = { onAnswer: (input: OnboardingAnswer) => void; pending: boolean
 
 export function LevelStep({
   initialLevel = null,
+  instrument = null,
   onAnswer,
   pending,
   testMinutes,
-}: StepProps & { initialLevel?: LevelChoice | null; testMinutes: number }) {
+}: StepProps & {
+  initialLevel?: LevelChoice | null;
+  instrument?: PlayedInstrument;
+  testMinutes: number;
+}) {
   const t = useExtracted();
+  const title = useLevelTitle(instrument);
   const [level, setLevel] = useState<LevelChoice | null>(initialLevel);
 
   return (
@@ -25,9 +37,10 @@ export function LevelStep({
       onSkip={() => onAnswer({ level: null, question: "level" })}
       pending={pending}
       reason={t("This tells me where your lessons should start.")}
-      title={t("How much do you already know?")}
+      title={title}
     >
       <LevelChoiceList
+        instrument={instrument}
         onChange={setLevel}
         readOnly={pending}
         testMinutes={testMinutes}

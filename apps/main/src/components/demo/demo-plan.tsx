@@ -15,9 +15,9 @@ const nothing = () => Promise.resolve(false);
 /** Today's own actions, none of which does anything on a demo: nothing is saved or started. */
 const DEMO_TODAY_ACTIONS: TodayActions = {
   acceptNextLevel: nothing,
-  answerInsight: () => Promise.resolve(null),
   archiveGoal: nothing,
   chooseExamOption: () => Promise.resolve(null),
+  collectionHref: "#",
   courseHref: () => "#",
   dismissFocusTest: nothing,
   examHref: "#",
@@ -40,13 +40,13 @@ const DEMO_TODAY_ACTIONS: TodayActions = {
   prepare: nothing,
   profileQuestionHref: () => "#",
   readLesson: () => Promise.resolve(null),
+  readWeeklyRecap: () => Promise.resolve(null),
   refresh: () => null,
   reread: () => null,
   retryRebuild: nothing,
   skip: nothing,
   startFocusTest: nothing,
   undoExamChoice: nothing,
-  weekSummaryHref: "#",
 };
 
 /**

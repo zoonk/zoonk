@@ -36,10 +36,7 @@ describe("staff lesson activities", () => {
   });
 
   afterEach(async () => {
-    await prisma.staffJob.updateMany({
-      data: { endedAt: new Date() },
-      where: { endedAt: null, kind: "lessonActivities" },
-    });
+    await prisma.staffJob.updateMany({ data: { endedAt: new Date() }, where: { endedAt: null } });
   });
 
   it("starts one lane per lesson up to the lane count, and a rerun joins the job", async () => {

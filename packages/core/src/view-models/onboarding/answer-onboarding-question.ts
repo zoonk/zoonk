@@ -21,6 +21,7 @@ import { settleExamBackgroundPlacement } from "../../learner/placement/backgroun
 import { type OnboardingMissionsView } from "../../onboarding-missions/onboarding-missions-contract";
 import { loadOnboardingMissionsView } from "../../onboarding-missions/onboarding-missions-view";
 import { trackFinishedMissions } from "../../onboarding-missions/settle-onboarding-missions";
+import { placeInstrumentLevel } from "../../plans/place-instrument-level";
 import { refreshGoalPath } from "../../plans/refresh-goal-path";
 import { updateLearningProfile } from "../../profile/update-learning-profile";
 import { answerProfileOnboardingQuestion } from "./_utils/answer-profile-onboarding-question";
@@ -132,6 +133,7 @@ async function settleGoalAnswer({
     goalId: goal.id,
     keepsOpenUndo: input.question === "placement",
     onConflict: "yield",
+    selectUpdate: input.question === "level" ? placeInstrumentLevel : undefined,
   });
 }
 

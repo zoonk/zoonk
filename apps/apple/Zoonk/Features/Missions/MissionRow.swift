@@ -14,7 +14,6 @@ struct StudyMission: OmittableAPIContent, Hashable, Sendable {
     case review
     case somethingNew
     case weakSpot
-    case weeklyChallenge
   }
 
   struct Detail: Decodable, Hashable, Sendable {
@@ -70,7 +69,7 @@ extension StudyMission {
         String(localized: "Finish “\($0)”", table: "Today", comment: "Mission: finish a chapter")
       }
         ?? String(localized: "Finish the chapter", table: "Today", comment: "Mission")
-    case .challenge, .weeklyChallenge:
+    case .challenge:
       detail?.rematch == true
         ? String(
           localized: "Rematch the Trickster", table: "Today", comment: "Mission: a rematch")
@@ -204,7 +203,7 @@ extension StudyMission.Kind {
   var learnKind: LearnKind {
     switch self {
     case .call: .conversation
-    case .challenge, .weeklyChallenge: .challenge
+    case .challenge: .challenge
     case .essay: .essay
     case .finishChapter, .somethingNew, .askBuddy: .lesson
     case .mock: .mock

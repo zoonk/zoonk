@@ -1,19 +1,13 @@
 import "server-only";
 import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
 import { prisma } from "@zoonk/db";
-import { safeAsync } from "@zoonk/utils/error";
 import { revalidateCourseContent } from "../../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../../cache/tags";
 import { type LibraryProvenance, toProvenanceData } from "../../_utils/library-rows";
-import { markPlansReadingLesson } from "../../lessons/_utils/mark-lesson-plans";
 import { toStepData } from "../../lessons/_utils/step-data";
 import { startLessonVersion } from "../../lessons/lesson-versions";
 import { STEP_CONTRACT_VERSION } from "../../steps/contract/step-contract";
 import { type LanguageStepToSave } from "./language-lesson-steps";
-
-class LanguageLessonClaimLostError extends Error {
-  override name = "LanguageLessonClaimLostError";
-}
 
 type SaveLanguageLessonInput = {
   content: LanguageLessonContent;
@@ -77,72 +71,50 @@ function toLessonSentences({
 export async function saveLanguageLesson(input: SaveLanguageLessonInput): Promise<boolean> {
   const { content, lessonId, provenance, skillId, steps, workflowRunId } = input;
 
-  const { data: saved, error } = await safeAsync(() =>
-    prisma.$transaction(async (tx) => {
-      const current = await tx.lesson.findFirst({
-        include: { skills: { select: { skillId: true } } },
-        omit: { spec: true, summary: true },
-        where: { contentRunId: workflowRunId, contentStatus: "running", id: lessonId },
-      });
+  const saved = await prisma.$transaction(async (tx) => {
+    const claimed = await tx.lesson.updateMany({
+      data: {
+        contentStatus: "completed",
+        sentenceOrdersAttempts: 0,
+        summary: { ideas: content.summary.map((text) => ({ text })) },
+      },
+      where: { contentRunId: workflowRunId, contentStatus: "running", id: lessonId },
+    });
 
-      if (!current) {
-        return false;
-      }
+    if (claimed.count === 0) {
+      return false;
+    }
 
-      await markPlansReadingLesson(tx, { id: lessonId, skills: current.skills });
+    const [version] = await Promise.all([
+      startLessonVersion(tx, lessonId),
+      tx.lessonWord.deleteMany({ where: { lessonId } }),
+      tx.lessonSentence.deleteMany({ where: { lessonId } }),
+    ]);
 
-      const claimed = await tx.lesson.updateMany({
-        data: {
-          contentStatus: "completed",
-          sentenceOrdersAttempts: 0,
-          summary: { ideas: content.summary.map((text) => ({ text })) },
-        },
-        where: { contentRunId: workflowRunId, contentStatus: "running", id: lessonId },
-      });
-
-      if (claimed.count === 0) {
-        throw new LanguageLessonClaimLostError();
-      }
-
-      const [version] = await Promise.all([
-        startLessonVersion(tx, lessonId),
-        tx.lessonWord.deleteMany({ where: { lessonId } }),
-        tx.lessonSentence.deleteMany({ where: { lessonId } }),
-      ]);
-
-      await Promise.all([
-        tx.lessonWord.createMany({ data: toLessonWords(input) }),
-        tx.lessonSentence.createMany({ data: toLessonSentences(input) }),
-        tx.step.createMany({
-          data: steps.map((step, position) => ({
-            ...toStepData({
-              content: step.content,
-              contractVersion: STEP_CONTRACT_VERSION,
-              kind: step.kind,
-              position,
-              provenance,
-              sentenceId: step.sentenceId,
-              skillId,
-              wordId: step.wordId,
-            }),
-            lessonId,
+    await Promise.all([
+      tx.lessonWord.createMany({ data: toLessonWords(input) }),
+      tx.lessonSentence.createMany({ data: toLessonSentences(input) }),
+      tx.step.createMany({
+        data: steps.map((step, position) => ({
+          ...toStepData({
+            content: step.content,
+            contractVersion: STEP_CONTRACT_VERSION,
+            kind: step.kind,
             position,
-            version,
-          })),
-        }),
-      ]);
+            provenance,
+            sentenceId: step.sentenceId,
+            skillId,
+            wordId: step.wordId,
+          }),
+          lessonId,
+          position,
+          version,
+        })),
+      }),
+    ]);
 
-      return true;
-    }),
-  );
-
-  if (error instanceof LanguageLessonClaimLostError) {
-    return false;
-  }
-
-  if (error) {
-    throw error;
-  }
+    return true;
+  });
 
   if (saved) {
     revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);

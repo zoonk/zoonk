@@ -56,7 +56,8 @@ struct QuestionStep: View {
           known: Set(givenLevel.map { $0.knownSubjects ?? [] } ?? saved.knownSubjects))
       } else {
         LevelQuestion(
-          subject: subject, testMinutes: view.quickTestMinutes, onAnswer: onAnswer,
+          subject: subject, testMinutes: view.quickTestMinutes,
+          played: PlayedLevel(view.instrument?.value1), onAnswer: onAnswer,
           picked: givenLevel.map(LevelChoices.choice) ?? saved.levelChoice)
       }
     case .buddy:
@@ -294,6 +295,8 @@ struct StepHeader: View {
   /// The buddy's one sentence under the title, its face beside it: why a required answer is
   /// needed, or what an optional one changes.
   var says: Text?
+  /// What the goal the title names plays, drawn over it.
+  var instrument: InstrumentChoice?
 
   @Environment(\.onboardingAside) private var aside
   @Environment(\.stepHeaderShowsSubject) private var showsSubject
@@ -310,6 +313,11 @@ struct StepHeader: View {
       VStack(alignment: .leading, spacing: 0) {
         if let buddy {
           TitleBuddy(expression: buddy)
+        }
+
+        if let instrument {
+          InstrumentMark(instrument: instrument, beside: .pageTitle)
+            .padding(.bottom, 8)
         }
 
         PageHeader(
@@ -1272,6 +1280,7 @@ private struct LevelQuestion: View {
 
   let subject: String
   let testMinutes: Int
+  let played: PlayedLevel
   let onAnswer: ([String: Any]) -> Void
 
   @State var picked: String?
@@ -1280,14 +1289,14 @@ private struct LevelQuestion: View {
     QuestionForm {
       StepHeader(
         subject: subject,
-        title: Text(
-          "How much do you already know?", tableName: "Onboarding", comment: "Onboarding question"),
+        title: Text(played.question),
         says: Text(
           "This tells me where your lessons should start.", tableName: "Onboarding",
           comment: "The buddy, under the question of how much the learner already knows"))
 
       ChoiceRows(
-        choices: LevelChoices.all(testMinutes: testMinutes, locale: locale), picked: picked
+        choices: LevelChoices.all(testMinutes: testMinutes, locale: locale, played: played),
+        picked: picked
       ) { level in
         picked = level
       }
@@ -1337,11 +1346,20 @@ enum LevelChoices {
   static let quickTest = "quickTest"
 
   /// The short test gives its length once it's known: a course start reads it with its course.
-  static func all(testMinutes: Int?, locale: Locale) -> [ChoiceRows<String>.Choice] {
+  /// `played`: a goal to play an instrument takes three answers and no test.
+  static func all(testMinutes: Int?, locale: Locale, played: PlayedLevel = .notPlayed)
+    -> [ChoiceRows<String>.Choice]
+  {
     func title(_ resource: LocalizedStringResource) -> String {
       var label = resource
       label.locale = locale
       return String(localized: label)
+    }
+
+    if played != .notPlayed {
+      return [OwnLevel.none, .basic, .intermediate].map {
+        .init(value: $0.rawValue, label: title(played.label($0)))
+      }
     }
 
     return [

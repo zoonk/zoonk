@@ -219,7 +219,6 @@ export async function getCheckpoint(blockId: string): Promise<CheckpointResult> 
       result,
       retry: canRetry ? getRetry({ item, result }) : null,
       reward: won ? getWonReward(reward, { brainPower: detail.block.brainPower, payload }) : reward,
-      ...(checkpoint.weeklyActivity && { weeklyActivity: checkpoint.weeklyActivity }),
       sessionId: block.sessionId,
       stage,
       status: detail.block.status,

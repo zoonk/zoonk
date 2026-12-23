@@ -2,8 +2,6 @@
 
 import { pathGoalCreateInputSchema } from "@zoonk/core/goals/goal-path-contract";
 import { updatePathGoal } from "@zoonk/core/goals/update-path-goal";
-import { instrumentWaitlistJoinSchema } from "@zoonk/core/instrument-waitlist/instrument-waitlist-contract";
-import { joinInstrumentWaitlist } from "@zoonk/core/instrument-waitlist/join-instrument-waitlist";
 import { answerPlacementQuestion } from "@zoonk/core/learner/placement/answer-placement-question";
 import { finishGoalPlacement } from "@zoonk/core/learner/placement/finish-goal-placement";
 import {
@@ -24,9 +22,9 @@ import {
   type CreateGoalsOutcome,
   type PlacementOutcome,
   type PlanOutcome,
-  type WaitlistOutcome,
 } from "@zoonk/learn/onboarding/onboarding-actions";
 import { type PlacementFinishOutcome } from "@zoonk/learn/placement-test/placement-test-actions";
+import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -45,6 +43,11 @@ const createdGoalsSchema = z.object({
   goals: z.array(z.object({ id: z.string() })),
   onboardingMissions: sentOnboardingMissionsSchema,
 });
+
+const goalSchema = z.object({ goalId: uuidSchema() });
+const sittingSchema = placementSittingInputSchema.extend(goalSchema.shape);
+const answerSchema = placementAnswerInputSchema.extend(goalSchema.shape);
+const completionSchema = placementCompletionInputSchema.extend(goalSchema.shape);
 
 const generationSchema = z.object({ generationId: z.string() });
 
@@ -82,16 +85,17 @@ export async function createOnboardingGoalsAction(input: unknown): Promise<Creat
   };
 }
 
-export async function getPlacementAction({
-  goalId,
-}: {
-  goalId: string;
-}): Promise<PlacementOutcome> {
-  if (!isUuid(goalId)) {
+export async function getPlacementAction(
+  input: Unchecked<{ goalId: string }>,
+): Promise<PlacementOutcome> {
+  const parsed = goalSchema.safeParse(input);
+
+  if (!parsed.success) {
+    await logRefusedInput("getPlacementAction", parsed.error);
     return { status: "failed" };
   }
 
-  const result = await getGoalPlacement({ goalId });
+  const result = await getGoalPlacement(parsed.data);
 
   return result.status === "ready" ? toPlacementOutcome(result.placement) : { status: "failed" };
 }
@@ -100,93 +104,89 @@ export async function getPlacementAction({
  * Opens an exam goal's next sitting, or a course's test; asked again, it answers with the one
  * already open.
  */
-export async function startPlacementSittingAction({
-  goalId,
-  ...input
-}: {
-  goalId: string;
-  timeZone: string;
-}): Promise<PlacementOutcome> {
-  const parsed = placementSittingInputSchema.safeParse(input);
+export async function startPlacementSittingAction(
+  input: Unchecked<{ goalId: string; timeZone: string }>,
+): Promise<PlacementOutcome> {
+  const parsed = sittingSchema.safeParse(input);
 
-  if (!parsed.success || !isUuid(goalId)) {
+  if (!parsed.success) {
     await logRefusedInput("startPlacementSittingAction", parsed.error);
     return { status: "failed" };
   }
 
-  const result = await startPlacementSitting({ goalId, input: parsed.data });
+  const { goalId, ...sitting } = parsed.data;
+  const result = await startPlacementSitting({ goalId, input: sitting });
 
   return result.status === "ready" ? toPlacementOutcome(result.placement) : { status: "failed" };
 }
 
-export async function answerPlacementAction({
-  goalId,
-  ...input
-}: {
-  answer: unknown;
-  attemptId?: string;
-  durationMs: number;
-  goalId: string;
-  itemId: string;
-  timeZone: string;
-}): Promise<PlacementOutcome> {
-  const parsed = placementAnswerInputSchema.safeParse(input);
+export async function answerPlacementAction(
+  input: Unchecked<{
+    answer: unknown;
+    attemptId?: string;
+    durationMs: number;
+    goalId: string;
+    itemId: string;
+    timeZone: string;
+  }>,
+): Promise<PlacementOutcome> {
+  const parsed = answerSchema.safeParse(input);
 
-  if (!parsed.success || !isUuid(goalId)) {
+  if (!parsed.success) {
     await logRefusedInput("answerPlacementAction", parsed.error);
     return { status: "failed" };
   }
 
-  const result = await answerPlacementQuestion({ goalId, input: parsed.data });
+  const { goalId, ...answer } = parsed.data;
+  const result = await answerPlacementQuestion({ goalId, input: answer });
 
   return result.status === "ready" ? toPlacementOutcome(result.placement) : { status: "failed" };
 }
 
 /** Null when it wasn't saved. An exam goal's finish carries its Focus test as it stands after it. */
-export async function finishPlacementAction({
-  goalId,
-  ...input
-}: {
-  answered?: number;
-  attemptId?: string;
-  fromScratch: boolean;
-  goalId: string;
-  timeZone: string;
-}): Promise<{
+export async function finishPlacementAction(
+  input: Unchecked<{
+    answered?: number;
+    attemptId?: string;
+    fromScratch: boolean;
+    goalId: string;
+    timeZone: string;
+  }>,
+): Promise<{
   focusTest: FocusTestView | null;
   onboardingMissions: OnboardingMissionsView | null;
 } | null> {
-  const parsed = placementCompletionInputSchema.safeParse(input);
+  const parsed = completionSchema.safeParse(input);
 
-  if (!parsed.success || !isUuid(goalId)) {
+  if (!parsed.success) {
     await logRefusedInput("finishPlacementAction", parsed.error);
     return null;
   }
 
-  const result = await finishGoalPlacement({ goalId, input: parsed.data });
+  const { goalId, ...completed } = parsed.data;
+  const result = await finishGoalPlacement({ goalId, input: completed });
 
   return result.status === "ready"
     ? { focusTest: result.completion.focusTest, onboardingMissions: result.onboardingMissions }
     : null;
 }
 
-export async function finishPlacementTestAction({
-  goalId,
-  ...input
-}: {
-  answered?: number;
-  attemptId: string;
-  goalId: string;
-  timeZone: string;
-}): Promise<PlacementFinishOutcome> {
-  const parsed = placementCompletionInputSchema.safeParse({ ...input, fromScratch: false });
+export async function finishPlacementTestAction(
+  input: Unchecked<{ answered?: number; attemptId: string; goalId: string; timeZone: string }>,
+): Promise<PlacementFinishOutcome> {
+  const parsed = completionSchema.safeParse(input);
 
-  if (!parsed.success || !isUuid(goalId)) {
+  if (!parsed.success) {
     await logRefusedInput("finishPlacementTestAction", parsed.error);
     return { status: "failed" };
   }
 
-  const finished = await finishGoalPlacement({ goalId, input: parsed.data });
+  const { goalId, ...completed } = parsed.data;
+
+  const finished = await finishGoalPlacement({
+    goalId,
+    input: { ...completed, fromScratch: false },
+  });
 
   if (finished.status === "staleAttempt") {
     return { status: "stale" };
@@ -208,30 +208,13 @@ export async function finishPlacementTestAction({
   };
 }
 
-export async function getPlanAction(goalId: string): Promise<PlanOutcome> {
+export async function getPlanAction(goalId: Unchecked<string>): Promise<PlanOutcome> {
   if (!isUuid(goalId)) {
     return { status: "failed" };
   }
 
   const revealed = await readRevealedPlan(goalId);
   return revealed ? { ...revealed, status: "ready" } : { status: "failed" };
-}
-
-export async function joinWaitlistAction(input: unknown): Promise<WaitlistOutcome> {
-  const parsed = instrumentWaitlistJoinSchema.safeParse(input);
-
-  if (!parsed.success) {
-    await logRefusedInput("joinWaitlistAction", parsed.error);
-    return "failed";
-  }
-
-  const result = await joinInstrumentWaitlist(parsed.data);
-
-  if (result.status === "joined" || result.status === "signInRequired") {
-    return result.status;
-  }
-
-  return "failed";
 }
 
 export async function releaseSetupAction(input: unknown) {
@@ -263,7 +246,7 @@ export async function startOverAction(goalIds: unknown): Promise<void> {
   await Promise.all(ids.map((goalId) => updatePathGoal({ goalId, input: { status: "archived" } })));
 }
 
-export async function retryGenerationAction(goalId: string): Promise<string | null> {
+export async function retryGenerationAction(goalId: Unchecked<string>): Promise<string | null> {
   if (!isUuid(goalId)) {
     return null;
   }

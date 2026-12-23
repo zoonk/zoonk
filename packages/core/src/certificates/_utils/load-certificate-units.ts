@@ -4,8 +4,9 @@ import { loadSkillConfirmations } from "../../learner/_utils/load-skill-claims";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { loadCourseStartFacts } from "../../plans/_utils/course-starts";
 import { loadPlanScope } from "../../plans/_utils/plan-scope";
-import { isWorkFinished } from "../../plans/_utils/work-progress";
+import { getWorkProgress, isWorkFinished } from "../../plans/_utils/work-progress";
 import { LEARN_KINDS, isStandIn } from "../../plans/path/plan-item-rules";
+import { listPlayedLessons } from "../../playing/_utils/list-played-lessons";
 import {
   type CertifiableItem,
   type CertificateUnit,
@@ -189,6 +190,20 @@ export function loadHeldCertificates(db: TransactionClient, goal: UnitGoal) {
 
 type UnitInput = { goal: UnitGoal; plan: UnitPlan };
 
+function isFinishedLesson({ kind, status }: UnitPlan["items"][number]): boolean {
+  return kind === "lesson" && getWorkProgress(status) === "studied";
+}
+
+/** A lesson finished with nothing played taught nothing, so an instrument's certificate leaves it out. */
+async function leaveOutUnplayed(db: TransactionClient, { goal, plan }: UnitInput) {
+  const played = await listPlayedLessons(db, {
+    lessonIds: plan.items.flatMap((item) => (isFinishedLesson(item) && item.lessonId) || []),
+    userId: goal.userId,
+  });
+
+  return plan.items.filter((item) => !isFinishedLesson(item) || played.has(item.lessonId ?? ""));
+}
+
 /**
  * Named by a course, never by the goal's title, which the learner can rename: the primary course,
  * or for a plan without one, the course its first chapter was written for. A unit nothing names
@@ -290,7 +305,10 @@ export async function loadCertificateUnits(
 
   const pendingByLesson = Map.groupBy(pendingLessons, (row) => row.lessonId);
 
-  const items = plan.items.map((item): CertifiableItem => {
+  const isInstrument = course?.format === "instrument";
+  const counted = isInstrument ? await leaveOutUnplayed(db, { goal, plan }) : plan.items;
+
+  const items = counted.map((item): CertifiableItem => {
     if (!LEARN_KINDS.has(item.kind)) {
       return { ...item, chapterId: null, level: null };
     }
@@ -316,6 +334,7 @@ export async function loadCertificateUnits(
 
   const units = listCertificateUnits({
     goal,
+    hasFights: !isInstrument,
     heldKeys,
     items,
     levelChapters:

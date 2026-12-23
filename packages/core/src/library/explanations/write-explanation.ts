@@ -5,7 +5,7 @@ import {
   generateQuickExplanation,
 } from "@zoonk/ai/tasks/explain/quick-explanation";
 import { type ContentAnalytics, toContentAnalytics } from "../generation/content-analytics";
-import { isUnsafePrompt } from "../identity/course-intent";
+import { isUnsafePrompt } from "../identity/unsafe-prompt";
 import { loadOwnMaterialText } from "../sources/own-material-text";
 import { type ExplainGoal } from "./explain-goal";
 import { type ExplanationStep, toExplanationSteps } from "./explanation-steps";

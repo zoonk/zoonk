@@ -4,7 +4,9 @@ import { searchCatalog } from "@zoonk/core/catalog/search-catalog";
 import { getExamView } from "@zoonk/core/exams/view/get-exam-view";
 import { getPathSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
 import { normalizeString } from "@zoonk/utils/string";
+import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
+import { z } from "zod";
 
 const MIN_DESCRIPTION_QUERY_LENGTH = 5;
 
@@ -70,7 +72,7 @@ export type PalettePlan = Awaited<ReturnType<typeof loadPlanNames>> & {
 };
 
 /** Read once per goal when the palette opens: the palette matches these names itself as the learner types. */
-export async function loadPalettePlanAction(goalId: string): Promise<PalettePlan> {
+export async function loadPalettePlanAction(goalId: Unchecked<string>): Promise<PalettePlan> {
   if (!isUuid(goalId)) {
     return { chapters: [], mocks: [], subjects: [] };
   }
@@ -79,12 +81,21 @@ export async function loadPalettePlanAction(goalId: string): Promise<PalettePlan
   return { ...plan, mocks };
 }
 
-export async function searchCatalogAction(params: { language: string; query: string }) {
-  const catalog = await searchCatalog(params);
+const searchSchema = z.object({ language: z.string(), query: z.string() });
+
+export async function searchCatalogAction(params: Unchecked<{ language: string; query: string }>) {
+  const parsed = searchSchema.safeParse(params);
+
+  if (!parsed.success) {
+    return { chapters: [], courses: [] };
+  }
+
+  const { query } = parsed.data;
+  const catalog = await searchCatalog(parsed.data);
 
   return {
-    chapters: rankCatalogResults({ query: params.query, results: catalog.chapters }),
-    courses: rankCatalogResults({ query: params.query, results: catalog.courses }),
+    chapters: rankCatalogResults({ query, results: catalog.chapters }),
+    courses: rankCatalogResults({ query, results: catalog.courses }),
   };
 }
 

@@ -1,4 +1,3 @@
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task } from "@/lib/types";
 import {
   type GenerateLevelTestConfirmationsParams,
@@ -6,7 +5,7 @@ import {
   generateLevelTestConfirmations,
 } from "@zoonk/ai/tasks/language/level-test-confirmations";
 import { LEVEL_TEST_CONFIRMATIONS_CRITERIA } from "./criteria";
-import { checkLevelTestConfirmations, scoreLevelTestConfirmations } from "./scorer";
+import { checkLevelTestConfirmations } from "./scorer";
 import { TEST_CASES } from "./test-cases";
 
 export const levelTestConfirmationsTask: Task<
@@ -16,17 +15,11 @@ export const levelTestConfirmationsTask: Task<
   codeChecks: checkLevelTestConfirmations,
   criteria: LEVEL_TEST_CONFIRMATIONS_CRITERIA,
   description:
-    'Write one level\'s confirmation questions for a language pair: 2 reading and 2 listening "select all that apply" questions over 5 or 6 options that confirm a level before its lessons are skipped: code checks, then a judge',
+    'Write one level\'s confirmation questions for a language pair: 2 reading and 2 listening "select all that apply" questions over 5 or 6 options that confirm a level before its lessons are skipped (code checks)',
   generate: generateLevelTestConfirmations,
   id: "level-test-confirmations",
   name: "Level test confirmations",
   priorities: {
-    comparison: {
-      criteria: { answers: "counts", calibration: "counts", language: "counts" },
-      preference: "canBlock",
-      trade: COMPARISON_TRADES.shared,
-      weights: { answers: 3 },
-    },
     distribution: "shared",
     first: "quality",
     reads: "Learners who are close to skipping a level",
@@ -34,6 +27,5 @@ export const levelTestConfirmationsTask: Task<
     waits: "Prepared ahead in the language test bank",
   },
   requiresAnswerKeyCheck: true,
-  score: scoreLevelTestConfirmations,
   testCases: TEST_CASES,
 };

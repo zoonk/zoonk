@@ -1,0 +1,3758 @@
+msgid ""
+msgstr ""
+"Language: ja\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @eloqnt/format-po\n"
+"X-Message-Key: msgctxt\n"
+
+#. For TalkBack, after the learner puts a line of reasoning in the argument, like "Reasoning: Juliet herself sees the rush."
+msgctxt "-8iIYU"
+msgid "Reasoning: {arg1}"
+msgstr "理由付け：{arg1}"
+
+#. TalkBack's name for a Copy button. %1$s is the field it copies, such as "Credential ID".
+msgctxt "-FMcnp"
+msgid "Copy {arg1}"
+msgstr "{arg1}をコピーする"
+
+#. What the buddy wears: diamond glasses
+msgctxt "-FQPSA"
+msgid "Diamond glasses"
+msgstr "ダイヤモンドのメガネ"
+
+#. Reports a save that keeps failing
+msgctxt "-MRAvz"
+msgid "Report"
+msgstr "報告"
+
+#. VoiceOver: the meter while a mind map is read, written and drawn
+msgctxt "-SL0T2"
+msgid "Making your mind map"
+msgstr "マインドマップを作成しています"
+
+msgctxt "-SMhmq"
+msgid "Message sent! We’ll get back to you soon."
+msgstr "メッセージを送信しました！近いうちにお返事します。"
+
+#. Spoken for the dashed slot of the shared plan that doesn't fit
+msgctxt "-TFI-h"
+msgid "This plan: {arg1}"
+msgstr "この学習計画：{arg1}"
+
+#. Under a duel's meter of shield plates and miss rings, before it starts: how many wrong answers lose against the Trickster. The second part of challenge_win_line.
+msgctxt "-Yqoej"
+msgid "{count, plural, one {# miss loses} other {# misses lose}}"
+msgstr "{count, plural, other {ミス#回で敗北}}"
+
+#. The goal box's example after “I want to” on the Exams courses page. Each language shows its own learners' example here, not a translation, naming an exam its learners take: in Brazilian Portuguese “passar no concurso do INSS”.
+msgctxt "-_nYFE"
+msgid "get ready for the SAT"
+msgstr "共通テストに備える"
+
+msgctxt "-gJeb_"
+msgid "Your plan starts past their basics. A quick test places you in the rest."
+msgstr "学習計画では、選んだ科目の基礎をスキップします。残りの科目は、短いテストでどこから学ぶかを決めます。"
+
+#. What the buddy wears: cat-eye
+msgctxt "-v070s"
+msgid "Cat-eye glasses"
+msgstr "キャットアイ型メガネ"
+
+#. [ability-status] Read by TalkBack after the next thing the learner will be able to do, which they can't do yet.
+msgctxt "0-YAQs"
+msgid "Not yet"
+msgstr "まだできません"
+
+#. Today for a finished goal
+msgctxt "0-iixm"
+msgid "You finished your {arg1} goal"
+msgstr "目標「{arg1}」を達成しました"
+
+msgctxt "01vSyL"
+msgid "more **later today**"
+msgstr "**今日の後ほど**に追加"
+
+#. VoiceOver action that marks a passage of a source
+#. A TalkBack action on a source's text that marks one of its passages, like "Mark: The regulars fired on us".
+msgctxt "047lOm"
+msgid "Mark: {arg1}"
+msgstr "印を付ける：{arg1}"
+
+#. Under a course's title: what starting the course gives
+msgctxt "0NWcn1"
+msgid "A plan of short lessons, starting at your level"
+msgstr "自分に合ったレベルから始められる、短いレッスンの学習計画"
+
+#. Under the sign-in buttons after Sign in with Apple stopped because the device has no Apple Account
+msgctxt "0QnLr9"
+msgid "Sign in to your Apple Account in Settings first."
+msgstr "まず「設定」でApple Accountにサインインしてください。"
+
+#. A chapter on the Mind maps page whose lessons aren't written yet, after its number: "Chapter 4 · 2 lessons to write". %1$s is how many.
+msgctxt "0SJ7wA"
+msgid "{count, plural, one {{arg1} lesson to write} other {{arg1} lessons to write}}"
+msgstr "{count, plural, other {{arg1}レッスンの作成が必要}}"
+
+#. Tab of chapter mind maps, with how many open
+msgctxt "0WAs_C"
+msgid "Chapter maps {arg1}"
+msgstr "章のマップ（{arg1}）"
+
+#. Research found no official guide for a language certificate
+msgctxt "0WOe9q"
+msgid "We couldn’t find the official guide"
+msgstr "公式ガイドが見つかりませんでした"
+
+#. Title when a course cannot be found.
+msgctxt "0YLxkQ"
+msgid "Course not found"
+msgstr "コースが見つかりません"
+
+#. %1$s is the number of right answers, including partial credit: "41.5 of 60 right".
+msgctxt "0bl74J"
+msgid "{count, plural, one {{arg1} of # right} other {{arg1} of # right}}"
+msgstr "{count, plural, other {{arg1}問正解（全#問）}}"
+
+#. Title shown when the saved account cannot be loaded
+msgctxt "0coplJ"
+msgid "Account unavailable"
+msgstr "アカウントを読み込めません"
+
+#. Accessibility status while the next course page loads.
+msgctxt "0hVy1i"
+msgid "Loading more courses"
+msgstr "さらにコースを読み込んでいます"
+
+#. A rhythm's tempo in beats per minute
+msgctxt "0lDYRB"
+msgid "{arg1} bpm"
+msgstr "{arg1}拍/分"
+
+msgctxt "0m9ObL"
+msgid "Stated: {arg1}"
+msgstr "含まれている点：{arg1}"
+
+#. A chapter whose lessons aren't written yet, for a free learner or a guest. %1$s is how many.
+msgctxt "0mKWLi"
+msgid "{count, plural, one {{arg1} lesson gets written first and counts toward your free lessons.} other {{arg1} lessons get written first and count toward your free lessons.}}"
+msgstr "{count, plural, other {まず{arg1}レッスンを作成します。作成分は無料レッスンの利用数に含まれます。}}"
+
+msgctxt "0pjBaX"
+msgid "{count, plural, one {Review: you can change # more answer.} other {Review: you can change # more answers.}}"
+msgstr "{count, plural, other {見直し：あと#問の回答を変更できます。}}"
+
+#. On Today's row of free lessons, beside their cells: how many are left, as in "2 left".
+msgctxt "0sGlTF"
+msgid "{count, plural, one {{arg1} left} other {{arg1} left}}"
+msgstr "{count, plural, other {残り{arg1}}}"
+
+msgctxt "0xaxwl"
+msgid "answered"
+msgstr "回答済み"
+
+#. Over a missed idea's lesson, before its questions come back.
+msgctxt "19FYER"
+msgid "{count, plural, one {# question to redo} other {# questions to redo}}"
+msgstr "{count, plural, other {#問をやり直す}}"
+
+#. The brown belt's color, under it on the belt rack
+msgctxt "19KKKd"
+msgid "Brown"
+msgstr "茶帯"
+
+msgctxt "1EBD4W"
+msgid "{count, plural, one {{arg1} day with study in the past # months} other {{arg1} days with study in the past # months}}"
+msgstr "{count, plural, other {過去#か月間に学習した日数：{arg1}日}}"
+
+msgctxt "1Efmhi"
+msgid "Zoonk issues this certificate when a learner finishes every chapter of a course’s level, studying each lesson or passing its test, and passes every quiz in it."
+msgstr "コースのレベルにあるすべての章で、各レッスンを学習するかテストに合格し、すべてのクイズにも合格すると、Zoonkからこの証明書が発行されます。"
+
+#. Zoonk couldn't record a purchase Google Play completed, whether the connection or Zoonk failed; the app retries when it's opened again.
+msgctxt "1JRnfn"
+msgid "Your purchase went through, but Plus isn’t on yet. We’ll try again when you come back."
+msgstr "購入は完了しましたが、Plusはまだ有効になっていません。アプリをもう一度開いたときに、再試行します。"
+
+#. On a setup question when the plan's run never started.
+msgctxt "1NmQwZ"
+msgid "We couldn’t start building your plan"
+msgstr "学習計画の作成を開始できませんでした"
+
+#. Under the goal box when a visitor without an account has material in it. The link opens sign-up, and their words and material are kept for their return. Keep the ** around the words that open it.
+msgctxt "1O7wyZ"
+msgid "**Create a free account** to send your material with your goal."
+msgstr "目標と一緒に資料を送るには、**無料アカウントを作成する**必要があります。"
+
+#. %1$s is a share, such as "75%".
+msgctxt "1SlIW3"
+msgid "Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better, and stays under {arg1} until you review every topic once."
+msgstr "各科目の数値は、試験での配点に応じて決まります。その科目を学習し、問題により多く正解するほど数値は上がりますが、すべてのトピックを一度復習するまでは{arg1}を超えません。"
+
+#. Generic email verification code delivery failure
+msgctxt "1_c0VN"
+msgid "We couldn’t send the code. Try again or email hello@zoonk.com."
+msgstr "コードを送信できませんでした。もう一度試すか、hello@zoonk.comまでお問い合わせください。"
+
+msgctxt "1tKzie"
+msgid "Plus can’t be bought on this device right now. Make sure Google Play is installed and signed in."
+msgstr "今はこのデバイスでPlusを購入できません。Google Playのインストールとログインが済んでいるか確認してください。"
+
+#. VoiceOver after the check: the step of a worked answer that was wrong
+#. For TalkBack, on the step that has the error once checked.
+msgctxt "1wt-om"
+msgid "The wrong step"
+msgstr "間違っているステップ"
+
+#. What the buddy wears: aviators
+msgctxt "26cOD4"
+msgid "Aviator glasses"
+msgstr "アビエーター型メガネ"
+
+msgctxt "2AkK_O"
+msgid "Speaking practice calls, fewer than with Plus"
+msgstr "会話練習（Plusより利用回数は少なめ）"
+
+msgctxt "2L0HS4"
+msgid "Go to today’s practice"
+msgstr "今日の練習に進む"
+
+msgctxt "2SkYI9"
+msgid "More speaking practice calls"
+msgstr "会話練習の回数が増えます"
+
+msgctxt "2Vj2p8"
+msgid "Go to the chapter"
+msgstr "章を見る"
+
+#. What the buddy wears: heart glasses
+msgctxt "2bwvfr"
+msgid "Heart glasses"
+msgstr "ハートのメガネ"
+
+#. After the check, in place of the sorting progress: how many items were sorted right, like "2 of 3 in the right group". The form follows the first number.
+msgctxt "2meBAa"
+msgid "{count, plural, one {{arg1} of {arg2} in the right group} other {{arg1} of {arg2} in the right group}}"
+msgstr "{count, plural, other {正しく分類できた数：{arg1} / {arg2}}}"
+
+#. Before handing in a mock exam with objective and written questions: how many written answers are blank.
+msgctxt "2mxPoS"
+msgid "{count, plural, one {# written question is blank.} other {# written questions are blank.}}"
+msgstr "{count, plural, other {記述式の問題が#問未回答です。}}"
+
+msgctxt "2mygEi"
+msgid "Taking your time? Your buddy can explain it another way."
+msgstr "考え中ですか？相棒が別の方法で説明できます。"
+
+#. A medal of the Fights won trophy not reached yet, with the wins it needs.
+msgctxt "2uPZr-"
+msgid "{arg1} wins"
+msgstr "{arg1}勝"
+
+#. A badge's ceremony
+msgctxt "2xPnu0"
+msgid "A new badge!"
+msgstr "新しいバッジ！"
+
+#. What personalizing asks: the plan's questions and a language's level test
+#. A language goal's optional questions and its level test, as one fact in a line such as "2 questions and a short test · Optional".
+msgctxt "38MWCs"
+msgid "{count, plural, one {# question and a short test} other {# questions and a short test}}"
+msgstr "{count, plural, other {#個の質問と短いテスト}}"
+
+#. Title shown when a language unit failed to load
+msgctxt "3APne6"
+msgid "Couldn’t load this unit"
+msgstr "このユニットを読み込めませんでした"
+
+#. The system blocks the app's notifications, so push reminders can't show
+#. Android blocks Zoonk's notifications, so the phone can't show reminders.
+msgctxt "3CqbBR"
+msgid "Notifications are off for Zoonk."
+msgstr "Zoonkの通知がオフになっています。"
+
+#. Shown when a chapter has no map to show
+msgctxt "3D9u8j"
+msgid "The mind map couldn’t be made this time."
+msgstr "今回はマインドマップを作成できませんでした。"
+
+msgctxt "3NVBlM"
+msgid "{count, plural, one {{arg1} answer} other {{arg1} answers}}"
+msgstr "{count, plural, other {{arg1}件の回答}}"
+
+#. What the map shows, for TalkBack, before its numbered places: its name and how many places it has, like "Map of Soho, London, in 1854 with 3 places to explore."
+msgctxt "3P12tP"
+msgid "{count, plural, one {{arg1} with # place to explore.} other {{arg1} with # places to explore.}}"
+msgstr "{count, plural, other {{arg1}です。探索できる場所が#か所あります。}}"
+
+#. %1$s is a share, such as "75%".
+msgctxt "3gV4oQ"
+msgid "Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better, and stays under {arg1} until you take a mock exam."
+msgstr "各科目の数値は、試験での配点に応じて決まります。その科目を学習し、問題により多く正解するほど数値は上がりますが、模試を受けるまでは{arg1}を超えません。"
+
+#. %1$s is the one subject the mock exam covers, such as "Mathematics".
+msgctxt "3nBPgE"
+msgid "Mock exam · {arg1}"
+msgstr "模試 · {arg1}"
+
+#. After the link “Create a free account”, under pieces of material a visitor without one added to the box (files, photos or pasted text) that are past what a visitor can add: more than one page, too much text or too big. “Them” are those pieces, whatever their kind, so never call them files.
+msgctxt "4-mpNS"
+msgid "to add them."
+msgstr "追加するには。"
+
+#. A practical part of the exam that the Focus test can't ask about
+msgctxt "47qLFz"
+msgid "Practical part: not in this test"
+msgstr "実技：このテストの対象外"
+
+#. Two atoms not bonded
+msgctxt "48uEOo"
+msgid "no bond"
+msgstr "結合なし"
+
+#. Under a chapter page's last call
+msgctxt "4DrGY9"
+msgid "You get a plan from this chapter to the end of the course, a few lessons at a time."
+msgstr "この章からコースの最後まで、レッスンをいくつかずつ進める学習計画を作ります。"
+
+#. A double bond
+msgctxt "4NU5xz"
+msgid "double bond"
+msgstr "二重結合"
+
+#. A net-scored block with no wrong answers yet.
+msgctxt "4Sabpu"
+msgid "0 wrong"
+msgstr "0問不正解"
+
+msgctxt "4V67nN"
+msgid "Archive your {arg1} goal?"
+msgstr "目標「{arg1}」をアーカイブしますか？"
+
+#. A task's length
+msgctxt "4VOchn"
+msgid "{arg1} min"
+msgstr "{arg1}分"
+
+#. Accessibility label for the account button
+#. Account sheet navigation title
+msgctxt "4WltuH"
+msgid "Account"
+msgstr "アカウント"
+
+#. Before Android asks to allow notifications again, after the learner said no once.
+msgctxt "4Wmggd"
+msgid "Allow notifications?"
+msgstr "通知を許可しますか？"
+
+#. How the learner did in mock exams on the answers they were sure of and on those they marked "Not sure". %1$s and %2$s are counts like "8 of 10 right".
+msgctxt "4cMm1u"
+msgid "In your mock exams: {arg1} when sure, {arg2} when not sure."
+msgstr "模試では、自信があった答えは{arg1}、自信なしにした答えは{arg2}です。"
+
+#. Title shown when an App Store purchase belongs to another Zoonk account
+msgctxt "4eKZ5I"
+msgid "Purchase linked to another account"
+msgstr "購入情報は別のアカウントに関連付けられています"
+
+msgctxt "4pq4tQ"
+msgid "{arg1} study days in the past {arg2} months"
+msgstr "{arg1}日学習（過去{arg2}か月）"
+
+#. VoiceOver: a numbered spot and its name
+#. A numbered spot and its name, for TalkBack, like "Spot 3: Right ventricle".
+msgctxt "4qo95E"
+msgid "Spot {arg1}: {arg2}"
+msgstr "{arg1}番：{arg2}"
+
+#. VoiceOver: a checked step of a process the learner put in its right place
+msgctxt "4zdIq7"
+msgid "Step {arg1}, where you had it: {arg2}"
+msgstr "ステップ{arg1}（配置どおり）：{arg2}"
+
+msgctxt "55T1tE"
+msgid "Speakers and headphones can play a little late. Tap along with {arg1} clicks so your taps are timed right."
+msgstr "スピーカーやヘッドホンでは、音が少し遅れて聞こえることがあります。タップのタイミングを調整するため、{arg1}回のクリック音に合わせてタップしてください。"
+
+#. VoiceOver after the check: a spot the learner named right
+msgctxt "5BIGjW"
+msgid "Spot {arg1}: {arg2}, right"
+msgstr "{arg1}番：{arg2}、正解"
+
+msgctxt "5JlTql"
+msgid "Ask your buddy"
+msgstr "相棒に質問する"
+
+#. The time between two dates of a timeline
+msgctxt "5LEqTr"
+msgid "{arg1} from {arg2} ({arg3}) to {arg4} ({arg5})"
+msgstr "{arg1}：{arg2}（{arg3}）から{arg4}（{arg5}）まで"
+
+#. Offer to ask the buddy after two misses
+msgctxt "5LvPWK"
+msgid "This one is tricky. Your buddy can explain it another way."
+msgstr "少し難しい問題ですね。相棒に別の説明をしてもらえます。"
+
+#. VoiceOver label of a lesson's example from daily life
+msgctxt "5N_qAW"
+msgid "Everyday example: {arg1}"
+msgstr "日常の例：{arg1}"
+
+#. The Score page's one tile, under the percentage: "153 of 197 right in the last 90 days". %3$s is the number of days.
+msgctxt "5NrEHB"
+msgid "{count, plural, one {{arg1} of {arg2} right in the last {arg3} day} other {{arg1} of {arg2} right in the last {arg3} days}}"
+msgstr "{count, plural, other {{arg1}問正解／全{arg2}問（過去{arg3}日間）}}"
+
+#. Email field label in the feedback form.
+msgctxt "5Pb3T2"
+msgid "Email address"
+msgstr "メールアドレス"
+
+#. A listening part of the exam that the Focus test can't ask about
+msgctxt "5T2-kc"
+msgid "Listening: not in this test"
+msgstr "リスニング：このテストの対象外"
+
+#. Shown for a unit that isn't in the learner's plan
+msgctxt "5V9z1f"
+msgid "This unit isn’t in your plan"
+msgstr "このユニットは学習計画に含まれていません"
+
+#. [goal-status] VoiceOver: a goal is met
+#. [goal-status] Indicates that the learner met a conversation goal.
+msgctxt "5_U07k"
+msgid "Done"
+msgstr "達成"
+
+#. Under the pricing questions' title; the argument is the link “Ask us”
+msgctxt "5_fIOF"
+msgid "Still unsure? {arg1}."
+msgstr "まだ迷っていますか？「{arg1}」からご相談ください。"
+
+#. A free learner studies as many goals at once as their plan allows; it's about goals at the same time, not new goals started per day or month. Pausing a goal keeps its progress
+msgctxt "5nm9iw"
+msgid "That’s all the goals you can study at once. Pause one, or subscribe to study more."
+msgstr "同時に進められる目標の上限に達しました。目標を1つ一時停止するか、登録して同時に進める目標を増やしてください。"
+
+msgctxt "5twK_O"
+msgid "Your payment is pending. Plus starts once Google Play confirms it."
+msgstr "お支払いは保留中です。Google Playで確認されると、Plusを利用できるようになります。"
+
+#. What screen readers say for a row's Create, naming its chapter.
+msgctxt "6-EcLX"
+msgid "Create the mind map of {arg1}"
+msgstr "{arg1}のマインドマップを作成する"
+
+#. Under the number of About you questions when there's one
+msgctxt "64R33k"
+msgid "optional question"
+msgstr "任意の質問"
+
+#. Title shown when an App Store purchase fails
+msgctxt "67793g"
+msgid "Purchase not completed"
+msgstr "購入を完了できませんでした"
+
+#. VoiceOver: the program printed what it should
+msgctxt "6GuMBB"
+msgid "Matches the expected output"
+msgstr "正しい出力と一致しています"
+
+#. VoiceOver: a level's chapters are hidden
+#. VoiceOver: a fold that is closed
+msgctxt "6L_Man"
+msgid "Collapsed"
+msgstr "折りたたまれています"
+
+#. Title shown when Zoonk couldn't record a verified App Store purchase yet
+msgctxt "6MLd-_"
+msgid "Your purchase went through"
+msgstr "購入が完了しました"
+
+msgctxt "6MPs4i"
+msgid "No study in the past {arg1} months"
+msgstr "過去{arg1}か月は学習していません"
+
+msgctxt "6TCbaS"
+msgid "From your last {arg1} shorter mock exams"
+msgstr "直近{arg1}回の短縮版模試から"
+
+msgctxt "6Y2Jze"
+msgid "{arg1} selected."
+msgstr "{arg1}を選択しました。"
+
+#. VoiceOver: the program printed something else
+msgctxt "6hGMij"
+msgid "Doesn’t match the expected output"
+msgstr "正しい出力と一致していません"
+
+#. Opens the ways to add the exam notice
+msgctxt "6ukHfi"
+msgid "Upload the notice"
+msgstr "要項をアップロードする"
+
+#. %1$s is how the answers the learner was sure of went, %2$s how the ones they marked "Not sure" went, each a mock_result_right_of.
+msgctxt "6wQ8md"
+msgid "Sure: {arg1}. Not sure: {arg2}."
+msgstr "自信あり：{arg1}。自信なし：{arg2}。"
+
+#. The learner refused the microphone for the app. “Record” is the label of the button that starts the recording.
+msgctxt "6wZNAY"
+msgid "Allow the microphone in Settings, then press Record."
+msgstr "設定でマイクを許可し、「録音する」を押します。"
+
+#. VoiceOver hint of the "I didn't get this" button under an explanation
+msgctxt "6y2Uap"
+msgid "Your buddy explains this screen more simply"
+msgstr "相棒がこの画面の内容をもっとわかりやすく説明します"
+
+msgctxt "72POJ7"
+msgid "{count, plural, one {Fit it in # line} other {Fit it in # lines}}"
+msgstr "{count, plural, other {#行に収める}}"
+
+#. Recovery guidance after StoreKit transaction verification fails
+#. Recovery guidance when Zoonk cannot accept a verified App Store purchase
+msgctxt "75Ixjj"
+msgid "Write to us at hello@zoonk.com and we’ll look into it."
+msgstr "hello@zoonk.comまでご連絡ください。状況をお調べします。"
+
+#. Opens the fair use policy
+#. Link to the policy on Plus's usage limits, which stop bots and automated tools. Not copyright fair use.
+msgctxt "75jNKJ"
+msgid "Read our fair use policy"
+msgstr "適正利用ポリシーを読む"
+
+#. A speaking part of the exam that the Focus test can't ask about
+msgctxt "78bt0P"
+msgid "Speaking: not in this test"
+msgstr "スピーキング：このテストの対象外"
+
+#. A minimum this mock couldn't check, in the form a language gives decimal numbers (Polish "1,5 punktu"). %1$s is the points the objective tests need together, with decimals.
+msgctxt "7DgnDE"
+msgid "The objective tests together need {arg1} points, and this mock exam doesn’t have them all."
+msgstr "選択式の試験では合計{arg1}点が必要ですが、この模試にはすべての試験が含まれていません。"
+
+#. Header of who a course is for
+msgctxt "7FU4i_"
+msgid "Who it’s for"
+msgstr "こんな方におすすめ"
+
+#. Title when a chapter cannot be loaded.
+msgctxt "7GcEYF"
+msgid "Chapter unavailable"
+msgstr "章を読み込めません"
+
+#. VoiceOver label of the learner's personal example
+msgctxt "7HhnE6"
+msgid "Your example: {arg1}"
+msgstr "自分の例：{arg1}"
+
+#. For TalkBack once checked, after a source's text: the passages the learner should have marked, separated by semicolons.
+msgctxt "7KGuQX"
+msgid "Missed: {arg1}."
+msgstr "見落とした箇所は{arg1}です。"
+
+#. Spoken value of the misses meter in a quiz duel: misses given of the misses that lose
+msgctxt "7WEHZt"
+msgid "{arg1} of {arg2} misses"
+msgstr "ミス{arg1}/{arg2}"
+
+#. Explains why the feedback form asks for an email address.
+msgctxt "7WFn6d"
+msgid "We’ll use this email to contact you."
+msgstr "ご連絡にはこのメールアドレスを使います。"
+
+#. What a task earned, under its title: the number in bold is drawn large and counts up, the words small beside it, like “+12 Brain Power”.
+msgctxt "7cH4NN"
+msgid "**+{arg1}** Brain Power"
+msgstr "**+{arg1}** 脳力"
+
+#. Under the one goal a card can't start yet; pausing a goal keeps its progress
+msgctxt "7ha8sI"
+msgid "Pause another goal to start this one."
+msgstr "別の目標を一時停止すると、この目標を始められます。"
+
+#. Ask button for VoiceOver; the argument is the buddy's name
+msgctxt "7sWKPz"
+msgid "Ask {arg1} about your plan"
+msgstr "学習計画について{arg1}に質問する"
+
+#. The shield's plates broken so far (%1$d), out of all of them (%2$d).
+msgctxt "7vdjim"
+msgid "{count, plural, one {{arg1} of {arg2} broken} other {{arg1} of {arg2} broken}}"
+msgstr "{count, plural, other {{arg1}枚が壊れた（全{arg2}枚）}}"
+
+#. Verifies the email code and permanently deletes the account
+msgctxt "80IjBj"
+msgid "Verify and delete"
+msgstr "認証して削除する"
+
+#. After undoing a test-out's skip of one lesson.
+msgctxt "81qb16"
+msgid "The lesson is back in your plan."
+msgstr "レッスンが学習計画に戻ります。"
+
+#. The goal box's example after “I want to” on the Math courses page. Each language shows its own learners' example here, not a translation: in Brazilian Portuguese “passar na prova de álgebra linear”.
+msgctxt "84NeOV"
+msgid "pass my linear algebra exam"
+msgstr "線形代数の期末試験に合格する"
+
+msgctxt "8Gl2z6"
+msgid "{arg1}%%"
+msgstr "{arg1}%%"
+
+#. A program ran out of time
+msgctxt "8GxQ43"
+msgid "{count, plural, one {Stopped after # second. Is there a loop that never ends?} other {Stopped after # seconds. Is there a loop that never ends?}}"
+msgstr "{count, plural, other {#秒後に停止しました。終わらないループがありませんか？}}"
+
+msgctxt "8LjmtX"
+msgid "{count, plural, one {{arg1} of {arg2} lesson done} other {{arg1} of {arg2} lessons done}}"
+msgstr "{count, plural, other {{arg1} / {arg2}レッスン完了}}"
+
+#. Message when another course page cannot load because the device is offline.
+msgctxt "8PTOkB"
+msgid "Couldn’t load more while offline."
+msgstr "オフラインのため、続きを読み込めませんでした。"
+
+#. The mistakes notebook's readout: how many mistakes are left to fix, such as “3 to fix”.
+msgctxt "8RCbuD"
+msgid "{count, plural, one {# to fix} other {# to fix}}"
+msgstr "{count, plural, other {#件未克服}}"
+
+#. Beside a subject's preparation: how many of the questions the learner answered were right, like "11 of 15 right".
+msgctxt "8_Dykl"
+msgid "**{arg1}** of **{arg2}** right"
+msgstr "**{arg2}**問中**{arg1}**問正解"
+
+#. The buddy's first stage
+#. The buddy's first growth stage
+msgctxt "8e8lRB"
+msgid "Baby"
+msgstr "赤ちゃん"
+
+#. Under an exam's days, in its last 30: how long until it
+msgctxt "8wq5UZ"
+msgid "In {arg1} days"
+msgstr "あと{arg1}日"
+
+#. Days the learner studied before the exam, in "… done."
+msgctxt "8xDbiG"
+msgid "{count, plural, one {# day of study} other {# days of study}}"
+msgstr "{count, plural, other {#日間の学習}}"
+
+#. Not an exam goal
+msgctxt "90jr5D"
+msgid "No mock exams for this goal"
+msgstr "この目標の模試はありません"
+
+#. Button that closes the lesson
+msgctxt "94UJYl"
+msgid "Close lesson"
+msgstr "レッスンを閉じる"
+
+#. At the end of the Follow Zoonk row on the Help page: how many blog and social media profiles it lists.
+msgctxt "96ZdUy"
+msgid "{count, plural, one {{arg1} place} other {{arg1} places}}"
+msgstr "{count, plural, other {{arg1}か所}}"
+
+#. An exam's days
+#. The title over an exam's days, for three or more: "The 3 days".
+msgctxt "9HPVC9"
+msgid "{count, plural, one {The # day} other {The # days}}"
+msgstr "{count, plural, other {#日間の日程}}"
+
+#. Loading failed
+msgctxt "9ST94a"
+msgid "The question didn’t load"
+msgstr "問題を読み込めませんでした"
+
+#. For TalkBack: the rhythm in words, like "A rhythm of 16 steps with a beat every 4. Tap on steps 1, 4, 7, 11, 13, over a click on every beat."
+msgctxt "9T_mvN"
+msgid "{count, plural, one {A rhythm of {arg1} step with a beat every {arg2}. Tap on steps {arg3}, over a click on every beat.} other {A rhythm of {arg1} steps with a beat every {arg2}. Tap on steps {arg3}, over a click on every beat.}}"
+msgstr "{count, plural, other {{arg1}ステップのリズムで、{arg2}ステップごとに拍があります。拍ごとのクリック音を聞きながら、ステップ{arg3}でタップしてください。}}"
+
+#. A map that failed to load
+msgctxt "9UO6YC"
+msgid "We couldn’t reach the server."
+msgstr "サーバーに接続できませんでした。"
+
+msgctxt "9V5JiL"
+msgid "Sure: {arg1} of {arg2} right. Not sure: {arg3} of {arg4} right."
+msgstr "自信あり：{arg1}/{arg2}問正解。自信なし：{arg3}/{arg4}問正解。"
+
+#. Error shown when profile information is invalid
+msgctxt "9ZYCih"
+msgid "Check the information and try again."
+msgstr "入力内容を確認して、もう一度お試しください。"
+
+#. Title when a lesson cannot be found.
+msgctxt "9aNmfK"
+msgid "Lesson not found"
+msgstr "レッスンが見つかりません"
+
+#. IRT coherence: easy questions answered wrong
+msgctxt "9gyYPs"
+msgid "{count, plural, one {You missed # easy question. Review it first.} other {You missed # easy questions. Review those first.}}"
+msgstr "{count, plural, other {やさしい問題を#問間違えました。まずはその問題から復習しましょう。}}"
+
+msgctxt "9kPajz"
+msgid "Create your free account to continue."
+msgstr "続けるには、無料アカウントを作成してください。"
+
+msgctxt "9nV_AT"
+msgid "Something went wrong. Please try again."
+msgstr "うまくいきませんでした。もう一度お試しください。"
+
+#. Row with an exam's dates over several days
+#. An exam's dates when it takes several days.
+msgctxt "9sBVj-"
+msgid "Exam dates"
+msgstr "試験日"
+
+#. Read before a step of the answer, for TalkBack, like "Step 2".
+msgctxt "9v2fg3"
+msgid "Step {arg1}"
+msgstr "手順{arg1}"
+
+#. How many fights against the Trickster the learner has won, read out on the collection's button.
+msgctxt "9wjfnU"
+msgid "{arg1} fights won"
+msgstr "{arg1}勝"
+
+#. Readout label for right words
+msgctxt "9xsEB4"
+msgid "Sounded right"
+msgstr "正しく発音できた単語"
+
+msgctxt "9zoCGi"
+msgid "Turning on Plus…"
+msgstr "Plusを有効にしています…"
+
+msgctxt "A32SP0"
+msgid "Go to today’s mock"
+msgstr "今日の模試に進む"
+
+msgctxt "A5RcZT"
+msgid "{count, plural, one {In {arg1} sentence} other {In {arg1} sentences}}"
+msgstr "{count, plural, other {{arg1}文で要約}}"
+
+#. Under a plan revealed before its exam's official documents were read
+msgctxt "A7pdgR"
+msgid "This plan follows the exam’s usual structure while we finish reading its official documents. If they change your plan, you’ll decide on Today."
+msgstr "公式資料の読み取りが終わるまでは、この試験の通常の構成に沿った学習計画です。資料の内容に応じて計画を変える必要があれば、「今日」画面で変更するかどうかを選べます。"
+
+#. A goal whose target date is today
+msgctxt "AOl4BN"
+msgid "The day is here"
+msgstr "目標の日が来ました"
+
+#. VoiceOver suffix after a sorting card's text when it is in the wrong group. The placeholder is the correct group's name.
+msgctxt "AOulzn"
+msgid "belongs in {arg1}"
+msgstr "{arg1}に分類されます"
+
+msgctxt "AUMtH_"
+msgid "This tells me which situations to practice first."
+msgstr "どんな場面を先に練習すればよいかがわかります。"
+
+msgctxt "A_3CZc"
+msgid "Start free"
+msgstr "無料で始める"
+
+#. The answers the learner marked "Not sure" (mock_not_sure), read after mock_left_blank: "3 questions are blank and you're not sure of 2."
+msgctxt "AdCazC"
+msgid "{count, plural, one {you’re not sure of #} other {you’re not sure of #}}"
+msgstr "{count, plural, other {自信がないのは#}}"
+
+#. Heads Statistics and Activity as a big number: how many days the learner studied, such as “15 days studied”.
+msgctxt "AiTF4M"
+msgid "{count, plural, one {{arg1} day studied} other {{arg1} days studied}}"
+msgstr "{count, plural, other {{arg1}日学習}}"
+
+#. [android-permission] The microphone permission was denied; the character's name.
+msgctxt "B-EqWd"
+msgid "Allow the microphone in Settings to talk with {arg1}, or do this call by typing."
+msgstr "{arg1}さんと声で話すには、設定でマイクの使用を許可してください。文字入力でも会話できます。"
+
+msgctxt "B0dq4V"
+msgid "{count, plural, one {Start free with # lesson, no account needed. With a free account, you get:} other {Start free with # lessons, no account needed. With a free account, you get:}}"
+msgstr "{count, plural, other {アカウントなしで#レッスンを無料で試せます。無料アカウントなら：}}"
+
+#. Opens Zoonk's Help page when a purchase couldn't be confirmed yet
+msgctxt "BBOxWU"
+msgid "Get help"
+msgstr "問い合わせる"
+
+#. Under the number of About you questions, such as 10
+msgctxt "BQlNN6"
+msgid "optional questions"
+msgstr "任意の質問"
+
+#. On the Plus card, when the App Store didn't answer with the plans' prices
+msgctxt "BX9qtk"
+msgid "We couldn’t load the prices."
+msgstr "価格を読み込めませんでした。"
+
+#. [date-estimate] An estimated day, read aloud; the argument is a day like 'Nov 20'
+#. [date-estimate] Read by TalkBack for an estimated day, such as about November 20.
+msgctxt "BjWzds"
+msgid "About {arg1}"
+msgstr "{arg1}ごろ"
+
+#. Title shown when restoring App Store purchases fails
+msgctxt "BjncQt"
+msgid "Couldn’t restore purchases"
+msgstr "購入を復元できませんでした"
+
+#. A minimum this mock couldn't check. %1$s is the test, such as "Essay"; %2$s is the points it needs, possibly a decimal.
+msgctxt "Bl057j"
+msgid "{count, plural, one {{arg1} needs {arg2} point and isn’t in this mock exam.} other {{arg1} needs {arg2} points and isn’t in this mock exam.}}"
+msgstr "{count, plural, other {{arg1}は{arg2}点が必要ですが、この模試には含まれていません。}}"
+
+msgctxt "Bm_1kB"
+msgid "Build your plan and Zoonk gets this course’s lessons ready, starting from what you already know."
+msgstr "学習計画を作ると、すでに知っていることをもとに、Zoonkがこのコースのレッスンを用意します。"
+
+#. The red belt's color, under it on the belt rack
+msgctxt "BqFECA"
+msgid "Red"
+msgstr "赤帯"
+
+#. A net-scored block with no right answers yet.
+msgctxt "By9Ofp"
+msgid "0 right"
+msgstr "0問正解"
+
+msgctxt "Bzhs_R"
+msgid "Your plan keeps your date unless you switch to one of the closest."
+msgstr "最も近い試験日のいずれかに変更しない限り、学習計画の日付は変わりません。"
+
+#. [official-guide] Labels a language certificate's optional study, such as its strategy, which its official guide doesn't list
+#. [official-guide] Marks study the exam doesn't test, such as how to manage its time. The document is the exam's official guide.
+msgctxt "C-vNRA"
+msgid "Not in the official guide"
+msgstr "公式ガイドに含まれていない"
+
+#. Under the mind map maker box when the learner can't make another map yet
+#. Before the link “Subscribe”, when the learner has made as many new mind maps as they can for now.
+msgctxt "C82MRk"
+msgid "No more new mind maps for now."
+msgstr "現在、新しいマインドマップはこれ以上作成できません。"
+
+#. After the learner dismissed Today's suggestion of the Focus test
+msgctxt "CPZuVz"
+msgid "You can take the test from your plan."
+msgstr "学習計画から重点診断を受けられます。"
+
+#. After undoing a test-out's skip.
+msgctxt "CRUUB5"
+msgid "The lessons are back in your plan."
+msgstr "レッスンが学習計画に戻ります。"
+
+msgctxt "CcxAq8"
+msgid "In your mock exams: {arg1} of {arg2} right when sure, {arg3} of {arg4} right when not sure."
+msgstr "模試では、自信があるときは{arg1}/{arg2}問正解、自信なしのときは{arg3}/{arg4}問正解でした。"
+
+#. Takes a map out of the learner's saved maps
+#. Takes a lesson out of the saved lessons, from its row's menu or swipe
+#. Removes a map from the saved ones, from a row's menu.
+msgctxt "Cly1A3"
+msgid "Remove from saved"
+msgstr "保存を解除する"
+
+msgctxt "CpaARF"
+msgid "We couldn’t load this part."
+msgstr "この部分を読み込めませんでした。"
+
+#. The title after a placement test: how many lessons it took out of the plan.
+#. A fact on the plan's test row, and the title after a test: how many lessons it took out of the plan.
+msgctxt "Cq0rzD"
+msgid "No lessons skipped"
+msgstr "スキップしたレッスンはありません"
+
+#. What screen readers say for a tab: its name and how many maps it holds.
+msgctxt "CwoEpH"
+msgid "{count, plural, one {{arg1}, {arg2} map} other {{arg1}, {arg2} maps}}"
+msgstr "{count, plural, other {{arg1}、マップ{arg2}枚}}"
+
+msgctxt "D1L_Jp"
+msgid "{arg1} and {arg2}: triple bond."
+msgstr "{arg1}と{arg2}は三重結合でつながっています。"
+
+#. Beside “Your plan's focus”: the plan gives its one subject more time
+msgctxt "D5tqMw"
+msgid "This subject"
+msgstr "この科目"
+
+#. The learner unmuted themselves
+msgctxt "DFm6Ji"
+msgid "Microphone on"
+msgstr "マイクがオンです"
+
+#. The goal box's example after “I want to” on Explore courses and the Languages courses page. Each language shows its own learners' example here, not a translation, naming a language its learners want: in Brazilian Portuguese “falar inglês para morar em Londres”.
+msgctxt "DGRbAV"
+msgid "speak Spanish to live in Mexico City"
+msgstr "ロンドンで暮らすために英語を話す"
+
+msgctxt "Dlievc"
+msgid "That didn’t load. Try again."
+msgstr "読み込めませんでした。もう一度試してください。"
+
+msgctxt "DzOSw0"
+msgid "About your answer to “{arg1}”"
+msgstr "「{arg1}」への答えについて"
+
+#. Title of the question before a goal's plan is made again for another country; the argument is a country's name, such as Portugal
+msgctxt "Dzbe23"
+msgid "Switch to {arg1}?"
+msgstr "{arg1}に切り替えますか？"
+
+msgctxt "E3PZnd"
+msgid "Missing: {arg1}"
+msgstr "足りない点：{arg1}"
+
+msgctxt "E6efRM"
+msgid "{count, plural, one {Based on your last # mock exam} other {Based on your last # mock exams}}"
+msgstr "{count, plural, other {直近#回の模試をもとに算出}}"
+
+#. Where the next belt starts, with the belt's short name and the unit's short form, such as “Orange at 7,500 BP”.
+msgctxt "EBiR0Y"
+msgid "{arg1} at {arg2} BP"
+msgstr "{arg1}は{arg2}脳力から"
+
+#. Moves a corner left
+#. TalkBack actions that move a shape's corner one grid step.
+msgctxt "ECoGWK"
+msgid "Move left"
+msgstr "左に動かす"
+
+#. A mock exam of both tests
+#. The option that takes both tests of an exam of two tests.
+msgctxt "EYTPjh"
+msgid "Both tests"
+msgstr "両方のテスト"
+
+#. Read aloud while the next lessons load at the end of the list.
+msgctxt "EfTssp"
+msgid "Loading more lessons…"
+msgstr "レッスンを追加で読み込んでいます…"
+
+#. VoiceOver: a trace's input box and how many of its lines the program has read
+msgctxt "EhR2l5"
+msgid "Input, {arg1} of {arg2} lines read"
+msgstr "入力、{arg2}行中{arg1}行を読み込みました"
+
+#. Title when no chapter has a map
+msgctxt "F1OvsA"
+msgid "No mind maps yet"
+msgstr "マインドマップはまだありません"
+
+msgctxt "F5lSeB"
+msgid "Choose a call"
+msgstr "会話を選ぶ"
+
+#. What the plan shows, under its title until it can open
+msgctxt "FFbfwY"
+msgid "What you’ll study to reach your goal, and what it covers."
+msgstr "目標に向けて学ぶ内容と、その範囲"
+
+#. Title when the public course catalog cannot be loaded.
+msgctxt "FR8umG"
+msgid "Courses are unavailable"
+msgstr "コース一覧を読み込めません"
+
+#. The line under the catalog's title
+msgctxt "FSWGE6"
+msgid "Start from a course, or tell Zoonk what you’re getting ready for."
+msgstr "コースを選んで始めるか、何に向けて準備しているかをZoonkに教えてください。"
+
+#. VoiceOver: where a code trace is after a step
+msgctxt "FYbc9Y"
+msgid "Step {arg1} of {arg2}. Line {arg3} ran."
+msgstr "ステップ{arg1}（全{arg2}ステップ）。{arg3}行目を実行しました。"
+
+#. VoiceOver: a word missing from a spoken answer
+#. Read by screen readers after a word of a spoken answer the learner skipped.
+msgctxt "Fg3nhH"
+msgid "{arg1} (not heard)"
+msgstr "{arg1}（聞こえませんでした）"
+
+#. A medal of the Fights won trophy not reached yet, with the wins it needs.
+msgctxt "Fx1U2c"
+msgid "{count, plural, one {{arg1} win} other {{arg1} wins}}"
+msgstr "{count, plural, other {{arg1}勝}}"
+
+#. What the buddy wears: retro glasses
+msgctxt "GCD-go"
+msgid "Retro glasses"
+msgstr "レトロなメガネ"
+
+#. VoiceOver: a filled square of a grid, its row and column values, then its value
+#. A filled square of the grid, for TalkBack: its number, its row's and its column's values, then what's in it, like "Square 2, P and p: Pp, Purple".
+msgctxt "GMeyNC"
+msgid "Square {arg1}, {arg2} and {arg3}: {arg4}"
+msgstr "{arg1}番のマス、{arg2}と{arg3}：{arg4}"
+
+#. A SQL query ran out of time
+msgctxt "GVz9UJ"
+msgid "{count, plural, one {The query took more than # second and was stopped.} other {The query took more than # seconds and was stopped.}}"
+msgstr "{count, plural, other {クエリの実行時間が#秒を超えたため、停止しました。}}"
+
+msgctxt "Gaz9J_"
+msgid "That link expired. Log in again."
+msgstr "リンクの有効期限が切れました。もう一度ログインしてください。"
+
+#. Title when catalog content cannot load because the device is offline.
+#. Title when a practice screen can't load offline.
+msgctxt "GglBUU"
+msgid "You’re offline"
+msgstr "オフラインです"
+
+#. Title shown when Zoonk cannot accept a verified App Store purchase
+msgctxt "GqGldX"
+msgid "Purchase couldn’t be linked"
+msgstr "購入情報を関連付けられませんでした"
+
+#. Says a change wasn't needed
+msgctxt "GxmihP"
+msgid "Your plan already works that way."
+msgstr "学習計画はすでにそのとおりになっています。"
+
+#. Tab of the mind maps the learner made or saved, with how many
+msgctxt "H2wL8h"
+msgid "Yours {arg1}"
+msgstr "自分のマップ（{arg1}）"
+
+#. VoiceOver: the one trumpet valve to press, by number.
+msgctxt "H7sGO_"
+msgid "Valve {arg1}"
+msgstr "ピストン{arg1}"
+
+#. VoiceOver, after a step of a process moves
+msgctxt "HBGN9C"
+msgid "{arg1} is now step {arg2}."
+msgstr "{arg1}はステップ{arg2}になりました。"
+
+#. Title when a course cannot be loaded.
+msgctxt "HJ_N56"
+msgid "Course unavailable"
+msgstr "コースを読み込めません"
+
+msgctxt "HP-dme"
+msgid "This Google Play subscription belongs to another Zoonk account. Log in to that account to use it."
+msgstr "このGoogle Playのサブスクリプションは、別のZoonkアカウントのものです。利用するには、そのアカウントでログインしてください。"
+
+#. VoiceOver description of a rhythm's grid
+msgctxt "HW0G5P"
+msgid "A rhythm of {count, plural, one {# step} other {# steps}} with a beat every {arg1}. Tap on steps {arg2}, over a click on every beat."
+msgstr "全{count, plural, other {#ステップ}}で、{arg1}ステップごとに拍があるリズムです。拍ごとに鳴るクリック音を聞きながら、ステップ{arg2}をタップします。"
+
+#. A triple bond
+msgctxt "HZjlOw"
+msgid "triple bond"
+msgstr "三重結合"
+
+msgctxt "HcKjG-"
+msgid "The name is the one the learner gave their Zoonk account; Zoonk doesn’t check IDs."
+msgstr "名前は学習者がZoonkアカウントに登録したもので、Zoonkでは身分証明書による確認はしていません。"
+
+#. Asks the learner to confirm the exam's day
+msgctxt "HdOOQV"
+msgid "Is this your exam date?"
+msgstr "この日が試験日ですか？"
+
+#. Link to the terms of service
+msgctxt "Hhrxal"
+msgid "Terms of Service"
+msgstr "利用規約"
+
+#. The system asks for the microphone with this reason. Calls are the speaking practice with a character.
+msgctxt "HogktL"
+msgid "Zoonk hears you in speaking exercises, calls and music lessons. What you play or sing is never recorded."
+msgstr "スピーキング練習、会話、音楽レッスンで音を聴き取ります。演奏や歌声を録音することはありません。"
+
+#. A mock exam of half the exam
+msgctxt "I-HsNh"
+msgid "Half the exam"
+msgstr "試験の半分"
+
+#. After a gap in years: the two events and their years, like "from Cleopatra rules Egypt (51 BCE) to Moon landing (1969 CE)".
+msgctxt "I2fLzl"
+msgid "from {arg1} ({arg2}) to {arg3} ({arg4})"
+msgstr "{arg1}（{arg2}）から{arg3}（{arg4}）まで"
+
+#. %1$s is a count of days, such as "12 days"; %2$s a count of mock exams, such as "3 mock exams".
+msgctxt "IDUCC0"
+msgid "{arg1} of study and {arg2} done."
+msgstr "{arg1}の学習と{arg2}を終えました。"
+
+#. A free learner asked for as many quick explanations as allowed today
+msgctxt "IEs3UW"
+msgid "No more quick explanations today. More tomorrow, or subscribe to keep going."
+msgstr "今日はこれ以上、クイック解説を利用できません。明日また利用できます。サブスクリプションに登録すれば、このまま続けられます。"
+
+#. [day-status] A day studied this week
+msgctxt "ILW4T2"
+msgid "Studied"
+msgstr "学習済み"
+
+msgctxt "IPlu8L"
+msgid "{count, plural, one {You missed # easy question. Review those first.} other {You missed # easy questions. Review those first.}}"
+msgstr "{count, plural, other {やさしい問題を#問間違えました。まずはその問題を復習しましょう。}}"
+
+#. Title shown when a chapter failed to load
+msgctxt "IRJp18"
+msgid "Couldn’t load this chapter"
+msgstr "この章を読み込めませんでした"
+
+#. Temporary inbox rejection; persistent privacy aliases remain supported
+msgctxt "IZUMxU"
+msgid "Temporary email addresses don’t work here. Use another email."
+msgstr "使い捨てのメールアドレスは使えません。別のメールアドレスを使ってください。"
+
+#. A passed test-out that skipped nothing new. "It" is what the test covered: a chapter or a level.
+#. Why a test-out has nothing to skip.
+#. The learner passed this test, or opened one their plan had already skipped. "It" is what the test covered: a chapter or a level.
+msgctxt "ImgpoJ"
+msgid "Your plan already skips it."
+msgstr "学習計画では、この章をすでにスキップしています。"
+
+msgctxt "InKteH"
+msgid "Manage in Google Play"
+msgstr "Google Playで管理する"
+
+#. Opens the ways to add a language certificate's official guide
+msgctxt "ItVcH2"
+msgid "Upload the official guide"
+msgstr "公式ガイドをアップロードする"
+
+#. Says several subjects start from their basics
+#. %1$s lists two or more subjects.
+msgctxt "IxHNMm"
+msgid "{arg1} start from the basics."
+msgstr "{arg1}は基礎から学習します。"
+
+#. What the buddy wears: flip-up glasses
+msgctxt "IzOtG5"
+msgid "Flip-up glasses"
+msgstr "跳ね上げ式メガネ"
+
+#. What the buddy wears: star glasses
+msgctxt "JBPL-w"
+msgid "Star glasses"
+msgstr "星形のメガネ"
+
+#. VoiceOver: the other person's line in a conversation
+msgctxt "JCFRn7"
+msgid "They say: {arg1}"
+msgstr "相手の発言：{arg1}"
+
+#. [topic-list] Says several topics or subjects joined the plan, named as a list
+#. [topic-list] Says several topics or subjects joined the plan. %1$s lists them.
+msgctxt "JJhVIQ"
+msgid "{arg1} added to your plan."
+msgstr "{arg1}が学習計画に加わります。"
+
+msgctxt "JPZF9T"
+msgid "Read the license"
+msgstr "ライセンスを読む"
+
+#. One point of a plot read aloud: the horizontal axis's name (%1$s) and the point's value on it (%2$s), then the vertical axis's name (%3$s) and its value there (%4$s).
+msgctxt "JVrc0z"
+msgid "{arg1} {arg2}, {arg3} {arg4}"
+msgstr "{arg1}が{arg2}、{arg3}が{arg4}"
+
+#. The lessons ready to play failed to load
+msgctxt "JaJvtf"
+msgid "We couldn’t load the lessons"
+msgstr "レッスンを読み込めませんでした"
+
+#. A goal's onboarding failed to load
+msgctxt "Jdca7h"
+msgid "We couldn’t load your goal"
+msgstr "目標を読み込めませんでした"
+
+msgctxt "Jfjh4o"
+msgid "Your plan follows the exam’s official guide."
+msgstr "学習計画は試験の公式ガイドに沿っています。"
+
+#. A plan change: a topic came back after a missed question; the topic's name
+msgctxt "Jj9A1G"
+msgid "{arg1} is back in your plan: you missed a question on it."
+msgstr "間違えた問題があったため、{arg1}を学習計画に戻しました。"
+
+#. Opens practice on the mistakes that are ready to fix, saying how many, such as “Practice 3 mistakes”. %1$s is the number.
+msgctxt "JjOjyA"
+msgid "{count, plural, one {Practice {arg1} mistake} other {Practice {arg1} mistakes}}"
+msgstr "{count, plural, other {{arg1}個のミスを練習}}"
+
+msgctxt "Jjcds_"
+msgid "Manage in App Store"
+msgstr "App Storeで管理する"
+
+#. Shown for a subject the learner's plan doesn't have
+msgctxt "K4yXmH"
+msgid "This subject isn’t in your plan"
+msgstr "この科目は学習計画に含まれていません"
+
+#. Recovery guidance when restore finds no eligible App Store purchases
+msgctxt "K9TQWN"
+msgid "Make sure you’re signed in with the Apple Account used for the purchase, then try again."
+msgstr "購入時に使ったApple Accountでサインインしていることを確認して、もう一度試してください。"
+
+#. When the search finds no ready lesson.
+msgctxt "KBWyCc"
+msgid "No lessons found"
+msgstr "レッスンが見つかりません"
+
+#. The course page's menu of options
+msgctxt "KFFkzu"
+msgid "Course options"
+msgstr "コースのメニュー"
+
+msgctxt "KGzmA2"
+msgid "Expand"
+msgstr "展開する"
+
+#. A chart read aloud: what it measures (%1$s) by what (%2$s), then each category with its values (%3$s).
+msgctxt "KIg-gU"
+msgid "{arg1} by {arg2}. {arg3}"
+msgstr "{arg1}（{arg2}別）。{arg3}"
+
+#. How much of the plan is done, its share drawn large, like "3% done"
+msgctxt "KYWfFz"
+msgid "**{arg1}** done"
+msgstr "完了：**{arg1}**"
+
+msgctxt "KY_YgF"
+msgid "We couldn’t log you out. Check your connection and try again."
+msgstr "ログアウトできませんでした。接続状況を確認して、もう一度お試しください。"
+
+msgctxt "K_EJxT"
+msgid "Your answers are saved. Try again so it’s ready when you finish."
+msgstr "回答は保存されています。質問に答え終わるまでに学習計画ができるよう、もう一度試してください。"
+
+#. Starts the explanation of why the learner's answer is wrong.
+msgctxt "KaBSk2"
+msgid "Not quite: {arg1}"
+msgstr "少し違います：{arg1}"
+
+#. How many handwritten lines the typed answer would take, of the question's limit, such as "about 23 of 30 lines".
+msgctxt "KiVjR7"
+msgid "{count, plural, one {about {arg1} of {arg2} line} other {about {arg1} of {arg2} lines}}"
+msgstr "{count, plural, other {全{arg2}行中、約{arg1}行}}"
+
+#. What screen readers say for a row's Try again, naming its chapter.
+msgctxt "KmaECb"
+msgid "Try the mind map of {arg1} again"
+msgstr "{arg1}のマインドマップをもう一度作成する"
+
+#. The material saved on Start couldn't be loaded
+msgctxt "KxlpwC"
+msgid "We couldn’t load your material."
+msgstr "資料を読み込めませんでした。"
+
+#. %1$s is the learner's buddy's name.
+msgctxt "KywBn6"
+msgid "Go to {arg1}"
+msgstr "{arg1}のページへ"
+
+#. Free plan: the study buddy's daily messages
+msgctxt "L92lUb"
+msgid "An AI study buddy: {count, plural, one {# message} other {# messages}} a day"
+msgstr "学習の相棒AI：1日{count, plural, other {#メッセージ}}"
+
+#. A subscriber sent as many goals as allowed today
+#. The learner started as many goals as allowed today
+msgctxt "LBx-d9"
+msgid "No more new goals today. More tomorrow."
+msgstr "今日はこれ以上新しい目標を始められません。明日また始められます。"
+
+#. Over a test's first question: getting every answer right takes this many lessons off the learner's plan.
+msgctxt "LGtYzw"
+msgid "{count, plural, one {100%% right skips # lesson} other {100%% right skips # lessons}}"
+msgstr "{count, plural, other {100%%正解すると#レッスンをスキップ}}"
+
+#. Said after the title of a lesson a test found the learner already knows
+msgctxt "LJhj9k"
+msgid ", you already know it"
+msgstr "、もともと知っていました"
+
+msgctxt "LNMIlb"
+msgid "An AI study buddy whenever you’re stuck"
+msgstr "困ったときはいつでも、AIが学習の相棒に"
+
+#. What tapping a quote does, read by TalkBack as "Double-tap to use as evidence".
+msgctxt "LRIm8Q"
+msgid "Use as evidence"
+msgstr "根拠に使う"
+
+#. The week's questions as a large number with its word, such as “106 questions”.
+msgctxt "LcGVaq"
+msgid "{count, plural, one {{arg1} question} other {{arg1} questions}}"
+msgstr "{count, plural, other {{arg1}問}}"
+
+msgctxt "Lf6o_0"
+msgid "Speaking practice"
+msgstr "スピーキングの練習"
+
+#. A minimum this mock couldn't check; the argument is like '60 points'
+msgctxt "Lh42u7"
+msgid "The objective tests together need {arg1}, and this mock exam doesn’t have them all."
+msgstr "選択式の試験全体で{arg1}以上の得点が必要ですが、この模試では一部の試験が対象外です。"
+
+#. A sampling simulation, for VoiceOver
+#. What the sampling simulation shows, for TalkBack, like "200 samples of 400 from Example town. The true value is 50%; 95% of samples landed between 45% and 55%."
+msgctxt "Lky9_7"
+msgid "{arg1} samples of {arg2} from {arg3}. The true value is {arg4}; 95%% of samples landed between {arg5} and {arg6}."
+msgstr "{arg1}組のサンプル（サイズ：{arg2}）を{arg3}から取り出しました。真の値は{arg4}で、95%%のサンプルが{arg5}から{arg6}の間に収まりました。"
+
+msgctxt "Llm6sf"
+msgid "You’ll get feedback on what you said so far."
+msgstr "ここまでに話した内容へのフィードバックを受け取れます。"
+
+#. Legal agreement below the sign-in methods; the arguments are the links to the terms of service and the privacy policy
+msgctxt "Lly616"
+msgid "By continuing, you agree to our {arg1} and {arg2}."
+msgstr "続けると、{arg1}と{arg2}に同意したことになります。"
+
+#. A rounded gap in years, like "about 2,000 years".
+msgctxt "MCjMuK"
+msgid "{count, plural, one {about {arg1} year} other {about {arg1} years}}"
+msgstr "{count, plural, other {約{arg1}年}}"
+
+#. An atom and how many of its bonds are made, for TalkBack, like "Oxygen 1: 1 of 2 bonds".
+msgctxt "MCxqps"
+msgid "{count, plural, one {{arg1}: {arg2} of {arg3} bond} other {{arg1}: {arg2} of {arg3} bonds}}"
+msgstr "{count, plural, other {{arg1}：結合は{arg2}本、最大{arg3}本}}"
+
+#. A few of a unit's words, then how many more it teaches
+#. A few of the unit's words, then how many more it teaches: "hola · gracias · adiós and 12 more".
+msgctxt "MFGexb"
+msgid "{arg1} and {arg2} more"
+msgstr "{arg1}、ほか{arg2}語"
+
+#. %1$s can be a decimal, such as "1.5".
+msgctxt "MFT025"
+msgid "{count, plural, one {Leaving the ones you weren’t sure of blank would have added {arg1} point.} other {Leaving the ones you weren’t sure of blank would have added {arg1} points.}}"
+msgstr "{count, plural, other {自信がなかった答えを空欄にしていれば、{arg1}点加算されていました。}}"
+
+#. Guidance when a course request returns no content.
+msgctxt "MLsDHv"
+msgid "Please return to the catalog and choose another course."
+msgstr "コース一覧に戻って、別のコースを選んでください。"
+
+#. Answers whether Plus can be refunded; the argument is the link “Write to us”
+msgctxt "MQuD5W"
+msgid "{arg1} and we’ll look into it. Purchases in the App Store or Google Play follow Apple’s or Google’s refund rules."
+msgstr "「{arg1}」からご連絡いただければ、内容を確認します。App StoreまたはGoogle Playでの購入には、AppleまたはGoogleの返金規定が適用されます。"
+
+#. Text the learner can post with their certificate. %1$s is the course's title, %2$s the lessons they studied, such as "148 lessons", and %3$d about how many hours they studied.
+msgctxt "MScT0F"
+msgid "{count, plural, one {I just finished {arg1} on Zoonk: {arg2} and about # hour of study.} other {I just finished {arg1} on Zoonk: {arg2} and about # hours of study.}}"
+msgstr "{count, plural, other {Zoonkで{arg1}を修了しました（{arg2}、学習時間は約#時間）。}}"
+
+msgctxt "MZD3iY"
+msgid "Google Play couldn’t complete the purchase. Try again."
+msgstr "Google Playで購入を完了できませんでした。もう一度お試しください。"
+
+#. [item-status] A step of the way to the plan the learner put off
+msgctxt "Mer-F0"
+msgid "Later"
+msgstr "後で"
+
+#. For TalkBack, an input line the program read at an earlier step.
+msgctxt "Mo5qdB"
+msgid "read"
+msgstr "読み取り済み"
+
+#. An item once checked, for TalkBack, like "Melting ice, right group".
+msgctxt "MohMWS"
+msgid "{arg1}, right group"
+msgstr "{arg1}、正しいグループです"
+
+#. The field for the most points possible, beside the score's field ("62" out of "80").
+msgctxt "MqsxLi"
+msgid "Out of"
+msgstr "満点"
+
+#. While a typed username is being checked
+msgctxt "MslKIM"
+msgid "Checking…"
+msgstr "確認しています…"
+
+#. How many lessons a chapter has, and how long
+msgctxt "N0UoAg"
+msgid "{count, plural, one {# lesson} other {# lessons}} · {arg1}"
+msgstr "{count, plural, other {#レッスン}}・{arg1}"
+
+#. Email sign-in button label
+msgctxt "N37KRv"
+msgid "Continue with email"
+msgstr "メールアドレスで続ける"
+
+#. Text the learner can post with their certificate. %1$s is the course's title, %2$s the lessons they studied, such as "12 lessons", and %3$d about how many minutes they studied, under an hour.
+msgctxt "N6RGzd"
+msgid "{count, plural, one {I just finished {arg1} on Zoonk: {arg2} and about # minute of study.} other {I just finished {arg1} on Zoonk: {arg2} and about # minutes of study.}}"
+msgstr "{count, plural, other {Zoonkで{arg1}を修了しました（{arg2}、学習時間は約#分）。}}"
+
+#. Says several subjects come later in the plan
+msgctxt "NB9i0K"
+msgid "{arg1} come later in your plan."
+msgstr "{arg1}は学習計画の後半にあります。"
+
+#. Resuming the goal failed
+msgctxt "NBGNLE"
+msgid "Couldn’t save. Check your connection and try again."
+msgstr "保存できませんでした。通信状況を確認して、もう一度お試しください。"
+
+#. On a setup question when the plan's run failed.
+msgctxt "NFSJJ7"
+msgid "Building your plan stopped"
+msgstr "学習計画の作成が途中で止まりました"
+
+#. VoiceOver action that unmarks a passage of a source
+#. A TalkBack action on a source's text that unmarks one of its passages, like "Unmark: The regulars fired on us".
+msgctxt "NLlF98"
+msgid "Unmark: {arg1}"
+msgstr "印を外す：{arg1}"
+
+#. Under the goals a card can't start yet; pausing a goal keeps its progress
+#. More than one goal is locked.
+msgctxt "NPLhCP"
+msgid "Pause another goal to start one of these."
+msgstr "別の目標を一時停止すると、これらの目標のいずれかを始められます。"
+
+#. The buddy's grown stage
+#. The buddy's last growth stage
+msgctxt "NQXURN"
+msgid "Adult"
+msgstr "おとな"
+
+#. How many goals the free plan has at a time
+#. %d is the number as a digit, at the start: "1 goal".
+msgctxt "NcrnJd"
+msgid "{count, plural, one {# goal} other {# goals}}"
+msgstr "{count, plural, other {#個の目標}}"
+
+msgctxt "Ne_tU_"
+msgid "Start here and Zoonk writes its lessons for your level."
+msgstr "ここから始めると、Zoonkが今のレベルに合わせてこの章のレッスンを作成します。"
+
+#. Title when a chapter cannot be found.
+msgctxt "Nk9aTQ"
+msgid "Chapter not found"
+msgstr "章が見つかりません"
+
+#. A minimum this mock couldn't check, in the form a language gives decimal numbers (Polish "1,5 punktu"). %1$s is the test, such as "Essay"; %2$s is the points it needs, with decimals.
+msgctxt "NpLiiW"
+msgid "{arg1} needs {arg2} points and isn’t in this mock exam."
+msgstr "{arg1}は{arg2}点が必要ですが、この模試には含まれていません。"
+
+#. For TalkBack, after the learner puts a quote in the argument, like "Evidence: “It is too rash.”". The quote comes with its quotation marks.
+msgctxt "NpVV2k"
+msgid "Evidence: {arg1}"
+msgstr "根拠：{arg1}"
+
+#. Title when a practice screen can't load.
+msgctxt "NtC6jU"
+msgid "This didn’t load"
+msgstr "読み込めませんでした"
+
+#. The learner’s displayed typed or spoken answer followed by the lesson question or prompt.
+#. %1$s is the displayed answer the learner typed or spoke. %2$s is the lesson question or prompt.
+msgctxt "NxPfuP"
+msgid "You wrote {arg1} on “{arg2}”"
+msgstr "{arg1}と書いて「{arg2}」に答えました"
+
+#. Beside the cells of uploads a free learner has left, as in "2 uploads left".
+msgctxt "Nzq7pc"
+msgid "{count, plural, one {{arg1} upload left} other {{arg1} uploads left}}"
+msgstr "{count, plural, other {残り{arg1}回アップロードできます}}"
+
+msgctxt "O14C0g"
+msgid "Clear search"
+msgstr "検索内容を消す"
+
+msgctxt "O1L5Ru"
+msgid "It’s a record of completion on Zoonk, not academic credit."
+msgstr "Zoonkでの修了記録で、学校の単位にはなりません。"
+
+#. A mission the result just completed
+msgctxt "O7X9ak"
+msgid "Just done"
+msgstr "たった今完了"
+
+#. An item once checked, for TalkBack, like "Melting ice, wrong group".
+msgctxt "O9Mbwq"
+msgid "{arg1}, wrong group"
+msgstr "{arg1}、グループが違います"
+
+#. [single-topic] Says one topic or subject joined the plan
+#. [single-topic] Says one topic or subject joined the plan. %1$s is its name.
+msgctxt "OHg-tr"
+msgid "{arg1} added to your plan."
+msgstr "{arg1}が学習計画に加わります。"
+
+msgctxt "ORgzBp"
+msgid "more **tomorrow**"
+msgstr "**明日**に追加"
+
+msgctxt "OUSaRf"
+msgid "Nothing you did was lost."
+msgstr "ここまでの学習内容はすべて残っています。"
+
+#. What the buddy wears: round glasses
+msgctxt "OXejof"
+msgid "Round glasses"
+msgstr "丸メガネ"
+
+#. For TalkBack once checked, after a source's text: the passages the learner marked by mistake, separated by semicolons.
+msgctxt "ObW7Wg"
+msgid "Marked by mistake: {arg1}."
+msgstr "誤って印を付けた箇所は{arg1}です。"
+
+#. Asks the learner to confirm the days of an exam held over several days
+msgctxt "Oewufd"
+msgid "Are these your exam dates?"
+msgstr "この日が試験日ですか？"
+
+#. Recovery guidance after an App Store purchase fails
+msgctxt "OtwWlh"
+msgid "The App Store couldn’t complete the purchase. Try again."
+msgstr "App Storeで購入を完了できませんでした。もう一度お試しください。"
+
+#. Before handing in a mock exam with objective and written questions: how many written answers are blank.
+msgctxt "OxqtT_"
+msgid "The written question is blank."
+msgstr "記述式の問題が未回答です。"
+
+#. Screen reader name of a vocabulary screen; %1$s is the word.
+msgctxt "OziL0W"
+msgid "Vocabulary: {arg1}"
+msgstr "語彙：{arg1}"
+
+#. Playing a word's sound failed
+msgctxt "P-hIHF"
+msgid "The sound didn’t play. Try again."
+msgstr "音声を再生できませんでした。もう一度試してください。"
+
+#. A day or part of the day without answers
+msgctxt "P-s0Iy"
+msgid "No answers"
+msgstr "回答なし"
+
+#. Under the channel's name in Android's settings.
+msgctxt "P1xUeR"
+msgid "One reminder a day, if you haven’t studied yet."
+msgstr "まだ学習していない場合、1日1回リマインダーを送ります。"
+
+#. Score chart axis: a week
+msgctxt "P6a1jp"
+msgid "Week"
+msgstr "週"
+
+msgctxt "PT6F1r"
+msgid "The certificate didn’t load. Try again."
+msgstr "証明書を読み込めませんでした。もう一度試してください。"
+
+#. VoiceOver: the trumpet valves to press together, by number: "1 and 2".
+msgctxt "PcXU2d"
+msgid "Valves {arg1}"
+msgstr "ピストン{arg1}"
+
+#. VoiceOver: a SQL table's name, then how many rows it has
+#. Spoken for a goal's slot: the goal's name, then the language and country the learner chose, such as “Spanish (Argentina)”
+#. The chapters done, then the ones the learner already knew, on the line they fold under
+#. Read by TalkBack for a goal whose language has a chosen country: %1$s is the goal's title, %2$s the language as that country speaks it, such as "Spanish (Argentina)".
+#. Read by TalkBack for a goal started with a company, whose mark is beside it: %1$s is the goal's title, %2$s the company's name.
+#. TalkBack reads a row's state, then whether it's open: "Studied, Expanded".
+#. A genotype and the trait it shows, for TalkBack, like "Pp, Purple".
+#. TalkBack reads the certificate's picture: what it certifies, then the day it was earned, such as "Ana Souza completed Python, November 3, 2026".
+#. Under a duel's meter of shield plates and miss rings, before it starts: %1$s is challenge_win_line_right, like "7 right to win"; %2$s is challenge_win_line_misses, like "4 misses lose".
+#. Joins "3 chapters done" and "2 skipped because you already know them".
+#. What TalkBack says for a skill's row that moved: "Estimated reading level: B1, up since you started".
+msgctxt "PhKe5F"
+msgid "{arg1}, {arg2}"
+msgstr "{arg1}、{arg2}"
+
+#. Finishing the round failed
+msgctxt "Q06Jyk"
+msgid "We couldn’t save your answers."
+msgstr "回答を保存できませんでした。"
+
+#. A test's minimum share of points this mock couldn't check
+#. A minimum this mock couldn't check. %1$s is the test, such as "Essay"; %2$s is the percent of its points it needs, such as "50%".
+msgctxt "Q0aJ_u"
+msgid "{arg1} needs {arg2} of its points and isn’t in this mock exam."
+msgstr "{arg1}では満点の{arg2}以上の得点が必要ですが、この模試には含まれていません。"
+
+#. Says one subject starts from its basics
+#. %1$s is one subject.
+msgctxt "QJr9-x"
+msgid "{arg1} starts from the basics."
+msgstr "{arg1}は基礎から学習します。"
+
+#. Recovery guidance when an App Store purchase belongs to another Zoonk account
+msgctxt "QKEoMa"
+msgid "Log in to the Zoonk account that bought it, or write to us at hello@zoonk.com."
+msgstr "購入に使ったZoonkアカウントでログインするか、hello@zoonk.comまでご連絡ください。"
+
+msgctxt "QP6Tkk"
+msgid "Collapse"
+msgstr "折りたたむ"
+
+#. Over the Subscribe button, after buying Plus when the payment waits for a parent's or a bank's approval
+msgctxt "QPO3xC"
+msgid "Your payment is pending. Plus starts once the App Store confirms it."
+msgstr "お支払いは保留中です。App Storeで確認されると、Plusを利用できます。"
+
+msgctxt "QQwnlH"
+msgid "We build you a study plan that starts at this chapter, a few lessons at a time."
+msgstr "この章から始まる学習計画を作り、レッスンをいくつかずつ進めます。"
+
+#. [stage-status] Spoken on a stage of the plan whose lessons a test showed the learner already knew
+msgctxt "QWTaEu"
+msgid "Skipped"
+msgstr "スキップ"
+
+#. VoiceOver action that links this cause to an effect
+msgctxt "QecA4G"
+msgid "Led to {arg1}"
+msgstr "結果として{arg1}を選ぶ"
+
+#. An answer with no language errors
+msgctxt "QhYiRa"
+msgid "0 errors"
+msgstr "誤りなし"
+
+#. A course page's last call
+msgctxt "QkvI_0"
+msgid "Start today, at your level"
+msgstr "今の理解度に合わせて、今日から始める"
+
+#. The gray belt's color, under it on the belt rack
+msgctxt "QqhI5T"
+msgid "Gray"
+msgstr "グレー帯"
+
+msgctxt "QrIceh"
+msgid "It takes a minute or two. Your first lessons open here as soon as they’re ready."
+msgstr "1〜2分ほどかかります。準備ができたレッスンからここに表示されます。"
+
+#. [catalog-filter] Category option that shows courses from every category.
+#. [catalog-filter] Shows courses from all categories in the course catalog.
+msgctxt "Qs5x5k"
+msgid "All"
+msgstr "すべて"
+
+msgctxt "R9pUqj"
+msgid "Choose a mock exam"
+msgstr "模試を選ぶ"
+
+#. Above the margin of error of many random polls, like "95% of samples land within ±9.8 points"; %1$s is the share, "95%".
+msgctxt "RF2mzz"
+msgid "{arg1} of samples land within"
+msgstr "{arg1}のサンプルが収まる範囲"
+
+msgctxt "RVfP8P"
+msgid "Keep talking"
+msgstr "会話を続ける"
+
+#. Recovery guidance when catalog content is temporarily unavailable.
+msgctxt "Ra9Wzu"
+msgid "Please try again in a moment."
+msgstr "少し待ってから、もう一度お試しください。"
+
+#. Read by TalkBack on a goal's Pause button; %1$s is the goal's name.
+msgctxt "RaiZlY"
+msgid "Pause {arg1}"
+msgstr "{arg1}を一時停止"
+
+#. Screen reader name of an alphabet screen; %1$s is the letter.
+msgctxt "Rc43vK"
+msgid "Alphabet: {arg1}"
+msgstr "文字：{arg1}"
+
+msgctxt "Rk1lxz"
+msgid "{count, plural, one {# skill} other {# skills}}"
+msgstr "{count, plural, other {#スキル}}"
+
+#. For TalkBack, before a checked step the learner had in another place, like "Step 1, you had it at 5:".
+msgctxt "Rlze0X"
+msgid "Step {arg1}, you had it at {arg2}:"
+msgstr "ステップ{arg1}：位置{arg2}に置いていました："
+
+msgctxt "RrDi4Q"
+msgid "Go to mistake practice"
+msgstr "間違いの練習に進む"
+
+#. Where a chapter sits in its course, and its level
+msgctxt "RtrnHM"
+msgid "Chapter {arg1} · {arg2}"
+msgstr "第{arg1}章 · {arg2}"
+
+msgctxt "RvXow3"
+msgid "Building your {arg1} plan"
+msgstr "{arg1}の学習計画を作成しています"
+
+#. A chapter whose lessons aren't written yet, for a Plus learner. %1$s is how many.
+msgctxt "S0y9kj"
+msgid "{count, plural, one {{arg1} lesson gets written first, so it takes a few minutes.} other {{arg1} lessons get written first, so it takes a few minutes.}}"
+msgstr "{count, plural, other {まず{arg1}レッスンを作成するため、数分かかります。}}"
+
+#. Removes the selected atom
+msgctxt "S5rysV"
+msgid "Remove the selected atom"
+msgstr "選択中の原子を取り除く"
+
+msgctxt "SAvbTe"
+msgid "Account deleted"
+msgstr "アカウントを削除しました"
+
+#. The misconception a trap drill's wrong answer fell for.
+msgctxt "SEwWIj"
+msgid "The trap: {arg1}"
+msgstr "ひっかけ：{arg1}"
+
+#. VoiceOver hint on an event while a cause is picked
+msgctxt "SGkUS8"
+msgid "Links it as what the picked cause led to."
+msgstr "選んだ原因によって起きた出来事としてつなげます。"
+
+#. Written practice cadence, the one that improves writing the most
+msgctxt "SHZZJj"
+msgid "Every {arg1} lessons (recommended)"
+msgstr "{arg1}レッスンごと（おすすめ）"
+
+#. VoiceOver after the check: the step the learner picked
+#. For TalkBack, on the learner's pick once checked, when it wasn't the wrong step.
+msgctxt "SQcM0_"
+msgid "Your pick"
+msgstr "選んだ手順"
+
+#. The buddy, under the question of the learner's target, such as a score
+msgctxt "STwhNS"
+msgid "This tells me what your plan should aim for."
+msgstr "これをもとに、学習計画の目標を決めます。"
+
+#. The button that opens the buddy's chat before the buddy's name is known.
+msgctxt "SVc1h6"
+msgid "Ask for help"
+msgstr "相談する"
+
+#. After the link “Create a free account”, under material a visitor without one added to the box (a file, a photo or pasted text) that's past what a visitor can add: more than one page, too much text or too big. “It” is that material, whatever its kind, so never call it a file.
+msgctxt "SWJoOx"
+msgid "to add it."
+msgstr "追加するには。"
+
+#. At a lesson's end: the answers the learner got right out of those answered. Keep the ** around the first number: it shows large.
+msgctxt "SWNA62"
+msgid "{count, plural, one {**#** of {arg1} right} other {**#** of {arg1} right}}"
+msgstr "{count, plural, other {**#**問に正解しました（全{arg1}問）}}"
+
+msgctxt "SXG9-9"
+msgid "Your certificates and your buddy use this name. You can change it anytime."
+msgstr "証明書にこの名前が載ります。相棒もこの名前で呼びます。いつでも変更できます。"
+
+#. Answers whether Plus is unlimited, never in minutes
+msgctxt "SccJ1S"
+msgid "For normal study, yes. Lessons, goals and the AI study buddy only have limits that stop bots and automated tools. Speaking practice calls have daily and monthly limits, higher than on Free."
+msgstr "通常の学習なら、はい。レッスン、目標、AI学習の相棒には、ボットなどの自動ツールを防ぐための制限しかありません。スピーキング練習の会話には1日と1か月ごとの上限がありますが、無料プランより高く設定されています。"
+
+msgctxt "SdKxmD"
+msgid "{arg1} and {arg2}: double bond."
+msgstr "{arg1}と{arg2}は二重結合でつながっています。"
+
+msgctxt "SrttGO"
+msgid "{count, plural, one {# right in a row} other {# right in a row}}"
+msgstr "{count, plural, other {#問連続正解}}"
+
+#. Progress while sorting: how many of the cards already have a group, like "1 of 3 sorted". The form follows the first number, the cards sorted so far.
+msgctxt "SwvK8_"
+msgid "{count, plural, one {{arg1} of {arg2} sorted} other {{arg1} of {arg2} sorted}}"
+msgstr "{count, plural, other {{arg1}/{arg2}枚を分類済み}}"
+
+#. Text the learner can post with their certificate. %1$s is the course's title and %2$s the lessons they studied, such as "148 lessons".
+msgctxt "SyM6_t"
+msgid "I just finished {arg1} on Zoonk: {arg2}."
+msgstr "Zoonkで{arg1}を修了しました（{arg2}）。"
+
+msgctxt "TEGlZl"
+msgid "**{arg1}** of {arg2} left"
+msgstr "残り**{arg1}** / {arg2}"
+
+#. A margin of error in percentage points, like ±3 points
+msgctxt "TFseHg"
+msgid "{count, plural, one {±# point} other {±# points}}"
+msgstr "{count, plural, other {±#ポイント}}"
+
+#. VoiceOver: a timeline's range, then each date on it
+msgctxt "TIfRr6"
+msgid "A timeline from {arg1} to {arg2}. {arg3}."
+msgstr "{arg1}から{arg2}までの年表です。{arg3}。"
+
+#. VoiceOver action that moves a placed word one place earlier
+#. Screen reader action that moves a placed word one place earlier in the answer.
+msgctxt "TePZbd"
+msgid "Move earlier"
+msgstr "1つ前に移動する"
+
+msgctxt "TggiR6"
+msgid "{count, plural, one {# corner moves.} other {# corners move.}}"
+msgstr "{count, plural, other {#個の頂点が動きます。}}"
+
+msgctxt "TjmD-4"
+msgid "Not answered"
+msgstr "未回答"
+
+#. %1$s and %2$s are the lowest and highest scores, %3$s the step between two scores (10 for the SAT).
+msgctxt "TqsqNN"
+msgid "Scores go from {arg1} to {arg2} in steps of {arg3}."
+msgstr "スコアは{arg1}から{arg2}まで、{arg3}刻みです。"
+
+#. After the check, like "3 of 4 squares right".
+msgctxt "TrmQAl"
+msgid "{count, plural, one {{arg1} of {arg2} square right} other {{arg1} of {arg2} squares right}}"
+msgstr "{count, plural, other {{arg1}マス正解（全{arg2}マス）}}"
+
+#. Explains that restored App Store purchases do not grant an active subscription
+msgctxt "Tx-eWx"
+msgid "None of your App Store purchases include Plus right now."
+msgstr "現在、App Storeで購入した有効なPlusはありません。"
+
+#. Read with mock_left_unsure: "3 questions are blank and you're not sure of 2."
+msgctxt "TybCQ2"
+msgid "{count, plural, one {# question is blank} other {# questions are blank}}"
+msgstr "{count, plural, other {空欄の問題が#問あります}}"
+
+#. For TalkBack: the tempo menu with its choice, like "Tempo: 80 bpm".
+msgctxt "U9YY1Y"
+msgid "Tempo: {arg1}"
+msgstr "テンポ：{arg1}"
+
+msgctxt "UDVKIY"
+msgid "You’ve sent as many new goals as your plan allows today. Try again tomorrow."
+msgstr "今日送信した新しい目標の数が、ご利用のプランの上限に達しました。明日もう一度試してください。"
+
+#. VoiceOver in Explain: what the wrong step of a worked answer should say
+msgctxt "UE6nkS"
+msgid "Corrected: {arg1}"
+msgstr "修正後：{arg1}"
+
+msgctxt "UHZdWg"
+msgid "Zoonk couldn’t connect. Check your connection and try again."
+msgstr "Zoonkに接続できませんでした。通信状況を確認して、もう一度お試しください。"
+
+#. A chart tooltip's last line for a weekday or a time of day with fewer answers than it needs before its score counts as a pattern, as in "7 answers, needs 10 to count".
+msgctxt "UP2tDz"
+msgid "{count, plural, one {{arg1} answer, needs {arg2} to count} other {{arg1} answers, needs {arg2} to count}}"
+msgstr "{count, plural, other {{arg1}問に回答、傾向の判定には{arg2}問必要です}}"
+
+#. Dismisses a subscription status message
+msgctxt "URtgic"
+msgid "OK"
+msgstr "OK"
+
+#. [ios-permission] How to do a call with the microphone blocked
+msgctxt "UTC7D5"
+msgid "Allow the microphone in Settings to talk with {arg1}, or do this call by typing."
+msgstr "{arg1}さんと声で話すには、「設定」でマイクの使用を許可してください。文字入力でも会話できます。"
+
+msgctxt "Uab_0Q"
+msgid "Choose file"
+msgstr "ファイルを選択"
+
+#. A unit's number and its level range
+msgctxt "UdphXu"
+msgid "Unit {arg1} · {arg2}"
+msgstr "ユニット{arg1}・{arg2}"
+
+#. An item in the wrong group once checked, for TalkBack, like "Melting ice, belongs in Same substance".
+msgctxt "UeQrCj"
+msgid "{arg1}, belongs in {arg2}"
+msgstr "{arg1}、{arg2}に分類されます"
+
+#. The rhythm's tempo and how many times it repeats, like "90 beats a minute · 2 rounds".
+msgctxt "UgTp99"
+msgid "{count, plural, one {{arg1} beats a minute · {arg2} round} other {{arg1} beats a minute · {arg2} rounds}}"
+msgstr "{count, plural, other {1分あたり{arg1}拍 · {arg2}回}}"
+
+#. How many lessons a test-out skipped.
+#. The learner's test-out took these lessons off the plan.
+msgctxt "UlgpPQ"
+msgid "{count, plural, one {Your plan skips # lesson you already know.} other {Your plan skips # lessons you already know.}}"
+msgstr "{count, plural, other {学習計画では、すでに知っている内容の#レッスンをスキップします。}}"
+
+#. The phone push reminders go to, as in “iPhone · This device”
+msgctxt "UqTbrp"
+msgid "{arg1} · This device"
+msgstr "{arg1}・このデバイス"
+
+#. [tile-placement] VoiceOver: a tile the learner placed wrong
+msgctxt "UqsL_Q"
+msgid "Wrong"
+msgstr "不正解"
+
+#. A free learner sent as many goals as allowed today
+msgctxt "Urx57O"
+msgid "No more new goals today. More tomorrow, or subscribe to keep going."
+msgstr "今日はこれ以上、新しい目標を始められません。明日また始められます。サブスクリプションに登録すれば、このまま続けられます。"
+
+#. Under a map that failed to load: what the learner can check
+msgctxt "UsEhJG"
+msgid "Check your connection."
+msgstr "インターネット接続を確認してください。"
+
+#. A mock exam of every test of an exam
+#. The option that takes every test of an exam of several tests. %1$d is how many.
+msgctxt "UwkIrn"
+msgid "{count, plural, one {All # test} other {All # tests}}"
+msgstr "{count, plural, other {全#件のテスト}}"
+
+#. Title of an error saving the goal or the plan
+#. Title of an error saving a lesson setting
+msgctxt "V2D_O-"
+msgid "Couldn’t save"
+msgstr "保存できませんでした"
+
+msgctxt "V4K50z"
+msgid "Zoonk issues this certificate when a learner finishes every lesson of a course’s plan, by studying it or passing its test, and passes every quiz in it."
+msgstr "コースの学習計画にあるすべてのレッスンを学習するかテストに合格し、すべてのクイズにも合格すると、Zoonkからこの証明書が発行されます。"
+
+#. Under a plan change that was made, when undoing it failed; its button tries the undo again.
+msgctxt "V6ELNY"
+msgid "Couldn’t undo this change."
+msgstr "この変更を元に戻せませんでした。"
+
+#. Fewer chapter maps can start than are ready to make: as many as the allowance lets
+msgctxt "V82ZiS"
+msgid "{count, plural, one {You can create # more map right now.} other {You can create # more maps right now.}}"
+msgstr "{count, plural, other {今すぐ、マップをあと#枚作成できます。}}"
+
+#. Notebook list of open mistakes, with its count.
+msgctxt "V90lD6"
+msgid "To fix {arg1}"
+msgstr "未克服 {arg1}"
+
+#. Accessibility status while a chapter loads.
+msgctxt "VAexMN"
+msgid "Loading chapter"
+msgstr "章を読み込んでいます"
+
+#. Eyebrow of the Plan while the goal's plan is being built
+msgctxt "VOMed5"
+msgid "{arg1} · Building your plan"
+msgstr "{arg1}・学習計画を作成しています"
+
+msgctxt "VTT__O"
+msgid "Review: no more answers can change."
+msgstr "見直し：回答はもう変更できません。"
+
+#. TalkBack's state for a lesson the learner studied before, offered on Today to study again.
+msgctxt "VbiBi3"
+msgid "To study again"
+msgstr "もう一度学習する"
+
+#. Sends push reminders to this device instead of the one chosen before
+#. Push reminders go to another of the learner's devices; this one can take over.
+msgctxt "VbmyoC"
+msgid "Use this device"
+msgstr "このデバイスで受け取る"
+
+#. A topic the learner already knows
+#. A topic's state for screen readers.
+msgctxt "VgH7Fo"
+msgid "You know this"
+msgstr "すでに知っています"
+
+msgctxt "Vi3-Ts"
+msgid "Ask {arg1} about this call"
+msgstr "{arg1}にこの会話について質問する"
+
+#. %1$s is the account's email address.
+msgctxt "VwNhO7"
+msgid "For your security, enter the code we sent to {arg1}."
+msgstr "セキュリティのため、{arg1}に送信したコードを入力してください。"
+
+msgctxt "W76ufh"
+msgid "Other options"
+msgstr "ほかの選択肢"
+
+#. On a mock exam's result: the plan moved the topics the learner missed earlier. The topics follow, one per line.
+msgctxt "W7Pp5B"
+msgid "What you missed now comes sooner"
+msgstr "間違えた内容が、より早く出てきます"
+
+#. Opens Zoonk's Help page
+msgctxt "WTIBy7"
+msgid "Ask us"
+msgstr "問い合わせる"
+
+#. A likely mistake, before the hint for it, like "Matches extra digits:".
+msgctxt "WTizLm"
+msgid "{arg1}:"
+msgstr "{arg1}："
+
+#. Audio graph axis: the calendar's days
+msgctxt "Wah6a6"
+msgid "Day"
+msgstr "日付"
+
+msgctxt "Wg-MWl"
+msgid "Go to the chapter’s next lesson"
+msgstr "章の次のレッスンに進む"
+
+#. The tally of each trait under a Punnett square
+msgctxt "Wi_4-G"
+msgid "{arg1}: {arg2} of {arg3} · {arg4}: {arg5} of {arg6}"
+msgstr "{arg1}：{arg2}/{arg3}・{arg4}：{arg5}/{arg6}"
+
+#. Guidance when a course or chapter cannot be found.
+msgctxt "WxGxua"
+msgid "This content may have moved or is no longer available."
+msgstr "このコンテンツは移動したか、利用できなくなった可能性があります。"
+
+#. Under "This mistake needs the latest Zoonk", above Update and Done.
+msgctxt "Wxp2bI"
+msgid "Update the app to practice it."
+msgstr "練習するには、アプリを更新してください。"
+
+#. In the goal box's paperclip menu: picks a file, like a PDF, to add as material
+msgctxt "Wz-vgX"
+msgid "Choose File"
+msgstr "ファイルを選択"
+
+#. Says several subjects left the plan
+#. %1$s lists two or more subjects.
+msgctxt "XDNnRJ"
+msgid "{arg1} aren’t in your plan."
+msgstr "{arg1}は学習計画に入りきりません。"
+
+#. Opens the buddy to ask about the screen in the learner's own words
+msgctxt "XDO3JU"
+msgid "Ask something else"
+msgstr "別の質問をする"
+
+#. The day's missions done, after asking the buddy
+msgctxt "XFps1Q"
+msgid "Today’s missions: {arg1} of {arg2}"
+msgstr "今日のミッション：{arg1}/{arg2}"
+
+#. How long until the next lesson opens; the argument is a duration
+msgctxt "XHDGmU"
+msgid "You opened a lot of lessons quickly. This one opens on its own in {arg1}."
+msgstr "短時間にたくさんのレッスンを開きました。このレッスンは{arg1}後に自動で開きます。"
+
+#. The line of a notice that the learner sent too many requests in a short time, such as questions to their study buddy, and must wait before the next one. It counts down every second until they can try again.
+msgctxt "Xm6IYO"
+msgid "{count, plural, one {Take a short break. You can try again in {arg1} second.} other {Take a short break. You can try again in {arg1} seconds.}}"
+msgstr "{count, plural, other {少し休憩してください。{arg1}秒後にもう一度試せます。}}"
+
+#. Header of what a course makes someone able to do
+msgctxt "XnLvL0"
+msgid "What you’ll be able to do"
+msgstr "できるようになること"
+
+#. The system asks to add to the learner's photos with this reason.
+msgctxt "Xq36y9"
+msgid "Zoonk saves the mind maps you choose to your photos."
+msgstr "選んだマインドマップを写真に保存します。"
+
+#. The approximate line count of a written answer past its limit at a typical handwriting size; it's still graded in full, since small handwriting could fit it.
+msgctxt "Xq4oOc"
+msgid "{count, plural, one {about {arg1} of {arg2} line · may not fit on paper} other {about {arg1} of {arg2} lines · may not fit on paper}}"
+msgstr "{count, plural, other {約{arg1}行／{arg2}行 · 紙に収まらない可能性があります}}"
+
+#. Spoken label of the toolbar button shown when the learner's goals didn't load
+msgctxt "XwHqEc"
+msgid "Your goals didn’t load. Try again"
+msgstr "目標を読み込めませんでした。もう一度試す"
+
+#. Loading the pronunciation round failed
+msgctxt "Y3mzAt"
+msgid "The sentences didn’t load"
+msgstr "文を読み込めませんでした"
+
+#. VoiceOver: a spoken word that sounded like another; the second is what was heard
+#. Read by screen readers: %1$s is the word asked for, %2$s what the learner said instead.
+msgctxt "Y4GDYZ"
+msgid "{arg1} (heard as {arg2})"
+msgstr "{arg1}（{arg2}と聞こえました）"
+
+#. Under “Couldn’t restore purchases”: the App Store or Zoonk couldn't finish restoring, whatever the cause
+msgctxt "YIxNLD"
+msgid "Try restoring again in a moment."
+msgstr "少し待ってから、もう一度復元してみてください。"
+
+#. What the learner did before the exam: days of study, mock exams or both
+msgctxt "YPhK8J"
+msgid "{arg1} done."
+msgstr "{arg1}を終えました。"
+
+#. Under Today's title in an exam's last weeks: the exam's name, like ENEM, and about how many days until its likely date
+msgctxt "YU4V2Y"
+msgid "{arg1} in ~{arg2} days"
+msgstr "{arg1}まであと約{arg2}日"
+
+#. A block that moves today's missions
+msgctxt "YimScf"
+msgid "Counts toward a mission"
+msgstr "ミッションの達成にカウントされます"
+
+#. VoiceOver: how many more characters a text field takes, near its limit
+#. What TalkBack reads with a text field near its length limit: how many more characters the learner can type.
+msgctxt "Yt-2KP"
+msgid "{count, plural, one {# character left} other {# characters left}}"
+msgstr "{count, plural, other {あと#文字入力できます}}"
+
+#. Part of the text the learner posts: how many lessons they studied. %1$s is the number.
+#. Ends the row "Then: Picking dividend payers": how many lessons it has.
+#. A calendar day's value for a day the learner studied without finishing a lesson.
+msgctxt "Yvq_iZ"
+msgid "{count, plural, one {{arg1} lesson} other {{arg1} lessons}}"
+msgstr "{count, plural, other {{arg1}レッスン}}"
+
+#. VoiceOver action on a step to order
+#. Moves a corner down
+msgctxt "Yx6LnQ"
+msgid "Move down"
+msgstr "下に移動する"
+
+#. VoiceOver action moving a calendar's picked day a week earlier
+msgctxt "Z3bV8z"
+msgid "Previous week"
+msgstr "前の週へ"
+
+msgctxt "Z7WZxf"
+msgid "Resume your {arg1} goal?"
+msgstr "目標「{arg1}」を再開しますか？"
+
+#. In the goal box's paperclip menu: picks photos to add as material
+msgctxt "ZAWOGu"
+msgid "Photo Library"
+msgstr "写真ライブラリ"
+
+#. The buddy, under the question of why the learner learns a language
+msgctxt "ZDJtJq"
+msgid "This tells me which situations to practice with you."
+msgstr "どんな場面を一緒に練習するか、これでわかります。"
+
+#. After the check: where a misplaced item goes
+#. A misplaced item's group, like "Burning wood belongs in New substance."
+msgctxt "ZEw8Gj"
+msgid "{arg1} belongs in {arg2}."
+msgstr "「{arg1}」が入るのは「{arg2}」です。"
+
+#. Title of the belts on the Level page
+msgctxt "ZPAC5d"
+msgid "Belt progression"
+msgstr "帯の昇級"
+
+#. Notebook list of fixed mistakes, with its count.
+msgctxt "ZSX3ph"
+msgid "Fixed {arg1}"
+msgstr "克服済み {arg1}"
+
+#. Calls are spoken practice conversations with an AI partner.
+msgctxt "ZUzvVt"
+msgid "Speaking practice calls"
+msgstr "会話練習"
+
+#. When a melody's notation can't be read
+msgctxt "Z_ozI-"
+msgid "This music couldn’t be drawn."
+msgstr "楽譜を表示できませんでした。"
+
+#. Title of one certificate's page
+#. The title of the screen showing one certificate.
+msgctxt "ZuKWtr"
+msgid "Certificate"
+msgstr "証明書"
+
+#. Today failed to load
+msgctxt "Zw3GLd"
+msgid "Today didn’t load"
+msgstr "今日の学習を読み込めませんでした"
+
+msgctxt "Zy0Y6x"
+msgid "Your answer: {arg1}"
+msgstr "回答：{arg1}"
+
+#. The learner’s displayed choice followed by the lesson question or prompt.
+#. %1$s is the displayed answer the learner picked. %2$s is the lesson question or prompt.
+msgctxt "_-o6Pb"
+msgid "You picked {arg1} on “{arg2}”"
+msgstr "{arg1}を選んで「{arg2}」に答えました"
+
+#. A quick explanation failed to load
+msgctxt "_1_EUu"
+msgid "We couldn’t load this explanation"
+msgstr "この解説を読み込めませんでした"
+
+#. Screen reader name of a placed word; %1$d is its place in the answer, %2$s the word.
+msgctxt "_5w6c5"
+msgid "Position {arg1}: {arg2}"
+msgstr "{arg1}番目：{arg2}"
+
+#. Under the goal box when a visitor without an account adds material. The link opens sign-up. Keep the ** around the words that open it.
+msgctxt "_B60x3"
+msgid "**Create a free account** to add a PDF, a photo of your notes or any text to your goal."
+msgstr "**無料アカウントを作成**すると、PDFやノートの写真、テキストを目標に追加できます。"
+
+#. A short message after the certificate's picture was saved to the phone's Pictures.
+msgctxt "_BbZQC"
+msgid "Saved to Pictures"
+msgstr "「Pictures」に保存しました"
+
+#. [statement-option] Judging an exam statement as wrong (Cebraspe style).
+#. [statement-option] An answer option judging a statement wrong, as exams like Cebraspe word it. Not feedback on the learner's answer.
+msgctxt "_CE3z5"
+msgid "Wrong"
+msgstr "誤り"
+
+#. [public-notice] Labels an exam's optional study, such as its strategy, which the exam's public notice doesn't list
+#. [public-notice] Marks study the exam doesn't test, such as how to manage its time. The document is the exam's public notice (Brazil's "edital").
+msgctxt "_DgRkY"
+msgid "Not in the official guide"
+msgstr "公式要項に含まれていない"
+
+#. [numbered-label] A map place's number, then its name
+#. [numbered-label] VoiceOver: a numbered place on a map
+#. [numbered-label] VoiceOver: a step's place in the learner's order, then the step
+#. [numbered-label] A numbered place on the map, like "1. Broad Street pump".
+msgctxt "_GT5s4"
+msgid "{arg1}. {arg2}"
+msgstr "{arg1}. {arg2}"
+
+#. VoiceOver value of a match card already paired, naming the card it is paired with.
+msgctxt "_NjlIP"
+msgid "Matched with {arg1}"
+msgstr "{arg1}と組み合わせ済み"
+
+msgctxt "_Rsg3E"
+msgid "Unanswered"
+msgstr "未回答"
+
+#. Which round of the rhythm is playing
+msgctxt "_v99QC"
+msgid "Round {arg1} of {arg2}"
+msgstr "{arg1}ラウンド目（全{arg2}ラウンド）"
+
+#. Points language errors take off an answer, from none to some, like '0.0 to −0.6'
+#. Points language errors may take away, from none, such as "0.0 to −0.4".
+msgctxt "_x2Xcl"
+msgid "{arg1} to −{arg2}"
+msgstr "{arg1}〜−{arg2}"
+
+#. Uses email OTP when Apple deletion reauthorization is unavailable
+msgctxt "a-ndEm"
+msgid "Use email instead"
+msgstr "代わりにメールを使う"
+
+#. Shown instead of a practice when every mistake in it is on a kind of screen the installed app can't show yet.
+msgctxt "a8dbM5"
+msgid "These mistakes need the latest Zoonk"
+msgstr "これらのミスには最新のZoonkが必要です"
+
+#. Spoken hint of the goal switcher, after the current goal's title
+msgctxt "a9dDM7"
+msgid "Current goal. Switch goal"
+msgstr "現在の目標。目標を切り替える"
+
+#. A skill the learner is forgetting
+msgctxt "aFHW3r"
+msgid "Fading"
+msgstr "忘れかけ"
+
+msgctxt "aH5XvT"
+msgid "Open the course"
+msgstr "コースを開く"
+
+#. The line of code that just ran, for TalkBack.
+msgctxt "aLpDWc"
+msgid "Current line"
+msgstr "実行した行"
+
+#. [day-status] What TalkBack says for tomorrow in the week, as in "Thursday: reminder".
+msgctxt "aM3mwK"
+msgid "reminder"
+msgstr "リマインダー"
+
+#. Beside the title of an Energy chart of the past 30 days, after a small full battery: on how many of those days the buddy's Energy reached 100%, such as “Full on 3 days”.
+msgctxt "aR57TE"
+msgid "{count, plural, one {Full on {arg1} day} other {Full on {arg1} days}}"
+msgstr "{count, plural, other {{arg1}日間エネルギーが満タン}}"
+
+msgctxt "aRqFWD"
+msgid "Create a free account to ask questions"
+msgstr "無料アカウントを作成して質問する"
+
+#. Account deletion verification code field label
+msgctxt "aXZVew"
+msgid "Verification code"
+msgstr "確認コード"
+
+#. A written part of the exam, such as the essay, that the Focus test can't ask about
+#. Parts of the exam the Focus test's questions can't ask about, such as the essay.
+msgctxt "a_ylNW"
+msgid "Writing: not in this test"
+msgstr "ライティング：このテストの対象外"
+
+#. What tapping a line of reasoning does, read by TalkBack as "Double-tap to use as reasoning".
+msgctxt "abm-oO"
+msgid "Use as reasoning"
+msgstr "理由付けに使う"
+
+#. Whom the AI plays in an exam task, in place of a real candidate
+msgctxt "adGVzf"
+msgid "Other candidate (AI)"
+msgstr "ほかの受験者（AI）"
+
+msgctxt "af3t-w"
+msgid "{count, plural, one {You opened a lot of lessons quickly. This one opens on its own in {arg1} second.} other {You opened a lot of lessons quickly. This one opens on its own in {arg1} seconds.}}"
+msgstr "{count, plural, other {短時間にたくさんのレッスンを開きました。このレッスンは{arg1}秒後に自動で開きます。}}"
+
+#. The buddy, under the exam date question when the date saved has passed
+msgctxt "ajeQJ7"
+msgid "Your exam date has passed, so I need a new one to plan your time."
+msgstr "試験日が過ぎているため、学習時間を計画するには新しい試験日が必要です。"
+
+#. A checked blank in a sentence
+msgctxt "ao-cWv"
+msgid "Blank {arg1}: {arg2}"
+msgstr "空欄{arg1}：{arg2}"
+
+#. How many challenges the learner has won, read out on the collection's button.
+msgctxt "ay0nLq"
+msgid "{count, plural, one {{arg1} fight won} other {{arg1} fights won}}"
+msgstr "{count, plural, other {{arg1}勝}}"
+
+msgctxt "azVNHO"
+msgid "That didn’t go through. Your answers are kept."
+msgstr "送信できませんでした。回答はそのまま残っています。"
+
+#. Says one subject comes later in the plan
+msgctxt "b-v8iG"
+msgid "{arg1} comes later in your plan."
+msgstr "{arg1}は学習計画の後半にあります。"
+
+#. [goal-status] The conversation goal has yet to be met.
+msgctxt "b01GSR"
+msgid "Not yet"
+msgstr "まだ"
+
+#. VoiceOver: a result row the answer shouldn't have
+msgctxt "b48W-W"
+msgid "{arg1}, not expected"
+msgstr "{arg1}、結果に含まれるはずのない行です"
+
+msgctxt "bV0q3m"
+msgid "Go to the Trickster"
+msgstr "トリックスターに挑戦する"
+
+#. Under “Your purchase went through”: Zoonk couldn't record the purchase yet, whether the connection or Zoonk failed, and retries when the app is opened again
+msgctxt "ba9-H7"
+msgid "Plus isn’t on yet. We’ll try again when you come back."
+msgstr "Plusはまだ有効になっていません。アプリに戻ったときにもう一度試します。"
+
+#. The free plan's limits failed to load on the Plus screen
+msgctxt "bdIG3R"
+msgid "We couldn’t load what the free plan includes."
+msgstr "無料プランの内容を読み込めませんでした。"
+
+#. Says the API refused a plan change
+msgctxt "bdQc-Z"
+msgid "That change doesn’t fit your plan."
+msgstr "その変更は、この学習計画ではできません。"
+
+#. [list-number] A lesson's number in its list: "3."
+msgctxt "bdYIjA"
+msgid "{arg1}."
+msgstr "{arg1}."
+
+msgctxt "beDc4A"
+msgid "{count, plural, one {{arg1} of {arg2} examples pass.} other {{arg1} of {arg2} examples pass.}}"
+msgstr "{count, plural, other {正しい結果になった例は{arg1}件、全部で{arg2}件です。}}"
+
+#. %1$d is the messages a day, %2$s the most over 30 days.
+msgctxt "bhHRMc"
+msgid "An AI study buddy: {count, plural, one {# message} other {# messages}} a day, up to {arg1} a month"
+msgstr "学習の相棒AI：1日{count, plural, other {#件のメッセージ}}、月{arg1}件まで"
+
+msgctxt "bj188I"
+msgid "{count, plural, one {Review {arg1} idea} other {Review {arg1} ideas}}"
+msgstr "{count, plural, other {ポイント{arg1}個を復習する}}"
+
+#. Loading a mock failed
+msgctxt "bnUuB-"
+msgid "The mock exam didn’t load"
+msgstr "模試を読み込めませんでした"
+
+msgctxt "boWlFR"
+msgid "Zoonk issues this certificate when a learner finishes a level, studying at least half of its lessons."
+msgstr "Zoonkは、レッスンの半分以上を学習してレベルを修了した方に、この証明書を発行します。"
+
+msgctxt "bogi4z"
+msgid "Spelled: {arg1}"
+msgstr "つづり：{arg1}"
+
+#. Title shown when a module failed to load. A module is a part of a plan that isn't for an exam.
+msgctxt "bsPTIf"
+msgid "Couldn’t load this module"
+msgstr "このモジュールを読み込めませんでした"
+
+#. Screen reader action that shows a word's translation.
+msgctxt "bt1C3N"
+msgid "Show translation"
+msgstr "訳を表示する"
+
+#. The Lessons tab before any lesson map
+msgctxt "bw1lBN"
+msgid "Every lesson ends with one."
+msgstr "各レッスンの最後にマップができます。"
+
+msgctxt "bzWkwx"
+msgid "It leaves your goals and its plan stops. What you learned stays in your progress."
+msgstr "目標の一覧から外れ、学習計画が停止します。学んだ内容は進捗に残ります。"
+
+#. [saved-maps-tab] Tab of the learner's saved maps, with how many open
+msgctxt "c05D46"
+msgid "Saved {arg1}"
+msgstr "保存済み（{arg1}）"
+
+msgctxt "c98vUI"
+msgid "We couldn’t save that. Try again."
+msgstr "保存できませんでした。もう一度お試しください。"
+
+#. How many pairs of glasses the buddy owns, read out on the collection's button.
+msgctxt "c9OP8Y"
+msgid "{count, plural, one {{arg1} pair of glasses} other {{arg1} pairs of glasses}}"
+msgstr "{count, plural, other {{arg1}組のメガネ}}"
+
+#. On one exam's plan, after saying which topics it shares with other exams
+msgctxt "c9VWAw"
+msgid "Practice stays in each exam’s style."
+msgstr "練習はそれぞれの試験の形式で行います。"
+
+#. Stops a listening question's message while it loads or plays
+msgctxt "cFa008"
+msgid "Stop the message"
+msgstr "メッセージを停止する"
+
+msgctxt "cHjvy4"
+msgid "From your last shorter mock exam"
+msgstr "直近の短時間模試から"
+
+#. About you's readout: how many of its questions the learner answered, such as “4 of 11 answered”; the words after the number show smaller. %1$s is the answered count, %2$s the total.
+msgctxt "cbhIf_"
+msgid "{count, plural, one {{arg1} of {arg2} answered} other {{arg1} of {arg2} answered}}"
+msgstr "{count, plural, other {{arg1}/{arg2}問回答済み}}"
+
+#. The lesson's version of a sentence the learner got right in another order.
+#. After a right answer whose words came in another order, before the lesson's own version of the sentence, which is right too.
+msgctxt "ckACJ4"
+msgid "Also correct: {arg1}"
+msgstr "こちらも正解です：{arg1}"
+
+#. Opens Apple account authorization management after deletion
+msgctxt "cnkKJg"
+msgid "Manage Sign in with Apple"
+msgstr "「Appleでサインイン」を管理する"
+
+#. Says one subject left the plan
+#. %1$s is one subject.
+msgctxt "cpE1e0"
+msgid "{arg1} isn’t in your plan."
+msgstr "{arg1}は学習計画に入りきりません。"
+
+#. Explains how to recover a purchase after the Zoonk session expires
+msgctxt "ctPPZR"
+msgid "Your purchase is safe. Log in, then restore purchases."
+msgstr "購入情報は保存されています。ログインしてから、購入を復元してください。"
+
+#. Under the steps of a process to put in order
+msgctxt "cuKjEw"
+msgid "Choose a step, then its new place."
+msgstr "手順を選び、次に新しい位置を選びます。"
+
+#. %1$s is a date.
+msgctxt "cvMtSo"
+msgid "Paid until {arg1}."
+msgstr "{arg1}までの料金は支払い済みです。"
+
+msgctxt "cyNpWq"
+msgid "The microphone is off"
+msgstr "マイクがオフになっています"
+
+msgctxt "czosRf"
+msgid "Without an account, you can send a few new goals a day. Create a free account to keep going."
+msgstr "アカウントなしで送信できる新しい目標は1日に数件です。続けるには、無料アカウントを作成してください。"
+
+#. Tab of lesson maps, with how many open
+msgctxt "d9Om3I"
+msgid "Lesson maps {arg1}"
+msgstr "レッスンのマップ（{arg1}）"
+
+#. %1$s is why the audio didn't play; the text it says follows on its own line.
+msgctxt "dB5RcF"
+msgid "{arg1} Here’s what it says:"
+msgstr "{arg1} 音声の内容はこちらです："
+
+msgctxt "dCr_9l"
+msgid "Edit line {arg1}"
+msgstr "{arg1}行目を編集する"
+
+#. VoiceOver action moving a calendar's picked day a week later
+msgctxt "dHH8cn"
+msgid "Next week"
+msgstr "次の週へ"
+
+#. Follows "Your last renewal payment failed." for a subscription bought on the website, which the app can't update.
+msgctxt "dHPIFa"
+msgid "Update your payment on the website, where you subscribed."
+msgstr "登録したウェブサイトでお支払い方法を更新してください。"
+
+#. Offer to ask the buddy after two misses
+msgctxt "dLYc95"
+msgid "This one is tricky. {arg1} can explain it another way."
+msgstr "少し難しい問題ですね。{arg1}に別の説明をしてもらえます。"
+
+msgctxt "dUNs7Y"
+msgid "{count, plural, one {# question left} other {# questions left}}"
+msgstr "{count, plural, other {残り#問}}"
+
+msgctxt "dYzgUy"
+msgid "Mind map saved"
+msgstr "マインドマップを保存しました"
+
+msgctxt "ddvaFg"
+msgid "{count, plural, one {# idea} other {# ideas}}"
+msgstr "{count, plural, other {学ぶポイント#個}}"
+
+#. VoiceOver action that puts a name on a numbered spot
+msgctxt "dj01FB"
+msgid "Put on spot {arg1}"
+msgstr "{arg1}番に置く"
+
+#. What screen readers say for a row's Open, naming its chapter.
+msgctxt "dqUF6i"
+msgid "Open the mind map of {arg1}"
+msgstr "{arg1}のマインドマップを開く"
+
+msgctxt "dwtLfl"
+msgid "Your Zoonk data was deleted, but Apple couldn’t confirm that Zoonk was removed from your Apple ID. Remove Zoonk from Sign in with Apple to finish."
+msgstr "Zoonkのデータは削除されましたが、Apple IDからZoonkが削除されたことをAppleが確認できませんでした。手続きを完了するには、「Appleでサインイン」からZoonkを削除してください。"
+
+msgctxt "eABUAE"
+msgid "Loading more courses…"
+msgstr "さらにコースを読み込んでいます…"
+
+#. [schedule-label] The day's next block
+msgctxt "eKPC8K"
+msgid "Next"
+msgstr "次"
+
+#. [lesson-position] Position of the current lesson within the full sequence.
+msgctxt "eR_yOv"
+msgid "{count, plural, one {{arg1} of {arg2} lesson} other {{arg1} of {arg2} lessons}}"
+msgstr "{count, plural, other {{arg1} / {arg2}レッスン}}"
+
+#. A query returned no rows
+msgctxt "eW1muz"
+msgid "Your result has no rows"
+msgstr "結果にデータがありません"
+
+msgctxt "eZahV9"
+msgid "Memory updated: {arg1}"
+msgstr "メモリを更新しました：{arg1}"
+
+#. Header of a course's outline
+#. Heading over the list of a course's chapters and lessons. Not the learner's study plan.
+msgctxt "eaTIC0"
+msgid "Course outline"
+msgstr "コースの構成"
+
+#. A margin of error in percentage points with a decimal, like ±3.5 points
+#. A margin of error in percentage points with decimals, like "±9.8 points", in the form a language gives decimal numbers (Polish "±9,8 punktu").
+msgctxt "ehVEd3"
+msgid "±{arg1} points"
+msgstr "±{arg1}ポイント"
+
+#. Accessibility status while a course loads.
+msgctxt "elIHOM"
+msgid "Loading course"
+msgstr "コースを読み込んでいます"
+
+#. A mock exam of half of one day of an exam held over several days
+msgctxt "eyD_ha"
+msgid "Half of day {arg1}"
+msgstr "{arg1}日目の半分"
+
+#. [year-estimate] Read by TalkBack for an estimated year, such as about 2031.
+msgctxt "f2I5Iv"
+msgid "About {arg1}"
+msgstr "{arg1}ごろ"
+
+#. A minimum share of points this mock couldn't check
+#. A minimum this mock couldn't check. %1$s is the percent of their points the objective tests need together, such as "50%".
+msgctxt "f3cOYP"
+msgid "The objective tests together need {arg1} of their points, and this mock exam doesn’t have them all."
+msgstr "選択式の試験全体で満点の{arg1}以上の得点が必要ですが、この模試では一部の試験が対象外です。"
+
+#. VoiceOver after the check: a square the learner filled wrong, its row and column values, the right value, then the learner's
+msgctxt "f7Kh2-"
+msgid "Square {arg1}, {arg2} and {arg3}: {arg4}. Your answer: {arg5}"
+msgstr "マス{arg1}、{arg2}、{arg3}：{arg4}。回答：{arg5}"
+
+#. Explains that a temporary account load failure did not remove the session
+msgctxt "f86UUO"
+msgid "You’re still logged in. Check your connection and try again."
+msgstr "ログインしたままです。インターネット接続を確認して、もう一度お試しください。"
+
+#. Help's phrases during a call
+msgctxt "fJC6-j"
+msgid "Phrases you can use"
+msgstr "使えるフレーズ集"
+
+#. How many times the rhythm repeats
+msgctxt "fO9EyM"
+msgid "{count, plural, one {# round} other {# rounds}}"
+msgstr "{count, plural, other {#回}}"
+
+#. Read aloud for one of the numbered parts of a learning plan, each about ten lessons long: %1$s its number, %2$s its lessons done, %3$s its lessons.
+msgctxt "fOa1WF"
+msgid "{count, plural, one {Stage {arg1}, {arg2} of {arg3} lesson} other {Stage {arg1}, {arg2} of {arg3} lessons}}"
+msgstr "{count, plural, other {フェーズ{arg1}、{arg3}レッスン中{arg2}レッスン完了}}"
+
+#. How to say a sentence when the microphone is off
+msgctxt "fP0OvU"
+msgid "Allow the microphone in Settings."
+msgstr "設定でマイクの使用を許可してください。"
+
+#. Placeholder for the account deletion verification code
+#. Placeholder for the email sign-in code
+msgctxt "fUIFSX"
+msgid "6-digit code"
+msgstr "6桁のコード"
+
+#. Beside the mistakes notebook's readout: how many mistakes the learner already fixed, such as “1 fixed”. %1$s is the number.
+msgctxt "fdGGA3"
+msgid "{count, plural, one {{arg1} fixed} other {{arg1} fixed}}"
+msgstr "{count, plural, other {間違いを{arg1}件克服済み}}"
+
+#. Heads the study buddy's panel with what the learner is asking about: a question, a lesson's title or the title of a lesson screen.
+msgctxt "ffOozV"
+msgid "About “{arg1}”"
+msgstr "「{arg1}」について"
+
+msgctxt "flt2fw"
+msgid "An extra mock exam"
+msgstr "追加の模試"
+
+#. Shown for a chapter that isn't in the learner's plan
+msgctxt "g0nkQx"
+msgid "This chapter isn’t in your plan"
+msgstr "この章は学習計画に含まれていません"
+
+#. Shown once every card has a group. Choosing a card opens a menu that moves it to another group.
+msgctxt "g2sE7e"
+msgid "All sorted. Choose a card to move it."
+msgstr "すべて分類できました。移動したいカードを選んでください。"
+
+#. Why the exam notice is asked for
+msgctxt "g64lG1"
+msgid "Upload the official notice so your plan follows the real exam."
+msgstr "実際の試験に沿った学習計画にするために、公式の要項をアップロードしてください。"
+
+#. Shown instead of a practice when its one mistake is on a kind of screen the installed app can't show yet.
+msgctxt "gEYiEc"
+msgid "This mistake needs the latest Zoonk"
+msgstr "このミスには最新のZoonkが必要です"
+
+#. On one exam's plan. The names are the learner's other exams that test some of the same topics
+msgctxt "gKK_ze"
+msgid "Topics shared with {arg1} count for every exam that has them, so you study them once."
+msgstr "{arg1}と共通するトピックは、一度学べばそれぞれの試験の学習状況に反映されます。"
+
+#. Beside the cells of mind maps a free learner can still start today, as in “2 left today”.
+msgctxt "gOtuuT"
+msgid "{count, plural, one {# left today} other {# left today}}"
+msgstr "{count, plural, other {今日あと#件}}"
+
+msgctxt "gP9Xw6"
+msgid "Open source licenses"
+msgstr "オープンソースライセンス"
+
+#. Help's phrase during a call
+#. Over a call's one suggested phrase; conversation_phrases is the title over several.
+msgctxt "gROIr9"
+msgid "A phrase you can use"
+msgstr "使えるフレーズ"
+
+msgctxt "gUxogt"
+msgid "{count, plural, one {{arg1} of {arg2} key point} other {{arg1} of {arg2} key points}}"
+msgstr "{count, plural, other {要点{arg1}個 / 全{arg2}個}}"
+
+#. Two atoms and the bond between them, like Carbon 1 and Oxygen 1: double bond.
+msgctxt "gUyQwO"
+msgid "{arg1} and {arg2}: {arg3}."
+msgstr "{arg1}と{arg2}：{arg3}。"
+
+msgctxt "gVTl59"
+msgid "Your plan is updated."
+msgstr "学習計画を更新しました。"
+
+#. For TalkBack: the checked piano keyboard, its lowest and highest notes, then the notes the learner pressed, like "A piano keyboard from C to B. Pressed: C, E flat, G."
+msgctxt "gXK4zI"
+msgid "A piano keyboard from {arg1} to {arg2}. Pressed: {arg3}."
+msgstr "{arg1}から{arg2}までのピアノの鍵盤です。押した鍵盤：{arg3}。"
+
+msgctxt "gZy-Jd"
+msgid "Go to pronunciation practice"
+msgstr "発音練習に進む"
+
+#. [tile-placement] VoiceOver: a tile the learner placed right
+msgctxt "grjtxL"
+msgid "Right"
+msgstr "正解"
+
+#. The goal box's example after “I want to” on the Technology courses page. Each language shows its own learners' example here, not a translation: in Brazilian Portuguese “virar analista de dados”.
+msgctxt "gv0p01"
+msgid "become a data analyst"
+msgstr "データアナリストになる"
+
+#. VoiceOver: a text field took all the characters it can
+#. Said once when a text field reaches its length limit, so nothing more can be typed.
+msgctxt "gvssAX"
+msgid "No characters left"
+msgstr "文字は残っていません"
+
+#. Loading failed
+msgctxt "gxYLwH"
+msgid "The answer didn’t load"
+msgstr "解答を読み込めませんでした"
+
+#. VoiceOver: a map activity's map, its number of places, then each place
+msgctxt "h81X5N"
+msgid "{arg1} with {count, plural, one {# place} other {# places}} to explore: {arg2}."
+msgstr "{arg1}には{count, plural, other {見て回れる場所が#か所あります}}：{arg2}。"
+
+#. The line of a notice that the learner sent too many requests in a short time, such as questions to their study buddy, and must wait before the next one. It counts down every minute until they can try again.
+msgctxt "hE2TY4"
+msgid "{count, plural, one {Take a short break. You can try again in {arg1} minute.} other {Take a short break. You can try again in {arg1} minutes.}}"
+msgstr "{count, plural, other {少し休憩してください。{arg1}分後にもう一度試せます。}}"
+
+#. How many examples of a list pass, like "1 of 3 pass".
+msgctxt "hITae9"
+msgid "{count, plural, one {{arg1} of {arg2} pass} other {{arg1} of {arg2} pass}}"
+msgstr "{count, plural, other {{arg1}件が正解（全{arg2}件）}}"
+
+#. The approximate line count of a written answer so far past its limit that no handwriting would fit it; the exam's graders won't read its end.
+msgctxt "hQgTIk"
+msgid "{count, plural, one {about {arg1} of {arg2} line · the end won’t be read} other {about {arg1} of {arg2} lines · the end won’t be read}}"
+msgstr "{count, plural, other {約{arg1}行／{arg2}行 · 末尾は読まれません}}"
+
+#. The reader opened on a tab without maps that open
+msgctxt "h_Amyt"
+msgid "No mind maps to study here yet."
+msgstr "ここで学習できるマインドマップはまだありません。"
+
+msgctxt "heGhwu"
+msgid "Still unsure?"
+msgstr "まだ迷っていますか？"
+
+#. Starts an unwritten lesson
+msgctxt "hfsjQ3"
+msgid "Start this lesson"
+msgstr "このレッスンを始める"
+
+#. The yellow belt's color, under it on the belt rack
+msgctxt "hhQZrN"
+msgid "Yellow"
+msgstr "黄帯"
+
+#. The buddy's second stage
+#. The buddy's second growth stage
+msgctxt "hkgIYC"
+msgid "Young"
+msgstr "こども"
+
+msgctxt "hly6uN"
+msgid "Edit lines {arg1}"
+msgstr "{arg1}行目を編集する"
+
+#. Title shown when StoreKit cannot verify a purchase
+msgctxt "i040n-"
+msgid "Purchase couldn’t be verified"
+msgstr "購入情報を確認できませんでした"
+
+#. Read by TalkBack on the top bar's goal button; %1$s is the goal's title.
+msgctxt "i8M5cY"
+msgid "{arg1}, current goal. Switch goal"
+msgstr "{arg1}、現在の目標です。目標を切り替える"
+
+#. How many lesson maps a chapter has, after its number: "Chapter 5 · 6 lesson maps".
+msgctxt "iHChtF"
+msgid "{count, plural, one {{arg1} lesson map} other {{arg1} lesson maps}}"
+msgstr "{count, plural, other {レッスンのマップ{arg1}枚}}"
+
+#. The study screen's menu of other ways to go.
+msgctxt "iHdnVj"
+msgid "More options"
+msgstr "その他のオプション"
+
+#. The misses so far (%1$d), out of the number that loses the duel (%2$d).
+msgctxt "iWhv8i"
+msgid "{count, plural, one {{arg1} of {arg2}} other {{arg1} of {arg2}}}"
+msgstr "{count, plural, other {{arg1}/{arg2}}}"
+
+#. [month-estimate] Read by TalkBack for an estimated month and year, such as about May 2027.
+msgctxt "ifwM3J"
+msgid "About {arg1}"
+msgstr "{arg1}ごろ"
+
+msgctxt "igjdKc"
+msgid "Opens the chat"
+msgstr "チャットを開きます"
+
+#. Placeholder for the username field
+msgctxt "ihMAbH"
+msgid "username"
+msgstr "ユーザー名"
+
+#. Suggested text for sharing a course certificate: the course or its level (Python · Beginner), the lessons studied, then about how long they took, such as "41 hours"
+msgctxt "j-5DYg"
+msgid "I just finished {arg1} on Zoonk: {count, plural, one {# lesson} other {# lessons}} and about {arg2} of study."
+msgstr "Zoonkで{arg1}を修了しました（{count, plural, other {#レッスン}}、学習時間は約{arg2}）。"
+
+#. Explains that Zoonk deletion succeeded but Apple authorization needs manual removal
+msgctxt "j58Y7a"
+msgid "To finish, remove Zoonk from Sign in with Apple."
+msgstr "最後に、Sign in with AppleからZoonkを削除してください。"
+
+msgctxt "j9Srr1"
+msgid "Touch and hold a step to move it."
+msgstr "手順を長押しすると移動できます。"
+
+#. [system-settings] Opens the system's notification settings for the app
+#. [system-settings] Opens the app's page in iOS Settings to manage microphone access.
+#. [system-settings] Opens the app’s page in iOS Settings to manage microphone access.
+#. [system-settings] Opens Android's app settings so the learner can allow microphone access.
+#. [system-settings] Opens Android's notification settings for Zoonk.
+msgctxt "jG0RT8"
+msgid "Open Settings"
+msgstr "設定を開く"
+
+#. Under the goal box when a visitor without an account adds material. The link opens sign-up. %1$s is that link, “Create a free account”.
+msgctxt "jMJex3"
+msgid "{arg1} to add a PDF, a photo of your notes or any text to your goal."
+msgstr "{arg1}すると、目標にPDFやノートの写真、テキストを追加できます。"
+
+msgctxt "jW9EWg"
+msgid "Right: {arg1}"
+msgstr "正解：{arg1}"
+
+#. On one exam's plan. The name is the learner's other exam that tests some of the same topics
+msgctxt "jf0uvm"
+msgid "Topics shared with {arg1} count for both exams, so you study them once."
+msgstr "{arg1}と共通するトピックは、一度学べばそれぞれの試験の学習状況に反映されます。"
+
+#. The exam preparation readout on the Plan, its share drawn large, like "14% study progress"
+msgctxt "jg-QYd"
+msgid "**{arg1}** study progress"
+msgstr "学習の進捗 **{arg1}**"
+
+#. A test's minimum this mock couldn't check; the second argument is like '8 points'
+msgctxt "jrnLMe"
+msgid "{arg1} needs {arg2} and isn’t in this mock exam."
+msgstr "{arg1}では{arg2}以上の得点が必要ですが、この模試には含まれていません。"
+
+#. VoiceOver: one cause-effect link
+msgctxt "k48Ibc"
+msgid "{arg1} led to {arg2}"
+msgstr "{arg1}が{arg2}につながりました"
+
+#. Accessibility status while the course catalog loads.
+msgctxt "kC7jRA"
+msgid "Loading courses"
+msgstr "コース一覧を読み込んでいます"
+
+#. Replaces Compose's own string of this name, whose Portuguese and German read as closing a spreadsheet. TalkBack's label for the dimmed area behind a bottom sheet, which closes the sheet. "Sheet" means a panel that slides up from the bottom of the screen, not a spreadsheet or a sheet of paper.
+msgctxt "kElqYZ"
+msgid "Close sheet"
+msgstr "パネルを閉じる"
+
+#. What TalkBack says for a lesson a test found the learner already knows.
+msgctxt "kIJVTs"
+msgid "You already know this"
+msgstr "すでに知っている内容です"
+
+msgctxt "kUI1e2"
+msgid "{count, plural, one {{arg1} idea to take from this lesson} other {{arg1} ideas to take from this lesson}}"
+msgstr "{count, plural, other {このレッスンで覚えておきたい{arg1}個のポイント}}"
+
+#. VoiceOver action on a step to order
+#. Moves a corner up
+#. TalkBack actions that move a row of a list one place.
+msgctxt "kXXRv5"
+msgid "Move up"
+msgstr "上に移動する"
+
+#. Title shown when restore finds no eligible App Store purchases
+msgctxt "kfjwBY"
+msgid "No purchases found"
+msgstr "購入履歴が見つかりません"
+
+#. What screen readers say a tap on a map's picture does.
+msgctxt "kgIdd1"
+msgid "Zoom"
+msgstr "拡大する"
+
+msgctxt "kj0qlC"
+msgid "Speaking practice calls, fewer than with Plus (exam speaking tasks come with Plus)"
+msgstr "会話でのスピーキング練習はPlusより回数が少なくなります（試験のスピーキングタスクはPlusで利用できます）"
+
+#. Estimated points on a written answer or part, the range in bold drawn large and the words small, like “54–61 of 100”.
+msgctxt "kycF45"
+msgid "**{arg1}** of {arg2}"
+msgstr "**{arg1}**／{arg2}点"
+
+#. Under an exam's estimated days, in its last 30: about how long until it
+msgctxt "l7BdiR"
+msgid "In ~{arg1} days"
+msgstr "あと約{arg1}日"
+
+#. A minimum this mock couldn't check. %1$s is the points the objective tests need together, possibly a decimal.
+msgctxt "lRzrBW"
+msgid "{count, plural, one {The objective tests together need {arg1} point, and this mock exam doesn’t have them all.} other {The objective tests together need {arg1} points, and this mock exam doesn’t have them all.}}"
+msgstr "{count, plural, other {選択式の試験では合計{arg1}点が必要ですが、この模試にはすべての試験が含まれていません。}}"
+
+#. VoiceOver hint on a chip of pasted text in the goal box
+msgctxt "lUgvdb"
+msgid "Opens your text"
+msgstr "テキストを開く"
+
+msgctxt "lV60Qs"
+msgid "more on **{arg1}**"
+msgstr "**{arg1}**に追加"
+
+#. Error shown when a chosen username is unavailable
+msgctxt "lXJoLG"
+msgid "That username is already taken."
+msgstr "そのユーザー名はすでに使われています。"
+
+#. Title when a lesson cannot be loaded.
+msgctxt "li5mHH"
+msgid "Lesson unavailable"
+msgstr "レッスンを読み込めません"
+
+#. Shown on the Lock Screen for a study reminder when notification previews are hidden
+msgctxt "lq483T"
+msgid "Study reminder"
+msgstr "学習リマインダー"
+
+msgctxt "m1MxQW"
+msgid "Lessons on the way"
+msgstr "レッスンを準備しています"
+
+#. What the buddy wears: a monocle
+msgctxt "m57uBA"
+msgid "A monocle"
+msgstr "片眼鏡"
+
+msgctxt "mRR9-l"
+msgid "The mind map didn’t save. Try again."
+msgstr "マインドマップを保存できませんでした。もう一度試してください。"
+
+#. Divides both pans of a balance by the number of bags
+msgctxt "mTdZPs"
+msgid "{count, plural, one {Split both sides into # equal group} other {Split both sides into # equal groups}}"
+msgstr "{count, plural, other {両側をそれぞれ#等分する}}"
+
+#. A test-out with no lessons left to skip.
+#. Title of a test's screen when the learner's plan already skips everything it covers.
+msgctxt "mfc_vv"
+msgid "Nothing to skip"
+msgstr "スキップできるレッスンはありません"
+
+#. The system asks for the camera with this reason.
+msgctxt "mvENMJ"
+msgid "Zoonk takes photos of your notes or pages to read them."
+msgstr "ノートやページの内容を読み取るために写真を撮ります。"
+
+#. In the goal box's paperclip menu: takes a photo to add as material
+msgctxt "mw_mAi"
+msgid "Take Photo"
+msgstr "写真を撮る"
+
+#. Points taken away, such as "−0.35".
+msgctxt "n3GSK6"
+msgid "−{arg1}"
+msgstr "−{arg1}"
+
+#. For TalkBack as the learner steps through a program: %1$s is the step, like "Step 2 of 3"; then how many of the input lines it has read.
+msgctxt "n5mhsY"
+msgid "{count, plural, one {{arg1}. {arg2} of {arg3} input line read.} other {{arg1}. {arg2} of {arg3} input lines read.}}"
+msgstr "{count, plural, other {{arg1}。入力行を{arg3}行中{arg2}行読み取りました。}}"
+
+#. Under a course page's last call
+msgctxt "nMbkXV"
+msgid "A few quick questions, then your plan and your first lesson."
+msgstr "簡単な質問にいくつか答えると、学習計画ができ、最初のレッスンに進めます。"
+
+#. [setup-count] What personalizing asks: the questions that shape the plan
+#. [setup-count] How many optional questions Personalize asks, as one fact in a line such as "2 questions · Optional".
+msgctxt "nPGzZB"
+msgid "{count, plural, one {# question} other {# questions}}"
+msgstr "{count, plural, other {#個の質問}}"
+
+msgctxt "nQxr2A"
+msgid "hide the answer"
+msgstr "答えを隠す"
+
+#. Saving the buddy failed
+msgctxt "ndm8NW"
+msgid "We couldn’t save your buddy. Try again."
+msgstr "相棒を保存できませんでした。もう一度お試しください。"
+
+msgctxt "ng8-aS"
+msgid "Based on your last mock exam"
+msgstr "前回の模試をもとに算出"
+
+msgctxt "ngz1pL"
+msgid "{arg1} and {arg2}: single bond."
+msgstr "{arg1}と{arg2}は単結合でつながっています。"
+
+#. A course outline before its chapters are written
+msgctxt "nmoygU"
+msgid "Once you build your plan, we prepare this course’s lessons, starting from what you already know."
+msgstr "学習計画を作成すると、すでに知っていることから始められるよう、このコースのレッスンを準備します。"
+
+msgctxt "o2LXDU"
+msgid "Zoonk sends one reminder a day, if you haven’t studied yet."
+msgstr "まだ学習していない場合、Zoonkから1日1回リマインダーが届きます。"
+
+msgctxt "oNl3kE"
+msgid "Ask {arg1} about this speaking mock"
+msgstr "{arg1}にこのスピーキング模試について質問する"
+
+#. Clears the goal's date
+msgctxt "oTkvTa"
+msgid "Remove date"
+msgstr "日付を削除する"
+
+#. Identifies Google Play as the owner of subscription billing
+msgctxt "ocNYJ2"
+msgid "Managed on Google Play"
+msgstr "Google Playで管理"
+
+#. On one exam's plan. %1$s names the learner's other exams that test some of the same topics.
+msgctxt "orBXpL"
+msgid "{count, plural, one {Topics shared with {arg1} count for both exams, so you study them once.} other {Topics shared with {arg1} count for every exam that has them, so you study them once.}}"
+msgstr "{count, plural, other {{arg1}と共通するトピックは、一度学べばそれぞれの試験の学習状況に反映されます。}}"
+
+#. Words said out loud. %1$s is the number that sounded right, drawn large; %2$s is how many were said.
+msgctxt "osY9fP"
+msgid "{count, plural, one {{arg1} of {arg2} sounded right} other {{arg1} of {arg2} sounded right}}"
+msgstr "{count, plural, other {{arg1}語を正しく発音（全{arg2}語）}}"
+
+msgctxt "ovnvjb"
+msgid "Google Play handles refunds for Plus bought there: ask for one in Google Play. If you subscribed on our website, write to us at hello@zoonk.com and we’ll look into it."
+msgstr "Google Playで購入したPlusの払い戻しは、Google Playが対応します。Google Playから申請してください。Zoonkのウェブサイトで登録した場合は、hello@zoonk.comまでメールでご連絡ください。こちらで確認します。"
+
+#. Title shown when restored App Store purchases do not currently provide Plus
+msgctxt "p8dBrk"
+msgid "No active subscription found"
+msgstr "有効なサブスクリプションが見つかりません"
+
+msgctxt "pDzw53"
+msgid "Close search"
+msgstr "検索を閉じる"
+
+#. The title after a placement test: how many lessons it took out of the plan.
+msgctxt "pJ5ocS"
+msgid "{count, plural, one {# lesson skipped} other {# lessons skipped}}"
+msgstr "{count, plural, other {#レッスンをスキップ}}"
+
+#. A plan change: topics came back after missed questions; their names
+msgctxt "pYMkF4"
+msgid "{arg1} are back in your plan: you missed questions on them."
+msgstr "間違えた問題があったため、{arg1}を学習計画に戻しました。"
+
+#. Research found no exam notice
+#. An exam's notice: the official document that announces it and lists what it covers.
+msgctxt "paezBO"
+msgid "We couldn’t find the official notice"
+msgstr "公式の要項が見つかりませんでした"
+
+#. The buddy, under the question of which country the lessons are about
+msgctxt "phIYTU"
+msgid "I’ll use it for examples, money and units in your lessons."
+msgstr "レッスンの例や金額、単位に使います。"
+
+#. Under the goal box when a visitor without an account has material in it. The link opens sign-up, and their words and material are kept for their return. %1$s is that link, “Create a free account”.
+msgctxt "pmjBNN"
+msgid "{arg1} to send your material with your goal."
+msgstr "{arg1}すると、目標と一緒に資料を送れます。"
+
+msgctxt "q7ggc9"
+msgid "Your certificates and your buddy use this name."
+msgstr "証明書にこの名前が載ります。相棒もこの名前で呼びます。"
+
+#. What the buddy wears: hexagon glasses
+msgctxt "qAXAfY"
+msgid "Hexagon glasses"
+msgstr "六角形のメガネ"
+
+#. Read by TalkBack after the Buddy tab's name, for the ring of today's missions around the buddy's face: how many of today's missions are done. %1$s is the number done, %2$s the number of today's missions. The noun counts all of today's missions (%2$s), so it stays plural, as in "1 of 3 missions done today".
+msgctxt "qCrLet"
+msgid "{count, plural, one {{arg1} of {arg2} missions today} other {{arg1} of {arg2} missions today}}"
+msgstr "{count, plural, other {今日のミッションは{arg1}件完了、全{arg2}件}}"
+
+#. While filling, like "5 of 9 squares filled".
+msgctxt "qOgpwd"
+msgid "{count, plural, one {{arg1} of {arg2} square filled} other {{arg1} of {arg2} squares filled}}"
+msgstr "{count, plural, other {{arg1}マス入力済み（全{arg2}マス）}}"
+
+#. Undoing a test-out's skip failed.
+msgctxt "qW7mXy"
+msgid "We couldn’t put the lessons back. Try again."
+msgstr "レッスンを学習計画に戻せませんでした。もう一度試してください。"
+
+#. What TalkBack says a tap on a mission does: "Double tap to go to today's review".
+msgctxt "qcdodA"
+msgid "Go to today’s review"
+msgstr "今日の復習に進む"
+
+#. On one exam's plan, when the learner has several other exams that test some of the same topics
+#. On one exam's plan, when the learner has several other exams that test some of the same topics.
+msgctxt "qdtjha"
+msgid "{count, plural, one {Topics shared with your # other exam count for both exams, so you study them once.} other {Topics shared with your # other exams count for every exam that has them, so you study them once.}}"
+msgstr "{count, plural, other {ほかの#試験と共通するトピックは、一度学べばそれぞれの試験の学習状況に反映されます。}}"
+
+#. The buddy, under the question of when the learner's exam is
+msgctxt "qiXKbZ"
+msgid "This tells me how to pace your plan."
+msgstr "これをもとに学習計画のペースを決めます。"
+
+#. Feedback form error when the submitted fields are invalid.
+msgctxt "qkm3JD"
+msgid "Check your email and message, then try again."
+msgstr "メールアドレスとメッセージを確認して、もう一度お試しください。"
+
+msgctxt "r5Pjhu"
+msgid "You’ve started as many new goals as your plan allows today. Try again tomorrow."
+msgstr "今日始めた新しい目標の数が、ご利用のプランの上限に達しました。明日もう一度試してください。"
+
+msgctxt "rEABtu"
+msgid "Go to today’s essay"
+msgstr "今日の小論文に進む"
+
+msgctxt "rEtuWQ"
+msgid "Manage on the website"
+msgstr "ウェブサイトで管理する"
+
+msgctxt "rHPLsX"
+msgid "Your plan picks up from today, starting with the lessons planned for the days you paused."
+msgstr "今日から学習計画を再開し、休んでいた日に予定されていたレッスンから進めます。"
+
+#. Under a number, after a quiz duel the learner didn't win: how many answers they got right, such as “4” over “right”.
+msgctxt "rRjC5D"
+msgid "right"
+msgstr "正解"
+
+#. How many lessons a shared plan holds, its number drawn large. One and many differ only in the noun's number
+msgctxt "rX1b5w"
+msgid "{count, plural, one {**#** lesson} other {**#** lessons}}"
+msgstr "{count, plural, other {**#**レッスン}}"
+
+#. VoiceOver action that moves a placed word one place later
+#. Screen reader action that moves a placed word one place later in the answer.
+msgctxt "rhcVj4"
+msgid "Move later"
+msgstr "1つ後ろに移動する"
+
+#. Said after the title of a lesson that is being made ready
+msgctxt "sFG3YC"
+msgid ", getting ready"
+msgstr "の準備をしています…"
+
+#. Confirms restored purchases were synchronized with Zoonk
+msgctxt "sLf1Ot"
+msgid "Plus is on this account now."
+msgstr "このアカウントでPlusが使えるようになりました。"
+
+#. VoiceOver: an expected row the learner's result doesn't have
+msgctxt "sLst0r"
+msgid "{arg1}, missing from your result"
+msgstr "{arg1}、実行結果にこの行がありません"
+
+#. A chapter page's last call, when the plan starts there
+msgctxt "sMeiIL"
+msgid "Start from this chapter"
+msgstr "この章から始める"
+
+#. Describes how often essay practice comes in the learner's plan.
+msgctxt "sY5rHa"
+msgid "Practiced every {arg1} lessons in your plan, each draft graded."
+msgstr "学習計画では{arg1}レッスンごとに練習し、下書きは毎回採点されました。"
+
+#. Opens the Focus test for a learner whose time doesn't cover the exam
+msgctxt "slmYqX"
+msgid "Take the Focus test"
+msgstr "重点診断を受ける"
+
+#. Title shown when a subject failed to load
+msgctxt "svMqus"
+msgid "Couldn’t load this subject"
+msgstr "この科目を読み込めませんでした"
+
+#. Title shown when App Store purchases were restored
+msgctxt "sw7-DA"
+msgid "Purchases restored"
+msgstr "購入情報を復元しました"
+
+#. VoiceOver: the learner's question to the buddy
+#. VoiceOver: the learner's words
+#. Read before what the learner said in the call's transcript.
+msgctxt "t0iDNo"
+msgid "You: {arg1}"
+msgstr "自分：{arg1}"
+
+msgctxt "t5T2Hv"
+msgid "Your plan, from what you told us"
+msgstr "回答をもとにした学習計画"
+
+#. Under a solved step: the move the learner first picked on it, which was wrong
+#. The learner's first, wrong pick at a step, like "Your first pick: Add 8% first".
+msgctxt "tI2foK"
+msgid "Your first pick: {arg1}"
+msgstr "最初の選択：{arg1}"
+
+#. [belt-status] Label identifying the learner’s current belt.
+msgctxt "tQRtf8"
+msgid "Current"
+msgstr "現在の帯"
+
+#. Under "Not made yet", while chapter maps are being made. %1$s is how many.
+msgctxt "tiUXwY"
+msgid "{count, plural, one {{arg1} on the way. You can leave while it’s made.} other {{arg1} on the way. You can leave while they’re made.}}"
+msgstr "{count, plural, other {{arg1}章分のマップを作成しています。作成中はこの画面を離れても大丈夫です。}}"
+
+#. For TalkBack, an input line the program read at the step on screen.
+msgctxt "tkAONg"
+msgid "read at this step"
+msgstr "このステップで読み取り済み"
+
+#. Beside what's left of the learner's free lessons, on the screen they plan around them: when more come back. %1$s is "tomorrow" or "later today", drawn big, as in "more tomorrow".
+msgctxt "tliwVf"
+msgid "more {arg1}"
+msgstr "{arg1}に補充"
+
+#. The Lessons tab before any lesson map
+msgctxt "tlr0wr"
+msgid "No lesson maps yet"
+msgstr "レッスンのマップはまだありません"
+
+#. The learner refused the microphone this time; pressing “Record” asks for it again. “Record” is the label of the button that starts the recording.
+msgctxt "tmanOO"
+msgid "Press Record and allow the microphone."
+msgstr "「録音する」を押して、マイクを許可してください。"
+
+#. Under the shield of a won quiz duel: the right answers (%1$d) of the questions answered (%2$d).
+#. %1$d answers right of %2$d asked on one subject.
+#. Read with mock_result_calibration_detail: "8 of 10 right".
+#. %1$s is the number of right answers, drawn large; %2$s is how many were answered.
+#. Under a row of answer marks: how many answers were right. %1$s and %2$s are formatted numbers.
+msgctxt "u--EEs"
+msgid "{count, plural, one {{arg1} of {arg2} right} other {{arg1} of {arg2} right}}"
+msgstr "{count, plural, other {{arg1}問正解（全{arg2}問）}}"
+
+msgctxt "u9IKd8"
+msgid "Ask {arg1} about this task"
+msgstr "{arg1}にこのタスクについて質問する"
+
+#. An exact gap in years, like "66 years".
+msgctxt "u9Ipp2"
+msgid "{count, plural, one {{arg1} year} other {{arg1} years}}"
+msgstr "{count, plural, other {{arg1}年}}"
+
+#. [completed-count] %1$d is the lessons done, %2$d all the lessons, such as "3 of 15 lessons".
+msgctxt "uAFdEo"
+msgid "{count, plural, one {{arg1} of {arg2} lesson} other {{arg1} of {arg2} lessons}}"
+msgstr "{count, plural, other {{arg1} / {arg2}レッスン}}"
+
+#. An empty answer field's line count, against the question's limit.
+msgctxt "uFGOyt"
+msgid "{count, plural, one {0 of # line} other {0 of # lines}}"
+msgstr "{count, plural, other {#行中0行}}"
+
+msgctxt "uHpakq"
+msgid "Review done"
+msgstr "復習完了"
+
+#. VoiceOver after the check: a spot the learner named wrong
+msgctxt "uLPKgT"
+msgid "Spot {arg1}: your answer {arg2}, correct answer {arg3}"
+msgstr "{arg1}番：回答は{arg2}、正解は{arg3}"
+
+#. [statement-option] Judging an exam statement as right (Cebraspe style).
+#. [statement-option] An answer option judging a statement right, as exams like Cebraspe word it. Not feedback on the learner's answer.
+msgctxt "uM5oaC"
+msgid "Right"
+msgstr "正しい"
+
+#. Why the mind maps page has no chapters yet
+msgctxt "uQ3XYz"
+msgid "Your plan’s chapters show here once they’re ready, each with its mind map."
+msgstr "学習計画の章は、準備ができるとそれぞれのマインドマップと一緒にここに表示されます。"
+
+#. [spoken-lead-in] Read by a screen reader before one of the learner's lines in a lesson's conversation, like a script names who speaks: present tense, the same form as "They say:". After a miss the line is the right reply, which the learner didn't say.
+msgctxt "uVhi0X"
+msgid "You say: {arg1}"
+msgstr "自分はこう言います：{arg1}"
+
+#. %1$s is "Terms of Service" and %2$s is "Privacy Policy", each a link.
+msgctxt "uYthMf"
+msgid "By continuing, you agree to the Zoonk {arg1} and {arg2}."
+msgstr "続けると、Zoonkの{arg1}と{arg2}に同意したことになります。"
+
+#. How many of a timeline's events the learner placed, of all of them, like "2 of 5 events placed".
+msgctxt "uYxX8Y"
+msgid "{count, plural, one {{arg1} of {arg2} event placed} other {{arg1} of {arg2} events placed}}"
+msgstr "{count, plural, other {{arg2}件中{arg1}件のイベントを配置しました}}"
+
+#. Title shown when a settings page couldn't load
+msgctxt "ufQbEL"
+msgid "Couldn’t load this page"
+msgstr "このページを読み込めませんでした"
+
+msgctxt "uiwemU"
+msgid "Go to today’s new lesson"
+msgstr "今日の新しいレッスンに進む"
+
+#. The chapter and the lesson's number in it
+msgctxt "uoBfsk"
+msgid "{arg1} · lesson {arg2}"
+msgstr "{arg1} · レッスン{arg2}"
+
+#. Handing in speaking with tasks left
+msgctxt "upiMks"
+msgid "{count, plural, one {# task isn’t done, so this paper gets no estimate. After this, you can’t do it in this mock.} other {# tasks aren’t done, so this paper gets no estimate. After this, you can’t do them in this mock.}}"
+msgstr "{count, plural, other {タスクが#件残っているため、このパートの推定スコアは出ません。提出後は、この模試で残りのタスクに取り組めません。}}"
+
+#. A lesson screen this version of the app can't show, because it was added after the installed version came out.
+msgctxt "uq4tM1"
+msgid "This screen needs the latest Zoonk"
+msgstr "この画面には最新のZoonkが必要です"
+
+#. Why a language certificate's official guide is asked for
+msgctxt "urkkwy"
+msgid "Upload the official guide so your plan follows the real exam."
+msgstr "実際の試験に沿った学習計画にするため、公式ガイドをアップロードしてください。"
+
+#. Read aloud for a lesson the learner studied before, offered over today's lessons to study again.
+msgctxt "v1zYPT"
+msgid "{arg1}, to study again"
+msgstr "{arg1}にもう一度学習する"
+
+#. The purple belt's color, under it on the belt rack
+msgctxt "v2Hdvd"
+msgid "Purple"
+msgstr "紫帯"
+
+#. Loading failed
+msgctxt "v9PEe5"
+msgid "Mock exams didn’t load"
+msgstr "模試を読み込めませんでした"
+
+msgctxt "v9TG4M"
+msgid "No questions left"
+msgstr "残りの問題はありません"
+
+#. VoiceOver: a level's chapters are shown
+#. VoiceOver: a fold that is open
+msgctxt "vF-_2F"
+msgid "Expanded"
+msgstr "展開されています"
+
+#. What tapping a map's picture in the reader does
+msgctxt "vKof0J"
+msgid "Opens the picture to zoom in."
+msgstr "画像を開いて拡大できます。"
+
+#. A screen's title when a task finished more than one of today's missions.
+msgctxt "vTQ1bR"
+msgid "{count, plural, one {# mission done} other {# missions done}}"
+msgstr "{count, plural, other {#件のミッション完了}}"
+
+#. What the mind maps page shows, under its title until it can open
+msgctxt "vbxemZ"
+msgid "Mind maps of any topic or your own notes, and of each chapter you study."
+msgstr "好きなトピックや自分の資料、学習中の各章のマインドマップを作成できます。"
+
+#. A mock exam's size when the exam's official guide doesn't state it
+#. %2$s is a duration, such as "4 hr".
+msgctxt "vf52b0"
+msgid "{count, plural, one {The official guide doesn’t say the exam’s size, so this mock exam used # question in {arg1}.} other {The official guide doesn’t say the exam’s size, so this mock exam used # questions in {arg1}.}}"
+msgstr "{count, plural, other {公式の要項に問題数や試験時間の記載がないため、この模試は#問、制限時間{arg1}で実施しました。}}"
+
+#. Under "These mistakes need the latest Zoonk", above Update and Done.
+msgctxt "vgCvan"
+msgid "Update the app to practice them."
+msgstr "練習するには、アプリを更新してください。"
+
+#. Sends an email code for account deletion reauthorization
+msgctxt "vpEQrc"
+msgid "Send verification code"
+msgstr "確認コードを送信する"
+
+#. Loading a conversation failed
+msgctxt "vtH27K"
+msgid "The call didn’t load"
+msgstr "会話を読み込めませんでした"
+
+#. After a subject's chapters done, on the line they fold under: how many more the learner skipped because they already knew them
+msgctxt "vwiYE-"
+msgid "{arg1} you already know"
+msgstr "もともと知っていた{arg1}章"
+
+#. The tools the exam allows
+msgctxt "w4VfVK"
+msgid "What you may use: {arg1}"
+msgstr "使用できるもの：{arg1}"
+
+#. %1$s is mock_left_blank, %2$s is mock_left_unsure.
+msgctxt "w6NTX0"
+msgid "{arg1} and {arg2}."
+msgstr "{arg1}、{arg2}。"
+
+#. A single bond
+msgctxt "w9ntx2"
+msgid "single bond"
+msgstr "単結合"
+
+#. A topic the learner hasn't started
+msgctxt "wDI0zP"
+msgid "To study"
+msgstr "これから学習"
+
+#. Shown for a module the learner's plan doesn't have. A module is a part of a plan that isn't for an exam.
+msgctxt "wFA9nd"
+msgid "This module isn’t in your plan"
+msgstr "このモジュールは学習計画にありません"
+
+msgctxt "wFW2ib"
+msgid "Answered"
+msgstr "回答済み"
+
+msgctxt "wFiFWd"
+msgid "0 answered"
+msgstr "0問回答済み"
+
+#. Under the title of a lesson screen the installed app can't show. "Continue" is the button that goes on to the next screen.
+msgctxt "wJJsp1"
+msgid "Update the app to do it, or continue without it. It won’t count against you."
+msgstr "アプリを更新して進むか、この画面を飛ばして続けられます。この画面は学習の評価に影響しません。"
+
+#. What personalizing asks of a language goal: only its level test
+msgctxt "wMJwcO"
+msgid "A short test"
+msgstr "短いテスト"
+
+#. A toast, at most two short lines: a link did nothing because no app on the phone can open web pages. Same meaning as Android's own "No app can perform this action".
+msgctxt "wUZsPK"
+msgid "No app can open this page."
+msgstr "このページを開けるアプリがありません。"
+
+#. Spoken while a Statistics page loads
+msgctxt "wVLM-D"
+msgid "Loading statistics"
+msgstr "統計を読み込んでいます"
+
+#. Moves a corner right
+msgctxt "wXR1DW"
+msgid "Move right"
+msgstr "右に動かす"
+
+#. As challenge_win_line, when the questions are recordings to listen to.
+msgctxt "wXWmiy"
+msgid "{arg1}, {arg2}, on recordings"
+msgstr "{arg1}, {arg2}, 録音問題"
+
+#. For TalkBack: the checked piano keyboard, its lowest and highest notes, when the learner pressed no key, like "A piano keyboard from C to B. Nothing pressed."
+msgctxt "w_rA9x"
+msgid "A piano keyboard from {arg1} to {arg2}. Nothing pressed."
+msgstr "{arg1}から{arg2}までのピアノの鍵盤です。どの鍵盤も押していません。"
+
+#. Fills "more %1$s" beside what's left of the learner's free lessons: more come back tomorrow.
+msgctxt "wdKot5"
+msgid "tomorrow"
+msgstr "明日"
+
+#. How many rows a query returned
+msgctxt "wdYlMB"
+msgid "{count, plural, one {Your result: # row} other {Your result: # rows}}"
+msgstr "{count, plural, other {実行結果：#行}}"
+
+msgctxt "wjkQhp"
+msgid "Each one is a different exam, so I need yours to build your plan."
+msgstr "試験ごとに内容が異なるため、学習計画を作成するには受験する試験を知る必要があります。"
+
+#. Fills "more %1$s" beside what's left of the learner's free lessons: more come back later the same day.
+msgctxt "wl0TkT"
+msgid "later today"
+msgstr "今日の後半"
+
+#. Points language errors take off an answer, as a range, like '−0.3 to −0.6'
+#. Points language errors take away, as a range, such as "−0.3 to −0.6".
+msgctxt "wl_bDZ"
+msgid "−{arg1} to −{arg2}"
+msgstr "−{arg1}〜−{arg2}"
+
+msgctxt "wq4wgU"
+msgid "{count, plural, one {{arg1} across {arg2} answer} other {{arg1} across {arg2} answers}}"
+msgstr "{count, plural, other {{arg1}（{arg2}件の回答）}}"
+
+#. VoiceOver: a checked step of a process that had to move, with the place the learner gave it
+msgctxt "wqIR3U"
+msgid "Step {arg1}, you had it at {arg2}: {arg3}"
+msgstr "ステップ{arg1}（{arg2}番目に配置）：{arg3}"
+
+#. Beside the cells of new mind maps a free learner has left today, as in "2 left today".
+msgctxt "wteAOi"
+msgid "{count, plural, one {{arg1} left today} other {{arg1} left today}}"
+msgstr "{count, plural, other {今日の残り{arg1}}}"
+
+#. Accessible name of the button that opens the learner's buddy, after two misses on the same idea. The argument is the buddy's name.
+msgctxt "wtgx15"
+msgid "Ask {arg1}. {arg2} can explain this another way."
+msgstr "{arg1}に聞く。{arg2}が別の方法で説明してくれます。"
+
+#. Two atoms and the bond between them, like "Carbon 1 and Oxygen 1: no bond."
+msgctxt "wwye0M"
+msgid "{arg1} and {arg2}: no bond."
+msgstr "{arg1}と{arg2}の間に結合はありません。"
+
+#. The time study reminders go out
+#. The title of the clock that changes the reminder's time.
+msgctxt "x1pRW4"
+msgid "Reminder time"
+msgstr "リマインダーの時刻"
+
+#. Shows the goal's date picker
+msgctxt "x2BUG_"
+msgid "Choose a date"
+msgstr "日付を選ぶ"
+
+#. The map's summary, after its label in bold
+msgctxt "x83-eQ"
+msgid "**In short:** {arg1}"
+msgstr "**まとめ：**{arg1}"
+
+msgctxt "xCtZxO"
+msgid "Enter a number."
+msgstr "数値を入力してください。"
+
+#. Title over adding material: a guest's way to an account, or the uploads limit
+msgctxt "xEIzQS"
+msgid "Study your own material"
+msgstr "自分の資料で学ぶ"
+
+#. Title of a block opened again with every answer in.
+msgctxt "xSLFLb"
+msgid "Every question is answered"
+msgstr "すべての問題に回答しました"
+
+#. How many of the rhythm's taps came on time, like "8 of 10 taps on time." The count is the total.
+msgctxt "xV1VaG"
+msgid "{count, plural, one {{arg1} of {arg2} tap on time.} other {{arg1} of {arg2} taps on time.}}"
+msgstr "{count, plural, other {タイミングが合ったタップは{arg1}回でした（全{arg2}回）。}}"
+
+#. Button that opens the app's store page to install the latest version.
+msgctxt "xcgV-v"
+msgid "Update"
+msgstr "更新"
+
+#. Whom the AI plays in an exam task, in place of a human examiner
+msgctxt "xcpjo4"
+msgid "Examiner (AI)"
+msgstr "試験官（AI）"
+
+#. Written practice cadence
+msgctxt "xgDPj6"
+msgid "Every {arg1} lessons"
+msgstr "{arg1}レッスンごと"
+
+msgctxt "xhTr64"
+msgid "show the answer"
+msgstr "答えを表示する"
+
+#. Restores App Store purchases and synchronizes them with the Zoonk account
+msgctxt "xiT8Ef"
+msgid "Restore Purchases"
+msgstr "購入を復元する"
+
+#. What the buddy wears: half-moon reading glasses
+msgctxt "xv6_Ce"
+msgid "Half-moon glasses"
+msgstr "半月型のメガネ"
+
+#. The right answer in words, under a wrong answer's verdict.
+msgctxt "xxStM1"
+msgid "Right answer: {arg1}"
+msgstr "正解：{arg1}"
+
+#. Beside “Your plan's focus”: the plan gives these subjects more time
+msgctxt "xz5njP"
+msgid "{count, plural, one {These #} other {These #}}"
+msgstr "{count, plural, other {#科目}}"
+
+#. What the buddy wears: shutter shades
+msgctxt "y-cFex"
+msgid "Shutter glasses"
+msgstr "シャッターサングラス"
+
+#. Asked when the learner goes back or closes the screen during a call.
+msgctxt "y12lGQ"
+msgid "End the call?"
+msgstr "会話を終了しますか？"
+
+msgctxt "y4s2GS"
+msgid "{count, plural, one {Speakers and headphones can play a little late. Tap along with # click so your taps are timed right.} other {Speakers and headphones can play a little late. Tap along with # clicks so your taps are timed right.}}"
+msgstr "{count, plural, other {スピーカーやヘッドホンでは、音が少し遅れることがあります。#回のクリック音に合わせてタップして、タイミングを調整してください。}}"
+
+msgctxt "y6n2ui"
+msgid "Weekly score trend: {arg1}. {arg2}"
+msgstr "週間スコアの推移：{arg1}。{arg2}"
+
+msgctxt "yAfRmv"
+msgid "Line {arg1}. Check the punctuation and matching quotes on this line. {arg2}"
+msgstr "{arg1}行目。この行の記号の使い方を確認し、引用符が正しく対になっているかも確かめてください。{arg2}"
+
+msgctxt "yEE1eI"
+msgid "Reading the official documents"
+msgstr "公式資料を読み込んでいます"
+
+#. [session-progress] Under "3 left today": %1$s of the session's %2$s blocks are done.
+msgctxt "yHbGwD"
+msgid "{count, plural, one {{arg1} of {arg2} done} other {{arg1} of {arg2} done}}"
+msgstr "{count, plural, other {{arg1}／{arg2}を終えました}}"
+
+msgctxt "yIfgW5"
+msgid "End call"
+msgstr "会話を終了する"
+
+#. Loading the exam failed
+msgctxt "yQoV-x"
+msgid "Your exam didn’t load"
+msgstr "試験を読み込めませんでした"
+
+#. The goal box's example after “I want to” on the Business courses page. Each language shows its own learners' example here, not a translation: in Brazilian Portuguese “conseguir meus primeiros 10 clientes”.
+msgctxt "yRHaSf"
+msgid "get my first 10 customers"
+msgstr "最初の10人のお客さんを見つける"
+
+#. A test stopped early: how many of its answers were right.
+msgctxt "yUizJu"
+msgid "{count, plural, one {{arg1} right} other {{arg1} right}}"
+msgstr "{count, plural, other {{arg1}問正解}}"
+
+msgctxt "yiQ_ER"
+msgid "Create an account to have a profile. Your plan and progress come with you."
+msgstr "アカウントを作成すると、プロフィールが使えます。学習計画と進捗も引き継がれます。"
+
+#. A shared plan link that doesn't exist
+msgctxt "yjdjVz"
+msgid "This plan isn’t available"
+msgstr "この学習計画は利用できません"
+
+#. A geometry board, for TalkBack.
+msgctxt "yltWTG"
+msgid "{count, plural, one {A shape with # corner on a grid.} other {A shape with # corners on a grid.}}"
+msgstr "{count, plural, other {方眼上に#個の頂点がある図形です。}}"
+
+msgctxt "ymhaHx"
+msgid "{count, plural, one {{arg1}: {arg2} across {arg3} answer} other {{arg1}: {arg2} across {arg3} answers}}"
+msgstr "{count, plural, other {{arg1}：{arg2}（{arg3}件の回答）}}"
+
+#. Generic sign-in failure message
+msgctxt "ynlyVT"
+msgid "We couldn’t log you in. Try again or email hello@zoonk.com."
+msgstr "ログインできませんでした。もう一度試すか、hello@zoonk.comまでメールでお問い合わせください。"
+
+#. Body of the question before a goal's plan is rebuilt for another country; the argument is a country's name, such as Portugal
+msgctxt "yqmoOq"
+msgid "We’ll make a new plan for {arg1}. Finished lessons stay done."
+msgstr "{arg1}向けに新しい学習計画を作成します。完了したレッスンはそのまま引き継がれます。"
+
+#. On a written task the learner skipped, opened again from a link.
+msgctxt "yzLzip"
+msgid "You skipped this task."
+msgstr "このタスクをスキップしました。"
+
+msgctxt "z0InUg"
+msgid "Your plan keeps your date unless you switch to the closest one."
+msgstr "最も近い試験日に変更しない限り、学習計画の日付は変わりません。"
+
+#. Title shown when the plan failed to load
+msgctxt "z15rKo"
+msgid "Couldn’t load your plan"
+msgstr "学習計画を読み込めませんでした"
+
+msgctxt "zDsZzf"
+msgid "Chapter {arg1}: {arg2}"
+msgstr "第{arg1}章：{arg2}"
+
+#. Error shown when an account deletion code belongs to a different account
+msgctxt "zJwNhj"
+msgid "That code is for another account. Send a new code."
+msgstr "そのコードは別のアカウント用です。新しいコードを送信してください。"
+
+#. What the learner just finished: the number in bold is drawn large, with the words small under it, like “3 lessons done”.
+msgctxt "zKV78J"
+msgid "{count, plural, one {**#** lesson done} other {**#** lessons done}}"
+msgstr "{count, plural, other {**#**レッスン完了}}"
+
+#. A shared plan failed to load
+msgctxt "zQ_2mw"
+msgid "We couldn’t load this plan"
+msgstr "この学習計画を読み込めませんでした"
+
+#. A sample size slider's spoken value
+#. What the sample size slider says to TalkBack: the size, then the margin it gives, like "400. 95% of samples within ±4.9 points."
+msgctxt "zSdujn"
+msgid "{arg1}. 95%% of samples within {arg2}."
+msgstr "{arg1}。95%%のサンプルが{arg2}の範囲に収まります。"
+
+msgctxt "zXUL0s"
+msgid "Correct answer: {arg1}"
+msgstr "正解：{arg1}"
+
+#. Mock exams the learner took before the exam, in "… done."
+msgctxt "zXdqzO"
+msgid "{count, plural, one {# mock exam} other {# mock exams}}"
+msgstr "{count, plural, other {#回の模試}}"
+
+#. Follows "3 chapters done, " in one sentence.
+msgctxt "zhiTed"
+msgid "{count, plural, one {# you already know} other {# you already know}}"
+msgstr "{count, plural, other {うち#章はもともと知っていた}}"
+
+#. Message when another course page cannot be loaded.
+msgctxt "zlsvfD"
+msgid "Couldn’t load more courses."
+msgstr "続きのコースを読み込めませんでした。"
+
+#. The white belt's color, under it on the belt rack
+#. Each belt's one-word name under its drawing in the row of every belt.
+msgctxt "zvFxRn"
+msgid "White"
+msgstr "白帯"
+
+#. Opens Apple's subscription management before account deletion
+msgctxt "zzI7ot"
+msgid "Manage App Store subscription"
+msgstr "App Storeのサブスクリプションを管理する"

@@ -3,7 +3,7 @@ import { type TransactionClient, prisma } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
 import { type StoredChange, contentFixChangesSchema } from "../../content-fixes/contract";
-import { lockPlanSourceWrite, writePlanInputs } from "../../library/_utils/plan-input-write";
+import { markReadingPlansChanged } from "../../learner/_utils/mark-learner-changed";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { type ReleaseComparisonResult } from "../../library/products/release-comparison";
 
@@ -131,9 +131,8 @@ export async function openLessonRewrite({
 }): Promise<EarlierLesson | null> {
   const run = toRewriteRun(fixId);
 
-  const earlier = await writePlanInputs(async (tx) => {
+  const earlier = await prisma.$transaction(async (tx) => {
     const lesson = await tx.lesson.findFirst({
-      include: { skills: { select: { skillId: true } } },
       omit: { spec: true, summary: true },
       where: {
         OR: [{ contentStatus: "completed" }, { contentRunId: run, contentStatus: "failed" }],
@@ -147,10 +146,7 @@ export async function openLessonRewrite({
       return null;
     }
 
-    await lockPlanSourceWrite(tx, {
-      lessonIds: [lessonId],
-      skillIds: lesson.skills.map(({ skillId }) => skillId),
-    });
+    await markReadingPlansChanged(tx, { lessonIds: [lessonId] });
 
     const current = await readEarlier(tx, lessonId);
 
@@ -188,8 +184,8 @@ export async function restoreEarlierLesson({
   earlier: EarlierLesson;
   lessonId: string;
 }): Promise<boolean> {
-  const restored = await writePlanInputs(async (tx) => {
-    await lockPlanSourceWrite(tx, { lessonIds: [lessonId] });
+  const restored = await prisma.$transaction(async (tx) => {
+    await markReadingPlansChanged(tx, { lessonIds: [lessonId] });
 
     const rewritten = await tx.step.count({
       where: { lessonId, ...CURRENT_STEPS, version: { gt: version } },

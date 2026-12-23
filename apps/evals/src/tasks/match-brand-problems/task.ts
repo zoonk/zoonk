@@ -1,4 +1,3 @@
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task, type TaskCodeChecks, type TestCase } from "@/lib/types";
 import {
   type UnderstoodBrandNeed,
@@ -209,7 +208,6 @@ export const matchBrandProblemsTask: Task<MatchInput, MatchOutput> = {
   id: "match-brand-problems",
   name: "Count each need once",
   priorities: {
-    comparison: { criteria: {}, preference: "separates", trade: COMPARISON_TRADES.shared },
     distribution: "shared",
     first: "quality",
     reads: "The company, as the counts on its Problems page",

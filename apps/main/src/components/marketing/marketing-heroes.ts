@@ -22,7 +22,6 @@ export async function getMarketingHeroes(
       }),
     },
     certificates: { promise: t("Certificates for each course and level you finish.") },
-    challenges: { promise: t("Challenges along the way, against a rival.") },
     "conversation-practice": {
       promise: t("Conversation practice, out loud, before the real one."),
     },
@@ -87,6 +86,7 @@ export async function getMarketingHeroes(
     "spaced-review": { promise: t("Spaced review, right before you’d forget.") },
     "study-plan": { promise: t("A study plan, a few lessons at a time.") },
     "study-reminders": { promise: t("Study reminders at the time you pick.") },
+    trickster: { promise: t("A rival that asks about what you just learned.") },
     "writing-feedback": { promise: t("Writing feedback by your exam’s own criteria.") },
     "your-own-material": { promise: t("A study plan from your own material.") },
   };

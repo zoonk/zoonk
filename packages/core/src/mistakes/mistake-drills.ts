@@ -1,4 +1,5 @@
 import { type MistakeCause } from "@zoonk/db";
+import { type MistakeRule } from "../language/patterns/pattern-contract";
 
 export const MISTAKE_DRILL_KINDS = [
   "noGuessing",
@@ -10,7 +11,18 @@ export const MISTAKE_DRILL_KINDS = [
 
 export type MistakeDrillKind = (typeof MISTAKE_DRILL_KINDS)[number];
 
-export type DrillLesson = { id: string; ideas: string[]; title: string };
+export type DrillLesson = {
+  id: string;
+  ideas: string[];
+  /** The rule the mistake shares with others, taught in place of the lesson's own ideas. */
+  rule?: Pick<MistakeRule, "contrast" | "id">;
+  title: string;
+};
+
+/** What a run remembers it already taught: the rule when the lesson's place shows one. */
+export function getIdeasId({ id, rule }: DrillLesson): string {
+  return rule?.id ?? id;
+}
 
 export type DrillView = { kind: MistakeDrillKind; lesson: DrillLesson | null };
 

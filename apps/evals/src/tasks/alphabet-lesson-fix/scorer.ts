@@ -1,27 +1,8 @@
-import { type CodeCheckResult, scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
-import {
-  type PublishedAlphabetLesson,
-  listAlphabetScreens,
-  pickWholeLesson,
-} from "@zoonk/ai/tasks/language/alphabet-lesson";
+import { type CodeCheckResult, type TaskCodeChecks } from "@/lib/types";
+import { type PublishedAlphabetLesson } from "@zoonk/ai/tasks/language/alphabet-lesson";
 import { checkAlphabetFix } from "@zoonk/core/library/language/alphabet/alphabet-lesson-validator";
 import { alphabetAnswerKeys } from "../alphabet-lesson/answer-keys";
 import { type AlphabetLessonFixInput } from "./test-cases";
-
-function listFixedParts({
-  fixed,
-  input,
-}: {
-  fixed: PublishedAlphabetLesson;
-  input: AlphabetLessonFixInput;
-}) {
-  const screens = listAlphabetScreens(fixed);
-
-  return input.problems.map(({ screen }) =>
-    screen === null ? { wholeLesson: pickWholeLesson(fixed) } : { screen, ...screens[screen] },
-  );
-}
 
 function checkFix({
   input,
@@ -44,7 +25,6 @@ function checkFix({
   return {
     blockingProblems: problems,
     criteria: ["fixed"],
-    judgedOutput: JSON.stringify(listFixedParts({ fixed, input }), null, 2),
     ...alphabetAnswerKeys({ lesson: fixed }),
     passed: checks.filter((check) => check.passed).length,
     problems,
@@ -54,11 +34,3 @@ function checkFix({
 
 export const checkAlphabetLessonFixOutput: TaskCodeChecks = ({ output, testCase }) =>
   checkFix({ input: testCase.userInput as AlphabetLessonFixInput, output });
-
-export const scoreAlphabetLessonFix: TaskScorer = ({ criteria, output, testCase }) =>
-  scoreWithCodeChecks({
-    check: (value) => checkAlphabetLessonFixOutput({ output: value, testCase }),
-    criteria,
-    output,
-    testCase,
-  });

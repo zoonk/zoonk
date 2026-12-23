@@ -1,5 +1,4 @@
-import { scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { type Criterion, type TaskCodeChecks, type TaskScorer } from "@/lib/types";
+import { type Criterion, type TaskCodeChecks } from "@/lib/types";
 import { type PlannedActivityChange } from "@zoonk/ai/tasks/lesson-spec/lesson-activity-plan";
 import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { type LessonActivityPlanExpected } from "./test-cases";
@@ -70,33 +69,11 @@ export const checkLessonActivityPlan: TaskCodeChecks<LessonActivityPlanExpected>
 
   if (!plan) {
     const problems = ["The output isn't a revised plan."];
-    return { blockingProblems: problems, judgedOutput: output, passed: 0, problems, total: 1 };
+    return { blockingProblems: problems, passed: 0, problems, total: 1 };
   }
 
   const problems = findProblems({ expected: testCase.expected ?? {}, plan });
   const total = Math.max(1, problems.length);
 
-  return {
-    judgedOutput: JSON.stringify({
-      changed: plan.changes.map(({ index }) => ({
-        screen: index + 1,
-        ...plan.spec.screens[index],
-      })),
-    }),
-    passed: problems.length === 0 ? total : 0,
-    problems,
-    total,
-  };
+  return { passed: problems.length === 0 ? total : 0, problems, total };
 };
-
-export const scoreLessonActivityPlan: TaskScorer<LessonActivityPlanExpected> = ({
-  criteria,
-  output,
-  testCase,
-}) =>
-  scoreWithCodeChecks({
-    check: (value) => checkLessonActivityPlan({ output: value, testCase }),
-    criteria,
-    output,
-    testCase,
-  });

@@ -2,11 +2,7 @@ import { type Task } from "@/lib/types";
 import { planLessonActivities } from "@zoonk/ai/tasks/lesson-spec/lesson-activity-plan";
 import { listPlannerTemplates } from "@zoonk/core/library/activities/writer-templates";
 import { publishedLesson } from "./published-lessons";
-import {
-  LESSON_ACTIVITY_PLAN_CRITERIA,
-  checkLessonActivityPlan,
-  scoreLessonActivityPlan,
-} from "./scorer";
+import { LESSON_ACTIVITY_PLAN_CRITERIA, checkLessonActivityPlan } from "./scorer";
 import {
   type LessonActivityPlanExpected,
   type LessonActivityPlanInput,
@@ -44,6 +40,5 @@ export const lessonActivityPlanTask: Task<
     reason: "Decides what a shared lesson's learners do, once per lesson",
     waits: "A staff person drafting a batch of fixes",
   },
-  score: scoreLessonActivityPlan,
   testCases: TEST_CASES,
 };

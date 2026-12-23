@@ -1,5 +1,4 @@
-import { type CodeCheckResult, scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { type Criterion, type TaskCodeChecks, type TaskScorer } from "@/lib/types";
+import { type CodeCheckResult, type Criterion, type TaskCodeChecks } from "@/lib/types";
 import {
   type CourseDetails,
   PAGE_LIST_ITEMS,
@@ -71,7 +70,7 @@ function checkCourseDetails({
 
   if (!details) {
     const problems = ["The output isn't JSON."];
-    return { blockingProblems: problems, judgedOutput: output, passed: 0, problems, total: 1 };
+    return { blockingProblems: problems, passed: 0, problems, total: 1 };
   }
 
   const checks = [
@@ -88,7 +87,6 @@ function checkCourseDetails({
 
   return {
     criteria: [...new Set(failed.map((check) => check.criterion))],
-    judgedOutput: output,
     passed: checks.length - failed.length,
     problems: failed.flatMap((check) => check.problems),
     total: checks.length,
@@ -127,15 +125,3 @@ export const checkCourseDetailsOutput: TaskCodeChecks<CourseDetailsExpected> = (
   output,
   testCase,
 }) => checkCourseDetails({ expected: testCase.expected, output });
-
-export const scoreCourseDetails: TaskScorer<CourseDetailsExpected> = ({
-  criteria,
-  output,
-  testCase,
-}) =>
-  scoreWithCodeChecks({
-    check: (value) => checkCourseDetailsOutput({ output: value, testCase }),
-    criteria,
-    output,
-    testCase,
-  });

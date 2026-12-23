@@ -13,7 +13,7 @@ import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag, getMediaAssetCacheTag } from "../../cache/tags";
 import { readStoredFile } from "../../files/read-stored-file";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
-import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
+import { lockItems } from "../items/lock-items";
 import { getPrivateReaderId, toPrivateTo } from "../private-to";
 import { drawImage, reviewImage } from "./_utils/draw-image";
 import { type ImageAnalytics } from "./_utils/draw-library-image";
@@ -268,18 +268,18 @@ export async function removeImageAsset({ assetId }: { assetId: string }): Promis
   const lessonTags = await findLessonTags(assetId);
   logInfo("[images] Picture taken out of use without a redraw that passed its check", { assetId });
 
-  await writePlanInputs(async (tx) => {
-    const questions = await tx.item.findMany({
-      select: { examBlueprintId: true, skillId: true },
+  await prisma.$transaction(async (tx) => {
+    const removedAt = new Date();
+
+    const asked = await tx.item.findMany({
+      select: { id: true },
       where: { mediaAssetId: assetId },
     });
 
-    await lockPlanSourceWrite(tx, {
-      blueprintIds: [...new Set(questions.flatMap(({ examBlueprintId }) => examBlueprintId ?? []))],
-      skillIds: [...new Set(questions.map(({ skillId }) => skillId))],
-    });
-
-    const removedAt = new Date();
+    await lockItems(
+      tx,
+      asked.map(({ id }) => id),
+    );
 
     await tx.item.updateMany({ data: { retiredAt: removedAt }, where: { mediaAssetId: assetId } });
 

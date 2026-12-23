@@ -7,7 +7,9 @@ import {
   brandRequestViewSchema,
 } from "@zoonk/core/brands/problems/brand-request-contract";
 import { httpStatus } from "@zoonk/utils/http-status";
+import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
+import { z } from "zod";
 import { type LearnerApiResponse, postAsLearner } from "../lib/api/learner-api";
 import { isBotGuest } from "../lib/bot/is-bot-guest";
 import { logRefusedInput } from "../lib/refused-input";
@@ -49,15 +51,13 @@ function toRequestOutcome(response: LearnerApiResponse): RequestOutcome {
   return sourceIds ? { sourceIds, status: "materialUnavailable" } : toRefusal(response);
 }
 
+const sendSchema = z.object({ companySlug: z.string(), input: brandRequestInputSchema });
+
 /** Sends what a person brought to a company's page. Reading it spends, so a bot is turned away. */
-export async function sendCompanyRequestAction({
-  companySlug,
-  input,
-}: {
-  companySlug: string;
-  input: BrandRequestInput;
-}): Promise<RequestOutcome> {
-  const parsed = brandRequestInputSchema.safeParse(input);
+export async function sendCompanyRequestAction(
+  request: Unchecked<{ companySlug: string; input: BrandRequestInput }>,
+): Promise<RequestOutcome> {
+  const parsed = sendSchema.safeParse(request);
 
   if (!parsed.success) {
     await logRefusedInput("sendCompanyRequestAction", parsed.error);
@@ -68,15 +68,19 @@ export async function sendCompanyRequestAction({
     return { status: "signUpRequired" };
   }
 
+  const { companySlug, input } = parsed.data;
+
   return toRequestOutcome(
     await postAsLearner({
-      body: parsed.data,
+      body: input,
       path: `/v1/brands/${encodeURIComponent(companySlug)}/requests`,
     }),
   );
 }
 
-export async function retryCompanyRequestAction(requestId: string): Promise<RequestOutcome> {
+export async function retryCompanyRequestAction(
+  requestId: Unchecked<string>,
+): Promise<RequestOutcome> {
   if (!isUuid(requestId)) {
     return { status: "failed" };
   }
@@ -88,7 +92,7 @@ export async function retryCompanyRequestAction(requestId: string): Promise<Requ
       );
 }
 
-export async function startCompanyPlanAction(requestId: string): Promise<PlanOutcome> {
+export async function startCompanyPlanAction(requestId: Unchecked<string>): Promise<PlanOutcome> {
   if (!isUuid(requestId)) {
     return { status: "failed" };
   }

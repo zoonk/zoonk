@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { get } from "@vercel/blob";
-import { classifyCourseIntent } from "@zoonk/ai/tasks/courses/course-intent";
 import { findExamDate } from "@zoonk/ai/tasks/goals/find-exam-date";
 import { understandGoal } from "@zoonk/ai/tasks/goals/understand-goal";
+import { classifyUnsafePrompt } from "@zoonk/ai/tasks/identity/unsafe-prompt";
 import { transcribeMaterial } from "@zoonk/ai/tasks/material/transcribe-material";
 import { decideExamIdentity } from "@zoonk/ai/tasks/research/exam-identity-decision";
 import { understandGoalWords } from "@zoonk/core/view-models/onboarding/goal-understanding-run";
@@ -38,9 +38,9 @@ vi.mock("@zoonk/ai/tasks/goals/understand-goal", async (importOriginal) => ({
   understandGoal: vi.fn(),
 }));
 
-vi.mock("@zoonk/ai/tasks/courses/course-intent", async (importOriginal) => ({
+vi.mock("@zoonk/ai/tasks/identity/unsafe-prompt", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  classifyCourseIntent: vi.fn(),
+  classifyUnsafePrompt: vi.fn(),
 }));
 
 vi.mock("@zoonk/ai/tasks/goals/find-exam-date", async (importOriginal) => ({
@@ -96,7 +96,9 @@ describe(startUploadReading, () => {
       visibility: "private",
     });
 
-    vi.mocked(transcribeMaterial).mockResolvedValue(taskResult({ text: "Scanned drawing" }));
+    vi.mocked(transcribeMaterial).mockResolvedValue(
+      taskResult({ missingWriting: false, text: "Scanned drawing" }),
+    );
 
     try {
       const runId = await startUploadReading(source.id);
@@ -126,7 +128,7 @@ describe(goalUnderstandingWorkflow, () => {
 
   it("retries each model call on its own, and completes the card without dates once the date search gives up", async () => {
     vi.mocked(decideExamIdentity).mockResolvedValue(null);
-    vi.mocked(classifyCourseIntent).mockResolvedValue(taskResult({ intent: "learn" as const }));
+    vi.mocked(classifyUnsafePrompt).mockResolvedValue({ unsafe: false } as never);
     vi.mocked(findExamDate).mockRejectedValue(new Error("The search is down"));
 
     vi.mocked(understandGoal)
@@ -160,7 +162,7 @@ describe(goalUnderstandingWorkflow, () => {
 
     await expect(run.returnValue).resolves.toMatchObject({ status: "understood" });
     expect(understandGoal).toHaveBeenCalledTimes(2);
-    expect(classifyCourseIntent).toHaveBeenCalledOnce();
+    expect(classifyUnsafePrompt).toHaveBeenCalledOnce();
     expect(findExamDate).toHaveBeenCalledTimes(4);
 
     await expect(
@@ -199,7 +201,7 @@ describe(goalUnderstandingWorkflow, () => {
   });
 
   it("reads the words with the learner's material, apart from the words read alone, and looks up no public exam for a test on it", async () => {
-    vi.mocked(classifyCourseIntent).mockResolvedValue(taskResult({ intent: "learn" as const }));
+    vi.mocked(classifyUnsafePrompt).mockResolvedValue({ unsafe: false } as never);
 
     vi.mocked(understandGoal).mockResolvedValue(
       taskResult({
@@ -252,7 +254,7 @@ describe(goalUnderstandingWorkflow, () => {
       }),
     );
 
-    expect(classifyCourseIntent).toHaveBeenCalledWith(expect.objectContaining({ prompt }));
+    expect(classifyUnsafePrompt).toHaveBeenCalledWith(expect.objectContaining({ prompt }));
     expect(decideExamIdentity).not.toHaveBeenCalled();
     expect(findExamDate).not.toHaveBeenCalled();
 
@@ -276,7 +278,7 @@ describe(goalUnderstandingWorkflow, () => {
   ])(
     "stores what the learner wants from material they sent without choosing, from the reading of their words (exam named: $examName)",
     async ({ examName, intent }) => {
-      vi.mocked(classifyCourseIntent).mockResolvedValue(taskResult({ intent: "learn" as const }));
+      vi.mocked(classifyUnsafePrompt).mockResolvedValue({ unsafe: false } as never);
 
       vi.mocked(understandGoal).mockResolvedValue(
         taskResult({
@@ -330,7 +332,7 @@ describe(goalUnderstandingWorkflow, () => {
     "waits for a photo to settle as $readState with transcript $text before reading the goal",
     async ({ readState, text }) => {
       vi.stubEnv("PRIVATE_BLOB_STORE_ID", "store_test");
-      vi.mocked(classifyCourseIntent).mockResolvedValue(taskResult({ intent: "learn" as const }));
+      vi.mocked(classifyUnsafePrompt).mockResolvedValue({ unsafe: false } as never);
 
       vi.mocked(understandGoal).mockResolvedValue(
         taskResult({ choices: [], question: "Which subject?", route: "unclear" }),
@@ -345,7 +347,7 @@ describe(goalUnderstandingWorkflow, () => {
           throw new Error("Transcription service is unavailable");
         }
 
-        return taskResult({ text });
+        return taskResult({ missingWriting: false, text });
       });
 
       const user = await userFixture();
@@ -424,7 +426,7 @@ describe(goalUnderstandingWorkflow, () => {
     const exam = `ENEM ${randomUUID().slice(0, 8)}`;
 
     vi.mocked(decideExamIdentity).mockResolvedValue(null);
-    vi.mocked(classifyCourseIntent).mockResolvedValue(taskResult({ intent: "learn" as const }));
+    vi.mocked(classifyUnsafePrompt).mockResolvedValue({ unsafe: false } as never);
     vi.mocked(findExamDate).mockRejectedValue(new Error("The search is down"));
 
     vi.mocked(understandGoal).mockResolvedValue(
@@ -538,7 +540,7 @@ describe(goalUnderstandingWorkflow, () => {
       storedBarExam("2027-09-12"),
     ]);
 
-    vi.mocked(classifyCourseIntent).mockResolvedValue(taskResult({ intent: "learn" as const }));
+    vi.mocked(classifyUnsafePrompt).mockResolvedValue({ unsafe: false } as never);
 
     vi.mocked(understandGoal).mockResolvedValue(
       taskResult({

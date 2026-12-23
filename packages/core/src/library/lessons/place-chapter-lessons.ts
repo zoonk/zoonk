@@ -7,7 +7,6 @@ import {
   getContentOrganizationId,
 } from "../_utils/content-organization";
 import { assertPlacementVisibility } from "../_utils/placement-visibility";
-import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { getChapterCacheTags } from "../chapters/chapter-cache-tags";
 import { type ChapterTool } from "../chapters/chapter-tools";
 
@@ -40,8 +39,8 @@ export async function placeChapterLessons({
     }),
   );
 
-  await writePlanInputs(async (tx) => {
-    await lockPlanSourceWrite(tx, { chapterIds: [chapterId], lessonIds });
+  await prisma.$transaction(async (tx) => {
+    await lockChapterLessons(tx, chapterId);
     await placeChapterLessonsInTransaction(tx, { chapterId, lessonIds });
 
     if (tools) {
@@ -50,6 +49,11 @@ export async function placeChapterLessons({
   });
 
   revalidateCourseContent(await getChapterCacheTags(chapterId));
+}
+
+/** Call before reading or replacing a chapter's lesson order, which two lessons split at once both move. */
+export async function lockChapterLessons(tx: TransactionClient, chapterId: string): Promise<void> {
+  await tx.$queryRaw`SELECT id FROM library_chapters WHERE id = ${chapterId}::uuid FOR NO KEY UPDATE`;
 }
 
 export async function placeChapterLessonsInTransaction(

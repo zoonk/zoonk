@@ -6,7 +6,6 @@ import {
   lessonQuestionResourceSchema,
   lessonQuestionThreadResourceSchema,
 } from "@zoonk/core/lesson-questions/contract";
-import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
 const lessonQuestionContextInputOpenAPISchema = lessonQuestionContextInputSchema.meta({
@@ -69,42 +68,3 @@ export const lessonQuestionAnswerStreamSchema = z
       "AI SDK UI message stream. Each data field contains a UI message chunk and the stream ends with a [DONE] event.",
     examples: ['data: {"type":"text-delta","id":"answer","delta":"An orbit is..."}\n\n'],
   });
-
-const earlierQuestionSchema = z
-  .object({
-    answer: z
-      .string()
-      .nullable()
-      .meta({ description: "The answer the learner got, null when none was saved" }),
-    askedAt: z.iso.datetime(),
-    courseTitle: z
-      .string()
-      .nullable()
-      .meta({ description: "The course the lesson was in, as the learner saw it" }),
-    id: uuidSchema(),
-    lessonTitle: z
-      .string()
-      .nullable()
-      .meta({ description: "The lesson the question was about, as the learner saw it" }),
-    question: z.string(),
-  })
-  .meta({
-    description:
-      "A question the learner asked about a lesson from an earlier version of a course, which no longer exists: history that can't be continued, with no link",
-    id: "EarlierQuestion",
-  });
-
-export const earlierQuestionsQuerySchema = z
-  .object({
-    cursor: uuidSchema().optional().meta({ description: "Opaque cursor returned in nextCursor" }),
-  })
-  .meta({ id: "EarlierQuestionsQuery" });
-
-export const earlierQuestionsResponseSchema = z
-  .object({
-    nextCursor: uuidSchema()
-      .nullable()
-      .meta({ description: "Reads the page of older questions; null on the last page" }),
-    questions: z.array(earlierQuestionSchema),
-  })
-  .meta({ id: "EarlierQuestions" });

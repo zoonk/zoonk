@@ -9,7 +9,7 @@ import systemPrompt from "./upload-visibility.prompt.md";
 
 /**
  * Every candidate was right on the upload-visibility eval and Luna was cheapest. Jev can't do this:
- * the task also returns the title, publisher, language and kind, and reads PDF and image pages.
+ * the task also returns the title, publisher and language, and reads PDF and image pages.
  * Qwen4 35B A3B matched Luna on the text cases for less (9 Dec 2026), but the gateway refuses PDFs
  * for it: it failed both PDF cases on every run while Luna and both Geminis passed (11 Dec 2026).
  */
@@ -19,20 +19,7 @@ const fallbackModels = ["google/gemini-3.8-flash", "google/gemini-3.5-flash-lite
 /** The first pages are enough to recognize a notice or a law; the rest would only cost more. */
 const EXCERPT_LENGTH = 8000;
 
-const UPLOAD_DOCUMENT_KINDS = [
-  "examNotice",
-  "syllabus",
-  "pastExam",
-  "law",
-  "officialGuide",
-  "classMaterial",
-  "personalNotes",
-  "workDocument",
-  "other",
-] as const;
-
 const schema = z.object({
-  documentKind: z.enum(UPLOAD_DOCUMENT_KINDS),
   language: z.string(),
   publisher: z.string().nullable(),
   title: z.string(),

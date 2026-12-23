@@ -1,5 +1,6 @@
 "use client";
 
+import { type InstrumentChoice } from "@zoonk/core/goals/instrument-choice-contract";
 import { type OnboardingOwnLevel } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { useExtracted } from "next-intl";
 import { useFormatDuration } from "../../_utils/time-format";
@@ -34,6 +35,59 @@ export function readLevelChoice(details: Record<string, unknown>): LevelChoice |
   return Array.isArray(details.answered) && details.answered.includes("level") ? QUICK_TEST : null;
 }
 
+/** What a goal to play an instrument, or to sing, asks in place of what the learner knows. */
+export type PlayedInstrument = Pick<InstrumentChoice, "family"> | null;
+
+type PlayedLevel = Exclude<OnboardingOwnLevel, "advanced">;
+
+/** The three answers these goals take. A learner who knows it well plays whole songs. */
+export function usePlayedLevelLabels(instrument: PlayedInstrument): Record<PlayedLevel, string> {
+  const t = useExtracted();
+
+  return {
+    basic: t({
+      description:
+        "[played-level] An answer to “Have you played before?”, about an instrument or singing.",
+      message: "A little",
+    }),
+    intermediate:
+      instrument?.family === "voice"
+        ? t({
+            description: "[played-level] An answer to “Have you sung before?”.",
+            message: "I sing whole songs",
+          })
+        : t({
+            description: "[played-level] An answer to “Have you played before?”.",
+            message: "I play whole songs",
+          }),
+    none: t({
+      description:
+        "[played-level] An answer to “Have you played before?”, about an instrument or singing.",
+      message: "Never",
+    }),
+  };
+}
+
+function usePlayedChoices(instrument: PlayedInstrument): Choice<LevelChoice>[] {
+  const labels = usePlayedLevelLabels(instrument);
+
+  return [
+    { label: labels.none, value: "none" },
+    { label: labels.basic, value: "basic" },
+    { label: labels.intermediate, value: "intermediate" },
+  ];
+}
+
+export function useLevelTitle(instrument: PlayedInstrument): string {
+  const t = useExtracted();
+
+  if (!instrument) {
+    return t("How much do you already know?");
+  }
+
+  return instrument.family === "voice" ? t("Have you sung before?") : t("Have you played before?");
+}
+
 export function useOwnLevelLabels(): Record<OnboardingOwnLevel, string> {
   const t = useExtracted();
 
@@ -49,11 +103,13 @@ export function useOwnLevelLabels(): Record<OnboardingOwnLevel, string> {
 }
 
 export function LevelChoiceList({
+  instrument = null,
   onChange,
   readOnly,
   testMinutes,
   value,
 }: {
+  instrument?: PlayedInstrument;
   onChange: (value: LevelChoice) => void;
   readOnly?: boolean;
   testMinutes: number;
@@ -62,6 +118,7 @@ export function LevelChoiceList({
   const t = useExtracted();
   const formatDuration = useFormatDuration();
   const labels = useOwnLevelLabels();
+  const played = usePlayedChoices(instrument);
 
   const choices: Choice<LevelChoice>[] = [
     { description: t("Start at the beginning of the topic"), label: labels.none, value: "none" },
@@ -86,7 +143,7 @@ export function LevelChoiceList({
 
   return (
     <ChoiceList
-      choices={choices}
+      choices={instrument ? played : choices}
       label={t("Your level")}
       onChange={onChange}
       readOnly={readOnly}

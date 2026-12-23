@@ -214,6 +214,7 @@
     "zoonk/static-failure-operation": "error",
     "zoonk/padding-around-multiline-statements": "error",
     "zoonk/tailwind-canonical-classes": "error",
+    "zoonk/unchecked-action-input": "error",
     "zoonk/unique-sibling-keys": "error"
   },
   "overrides": [
@@ -683,6 +684,7 @@
         "packages/learn/src/language/conversation/use-call-microphone.ts",
         "packages/player/src/use-word-audio.ts",
         "packages/player/src/activities/_utils/activity-audio.ts",
+        "packages/player/src/listening/microphone.ts",
         "packages/player/src/_test-utils/**"
       ],
       "rules": { "zoonk/one-sound-player": "off" }

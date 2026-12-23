@@ -43,12 +43,12 @@ enum FailureScreen: String, Sendable {
   case following
   case learn, lessons, level
   case levelTest = "level-test"
-  case login, logbook
+  case login
   /// Main's `/m/[code]` and `/map/[slug]`: a map shared by link, and a public map's page.
   case m, map
   case
     mindMaps = "mind-maps"
-  case mistakes, mock, pattern, patterns
+  case mistakes, mock, patterns
   case placementTest = "placement-test"
   case
     plan
@@ -160,10 +160,8 @@ extension AppRoute {
     case .catalog, .course: .catalog
     case .search: .search
     case .session, .questionBlock: .session
-    case .logbook: .logbook
     case .collection: .collection
     case .lesson: .learn
-    case .pattern: .pattern
     case .testOut: .testOut
     case .focusTest: .focusTest
     case .placementTest: .placementTest

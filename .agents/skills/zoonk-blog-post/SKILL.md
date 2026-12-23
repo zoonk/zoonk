@@ -59,7 +59,7 @@ Capture from the running app (`pnpm start`), using sample learners only (`pnpm d
 Add the post to the top of `apps/blog/src/app/posts.json`; the build stops on a tone, a face or a title it doesn't know. Look at the index and the post afterwards, at a phone's and a laptop's width, in light and dark.
 
 - `id` (`2026/zoonk-2-13`), `date` (`2026-11-12`), `title` (word for word the page's) and `authorId`.
-- `tone`: `blue` for goals, plans and exams, `mint` for talking, `violet` for challenges and work, `peach` for exploring, `sky` for lessons. Pick another one that fits when the posters beside or under it would share it.
+- `tone`: `blue` for goals, plans and exams, `mint` for talking, `violet` for the Trickster and work, `peach` for exploring, `sky` for lessons. Pick another one that fits when the posters beside or under it would share it.
 - `poster`: the title in two short halves, taken from its own words and without the release, which the note under it shows. The second half takes the accent color. A title with three claims keeps its one or two strongest; screen readers still get all of it.
 - `screens`: two of the post's screenshots by `name`, the one that shows the title's promise first, since the index shows only that one. `from` and `to` cut each to its best part, in the phone screen's 844 pixels: start just above a heading, never through a line, and keep 300 to 500 of them.
 - `buddy`, optional: Zu's face behind the screens (`cheer`, `happy`, `kind`, `proud`, `think` or `wow`). An essay with no screens has Zu alone, or its painted `cover.webp` with `coverAlt`.

@@ -38,10 +38,6 @@ fun missionName(
             stringResource(if (mission.rematch) R.string.missions_rematch else R.string.missions_challenge)
         }
 
-        Kind.WEEKLY_CHALLENGE -> {
-            stringResource(R.string.missions_challenge)
-        }
-
         Kind.MOCK -> {
             stringResource(R.string.missions_mock)
         }
@@ -102,7 +98,7 @@ fun missionOpenLabel(
             stringResource(R.string.missions_open_chapter)
         }
 
-        Kind.CHALLENGE, Kind.WEEKLY_CHALLENGE -> {
+        Kind.CHALLENGE -> {
             stringResource(R.string.missions_open_challenge)
         }
 
@@ -151,7 +147,7 @@ val Kind.learnKind: LearnKind
     get() =
         when (this) {
             Kind.ASK_BUDDY, Kind.CALL -> LearnKind.Conversation
-            Kind.CHALLENGE, Kind.WEEKLY_CHALLENGE -> LearnKind.Challenge
+            Kind.CHALLENGE -> LearnKind.Challenge
             Kind.ESSAY -> LearnKind.Essay
             Kind.FINISH_CHAPTER, Kind.SOMETHING_NEW -> LearnKind.Lesson
             Kind.MOCK -> LearnKind.Mock

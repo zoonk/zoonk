@@ -7,12 +7,10 @@ import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { CheckIcon, ListChecksIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useId, useState } from "react";
+import { useState } from "react";
 import { AnswerOption, AnswerOptionGroup } from "../_components/answer-option";
 import { AnswerPair } from "../_components/answer-pair";
-import { DetailsDrawer } from "../_components/details-drawer";
 import { FeedbackLine } from "../_components/feedback-line";
-import { PageSectionTitle } from "../_components/page";
 import { SheetHeader } from "../_components/sheet-header";
 import { TaskHeaderMenu } from "../_components/task-header";
 import { ContentFeedbackMenu } from "../feedback/content-feedback-menu";
@@ -26,7 +24,7 @@ import { getReviewedOptions } from "./review-options";
 
 type ReviewedAnswer = NonNullable<StudyBlockCompletionView["checkpoint"]>["answers"][number];
 
-export function useReviewedAnswers(): ReviewedAnswer[] {
+function useReviewedAnswers(): ReviewedAnswer[] {
   const { checkpoint, duel } = useCheckpointScreen();
   return duel.state.completion?.checkpoint?.answers ?? checkpoint.result?.answers ?? [];
 }
@@ -210,36 +208,14 @@ function ReviewList() {
   );
 }
 
-export function CheckpointReviewSection() {
-  const t = useExtracted();
-  const titleId = useId();
-
-  return (
-    <section aria-labelledby={titleId} className="flex w-full flex-col gap-3">
-      <PageSectionTitle id={titleId}>{t("The answers")}</PageSectionTitle>
-      <ReviewList />
-    </section>
-  );
-}
-
 function useReviewLabel(): string {
   const t = useExtracted();
 
   return t({
     description:
-      "Button on a finished challenge: opens its questions with the right answers and why. Not a review session to start, and not a count of answers.",
+      "Button on a finished fight with the Trickster: opens its questions with the right answers and why. Not a review session to start, and not a count of answers.",
     message: "See answers",
   });
-}
-
-export function CheckpointReviewDrawer() {
-  const t = useExtracted();
-
-  return (
-    <DetailsDrawer label={useReviewLabel()} title={t("The answers")} trigger="secondary">
-      <ReviewList />
-    </DetailsDrawer>
-  );
 }
 
 /** A finished duel's answers, in the menu at the header's end: its bar holds only the way on. */

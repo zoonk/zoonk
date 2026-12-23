@@ -1,7 +1,8 @@
 import "server-only";
 import { issueSignedToken, presignUrl } from "@vercel/blob";
-import { prisma } from "@zoonk/db";
+import { type TransactionClient, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
+import { reportFailure } from "@zoonk/utils/logger";
 import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
 import {
   getSourceUploadFolder,
@@ -18,6 +19,8 @@ import { type BrandRefusal, getBrandEditor } from "../_utils/brand-actor";
 import { publishBrandChanges } from "../changes/publish-brand-changes";
 import { toDocumentAddress } from "./_utils/document-address";
 import { DOCUMENT_USES, documentAddressSchema, documentFileSchema } from "./contract";
+import { discardUnreadFile } from "./document-file";
+import { NOTHING_UNREAD } from "./document-reading";
 
 const TOKEN_LIFETIME_MS = 900_000;
 const UNREGISTERED_UPLOAD_DAYS = 1;
@@ -99,6 +102,25 @@ export async function createDocumentUpload({
   };
 }
 
+/** The file that waits to replace the document's, unless a run is reading it, which deletes it itself. */
+async function lockWaitingFile(
+  tx: TransactionClient,
+  { documentId, organizationId }: { documentId: string; organizationId: string },
+): Promise<string | null> {
+  await tx.$queryRaw`
+    SELECT id FROM brand_documents
+    WHERE id = ${documentId}::uuid AND organization_id = ${organizationId}::uuid
+    FOR UPDATE
+  `;
+
+  const document = await tx.brandDocument.findFirst({
+    select: { replacementUrl: true },
+    where: { id: documentId, organizationId, runId: null },
+  });
+
+  return document?.replacementUrl ?? null;
+}
+
 /**
  * Adds a file, or a newer one that takes the place of `documentId`'s once it's read whole. It's read
  * in the background, and who it's for can't change afterwards, since its lessons were written for
@@ -133,11 +155,16 @@ export async function addDocumentFile({
     return { status: "invalid" };
   }
 
-  const documentId = await prisma.$transaction(async (tx) => {
+  const { documentId, passedOver } = await prisma.$transaction(async (tx) => {
+    const waiting = replaced
+      ? await lockWaitingFile(tx, { documentId: replaced, organizationId })
+      : null;
+
     if (replaced) {
       const { count } = await tx.brandDocument.updateMany({
         // A reading still going on is of an older file, so it no longer holds the document.
         data: {
+          ...NOTHING_UNREAD,
           problem: null,
           replacementTitle: fileName,
           replacementUrl: pathname,
@@ -148,7 +175,7 @@ export async function addDocumentFile({
       });
 
       if (count === 0) {
-        return null;
+        return { documentId: null, passedOver: null };
       }
     }
 
@@ -170,8 +197,18 @@ export async function addDocumentFile({
       userId,
     });
 
-    return created.id;
+    return { documentId: created.id, passedOver: waiting };
   });
+
+  if (documentId && passedOver) {
+    const { error } = await safeAsync(() =>
+      discardUnreadFile({ documentId, pathname: passedOver }),
+    );
+
+    if (error) {
+      reportFailure("A company's private file stayed after a newer one replaced it", { error });
+    }
+  }
 
   return documentId ? { documentId, status: "added" } : { status: "notFound" };
 }

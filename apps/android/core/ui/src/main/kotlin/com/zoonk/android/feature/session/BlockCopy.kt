@@ -20,8 +20,6 @@ import com.zoonk.api.models.StudyCheckpointMockUnitCall
 
 /** A checkpoint's facts whichever of its two shapes the API sent (with or without a mock's identity). */
 private class Checkpoint(
-    val weekly: Boolean,
-    val trickster: Boolean,
     val mock: Boolean,
     val rematch: Boolean,
     val call: Boolean,
@@ -32,23 +30,17 @@ private val StudyBlock.checkpointFacts: Checkpoint?
     get() =
         when (val checkpoint = checkpoint) {
             is StudyCheckpoint.StudyCheckpointMockValue -> {
-                with(
-                    checkpoint.value,
-                ) { Checkpoint(kind.value == WEEKLY, weeklyActivity?.value == "trickster", mock, rematch, call, unitCall) }
+                with(checkpoint.value) { Checkpoint(mock, rematch, call, unitCall) }
             }
 
             is StudyCheckpoint.StudyCheckpointLessonValue -> {
-                with(
-                    checkpoint.value,
-                ) { Checkpoint(kind.value == WEEKLY, weeklyActivity?.value == "trickster", mock, rematch, call, unitCall) }
+                with(checkpoint.value) { Checkpoint(mock, rematch, call, unitCall) }
             }
 
             null -> {
                 null
             }
         }
-
-private const val WEEKLY = "weekly"
 
 /**
  * A day's mistakes block whose questions were all fixed elsewhere before it opened: it still opens,
@@ -61,9 +53,6 @@ private val StudyBlock.alreadyFixed: Boolean
             status != StudyBlock.Status.SKIPPED &&
             questions == 0L
 
-private val StudyBlock.hasCapsules: Boolean
-    get() = kind == StudyBlock.Kind.REVIEW && capsules.isNotEmpty()
-
 /** A block's name, as its own screen heads it. */
 @Composable
 fun blockTitle(block: StudyBlock): String {
@@ -71,24 +60,14 @@ fun blockTitle(block: StudyBlock): String {
     val unitCall = checkpoint?.unitCall
 
     return when {
-        block.maps != null -> {
-            stringResource(R.string.navigation_mind_maps)
-        }
-
         checkpoint != null -> {
             when {
-                checkpoint.weekly && checkpoint.mock -> stringResource(R.string.session_block_mock_exam)
+                checkpoint.mock -> stringResource(R.string.session_block_mock_exam)
                 unitCall != null -> unitCallName(unitCall.characterName, unitCall.scenarioTitle).title
-                checkpoint.weekly && checkpoint.call -> stringResource(R.string.session_block_conversation)
                 checkpoint.call -> stringResource(R.string.session_block_call)
-                checkpoint.weekly && !checkpoint.trickster -> stringResource(R.string.checkpoint_weekly)
                 checkpoint.rematch -> stringResource(R.string.session_block_rematch)
                 else -> stringResource(R.string.checkpoint_trickster)
             }
-        }
-
-        block.kind == StudyBlock.Kind.REVIEW && !block.hasCapsules -> {
-            stringResource(R.string.session_block_what_you_know)
         }
 
         block.kind == StudyBlock.Kind.REVIEW -> {
@@ -112,10 +91,6 @@ fun blockTitle(block: StudyBlock): String {
 
         block.screen == StudyBlock.Screen.MISTAKES_PRACTICE -> {
             pluralStringResource(R.plurals.session_block_fix_mistakes, block.questions.toInt(), block.questions.toInt())
-        }
-
-        block.screen == StudyBlock.Screen.PATTERN -> {
-            stringResource(R.string.session_block_practice_pattern, block.title.orEmpty())
         }
 
         block.fullReview -> {

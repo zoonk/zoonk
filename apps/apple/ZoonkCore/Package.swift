@@ -28,7 +28,10 @@ let package = Package(
     .target(
       name: "ZoonkCore",
       dependencies: ["ZoonkWire"],
-      resources: [.copy("Activities/map-regions.json")],
+      resources: [
+        .copy("Activities/map-regions.json"),
+        .copy("Listening/note-weights.json"),
+      ],
       swiftSettings: sharedSwiftSettings
     ),
     .testTarget(

@@ -3,6 +3,7 @@
 import { passkeyAssertionSchema } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { approveBrandAction } from "@zoonk/core/brands/approvals/brand-action-approval";
 import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
+import { type Unchecked } from "@zoonk/utils/unchecked";
 import { z } from "zod";
 import { type ApprovalResult } from "../_components/approval-result";
 
@@ -13,7 +14,7 @@ export type RequestTarget = z.infer<typeof targetSchema>;
 const inputSchema = z.object({ approval: passkeyAssertionSchema.optional(), target: targetSchema });
 
 export async function approveRequestAction(
-  input: z.input<typeof inputSchema>,
+  input: Unchecked<z.input<typeof inputSchema>>,
 ): Promise<ApprovalResult> {
   const parsed = inputSchema.safeParse(input);
 

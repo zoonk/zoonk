@@ -107,8 +107,6 @@ export type AnswerOutcome =
     }
   | { status: "failed" | "refused" };
 
-export type WaitlistOutcome = "failed" | "joined" | "signInRequired";
-
 export type AttachedSource = { id: string; readStatus: SourceReadStatus; title: string };
 
 /** The material a goal is sent with; the draft keeps it from then on. */
@@ -226,7 +224,6 @@ export type OnboardingActions = {
   finishPlacement: (input: { fromScratch: boolean; goalId: string }) => Promise<boolean>;
   focusTest: (goalId: string) => FocusTestActions;
   getPlan: (goalId: string) => Promise<PlanOutcome>;
-  joinWaitlist: (input: { instrument: string; language: string }) => Promise<WaitlistOutcome>;
   languagePlanTest: (goalId: string) => LanguagePlanTestActions;
   placementTest: (goalId: string) => PlacementTestActions;
   askMaterial: (input: {

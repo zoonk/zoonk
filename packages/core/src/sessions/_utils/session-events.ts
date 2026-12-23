@@ -5,7 +5,7 @@ import { type AnalyticsEvent } from "../../analytics/events";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
 import { type CheckpointOutcome } from "../../checkpoints/_utils/checkpoint-outcome";
 import { type BlockPayload } from "../block-payload";
-import { getHyperdriveLevel, scoreAnswers } from "../brain-power";
+import { getHyperdriveLevel, isTricksterDuel, scoreAnswers } from "../brain-power";
 import { trackCapsulesOpened } from "./capsule-events";
 import { type SessionAnswer, loadSessionAnswers } from "./session-answers";
 import { type QuestionBlockSettlement } from "./settle-question-block";
@@ -51,40 +51,18 @@ function trackCheckpointCompleted({
   checkpoint: CheckpointOutcome | null;
   session: SessionRef;
 }): void {
-  if (!checkpoint) {
-    return;
-  }
-
-  if (checkpoint.weeklyActivity === "trickster") {
-    trackSessionEvent({
-      event: {
-        name: "Weekly Trickster Finished",
-        properties: {
-          correct: checkpoint.correct,
-          passed: checkpoint.passed,
-          questions: checkpoint.total,
-        },
-      },
-      session,
-    });
-
+  if (!checkpoint || !isTricksterDuel(checkpoint)) {
     return;
   }
 
   trackSessionEvent({
-    event:
-      checkpoint.kind === "weekly"
-        ? {
-            name: "Big Challenge Finished",
-            properties: { correct: checkpoint.correct, questions: checkpoint.total },
-          }
-        : {
-            name: "Boss Finished",
-            properties: {
-              boss: checkpoint.kind === "finalBoss" ? "final" : "stage",
-              passed: checkpoint.passed,
-            },
-          },
+    event: {
+      name: "Boss Finished",
+      properties: {
+        boss: checkpoint.kind === "finalBoss" ? "final" : "stage",
+        passed: checkpoint.passed,
+      },
+    },
     session,
   });
 }
@@ -147,10 +125,7 @@ export function trackQuestionBlockCompleted({
 }): void {
   trackBlockCompleted({ block, seconds: settlement.seconds, session });
 
-  trackCheckpointCompleted({
-    checkpoint: payload.checkpoint?.mock ? null : settlement.checkpoint,
-    session,
-  });
+  trackCheckpointCompleted({ checkpoint: settlement.checkpoint, session });
 
   if (block.kind === "review") {
     trackCapsulesOpened({ answers: settlement.answers, payload, session });

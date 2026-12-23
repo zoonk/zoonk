@@ -4,6 +4,9 @@
   "type": "module",
   "exports": {
     "./activities/formula-model/formula-model-explore": "./src/activities/formula-model/formula-model-explore.tsx",
+    "./activities/play/play-block": "./src/activities/play/play-block.tsx",
+    "./activities/play/play-picture": "./src/activities/play/play-picture.tsx",
+    "./activities/play/tuned-on-device": "./src/activities/play/tuned-on-device.ts",
     "./lesson/can-say-it": "./src/lesson/can-say-it.ts",
     "./lesson/lesson-player-context": "./src/lesson/lesson-player-context.tsx",
     "./lesson/lesson-player-provider": "./src/lesson/lesson-player-provider.tsx",
@@ -13,7 +16,6 @@
     "./lesson/say-it-step": "./src/lesson/say-it-step.tsx",
     "./messages": "./src/messages.ts",
     "./messages/*.po": "./messages/*.po",
-    "./mind-maps/map-review": "./src/mind-maps/map-review.tsx",
     "./mind-maps/mind-map-deck": "./src/mind-maps/mind-map-deck.ts",
     "./mind-maps/mind-map-reader": "./src/mind-maps/mind-map-reader.tsx",
     "./preview/activity-answers": "./src/preview/activity-answers.ts",
@@ -39,9 +41,8 @@
     "./questions/tutor-suggestion-words": "./src/questions/tutor-suggestion-words.ts"
   },
   "scripts": {
-    "i18n:extract": "eloqnt extract",
     "i18n:lint": "eloqnt lint --strict",
-    "i18n": "translate-aligned --prepare i18n:extract",
+    "i18n": "translate-aligned",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsrs --noEmit"

@@ -4,7 +4,6 @@ import { generateLessonImage } from "@zoonk/ai/tasks/images/lesson-image";
 import { prisma } from "@zoonk/db";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { dataTableFixture, lessonDataTableFixture } from "@zoonk/testing/fixtures/data-tables";
-import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
 import {
   answerExplanationFixture,
@@ -900,15 +899,6 @@ describe("publishing one reviewed lesson screen version", () => {
     const skill = await skillFixture();
     await prisma.lessonSkill.create({ data: { lessonId: lesson.id, skillId: skill.id } });
 
-    const user = await userFixture();
-    const goal = await goalFixture({ userId: user.id });
-    const plan = await planFixture({ goalId: goal.id, sourceSkillIds: [skill.id] });
-
-    const version = async () => {
-      const currentPlan = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
-      return currentPlan.sourceVersion;
-    };
-
     const numeric = writtenTemperatureLesson().screens.find(
       (screen) => screen.kind === "mathCheck",
     );
@@ -940,8 +930,6 @@ describe("publishing one reviewed lesson screen version", () => {
       kind: "check",
     });
 
-    await expect(version()).resolves.toBe(plan.sourceVersion + 1);
-
     const inverse = await revertInAdmin({ fixId: fix.id, reason: "Restore the original practice" });
 
     if (inverse.status !== "proposed") {
@@ -951,8 +939,6 @@ describe("publishing one reviewed lesson screen version", () => {
     await expect(approve({ fixId: inverse.fix.id, key })).resolves.toMatchObject({
       fix: { status: "applied" },
     });
-
-    await expect(version()).resolves.toBe(plan.sourceVersion + 2);
   });
 
   it("finishes the old version when its only graded screen was excused before any answer was saved", async () => {

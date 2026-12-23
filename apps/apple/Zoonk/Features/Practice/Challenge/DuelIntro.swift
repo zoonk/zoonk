@@ -1,14 +1,11 @@
 import SwiftUI
 
 extension Components.Schemas.Challenge {
-  /// A stage's fight or the week's, as main's `useIsDuelIntro`: a call has its own intro.
-  var isDuelIntro: Bool {
-    call == nil && (kind != .weekly || weeklyActivity == .trickster)
-  }
+  /// A call has its own intro.
+  var isDuelIntro: Bool { call == nil }
 }
 
-/// A weekly bout and a stage's fight are one screen, told apart by the plates and the prize. His
-/// theme plays once, for the press that opened a fight the learner can start.
+/// His theme plays once, for the press that opened a fight the learner can start.
 struct DuelIntroStage: View {
   let challenge: Components.Schemas.Challenge
   let soundsEnabled: Bool
@@ -25,7 +22,7 @@ struct DuelIntroStage: View {
         : LocalizedStringResource(
           "Beat the Trickster", table: "Practice", comment: "[label] Title of a Trickster duel."),
       kicker: challenge.rematch && !won
-        ? Text("Rematch", tableName: "Practice", comment: "Over a challenge's second go") : nil
+        ? Text("Rematch", tableName: "Practice", comment: "Over a fight's second go") : nil
     ) {
       him
         .frame(width: DuelArtSize.object, height: DuelArtSize.object)

@@ -79,16 +79,19 @@ function isHalfOfSkillsStudied({
 /**
  * Every lesson studied or known, at least half of its skills' lessons studied, and the fights of
  * their stages won, or left out by a test that found the stage known. A skipped lesson and a lost
- * fight aren't done, and a stage whose fight isn't on the path has no result to count. An exam's
+ * fight aren't done, and a stage whose fight isn't on the path has no result to count, except on a
+ * path without fights, such as an instrument's, which its lessons alone certify. An exam's
  * mocks and reviews rehearse the exam rather than teach, so they never count.
  */
 function isUnitDone({
   fights,
   halfStudied,
+  hasFights,
   learn,
 }: {
   fights: readonly CertifiableItem[];
   halfStudied: boolean;
+  hasFights: boolean;
   learn: readonly CertifiableItem[];
 }): boolean {
   const fought = new Set(fights.map((item) => item.stage));
@@ -96,7 +99,7 @@ function isUnitDone({
   return (
     learn.length > 0 &&
     halfStudied &&
-    learn.every((item) => item.stage === null || fought.has(item.stage)) &&
+    (!hasFights || learn.every((item) => item.stage === null || fought.has(item.stage))) &&
     [...learn, ...fights].every((item) => isWorkFinished(item.status))
   );
 }
@@ -137,6 +140,7 @@ function holdsWholeLevel({
  */
 export function listCertificateUnits({
   goal,
+  hasFights = true,
   heldKeys,
   items,
   levelChapters,
@@ -146,6 +150,8 @@ export function listCertificateUnits({
   skillLevels,
 }: {
   goal: Pick<Goal, "id" | "kind">;
+  /** Whether the path's stages end in a fight. */
+  hasFights?: boolean;
   heldKeys: ReadonlySet<string>;
   items: readonly CertifiableItem[];
   levelChapters: readonly LevelChapter[];
@@ -187,6 +193,7 @@ export function listCertificateUnits({
                 ),
               ),
             }),
+            hasFights,
             learn: unitLearn,
           });
 
@@ -218,6 +225,7 @@ export function listCertificateUnits({
           scope,
           skillIds: new Set(scope.keptSkills.map((skill) => skill.skillId)),
         }),
+        hasFights,
         learn,
       }),
     items: [...learn, ...fights],
