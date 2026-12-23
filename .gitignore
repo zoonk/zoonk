@@ -77,6 +77,13 @@ yarn-error.log*
 .vitest-attachments
 __screenshots__
 
+# Python
+__pycache__/
+
+# What a run makes beside an explainer's example
+scripts/marketing/explainer/examples/*/audio/
+scripts/marketing/explainer/examples/*/work/
+
 # VSCode
 tasks.json
 i18n.cache

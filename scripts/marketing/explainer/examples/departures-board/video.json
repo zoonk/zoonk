@@ -1,0 +1,50 @@
+{
+  "lang": "en-US",
+  "style": "departures-board",
+  "voice": {
+    "model": "google/gemini-3.8-flash-tts",
+    "name": "Charon",
+    "instructions": "American narrator in his thirties, native American English, neutral accent. Talks like a YouTuber telling a friend a trick that saved him while traveling: lively, warm, quick, about 185 words per minute, with vivid emphasis and very short pauses between sentences. Never dragging, never an announcer voice. Zoonk is said \"zoonk\", like zoo plus nk."
+  },
+  "speakers": {
+    "station": {
+      "name": "Aoede",
+      "lang": "en-US",
+      "phone": true,
+      "instructions": "A woman making a live announcement over the loudspeakers of a busy train station in Boston. Native American English, brisk and matter-of-fact, very quick, about 215 words per minute, running words together the way people do in real life."
+    }
+  },
+  "music": {
+    "model": "elevenlabs/music-v2.5",
+    "bpm": 122,
+    "seconds": 100,
+    "prompt": "Instrumental, exactly 122 BPM, 4/4. Travel-day funk: tight muted guitar, bouncy bass, crisp dry drums with rimshots, short Rhodes stabs and a two-note airport chime that returns as a hook. Leaves room for a narrator. Steady energy from the first beat to the last. No vocals, no fade."
+  },
+  "leads": { "listen": 0.4 },
+  "lines": [
+    { "id": "a1", "scene": "listen", "say": "You're at the station. Listen.", "pause": 0.3 },
+    {
+      "id": "a2",
+      "scene": "listen",
+      "speaker": "station",
+      "say": "The five fifteen to Portland now leaves from track nine.",
+      "caption": "The 5:15 to Portland now leaves from track 9.",
+      "pause": 0.4
+    },
+    {
+      "id": "b1",
+      "scene": "missed",
+      "say": "Which piece did you miss? The time, the city, or the track?",
+      "pause": 1.8
+    },
+    { "id": "c1", "scene": "replay", "say": "Now you know what to listen for.", "pause": 0.3 },
+    { "id": "c2", "scene": "replay", "again": "a2", "pause": 0.4 },
+    {
+      "id": "c3",
+      "scene": "replay",
+      "say": "Five fifteen, Portland, track nine.",
+      "caption": "5:15, Portland, track 9.",
+      "pause": 1.5
+    }
+  ]
+}
