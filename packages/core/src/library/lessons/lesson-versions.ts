@@ -125,7 +125,7 @@ export async function retireUnaskedQuestions(
   await tx.item.updateMany({ data: { retiredAt: new Date() }, where: { id: { in: ids } } });
 }
 
-/** A version some class still plays stays until its pin ends, however long ago it was replaced. */
+/** A pinned version stays until its pin ends, however long ago it was replaced. */
 export async function deleteRetiredSteps({
   now = new Date(),
 }: { now?: Date } = {}): Promise<number> {

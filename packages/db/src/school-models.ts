@@ -8,7 +8,6 @@ export const SHARED_LIBRARY = "00000000-0000-0000-0000-000000000000";
  * public facts, never a child's name. Every other table with a school is closed to it.
  */
 export const SCHOOL_LOOKUP_MODELS = [
-  "LessonPin",
   "OfficialSchool",
   "School",
   "SchoolAgreement",

@@ -234,19 +234,6 @@ model SchoolDue {
   @@map("school_dues")
 }
 
-/// A lesson's version some class still plays. The lesson is a plain id.
-model LessonPin {
-  lessonId  String   @map("lesson_id") @db.Uuid
-  version   Int
-  until     DateTime
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
-
-  @@id([lessonId, version], name: "lessonVersion")
-  @@index([until])
-  @@map("lesson_pins")
-}
-
 /// Everyone a school knows. A student is only this: no account, so nothing outside the school has them.
 model SchoolPerson {
   id                   String            @id @default(dbgenerated("uuidv7()")) @db.Uuid

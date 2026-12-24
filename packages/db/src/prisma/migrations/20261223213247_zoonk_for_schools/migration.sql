@@ -205,17 +205,6 @@ CREATE TABLE "school_dues" (
 );
 
 -- CreateTable
-CREATE TABLE "lesson_pins" (
-    "lesson_id" UUID NOT NULL,
-    "version" INTEGER NOT NULL,
-    "until" TIMESTAMP(3) NOT NULL,
-    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updated_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
-    CONSTRAINT "lesson_pins_pkey" PRIMARY KEY ("lesson_id","version")
-);
-
--- CreateTable
 CREATE TABLE "school_people" (
     "id" UUID NOT NULL DEFAULT uuidv7(),
     "school_id" UUID NOT NULL DEFAULT (current_setting('app.school_id'::text))::uuid,
@@ -914,9 +903,6 @@ CREATE INDEX "school_dues_due_at_idx" ON "school_dues"("due_at");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "school_dues_school_id_kind_row_id_key" ON "school_dues"("school_id", "kind", "row_id");
-
--- CreateIndex
-CREATE INDEX "lesson_pins_until_idx" ON "lesson_pins"("until");
 
 -- CreateIndex
 CREATE INDEX "school_people_school_id_search_name_idx" ON "school_people"("school_id", "search_name");
