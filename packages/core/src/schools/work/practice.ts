@@ -90,6 +90,7 @@ export const seePractice = defineSchoolRead({
         };
       }),
       signed: await readSignedQuestions({
+        classSubjectId: practice.classSubjectId,
         db,
         personId: actor.personId,
         questions: practice.asked.map(({ question }) => question),

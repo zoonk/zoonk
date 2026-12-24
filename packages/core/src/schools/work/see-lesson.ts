@@ -100,7 +100,13 @@ export const seeGivenLesson = defineSchoolRead({
         run: work && (await toGivenRun({ answers, lesson, screens, work })),
         signing:
           (await db.ownLesson.count({ where: { id: lessonId } })) === 0
-            ? await readSigning({ db, language: lesson.language, personId, school })
+            ? await readSigning({
+                classSubjectId: assignment.classSubjectId,
+                db,
+                language: lesson.language,
+                personId,
+                school,
+              })
             : null,
       },
       learnerId: personId,

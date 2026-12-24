@@ -14,6 +14,10 @@ export const signingSchema = z.strictObject({
 export const shownSigningSchema = signingSchema
   .pick({ name: true, translator: true })
   .extend({
+    /** Whose words are on the page, for whoever turns it on there. */
+    classSubjectId: uuidSchema(),
+    /** Known only once it's on: in mathematics "um quarto" is a number, and elsewhere a room. */
+    isMath: z.boolean(),
     /** This student turned it on, once, for every lesson and on any device. */
     isOn: z.boolean(),
     personId: uuidSchema(),

@@ -1,3 +1,4 @@
+import { findLetter, toLetterKey } from "../places/level-letters";
 import { type Scale } from "../places/place-schema";
 import { readName } from "../places/read-name";
 import { getPassMark, isMarked, showMark, toNumber } from "../places/scale-values";
@@ -16,6 +17,8 @@ export type ReportCardContent = {
   note: string | null;
   rows: { label: string; values: string[] }[];
   signatures: string[];
+  /** What each habit's letter stands for. */
+  skillKey: { code: string; label: string }[];
   /** Where each official skill has a level: one table, with a heading for each subject. */
   skills: SkillGroup[];
   /** The terms its levels are of, in order. Empty with no skills. */
@@ -208,10 +211,16 @@ function toSkillRows(sheet: Sheet, { terms }: Subject, isOne: (line: Line) => bo
     values: listed.map(({ key }) => {
       const term = terms[key];
       const own = term?.lines.find((one) => one.line === line);
-      const kind = own?.isHabit ? "habit" : "skill";
-      const scale = pickScale({ ...facts, gradeKey: term?.gradeKey ?? "", kind });
+      const value = own?.value ?? null;
+      const gradeKey = term?.gradeKey ?? "";
 
-      return sayMark({ facts, scale, value: own?.value ?? null }).whole;
+      return own?.isHabit
+        ? (findLetter({
+            language: facts.language,
+            scale: pickScale({ ...facts, gradeKey, kind: "habit" }),
+            value,
+          })?.letter ?? NOTHING)
+        : sayMark({ facts, scale: facts.scales[gradeKey] ?? null, value }).whole;
     }),
   }));
 }
@@ -237,6 +246,21 @@ function listSkills(sheet: Sheet, named: { label: string; subject: Subject }[]):
     ...subjects.map(({ label, skills }) => ({ heading: label, rows: skills })),
     { heading: sheet.facts.words.habits, rows: habits },
   ].filter(({ rows }) => rows.length > 0);
+}
+
+/** The levels of the grades these habits were marked in, for whoever only sees a letter. */
+function listSkillKey({ facts, listed }: Sheet, subjects: readonly Subject[]) {
+  const grades = subjects.flatMap(({ terms }) =>
+    listed.flatMap(({ key }) => {
+      const term = terms[key];
+      return term?.lines.some(({ isHabit }) => isHabit) ? [term.gradeKey] : [];
+    }),
+  );
+
+  return toLetterKey(
+    [...new Set(grades)].map((gradeKey) => facts.habitScales[gradeKey] ?? null),
+    facts.language,
+  );
 }
 
 /** What isn't a subject's: attendance, the mark to pass and how the year ended. */
@@ -346,6 +370,7 @@ export function toReportCard({ facts, student, termKey }: Asked): ReportCardCont
     })),
     signatures: [words.principal, words.guardian],
     skillColumns: skills.length > 0 ? listed.map((one) => name(one.name)) : [],
+    skillKey: listSkillKey(sheet, student.subjects),
     skills,
     student: student.name,
   };

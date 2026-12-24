@@ -14,6 +14,7 @@ export type DiaryContent = {
   marks: {
     columns: { title: string; weight: string | null }[];
     comments: { name: string; text: string }[];
+    legend: { code: string; label: string }[];
     rows: { cells: string[]; name: string; number: number | null; result: string }[];
     subject: string;
   }[];
@@ -168,7 +169,7 @@ export function toDiary({
       `${term}, ${yearName}`,
     ],
     legend: toLegend({ document, facts }),
-    marks: document.marks.map(({ classSubjectId, columns, comments, rows }) => {
+    marks: document.marks.map(({ classSubjectId, columns, comments, legend, rows }) => {
       const counted = columns.filter(({ weight }) => weight > 0);
       const areEqual = counted.every(({ weight }) => weight === counted[0]?.weight);
 
@@ -178,6 +179,7 @@ export function toDiary({
           weight: areEqual || weight === 0 ? null : `× ${weight.toLocaleString(language)}`,
         })),
         comments: comments.map(({ name: student, text }) => ({ name: student, text })),
+        legend,
         rows: rows.map(({ cells, name: student, number, result }) => ({
           cells,
           name: student,

@@ -3,39 +3,63 @@ import { type SchoolsDb } from "../access/in-schools";
 import { type SignedQuestions, type Signing } from "../places/signing-schema";
 import { findSignedQuestions, findSigning } from "./find-signing";
 
-type Whose = { db: Pick<SchoolsDb, "schoolPerson">; personId: string };
+const MATH = "math";
 
-async function readChoice({ db, personId }: Whose): Promise<Pick<Signing, "isOn" | "personId">> {
-  const { wantsSigning } = await db.schoolPerson.findUniqueOrThrow({
+type Whose = {
+  classSubjectId: string;
+  db: Pick<SchoolsDb, "classSubject" | "schoolPerson">;
+  personId: string;
+};
+
+/** Read only for a student who has it on, so nobody else waits for it. */
+export async function isInMath({
+  classSubjectId,
+  db,
+}: Pick<Whose, "classSubjectId"> & { db: Pick<SchoolsDb, "classSubject"> }): Promise<boolean> {
+  const subject = await db.classSubject.findUnique({
+    select: { subjectKey: true },
+    where: { id: classSubjectId },
+  });
+
+  return subject?.subjectKey === MATH;
+}
+
+async function readChoice({
+  classSubjectId,
+  db,
+  personId,
+}: Whose): Promise<Omit<Signing, "name" | "translator">> {
+  const { wantsSigning: isOn } = await db.schoolPerson.findUniqueOrThrow({
     select: { wantsSigning: true },
     where: { id: personId },
   });
 
-  return { isOn: wantsSigning, personId };
+  const isMath = isOn && (await isInMath({ classSubjectId, db }));
+  return { classSubjectId, isMath, isOn, personId };
 }
 
 /** What signs a lesson for this student. Nothing of theirs is read where there's no translator. */
 export async function readSigning({
-  db,
-  personId,
-  ...asked
+  language,
+  school,
+  ...whose
 }: Parameters<typeof findSigning>[0] & Whose): Promise<Signing | null> {
-  const signing = findSigning(asked);
-  return signing && { ...signing, ...(await readChoice({ db, personId })) };
+  const signing = findSigning({ language, school });
+  return signing && { ...signing, ...(await readChoice(whose)) };
 }
 
 /** The same for a page of questions. */
 export async function readSignedQuestions({
-  db,
-  personId,
-  ...asked
+  questions,
+  school,
+  ...whose
 }: Parameters<typeof findSignedQuestions>[0] & Whose): Promise<SignedQuestions | null> {
-  const found = findSignedQuestions(asked);
+  const found = findSignedQuestions({ questions, school });
 
   return (
     found && {
       questionIds: found.questionIds,
-      signing: { ...found.signing, ...(await readChoice({ db, personId })) },
+      signing: { ...found.signing, ...(await readChoice(whose)) },
     }
   );
 }

@@ -126,6 +126,7 @@ export const seeTestToTake = defineSchoolRead({
       questions: rules.isFirst ? countFirst(listLevels(test)) : asked.length,
       seesResults: row.resultsAt !== null && row.resultsAt <= now,
       signed: await readSignedQuestions({
+        classSubjectId: row.classSubjectId,
         db,
         personId: actor.personId,
         questions: test.content.questions,

@@ -7,6 +7,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useSigningChoice } from "./signing-choice";
 import { FRAME_NEWS, TRANSLATOR_PAGES } from "./translator-page";
+import { writeFractions } from "./written-fractions";
 
 type News = (typeof FRAME_NEWS)[number];
 
@@ -150,5 +151,10 @@ export function SignWords({
   words: string | null;
 }) {
   const choice = useSigningChoice();
-  return choice?.isOn && <Signer choice={choice} words={words} />;
+
+  return (
+    choice?.isOn && (
+      <Signer choice={choice} words={words && choice.isMath ? writeFractions(words) : words} />
+    )
+  );
 }

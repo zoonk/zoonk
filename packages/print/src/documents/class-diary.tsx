@@ -1,3 +1,4 @@
+import { CodeKey, type Codes } from "../code-key";
 import { type DocumentProps, PrintDocument } from "../print-document";
 import { PrintText } from "../print-text";
 import { type School, SchoolHeader } from "../school-header";
@@ -27,6 +28,8 @@ type Month = {
 type Marks = {
   columns: { title: string; weight: string | null }[];
   comments: { name: string; text: string }[];
+  /** What each habit's letter stands for. */
+  legend: Codes;
   rows: (Named & { cells: string[]; result: string })[];
   subject: string;
 };
@@ -52,7 +55,7 @@ type ClassDiaryProps = DocumentProps & {
   credits: string[];
   details: string[];
   /** What each code in the squares means. */
-  legend: { code: string; label: string }[];
+  legend: Codes;
   marks: Marks[];
   months: Month[];
   school: School;
@@ -277,15 +280,7 @@ export function ClassDiary({
           />
         )),
       )}
-      {legend.length > 0 && (
-        <ul data-slot="facts">
-          {legend.map(({ code, label }) => (
-            <li key={code}>
-              <strong>{code}</strong> <span>{label}</span>
-            </li>
-          ))}
-        </ul>
-      )}
+      <CodeKey codes={legend} />
       {taught.length > 0 && (
         <>
           <h2>{words.taught}</h2>
@@ -299,6 +294,7 @@ export function ClassDiary({
             cutColumns(own.columns.length, MOST_COLUMNS).map((piece) => (
               <MarksTable key={piece.from} marks={own} piece={piece} words={words} />
             ))}
+          <CodeKey codes={own.legend} />
           <Comments comments={own.comments} />
         </div>
       ))}

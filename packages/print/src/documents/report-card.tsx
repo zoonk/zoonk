@@ -1,3 +1,4 @@
+import { CodeKey, type Codes } from "../code-key";
 import { type DocumentProps, PrintDocument } from "../print-document";
 import { type School, SchoolHeader } from "../school-header";
 
@@ -13,6 +14,8 @@ type ReportCardProps = DocumentProps & {
   rows: { label: string; values: string[] }[];
   school: School;
   signatures: string[];
+  /** What each letter in it stands for. */
+  skillKey: Codes;
   /** The terms its skills' levels are of. */
   skillColumns: string[];
   /** Where each official skill has a level: one table, with a heading for each subject. */
@@ -64,6 +67,7 @@ export function ReportCard({
   school,
   signatures,
   skillColumns,
+  skillKey,
   skills,
   student,
   ...document
@@ -105,6 +109,7 @@ export function ReportCard({
         </table>
       )}
       {skills.length > 0 && <Skills columns={skillColumns} groups={skills} />}
+      <CodeKey codes={skillKey} />
       {facts.length > 0 && (
         <ul data-slot="facts">
           {facts.map(({ label, value }) => (
