@@ -16,9 +16,9 @@ const STYLE = `
   figure { margin: 0; }
   figcaption { font-weight: 600; margin-bottom: 4px; }
   img { border: 1px solid #ccc; display: block; }
-  .screen img { width: 240px; }
+  .screen, .screen img { width: 240px; }
   .paint img { height: 200px; }
-  .wide img { width: 500px; }
+  .wide, .wide img { width: 500px; }
 `;
 
 function document(title: string, body: string): string {

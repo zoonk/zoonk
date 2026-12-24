@@ -75,6 +75,16 @@ export function markActions(scope: string): Action[] {
   const taken = new Set<Element>();
   const actions: Action[] = [];
 
+  // One past the last mark, not their count: a press can take marked controls away, and a count
+  // would then name a second control like one still there.
+  let next =
+    Math.max(
+      -1,
+      ...[...document.querySelectorAll<HTMLElement>("[data-zoonk-act]")].map((node) =>
+        Number(node.dataset.zoonkAct),
+      ),
+    ) + 1;
+
   function usable(element: Element) {
     const box = element.getBoundingClientRect();
 
@@ -168,7 +178,8 @@ export function markActions(scope: string): Action[] {
 
       if (!taken.has(element) && usable(element)) {
         taken.add(element);
-        const id = String(document.querySelectorAll("[data-zoonk-act]").length);
+        const id = String(next);
+        next += 1;
 
         if (element instanceof HTMLElement || element instanceof SVGElement) {
           element.dataset.zoonkAct = id;
