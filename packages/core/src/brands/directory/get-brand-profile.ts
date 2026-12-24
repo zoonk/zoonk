@@ -26,7 +26,11 @@ function findBrand({ brandSlug, language }: { brandSlug: string; language: strin
         take: MAX_COURSES,
         where: getProductCourseWhere(language),
       },
-      products: { orderBy: { id: "asc" }, select: { id: true, name: true } },
+      products: {
+        orderBy: { id: "asc" },
+        select: { id: true, name: true },
+        where: { archivedAt: null },
+      },
     },
     where: { kind: "brand", slug: { equals: brandSlug, not: AI_ORG_SLUG } },
   });
@@ -71,7 +75,7 @@ export async function getBrandProfile({
       domain: brand.domain,
       example: page?.example ?? null,
       kind: "company",
-      line: getPageLine(page),
+      line: getPageLine(page, products),
       logo: brand.logo,
       problems: brand.brandProblems,
       question: page?.question ?? null,

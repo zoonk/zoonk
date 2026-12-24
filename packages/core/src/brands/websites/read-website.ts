@@ -211,7 +211,10 @@ export async function findWebsiteProducts({
   });
 }
 
-/** Internal workflow bridge. What was found before and nobody took gives way to what's there now. */
+/**
+ * Internal workflow bridge. What was found before and nobody took gives way to what's there now. It
+ * counts as read from here: a paying company's whole website takes minutes more.
+ */
 export async function saveFindings({
   documentId,
   products,
@@ -222,7 +225,10 @@ export async function saveFindings({
   runId: string;
 }): Promise<void> {
   await prisma.brandDocument.updateMany({
-    data: { findings: products.length > 0 ? { products, revision: runId } : DbNull },
+    data: {
+      findings: products.length > 0 ? { products, revision: runId } : DbNull,
+      readAt: new Date(),
+    },
     where: { archivedAt: null, id: documentId, runId },
   });
 }

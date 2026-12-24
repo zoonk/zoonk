@@ -241,7 +241,9 @@ export async function addDocumentAddress({
     return { documentId: same.id, status: "alreadyAdded", title: same.title };
   }
 
-  if (address.origin === "site" && !(await hasWebsiteSearchLeft(actor.organizationId))) {
+  const isWebsite = address.origin === "site" && parsed.data.use === "product";
+
+  if (isWebsite && !(await hasWebsiteSearchLeft(actor.organizationId))) {
     return { status: "limited" };
   }
 
