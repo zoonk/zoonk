@@ -24,20 +24,27 @@ async function Points({ params }: Pick<Props, "params">) {
   ]);
 
   const open = points.filter(({ state }) => state === "open").length;
+  const isLaw = points.length > 0 && points.every((point) => point.isLaw);
+
+  const lawTitle = t({
+    description: "Over the questions about one law on training.",
+    message: "What the law asks",
+  });
+
+  const documentsTitle =
+    open > 0
+      ? t({
+          description: "Title of what a company's documents say that its course doesn't.",
+          message:
+            "{count, plural, one {# thing in your documents isn’t in the course} other {# things in your documents aren’t in the course}}",
+          values: { count: open },
+        })
+      : t("Everything your documents say is settled");
 
   return (
     <PlaceChildPage
       back={{ href: getDraftPath({ company, trainingId }), label: title }}
-      title={
-        open > 0
-          ? t({
-              description: "Title of what a company's documents say that its course doesn't.",
-              message:
-                "{count, plural, one {# thing in your documents isn’t in the course} other {# things in your documents aren’t in the course}}",
-              values: { count: open },
-            })
-          : t("Everything your documents say is settled")
-      }
+      title={isLaw ? lawTitle : documentsTitle}
     >
       <LeftOut company={company} cost={cost} points={points} trainingId={trainingId} />
     </PlaceChildPage>

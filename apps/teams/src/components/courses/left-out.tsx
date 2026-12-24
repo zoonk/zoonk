@@ -66,7 +66,7 @@ function OpenPoint({
   const refusals = useCourseRefusals();
   const { change, pending } = useChange();
   const [isLeaving, setIsLeaving] = useState(false);
-  const { earlierWords, id, words } = point;
+  const { earlierWords, id, isLaw, words } = point;
   const isGone = words === "";
 
   return (
@@ -83,18 +83,38 @@ function OpenPoint({
         <ListRowDescription>{toPlace(point)}</ListRowDescription>
       </ListRowContent>
       <span className="flex items-center gap-2 self-center py-2">
-        <Button disabled={isBusy || pending} onClick={() => setIsLeaving(true)} variant="outline">
-          {isGone
-            ? t({
-                description:
-                  "The document stopped saying something, and the lesson about it is fine.",
-                message: "Keep the lesson",
-              })
-            : t({
-                description: "Leaves something a document says out of a course, on purpose.",
-                message: "Leave out",
-              })}
-        </Button>
+        {isLaw ? (
+          <Button
+            busy={pending}
+            disabled={isBusy}
+            onClick={() =>
+              change(
+                () => settlePointsAction(company, { as: "taught", pointIds: [id], trainingId }),
+                { refusals },
+              )
+            }
+            variant="outline"
+          >
+            {t({
+              description:
+                "[button] Somebody read a lesson they changed, and it still teaches what the law asks.",
+              message: "It’s still there",
+            })}
+          </Button>
+        ) : (
+          <Button disabled={isBusy || pending} onClick={() => setIsLeaving(true)} variant="outline">
+            {isGone
+              ? t({
+                  description:
+                    "The document stopped saying something, and the lesson about it is fine.",
+                  message: "Keep the lesson",
+                })
+              : t({
+                  description: "Leaves something a document says out of a course, on purpose.",
+                  message: "Leave out",
+                })}
+          </Button>
+        )}
         <Button disabled={isBusy || pending} onClick={onAdd} variant="outline">
           {isGone
             ? t({

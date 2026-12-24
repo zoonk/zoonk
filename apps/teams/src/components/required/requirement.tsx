@@ -212,7 +212,8 @@ export function RequirementView({ company, required, runs }: Shown & { runs: boo
             />
           )
         }
-        asks={card.asks.filter(({ id }) => askIds.includes(id))}
+        // What the company itself does isn't for whoever leads a team.
+        asks={card.asks.filter(({ by, id }) => askIds.includes(id) && (runs || by !== "company"))}
         card={card}
         hasPolicy={part.policy !== null}
         own={required.isOwnCourse ? { untaughtIds: required.untaughtIds } : undefined}

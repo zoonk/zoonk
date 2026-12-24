@@ -120,9 +120,9 @@ function StillOpen({ company, training }: { company: string; training: SeenTrain
               <ListRowTitle className="text-base">
                 {t({
                   description:
-                    "Row that opens what a company's documents say that its new course doesn't.",
+                    "Row that opens what a company's documents say, or a law asks, that its course may not teach.",
                   message:
-                    "{count, plural, one {# thing in your documents isn’t in the course} other {# things in your documents aren’t in the course}}",
+                    "{count, plural, one {# thing may be missing from the course} other {# things may be missing from the course}}",
                   values: { count: left.openPoints },
                 })}
               </ListRowTitle>
