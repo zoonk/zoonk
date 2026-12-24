@@ -2,20 +2,19 @@ import {
   type ChangeCapability,
   type SeeCapability,
 } from "@zoonk/core/schools/access/define-school-capability";
-import { askByLink, changeByLink } from "@zoonk/core/schools/access/run-by-link";
 import { askSchoolNow, changeSchool } from "@zoonk/core/schools/access/run-school-capability";
 import { bookMeeting, seeMeetingTimes } from "@zoonk/core/schools/meetings/book-meeting";
 import { answerMessage } from "@zoonk/core/schools/messages/answer-message";
 import { openMessage, stopMessages } from "@zoonk/core/schools/messages/open-message";
+import { runByMessageLink } from "@zoonk/core/schools/messages/run-by-message-link";
 import { seeMessage } from "@zoonk/core/schools/messages/see-message";
-import { readDeliveryLink } from "@zoonk/core/schools/sessions/delivery-link";
 import { appPostRoute, readJsonBody } from "@zoonk/learner-web/lib/http/app-post-route";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
 const MAX_LINK = 120;
 
-/** What the page a message opens may read and do, each by its capability's own name. */
+/** What a message's page reads and does for whoever is signed in. For a link's holder, core has the list. */
 const READS = new Map<string, SeeCapability<"messages">>([
   [seeMessage.name, seeMessage],
   [seeMeetingTimes.name, seeMeetingTimes],
@@ -45,31 +44,22 @@ export const POST = appPostRoute<{ name: string }>("messagesRoute", async (reque
   }
 
   const { input, key, link } = sent.data;
-  const opened = link ? readDeliveryLink(link, new Date()) : null;
-  const { deliveryId, way } = opened ?? {};
-  // "Stop" is about the phone or address this very link went to.
-  const isStop = name === stopMessages.name;
-  const asked = opened ? { ...input, deliveryId, ...(isStop && { way }) } : input;
+
+  if (link) {
+    return runByMessageLink({ key, link, name, sent: input });
+  }
+
   const read = READS.get(name);
 
   if (read) {
-    const parsed = read.input.safeParse(asked);
-
-    if (!parsed.success) {
-      return { status: link ? "notFound" : "invalid" };
-    }
-
-    return link ? askByLink(link, read, parsed.data) : askSchoolNow(read, parsed.data);
+    const parsed = read.input.safeParse(input);
+    return parsed.success ? askSchoolNow(read, parsed.data) : { status: "invalid" };
   }
 
   const change = CHANGES.get(name);
-  const parsed = change?.input.safeParse(asked);
+  const parsed = change?.input.safeParse(input);
 
-  if (!change || !parsed?.success) {
-    return { status: link && !opened ? "notFound" : "invalid" };
-  }
-
-  return link
-    ? changeByLink(link, change, parsed.data, { key })
-    : changeSchool(change, parsed.data, { key });
+  return change && parsed?.success
+    ? changeSchool(change, parsed.data, { key })
+    : { status: "invalid" };
 });

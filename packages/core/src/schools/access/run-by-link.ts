@@ -15,7 +15,7 @@ import { type Outcome, type SchoolAnswer } from "./school-answer";
 import { readSchoolsAndTheirs } from "./school-facts";
 import { workInSchool } from "./work-in-school";
 
-type LinkAnswer<Data> = SchoolAnswer<Data> | { status: "linkEnded" };
+export type LinkAnswer<Data> = SchoolAnswer<Data> | { status: "linkEnded" };
 
 /**
  * Whoever holds a message's link, whatever session their browser has: they're its person for that message
@@ -69,6 +69,17 @@ async function readLinkReader(
   };
 }
 
+/** Turning messages back on is the one thing left to do at an address that was just stopped from here. */
+function isTurningBackOn({
+  capability,
+  sent,
+}: {
+  capability: Pick<SchoolCapability, "name">;
+  sent: Record<string, unknown>;
+}): boolean {
+  return capability.name === "stopMessages" && sent.stops === false;
+}
+
 async function withLink<Data>(
   link: string,
   run: (reader: SchoolReader) => Promise<Outcome>,
@@ -108,27 +119,28 @@ export function changeByLink<
   sent: z.input<Input>,
   { key }: { key?: string } = {},
 ): Promise<LinkAnswer<z.output<Output>>> {
-  // Turning messages back on is the one thing left to do at an address that was just stopped from here.
-  const isUndo = capability.name === "stopMessages" && sent.stops === false;
+  const isUndo = isTurningBackOn({ capability, sent });
   return withLink(link, (reader) => runChange({ capability, key, reader, sent }), { isUndo });
 }
 
-/**
- * The same for one picked by name.
- * @lintignore The permission test tries every capability there is with a link.
- */
+/** The same for one picked by name. The permission test tries every capability there is with a link. */
 export function runByLink({
   capability,
+  key,
   link,
   sent,
 }: {
   capability: SchoolCapability;
+  key?: string;
   link: string;
-  sent: unknown;
+  sent: Record<string, unknown>;
 }): Promise<LinkAnswer<unknown>> {
-  return withLink(link, (reader) =>
-    capability.action === "change"
-      ? runChange({ capability, reader, sent })
-      : runRead({ capability, reader, sent }),
+  return withLink(
+    link,
+    (reader) =>
+      capability.action === "change"
+        ? runChange({ capability, key, reader, sent })
+        : runRead({ capability, reader, sent }),
+    { isUndo: isTurningBackOn({ capability, sent }) },
   );
 }
