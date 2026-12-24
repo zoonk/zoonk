@@ -108,7 +108,6 @@ export const changeGroupPeople = defineTeamsChange({
 
     const came = coming.filter((move) => !wasIn(move));
     const went = going.filter((move) => wasIn(move));
-    const moved = new Set([...came, ...went].map(({ personId }) => personId));
 
     const toGroups = (moves: readonly { groupId: string }[]) =>
       namesOf(
@@ -116,21 +115,30 @@ export const changeGroupPeople = defineTeamsChange({
         moves.map(({ groupId }) => groupId),
       );
 
+    const toPeople = (moves: readonly { personId: string }[]) => {
+      const ids = [...new Set(moves.map(({ personId }) => personId))];
+      return { people: ids.length, who: ids.length > NAMED ? [] : namesOf(people, ids) };
+    };
+
+    const cameIds = new Set(came.map(({ personId }) => personId));
+    const wentIds = new Set(went.map(({ personId }) => personId));
+
     return {
       aboutId: groupIds.length === 1 ? groupIds[0] : null,
       after: {
+        ...toPeople(came),
         into: toGroups(came),
+        /** Whoever came in somewhere is whoever left somewhere else, so it reads as one move. */
+        isMove: cameIds.size > 0 && cameIds.symmetricDifference(wentIds).size === 0,
         ...(led.length > 0 && {
           leads: namesOf(
             people,
             led.flatMap(({ leads }) => leads),
           ),
         }),
-        people: moved.size,
-        who: moved.size > NAMED ? [] : namesOf(people, [...moved]),
       },
-      before: { outOf: toGroups(went) },
-      output: { people: moved.size },
+      before: { ...toPeople(went), outOf: toGroups(went) },
+      output: { people: cameIds.union(wentIds).size },
     };
   },
   tool: false,

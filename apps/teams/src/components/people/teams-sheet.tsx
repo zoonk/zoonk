@@ -42,6 +42,14 @@ export function TeamsSheet({
   const describe = (teamId: string) => {
     const count = countIn(teamId);
 
+    if (count > 0 && changed.get(teamId) === false) {
+      return t({
+        description: "Under a team somebody just unticked: whoever is in it is taken out of it.",
+        message: "{count, plural, one {# person leaves it} other {# people leave it}}",
+        values: { count },
+      });
+    }
+
     return count > 0 && count < people.length && !changed.has(teamId)
       ? t({
           description: "Under a team: how many of the people somebody picked are in it already.",

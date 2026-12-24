@@ -2,7 +2,7 @@ import "server-only";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getExtracted, getFormatter } from "next-intl/server";
-import { type Said, toNames, toText } from "./history-entry";
+import { type HistoryEntry, type Said, toNames, toText } from "./history-entry";
 
 type Kind =
   | "answerForWhoTheyLead"
@@ -65,6 +65,14 @@ export async function getPeopleWords(locale: SupportedLocale): Promise<Said<Kind
     work: t("what the company has"),
   };
 
+  const toWho = ({ people, who }: HistoryEntry["after"]) => {
+    const names = toNames(who);
+
+    return names.length > 0
+      ? format.list(names)
+      : t("{count, plural, one {# person} other {# people}}", { count: Number(toText(people)) });
+  };
+
   return {
     answerForWhoTheyLead: ({ about, after }) =>
       after.answer === "yes"
@@ -92,33 +100,25 @@ export async function getPeopleWords(locale: SupportedLocale): Promise<Said<Kind
         things: format.list(Object.keys(after).map((key) => fields[key] ?? key)),
       }),
     changeGroupPeople: ({ about, after, before }) => {
-      const names = toNames(after.who);
-
-      const [into, outOf] = [toNames(after.into), toNames(before.outOf)].map((teams) =>
-        teams.length > 0 ? format.list(teams) : null,
-      );
-
-      const who =
-        names.length > 0
-          ? format.list(names)
-          : t("{count, plural, one {# person} other {# people}}", {
-              count: Number(toText(after.people)),
-            });
+      const into = format.list(toNames(after.into));
+      const outOf = format.list(toNames(before.outOf));
+      const [came, went] = [toWho(after), toWho(before)] as const;
 
       if (Array.isArray(after.leads)) {
         return t("changed who leads {team}", { team: about ?? "" });
       }
 
-      if (into && outOf) {
-        return t("moved {who} from {before} to {after}", { after: into, before: outOf, who });
+      if (after.isMove === true) {
+        return t("moved {who} from {before} to {after}", { after: into, before: outOf, who: came });
       }
 
-      if (into) {
-        return t("put {who} in {team}", { team: into, who });
-      }
+      const parts = [
+        into ? t("put {who} in {team}", { team: into, who: came }) : null,
+        outOf ? t("took {who} out of {team}", { team: outOf, who: went }) : null,
+      ].filter((part) => part !== null);
 
-      return outOf
-        ? t("took {who} out of {team}", { team: outOf, who })
+      return parts.length > 0
+        ? format.list(parts)
         : t("changed who’s in {team}", { team: about ?? "" });
     },
     changeLastDay: ({ about, after }) =>

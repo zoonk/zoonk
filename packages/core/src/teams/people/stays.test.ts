@@ -128,6 +128,13 @@ describe("somebody who comes and goes", () => {
       }),
     ).resolves.toStrictEqual({ data: { people: 2 }, status: "ready" });
 
+    const history = await db.teamsHistory.findFirst({ where: { what: "changeGroupPeople" } });
+
+    expect(history).toMatchObject({
+      after: { into: ["Warehouse"], isMove: true, who: ["Nina Park", "Noah Fischer"] },
+      before: { outOf: ["Support"], who: ["Nina Park", "Noah Fischer"] },
+    });
+
     // Nobody else moved, and whoever leads each team still does.
     const others = await db.teamsGroupPerson.findMany({
       where: { personId: { in: [people.leo.id, people.elena.id] } },
