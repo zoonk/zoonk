@@ -3,7 +3,7 @@ import { type ContentPiece } from "@zoonk/db";
 import { findPlanContract } from "../../contracts/find-plans";
 import { type ContentPayment } from "../../library/official-units/claim-writing";
 import { type SchoolFacts } from "../access/school-facts";
-import { ALONE_MONTH_USD, getPlanLimit } from "./content-limits";
+import { ALONE_MONTH_USD, ALONE_TEACHER_USD, getPlanLimit } from "./content-limits";
 
 /** Null while its plan is over: what's owed waits for the next one. */
 export async function findPayment({
@@ -13,7 +13,13 @@ export async function findPayment({
   const { isTrial, name, state, subscriptionId } = plan;
 
   if (name === null) {
-    return { limitUsd: ALONE_MONTH_USD, organizationId: id, payer: "alone", subscriptionId: null };
+    return {
+      limitUsd: ALONE_MONTH_USD,
+      organizationId: id,
+      ownLimitUsd: ALONE_TEACHER_USD,
+      payer: "alone",
+      subscriptionId: null,
+    };
   }
 
   if (state !== "active" || !subscriptionId) {

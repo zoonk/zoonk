@@ -31,6 +31,8 @@ export type AskedTrack = {
 };
 
 const USUAL_MINUTES = 50;
+/** What a class is written for. A double class, or a timetable somebody got wrong, gets the usual one. */
+const WRITTEN_MINUTES = { from: 40, step: 5, until: 60 } as const;
 const HOUR = 60;
 /** Long enough to see when the unit after this one is needed. */
 const DAYS_SEEN = 12;
@@ -40,9 +42,12 @@ function toMinutes(time: string): number {
   return Number(hours) * HOUR + Number(minutes);
 }
 
+/** Everyone gets what's written for the first class that asks, so its length is one many classes have. */
 function getMinutes(meets: unknown): number {
   const [first] = classMeetsSchema.parse(meets);
-  return first ? toMinutes(first.ends) - toMinutes(first.starts) : USUAL_MINUTES;
+  const { from, step, until } = WRITTEN_MINUTES;
+  const lasts = first ? toMinutes(first.ends) - toMinutes(first.starts) : USUAL_MINUTES;
+  return lasts < from || lasts > until ? USUAL_MINUTES : Math.floor(lasts / step) * step;
 }
 
 function listNextDays({

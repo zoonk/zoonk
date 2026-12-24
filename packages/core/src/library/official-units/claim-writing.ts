@@ -15,6 +15,8 @@ export const FORECAST_USD: Record<ContentPiece, number> = { classPlan: 1, lesson
 export type ContentPayment = {
   limitUsd: number;
   organizationId: string;
+  /** The most of a shared pot that goes to one school. */
+  ownLimitUsd?: number;
   payer: Exclude<ContentPayer, "zoonk">;
   subscriptionId: string | null;
 };
@@ -54,21 +56,39 @@ function getPayerWhere({ payment, now }: { now: Date; payment: Payment }) {
     : { subscriptionId: payment.subscriptionId };
 }
 
+type SpentRow = { costUsd: number | null; forecastUsd: number; organizationId: string | null };
+
 /** What was spent, with what's set aside for whatever is still being written. */
-export async function readSpent({
-  db = prisma,
-  ...input
+function sumSpent(rows: readonly SpentRow[]): number {
+  return sumOf(rows.map(({ costUsd, forecastUsd }) => costUsd ?? forecastUsd));
+}
+
+async function isFull({
+  db,
+  forecast,
+  now,
+  payment,
 }: {
-  db?: Pick<TransactionClient, "contentWriting">;
+  db: Pick<TransactionClient, "contentWriting">;
+  forecast: number;
   now: Date;
   payment: Payment;
-}): Promise<number> {
+}): Promise<boolean> {
   const rows = await db.contentWriting.findMany({
-    select: { costUsd: true, forecastUsd: true },
-    where: getPayerWhere(input),
+    select: { costUsd: true, forecastUsd: true, organizationId: true },
+    where: getPayerWhere({ now, payment }),
   });
 
-  return sumOf(rows.map(({ costUsd, forecastUsd }) => costUsd ?? forecastUsd));
+  if (sumSpent(rows) + forecast > payment.limitUsd) {
+    return true;
+  }
+
+  if (payment.payer === "zoonk" || payment.ownLimitUsd === undefined) {
+    return false;
+  }
+
+  const own = rows.filter(({ organizationId }) => organizationId === payment.organizationId);
+  return sumSpent(own) + forecast > payment.ownLimitUsd;
 }
 
 /**
@@ -118,7 +138,7 @@ export async function claimWriting({
 
     const forecast = sumOf(free.map(({ piece }) => FORECAST_USD[piece]));
 
-    if ((await readSpent({ db: tx, now, payment })) + forecast > payment.limitUsd) {
+    if (await isFull({ db: tx, forecast, now, payment })) {
       return { status: "full" };
     }
 

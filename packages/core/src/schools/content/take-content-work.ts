@@ -88,6 +88,15 @@ function getWait({ isBeingWritten, wishes }: { isBeingWritten: boolean; wishes: 
 
 type Payer = { payment: ContentPayment | null; pieces: ContentPiece[] };
 
+/**
+ * What's written is everyone's, so the item says what subject it's of. A class of another subject may plan it
+ * too, and gets the same.
+ */
+function pickSubject({ subjectKeys }: { subjectKeys: string[] }, track: AskedTrack): string {
+  const [first = track.subjectKey] = subjectKeys;
+  return subjectKeys.includes(track.subjectKey) ? track.subjectKey : first;
+}
+
 async function wishForItem({
   now,
   work,
@@ -95,13 +104,16 @@ async function wishForItem({
   now: Date;
   work: TakenWork;
 }): Promise<{ asked: Awaited<ReturnType<typeof readAskedItem>> } & Payer> {
-  const isShared = await readSharedLibrary((db) =>
-    db.curriculumItem.count({ where: { id: work.rowId, schoolId: SHARED_LIBRARY } }),
+  const item = await readSharedLibrary((db) =>
+    db.curriculumItem.findFirst({
+      select: { gradeKeys: true, subjectKeys: true },
+      where: { id: work.rowId, schoolId: SHARED_LIBRARY },
+    }),
   );
 
   // A school's own curriculum is its own: nothing written from it would be everyone's.
   const found =
-    isShared > 0 &&
+    item !== null &&
     (await workInSchool(work.schoolId, async ({ db, school }) => ({
       asked: await readAskedItem({ db, itemId: work.rowId, now, school }),
       school,
@@ -109,7 +121,11 @@ async function wishForItem({
 
   return found
     ? {
-        asked: found.asked,
+        asked: found.asked.flatMap(({ neededOn, track }) =>
+          item.gradeKeys.includes(track.gradeKey)
+            ? [{ neededOn, track: { ...track, subjectKey: pickSubject(item, track) } }]
+            : [],
+        ),
         payment: await findPayment(found.school),
         pieces: listPieces(found.school),
       }

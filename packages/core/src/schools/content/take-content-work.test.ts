@@ -326,6 +326,46 @@ describe("content schools need", () => {
     ).resolves.toStrictEqual({ status: "full" });
   });
 
+  it("leaves the pot to the other teachers once one had their share, and the item says its subject", async () => {
+    const { curriculum, itemIds } = await curriculumOf();
+
+    const school = await makeOneSchool({
+      classes: [{ ...CLASS, subjects: ["math", "science"] }],
+      contract: null,
+    });
+
+    await followCurriculum(school, { curriculum });
+    const classSubjectId = school.subjectId("6A", "science");
+
+    await school.within((db) =>
+      db.classSubject.update({
+        // Five minutes is a mistake in somebody's timetable, and what's written is for everyone.
+        data: {
+          grades: [{ curriculum, grade: "6" }],
+          meets: [{ day: 1, ends: "09:05", starts: "09:00" }],
+        },
+        where: { id: classSubjectId },
+      }),
+    );
+
+    const asked = itemIds.slice(0, 4);
+
+    for (const [index, itemId] of asked.entries()) {
+      // oxlint-disable-next-line no-await-in-loop -- One school's rows, one at a time.
+      await planOn(school, { classSubjectId, day: `2026-10-0${index + 1}`, itemId });
+    }
+
+    const owed = await Promise.all(asked.map((rowId) => owe(school, { kind: "writeItem", rowId })));
+
+    await expect(claimOwedContent({ now: new Date(), owed })).resolves.toHaveLength(3);
+
+    const rows = await readRows(itemIds);
+
+    expect(rows.map(({ minutes, subjectKey }) => ({ minutes, subjectKey }))).toStrictEqual(
+      Array.from({ length: 3 }, () => ({ minutes: 50, subjectKey: "math" })),
+    );
+  });
+
   it("stops waiting for a class once somebody wrote it, or when it's from a school's own curriculum", async () => {
     const { curriculum, itemIds } = await curriculumOf();
     const school = await makeOneSchool({ classes: [CLASS], contract: null });

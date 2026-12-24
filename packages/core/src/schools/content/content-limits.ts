@@ -2,6 +2,8 @@ import { type OrganizationContract } from "@zoonk/db";
 
 /** A month's, for every teacher with no plan together. */
 export const ALONE_MONTH_USD = 25;
+/** The most of it one teacher takes. */
+export const ALONE_TEACHER_USD = 3;
 /** Enough for the first unit of a couple of classes. */
 const TRIAL_USD = 30;
 /** One grade of one subject, which the smallest school needs whole. */
