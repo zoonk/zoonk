@@ -1032,6 +1032,7 @@
     "./schools/absences/announce-absence": "./src/schools/absences/announce-absence.ts",
     "./schools/absences/get-absences": "./src/schools/absences/get-absences.ts",
     "./schools/absences/list-absences": "./src/schools/absences/list-absences.ts",
+    "./schools/absences/look-for-child": "./src/schools/absences/look-for-child.ts",
     "./schools/absences/raise-alarm": "./src/schools/absences/raise-alarm.ts",
     "./schools/absences/tell-absence": "./src/schools/absences/tell-absence.ts",
     "./schools/access/areas": "./src/schools/access/areas.ts",

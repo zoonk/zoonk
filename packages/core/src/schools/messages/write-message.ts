@@ -99,7 +99,7 @@ async function isForOtherLanguages({
 
 /**
  * Writes a message with one copy for each person, and what it takes to get it to them, in the transaction of
- * whatever needs it said. Null when an absence already has its own: there's one for each, whatever runs twice.
+ * whatever needs it said.
  */
 export async function writeMessage({
   db,
@@ -116,18 +116,11 @@ export async function writeMessage({
   message: NewMessage;
   recipients: readonly Recipient[];
   school: SchoolFacts;
-}): Promise<string | null> {
-  const [written] = await db.schoolMessage.createManyAndReturn({
+}): Promise<string> {
+  const { id: messageId } = await db.schoolMessage.create({
     data: { ...message, asks: message.asks ? toJson(message.asks) : undefined },
     select: { id: true },
-    skipDuplicates: true,
   });
-
-  if (!written) {
-    return null;
-  }
-
-  const { id: messageId } = written;
 
   const deliveries = await db.messageDelivery.createManyAndReturn({
     data: recipients.map((recipient) => ({

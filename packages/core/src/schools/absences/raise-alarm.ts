@@ -6,10 +6,10 @@ import { workInSchool } from "../access/work-in-school";
 import { getFullName } from "../day/shown-name";
 import { heldOn } from "../day/their-subjects";
 import { type TakenWork, delaySchoolWork, finishSchoolWork } from "../due/school-due";
-import { toJson } from "../work/to-json";
 import { readStory } from "./absence-story";
+import { addToCase, holdAbsence } from "./hold-absence";
 import { planAlarm } from "./plan-alarm";
-import { ALARM_WORK, WORDS_WORK, holdAbsence } from "./settle-absence";
+import { ALARM_WORK, WORDS_WORK } from "./settle-absence";
 
 export type AlarmTeam = {
   /** Those with no way in here yet, whom nothing of ours reaches. */
@@ -98,11 +98,7 @@ export async function planAlarmToTell({
 
     if (tell.length > 0) {
       const steps = tell.map((personId) => ({ at: now, personId, step: "told" as const }));
-
-      await db.absence.update({
-        data: { story: toJson([...story, ...steps]) },
-        where: { id: rowId },
-      });
+      await addToCase(db, { absence, steps });
     }
 
     await delaySchoolWork(db, { dueAt: nextAt, kind: ALARM_WORK, rowId });
@@ -134,10 +130,7 @@ export async function planWordsToTell({
     const tell = first.length > 0 ? first : others;
     const steps = tell.map(({ id }) => ({ at: now, personId: id, step: "told" as const }));
 
-    await db.absence.update({
-      data: { story: toJson([...readStory(absence.story), ...steps]) },
-      where: { id: rowId },
-    });
+    await addToCase(db, { absence, steps });
 
     return tell;
   });

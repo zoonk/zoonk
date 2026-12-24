@@ -1,0 +1,65 @@
+"use client";
+
+import { showTimeOfDay } from "@/lib/school-clock";
+import { getAnswerFilePath } from "@/lib/school-paths";
+import { type WaitingAbsence } from "@zoonk/core/schools/absences/list-absences";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { useExtracted } from "next-intl";
+
+type Heard = WaitingAbsence["heard"][number];
+
+function useChoiceNames(): Record<NonNullable<Heard["choice"]>, string> {
+  const t = useExtracted();
+
+  return {
+    later: t({ description: "A family said their child comes later.", message: "Coming later" }),
+    other: t({ description: "Why a child won't be at school.", message: "Something else" }),
+    sick: t({ description: "Why a child won't be at school.", message: "Sick" }),
+    unknown: t({
+      description: "What a family tapped when the school asked where their child is.",
+      message: "Didn’t know",
+    }),
+  };
+}
+
+/** What the family said, each time with who and when. */
+export function FamilySaid({ heard, timeZone }: { heard: readonly Heard[]; timeZone: string }) {
+  const t = useExtracted();
+  const locale = useAppLocale();
+  const choices = useChoiceNames();
+
+  return (
+    <ul className="flex flex-col gap-3">
+      {heard.map(({ at, choice, deliveryId, hasVoice, isUnsure, name, step, words }) => (
+        <li className="bg-muted/60 flex flex-col gap-1.5 rounded-xl p-4" key={step}>
+          {choice && <span className="text-base font-medium">{choices[choice]}</span>}
+          {words && <blockquote className="text-base wrap-anywhere">{words}</blockquote>}
+          {hasVoice && deliveryId && (
+            // oxlint-disable-next-line jsx-a11y/media-has-caption -- Somebody hears it because nobody could write it down.
+            <audio
+              aria-label={t("Their voice")}
+              className="w-full max-w-md"
+              controls
+              preload="none"
+              src={getAnswerFilePath(deliveryId, `voice-${step}`)}
+            />
+          )}
+          <span className="text-muted-foreground text-sm">
+            {[
+              name,
+              showTimeOfDay({ at, locale, timeZone }),
+              isUnsure &&
+                t({
+                  description:
+                    "Beside words a family texted while their child was away, when nobody can tell what they're about.",
+                  message: "May be about something else",
+                }),
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}

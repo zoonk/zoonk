@@ -1,9 +1,7 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
-import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
-import { unseal } from "../access/seal";
 import { toDate, toDay } from "../day/day-date";
 import { readAlerts } from "../day/read-alerts";
 import { readClassDays } from "../day/read-class";
@@ -11,9 +9,10 @@ import { shownNameSchema } from "../day/see-class";
 import { getFullName } from "../day/shown-name";
 import { readTheirSubjects } from "../day/their-subjects";
 import { localizedSchema } from "../places/place-schema";
-import { findCode, toMeaning } from "./attendance-codes";
-import { listExpectedStudents } from "./expected-students";
+import { toMeaning } from "./attendance-codes";
+import { inClassOn, listExpectedStudents } from "./expected-students";
 import { type RollSlot, getTaken, listRollSlots } from "./roll-slots";
+import { readStarts } from "./start-codes";
 
 const meaningSchema = z.enum(["excused", "late", "notExpected", "present", "unexcused"]);
 
@@ -27,7 +26,7 @@ const codeSchema = z.object({
 const studentSchema = z.object({
   /** What everyone with them must know, such as an allergy. */
   alerts: z.array(z.string()),
-  /** The code of what they are when it isn't "here". */
+  /** The code of what they are when it isn't "here", or of how they start before anybody said. */
   code: z.string().nullable(),
   enrollmentId: z.string(),
   name: shownNameSchema,
@@ -86,20 +85,6 @@ function pickSlot({
   );
 }
 
-/** Families' words about this day, before or after the class took attendance. */
-async function readTold({ day, db, personIds }: { day: Date; db: SchoolsDb; personIds: string[] }) {
-  const absences = await db.absence.findMany({
-    where: {
-      endsOn: { gte: day },
-      personId: { in: personIds },
-      startsOn: { lte: day },
-      state: { in: ["announced", "explained"] },
-    },
-  });
-
-  return new Map(absences.map((absence) => [absence.personId, absence]));
-}
-
 /** One class's attendance for one day, as it stands or ready to be taken. */
 export const seeRoll = defineSchoolRead({
   area: "attendance",
@@ -137,23 +122,40 @@ export const seeRoll = defineSchoolRead({
         where: { classDaySlot: { classId, day: date, slot: slot.slot } },
       }));
 
+    // Whoever joined today after it was taken is shown too, since only who was shown is counted.
+    const joined =
+      roll && day === today
+        ? await db.enrollment.findMany({
+            select: { id: true },
+            where: inClassOn({ classId, day: date }),
+          })
+        : [];
+
     const students = await listExpectedStudents({
       classId,
       day: date,
       db,
-      expected: roll?.expected ?? null,
+      expected: roll && [...new Set([...roll.expected, ...joined.map(({ id }) => id)])],
       school,
     });
 
     const personIds = students.map(({ personId }) => personId);
     const alerts = await readAlerts({ db, personIds });
-    const told = await readTold({ day: date, db, personIds });
+
+    const startOf = await readStarts({
+      day: date,
+      db,
+      personIds: students.map(({ wholeId }) => wholeId),
+      rules,
+      slot: slot?.slot ?? 1,
+      timeZone: school.timeZone,
+    });
 
     const takenBy =
       roll?.takenById && (await db.schoolPerson.findUnique({ where: { id: roll.takenById } }));
 
     const marks = new Map(roll?.marks.map(({ code, enrollmentId }) => [enrollmentId, code]));
-    const expectedAway = findCode(rules, "excused")?.key ?? null;
+    const counted = new Set(roll?.expected);
     const nameOf = new Map(rules.subjects.map(({ key, name }) => [key, name]));
 
     const toSlot = (one: RollSlot) => ({
@@ -177,13 +179,15 @@ export const seeRoll = defineSchoolRead({
       slot: slot && toSlot(slot),
       slots: slots.map((one) => toSlot(one)),
       students: students.map((student) => {
-        const absence = told.get(student.personId) ?? null;
+        const { code, told } = startOf(student.wholeId);
 
         return {
           ...student,
           alerts: alerts.get(student.personId) ?? [],
-          code: roll ? (marks.get(student.enrollmentId) ?? null) : absence && expectedAway,
-          told: absence && { words: absence.words && unseal(absence.words) },
+          code: counted.has(student.enrollmentId)
+            ? (marks.get(student.enrollmentId) ?? null)
+            : code,
+          told,
         };
       }),
       takenBy: takenBy ? getFullName(takenBy) : null,

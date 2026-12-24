@@ -11,8 +11,6 @@ type Marks = TakeAttendance["marks"];
 export type WaitingRoll = {
   className: string;
   codes: Roll["codes"];
-  /** What this phone said about the same class before, which nobody has to be asked about. */
-  earlier: Marks[];
   here: number;
   input: TakeAttendance;
   key: string;
@@ -23,6 +21,8 @@ export type WaitingRoll = {
   theirs: (Pick<Roll, "revision" | "takenBy"> & { marks: Marks }) | null;
   /** Whether a try didn't get through, so it's only on this phone for now. */
   tried: boolean;
+  /** Saved without them, since they weren't on this screen or somebody is looking for them. */
+  unseen: { enrollmentId: string; name: string }[];
 };
 
 /** What the school just said yes to, for a page still drawn from before. */
@@ -30,7 +30,7 @@ export type SettledRoll = Pick<WaitingRoll, "here" | "of"> &
   Pick<TakeAttendance, "classId" | "day" | "marks" | "slot"> & { revision: number };
 
 type Answer = {
-  data?: Pick<SettledRoll, "here" | "marks" | "of" | "revision">;
+  data?: Pick<SettledRoll, "here" | "marks" | "of" | "revision"> & Pick<WaitingRoll, "unseen">;
   /** What's saved, when somebody else changed the same class. */
   now?: Roll;
   reason?: string;
@@ -82,14 +82,25 @@ async function putRoll(roll: WaitingRoll): Promise<void> {
   }
 }
 
-async function dropRoll({ input, key }: WaitingRoll): Promise<void> {
-  // One said again while the last was on its way stays.
-  if (rolls.waiting.some((roll) => isSameRoll(roll.input, input) && roll.key !== key)) {
+/** Whether it's still the last thing the teacher said about its class. */
+function isLatest({ key }: WaitingRoll): boolean {
+  return rolls.waiting.some((roll) => roll.key === key);
+}
+
+/** An answer to something the teacher has said again since changes nothing. */
+async function replaceRoll(roll: WaitingRoll, next: WaitingRoll): Promise<void> {
+  if (isLatest(roll)) {
+    await putRoll(next);
+  }
+}
+
+async function dropRoll(roll: WaitingRoll): Promise<void> {
+  if (!isLatest(roll)) {
     return;
   }
 
-  show({ waiting: rolls.waiting.filter((roll) => roll.key !== key) });
-  const { error } = await safeAsync(() => forget(getName(input)));
+  show({ waiting: rolls.waiting.filter(({ key }) => key !== roll.key) });
+  const { error } = await safeAsync(() => forget(getName(roll.input)));
 
   if (error) {
     logWarning("Attendance that's been sent stays on this phone until it expires:", error);
@@ -119,43 +130,8 @@ export async function loadWaitingRolls(personIds: readonly string[]): Promise<vo
   });
 }
 
-function toKey(marks: Marks): string {
-  return JSON.stringify(
-    marks.map(({ code, enrollmentId }) => `${enrollmentId}:${code}`).toSorted(),
-  );
-}
-
 export function listMarks({ students }: Pick<Roll, "students">): Marks {
   return students.flatMap(({ code, enrollmentId }) => (code ? [{ code, enrollmentId }] : []));
-}
-
-/** On top of what's saved now, as a new change of its own. */
-function sayAgain(roll: WaitingRoll, marks: Marks): WaitingRoll {
-  const { theirs } = roll;
-
-  return {
-    ...roll,
-    earlier: [...roll.earlier, roll.input.marks],
-    input: {
-      ...roll.input,
-      marks,
-      seen: theirs ? { marks: theirs.marks, revision: theirs.revision } : roll.input.seen,
-    },
-    key: crypto.randomUUID(),
-    theirs: null,
-  };
-}
-
-/**
- * Someone changed the same class meanwhile. What this same phone said earlier isn't someone else's word,
- * so only a real disagreement stops here and asks.
- */
-async function meetTheirs(roll: WaitingRoll, saved: Roll): Promise<void> {
-  const marks = listMarks(saved);
-  const next = { ...roll, theirs: { marks, revision: saved.revision, takenBy: saved.takenBy } };
-  const isOwn = roll.earlier.some((mine) => toKey(mine) === toKey(marks));
-
-  await putRoll(isOwn ? sayAgain(next, roll.input.marks) : next);
 }
 
 /** What the school did with one: nothing yet when it never got there. */
@@ -166,16 +142,18 @@ async function sendRoll(roll: WaitingRoll): Promise<"done" | "refused" | "waitin
   });
 
   if (!answer || answer.status === "signedOut") {
-    if (rolls.waiting.includes(roll)) {
-      await putRoll({ ...roll, tried: true });
-    }
-
+    await replaceRoll(roll, { ...roll, tried: true });
     return "waiting";
   }
 
   if (answer.status === "refused" && answer.reason === "changed") {
     if (answer.now) {
-      await meetTheirs(roll, answer.now);
+      const { revision, students, takenBy } = answer.now;
+
+      await replaceRoll(roll, {
+        ...roll,
+        theirs: { marks: listMarks({ students }), revision, takenBy },
+      });
     }
 
     return "waiting";
@@ -188,7 +166,8 @@ async function sendRoll(roll: WaitingRoll): Promise<"done" | "refused" | "waitin
   }
 
   if (answer.status === "ready" && answer.data) {
-    const { classId, day, slot } = roll.input;
+    const { classId, day, seen, slot } = roll.input;
+    const { marks, revision, unseen } = answer.data;
 
     show({
       settled: [
@@ -196,6 +175,18 @@ async function sendRoll(roll: WaitingRoll): Promise<"done" | "refused" | "waitin
         { ...answer.data, classId, day, slot },
       ],
     });
+
+    if (unseen.length > 0) {
+      await replaceRoll(roll, {
+        ...roll,
+        input: { ...roll.input, earlier: [], marks, seen: { ...seen, marks, revision } },
+        key: crypto.randomUUID(),
+        tried: false,
+        unseen,
+      });
+
+      return "done";
+    }
   }
 
   await dropRoll(roll);
@@ -213,7 +204,7 @@ export async function sendWaitingRolls(): Promise<string[]> {
 
     for (const roll of rolls.waiting) {
       // What was drawn from the list may have been said again since.
-      if (roll.theirs === null && rolls.waiting.includes(roll)) {
+      if (roll.theirs === null && roll.unseen.length === 0 && isLatest(roll)) {
         // oxlint-disable-next-line no-await-in-loop -- A slow line carries one at a time.
         const outcome = await sendRoll(roll);
 
@@ -233,16 +224,39 @@ export async function saveRoll(roll: WaitingRoll): Promise<string[]> {
 
   await putRoll(
     before
-      ? { ...roll, earlier: [...before.earlier, before.input.marks], tried: before.tried }
+      ? {
+          ...roll,
+          input: { ...roll.input, earlier: [...(before.input.earlier ?? []), before.key] },
+          tried: before.tried,
+        }
       : roll,
   );
 
   return sendWaitingRolls();
 }
 
-/** The person's answer to a disagreement, sent as their last word on what's saved now. */
-export async function answerTheirs(roll: WaitingRoll, marks: Marks): Promise<string[]> {
-  await putRoll(sayAgain(roll, marks));
+/** What the teacher says to a question of ours, on top of what's saved now. */
+export async function answerRoll(roll: WaitingRoll, marks: Marks): Promise<string[]> {
+  const { input, theirs, unseen } = roll;
+  const { seen } = input;
+
+  await putRoll({
+    ...roll,
+    input: {
+      ...input,
+      earlier: [],
+      marks,
+      seen: {
+        ...seen,
+        ...(theirs && { marks: theirs.marks, revision: theirs.revision }),
+        students: [...seen.students, ...unseen.map(({ enrollmentId }) => enrollmentId)],
+      },
+    },
+    key: crypto.randomUUID(),
+    theirs: null,
+    unseen: [],
+  });
+
   return sendWaitingRolls();
 }
 
