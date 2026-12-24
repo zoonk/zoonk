@@ -20,6 +20,7 @@ const familyWordsSchema = z.object({
   /** They heard the child is at school, and that was wrong. */
   awayAgain: z.string().includes("{child}"),
   awayOn: z.string().includes("{child}").includes("{day}"),
+  /** Only once somebody at school said they are. */
   calling: z.string(),
   code: z.string(),
   codeEnds: z.string(),
@@ -34,9 +35,13 @@ const familyWordsSchema = z.object({
   report: z.string().includes("{child}"),
   sick: z.string(),
   signed: z.string(),
+  /** In place of any other name, where a voice of ours reads it. */
+  someone: z.string(),
   stop: z.string(),
   thanks: z.string(),
   unknown: z.string(),
+  /** They didn't know, so the school does now, and nobody there said they're calling yet. */
+  waitForCall: z.string(),
   what: z.string(),
   /** Back to a phone whose answer could be to more than one message, above a link to each. */
   which: z.string(),
@@ -46,7 +51,7 @@ const familyWordsSchema = z.object({
   /** The same once it was put right. */
   yearAgain: z.string().includes("{child}"),
   yes: z.string(),
-  /** In place of the name, where a voice of ours reads it: no name leaves the school. */
+  /** In place of their child's name, where a voice of ours reads it: no name leaves the school. */
   yourChild: z.string(),
 });
 export type FamilyWords = z.output<typeof familyWordsSchema>;
