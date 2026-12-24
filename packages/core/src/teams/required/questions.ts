@@ -23,6 +23,7 @@ const wordsSchema = z.string().trim().min(1).max(MAX_WORDS);
  */
 export const askAboutTraining = defineOwnChange({
   input: z.strictObject({
+    noteId: uuidSchema(),
     showsName: z.boolean(),
     toId: uuidSchema(),
     trainingId: uuidSchema(),
@@ -30,7 +31,7 @@ export const askAboutTraining = defineOwnChange({
   }),
   name: "askAboutTraining",
   output: z.object({ answerBy: z.iso.date(), id: uuidSchema() }),
-  run: async ({ actor, db, now, tx }, { showsName, toId, trainingId, words }) => {
+  run: async ({ actor, db, now, tx }, { noteId, showsName, toId, trainingId, words }) => {
     const [company, training] = await Promise.all([
       db.teamsCompany.findFirst(),
       db.teamsTraining.findFirst({ where: { id: trainingId } }),
@@ -48,12 +49,16 @@ export const askAboutTraining = defineOwnChange({
 
     const answerBy = addDays(getCompanyDay(company, now), DAYS_TO_ANSWER);
 
-    const note = await db.teamsNote.create({
-      data: { answerBy, kind: "question", showsName, toId, trainingId, words },
+    const { count } = await db.teamsNote.createMany({
+      data: [{ answerBy, id: noteId, kind: "question", showsName, toId, trainingId, words }],
+      skipDuplicates: true,
     });
 
-    await oweMessage(tx, { about: note.id, kind: "question", personId: toId });
-    return { answerBy: toIsoDay(answerBy), id: note.id };
+    if (count > 0) {
+      await oweMessage(tx, { about: noteId, kind: "question", personId: toId });
+    }
+
+    return { answerBy: toIsoDay(answerBy), id: noteId };
   },
 });
 

@@ -52,6 +52,7 @@ export const OWN_CASES: Partial<Record<string, OwnCase>> = {
   },
   askAboutTraining: {
     input: ({ forklifts, people }) => ({
+      noteId: randomUUID(),
       showsName: true,
       toId: people.elena.id,
       trainingId: forklifts.trainingId,

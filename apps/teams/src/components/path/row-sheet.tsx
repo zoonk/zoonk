@@ -2,6 +2,7 @@
 
 import { PersonPicker } from "@/components/people/person-picker";
 import { useChange } from "@/components/use-change";
+import { useRequestId } from "@/components/use-request-id";
 import { changePathAction } from "@/lib/actions/path-actions";
 import { findColleaguesAction } from "@/lib/actions/training-actions";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
@@ -125,6 +126,7 @@ export function RowSheet({
   const refusals = usePathRefusals();
   const saving = useChange();
   const takingOut = useChange();
+  const { toRequestId } = useRequestId();
   const [draft, setDraft] = useState<Draft | null>(row);
   const [isPicking, setIsPicking] = useState(false);
   const busy = saving.pending || takingOut.pending;
@@ -162,7 +164,12 @@ export function RowSheet({
     saving.change(
       () =>
         changePathAction(company, {
-          change: { kind: "row", rowId: row?.id, thing: draft.thing },
+          change: {
+            kind: "row",
+            newId: toRequestId(draft.thing),
+            rowId: row?.id,
+            thing: draft.thing,
+          },
           pathId,
         }),
       { onReady: onClose, refusals },

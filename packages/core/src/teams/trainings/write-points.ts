@@ -9,6 +9,7 @@ import { notThere, refuse } from "../access/teams-answer";
 import { findFirstLessonId } from "../languages/language-pair";
 import { findPayer, requestWriting } from "../writing/request-writing";
 import { openWaitingLessons } from "../writing/waiting-lessons";
+import { listGoing, readBrief } from "./brief";
 import { findTeachableCourse } from "./find-teachable-course";
 import { isGiven, lockTraining } from "./lock-training";
 import { findClosestLesson } from "./points/closest-lesson";
@@ -16,6 +17,9 @@ import { hashText } from "./points/point-pages";
 import { SHOWN, findPoints, pointIdsSchema } from "./settle-points";
 
 const MAX_WORDS = 400;
+
+/** What somebody typed for a course to say, beside what its documents do. */
+const SAID = "said:";
 
 const MISSING = new Set<TeamsPoint["state"]>(["companyPart", "leftOut", "open"]);
 
@@ -64,14 +68,17 @@ function toWritten(point: TeamsPoint, personId: string) {
 
 type Writing = { actor: TeamsActor; db: CompanyDb; now: Date; tx: TransactionClient };
 
+type Written = { isRepeat: boolean; lessons: number };
+
 /**
  * What comes back is read again before anybody's yes, and people who take the course keep what they have
- * until then.
+ * until then. A rule that's being written in isn't asked for again, by the same press or by somebody else's: the
+ * lesson would be paid for twice.
  */
 async function writeWithPoints(
   { actor, db, now, tx }: Writing,
-  { points, trainingId }: { points: readonly TeamsPoint[]; trainingId: string },
-): Promise<number> {
+  { points: asked, trainingId }: { points: readonly TeamsPoint[]; trainingId: string },
+): Promise<Written> {
   const { organizationId, personId, userId } = actor;
   const training = await lockTraining(tx, { organizationId, trainingId });
   const [edition] = training?.editions ?? [];
@@ -81,6 +88,15 @@ async function writeWithPoints(
   }
 
   const { courseId } = edition;
+  const going = listGoing(readBrief(training.brief), courseId);
+  const coming = new Set(going.flatMap(({ pointIds }) => pointIds));
+  const points = asked.filter(({ id }) => !coming.has(id));
+
+  if (points.length === 0) {
+    const same = await placeInLessons(tx, { courseId, organizationId, points: asked });
+    return { isRepeat: true, lessons: same.length };
+  }
+
   const lessons = await placeInLessons(tx, { courseId, organizationId, points });
   const byId = new Map(points.map((point) => [point.id, point]));
 
@@ -105,16 +121,19 @@ async function writeWithPoints(
   // Nobody takes a draft, so it's written over. What somebody has waits for a yes.
   const isTaken = training.state !== "draft" || (await isGiven(tx, { organizationId, trainingId }));
 
-  const asked = await requestWriting(tx, {
+  const written = await requestWriting(tx, {
     again: !isTaken,
     courseId,
     lessons: isTaken ? await openWaitingLessons(tx, { lessonIds, organizationId }) : lessonIds,
     now,
     payer: await findPayer(tx, { now, organizationId, trainingId }),
+    pointIds: points.map(({ id }) => id),
     userId,
   });
 
-  return asked.status === "owed" ? asked.lessonIds.length : refuse(asked.status);
+  return written.status === "owed"
+    ? { isRepeat: false, lessons: written.lessonIds.length }
+    : refuse(written.status);
 }
 
 export const countLessonsToAdd = defineTeamsRead({
@@ -160,7 +179,8 @@ export const addPoints = defineTeamsChange({
       return notThere();
     }
 
-    const lessons = await writeWithPoints({ actor, db, now, tx }, { points, trainingId });
+    const written = await writeWithPoints({ actor, db, now, tx }, { points, trainingId });
+    const { isRepeat, lessons } = written;
 
     return {
       aboutId: trainingId,
@@ -170,6 +190,7 @@ export const addPoints = defineTeamsChange({
           .slice(0, SHOWN),
       },
       before: null,
+      isRepeat,
       output: { lessons },
     };
   },
@@ -191,22 +212,43 @@ export const changeInWords = defineTeamsChange({
   output: z.object({ lessons: z.int() }),
   reach: "company",
   run: async ({ actor, db, now, tx }, { lessonId: asked, trainingId, words }) => {
-    if ((await db.teamsTraining.count({ where: { id: trainingId } })) === 0) {
+    const { organizationId } = actor;
+
+    if (!(await lockTraining(tx, { organizationId, trainingId }))) {
       return notThere();
     }
-
-    const { organizationId } = actor;
 
     const lessonId = asked
       ? await findFirstLessonId(tx, { lessonId: asked, organizationId, trainingId })
       : null;
 
-    const point = await db.teamsPoint.create({
-      data: { key: `said:${randomUUID()}`, lessonId, textHash: hashText(words), trainingId, words },
+    // Words the course doesn't say yet are one thing to say, however often they're sent.
+    const said = await db.teamsPoint.findFirst({
+      where: {
+        ...(lessonId && { lessonId }),
+        key: { startsWith: SAID },
+        state: "open",
+        trainingId,
+        words,
+      },
     });
 
-    const lessons = await writeWithPoints({ actor, db, now, tx }, { points: [point], trainingId });
-    return { aboutId: trainingId, after: { words }, before: null, output: { lessons } };
+    const point =
+      said ??
+      (await db.teamsPoint.create({
+        data: {
+          key: `${SAID}${randomUUID()}`,
+          lessonId,
+          textHash: hashText(words),
+          trainingId,
+          words,
+        },
+      }));
+
+    const written = await writeWithPoints({ actor, db, now, tx }, { points: [point], trainingId });
+    const { isRepeat, lessons } = written;
+
+    return { aboutId: trainingId, after: { words }, before: null, isRepeat, output: { lessons } };
   },
   tool: false,
 });

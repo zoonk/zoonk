@@ -4,6 +4,7 @@ import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { useChange } from "../use-change";
+import { useRequestId } from "../use-request-id";
 import { giveAction, giveByLinkAction } from "./give-actions";
 import { type Giving } from "./giving";
 
@@ -58,10 +59,12 @@ export function useGiveIt({
   const t = useExtracted();
   const refusals = useRefusals();
   const { change, pending } = useChange();
+  const { toRequestId } = useRequestId();
   const [link, setLink] = useState<string | null>(null);
+  const toInput = (giving: Giving): Giving => ({ ...giving, requestId: toRequestId(giving) });
 
   const giveIt = (giving: Giving) =>
-    change(() => giveAction({ company, input: giving }), {
+    change(() => giveAction({ company, input: toInput(giving) }), {
       onReady: ({ isGoing, people }) => {
         showSuccessToast(
           isGoing
@@ -84,7 +87,7 @@ export function useGiveIt({
     });
 
   const giveByLink = (giving: Giving) =>
-    change(() => giveByLinkAction({ company, input: giving }), {
+    change(() => giveByLinkAction({ company, input: toInput(giving) }), {
       onReady: ({ path }) => setLink(path),
       refusals,
     });

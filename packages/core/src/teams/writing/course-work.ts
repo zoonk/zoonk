@@ -66,7 +66,13 @@ export async function isAtWork(tx: TransactionClient, course: Course): Promise<b
 /** In the write that asks, so it shows from the press on. */
 export async function openWork(
   tx: TransactionClient,
-  { by, courseId, kind = "lessons", organizationId }: Ask & { kind?: AskKind },
+  {
+    by,
+    courseId,
+    kind = "lessons",
+    organizationId,
+    pointIds = [],
+  }: Ask & { kind?: AskKind; pointIds?: readonly string[] },
 ): Promise<void> {
   const edition = await findEdition(tx, { courseId, organizationId });
 
@@ -80,7 +86,10 @@ export async function openWork(
 
   await changeBrief(tx, {
     change: ({ going, owed }) => ({
-      going: [...going, { by, since, work: kind === "test" ? TEST_WORK : courseId }],
+      going: [
+        ...going,
+        { by, pointIds: [...pointIds], since, work: kind === "test" ? TEST_WORK : courseId },
+      ],
       owed: changesLessons ? { ...owed, check: since } : owed,
     }),
     organizationId,

@@ -201,6 +201,29 @@ describe("a new version of a course people take", () => {
     ]);
   });
 
+  it("is asked for once for each rule, however often that rule is sent", async () => {
+    const { lessonId, pointId, trainingId, waiting, world } = await takenCourse();
+    const first = await waiting();
+    await ask(world, addPoints, { pointIds: [pointId], trainingId });
+
+    await expect(waiting()).resolves.toStrictEqual(first);
+
+    const change = { lessonId, trainingId, words: "Say what to do on a Sunday." };
+    const send = () => ask(world, changeInWords, change);
+    await Promise.all([send(), send()]);
+    const second = await waiting();
+
+    expect(second?.id).not.toBe(first?.id);
+
+    await send();
+
+    await expect(waiting()).resolves.toStrictEqual(second);
+
+    await expect(
+      world.db.teamsPoint.count({ where: { trainingId, words: change.words } }),
+    ).resolves.toBe(1);
+  });
+
   it("loses the rule that somebody corrects out of it before the yes", async () => {
     const { lessonId, pointId, world, writeWaiting } = await takenCourse();
     const waitingId = await writeWaiting("Above $500, a lead agrees.");

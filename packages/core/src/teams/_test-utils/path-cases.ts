@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { type CapabilityCase, type OwnCase } from "./capability-case";
 
 const WRITE = ["maya", "victor", "writer"] as const;
@@ -26,6 +27,7 @@ export const PATH_CASES: Partial<Record<string, CapabilityCase>> = {
     input: ({ pathId }) => ({
       change: {
         kind: "row",
+        newId: randomUUID(),
         thing: { day: 2, kind: "do", who: null, words: "Read the price list" },
       },
       pathId,

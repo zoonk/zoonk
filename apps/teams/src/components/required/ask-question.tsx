@@ -1,6 +1,7 @@
 "use client";
 
 import { useChange } from "@/components/use-change";
+import { useRequestId } from "@/components/use-request-id";
 import { askAboutTrainingAction } from "@/lib/actions/finish-actions";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import {
@@ -44,19 +45,20 @@ export function AskQuestion({
   const t = useExtracted();
   const locale = useAppLocale();
   const { change, pending } = useChange();
+  const { renew, toRequestId } = useRequestId();
   const [asking, setAsking] = useState<Person | null>(null);
   const [words, setWords] = useState("");
   const [showsName, setShowsName] = useState(true);
 
-  const send = ({ id: toId }: Person) =>
+  const send = ({ id: toId }: Person) => {
+    const question = { showsName, toId, trainingId, words: words.trim() };
+
     change(
       () =>
-        askAboutTrainingAction({
-          company,
-          input: { showsName, toId, trainingId, words: words.trim() },
-        }),
+        askAboutTrainingAction({ company, input: { ...question, noteId: toRequestId(question) } }),
       {
         onReady: ({ answerBy }) => {
+          renew();
           setAsking(null);
           setWords("");
 
@@ -84,6 +86,7 @@ export function AskQuestion({
         },
       },
     );
+  };
 
   return (
     <>

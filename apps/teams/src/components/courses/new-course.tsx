@@ -3,6 +3,7 @@
 import { BOX_CLASSES } from "@/components/app/box-link";
 import { readCarriedNeed } from "@/components/library/carried-need";
 import { useChange } from "@/components/use-change";
+import { useRequestId } from "@/components/use-request-id";
 import { sortNeedAction, startCourseAction } from "@/lib/actions/training-actions";
 import { getDraftPath } from "@/lib/training-paths";
 import { type Sorted } from "@zoonk/core/teams/trainings/sort-need";
@@ -14,7 +15,7 @@ import { Paperclip } from "@zoonk/learn/onboarding/entry/paperclip";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { ChosenWay } from "./chosen-way";
 import { StartFrom } from "./start-from";
 import { type Picked, useCourseMaterial } from "./use-course-material";
@@ -53,6 +54,7 @@ export function NewCourse({
   const refusals = useCourseRefusals();
   const material = useCourseMaterial(company, picked);
   const { change, pending } = useChange();
+  const { toRequestId } = useRequestId();
 
   const [found, setFound] = useState(() => {
     if (picked) {
@@ -64,7 +66,6 @@ export function NewCourse({
 
   // The form resets to these as it sends, so words that don't go stay in the box.
   const [heldWords, setHeldWords] = useState(readCarriedNeed);
-  const asked = useRef<{ id: string; what: string } | null>(null);
 
   const [firstItem] = material.items;
 
@@ -82,15 +83,6 @@ export function NewCourse({
     });
   };
 
-  /** The same course asked for twice is written once. Another one, after going back, is a new one. */
-  const toRequestId = (what: string) => {
-    if (asked.current?.what !== what) {
-      asked.current = { id: crypto.randomUUID(), what };
-    }
-
-    return asked.current.id;
-  };
-
   const goal = useGoalFieldAction({ canSendEmpty: firstItem !== undefined, onSend: sort });
 
   const write = ({ title }: Pick<Sorted, "title">, words: string) => {
@@ -101,7 +93,7 @@ export function NewCourse({
         return documentIds
           ? startCourseAction(company, {
               documentIds,
-              requestId: toRequestId(JSON.stringify([title, words, documentIds])),
+              requestId: toRequestId([title, words, documentIds]),
               title,
               words,
             })

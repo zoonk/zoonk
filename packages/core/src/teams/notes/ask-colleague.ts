@@ -5,6 +5,7 @@ import { notThere } from "../access/teams-answer";
 import { oweMessage } from "../messages/owe-message";
 import { withQuestion } from "../trainings/answer-question";
 import { changeBrief, readBrief } from "../trainings/brief";
+import { lockTraining } from "../trainings/lock-training";
 import { sendQuestion } from "./send-question";
 
 export const askColleague = defineTeamsChange({
@@ -17,10 +18,9 @@ export const askColleague = defineTeamsChange({
   needs: "writes",
   output: z.object({ asked: z.string() }),
   reach: "company",
-  run: async ({ actor, db, tx }, { personId, questionId, trainingId }) => {
+  run: async ({ actor, tx }, { personId, questionId, trainingId }) => {
     const { organizationId } = actor;
-
-    const training = await db.teamsTraining.findFirst({ where: { id: trainingId } });
+    const training = await lockTraining(tx, { organizationId, trainingId });
     const question = readBrief(training?.brief).questions.find(({ id }) => id === questionId);
 
     if (!question || question.answer !== null) {
@@ -39,20 +39,23 @@ export const askColleague = defineTeamsChange({
       return notThere();
     }
 
-    const { noteId, to } = sent;
+    const { isNew, noteId, to } = sent;
 
-    await changeBrief(tx, {
-      change: (brief) => withQuestion(brief, { change: { noteId }, questionId }),
-      organizationId,
-      trainingId,
-    });
+    if (isNew) {
+      await changeBrief(tx, {
+        change: (brief) => withQuestion(brief, { change: { noteId }, questionId }),
+        organizationId,
+        trainingId,
+      });
 
-    await oweMessage(tx, { about: noteId, kind: "question", personId });
+      await oweMessage(tx, { about: noteId, kind: "question", personId });
+    }
 
     return {
       aboutId: trainingId,
       after: { asked: to, question: question.question },
       before: null,
+      isRepeat: !isNew,
       output: { asked: to },
     };
   },

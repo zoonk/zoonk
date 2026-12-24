@@ -167,6 +167,7 @@ describe("a question about a course", () => {
     const { trainingId, world } = await makeChicago(1);
 
     const question = {
+      noteId: randomUUID(),
       showsName: false,
       toId: world.people.elena.id,
       trainingId,
@@ -222,7 +223,7 @@ describe("a question that’s about whoever else answers", () => {
     const { id } = await get(world, {
       as: "nina",
       capability: askAboutTraining,
-      sent: { showsName: true, toId: elena.id, trainingId, words },
+      sent: { noteId: randomUUID(), showsName: true, toId: elena.id, trainingId, words },
     });
 
     const whatLeoSees = async () => {

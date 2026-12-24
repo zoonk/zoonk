@@ -386,7 +386,8 @@ describe("what a course leaves out of its documents", () => {
     await expect(readWriting()).resolves.toStrictEqual(["written", "notStarted"]);
 
     const brief = await readTrainingBrief(world, trainingId);
-    const died = { by: "its run", since: "2026-01-01T00:00:00.000Z", work: courseId };
+    const since = "2026-01-01T00:00:00.000Z";
+    const died = { by: "its run", pointIds: [], since, work: courseId };
 
     await world.db.teamsTraining.updateMany({
       data: { brief: toBrief({ ...brief, going: [died] }) },
@@ -579,6 +580,8 @@ describe("what a course leaves out of its documents", () => {
 
     expect(added).toMatchObject({ status: "ready" });
     expect(priced).toStrictEqual(added);
+
+    await expect(ask(world, addPoints, { pointIds, trainingId })).resolves.toStrictEqual(added);
 
     const owed = await prisma.followUp.findMany({
       where: { key: { startsWith: "writeLessons" }, userId: world.people.writer.userId },

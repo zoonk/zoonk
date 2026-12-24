@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -5,6 +6,7 @@ import { defineOwnChange, defineOwnRead } from "../teams/access/define-teams-cap
 import { type OwnDb } from "../teams/access/own-db";
 import { notThere, refuse } from "../teams/access/teams-answer";
 import { oweMessage } from "../teams/messages/owe-message";
+import { lockPeople } from "../teams/work/_utils/lock-people";
 import { readRun } from "./practice-run";
 import { readEnd } from "./see-practice";
 
@@ -72,18 +74,36 @@ export const showPractice = defineOwnChange({
     const assignment = await findAssignment({ db, workId: open.run.workId });
     const { person, title } = open.page.scene;
 
+    const words = shownWordsSchema.parse({
+      how,
+      lines: open.lines.filter(({ isDropped }) => !isDropped),
+      other: person.name,
+      title,
+    });
+
+    const { organizationId, personId } = actor;
+    await lockPeople(tx, { organizationId, personIds: [personId] });
+
+    const waiting = await db.teamsShownPractice.findMany({
+      where: { answeredAt: null, toId, until: { gt: now } },
+    });
+
+    // Shown again before it's answered, it's the same one.
+    const same = waiting.find((shown) =>
+      isDeepStrictEqual(shownWordsSchema.parse(shown.words), words),
+    );
+
+    if (same) {
+      return { shownId: same.id };
+    }
+
     const shown = await db.teamsShownPractice.create({
       data: {
         assignmentId: assignment?.showOne ? assignment.id : null,
         situationId: open.run.situationId,
         toId,
         until: new Date(now.getTime() + DAYS_SHOWN * MS_PER_DAY),
-        words: shownWordsSchema.parse({
-          how,
-          lines: open.lines.filter(({ isDropped }) => !isDropped),
-          other: person.name,
-          title,
-        }),
+        words,
       },
     });
 

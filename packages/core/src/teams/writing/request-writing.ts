@@ -95,12 +95,14 @@ export async function requestWriting(
     lessons,
     now = new Date(),
     payer,
+    pointIds,
     userId,
   }: Asked & {
     again?: boolean;
     courseId?: string | null;
     isTest?: boolean;
     lessons: readonly string[];
+    pointIds?: readonly string[];
   },
 ): Promise<WritingRefusal | { lessonIds: string[]; status: "owed" } | { status: "notFound" }> {
   const freeCourseId = payer.kind === "free" ? await findFreeCourseId(tx, payer) : null;
@@ -146,7 +148,7 @@ export async function requestWriting(
   if (courseId) {
     const { organizationId } = payer;
     const kind = isTest ? "test" : "lessons";
-    await openWork(tx, { by: requestId, courseId, kind, organizationId });
+    await openWork(tx, { by: requestId, courseId, kind, organizationId, pointIds });
   }
 
   await owe(tx, {

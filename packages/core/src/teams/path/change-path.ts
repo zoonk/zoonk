@@ -34,6 +34,8 @@ const changeSchema = z.discriminatedUnion("kind", [
     /** Null: after every other one of its day. Left out, it stays where it is. */
     before: uuidSchema().nullable().optional(),
     kind: z.literal("row"),
+    /** Of a row this adds, so the same press sent again adds one. */
+    newId: uuidSchema().optional(),
     rowId: uuidSchema().optional(),
     thing: pathThingSchema,
   }),
@@ -61,10 +63,13 @@ function namedIn(thing: PathThing | undefined): string | null {
 }
 
 /** Another course in a row's place is another row: what people did with the first one stays what it was. */
-function toChanged(old: SavedRow | undefined, thing: PathThing): SavedRow {
+function toChanged(
+  old: SavedRow | undefined,
+  { newId = randomUUID(), thing }: { newId?: string; thing: PathThing },
+): SavedRow {
   return old && thingOf(old.thing) === thingOf(thing)
     ? { ...old, thing }
-    : { given: [], id: randomUUID(), thing };
+    : { given: [], id: newId, thing };
 }
 
 function putIn(
@@ -131,7 +136,7 @@ async function changeRow(
 
   const { today } = await readToday(db, now);
   const givings = await readGivings(db, path);
-  const row = change.kind === "row" ? toChanged(old, change.thing) : null;
+  const row = change.kind === "row" ? toChanged(old, change) : null;
 
   const missing = givings
     .filter(({ assignmentOf }) => row && !assignmentOf.has(row.id))
@@ -207,9 +212,17 @@ export const changePath = defineTeamsChange({
       };
     }
 
+    const changed = { aboutId: pathId, after: { title }, before: { title }, output: { pathId } };
+
     // A row moves to another day with what it holds, even a course whose document changed since.
     if (change.kind === "row") {
-      const held = readRows(path).find(({ id }) => id === change.rowId)?.thing;
+      const rows = readRows(path);
+
+      if (rows.some(({ id }) => id === change.newId)) {
+        return { ...changed, isRepeat: true };
+      }
+
+      const held = rows.find(({ id }) => id === change.rowId)?.thing;
 
       if (held?.kind !== change.thing.kind || namedIn(held) !== namedIn(change.thing)) {
         await checkThings({ db, organizationId, tx }, [change.thing]);
@@ -217,7 +230,7 @@ export const changePath = defineTeamsChange({
     }
 
     await changeRow(tx, { change, now, organizationId, path });
-    return { aboutId: pathId, after: { title }, before: { title }, output: { pathId } };
+    return changed;
   },
   tool: false,
 });

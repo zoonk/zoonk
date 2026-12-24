@@ -17,6 +17,7 @@ function giveTo({ groupId, refunds }: TeamsWorld, group: "Support" | "Warehouse"
   return {
     by: { day: "2099-01-08", kind: "day" },
     everyMonths: null,
+    requestId: randomUUID(),
     to: { groupIds: [groupId(group)], kind: "some", personIds: [] },
     what: { kind: "training", trainingId: refunds.trainingId },
     whoeverJoins: true,

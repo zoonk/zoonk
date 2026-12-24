@@ -102,6 +102,8 @@ export const give = defineTeamsChange({
     by: givenBySchema,
     /** Left out, a law's course comes back as its law asks, and anything else is given once. */
     everyMonths: everyMonthsSchema.optional(),
+    /** Of the press, so one that's sent again gives it once. */
+    requestId: uuidSchema().optional(),
     showOne: z.boolean().default(false),
     to: givenToSchema,
     what: givenThingSchema,
@@ -113,7 +115,7 @@ export const give = defineTeamsChange({
   reach: "people",
   run: async (
     { actor, db, now, tx },
-    { by, everyMonths: said, showOne, to, what, whoeverJoins },
+    { by, everyMonths: said, requestId, showOne, to, what, whoeverJoins },
   ) => {
     const { organizationId, personId, userId } = actor;
     const checking = { db, organizationId, tx };
@@ -127,21 +129,32 @@ export const give = defineTeamsChange({
       readOften(db, { everyMonths: said, what }),
     ]);
 
-    const assignment = await db.teamsAssignment.create({
-      data: {
-        ...row,
-        dueInDays: by?.kind === "daysIn" ? by.days : null,
-        dueOn,
-        everyMonths,
-        forEveryone: to.kind === "everyone",
-        givenById: personId,
-        kind: what.kind,
-        showOne,
-        whoeverJoins,
-      },
+    const [made] = await db.teamsAssignment.createManyAndReturn({
+      data: [
+        {
+          ...row,
+          dueInDays: by?.kind === "daysIn" ? by.days : null,
+          dueOn,
+          everyMonths,
+          forEveryone: to.kind === "everyone",
+          givenById: personId,
+          id: requestId,
+          kind: what.kind,
+          showOne,
+          whoeverJoins,
+        },
+      ],
+      skipDuplicates: true,
     });
 
-    if (to.kind === "some") {
+    const assignment =
+      made ?? (requestId && (await db.teamsAssignment.findFirst({ where: { id: requestId } })));
+
+    if (!assignment) {
+      return notThere();
+    }
+
+    if (made && to.kind === "some") {
       await db.teamsAssignmentTarget.createMany({
         data: [
           ...to.groupIds.map((groupId) => ({ assignmentId: assignment.id, groupId })),
@@ -167,6 +180,7 @@ export const give = defineTeamsChange({
       aboutId: assignment.id,
       after,
       before: null,
+      isRepeat: !made,
       output: { assignmentId: assignment.id, ...given },
     };
   },

@@ -8,7 +8,7 @@ export async function sendQuestion(
     organizationId,
     ...note
   }: { fromId: string; organizationId: string; toId: string; trainingId: string; words: string },
-): Promise<{ noteId: string; to: string } | null> {
+): Promise<{ isNew: boolean; noteId: string; to: string } | null> {
   const db = systemDb(tx, organizationId);
 
   const to = await db.teamsPerson.findFirst({
@@ -19,12 +19,17 @@ export async function sendQuestion(
     return null;
   }
 
-  await db.teamsNote.deleteMany({
-    where: { answeredAt: null, kind: "question", trainingId: note.trainingId, words: note.words },
-  });
+  const { toId, trainingId, words } = note;
+  const same = { answeredAt: null, kind: "question" as const, trainingId, words };
+  const asked = await db.teamsNote.findFirst({ where: { ...same, toId } });
 
+  if (asked) {
+    return { isNew: false, noteId: asked.id, to: to.name };
+  }
+
+  await db.teamsNote.deleteMany({ where: same });
   const { id } = await db.teamsNote.create({ data: { ...note, kind: "question" } });
-  return { noteId: id, to: to.name };
+  return { isNew: true, noteId: id, to: to.name };
 }
 
 export async function readAsked(

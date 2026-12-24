@@ -16,7 +16,13 @@ const questionSchema = z.object({
 
 export type BriefQuestion = z.infer<typeof questionSchema>;
 
-const askSchema = z.object({ by: z.string(), since: z.iso.datetime(), work: z.string() });
+const askSchema = z.object({
+  by: z.string(),
+  /** The rules it writes in, when it was asked for some. */
+  pointIds: z.array(uuidSchema()).default([]),
+  since: z.iso.datetime(),
+  work: z.string(),
+});
 
 const briefSchema = z.object({
   /**
