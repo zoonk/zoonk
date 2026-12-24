@@ -1,12 +1,12 @@
 import { DbNull, type TransactionClient, sql } from "@zoonk/db";
 import { pickAvailableSlug, toSlug } from "@zoonk/utils/string";
 import { z } from "zod";
-import { getProductLines } from "../../brands/directory/_utils/page-line";
 import {
   type FoundProduct,
   readFindings,
   websiteFindingsSchema,
 } from "../../brands/websites/findings";
+import { addFoundLines, dropFoundLines } from "../../brands/websites/found-lines";
 import { listOwnWebsites } from "../../brands/websites/own-websites";
 import { toNameKey } from "../../library/products/product-keys";
 import { type Resolution, refuse } from "../_utils/resolved-change";
@@ -33,58 +33,6 @@ function listTaken({ findings, products }: Taken): (FoundProduct & { id: string 
     const found = findings.products.find((product) => product.key === key);
     return found ? [{ ...found, id }] : [];
   });
-}
-
-/**
- * Second in the page's order: the first stays what the company leads with, and a visitor sees it. A
- * product that comes back keeps the line it had, which the company may have written, unless another
- * website describes it now.
- */
-async function writeLines(
-  tx: TransactionClient,
-  {
-    organizationId,
-    products,
-    rewritten,
-  }: {
-    organizationId: string;
-    products: ReturnType<typeof listTaken>;
-    rewritten: ReadonlySet<string>;
-  },
-): Promise<void> {
-  // Two websites' products can be added at once, and each writes the whole list.
-  await tx.$queryRaw`
-    SELECT id FROM brand_pages WHERE organization_id = ${organizationId}::uuid
-    ORDER BY id FOR NO KEY UPDATE
-  `;
-
-  const [pages, shown] = await Promise.all([
-    tx.brandPage.findMany({ where: { organizationId } }),
-    tx.product.findMany({
-      select: { id: true },
-      where: { archivedAt: null, id: { notIn: products.map(({ id }) => id) }, organizationId },
-    }),
-  ]);
-
-  const shownIds = new Set(shown.map(({ id }) => id));
-
-  await Promise.all(
-    pages.map((page) => {
-      const lines = getProductLines(page).filter(({ productId }) => !rewritten.has(productId));
-      const written = new Set(lines.map(({ productId }) => productId));
-      const second = lines.findIndex(({ productId }) => shownIds.has(productId)) + 1;
-
-      const added = products.flatMap(({ id, lines: found }) => {
-        const line = found[page.language];
-        return line && !written.has(id) ? [{ line, productId: id }] : [];
-      });
-
-      return tx.brandPage.update({
-        data: { productLines: lines.toSpliced(second, 0, ...added) },
-        where: { id: page.id },
-      });
-    }),
-  );
 }
 
 function describeFound(
@@ -271,7 +219,7 @@ export const findingsTake = defineFixHandler({
   apply: async (tx, stored, context) => {
     const { rewritten } = await addProducts(tx, stored, context);
 
-    await writeLines(tx, {
+    await addFoundLines(tx, {
       organizationId: stored.organizationId,
       products: listTaken(stored),
       rewritten,
@@ -310,6 +258,11 @@ export const findingsLeave = defineFixHandler({
   apply: async (tx, stored, { now }) => {
     const ids = stored.products.map(({ id }) => id);
     await tx.product.updateMany({ data: { archivedAt: now }, where: { id: { in: ids } } });
+
+    await dropFoundLines(tx, {
+      organizationId: stored.organizationId,
+      products: listTaken(stored),
+    });
 
     await tx.brandDocument.update({
       data: { findings: stored.findings },
