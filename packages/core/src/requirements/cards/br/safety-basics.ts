@@ -55,7 +55,7 @@ export const brSafetyBasics: Requirement = {
       id: "fire-information",
       todo: {
         en: "Tell everybody what to do in a fire",
-        pt: "Contar a todos o que fazer num incêndio",
+        pt: "Explicar a todos o que fazer num incêndio",
       },
       words: {
         en: "Telling everybody how to use the fire equipment, how to get out and what the alarm sounds like",

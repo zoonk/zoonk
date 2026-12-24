@@ -69,10 +69,7 @@ export const brHarassment: Requirement = {
         { article: "1.4.1.1, b", text: NR_1.id },
       ],
       id: "reporting",
-      todo: {
-        en: "Open a way to report without a name",
-        pt: "Abrir um canal de denúncia sem nome",
-      },
+      todo: { en: "Open a way to report without a name", pt: "Abrir um canal de denúncia anônima" },
       words: {
         en: "A way to report without giving a name, and somebody who looks into it and acts",
         pt: "Um jeito de denunciar sem dizer o nome, e alguém que apure e tome providências",
