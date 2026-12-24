@@ -98,6 +98,7 @@ const CASES: Record<string, TaskCase> = {
     ...TEACHER,
     input: (world) => ({ ...inSubject(world), skillId: randomUUID() }),
   },
+  findTopics: { ...TEACHER, input: (world) => ({ ...inSchool(world), typed: "ratios" }) },
   handInForThem: {
     ...TEACHER,
     files: [],
@@ -173,7 +174,6 @@ const CASES: Record<string, TaskCase> = {
     ...TEACHER,
     input: (world) => ({ ...inSchool(world), place: "US-TX", typed: "river" }),
   },
-  searchSchool: { ...TEACHER, input: (world) => ({ ...inSchool(world), typed: "Ava" }) },
   sendAnswerFile: {
     ...MOTHER,
     files: [new File([], "empty.txt")],

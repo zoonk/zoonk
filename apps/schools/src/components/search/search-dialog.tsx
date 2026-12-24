@@ -1,7 +1,7 @@
 "use client";
 
 import { keepHelpDraft } from "@/lib/help-draft";
-import { type SchoolSearch } from "@zoonk/core/schools/ask/search-school";
+import { type FoundPerson } from "@zoonk/core/schools/ask/find-people";
 import { useTodayInZone } from "@zoonk/learn/_utils/iso-date";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { LearnLink } from "@zoonk/learn/learn-link";
@@ -23,7 +23,6 @@ import { SendIcon } from "@zoonk/ui/components/send-icon";
 import { useCommandPaletteSearch } from "@zoonk/ui/hooks/use-command-palette-search";
 import { useTakingLong } from "@zoonk/ui/hooks/use-taking-long";
 import { listenForCommandPaletteOpen } from "@zoonk/ui/lib/command-palette-event";
-import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -31,12 +30,13 @@ import { type SchoolMenu } from "../app/school-navigation";
 import { type SearchGroup, type SearchRow, buildGroups, listTaskClasses } from "./build-groups";
 import { buildOwnGroups } from "./build-own-groups";
 import { type SearchSchool } from "./school-search";
-import { searchSchoolAction } from "./search-actions";
+import { lookForPeople } from "./search-requests";
 import { SearchOption } from "./search-row";
 import { type ClassTask, useClassTasks } from "./use-class-tasks";
 import { useOwnPages } from "./use-own-pages";
 import { usePageTasks } from "./use-page-tasks";
 import { type Known, useSearchStart } from "./use-search-start";
+import { useTopics } from "./use-topics";
 
 const SHORTEST = 2;
 const PAUSE_MS = 120;
@@ -48,10 +48,10 @@ const MAX_TYPED = 200;
 type HelpRow = { id: string; kind: "help"; words: string };
 type Row = HelpRow | SearchRow;
 type Group = { id: SearchGroup["id"] | "help"; rows: Row[] };
-type Results = { failed: boolean; found: SchoolSearch; typed: string };
+type Results = { failed: boolean; people: readonly FoundPerson[]; typed: string };
 
-const NOTHING_FOUND: SchoolSearch = { items: [], people: [] };
-const EMPTY: Results = { failed: false, found: NOTHING_FOUND, typed: "" };
+const NOBODY: readonly FoundPerson[] = [];
+const EMPTY: Results = { failed: false, people: NOBODY, typed: "" };
 
 type Props = { known: Known; menu: SchoolMenu; onOpen: () => void; school: SearchSchool };
 
@@ -91,7 +91,13 @@ function useSearchGroups({
 
   const classTasks = useClassTasks({ canWriteFamilies: school.keepsRecords, words });
   const pageTasks = usePageTasks({ menu, school });
-  const ownPages = useOwnPages({ hasMarks: own?.hasMarks ?? false, words: own?.words ?? null });
+  const ownPages = useOwnPages(own?.words ?? null);
+
+  const topics = useTopics({
+    enabled: menu.areas?.teaching === "change" && !picked,
+    schoolId: school.id,
+    typed: text,
+  });
 
   if (menu.isStudent) {
     return buildOwnGroups({ own, pageTasks: ownPages, text });
@@ -104,16 +110,17 @@ function useSearchGroups({
   const groups: Group[] = buildGroups({
     classTasks,
     classes,
-    found: results.typed === text ? results.found : NOTHING_FOUND,
+    items: topics.items,
     locale,
     pageTasks,
+    people: results.typed === text ? results.people : NOBODY,
     text,
     today,
   });
 
   const isSentence = text.split(/\s+/u).length >= SENTENCE_WORDS;
 
-  return text.length >= SHORTEST && (groups.length === 0 || isSentence)
+  return text.length >= SHORTEST && ((groups.length === 0 && !topics.isLooking) || isSentence)
     ? [...groups, { id: "help", rows: [{ id: "help", kind: "help", words: text }] }]
     : groups;
 }
@@ -163,8 +170,8 @@ function Palette({ known, menu, onOpen: onOpened, school }: Props) {
         return { ...EMPTY, typed };
       }
 
-      const { data } = await safeAsync(() => searchSchoolAction({ schoolId: school.id, typed }));
-      return { failed: !data, found: data ?? NOTHING_FOUND, typed };
+      const people = await lookForPeople({ schoolId: school.id, typed });
+      return { failed: !people, people: people ?? NOBODY, typed };
     },
     [isStudent, school.id],
   );
@@ -205,7 +212,11 @@ function Palette({ known, menu, onOpen: onOpened, school }: Props) {
     settled.results.failed &&
       settled.results.typed === text &&
       t("Couldn’t look for people. Try again."),
-    groups.length === 0 && isReady && text !== "" && t("Nothing found. Try other words."),
+    groups.length === 0 &&
+      ((isStudent && known.own) || picked) &&
+      isReady &&
+      text !== "" &&
+      t("Nothing found. Try other words."),
   ].find(Boolean);
 
   return (

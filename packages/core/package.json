@@ -1,4 +1,13 @@
 {
+  "name": "@zoonk/core",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#regex-examples": {
+      "browser": "./src/library/activities/templates/_utils/regex-examples.browser.ts",
+      "default": "./src/library/activities/templates/_utils/regex-examples.ts"
+    }
+  },
   "exports": {
     "./ai-calls/fail-abandoned-calls": "./src/ai-calls/fail-abandoned-calls.ts",
     "./analytics/client": "./src/analytics/client.ts",
@@ -1052,10 +1061,10 @@
     "./schools/ask/find-day": "./src/schools/ask/find-day.ts",
     "./schools/ask/find-people": "./src/schools/ask/find-people.ts",
     "./schools/ask/find-tasks": "./src/schools/ask/find-tasks.ts",
+    "./schools/ask/find-topics": "./src/schools/ask/find-topics.ts",
     "./schools/ask/open-own-search": "./src/schools/ask/open-own-search.ts",
     "./schools/ask/open-search": "./src/schools/ask/open-search.ts",
     "./schools/ask/read-typed": "./src/schools/ask/read-typed.ts",
-    "./schools/ask/search-school": "./src/schools/ask/search-school.ts",
     "./schools/ask/words": "./src/schools/ask/words.ts",
     "./schools/attendance/get-attendance": "./src/schools/attendance/get-attendance.ts",
     "./schools/attendance/see-roll": "./src/schools/attendance/see-roll.ts",
@@ -1467,15 +1476,6 @@
     "./view-models/today/today-contract": "./src/view-models/today/today-contract.ts",
     "./view-models/today/today-notice": "./src/view-models/today/today-notice.ts",
     "./workflows/steps": "./src/workflows/steps.ts"
-  },
-  "name": "@zoonk/core",
-  "private": true,
-  "type": "module",
-  "imports": {
-    "#regex-examples": {
-      "browser": "./src/library/activities/templates/_utils/regex-examples.browser.ts",
-      "default": "./src/library/activities/templates/_utils/regex-examples.ts"
-    }
   },
   "scripts": {
     "sandbox:build": "tsx --conditions=react-server --env-file-if-exists=../../apps/api/.env.local scripts/build-sandbox-bases.ts",

@@ -7,7 +7,7 @@ import { LearnLink } from "@zoonk/learn/learn-link";
 import { ItemLine } from "@zoonk/learn/questions/item-text";
 import { CommandItem } from "@zoonk/ui/components/command";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
-import { BookOpenIcon, PresentationIcon } from "lucide-react";
+import { BookOpenIcon, ChevronRightIcon, PresentationIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ItemCode } from "../library/item-code";
 import { useRoleName } from "../people/role-name";
@@ -42,8 +42,8 @@ function PersonText({ person }: { person: Extract<SearchRow, { kind: "person" }>
 
   return (
     <>
-      {/* The room of a row's icon, so names line up with everything else. */}
-      <span className="-mx-1 flex shrink-0">
+      {/* From `sm`, an icon's room, so names line up with every other row's. */}
+      <span className="flex shrink-0 sm:-mx-1">
         <PersonAvatar person={{ name }} />
       </span>
       <RowText detail={detail.filter(Boolean).join(", ")}>{name}</RowText>
@@ -74,50 +74,57 @@ function TaskText({
 }
 
 function RowContent({ row }: { row: SearchRow }) {
-  switch (row.kind) {
-    case "class":
-      return (
-        <>
-          <PresentationIcon aria-hidden="true" />
-          <RowText>{row.name}</RowText>
-        </>
-      );
-    case "item":
-      return (
-        <>
-          <BookOpenIcon aria-hidden="true" />
-          <span className="flex min-w-0 flex-1 flex-col">
-            {row.item.code && <ItemCode>{row.item.code}</ItemCode>}
-            <span className="truncate">
-              <ItemLine text={row.item.title} />
-            </span>
-          </span>
-        </>
-      );
-    case "person":
-      return <PersonText person={row.person} />;
-    case "pick":
-      return (
-        <>
-          <row.icon aria-hidden="true" />
-          <RowText>{row.label}</RowText>
-        </>
-      );
-    case "subject":
-      return (
-        <>
-          <span className="flex size-4 shrink-0 items-center justify-center">
-            <SubjectGlyph subject={getSchoolSubject(row.subjectKey)} />
-          </span>
-          <RowText>
-            <ItemLine text={row.name} />
-          </RowText>
-        </>
-      );
-    case "task":
-    default:
-      return <TaskText row={row} />;
+  if (row.kind === "class") {
+    return (
+      <>
+        <PresentationIcon aria-hidden="true" />
+        <RowText>{row.name}</RowText>
+      </>
+    );
   }
+
+  if (row.kind === "item") {
+    return (
+      <>
+        <BookOpenIcon aria-hidden="true" />
+        <span className="flex min-w-0 flex-1 flex-col">
+          {row.item.code && <ItemCode>{row.item.code}</ItemCode>}
+          <span className="truncate">
+            <ItemLine text={row.item.title} />
+          </span>
+        </span>
+      </>
+    );
+  }
+
+  if (row.kind === "person") {
+    return <PersonText person={row.person} />;
+  }
+
+  if (row.kind === "pick") {
+    return (
+      <>
+        <row.icon aria-hidden="true" />
+        <RowText>{row.label}</RowText>
+        <ChevronRightIcon aria-hidden="true" className="rtl:rotate-180" />
+      </>
+    );
+  }
+
+  if (row.kind === "subject") {
+    return (
+      <>
+        <span className="flex size-4 shrink-0 items-center justify-center">
+          <SubjectGlyph subject={getSchoolSubject(row.subjectKey)} />
+        </span>
+        <RowText>
+          <ItemLine text={row.name} />
+        </RowText>
+      </>
+    );
+  }
+
+  return <TaskText row={row} />;
 }
 
 /** Its page opens with what was said filled in. Choosing a class keeps the box open. */

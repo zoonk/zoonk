@@ -5,13 +5,7 @@ import { useSchoolPlaces } from "../app/school-navigation";
 import { type PageTask } from "./use-page-tasks";
 
 /** The pages a student has. A child who needs somebody finds the way there by any word for it. */
-export function useOwnPages({
-  hasMarks,
-  words,
-}: {
-  hasMarks: boolean;
-  words: Words | null;
-}): PageTask[] {
+export function useOwnPages(words: Words | null): PageTask[] {
   const t = useExtracted();
   const places = useSchoolPlaces({ isStudent: true });
 
@@ -24,13 +18,13 @@ export function useOwnPages({
       label,
       words: label,
     })),
-    ...(hasMarks && words
+    ...(words
       ? [
           {
             href: "/my-marks",
             icon: ChartColumnIcon,
             id: "my-marks",
-            isPlace: true,
+            isPlace: false,
             label: words.myMarks,
             words: `${words.myMarks}, ${words.marks}, ${words.reportCard}, ${t({
               description:

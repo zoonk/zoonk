@@ -46,6 +46,8 @@ export type ClassTask = {
   icon: LucideIcon;
   id: string;
   label: string;
+  /** What it's called about one student. */
+  labelForOne?: string;
   toPath: (one: SearchClass, filled: Filled) => `/${string}`;
   words: string;
 };
@@ -90,10 +92,11 @@ export function useClassTasks({
     },
     words && {
       canIn: (one) => seesMarks(one) && one.hasAll,
+      fills: ["personId"],
       icon: PrinterIcon,
       id: "papers",
       label: words.reportCard,
-      toPath: ({ id }) => getPapersPath(id),
+      toPath: ({ id }, { personId }) => getPapersPath(id, personId),
       words: said.papers,
     },
     {
@@ -156,6 +159,10 @@ export function useClassTasks({
       icon: MessageCircleIcon,
       id: "message",
       label: t("Write to the families"),
+      labelForOne: t({
+        description: "[button] Writes a message to one student's family.",
+        message: "Write to their family",
+      }),
       toPath: ({ id }, { personId }) => getNewMessagePath({ classId: id, personId }),
       words: said.message,
     },

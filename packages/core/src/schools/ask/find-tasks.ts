@@ -14,6 +14,8 @@ export type FoundTask<One extends Task> = {
 /** Below this part of the best score, one shares only a common word with what was typed. */
 const WORTH_SHOWING = 0.6;
 const SAYS_ITS_NAME = 100;
+/** "Attendance" is the page of that name before one that also has something to do with it. */
+const IN_ITS_NAME = 2;
 /** "do", "is" and "to" say nothing about what somebody wants, in any language with spaces. */
 const SMALL = 2;
 
@@ -51,7 +53,9 @@ export function findTasks<One extends Task>({
 
     return {
       isItsName: left.every((word) => best(label, word) > 0),
-      scores: left.map((word) => (says(word) ? best(own, word) : 0)),
+      scores: left.map((word) =>
+        says(word) ? best(own, word) * (best(label, word) > 0 ? IN_ITS_NAME : 1) : 0,
+      ),
       task,
     };
   });

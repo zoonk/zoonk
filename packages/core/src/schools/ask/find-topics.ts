@@ -1,26 +1,22 @@
 import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { askSchoolNow } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { type FoundItem, findInLibrary, foundItemSchema } from "../library/find-in-library";
 import { defineSchoolTask } from "../phone/define-school-task";
 import { getMySchools } from "../schools/my-schools";
-import { MAX_TYPED, findPeople, foundPersonSchema } from "./find-people";
+import { MAX_TYPED } from "./find-people";
 import { matchWord, toWords } from "./words";
 
 const MOST_ITEMS = 4;
 const LONGEST_PART = 3;
 const SHORTEST_CODE = 3;
 
-const schoolSearchSchema = z.object({
-  items: z.array(foundItemSchema),
-  people: z.array(foundPersonSchema),
-});
+const topicsSchema = z.object({ items: z.array(foundItemSchema) });
 
-export type SchoolSearch = z.output<typeof schoolSearchSchema>;
+export type FoundTopics = z.output<typeof topicsSchema>;
 
-export const searchSchoolInput = z.strictObject({
+export const findTopicsInput = z.strictObject({
   schoolId: uuidSchema(),
   typed: z.string().trim().min(1).max(MAX_TYPED),
 });
@@ -46,41 +42,40 @@ function saysAll({ title }: FoundItem, words: readonly string[]): boolean {
   return words.every((typed) => own.some((word) => matchWord({ typed, word }) > 0));
 }
 
-/** What a school has under these words, as far as this person sees: its people, and what it teaches. */
-export async function findInSchool({
+/** Official topics that say these words, or whose code they are, for whoever plans classes. */
+export async function findTopics({
   schoolId,
   typed,
-}: z.output<typeof searchSchoolInput>): Promise<SchoolAnswer<SchoolSearch>> {
+}: z.output<typeof findTopicsInput>): Promise<SchoolAnswer<FoundTopics>> {
   const mine = await getMySchools();
-  const known = [mine?.current, ...(mine?.schools ?? [])];
-  const school = known.find((one) => one?.id === schoolId);
+  const school = [mine?.current, ...(mine?.schools ?? [])].find((one) => one?.id === schoolId);
 
   if (!school) {
     return { status: mine ? "notFound" : "signedOut" };
   }
 
   const words = toWords(typed);
+  const answer = await findInLibrary({ place: school.place, schoolId, typed });
 
-  const [people, items] = await Promise.all([
-    askSchoolNow(findPeople, { schoolId, typed }),
-    words.length > 0 ? findInLibrary({ place: school.place, schoolId, typed }) : null,
-  ]);
+  if (answer.status !== "ready") {
+    return answer;
+  }
 
-  const found = items?.status === "ready" ? items.data : [];
   const isCode = looksLikeCode(words);
 
   return {
     data: {
-      items: found.filter((item) => isCode || saysAll(item, words)).slice(0, MOST_ITEMS),
-      people: people.status === "ready" ? people.data.people : [],
+      items: answer.data
+        .filter((item) => isCode || (words.length > 0 && saysAll(item, words)))
+        .slice(0, MOST_ITEMS),
     },
-    status: "ready",
+    status: answer.status,
   };
 }
 
-export const searchSchool = defineSchoolTask({
-  input: searchSchoolInput,
-  name: "searchSchool",
-  output: schoolSearchSchema,
-  run: findInSchool,
+export const findSchoolTopics = defineSchoolTask({
+  input: findTopicsInput,
+  name: "findTopics",
+  output: topicsSchema,
+  run: findTopics,
 });

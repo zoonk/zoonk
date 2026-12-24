@@ -3,9 +3,9 @@ import { filterClasses, findNamedClasses } from "@zoonk/core/schools/ask/find-cl
 import { findDay } from "@zoonk/core/schools/ask/find-day";
 import { type FoundPerson } from "@zoonk/core/schools/ask/find-people";
 import { findTasks } from "@zoonk/core/schools/ask/find-tasks";
+import { type FoundTopics } from "@zoonk/core/schools/ask/find-topics";
 import { type SearchClass } from "@zoonk/core/schools/ask/open-search";
 import { type Typed, readTyped } from "@zoonk/core/schools/ask/read-typed";
-import { type SchoolSearch } from "@zoonk/core/schools/ask/search-school";
 import { matchWord, toWords } from "@zoonk/core/schools/ask/words";
 import { type LucideIcon } from "lucide-react";
 import { type ClassTask, type Filled } from "./use-class-tasks";
@@ -20,7 +20,7 @@ const SHORTEST_START = 4;
 
 export type SearchRow =
   | { href: string; id: string; kind: "class"; name: string }
-  | { id: string; item: SchoolSearch["items"][number]; href: string; kind: "item" }
+  | { id: string; item: FoundTopics["items"][number]; href: string; kind: "item" }
   | { href: string; id: string; kind: "person"; person: FoundPerson }
   /** One of a student's own subjects, or a piece of its work. */
   | { href: string; id: string; kind: "subject"; name: string; subjectKey: string }
@@ -111,8 +111,13 @@ function fillTask({
   const [only] = mayIn;
   const about = said.filter(({ schoolClass }) => task.canIn(schoolClass));
 
-  const chosen =
-    about.length === 0 && only && mayIn.length === 1 ? [{ schoolClass: only, words: [] }] : about;
+  // They said where, and it isn't theirs to do there.
+  if (said.length > 0 && about.length === 0) {
+    return [];
+  }
+
+  const isOnly = about.length === 0 && only && mayIn.length === 1;
+  const chosen: Said[] = isOnly ? [{ schoolClass: only, words: [] }] : about;
 
   if (chosen.length === 0) {
     const { icon, id, label } = task;
@@ -141,7 +146,7 @@ function fillTask({
         icon: task.icon,
         id: `${task.id}:${schoolClass.id}:${person?.id ?? ""}`,
         kind: "task",
-        label: task.label,
+        label: (personId && task.labelForOne) ?? task.label,
       },
       said: new Set([...used, ...words, ...(day?.used ?? []), ...(subject?.used ?? [])]).size,
     };
@@ -225,10 +230,15 @@ export function listTaskClasses({
  * person's, "print report cards for 6A" is a page's with 6A in it.
  */
 export function buildGroups({
-  found: { items, people },
+  items,
+  people,
   text,
   ...known
-}: Known & { found: SchoolSearch; text: string }): SearchGroup[] {
+}: Known & {
+  items: FoundTopics["items"];
+  people: readonly FoundPerson[];
+  text: string;
+}): SearchGroup[] {
   const typed = readTyped(text);
   const count = typed.words.length;
 
@@ -263,20 +273,21 @@ export function buildGroups({
       rows: tasks.map(({ row }) => row),
       said: Math.max(0, ...tasks.map(({ said }) => said)),
     },
-    {
-      id: "items",
-      rows: items.map((item) => ({
-        href: getItemPath({ itemId: item.id }),
-        id: item.id,
-        item,
-        kind: "item",
-      })),
-      said: count,
-    },
   ];
 
-  return groups
-    .filter(({ rows }) => rows.length > 0)
-    .toSorted((a, b) => b.said - a.said)
-    .map(({ id, rows }) => ({ id, rows }));
+  // The library answers after the rest, so its rows go under what may be pressed already.
+  const topics: SearchGroup = {
+    id: "items",
+    rows: items.map((item) => ({
+      href: getItemPath({ itemId: item.id }),
+      id: item.id,
+      item,
+      kind: "item",
+    })),
+  };
+
+  return [
+    ...groups.toSorted((a, b) => b.said - a.said).map(({ id, rows }) => ({ id, rows })),
+    topics,
+  ].filter(({ rows }) => rows.length > 0);
 }

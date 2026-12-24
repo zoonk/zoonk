@@ -1,10 +1,8 @@
 import { type OwnSearch } from "@zoonk/core/schools/ask/open-own-search";
 import { type SearchStart } from "@zoonk/core/schools/ask/open-search";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { safeAsync } from "@zoonk/utils/error";
-import { logWarning } from "@zoonk/utils/logger";
 import { useCallback, useState } from "react";
-import { openOwnSearchAction, openSearchAction } from "./search-actions";
+import { readOwn, readStart } from "./search-requests";
 
 export type Known = { own: OwnSearch | null; staff: SearchStart | null };
 
@@ -17,18 +15,12 @@ export function useSearchStart({ isStudent, schoolId }: { isStudent: boolean; sc
   const [known, setKnown] = useState<Known>({ own: null, staff: null });
 
   const refresh = useCallback(async () => {
-    const { data, error } = await safeAsync(async (): Promise<Known> =>
-      isStudent
-        ? { own: await openOwnSearchAction({ language }), staff: null }
-        : { own: null, staff: await openSearchAction({ language, schoolId }) },
-    );
+    const read: Known = isStudent
+      ? { own: await readOwn({ language }), staff: null }
+      : { own: null, staff: await readStart({ language, schoolId }) };
 
-    if (error) {
-      logWarning("The search box opens without this person's classes", { error });
-    }
-
-    if (data?.own || data?.staff) {
-      setKnown(data);
+    if (read.own || read.staff) {
+      setKnown(read);
     }
   }, [isStudent, language, schoolId]);
 

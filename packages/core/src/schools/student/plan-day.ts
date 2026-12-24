@@ -41,7 +41,7 @@ export function toItem({
   subject,
 }: {
   given: Given;
-  library: Library;
+  library: Pick<Library, "lessons">;
   subject: Subject;
 }): DayItem {
   const lesson = given.lessonId ? library.lessons.get(given.lessonId) : undefined;
