@@ -83,7 +83,7 @@ export function SubjectUnits({ others, units }: Pick<MySubjectPage, "others" | "
                 end={
                   item.isAgain &&
                   t({
-                    description: "[button] Takes a test they already handed in once more.",
+                    description: "Takes a test they already handed in once more.",
                     message: "Try again",
                   })
                 }
