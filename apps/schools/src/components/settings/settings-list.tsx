@@ -1,4 +1,4 @@
-import { canChangeRules, canKeepClasses, canSeeContract } from "@/lib/can-open";
+import { canChangeRules, canKeepClasses, canSeeContract, canTakeRecords } from "@/lib/can-open";
 import { type SchoolAreas } from "@zoonk/core/schools/schools/my-schools";
 import { getSchoolTools } from "@zoonk/core/schools/settings/get-settings";
 import {
@@ -14,6 +14,7 @@ import {
   BookOpenIcon,
   CalendarDaysIcon,
   ClockIcon,
+  DatabaseIcon,
   EyeIcon,
   HeartHandshakeIcon,
   KeyRoundIcon,
@@ -79,6 +80,11 @@ export async function SettingsList({
     },
     isTheirs && { href: "/settings/ai", icon: SparklesIcon, label: t("Artificial intelligence") },
     areas.roles && { href: "/settings/roles", icon: EyeIcon, label: t("Who sees what") },
+    canTakeRecords(areas) && {
+      href: "/settings/data",
+      icon: DatabaseIcon,
+      label: t("Students’ data"),
+    },
     areas.history && { href: "/settings/history", icon: ClockIcon, label: t("History") },
   ].filter((row): row is Row => Boolean(row));
 

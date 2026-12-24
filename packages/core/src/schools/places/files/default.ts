@@ -214,6 +214,13 @@ export const DEFAULT_PLACE: PlaceFile = {
       },
     },
   ],
+  keeps: {
+    history: { months: 60 },
+    messages: { months: 24 },
+    notes: { months: 12 },
+    records: { months: null },
+    work: { months: 12 },
+  },
   terms: [
     {
       count: 3,

@@ -44,6 +44,16 @@ export const GETTING_IN_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: ["office", "principal"],
     input: ({ schoolId }) => ({ day: "2026-09-08", schoolId }),
   },
+  takeChildRecords: {
+    can: ["office", "principal"],
+    canElsewhere: ["office", "principal"],
+    input: ({ personId }) => ({ personId }),
+  },
+  takeSchoolRecords: {
+    can: ["office", "principal"],
+    canElsewhere: ["office", "principal"],
+    input: ({ schoolId }) => ({ schoolId }),
+  },
   giveRole: {
     can: ["principal"],
     canElsewhere: ["principal"],

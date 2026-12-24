@@ -5,6 +5,8 @@ import { seeRoll } from "./attendance/see-roll";
 import { seeStudentDays } from "./attendance/see-student-days";
 import { takeAttendance } from "./attendance/take-attendance";
 import { changePlan } from "./billing/change-plan";
+import { seeSchoolData } from "./data/see-data";
+import { takeChildRecords, takeSchoolRecords } from "./data/take-records";
 import {
   addClassSubject,
   addStudentsToClass,
@@ -199,6 +201,9 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   giveCourseToGrade,
   takeCourseFromClass,
   takeCourseFromGrade,
+  seeSchoolData,
+  takeChildRecords,
+  takeSchoolRecords,
   seeSchoolTools,
   switchSchoolTool,
   bringCurriculum,

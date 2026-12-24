@@ -13,6 +13,7 @@ type AlwaysSet =
   | "curricula"
   | "help"
   | "holidays"
+  | "keeps"
   | "languages"
   | "minimums"
   | "passing"
@@ -48,7 +49,7 @@ function mergeByKey<T extends { key: string }>(parent: T[] = [], child: T[] = []
   return [...new Map([...parent, ...child].map((entry) => [entry.key, entry])).values()];
 }
 
-/** Holidays and words add to the parent's. Any other field a child fills replaces the parent's. */
+/** Holidays, words and how long things stay add to the parent's. Any other field a child fills replaces the parent's. */
 function inherit({
   child,
   parent,
@@ -59,6 +60,7 @@ function inherit({
   return {
     ...parent,
     ...child,
+    keeps: { ...parent.keeps, ...child.keeps },
     holidays: mergeByKey(parent.holidays, child.holidays),
     words: mergeWords(parent.words, child.words),
   };
@@ -82,7 +84,7 @@ function findChain(code: string, files: readonly PlaceFile[]): PlaceFile[] {
 }
 
 function isComplete(place: ParsedPlaceFile): place is Place {
-  return Boolean(place.attendance && place.passing && place.scales && place.stages && place.terms);
+  return Boolean(place.attendance && place.passing && place.keeps && place.scales && place.stages && place.terms);
 }
 
 /**

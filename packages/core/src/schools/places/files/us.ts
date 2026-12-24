@@ -117,6 +117,16 @@ export const UNITED_STATES: PlaceFile = {
     { for: ["high"], kind: "credits" },
     { by: "subject", kind: "marks" },
   ],
+  keeps: {
+    history: {
+      months: null,
+      source: {
+        at: "34 CFR 99.32(a)(2)",
+        readOn: "2026-12-24",
+        url: "https://www.ecfr.gov/current/title-34/subtitle-A/part-99/subpart-D/section-99.32",
+      },
+    },
+  },
   privacy: {
     consentUnder: 13,
     source: {
