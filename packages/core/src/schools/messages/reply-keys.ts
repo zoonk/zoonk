@@ -8,6 +8,7 @@ import { digestSecret } from "../access/seal";
 import { workInSchool } from "../access/work-in-school";
 import { type SendOutcome } from "./channels/channel";
 import { type DeliveryTry } from "./delivery-tries";
+import { readAsks } from "./message-asks";
 import { isLetter } from "./message-audience";
 
 /** As long as a message's own link works. */
@@ -72,6 +73,8 @@ export async function settleReply({
 /** A copy a phone got, by the try that brought it. */
 export type GotCopy = {
   delivery: MessageDeliveryGetPayload<{ include: typeof GOT }>;
+  /** Nobody can take a time anymore from the teacher it asks to meet. */
+  isTooLate: boolean;
   /** When anybody last wrote in its talk, letters aside. Null where it's no talk with a person. */
   lastWordAt: Date | null;
   schoolId: string;
@@ -111,8 +114,23 @@ export async function listGot({ now, phone }: { now: Date; phone: string }): Pro
             .map(({ message, talkId }) => [talkId, message.createdAt]),
         );
 
+        const times = await db.meetingSlot.findMany({
+          distinct: ["teacherId"],
+          select: { teacherId: true },
+          where: { startsAt: { gt: now }, takenById: null },
+        });
+
+        const isTooLate = ({ asks: stored }: { asks: unknown }) => {
+          const asks = readAsks(stored);
+
+          return (
+            asks?.kind === "meeting" && !times.some(({ teacherId }) => teacherId === asks.teacherId)
+          );
+        };
+
         return deliveries.map((delivery) => ({
           delivery,
+          isTooLate: isTooLate(delivery.message),
           lastWordAt: lastWord.get(delivery.talkId) ?? null,
           today: getSchoolDay({ now, timeZone: school.timeZone }),
         }));

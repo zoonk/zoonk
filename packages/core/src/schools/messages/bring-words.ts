@@ -7,7 +7,7 @@ import { seal } from "../access/seal";
 import { startSendingMessages } from "../due/start-due-work";
 import { toJson } from "../work/to-json";
 import { mustBeTheirs } from "./may-answer";
-import { MAX_WORDS } from "./message-asks";
+import { MAX_WORDS, readAnswer } from "./message-asks";
 import { readStoredFile, storedFileSchema } from "./message-files";
 
 /**
@@ -29,7 +29,7 @@ export const bringWords = defineSchoolChange({
   run: async ({ actor, db, now, school }, { deliveryId, voice: sent, words: said }) => {
     await db.$queryRaw`SELECT id FROM message_deliveries WHERE id = ${deliveryId}::uuid FOR UPDATE`;
 
-    const { answeredAt, childIds, message, personId } = await db.messageDelivery.findUniqueOrThrow({
+    const { answer, childIds, message, personId } = await db.messageDelivery.findUniqueOrThrow({
       include: { message: true },
       where: { id: deliveryId },
     });
@@ -43,13 +43,19 @@ export const bringWords = defineSchoolChange({
 
     await mustBeTheirs({ adultId: personId, childIds, db, now, school });
 
-    // What they did answer stays as they said it.
-    if (!answeredAt) {
-      await db.messageDelivery.update({
-        data: { answer: toJson({ choice: null, voice, words }) },
-        where: { id: deliveryId },
-      });
-    }
+    const before = readAnswer(answer);
+
+    // What they tapped stays as they said it.
+    await db.messageDelivery.update({
+      data: {
+        answer: toJson({
+          choice: before?.choice ?? null,
+          voice: voice ?? before?.voice ?? null,
+          words: words ?? before?.words ?? null,
+        }),
+      },
+      where: { id: deliveryId },
+    });
 
     await answerAbsence({
       absenceId: message.absenceId,

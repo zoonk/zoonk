@@ -14,7 +14,7 @@ const LETTER_DAYS = 1;
  */
 export type GotTalk = {
   copies: readonly GotCopy[];
-  /** A child nobody has found or explained today. */
+  /** A child nobody has explained today, or an alarm nobody closed. */
   isMissing: boolean;
   /** Something they may still be answering, and not only something they once got. */
   isOpen: boolean;
@@ -23,12 +23,12 @@ export type GotTalk = {
 function isMissing({ delivery: { message }, today }: GotCopy): boolean {
   const { absence } = message;
 
-  return (
-    absence !== null &&
-    (absence.state === "asked" || absence.state === "alarm") &&
-    absence.startsOn <= today &&
-    absence.endsOn >= today
-  );
+  if (absence?.state === "asked") {
+    return absence.startsOn <= today && absence.endsOn >= today;
+  }
+
+  // Nobody closed it, whatever day it's from.
+  return absence?.state === "alarm";
 }
 
 /** A question of the school's that nobody at this phone answered yet. An absence is open while its child is missing. */
@@ -39,8 +39,8 @@ function isUnanswered(copies: readonly GotCopy[]): boolean {
       (same) =>
         same.every(({ delivery }) => delivery.answeredAt === null) &&
         same.some(
-          ({ delivery: { message } }) =>
-            message.absenceId === null && asksBack(readAsks(message.asks)),
+          ({ delivery: { message }, isTooLate }) =>
+            !isTooLate && message.absenceId === null && asksBack(readAsks(message.asks)),
         ),
     );
 }

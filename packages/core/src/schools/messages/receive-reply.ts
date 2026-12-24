@@ -120,19 +120,30 @@ function toKey({ channel, id }: Replied, { deliveryId }: Copy): string {
   );
 }
 
-/** Whether these very words were saved before, wherever they went then. */
-async function wasHeard({ copies, reply }: { copies: readonly Copy[]; reply: Replied }) {
+/** When these very words were first saved, wherever they went then. Null the first time we're told of them. */
+async function findHeardAt({
+  copies,
+  reply,
+}: {
+  copies: readonly Copy[];
+  reply: Replied;
+}): Promise<Date | null> {
   const heard = await Promise.all(
     [...Map.groupBy(copies, ({ schoolId }) => schoolId)].map(([schoolId, ofSchool]) =>
       workInSchool(schoolId, ({ db }) =>
-        db.schoolReceipt.count({
+        db.schoolReceipt.findFirst({
+          orderBy: { createdAt: "asc" },
           where: { key: { in: ofSchool.map((copy) => toKey(reply, copy)) } },
         }),
       ),
     ),
   );
 
-  return heard.some((count) => (count ?? 0) > 0);
+  const [first = null] = heard
+    .flatMap((receipt) => receipt?.createdAt ?? [])
+    .toSorted((a, b) => a.getTime() - b.getTime());
+
+  return first;
 }
 
 const toCopy = ({ delivery, schoolId, way }: GotCopy): Copy => ({
@@ -241,7 +252,10 @@ async function saveReply({
       )
     : changeByLink(link, bringWords, { deliveryId, voice, words }, { key }));
 
-  if (answer.status !== "ready") {
+  const isKept =
+    answer.status === "ready" || (answer.status === "refused" && answer.reason === "alreadySent");
+
+  if (!isKept) {
     // Their phone was taken out, or the child left: nobody at the school sees it, so somebody of ours knows.
     reportFailure("An answer by phone couldn't be kept", { key: "schoolReply" });
   }
@@ -261,6 +275,32 @@ function findNamed({ got, reply }: { got: readonly GotCopy[]; reply: Replied }):
   return (tapped && readDeliveryLink(tapped.link, new Date())) ?? (quoted ? toCopy(quoted) : null);
 }
 
+/** The words reach every one of these, and one that fails stops no other: the provider then tells us again. */
+async function saveEach({
+  isSure,
+  reply,
+  talks,
+}: {
+  isSure: boolean;
+  reply: Replied;
+  talks: readonly GotTalk[];
+}): Promise<void> {
+  // oxlint-disable-next-line zoonk/no-silent-catch -- The first that failed is thrown again below.
+  const saved = await Promise.allSettled(
+    talks.map(async (talk) => {
+      const [newest] = talk.copies;
+      const copy = (await openTalk(talk)) ?? (newest && toCopy(newest));
+      return copy && saveReply({ copy, isSure, reply });
+    }),
+  );
+
+  const failed = saved.find((one) => one.status === "rejected");
+
+  if (failed) {
+    throw failed.reason;
+  }
+}
+
 /**
  * Words that say nothing about which message they answer. They're an answer only when one thing is still being talked
  * about on that phone, in any school: which message went there last says nothing. A missing child's office reads them
@@ -268,22 +308,15 @@ function findNamed({ got, reply }: { got: readonly GotCopy[]; reply: Replied }):
  */
 async function placeWords({ got, reply }: { got: readonly GotCopy[]; reply: Replied }) {
   const talks = listGotTalks({ got, now: new Date() });
-  const open = talks.filter(({ isOpen }) => isOpen);
-  const isSure = open.length === 1 && reply.quotes === null;
+  const live = talks.filter(({ isOpen }) => isOpen);
 
-  await Promise.all(
-    open
-      .filter(({ isMissing }) => isSure || isMissing)
-      .map(async (talk) => {
-        const [newest] = talk.copies;
-        const copy = (await openTalk(talk)) ?? (newest && toCopy(newest));
-        return copy && saveReply({ copy, isSure, reply });
-      }),
-  );
-
-  if (!isSure) {
-    await askWhich({ reply, talks: open.length > 0 ? open : talks });
+  if (live.length === 1 && reply.quotes === null) {
+    await saveEach({ isSure: true, reply, talks: live });
+    return;
   }
+
+  await askWhich({ reply, talks: live.length > 0 ? live : talks });
+  await saveEach({ isSure: false, reply, talks: live.filter(({ isMissing }) => isMissing) });
 }
 
 /** An answer by text or WhatsApp, saved where it says it belongs or where it can only belong. */
@@ -303,10 +336,15 @@ export async function receiveReply(reply: Replied): Promise<void> {
     return;
   }
 
-  // Another message may have gone there since we first heard this one, and it still isn't about that.
-  if (await wasHeard({ copies, reply })) {
+  const heardAt = await findHeardAt({ copies, reply });
+
+  if (!heardAt) {
+    await (named ? saveReply({ copy: named, isSure: true, reply }) : placeWords({ got, reply }));
     return;
   }
 
-  await (named ? saveReply({ copy: named, isSure: true, reply }) : placeWords({ got, reply }));
+  // Told of it again. A missing child it didn't reach gets it now, and what was sent since isn't what it's about.
+  const before = got.filter(({ delivery }) => delivery.message.createdAt < heardAt);
+  const missing = listGotTalks({ got: before, now: new Date() }).filter((one) => one.isMissing);
+  await saveEach({ isSure: false, reply, talks: named ? [] : missing });
 }
