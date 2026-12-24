@@ -206,7 +206,7 @@ export function TeacherFile({ classes }: { classes: readonly [FileClass, ...File
   const t = useExtracted();
   const router = useRouter();
   const reasons = useFileReasons();
-  const { change, pending } = useChange();
+  const { change, pending } = useChange(reasons);
   const [reading, startReading] = useTransition();
   const [chosen, setChosen] = useState<FileClass>(classes[0]);
   const [found, setFound] = useState<Found | null>(null);

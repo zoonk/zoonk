@@ -32,6 +32,8 @@ const MOST_READ = 60_000;
 const MOST_PAGES = 8;
 /** For one class in one day, whoever teaches it. */
 const MOST_A_DAY = 15;
+/** Each asks for up to five lessons, and somebody pays for every one. */
+const MOST_ASKED_A_DAY = 4;
 const MAX_TITLE = 120;
 const MAX_LINE = 300;
 
@@ -185,9 +187,9 @@ export async function readTeacherFile({
     return room;
   }
 
-  const { schoolId } = room.track;
-
-  const taken = await takeTry({ key: `school-file:${sent.classSubjectId}`, limit: MOST_A_DAY });
+  // Counted by the ids we found, never as they were sent.
+  const { classSubjectId, schoolId } = room.track;
+  const taken = await takeTry({ key: `school-file:${classSubjectId}`, limit: MOST_A_DAY });
 
   if (!taken) {
     return refused("tooMany");
@@ -258,6 +260,16 @@ export async function writeOwnLessons(
 
   const { language, stage, track } = room;
   const { schoolId } = track;
+
+  const taken = await takeTry({
+    key: `school-file-lessons:${track.classSubjectId}`,
+    limit: MOST_ASKED_A_DAY,
+  });
+
+  if (!taken) {
+    return refused("tooMany");
+  }
+
   const items = await listTrackItems(track);
 
   const ids = await keepFileLessons({
@@ -276,6 +288,11 @@ export async function writeOwnLessons(
   });
 
   const kept = await changeSchool(keepOwnLessons, { classSubjectId, gradeKey, lessons, mayUse });
+
+  // Asking again for what's already there, or for what was refused, costs nobody anything.
+  if (kept.status !== "ready" || kept.data.added === 0) {
+    await returnTry(taken);
+  }
 
   if (kept.status === "ready") {
     return { data: { lessonIds: ids }, status: "ready" };

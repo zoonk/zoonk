@@ -79,7 +79,7 @@ export const keepOwnLessons = defineSchoolChange({
     mayUse: z.literal(true),
   }),
   name: "keepOwnLessons",
-  output: z.object({}),
+  output: z.object({ added: z.int() }),
   run: async ({ actor, db, now }, { classSubjectId, gradeKey, lessons }) => {
     const { gradeKeys, subject } = await readPlannedClass({ classSubjectId, db });
 
@@ -105,7 +105,11 @@ export const keepOwnLessons = defineSchoolChange({
       await oweSchoolWork(db, { dueAt: now, kind: "writeOwnLesson", rowId: id });
     }
 
-    return { after: { titles: lessons.map(({ title }) => title) }, before: null, output: {} };
+    return {
+      after: { titles: lessons.map(({ title }) => title) },
+      before: null,
+      output: { added: added.length },
+    };
   },
   target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
 });

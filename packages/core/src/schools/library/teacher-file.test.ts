@@ -137,6 +137,35 @@ describe("a lesson from a teacher's own file", () => {
     });
   });
 
+  it("is asked for only so often in a day, however the class is written and never for asking again", async () => {
+    const { classSubjectId } = await makeMathTeacher();
+
+    const ask = (title: string, id = classSubjectId) =>
+      writeOwnLessons({
+        classSubjectId: id,
+        gradeKey: "6",
+        mayUse: true,
+        text: NOTES,
+        title: "Our walk to the creek",
+        topics: [{ canDo: "", itemId: null, title }],
+      });
+
+    const statuses: string[] = [];
+
+    for (const title of ["One", "One", "Two", "Three", "Four"]) {
+      // oxlint-disable-next-line no-await-in-loop -- The day's count is taken in this order.
+      const { status } = await ask(title);
+      statuses.push(status);
+    }
+
+    expect(new Set(statuses)).toStrictEqual(new Set(["ready"]));
+
+    await expect(ask("Five", classSubjectId.toUpperCase())).resolves.toStrictEqual({
+      reason: "tooMany",
+      status: "refused",
+    });
+  });
+
   it("doesn't let another school give it", async () => {
     const mine = await makeMathTeacher();
     const lessonId = await write(mine.classSubjectId, null);
