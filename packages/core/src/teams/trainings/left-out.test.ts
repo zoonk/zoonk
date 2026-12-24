@@ -429,27 +429,38 @@ describe("what a course leaves out of its documents", () => {
     await expect(listOwedCourses(organizationId)).resolves.toStrictEqual([course]);
     await expect(press()).resolves.toBe(1);
 
-    const page = "Another page, that no model can read.";
+    const page = "No model can read this page. ".repeat(20);
 
-    await prisma.source.updateMany({
-      data: { extractedText: page },
-      where: { organizationId, title: "Refund policy.pdf" },
-    });
+    const readWithNoModel = async (extractedText: string) => {
+      await prisma.source.updateMany({
+        data: { extractedText },
+        where: { organizationId, title: "Refund policy.pdf" },
+      });
 
-    const readWithNoModel = async () => {
       const { batches, ...listed } = await listPointBatches(course);
       const unread = batches.flat().filter(({ sourceId }) => sourceId !== null);
       await savePoints({ ...listed, course, found: [], unread });
       return unread.length;
     };
 
-    await expect(readWithNoModel()).resolves.toBe(1);
+    await expect(readWithNoModel(page)).resolves.toBe(1);
     await expect(readOwed()).resolves.toMatchObject({ reading: null });
     // It isn't paid for again, as when another page changes.
-    await expect(readWithNoModel()).resolves.toBe(0);
+    await expect(readWithNoModel(page)).resolves.toBe(0);
+
+    const open = await listOpen(world, trainingId);
+    const itself = open.filter(({ words }) => words.startsWith("No model can read this page."));
+
     // Nobody knows that it stopped saying the others, and a person decides on the page itself.
+    expect(open).toHaveLength(4);
+    expect(itself).toHaveLength(1);
     await expect(world.db.teamsPoint.count({ where: { trainingId, words: "" } })).resolves.toBe(0);
-    await expect(listOpen(world, trainingId)).resolves.toMatchObject([{ words: page }, {}, {}, {}]);
+
+    const pointIds = itself.map(({ id }) => id);
+    await ask(world, settlePoints, { as: "leftOut", pointIds, trainingId });
+
+    await expect(readWithNoModel(`${page}It says one more thing.`)).resolves.toBe(1);
+    await expect(listOpen(world, trainingId)).resolves.toHaveLength(4);
 
     await prisma.subscription.updateMany({
       data: { endedAt: new Date(), status: "canceled" },

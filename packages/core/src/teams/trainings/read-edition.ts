@@ -57,16 +57,15 @@ export async function readEdition(
   ]);
 
   const lessons = course?.lessons ?? [];
+  const lessonIds = lessons.map(({ id }) => id);
 
-  const waiting = await listWaitingLessons(db, {
-    lessonIds: lessons.map(({ id }) => id),
-    organizationId,
-  });
-
-  const states = await getLessonGenerationStates(
-    lessons.map(({ id }) => id),
-    db,
-  );
+  const [waiting, states, gap] = await Promise.all([
+    listWaitingLessons(db, { lessonIds, organizationId }),
+    getLessonGenerationStates(lessonIds, db),
+    behindSince
+      ? readLanguageGap(db, { courseId, organizationId, trainingId })
+      : { isBehind: false, toWrite: 0 },
+  ]);
 
   const read = new Set(readLessonIds);
   const isOwn = course?.isOwn ?? true;
@@ -76,10 +75,6 @@ export async function readEdition(
 
   // Another language's test is written on its own, or with the rest of that language.
   const testWorks = isMain ? [TEST_WORK] : [TEST_WORK, courseId];
-
-  const gap = behindSince
-    ? await readLanguageGap(db, { courseId, organizationId, trainingId })
-    : { isBehind: false, toWrite: 0 };
 
   return {
     ...gap,

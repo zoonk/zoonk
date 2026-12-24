@@ -161,9 +161,10 @@ async function savePointsInWrite(
   });
 
   const settled = new Set([...onSamePage, ...stuck].map(({ id }) => id));
+  const asked = unread.map((page) => toOwnWords(page));
 
   const { added, gone, kept, reworded } = reconcilePoints({
-    found: [...found, ...unread.map((page) => toOwnWords(page))],
+    found: [...found, ...asked],
     known: known.filter(({ id }) => !settled.has(id)),
   });
 
@@ -185,6 +186,12 @@ async function savePointsInWrite(
   ]);
 
   await settleGone(db, gone);
+
+  // The page changed again below the words that stand for it, so what somebody said about it is asked again.
+  await db.teamsPoint.updateMany({
+    data: { settledById: null, state: "open", why: null },
+    where: { key: { in: asked.map((point) => toPointKey(point)) }, trainingId },
+  });
 
   await db.teamsPoint.createMany({
     data: added.map((point) => ({ ...point, trainingId })),
