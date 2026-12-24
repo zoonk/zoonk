@@ -210,6 +210,7 @@ describe("Page claims", () => {
       ["learn", "reserved"],
       ["1earn", "reserved"],
       ["log-in", "reserved"],
+      ["password", "reserved"],
       [`zo0nk-${short}`, "reserved"],
       ["ab", "reserved"],
     ] as const) {
