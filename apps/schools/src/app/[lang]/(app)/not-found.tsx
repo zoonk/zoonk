@@ -1,13 +1,17 @@
-import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { SchoolRootPage } from "@/components/app/school-page";
+import { LearnLink } from "@zoonk/learn/learn-link";
+import { buttonVariants } from "@zoonk/ui/components/button";
 import { getExtracted } from "next-intl/server";
 
-/** One page for what isn't there and what isn't theirs. */
-export default async function NotFound() {
+/** Inside the school's frame, for a page that isn't there or isn't this person's to open. */
+export default async function SchoolNotFound() {
   const t = await getExtracted();
 
   return (
-    <PlaceChildPage back={{ href: "/today", label: t("Today") }} title={t("This page isn’t here")}>
-      {null}
-    </PlaceChildPage>
+    <SchoolRootPage title={t("Page not found")}>
+      <LearnLink className={buttonVariants({ className: "self-start" })} href="/today">
+        {t({ description: "The day's page, where the app opens.", message: "Today" })}
+      </LearnLink>
+    </SchoolRootPage>
   );
 }

@@ -89,8 +89,15 @@ function findBrokenPassing({ chosen, official }: Places) {
   });
 }
 
-/** A grade's age finds its law, so one of the place's own grades keeps the age it has there. */
+/**
+ * A grade's age finds its law, so one of the place's own grades keeps the age it has there. Where nobody
+ * prepared the place there's no law to find, and its schools say how old their grades are.
+ */
 export function findAgeIssues({ chosen, official }: Places): string[] {
+  if (!official.prepared) {
+    return [];
+  }
+
   const ages = new Map(listGrades(official).map(({ age, key }) => [key, age]));
 
   return listGrades(chosen)

@@ -1,21 +1,35 @@
 "use client";
 
+import { type SchoolAreas } from "@zoonk/core/schools/schools/my-schools";
 import { PlaceSideNavigation, PlaceTabBar } from "@zoonk/learn/shell/place-navigation";
 import { type FramePlace } from "@zoonk/learn/shell/places";
 import { WithPathname } from "@zoonk/learner-web/frame/with-pathname";
-import { SunIcon, UsersIcon } from "lucide-react";
+import { PresentationIcon, SunIcon, UsersIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-/** What this person may open here, read where the frame is drawn. */
-export type SchoolMenu = { people: boolean };
+type Props = { areas?: SchoolAreas };
 
-function useSchoolPlaces({ people }: SchoolMenu): FramePlace[] {
+const NOWHERE: SchoolAreas = {};
+
+/** Everyone has Today. The rest is what this person may open at the school the menu shows. */
+function useSchoolPlaces(areas: SchoolAreas): FramePlace[] {
   const t = useExtracted();
 
-  return [
+  const places: (FramePlace | undefined)[] = [
     { href: "/today", icon: SunIcon, label: t("Today"), tab: true },
-    ...(people ? [{ href: "/people", icon: UsersIcon, label: t("People"), tab: true }] : []),
+    areas.classes && {
+      href: "/classes",
+      icon: PresentationIcon,
+      label: t({ description: "The groups of students a school teaches.", message: "Classes" }),
+      tab: true,
+    },
+    // A teacher finds their own students in their classes.
+    areas.people === "change"
+      ? { href: "/people", icon: UsersIcon, label: t("People"), tab: true }
+      : undefined,
   ];
+
+  return places.filter((place) => place !== undefined);
 }
 
 function useNavigationLabel() {
@@ -27,9 +41,9 @@ function useNavigationLabel() {
   });
 }
 
-export function SchoolSideNavigation({ menu }: { menu: SchoolMenu }) {
+export function SchoolSideNavigation({ areas = NOWHERE }: Props) {
   const label = useNavigationLabel();
-  const places = useSchoolPlaces(menu);
+  const places = useSchoolPlaces(areas);
 
   return (
     <WithPathname>
@@ -38,9 +52,9 @@ export function SchoolSideNavigation({ menu }: { menu: SchoolMenu }) {
   );
 }
 
-export function SchoolTabBar({ menu }: { menu: SchoolMenu }) {
+export function SchoolTabBar({ areas = NOWHERE }: Props) {
   const label = useNavigationLabel();
-  const places = useSchoolPlaces(menu);
+  const places = useSchoolPlaces(areas);
 
   return (
     <WithPathname>

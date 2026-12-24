@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { VELDORA_RULES } from "./invented-country";
 import { seedClassLesson } from "./seed-class-lesson";
 import {
   type SeededAdult,
@@ -7,6 +8,7 @@ import {
   type SeededSchool,
   writeSchool,
 } from "./write-school";
+import { type SeededTeaching, seedCurricula, writeTeaching } from "./write-teaching";
 
 const SPRING_YEAR = 2026;
 const AUTUMN_YEAR = 2026;
@@ -354,7 +356,52 @@ const ORRIN: SeededSchool = {
   year: AUTUMN_YEAR,
 };
 
-const SCHOOLS = [RIVERBEND, JARDIM, TOWN, IPE, RIO_MANSO, ACACIAS, OAKFIELD, ORRIN];
+/** A country that exists only here, with every odd rule at once: five terms, two sessions a day, 1 is best. */
+const HARBOR: SeededSchool = {
+  classes: [
+    {
+      grade: "4",
+      name: "Ring 4 East",
+      students: [
+        ["Ode", ""],
+        ["Runa", ""],
+        ["Tam", ""],
+      ],
+      subjects: ["sea", "sky"],
+    },
+    { grade: "5", name: "Ring 5 East", students: [["Bex", ""]], subjects: ["sea"] },
+  ],
+  confirmed: false,
+  key: "seed-harbor",
+  name: "Harbor Rings School",
+  place: "ZZ",
+  rules: VELDORA_RULES,
+  staff: [
+    { email: at("mira"), name: ["Mira", "Tannen"], role: "principal" },
+    { email: at("osk"), name: ["Osk", "Lund"], place: { inClass: "Ring 4 East" }, role: "teacher" },
+  ],
+  timeZone: "Atlantic/Azores",
+  year: AUTUMN_YEAR,
+};
+
+const at9 = (day: number) => ({ day, ends: "09:50", starts: "09:00" });
+const at11 = (day: number) => ({ day, ends: "11:20", starts: "10:30" });
+
+const TEACHING: { school: SeededSchool; teaching: SeededTeaching[] }[] = [
+  {
+    school: RIVERBEND,
+    teaching: [
+      { meets: [at9(1), at9(3), at9(5)], name: "6A", subject: "math", taught: 0.5 },
+      { meets: [at11(1), at11(3)], name: "7B", subject: "math", taught: 0.4 },
+    ],
+  },
+  {
+    school: JARDIM,
+    teaching: [{ meets: [at9(1), at9(2), at11(4)], name: "6º A", subject: "math", taught: 0.6 }],
+  },
+];
+
+const SCHOOLS = [RIVERBEND, JARDIM, TOWN, IPE, RIO_MANSO, ACACIAS, OAKFIELD, ORRIN, HARBOR];
 
 function listAdults({ families = [], staff }: SeededSchool): (SeededAdult | SeededFamily)[] {
   return [...staff, ...families];
@@ -376,11 +423,19 @@ export async function seedSchools(): Promise<void> {
     skipDuplicates: true,
   });
 
+  await seedCurricula();
+
   // The town comes before the schools that name it.
   await writeSchool(TOWN);
 
   await Promise.all(
     SCHOOLS.filter((school) => school !== TOWN).map((school) => writeSchool(school)),
+  );
+
+  await Promise.all(
+    TEACHING.map(({ school: { key, timeZone }, teaching }) =>
+      writeTeaching({ key, teaching, timeZone }),
+    ),
   );
 
   await seedClassLesson({ className: "6A", school: RIVERBEND, teacher: ["Grace", "Lin"] });

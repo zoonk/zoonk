@@ -54,6 +54,8 @@ export const instant = {
       searchParams: {
         day: null,
         find: null,
+        from: null,
+        grade: null,
         name: null,
         place: null,
         school: null,
@@ -62,6 +64,7 @@ export const instant = {
         slot: null,
         subject: null,
         town: null,
+        year: null,
       },
     },
   ],

@@ -139,7 +139,7 @@ const attendanceCodeSchema = z.strictObject({
   source: sourceSchema.optional(),
 });
 
-const attendanceMinimumSchema = z.strictObject({
+export const attendanceMinimumSchema = z.strictObject({
   ...reach,
   decides: z.boolean().default(true).describe("False when it's asked for but holds nobody back"),
   over: z.enum(["subject", "year"]),
@@ -176,6 +176,27 @@ export const yearMinimumSchema = z.strictObject({
   unit: z.enum(["days", "hours", "minutes", "sessions"]),
 });
 
+const MINUTES_A_DAY = 1440;
+
+/** How long a school day is, which only a place that counts hours or minutes needs. */
+export const dayLengthSchema = z.strictObject({
+  ...reach,
+  minutes: z.int().positive().max(MINUTES_A_DAY),
+});
+
+const MOST_WEEKS = 4;
+const MOST_CLASS_DAYS = 10;
+
+/**
+ * How a timetable comes round. By week, day 1 is the first week's Monday and 8 the second's. By class day,
+ * a day without classes doesn't use one up, as A and B days need.
+ */
+export const cycleSchema = z.discriminatedUnion("by", [
+  z.strictObject({ by: z.literal("classDay"), days: z.int().min(2).max(MOST_CLASS_DAYS) }),
+  z.strictObject({ by: z.literal("week"), weeks: z.int().min(1).max(MOST_WEEKS) }),
+]);
+export type Cycle = z.infer<typeof cycleSchema>;
+
 const holidaySchema = z.strictObject({
   classes: z.boolean().default(false).describe("True cancels a holiday the parent place has"),
   key,
@@ -207,6 +228,8 @@ export const schoolChangesSchema = z
     areas: z.array(areaSchema),
     attendance: attendanceSchema,
     curricula: z.array(curriculumChoiceSchema),
+    cycle: cycleSchema,
+    dayLength: z.array(dayLengthSchema),
     holidays: z.array(holidaySchema).describe("Added to the parent's, by key"),
     languages: z.array(z.string().min(2)).min(1),
     minimums: z.array(yearMinimumSchema),
