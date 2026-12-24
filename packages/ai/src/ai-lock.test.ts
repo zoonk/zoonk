@@ -5,9 +5,11 @@ import { type AiExit, runWithAiClosed, runWithAiOpen, watchAiExits } from "./ai-
 import { NO_PROMPT_TRAINING } from "./data-protection";
 import { directOpenAI } from "./direct-providers";
 import { zoonkGateway } from "./gateway";
+import { assessPronunciation } from "./tasks/language/assess-pronunciation";
 import { transcribeWithAzureSpeech } from "./tasks/language/azure-speech-transcript";
 import { postGeminiLive } from "./tasks/language/gemini-live/gemini-live-api";
 import { callGptLive } from "./tasks/language/gpt-live/gpt-live-api";
+import { TRANSCRIPTION_MODELS, transcribeSpeech } from "./tasks/language/transcribe-speech";
 
 vi.mock("server-only", () => ({}));
 
@@ -150,5 +152,30 @@ describe("the lock on a school's AI", () => {
     ).rejects.toThrow(refused);
 
     await expect(aboutStudent(() => postGeminiLive({ body: {}, signal }))).rejects.toThrow(refused);
+  });
+
+  it("lets a student's voice reach one transcriber, and no other model", async () => {
+    const said = { audio, language: "en" };
+    const hear = (model: (typeof TRANSCRIPTION_MODELS)[number]) =>
+      aboutStudent(() => transcribeSpeech({ ...said, model }));
+
+    // Past the lock, so it carried both promises.
+    await expect(hear("microsoft/mai-transcribe-2.5")).rejects.toThrow(BLOCKED_AFTER_THE_LOCK);
+
+    const others = TRANSCRIPTION_MODELS.filter((model) => model !== "microsoft/mai-transcribe-2.5");
+    const refused = /only goes to the one transcriber/u;
+
+    await Promise.all(others.map((model) => expect(hear(model)).rejects.toThrow(refused)));
+    await expect(aboutStudent(() => transcribeSpeech(said))).rejects.toThrow(refused);
+
+    await expect(
+      aboutStudent(() =>
+        assessPronunciation({ ...said, expectedText: "Hello you", mediaType: "audio/wav" }),
+      ),
+    ).rejects.toThrow(refused);
+
+    await expect(
+      aboutStudent(() => transcribeWithAzureSpeech({ ...said, mediaType: "audio/wav" })),
+    ).resolves.toBeNull();
   });
 });

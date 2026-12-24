@@ -5,7 +5,7 @@ import { detectMediaType } from "@ai-sdk/provider-utils";
 import { getBaseLanguage } from "@zoonk/utils/languages";
 import { type TranscriptionResult, transcribe } from "ai";
 import { getModelFamily } from "../../_utils/model-family";
-import { NO_PROMPT_TRAINING } from "../../data-protection";
+import { getPrivacyRule } from "../../data-protection";
 import { zoonkGateway } from "../../gateway";
 import {
   type CallUsage,
@@ -78,7 +78,7 @@ function getProviderOptions(language: string, prompt: string) {
 
   return {
     azure: { locales: [code], transcribeStyle: "verbatim" },
-    gateway: NO_PROMPT_TRAINING,
+    gateway: getPrivacyRule(),
     google: { languageCodes: [code] } satisfies GoogleTranscriptionModelOptions,
     openai: { language: code, prompt } satisfies OpenAITranscriptionModelOptions,
   };

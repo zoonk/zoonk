@@ -55,6 +55,11 @@ export function runUnderPromptTrainingRule<T>({
   return promptTrainingAllowed.run(promptTraining, () => generate({ promptTraining }));
 }
 
+/** For a call no middleware reaches, such as a transcript: what its request must carry, by whose words it holds. */
+export function getPrivacyRule(): GatewayProviderOptions {
+  return getAiLock()?.allows === "student" ? KEEPS_NOTHING : NO_PROMPT_TRAINING;
+}
+
 function withPromptTrainingRule(options: ProviderOptions | undefined): ProviderOptions {
   if (getAiLock()?.allows === "student") {
     return { ...options, gateway: { ...options?.gateway, ...KEEPS_NOTHING } };
