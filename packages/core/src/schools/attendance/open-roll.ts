@@ -28,6 +28,7 @@ export const seenSchema = z.strictObject({
 });
 type Seen = z.output<typeof seenSchema>;
 
+/** By the name a phone may keep, since attendance waits on one. */
 const unseenSchema = z.object({ enrollmentId: z.string(), name: z.string() });
 
 export const savedSchema = z.object({
@@ -193,6 +194,6 @@ export async function readExpected({
     expected,
     unseen: students
       .filter(({ enrollmentId }) => (isNew || isToday) && !expected.includes(enrollmentId))
-      .map(({ enrollmentId, name }) => ({ enrollmentId, name: name.short })),
+      .map(({ enrollmentId, name }) => ({ enrollmentId, name: name.kept })),
   };
 }
