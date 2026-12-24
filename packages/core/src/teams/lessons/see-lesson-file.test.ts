@@ -22,10 +22,10 @@ async function addPicture({
     data: {
       kind: "image",
       model: "test",
+      organizationId,
       promptVersion: "test",
       reuseKey: randomUUID(),
       runId: randomUUID(),
-      organizationId,
       url: `https://files.private.blob.vercel-storage.com/${pathname}`,
     },
   });

@@ -131,15 +131,15 @@ export const OWN_CASES: Partial<Record<string, OwnCase>> = {
     isAboutTheirs: true,
   },
   startHelp: aboutLesson(() => ({ stepId: null, version: 1 })),
+  startLanguage: {
+    input: ({ languageOf }, persona) => ({ workId: languageOf(persona) }),
+    isAboutTheirs: true,
+  },
   startMark: aboutLesson(({ refunds }) => ({
     attemptId: randomUUID(),
     round: 1,
     stepId: refunds.lessons[0]?.steps[1]?.id,
     version: 1,
   })),
-  startLanguage: {
-    input: ({ languageOf }, persona) => ({ workId: languageOf(persona) }),
-    isAboutTheirs: true,
-  },
   tickWork: { input: ({ taskOf }, persona) => ({ workId: taskOf(persona) }), isAboutTheirs: true },
 };

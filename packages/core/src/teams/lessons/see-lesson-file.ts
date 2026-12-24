@@ -76,6 +76,7 @@ export const seeLessonFile = defineOwnRead({
     }
 
     const part = await db.teamsOwnPart.findFirst({ where: { lessonId: { in: lessonIds } } });
+
     return {
       isTheirs: part !== null || (await isInTheirCourse(db, { lessonIds, organizationId })),
     };
