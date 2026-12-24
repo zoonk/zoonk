@@ -5,6 +5,7 @@ import { COURSE_GRID_CLASS, LEAD_COURSE_CLASS } from "@zoonk/ui/patterns/company
 import { getExtracted } from "next-intl/server";
 import { type ComponentProps, type ReactNode } from "react";
 import { CourseCard, toCourseHref } from "./course-card";
+import { CourseCards } from "./course-cards";
 import { HowToList } from "./how-to-list";
 import { KeepFirst } from "./keep-first";
 
@@ -168,18 +169,7 @@ async function FirstCourses({
           message: "Get started",
         })}
       </PartTitle>
-      <ul className={COURSE_GRID_CLASS}>
-        {courses.map((course) => (
-          <li key={course.id}>
-            <CourseCard
-              color={color}
-              course={course}
-              eyebrow={course.product.name}
-              href={toCourseHref({ course, coursesPath })}
-            />
-          </li>
-        ))}
-      </ul>
+      <CourseCards color={color} courses={courses} coursesPath={coursesPath} namesProduct />
     </section>
   );
 }

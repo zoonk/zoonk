@@ -113,7 +113,12 @@ export function CourseWordsForm({
       }}
     >
       {imageUrl && (
-        <CoursePicture className="aspect-3/2 w-full sm:w-64" color={color} imageUrl={imageUrl} />
+        <CoursePicture
+          className="aspect-3/2 w-full sm:w-64"
+          color={color}
+          imageUrl={imageUrl}
+          isMain
+        />
       )}
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <h1>

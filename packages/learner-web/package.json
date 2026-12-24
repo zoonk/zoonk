@@ -40,6 +40,7 @@
     "./company/company-home-link": "./src/company/company-home-link.tsx",
     "./company/company-main": "./src/company/company-main.tsx",
     "./company/course-card": "./src/company/course-card.tsx",
+    "./company/course-cards": "./src/company/course-cards.tsx",
     "./company/course-screen": "./src/company/course-screen.tsx",
     "./company/how-to-list": "./src/company/how-to-list.tsx",
     "./company/job-client": "./src/company/job-client.tsx",

@@ -84,11 +84,7 @@ export function CourseScreen({
       )}
     >
       {imageUrl && (
-        <CoursePicture
-          className="aspect-3/2 w-full lg:aspect-square"
-          color={color}
-          imageUrl={imageUrl}
-        />
+        <CoursePicture className="aspect-3/2 w-full" color={color} imageUrl={imageUrl} isMain />
       )}
       <div className="flex min-w-0 flex-col gap-8">
         <div className="flex flex-col gap-3">
