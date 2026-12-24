@@ -26375,6 +26375,25 @@
                     "additionalProperties": false
                   }
                 },
+                "legend": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "label"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
                 "rows": {
                   "type": "array",
                   "items": {
@@ -26417,6 +26436,7 @@
                 "classSubjectId",
                 "columns",
                 "comments",
+                "legend",
                 "rows"
               ],
               "additionalProperties": false
@@ -73070,6 +73090,14 @@
               "vlibras"
             ]
           },
+          "classSubjectId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "isMath": {
+            "type": "boolean"
+          },
           "isOn": {
             "type": "boolean"
           },
@@ -73082,6 +73110,8 @@
         "required": [
           "name",
           "translator",
+          "classSubjectId",
+          "isMath",
           "isOn",
           "personId"
         ],
@@ -74040,6 +74070,11 @@
       "SwitchSigningInput": {
         "type": "object",
         "properties": {
+          "classSubjectId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
           "isOn": {
             "type": "boolean"
           },
@@ -74050,6 +74085,7 @@
           }
         },
         "required": [
+          "classSubjectId",
           "isOn",
           "personId"
         ],
@@ -74058,11 +74094,15 @@
       "SwitchSigningOutput": {
         "type": "object",
         "properties": {
+          "isMath": {
+            "type": "boolean"
+          },
           "isOn": {
             "type": "boolean"
           }
         },
         "required": [
+          "isMath",
           "isOn"
         ],
         "additionalProperties": false

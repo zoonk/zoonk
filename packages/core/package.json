@@ -1243,6 +1243,7 @@
     "./schools/phone/run-phone-operation": "./src/schools/phone/run-phone-operation.ts",
     "./schools/phone/school-tasks": "./src/schools/phone/school-tasks.ts",
     "./schools/places/find-place": "./src/schools/places/find-place.ts",
+    "./schools/places/level-letters": "./src/schools/places/level-letters.ts",
     "./schools/places/place-schema": "./src/schools/places/place-schema.ts",
     "./schools/places/place-words": "./src/schools/places/place-words.ts",
     "./schools/places/place-words-schema": "./src/schools/places/place-words-schema.ts",

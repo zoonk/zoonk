@@ -2,6 +2,7 @@
 
 import { type Cell } from "@zoonk/core/schools/marks/cell";
 import { type TypedMark, readTypedMark } from "@zoonk/core/schools/marks/typed-mark";
+import { findLetter } from "@zoonk/core/schools/places/level-letters";
 import { type Scale } from "@zoonk/core/schools/places/place-schema";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -53,11 +54,14 @@ const FRAME = "relative flex h-10 items-center justify-end";
 /** One mark nobody can change here, or the button that opens why somebody above may. */
 export function ShownMark({
   cell,
+  hasLetters = false,
   label,
   onOpen,
   scale,
 }: {
   cell: Cell;
+  /** Shows a level by its letter, which a screen reader hears as its word. */
+  hasLetters?: boolean;
   label: string;
   onOpen?: () => void;
   scale: Scale | null;
@@ -66,10 +70,19 @@ export function ShownMark({
   const toText = useMarkText();
   const text = cell.state === "excused" ? EXCUSED : toText(scale, cell.value);
   const said = words(cell);
+  const locale = useAppLocale();
+  const letter = hasLetters && findLetter({ language: locale, scale, value: cell.value })?.letter;
 
   const inside = (
     <>
-      <span className="font-mono tabular-nums">{text}</span>
+      {letter ? (
+        <>
+          <span aria-hidden="true">{letter}</span>
+          <span className="sr-only">{text}</span>
+        </>
+      ) : (
+        <span className="font-mono tabular-nums">{text}</span>
+      )}
       <EmptyMark cell={cell} />
       {said && <span className="sr-only">{said}</span>}
     </>
@@ -122,6 +135,8 @@ function isAtEnd(field: HTMLInputElement, move: CellMove): boolean {
 
 type CellProps = {
   cell: Cell;
+  /** Shows a level by its letter, as in a habit of work's narrow column. */
+  hasLetters?: boolean;
   isFailed: boolean;
   label: string;
   /** Its place in the table, for the keys that move between marks. */
@@ -203,6 +218,7 @@ function NumberCell({ cell, isFailed, label, name, onMove, onPaste, onType, scal
 
 function LevelCell({
   cell,
+  hasLetters,
   isFailed,
   label,
   name,
@@ -212,13 +228,20 @@ function LevelCell({
   const t = useExtracted();
   const locale = useAppLocale();
   const words = useStateWords();
+  const letter = hasLetters && findLetter({ language: locale, scale, value: cell.value })?.letter;
 
   return (
     <>
       <select
         aria-invalid={isFailed || undefined}
         aria-label={[label, words(cell)].filter(Boolean).join(", ")}
-        className={cn(FIELD, getGround(cell), "appearance-none text-ellipsis")}
+        className={cn(
+          FIELD,
+          getGround(cell),
+          "appearance-none text-ellipsis",
+          // The letter is drawn over it. Its options still say the words, and so does a screen reader.
+          letter && "[&>option]:text-foreground text-transparent",
+        )}
         data-cell={name}
         onChange={({ target: { value } }) => {
           if (value === "" || value === EXCUSED) {
@@ -240,7 +263,7 @@ function LevelCell({
         </option>
       </select>
       <span className="pointer-events-none absolute inset-e-2">
-        <EmptyMark cell={cell} />
+        {letter ? <span aria-hidden="true">{letter}</span> : <EmptyMark cell={cell} />}
       </span>
     </>
   );

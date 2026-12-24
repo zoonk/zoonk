@@ -45,6 +45,7 @@ function brazilReportCard({ id, student }: { id: string; student: string }): Pri
         school={BRAZIL_SCHOOL}
         signatures={["Direção", "Responsável"]}
         skillColumns={[]}
+        skillKey={[]}
         skills={[]}
         student={student}
       />
@@ -91,6 +92,7 @@ export const reportCardUs: Sample = {
           school={US_SCHOOL}
           signatures={["Teacher", "Parent or guardian"]}
           skillColumns={[]}
+          skillKey={[]}
           skills={[]}
           student="Ava Brookhollow"
         />
@@ -124,6 +126,12 @@ export const reportCardBySkill: Sample = {
           school={US_SCHOOL}
           signatures={["Principal", "Parent or guardian"]}
           skillColumns={["Term 1", "Term 2"]}
+          skillKey={[
+            { code: "E", label: "Excellent" },
+            { code: "S", label: "Satisfactory" },
+            { code: "N", label: "Needs improvement" },
+            { code: "U", label: "Unsatisfactory" },
+          ]}
           skills={[
             {
               heading: "Mathematics",
@@ -149,8 +157,8 @@ export const reportCardBySkill: Sample = {
             {
               heading: "Habits of work",
               rows: [
-                { label: "Works well with others", values: ["Proficient", "Proficient"] },
-                { label: "Finishes what was started", values: ["Developing", "Proficient"] },
+                { label: "Works well with others", values: ["S", "E"] },
+                { label: "Finishes what was started", values: ["N", "S"] },
               ],
             },
           ]}

@@ -191,6 +191,7 @@ describe("a class diary", () => {
         classSubjectId: school.subjectId(CLASS, "math"),
         columns: [{ id: columnId, title: "Fractions", weight: 1 }],
         comments: [],
+        legend: [],
         rows: [
           expect.objectContaining({ cells: ["71 C"], name: "Dee Haddad", result: "71 C" }),
           expect.objectContaining({ cells: ["92 A"], name: "Bo Lund", result: "92 A" }),
