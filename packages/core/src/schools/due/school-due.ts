@@ -10,6 +10,8 @@ type SchoolDueKind =
   | "forgetList"
   /** A message somebody reads in another language, to translate before it goes. */
   | "prepareMessage"
+  /** A text a student handed in, for a first read before their teacher's. */
+  | "readWriting"
   /** A family that didn't know their child was away, until someone writes where the child is. */
   | "raiseAlarm"
   /** One person's copy of a message, to send or to look after until it's opened. */

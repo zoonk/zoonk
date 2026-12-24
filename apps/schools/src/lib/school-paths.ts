@@ -139,17 +139,24 @@ export function getGivePath({
   make,
   skillId,
   subjectId,
+  textId,
 }: {
   classId: string;
   lessonId?: string;
-  make?: "file" | "writing";
+  make?: "file" | "readAloud" | "writing";
   skillId?: string;
   subjectId?: string;
+  /** Something to read aloud. */
+  textId?: string;
 }) {
   const query = new URLSearchParams(
-    Object.entries({ lesson: lessonId, make, skill: skillId, subject: subjectId }).filter(
-      (entry): entry is [string, string] => entry[1] !== undefined,
-    ),
+    Object.entries({
+      lesson: lessonId,
+      make,
+      skill: skillId,
+      subject: subjectId,
+      text: textId,
+    }).filter((entry): entry is [string, string] => entry[1] !== undefined),
   );
 
   return `/classes/${classId}/give${query.size > 0 ? `?${query.toString()}` : ""}` as const;
@@ -172,6 +179,11 @@ export function getOwnWorkPath(assignmentId: string) {
 
 export function getPracticePath(assignmentId: string) {
   return `/practice/${assignmentId}` as const;
+}
+
+/** A text a student reads aloud. */
+export function getReadPath(assignmentId: string) {
+  return `/read/${assignmentId}` as const;
 }
 
 export function getLessonPath(assignmentId: string) {

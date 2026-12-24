@@ -11,6 +11,7 @@ import { type Persona, type SchoolWorld, type WorldPlace } from "./school-world"
 import { TEACHING_CASES } from "./teaching-cases";
 import { TEST_CASES } from "./test-cases";
 import { WORK_CASES } from "./work-cases";
+import { WRITING_CASES } from "./writing-cases";
 import { YEAR_CASES } from "./year-cases";
 
 /** Who still reaches it when it's about a class or a child they have nothing to do with. */
@@ -108,6 +109,7 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
   ...TEACHING_CASES,
   ...TEST_CASES,
   ...WORK_CASES,
+  ...WRITING_CASES,
   addSchoolToNetwork: {
     can: ["principal"],
     canElsewhere: ["principal"],

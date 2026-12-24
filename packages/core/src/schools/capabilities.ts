@@ -122,6 +122,7 @@ import { seeHandIn } from "./work/see-hand-in";
 import { seeGivenLesson, seeGivenWork, seeNextLesson } from "./work/see-lesson";
 import { seeOwnReply } from "./work/see-own-reply";
 import { seeToGive } from "./work/see-to-give";
+import { WRITING_CAPABILITIES } from "./writing-capabilities";
 import { addSchoolDays, removeSchoolDays, setHolidayDate } from "./years/change-days";
 import { setDayLength, setSchoolCycle, setYearDates, splitYear } from "./years/change-year";
 import { makeNextYear, seeNextYear } from "./years/next-year";
@@ -308,4 +309,5 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   ...MARKS_CAPABILITIES,
   ...TEACHING_CAPABILITIES,
   ...TEST_CAPABILITIES,
+  ...WRITING_CAPABILITIES,
 ];

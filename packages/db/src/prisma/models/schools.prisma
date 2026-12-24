@@ -1331,3 +1331,28 @@ model TeachingPlan {
   @@index([itemIds], type: Gin)
   @@map("teaching_plans")
 }
+
+/// A text to read aloud, shared by every school. It says no grade: which texts fit a class comes from its
+/// language and its students' age, so a country that counts otherwise needs no rows of its own.
+model ReadingText {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  schoolId  String   @default(dbgenerated("(current_setting('app.school_id'::text))::uuid")) @map("school_id") @db.Uuid
+  /// Ours, the same through every rewrite.
+  key       String
+  language  String   @db.VarChar(10)
+  title     String
+  text      String
+  /// Whoever wrote one in the public domain, and where it was read.
+  author    String?
+  source    String?
+  words     Int
+  /// How hard it is to read, as `measure` counts it.
+  level     Float
+  measure   String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@unique([schoolId, key], name: "schoolKey")
+  @@index([language, level])
+  @@map("reading_texts")
+}

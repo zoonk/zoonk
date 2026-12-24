@@ -12,7 +12,7 @@ import { readTestRules } from "../tests/test-rules";
 import { readSubjectGrades } from "../work/class-course";
 import { toSchoolDay } from "../work/given-rows";
 import { isForWholeClass } from "../work/whole-class";
-import { findLatestTry, isWorkDone } from "../work/work-decision";
+import { findLatestTry, hasReply, isWorkDone } from "../work/work-decision";
 
 /** After this, a day away is a while ago and what's left of it is ordinary work. */
 const CATCH_UP_DAYS = 14;
@@ -178,7 +178,7 @@ export const listMyWork = defineSchoolList({
       work: assignments.map((row) => {
         const tries = triesOf.get(row.id) ?? [];
         const latest = findLatestTry(tries);
-        const replied = tries.filter(({ reply, sentAt }) => reply && sentAt);
+        const replied = tries.filter((one) => hasReply(one));
 
         return {
           classSubjectId: row.classSubjectId,

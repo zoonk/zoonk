@@ -1,13 +1,14 @@
 import "server-only";
 import { logInfo } from "@zoonk/utils/logger";
 import { readSharedLibrary } from "../schools/access/shared-library";
-import {
-  type CurriculumSource,
-  loadOfficialCurricula,
-} from "../schools/curricula/official-curricula";
+import { CURRICULUM_SOURCES, loadOfficialCurricula } from "../schools/curricula/official-curricula";
+import { loadReadingTexts } from "../schools/reading/load-reading-texts";
 import { getRepairActor } from "./_utils/repair-actor";
 
-export type CurriculaRequest = { release: string | null; source: CurriculumSource };
+/** What the shared library is filled from: official curricula, and our own texts to read aloud. */
+export const LIBRARY_SOURCES = [...CURRICULUM_SOURCES, "reading-texts"] as const;
+
+export type CurriculaRequest = { release: string | null; source: (typeof LIBRARY_SOURCES)[number] };
 
 type LoadedFramework = { items: number; name: string; place: string | null; version: string };
 
@@ -44,6 +45,11 @@ export async function requestCurriculaLoad({
 
 /** The load itself, for the workflow's one step. It ends with one line that says what changed. */
 export async function runCurriculaLoad({ release, source }: CurriculaRequest): Promise<void> {
+  if (source === "reading-texts") {
+    logInfo(JSON.stringify({ ...(await loadReadingTexts()), event: "staff.reading-texts-loaded" }));
+    return;
+  }
+
   const loaded = await loadOfficialCurricula({ release, source });
 
   const sum = (key: "added" | "changed" | "replaced" | "same") =>

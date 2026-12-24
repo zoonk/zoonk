@@ -13,7 +13,9 @@ import { isSharedLesson, readLessonStage } from "../../library/lessons/read-less
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { nameCourse } from "../classes/name-courses";
+import { type TextToRead, listTextsFor, readReadingText } from "../reading/reading-texts";
 import { getCourseUnits } from "../student/get-my-day";
+import { seeRubrics } from "../writing/see-rubrics";
 import { STAGES, isOldEnough } from "./old-enough";
 import { type PracticeToGive, getPracticeToGive } from "./practice-to-give";
 import { seeToGive } from "./see-to-give";
@@ -145,6 +147,7 @@ export type ToGive = GiveRoom & {
   what:
     | { kind: "lesson"; lessonId: string; minutes: number; title: string }
     | ({ kind: "practice" } & PracticeToGive)
+    | ({ kind: "readAloud" } & TextToRead)
     | null;
 };
 
@@ -182,12 +185,15 @@ export async function getToGive({
   lessonId,
   personIds = [],
   skillId,
+  textId,
 }: {
   classSubjectId: string;
   lessonId?: string;
   /** Whom the teacher has in mind. */
   personIds?: string[];
   skillId?: string;
+  /** Something to read aloud. */
+  textId?: string;
 }): Promise<SchoolAnswer<ToGive | null>> {
   "use cache: private";
 
@@ -213,6 +219,15 @@ export async function getToGive({
     };
   }
 
+  if (textId) {
+    const text = room.canListen ? await readReadingText(textId) : null;
+
+    return {
+      data: { ...toRoom(room), isForAll: true, what: text && { kind: "readAloud", ...text } },
+      status: "ready",
+    };
+  }
+
   const lesson =
     lessonId && age !== null
       ? await findLessonToGive({ age, lessonId, ownLessonIds: room.ownLessonIds })
@@ -232,4 +247,36 @@ export async function getToGive({
     },
     status: "ready",
   };
+}
+
+/** What this class could read aloud, the easiest first. Null where the school doesn't listen. */
+export async function getTextsToGive({
+  classSubjectId,
+}: {
+  classSubjectId: string;
+}): Promise<SchoolAnswer<TextToRead[] | null>> {
+  "use cache: private";
+
+  const answer = await askSchool(seeToGive, { classSubjectId });
+
+  if (answer.status !== "ready") {
+    return answer;
+  }
+
+  const { data: room } = answer;
+  const age = room && getOldest(room);
+
+  return {
+    data: room?.canListen
+      ? await listTextsFor({ age: age ?? null, languages: [...room.languages].toSorted() })
+      : null,
+    status: "ready",
+  };
+}
+
+/** What a text could be read for in this class. */
+export async function getRubrics({ classSubjectId }: { classSubjectId: string }) {
+  "use cache: private";
+
+  return askSchool(seeRubrics, { classSubjectId });
 }

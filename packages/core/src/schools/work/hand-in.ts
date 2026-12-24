@@ -1,8 +1,12 @@
 import "server-only";
+import { DbNull } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
+import { isAiToolOn } from "../ai/ai-tools";
+import { addPaste } from "../writing/pasted";
+import { oweFirstRead } from "../writing/read-writing";
 import {
   type HandInStudent,
   checkFile,
@@ -36,30 +40,46 @@ async function findOwnTask({
   classId: string | null;
   db: SchoolsDb;
   personId: string;
-}): Promise<HandInStudent> {
+}): Promise<{
+  student: HandInStudent;
+  task: NonNullable<Awaited<ReturnType<typeof readHandInTask>>>;
+}> {
   const found = await findStudentInClass({ classId, db, personId });
 
-  if (!found || !(await readHandInTask(db, assignmentId))) {
+  const task = await readHandInTask(db, assignmentId);
+
+  if (!found || !task) {
     return refuse("notForYou");
   }
 
-  return found.isYearOpen ? found.student : refuse("yearClosed");
+  return found.isYearOpen ? { student: found.student, task } : refuse("yearClosed");
 }
 
 const ownWork = z.object({ workId: uuidSchema() });
+
+/** Sent with the words when a long piece of them was pasted since the last time. */
+const pasted = z.boolean().default(false);
 
 /** Keeps what they've written so far, so a battery that dies loses nothing. */
 export const keepDraft = defineSchoolChange({
   area: "learning",
   audiences: STUDENT,
-  input: inAssignment.extend({ text: textSchema }),
+  input: inAssignment.extend({ pasted, text: textSchema }),
   isOwnWork: true,
   name: "keepDraft",
   output: ownWork,
-  run: async ({ actor: { personId }, db, now, target: { classId } }, { assignmentId, text }) => {
-    const student = await findOwnTask({ assignmentId, classId, db, personId });
+  run: async (
+    { actor: { personId }, db, now, target: { classId } },
+    { assignmentId, pasted: hasPasted, text },
+  ) => {
+    const { student } = await findOwnTask({ assignmentId, classId, db, personId });
     const work = await holdOpenHandIn({ assignmentId, db, now, student });
-    await db.work.update({ data: { words: sealWords([text]) }, where: { id: work.id } });
+
+    await db.work.update({
+      data: { ...addPaste({ hasPasted, now, work }), words: sealWords([text]) },
+      where: { id: work.id },
+    });
+
     return { after: {}, before: null, output: { workId: work.id } };
   },
   target: ({ assignmentId }) => ({ assignment: assignmentId }),
@@ -75,7 +95,7 @@ export const addWorkFile = defineSchoolChange({
   name: "addWorkFile",
   output: withFiles,
   run: async ({ actor: { personId }, db, now, target: { classId } }, { assignmentId, file }) => {
-    const student = await findOwnTask({ assignmentId, classId, db, personId });
+    const { student } = await findOwnTask({ assignmentId, classId, db, personId });
     const work = await holdOpenHandIn({ assignmentId, db, now, student });
     const pathname = file && checkFile({ assignmentId, file });
 
@@ -102,7 +122,7 @@ export const removeWorkFile = defineSchoolChange({
   name: "removeWorkFile",
   output: withFiles,
   run: async ({ actor: { personId }, db, now, target: { classId } }, { assignmentId, name }) => {
-    const student = await findOwnTask({ assignmentId, classId, db, personId });
+    const { student } = await findOwnTask({ assignmentId, classId, db, personId });
     const work = await holdOpenHandIn({ assignmentId, db, now, student });
     const fileUrls = work.fileUrls.filter((pathname) => getWorkFileName(pathname) !== name);
     await db.work.update({ data: { fileUrls }, where: { id: work.id } });
@@ -117,12 +137,16 @@ export const handIn = defineSchoolChange({
   area: "learning",
   audiences: STUDENT,
   /** Null keeps what's there, for work with no text. */
-  input: inAssignment.extend({ text: textSchema.nullable() }),
+  input: inAssignment.extend({ pasted, text: textSchema.nullable() }),
   isOwnWork: true,
   name: "handIn",
-  output: ownWork,
-  run: async ({ actor: { personId }, db, now, target: { classId } }, { assignmentId, text }) => {
-    const student = await findOwnTask({ assignmentId, classId, db, personId });
+  /** `isToRead` when a first read is owed before the teacher's: `startFirstRead` begins it. */
+  output: ownWork.extend({ isToRead: z.boolean() }),
+  run: async (
+    { actor: { personId }, db, now, school, target: { classId } },
+    { assignmentId, pasted: hasPasted, text },
+  ) => {
+    const { student, task } = await findOwnTask({ assignmentId, classId, db, personId });
     const work = await holdOpenHandIn({ assignmentId, db, now, student });
     const written = text ?? readWorkText(work);
 
@@ -131,11 +155,23 @@ export const handIn = defineSchoolChange({
     }
 
     await db.work.update({
-      data: { finishedAt: now, state: "handedIn", words: written ? sealWords([written]) : null },
+      data: {
+        ...addPaste({ hasPasted, now, work }),
+        finishedAt: now,
+        state: "handedIn",
+        words: written ? sealWords([written]) : null,
+      },
       where: { id: work.id },
     });
 
-    return { after: {}, before: null, output: { workId: work.id } };
+    const isToRead =
+      Boolean(written && task.rubric?.length) && isAiToolOn(school.settings, "writing");
+
+    if (isToRead) {
+      await oweFirstRead({ db, now, workId: work.id });
+    }
+
+    return { after: {}, before: null, output: { isToRead, workId: work.id } };
   },
   target: ({ assignmentId }) => ({ assignment: assignmentId }),
 });
@@ -160,7 +196,11 @@ export const takeBackHandIn = defineSchoolChange({
       return refuse("checked");
     }
 
-    await db.work.update({ data: { finishedAt: null, state: "started" }, where: { id: workId } });
+    // What was suggested about these words says nothing of the next ones.
+    await db.work.update({
+      data: { finishedAt: null, firstRead: DbNull, state: "started" },
+      where: { id: workId },
+    });
 
     return { after: {}, before: null, output: { workId } };
   },

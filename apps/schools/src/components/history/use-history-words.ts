@@ -72,6 +72,7 @@ export function useHistoryWords(): Partial<Record<string, string>> {
       message: "Someone went to find them",
     }),
     handInFor: t("Work handed in for a student"),
+    heardInPerson: t("Student read to their teacher"),
     inviteFamilies: t("Families invited"),
     inviteSchoolLeaders: t("Invited by Zoonk"),
     inviteStaff: t("Staff invited"),

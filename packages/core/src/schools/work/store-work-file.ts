@@ -176,3 +176,12 @@ export async function readWorkFile({
 
   return servePrivateFile({ ifNoneMatch, pathname });
 }
+
+/** A photo's own bytes, for a step that already asked who may see it. */
+export async function readStoredPhoto(pathname: string): Promise<Uint8Array | null> {
+  const file = await servePrivateFile({ ifNoneMatch: null, pathname });
+
+  return file.status === "ready"
+    ? new Uint8Array(await new Response(file.stream).arrayBuffer())
+    : null;
+}

@@ -3,6 +3,7 @@ import { getLessonNameRows } from "../../library/_utils/shared-rows";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { nameCourse } from "../classes/name-courses";
+import { seeReadAloud } from "../reading/read-aloud";
 import { seePractice } from "./practice";
 import { type HandIn, seeHandIn } from "./see-hand-in";
 import { type OwnReply, seeOwnReply } from "./see-own-reply";
@@ -42,6 +43,13 @@ export async function getOwnWork({
   const { lessonId, title, ...said } = reply.data;
   const [lesson] = lessonId ? await getLessonNameRows([lessonId]) : [];
   return { data: { ...said, is: "reply", title: title ?? lesson?.title ?? "" }, status: "ready" };
+}
+
+/** A text to read aloud, and how they read before. */
+export async function getReadAloud({ assignmentId }: { assignmentId: string }) {
+  "use cache: private";
+
+  return askSchool(seeReadAloud, { assignmentId });
 }
 
 /** Practice before anything is pressed. */

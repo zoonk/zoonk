@@ -11,6 +11,7 @@ import { loadOfficialCurricula } from "../curricula/official-curricula";
 import { type classMeetsSchema } from "../day/class-meets";
 import { findCurriculum } from "../places/curricula-for";
 import { getWeekday } from "../places/date-rules";
+import { loadReadingTexts } from "../reading/load-reading-texts";
 import { readYear } from "../years/saved-year";
 import { PLACE_CURRICULA } from "./place-curricula";
 import { seededId, seededSubjectId } from "./seeded-ids";
@@ -18,11 +19,12 @@ import { seededId, seededSubjectId } from "./seeded-ids";
 const TEXAS_SAMPLE = resolve(import.meta.dirname, "../../../fixtures/learning-commons-sample");
 
 /**
- * Brazil's whole curriculum, which comes with us, and a few of the Texas standards. Whoever loaded the real
+ * Brazil's whole curriculum and our texts to read aloud, which come with us, and a few of the Texas standards. Whoever loaded the real
  * file keeps it: the sample would read as a release that dropped almost everything.
  */
 export async function seedCurricula(): Promise<void> {
   await loadOfficialCurricula({ release: null, source: "bncc" });
+  await loadReadingTexts();
 
   for (const curriculum of PLACE_CURRICULA) {
     // oxlint-disable-next-line no-await-in-loop -- A database has few connections, and the rest of the seed waits for them.

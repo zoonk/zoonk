@@ -87,10 +87,11 @@ export const testDraftSchema = z.strictObject({
 });
 
 const rubricRowSchema = z.strictObject({
+  /** The class's own curriculum asks for it by this code. */
+  code: z.string().nullable(),
   criterion: z.string(),
   description: z.string(),
   id: uuidSchema(),
-  points: z.number().positive().nullable(),
 });
 
 const writingSchema = z.strictObject({
@@ -126,6 +127,8 @@ export const assignmentContentSchemas = {
   test: questionsSchema,
   writing: writingSchema,
 };
+
+export type RubricRow = z.infer<typeof rubricRowSchema>;
 
 type AssignmentKind = keyof typeof assignmentContentSchemas;
 
