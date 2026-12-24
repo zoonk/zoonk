@@ -3,7 +3,9 @@ import { ChildReport } from "@/components/family/child-report";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getChildPath, getReportPath } from "@/lib/school-paths";
 import { getChildren, getReport } from "@zoonk/core/schools/families/get-family";
+import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
@@ -37,12 +39,17 @@ async function Report({ params }: Pick<Props, "params">) {
   // Before anything was shared there's no report to open, and nothing links here.
   const report = readyOrMissing(answer) ?? notFound();
 
+  const wordsHere = child
+    ? await getSchoolWords({ language: await getAppLocale(), schoolId: child.schoolId })
+    : null;
+
   return (
     <ChildReport
       backTo={getChildPath(personId)}
       name={child?.name ?? ""}
       personId={personId}
       report={report}
+      wordsHere={wordsHere}
     />
   );
 }

@@ -67,11 +67,15 @@ function toTitle({
     report: fillWords(family.report, { child: names }),
   };
 
+  if (asks?.kind === "year") {
+    return fillWords(asks.isAgain ? family.yearAgain : family.year, { child: names });
+  }
+
   return (asks && titles[asks.kind]) ?? fillWords(family.about, { child: names });
 }
 
 /** Kinds that ask nothing back. */
-const ONLY_TELLS = new Set<MessageAsks["kind"]>(["arrived", "readingAloud", "report"]);
+const ONLY_TELLS = new Set<MessageAsks["kind"]>(["arrived", "readingAloud", "report", "year"]);
 
 /** What the school's own rules say, written ahead in every family's language. Null for somebody's own words. */
 function getOurWords(asks: MessageAsks | null, language: string): string | null {

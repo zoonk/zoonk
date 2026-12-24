@@ -1,4 +1,13 @@
 {
+  "name": "@zoonk/core",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#regex-examples": {
+      "browser": "./src/library/activities/templates/_utils/regex-examples.browser.ts",
+      "default": "./src/library/activities/templates/_utils/regex-examples.ts"
+    }
+  },
   "exports": {
     "./ai-calls/fail-abandoned-calls": "./src/ai-calls/fail-abandoned-calls.ts",
     "./analytics/client": "./src/analytics/client.ts",
@@ -750,7 +759,6 @@
     "./library/media/picture-choices": "./src/library/media/picture-choices.ts",
     "./library/media/removed-pictures": "./src/library/media/removed-pictures.ts",
     "./library/media/resolve-picture": "./src/library/media/resolve-picture.ts",
-    "./library/official-units/writing-rows": "./src/library/official-units/writing-rows.ts",
     "./library/official-units/claim-writing": "./src/library/official-units/claim-writing.ts",
     "./library/official-units/class-context": "./src/library/official-units/class-context.ts",
     "./library/official-units/class-draft": "./src/library/official-units/class-draft.ts",
@@ -765,6 +773,7 @@
     "./library/official-units/swap-words": "./src/library/official-units/swap-words.ts",
     "./library/official-units/unit-parts": "./src/library/official-units/unit-parts.ts",
     "./library/official-units/write-class": "./src/library/official-units/write-class.ts",
+    "./library/official-units/writing-rows": "./src/library/official-units/writing-rows.ts",
     "./library/private-to": "./src/library/private-to.ts",
     "./library/products/brand-page-judgment": "./src/library/products/brand-page-judgment.ts",
     "./library/products/compare-release": "./src/library/products/compare-release.ts",
@@ -1039,8 +1048,8 @@
     "./schools/access/run-school-capability": "./src/schools/access/run-school-capability.ts",
     "./schools/access/school-answer": "./src/schools/access/school-answer.ts",
     "./schools/access/work-in-school": "./src/schools/access/work-in-school.ts",
-    "./schools/ai/family-no": "./src/schools/ai/family-no.ts",
     "./schools/ai/ai-settings": "./src/schools/ai/ai-settings.ts",
+    "./schools/ai/family-no": "./src/schools/ai/family-no.ts",
     "./schools/ai/help-with-answer": "./src/schools/ai/help-with-answer.ts",
     "./schools/ai/watch-words": "./src/schools/ai/watch-words.ts",
     "./schools/attendance/get-attendance": "./src/schools/attendance/get-attendance.ts",
@@ -1095,6 +1104,7 @@
     "./schools/families/list-children": "./src/schools/families/list-children.ts",
     "./schools/families/own-contacts": "./src/schools/families/own-contacts.ts",
     "./schools/families/tell-report": "./src/schools/families/tell-report.ts",
+    "./schools/families/tell-year": "./src/schools/families/tell-year.ts",
     "./schools/history/see-history": "./src/schools/history/see-history.ts",
     "./schools/imports/bring-list": "./src/schools/imports/bring-list.ts",
     "./schools/imports/forget-list": "./src/schools/imports/forget-list.ts",
@@ -1148,6 +1158,7 @@
     "./schools/messages/channels/whatsapp": "./src/schools/messages/channels/whatsapp.ts",
     "./schools/messages/deliver-message": "./src/schools/messages/deliver-message.ts",
     "./schools/messages/family-words/family-words": "./src/schools/messages/family-words/family-words.ts",
+    "./schools/messages/family-words/reading-notice": "./src/schools/messages/family-words/reading-notice.ts",
     "./schools/messages/find-recipients": "./src/schools/messages/find-recipients.ts",
     "./schools/messages/get-messages": "./src/schools/messages/get-messages.ts",
     "./schools/messages/hear-answer": "./src/schools/messages/hear-answer.ts",
@@ -1165,7 +1176,6 @@
     "./schools/messages/send-message": "./src/schools/messages/send-message.ts",
     "./schools/messages/stop-by-link": "./src/schools/messages/stop-by-link.ts",
     "./schools/messages/store-answer-file": "./src/schools/messages/store-answer-file.ts",
-    "./schools/messages/family-words/reading-notice": "./src/schools/messages/family-words/reading-notice.ts",
     "./schools/messages/tell-about-reading": "./src/schools/messages/tell-about-reading.ts",
     "./schools/messages/voice-message": "./src/schools/messages/voice-message.ts",
     "./schools/messages/write-message": "./src/schools/messages/write-message.ts",
@@ -1239,8 +1249,8 @@
     "./schools/settings/curricula": "./src/schools/settings/curricula.ts",
     "./schools/settings/get-settings": "./src/schools/settings/get-settings.ts",
     "./schools/settings/grading": "./src/schools/settings/grading.ts",
-    "./schools/staff/content-use": "./src/schools/staff/content-use.ts",
     "./schools/staff/confirm-school": "./src/schools/staff/confirm-school.ts",
+    "./schools/staff/content-use": "./src/schools/staff/content-use.ts",
     "./schools/staff/count-school-use": "./src/schools/staff/count-school-use.ts",
     "./schools/staff/customer-row": "./src/schools/staff/customer-row.ts",
     "./schools/staff/get-customer": "./src/schools/staff/get-customer.ts",
@@ -1352,14 +1362,13 @@
     "./spoken-takes/spoken-take-contract": "./src/spoken-takes/spoken-take-contract.ts",
     "./spoken-takes/spoken-take-sweeps": "./src/spoken-takes/spoken-take-sweeps.ts",
     "./staff/decide-cli-login": "./src/staff/decide-cli-login.ts",
+    "./staff/find-school-content": "./src/staff/find-school-content.ts",
     "./staff/get-staff-me": "./src/staff/get-staff-me.ts",
     "./staff/lesson": "./src/staff/lesson.ts",
     "./staff/lesson-activities": "./src/staff/lesson-activities.ts",
     "./staff/lesson-activity-proposals": "./src/staff/lesson-activity-proposals.ts",
     "./staff/lesson-activity-runs": "./src/staff/lesson-activity-runs.ts",
     "./staff/lesson-contract": "./src/staff/lesson-contract.ts",
-    "./staff/find-school-content": "./src/staff/find-school-content.ts",
-    "./staff/write-school-content": "./src/staff/write-school-content.ts",
     "./staff/load-curricula": "./src/staff/load-curricula.ts",
     "./staff/missing-audio": "./src/staff/missing-audio.ts",
     "./staff/models": "./src/staff/models.ts",
@@ -1372,6 +1381,7 @@
     "./staff/user-account-writes": "./src/staff/user-account-writes.ts",
     "./staff/users": "./src/staff/users.ts",
     "./staff/write-sample-openings": "./src/staff/write-sample-openings.ts",
+    "./staff/write-school-content": "./src/staff/write-school-content.ts",
     "./stops/defer-mock": "./src/stops/defer-mock.ts",
     "./stops/fight-questions": "./src/stops/fight-questions.ts",
     "./stops/get-goal-next": "./src/stops/get-goal-next.ts",
@@ -1446,15 +1456,6 @@
     "./view-models/today/today-contract": "./src/view-models/today/today-contract.ts",
     "./view-models/today/today-notice": "./src/view-models/today/today-notice.ts",
     "./workflows/steps": "./src/workflows/steps.ts"
-  },
-  "name": "@zoonk/core",
-  "private": true,
-  "type": "module",
-  "imports": {
-    "#regex-examples": {
-      "browser": "./src/library/activities/templates/_utils/regex-examples.browser.ts",
-      "default": "./src/library/activities/templates/_utils/regex-examples.ts"
-    }
   },
   "scripts": {
     "sandbox:build": "tsx --conditions=react-server --env-file-if-exists=../../apps/api/.env.local scripts/build-sandbox-bases.ts",

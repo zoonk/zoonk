@@ -30,6 +30,15 @@ const messageAsksSchema = z.discriminatedUnion("kind", [
     lines: z.array(z.object({ name: localizedSchema, subjectKey: z.string(), words: z.string() })),
     termKey: z.string(),
   }),
+  /** How the year ended is there to read. What it says is only on the page, never here. */
+  z.object({
+    enrollmentId: uuidSchema(),
+    /** They were told once, and it was put right since. */
+    isAgain: z.boolean(),
+    kind: z.literal("year"),
+    /** The hour it was shared for, which is a new one each time it's put right. */
+    sharedAt: z.iso.datetime(),
+  }),
 ]);
 export type MessageAsks = z.output<typeof messageAsksSchema>;
 
@@ -37,9 +46,12 @@ export function readAsks(stored: unknown): MessageAsks | null {
   return messageAsksSchema.nullable().parse(stored ?? null);
 }
 
-/** Whether it says how a child is doing, which is only for an adult who may see them. */
+/** Kinds about how a child is doing, which are only for an adult who may see them. */
+export const MARKS_KINDS = ["report", "year"] as const satisfies MessageAsks["kind"][];
+
 export function showsMarks(stored: unknown): boolean {
-  return readAsks(stored)?.kind === "report";
+  const kind = readAsks(stored)?.kind;
+  return MARKS_KINDS.some((one) => one === kind);
 }
 
 /** `MessageDelivery.answer`. A choice is its place in the options, so it's the same in every language. */

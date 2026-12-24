@@ -8,6 +8,7 @@ import { TELL_WORK } from "../absences/tell-absence";
 import { hasDueSchoolWork, takeDueSchoolWork } from "../due/school-due";
 import { CONTACT_WORK } from "../families/own-contacts";
 import { REPORT_WORK } from "../families/tell-report";
+import { YEAR_WORK } from "../families/tell-year";
 import { DELIVERY_WORK, URGENT_WORK } from "./deliver-message";
 import { PREPARE_WORK } from "./prepare-message";
 
@@ -25,6 +26,7 @@ const KINDS = {
   reports: REPORT_WORK,
   urgent: URGENT_WORK,
   words: WORDS_WORK,
+  years: YEAR_WORK,
 } as const;
 
 export type DueMessages = keyof typeof KINDS;
