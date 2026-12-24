@@ -54,6 +54,19 @@ export function StudentDay({
   const dueDay = ({ dueOn }: DayItem) =>
     dueOn && dueOn >= today ? showComingDay({ day: dueOn, locale, today }) : null;
 
+  // The teacher wrote about it and would like another try.
+  const dueEnd = (item: DayItem) => (
+    <>
+      {item.hasWords && (
+        <>
+          <MailIcon aria-hidden="true" className="text-foreground size-4" />
+          <span className="sr-only">{t("From your teacher")}</span>
+        </>
+      )}
+      {dueDay(item)}
+    </>
+  );
+
   const [first = null, ...others] = next;
   const now = top ?? first;
 
@@ -84,7 +97,7 @@ export function StudentDay({
         </p>
       )}
 
-      <Items endOf={dueDay} items={isAwayFirst && now ? [now, ...due] : due} title={t("To do")} />
+      <Items endOf={dueEnd} items={isAwayFirst && now ? [now, ...due] : due} title={t("To do")} />
       <Items
         items={replies}
         lead={<MailIcon aria-hidden="true" className="text-muted-foreground size-4" />}

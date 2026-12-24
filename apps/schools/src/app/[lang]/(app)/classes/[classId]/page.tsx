@@ -131,7 +131,19 @@ export default async function ClassRoute(props: Props) {
   const t = await getExtracted();
 
   return (
-    <Suspense fallback={<ClassSkeleton back={{ href: "/today", label: t("Today") }} />}>
+    <Suspense
+      fallback={
+        <ClassSkeleton
+          back={{
+            href: "/classes",
+            label: t({
+              description: "The groups of students a school teaches.",
+              message: "Classes",
+            }),
+          }}
+        />
+      }
+    >
       <Class {...props} />
     </Suspense>
   );

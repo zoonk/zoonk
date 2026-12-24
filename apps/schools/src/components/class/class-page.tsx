@@ -24,7 +24,10 @@ export async function ClassPage({
 
   return (
     <PlaceChildPage
-      back={{ href: "/today", label: t("Today") }}
+      back={{
+        href: "/classes",
+        label: t({ description: "The groups of students a school teaches.", message: "Classes" }),
+      }}
       readout={
         <div className="flex shrink-0 gap-2">
           {may.seeAttendance && (

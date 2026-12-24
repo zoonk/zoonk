@@ -31,7 +31,10 @@ function Stuck({ given: { students, stuck } }: { given: NamedAssignment }) {
           const people = students.filter(({ personId }) => personIds.includes(personId));
 
           return (
-            <ListRow className="flex-col items-start gap-3 sm:flex-row sm:items-center" key={id}>
+            <ListRow
+              className="flex-col items-start gap-1 pb-4 sm:flex-row sm:items-center sm:gap-3 sm:pb-0"
+              key={id}
+            >
               <ListRowContent>
                 <ListRowTitle className="font-normal">{text}</ListRowTitle>
               </ListRowContent>

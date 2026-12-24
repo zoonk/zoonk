@@ -72,7 +72,7 @@ export function HandInForStudent({
           <DrawerTitle>{t("Hand in for {name}", { name })}</DrawerTitle>
         </SheetHeader>
         <DrawerContent>
-          <WorkTiles className="lg:grid-cols-3">
+          <WorkTiles className="grid-cols-1 *:aspect-video sm:grid-cols-1 lg:grid-cols-1">
             <AddWorkFile accepts={["photo"]} onPick={add} pending={pending} />
           </WorkTiles>
         </DrawerContent>
