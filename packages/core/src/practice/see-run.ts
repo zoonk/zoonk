@@ -1,7 +1,7 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineOwnRead } from "../teams/access/define-teams-capability";
-import { heardSchema, readRun, runPageSchema } from "./practice-run";
+import { heardSchema, readRun, runPageSchema, shownLineSchema } from "./practice-run";
 
 /** Everything a model needs of one run, secrets included. Never for a page: `seePractice` is. */
 export const readPracticeForModel = defineOwnRead({
@@ -10,16 +10,7 @@ export const readPracticeForModel = defineOwnRead({
   output: z.object({
     channel: z.enum(["phone", "chat", "colleague"]),
     holdId: z.string().nullable(),
-    lines: z.array(
-      z.object({
-        heard: heardSchema.nullable(),
-        isDropped: z.boolean(),
-        position: z.int(),
-        requestId: z.string().nullable(),
-        side: z.enum(["person", "other"]),
-        words: z.string(),
-      }),
-    ),
+    lines: z.array(shownLineSchema.extend({ heard: heardSchema.nullable() })),
     page: runPageSchema,
     userId: z.string(),
   }),

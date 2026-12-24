@@ -16,6 +16,7 @@ import {
   playRun,
   readRun,
   runResultSchema,
+  shownLineSchema,
 } from "./practice-run";
 
 const endSchema = z.object({
@@ -122,16 +123,7 @@ export const seePractice = defineOwnRead({
     help: helpSchema.nullable(),
     isHard: z.boolean(),
     language: z.string(),
-    lines: z.array(
-      z.object({
-        isDropped: z.boolean(),
-        position: z.int(),
-        /** Sent again with this, a line that never got its answer gets it. */
-        requestId: z.string().nullable(),
-        side: z.enum(["person", "other"]),
-        words: z.string(),
-      }),
-    ),
+    lines: z.array(shownLineSchema),
     offer: z.string(),
     /** The colleague on the other phone. */
     partner: z.string().nullable(),
