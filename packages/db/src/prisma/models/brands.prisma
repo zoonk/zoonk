@@ -58,6 +58,8 @@ model BrandPage {
   organizationId String       @map("organization_id") @db.Uuid
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   language       String       @db.VarChar(10)
+  /// Says what the company offers, under its academy's name. Required once released.
+  line           String?
   question       String
   example        String
   explorer       Json?
@@ -523,4 +525,83 @@ model BrandHandoverAgreement {
   @@id([handoverId, userId])
   @@index([userId])
   @@map("brand_handover_agreements")
+}
+
+enum AcademyCourseKind {
+  /// Solves a problem its customers have.
+  idea
+  /// Teaches one product to someone who has it.
+  howTo
+}
+
+/// The courses of one kind of customer, in the company's order.
+model AcademyShelf {
+  id             String              @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String              @map("organization_id") @db.Uuid
+  organization   Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  position       Int                 @db.SmallInt
+  createdAt      DateTime            @default(now()) @map("created_at")
+  updatedAt      DateTime            @default(now()) @updatedAt @map("updated_at")
+  titles         AcademyShelfTitle[]
+  courses        AcademyCourse[]
+
+  @@index([organizationId, position])
+  @@map("academy_shelves")
+}
+
+/// Who a shelf is for, in one language. A page with one shelf doesn't show it.
+model AcademyShelfTitle {
+  shelfId  String       @map("shelf_id") @db.Uuid
+  shelf    AcademyShelf @relation(fields: [shelfId], references: [id], onDelete: Cascade)
+  language String       @db.VarChar(10)
+  title    String
+
+  @@id([shelfId, language])
+  @@map("academy_shelf_titles")
+}
+
+/// A course on a company's page. Its words are in the course's own language; where it stands comes
+/// from `original`, so every language shows one order.
+model AcademyCourse {
+  courseId     String             @id @map("course_id") @db.Uuid
+  course       Course             @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  /// The course's own language.
+  language     String             @db.VarChar(10)
+  /// The first useful thing it teaches, given away on its card.
+  line         String
+  /// The lessons it promises, as `academyPlanSchema` in core. Starting the course writes these.
+  plan         Json
+  /// The same course in the page's main language. Null for that one, the only one with a place.
+  originalId   String?            @map("original_id") @db.Uuid
+  original     AcademyCourse?     @relation("AcademyTranslations", fields: [originalId], references: [courseId], onDelete: Cascade)
+  translations AcademyCourse[]    @relation("AcademyTranslations")
+  shelfId      String?            @map("shelf_id") @db.Uuid
+  shelf        AcademyShelf?      @relation(fields: [shelfId], references: [id], onDelete: SetNull)
+  kind         AcademyCourseKind?
+  position     Int?               @db.SmallInt
+  /// Taken off the page by the company, which can put it back.
+  hiddenAt     DateTime?          @map("hidden_at")
+  productId    String?            @map("product_id") @db.Uuid
+  product      Product?           @relation(fields: [productId], references: [id], onDelete: SetNull)
+  createdAt    DateTime           @default(now()) @map("created_at")
+  updatedAt    DateTime           @default(now()) @updatedAt @map("updated_at")
+
+  @@unique([originalId, language])
+  @@index([shelfId, position])
+  @@index([productId])
+  @@map("academy_courses")
+}
+
+/// One product's courses are written once in a language, however often the product is taken and undone.
+model AcademyWrite {
+  productId String           @map("product_id") @db.Uuid
+  product   Product          @relation(fields: [productId], references: [id], onDelete: Cascade)
+  language  String           @db.VarChar(10)
+  status    GenerationStatus @default(pending)
+  runId     String?          @map("run_id")
+  createdAt DateTime         @default(now()) @map("created_at")
+  updatedAt DateTime         @default(now()) @updatedAt @map("updated_at")
+
+  @@id([productId, language])
+  @@map("academy_writes")
 }

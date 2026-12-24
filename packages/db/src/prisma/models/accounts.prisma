@@ -238,6 +238,7 @@ model Organization {
   brandDocuments   BrandDocument[]
   brandPeriods     BrandPeriod[]
   brandGuestSpend  BrandGuestSpendDay[]
+  academyShelves   AcademyShelf[]
 
   @@unique([slug])
   @@unique([domain])
