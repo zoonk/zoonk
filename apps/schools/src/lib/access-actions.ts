@@ -2,9 +2,12 @@
 
 import { exportHistory } from "@zoonk/core/schools/history/see-history";
 import { emailInvitations } from "@zoonk/core/schools/invitations/email-invitations";
-import { getJoinAsks } from "@zoonk/core/schools/invitations/get-join-asks";
 import { inviteFamilies, inviteStaff } from "@zoonk/core/schools/invitations/invite";
-import { closeJoinAsk, takeInWhoAsked } from "@zoonk/core/schools/invitations/join-asks";
+import {
+  inviteWhoAsked,
+  inviteWhoAskedInput,
+} from "@zoonk/core/schools/invitations/invite-who-asked";
+import { closeJoinAsk } from "@zoonk/core/schools/invitations/join-asks";
 import { changeSignInSettings } from "@zoonk/core/schools/keys/sign-in-settings";
 import { getPeople } from "@zoonk/core/schools/people/get-people";
 import { dropRole, saveRole } from "@zoonk/core/schools/roles/school-roles";
@@ -82,63 +85,9 @@ export async function emailInvitationsAction(sent: Unchecked<z.input<typeof emai
     : { status: "notFound" as const };
 }
 
-const answerSchema = z.strictObject({
-  askId: uuidSchema(),
-  /** Null for somebody the school lists already, who keeps the job they have. */
-  job: z.strictObject({ classId: uuidSchema().nullable(), role: z.string() }).nullable(),
-  schoolId: uuidSchema(),
-});
-
-/**
- * Takes in whoever asked, and emails the invitation to the address of the account that asked: neither comes
- * from the page. When the email fails, they wait among the staff to invite.
- */
-export async function inviteWhoAskedAction(sent: Unchecked<z.input<typeof answerSchema>>) {
-  const parsed = answerSchema.safeParse(sent);
-
-  if (!parsed.success) {
-    return { status: "invalid" as const };
-  }
-
-  const { askId, job, schoolId } = parsed.data;
-  const [asks, mine] = await Promise.all([getJoinAsks({ schoolId }), getMySchools()]);
-  const ask = asks.find(({ id }) => id === askId);
-  const school = mine?.schools.find(({ id }) => id === schoolId);
-
-  if (!ask || !school || (!job && !ask.known)) {
-    return { reason: "answered", status: "refused" as const };
-  }
-
-  const [givenName = "", ...rest] = ask.name.split(/\s+/u);
-
-  const taken =
-    job || !ask.known
-      ? await runChange(takeInWhoAsked, {
-          askId,
-          classId: job?.classId ?? null,
-          role: job?.role ?? "",
-          schoolId,
-          studentId: null,
-          who: { familyName: rest.join(" "), givenName },
-        })
-      : await runChange(closeJoinAsk, { askId, isClosed: true, schoolId });
-
-  if (taken.status !== "ready") {
-    return taken;
-  }
-
-  const personId = "personId" in taken.data ? taken.data.personId : ask.known?.personId;
-
-  const mailed = await emailInvitations({
-    people: personId ? [{ email: ask.email, personId }] : [],
-    school: school.name,
-    schoolId,
-  });
-
-  return {
-    data: { sent: mailed.status === "ready" && mailed.data.unsent.length === 0 },
-    status: "ready" as const,
-  };
+export async function inviteWhoAskedAction(sent: Unchecked<z.input<typeof inviteWhoAskedInput>>) {
+  const parsed = inviteWhoAskedInput.safeParse(sent);
+  return parsed.success ? inviteWhoAsked(parsed.data) : { status: "invalid" as const };
 }
 
 export async function closeJoinAskAction(sent: Unchecked<z.input<typeof closeJoinAsk.input>>) {

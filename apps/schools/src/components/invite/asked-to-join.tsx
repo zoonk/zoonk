@@ -26,6 +26,33 @@ import { useId, useState } from "react";
 export type JobChoice = { name: string | null; reach: RoleReach; role: string };
 
 const FIRST_JOB = "teacher";
+const NEW = "new";
+
+function ClassField({
+  classes,
+  classId,
+  onPick,
+}: {
+  classes: readonly ClassChoice[];
+  classId: string;
+  onPick: (classId: string) => void;
+}) {
+  const t = useExtracted();
+  const id = useId();
+
+  return (
+    <Field>
+      <FieldLabel htmlFor={id}>{t("Which class?")}</FieldLabel>
+      <NativeSelect id={id} onChange={(event) => onPick(event.target.value)} value={classId}>
+        {classes.map((one) => (
+          <NativeSelectOption key={one.id} value={one.id}>
+            {one.name}
+          </NativeSelectOption>
+        ))}
+      </NativeSelect>
+    </Field>
+  );
+}
 
 /** Who they are and where the invitation goes are the account's own. What's left is their job. */
 function InviteSheet({
@@ -50,24 +77,33 @@ function InviteSheet({
   const [role, setRole] = useState(first?.role ?? "");
   const [classId, setClassId] = useState(classes[0]?.id ?? "");
   const isForClass = jobs.find((job) => job.role === role)?.reach === "classes";
-  const { known } = ask;
+  const { alike, email, known, name } = ask;
+  // An address the school wrote down says who it is. A name is only what somebody typed.
+  const [who, setWho] = useState(known?.personId ?? (alike.length > 0 ? null : NEW));
+
+  const sayJob = ({ classNames, roles }: WhoAsked["alike"][number]) =>
+    [...roles.map((job) => job.name ?? nameRole(job.role)), ...classNames].join(" · ");
 
   const send = () =>
     change(
       () =>
         inviteWhoAskedAction({
+          as:
+            who === null || who === NEW
+              ? { classId: isForClass ? classId : null, role }
+              : { personId: who },
           askId: ask.id,
-          job: known ? null : { classId: isForClass ? classId : null, role },
           schoolId,
+          seen: { email, name },
         }),
       {
         onDone: ({ sent }) => {
           onClose();
 
           if (sent) {
-            showSuccessToast(t("Invitation sent to {email}", { email: ask.email }));
+            showSuccessToast(t("Invitation sent to {email}", { email }));
           } else {
-            showErrorToast(t("We couldn’t email {names}. Try again.", { names: ask.name }));
+            showErrorToast(t("We couldn’t email {names}. Try again.", { names: name }));
           }
         },
         why: {
@@ -75,6 +111,11 @@ function InviteSheet({
           answered: t({
             description: "Another person already invited or turned down who asked to join.",
             message: "Someone answered this already.",
+          }),
+          changed: t({
+            description:
+              "Somebody who asked to join a school changed their name or email meanwhile.",
+            message: "Their name or email changed. Look again.",
           }),
         },
       },
@@ -84,20 +125,43 @@ function InviteSheet({
     <FormSheet
       action={t({ description: "[button] Emails an invitation to one person.", message: "Invite" })}
       busy={pending}
-      canSave={known !== null || (role !== "" && (!isForClass || classId !== ""))}
+      canSave={who !== null && (who !== NEW || (role !== "" && (!isForClass || classId !== "")))}
       onClose={onClose}
       onSave={send}
       open
       title={ask.name}
     >
       <p className="text-muted-foreground text-sm wrap-anywhere">{ask.email}</p>
-      {known ? (
-        <p className="text-base">
-          {[...known.roles.map((job) => job.name ?? nameRole(job.role)), ...known.classNames].join(
-            " · ",
-          )}
-        </p>
-      ) : (
+      {known && <p className="text-base">{sayJob(known)}</p>}
+      {!known && alike.length > 0 && (
+        <Field>
+          <FieldLabel htmlFor={`${id}-who`}>
+            {t({
+              description:
+                "Somebody asked to join a school with the same name as someone on its list.",
+              message: "Is this someone on your list?",
+            })}
+          </FieldLabel>
+          <NativeSelect
+            id={`${id}-who`}
+            onChange={(event) => setWho(event.target.value)}
+            value={who ?? ""}
+          >
+            <NativeSelectOption disabled value="">
+              {t({ description: "Nothing is picked yet in a list.", message: "Choose" })}
+            </NativeSelectOption>
+            {alike.map((one) => (
+              <NativeSelectOption key={one.personId} value={one.personId}>
+                {[one.name, sayJob(one), one.email].filter(Boolean).join(", ")}
+              </NativeSelectOption>
+            ))}
+            <NativeSelectOption value={NEW}>
+              {t({ description: "Nobody on the school's list.", message: "No, someone new" })}
+            </NativeSelectOption>
+          </NativeSelect>
+        </Field>
+      )}
+      {who === NEW && (
         <Field>
           <FieldLabel htmlFor={`${id}-job`}>
             {t({ description: "Over someone's jobs at a school.", message: "Works here as" })}
@@ -115,21 +179,8 @@ function InviteSheet({
           </NativeSelect>
         </Field>
       )}
-      {!known && isForClass && (
-        <Field>
-          <FieldLabel htmlFor={`${id}-class`}>{t("Which class?")}</FieldLabel>
-          <NativeSelect
-            id={`${id}-class`}
-            onChange={(event) => setClassId(event.target.value)}
-            value={classId}
-          >
-            {classes.map((one) => (
-              <NativeSelectOption key={one.id} value={one.id}>
-                {one.name}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-        </Field>
+      {who === NEW && isForClass && (
+        <ClassField classes={classes} classId={classId} onPick={setClassId} />
       )}
     </FormSheet>
   );

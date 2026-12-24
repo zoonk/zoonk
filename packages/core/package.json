@@ -1129,6 +1129,7 @@
     "./schools/invitations/email-invitations": "./src/schools/invitations/email-invitations.ts",
     "./schools/invitations/get-join-asks": "./src/schools/invitations/get-join-asks.ts",
     "./schools/invitations/invite": "./src/schools/invitations/invite.ts",
+    "./schools/invitations/invite-who-asked": "./src/schools/invitations/invite-who-asked.ts",
     "./schools/invitations/join-asks": "./src/schools/invitations/join-asks.ts",
     "./schools/invitations/join-school": "./src/schools/invitations/join-school.ts",
     "./schools/keys/class-keys": "./src/schools/keys/class-keys.ts",

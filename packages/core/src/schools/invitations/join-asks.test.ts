@@ -7,6 +7,7 @@ import { type OneSchool } from "../_test-utils/term-marks";
 import { changeSchool } from "../access/run-school-capability";
 import { askToJoin } from "../schools/ask-to-join";
 import { getJoinAsks } from "./get-join-asks";
+import { inviteWhoAsked } from "./invite-who-asked";
 import { closeJoinAsk, takeInWhoAsked } from "./join-asks";
 
 const { sendEmail } = vi.hoisted(() => ({
@@ -66,7 +67,7 @@ describe("asking to join a school", () => {
     const { email } = await ask("Rita Prado");
     const [asked] = await see();
 
-    expect(asked).toMatchObject({ email, known: null, name: "Rita Prado" });
+    expect(asked).toMatchObject({ alike: [], email, known: null, name: "Rita Prado" });
   });
 
   it("counts once a day, however often it's pressed, and again after that", async () => {
@@ -84,14 +85,60 @@ describe("asking to join a school", () => {
     expect(sendEmail).toHaveBeenCalledTimes(2);
   });
 
-  it("knows somebody the school lists already by the same name", async () => {
+  it("never takes a name for the person: only an address the school wrote down", async () => {
     await ask("omar haddad");
-    const asks = await see();
+    const omarId = school.personId(["Omar", "Haddad"]);
+    const byName = await see();
 
-    expect(asks.find(({ name }) => name === "omar haddad")?.known).toMatchObject({
-      personId: school.personId(["Omar", "Haddad"]),
-      roles: [{ role: "coordinator" }],
+    expect(byName.find(({ name }) => name === "omar haddad")).toMatchObject({
+      alike: [{ personId: omarId }],
+      known: null,
     });
+
+    const { email } = await ask("Somebody Else");
+
+    await school.within((db) =>
+      db.contact.create({ data: { address: email, channel: "email", personId: omarId } }),
+    );
+
+    const byAddress = await see();
+
+    expect(byAddress.find((one) => one.email === email)).toMatchObject({
+      alike: [],
+      known: { personId: omarId },
+    });
+  });
+
+  it("invites nobody but whom the screen said, and only as somebody it offered", async () => {
+    const account = await ask("Ines Prado");
+    const { schoolId } = school;
+    const asks = await see();
+    const found = asks.find(({ name }) => name === "Ines Prado");
+    const seen = { email: account.email, name: "Ines Prado" };
+    const asked = { askId: found?.id ?? "", schoolId, seen };
+    const job = { classId: school.classId("6A"), role: "teacher" };
+    const omarId = school.personId(["Omar", "Haddad"]);
+
+    await expect(inviteWhoAsked({ ...asked, as: { personId: omarId } })).resolves.toStrictEqual({
+      reason: "changed",
+      status: "refused",
+    });
+
+    await prisma.user.update({ data: { name: "Paula Nadar" }, where: { id: account.id } });
+
+    await expect(inviteWhoAsked({ ...asked, as: job })).resolves.toStrictEqual({
+      reason: "changed",
+      status: "refused",
+    });
+
+    await prisma.user.update({ data: { name: seen.name }, where: { id: account.id } });
+
+    await expect(inviteWhoAsked({ ...asked, as: job })).resolves.toStrictEqual({
+      data: { sent: true },
+      status: "ready",
+    });
+
+    expect(sendEmail).toHaveBeenLastCalledWith(expect.objectContaining({ to: account.email }));
   });
 
   it("takes each in once, and leaves the list", async () => {
