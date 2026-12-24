@@ -188,6 +188,9 @@ test("somebody taken out by mistake is back in one press, with their course wher
   // Found out later, by whoever looks for the name.
   await takeOut();
   await page.goto(`/c/${company}/people?search=${encodeURIComponent(worker)}`);
+
+  await expect(page.getByRole("searchbox", { name: "Search people" })).toHaveValue(worker);
+
   await page.getByRole("button", { name: `Bring ${worker} back` }).click();
 
   await expect(page.getByRole("link", { name: new RegExp(worker, "u") })).toBeVisible();

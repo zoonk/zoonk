@@ -268,9 +268,10 @@ describe("somebody who comes and goes", () => {
     await run(takeOutPerson, { personId: people.noah.id });
 
     // Somebody who left long ago has nothing to come back to.
-    await db.teamsPerson.create({
-      data: { approvedAt: NOW, leftOn: new Date("2026-01-05"), name: "Ed Long" },
-    });
+    const longAgo = new Date("2026-01-05");
+    const { id: personId } = people.former;
+    await db.teamsPerson.updateMany({ data: { leftOn: longAgo }, where: { id: personId } });
+    await db.teamsStay.updateMany({ data: { toDay: longAgo }, where: { personId } });
 
     const left = await listLeft();
 

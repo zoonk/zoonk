@@ -75,7 +75,7 @@ async function People({ params, searchParams }: Props) {
             )}
             {waiting.length > 0 && <WaitingRow company={address} people={waiting} />}
             <PlanWaitsRow company={address} offer={offer} />
-            {people.length > 0 && (
+            {(people.length > 0 || search) && (
               <div className="flex items-center gap-3">
                 {(total > FEW || search) && (
                   <PeopleSearch company={address} search={search ?? ""} />
@@ -83,9 +83,8 @@ async function People({ params, searchParams }: Props) {
                 {total > 1 && <PickButton />}
               </div>
             )}
-            {people.length > 0 ? (
-              <PersonRows company={address} people={people} />
-            ) : (
+            {people.length > 0 && <PersonRows company={address} people={people} />}
+            {people.length === 0 && !(search && left.people.length > 0) && (
               <EmptyPlace
                 icon={UsersIcon}
                 title={search ? t("Nobody by that name") : t("Nobody here yet")}
