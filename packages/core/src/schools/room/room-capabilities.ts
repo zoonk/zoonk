@@ -1,5 +1,6 @@
 import { type SchoolCapability } from "../access/define-school-capability";
-import { openBoard, showOnBoard } from "./board";
+import { showOnBoard } from "./board";
+import { openBoard } from "./board-code";
 import { seeBoardLesson } from "./board-lesson";
 import { saveRoom } from "./save-room";
 import { seeRoom } from "./see-room";

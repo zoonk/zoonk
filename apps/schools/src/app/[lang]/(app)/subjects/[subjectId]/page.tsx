@@ -1,5 +1,6 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { ListSkeleton } from "@/components/student-app/list-skeleton";
+import { OwnCertificateRow } from "@/components/student-app/own-certificate-row";
 import { SubjectUnits } from "@/components/student-app/subject-units";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getSubjectPath } from "@/lib/school-paths";
@@ -27,7 +28,7 @@ async function Subject({ back, params }: Props & { back: { href: string; label: 
     return <SignInGate isStudents next={getSubjectPath(subjectId)} />;
   }
 
-  const { languages, others, subject, units } = readyOrMissing(answer);
+  const { finishedCourseId, languages, others, subject, units } = readyOrMissing(answer);
 
   return (
     <PlaceChildPage
@@ -35,6 +36,9 @@ async function Subject({ back, params }: Props & { back: { href: string; label: 
       className="gap-9"
       title={readName({ language, languages, name: subject.name })}
     >
+      {finishedCourseId && (
+        <OwnCertificateRow classSubjectId={subjectId} courseId={finishedCourseId} />
+      )}
       <SubjectUnits others={others} units={units} />
     </PlaceChildPage>
   );

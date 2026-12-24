@@ -1,6 +1,7 @@
 "use client";
 
 import { showComingDay } from "@/lib/school-clock";
+import { type ClassGoal } from "@zoonk/core/schools/goal/class-goal";
 import { type StudentDay as Day, type DayItem } from "@zoonk/core/schools/student/day-contract";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
@@ -9,6 +10,9 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { MailIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { PickBuddyCard } from "../buddy/pick-buddy-card";
+import { OwnBuddy, type SchoolBuddy } from "../buddy/school-buddy";
+import { ClassGoalLine } from "../goal/class-goal-line";
 import { ItemRow } from "./item-row";
 import { CatchUpCard, TopCard } from "./top-card";
 
@@ -40,11 +44,15 @@ function Items({
 /** A student's Today: one thing to do, what's due, and nothing about what they owe. */
 export function StudentDay({
   day: { catchUp, due, isInClass, next, replies, tests, top },
+  goal,
   languages,
+  me: { buddy, personId },
   today,
 }: {
   day: Day;
+  goal: ClassGoal | null;
   languages: string[];
+  me: { buddy: SchoolBuddy | null; personId: string };
   today: string;
 }) {
   const t = useExtracted();
@@ -92,7 +100,13 @@ export function StudentDay({
 
   return (
     <div className="flex flex-col gap-10">
-      <div className="flex flex-col gap-3 empty:hidden">
+      <div className="relative flex flex-col gap-3 empty:hidden">
+        {/* It stands on the first card's edge, in the title's own row, so it takes no room of its own. */}
+        {buddy && (now ?? catchUp) && (
+          <span className="pointer-events-none absolute inset-e-5 bottom-full sm:inset-e-7">
+            <OwnBuddy buddy={buddy} className="[--buddy-height:4.75rem]" />
+          </span>
+        )}
         {now && !isAwayFirst && <TopCard item={now} languages={languages} />}
         {catchUp && (
           <CatchUpCard
@@ -102,10 +116,14 @@ export function StudentDay({
             isFirst={isAwayFirst}
           />
         )}
+        {!buddy && <PickBuddyCard personId={personId} />}
       </div>
 
       {!now && !catchUp && (
         <p className="flex items-center gap-2.5 text-base">
+          {buddy && (
+            <OwnBuddy buddy={buddy} className="me-2 [--buddy-height:7rem]" expression="cheer" />
+          )}
           <DoneMark className="size-5" />
           {t({
             description: "On a student's Today when nothing is left to do.",
@@ -122,6 +140,7 @@ export function StudentDay({
       />
       <Items endOf={testEnd} items={tests} title={t("Tests")} />
       <Items items={others} title={t("Next lessons")} />
+      {goal && <ClassGoalLine goal={goal} />}
     </div>
   );
 }

@@ -15,6 +15,7 @@ import { TaskActionLabel, TaskActions } from "@zoonk/learn/_components/task-layo
 import { TaskFrame } from "@zoonk/learn/shell/task-frame";
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
+import { RoomGoal } from "../goal/room-goal";
 import { RaceTrack } from "./race-track";
 import { RoomTally } from "./room-tally";
 
@@ -93,6 +94,7 @@ export function RoomEnd({
           })}
         />
       )}
+      {!set.testId && !isWaiting && <RoomGoal classId={classId} />}
     </TaskFrame>
   );
 }

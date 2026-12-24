@@ -1,0 +1,147 @@
+import "server-only";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { giveSchoolCertificate } from "../../certificates/give-school-certificate";
+import { loadCatalogCourse } from "../../courses/training-courses";
+import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
+import { getSchoolDay } from "../access/school-day";
+import { toDay } from "../day/day-date";
+import { getFullName, getInitials } from "../day/shown-name";
+import { listPersonIds } from "../people/person-ids";
+import { findClassCourse } from "../work/class-course";
+import { findStudentInClass } from "../work/student-in-class";
+
+/** Every certificate of a course a student finished. A teacher's own training is another kind of row. */
+const STUDENTS = { equals: true, path: ["isStudents"] } as const;
+
+/** "A. M.": all that whoever checks a child's certificate reads of them. */
+export function toPublicInitials(person: Parameters<typeof getInitials>[0]): string {
+  return Array.from(getInitials(person), (letter) => `${letter}.`).join(" ");
+}
+
+/**
+ * The certificate of a course this student finished, for good: asked for again, it's the same one. It's given
+ * when their last lesson ends, and from the subject's page when that moment was missed.
+ */
+export const takeCertificate = defineSchoolChange({
+  area: "learning",
+  audiences: ["student"],
+  input: z.strictObject({ classSubjectId: uuidSchema(), courseId: uuidSchema() }),
+  isOwnWork: true,
+  load: ({ courseId }) => loadCatalogCourse(courseId),
+  name: "takeCertificate",
+  output: z.object({
+    code: z.string(),
+    completedOn: z.iso.date(),
+    name: z.string(),
+    personId: uuidSchema(),
+    title: z.string(),
+  }),
+  run: async (
+    { actor: { personId }, db, loaded: course, now, school, target },
+    { classSubjectId, courseId },
+  ) => {
+    const found = await findStudentInClass({ classId: target.classId, db, now, personId, school });
+
+    const follows =
+      found && (await findClassCourse({ classSubjectId, db, gradeKey: found.student.gradeKey }));
+
+    // Without the school's name it would prove nothing, so it waits until our team knows the school.
+    if (!found || !course?.isWhole || follows !== courseId || !school.isConfirmed) {
+      return refuse("notFinished");
+    }
+
+    const lessonIds = course.lessons.map(({ id }) => id);
+
+    const works = await db.work.findMany({
+      select: { assignment: { select: { lessonId: true } }, finishedAt: true },
+      where: {
+        assignment: { classSubjectId, lessonId: { in: lessonIds } },
+        personId: { in: await listPersonIds(db, personId) },
+        state: { not: "started" },
+      },
+    });
+
+    const done = new Set(works.map(({ assignment }) => assignment.lessonId));
+
+    if (lessonIds.some((id) => !done.has(id))) {
+      return refuse("notFinished");
+    }
+
+    const person = await db.schoolPerson.findUniqueOrThrow({ where: { id: personId } });
+    const ends = works.flatMap(({ finishedAt }) => finishedAt?.getTime() ?? []);
+    const lastEnd = ends.length > 0 ? new Date(Math.max(...ends)) : now;
+
+    const { code, completedOn } = await giveSchoolCertificate(db, {
+      completedOn: getSchoolDay({ now: lastEnd, timeZone: school.timeZone }),
+      course,
+      // What it took a child is between them and their school.
+      details: {
+        category: course.category,
+        isStudents: true,
+        lessonsStudied: 0,
+        minutes: null,
+        topics: course.topics,
+      },
+      holder: { id: personId, publicName: toPublicInitials(person) },
+      issuer: { id: school.id, name: school.name },
+      now,
+    });
+
+    return {
+      after: {},
+      before: null,
+      output: {
+        code,
+        completedOn: toDay(completedOn),
+        name: getFullName(person),
+        personId,
+        title: course.title,
+      },
+    };
+  },
+  target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
+});
+
+const certificateSchema = z
+  .object({
+    code: z.string(),
+    completedOn: z.iso.date(),
+    /** The course's own, which its paper is written in. */
+    language: z.string(),
+    title: z.string(),
+  })
+  .meta({ id: "StudentCertificate" });
+
+/** What a student finished, in any of their years here, with what its paper says: their whole name and the school. */
+export const seeCertificates = defineSchoolRead({
+  area: "learning",
+  audiences: ["family", "staff", "student"],
+  input: z.strictObject({ personId: uuidSchema() }),
+  name: "seeCertificates",
+  output: z.object({
+    certificates: z.array(certificateSchema),
+    name: z.string(),
+    school: z.object({ crestUrl: z.string().nullable(), name: z.string(), place: z.string() }),
+  }),
+  run: async ({ db, school: { crestUrl, name, place } }, { personId }) => {
+    const person = await db.schoolPerson.findUniqueOrThrow({ where: { id: personId } });
+
+    const rows = await db.certificate.findMany({
+      orderBy: { completedOn: "desc" },
+      where: { details: STUDENTS, holderId: { in: await listPersonIds(db, personId) } },
+    });
+
+    return {
+      certificates: rows.map(({ code, completedOn, language, title }) => ({
+        code,
+        completedOn: toDay(completedOn),
+        language,
+        title: title ?? "",
+      })),
+      name: getFullName(person),
+      school: { crestUrl, name, place },
+    };
+  },
+  target: ({ personId }) => ({ person: personId }),
+});

@@ -72,6 +72,14 @@ export async function deleteAboutChild({ personId, schoolId }: Child): Promise<v
   await forgetWork({ endedBefore: null, isBegun: true, now, personIds: whose.ids, schoolId });
   await forgetChildMessages({ ...whose, schoolId });
   await forgetChildAndFamily({ ...whose, schoolId });
+
+  // A printed code still proves the course and the school, and says nothing of whose it was.
+  await workInSchool(schoolId, ({ db }) =>
+    db.certificate.updateMany({
+      data: { publicName: null },
+      where: { holderId: { in: whose.ids } },
+    }),
+  );
 }
 
 /** The last look, under the lock a hold takes. Whoever came back is left alone, and one that's held waits. */

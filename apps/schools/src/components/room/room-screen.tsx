@@ -175,7 +175,7 @@ function BoardHere({ onLeave, ...playing }: Playing & { onLeave: () => void }) {
   const t = useExtracted();
   const { asked, onMove, room, run, set } = playing;
   const of = room.students.filter(({ isAway }) => !isAway).length;
-  const wish = toBoardWish({ of, run, set });
+  const wish = toBoardWish({ isSaved: false, of, run, set });
   useAwake(true);
 
   if (!wish) {
@@ -192,6 +192,7 @@ function BoardHere({ onLeave, ...playing }: Playing & { onLeave: () => void }) {
       board={{
         ...wish,
         className: room.className,
+        goal: null,
         question: playing.question,
         screen: null,
         step: null,
@@ -272,7 +273,7 @@ export function RoomScreen({
   useBoardSender({
     classSubjectId: room.classSubjectId,
     isOpen: code !== null,
-    wish: run && set ? toBoardWish({ of, run, set }) : null,
+    wish: run && set ? toBoardWish({ isSaved: listToSave(run).length === 0, of, run, set }) : null,
   });
 
   const start = (made: RoomRun) => {

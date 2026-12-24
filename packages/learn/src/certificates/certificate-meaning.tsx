@@ -19,6 +19,13 @@ function useMeaning(facts: CertificateFacts): string[] {
     ];
   }
 
+  if (facts.school?.isStudents) {
+    return [
+      t("For finishing every lesson of this course at school."),
+      t("A record of completion on Zoonk, not academic credit."),
+    ];
+  }
+
   if (facts.school) {
     return [
       t(

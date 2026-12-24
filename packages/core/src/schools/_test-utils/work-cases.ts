@@ -97,6 +97,10 @@ export const WORK_CASES: Partial<Record<string, CapabilityCase>> = {
     input: () => ({}),
     shows: ({ classSubjectId }) => classSubjectId,
   },
+  pickBuddy: {
+    ...OWN,
+    input: ({ personId }) => ({ buddy: { kind: "otto", name: null }, personId }),
+  },
   removeWorkFile: {
     ...OWN,
     input: ({ given: { assignmentId } }) => ({ assignmentId, name: "photo.webp" }),
@@ -153,5 +157,9 @@ export const WORK_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: LEADS,
     // Refused, since its student opened it: only someone who got in hears that.
     input: ({ given: { assignmentId } }) => ({ assignmentId }),
+  },
+  takeCertificate: {
+    ...OWN,
+    input: ({ classSubjectId }) => ({ classSubjectId, courseId: randomUUID() }),
   },
 };

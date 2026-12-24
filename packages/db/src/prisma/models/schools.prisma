@@ -245,6 +245,10 @@ model SchoolPerson {
   birthDate            DateTime?         @map("birth_date") @db.Date
   languages            String[]          @default([])
   photoUrl             String?           @map("photo_url")
+  /// A student's own, which no screen shows anybody else. Null until they pick one.
+  buddyKind            BuddyKind?        @map("buddy_kind")
+  /// Null for the buddy's own name, which each language says its way.
+  buddyName            String?           @map("buddy_name") @db.VarChar(24)
   /// A student's own choice to have lessons signed, which nobody else is shown.
   wantsSigning         Boolean           @default(false) @map("wants_signing")
   /// Sealed.
