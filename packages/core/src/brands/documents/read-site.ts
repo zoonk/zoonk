@@ -1,4 +1,5 @@
 import "server-only";
+import { toRegistrableDomain } from "../../library/products/registrable-domain";
 import { type DocumentPage, type PageProblem, readDocumentPage } from "./_utils/document-page";
 import { isAllowed } from "./_utils/robots";
 import { isLinkedPageOf, isPageOf, toAddressKey } from "./_utils/site-addresses";
@@ -41,6 +42,7 @@ export async function readSite({
   known,
   language,
   now = Date.now,
+  ownDomain = null,
   savePages,
 }: {
   address: string;
@@ -48,10 +50,18 @@ export async function readSite({
   /** The company's own: a page's translations are left out. */
   language: string;
   now?: () => number;
-  savePages: (pages: DocumentPage[]) => Promise<unknown>;
+  /** Where the site has to stay, when it's the company's own. */
+  ownDomain?: string | null;
+  /** What it saved: nothing once another reading took over, so this one stops. */
+  savePages: (pages: DocumentPage[]) => Promise<readonly string[]>;
 }): Promise<ReadingOutcome> {
   const endsAt = now() + READING_MS;
   const { base, rules, urls } = await listSitePages(address);
+
+  if (ownDomain !== null && toRegistrableDomain(base) !== ownDomain) {
+    return { problem: "notFound", status: "failed" };
+  }
+
   const seen = new Set<string>();
   const asked: string[] = [];
   let waiting: string[] = [];
@@ -92,7 +102,12 @@ export async function readSite({
     const pages = reads.flatMap((read) => (read.status === "read" ? read.page : []));
 
     // oxlint-disable-next-line no-await-in-loop -- Saved before the next pages take its memory.
-    await savePages(pages);
+    const saved = await savePages(pages);
+
+    if (pages.length > 0 && saved.length === 0) {
+      break;
+    }
+
     results.read += pages.length;
 
     reads.forEach((read, position) => {

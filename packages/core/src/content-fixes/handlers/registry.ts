@@ -59,6 +59,7 @@ import {
   wordRevoice,
 } from "./vocabulary-revoice";
 import { sentenceSet, wordSet } from "./vocabulary-rows";
+import { findingsLeave, findingsTake } from "./website-findings";
 
 /**
  * Every model and operation a content fix can change. Adding one is adding its handler here: its
@@ -142,6 +143,8 @@ export const FIX_HANDLERS = [
   documentSet,
   documentArchive.archive,
   documentArchive.restore,
+  findingsTake,
+  findingsLeave,
   openingCreate,
   openingSet,
   problemSet,

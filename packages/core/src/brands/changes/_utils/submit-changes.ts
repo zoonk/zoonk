@@ -18,6 +18,7 @@ import { type BrandActor, DASHBOARD_CLIENT } from "../../_utils/brand-actor";
 import { readIdeas } from "../../courses/_utils/lesson-ideas";
 import { readBeside } from "../../courses/_utils/screen-beside";
 import { toAnswerKey } from "../../courses/saved-answer";
+import { isWebsite } from "../../documents/contract";
 import { brandChangesSchema, brandUndoSchema, ownChangesSchema } from "../contract";
 
 /** An agent that keeps proposing would bury the changes a person still has to read. */
@@ -139,6 +140,27 @@ export function needsAdmin(changes: readonly { model: string }[]): boolean {
   return changes.some((change) => ADMIN_MODELS.has(change.model));
 }
 
+const FREE_WEBSITE_CHANGES: ReadonlySet<string> = new Set([
+  "archive",
+  "leaveFindings",
+  "restore",
+  "takeFindings",
+]);
+
+/** Connecting the company's websites, and what they bring to its page, comes before any plan. */
+function isFree(change: StoredChange): boolean {
+  if (change.model !== "BrandDocument") {
+    return false;
+  }
+
+  return change.op === "create" ? isWebsite(change.row) : FREE_WEBSITE_CHANGES.has(change.op);
+}
+
+/** One change that takes a plan, and all it was sent with does. */
+export function needsPlan(changes: readonly StoredChange[]): boolean {
+  return changes.some((change) => !isFree(change));
+}
+
 export async function prepareChanges(actor: BrandActor, { proposals }: Submission) {
   const batch = await prepareBatch(proposals, authorScope(actor));
 
@@ -203,6 +225,11 @@ function listReplaced(change: StoredChange): Replaced[] {
     ];
   }
 
+  // A website goes with its products, one added meanwhile included.
+  if (change.op === "archive" && change.model === "BrandDocument") {
+    return [{ before: change.state.productIds, field: "productIds", id: change.id }];
+  }
+
   // A chapter goes with its lessons, one added meanwhile included.
   if (change.op === "archive" && change.model === "Chapter") {
     return [{ before: change.state.lessonIds, field: "lessonIds", id: change.id }];
@@ -250,7 +277,7 @@ export function findChangedSince(
 export async function submitChanges<Refused = never>(
   actor: BrandActor,
   submission: Submission,
-  check?: (fixes: readonly PreparedProposal[]) => Refused | null,
+  check?: (fixes: readonly PreparedProposal[]) => Promise<Refused | null>,
 ): Promise<Refused | Stored | SubmitRefusal> {
   const { kept, requestKey } = submission;
   const earlier = await findSameRequest(prisma, { actor, requestKey });
@@ -265,7 +292,7 @@ export async function submitChanges<Refused = never>(
     return prepared;
   }
 
-  const refused = check?.(prepared.fixes);
+  const refused = await check?.(prepared.fixes);
 
   if (refused) {
     return refused;

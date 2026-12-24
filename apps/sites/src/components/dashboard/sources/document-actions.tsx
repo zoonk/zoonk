@@ -1,6 +1,7 @@
 "use client";
 
-import { readDocumentAgainAction, removeDocumentAction } from "@/lib/dashboard/document-actions";
+import { publishEditAction } from "@/lib/dashboard/change-actions";
+import { readDocumentAgainAction } from "@/lib/dashboard/document-actions";
 import { type DocumentSummary } from "@zoonk/core/brands/documents/list-brand-documents";
 import { SOURCE_UPLOAD_CONTENT_TYPES } from "@zoonk/core/library/sources/source-limits";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
@@ -9,23 +10,26 @@ import { FileButton } from "@zoonk/ui/components/file-button";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { RotateCwIcon } from "lucide-react";
-import { useExtracted } from "next-intl";
+import { useExtracted, useFormatter } from "next-intl";
 import { useState, useTransition } from "react";
 import { ConfirmDialog } from "../confirm-dialog";
+import { usePublish } from "../use-publish";
 import { isReadableFile, sendDocument } from "./send-document";
+import { useDailyLimitWords } from "./use-daily-limit-words";
 
 /** An address is read again; a file is sent again. Both change its pages and check its lessons. */
 function UpdateDocument({ document }: { document: DocumentSummary }) {
   const t = useExtracted();
   const [pending, startTransition] = useTransition();
   const failed = t("That didn’t go through. Try again.");
+  const limited = useDailyLimitWords();
 
   function readAgain() {
     startTransition(async () => {
       const { data } = await safeAsync(() => readDocumentAgainAction(document.id));
 
       if (data?.status !== "started") {
-        showErrorToast(failed);
+        showErrorToast(data?.status === "limited" ? limited : failed);
       }
     });
   }
@@ -76,7 +80,9 @@ function UpdateDocument({ document }: { document: DocumentSummary }) {
       size="bar"
       variant="outline"
     >
-      {t({ description: "Reads a website's pages again now.", message: "Read again" })}
+      <span className="max-lg:sr-only">
+        {t({ description: "Reads a website's pages again now.", message: "Read again" })}
+      </span>
     </Button>
   );
 }
@@ -84,23 +90,28 @@ function UpdateDocument({ document }: { document: DocumentSummary }) {
 function RemoveDocument({ document, lessons }: { document: DocumentSummary; lessons: number }) {
   const t = useExtracted();
   const router = useRouter();
+  const format = useFormatter();
   const [open, setOpen] = useState(false);
-  const [pending, startTransition] = useTransition();
+  const { publish, publishing } = usePublish();
+
+  const products = format.list(document.products.map((product) => product.name));
 
   function remove() {
-    startTransition(async () => {
-      const { data } = await safeAsync(() => removeDocumentAction(document.id));
-
-      if (data?.status === "removed") {
-        router.replace("/dashboard/docs");
-      } else {
-        showErrorToast(t("That didn’t go through. Try again."));
-      }
+    publish({
+      message: t("Removed"),
+      onPublished: () => router.replace("/dashboard/sources"),
+      save: () =>
+        publishEditAction({
+          archive: true,
+          id: document.id,
+          model: "BrandDocument",
+          was: { productIds: document.products.map((product) => product.id) },
+        }),
     });
   }
 
   const label = t({
-    description: "[company-content] Takes a document out of a company's docs.",
+    description: "[company-content] Takes a website or a file out of a company's sources.",
     id: "removeCompanyContent",
     message: "Remove",
   });
@@ -111,12 +122,22 @@ function RemoveDocument({ document, lessons }: { document: DocumentSummary; less
         {label}
       </Button>
       <ConfirmDialog
-        busy={pending}
+        busy={publishing}
         confirm={label}
-        description={t(
-          "{count, plural, =0 {New lessons won’t use it.} one {The lesson written from it stays. New ones won’t use it.} other {The # lessons written from it stay. New ones won’t use it.}}",
-          { count: lessons },
-        )}
+        description={
+          document.products.length > 0
+            ? t({
+                description:
+                  "Before a company takes out one of its websites: the products it brought, and their courses, go too. {products} is one name or a list.",
+                message:
+                  "{count, plural, one {{products} and its courses leave your page too.} other {{products} and their courses leave your page too.}} People who started a course keep it.",
+                values: { count: document.products.length, products },
+              })
+            : t(
+                "{count, plural, =0 {New lessons won’t use it.} one {The lesson written from it stays. New ones won’t use it.} other {The # lessons written from it stay. New ones won’t use it.}}",
+                { count: lessons },
+              )
+        }
         onConfirm={remove}
         onOpenChange={setOpen}
         open={open}
@@ -136,7 +157,7 @@ export function DocumentActions({
 }) {
   return (
     <>
-      <RemoveDocument document={document} lessons={lessons} />
+      {!document.website?.isMain && <RemoveDocument document={document} lessons={lessons} />}
       <UpdateDocument document={document} />
     </>
   );

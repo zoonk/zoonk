@@ -2,6 +2,7 @@ import { AdminJson } from "@/components/admin-json";
 import { type ContentFixDetail, rowKeyOf } from "@/data/content-fixes/get-content-fix";
 import { type StoredChange } from "@zoonk/core/content-fixes/contract";
 import { stepMarksKey } from "@zoonk/core/content-fixes/media-schema";
+import { type CompanyChange, CompanyRowChange, isCompanyChange } from "./company-row-change";
 import { CollectionChange } from "./content-fix-collection";
 import { FixMarks } from "./content-fix-marks";
 import { LibraryPicture, type ReviewPictures } from "./content-fix-media-item";
@@ -82,61 +83,6 @@ function ChangeBody({
     <ItemSetChange change={change} />
   ) : (
     <OperationChange change={change} compact={compact} names={names} pictures={pictures} />
-  );
-}
-
-/** Only a company proposes these, and it reviews them itself; staff meet one in a company's history. */
-type CompanyChange = Extract<
-  StoredChange,
-  | { op: "archive" | "create" | "forget" | "moveToRelease" | "putBack" | "remove" | "rewrite" }
-  | { state: unknown }
->;
-
-const COMPANY_OPS: ReadonlySet<string> = new Set([
-  "archive",
-  "create",
-  "forget",
-  "moveToRelease",
-  "putBack",
-  "remove",
-  "rewrite",
-]);
-
-function isCompanyChange(change: FieldsChange): change is CompanyChange {
-  return COMPANY_OPS.has(change.op) || "state" in change;
-}
-
-function CompanyRowChange({ change }: { change: CompanyChange }) {
-  if (change.op === "create") {
-    return <AdminJson label="Added" value={change.row} />;
-  }
-
-  if (change.op === "remove") {
-    return <AdminJson label="Removed" value={change.row} />;
-  }
-
-  if (change.op === "putBack") {
-    return <AdminJson label="Put back" value={change.row} />;
-  }
-
-  if (change.op === "forget") {
-    return <p className="text-sm">Deletes our AI’s explanations here of answers people typed.</p>;
-  }
-
-  if (change.op === "moveToRelease") {
-    return <p className="text-sm">Moves this course to {change.comparison.release}.</p>;
-  }
-
-  if (change.op === "rewrite") {
-    return <p className="text-sm">Writes this lesson again. {change.why}</p>;
-  }
-
-  return (
-    <p className="text-sm">
-      {change.op === "archive"
-        ? "Takes this out of the company’s page and lists."
-        : "Puts this back where the company had it."}
-    </p>
   );
 }
 

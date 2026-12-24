@@ -11,6 +11,7 @@ import {
   InputGroupText,
 } from "@zoonk/ui/components/input-group";
 import { RadioInput } from "@zoonk/ui/components/radio-input";
+import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
@@ -25,7 +26,7 @@ const OPTION_CLASS =
 const WEB_METHODS: WebMethod[] = ["dns", "tag", "file"];
 
 /** A field that ends with what everyone's ends with, such as `@acme.com`. */
-function EndedField({
+export function EndedField({
   end,
   label,
   onChange,
@@ -60,10 +61,13 @@ function EndedField({
   );
 }
 
-function WebMethods({
+export function WebMethods({
+  hideLabel = false,
   method,
   onChange,
 }: {
+  /** Where a title over it says it already. */
+  hideLabel?: boolean;
   method: ClaimMethod;
   onChange: (method: WebMethod) => void;
 }) {
@@ -72,7 +76,7 @@ function WebMethods({
 
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="mb-2 text-sm font-medium">
+      <legend className={cn("mb-2 text-sm font-medium", hideLabel && "sr-only")}>
         {t({
           description:
             "Over the three ways to show that a website is yours: a DNS record, a tag or a file.",

@@ -1,4 +1,10 @@
 {
+  "brandClaimCodeDisclaimer": "Bunu sen istemediysen bu e-postayı dikkate alma ve kodu kimseyle paylaşma.",
+  "brandClaimCodeExpiry": "10 dakika içinde geçerliliğini yitirir.",
+  "brandClaimCodeIntro": "{domain} sayfasını almak için kodun",
+  "brandClaimCodeSignsIn": "Zoonk hesabına da giriş yapmanı sağlar.",
+  "brandClaimCodeSubject": "{domain} için kodun: {code}",
+  "brandWebsiteCodeIntro": "{domain} sitesinin sana ait olduğunu göstermek için kodun",
   "checkoutMonthlyRenewal": "İptal edene kadar Plus her ay otomatik olarak yenilenir. Ayarlar › Abonelik bölümünden istediğin zaman iptal edebilirsin.",
   "checkoutYearlyRenewal": "İptal edene kadar Plus her yıl otomatik olarak yenilenir. Ayarlar › Abonelik bölümünden istediğin zaman iptal edebilirsin.",
   "otpDisclaimer": "Bu kodu sen istemediysen bu mesajı yok sayabilirsin.",

@@ -1,32 +1,26 @@
 import { DashboardChildPage } from "@/components/dashboard/dashboard-page";
-import { AddDocument } from "@/components/dashboard/docs/add-document";
-import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
+import { AddSource } from "@/components/dashboard/sources/add-source";
 import { readyOrMissing } from "@/lib/dashboard-answer";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
-async function NewDocument() {
+async function NewSource() {
   const { person, subscribed } = readyOrMissing(await getBrandDashboard());
-
-  return subscribed ? (
-    <AddDocument />
-  ) : (
-    <SubscribeInvite isMain isOwner={person.role === "owner"} reason="docs" />
-  );
+  return <AddSource isOwner={person.role === "owner"} subscribed={subscribed} />;
 }
 
-export default async function NewDocumentPage() {
+export default async function NewSourcePage() {
   const t = await getExtracted();
 
   return (
     <DashboardChildPage
-      back={{ href: "/dashboard/docs", label: t("Documents") }}
+      back={{ href: "/dashboard/sources", label: t({ id: "companySources", message: "Sources" }) }}
       measure="column"
-      title={t("Add a document")}
+      title={t("Add a source")}
     >
       <Suspense fallback={null}>
-        <NewDocument />
+        <NewSource />
       </Suspense>
     </DashboardChildPage>
   );

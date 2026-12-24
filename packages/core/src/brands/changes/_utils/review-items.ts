@@ -7,6 +7,7 @@ import { createdPart } from "./created-parts";
 import { type ReviewItem, type ReviewPart } from "./review-item";
 import { type ReviewNames } from "./review-names";
 import { lessonScreenItems, questionItems, screenItem } from "./review-screens";
+import { archivedProducts, foundLines } from "./review-websites";
 import { changesLine, readScreen } from "./screen-lines";
 
 const PARTS: ReadonlySet<string> = new Set<ReviewPart>([
@@ -184,8 +185,12 @@ function readChange(change: StoredChange, names: ReviewNames): ReviewItem[] {
       return [{ change: "removed", kind: "presence" }, ...fieldItems(change, names)];
     case "putBack":
       return [{ change: "restored", kind: "presence" }, ...fieldItems(change, names)];
+    case "takeFindings":
+      return [{ after: foundLines(change), before: [], kind: "list", of: "products" }];
+    case "leaveFindings":
+      return [{ after: [], before: foundLines(change), kind: "list", of: "products" }];
     case "archive":
-      return [{ change: "archived", kind: "presence" }];
+      return [{ change: "archived", kind: "presence" }, ...archivedProducts(change, names)];
     case "restore":
       return [{ change: "restored", kind: "presence" }, ...answerItems(change)];
     case "forget":

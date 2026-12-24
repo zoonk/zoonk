@@ -17,6 +17,7 @@
   "brandClaimReturnedSubject": "{company}’s page is yours again",
   "brandClaimedNotice": "{email} now runs {company}’s learning page on Zoonk. If you don’t know them, open the page and prove you run {domain}. The page is yours right away.",
   "brandClaimedNoticeSubject": "{email} runs {company}’s page on Zoonk",
+  "brandWebsiteCodeIntro": "Your code to show that {domain} is yours",
   "checkoutMonthlyRenewal": "Plus renews automatically every month until you cancel. Cancel anytime in Settings › Subscription.",
   "checkoutYearlyRenewal": "Plus renews automatically every year until you cancel. Cancel anytime in Settings › Subscription.",
   "otpDisclaimer": "Didn’t ask for it? Ignore this email.",

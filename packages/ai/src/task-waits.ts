@@ -50,6 +50,7 @@ export const TASK_WAITS = {
   "find-exam-date": "learner",
   "find-exam-days": "soon",
   "find-official-sources": "soon",
+  "find-on-brand-site": "learner",
   "find-part-numbers": "learner",
   "find-product-pages": "learner",
   "find-subject-questions": "soon",

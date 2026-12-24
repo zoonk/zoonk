@@ -2424,10 +2424,10 @@
         }
       }
     },
-    "/companies/{company}/documents": {
+    "/companies/{company}/sources": {
       "get": {
-        "description": "The help pages, folders and files the company's lessons are written from, and who may read each.",
-        "operationId": "list_documents",
+        "description": "The company's websites, and the help pages, folders and files its lessons are written from: who may read each, and what a website offers that isn't on the page yet. Connect another website with BrandDocument.create.",
+        "operationId": "list_sources",
         "security": [
           {
             "oauth": [
@@ -2435,7 +2435,7 @@
             ]
           }
         ],
-        "summary": "Documents",
+        "summary": "Sources",
         "parameters": [
           {
             "in": "path",
@@ -2470,13 +2470,26 @@
         ],
         "responses": {
           "200": {
-            "description": "Documents",
+            "description": "Sources",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "documents": {
+                    "nextPage": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The next `page` to ask for; null when this is all"
+                    },
+                    "sources": {
                       "type": "array",
                       "items": {
                         "type": "object",
@@ -2488,10 +2501,91 @@
                               "team"
                             ]
                           },
+                          "found": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "products": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "key": {
+                                          "type": "string"
+                                        },
+                                        "lines": {
+                                          "type": "object",
+                                          "propertyNames": {
+                                            "type": "string"
+                                          },
+                                          "additionalProperties": {
+                                            "type": "string"
+                                          },
+                                          "description": "What it is, by language"
+                                        },
+                                        "name": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "key",
+                                        "lines",
+                                        "name"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "revision": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "products",
+                                  "revision"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Products this website offers that the company's page doesn't have yet. Add them with BrandDocument.takeFindings"
+                          },
                           "id": {
                             "type": "string",
                             "format": "uuid",
                             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "isMain": {
+                            "type": "boolean",
+                            "description": "The website the page was made from"
+                          },
+                          "isOwn": {
+                            "type": "boolean",
+                            "description": "A website shown to be the company's. An admin shows it in the dashboard, and until then nothing on it reaches the page"
+                          },
+                          "namedPages": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "title": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "title"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "description": "Its first pages, for a screen's citation"
                           },
                           "origin": {
                             "type": "string",
@@ -2519,28 +2613,6 @@
                             ],
                             "description": "null until it's read"
                           },
-                          "sources": {
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "properties": {
-                                "id": {
-                                  "type": "string",
-                                  "format": "uuid",
-                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                                },
-                                "title": {
-                                  "type": "string"
-                                }
-                              },
-                              "required": [
-                                "id",
-                                "title"
-                              ],
-                              "additionalProperties": false
-                            },
-                            "description": "Its first pages, for a screen's citation"
-                          },
                           "title": {
                             "type": "string"
                           },
@@ -2561,35 +2633,25 @@
                         },
                         "required": [
                           "audience",
+                          "found",
                           "id",
+                          "isMain",
+                          "isOwn",
+                          "namedPages",
                           "origin",
                           "pages",
                           "readAt",
-                          "sources",
                           "title",
                           "topic",
                           "url"
                         ],
                         "additionalProperties": false
                       }
-                    },
-                    "nextPage": {
-                      "anyOf": [
-                        {
-                          "type": "integer",
-                          "minimum": -9007199254740991,
-                          "maximum": 9007199254740991
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "description": "The next `page` to ask for; null when this is all"
                     }
                   },
                   "required": [
-                    "documents",
-                    "nextPage"
+                    "nextPage",
+                    "sources"
                   ],
                   "additionalProperties": false
                 }
@@ -3983,7 +4045,7 @@
     },
     "/companies/{company}/changes": {
       "post": {
-        "description": "Suggests changes to the company's page, products, courses, chapters, lessons, screens, documents or job openings. Nothing changes until an admin approves them with a passkey at approveAt: always give the person that link. A new picture or recording is made only once an admin asks for it there, since it's on the company's bill. Put everything one request needs in one call, and send a requestKey so a retry never suggests it twice.",
+        "description": "Suggests changes to the company's page, products, courses, chapters, lessons, screens, sources (websites, folders) or job openings. Nothing changes until an admin approves them with a passkey at approveAt: always give the person that link. A new picture or recording is made only once an admin asks for it there, since it's on the company's bill. Put everything one request needs in one call, and send a requestKey so a retry never suggests it twice.",
         "operationId": "propose_changes",
         "security": [
           {

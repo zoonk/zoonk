@@ -312,6 +312,15 @@ model BrandDocument {
   title            String
   /// Where its pages are read from: an address, or a file's place in our private storage.
   url              String?
+  /// The website the company's page was made from. It can't be taken out.
+  isMain           Boolean               @default(false) @map("is_main")
+  /// The domain the company proved is its own to connect this address. Null under its page's own
+  /// domain, which needs no proof of its own, and for an address it proved nothing about.
+  provedDomain     String?               @map("proved_domain")
+  proof            BrandClaimProof?
+  provedAt         DateTime?             @map("proved_at")
+  /// What the company can still add to its page from here, as `websiteFindingsSchema` in core.
+  findings         Json?
   /// A newer file sent in the place of this one. It takes `url` and `title` once it's read whole, or
   /// its company uses it without its `unreadPages`.
   replacementUrl   String?               @map("replacement_url")
@@ -335,9 +344,11 @@ model BrandDocument {
   createdAt        DateTime              @default(now()) @map("created_at")
   updatedAt        DateTime              @default(now()) @updatedAt @map("updated_at")
   sources          BrandDocumentSource[]
+  products         Product[]
 
   @@index([organizationId])
   @@index([nextReadAt])
+  @@index([provedDomain])
   @@map("brand_documents")
 }
 
