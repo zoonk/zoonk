@@ -17,6 +17,10 @@ export function addMonths(day: Date, months: number): Date {
   return moved > lastOfMonth ? lastOfMonth : moved;
 }
 
+export function earliest(...days: readonly Date[]): Date {
+  return new Date(Math.min(...days.map((day) => day.getTime())));
+}
+
 export function latest(...days: readonly Date[]): Date {
   return new Date(Math.max(...days.map((day) => day.getTime())));
 }

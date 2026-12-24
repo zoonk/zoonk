@@ -628,6 +628,7 @@
         "packages/core/src/teams/people/forget-who-left.ts",
         "packages/core/src/teams/people/stays.ts",
         "packages/core/src/teams/proof/_utils/outside-proof.ts",
+        "packages/core/src/teams/proof/correct-proof.ts",
         "packages/core/src/teams/proof/inspector.ts",
         "packages/core/src/teams/proof/past-training.ts",
         "packages/core/src/teams/proof/read-certificate.ts",

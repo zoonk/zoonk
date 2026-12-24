@@ -1,8 +1,15 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
+import { earliest } from "./_utils/days";
 import { lockPeople, lockWork } from "./_utils/lock-people";
-import { type OpenWork, getPersonDay, listWorkNeeds, readOpenWorks } from "./_utils/open-works";
+import {
+  type OpenWork,
+  findLastDay,
+  getPersonDay,
+  listWorkNeeds,
+  readOpenWorks,
+} from "./_utils/open-works";
 import { readFinished, writeProof } from "./_utils/write-proof";
 import { giveMissing } from "./give-missing";
 import { type WorkFacts, type WorkNeed, signatureSchema } from "./work-facts";
@@ -80,20 +87,27 @@ export async function startWork(
   return true;
 }
 
-/** Nothing is missing: the day, the version they took, the proof, and what changed since they started. */
+/**
+ * Nothing is missing: the day its last part happened, whenever somebody wrote it down, the version they took, the
+ * proof, and what changed since they started.
+ */
 async function saveFinished(
   tx: TransactionClient,
   {
     now,
     organizationId,
-    read: { card, channels, facts, isFirstTime, parts, today, work },
+    read,
     saved,
   }: { now: Date; organizationId: string; read: OpenWork; saved: ReturnType<typeof toColumns> },
 ): Promise<string | null> {
+  const { card, channels, facts, isFirstTime, parts, today, work } = read;
   const { assignment, id: workId, training } = work;
+  const lastDay = findLastDay({ ...read, work: { ...work, ...saved } });
+  const doneOn = (work.kind === "training" && lastDay) || today;
   const started = work.trainingVersion ?? assignment.newsVersion;
   const trainingVersion = started ?? training?.version ?? null;
-  const finished = { ...saved, doneOn: today, trainingVersion };
+  const startedOn = earliest(saved.startedOn, doneOn);
+  const finished = { ...saved, doneOn, startedOn, trainingVersion };
 
   await systemDb(tx, organizationId).teamsWork.updateMany({
     data: finished,

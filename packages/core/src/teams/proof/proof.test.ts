@@ -182,7 +182,7 @@ describe("a proof", () => {
 
     await get(world, {
       capability: correctProof,
-      sent: { changes: { doneOn: "2024-02-10" }, proofId: id, why: "It was in February 2024" },
+      sent: { changes: { taughtOn: "2024-02-10" }, proofId: id, why: "It was in February 2024" },
     });
 
     await expect(proofOf("carla")).resolves.toMatchObject({
@@ -197,6 +197,60 @@ describe("a proof", () => {
         where: { doneOn: null, personId: world.people.carla.id, trainingId },
       }),
     ).resolves.toBe(1);
+  });
+
+  it("of lessons here and a day in a room is right again when that day was typed wrong", async () => {
+    const world = await makeTeamsWorld();
+    const { db, people, refunds } = world;
+    const workId = refunds.workOf("nina");
+
+    const [work] = await db.teamsWork.updateManyAndReturn({
+      data: { doneOn: new Date("2026-04-20"), taughtOn: new Date("2026-04-20") },
+      where: { id: workId },
+    });
+
+    await db.teamsOwnPart.create({
+      data: {
+        doneAt: new Date("2026-04-12T15:00:00Z"),
+        language: "en",
+        lessonId: randomUUID(),
+        lessonVersion: 1,
+        position: 0,
+        trainingId: refunds.trainingId,
+        userId: people.nina.userId,
+        workId,
+      },
+    });
+
+    const { id: proofId } = await db.teamsProof.create({
+      data: {
+        code: "BOTHPARTS000",
+        doneOn: new Date("2026-04-20"),
+        personId: people.nina.id,
+        personName: "Nina Park",
+        source: "here",
+        startedOn: new Date("2026-04-10"),
+        taughtOn: work?.taughtOn,
+        title: "First aid",
+        trainingId: refunds.trainingId,
+        workId,
+      },
+    });
+
+    const correct = (changes: object) =>
+      ask(world, { capability: correctProof, sent: { changes, proofId, why: "Typed wrong" } });
+
+    // The lessons were done on the 12th, and nobody can say otherwise.
+    await expect(correct({ doneOn: "2026-04-02" })).resolves.toMatchObject({ reason: "notYours" });
+    await expect(correct({ taughtOn: "2026-04-02" })).resolves.toMatchObject({ status: "ready" });
+
+    const days = { doneOn: new Date("2026-04-12"), taughtOn: new Date("2026-04-02") };
+
+    await expect(
+      db.teamsProof.findFirst({ where: { correctsId: proofId } }),
+    ).resolves.toMatchObject(days);
+
+    await expect(db.teamsWork.findFirst({ where: { id: workId } })).resolves.toMatchObject(days);
   });
 
   it("opens by its code as people type it, with what its law wants and nothing of how they signed in", async () => {

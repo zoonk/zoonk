@@ -5,7 +5,8 @@ import { findLawCard } from "../../../requirements/requirements";
 import { type SystemDb } from "../../access/system-db";
 import { findPlaces } from "../../path/_utils/find-who";
 import { toPersonFacts } from "../../required/law-facts";
-import { type WorkNeed } from "../work-facts";
+import { type WorkNeed, signatureSchema } from "../work-facts";
+import { latest } from "./days";
 import { type FinishedWork, listNeeds } from "./list-needs";
 
 /** The day it is where the person works, which is the one a certificate prints. */
@@ -79,6 +80,28 @@ export async function readOpenWorks(
 }
 
 export type OpenWork = Awaited<ReturnType<typeof readOpenWorks>>[number];
+
+/**
+ * The day the last part of a course happened, where the person works: a lesson, a practice, a policy they signed, the
+ * day somebody taught it. A sheet signed by hand only says it did, so the day its photo came in is never one. Null
+ * while nothing of it happened.
+ */
+export function findLastDay({
+  company,
+  parts,
+  work,
+}: Pick<OpenWork, "company" | "parts" | "work">): Date | null {
+  const toDay = (now: Date) => getPersonDay({ company, now, person: work.person });
+  const signed = signatureSchema.safeParse(work.signature).data?.policy;
+
+  const days = [
+    ...parts.flatMap(({ doneAt }) => (doneAt ? [toDay(doneAt)] : [])),
+    ...(signed ? [toDay(new Date(signed.at))] : []),
+    ...[work.practicedOn, work.taughtOn].flatMap((day) => day ?? []),
+  ];
+
+  return days.length > 0 ? latest(...days) : null;
+}
 
 /** What one of them still waits for, with what a part that just ended says of it. */
 export function listWorkNeeds(
