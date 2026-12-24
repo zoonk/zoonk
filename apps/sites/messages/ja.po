@@ -6,7 +6,12 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
-#: src/app/[host]/[lang]/(app)/(company)/jobs/page.tsx
+#: src/app/[host]/[lang]/(app)/(settings)/settings/privacy/stop-sharing-link.tsx
+msgctxt "Y5ADRe"
+msgid "Stop sharing with {brand}"
+msgstr "{brand}との共有を停止"
+
+#: src/app/[host]/[lang]/(company)/jobs/page.tsx
 #: src/app/[host]/[lang]/dashboard/jobs/[jobId]/edit/page.tsx
 #: src/app/[host]/[lang]/dashboard/jobs/[jobId]/page.tsx
 #: src/app/[host]/[lang]/dashboard/jobs/new/page.tsx
@@ -18,31 +23,24 @@ msgctxt "9AcATF"
 msgid "Jobs"
 msgstr "採用情報"
 
-#: src/app/[host]/[lang]/(app)/(company)/news/page.tsx
-#: src/app/[host]/[lang]/(app)/(company)/products/[productSlug]/page.tsx
+#: src/app/[host]/[lang]/(company)/news/page.tsx
+#: src/app/[host]/[lang]/(company)/products/[productSlug]/page.tsx
 #: src/components/company-home.tsx
 msgctxt "m_7Y4k"
 msgid "What’s new"
 msgstr "最新情報"
 
 #. Opens the newest thing a company released, from its list of what's new.
-#: src/app/[host]/[lang]/(app)/(company)/news/page.tsx
+#: src/app/[host]/[lang]/(company)/news/page.tsx
 msgctxt "dHYx3w"
 msgid "Try the newest"
 msgstr "最新の更新を見る"
 
-#: src/app/[host]/[lang]/(app)/(company)/products/[productSlug]/page.tsx
-#: src/app/[host]/[lang]/(app)/(company)/products/page.tsx
-#: src/components/company-home.tsx
+#: src/app/[host]/[lang]/(company)/products/page.tsx
 #: src/components/site-palette.tsx
 msgctxt "7NFfmz"
 msgid "Products"
 msgstr "製品"
-
-#: src/app/[host]/[lang]/(app)/(settings)/settings/privacy/stop-sharing-link.tsx
-msgctxt "Y5ADRe"
-msgid "Stop sharing with {brand}"
-msgstr "{brand}との共有を停止"
 
 #: src/app/[host]/[lang]/(preview)/dashboard/courses/[courseId]/[lessonId]/try/page.tsx
 msgctxt "TJo5E6"
@@ -106,6 +104,7 @@ msgstr "設定"
 #: src/app/[host]/[lang]/dashboard/courses/page.tsx
 #: src/components/dashboard/courses/course-screen.tsx
 #: src/components/dashboard/dashboard-pages.ts
+#: src/components/site-palette.tsx
 msgctxt "R85gsW"
 msgid "Courses"
 msgstr "コース"
@@ -444,12 +443,6 @@ msgctxt "FazwRl"
 msgid "Try again"
 msgstr "もう一度試す"
 
-#. The line under a company's page in search results and link previews. {company} is its name, like “Halden Bikes”.
-#: src/app/[host]/[lang]/page.tsx
-msgctxt "eh54Fj"
-msgid "Say what you want to do and {company} gives you a short plan, with a first lesson you can start now."
-msgstr "やりたいことを伝えると、{company}が短い学習計画を作成します。最初のレッスンは今すぐ始められます。"
-
 #. Over what someone uses until a company pays for their lessons again: “Your own Zoonk plan”.
 #: src/app/[host]/[lang]/paused/page.tsx
 msgctxt "HTjojy"
@@ -717,6 +710,36 @@ msgstr "ファイルをアップロード"
 msgctxt "h3gBkU"
 msgid "Add a tag to your home page"
 msgstr "トップページにタグを追加"
+
+#. Over the numbered courses that teach one product to someone who has it. {product} is its name, like “Halden Pump”.
+#: src/components/company-home.tsx
+msgctxt "TJ_eKs"
+msgid "How to use {product}"
+msgstr ""
+
+#. Names the links that jump to each group of courses on a company's page.
+#: src/components/company-home.tsx
+msgctxt "TM7OHi"
+msgid "On this page"
+msgstr ""
+
+#. Over the first courses for people who just got one of a company's products, one card for each.
+#: src/components/company-home.tsx
+msgctxt "_aBLH2"
+msgid "Get started"
+msgstr ""
+
+#. Under a company's courses, over a box where someone writes what they want to do instead.
+#: src/components/company-home.tsx
+msgctxt "L-7uUM"
+msgid "Something else in mind?"
+msgstr ""
+
+#. Starts a course from its page.
+#: src/components/course-screen.tsx
+msgctxt "mOFG3K"
+msgid "Start"
+msgstr ""
 
 #: src/components/dashboard/asked-count.tsx
 msgctxt "11DUhG"
@@ -2007,7 +2030,6 @@ msgid "A personal plan"
 msgstr "個人の学習計画"
 
 #: src/components/dashboard/people-list.tsx
-#: src/components/starter-list.tsx
 msgctxt "n7xPkB"
 msgid "{count, plural, one {# lesson} other {# lessons}}"
 msgstr "{count, plural, other {#レッスン}}"
@@ -2745,3 +2767,9 @@ msgstr "{website}の所有者だけが、そのページを作成できます"
 msgctxt "vClYib"
 msgid "We can’t make a page for {website}"
 msgstr "{website}のページは作成できません"
+
+#. The name of the page where a company teaches its customers. {company} is the company's name, like “Halden Bikes”: put it wherever your language puts a name beside “academy”.
+#: src/lib/academy-name.ts
+msgctxt "VnJbUM"
+msgid "{company} Academy"
+msgstr ""

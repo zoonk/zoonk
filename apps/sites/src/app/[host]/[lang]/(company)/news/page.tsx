@@ -1,15 +1,15 @@
+import { CompanyPage } from "@/components/company-page";
 import { NewsList } from "@/components/news-list";
 import { getPublicPageMetadata } from "@/lib/public-page-metadata";
 import { getCompanySite, readSitePage, toCompany } from "@/lib/site";
 import { getBrandFollow } from "@zoonk/core/brands/following/follow-brand";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
-import { Page, PageHeader, PageHeaderContent, PageTitle } from "@zoonk/learn/_components/page";
 import { FollowButton } from "@zoonk/learner-web/brands/follow-button";
 import { ProfileFollow } from "@zoonk/learner-web/brands/profile-follow";
-import { PageNotFound } from "@zoonk/learner-web/components/learn/page-not-found";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -29,16 +29,13 @@ async function News() {
   const [newest] = news;
 
   if (!newest) {
-    return <PageNotFound />;
+    notFound();
   }
 
   return (
-    <Page>
-      <PageHeader>
-        <PageHeaderContent>
-          <PageTitle>{t("What’s new")}</PageTitle>
-        </PageHeaderContent>
-        {follow.status === "ready" ? (
+    <CompanyPage
+      action={
+        follow.status === "ready" ? (
           <FollowButton
             brand={brand}
             isFollowing={follow.following}
@@ -46,25 +43,30 @@ async function News() {
           />
         ) : (
           <ProfileFollow brand={brand} />
-        )}
-      </PageHeader>
+        )
+      }
+      bar={
+        <BottomBar>
+          <BottomBarActions>
+            <EnterLink
+              className="w-full lg:w-auto"
+              href={`/products/${newest.product.slug}`}
+              size="lg"
+            >
+              {t({
+                description:
+                  "Opens the newest thing a company released, from its list of what's new.",
+                message: "Try the newest",
+              })}
+            </EnterLink>
+          </BottomBarActions>
+        </BottomBar>
+      }
+      list
+      title={t("What’s new")}
+    >
       <NewsList highlight news={news} />
-      <BottomBar>
-        <BottomBarActions>
-          <EnterLink
-            className="w-full lg:w-auto"
-            href={`/products/${newest.product.slug}`}
-            size="lg"
-          >
-            {t({
-              description:
-                "Opens the newest thing a company released, from its list of what's new.",
-              message: "Try the newest",
-            })}
-          </EnterLink>
-        </BottomBarActions>
-      </BottomBar>
-    </Page>
+    </CompanyPage>
   );
 }
 

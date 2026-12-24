@@ -1,10 +1,10 @@
+import { CompanyPage } from "@/components/company-page";
 import { JobList } from "@/components/job-list";
 import { getPublicPageMetadata } from "@/lib/public-page-metadata";
 import { getCompanySite, readSitePage } from "@/lib/site";
-import { Page, PageHeader, PageHeaderContent, PageTitle } from "@zoonk/learn/_components/page";
-import { PageNotFound } from "@zoonk/learner-web/components/learn/page-not-found";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -17,18 +17,13 @@ async function Jobs() {
   const { jobs } = await readSitePage(site);
 
   if (jobs.length === 0) {
-    return <PageNotFound />;
+    notFound();
   }
 
   return (
-    <Page>
-      <PageHeader>
-        <PageHeaderContent>
-          <PageTitle>{t("Jobs")}</PageTitle>
-        </PageHeaderContent>
-      </PageHeader>
+    <CompanyPage list title={t("Jobs")}>
       <JobList jobs={jobs} />
-    </Page>
+    </CompanyPage>
   );
 }
 

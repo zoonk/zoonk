@@ -800,16 +800,12 @@ describe("the plan it leads to", () => {
       where: { id: answer.lessonIds[0] },
     });
 
-    const [home, offered, byProblem, byLesson] = await Promise.all([
-      getSitePage(place),
-      getSiteProduct({ ...place, productSlug: product.slug }),
+    const [byProblem, byLesson] = await Promise.all([
       searchSite({ ...place, query: "get paid" }),
       searchSite({ ...place, query: lesson.title }),
     ]);
 
     expect(problemId).not.toBeNull();
-    expect(home?.starters).toStrictEqual([]);
-    expect(offered?.uses).toStrictEqual([]);
     expect(byProblem.problems).toStrictEqual([]);
     expect(byLesson.lessons).toStrictEqual([]);
 

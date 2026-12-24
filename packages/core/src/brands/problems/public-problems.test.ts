@@ -23,17 +23,13 @@ async function visitorProblem() {
 
   /** Everything anyone can read without the dashboard. */
   const look = async () => {
-    const [home, offered, byProblem, byLesson] = await Promise.all([
-      getSitePage(place),
-      getSiteProduct({ ...place, productSlug: product.slug }),
+    const [byProblem, byLesson] = await Promise.all([
       searchSite({ ...place, query: problem.title }),
       searchSite({ ...place, query: first.lesson.title }),
     ]);
 
     return {
-      home: home?.starters.map((starter) => starter.id),
       lesson: byLesson.lessons.some((found) => found.id === first.lesson.id),
-      product: offered?.uses.map((use) => use.id),
       search: byProblem.problems.map((found) => found.id),
     };
   };
@@ -47,12 +43,12 @@ async function visitorProblem() {
   return { look, organizationId, owner, problem, put };
 }
 
-const HIDDEN = { home: [], lesson: false, product: [], search: [] };
+const HIDDEN = { lesson: false, search: [] };
 
 describe("a problem a visitor brought", () => {
-  it("is on no page and in no search until someone on the team puts it there", async () => {
+  it("is in no search until someone on the team puts it there", async () => {
     const { look, organizationId, owner, problem, put } = await visitorProblem();
-    const shown = { home: [problem.id], lesson: true, product: [problem.id], search: [problem.id] };
+    const shown = { lesson: true, search: [problem.id] };
 
     await expect(look()).resolves.toStrictEqual(HIDDEN);
 

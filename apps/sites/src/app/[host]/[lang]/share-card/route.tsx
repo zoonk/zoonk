@@ -1,19 +1,35 @@
-import { getCompanySite, readSitePage, toCompany } from "@/lib/site";
+import { getAcademyName } from "@/lib/academy-name";
+import { getCompanySite, toCompany } from "@/lib/site";
+import { getAcademyCourse } from "@zoonk/core/brands/academy/get-academy";
+import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { ImageResponse } from "next/og";
+import { type NextRequest } from "next/server";
 
 const SIZE = { height: 630, width: 1200 };
 const INK = "#111113";
 const MUTED = "#6b6b70";
 
-/** The company's mark, its question and its address: what a shared link shows of its page. */
-export async function GET() {
+/** What a shared link shows: the company's mark, its academy or one of its courses, and its address. */
+export async function GET(
+  request: NextRequest,
+  { params }: RouteContext<"/[host]/[lang]/share-card">,
+) {
   const site = await getCompanySite();
 
   if (!site.claimed) {
     return new Response(null, { status: 404 });
   }
 
-  const { page } = await readSitePage(site);
+  const { lang } = await params;
+  const language = getSupportedLocaleFromLanguage(lang);
+  const { organizationId } = site;
+  const slug = request.nextUrl.searchParams.get("course");
+
+  const [academy, course] = await Promise.all([
+    getAcademyName({ company: site.name, locale: language }),
+    slug ? getAcademyCourse({ language, organizationId, slug }) : null,
+  ]);
+
   const { color, logo, name } = toCompany(site);
 
   return new ImageResponse(
@@ -36,10 +52,10 @@ export async function GET() {
         ) : (
           <div style={{ background: color ?? INK, borderRadius: 16, height: 72, width: 72 }} />
         )}
-        <div style={{ fontSize: 40 }}>{name}</div>
+        <div style={{ fontSize: 40 }}>{course ? academy : name}</div>
       </div>
       <div style={{ display: "flex", fontSize: 84, letterSpacing: -3, lineHeight: 1.1 }}>
-        {page?.question ?? name}
+        {course?.title ?? academy}
       </div>
       <div style={{ color: MUTED, display: "flex", fontSize: 32 }}>{site.canonicalHost}</div>
     </div>,
