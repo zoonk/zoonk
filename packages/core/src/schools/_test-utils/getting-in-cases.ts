@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { type CapabilityCase } from "./capability-cases";
 
 const LETS_STUDENTS_IN = [
@@ -28,6 +29,12 @@ export const GETTING_IN_CASES: Partial<Record<string, CapabilityCase>> = {
     can: ["principal"],
     canElsewhere: ["principal"],
     input: ({ schoolId }) => ({ picturesUpTo: "none", schoolId }),
+  },
+  // An ask that isn't there is refused to whoever may answer one.
+  closeJoinAsk: {
+    can: ["principal"],
+    canElsewhere: ["principal"],
+    input: ({ schoolId }) => ({ askId: randomUUID(), isClosed: true, schoolId }),
   },
   dropRole: {
     can: ["principal"],
@@ -85,6 +92,11 @@ export const GETTING_IN_CASES: Partial<Record<string, CapabilityCase>> = {
     can: ["principal"],
     canElsewhere: ["principal"],
     input: ({ personId, schoolId }) => ({ isNew: false, personIds: [personId], schoolId }),
+  },
+  listJoinAsks: {
+    can: ["principal"],
+    canElsewhere: ["principal"],
+    input: ({ schoolId }) => ({ schoolId }),
   },
   listLockedOut: {
     can: [],
@@ -162,6 +174,18 @@ export const GETTING_IN_CASES: Partial<Record<string, CapabilityCase>> = {
     can: ["office", "principal"],
     canElsewhere: ["office", "principal"],
     input: ({ personId }) => ({ personId }),
+  },
+  takeInWhoAsked: {
+    can: ["principal"],
+    canElsewhere: ["principal"],
+    input: ({ personId, schoolId }) => ({
+      askId: randomUUID(),
+      classId: null,
+      role: "finance",
+      schoolId,
+      studentId: null,
+      who: { personId },
+    }),
   },
   takeSchoolRecords: {
     can: ["office", "principal"],

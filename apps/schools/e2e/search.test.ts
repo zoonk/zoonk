@@ -44,3 +44,26 @@ test("what nobody can do here goes to our team in the same words", async ({
 
   expect(page.url()).not.toContain("projector");
 });
+
+test("a word the app never says still leads to the page it's about", async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  await signInTeacher({ baseURL, context });
+  await page.goto("/classes");
+  await page.getByRole("button", { name: "Search or ask…" }).click();
+
+  const box = page.getByRole("combobox", { name: "Search or ask" });
+  await box.fill("marks");
+
+  await expect(page.getByRole("option", { name: /^Grades/u })).toBeVisible();
+
+  await box.fill("class plan");
+
+  await expect(page.getByRole("option", { name: /^Plan/u }).first()).toBeVisible();
+
+  await box.fill("sign in");
+
+  await expect(page.getByRole("option", { name: /^How students log in/u })).toBeVisible();
+});

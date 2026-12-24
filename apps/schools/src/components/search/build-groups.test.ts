@@ -3,6 +3,7 @@ import { type SearchClass } from "@zoonk/core/schools/ask/open-search";
 import { PrinterIcon } from "lucide-react";
 import { describe, expect, it } from "vitest";
 import { type SearchRow, buildGroups } from "./build-groups";
+import { readPlanSaid } from "./read-plan-said";
 import { type ClassTask } from "./use-class-tasks";
 
 const MARKS = { attendance: "change", marks: "change" } as const;
@@ -80,6 +81,7 @@ function build(text: string, { classes = [SIX, SEVEN, EIGHT], people = [] as Fou
     locale: "en",
     pageTasks: [PAGE],
     people,
+    plan: null,
     text,
     today: "2026-12-24",
   });
@@ -155,5 +157,67 @@ describe("what the box makes of some words", () => {
       ["classes", "/classes/six"],
       ["pages", "/six/attendance", "/six/grades/undefined/undefined"],
     ]);
+  });
+
+  describe("a class planned in a sentence", () => {
+    const PLAN: ClassTask = {
+      canIn: ({ areas }) => areas.teaching === "change",
+      icon: PrinterIcon,
+      id: "plan",
+      label: "Plan",
+      toPath: ({ id }) => `/${id}/plan`,
+      words: "lesson plan, plan class, next class",
+    };
+
+    const FRACTIONS = {
+      classes: [
+        { classId: "six", className: "6A", gradeKey: null, subjectId: "six-math" },
+        { classId: "eight", className: "8C", gradeKey: "8", subjectId: "eight-math" },
+      ],
+      code: null,
+      credit: null,
+      gradeKey: null,
+      id: "fractions",
+      isWritten: true,
+      title: "Compare fractions",
+    };
+
+    /** The library's answer to whatever is left once the class, the day and the small words are out. */
+    function plan(text: string) {
+      const known = {
+        classTasks: [...TASKS, PLAN],
+        classes: [SIX, SEVEN, EIGHT],
+        locale: "en",
+        text,
+        // A Thursday.
+        today: "2026-12-24",
+      };
+
+      const said = readPlanSaid({ ...known, smallWords: "a, the, for, on, about, lesson" });
+      const items = said?.topic === "fractions" ? [FRACTIONS] : [];
+      const groups = buildGroups({ ...known, items, pageTasks: [PAGE], people: [], plan: said });
+      return groups[0]?.id === "items" ? groups[0].rows.map((row) => say(row)) : [];
+    }
+
+    it("opens the draft of that class on that day, which is still ahead", () => {
+      expect(plan("plan a lesson about fractions for 6A on Tuesday")).toStrictEqual([
+        "/library/fractions/plan?class=six-math&day=2026-12-29",
+      ]);
+    });
+
+    it("offers each class that could have it when none is said", () => {
+      expect(plan("plan fractions")).toStrictEqual([
+        "/library/fractions/plan?class=six-math",
+        "/library/fractions/plan?class=eight-math&grade=8",
+      ]);
+    });
+
+    it("plans nothing for a class that doesn't follow it", () => {
+      expect(plan("plan fractions for 7B")).toStrictEqual([]);
+    });
+
+    it("plans nothing when the sentence is about something else", () => {
+      expect(plan("attendance 6A fractions")).toStrictEqual([]);
+    });
   });
 });

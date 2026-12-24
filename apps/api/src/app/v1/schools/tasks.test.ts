@@ -56,6 +56,30 @@ const CASES: Record<string, TaskCase> = {
     input: () => ({ code: null, proof: { link: "made-up" } }),
     says: "NOT_FOUND",
   },
+  answerAboutSchool: {
+    ...TEACHER,
+    input: (world) => ({
+      ...inSchool(world),
+      language: "en",
+      query: {
+        by: "class",
+        classIds: [],
+        gradeKeys: [],
+        kind: "students",
+        point: null,
+        subjectKeys: [],
+        termKey: null,
+        topic: null,
+        when: null,
+      },
+    }),
+  },
+  // No model answers in a test, and what it couldn't read is said as that.
+  askAboutSchool: {
+    ...TEACHER,
+    input: (world) => ({ ...inSchool(world), language: "en", said: "How many came today?" }),
+    says: "failed",
+  },
   askForFamilyCode: { input: () => ({ link: "made-up" }), says: "NOT_FOUND" },
   askForNewContact: {
     ...MOTHER,

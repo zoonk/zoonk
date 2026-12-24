@@ -4,13 +4,10 @@ import { type TestCandidate, spreadLevels, takeInTurns } from "./pick-test";
 type Bank<Candidate> = { askedItemIds: ReadonlySet<string>; candidates: readonly Candidate[] };
 
 /** Those the class hasn't met before the ones it has, and the levels in turn. */
-function queueOf<Candidate extends TestCandidate>({
-  askedItemIds,
-  candidates,
-  skillIds,
-}: Bank<Candidate> & { skillIds: ReadonlySet<string> }): Candidate[] {
-  const own = candidates.filter(({ skillId }) => skillIds.has(skillId));
-
+function toQueue<Candidate extends TestCandidate>(
+  own: readonly Candidate[],
+  askedItemIds: ReadonlySet<string>,
+): Candidate[] {
   return [
     ...spreadLevels(own.filter(({ id }) => !askedItemIds.has(id))),
     ...spreadLevels(own.filter(({ id }) => askedItemIds.has(id))),
@@ -23,9 +20,11 @@ export function pickInTurns<Candidate extends TestCandidate>({
   candidates,
   groups,
 }: Bank<Candidate> & { groups: readonly (readonly string[])[] }): Candidate[] {
+  const bySkill = Map.groupBy(candidates, ({ skillId }) => skillId);
+
   const queues = groups.map((skillIds) =>
     takeInTurns(
-      skillIds.map((id) => queueOf({ askedItemIds, candidates, skillIds: new Set([id]) })),
+      skillIds.map((id) => toQueue(bySkill.get(id) ?? [], askedItemIds)),
       candidates.length,
     ),
   );
@@ -52,12 +51,16 @@ export function pickListed({
 }: Bank<TestCandidate> & { asks: readonly Ask[]; questions: number }): string[] {
   const topics = [...Map.groupBy(asks, ({ topic }) => topic).values()];
   const quotas = apportion({ total: questions, weights: topics.map((topic) => topic.length) });
+  const bySkill = Map.groupBy(candidates, ({ skillId }) => skillId);
   const picked = new Map<string, string>();
 
   // One question can answer to several codes, and is asked once.
   const takeFrom = (own: readonly Ask[], most: number) => {
     const queues = own.map(({ skillIds }) =>
-      queueOf({ askedItemIds, candidates, skillIds: new Set(skillIds) }),
+      toQueue(
+        skillIds.flatMap((id) => bySkill.get(id) ?? []),
+        askedItemIds,
+      ),
     );
 
     let left = most;
