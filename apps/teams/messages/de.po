@@ -305,7 +305,7 @@ msgstr "Einmal verbinden"
 #: src/app/[lang]/(app)/c/[company]/(places)/courses/new/your-ai/page.tsx
 msgctxt "yWXsZj"
 msgid "Write a course for the team at {company}, on Zoonk for Teams. Look at our teams and the courses we have, ask me which document it comes from and who needs it, then write every lesson and give me the link to approve it."
-msgstr "Erstelle auf Zoonk for Teams einen Kurs für das Team von {company}. Sieh dir unsere Teams und die vorhandenen Kurse an und frag mich, auf welchem Dokument der Kurs basieren soll und wer ihn braucht. Erstelle dann alle Lektionen und gib mir den Link, um den Kurs zu genehmigen."
+msgstr "Erstelle auf Zoonk für Teams einen Kurs für das Team von {company}. Sieh dir unsere Teams und die vorhandenen Kurse an und frag mich, auf welchem Dokument der Kurs basieren soll und wer ihn braucht. Erstelle dann alle Lektionen und gib mir den Link, um den Kurs zu genehmigen."
 
 #. In a lesson's menu: what it teaches isn't how people do it at this company.
 #: src/app/[lang]/(app)/c/[company]/(places)/courses/notes/[note]/page.tsx
@@ -431,7 +431,7 @@ msgstr "Übung"
 #: src/app/[lang]/(app)/c/[company]/(places)/practice/page.tsx
 msgctxt "C7kpoB"
 msgid "Asked by {name}"
-msgstr ""
+msgstr "Angefragt von {name}"
 
 #. Title over what whoever is reading does for a new person.
 #: src/app/[lang]/(app)/c/[company]/(places)/practice/page.tsx
@@ -452,7 +452,7 @@ msgstr "Nur du siehst sie"
 #: src/app/[lang]/(app)/c/[company]/(places)/practice/page.tsx
 msgctxt "wJdfo6"
 msgid "Got an answer"
-msgstr ""
+msgstr "Antwort erhalten"
 
 #. Title over practices colleagues picked to show the reader.
 #: src/app/[lang]/(app)/c/[company]/(places)/practice/page.tsx
@@ -641,7 +641,7 @@ msgstr "Tarif und Rechnungen"
 #: src/components/billing/start-paying.tsx
 msgctxt "cDqoTV"
 msgid "This company is closed"
-msgstr ""
+msgstr "Dieses Unternehmen ist geschlossen"
 
 #: src/app/[lang]/(app)/c/[company]/(places)/settings/billing/page.tsx
 msgctxt "w3H5qI"
@@ -680,7 +680,7 @@ msgstr "Wie lange wir sie aufbewahren"
 #: src/components/settings/settings-places.ts
 msgctxt "uUGeoT"
 msgid "Change history"
-msgstr ""
+msgstr "Änderungsverlauf"
 
 #: src/app/[lang]/(app)/c/[company]/(places)/settings/history/page.tsx
 #: src/components/results/group.tsx
@@ -1539,7 +1539,7 @@ msgstr "Keines"
 #: src/components/billing/limit-row.tsx
 msgctxt "7PrPdn"
 msgid "Full. New lessons and practice wait for next month."
-msgstr ""
+msgstr "Ausgeschöpft. Neue Lektionen und Übungen gibt es erst nächsten Monat wieder."
 
 #: src/components/billing/limit-row.tsx
 #: src/components/billing/start-paying.tsx
@@ -2227,12 +2227,12 @@ msgstr "Eigenen Kurs erstellen"
 #: src/components/courses/company-courses.tsx
 msgctxt "t92gPc"
 msgid "Suggested by {tool}"
-msgstr ""
+msgstr "Vorgeschlagen von {tool}"
 
 #: src/components/courses/company-courses.tsx
 msgctxt "u7BWet"
 msgid "Suggested by your AI"
-msgstr ""
+msgstr "Vorgeschlagen von deiner KI"
 
 #: src/components/courses/company-courses.tsx
 msgctxt "mBbS_Q"
@@ -2269,7 +2269,7 @@ msgstr "Zu prüfen"
 #: src/components/courses/company-courses.tsx
 msgctxt "dPENN4"
 msgid "Your courses"
-msgstr ""
+msgstr "Deine Kurse"
 
 #. Starts the sentence somebody finishes with what their team has to learn: “Our team needs to handle refunds”, “Our team needs better Excel”.
 #. Starts the sentence a visitor finishes in the box with what their team has to learn: “Our team needs better Excel”, “Our team needs to calm angry customers”.
@@ -3792,13 +3792,13 @@ msgstr "Belästigung, Datenschutz, Phishing und mehr, für Brasilien, die USA, E
 #: src/components/pages/required-page.tsx
 msgctxt "a44bb8"
 msgid "What the law asks a company in New York, and what most companies add."
-msgstr ""
+msgstr "Was das Gesetz von einem Unternehmen in New York verlangt und was die meisten Unternehmen ergänzen."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
 msgctxt "Gwyzyu"
 msgid "How many people took a training New York’s law asks for, and what the company still has to do."
-msgstr ""
+msgstr "Wie viele Personen eine in New York gesetzlich vorgeschriebene Schulung gemacht haben und was das Unternehmen noch tun muss."
 
 #. Leads to a page that lists the laws on training at work, by place.
 #: src/components/home-ideas.tsx
@@ -3855,7 +3855,7 @@ msgstr "Ein Satz und eine Datei, aus denen gleich ein Kurs wird."
 #: src/components/home-ideas.tsx
 msgctxt "WfGaO9"
 msgid "The course, with what the file says and the course leaves out."
-msgstr ""
+msgstr "Der Kurs und dazu, was in der Datei steht, im Kurs aber fehlt."
 
 #. On the teams' site: a new person's first weeks at a company are prepared before they arrive. <em> marks the part on its own line.
 #: src/components/home-ideas.tsx
@@ -3971,13 +3971,13 @@ msgstr "Wir sind Hunderte von Leuten. Funktioniert das auch für uns?"
 #: src/components/hours/hours.tsx
 msgctxt "9tuudg"
 msgid "Starts at"
-msgstr ""
+msgstr "Beginnt um"
 
 #. When work ends, in a field with a time.
 #: src/components/hours/hours.tsx
 msgctxt "5Vrzee"
 msgid "Ends at"
-msgstr ""
+msgstr "Endet um"
 
 #. A button. A team stops having working hours of its own.
 #: src/components/hours/hours.tsx
@@ -4529,7 +4529,7 @@ msgstr "Dein letzter Tag bei {company}"
 #: src/components/leaving/leaving.tsx
 msgctxt "sFKyYv"
 msgid "Yours to keep"
-msgstr ""
+msgstr "Das bleibt dir"
 
 #: src/components/leaving/leaving.tsx
 #: src/lib/sees-words.ts
@@ -4920,7 +4920,7 @@ msgstr "Was ein Unternehmen einer Person zugewiesen hat und bis wann."
 #: src/components/pages/courses-page.tsx
 msgctxt "O-NLvX"
 msgid "Somebody’s own space, where they type anything they want to learn."
-msgstr ""
+msgstr "Ein persönlicher Bereich, in dem man alles eingeben kann, was man lernen möchte."
 
 #. On the page about courses: every course costs the same, whatever its subject. <em> marks the part on its own line.
 #: src/components/pages/courses-page.tsx
@@ -5407,7 +5407,7 @@ msgstr "Zoonk zeigt genau diese Seite jeder Person vor ihrem ersten Kurs, in ihr
 #: src/components/pages/privacy-page.tsx
 msgctxt "tIWioQ"
 msgid "What only the person sees, then what the company sees."
-msgstr ""
+msgstr "Was nur die Person selbst sieht und danach, was das Unternehmen sieht."
 
 #. The page that lists the laws on training at work, in search results.
 #: src/components/pages/required-page.tsx
@@ -5497,7 +5497,7 @@ msgstr "Deine KI kann schreiben und vorschlagen. Sie kann nichts veröffentliche
 #: src/components/pages/your-ai-page.tsx
 msgctxt "02OoPv"
 msgid "A course an AI wrote, read whole and waiting for a yes."
-msgstr ""
+msgstr "Ein von einer KI geschriebener Kurs, vollständig durchgelesen und bereit zur Genehmigung."
 
 #. Describes a picture for people who can't see it.
 #: src/components/pages/your-ai-page.tsx
@@ -5873,7 +5873,7 @@ msgstr "Wofür"
 #: src/components/path/row-fields.tsx
 msgctxt "TPHXK0"
 msgid "What to ask"
-msgstr ""
+msgstr "Was gefragt werden soll"
 
 #. An example in a field.
 #: src/components/path/row-fields.tsx
@@ -6771,7 +6771,7 @@ msgstr "Schreib auf, welches Gespräch dir Sorgen macht, und führ es zuerst hie
 #: src/components/practice-ideas.tsx
 msgctxt "3FMzL9"
 msgid "A conversation coming up tomorrow, in somebody’s own words."
-msgstr ""
+msgstr "Ein Gespräch, das morgen ansteht, in eigenen Worten beschrieben."
 
 #. On the page about practice calls: two people at work practice together, one playing the customer. <em> marks the part on its own line.
 #: src/components/practice-ideas.tsx
@@ -6789,7 +6789,7 @@ msgstr "Eine Person spielt die Kundin und erfährt ihre Geheimnisse. Die andere 
 #: src/components/practice-ideas.tsx
 msgctxt "CrR343"
 msgid "What the person playing the customer reads before they start."
-msgstr ""
+msgstr "Was die Person, die die Kundenrolle spielt, vor dem Start liest."
 
 #. Describes a picture for people who can't see it.
 #: src/components/practice-ideas.tsx
@@ -7248,7 +7248,7 @@ msgstr "Wenn du in Gefahr bist, ruf jetzt den Notruf an."
 #: src/components/practice/practice-help.tsx
 msgctxt "WyJwfd"
 msgid "Call {number}"
-msgstr "Gespräch mit {number} starten"
+msgstr "{number} anrufen"
 
 #: src/components/practice/practice-help.tsx
 msgctxt "Zmqinh"
@@ -7891,8 +7891,8 @@ msgstr "Lernstunden"
 #: src/components/required/record-taught.tsx
 #: src/components/required/sheet-to-sign.tsx
 #: src/lib/proof-pages.ts
-msgctxt "VfktxJ"
-msgid "Place"
+msgctxt "b7d9Sj"
+msgid "Taught at"
 msgstr ""
 
 #. Label of a field: the person who taught a training in a room.
@@ -8202,7 +8202,7 @@ msgstr "Gelesen und unterschreiben"
 #: src/components/required/finish-work.tsx
 msgctxt "D8LUSf"
 msgid "Time spent"
-msgstr ""
+msgstr "Lernzeit"
 
 #. Over the AI tools a company lets its people use.
 #: src/components/required/from-company.tsx
@@ -8343,7 +8343,7 @@ msgstr "{company} sieht, dass du diese Seite geöffnet hast."
 #: src/components/required/inspector-view.tsx
 msgctxt "zuTP0I"
 msgid "Still to do"
-msgstr ""
+msgstr "Noch zu erledigen"
 
 #. Over the records of training that go in a file for an inspector.
 #: src/components/required/inspector-view.tsx
@@ -9159,7 +9159,7 @@ msgstr "Deine Regel"
 #: src/components/required/required-list.tsx
 msgctxt "6DiN40"
 msgid "By law"
-msgstr ""
+msgstr "Gesetzlich vorgeschrieben"
 
 #. Under a training whose law changes. {day} is a date.
 #: src/components/required/required-list.tsx
@@ -9486,19 +9486,19 @@ msgstr "Nur {name} sieht die falschen Antworten und die anderen Übungen"
 #: src/components/results/progress.tsx
 msgctxt "RrxniK"
 msgid "{count, plural, one {# done} other {# done}}"
-msgstr ""
+msgstr "{count, plural, one {# abgeschlossen} other {# abgeschlossen}}"
 
 #. Beside a course: how many people haven’t begun it.
 #: src/components/results/progress.tsx
 msgctxt "xUAk4B"
 msgid "{count, plural, one {# not yet} other {# not yet}}"
-msgstr ""
+msgstr "{count, plural, one {# noch nicht begonnen} other {# noch nicht begonnen}}"
 
 #. Beside a course: how many people began it and haven’t finished.
 #: src/components/results/progress.tsx
 msgctxt "Qn4LGb"
 msgid "{count, plural, one {# started} other {# started}}"
-msgstr ""
+msgstr "{count, plural, one {# begonnen} other {# begonnen}}"
 
 #. A course was just given to a very large group. It takes a few minutes.
 #: src/components/results/progress.tsx
@@ -10092,7 +10092,7 @@ msgstr "Du hast eine Antwort"
 #: src/components/today/closed-today.tsx
 msgctxt "aA-b9b"
 msgid "{company} is closed"
-msgstr ""
+msgstr "{company} ist geschlossen"
 
 #: src/components/today/last-day-row.tsx
 msgctxt "5QxWM9"

@@ -305,7 +305,7 @@ msgstr "接続は一度だけ"
 #: src/app/[lang]/(app)/c/[company]/(places)/courses/new/your-ai/page.tsx
 msgctxt "yWXsZj"
 msgid "Write a course for the team at {company}, on Zoonk for Teams. Look at our teams and the courses we have, ask me which document it comes from and who needs it, then write every lesson and give me the link to approve it."
-msgstr "Zoonk for Teamsで、{company}のチーム向けのコースを作成してください。登録されているチームと既存のコースを確認し、どの文書をもとにするか、誰に必要かを私に質問してください。そのうえで、すべてのレッスンを書き、承認用のリンクを送ってください。"
+msgstr "チーム向けZoonkで、{company}のチームのためのコースを作成してください。まず、登録されているチームと既存のコースを確認し、どの文書をもとにするか、誰に必要なコースかを私に質問してください。そのうえで、すべてのレッスンを作成し、承認用のリンクを送ってください。"
 
 #. In a lesson's menu: what it teaches isn't how people do it at this company.
 #: src/app/[lang]/(app)/c/[company]/(places)/courses/notes/[note]/page.tsx
@@ -431,7 +431,7 @@ msgstr "練習"
 #: src/app/[lang]/(app)/c/[company]/(places)/practice/page.tsx
 msgctxt "C7kpoB"
 msgid "Asked by {name}"
-msgstr ""
+msgstr "{name}さんからの依頼"
 
 #. Title over what whoever is reading does for a new person.
 #: src/app/[lang]/(app)/c/[company]/(places)/practice/page.tsx
@@ -452,7 +452,7 @@ msgstr "自分だけに表示されます"
 #: src/app/[lang]/(app)/c/[company]/(places)/practice/page.tsx
 msgctxt "wJdfo6"
 msgid "Got an answer"
-msgstr ""
+msgstr "返信あり"
 
 #. Title over practices colleagues picked to show the reader.
 #: src/app/[lang]/(app)/c/[company]/(places)/practice/page.tsx
@@ -641,7 +641,7 @@ msgstr "プランと請求"
 #: src/components/billing/start-paying.tsx
 msgctxt "cDqoTV"
 msgid "This company is closed"
-msgstr ""
+msgstr "この企業は閉鎖されています"
 
 #: src/app/[lang]/(app)/c/[company]/(places)/settings/billing/page.tsx
 msgctxt "w3H5qI"
@@ -680,7 +680,7 @@ msgstr "データの保存期間"
 #: src/components/settings/settings-places.ts
 msgctxt "uUGeoT"
 msgid "Change history"
-msgstr ""
+msgstr "変更履歴"
 
 #: src/app/[lang]/(app)/c/[company]/(places)/settings/history/page.tsx
 #: src/components/results/group.tsx
@@ -1539,7 +1539,7 @@ msgstr "なし"
 #: src/components/billing/limit-row.tsx
 msgctxt "7PrPdn"
 msgid "Full. New lessons and practice wait for next month."
-msgstr ""
+msgstr "上限に達しました。新しいレッスンと練習は来月から再開します。"
 
 #: src/components/billing/limit-row.tsx
 #: src/components/billing/start-paying.tsx
@@ -2227,12 +2227,12 @@ msgstr "独自のコースを作成する"
 #: src/components/courses/company-courses.tsx
 msgctxt "t92gPc"
 msgid "Suggested by {tool}"
-msgstr ""
+msgstr "{tool}からの提案"
 
 #: src/components/courses/company-courses.tsx
 msgctxt "u7BWet"
 msgid "Suggested by your AI"
-msgstr ""
+msgstr "お使いのAIからの提案"
 
 #: src/components/courses/company-courses.tsx
 msgctxt "mBbS_Q"
@@ -2269,7 +2269,7 @@ msgstr "要確認"
 #: src/components/courses/company-courses.tsx
 msgctxt "dPENN4"
 msgid "Your courses"
-msgstr ""
+msgstr "コース一覧"
 
 #. Starts the sentence somebody finishes with what their team has to learn: “Our team needs to handle refunds”, “Our team needs better Excel”.
 #. Starts the sentence a visitor finishes in the box with what their team has to learn: “Our team needs better Excel”, “Our team needs to calm angry customers”.
@@ -3792,13 +3792,13 @@ msgstr "ハラスメント、プライバシー、フィッシングなど、ブ
 #: src/components/pages/required-page.tsx
 msgctxt "a44bb8"
 msgid "What the law asks a company in New York, and what most companies add."
-msgstr ""
+msgstr "ニューヨークの企業に法律で義務付けられていることと、多くの企業が追加していること。"
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
 msgctxt "Gwyzyu"
 msgid "How many people took a training New York’s law asks for, and what the company still has to do."
-msgstr ""
+msgstr "ニューヨークの法律で義務付けられた研修を受けた人数と、企業がまだ対応する必要のあること。"
 
 #. Leads to a page that lists the laws on training at work, by place.
 #: src/components/home-ideas.tsx
@@ -3855,7 +3855,7 @@ msgstr "これからコースになる、一文の説明とファイル。"
 #: src/components/home-ideas.tsx
 msgctxt "WfGaO9"
 msgid "The course, with what the file says and the course leaves out."
-msgstr ""
+msgstr "コースと、ファイルには書かれているもののコースには含まれていない内容。"
 
 #. On the teams' site: a new person's first weeks at a company are prepared before they arrive. <em> marks the part on its own line.
 #: src/components/home-ideas.tsx
@@ -3971,13 +3971,13 @@ msgstr "数百人規模の会社でも使えますか？"
 #: src/components/hours/hours.tsx
 msgctxt "9tuudg"
 msgid "Starts at"
-msgstr ""
+msgstr "開始時刻"
 
 #. When work ends, in a field with a time.
 #: src/components/hours/hours.tsx
 msgctxt "5Vrzee"
 msgid "Ends at"
-msgstr ""
+msgstr "終了時刻"
 
 #. A button. A team stops having working hours of its own.
 #: src/components/hours/hours.tsx
@@ -4529,7 +4529,7 @@ msgstr "{company}での最終日"
 #: src/components/leaving/leaving.tsx
 msgctxt "sFKyYv"
 msgid "Yours to keep"
-msgstr ""
+msgstr "これからも手元に残るもの"
 
 #: src/components/leaving/leaving.tsx
 #: src/lib/sees-words.ts
@@ -4920,7 +4920,7 @@ msgstr "企業が1人の利用者に割り当てたコースと、その期日�
 #: src/components/pages/courses-page.tsx
 msgctxt "O-NLvX"
 msgid "Somebody’s own space, where they type anything they want to learn."
-msgstr ""
+msgstr "学びたいことを何でも入力できる、その人専用のスペース。"
 
 #. On the page about courses: every course costs the same, whatever its subject. <em> marks the part on its own line.
 #: src/components/pages/courses-page.tsx
@@ -4969,7 +4969,7 @@ msgstr "どんなテーマでもチームの研修ができます。法律で義
 #: src/components/pages/home-page.tsx
 msgctxt "CO4fRr"
 msgid "Zoonk for Teams: employee training on any subject"
-msgstr "Zoonk for Teams：どんなテーマにも対応する社員研修"
+msgstr "チーム向けZoonk：あらゆるテーマに対応する社員研修"
 
 #. Ends the sentence “Our team needs …”, in the box and as an example to press.
 #: src/components/pages/home-page.tsx
@@ -5407,7 +5407,7 @@ msgstr "Zoonkは、最初のコースを始める前のメンバー全員に、�
 #: src/components/pages/privacy-page.tsx
 msgctxt "tIWioQ"
 msgid "What only the person sees, then what the company sees."
-msgstr ""
+msgstr "本人だけに見える内容と、企業に見える内容。"
 
 #. The page that lists the laws on training at work, in search results.
 #: src/components/pages/required-page.tsx
@@ -5497,7 +5497,7 @@ msgstr "AIにできるのは、作成と提案です。チームの誰かが許�
 #: src/components/pages/your-ai-page.tsx
 msgctxt "02OoPv"
 msgid "A course an AI wrote, read whole and waiting for a yes."
-msgstr ""
+msgstr "AIが作成したコース。全体の確認が済み、承認を待っているところ。"
 
 #. Describes a picture for people who can't see it.
 #: src/components/pages/your-ai-page.tsx
@@ -5873,7 +5873,7 @@ msgstr "目的"
 #: src/components/path/row-fields.tsx
 msgctxt "TPHXK0"
 msgid "What to ask"
-msgstr ""
+msgstr "質問の内容"
 
 #. An example in a field.
 #: src/components/path/row-fields.tsx
@@ -6771,7 +6771,7 @@ msgstr "気がかりな話し合いの内容を入力して、まずはここで
 #: src/components/practice-ideas.tsx
 msgctxt "3FMzL9"
 msgid "A conversation coming up tomorrow, in somebody’s own words."
-msgstr ""
+msgstr "明日に控えた会話について、本人が自分の言葉で書いた説明。"
 
 #. On the page about practice calls: two people at work practice together, one playing the customer. <em> marks the part on its own line.
 #: src/components/practice-ideas.tsx
@@ -6789,7 +6789,7 @@ msgstr "1人がお客さま役になり、そのお客さまの秘密を受け�
 #: src/components/practice-ideas.tsx
 msgctxt "CrR343"
 msgid "What the person playing the customer reads before they start."
-msgstr ""
+msgstr "お客さま役の人が始める前に読む内容。"
 
 #. Describes a picture for people who can't see it.
 #: src/components/practice-ideas.tsx
@@ -7248,7 +7248,7 @@ msgstr "危険が迫っている場合は、今すぐお住まいの地域の緊
 #: src/components/practice/practice-help.tsx
 msgctxt "WyJwfd"
 msgid "Call {number}"
-msgstr "{number}さんと会話練習をする"
+msgstr "{number}に電話する"
 
 #: src/components/practice/practice-help.tsx
 msgctxt "Zmqinh"
@@ -7891,8 +7891,8 @@ msgstr "学習時間"
 #: src/components/required/record-taught.tsx
 #: src/components/required/sheet-to-sign.tsx
 #: src/lib/proof-pages.ts
-msgctxt "VfktxJ"
-msgid "Place"
+msgctxt "b7d9Sj"
+msgid "Taught at"
 msgstr ""
 
 #. Label of a field: the person who taught a training in a room.
@@ -8202,7 +8202,7 @@ msgstr "読んだうえで署名する"
 #: src/components/required/finish-work.tsx
 msgctxt "D8LUSf"
 msgid "Time spent"
-msgstr ""
+msgstr "学習時間"
 
 #. Over the AI tools a company lets its people use.
 #: src/components/required/from-company.tsx
@@ -8343,7 +8343,7 @@ msgstr "この記録を開いたことは{company}に通知されます。"
 #: src/components/required/inspector-view.tsx
 msgctxt "zuTP0I"
 msgid "Still to do"
-msgstr ""
+msgstr "未完了の研修"
 
 #. Over the records of training that go in a file for an inspector.
 #: src/components/required/inspector-view.tsx
@@ -9159,7 +9159,7 @@ msgstr "自社のルール"
 #: src/components/required/required-list.tsx
 msgctxt "6DiN40"
 msgid "By law"
-msgstr ""
+msgstr "法定"
 
 #. Under a training whose law changes. {day} is a date.
 #: src/components/required/required-list.tsx
@@ -9486,19 +9486,19 @@ msgstr "間違えた解答とほかの練習は、{name}さんだけが見られ
 #: src/components/results/progress.tsx
 msgctxt "RrxniK"
 msgid "{count, plural, one {# done} other {# done}}"
-msgstr ""
+msgstr "{count, plural, other {完了#人}}"
 
 #. Beside a course: how many people haven’t begun it.
 #: src/components/results/progress.tsx
 msgctxt "xUAk4B"
 msgid "{count, plural, one {# not yet} other {# not yet}}"
-msgstr ""
+msgstr "{count, plural, other {未開始#人}}"
 
 #. Beside a course: how many people began it and haven’t finished.
 #: src/components/results/progress.tsx
 msgctxt "Qn4LGb"
 msgid "{count, plural, one {# started} other {# started}}"
-msgstr ""
+msgstr "{count, plural, other {学習中#人}}"
 
 #. A course was just given to a very large group. It takes a few minutes.
 #: src/components/results/progress.tsx
@@ -10092,7 +10092,7 @@ msgstr "回答が届いています"
 #: src/components/today/closed-today.tsx
 msgctxt "aA-b9b"
 msgid "{company} is closed"
-msgstr ""
+msgstr "{company}のアカウントは閉鎖されています"
 
 #: src/components/today/last-day-row.tsx
 msgctxt "5QxWM9"

@@ -305,7 +305,7 @@ msgstr "Połącz tylko raz"
 #: src/app/[lang]/(app)/c/[company]/(places)/courses/new/your-ai/page.tsx
 msgctxt "yWXsZj"
 msgid "Write a course for the team at {company}, on Zoonk for Teams. Look at our teams and the courses we have, ask me which document it comes from and who needs it, then write every lesson and give me the link to approve it."
-msgstr "Przygotuj kurs dla zespołu firmy {company} w Zoonku dla zespołów. Przejrzyj nasze zespoły i kursy, które mamy, zapytaj mnie, na jakim dokumencie ma się opierać i kto go potrzebuje, a potem napisz wszystkie lekcje i daj mi link do zatwierdzenia kursu."
+msgstr "Przygotuj w Zoonku dla zespołów kurs dla pracowników firmy {company}. Sprawdź, jakie mamy zespoły i kursy, zapytaj mnie, na jakim dokumencie ma się opierać kurs i kto go potrzebuje, a potem przygotuj wszystkie lekcje i podaj mi link do zatwierdzenia kursu."
 
 #. In a lesson's menu: what it teaches isn't how people do it at this company.
 #: src/app/[lang]/(app)/c/[company]/(places)/courses/notes/[note]/page.tsx
@@ -431,7 +431,7 @@ msgstr "Ćwiczenia"
 #: src/app/[lang]/(app)/c/[company]/(places)/practice/page.tsx
 msgctxt "C7kpoB"
 msgid "Asked by {name}"
-msgstr ""
+msgstr "Prosi o to {name}"
 
 #. Title over what whoever is reading does for a new person.
 #: src/app/[lang]/(app)/c/[company]/(places)/practice/page.tsx
@@ -452,7 +452,7 @@ msgstr "Tylko ty to widzisz"
 #: src/app/[lang]/(app)/c/[company]/(places)/practice/page.tsx
 msgctxt "wJdfo6"
 msgid "Got an answer"
-msgstr ""
+msgstr "Jest odpowiedź"
 
 #. Title over practices colleagues picked to show the reader.
 #: src/app/[lang]/(app)/c/[company]/(places)/practice/page.tsx
@@ -641,7 +641,7 @@ msgstr "Pakiet i rachunki"
 #: src/components/billing/start-paying.tsx
 msgctxt "cDqoTV"
 msgid "This company is closed"
-msgstr ""
+msgstr "Ta firma jest zamknięta"
 
 #: src/app/[lang]/(app)/c/[company]/(places)/settings/billing/page.tsx
 msgctxt "w3H5qI"
@@ -680,7 +680,7 @@ msgstr "Jak długo je przechowujemy"
 #: src/components/settings/settings-places.ts
 msgctxt "uUGeoT"
 msgid "Change history"
-msgstr ""
+msgstr "Historia zmian"
 
 #: src/app/[lang]/(app)/c/[company]/(places)/settings/history/page.tsx
 #: src/components/results/group.tsx
@@ -1539,7 +1539,7 @@ msgstr "Brak"
 #: src/components/billing/limit-row.tsx
 msgctxt "7PrPdn"
 msgid "Full. New lessons and practice wait for next month."
-msgstr ""
+msgstr "Wykorzystany. Nowe lekcje i ćwiczenia poczekają do przyszłego miesiąca."
 
 #: src/components/billing/limit-row.tsx
 #: src/components/billing/start-paying.tsx
@@ -2227,12 +2227,12 @@ msgstr "Przygotuj własny kurs"
 #: src/components/courses/company-courses.tsx
 msgctxt "t92gPc"
 msgid "Suggested by {tool}"
-msgstr ""
+msgstr "Proponuje {tool}"
 
 #: src/components/courses/company-courses.tsx
 msgctxt "u7BWet"
 msgid "Suggested by your AI"
-msgstr ""
+msgstr "Proponuje twoje AI"
 
 #: src/components/courses/company-courses.tsx
 msgctxt "mBbS_Q"
@@ -2269,7 +2269,7 @@ msgstr "Do sprawdzenia"
 #: src/components/courses/company-courses.tsx
 msgctxt "dPENN4"
 msgid "Your courses"
-msgstr ""
+msgstr "Wasze kursy"
 
 #. Starts the sentence somebody finishes with what their team has to learn: “Our team needs to handle refunds”, “Our team needs better Excel”.
 #. Starts the sentence a visitor finishes in the box with what their team has to learn: “Our team needs better Excel”, “Our team needs to calm angry customers”.
@@ -3792,13 +3792,13 @@ msgstr "Molestowanie, prywatność, phishing i nie tylko: dla Brazylii, Stanów 
 #: src/components/pages/required-page.tsx
 msgctxt "a44bb8"
 msgid "What the law asks a company in New York, and what most companies add."
-msgstr ""
+msgstr "Czego prawo wymaga od firmy w Nowym Jorku i co dodaje od siebie większość firm."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
 msgctxt "Gwyzyu"
 msgid "How many people took a training New York’s law asks for, and what the company still has to do."
-msgstr ""
+msgstr "Ile osób odbyło szkolenie wymagane przez prawo stanu Nowy Jork i co firma musi jeszcze zrobić."
 
 #. Leads to a page that lists the laws on training at work, by place.
 #: src/components/home-ideas.tsx
@@ -3855,7 +3855,7 @@ msgstr "Zdanie i plik, z których zaraz powstanie kurs."
 #: src/components/home-ideas.tsx
 msgctxt "WfGaO9"
 msgid "The course, with what the file says and the course leaves out."
-msgstr ""
+msgstr "Kurs oraz to, co jest w pliku, a czego kurs nie obejmuje."
 
 #. On the teams' site: a new person's first weeks at a company are prepared before they arrive. <em> marks the part on its own line.
 #: src/components/home-ideas.tsx
@@ -3971,13 +3971,13 @@ msgstr "Są nas setki. Czy to się u nas sprawdzi?"
 #: src/components/hours/hours.tsx
 msgctxt "9tuudg"
 msgid "Starts at"
-msgstr ""
+msgstr "Początek"
 
 #. When work ends, in a field with a time.
 #: src/components/hours/hours.tsx
 msgctxt "5Vrzee"
 msgid "Ends at"
-msgstr ""
+msgstr "Koniec"
 
 #. A button. A team stops having working hours of its own.
 #: src/components/hours/hours.tsx
@@ -4529,7 +4529,7 @@ msgstr "Twój ostatni dzień w firmie {company}"
 #: src/components/leaving/leaving.tsx
 msgctxt "sFKyYv"
 msgid "Yours to keep"
-msgstr ""
+msgstr "Zostaje z tobą"
 
 #: src/components/leaving/leaving.tsx
 #: src/lib/sees-words.ts
@@ -4920,7 +4920,7 @@ msgstr "Co firma przydzieliła jednej osobie i na kiedy."
 #: src/components/pages/courses-page.tsx
 msgctxt "O-NLvX"
 msgid "Somebody’s own space, where they type anything they want to learn."
-msgstr ""
+msgstr "Własna przestrzeń, w której można wpisać wszystko, czego chce się nauczyć."
 
 #. On the page about courses: every course costs the same, whatever its subject. <em> marks the part on its own line.
 #: src/components/pages/courses-page.tsx
@@ -5407,7 +5407,7 @@ msgstr "Zoonk pokazuje tę samą stronę każdej osobie przed jej pierwszym kurs
 #: src/components/pages/privacy-page.tsx
 msgctxt "tIWioQ"
 msgid "What only the person sees, then what the company sees."
-msgstr ""
+msgstr "Co widzi tylko dana osoba, a potem co widzi firma."
 
 #. The page that lists the laws on training at work, in search results.
 #: src/components/pages/required-page.tsx
@@ -5497,7 +5497,7 @@ msgstr "Twoje AI może przygotowywać treści i proponować zmiany. Nie może pu
 #: src/components/pages/your-ai-page.tsx
 msgctxt "02OoPv"
 msgid "A course an AI wrote, read whole and waiting for a yes."
-msgstr ""
+msgstr "Kurs przygotowany przez AI, przeczytany w całości i czekający na zgodę."
 
 #. Describes a picture for people who can't see it.
 #: src/components/pages/your-ai-page.tsx
@@ -5873,7 +5873,7 @@ msgstr "W jakim celu"
 #: src/components/path/row-fields.tsx
 msgctxt "TPHXK0"
 msgid "What to ask"
-msgstr ""
+msgstr "O co zapytać"
 
 #. An example in a field.
 #: src/components/path/row-fields.tsx
@@ -6771,7 +6771,7 @@ msgstr "Opisz rozmowę, którą się martwisz, i najpierw odbądź ją tutaj. Wi
 #: src/components/practice-ideas.tsx
 msgctxt "3FMzL9"
 msgid "A conversation coming up tomorrow, in somebody’s own words."
-msgstr ""
+msgstr "Jutrzejsza rozmowa opisana własnymi słowami."
 
 #. On the page about practice calls: two people at work practice together, one playing the customer. <em> marks the part on its own line.
 #: src/components/practice-ideas.tsx
@@ -6789,7 +6789,7 @@ msgstr "Jedna osoba gra klientkę i poznaje jej sekrety. Druga odpowiada. Wystar
 #: src/components/practice-ideas.tsx
 msgctxt "CrR343"
 msgid "What the person playing the customer reads before they start."
-msgstr ""
+msgstr "Co przed rozpoczęciem czyta osoba grająca klienta."
 
 #. Describes a picture for people who can't see it.
 #: src/components/practice-ideas.tsx
@@ -7891,8 +7891,8 @@ msgstr "Liczba godzin nauki"
 #: src/components/required/record-taught.tsx
 #: src/components/required/sheet-to-sign.tsx
 #: src/lib/proof-pages.ts
-msgctxt "VfktxJ"
-msgid "Place"
+msgctxt "b7d9Sj"
+msgid "Taught at"
 msgstr ""
 
 #. Label of a field: the person who taught a training in a room.
@@ -8202,7 +8202,7 @@ msgstr "Znam treść i podpisuję"
 #: src/components/required/finish-work.tsx
 msgctxt "D8LUSf"
 msgid "Time spent"
-msgstr ""
+msgstr "Czas nauki"
 
 #. Over the AI tools a company lets its people use.
 #: src/components/required/from-company.tsx
@@ -8343,7 +8343,7 @@ msgstr "Firma {company} zobaczy, że masz wgląd w te dane."
 #: src/components/required/inspector-view.tsx
 msgctxt "zuTP0I"
 msgid "Still to do"
-msgstr ""
+msgstr "Do ukończenia"
 
 #. Over the records of training that go in a file for an inspector.
 #: src/components/required/inspector-view.tsx
@@ -9159,7 +9159,7 @@ msgstr "Wymóg twojej firmy"
 #: src/components/required/required-list.tsx
 msgctxt "6DiN40"
 msgid "By law"
-msgstr ""
+msgstr "Wymagane prawem"
 
 #. Under a training whose law changes. {day} is a date.
 #: src/components/required/required-list.tsx
@@ -9486,19 +9486,19 @@ msgstr "Tylko {name} widzi błędne odpowiedzi i pozostałe ćwiczenia"
 #: src/components/results/progress.tsx
 msgctxt "RrxniK"
 msgid "{count, plural, one {# done} other {# done}}"
-msgstr ""
+msgstr "{count, plural, one {# osoba ukończyła} few {# osoby ukończyły} many {# osób ukończyło} other {# osoby ukończyło}}"
 
 #. Beside a course: how many people haven’t begun it.
 #: src/components/results/progress.tsx
 msgctxt "xUAk4B"
 msgid "{count, plural, one {# not yet} other {# not yet}}"
-msgstr ""
+msgstr "{count, plural, one {# osoba jeszcze nie zaczęła} few {# osoby jeszcze nie zaczęły} many {# osób jeszcze nie zaczęło} other {# osoby jeszcze nie zaczęło}}"
 
 #. Beside a course: how many people began it and haven’t finished.
 #: src/components/results/progress.tsx
 msgctxt "Qn4LGb"
 msgid "{count, plural, one {# started} other {# started}}"
-msgstr ""
+msgstr "{count, plural, one {# osoba w trakcie} few {# osoby w trakcie} many {# osób w trakcie} other {# osoby w trakcie}}"
 
 #. A course was just given to a very large group. It takes a few minutes.
 #: src/components/results/progress.tsx
@@ -10092,7 +10092,7 @@ msgstr "Masz odpowiedź"
 #: src/components/today/closed-today.tsx
 msgctxt "aA-b9b"
 msgid "{company} is closed"
-msgstr ""
+msgstr "Konto firmy {company} jest zamknięte"
 
 #: src/components/today/last-day-row.tsx
 msgctxt "5QxWM9"

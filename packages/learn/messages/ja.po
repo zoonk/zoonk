@@ -5832,7 +5832,7 @@ msgstr "別の模試に挑戦する"
 #: src/live-call/call-intro-footer.tsx
 msgctxt "7YNWfY"
 msgid "Call {name}"
-msgstr "{name}さんと会話練習をする"
+msgstr "{name}に電話する"
 
 #. The name of a study step: a live voice call in the language being learned.
 #: src/language/conversation/use-unit-call-name.ts

@@ -5832,7 +5832,7 @@ msgstr "Weitere Probeprüfung versuchen"
 #: src/live-call/call-intro-footer.tsx
 msgctxt "7YNWfY"
 msgid "Call {name}"
-msgstr "Gespräch mit {name} starten"
+msgstr "{name} anrufen"
 
 #. The name of a study step: a live voice call in the language being learned.
 #: src/language/conversation/use-unit-call-name.ts

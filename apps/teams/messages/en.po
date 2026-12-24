@@ -7891,9 +7891,9 @@ msgstr "Hours of study"
 #: src/components/required/record-taught.tsx
 #: src/components/required/sheet-to-sign.tsx
 #: src/lib/proof-pages.ts
-msgctxt "VfktxJ"
-msgid "Place"
-msgstr "Place"
+msgctxt "b7d9Sj"
+msgid "Taught at"
+msgstr "Taught at"
 
 #. Label of a field: the person who taught a training in a room.
 #: src/components/required/certificate-view.tsx

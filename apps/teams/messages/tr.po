@@ -305,7 +305,7 @@ msgstr "Bir kez bağla"
 #: src/app/[lang]/(app)/c/[company]/(places)/courses/new/your-ai/page.tsx
 msgctxt "yWXsZj"
 msgid "Write a course for the team at {company}, on Zoonk for Teams. Look at our teams and the courses we have, ask me which document it comes from and who needs it, then write every lesson and give me the link to approve it."
-msgstr "Zoonk for Teams’de {company} ekibi için bir kurs hazırla. Ekiplerimize ve mevcut kurslarımıza bak, kursun hangi belgeye dayanacağını ve kimlerin ihtiyacı olduğunu bana sor, sonra bütün dersleri yaz ve onaylamam için bana bağlantıyı ver."
+msgstr "{company} ekibi için Ekipler için Zoonk’ta bir kurs hazırla. Ekiplerimize ve mevcut kurslarımıza bak, kursun hangi belgeye dayanacağını ve kimlerin alması gerektiğini bana sor, sonra bütün dersleri yaz ve onaylamam için bana bağlantıyı ver."
 
 #. In a lesson's menu: what it teaches isn't how people do it at this company.
 #: src/app/[lang]/(app)/c/[company]/(places)/courses/notes/[note]/page.tsx
@@ -431,7 +431,7 @@ msgstr "Alıştırma"
 #: src/app/[lang]/(app)/c/[company]/(places)/practice/page.tsx
 msgctxt "C7kpoB"
 msgid "Asked by {name}"
-msgstr ""
+msgstr "İsteyen: {name}"
 
 #. Title over what whoever is reading does for a new person.
 #: src/app/[lang]/(app)/c/[company]/(places)/practice/page.tsx
@@ -452,7 +452,7 @@ msgstr "Bunları yalnızca sen görüyorsun"
 #: src/app/[lang]/(app)/c/[company]/(places)/practice/page.tsx
 msgctxt "wJdfo6"
 msgid "Got an answer"
-msgstr ""
+msgstr "Cevap geldi"
 
 #. Title over practices colleagues picked to show the reader.
 #: src/app/[lang]/(app)/c/[company]/(places)/practice/page.tsx
@@ -612,7 +612,7 @@ msgstr "Sonuçlar"
 #: src/components/give/give.tsx
 msgctxt "Y3M2sl"
 msgid "Give a course"
-msgstr "Kurs ver"
+msgstr "Kurs ata"
 
 #: src/app/[lang]/(app)/c/[company]/(places)/settings/ai/page.tsx
 #: src/components/settings/settings-places.ts
@@ -641,7 +641,7 @@ msgstr "Paket ve faturalar"
 #: src/components/billing/start-paying.tsx
 msgctxt "cDqoTV"
 msgid "This company is closed"
-msgstr ""
+msgstr "Bu şirket kapatıldı"
 
 #: src/app/[lang]/(app)/c/[company]/(places)/settings/billing/page.tsx
 msgctxt "w3H5qI"
@@ -680,7 +680,7 @@ msgstr "Ne kadar süre saklıyoruz"
 #: src/components/settings/settings-places.ts
 msgctxt "uUGeoT"
 msgid "Change history"
-msgstr ""
+msgstr "Değişiklik geçmişi"
 
 #: src/app/[lang]/(app)/c/[company]/(places)/settings/history/page.tsx
 #: src/components/results/group.tsx
@@ -1539,7 +1539,7 @@ msgstr "Yok"
 #: src/components/billing/limit-row.tsx
 msgctxt "7PrPdn"
 msgid "Full. New lessons and practice wait for next month."
-msgstr ""
+msgstr "Doldu. Yeni dersler ve alıştırmalar gelecek ayı bekleyecek."
 
 #: src/components/billing/limit-row.tsx
 #: src/components/billing/start-paying.tsx
@@ -1779,7 +1779,7 @@ msgstr "Şirketin bu mu?"
 #: src/components/company/day-one.tsx
 msgctxt "SM6DEn"
 msgid "Give it to them"
-msgstr "Ekibine ver"
+msgstr "Onlara ata"
 
 #: src/components/company/day-one.tsx
 msgctxt "RGU0-z"
@@ -2227,12 +2227,12 @@ msgstr "Kendi kursunu hazırla"
 #: src/components/courses/company-courses.tsx
 msgctxt "t92gPc"
 msgid "Suggested by {tool}"
-msgstr ""
+msgstr "Öneren: {tool}"
 
 #: src/components/courses/company-courses.tsx
 msgctxt "u7BWet"
 msgid "Suggested by your AI"
-msgstr ""
+msgstr "Yapay zekân önerdi"
 
 #: src/components/courses/company-courses.tsx
 msgctxt "mBbS_Q"
@@ -2269,7 +2269,7 @@ msgstr "Kontrol edilecekler"
 #: src/components/courses/company-courses.tsx
 msgctxt "dPENN4"
 msgid "Your courses"
-msgstr ""
+msgstr "Kursların"
 
 #. Starts the sentence somebody finishes with what their team has to learn: “Our team needs to handle refunds”, “Our team needs better Excel”.
 #. Starts the sentence a visitor finishes in the box with what their team has to learn: “Our team needs better Excel”, “Our team needs to calm angry customers”.
@@ -3218,7 +3218,7 @@ msgstr "Her kişi için bir sayfa veya e-tablo"
 #: src/components/path/give-month.tsx
 msgctxt "HpfXzr"
 msgid "Give it to whoever joins"
-msgstr "Yeni katılanlara ver"
+msgstr "Yeni katılanlara ata"
 
 #. A button. Opens who gets a course, a conversation to practice or a language.
 #. Gives a course to people or teams at work. The next step asks who.
@@ -3228,12 +3228,12 @@ msgstr "Yeni katılanlara ver"
 #: src/components/required/requirement-menu.tsx
 msgctxt "rgMm5s"
 msgid "Give it to…"
-msgstr "Şu kişilere ver…"
+msgstr "Şu kişilere ata…"
 
 #: src/components/give/give-footer.tsx
 msgctxt "VxyAQv"
 msgid "{count, plural, one {Give it to # person} other {Give it to # people}}"
-msgstr "{count, plural, one {# kişiye ver} other {# kişiye ver}}"
+msgstr "{count, plural, one {# kişiye ata} other {# kişiye ata}}"
 
 #. A switch: people take a course again every so many months.
 #: src/components/give/give-form.tsx
@@ -3281,7 +3281,7 @@ msgstr "Herkesten seçtiği bir pratiği bana göstermesini iste"
 #: src/components/give/give-form.tsx
 msgctxt "sabdTk"
 msgid "Give it with a link for a group chat"
-msgstr "Grup sohbeti için bağlantıyla ver"
+msgstr "Grup sohbeti için bağlantıyla ata"
 
 #. A field with a link to share.
 #: src/components/give/give-link.tsx
@@ -3528,7 +3528,7 @@ msgstr "{count, plural, one {# kişiye gönderiliyor} other {# kişiye gönderil
 #: src/components/give/use-give-it.ts
 msgctxt "RjhLmD"
 msgid "{count, plural, =0 {Whoever joins gets it} one {Given to # person} other {Given to # people}}"
-msgstr "{count, plural, =0 {Katılan herkese verilecek} one {# kişiye verildi} other {# kişiye verildi}}"
+msgstr "{count, plural, =0 {Yeni katılanlara atanacak} one {# kişiye atandı} other {# kişiye atandı}}"
 
 #. A button. Makes a course somebody took by themselves count as done for their company.
 #: src/components/given/count-it.tsx
@@ -3792,13 +3792,13 @@ msgstr "Brezilya, Amerika Birleşik Devletleri, Avrupa ve Birleşik Krallık iç
 #: src/components/pages/required-page.tsx
 msgctxt "a44bb8"
 msgid "What the law asks a company in New York, and what most companies add."
-msgstr ""
+msgstr "Yasanın New York’taki bir şirketten istedikleri ve çoğu şirketin bunlara ekledikleri."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
 msgctxt "Gwyzyu"
 msgid "How many people took a training New York’s law asks for, and what the company still has to do."
-msgstr ""
+msgstr "New York yasasının zorunlu tuttuğu bir eğitimi kaç kişinin aldığı ve şirketin daha neler yapması gerektiği."
 
 #. Leads to a page that lists the laws on training at work, by place.
 #: src/components/home-ideas.tsx
@@ -3855,7 +3855,7 @@ msgstr "Kursa dönüşmek üzere olan bir cümle ve bir dosya."
 #: src/components/home-ideas.tsx
 msgctxt "WfGaO9"
 msgid "The course, with what the file says and the course leaves out."
-msgstr ""
+msgstr "Kurs ile dosyada yazan ama kursta yer almayan bilgiler."
 
 #. On the teams' site: a new person's first weeks at a company are prepared before they arrive. <em> marks the part on its own line.
 #: src/components/home-ideas.tsx
@@ -3971,13 +3971,13 @@ msgstr "Yüzlerce kişiyiz. Bize uygun mu?"
 #: src/components/hours/hours.tsx
 msgctxt "9tuudg"
 msgid "Starts at"
-msgstr ""
+msgstr "Başlangıç saati"
 
 #. When work ends, in a field with a time.
 #: src/components/hours/hours.tsx
 msgctxt "5Vrzee"
 msgid "Ends at"
-msgstr ""
+msgstr "Bitiş saati"
 
 #. A button. A team stops having working hours of its own.
 #: src/components/hours/hours.tsx
@@ -4529,7 +4529,7 @@ msgstr "{company} şirketindeki son günün"
 #: src/components/leaving/leaving.tsx
 msgctxt "sFKyYv"
 msgid "Yours to keep"
-msgstr ""
+msgstr "Sende kalacaklar"
 
 #: src/components/leaving/leaving.tsx
 #: src/lib/sees-words.ts
@@ -4890,7 +4890,7 @@ msgstr "Bunu {tool} sohbetine yapıştır"
 #: src/components/pages/courses-page.tsx
 msgctxt "Kkrw8u"
 msgid "Courses for work on any subject: Excel, English, leading a team. Give one to your team and see who finished. If nobody has asked for yours yet, we write it."
-msgstr "Her konuda iş için kurslar: Excel, İngilizce, ekip yönetimi. Ekibine bir kurs ver, kimlerin tamamladığını gör. Aradığın kursu henüz kimse istemediyse biz hazırlarız."
+msgstr "Her konuda iş kursları: Excel, İngilizce, ekip yönetimi. Ekibine bir kurs ata, kimlerin tamamladığını gör. Aradığın kursu henüz kimse istemediyse biz hazırlarız."
 
 #. The courses page's title in search results.
 #: src/components/pages/courses-page.tsx
@@ -4902,13 +4902,13 @@ msgstr "Ekibin için online kurslar"
 #: src/components/pages/courses-page.tsx
 msgctxt "FnjBe_"
 msgid "Give one. <em>Or let them pick.</em>"
-msgstr "Kursu sen ver. <em>Ya da onlar seçsin.</em>"
+msgstr "Kursu sen ata. <em>Ya da onlar seçsin.</em>"
 
 #. Under “Give one. Or let them pick.”
 #: src/components/pages/courses-page.tsx
 msgctxt "_IMiTS"
 msgid "Give Excel to Finance with a date, like any course of your own. Or leave the door open, and each person learns what they want in a space only they see."
-msgstr "Excel kursunu, kendi kursların gibi, bir son tarihle Finans ekibine ver. Ya da kapıyı açık bırak, herkes istediğini yalnızca kendisinin gördüğü bir alanda öğrensin."
+msgstr "Excel kursunu, kendi kursların gibi, tarih belirleyerek Finans ekibine ata. Ya da seçimi onlara bırak: Herkes istediğini, yalnızca kendisinin gördüğü bir alanda öğrensin."
 
 #. Describes a picture for people who can't see it.
 #: src/components/pages/courses-page.tsx
@@ -4920,7 +4920,7 @@ msgstr "Bir şirketin bir kişiye verdiği kurslar ve son tarihleri."
 #: src/components/pages/courses-page.tsx
 msgctxt "O-NLvX"
 msgid "Somebody’s own space, where they type anything they want to learn."
-msgstr ""
+msgstr "Bir kişinin, öğrenmek istediği her şeyi yazabildiği kendi alanı."
 
 #. On the page about courses: every course costs the same, whatever its subject. <em> marks the part on its own line.
 #: src/components/pages/courses-page.tsx
@@ -4944,7 +4944,7 @@ msgstr "Bir ayın faturası: kişiler, yeni dersler ve pratikler."
 #: src/components/pages/courses-page.tsx
 msgctxt "NbrCur"
 msgid "Courses a company can give, by kind of work."
-msgstr "Bir şirketin verebileceği kurslar, iş türüne göre."
+msgstr "Bir şirketin atayabileceği, iş türüne göre sıralanmış kurslar."
 
 #. Under “Type a subject. Get a course.”
 #: src/components/pages/courses-page.tsx
@@ -5051,13 +5051,13 @@ msgstr "Hiçbir yasa bunu her şirket için zorunlu tutmuyor. Zoonk, resmî meti
 #: src/components/pages/law-page.tsx
 msgctxt "Se4Jvi"
 msgid "What the law asks of your company, in plain words, and a Zoonk course ready to give to your team."
-msgstr "Kanunun şirketinden ne istediği, sade bir dille. Yanında da ekibine hemen verebileceğin bir Zoonk kursu."
+msgstr "Yasanın şirketinden ne istediğinin sade bir anlatımı ve ekibine atayabileceğin hazır bir Zoonk kursu."
 
 #. Under the name of a training that official guides speak of and no law orders for every company.
 #: src/components/pages/law-page.tsx
 msgctxt "ZLVHm8"
 msgid "No law orders it for every company. Here’s what the official texts say, in plain words, and a Zoonk course ready to give to your team."
-msgstr "Bunu her şirkete zorunlu kılan bir kanun yok. Resmî metinlerin ne dediğini burada sade bir dille bulabilirsin. Yanında da ekibine hemen verebileceğin bir Zoonk kursu var."
+msgstr "Hiçbir yasa bunu her şirket için zorunlu tutmuyor. Resmî metinlerin ne dediğini sade bir dille burada bulabilirsin; ekibine atayabileceğin bir Zoonk kursu da hazır."
 
 #. Over a page about a training that official guides speak of and no law orders for every company: “AI at work: what the guides say”. <em> marks the part on its own line.
 #: src/components/pages/law-page.tsx
@@ -5257,7 +5257,7 @@ msgstr "Ekibi burada öğrenirken bir şirketin gördükleri: kimin tamamladığ
 #: src/components/pages/privacy-page.tsx
 msgctxt "z1hHJ_"
 msgid "What each person was given, and the days they start and finish"
-msgstr "Her kişiye verilen kurslar, başlama ve bitirme günleri"
+msgstr "Her kişiye neler atandığı, bunlara hangi gün başlayıp hangi gün bitirdiği"
 
 #. In the list of what a company sees about each person: the working time a course counts for.
 #: src/components/pages/privacy-page.tsx
@@ -5407,7 +5407,7 @@ msgstr "Zoonk, ilk kursundan önce herkese bu sayfanın aynısını kendi dilind
 #: src/components/pages/privacy-page.tsx
 msgctxt "tIWioQ"
 msgid "What only the person sees, then what the company sees."
-msgstr ""
+msgstr "Önce yalnızca kişinin gördükleri, sonra şirketin gördükleri."
 
 #. The page that lists the laws on training at work, in search results.
 #: src/components/pages/required-page.tsx
@@ -5497,7 +5497,7 @@ msgstr "Yapay zekân hazırlayabilir ve önerebilir. İçinizden biri onay veren
 #: src/components/pages/your-ai-page.tsx
 msgctxt "02OoPv"
 msgid "A course an AI wrote, read whole and waiting for a yes."
-msgstr ""
+msgstr "Yapay zekânın yazdığı, baştan sona okunmuş ve onay bekleyen bir kurs."
 
 #. Describes a picture for people who can't see it.
 #: src/components/pages/your-ai-page.tsx
@@ -5873,7 +5873,7 @@ msgstr "Ne için"
 #: src/components/path/row-fields.tsx
 msgctxt "TPHXK0"
 msgid "What to ask"
-msgstr ""
+msgstr "Sorulacak soru"
 
 #. An example in a field.
 #: src/components/path/row-fields.tsx
@@ -6771,7 +6771,7 @@ msgstr "Seni kaygılandıran konuşmayı yaz ve önce burada yap. Yalnızca sana
 #: src/components/practice-ideas.tsx
 msgctxt "3FMzL9"
 msgid "A conversation coming up tomorrow, in somebody’s own words."
-msgstr ""
+msgstr "Birinin yarın yapacağı bir görüşme, kendi sözleriyle."
 
 #. On the page about practice calls: two people at work practice together, one playing the customer. <em> marks the part on its own line.
 #: src/components/practice-ideas.tsx
@@ -6789,7 +6789,7 @@ msgstr "Biriniz müşteriyi canlandırır ve onun sırlarını öğrenir. Diğer
 #: src/components/practice-ideas.tsx
 msgctxt "CrR343"
 msgid "What the person playing the customer reads before they start."
-msgstr ""
+msgstr "Müşteriyi canlandıran kişinin başlamadan önce okudukları."
 
 #. Describes a picture for people who can't see it.
 #: src/components/practice-ideas.tsx
@@ -7248,7 +7248,7 @@ msgstr "Tehlikedeysen hemen bulunduğun yerin acil yardım numarasını ara."
 #: src/components/practice/practice-help.tsx
 msgctxt "WyJwfd"
 msgid "Call {number}"
-msgstr "{number} ile sohbet et"
+msgstr "Ara: {number}"
 
 #: src/components/practice/practice-help.tsx
 msgctxt "Zmqinh"
@@ -7509,7 +7509,7 @@ msgstr "Değişikliklerin henüz kimseye ulaşmadı"
 #: src/components/required/required-list.tsx
 msgctxt "7-kn4V"
 msgid "Not given yet"
-msgstr "Henüz kimseye verilmedi"
+msgstr "Henüz atanmadı"
 
 #: src/components/practice/situation-test.tsx
 msgctxt "t2LyAU"
@@ -7891,8 +7891,8 @@ msgstr "Eğitim süresi (saat)"
 #: src/components/required/record-taught.tsx
 #: src/components/required/sheet-to-sign.tsx
 #: src/lib/proof-pages.ts
-msgctxt "VfktxJ"
-msgid "Place"
+msgctxt "b7d9Sj"
+msgid "Taught at"
 msgstr ""
 
 #. Label of a field: the person who taught a training in a room.
@@ -8202,7 +8202,7 @@ msgstr "Okudum, imzalıyorum"
 #: src/components/required/finish-work.tsx
 msgctxt "D8LUSf"
 msgid "Time spent"
-msgstr ""
+msgstr "Harcanan süre"
 
 #. Over the AI tools a company lets its people use.
 #: src/components/required/from-company.tsx
@@ -8343,7 +8343,7 @@ msgstr "{company} bu kayıtları açtığını görür."
 #: src/components/required/inspector-view.tsx
 msgctxt "zuTP0I"
 msgid "Still to do"
-msgstr ""
+msgstr "Yapılacaklar"
 
 #. Over the records of training that go in a file for an inspector.
 #: src/components/required/inspector-view.tsx
@@ -9159,7 +9159,7 @@ msgstr "Sizin kuralınız"
 #: src/components/required/required-list.tsx
 msgctxt "6DiN40"
 msgid "By law"
-msgstr ""
+msgstr "Yasa gereği"
 
 #. Under a training whose law changes. {day} is a date.
 #: src/components/required/required-list.tsx
@@ -9425,7 +9425,7 @@ msgstr "Ekibinde henüz kimse yok"
 #: src/components/results/my-team.tsx
 msgctxt "WyFVT8"
 msgid "Nothing given yet"
-msgstr "Henüz bir şey verilmedi"
+msgstr "Henüz bir şey atanmadı"
 
 #. Row with the subject most people of a team get wrong at first.
 #: src/components/results/my-team.tsx
@@ -9486,19 +9486,19 @@ msgstr "Yanlış cevapları ve diğer alıştırmaları yalnızca {name} görür
 #: src/components/results/progress.tsx
 msgctxt "RrxniK"
 msgid "{count, plural, one {# done} other {# done}}"
-msgstr ""
+msgstr "{count, plural, one {# kişi tamamladı} other {# kişi tamamladı}}"
 
 #. Beside a course: how many people haven’t begun it.
 #: src/components/results/progress.tsx
 msgctxt "xUAk4B"
 msgid "{count, plural, one {# not yet} other {# not yet}}"
-msgstr ""
+msgstr "{count, plural, one {# kişi henüz başlamadı} other {# kişi henüz başlamadı}}"
 
 #. Beside a course: how many people began it and haven’t finished.
 #: src/components/results/progress.tsx
 msgctxt "Qn4LGb"
 msgid "{count, plural, one {# started} other {# started}}"
-msgstr ""
+msgstr "{count, plural, one {# kişi başladı} other {# kişi başladı}}"
 
 #. A course was just given to a very large group. It takes a few minutes.
 #: src/components/results/progress.tsx
@@ -10092,7 +10092,7 @@ msgstr "Bir cevabın var"
 #: src/components/today/closed-today.tsx
 msgctxt "aA-b9b"
 msgid "{company} is closed"
-msgstr ""
+msgstr "{company} hesabı kapatıldı"
 
 #: src/components/today/last-day-row.tsx
 msgctxt "5QxWM9"
@@ -10158,7 +10158,7 @@ msgstr "Ya da bunlardan birini dene"
 #: src/components/try/visitor-practice.tsx
 msgctxt "plO4Qa"
 msgid "Give it to my team"
-msgstr "Ekibime ver"
+msgstr "Ekibime ata"
 
 #. Ends the page somebody tries before they make an account. {price} is a price, such as $5.
 #: src/components/try/give-bar.tsx
