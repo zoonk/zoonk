@@ -15,9 +15,11 @@ import { cn } from "@zoonk/ui/lib/utils";
 import {
   ClockIcon,
   FileTextIcon,
+  HeartHandshakeIcon,
   type LucideIcon,
   ShieldCheckIcon,
   SparklesIcon,
+  UserPlusIcon,
   UsersIcon,
 } from "lucide-react";
 import { getExtracted } from "next-intl/server";
@@ -56,6 +58,8 @@ export function hasFirstDay({
     facts.students === 0 ||
     facts.needsRest ||
     facts.needsAgreement ||
+    facts.needsHelpers ||
+    facts.needsTeam ||
     facts.isChecking
   );
 }
@@ -116,6 +120,23 @@ export async function FirstDay({
         href: "/settings/contract",
         icon: SparklesIcon,
         label: t("Try everything for 60 days"),
+      },
+    facts.needsTeam &&
+      facts.students > 0 && {
+        action: t({
+          description: "[button] Opens the page that invites a school's staff.",
+          message: "Invite",
+        }),
+        href: "/people/invite",
+        icon: UserPlusIcon,
+        label: t("Invite your team"),
+      },
+    facts.needsHelpers &&
+      facts.students > 0 && {
+        action: t("Pick them"),
+        href: "/settings/talk",
+        icon: HeartHandshakeIcon,
+        label: t("Say who answers when a student asks for someone. Then students can log in."),
       },
   ].filter((job) => job !== false);
 

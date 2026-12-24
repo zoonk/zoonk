@@ -2,6 +2,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { getFullName } from "../day/shown-name";
+import { heldOn } from "../day/their-subjects";
 import { listHelpers } from "../safety/helpers";
 
 const firstDaySchema = z.object({
@@ -15,8 +16,12 @@ const firstDaySchema = z.object({
   needsAgreement: z.boolean(),
   /** Someone students could ask for, who doesn't work here anymore. The others answer meanwhile. */
   needsHelperFor: z.string().nullable(),
+  /** Nobody was named to answer when a student asks for a person, so no student gets in yet. */
+  needsHelpers: z.boolean(),
   /** The last list came in with first names only, and now the school may keep the rest of it. */
   needsRest: z.boolean(),
+  /** Nobody but the person who opened the school has ever logged in to it. */
+  needsTeam: z.boolean(),
   students: z.number(),
 });
 
@@ -58,9 +63,16 @@ export const seeFirstDay = defineSchoolRead({
       isSolo: school.kind === "solo",
       needsAgreement: !school.isConfirmed && !isAccepted,
       needsHelperFor: await findGoneHelper({ db, now, school }),
+      needsHelpers:
+        school.kind === "school" && school.keepsRecords && school.settings.helpers.length === 0,
       needsRest: Boolean(
         school.keepsRecords && confirmedAt && lastList?.savedAt && lastList.savedAt < confirmedAt,
       ),
+      needsTeam:
+        school.kind === "school" &&
+        (await db.schoolPerson.count({
+          where: { logins: { some: {} }, roles: { some: heldOn(now) } },
+        })) < 2,
       students: await db.enrollment.count({ where: { endsOn: null } }),
     };
   },
