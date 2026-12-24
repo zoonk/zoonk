@@ -7,6 +7,7 @@ import { type PeopleDb } from "../access/company-db";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
 import { toProofFile } from "../proof/proof-files";
+import { lockPeople } from "../work/_utils/lock-people";
 import { type FinishedAnswer, finishWork } from "../work/finish-work";
 import { type WorkFacts } from "../work/work-facts";
 import { takesClass } from "./_utils/takes-class";
@@ -32,7 +33,7 @@ type Room = {
 
 /**
  * Whoever wasn't given it, or already had it, gets a round now. Not whoever has it from that same day: it's
- * the same class, sent again because its answer got lost.
+ * the same class, sent again because its answer got lost. They're held already, so two at once are one class too.
  */
 async function openRound({ db, giverId, personIds, taughtOn, training }: Room): Promise<void> {
   const trainingId = training.id;
@@ -153,6 +154,7 @@ export const recordTaught = defineTeamsChange({
       return refuse("notYet");
     }
 
+    await lockPeople(tx, { organizationId, personIds: ids });
     await openRound({ db, giverId: actor.personId, personIds: ids, taughtOn, training });
 
     const works = await db.teamsWork.findMany({

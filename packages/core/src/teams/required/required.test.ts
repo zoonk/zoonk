@@ -687,6 +687,20 @@ async function readLeft(world: TeamsWorld, trainingId: string) {
 }
 
 describe("a class in a room", () => {
+  it("is one class, with one record each, when it’s sent three times at once", async () => {
+    const world = await makeTeamsWorld();
+    const { db, people, refunds } = world;
+    const { trainingId } = refunds;
+    const personIds = [people.carla.id, people.elena.id];
+    const sent = { ...ROOM, personIds, trainingId };
+    const record = () => get(world, { capability: recordTaught, sent });
+    await Promise.all([record(), record(), record()]);
+    const of = { personId: { in: personIds }, trainingId };
+
+    await expect(db.teamsProof.count({ where: of })).resolves.toBe(2);
+    await expect(db.teamsWork.count({ where: of })).resolves.toBe(2);
+  });
+
   it("is recorded only where it gives something, and the page says so first", async () => {
     await writeOurTrainings(YORK, CALIFORNIA);
     const world = await makeTeamsWorld();
