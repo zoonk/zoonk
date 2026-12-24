@@ -25,6 +25,7 @@ async function readPerson({ params }: Pick<Props, "params">) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const [t, { seen }] = await Promise.all([getExtracted(), readPerson({ params })]);
+
   return {
     title: seen.status === "ready" ? seen.data.name : t({ id: "coworkers", message: "People" }),
   };
