@@ -2,6 +2,7 @@ import { type TeamsMessageKind } from "@zoonk/core/teams/messages/message-facts"
 import { getBillingPath } from "@zoonk/core/teams/money/billing-paths";
 import { getExtracted } from "next-intl/server";
 import { writeBill } from "./bill-words";
+import { writeCeiling } from "./ceiling-words";
 import { type MessageWords, type Written, present, writeDay, writeOpen } from "./message-parts";
 import { writeBuddy, writeFirstMonth, writeNewPeople } from "./month-words";
 import { writeAnswer, writeQuestion } from "./question-words";
@@ -99,6 +100,8 @@ export const MESSAGE_WRITERS: Writers = {
   bill: writeBill,
 
   buddy: writeBuddy,
+
+  ceiling: writeCeiling,
 
   dueSoon: async ({ company, facts: { dueOn, titles }, locale }) => {
     const t = await getExtracted({ locale });

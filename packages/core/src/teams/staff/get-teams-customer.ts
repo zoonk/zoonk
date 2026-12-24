@@ -7,6 +7,7 @@ import { pickContract } from "../../contracts/contract-needs";
 import { readHeldPlans } from "../../contracts/find-plans";
 import { SHOWN_CONTRACT_FIELDS, toShownContract } from "../../contracts/shown-contract";
 import { getStaffSessionUser } from "../../staff/_utils/staff-session";
+import { readShownCeiling } from "../money/_utils/read-ceiling";
 import { type TeamMonth, readTeamMonth } from "../money/_utils/read-team-month";
 import { getTeamsStage } from "./customer-row";
 import { countTeams, readCompanies } from "./teams-customers-db";
@@ -96,16 +97,19 @@ export async function getTeamsCustomer(id: string) {
     ...payments.map(({ saidById }) => saidById),
   ]);
 
-  const [names, plans, months] = await Promise.all([
+  const [names, plans, months, ceiling] = await Promise.all([
     prisma.user.findMany({
       select: { id: true, name: true },
       where: { id: { in: staffIds.filter((staffId) => staffId !== null) } },
     }),
     readHeldPlans({ organizationIds: [id], product: "teams" }),
     readUse(id, now),
+    readShownCeiling(prisma, { now, organizationId: id }),
   ]);
 
   return {
+    /** Ours, while it never paid a bill. */
+    ceiling,
     company: { address, color, country, id, logo: organization.logo, name: organization.name },
     contracts: contracts.map((contract) => ({
       ...toShownContract(contract, today),

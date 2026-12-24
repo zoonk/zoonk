@@ -63,6 +63,11 @@ ALTER TYPE "BrandChargeKind" ADD VALUE 'people';
 
 -- AlterEnum
 -- This migration adds more than one value to an enum.
+ALTER TYPE "BrandBillNoticeKind" ADD VALUE 'ceilingNear';
+ALTER TYPE "BrandBillNoticeKind" ADD VALUE 'ceilingReached';
+
+-- AlterEnum
+-- This migration adds more than one value to an enum.
 -- With PostgreSQL versions 11 and earlier, this is not possible
 -- in a single migration. This can be worked around by creating
 -- multiple migrations, each migration adding only one value to
@@ -231,6 +236,7 @@ CREATE TABLE "teams_companies" (
     "chats_on" BOOLEAN NOT NULL DEFAULT true,
     "help_on" BOOLEAN NOT NULL DEFAULT true,
     "ai_limit_micros" BIGINT,
+    "ai_ceiling_ended_at" TIMESTAMP(3),
     "currency" VARCHAR(3),
     "ai_proposes" BOOLEAN NOT NULL DEFAULT false,
     "ai_sees_names" BOOLEAN NOT NULL DEFAULT false,

@@ -27,7 +27,13 @@ function toOurCost({ aiCostUsd, currency, perDollar }: Month): string {
 }
 
 /** The same numbers as the company's own bill, beside what the ledger says its AI cost us. */
-export function MonthMoney({ month }: { month: Month }) {
+export function MonthMoney({
+  ceiling,
+  month,
+}: {
+  ceiling: TeamsCustomerDetail["ceiling"];
+  month: Month;
+}) {
   const { aiCostUsd, currency, people, perDollar, totalCents } = month;
   const left = totalCents - Math.round(aiCostUsd * CENTS * perDollar);
 
@@ -43,6 +49,11 @@ export function MonthMoney({ month }: { month: Month }) {
         <DetailField label="AI" mono>
           {formatMoney(month.ai.cents, currency)}
         </DetailField>
+        {ceiling && (
+          <DetailField label="Our ceiling on AI" mono>
+            {formatMoney(ceiling.ceilingCents, ceiling.currency)}
+          </DetailField>
+        )}
         <DetailField label="AI costs us" mono>
           {toOurCost(month)}
         </DetailField>

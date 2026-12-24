@@ -50,6 +50,7 @@ function useNotices(): (reason: string) => string {
     notReady: t("Somebody has to say that course is ready first."),
     notSigned: t("Your passkey didn’t confirm, so nothing changed. Try again."),
     openPoints: t("Something that course’s documents say is still open."),
+    paused: t("AI is paused until your first bill is paid."),
     unread: t("Open everything first."),
     unwritten: t("Some of its lessons aren’t written."),
   };

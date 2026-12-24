@@ -97,18 +97,30 @@ export function getLimitInDollars({
 
 type Spent = Pick<BrandPeriod, "reservedMicros" | "settledMicros" | "usdRate">;
 
-/** What the limit leaves for new work, the subscription included; null without a limit. */
-export function getRoom({
-  period,
-  terms: { fixedMicros, limitMicros },
-}: {
-  period: Spent;
-  terms: Pick<BillTerms, "fixedMicros" | "limitMicros">;
-}): bigint | null {
+type Room = { period: Spent; terms: Pick<BillTerms, "ceiling" | "fixedMicros" | "limitMicros"> };
+
+/** What the limit the company set leaves for new work, the subscription included; null without one. */
+export function getLimitRoom({ period, terms: { fixedMicros, limitMicros } }: Room): bigint | null {
   return limitMicros === null
     ? null
     : getLimitInDollars({ limitMicros, usdRate: period.usdRate }) -
         fixedMicros -
         period.settledMicros -
         period.reservedMicros;
+}
+
+/** The same of our own ceiling, over every month until the first bill is paid; null without one. */
+export function getCeilingRoom({ period, terms: { ceiling } }: Room): bigint | null {
+  return (
+    ceiling && ceiling.micros - ceiling.usedBefore - period.settledMicros - period.reservedMicros
+  );
+}
+
+/** What's left for new work, whichever ends first; null when nothing holds it. */
+export function getRoom(room: Room): bigint | null {
+  const [least = null, other = null] = [getLimitRoom(room), getCeilingRoom(room)].filter(
+    (left) => left !== null,
+  );
+
+  return least !== null && other !== null && other < least ? other : least;
 }

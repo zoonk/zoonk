@@ -32,6 +32,10 @@ export function useCourseRefusals() {
     notReady: t("Say it’s ready first."),
     openPoints: t("Something your document says is still open."),
     openQuestions: t("A question is still open."),
+    paused: t({
+      description: "A company used all the AI we let it use before it pays its first bill.",
+      message: "AI is paused until your first bill is paid.",
+    }),
     tooMany: t("That’s a lot for one day. Try again tomorrow."),
     unread: t("Open every lesson first."),
     unwritten: t("Some lessons are still being written."),

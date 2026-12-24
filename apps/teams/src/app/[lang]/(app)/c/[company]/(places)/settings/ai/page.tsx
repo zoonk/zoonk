@@ -1,3 +1,4 @@
+import { AiCeiling } from "@/components/billing/ai-ceiling";
 import { AiLines } from "@/components/billing/ai-lines";
 import { MonthTotal } from "@/components/billing/month-total";
 import { getAi } from "@/lib/billing";
@@ -26,6 +27,7 @@ async function AiCost({ params }: Pick<Props, "params">) {
   return (
     <div className="flex flex-col gap-8">
       <MonthTotal cents={ai.aiCents} currency={ai.currency} startsAt={ai.monthStartsAt} />
+      {ai.ceiling && <AiCeiling ceiling={ai.ceiling} />}
       <AiLines ai={ai} company={company} isOwner={role === "owns"} />
     </div>
   );

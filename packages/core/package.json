@@ -1276,6 +1276,7 @@
     "./teams/staff/get-teams-customer": "./src/teams/staff/get-teams-customer.ts",
     "./teams/staff/give-teams-plan": "./src/teams/staff/give-teams-plan.ts",
     "./teams/staff/list-teams-customers": "./src/teams/staff/list-teams-customers.ts",
+    "./teams/staff/lift-ai-ceiling": "./src/teams/staff/lift-ai-ceiling.ts",
     "./teams/staff/open-teams-company": "./src/teams/staff/open-teams-company.ts",
     "./teams/today/company-day": "./src/teams/today/company-day.ts",
     "./teams/today/do-it": "./src/teams/today/do-it.ts",

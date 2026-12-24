@@ -168,6 +168,7 @@
     "./explain/explain-ending": "./src/explain/explain-ending.tsx",
     "./explain/explain-waiting": "./src/explain/explain-waiting.tsx",
     "./feedback/content-feedback-provider": "./src/feedback/content-feedback-provider.tsx",
+    "./feedback/feedback-context": "./src/feedback/feedback-context.ts",
     "./feedback/feedback-form": "./src/feedback/feedback-form.tsx",
     "./feedback/report-problem-item": "./src/feedback/report-problem-item.tsx",
     "./focus-test/focus-test-actions": "./src/focus-test/focus-test-actions.ts",

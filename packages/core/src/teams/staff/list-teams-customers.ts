@@ -4,9 +4,11 @@ import { normalizeString } from "@zoonk/utils/string";
 import { io } from "next/cache";
 import { cache } from "react";
 import { getStaffSessionUser } from "../../staff/_utils/staff-session";
+import { readShownCeiling } from "../money/_utils/read-ceiling";
 import { readTeamMonth } from "../money/_utils/read-team-month";
 import { TEAMS_PLAN } from "../money/_utils/teams-plan";
 import {
+  type StoredTeamsCompany,
   type TeamsCustomer,
   compareTeamsCustomers,
   toTeamsCustomer,
@@ -17,7 +19,11 @@ import { countTeams, readCompanies } from "./teams-customers-db";
 export const TEAMS_VIEWS = ["todo", "all", "alone", "active", "ended"] as const;
 export type TeamsView = (typeof TEAMS_VIEWS)[number];
 
-async function readMonths(now: Date): Promise<Map<string, { cents: number; currency: string }>> {
+type Running = Pick<StoredTeamsCompany, "ceiling"> & {
+  month: NonNullable<StoredTeamsCompany["month"]>;
+};
+
+async function readMonths(now: Date): Promise<Map<string, Running>> {
   const running = await prisma.brandPeriod.findMany({
     where: {
       closedAt: null,
@@ -29,8 +35,17 @@ async function readMonths(now: Date): Promise<Map<string, { cents: number; curre
 
   const months = await Promise.all(
     running.map(async (period: BrandPeriod) => {
-      const { currency, totalCents } = await readTeamMonth(prisma, { now, period });
-      return [period.organizationId, { cents: totalCents, currency }] as const;
+      const { organizationId } = period;
+
+      const [{ currency, totalCents }, ceiling] = await Promise.all([
+        readTeamMonth(prisma, { now, period }),
+        readShownCeiling(prisma, { now, organizationId }),
+      ]);
+
+      return [
+        organizationId,
+        { ceiling: ceiling?.state ?? null, month: { cents: totalCents, currency } },
+      ] as const;
     }),
   );
 
@@ -69,12 +84,13 @@ const readCustomers = cache(async (): Promise<TeamsCustomer[]> => {
           toTeamsCustomer({
             card: cards.find(({ referenceId }) => referenceId === id),
             company: {
+              ceiling: months.get(id)?.ceiling ?? null,
               color,
               country,
               id,
               learned: counts.learned.get(id) ?? 0,
               logo: look.logo,
-              month: months.get(id) ?? null,
+              month: months.get(id)?.month ?? null,
               name: look.name,
               people: counts.people.get(id) ?? 0,
               timeZone,

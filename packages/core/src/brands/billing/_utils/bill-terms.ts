@@ -2,12 +2,15 @@ import "server-only";
 import { getBillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { type TransactionClient } from "@zoonk/db";
 import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
+import { type AiCeiling, readAiCeiling } from "../../../teams/money/_utils/ai-ceiling";
 import { listTeamsBillSettings } from "../../../teams/money/_utils/teams-bill-settings";
 import { CHAT_HOLD_MICROS, TEAMS_PLAN } from "../../../teams/money/_utils/teams-plan";
 import { NEW_LESSON_MICROS, SUBSCRIPTION_MICROS } from "./bill-amounts";
 import { COMPANY_PLAN } from "./company-plan";
 
 export type BillTerms = {
+  /** Ours, on a company that never paid a bill. Null for brands, whose first month is paid at checkout. */
+  ceiling: AiCeiling | null;
   /** Its country's, fixed by its first plan. */
   currency: string;
   /** What the plan costs before anything is used, in dollars. It counts toward the limit. */
@@ -22,6 +25,7 @@ export type BillTerms = {
 
 function toBrandTerms(limitMicros: bigint | null): BillTerms {
   return {
+    ceiling: null,
     currency: DEFAULT_CURRENCY,
     fixedMicros: SUBSCRIPTION_MICROS,
     limitMicros,
@@ -31,16 +35,14 @@ function toBrandTerms(limitMicros: bigint | null): BillTerms {
   };
 }
 
-function toTeamsTerms({
-  aiLimitMicros,
-  country,
-  currency,
-}: {
-  aiLimitMicros: bigint | null;
-  country: string;
-  currency: string | null;
-}): BillTerms {
+async function readTeamsTerms(
+  db: TransactionClient,
+  company: Awaited<ReturnType<typeof listTeamsBillSettings>>[number],
+): Promise<BillTerms> {
+  const { aiLimitMicros, country, currency } = company;
+
   return {
+    ceiling: await readAiCeiling(db, company),
     currency: currency ?? getBillCurrency(country),
     fixedMicros: 0n,
     limitMicros: aiLimitMicros,
@@ -65,13 +67,17 @@ export async function listBillTerms(
   ]);
 
   const limits = new Map(sites.map((site) => [site.organizationId, site.monthlyLimitMicros]));
-  const settings = new Map(teams.map((company) => [company.organizationId, company]));
+
+  const ofTeams = new Map(
+    await Promise.all(
+      teams.map(
+        async (company) => [company.organizationId, await readTeamsTerms(db, company)] as const,
+      ),
+    ),
+  );
 
   return new Map(
-    ids.map((id) => {
-      const team = settings.get(id);
-      return [id, team ? toTeamsTerms(team) : toBrandTerms(limits.get(id) ?? null)];
-    }),
+    ids.map((id) => [id, ofTeams.get(id) ?? toBrandTerms(limits.get(id) ?? null)] as const),
   );
 }
 

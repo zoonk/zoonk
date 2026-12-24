@@ -68,7 +68,7 @@ export async function writeBill({
       }),
       subject: t({
         description: "Email subject. {company} is a company's name.",
-        message: "{company} is using much more AI than last month",
+        message: "{company} is using a lot more AI",
         values: { company: company.name },
       }),
     },

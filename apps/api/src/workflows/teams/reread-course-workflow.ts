@@ -18,7 +18,7 @@ export async function rereadCourseWorkflow(course: PointCourse): Promise<void> {
   await waitForRunToken(`teams-course-reading:${course.courseId}`);
 
   const held = await repeatUntil({
-    done: ({ status }) => status !== "limitFull",
+    done: ({ status }) => status !== "limitFull" && status !== "paused",
     run: () => holdReadingStep({ ...course, requestId: workflowRunId }),
     times: MAX_ROOM_WAITS,
     wait: () => sleep(ROOM_WAIT),

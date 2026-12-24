@@ -21,7 +21,7 @@ export function TryButton({
 }) {
   const t = useExtracted();
   const { change, pending } = useChange();
-  const { limitFull } = useCourseRefusals();
+  const { limitFull, paused, tooMany } = useCourseRefusals();
   const router = useRouter();
 
   return (
@@ -34,6 +34,8 @@ export function TryButton({
           refusals: {
             full: limitFull,
             noPlan: t("Your company needs a plan to practice by chat."),
+            paused,
+            tooMany,
           },
         })
       }
