@@ -201,7 +201,7 @@ export function RegionPractice({
   const checked = phase === "checked";
   const positions = useRegionPositions();
   const format = useFormatNumber();
-  const editable = !preview && phase === "answering";
+  const editable = phase === "answering";
   const wrong = useWrongPart();
 
   const {
