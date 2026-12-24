@@ -57,7 +57,7 @@ export async function letGoAheadAction(
 export async function handInOnPaperAction(
   input: Unchecked<{ assignmentId: string; enrollmentId: string }>,
 ): Promise<boolean> {
-  const sent = handInFor.input.safeParse({ ...input, file: null });
+  const sent = handInFor.input.safeParse({ ...input, ending: null });
   const answer = sent.success ? await changeSchool(handInFor, sent.data) : null;
   return answer?.status === "ready";
 }

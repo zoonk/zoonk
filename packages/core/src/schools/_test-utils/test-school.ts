@@ -120,7 +120,6 @@ export async function makeTestSchool({ more = [] }: { more?: readonly Name[] } =
         answers: rows.map(({ choices, questionId, right }, index) => ({
           choice: wrong.includes(index) ? ((right ?? 0) + 1) % choices : right,
           id: randomUUID(),
-          picture: null,
           questionId,
         })),
         assignmentId,

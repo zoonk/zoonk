@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { forbidAi } from "@zoonk/testing/forbid-ai";
+import sharp from "sharp";
 import { beforeEach, describe, expect, it } from "vitest";
+import { keepBlobStoreInMemory } from "../../_test-utils/blob-uploads";
 import {
   ANA,
   BO,
@@ -15,6 +17,7 @@ import { askSchool, changeSchool } from "../access/run-school-capability";
 import { getTestRoom } from "../room/get-room";
 import { saveRoom } from "../room/save-room";
 import { listMyWork } from "../student/list-my-work";
+import { storeSheet } from "../work/store-work-file";
 import { changeTest } from "./draft-test";
 import { giveTest } from "./give-test";
 import { rereadSheet, saveSheet } from "./save-sheet";
@@ -110,6 +113,42 @@ describe("a test on paper", () => {
 
     await expect(school.scoreOf(assignmentId, ANA)).resolves.toMatchObject({ got: 1, of: 3 });
     await expect(knows()).resolves.not.toMatchObject({ stability: before?.stability });
+  });
+
+  it("keeps what was written on a sheet once, however often a phone sends it, and nothing of one refused", async () => {
+    const blobs = keepBlobStoreInMemory();
+    const assignmentId = await school.give();
+    const sheet = await school.fill(assignmentId, ANA);
+    const [first] = sheet.answers;
+
+    const bytes = await sharp({ create: { background: "#fff", channels: 3, height: 9, width: 60 } })
+      .webp()
+      .toBuffer();
+
+    const pictures = new Map([[first?.questionId ?? "", { bytes, name: "answer.webp" }]]);
+
+    await expect(
+      storeSheet({ pictures, sheet: { ...sheet, enrollmentId: school.enrollmentId(DEE) } }),
+    ).resolves.toMatchObject({ reason: "notInClass" });
+
+    expect([...blobs.keys()]).toStrictEqual([]);
+
+    await expect(storeSheet({ pictures, sheet })).resolves.toMatchObject({ data: { isNew: true } });
+
+    await expect(storeSheet({ pictures, sheet })).resolves.toMatchObject({
+      data: { isNew: false },
+    });
+
+    // Read again by another phone, whose own pictures nobody needs.
+    const again = await school.fill(assignmentId, ANA);
+    await ready(storeSheet({ pictures, sheet: again }));
+
+    const work = await school.within((db) =>
+      db.work.findFirstOrThrow({ where: { assignmentId, state: "handedIn" } }),
+    );
+
+    expect([...blobs.keys()]).toStrictEqual(work.fileUrls);
+    expect(work.fileUrls).toHaveLength(1);
   });
 
   it("takes no sheet of another class, another test or a name that isn't in the class", async () => {

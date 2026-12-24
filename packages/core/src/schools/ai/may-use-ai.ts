@@ -1,10 +1,22 @@
 import "server-only";
+import { checkOpen } from "../access/check-open";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
 import { limitAiHelp } from "../places/ai-help";
+import { type AiHelp, type Grade } from "../places/place-schema";
 import { yearRulesSchema } from "../places/year-schema";
 import { type AiTool } from "../schools/school-settings";
 import { isAiToolOn } from "./ai-tools";
+
+/**
+ * What a child does with a model is the child's own use, and what a teacher does with one is the teacher's.
+ * Help in a lesson, reading aloud to it and turning a photo of their page into words are the child's
+ * (`mayUseAi`). The first read of a text already handed in and drafts of comments are the teacher's
+ * (`mayTeacherUseAi`).
+ */
+export const STUDENT_TOOLS = ["handwriting", "readAloud"] as const satisfies readonly AiTool[];
+export type StudentTool = (typeof STUDENT_TOOLS)[number];
+export type TeacherTool = Exclude<AiTool, StudentTool | "messages" | "plansAndTests">;
 
 /** `SchoolConsent.purpose` for a family's word on AI. */
 export const AI_CONSENT = "ai";
@@ -55,38 +67,67 @@ async function findGrade({ db, enrollmentId, school }: Asked) {
 }
 
 /**
- * Whether a teacher may have a model read this student's work or results, with one of the tools the school
- * turned on. What the country limits is a student's own use, and the family's no counts here too.
+ * Whether a teacher may have a model read this student's work or results, asked at the moment it would: the
+ * school's plan, the tool's switch, a year that's open and the family's no. What a place limits by grade is a
+ * student's own use, and never this.
  */
 export async function mayTeacherUseAi({
   tool,
   ...asked
-}: Asked & { tool: Exclude<AiTool, "messages" | "plansAndTests"> }): Promise<boolean> {
-  const found = isAiToolOn(asked.school.settings, tool) ? await findGrade(asked) : null;
+}: Asked & { tool: TeacherTool }): Promise<boolean> {
+  const { school } = asked;
+  const work = { action: "change", area: "work", audiences: ["staff"] } as const;
+  const isOn = checkOpen(school, work) === "open" && isAiToolOn(school.settings, tool);
+  const found = isOn ? await findGrade(asked) : null;
   return found !== null && !(await familySaidNo(asked.db, found.personId));
+}
+
+type Rules = Pick<SchoolFacts, "place" | "settings">;
+
+/** What the school chose for a grade, never past what its place allows today. */
+function getHelp({ grade, school }: { grade: Grade; school: Rules }): AiHelp {
+  const asked = school.settings.ai[grade.key];
+  return asked ? limitAiHelp({ asked, code: school.place, grade }).help : "off";
+}
+
+/** Whether anyone in these grades could use a tool of theirs, at some moment. For what a teacher is offered to give. */
+export function isToolForGrades({
+  grades,
+  school,
+  tool,
+}: {
+  grades: readonly Grade[];
+  school: Rules;
+  tool: StudentTool;
+}): boolean {
+  return (
+    isAiToolOn(school.settings, tool) &&
+    grades.some((grade) => getHelp({ grade, school }) !== "off")
+  );
 }
 
 /**
  * Whether a model may hear about this student right now. Decided from what's saved and from today's law,
  * never from what a caller says: off unless the school turned it on for the grade and its year is open, never past what the
  * place allows, not at all once the family said no, and for "with the teacher" only while one has the class
- * open.
+ * open. A `tool` of theirs has to be on besides.
  */
 export async function mayUseAi({
   db,
   enrollmentId,
   now,
   school,
-}: Asked & { now: Date }): Promise<boolean> {
-  const found = await findGrade({ db, enrollmentId, school });
-  const asked = found && school.settings.ai[found.grade.key];
+  tool,
+}: Asked & { now: Date; tool?: StudentTool }): Promise<boolean> {
+  const isOn = !tool || isAiToolOn(school.settings, tool);
+  const found = isOn ? await findGrade({ db, enrollmentId, school }) : null;
 
-  if (!found || !asked) {
+  if (!found) {
     return false;
   }
 
   const { classId, grade, personId } = found;
-  const { help } = limitAiHelp({ asked, code: school.place, grade });
+  const help = getHelp({ grade, school });
 
   if (help === "off" || (await familySaidNo(db, personId))) {
     return false;

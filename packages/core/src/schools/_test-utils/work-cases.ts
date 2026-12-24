@@ -15,7 +15,10 @@ const ANSWERS = ["counselor", "principal"] as const satisfies readonly Persona[]
 
 /** Work given, done and checked. Most are asked about the world's lesson, which refuses what isn't for one. */
 export const WORK_CASES: Partial<Record<string, CapabilityCase>> = {
-  addWorkFile: { ...OWN, input: ({ given: { assignmentId } }) => ({ assignmentId, file: null }) },
+  addWorkFile: {
+    ...OWN,
+    input: ({ given: { assignmentId } }) => ({ assignmentId, ending: "webp" }),
+  },
   answerPractice: {
     ...OWN,
     input: ({ given: { workId } }) => ({
@@ -78,8 +81,8 @@ export const WORK_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: LEADS,
     input: ({ enrollmentId, given: { assignmentId } }) => ({
       assignmentId,
+      ending: null,
       enrollmentId,
-      file: null,
     }),
   },
   keepDraft: { ...OWN, input: ({ given: { assignmentId } }) => ({ assignmentId, text: "So far" }) },
@@ -138,11 +141,6 @@ export const WORK_CASES: Partial<Record<string, CapabilityCase>> = {
     can: [...SEES_WORK, "student"],
     canElsewhere: LEADS,
     input: ({ given: { workId } }) => ({ name: "photo.webp", workId }),
-  },
-  seeWorkFolder: {
-    can: [...SEES_WORK, "student"],
-    canElsewhere: LEADS,
-    input: ({ given: { assignmentId } }) => ({ assignmentId }),
   },
   startPractice: { ...OWN, input: ({ given: { assignmentId } }) => ({ assignmentId }) },
   takeBackHandIn: { ...OWN, input: ({ given: { workId } }) => ({ workId }) },

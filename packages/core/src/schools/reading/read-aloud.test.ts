@@ -36,10 +36,15 @@ function inSchool<T>(run: Parameters<typeof workInSchool<T>>[1]) {
   return workInSchool(world.home.schoolId, run);
 }
 
-async function setTools(aiTools: object) {
+/** The tool's switch, and what the class's grade may do with AI. */
+async function setTools(aiTools: object, help = "on") {
   const where = { id: world.home.schoolId };
   const { settings } = await prisma.school.findUniqueOrThrow({ where });
-  await prisma.school.update({ data: { settings: { ...(settings as object), aiTools } }, where });
+
+  await prisma.school.update({
+    data: { settings: { ...(settings as object), ai: { "6": help }, aiTools } },
+    where,
+  });
 }
 
 function ready<Data>(answer: { status: string }): Data {
@@ -334,6 +339,23 @@ describe("reading aloud", () => {
     expect(done).toMatchObject({ isDone: true, result: { pace: null } });
 
     await inSchool(({ db }) => db.schoolConsent.deleteMany({ where: { personId } }));
+  });
+
+  it("is neither given nor heard in a grade the school left off", async () => {
+    await setTools({ readAloud: true });
+    const { assignmentId, workId } = await begin();
+    await setTools({ readAloud: true }, "off");
+
+    await expect(giveText()).resolves.toMatchObject({ reason: "notThere", status: "refused" });
+
+    const seen = ready<object>(await asStudent(() => askSchool(seeReadAloud, { assignmentId })));
+
+    expect(seen).toMatchObject({ canListen: false });
+
+    await say(workId, 0);
+
+    expect(transcribeSpeech).not.toHaveBeenCalled();
+    expect(exits).toStrictEqual([]);
   });
 
   it("has no way to store a sound: nothing in this folder can write a file", () => {

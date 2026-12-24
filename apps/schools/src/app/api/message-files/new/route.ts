@@ -20,6 +20,6 @@ export const POST = appPostRoute("newMessageFileRoute", async (request) => {
   return storeSentFile({
     deliveryId: message.id,
     schoolId: message.schoolId,
-    upload: { bytes: new Uint8Array(await file.arrayBuffer()), name: file.name, type: file.type },
+    upload: { bytes: new Uint8Array(await file.arrayBuffer()), name: file.name },
   });
 });

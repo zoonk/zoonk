@@ -2,11 +2,9 @@ import "server-only";
 import { STUDENT_TRANSCRIBER } from "@zoonk/ai/_utils/ai-exit";
 import { transcribeSpeech } from "@zoonk/ai/tasks/language/transcribe-speech";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
-import { safeAsync, withoutPayload } from "@zoonk/utils/error";
-import { reportFailure } from "@zoonk/utils/logger";
 import { runSchoolCapability } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
-import { askForTeacher } from "../ai/ask-about-student";
+import { askAboutStudent } from "../ai/ask-about-student";
 import { toJson } from "../work/to-json";
 import { followReading, listTextWords } from "./follow-reading";
 import { type PieceOfVoice, measurePiece } from "./piece-of-voice";
@@ -91,7 +89,7 @@ export async function hearPiece({
     return { status: "notThere" };
   }
 
-  const { enrollmentId, language, schoolId, text } = reading;
+  const { language, schoolId, text } = reading;
   const work = { schoolId, workId };
   const claimed = await claimPiece({ ...work, number, piece });
 
@@ -103,28 +101,20 @@ export async function hearPiece({
     return { at: claimed.place.at, status: "heard" };
   }
 
-  const { data, error } = await safeAsync(() =>
-    askForTeacher({
-      ask: () =>
-        transcribeSpeech({
-          analytics: { contentScope: "personal" },
-          audio,
-          language,
-          model: STUDENT_TRANSCRIBER,
-        }),
-      enrollmentId,
-      schoolId,
-      tool: "readAloud",
-    }),
-  );
+  // Null when it wasn't heard, whatever the reason, and then the reading gets no number.
+  const said = await askAboutStudent({
+    ask: () =>
+      transcribeSpeech({
+        analytics: { contentScope: "personal" },
+        audio,
+        language,
+        model: STUDENT_TRANSCRIBER,
+      }),
+    tool: "readAloud",
+    workId,
+  });
 
-  if (error) {
-    reportFailure("A piece of a reading aloud wasn't heard, so it gets no number", {
-      error: withoutPayload(error),
-    });
-  }
-
-  const heard = data?.data.text ?? null;
+  const heard = said?.data.text ?? null;
   const words = listTextWords(text);
 
   const saved = await changePlace(work, (place) => {

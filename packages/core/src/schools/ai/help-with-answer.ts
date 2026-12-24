@@ -1,6 +1,7 @@
 import "server-only";
 import { explainWrongAnswer } from "@zoonk/ai/tasks/grading/explain-wrong-answer";
 import { type WorkAnswer } from "@zoonk/db";
+import { safeAsync } from "@zoonk/utils/error";
 import { toCheckResult } from "../../lesson-player/_utils/check-results";
 import { gradeLessonAnswer } from "../../lesson-player/_utils/grade-lesson-answer";
 import { getStepQuestion } from "../../lesson-player/_utils/step-question";
@@ -11,14 +12,17 @@ import { workInSchool } from "../access/work-in-school";
 import { loadScreen } from "../work/answer-lesson";
 import { holdWork } from "../work/hold-work";
 import { readLessonAnswer } from "../work/lesson-answers";
+import { openWords, sealWords } from "../work/own-words";
 import { decideAnswer } from "../work/record-answers";
 import { readSavedAnswer } from "../work/saved-answer";
 import { toJson } from "../work/to-json";
 import { askAboutStudent } from "./ask-about-student";
-import { watchWords } from "./watch-words";
+import { listNamesAround, takeNamesOut } from "./names-around";
+import { oweWatch, watchWords } from "./watch-words";
 
 type Question = { stepId: string; workId: string };
 type Help = "explanation" | "verdict";
+type Claimed = { names: string[]; row: WorkAnswer };
 
 async function patchAnswer(
   db: SchoolsDb,
@@ -36,9 +40,9 @@ async function claimHelp({
   schoolId,
   stepId,
   workId,
-}: Question & { help: Help; schoolId: string }): Promise<WorkAnswer | null> {
+}: Question & { help: Help; schoolId: string }): Promise<Claimed | null> {
   return workInSchool(schoolId, async ({ db }) => {
-    await holdWork(db, workId);
+    const held = await holdWork(db, workId);
 
     const answer = await db.workAnswer.findFirst({
       orderBy: { round: "desc" },
@@ -47,17 +51,43 @@ async function claimHelp({
 
     const { modelAskedAt } = answer ? readSavedAnswer(answer.answer) : {};
 
-    if (!answer || modelAskedAt?.[help]) {
+    if (!held || !answer || modelAskedAt?.[help]) {
       return null;
     }
 
+    const now = new Date();
+
     await patchAnswer(db, {
       answer,
-      patch: { modelAskedAt: { ...modelAskedAt, [help]: new Date().toISOString() } },
+      patch: { modelAskedAt: { ...modelAskedAt, [help]: now.toISOString() } },
     });
 
-    return answer;
+    if (help === "verdict" && answer.words) {
+      await oweWatch(db, { isLookedAtNow: true, now, rowId: answer.id });
+    }
+
+    return { names: await listNamesAround(db, held.work.enrollmentId), row: answer };
   });
+}
+
+/**
+ * Their answer with nobody's name in it. A name the question or its own answer uses is the question's, such as
+ * an Ava who shares her apples, and stays, or a right answer would read as a wrong one.
+ */
+function readNamelessAnswer({
+  names,
+  row,
+  step,
+}: Claimed & { step: Parameters<typeof getStepQuestion>[0] }) {
+  const asked = `${getStepQuestion(step) ?? ""} ${getStepSampleAnswer(step) ?? ""}`.toLowerCase();
+
+  const { putBack, texts } = takeNamesOut(
+    row.words ? openWords(row.words) : [],
+    names.filter((name) => !asked.includes(name.toLowerCase())),
+  );
+
+  const words = row.words && sealWords(texts);
+  return { answer: readLessonAnswer({ ...row, words }).answer, putBack };
 }
 
 /**
@@ -70,29 +100,36 @@ export function readWaitingAnswer({
 }: Question): Promise<LessonStepCheckResult | null> {
   return askAboutStudent({
     ask: async ({ schoolId }) => {
-      const [row, screen] = await Promise.all([
+      const [claimed, screen] = await Promise.all([
         claimHelp({ help: "verdict", schoolId, stepId, workId }),
         loadScreen(stepId),
       ]);
 
-      const { answer } = row ? readLessonAnswer(row) : { answer: null };
-
-      if (!row || !answer || !screen || !("step" in screen.loaded)) {
+      if (!claimed || !screen || !("step" in screen.loaded)) {
         return null;
       }
 
+      const { row } = claimed;
       const { step } = screen.loaded;
+      const { answer, putBack } = readNamelessAnswer({ ...claimed, step });
 
-      const [verdict] = await Promise.all([
-        gradeLessonAnswer({ answer, lesson: screen.row.lesson, step, useModel: true }),
-        watchWords({
-          personId: row.personId,
-          question: getStepQuestion(step) ?? "",
-          schoolId,
-          words: row.words,
-          writtenIn: { answerId: row.id },
-        }),
+      if (!answer) {
+        return null;
+      }
+
+      // One that fails doesn't cut the other short.
+      const [read] = await Promise.all([
+        safeAsync(() =>
+          gradeLessonAnswer({ answer, lesson: screen.row.lesson, step, useModel: true }),
+        ),
+        watchWords({ rowId: row.id, schoolId, tries: 0 }),
       ]);
+
+      if (read.error) {
+        throw read.error;
+      }
+
+      const verdict = putBack(read.data);
 
       if (!verdict?.checked) {
         return null;
@@ -134,7 +171,7 @@ export function readWaitingAnswer({
 export async function explainGivenAnswer({ stepId, workId }: Question): Promise<string | null> {
   return askAboutStudent({
     ask: async ({ schoolId }) => {
-      const [row, screen] = await Promise.all([
+      const [claimed, screen] = await Promise.all([
         claimHelp({ help: "explanation", schoolId, stepId, workId }),
         loadScreen(stepId),
       ]);
@@ -143,14 +180,15 @@ export async function explainGivenAnswer({ stepId, workId }: Question): Promise<
         return null;
       }
 
-      if (!row) {
+      if (!claimed) {
         return readExplanation({ schoolId, stepId, workId });
       }
 
-      const { answer } = readLessonAnswer(row);
+      const { row } = claimed;
       const { picked } = readSavedAnswer(row.answer);
       const { lesson } = screen.row;
       const { step } = screen.loaded;
+      const { answer, putBack } = readNamelessAnswer({ ...claimed, step });
 
       const { data } = await explainWrongAnswer({
         analytics: { contentScope: "personal" },
@@ -162,13 +200,17 @@ export async function explainGivenAnswer({ stepId, workId }: Question): Promise<
         targetLanguage: lesson.targetLanguage,
       });
 
-      await workInSchool(schoolId, async ({ db }) => {
-        await holdWork(db, workId);
-        const current = await db.workAnswer.findUniqueOrThrow({ where: { id: row.id } });
-        await patchAnswer(db, { answer: current, patch: { explanation: data.explanation } });
-      });
+      const explanation = putBack(data.explanation);
 
-      return data.explanation;
+      if (explanation) {
+        await workInSchool(schoolId, async ({ db }) => {
+          await holdWork(db, workId);
+          const current = await db.workAnswer.findUniqueOrThrow({ where: { id: row.id } });
+          await patchAnswer(db, { answer: current, patch: { explanation } });
+        });
+      }
+
+      return explanation;
     },
     workId,
   });

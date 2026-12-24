@@ -6,7 +6,7 @@ import { readPracticeSkill } from "../../library/items/practice-bank";
 import { readCurrentLessonVersion } from "../../library/lessons/lesson-versions";
 import { isSharedLesson } from "../../library/lessons/read-lesson-stage";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
-import { isAiToolOn } from "../ai/ai-tools";
+import { isToolForGrades } from "../ai/may-use-ai";
 import { toInstant } from "../day/school-time";
 import { readReadingText } from "../reading/reading-texts";
 import { MOST_POINTS, rubricPointSchema } from "../writing/rubric-point";
@@ -167,11 +167,15 @@ export const giveWork = defineSchoolChange({
       return refuse("notThere");
     }
 
-    if (loaded.kind === "readAloud" && !isAiToolOn(school.settings, "readAloud")) {
+    const given = await readClassToGive({ classId, db, now, school });
+
+    const isOffered =
+      loaded.kind !== "readAloud" ||
+      isToolForGrades({ grades: given.grades, school, tool: "readAloud" });
+
+    if (!isOffered) {
       return refuse("notThere");
     }
-
-    const given = await readClassToGive({ classId, db, now, school });
 
     if (!given.isYearOpen) {
       return refuse("yearClosed");

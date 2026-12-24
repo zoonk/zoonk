@@ -1048,6 +1048,7 @@
     "./schools/access/work-in-school": "./src/schools/access/work-in-school.ts",
     "./schools/ai/ai-settings": "./src/schools/ai/ai-settings.ts",
     "./schools/ai/help-with-answer": "./src/schools/ai/help-with-answer.ts",
+    "./schools/ai/watch-words": "./src/schools/ai/watch-words.ts",
     "./schools/attendance/get-attendance": "./src/schools/attendance/get-attendance.ts",
     "./schools/attendance/see-roll": "./src/schools/attendance/see-roll.ts",
     "./schools/attendance/take-attendance": "./src/schools/attendance/take-attendance.ts",

@@ -5,7 +5,7 @@ import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { answerQuestions } from "../work/answer-questions";
 import { getQuestionPoints, gradeQuestion } from "../work/grade-question";
-import { checkFile, getWorkFileName, storedFileSchema } from "../work/hand-in-task";
+import { getWorkFileName, getWorkFolder } from "../work/hand-in-task";
 import { readShownAnswer } from "../work/question-answer";
 import { rereadAnswer } from "../work/record-answers";
 import { type ReadTest, holdTest } from "./hold-test";
@@ -26,8 +26,8 @@ const saveSheetInput = z.strictObject({
         choice: choiceSchema.nullable(),
         /** Made on the phone, so sending it twice saves it once. */
         id: uuidSchema(),
-        /** What they wrote in a box, cut out of the page and stored first. Null when the box is empty. */
-        picture: storedFileSchema.nullable(),
+        /** They wrote in its box, and the phone cut it out of the page. */
+        picture: z.boolean().default(false),
         questionId: uuidSchema(),
       }),
     )
@@ -105,6 +105,8 @@ export const saveSheet = defineSchoolChange({
   output: z.object({
     /** False when this sheet had been read before. */
     isNew: z.boolean(),
+    /** Where the pictures sent with it go. A sheet sent again names the same ones, so none is lost or left over. */
+    pictures: z.array(z.string()),
   }),
   run: async (
     { actor, db, now, school, target },
@@ -127,6 +129,8 @@ export const saveSheet = defineSchoolChange({
     });
 
     const readAt = new Date(at);
+    const folder = getWorkFolder({ assignmentId, schoolId: school.id });
+    const toPicture = (id: string) => `${folder}/${id}.webp`;
 
     const recorded = await answerQuestions({
       answers: answers.map(({ choice, id, picture, questionId }) => ({
@@ -136,7 +140,7 @@ export const saveSheet = defineSchoolChange({
         submissionId: id,
         via: "sheet" as const,
         work,
-        ...(picture && { picture: getWorkFileName(checkFile({ assignmentId, file: picture })) }),
+        ...(picture && { picture: getWorkFileName(toPicture(id)) }),
       })),
       assignmentId,
       db,
@@ -144,7 +148,7 @@ export const saveSheet = defineSchoolChange({
     });
 
     const fresh = answers.filter((_, index) => recorded[index]?.status === "recorded");
-    const files = fresh.flatMap(({ picture }) => (picture ? [picture.pathname] : []));
+    const files = fresh.flatMap(({ id, picture }) => (picture ? [toPicture(id)] : []));
 
     if (files.length > 0) {
       await db.work.update({
@@ -156,7 +160,13 @@ export const saveSheet = defineSchoolChange({
     return {
       after: { answers: fresh.length, enrollmentId, sheet: number },
       before: null,
-      output: { isNew: fresh.length > 0 },
+      output: {
+        isNew: fresh.length > 0,
+        pictures: answers
+          .filter(({ picture }) => picture)
+          .map(({ id }) => toPicture(id))
+          .filter((pathname) => [...work.fileUrls, ...files].includes(pathname)),
+      },
     };
   },
   target: ({ assignmentId }) => ({ assignment: assignmentId }),

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { type AiExit, watchAiExits } from "@zoonk/ai/ai-lock";
 import { explainWrongAnswer } from "@zoonk/ai/tasks/grading/explain-wrong-answer";
 import { gradeTypedAnswer } from "@zoonk/ai/tasks/grading/grade-typed-answer";
+import { checkStudentDanger } from "@zoonk/ai/tasks/schools/student-danger";
 import { prisma } from "@zoonk/db";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import {
@@ -24,9 +25,11 @@ import { startLesson } from "../work/play-lesson";
 import { checkStudentAnswer, finishStudentLesson, getStudentLesson } from "../work/student-lesson";
 import { explainGivenAnswer, readWaitingAnswer } from "./help-with-answer";
 import { AI_CONSENT } from "./may-use-ai";
+import { watchWords } from "./watch-words";
 
 vi.mock("@zoonk/ai/tasks/grading/grade-typed-answer", { spy: true });
 vi.mock("@zoonk/ai/tasks/grading/explain-wrong-answer", { spy: true });
+vi.mock("@zoonk/ai/tasks/schools/student-danger", { spy: true });
 
 const exits: AiExit[] = [];
 const WORDS = "a fog that says maybe";
@@ -282,6 +285,61 @@ describe("a model hearing about a student", () => {
     await expect(
       inSchool(({ db }) => db.workAnswer.findMany({ where: { questionKey: typedId } })),
     ).resolves.toMatchObject([{ markedById: null, verdict: "right" }]);
+  });
+
+  it("sends an answer with nobody's name in it, to whoever grades it and whoever looks for danger", async () => {
+    await setHelp("on");
+    vi.mocked(gradeTypedAnswer).mockClear();
+    vi.mocked(checkStudentDanger).mockClear();
+
+    vi.mocked(gradeTypedAnswer).mockImplementationOnce(async ({ answer: said }) =>
+      typedGrade({ feedback: `Right, ${said.split(" ")[0]}.`, isCorrect: true, score: 1 }),
+    );
+
+    const { typedId, workId } = await openLesson();
+
+    // Whoever it's about comes back in what the student reads.
+    await expect(
+      answer({ stepId: typedId, workId }, { kind: "typedAnswer", text: "ben says it's a fog" }),
+    ).resolves.toMatchObject({ result: { feedback: "Right, ben.", isCorrect: true } });
+
+    for (const task of [gradeTypedAnswer, checkStudentDanger]) {
+      const sent = JSON.stringify(vi.mocked(task).mock.calls);
+
+      expect(sent).toContain("a fog");
+      expect(sent).not.toMatch(/\bben\b/iu);
+    }
+  });
+
+  it("gives an answer back to the teacher when nobody could look for danger in it", async () => {
+    await setHelp("on");
+
+    vi.mocked(gradeTypedAnswer).mockResolvedValueOnce(
+      typedGrade({ feedback: "Yes.", isCorrect: true, score: 1 }),
+    );
+
+    vi.mocked(checkStudentDanger).mockRejectedValueOnce(new Error("Bad gateway"));
+    const { typedId, workId } = await openLesson();
+
+    await answer({ stepId: typedId, workId }, { kind: "typedAnswer", text: WORDS });
+
+    const read = () =>
+      inSchool(({ db }) =>
+        db.workAnswer.findFirstOrThrow({ where: { questionKey: typedId, workId } }),
+      );
+
+    const saved = await read();
+    const rowId = saved?.id ?? "";
+    const { schoolId } = world.home;
+
+    expect(saved?.verdict).toBe("right");
+    await expect(prisma.schoolDue.count({ where: { rowId } })).resolves.toBe(1);
+
+    vi.mocked(checkStudentDanger).mockRejectedValueOnce(new Error("Bad gateway"));
+    await watchWords({ rowId, schoolId, tries: 5 });
+
+    await expect(read()).resolves.toMatchObject({ markedById: null, verdict: "waiting" });
+    await expect(prisma.schoolDue.count({ where: { rowId } })).resolves.toBe(0);
   });
 
   it("is asked nothing about what code can judge, even when it may be", async () => {

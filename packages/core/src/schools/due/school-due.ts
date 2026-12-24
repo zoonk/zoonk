@@ -26,6 +26,8 @@ type SchoolDueKind =
   | "tellAbsence"
   /** A student who needs a person, to tell whoever the school named. */
   | "tellHelpers"
+  /** Words a model read, for another to look for a student who needs a person. */
+  | "watchWords"
   /** A class's subject took a course nobody has written. */
   | "writeCourse";
 

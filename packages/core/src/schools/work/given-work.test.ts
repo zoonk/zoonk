@@ -18,7 +18,6 @@ import { getToGive } from "./get-to-give";
 import { giveWork, takeBackWork } from "./give-work";
 import { addWorkFile, handIn, keepDraft, takeBackHandIn } from "./hand-in";
 import { handInFor } from "./hand-in-for";
-import { signWorkFile } from "./hand-in-task";
 import { answerGivenLesson, startLesson } from "./play-lesson";
 import { answerPractice, finishPractice, seePractice, startPractice } from "./practice";
 import { getPracticeToGive } from "./practice-to-give";
@@ -182,15 +181,9 @@ describe("work a teacher gives", () => {
       asAva(() => changeSchool(handIn, { assignmentId, text: " " })),
     ).resolves.toStrictEqual({ reason: "empty", status: "refused" });
 
-    const pathname = `schools/x/work/${assignmentId}/page.webp`;
-    const file = { pathname, proof: signWorkFile({ assignmentId, pathname }) };
-    await ready(asAva(() => changeSchool(addWorkFile, { assignmentId, file })));
-
-    const forged = { pathname: "schools/x/work/other/page.webp", proof: file.proof };
-
-    await expect(
-      asAva(() => changeSchool(addWorkFile, { assignmentId, file: forged })),
-    ).resolves.toStrictEqual({ reason: "notOurs", status: "refused" });
+    const {
+      files: [page],
+    } = await ready(asAva(() => changeSchool(addWorkFile, { assignmentId, ending: "webp" })));
 
     const { workId } = await ready(
       asAva(() => changeSchool(handIn, { assignmentId, text: "The one in the dark is pale." })),
@@ -202,9 +195,7 @@ describe("work a teacher gives", () => {
 
     await expect(
       asTeacher(() => ready(askSchool(seeToCheck, { assignmentId }))),
-    ).resolves.toMatchObject({
-      items: [{ files: [{ kind: "photo", name: "page.webp" }], text: "It went pale.", workId }],
-    });
+    ).resolves.toMatchObject({ items: [{ files: [page], text: "It went pale.", workId }] });
 
     await ready(
       asTeacher(() => changeSchool(checkWork, { result: "again", words: "And why?", workId })),
@@ -221,10 +212,10 @@ describe("work a teacher gives", () => {
 
     await expect(stateOf(assignmentId)).resolves.toMatchObject({ isDone: false });
 
-    await ready(asAva(() => changeSchool(addWorkFile, { assignmentId, file: null })));
+    await ready(asAva(() => changeSchool(keepDraft, { assignmentId, text: "It went pale." })));
 
     await expect(asAva(() => ready(askSchool(seeHandIn, { assignmentId })))).resolves.toMatchObject(
-      { files: [{ name: "page.webp" }], text: "It went pale." },
+      { files: [page], text: "It went pale." },
     );
 
     // The teacher can't call the first try done once there's another.
@@ -238,7 +229,7 @@ describe("work a teacher gives", () => {
     const { enrollmentId } = world.home;
 
     await ready(
-      asTeacher(() => changeSchool(handInFor, { assignmentId, enrollmentId, file: null })),
+      asTeacher(() => changeSchool(handInFor, { assignmentId, ending: null, enrollmentId })),
     );
 
     await expect(
@@ -249,8 +240,8 @@ describe("work a teacher gives", () => {
       asTeacher(() =>
         changeSchool(handInFor, {
           assignmentId,
+          ending: null,
           enrollmentId: world.homeElsewhere.enrollmentId,
-          file: null,
         }),
       ),
     ).resolves.toStrictEqual({ reason: "notTheirs", status: "refused" });

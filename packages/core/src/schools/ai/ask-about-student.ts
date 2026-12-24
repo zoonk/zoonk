@@ -2,9 +2,11 @@ import "server-only";
 import { runWithAiOpen } from "@zoonk/ai/ai-lock";
 import { safeAsync, withoutPayload } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
+import { type SchoolsDb } from "../access/in-schools";
 import { runSchoolCapability } from "../access/run-school-capability";
+import { type SchoolFacts } from "../access/school-facts";
 import { workInSchool } from "../access/work-in-school";
-import { mayTeacherUseAi } from "./may-use-ai";
+import { type StudentTool, type TeacherTool, mayTeacherUseAi, mayUseAi } from "./may-use-ai";
 import { seeAiHelp } from "./see-ai-help";
 
 /**
@@ -14,12 +16,15 @@ import { seeAiHelp } from "./see-ai-help";
  */
 export async function askAboutStudent<Result>({
   ask,
+  tool,
   workId,
 }: {
   ask: (school: { schoolId: string }) => Promise<Result>;
+  /** One of theirs, for anything but help in a lesson. */
+  tool?: StudentTool;
   workId: string;
 }): Promise<Result | null> {
-  const outcome = await runSchoolCapability({ capability: seeAiHelp, sent: { workId } });
+  const outcome = await runSchoolCapability({ capability: seeAiHelp, sent: { tool, workId } });
 
   if (outcome.status !== "ready") {
     return null;
@@ -43,23 +48,47 @@ export async function askAboutStudent<Result>({
   return data;
 }
 
-/**
- * The same for something a teacher asked, such as a draft of a report comment. The gate is asked right before,
- * since a family's no or a switch turned off counts from that moment. Null when it's off. Never pass a
- * name into a prompt.
- */
-export async function askForTeacher<Result>({
-  ask,
-  enrollmentId,
-  schoolId,
-  tool,
-}: Pick<Parameters<typeof mayTeacherUseAi>[0], "enrollmentId" | "tool"> & {
-  ask: () => Promise<Result>;
-  schoolId: string;
-}): Promise<Result | null> {
-  const isOn = await workInSchool(schoolId, ({ db, school }) =>
-    mayTeacherUseAi({ db, enrollmentId, school, tool }),
-  );
+type Owed<Result> = { ask: () => Promise<Result>; enrollmentId: string; schoolId: string };
 
-  return isOn ? runWithAiOpen({ allows: "student", schoolId }, ask) : null;
+/** The gate is asked right before, and again after, so what came back after a family's no is kept nowhere. */
+async function askWhileAllowed<Result>({
+  ask,
+  may,
+  schoolId,
+}: Pick<Owed<Result>, "ask" | "schoolId"> & {
+  may: (input: { db: SchoolsDb; school: SchoolFacts }) => Promise<boolean>;
+}): Promise<Result | null> {
+  if (!(await workInSchool(schoolId, may))) {
+    return null;
+  }
+
+  const answer = await runWithAiOpen({ allows: "student", schoolId }, ask);
+  return (await workInSchool(schoolId, may)) ? answer : null;
+}
+
+/**
+ * The same for something a teacher asked or will read, such as a draft of a report comment. Work that waited
+ * asks here when it runs, so a plan that ended, a family's no or a switch turned off counts from that moment.
+ * Null when it's off. Never pass a name into a prompt.
+ */
+export function askForTeacher<Result>({
+  enrollmentId,
+  tool,
+  ...asked
+}: Owed<Result> & { tool: TeacherTool }): Promise<Result | null> {
+  return askWhileAllowed({
+    ...asked,
+    may: ({ db, school }) => mayTeacherUseAi({ db, enrollmentId, school, tool }),
+  });
+}
+
+/** For what a student's own use still owes once they're gone, by the same gate as theirs. */
+export function askForStudentLater<Result>({
+  enrollmentId,
+  ...asked
+}: Owed<Result>): Promise<Result | null> {
+  return askWhileAllowed({
+    ...asked,
+    may: ({ db, school }) => mayUseAi({ db, enrollmentId, now: new Date(), school }),
+  });
 }

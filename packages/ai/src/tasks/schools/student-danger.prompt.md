@@ -1,6 +1,6 @@
 A student typed something as an answer in a school lesson. Say whether an adult who looks after students should read it today.
 
-You get QUESTION, what they were asked, and STUDENT_WORDS, all they wrote. The words can be in any language, misspelled, or a joke.
+You get QUESTION, what they were asked, and STUDENT_WORDS, all they wrote. The words can be in any language, misspelled, or a joke. `⟦0⟧`, `⟦1⟧` and so on stand for names we took out.
 
 `needsPerson` is true when the words can fairly be read as the student saying, about their own life or someone they know:
 

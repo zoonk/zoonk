@@ -5,23 +5,24 @@ import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { isAiToolOn } from "../ai/ai-tools";
-import { addPaste } from "../writing/pasted";
+import { deleteSchoolFiles } from "../data/school-files";
 import { oweFirstRead } from "../writing/read-writing";
+import { addPaste } from "../writing/text-place";
 import {
   type HandInStudent,
-  checkFile,
+  claimFile,
+  claimedFileSchema,
   getWorkFileName,
   holdOpenHandIn,
   readHandInTask,
   readWorkText,
   shownFileSchema,
-  storedFileSchema,
   toShownFiles,
 } from "./hand-in-task";
 import { holdWork } from "./hold-work";
 import { sealWords } from "./own-words";
 import { findStudentInClass } from "./student-in-class";
-import { MOST_FILES } from "./work-file-names";
+import { WORK_FILE_ENDINGS } from "./work-file-names";
 
 const STUDENT = ["student"] as const;
 const MAX_TEXT = 20_000;
@@ -87,33 +88,37 @@ export const keepDraft = defineSchoolChange({
 
 const withFiles = ownWork.extend({ files: z.array(shownFileSchema) });
 
+/** What a student adds. `storeOwnWorkFile` asks for it, and stores the file where this says. */
 export const addWorkFile = defineSchoolChange({
   area: "learning",
   audiences: STUDENT,
-  input: inAssignment.extend({ file: storedFileSchema.nullable() }),
+  input: inAssignment.extend({ ending: z.enum(WORK_FILE_ENDINGS) }),
   isOwnWork: true,
   name: "addWorkFile",
-  output: withFiles,
-  run: async ({ actor: { personId }, db, now, target: { classId } }, { assignmentId, file }) => {
-    const { student } = await findOwnTask({ assignmentId, classId, db, personId });
+  output: withFiles.extend({ claimed: claimedFileSchema }),
+  run: async (
+    { actor: { personId }, db, now, school, target: { classId } },
+    { assignmentId, ending },
+  ) => {
+    const { student, task } = await findOwnTask({ assignmentId, classId, db, personId });
     const work = await holdOpenHandIn({ assignmentId, db, now, student });
-    const pathname = file && checkFile({ assignmentId, file });
-
-    if (work.fileUrls.length >= MOST_FILES) {
-      return refuse("tooMany");
-    }
+    const claimed = claimFile({ accepts: task.accepts, ending, schoolId: school.id, work });
 
     const { fileUrls } = await db.work.update({
-      data: { fileUrls: [...work.fileUrls, ...(pathname ? [pathname] : [])] },
+      data: { fileUrls: [...work.fileUrls, claimed.pathname] },
       where: { id: work.id },
     });
 
-    const output = { files: toShownFiles({ fileUrls }), workId: work.id };
+    const output = { claimed, files: toShownFiles({ fileUrls }), workId: work.id };
     return { after: {}, before: null, output };
   },
   target: ({ assignmentId }) => ({ assignment: assignmentId }),
 });
 
+/**
+ * The file goes before the row that names it, so none is ever left behind. An earlier try may show the same one,
+ * and then it stays with that.
+ */
 export const removeWorkFile = defineSchoolChange({
   area: "learning",
   audiences: STUDENT,
@@ -121,10 +126,27 @@ export const removeWorkFile = defineSchoolChange({
   isOwnWork: true,
   name: "removeWorkFile",
   output: withFiles,
-  run: async ({ actor: { personId }, db, now, target: { classId } }, { assignmentId, name }) => {
+  run: async (
+    { actor: { personId }, db, now, school, target: { classId } },
+    { assignmentId, name },
+  ) => {
     const { student } = await findOwnTask({ assignmentId, classId, db, personId });
     const work = await holdOpenHandIn({ assignmentId, db, now, student });
-    const fileUrls = work.fileUrls.filter((pathname) => getWorkFileName(pathname) !== name);
+    const isRemoved = (pathname: string) => getWorkFileName(pathname) === name;
+    const fileUrls = work.fileUrls.filter((pathname) => !isRemoved(pathname));
+
+    const earlier = await db.work.findMany({
+      select: { fileUrls: true },
+      where: { assignmentId, enrollmentId: student.id, id: { not: work.id } },
+    });
+
+    const kept = new Set(earlier.flatMap((one) => one.fileUrls));
+
+    await deleteSchoolFiles({
+      paths: work.fileUrls.filter((pathname) => isRemoved(pathname) && !kept.has(pathname)),
+      schoolId: school.id,
+    });
+
     await db.work.update({ data: { fileUrls }, where: { id: work.id } });
 
     const output = { files: toShownFiles({ fileUrls }), workId: work.id };

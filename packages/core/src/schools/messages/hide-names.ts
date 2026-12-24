@@ -86,6 +86,15 @@ export function showNames(text: string, { names, text: hidden }: HiddenText): st
     : null;
 }
 
+/** The names back in words that use some of the marks. Null when they use one that was never there. */
+export function showSomeNames(text: string, names: readonly string[]): string | null {
+  const used = [...text.matchAll(PLACEHOLDER)].map(({ groups }) => Number(groups?.index));
+
+  return used.every((index) => index < names.length)
+    ? text.replaceAll(PLACEHOLDER, (_, index: string) => names[Number(index)] ?? "")
+    : null;
+}
+
 /** For a voice of ours, which says "your child" instead. */
 export function readNamesAs(text: string, yourChild: string): string {
   return text.replaceAll(PLACEHOLDER, yourChild);

@@ -33,10 +33,9 @@ const KEPT_FROM_THE_PUBLIC: Record<string, string> = {
   "library/sources/upload-blob.ts": "always private",
   "mind-maps/_utils/save-mind-map-image.ts": "private when the chapter has a reader",
   "schools/data/deletion-log.ts": "always private: ids of what a school deleted",
-  "schools/messages/store-answer-file.ts": "always private: what a family sent a school",
   "schools/messages/voice-message.ts": "always private: a school's words to one family",
   "schools/schools/change-crest.ts": "the school's own crest, and nobody in it",
-  "schools/work/store-work-file.ts": "always private: what a student handed in",
+  "schools/work/keep-file.ts": "always private: what a student handed in or a family sent",
   "spoken-takes/share-disputed-take.ts": "always private",
   "staff/missing-audio.ts": "words of the shared language library, recorded by staff",
 };

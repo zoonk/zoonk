@@ -107,7 +107,7 @@ import { TEST_CAPABILITIES } from "./tests/test-capabilities";
 import { checkAnswer, checkWork, letGoAhead, seeToCheck } from "./work/check-work";
 import { giveWork, takeBackWork } from "./work/give-work";
 import { addWorkFile, handIn, keepDraft, removeWorkFile, takeBackHandIn } from "./work/hand-in";
-import { handInFor, seeWorkFile, seeWorkFolder } from "./work/hand-in-for";
+import { handInFor, seeWorkFile } from "./work/hand-in-for";
 import {
   answerGivenLesson,
   finishLesson,
@@ -298,7 +298,6 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   seeToCheck,
   seeToGive,
   seeWorkFile,
-  seeWorkFolder,
   startPractice,
   takeBackHandIn,
   takeBackWork,

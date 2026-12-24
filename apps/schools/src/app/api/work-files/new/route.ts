@@ -14,11 +14,7 @@ export const POST = appPostRoute("newWorkFileRoute", async (request) => {
     return { status: "invalid" };
   }
 
-  const upload = {
-    bytes: new Uint8Array(await file.arrayBuffer()),
-    name: file.name,
-    type: file.type,
-  };
+  const upload = { bytes: new Uint8Array(await file.arrayBuffer()), name: file.name };
 
   return isUuid(enrollmentId)
     ? storeWorkFileFor({ assignmentId, enrollmentId, upload })

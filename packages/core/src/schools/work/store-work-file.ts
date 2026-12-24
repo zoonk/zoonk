@@ -1,91 +1,54 @@
 import "server-only";
-import { randomUUID } from "node:crypto";
-import { put } from "@vercel/blob";
-import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
-import { type z } from "zod";
 import { type OwnFile } from "../../files/read-own-file";
-import { optimizeImage } from "../../images/optimize-image";
 import {
   changeSchool,
   mayChangeSchool,
   runSchoolCapability,
 } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
+import { workInSchool } from "../access/work-in-school";
 import { openStoredFile } from "../messages/store-answer-file";
-import { rereadSheet } from "../tests/save-sheet";
+import { type SaveSheet, saveSheet } from "../tests/save-sheet";
 import { addWorkFile } from "./hand-in";
-import { handInFor, seeWorkFile, seeWorkFolder } from "./hand-in-for";
-import { signWorkFile } from "./hand-in-task";
-import { MAX_WORK_FILE_BYTES, getWorkFileType, pickEnding } from "./work-file-names";
+import { handInFor, seeWorkFile } from "./hand-in-for";
+import { type ShownWorkFile, getWorkFileName } from "./hand-in-task";
+import { type Unusable, type Upload, putFile, readUpload } from "./keep-file";
 
-/** Small handwriting stays readable. */
-const PHOTO_EDGE = 2400;
-const MAX_PIXELS = 50_000_000;
+type WithFiles = { files: ShownWorkFile[]; workId: string };
+type Claimed = { pathname: string; schoolId: string };
 
-type Upload = { bytes: Uint8Array; name: string; type: string };
-type Unusable = { status: "tooBig" | "unreadable" };
-
-/** A photo is drawn again, which drops where and when it was taken. */
-async function toKept({
-  bytes,
-  name,
-  type,
-}: Upload): Promise<Unusable | { body: Buffer; ending: string; status: "ready" }> {
-  if (bytes.byteLength > MAX_WORK_FILE_BYTES) {
-    return { status: "tooBig" };
-  }
-
-  if (type.startsWith("image/")) {
-    const { data } = await optimizeImage({
-      image: bytes,
-      limitInputPixels: MAX_PIXELS,
-      maxEdge: PHOTO_EDGE,
-    });
-
-    return data ? { body: data, ending: "webp", status: "ready" } : { status: "unreadable" };
-  }
-
-  const ending = bytes.byteLength > 0 ? pickEnding({ name, type }) : null;
-  return ending ? { body: Buffer.from(bytes), ending, status: "ready" } : { status: "unreadable" };
+/** Takes back the name of a file that never got stored. */
+async function unclaimFile({ pathname, schoolId, workId }: Claimed & { workId: string }) {
+  await workInSchool(
+    schoolId,
+    ({ db }) => db.$executeRaw`
+      UPDATE works SET file_urls = array_remove(file_urls, ${pathname}) WHERE id = ${workId}::uuid`,
+  );
 }
 
-/** Under the school's own folder and the work's, and private: only `readWorkFile` opens it. */
-async function keepFile({
-  assignmentId,
-  upload,
-}: {
-  assignmentId: string;
-  upload: Upload;
-}): Promise<Unusable | { file: { pathname: string; proof: string }; status: "kept" }> {
-  const [home, kept] = await Promise.all([
-    runSchoolCapability({ capability: seeWorkFolder, sent: { assignmentId } }),
-    toKept(upload),
-  ]);
-
-  if (kept.status !== "ready") {
-    return kept;
+/** Stores a file where the change that took it says. What was refused is never stored. */
+async function storeClaimed(
+  answer: SchoolAnswer<WithFiles & { claimed: Claimed | null }>,
+  body: Buffer,
+): Promise<SchoolAnswer<WithFiles>> {
+  if (answer.status !== "ready") {
+    return answer;
   }
 
-  if (home.status !== "ready") {
-    return { status: "unreadable" };
+  const { claimed, files, workId } = answer.data;
+
+  if (claimed) {
+    try {
+      await putFile(claimed.pathname, body);
+    } catch (error) {
+      await unclaimFile({ ...claimed, workId });
+      throw error;
+    }
   }
 
-  const { folder } = seeWorkFolder.output.parse(home.data);
-  const pathname = `${folder}/${randomUUID()}.${kept.ending}`;
-
-  await put(pathname, kept.body, {
-    access: "private",
-    addRandomSuffix: false,
-    contentType: getWorkFileType(pathname) ?? undefined,
-    ...getPrivateBlobStore(),
-  });
-
-  return { file: { pathname, proof: signWorkFile({ assignmentId, pathname }) }, status: "kept" };
+  return { ...answer, data: { files, workId } };
 }
 
-type WithFiles = z.output<typeof addWorkFile.output>;
-
-/** Nothing is stored for someone who couldn't hand it in. */
 export async function storeOwnWorkFile({
   assignmentId,
   upload,
@@ -93,16 +56,20 @@ export async function storeOwnWorkFile({
   assignmentId: string;
   upload: Upload;
 }): Promise<SchoolAnswer<WithFiles> | Unusable> {
-  const allowed = await mayChangeSchool(addWorkFile, { assignmentId, file: null });
+  // Whoever has no way in costs us no picture to draw.
+  const allowed = await mayChangeSchool(addWorkFile, { assignmentId, ending: "webp" });
 
   if (allowed.status !== "ready") {
     return allowed;
   }
 
-  const kept = await keepFile({ assignmentId, upload });
+  const kept = await readUpload(upload);
 
-  return kept.status === "kept"
-    ? changeSchool(addWorkFile, { assignmentId, file: kept.file })
+  return kept.status === "ready"
+    ? storeClaimed(
+        await changeSchool(addWorkFile, { assignmentId, ending: kept.ending }),
+        kept.body,
+      )
     : kept;
 }
 
@@ -117,39 +84,75 @@ export async function storeWorkFileFor({
   upload: Upload;
 }): Promise<SchoolAnswer<WithFiles> | Unusable> {
   const given = { assignmentId, enrollmentId };
-  const allowed = await mayChangeSchool(handInFor, { ...given, file: null });
+  const allowed = await mayChangeSchool(handInFor, { ...given, ending: "webp" });
 
   if (allowed.status !== "ready") {
     return allowed;
   }
 
-  const kept = await keepFile({ assignmentId, upload });
-  return kept.status === "kept" ? changeSchool(handInFor, { ...given, file: kept.file }) : kept;
+  const kept = await readUpload(upload);
+
+  return kept.status === "ready"
+    ? storeClaimed(await changeSchool(handInFor, { ...given, ending: kept.ending }), kept.body)
+    : kept;
 }
 
-/** What a student wrote in one box of a paper test, cut out of the page. The test's answer names it afterwards. */
-export async function storeSheetPicture({
-  assignmentId,
-  enrollmentId,
-  upload,
+/**
+ * A sheet a phone read, with what the student wrote in its boxes, cut out of the page. The sheet is saved first
+ * and names its pictures. A phone that got no answer sends all of it again, and they land in the same places.
+ */
+export async function storeSheet({
+  pictures,
+  sheet,
 }: {
-  assignmentId: string;
-  enrollmentId: string;
-  upload: Upload;
-}): Promise<SchoolAnswer<{ file: { pathname: string; proof: string } }> | Unusable> {
-  const allowed = await mayChangeSchool(rereadSheet, {
-    assignmentId,
-    choice: null,
-    enrollmentId,
-    questionId: assignmentId,
-  });
+  /** By question. */
+  pictures: ReadonlyMap<string, Upload>;
+  sheet: SaveSheet;
+}): Promise<SchoolAnswer<{ isNew: boolean }> | Unusable> {
+  const allowed = await mayChangeSchool(saveSheet, sheet);
 
   if (allowed.status !== "ready") {
     return allowed;
   }
 
-  const kept = await keepFile({ assignmentId, upload });
-  return kept.status === "kept" ? { data: { file: kept.file }, status: "ready" } : kept;
+  const drawn = await Promise.all(
+    sheet.answers.map(async ({ id, questionId }) => {
+      const upload = pictures.get(questionId);
+      return { id, kept: upload ? await readUpload(upload) : null };
+    }),
+  );
+
+  const bodies = new Map<string, Buffer>();
+
+  for (const { id, kept } of drawn) {
+    if (kept && (kept.status !== "ready" || kept.ending !== "webp")) {
+      return kept.status === "tooBig" ? kept : { status: "unreadable" };
+    }
+
+    if (kept) {
+      bodies.set(`${id}.webp`, kept.body);
+    }
+  }
+
+  const answers = sheet.answers.map((answer) => ({
+    ...answer,
+    picture: bodies.has(`${answer.id}.webp`),
+  }));
+
+  const saved = await changeSchool(saveSheet, { ...sheet, answers });
+
+  if (saved.status !== "ready") {
+    return saved;
+  }
+
+  await Promise.all(
+    saved.data.pictures.map(async (pathname) => {
+      const body = bodies.get(getWorkFileName(pathname));
+      return body && putFile(pathname, body);
+    }),
+  );
+
+  return { ...saved, data: { isNew: saved.data.isNew } };
 }
 
 /** The file itself, for whoever may read this student's work now. */

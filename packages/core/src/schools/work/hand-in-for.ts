@@ -3,16 +3,16 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
 import {
-  checkFile,
+  claimFile,
+  claimedFileSchema,
   getWorkFileName,
   holdOpenHandIn,
   readHandInTask,
   shownFileSchema,
-  storedFileSchema,
   toShownFiles,
 } from "./hand-in-task";
 import { holdWork } from "./hold-work";
-import { MOST_FILES } from "./work-file-names";
+import { WORK_FILE_ENDINGS } from "./work-file-names";
 
 const inAssignment = z.strictObject({ assignmentId: uuidSchema() });
 
@@ -23,13 +23,20 @@ const inAssignment = z.strictObject({ assignmentId: uuidSchema() });
 export const handInFor = defineSchoolChange({
   alsoChanges: ["learning"],
   area: "work",
-  input: inAssignment.extend({ enrollmentId: uuidSchema(), file: storedFileSchema.nullable() }),
+  /** `ending` for a photo `storeWorkFileFor` is about to store. Null when there's only the paper. */
+  input: inAssignment.extend({
+    ending: z.enum(WORK_FILE_ENDINGS).nullable(),
+    enrollmentId: uuidSchema(),
+  }),
   name: "handInFor",
-  output: z.object({ files: z.array(shownFileSchema), workId: uuidSchema() }),
-  run: async ({ db, now, target }, { assignmentId, enrollmentId, file }) => {
+  output: z.object({
+    claimed: claimedFileSchema.nullable(),
+    files: z.array(shownFileSchema),
+    workId: uuidSchema(),
+  }),
+  run: async ({ db, now, school, target }, { assignmentId, ending, enrollmentId }) => {
     const enrollment = await db.enrollment.findUnique({ where: { id: enrollmentId } });
     const task = await readHandInTask(db, assignmentId);
-    const pathname = file && checkFile({ assignmentId, file });
 
     const { enrollmentIds } = await db.assignment.findUniqueOrThrow({
       where: { id: assignmentId },
@@ -49,13 +56,13 @@ export const handInFor = defineSchoolChange({
     const held = waiting && (await holdWork(db, waiting.id));
     const work = held?.work ?? (await holdOpenHandIn({ assignmentId, db, now, student }));
 
-    if (work.fileUrls.length >= MOST_FILES) {
-      return refuse("tooMany");
-    }
+    // A page on paper is a photo, whatever a student with a device was asked to hand in.
+    const accepts = [...task.accepts, "photo" as const];
+    const claimed = ending && claimFile({ accepts, ending, schoolId: school.id, work });
 
     const { fileUrls } = await db.work.update({
       data: {
-        fileUrls: [...work.fileUrls, ...(pathname ? [pathname] : [])],
+        fileUrls: [...work.fileUrls, ...(claimed ? [claimed.pathname] : [])],
         finishedAt: now,
         state: "handedIn",
       },
@@ -65,7 +72,7 @@ export const handInFor = defineSchoolChange({
     return {
       after: { enrollmentId, files: fileUrls.length, state: "handedIn" },
       before: { enrollmentId, files: work.fileUrls.length, state: work.state },
-      output: { files: toShownFiles({ fileUrls }), workId: work.id },
+      output: { claimed, files: toShownFiles({ fileUrls }), workId: work.id },
     };
   },
   target: ({ assignmentId }) => ({ assignment: assignmentId }),
@@ -83,17 +90,4 @@ export const seeWorkFile = defineSchoolRead({
     return { pathname: fileUrls.find((one) => getWorkFileName(one) === name) ?? null };
   },
   target: ({ workId }) => ({ work: workId }),
-});
-
-/** Whose folder a file for this work goes in. */
-export const seeWorkFolder = defineSchoolRead({
-  area: "work",
-  audiences: ["staff", "student"],
-  input: inAssignment,
-  name: "seeWorkFolder",
-  output: z.object({ folder: z.string() }),
-  run: async ({ school }, { assignmentId }) => ({
-    folder: `schools/${school.id}/work/${assignmentId}`,
-  }),
-  target: ({ assignmentId }) => ({ assignment: assignmentId }),
 });

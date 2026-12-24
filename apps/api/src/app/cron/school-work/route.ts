@@ -3,6 +3,7 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { schoolAsksWorkflow } from "@/workflows/schools/school-asks-workflow";
 import { schoolMessagesWorkflow } from "@/workflows/schools/school-messages-workflow";
 import { schoolWritingWorkflow } from "@/workflows/schools/school-writing-workflow";
+import { hasWordsToWatch } from "@zoonk/core/schools/ai/watch-words";
 import { hasDueMessages } from "@zoonk/core/schools/messages/run-due-messages";
 import { hasHelpersToTell } from "@zoonk/core/schools/safety/tell-helpers";
 import { hasWritingToRead } from "@zoonk/core/schools/writing/read-writing";
@@ -12,7 +13,7 @@ import { start } from "workflow/api";
 /**
  * Only Vercel's scheduler can call this: its schedule trigger in `vercel.json` gives it no public URL. Each
  * minute it finds whom to tell next (the next person after a school's minutes ran out, a message nobody
- * opened) and whatever a failed start left waiting, a text to read included. Nothing starts when nobody waits.
+ * opened) and whatever a failed start left waiting, a text to read and words to look at included. Nothing starts when nobody waits.
  */
 async function startWhatIsDue(request: Request) {
   if (!request.headers.get("ce-id")) {
@@ -21,11 +22,14 @@ async function startWhatIsDue(request: Request) {
 
   const now = new Date();
 
-  const [asks, messages, writing] = await Promise.all([
+  const [asks, messages, texts, words] = await Promise.all([
     hasHelpersToTell(now),
     hasDueMessages(now),
     hasWritingToRead(now),
+    hasWordsToWatch(now),
   ]);
+
+  const writing = texts || words;
 
   await Promise.all([
     asks && start(schoolAsksWorkflow, []),

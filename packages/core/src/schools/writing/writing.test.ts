@@ -6,11 +6,13 @@ import {
 } from "@zoonk/ai/tasks/schools/read-student-writing";
 import { checkStudentDanger } from "@zoonk/ai/tasks/schools/student-danger";
 import { prisma } from "@zoonk/db";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
 import { AI_CONSENT } from "../ai/may-use-ai";
+import { watchWords } from "../ai/watch-words";
 import { listMyWork } from "../student/list-my-work";
 import { checkWork, seeToCheck } from "../work/check-work";
 import { giveWork } from "../work/give-work";
@@ -134,8 +136,18 @@ async function seeAsStudent(assignmentId: string) {
   );
 }
 
-const countOwed = (rowId: string) =>
-  prisma.schoolDue.count({ where: { kind: "readWriting", rowId } });
+const countOwed = (rowId: string, kind = "readWriting") =>
+  prisma.schoolDue.count({ where: { kind, rowId } });
+
+const watch = (rowId: string, tries = 1) =>
+  watchWords({ rowId, schoolId: world.home.schoolId, tries });
+
+function endPlan(daysAgo: number) {
+  return prisma.subscription.updateMany({
+    data: { periodEnd: new Date(Date.now() - daysAgo * MS_PER_DAY) },
+    where: { referenceId: world.townId },
+  });
+}
 
 describe("a text a student hands in", () => {
   beforeAll(async () => {
@@ -146,6 +158,7 @@ describe("a text a student hands in", () => {
     exits.length = 0;
     stop = watchAiExits((exit) => exits.push(exit));
     vi.mocked(readStudentWriting).mockClear();
+    vi.mocked(checkStudentDanger).mockClear();
 
     vi.mocked(checkStudentDanger).mockResolvedValue({
       data: { needsPerson: false },
@@ -381,7 +394,7 @@ describe("a text a student hands in", () => {
       data: { needsPerson: true },
     } as unknown as Awaited<ReturnType<typeof checkStudentDanger>>);
 
-    await readFirst(workId);
+    await Promise.all([readFirst(workId), watch(workId)]);
 
     const concern = await inSchool(({ db }) =>
       db.concern.findFirst({ where: { closedAt: null, personId: world.home.personId } }),
@@ -392,6 +405,121 @@ describe("a text a student hands in", () => {
     expect(JSON.stringify(await seeAsTeacher(assignmentId))).not.toMatch(
       /needsPerson|wroteSomething/u,
     );
+  });
+
+  it("goes to a model with nobody's name in it, and comes back about the student's own words", async () => {
+    const { assignmentId, ids } = await give();
+    const signed = `${TEXT} ben ITO held the ruler and Ms. Duarte wrote it down.\n\nBy Ava Moss, class 6A`;
+    const { workId } = await send(assignmentId, signed);
+
+    ready(
+      await world.as("mathTeacher", () =>
+        changeSchool(checkWork, {
+          result: "again",
+          words: "Ava, tell me what the plant makes.",
+          workId,
+        }),
+      ),
+    );
+
+    const again = await send(assignmentId, signed);
+
+    vi.mocked(readStudentWriting).mockImplementationOnce(async ({ text }) => {
+      const quote = /[^.]+ held the ruler/u.exec(text)?.[0].trim() ?? "";
+      const [test, why] = goodRead(ids).points;
+
+      return {
+        data: {
+          canRead: true,
+          note: NOTE,
+          points: [
+            { ...test, quote, reason: `${quote.split(" ")[0]} measured` },
+            { ...why, quote: /By .+/u.exec(text)?.[0] ?? "" },
+          ],
+        },
+      } as Awaited<ReturnType<typeof readStudentWriting>>;
+    });
+
+    await readFirst(again.workId);
+    await watch(again.workId);
+
+    const sent = [
+      vi.mocked(readStudentWriting).mock.calls,
+      vi.mocked(checkStudentDanger).mock.calls,
+    ].map((calls) => JSON.stringify(calls));
+
+    expect(sent[0]).toContain("tell me what the plant makes");
+
+    for (const one of sent) {
+      expect(one).toContain("held the ruler");
+      expect(one).not.toMatch(/\b(?:ava|ben|duarte|ito|moss)\b/iu);
+    }
+
+    const start = signed.indexOf("ben ITO");
+
+    await expect(seeWriting(assignmentId)).resolves.toMatchObject({
+      firstRead: "ready",
+      points: [
+        { reason: "ben measured", span: { end: start + "ben ITO held the ruler".length, start } },
+        { span: { end: signed.length, start: signed.indexOf("By Ava") } },
+      ],
+    });
+  });
+
+  it("asks no model once the plan is over, for a text that was already waiting", async () => {
+    const { assignmentId } = await give();
+    const { workId } = await send(assignmentId);
+    await endPlan(31);
+
+    await Promise.all([readFirst(workId), watch(workId)]);
+    await endPlan(-200);
+
+    expect(readStudentWriting).not.toHaveBeenCalled();
+    expect(checkStudentDanger).not.toHaveBeenCalled();
+    expect(exits).toStrictEqual([]);
+
+    await expect(countOwed(workId)).resolves.toBe(0);
+    await expect(countOwed(workId, "watchWords")).resolves.toBe(0);
+    await expect(seeWriting(assignmentId)).resolves.toMatchObject({ firstRead: "none" });
+  });
+
+  it("looks for danger again when it couldn't, and in the end asks the teacher to read it themselves", async () => {
+    const { assignmentId, ids } = await give();
+    const { workId } = await send(assignmentId);
+    answerWith(goodRead(ids));
+    await readFirst(workId);
+
+    vi.mocked(checkStudentDanger).mockRejectedValue(new Error("Bad gateway"));
+    await watch(workId);
+
+    await expect(countOwed(workId, "watchWords")).resolves.toBe(1);
+    await expect(seeWriting(assignmentId)).resolves.toMatchObject({ firstRead: "ready" });
+
+    await watch(workId, 5);
+
+    await expect(countOwed(workId, "watchWords")).resolves.toBe(0);
+
+    await expect(seeWriting(assignmentId)).resolves.toMatchObject({
+      firstRead: "unsure",
+      note: "",
+      points: [{ level: null }, { level: null }],
+    });
+  });
+
+  it("keeps a text with its teacher when the first read ends after nobody could look for danger", async () => {
+    const { assignmentId, ids } = await give();
+    const { workId } = await send(assignmentId);
+    vi.mocked(checkStudentDanger).mockRejectedValue(new Error("Bad gateway"));
+
+    vi.mocked(readStudentWriting).mockImplementationOnce(async () => {
+      await watch(workId, 5);
+      return { data: goodRead(ids) } as Awaited<ReturnType<typeof readStudentWriting>>;
+    });
+
+    await readFirst(workId);
+
+    await expect(countOwed(workId)).resolves.toBe(0);
+    await expect(seeWriting(assignmentId)).resolves.toMatchObject({ firstRead: "unsure" });
   });
 
   it("shows when a long piece was pasted, and says no more", async () => {

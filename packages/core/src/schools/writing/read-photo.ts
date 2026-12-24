@@ -1,16 +1,17 @@
 import "server-only";
 import { readHandwriting } from "@zoonk/ai/tasks/schools/read-handwriting";
-import { safeAsync, withoutPayload } from "@zoonk/utils/error";
-import { reportFailure } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { runSchoolCapability } from "../access/run-school-capability";
-import { askForTeacher } from "../ai/ask-about-student";
+import { workInSchool } from "../access/work-in-school";
+import { askAboutStudent } from "../ai/ask-about-student";
 import { readAssignmentContent } from "../work/assignment-content";
 import { getWorkFileName } from "../work/hand-in-task";
+import { holdWork } from "../work/hold-work";
 import { readStoredPhoto } from "../work/store-work-file";
 import { getWorkFileKind } from "../work/work-file-names";
+import { addPhotoRead } from "./text-place";
 
 /** A page of theirs that may become text: one photo of a try that's still open. */
 export const seePhotoToRead = defineSchoolRead({
@@ -19,12 +20,7 @@ export const seePhotoToRead = defineSchoolRead({
   input: z.strictObject({ name: z.string(), workId: uuidSchema() }),
   name: "seePhotoToRead",
   output: z
-    .object({
-      enrollmentId: uuidSchema(),
-      language: z.string(),
-      pathname: z.string(),
-      schoolId: uuidSchema(),
-    })
+    .object({ language: z.string(), pathname: z.string(), schoolId: uuidSchema() })
     .nullable(),
   run: async ({ db, school }, { name, workId }) => {
     const work = await db.work.findUniqueOrThrow({ where: { id: workId } });
@@ -41,16 +37,51 @@ export const seePhotoToRead = defineSchoolRead({
 
     const { language } = readAssignmentContent({ content, kind });
 
-    return getWorkFileKind(name) === "photo"
-      ? { enrollmentId: work.enrollmentId, language, pathname, schoolId: school.id }
-      : null;
+    return getWorkFileKind(name) === "photo" ? { language, pathname, schoolId: school.id } : null;
   },
   target: ({ workId }) => ({ work: workId }),
 });
 
+/** Takes the one reading a photo gets, before anyone is asked for it. A new photo is another one. */
+async function claimPhoto({
+  name,
+  schoolId,
+  workId,
+}: {
+  name: string;
+  schoolId: string;
+  workId: string;
+}): Promise<boolean> {
+  const isFirst = await workInSchool(schoolId, async ({ db }) => {
+    const held = await holdWork(db, workId);
+
+    if (held?.work.state !== "started") {
+      return false;
+    }
+
+    const { assignmentId, enrollmentId } = held.work;
+
+    const tries = await db.work.findMany({
+      select: { place: true },
+      where: { assignmentId, enrollmentId },
+    });
+
+    const place = addPhotoRead({ name, tries, work: held.work });
+
+    if (place) {
+      await db.work.update({ data: { place }, where: { id: workId } });
+    }
+
+    return place !== null;
+  });
+
+  return isFirst ?? false;
+}
+
 /**
- * The words on a photo of a student's page, for them to correct. Null when the school, the family or the
- * picture says no: the photo is handed in as it is, and their teacher reads that.
+ * The words on a photo of a student's page, for them to correct. Null when the school, the place, the family or
+ * the picture says no: the photo is handed in as it is, and their teacher reads that. The picture goes as it
+ * was taken, so a name written on the page goes with it, to a provider that keeps nothing.
  */
 export async function readPhoto({
   name,
@@ -66,33 +97,26 @@ export async function readPhoto({
     return null;
   }
 
-  const { enrollmentId, language, pathname, schoolId } = photo;
+  const { language, pathname, schoolId } = photo;
 
-  const { data, error } = await safeAsync(() =>
-    askForTeacher({
-      ask: async () => {
-        const image = await readStoredPhoto(pathname);
+  const read = await askAboutStudent({
+    ask: async () => {
+      const image = (await claimPhoto({ name, schoolId, workId }))
+        ? await readStoredPhoto(pathname)
+        : null;
 
-        return (
-          image &&
-          readHandwriting({
-            analytics: { contentScope: "personal" },
-            image: { data: image, mediaType: "image/webp" },
-            language,
-          })
-        );
-      },
-      enrollmentId,
-      schoolId,
-      tool: "handwriting",
-    }),
-  );
+      return (
+        image &&
+        readHandwriting({
+          analytics: { contentScope: "personal" },
+          image: { data: image, mediaType: "image/webp" },
+          language,
+        })
+      );
+    },
+    tool: "handwriting",
+    workId,
+  });
 
-  if (error) {
-    reportFailure("A photo of a student's page wasn't turned into text", {
-      error: withoutPayload(error),
-    });
-  }
-
-  return data?.data.text.trim() || null;
+  return read?.data.text.trim() || null;
 }
