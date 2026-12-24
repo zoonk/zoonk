@@ -23,11 +23,11 @@ class LiveCallTranscriptTest {
                 character("It is."),
             ),
             transcript(
-                characterSays("Hi! Are you", startMs = 0),
-                characterSays(" calling about the flat?", startMs = 900),
-                learnerSays("Yes, is it", startMs = 3000),
-                learnerSays(" still available?", startMs = 4000),
-                characterSays("It is.", startMs = 6000),
+                characterSays("Hi! Are you", order = 0),
+                characterSays(" calling about the flat?", order = 900),
+                learnerSays("Yes, is it", order = 3000),
+                learnerSays(" still available?", order = 4000),
+                characterSays("It is.", order = 6000),
             ).conversationTurns,
         )
     }
@@ -37,10 +37,10 @@ class LiveCallTranscriptTest {
         assertEquals(
             listOf(learner("I like it."), character("Really?"), learner("Yes.")),
             transcript(
-                learnerSays("I", startMs = 0),
-                learnerSays(" Yes.", startMs = 900),
-                characterSays("Really?", startMs = 500),
-                learnerSays(" like it.", startMs = 100),
+                learnerSays("I", order = 0),
+                learnerSays(" Yes.", order = 900),
+                characterSays("Really?", order = 500),
+                learnerSays(" like it.", order = 100),
             ).conversationTurns,
         )
     }
@@ -62,9 +62,9 @@ class LiveCallTranscriptTest {
     fun aTypedReplyStandsAloneAndLateWordsNeverGoBeforeIt() {
         assertEquals(
             listOf(learner("Hello?"), learner("Saturday?"), learner("And the deposit?")),
-            transcript(learnerSays("Hello?", startMs = 5000))
+            transcript(learnerSays("Hello?", order = 5000))
                 .addingTypedReply("Saturday?")
-                .adding(learnerSays("And the deposit?", startMs = 4000))
+                .adding(learnerSays("And the deposit?", order = 4000))
                 .conversationTurns,
         )
     }
@@ -73,14 +73,14 @@ class LiveCallTranscriptTest {
     fun aNewConnectionsWordsNeverGoInsideOrJoinTheEarlierTurns() {
         val earlier =
             transcript(
-                learnerSays("Is it", startMs = 8000),
-                learnerSays(" still free?", startMs = 9000),
+                learnerSays("Is it", order = 8000),
+                learnerSays(" still free?", order = 9000),
             ).carriedOver
 
         assertEquals(listOf(TranscriptTurn(Speaker.LEARNER, "Is it still free?")), earlier)
         assertEquals(
             listOf(learner("Is it still free?"), learner("Hello?")),
-            earlier.adding(learnerSays("Hello?", startMs = 100)).conversationTurns,
+            earlier.adding(learnerSays("Hello?", order = 100)).conversationTurns,
         )
     }
 

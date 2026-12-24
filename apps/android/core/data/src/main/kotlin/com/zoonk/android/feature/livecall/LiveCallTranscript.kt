@@ -5,14 +5,14 @@ import com.zoonk.api.models.LanguageConversationTurn.Speaker
 
 /**
  * Mirrors main's `live-call-transcript.ts`: words as they came, which [conversationTurns] joins into
- * turns. [transcriptId] is the stretch of speech they belong to, null for a typed reply or an earlier
- * connection's turn. [startMs] is their place on the call's timeline, when they may come late.
+ * turns. [transcriptId] is the stretch of speech they belong to and [order] is higher for speech
+ * that started later. Both are null for a typed reply or an earlier connection's turn.
  */
 data class TranscriptTurn(
     val speaker: Speaker,
     val text: String,
     val transcriptId: String? = null,
-    val startMs: Long? = null,
+    val order: Long? = null,
 )
 
 /** The longest turn and the most turns the API takes (core's `turn-limits`). */
@@ -21,8 +21,8 @@ private const val MAX_TURNS = 300
 
 /** Late words go before what was said after them, but never past a typed reply. */
 fun List<TranscriptTurn>.adding(words: LiveCallEvent.Words): List<TranscriptTurn> {
-    val before = words.startMs?.let { startMs -> indexOfLast { it.startMs == null || it.startMs <= startMs } + 1 } ?: size
-    return take(before) + TranscriptTurn(words.speaker, words.text, words.transcriptId, words.startMs) + drop(before)
+    val before = indexOfLast { it.order == null || it.order <= words.order } + 1
+    return take(before) + TranscriptTurn(words.speaker, words.text, words.transcriptId, words.order) + drop(before)
 }
 
 fun List<TranscriptTurn>.addingTypedReply(text: String) = this + TranscriptTurn(Speaker.LEARNER, text)
