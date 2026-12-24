@@ -62,19 +62,32 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   authorizePayer: { can: ["victor"], input: () => ({}) },
   bringBackPerson: { can: RUN, input: ({ people }) => ({ personId: people.noah.id }) },
   changeCompanySettings: { can: RUN, input: () => ({ size: 148 }) },
+  changeDay: {
+    can: ["elena", ...RUN],
+    input: ({ lifting }) => ({
+      assignmentId: lifting.assignmentId,
+      by: { day: "2099-01-08", kind: "day" },
+    }),
+  },
   changeGroupPeople: {
     can: RUN,
-    elsewhere: ({ groupId }) => ({ groupId: groupId("Warehouse") }),
-    input: ({ groupId }) => ({ groupId: groupId("Support") }),
+    elsewhere: ({ groupId }) => ({ groups: [{ groupId: groupId("Warehouse") }] }),
+    input: ({ groupId }) => ({ groups: [{ groupId: groupId("Support") }] }),
   },
   changeLastDay: { can: RUN, input: ({ people }) => ({ day: null, personId: people.noah.id }) },
   // One of a law only a person teaches, which has no course of ours to change.
   changeLawCourse: { can: RUN, input: ({ forklifts }) => ({ trainingId: forklifts.trainingId }) },
+  changeLogo: { can: RUN, input: () => ({ logo: null }) },
   changeNoticeLine: { can: RUN, input: () => ({ line: "Ask us anything." }) },
   changeRole: {
     can: RUN,
     elsewhere: ({ people }) => ({ personId: people.carla.id, role: "learns" }),
     input: ({ people }) => ({ personId: people.noah.id, role: "learns" }),
+  },
+  changeTheirDay: {
+    can: THEIR_LEAD,
+    elsewhere: ({ lifting }) => ({ day: null, workId: lifting.workOf("carla") }),
+    input: ({ refunds }) => ({ day: null, workId: refunds.workOf("noah") }),
   },
   changeWhoLearnsAlone: { can: RUN, input: () => ({ who: "nobody" }) },
   changeWorkingHours: { can: RUN, input: () => ({ groupId: null, hours: null }) },
@@ -216,6 +229,10 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   seeBill: { can: ["victor"], input: () => ({}) },
   seeClosing: { can: RUN, input: () => ({}) },
   seeDayOne: { can: RUN, input: () => ({}) },
+  seeGiving: {
+    can: ["elena", ...RUN],
+    input: ({ lifting }) => ({ assignmentId: lifting.assignmentId }),
+  },
   seeGroup: {
     can: LEAD.filter((persona) => persona !== "elena"),
     elsewhere: ({ groupId }) => ({ groupId: groupId("Warehouse") }),
@@ -223,6 +240,7 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   seeHome: { can: RUN, input: () => ({}) },
   seeLawChange: { can: RUN, input: ({ forklifts }) => ({ trainingId: forklifts.trainingId }) },
+  seeLogoFolder: { can: RUN, input: () => ({}) },
   seeMyTeam: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
   seeOffer: { can: RUN, input: () => ({}) },
   seePerson: {
@@ -271,6 +289,12 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   // One already stopped, which whoever may stop it hears.
   stopJoinLink: { can: RUN, input: () => ({ linkId: randomUUID() }) },
   switchUse: { can: RUN, input: () => ({ on: false, what: "calls" }) },
+  // Their team gives it to them, so it isn't theirs alone to take back, which whoever leads them hears.
+  takeBack: {
+    can: THEIR_LEAD,
+    elsewhere: ({ lifting }) => ({ workId: lifting.workOf("carla") }),
+    input: ({ refunds }) => ({ workId: refunds.workOf("noah") }),
+  },
   // The last owner can't leave, so whoever may ask hears why and the company stays as it was.
   takeOutPerson: { can: RUN, input: ({ people }) => ({ personId: people.victor.id }) },
   // No course of ours teaches it, so there's nothing new, which whoever may tell it hears.

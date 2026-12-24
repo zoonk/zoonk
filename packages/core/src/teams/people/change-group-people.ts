@@ -1,88 +1,131 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
-import { notThere } from "../access/teams-answer";
+import { notThere, refuse } from "../access/teams-answer";
 import { GIVE_LOT } from "../work/give-lot";
 import { giveMissing } from "../work/give-missing";
 import { readToday } from "./_utils/read-today";
 
-const BY_NAME = [{ person: { name: "asc" as const } }, { personId: "asc" as const }];
+const BY_NAME = [{ name: "asc" as const }, { id: "asc" as const }];
+
+const MOST_GROUPS = 50;
+/** More names than these are a number in the history. */
+const NAMED = 3;
 
 const personIdsSchema = z.array(uuidSchema()).max(GIVE_LOT).default([]);
 
+const groupChangeSchema = z.strictObject({
+  add: personIdsSchema,
+  groupId: uuidSchema(),
+  /** Whoever leads it from now on. Left out, nobody changes. */
+  leads: z.array(uuidSchema()).max(GIVE_LOT).optional(),
+  remove: personIdsSchema,
+});
+
+type GroupChange = z.output<typeof groupChangeSchema>;
+
+function listComing({ add, leads = [] }: GroupChange): string[] {
+  return [...new Set([...add, ...leads])];
+}
+
+function namesOf(rows: readonly { id: string; name: string }[], ids: readonly string[]): string[] {
+  return rows.filter(({ id }) => ids.includes(id)).map(({ name }) => name);
+}
+
+/** Every team somebody comes into and every one they go out of, as pairs of a team and a person. */
+function listMoves(groups: readonly GroupChange[]) {
+  return {
+    coming: groups.flatMap((change) =>
+      listComing(change).map((personId) => ({ groupId: change.groupId, personId })),
+    ),
+    going: groups.flatMap(({ groupId, remove }) =>
+      remove.map((personId) => ({ groupId, personId })),
+    ),
+  };
+}
+
 /**
- * Who's in a team and who leads it. Whoever comes in gets what the team was given and they lack, and whoever goes
- * out keeps what they started.
+ * Who's in each team and who leads it. Whoever comes in gets what the team was given and they lack, and whoever goes
+ * out keeps what they started. Leaving one team for another is one change, so what both give stays as it was.
  */
 export const changeGroupPeople = defineTeamsChange({
   changesPeople: true,
-  input: z.strictObject({
-    add: personIdsSchema,
-    groupId: uuidSchema(),
-    /** Whoever leads it from now on. Left out, nobody changes. */
-    leads: z.array(uuidSchema()).max(GIVE_LOT).optional(),
-    remove: personIdsSchema,
-  }),
+  input: z.strictObject({ groups: z.array(groupChangeSchema).min(1).max(MOST_GROUPS) }),
   name: "changeGroupPeople",
   needs: "runs",
-  output: z.object({ groupId: uuidSchema(), people: z.int().nonnegative() }),
+  output: z.object({ people: z.int().nonnegative() }),
   reach: "people",
-  run: async ({ actor, db, now, tx }, { add, groupId, leads, remove }) => {
-    const [group, asked] = await Promise.all([
-      db.teamsGroup.findFirst({
-        include: { people: { orderBy: BY_NAME } },
-        where: { id: groupId },
-      }),
-      db.teamsPerson.findMany({
-        select: { id: true },
-        where: { id: { in: [...add, ...(leads ?? [])] }, leftOn: null },
-      }),
+  run: async ({ actor, db, now, tx }, { groups }) => {
+    const { coming, going } = listMoves(groups);
+    const groupIds = [...new Set(groups.map(({ groupId }) => groupId))];
+    const personIds = [...new Set([...coming, ...going].map(({ personId }) => personId))];
+
+    if (personIds.length > GIVE_LOT) {
+      return refuse("tooMany");
+    }
+
+    const [found, people, held, { today }] = await Promise.all([
+      db.teamsGroup.findMany({ orderBy: BY_NAME, where: { id: { in: groupIds } } }),
+      db.teamsPerson.findMany({ orderBy: BY_NAME, where: { id: { in: personIds } } }),
+      db.teamsGroupPerson.findMany({ where: { groupId: { in: groupIds } } }),
+      readToday(db, now),
     ]);
 
-    const { today } = await readToday(db, now);
-    const known = new Set(asked.map(({ id }) => id));
+    const isHere = new Set(people.filter(({ leftOn }) => !leftOn).map(({ id }) => id));
 
-    if (!group || [...add, ...(leads ?? [])].some((id) => !known.has(id))) {
+    if (found.length !== groupIds.length || coming.some(({ personId }) => !isHere.has(personId))) {
       return notThere();
     }
 
-    await db.teamsGroupPerson.deleteMany({ where: { groupId, personId: { in: remove } } });
+    await db.teamsGroupPerson.deleteMany({ where: { OR: going } });
 
     await db.teamsGroupPerson.createMany({
-      data: [...known].map((personId) => ({ groupId, joinedOn: today, personId })),
+      data: coming.map((move) => ({ ...move, joinedOn: today })),
       skipDuplicates: true,
     });
 
-    if (leads) {
-      await db.teamsGroupPerson.updateMany({
-        data: { leads: false },
-        where: { groupId, leads: true, personId: { notIn: leads } },
-      });
+    const led = groups.flatMap(({ groupId, leads }) => (leads ? [{ groupId, leads }] : []));
 
-      await db.teamsGroupPerson.updateMany({
-        data: { leads: true },
-        where: { groupId, personId: { in: leads } },
-      });
-    }
-
-    await giveMissing(tx, {
-      now,
-      organizationId: actor.organizationId,
-      personIds: [...known, ...remove],
+    await db.teamsGroupPerson.updateMany({
+      data: { leads: false },
+      where: { OR: led.map(({ groupId, leads }) => ({ groupId, personId: { notIn: leads } })) },
     });
 
-    const after = await db.teamsGroupPerson.findMany({ orderBy: BY_NAME, where: { groupId } });
-
-    const toFields = (people: typeof after) => ({
-      leads: people.filter((person) => person.leads).map(({ personId }) => personId),
-      people: people.map(({ personId }) => personId),
+    await db.teamsGroupPerson.updateMany({
+      data: { leads: true },
+      where: { OR: led.map(({ groupId, leads }) => ({ groupId, personId: { in: leads } })) },
     });
+
+    await giveMissing(tx, { now, organizationId: actor.organizationId, personIds });
+
+    const wasIn = (move: { groupId: string; personId: string }) =>
+      held.some((own) => own.groupId === move.groupId && own.personId === move.personId);
+
+    const came = coming.filter((move) => !wasIn(move));
+    const went = going.filter((move) => wasIn(move));
+    const moved = new Set([...came, ...went].map(({ personId }) => personId));
+
+    const toGroups = (moves: readonly { groupId: string }[]) =>
+      namesOf(
+        found,
+        moves.map(({ groupId }) => groupId),
+      );
 
     return {
-      aboutId: groupId,
-      after: toFields(after),
-      before: toFields(group.people),
-      output: { groupId, people: after.length },
+      aboutId: groupIds.length === 1 ? groupIds[0] : null,
+      after: {
+        into: toGroups(came),
+        ...(led.length > 0 && {
+          leads: namesOf(
+            people,
+            led.flatMap(({ leads }) => leads),
+          ),
+        }),
+        people: moved.size,
+        who: moved.size > NAMED ? [] : namesOf(people, [...moved]),
+      },
+      before: { outOf: toGroups(went) },
+      output: { people: moved.size },
     };
   },
   tool: false,

@@ -269,12 +269,19 @@ export const MESSAGE_WRITERS: Writers = {
     return {
       action: { label: await writeOpen(locale), path: `/c/${company.address}` },
       lines: [],
-      subject: t({
-        description:
-          "Email subject. {name} is whoever leads somebody's team, {title} is the course they write about.",
-        message: "{name}: {title}",
-        values: { name: from, title },
-      }),
+      subject:
+        title === null
+          ? t({
+              description: "Email subject. {name} is somebody at the reader's company who wrote.",
+              message: "{name} wrote to you",
+              values: { name: from },
+            })
+          : t({
+              description:
+                "Email subject. {name} is whoever leads somebody's team, {title} is the course they write about.",
+              message: "{name}: {title}",
+              values: { name: from, title },
+            }),
     };
   },
 

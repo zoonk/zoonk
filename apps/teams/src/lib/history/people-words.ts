@@ -13,6 +13,7 @@ type Kind =
   | "changeCompanySettings"
   | "changeGroupPeople"
   | "changeLastDay"
+  | "changeLogo"
   | "changeNoticeLine"
   | "changePath"
   | "changeRole"
@@ -90,7 +91,36 @@ export async function getPeopleWords(locale: SupportedLocale): Promise<Said<Kind
       t("changed {things}", {
         things: format.list(Object.keys(after).map((key) => fields[key] ?? key)),
       }),
-    changeGroupPeople: ({ about }) => t("changed who’s in {team}", { team: about ?? "" }),
+    changeGroupPeople: ({ about, after, before }) => {
+      const names = toNames(after.who);
+
+      const [into, outOf] = [toNames(after.into), toNames(before.outOf)].map((teams) =>
+        teams.length > 0 ? format.list(teams) : null,
+      );
+
+      const who =
+        names.length > 0
+          ? format.list(names)
+          : t("{count, plural, one {# person} other {# people}}", {
+              count: Number(toText(after.people)),
+            });
+
+      if (Array.isArray(after.leads)) {
+        return t("changed who leads {team}", { team: about ?? "" });
+      }
+
+      if (into && outOf) {
+        return t("moved {who} from {before} to {after}", { after: into, before: outOf, who });
+      }
+
+      if (into) {
+        return t("put {who} in {team}", { team: into, who });
+      }
+
+      return outOf
+        ? t("took {who} out of {team}", { team: outOf, who })
+        : t("changed who’s in {team}", { team: about ?? "" });
+    },
     changeLastDay: ({ about, after }) =>
       after.day
         ? t("said {name}’s last day is {day}", {
@@ -103,6 +133,8 @@ export async function getPeopleWords(locale: SupportedLocale): Promise<Said<Kind
             name: about ?? "",
           })
         : t("said {name} stays", { name: about ?? "" }),
+    changeLogo: ({ after }) =>
+      after.has === true ? t("changed the logo") : t("took the logo off"),
     changeNoticeLine: () => t("changed what people are told"),
     changePath: ({ after }) => t("changed {title}", { title: toText(after.title) }),
     changeRole: ({ about, after, before }) =>

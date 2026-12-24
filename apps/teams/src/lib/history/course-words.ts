@@ -1,7 +1,8 @@
 import "server-only";
+import { formatIsoDate } from "@zoonk/utils/date-format";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getExtracted, getFormatter } from "next-intl/server";
-import { type HistoryEntry, type Said, toText } from "./history-entry";
+import { type HistoryEntry, type Said, toNames, toText } from "./history-entry";
 
 type Kind =
   | "addLanguage"
@@ -10,7 +11,9 @@ type Kind =
   | "approveEdition"
   | "approveTraining"
   | "askColleague"
+  | "changeDay"
   | "changeInWords"
+  | "changeTheirDay"
   | "changeTraining"
   | "dropCourseChanges"
   | "give"
@@ -21,6 +24,7 @@ type Kind =
   | "startBlankCourse"
   | "startCourse"
   | "stopGiving"
+  | "takeBack"
   | "takeLibraryCourse"
   | "updateLanguage"
   | "writeToPeople"
@@ -35,6 +39,18 @@ export async function getCourseWords(locale: SupportedLocale): Promise<Said<Kind
 
   const languages = new Intl.DisplayNames(locale, { type: "language" });
   const toLanguage = (code: unknown) => (toText(code) ? (languages.of(toText(code)) ?? "") : "");
+
+  /** By when: a day, or so many days after each one starts. */
+  const toDay = (by: unknown) => {
+    if (typeof by === "number") {
+      return t("{days, plural, one {# day after they start} other {# days after they start}}", {
+        days: by,
+      });
+    }
+
+    const isoDate = toText(by);
+    return isoDate ? formatIsoDate({ isoDate, locale, role: "sentence", today: isoDate }) : null;
+  };
 
   const toStart = ({ about, after }: HistoryEntry) =>
     t("started a course: {title}", { title: about ?? toText(after.title) });
@@ -56,16 +72,43 @@ export async function getCourseWords(locale: SupportedLocale): Promise<Said<Kind
         course: about ?? "",
         name: toText(after.asked),
       }),
+    changeDay: ({ after }) => {
+      const day = toDay(after.by);
+      const title = toText(after.title);
+
+      return day
+        ? t("changed the day of {title}: {day}", { day, title })
+        : t("took the day off {title}", { title });
+    },
     changeInWords: ({ about }) => t("asked for a change in {course}", { course: about ?? "" }),
+    changeTheirDay: ({ about, after }) => {
+      const day = toDay(after.by);
+      const [name, title] = [about ?? "", toText(after.title)];
+
+      return day
+        ? t("changed {name}’s day for {title}: {day}", { day, name, title })
+        : t("took the day off {title} for {name}", { name, title });
+    },
     changeTraining: ({ about, after }) =>
       after.isOpen === undefined
         ? t("changed {course}", { course: about ?? "" })
         : t("changed who can take {course}", { course: about ?? "" }),
     dropCourseChanges: ({ about }) => t("left {course} as it was", { course: about ?? "" }),
-    give: ({ after, to }) =>
-      to.length > 0
-        ? t("gave {title} to {names}", { names: format.list(to), title: toText(after.title) })
-        : t("gave {title} to everybody", { title: toText(after.title) }),
+    give: ({ after }) => {
+      const names = toNames(after.to);
+      const title = toText(after.title);
+
+      if (after.forEveryone === true) {
+        return t("gave {title} to everybody", { title });
+      }
+
+      return names.length > 0
+        ? t("gave {title} to {names}", { names: format.list(names), title })
+        : t("{count, plural, one {gave {title} to # person} other {gave {title} to # people}}", {
+            count: Number(toText(after.people)),
+            title,
+          });
+    },
     publishCourseChanges: ({ about }) => t("updated {course}", { course: about ?? "" }),
     retireTraining: ({ about }) => t("retired {course}", { course: about ?? "" }),
     sayStillRight: ({ about }) => t("said {course} is still right", { course: about ?? "" }),
@@ -75,7 +118,16 @@ export async function getCourseWords(locale: SupportedLocale): Promise<Said<Kind
         : t("checked what {course} says", { course: about ?? "" }),
     startBlankCourse: toStart,
     startCourse: toStart,
-    stopGiving: ({ before }) => t("stopped giving {title}", { title: toText(before.title) }),
+    stopGiving: ({ before }) => {
+      const names = toNames(before.to);
+      const title = toText(before.title);
+
+      return names.length > 0
+        ? t("stopped giving {title} to {names}", { names: format.list(names), title })
+        : t("stopped giving {title}", { title });
+    },
+    takeBack: ({ about, before }) =>
+      t("took {title} back from {name}", { name: about ?? "", title: toText(before.title) }),
     takeLibraryCourse: ({ about, after }) =>
       t("added a course from Zoonk: {title}", { title: about ?? toText(after.title) }),
     updateLanguage: ({ about, after }) =>
@@ -83,11 +135,17 @@ export async function getCourseWords(locale: SupportedLocale): Promise<Said<Kind
         course: about ?? "",
         language: toLanguage(after.language),
       }),
-    writeToPeople: ({ after }) =>
-      t("{count, plural, one {wrote to # person} other {wrote to # people}} about {title}", {
-        count: Number(toText(after.people)),
-        title: toText(after.title),
-      }),
+    writeToPeople: ({ after }) => {
+      const count = Number(toText(after.people));
+      const title = toText(after.title);
+
+      return title
+        ? t("{count, plural, one {wrote to # person} other {wrote to # people}} about {title}", {
+            count,
+            title,
+          })
+        : t("{count, plural, one {wrote to # person} other {wrote to # people}}", { count });
+    },
     writeWhatFailed: ({ about }) =>
       t("had the missing lessons of {course} written again", { course: about ?? "" }),
   };

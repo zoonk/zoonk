@@ -124,8 +124,16 @@ export async function giveMissing(
     now,
     organizationId,
     personIds,
+    redatedId = null,
     returned,
-  }: { now: Date; organizationId: string; personIds: readonly string[]; returned?: Returned },
+  }: {
+    now: Date;
+    organizationId: string;
+    personIds: readonly string[];
+    /** Something given whose day just changed: whoever has it open gets the new one. */
+    redatedId?: string | null;
+    returned?: Returned;
+  },
 ): Promise<TeamsWork[]> {
   const ids = [...new Set(personIds)];
 
@@ -192,7 +200,7 @@ export async function giveMissing(
       })),
     };
 
-    return planWorks({ assignments, person: planned, today });
+    return planWorks({ assignments, person: planned, redatedId, today });
   });
 
   await db.teamsWork.deleteMany({

@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type PeopleDb } from "../access/company-db";
 import { type SystemDb } from "../access/system-db";
@@ -19,7 +20,11 @@ export type GivenFacts = {
 
 export type DueSoonFacts = { dueOn: Date; titles: string[] };
 
-export type NudgeFacts = { from: string; title: string };
+export type NudgeFacts = {
+  from: string;
+  /** What it's about. Null when only the words say it. */
+  title: string | null;
+};
 
 export type LeadWeekFacts = { waiting: { dueOn: Date | null; people: number; title: string }[] };
 
@@ -72,19 +77,24 @@ export async function readDueSoon({
   return titles.length > 0 ? { dueOn, titles } : null;
 }
 
-const NUDGE = /^(?<from>[^/]+)\/(?<kind>situation|training)\/(?<thing>[^/]+)$/u;
+const NUDGE = /^(?<from>[^/]+)\/(?<kind>situation|training|words)\/(?<thing>[^/]+)$/u;
 
-/** Who writes and about what, in one id: two people may write about the same course on the same day. */
+/**
+ * Who writes and about what, in one id: two people may write about the same course on the same day. About nothing
+ * we know, the words tell two messages apart, and one pressed twice leaves once.
+ */
 export function toNudgeAbout({
+  about,
   fromId,
-  kind,
-  thingId,
+  words,
 }: {
+  about?: { id: string; kind: "situation" | "training" };
   fromId: string;
-  kind: "situation" | "training";
-  thingId: string;
+  words: string;
 }): string {
-  return `${fromId}/${kind}/${thingId}`;
+  return about
+    ? `${fromId}/${about.kind}/${about.id}`
+    : `${fromId}/words/${createHash("sha256").update(words).digest("hex")}`;
 }
 
 export async function readNudge({
@@ -93,12 +103,15 @@ export async function readNudge({
 }: MessageGiven<SystemDb>): Promise<NudgeFacts | null> {
   const { from, kind, thing } = NUDGE.exec(about)?.groups ?? {};
 
-  const [sender, found] = await Promise.all([
-    db.teamsPerson.findFirst({ where: { id: from, leftOn: null } }),
-    kind === "training"
-      ? db.teamsTraining.findFirst({ where: { id: thing } })
-      : db.teamsSituation.findFirst({ where: { id: thing } }),
-  ]);
+  const sender = await db.teamsPerson.findFirst({ where: { id: from, leftOn: null } });
+
+  if (kind === "words") {
+    return sender && { from: sender.name, title: null };
+  }
+
+  const found = await (kind === "training"
+    ? db.teamsTraining.findFirst({ where: { id: thing } })
+    : db.teamsSituation.findFirst({ where: { id: thing } }));
 
   return sender && found ? { from: sender.name, title: found.title } : null;
 }

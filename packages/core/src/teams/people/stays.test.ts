@@ -117,20 +117,16 @@ describe("somebody who comes and goes", () => {
       where: { id: refunds.workOf("nina") },
     });
 
-    const move = (personId: string) => [
-      { groupId: groupId("Support"), remove: [personId] },
-      { add: [personId], groupId: groupId("Warehouse") },
-    ];
+    const both = [people.nina.id, people.noah.id];
 
-    await [...move(people.nina.id), ...move(people.noah.id)].reduce<Promise<unknown>>(
-      async (earlier, sent) => {
-        await earlier;
-        const answer = await run(changeGroupPeople, sent);
-
-        expect(answer.status).toBe("ready");
-      },
-      Promise.resolve(),
-    );
+    await expect(
+      run(changeGroupPeople, {
+        groups: [
+          { groupId: groupId("Support"), remove: both },
+          { add: both, groupId: groupId("Warehouse") },
+        ],
+      }),
+    ).resolves.toStrictEqual({ data: { people: 2 }, status: "ready" });
 
     const [ninas, noahs] = await Promise.all([worksOf("nina"), worksOf("noah")]);
 
