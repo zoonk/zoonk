@@ -31,7 +31,7 @@ type OfLanguage = { company: string; cost: WritingCost; edition: SeenEdition; tr
 
 /** One thing at a time is true of a language, and each has its own next step. */
 function findStanding(edition: SeenEdition) {
-  const { isBehind, isReady, lessons, naming, waitingToWrite } = edition;
+  const { isBehind, isReady, lessons, naming, untold, waitingToWrite } = edition;
 
   if (isBeingWritten(edition)) {
     return "going";
@@ -43,6 +43,10 @@ function findStanding(edition: SeenEdition) {
     lessons.some(({ writing }) => writing === "failed")
   ) {
     return "failed";
+  }
+
+  if (untold.length > 0) {
+    return "lost";
   }
 
   if (isBehind) {
@@ -63,23 +67,27 @@ function LanguageSteps({
   const refusals = useCourseRefusals();
   const toPrice = useWritingPrice(cost);
   const { change, pending } = useChange();
-  const { id: editionId, isReady, lessons, toWrite } = edition;
+  const { id: editionId, isReady, isWhole, lessons, toWrite } = edition;
   const standing = findStanding(edition);
+  const isRead = isWhole && lessons.every((one) => one.isRead || (isReady && !one.isUnsure));
   const update = () => updateLanguageAction(company, { editionId, trainingId });
 
   if (standing === "failed") {
     return <TryAgain ask={update} size="lg" />;
   }
 
+  // Behind, it's written again. Somebody who read it can say it's right as it is.
+  const isBehind = standing === "behind";
+
   return (
     <>
-      {standing === "behind" && (
+      {(isBehind || standing === "lost") && (
         <div className="flex flex-col gap-2">
           <Button
             busy={pending}
             onClick={() => change(update, { refusals })}
             size="lg"
-            variant="outline"
+            variant={isBehind ? "default" : "outline"}
           >
             {t({
               description:
@@ -92,10 +100,10 @@ function LanguageSteps({
           )}
         </div>
       )}
-      {standing !== "going" && !isReady && (
+      {(standing === "lost" || standing === "toRead" || (isBehind && isRead)) && (
         <Button
           busy={pending}
-          disabled={lessons.some(({ isRead }) => !isRead)}
+          disabled={!isRead}
           onClick={() =>
             change(() => approveEditionAction(company, { editionId, trainingId }), {
               onReady: onDone,
@@ -103,6 +111,7 @@ function LanguageSteps({
             })
           }
           size="lg"
+          variant={isBehind ? "outline" : "default"}
         >
           {t({
             description: "Says yes to a course somebody read whole, so it can be given to people.",
@@ -129,7 +138,7 @@ function useStandingWords(): (edition: SeenEdition) => string | null {
       return t("Couldn’t be written");
     }
 
-    if (untold.length > 0) {
+    if (standing === "lost") {
       return t({
         description:
           "Beside a course's other language: it left out some rules the first one teaches.",

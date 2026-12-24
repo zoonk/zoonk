@@ -20,9 +20,9 @@ const askSchema = z.object({ by: z.string(), since: z.iso.datetime(), work: z.st
 
 const briefSchema = z.object({
   /**
-   * As of when a lesson says what it says, where its screens' own dates don't tell. It was corrected by hand, or
-   * published by a yes. For a test, and in another language, it's when whoever wrote it began to read the lessons
-   * it's from.
+   * As of when a lesson says what it says, where its screens' own dates don't tell. One of the first language was
+   * corrected by hand, or published by a yes. For a test, and in another language, it's when whoever wrote it began to
+   * read the lessons it's from.
    */
   asOf: z.record(z.string(), z.iso.datetime()).default({}),
   aside: z.array(z.string()).default([]),
@@ -36,6 +36,7 @@ const briefSchema = z.object({
     .object({ check: z.iso.datetime().nullable(), reading: z.iso.datetime().nullable() })
     .default({ check: null, reading: null }),
   questions: z.array(questionSchema).default([]),
+  /** The rules each lesson of another language lost on the way, by their keys. */
   untold: z.record(z.string(), z.array(z.string())).default({}),
   words: z.string().default(""),
 });
@@ -83,6 +84,14 @@ export function dateLessons(
   { at, lessonIds }: { at: Date; lessonIds: readonly string[] },
 ): Brief["asOf"] {
   return { ...asOf, ...Object.fromEntries(lessonIds.map((id) => [id, at.toISOString()])) };
+}
+
+/** Somebody who speaks it corrected these lessons or said yes to them, so what we thought they lost is theirs to say. */
+export function forgetLost(
+  { untold }: Pick<Brief, "untold">,
+  lessonIds: readonly string[],
+): Brief["untold"] {
+  return Object.fromEntries(Object.entries(untold).filter(([id]) => !lessonIds.includes(id)));
 }
 
 /** Under its training's lock: an answer and the reading of its documents can land together. */

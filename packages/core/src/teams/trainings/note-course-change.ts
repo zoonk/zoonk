@@ -2,9 +2,10 @@ import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { type FixUnit } from "../../content-fixes/_utils/resolved-change";
 import { systemDb } from "../access/system-db";
+import { markBehind } from "../languages/language-pair";
 import { isMainLanguage } from "../writing/course-work";
-import { dropWaitingLessons } from "../writing/waiting-lessons";
-import { changeBrief, dateLessons, isGoing } from "./brief";
+import { dropWaitingLessons, readWaitedLessonId } from "../writing/waiting-lessons";
+import { changeBrief, dateLessons, forgetLost, isGoing } from "./brief";
 import { lockTraining } from "./lock-training";
 import { reopenUntaughtPoints } from "./points/place-points";
 import { putAway } from "./put-away";
@@ -105,51 +106,50 @@ function findChangedEditions(
 
 type ChangedEdition = Awaited<ReturnType<typeof findChangedEditions>>[number];
 
-/** What somebody corrected in another language is theirs: a newer version on its way would go over it. */
-async function dropTheirVersions(
-  tx: TransactionClient,
-  {
-    editions,
-    lessonIds,
-    organizationId,
-  }: { editions: readonly ChangedEdition[]; lessonIds: string[]; organizationId: string },
-): Promise<void> {
-  const courseIds = editions.flatMap((edition) =>
-    isMainLanguage(edition) ? [] : [edition.courseId],
-  );
+type Change = { edition: ChangedEdition; lessonIds: readonly string[]; now: Date };
 
-  const corrected = await tx.lesson.findMany({
-    select: { id: true },
-    where: { homeChapter: { homeCourseId: { in: courseIds } }, id: { in: lessonIds } },
-  });
-
-  await dropWaitingLessons(tx, { lessonIds: corrected.map(({ id }) => id), organizationId });
-}
-
-/** Whoever is looking at the course now read what it said before, so it's owed another look. */
-async function dateChange(
-  tx: TransactionClient,
-  { edition, lessonIds, now }: { edition: ChangedEdition; lessonIds: readonly string[]; now: Date },
-): Promise<void> {
+/** The others don't say the same anymore. Whoever is looking at this one now read what it said before. */
+async function noteMainChange(tx: TransactionClient, { edition, lessonIds, now }: Change) {
   const { courseId, organizationId, trainingId } = edition;
 
   await changeBrief(tx, {
     change: (brief) => ({
       asOf: dateLessons(brief, { at: now, lessonIds }),
-      owed:
-        isMainLanguage(edition) && isGoing(brief, courseId)
-          ? { ...brief.owed, check: now.toISOString() }
-          : brief.owed,
+      owed: isGoing(brief, courseId) ? { ...brief.owed, check: now.toISOString() } : brief.owed,
     }),
+    organizationId,
+    trainingId,
+  });
+
+  await markBehind(tx, { at: now, lessonIds, organizationId, trainingId });
+}
+
+/**
+ * What somebody corrects in another language is theirs. A newer version on its way would go over it, and what we
+ * thought it lost is theirs to say. Whether it says what the first one says now is asked as before.
+ */
+async function noteOtherChange(tx: TransactionClient, { edition, ...changed }: Change) {
+  const { courseId, organizationId, trainingId } = edition;
+
+  const lessons = await tx.lesson.findMany({
+    select: { id: true, identityKey: true },
+    where: { homeChapter: { homeCourseId: courseId }, id: { in: [...changed.lessonIds] } },
+  });
+
+  const lessonIds = lessons.map(
+    ({ id, identityKey }) => readWaitedLessonId({ identityKey, organizationId }) ?? id,
+  );
+
+  await dropWaitingLessons(tx, { lessonIds: lessons.map(({ id }) => id), organizationId });
+
+  await changeBrief(tx, {
+    change: (brief) => ({ untold: forgetLost(brief, lessonIds) }),
     organizationId,
     trainingId,
   });
 }
 
-/**
- * In the write that applies it: whatever an AI changed has to be read again, and the other languages don't
- * say the same until somebody brings them up to date.
- */
+/** In the write that applies it: whatever an AI changed has to be read again. */
 export async function noteCourseChange(
   tx: TransactionClient,
   { byHand, changes, deciderId, now, organizationId, units }: Changed,
@@ -177,15 +177,10 @@ export async function noteCourseChange(
     organizationId,
   });
 
-  if (editions.length === 0) {
-    return;
-  }
-
-  await dropTheirVersions(tx, { editions, lessonIds, organizationId });
-
   await editions.reduce<Promise<void>>(async (earlier, edition) => {
     await earlier;
-    await dateChange(tx, { edition, lessonIds, now });
+    const note = isMainLanguage(edition) ? noteMainChange : noteOtherChange;
+    await note(tx, { edition, lessonIds, now });
   }, Promise.resolve());
 
   if (!byHand) {
@@ -198,13 +193,4 @@ export async function noteCourseChange(
       ),
     );
   }
-
-  await db.teamsEdition.updateMany({
-    data: { behindSince: new Date() },
-    where: {
-      behindSince: null,
-      id: { notIn: editions.map(({ id }) => id) },
-      trainingId: { in: editions.map(({ trainingId }) => trainingId) },
-    },
-  });
 }

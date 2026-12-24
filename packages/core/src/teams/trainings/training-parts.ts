@@ -2,7 +2,7 @@ import { type GenerationStatus, type TransactionClient, prisma } from "@zoonk/db
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getLessonGenerationStates } from "../../library/generation/lesson-generation-state";
-import { readAsOf, readChangedAt } from "../languages/find-stale-lessons";
+import { readAsOf, readChangedAt } from "../languages/lesson-dates";
 import { type Brief, TEST_WORK, isGoing } from "./brief";
 import { findCourseTest } from "./course-test";
 import { readPolicyDocument } from "./policy-document";

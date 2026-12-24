@@ -2,7 +2,6 @@ import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { type Brief } from "../trainings/brief";
-import { type TeachableLesson } from "../trainings/find-teachable-course";
 
 type Dated = Pick<Brief, "asOf"> & { lessonIds: readonly string[] };
 
@@ -43,25 +42,4 @@ export async function readAsOf(
 ): Promise<Map<string, Date>> {
   const written = await readWrittenAt(db, lessonIds);
   return new Map(written.map(([id, writtenAt]) => [id, asOf[id] ? new Date(asOf[id]) : writtenAt]));
-}
-
-/** Those whose twin in the first language says something newer, and since when. */
-export async function findStaleLessons(
-  db: TransactionClient,
-  {
-    asOf,
-    first,
-    other,
-  }: Pick<Brief, "asOf"> & { first: readonly TeachableLesson[]; other: readonly TeachableLesson[] },
-): Promise<{ id: string; since: Date }[]> {
-  const [changedAt, saidAt] = [
-    await readChangedAt(db, { asOf, lessonIds: first.map(({ id }) => id) }),
-    await readAsOf(db, { asOf, lessonIds: other.map(({ id }) => id) }),
-  ];
-
-  return other.flatMap(({ id }, place) => {
-    const since = changedAt.get(first[place]?.id ?? "");
-    const said = saidAt.get(id);
-    return since && said && since > said ? [{ id, since }] : [];
-  });
 }

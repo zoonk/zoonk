@@ -14,10 +14,13 @@ import { useExtracted } from "next-intl";
 export function PartMark({
   children,
   isRead,
+  isUnsure = false,
   writing = "written",
 }: {
   children: React.ReactNode;
   isRead: boolean;
+  /** Only somebody who reads it can say whether it's right. */
+  isUnsure?: boolean;
   writing?: "failed" | "notStarted" | "writing" | "written";
 }) {
   const t = useExtracted();
@@ -32,11 +35,17 @@ export function PartMark({
     );
   }
 
-  return isRead ? (
-    <StatusMark
-      label={t({ description: "Somebody opened this lesson.", message: "Already read" })}
-      status="done"
-    />
+  if (isRead) {
+    return (
+      <StatusMark
+        label={t({ description: "Somebody opened this lesson.", message: "Already read" })}
+        status="done"
+      />
+    );
+  }
+
+  return isUnsure ? (
+    <CircleAlertIcon aria-label={t("To read")} className="text-warning size-4" />
   ) : (
     children
   );

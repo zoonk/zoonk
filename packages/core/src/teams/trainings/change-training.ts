@@ -3,16 +3,12 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
-import { giveOut } from "../giving/give-out";
-import { listGivings } from "../giving/give-what-waited";
 import { isAsked } from "../required/_utils/is-asked";
 import { readPlacedCompany } from "../required/law-facts";
 import { listWaitingLessons } from "../writing/waiting-lessons";
-import { changeBrief, dateLessons } from "./brief";
 import { findCourseTest } from "./course-test";
 import { findTeachableCourse } from "./find-teachable-course";
 import { lockTraining } from "./lock-training";
-import { publishWaitingLessons } from "./publish-waiting-lessons";
 import { putAway } from "./put-away";
 import { findNotYet, findWhatsLeft } from "./whats-left";
 
@@ -81,86 +77,6 @@ export const approveTraining = defineTeamsChange({
       after: { state: "ready" },
       before: { state },
       output: { state: "ready" as const },
-    };
-  },
-  tool: false,
-});
-
-export const approveEdition = defineTeamsChange({
-  input: z.strictObject({ editionId: uuidSchema(), trainingId: uuidSchema() }),
-  name: "approveEdition",
-  needs: "writes",
-  output: z.object({ language: z.string() }),
-  reach: "company",
-  run: async ({ actor, db, now, tx }, { editionId, trainingId }) => {
-    const { editions, state } = await holdTraining(tx, {
-      organizationId: actor.organizationId,
-      trainingId,
-    });
-
-    const edition = editions.find(({ id }) => id === editionId);
-
-    if (!edition) {
-      return notThere();
-    }
-
-    if (state !== "ready") {
-      return refuse("notReady");
-    }
-
-    const { organizationId } = actor;
-    const course = await findTeachableCourse(tx, { ...edition, organizationId });
-    const lessons = course?.lessons ?? [];
-    const read = new Set(edition.readLessonIds);
-
-    const waiting = await listWaitingLessons(tx, {
-      lessonIds: lessons.map(({ id }) => id),
-      organizationId,
-    });
-
-    if (lessons.length === 0 || [...lessons, ...waiting].some(({ isWritten }) => !isWritten)) {
-      return refuse("unwritten");
-    }
-
-    const waitedFor = new Set(waiting.map(({ lessonId }) => lessonId));
-    const toRead = [...lessons.filter(({ id }) => !waitedFor.has(id)), ...waiting];
-
-    if (toRead.some(({ id }) => !read.has(id))) {
-      return refuse("unread");
-    }
-
-    await publishWaitingLessons(tx, { edition, waiting });
-
-    const { behindSince, language, readyAt } = edition;
-    const lessonIds = lessons.map(({ id }) => id);
-
-    // Somebody who speaks it read all of it, so it says what the first one says, whatever we thought it lost.
-    await changeBrief(tx, {
-      change: (brief) => ({
-        asOf: dateLessons(brief, { at: now, lessonIds }),
-        untold: { ...brief.untold, [language]: [] },
-      }),
-      organizationId,
-      trainingId,
-    });
-
-    await db.teamsEdition.updateMany({
-      data: { behindSince: null, readyAt: readyAt ?? now },
-      where: { id: editionId },
-    });
-
-    const givings = readyAt ? [] : await listGivings(tx, { organizationId, trainingId });
-
-    await givings.reduce<Promise<unknown>>(async (earlier, assignmentId) => {
-      await earlier;
-      return giveOut(tx, { assignmentId, now, organizationId, userId: actor.userId });
-    }, Promise.resolve());
-
-    return {
-      aboutId: trainingId,
-      after: { language, state: "ready" },
-      before: { isBehind: behindSince !== null, state: readyAt ? "ready" : "draft" },
-      output: { language },
     };
   },
   tool: false,

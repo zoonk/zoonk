@@ -3196,6 +3196,9 @@
                               "isReady": {
                                 "type": "boolean"
                               },
+                              "isWhole": {
+                                "type": "boolean"
+                              },
                               "language": {
                                 "type": "string"
                               },
@@ -3210,6 +3213,9 @@
                                       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                                     },
                                     "isRead": {
+                                      "type": "boolean"
+                                    },
+                                    "isUnsure": {
                                       "type": "boolean"
                                     },
                                     "minutes": {
@@ -3233,6 +3239,7 @@
                                   "required": [
                                     "id",
                                     "isRead",
+                                    "isUnsure",
                                     "minutes",
                                     "title",
                                     "writing"
@@ -3276,6 +3283,7 @@
                               "isBehind",
                               "isGoing",
                               "isReady",
+                              "isWhole",
                               "language",
                               "lessons",
                               "naming",

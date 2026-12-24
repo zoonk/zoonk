@@ -36,7 +36,7 @@ export const TRAINING_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   approveEdition: {
     can: WRITE,
-    input: ({ draft: { editionId, trainingId } }) => ({ editionId, trainingId }),
+    input: ({ draft: { spanishId, trainingId } }) => ({ editionId: spanishId, trainingId }),
   },
   approveTraining: { can: WRITE, input: ({ draft: { trainingId } }) => ({ trainingId }) },
   askColleague: {

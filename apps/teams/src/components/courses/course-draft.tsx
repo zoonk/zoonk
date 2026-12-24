@@ -61,7 +61,11 @@ export function DraftLessons({
           <ListRowLink href={getLessonEditPath({ company, lessonId: lesson.id, trainingId })}>
             <ListRowLeading>
               {/* Whether somebody read it counts until the yes. After that a check would say people finished it. */}
-              <PartMark isRead={lesson.isRead && !isReady} writing={lesson.writing}>
+              <PartMark
+                isRead={lesson.isRead && (lesson.isUnsure || !isReady)}
+                isUnsure={lesson.isUnsure}
+                writing={lesson.writing}
+              >
                 <span className="text-muted-foreground font-mono text-xs">{index + 1}</span>
               </PartMark>
             </ListRowLeading>

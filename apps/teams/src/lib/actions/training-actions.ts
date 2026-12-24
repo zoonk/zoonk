@@ -3,11 +3,11 @@
 import { runTeamsCapability } from "@zoonk/core/teams/access/run-teams-capability";
 import { type TeamsAnswer } from "@zoonk/core/teams/access/teams-answer";
 import { addLanguage, updateLanguage } from "@zoonk/core/teams/languages/add-language";
+import { approveEdition } from "@zoonk/core/teams/languages/approve-edition";
 import { askColleague } from "@zoonk/core/teams/notes/ask-colleague";
 import { findColleagues } from "@zoonk/core/teams/people/find-colleagues";
 import { answerCourseQuestion } from "@zoonk/core/teams/trainings/answer-question";
 import {
-  approveEdition,
   approveTraining,
   changeTraining,
   markLessonRead,

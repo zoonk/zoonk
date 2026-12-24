@@ -1264,6 +1264,7 @@ msgstr "Already read"
 #: src/components/approve/part-row.tsx
 #: src/components/approve/proposal.tsx
 #: src/components/courses/course-changes.tsx
+#: src/components/courses/course-part.tsx
 #: src/components/courses/course-test.tsx
 #: src/components/courses/language-row.tsx
 msgctxt "cCJqyU"

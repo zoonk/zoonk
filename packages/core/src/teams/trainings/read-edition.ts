@@ -3,15 +3,18 @@ import { type TeamsEdition, type TransactionClient } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getLessonGenerationStates } from "../../library/generation/lesson-generation-state";
-import { readLanguageGap } from "../languages/language-pair";
+import { type SaidLesson, readLanguageGap } from "../languages/language-pair";
 import { listWaitingLessons } from "../writing/waiting-lessons";
 import { type Brief, TEST_WORK, isGoing } from "./brief";
 import { findTeachableCourse } from "./find-teachable-course";
 import { namingSchema, toNaming, toWriting, writingSchema } from "./training-parts";
 
 const lessonSchema = z.object({
+  /** Of another language, its new version when one waits for a yes. */
   id: uuidSchema(),
   isRead: z.boolean(),
+  /** It may not say what the first language says. */
+  isUnsure: z.boolean(),
   minutes: z.int(),
   title: z.string(),
   writing: writingSchema,
@@ -23,16 +26,33 @@ export const editionSchema = z.object({
   isBehind: z.boolean(),
   isGoing: z.boolean(),
   isReady: z.boolean(),
+  /** Every lesson of it is there, and its test. */
+  isWhole: z.boolean(),
   language: z.string(),
   lessons: z.array(lessonSchema),
   naming: namingSchema,
   /** How many lessons bringing it up to date writes. */
   toWrite: z.int(),
+  /** The rules of the first language that got lost on the way. */
   untold: z.array(z.string()),
   waiting: z.int(),
   /** Of those, the new versions that aren't written. */
   waitingToWrite: z.int(),
 });
+
+/** Somebody says yes to what people get next, so that's what they open. */
+function toShown({
+  id: lessonId,
+  read,
+  said,
+}: {
+  id: string;
+  read: ReadonlySet<string>;
+  said: SaidLesson | undefined;
+}) {
+  const id = said?.version?.isWritten ? said.version.id : lessonId;
+  return { id, isRead: read.has(id), isUnsure: said?.isUnsure ?? false };
+}
 
 /** One language of a course, for whoever writes it. */
 export async function readEdition(
@@ -64,8 +84,10 @@ export async function readEdition(
     getLessonGenerationStates(lessonIds, db),
     behindSince
       ? readLanguageGap(db, { courseId, organizationId, trainingId })
-      : { isBehind: false, toWrite: 0 },
+      : { isBehind: false, isWhole: true, lessons: [], toWrite: 0 },
   ]);
+
+  const said = new Map(gap.lessons.map((lesson) => [lesson.id, lesson]));
 
   const read = new Set(readLessonIds);
   const isOwn = course?.isOwn ?? true;
@@ -77,12 +99,12 @@ export async function readEdition(
   const testWorks = isMain ? [TEST_WORK] : [TEST_WORK, courseId];
 
   return {
-    ...gap,
+    isBehind: gap.isBehind,
     isGoing: isGoing(brief, courseId),
     isOwn,
+    isWhole: gap.isWhole && lessons.every(({ isWritten }) => isWritten),
     lessons: lessons.map(({ id, isTest, isWritten, minutes, title }) => ({
-      id,
-      isRead: read.has(id),
+      ...toShown({ id, read, said: said.get(id) }),
       minutes,
       title,
       writing: toWriting({
@@ -91,7 +113,9 @@ export async function readEdition(
         state: states.get(id)?.status,
       }),
     })),
+    lost: gap.lessons.flatMap(({ lost }) => lost),
     naming: toNaming({ isGoing: isWorkedOn(courseId), status: row?.outlineStatus }),
+    toWrite: gap.toWrite,
     waiting: waiting.length,
     waitingToWrite: waiting.filter(({ isWritten }) => !isWritten).length,
   };

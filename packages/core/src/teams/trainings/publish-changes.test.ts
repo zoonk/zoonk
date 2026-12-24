@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { setTimeout as pause } from "node:timers/promises";
 import { placeDocumentPoints } from "@zoonk/ai/tasks/teams/place-document-points";
 import { translateCourseOutline } from "@zoonk/ai/tasks/teams/translate-course-outline";
 import { prisma } from "@zoonk/db";
@@ -15,6 +16,7 @@ import { runTeamsCapability } from "../access/run-teams-capability";
 import { give } from "../giving/give";
 import { previewGiving } from "../giving/preview-giving";
 import { addLanguage, updateLanguage } from "../languages/add-language";
+import { approveEdition } from "../languages/approve-edition";
 import { hasLateLanguage } from "../languages/language-on-its-way";
 import { readLanguageGap } from "../languages/language-pair";
 import {
@@ -30,12 +32,16 @@ import { markLessonRead } from "./change-training";
 import { findTeachableCourse } from "./find-teachable-course";
 import { noteCourseChange } from "./note-course-change";
 import { dropCourseChanges, publishCourseChanges } from "./publish-changes";
+import { seeTraining } from "./see-training";
 import { settlePoints } from "./settle-points";
 import { readTeamLessonBrief } from "./team-lesson-brief";
 import { findGivingProblem } from "./whats-left";
-import { addPoints } from "./write-points";
+import { addPoints, changeInWords } from "./write-points";
 
 const run = { workflowRunId: "test" };
+
+/** What happens in one millisecond has no order. */
+const CLOCK_TICK = 2;
 
 async function ask(
   world: TeamsWorld,
@@ -63,8 +69,10 @@ async function readScreens(lessonId: string) {
   return JSON.stringify(steps.map(({ content }) => content));
 }
 
-/** What the write of a correction by hand does as it ends. */
+/** What the write of a correction by hand does as it ends, after whatever came before it. */
 async function correct({ organizationId, people }: TeamsWorld, lessonId: string) {
+  await pause(CLOCK_TICK);
+
   await prisma.$transaction((tx) =>
     noteCourseChange(tx, {
       byHand: true,
@@ -264,21 +272,23 @@ async function readyCourse({ limit }: { limit?: number } = {}) {
   const world = await makeTeamsWorld();
   await startPaying(world, { limit });
   const { draft, organizationId } = world;
-  const { trainingId } = draft;
+  const { courseId, trainingId } = draft;
+  const course = await findTeachableCourse(prisma, { courseId, organizationId });
 
   await Promise.all([
-    say(draft.lessonId, "Above $2,000, a lead agrees."),
+    ...(course?.lessons.map(({ id }) => say(id, "Above $2,000, a lead agrees.")) ?? []),
     world.db.teamsTraining.updateMany({
       data: { brief: {}, state: "ready" },
       where: { id: trainingId },
     }),
     world.db.teamsPoint.updateMany({
-      data: { lessonId: draft.lessonId, state: "taught" },
+      data: { lessonId: draft.lessonId, state: "taught", why: "Above $2,000, a lead agrees." },
       where: { trainingId },
     }),
   ]);
 
-  return { ...draft, organizationId, world };
+  const [, secondId = ""] = course?.lessons.map(({ id }) => id) ?? [];
+  return { ...draft, organizationId, secondId, world };
 }
 
 async function addPortuguese({
@@ -293,6 +303,8 @@ async function addPortuguese({
 
   /** Its writers begin to read the first language. What they wrote comes with `end`. */
   const start = async (lessonIds: readonly string[]) => {
+    await pause(CLOCK_TICK);
+
     await prisma.$transaction((tx) =>
       startLessons(tx, { by: "its run", courseId: requestId, lessonIds, organizationId }),
     );
@@ -436,8 +448,8 @@ describe("a course in one more language", () => {
 
     await nameLanguage({ ...run, course });
     await writeAll();
-    await finishLanguage({ course, untold: [] });
-    await finishLanguage({ course, untold: [] });
+    await finishLanguage({ course, untold: {} });
+    await finishLanguage({ course, untold: {} });
 
     const given = await whoHasIt();
 
@@ -450,15 +462,33 @@ describe("a course in one more language", () => {
 
   it("waits for somebody who speaks it when a rule got lost on the way", async () => {
     const ready = await readyCourse();
+    const { lessonId, trainingId, world } = ready;
     mockTold("missing");
-    const { course, readEdition, writeAll } = await addPortuguese(ready);
+    const { added, course, listLessonIds, readEdition, writeAll } = await addPortuguese(ready);
     await nameLanguage({ ...run, course });
     await writeAll();
     const untold = await findUntold({ ...run, course });
     await finishLanguage({ course, untold });
 
-    expect(untold).toStrictEqual(["big-orders"]);
+    const [first = "", second = ""] = await listLessonIds();
+
+    expect(untold).toStrictEqual({ [first]: ["big-orders"], [second]: [] });
     await expect(readEdition()).resolves.toMatchObject({ readyAt: null });
+
+    const sent = { editionId: added.data?.editionId, trainingId };
+
+    await expect(ask(world, approveEdition, sent)).resolves.toMatchObject({ reason: "unread" });
+
+    await ask(world, markLessonRead, { lessonId: first, trainingId });
+    await ask(world, markLessonRead, { lessonId: second, trainingId });
+
+    await expect(ask(world, approveEdition, sent)).resolves.toMatchObject({ status: "ready" });
+    await expect(readEdition()).resolves.toMatchObject({ readyAt: expect.any(Date) });
+
+    // Once the first one says something else, they said yes to what it said before.
+    await correct(world, lessonId);
+
+    await expect(ask(world, approveEdition, sent)).resolves.toMatchObject({ reason: "unread" });
   });
 
   it("has a lesson written again when the first one changed after its writer read it, and once", async () => {
@@ -472,14 +502,20 @@ describe("a course in one more language", () => {
     // Corrected by hand while this one is written from what it said before.
     await correct(world, lessonId);
     await writing.end();
-    await finishLanguage({ course, untold: [] });
+    await finishLanguage({ course, untold: {} });
 
     await expect(readEdition()).resolves.toMatchObject({
       behindSince: expect.any(Date),
       readyAt: expect.any(Date),
     });
 
-    await expect(readGap()).resolves.toStrictEqual({ isBehind: true, toWrite: 1 });
+    await expect(readGap()).resolves.toMatchObject({ isBehind: true, toWrite: 1 });
+
+    // A slip corrected in it doesn't make it say what the first one says.
+    const [first = ""] = await listLessonIds();
+    await correct(world, first);
+
+    await expect(readGap()).resolves.toMatchObject({ isBehind: true, toWrite: 1 });
 
     await expect(
       ask(world, updateLanguage, { editionId: added.data?.editionId, trainingId }),
@@ -491,35 +527,40 @@ describe("a course in one more language", () => {
     // Asked again, as when another lesson of the same update failed.
     await expect(openStaleLessons(course)).resolves.toStrictEqual([]);
 
-    await finishLanguage({ course, untold: [] });
+    await finishLanguage({ course, untold: {} });
 
     await expect(readEdition()).resolves.toMatchObject({ behindSince: null });
-    await expect(readGap()).resolves.toStrictEqual({ isBehind: false, toWrite: 0 });
+    await expect(readGap()).resolves.toMatchObject({ isBehind: false, toWrite: 0 });
   });
 
-  it("follows a version people get by a yes after it was written, and never goes over a correction", async () => {
+  it("follows a version people get by a yes after it was written, and never hears of it before", async () => {
     const taken = await takenCourse();
-    const { pointId, trainingId, world, writeWaiting } = taken;
-    mockTold("taught");
+    const { lessonId, pointId, trainingId, world, writeWaiting } = taken;
+    mockTold("missing");
     const waitingId = await writeWaiting("Above $500, a lead agrees.");
 
-    // It's written from what people still have.
-    const portuguese = await addPortuguese(taken);
-    const { course, listLessonIds, readGap, writeAll } = portuguese;
+    // As the look at the new version left it. Nobody said yes to it yet.
+    await world.db.teamsPoint.updateMany({
+      data: { lessonId, state: "taught" },
+      where: { id: pointId },
+    });
+
+    const { course, listLessonIds, readGap, writeAll } = await addPortuguese(taken);
     await nameLanguage({ ...run, course });
     await writeAll();
-    await finishLanguage({ course, untold: [] });
+    const untold = await findUntold({ ...run, course });
+    await finishLanguage({ course, untold });
 
+    expect(Object.values(untold).flat()).toStrictEqual([]);
     await expect(readGap()).resolves.toMatchObject({ isBehind: false });
 
     await ask(world, markLessonRead, { lessonId: waitingId, trainingId });
-    await ask(world, settlePoints, { as: "taught", pointIds: [pointId], trainingId });
 
     await expect(
       ask(world, publishCourseChanges, { news: null, trainingId }),
     ).resolves.toMatchObject({ data: { lessons: 1 } });
 
-    await expect(readGap()).resolves.toStrictEqual({ isBehind: true, toWrite: 1 });
+    await expect(readGap()).resolves.toMatchObject({ isBehind: true, toWrite: 1 });
     await expect(openStaleLessons(course)).resolves.toHaveLength(1);
 
     // Its new version waits for room on the bill, and somebody corrects the lesson themselves.
@@ -529,35 +570,81 @@ describe("a course in one more language", () => {
     await expect(
       listWaitingLessons(prisma, { lessonIds, organizationId: course.organizationId }),
     ).resolves.toStrictEqual([]);
-
-    await expect(readGap()).resolves.toStrictEqual({ isBehind: false, toWrite: 0 });
   });
 
-  it("has the lesson that lost a rule written again, and its writer hears which", async () => {
+  it("has the lesson that lost a rule written again, its writer hears which, and a yes settles it for good", async () => {
     const ready = await readyCourse();
+    const { lessonId, secondId, trainingId, world } = ready;
     mockTold("taught");
-    const { course, readEdition, readGap, writeAll } = await addPortuguese(ready);
+    const portuguese = await addPortuguese(ready);
+    const { added, course, listLessonIds, readEdition, readGap, start, writeAll } = portuguese;
     await nameLanguage({ ...run, course });
     await writeAll();
-    await finishLanguage({ course, untold: ["big-orders"] });
+    await finishLanguage({ course, untold: await findUntold({ ...run, course }) });
 
-    await expect(readEdition()).resolves.toMatchObject({
-      behindSince: expect.any(Date),
-      readyAt: null,
-    });
+    const update = async () => {
+      const lessonIds = await openStaleLessons(course);
+      const writing = await start(lessonIds);
+      await writing.end();
+      await finishLanguage({ course, untold: await findUntold({ ...run, course }) });
+      return lessonIds;
+    };
 
-    await expect(readGap()).resolves.toStrictEqual({ isBehind: true, toWrite: 1 });
+    await correct(world, lessonId);
+    mockTold("missing");
+    await update();
 
-    const [waitingId] = await openStaleLessons(course);
+    await expect(readGap()).resolves.toMatchObject({ isBehind: true, toWrite: 1 });
+
+    const [versionId = ""] = await update();
 
     const lesson = await prisma.lesson.findUniqueOrThrow({
       include: { homeChapter: { include: { homeCourse: true } } },
-      where: { id: waitingId },
+      where: { id: versionId },
     });
 
     await expect(readTeamLessonBrief(lesson)).resolves.toContain(
       "Above $2,000, a lead has to agree.",
     );
+
+    // The page opens what people get next, and only that has to be read.
+    const seen = await ask(world, seeTraining, { trainingId });
+    const { editions } = seen.data as { editions: { language: string; lessons: object[] }[] };
+    const pt = editions.find(({ language }) => language === "pt");
+
+    expect(pt).toMatchObject({
+      lessons: [{ id: versionId, isUnsure: true }, { isUnsure: false }],
+      untold: ["Above $2,000, a lead has to agree."],
+    });
+
+    // Somebody adds the rule to it by hand, so nothing is called lost and nothing goes over what they wrote.
+    await correct(world, versionId);
+
+    await expect(readGap()).resolves.toMatchObject({ isBehind: true, toWrite: 0 });
+
+    const sent = { editionId: added.data?.editionId, trainingId };
+
+    await expect(ask(world, approveEdition, sent)).resolves.toMatchObject({ reason: "unread" });
+
+    await ask(world, markLessonRead, { lessonId: versionId, trainingId });
+
+    await expect(ask(world, approveEdition, sent)).resolves.toMatchObject({ status: "ready" });
+    await expect(readGap()).resolves.toMatchObject({ isBehind: false, toWrite: 0 });
+
+    // Another lesson changes later. The one they said yes to isn't looked at again.
+    await correct(world, secondId);
+
+    await expect(update()).resolves.toHaveLength(1);
+    await expect(readEdition()).resolves.toMatchObject({ behindSince: null });
+
+    // Asked for on a lesson in Portuguese, a change goes to the one it says again, whatever words it shares.
+    const [asked] = await listLessonIds();
+    const words = "Acima de $900, a Ana concorda.";
+    await ask(world, changeInWords, { lessonId: asked, trainingId, words }, "writer");
+
+    await expect(
+      world.db.teamsPoint.findFirstOrThrow({ where: { trainingId, words } }),
+    ).resolves.toMatchObject({ lessonId });
   });
 
   it("isn't begun when the limit has no room for every lesson of it", async () => {
@@ -575,7 +662,7 @@ describe("a course in one more language", () => {
     const { course, readEdition, readGap, writeAll } = await addPortuguese(ready);
     await nameLanguage({ ...run, course });
     await writeAll();
-    await finishLanguage({ course, untold: [] });
+    await finishLanguage({ course, untold: {} });
 
     const { lessonIds } = await makeCourse({ organizationId });
     const [another = ""] = lessonIds;
@@ -583,7 +670,7 @@ describe("a course in one more language", () => {
     const { chapterId } = await prisma.courseChapter.findFirstOrThrow({ where: { courseId } });
     await prisma.chapterLesson.create({ data: { chapterId, lessonId: another, position: 9 } });
 
-    await expect(readGap()).resolves.toStrictEqual({ isBehind: true, toWrite: 3 });
+    await expect(readGap()).resolves.toMatchObject({ isBehind: true, toWrite: 3 });
 
     await nameLanguage({ ...run, course });
     await nameLanguage({ ...run, course });

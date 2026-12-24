@@ -62,7 +62,7 @@ async function readFirstLanguage({
     readLessonTexts(prisma, [twin.id]),
     db.teamsPoint.findMany({
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      where: { key: { in: [...pair.untold] }, lessonId: twin.id, trainingId },
+      where: { key: { in: pair.untold[id] ?? [] }, trainingId },
     }),
   ]);
 

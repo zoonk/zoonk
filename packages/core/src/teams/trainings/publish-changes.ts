@@ -6,6 +6,7 @@ import { defineTeamsChange } from "../access/define-teams-capability";
 import { type TeamsActor, holdsNeed } from "../access/teams-actor";
 import { notThere, refuse } from "../access/teams-answer";
 import { giveOut } from "../giving/give-out";
+import { markBehind } from "../languages/language-pair";
 import { findPayer, requestCheck } from "../writing/request-writing";
 import { dropWaitingLessons, listWaitingLessons } from "../writing/waiting-lessons";
 import { changeBrief, dateLessons, isUnchecked, readBrief } from "./brief";
@@ -107,10 +108,7 @@ export const publishCourseChanges = defineTeamsChange({
       trainingId,
     });
 
-    await db.teamsEdition.updateMany({
-      data: { behindSince: now },
-      where: { behindSince: null, id: { not: edition.id }, trainingId },
-    });
+    await markBehind(tx, { at: now, lessonIds: published, organizationId, trainingId });
 
     await db.teamsPoint.deleteMany({
       where: { lessonId: { in: published }, trainingId, words: "" },

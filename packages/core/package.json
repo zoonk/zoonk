@@ -1187,6 +1187,7 @@
     "./teams/joining/let-in": "./src/teams/joining/let-in.ts",
     "./teams/joining/move-people": "./src/teams/joining/move-people.ts",
     "./teams/languages/add-language": "./src/teams/languages/add-language.ts",
+    "./teams/languages/approve-edition": "./src/teams/languages/approve-edition.ts",
     "./teams/languages/write-language": "./src/teams/languages/write-language.ts",
     "./teams/leaving/change-last-day": "./src/teams/leaving/change-last-day.ts",
     "./teams/leaving/see-leaving": "./src/teams/leaving/see-leaving.ts",

@@ -7,17 +7,22 @@ import {
   type TeachableLesson,
   findTeachableCourse,
 } from "../trainings/find-teachable-course";
+import { lockTraining } from "../trainings/lock-training";
 import { type PointCourse } from "../trainings/points/read-points";
-import { listWaitingLessons } from "../writing/waiting-lessons";
-import { findStaleLessons, readAsOf } from "./find-stale-lessons";
+import {
+  type WaitingLesson,
+  listWaitingLessons,
+  readWaitedLessonId,
+} from "../writing/waiting-lessons";
+import { readAsOf, readChangedAt } from "./lesson-dates";
 
 /** A course in another language, beside the one it says again. */
-export type LanguagePair = Pick<Brief, "asOf"> & {
+export type LanguagePair = Pick<Brief, "asOf" | "untold"> & {
   first: TeachableCourse;
+  /** People have it. A new one is theirs once all of it is there. */
+  isGiven: boolean;
   organizationId: string;
   other: TeachableCourse;
-  /** The rules it lost on the way, by their keys, the last time anybody looked. */
-  untold: readonly string[];
 };
 
 export async function findLanguagePair(
@@ -29,21 +34,22 @@ export async function findLanguagePair(
     where: { id: trainingId },
   });
 
-  const firstId = training?.editions[0]?.courseId;
+  const [main, ...others] = training?.editions ?? [];
+  const edition = others.find((one) => one.courseId === courseId);
 
-  if (!firstId || firstId === courseId) {
+  if (!training || !main || !edition) {
     return null;
   }
 
   const [first, other] = [
-    await findTeachableCourse(db, { courseId: firstId, organizationId }),
+    await findTeachableCourse(db, { courseId: main.courseId, organizationId }),
     await findTeachableCourse(db, { courseId, organizationId }),
   ];
 
   const { asOf, untold } = readBrief(training.brief);
 
   return first && other
-    ? { asOf, first, organizationId, other, untold: untold[other.language] ?? [] }
+    ? { asOf, first, isGiven: edition.readyAt !== null, organizationId, other, untold }
     : null;
 }
 
@@ -61,53 +67,155 @@ export function lacksTest({ first, other }: Pick<LanguagePair, "first" | "other"
   return first.lessons.some(({ isTest }) => isTest) && !other.lessons.some(({ isTest }) => isTest);
 }
 
-function listStale(db: TransactionClient, { asOf, first, other }: LanguagePair) {
-  return findStaleLessons(db, { asOf, first: listTaught(first), other: listTaught(other) });
-}
+/** One of its lessons, beside the one it says again. */
+export type SaidLesson = {
+  firstId: string;
+  id: string;
+  isToWrite: boolean;
+  /** It may not say what the first one says, and only somebody who speaks it can tell. */
+  isUnsure: boolean;
+  isWritten: boolean;
+  /** The rules it lost on the way, by their keys. */
+  lost: readonly string[];
+  /** A new one, which people get once it says everything. */
+  version: WaitingLesson | null;
+};
 
-/** Those a new version has to be written of. One that's written already and still says it only waits. */
-export async function listToWriteAgain(
+export async function listSaidLessons(
   db: TransactionClient,
   pair: LanguagePair,
-): Promise<string[]> {
-  const { asOf, organizationId } = pair;
-  const stale = await listStale(db, pair);
-  const lessonIds = stale.map(({ id }) => id);
+): Promise<SaidLesson[]> {
+  const { asOf, organizationId, untold } = pair;
+  const [first, other] = [listTaught(pair.first), listTaught(pair.other)];
+  const lessonIds = other.map(({ id }) => id);
   const waiting = await listWaitingLessons(db, { lessonIds, organizationId });
-  const written = waiting.filter(({ isWritten }) => isWritten);
-  const saidAt = await readAsOf(db, { asOf, lessonIds: written.map(({ id }) => id) });
-  const newest = new Map(written.map(({ id, lessonId }) => [lessonId, saidAt.get(id)]));
+  const versions = new Map(waiting.map((version) => [version.lessonId, version]));
+  const changedAt = await readChangedAt(db, { asOf, lessonIds: first.map(({ id }) => id) });
 
-  return stale.flatMap(({ id, since }) => {
-    const said = newest.get(id);
-    return said && said >= since ? [] : [id];
+  const saidAt = await readAsOf(db, {
+    asOf,
+    lessonIds: [...lessonIds, ...waiting.map(({ id }) => id)],
+  });
+
+  const isRenamed = needsNaming(pair);
+
+  return other.map(({ id, isWritten }, place) => {
+    const firstId = first[place]?.id ?? "";
+    const since = changedAt.get(firstId);
+    const isBefore = (said: string) => since !== undefined && (saidAt.get(said) ?? since) < since;
+    const isOld = isRenamed || isBefore(id);
+    const version = versions.get(id) ?? null;
+    const lost = untold[id] ?? [];
+
+    const isSaid = version ? version.isWritten && !isBefore(version.id) : isWritten && !isOld;
+
+    return {
+      firstId,
+      id,
+      isToWrite: !isSaid || lost.length > 0,
+      isUnsure: isOld || version !== null || lost.length > 0,
+      isWritten,
+      lost,
+      version,
+    };
   });
 }
 
+/** Every lesson is written, its test's questions and every new version too. */
+export function isWhole(pair: LanguagePair, said: readonly SaidLesson[]): boolean {
+  const { other } = pair;
+
+  return (
+    !lacksTest(pair) &&
+    other.lessons.length > 0 &&
+    other.lessons.every(({ isWritten }) => isWritten) &&
+    said.every(({ version }) => version?.isWritten !== false)
+  );
+}
+
 /**
- * Whether it says something older than the first one, and how many lessons bringing it up to date writes: all of them
- * once the first one got or lost one.
+ * How it stands beside the first one, and how many lessons bringing it up to date writes: all of them once the first
+ * one got or lost one.
  */
 export async function readLanguageGap(
   db: TransactionClient,
   course: PointCourse,
-): Promise<{ isBehind: boolean; toWrite: number }> {
+): Promise<{ isBehind: boolean; isWhole: boolean; lessons: SaidLesson[]; toWrite: number }> {
   const pair = await findLanguagePair(db, course);
 
   if (!pair) {
-    return { isBehind: false, toWrite: 0 };
+    return { isBehind: false, isWhole: true, lessons: [], toWrite: 0 };
   }
 
-  if (needsNaming(pair)) {
-    return { isBehind: true, toWrite: pair.first.lessons.length };
-  }
+  const lessons = await listSaidLessons(db, pair);
+  const isTestMissing = lacksTest(pair);
 
-  const [stale, again] = [await listStale(db, pair), await listToWriteAgain(db, pair)];
-  const unwritten = pair.other.lessons.filter(({ isWritten }) => !isWritten);
-  const tests = lacksTest(pair) ? 1 : 0;
+  const tests =
+    isTestMissing || pair.other.lessons.some(({ isTest, isWritten }) => isTest && !isWritten);
 
   return {
-    isBehind: stale.length > 0 || tests > 0,
-    toWrite: unwritten.length + again.length + tests,
+    isBehind: needsNaming(pair) || isTestMissing || lessons.some(({ isUnsure }) => isUnsure),
+    isWhole: isWhole(pair, lessons),
+    lessons,
+    toWrite: needsNaming(pair)
+      ? pair.first.lessons.length
+      : lessons.filter(({ isToWrite }) => isToWrite).length + (tests ? 1 : 0),
   };
+}
+
+/** The first language's lesson behind any lesson of a course: its new version, or the same one in another language. */
+export async function findFirstLessonId(
+  db: TransactionClient,
+  {
+    lessonId,
+    organizationId,
+    trainingId,
+  }: { lessonId: string; organizationId: string; trainingId: string },
+): Promise<string> {
+  const lesson = await db.lesson.findFirst({
+    select: { homeChapter: { select: { homeCourseId: true } }, identityKey: true },
+    where: { id: lessonId, organizationId },
+  });
+
+  const courseId = lesson?.homeChapter?.homeCourseId;
+
+  if (!courseId) {
+    return lessonId;
+  }
+
+  const id = readWaitedLessonId({ ...lesson, organizationId }) ?? lessonId;
+  const pair = await findLanguagePair(db, { courseId, organizationId, trainingId });
+  const said = pair ? await listSaidLessons(db, pair) : [];
+  return said.find((one) => one.id === id)?.firstId || id;
+}
+
+/** The first language says something else in these lessons now, so nobody read whether the others still say it. */
+export async function markBehind(
+  tx: TransactionClient,
+  {
+    at,
+    lessonIds,
+    organizationId,
+    trainingId,
+  }: { at: Date; lessonIds: readonly string[]; organizationId: string; trainingId: string },
+): Promise<void> {
+  const training = await lockTraining(tx, { organizationId, trainingId });
+  const [, ...others] = training?.editions ?? [];
+
+  await others.reduce<Promise<void>>(async (earlier, { courseId, id, readLessonIds }) => {
+    await earlier;
+    const pair = await findLanguagePair(tx, { courseId, organizationId, trainingId });
+    const said = pair ? await listSaidLessons(tx, pair) : [];
+
+    const theirs = new Set(
+      said
+        .filter(({ firstId }) => lessonIds.includes(firstId))
+        .flatMap((lesson) => [lesson.id, lesson.version?.id]),
+    );
+
+    await systemDb(tx, organizationId).teamsEdition.updateMany({
+      data: { behindSince: at, readLessonIds: readLessonIds.filter((read) => !theirs.has(read)) },
+      where: { id },
+    });
+  }, Promise.resolve());
 }

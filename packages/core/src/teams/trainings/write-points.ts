@@ -6,6 +6,7 @@ import { type CompanyDb } from "../access/company-db";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { type TeamsActor } from "../access/teams-actor";
 import { notThere, refuse } from "../access/teams-answer";
+import { findFirstLessonId } from "../languages/language-pair";
 import { findPayer, requestWriting } from "../writing/request-writing";
 import { openWaitingLessons } from "../writing/waiting-lessons";
 import { findTeachableCourse } from "./find-teachable-course";
@@ -189,10 +190,16 @@ export const changeInWords = defineTeamsChange({
   needs: "writes",
   output: z.object({ lessons: z.int() }),
   reach: "company",
-  run: async ({ actor, db, now, tx }, { lessonId = null, trainingId, words }) => {
+  run: async ({ actor, db, now, tx }, { lessonId: asked, trainingId, words }) => {
     if ((await db.teamsTraining.count({ where: { id: trainingId } })) === 0) {
       return notThere();
     }
+
+    const { organizationId } = actor;
+
+    const lessonId = asked
+      ? await findFirstLessonId(tx, { lessonId: asked, organizationId, trainingId })
+      : null;
 
     const point = await db.teamsPoint.create({
       data: { key: `said:${randomUUID()}`, lessonId, textHash: hashText(words), trainingId, words },
