@@ -1219,7 +1219,6 @@
     "./teams/proposals/approve-proposal": "./src/teams/proposals/approve-proposal.ts",
     "./teams/proposals/see-proposals": "./src/teams/proposals/see-proposals.ts",
     "./teams/required/change-law-course": "./src/teams/required/change-law-course.ts",
-    "./teams/required/company-part": "./src/teams/required/company-part.ts",
     "./teams/required/excuse": "./src/teams/required/excuse.ts",
     "./teams/required/finish-mine": "./src/teams/required/finish-mine.ts",
     "./teams/required/keep-our-trainings": "./src/teams/required/keep-our-trainings.ts",

@@ -1,7 +1,7 @@
 import "server-only";
 import { type PeopleDb } from "../../access/company-db";
 
-export type MissingPerson = {
+type MissingPerson = {
   dueOn: Date | null;
   /** On leave, until when and why, as somebody said. They aren't counted until then. */
   excused: { until: Date; why: string | null } | null;
