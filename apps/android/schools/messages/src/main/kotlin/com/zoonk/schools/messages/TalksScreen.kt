@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -41,13 +40,12 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatList
 import com.zoonk.android.ui.scaffold.TabRootScaffold
-import com.zoonk.android.ui.scaffold.centeredColumn
-import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.ListTalksOutputInner
 import com.zoonk.schools.api.models.MessageAudience
 import com.zoonk.schools.api.models.WhoAmIOutputSchoolsInner
 import com.zoonk.schools.data.TalksStore
+import com.zoonk.schools.ui.ColumnList
 import com.zoonk.schools.ui.Face
 import com.zoonk.schools.ui.SchoolCrest
 import com.zoonk.schools.ui.ShownSchool
@@ -76,7 +74,7 @@ fun TalksScreen(
                 is LoadState.Loaded -> {
                     val talks = shown.value
                     val isSeveral = talks.distinctBy { it.schoolId }.size > 1
-                    LazyColumn(Modifier.centeredColumn(PAGE_WIDTH), contentPadding = pagePadding()) {
+                    ColumnList(PAGE_WIDTH) {
                         item(contentType = "title") {
                             PageTitleRow(stringResource(R.string.school_messages), Modifier.padding(bottom = 12.dp))
                         }

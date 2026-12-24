@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -52,14 +51,13 @@ import com.zoonk.android.ui.format.formatList
 import com.zoonk.android.ui.format.languageName
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.ResourceScaffold
-import com.zoonk.android.ui.scaffold.centeredColumn
-import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.DeliveryState
 import com.zoonk.schools.api.models.SeeThreadOutput
 import com.zoonk.schools.api.models.SeeThreadOutputMessagesInner
 import com.zoonk.schools.api.models.WhoAmIOutputSchoolsInner
 import com.zoonk.schools.data.TalksStore
+import com.zoonk.schools.ui.ColumnList
 import com.zoonk.schools.ui.showSchoolMoment
 import com.zoonk.schools.ui.writtenIn
 import kotlinx.coroutines.launch
@@ -131,16 +129,7 @@ private fun Talk(
                 null
             },
     ) { padding ->
-        LazyColumn(
-            Modifier
-                .padding(padding)
-                .consumeWindowInsets(padding)
-                .imePadding()
-                .centeredColumn(TALK_WIDTH),
-            state = list,
-            contentPadding = pagePadding(),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
-        ) {
+        ColumnList(TALK_WIDTH, Modifier.padding(padding).consumeWindowInsets(padding).imePadding(), list, gap = 20.dp) {
             item(contentType = "title") {
                 val children = formatList(talk.children.map { it.name }, currentLocale()).takeIf { talk.children.isNotEmpty() }
                 PageHeader(title, listOfNotNull(children, talk.className).joinToString(", ").ifEmpty { null })
