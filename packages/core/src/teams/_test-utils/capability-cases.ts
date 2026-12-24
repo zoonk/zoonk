@@ -220,7 +220,11 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     elsewhere: ({ lifting }) => ({ trainingId: lifting.trainingId }),
     input: ({ refunds }) => ({ trainingId: refunds.trainingId }),
   },
-  seeProofFile: { can: THEIR_LEAD, input: ({ correctedProofId }) => ({ id: correctedProofId }) },
+  seeProofFile: {
+    can: THEIR_LEAD,
+    elsewhere: ({ warehouseProofId }) => ({ id: warehouseProofId }),
+    input: ({ correctedProofId }) => ({ id: correctedProofId }),
+  },
   seeProofFolder: { can: LEAD, input: () => ({}) },
   seeResults: { can: RUN, input: () => ({}) },
   seeSentFile: { can: RUN, input: ({ waitingCertificateId }) => ({ id: waitingCertificateId }) },
