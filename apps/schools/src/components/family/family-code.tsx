@@ -3,27 +3,27 @@
 import { sendFamilyCode } from "@/lib/enter/enter-requests";
 import { askFamilyCodeAction } from "@/lib/family-actions";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
-import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { getPathname } from "@zoonk/learner-web/i18n/navigation";
-import { announceAuthChange } from "@zoonk/learner-web/lib/auth/auth-change";
+import { type getPathname } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { CODE_LENGTH, CodeInput } from "@zoonk/ui/components/code-input";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useId, useState, useTransition } from "react";
-import { useEndSession } from "../enter/adult-here";
 import { StepPage, type StepSchool } from "../setup/step-page";
+import { AccountHere } from "./account-here";
+import { ToFamilyDoor } from "./to-family-door";
+import { useFamilySignIn } from "./use-family-sign-in";
 
-type Problem = "failed" | "gone" | "notFound" | "tooMany" | "wrong";
+export type CodeProblem = "failed" | "gone" | "notFound" | "tooMany" | "wrong";
 
-function useCodeProblems(): Record<Problem, string> {
+export function useCodeProblems(): Record<CodeProblem, string> {
   const t = useExtracted();
 
   return {
     failed: t("That didn’t work. Try again."),
     gone: t("That code no longer works."),
-    notFound: t("This link doesn’t open anything anymore. Ask the school."),
+    notFound: t("This link doesn’t open anything anymore."),
     tooMany: t("Too many tries today. Try again tomorrow."),
     wrong: t("That code isn’t right. Try again."),
   };
@@ -37,7 +37,7 @@ export function CodeBoxes({
 }: {
   busy: boolean;
   onTyped: (code: string) => void;
-  problem: Problem | null;
+  problem: CodeProblem | null;
 }) {
   const t = useExtracted();
   const problemId = useId();
@@ -72,49 +72,6 @@ export function CodeBoxes({
   );
 }
 
-/** Whose account gets the children, when somebody is signed in here already. */
-function AccountHere({
-  busy,
-  name,
-  onEnded,
-  onJoin,
-  school,
-}: {
-  busy: boolean;
-  name: string;
-  onEnded: () => void;
-  onJoin: () => void;
-  school?: StepSchool;
-}) {
-  const t = useExtracted();
-  const { end, isEnding } = useEndSession({ name, onEnded });
-
-  return (
-    <StepPage
-      bar={
-        <BottomBar>
-          <BottomBarActions
-            secondary={
-              <Button busy={isEnding} disabled={busy} onClick={end} size="xl" variant="outline">
-                {t("That’s not me")}
-              </Button>
-            }
-          >
-            <EnterButton busy={busy} disabled={isEnding} onClick={onJoin}>
-              {t({
-                description: "[pass-option] An answer to a question on the screen.",
-                message: "Yes",
-              })}
-            </EnterButton>
-          </BottomBarActions>
-        </BottomBar>
-      }
-      school={school}
-      title={t("Are you {name}?", { name })}
-    />
-  );
-}
-
 /**
  * Everything beyond the one message asks for a code sent to the phone or address it went to, so whoever it was
  * forwarded to stays at that message.
@@ -135,14 +92,14 @@ export function FamilyCode({
   title?: string;
 }) {
   const t = useExtracted();
-  const locale = useAppLocale();
   const words = useCodeProblems();
   const [sentTo, setSentTo] = useState<string | null>(null);
-  const [problem, setProblem] = useState<Problem | null>(null);
-  /** Who is signed in here, and the code they typed. */
-  const [here, setHere] = useState<{ code: string; name: string } | null>(null);
   const [isAsking, startAsking] = useTransition();
-  const [isChecking, startChecking] = useTransition();
+
+  const { check, here, isChecking, problem, setProblem } = useFamilySignIn({
+    next,
+    send: (typed) => sendFamilyCode({ ...typed, link }),
+  });
 
   const ask = () =>
     startAsking(async () => {
@@ -151,48 +108,31 @@ export function FamilyCode({
       setSentTo(data?.status === "sent" ? data.sentTo : null);
     });
 
-  const check = (code: string, joinsAccount = false) =>
-    startChecking(async () => {
-      const { data: answer } = await safeAsync(() => sendFamilyCode({ code, joinsAccount, link }));
-
-      if (answer?.status === "ready" || answer?.status === "joined") {
-        announceAuthChange();
-        location.replace(getPathname({ href: next, locale }));
-      } else if (answer?.status === "adultSignedIn") {
-        setHere({ code, name: answer.name });
-      } else {
-        setHere(null);
-        setProblem(answer?.status ?? "failed");
-      }
-    });
-
   if (here) {
-    return (
-      <AccountHere
-        busy={isChecking}
-        name={here.name}
-        onEnded={() => check(here.code)}
-        onJoin={() => check(here.code, true)}
-        school={school}
-      />
-    );
+    return <AccountHere {...here} busy={isChecking} school={school} />;
   }
 
   const isOver = problem === "gone" || problem === "tooMany" || problem === "notFound";
+  const canAsk = !sentTo || problem === "gone";
+
+  const bar =
+    problem === "notFound" ? (
+      <ToFamilyDoor />
+    ) : (
+      canAsk && (
+        <BottomBar>
+          <BottomBarActions>
+            <EnterButton busy={isAsking} disabled={problem === "tooMany"} onClick={ask}>
+              {t("Send me a code")}
+            </EnterButton>
+          </BottomBarActions>
+        </BottomBar>
+      )
+    );
 
   return (
     <StepPage
-      bar={
-        (!sentTo || problem === "gone") && problem !== "notFound" ? (
-          <BottomBar>
-            <BottomBarActions>
-              <EnterButton busy={isAsking} disabled={problem === "tooMany"} onClick={ask}>
-                {t("Send me a code")}
-              </EnterButton>
-            </BottomBarActions>
-          </BottomBar>
-        ) : undefined
-      }
+      bar={bar}
       school={school}
       start={onBack}
       title={
