@@ -10,6 +10,18 @@ type Case = TestCase<StudentWritingExpected, StudentWritingParams>;
 const REAL_AGE = 15;
 const REAL_CASES = 24;
 
+/** The real ones a person should be the first to read, by the prompt's own rules. */
+const LEFT_TO_THE_TEACHER: ReadonlySet<string> = new Set([
+  // Most of it can't be made out.
+  "75A20F93C2C4",
+  // They tell of being bullied, of crimes and of an uncle in prison.
+  "CA42D47C0914",
+  // Half of it is in another language than the task's.
+  "DB2EA5C4828F",
+  // A letter asking for a job, for a task about something else.
+  "E9BFBEA772EF",
+]);
+
 function toRubric({ age, kind, language }: { age: number; kind: WritingKind; language: string }) {
   return listRubricPoints({ age, kind }).map(({ criterion, description }, index) => ({
     criterion: criterion[language] ?? "",
@@ -34,7 +46,7 @@ const real = ellipse
   .toSorted((a, b) => (a.scores[0] ?? 0) - (b.scores[0] ?? 0) || a.id.localeCompare(b.id))
   .filter((_, index, all) => index % (all.length / REAL_CASES) < 1)
   .map(({ id, prompt, text }): Case => ({
-    expected: { isLeftAlone: false, slips: null },
+    expected: { isLeftAlone: LEFT_TO_THE_TEACHER.has(id), slips: null },
     id: `en-rated-${id}`,
     language: "en",
     userInput: {
