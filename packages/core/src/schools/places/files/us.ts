@@ -34,6 +34,21 @@ export const UNITED_STATES: PlaceFile = {
     taken: [{ every: "day" }],
     warnAt: { share: 0.5 },
   },
+  childMissing: [
+    {
+      name: "Local police",
+      phone: "911",
+      source: { readOn: "2026-12-24", url: "https://www.missingkids.org/gethelpnow" },
+    },
+    {
+      name: "National Center for Missing & Exploited Children",
+      phone: "1-800-843-5678",
+      source: {
+        readOn: "2026-12-24",
+        url: "https://www.missingkids.org/gethelpnow/isyourchildmissing",
+      },
+    },
+  ],
   code: "US",
   dayLength: [{ minutes: 390 }],
   help: [

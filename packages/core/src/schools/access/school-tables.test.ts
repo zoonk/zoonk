@@ -210,7 +210,18 @@ describe("a school's tables", () => {
         !file.endsWith(".test.ts") && readFileSync(file, "utf8").includes("zoonk_schools_owner"),
     );
 
-    expect(files.map((file) => basename(file))).toStrictEqual(["delete-school.ts"]);
+    expect(files.map((file) => basename(file))).toStrictEqual(["as-owner.ts"]);
+
+    const users = globSync(resolve(core, "**/*.ts")).filter(
+      (file) => !file.endsWith(".test.ts") && readFileSync(file, "utf8").includes("/as-owner"),
+    );
+
+    // Each deletes, and names its school in every statement. A new one is read by a person first.
+    expect(users.map((file) => basename(file)).toSorted()).toStrictEqual([
+      "delete-closed-school.ts",
+      "delete-school.ts",
+      "forget-history.ts",
+    ]);
   });
 
   it("are changed by a later migration only as their owner, which it gives back", () => {

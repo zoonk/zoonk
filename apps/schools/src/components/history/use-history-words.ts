@@ -1,6 +1,8 @@
 "use client";
 
 import { useExtracted } from "next-intl";
+import { useFamilyHistoryWords } from "./use-family-history-words";
+import { useMarksHistoryWords } from "./use-marks-history-words";
 
 /**
  * What each change or read is called in the history, as few words as say it. One that isn't here shows the
@@ -8,6 +10,8 @@ import { useExtracted } from "next-intl";
  */
 export function useHistoryWords(): Partial<Record<string, string>> {
   const t = useExtracted();
+  const families = useFamilyHistoryWords();
+  const marks = useMarksHistoryWords();
 
   const calendar = t("School calendar");
   const setup = t({ description: "The page that sets up one class.", message: "Class setup" });
@@ -19,6 +23,8 @@ export function useHistoryWords(): Partial<Record<string, string>> {
   });
 
   return {
+    ...families,
+    ...marks,
     acceptAgreement: t("Agreement accepted"),
     addClassSubject: setup,
     addContact: t("Phone or email added"),
@@ -29,6 +35,7 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     askToCorrectAlert: t("Family asked to correct an alert"),
     bringCurriculum: grading,
     changeAiSettings: t("Artificial intelligence"),
+    changeCalmTime: grading,
     changeClass: setup,
     changeCustody: t("What an adult may do"),
     changeGrading: grading,
