@@ -8,18 +8,21 @@ struct OwnDrafts {
 
   func draft(_ name: String) -> any DraftKeeping {
     guard let owner = sessions.current?.ownerID else { return NoDraft() }
-    return OwnDraft(kept: kept, owner: owner, name: "draft:\(owner):\(name)")
+    return OwnDraft(kept: kept, sessions: sessions, owner: owner, name: "draft:\(owner):\(name)")
   }
 }
 
 private struct OwnDraft: DraftKeeping {
   let kept: KeptThings
+  let sessions: SchoolSessions
   let owner: String
   let name: String
 
   func read() async -> String? { try? await kept.read(String.self, prefix: name).first }
 
+  /// Their page can still be closing after they logged out, and by then nothing of theirs stays.
   func keep(_ text: String) async {
+    guard sessions.here.people.contains(where: { $0.ownerID == owner }) else { return }
     kept.keep(text, as: name, of: owner)
   }
 

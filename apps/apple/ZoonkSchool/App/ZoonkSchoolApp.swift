@@ -60,7 +60,9 @@ private struct SchoolWindow: View {
     .onChange(of: flow?.hasJoined) { if flow?.hasJoined == true { show(nil) } }
     .onChange(of: scenePhase, initial: true) {
       switch scenePhase {
-      case .active: Task { await sessions.askAgain() }
+      case .active:
+        dependencies.kept.forgetExpired()
+        Task { await sessions.askAgain() }
       case .background: Task { await dependencies.finishSending() }
       default: break
       }
