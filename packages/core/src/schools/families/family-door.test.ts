@@ -1,0 +1,273 @@
+import { randomUUID } from "node:crypto";
+import { prisma } from "@zoonk/db";
+import { headers } from "next/headers";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { runDeferredWork } from "../../_test-utils/deferred-work";
+import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
+import { signInToSchool, signOutOfSchool } from "../_test-utils/sign-in";
+import { type SchoolsDb } from "../access/in-schools";
+import { askSchool } from "../access/run-school-capability";
+import { workInSchool } from "../access/work-in-school";
+import { type FakeChannel, makeFakeChannel } from "../messages/_test-utils/fake-channel";
+import { SCHOOL_SESSION_HEADER } from "../sessions/school-session-token";
+import { askAtFamilyDoor, passFamilyDoor } from "./family-door";
+import { listChildren } from "./list-children";
+
+const channels = vi.hoisted(() => ({ open: new Map() }));
+
+vi.mock("../messages/channels/open-channels", () => ({ openChannels: () => channels.open }));
+
+const TRIES = 5;
+const CODES_A_DAY = 10;
+
+const seeChildren = async () => {
+  const seen = await askSchool(listChildren, {});
+  return seen.status === "ready" ? seen.data.map(({ id }) => id).toSorted() : seen.status;
+};
+
+const inside = <T>(schoolId: string, run: (db: SchoolsDb) => Promise<T>) =>
+  workInSchool(schoolId, ({ db }) => run(db));
+
+/** The adult who may see a child, at whichever school. */
+async function findAdult({ personId, schoolId }: { personId: string; schoolId: string }) {
+  const row = await inside(schoolId, (db) =>
+    db.guardian.findFirstOrThrow({ where: { childId: personId, maySee: true } }),
+  );
+
+  return row?.adultId ?? "";
+}
+
+async function addAddress(
+  child: { personId: string; schoolId: string },
+  address: string,
+  channel: "call" | "email" | "text" = "email",
+) {
+  const personId = await findAdult(child);
+  await inside(child.schoolId, (db) => db.contact.create({ data: { address, channel, personId } }));
+}
+
+/** Tries a code, and keeps what it opens as this device would. */
+async function pass(sent: {
+  address: string;
+  attemptId: string;
+  code: string;
+  joinsAccount?: boolean;
+}) {
+  const answer = await passFamilyDoor({ joinsAccount: false, ...sent });
+
+  if (answer.status === "ready") {
+    vi.mocked(headers).mockResolvedValue(new Headers({ [SCHOOL_SESSION_HEADER]: answer.token }));
+  }
+
+  return answer.status;
+}
+
+const wrongFor = (code: string) => (code === "111111" ? "222222" : "111111");
+
+describe("a family that types the phone or email their school has", { timeout: 60_000 }, () => {
+  let world: SchoolWorld;
+  let mail: FakeChannel;
+  let texts: FakeChannel;
+  let mother: string;
+  let flush: () => Promise<void>;
+
+  const codeAt = (address: string, by = mail) =>
+    /\d{6}/u.exec(by.to(address).at(-1)?.title ?? "")?.[0] ?? "";
+
+  const ask = async (address: string, attemptId: string) => {
+    const { status } = await askAtFamilyDoor({ address, attemptId });
+    await flush();
+    return status;
+  };
+
+  beforeEach(async () => {
+    world = await makeSchoolWorld();
+    mother = world.accounts.mother.email.toLowerCase();
+    mail = makeFakeChannel("email");
+    texts = makeFakeChannel("text");
+
+    channels.open = new Map([
+      ["email", mail.channel],
+      ["text", texts.channel],
+    ]);
+
+    flush = runDeferredWork();
+    signOutOfSchool();
+  }, 60_000);
+
+  it("gets one code, which opens their children at every school that has it", async () => {
+    await addAddress(world.stranger, mother);
+    const attemptId = randomUUID();
+
+    await expect(ask(` ${mother.toUpperCase()} `, attemptId)).resolves.toBe("sent");
+
+    expect(mail.sent).toHaveLength(1);
+    expect(JSON.stringify(mail.sent)).not.toContain("Ava");
+
+    const code = codeAt(mother);
+    const sent = { address: mother, attemptId, code };
+
+    // Tapped twice, it opens once.
+    const both = await Promise.all([pass(sent), pass(sent)]);
+
+    expect(both.toSorted()).toStrictEqual(["gone", "ready"]);
+
+    await expect(seeChildren()).resolves.toStrictEqual(
+      [world.home.personId, world.stranger.personId].toSorted(),
+    );
+  });
+
+  it("answers an address nobody has as it does one a school has, before it looks", async () => {
+    const nobody = `${randomUUID()}@example.com`;
+
+    const walk = async (address: string) => {
+      const attemptId = randomUUID();
+      const guess = { address, attemptId, code: "123456" };
+      const early = await pass(guess);
+      const asked = await askAtFamilyDoor({ address, attemptId });
+      const said: string[] = [early, asked.status];
+
+      // What takes longer for an address a school has only starts once the answer left.
+      expect(mail.to(address)).toStrictEqual([]);
+
+      await flush();
+      const wrong = wrongFor(codeAt(address));
+
+      for (let turn = 0; turn <= TRIES; turn += 1) {
+        // oxlint-disable-next-line no-await-in-loop -- One guess after another, as somebody types them.
+        said.push(await pass({ ...guess, code: wrong }));
+      }
+
+      for (let turn = 0; turn < CODES_A_DAY; turn += 1) {
+        // oxlint-disable-next-line no-await-in-loop -- Each uses up one of the day's.
+        said.push(await ask(address, randomUUID()));
+      }
+
+      return said;
+    };
+
+    const known = await walk(mother);
+
+    expect(known).toStrictEqual([
+      "gone",
+      "sent",
+      "wrong",
+      "wrong",
+      "wrong",
+      "wrong",
+      "gone",
+      "gone",
+      ...Array.from({ length: CODES_A_DAY - 1 }, () => "sent"),
+      "tooMany",
+    ]);
+
+    await expect(walk(nobody)).resolves.toStrictEqual(known);
+
+    expect(mail.to(nobody)).toStrictEqual([]);
+    expect(mail.to(mother)).toHaveLength(CODES_A_DAY);
+
+    // No address, a family's or a made-up one, is kept where codes are.
+    await expect(
+      prisma.verification.count({
+        where: { OR: [mother, nobody].map((address) => ({ identifier: { contains: address } })) },
+      }),
+    ).resolves.toBe(0);
+  });
+
+  it("keeps their own code while somebody else guesses at the same address", async () => {
+    const [theirs, other] = [randomUUID(), randomUUID()];
+    await ask(mother, theirs);
+    const right = codeAt(mother);
+    await ask(mother, other);
+
+    const stranger = { address: mother, attemptId: other };
+
+    await expect(pass({ ...stranger, code: right })).resolves.toBe("wrong");
+
+    await Promise.all(
+      Array.from({ length: TRIES + 2 }, () => pass({ ...stranger, code: wrongFor(right) })),
+    );
+
+    await expect(pass({ ...stranger, code: codeAt(mother) })).resolves.toBe("gone");
+    await expect(pass({ address: mother, attemptId: theirs, code: right })).resolves.toBe("ready");
+  });
+
+  it("types a phone the way people there write it", async () => {
+    await addAddress(world.home, "+15035550142", "text");
+    await addAddress(world.stranger, "+441134960123", "call");
+    const attemptId = randomUUID();
+
+    await expect(ask("(503) 555-0142", attemptId)).resolves.toBe("sent");
+
+    const code = codeAt("+15035550142", texts);
+
+    // The same phone, with its country this time.
+    await expect(pass({ address: "+1 503 555 0142", attemptId, code })).resolves.toBe("ready");
+    await expect(seeChildren()).resolves.toStrictEqual([world.home.personId]);
+
+    // Nothing written arrives at one on a wall, a school's or anybody's.
+    await expect(ask("+44 113 496 0123", attemptId)).resolves.toBe("cantReach");
+    await expect(ask("+44 113 496 0124", attemptId)).resolves.toBe("cantReach");
+    await expect(ask("Maya", attemptId)).resolves.toBe("unreadable");
+
+    channels.open = new Map([["email", mail.channel]]);
+
+    await expect(ask("(503) 555-0142", randomUUID())).resolves.toBe("cantReach");
+    await expect(ask("(503) 555-0143", randomUUID())).resolves.toBe("cantReach");
+  });
+
+  it("gets nothing at an address that said stop, or for a child they may not see", async () => {
+    const father = world.accounts.father.email.toLowerCase();
+
+    await expect(ask(father, randomUUID())).resolves.toBe("sent");
+
+    const attemptId = randomUUID();
+    await ask(mother, attemptId);
+    const code = codeAt(mother);
+
+    await inside(world.home.schoolId, (db) =>
+      db.contact.updateMany({ data: { stoppedAt: new Date() }, where: { address: mother } }),
+    );
+
+    // Stopped between the code and typing it, it opens nothing either.
+    await expect(pass({ address: mother, attemptId, code })).resolves.toBe("gone");
+    await expect(ask(mother, randomUUID())).resolves.toBe("sent");
+
+    expect(mail.sent.map(({ address }) => address)).toStrictEqual([mother]);
+  });
+
+  it("asks who's signed in first, and never makes one person of two parents who share it", async () => {
+    const shared = "home@example.com";
+    await addAddress(world.home, shared);
+
+    const { childId, fatherId } = (await inside(world.home.schoolId, async (db) => {
+      const row = await db.guardian.findFirstOrThrow({
+        where: { childId: world.home.personId, maySee: false },
+      });
+
+      await db.guardian.update({ data: { maySee: true }, where: { id: row.id } });
+
+      await db.contact.create({
+        data: { address: shared, channel: "email", personId: row.adultId },
+      });
+
+      return { childId: row.childId, fatherId: row.adultId };
+    })) ?? { childId: "", fatherId: "" };
+
+    const attemptId = randomUUID();
+    await ask(shared, attemptId);
+    await signInToSchool(world.accounts.mathTeacher);
+    const sent = { address: shared, attemptId, code: codeAt(shared) };
+
+    await expect(pass(sent)).resolves.toBe("adultSignedIn");
+    await expect(pass({ ...sent, joinsAccount: true })).resolves.toBe("joined");
+    await expect(seeChildren()).resolves.toStrictEqual([childId]);
+
+    const adults = await inside(world.home.schoolId, (db) =>
+      db.guardian.findMany({ select: { adultId: true }, where: { childId } }),
+    );
+
+    expect(adults).toHaveLength(2);
+    expect(adults?.map(({ adultId }) => adultId)).toContain(fatherId);
+  });
+});

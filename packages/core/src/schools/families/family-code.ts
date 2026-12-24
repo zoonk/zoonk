@@ -1,17 +1,15 @@
 import "server-only";
 import { type Contact } from "@zoonk/db";
 import { SCHOOLS_URL } from "@zoonk/utils/url";
-import { getSession } from "../../users/get-session";
 import { type CodeFor, sendCode, tryCode } from "../access/sent-code";
 import { workInSchool } from "../access/work-in-school";
-import { joinProvenPerson } from "../invitations/join-person";
 import { openChannels } from "../messages/channels/open-channels";
 import { readTries } from "../messages/delivery-tries";
 import { getFamilyWords } from "../messages/family-words/family-words";
 import { listWaysToReach } from "../messages/plan-delivery";
 import { pickLanguage } from "../messages/read-message";
 import { readDeliveryLink } from "../sessions/delivery-link";
-import { type StartedSchoolSession, startFamilySession } from "../sessions/start-school-session";
+import { type FamilyCodeAnswer, findAdultHere, openFamilyPage } from "./open-family-page";
 
 const LAST_DIGITS = 2;
 
@@ -143,12 +141,6 @@ export async function askFamilyCode(
     : { status: "tooMany" };
 }
 
-export type FamilyCodeAnswer =
-  | Extract<StartedSchoolSession, { status: "ready" }>
-  /** Someone is signed in here, who says first whether the children go to that account. */
-  | { name: string; status: "adultSignedIn" }
-  | { status: "gone" | "joined" | "notFound" | "wrong" };
-
 /** The right code opens the family's page on this device, for the children this contact's person may see. */
 export async function passFamilyCode({
   code,
@@ -160,11 +152,11 @@ export async function passFamilyCode({
   joinsAccount: boolean;
   link: string;
 }): Promise<FamilyCodeAnswer> {
-  const session = await getSession();
-
   // Asked before the code is used up: a school's computer may have a teacher signed in.
-  if (session && !session.user.isAnonymous && !joinsAccount) {
-    return { name: session.user.name || session.user.email, status: "adultSignedIn" };
+  const other = joinsAccount ? null : await findAdultHere();
+
+  if (other) {
+    return other;
   }
 
   const known = await findLinkContact(link);
@@ -181,15 +173,5 @@ export async function passFamilyCode({
 
   const { contact, personId, schoolId } = known;
 
-  await workInSchool(schoolId, ({ db }) =>
-    db.contact.update({ data: { verifiedAt: new Date() }, where: { id: contact.id } }),
-  );
-
-  // Someone signed in as a teacher elsewhere stays signed in, and finds their children beside their classes.
-  if (joinsAccount && (await joinProvenPerson({ personId, schoolId }))) {
-    return { status: "joined" };
-  }
-
-  const started = await startFamilySession({ contactId: contact.id, schoolId });
-  return started.status === "ready" ? started : { status: "notFound" };
+  return openFamilyPage({ joinsAccount, proven: [{ contactId: contact.id, personId, schoolId }] });
 }
