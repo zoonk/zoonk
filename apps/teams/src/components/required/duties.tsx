@@ -1,6 +1,7 @@
 "use client";
 
 import { useConditionWords } from "@/components/laws/law-words";
+import { TickCircle } from "@/components/tick-circle";
 import { useChange } from "@/components/use-change";
 import { tickDutyAction } from "@/lib/actions/required-actions";
 import { readWords } from "@/lib/laws";
@@ -90,14 +91,7 @@ function TickButton({ ask, done, ...where }: InCompany & { ask: Ask; done: Done 
       size="icon-sm"
       variant="ghost"
     >
-      {done ? (
-        <DoneMark />
-      ) : (
-        <span
-          aria-hidden="true"
-          className="ring-input size-5 -translate-x-0.5 rounded-full ring-[1.5px] forced-color-adjust-none ring-inset"
-        />
-      )}
+      {done ? <DoneMark /> : <TickCircle />}
     </Button>
   );
 }
