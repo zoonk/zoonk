@@ -5,9 +5,9 @@ import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
+import { getPromptLanguageName } from "../_utils/prompt-language";
 import systemPrompt from "./translate-school-message.prompt.md";
 
-/** Starts from what explains lessons in every language we teach in. Its own cases haven't run yet. */
 const defaultModel = "google/gemini-3.5-flash-lite";
 const fallbackModels = ["openai/gpt-6-luna", "anthropic/claude-haiku-5.5"] as const;
 
@@ -17,6 +17,8 @@ export type TranslateSchoolMessageSchema = z.infer<typeof schema>;
 
 export type TranslateSchoolMessageParams = {
   analytics?: AiGenerationContext;
+  /** Where the school is, whose own words a language it speaks has. Null for something every school shares. */
+  country: string | null;
   from: string;
   model?: string;
   options: readonly string[];
@@ -30,6 +32,7 @@ export type TranslateSchoolMessageParams = {
 /** A school's words to a family, or a family's to a school, in the other one's language. */
 export async function translateSchoolMessage({
   analytics,
+  country,
   from,
   model = defaultModel,
   options,
@@ -39,9 +42,9 @@ export async function translateSchoolMessage({
   words,
 }: TranslateSchoolMessageParams) {
   const userPrompt = formatUntrustedInput({
-    FROM: from,
+    FROM: getPromptLanguageName({ language: from, region: country }),
     OPTIONS: JSON.stringify(options),
-    TO: to,
+    TO: getPromptLanguageName({ language: to, region: country }),
     WORDS: words,
   });
 

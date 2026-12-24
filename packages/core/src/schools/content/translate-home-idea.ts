@@ -15,6 +15,7 @@ export async function translateHomeIdea({
 }: HomeTranslation): Promise<void> {
   const { data } = await translateSchoolMessage({
     analytics: { contentScope: "shared" },
+    country: null,
     from,
     options: [idea.ask],
     to,

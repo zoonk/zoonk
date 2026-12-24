@@ -60,7 +60,7 @@ export async function matchListColumns({
   headings,
   known,
   model = defaultModel,
-  reasoning = "none",
+  reasoning = "low",
   useFallback = true,
 }: MatchListColumnsParams) {
   const userPrompt = formatUntrustedInput({
