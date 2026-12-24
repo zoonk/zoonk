@@ -13,10 +13,12 @@ struct FlowLayout: Layout {
   var rowAlignment: HorizontalAlignment = .leading
   /// `nil` spaces rows by `spacing`.
   var rowSpacing: CGFloat?
+  /// Each row's items share what's left of its width, so the rows end together.
+  var fillsRows = false
 
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
     let rows = arrange(subviews, for: proposal)
-    let width = rows.map { $0.width }.max() ?? 0
+    let width = fillsRows ? proposal.width ?? 0 : rows.map { $0.width }.max() ?? 0
     let height =
       rows.reduce(0) { $0 + $1.height } + (rowSpacing ?? spacing) * CGFloat(max(rows.count - 1, 0))
     return CGSize(width: min(width, proposal.width ?? width), height: height)
@@ -31,14 +33,17 @@ struct FlowLayout: Layout {
     var y = bounds.minY
 
     for row in arrange(subviews, for: proposal) {
-      let room = bounds.width - row.width
+      let room = fillsRows ? 0 : bounds.width - row.width
+      let share = fillsRows ? max(bounds.width - row.width, 0) / CGFloat(row.items.count) : 0
       var x =
         bounds.minX + (rowAlignment == .trailing ? room : rowAlignment == .center ? room / 2 : 0)
 
       for item in row.items {
         subviews[item.index].place(
-          at: CGPoint(x: x, y: y + row.line - item.line), proposal: item.proposal)
-        x += item.size.width + spacing
+          at: CGPoint(x: x, y: y + row.line - item.line),
+          proposal: fillsRows
+            ? ProposedViewSize(width: item.size.width + share, height: row.height) : item.proposal)
+        x += item.size.width + share + spacing
       }
 
       y += row.height + (rowSpacing ?? spacing)

@@ -34,7 +34,7 @@ struct GuideAnswer: View {
   private func pieces(_ build: GuideMove.Build) -> some View {
     let placed = play.progress.placed
 
-    return FlowLayout(spacing: 8) {
+    return FlowLayout(spacing: 8, fillsRows: true) {
       ForEach(Array(build.pieces.enumerated()), id: \.element.id) { index, piece in
         choice(piece.id, piece.text, isCode: true, at: index)
           // What's placed leaves its room, so the others stay under the finger.
