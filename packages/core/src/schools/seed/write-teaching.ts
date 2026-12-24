@@ -6,11 +6,13 @@ import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
 import { type z } from "zod";
 import { readSharedLibrary } from "../access/shared-library";
 import { workInSchool } from "../access/work-in-school";
+import { loadCurriculum } from "../curricula/load-curriculum";
 import { loadOfficialCurricula } from "../curricula/official-curricula";
 import { type classMeetsSchema } from "../day/class-meets";
 import { findCurriculum } from "../places/curricula-for";
 import { getWeekday } from "../places/date-rules";
 import { readYear } from "../years/saved-year";
+import { PLACE_CURRICULA } from "./place-curricula";
 import { seededId, seededSubjectId } from "./seeded-ids";
 
 const TEXAS_SAMPLE = resolve(import.meta.dirname, "../../../fixtures/learning-commons-sample");
@@ -21,6 +23,11 @@ const TEXAS_SAMPLE = resolve(import.meta.dirname, "../../../fixtures/learning-co
  */
 export async function seedCurricula(): Promise<void> {
   await loadOfficialCurricula({ release: null, source: "bncc" });
+
+  for (const curriculum of PLACE_CURRICULA) {
+    // oxlint-disable-next-line no-await-in-loop -- A database has few connections, and the rest of the seed waits for them.
+    await loadCurriculum(curriculum);
+  }
 
   const texas = await readSharedLibrary((db) =>
     db.curriculumFramework.findFirst({ select: { id: true }, where: { place: "US-TX" } }),
@@ -46,9 +53,29 @@ export type SeededTeaching = {
   meets: z.input<typeof classMeetsSchema>;
   name: string;
   subject: string;
-  /** How much of its year was taught, from 0 to 1. */
+  /** How many of its curriculum's items were taught. */
   taught: number;
 };
+
+/** A class's math follows its grade's course. */
+export async function followCourse({
+  className,
+  courseId,
+  grade,
+  key,
+}: {
+  className: string;
+  courseId: string;
+  grade: string;
+  key: string;
+}): Promise<void> {
+  await workInSchool(seededId(key, "school"), ({ db }) =>
+    db.classSubject.update({
+      data: { grades: [{ course: courseId, grade }] },
+      where: { id: seededSubjectId(key, { name: className, subject: "math" }) },
+    }),
+  );
+}
 
 /** When each subject meets and what was taught in it so far, on its last class days. */
 export async function writeTeaching({
@@ -91,7 +118,7 @@ export async function writeTeaching({
         },
       });
 
-      const done = items.slice(0, Math.round(items.length * taught));
+      const done = items.slice(0, taught);
       const weekdays = new Set(meets.map(({ day }) => day));
 
       const days = Array.from({ length: 200 }, (_, index) =>

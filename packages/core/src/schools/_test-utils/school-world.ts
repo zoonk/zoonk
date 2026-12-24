@@ -11,6 +11,7 @@ import {
 } from "../seed/seeded-ids";
 import { type SeededAdult, type SeededSchool, writeSchool } from "../seed/write-school";
 import { SCHOOL_SESSION_HEADER } from "../sessions/school-session-token";
+import { planClass } from "./planned-class";
 import { type GivenPlace, giveSchoolLesson, writeSchoolCourse } from "./seeded-lesson";
 import {
   type Account,
@@ -100,8 +101,12 @@ export type WorldPlace = {
   classSubjectId: string;
   enrollmentId: string;
   given: GivenPlace;
+  /** An item of a curriculum the school brought itself. */
+  ownItemId: string;
   personId: string;
   schoolId: string;
+  /** A class of its math that somebody planned. */
+  sessionId: string;
   yearId: string;
 };
 
@@ -118,8 +123,10 @@ function toPlace({
     classId: seededClassId(key, className),
     classSubjectId: seededSubjectId(key, { name: className, subject: "math" }),
     enrollmentId: seededEnrollmentId(key, student),
+    ownItemId: seededId(key, "own item"),
     personId: seededPersonId(key, student),
     schoolId: seededId(key, "school"),
+    sessionId: seededId(key, "planned", className),
     yearId: seededId(key, "year"),
   };
 }
@@ -147,10 +154,10 @@ async function addAccounts<Key extends string>(
 async function givePlaces(keys: Record<"home" | "practice" | "sibling" | "stranger", string>) {
   const course = await writeSchoolCourse();
 
-  const giveIn = async (place: ReturnType<typeof toPlace>): Promise<WorldPlace> => ({
-    ...place,
-    given: await giveSchoolLesson(place, course),
-  });
+  const giveIn = async (place: ReturnType<typeof toPlace>): Promise<WorldPlace> => {
+    await planClass(place);
+    return { ...place, given: await giveSchoolLesson(place, course) };
+  };
 
   const placeOf = (key: string) => giveIn(toPlace({ className: "6A", key, student: AVA }));
 

@@ -6,6 +6,7 @@ import { GETTING_IN_CASES } from "./getting-in-cases";
 import { LESSON_CASES } from "./lesson-cases";
 import { ROOM_CASES } from "./room-cases";
 import { type Persona, type SchoolWorld, type WorldPlace } from "./school-world";
+import { TEACHING_CASES } from "./teaching-cases";
 import { WORK_CASES } from "./work-cases";
 import { YEAR_CASES } from "./year-cases";
 
@@ -99,6 +100,7 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
   ...LESSON_CASES,
   ...GETTING_IN_CASES,
   ...ROOM_CASES,
+  ...TEACHING_CASES,
   ...WORK_CASES,
   addSchoolToNetwork: {
     can: ["principal"],

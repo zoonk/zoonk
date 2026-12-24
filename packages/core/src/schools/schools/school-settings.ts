@@ -65,6 +65,10 @@ export const schoolSettingsSchema = z.strictObject({
       "The last grade that signs in with pictures. Missing, it's worked out from their age",
     ),
   place: schoolChangesSchema.default({}),
+  readsPlans: z
+    .boolean()
+    .default(false)
+    .describe("Whether someone reads a teacher's plans before class"),
   roles: z.record(z.string(), roleSchema).default({}),
   toolsOff: z.array(z.string()).default([]),
 });

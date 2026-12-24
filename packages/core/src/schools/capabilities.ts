@@ -103,6 +103,7 @@ import {
 } from "./settings/curricula";
 import { changeGrading, previewGrading, seeGrading } from "./settings/grading";
 import { listMyWork } from "./student/list-my-work";
+import { TEACHING_CAPABILITIES } from "./teaching/teaching-capabilities";
 import { checkAnswer, checkWork, letGoAhead, seeToCheck } from "./work/check-work";
 import { giveWork, takeBackWork } from "./work/give-work";
 import { addWorkFile, handIn, keepDraft, removeWorkFile, takeBackHandIn } from "./work/hand-in";
@@ -302,6 +303,7 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   startPractice,
   takeBackHandIn,
   takeBackWork,
+  ...TEACHING_CAPABILITIES,
   // Asking the whole room at once.
   openBoard,
   saveRoom,

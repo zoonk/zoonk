@@ -1,0 +1,284 @@
+import "server-only";
+import { addIsoDays } from "@zoonk/utils/calendar-day";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { defineSchoolRead } from "../access/define-school-capability";
+import { type SchoolsDb } from "../access/in-schools";
+import { getSchoolDay } from "../access/school-day";
+import { type SchoolFacts } from "../access/school-facts";
+import { isAiToolOn } from "../ai/ai-tools";
+import { inClassOn } from "../attendance/expected-students";
+import { roomSchema } from "../classes/class-shape";
+import { listMeetings } from "../day/class-meets";
+import { toDay } from "../day/day-date";
+import { nameClassmates } from "../day/shown-name";
+import { localizedSchema } from "../places/place-schema";
+import { type OwnPlan, ownClassSchema, readOwnPlan } from "./own-plan";
+import { aboutPlan, gradeKeySchema, onPlan, placeSchema, readPlannedClass } from "./plan-place";
+import { type PlanReview, readReview } from "./plan-review";
+
+/** How far ahead a plan may be moved from its own page. */
+const DAYS_AHEAD = 21;
+const MOST_TIMES = 12;
+
+const timeSchema = placeSchema.extend({
+  ends: z.string().nullable(),
+  /** What another plan there is about. Null for a free time. */
+  itemId: z.string().nullable(),
+  starts: z.string().nullable(),
+});
+
+const classSchema = z.object({
+  age: z.int().nullable(),
+  classId: z.string(),
+  className: z.string(),
+  classSubjectId: z.string(),
+  gradeKey: z.string(),
+  gradeName: localizedSchema,
+  languages: z.array(z.string()),
+  place: z.string(),
+  readsPlans: z.boolean(),
+  room: z.array(z.enum(["phone", "projector", "tablets"])),
+  school: z.object({ crestUrl: z.string().nullable(), id: z.string(), name: z.string() }),
+  students: z.int(),
+  subjectKey: z.string(),
+  subjectName: localizedSchema,
+  /** The class's next times, its own included. */
+  times: z.array(timeSchema),
+  today: z.iso.date(),
+});
+export type PlanClass = z.output<typeof classSchema>;
+
+async function readPlanClass({
+  classSubjectId,
+  db,
+  gradeKey,
+  now,
+  school,
+}: {
+  classSubjectId: string;
+  db: SchoolsDb;
+  gradeKey: string | null;
+  now: Date;
+  school: SchoolFacts;
+}): Promise<z.input<typeof classSchema>> {
+  const {
+    classDays: { calendar, name, rules },
+    gradeKeys,
+    subject,
+  } = await readPlannedClass({ classSubjectId, db });
+
+  const { room } = await db.schoolClass.findUniqueOrThrow({
+    select: { room: true },
+    where: { id: subject.classId },
+  });
+
+  const day = getSchoolDay({ now, timeZone: school.timeZone });
+  const today = toDay(day);
+  const until = addIsoDays({ day: today, days: DAYS_AHEAD });
+
+  const planned = await db.classSession.findMany({
+    omit: { board: true, ownPlan: true },
+    where: { classSubjectId, day: { gte: day }, gradeKey, itemIds: { isEmpty: false } },
+  });
+
+  const key = gradeKey ?? gradeKeys[0] ?? "";
+
+  const grade = rules.stages.flatMap(({ grades }) => grades).find((one) => one.key === key);
+
+  return {
+    age: grade?.age ?? null,
+    classId: subject.classId,
+    className: name,
+    classSubjectId,
+    gradeKey: key,
+    gradeName: grade?.name ?? { en: key },
+    languages: rules.languages,
+    place: school.place,
+    readsPlans: school.settings.readsPlans,
+    room: roomSchema.parse(room).has ?? [],
+    school: { crestUrl: school.crestUrl, id: school.id, name: school.name },
+    students: await db.enrollment.count({ where: inClassOn({ classId: subject.classId, day }) }),
+    subjectKey: subject.subjectKey,
+    subjectName: rules.subjects.find((one) => one.key === subject.subjectKey)?.name ?? {
+      en: subject.subjectKey,
+    },
+    times: calendar
+      .filter(({ date }) => date >= today && date <= until)
+      .flatMap(({ date }) =>
+        listMeetings({ calendar, date, meets: subject.meets, rules }).map((time, index) => ({
+          ...time,
+          day: date,
+          itemId:
+            planned.find((one) => toDay(one.day) === date && one.slot === index + 1)?.itemIds[0] ??
+            null,
+          slot: index + 1,
+        })),
+      )
+      .slice(0, MOST_TIMES),
+    today,
+  };
+}
+
+/** A class somebody is about to plan. */
+export const seeClassToPlan = defineSchoolRead({
+  area: "teaching",
+  forChangers: true,
+  input: z.strictObject({ classSubjectId: uuidSchema(), gradeKey: gradeKeySchema }),
+  name: "seeClassToPlan",
+  output: classSchema,
+  run: ({ db, now, school }, input) => readPlanClass({ ...input, db, now, school }),
+  target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
+});
+
+const planSchema = z.object({
+  class: classSchema,
+  day: z.iso.date(),
+  ends: z.string().nullable(),
+  /** Null for the whole class. */
+  gradeKey: gradeKeySchema,
+  id: z.string(),
+  itemIds: z.array(z.string()),
+  may: z.object({
+    /** Who is asking, for the day's count, when their school lets them ask AI to change it. */
+    askAi: z.string().nullable(),
+    change: z.boolean(),
+    /** Whether they read other people's plans, and this one was sent. */
+    read: z.boolean(),
+  }),
+  note: z.string().nullable(),
+  own: ownClassSchema.nullable(),
+  planId: z.string().nullable(),
+  /** Who planned it, for whoever reads it. */
+  planner: z.string().nullable(),
+  /** The copy before the last change, to show what moved. Null when it was the shared one. */
+  previous: ownClassSchema.nullable(),
+  previousPlanId: z.string().nullable(),
+  review: z
+    .object({
+      changedSince: z.boolean(),
+      state: z.enum(["approved", "asked", "sent"]),
+      words: z.array(
+        z.object({ at: z.iso.datetime(), by: z.string(), isMine: z.boolean(), text: z.string() }),
+      ),
+    })
+    .nullable(),
+  revision: z.int(),
+  /** What the teacher asked for to get here. */
+  said: z.string().nullable(),
+  seenPlanId: z.string().nullable(),
+  slot: z.int(),
+  starts: z.string().nullable(),
+  state: z.enum(["planned", "skipped", "taught"]),
+  /** Whether there's an earlier copy to go back to. */
+  undoes: z.boolean(),
+});
+export type SeenPlan = z.output<typeof planSchema>;
+
+type ShowName = (id: string | null) => string | null;
+
+function showReview({
+  actorId,
+  own,
+  planId,
+  review,
+  showName,
+}: {
+  actorId: string;
+  own: OwnPlan;
+  planId: string | null;
+  review: PlanReview | null;
+  showName: ShowName;
+}): z.input<typeof planSchema>["review"] {
+  return (
+    review && {
+      changedSince:
+        review.read !== null &&
+        (review.read.revision !== own.revision || review.read.planId !== planId),
+      state: review.state,
+      words: review.words.map(({ at, byId, text }) => ({
+        at,
+        by: showName(byId) ?? "",
+        isMine: byId === actorId,
+        text,
+      })),
+    }
+  );
+}
+
+/** One planned class, as its school gives it. Null for a time with nothing planned. */
+export const seePlan = defineSchoolRead({
+  area: "teaching",
+  input: onPlan,
+  name: "seePlan",
+  output: planSchema.nullable(),
+  run: async ({ actor, db, may, now, school }, { sessionId }) => {
+    const row = await db.classSession.findUniqueOrThrow({
+      omit: { board: true },
+      where: { id: sessionId },
+    });
+
+    if (row.itemIds.length === 0) {
+      return null;
+    }
+
+    const { classSubjectId, gradeKey, plannedById, slot } = row;
+    const day = toDay(row.day);
+
+    const {
+      classDays: { calendar, isOpen, rules },
+      subject,
+    } = await readPlannedClass({ classSubjectId, db });
+
+    const time = listMeetings({ calendar, date: day, meets: subject.meets, rules })[slot - 1];
+    const own = readOwnPlan(row.ownPlan);
+    const before = own.was.at(-1);
+    const review = readReview(row.review);
+
+    const people = await db.schoolPerson.findMany({
+      where: {
+        id: {
+          in: [...(review?.words.map(({ byId }) => byId) ?? []), plannedById ?? actor.personId],
+        },
+      },
+    });
+
+    const nameOf = nameClassmates(people);
+
+    const showName = (id: string | null) => {
+      const person = people.find((one) => one.id === id);
+      return person ? nameOf(person).short : null;
+    };
+
+    const mayChange = isOpen && row.state !== "taught" && may("change", "teaching");
+
+    return {
+      class: await readPlanClass({ classSubjectId, db, gradeKey, now, school }),
+      day,
+      ends: time?.ends ?? null,
+      gradeKey,
+      id: row.id,
+      itemIds: row.itemIds,
+      may: {
+        askAi: mayChange && isAiToolOn(school.settings, "plansAndTests") ? actor.personId : null,
+        change: mayChange,
+        read: review !== null && may("change", "classes") && actor.personId !== plannedById,
+      },
+      note: row.note,
+      own: own.content,
+      planId: row.planId,
+      planner: showName(plannedById),
+      previous: before?.content ?? null,
+      previousPlanId: before?.planId ?? null,
+      review: showReview({ actorId: actor.personId, own, planId: row.planId, review, showName }),
+      revision: own.revision,
+      said: own.said,
+      seenPlanId: row.seenPlanId,
+      slot,
+      starts: time?.starts ?? null,
+      state: row.state,
+      undoes: before !== undefined,
+    };
+  },
+  target: aboutPlan,
+});
