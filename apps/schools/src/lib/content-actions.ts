@@ -11,5 +11,5 @@ export async function getMyEmailAction(): Promise<string | null> {
 }
 
 export async function reportContentAction(sent: Unchecked<ContentReport>): Promise<boolean> {
-  return reportContent(sent);
+  return reportContent(sent, "web");
 }

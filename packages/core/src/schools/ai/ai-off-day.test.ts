@@ -8,7 +8,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { addSchoolSession, asSomeone } from "../_test-utils/sign-in";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
-import { askForPersonNow } from "../safety/asks";
+import { askForPerson } from "../safety/asks";
 import { seededEnrollmentId, seededId, seededPersonId, seededSubjectId } from "../seed/seeded-ids";
 import { writeSchool } from "../seed/write-school";
 import { SCHOOL_SESSION_HEADER } from "../sessions/school-session-token";
@@ -239,7 +239,7 @@ async function liveTheDay(index: number): Promise<string> {
   const wrote = await changeSchool(handIn, { assignmentId: day.writing, text: WORDS });
 
   if (index === 0) {
-    await askForPersonNow({ personId: seededPersonId(KEY, students[0] ?? ["", ""]) });
+    await changeSchool(askForPerson, { personId: seededPersonId(KEY, students[0] ?? ["", ""]) });
   }
 
   return wrote.status;

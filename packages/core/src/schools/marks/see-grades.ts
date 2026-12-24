@@ -1,12 +1,13 @@
 import "server-only";
-import { AssignmentKind } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
+import { nameCourse } from "../classes/name-courses";
 import { shownNameSchema } from "../day/see-class";
 import { readTheirSubjects } from "../day/their-subjects";
 import { localizedSchema, scaleSchema } from "../places/place-schema";
 import { ruleFor } from "../places/rule-for";
+import { assignmentKindSchema } from "../work/assignment-kind";
 import { toSchoolDay } from "../work/given-rows";
 import { COLUMN_KINDS, type Cell } from "./cell";
 import { cellSchema } from "./cell-schema";
@@ -48,7 +49,7 @@ const gradesSchema = z.object({
   columns: z.array(columnSchema),
   /** Work of this subject that could be a column and isn't yet. */
   couldCount: z.array(
-    z.object({ id: z.string(), kind: z.enum(AssignmentKind), title: z.string().nullable() }),
+    z.object({ id: z.string(), kind: assignmentKindSchema, title: z.string().nullable() }),
   ),
   /** A report here has the teacher's own words. */
   hasComments: z.boolean(),
@@ -160,6 +161,7 @@ function toStudentTerms({
 /** A subject's marks for the whole year: every column, what each term adds up to and how it stands. */
 export const seeGrades = defineSchoolRead({
   area: "marks",
+  complete: nameCourse,
   input: z.strictObject({ classSubjectId: uuidSchema() }),
   name: "seeGrades",
   output: gradesSchema,

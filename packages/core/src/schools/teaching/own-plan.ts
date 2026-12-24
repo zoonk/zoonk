@@ -1,17 +1,18 @@
-import { schoolClassSchema } from "@zoonk/ai/tasks/schools/school-class-schema";
 import { z } from "zod";
-import { type PlanContent } from "../library/plan-content";
+import { type PlanContent, classPlanSchema, planContentSchema } from "../library/plan-content";
 
 /** How far "Undo" goes back. */
 const MOST_BACK = 5;
 
 /** What a teacher may change of a class. Its questions stay the checked ones: a class has them or it doesn't. */
-export const ownClassSchema = z.object({
-  hasCheck: z.boolean(),
-  hasWorksheet: z.boolean(),
-  minutes: z.int().positive(),
-  plan: schoolClassSchema,
-});
+export const ownClassSchema = z
+  .object({
+    hasCheck: z.boolean(),
+    hasWorksheet: z.boolean(),
+    minutes: z.int().positive(),
+    plan: classPlanSchema,
+  })
+  .meta({ id: "OwnClass" });
 export type OwnClass = z.infer<typeof ownClassSchema>;
 
 const placeSchema = z.object({
@@ -81,6 +82,10 @@ export function toOwnClass({ minutes, plan }: Pick<PlanContent, "minutes" | "pla
   return { hasCheck: true, hasWorksheet: true, minutes, plan };
 }
 
+export const classContentSchema = planContentSchema
+  .extend({ hasCheck: z.boolean(), hasWorksheet: z.boolean() })
+  .meta({ id: "ClassContent" });
+
 /** The class as this school gives it: the shared version, with what its teacher changed. */
 export function toClassContent({
   content,
@@ -88,6 +93,6 @@ export function toClassContent({
 }: {
   content: PlanContent;
   own: OwnClass | null;
-}): PlanContent & { hasCheck: boolean; hasWorksheet: boolean } {
+}): z.output<typeof classContentSchema> {
   return { ...content, ...(own ?? toOwnClass(content)) };
 }

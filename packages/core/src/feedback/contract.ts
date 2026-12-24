@@ -45,6 +45,7 @@ export const feedbackMessageInputSchema = z.object({
 
 export type FeedbackTarget = Required<Pick<FeedbackContext, "contentId" | "contentKind">>;
 export type FeedbackContext = z.infer<typeof feedbackContextSchema>;
+export type FeedbackPlatform = z.infer<typeof feedbackPlatformSchema>;
 export type FeedbackReportType = z.infer<typeof feedbackReportTypeSchema>;
 export type FeedbackTopic = z.infer<typeof feedbackTopicSchema>;
 

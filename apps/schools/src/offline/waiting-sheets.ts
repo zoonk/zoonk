@@ -72,8 +72,9 @@ export async function loadWaitingSheets(personIds: readonly string[]): Promise<v
   show([...own, ...sheets]);
 }
 
-async function toForm({ input, pictures }: WaitingSheet): Promise<FormData> {
+async function toForm({ input, key, pictures }: WaitingSheet): Promise<FormData> {
   const form = new FormData();
+  form.set("key", key);
   form.set("sheet", JSON.stringify(input));
 
   for (const [questionId, address] of Object.entries(pictures)) {

@@ -104,6 +104,7 @@ export const saveSheet = defineSchoolChange({
   fromQueue: true,
   input: saveSheetInput,
   name: "saveSheet",
+  notOnPhone: "step",
   output: z.object({
     /** False when this sheet had been read before. */
     isNew: z.boolean(),

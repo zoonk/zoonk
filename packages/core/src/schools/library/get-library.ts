@@ -1,34 +1,54 @@
 import "server-only";
-import { type WrittenLesson, listWrittenLessons } from "../../library/lessons/list-written-lessons";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { listWrittenLessons } from "../../library/lessons/list-written-lessons";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
-import { type ItemWait, getItemWait } from "../content/get-item-wait";
-import { type Teaching, type TeachingTrack } from "../teaching/list-teaching";
+import { getItemWait } from "../content/get-item-wait";
+import { defineSchoolTask } from "../phone/define-school-task";
 import {
-  type Suggestion,
+  type Teaching,
+  type TeachingTrack,
+  listTeaching,
+  plannedSchema,
+  teachingSchema,
+  timeSchema,
+  trackSchema,
+} from "../teaching/list-teaching";
+import {
   findFreeTime,
   getTeachingLanguage,
   listSuggestions,
+  suggestionSchema,
 } from "../teaching/teaching-days";
 import { canWriteFor } from "../work/old-enough";
 import { listItemLessons } from "./item-lessons";
+import {
+  type LibraryItem,
+  itemWaitSchema,
+  libraryItemSchema,
+  sharedPlanSchema,
+  writtenLessonSchema,
+} from "./library-contract";
 import { listOwnLessons } from "./own-lessons";
-import { type LibraryItem, type SharedPlan, listItemPlans, pickPlan } from "./shared-items";
-import { askTeaching, listTrackItems, readLibraryItem } from "./teaching-tracks";
+import { listItemPlans, pickPlan } from "./shared-items";
+import { listTrackItems, readLibraryItem } from "./teaching-tracks";
 
 const DAYS_AHEAD = 21;
 
 const AHEAD = { days: DAYS_AHEAD, kind: "ahead" } as const;
 
-export type NextForClass = Suggestion & { track: TeachingTrack };
+const nextForClassSchema = suggestionSchema.extend({ track: trackSchema });
+export type NextForClass = z.output<typeof nextForClassSchema>;
 
 /** A lesson from a teacher's file, with a class of theirs that could have it. */
-export type OwnLibraryLesson = {
-  id: string;
-  isWritten: boolean;
-  title: string;
-  track: TeachingTrack | null;
-};
+const ownLibraryLessonSchema = z.object({
+  id: z.string(),
+  isWritten: z.boolean(),
+  title: z.string(),
+  track: trackSchema.nullable(),
+});
+export type OwnLibraryLesson = z.output<typeof ownLibraryLessonSchema>;
 
 async function readOwnLessons({
   schoolId,
@@ -63,7 +83,7 @@ function listClassesToWriteFor({
 export async function getFileClasses({ schoolId }: { schoolId: string }) {
   "use cache: private";
 
-  const answer = await askTeaching({ range: { days: 0, kind: "ahead" }, schoolId });
+  const answer = await askSchool(listTeaching, { range: { days: 0, kind: "ahead" }, schoolId });
 
   return answer.status === "ready"
     ? {
@@ -80,7 +100,7 @@ export async function getFileClasses({ schoolId }: { schoolId: string }) {
 export async function getLibraryHome({ schoolId }: { schoolId: string }) {
   "use cache: private";
 
-  const answer = await askTeaching({ range: AHEAD, schoolId });
+  const answer = await askSchool(listTeaching, { range: AHEAD, schoolId });
 
   if (answer.status !== "ready") {
     return answer;
@@ -137,20 +157,21 @@ function pickTrack({
   return { others: fits.filter((one) => one !== track), track };
 }
 
-export type LibraryPage = {
-  item: LibraryItem;
-  lessons: WrittenLesson[];
+const libraryPageSchema = z.object({
+  item: libraryItemSchema,
+  lessons: z.array(writtenLessonSchema),
   /** Another class of theirs that follows it too. */
-  others: TeachingTrack[];
-  plan: SharedPlan | null;
+  others: z.array(trackSchema),
+  plan: sharedPlanSchema.nullable(),
   /** The plan it already has in this class. */
-  planned: TeachingTrack["planned"][number] | null;
+  planned: plannedSchema.nullable(),
   /** When the class would have it. */
-  time: ReturnType<typeof findFreeTime>;
-  track: TeachingTrack | null;
+  time: timeSchema.nullable(),
+  track: trackSchema.nullable(),
   /** Null when there's a class to give. */
-  wait: ItemWait | null;
-};
+  wait: itemWaitSchema.nullable(),
+});
+export type LibraryPage = z.output<typeof libraryPageSchema>;
 
 /** One official item: what it says, what's ready to teach it, and the class it would go to. */
 export async function getLibraryPage({
@@ -165,7 +186,7 @@ export async function getLibraryPage({
 }): Promise<SchoolAnswer<LibraryPage>> {
   "use cache: private";
 
-  const teaching = await askTeaching({ range: AHEAD });
+  const teaching = await askSchool(listTeaching, { range: AHEAD });
 
   if (teaching.status !== "ready") {
     return teaching;
@@ -233,3 +254,37 @@ export async function getLibraryPage({
     status: "ready",
   };
 }
+
+export const openLibrary = defineSchoolTask({
+  input: z.strictObject({ schoolId: uuidSchema() }),
+  name: "openLibrary",
+  output: z.object({
+    canBringFile: z.boolean(),
+    next: z.array(nextForClassSchema),
+    own: z.array(ownLibraryLessonSchema),
+    teaches: z.boolean(),
+  }),
+  run: getLibraryHome,
+});
+
+export const openLibraryItem = defineSchoolTask({
+  input: z.strictObject({
+    classSubjectId: uuidSchema().optional(),
+    itemId: uuidSchema(),
+    /** The school on screen, for whoever didn't come from a class. */
+    schoolId: uuidSchema(),
+  }),
+  name: "openLibraryItem",
+  output: libraryPageSchema,
+  run: getLibraryPage,
+});
+
+export const listFileClasses = defineSchoolTask({
+  input: z.strictObject({ schoolId: uuidSchema() }),
+  name: "listFileClasses",
+  output: z.object({
+    classes: z.array(trackSchema),
+    languages: teachingSchema.shape.schools.element.shape.languages,
+  }),
+  run: getFileClasses,
+});

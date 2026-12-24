@@ -1,16 +1,12 @@
 import "server-only";
-import { getLessonNameRows } from "../../library/_utils/shared-rows";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
-import { nameCourse } from "../classes/name-courses";
 import { seeReadAloud } from "../reading/read-aloud";
 import { seePractice } from "./practice";
 import { type HandIn, seeHandIn } from "./see-hand-in";
 import { type OwnReply, seeOwnReply } from "./see-own-reply";
 
-type OwnWork =
-  | ({ is: "handIn" } & HandIn)
-  | ({ is: "reply" } & Omit<OwnReply, "lessonId" | "title"> & { title: string });
+type OwnWork = ({ is: "handIn" } & HandIn) | ({ is: "reply" } & Omit<OwnReply, "lessonId">);
 
 /** Something a student hands in, or a teacher's words about a lesson or practice they did. */
 export async function getOwnWork({
@@ -27,7 +23,7 @@ export async function getOwnWork({
   }
 
   if (handIn.data) {
-    return { data: { ...(await nameCourse(handIn.data)), is: "handIn" }, status: "ready" };
+    return { data: { ...handIn.data, is: "handIn" }, status: "ready" };
   }
 
   const reply = await askSchool(seeOwnReply, { assignmentId });
@@ -40,9 +36,8 @@ export async function getOwnWork({
     return { status: "notFound" };
   }
 
-  const { lessonId, title, ...said } = reply.data;
-  const [lesson] = lessonId ? await getLessonNameRows([lessonId]) : [];
-  return { data: { ...said, is: "reply", title: title ?? lesson?.title ?? "" }, status: "ready" };
+  const { lessonId: _lessonId, ...said } = reply.data;
+  return { data: { ...said, is: "reply" }, status: "ready" };
 }
 
 /** A text to read aloud, and how they read before. */

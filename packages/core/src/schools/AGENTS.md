@@ -24,6 +24,10 @@ One question judges every change here: can one school's child ever show up anywh
 - **Sealed words** (`seal`, `unseal`) stay sealed in `before`, `after` and logs.
 - **`fromQueue`** lets a phone send a change late. After its person left, it waits for the office.
 
+- **`complete` adds what's everyone's,** such as a course's title or a skill's name, after the transaction: `run` leaves its place empty. A name a page adds by itself never reaches a phone.
+- **`starts` begins what the change just owed,** once it's saved, such as sending a message now instead of at the next minute's check. Never start it from an action or a route.
+- **`whenChanged` names the read that shows what's there now,** for a change refused because somebody else was first.
+
 **In a page,** export a function of its own with `"use cache: private"` and plain values, which calls `askSchool` ([get-school-look.ts](schools/get-school-look.ts)). It tags itself, and a change clears it. In an action, call `changeSchool`, with the device's own `key` when it may be sent twice.
 
 **In an action that only asks,** such as what a change would do, `askSchoolNow` reads once and keeps nothing.
@@ -43,6 +47,8 @@ One question judges every change here: can one school's child ever show up anywh
 **What a screen may offer** comes from `may("change", "notes")` in `run`, the same check a change makes, so nobody sees a button that would be refused. A list for one person in every school gets `personIds`, who they are at each.
 
 **A school's day** is its own clock's (`getSchoolDay`), and a class meets by the year's cycle (`day/class-meets.ts`), never by a weekday read in code. An attendance nobody confirmed is no row: say "not taken", never "all here".
+
+**A phone app asks for all of this by name** through one route of the API, and its contract is made from this list ([the schools' API](../../../../.agents/guides/schools-api.md)). `notOnPhone` leaves one out and says why. The route then refuses it, so anything whose input only our server may write, such as a stored file's path or a plan a model wrote, is a `step`. What's made of several capabilities, or happens before anybody is signed in, is a task ([define-school-task.ts](phone/define-school-task.ts)), and the web's action or page calls the same function.
 
 **With no person behind it** (a workflow's step, a sweep), `workInSchool(schoolId, …)`.
 

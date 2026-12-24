@@ -8,7 +8,13 @@ import { type SchoolsDb } from "../access/in-schools";
 import { readSharedLibrary } from "../access/shared-library";
 import { showCurriculumItem } from "../curricula/curriculum";
 import { STAGES, isOldEnough } from "../work/old-enough";
-import { type PlanContent, READY_PLAN, planChecksSchema, planContentSchema } from "./plan-content";
+import {
+  type LibraryItem,
+  type ListedItem,
+  type NamedItem,
+  type SharedPlan,
+} from "./library-contract";
+import { READY_PLAN, planChecksSchema, planContentSchema } from "./plan-content";
 
 const TEXT_USE = { ownWords: "own-words", show: "show", thisSchool: "this-school" } as const;
 
@@ -52,26 +58,6 @@ type ItemRow = {
   shortTitle: string | null;
   subjectKeys: string[];
   text: string;
-};
-
-/** An item as a list names it. */
-export type NamedItem = { code: string | null; id: string; title: string };
-
-export type LibraryItem = NamedItem & {
-  /** The line its license asks for wherever the text is shown, and where that license is. */
-  credit: { license: string | null; words: string } | null;
-  curriculum: string;
-  framework: string;
-  gradeKeys: string[];
-  /** What it sits under, for a curriculum with no codes. Null when we may not show it. */
-  heading: string | null;
-  /** False for a curriculum the school brought itself. */
-  isShared: boolean;
-  language: string;
-  link: string | null;
-  subjectKeys: string[];
-  /** The publisher's own words, where their license lets us show them. */
-  text: string | null;
 };
 
 /** What stands for an item in one line: our short title, or its text, or its code when we may not show that. */
@@ -127,12 +113,6 @@ export async function getSharedItem(itemId: string): Promise<LibraryItem | null>
   const row = await readSharedLibrary((db) => findLibraryItem(db, itemId));
   return row && toLibraryItem(row);
 }
-
-export type ListedItem = NamedItem & {
-  /** Whether a class can be given from it now. */
-  isWritten: boolean;
-  skillIds: string[];
-};
 
 export type GradeItems = { curriculum: string; gradeKey: string; subjectKey: string };
 
@@ -247,18 +227,6 @@ export async function listItemNames(itemIds: string[]): Promise<NamedItem[]> {
 
   return rows.map((row) => ({ code: row.code, id: row.id, title: toShown(row).title }));
 }
-
-/** One version of a plan, as it was written. */
-export type SharedPlan = {
-  content: PlanContent;
-  /** The words a mistake was put right with, when that's all this version changed. */
-  corrects: { from: string; to: string }[];
-  id: string;
-  itemIds: string[];
-  language: string;
-  stage: ContentStage | null;
-  version: number;
-};
 
 type PlanRow = {
   checks: unknown;

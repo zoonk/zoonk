@@ -62,10 +62,9 @@ export function toShownFiles({ fileUrls }: Pick<Work, "fileUrls">) {
   });
 }
 
-export const shownFileSchema = z.object({
-  kind: z.enum(["file", "photo", "voice"]),
-  name: z.string(),
-});
+export const shownFileSchema = z
+  .object({ kind: z.enum(["file", "photo", "voice"]), name: z.string() })
+  .meta({ id: "WorkFile" });
 
 /** Where a file that was just named goes. */
 export const claimedFileSchema = z.object({ pathname: z.string(), schoolId: z.string() });

@@ -6,16 +6,18 @@ import { newQuestionId } from "./hold-test";
 const MAX_WORDS = 2000;
 const MOST_CHOICES = 5;
 
+export const ownChoiceSchema = z.strictObject({
+  kind: z.literal("choice"),
+  options: z.array(z.string().trim().min(1).max(MAX_WORDS)).min(2).max(MOST_CHOICES),
+  right: z
+    .int()
+    .min(0)
+    .max(MOST_CHOICES - 1),
+  text: z.string().trim().min(1).max(MAX_WORDS),
+});
+
 export const ownQuestionSchema = z.discriminatedUnion("kind", [
-  z.strictObject({
-    kind: z.literal("choice"),
-    options: z.array(z.string().trim().min(1).max(MAX_WORDS)).min(2).max(MOST_CHOICES),
-    right: z
-      .int()
-      .min(0)
-      .max(MOST_CHOICES - 1),
-    text: z.string().trim().min(1).max(MAX_WORDS),
-  }),
+  ownChoiceSchema,
   z.strictObject({
     kind: z.literal("written"),
     /** What a good answer says, for whoever checks it. */
