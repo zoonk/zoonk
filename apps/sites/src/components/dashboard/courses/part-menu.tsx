@@ -33,7 +33,7 @@ export function PartMenu({
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button aria-label={label} className="shrink-0" size="icon" variant="ghost">
+          <Button aria-label={label} className="shrink-0" edge="end" size="icon" variant="ghost">
             <EllipsisIcon aria-hidden="true" />
           </Button>
         }
