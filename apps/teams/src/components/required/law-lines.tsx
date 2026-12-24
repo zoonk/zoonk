@@ -36,7 +36,17 @@ function LineMark({ by, isOpen = false }: Pick<Ask, "by"> & { isOpen?: boolean }
 /** The course is the company's own copy, so our lessons' numbers say nothing about it. */
 type Own = { untaughtIds: readonly string[] };
 
-function LineWhere({ ask, card, own }: { ask: Ask; card: LawCard; own?: Own }) {
+function LineWhere({
+  ask,
+  card,
+  isTaughtHere,
+  own,
+}: {
+  ask: Ask;
+  card: LawCard;
+  isTaughtHere: boolean;
+  own?: Own;
+}) {
   const t = useExtracted();
   const lessons = listLessons(card, ask);
 
@@ -53,6 +63,10 @@ function LineWhere({ ask, card, own }: { ask: Ask; card: LawCard; own?: Own }) {
         "Beside something a law asks that the company itself has to do, and no course can.",
       message: "Yours to do",
     });
+  }
+
+  if (!isTaughtHere) {
+    return null;
   }
 
   if (own) {
@@ -83,6 +97,7 @@ export function LawLines({
   asks,
   card,
   hasPolicy = false,
+  isTaughtHere = true,
   own,
 }: {
   /** What whoever runs training does with the course. */
@@ -91,6 +106,8 @@ export function LawLines({
   card: LawCard;
   /** The company gave us the policy the law asks for, so people read and sign it. */
   hasPolicy?: boolean;
+  /** Our lessons teach these. Without them the lines say only what to cover. */
+  isTaughtHere?: boolean;
   own?: Own;
 }) {
   const t = useExtracted();
@@ -122,7 +139,7 @@ export function LawLines({
               {isSigned(ask) ? (
                 <DoneMark />
               ) : (
-                <LineMark by={ask.by} isOpen={own?.untaughtIds.includes(ask.id)} />
+                <LineMark by={ask.by} isOpen={!isTaughtHere || own?.untaughtIds.includes(ask.id)} />
               )}
             </ListRowLeading>
             <ListRowContent>
@@ -139,12 +156,12 @@ export function LawLines({
                   message: "Read and signed",
                 })
               ) : (
-                <LineWhere ask={ask} card={card} own={own} />
+                <LineWhere ask={ask} card={card} isTaughtHere={isTaughtHere} own={own} />
               )}
             </ListRowTrailing>
           </ListRow>
         ))}
-        {hasLessons(card) && (
+        {isTaughtHere && hasLessons(card) && (
           <ListRow className="items-center">
             <ListRowLeading>
               <DoneMark />
