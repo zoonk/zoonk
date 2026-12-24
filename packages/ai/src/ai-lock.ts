@@ -55,7 +55,10 @@ export function announceAiExit(exit: AiExit): void {
   lockState().watchers.forEach((watcher) => watcher(exit));
 }
 
-/** Hears every call that reaches an exit, refused ones included. Returns how to stop. */
+/**
+ * Hears every call that reaches an exit, refused ones included. Returns how to stop.
+ * @lintignore Only tests listen, to prove that nothing went to a model.
+ */
 export function watchAiExits(watcher: AiExitWatcher): () => void {
   const { watchers } = lockState();
   watchers.add(watcher);

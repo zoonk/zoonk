@@ -67,7 +67,10 @@ export async function giveToAppRole(client: Client): Promise<void> {
   `);
 }
 
-/** The same, for a database a suite keeps between runs, as the browser tests do. */
+/**
+ * The same, for a database a suite keeps between runs, as the browser tests do.
+ * @lintignore Knip's production run doesn't see their setup, which calls it.
+ */
 export async function giveDatabaseToAppRole(url: string): Promise<void> {
   const client = new Client({ connectionString: url });
   await client.connect();

@@ -1,5 +1,6 @@
 import { normalizeString } from "@zoonk/utils/string";
 import { type Stage } from "../places/place-schema";
+import { quietName } from "./quiet-name";
 
 /** One line of an official list, with only what opening a school needs. */
 export type OfficialSchoolLine = {
@@ -15,37 +16,6 @@ export type OfficialSchoolLine = {
   /** As its people write it: "Alder, OR". */
   town: string | null;
 };
-
-const SMALL_WORDS = new Set("and at da das de do dos e for in of on the to".split(" "));
-/** Initials: no vowel to say, one or two letters, or a number in it. The lists' own ones have vowels. */
-const INITIALS =
-  /^(?:[ivx]+|[a-z]{1,2}|(?:[a-z]\.)+|[^aeiouy.]{3,}|.*\d.*|ccaa|ced|cede|cef|cei|cem|cepi|cemei|ceeja|ciep|cmei|eieef|eeef|eeem|eefm|eei|emef|emei|emeb|emeief|ueb|umei|apae|sesi|senai|sesc|ies|isd|ymca)$/iu;
-
-const SHORT_NAMES = new Set("al dr el fr la le mr mt no sr sra st ste".split(" "));
-
-/** Most of these lists shout. "MT. PILGRIM CHRISTIAN ACADEMY" and "ESCOLA MUNICIPAL DO RIO" are read out loud. */
-export function quietName(text: string): string {
-  const clean = text.replaceAll(/\s+/gu, " ").trim();
-
-  if (clean !== clean.toUpperCase()) {
-    return clean;
-  }
-
-  return clean
-    .split(" ")
-    .map((word, index) => {
-      const small = word.toLowerCase();
-
-      if (index > 0 && SMALL_WORDS.has(small)) {
-        return small;
-      }
-
-      return INITIALS.test(word) && !SHORT_NAMES.has(small)
-        ? word
-        : small.replaceAll(/(?<=^|[-('"/.])\p{L}/gu, (letter) => letter.toUpperCase());
-    })
-    .join(" ");
-}
 
 export function toSchoolSearch(...parts: (string | null)[]): string {
   return normalizeString(parts.filter(Boolean).join(" ")).replaceAll(/[^\p{L}\p{N} ]/gu, "");
