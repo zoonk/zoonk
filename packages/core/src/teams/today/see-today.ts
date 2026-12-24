@@ -222,9 +222,11 @@ async function readComingBack(
 
   const isOpen = new Set(open.map(({ situationId }) => situationId));
 
-  const back = company?.chatsOn
-    ? listComingBack(runs, timeZone).filter((one) => isBack(one, today))
-    : [];
+  // Nobody new writes where a practice can't start: the company closed, or turned chats off.
+  const back =
+    company?.chatsOn && !company.closedAt
+      ? listComingBack(runs, timeZone).filter((one) => isBack(one, today))
+      : [];
 
   const ids = back.map(({ situationId }) => situationId).filter((id) => !isOpen.has(id));
 
