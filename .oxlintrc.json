@@ -380,8 +380,8 @@
       "rules": { "eslint/no-magic-numbers": "off" }
     },
     {
-      // A service worker is a classic script in every browser, so it has no import or export.
-      "files": ["apps/schools/public/sw.js"],
+      // A service worker and a sound worklet are classic scripts, so they have no import or export.
+      "files": ["apps/schools/public/sw.js", "apps/schools/public/voice-samples.js"],
       "rules": { "import/unambiguous": "off", "unicorn/consistent-function-scoping": "off" }
     },
     {

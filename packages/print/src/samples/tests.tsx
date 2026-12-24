@@ -6,13 +6,14 @@ import { drawSheet } from "./sheet-shapes";
 import { speakFractions } from "./spoken-math";
 
 function testInJapanese(student: string): PrintItem {
-  const { shapes } = drawSheet("a4");
+  const { drawing, words } = drawSheet("a4");
 
   return {
     content: (
       <>
         <TestPaper
           details={["5年2組", "算数"]}
+          howTo="答えは解答用紙に書いてください。"
           id={`test-${student}`}
           lang="ja"
           paper="a4"
@@ -37,16 +38,18 @@ function testInJapanese(student: string): PrintItem {
           speakMath={speakFractions(({ bottom, top }) => `${bottom}分の${top}`)}
           student={student}
           title="割合のテスト"
+          writeName="名前"
         />
         <AnswerSheet
           alt="解答らん。問題ごとに A から D までの丸があります。"
           details={["割合のテスト", "5年2組"]}
+          drawing={drawing}
           id={`sheet-${student}`}
           lang="ja"
           paper="a4"
           school={JAPAN_SCHOOL}
-          shapes={shapes}
           student={student}
+          words={words}
         />
       </>
     ),
@@ -62,6 +65,8 @@ export const test: Sample = {
   title: "割合のテスト",
 };
 
+const LETTER = drawSheet("letter");
+
 export const answerSheetLetter: Sample = {
   items: [
     {
@@ -69,12 +74,13 @@ export const answerSheetLetter: Sample = {
         <AnswerSheet
           alt="Answer bubbles, A to D for each question."
           details={["Ratios test", "6A"]}
+          drawing={LETTER.drawing}
           id="sheet"
           lang="en"
           paper="letter"
           school={US_SCHOOL}
-          shapes={drawSheet("letter").shapes}
           student="Ava Brookhollow"
+          words={LETTER.words}
         />
       ),
       id: "sheet",

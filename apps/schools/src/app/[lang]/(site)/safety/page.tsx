@@ -132,12 +132,23 @@ async function SafetyQuestions() {
           answer: t({
             description: "Answers “What does the camera keep?”",
             message:
-              "Nothing. Paper answers are read on the teacher’s phone, and no picture of the class is kept or sent.",
+              "Nothing of the class. Paper answers are read on the teacher’s phone. When a test asks for words, only what the student wrote is kept, as their work. So is a photo a student takes of their own page.",
           }),
           question: t({
             description:
               "A parent asks about the phone camera that reads what a class answered on paper.",
             message: "What does the camera keep?",
+          }),
+        },
+        {
+          answer: t({
+            description: "Answers “Do you keep recordings of children?”",
+            message:
+              "Never of a child reading aloud. When your school turns it on, the sound is used for a few seconds to follow the words, and then it’s gone. What stays is how fast they read and which words were hard.",
+          }),
+          question: t({
+            description: "A parent asks what happens to their child's voice when they read aloud.",
+            message: "Do you keep recordings of children?",
           }),
         },
         {

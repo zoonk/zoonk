@@ -216,7 +216,9 @@ describe("a student who asks for a person", () => {
     const { personId, schoolId } = world.home;
     const answerId = randomUUID();
 
-    await inSchool(({ db }) => reportWords({ answerId, db, now: new Date(), personId }));
+    await inSchool(({ db }) =>
+      reportWords({ db, now: new Date(), personId, writtenIn: { answerId } }),
+    );
 
     await expect(tell()).resolves.toStrictEqual([counselor]);
     // The student asked nobody, so their page says nothing about it.

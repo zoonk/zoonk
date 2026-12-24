@@ -7,6 +7,16 @@ export function useMarksHistoryWords(): Partial<Record<string, string>> {
   const t = useExtracted();
   const column = t({ description: "[history] A column of marks.", message: "Column of grades" });
 
+  const shared = t({
+    description: "[history] A class's results were shared with students and families.",
+    message: "Results shared",
+  });
+
+  const stopped = t({
+    description: "[history] Results stopped from coming out before anyone saw them.",
+    message: "Sharing stopped",
+  });
+
   return {
     addMarkColumn: column,
     askForMissing: t("Missing work asked for"),
@@ -38,13 +48,9 @@ export function useMarksHistoryWords(): Partial<Record<string, string>> {
       message: "Report comment",
     }),
     saveMarks: t("Grades changed"),
-    shareTerm: t({
-      description: "[history] A class's results were shared with students and families.",
-      message: "Results shared",
-    }),
-    takeBackTerm: t({
-      description: "[history] Results stopped from coming out before anyone saw them.",
-      message: "Sharing stopped",
-    }),
+    shareTerm: shared,
+    shareTest: shared,
+    takeBackTerm: stopped,
+    takeBackTest: stopped,
   };
 }

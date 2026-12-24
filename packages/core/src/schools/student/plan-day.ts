@@ -17,6 +17,8 @@ export type DayItem = {
   dueOn: string | null;
   /** The teacher wrote something about it. */
   hasWords: boolean;
+  /** False for a test before its time, which is only a day to know about. */
+  isOpen: boolean;
   isStarted: boolean;
   key: string;
   kind: AssignmentKind;
@@ -52,7 +54,14 @@ export type StudentDay = {
 
 const REPLY_DAYS = 7;
 /** What a student does by themselves from Today. */
-const DONE_HERE = new Set<AssignmentKind>(["file", "lesson", "practice", "writing"]);
+const DONE_HERE = new Set<AssignmentKind>([
+  "file",
+  "lesson",
+  "practice",
+  "readAloud",
+  "test",
+  "writing",
+]);
 
 function listCourseLessons(course: StudentCourse | undefined) {
   return course?.units.flatMap(({ lessons }) => lessons) ?? [];
@@ -72,6 +81,7 @@ function toItem({
   return {
     dueOn: given.dueOn,
     hasWords: given.repliedAt !== null,
+    isOpen: true,
     isStarted: given.isStarted,
     key: given.id,
     kind: given.kind,
@@ -176,6 +186,7 @@ export function toLessonItem({
     : {
         dueOn: null,
         hasWords: false,
+        isOpen: true,
         isStarted: false,
         key: `${subject.id}:${lesson.id}`,
         kind: "lesson",
@@ -237,7 +248,7 @@ function byDue(a: Given, b: Given): number {
 }
 
 /**
- * The one thing to do now, by rules a student could guess: what the class has open, then what's late, then
+ * The one thing to do now, by rules a student could guess: a test that's open, then what the class has open, then what's late, then
  * the lesson the class is on, then whatever is due first. Nothing ever says it's late.
  */
 function findTop({ mine, open }: { mine: MyWork; open: readonly Given[] }): Given | null {
@@ -249,6 +260,7 @@ function findTop({ mine, open }: { mine: MyWork; open: readonly Given[] }): Give
   const sorted = open.toSorted(byDue);
 
   return (
+    sorted.find(({ kind }) => kind === "test") ??
     open.findLast((given) => classLesson(given) && openNow.has(given.classSubjectId)) ??
     sorted.find(({ dueAt }) => dueAt !== null && dueAt < mine.now) ??
     open.findLast((given) => classLesson(given)) ??
@@ -283,7 +295,14 @@ export function planDay({ library, mine }: { library: Library; mine: MyWork }): 
 
   const missed = listMissed({ library, mine });
   const isMissed = new Set(missed.flatMap(({ items }) => items.map(({ key }) => key)));
-  const ongoing = mine.work.filter(({ isDone, opensAt }) => !isDone && (opensAt ?? "") <= mine.now);
+
+  const ongoing = mine.work.filter(
+    ({ dueAt, isDone, kind, onScreen, opensAt }) =>
+      !isDone &&
+      (opensAt ?? "") <= mine.now &&
+      // A test closes. Anything else can still be handed in after its day.
+      (kind !== "test" || (onScreen && (dueAt === null || dueAt > mine.now))),
+  );
 
   const open = ongoing.filter(
     ({ id, isGiven, isStarted, kind }) =>
@@ -326,9 +345,15 @@ export function planDay({ library, mine }: { library: Library; mine: MyWork }): 
     ),
     tests: show(
       mine.work
-        .filter(({ dueAt, isDone, kind }) => kind === "test" && !isDone && (dueAt ?? "") > mine.now)
+        .filter(
+          ({ dueAt, id, isDone, kind }) =>
+            kind === "test" &&
+            !isDone &&
+            (dueAt ?? "") > mine.now &&
+            !open.some((one) => one.id === id),
+        )
         .toSorted(byDue),
-    ),
+    ).map((test) => ({ ...test, isOpen: false })),
     top: show(top ? [top] : [])[0] ?? null,
   };
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { showComingDay } from "@/lib/school-clock";
-import { getClassPath, getNewcomerPath, getRollPath } from "@/lib/school-paths";
+import { getClassPath, getRollPath } from "@/lib/school-paths";
 import { getSchoolSubject } from "@/lib/school-subject";
 import { usePhoneRolls } from "@/offline/use-phone-rolls";
 import { isSameRoll } from "@/offline/waiting-rolls";
@@ -10,7 +10,6 @@ import { readName } from "@zoonk/core/schools/places/read-name";
 import {
   ListGroup,
   ListRowContent,
-  ListRowIcon,
   ListRowLeading,
   ListRowLink,
   ListRowTitle,
@@ -21,26 +20,23 @@ import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { SubjectGlyph } from "@zoonk/learn/_components/subject-label";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
-import { formatClockTime, formatIsoDate } from "@zoonk/utils/date-format";
+import { formatClockTime } from "@zoonk/utils/date-format";
 import { getTimeZoneOffsetName } from "@zoonk/utils/time-zone";
-import { CircleAlertIcon, ClipboardListIcon, UserPlusIcon } from "lucide-react";
+import { CircleAlertIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { SavedOnPhone } from "../attendance/saved-on-phone";
 import { SchoolCrest } from "../class/school-crest";
+import { AlsoWaiting } from "./also-waiting";
 import { ClassCard, NextClassCard } from "./class-card";
-import { getStep, hasBegun, overlaps, pickNow } from "./pick-now";
+import { getMeetingKey, getStep, hasBegun, overlaps, pickNow } from "./pick-now";
 import { useNow } from "./use-now";
 import { type WaitingLine, type WaitingSchool, useWaitingLines } from "./use-waiting-lines";
-import { WaitingCard, WaitingRow } from "./waiting-card";
+import { WaitingCard } from "./waiting-card";
 
 type School = Today["schools"][number];
 
 const NO_SCHOOLS: readonly WaitingSchool[] = [];
-
-function toKey({ classId, classSubjectId, day, starts }: TodayMeeting): string {
-  return `${classId}:${classSubjectId}:${day}:${starts}`;
-}
 
 /** The day with what this phone took since it was read, sent or not. */
 function useOwnRolls(meetings: TodayMeeting[]): TodayMeeting[] {
@@ -119,79 +115,6 @@ function MeetingRow({
   );
 }
 
-/** What waits besides the card: the school's own lines first, then this person's classes. */
-function AlsoWaiting({
-  isAlone,
-  lines,
-  newcomers,
-  untaken,
-}: Pick<Today, "newcomers"> & {
-  /** Nothing more urgent is above it. */
-  isAlone: boolean;
-  lines: readonly WaitingLine[];
-  untaken: TodayMeeting[];
-}) {
-  const t = useExtracted();
-  const locale = useAppLocale();
-
-  if (lines.length + newcomers.length + untaken.length === 0) {
-    return null;
-  }
-
-  return (
-    <PageSection>
-      <PageSectionTitle>{isAlone ? t("To check") : t("Also waiting")}</PageSectionTitle>
-      <ListGroup>
-        {lines.map((line) => (
-          <WaitingRow key={line.key} line={line} />
-        ))}
-        {untaken.map((meeting) => (
-          <ListRowLink
-            href={getRollPath({
-              classId: meeting.classId,
-              day: meeting.day,
-              slot: meeting.roll?.slot,
-            })}
-            key={toKey(meeting)}
-          >
-            <ListRowIcon>
-              <ClipboardListIcon />
-            </ListRowIcon>
-            <ListRowContent>
-              <ListRowTitle>
-                {t({
-                  description: "A class whose attendance nobody took yet. {name} is the class.",
-                  message: "Attendance not taken, {name}",
-                  values: { name: meeting.className },
-                })}
-              </ListRowTitle>
-            </ListRowContent>
-          </ListRowLink>
-        ))}
-        {newcomers.map(({ className, enrollmentId, name, startsOn }) => (
-          <ListRowLink href={getNewcomerPath(enrollmentId)} key={enrollmentId}>
-            <ListRowIcon>
-              <UserPlusIcon />
-            </ListRowIcon>
-            <ListRowContent>
-              <ListRowTitle>
-                {t({
-                  description: "{name} is a new student and {className} the class.",
-                  message: "{name} joins {className}",
-                  values: { className, name },
-                })}
-              </ListRowTitle>
-            </ListRowContent>
-            <ListRowTrailing>
-              {formatIsoDate({ isoDate: startsOn, locale, today: startsOn })}
-            </ListRowTrailing>
-          </ListRowLink>
-        ))}
-      </ListGroup>
-    </PageSection>
-  );
-}
-
 /** After the day's last class: the next one, whenever it is. */
 function ComingClass({
   meeting,
@@ -255,7 +178,7 @@ export function TeacherDay({
   const [said, setSaid] = useState<readonly string[]>([]);
 
   const meetings = useOwnRolls(today.meetings).map((meeting) =>
-    said.includes(toKey(meeting)) ? { ...meeting, state: "taught" as const } : meeting,
+    said.includes(getMeetingKey(meeting)) ? { ...meeting, state: "taught" as const } : meeting,
   );
 
   const { current, later, untaken } = pickNow({ meetings, now });
@@ -264,10 +187,13 @@ export function TeacherDay({
   const schoolOf = ({ schoolId }: { schoolId: string }) =>
     isOne ? null : (today.schools.find(({ id }) => id === schoolId) ?? null);
 
-  const { newcomers, next } = today;
+  const { fixedTests, newcomers, next } = today;
   const clocks = getClockNames(today);
   const { others, top } = splitLines({ isOn: current.some((one) => hasBegun(one, now)), lines });
-  const isEmpty = current.length + later.length + untaken.length + newcomers.length === 0;
+
+  const isEmpty =
+    current.length + later.length + untaken.length + newcomers.length + fixedTests.length === 0;
+
   const isNothing = isEmpty && lines.length === 0 && next === null && !hasMore;
 
   return (
@@ -281,9 +207,9 @@ export function TeacherDay({
           {current.map((meeting) => (
             <ClassCard
               isKept={isKept}
-              key={toKey(meeting)}
+              key={getMeetingKey(meeting)}
               meeting={meeting}
-              onSaidHowItWent={() => setSaid((earlier) => [...earlier, toKey(meeting)])}
+              onSaidHowItWent={() => setSaid((earlier) => [...earlier, getMeetingKey(meeting)])}
               school={schoolOf(meeting)}
               step={getStep({ meeting, now })}
             />
@@ -310,7 +236,7 @@ export function TeacherDay({
                 isKept={isKept}
                 clock={clocks[meeting.schoolId]}
                 clashes={meetings.some((other) => other !== meeting && overlaps(other, meeting))}
-                key={toKey(meeting)}
+                key={getMeetingKey(meeting)}
                 meeting={meeting}
                 school={schoolOf(meeting)}
               />
@@ -319,7 +245,13 @@ export function TeacherDay({
         </PageSection>
       )}
 
-      <AlsoWaiting isAlone={!top} lines={others} newcomers={newcomers} untaken={untaken} />
+      <AlsoWaiting
+        fixedTests={fixedTests}
+        isAlone={!top}
+        lines={others}
+        newcomers={newcomers}
+        untaken={untaken}
+      />
     </div>
   );
 }

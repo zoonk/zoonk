@@ -27,7 +27,8 @@ async function takeFrame(video: HTMLVideoElement): Promise<ImageBitmap | null> {
   return data;
 }
 
-function ask<Reading>(worker: Worker, frame: ImageBitmap): Promise<Reading> {
+/** What a worker sees in one picture, which is gone once it's read. */
+export function askWorker<Reading>(worker: Worker, frame: ImageBitmap): Promise<Reading> {
   return new Promise((resolve, reject) => {
     worker.addEventListener("message", ({ data }: MessageEvent<Reading>) => resolve(data), {
       once: true,
@@ -60,7 +61,7 @@ export async function readFrames<Reading>({
 
     if (frame) {
       // oxlint-disable-next-line no-await-in-loop -- The same.
-      const { data, error } = await safeAsync(() => ask<Reading>(worker, frame));
+      const { data, error } = await safeAsync(() => askWorker<Reading>(worker, frame));
 
       if (error) {
         logWarning("A frame of the camera wasn't read:", error);

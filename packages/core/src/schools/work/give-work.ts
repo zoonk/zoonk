@@ -1,12 +1,15 @@
 import "server-only";
-import { randomUUIDv7 } from "node:crypto";
+import { randomUUID, randomUUIDv7 } from "node:crypto";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { readPracticeSkill } from "../../library/items/practice-bank";
 import { readCurrentLessonVersion } from "../../library/lessons/lesson-versions";
 import { isSharedLesson } from "../../library/lessons/read-lesson-stage";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
+import { isAiToolOn } from "../ai/ai-tools";
 import { toInstant } from "../day/school-time";
+import { readReadingText } from "../reading/reading-texts";
+import { MOST_POINTS, rubricPointSchema } from "../writing/rubric-point";
 import { FIRST_VERSION, assignmentContentSchemas } from "./assignment-content";
 import { FILE_ANSWERS, MAX_PROMPT } from "./file-answers";
 import { pinLesson } from "./give-lesson";
@@ -36,7 +39,13 @@ const givenWorkSchema = z.discriminatedUnion("kind", [
     kind: z.literal("practice"),
     skillId: uuidSchema(),
   }),
-  z.strictObject({ ...written, kind: z.literal("writing") }),
+  z.strictObject({
+    ...written,
+    kind: z.literal("writing"),
+    /** What the teacher will read it for. Empty for a text read without points. */
+    rubric: z.array(rubricPointSchema).max(MOST_POINTS).default([]),
+  }),
+  z.strictObject({ kind: z.literal("readAloud"), textId: uuidSchema() }),
   z.strictObject({
     ...written,
     accepts: z.array(z.enum(FILE_ANSWERS)).min(1),
@@ -73,14 +82,19 @@ async function loadWork(work: GivenWork) {
     return loadLesson(work.lessonId);
   }
 
+  if (work.kind === "readAloud") {
+    const text = await readReadingText(work.textId);
+    return text && { ...text, kind: work.kind };
+  }
+
   return work.kind === "practice" ? loadPractice(work) : work;
 }
 
 type Loaded = NonNullable<Awaited<ReturnType<typeof loadWork>>>;
 
-/** Whether someone this old may have it. What a teacher asks for in their own words is theirs to judge. */
+/** Whether someone this old may have it. What a teacher asks for in their own words, and what's read aloud to them, is theirs to judge. */
 function suits(loaded: Loaded, age: number | null): boolean {
-  if (loaded.kind === "file" || loaded.kind === "writing") {
+  if (loaded.kind !== "lesson" && loaded.kind !== "practice") {
     return true;
   }
 
@@ -109,8 +123,18 @@ function toSaved({ id, language, loaded }: { id: string; language: string; loade
         title: loaded.title,
       };
     }
-    case "writing":
-      return { content: { language, prompt: loaded.prompt, rubric: [] }, title: loaded.title };
+    case "writing": {
+      const { prompt, rubric, title } = loaded;
+
+      return {
+        content: { language, prompt, rubric: rubric.map((row) => ({ ...row, id: randomUUID() })) },
+        title,
+      };
+    }
+    case "readAloud": {
+      const { author, language: spoken, text, title } = loaded;
+      return { content: { author, language: spoken, text, title }, title };
+    }
     case "file":
       return { content: { accepts: loaded.accepts, prompt: loaded.prompt }, title: loaded.title };
     default:
@@ -118,7 +142,7 @@ function toSaved({ id, language, loaded }: { id: string; language: string; loade
   }
 }
 
-/** A lesson, practice, writing or a file, for a class or some of it, by a day or any day. */
+/** A lesson, practice, writing, a file or a text to read aloud, for a class or some of it, by a day or any day. */
 export const giveWork = defineSchoolChange({
   alsoChanges: ["learning"],
   area: "work",
@@ -140,6 +164,10 @@ export const giveWork = defineSchoolChange({
     const { classId } = target;
 
     if (!classId || !loaded) {
+      return refuse("notThere");
+    }
+
+    if (loaded.kind === "readAloud" && !isAiToolOn(school.settings, "readAloud")) {
       return refuse("notThere");
     }
 

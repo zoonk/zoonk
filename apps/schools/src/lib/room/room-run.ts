@@ -152,6 +152,12 @@ export function hasNext(run: RoomRun, set: RoomSet): boolean {
   return run.asked.length < run.length && pickNext(run, set) !== null;
 }
 
+/** A test asks every one of its questions. */
+function getLength({ isRace, set }: { isRace: boolean; set: RoomSet }): number {
+  const { length } = set.questions;
+  return set.testId ? length : Math.min(isRace ? RACE_LENGTH : CHECK_LENGTH, length);
+}
+
 export function startRun({
   isRace,
   now,
@@ -170,7 +176,7 @@ export function startRun({
     id: crypto.randomUUID(),
     isOver: false,
     isRace,
-    length: Math.min(isRace ? RACE_LENGTH : CHECK_LENGTH, set.questions.length),
+    length: getLength({ isRace, set }),
     movedAt: now,
     sealed: set.sealed,
     teams: isRace ? teams : [],
@@ -237,8 +243,11 @@ export function moveRun({
       return changeCurrent(moved, (asked) => putAnswer(asked, move));
     case "hands":
       return changeCurrent(moved, (asked) => putHands(asked, move));
-    case "show":
-      return changeCurrent(moved, (asked) => ({ ...asked, isShown: true }));
+    case "show": {
+      const shown = changeCurrent(moved, (asked) => ({ ...asked, isShown: true }));
+      // In a test nobody sees an answer: what the room said is saved, and the next question is up.
+      return set.testId ? moveRun({ move: { kind: "next" }, now, run: shown, set }) : shown;
+    }
     case "next": {
       const next = hasNext(run, set) ? pickNext(run, set) : null;
 

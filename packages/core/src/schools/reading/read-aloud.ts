@@ -1,0 +1,270 @@
+import "server-only";
+import { DbNull, type Work } from "@zoonk/db";
+import { MS_PER_MINUTE } from "@zoonk/utils/date";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
+import { type SchoolsDb } from "../access/in-schools";
+import { mayTeacherUseAi } from "../ai/may-use-ai";
+import { toInstant } from "../day/school-time";
+import { localizedSchema } from "../places/place-schema";
+import { type AssignmentContent, readAssignmentContent } from "../work/assignment-content";
+import { toSchoolDay } from "../work/given-rows";
+import { holdWork } from "../work/hold-work";
+import { openTry } from "../work/open-try";
+import { findStudentInClass } from "../work/student-in-class";
+import { toJson } from "../work/to-json";
+import { findLatestTry, isWorkDone } from "../work/work-decision";
+import { listTextWords } from "./follow-reading";
+import { readPlace, readReading, readSentMs, scoreReading, startPlace } from "./reading-place";
+
+const STUDENT = ["student"] as const;
+/** Beginning again is free, up to a few times the longest any of these texts could take in one day. */
+const MOST_MINUTES_A_DAY = 20;
+/** Bars on a phone, one a month. */
+const MOST_MONTHS = 6;
+const MONTH_LENGTH = "2026-12".length;
+const MOST_HARD_WORDS = 6;
+
+const readingSchema = z.object({
+  author: z.string().nullable(),
+  /** Off when the school or the family said so, and then they read it to their teacher. */
+  canListen: z.boolean(),
+  isDone: z.boolean(),
+  isYearOpen: z.boolean(),
+  language: z.string(),
+  languages: z.array(z.string()),
+  /** Their own readings, the last of each month. Never anybody else's. */
+  months: z.array(z.object({ month: z.string(), pace: z.int() })),
+  /** What came of the last one. Without a pace when it couldn't be heard well enough to say. */
+  result: z.object({ hardWords: z.array(z.string()), pace: z.int().nullable() }).nullable(),
+  subjectName: localizedSchema,
+  text: z.string(),
+  /** By the school's calendar, such as 2026-12. */
+  thisMonth: z.string(),
+  title: z.string(),
+});
+
+export type ReadAloud = z.output<typeof readingSchema>;
+
+/** The words to say again, each once, as they're written but for what stands around them. */
+export function listHardWords({ missed, text }: { missed: readonly number[]; text: string }) {
+  const words = listTextWords(text);
+
+  const hard = missed.flatMap(
+    (index) => words[index]?.text.replaceAll(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "") ?? [],
+  );
+
+  return [...new Map(hard.map((word) => [word.toLowerCase(), word])).values()];
+}
+
+function toMonth(date: Date, timeZone: string): string {
+  return toSchoolDay(date, timeZone).slice(0, MONTH_LENGTH);
+}
+
+function listMonths({ timeZone, works }: { timeZone: string; works: readonly Work[] }) {
+  const byMonth = new Map(
+    works.flatMap((work) => {
+      const reading = readReading(work);
+
+      return reading?.isSure && work.finishedAt
+        ? [[toMonth(work.finishedAt, timeZone), reading.pace] as const]
+        : [];
+    }),
+  );
+
+  return [...byMonth].map(([month, pace]) => ({ month, pace })).slice(-MOST_MONTHS);
+}
+
+async function readText(db: SchoolsDb, assignmentId: string) {
+  const { classSubject, content, kind } = await db.assignment.findUniqueOrThrow({
+    include: { classSubject: { select: { subjectKey: true } } },
+    where: { id: assignmentId },
+  });
+
+  return kind === "readAloud"
+    ? { ...readAssignmentContent({ content, kind }), subjectKey: classSubject.subjectKey }
+    : null;
+}
+
+/** A text to read aloud, and how they read before. */
+export const seeReadAloud = defineSchoolRead({
+  area: "learning",
+  audiences: STUDENT,
+  input: z.strictObject({ assignmentId: uuidSchema() }),
+  name: "seeReadAloud",
+  output: readingSchema.nullable(),
+  run: async ({ actor: { personId }, db, now, school, target: { classId } }, { assignmentId }) => {
+    const found = await findStudentInClass({ classId, db, personId });
+    const given = await readText(db, assignmentId);
+
+    if (!found || !given) {
+      return null;
+    }
+
+    const { rules, student } = found;
+    const { subjectKey, ...text } = given;
+
+    const works = await db.work.findMany({
+      orderBy: { finishedAt: "asc" },
+      where: { assignment: { kind: "readAloud" }, finishedAt: { not: null }, personId },
+    });
+
+    const tries = works.filter((work) => work.assignmentId === assignmentId);
+    const latest = findLatestTry(tries);
+    const reading = latest && readReading(latest);
+
+    return {
+      ...text,
+      canListen: await mayTeacherUseAi({ db, enrollmentId: student.id, school, tool: "readAloud" }),
+      isDone: isWorkDone(tries),
+      isYearOpen: found.isYearOpen,
+      languages: rules.languages,
+      months: listMonths({ timeZone: school.timeZone, works }),
+      result: reading && {
+        hardWords: listHardWords({ missed: reading.missed, text: text.text }).slice(
+          0,
+          MOST_HARD_WORDS,
+        ),
+        pace: reading.isSure ? reading.pace : null,
+      },
+      subjectName: rules.subjects.find(({ key }) => key === subjectKey)?.name ?? { en: subjectKey },
+      thisMonth: toMonth(now, school.timeZone),
+    };
+  },
+  target: ({ assignmentId }) => ({ assignment: assignmentId }),
+});
+
+const ownReading = z.object({ workId: uuidSchema() });
+
+/** Begins, or begins again from the first word. */
+export const startReading = defineSchoolChange({
+  area: "learning",
+  audiences: STUDENT,
+  input: z.strictObject({ assignmentId: uuidSchema() }),
+  isOwnWork: true,
+  name: "startReading",
+  output: ownReading,
+  run: async ({ actor: { personId }, db, now, school, target: { classId } }, { assignmentId }) => {
+    const found = await findStudentInClass({ classId, db, personId });
+
+    if (!found || !(await readText(db, assignmentId))) {
+      return refuse("notForYou");
+    }
+
+    if (!found.isYearOpen) {
+      return refuse("yearClosed");
+    }
+
+    const id = await openTry({ assignmentId, db, now, student: found.student });
+    const held = await holdWork(db, id);
+    const today = toSchoolDay(now, school.timeZone);
+
+    const readToday = await db.work.findMany({
+      select: { firstRead: true, place: true },
+      where: {
+        assignment: { kind: "readAloud" },
+        personId,
+        updatedAt: { gte: toInstant({ day: today, time: "00:00", timeZone: school.timeZone }) },
+      },
+    });
+
+    const heardMs = readToday.reduce((sum, work) => sum + readSentMs(work), 0);
+
+    // It refuses the next start and never cuts one short.
+    if (heardMs > MOST_MINUTES_A_DAY * MS_PER_MINUTE) {
+      return refuse("enoughForToday");
+    }
+
+    const sentMs = held ? readSentMs(held.work) : 0;
+
+    await db.work.update({
+      data: { firstRead: DbNull, place: toJson(startPlace(sentMs)) },
+      where: { id },
+    });
+
+    return { after: {}, before: null, output: { workId: id } };
+  },
+  target: ({ assignmentId }) => ({ assignment: assignmentId }),
+});
+
+/** What the listening needs, once it's known whose reading this is. */
+export const seeReadingPlace = defineSchoolRead({
+  area: "learning",
+  audiences: STUDENT,
+  input: z.strictObject({ workId: uuidSchema() }),
+  name: "seeReadingPlace",
+  output: z
+    .object({
+      enrollmentId: uuidSchema(),
+      language: z.string(),
+      schoolId: uuidSchema(),
+      text: z.string(),
+    })
+    .nullable(),
+  run: async ({ db, school }, { workId }) => {
+    const work = await db.work.findUniqueOrThrow({ where: { id: workId } });
+    const place = work.state === "started" ? readPlace(work) : null;
+    const given = await readText(db, work.assignmentId);
+
+    return (
+      place &&
+      given && {
+        enrollmentId: work.enrollmentId,
+        language: given.language,
+        schoolId: school.id,
+        text: given.text,
+      }
+    );
+  },
+  target: ({ workId }) => ({ work: workId }),
+});
+
+/** The text is over, or they stopped. What's kept is the numbers and which words to say again. */
+export const finishReading = defineSchoolChange({
+  area: "learning",
+  audiences: STUDENT,
+  input: z.strictObject({ workId: uuidSchema() }),
+  isOwnWork: true,
+  name: "finishReading",
+  output: z.object({ hardWords: z.array(z.string()), pace: z.int().nullable() }),
+  run: async ({ db, now }, { workId }) => {
+    const held = await holdWork(db, workId);
+
+    const given: AssignmentContent<"readAloud"> | null =
+      held && (await readText(db, held.assignment.id));
+
+    if (!held || !given) {
+      return refuse("notForYou");
+    }
+
+    const { work } = held;
+    const place = readPlace(work);
+    const saved = work.state === "started" ? null : readReading(work);
+
+    if (!saved && !place) {
+      return refuse("notStarted");
+    }
+
+    const reading = saved ?? scoreReading(place ?? startPlace());
+
+    if (!saved) {
+      await db.work.update({
+        data: { finishedAt: now, firstRead: toJson(reading), place: DbNull, state: "finished" },
+        where: { id: workId },
+      });
+    }
+
+    const { missed } = reading;
+
+    return {
+      after: {},
+      before: null,
+      output: {
+        hardWords: listHardWords({ missed, text: given.text }).slice(0, MOST_HARD_WORDS),
+        pace: reading.isSure ? reading.pace : null,
+      },
+    };
+  },
+  target: ({ workId }) => ({ work: workId }),
+});

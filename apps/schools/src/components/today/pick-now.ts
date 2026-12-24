@@ -15,6 +15,11 @@ export type DayNow = {
   untaken: TodayMeeting[];
 };
 
+/** One class at one hour of one day. */
+export function getMeetingKey({ classId, classSubjectId, day, starts }: TodayMeeting): string {
+  return `${classId}:${classSubjectId}:${day}:${starts}`;
+}
+
 export function overlaps(a: TodayMeeting, b: TodayMeeting): boolean {
   return (
     a.startsAt !== null &&

@@ -89,17 +89,20 @@ export async function openAsk({
   return id;
 }
 
+/** Where what a student wrote is: an answer to one question, or a whole text they handed in. */
+export type WrittenIn = { answerId: string } | { workId: string };
+
 /** Something a student wrote that a person should read. Called by our own gate, never by a screen. */
 export async function reportWords({
-  answerId,
+  writtenIn,
   ...about
 }: {
-  answerId: string;
+  writtenIn: WrittenIn;
   db: SchoolsDb;
   now: Date;
   personId: string;
 }): Promise<void> {
-  await openAsk({ ...about, seen: [{ answerId }], why: WROTE });
+  await openAsk({ ...about, seen: [writtenIn], why: WROTE });
 }
 
 /** Something serious an adult wrote down about a student, in the change that saves the note. */

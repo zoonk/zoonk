@@ -32,7 +32,6 @@ import { seeClass } from "./day/see-class";
 import { seeClassLearning } from "./day/see-class-learning";
 import { seeStudent, seeStudentFamily, seeStudentLearning } from "./day/see-student";
 import { FAMILY_CAPABILITIES } from "./families/family-capabilities";
-import { exportHistory, seeHistory } from "./history/see-history";
 import {
   answerImport,
   fillImport,
@@ -102,6 +101,7 @@ import {
 } from "./settings/curricula";
 import { changeGrading, previewGrading, seeGrading } from "./settings/grading";
 import { listMyWork } from "./student/list-my-work";
+import { TEST_CAPABILITIES } from "./tests/test-capabilities";
 import { LEADER_CAPABILITIES } from "./today/leader-capabilities";
 import { checkAnswer, checkWork, letGoAhead, seeToCheck } from "./work/check-work";
 import { giveWork, takeBackWork } from "./work/give-work";
@@ -121,6 +121,7 @@ import { seeHandIn } from "./work/see-hand-in";
 import { seeGivenLesson, seeGivenWork, seeNextLesson } from "./work/see-lesson";
 import { seeOwnReply } from "./work/see-own-reply";
 import { seeToGive } from "./work/see-to-give";
+import { WRITING_CAPABILITIES } from "./writing-capabilities";
 import { addSchoolDays, removeSchoolDays, setHolidayDate } from "./years/change-days";
 import { setDayLength, setSchoolCycle, setYearDates, splitYear } from "./years/change-year";
 import { makeNextYear, seeNextYear } from "./years/next-year";
@@ -249,7 +250,6 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   changeSignInSettings,
   dropRole,
   endRole,
-  exportHistory,
   giveRole,
   inviteFamilies,
   inviteStaff,
@@ -262,7 +262,6 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   saveRole,
   seeClassKeys,
   seeFamiliesToInvite,
-  seeHistory,
   seeRoles,
   seeSignInSettings,
   seeStaffToInvite,
@@ -305,5 +304,7 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   ...ROOM_CAPABILITIES,
   ...FAMILY_CAPABILITIES,
   ...MARKS_CAPABILITIES,
+  ...TEST_CAPABILITIES,
+  ...WRITING_CAPABILITIES,
   ...LEADER_CAPABILITIES,
 ];

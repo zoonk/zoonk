@@ -60,13 +60,15 @@ function isBlank(answer: QuestionAnswer | null): boolean {
 function getVerdict({
   answer,
   format,
+  hasNoKey = false,
   isCorrect,
 }: {
   answer: QuestionAnswer | null;
   format: GivenQuestion["format"];
+  hasNoKey?: boolean;
   isCorrect: boolean;
 }): QuestionVerdict {
-  if (answer === null || isBlank(answer)) {
+  if (hasNoKey || answer === null || isBlank(answer)) {
     return "notAnAnswer";
   }
 
@@ -92,7 +94,12 @@ export function gradeQuestion({
 
   return {
     picked: answer && "text" in answer ? null : snapshot.answer,
-    verdict: getVerdict({ answer, format: question.format, isCorrect }),
+    verdict: getVerdict({
+      answer,
+      format: question.format,
+      hasNoKey: question.hasNoKey,
+      isCorrect,
+    }),
   };
 }
 

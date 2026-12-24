@@ -15,6 +15,8 @@ import { CARD_LETTERS } from "./room-answers";
 const roomSetSchema = z.strictObject({
   classSubjectId: uuidSchema(),
   content: assignmentContentSchemas.quickCheck,
+  /** The test these are, whose answers go to it instead of making a check of their own. */
+  testId: uuidSchema().optional(),
   title: z.string(),
 });
 

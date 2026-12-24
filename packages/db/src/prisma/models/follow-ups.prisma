@@ -43,6 +43,7 @@ enum FollowUpKind {
   writeBrandCourse           @map("write_brand_course")
   rewriteLessons             @map("rewrite_lessons")
   readJobsPage               @map("read_jobs_page")
+  correctGivenQuestions      @map("correct_given_questions")
 }
 
 /// Work owed after a learner's write; ended by the run that started it unless asked again since,

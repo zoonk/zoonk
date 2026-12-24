@@ -16,6 +16,8 @@ const givenQuestionSchema = z
     citation: z.string().nullable(),
     /** Its key was wrong: everyone gets the points, sheets read later included. */
     everyoneGetsPoints: z.literal(true).optional(),
+    /** Its key was wrong and nobody has the right one, so an answer to it says nothing of what someone knows. */
+    hasNoKey: z.literal(true).optional(),
     id: uuidSchema(),
     /** The bank's question it was copied from. Null for one the teacher wrote. */
     itemId: uuidSchema().nullable(),
@@ -78,11 +80,18 @@ const questionsSchema = z
     }
   });
 
+/** A test its teacher is still making, which may have no question yet. Its versions are made when it's given. */
+export const testDraftSchema = z.strictObject({
+  questions: z.array(givenQuestionSchema),
+  versions: z.strictObject({}),
+});
+
 const rubricRowSchema = z.strictObject({
+  /** The class's own curriculum asks for it by this code. */
+  code: z.string().nullable(),
   criterion: z.string(),
   description: z.string(),
   id: uuidSchema(),
-  points: z.number().positive().nullable(),
 });
 
 const writingSchema = z.strictObject({
@@ -118,6 +127,8 @@ export const assignmentContentSchemas = {
   test: questionsSchema,
   writing: writingSchema,
 };
+
+export type RubricRow = z.infer<typeof rubricRowSchema>;
 
 type AssignmentKind = keyof typeof assignmentContentSchemas;
 

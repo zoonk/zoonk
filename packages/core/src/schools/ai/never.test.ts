@@ -9,6 +9,7 @@ import { typedGrade } from "../../lesson-player/_test-utils/typed-grade";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { changeSchool } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
+import { AI_TOOLS } from "../schools/school-settings";
 import { giveWork } from "../work/give-work";
 import { addWorkFile, handIn } from "../work/hand-in";
 import { signWorkFile } from "../work/hand-in-task";
@@ -47,7 +48,7 @@ async function turnAllOn() {
       settings: {
         ...(settings as object),
         ai: { "6": "on" },
-        aiTools: { comments: true, handwriting: true, plansAndTests: true, readAloud: true },
+        aiTools: Object.fromEntries(AI_TOOLS.map((tool) => [tool, true])),
       },
     },
     where,

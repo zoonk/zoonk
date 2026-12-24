@@ -8,7 +8,7 @@ import { type GivenQuestion } from "./assignment-content";
 import { findCurrentSkills } from "./current-skills";
 import { sealWords } from "./own-words";
 import { type PersonSkill, rebuildMastery } from "./rebuild-mastery";
-import { type SavedAnswer } from "./saved-answer";
+import { type SavedAnswer, readSavedAnswer } from "./saved-answer";
 import { toJson } from "./to-json";
 
 type RecorderDb = Parameters<typeof rebuildMastery>[0]["db"] &
@@ -196,4 +196,35 @@ export async function decideAnswer({
   }
 
   return answer;
+}
+
+/**
+ * What a sheet really says, when a person looked and the reading was wrong. Null for a blank. Only that one
+ * answer changes, and what the student knows is worked out again.
+ */
+export async function rereadAnswer({
+  answerId,
+  db,
+  given,
+  markedById,
+  picked,
+  points,
+  timeZone,
+  verdict,
+}: Pick<Parameters<typeof recordAnswers>[0], "db" | "timeZone"> &
+  Pick<SavedAnswer, "given" | "picked"> &
+  Pick<WorkAnswer, "points" | "verdict"> & {
+    answerId: string;
+    /** Whoever looked. */
+    markedById: string;
+  }): Promise<void> {
+  const before = await db.workAnswer.findUniqueOrThrow({ where: { id: answerId } });
+  const saved = readSavedAnswer(before.answer);
+
+  await db.workAnswer.update({
+    data: { answer: toJson({ ...saved, given, picked }), markedById, points, verdict },
+    where: { id: answerId },
+  });
+
+  await rebuildMastery({ db, pairs: getChangedSkills([before]), timeZone });
 }

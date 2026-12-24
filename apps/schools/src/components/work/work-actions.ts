@@ -1,6 +1,7 @@
 "use server";
 
 import { changeSchool } from "@zoonk/core/schools/access/run-school-capability";
+import { heardInPerson } from "@zoonk/core/schools/reading/heard-in-person";
 import { checkAnswer, checkWork, letGoAhead } from "@zoonk/core/schools/work/check-work";
 import { giveWork } from "@zoonk/core/schools/work/give-work";
 import { handInFor } from "@zoonk/core/schools/work/hand-in-for";
@@ -58,5 +59,14 @@ export async function handInOnPaperAction(
 ): Promise<boolean> {
   const sent = handInFor.input.safeParse({ ...input, file: null });
   const answer = sent.success ? await changeSchool(handInFor, sent.data) : null;
+  return answer?.status === "ready";
+}
+
+/** They read it to their teacher, and nothing was listened to. */
+export async function heardInPersonAction(
+  input: Unchecked<z.input<typeof heardInPerson.input>>,
+): Promise<boolean> {
+  const sent = heardInPerson.input.safeParse(input);
+  const answer = sent.success ? await changeSchool(heardInPerson, sent.data) : null;
   return answer?.status === "ready";
 }
