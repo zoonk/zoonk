@@ -51,7 +51,7 @@ describe("messages of a company", () => {
         where: { id: nina.id },
       }),
       world.db.teamsPerson.updateMany({
-        data: { awayFrom: new Date("2026-06-01"), awayUntil: new Date("2026-06-07") },
+        data: { awayFrom: new Date("2026-06-01"), awayUntil: new Date("2026-06-08") },
         where: { id: marcus.id },
       }),
     ]);
@@ -163,5 +163,62 @@ describe("messages of a company", () => {
       inviteEndsAt: new Date("2026-06-17T14:00:00Z"),
       inviteUsedAt: null,
     });
+  });
+
+  it("names nobody who waits to somebody who stopped running it before the message left", async () => {
+    const world = await makeTeamsWorld();
+    const { maya } = world.people;
+
+    await prisma.$transaction((tx) =>
+      oweMessage(tx, { about: "join", kind: "asked", notBefore: WORKING, personId: maya.id }),
+    );
+
+    await world.db.teamsPerson.updateMany({ data: { role: "learns" }, where: { id: maya.id } });
+
+    const [message] = await readMessages(world);
+
+    await expect(takeMessage({ id: message?.id ?? "", now: WORKING })).resolves.toBeNull();
+    await expect(readMessages(world)).resolves.toStrictEqual([]);
+  });
+
+  it("names to a lead only who waits for their own team, and nobody once they lost it", async () => {
+    const world = await makeTeamsWorld();
+    const { elena, leo, waiting } = world.people;
+    const groupId = world.groupId("Support");
+
+    await world.db.teamsGroupPerson.create({
+      data: { groupId, joinedOn: WORKING, personId: waiting.id },
+    });
+
+    const owe = (about: string) =>
+      prisma.$transaction((tx) =>
+        oweMessages(tx, {
+          about,
+          kind: "asked",
+          notBefore: WORKING,
+          personIds: [leo.id, elena.id],
+        }),
+      );
+
+    const take = async () => {
+      const messages = await readMessages(world);
+      const taken = await Promise.all(messages.map(({ id }) => takeMessage({ id, now: WORKING })));
+      return taken.filter((message) => message !== null).map(({ facts, to }) => ({ facts, to }));
+    };
+
+    await owe("before");
+
+    await expect(take()).resolves.toStrictEqual([
+      { facts: { names: ["Grace Osei"] }, to: "leo.martins@finch.example" },
+    ]);
+
+    await owe("after");
+
+    await world.db.teamsGroupPerson.updateMany({
+      data: { leads: false },
+      where: { groupId, personId: leo.id },
+    });
+
+    await expect(take()).resolves.toStrictEqual([]);
   });
 });

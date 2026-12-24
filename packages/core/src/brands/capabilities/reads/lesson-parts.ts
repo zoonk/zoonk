@@ -3,7 +3,6 @@ import { type AnswerExplanation, type Step, prisma } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type CompanyAuthor } from "../../../companies/get-company-editor";
-import { lessonsOwnedBy } from "../../../library/_utils/content-organization";
 import { CURRENT_STEPS } from "../../../library/lessons/lesson-versions";
 import { readSavedStepMarks } from "../../../library/marks/step-marks";
 import { contentSeenBy } from "../../_utils/team-only";
@@ -211,8 +210,8 @@ export const listLessonQuestions = defineCapability({
     const lesson = await prisma.lesson.findFirst({
       select: { id: true },
       where: {
-        ...lessonsOwnedBy(actor.organizationId),
         id: lessonId,
+        organizationId: actor.organizationId,
         ownerId: null,
         ...contentSeenBy(actor),
       },

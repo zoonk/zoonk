@@ -3,7 +3,6 @@ import { mindMapStructureSchema } from "@zoonk/ai/tasks/mind-maps/mind-map-schem
 import { prisma } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { chaptersOwnedBy } from "../../../library/_utils/content-organization";
 import { contentSeenBy } from "../../_utils/team-only";
 import { defineCapability } from "../define-capability";
 
@@ -24,11 +23,7 @@ export const getChapterMap = defineCapability({
   run: async (actor, { chapterId }) => {
     const map = await prisma.chapterMindMap.findFirst({
       where: {
-        chapter: {
-          ...chaptersOwnedBy(actor.organizationId),
-          ownerId: null,
-          ...contentSeenBy(actor),
-        },
+        chapter: { organizationId: actor.organizationId, ownerId: null, ...contentSeenBy(actor) },
         chapterId,
       },
     });

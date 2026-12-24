@@ -1,0 +1,80 @@
+import "server-only";
+import { safeAsync } from "@zoonk/utils/error";
+import { parse } from "csv-parse/sync";
+import { readDataGrids } from "../../../library/data-tables/data-grids";
+import { type Rows } from "./match-columns";
+
+const MAX_ROWS = 6000;
+const MAX_TEXT = 1_000_000;
+const DELIMITERS = ["\t", ";", ",", "|"] as const;
+const LINES_TO_COMPARE = 20;
+
+/** What separates the columns of a pasted list: the mark that cuts the most lines into as many pieces. */
+function findDelimiter(text: string): string {
+  const lines = text.split(/\r?\n/u).filter(Boolean).slice(0, LINES_TO_COMPARE);
+
+  const [best] = DELIMITERS.map((delimiter) => ({
+    count: lines.filter((line) => line.includes(delimiter)).length,
+    delimiter,
+  })).toSorted((a, b) => b.count - a.count);
+
+  return best && best.count > lines.length / 2 ? best.delimiter : "\n";
+}
+
+function parseText(text: string, delimiter: string): string[][] {
+  return parse(text, {
+    delimiter,
+    relax_column_count: true,
+    relax_quotes: true,
+    skip_empty_lines: true,
+    trim: true,
+  });
+}
+
+/** A list pasted from a spreadsheet, an email or a chat. */
+export async function readPastedRows(text: string): Promise<Rows> {
+  const pasted = text.slice(0, MAX_TEXT);
+  const delimiter = findDelimiter(pasted);
+
+  if (delimiter === "\n") {
+    return pasted
+      .split(/\r?\n/u)
+      .map((line) => [line.trim()])
+      .slice(0, MAX_ROWS);
+  }
+
+  // oxlint-disable-next-line zoonk/no-silent-catch -- Quotes that never close still leave lines to cut by hand.
+  const { data } = await safeAsync(async () => parseText(pasted, delimiter));
+
+  return (data ?? pasted.split(/\r?\n/u).map((line) => line.split(delimiter))).slice(0, MAX_ROWS);
+}
+
+const TEXT_TYPES: ReadonlySet<string> = new Set([
+  "text/csv",
+  "text/plain",
+  "text/tab-separated-values",
+]);
+
+/** The longest table of a file, since a workbook keeps notes and totals on sheets of their own. */
+export async function readFileRows(file: {
+  bytes: Uint8Array;
+  contentType: string;
+}): Promise<Rows> {
+  if (TEXT_TYPES.has(file.contentType.split(";")[0] ?? "")) {
+    return readPastedRows(decodeText(file.bytes));
+  }
+
+  // oxlint-disable-next-line zoonk/no-silent-catch -- A file we can't read has no rows, and the page says so.
+  const { data: grids } = await safeAsync(() => readDataGrids(file));
+  const [longest] = (grids ?? []).toSorted((a, b) => b.rows.length - a.rows.length);
+
+  return (longest?.rows ?? [])
+    .map((row) => row.map(({ covered, printed }) => (covered ? "" : printed)))
+    .slice(0, MAX_ROWS);
+}
+
+/** Spreadsheets still save CSV in the encoding of the computer they run on. */
+function decodeText(bytes: Uint8Array): string {
+  const utf8 = new TextDecoder("utf-8").decode(bytes);
+  return utf8.includes("\uFFFD") ? new TextDecoder("windows-1252").decode(bytes) : utf8;
+}
