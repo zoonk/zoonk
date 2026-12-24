@@ -1,10 +1,11 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+
 import { type SystemDb, systemDb } from "../access/system-db";
 import { addDays } from "../work/_utils/days";
 import { readToday } from "./_utils/read-today";
+import { type TransactionClient } from "@zoonk/db";
 
-/** A removal can be undone for this long, and what's theirs waits for them until then. */
+/** A removal can be undone for this long from when it was made, and what's theirs waits for them until then. */
 export const KEPT_DAYS = 30;
 
 /** Everybody ever on the list, by whether they work there, may still come back to what's theirs, or are gone. */
@@ -13,17 +14,34 @@ export async function findWhoIsGone(
   now: Date,
 ): Promise<{ gone: { id: string; userId: string | null }[]; kept: { id: string }[] }> {
   const [people, { today }] = await Promise.all([
-    db.teamsPerson.findMany({ select: { id: true, leftOn: true, userId: true } }),
+    db.teamsPerson.findMany({
+      select: {
+        id: true,
+        leftOn: true,
+        stays: {
+          orderBy: { toDay: { nulls: "last", sort: "desc" } },
+          select: { toDay: true },
+          take: 1,
+        },
+        userId: true,
+      },
+    }),
     readToday(db, now),
   ]);
 
   const before = addDays(today, -KEPT_DAYS);
-  const staying = people.filter(({ leftOn }) => !leftOn || leftOn >= before);
-  // Whoever left and joined again later is on the list twice, with one account.
-  const accounts = new Set(staying.flatMap(({ userId }) => userId ?? []));
 
-  const isGone = ({ leftOn, userId }: (typeof people)[number]) =>
-    leftOn !== null && leftOn < before && !(userId && accounts.has(userId));
+  // The day they stopped working there, never one somebody said later that had already passed.
+  const isPast = ({ leftOn, stays: [last] }: (typeof people)[number]) =>
+    leftOn !== null && (last?.toDay ?? leftOn) < before;
+
+  // Whoever left and joined again later is on the list twice, with one account.
+  const accounts = new Set(
+    people.filter((person) => !isPast(person)).flatMap(({ userId }) => userId ?? []),
+  );
+
+  const isGone = (person: (typeof people)[number]) =>
+    isPast(person) && !(person.userId && accounts.has(person.userId));
 
   return {
     gone: people.filter((person) => isGone(person)),

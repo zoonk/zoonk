@@ -1,5 +1,5 @@
-import { type RequirementFacts, decideConditions } from "./applies-to";
-import { type LawCard, type Requirement, type RequirementCondition } from "./requirement-contract";
+import { type RequirementFacts, mayHoldFor } from "./applies-to";
+import { type LawCard, type Requirement } from "./requirement-contract";
 import { hasLessons, requirements } from "./requirements";
 
 /** What a lesson of ours really takes, with every reason read. */
@@ -10,29 +10,6 @@ export function countCourseMinutes({ lessons }: Requirement): number {
   return (lessons.length + 1) * LAW_LESSON_MINUTES;
 }
 
-/**
- * Whether hours a law sets may be for somebody at a company like this one, whoever they are. A company that didn't
- * say its city may be in the one that asks for more.
- */
-function mayBind(who: RequirementCondition | undefined, facts: RequirementFacts): boolean {
-  if (!who) {
-    return true;
-  }
-
-  const { place } = facts;
-
-  const cities =
-    place.city === undefined
-      ? (who.places ?? []).filter(({ region }) => !region || region === place.region)
-      : [];
-
-  const where = [place, ...cities.map(({ city }) => ({ ...place, ...(city && { city }) }))];
-
-  return where.some(
-    (one) => decideConditions([who], { ...facts, place: one, roles: undefined }).reaches !== "no",
-  );
-}
-
 /** Where a law sets more hours than our lessons fill. Hours the company sets itself are the company's to fill. */
 export function listLongerHours(card: Requirement) {
   const ours = countCourseMinutes(card);
@@ -41,7 +18,8 @@ export function listLongerHours(card: Requirement) {
 
 /**
  * How people of a company like this one learn it. `elsewhere`: the law sets more hours than our course fills, so
- * we'd be giving them one that never counts. The company gives it another way and keeps the record here.
+ * we'd be giving them one that never counts. The company gives it another way and keeps the record here. One that
+ * didn't say its city may be in the one that asks for more.
  */
 export function getWayTaught(
   card: LawCard,
@@ -51,7 +29,7 @@ export function getWayTaught(
     return "inPerson";
   }
 
-  return listLongerHours(card).some((hours) => mayBind(hours.for, facts)) ? "elsewhere" : "here";
+  return listLongerHours(card).some((hours) => mayHoldFor(hours.for, facts)) ? "elsewhere" : "here";
 }
 
 export function isTaughtHere(card: LawCard, facts: RequirementFacts): boolean {

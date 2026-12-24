@@ -760,8 +760,9 @@ model TeamsProof {
   confirmedBy     String?          @map("confirmed_by")
   /// When it has to be done again. Null: never.
   validUntil      DateTime?        @map("valid_until") @db.Date
-  /// The last day its law wants it kept. Null: it goes with the person, 30 days after they left. The company's
-  /// morning deletes it, but for one that's still good while they work there.
+  /// The last day a law might want it kept, as far as we knew the day it was made. Null: none that we knew. It's never
+  /// deleted before it, and the company's morning asks the law's card again, as it and the company are that day,
+  /// before it deletes one: whoever left 30 days ago or more, or one that isn't good anymore.
   keepUntil       DateTime?        @map("keep_until") @db.Date
   /// The list it came in with, which can be undone for 30 days.
   importId        String?          @map("import_id") @db.Uuid
