@@ -160,13 +160,13 @@ function WrittenFrom({ documents, official }: Pick<SeenTraining, "documents" | "
           <li key={title}>
             {url ? (
               <a
-                className="hover:text-foreground inline-flex items-center gap-2 underline underline-offset-4"
+                className="hover:text-foreground underline underline-offset-4"
                 href={url}
                 rel="noreferrer"
                 target="_blank"
               >
                 {title}
-                <ExternalLinkIcon aria-hidden="true" className="size-4 shrink-0" />
+                <ExternalLinkIcon aria-hidden="true" className="ms-1.5 inline size-3.5" />
               </a>
             ) : (
               title
